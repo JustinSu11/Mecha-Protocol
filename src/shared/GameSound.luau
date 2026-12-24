@@ -63,29 +63,29 @@ local CANNON: { Layer } = {
 
 local REACH: { [string]: Reach } = {
 	-- Guns
-	Railgun = { farthest = 3500, most = 4 },
-	Cannon = { farthest = 2000, most = 4 },
-	MachineGun = { farthest = 1200, most = 12 },
-	Scattergun = { farthest = 500, most = 4 },
-	Flak = { farthest = 2500, most = 4 },
-	Launcher = { farthest = 1500, most = 4 },
-	Mortar = { farthest = 2500, most = 4 },
-	Missile = { farthest = 2200, most = 4 },
+	Railgun = { farthest = 2260, most = 4 },
+	Cannon = { farthest = 2260, most = 4 },
+	MachineGun = { farthest = 2260, most = 12 },
+	Scattergun = { farthest = 750, most = 4 },
+	Flak = { farthest = 3000, most = 8 },
+	Launcher = { farthest = 3000, most = 8 },
+	Mortar = { farthest = 2850, most = 4 },
+	Missile = { farthest = 3000, most = 6 },
 	MissileLock = { farthest = 500, most = 2, gap = 0.3 },
-	Seeker = { farthest = 900, most = 9 },
-	Drone = { farthest = 1000, most = 9 },
-	RepairBeam = { farthest = 600, most = 2, loops = true },
+	Seeker = { farthest = 1500, most = 9 },
+	Drone = { farthest = 1880, most = 9 },
+	RepairBeam = { farthest = 1000, most = 2, loops = true },
 	Punch = { farthest = 500, most = 4, gap = 0.05 },
 	-- Hits and blasts
 	Hit = { farthest = 1000, most = 8 },
 	HeavyHit = { farthest = 1500, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
-	Burst = { farthest = 1500, most = 4, gap = 0.05 },
+	Burst = { farthest = 1500, most = 8, gap = 0.05 },
 	-- Only for whoever stands close to where it lands.
 	MortarFall = { farthest = 450, most = 2, gap = 0.3 },
-	MortarBurst = { farthest = 2500, most = 4, gap = 0.05 },
-	FlakBurst = { farthest = 2500, most = 4, gap = 0.05 },
+	MortarBurst = { farthest = 2850, most = 4, gap = 0.05 },
+	FlakBurst = { farthest = 3000, most = 8, gap = 0.05 },
 	ShieldHit = { farthest = 800, most = 4, gap = 0.08 },
 	ShieldBreak = { farthest = 1500, most = 3 },
 	ShieldUp = { farthest = 500, most = 2 },
@@ -195,7 +195,7 @@ end
 -- The least time between two hits on one mech, in seconds, so that four machine guns don't become one long rattle.
 GameSound.HIT_GAP = 0.08
 -- A hit as hard as a Junk-Grade cannon's plays at full volume. The quietest and the loudest hit, next to that one.
-local FULL_HIT, QUIETEST, LOUDEST = 120, 0.25, 1.25
+local FULL_HIT, QUIETEST, LOUDEST = 168, 0.25, 1.25
 
 -- How loud a hit of `damage` is.
 function GameSound.hit(damage: number): number

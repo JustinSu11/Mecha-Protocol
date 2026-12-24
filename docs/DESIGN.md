@@ -127,7 +127,7 @@ Someone who fights alone against bots never sees the card, because that match en
 | Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
 | ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and practice arenas. Airlocks are open to the hangar, and walking a mech into one marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
+| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). The hangar door shuts, the platform sinks under the arena, and every squad is lifted into the arena at a random place at the same moment |
 | Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
 | End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
 
@@ -237,9 +237,9 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
-**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
+**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. A strip under it says CLOSES IN and counts down the 5 seconds until it goes. It doesn't promise a trip to the hangar, because winners are there already and the destroyed wake up on their own time (Claude's choice). During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
@@ -263,7 +263,7 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 | The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
 | FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
 | The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
-| On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
+| On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls, also sideways along a row such as the season's levels. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
 | On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
@@ -388,30 +388,29 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 
 **Skies**
 
-The sky changes every match. Each one is a preset of sky, light, clouds and haze:
+**Every match plays in bright daylight.** Justin said on 2026-12-24 that a dark sky doesn't feel good to play on, and that the game should be bright, the way casinos keep their floors lit. So the floodlit night, the toxic pall and the rust sunset are gone. The sky still changes every match. Each one sets the sun, the light in the shade, the clouds and the haze:
 
 | Sky | Look |
 | --- | --- |
-| Clear | Bright, open blue sky |
-| Cloudy | Blue sky with drifting clouds |
-| Toxic pall | Dark gray cover with a green hue |
-| Rust sunset | Low orange sun through dust |
-| Floodlit night | Dark sky, with the ring's floodlights lighting the yard |
+| Clear | Open blue sky, high sun, few clouds |
+| Cloudy | Blue sky with big white clouds, the softest shadows |
+| Golden morning | Warm light from a lower sun, golden haze on the horizon |
 
-Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
 
-**How the yard is lit.** Justin said on 2026-12-21 that the map's lighting needs work. The earlier skies lit the yard almost as brightly in shade as in sun, so it looked flat. Now every sky follows Roblox's guide to [lighting outdoor scenes](https://create.roblox.com/docs/tutorials/use-case-tutorials/lighting/enhance-outdoor-environments) and the dusty-wasteland look of art breakdowns such as [Steel Hunters' environment](https://gamedeveloper.com/design/environment-composition-iteration-in-steel-hunters) and [80.lv on moody lighting](https://80.lv/articles/building-moody-lighting-for-environments):
+**How bright is bright.** On a scale from 0 to 255, the fight pictures on [Robocraft's store page](https://store.steampowered.com/app/301520) average 79 to 152. Our night averaged 16 to 26, and even on the old clear sky the ground averaged only 63 to 83. Every new sky has to reach these numbers in Studio, from cockpit height (Claude's choice):
 
-- shade is much darker than sunlight, so terrain, wrecks and mechs cast shadows that read
-- the sun stands lower, so shadows are longer
-- the haze stays thin nearby and thickens in the distance, tinted with dust
-- the colors are muted, so the dull yard sets off the painted mechs
-- a faint sun shaft effect shows where the sun is
-- the sky is Roblox's own sky, drawn from the haze and the time of day, instead of a fixed picture, so a sunset sky is orange and a night sky is dark
+- the whole picture averages at least 110, and its lower half at least 90
+- less than 3% of the picture is nearly black (below 25), and less than 1% pure white
+- **the shade is light too.** Shadows still show where things stand, but a dark mech keeps its shape in one. [Team Fortress 2](https://www.cs.princeton.edu/courses/archive/fall07/cos597B/papers/mitchell-team-fortress.pdf) does the same: its shadows "go to cool, not black"
+- the sun stands at least 30 degrees high, so heaps don't shade the whole ground
+- the sky is blue and the colors are lively, and a painted mech is still the most colorful thing in view
 
-The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The earlier ones are kept in `ServerStorage.LightingBefore20261221` to roll back to. The values are Claude's choice, for Danny's agent to judge.
+The casinos that Justin means follow the "playground" style of Roger Thomas and Steve Wynn: open, light rooms with daylight instead of a dark maze. [Almost all modern casinos do](https://www.casino.org/news/vegas-myths-busted-casinos-sunlight-and-clocks-to-trick-gamblers/).
 
-**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. The skies light the whole place at once, so while a player's camera is inside the ring, their own device evens the light out. It fades when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
+The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.ScrapyardKit.Skies` are no longer used. They stay in the place so that an older version still runs.
+
+**The hangar is equally bright on every sky.** Justin said on 2026-12-21 that the hangar's lighting needs work too, and that the garage is too dark overall. While a player's camera is inside the ring, their own device lights the hangar in neutral white, brighter than before since 2026-12-24. The sky's haze and tint go off in there too. All of it fades back when they leave through an airlock, and the arena keeps the light of its sky. White light on the mech in its dock makes it the brightest thing in view, as in Robocraft's early garage. The numbers are Claude's choice: see [the hangar page](maps/hangar.md#how-bright-it-is).
 
 **Always the same**
 
@@ -437,7 +436,7 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
-- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
+- A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22. Someone who skips after the target is beaten has earned it, and gets it at once, with the [first step](#first-steps) for beating the target (Claude's reading).
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
 ### First-time tips
@@ -479,11 +478,12 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
 - **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone, as with the share of bots. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
+- **Bots fight from 480 to 960 studs away,** however far their guns reach, and closer with a gun that needs it. Their aim is off by an angle, so from farther away almost nothing would hit. When the guns got [Robocraft's reach](#balance-from-robocraft), bots stood up to 1,800 studs apart, and in one five-minute test only half as many of them died as before. The distance is Claude's choice.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Two of them are the [ready-made melee mechs](#ready-made-builds) that players can copy. Later the [build archive](#build-archive) can supply more.
 - **Bots with melee mechs fight up close.** Justin approved this on 2026-12-24 as part of making melee work like in Robocraft. The details are Claude's choice:
   - A mech counts as melee while its blades and punching arms are at least as many as its other guns. Repair beams don't count. What is still on the mech decides, so a bot goes back to keeping its distance when its last blade or arm breaks off, or when the guns outnumber them.
   - A melee bot drives straight at its enemy and pushes into it, instead of circling at a distance. Its guns still fire on the way.
-  - **Blades can't miss, so a weaker bot lets go sooner.** The easiest bot stays on its enemy for 0.3 seconds, then backs out for 1.5 seconds and comes again. The hardest stays for 4 seconds, about as long as the energy of its blades lasts. In a player's first three matches no bot stays longer than 1.2 seconds.
+  - **Blades can't miss, so a weaker bot lets go sooner.** The easiest bot stays on its enemy for 0.3 seconds, then backs out for 1.5 seconds and comes again. The hardest stays for 4 seconds. In a player's first three matches no bot stays longer than 1.2 seconds.
   - While it is against its enemy and has cut, punched or fired in the last 2 seconds, it isn't stuck. Otherwise the usual rules for a stuck bot apply, so it goes around a wall, and backs out and comes again if it hits nothing.
   - It doesn't look for edges. A bot follows an enemy that was pushed off a ledge down to it.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
@@ -507,7 +507,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 
 The first fight is in the code too. Claude chose these details:
 
-- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena.
+- The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
@@ -520,7 +520,7 @@ The first fight is in the code too. Claude chose these details:
 
 Pilots don't sit inside their mech. Each hangar dock has a piloting rig: the pilot steps in, is wired up, and controls the mech from there. The rig is where the story's danger comes from, because what kills the mech kills the pilot.
 
-- **Plugging in:** the pilot uses the rig at their own dock. Its prompt uses E, and the builder's prompt next to it uses B, so both always show and neither hides the other (Claude's choice, after a playtest on 2026-12-20 couldn't open the builder). Other pilots don't see them, because only the owner can use them, and no prompt shows behind an open window or wheel (Claude's choice). The camera switches to the mech, and controls work as described in [Movement and controls](#movement-and-controls).
+- **Plugging in:** the pilot uses the rig at their own dock. Its prompt uses E, and the builder's prompt next to it uses B, so both always show and neither hides the other (Claude's choice, after a playtest on 2026-12-20 couldn't open the builder). Other pilots don't see them, because only the owner can use them, and no prompt shows behind an open window or wheel (Claude's choice). The camera switches to the mech, and controls work as described in [Movement and controls](#movement-and-controls). While a pilot is plugged in, mechs go through them, their own and everyone else's, so no mech stands on or bumps a pilot in a rig (Claude's choice, after a wide, low mech jumped onto its own pilot's head on 2026-12-24).
 - **In sync:** the pilot's body in the rig acts out what the mech does, such as stepping, aiming and punching. This is animation only and never affects the fight. Pilots step at the pace of their mech, raise their arms toward what they shoot at, and take turns with their fists. It works on R15 avatars. When they plug in, the rig wires them up with a small blue flash and they brace into it over 0.8 seconds. Each hit on their mech throws their upper body and head back, fast, and they recover within half a second. While they boost, they lean 15 degrees into it. The dock answers too: when they plug in, its clamp lights come on in pairs around the turntable, starting from the way out, and the rig's two cables pull in toward them; when the mech leaves, the rig's light pulses amber twice. Danny's agent picked those as art director (HANDOFF D96). The pilot's moves are Claude's choice, after the pilots who feel every blow in Pacific Rim, when Justin asked for pilot animations on 2026-12-21.
 - **Unplugging:** outside a match, a pilot can unplug at any time. The mech goes back to its dock. During a match they can't unplug.
 - **Dying:** when the mech explodes, the rig overloads and kills the pilot. Keep it quick and bloodless, with sparks and a flash, so the game suits Roblox's younger players.
@@ -533,7 +533,7 @@ Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways,
 
 - **The wheel:** hold G, point and let go, or tap G and click. The numbers 1 to 8 pick right away. A controller uses the D-pad down, the left stick and A. Phones have an EMOTE button.
 - **All eight are free.** The moves are the ones every Roblox avatar has, except the raised arm of Squad up. The names Groove and Shuffle, and which emotes there are, are Claude's choice.
-- Any step ends an emote. In the mech, the builder or a window, the wheel doesn't open.
+- Any step ends an emote, and so does getting into the rig. In the mech, the builder or a window, the wheel doesn't open.
 - **Change emotes:** the button at the bottom right of the wheel, or Y on a controller, opens the [approved screen](screens/README.md#the-emote-wheel-and-finding-a-squad). Pick an emote, then its place, and the two swap. The order is saved with the player.
 
 ### Clones
@@ -550,6 +550,7 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **Starting size:** a typical mech is about 100 studs tall, around 20 times a 5-stud pilot. The builder allows up to 120 studs in each direction.
 - **The hangar is built for both sizes.** Every dock fits the largest mech.
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
+- **What a pilot uses fits a pilot, not a mech.** Justin said on 2026-12-24 that the pilot rig and the build desk had the wrong scale: they were drawn for someone about 10 studs tall. For a 5-stud pilot, the rig is 8 studs high with about 7 between its arms, and the desk is 11 wide with its worktop at 3 (Claude's numbers). [station.luau](../models/map/station.luau) gives the rig and desk of a dock that size.
 - **Every dock has catwalks around the mech.** They are optional, for getting a close look at the upper parts and showing off the size.
 - **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map.
 - **It has to feel heavy.** Slow, weighty steps, dust and deep sound sell the size more than extra height does. Steps never shake the camera.
@@ -593,11 +594,11 @@ Every part has a Power value. A mech's Power is the total of its parts and shows
 | Block | Power | Health | Weight | What it is for |
 | --- | --- | --- | --- | --- |
 | Medium | 5 | 32 | 2 | The standard block |
-| Heavy | 5 | 45 | 14 | More health, but much heavier |
-| Light | 5 | 24 | 0.2 | Less health, but weighs almost nothing |
-| Compact | 15 | 72 | 0.5 | The most health in one block, but three times the Power, and it counts as three parts |
+| Heavy | 5 | 43 | 14 | More health, but much heavier |
+| Light | 5 | 23 | 0.2 | Less health, but weighs almost nothing |
+| Compact | 15 | 69 | 0.5 | The most health in one block, but three times the Power, and it counts as three parts |
 
-Medium keeps what a cube had before. The others stand to it as they do in Robocraft, where the four have 2000, 2800, 1500 and 4500 health, weigh 10, 70, 0.8 and 2.5, and only compact takes 3 CPU instead of 1 ([Chassis](https://wikiwiki.jp/robocraftjp/Chassis), Japanese Robocraft wiki). Rounding them is Claude's choice. CPU was Robocraft's build limit. Ours is the part limit, so a compact block counts as three of the 400 parts (Justin agreed on 2026-12-22 that it uses more of the build limit, and three is Robocraft's number).
+Medium keeps what a cube had before. The others stand to it as they do in Robocraft, where the four have 2100, 2800, 1500 and 4500 health in its [last version](#balance-from-robocraft), weigh 10, 70, 0.8 and 2.5, and only compact takes 3 CPU instead of 1. Rounding them is Claude's choice. CPU was Robocraft's build limit. Ours is the part limit, so a compact block counts as three of the 400 parts (Justin agreed on 2026-12-22 that it uses more of the build limit, and three is Robocraft's number).
 
 **Each kind has its own surface**, so players see on any mech what it is made of. Justin approved the four on 2026-12-22, after asking for softer lines on light and compact. A medium block is plain steel with a thin line around each cell, and a compact one has circuit lines, as in Robocraft. A heavy one shows bolted plates and a light one crossed ribs, which is Claude's design. Unpainted, heavy is dark, light is pale and compact is blue-green. Paint changes the color and keeps the pattern, and a finish the player picks covers it (Claude's choice). `models/kit/surfaces.py` makes the pictures. Each pattern also comes moved by half a tile, for shapes with a mesh of one cell, so that a tile always covers a cell from edge to edge.
 
@@ -701,7 +702,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
 
-**On a controller** Justin picked "Like Robocraft on Xbox" on 2026-12-22: the right trigger places, the left one removes, the bumpers turn the part, the left stick flies, the right one looks, A and B go up and down, and Y brings out the parts with SAVE and EXIT. Robocraft Infinity did the triggers and A and B this way ([review](https://waytoomany.games/2018/04/15/review-robocraft-infinity-xbox-one/)), and one button took its mirror through the middle, half a cell over and off ([Xbox Wire](https://news.xbox.com/en-us/2018/01/22/robocraft-infinity-getting-started-preview-xbox-one-windows-10/)). The other buttons are Claude's choice. The list of keys at the left shows them all with the names on the player's own controller.
+**On a controller** Justin picked "Like Robocraft on Xbox" on 2026-12-22: the right trigger places, the left one removes, the bumpers turn the part, the left stick flies, the right one looks, A and B go up and down, and Y brings out the parts with SAVE and EXIT. Robocraft Infinity did the triggers and A and B this way ([review](https://waytoomany.games/2018/04/15/review-robocraft-infinity-xbox-one/)), and one button took its mirror through the middle, half a cell over and off ([Xbox Wire](https://news.xbox.com/en-us/2018/01/22/robocraft-infinity-getting-started-preview-xbox-one-windows-10/)). The other buttons are Claude's choice. The list of keys at the left shows them all with the names on the player's own controller. A phone or a tablet with a controller builds the same way, through the crosshair (Claude's choice).
 
 | Action | Mouse and keyboard | Controller | Phone |
 | --- | --- | --- | --- |
@@ -740,14 +741,27 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 
 | Part | Good at | Weak at |
 | --- | --- | --- |
-| Legs | All-round: carry a lot, step over low scrap, can kick | Average speed |
+| Legs | All-round: carry a lot, step over low scrap, can kick | Slower than wheels and spider legs |
 | Reverse-joint legs | Jump the highest, a little faster than legs | Less health, carry less |
-| Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | Slow and heavy |
+| Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | The slowest, and heavy |
 | Roller-skating legs | Walk with full grip or skate almost as fast as wheels | Slow on foot, drift and climb badly on wheels |
-| Spider legs | Steep heaps and uneven ground, keep their speed until half of them are lost | Carry less, easier to shoot off |
+| Spider legs | Fast, climb steep heaps, keep their speed until half of them are lost | Carry less |
 | Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
-| Tracks | Toughest, carry the most, good at pushing and hard to push | Slowest, can't jump |
+| Tracks | Toughest, carry the most, good at pushing and hard to push | Can't jump |
 | Hover pads | Fast, glide over rough ground, quick sideways moves | Fragile, drift, easy to knock around |
+
+Speed and health of the Junk-Grade parts, from [Robocraft's last version](#balance-from-robocraft). Wheels keep the 110 studs a second they had, and the others stand to them as in Robocraft. It has nothing like quadruped and skating legs, so their numbers are Claude's choice.
+
+| Part | Speed, in studs a second | Health of one |
+| --- | --- | --- |
+| Wheels | 110 | 368 |
+| Spider legs | 99 | 576 |
+| Hover pads | 94 | 280 |
+| Reverse-joint legs | 88 | 341 |
+| Tracks | 88 | 808 |
+| Legs | 82 | 590 |
+| Quadruped legs | 69 | 738 |
+| Roller-skating legs | 45 on foot, 100 skating | 664 |
 
 **The seven movement types Justin wants**
 
@@ -774,7 +788,7 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 - **Tracks can't jump.** A mech with a track on it doesn't jump, whatever legs or Spring it also has. Thrusters still lift it, because Justin wants thrusters to let any mech fly. A push moves tracks 20% less, on top of what Anchor does.
 - **Hover pads hold the mech up:** a mech on nothing but hover pads floats 8 studs over the ground, wherever the pads sit, so a body below them never drags. Justin asked for pads to work wherever they are mounted on 2026-12-21; the 8 studs are Claude's choice, to tune in playtests. With any other movement part in the mix, the mech stands on the ground. Justin chose on 2026-12-21 that pads too heavy for what they carry sink, as Robocraft's hover blades do: once the mech weighs more than its pads carry, it sits on the ground and drags.
 - **Weight, as in Robocraft:** up to what its movement parts carry, weight costs no speed. Past that, speed falls with the square of how far over it is, so a mech twice as heavy as its parts carry keeps a quarter of its speed, and one far over crawls at a tenth. Robocraft gives overloaded parts "a significant speed penalty" and nearly stops them when far over ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684), [Base Speed](https://robocraft.gamepedia.com/Base_Speed)). The square and the tenth are Claude's choice, to tune in playtests. Jumps get lower the same way.
-- **Hover pads are faster:** 95 studs a second instead of 80. They still brake with only 40% of the usual force, so from full speed they slide about 75 studs.
+- **Hover pads slide:** they brake with only 40% of the usual force, so from full speed they slide about 75 studs.
 
 **How the three new legs work**
 
@@ -840,22 +854,22 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 Justin chose on 2026-12-21 that mechs can tip over and get back up on a timer, as Robocraft's robots do ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)).
 
 - **Strong guns knock mechs over.** Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can topple a mech, so aiming at tall builds pays off. Every hit pushes the mech away from whoever dealt it, and it rocks back upright in about two seconds. Hits from opposite sides cancel out. Rams and fists count too, and a blast pushes each mech once.
-- **Heavy hits add up to a stagger** that runs out within a few seconds. When it is full, the mech falls. A usual walker never falls from a single shot. Two railgun shots within half a second topple it, and so do three cannon shots. A mech with more health takes more.
+- **Heavy hits add up to a stagger** that runs out within a few seconds. When it is full, the mech falls. A usual walker never falls from a single shot. Two railgun shots within half a second topple it, and so do three cannon shots close together. A mech with more health takes more.
 - **Every heavy gun shoves about equally well.** The shove has nothing to do with damage. A shot shoves harder the longer its gun reloads and the higher its grade, 5% for each grade like all other stats. No grade gets a one-shot knockdown of its own, because grades 10 to 12 come mostly from Robux crates.
 - **Tall and narrow mechs go over more easily.** What counts is how far apart the feet stand, front to back or side to side, whichever is less, next to how high the middle of the weight is. A usual walker's feet are about 0.3 times as far apart as its weight is high, a car's about 2 times. Below about 0.25, one strong shot is enough.
 - **Fast guns only rock a mech:** machine guns, seekers, drones and flak. They stop pushing once it leans 12 degrees, however many fire at it.
 - **No knocking down again and again.** For 10 seconds after it got up, a mech catches itself instead of falling.
 
-How many of its lives a walker falls in at least once, against one enemy of its own grade with 2 to 4 guns of one kind. This is a simulation with guessed aim, where 35% to 50% of shots hit, not a playtest:
+How many of its lives a walker falls in at least once, against one enemy of its own grade with 2 to 4 guns of one kind. This is a simulation of 1,500 lives for each grade with guessed aim, not a playtest, and it counts weapon energy:
 
 | Grade | Railgun | Missile | Mortar | Cannon | Launcher | Scattergun | Fist |
 |---|---|---|---|---|---|---|---|
-| 1 to 3 | 8% | 14% | 11% | 15% | 13% | 11% | 20% |
-| 4 to 6 | 30% | 34% | 38% | 27% | 23% | 36% | 28% |
-| 7 to 9 | 48% | 45% | 46% | 42% | 35% | 49% | 33% |
-| 10 to 12 | 51% | 55% | 54% | 45% | 43% | 38% | 49% |
+| 1 to 3 | 16% | 15% | 29% | 15% | 19% | 8% | 24% |
+| 4 to 6 | 46% | 34% | 32% | 26% | 26% | 37% | 31% |
+| 7 to 9 | 43% | 34% | 44% | 43% | 40% | 57% | 43% |
+| 10 to 12 | 42% | 45% | 42% | 49% | 44% | 30% | 52% |
 
-Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
+Against two enemies it is 43% to 72%. A narrow tank falls in up to 7% of its lives and a car in none, even against two enemies. Against machine guns nothing falls.
 
 - The model is BattleTech, where [20 or more damage in one turn](https://lehi-innovation.github.io/boardgame-rules/rules/battletech/) can make a mech fall, and Armored Core 6, where [heavy weapons fill the stagger meter much faster than fast ones, and it drains after a few seconds without a hit](https://www.escapistmagazine.com/how-stagger-meter-work-armored-core-6/). All the numbers above are Claude's choice.
 - **Fast wheels lean out of hard turns,** as Robocraft's wheels are "prone to tipping over" at their high speeds. A mech that drives like a car, on nothing but wheels, leans away from the middle of a turn as hard as the turn pulls it sideways: a steady one leans about 25 degrees in its hardest turn at full speed and stays up with its outer wheels on the ground, and the most top-heavy one rolls over. Legs, tracks and hover pads don't. The amount is Claude's choice.
@@ -906,7 +920,7 @@ Justin said on 2026-12-18 that the game should feel like Robocraft, and to use i
 - **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
 - **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
 - **Steps are quick.** See below.
-- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
+- **The camera sits as in Robocraft.** Justin asked for its camera angle on 2026-12-22. In [Robocraft's own fight pictures](https://store.steampowered.com/app/301520/Robocraft/) the robot is in the lower half of the screen, its top 62% to 68% of the way down, and the crosshair in the middle is clear of it. So the camera turns around a point above the mech, not around its middle. The top of the mech stays just under the crosshair at every zoom, and rises or falls with what is left of the mech. The view starts two mech heights away, 140 studs at least, looking 12 degrees down. Under a roof it comes down to fit. In its dock, the pilot sees the mech through the dock's back frame, which would hide all of it. A spectator gets the same view. The numbers are Claude's choice, measured from those pictures. [Before and after](screens/hud/camera.jpg) is a drawing with plain blocks.
 - **A mech faces where its pilot aims.** Justin decided this on 2026-12-18: like Robocraft's legs, the body turns toward the crosshair while the mech walks forward, sideways or backward, so a gun fixed to the body follows the crosshair. The mech's turn rate still limits how fast the body comes around, so a wide or heavy build is easier to get behind. These details are Claude's choice: a mech without a pilot turns the way it walks, and a free cursor on a button or menu doesn't turn the mech. After plugging in, the mech keeps facing the way out until the pilot moves the mouse or clicks.
 - **On a PC the mouse turns the view, and the crosshair stays in the middle.** Justin asked for Robocraft's aim on 2026-12-22. In [Robocraft's own fight picture](https://store.steampowered.com/app/301520/Robocraft/) the crosshair is in the exact middle and no cursor shows. Its [manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684) says the robot faces wherever you aim, the weapons aim at what is under the crosshair, and holding Ctrl frees the cursor. This works from plugging in until the pilot gets out, in the hangar too. The cursor comes back by itself for every window, the shop, the builder, the emote wheel, the chat and Roblox's own menu. Phones and gamepads already aimed with the middle. Claude's choices: **Left Alt** frees the cursor while it is held, because Ctrl is our boost. The match plate says so in the hangar, as text only. The mouse turns the view half a degree for each pixel sideways and 0.4 up or down, times the player's own sensitivity in Roblox's settings.
 - **A shot goes to the block under the crosshair.** On the shooter's screen a mech is a moment behind and its body bounces, so the game also sends which block the player aims at and where on it. The server aims at that same place on its own copy of the mech, and still checks everything in between.
@@ -938,7 +952,7 @@ Legs take quick, springy steps with the weight of a giant machine behind them. T
 - **Jumps and falls:** plain legs tuck up in the air, and all feet slam down on landing. The faster the fall, the harder the stomp, up to 2.5 times a walking step.
 - **Slow mechs shuffle.** Below a quarter of the starter mech's speed, steps get shorter and softer instead of slower.
 - **A cloaked mech** leaves no dust and makes no thud for other players.
-- **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 60 studs a second stomps every 0.5 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
+- **Starting values** for a leg 50 studs tall: a foot lands 18 studs ahead of the hip and lifts 9 studs, a full cycle covers 60 studs, and a foot is on the ground for 60% of it. The starter mech at 82 studs a second stomps about every 0.37 seconds. On each step its body drops 3.5 studs and leans 2 degrees, and settles in about half a second. These got quicker on 2026-12-18 to match the feel Justin asked for: before, a foot landed 22 studs ahead and stomped about every 0.6 seconds. A landing after a fall drops it further, up to 2.5 times.
 - **The model:** the game cuts each leg's model into a thigh, a shin and a foot at 50% and 14% of its height. A model can move the cuts with the number attributes `Knee` and `Ankle`, as shares of its height above the sole. One piece of the thigh can have the attribute `BodySocket`: it hangs on the mech's body, so it hides the gap above the thigh when the body bounces. A model that is all one piece can't bend, so it steps as a whole.
 - **The model of a leg that stands bent**, such as a spider, quadruped or reverse-joint leg, is made standing like that. The game cuts it into a thigh, a shin and a foot. Everything below the ankle is the foot. Every other piece belongs to the line it is closest to: hip to knee, or knee to ankle. The joints are the same for every style and are in `LegSkin.SHAPES`, so `Knee` and `Ankle` don't work on these.
 
@@ -970,19 +984,19 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 - **When a mech is cut in two,** the piece with the most Power stays in the fight and the rest falls off as lost parts.
 - **Blades cut for as long as they touch an enemy, at any speed,** as Robocraft's Tesla blades did. Justin asked on 2026-12-24 how Robocraft made melee work, and this is the biggest difference: until then a blade hurt only when it hit fast, and held against an enemy it did nothing. The details are Claude's choices, except where they say otherwise.
   - **The numbers:** a Junk-Grade blade cuts for 32 damage. One blade cuts 4.5 times a second, and the blades of a mech together 14.2 times with four, 14.9 with six and 29.9 with twelve or more. How often they cut is from Robocraft's last patch, of November 15, 2023, in the [community's data sheet](https://docs.google.com/spreadsheets/d/19NcNYMFHartyMoAjplOCPB2cu-iztbHFpX4i19eHyhQ). The blades share those cuts evenly, so one that touches nothing wastes its own. The damage follows from half of Robocraft's pace, which Justin chose on 2026-12-24.
-  - **Each cut takes 1.38 of the 100 [weapon energy](#weapons),** the same share as in Robocraft, so blades can't cut without end and guns on the same mech run out sooner. A cut that hurts nobody costs nothing.
+  - **Each cut takes 1.38 of the 100 [weapon energy](#weapons),** the same share as in Robocraft, and the pool refills meanwhile. One blade never runs dry. Four that all touch do after about 10 seconds, and then cut about half as often. Guns on the same mech run out sooner. A cut that hurts nobody costs nothing.
   - **It goes deeper than one part,** like a punch: what is left when a part breaks goes on into at most four more.
   - **An EMP switches blades off** for as long as it does guns. A cut never topples a mech.
   - **A charge still hits extra.** A blade that hits at speed also does damage by the collision formula below, with a high impact rating, and the speed that counts is the speed of the blade where it hits. A blade far out on a spinning mech therefore hits much harder than one standing still. The blade takes only 10% of that damage itself, and nothing from cutting.
   - **Each hit takes HP off a part,** and the part only breaks off when its HP runs out.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
 - **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay. The details below are Claude's choices, except where they say otherwise.
-  - **The numbers:** the fire button throws punches when an enemy is within 70 studs of the arm's shoulder and within its aim, so it never swings at thin air. The crosshair doesn't have to be on the enemy, because up close it passes over most mechs. The fist goes for the part under the crosshair, or else for the enemy part closest to it. A pilot who looks to the side or back throws no punch at a mech in front. A squadmate only gets a punch with the crosshair on them, and a cloaked mech isn't given away. The crosshair shows its red cross until a punch would start. A Junk-Grade punch deals 120 damage, once a second. That is more than any gun of the same grade, because it has to get so close. An arm only aims 45 degrees to each side, because the full circle is for guns.
-  - **A punch goes deeper than one part.** When it breaks the part it hits, the damage it has left goes on into the parts that were joined to it, the closest first, and into at most four more. A Junk-Grade punch breaks three medium cubes and hurts a fourth, where it used to break one and lose the rest. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Justin asked on 2026-12-24 how Robocraft made melee work, and there a hit also hurts the parts joined to the one it lands on ([Wikipedia](https://en.wikipedia.org/wiki/Robocraft)). The limit of four is Claude's choice, to tune in playtests. Guns still lose what is left over, except the [railgun](#weapons).
+  - **The numbers:** the fire button throws punches when an enemy is within 70 studs of the arm's shoulder and within its aim, so it never swings at thin air. The crosshair doesn't have to be on the enemy, because up close it passes over most mechs. The fist goes for the part under the crosshair, or else for the enemy part closest to it. A pilot who looks to the side or back throws no punch at a mech in front. A squadmate only gets a punch with the crosshair on them, and a cloaked mech isn't given away. The crosshair shows its red cross until a punch would start. A Junk-Grade punch deals 80 damage, once a second. Four arms deal a third more than four machine guns, because they have to get so close. It was 120 until 2026-12-24, when a punch began to go deeper than one part: with 120, four arms would blow up 4 in 10 small mechs in under 5 seconds, and with 80 it is 1 in 50 (simulated, with 70% of the punches landing). An arm only aims 45 degrees to each side, because the full circle is for guns.
+  - **A punch goes deeper than one part.** When it breaks the part it hits, the damage it has left goes on into the parts that were joined to it, the closest first, and into at most four more. A Junk-Grade punch breaks two medium cubes and hurts a third, where it used to break one and lose the rest. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Justin asked on 2026-12-24 how Robocraft made melee work, and there a hit also hurts the parts joined to the one it lands on ([Wikipedia](https://en.wikipedia.org/wiki/Robocraft)). The limit of four is Claude's choice, to tune in playtests. The damage of [guns](#balance-from-robocraft) carries on too, without a limit.
   - **You can see it coming:** the arm pulls back first, and the punch lands 0.3 seconds later on the enemy that is in reach by then. It can miss a mech that got away. An arm that is shot off or switched off by an EMP meanwhile hits nothing.
-  - **Arms take turns,** spread evenly over one second, and more than four add no damage, like [guns](#weapons).
+  - **Arms take turns,** spread evenly over one second, and more than four add no damage. Unlike guns, each of the four adds as much as the first.
   - **Where they go:** only on the left or right side of a mech, like shoulders. An arm always hangs down and faces forward, however it is turned. It is 24 studs wide, 76 high and 30 deep, so small mechs have no room for one. The arm on the left is the mirror image of the one on the right. The mech walks on its legs, not on its knuckles.
-  - **Saved mechs** still load. An old fist that has no place as an arm, such as one on the front, goes back to its owner, and the rest of the mech stays as it was.
+  - **Saved mechs** still load. An old fist that fits as an arm where it is stays there. One that doesn't, such as one on the front or one that would reach below the legs, moves to the free side of a block nearest to where it was, without lifting the legs off the ground. Only if there is no such side does it go back to its owner. The rest of the mech stays as it was.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam. Only blades cut while they touch.
 - The server decides every hit, so a cheating player cannot fake damage.
 - A player's device says how fast its mech moves, so in a ram the server counts it as moving and spinning no faster than the server saw it move over the last half second, with a little room for lag. A mech that stands still can't claim speed (Claude's choice).
@@ -992,10 +1006,10 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 Justin asked on 2026-12-21 for animation on the parts that sat still, and for hit and death reactions. Robocraft is the reference for the feel. These are looks only: aim, damage and movement don't change, and the camera never shakes for them. The numbers are Claude's choice, to tune in playtests.
 
 - **Shotguns, railguns and splash launchers stand upright on every side of a mech,** as in Robocraft (Claude's choice). Every gun is mounted by its left side, so before this they hung upside down on the left of a mech and lay on their side on the roof. Only the model turns around its barrel: the block that gets hit, the aim and the snap stay as they are.
-- **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Cataclysm and Extinction, and the repair beams of Colossus and Forbidden. The others look the same upside down. On the roof all of them stay on their foot.
-- **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (300 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
-- **A heavy shot rocks its own mech back,** 1.5 degrees for a 300-damage shot.
-- **A mech that a shot hits rocks away from it,** 2.5 degrees for a 300-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
+- **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Cataclysm and Extinction, and the repair beams of Colossus and Forbidden. The others look the same upside down. On the roof all of them stay on their foot. A gun on the left or right side that points straight up or down also gets the half turn on the left, so with the mirror on the two are mirror images however they are turned (Claude's choice).
+- **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (270 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
+- **A heavy shot rocks its own mech back,** 1.5 degrees for a 270-damage shot.
+- **A mech that a shot hits rocks away from it,** 2.5 degrees for a 270-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
 - **An exploding mech blows apart into its parts,** like a robot in Robocraft. Every part it still has, and every part the final hit broke off, flies away from its middle and up, at up to 45 studs a second outward and 55 up, tumbling, and lies on the ground for 6 seconds like a part that broke off. The blast and the pilot's death in the rig stay as they are.
 
 **Balance: soft counters**
@@ -1009,61 +1023,108 @@ Justin decided on 2026-12-19 to balance the way Robocraft did: "lets do what rob
 
 **The weapon roster**
 
-Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set of four. The jobs come from Robocraft. The names, the looks, every number and the four styles of each type are Claude's choices, to tune in playtests. Each new type has 12 parts in four styles like every other type.
+Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set of four. The jobs come from Robocraft. The numbers come from [Robocraft too](#balance-from-robocraft), since 2026-12-24. The names, the looks and the four styles of each type are Claude's choices, to tune in playtests. Each new type has 12 parts in four styles like every other type.
 
-| Weapon | Job | How it fires | Junk-Grade numbers | State |
-| --- | --- | --- | --- | --- |
-| Machine gun | Sustained fire, close to mid range | Straight, instant | 60 damage a second, 1,200 studs | Built |
-| Cannon | Hard hits at mid to long range | Straight, instant | 120 every 2.5 seconds, 2,000 studs | Built |
-| Blade and fist | Contact | Ramming and punches | See above | Built |
-| Railgun | Sniper. The hardest single hit and the longest reach, and the slowest reload | Straight, instant | 300 every 6 seconds, 3,500 studs | Built |
-| Scattergun | Burst up close. Useless at range | 8 pellets in a 6 degree cone | 8 times 12 every 1.2 seconds, 500 studs | Built |
-| Splash launcher | Hits every part near where it lands, so it punishes tight builds and groups | Straight, bursts on impact | 50 every 2 seconds, 30 stud burst, 1,500 studs | Built |
-| Mortar | Reaches behind cover. Slow to land, so moving targets walk out of it | Drops from above on the aimed spot after a delay | 160 every 5 seconds, 50 stud burst, lands after 2 seconds, 2,500 studs | Built |
-| Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | 25 every 0.6 seconds, 60 stud burst, 2,500 studs | Built |
-| Lock-on missiles | Hits fast and flying mechs that are hard to track, after a lock that the target can break | Needs a lock, then flies after the mech | 140 every 4 seconds with a 1.5 second lock, 2,200 studs | Built |
-| Seeker | Low damage that needs little aim, for chasing light mechs | Turns onto the mech without a lock | 30 damage a second, 900 studs | Built |
-| Drone | Floats beside the mech and aims all the way around, so it has no blind spot. Weak and easy to shoot off | Straight, instant | 40 damage a second, 1,000 studs | Built, not playtested |
-| Repair beam | Support in Duo and Trio. Does nothing in Solo | Straight, instant. Heals a squadmate instead of harming | 40 health a second, 600 studs | Built |
+| Weapon | Job | How it fires | State |
+| --- | --- | --- | --- |
+| Machine gun | Sustained fire at any range | Straight, instant | Built |
+| Cannon | Hard hits at mid to long range | Straight, instant | Built |
+| Blade and fist | Contact | Ramming and punches, see above | Built |
+| Railgun | Sniper. The hardest shot that flies straight, and it goes through what it breaks | Straight, instant | Built |
+| Scattergun | Burst up close. Useless at range | 8 pellets in a 3 degree cone | Built |
+| Splash launcher | A stream of shells that needs no exact aim, and drains its energy in seconds | Straight, bursts on impact | Built |
+| Mortar | Reaches behind cover. Slow to land, so moving targets get out of the way | Drops from above on the aimed spot after a delay | Built |
+| Flak | The answer to flyers. Bursts near a mech that is off the ground, weak against one on it | Straight, bursts near airborne mechs | Built |
+| Lock-on missiles | Hits fast and flying mechs that are hard to track, after a lock that the target can break | Needs a lock, then flies after the mech | Built |
+| Seeker | Low damage that needs little aim, for chasing light mechs | Turns onto the mech without a lock | Built |
+| Drone | Floats beside the mech and aims all the way around, so it has no blind spot. Weak and easy to shoot off | Straight, instant | Built, not playtested |
+| Repair beam | Support in Duo and Trio. Does nothing in Solo | Straight, instant. Heals a squadmate instead of harming | Built |
+
+#### Balance from Robocraft
+
+Justin asked on 2026-12-24: "lets use robocrafts numbers and balancing since they already went through the trials and errors, we could just pick up where they left off". He saw [today's numbers next to Robocraft's](https://claude.ai/artifact/T67LU3E38y8Rz26BFXF4i4) and, because Robocraft's deathmatch brought players back and ours is one life against everyone, he chose **half of Robocraft's pace**: mechs last twice as long as they did there.
+
+The numbers are from Robocraft's last balance patch, Community Balance Patch 11.0 of 15 November 2023, as collected in the [Robocraft Master Data Sheet](https://docs.google.com/spreadsheets/d/19NcNYMFHartyMoAjplOCPB2cu-iztbHFpX4i19eHyhQ) and matching the pictures in its [patch notes on Steam](https://store.steampowered.com/news/app/301520). How they become ours is Claude's choice:
+
+- **Damage:** 473 of theirs is 1 of ours, so four Junk machine guns deal 240 a second. Every weapon stands to the others as it did in Robocraft. Theirs came in several strengths, so weapons that only existed as a stronger one are brought down to the level of the others first.
+- **Health:** a part has as much as a Robocraft part of the same cost, where 5 Power is one point of their build limit and a medium cube's 32 health is their 2,100.
+- **Distance:** 10 studs for each of their units, and never more than 3,000 studs.
+
+| Weapon, Junk grade | Damage | Seconds between shots | Fire of one gun | Guns for full fire | Energy a shot | Reach in studs | Health |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Machine gun | 24 | 0.294 | 34% | 4 | 1.47 | 2,260 | 274 |
+| Cannon | 168 | 1.5 | 50% | 4 | 17.8 | 2,260 | 305 |
+| Railgun | 270 | 2.2 | 70% | 2 | 36.2 | 2,260 | 335 |
+| Scattergun | 38 for each of 8 pellets | 0.87 | 58% | 4 | 14.3 | 750 | 274 |
+| Launcher | 58 | 0.36 | 35% | 4 | 4.35 | 3,000 | 305 |
+| Mortar | 316 | 1.15 | 77% | 2 | 23.9 | 2,850 | 335 |
+| Flak | 18 | 0.222 | 58% | 4 | 2.77 | 3,000 | 274 |
+| Missile | 70 | 0.556 | 50% | 4 | 8.67 | 3,000 | 305 |
+| Seeker | 11 | 0.25 | 30% | 4 | 1.2 | 1,500 | 244 |
+| Drone | 16 | 0.294 | 34% | 4 | 1.47 | 1,880 | 183 |
+| Repair beam | 10 health back | 0.147 | 34% | 4 | 0.89 | 1,000 | 244 |
+| Fist | 80 | 1 | 25% | 4 | 4.9 | 70 | 244 |
+
+"Seconds between shots" is for a mech with one gun of that kind.
+
+- **The first gun counts most.** With one machine gun a mech has 34% of the fire of four, with two 56%, with three 78%. "Fire of one gun" says how much the first one is worth, and each further one adds the same again. Past "guns for full fire" more add nothing. They still soak hits and take over when others are shot off. The build screen's firepower counts the same way.
+- **Damage carries on.** When a hit breaks a part, what is left goes on into the parts joined to it, the closest first, until it is used up. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Until 2026-12-24 it was lost, so a cannon wasted most of its damage on cubes.
+- **A burst counts once for each mech.** The part nearest to where it lands takes the damage, a quarter of it at the edge of the burst, and the rest carries on. Until 2026-12-24 a burst hurt every part it reached, so mortars and launchers destroyed the biggest mechs in seconds.
+- **No Robocraft number:** it had no cannon, so ours stands on its smaller railgun. Fists and drones are Claude's choice too, and a drone stays at two thirds of a machine gun.
+- **What Justin decided before stays:** no build limit, repairs that cost Scrap and need the mech to stand still, a mech that explodes when 75% of its Power is gone, shields that refill, the grades, and the limit for paid parts. Missiles, flak and mortars cost a Robocraft robot 100 to 290 of its 2,000 build points. Ours cost about as much Power as any gun, so they pay with energy instead.
+
+How long four Junk-Grade guns need to blow a mech up when every shot hits, calculated with the game's damage code and not played. In a fight some shots miss, so it takes longer:
+
+| Seconds against | Starter mech | Full mech, 400 parts | Huge mech, 9,700 Power |
+| --- | --- | --- | --- |
+| Machine gun | 7 | 57 | 287 |
+| Cannon | 8 | 89 | 496 |
+| Railgun | 11 | 117 | 569 |
+| Scattergun | 2 | 39 | 216 |
+| Launcher | 4 | 69 | 353 |
+| Mortar | 3 | 65 | 321 |
+| Missile | 11 | 114 | 585 |
+| Seeker | 12 | 111 | 507 |
+| Flak, against a flyer | 3 | 29 | 175 |
+| Flak, on the ground | 16 | 161 | 727 |
 
 **Ability parts**
 
 Two utility parts do something when the pilot presses the ability key, Q on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
 
 - **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
-- **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
-- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
+- **A blink jumps the mech 150 studs the way it faces,** and works again after 26 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
+- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 16. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
-- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
+- The 26, 16 and 3 seconds are from Robocraft's last version. The other numbers, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
 
-- **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
-- **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
-- **A mortar shell ignores what is between the gun and the aimed spot.** It comes down from 170 studs above that spot, after its delay, and bursts on the first thing under it: a roof, a flying mech or the ground. Even the slowest mech walks out of the burst in that time if its pilot sees it coming. Everyone sees the shell fly in an arc, and two rings on the ground where it will land. The outer ring is as wide as the burst, and the inner one closes in until the shell lands. Like the outlines of mechs, the rings are blue for your own and your squad's shells and red for everyone else's. Red ones also have arrows that point in, and blue ones two ticks on each side (the art director's choice). Two shells share rings only if both would look the same.
-- **A flak shell bursts when it comes within 60 studs of an enemy mech that is off the ground,** so a near miss still hits, and the burst damages every part inside it. A mech is off the ground when its lowest point is more than 25 studs above whatever is under it. That covers flying and a jump on reverse-joint legs, and leaves out a hop on a Spring. A shell that hits anything without bursting deals 30% of its damage, which makes flak the weakest gun against a mech on the ground. This is the one weapon whose damage depends on what the target is doing. The game needs it because nothing else answers flying. **Flak that keeps landing hits harder,** as Robocraft's did ([Weapons, Robocraft wiki](https://robocraft.fandom.com/wiki/Weapons)): each burst that damages a mech within 1.5 seconds of the last one on that mech adds 15% to the next one on it, up to 60% more. Each target has its own count, so spreading flak over several flyers doesn't build it up. A longer pause starts again from the usual damage. The numbers are Claude's choice, to tune in playtests.
-- **A shot from a missile or a seeker turns onto a mech.** If the aim isn't on a mech already, the shot goes to the enemy mech nearest to the crosshair, as long as it is within a few degrees of it, in reach and in plain sight. A missile turns up to 12 degrees and a seeker 8. Cover between the gun and the mech breaks it, and so does another mech in the way. A shot that is already on a mech goes for the part the player aimed at.
-- **A missile has to lock first.** The trigger stays held for 1.5 seconds before each shot, and everyone sees the launcher charge, like a charging cannon. The lock doesn't need a target yet: what counts is where the crosshair is when the missile leaves. Then it flies at 700 studs a second and chases the mech it locked, turning up to 120 degrees a second. It damages the first thing in its way, so a pilot shakes it off behind cover, with a blink at the last moment, or by running when it is almost out of reach. It flies as far as its range and then goes out. Without a mech to chase, it flies straight. The speed, the turn and that nothing can shoot it down are Claude's choices.
+- **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close four of them deal two and a half times what four machine guns do, until their energy runs out after about 5 seconds. Past 750 studs they do nothing.
+- **A launcher's burst reaches 44 studs and a mortar's 80.** It hits [each mech once](#balance-from-robocraft), and never the mech that fired it or its squadmates. Walls don't stop a burst.
+- **A mortar shell ignores what is between the gun and the aimed spot.** It comes down from 170 studs above that spot, after its delay, and bursts on the first thing under it: a roof, a flying mech or the ground. It lands after 2 seconds. Even the slowest mech gets out of the burst in that time if its pilot sees it coming, one on skating legs by skating. Everyone sees the shell fly in an arc, and two rings on the ground where it will land. The outer ring is as wide as the burst, and the inner one closes in until the shell lands. Like the outlines of mechs, the rings are blue for your own and your squad's shells and red for everyone else's. Red ones also have arrows that point in, and blue ones two ticks on each side (the art director's choice). Two shells share rings only if both would look the same.
+- **A flak shell bursts when it comes within 50 studs of an enemy mech that is off the ground,** so a near miss still hits, and the burst reaches 85 studs. A mech is off the ground when its lowest point is more than 25 studs above whatever is under it. That covers flying and a jump on reverse-joint legs, and leaves out a hop on a Spring. On a mech that stands on the ground a shell only does its plain damage, and a set of four flak guns deals less than four of any other gun. This is the one weapon that depends on what the target is doing. The game needs it because nothing else answers flying. **Flak that keeps landing hits harder,** as Robocraft's did: each burst that damages a mech within 1.5 seconds of the last one on that mech adds 50% to the next one on it, up to six times, so from 18 damage to 72. Each target has its own count, so spreading flak over several flyers doesn't build it up. A longer pause starts again from the usual damage.
+- **A shot from a missile or a seeker turns onto a mech.** If the aim isn't on a mech already, the shot goes to the enemy mech nearest to the crosshair, as long as it is within a few degrees of it, in reach and in plain sight. A missile turns up to 12 degrees and a seeker 8. Cover between the gun and the mech breaks it, and so does another mech in the way. A shot that is already on a mech goes for the part the player aimed at. Otherwise it goes for the middle of the mech, or for the part next to it if there is a gap, such as between two legs (Claude's choice). A cloaked mech isn't given away: no shot turns onto it, and a missile aimed straight at it flies there without chasing it (Claude's choice).
+- **A missile has to lock first.** The trigger stays held for 2.5 seconds, and everyone sees the launcher charge, like a charging cannon. Then it fires one missile after another for as long as the trigger stays held, as Robocraft's did, and locks again after the pilot lets go. The lock doesn't need a target yet: what counts is where the crosshair is when the missile leaves. Then it flies at 700 studs a second and chases the mech it locked, turning up to 120 degrees a second. It damages the first thing in its way, so a pilot shakes it off behind cover, with a blink at the last moment, or by running when it is almost out of reach. It flies as far as its range and then goes out. Without a mech to chase, it flies straight. The speed, the turn and that nothing can shoot it down are Claude's choices.
 - **A drone is a weapon that floats beside the mech.** Justin asked for it on 2026-12-20: "weapons that can float around and follow the player's mech ... and shoot where the player aims". He chose a new weapon type with its own gun, over a mount that makes any gun float. Everything else here is Claude's choice, to tune in playtests.
   - **In the builder** it goes on a snap like any other part and then hangs 14 studs off it, in the hangar too. That space counts toward the size limit. Nothing attaches to a drone.
   - **In a fight** it stays at that spot beside the mech, drifts up to 2.5 studs around it without touching a part next to it, and between two parts that leave too little room or right next to a mortar its model shrinks, to about half at most, while the block that gets hit keeps its size, and fires with the fire button like every other gun. It turns to the crosshair in every direction, like every gun. Like them, it doesn't fire while its barrel would go through another part of its own mech. It also holds its fire while its barrel touches one, so a part right in front of a drone blocks it that way.
-  - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,000 studs and has 120 health, the least of any weapon.
+  - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,880 studs and has 183 health, the least of any weapon.
   - **A drone can be shot off, and a mech carries as many as its pilot owns.** Justin decided both on 2026-12-20: "Yes it can be shot down, and no special limit". So it is a part like any other: it has its own health, breaks off with the part it was put on, and comes back with a repair.
   - Not built: a drone that trails behind and catches up when the mech moves. Its model only drifts around a fixed spot.
-- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second, the pace of its own repair: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale. The beam has a white-hot line inside and a dark sheath around it, swells with every pulse, and throws green sparks where it meets the plate (Claude's choices, for Danny's agent to judge).
-- **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
-- **A railgun shot goes through what it breaks,** like Robocraft's rail. When the part it hits breaks, the damage it has left goes on along the same line into the next part, of any mech, up to two more parts. A shield or a part that survives the hit stops it, and so does a wall. A tracer ends where the shot stopped. Two more parts is Claude's choice, to tune in playtests.
-- **Guns of one kind take turns,** as in Robocraft. When the trigger goes down, the ready guns of each kind fire one after another, spread evenly over one reload: three cannons fire at 0, 0.8 and 1.7 seconds instead of all at once. Held down, each gun keeps its own reload, so they stay apart. More guns of a kind still means more damage, just as a stream instead of one volley. Punching arms take turns in the same way, but only those with something in reach. Only the picked kind fires; see Weapon switching below.
-- **Past four guns of one kind, more add no fire,** as in Robocraft, where the fire rate stops growing at four weapons of a type ([Laser Gun](https://robocraft.fandom.com/wiki/Laser_Gun)). With more than four, each gun's reload grows by count ÷ 4, so eight machine guns fire as many shots a second as four. The extra guns still soak hits and keep firing when some are shot off. The build screen's firepower counts the same way. Since 2026-12-22 punching arms count too. Justin approved this limit on 2026-12-21, under his go-ahead for everything while he is away; four is Robocraft's number.
+- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale. The beam has a white-hot line inside and a dark sheath around it, swells with every pulse, and throws green sparks where it meets the plate (Claude's choices, for Danny's agent to judge).
+- **A railgun deals about as much over time as a cannon.** What it has over a cannon is the size of one hit: 270 at once, more than one and a half cannon shots. It no longer reaches further than the others, because Robocraft's didn't.
+- **A railgun shot goes through what it breaks,** like Robocraft's rail. When the part it hits breaks, the damage it has left goes on along the same line into the next part, of any mech, up to two more parts. A shield or a part that survives the hit stops it, and so does a wall. A tracer ends where the shot stopped. What the last of them leaves [carries on](#balance-from-robocraft) into the parts joined to it. Two more parts is Claude's choice, to tune in playtests.
+- **Guns of one kind take turns,** as in Robocraft. When the trigger goes down, the ready guns of each kind fire one after another, spread evenly over one reload: three cannons fire at 0, 0.9 and 1.8 seconds instead of all at once. Held down, each gun keeps its own reload, so they stay apart. More guns of a kind still means more damage, just as a stream instead of one volley. Punching arms take turns in the same way, but only those with something in reach. Only the picked kind fires; see Weapon switching below.
 - **A mortar only fires while the mech is on the ground,** as Robocraft's mortar does ([Weapons](https://robocraft.fandom.com/wiki/Weapons)). In the air, its trigger does nothing and spends no energy. Same approval as above. The crosshair doesn't show it yet (Claude's choice, to keep the HUD unchanged until a frame is designed).
 - **Flak also only fires from the ground,** as in Robocraft, where "flak only fires while the bot is on the ground" ([Robocraft's Manual on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684)). So flak is how ground mechs fight flyers, and a flyer has to fight other flyers with other guns. In the air its trigger does nothing and spends no energy. Justin asked on 2026-12-21 for combat to play like Robocraft's.
-- **Machine guns spread while held,** as in Robocraft, where holding fire grows the reticle and costs accuracy, and tap-firing stays on target ([Laser Gun](https://robocraft.fandom.com/wiki/Laser_Gun)). The first shot goes where the crosshair points. Each second of fire without a pause of more than 0.3 seconds widens the spread, up to 3 degrees off the aim after 1.5 seconds. Half a second after a pause it is gone again. The crosshair's ticks slide out to show it. Only machine guns spread. The numbers are Claude's choice, to tune in playtests: the Robocraft wiki gives none. Justin approved building it on 2026-12-21, under his go-ahead for everything while he is away.
+- **Machine guns spread while held,** as in Robocraft, where holding fire grows the reticle and costs accuracy, and tap-firing stays on target ([Laser Gun](https://robocraft.fandom.com/wiki/Laser_Gun)). The first shot goes where the crosshair points. Fire without a pause of more than 0.35 seconds widens the spread, up to 1.5 degrees off the aim after 1 second. Half a second after a pause it is gone again. The crosshair's ticks slide out to show it. Only machine guns spread. The 1.5 degrees and the second are from Robocraft's last version, the rest is Claude's choice. Justin approved building it on 2026-12-21, under his go-ahead for everything while he is away.
 
 **Weapon switching**
 
 Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2026-12-21, over every gun firing together. A mech with machine guns, cannons and flak fires only its machine guns until its pilot picks another kind. The rest is Claude's choice, to tune in playtests:
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind. Losing guns doesn't move a kind: a kind with no gun left drops off the HUD and the others keep their order and their numbers, so a repair brings it back to its old place.
-- **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
+- **Picking:** keys 1 to 9 on a keyboard and 0 for the tenth kind, left and right on a gamepad's D-pad, or a tap on a tile on a phone. An eleventh or twelfth kind has no key: on a keyboard, hold Left Alt to free the mouse and click its tile (0 and no further keys are Claude's choice). The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
@@ -1072,11 +1133,12 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 
 **Weapon energy**
 
-Every shot draws on one pool of weapon energy that each mech has, as in Robocraft, where it shows as two bars beside the crosshair and refills from empty to full in 10 seconds while the guns are quiet ([Power, Robocraft wiki](https://robocraft.gamepedia.com/Power)). A pilot can fire a few guns for long or many guns in a short burst, so stacking guns pays off in bursts instead of without end. Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. The 10 seconds are Robocraft's; everything else is Claude's choice, to tune in playtests.
+Every shot draws on one pool of weapon energy that each mech has, as in Robocraft, where it shows as two bars beside the crosshair and refills from empty to full in 10 seconds. A pilot can fire a few guns for long or many guns in a short burst, so stacking guns pays off in bursts instead of without end. Justin asked on 2026-12-21 to get as close to Robocraft's systems as we can. Since 2026-12-24 the costs are [Robocraft's](#balance-from-robocraft) too.
 
-- **A full pool lasts 20 seconds of steady fire from one gun,** whatever its kind: one shot costs as much as its share of that. Four guns empty it in 5 seconds. A slow, hard gun pays more per shot than a fast one, the same per second.
-- **It refills from empty to full in 10 seconds,** starting 0.3 seconds after the last shot. Fists and repair beams draw on it too.
-- **A gun that can't pay for its shot stays loaded** and fires once there is enough. A missile's lock starts again.
+- **It refills all the time,** also while the mech fires, from empty to full in 10 seconds.
+- **Each kind of gun has its own cost,** in the table of [weapon numbers](#balance-from-robocraft), out of a full pool of 100. Four machine guns run dry after about 21 seconds, four scatterguns after 5 and four launchers after 4. One machine gun, seeker or drone never runs dry. A style that fires faster or slower costs as much a second as the plain one.
+- **An empty pool slows the guns down instead of stopping them:** they go on as fast as energy comes back. Fists and repair beams draw on it too.
+- **A gun that can't pay for its shot stays loaded** and fires once there is enough. A missile launcher keeps its lock meanwhile.
 - **Each fight starts full,** in a match or a practice arena.
 - **The HUD** shows it as two teal arcs around the crosshair, as in Robocraft, with its share in numbers beside the right one, as in the [Fight frames](screens/README.md#the-other-screens-robocraft-look). Teal, because blue is the shield and violet the abilities. They blink red while no gun left can pay for a shot.
 - The server keeps the pool. Bots use it like players.
@@ -1106,7 +1168,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
 - Damage to a shield counts toward the attacker's score.
-- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
+- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds. It is a deeper blue than the sky, and its bright edge has a dark line around it, so it shows in front of the sky and the ground alike (Claude's choice).
 
 ### What a fight shows
 
@@ -1278,7 +1340,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
 - **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
-- **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
+- **After a match that earns one,** a card pops in with light rays behind it, once the results have closed, so the card and the results table never lie over each other (Claude's choice): "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
 
@@ -1322,7 +1384,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 **Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
 - **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 439 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
-- **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
+- **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Four plain machine guns deal 240 damage a second, and four plain cannons 224 in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
@@ -1378,44 +1440,44 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | --- | --- | --- | --- | --- | --- |
 | Cannons | Cannon | Nothing special | Nothing | Barrel, body, mount | Scrapshot (Junk), Groundbreaker (Colossus), Cataclysm Cannon (Cataclysm) |
 | Cannons | Longshot | 40% more range. **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage | 10% less damage | Very long barrel, sight on top | Riot Act (Riot), Longbow (Military), Dinosaur Killer (Extinction) |
-| Cannons | Quickloader | Fires every 1.5 seconds instead of 2.5 | 35% less damage | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
-| Cannons | Charger | 20% more damage | Charges for 1.5 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Forbidden) |
+| Cannons | Quickloader | Reloads 40% faster | 35% less damage | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
+| Cannons | Charger | 20% more damage | Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Forbidden) |
 | Machine guns | Gunner | Nothing special | Nothing | One barrel, belt feed | Rivet Gun (Junk), Thunderhead (Colossus), Firestorm (Cataclysm) |
 | Machine guns | Long barrel | 40% more range | 15% less damage | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
 | Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several barrels that turn faster as it spins up | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Forbidden) |
 | Machine guns | Slugger | Each shot deals 3 times the damage | Fires at a third of the rate, 20% less range | Thick short barrel, big shells | Nail Gun (Salvage), War Drum (Warlord), Thousand Prayers (God) |
 | Railguns | Railgun | Nothing special | Nothing | Two long rails with a gap between them | Rebar Rifle (Junk), Decree (Warlord), Null Lance (Forbidden) |
 | Railguns | Heavy rail | 30% more damage | Reloads 40% slower | Thick rails, big capacitor block at the back | Girder Gun (Salvage), Spine of the Mountain (Colossus), Last Light (Extinction) |
-| Railguns | Repeater | Fires every 3.6 seconds instead of 6 | 35% less damage | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
+| Railguns | Repeater | Reloads 40% faster | 35% less damage | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
 | Railguns | Long rail | 30% more range | 15% less damage | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Cataclysm) |
 | Scatterguns | Scattergun | Nothing special | Nothing | Wide short barrel | Bucket of Bolts (Junk), Grapeshot (Siege), Bone Rain (Extinction) |
 | Scatterguns | Choke | Half the spread, 30% more range | 15% less damage | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Forbidden) |
-| Scatterguns | Auto | Fires every 0.7 seconds instead of 1.2 | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Cataclysm) |
+| Scatterguns | Auto | Reloads 40% faster | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Cataclysm) |
 | Scatterguns | Blunderbuss | 30% more damage | 30% less range | Flared bell muzzle | Hail Mary (Salvage), Rockslide (Colossus), Thunderclap (God) |
 | Splash launchers | Launcher | Nothing special | Nothing | Fat tube, round shells in a rack | Paint Can (Junk), Warlord's Welcome (Warlord), Singularity Seed (Forbidden) |
-| Splash launchers | Wide burst | The burst reaches 45 studs instead of 30 | 20% less damage | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Cataclysm) |
-| Splash launchers | Rapid | Fires every 1.2 seconds instead of 2 | 35% less damage | Revolving cylinder | Popcorn Maker (Salvage), Eruptor (Colossus), Chorus of Suns (God) |
+| Splash launchers | Wide burst | The burst reaches 66 studs instead of 44 | 20% less damage | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Cataclysm) |
+| Splash launchers | Rapid | Reloads 40% faster | 35% less damage | Revolving cylinder | Popcorn Maker (Salvage), Eruptor (Colossus), Chorus of Suns (God) |
 | Splash launchers | Long tube | 40% more range | 10% less damage | Long tube with a sight | Tear Gasser (Riot), Grenadier (Military), Ashfall (Extinction) |
 | Mortars | Mortar | Nothing special | Nothing | Short tube that points up, base plate | Stovepipe (Junk), Skyfall (Colossus), Sky Burial (Extinction) |
 | Mortars | Siege mortar | 30% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
 | Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Cataclysm) |
-| Mortars | Carpet | The burst reaches 75 studs instead of 50 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Forbidden) |
+| Mortars | Carpet | The burst reaches 120 studs instead of 80 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Forbidden) |
 | Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Lightkeeper (God) |
-| Flak | Airburst | The burst reaches 90 studs instead of 60 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Forbidden) |
-| Flak | Pom-pom | Fires every 0.4 seconds instead of 0.6 | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Cataclysm) |
+| Flak | Airburst | The burst reaches 128 studs instead of 85 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Forbidden) |
+| Flak | Pom-pom | Reloads 35% faster | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Cataclysm) |
 | Flak | High angle | 30% more range | 10% less damage | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
 | Missiles | Missile | Nothing special | Nothing | Box of launch tubes | Roman Candle (Junk), Ballista (Siege), Inevitable (Forbidden) |
 | Missiles | Wide lock | Turns onto a mech up to 20 degrees off the aim instead of 12 | 15% less damage | Wide sensor dish on top | Kettle (Riot), Bloodhound (Military), No Escape (Extinction) |
-| Missiles | Fast lock | Locks in 0.8 seconds instead of 1.5 | 15% less damage | Small tubes, a row of sensor eyes | Jumper Cable (Salvage), Stormchaser (Colossus), Seraph's Arrow (God) |
-| Missiles | Warhead | 30% more damage | Fires every 5 seconds instead of 4 | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Cataclysm) |
+| Missiles | Fast lock | Locks in 1.3 seconds instead of 2.5 | 15% less damage | Small tubes, a row of sensor eyes | Jumper Cable (Salvage), Stormchaser (Colossus), Seraph's Arrow (God) |
+| Missiles | Warhead | 30% more damage | Reloads 25% slower | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Cataclysm) |
 | Seekers | Seeker | Nothing special | Nothing | Small gun with one sensor eye beside the barrel | Mosquito (Junk), Bounty Hunter (Warlord), Fate (Forbidden) |
 | Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Cataclysm) |
-| Seekers | Swarm | Fires every 0.1 seconds instead of 0.2 | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
+| Seekers | Swarm | Fires twice as often | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
 | Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), Fathom (God) |
 | Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Forbidden) |
 | Drones | Gunship | 35% more damage | 30% less health | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
 | Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Cataclysm) |
-| Drones | Buzzer | Fires every 0.1 seconds instead of 0.2, for 20% more damage over time | Each hit is 40% weaker, 20% less health | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
+| Drones | Buzzer | Fires twice as often, for 20% more damage over time | Each hit is 40% weaker, 20% less health | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
 | Repair beams | Repair beam | Nothing special | Nothing | Emitter with a coil and a nozzle, no barrel | Duct Tape (Junk), Heart of the Mountain (Colossus), Last Rites (Extinction) |
 | Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Cataclysm) |
 | Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Forbidden) |
@@ -1471,7 +1533,7 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | EMPs | EMP | Nothing special | Nothing | Dome with a spike on top | Car Battery (Junk), Thunderstone (Colossus), Hush (God) |
 | EMPs | Wide pulse | Reaches 40% further | Jams for 25% less time | Wide flat dish | Blackout (Street), Jammer (Military), Dead Air (Extinction) |
 | EMPs | Long jam | Jams for 40% longer | Takes 30% longer to work again | Tall coil tower | Fridge Magnet (Salvage), Silencer (Warlord), Heat Death (Forbidden) |
-| EMPs | Fast cycle | Works again 30% sooner | Reaches 25% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Cataclysm) |
+| EMPs | Fast cycle | Works again 20% sooner | Reaches 20% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Cataclysm) |
 | Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Forbidden) |
 | Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Cataclysm) |
 | Thrusters | Rocket fist | **Follow-through:** all punches deal 10% more damage | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
@@ -2175,6 +2237,7 @@ Roblox allows paid loot boxes if the odds are shown before purchase and the box 
 
 - Call `PolicyService:GetPolicyInfoForPlayerAsync()` for each player. If `ArePaidRandomItemsRestricted` is true, that player must not be able to buy a crate with Robux or Scrap.
 - Plan for those players: sell the same items by direct purchase instead. Roblox lists this as an allowed alternative.
+- While the check fails, nobody knows yet, and the game keeps asking, less and less often. Until Roblox answers, that player can't buy a crate or open a paid one. Nothing is turned into parts: paid and gifted crates wait and arrive as crates, and crates they own still show, marked as being checked. Claude's choice.
 - If `IsPaidItemTradingAllowed` is false, that player cannot trade paid items. Trading is out of scope for now.
 
 Roblox's page does not name the restricted countries, so the per-player check is the only reliable test. Roblox revised this policy in 2026 after South Korea's odds-disclosure law and applied it worldwide ([Tech Times, June 2026](https://www.techtimes.com/articles/319148/20260626/koreas-loot-box-rules-push-roblox-disclose-item-odds-worldwide.htm)).
@@ -2246,7 +2309,7 @@ This keeps levels, the store and boxes worth playing for. A copied build is a pl
 
 ### Leaderboard tablet
 
-Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboard and the archive. Its button says LEADERBOARD, and the L key opens and closes it. It always opens on the board, and its heading reads BUILD ARCHIVE on the other lists.
+Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the leaderboard and the archive. Its button says LEADERBOARD, and the L key opens and closes it. It always opens on the board, and its heading reads BUILD ARCHIVE on the other lists. Opening another window from the buttons at the edge closes it, so only one is up at a time (Claude's choice).
 
 - **Board:** one board for everyone, across Solo, Duo and Trio, ranking the top 50 players by their own match score this week. It resets every Monday at 00:00 UTC. A player's score is the damage they dealt and the mechs they destroyed, not their squad's total, so all three levels count the same way.
 - **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
@@ -2273,7 +2336,7 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 
 - The server handles every upload, copy, removal and report, and checks the build again on upload and on copy.
 - The client only sends a build ID or an archive entry ID, never a build to copy.
-- Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player.
+- Uploads and copies are rate-limited, such as one upload every 30 seconds and one copy every 5 seconds per player. A refused or failed upload doesn't count: the next try only waits 3 seconds (Claude's choice).
 - The archive and leaderboard are shared across all servers. The archive goes in a data store with an ordered data store for the copy count, and the weekly board uses an ordered data store keyed by week. All calls are wrapped in `pcall`, and the tablet shows a "try again" message on failure.
 - A leaderboard build is saved with the player's score at the end of each match, so the board shows the build that earned the score.
 
@@ -2290,6 +2353,7 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 - **K/D** is mechs destroyed divided by deaths. Someone who never died counts as having died once.
 - **Whose:** anyone can look at anyone. That is everyone in the same server, and any player on the leaderboard, even when they aren't online. Someone in another server may show numbers that are a few minutes old.
 - **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
+- **Looking up:** pilots and uploads that need a new read from the saves are limited to 10 at once and then one every 3 seconds for each player, and none while the server has few reads left, so nobody can stall saving. Claude's choice.
 
 ## Clans
 

@@ -12,10 +12,16 @@ local sleepers: { Sleeper } = {}
 local stored: { [string]: any } = {}
 -- How many of the next writes fail, as they do while Roblox has trouble.
 local failures = 0
+-- Servers that can't write at all right now, by name.
+local down: { [string]: boolean } = {}
+-- How many times each key was written or looked at for writing.
+local calls: { [string]: number } = {}
 -- How many of the next writes are stored, but their answer gets lost, so they look failed.
 local lostAnswers = 0
 -- How many seconds the next write takes.
 local lag = 0
+-- How many seconds the answer to the next write takes, after it is stored.
+local slowAnswer = 0
 -- What the server's dice show, from 0 up to 1.
 local roll = 0.999
 -- Who is an admin, by user id.
@@ -53,6 +59,7 @@ end
 
 local store = {
 	UpdateAsync = function(_, key: string, change: (any) -> any)
+		calls[key] = (calls[key] or 0) + 1
 		if failures > 0 then
 			failures -= 1
 			error("502: API Services rejected the request")
@@ -65,6 +72,11 @@ local store = {
 		local value = change(copy(stored[key]))
 		if value ~= nil then
 			stored[key] = copy(value)
+		end
+		if slowAnswer > 0 then
+			local seconds = slowAnswer
+			slowAnswer = 0
+			sleep(seconds)
 		end
 		if lostAnswers > 0 then
 			lostAnswers -= 1
@@ -115,7 +127,14 @@ local function newServer(name: string): any
 	local services: { [string]: any } = {
 		DataStoreService = {
 			GetDataStore = function()
-				return store
+				return {
+					UpdateAsync = function(_, key: string, change: (any) -> any)
+						if down[name] then
+							error("502: API Services rejected the request")
+						end
+						store:UpdateAsync(key, change)
+					end,
+				}
 			end,
 		},
 		Players = {
@@ -334,7 +353,7 @@ pass(1)
 player = server.join(7)
 pass(5)
 server.data.earn(player, 100, 0)
-failures = 4
+down.Same = true
 server.leave(player)
 pass(3600)
 local elsewhere = newServer("Elsewhere")
@@ -343,6 +362,10 @@ pass(5)
 elsewhere.data.earn(guest7, 30, 0)
 elsewhere.leave(guest7)
 pass(5)
+-- The old server can write again, and must not.
+down.Same = false
+pass(200)
+assert(stored.player_7.save.scrap == 30, `The old server wrote over a newer save: {stored.player_7.save.scrap}`)
 back = server.join(7)
 pass(1)
 assert(server.data.get(back).scrap == 30, `An old save came back: {server.data.get(back).scrap}`)
@@ -351,7 +374,7 @@ assert(server.data.get(back).scrap == 30, `An old save came back: {server.data.g
 player = server.join(8)
 pass(5)
 server.data.earn(player, 100, 0)
-failures = 4
+down.Same = true
 server.leave(player)
 pass(3600)
 local guest8 = elsewhere.join(8)
@@ -359,11 +382,143 @@ pass(5)
 elsewhere.data.earn(guest8, 30, 0)
 elsewhere.leave(guest8)
 pass(5)
+down.Same = false
 lostAnswers = 1
 back = server.join(8)
 pass(10)
 assert(lostAnswers == 0, "No answer got lost")
 assert(server.data.get(back).scrap == 30, `An old save came back on the second try: {server.data.get(back).scrap}`)
+
+-- Every try on leaving failed and they never come back to this server. It is stored once the store works again, the save
+-- is free for every other server, and then this server lets go of it.
+server = newServer("Gone")
+player = server.join(21)
+pass(5)
+server.data.earn(player, 2300, 0)
+down.Gone = true
+server.leave(player)
+pass(100)
+down.Gone = false
+pass(100)
+assert(stored.player_21.save.scrap == 2300, `Someone who left lost their Scrap: {stored.player_21.save.scrap}`)
+assert(stored.player_21.lock == nil, "Their save stayed locked")
+local written = calls.player_21
+pass(300)
+assert(calls.player_21 == written, "A stored save was written again")
+
+-- The server shuts down before the next autosave. It stores them too, with some trouble on the way, inside Roblox's
+-- 30 seconds, also with many of them at once.
+server = newServer("Going")
+for id = 22, 33 do
+	local guest = server.join(id)
+	pass(1)
+	server.data.earn(guest, 700, 0)
+	down.Going = true
+	server.leave(guest)
+	pass(10)
+	down.Going = false
+end
+failures = 15
+server.close()
+pass(20)
+failures = 0
+for id = 22, 33 do
+	local record = stored[`player_{id}`]
+	assert(record.save.scrap == 700 and record.lock == nil, `Player {id} left before the shutdown and lost Scrap`)
+end
+
+-- Another server has them by the time this one can write again, after the old lock ran out. It still has them, then
+-- they left it. Neither time may the older save win.
+server = newServer("Late")
+player = server.join(34)
+local other = server.join(35)
+pass(5)
+server.data.earn(player, 100, 0)
+server.data.earn(other, 100, 0)
+down.Late = true
+server.leave(player)
+server.leave(other)
+pass(400)
+local newer = newServer("Newer")
+local stays, goes = newer.join(34), newer.join(35)
+pass(5)
+newer.data.earn(stays, 30, 0)
+newer.data.earn(goes, 30, 0)
+newer.leave(goes)
+pass(5)
+down.Late = false
+pass(200)
+assert(stored.player_34.lock.server == "Newer", "The old server took a save another server has open")
+assert(stored.player_35.save.scrap == 30, `The old server wrote over a newer save: {stored.player_35.save.scrap}`)
+newer.leave(stays)
+pass(5)
+assert(stored.player_34.save.scrap == 30, "The newer visit couldn't save")
+
+-- A visit that was left while it loaded can finish long after, when they are back and have earned more. It must not
+-- store its old save over that, also when the newer visit is over by then.
+for id, hasLeft in { [36] = false, [37] = true } do
+	server = newServer(`Slow{id}`)
+	slowAnswer = 10
+	player = server.join(id)
+	pass(1)
+	server.leave(player)
+	back = server.join(id)
+	pass(1)
+	server.data.earn(back, 500, 0)
+	assert(server.data.store(back), "The new visit can't save")
+	if hasLeft then
+		server.leave(back)
+	end
+	pass(300)
+	local scrap = stored[`player_{id}`].save.scrap
+	assert(scrap == 500, `A visit that loaded late turned 500 Scrap into {scrap}`)
+end
+
+-- A slow retry of an old visit, whose first answer got lost, can reach the store after they have been back, earned more
+-- and left again, before that newer save is stored.
+server = newServer("Retry")
+player = server.join(39)
+pass(5)
+server.data.earn(player, 100, 0)
+lostAnswers = 1
+server.leave(player)
+lag = 10
+pass(4)
+back = server.join(39)
+pass(1)
+server.data.earn(back, 500, 0)
+assert(server.data.store(back), "The new visit can't save")
+failures = 4
+server.leave(back)
+pass(300)
+assert(stored.player_39.save.scrap == 600, `An old retry turned 600 Scrap into {stored.player_39.save.scrap}`)
+
+-- Someone who leaves while their save loads is still handed back, so no server has to wait for it.
+server = newServer("Quick")
+slowAnswer = 3
+player = server.join(38)
+pass(1)
+server.leave(player)
+pass(10)
+assert(stored.player_38.lock == nil, "Leaving while loading left the save locked")
+
+-- They are back while the visit that loaded late still tries to hand its save back. The new visit must still be able to
+-- store what they earn when they leave.
+server = newServer("Again")
+slowAnswer = 3
+player = server.join(41)
+pass(1)
+server.leave(player)
+down.Again = true
+pass(3)
+assert(stored.player_41.lock ~= nil, "The late visit's first try to hand the save back didn't fail")
+down.Again = false
+back = server.join(41)
+pass(10)
+server.data.earn(back, 500, 0)
+server.leave(back)
+pass(10)
+assert(stored.player_41.save.scrap == 500, `Leaving again lost the Scrap: {stored.player_41.save.scrap}`)
 
 -- An ordinary save of the old visit can be so slow that it only lands after the player came back and saved more. It must
 -- not take that away, also when the new visit is over by then and its own write failed.
@@ -666,5 +821,123 @@ local scrap = server.data.get(player).scrap
 server.leave(player)
 pass(5)
 assert(stored.player_40.save.scrap == scrap, "The visit after a wipe wasn't stored")
+
+-- A player can pile up any amount, from the admin panel or from years of play, and still join again. Their save stays
+-- readable and keeps as much as it can hold, never less than the hundreds of millions they saw.
+server = newServer("Rich")
+player = server.join(81)
+pass(5)
+for _ = 1, 110 do
+	assert(server.data.give(player, "Scrap", "", 10000000))
+end
+for _ = 1, 1100 do
+	server.data.give(player, "XP", "", 1000000)
+end
+server.leave(player)
+pass(20)
+back = newServer("RichAgain").join(81)
+pass(60)
+assert(not back.kicked, "Someone with a billion Scrap can't join anymore")
+assert(stored.player_81.save.scrap >= 999000000, `A billion Scrap became {stored.player_81.save.scrap}`)
+assert(stored.player_81.save.xp >= 999000000, `A billion XP became {stored.player_81.save.xp}`)
+
+-- The same after any mix of rewards, sales and purchases, starting just under that much of everything.
+local Crates = require("../src/shared/Crates")
+local nearly = 999999990
+local match = { power = 500, damage = 100, kills = { { targetPower = 500, means = "Shot" } }, won = true }
+local products = {}
+for number, product in Products.list do
+	-- A clan is kept in the clan records, not in the save.
+	if product.kind ~= "Clan" then
+		table.insert(products, number)
+	end
+end
+table.sort(products)
+for seed = 1, 40 do
+	math.randomseed(seed)
+	local id = 1000 + seed
+	local from = newServer(`Full{seed}`)
+	player = from.join(id)
+	pass(5)
+	local full = from.data.get(player)
+	full.scrap, full.xp, full.deaths = nearly, nearly, nearly
+	full.season.passes, full.season.skips = nearly, nearly
+	full.extras.OvertimeFights = nearly
+	for _, part in { "JunkCannon", "JunkWheel", "StreetLeg", "StreetRailgun", "RiotRamPlate" } do
+		full.owned[part] = nearly
+	end
+	for crate in Crates.list do
+		full.crates[crate] = nearly
+	end
+	for _, feat in { "Wins", "Fights", "Damage", "Kills", "ShotKills" } do
+		full.feats[feat] = nearly
+	end
+	local actions: { () -> () } = {
+		function()
+			from.data.give(player, "Part", "JunkCannon", 100)
+		end,
+		function()
+			from.data.give(player, "Crate", "Rustbox", 100)
+		end,
+		function()
+			from.data.give(player, "Scrap", "", 10000000)
+		end,
+		function()
+			from.data.give(player, "XP", "", 1000000)
+		end,
+		function()
+			from.data.earn(player, 700, 300)
+		end,
+		function()
+			from.data.sellPart(player, "JunkCannon")
+		end,
+		function()
+			from.data.buyPart(player, "JunkWheel")
+		end,
+		function()
+			from.data.buyCrate(player, "Rustbox")
+		end,
+		function()
+			from.data.openCrates(player, "Rustbox", "Weapon", true)
+		end,
+		function()
+			from.data.recordFeats(player, match)
+		end,
+		function()
+			from.data.recordContracts(player, match)
+		end,
+		function()
+			from.data.recordMatchRewards(player, match)
+		end,
+		function()
+			from.data.recordTime(player, 3600)
+		end,
+		function()
+			from.data.finishFight(player)
+		end,
+		function()
+			from.data.countDeath(player)
+		end,
+		function()
+			local product = products[math.random(#products)]
+			from.data.addPurchase(player, `{seed}-{math.random()}`, Products.list[product], math.random() < 0.3, 1)
+		end,
+	}
+	for _ = 1, 60 do
+		actions[math.random(#actions)]()
+		-- Now and then the autosave, a purchase or the next match stores it on the way.
+		if math.random() < 0.1 then
+			assert(from.data.store(player), `Seed {seed}: the save couldn't be stored`)
+		end
+	end
+	from.leave(player)
+	pass(20)
+	local to = newServer(`Back{seed}`)
+	back = to.join(id)
+	pass(60)
+	assert(not back.kicked and to.data.get(back), `Seed {seed}: the save can't be loaded anymore`)
+	to.leave(back)
+	pass(5)
+end
 
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

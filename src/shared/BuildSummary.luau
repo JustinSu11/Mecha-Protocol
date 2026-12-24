@@ -59,7 +59,7 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local kinds: { [string]: number } = {}
 	local used: { [string]: number } = {}
 	local abilities = 0
-	-- Past Reload.MOST_USEFUL guns of one kind, more only spread the same shots out.
+	-- More guns of one kind add less and less, see Reload.share.
 	local guns: { [string]: number } = {}
 	local blades = 0
 	for _, placed in build do
@@ -79,13 +79,13 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 		shield = math.max(shield, part.shield or 0)
 		local gun = part.gun
 		if gun and not gun.mend then
-			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1)
+			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1, gun)
 			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(
 				gun.cooldown,
-				gun.charge,
+				Reload.charge(gun),
 				1 / crowd,
 				overclocked
-			) + (gun.charge or 0))
+			) + Reload.charge(gun))
 		end
 		if part.cut then
 			firepower += part.cut / Saw.every(blades)

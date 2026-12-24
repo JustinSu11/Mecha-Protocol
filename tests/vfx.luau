@@ -143,7 +143,7 @@ for id, part in Parts.list do
 			end
 		else
 			assert(onSurface and not inAir, `{id}: a shot shows where it lands, and nowhere else`)
-			local isHeavy = gun.punch or (gun.cooldown >= 1 and not gun.pellets)
+			local isHeavy = gun.punch or (gun.cooldown >= 0.8 and not gun.pellets)
 			assert((onSurface == "Slug") == isHeavy, `{id}: a slow, hard shot hits heavier than a fast one`)
 			assert(scale >= 1 and scale <= 1.6, id)
 		end

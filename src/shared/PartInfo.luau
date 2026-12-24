@@ -5,6 +5,7 @@ local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Reload = require("./Reload")
 local Saw = require("./Saw")
 local Sets = require("./Sets")
 local Styles = require("./Styles")
@@ -110,7 +111,7 @@ function PartInfo.lines(id: string): { string }
 	if gun then
 		local what = if gun.punch then "Punches for" elseif gun.mend then "Repairs a squadmate by" else "Shoots for"
 		-- Machine guns need the second decimal: 0.15 s would read as 0.2.
-		local every = string.format("%g", math.round((gun.cooldown + (gun.charge or 0)) * 100) / 100)
+		local every = string.format("%g", math.round((gun.cooldown + Reload.charge(gun)) * 100) / 100)
 		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
 		table.insert(lines, `{what} {each} {if gun.mend then "health" else "damage"} every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
@@ -122,7 +123,10 @@ function PartInfo.lines(id: string): { string }
 		end
 		if gun.flak then
 			table.insert(lines, `Bursts over {show(gun.flak)} studs near a mech that is off the ground`)
-			table.insert(lines, `Deals {show(Flak.GROUND_SHARE * 100)}% to a mech on the ground`)
+			table.insert(
+				lines,
+				`Each burst in a row hits harder, up to {show(Flak.boost(Flak.STACK_MOST))} times as hard`
+			)
 		end
 		if gun.splash then
 			table.insert(lines, `Bursts over {show(gun.splash)} studs, weaker toward the edge`)
@@ -131,7 +135,12 @@ function PartInfo.lines(id: string): { string }
 			table.insert(lines, `Drops from above {show(gun.lob)} s after firing, over cover`)
 		end
 		if gun.charge then
-			table.insert(lines, `Charges for {show(gun.charge)} s before each shot`)
+			table.insert(
+				lines,
+				`{if gun.fly then "Locks" else "Charges"} for {show(gun.charge)} s before {if gun.fly
+					then "it fires"
+					else "each shot"}`
+			)
 		end
 	end
 	if part.cut then

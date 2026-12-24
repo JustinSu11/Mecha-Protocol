@@ -11,10 +11,11 @@ local Downtime = {}
 -- The card with these choices can show before the new clone is back at its dock, which takes up to this many seconds.
 local LONGEST_WAIT = 8
 
--- Waits until the player can be moved. Returns whether they can.
+-- Waits until the player can be moved. Returns whether they can. Someone who got into their mech meanwhile chose that
+-- instead, and must not be moved once they leave it.
 local function isReady(player: Player): boolean
 	local waited = 0
-	while not HangarStops.canTravel(player) and player.Parent and waited < LONGEST_WAIT do
+	while not HangarStops.canTravel(player) and not Docks.piloted(player) and player.Parent and waited < LONGEST_WAIT do
 		waited += task.wait(0.1)
 	end
 	return HangarStops.canTravel(player)
