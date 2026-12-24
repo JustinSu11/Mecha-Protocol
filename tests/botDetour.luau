@@ -81,6 +81,9 @@ local environment: { [string]: any } = {
 				NextNumber = function()
 					return 0
 				end,
+				NextInteger = function(_, low)
+					return low
+				end,
 			}
 		end,
 	},
@@ -377,7 +380,8 @@ for _, steer in { "strafe", "car", "tank" } do
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
--- Out of a very long dead end it backs so far that the look back to its enemy gets too long for one shape cast.
+-- Out of a very long dead end it doesn't back all the way in one go. In a match on 2026-12-24 a bot backed about 2,000
+-- studs along the edge of the arena, away from everyone. After 300 studs it tries something else first.
 walls = {
 	{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
 	{ at = Vector3.new(-50, 0, 960), size = Vector3.new(10, 0, 2000) },
@@ -388,17 +392,23 @@ local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
 Bots.add(mech, { miss = 0, reaction = 0 }, function()
 	return { mech, enemy }
 end)
+local backed, farthest = 0, 0
 for _ = 1, 40 / FRAME do
+	local before = mech.PrimaryPart.Position.Z
 	run(mech)
+	local gone = mech.PrimaryPart.Position.Z - before
+	backed = if gone > 0 then backed + gone else 0
+	farthest = math.max(farthest, backed)
 end
-assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
+assert(farthest > 100, "The bot never backed out of the dead end")
+assert(farthest < 400, `The bot backed {farthest // 1} studs in one go`)
 
 -- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
 -- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
--- middle of the yard.
-local function survey(yard, middle)
+-- middle of the yard. The next arena is 16,000 studs across, so its squares are wider.
+local function survey(yard, middle, apothem)
 	local arena = {
 		IsDescendantOf = ground.IsDescendantOf,
 		GetAttribute = function(_, name)
@@ -410,15 +420,20 @@ local function survey(yard, middle)
 			return if name == "Arena" then arena else ground
 		end,
 		GetAttribute = function()
-			return 2000
+			return apothem
 		end,
 		GetPivot = function()
 			return CFrame.new(yard)
 		end,
 	})
 end
-for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
-	survey(place.yard, place.middle)
+for _, place in
+	{
+		{ yard = Vector3.zero, apothem = 2000 },
+		{ yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero, apothem = 8000 },
+	}
+do
+	survey(place.yard, place.middle, place.apothem)
 	for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
 	end
@@ -471,7 +486,7 @@ local function duel(steer: string, enemyAt)
 end
 -- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
 walls = {}
-survey(Vector3.zero)
+survey(Vector3.zero, nil, 2000)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
