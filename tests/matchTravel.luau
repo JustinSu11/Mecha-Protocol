@@ -103,12 +103,6 @@ local function server(): any
 		player.Parent = nil
 		table.remove(here, table.find(here, player) :: number)
 	end
-	function world.refuse(player: any, result: string)
-		for _, handler in failed.handlers do
-			spawn(handler, player, { Name = result, id = result }, "Roblox says no")
-		end
-	end
-
 	local results: { [string]: any } = {}
 	for _, name in
 		{
@@ -125,12 +119,11 @@ local function server(): any
 		results[name] = { Name = name, id = name }
 	end
 	-- The same item each time, as with a real enum.
-	local function refuse(player: any, result: string)
+	function world.refuse(player: any, result: string, options: any?)
 		for _, handler in failed.handlers do
-			spawn(handler, player, results[result], "Roblox says no")
+			spawn(handler, player, results[result], "Roblox says no", PLACE, options)
 		end
 	end
-	world.refuse = refuse
 
 	local services: { [string]: any } = {
 		Players = {
@@ -181,6 +174,16 @@ local function server(): any
 			end,
 			carry = function(player: any, ends: any)
 				world.carried[player.UserId] = ends
+			end,
+		},
+		Squads = {
+			-- Everyone in this test teamed up with everyone else.
+			bonds = function(players: { any })
+				local bonds = {}
+				for index = 2, #players do
+					table.insert(bonds, { players[index - 1].UserId, players[index].UserId })
+				end
+				return bonds
 			end,
 		},
 		TicketStore = {
@@ -274,6 +277,10 @@ assert(call.options.ReservedServerId == "match-1", "Not sent to the match's serv
 local data = call.options.data
 assert(table.concat(data.party, " ") == "1 2" and data.match == "match-1" and data.since == START - 12)
 assert(data.sentAt == START + 2, "The time they were sent is missing")
+assert(
+	#data.bonds == 1 and table.concat(data.bonds[1], " ") == "1 2",
+	"The other server can't tell that they teamed up"
+)
 assert(#world.stoppedDrives == 2, "A test drive wasn't ended")
 assert(world.stayed and #world.stayed == 0, "Someone counted as still here")
 assert(world.count("ServerMove", "Sent Match") == 2 and #world.tookBack == 0)
@@ -345,6 +352,22 @@ assert(#world.calls == 2 and table.concat(world.calls[2].ids, " ") == "2", "Not 
 assert(world.calls[2].options.ReservedServerId == "match-1")
 assert(table.concat(world.calls[2].options.data.party, " ") == "1 2", "The squad was forgotten")
 assert(world.stayed and #world.stayed == 0)
+
+-- On the way to a hangar server nobody knows which one the others got, except for Roblox: its own options lead there. If that
+-- server is full or gone, Roblox picks another.
+for result, isSame in { Failure = true, GameFull = false } do
+	world = server()
+	anna, ben = world.player(1), world.player(2)
+	world.isLeaving = false
+	world.send({ anna, ben })
+	world.pass(2.5)
+	world.leave(anna)
+	local theirs = { ServerInstanceId = "where Anna is" }
+	world.refuse(ben, result, theirs)
+	world.isLeaving = true
+	world.pass(3)
+	assert(#world.calls == 2 and (world.calls[2].options == theirs) == isSame, `Wrong server after {result}`)
+end
 
 -- A server that isn't there won't be there on the next try.
 world = server()

@@ -29,6 +29,11 @@ function ServerBoosts.add(buyer: Player, kind: string)
 		return
 	end
 	local now = os.time()
+	local own = carried[buyer]
+	if own and own[kind] then
+		-- What they brought along is theirs alone, and they paid for more of it. Everyone else here gets the usual time.
+		ServerBoosts.carry(buyer, { [kind] = ServerBoost.extend(ServerBoosts.endsFor(buyer)[kind], now) })
+	end
 	ReplicatedStorage:SetAttribute(ServerBoost.attribute(kind), ServerBoost.extend(endsAt(kind), now))
 	event:FireAllClients(buyer.DisplayName, kind)
 end

@@ -382,6 +382,24 @@ do
 	assert(second.ok and isOn(rider, lift), "The lift can't be used again")
 end
 
+-- A mech walks onto the closed lid while the screen loads. The lid stays shut, so nobody falls into the shaft.
+do
+	local world = open()
+	local lift = world.lifts[3]
+	local walker = beside(lift, 900)
+	local others = { beside(world.lifts[1], 0), beside(world.lifts[2], 0), walker }
+	local rider = mech(START)
+	local job, shown, result = join(world, { rider }, others)
+	world.finish(job, function()
+		if lift.platform.CFrame.Position.Y < at(lift).Y - 1 then
+			walker.frame = CFrame.new(at(lift) + Vector3.new(0, 50, 0))
+			assert(isClose(lift.hatch.CFrame.Position, lift.hatch:GetAttribute("Home").Position), "The lid opened")
+		end
+	end)
+	assert(not result.ok and shown[#shown] == "nothing", "The squad came up under another mech")
+	assert(isClose(rider.frame.Position, START) and isClose(lift.platform.CFrame.Position, at(lift)))
+end
+
 -- When every rider has left during the loading screen, the empty platform comes up again and nothing is launched.
 do
 	local world = open()

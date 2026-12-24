@@ -86,6 +86,14 @@ queued[1].match = "m"
 placed, rest = MatchMaker.fill(queued, { { id = "one", room = 1 } })
 assert(#placed == 1 and placed[1].ticket == queued[2], "A match with room for one squad didn't get the next one")
 assert(#rest == 1 and rest[1] == queued[3], "The squad without a place isn't left for a new match")
+-- One life: FIGHT AGAIN on a match's own server never leads back into that match.
+queued = squads(2, 1, 100, "again")
+queued[1].server = "over"
+placed, rest = MatchMaker.fill(queued, { { id = "over", room = 5 } })
+assert(#placed == 1 and placed[1].ticket == queued[2], "A destroyed player got back into the same match")
+assert(#rest == 1 and rest[1] == queued[1], "Someone who fights again doesn't wait for another match")
+queued = squads(3, 3, 100, "t")
+queued[1].match = "m"
 placed, rest = MatchMaker.fill(queued, {})
 assert(#placed == 0 and #rest == 2, "A squad got into a match that isn't there")
 

@@ -10,6 +10,8 @@ if workspace:GetAttribute("HoldPartsWithoutModel") == true then
 	workspace:SetAttribute("HeldParts", HeldParts.write(PartBlock.hasModel))
 end
 
+local MatchServers = require(script.Parent.MatchServers)
+MatchServers.start()
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
 require(script.Parent.LimitedShop).start()
@@ -51,6 +53,10 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		require(script.Parent.Funnels).start(name)
+		-- Without a bracket, everyone of the level is in one queue.
+		local bracket = workspace:GetAttribute("Bracket")
+		require(script.Parent.TicketStore).setup(name, if type(bracket) == "string" then bracket else "Any")
+		require(script.Parent.MatchTravel).start()
 		require(script.Parent.Remotes.Track).start()
 		local Docks = require(script.Parent.Docks)
 		Docks.start(yard)

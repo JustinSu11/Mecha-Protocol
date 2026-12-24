@@ -8,6 +8,7 @@ local TeleportService = game:GetService("TeleportService")
 local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
 local PlayerData = require(script.Parent.PlayerData)
 local ServerBoosts = require(script.Parent.ServerBoosts)
+local Squads = require(script.Parent.Squads)
 local TicketStore = require(script.Parent.TicketStore)
 local Tracking = require(script.Parent.Tracking)
 local TryDrive = require(script.Parent.TryDrive)
@@ -37,8 +38,11 @@ type Trip = {
 	match: string?,
 	since: number?,
 	way: "Match" | "Hangar",
-	-- The user ids of everyone who moves together.
+	-- The user ids of everyone who moves together, and who of them teamed up.
 	party: { number },
+	bonds: { { number } },
+	-- Roblox's own options for another try. They lead to the hangar server that the others of the squad got.
+	again: TeleportOptions?,
 	-- Why Roblox said a player's teleport didn't start.
 	failed: { [Player]: Enum.TeleportResult },
 }
@@ -96,12 +100,24 @@ local function leaveNote(player: Player)
 end
 
 local function teleport(players: { Player }, trip: Trip)
+	local again = trip.again
+	trip.again = nil
+	if again then
+		TeleportService:TeleportAsync(game.PlaceId, players, again)
+		return
+	end
 	local options = Instance.new("TeleportOptions")
 	-- Without a reserved server, Roblox picks a public one.
 	if trip.match then
 		options.ReservedServerId = trip.match
 	end
-	options:SetTeleportData({ party = trip.party, match = trip.match, since = trip.since, sentAt = os.time() })
+	options:SetTeleportData({
+		party = trip.party,
+		bonds = trip.bonds,
+		match = trip.match,
+		since = trip.since,
+		sentAt = os.time(),
+	})
 	TeleportService:TeleportAsync(game.PlaceId, players, options)
 end
 
@@ -169,6 +185,8 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?): 
 		since = since,
 		way = if match then "Match" else "Hangar",
 		party = {},
+		bonds = {},
+		again = nil,
 		failed = {},
 	}
 	local group: { Player } = {}
@@ -206,6 +224,7 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?): 
 		for _, player in onTrip(group, trip) do
 			table.insert(trip.party, player.UserId)
 		end
+		trip.bonds = Squads.bonds(onTrip(group, trip))
 		travel(group, trip)
 	end
 
@@ -265,19 +284,30 @@ local function arrive(player: Player)
 end
 
 function MatchTravel.start()
-	TeleportService.TeleportInitFailed:Connect(function(player: Instance, result: Enum.TeleportResult, message: string)
-		if not player:IsA("Player") then
-			return
+	TeleportService.TeleportInitFailed:Connect(
+		function(
+			player: Instance,
+			result: Enum.TeleportResult,
+			message: string,
+			_place: number,
+			options: TeleportOptions?
+		)
+			if not player:IsA("Player") then
+				return
+			end
+			local trip = moving[player]
+			-- "IsTeleporting" means that a move is under way already.
+			if not trip or result == Enum.TeleportResult.Success or result == Enum.TeleportResult.IsTeleporting then
+				return
+			end
+			warn(`Teleporting {player.UserId} failed: {result.Name}, {message}`)
+			trip.failed[player] = result
+			sent[player] = nil
+			-- To a match the way is known anyway. A hangar server that is full or gone can't take the others either.
+			local isGone = result == Enum.TeleportResult.GameFull or result == Enum.TeleportResult.GameEnded
+			trip.again = if trip.match or isGone then nil else options
 		end
-		local trip = moving[player]
-		-- "IsTeleporting" means that a move is under way already.
-		if not trip or result == Enum.TeleportResult.Success or result == Enum.TeleportResult.IsTeleporting then
-			return
-		end
-		warn(`Teleporting {player.UserId} failed: {result.Name}, {message}`)
-		trip.failed[player] = result
-		sent[player] = nil
-	end)
+	)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local trip = moving[player]
 		if trip then

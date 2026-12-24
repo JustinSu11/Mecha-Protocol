@@ -2,6 +2,7 @@
 -- One broken player or mech must never stop the others, or the next match.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 
 -- What breaks: a step, and the name of the one player it breaks for, or `true` for everyone.
 local broken: { [string]: string | boolean } = {}
@@ -248,6 +249,7 @@ modules.Squads = {
 		return {}
 	end,
 }
+localMatches(modules)
 modules.BotPlan = load("BotPlan")
 modules.ReadyCheck = load("ReadyCheck")
 modules.Standings = load("Standings")

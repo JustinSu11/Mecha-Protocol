@@ -472,29 +472,39 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	yard:SetAttribute("WeaponsEnabled", true)
 end
 
+-- Whether a mech stands over the opening of a lift that is up, or so close that it could fall in.
+local function isCovered(lift: Lifts.Lift, mechs: { Model }): boolean
+	local frame, size = home(lift.platform), lift.platform.Size
+	for _, mech in mechs do
+		if mech.Parent then
+			local at = frame:PointToObjectSpace(mech:GetPivot().Position)
+			local reach = REACH + MechSize.beyond(mech)
+			if math.abs(at.X) < size.X / 2 + reach and math.abs(at.Z) < size.Z / 2 + reach then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- The lift for a squad that comes late: of those that stand in the arena and that no other `join` uses, the one that is
 -- farthest from every mech along the ground, and that no mech stands over.
 local function farthestFreeLift(others: { Model }): Lifts.Lift?
 	local best: Lifts.Lift? = nil
 	local most = -1
 	for _, lift in lifts do
-		if not lift.hole or busy[lift] then
+		if not lift.hole or busy[lift] or isCovered(lift, others) then
 			continue
 		end
 		local frame = home(lift.platform)
 		local nearest = math.huge
-		local isCovered = false
 		for _, mech in others do
-			if not mech.Parent then
-				continue
+			if mech.Parent then
+				local at = frame:PointToObjectSpace(mech:GetPivot().Position)
+				nearest = math.min(nearest, Vector3.new(at.X, 0, at.Z).Magnitude)
 			end
-			local at = frame:PointToObjectSpace(mech:GetPivot().Position)
-			local reach = REACH + MechSize.beyond(mech)
-			local size = lift.platform.Size
-			isCovered = isCovered or (math.abs(at.X) < size.X / 2 + reach and math.abs(at.Z) < size.Z / 2 + reach)
-			nearest = math.min(nearest, Vector3.new(at.X, 0, at.Z).Magnitude)
 		end
-		if not isCovered and nearest > most then
+		if nearest > most then
 			best, most = lift, nearest
 		end
 	end
@@ -568,6 +578,8 @@ function Launch.join(yard: Model, riders: { Rider }, others: { Model }, show: (s
 		for _, passenger in passengers do
 			isAnyoneLeft = isAnyoneLeft or passenger.model.Parent ~= nil
 		end
+		-- One that walked onto the lid meanwhile would drop into the shaft.
+		assert(not isAnyoneLeft or not isCovered(lift, others), "A mech stands on the lift")
 		stow(hatch, down)
 		if not isAnyoneLeft then
 			platform.CFrame = home(platform)

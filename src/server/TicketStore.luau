@@ -45,6 +45,10 @@ function TicketStore.setup(ownLevel: string, ownBracket: string)
 	level, bracket = ownLevel, ownBracket
 end
 
+function TicketStore.newId(): string
+	return HttpService:GenerateGUID(false)
+end
+
 local function queue(): MemoryStoreSortedMap
 	assert(level ~= "", "TicketStore.setup wasn't called")
 	return MemoryStoreService:GetSortedMap(`Fight/{level}/{bracket}`)
@@ -214,7 +218,7 @@ end
 -- The plan is written before any ticket is marked, so whoever sees their mark finds it, also if this server dies halfway.
 -- The match's server must therefore not count on everyone in it to come.
 function TicketStore.start(match: MatchMaker.Match): boolean
-	local id = HttpService:GenerateGUID(false)
+	local id = TicketStore.newId()
 	local function write(tickets: { Ticket }): boolean
 		return (
 			pcall(function()
