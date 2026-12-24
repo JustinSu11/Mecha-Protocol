@@ -11,8 +11,8 @@ LiftView.ground = {} :: { [BasePart]: boolean }
 
 -- Seconds between looks for ground that only now arrived on this device.
 local TICK = 0.25
--- How deep below the lid to look for ground, in studs.
-local DEEP = 230
+-- How much deeper than the shaft to look for ground, in studs.
+local DEEPER = 38
 
 local function show(hidden: number)
 	for item in LiftView.ground do
@@ -57,8 +57,10 @@ local function collect(yard: Instance, platform: BasePart)
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = inside
-	local size = Vector3.new(platform.Size.X, DEEP, platform.Size.Z)
-	local frame = homeOf(platform) * CFrame.new(0, 10 - DEEP / 2, 0)
+	local shaft = yard:GetAttribute("LiftDepth")
+	local deep = (if type(shaft) == "number" then shaft else 0) + DEEPER
+	local size = Vector3.new(platform.Size.X, deep, platform.Size.Z)
+	local frame = homeOf(platform) * CFrame.new(0, 10 - deep / 2, 0)
 	for _, item in workspace:GetPartBoundsInBox(frame, size, params) do
 		LiftView.ground[item] = true
 	end

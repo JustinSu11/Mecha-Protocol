@@ -4,16 +4,16 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
 local BotPlan = require("../src/server/BotPlan")
+local MechSize = require("../src/shared/MechSize")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
 -- Solo's platforms, and how far in front of them the docks are.
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
--- Two mechs this close touch.
-local TOUCHING = 90
--- The frame of the door reaches this far out from the middle of the platform. The widest bot is 80 studs, so it has 28 on
--- each side.
+-- How long the player's mech is. A bot is 80 studs at most, and two mechs this close touch.
+local LONG, TOUCHING = 100, 90
+-- The frame of the door reaches this far out from the middle of the platform. The widest bot has this much on each side.
 local FRAME_DEEP, FREE = 82, 28
 
 local function load(path: string, modules: { [string]: any }, services: { [string]: any }): any
@@ -48,10 +48,10 @@ local function load(path: string, modules: { [string]: any }, services: { [strin
 	})()
 end
 
-local function newMech(at: any, speed: number): any
+local function newMech(at: any, speed: number, long: number): any
 	local root = { Position = at, Anchored = true, AssemblyLinearVelocity = Vector3.zero }
 	function root.SetNetworkOwner() end
-	local attributes: { [string]: any } = { Speed = speed }
+	local attributes: { [string]: any } = { Speed = speed, Size = long }
 	local mech: any = { PrimaryPart = root, Parent = "Mechs", gone = false }
 	function mech.GetPivot()
 		return CFrame.new(root.Position)
@@ -73,7 +73,8 @@ end
 
 local airlocks: { any } = {}
 for index = 1, 4 do
-	local platform = { CFrame = CFrame.new(index * 500, 0, 0), Position = Vector3.new(index * 500, 0, 0), Size = SIZE }
+	local platform: any = { CFrame = CFrame.new(index * 500, 0, 0), Position = Vector3.new(index * 500, 0, 0) }
+	platform.Size = SIZE
 	function platform.IsA()
 		return true
 	end
@@ -111,7 +112,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts } },
+		ReplicatedStorage = { Shared = { MechDrive = MechDrive, MechSize = MechSize, Parts = Parts } },
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)
@@ -154,7 +155,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		},
 		MechAssembly = {
 			create = function(_, ground)
-				local mech = newMech(ground.Position, speed)
+				local mech = newMech(ground.Position, speed, 80)
 				table.insert(bots, mech)
 				return mech
 			end,
@@ -162,7 +163,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		MechHealth = { add = nothing },
 	}, services)
 
-	local player = newMech(start, 60)
+	local player = newMech(start, 60, LONG)
 	local now = 0
 	world.bots, world.closest = bots, math.huge
 	world.hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 }
@@ -204,30 +205,34 @@ local function at(world: World, index: number): number
 	return (world.bots[index].PrimaryPart.Position.X - airlocks[2].Position.X)
 end
 
--- From the dock in front of it, the player is there before any bot can be out of the door.
-for _, speed in { 45, 60 } do
-	local world = open(speed, Vector3.new(1000, 0, DOCK + 200))
-	world.run(0.5, Vector3.new(0, 0, 0))
-	world.hangar.piloted[1].PrimaryPart.Position = Vector3.new(1000, 0, DOCK)
-	world.run(DOCK / 60, Vector3.new(0, 0, -60))
-	assert(world.bots[1].gone, "The bot stays in the way")
-	assert(world.closest > TOUCHING, `They came within {world.closest} studs`)
+local function makesRoom()
+	-- From the dock in front of it, the player is there before any bot can be out of the door.
+	for _, speed in { 45, 60 } do
+		local world = open(speed, Vector3.new(1000, 0, DOCK + 200))
+		world.run(0.5, Vector3.new(0, 0, 0))
+		world.hangar.piloted[1].PrimaryPart.Position = Vector3.new(1000, 0, DOCK)
+		world.run(DOCK / 60, Vector3.new(0, 0, -60))
+		assert(world.bots[1].gone, "The bot stays in the way")
+		assert(world.closest > TOUCHING, `They came within {world.closest} studs`)
+		world.hangar.claims = { [airlocks[2]] = 1 }
+		world.run(30)
+		assert(#world.bots >= 2 and not world.bots[#world.bots].gone, "No other bot came")
+		assert(math.abs(at(world, #world.bots)) > 400, "The new bot went to the player's airlock")
+	end
+
+	-- From farther away, it makes room and goes to another airlock.
+	local far = DOCK + 530
+	local world = open(60, Vector3.new(1000, 0, far))
+	world.run(far / 60, Vector3.new(0, 0, -60))
+	assert(not world.bots[1].gone and world.closest > TOUCHING, `They came within {world.closest} studs`)
 	world.hangar.claims = { [airlocks[2]] = 1 }
 	world.run(30)
-	assert(#world.bots >= 2 and not world.bots[#world.bots].gone, "No other bot came")
-	assert(math.abs(at(world, #world.bots)) > 400, "The new bot went to the player's airlock")
+	assert(#world.bots == 1 and math.abs(at(world, 1)) > 400 and world.bots[1].PrimaryPart.Anchored)
 end
-
--- From farther away, it makes room and goes to another airlock.
-local world = open(60, Vector3.new(1000, 0, 900))
-world.run(900 / 60, Vector3.new(0, 0, -60))
-assert(not world.bots[1].gone and world.closest > TOUCHING, `They came within {world.closest} studs`)
-world.hangar.claims = { [airlocks[2]] = 1 }
-world.run(30)
-assert(#world.bots == 1 and math.abs(at(world, 1)) > 400 and world.bots[1].PrimaryPart.Anchored)
+makesRoom()
 
 -- Driving past doesn't chase it away, straight or at a slant.
-world = open(60, Vector3.new(400, 0, 218))
+local world = open(60, Vector3.new(400, 0, 218))
 world.run(20, Vector3.new(60, 0, 0))
 assert(not world.bots[1].gone and math.abs(at(world, 1)) < 6)
 world = open(60, Vector3.new(875, 0, 210))
@@ -248,6 +253,19 @@ assert(not last.gone and math.abs(at(world, #world.bots)) > 400, "The new bot to
 for _, speed in { 45, 60 } do
 	world = open(speed, Vector3.new(0, 0, 2000), 790)
 	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
+end
+
+-- The same in the hangar for mechs of 330 studs (docs/maps/giant-bay.md), with one of the biggest and with a small one.
+-- The numbers above are for today's hangar.
+SIZE, DOCK, FRAME_DEEP, FREE = Vector3.new(360, 6, 360), 784, 200, 140
+for index, airlock in airlocks do
+	local platform = airlock.FindFirstChild()
+	platform.CFrame, platform.Position = CFrame.new(index * 665 - 330, 0, 0), Vector3.new(index * 665 - 330, 0, 0)
+	platform.Size, airlock.Position = SIZE, platform.Position
+end
+for _, long in { 330, 100 } do
+	LONG, TOUCHING = long, long / 2 + 40
+	makesRoom()
 end
 print(
 	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"

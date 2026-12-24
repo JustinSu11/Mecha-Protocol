@@ -118,6 +118,7 @@ local cleared = 0
 local modules: { [string]: any } = {
 	CameraBoom = require("../src/shared/CameraBoom"),
 	CameraFrame = require("../src/shared/CameraFrame"),
+	MechSize = require("../src/shared/MechSize"),
 	MouseAim = require("../src/shared/MouseAim"),
 	LiftView = { ground = {} },
 	MouseLock = {
