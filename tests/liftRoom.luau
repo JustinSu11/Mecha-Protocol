@@ -24,9 +24,16 @@ local function anything()
 end
 local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), {
 	environment = {
+		require = function()
+			return {
+				frame = function()
+					return CFrame.new()
+				end,
+			}
+		end,
 		game = {
 			GetService = function()
-				return { GetTagged = anything }
+				return { GetTagged = anything, Shared = {} }
 			end,
 		},
 		workspace = {

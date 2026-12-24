@@ -50,8 +50,8 @@ local Builder = {}
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
 local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
-local KEPT = "These changes weren't saved before your match. SAVE keeps them."
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local KEPT = "These changes weren't saved before your match. SAVE keeps them."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
 -- How far a stick pushed all the way turns the camera in a second, in the same pixels.
@@ -1140,7 +1140,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		elseif key == Enum.KeyCode.X then
 			setTool(if tool == "Remove" then "Build" else "Remove")
 		elseif key == Enum.KeyCode.P then
-			setTool(if tool == "Paint" then "Build" else "Paint")
+			-- Once more puts the paint tool away. While painting through the crosshair, the paints come out again.
+			setTool(if tool == "Paint" and drawer == "Parts" then "Build" else "Paint")
 		elseif key == Enum.KeyCode.F then
 			-- Picks up the kind of part under the crosshair or the mouse, like the middle button.
 			local at = if looking then crosshair() else pointer
@@ -1151,7 +1152,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			stage.center()
 			repoint()
 		elseif key == Enum.KeyCode.Q and not byTouch then
-			-- Opens the part list, or closes what is open to build through the crosshair.
+			-- Closes what is open to build or paint through the crosshair, or opens the part list.
+			if not drawer and tool == "Paint" then
+				tool = "Build"
+			end
 			drawer = if drawer then nil else "Parts"
 			arrange()
 			refresh()

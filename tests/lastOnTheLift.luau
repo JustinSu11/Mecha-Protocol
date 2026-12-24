@@ -101,6 +101,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		isSearching = function()
 			return false
 		end,
+		timeLeft = function()
+			return nil
+		end,
 		-- The ride goes on until the test says the lifts are up.
 		launch = function()
 			coroutine.yield()

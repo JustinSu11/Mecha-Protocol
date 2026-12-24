@@ -2,7 +2,9 @@
 -- The arena's ground is smooth terrain. A module's banks are wedges, so it would show plain parts on smooth ground. When a
 -- module comes into the arena, its banks turn into terrain and the wedges disappear. Before the next modules come, the
 -- ground of every slot goes back to how the map has it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 
 local Ground = {}
 
@@ -25,7 +27,7 @@ function Ground.restore(yard: Model, places: { { x: number, z: number, y: number
 		local list: { Saved } = {}
 		local half = slotSize / 2 + CELL
 		for _, place in places do
-			local middle = yard:GetPivot() * Vector3.new(place.x, place.y or 0, place.z)
+			local middle = Arenas.frame(yard) * Vector3.new(place.x, place.y or 0, place.z)
 			local low = Vector3int16.new(cell(middle.X - half), cell(middle.Y - BELOW), cell(middle.Z - half))
 			local high = Vector3int16.new(cell(middle.X + half), cell(middle.Y + ABOVE), cell(middle.Z + half))
 			table.insert(list, { corner = low, copy = terrain:CopyRegion(Region3int16.new(low, high)) })

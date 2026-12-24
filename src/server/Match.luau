@@ -635,7 +635,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		end
 
 		published:SetAttribute("Phase", clock.phase)
-		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
+		published:SetAttribute("TimeLeft", math.ceil(ArenaLaunch.timeLeft() or clock.timeLeft))
 		-- The players who wait and the mechs of the bots that would join them now, such as "4 players and 12 bots".
 		published:SetAttribute("Players", mechs)
 		local joining = if adminBots then bots else BotPlan.boarding(bots, BotSquads.ready(), needed - queued)
