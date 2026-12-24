@@ -94,6 +94,8 @@ export type Ring = {
 	clear: number,
 	-- Lies in its own plane like a disc, instead of facing the camera.
 	flat: boolean?,
+	-- Made of smoke, instead of the dot with its rays.
+	soft: boolean?,
 	light: boolean?,
 }
 -- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.

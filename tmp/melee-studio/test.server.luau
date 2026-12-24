@@ -71,7 +71,8 @@ local function powerLeft(fighter: Fighter): number
 end
 
 local function duel(index: number, melee: string, other: string, round_: number)
-	local middle = Vector3.new(index * 900, FLOOR, 0)
+	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
+	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
 	-- Walls that nobody sees and that let shots through, so nobody drives off the edge.
 	local stage = {
 		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, 650), 0),
@@ -80,6 +81,10 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		block(Vector3.new(90, 600, 2040), middle + Vector3.new(-390, 300, 0), 1),
 		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, 1230), 1),
 		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, -1230), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, 1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, -1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, 1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, -1150), 1),
 	}
 	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, APART / 2)), false)
 	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
@@ -96,6 +101,8 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local hitting, before, emptiest, charge = 0, 0, 100, nil :: number?
 	-- How often it had to come back after more than a second without a hit: it slid past or got pushed off.
 	local hitAt, returns = 0, 0
+	-- After the first hit: the longest time without one, and for how long it stood still and was far away meanwhile.
+	local gap, still, away = 0, 0, 0
 	local fell: string? = nil
 	while not one.goneAt and not two.goneAt and os.clock() - start < CAP do
 		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
@@ -136,6 +143,11 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			end
 			hitAt = os.clock()
 		end
+		if firstHit and a and os.clock() - hitAt > 1 then
+			gap = math.max(gap, os.clock() - hitAt)
+			still += if a.AssemblyLinearVelocity.Magnitude < 10 then seconds else 0
+			away += if b and (a.Position - b.Position).Magnitude > 250 then seconds else 0
+		end
 		if firstHit and not charge and os.clock() - start - firstHit > 0.5 then
 			charge = dealt
 		end
@@ -155,6 +167,7 @@ local function duel(index: number, melee: string, other: string, round_: number)
 			one.mech,
 			"Punches"
 		)} punches, ended {if firstHit then round(os.clock() - start - firstHit) else "-"} s after its first hit`,
+		`| longest {round(gap)} s without a hit, stood still {round(still)} s, over 250 studs away {round(away)} s`,
 		`| least energy {round(emptiest)}`,
 		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
 		`| {fell or "nobody left the floor"}`,
@@ -181,7 +194,7 @@ local function watchFrom(at: Vector3)
 end
 
 local function runDuels()
-	watchFrom(Vector3.new(900, FLOOR + 60, 0))
+	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
 	local jobs: { { any } } = {}
 	for run = 1, 3 do
 		for _, other in { "guns", "lopsided", "full", "starter" } do
@@ -231,7 +244,7 @@ local GRADES = {
 	"Gorilla",
 }
 local function runLook()
-	block(Vector3.new(2400, 20, 1200), Vector3.new(920, FLOOR - 10, 0), 0)
+	block(Vector3.new(2800, 20, 1200), Vector3.new(1000, FLOOR - 10, 0), 0)
 	watchFrom(Vector3.new(720, FLOOR + 60, 100))
 	local row: { Model } = {}
 	for index, grade in GRADES do

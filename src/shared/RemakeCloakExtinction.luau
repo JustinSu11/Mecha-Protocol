@@ -9,7 +9,7 @@ local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
 local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
 
 -- How much of the green light adds up. The rest covers what is behind it, or the mist is pale in the bright arena.
-local GLOWS = 0.5
+local GLOWS = 0.2
 
 -- Hollow Shroud: the two halves float and breathe on their own, green mist stands round the empty shape between them, and black
 -- smoke and torn ribbons leave the hem and creep on round the part.
@@ -45,11 +45,11 @@ local function shroud(): ShowpieceKit.Scene
 	}
 	-- The glow that fills the folds: nothing of it stands in the middle, which stays black.
 	made.air = {
-		halo({ 0, 6.3, 0 }, "core", 5.5, 0.55),
-		halo({ -3.1, 3, 0 }, "core", 5, 0.5),
-		halo({ 3.1, 3, 0 }, "core", 5, 0.5),
-		halo({ -3.2, -1.2, 0 }, "core", 5.5, 0.55),
-		halo({ 3.2, -1.2, 0 }, "core", 5.5, 0.55),
+		halo({ 0, 6.3, 0 }, "core", 5.5, 0.4),
+		halo({ -3.1, 3, 0 }, "core", 5, 0.4),
+		halo({ 3.1, 3, 0 }, "core", 5, 0.4),
+		halo({ -3.2, -1.2, 0 }, "core", 5.5, 0.4),
+		halo({ 3.2, -1.2, 0 }, "core", 5.5, 0.4),
 	}
 	-- The rays of a dot look like scratches in front of a bright sky.
 	for _, glow in made.air do
@@ -162,8 +162,8 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 3.6, 1.4 },
-			clear = { 0, 0.3 },
+			wide = { 5.5, 2 },
+			clear = { 0, 0.5 },
 			dots = 1,
 			runs = 0,
 			soft = true,
@@ -172,6 +172,23 @@ local function shroud(): ShowpieceKit.Scene
 			on = "Trail",
 			light = true,
 		})
+		-- One soft band is only gray by day. A narrow one in its middle makes it black.
+		table.insert(bands, {
+			name = "Ribbon",
+			color = "dark",
+			from = from,
+			to = to,
+			out = out,
+			into = into,
+			wide = { 2.8, 1 },
+			clear = { 0, 0.4 },
+			dots = 1,
+			runs = 0,
+			soft = true,
+			bright = 1,
+			shines = 0,
+			on = "Trail",
+		})
 		table.insert(bands, {
 			name = "Edge",
 			color = "core",
@@ -179,8 +196,8 @@ local function shroud(): ShowpieceKit.Scene
 			to = to,
 			out = out,
 			into = into,
-			wide = { 2, 0.8 },
-			clear = { 0.2, 0.6 },
+			wide = { 1.5, 0.7 },
+			clear = { 0.1, 0.7 },
 			dots = 1,
 			runs = 0,
 			soft = true,
@@ -190,6 +207,23 @@ local function shroud(): ShowpieceKit.Scene
 			light = i % 2 == 0,
 		})
 	end
+	-- The smoke closes to one black band round the hem, green in its middle. It takes two layers to be black by day.
+	local function band(color: string, wide: number, streaks: number, clear: number): ShowpieceKit.Ring
+		return {
+			at = { 0, -3.8, 0 },
+			lean = { 0.06, 0.1 },
+			color = color,
+			radius = 6.3,
+			wide = wide,
+			streaks = streaks,
+			turns = -0.04,
+			bright = 1,
+			clear = clear,
+			soft = true,
+			light = true,
+		}
+	end
+	made.rings = { band("dark", 2.6, 5, 0), band("dark", 2.2, 4, 0), band("core", 1, 3, 0.2) }
 	made.lamps = { { at = { 0, 1.5, 0 }, color = "warm", reach = 12, bright = 1.8, beats = true } }
 	return made
 end
