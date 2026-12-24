@@ -245,10 +245,23 @@ function GameSound.armor(id: string): string
 	return LANDS[Parts.jobs[id] or ""] or "Hit"
 end
 
--- The sound of its shot on something that isn't a mech, such as a wreck. Only a cannon's shell is heard there. Justin on
--- 2026-12-24: "if it hits metal than B if it hits terrain then A".
-function GameSound.scenery(id: string, isTerrain: boolean): string?
-	return if Parts.jobs[id] ~= "Cannon" then nil elseif isTerrain then "CannonGround" else "CannonHit"
+-- Everything that terrain can be made of. A slope that is a part of rock sounds like the ground, too. All else on the map
+-- is scrap, so it sounds like metal.
+local GROUND: { [string]: true } = {}
+for name in
+	string.gmatch(
+		"Asphalt Basalt Brick Cobblestone Concrete CrackedLava Glacier Granite Grass Ground Ice LeafyGrass Limestone Marble "
+			.. "Mud Pavement Pebble Rock Salt Sand Sandstone Slate Snow",
+		"%a+"
+	)
+do
+	GROUND[name] = true
+end
+
+-- The sound of its shot on something of this material that isn't a mech, such as a wreck. Only a cannon's shell is heard
+-- there. Justin on 2026-12-24: "if it hits metal than B if it hits terrain then A".
+function GameSound.scenery(id: string, material: string): string?
+	return if Parts.jobs[id] ~= "Cannon" then nil elseif GROUND[material] then "CannonGround" else "CannonHit"
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.

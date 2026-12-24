@@ -41,7 +41,7 @@ local loops: { [string]: { [any]: Loop } } = {}
 -- Voices of loops that ended, for the next one.
 local idle: { [string]: { Voice } } = {}
 -- Mechs and guns that are gone leave these by themselves.
-local lastHits = setmetatable({} :: { [Model]: { at: number, damage: number } }, { __mode = "k" })
+local lastHits = setmetatable({} :: { [Instance]: { at: number, damage: number } }, { __mode = "k" })
 -- A shot and where it lands count for themselves, so that a launcher's blast has its voice right after the shot.
 local firedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
 local landedAt = setmetatable({} :: { [any]: number }, { __mode = "k" })
@@ -285,8 +285,8 @@ function GameSounds.voiced(name: string, id: string, key: any, isHit: boolean, a
 	GameSounds.play(voice, at, loud * over)
 end
 
--- Call when a shot of `damage` from the gun `id` lands on the armor of `mech`.
-function GameSounds.hit(mech: Model, at: Vector3, damage: number, id: string)
+-- Call when a shot of `damage` from the gun `id` lands on the armor of `mech`. If nobody knows which mech, pass the gun.
+function GameSounds.hit(mech: Instance, at: Vector3, damage: number, id: string)
 	local now, last = os.clock(), lastHits[mech]
 	if last and not GameSound.isHeard(damage, now - last.at, last.damage) then
 		return

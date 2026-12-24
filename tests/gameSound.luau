@@ -104,9 +104,9 @@ for _, name in { "Railgun", "MachineGun", "Emp", "Hit", "Blade", "Drone" } do
 end
 
 -- Justin on 2026-12-24, on a cannon's shell: "if it hits metal than B if it hits terrain then A".
-assert(GameSound.armor("JunkCannon") == "CannonHit" and GameSound.scenery("JunkCannon", false) == "CannonHit")
-assert(GameSound.scenery("JunkCannon", true) == "CannonGround")
-assert(GameSound.scenery("JunkMachineGun", true) == nil and GameSound.scenery("JunkRailgun", false) == nil)
+assert(GameSound.armor("JunkCannon") == "CannonHit" and GameSound.scenery("JunkCannon", "CorrodedMetal") == "CannonHit")
+assert(GameSound.scenery("JunkCannon", "Rock") == "CannonGround")
+assert(GameSound.scenery("JunkMachineGun", "Rock") == nil and GameSound.scenery("JunkRailgun", "Metal") == nil)
 assert(list.CannonGround.farthest == list.Cannon.farthest, "Whoever hears a cannon fire also hears it land")
 
 -- Every sound that the client asks for by name exists, and every sound is asked for somewhere.

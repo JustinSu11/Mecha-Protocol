@@ -50,6 +50,24 @@ local function hasOwn(id: string, grade: number): boolean
 		or (forGrade ~= nil and forGrade:FindFirstChild("Impact") ~= nil)
 end
 
+-- What a shot sounds like on a mech. `mech` is the gun when this device doesn't know which mech it was.
+local function hearOnMech(
+	mech: Instance,
+	at: Vector3,
+	gun: BasePart,
+	stats: Parts.Gun,
+	ripples: boolean,
+	reaches: boolean
+)
+	local damage = Recoil.shotDamage(stats)
+	if ripples then
+		GameSounds.play("ShieldHit", at, GameSound.hit(damage))
+	end
+	if reaches then
+		GameSounds.hit(mech, at, damage, gun.Name)
+	end
+end
+
 -- What a shot sounds like on whatever it hit, which is what it shows there. A shell that bursts is already heard, and
 -- the ground stays silent under all but a cannon's shell.
 local function hear(
@@ -69,19 +87,14 @@ local function hear(
 	if not gun or mech == gun.Parent or stats.mend then
 		return
 	end
-	local damage = Recoil.shotDamage(stats)
-	if not mech then
-		local scenery = GameSound.scenery(gun.Name, block:IsA("Terrain"))
-		if scenery then
-			GameSounds.play(scenery, hit.Position, GameSound.hit(damage))
-		end
+	-- The server says that it hit a mech, so what is here now was behind the part.
+	if mech or shot.soaked then
+		hearOnMech(mech or gun, hit.Position, gun, stats, ripples, reaches and name ~= "Burst")
 		return
 	end
-	if ripples then
-		GameSounds.play("ShieldHit", hit.Position, GameSound.hit(damage))
-	end
-	if reaches and name ~= "Burst" then
-		GameSounds.hit(mech, hit.Position, damage, gun.Name)
+	local scenery = GameSound.scenery(gun.Name, hit.Material.Name)
+	if scenery then
+		GameSounds.play(scenery, hit.Position, GameSound.hit(Recoil.shotDamage(stats)))
 	end
 end
 
@@ -115,6 +128,10 @@ local function draw(shot: Barrel.Shot, isSpill: boolean)
 	end
 	local name, scale = Vfx.hit(part.gun, hit == nil, shot.bursts)
 	if not name then
+		-- The server says that it hit a mech, but on this device the part has moved on or broken off already.
+		if shot.soaked and not part.gun.mend then
+			hearOnMech(gun, shot.to, gun, part.gun, Bubble.shows(shot.soaked))
+		end
 		return
 	end
 	if name == "Burst" or name == "AirBurst" then
