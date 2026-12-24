@@ -528,11 +528,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
-		local alone = looseText()
-		if alone then
-			summary.ready = false
-			table.insert(summary.problems, 1, `{alone}. Join them again, or saving takes them off`)
+		local alone: { string } = {}
+		for index, placed in build do
+			if loose[index] then
+				table.insert(alone, placed.id)
+			end
 		end
+		BuildSummary.loose(summary, alone)
 		screen.render({
 			tool = tool,
 			mirror = mirror,
