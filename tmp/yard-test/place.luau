@@ -48,6 +48,13 @@ end
 local launch = at(map, { "ServerScriptService", "Server", "ArenaLaunch" })
 patch(launch, "travel(trips, RISE, function", 'travel(trips, workspace:GetAttribute("SlowRise") or RISE, function')
 
+-- A shorter fight, to see the arena close.
+patch(
+	at(map, { "ServerScriptService", "Server", "MatchClock" }),
+	"state.timeLeft = LENGTHS[phase]",
+	'state.timeLeft = if phase == "Fight" then workspace:GetAttribute("FightSeconds") or LENGTHS[phase] else LENGTHS[phase]'
+)
+
 local function add(class: string, name: string, source: string?, parent)
 	local made = roblox.Instance.new(class)
 	made.Name = name

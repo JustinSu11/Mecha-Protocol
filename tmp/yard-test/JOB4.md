@@ -1,13 +1,12 @@
-# The FIGHT button, fourth round
+# From the FIGHT button into the arena, fourth round
 
-About 25 minutes. New: the FIGHT queue is in this copy. The button itself has no picture yet, so the test presses it through its remote. The player gets into the match from wherever they are.
+About 35 minutes. New in this copy: the FIGHT button, the queue, the loading screen, the results with FIGHT AGAIN, and an arena that closes in at the end of a fight. None of it ran in Studio before.
 
 **Rules.** The same as in JOB.md: local copy only, never the shared place, no uploads, drive C at least 20 GB free, one window of your own, no frame rates. **At most two Studio windows may be open on this PC while one plays.** If two others are open, wait and tell me.
 
 1. New temporary folder, `git archive origin/tmp/yard-test`, build `code.rbxl` and `yard.rbxl` as in JOB.md, open it, run the setup in Edit, save under the same local name.
-2. Press Play and wait for `YARDTEST RESULT done` (about 6 minutes). Keep every YARDTEST line and every red error or warning that isn't from Roblox itself, with its time. If a test stops, let the rest run.
-3. Still in Play, on the server's side:
-   - `YardMech = "giant"`, wait for "the mech is out in the yard", `SlowRise = 16`, `YardStart = true` (it presses FIGHT now). A picture every second from the press until "Loading", then every 2 seconds until the mech stands in the arena. Look at the ground beside the other lifts: no pale strips may show there anymore. `YardEnd = true`.
-   - `SlowRise = nil`. Go back into the hangar on foot (X leaves the mech), open the builder at the rig as a player does, and place or paint one block. Then `YardStart = true`. A picture every second. The builder should save and close about 3 seconds before the match, and the mech in the arena should have the changed block. `YardEnd = true`, and open the builder again: is the block still there?
-   - The same with the shop open instead of the builder.
-4. Push the pictures as `.jpg` and all lines as `output.txt` to `tmp/yard-test/result-4` on the branch `tmp/yard-test-result`. Close your window. Answer with the FAIL lines first, then what looked wrong. No pull request.
+2. Press Play and wait for `YARDTEST RESULT done` (about 6 minutes). It presses FIGHT by itself. Keep every YARDTEST line and every red error or warning that isn't from Roblox itself, with its time. If a test stops, let the rest run.
+3. **By hand, still in Play.** On the server's side `YardMech = "giant"`, wait for "the mech is out in the yard", then `SlowRise = 16`. Now press the FIGHT button with the mouse, as a player does. A picture every second from the press until the loading screen goes away, then every 2 seconds until the mech stands in the arena. No game may show around or through the loading screen. The ground beside the other lifts may show no pale strips. `YardEnd = true`, a picture of the results, and press FIGHT AGAIN there. `YardEnd = true` again once you are up.
+4. `SlowRise = nil`. Back in the hangar, get out of the mech, open the builder at the rig as a player does, and paint or place one block. Press Enter for FIGHT if there is no button in the builder, or set `YardStart = true`. A picture every second. The builder should save and close about 3 seconds before the match, and the mech in the arena should have the change. `YardEnd = true`, and open the builder again: is the change still there? Then the same with the shop open.
+5. **The closing arena.** `YardMech = "small"`, `FightSeconds = 135`, press FIGHT. 15 seconds into the fight a warning comes, and 15 seconds later the edge starts to move in. Pictures every 10 seconds until the end, from the mech, looking at the nearest edge, and one from outside of it. Can you tell from far away where the edge is? Does the striped line follow the ground, or does it float or sink? Then `FightSeconds = nil`.
+6. Push the pictures as `.jpg` and all lines as `output.txt` to `tmp/yard-test/result-4` on the branch `tmp/yard-test-result`. Close your window. Answer with the FAIL lines first, then what looked wrong. No pull request.

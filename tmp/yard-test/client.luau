@@ -25,8 +25,18 @@ local lines, recording = {}, false
 local function note(text)
 	table.insert(lines, text)
 end
+-- Whether the loading screen hides all of the game right now.
+local function isCovered()
+	local glass, words =
+		player.PlayerGui:FindFirstChild("LoadingGlass"), player.PlayerGui:FindFirstChild("LoadingScreen")
+	return glass ~= nil and words ~= nil and glass.Enabled and words.Enabled
+end
+local function check(ok, text)
+	note(`{if ok then "PASS" else "FAIL"} {text}`)
+end
 local function record()
 	lines, recording = {}, true
+	local coveredAt, openAt, seen = nil, nil, {}
 	local began = os.clock()
 	local last, jumpedAt, farthest, state = nil, nil, 0, yard:GetAttribute("LiftState")
 	local since, longest = {}, {}
@@ -37,6 +47,25 @@ local function record()
 		longest[now] = math.max(longest[now] or 0, step)
 		local mech, camera = own(), workspace.CurrentCamera
 		local root = mech and mech.PrimaryPart
+		if isCovered() then
+			coveredAt = coveredAt or os.clock()
+			for _, gui in player.PlayerGui:GetChildren() do
+				if
+					gui:IsA("ScreenGui")
+					and gui.Enabled
+					and gui.DisplayOrder > player.PlayerGui.LoadingScreen.DisplayOrder
+				then
+					for _, item in gui:GetChildren() do
+						if item:IsA("GuiObject") and item.Visible and not seen[gui.Name] then
+							seen[gui.Name] = true
+							note(`over the loading screen lies: {gui.Name}`)
+						end
+					end
+				end
+			end
+		elseif coveredAt then
+			openAt = openAt or os.clock()
+		end
 		if now ~= state then
 			state = now
 			since[state] = os.clock()
@@ -66,6 +95,7 @@ local function record()
 		if root then
 			if last and (root.Position - last).Magnitude > 3000 then
 				jumpedAt = os.clock()
+				check(isCovered(), "the loading screen hides the jump to the arena")
 				note(
 					`the player's side sees the mech jump {round(jumpedAt - (since.Loading or jumpedAt))} s after the start of "Loading"`
 				)
@@ -79,6 +109,18 @@ local function record()
 			break
 		end
 	end
+	check(
+		coveredAt ~= nil and since.Loading ~= nil and coveredAt - since.Loading < 0.7,
+		`the loading screen comes {if coveredAt and since.Loading
+			then `{round(coveredAt - since.Loading)} s after "Loading"`
+			else "NEVER"}`
+	)
+	check(
+		openAt ~= nil and since.Launching ~= nil and math.abs(openAt - since.Launching) < 0.5,
+		`the loading screen goes away {if openAt and since.Launching
+			then `{round(openAt - since.Launching)} s after "Launching"`
+			else "NEVER"}`
+	)
 	note(`the camera is at most {math.round(farthest)} studs from the mech on the way up`)
 	for name, seconds in longest do
 		note(`the longest frame during "{name}" takes {math.round(seconds * 1000)} ms`)
