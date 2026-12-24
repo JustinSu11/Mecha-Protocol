@@ -80,10 +80,11 @@ local TOO_FAR, WALKED_OVER, HOP = 1.8, 0.36, 1
 -- The fastest such a foot goes, seen from the mech, in lengths of its leg per second. When the mech suddenly turns the other
 -- way, its feet would jump to the other end of their step.
 local SWIFTEST = 12
--- The fastest the thigh of a lifted leg turns, in radians per second: 15 degrees in a frame at 60 a second. In Mech
--- Revolution a thigh turns about 15.5 at most, and in our own calm steps 14 to 17. A mech that walks to the side whips its legs
--- over their hips, so at `STRAFE` studs per second they may turn twice as fast.
-local WHIP, STRAFE = math.rad(15) * 60, 60
+-- The fastest the thigh and the shin of a lifted leg turn, in radians per second: 15 degrees in a frame at 60 a second. In
+-- Mech Revolution a thigh turns about 15.5 at most.
+local WHIP = math.rad(15) * 60
+-- The fastest such a foot tips over, in radians per second.
+local TIP = WHIP / 2
 -- A foot higher than this share of its leg's length is in the air.
 local OFF_GROUND = 0.03
 -- A foot that lands with less force than this makes no stomp. A walking step has 1.
@@ -237,6 +238,8 @@ type Pace = {
 	resumed: boolean?,
 	-- How far it had walked by then.
 	began: number,
+	-- Which way each of those feet tips, seen from the mech, and how far in radians.
+	tips: { [BasePart]: Vector3 },
 	-- How high the ground under each foot is, in the world, and which way it faces.
 	footings: { [BasePart]: Footing },
 	-- How far the body settled so its lowest foot reaches the ground, in studs, and how far it should.
@@ -478,6 +481,17 @@ local function ahead(pace: Pace, sole: Vector3, flow: Vector3, reach: number): V
 	local angle = reach * pace.turn / speed
 	local cos, sin = math.cos(angle), math.sin(angle)
 	return Vector3.new(fromX * cos + fromZ * sin - fromX, 0, fromZ * cos - fromX * sin - fromZ)
+end
+
+-- How far a leg's thigh or its shin is about to turn, whichever turns more, in radians.
+local function turnOf(hip: Weld, knee: Weld?): number
+	local before, after = hip.C0.Rotation, turned[hip].Rotation
+	local _, most = before:ToObjectSpace(after):ToAxisAngle()
+	if knee and turned[knee] then
+		local _, bent = (before * knee.C0.Rotation):ToObjectSpace(after * turned[knee].Rotation):ToAxisAngle()
+		most = math.max(most, bent)
+	end
+	return most
 end
 
 -- Puts a leg's foot `shift` from where it rests and `edge` above that, with its toes `roll` radians up from the way
@@ -944,6 +958,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			places = {},
 			behinds = {},
 			began = 0,
+			tips = {},
 			footings = {},
 			sag = 0,
 			sink = 0,
@@ -1385,25 +1400,42 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		local shift = turnTo * stepped
 		local hip = root.CFrame:PointToObjectSpace(block.CFrame * hipRest)
 		local carried = turnTo * (bounced * hip - hip)
-		local room = pose(block, joint, shift, carried, heading, up, pole, edge, effort * roll, pace.yaw, tilt)
+		roll *= effort
+		if wide then
+			-- The foot tips over smoothly when the mech suddenly goes the other way, because the shin leans along with it.
+			local before = pace.tips[block] or Vector3.zero
+			local left = turnTo:PointToObjectSpace(heading * roll) - before
+			local tip = before + left * math.min(TIP * seconds / math.max(left.Magnitude, 1e-3), 1)
+			pace.tips[block] = tip
+			if tip.Magnitude > 1e-3 then
+				heading, roll = turnTo * tip.Unit, tip.Magnitude
+			end
+		end
+		local room = pose(block, joint, shift, carried, heading, up, pole, edge, roll, pace.yaw, tilt)
 		if wide then
 			if last and (last.Y > 0 or edge > 0) then
-				-- A lifted foot only goes as much of its way as its thigh may turn in this frame.
-				local most, way = WHIP * (1 + math.abs(pace.drive.X) / STRAFE) * seconds, goal - last
-				local part = 1
+				-- A lifted foot only goes as much of its way as its leg may turn in this frame. Its way starts where it hung
+				-- from its hip, which moves along with the body.
+				local hung = last + turnTo:PointToObjectSpace(hipRest + carried - joint.C0 * hipRest)
+				local way = goal - Vector3.new(hung.X, math.max(hung.Y, 0), hung.Z)
+				local knee, most, part = weld(block, "Knee"), WHIP * seconds, 1
+				local lastPart, lastBy = 0, 0
 				for _ = 1, 4 do
-					local _, by = joint.C0.Rotation:ToObjectSpace(turned[joint].Rotation):ToAxisAngle()
-					if by <= most then
+					local by = turnOf(joint, knee)
+					if by <= most or part == 0 then
 						break
 					end
-					part *= most / by
+					-- How much a longer way turns the leg, going by the last two that were tried.
+					local slope = (by - lastBy) / (part - lastPart)
+					lastPart, lastBy = part, by
+					part = math.max(part - (by - most) / (if slope > 0 then slope else by / part), 0)
 					local less = way * (part - 1)
 					local to = shift + turnTo * (less * FLAT)
 					edge = goal.Y + less.Y
-					room = pose(block, joint, to, carried, heading, up, pole, edge, effort * roll, pace.yaw, tilt)
+					room = pose(block, joint, to, carried, heading, up, pole, edge, roll, pace.yaw, tilt)
 				end
 				if part < 1 then
-					goal = last + way * part
+					goal += way * (part - 1)
 					stepped += way * (part - 1) * FLAT
 					shift = turnTo * stepped
 					if planned then

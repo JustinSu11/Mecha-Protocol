@@ -830,6 +830,23 @@ end
 -- Legs never step so quickly that they flicker, however close together they sit: Justin saw that on a spider mech on
 -- 2026-12-24, while it walked and while it turned. Mech Revolution's spider legs take 0.57 seconds for a step, and Justin
 -- wants ours slower. The mechs here turn at 2 radians a second, the most a mech can, and go at their legs' top speeds.
+-- No leg jumps to another pose either, whether it stands, lifts, swings or lands: in Mech Revolution a thigh turns about 15.5
+-- degrees in 1/60 of a second at most, as traced from video. In Studio, thighs turned by 38 on a mech that walked sideways.
+local MOST_TURN = 15.5
+-- How far the thigh or the shin of any leg turned since the last time, in degrees.
+local function mostTurned(mechLegs, before: { [number]: { any } }): number
+	local most = 0
+	for index, block in mechLegs do
+		local thigh, shin = frames(block)
+		local last = before[index]
+		if last then
+			local swung, bent = turnBetween(last[1], thigh, Vector3.xAxis), turnBetween(last[2], shin, Vector3.xAxis)
+			most = math.max(most, swung, bent)
+		end
+		before[index] = { thigh, shin }
+	end
+	return most
+end
 grounded = true
 for _, job in { "SpiderLeg", "QuadLeg" } do
 	local size = Parts.list[`Junk{job}`].size
@@ -861,8 +878,8 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 				) * CFrame.Angles(0, if isRight then 0 else math.pi, 0)
 			end
 			run(mech, body, mechLegs, 1.5, way[1], way[2])
-			local steps, slid = 0, 0
-			local stood: { [number]: any } = {}
+			local steps, slid, turned = 0, 0, 0
+			local stood: { [number]: any }, poses: { [number]: { any } } = {}, {}
 			run(mech, body, mechLegs, 3, way[1], way[2], function()
 				local down = 0
 				for index, block in mechLegs do
@@ -877,6 +894,7 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 					stood[index] = if isDown then spot else nil
 				end
 				assert(down > 0, `Every {job} was in the air {name}`)
+				turned = math.max(turned, mostTurned(mechLegs, poses))
 			end)
 			local found = `{row[2]} {job}s on each side, {row[1]} studs apart, {name}`
 			assert(steps / #mechLegs < 3 / 0.57, `{found} took {steps / #mechLegs} steps in 3 seconds`)
@@ -884,14 +902,21 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 			if way[2] == 0 or way[1] == Vector3.zero then
 				assert(slid < 0.1, `{found}: a standing foot slid {slid} studs in a frame`)
 			end
+			assert(turned <= MOST_TURN, `{found}: a leg turned {turned} degrees in a frame`)
+			-- Then it goes back the way it came.
+			for frame = 1, 90 do
+				local share = math.max(1 - frame / 45, -1)
+				run(mech, body, mechLegs, FRAME, way[1] * share, way[2] * share)
+				turned = math.max(turned, mostTurned(mechLegs, poses))
+			end
+			assert(turned <= MOST_TURN, `{found} and back: a leg turned {turned} degrees in a frame`)
 		end
 	end
 end
 
 -- A pilot who looks left and right quickly turns the mech back and forth. In Studio, the legs of a spider mech snapped to
--- another pose then, a thigh by 46 degrees in a frame. In Mech Revolution one turns about 15.5 in 1/60 of a second at most,
--- as traced from video. The feet on the ground stay where they are. Two studs, a fiftieth of a mech's height, is Claude's
--- choice.
+-- another pose then, a thigh by 46 degrees in a frame. The feet on the ground stay where they are. Two studs, a fiftieth of
+-- a mech's height, is Claude's choice.
 for _, job in { "SpiderLeg", "QuadLeg" } do
 	for _, gap in { 10, 20 } do
 		for _, every in { 0.35, 0.6, 1.2 } do
@@ -910,7 +935,7 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 						* CFrame.Angles(0, if isRight then 0 else math.pi, 0)
 				end
 				run(mech, body, mechLegs, 0.5, Vector3.zero, 0)
-				local thighs: { [number]: any }, spots: { [number]: any } = {}, {}
+				local poses: { [number]: { any } }, spots: { [number]: any } = {}, {}
 				local facing, most, slid = 0, 0, 0
 				for frame = 1, 360 do
 					local goal = if frame * FRAME // every % 2 == 0 then apart / 2 else -apart / 2
@@ -918,12 +943,9 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 					local turn = math.clamp((goal - facing) * 15, -2, 2)
 					facing += turn * FRAME
 					run(mech, body, mechLegs, FRAME, Vector3.zero, turn)
+					most = math.max(most, mostTurned(mechLegs, poses))
 					for index, block in mechLegs do
-						local thigh, _, foot = frames(block)
-						if thighs[index] then
-							most = math.max(most, (turnBetween(thighs[index], thigh, Vector3.xAxis)))
-						end
-						thighs[index] = thigh
+						local _, _, foot = frames(block)
 						local spot = block.CFrame * (foot * tip)
 						local isDown = spot.Y - (body.CFrame.Position.Y - size[2] / 2) < 0.02
 						if isDown and spots[index] then
@@ -933,7 +955,7 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 					end
 				end
 				local found = `{job}s {gap} studs apart, looking {apart} radians to the other side every {every} s`
-				assert(most <= 15.5, `{found}: a thigh turned {most} degrees in a frame`)
+				assert(most <= MOST_TURN, `{found}: a leg turned {most} degrees in a frame`)
 				assert(slid < 2, `{found}: a standing foot slid {slid} studs in a frame`)
 			end
 		end
