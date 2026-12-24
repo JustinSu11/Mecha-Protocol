@@ -79,6 +79,23 @@ local function weaponsLeft(mech: Model): number
 	return count
 end
 
+-- How far the closest part of `other` is from the middle of `mech`.
+local function nearest(mech: Model, other: Model): number
+	local root, least = mech.PrimaryPart, math.huge
+	for _, item in other:GetChildren() do
+		if root and item:IsA("BasePart") and item:GetAttribute("Index") ~= nil then
+			local inside, half = item.CFrame:PointToObjectSpace(root.Position), item.Size / 2
+			local past = Vector3.new(
+				math.max(math.abs(inside.X) - half.X, 0),
+				math.max(math.abs(inside.Y) - half.Y, 0),
+				math.max(math.abs(inside.Z) - half.Z, 0)
+			)
+			least = math.min(least, past.Magnitude)
+		end
+	end
+	return least
+end
+
 local function duel(index: number, melee: string, other: string, round_: number)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
 	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
@@ -112,6 +129,8 @@ local function duel(index: number, melee: string, other: string, round_: number)
 	local hitAt, returns = 0, 0
 	-- After the first hit: the longest time without one, and for how long it stood still and was far away meanwhile.
 	local gap, still, away = 0, 0, 0
+	-- When it last said what it does while it hits nothing.
+	local saidAt = start
 	local fell: string? = nil
 	-- When the enemy lost its first and its last weapon.
 	local armed = weaponsLeft(two.mech)
@@ -162,6 +181,23 @@ local function duel(index: number, melee: string, other: string, round_: number)
 		end
 		if firstHit and a and os.clock() - hitAt > 1 then
 			gap = math.max(gap, os.clock() - hitAt)
+			if b and os.clock() - math.max(hitAt, saidAt) > 6 then
+				saidAt = os.clock()
+				local path = (b.Position - a.Position) * Vector3.new(1, 0, 1)
+				local look = a.CFrame.LookVector * Vector3.new(1, 0, 1)
+				say(
+					`gap {melee} against {other} run {round_} at {round(os.clock() - start)} s: {round(
+						os.clock() - hitAt
+					)} s without a hit,`,
+					`{round(path.Magnitude)} studs apart, its closest part {round(nearest(one.mech, two.mech))} from the middle,`,
+					`{math.round(math.deg(look:Angle(path)))} degrees off, moves {round(
+						a.AssemblyLinearVelocity.Magnitude
+					)} of {round(number(one.mech, "Speed"))},`,
+					`the other {round(b.AssemblyLinearVelocity.Magnitude)} of {round(number(two.mech, "Speed"))},`,
+					`weapons {weaponsLeft(one.mech)} and {weaponsLeft(two.mech)},`,
+					`repairs {one.mech:GetAttribute("Repairing") == true}, tipped {one.mech:GetAttribute("Tipped") == true}`
+				)
+			end
 			still += if a.AssemblyLinearVelocity.Magnitude < 10 then seconds else 0
 			away += if b and (a.Position - b.Position).Magnitude > 250 then seconds else 0
 		end
@@ -215,15 +251,14 @@ end
 
 local function runDuels()
 	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
-	-- All of them with today's punch, then Gorilla once more with a stronger one.
-	for _, round_ in { { punch = 80, all = true }, { punch = 100, all = false } } do
+	for _, round_ in { { punch = 80, all = true } } do
 		Parts.list.JunkFist.gun.damage = round_.punch
 		local jobs: { { any } } = {}
 		for run = 1, 3 do
 			for _, other in { "guns", "lopsided", "full", "starter" } do
 				for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
 					local isIn = round_.all or string.find(melee, "gorilla") ~= nil
-					if isIn and (run <= 2 or other == "guns" or other == "full") then
+					if isIn then
 						table.insert(jobs, { melee, other, run })
 					end
 				end
