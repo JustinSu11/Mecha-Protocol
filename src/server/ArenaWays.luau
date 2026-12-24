@@ -8,10 +8,11 @@ local WayGrid = require(script.Parent.WayGrid)
 local ArenaWays = {}
 
 -- The ground is measured in squares of this many studs.
-local CELL = 64
--- Nothing in the arena is taller than this, and it ends this far under its floor. A box can't be cast farther than that
--- at once, so there are two casts.
-local SKY, HALFWAY, DEEPEST = 900, -100, -260
+local CELL = 80
+-- Nothing in the arena is taller than this, and it ends this far under its floor.
+local SKY, DEEPEST = 1700, -500
+-- A box can't be cast farther than 1,024 studs at once, so there are several casts.
+local ONE_CAST = 1000
 -- How long to measure in one frame, in seconds.
 local BUDGET = 0.002
 -- Seconds until a mech looks where to go next, and until it plans its way again.
@@ -45,13 +46,14 @@ end
 -- The highest thing in a square around a place, or nothing.
 local function top(at: Vector3, params: RaycastParams): RaycastResult?
 	local box = Vector3.new(CELL, 1, CELL)
-	return workspace:Blockcast(CFrame.new(at + Vector3.yAxis * SKY), box, Vector3.yAxis * (HALFWAY - SKY), params)
-		or workspace:Blockcast(
-			CFrame.new(at + Vector3.yAxis * HALFWAY),
-			box,
-			Vector3.yAxis * (DEEPEST - HALFWAY),
-			params
-		)
+	for height = SKY, DEEPEST, -ONE_CAST do
+		local down = Vector3.yAxis * -math.min(ONE_CAST, height - DEEPEST)
+		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, down, params)
+		if hit then
+			return hit
+		end
+	end
+	return nil
 end
 
 local function measure(yard: Model, isCurrent: () -> boolean): WayGrid.Grid?

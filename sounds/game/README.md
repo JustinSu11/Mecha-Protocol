@@ -14,6 +14,14 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 - **Takes** are the same sound recorded again. They take turns, so a fast gun doesn't sound like a machine that repeats one file.
 - **No music and no voices.** Nobody has decided on any.
 
+## Bullets or energy
+
+Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." Later that day: "When I said names I meant the part name like cannon vs railgun". So the kind of weapon decides, never the name of a single gun: a Thunderhead is a machine gun and sounds like one.
+
+- **Bullets, shells and rockets:** `Cannon`, `MachineGun`, `Scattergun`, `Flak`, `Launcher`, `Mortar`, `Missile`, `Seeker` and `Drone`, with their hits and blasts.
+- **Energy:** `Railgun`, `RailgunHit` and `RepairBeam`.
+- **Plasma:** none of our weapons is called that.
+
 ## Weapons
 
 | Name | When it plays | Length | Takes |
@@ -39,7 +47,8 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
-| `Hit` | A bullet or a railgun shot lands on armor, up to 12 a second. Harder hits play louder | 0.9 s | 3 |
+| `Hit` | A bullet lands on armor, up to 12 a second. Harder hits play louder | 0.9 s | 3 |
+| `RailgunHit` | A railgun's shot lands on armor. New: until it exists, `Hit` plays | 1.5 s | 1 |
 | `HeavyHit` | A missile or a fist lands on armor | 1 s | 1 |
 | `Ram` | Two mechs crash into each other | 1.6 s | 1 |
 | `Burst` | A launcher's shell goes off | 1.2 s | 1 |
