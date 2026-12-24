@@ -55,6 +55,9 @@ local function part(at: any, size: any): any
 			return true
 		end,
 		FindFirstAncestor = function() end,
+		GetDescendants = function()
+			return {}
+		end,
 	}
 	return item
 end
@@ -79,6 +82,8 @@ local camera = {
 }
 local world: { [string]: any } = {
 	CurrentCamera = camera,
+	ChildAdded = signal(),
+	ChildRemoved = signal(),
 	WaitForChild = function(self, name: string)
 		return if name == "Arena" then arena else self
 	end,
@@ -132,6 +137,34 @@ camera.CFrame = CFrame.new(2093, 82, 1222)
 run(0.5)
 assert(later.LocalTransparencyModifier > 0.8, "a piece of the next match hides the fight")
 assert(sheet.LocalTransparencyModifier == 0, "a piece that left the map still fades")
+arena.DescendantRemoving.fire(later)
+
+-- A leg that broke off lies in front of the camera for 6 seconds. Its model fades with it, and a piece of the model that
+-- was hidden before stays hidden. Other parts in the world never fade.
+local leg, other = part(Vector3.new(2093, 82, 1200), Vector3.new(20, 40, 20)), nil :: any
+other = part(leg.Position, leg.Size)
+leg.CollisionGroup, other.CollisionGroup = "Wrecks", "Default"
+local model, farModel = part(leg.Position, leg.Size), part(leg.Position, leg.Size)
+farModel.LocalTransparencyModifier = 1
+leg.GetDescendants = function()
+	return { model, farModel }
+end
+world.ChildAdded.fire(leg)
+world.ChildAdded.fire(other)
+run(0.5)
+assert(leg.LocalTransparencyModifier > 0.8 and model.LocalTransparencyModifier > 0.8, "a broken leg hides the fight")
+assert(farModel.LocalTransparencyModifier == 1, "a hidden piece shows while its leg fades")
+assert(other.LocalTransparencyModifier == 0, "a part that didn't break off a mech fades")
+-- The leg rolls away.
+leg.Position, leg.CFrame = Vector3.new(2293, 82, 1200), CFrame.new(2293, 82, 1200)
+run(0.5)
+assert(model.LocalTransparencyModifier == 0, "the leg stays see-through after it rolled away")
+assert(farModel.LocalTransparencyModifier == 1, "a hidden piece shows after its leg came back")
+world.ChildRemoved.fire(leg)
+world.ChildRemoved.fire(other)
+
+arena.DescendantAdded.fire(later)
+run(0.5)
 -- On foot in the hangar, everything is solid again.
 camera.CameraSubject = {
 	IsA = function()

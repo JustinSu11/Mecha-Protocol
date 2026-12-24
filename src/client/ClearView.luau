@@ -1,6 +1,6 @@
 --!strict
--- Lets the player see through a loose piece of the arena that stands right in front of the camera, while they pilot or
--- watch a mech. Only on this player's device. See ViewBlock for what counts as in the way.
+-- Lets the player see through loose scrap right in front of the camera, while they pilot or watch a mech: pieces of the
+-- arena, and parts that broke off a mech. Only on this player's device. See ViewBlock for what counts as in the way.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ViewBlock = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ViewBlock"))
@@ -22,9 +22,39 @@ local TINY = 0.18
 local cells: { [number]: { [BasePart]: boolean } } = {}
 -- The squares of each piece, to take it out again.
 local places: { [BasePart]: { number } } = {}
--- How see-through each piece is now, for those that aren't solid, and which ones are in the way.
-local faded: { [BasePart]: number } = {}
+-- The parts that lie loose in the world. Those that broke off a mech have this collision group. See MechHealth.
+local BROKEN = "Wrecks"
+local loose: { [BasePart]: boolean } = {}
+-- For each piece that isn't solid now: how far it is faded, and how see-through each thing in it was before.
+type Fade = { now: number, before: { [BasePart]: number } }
+local faded: { [BasePart]: Fade } = {}
 local inWay: { [BasePart]: boolean } = {}
+
+local function fadeOf(item: BasePart): Fade
+	local before = { [item] = item.LocalTransparencyModifier }
+	-- A part of a mech holds its model.
+	for _, piece in item:GetDescendants() do
+		if piece:IsA("BasePart") then
+			before[piece] = piece.LocalTransparencyModifier
+		end
+	end
+	return { now = 0, before = before }
+end
+
+local function show(fade: Fade)
+	for piece, before in fade.before do
+		piece.LocalTransparencyModifier = math.max(before, fade.now)
+	end
+end
+
+local function forget(item: BasePart)
+	local fade = faded[item]
+	if fade then
+		fade.now = 0
+		show(fade)
+	end
+	faded[item], inWay[item] = nil, nil
+end
 
 local function squares(middle: Vector3, reach: number): { number }
 	local found: { number } = {}
@@ -71,10 +101,8 @@ local function remove(item: Instance)
 			end
 		end
 	end
-	if faded[item] then
-		item.LocalTransparencyModifier = 0
-	end
-	places[item], faded[item], inWay[item] = nil, nil, nil
+	places[item] = nil
+	forget(item)
 end
 
 -- Finds the pieces between the camera and the mech.
@@ -82,28 +110,37 @@ local function look(camera: Camera, mech: BasePart)
 	local eye, ahead, screen = camera.CFrame.Position, camera.CFrame.LookVector, camera.ViewportSize
 	local within = math.min(ViewBlock.NEAR, (mech.Position - eye).Magnitude)
 	local now: { [BasePart]: boolean } = {}
+	local function check(item: BasePart)
+		local offset, reach = item.Position - eye, item.Size.Magnitude / 2
+		local far = offset.Magnitude
+		if now[item] ~= nil or far >= within + reach or reach <= TINY * far or offset:Dot(ahead) <= -reach then
+			return
+		end
+		local share, isMiddle = ViewBlock.share(
+			camera.CFrame,
+			camera.FieldOfView,
+			screen.X / math.max(screen.Y, 1),
+			within,
+			item.CFrame,
+			item.Size
+		)
+		now[item] = ViewBlock.hides(share, isMiddle, inWay[item] == true)
+	end
 	for _, square in squares(eye, within) do
 		for item in cells[square] or {} do
-			local offset, reach = item.Position - eye, item.Size.Magnitude / 2
-			local far = offset.Magnitude
-			if now[item] == nil and far < within + reach and reach > TINY * far and offset:Dot(ahead) > -reach then
-				local share, isMiddle = ViewBlock.share(
-					camera.CFrame,
-					camera.FieldOfView,
-					screen.X / math.max(screen.Y, 1),
-					within,
-					item.CFrame,
-					item.Size
-				)
-				now[item] = ViewBlock.hides(share, isMiddle, inWay[item] == true)
-			end
+			check(item)
+		end
+	end
+	for item in loose do
+		if item.CollisionGroup == BROKEN then
+			check(item)
 		end
 	end
 	table.clear(inWay)
 	for item, isInWay in now do
 		if isInWay then
 			inWay[item] = true
-			faded[item] = faded[item] or 0
+			faded[item] = faded[item] or fadeOf(item)
 		end
 	end
 end
@@ -117,6 +154,17 @@ function ClearView.start()
 	for _, item in arena:GetDescendants() do
 		add(item)
 	end
+	workspace.ChildAdded:Connect(function(item: Instance)
+		if item:IsA("BasePart") and not item:IsA("Terrain") then
+			loose[item] = true
+		end
+	end)
+	workspace.ChildRemoved:Connect(function(item: Instance)
+		if item:IsA("BasePart") and loose[item] then
+			loose[item] = nil
+			forget(item)
+		end
+	end)
 	local lookedAt = 0
 	RunService.PreRender:Connect(function(step: number)
 		local camera = workspace.CurrentCamera
@@ -129,11 +177,13 @@ function ClearView.start()
 		else
 			table.clear(inWay)
 		end
-		for item, now in faded do
-			local change = step / FADE_TIME * FADED
-			local after = if inWay[item] then math.min(now + change, FADED) else math.max(now - change, 0)
-			item.LocalTransparencyModifier = after
-			faded[item] = if after > 0 then after else nil
+		local change = step / FADE_TIME * FADED
+		for item, fade in faded do
+			fade.now = if inWay[item] then math.min(fade.now + change, FADED) else math.max(fade.now - change, 0)
+			show(fade)
+			if fade.now == 0 then
+				faded[item] = nil
+			end
 		end
 	end)
 end
