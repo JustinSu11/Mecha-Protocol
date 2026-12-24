@@ -35,7 +35,7 @@ The proposal is three sizes of the same dock, from one script ([dock.py](../../m
 
 The stairs have a landing every 36 studs, so every walkway meets them and the lift. Small docks stand further forward, which keeps the walk short and the mech large in view.
 
-The other option is one giant dock for every mech. It is simpler, but the lowest walkway is then above the shoulders of most mechs.
+The other option is one giant dock for every mech. It is simpler, but the walkways at its sides end about 130 studs away from a typical mech.
 
 ## References
 
