@@ -132,9 +132,18 @@ assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on t
 assert(player.CameraMaxZoomDistance <= 14, "The camera stays as far out as it was for the mech")
 
 -- Getting out alive, for example at the end of a won match.
+-- Meanwhile Roblox's camera zoomed into the middle of the mech that is gone, for a tenth of a second in Studio.
 start(100)
+beat = function()
+	camera.CFrame = "inside the mech"
+	if drawing then
+		drawing()
+	end
+	assert(camera.CFrame == "at the wreck", "The view jumps into the mech before it gets back to the pilot")
+end
 MechCamera.leave()
 assert(added == nil and camera.CameraType == "Custom", "It waits for a new clone though the pilot is alive")
+assert(not drawing, "The view is still held after the pilot got out")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the pilot who got out")
 assert(frames <= 12, `A pilot who got out waits {frames} frames for the camera`)
 

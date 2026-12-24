@@ -254,29 +254,27 @@ end
 function MechCamera.leave()
 	followed = nil
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
+	-- Every frame, because Roblox's camera would zoom into the wreck, and can come back by itself when the clone spawns.
+	local view = camera.CFrame
+	RunService:BindToRenderStep("LastView", Enum.RenderPriority.Last.Value, function()
+		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, view
+	end)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local ends = os.clock() + DEATH_WAIT
 	while humanoid and humanoid.Health > 0 and os.clock() < ends do
 		RunService.Heartbeat:Wait()
 	end
-	if not camera or not humanoid or humanoid.Health > 0 then
-		MechCamera.release()
-		return
-	end
-	-- Every frame, in case Roblox sets the camera itself when the clone spawns.
-	local wreck = camera.CFrame
-	RunService:BindToRenderStep("WreckView", Enum.RenderPriority.Last.Value, function()
-		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, wreck
-	end)
-	local clone = if player.Character == character then player.CharacterAdded:Wait() else player.Character
-	if clone then
-		-- They can arrive later than the clone itself. Without them Roblox's camera zooms into the wreck for a moment.
+	if humanoid and humanoid.Health <= 0 then
+		local clone = if player.Character == character then player.CharacterAdded:Wait() else player.Character
+		-- They can arrive later than the clone itself, and the camera has nothing to follow without them.
 		for _, name in { "Humanoid", "HumanoidRootPart", "Head" } do
-			clone:WaitForChild(name, 10)
+			if clone then
+				clone:WaitForChild(name, 10)
+			end
 		end
 	end
-	RunService:UnbindFromRenderStep("WreckView")
+	RunService:UnbindFromRenderStep("LastView")
 	camera.CameraType = Enum.CameraType.Custom
 	MechCamera.release()
 end
