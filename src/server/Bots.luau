@@ -23,8 +23,10 @@ type Bot = {
 	skill: BotBrain.Skill,
 	targets: () -> { Model },
 	target: Model?,
-	-- Since when it sees its target.
+	-- Since when it sees its target, when it last did, and whether it did a moment ago.
 	seenAt: number?,
+	sawAt: number,
+	saw: boolean,
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
@@ -46,6 +48,8 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
+	-- Until when it waits for its target to come out from behind a wreck.
+	waitUntil: number,
 	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
 	failed: Detour.Detour?,
@@ -60,13 +64,19 @@ local THINK_EVERY = 0.1
 local AIM_AGAIN_AFTER = 0.7
 -- A bot with several kinds of gun moves on to the next one after this many seconds, long enough for a slow one to fire.
 local SWITCH_AFTER = 5
--- A bot that moves less than this many studs in this many seconds is stuck.
-local STUCK_STUDS, STUCK_AFTER = 8, 2
+-- A bot that moves less than this many studs in this many seconds is stuck. So is one that sees no enemy and gets less than
+-- this share of its speed ahead, because it slides along a wreck.
+local STUCK_STUDS, STUCK_AFTER, SLIDING = 8, 2, 0.25
 local BACK_OUT_FOR = 1.5
+-- How often a bot that can't see its target waits for it instead of going around, from 0 to 1, for how many seconds, and
+-- for how many seconds after that it never does.
+local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500, 10
+-- A target that was hidden for at most this many seconds doesn't surprise it.
+local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
 
@@ -210,11 +220,20 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local body = target and target.PrimaryPart
 	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
-	bot.seenAt = if sees then bot.seenAt or now else nil
+	if sees then
+		bot.seenAt, bot.sawAt = bot.seenAt or now, now
+	elseif bot.saw then
+		-- It stepped behind a corner while it circled, so it steps back out.
+		bot.side = -bot.side
+	elseif now - bot.sawAt > FORGET_AFTER then
+		bot.seenAt = nil
+	end
+	bot.saw = sees
 	local goal = if body then body.Position else nil
 	if not sees and not bot.stays and now >= bot.noLootUntil then
 		goal = Scavenging.nearest(position, LOOT_REACH) or goal
 	end
+	local isHunting = body ~= nil and not sees and goal == body.Position
 	local isResting = rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
@@ -248,14 +267,24 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.gear = 1
 	end
+	local speed = mech:GetAttribute("Speed")
+	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
+	elseif (position - bot.movedFrom).Magnitude > least then
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
-		bot.side = -bot.side
+		local failed = bot.detour or bot.failed
+		local waits = not failed and now - bot.waitUntil > WAIT_AGAIN and random:NextNumber() < WAITS
+		-- Two bots that both hunt each other around a wreck would never meet if both always went the same way around.
+		bot.side = if failed or random:NextNumber() < 0.5 then -bot.side else bot.side
 		if not Detour.isClear(mech, root, toward, far, target) then
-			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
+			if waits and isHunting then
+				bot.waitUntil = now + WAIT_FOR
+			else
+				bot.detour = Detour.start(mech, root, toward, bot.side, now, failed)
+			end
 		elseif bot.gear < 0 then
 			-- Something is behind it, so backing out would only push into that.
 			bot.aheadUntil = now + BACK_OUT_FOR
@@ -275,7 +304,12 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
-	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
+	if now < bot.waitUntil and not sees then
+		bot.direction = Vector3.zero
+		bot.movedFrom, bot.movedAt = position, now
+	end
+
+	if target and sees and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
 	else
 		holdFire(mech, bot)
@@ -293,6 +327,9 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		targets = targets,
 		target = nil,
 		seenAt = nil,
+		sawAt = 0,
+		saw = false,
+		waitUntil = -math.huge,
 		press = 0,
 		firing = false,
 		kind = nil,
