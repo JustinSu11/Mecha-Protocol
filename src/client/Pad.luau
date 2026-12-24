@@ -23,6 +23,7 @@ type Window = {
 	back: () -> (),
 	first: () -> GuiObject?,
 	turnTab: ((step: number) -> ())?,
+	stepBack: (() -> boolean)?,
 	openedAt: number?,
 }
 
@@ -207,6 +208,16 @@ function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	end
 end
 
+-- For a watched window with pages inside: `stepBack` leaves the page that is open and returns true, or returns false
+-- on the first page, where B closes the window.
+function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
+	for _, window in windows do
+		if window.frame == frame then
+			window.stepBack = stepBack
+		end
+	end
+end
+
 -- Adds a button to the ones that left on the D-pad reaches on foot.
 function Pad.addMenu(button: GuiButton)
 	table.insert(menu, button)
@@ -276,7 +287,10 @@ local function onPad(_: string, state: Enum.UserInputState, input: InputObject):
 	elseif window and state == Enum.UserInputState.Begin then
 		local turnTab = window.turnTab
 		if key == Enum.KeyCode.ButtonB then
-			window.back()
+			local stepBack = window.stepBack
+			if not (stepBack and stepBack()) then
+				window.back()
+			end
 		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
 			turnTab(-1)
 			-- The new tab starts on its own first button.
