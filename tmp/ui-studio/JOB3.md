@@ -6,9 +6,9 @@ Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pic
 
 - **A local copy only.** Never open, save or publish the shared place. Upload nothing: the six new icons are missing on purpose, and words or a model stand in their place.
 - Build the branch with rojo in a new temporary folder of your own, swap its scripts into a copy of the newest local map file (as in the last two tries), and open it with `open_place`.
-- Before opening Studio: drive C needs at least 20 GB free, the PC at least 10 GB of free memory, and at most one other Studio window may be open (it takes 5 to 10 GB of memory each). Otherwise don't open it and tell me. One window of your own. Close it at the end, never another one.
+- Before opening Studio: drive C needs at least 20 GB free, the PC at least 10 GB of free memory, and at most one other Studio window may be open (it takes 5 to 10 GB of memory each). Otherwise don't open it and tell me. Look at the free memory again right after opening and once in between: under 6 GB, save the report, close your window and tell me. One window of your own. Close it at the end, never another one.
 - Don't touch the checked out branch in `D:\projects\Mecha-Protocol` and don't edit the game's code. If something is refused, write it down and go on with the rest.
-- The window has to be closed 30 minutes after you open it. No frame rate tests. If time runs out, step 1 to 4 matter most, then 9. Push the report after step 3 and again at the end.
+- The window has to be closed by 14:50 UTC (6:50 AM in San Diego). No frame rate tests. If time runs out, step 1 to 4 matter most, then 9. Push the report after step 3 and again at the end.
 
 ## The checker
 
