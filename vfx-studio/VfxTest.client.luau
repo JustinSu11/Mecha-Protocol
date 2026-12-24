@@ -397,6 +397,9 @@ local function emp(mine: number)
 	for index, layer in Vfx.effects.Emp.layers do
 		local copy = table.clone(layer)
 		copy.at, copy.lasts = layer.at * 8, layer.lasts * 8
+		-- Slower in every way, or its smoke would climb over the dome.
+		copy.speed = layer.speed and layer.speed / 8
+		copy.fall = layer.fall and layer.fall / 64
 		slow.layers[index] = copy
 	end
 	while run == mine do
@@ -470,9 +473,9 @@ local function volley(mine: number, count: number)
 	end
 end
 
--- What the effects cost in a fight of every mech in the arena: `each` guns on each of them shoot at the others without a
--- break, for 12 seconds with no effects, with the new ones and with the ones that the game has today, three times over.
--- The mechs, the camera and the shots stay the same, because two playtests differ by more than the effects do.
+-- What the effects cost: two walls with `each` guns that shoot at each other close to the camera without a break, for 12
+-- seconds with no effects, with the new ones and with the ones that the game has today, three times over. The mechs in
+-- the arena walk on meanwhile. All stays the same, because two playtests differ by more than the effects do.
 type Way = { name: string, flash: (gun: BasePart, at: CFrame) -> (), fly: (shot: any) -> (), hit: (any) -> () }
 local function load(mine: number, each: number)
 	local mechs = workspace:WaitForChild("Mechs")
@@ -511,20 +514,13 @@ local function load(mine: number, each: number)
 			end,
 		},
 	}
-	local roots: { BasePart } = {}
-	local middle = Vector3.zero
-	for _, mech in mechs:GetChildren() do
-		local root = mech:IsA("Model") and mech.PrimaryPart
-		if root then
-			table.insert(roots, root)
-			middle += root.Position
-		end
-	end
-	middle /= #roots
+	box(Vector3.new(1200, 4, 900), STAGE * CFrame.new(0, -2, 0), Color3.fromRGB(150, 112, 82), Enum.Material.Sand)
 	local camera = workspace.CurrentCamera
 	camera.FieldOfView = 70
-	local at = CFrame.lookAt(middle + Vector3.new(0, 160, 380), middle)
+	-- Close enough that everything shows in full: the game shows the light version from 500 studs.
+	local at = STAGE * CFrame.lookAt(Vector3.new(40, 120, 300), Vector3.new(0, 80, 0))
 	local now, spent, seconds = ways[1], 0, {}
+	local farthest, hits = 0, 0
 	local function timed(run: (...any) -> (), ...: any)
 		local start = os.clock()
 		run(...)
@@ -538,67 +534,94 @@ local function load(mine: number, each: number)
 			table.insert(seconds, passed)
 		end)
 	)
-	for index, root in roots do
-		for number = 1, each do
-			local id = VOLLEY[(index + number) % #VOLLEY + 1]
-			local stats = Parts.list[id].gun
-			local gun = PartBlock.create(id, number, root.CFrame)
-			gun.Anchored, gun.CanCollide, gun.CanQuery, gun.Transparency = true, false, false, 1
-			for _, item in gun:GetDescendants() do
-				if item:IsA("BasePart") or item:IsA("Decal") then
-					item.Transparency = 1
-				end
+	-- What the engine itself says about a frame, also while the frame rate is at its limit.
+	local Stats = game:GetService("Stats") :: any
+	local costs = { "RenderCPUFrameTime", "RenderGPUFrameTime", "FrameTime", "SceneDrawcallCount" }
+	local sums: { [string]: number } = {}
+	table.insert(
+		holding,
+		RunService.Heartbeat:Connect(function()
+			for _, name in costs do
+				sums[name] = (sums[name] or 0) + Stats[name]
 			end
+			sums.count = (sums.count or 0) + 1
+		end)
+	)
+	for _, side in { -1, 1 } do
+		local wall = box(
+			Vector3.new(60, 200, 200),
+			STAGE * CFrame.new(side * 260, 100, 0),
+			Color3.fromRGB(96, 100, 108),
+			Enum.Material.Metal
+		)
+		for index = 1, each do
+			local id = VOLLEY[(index - 1) % #VOLLEY + 1]
+			local column, row = (index - 1) % 6, (index - 1) // 6
+			local spot = STAGE * CFrame.new(side * 222, 24 + row * 26, -80 + column * 32)
+			local gun = PartBlock.create(id, index, spot * CFrame.Angles(0, side * math.pi / 2, 0))
+			gun.Anchored = true
 			gun.Parent = folder
+			local tip = muzzle(gun)
+			local stats = Parts.list[id].gun
+			farthest = math.max(farthest, (tip.Position - at.Position).Magnitude)
 			task.spawn(function()
 				task.wait(math.random() * stats.cooldown)
 				while run == mine do
-					local target = roots[math.random(#roots)]
-					if target ~= root and root.Parent and target.Parent then
-						local from = root.Position + Vector3.new((number - each / 2) * 12, 30, 0)
-						local to = target.Position + Vector3.new(math.random(-25, 25), math.random(0, 40), 0)
-						local way = (to - from).Unit
-						to -= way * 20
-						gun.CFrame = CFrame.lookAlong(from, way)
-						timed(now.flash, gun, CFrame.lookAlong(from, way))
-						for pellet = 1, math.min(stats.pellets or 1, 6) do
-							local shot = { gun = gun, from = from, to = to, normal = -way, on = target }
-							shot.to += Vector3.new(0, pellet * 3, 0)
-							timed(now.fly, shot)
-							task.delay(ShotFx.flight(id, (to - from).Magnitude), timed, now.hit, shot)
-						end
+					local goal = STAGE
+						* Vector3.new(-side * 230, 60 + math.random(-45, 90), math.random(-90, 90)) :: Vector3
+					local way = goal - tip.Position
+					timed(now.flash, gun, CFrame.lookAlong(tip.Position, way))
+					for pellet = 1, math.min(stats.pellets or 1, 6) do
+						local to = goal + Vector3.new(0, math.random(-12, 12), math.random(-12, 12)) * (pellet - 1) / 3
+						local normal = STAGE:VectorToWorldSpace(Vector3.xAxis * side)
+						local shot = { gun = gun, from = tip.Position, to = to, normal = normal, on = wall }
+						timed(now.fly, shot)
+						task.delay(ShotFx.flight(id, way.Magnitude), function()
+							if run == mine then
+								hits += 1
+								timed(now.hit, shot)
+							end
+						end)
 					end
 					task.wait(stats.cooldown)
 				end
 			end)
 		end
 	end
-	print(`VFX READY Load {each}: {#roots} mechs with {each} guns each, 2 minutes`)
+	print(`VFX READY Load {each}: {each} guns on each side, the farthest {math.round(farthest)} studs away, 2 minutes`)
 	for round = 1, 3 do
 		for step = 1, #ways do
 			-- A new order in each round, so that whatever gets slower over time doesn't count against one of them.
 			now = ways[(step + round) % #ways + 1]
-			task.wait(2)
+			task.wait(3)
 			if run ~= mine then
 				return
 			end
-			spent = 0
+			spent, hits = 0, 0
 			table.clear(seconds)
+			table.clear(sums)
+			print(`VFX LOAD now {now.name}`)
 			task.wait(12)
 			table.sort(seconds)
 			local total = 0
 			for _, one in seconds do
 				total += one
 			end
+			local parts = {}
+			for _, name in costs do
+				table.insert(parts, string.format("%s %.5f", name, (sums[name] or 0) / math.max(sums.count or 1, 1)))
+			end
 			print(
 				string.format(
-					"VFX LOAD round %d, %s effects: %.2f ms a picture (%.1f FPS), slowest 1%% %.1f ms, %.2f ms of it to start effects",
+					"VFX LOAD round %d, %s effects: %.2f ms a picture (%.1f FPS), slowest 1%% %.1f ms, %.2f ms of it to start effects, %.0f hits a second, %s",
 					round,
 					now.name,
 					total * 1000 / #seconds,
 					#seconds / total,
 					seconds[math.ceil(#seconds * 0.99)] * 1000,
-					spent * 1000 / #seconds
+					spent * 1000 / #seconds,
+					hits / 12,
+					table.concat(parts, ", ")
 				)
 			)
 		end

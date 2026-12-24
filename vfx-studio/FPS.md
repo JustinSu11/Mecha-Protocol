@@ -1,15 +1,16 @@
-# What the new weapon effects cost with 32 mechs (about 12 minutes, needs a quiet PC)
+# What the new weapon effects cost up close (about 8 minutes, the measuring needs a quiet PC)
 
-One playtest in a local copy that switches between no effects, the new ones and the ones of `dev`, while 32 mechs walk and shoot at each other.
+One playtest in a local copy. Two walls with 36 guns each shoot at each other within 500 studs of the camera, with no effects, the new ones and the ones of `dev` in turn, while 32 mechs walk in the arena. The first test on 24 December doesn't count: its camera stood too far away for any effect to show.
 
 Hard limits: own Studio window with a local copy, never open, save or publish the shared place, upload nothing, no screen recording, close and stop only what you started, change no Studio-wide setting.
 
-1. Prepare steps 2 and 3 and open `vfx-fps.rbxl` in your own window, but **don't press Play before you get the "go"**: other sessions stop their tests for this, planned for 08:20 UTC. Report when it is open.
-2. In a new temporary folder: a worktree of `origin/tmp/vfx-fps` and one of `origin/dev`. Build both with `rojo build default.project.json` (`code.rbxl` and `code-dev.rbxl`).
-3. `lune run vfx-studio/place.luau <the map copy of the last look> code.rbxl vfx-fps.rbxl code-dev.rbxl`. It starts 32 walking mechs and no bots.
-4. After the "go": bring your window to the front, note the free memory and how many Studio windows are open, playtest with one player, and wait 30 seconds. If the 32 mechs or the lines of step 5 don't come, stop the playtest and report instead of using up the quiet time.
-5. On the client: `workspace:SetAttribute("VfxShow", "Load 2")`. It takes 2 minutes and prints nine lines `VFX LOAD round ...`. Take no pictures meanwhile and leave the window in front.
-6. Then `Load 4`, another 2 minutes, and `Load 2 phone`, another 2 minutes. The last one shows the lighter effects of a phone, but only for the new ones.
-7. Take one still while `Load 4` shows the new effects in a run of its own (after all numbers are in).
-8. Collect all `VFX` lines, and every error or warning that names Bursts, Tracers, Rails, ShotFx, Vfx or VfxTest. Close your window without saving.
-9. Report the numbers at once when they are in, because others wait for it, then put them as `log.txt` with the still into `vfx-studio/result-fps/` on `tmp/vfx-fps`, push only that branch, and report the average of each kind.
+1. Before the go: in your temporary folder, fetch `tmp/vfx-fps`, build `code.rbxl`, keep `code-dev.rbxl`, and make a new `vfx-fps-2.rbxl` with `lune run vfx-studio/place.luau <map copy> code.rbxl vfx-fps-2.rbxl code-dev.rbxl`. Open it in your own window.
+2. Also before the go, because it needs no quiet: playtest and set `workspace:SetAttribute("VfxShow", "Load 36")` on the client. Take one still while the print says `VFX LOAD now new` and one while it says `VFX LOAD now old`. **Many flashes, shots and hits must show in both.** If not, stop and report. Then the looks at the end of this list, then stop the playtest.
+3. After the go: your window in front, playtest, wait 30 seconds, `Load 36` (2 minutes and 15 seconds, nine lines `VFX LOAD round ...` with the engine's own render times), then `Load 36 phone` (the same again, with the lighter effects of a phone for the new ones). Take no pictures meanwhile. Stop the playtest.
+4. Report at once: for each kind the average of the three rounds of frame time, slowest 1%, render time on the CPU and the GPU and hits a second, the graphics level, and that the PC is free.
+5. Put `log.txt` and the stills into `vfx-studio/result-5/`, push only `tmp/vfx-fps`, close your own window without saving.
+
+The looks of step 2, one or two stills each:
+- `Bolts`: does the blue railgun beam at the top stand out from the blue sky now? Does the launcher's shot (the lowest one) have a tail?
+- `Emp`, at about 2 s and 3 s: no straight line across the ground inside the dome any more, and no dark smudge high above it? Does the dome still show in front of the clouds?
+- `Launcher phone`: is there smoke after the flames?
