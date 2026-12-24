@@ -879,11 +879,9 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 				assert(down > 0, `Every {job} was in the air {name}`)
 			end)
 			local found = `{row[2]} {job}s on each side, {row[1]} studs apart, {name}`
-			-- One more, for a step that began just before.
-			local most = math.ceil(3 / 0.57) + 1
-			assert(steps / #mechLegs <= most, `{found} took {steps / #mechLegs} steps in 3 seconds`)
+			assert(steps / #mechLegs < 3 / 0.57, `{found} took {steps / #mechLegs} steps in 3 seconds`)
 			assert(steps / #mechLegs >= 1, `{found} took only {steps / #mechLegs} steps in 3 seconds`)
-			if name == "ahead" or name == "turning on the spot" then
+			if way[2] == 0 or way[1] == Vector3.zero then
 				assert(slid < 0.1, `{found}: a standing foot slid {slid} studs in a frame`)
 			end
 		end

@@ -57,9 +57,10 @@ local SHIN_ROOM, LEAST_ROOM = 14, 8
 -- the other side half a step later. A step runs along the side like a ripple: each leg is this share of a cycle behind for
 -- every length of its hip's height that it stands further back.
 local LEAST_SWING, RIPPLE = 1.1, 0.06
--- The most full cycles legs take in a second. Quicker ones flicker, so past that the feet slide a little. Mech Revolution's
--- spider legs take 0.57 seconds for one, and Justin wants ours slower.
-local QUICKEST = 1.75
+-- The most full cycles legs that go out to the side take in a second. Past that, the feet slide a little. Mech
+-- Revolution's spider legs take 1.75, and Justin wants ours slower. With a lower limit than this, feet would also slide on
+-- a mech that just walks to the side.
+local QUICKEST = 1.5
 -- When the mech turns on the spot, legs that go out to the side point away from a place this far past its middle, as a
 -- share of how high the hip is, so each step has the longest way.
 local TURN_CENTER = 1
@@ -75,7 +76,7 @@ local RESUME, CATCH_UP = 30, 8
 -- A foot that is left further behind than this, or that the mech walked over until it is closer to its hip than this, comes
 -- up this fast and catches up right away. The first two are shares of how high the hip is, and the last is in lengths of its
 -- leg per second.
-local TOO_FAR, WALKED_OVER, HOP = 1.8, 0.3, 1
+local TOO_FAR, WALKED_OVER, HOP = 1.8, 0.36, 1
 -- The fastest such a foot goes, seen from the mech, in lengths of its leg per second. When the mech suddenly turns the other
 -- way, its feet would jump to the other end of their step.
 local SWIFTEST = 12
@@ -1153,7 +1154,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	pace.resumed = resumes or nil
 	local cycles = pacing / (Gait.stride(longest, duty) * pace.short)
 	-- How much of the ground's way a standing foot goes along with.
-	local grip = math.min(QUICKEST / cycles, 1)
+	local grip = if duty then math.min(QUICKEST / cycles, 1) else 1
 	if walking and not halting then
 		pace.walked += cycles * grip * seconds * share
 	end
@@ -1311,8 +1312,9 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				-- A foot that is left too far behind takes a step of its own. So does one the mech walked over: right under
 				-- its hip, the knee would whip around.
 				local hipHigh = hipAt.Y - sole.Y
+				local out = (arm + fans[index]).Unit
 				local isFar = ((arm + place) * FLAT).Magnitude > TOO_FAR * hipHigh
-					or (arm + place):Dot((arm + fans[index]).Unit) < WALKED_OVER * hipHigh
+					or (arm + place):Dot(out) < WALKED_OVER * hipHigh
 				local left = math.exp(-CATCH_UP * seconds)
 				local rise = from.Y * left
 				if isFar then
@@ -1321,6 +1323,10 @@ local function step(mech: Model, root: BasePart, seconds: number)
 				local isUp = edge + rise > OFF_GROUND / 3 * length or pace.air > 0 or pace.step == 0
 				-- Until it lifts, it stands still, whatever the speed does.
 				local flat = if isUp then from * left else place - stepped
+				if isUp then
+					-- In the air it never gets closer than that.
+					flat += out * math.max(WALKED_OVER * hipHigh - (arm + stepped + flat):Dot(out), 0)
+				end
 				local remains = Vector3.new(flat.X, rise, flat.Z)
 				stepped += remains * FLAT
 				edge = math.max(edge + rise, 0)
