@@ -290,7 +290,7 @@ The rest is Claude's choice:
 
 *Late players*
 
-- They come up on a lift of their own, as far from every other mech as the ground allows, behind the same loading screen. A squad of bots leaves the match at that moment: the one that has dealt the least damage. If there are no bots left, nobody leaves.
+- They come up on a lift of their own, behind the same loading screen: of the lifts that stand in the arena, the free one that is farthest from every other mech. A squad of bots leaves the match at that moment: the one that has dealt the least damage. If there are no bots left, nobody leaves.
 - They get paid as everyone, and how long they survived counts from when they came up.
 - A match that is over, or that is older than 90 seconds, takes nobody anymore. Whoever arrives then is queued again, with the time they already waited.
 

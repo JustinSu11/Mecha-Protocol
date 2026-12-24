@@ -14,9 +14,10 @@ local ranked: { [Model]: Rewards.Fight } = {}
 -- The bots' mechs, which the leaderboard leaves out. This isn't an attribute, because players' devices could read it.
 local unranked: { [Model]: boolean } = {}
 -- What else a mech did, for the best stat. `fell` is when it was gone.
-type Tally = { parts: number, longest: number, scrap: number, repaired: number, fell: number? }
+-- `since` is when its time starts.
+type Tally = { parts: number, longest: number, scrap: number, repaired: number, since: number, fell: number? }
 local tallies: { [Model]: Tally } = {}
--- One start for all, so those who are still standing lived equally long.
+-- One start for all who were there from the start, so those who are still standing lived equally long.
 local began: number? = nil
 
 local function show(mech: Model, fight: Rewards.Fight)
@@ -30,16 +31,22 @@ function Fights.unrank(mech: Model)
 	unranked[mech] = true
 end
 
--- Starts counting for a mech. Damage dealt by any other mech isn't counted.
-function Fights.begin(mech: Model)
+-- Starts counting for a mech. Damage dealt by any other mech isn't counted. The time of one that comes late, with
+-- `isLate`, starts now.
+function Fights.begin(mech: Model, isLate: boolean?)
 	local power = mech:GetAttribute("Power")
 	assert(typeof(power) == "number", "Missing mech attribute Power")
 	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, won = false }
 	fights[mech] = fight
 	ranked[mech] = { power = power, damage = 0, targetPower = {}, won = false }
 	kills[mech] = {}
-	tallies[mech] = { parts = 0, longest = 0, scrap = 0, repaired = 0 }
-	began = began or os.clock()
+	local now = os.clock()
+	local since = now
+	if not isLate then
+		since = began or now
+		began = since
+	end
+	tallies[mech] = { parts = 0, longest = 0, scrap = 0, repaired = 0, since = since }
 	show(mech, fight)
 end
 
@@ -122,17 +129,19 @@ function Fights.stats(mech: Model): (BestStat.Stats?, { BestStat.Stats })
 			longest = math.floor(tally.longest),
 			repaired = math.floor(tally.repaired),
 			scrap = math.floor(tally.scrap),
-			survived = math.floor((tally.fell or now) - (began or now)),
+			survived = math.floor((tally.fell or now) - tally.since),
 		}
 	end
 	local mine = read(mech, own)
 	for other, tally in tallies do
 		if other ~= mech then
 			local theirs = read(other, tally)
-			-- Whoever still stands outlives someone who is out, also when both round to the same second.
-			if own.fell and not tally.fell then
+			-- Of two who started together, whoever still stands outlives someone who is out, also when both round to the same
+			-- second.
+			local together = own.since == tally.since
+			if together and own.fell and not tally.fell then
 				theirs.survived = math.max(theirs.survived, mine.survived + 1)
-			elseif tally.fell and not own.fell then
+			elseif together and tally.fell and not own.fell then
 				theirs.survived = math.min(theirs.survived, mine.survived - 1)
 			end
 			table.insert(others, theirs)
@@ -172,6 +181,15 @@ end
 function Fights.feats(mech: Model, won: boolean): Achievements.Match?
 	local fight = fights[mech]
 	return if fight then { power = fight.power, damage = fight.damage, kills = kills[mech], won = won } else nil
+end
+
+-- Drops everything counted for a mech, for a bot that was sent off. A bot's mech stays off the leaderboard, so a shot
+-- that still lands on it counts for nothing there.
+function Fights.forget(mech: Model)
+	fights[mech] = nil
+	kills[mech] = nil
+	ranked[mech] = nil
+	tallies[mech] = nil
 end
 
 -- Forgets the last match.
