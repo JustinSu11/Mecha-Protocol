@@ -219,7 +219,7 @@ type Middle = { at: number, away: number }
 -- Where the middle of a part can go along one axis: on the middle of the block below, on the middle of the cell the
 -- player points at, or on the line to a cell next to it that also holds parts. A body block stays on whole cells, so one
 -- that is two cells wide always has its middle on a line, also past an edge. `start` is where the middle would be if the
--- part started in the cell pointed at.
+-- part started in the cell pointed at. With `slides`, it is every place where the part still covers that cell.
 local function middles(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
@@ -227,7 +227,8 @@ local function middles(
 	id: string,
 	aim: Aim,
 	axis: string,
-	start: number
+	start: number,
+	slides: boolean
 ): { Middle }
 	local out = MechLayout.faceOut(aim.face)
 	local under = { x = aim.cell.x - out.x, y = aim.cell.y - out.y, z = aim.cell.z - out.z }
@@ -242,6 +243,13 @@ local function middles(
 	local function offer(at: number)
 		local pull = if math.abs(at - center) < SAME then PULL else 0
 		table.insert(found, { at = at, away = math.abs(at - point) - pull + math.abs(at - start) * TIE })
+	end
+	if slides then
+		local reach = math.round(math.abs(start - middle) / HALF)
+		for step = -reach, reach, if isBody then 2 else 1 do
+			offer(middle + step * HALF)
+		end
+		return found
 	end
 	if not onLines then
 		offer(middle)
@@ -258,7 +266,8 @@ end
 
 -- Where a part goes when the player points at `aim`: with the middle of its mount where they point, as near as `middles`
 -- allows. Justin asked on 2026-12-24 for parts to end up centered where they are placed. If another part is in the way
--- there, the nearest of the other places on that cell with room wins.
+-- there, the nearest other place wins, first of those and then of all that still cover that cell. With `on`, only places
+-- from `middles` with the middle of the part at this x count.
 local function settle(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
@@ -266,42 +275,48 @@ local function settle(
 	room: MechLayout.Room,
 	id: string,
 	aim: Aim,
-	turn: number
-): Snap
+	turn: number,
+	on: number?
+): Snap?
 	local first = MechLayout.gridSpot(id, aim.cell, aim.face, turn).position
 	local mount = MechLayout.mountOf(id, aim.cell, aim.face, turn)
 	local out = MechLayout.faceOut(aim.face)
 	type Option = { goal: MechLayout.Vec, away: number }
-	local options: { Option } = { { goal = first, away = 0 } }
-	for _, axis in { "x", "y", "z" } do
-		if MechLayout.component(out, axis) ~= 0 then
-			continue
-		end
-		local rest = MechLayout.component(mount, axis)
-		local off = MechLayout.component(first, axis) - rest
-		local wider: { Option } = {}
-		for _, option in options do
-			for _, middle in middles(build, spots, taken, id, aim, axis, rest) do
-				local goal = MechLayout.with(option.goal, axis, middle.at + off)
-				table.insert(wider, { goal = goal, away = option.away + middle.away })
-			end
-		end
-		options = wider
-	end
-	table.sort(options, function(a: Option, b: Option): boolean
-		return a.away < b.away
-	end)
 	local best: Snap? = nil
-	for _, option in options do
-		local cell, half = MechLayout.startAt(id, aim.cell, aim.face, turn, option.goal)
-		local at: Snap = { cell = cell, face = aim.face, half = half }
-		local _, cells = MechLayout.gridSpot(id, cell, aim.face, turn, nil, half)
-		if MechLayout.isFree(room, cells) then
-			return at
+	for _, slides in if on then { false } else { false, true } do
+		local options: { Option } = { { goal = first, away = 0 } }
+		for _, axis in { "x", "y", "z" } do
+			if MechLayout.component(out, axis) ~= 0 then
+				continue
+			end
+			local rest = MechLayout.component(mount, axis)
+			local off = MechLayout.component(first, axis) - rest
+			local wider: { Option } = {}
+			for _, middle in middles(build, spots, taken, id, aim, axis, rest, slides) do
+				for _, option in options do
+					local goal = MechLayout.with(option.goal, axis, middle.at + off)
+					table.insert(wider, { goal = goal, away = option.away + middle.away })
+				end
+			end
+			options = wider
 		end
-		best = best or at
+		table.sort(options, function(a: Option, b: Option): boolean
+			return a.away < b.away
+		end)
+		for _, option in options do
+			if on and math.abs(option.goal.x - on) > SAME then
+				continue
+			end
+			local cell, half = MechLayout.startAt(id, aim.cell, aim.face, turn, option.goal)
+			local at: Snap = { cell = cell, face = aim.face, half = half }
+			local _, cells = MechLayout.gridSpot(id, cell, aim.face, turn, nil, half)
+			if MechLayout.isFree(room, cells) then
+				return at
+			end
+			best = best or at
+		end
 	end
-	return best or { cell = aim.cell, face = aim.face }
+	return best
 end
 
 -- The spot on the other side of the mirror that mirrors `at`. Nothing for a cell on the mirror, which is its own image.
@@ -359,6 +374,10 @@ end
 -- One part the player is about to add. `blocked` says why it can't go there, and is missing when it can.
 export type Step = { at: Snap, turn: number, spot: MechLayout.Spot, blocked: string? }
 
+local IN_THE_WAY = "Another part is in the way"
+-- The most half cells that two parts have to move apart. The widest part is well under 10 cells.
+local WIDEST = 20
+
 local function blocked(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
@@ -388,7 +407,7 @@ local function blocked(
 	end
 	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn, nil, at.half)
 	if not MechLayout.isFree(room, cells) then
-		return "Another part is in the way"
+		return IN_THE_WAY
 	end
 	local out = MechLayout.faceOut(at.face)
 	local held = false
@@ -426,8 +445,46 @@ function BuildEdit.turnOn(id: string, face: number, turns: number): number
 	return if isBackward then (2 - turns) % 4 else turns
 end
 
+-- Adding part `id` at `at` and its twin on the other side of the mirror. The twin is checked against the mech with the first
+-- part already on it. Also whether the two are in each other's way.
+local function pair(
+	build: BuildRules.Build,
+	spots: { MechLayout.Spot },
+	taken: { [string]: number },
+	room: MechLayout.Room,
+	id: string,
+	at: Snap,
+	turn: number,
+	owned: { [string]: number },
+	line: number?
+): ({ Step }, boolean)
+	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn, nil, at.half)
+	local why = blocked(build, spots, taken, room, id, at, turn, owned)
+	local first: Step = { at = at, turn = turn, spot = spot, blocked = why }
+	-- A part can start in a cell on the mirror and still be off to one side.
+	local twinTurn, twin = BuildEdit.mirrorTurn(id, at, turn, BuildEdit.mirrorSnap(at, line) or at, line)
+	local twinSpot, twinCells = MechLayout.gridSpot(id, twin.cell, twin.face, twinTurn, nil, twin.half)
+	-- A part in the middle that reaches across it is its own mirror image.
+	if distance(twinSpot.position, spot.position) < SAME then
+		return { first }, false
+	end
+	local second: Step = { at = twin, turn = twinTurn, spot = twinSpot }
+	if first.blocked then
+		second.blocked = blocked(build, spots, taken, room, id, twin, twinTurn, owned)
+		return { first, second }, false
+	elseif not MechLayout.isFree(MechLayout.roomOf({ cells }), twinCells) then
+		second.blocked = IN_THE_WAY
+		return { first, second }, true
+	end
+	local after, afterSpots = table.clone(build), table.clone(spots)
+	table.insert(after, { id = id, cell = at.cell, face = at.face, turn = turn, half = at.half })
+	table.insert(afterSpots, spot)
+	second.blocked = blocked(after, afterSpots, taken, room, id, twin, twinTurn, owned)
+	return { first, second }, false
+end
+
 -- What adding part `id` where the player points would do, turned `turns` times by them: one step, or two with the mirror
--- on and a free spot on the other side. The second step is checked against the mech with the first part already on it.
+-- on and a free spot on the other side.
 function BuildEdit.plan(
 	build: BuildRules.Build,
 	spots: { MechLayout.Spot },
@@ -441,41 +498,41 @@ function BuildEdit.plan(
 	local turn = MechLayout.turned(id, aim.face, BuildEdit.turnOn(id, aim.face, turns))
 	local each, taken = MechLayout.cells(build)
 	local room = MechLayout.roomOf(each)
-	local at = settle(build, spots, taken, room, id, aim, turn)
-	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn, nil, at.half)
-	local why = blocked(build, spots, taken, room, id, at, turn, owned)
-	local first: Step = { at = at, turn = turn, spot = spot, blocked = why }
+	local at = settle(build, spots, taken, room, id, aim, turn) :: Snap
 	if not mirror then
-		return { first }
+		local spot = MechLayout.gridSpot(id, at.cell, at.face, turn, nil, at.half)
+		return {
+			{ at = at, turn = turn, spot = spot, blocked = blocked(build, spots, taken, room, id, at, turn, owned) },
+		}
 	end
-	-- A part can start in a cell on the mirror and still be off to one side.
-	local twinTurn, twin = BuildEdit.mirrorTurn(id, at, turn, BuildEdit.mirrorSnap(at, line) or at, line)
-	local twinSpot = MechLayout.gridSpot(id, twin.cell, twin.face, twinTurn, nil, twin.half)
-	-- A part in the middle that reaches across it is its own mirror image.
-	if distance(twinSpot.position, spot.position) < SAME then
-		return { first }
+	local steps, isTight = pair(build, spots, taken, room, id, at, turn, owned, line)
+	if not isTight or MechLayout.faceOut(aim.face).x ~= 0 then
+		return steps
 	end
-	local after, afterSpots = build, spots
-	if not first.blocked then
-		after, afterSpots = table.clone(build), table.clone(spots)
-		table.insert(after, { id = id, cell = at.cell, face = at.face, turn = turn, half = at.half })
-		table.insert(afterSpots, spot)
-		MechLayout.fill(room, cells)
-		for _, c in cells do
-			for _, whole in MechLayout.reached(c) do
-				taken[MechLayout.cellKey(whole)] = #after
+	-- So near the mirror that the two don't fit next to each other. They move apart until they do.
+	local from, middle = steps[1].spot.position, HALF * (line or 0)
+	local side = if from.x < middle then -1 else 1
+	for step = 1, WIDEST do
+		local goal = MechLayout.with(from, "x", from.x + side * HALF * step)
+		local cell, half = MechLayout.startAt(id, aim.cell, aim.face, turn, goal)
+		local apart, isStillTight =
+			pair(build, spots, taken, room, id, { cell = cell, face = aim.face, half = half }, turn, owned, line)
+		if not isStillTight then
+			if #apart == 2 and not apart[1].blocked and not apart[2].blocked then
+				return apart
 			end
+			break
 		end
 	end
-	return {
-		first,
-		{
-			at = twin,
-			turn = twinTurn,
-			spot = twinSpot,
-			blocked = blocked(after, afterSpots, taken, room, id, twin, twinTurn, owned),
-		},
-	}
+	-- Without room for two, one goes right on the mirror, if both sides hold it there.
+	local alone = settle(build, spots, taken, room, id, aim, turn, middle)
+	if alone then
+		local single = pair(build, spots, taken, room, id, alone, turn, owned, line)
+		if #single == 1 and not single[1].blocked then
+			return single
+		end
+	end
+	return steps
 end
 
 -- Adds every step of a plan that isn't blocked.
