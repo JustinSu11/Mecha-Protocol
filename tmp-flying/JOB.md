@@ -26,4 +26,4 @@ About 20 minutes, in Play, in your own window, on a local copy of an older saved
 
 Report: all `FLYTEST` lines, every red error, the place you used, what you saw in the pictures, and what you skipped or changed.
 
-**Read the FAIL lines with this in mind.** `smallPlane`, `bigPlane` and `mixed: a player can build it` fail because of a real bug: with a wing on each side a mech is wider than the 120-stud limit. The test flies them anyway.
+**Known before you start:** the left wing of a plane sits upside down for now (it's a plain block, so you may not see it), and mechs on nothing but rotors or wings don't lean yet. Both are being fixed. Don't report them.
