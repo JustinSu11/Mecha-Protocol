@@ -1,0 +1,23 @@
+SEVENTH.md, commit fdeafe57, local copy, Edit, light day
+look(): 27 meshes, 198414 triangles, made in 3 s; 35 s in all; no script error
+Bays 47 parts each, 43 in 02 06 10 14 18 22 26 30. Docks repeat 364/280/275/364 instances, Dock01 368.
+Practice01-08: 20 parts each. Ring wall: 0 parts. Outer ground: 120 parts.
+
+Highest level, before (5195 MeshParts Automatic, 1888 Precise):
+hall  4653986 triangles, 780 draw calls (778 in an earlier reading)
+high  1043759 triangles, 324 draw calls
+final  790701 triangles, 167 draw calls
+All 7083 set to Automatic, 0 refused (768 of them have no MeshId, made in memory):
+hall  4444186 triangles, 780 draw calls (-4.5 %)
+high  1003109 triangles, 324 draw calls (-3.9 %)
+final  771031 triangles, 168 draw calls (-2.5 %)
+Pixels that differ by more than 30 of 255: hall 0.06 %, high 0.05 %, final 0.08 %
+
+Level 1:
+Automatic: hall 430168 / 74, high 446976 / 49, final 615758 / 92
+All Precise: hall 439404 / 74, high 450398 / 49, final 626820 / 90
+
+Red lines, repeated: "ContentId: rbxassetid://<id> failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true."
+ids 114306935009317, 102135031713073, 85684363583187, 75914470703923. Roblox calls all four "TexturePack" (type 63). No instance I searched names them.
+
+view.luau lists "ring" twice; the older second one wins. ring.jpg is that one, ring-side.jpg is a camera I set by hand.
