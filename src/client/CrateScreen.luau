@@ -90,6 +90,8 @@ function CrateScreen.start()
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
 	local picking = false
 	local pickKind = choice
+	-- How many waiting crates the player has seen in this window, for the red dot.
+	local seen = 0
 	local choices: { [string]: TextButton } = {}
 	local cards: { [string]: Ui.Item } = {}
 
@@ -460,7 +462,9 @@ function CrateScreen.start()
 		crateTitle.Text = if total > 0
 			then "Crates"
 			else "Crates: none to open yet. Earn them with daily match rewards."
-		HangarMenu.markNew("Crates", total > 0)
+		local isNew
+		isNew, seen = Crates.dot(total, seen, menu.isShown())
+		HangarMenu.markNew("Crates", isNew)
 		crateGrid.Visible = isHome
 		if isHome then
 			picking = false
@@ -576,8 +580,8 @@ function CrateScreen.start()
 						elseif crate.price then "This crate also comes from playing."
 						elseif
 							#Products.offers("Crate", id) == 0
-						then "This crate comes from hard achievements and the weekly leaderboard. Robux sales are coming soon."
-						else "This crate comes from hard achievements and the weekly leaderboard."
+						then "This crate comes from hard awards and the weekly leaderboard. Robux sales are coming soon."
+						else "This crate comes from hard awards and the weekly leaderboard."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false

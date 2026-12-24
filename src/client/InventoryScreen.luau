@@ -56,7 +56,7 @@ function InventoryScreen.start()
 		return
 	end
 	-- It fills the screen like the shop, over the hangar.
-	local menu = HangarMenu.create("Inventory", 1, true, true)
+	local menu = HangarMenu.create("Inventory", -2, true, true)
 	local header, body = menu.window.header, menu.window.body
 	menu.panel.Visible = false
 	menu.window.title.Text = "Your parts"
