@@ -15,6 +15,7 @@ local Recoil = require(ReplicatedStorage.Shared.Recoil)
 local Repair = require(ReplicatedStorage.Shared.Repair)
 local Shove = require(ReplicatedStorage.Shared.Shove)
 local Fights = require(script.Parent.Fights)
+local KillFeed = require(script.Parent.KillFeed)
 local MechAssembly = require(script.Parent.MechAssembly)
 local WreckNotice = require(script.Parent.WreckNotice)
 
@@ -484,6 +485,7 @@ function MechHealth.hitPart(
 		-- What this blast broke, here and on other mechs, comes off before anything else happens.
 		MechHealth.settle(pending)
 		WreckNotice.send(owner, mech, attacker)
+		KillFeed.send(mech, attacker)
 		entries[mech] = nil
 		local explosion = Instance.new("Explosion")
 		explosion.Position = mech:GetPivot().Position

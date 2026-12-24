@@ -133,7 +133,7 @@ local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
 -- For what has to stand out from a bright sky.
 local DEEP, GLASS = { 145, 45, 240 }, { 52, 16, 96 }
--- Paler than the bubble, so that a ripple doesn't look like the blue outline of a friend.
+-- Paler than the bubble, so that a ripple doesn't look like the blue mark of a friend.
 local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 

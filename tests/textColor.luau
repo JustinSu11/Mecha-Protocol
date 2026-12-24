@@ -9,17 +9,20 @@ assert(math.abs(TextColor.contrast("#ffffff", "#000000") - 21) < 0.01, "black on
 assert(math.abs(TextColor.contrast("#364759", "#364759") - 1) < 0.01, "a color on itself isn't 1 to 1")
 assert(math.abs(TextColor.contrast("#767676", "#ffffff") - 4.54) < 0.01, "the known gray is off")
 
--- A row's plate and the light text color, from the shop's style sheet.
-local plate, light = "#364759", "#eef1f5"
+-- A row's plate and the light text color, as Justin picked them on 2026-12-24.
+-- The other one is a panel, which lets 12% through, in front of something white.
+local plate, panelOnWhite, light = "#33373e", "#3e4145", "#f4f6f8"
 assert(#Grades.names == 12, "there are 12 grades")
-local seen: { [string]: string } = {}
-for grade, name in Grades.names do
-	local color = TextColor.on(Grades.colors[grade], light, plate)
-	local contrast = TextColor.contrast(color, plate)
-	assert(contrast >= 4.5, `{name} has a contrast of {contrast}`)
-	assert(color ~= light, `{name} lost its color`)
-	assert(not seen[color], `{name} looks like {seen[color]}`)
-	seen[color] = name
+for _, back in { plate, panelOnWhite } do
+	local seen: { [string]: string } = {}
+	for grade, name in Grades.names do
+		local color = TextColor.on(Grades.colors[grade], light, back)
+		local contrast = TextColor.contrast(color, back)
+		assert(contrast >= 4.5, `{name} has a contrast of {contrast} on {back}`)
+		assert(color ~= light, `{name} lost its color on {back}`)
+		assert(not seen[color], `{name} looks like {seen[color]} on {back}`)
+		seen[color] = name
+	end
 end
 -- A color that can be read already stays as it is.
 assert(TextColor.on("#ffc93c", light, plate) == "#ffc93c", "a readable color changed")

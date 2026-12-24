@@ -34,7 +34,7 @@ function PadBuild.stick(x: number, y: number): (number, number)
 end
 
 -- The mirror goes from off to the middle, then half a cell to the right, then off, as on Robocraft's Xbox version.
--- Returns whether it is on and where it runs, in half cells from the middle.
+-- Returns whether it is on and where it runs, in half cells from the middle of the mech.
 function PadBuild.nextMirror(isOn: boolean, line: number): (boolean, number)
 	if not isOn then
 		return true, 0

@@ -57,6 +57,8 @@ local people: { [number]: { time: number, person: Person } } = {}
 local keptCount = 0
 local names: { [number]: string } = {}
 local lists: { [string]: { time: number, value: { unknown } } } = {}
+-- What players who aren't on the list have scored in a week.
+local scores: { [number]: { time: number, week: number, value: number } } = {}
 
 local function reach()
 	return assert(stores, "The archive's data stores couldn't be opened")
@@ -425,7 +427,12 @@ function Showcase.record(player: Player, score: number, build: BuildRules.Build)
 		return
 	end
 	local week, endedAt = Archive.week(os.time()), os.clock()
-	DataStoreService:GetOrderedDataStore(`Board_{week}`):IncrementAsync(tostring(player.UserId), score)
+	local total: unknown = DataStoreService:GetOrderedDataStore(`Board_{week}`)
+		:IncrementAsync(tostring(player.UserId), score)
+	-- The answer is their score now, so the board doesn't have to read it again.
+	if type(total) == "number" then
+		scores[player.UserId] = { time = os.clock(), week = week, value = total }
+	end
 	local function note()
 		update(player.UserId, function(person)
 			if WeeklyRewards.replacesBuild(person.week, week, os.clock() - endedAt) then
@@ -463,6 +470,25 @@ function Showcase.placeIn(week: number, owner: number): number?
 		end
 	end
 	return nil
+end
+
+-- The line about the viewer under this week's board, from the rows it shows. Their own score is only read if they
+-- aren't in one of them, and then only every few minutes.
+function Showcase.ownLine(viewer: number, rows: { Row }): string
+	for _, row in rows do
+		if row.owner == viewer then
+			return Archive.ownLine(row.rank, row.score, nil)
+		end
+	end
+	local week = Archive.week(os.time())
+	local cached = scores[viewer]
+	if not cached or cached.week ~= week or os.clock() - cached.time >= KEEP_FOR then
+		local value: unknown = DataStoreService:GetOrderedDataStore(`Board_{week}`):GetAsync(tostring(viewer))
+		cached = { time = os.clock(), week = week, value = if type(value) == "number" then value else 0 }
+		scores[viewer] = cached
+	end
+	local last = rows[Archive.BOARD_SIZE]
+	return Archive.ownLine(nil, cached.value, last and last.score)
 end
 
 -- This week's top players, with the build each one last scored with. `viewer` is who looks at their uploads.

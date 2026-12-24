@@ -110,6 +110,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
@@ -396,11 +397,11 @@ assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out o
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
 -- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
 -- middle of the yard.
-for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+local function survey(yard, middle)
 	local arena = {
 		IsDescendantOf = ground.IsDescendantOf,
 		GetAttribute = function(_, name)
-			return if name == "Middle" then place.middle else nil
+			return if name == "Middle" then middle else nil
 		end,
 	}
 	siblings.ArenaWays.survey({
@@ -411,9 +412,12 @@ for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), m
 			return 2000
 		end,
 		GetPivot = function()
-			return CFrame.new(place.yard)
+			return CFrame.new(yard)
 		end,
 	})
+end
+for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+	survey(place.yard, place.middle)
 	for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
 	end
@@ -464,9 +468,11 @@ local function duel(steer: string, enemyAt)
 	end)
 	return gunned, enemy
 end
+-- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
+walls = {}
+survey(Vector3.zero)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
-		walls = {}
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
 		local case = `A {steer} bot that started {start} studs off`
 		for _ = 1, 20 / FRAME do
@@ -514,6 +520,93 @@ for _, steer in { "car", "tank" } do
 	end
 	assert(longest < 4, `A {steer} bot with a wall behind it stood still for {longest // 1} seconds`)
 	gunned.Parent, gunned.PrimaryPart = nil, nil
+end
+
+-- Two bots that hunt each other around a wreck have to find each other and fight ("Bots walk up to enemies, circle and
+-- shoot them"). On 2026-12-24 two of them circled a radar dish for 40 seconds, each always on the other side of it, and
+-- when a corner let them see each other for a moment, neither was fast enough to shoot.
+environment.Random.new = function()
+	return {
+		NextNumber = function(_, low, high)
+			return (low or 0) + ((high or 1) - (low or 0)) * math.random()
+		end,
+		NextInteger = function(_, low, high)
+			return math.random(low, high)
+		end,
+	}
+end
+siblings.Weapons.isAirborne = function()
+	return false
+end
+siblings.Remotes.Fire.show = none
+local pick = services.ReplicatedStorage.Shared.WeaponPick
+pick.ids = function()
+	return { "Cannon" }
+end
+pick.suited, pick.step = pick.ids, function()
+	return "Cannon"
+end
+Bots = loadServer("Bots")
+local FIGHT = 40
+for _, steer in { "strafe", "tank" } do
+	local firing, fights, silent = 0, 0, 0
+	for _, wreck in { Vector3.new(60, 0, 60), Vector3.new(150, 0, 150) } do
+		for seed = 1, 5 do
+			math.randomseed(seed)
+			local half = wreck.X // 2
+			walls = { { at = Vector3.new(math.random(-half, half), 0, 0), size = wreck } }
+			local shots: { [any]: number } = {}
+			local first = math.huge
+			local started = clock
+			siblings.Weapons.fire = function(mech)
+				shots[mech] = (shots[mech] or 0) + 1
+				first = math.min(first, clock - started)
+			end
+			local off = half + WIDE + 25
+			local rivals = {}
+			for _, side in { -1, 1 } do
+				local rival = newMech(steer, Vector3.new(side * 10, 0, side * off), Vector3.new(0, 0, -side))
+				local gun = {
+					Name = GUNS.tank.id,
+					Parent = rival,
+					IsA = function(_, class)
+						return class == "BasePart"
+					end,
+					GetAttribute = function()
+						return 1
+					end,
+				}
+				rival.GetChildren = function()
+					gun.Position = rival.PrimaryPart.Position
+					return { gun }
+				end
+				rival.SetAttribute = none
+				table.insert(rivals, rival)
+			end
+			for index, rival in rivals do
+				Bots.add(rival, { miss = 0, reaction = 0.5 + 0.5 * index, repairsBelow = 0 }, function()
+					return rivals
+				end)
+			end
+			for _ = 1, FIGHT / FRAME do
+				run(rivals[1])
+				push(rivals[2])
+			end
+			fights += 1
+			silent += if first > 30 then 1 else 0
+			for _, rival in rivals do
+				-- A bot decides ten times a second.
+				firing += (shots[rival] or 0) / 10 / #rivals
+				rival.Parent, rival.PrimaryPart = nil, nil
+			end
+		end
+	end
+	-- Both choose their way by chance, and Lune goes through the two bots in any order, so a run differs a little from the
+	-- next. The limits are halfway between two measurements on 2026-12-24: bots that always went the same way around were
+	-- silent in 5 or 6 of 10 fights and shot 29 to 33% of the time, today's in 1 or 2 fights and 51 to 59% of the time.
+	assert(silent <= fights * 0.35, `In {silent} of {fights} fights of {steer} bots nobody shot for 30 seconds`)
+	local share = firing / fights / FIGHT
+	assert(share >= 0.42, `{steer} bots around a wreck shot only {share * 100 // 1}% of the time`)
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight, and vehicles keep moving")
