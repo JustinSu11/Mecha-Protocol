@@ -12,6 +12,11 @@ local rivals: { [string]: any } = {}
 -- What goes wrong with the next updates of a store, by store name: "down" stores nothing and fails, "lost" stores it and
 -- fails all the same, and "ok" works.
 local trouble: { [string]: { string } } = {}
+-- How many of the next reads of a store fail, by store name.
+local unreadable: { [string]: number } = {}
+-- What waits for its next try, and how long it wanted to wait.
+local waiting: { thread } = {}
+local pauses: { number } = {}
 
 local function copy(value: any): any
 	return if type(value) == "table" then serde.decode("json", serde.encode("json", value)) else value
@@ -26,6 +31,10 @@ local function store(name: string)
 	return {
 		GetAsync = function(_, key: string)
 			noWaiting()
+			if (unreadable[name] or 0) > 0 then
+				unreadable[name] -= 1
+				error("502: API Services rejected the request")
+			end
 			return copy(data[key])
 		end,
 		SetAsync = function(_, key: string, value: any)
@@ -78,6 +87,7 @@ local function join(user: number): any
 end
 
 local signal = { Connect = function() end }
+local joined: any = nil
 local ids = 0
 local services = {
 	DataStoreService = {
@@ -102,7 +112,11 @@ local services = {
 	},
 	MessagingService = { PublishAsync = function() end, SubscribeAsync = function() end },
 	Players = {
-		PlayerAdded = signal,
+		PlayerAdded = {
+			Connect = function(_, run: any)
+				joined = run
+			end,
+		},
 		PlayerRemoving = signal,
 		GetPlayers = function()
 			return {}
@@ -141,7 +155,14 @@ local ClanHall = luau.load(fs.readFile("src/server/ClanHall.luau"), {
 		require = function(module: any)
 			return module
 		end,
-		task = { spawn = function() end },
+		task = {
+			spawn = function() end,
+			wait = function(seconds: number)
+				table.insert(pauses, seconds)
+				table.insert(waiting, coroutine.running())
+				coroutine.yield()
+			end,
+		},
 		warn = function() end,
 	},
 })()
@@ -237,5 +258,83 @@ trouble.ClanPilots = { "down", "down" }
 assert(not pcall(ClanHall.found, faint, "Dim Lamps", "DIM"), "The failure wasn't reported")
 assert(#stores.ClanPilots.user_13.credits == 1, "The purchase was used up without a clan")
 assert(ClanHall.found(faint, "Dim Lanterns", "DIM2") == nil, "The purchase can't be used anymore")
+-- A clan that couldn't be loaded on joining is tried again, waiting longer each time, until it shows.
+local function arrive(player: any)
+	assert(coroutine.resume(coroutine.create(joined), player))
+end
+local function goOn()
+	local thread = assert(table.remove(waiting, 1), "Nothing tries again")
+	assert(coroutine.resume(thread))
+end
+local boss = join(20)
+ClanHall.credit(20, "h")
+assert(ClanHall.found(boss, "Ash Walkers", "ASH") == nil)
+local ash = boss:GetAttribute("ClanId")
+boss = join(20)
+unreadable.ClanPilots = 3
+arrive(boss)
+for _ = 1, 3 do
+	assert(boss:GetAttribute("ClanTag") == nil)
+	goOn()
+end
+assert(boss:GetAttribute("ClanTag") == "ASH", "The clan never came back after a failed load")
+assert(boss:GetAttribute("ClanCredits") == 0, "The purchases never loaded")
+assert(pauses[1] > 0 and pauses[2] > pauses[1] and pauses[3] > pauses[2], "The tries don't wait longer")
+assert(#waiting == 0, "It keeps trying after it worked")
+
+-- Someone who left is not tried again.
+local gone = join(21)
+unreadable.ClanPilots = 1
+arrive(gone)
+gone.Parent = false
+goOn()
+assert(#waiting == 0, "It keeps trying for someone who left")
+
+-- Asking to start a clan while the tag is missing shows the clan they are in.
+boss:SetAttribute("ClanId", nil)
+boss:SetAttribute("ClanTag", nil)
+assert(ClanHall.found(boss, "Other Name", "OTHR") == "Leave your clan first")
+assert(boss:GetAttribute("ClanTag") == "ASH", "The clan they are in still doesn't show")
+
+-- A pilot removed on another server, without the message arriving, loses the tag with the first answer that says so.
+local function recruit(user: number): any
+	local pilot = join(user)
+	assert(ClanHall.invite(boss, pilot) == nil and ClanHall.answer(pilot, ash, true) == nil, "Joining failed")
+	return pilot
+end
+local function remove(user: number)
+	stores.Clans[ash].roles[tostring(user)] = nil
+end
+local quitter = recruit(22)
+remove(22)
+assert(ClanHall.leave(quitter) == "Not in this clan" and quitter:GetAttribute("ClanTag") == nil, "Leave kept the tag")
+local officer = recruit(23)
+remove(23)
+assert(ClanHall.manage(officer, "kick", 20) ~= nil and officer:GetAttribute("ClanTag") == nil, "Kick kept the tag")
+local host = recruit(24)
+remove(24)
+assert(ClanHall.invite(host, join(25)) ~= nil and host:GetAttribute("ClanTag") == nil, "Invite kept the tag")
+local fighter = recruit(26)
+remove(26)
+ClanHall.addScore(fighter, 50)
+assert(fighter:GetAttribute("ClanTag") == nil, "A fight's score kept the tag")
+
+-- They can be invited again, and join, without rejoining the game.
+local back = recruit(27)
+remove(27)
+assert(ClanHall.invite(boss, back) == nil, "A removed pilot can't be invited back")
+assert(ClanHall.answer(back, ash, true) == nil and back:GetAttribute("ClanTag") == "ASH", "They can't come back")
+
+-- A clan closed on another server, without the message arriving. Whoever hears it is gone can start their own at once.
+local first, third = recruit(28), recruit(29)
+stores.Clans[ash], stores.ClanTags.ASH = nil, nil
+assert(
+	ClanHall.leave(first) == "That clan is gone" and first:GetAttribute("ClanTag") == nil,
+	"A gone clan's tag stayed"
+)
+assert(ClanHall.disband(boss) == "That clan is gone" and boss:GetAttribute("ClanTag") == nil, "Close kept the tag")
+ClanHall.credit(29, "i")
+assert(ClanHall.found(third, "New Dawn", "DAWN") == nil, "A closed clan still stops them starting one")
+assert(third:GetAttribute("ClanTag") == "DAWN")
 
 print("clanHall: ok")
