@@ -1,12 +1,13 @@
 --!strict
+--!native
 -- Finds a way across uneven ground for a mech. The ground is a square grid of heights. A mech can't climb steep ground,
 -- and has to keep some room from it. No Roblox objects, so Lune can test it.
 local WayGrid = {}
 
 -- `steps` is how many cells a side has, and `cell` how wide one is. The grid starts at `x` and `z`. `room` says for each
 -- cell how many cells away the closest one is that a mech can't stand on. `exits` has a bit for each of the ways in AROUND
--- that a mech can take from there. `joined` says whether it gets there from most of the grid, so it is false on a ledge
--- that is too steep on every side.
+-- that a mech can take from there. A mech walks between any two cells with the same number in `area`, and `main` is the
+-- number of the biggest area. A ledge that is too steep on every side is an area of its own.
 export type Grid = {
 	steps: number,
 	cell: number,
@@ -14,7 +15,8 @@ export type Grid = {
 	z: number,
 	room: { number },
 	exits: { number },
-	joined: { boolean },
+	area: { number },
+	main: number,
 }
 export type Spot = { x: number, z: number, room: number }
 
@@ -84,8 +86,8 @@ local function findExits(
 	return exits
 end
 
--- The cells that a mech gets to from most of the grid.
-local function join(steps: number, exits: { number }, rest: () -> ()): { boolean }
+-- Numbers the areas that a mech can walk around in, and says which one is the biggest.
+local function findAreas(steps: number, exits: { number }, rest: () -> ()): ({ number }, number)
 	local area: { number } = table.create(steps * steps, 0)
 	local most, best, areas = 0, 0, 0
 	for first = 1, steps * steps do
@@ -113,11 +115,7 @@ local function join(steps: number, exits: { number }, rest: () -> ()): { boolean
 			most, best = #found, areas
 		end
 	end
-	local joined = table.create(steps * steps, false)
-	for index, number in area do
-		joined[index] = number ~= 0 and number == best
-	end
-	return joined
+	return area, best
 end
 
 -- `heights` has a row of cells along X for each step along Z. A cell without ground is `false`. `roofs` says how many
@@ -183,8 +181,8 @@ function WayGrid.new(
 		edge = nextEdge
 	end
 	local exits = findExits(steps, cell, heights, room, pause)
-	local joined = join(steps, exits, pause)
-	return { steps = steps, cell = cell, x = x, z = z, room = room, exits = exits, joined = joined }
+	local area, main = findAreas(steps, exits, pause)
+	return { steps = steps, cell = cell, x = x, z = z, room = room, exits = exits, area = area, main = main }
 end
 
 local function cellAt(grid: Grid, x: number, z: number): (number, number)
@@ -196,6 +194,10 @@ local function roomAt(grid: Grid, column: number, row: number): number
 		return 0
 	end
 	return grid.room[row * grid.steps + column + 1]
+end
+
+local function areaAt(grid: Grid, column: number, row: number): number
+	return if roomAt(grid, column, row) > 0 then grid.area[row * grid.steps + column + 1] else 0
 end
 
 function WayGrid.isInside(grid: Grid, x: number, z: number): boolean
@@ -235,7 +237,8 @@ function WayGrid.isStraight(grid: Grid, fromX: number, fromZ: number, toX: numbe
 			return false
 		end
 		local here = row * grid.steps + column + 1
-		if before and before ~= here and grid.room[before] > 0 and not hasExit(grid, before, here) then
+		local isOpen = before and grid.room[before] > 0 and grid.room[here] > 0
+		if before and before ~= here and isOpen and not hasExit(grid, before, here) then
 			return false
 		end
 		before = here
@@ -246,9 +249,9 @@ end
 -- It asks for a rest after this many cells, which takes well under a millisecond.
 local REST_AFTER = 100
 
--- The closest cell that a mech gets to, up to this many studs away.
+-- The closest cell in an area, up to this many studs away.
 local FARTHEST = 640
-local function closest(grid: Grid, x: number, z: number): number?
+local function closest(grid: Grid, x: number, z: number, area: number): number?
 	local column, row = cellAt(grid, x, z)
 	local best: number?, least = nil, math.huge
 	for ring = 0, FARTHEST // grid.cell do
@@ -259,11 +262,8 @@ local function closest(grid: Grid, x: number, z: number): number?
 			-- Only the cells on the rim of this ring.
 			for b = -ring, ring, if math.abs(a) == ring then 1 else math.max(ring * 2, 1) do
 				local far = a * a + b * b
-				if far < least and roomAt(grid, column + a, row + b) > 0 then
-					local index = (row + b) * grid.steps + column + a + 1
-					if grid.joined[index] then
-						best, least = index, far
-					end
+				if far < least and areaAt(grid, column + a, row + b) == area then
+					best, least = (row + b) * grid.steps + column + a + 1, far
 				end
 			end
 		end
@@ -319,7 +319,10 @@ function WayGrid.find(
 	room: number,
 	rest: (() -> ())?
 ): { Spot }?
-	local start, goal = closest(grid, fromX, fromZ), closest(grid, toX, toZ)
+	-- A mech on a ledge jumps down from it, unless what it is after stands on the same one.
+	local here, there = areaAt(grid, cellAt(grid, fromX, fromZ)), areaAt(grid, cellAt(grid, toX, toZ))
+	local area = if here ~= 0 and here == there then here else grid.main
+	local start, goal = closest(grid, fromX, fromZ, area), closest(grid, toX, toZ, area)
 	if not start or not goal then
 		return nil
 	end

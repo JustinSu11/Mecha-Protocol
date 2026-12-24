@@ -257,6 +257,36 @@ end
 assert(ambush(30) > 100, "It doesn't see a mech that sticks out from behind a wreck")
 assert(ambush(50) == 0, "It shoots at a mech that is hidden completely")
 
+-- It shoots at a mech in the open, and then that one ducks behind a wreck until only its top shows. It doesn't go on
+-- shooting at a part that is hidden now.
+do
+	wreck = -math.huge
+	local mech = newMech({ "JunkCannon" }, Vector3.zero)
+	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
+	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
+	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local function wait(seconds: number)
+		for _ = 1, seconds / THINK do
+			clock += THINK
+			think(THINK)
+		end
+	end
+	for _ = 1, 20 do
+		wreck = -math.huge
+		wait(2)
+		wreck = 30
+		shots = {}
+		wait(2)
+		for _, shot in shots do
+			assert(shot.target.Y >= 30, "It shoots at a part that ducked behind the wreck")
+		end
+	end
+	mech.PrimaryPart = nil
+	wreck = -math.huge
+end
+
 print(
 	"ok: bots use the gun that suits, all kinds they carry, punch up close, shoot what sticks out and hold fire out of reach"
 )

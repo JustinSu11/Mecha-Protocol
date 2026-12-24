@@ -86,6 +86,8 @@ local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500, 10
+-- How many parts of a target it looks for at a time when its middle is hidden.
+local GLANCES = 4
 -- A target that was hidden for at most this many seconds doesn't surprise it.
 local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
@@ -134,7 +136,7 @@ local function anyPart(target: Model): BasePart?
 end
 
 -- Whether it sees its target: the middle, or else a part that sticks out from behind a wreck. It tries the part it saw last,
--- and then one by chance. It looks ten times a second, so it soon finds one that shows.
+-- and then a few by chance. It looks ten times a second, so it soon finds one that shows.
 local function look(mech: Model, bot: Bot, from: Vector3, target: Model, body: BasePart): boolean
 	local last = bot.seenPart
 	bot.seenPart = nil
@@ -145,12 +147,16 @@ local function look(mech: Model, bot: Bot, from: Vector3, target: Model, body: B
 		return true
 	end
 	local children = target:GetChildren()
-	local block = children[random:NextInteger(1, #children)]
-	if not block or not block:IsA("BasePart") or block:GetAttribute("Index") == nil then
-		return false
+	for _ = 1, GLANCES do
+		local block = children[random:NextInteger(1, #children)]
+		if block and block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			if canSee(mech, from, target, block.Position) then
+				bot.seenPart = block
+				return true
+			end
+		end
 	end
-	bot.seenPart = if canSee(mech, from, target, block.Position) then block else nil
-	return bot.seenPart ~= nil
+	return false
 end
 
 local function holdFire(mech: Model, bot: Bot)
@@ -187,7 +193,9 @@ end
 
 local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
 	local part = bot.aimPart
-	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
+	-- With its middle hidden, the part it sees is the only one it can hit for sure.
+	local isHidden = bot.seenPart ~= nil and part ~= bot.seenPart
+	if not part or part.Parent ~= target or isHidden or now >= bot.aimAgainAt then
 		part = bot.seenPart or anyPart(target)
 		bot.aimPart = part
 		bot.aimAgainAt = now + AIM_AGAIN_AFTER

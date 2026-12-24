@@ -28,6 +28,8 @@ local LOOK_EVERY, PLAN_AFTER = 0.3, 1
 local GOAL_MOVED, GOAL_SHARE = 150, 0.15
 -- It is at a spot from this many studs away.
 local THERE = 20
+-- A mech goes on while its new way is planned, so it can be past the first few spots by then.
+local PASSED = 15
 
 type Way = {
 	goal: Vector3,
@@ -177,6 +179,18 @@ local function mapFor(size: Vector3): WayGrid.Grid?
 	return grids[#TALL]
 end
 
+-- The spot to start a new way from: the closest of its first ones.
+local function startOf(spots: { WayGrid.Spot }, at: Vector3): number
+	local best, least = 1, math.huge
+	for index = 1, math.min(PASSED, #spots) do
+		local far = Vector3.new(spots[index].x - at.X, 0, spots[index].z - at.Z).Magnitude
+		if far < least then
+			best, least = index, far
+		end
+	end
+	return best
+end
+
 -- Plans the ways that mechs wait for, a little in every frame.
 local function planAll()
 	local rest = restAfter(PLANNING)
@@ -188,14 +202,15 @@ local function planAll()
 		end
 		local map = mapFor(mech:GetExtentsSize())
 		local from, goal = plan.from, plan.goal
-		local spots = map and WayGrid.find(map, from.X, from.Z, goal.X, goal.Z, plan.room, rest)
+		local spots = map and WayGrid.find(map, from.X, from.Z, goal.X, goal.Z, plan.room, rest) or {}
+		local root = mech.PrimaryPart
 		-- The mech can be gone by now, or the arena.
 		if plans[mech] == plan then
 			plans[mech] = nil
 			ways[mech] = {
 				goal = goal,
-				spots = spots or {},
-				index = 1,
+				spots = spots,
+				index = startOf(spots, if root then root.Position else from),
 				planAt = os.clock() + PLAN_AFTER,
 				lookAt = 0,
 				spot = nil,

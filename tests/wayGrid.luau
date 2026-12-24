@@ -174,6 +174,12 @@ near(foot[#foot].x, 750, 50, "It ends in front of the block")
 local down = WayGrid.find(block, 900, 1000, 200, 1000, 1)
 assert(down, "It finds the way down from the block")
 near(down[1].x, 750, 50, "It first jumps down")
+-- When both are up there, it stays up there.
+local above = WayGrid.find(block, 850, 850, 1150, 1150, 1)
+assert(above, "It finds the way on top of the block")
+for _, spot in above do
+	assert(math.abs(spot.x - 1000) < 200 and math.abs(spot.z - 1000) < 200, "It leaves the block")
+end
 
 -- Where no way is wide enough, it takes the widest one there is.
 local tight = build(function(x: number, z: number): number | false
