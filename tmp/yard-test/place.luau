@@ -75,7 +75,5 @@ for name, id in serde.decode("json", fs.readFile("models/assets.json")) do
 end
 table.insert(lines, "}")
 add("ModuleScript", "ids", table.concat(lines, "\n"), trial)
--- Bots only join rookies.
-map:GetService("Workspace"):SetAttribute("Bracket", "Rookie")
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath)

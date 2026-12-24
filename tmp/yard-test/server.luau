@@ -129,22 +129,34 @@ run("getting into the mech", function()
 	check(Muster.seat(player) and Docks.piloted(player) ~= nil, `from the floor in {round(os.clock() - began)} s`)
 	Docks.dock(player)
 	task.wait(1)
+	-- Without a fight to watch, the game sends spectators home at once. So a mech stands in the arena as if it fought.
+	local rival = MechAssembly.create(Builds.small, CFrame.new(yard:GetAttribute("Middle") + V(0, 60, 0)))
+	rival.Name = "YardTestMech"
+	rival:SetAttribute("InMatch", true)
+	rival:SetAttribute("Armed", true)
+	rival.PrimaryPart.Anchored = true
+	rival.Parent = mechs
 	Spectators.sit(player)
 	task.wait(3)
-	local sat = player:GetAttribute("Watching") ~= nil
+	local sat = player:GetAttribute("Watching") == rival.Name
+	local seatedAt = player.Character and player.Character:GetPivot().Position
+	say(
+		`the spectator sits {seatedAt and math.round((seatedAt - Docks.homeOf(player)).Magnitude)} studs from their dock`
+	)
 	began = os.clock()
 	local worked = Muster.seat(player)
 	check(
 		sat and worked and Docks.piloted(player) ~= nil,
 		`from a spectator's seat in {round(os.clock() - began)} s (seated first: {sat})`
 	)
+	rival:Destroy()
 	Docks.dock(player)
 	task.wait(1)
 end)
 
 -- Drives a mech without a pilot out of the player's dock, through the gate, to a place well inside the yard.
-local OUT = Plan.DOCK - 2300
-local function drive(name, turn)
+local GATE = Plan.DOCK - Plan.ARENA
+local function drive(name, turn, OUT)
 	local mech = MechAssembly.create(Builds[name], ground)
 	mech.Name = "YardTestMech"
 	mech.Parent = mechs
@@ -168,16 +180,22 @@ local function drive(name, turn)
 	end
 	facing, direction = out, out
 	local began, most, gone = os.clock(), OUT / mech:GetAttribute("Speed") * 2 + turning + 5, 0
+	local atGate = nil
 	repeat
 		task.wait(0.1)
 		gone = start.Z - ground:PointToObjectSpace(root.Position).Z
+		if gone >= GATE and not atGate then
+			atGate = os.clock() - began
+		end
 	until gone >= OUT or os.clock() - began > most
 	local took = os.clock() - began
 	stepping:Disconnect()
 	local at = ground:PointToObjectSpace(root.Position)
 	check(
 		gone >= OUT and tilt < 20,
-		`{name}, turns {turn}: {math.round(gone)} studs from its dock into the yard in {round(took)} s, `
+		`{name} at {round(mech:GetAttribute("Speed"))} studs a second, turns {turn}: in the gate after {atGate and round(
+			atGate
+		)} s, {math.round(gone)} studs from its dock after {round(took)} s, `
 			.. `{math.round(at.X - start.X)} aside, height {round(lowest - start.Y)} to {round(highest - start.Y)}, `
 			.. `leans {math.round(tilt)} degrees at most`
 	)
@@ -190,9 +208,10 @@ run("driving out", function()
 	if mech then
 		mech.Parent = nil
 	end
-	drive("small", 0)
-	drive("lopsided", 90)
-	drive("giant", 0)
+	drive("small", 0, Plan.DOCK - 2300)
+	drive("lopsided", 90, Plan.DOCK - 2300)
+	-- Its legs carry a sixth of its weight, so it is as slow as a mech can get.
+	drive("giant", 0, GATE + 150)
 	if mech then
 		mech.Parent = mechs
 	end
@@ -327,7 +346,7 @@ end
 -- Every mech of the match against its lift: how far its feet are off the floor, how much it leans, how far it sticks out.
 local function onLifts(when)
 	local list = fighters()
-	local gap, most, over, lost = 0, 0, 0, 0
+	local gap, most, over, lost, worst = 0, 0, 0, 0, "nobody"
 	for _, mech in list do
 		local platform = liftUnder(mech)
 		if not platform then
@@ -335,7 +354,12 @@ local function onLifts(when)
 			continue
 		end
 		local _, _, low = boxOf(mech)
-		gap = math.max(gap, math.abs(low - (platform.Position.Y + platform.Size.Y / 2)))
+		-- A mech on nothing but hover pads floats this far over the floor once it is free.
+		local floats = if mech.PrimaryPart.Anchored then 0 else mech:GetAttribute("HoverGap") or 0
+		local off = math.abs(low - (platform.Position.Y + platform.Size.Y / 2) - floats)
+		if off > gap then
+			gap, worst = off, `{mech.Name}, hover gap {mech:GetAttribute("HoverGap")}`
+		end
 		most = math.max(most, lean(mech))
 		for _, part in mech:GetChildren() do
 			if part:IsA("BasePart") and part:GetAttribute("Index") then
@@ -346,7 +370,7 @@ local function onLifts(when)
 	end
 	check(
 		lost == 0 and gap < 8 and most < 6 and over <= 0,
-		`{when}: {#list} mechs, {lost} without a lift, feet at most {round(gap)} studs off the floor, leaning {round(
+		`{when}: {#list} mechs, {lost} without a lift, feet at most {round(gap)} studs off ({worst}), leaning {round(
 			most
 		)} degrees, ` .. `{round(over)} studs over the edge`
 	)
@@ -386,6 +410,9 @@ local function match(what, name, frame)
 		up and covered + 0.8 > 3.9 and covered + 0.8 < 10,
 		`{what}: the loading screen stays {round(covered + 0.8)} s (launch after {round(first)} s)`
 	)
+	task.wait(0.5)
+	local shows = state:GetAttribute("TimeLeft")
+	check(shows == 5 or shows == 6, `{what}: the countdown shows {shows} s on the way up`)
 	onLifts(`{what}, when the screen goes away`)
 	local done, took = wait(function()
 		return yard:GetAttribute("LiftState") == "Raised"
@@ -393,7 +420,7 @@ local function match(what, name, frame)
 	check(done, `{what}: up after {round(took)} s`)
 	task.wait(0.3)
 	local count = onLifts(`{what}, when the lift is up`)
-	check(count >= 4, `{what}: {count} mechs in the match, bots included`)
+	check(count >= 8, `{what}: {count} mechs in the match, bots included`)
 	for _, line in ask:InvokeClient(player, "told") do
 		say(`{what}, {line}`)
 	end
@@ -418,7 +445,8 @@ local function finish(what)
 	local far = if mech then (mech:GetPivot().Position - Docks.homeOf(player)).Magnitude else math.huge
 	local left = 0
 	for _, item in mechs:GetChildren() do
-		if item ~= mech and not item:GetAttribute("Target") then
+		-- Bots for the next match wait 300 studs under the floor.
+		if item ~= mech and not item:GetAttribute("Target") and item:GetPivot().Position.Y > middle.Y - 150 then
 			left += 1
 		end
 	end
@@ -426,6 +454,8 @@ local function finish(what)
 	check(left == 0, `{what}: {left} mechs are left over`)
 end
 local turned = CFrame.new(middle)
+-- Bots against the player, whatever the mech's Power.
+Match.setBots(11)
 for _, one in
 	{
 		{ "giant, falling and tilted", "giant", turned * CFrame.new(1300, 1000, 900) * CFrame.Angles(0.5, 1, -0.6) },
