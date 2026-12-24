@@ -190,7 +190,7 @@ def trim(folder):
     s.words("B-04", 200, 112, 34, GRAPHITE)
     s.words("LIFT POINT", 74, 330, 18, GRAPHITE)
     for k in range(5):
-        s.raised(440 + k * 48, 70, 470 + k * 48, 140, 4, high=-6, paint=BLACK)
+        s.raised(440 + k * 48, 70, 470 + k * 48, 140, 4, high=-6, paint=GRAPHITE * 0.8)
     s.raised(432, 300, 676, 420, 6, 18, 6)
     s.words("CAUTION", 554, 344, 30, ORANGE_TINT * 0.9, anchor="mm")
     s.words("HIGH VOLTAGE", 554, 380, 18, GRAPHITE, anchor="mm")
@@ -205,14 +205,14 @@ def trim(folder):
     s.words("ACCESS 12", 790, 346, 20, GRAPHITE)
     s.words("NO STEP", 1270, 60, 20, GRAPHITE)
     s.raised(1300, 200, 1480, 380, 90, 0, 5)
-    s.raised(1330, 230, 1450, 350, 60, 0, -8, paint=GRAPHITE * 0.8)
+    s.raised(1336, 236, 1444, 344, 54, 0, -6)
     s.raised(1366, 266, 1414, 314, 24, 0, 8, paint=STEEL, metal=0.9)
-    s.stripes(1600, 440, 2000, 470, HAZARD, BLACK, 40)
+    s.stripes(1600, 444, 1800, 458, HAZARD, BLACK, 28)
     s.groove(1596, 40, 1800, 400, 8, 24, 4, 7)
     s.groove(1816, 40, 2010, 400, 8, 24, 4, 7)
-    s.words("07", 1698, 200, 120, GRAPHITE, 0.85, anchor="mm")
+    s.words("DECK 3", 1698, 356, 22, GRAPHITE, 0.85, anchor="mm")
     for k in range(4):
-        s.raised(1850, 90 + k * 60, 1976, 126 + k * 60, 5, high=-6, paint=BLACK)
+        s.raised(1850, 90 + k * 60, 1976, 126 + k * 60, 5, high=-6, paint=GRAPHITE * 0.8)
 
     # Graphite armor.
     s.fill("graphite", GRAPHITE, 0.5, 0.15)
@@ -235,7 +235,8 @@ def trim(folder):
         s.raised(1150 + k * 43, a + 58, 1180 + k * 43, a + 122, 3, high=6, paint=GRAPHITE * 0.9)
     s.words("SERVICE", 1150, a + 160, 40, WHITE * 0.95)
     s.groove(1690, a + 60, 2000, b - 60, 8, 0, 4, 7)
-    s.raised(1720, a + 90, 1790, b - 90, 5, high=5, paint=HAZARD)
+    s.raised(1720, a + 90, 1790, b - 90, 5, high=5, paint=GRAPHITE * 1.2)
+    s.stripes(1810, b - 84, 1980, b - 74, HAZARD, BLACK, 24)
 
     # Orange, printed white here and tinted in the game, so a part of the ring can get a color of its own.
     s.fill("orange", ORANGE, 0.42)
