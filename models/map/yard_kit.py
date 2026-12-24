@@ -370,7 +370,7 @@ def stage_deck():
     railing(m, -w / 2 + 14, w / 2 - 14, DECK, STAGE - 5, 6, 12)
     # The deck, a wedge to the middle: bands of plates.
     t = math.tan(math.pi / 8)
-    for a, b, row in ((STAGE - 12, 262, "plain graphite"), (262, 254, "warm"), (254, 176, "plain white"), (176, 168, "cool"), (168, 60, "plain graphite")):
+    for a, b, row in ((STAGE - 12, 262, "plain graphite"), (262, 254, "warm"), (254, 176, "plain white"), (176, 168, "cool"), (168, 1, "plain graphite")):
         c = [(-a * t, a), (a * t, a), (b * t, b), (-b * t, b)]
         m.face([(x, DECK + 0.2, z) for x, z in c], m.row_uv(row, 2 * a * t, 1.6 if row in ("warm", "cool") else 8), [(0, 1, 0)] * 4)
     for k in range(3):
@@ -589,14 +589,18 @@ def layout():
 
 def placed():
     """Every mesh that the yard needs, once. Some of them come from the bays."""
+    import yard_far
+
     names = {f"Mark{digit}" for digit in range(10)} | {item["piece"] for item in layout()}
-    return {m.name: m for m in [*pieces(), *bay_pieces()] if m.name in names}
+    return {m.name: m for m in [*pieces(), *bay_pieces()] if m.name in names} | {m.name: m for m in yard_far.meshes()}
 
 
 if __name__ == "__main__":
-    write_list("yard", placed(), {"Yard": layout()})
+    import yard_far
+
+    write_list("yard", placed(), {"Yard": layout(), "Far": yard_far.layout()})
     total = export(placed(), sys.argv[sys.argv.index("--") + 1])
-    count = sum(len(range(item["first"], 33, item["every"])) * total.get(item["piece"], 2) for item in layout())
+    count = sum(len(range(item["first"], 33, item["every"])) * total.get(item["piece"], 2) for item in [*layout(), *yard_far.layout()])
     for name, triangles in total.items():
         print(f"{name:18} {triangles:6} triangles")
     print(len(total), "different meshes,", sum(len(range(i["first"], 33, i["every"])) for i in layout()), "pieces,", count, "triangles in the yard")

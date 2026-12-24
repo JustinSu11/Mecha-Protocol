@@ -71,6 +71,10 @@ end
 function LookKit.sources(list, ids, looks)
 	local source = {}
 	for name, piece in list.pieces do
+		-- The far backdrop isn't made of mesh parts (yard_look.luau).
+		if piece.sheet == "far" then
+			continue
+		end
 		local part = load(assert(ids[name], `no mesh for {name}`)):Clone()
 		local off = (part.Size - V(table.unpack(piece.size))).Magnitude
 		assert(off < 0.1, `the uploaded {name} is of another version: its size is {off} studs off`)

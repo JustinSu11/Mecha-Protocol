@@ -17,7 +17,7 @@ return {
 		YardDrainOuter = { size = { 531.8536, 0.1, 26.0 }, middle = { 0.0, 0.45, -2700.0 }, sheet = "trim" },
 		YardCurbInner = { size = { 158.5862, 0.9, 36.0 }, middle = { 0.0, 0.45, -800.0 }, sheet = "trim" },
 		YardCurbOuter = { size = { 229.5001, 0.9, 36.0 }, middle = { 0.0, 0.45, -1160.0 }, sheet = "trim" },
-		StageDeck = { size = { 299.381, 70.4763, 289.4 }, middle = { 0.0, 35.2382, 204.7 }, sheet = "trim" },
+		StageDeck = { size = { 299.381, 70.4763, 348.4 }, middle = { 0.0, 35.2382, 175.2 }, sheet = "trim" },
 		StageTower = { size = { 49.2, 171.5, 81.0221 }, middle = { 0.0, 85.75, 9.911 }, sheet = "trim" },
 		StageScreen = { size = { 590.0, 509.8385, 64.0 }, middle = { 0.0, 421.9192, 267.0 }, sheet = "trim" },
 		StageRoof = { size = { 540.0, 624.0, 540.0 }, middle = { 0.0, 514.0, 0.0 }, sheet = "trim" },
@@ -41,6 +41,9 @@ return {
 		MarkScuff = { size = { 60.0, 60.0, 0.0 }, middle = { 0.0, 0.0, 0.0 }, sheet = "marks" },
 		MarkCrest = { size = { 74.0, 74.0, 0.0 }, middle = { 0.0, 0.0, 0.0 }, sheet = "marks" },
 		MarkPractice = { size = { 130.0, 32.5, 0.0 }, middle = { 0.0, 0.0, 0.0 }, sheet = "marks" },
+		YardFarBays = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
+		YardFarOver = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
+		YardFarStage = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
 	},
 	layouts = {
 		Yard = {
@@ -109,6 +112,11 @@ return {
 			{ piece = "MarkScuff", first = 1, every = 8, at = { 776.3076, 0.781, 1723.3598 }, turn = 313.2288, scale = 4.126, flat = true },
 			{ piece = "MarkTracks", first = 1, every = 8, at = { 1767.0215, 0.784, 743.3496 }, turn = 78.6749, scale = 2.2092, flat = true },
 			{ piece = "MarkScuff", first = 1, every = 8, at = { 1189.0405, 0.787, 233.752 }, turn = 142.4819, scale = 4.3554, flat = true },
+		},
+		Far = {
+			{ piece = "YardFarBays", first = 1, every = 2, at = { 0, 0, 0 }, turn = 0, scale = 8 },
+			{ piece = "YardFarOver", first = 1, every = 2, at = { 315.3695, 420, 3202.0 }, turn = 0, scale = 8, over = true },
+			{ piece = "YardFarStage", first = 1, every = 32, at = { 0, 0, 0 }, turn = 0, scale = 8 },
 		},
 	},
 }
