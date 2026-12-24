@@ -161,6 +161,9 @@ local body = {
 	end,
 }
 player.Character = {
+	GetDescendants = function()
+		return {}
+	end,
 	FindFirstChild = function()
 		return body
 	end,

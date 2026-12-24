@@ -1,7 +1,7 @@
 --!strict
 -- Weapon switching, as in Robocraft: a mech carries several kinds of gun, but only the picked kind fires. Players pick
--- with keys 1 to 9, the D-pad or by tapping a tile on the HUD. A mech that hasn't picked, or lost the kind it picked,
--- fires its first kind.
+-- with keys 1 to 9 and 0, the D-pad or by tapping a tile on the HUD. A mech that hasn't picked, or lost the kind it
+-- picked, fires its first kind.
 local Parts = require("./Parts")
 
 local WeaponPick = {}

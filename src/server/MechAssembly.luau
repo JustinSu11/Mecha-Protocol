@@ -20,7 +20,7 @@ local MechAssembly = {}
 PhysicsService:RegisterCollisionGroup("Mechs")
 PhysicsService:RegisterCollisionGroup("Wrecks")
 PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
--- The pieces of a dock carry pilots, but never hold a mech.
+-- The pieces of a dock carry pilots, but never hold a mech. Neither does a pilot who is plugged into a rig.
 MechAssembly.DOCKS = "Docks"
 PhysicsService:RegisterCollisionGroup(MechAssembly.DOCKS)
 PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.DOCKS, false)

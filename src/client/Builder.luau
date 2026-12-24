@@ -184,8 +184,8 @@ local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
--- `inHand` is the part it starts with, such as one that just came out of a crate.
-local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?)
+-- `inHand` is the part it starts with, such as one that just came out of a crate. With `painting`, the paints are out.
+local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?, painting: boolean?)
 	local camera = workspace.CurrentCamera
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
@@ -1293,6 +1293,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	refresh()
 	if copied then
 		showMissing()
+	elseif painting then
+		setTool("Paint")
 	end
 	stage.center()
 end
@@ -1309,12 +1311,12 @@ function Builder.refusal(): string?
 end
 
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
--- `inHand` is the part to start with.
-local openNow: ((inHand: string?) -> ())? = nil
-function Builder.open(inHand: string?)
+-- `inHand` is the part to start with, and with `painting` the paints are out.
+local openNow: ((inHand: string?, painting: boolean?) -> ())? = nil
+function Builder.open(inHand: string?, painting: boolean?)
 	local start = openNow
 	if start then
-		start(inHand)
+		start(inHand, painting)
 	end
 end
 
@@ -1332,7 +1334,7 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	openNow = function(inHand: string?)
+	openNow = function(inHand: string?, painting: boolean?)
 		-- Prompts are off while the builder is open, so it never opens twice.
 		if not ProximityPromptService.Enabled or Builder.refusal() then
 			return
@@ -1342,7 +1344,7 @@ function Builder.start()
 		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
-		end, inHand)
+		end, inHand, painting)
 	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local start = openNow

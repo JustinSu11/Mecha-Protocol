@@ -79,6 +79,7 @@ function BotPilots.seat(mech: Model, name: string, loan: Docks.Loan)
 	root.Anchored = true
 	PilotTag.show(head, name, random:NextInteger(1, MOST_DEATHS))
 	body:PivotTo(loan.rig + Vector3.yAxis * DockPlan.pilotRise(humanoid.HipHeight, root.Size.Y))
+	Docks.setInRig(body, true)
 	body.Parent = folderOf()
 	seat.pilot = body
 end
