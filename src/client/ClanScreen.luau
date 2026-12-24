@@ -450,6 +450,10 @@ function ClanScreen.start()
 		for _, pilot in pilots do
 			isOpen = isOpen or (pilot.user == managed and #Clans.actions(mine, pilot.role) > 0)
 		end
+		-- The pilot whose buttons were open may have left, or changed role.
+		if not isOpen then
+			managed = nil
+		end
 		local list, bottom = listAt(top + head, (#pilots + if isOpen then 1 else 0) * tall, foot)
 		local y = 0
 		for at, pilot in pilots do
@@ -1054,6 +1058,19 @@ function ClanScreen.start()
 	menu.toggle.Activated:Connect(open)
 	Pad.onBack(menu.close, function()
 		menu.hide()
+	end)
+	-- A controller's B leaves the invite page, or closes a pilot's buttons, before it closes the window.
+	Pad.steps(menu.window.frame, function()
+		if tab ~= TABS[1] or not (isInviting or managed) then
+			return false
+		end
+		if isInviting then
+			isInviting = false
+		else
+			managed = nil
+		end
+		render()
+		return true
 	end)
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(render)
 
