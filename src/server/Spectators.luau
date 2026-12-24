@@ -12,6 +12,8 @@ local TICK = 0.25
 -- How long someone is held still at their dock after watching, in seconds, how often they are brought there again if
 -- it didn't work, and how far from it counts as there, in studs.
 local HOLD, HOME_TRIES, NEAR_HOME = 0.5, 4, 40
+-- How far above a seat the middle of someone in it is, in studs.
+local SITTING = 2
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
@@ -163,12 +165,14 @@ end
 function Spectators.sit(player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not humanoid or seats[player] then
+	if not character or not humanoid or seats[player] then
 		return
 	end
 	for _, seat in allSeats do
 		if not seat.Occupant then
 			visiting[player] = true
+			-- Anchored as soon as they sit, they would stay at their dock, where the seat doesn't reach.
+			character:PivotTo(seat.CFrame * CFrame.new(0, seat.Size.Y / 2 + SITTING, 0))
 			seat:Sit(humanoid)
 			return
 		end

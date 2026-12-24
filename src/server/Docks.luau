@@ -247,10 +247,10 @@ function Docks.board(player: Player): boolean
 	return true
 end
 
--- Only the dock's own player can use its rig.
+-- Only the dock's own player can use its rig, and not from a spectator seat.
 function Docks.plugIn(player: Player, prompt: ProximityPrompt)
 	local bay = bays[player]
-	if bay and prompt == bay.pilotPrompt then
+	if bay and prompt == bay.pilotPrompt and player:GetAttribute("Watching") == nil then
 		Docks.board(player)
 	end
 end

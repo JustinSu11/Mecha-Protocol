@@ -108,7 +108,7 @@ local fighting: { any } = {}
 local players: { [any]: any } = {}
 local function newSeat(): any
 	local changed: { () -> () } = {}
-	local seat: any = {}
+	local seat: any = { CFrame = CFrame.new(-1700, 10, 0), Size = Vector3.new(2, 1, 2) }
 	function seat.IsA()
 		return true
 	end
@@ -153,6 +153,12 @@ local function newPlayer(): any
 			return if name == "HumanoidRootPart" then body else nil
 		end,
 	}
+	-- A body that is held still stays where it is.
+	function character.PivotTo(_, frame)
+		if not body.Anchored then
+			body.Position = frame.Position
+		end
+	end
 	local humanoid = { Parent = character, Sit = true }
 	character.FindFirstChildOfClass = function()
 		return humanoid
@@ -251,6 +257,9 @@ Spectators.sit(sitter)
 Spectators.sit(late)
 assert(seats[2].Occupant == sitter.humanoid and sitter:GetAttribute("Watching") == "30", "The free seat stayed empty")
 assert(late:GetAttribute("Watching") == nil, "There was no seat left")
+-- On 2026-12-24 they watched from their rig, 2,600 studs from the seat, and E got them into their mech.
+local apart = (sitter.body.Position - seats[2].CFrame.Position).Magnitude
+assert(apart < 5, `Their pilot isn't in the seat, but {apart} studs away from it`)
 assert(coroutine.resume(loop))
 assert(#home == 0, "The fight still goes on")
 table.clear(fighting)
