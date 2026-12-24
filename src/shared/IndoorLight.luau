@@ -1,11 +1,13 @@
 --!strict
--- How much brighter this player's screen gets while its camera is inside the hangar. The five skies light the whole
--- place at once, so a dark one also darkened the docks. Justin said on 2026-12-21 that the garage is too dark overall. The
--- numbers are Claude's choice, tuned in Studio at the highest graphics quality until every sky looked equally bright.
+-- How much brighter this player's screen gets while its camera is inside the hangar. Justin said on 2026-12-21 that the
+-- garage is too dark overall, and on 2026-12-24 that the game should be lit like a casino floor. The numbers are Claude's
+-- choice, tuned in Studio at the highest graphics quality.
 local IndoorLight = {}
 
 -- The light that reaches every corner of the hangar, the same on every sky.
 IndoorLight.AMBIENT = Color3.fromRGB(255, 248, 236)
+-- On top of the arena's exposure, in stops: 1 doubles the light, and -1 halves it.
+IndoorLight.STOPS = 0.15
 -- How long the change takes when the camera goes in or out, in seconds.
 IndoorLight.FADE = 0.6
 -- A camera higher than this above the hangar floor is over the roof, in studs.
@@ -21,23 +23,8 @@ IndoorLight.WORKSHOP = {
 	outdoorAmbient = Color3.fromRGB(170, 174, 182),
 	sun = 2.5,
 	clock = 14.5,
-	stops = 0.2,
+	stops = 0,
 }
-
--- What evens out the rest, in stops: 1 doubles the light, and -1 halves it.
-local STOPS = {
-	clear = 0.05,
-	cloudy = 0.1,
-	toxicpall = 0.15,
-	rustsunset = 0.3,
-	floodlitnight = 0.9,
-}
-
--- `sky` is the name of the preset, however it is spaced or capitalized. An unknown sky changes nothing.
-function IndoorLight.stops(sky: string): number
-	local key = string.lower((string.gsub(sky, "%A", "")))
-	return STOPS[key] or 0
-end
 
 -- `offset` is the camera's place seen from the middle of the arena floor, and `apothem` the distance from there to the
 -- arena's wall.

@@ -6,7 +6,9 @@
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local IndoorLight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("IndoorLight"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
+local Skies = require(Shared:WaitForChild("Skies"))
 
 local HangarLight = {}
 
@@ -31,9 +33,6 @@ end
 
 function HangarLight.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge)) :: Model
-	local arena = assert(yard:WaitForChild("Arena", math.huge))
-	local layout = assert(arena:WaitForChild("Layout", math.huge))
-	local outdoorExposure = Lighting.ExposureCompensation
 	local outdoorAmbient = Lighting.Ambient
 	local outdoorSun = Lighting.Brightness
 	local outdoorSides = Lighting.OutdoorAmbient
@@ -68,17 +67,15 @@ function HangarLight.start()
 		local isIndoors =
 			IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
-		local sky = layout:GetAttribute("Sky")
-		local stops = if typeof(sky) == "string" then IndoorLight.stops(sky) else 0
 		Lighting.Ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
 		Lighting.Brightness = outdoorSun * (1 - blend)
-		Lighting.ExposureCompensation = outdoorExposure + stops * blend
+		Lighting.ExposureCompensation = Skies.EXPOSURE + IndoorLight.STOPS * blend
 		local building = workspace:FindFirstChild("BuilderStage") ~= nil
 		if building then
 			local light = IndoorLight.WORKSHOP
 			Lighting.Ambient = light.ambient
 			Lighting.Brightness = light.sun
-			Lighting.ExposureCompensation = outdoorExposure + light.stops
+			Lighting.ExposureCompensation = Skies.EXPOSURE + light.stops
 		end
 		if building or wasBuilding then
 			Lighting.OutdoorAmbient = if building then IndoorLight.WORKSHOP.outdoorAmbient else outdoorSides
