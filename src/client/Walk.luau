@@ -404,13 +404,13 @@ end
 -- they would hit the ground with every step and stop it.
 local function offGround(mech: Model, moved: CFrame): CFrame
 	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
-	local height, gap = mech:GetAttribute("Height"), mech:GetAttribute("HoverGap")
+	local height = mech:GetAttribute("Height")
 	if typeof(low) ~= "Vector3" or typeof(high) ~= "Vector3" or typeof(height) ~= "number" then
 		return moved
 	end
 	local down = extent((high - low) / 2, moved:VectorToObjectSpace(Vector3.yAxis))
 	local lowest = (moved * ((low + high) / 2)).Y - down
-	local ground = -height - (if typeof(gap) == "number" then gap else 0)
+	local ground = -height - MechDrive.hoverGap(mech)
 	return if lowest < ground then CFrame.new(0, ground - lowest, 0) * moved else moved
 end
 

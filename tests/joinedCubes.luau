@@ -217,17 +217,36 @@ assert(count(whole) == #build, "A part of the build is missing")
 -- The benchmark held 60 frames per second with about a sixth of the blocks. A fifth leaves some room.
 assert(#blocksOf(mech) <= #build / 5, `{#build} parts became {#blocksOf(mech)} blocks`)
 
--- The whole body takes every step as one piece: whatever shows without a model of its own hangs on the part that Walk
--- moves. Also after a repair, below.
-local function oneBody(mech: any)
+-- The whole body takes every step as one piece: whatever shows of it hangs on the part that Walk moves, and only legs, wheels and
+-- tracks don't. Also after a repair, below. A part with a model of its own moves by that model.
+local function oneBody(mech: any): number
+	local onBody = 0
 	for _, block in blocksOf(mech) do
-		if Parts.list[build[block:GetAttribute("Index")].id].kind == "Structure" then
-			local on = block:FindFirstChildOfClass("WeldConstraint").Part0
-			assert(on.Name == "Body", `Block {block:GetAttribute("Index")} stands still on {on.Name}`)
+		local joint = block:FindFirstChild("SkinJoint")
+		local on = (joint or block:FindFirstChildOfClass("WeldConstraint")).Part0
+		if on.Name == "Mount" then
+			on = on:FindFirstChildOfClass("WeldConstraint").Part0
 		end
+		local isGround = string.find(block.Name, "Leg")
+			or string.find(block.Name, "Wheel")
+			or string.find(block.Name, "Track")
+		assert((on.Name == "Body") == not isGround, `{block.Name} hangs on {on.Name}`)
+		onBody += if isGround then 0 else 1
 	end
+	return onBody
 end
-oneBody(mech)
+assert(oneBody(mech) > 10)
+-- Hover pads float with the body, alone or next to legs. When they stayed behind, they came loose from the cubes over them.
+for _, other in { "JunkHoverPad", "JunkLeg", "JunkWheel", "JunkTrack" } do
+	local hovering = MechAssembly.create({
+		{ id = "JunkFrame" },
+		{ id = "JunkHoverPad", parent = 1, snap = 6 },
+		{ id = other, parent = 1, snap = 2 },
+		{ id = "JunkCannon", parent = 1, snap = 1 },
+	}, CFrame.new(0, 100, 0))
+	assert(oneBody(hovering) == if other == "JunkHoverPad" then 4 else 3, `A pad next to a {other}`)
+	hovering:Destroy()
+end
 
 -- A shot breaks the cube it lands on, and nothing else in that block. A shot at the same spot then finds what is behind.
 local shared, target
