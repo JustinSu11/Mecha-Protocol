@@ -129,7 +129,7 @@ local function run(isPhone: boolean)
 		error(`Nothing says {pattern}`)
 	end
 	-- The letters of docs/screens/ten: a PC's, and a phone's.
-	local small = if isPhone then 11 else 13
+	local small, levelLetters = if isPhone then 11 else 13, if isPhone then 11 else 15
 
 	-- A long name with a saving of five digits, or a full purse of eight.
 	local goal = HangarHead.goal(thing())
@@ -140,8 +140,17 @@ local function run(isPhone: boolean)
 		assert(kept >= TextPx.number(count.Text, small), `The part's name runs into "{count.Text}"`)
 	end
 
+	-- Levels never end, so the level and its XP have to fit side by side at three and four digits too.
+	local row = HangarHead.level(thing())
+	for _, level in { 2, 100, 1000 } do
+		row.show(level, 0.5, "2,149 / 2,150", 0)
+		local title, xp = find(`^LEVEL {level}$`), find("XP$")
+		local words = title.Parent
+		local needs = TextPx.capitals(title.Text, levelLetters) + TextPx.number(xp.Text, small)
+		assert(words.Size.X.Offset >= needs, `"{title.Text}" and "{xp.Text}" stand on each other`)
+	end
 end
 
 run(false)
 run(true)
-print("ok: the part goal's name keeps clear of its numbers")
+print("ok: the hangar's level and part goal keep their texts apart")

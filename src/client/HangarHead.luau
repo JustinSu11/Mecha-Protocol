@@ -217,6 +217,11 @@ function HangarHead.level(gui: ScreenGui): Level
 			badge.show(at)
 			level.Text = `LEVEL {at}`
 			xp.Text = `{said} XP`
+			-- The level and the XP share a line, so from level 100 on a phone's plate has to be wider.
+			local needs = TextPx.capitals(level.Text, LEVEL_TEXT) + BETWEEN + TextPx.number(xp.Text, XP_TEXT)
+			local wide = math.max(LEVEL_WIDTH, needs + BETWEEN)
+			words.Size = UDim2.fromOffset(wide, words.Size.Y.Offset)
+			panel.Size = UDim2.fromOffset(4 + BADGE + LEVEL_GAP + wide + LEVEL_PAD, ROW_HEIGHT)
 			bar.set(share)
 			showHeld(scrap)
 			row.Visible = true
