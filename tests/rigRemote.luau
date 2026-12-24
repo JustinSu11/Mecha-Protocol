@@ -3,6 +3,7 @@
 -- plays normally notices the limit. Runs the real Rig remote on the real Docks, and the real Hangar remote.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
 
 local now = 100
 local sleepers: { { at: number, thread: thread } } = {}
@@ -65,7 +66,7 @@ local function server(path: string, modules: { [string]: any }, services: { [str
 				return modules[name]
 			end,
 			Instance = { new = made },
-			Vector3 = { new = function() end },
+			Vector3 = roblox.Vector3,
 			CFrame = {
 				new = function()
 					return 1
@@ -113,9 +114,12 @@ local spot: any = setmetatable({ Size = { Y = 1 } }, {
 spot.IsA = function()
 	return true
 end
--- CFrames are only multiplied here.
+-- CFrames are only turned and raised here.
 local cframe = setmetatable({}, {
 	__mul = function(a)
+		return a
+	end,
+	__add = function(a)
 		return a
 	end,
 })
@@ -151,17 +155,22 @@ local yard = {
 }
 local body = {
 	Anchored = false,
+	Size = roblox.Vector3.new(2, 2, 1),
 	IsA = function()
 		return true
 	end,
 }
 player.Character = {
+	GetDescendants = function()
+		return {}
+	end,
 	FindFirstChild = function()
 		return body
 	end,
 	FindFirstChildOfClass = function()
 		return {
 			Health = 100,
+			HipHeight = 2,
 			IsA = function()
 				return true
 			end,
@@ -181,6 +190,7 @@ local players = {
 	end,
 }
 local Docks = server("src/server/Docks.luau", {
+	DockPlan = require("../src/shared/DockPlan"),
 	Looks = {
 		worn = function() end,
 		ATTRIBUTE = "Look",
