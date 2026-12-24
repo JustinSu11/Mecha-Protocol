@@ -87,7 +87,7 @@ local jumped: { [Model]: boolean } = {}
 local rising: { [Model]: boolean } = {}
 -- Mechs that their thrusters carry, until they land, and for how many seconds each pilot has held the jump key.
 local flying: { [Model]: boolean } = {}
-local pressed: { [Model]: number } = {}
+local jumpHeld: { [Model]: number } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
 
@@ -431,8 +431,8 @@ local function flyStep(
 	climb: number?
 ): number?
 	local lift = number(mech, "Fly")
-	local held = if up then (pressed[mech] or 0) + seconds else 0
-	pressed[mech] = if up then held else nil
+	local held = if up then (jumpHeld[mech] or 0) + seconds else 0
+	jumpHeld[mech] = if up then held else nil
 	if lift <= 0 then
 		flying[mech] = nil
 		return nil
@@ -550,7 +550,7 @@ function MechDrive.forget(mech: Model)
 	jumped[mech] = nil
 	rising[mech] = nil
 	flying[mech] = nil
-	pressed[mech] = nil
+	jumpHeld[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
 	trails[mech] = nil
