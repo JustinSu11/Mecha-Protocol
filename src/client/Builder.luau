@@ -668,6 +668,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				return
 			end
 		end
+		if BuildEdit.crowded(build, spots, id, steps) then
+			return
+		end
 		local placed: { MechLayout.Vec } = {}
 		for _, planned in steps do
 			table.insert(placed, planned.spot.position)
