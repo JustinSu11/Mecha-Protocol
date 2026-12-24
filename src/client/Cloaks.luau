@@ -72,17 +72,11 @@ end
 local function begin(mech: Instance): Cloak
 	local cloak: Cloak = { items = {}, shown = 0, target = 0, seen = nil, connections = {} }
 	cloaks[mech] = cloak
-	local function add(item: Instance)
+	for _, item in mech:GetDescendants() do
 		if item:IsA("BasePart") or item:IsA("Decal") then
 			cloak.items[item] = true
-			setHidden(item, cloak.shown)
 		end
 	end
-	for _, item in mech:GetDescendants() do
-		add(item)
-	end
-	-- A mech can arrive already cloaked, and its parts can arrive later than the mech.
-	table.insert(cloak.connections, mech.DescendantAdded:Connect(add))
 	-- A part that breaks off can be seen again, and so can one that streams out and comes back after the cloak.
 	local removing = mech.DescendantRemoving:Connect(function(item)
 		cloak.items[item] = nil
@@ -90,6 +84,17 @@ local function begin(mech: Instance): Cloak
 	end)
 	table.insert(cloak.connections, removing)
 	return cloak
+end
+
+-- A mech can arrive already cloaked, and its parts can arrive later than the mech. What a part gets later, such as a finer
+-- mesh, is as see-through as the part is by then, because more than a cloak hides parts.
+local function arrive(mech: Instance, item: Instance)
+	local cloak = cloaks[mech]
+	local part = item:FindFirstAncestorWhichIsA("BasePart")
+	if cloak and (item:IsA("BasePart") or item:IsA("Decal")) then
+		cloak.items[item] = true
+	end
+	setHidden(item, if part then part.LocalTransparencyModifier elseif cloak then cloak.shown else 0)
 end
 
 -- Where this player looks on from: their own mech while it is in a fight, or else the camera.
@@ -134,6 +139,9 @@ function Cloaks.start()
 			end
 		end
 		local connection = mech:GetAttributeChangedSignal("Cloaked"):Connect(changed)
+		local added = mech.DescendantAdded:Connect(function(item)
+			arrive(mech, item)
+		end)
 		-- One that arrives cloaked doesn't fade: it was never shown here.
 		changed()
 		local cloak = cloaks[mech]
@@ -143,6 +151,7 @@ function Cloaks.start()
 		end
 		return function()
 			connection:Disconnect()
+			added:Disconnect()
 			-- A mech that streams out keeps what was set here, and may come back without its cloak.
 			local left = cloaks[mech]
 			if left then
