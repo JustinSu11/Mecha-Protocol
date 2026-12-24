@@ -23,6 +23,8 @@ All numbers are Claude's choice, worked out from a mech of 330 studs that needs 
 
 The 32 bays stay. A walk of 380 studs from dock to lift becomes 785: about 13 seconds instead of 6 on legs that do 60 studs a second.
 
+The wall towards the arena is 440 high now, so the dome starts 412 studs up instead of 180. Any lower, and it would hang in the openings of the airlocks. Its top stays about 1,600 studs high (Claude's choice).
+
 The door comes down in four leaves of 88 studs that hang behind one another, because a door in one piece would stick out of the roof. The top one hangs closest to the hangar, right behind the lintel, so no dark slot shows over the closed door.
 
 ## The dock
