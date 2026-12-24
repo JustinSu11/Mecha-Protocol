@@ -20,6 +20,9 @@ DockPlan.BRIDGE = 64
 -- Everything this close to the middle, to each side, belongs to the dock. The shelves beside it start further out.
 DockPlan.SIDE = 150
 
+-- How far the marker of a rig is over what its pilot stands on, in studs. models/map/station.luau puts it there.
+DockPlan.RIG = 3
+
 -- How long the bridge takes to swing, in seconds.
 DockPlan.SWING = 2.5
 
@@ -53,6 +56,12 @@ function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
 		+ math.abs(frame.LookVector.X) * size.Z
 	) / 2
 	return math.abs(frame.Position.X) - half < DockPlan.SIDE
+end
+
+-- How far over the marker of the rig the middle of a pilot's body goes, so that their feet stand on its base. Avatars differ
+-- in height: `hips` is the pilot's HipHeight, and `root` the height of their HumanoidRootPart.
+function DockPlan.pilotRise(hips: number, root: number): number
+	return hips + root / 2 - DockPlan.RIG
 end
 
 -- Whether a mech at `at` could be on its way out of the dock, or back in.

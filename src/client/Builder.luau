@@ -184,8 +184,8 @@ local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
--- `inHand` is the part it starts with, such as one that just came out of a crate.
-local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?)
+-- `inHand` is the part it starts with, such as one that just came out of a crate. With `painting`, the paints are out.
+local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?, painting: boolean?)
 	local camera = workspace.CurrentCamera
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
@@ -259,11 +259,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local hovered: number? = nil
 
 	-- Parts a player no longer owns can't stay in the quick slots.
-	for at = #slots, 1, -1 do
-		if (owned[slots[at]] or 0) <= 0 then
-			table.remove(slots, at)
-		end
-	end
+	slots = Inventory.stillHad(slots, owned)
 
 	-- The mech would hide a glowing spot on its left side from the usual view.
 	local stage = BuilderStage.new(camera, ready ~= nil and ready.cell.x < 0)
@@ -439,7 +435,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			TvScale.size(gui).Y,
 			drawer,
 			tool == "Paint",
-			tab == nil or tab == "Structure"
+			tab == nil or tab == "Structure",
+			KeyNames.onPad()
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -984,6 +981,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	table.insert(
 		connections,
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+			-- A phone shows the crosshair only with a controller in hand.
+			arrange()
 			refresh()
 		end)
 	)
@@ -1140,7 +1139,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		elseif key == Enum.KeyCode.X then
 			setTool(if tool == "Remove" then "Build" else "Remove")
 		elseif key == Enum.KeyCode.P then
-			setTool(if tool == "Paint" then "Build" else "Paint")
+			-- Once more puts the paint tool away. While painting through the crosshair, the paints come out again.
+			setTool(if tool == "Paint" and drawer == "Parts" then "Build" else "Paint")
 		elseif key == Enum.KeyCode.F then
 			-- Picks up the kind of part under the crosshair or the mouse, like the middle button.
 			local at = if looking then crosshair() else pointer
@@ -1151,7 +1151,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			stage.center()
 			repoint()
 		elseif key == Enum.KeyCode.Q and not byTouch then
-			-- Opens the part list, or closes what is open to build through the crosshair.
+			-- Closes what is open to build or paint through the crosshair, or opens the part list.
+			if not drawer and tool == "Paint" then
+				tool = "Build"
+			end
 			drawer = if drawer then nil else "Parts"
 			arrange()
 			refresh()
@@ -1294,17 +1297,30 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	refresh()
 	if copied then
 		showMissing()
+	elseif painting then
+		setTool("Paint")
 	end
 	stage.center()
 end
 
+-- Why the builder can't open right now, or nothing. Only a mech in its dock can be changed, so nothing built from the
+-- cockpit or in a match could be saved.
+function Builder.refusal(): string?
+	local mechs = workspace:FindFirstChild("Mechs")
+	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+	if mech and (mech:GetAttribute("Piloted") == true or mech:GetAttribute("InMatch") == true) then
+		return "Your mech has to be in its dock"
+	end
+	return nil
+end
+
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
--- `inHand` is the part to start with.
-local openNow: ((inHand: string?) -> ())? = nil
-function Builder.open(inHand: string?)
+-- `inHand` is the part to start with, and with `painting` the paints are out.
+local openNow: ((inHand: string?, painting: boolean?) -> ())? = nil
+function Builder.open(inHand: string?, painting: boolean?)
 	local start = openNow
 	if start then
-		start(inHand)
+		start(inHand, painting)
 	end
 end
 
@@ -1322,9 +1338,9 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	openNow = function(inHand: string?)
+	openNow = function(inHand: string?, painting: boolean?)
 		-- Prompts are off while the builder is open, so it never opens twice.
-		if not ProximityPromptService.Enabled then
+		if not ProximityPromptService.Enabled or Builder.refusal() then
 			return
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
@@ -1332,7 +1348,7 @@ function Builder.start()
 		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
-		end, inHand)
+		end, inHand, painting)
 	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local start = openNow

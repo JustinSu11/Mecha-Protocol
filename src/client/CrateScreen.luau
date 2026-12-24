@@ -407,7 +407,10 @@ function CrateScreen.start()
 	end
 
 	local function refresh()
-		local canBuy = player:GetAttribute("CanBuyCrates") == true
+		local answer = player:GetAttribute("CanBuyCrates")
+		-- Nothing while Roblox hasn't answered. Nothing is bought then, but nothing they own looks gone.
+		local isChecking = answer == nil
+		local canBuy = answer == true
 		local id = viewing
 		local isHome = id == nil
 		local total = 0
@@ -416,7 +419,7 @@ function CrateScreen.start()
 			local have = count(crateId)
 			total += have
 			-- The Robux crates only show where paid random items are allowed.
-			card.button.Visible = isHome and (canBuy or not crate.paid)
+			card.button.Visible = isHome and (canBuy or not crate.paid or (isChecking and have > 0))
 			if card.button.Visible and menu.isShown() then
 				PartPreview.crate(card.view, crateId)
 			end
@@ -429,7 +432,7 @@ function CrateScreen.start()
 			card.tag.BackgroundColor3 = Ui.colors.rust
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
-			local price, isPrice = BuyText.crate(crate.price, robux, canBuy)
+			local price, isPrice = BuyText.crate(crate.price, robux, if isChecking then nil else canBuy)
 			Ui.setPrice(
 				card,
 				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
@@ -484,9 +487,10 @@ function CrateScreen.start()
 			local hex = Ui.gradeColor(Crates.usualGrade(crate)):ToHex()
 			PartPreview.crate(stand.view, id)
 			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
-			openButton.Visible = have > 0
+			local mayOpen = not (isChecking and crate.paid)
+			openButton.Visible = mayOpen and have > 0
 			openButton.Text = string.upper(`Open 1 for a {choice} part`)
-			openManyButton.Visible = have > 1
+			openManyButton.Visible = mayOpen and have > 1
 			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)} AT ONCE`
 			buyButton.Visible = canBuy and crate.price ~= nil
 			Ui.tintBuy(buyButton, crate.price)
@@ -543,7 +547,10 @@ function CrateScreen.start()
 					)
 					else "")
 				.. (
-					if isSold
+					if isChecking
+						then `Checking if you can {if crate.paid then "open" else "buy"} it. Try again in a moment.`
+						elseif
+							isSold
 						then `{if KeyNames.onPad() then "Go" else "Scroll"} down past the odds to buy one.`
 						elseif crate.paid then "This crate isn't for sale right now."
 						elseif crate.price then "This crate also comes from playing."
