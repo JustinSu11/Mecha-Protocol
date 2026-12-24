@@ -204,6 +204,9 @@ modules.BotSquads = setmetatable({
 	board = function()
 		return {}
 	end,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,
@@ -250,7 +253,18 @@ modules.Scavenging = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
 for _, name in
-	{ "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "MatchPay", "Match" }
+	{
+		"ReadyCheck",
+		"SpawnPlan",
+		"ArenaLaunch",
+		"BotPlan",
+		"Standings",
+		"MatchClock",
+		"Fights",
+		"MatchPay",
+		"Queue",
+		"Match",
+	}
 do
 	modules[name] = load(name)
 end

@@ -30,7 +30,7 @@ FirstSteps.list = {
 		id = "Match",
 		name = "Finish a match",
 		how = "Walk into an airlock in the break",
-		yardHow = "Drive into the yard in the break",
+		yardHow = "Press FIGHT in the hangar",
 		scrap = 500,
 	},
 	{ id = "Kill", name = "Destroy a mech", how = "Shoot its parts off in a match", scrap = 500 },

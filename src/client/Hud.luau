@@ -43,7 +43,7 @@ local LINE_MARGIN = 44
 -- From the orange plate in the hangar to the lines below it, in pixels.
 local HEAD_GAP = 6
 -- When the level and the Scrap show at the top right: between matches.
-local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
+local LEVEL_PHASES = { Break = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
@@ -589,6 +589,7 @@ function Hud.start()
 		local isOpening = CrateScene.isPlaying() or RevealScreen.isOpen()
 		local step, prompt = Guide.read()
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
+		local queueProblem = player:GetAttribute("QueueProblem")
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
 		local hasDials = AbilityDials.isUsed()
@@ -601,11 +602,12 @@ function Hud.start()
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
-			ready = number(state, "Ready"),
-			needed = number(state, "Needed"),
+			players = number(state, "Players"),
+			bots = number(state, "Bots"),
 			alive = number(state, "Alive"),
 			isReady = player:GetAttribute("Ready") == true,
 			airlockTaken = player:GetAttribute("AirlockTaken") == true,
+			problem = if typeof(queueProblem) == "string" then queueProblem else nil,
 			hasYard = state:GetAttribute("HasYard") == true,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
 			mates = if typeof(mates) == "string" then mates else "",

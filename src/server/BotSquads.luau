@@ -399,6 +399,11 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 	end
 end
 
+-- How many squads of bots are built and can go up without stopping the server.
+function BotSquads.ready(): number
+	return #squads
+end
+
 -- How many squads of bots have a mech in their airlock. Never one in a hangar with a yard.
 function BotSquads.arrived(): number
 	local count = 0

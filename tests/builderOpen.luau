@@ -21,6 +21,7 @@ local prompts: any = {
 	PromptTriggered = { Connect = function() end },
 }
 local attributes: { [string]: boolean } = {}
+local mustering: boolean? = nil
 local mech = {
 	GetAttribute = function(_, name: string)
 		return attributes[name]
@@ -50,6 +51,9 @@ local services: { [string]: any } = {
 	Players = {
 		LocalPlayer = {
 			UserId = 7,
+			GetAttribute = function(_, name: string)
+				return if name == "Mustering" then mustering else nil
+			end,
 			WaitForChild = function() end,
 		},
 	},
@@ -103,4 +107,37 @@ for _, state in { "Piloted", "InMatch" } do
 end
 attributes = {}
 assert(Builder.refusal() == nil, "A docked mech is told it can't be built on")
-print("ok: the builder only opens with the mech in its dock")
+-- Their match is about to start and takes them out of the hangar.
+mustering = true
+assert(not opens(), "The builder opens while their match takes them away")
+assert(Builder.refusal() == "Your match is starting")
+mustering = nil
+
+-- It closes by itself then, and what they built isn't lost: it gets saved if it can be as it is, and waits for the next
+-- visit otherwise.
+local function putAway(changed: boolean, loose: boolean, takes: boolean): (boolean, boolean)
+	local isUnsaved, saved, kept = changed, false, false
+	Builder.putAway(
+		function()
+			return isUnsaved
+		end,
+		loose,
+		function()
+			saved = true
+			isUnsaved = not takes
+		end,
+		function()
+			kept = true
+		end
+	)
+	return saved, kept
+end
+local saved, kept = putAway(true, false, true)
+assert(saved and not kept, "Changes weren't saved")
+saved, kept = putAway(true, false, false)
+assert(saved and kept, "A build that the server refused was lost")
+saved, kept = putAway(true, true, true)
+assert(not saved and kept, "Saving took loose parts off without asking")
+saved, kept = putAway(false, false, true)
+assert(not saved and not kept)
+print("ok: the builder only opens with the mech in its dock, and closes without losing anything when a match starts")

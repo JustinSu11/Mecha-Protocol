@@ -51,6 +51,7 @@ local Builder = {}
 local TAP_SLOP = 10
 local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
 	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local KEPT = "These changes weren't saved before your match. SAVE keeps them."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
 -- How far a stick pushed all the way turns the camera in a second, in the same pixels.
@@ -196,7 +197,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		return
 	end
 	Track.screen("Builder")
-	local copied = Draft.take()
+	local copied, note = Draft.take()
 	local progress = readProgress()
 	local owned: { [string]: number } = rawOwned
 	local history = BuildHistory.new(firstBuild)
@@ -228,7 +229,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local swept: { MechLayout.Vec } = {}
 	-- When the held right button takes off the next part. Nothing while it is up.
 	local nextStrike: number? = nil
-	local message, isWarning = if copied then COPIED else "", false
+	local message, isWarning = if copied then note or COPIED else "", false
 	-- Whether to show the tips for someone who has never saved a mech. A copied build has its own help.
 	local isNew = not copied and not hasSkipped and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
 	-- The part that the tips mark until they pick one.
@@ -1293,19 +1294,62 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	camera.CameraType = Enum.CameraType.Scriptable
 	-- Nobody walks while building, and the jump button would cover the panels.
 	GuiService.TouchControlsEnabled = false
+	-- A match is about to take them away, so the builder closes by itself and nothing they built is lost.
+	local function muster()
+		if Players.LocalPlayer:GetAttribute("Mustering") ~= true then
+			return
+		end
+		while saving do
+			task.wait()
+		end
+		if not isOpen then
+			return
+		end
+		Builder.putAway(
+			function()
+				return build ~= saved
+			end,
+			looseText() ~= nil,
+			function()
+				save()
+			end,
+			function()
+				Draft.set(build, KEPT)
+			end
+		)
+		leave()
+	end
+	table.insert(connections, Players.LocalPlayer:GetAttributeChangedSignal("Mustering"):Connect(muster))
+
 	arrange()
 	refresh()
-	if copied then
+	if copied and not note then
 		showMissing()
 	elseif painting then
 		setTool("Paint")
 	end
 	stage.center()
+	-- The call may have come while the build was loading.
+	task.spawn(muster)
+end
+
+-- Saves what can be saved just as it is, and keeps the rest for the next visit. Saving would take `isLoose` parts off, so
+-- that waits for the player to say so.
+function Builder.putAway(isUnsaved: () -> boolean, isLoose: boolean, save: () -> (), keep: () -> ())
+	if isUnsaved() and not isLoose then
+		save()
+	end
+	if isUnsaved() then
+		keep()
+	end
 end
 
 -- Why the builder can't open right now, or nothing. Only a mech in its dock can be changed, so nothing built from the
 -- cockpit or in a match could be saved.
 function Builder.refusal(): string?
+	if Players.LocalPlayer:GetAttribute("Mustering") == true then
+		return "Your match is starting"
+	end
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
 	if mech and (mech:GetAttribute("Piloted") == true or mech:GetAttribute("InMatch") == true) then

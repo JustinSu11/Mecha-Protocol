@@ -241,7 +241,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 			card.power.Text = `{UiText.number(said.power)} PWR`
 			card.parts.Text = said.parts
 			local waits = not said.problem and Draft.has(index)
-			card.state.Text = said.problem or (if waits then "A copied build waits for the builder" else "")
+			card.state.Text = said.problem or (if waits then "A build waits for the builder" else "")
 			card.state.TextColor3 = if said.problem then Ui.colors.short else Ui.colors.scrap
 			card.button.Text = if isDocked
 				then "IN THE DOCK"

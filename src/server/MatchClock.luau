@@ -3,49 +3,45 @@
 -- The server feeds in time and squad counts, so Lune can test it without Roblox.
 local Clock = {}
 
-export type Phase = "Break" | "Waiting" | "Countdown" | "Launch" | "Fight" | "End"
+export type Phase = "Break" | "Launch" | "Fight" | "End"
 -- What an admin can do to the clock from the panel.
 export type Step = "start" | "skip" | "end"
--- `enoughFor` is how many seconds of the break there have been enough squads for a match, without a gap.
-export type State = { phase: Phase, timeLeft: number, waited: number, enoughFor: number?, contested: boolean }
--- `all` and `ready` count the squads of players. `bots` are the squads of bots that would join the ready ones.
--- `boarded` counts the squads that went up, bots too, and `alive` those that still have a working mech.
+-- `counting` is whether the break has a clock, which it only has while somebody is queued.
+export type State = { phase: Phase, timeLeft: number, counting: boolean, contested: boolean }
+-- `all` counts the squads on the server, and `queued` those of them that wait for the next match. `bots` are the squads of bots
+-- that would join them. `boarded` counts the squads that went up, bots too, and `alive` those that still have a working mech.
+-- `again` is whether everyone of the last match who is still here is queued again.
 -- While `searching`, the arena still looks for places for its lifts, so a launch has to wait.
 export type Counts = {
 	all: number,
-	ready: number,
+	queued: number,
 	bots: number?,
 	needed: number,
 	alive: number,
 	boarded: number?,
 	launched: boolean,
+	again: boolean?,
 	searching: boolean?,
 }
 
--- Seconds.
-local SHORTEST_BREAK = 10
-local LONGEST_BREAK = 300
--- The longest wait once enough squads are ready, counting the bots that would join.
-local LONGEST_WAIT = 60
+-- Seconds. A match starts this long after the first squad queued at most, and sooner once every squad is queued.
+local LONGEST_WAIT, ALL_QUEUED = 20, 5
 local LENGTHS: { [Phase]: number } = {
-	Break = LONGEST_BREAK,
-	Waiting = 0,
-	Countdown = 10,
+	Break = 0,
 	Launch = 15,
 	Fight = 360,
-	End = 5,
+	End = 10,
 }
 
 local function enter(state: State, phase: Phase): Phase
 	state.phase = phase
 	state.timeLeft = LENGTHS[phase]
-	state.waited = 0
-	state.enoughFor = nil
+	state.counting = false
 	return phase
 end
 
 function Clock.new(): State
-	return { phase = "Break", timeLeft = LONGEST_BREAK, waited = 0, contested = false }
+	return { phase = "Break", timeLeft = 0, counting = false, contested = false }
 end
 
 -- Starts a new break from any phase, such as after a launch that failed.
@@ -53,15 +49,13 @@ function Clock.restart(state: State)
 	enter(state, "Break")
 end
 
--- An admin ends the break or the countdown now. The next step launches, or waits if too few squads are ready.
--- Returns whether there was anything to skip.
-function Clock.skip(state: State): boolean
+-- An admin ends the break, with `left` seconds to go at most. Then it launches, if anyone is queued. Returns whether there was
+-- a break to skip.
+function Clock.skip(state: State, left: number?): boolean
 	if state.phase == "Break" then
-		state.waited = LONGEST_BREAK
-		state.timeLeft = 0
-		return true
-	elseif state.phase == "Countdown" then
-		state.timeLeft = 0
+		local most = left or 0
+		state.timeLeft = if state.counting then math.min(state.timeLeft, most) else most
+		state.counting = true
 		return true
 	end
 	return false
@@ -76,45 +70,20 @@ function Clock.finish(state: State): boolean
 	return false
 end
 
--- 10 seconds when every squad is ready, 5 minutes when none are.
-function Clock.breakLength(ready: number, all: number): number
-	if all <= 0 then
-		return LONGEST_BREAK
-	end
-	return SHORTEST_BREAK + (LONGEST_BREAK - SHORTEST_BREAK) * (all - ready) / all
-end
-
 -- Moves the clock on and returns the new phase if it changed.
 function Clock.step(state: State, seconds: number, counts: Counts): Phase?
-	local enough = counts.ready + (counts.bots or 0) >= counts.needed
 	local left = state.timeLeft - seconds
 	if state.phase == "Break" then
-		state.waited += seconds
-		local target = Clock.breakLength(counts.ready, counts.all) - state.waited
-		if enough then
-			local enoughFor = if state.enoughFor then state.enoughFor + seconds else 0
-			state.enoughFor = enoughFor
-			target = math.min(target, LONGEST_WAIT - enoughFor)
-		else
-			state.enoughFor = nil
+		if counts.queued <= 0 then
+			state.timeLeft, state.counting = 0, false
+			return nil
 		end
-		if target < left then
-			-- Squads getting ready shorten the break, but never to a surprise launch.
-			target = math.max(target, math.min(left, SHORTEST_BREAK))
-		end
-		state.timeLeft = math.max(target, 0)
-		if state.timeLeft == 0 and not (enough and counts.searching) then
-			return enter(state, if enough then "Launch" else "Waiting")
-		end
-	elseif state.phase == "Waiting" then
-		if enough then
-			return enter(state, "Countdown")
-		end
-	elseif state.phase == "Countdown" then
-		state.timeLeft = math.max(left, 0)
-		if not enough then
-			return enter(state, "Waiting")
-		elseif left <= 0 and not counts.searching then
+		-- More people queueing never makes it longer.
+		local most = if counts.queued >= counts.all then ALL_QUEUED else LONGEST_WAIT
+		state.timeLeft = if state.counting then math.clamp(left, 0, most) else most
+		state.counting = true
+		local enough = counts.queued + (counts.bots or 0) >= counts.needed
+		if state.timeLeft == 0 and enough and not counts.searching then
 			return enter(state, "Launch")
 		end
 	elseif state.phase == "Launch" then
@@ -134,7 +103,7 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 		end
 	else
 		state.timeLeft = left
-		if left <= 0 then
+		if left <= 0 or counts.again then
 			return enter(state, "Break")
 		end
 	end
