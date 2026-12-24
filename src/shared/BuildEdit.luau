@@ -170,13 +170,13 @@ end
 
 -- Where a part goes when the player points at `point` on part `index`, on the side whose outward direction is
 -- `normal`: the cell next to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
--- its cell, so the new part goes past the whole cell, never into it. Nothing off the grid.
+-- its cell, so the new part goes past the whole cell, never into it. Nothing off the grid, and then also why.
 function BuildEdit.targetAt(
 	build: BuildRules.Build,
 	index: number,
 	point: MechLayout.Vec,
 	normal: MechLayout.Vec
-): Snap?
+): (Snap?, string?)
 	local face = MechLayout.faceAlong(normal)
 	local out = MechLayout.faceOut(face)
 	local each, taken = MechLayout.cells(build)
@@ -192,7 +192,7 @@ function BuildEdit.targetAt(
 			end
 		end
 		if not best then
-			return nil
+			return nil, nil
 		end
 		inside = best
 	end
@@ -202,7 +202,7 @@ function BuildEdit.targetAt(
 	end
 	local limit = BuildRules.MAX_CELL
 	if math.abs(cell.x) > limit or math.abs(cell.y) > limit or math.abs(cell.z) > limit then
-		return nil
+		return nil, "That is past the edge of the building space"
 	end
 	return { cell = cell, face = face }
 end
@@ -371,6 +371,16 @@ function BuildEdit.plan(
 			blocked = blocked(after, afterSpots, id, twin, twinTurn, owned),
 		},
 	}
+end
+
+-- Why a plan adds nothing at all. Nothing if at least one of its parts can go on.
+function BuildEdit.refusal(steps: { Step }): string?
+	for _, step in steps do
+		if not step.blocked then
+			return nil
+		end
+	end
+	return if steps[1] then steps[1].blocked else nil
 end
 
 -- Adds every step of a plan that isn't blocked.
