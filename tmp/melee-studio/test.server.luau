@@ -195,7 +195,9 @@ local function duel(index: number, melee: string, other: string, round_: number)
 					)} of {round(number(one.mech, "Speed"))},`,
 					`the other {round(b.AssemblyLinearVelocity.Magnitude)} of {round(number(two.mech, "Speed"))},`,
 					`weapons {weaponsLeft(one.mech)} and {weaponsLeft(two.mech)},`,
-					`repairs {one.mech:GetAttribute("Repairing") == true}, tipped {one.mech:GetAttribute("Tipped") == true}`
+					`repairs {one.mech:GetAttribute("Repairing") == true}, tilted {math.round(
+						math.deg(a.CFrame.UpVector:Angle(Vector3.yAxis))
+					)} degrees`
 				)
 			end
 			still += if a.AssemblyLinearVelocity.Magnitude < 10 then seconds else 0
