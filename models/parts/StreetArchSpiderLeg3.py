@@ -1,4 +1,4 @@
-"""Blue Bottle: a garage-built arched spider leg with a nitrous bottle for a thigh, a big striped dome over the knee, a shin of
+"""Blue Bottle: a garage-built arched spider leg with a nitrous bottle for a thigh, a bolted bowl behind the knee, a shin of
 three louvred boxes and a sprung spike.
 
 References: crab spider, photo by ToddonFlickr (CC BY); scorpion, photo by alex.ch (CC BY); both on the reference sheet, with
@@ -11,15 +11,27 @@ from parts.StreetArchSpiderLeg import *  # noqa: F403
 GRADE = "Street"
 PLAIN = 9800
 
-BOTTLE_A, BOTTLE_B = P(-11.6, 5.6), P(-4.2, 14.6)
+BONE_A = P(-13.5, 0.6)
+BONE_WAY = (KNEE - BONE_A).normalized()
+BONE_UP = V(-BONE_WAY.z, 0, BONE_WAY.x)
+
+
+def bone(t, h=0.0, y=0.0):
+    """t studs up the thigh bone from the hip, h studs above it."""
+    return BONE_A + BONE_WAY * t + BONE_UP * h + SIDE * y
+
+
+BOTTLE_A, BOTTLE_B = bone(3.0, 3.75), bone(15.2, 3.75)
 BOXES = Arc(
-    [(3.8, 13.4), (8.8, 8.6), (12.6, 2.2), (14.4, -5.2)],
-    [(0.8, 10.6), (5.0, 5.8), (8.2, 0.2), (10.2, -6.0)],
+    [(3.2, 13.0), (7.6, 8.1), (11.6, 1.5), (14.0, -5.3)],
+    [(1.0, 11.0), (4.7, 6.2), (8.2, 0.3), (10.5, -6.1)],
     [2.3, 2.7, 3.0, 2.8],
 )
-CENTER, UPWARD = P(0.9, 14.9), V(0.25, 0, 0.97).normalized()
-# The dome over the knee: (how far up, radius).
-DOME = ((0.0, 4.5), (1.4, 4.3), (2.8, 3.5), (3.9, 2.2), (4.5, 0.9))
+# The bowl that leans against the hip side of the knee: its mouth faces the knee, its back faces up and back.
+BOWL, BOWL_WAY = P(-0.5, 15.2), V(0.45, 0, 0.893).normalized()
+BOWL_OUT = V(-BOWL_WAY.z, 0, BOWL_WAY.x)
+BOWL_LONG, BOWL_WIDE = 4.3, 3.7
+BOWL_PROFILE = ((0.0, 1.0), (1.3, 0.93), (2.3, 0.72), (2.9, 0.45), (3.15, 0.18))
 
 
 def hose(q, pts, r=0.3):
@@ -43,102 +55,106 @@ def thigh(q):
     n = V(-u.z, 0, u.x)
     L = (b - a).length
     at = lambda d, h=0.0, y=0.0: a + u * d + n * h + SIDE * y
-    R = 2.75
+    R = 1.6
     # the frame under the bottle: a drilled cobalt side plate on each flank of a dark bone
-    block(q, "Hardware", HIP + V(1.6, 0, 0.6), KNEE, 0.9, 1.0)
-    d = (KNEE - HIP).normalized()
-    m = V(-d.z, 0, d.x)
-    bone = lambda t, h=0.0, y=0.0: HIP + d * t + m * h + SIDE * y
+    block(q, "Hardware", HIP + V(2.4, 0, 1.3), KNEE, 0.8, 1.0)
     for s in (1, -1):
-        solid(q, "Primary", [[bone(t, h, s * y) for t, h in ((3.6, -1.5), (6.0, -2.3), (15.0, -2.1), (18.0, -1.0), (17.0, 1.2), (4.6, 1.3))] for y in (1.15, 1.75)])
-        f = face(bone(11.0, -0.4, s * 1.78), d, m, SIDE * s)
+        solid(q, "Primary", [[bone(t, h, s * y) for t, h in ((3.6, -1.3), (6.0, -1.8), (15.0, -1.6), (18.0, -0.8), (17.0, 1.0), (4.6, 1.0))] for y in (1.15, 1.75)])
+        f = face(bone(11.0, -0.35, s * 1.78), BONE_WAY, BONE_UP, SIDE * s)
         for x in (-4.4, -2.0, 3.6):
-            hole(q, f, x, 0, 0.0, 0.66)
-        strip(q, "Secondary", f, 0.2, 0, 2.6, 0.9, 0.0, 0.2)
-        for x, z in ((-6.3, -1.0), (6.3, 0.3)):
+            hole(q, f, x, 0, 0.0, 0.55)
+        strip(q, "Secondary", f, 0.2, 0, 2.6, 0.8, 0.0, 0.2)
+        for x, z in ((-6.3, -0.7), (6.0, 0.3)):
             bolt(q, f @ V(x, z, 0), SIDE * s, 0.34)
-    # the bottle: cobalt shoulders, a white body with a twin stripe, chrome at both ends
-    lathe(q, "Accent", at(0), at(1.3), [(0, 1.4), (1, R + 0.05)], 14)
-    lathe(q, "Primary", at(1.25), at(3.4), [(0, R), (1, R)], 14)
-    lathe(q, "Secondary", at(3.35), at(L - 3.4), [(0, R - 0.08), (1, R - 0.08)], 14)
-    lathe(q, "Primary", at(L - 3.45), at(L - 1.6), [(0, R), (0.55, R - 0.1), (1, 1.9)], 14)
-    lathe(q, "Accent", at(L - 1.65), at(L - 0.4), [(0, 1.9), (0.5, 1.5), (1, 0.9)], 12)
-    collar(q, at(L - 0.2), u, 1.25, 0.9, "Copper", 6)
-    for t in (3.3, L - 3.4):
-        vband(q, at(t), u, R + 0.05, 1.0, SIDE if t < 5 else -SIDE, 12)
+    # the bottle stands off the bone on two cradles, with daylight under it
+    lathe(q, "Accent", at(0), at(1.0), [(0, 0.9), (1, R + 0.05)], 14)
+    lathe(q, "Primary", at(0.95), at(3.0), [(0, R), (1, R)], 14)
+    lathe(q, "Secondary", at(2.95), at(L - 3.0), [(0, R - 0.08), (1, R - 0.08)], 14)
+    lathe(q, "Primary", at(L - 3.05), at(L - 1.3), [(0, R), (0.55, R - 0.08), (1, 1.15)], 14)
+    lathe(q, "Accent", at(L - 1.35), at(L - 0.3), [(0, 1.15), (0.5, 0.95), (1, 0.6)], 12)
+    collar(q, at(L - 0.2), u, 0.85, 0.7, "Copper", 6)
+    for t in (2.9, L - 2.9):
+        vband(q, at(t), u, R + 0.02, 0.7, n, 10)
+    collar(q, at(L * 0.5), u, R + 0.18, 0.7, "Accent", 12)
     for s in (1, -1):
-        # a blue stripe along each flank of the white body, and a label plate
-        solid(q, "Primary", [[at(t, h, s * y) for h, y in ((0.55, R - 0.25), (1.45, R - 0.55), (1.6, R - 0.3), (0.65, R + 0.05))] for t in (3.9, L - 3.9)])
-        f = face(at(L * 0.5, -0.7, s * (R - 0.05)), u, n, SIDE * s)
-        plate(q, "Accent", f, 3.4, 1.5, 0.3, 0.3)
-        for x in (-1.0, 0.0, 1.0):
-            strip(q, "Hardware", f, x, 0, 0.45, 0.85, 0.28, 0.1)
-        # cradles that clamp the bottle to the bone
-        for t in (2.4, L - 2.6):
-            solid(q, "Detail", [[at(t + dt, h, s * y) for h, y in ((-4.6, 1.0), (-4.6, 1.7), (-1.2, R + 0.35), (-1.2, R - 0.45))] for dt in (-0.55, 0.55)])
-            bolt(q, at(t, -1.8, s * (R + 0.02)), (0, s, 0), 0.36)
-        # braided feed hose from the valve down to the hip
-        hose(q, [at(L - 0.2, 0, s * 1.2), at(L - 1.4, -2.6, s * 2.6), at(L * 0.45, -4.1, s * 3.0), at(0.8, -3.0, s * 2.9), P(-12.8, -0.8, s * 2.4)])
-    # two polished pipes in an arch over the bottle, from the hip end to the dome: the high curve of the leg
+        # a blue stripe along each flank of the white body, with a louvred label plate on each half
+        solid(q, "Primary", [[at(t, h, s * y) for h, y in ((0.3, R - 0.2), (0.85, R - 0.35), (0.95, R - 0.12), (0.4, R + 0.06))] for t in (3.3, L - 3.3)])
+        for t in (L * 0.34, L * 0.66):
+            f = face(at(t, -0.45, s * (R - 0.08)), u, n, SIDE * s)
+            plate(q, "Accent", f, 1.9, 0.95, 0.3, 0.2)
+            for x in (-0.45, 0.45):
+                strip(q, "Hardware", f, x, 0, 0.35, 0.6, 0.28, 0.1)
+        for t in (2.0, L - 2.1):
+            solid(q, "Detail", [[at(t + dt, h, s * y) for h, y in ((-3.3, 0.5), (-3.3, 1.2), (-1.0, 1.35), (-1.0, 0.65))] for dt in (-0.45, 0.45)])
+            bolt(q, at(t, -2.5, s * 1.3), (0, s, 0), 0.34)
+        # braided feed hose from the valve down the bone to the hip
+        hose(q, [at(L - 0.2, 0, s * 0.7), at(L - 1.8, -2.0, s * 2.1), at(L * 0.45, -3.5, s * 2.4), at(0.8, -3.3, s * 2.4), P(-12.6, -0.4, s * 2.4)], 0.28)
+    # two polished pipes clamped along the back of the bottle, from the hip end into the bowl
     for s in (1, -1):
-        y = s * 2.05
-        path = [P(-13.3, 7.0, y), P(-11.6, 11.6, y), P(-8.4, 15.4, y), P(-5.0, 17.0, y), P(-2.4, 16.6, y * 0.85)]
-        line = pipe_(q, path, 0.66, every=3.0, sides=6)
-        pipetip(q, line[0], line[0] - line[1], 1.4, 0.68)
-        collar(q, line[-1], line[-1] - line[-2], 1.05, 0.9, "Copper", 8)
-        for t, k in ((3.0, 1), (L - 2.8, 3)):  # stays down to the bottle's bands
-            block(q, "Detail", path[k], at(t, R - 0.5, s * 1.3), 0.4, 0.35)
-    # the valve: a red hand wheel on a stem under the neck of the bottle
-    c = at(1.0, 3.0)
-    rod(q, "Accent", at(0.8, 1.6), c, 0.45, 8)
-    lathe(q, "Red", c, c + n * 0.55, [(0, 1.1), (0.5, 1.35), (1, 1.1)], 10)
-    bolt(q, c + n * 0.55, n, 0.45)
-    # a ram between hip and knee under the frame
-    ram(q, P(-11.4, -0.8), P(-1.8, 7.2), 0.75)
-    block(q, "Detail", P(-12.6, 1.6), P(-11.2, -0.8), 0.55, 0.9)
-    block(q, "Detail", P(-3.0, 9.6), P(-1.6, 7.0), 0.55, 0.9)
+        y = s * 1.3
+        path = [bone(5.0, 5.0, y), bone(8.0, 5.25, y), bone(11.5, 5.25, y), bone(14.5, 4.9, y), bone(17.0, 4.0, y)]
+        line = pipe_(q, path, 0.55, every=2.6, sides=6)
+        pipetip(q, line[0], line[0] - line[1], 1.1, 0.56)
+    # the valve: a red hand wheel on the hip end of the bottle
+    rod(q, "Accent", at(0.1), at(-0.5), 0.4, 8)
+    lathe(q, "Red", at(-0.8), at(-0.3), [(0, 0.8), (0.5, 1.0), (1, 0.8)], 8)
+    bolt(q, at(-0.8), -u, 0.4)
+    # a thin ram under the bone, from hip to knee
+    ram(q, P(-11.0, 0.5), P(-2.0, 8.2), 0.55)
+    block(q, "Detail", P(-12.2, 1.8), P(-10.8, 0.3), 0.5, 0.8)
+    block(q, "Detail", P(-3.0, 9.8), P(-1.8, 8.0), 0.5, 0.8)
     lathe(q, "Hardware", KNEE - SIDE * 3.0, KNEE + SIDE * 3.0, [(0, 2.0), (1, 2.0)], 12)
-    cheeks(q, KNEE, at(L - 1.0, -0.6), 1.5, 1.0)
 
 
-def dome(q):
-    """The round guard over the knee: a chrome rim, a cobalt cap with a twin stripe, a filler cap on top."""
-    f = along(CENTER, CENTER + UPWARD)
-    side_x = V(UPWARD.z, 0, -UPWARD.x)
+def bowl_at(h, k, a):
+    """A point on the back of the bowl: h out from its mouth, k the size of the ring there, a round the ring."""
+    return BOWL + BOWL_OUT * h + BOWL_WAY * (math.cos(a) * BOWL_LONG * k) + SIDE * (math.sin(a) * BOWL_WIDE * k)
 
-    def ring_(h, r, k=14):
-        return [CENTER + UPWARD * h + side_x * math.cos(TAU * i / k) * r + SIDE * math.sin(TAU * i / k) * r for i in range(k)]
 
-    solid(q, "Primary", [ring_(h, r, 12) for h, r in DOME])
-    solid(q, "Hardware", [ring_(h, r, 14) for h, r in ((-0.9, 3.6), (0.05, 4.3))])
-    solid(q, "Accent", [ring_(h, r, 12) for h, r in ((-0.35, 4.45), (-0.1, 4.95), (0.45, 4.95), (0.75, 4.4))])
-    for y in (-1.0, 1.0):  # twin stripe over the top, along the leg
+def bowl_face(h, a):
+    """A plane lying on the bowl at height h: its x runs round the bowl."""
+    (h0, k0), (h1, k1) = next((p, q_) for p, q_ in zip(BOWL_PROFILE, BOWL_PROFILE[1:]) if p[0] <= h <= q_[0])
+    k = k0 + (k1 - k0) * (h - h0) / (h1 - h0)
+    p = bowl_at(h, k, a)
+    round_ = (bowl_at(h, k, a + 0.05) - bowl_at(h, k, a - 0.05)).normalized()
+    up = (bowl_at(h1, k1, a) - bowl_at(h0, k0, a)).normalized()
+    out = round_.cross(up).normalized()
+    if out.dot(p - BOWL - BOWL_OUT * 1.0) < 0:
+        out = -out
+    return face(p, round_, out.cross(round_), out)
+
+
+def bowl(q):
+    """A shallow open bowl behind the knee, in bolted cobalt petals with louvres and drilled holes."""
+    ring_ = lambda h, k, n=14: [bowl_at(h, k, TAU * i / n) for i in range(n)]
+    solid(q, "Primary", [ring_(h, k) for h, k in BOWL_PROFILE])
+    solid(q, "Hardware", [ring_(h, k) for h, k in ((-0.55, 0.8), (0.05, 0.93))])
+    solid(q, "Accent", [ring_(h, k) for h, k in ((-0.12, 0.98), (0.08, 1.04), (0.45, 1.02), (0.6, 0.96))])
+    for a in (0.78, -0.78, TAU / 2 - 0.78, TAU / 2 + 0.78):  # white bolted seams from the mouth to the back
         rings = []
-        line = [(-math.sqrt(max(r * r - y * y, 0.2)), h) for h, r in DOME[:-1]]
-        line += [(0.0, 4.55)] + [(-x, h) for x, h in reversed(line)]
-        for x, h in line:
-            out = (side_x * x * 0.5 + UPWARD * (h + 0.6)).normalized()
-            p = CENTER + side_x * x + UPWARD * h
-            rings.append([p + SIDE * (y - 0.5) - out * 0.15, p + SIDE * (y + 0.5) - out * 0.15, p + SIDE * (y + 0.5) + out * 0.25, p + SIDE * (y - 0.5) + out * 0.25])
-        solid(q, "Secondary", rings)
-    top = CENTER + UPWARD * 4.45
-    lathe(q, "Accent", top, top + UPWARD * 0.55, [(0, 0.95), (1, 0.8)], 10)
-    lathe(q, "Red", top + UPWARD * 0.5, top + UPWARD * 0.95, [(0, 0.6), (1, 0.45)], 8)
-    for i in range(7):
-        a = TAU * i / 7 + 0.3
-        out = side_x * math.cos(a) + SIDE * math.sin(a)
-        bolt(q, CENTER + UPWARD * 0.15 + out * 4.92, out, 0.32)
-    for s in (1, -1):  # drilled vents in the cap
-        for a in (-0.65, 0.0, 0.65):
-            out = SIDE * s * math.cos(a) + side_x * math.sin(a)
-            p = CENTER + UPWARD * 1.7 + out * 4.02
-            nrm = (out + UPWARD * 0.4).normalized()
-            hole(q, face(p, out.cross(UPWARD), nrm.cross(out.cross(UPWARD)), nrm), 0, 0, 0.0, 0.5)
+        for h, k in BOWL_PROFILE:
+            d = 0.085 / max(k, 0.4)
+            rings.append([bowl_at(h, k - 0.04, a - d), bowl_at(h, k - 0.04, a + d), bowl_at(h + 0.1, k + 0.05, a + d), bowl_at(h + 0.1, k + 0.05, a - d)])
+        solid(q, "Accent", rings)
+        f = bowl_face(1.0, a)
+        bolt(q, f @ V(0, 0, 0.2), f.to_3x3() @ V(0, 0, 1), 0.3, "Detail")
+    for a in (TAU / 4, -TAU / 4):  # louvres on both flanks
+        f = bowl_face(1.45, a)
+        plate(q, "Secondary", f, 3.3, 1.7, 0.26, 0.4)
+        for x in (-0.95, 0.0, 0.95):
+            strip(q, "Hardware", f, x, 0, 0.45, 1.15, 0.24, 0.1)
+    for a in (0.0, TAU / 2):  # drilled holes at both ends
+        for da in (-0.3, 0.3):
+            hole(q, bowl_face(1.4, a + da), 0, 0, 0.05, 0.42)
+    f = face(BOWL + BOWL_OUT * 3.12, BOWL_WAY, SIDE, BOWL_OUT)
+    lathe(q, "Accent", f @ V(0, 0, -0.1), f @ V(0, 0, 0.35), [(0, 1.05), (1, 0.9)], 10)
+    lathe(q, "Hardware", f @ V(0, 0, 0.3), f @ V(0, 0, 0.55), [(0, 0.45), (1, 0.4)], 8)
 
 
 def shin(q):
     drum(q, KNEE, 4.0, 2.7, "Primary", 5)
-    dome(q)
+    bowl(q)
+    block(q, "Detail", KNEE, BOWL - BOWL_WAY * 0.8, 0.8, 1.6)
     A = BOXES
     block(q, "Hardware", KNEE, A.at(0.14, 0.45), 1.7, 1.5)
     A.cover(q, "Hardware", 0.04, 0.98, 0.12, 0.8, -0.8, seg=8)
@@ -149,11 +165,11 @@ def shin(q):
             um = (u0 + u1) / 2
             f = A.flank(um, 0.52, s, 0.1)
             # a white louvred hatch on each flank
-            plate(q, "Secondary", f, 4.3, 2.7, 0.3, 0.45)
+            plate(q, "Secondary", f, 3.9, 2.1, 0.3, 0.4)
             for x in (-0.75, 0.75):
                 m = f @ Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(18), 4, "Z")
-                strip(q, "Hardware", m, 0, 0, 0.6, 1.8, 0.29, 0.08)
-                strip(q, "Accent", m, 0.48, 0, 0.3, 1.9, 0.29, 0.24)
+                strip(q, "Hardware", m, 0, 0, 0.6, 1.4, 0.29, 0.08)
+                strip(q, "Accent", m, 0.48, 0, 0.3, 1.5, 0.29, 0.24)
             for u, k in ((u0 + 0.035, 0.86), (u1 - 0.035, 0.2)):
                 bolt(q, A.at(u, k, s * (A.w(u) + 0.04)), (0, s, 0), 0.34)
     for u in (0.352, 0.677):  # chrome bands in the gaps
@@ -161,12 +177,12 @@ def shin(q):
     for s in (1, -1):
         # polished side pipe along the inside of the boxes
         path = [A.at(0.12, -0.12, s * 1.9), A.at(0.38, -0.18, s * 2.5), A.at(0.62, -0.18, s * 2.6), A.at(0.84, -0.14, s * 2.3)]
-        pipe_(q, path, 0.6, every=2.9, sides=6)
+        pipe_(q, path, 0.6, sides=6)
         collar(q, path[0], path[1] - path[0], 0.95, 0.7, "Copper", 8)
         pipetip(q, path[-1], path[-1] - path[-2], 1.6, 0.62)
-        hose(q, [P(-1.0, 12.0, s * 2.6), P(1.0, 7.4, s * 3.4), P(5.0, 1.0, s * 3.5), P(8.6, -4.6, s * 3.0), P(10.2, -6.0, s * 2.2)])
-    c, e = P(1.2, 7.8), P(7.0, -1.6)
-    coilover(q, c, e, 1.0, 4)
+        hose(q, [P(-0.6, 12.0, s * 2.6), P(1.6, 7.6, s * 3.4), P(5.4, 1.2, s * 3.5), P(8.8, -4.5, s * 3.0), P(10.2, -6.0, s * 2.2)])
+    c, e = P(2.0, 7.8), P(7.4, -1.8)
+    coilover(q, c, e, 0.8, 5)
     cheeks(q, KNEE, c + V(0.0, 0, 0.1), 0.9, 0.7)
     block(q, "Detail", e + V(-0.2, 0, -0.1), A.at(0.72, 0.15), 0.6, 1.25)
 

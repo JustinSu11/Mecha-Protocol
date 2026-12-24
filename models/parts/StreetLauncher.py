@@ -210,9 +210,17 @@ def build():
     for mid in (90, 270):
         g.twin([(3.9, 3.93), (4.2, 4.16), (7.8, 4.41), (8.1, 4.25)], mid, 0.33)
     for mid in (0, 180):
-        for i in range(3):
+        for i in range(3):  # three bars that bridge the slot and lie whole on the shell at both ends
             y = 4.5 + i * 1.15
-            g.skin("Detail", [(y, 4.2 + i * 0.08), (y + 0.5, 4.23 + i * 0.08)], mid - 10, mid + 10, 0.3, 1)
+            g.skin("Detail", [(y, 4.52 + i * 0.08), (y + 0.5, 4.55 + i * 0.08)], mid - 11, mid + 11, 0.3, 2)
+    # under each slot: a black port plate with two chrome hex ports, as on the breech
+    for a in (212, 328):
+        n = E(a)
+        f = face(g.at(a, 6.05, 4.62), V(-n.z, 0, n.x), V(0, 1, 0) + n * 0.07, n - V(0, 0.07, 0))
+        g.drilled(f @ Matrix.Translation((0, 0, -0.2)), box(-1.15, -1.55, 1.15, 1.55, 0.45), [(0, -0.68), (0, 0.68)], 0.46, "Hardware", 0.5)
+        for u in (-0.8, 0.8):
+            for v in (-1.15, 1.15):
+                g.bolt(f @ V(u, v, 0.3), n, 0.22)
     for mid in (45, 135, 225, 315):
         g.bolts(4.7, 4.52, (mid - 26,), 0.3)
         g.bolts(7.4, 4.71, (mid,), 0.3)
@@ -227,8 +235,9 @@ def build():
         k.bent("Detail", [g.at(a, 9.3, 4.85), g.at(a, 9.9, 5.22), g.at(a, 12.9, 6.22)], [0.6] * 3, 0.36, V(-n.z, 0, n.x))
     for a in (0, 180, 225, 315):
         for y, r in ((11.2, 5.48),):
-            spun(k, "Detail", g.at(a, y, r - 0.1), g.at(a, y, r + 0.2), [(0, 0.75), (1, 0.62), (1, 0.48), (0, 0.45), (0, 0.75)], 8)
-            spun(k, "Hardware", g.at(a, y, r - 0.1), g.at(a, y, r + 0.08), [(0, 0.5), (1, 0.5)], 8)
+            c, m = g.at(a, y, r + 0.03), (E(a) - V(0, 0.33, 0)).normalized()  # square to the sloping bell
+            spun(k, "Detail", c - m * 0.15, c + m * 0.24, [(0, 0.75), (1, 0.62), (1, 0.48), (0, 0.45), (0, 0.75)], 8)
+            spun(k, "Hardware", c - m * 0.15, c + m * 0.13, [(0, 0.5), (1, 0.5)], 8)
     g.ring("Detail", [(12.7, 5.3), (12.7, 6.2), (13.0, 6.55), (13.7, 6.55), (13.95, 6.25), (13.95, 5.25), (13.6, 4.95)], 14)
     g.ring("Accent", [(12.35, 5.7), (12.35, 6.32), (12.75, 6.45), (12.75, 5.9)], 14)
     g.bolts(13.9, 5.75, range(45, 360, 90), 0.34, "Hardware", (0, 1, 0))

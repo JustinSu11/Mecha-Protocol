@@ -32,6 +32,7 @@ def thigh(q):
         anline(q, [A(1.0, -0.8, s * 2.4), A(4.0, -1.5, s * 3.0), A(8.6, -1.2, s * 3.1), A(12.0, -0.3, s * 2.6)], 0.3)
 
 
+MAST = V(-1.15, 0, 11.7)  # the top of the mast, behind the top plate
 OUTWARD = V(0.84, 0, 0.543).normalized()
 # Each plate: its upper end, its lower end, its half width.
 PLATES = (((-2.5, 15.4), (1.7, 9.0), 4.3), ((1.0, 10.0), (5.5, 3.0), 4.9), ((4.7, 4.0), (9.1, -2.8), 4.75), ((8.3, -1.8), (12.5, -8.8), 4.1))
@@ -71,12 +72,13 @@ def shin(q):
     # the bare frame from knee to ankle: two dark rails with rungs, a mast up to the top plate
     for s in (1, -1):
         solid(q, "Hardware", [[p + SIDE * (s * 1.25 + y) + V(0.83, 0, 0.55) * k for y, k in box(-0.45, -0.7, 0.45, 0.7, 0.2)] for p in (KNEE, low)])
-        solid(q, "Hardware", [[p + SIDE * (s * 1.25 + y) + V(0.95, 0, 0.3) * k for y, k in box(-0.4, -0.55, 0.4, 0.55, 0.18)] for p in (KNEE + V(0, 0, 1.5), V(0.4, 0, 12.6))])
+        solid(q, "Hardware", [[p + SIDE * (s * 1.25 + y) + V(0.95, 0, 0.3) * k for y, k in box(-0.4, -0.55, 0.4, 0.55, 0.18)] for p in (KNEE + V(0, 0, 1.5), MAST)])
     for t in (0.14, 0.36, 0.58, 0.8, 0.97):
         p = KNEE.lerp(low, t)
         rod(q, "Accent", p - SIDE * 2.1, p + SIDE * 2.1, 0.5, 8)
         collar(q, p, SIDE, 0.85, 0.7, "Detail", 8)
     rod(q, "Accent", V(0.1, -2.1, 10.4), V(0.1, 2.1, 10.4), 0.5, 8)
+    rod(q, "Accent", MAST - SIDE * 1.8, MAST + SIDE * 1.8, 0.45, 8)
 
     for i, (top, end, w) in enumerate(PLATES):
         P = Panel(top, end, w)
@@ -108,8 +110,13 @@ def shin(q):
             if i % 2 == 0:
                 for u in (L * 0.27, L * 0.5, L * 0.73):
                     hole(q, P.face(u, y, 0.45), 0, 0, 0, 0.62)
-            else:
-                louvres(q, P.face(L * 0.5, y, 0.42), w * 0.42, L * 0.5, 3, "Primary")
+            else:  # a cobalt vent field: whole slats over its full width, each with a black slot under it
+                y0, y1 = sorted((s * 1.18, s * (w - 0.45)))
+                P.block(q, "Primary", L * 0.2, L * 0.8, y0, y1, 0.4, 0.62, 0.3, 0.06)
+                for j in range(3):
+                    u = L * 0.2 + L * 0.6 * (j + 0.5) / 3
+                    P.block(q, "Hardware", u + 0.02, u + 0.56, y0 + 0.25, y1 - 0.25, 0.58, 0.72)
+                    P.block(q, "Accent", u - 0.5, u + 0.06, y0 + 0.2, y1 - 0.2, 0.58, 0.92, 0, 0.1)
         # ribs and a hose clip behind, then standoffs to the frame
         for u in (L * 0.22, L * 0.78):
             P.block(q, "Detail", u - 0.35, u + 0.35, -w + 0.3, w - 0.3, -1.2, -0.5)
@@ -117,7 +124,9 @@ def shin(q):
                 bolt(q, P(u, s * (w - 1.1), -1.2), -P.n, 0.34)
         for u in (L * 0.3, L * 0.72):
             at = P(u, 0, -0.8)
-            if at.z > KNEE.z:
+            if at.z > MAST.z:
+                to = MAST  # behind the plate: nothing of the frame may reach through it
+            elif at.z > KNEE.z:
                 to = V(0.3, 0, min(at.z - 0.8, 12.2))
             else:
                 t = min(max((at - KNEE).dot(low - KNEE) / (low - KNEE).length_squared, 0.03), 0.97)
@@ -129,7 +138,7 @@ def shin(q):
     # polished pipes between the frame and the plates, with heat-tinted ends
     for s in (1, -1):
         path = [V(1.0, s * 2.7, 5.6), V(4.4, s * 3.0, 1.6), V(7.4, s * 3.0, -3.0), V(9.4, s * 2.9, -6.2)]
-        pipe_(q, path, 0.62, every=3.2, sides=6)
+        clamps(q, pipe_(q, path, 0.62, every=0, sides=6), 0.62)
         collar(q, path[0], path[1] - path[0], 1.0, 0.8, "Hardware", 8)
         pipetip(q, path[-1], path[-1] - path[-2], 2.6, 0.65, 8)
         rod(q, "Detail", V(1.0, s * 1.2, 5.6), V(1.0, s * 2.8, 5.6), 0.5, 6)

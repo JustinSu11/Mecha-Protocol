@@ -46,7 +46,13 @@ def disc(q, s):
     lathe(q, "Hardware", at(2.35), at(3.2), [(0, 5.5), (1, 5.5)], 20)  # the dark floor behind the face
     lathe(q, "Primary", at(3.15), at(3.75), [(0, 5.15), (0.6, 5.15), (1, 4.8)], 20)
     # the inner face, seen past the other disc: a cobalt centre, a dark spacer ring and bolts
-    lathe(q, "Primary", at(2.0), at(2.34), [(0, 4.7), (1, 4.95)], 16)
+    lathe(q, "Primary", at(2.0), at(2.34), [(0, 5.7), (1, 6.0)], 20)
+    for i in range(8):  # black bolts round the white rim, as outside
+        a = TAU * i / 8 + TAU / 16
+        bolt(q, at(2.52) + V(math.cos(a), 0, math.sin(a)) * 6.42, -o, 0.42, "Hardware")
+    for deg in (205, 240, 275, 310, 345):
+        a = math.radians(deg)
+        hole(q, face(at(2.0) + V(math.cos(a), 0, math.sin(a)) * 4.75, V(-1, 0, 0), V(0, 0, 1), -o), 0, 0, 0, 0.55)
     lathe(q, "Hardware", at(1.75), at(2.05), [(0, 2.9), (1, 3.1)], 14)
     for i in range(6):
         a = TAU * i / 6 + 0.2
@@ -56,7 +62,8 @@ def disc(q, s):
         a = TAU * i / 8 + TAU / 16
         out = V(math.cos(a), 0, math.sin(a))
         bolt(q, at(4.16) + out * 6.0, o, 0.42)
-        hole(q, face(at(3.75) + out * 3.65, V(1, 0, 0), V(0, 0, 1), o), 0, 0, 0, 0.7)
+        if i not in (2, 6):  # no hole where the stripe runs
+            hole(q, face(at(3.75) + out * 3.65, V(1, 0, 0), V(0, 0, 1), o), 0, 0, 0, 0.7)
     for k in (-0.55, 0.55):  # the twin stripe across the disc, leaning like the blade
         d, n = V(0.45, 0, -0.89).normalized(), V(0.89, 0, 0.45).normalized()
         for u0, u1 in ((-4.6, -2.0), (2.0, 4.6)):
@@ -93,16 +100,18 @@ def shin(q):
     for s in (1, -1):
         for i, (t0, t1, y1) in enumerate(((0.06, 0.4, 2.15), (0.35, 0.71, 2.0), (0.66, 1.0, 1.85))):
             segment(q, "Primary", B, t0, t1, s * 0.6, s * y1, 0.5 if i < 2 else 0.0, 0.0, 1.0, 3, 0.35)
+            band(q, "Secondary", B, t0 + 0.06, t1 - 0.02, 0.52, 0.68, s * y1, 0.18, 3)
+            band(q, "Secondary", B, t0 + 0.06, t1 - 0.02, 0.76, 0.9, s * y1, 0.18, 3)
             if i:
-                band(q, "Secondary", B, t0 + 0.06, t1 - 0.02, 0.52, 0.68, s * y1, 0.18, 3)
-                band(q, "Secondary", B, t0 + 0.06, t1 - 0.02, 0.76, 0.9, s * y1, 0.18, 3)
                 for t in (t0 + 0.1, (t0 + t1) / 2, t1 - 0.07):
                     hole(q, B.flank(t, 0.26, s * y1), 0, 0, 0, 0.5)
             for t in (t0 + 0.08, t1 - 0.04):
-                bolt(q, B(t, 0.9 if i == 0 else 0.42, s * y1), SIDE * s, 0.32)
+                bolt(q, B(t, 0.42, s * y1), SIDE * s, 0.32)
+            if not i:
+                hole(q, B.flank(0.27, 0.26, s * y1), 0, 0, 0, 0.5)
         # polished pipe along the outer edge, ending in heat tint
         path = [B(0.2, 1.0, s * 0.9, 0.75), B(0.45, 1.0, s * 0.95, 0.95), B(0.66, 1.0, s * 0.95, 1.0), B(0.8, 1.0, s * 0.95, 0.9)]
-        pipe_(q, path, 0.55, every=2.8, sides=6)
+        clamps(q, pipe_(q, path, 0.55, every=0, sides=6), 0.55)
         pipetip(q, path[-1], B.down(0.82), 2.4, 0.58, 8)
         for t in (0.34, 0.7):
             solid(q, "Detail", [[B(t + dt, 1.0, s * y, h) for y, h in ((0.55, -0.2), (1.35, -0.2), (1.35, 1.2), (0.55, 1.2))] for dt in (-0.02, 0.02)])
@@ -121,7 +130,6 @@ def shin(q):
     # the yoke that carries the ankle
     for s in (1, -1):
         solid(q, "Detail", [[V(x, s * y, z) for x, z in ((10.6, -10.4), (13.2, -10.6), (13.0, -13.0), (11.0, -13.0))] for y in (1.5, 2.4)])
-        bolt(q, V(11.9, s * 2.4, -11.4), SIDE * s, 0.36)
     rod(q, "Accent", B(0.96, 0.5, -2.9), B(0.96, 0.5, 2.9), 0.55, 8)
 
 
@@ -132,7 +140,7 @@ def foot(q):
     lathe(q, "Hardware", A(0.5), A(4.4), [(0, 1.7), (1, 1.15)], 10)
     for u, r in ((2.6, 1.55), (4.2, 1.35)):
         collar(q, A(u), A.d, r, 0.7, "Accent", 10)
-    lathe(q, "Copper", A(4.5), A(5.1), [(0, 0.98), (1, 0.85)], 8)
+    lathe(q, "Copper", A(4.5), A(5.1), [(0, 1.15), (1, 1.07)], 8)
     lathe(q, "Accent", A(5.05), A(A.long), [(0, 0.88), (0.4, 0.62), (1, 0.05)], 8)
     for s in (1, -1):  # two cobalt guards beside the needle, each with a white line
         ring_ = ((0.0, 0.4), (0.9, 2.1), (3.6, 1.5), (5.2, 0.3), (2.6, -1.2), (0.6, -1.1))

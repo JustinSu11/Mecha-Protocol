@@ -210,15 +210,18 @@ def collar(q, c, axis, r, w=0.6, ch="Detail", sides=6):
     q.turned(ch, c - a * w / 2, c + a * w / 2, [(0, r - 0.1), (0.5, r), (1, r - 0.1)], sides)
 
 
-def pipe_(q, pts, r, ch="Accent", sides=8, every=3.0, clamp_ch="Detail", smooth=3):
-    """A polished pipe, clamped every few studs."""
+def pipe_(q, pts, r, ch="Accent", sides=8, every=2.5, clamp_ch="Detail", smooth=3):
+    """A polished pipe with a clamp at even steps along its whole length, also on the bends."""
     path = pipe(q, ch, [Vector(p) for p in pts], r, 6, 2)
-    gone, n = every * 0.5, 0
-    for a, b in zip(path, path[1:]):
-        gone += (b - a).length
-        if every and gone >= every and (path[-1] - b).length > 1.0:
-            gone, n = 0.0, n + 1
-            collar(q, b, b - a, r + 0.2, 0.55, clamp_ch if n % 2 else "Hardware", 6)
+    steps = [(b - a).length for a, b in zip(path, path[1:])]
+    n = max(1, round(sum(steps) / every) - 1)
+    at, k, gone = sum(steps) / (n + 1), 0, 0.0
+    for (a, b), long in zip(zip(path, path[1:]), steps):
+        while k < n and gone + long >= at * (k + 1):
+            p = a.lerp(b, (at * (k + 1) - gone) / long)
+            collar(q, p, b - a, r + 0.22, 0.65, "Hardware" if k % 2 else clamp_ch, 6)
+            k += 1
+        gone += long
     return path
 
 
@@ -264,21 +267,6 @@ def anline(q, pts, r=0.3):
         rod(q, "Accent", e + d * 0.65, e + d * 1.05, r * 1.35, 5)
 
 
-def drum(q, at, half, r, cap="Primary", bolts=4):
-    """A joint drum across the leg: dark body with two chrome lips, a cobalt cover, a chrome hub and flush bolts on both ends."""
-    at = Vector(at)
-    lathe(q, "Hardware", at - SIDE * half, at + SIDE * half, [(0, r * 0.86), (0.1, r), (0.9, r), (1, r * 0.86)], 12)
-    collar(q, at, SIDE, r + 0.08, 0.9, "Accent", 10)
-    for s in (1, -1):
-        e, o = at + SIDE * (s * half), SIDE * s
-        lathe(q, "Accent", e - o * 0.1, e + o * 0.3, [(0, r * 0.82), (1, r * 0.76)], 12)
-        lathe(q, cap, e + o * 0.26, e + o * 0.68, [(0, r * 0.66), (0.6, r * 0.64), (1, r * 0.52)], 12)
-        lathe(q, "Accent", e + o * 0.62, e + o * 0.95, [(0, r * 0.3), (1, r * 0.2)], 6)
-        for i in range(bolts):
-            a = TAU * i / bolts + 0.5
-            bolt(q, e + (o * 0.64) + V(math.cos(a), 0, math.sin(a)) * r * 0.43, o, r * 0.1, "Accent")
-
-
 def ram(q, a, b, r=0.62):
     """A chrome-rodded ram with a V-band on the barrel and an eye at both ends."""
     a, b = Vector(a), Vector(b)
@@ -302,7 +290,7 @@ def drum(q, at, half, r, cap="Primary", bolts=4):
     lathe(q, "Hardware", at - SIDE * half, at + SIDE * half, [(0, r * 0.86), (0.1, r), (0.9, r), (1, r * 0.86)], 12)
     collar(q, at, SIDE, r + 0.1, 0.8, "Accent", 12)
     for s in (1, -1):
-        collar(q, at + SIDE * (s * half * 0.62), SIDE, r + 0.22, 0.55, "Detail", 8)
+        collar(q, at + SIDE * (s * half * 0.62), SIDE, r + 0.22, 0.55, "Detail", 12)
     for s in (1, -1):
         e, o = at + SIDE * (s * half), SIDE * s
         lathe(q, "Accent", e - o * 0.1, e + o * 0.3, [(0, r * 0.82), (1, r * 0.76)], 14)
@@ -314,15 +302,16 @@ def drum(q, at, half, r, cap="Primary", bolts=4):
 
 
 def hip(q):
-    """The round black bearing on the mech: a flange with bolts on the face that looks back, then the drum the thigh turns on."""
-    lathe(q, "Hardware", HIP, HIP + V(1.9, 0, 0), [(0, 2.8), (0.2, 3.3), (0.75, 3.3), (1, 2.5)], 14)
-    lathe(q, "Accent", HIP + V(0.45, 0, 0), HIP + V(1.0, 0, 0), [(0, 3.4), (0.5, 3.6), (1, 3.4)], 14)
-    lathe(q, "Accent", HIP + V(-0.2, 0, 0), HIP + V(0.3, 0, 0), [(0, 2.0), (1, 2.3)], 14)
-    lathe(q, "Primary", HIP + V(-0.4, 0, 0), HIP + V(-0.05, 0, 0), [(0, 1.1), (1, 1.35)], 12)
-    for i in range(5):
-        a = TAU * i / 5 + 0.3
-        bolt(q, HIP + V(0.0, math.cos(a) * 2.6, math.sin(a) * 2.6), (-1, 0, 0), 0.34)
-    drum(q, HIP + V(1.6, 0, 0), 3.2, 2.4)
+    """The round black bearing on the mech: a wide flange with a whole ring of bolts on the face that looks back, and behind it
+    the drum the thigh turns on."""
+    lathe(q, "Hardware", HIP + V(0.25, 0, 0), HIP + V(1.5, 0, 0), [(0, 3.15), (0.2, 3.4), (1, 3.3)], 14)
+    lathe(q, "Accent", HIP + V(0.55, 0, 0), HIP + V(1.1, 0, 0), [(0, 3.45), (0.5, 3.6), (1, 3.45)], 14)
+    lathe(q, "Accent", HIP + V(0.16, 0, 0), HIP + V(0.5, 0, 0), [(0, 1.9), (1, 2.1)], 14)
+    lathe(q, "Primary", HIP + V(0.0, 0, 0), HIP + V(0.3, 0, 0), [(0, 1.1), (1, 1.35)], 12)
+    for i in range(7):
+        a = TAU * i / 7 + 0.3
+        bolt(q, HIP + V(0.3, math.cos(a) * 2.7, math.sin(a) * 2.7), (-1, 0, 0), 0.36)
+    drum(q, HIP + V(2.55, 0, 0), 3.2, 2.1)
 
 
 def cheeks(q, at, to, s_y, w, t=0.45, ch="Detail"):
@@ -355,13 +344,13 @@ def make(name, build_thigh, build_shin, build_foot):
 # ---------------------------------------------------------------- leg 1: a long hood over the knee, side pipes, a plated shin
 
 HOOD = Arc(
-    [(-12.6, 5.4), (-10.2, 11.2), (-5.4, 16.6), (0.6, 19.4), (4.0, 18.6)],
-    [(-9.8, 3.4), (-6.6, 7.8), (-2.8, 12.4), (1.2, 15.6), (3.6, 16.6)],
-    [2.2, 2.9, 3.0, 2.6, 1.5],
+    [(-13.8, 1.8), (-10.45, 8.25), (-5.85, 12.7), (-1.1, 15.75), (2.9, 16.55)],
+    [(-11.6, 0.6), (-8.2, 6.2), (-4.1, 10.4), (0.2, 13.4), (2.8, 14.1)],
+    [2.2, 2.9, 3.0, 2.6, 1.7],
 )
 BLADE = Arc(
-    [(3.4, 18.6), (8.2, 13.8), (11.9, 6.8), (14.2, -0.2), (14.3, -6.0)],
-    [(1.6, 15.0), (4.4, 9.8), (7.2, 4.0), (9.4, -1.6), (10.4, -6.8)],
+    [(2.8, 16.5), (6.5, 11.2), (9.5, 5.1), (12.1, -0.8), (13.3, -6.8)],
+    [(1.8, 13.4), (4.3, 9.3), (6.9, 3.9), (9.4, -1.3), (10.8, -6.6)],
     [1.9, 2.9, 3.0, 2.7, 2.1],
 )
 
@@ -373,47 +362,46 @@ def thigh(q):
     A.cover(q, "Hardware", 0.03, 0.97, 0.05, 0.6, -0.9, seg=8)  # the dark heart under the hood
     # three shells of the hood, each lifted over the next
     for u0, u1 in ((0.02, 0.34), (0.37, 0.68), (0.71, 1.0)):
-        A.cover(q, "Primary", u0, u1, 0.42, 1.0, 0.0, 0.2, 4)
+        A.cover(q, "Primary", u0, u1, 0.22, 1.0, 0.0, 0.12, 4)
         for s in (1, -1):
             A.band(q, "Secondary", u0 + 0.02, u1 - 0.015, s * 0.32, s * 1.05, 0.22, 0.18, 4)
-            A.rib(q, "Accent", u0 + 0.02, u1 - 0.02, 0.42, 0.5, s, 0.22, 0.02)
+            A.rib(q, "Accent", u0 + 0.02, u1 - 0.02, 0.22, 0.32, s, 0.22, 0.02)
             for u in (u0 + 0.035, u1 - 0.04):
                 bolt(q, A.at(u, 0.86, s * (A.w(u) + 0.02)), (0, s, 0), 0.3)
     for s in (1, -1):  # clamp ribs on the dark heart
         for u in (0.2, 0.46, 0.72):
-            A.rib(q, "Detail", u - 0.022, u + 0.022, 0.08, 0.45, s, 0.28, -0.9, 1)
+            A.rib(q, "Detail", u - 0.022, u + 0.022, 0.06, 0.3, s, 0.28, -0.9, 1)
     # seams: a chrome clamp band round the hood with a latch
     for u in (0.355, 0.695):
-        A.cover(q, "Accent", u - 0.022, u + 0.022, 0.32, 1.08, 0.3, 0.0, 1, 0.3)
-        A.band(q, "Hardware", u - 0.012, u + 0.012, -0.7, 0.7, 0.5, 0.45, 1)
+        A.cover(q, "Accent", u - 0.022, u + 0.022, 0.14, 1.03, 0.25, 0.0, 1, 0.3)
+        A.band(q, "Hardware", u - 0.012, u + 0.012, -0.7, 0.7, 0.14, 0.32, 1)
     for s in (1, -1):
         # louvres on the low shell, three drilled holes on the middle one, a white vented hatch near the knee
         for u in (0.1, 0.16, 0.22, 0.28):
-            f = A.flank(u, 0.72, s, 0.06)
-            strip(q, "Hardware", f @ Matrix.Rotation(math.radians(20), 4, "Z"), 0, 0, 0.5, 2.0, 0.0, 0.1)
-            strip(q, "Primary", f @ Matrix.Rotation(math.radians(20), 4, "Z"), 0.38, 0, 0.3, 2.2, 0.0, 0.3)
+            f = A.flank(u, 0.62, s, 0.06)
+            strip(q, "Hardware", f @ Matrix.Rotation(math.radians(20), 4, "Z"), 0, 0, 0.5, 1.7, 0.0, 0.1)
+            strip(q, "Primary", f @ Matrix.Rotation(math.radians(20), 4, "Z"), 0.38, 0, 0.3, 1.8, 0.0, 0.3)
         for u in (0.43, 0.52, 0.61):
-            hole(q, A.flank(u, 0.72, s, 0.0), 0, 0, 0.0, 0.62)
-        f = A.flank(0.82, 0.72, s, 0.02)
-        plate(q, "Secondary", f, 3.6, 1.9, 0.28, 0.45)
+            hole(q, A.flank(u, 0.62, s, 0.0), 0, 0, 0.0, 0.58)
+        f = A.flank(0.82, 0.62, s, 0.02)
+        plate(q, "Secondary", f, 3.4, 1.7, 0.28, 0.45)
         for x in (-0.9, 0.0, 0.9):
             strip(q, "Hardware", f, x, 0, 0.4, 1.2, 0.26, 0.1)
         for x in (-1.45, 1.45):
             bolt(q, f @ V(x, 0.55, 0.26), SIDE * s, 0.22)
         # the side pipe: from a header by the knee down the inside of the hood, V-bands and a heat-tinted tail at the hip
         y = s * 3.3
-        path = [P(-0.2, 11.0, s * 1.6), P(-2.2, 10.0, y), P(-6.0, 6.6, s * 3.6), P(-9.0, 3.6, s * 3.7), P(-10.6, 1.8, s * 3.7)]
-        pipe_(q, path, 0.78, every=2.9)
+        path = [P(-0.2, 11.0, s * 1.6), P(-2.2, 10.0, y), P(-5.2, 7.2, s * 3.6), P(-7.2, 5.4, s * 3.7), P(-8.7, 4.0, s * 3.7)]
+        pipe_(q, path, 0.76)
         collar(q, path[0], path[1] - path[0], 1.3, 0.8, "Copper", 8)
-        pipetip(q, path[-1], path[-1] - path[-2], 2.4, 0.82)
-        vband(q, path[2], path[3] - path[1], 0.86, 0.7, SIDE, 10)
+        pipetip(q, path[-1], path[-1] - path[-2], 1.6, 0.8)
         for i in (1, 3):  # straps that hold the pipe
-            block(q, "Detail", path[i], A.at(0.5 if i == 1 else 0.2, 0.35, s * 1.8), 0.4, 0.3)
-        anline(q, [P(-13.0, -1.6, s * 2.0), P(-9.0, 0.6, s * 2.4), P(-4.0, 5.6, s * 2.5), P(0.0, 9.6, s * 2.0)], 0.3)
+            block(q, "Detail", path[i], A.at(0.5 if i == 1 else 0.3, 0.3, s * 1.8), 0.4, 0.3)
+        anline(q, [P(-13.0, -1.0, s * 2.0), P(-9.0, 1.6, s * 2.4), P(-4.0, 6.4, s * 2.5), P(0.0, 9.8, s * 2.0)], 0.3)
     # a coil-over under the bone, from the hip to the knee
-    coilover(q, P(-10.6, 0.2), P(-2.4, 7.8), 1.15, 5)
-    block(q, "Detail", P(-12.6, 1.6), P(-10.4, 0.0), 0.6, 1.0)
-    block(q, "Detail", P(-3.6, 9.8), P(-2.1, 7.6), 0.6, 1.0)
+    coilover(q, P(-10.4, 1.2), P(-2.4, 8.2), 0.9, 6)
+    block(q, "Detail", P(-11.8, 2.2), P(-10.2, 1.0), 0.6, 0.9)
+    block(q, "Detail", P(-3.4, 9.8), P(-2.1, 8.0), 0.6, 0.9)
     # the thigh's end of the knee, hidden in the shin's drum
     lathe(q, "Hardware", KNEE - SIDE * 3.0, KNEE + SIDE * 3.0, [(0, 2.0), (1, 2.0)], 12)
     cheeks(q, KNEE, A.at(0.86, 0.3), 1.4, 1.2)
@@ -421,7 +409,7 @@ def thigh(q):
 
 def shin(q):
     A = BLADE
-    drum(q, KNEE, 4.1, 2.7, "Primary", 5)
+    drum(q, KNEE, 4.1, 2.4, "Primary", 5)
     block(q, "Hardware", KNEE, A.at(0.16, 0.5), 1.6, 1.4)
     A.cover(q, "Hardware", 0.02, 0.98, 0.06, 0.66, -0.85, seg=8)
     for s in (1, -1):
@@ -429,33 +417,33 @@ def shin(q):
             A.rib(q, "Detail", u - 0.018, u + 0.018, 0.08, 0.38, s, 0.28, -0.85, 1)
     cuts = ((0.0, 0.23), (0.255, 0.49), (0.515, 0.75), (0.775, 0.97))
     for n, (u0, u1) in enumerate(cuts):
-        A.cover(q, "Secondary" if n == 2 else "Primary", u0, u1, 0.34, 1.0, 0.0, 0.3, 3)
+        A.cover(q, "Secondary" if n == 2 else "Primary", u0, u1, 0.2, 1.0, 0.0, 0.14, 3)
         for s in (1, -1):
             A.band(q, "Primary" if n == 2 else "Secondary", u0 + 0.015, u1 - 0.012, s * 0.32, s * 1.05, 0.33, 0.18, 3)
-            A.rib(q, "Accent", u0 + 0.012, u1 - 0.012, 0.34, 0.43, s, 0.22, 0.04)
+            A.rib(q, "Accent", u0 + 0.012, u1 - 0.012, 0.2, 0.3, s, 0.22, 0.04)
             bolt(q, A.at(u0 + 0.03, 0.86, s * (A.w(u0 + 0.03) + 0.02)), (0, s, 0), 0.3)
     for u in (0.243, 0.503, 0.763):
-        A.cover(q, "Accent", u - 0.018, u + 0.018, 0.22, 0.9, 0.2, 0.0, 1, 0.3)
+        A.cover(q, "Accent", u - 0.018, u + 0.018, 0.12, 0.9, 0.2, 0.0, 1, 0.3)
     for s in (1, -1):
         for u in (0.075, 0.16):
-            hole(q, A.flank(u, 0.68, s, 0.1), 0, 0, 0.0, 0.62)
+            hole(q, A.flank(u, 0.6, s, 0.1), 0, 0, 0.0, 0.58)
         for u in (0.305, 0.37, 0.435):
-            f = A.flank(u, 0.7, s, 0.1) @ Matrix.Rotation(math.radians(20), 4, "Z")
-            strip(q, "Hardware", f, 0, 0, 0.55, 2.3, 0.0, 0.1)
-            strip(q, "Accent", f, 0.4, 0, 0.26, 2.4, 0.0, 0.26)
+            f = A.flank(u, 0.6, s, 0.1) @ Matrix.Rotation(math.radians(20), 4, "Z")
+            strip(q, "Hardware", f, 0, 0, 0.55, 1.8, 0.0, 0.1)
+            strip(q, "Accent", f, 0.4, 0, 0.26, 1.9, 0.0, 0.26)
         for u in (0.575, 0.665):
-            hole(q, A.flank(u, 0.68, s, 0.1), 0, 0, 0.0, 0.66)
-        f = A.flank(0.86, 0.68, s, 0.14)
-        plate(q, "Secondary", f, 3.4, 1.9, 0.28, 0.45)
+            hole(q, A.flank(u, 0.6, s, 0.1), 0, 0, 0.0, 0.6)
+        f = A.flank(0.86, 0.6, s, 0.14)
+        plate(q, "Secondary", f, 3.2, 1.7, 0.28, 0.45)
         for x in (-0.75, 0.15, 1.05):
             strip(q, "Hardware", f, x, 0, 0.4, 1.3, 0.26, 0.1)
         # braided hose along the inside
-        anline(q, [P(1.0, 11.0, s * 2.2), P(3.4, 7.4, s * 3.0), P(6.4, 2.0, s * 3.3), P(8.8, -3.4, s * 3.0), P(10.0, -5.8, s * 2.2)], 0.32)
+        anline(q, [P(1.4, 11.2, s * 2.2), P(3.8, 7.6, s * 3.0), P(6.7, 2.2, s * 3.3), P(9.0, -3.3, s * 3.0), P(10.0, -5.8, s * 2.2)], 0.32)
         for u in (0.42, 0.72):
             block(q, "Detail", A.at(u, 0.0, s * 2.9), A.at(u, 0.55, s * 2.0), 0.45, 0.35)
     # the coil-over across the inside of the bend
-    a, c = P(0.9, 8.6), P(8.1, -3.0)
-    coilover(q, a, c, 1.1, 6)
+    a, c = P(2.4, 8.1), P(8.3, -3.2)
+    coilover(q, a, c, 0.85, 7)
     cheeks(q, KNEE, a + V(-0.2, 0, -0.3), 1.0, 0.7)
     block(q, "Detail", c + V(-0.3, 0, -0.2), A.at(0.83, 0.3), 0.7, 1.0)
 
@@ -480,7 +468,7 @@ def foot(q):
     for s in (1, -1):  # cobalt blades on the sides with a white line
         solid(q, "Primary", [[ab(d, h, s * y) for d, h in ((0.6, 1.0), (1.6, 2.2), (5.0, 1.7), (7.8, 0.4), (3.2, -1.5), (1.0, -1.3))] for y in (1.75, 2.4)])
         solid(q, "Secondary", [[ab(d, h, s * y) for d, h in ((2.0, 0.45), (2.0, 1.15), (5.2, 0.8), (5.2, 0.3))] for y in (2.35, 2.62)])
-        for d, h in ((1.8, -0.55), (3.3, -0.65)):
+        for d, h in ((3.1, -0.55), (4.5, -0.45)):
             bolt(q, ab(d, h, s * 2.42), SIDE * s, 0.3)
     solid(q, "Primary", [[ab(d, h, y) for d, h in ((0.8, 1.6), (1.4, 2.5), (4.6, 1.95), (6.4, 0.95), (4.4, 1.0))] for y in (-0.9, 0.9)])
     for y in (-0.42, 0.42):

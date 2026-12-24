@@ -118,19 +118,21 @@ def build():
         g.collar("Detail", at(0.7), d, 0.72, 0.55)
         g.drum("Secondary", at(1.7), at(L - 1.0), [(0, 0.56), (0.06, 0.7), (0.94, 0.7), (1, 0.56)], 14)
         if abs(i) < 2:
-            for k in (2.3, L - 1.75):
+            for k in (4.6, L - 1.75):
                 g.drum("Primary", at(k - 0.5), at(k + 0.5), [(0, 0.9), (1, 0.9)], 14)
         else:  # the outer cells sit in two clamps on the bars: cobalt shell, dark core, a white collar before and behind
-            for y, wide in ((-18.3, 1.0), (-14.2, 0.85)):
+            for y, inner in ((-18.3, 1.0), (-14.2, 0.8)):  # the rear one is narrow toward its neighbour
                 k = (y - a.y) / d.y
                 m = along(at(k), at(k + 1))
-                side = Vector((abs(d.y), -d.x * (1 if d.y < 0 else -1), 0))
-                for ch, w, h, u, v, cut in (("Hardware", wide - 0.12, 1.02, -0.62, 0.62, 0.35), ("Primary", wide, 1.2, -0.42, 0.42, 0.45)):
-                    g.k.loft(ch, FLAT, [[tuple(at(k + j) + side * p + Vector(Z) * q) for p, q in box(-w, -h, w, h, cut)] for j in (u, v)])
+                side = Vector((-d.y, d.x, 0))  # square to the cell
+                for ch, w, h, u, v, cut in (("Hardware", 0.88, 1.02, -0.62, 0.62, 0.35), ("Primary", 1.0, 1.2, -0.42, 0.42, 0.45)):
+                    near = min(w, inner - (1.0 - w))
+                    lo, hi = (-near, w) if side.x * i > 0 else (-w, near)
+                    g.k.loft(ch, FLAT, [[tuple(at(k + j) + side * p + Vector(Z) * q) for p, q in box(lo, -h, hi, h, cut)] for j in (u, v)])
                 for j in (-0.82, 0.82):
                     g.drum("Secondary", at(k + j - 0.24), at(k + j + 0.24), [(0, 0.9), (1, 0.9)], 14)
                 out = side if side.x * i > 0 else -side
-                g.hole(along(at(k), at(k) + out), 0, 0, wide, 0.27)
+                g.hole(along(at(k), at(k) + out), 0, 0, 1.0, 0.27)
         g.collar("Detail", at((L + 0.9) / 2), d, 0.86, 0.45)
         g.drum("Detail", at(L - 1.1), at(L - 0.45), [(0, 0.84), (0.5, 0.84), (1, 0.55)], 10)
         g.rod("Hardware", at(L - 0.5), at(L - 0.2), 0.45, 8)
@@ -143,7 +145,15 @@ def build():
             for i in range(-2, 3):
                 x = i * (0.68 + 1.46 * (-11.6 - y) / 11.3)
                 g.stud(g.top(s, x, y, 1.4), 0, 0, 0.0, 0.34)
-    # a hose from the palm over each bar to the middle finger, above and below
+    # the back wall of the palm: a striped cobalt plate above and below the cells, with the port that feeds the middle finger
     for s in (1, -1):
-        g.hose([(0, -10.6, s * 3.6), (0, -12.6, s * 3.2), (0, -15.6, s * 2.2), (0, -18.3, s * 1.5), (0, -20.4, s * 0.7)], 0.3, "Hardware", 2.4)
+        f = g.end(-1, 0, -11.9, s * 2.45)
+        g.plate("Primary", f, 4.0, 1.9, 0.32, 0.5)
+        for u in (-1.02, -0.68, 0.68, 1.02):
+            g.k.slab("Secondary", f @ Matrix.Translation((u + (0.04 if u > 0 else -0.04), 0, 0.28)), box(-0.12, -0.9, 0.12, 0.9), 0.14, 0.02)
+        for u in (-1.6, 1.6):
+            for v in (-0.56, 0.56):
+                g.stud(f, u, v, 0.3, 0.24)
+        g.drum("Detail", (0, -12.1, s * 2.45), (0, -12.75, s * 2.45), [(0, 0.62), (0.6, 0.62), (1, 0.45)], 10)
+        g.hose([(0, -12.6, s * 2.45), (0, -13.4, s * 2.45), (0, -15.6, s * 2.2), (0, -18.3, s * 2.05), (0, -19.8, s * 1.4), (0, -20.4, s * 0.7)], 0.3, "Hardware", 2.4)
     return g.b
