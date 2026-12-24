@@ -31,7 +31,6 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `CannonGround` | Its shell lands on the ground. New | 3 s | 1 |
 | `Railgun` | A railgun fires, every 6 seconds | 2.5 s | 1 |
 | `MachineGun` | One shot. Each gun fires every 0.15 seconds, and many guns fire at once | 0.4 s | 4 |
-| `MachineGunTail` | The echo after the last shot of a burst. New: the game starts it 0.2 seconds after that shot | 1.5 s | 1 |
 | `Scattergun` | Eight pellets at once, every 1.2 seconds, at close range | 1 s | 1 |
 | `Flak` | A gun against flyers fires, every 0.6 seconds | 0.7 s | 1 |
 | `Launcher` | A splash launcher fires a shell, every 2 seconds | 1 s | 1 |
