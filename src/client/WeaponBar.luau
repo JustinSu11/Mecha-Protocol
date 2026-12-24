@@ -1,8 +1,8 @@
 --!strict
 -- Weapon switching, as in Robocraft: one round picture for each kind of weapon the mech carries, from the Fight frames
 -- in docs/screens/robocraft. The picked kind has an orange ring and fires; the others have a white one. Keys 1 to 9
--- pick a kind, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while the mech is
--- armed and carries two kinds or more, since one kind leaves nothing to pick.
+-- pick a kind, 0 the tenth, the D-pad goes left and right, and a tap or click on a picture picks it. Shown only while
+-- the mech is armed and carries two kinds or more, since one kind leaves nothing to pick.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,6 +29,8 @@ local KEYS = {
 	Enum.KeyCode.Seven,
 	Enum.KeyCode.Eight,
 	Enum.KeyCode.Nine,
+	-- The tenth kind, as in most games. An eleventh has no key.
+	Enum.KeyCode.Zero,
 }
 -- In pixels, as in the design: the circle on a PC and on a phone held sideways, how wide a kind is with its name, the
 -- room below the circle for the name, the ring, the plate with the key, and how far the row sits from the edge.
@@ -255,10 +257,13 @@ function WeaponBar.start()
 			-- It has the width of the design, also over a narrower picture.
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
+			-- The name can be wider than its narrow picture, so at the right it moves in to stay on the screen.
+			local over = math.ceil(math.max(0, (at - 0.5) * wide + usual / 2 - (#kinds * wide + right)))
+			made.name.Position = UDim2.new(0.5, -over, 1, 0)
 			made.name.TextSize = if small then 11 else 13
 			made.name.TextColor3 = if picked then Ui.colors.scrap else Ui.colors.bone
 			local key = table.find(all, kind) or at
-			made.badge.Text = tostring(key)
+			made.badge.Text = tostring(key % 10)
 			-- A controller steps through the kinds, so no button picks one by itself.
 			made.badge.Visible = not small and key <= #KEYS and KeyNames.onKeys()
 		end
