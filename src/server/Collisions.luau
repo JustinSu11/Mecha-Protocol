@@ -9,6 +9,7 @@ local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local Contact = require(script.Parent.Contact)
 local MechHealth = require(script.Parent.MechHealth)
+local RamSpeed = require(script.Parent.RamSpeed)
 
 local Collisions = {}
 
@@ -38,34 +39,41 @@ RunService.PreSimulation:Connect(function()
 				velocity = root.AssemblyLinearVelocity,
 				spin = root.AssemblyAngularVelocity,
 			}
+			RamSpeed.record(mech, root.CFrame, os.clock())
 		end
 	end
 end)
 
+-- How a mech moved before the hit, no faster than the server saw it.
+local function motionOf(mech: Model): Motion
+	local motion = before[mech]
+	local velocity, spin = RamSpeed.limit(mech, motion.velocity, motion.spin)
+	return { position = motion.position, velocity = velocity, spin = spin }
+end
+
 -- How fast a mech was moving along `direction` at the point where it was hit. Far out on a spinning mech that is
 -- faster than near its middle.
-local function approach(mech: Model, at: Vector3, direction: Vector3): number
-	local motion = before[mech]
+local function approach(motion: Motion, at: Vector3, direction: Vector3): number
 	local velocity = motion.velocity + motion.spin:Cross(at - motion.position)
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
 end
 
 -- The share of collision damage a mech takes.
-local function shareTaken(mech: Model): number
+local function shareTaken(mech: Model, motion: Motion): number
 	local root = mech.PrimaryPart
 	local share = if MechHealth.hasPassive(mech, "Crumple zone") then Passives.CRUMPLE_SHARE else 1
 	if root and MechHealth.hasPassive(mech, "Brace") then
-		share *= Passives.brace(before[mech].velocity:Dot(root.CFrame.LookVector))
+		share *= Passives.brace(motion.velocity:Dot(root.CFrame.LookVector))
 	end
 	return share
 end
 
 -- The share of collision damage a mech deals.
-local function shareDealt(mech: Model): number
+local function shareDealt(mech: Model, motion: Motion): number
 	local share = if MechHealth.hasPassive(mech, "Crush") then Passives.CRUSH_SHARE else 1
 	local own = mech:GetAttribute(if MechDrive.isSkating(mech) then "SkateSpeed" else "Speed")
 	if typeof(own) == "number" and MechHealth.hasPassive(mech, "Ramjet") then
-		local velocity = before[mech].velocity
+		local velocity = motion.velocity
 		share *= Passives.ramjet(Vector3.new(velocity.X, 0, velocity.Z).Magnitude, own)
 	end
 	return share
@@ -128,6 +136,7 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	local hits: { Clash } = {}
 	local hardest, spot = 0, block.Position
 	local now = os.clock()
+	local motion, otherMotion = motionOf(mech), motionOf(otherMech)
 	-- Mechs that grind touch many times a second, so what just traded is dropped before it is worked out.
 	local found = Contact.pairs(MechHealth.boxes(block), MechHealth.boxes(other), function(index, otherIndex)
 		return justTraded(mech, index, otherMech, otherIndex, now)
@@ -141,13 +150,13 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 		local damage, otherDamage = Damage.clash(
 			part,
 			otherPart,
-			approach(mech, pair.at, toward),
-			approach(otherMech, pair.at, -toward),
-			shareDealt(mech),
-			shareDealt(otherMech)
+			approach(motion, pair.at, toward),
+			approach(otherMotion, pair.at, -toward),
+			shareDealt(mech, motion),
+			shareDealt(otherMech, otherMotion)
 		)
-		damage *= shareTaken(mech)
-		otherDamage *= shareTaken(otherMech)
+		damage *= shareTaken(mech, motion)
+		otherDamage *= shareTaken(otherMech, otherMotion)
 		if math.max(damage, otherDamage) > hardest then
 			hardest, spot = math.max(damage, otherDamage), pair.at
 		end
@@ -181,6 +190,7 @@ function Collisions.add(mech: Model)
 	lastHit[mech] = {}
 	mech.Destroying:Once(function()
 		before[mech], lastHit[mech] = nil, nil
+		RamSpeed.forget(mech)
 		for _, hits in lastHit do
 			hits[mech] = nil
 		end

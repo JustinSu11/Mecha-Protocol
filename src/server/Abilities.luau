@@ -78,7 +78,6 @@ end
 
 local function blink(mech: Model, way: Vector3)
 	-- The server moves it, so the guard against cheating starts over from the new place.
-	MoveGuard.pause(mech)
 	mech:PivotTo(mech:GetPivot() + way)
 	MoveGuard.watch(mech)
 end
