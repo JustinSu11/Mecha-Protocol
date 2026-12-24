@@ -18,17 +18,12 @@ local COLOR = Color3.fromRGB(128, 204, 217)
 -- Faint, so the sky stays clear. The ribs between the panels show where the dome is.
 local PANEL_CLEAR, RIB_CLEAR = 0.95, 0.7
 
-<<<<<<< HEAD
 type Field = { middle: CFrame, radius: number, height: number }
 
 local arena: Field? = nil
 -- Nothing on a map without a yard.
 local hangar: Field? = nil
-=======
-local middle: CFrame? = nil
-local radius = 0
 local built: Model? = nil
->>>>>>> feat/flying-bots
 
 local function add(dome: Model, name: string, size: Vector3, frame: CFrame): Part
 	local part = Instance.new("Part")
@@ -54,7 +49,7 @@ local function addRib(dome: Model, from: Vector3, to: Vector3)
 	rib.CanQuery = false
 end
 
-local function raise(yard: Model, field: Field)
+local function raise(yard: Model, field: Field): Model
 	local center, radius, height = field.middle, field.radius, field.height
 	local dome = Instance.new("Model")
 	dome.Name = "Dome"
@@ -82,10 +77,10 @@ local function raise(yard: Model, field: Field)
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
-	built = dome
+	return dome
 end
 
--- The forcefield, once it is built. Bots leave it out when they look for the ground.
+-- The forcefield over the arena, once it is built. Bots leave it out when they look for the ground.
 function Dome.model(): Model?
 	return built
 end
@@ -104,7 +99,7 @@ function Dome.build(yard: Model)
 	yard:SetAttribute("Middle", center.Position)
 	local field = { middle = center, radius = apothem + INTO_WALL, height = DomeShape.ARENA }
 	arena = field
-	raise(yard, field)
+	built = raise(yard, field)
 end
 
 -- Covers the hangar's yard, if the map has one. It closes where the weapons stop working (Practice.luau).
