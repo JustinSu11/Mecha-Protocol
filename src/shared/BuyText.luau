@@ -45,11 +45,26 @@ end
 
 -- What a crate's card says it costs, and whether that is a price. `canBuy` is false where Roblox restricts paid random
 -- items, and nothing while Roblox hasn't answered. Those players never see a price, because the shop would refuse them.
-function BuyText.crate(scrap: number?, robux: number?, canBuy: boolean?): (string, boolean)
+-- A crate that sells both ways says both, so a player who doesn't pay sees what it costs in Scrap. The two hex colors
+-- are for that case, where one color for the whole line can't say that only the Scrap is too little.
+function BuyText.crate(
+	scrap: number?,
+	robux: number?,
+	canBuy: boolean?,
+	scrapHex: string?,
+	robuxHex: string?
+): (string, boolean)
 	if canBuy == nil then
 		return "CHECKING", false
 	elseif not canBuy then
 		return "NOT FOR SALE", false
+	elseif scrap and robux then
+		-- The word is small so both fit on a phone's card.
+		local first = `{UiText.number(scrap)} <font size="11">SCRAP</font>`
+		local second = `{BuyText.ROBUX} {UiText.number(robux)}`
+		first = if scrapHex then UiText.colored(first, scrapHex) else first
+		second = if robuxHex then UiText.colored(second, robuxHex) else second
+		return `{first}  {second}`, true
 	elseif robux then
 		return `{UiText.number(robux)} ROBUX`, true
 	elseif scrap then

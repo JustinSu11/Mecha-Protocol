@@ -432,11 +432,18 @@ function CrateScreen.start()
 			card.tag.BackgroundColor3 = Ui.colors.rust
 			local offer = Products.offers("Crate", crateId)[1]
 			local robux = offer and RobuxPrices.get(offer.product)
-			local price, isPrice = BuyText.crate(crate.price, robux, if isChecking then nil else canBuy)
+			local canPay = not crate.price or Ui.scrap() >= crate.price
+			local price, isPrice = BuyText.crate(
+				crate.price,
+				robux,
+				if isChecking then nil else canBuy,
+				(if canPay then Ui.colors.scrap else Ui.colors.short):ToHex(),
+				Ui.colors.bone:ToHex()
+			)
 			Ui.setPrice(
 				card,
 				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
-				robux ~= nil or not crate.price or not canBuy or Ui.scrap() >= crate.price
+				canPay or not canBuy
 			)
 		end
 		menu.close.Text = if isHome then "CLOSE" else "BACK"

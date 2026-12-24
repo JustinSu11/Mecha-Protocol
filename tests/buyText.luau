@@ -30,4 +30,12 @@ assert(BuyText.crate(nil, 29, true) == "29 ROBUX" and BuyText.crate(1600, nil, t
 assert(BuyText.crate(nil, nil, true) == "COMING SOON")
 -- While Roblox hasn't answered yet, it is neither for sale nor refused.
 assert(BuyText.crate(1600, 29, nil) == "CHECKING", "A player still being checked is told the crate isn't for sale")
+-- A crate sold both ways shows both prices, as in the approved picture: 1,600 Scrap for a Rustbox and its Robux price.
+local both = string.gsub(BuyText.crate(1600, 9, true), "<[^>]*>", "")
+assert(both == `1,600 SCRAP  {BuyText.ROBUX} 9`, `A Rustbox's card says "{both}"`)
+assert(BuyText.crate(1600, 9, false) == "NOT FOR SALE", "A restricted player sees a price")
+-- Too little Scrap colors the Scrap price and leaves the Robux price alone.
+local short = BuyText.crate(19200, 19, true, "ff0000", "ffffff")
+assert(string.find(short, '<font color="#ff0000">19,200', 1, true), "The Scrap price isn't marked as too high")
+assert(string.find(short, `<font color="#ffffff">{BuyText.ROBUX} 19`, 1, true), "The Robux price is marked too")
 print("ok: buy buttons show the right price and saving")
