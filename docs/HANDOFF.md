@@ -65,8 +65,6 @@ Justin on 2026-12-24: "Actually tell dannys agent to do all the sounds, dont giv
 
 **1. Justin's answer to your first seven, on 2026-12-24.** "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." And at 09:37 UTC: "When I said names I meant the part name like cannon vs railgun". So he picked neither A nor B. All 24 files passed our check (start, length, clipping), so only the direction changes. Our first request asked for a plasma cannon and never said which guns shoot bullets. That was our mistake.
 
-**An earlier version of this request asked for 17 more sounds, such as `CannonPlasma` and `MachineGunEnergy`. Please don't make them.** We had read "names" as the name of each gun.
-
 The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-energy) says which is which. A player should hear it with their eyes closed. How you get there is up to you. This is our suggestion:
 
 - **Bullets, shells and rockets,** which is every gun but the railgun: gunpowder and steel. A dry crack, then the mechanism and brass. No hum, no zap, nothing electric.
@@ -83,11 +81,12 @@ The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-e
 - "Robocraft sounds would work too", as something to learn from next to Armored Core. Listen to [Robocraft's heavy plasma](https://www.youtube.com/watch?v=xQIC307wyCM), [every weapon of Armored Core 6](https://www.youtube.com/watch?v=VqdD0zY-KL0) and [a mech that blows up in it](https://www.youtube.com/watch?v=WdcZfCgfmMI&t=122s). Copy the feel, never the audio.
 - He hears every sound before it goes into the game.
 
-**3. What to make.** The list has all 120 sounds with 136 files: when each one plays, how long it is and how many takes it needs. It also has the rules for the files. The order is Claude's choice:
+**3. What to make.** The list has all 125 sounds with 143 files: when each one plays, how long it is and how many takes it needs. It also has the rules for the files. The order is Claude's choice:
 
-1. `Cannon`, `CannonHit`, `MachineGun`, `MachineGunTail` and `Hit` as bullets and shells, `Railgun` and `RailgunHit` as energy, and `Explode`, in two versions each. Keep what already fits: from your description, `Railgun` and `Explode` could stay, and the cannons need new ones.
-2. After Justin's verdict on those, in the direction he liked: the other weapons and hits, then movement.
-3. Everything else, one group of the list at a time.
+1. **Done and with Justin:** your 26 files from #1272, all of which passed our check. They are on a page with a blind test, next to the references. His picks and misses come here.
+2. **Now, you don't have to wait for his picks:** the sounds that tell a player what to do next, in two versions each. First `LowPower`, `MissileLock`, `PartBreak` and `Kill`. Then five new ones: `HitSelf`, `PartLost`, `EnergyEmpty`, `BoostEmpty` and `AbilityReady`. A review of the whole game found that a player can't hear any of those five moments. From #1245 on, the game lowers all other sounds of the fight by 6 dB while the first beat of `LowPower` plays.
+3. **After his verdict,** in the direction he liked: the other weapons and hits, then movement.
+4. Everything else, one group of the list at a time.
 
 This splits well between subagents: one sound each, and you listen to all of them together at the end. They have to sound like one game.
 
