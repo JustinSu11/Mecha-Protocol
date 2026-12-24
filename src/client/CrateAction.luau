@@ -1032,18 +1032,19 @@ local function build(
 			stomp(frame, 16)
 		end)
 		local settles = moved(early(share(0, 3.2, since)))
-		-- Close enough that the part fills a good share of the picture. It starts on the part and pulls back.
+		-- Close enough that the part fills almost half the width of the picture. It starts on the part and pulls back.
 		local pulls = moved(early(share(0, 0.45, since)))
 		local eye = at(
-			((-36 + 34 * broad) - 22 * (1 - pulls)) * outer,
-			(74 + 12 * (1 - pulls)) * tall,
-			(62 + 20 * pulls + 7 * settles) * tall
+			((-36 + 18 * broad) - 14 * (1 - pulls)) * outer,
+			(80 + 8 * (1 - pulls)) * tall,
+			(62 + (20 - 10 * broad) * pulls + 7 * settles) * tall
 		)
 		local raises = heaves(since - 0.15, 6.5, 4)
 		pose(
 			frame,
 			sway(3 + 6 * swing(settled, 7.5, 3.4), -2 * swing(settled, 6.5, 3), outer * 2.5 * swing(settled, 6, 3), now),
-			at(-outer * 230, (60 + 130 * raises) * tall, 130),
+			-- Sideways to the camera and only a little up, so the light falls on its long side.
+			at(-outer * 230, (60 + 75 * raises) * tall, 75),
 			0,
 			now
 		)
@@ -1051,8 +1052,8 @@ local function build(
 		glowAt(tip, eye, 9, 0.6)
 		local gun = held.block.Position
 		local toEye = (eye - gun).Unit
-		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1)
-		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 1)
+		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
+		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 1.7)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
 		lamp(5, at(40, 112 * tall, -40), FIRE, 6)
 		lamp(6, at(-46, 100 * tall, -40), FIRE, 3)
@@ -1061,7 +1062,7 @@ local function build(
 			sound("LevelUp", 2)
 			sound("AlertRare", 2)
 		end)
-		view(eye, at((-34 + 26 * broad * pulls) * outer, (94 + 4 * (1 - pulls)) * tall, 0), 62, 3 * outer)
+		view(eye, at((-34 + 10 * broad * pulls) * outer, (94 + 4 * (1 - pulls)) * tall, 0), 62, 3 * outer)
 		-- The words slam in.
 		local shown = since - 0.28
 		once("title", shown >= 0, function()

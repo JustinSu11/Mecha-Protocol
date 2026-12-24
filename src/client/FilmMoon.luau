@@ -187,9 +187,11 @@ function FilmMoon.new(
 			fireTurns[index] = random:NextNumber(0, math.pi * 2)
 		end
 	end
-	local jets: { FilmKit.Flip } = {}
+	-- Each jet comes out of a fire of its own, or it would float in front of the moon.
+	local jets: { FilmKit.Flip }, roots: { FilmKit.Flip } = {}, {}
 	for index in JETS do
 		jets[index] = FilmKit.flip(folder, { FilmPictures.jet }, 4, 2.6)
+		roots[index] = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
 	end
 	local crater = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
 	local heart = FilmKit.card(folder, FilmPictures.glow, hex("FFF2D8"), 4)
@@ -296,8 +298,17 @@ function FilmMoon.new(
 			local out = turned(0, 0, math.rad(jet.turn)) * CF(0, jet.far * radius, 0)
 			local at = CF(hole.X * radius * 0.6, hole.Y * radius * 0.6, 0) * out
 			local high = jet.high * radius
+			local front = FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at
+			local root = radius * 0.3 * early(share(0, 0.25, runs))
+			roots[index].set(
+				front * CF(0, high * 0.02, 12) * turned(0, 0, index * 1.7),
+				math.max(root, 1),
+				math.max(root, 1),
+				0.08 + 0.2 * runs,
+				if isWhole and runs > 0 then 0 else 1
+			)
 			jets[index].set(
-				FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at * CF(0, high * 0.4, 0),
+				front * CF(0, high * 0.4, 0),
 				high,
 				high,
 				-- Only while the flame still hangs on the crack.
