@@ -1,9 +1,11 @@
 --!strict
 -- The three short tips for a player who has never saved a mech: pick a part, put it on, save. The builder shows one at
 -- a time and marks what to press.
+local BuildEdit = require("./BuildEdit")
 local BuildRules = require("./BuildRules")
 local Inventory = require("./Inventory")
 local MechLayout = require("./MechLayout")
+local Parts = require("./Parts")
 
 local FirstBuild = {}
 
@@ -25,6 +27,8 @@ export type View = {
 	isFlying: boolean,
 	-- Whether a part waits for the second tap on a phone.
 	isWaiting: boolean,
+	-- Whether their first new weapon glows in its place, so one click or tap anywhere puts it on.
+	isReady: boolean,
 	-- What the connected controller calls its buttons for the list, for choosing in it and for placing a part.
 	pad: { parts: string, choose: string, place: string },
 }
@@ -65,6 +69,17 @@ function FirstBuild.tip(view: View): Tip
 		local text = pick(input, "Press Q to see your parts", "Tap PARTS", `Press {pad.parts} to see your parts`)
 		return { step = 1, text = text, mark = "Parts" }
 	end
+	if view.isReady then
+		return {
+			step = 2,
+			text = pick(
+				input,
+				"Click to put it on the glowing spot",
+				"Tap to put it on the glowing spot",
+				`Press {pad.place} to put it on the glowing spot`
+			),
+		}
+	end
 	local tap = if view.isWaiting then "Tap the same spot again to add it" else "Tap your mech where it should go"
 	return {
 		step = 2,
@@ -99,6 +114,53 @@ function FirstBuild.part(entries: { Inventory.Entry }): Inventory.Entry?
 		end
 	end
 	return free
+end
+
+-- Where the first new weapon goes by itself: the free spot closest to the mirror image of a gun the mech has, so a
+-- cannon on the right shoulder gets its partner on the left one. Nothing for any other kind of part, and nothing if the
+-- mech couldn't fight with it anywhere.
+function FirstBuild.spot(build: BuildRules.Build, id: string, owned: { [string]: number }): BuildEdit.Snap?
+	if Parts.list[id].kind ~= "Weapon" then
+		return nil
+	end
+	local spots = MechLayout.place(build)
+	local across: MechLayout.Vec? = nil
+	for index, placed in build do
+		if Parts.list[placed.id].kind == "Weapon" then
+			local at = spots[index].position
+			across = { x = -at.x, y = at.y, z = at.z }
+			break
+		end
+	end
+	if not across then
+		return nil
+	end
+	local best: BuildEdit.Snap?, least = nil, math.huge
+	local each, taken = MechLayout.cells(build)
+	for _, cells in each do
+		for _, held in cells do
+			for face in BuildRules.FACES do
+				local out = MechLayout.faceOut(face)
+				local cell = { x = held.x + out.x, y = held.y + out.y, z = held.z + out.z }
+				if taken[MechLayout.cellKey(cell)] then
+					continue
+				end
+				local at = { cell = cell, face = face }
+				local step = BuildEdit.plan(build, spots, id, at, 0, false, owned)[1]
+				local x, y, z =
+					step.spot.position.x - across.x, step.spot.position.y - across.y, step.spot.position.z - across.z
+				local away = x * x + y * y + z * z
+				-- A gun has to look forward from there.
+				if away < least and not step.blocked and step.spot.back.z > 0.9 then
+					local with = BuildEdit.add(build, id, at, step.turn)
+					if #MechLayout.problems(with) == 0 and #BuildRules.problems(with, owned) == 0 then
+						best, least = at, away
+					end
+				end
+			end
+		end
+	end
+	return best
 end
 
 return FirstBuild
