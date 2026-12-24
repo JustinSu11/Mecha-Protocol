@@ -1,6 +1,6 @@
 # The hangar bay for mechs of 33 cubes
 
-Justin chose on 2026-12-24 that a mech may be 33 cubes (330 studs) in every direction, like [Robocraft's garage bay](https://robocraft.fandom.com/wiki/Garage), up from 12. The arena for it is planned separately. This page is about the hangar. **Nothing here is in the game yet:** one bay gets tested in a local copy first, and Justin sees the finished look before the other 31.
+Justin chose on 2026-12-24 that a mech may be 33 cubes (330 studs) in every direction, like [Robocraft's garage bay](https://robocraft.fandom.com/wiki/Garage), up from 12. The arena for it is planned separately. This page is about the hangar. **Nothing here is in the game yet.** Justin approved the finished look for all 32 bays on 2026-12-24. They get built and measured in a local copy first, and go into the game together with the new arena.
 
 ![A typical mech and the biggest one in the same bay](giant-bay.jpg)
 
@@ -43,6 +43,28 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 [dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall and the airlock around it, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock to the lift.
 
+## Practice arenas
+
+The way into a practice arena goes straight out between two docks, through a doorway in the outer wall that is as wide and as high as the one to the lift. Today it lies beside a dock and goes around two corners, which a 330-stud mech can't do. Behind it lies a room of 1,500 by 1,284 studs with walls of 440 and no roof, so it is as bright as outside. All of this is Claude's choice, and [giant_practice.luau](../../models/map/giant_practice.luau) builds it in plain parts.
+
+- They lie behind bays 3, 8, 11, 15, 20, 25, 28 and 31, each between that bay and the next, close to where they were.
+- The way in runs 20 studs beside the line between the two bays, towards the next one, because the lift of the first dock stands closer to it. The two docks beside it have no shelves and no small props on that side, and the hall no piers there. Modeled pieces have to leave the same gap: 360 studs wide, from the lane to the wall.
+- Nobody shoots out, although the way in is straight: a shot ends at the edge of the arena ([Practice](../../src/server/Practice.luau)).
+- **The doorway can be seen from the lane** 480 studs ahead next to docks with mechs of 120 studs, and 320 studs ahead between two of the biggest mechs. The rule of 150 free studs beside a doorway is for the present ring.
+- [A test](../../tests/giantPractice.luau) takes the biggest mech from the lane into the arena.
+
+## All 32 bays
+
+[giant_ring.luau](../../models/map/giant_ring.luau) builds every bay, dock and practice arena with the scripts above, and then [giant_outside.luau](../../models/map/giant_outside.luau) moves what is in the way of the larger ring. All of this is Claude's choice:
+
+- **On the roof:** the fence, the power works and the watch towers go up by 216 studs. A roof over the airlocks closes the gap that the arena could look into from high ground.
+- **The foundry** goes behind the new wall, seven of its 15 buildings behind a practice arena. It grows to 1.8 times its size, or the taller hangar would hide its chimneys.
+- **The elevator** stands in front of the pier between bays 1 and 2, and the spectators' gallery in front of the one between bays 32 and 1. Both open towards the lane, and their stops in the Travel menu go with them.
+- **The first spawn** moves beside the lane at bay 1.
+- The old ground under the halls and practice arenas gets cleared.
+
+[A test](../../tests/giantRing.luau) builds all of it and walks the biggest mech around the lane.
+
 ## References
 
 | Taken from | What for |
@@ -53,8 +75,8 @@ The door comes down in four leaves of 88 studs that hang behind one another, bec
 
 ## Still open
 
-- **Practice entrances:** eight bays have a door to a practice arena behind the dock. The practice arenas have to move outward, and a way 360 studs wide has to fit beside the dock.
+- **The ground of the practice arenas:** they are plain rooms so far. The design doc wants them to be small copies of the arena, which is being rebuilt.
 - **Duos and trios:** two or three of the biggest mechs don't fit side by side on one platform. Only the Solo ring exists so far.
 - **Triangles:** the dock has about 76,000 without its lift, its two shelves and clamps included. With the walkways it had 395,000. What 32 of them cost in a full hangar isn't measured.
-- **Speed:** 32 of the biggest mechs are not measured.
+- **Speed:** 32 bays with 32 of the biggest mechs are not measured.
 - **The picture above** still shows the walkways, from before Justin asked for the lift.

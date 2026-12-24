@@ -4,7 +4,7 @@
 -- Run it in Studio after the upload: `require(dock)(dockModel, meshes, ids, plan, options)`. `meshes` is dock_meshes.luau,
 -- `ids` has the asset ID of each mesh as in models/assets.json, such as ["DockSpine.Primary"], and `plan` is
 -- ReplicatedStorage.Shared.DockPlan. `options.side` is -1 for a dock whose pilot station is on its other side, and
--- `options.racks` is false where a practice entrance needs the room.
+-- `options.practice` is "Left" or "Right" where the way into a practice arena needs the room of the shelves on that side.
 --
 -- The parts the code looks for keep their names: Rig, MechSpot, BuilderControls.BuildHere, PilotSpawn, 20 Tick.Clamp,
 -- PilotRig.Umbilical and PilotRig.Emitter. Everything it takes away goes to ServerStorage.HangarLeftovers. Running it
@@ -100,7 +100,7 @@ return function(dock, meshes, ids, plan, options)
 		end
 	end
 	local reserve = bay and bay:FindFirstChild("Reserve")
-	if reserve and options.racks ~= false then
+	if reserve then
 		reserve.Name = `{bay.Name} Reserve`
 		reserve.Parent = leftovers
 	end
@@ -169,8 +169,10 @@ return function(dock, meshes, ids, plan, options)
 		behind(part)
 	end
 	piece("DockFloor", frame)
-	-- On the other side of the way out than the lift, clear of the floor number.
-	piece("DockProps", frame, CFrame.new(-212, 0, -186))
+	-- On the other side of the way out than the lift, clear of the floor number. They'd stand in the way into a practice arena.
+	if options.practice ~= "Left" then
+		piece("DockProps", frame, CFrame.new(-212, 0, -186))
+	end
 	local solids = group("Solids")
 	for _, s in { -1, 1 } do
 		behind(solid(solids, V(s * 40, 192, 198), V(20, 384, 22), "Column"))
@@ -287,15 +289,18 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		-- TextScaled stops at 100 pixels, so 2 for each stud lets a number fill a board of 50 studs.
-		gui.PixelsPerStud = if size.X > 30 then 2 else 40
+		-- Text stops at 100 pixels, and TextScaled leaves room around it. So the bay's number gets a size of its own: 60
+		-- studs, with digits about 42 high.
+		local big = size.X > 30
+		gui.PixelsPerStud = if big then 100 / 60 else 40
 		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
 		label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
-		label.TextScaled = true
+		label.TextScaled = not big
+		label.TextSize = 100
 		label.TextColor3 = color
 		label.Text = text
 		label.Parent = gui
@@ -330,35 +335,36 @@ return function(dock, meshes, ids, plan, options)
 		end
 	end
 
-	if options.racks ~= false then
-		for _, s in { -1, 1 } do
-			local rack = group("Rack")
-			local by = CFrame.new(s * 325, 0, 250)
-			piece("DockRack", rack, by)
-			solid(rack, V(s * 325, 63, 250), V(140, 126, 70), "Shelves")
-			for index = 0, 3 do
-				local name = SHELVED[(index + (if s == 1 then 2 else 0)) % #SHELVED + 1]
-				local model = ReplicatedStorage.PartModels:FindFirstChild(name)
-				if model then
-					local copy = model:Clone()
-					copy:SetAttribute("DockPiece", true)
-					copy:ScaleTo(1.3)
-					local turn = CFrame.Angles(0, if name == "SiegeRailgun" then math.pi / 2 else 0.3, 0)
-					local shelf = CFrame.new(-31 + 62 * (index % 2), if index < 2 then 12.4 else 50.4, -6)
-					copy:PivotTo(ground * by * shelf * turn)
-					-- Stands on its shelf, whatever its own middle is.
-					local box, size = copy:GetBoundingBox()
-					local low = ground:PointToObjectSpace(box.Position).Y - size.Y / 2
-					copy:PivotTo(copy:GetPivot() + V(0, shelf.Y - low, 0))
-					for _, item in copy:GetDescendants() do
-						if item:IsA("BasePart") then
-							item.Anchored = true
-							item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
-							item:SetAttribute("Surface", "own")
-						end
+	for beside, s in { Left = -1, Right = 1 } do
+		if beside == options.practice then
+			continue
+		end
+		local rack = group("Rack")
+		local by = CFrame.new(s * 325, 0, 250)
+		piece("DockRack", rack, by)
+		solid(rack, V(s * 325, 63, 250), V(140, 126, 70), "Shelves")
+		for index = 0, 3 do
+			local name = SHELVED[(index + (if s == 1 then 2 else 0)) % #SHELVED + 1]
+			local model = ReplicatedStorage.PartModels:FindFirstChild(name)
+			if model then
+				local copy = model:Clone()
+				copy:SetAttribute("DockPiece", true)
+				copy:ScaleTo(1.3)
+				local turn = CFrame.Angles(0, if name == "SiegeRailgun" then math.pi / 2 else 0.3, 0)
+				local shelf = CFrame.new(-31 + 62 * (index % 2), if index < 2 then 12.4 else 50.4, -6)
+				copy:PivotTo(ground * by * shelf * turn)
+				-- Stands on its shelf, whatever its own middle is.
+				local box, size = copy:GetBoundingBox()
+				local low = ground:PointToObjectSpace(box.Position).Y - size.Y / 2
+				copy:PivotTo(copy:GetPivot() + V(0, shelf.Y - low, 0))
+				for _, item in copy:GetDescendants() do
+					if item:IsA("BasePart") then
+						item.Anchored = true
+						item.CanCollide, item.CanTouch, item.CanQuery = false, false, false
+						item:SetAttribute("Surface", "own")
 					end
-					copy.Parent = rack
 				end
+				copy.Parent = rack
 			end
 		end
 	end

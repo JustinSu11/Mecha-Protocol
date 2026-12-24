@@ -2,15 +2,15 @@
 -- The way from the hangar ring into a practice arena, corner by corner. The straight line goes through walls.
 local PracticeRoute = {}
 
--- All in studs. The middle of the ring's walkway is this much closer to the middle of the map than an arena's middle.
-local TO_RING = 1343
--- The corners from the walkway into the arena, along the arena's own X and Z. Its front faces the middle of the map.
--- Danny's agent measured these in Solo.
-local CORNERS = { { 238, -1140 }, { 238, -705 }, { -162, -705 }, { -162, -285 } }
+-- All in studs. The middle of the ring's lane is this much closer to the middle of the map than an arena's middle.
+local TO_RING = 1523
+-- The corners from the lane into the arena, along the arena's own X and Z. Its front faces the middle of the map. The way in is
+-- straight, between two docks. models/map/giant_practice.luau builds it.
+local CORNERS = { { 0, -800 }, { 0, -330 } }
 -- The walkway is round, so the way along it has a corner every so many degrees.
 local BEND = math.rad(3)
--- Docks are next to the first hallway, which ends this far in front of an arena's middle.
-local DOCKS_END = -765
+-- The docks end this far in front of an arena's middle.
+local DOCKS_END = -798
 -- A corner this close counts as reached. Someone farther off the way than `STRAYED` is led back to it first.
 local REACHED, STRAYED = 50, 60
 
