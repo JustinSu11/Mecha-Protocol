@@ -27,6 +27,8 @@ local LEAST_SCRAP = 20
 -- off before it rises or sinks. It stays this far under its ceiling.
 local CRUISE_LOW, CRUISE_HIGH, CRUISE_SLACK = 100, 140, 10
 local HEADROOM = 200
+-- Its feet are at least this far over the ground ahead by the time it gets there.
+local CLEAR = 20
 
 -- `roll` goes from 0 to 1, so the bots in one match differ a little.
 function BotBrain.skill(roll: number): Skill
@@ -78,6 +80,12 @@ end
 function BotBrain.fly(over: number, cruise: number, room: number): (boolean, boolean)
 	local goal = math.min(cruise, over + room - HEADROOM)
 	return over < goal - CRUISE_SLACK, over > goal + CRUISE_SLACK
+end
+
+-- Whether a bot in the air has to rise on the spot first, because it would fly into the ground ahead. `over` is how high its
+-- feet are over that, `lift` and `speed` how fast it rises and flies, and `away` how far ahead it can count on.
+function BotBrain.risesFirst(over: number, lift: number, speed: number, away: number): boolean
+	return (CLEAR - over) / lift > away / speed
 end
 
 -- Where to walk, as shares of full speed: toward the target, and sideways around it. `side` is 1 or -1.
