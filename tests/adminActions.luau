@@ -45,6 +45,12 @@ assert(ok({ action = "announce", text = "Patch test in 5 minutes", everywhere = 
 assert(not ok({ action = "announce", text = "Hi" }), "where it goes is missing")
 assert(ok({ action = "god", target = JUSTIN, on = true }))
 assert(not ok({ action = "god", target = JUSTIN, on = "yes" }))
+-- The test of moving between servers: out to a new one, back, and load the arena.
+for _, step in { "out", "back", "arena" } do
+	assert(ok({ action = "move", step = step }), step)
+end
+assert(not ok({ action = "move", step = "there" }), "a step that doesn't exist")
+assert(not ok({ action = "move" }), "which step is missing")
 assert(ok({ action = "shutdown" }) and ok({ action = "refill" }) and ok({ action = "newPlayer" }))
 assert(not ok({ action = "deleteEverything" }))
 assert(AdminActions.read("give") == nil and AdminActions.read(nil) == nil)
