@@ -131,6 +131,9 @@ local function watch(state: Instance)
 		table.insert(modules, `{slot.Name} {short(slot:GetPivot().Position)}`)
 	end
 	save(`match{mine}-layout`, table.concat(modules, "\n"))
+	local began = os.clock()
+	save(`match{mine}-fine`, table.concat(ArenaWays.dump(workspace.SoloYard, 20), "\n"))
+	print(`BotWatch: fine ground of match {mine} written in {math.round(os.clock() - began)} s`)
 	local names: { [Model]: string } = {}
 	local rows, second, saved = {}, 0, false
 	while state:GetAttribute("Phase") == "Fight" do

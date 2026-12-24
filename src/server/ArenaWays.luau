@@ -53,8 +53,8 @@ local function rays(items: { Instance }): RaycastParams
 end
 
 -- The highest thing in a square around a place, or nothing.
-local function top(at: Vector3, params: RaycastParams): RaycastResult?
-	local box = Vector3.new(CELL, 1, CELL)
+local function top(at: Vector3, params: RaycastParams, cell: number?): RaycastResult?
+	local box = Vector3.new(cell or CELL, 1, cell or CELL)
 	for height = SKY, DEEPEST, -ONE_CAST do
 		local down = Vector3.yAxis * -math.min(ONE_CAST, height - DEEPEST)
 		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, down, params)
@@ -66,8 +66,8 @@ local function top(at: Vector3, params: RaycastParams): RaycastResult?
 end
 
 -- The lowest underside in a square around a place. What stands in the ground has it below the ground.
-local function underside(at: Vector3, params: RaycastParams): RaycastResult?
-	local box = Vector3.new(CELL, 1, CELL)
+local function underside(at: Vector3, params: RaycastParams, cell: number?): RaycastResult?
+	local box = Vector3.new(cell or CELL, 1, cell or CELL)
 	for height = ROOTS, SKY, ONE_CAST do
 		local up = Vector3.yAxis * math.min(ONE_CAST, SKY - height)
 		local hit = workspace:Blockcast(CFrame.new(at + Vector3.yAxis * height), box, up, params)
@@ -148,6 +148,48 @@ function ArenaWays.survey(yard: Model)
 			grids = found
 		end
 	end)
+end
+
+-- Only for a test in a local copy: the ground in squares of `cell` studs. For each, the top of the ground and of what
+-- stands on it, and how much room is under that. "x" is no ground, and "-" is nothing on it.
+function ArenaWays.dump(yard: Model, cell: number): { string }
+	local arena, ground = yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
+	local apothem = yard:GetAttribute("ArenaApothem")
+	assert(arena and ground and typeof(apothem) == "number", "The yard needs Arena, Foundations and ArenaApothem")
+	local all, only = rays({ arena, ground, workspace.Terrain }), rays({ ground, workspace.Terrain })
+	local wrecks = rays({ arena })
+	local mark = arena:GetAttribute("Middle")
+	local middle = if typeof(mark) == "Vector3" then mark else yard:GetPivot().Position
+	local steps = math.ceil(apothem * 2 / cell)
+	local x, z = middle.X - steps * cell / 2, middle.Z - steps * cell / 2
+	local lines = { `{steps} {cell} {x} {z} {middle.Y} {apothem}` }
+	local started = os.clock()
+	for row = 0, steps - 1 do
+		local cells = table.create(steps, "x")
+		for column = 0, steps - 1 do
+			if os.clock() - started > 0.01 then
+				RunService.Heartbeat:Wait()
+				started = os.clock()
+			end
+			local at = Vector3.new(x + (column + 0.5) * cell, middle.Y, z + (row + 0.5) * cell)
+			if Vector3.new(at.X - middle.X, 0, at.Z - middle.Z).Magnitude > apothem then
+				continue
+			end
+			local hit = top(at, all, cell)
+			if hit and hit.Instance:IsDescendantOf(arena) then
+				local below = top(at, only, cell)
+				local roof = underside(at, wrecks, cell)
+				if below then
+					local low = if roof then math.round(roof.Position.Y) else "-"
+					cells[column + 1] = `{math.round(below.Position.Y)}/{math.round(hit.Position.Y)}/{low}`
+				end
+			elseif hit then
+				cells[column + 1] = tostring(math.round(hit.Position.Y))
+			end
+		end
+		table.insert(lines, table.concat(cells, ","))
+	end
+	return lines
 end
 
 function ArenaWays.forget(mech: Model)
