@@ -159,6 +159,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Players can back out until the hangar door shuts. After that, everyone inside is in the match.
+- The door takes 2 seconds to shut. In the code, who goes up is settled as it starts to close, so a mech or pilot that gets in during those seconds goes back to the dock instead of riding down (Claude's choice).
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 
