@@ -18,7 +18,7 @@ local SHIMMER, WAVER, WAVE_TIME = 0.91, 0.03, 2
 local STEP = 0.1
 -- A model is many meshes behind each other, so a leg shows much more than a body block that is as see-through. The fainter a
 -- mech gets, the closer the pieces of a model come to this share of what shows of a block.
-local PIECE = 0.4
+local PIECE = 0.15
 
 -- A mech that is cloaked or still fading back. `items` is everything in it that can be see-through, and `shown` is how
 -- see-through it is now. `seen` is from how many studs others see a shimmer, set only by a cloaking part and kept until
