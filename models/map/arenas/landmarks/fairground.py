@@ -1,13 +1,16 @@
 """The Great Tree: one ancient tree over the crossing of the roads, with a crown like an umbrella in autumn leaves, and a fair
 under it that a mech walked through. It follows the dragon blood trees of Socotra, whose branches fork again and again into a
-flat, dense crown: https://en.wikipedia.org/wiki/Dracaena_cinnabari"""
+flat, dense crown: https://en.wikipedia.org/wiki/Dracaena_cinnabari
+Its bark has the strongly interlacing ridges of a tree that grew fast on good soil:
+https://www.purdue.edu/fnr/extension/stories-in-the-bark-patterns-and-growth"""
 
 import math
 
 import bmesh
 import numpy as np
+from scipy import ndimage as nd
 
-from nature import Landmark, Rock
+from nature import Landmark, Rock, smoothstep
 from small import *
 from draw import METER, round_rail
 
@@ -25,6 +28,7 @@ KINDS = {
 
 STRANDS = [(math.radians(a), thick) for a, thick in ((6, 23), (58, 20), (112, 22), (160, 24), (212, 21), (258, 19), (312, 23))]
 TWIST = 1.25  # how far the trunk turns up to its fork
+DEEP, HIGH = 0.74, 0.16  # how deep in a furrow the bark is dark, and up to where it is bleached
 
 
 def round_(a, far, z):
@@ -60,9 +64,66 @@ def branch(w, points, sides=7):
     raw(w, "bark", out, faces)
 
 
+def furrows(r, limbs):
+    """Bark on a field made of limbs, each a list of (x, y, z, radius): furrows run along every limb, split and meet again.
+    Returns how deep in a furrow each point of the field is, from 0 to 1."""
+    near = np.nonzero(np.abs(r.d) < 16)
+    p = np.stack([r.x[near], r.y[near], r.z[near]], 1)
+    best = np.full(len(p), 1e6, np.float32)
+    at = np.zeros((len(p), 3), np.float32)  # beside the limb twice, and along it
+    for k, points in enumerate(limbs):
+        points = np.array(points, np.float32)
+        side, far = np.array((1.0, 0.0, 0.0), np.float32), 97.0 * k
+        for a, b in zip(points, points[1:]):
+            along = b[:3] - a[:3]
+            long = float(np.linalg.norm(along))
+            along /= long
+            side = side - along * side.dot(along)
+            side /= np.linalg.norm(side)
+            q = p - a[:3]
+            t = np.clip(q @ along, 0, long)
+            off = q - t[:, None] * along
+            d = np.linalg.norm(off, axis=1) - (a[3] + (b[3] - a[3]) * t / long)
+            new = d < best
+            best[new] = d[new]
+            at[new] = np.stack([off @ side, off @ np.cross(along, side), far + t], 1)[new]
+            far += long
+    x, y, z = at.T
+    net = np.abs(r.noise(x / 9 + 9, y / 9, z / 80) - 0.5)
+    depth = 1 - smoothstep(0.0, 0.24, net)
+    out = np.zeros_like(r.d)
+    out[near] = depth
+    r.d[near] += 5.4 * (depth - 0.45)
+    r.d = nd.gaussian_filter(r.d, 0.9)  # without this the grid shows as steps in the furrows
+    return nd.gaussian_filter(out, 0.9)
+
+
+def parted(points, faces, level):
+    """Cuts every triangle where the last column of `points` passes `level`, so that two tones meet in a clean line."""
+    above = points[:, -1] > level
+    many = above[faces].sum(1)
+    cut = faces[(many == 1) | (many == 2)]
+    alone = np.where(above[cut].sum(1) == 1, above[cut].argmax(1), (~above[cut]).argmax(1))
+    a, b, c = (cut[np.arange(len(cut)), (alone + k) % 3] for k in range(3))
+    edges, new = np.unique(np.sort(np.concatenate([np.stack([a, b], 1), np.stack([a, c], 1)]), 1), axis=0, return_inverse=True)
+    one, two = points[edges[:, 0]], points[edges[:, 1]]
+    t = (level - one[:, -1:]) / (two[:, -1:] - one[:, -1:])
+    p, q = np.split(new.ravel() + len(points), 2)
+    whole = faces[(many == 0) | (many == 3)]
+    return np.concatenate([points, one + (two - one) * t]), np.concatenate(
+        [whole, np.stack([a, p, q], 1), np.stack([p, b, c], 1), np.stack([p, c, q], 1)]
+    )
+
+
 def trunk(w):
     """Seven stems wound around each other: below they run out as roots, above they part as the mighty limbs."""
-    r = Rock((-215, -215, -48), (215, 215, 268), 2.6, seed=31)
+    r = Rock((-215, -215, -48), (215, 215, 268), 1.8, seed=31)
+    limbs = []
+
+    def limb(points, soft):
+        limbs.append(points)
+        r.limb(points, soft)
+
     r.limb([(0, 0, -48, 36), (0, 0, 40, 25), (0, 0, 120, 18)], 8)
     for k, (a, thick) in enumerate(STRANDS):
         stem = [(far, z, t) for far, z, t in ((34, -48, 1.05), (27, 0, 1.0), (23, 45, 0.9), (23, 95, 0.88), (31, 135, 0.86))]
@@ -74,7 +135,7 @@ def trunk(w):
             (*round_(top + 0.06, 92 * reach, 212 + lift), thick * 0.6),
             (*round_(top + 0.16, 132 * reach, 240 + lift), thick * 0.42),
         ]
-        r.limb(pts, 5)
+        limb(pts, 5)
     # Two roots arch high enough that a mech of 40 studs walks under them.
     for a, turned in ((math.radians(150), 0.2), (math.radians(312), -0.16)):
         foot = round_(a + turned, 138, 0)
@@ -87,7 +148,7 @@ def trunk(w):
             (*foot[:2], low + 6, 13),
             (*round_(a + turned * 1.4, 150, low - 18), 9),
         ]
-        r.limb(pts, 9)
+        limb(pts, 9)
     # The others crawl over the ground and dive into it.
     for a, far, turned in ((12, 175, 0.3), (66, 135, -0.25), (108, 160, 0.2), (205, 182, -0.3), (248, 130, 0.34), (357, 120, -0.4)):
         a = math.radians(a)
@@ -95,20 +156,19 @@ def trunk(w):
         for t, high, thick in ((0.34, 20, 15), (0.55, 6, 11), (0.76, 8, 8.5), (1.0, -9, 5)):
             x, y, _ = round_(a + turned * math.sin(t * 5), far * t, 0)
             pts.append((x, y, w.ground(x, y) + high, thick))
-        r.limb(pts, 10)
+        limb(pts, 10)
     r.warp(46, 6)
-    smooth = r.d.copy()
-    r.joints(19, 8.5)
-    r.veins(34, 0.05, 6.0, 0.14)
-    r.wear(((34, 2.6), (11, 1.1)))
-    r.d = np.minimum(r.d, smooth + 4.5)  # the grooves never cut a root through
-    w.stone(r, "bark", 24500, 14.0)
-    # Deep in its folds the bark is dark, and its ridges are bleached in long upright streaks.
+    r.wear(((34, 2.6),))
+    depth = furrows(r, limbs)
+    w.stone(r, "bark", 42000, 14.0)
+    # Deep in its furrows the bark is dark, and its ridges are bleached.
     v, f, dark, edge, crust = w.stones["bark"].pop()
-    deep = dark[f].mean(1) < 0.84
-    x, y, z = v[f].mean(1).T
-    around = np.arctan2(y, x) - TWIST * np.clip(z, 0, 135) / 135
-    streak = r.noise(around * 7.0, np.hypot(x, y) / 60, z / 90) > 0.56
+    each = np.column_stack([v, dark, edge, crust, nd.map_coordinates(depth, ((v - r.low) / r.step).T, order=1, mode="nearest")])
+    for level in (DEEP, HIGH):
+        each, f = parted(each, f, level)
+    v, dark, edge, crust, inside = each[:, :3], *each[:, 3:].T
+    inside = inside[f].mean(1)
+    deep, streak = inside > DEEP, inside < HIGH
     # Wood has no sharp edges, also not where one tone meets the next.
     across = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     normals = np.zeros_like(v)
