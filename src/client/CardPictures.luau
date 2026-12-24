@@ -20,12 +20,16 @@ function CardPictures.create(
 	read: () -> (number?, number?)
 ): (ids: { string }) -> ()
 	local drawn: { [string]: boolean } = {}
-	local round = 0
-	return function(ids: { string })
-		round += 1
-		local this = round
-		task.spawn(function()
-			while this == round do
+	local ids: { string } = {}
+	local loop: thread? = nil
+	return function(listed: { string })
+		ids = listed
+		-- One loop draws them all, so a list that grows each frame doesn't draw twice as many in one.
+		if loop and coroutine.status(loop) ~= "dead" then
+			return
+		end
+		loop = task.spawn(function()
+			while true do
 				local columns, line = read()
 				if not columns or not line then
 					return

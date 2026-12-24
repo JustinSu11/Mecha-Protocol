@@ -15,6 +15,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
+local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -553,7 +554,7 @@ function InventoryScreen.start()
 		return count
 	end
 
-	local drawCards = CardPictures.create(shelf, function(id)
+	local drawPictures = CardPictures.create(shelf, function(id)
 		cards[id].draw()
 	end, function(id)
 		return cards[id].isWaiting()
@@ -565,8 +566,37 @@ function InventoryScreen.start()
 		return latest.columns, latest.card.h + latest.gap
 	end)
 
-	local function refreshList()
-		local ids = Inventory.stock(owned, kind)
+	-- The parts in the list, in its order.
+	local ids: { string } = {}
+	local refreshList: () -> ()
+	-- Returns whether the card had to be made.
+	local function showCard(id: string, at: number): boolean
+		local old = cards[id]
+		local card = old or PartCard.create(shelf, id)
+		if not old then
+			card.resize(latest ~= nil and latest.small)
+			card.button.Activated:Connect(function()
+				-- Tapping it again puts it away, where the panel covers the cards.
+				picked = if picked == id and latest and latest.upright then nil else id
+				message = ""
+				refreshList()
+			end)
+			cards[id] = card
+		end
+		card.button.LayoutOrder = at
+		card.button.Visible = true
+		card.setCount(UiText.number(owned[id]))
+		card.pick(id == picked)
+		return old == nil
+	end
+	local fillCards = CardFill.create(showCard, function()
+		return menu.isShown() and tab == "Parts"
+	end, function(count: number)
+		drawPictures(table.move(ids, 1, count, 1, {}))
+	end)
+
+	refreshList = function()
+		ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
 			picked = nil
 		end
@@ -592,29 +622,18 @@ function InventoryScreen.start()
 		local listed: { [string]: boolean } = {}
 		for at, id in ids do
 			listed[id] = true
+			-- Those that are there already keep to the order while the rest come.
 			local card = cards[id]
-			if not card then
-				card = PartCard.create(shelf, id)
-				card.resize(latest ~= nil and latest.small)
-				card.button.Activated:Connect(function()
-					-- Tapping it again puts it away, where the panel covers the cards.
-					picked = if picked == id and latest and latest.upright then nil else id
-					message = ""
-					refreshList()
-				end)
-				cards[id] = card
+			if card then
+				card.button.LayoutOrder = at
 			end
-			card.button.LayoutOrder = at
-			card.button.Visible = true
-			card.setCount(UiText.number(owned[id]))
-			card.pick(id == pick)
 		end
 		for id, card in cards do
 			if not listed[id] then
 				card.button.Visible = false
 			end
 		end
-		drawCards(ids)
+		fillCards(ids)
 	end
 
 	local function refresh()

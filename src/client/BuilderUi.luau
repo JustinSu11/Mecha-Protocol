@@ -880,6 +880,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		for at, entry in entries do
 			ids[at] = entry.id
 			isShown[entry.id] = true
+			-- Those that are there already keep to the order while the rest come.
+			local card = cards[entry.id]
+			if card then
+				card.button.LayoutOrder = at
+			end
 		end
 		for id, card in cards do
 			if not isShown[id] then
