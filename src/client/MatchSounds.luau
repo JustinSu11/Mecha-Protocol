@@ -31,15 +31,16 @@ local function place(yard: Instance, state: Instance): string?
 		return "Hangar"
 	end
 	local camera = workspace.CurrentCamera
+	-- The hangar with a yard is a place of its own, and a mech is in it until it comes up in the arena.
+	local yardMiddle = yard:GetAttribute("HangarMiddle")
+	if camera and typeof(yardMiddle) == "Vector3" then
+		return if IndoorLight.isHome(camera.Focus.Position - yardMiddle) then "Hangar" else "Arena"
+	end
 	local apothem, middle = yard:GetAttribute("ArenaApothem"), yard:GetAttribute("Middle")
 	if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
 		return nil
 	end
-	local eye, focus = camera.CFrame.Position, camera.Focus.Position
-	local yardMiddle = yard:GetAttribute("HangarMiddle")
-	local isIndoors = if typeof(yardMiddle) == "Vector3"
-		then IndoorLight.isGiantView(eye - yardMiddle, focus - yardMiddle)
-		else IndoorLight.isIndoorView(eye - middle, focus - middle, apothem)
+	local isIndoors = IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
 	return if isIndoors then "Hangar" else "Arena"
 end
 

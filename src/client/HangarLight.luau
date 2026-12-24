@@ -51,11 +51,24 @@ function HangarLight.start()
 
 	RunService.RenderStepped:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
-		local apothem = yard:GetAttribute("ArenaApothem")
-		-- The yard's own pivot is wrong here, because the part it goes by isn't loaded on this device.
-		local middle = yard:GetAttribute("Middle")
-		if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
+		if not camera then
 			return
+		end
+		local eye, focus = camera.CFrame.Position, camera.Focus.Position
+		local isIndoors, isGiant = false, false
+		-- The map sets it once the whole ring has bays for mechs of 33 cubes, to the middle of the yard inside the ring.
+		local yardMiddle = yard:GetAttribute("HangarMiddle")
+		if typeof(yardMiddle) == "Vector3" then
+			eye, focus, isGiant = eye - yardMiddle, focus - yardMiddle, true
+			isIndoors = IndoorLight.isGiantView(eye, focus)
+		else
+			local apothem = yard:GetAttribute("ArenaApothem")
+			-- The yard's own pivot is wrong here, because the part it goes by isn't loaded on this device.
+			local middle = yard:GetAttribute("Middle")
+			if typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
+				return
+			end
+			isIndoors = IndoorLight.isIndoorView(eye - middle, focus - middle, apothem)
 		end
 		if Lighting.Ambient ~= writtenAmbient then
 			outdoorAmbient = Lighting.Ambient
@@ -69,14 +82,6 @@ function HangarLight.start()
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
 		end
-		-- The map sets it once the whole ring has bays for mechs of 33 cubes, to the middle of the yard inside the ring.
-		local yardMiddle = yard:GetAttribute("HangarMiddle")
-		local isGiant = typeof(yardMiddle) == "Vector3"
-		local from = if typeof(yardMiddle) == "Vector3" then yardMiddle else middle
-		local eye, focus = camera.CFrame.Position - from, camera.Focus.Position - from
-		local isIndoors = if isGiant
-			then IndoorLight.isGiantView(eye, focus)
-			else IndoorLight.isIndoorView(eye, focus, apothem)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
 		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
 
@@ -90,11 +95,18 @@ function HangarLight.start()
 			sun, stops, clock = light.sun, light.stops, light.clock
 		elseif isGiant then
 			local light = IndoorLight.GIANT
-			local goal = if isIndoors then Vector3.new(focus.X, 0, focus.Z).Unit else nil
-			sunShare, sunOver = IndoorLight.moveSun(sunShare, sunOver, goal, seconds)
+			local isHome = IndoorLight.isHome(focus)
+			if isHome ~= (sunOver ~= nil) then
+				-- The arenas are far away, so the view was cut from one place to the other and nothing needs to fade.
+				blend, sunShare = if isIndoors then 1 else 0, 1
+				sunOver = if isHome then IndoorLight.outward(focus) else nil
+			elseif sunOver then
+				local goal = if isIndoors then IndoorLight.outward(focus) else sunOver
+				sunShare, sunOver = IndoorLight.moveSun(sunShare, sunOver, goal, seconds)
+			end
 			ambient = outdoorAmbient:Lerp(light.ambient, blend)
 			sides = outdoorSides:Lerp(light.ambient, blend)
-			sun = (if sunOver then light.sun else outdoorSun) * sunShare
+			sun = math.lerp(outdoorSun, light.sun, blend) * sunShare
 			specular = math.lerp(Skies.SPECULAR, light.specular, blend)
 			softness = math.lerp(outdoorSoftness, light.softness, blend)
 			if sunOver then

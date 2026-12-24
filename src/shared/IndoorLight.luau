@@ -38,10 +38,11 @@ IndoorLight.GIANT = {
 	-- Where the sun stands, seen from the middle of a bay: along the hall, up, and away from the yard.
 	toward = Vector3.new(0.55, 0.72, -0.42),
 	roof = 440,
-	-- This hangar is a place of its own: a ring around a yard under the open sky, with the arenas far away. How far its
-	-- doors and its outer wall stand from the middle of the yard, in studs.
-	doors = 3575,
+	-- This hangar is a place of its own: a ring around a yard under the open sky. How far the gates of its bays, its outer
+	-- wall, and everything that belongs to it reach from the middle of the yard, in studs. The arenas start behind that.
+	gates = 3575,
 	wall = 4480,
+	ends = 8100,
 }
 -- The sun stays where it is until the view has gone this far around the ring, in degrees. Then it moves to the bay there.
 -- Two bays are 11.25 degrees apart, so a look into the next one never moves it.
@@ -69,11 +70,22 @@ end
 -- rises above the roof of its bay and backs out through the wall behind it, and the bay has to stay lit then.
 function IndoorLight.isGiantView(camera: Vector3, focus: Vector3): boolean
 	local giant = IndoorLight.GIANT
-	return far(camera) > giant.doors and far(focus) > giant.doors and far(focus) < giant.wall and focus.Y < giant.roof
+	return far(camera) > giant.gates and far(focus) > giant.gates and far(focus) < giant.wall and focus.Y < giant.roof
+end
+
+-- Whether the view is anywhere in that hangar and not in an arena: in a bay, in the yard, or in the basement under it, which
+-- mechs sink into on their way to a match.
+function IndoorLight.isHome(focus: Vector3): boolean
+	return far(focus) < IndoorLight.GIANT.ends
+end
+
+-- Which way the view lies from the middle of the yard, flat and one stud long.
+function IndoorLight.outward(focus: Vector3): Vector3
+	return if far(focus) > 1 then Vector3.new(focus.X, 0, focus.Z).Unit else Vector3.new(0, 0, 1)
 end
 
 -- The time of day and the latitude that put Roblox's sun where the bay wants it. `outward` points from the middle of the
--- yard to the bay, flat and one stud long.
+-- yard to the bay.
 function IndoorLight.sunOver(outward: Vector3): (number, number)
 	local toward = IndoorLight.GIANT.toward
 	local along = Vector3.new(outward.Z, 0, -outward.X)
@@ -81,11 +93,11 @@ function IndoorLight.sunOver(outward: Vector3): (number, number)
 	return math.atan2(sun.X, -sun.Y) * 12 / math.pi % 24, EARTH_LEANS + math.deg(math.asin(sun.Z))
 end
 
--- There is only one sun, for the arena, the yard and every bay. It goes out, moves and comes back, so no shadow sweeps over the
--- floor. `share` is how much of it shines, from 0 to 1. `over` is the bay it shines into, as in `sunOver`, or nil for its
--- own place in the sky. `goal` is where it should be, written the same way.
-function IndoorLight.moveSun(share: number, over: Vector3?, goal: Vector3?, seconds: number): (number, Vector3?)
-	local stays = if over and goal then over:Dot(goal) >= math.cos(math.rad(FOLLOWS)) else over == goal
+-- The yard keeps the sun of the bay that the player came from, so nothing moves when they drive out through the open gate.
+-- For a bay farther around the ring the sun goes out, moves and comes back, so no shadow sweeps over the floor. `share` is
+-- how much of it shines, from 0 to 1. `over` is the bay it shines into and `goal` the one it should, as in `sunOver`.
+function IndoorLight.moveSun(share: number, over: Vector3, goal: Vector3, seconds: number): (number, Vector3)
+	local stays = over:Dot(goal) >= math.cos(math.rad(FOLLOWS))
 	local change = 2 * seconds / IndoorLight.FADE
 	share = math.clamp(share + (if stays then change else -change), 0, 1)
 	return share, if share == 0 and not stays then goal else over
