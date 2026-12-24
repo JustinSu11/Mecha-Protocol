@@ -697,7 +697,8 @@ function ExtrasScreen.start()
 				- panel.AbsolutePosition.Y
 				- panel.AbsoluteSize.Y
 			if below > 0 then
-				panel.CanvasPosition = Vector2.new(0, below / TvScale.now() + CHIP_GAP)
+				-- A list scrolls in real pixels, also where a TV draws the screens bigger.
+				panel.CanvasPosition = Vector2.new(0, below + CHIP_GAP * TvScale.now())
 			end
 			if KeyNames.onPad() then
 				GuiService.SelectedObject = slot.button
