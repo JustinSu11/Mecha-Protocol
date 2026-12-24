@@ -3,16 +3,16 @@ local HoverAir = require("../src/shared/HoverAir")
 local Parts = require("../src/shared/Parts")
 
 -- A mech on nothing but pads starts 8 studs up and rises to 40.
-assert(HoverAir.strength(8, 95) == 1 and HoverAir.strength(2, 95) == 1, "Low pads blow as hard as they can")
-assert(HoverAir.strength(40, 95) == 0 and HoverAir.strength(60, 0) == 0, "From 40 studs up no dust flies")
+assert(HoverAir.strength(8, 238) == 1 and HoverAir.strength(2, 238) == 1, "Low pads blow as hard as they can")
+assert(HoverAir.strength(40, 238) == 0 and HoverAir.strength(60, 0) == 0, "From 40 studs up no dust flies")
 local last = 1
 for gap = 9, 40 do
-	local now = HoverAir.strength(gap, 95)
+	local now = HoverAir.strength(gap, 238)
 	assert(now < last, `The air is weaker {gap} studs up`)
 	last = now
 end
 assert(HoverAir.strength(8, 0) == 0.5, "A mech that floats on the spot blows half as much")
-assert(HoverAir.strength(8, 95) > HoverAir.strength(8, 10), "A moving mech blows more")
+assert(HoverAir.strength(8, 238) > HoverAir.strength(8, 10), "A moving mech blows more")
 
 -- 40 puffs, less than one second of dust, leave no side of the pad without any.
 local width = Parts.list.JunkHoverPad.size[1]

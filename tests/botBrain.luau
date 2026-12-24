@@ -44,7 +44,7 @@ for _, side in { -1, 1 } do
 end
 -- On wheels and tracks it drives ahead until it is close and backward until it is far again, so it never stops.
 assert(BotBrain.gear(900, 1000, -1) == 1 and BotBrain.gear(100, 1000, 1) == -1)
-assert(BotBrain.gear(750, 1000, 1) == 1 and BotBrain.gear(750, 1000, -1) == -1)
+assert(BotBrain.gear(720, 1000, 1) == 1 and BotBrain.gear(720, 1000, -1) == -1)
 for _, side in { -1, 1 } do
 	for _, gear in { -1, 1 } do
 		local along, across = BotBrain.weave(side, gear)

@@ -141,7 +141,8 @@ local function isTrapped(airlock: Model, mech: Model, coming: { Model }): boolea
 		local speedZ = if visitorRoot then frame:VectorToObjectSpace(visitorRoot.AssemblyLinearVelocity).Z else nil
 		local closing = BotPlan.closing(speedOf(visitor), speedZ)
 		local past = MechSize.beyond(visitor)
-		if not BotPlan.canLeave(at.X, at.Z, speedOf(mech), isParked, from, closing, size.X, size.Z, past) then
+		local walks = speedOf(mech) * BotWalk.SHARE
+		if not BotPlan.canLeave(at.X, at.Z, walks, isParked, from, closing, size.X, size.Z, past) then
 			return true
 		end
 	end

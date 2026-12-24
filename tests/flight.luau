@@ -17,7 +17,7 @@ local function fly(start: number, speed: number, rise: number, burn: number, sec
 		y += speed * STEP
 		highest, fastest = math.max(highest, y), math.max(fastest, -speed)
 		if tick % 60 == 0 then
-			assert(SpeedLimit.allows(allowance, 0, y - last, 0.25, 60), "The server stopped a mech that flies fairly")
+			assert(SpeedLimit.allows(allowance, 0, y - last, 0.25, 150), "The server stopped a mech that flies fairly")
 			last = y
 		end
 	end
@@ -25,7 +25,7 @@ local function fly(start: number, speed: number, rise: number, burn: number, sec
 end
 
 -- Holding boost keeps a mech climbing, from a standing start, out of a jump and out of a fall.
-for _, rise in { 5, 30, 60 } do
+for _, rise in { 12, 75, 150 } do
 	for _, speed in { 0, 140, -150 } do
 		local y, last = fly(500, speed, rise, 20, 20)
 		assert(math.abs(last - rise) < 1, `A mech lifted at {rise} rises at {last}`)
@@ -33,8 +33,8 @@ for _, rise in { 5, 30, 60 } do
 	end
 end
 -- Letting go drops it, but never so fast that it could fall through the ground.
-local _, _, highest, fastest = fly(1500, 0, 60, 2, 12)
-assert(highest < 1700 and fastest > 190 and fastest < 205, `It fell at {fastest}`)
+local _, _, highest, fastest = fly(1500, 0, 150, 2, 12)
+assert(highest < 1950 and fastest > 190 and fastest < 205, `It fell at {fastest}`)
 -- Physics runs in small steps between frames, so a slow device has to brake before the frame that would go too fast.
 for _, frame in { 1 / 60, 1 / 30, 1 / 15 } do
 	local speed, worst = 0, 0
