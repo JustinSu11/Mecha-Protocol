@@ -434,6 +434,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Justin listens to ours beside a real game on one page
 - **Repeats:** 1
 
+### L67. A weapon sounds like its type
+
+- **Meant:** Cannons and machine guns shoot bullets, a railgun shoots energy, and a player should hear that. The type of the weapon says which. When Justin said "names" they meant "the part name like cannon vs railgun", not what a single gun is called, such as Thunderhead.
+- **Sure:** yes
+- **Do:** Decide by type, for sounds and for effects. A machine gun called Thunderhead still sounds like a machine gun. When Justin talks about the names of weapons, read types.
+- **From:** Justin, 2026-12-24
+- **Check:** by eye: play single shots without their names, and ask which weapon it was
+- **Repeats:** 0
+
 ### L43. A weapon belongs on a mech, and every part is its own design
 
 - **Meant:** The remade shotgun had a stock and a grip shape, so it looked like something a person holds. The guns of one type were also close to one body in twelve colors. Justin wants weapons that are clearly bolted to a mech, and enough different designs that nothing looks copied and pasted.

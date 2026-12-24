@@ -9,6 +9,9 @@ DockPlan.CLEAR = 165
 -- Everything this close to the middle, to each side, belongs to the dock. The shelves beside it start further out.
 DockPlan.SIDE = 240
 
+-- What the plinths along the walls of a hall are called (models/map/giant_bay.luau).
+DockPlan.WALL_FOOT = "WallFoot"
+
 -- The lift takes a pilot up to the head of their mech, as in MechWarrior 5, which Justin asked for on 2026-12-24. Its
 -- platform goes up in a tower beside the way out and then slides towards the mech, so a pilot gets close to any of them.
 -- The numbers are Claude's choice.

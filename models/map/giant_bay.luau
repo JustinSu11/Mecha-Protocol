@@ -40,6 +40,9 @@ local OVERLAP = 1
 -- first one stands closer to it. giant_practice.luau has the same number.
 local ASIDE = 20
 
+-- The modeled walls stand this far in front of the plain ones, with a plinth this high.
+local PLINTH, PLINTH_HIGH = 30, 56
+
 local CONCRETE, STEEL, DARK, LIGHT =
 	Color3.fromHex("#8A857B"), Color3.fromHex("#6A6865"), Color3.fromHex("#3A3C3E"), Color3.fromHex("#FFF1DC")
 
@@ -136,19 +139,16 @@ return function(yard, slot, options)
 	local function beside(aside)
 		return x - (WIDE / 2 + 4 + aside) / math.cos(HALF_TURN)
 	end
-	block(
-		"Wall",
-		"Back",
-		"Bay",
-		if open("Left") then -beside(ASIDE) else -x,
-		0,
-		WALL,
-		if open("Right") then beside(-ASIDE) else x,
-		ROOF,
-		WALL + THICK,
-		CONCRETE
-	)
+	-- Keeps pilots on foot out of the plinth of a modeled wall. Mechs go through it (src/server/Docks.luau).
+	local function plinth(side, x0, z0, x1, z1, frame)
+		block("WallFoot", side, "Bay", x0, 0, z0, x1, PLINTH_HIGH, z1, STEEL, frame)
+	end
+	local left, right = if open("Left") then -beside(ASIDE) else -x, if open("Right") then beside(-ASIDE) else x
+	block("Wall", "Back", "Bay", left, 0, WALL, right, ROOF, WALL + THICK, CONCRETE)
+	plinth("Back", left, WALL - PLINTH, right, WALL)
 	x = half(DOOR)
+	plinth("Front", -x, DOOR, -WIDE / 2, DOOR + PLINTH)
+	plinth("Front", WIDE / 2, DOOR, x, DOOR + PLINTH)
 	block("Wall", "Front", "Bay", -x, 0, DOOR - THICK, -WIDE / 2, ROOF, DOOR, CONCRETE)
 	block("Wall", "Front", "Bay", WIDE / 2, 0, DOOR - THICK, x, ROOF, DOOR, CONCRETE)
 	-- It starts right in front of the top leaf of the door.
@@ -186,6 +186,7 @@ return function(yard, slot, options)
 			end
 			local frame = bay * CFrame.Angles(0, s * HALF_TURN, 0)
 			block("EndWall", side, "Bay", -4, 0, DOOR - THICK, 4, ROOF, WALL + 40, CONCRETE, frame)
+			plinth(side, math.min(-s * 4, -s * (4 + PLINTH)), DOOR, math.max(-s * 4, -s * (4 + PLINTH)), WALL, frame)
 		end
 	end
 	-- Roblox lights reach 120 studs, so they hang on the beams only to show the roof, and the lamps of the dock light the mech.
