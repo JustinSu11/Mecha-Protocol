@@ -82,7 +82,9 @@ local function measure(yard: Model, isCurrent: () -> boolean): { WayGrid.Grid }?
 	assert(arena and ground and typeof(apothem) == "number", "The yard needs Arena, Foundations and ArenaApothem")
 	local all, only = rays({ arena, ground, workspace.Terrain }), rays({ ground, workspace.Terrain })
 	local wrecks = rays({ arena })
-	local middle = yard:GetPivot().Position
+	-- Every map of the rotation stands at a place of its own.
+	local mark = arena:GetAttribute("Middle")
+	local middle = if typeof(mark) == "Vector3" then mark else yard:GetPivot().Position
 	local steps = math.ceil(apothem * 2 / CELL)
 	local x, z = middle.X - steps * CELL / 2, middle.Z - steps * CELL / 2
 	local heights: { number | false } = table.create(steps * steps, false)
