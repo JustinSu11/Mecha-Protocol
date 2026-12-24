@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
+local Boost = require(ReplicatedStorage.Shared.Boost)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
@@ -49,6 +50,9 @@ type Bot = {
 	backOutUntil: number,
 	-- Since when a melee bot is on its enemy and hitting it.
 	onSince: number?,
+	-- Whether it holds the boost key, and its boost meter.
+	boosts: boolean,
+	meter: Boost.Meter,
 	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
 	failed: Detour.Detour?,
@@ -128,6 +132,14 @@ local function holdFire(mech: Model, bot: Bot)
 	if bot.firing then
 		bot.firing = false
 		Weapons.release(mech)
+	end
+end
+
+-- Holds the boost key or lets go of it. Everyone sees its thrusters burn, as they do for a player.
+local function boost(mech: Model, bot: Bot, on: boolean)
+	if bot.boosts ~= on then
+		bot.boosts = on
+		mech:SetAttribute("Thrusting", on or nil)
 	end
 end
 
@@ -235,6 +247,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	local isResting = rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
+		boost(mech, bot, false)
 		bot.movedFrom, bot.movedAt = position, now
 		holdFire(mech, bot)
 		return
@@ -297,6 +310,9 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
+	local isClosingIn = sees and isMelee and not bot.stays and not bot.detour and now >= bot.backOutUntil
+	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, bot.meter.left, bot.boosts))
+
 	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
 	else
@@ -331,6 +347,8 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedAt = os.clock(),
 		backOutUntil = 0,
 		onSince = nil,
+		boosts = false,
+		meter = Boost.new(),
 		detour = nil,
 		failed = nil,
 		noLootUntil = 0,
@@ -356,7 +374,8 @@ RunService.PreSimulation:Connect(function(seconds)
 		end
 	end
 	for mech, bot in bots do
-		MechDrive.step(mech, bot.direction, seconds, false, bot.facing)
+		local sprints = Boost.step(bot.meter, seconds, bot.boosts, bot.direction.Magnitude > 0.1)
+		MechDrive.step(mech, bot.direction, seconds, bot.boosts, bot.facing, sprints)
 	end
 end)
 

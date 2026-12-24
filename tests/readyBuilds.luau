@@ -76,6 +76,16 @@ assert(count(buzzsaw, "Blade") >= 6 and weapons(buzzsaw) == count(buzzsaw, "Blad
 assert(count(buzzsaw, "Wheel") >= 4 and Archive.movesBy(buzzsaw, "Wheel"))
 assert(count(gorilla, "Fist") == 4 and weapons(gorilla) == 4 and Archive.movesBy(gorilla, "Leg"))
 
+-- Gorilla outruns a walker on the same legs while it holds the boost key, and carries a cloaking part at full speed too.
+do
+	local stats = MechStats.of(gorilla)
+	local walker = Parts.list.JunkLeg.speed
+	assert(walker and stats.speed == walker and stats.push.z <= -40, `Gorilla's thrusters add {-stats.push.z}`)
+	assert(math.abs(stats.push.x) < 1e-6 and stats.spin == 0, "Gorilla's thrusters push it to one side")
+	assert(stats.weight + Parts.list.JunkShield.weight <= stats.carry, "Gorilla has no room for one more part")
+	assert(BuildRules.power(gorilla) == 1500, `Gorilla has {BuildRules.power(gorilla)} Power`)
+end
+
 -- All blades reach past everything else in front, from a low car up to the chest of a mech on legs, without a gap that a
 -- part of 20 studs fits through.
 do

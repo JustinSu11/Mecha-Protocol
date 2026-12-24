@@ -83,7 +83,8 @@ function Trigger.arm(mech: Model)
 		end
 	end
 
-	TouchButtons.bind("Fire", "Fire", true, function(_, state)
+	-- A mech built without guns, such as Buzzsaw, has nothing to fire, so a phone gets no button for it.
+	TouchButtons.bind("Fire", "Fire", mech:GetAttribute("Kinds") ~= "", function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state == Enum.UserInputState.Change then
 			return Enum.ContextActionResult.Sink

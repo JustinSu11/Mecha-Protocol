@@ -110,6 +110,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Boost = require("../src/shared/Boost"),
 			MechDrive = MechDrive,
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
