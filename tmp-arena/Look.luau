@@ -241,9 +241,9 @@ function Look.measure(yard)
 	end
 end
 
--- A view by its name, or site 1 to 10 from the way in that the plan gives it.
-function Look.at(name)
-	local yard = workspace.SoloYard
+-- Where the camera of a view stands, what it looks at and how wide it sees: a view by its name, or site 1 to 10 from the
+-- way in that the plan gives it.
+function Look.view(yard, name)
 	local view = VIEWS[name]
 	if typeof(name) == "number" then
 		local site = require(script.Parent.Map).sites[name]
@@ -255,11 +255,15 @@ function Look.at(name)
 			wide = 66,
 		}
 	end
-	local from, at = Look.over(yard, view.from), Look.over(yard, view.at)
+	return Look.over(yard, view.from), Look.over(yard, view.at), view.wide
+end
+
+function Look.at(name)
+	local from, at, wide = Look.view(workspace.SoloYard, name)
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(view.wide / 2)) * size.Y / size.X))
+	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(wide / 2)) * size.Y / size.X))
 	camera.CFrame = CFrame.lookAt(from, at)
 	camera.Focus = CFrame.new(at)
 end

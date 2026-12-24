@@ -43,6 +43,7 @@ local KINDS = {
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
 }
 local ROCK, DARK, LIGHT = 5, 6, 7
+local ROADS = { [3] = true, [4] = true }
 -- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
 -- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
 local STUDS = { Rock = 190, Slate = 150, Basalt = 168, Sand = 120, Ground = 100, Mud = 76, Salt = 88 }
@@ -191,7 +192,7 @@ local function survey(x0, x1, z0, z1, take)
 	for z = z0, z1 do
 		local near, back, here, ahead = weights(z)
 		-- Each row of the map is worked out once for all columns.
-		for row = filled + 1, math.min(near + 1, last) do
+		for row = filled + 1, math.clamp(near + 1, first, last) do
 			local base = (last - row) * Map.side
 			local h, r = table.create(wide), table.create(wide)
 			for i = 1, wide do
@@ -444,8 +445,10 @@ function Ground.write(yard, most)
 			local full, look = math.floor(cells), looks[spot]
 			-- What is steeper than a mech can climb is rock, whatever the map says.
 			local here = (a - 1 + more) * wide + b + more
+			-- The edge of a wheel track is a step too, but only a cliff turns a road into rock.
+			local most = CELL * (if ROADS[look] then 3 else 1.2)
 			for _, step in { 1, -1, wide, -wide } do
-				if math.abs(all[here + step] - height) > CELL * 1.2 then
+				if math.abs(all[here + step] - height) > most then
 					look = ROCK
 				end
 			end
