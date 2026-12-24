@@ -224,7 +224,8 @@ function Crosshair.start()
 		local y = ScreenFit.offset(at.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
-		percent.TextColor3 = color
+		-- White like the other small texts over the arena. Only the red that blinks when energy runs short colors it.
+		percent.TextColor3 = if color == ENERGY_COLOR then Ui.colors.bone else color
 	end)
 end
 
