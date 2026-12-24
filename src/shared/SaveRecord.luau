@@ -2,6 +2,7 @@
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local OldPads = require("./OldPads")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
 local Contracts = require("./Contracts")
@@ -261,8 +262,9 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	-- Only a wish, so a bad one is dropped and the save still opens. Older saves have none.
-	local mark = data.kingpinMark
-	local kingpinMark = if type(mark) == "string" and Crates.canMark(mark) then mark else nil
+	local marked = data.kingpinMark
+	local mark = if type(marked) == "string" then OldPads.rotor(marked) or marked else nil
+	local kingpinMark = if mark and Crates.canMark(mark) then mark else nil
 	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
 	if not daily then
 		return nil
@@ -297,6 +299,12 @@ local function readSave(raw: unknown): Save?
 	for id in table.clone(owned) do
 		-- Body blocks are free now, so nobody owns copies of them. Plates, the looks of the big cube and the parts in OldParts left the game.
 		if BuildRules.FREE[id] or OldPlates.frame(id) or OldPlates.bigBlock(id) or OldParts.has(id) then
+			owned[id] = nil
+		end
+		-- Hover pads are rotors now. With the pads gone from the save, opening it again adds nothing.
+		local rotor = OldPads.rotor(id)
+		if rotor then
+			owned[rotor] = (owned[rotor] or 0) + (owned[id] or 0)
 			owned[id] = nil
 		end
 	end

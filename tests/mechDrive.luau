@@ -453,13 +453,13 @@ assert(math.abs(skaterMove.VectorVelocity.Magnitude - 140) < 1e-6, "A boost shou
 skaterStats.Skating = false
 MechDrive.step(skater, ahead, FRAME, false, nil, true)
 assert(math.abs(skaterMove.VectorVelocity.Magnitude - 84) < 1e-6, "A boost should make legs 40% faster")
--- A mech on hover pads floats 8 studs over the ground and stays there (Justin, 2026-12-21: the gap is Claude's
--- choice), wherever its pads sit, so its lowest part never drags.
+-- A mech on rotors floats 8 studs over the ground and stays there (the gap is Claude's choice), wherever they sit, so
+-- its lowest part never drags.
 local floater, floaterRoot, floaterMove, floaterStats = mechWith(0, 0)
 floaterStats.HoverGap = 8
 run(floater, floaterRoot, floaterMove, 3, false)
 local gap = floaterRoot.Position.Y - HEIGHT
-assert(gap > 8.5 and gap < 9.5, `A hover mech's lowest part floats {gap} studs up, not 8 plus the usual 1`)
+assert(gap > 8.5 and gap < 9.5, `A floating mech's lowest part floats {gap} studs up, not 8 plus the usual 1`)
 -- Wheels drive like a car, as in Robocraft: only the way the body points, and they need speed to turn.
 local car, carRoot, carMove, carStats = mechWith(0, 0)
 carStats.Steer = "car"
@@ -474,35 +474,16 @@ carRoot.AssemblyLinearVelocity = north * 60
 MechDrive.step(car, north, FRAME, false, north)
 assert(math.abs(carFace.MaxAngularVelocity - 1) < 1e-6, "A car at full speed turns at its full rate")
 
--- Hover pads rise with the jump key and sink with the crouch key, as Robocraft's hovers do, between 2 and 40 studs.
-local pad, _padRoot, _padMove, padStats = mechWith(0, 0)
-padStats.HoverGap = 8
-assert(MechDrive.hoverGap(pad) == 8, "A hover mech starts at its usual height")
-for _ = 1, 60 do
-	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, true)
+-- Only the pilot's device moves a floating mech. Everyone else sees it on the ground while it floats at 8 studs, and in
+-- the air once it flies.
+local floating, floatingRoot, _floatingMove, floatingStats = mechWith(0, 0)
+floatingStats.HoverGap = 8
+for _, studs in { 8, 40 } do
+	floatingRoot.Position = Vector3.new(0, HEIGHT + 1 + studs, 0)
+	floatingRoot.CFrame = CFrame.new(floatingRoot.Position)
+	assert(Watching.grounded(floating, floatingRoot) == (studs == 8), `Others are wrong {studs} studs up`)
 end
-assert(math.abs(MechDrive.hoverGap(pad) - 28) < 1e-6, "A second of jump raises it 20 studs")
-for _ = 1, 120 do
-	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, true)
-end
-assert(MechDrive.hoverGap(pad) == 40, "It never floats higher than 40 studs")
-for _ = 1, 180 do
-	MechDrive.step(pad, Vector3.zero, FRAME, false, nil, nil, false, true)
-end
-assert(MechDrive.hoverGap(pad) == 2, "Sinking stops 2 studs over the ground")
-assert(MechDrive.hoverGap(car) == 0, "Only hover mechs float")
-
--- Only the pilot's device knows how high their pads hold the mech. Everyone else goes by the ground under it, or the body
--- they draw would dip into the ground under a mech that sank to 2 studs (DESIGN.md: hover pads never dip into it).
-local sunkPad, sunkRoot, _sunkMove, sunkStats = mechWith(0, 0)
-sunkStats.HoverGap = 8
-for _, studs in { 2, 8, 30, 40, 2 } do
-	sunkRoot.Position = Vector3.new(0, HEIGHT + 1 + studs, 0)
-	sunkRoot.CFrame = CFrame.new(sunkRoot.Position)
-	assert(Watching.grounded(sunkPad, sunkRoot), `Others see a hover mech {studs} studs up in the air`)
-	local seen = Watching.hoverGap(sunkPad)
-	assert(math.abs(seen - studs) < 1e-6, `Others take a hover mech {studs} studs up for {seen} studs up`)
-end
+assert(Watching.hoverGap(floating) == 8)
 -- A mech on legs stands on the ground for everyone.
 local walker, walkerRoot = mechWith(0, 0)
 assert(Watching.grounded(walker, walkerRoot) and Watching.hoverGap(walker) == 0, "Legs don't float")
@@ -909,7 +890,7 @@ watch(4)
 assert(MechDrive.tipWait(bot) == nil, "A bot gets up by itself once the wait is over")
 assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "It walks on toward the enemy, not backward as if it were stuck")
 
--- Rotors and wings (Justin, 2026-12-24). A mech on nothing but them floats 8 studs up, like on hover pads.
+-- Rotors and wings (Justin, 2026-12-24). A mech on nothing but them floats 8 studs up.
 local function flyer(air: number, lift: number, glides: boolean?)
 	local mech, root, move, stats = mechWith(0, 0)
 	stats.AirSpeed, stats.Speed, stats.Fly = air, air, lift

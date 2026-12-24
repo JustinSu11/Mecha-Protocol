@@ -168,13 +168,13 @@ end
 
 -- What the pieces of a model that turn on their own are marked with, and the name of the link to each one's joint
 -- on the block. `Roller` is a road wheel or sprocket of a track, which Walk rolls with the ground, and `Fan` the fan
--- of a hover pad, the rotor of a drone, or the blades of a rotor or a wing, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links
+-- of a drone, or the blades of a rotor or a wing, which it keeps spinning. A piece turns about its own middle. `Belt` is a row of links
 -- of the belt around a track, which goes ahead or bends about its pivot.
 local SPINNERS: { [string]: string } = { Roller = "Roller", Fan = "Fan", Belt = "Belt" }
 -- The types whose models can have marked pieces.
-local SPINS: { [string]: boolean } = { Track = true, HoverPad = true, Drone = true, Rotor = true, Wing = true }
+local SPINS: { [string]: boolean } = { Track = true, Drone = true, Rotor = true, Wing = true }
 
--- Lets the marked pieces of a track, a hover pad, a drone, a rotor or a wing turn while the rest of the model stays. Walk finds their joints
+-- Lets the marked pieces of a track, a drone, a rotor or a wing turn while the rest of the model stays. Walk finds their joints
 -- through `Roller1`, `Roller2` and so on, and `Fan1` or `Belt1` and so on. A model without marked pieces stays one piece,
 -- and this returns false.
 -- A fan turns about its up line. The propeller at the nose of a drone, which is thinnest from front to back, turns about that line.

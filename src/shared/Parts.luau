@@ -81,8 +81,6 @@ export type Part = {
 	ability: Ability?,
 	-- Thrusters only: how hard it pushes in the direction it faces.
 	thrust: number?,
-	-- Glides instead of gripping the ground, so the mech can spin freely.
-	hover: boolean?,
 	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
 	climb: number?,
 	-- Legs only: how high it jumps with the jump key, in studs, and for how many seconds it then hovers.
@@ -96,7 +94,7 @@ export type Part = {
 	heavy: boolean?,
 	-- Movement parts only: as long as half of these are left, they also carry what the lost ones did.
 	shares: boolean?,
-	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
+	-- Rotors and wings only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
 	-- Rotors and wings only: lifts as much weight as it carries, so the mech flies.
 	lifts: boolean?,
@@ -506,21 +504,6 @@ local list: { [string]: Part } = {
 		mount = "Top",
 		snaps = {},
 	},
-	JunkHoverPad = {
-		name = "Leaf Blower",
-		kind = "Movement",
-		grade = 1,
-		power = 80,
-		health = 150,
-		weight = 10,
-		size = { 20, 8, 20 },
-		speed = 95,
-		carry = 50,
-		hover = true,
-		hold = 0.4,
-		mount = "Top",
-		snaps = {},
-	},
 	-- Rotors and wings, as in Robocraft. Justin decided on 2026-12-24 that they come in. The numbers are Claude's choice.
 	JunkRotor = {
 		name = "Weed Whacker",
@@ -878,7 +861,6 @@ for id, more in Designs.list do
 		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
-		part.mount = design.mount or part.mount
 		list[again] = part
 		jobs[again] = jobs[id]
 		first[again] = id

@@ -88,22 +88,15 @@ BotBuilds.list = {
 		{ id = "JunkLauncher", parent = 4, cell = { x = 1, y = 2, z = 0 }, face = 4 },
 		{ id = "JunkMachineGun", parent = 4, cell = { x = -2, y = 2, z = 0 }, face = 3, turn = 2 },
 	},
-	-- A hovercraft with two seekers.
+	-- A flyer with two seekers, under one rotor.
 	{
 		{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1, grid = 10 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = 0, z = -2 }, face = 5 },
 		{ id = "JunkFrame", parent = 1, cell = { x = -1, y = -1, z = 1 }, face = 6 },
 		{ id = "JunkSeeker", parent = 1, cell = { x = 1, y = 0, z = 0 }, face = 4 },
 		{ id = "JunkSeeker", parent = 1, cell = { x = -2, y = -1, z = 0 }, face = 3, turn = 2 },
-		{ id = "JunkHoverStabilizer", parent = 1, cell = { x = 0, y = 1, z = 0 }, face = 1 },
-		{ id = "JunkFrame", parent = 2, cell = { x = 1, y = 0, z = -2 }, face = 4 },
-		{ id = "JunkFrame", parent = 2, cell = { x = -2, y = -1, z = -2 }, face = 3 },
-		{ id = "JunkFrame", parent = 3, cell = { x = 1, y = 0, z = 2 }, face = 4 },
-		{ id = "JunkFrame", parent = 3, cell = { x = -2, y = -1, z = 2 }, face = 3 },
-		{ id = "JunkHoverPad", parent = 7, cell = { x = 1, y = -2, z = -2 }, face = 2 },
-		{ id = "JunkHoverPad", parent = 8, cell = { x = -3, y = -2, z = -2 }, face = 2 },
-		{ id = "JunkHoverPad", parent = 9, cell = { x = 1, y = -2, z = 2 }, face = 2 },
-		{ id = "JunkHoverPad", parent = 10, cell = { x = -3, y = -2, z = 2 }, face = 2 },
+		{ id = "JunkHoverStabilizer", parent = 1, cell = { x = 0, y = -2, z = 0 }, face = 2 },
+		{ id = "JunkRotor", parent = 3, cell = { x = -3, y = 1, z = 3 }, face = 1 },
 	},
 	-- A car that rams, with a blade above its plow. Its top block is a light one, so the wheels can carry it all.
 	{

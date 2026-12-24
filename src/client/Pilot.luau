@@ -199,16 +199,15 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-	-- A mech on nothing but hover pads, on legs without skates or in the air gets a Sink button on a touch screen, in the
-	-- Skate button's place. One on rotors or wings can't sink while it floats, so it only has it in the air.
+	-- A mech on legs without skates or in the air gets a Sink button on a touch screen, in the Skate button's place. One
+	-- that floats on rotors or wings can't sink until it flies.
 	local function arrangeSink()
-		local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
-		local floats = typeof(gap) == "number" and gap > 0 and mech:GetAttribute("AirSpeed") == 0
+		local skate = mech:GetAttribute("SkateSpeed")
 		local skates = typeof(skate) == "number" and skate > 0
 		local kneels = mech:GetAttribute("CanCrouch") == true and not skates
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
-		TouchButtons.show("Sink", flies or floats or kneels)
+		TouchButtons.show("Sink", flies or kneels)
 	end
 	-- Legs crouch with the same key. Every player sees it.
 	local crouching = false

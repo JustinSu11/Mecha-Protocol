@@ -93,7 +93,7 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Jump` | The legs push off | 0.8 s | 1 |
 | `ThrustStart` | The thrusters light | 0.8 s | 1 |
 | `Thrust` | The thrusters burn | 3 s, loop | 1 |
-| `Hover` | Hover pads carry a mech | 3 s, loop | 1 |
+| `Hover` | Rotors or wings carry a mech | 3 s, loop | 1 |
 | `Wheels` | Wheels roll over dirt | 3 s, loop | 1 |
 | `Tracks` | Tank tracks run | 3 s, loop | 1 |
 | `Skate` | Legs with wheels in their feet skate, with sparks | 3 s, loop | 1 |

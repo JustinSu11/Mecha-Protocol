@@ -65,7 +65,7 @@ Sets.list = {
 		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "Shield", "Rotor" },
+		kinds = { "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "Shield", "Rotor" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
 		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
@@ -109,7 +109,7 @@ Sets.list = {
 		-- Blue fire that flickers in bursts, with lightning jumping through it.
 		name = "Thunderhead",
 		grade = 8,
-		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "HoverPad", "Mortar" },
+		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "Mortar" },
 		color = { 74, 141, 255 },
 		spark = { 230, 242, 255 },
 		body = { puff = "Fire", rate = 12, lasts = 0.4, from = 5, to = 1, rise = 9, fall = 0, shine = 0.6, clear = 0.35 },
@@ -177,7 +177,7 @@ Sets.list = {
 		-- Rain and wind whipping around in a circle.
 		name = "Hurricane",
 		grade = 9,
-		kinds = { "Railgun", "HoverPad", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink", "Rotor" },
+		kinds = { "Railgun", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink", "Rotor" },
 		color = { 95, 230, 255 },
 		spark = { 225, 250, 255 },
 		body = { puff = "Fire", rate = 18, lasts = 0.45, from = 5.5, to = 1.1, rise = 25, fall = 0, shine = 0.9, clear = 0.35, spin = 360 },
@@ -243,7 +243,7 @@ Sets.list = {
 		-- Low flames of dying embers, with grey ash falling around them.
 		name = "Ashfall",
 		grade = 10,
-		kinds = { "Launcher", "MachineGun", "HoverPad", "Mortar", "Flak", "Railgun", "Drone", "Wing" },
+		kinds = { "Launcher", "MachineGun", "Mortar", "Flak", "Railgun", "Drone", "Wing" },
 		color = { 255, 145, 95 },
 		spark = { 170, 162, 155 },
 		body = { puff = "Fire", rate = 14, lasts = 1.5, from = 5.5, to = 1.5, rise = 5, fall = 0, shine = 0.4, clear = 0.4 },
@@ -265,7 +265,7 @@ Sets.list = {
 		-- Blue flame with gold sparks.
 		name = "Heaven's Gate",
 		grade = 11,
-		kinds = { "QuadLeg", "Railgun", "Shield", "Blink", "HoverPad" },
+		kinds = { "QuadLeg", "Railgun", "Shield", "Blink" },
 		color = { 80, 190, 255 },
 		spark = { 255, 215, 120 },
 		body = { puff = "Fire", rate = 26, lasts = 1, from = 7, to = 1.5, rise = 24, fall = 0, shine = 0.9, clear = 0.3 },
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg" },
+		kinds = { "Railgun", "ArchSpiderLeg", "Launcher", "ReverseLeg" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },

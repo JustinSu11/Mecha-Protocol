@@ -33,7 +33,7 @@ end
 -- wing and the
 -- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
 -- parts, the drone and the five kinds of rod. tests/chassis.luau checks the body blocks.
-for kind, count in { Structure = 6, Movement = 11, Weapon = 12, Utility = 6 } do
+for kind, count in { Structure = 6, Movement = 10, Weapon = 12, Utility = 6 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 

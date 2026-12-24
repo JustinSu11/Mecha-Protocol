@@ -29,7 +29,6 @@ local STANDS: { [string]: { number } } = {
 	QuadLeg = { LEFT, RIGHT, FRONT, BACK },
 	SpiderLeg = { LEFT, RIGHT, FRONT, BACK },
 	ArchSpiderLeg = { LEFT, RIGHT, FRONT, BACK },
-	HoverPad = { TOP, UNDER, LEFT, RIGHT, FRONT, BACK },
 	Rotor = { TOP },
 	Wing = { LEFT, RIGHT },
 }
@@ -103,23 +102,6 @@ for id, part in Parts.list do
 end
 assert(checked > 500, `Only {checked} movement parts and sides were checked`)
 
--- A hover pad lies flat on the side of a block, 20 studs out and 8 high, as Robocraft's hover blades did.
-local pad = BuildEdit.plan(core, coreSpots, "JunkHoverPad", BESIDE[RIGHT], 0, false, plenty)[1].spot
-local padLow, padHigh = MechLayout.bounds({ { id = "JunkHoverPad" } }, { pad })
-assert(near(padLow.x, 10) and near(padHigh.x, 30) and near(padHigh.y - padLow.y, 8), "The pad doesn't lie flat")
-assert(pad.back.z == 1, "The front of the pad is at the front of the mech")
--- Turning it spins it flat.
-local spun = BuildEdit.plan(core, coreSpots, "JunkHoverPad", BESIDE[RIGHT], 1, false, plenty)[1].spot
-assert(spun.up.y == 1 and near(spun.back.z, 0), "Turning a pad on a side does nothing")
--- The spellbook pad joins with its left side, so that side is against the mech however it is turned.
-for _, at in { BESIDE[LEFT], BESIDE[RIGHT], BESIDE[FRONT], BESIDE[BACK] } do
-	for turns = 0, 3 do
-		local spot = BuildEdit.plan(core, coreSpots, "ForbiddenHoverPad2", at, turns, false, plenty)[1].spot
-		local out = MechLayout.faceOut(at.face)
-		assert(spot.right.x == out.x and spot.right.z == out.z, "The arm of the spellbook pad hangs in the air")
-	end
-end
-
 -- Mechs saved before. A leg on top of the starter mech goes back to the player, and everything else stays as it was.
 local before = table.clone(StarterKit.build)
 table.insert(before, { id = "JunkLeg", parent = 4, cell = cell(0, 3, 0), face = TOP })
@@ -153,36 +135,12 @@ for _, id in { "JunkSpiderLeg", "JunkArchSpiderLeg", "JunkQuadLeg" } do
 		end
 	end
 end
--- A pad that was saved on its edge lies flat now.
-local edge = table.clone(StarterKit.build)
-table.insert(edge, { id = "JunkHoverPad", parent = 5, cell = cell(1, 0, -3), face = RIGHT, turn = 2 })
-local flat = assert(MechLayout.read(edge))
-assert(#flat == #edge and #MechLayout.problems(flat) == 0, "The pad got lost")
-for index, placed in flat do
-	assert(placed.id ~= "JunkHoverPad" or MechLayout.place(flat)[index].up.y == 1)
-end
--- Lying flat it reaches further out. Whatever is already there stays, also when it comes later in the list, and the pad
--- moves over to where it has room.
-local crowded: BuildRules.Build = {
-	{ id = "JunkFrame", cell = cell(-1, -1, 0), face = 1, grid = BuildRules.GRID },
-	{ id = "JunkHoverPad", parent = 1, cell = cell(1, 0, 0), face = RIGHT },
-	{ id = "JunkCube", parent = 1, cell = cell(1, -1, 0), face = RIGHT },
-	{ id = "JunkCube", parent = 3, cell = cell(2, -1, 0), face = RIGHT },
-	{ id = "JunkCube", parent = 4, cell = cell(2, 0, 0), face = TOP },
-	{ id = "JunkCube", parent = 5, cell = cell(3, 0, 0), face = RIGHT },
-}
-
--- How many parts of a build don't move it, and how many do.
-local function counts(build: BuildRules.Build): (number, number)
-	local others, movers = 0, 0
+local function counts(build: BuildRules.Build): number
+	local others = 0
 	for _, placed in build do
-		if Parts.list[placed.id].kind == "Movement" then
-			movers += 1
-		else
-			others += 1
-		end
+		others += if Parts.list[placed.id].kind ~= "Movement" then 1 else 0
 	end
-	return others, movers
+	return others
 end
 local function shareCells(build: BuildRules.Build): boolean
 	local each = MechLayout.cells(build)
@@ -197,8 +155,6 @@ local function shareCells(build: BuildRules.Build): boolean
 	end
 	return false
 end
-local eased = assert(MechLayout.read(crowded))
-assert(#eased == #crowded and not shareCells(eased), "The pad and the blocks don't fit together")
 
 -- The alpha test found these on 2026-12-24. The lower leg was saved tilted. It stands up where it has room, and the
 -- upper one, which was fine all along, isn't the one that goes.
@@ -309,9 +265,6 @@ for trial = 1, 240 do
 			isUpright = isUpright and (Parts.list[now[index].id].kind ~= "Movement" or spot.up.y == 1)
 		end
 		stoodUp += if isUpright then 1 else 0
-	end
-	for index, spot in MechLayout.place(now) do
-		assert(not Parts.list[now[index].id].hover or spot.up.y == 1, `Mech {trial} has a pad on its edge`)
 	end
 end
 assert(fought > 100, `Only {fought} random mechs could fight`)
