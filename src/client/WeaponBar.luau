@@ -116,6 +116,8 @@ function WeaponBar.start()
 	local wanted: string? = nil
 	local bound = false
 	local current: Model? = nil
+	-- The fingers that came down on a picture, until they lift.
+	local fingers: { [InputObject]: true } = {}
 
 	local function pick(kind: string?)
 		if kind then
@@ -150,8 +152,17 @@ function WeaponBar.start()
 		local badge = Ui.key(circle, tostring(at), KEY_HEIGHT)
 		badge.AnchorPoint = Vector2.new(0.5, 0.5)
 		badge.Position = UDim2.fromScale(0.5, 1)
-		button.Activated:Connect(function()
-			pick(kinds[at])
+		button.InputBegan:Connect(function(input)
+			local isTouch = input.UserInputType == Enum.UserInputType.Touch
+			if isTouch and input.UserInputState == Enum.UserInputState.Begin then
+				fingers[input] = true
+				pick(kinds[at])
+			end
+		end)
+		button.Activated:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.Touch then
+				pick(kinds[at])
+			end
 		end)
 		return { button = button, circle = circle, ring = ring, view = view, name = name, badge = badge }
 	end
@@ -164,8 +175,14 @@ function WeaponBar.start()
 		if not on then
 			ContextActionService:UnbindAction("PickWeapon")
 			ContextActionService:UnbindAction("NextWeapon")
+			ContextActionService:UnbindAction("KeepFinger")
 			return
 		end
+		-- A button lets go of a finger that slides, and on a small phone the row is where Roblox's stick appears, so the
+		-- mech walked off (seen in a playtest). The stick asks for touches at High, and this comes before it.
+		ContextActionService:BindActionAtPriority("KeepFinger", function(_, _, input)
+			return if fingers[input] then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
+		end, false, Enum.ContextActionPriority.High.Value + 1, Enum.UserInputType.Touch)
 		ContextActionService:BindAction("PickWeapon", function(_, state, input)
 			if state == Enum.UserInputState.Begin then
 				local at = table.find(KEYS, input.KeyCode)
@@ -186,6 +203,9 @@ function WeaponBar.start()
 		end, false, Enum.KeyCode.DPadRight, Enum.KeyCode.DPadLeft)
 	end
 
+	UserInputService.InputEnded:Connect(function(input)
+		fingers[input] = nil
+	end)
 	RunService.PreRender:Connect(function()
 		local found = mechs:FindFirstChild(tostring(player.UserId))
 		local mech = if found and found:IsA("Model") and found:GetAttribute("Armed") == true then found else nil
