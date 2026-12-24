@@ -29,13 +29,14 @@ function FilmKit.new(name: string, screen: Vector2): Kit
 	gui.Name = name
 	gui.DisplayOrder = 10
 	gui.IgnoreGuiInset = true
+	-- What reaches past the page also covers the edges of a phone with a notch.
+	gui.ClipToDeviceSafeArea = false
 	gui.ResetOnSpawn = false
 	local size = TvScale.at(screen)
 	local scale = math.min(size.Y / FilmKit.HIGH, size.X / FilmKit.LEAST_WIDE)
 	local page = Instance.new("Frame")
 	page.Name = "Page"
 	page.BackgroundTransparency = 1
-	page.ClipsDescendants = true
 	local wide, high = size.X / scale, size.Y / scale
 	page.Size = UDim2.fromOffset(wide, high)
 	local grow = Instance.new("UIScale")

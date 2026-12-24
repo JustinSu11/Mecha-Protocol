@@ -1047,12 +1047,14 @@ local function build(
 		title.ZIndex = 2
 		title.Visible = false
 		title.Parent = page
-		local shade = FilmKit.bar(title, wide / 2, high - 230, wide, 460, NIGHT, 2)
+		-- Wider and lower than the page, or it ends in a hard line on a phone with a notch.
+		local shade = FilmKit.bar(title, wide / 2, high - 130, wide * 1.4, 660, NIGHT, 2)
 		local fade = Instance.new("UIGradient")
 		fade.Rotation = 90
 		fade.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.45, 0.35),
+			NumberSequenceKeypoint.new(0.31, 0.35),
+			NumberSequenceKeypoint.new(0.7, 0),
 			NumberSequenceKeypoint.new(1, 0),
 		})
 		fade.Parent = shade
