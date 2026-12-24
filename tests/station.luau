@@ -243,8 +243,18 @@ do
 	assert(low > PILOT * 0.4 and high < PILOT * 0.7, `the keyboard is {high} studs high`)
 	low, high = heights(controls["Control ID"])
 	assert(high < PILOT * 2, `the sign over the desk is {high} studs high`)
+	-- The pilot stands on the round plate that players see, and something solid carries them there.
 	local soles = SPOT:PointToObjectSpace(dock.Rig.CFrame.Position).Y - FLOOR - SOLES
-	assert(near(soles, 0, 0.01), "the pilot of an older dock left the floor")
+	local _, plate = heights(rig.Footplate)
+	assert(plate > 0.1 and near(soles, plate, 0.01), `the pilot stands at {soles} and the plate ends at {plate} studs`)
+	low, high = heights(rig["Rig base"])
+	assert(rig["Rig base"].CanCollide and rig["Rig base"].Transparency == 1, "nothing solid in the plate of the rig")
+	assert(near(low, 0, 0.01) and near(high, plate, 0.01), `the plate is solid from {low} to {high} studs`)
+	assert(
+		flat(rig["Rig base"].CFrame.Position, dock.Rig.CFrame.Position) < 0.01,
+		"the solid base isn't under the pilot"
+	)
+	assert(rig.PlugIn.CFrame == dock.Rig.CFrame, "the plug left the pilot")
 	assert(
 		flat(dock.Rig.CFrame.Position, controls.BuildHere.CFrame.Position) < far,
 		"the desk didn't move closer to the rig"

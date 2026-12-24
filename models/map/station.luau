@@ -78,21 +78,27 @@ return function(dock)
 				end
 			end
 		end
-		-- The base had nothing solid in it, so pilots sank in up to their shins.
-		local top = BASE * size.rig + FLOOR * (1 - size.rig)
-		local base = Instance.new("Part")
-		base.Name = "Rig base"
-		base.Shape = Enum.PartType.Cylinder
-		base.Size = Vector3.new(top - FLOOR, WIDE * size.rig, WIDE * size.rig)
-		base.CFrame = spot * CFrame.new(rigAt.X, (top + FLOOR) / 2, rigAt.Z) * CFrame.Angles(0, 0, math.rad(90))
-		base.Transparency = 1
-		base.Anchored = true
-		base.CastShadow, base.CanTouch = false, false
-		base:SetAttribute("DockPiece", true)
-		base.Parent = dock.Solids
-		local marker = spot:ToObjectSpace(dock.Rig.CFrame)
-		dock.Rig.CFrame = spot * (CFrame.new(rigAt.X, top + BODY, rigAt.Z) * marker.Rotation)
 	end
+
+	-- The base had nothing solid in it, so pilots sank in: up to their shins at dock.py's rig, and with their soles at the
+	-- older ones. Those have a round plate that lies on its side, so its X points up.
+	local top, wide = BASE * size.rig + FLOOR * (1 - size.rig), WIDE * size.rig
+	if not drawn then
+		local plate = rig.Footplate
+		top, wide = spot:PointToObjectSpace(plate.CFrame.Position).Y + plate.Size.X / 2, plate.Size.Y
+	end
+	local base = Instance.new("Part")
+	base.Name = "Rig base"
+	base.Shape = Enum.PartType.Cylinder
+	base.Size = Vector3.new(top - FLOOR, wide, wide)
+	base.CFrame = spot * CFrame.new(rigAt.X, (top + FLOOR) / 2, rigAt.Z) * CFrame.Angles(0, 0, math.rad(90))
+	base.Transparency = 1
+	base.Anchored = true
+	base.CastShadow, base.CanTouch = false, false
+	base:SetAttribute("DockPiece", true)
+	base.Parent = if drawn then dock.Solids else rig
+	local marker = spot:ToObjectSpace(dock.Rig.CFrame)
+	dock.Rig.CFrame = spot * (CFrame.new(rigAt.X, top + BODY, rigAt.Z) * marker.Rotation)
 	local pilot = spot:PointToObjectSpace(dock.Rig.CFrame.Position)
 	for _, part in rig:GetDescendants() do
 		if part.Name == "Umbilical" then
