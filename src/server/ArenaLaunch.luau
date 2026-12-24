@@ -11,8 +11,9 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- How high above the platform a mech's pivot can be while it stands on it, in studs. A bigger mech's can be higher.
 local HIGHEST = 147
--- Seconds the floor over a lift takes to slide open.
-local OPEN = 1.5
+-- Seconds the lid over a lift takes to slide open, and how far under the lowered platform it then waits, in studs. The floor of the
+-- shaft is a little deeper.
+local OPEN, LID_UNDER = 1.5, 15
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
 -- Seconds the doors of the airlocks take to shut, and the platforms to go down.
@@ -360,6 +361,10 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		travel(trips, OPEN, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
 		end)
+		for _, trip in trips do
+			-- Beside its shaft, the lid is only just under the ground. Devices draw far ground coarser, and it showed through.
+			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
+		end
 		for _, trip in trips do
 			for _, passenger in trip.passengers do
 				-- Mech looks have an arrival of their own while the lift comes up.
