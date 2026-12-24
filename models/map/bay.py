@@ -580,6 +580,8 @@ def door_lintel():
     """Half of the lintel, with the housing of the door leaves. It is a piece of its own because it hangs over the mechs."""
     m = Mesh("DoorLintel")
     top = HIGH
+    # The lip under it reaches back to the top leaf, or a dark slot shows over the closed door.
+    m.block((-WIDE / 4, top + 0.9, 3.05), (WIDE / 2, 2, 9.9), {"front": "beam", "bottom": "plain graphite", "all": "plain graphite"}, 0.4)
     m.plate(-WIDE / 2, top + 2, 108, 34, 0, 18, face="plain graphite", bevel=1.6)
     m.packed(-WIDE / 2 + 109, top + 2, WIDE / 2 - 109, 34, GRAPHITE, (13, 17))
     m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
@@ -1244,7 +1246,7 @@ def everything(bay=1):
                 at("ShaftPanel", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
     at("WallRiser", -half(DOOR), 0, DOOR, lean)
     for k in range(4):
-        at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 14 + 3.5 * k, leaf=k)
+        at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
     at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
     # Roof.
     beams = [DOOR + 60 + 120 * k for k in range(8)]
