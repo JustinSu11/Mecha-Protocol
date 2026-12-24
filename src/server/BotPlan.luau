@@ -82,15 +82,25 @@ function BotPlan.shown(ready: number, bots: number, arrived: number, needed: num
 	return if ready == 0 then math.min(arrived, needed - 1) else ready + bots
 end
 
--- How far the door of an airlock is from the middle of its platform, in studs, with room for a mech to turn.
-BotPlan.DOOR = 168
--- A mech that is this many seconds from the door, and faster than this many studs a second, is on its way in.
-local COMING_SECONDS, COMING_SPEED = 8, 10
+-- How far in front of an airlock's platform a bot has room to turn, in studs. The door stands right behind the platform.
+local TURNS_AT = 96
+-- A mech faster than this is on its way in, as soon as a bot at the slowest speed could only just get out of its way, both in
+-- studs a second.
+local COMING_SPEED, SLOWEST = 10, 36
 -- How long a parked mech takes to set off, in seconds. Then how much longer its way out is than a straight line, because
--- it slows down at the door and has to step aside, in studs. A mech that comes in meets it this far in front of the door.
-local SET_OFF, STEP_ASIDE, MEETS_AT = 0.3, 120, 60
--- A dock closer to an airlock than this, in studs, has its player right in front of it.
-BotPlan.AT_HOME = 450
+-- it slows down at the door and has to step aside: this far past the edge of the platform, in studs. A mech of up to 120
+-- studs that comes in meets it this far in front of the door.
+local SET_OFF, STEP_ASIDE, MEETS_AT = 0.3, 52, 60
+
+-- How far from the middle of a platform this deep a bot is out of the door and can turn.
+function BotPlan.outside(depth: number): number
+	return depth / 2 + TURNS_AT
+end
+
+-- How far a bot at `x` and `z`, counted as below, has to go until it is out of the door and aside.
+local function wayOut(x: number, z: number, width: number, depth: number): number
+	return math.max(BotPlan.outside(depth) - z, 0) + math.max(width / 2 + STEP_ASIDE - math.abs(x), 0)
+end
 
 -- Whether a mech is heading for an airlock. Everything is counted from the middle of its platform: `x` to the side and
 -- `z` toward the hangar. `width` and `depth` are the size of the platform.
@@ -98,8 +108,8 @@ function BotPlan.isComing(x: number, z: number, speedX: number, speedZ: number, 
 	if z < 0 or speedZ > -COMING_SPEED then
 		return false
 	end
-	local seconds = math.max((z - BotPlan.DOOR) / -speedZ, 0)
-	if seconds > COMING_SECONDS or math.abs(x + speedX * seconds) > width / 2 then
+	local seconds = math.max((z - BotPlan.outside(depth)) / -speedZ, 0)
+	if seconds > wayOut(0, 0, width, depth) / SLOWEST or math.abs(x + speedX * seconds) > width / 2 then
 		return false
 	end
 	-- One that drives past at a slant crosses the door, and is far off to the side by the time it would be inside. Pilots
@@ -116,22 +126,25 @@ function BotPlan.closing(walk: number, speedZ: number?): number
 end
 
 -- Whether a bot at `x` and `z` gets out of the door and aside before a mech that comes in from `otherZ` is there. The
--- speeds are the fastest each of them goes, in studs a second.
+-- speeds are the fastest each of them goes, in studs a second. `width` and `depth` are the size of the platform, and
+-- `past` is how much farther the other mech reaches than one of 120 studs (MechSize).
 function BotPlan.canLeave(
 	x: number,
 	z: number,
 	speed: number,
 	isParked: boolean,
 	otherZ: number,
-	otherSpeed: number
+	otherSpeed: number,
+	width: number,
+	depth: number,
+	past: number
 ): boolean
 	if otherZ < z then
 		-- They are past each other.
 		return true
 	end
-	local way = math.max(BotPlan.DOOR - z, 0) + math.max(STEP_ASIDE - math.abs(x), 0)
-	local needs = (if isParked then SET_OFF else 0) + way / speed
-	return needs <= (otherZ - BotPlan.DOOR - MEETS_AT) / otherSpeed
+	local needs = (if isParked then SET_OFF else 0) + wayOut(x, z, width, depth) / speed
+	return needs <= (otherZ - BotPlan.outside(depth) - MEETS_AT - past) / otherSpeed
 end
 
 -- A name that isn't in `taken` yet. `roll` goes from 0 up to but not including 1.

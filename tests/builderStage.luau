@@ -42,6 +42,7 @@ local modules: { [string]: any } = {
 	BuildRules = BuildRules,
 	BuilderLayout = require("../src/shared/BuilderLayout"),
 	MechLayout = MechLayout,
+	MechSize = require("../src/shared/MechSize"),
 	Paint = require("../src/shared/Paint"),
 	PartBlock = PartBlock,
 	PartAuras = PartAuras,

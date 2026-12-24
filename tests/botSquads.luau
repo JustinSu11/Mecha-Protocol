@@ -4,16 +4,18 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
 local BotPlan = require("../src/server/BotPlan")
+local MechSize = require("../src/shared/MechSize")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
 -- Solo's platforms, and how far in front of them the docks are.
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
--- Two mechs this close touch.
-local TOUCHING = 90
--- The frame of the door reaches this far out from the middle of the platform. The widest bot is 80 studs, so it has 28 on
--- each side.
+-- Whether the hangar has a yard in the middle, whose places have no door.
+local HAS_YARD = false
+-- How long the player's mech is. A bot is 80 studs at most, and two mechs this close touch.
+local LONG, TOUCHING = 100, 90
+-- The frame of the door reaches this far out from the middle of the platform. The widest bot has this much on each side.
 local FRAME_DEEP, FREE = 82, 28
 
 local function load(path: string, modules: { [string]: any }, services: { [string]: any }): any
@@ -48,10 +50,10 @@ local function load(path: string, modules: { [string]: any }, services: { [strin
 	})()
 end
 
-local function newMech(at: any, speed: number): any
+local function newMech(at: any, speed: number, long: number): any
 	local root = { Position = at, Anchored = true, AssemblyLinearVelocity = Vector3.zero }
 	function root.SetNetworkOwner() end
-	local attributes: { [string]: any } = { Speed = speed }
+	local attributes: { [string]: any } = { Speed = speed, Size = long }
 	local mech: any = { PrimaryPart = root, Parent = "Mechs", gone = false }
 	function mech.GetPivot()
 		return CFrame.new(root.Position)
@@ -73,7 +75,8 @@ end
 
 local airlocks: { any } = {}
 for index = 1, 4 do
-	local platform = { CFrame = CFrame.new(index * 500, 0, 0), Position = Vector3.new(index * 500, 0, 0), Size = SIZE }
+	local platform: any = { CFrame = CFrame.new(index * 500, 0, 0), Position = Vector3.new(index * 500, 0, 0) }
+	platform.Size = SIZE
 	function platform.IsA()
 		return true
 	end
@@ -96,6 +99,10 @@ type World = {
 	closest: number,
 	-- How far from the middle of its airlock's door a bot ever went through it.
 	aside: number,
+	-- The module itself, how many docks it asked for, and how many mechs were seen fading away.
+	squads: any,
+	lent: number,
+	faded: number,
 }
 
 -- A hangar with one bot of this speed that waits at the second airlock.
@@ -111,7 +118,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts } },
+		ReplicatedStorage = { Shared = { MechDrive = MechDrive, MechSize = MechSize, Parts = Parts } },
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)
@@ -128,9 +135,12 @@ local function open(speed: number, start: any, dockX: number?): World
 	local nothing = function() end
 	local BotSquads = load("src/server/BotSquads.luau", {
 		ArenaLaunch = {
+			isInYard = function()
+				return HAS_YARD
+			end,
 			isAboard = function(airlock, mech)
 				local at = mech.PrimaryPart.Position - airlock.Position
-				return math.abs(at.X) <= SIZE.X / 2 and math.abs(at.Z) <= SIZE.Z / 2
+				return at.Y >= 0 and math.abs(at.X) <= SIZE.X / 2 and math.abs(at.Z) <= SIZE.Z / 2
 			end,
 		},
 		BotBrain = {},
@@ -142,6 +152,7 @@ local function open(speed: number, start: any, dockX: number?): World
 		Collisions = { add = nothing },
 		Docks = {
 			lend = function()
+				world.lent += 1
 				return { ground = CFrame.new(world.dockX, 0, DOCK) }
 			end,
 			takeBack = nothing,
@@ -149,12 +160,13 @@ local function open(speed: number, start: any, dockX: number?): World
 		Fights = { unrank = nothing },
 		Leaving = {
 			remove = function(mech)
+				world.faded += 1
 				mech:Destroy()
 			end,
 		},
 		MechAssembly = {
 			create = function(_, ground)
-				local mech = newMech(ground.Position, speed)
+				local mech = newMech(ground.Position, speed, 80)
 				table.insert(bots, mech)
 				return mech
 			end,
@@ -162,13 +174,14 @@ local function open(speed: number, start: any, dockX: number?): World
 		MechHealth = { add = nothing },
 	}, services)
 
-	local player = newMech(start, 60)
+	local player = newMech(start, 60, LONG)
 	local now = 0
 	world.bots, world.closest = bots, math.huge
 	world.hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 }
 	-- The free dock that the next bot comes out of.
 	world.dockX = dockX or 1000
 	world.aside = 0
+	world.squads, world.lent, world.faded = BotSquads, 0, 0
 	function world.run(seconds: number, velocity: any?)
 		local speedNow = velocity or Vector3.zero
 		player.PrimaryPart.AssemblyLinearVelocity = speedNow
@@ -193,6 +206,9 @@ local function open(speed: number, start: any, dockX: number?): World
 			end
 		end
 	end
+	if HAS_YARD then
+		return world
+	end
 	world.run(30)
 	assert(#bots == 1 and bots[1].PrimaryPart.Anchored, "The bot isn't waiting")
 	assert((bots[1].PrimaryPart.Position - airlocks[2].Position).Magnitude < 6)
@@ -204,30 +220,34 @@ local function at(world: World, index: number): number
 	return (world.bots[index].PrimaryPart.Position.X - airlocks[2].Position.X)
 end
 
--- From the dock in front of it, the player is there before any bot can be out of the door.
-for _, speed in { 45, 60 } do
-	local world = open(speed, Vector3.new(1000, 0, DOCK + 200))
-	world.run(0.5, Vector3.new(0, 0, 0))
-	world.hangar.piloted[1].PrimaryPart.Position = Vector3.new(1000, 0, DOCK)
-	world.run(DOCK / 60, Vector3.new(0, 0, -60))
-	assert(world.bots[1].gone, "The bot stays in the way")
-	assert(world.closest > TOUCHING, `They came within {world.closest} studs`)
+local function makesRoom()
+	-- From the dock in front of it, the player is there before any bot can be out of the door.
+	for _, speed in { 45, 60 } do
+		local world = open(speed, Vector3.new(1000, 0, DOCK + 200))
+		world.run(0.5, Vector3.new(0, 0, 0))
+		world.hangar.piloted[1].PrimaryPart.Position = Vector3.new(1000, 0, DOCK)
+		world.run(DOCK / 60, Vector3.new(0, 0, -60))
+		assert(world.bots[1].gone, "The bot stays in the way")
+		assert(world.closest > TOUCHING, `They came within {world.closest} studs`)
+		world.hangar.claims = { [airlocks[2]] = 1 }
+		world.run(30)
+		assert(#world.bots >= 2 and not world.bots[#world.bots].gone, "No other bot came")
+		assert(math.abs(at(world, #world.bots)) > 400, "The new bot went to the player's airlock")
+	end
+
+	-- From farther away, it makes room and goes to another airlock.
+	local far = DOCK + 530
+	local world = open(60, Vector3.new(1000, 0, far))
+	world.run(far / 60, Vector3.new(0, 0, -60))
+	assert(not world.bots[1].gone and world.closest > TOUCHING, `They came within {world.closest} studs`)
 	world.hangar.claims = { [airlocks[2]] = 1 }
 	world.run(30)
-	assert(#world.bots >= 2 and not world.bots[#world.bots].gone, "No other bot came")
-	assert(math.abs(at(world, #world.bots)) > 400, "The new bot went to the player's airlock")
+	assert(#world.bots == 1 and math.abs(at(world, 1)) > 400 and world.bots[1].PrimaryPart.Anchored)
 end
-
--- From farther away, it makes room and goes to another airlock.
-local world = open(60, Vector3.new(1000, 0, 900))
-world.run(900 / 60, Vector3.new(0, 0, -60))
-assert(not world.bots[1].gone and world.closest > TOUCHING, `They came within {world.closest} studs`)
-world.hangar.claims = { [airlocks[2]] = 1 }
-world.run(30)
-assert(#world.bots == 1 and math.abs(at(world, 1)) > 400 and world.bots[1].PrimaryPart.Anchored)
+makesRoom()
 
 -- Driving past doesn't chase it away, straight or at a slant.
-world = open(60, Vector3.new(400, 0, 218))
+local world = open(60, Vector3.new(400, 0, 218))
 world.run(20, Vector3.new(60, 0, 0))
 assert(not world.bots[1].gone and math.abs(at(world, 1)) < 6)
 world = open(60, Vector3.new(875, 0, 210))
@@ -249,6 +269,51 @@ for _, speed in { 45, 60 } do
 	world = open(speed, Vector3.new(0, 0, 2000), 790)
 	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
 end
+
+-- The same in the hangar for mechs of 330 studs (docs/maps/giant-bay.md), with one of the biggest and with a small one.
+-- The numbers above are for today's hangar.
+SIZE, DOCK, FRAME_DEEP, FREE = Vector3.new(360, 6, 360), 784, 200, 140
+for index, airlock in airlocks do
+	local platform = airlock.FindFirstChild()
+	platform.CFrame, platform.Position = CFrame.new(index * 665 - 330, 0, 0), Vector3.new(index * 665 - 330, 0, 0)
+	platform.Size, airlock.Position = SIZE, platform.Position
+end
+for _, long in { 330, 100 } do
+	LONG, TOUCHING = long, long / 2 + 40
+	makesRoom()
+end
+
+-- The hangar with a yard. Justin decided on 2026-12-24: "No bots in yard". So nobody sees one before the match, and nobody reads
+-- that one is ready. The biggest mech is 330 studs high, and the yard's floor is on the ground.
+HAS_YARD = true
+world = open(150, Vector3.new(0, 0, 2300))
+world.hangar.size, world.hangar.spacing = 2, 180
+local built = 0
+for second = 1, 60 do
+	world.squads.gather(3, world.hangar, second)
+	-- They get built one squad at a time, so the server doesn't stop for all of them at the launch.
+	assert(#world.bots - built <= 2, "Two squads were built at once")
+	built = #world.bots
+	for _, bot in world.bots do
+		assert(bot.Parent == nil, "A bot is in the world before the match")
+	end
+	assert(world.squads.arrived() == 0, "A bot that nobody sees counts as ready")
+end
+assert(built == 6, `{built} bots for 3 squads of 2`)
+assert(world.lent == 0, "A bot took a dock")
+-- One squad fewer. It never was there, so it can't fade away in the yard.
+world.squads.gather(2, world.hangar, 61)
+assert(world.bots[5].gone and world.bots[6].gone and world.faded == 0)
+-- The match gets as many as it needs, also when they aren't built yet. They come into the world far under the floor.
+local boarded = world.squads.board(4, world.hangar)
+assert(#boarded == 4)
+for _, squad in boarded do
+	assert(#squad.mechs == 2)
+	for _, bot in squad.mechs do
+		assert(bot.Parent == "Mechs" and not bot.gone and bot:GetAttribute("InMatch") == true)
+		assert(bot.PrimaryPart.Position.Y < -165, "A bot shows above the yard's floor")
+	end
+end
 print(
-	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"
+	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by. In a hangar with a yard nobody sees them before the match"
 )

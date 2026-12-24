@@ -24,6 +24,8 @@ export type View = {
 	hasCrateFailed: boolean,
 	-- Whether a match runs, so that no airlock takes anyone until it is over.
 	isMatchOn: boolean?,
+	-- Whether the hangar has a yard in place of airlocks.
+	hasYard: boolean?,
 	-- The names of the buttons on the player's controller.
 	pad: { open: string, fire: string, repair: string },
 }
@@ -104,6 +106,8 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
 			else `Stand still and {pick(input, "press R", "", `press {view.pad.repair}`)} to repair`
+	elseif view.hasYard then
+		return if isTouch then "Drive into the yard" else "Drive into the yard for a real match"
 	elseif view.isMatchOn then
 		return if isTouch then "Next match after this one" else "The next match opens after this one"
 	end

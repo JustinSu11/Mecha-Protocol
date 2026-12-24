@@ -90,6 +90,9 @@ local function load(name: string): any
 end
 
 modules.ArenaLaunch = {
+	isInYard = function()
+		return false
+	end,
 	isAboard = function(airlock, mech)
 		return mech.at == airlock
 	end,
@@ -98,6 +101,9 @@ modules.ArenaLaunch = {
 	end,
 	isSearching = function()
 		return false
+	end,
+	timeLeft = function()
+		return nil
 	end,
 	launch = function()
 		launches += 1

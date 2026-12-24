@@ -110,10 +110,13 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			Arenas = require("../src/shared/Arenas"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
+			DockPlan = require("../src/shared/DockPlan"),
 			FriendBonus = require("../src/shared/FriendBonus"),
 			Levels = require("../src/shared/Levels"),
+			MechSize = require("../src/shared/MechSize"),
 			Rewards = require("../src/shared/Rewards"),
 			Scoreboard = require("../src/shared/Scoreboard"),
 		},

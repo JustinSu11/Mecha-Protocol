@@ -150,6 +150,9 @@ local yard = {
 						end,
 					}
 				end,
+				GetDescendants = function()
+					return {}
+				end,
 			}
 	end,
 }

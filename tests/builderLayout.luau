@@ -126,6 +126,13 @@ for _, screen in screens do
 		local frame = BuilderLayout.frame(free, centerX, centerY, focal)
 		local radius = 50
 		local distance = BuilderLayout.distance(radius, frame)
+		-- From where all of a mech of 33 cubes each way fits, the camera is still inside the gray bay around the stage. Its
+		-- walls are half of BAY in BuilderStage.luau from the middle of the grid. The middle of a mech that is built to one
+		-- side is half its length from there.
+		local wall = if width < 1000 or height < 520 or height > width then 4096 else 1024
+		local corner = 330 * math.sqrt(3) / 2
+		local aside = math.sqrt(1 + (frame.right ^ 2 + frame.down ^ 2) / focal ^ 2)
+		assert(distance / radius * corner * aside + 165 < wall, `{name}: the camera would leave the build bay`)
 		local middleX, middleY = frame.right * distance / focal, frame.down * distance / focal
 		local left, right, top, bottom = math.huge, -math.huge, math.huge, -math.huge
 		for around = 0, 355, 5 do
