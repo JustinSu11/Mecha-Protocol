@@ -17,11 +17,8 @@ DockPlan.FRONT, DockPlan.BACK = -82, 82
 DockPlan.HINGE_X, DockPlan.HINGE_Z = 73, -73
 DockPlan.BRIDGE = 64
 
--- What holds the walkways up stands at least this far to each side of the middle, and this far behind it. The biggest mech
--- can turn all the way around between them.
-DockPlan.POSTS, DockPlan.SPINE = 85, 82
--- Pieces of a dock that start higher than this hang in the air. The rig, the desk and the feet of the posts are lower.
-local HANGS = 20
+-- Everything this close to the middle, to each side, belongs to the dock. The shelves beside it start further out.
+DockPlan.SIDE = 150
 
 -- How long the bridge takes to swing, in seconds.
 DockPlan.SWING = 2.5
@@ -46,22 +43,21 @@ function DockPlan.isUp(at: Vector3): boolean
 		and at.Z < DockPlan.BACK + 2
 end
 
--- Whether a piece of a dock hangs where a mech turns around: a walkway with its railings and gates, or the bridge. `frame`
--- is where the middle of the piece is. Mechs go through these pieces, because one with its corners between two walkways
--- gets stuck. Pilots on foot stand on them.
+-- Whether a mech goes through a solid piece of a dock: its walkways, bridge, posts, stairs, lift and rig, but not the
+-- shelves beside it. A mech turns around its CPU, so one that reaches far to one side swings out of the middle, and any
+-- post there can hook it. Pilots on foot still stand on everything. `frame` is where the middle of the piece is.
 function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
-	local right, up, look = frame.RightVector, frame.UpVector, frame.LookVector
-	local function half(x: number, y: number, z: number): number
-		return (math.abs(x) * size.X + math.abs(y) * size.Y + math.abs(z) * size.Z) / 2
-	end
-	return frame.Position.Y - half(right.Y, up.Y, look.Y) > HANGS
-		and math.abs(frame.Position.X) - half(right.X, up.X, look.X) < DockPlan.POSTS
-		and frame.Position.Z - half(right.Z, up.Z, look.Z) < DockPlan.SPINE
+	local half = (
+		math.abs(frame.RightVector.X) * size.X
+		+ math.abs(frame.UpVector.X) * size.Y
+		+ math.abs(frame.LookVector.X) * size.Z
+	) / 2
+	return math.abs(frame.Position.X) - half < DockPlan.SIDE
 end
 
 -- Whether a mech at `at` could be on its way out of the dock, or back in.
 function DockPlan.isNear(at: Vector3): boolean
-	return math.abs(at.X) < 150 and math.abs(at.Z) < 220
+	return math.abs(at.X) < DockPlan.SIDE and math.abs(at.Z) < 220
 end
 
 -- How far a half of the bridge is turned, in radians, around its post. The model stands closed. `side` is 1 for the half

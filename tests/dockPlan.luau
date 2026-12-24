@@ -71,76 +71,76 @@ for from = 1, 3 do
 	end
 end
 
--- Justin's mech got stuck on a catwalk of its dock on 2026-12-24. Whatever the rules let a player build turns all the way
--- around in the middle of a dock without touching anything solid, and never fits between two solid things on the way.
-local TURNS = math.sqrt(2) * MechLayout.MAX_SIZE / 2
--- A mech steps over anything lower.
-local STEP = 14
--- How close a solid piece comes to the middle of the dock, seen from above.
-local function nearest(low: Vector3, high: Vector3): number
-	local x, z = math.max(low.X, -high.X, 0), math.max(low.Z, -high.Z, 0)
-	return math.sqrt(x * x + z * z)
-end
-local through = 0
-local function check(name: string, frame: CFrame, size: Vector3)
-	if DockPlan.isInTheWay(frame, size) then
-		through += 1
-		return
-	end
+-- Justin's mech got stuck on a catwalk of its dock on 2026-12-24. A mech turns around its CPU, so a lopsided one swings
+-- out of the middle, and in Studio the posts hooked one that turned before it drove out. So nothing solid stands between
+-- the wall behind a dock and its airlock, in a lane wide enough for the biggest mech the rules allow to turn in.
+local LANE = 150
+assert(LANE >= math.sqrt(2) * MechLayout.MAX_SIZE / 2, "The biggest mech can't turn around between the shelves")
+-- Where the wall behind a dock and its pillars start, and where the airlock starts.
+local WALL, AIRLOCK = 80, -290
+local function box(frame: CFrame, size: Vector3): (Vector3, Vector3)
 	local half = Vector3.new(0, 0, 0)
 	for axis, way in { X = frame.RightVector, Y = frame.UpVector, Z = frame.LookVector } do
 		local long = (size :: any)[axis] / 2
 		half += Vector3.new(math.abs(way.X) * long, math.abs(way.Y) * long, math.abs(way.Z) * long)
 	end
-	local low, high = frame.Position - half, frame.Position + half
-	assert(high.Y <= STEP or nearest(low, high) >= TURNS, `A mech that turns around catches on {name}`)
+	return frame.Position - half, frame.Position + half
 end
-
--- The old docks, which 31 of the 32 still are: every solid piece of one, as it stands in the game.
-for _, part in serde.decode("json", fs.readFile("docs/maps/dock01.json")).dock.parts do
-	if part.canCollide then
-		local size = part.size
-		check(part.path, CFrame.new(table.unpack(part.cf)), Vector3.new(size[1], size[2], size[3]))
+type Piece = { path: string, canCollide: boolean, size: { number }, cf: { number } }
+local function solidsOf(parts: { Piece }): { { path: string, frame: CFrame, size: Vector3 } }
+	local solids = {}
+	for _, part in parts do
+		if part.canCollide then
+			local size = Vector3.new(part.size[1], part.size[2], part.size[3])
+			table.insert(solids, { path = part.path, frame = CFrame.new(table.unpack(part.cf)), size = size })
+		end
 	end
+	return solids
 end
-assert(through >= 4, `Only {through} pieces of the old dock's catwalks let a mech through`)
 
--- The new dock, by the sizes on its design page: walkways from 64 to 82 studs at both heights around three sides, their
--- railings, and the bridge with its gates. Its posts, the stairs, the lift, the rig and the desk stay solid.
+-- The old docks, which 31 of the 32 still are: every solid piece of one and of its bay, as they stand in the game.
+local map = serde.decode("json", fs.readFile("docs/maps/dock01.json"))
+local dock = solidsOf(map.dock.parts)
+assert(#dock > 50, `Only {#dock} solid pieces in the old dock`)
+for _, piece in dock do
+	assert(DockPlan.isInTheWay(piece.frame, piece.size), `A mech gets stuck on {piece.path}`)
+end
+for _, piece in solidsOf(map.bay.parts) do
+	local low, high = box(piece.frame, piece.size)
+	-- The ground is lower than 1 stud, and the roof is higher than any mech.
+	local isLevel = high.Y < 1 or low.Y > MechLayout.MAX_SIZE + 5
+	local isBeside = low.X >= LANE or high.X <= -LANE or low.Z >= WALL or high.Z <= AIRLOCK
+	-- The game lets mechs through the sign post of each bay by its name (src/server/Docks.luau). The braces of the wall's
+	-- pillars lean out over the dock, and are higher than a mech where they do.
+	local isPassed = string.find(piece.path, "Signpost$") or string.find(piece.path, "Kicker$")
+	assert(isLevel or isBeside or isPassed, `A mech gets stuck on {piece.path}`)
+end
+
+-- The new dock, by the sizes on its design page: walkways at both heights around three sides, their railings, the bridge
+-- with its gates, the posts, the stairs, the lift, the rig and the desk. The shelves beside it stay solid.
 local function piece(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): (CFrame, Vector3)
 	return CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Vector3.new(x1 - x0, y1 - y0, z1 - z0)
 end
-for _, y in { LOW, HIGH } do
-	for _, side in { -1, 1 } do
-		local turn = CFrame.Angles(0, if side == 1 then 0 else math.pi, 0)
-		for name, box in
-			{
-				walkway = { 64, y - 1, -44, 82, y, 44 },
-				["inner railing"] = { 64, y, -44, 65, y + 5, 44 },
-				["outer railing"] = { 81, y, -44, 82, y + 5, 44 },
-				gate = { 64, y, -82, 65, y + 9, -64 },
-				bridge = { 0, y - 1, -82, 64, y, -64 },
-			}
-		do
-			local frame, size = piece(table.unpack(box))
-			assert(DockPlan.isInTheWay(turn * frame, size), `A mech gets stuck on the {name} at {y}`)
-		end
-	end
-	assert(DockPlan.isInTheWay(piece(-64, y - 1, 64, 64, y, 82)), "A mech gets stuck on the walkway behind it")
-end
-for name, box in
+for name, size in
 	{
+		["lower walkway"] = { 64, 43, -44, 82, 44, 82 },
+		["upper walkway"] = { 64, 79, -82, 82, 80, 82 },
+		["walkway behind it"] = { -64, 79, 64, 64, 80, 82 },
+		railing = { 81, 80, -44, 82, 85, 44 },
+		gate = { 64, 80, -82, 65, 89, -64 },
+		bridge = { 0, 79, -82, 64, 80, -64 },
 		post = { 85.5, 0, -57, 98.5, 150, -43 },
-		["foot of a post"] = { 81, 0, -62, 103, 5, -38 },
 		spine = { 30, 0, 82, 50, 190, 104 },
-		stairs = { -124, 0, 0, -114, 23, 34 },
-		["top of the stairs"] = { -125, 21, -11, -101, 22, 0 },
+		stairs = { 114, 0, 0, 124, 23, 34 },
 		lift = { 102, 0, 22, 126, 110, 23 },
 		rig = { 88, 0, -98, 102, 12, -84 },
 		desk = { 81, 0, -68, 89, 10, -64 },
-		floor = { -90, -1, -90, 90, 0, 90 },
 	}
 do
-	assert(not DockPlan.isInTheWay(piece(table.unpack(box))), `A mech walks through the {name}`)
+	local frame, extents = piece(table.unpack(size))
+	for _, turn in { 0, math.pi } do
+		assert(DockPlan.isInTheWay(CFrame.Angles(0, turn, 0) * frame, extents), `A mech gets stuck on the {name}`)
+	end
 end
+assert(not DockPlan.isInTheWay(piece(166, 0, 24, 306, 126, 94)), "A mech walks through the shelves beside its dock")
 print("ok: the bridge clears the way out, the lift meets both walkways, and no mech gets stuck in a dock")

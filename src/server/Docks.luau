@@ -343,7 +343,7 @@ local function readDock(model: Instance): Dock
 	assert(buildHere, `Missing BuilderControls.BuildHere in {model.Name}`)
 	for _, item in model:GetDescendants() do
 		if item:IsA("BasePart") and DockPlan.isInTheWay(spot.CFrame:ToObjectSpace(item.CFrame), item.Size) then
-			item.CollisionGroup = MechAssembly.WALKWAYS
+			item.CollisionGroup = MechAssembly.DOCKS
 		end
 	end
 	return { rig = rig, spot = spot, controls = buildHere }
@@ -352,9 +352,17 @@ end
 function Docks.start(yard: Model)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Docks")
-	assert(folder, "Missing SoloYard.HangarRing.Docks")
+	assert(ring and folder, "Missing SoloYard.HangarRing.Docks")
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
+	end
+	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.
+	local concourse = ring:FindFirstChild("Concourse")
+	for _, bay in if concourse then concourse:GetChildren() else {} do
+		local post = bay:FindFirstChild("Signpost")
+		if post and post:IsA("BasePart") then
+			post.CollisionGroup = MechAssembly.DOCKS
+		end
 	end
 
 	mechs = Instance.new("Folder")

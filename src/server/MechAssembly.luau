@@ -18,10 +18,10 @@ local MechAssembly = {}
 PhysicsService:RegisterCollisionGroup("Mechs")
 PhysicsService:RegisterCollisionGroup("Wrecks")
 PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
--- The walkways of a dock carry pilots, but never hold a mech.
-MechAssembly.WALKWAYS = "Walkways"
-PhysicsService:RegisterCollisionGroup(MechAssembly.WALKWAYS)
-PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.WALKWAYS, false)
+-- The pieces of a dock carry pilots, but never hold a mech.
+MechAssembly.DOCKS = "Docks"
+PhysicsService:RegisterCollisionGroup(MechAssembly.DOCKS)
+PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.DOCKS, false)
 
 -- Roblox mass for each unit of part weight.
 local MASS = 200
