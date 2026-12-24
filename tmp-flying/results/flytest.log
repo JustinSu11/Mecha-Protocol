@@ -1,0 +1,434 @@
+# Every FLYTEST line, in order
+2026-12-24T14:01:12.785Z FLYTEST info: the place has its own JunkRotor model
+2026-12-24T14:01:18.300Z FLYTEST starts
+2026-12-24T14:01:18.455Z FLYTEST build | smallThruster | weight 180 | design: lift 55.6, air speed 60.0, ground 60.0 | mech: Fly 55.6, AirSpeed 0.0, Speed 60.0, Jump 140.0, HoverGap 0, Glides false | size 76.00077819824219, 70.0000991821289, 60
+2026-12-24T14:01:18.456Z FLYTEST ok | smallThruster: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.456Z FLYTEST build | bigThruster | weight 478 | design: lift 41.8, air speed 60.0, ground 60.0 | mech: Fly 41.8, AirSpeed 0.0, Speed 60.0, Jump 140.0, HoverGap 0, Glides false | size 84, 110.0000991821289, 42
+2026-12-24T14:01:18.458Z FLYTEST ok | bigThruster: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.459Z FLYTEST build | twoRotor | weight 134 | design: lift 44.8, air speed 88.0, ground 88.0 | mech: Fly 44.8, AirSpeed 88.0, Speed 88.0, Jump 0.0, HoverGap 8, Glides false | size 60, 48, 120
+2026-12-24T14:01:18.460Z FLYTEST ok | twoRotor: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.460Z FLYTEST build | fourRotor | weight 430 | design: lift 27.9, air speed 88.0, ground 88.0 | mech: Fly 27.9, AirSpeed 88.0, Speed 88.0, Jump 0.0, HoverGap 8, Glides false | size 120, 48, 200
+2026-12-24T14:01:18.462Z FLYTEST FAIL | fourRotor: a player can build it | measured no problems | expected only too long, on purpose (200 of 120)
+2026-12-24T14:01:18.462Z FLYTEST build | smallPlane | weight 123 | design: lift 40.7, air speed 115.0, ground 115.0 | mech: Fly 40.7, AirSpeed 115.0, Speed 115.0, Jump 0.0, HoverGap 8, Glides true | size 140, 38.000099182128906, 40
+2026-12-24T14:01:18.462Z FLYTEST ok | smallPlane: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.463Z FLYTEST build | bigPlane | weight 298 | design: lift 50.3, air speed 115.0, ground 115.0 | mech: Fly 50.3, AirSpeed 115.0, Speed 115.0, Jump 0.0, HoverGap 8, Glides true | size 140, 38.000099182128906, 120
+2026-12-24T14:01:18.463Z FLYTEST ok | bigPlane: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.464Z FLYTEST build | mixed | weight 203 | design: lift 39.4, air speed 88.0, ground 88.0 | mech: Fly 39.4, AirSpeed 88.0, Speed 88.0, Jump 0.0, HoverGap 8, Glides true | size 140, 50, 80
+2026-12-24T14:01:18.464Z FLYTEST ok | mixed: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.464Z FLYTEST build | lopsided | weight 238 | design: lift 25.2, air speed 88.0, ground 88.0 | mech: Fly 25.2, AirSpeed 88.0, Speed 88.0, Jump 0.0, HoverGap 8, Glides false | size 82, 48, 120
+2026-12-24T14:01:18.465Z FLYTEST ok | lopsided: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.466Z FLYTEST build | legsRotors | weight 200 | design: lift 30.0, air speed 88.0, ground 60.0 | mech: Fly 30.0, AirSpeed 88.0, Speed 60.0, Jump 88.6, HoverGap 0, Glides false | size 76.00077819824219, 90.0000991821289, 120
+2026-12-24T14:01:18.467Z FLYTEST ok | legsRotors: a player can build it | measured no problems | expected no problems
+2026-12-24T14:01:18.467Z FLYTEST build | tooHeavy | weight 315 | design lift 15.9, under 20 so it can't fly
+2026-12-24T14:01:23.916Z FLYTEST flight | smallThruster: rest | tilt at most 0.0 deg | biggest jerk 14.7 studs/s in one step | feet from 1.0 to 2.0
+2026-12-24T14:01:23.917Z FLYTEST ok | smallThruster: stands before take-off | measured 1.0 studs | expected on its feet, 0 to 2
+2026-12-24T14:01:23.917Z FLYTEST flight | bigThruster: rest | tilt at most 0.0 deg | biggest jerk 14.7 studs/s in one step | feet from 1.0 to 2.0
+2026-12-24T14:01:23.917Z FLYTEST ok | bigThruster: stands before take-off | measured 1.0 studs | expected on its feet, 0 to 2
+2026-12-24T14:01:23.917Z FLYTEST flight | twoRotor: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.917Z FLYTEST ok | twoRotor: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.917Z FLYTEST flight | fourRotor: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.917Z FLYTEST ok | fourRotor: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.917Z FLYTEST flight | smallPlane: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.917Z FLYTEST ok | smallPlane: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.917Z FLYTEST flight | bigPlane: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.917Z FLYTEST ok | bigPlane: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.917Z FLYTEST flight | mixed: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.917Z FLYTEST ok | mixed: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.918Z FLYTEST flight | lopsided: rest | tilt at most 0.0 deg | biggest jerk 60.0 studs/s in one step | feet from 2.0 to 9.2
+2026-12-24T14:01:23.918Z FLYTEST ok | lopsided: floats before take-off | measured 9.0 studs | expected 8 studs
+2026-12-24T14:01:23.918Z FLYTEST flight | legsRotors: rest | tilt at most 0.0 deg | biggest jerk 14.7 studs/s in one step | feet from 1.0 to 2.0
+2026-12-24T14:01:23.918Z FLYTEST ok | legsRotors: stands before take-off | measured 1.0 studs | expected on its feet, 0 to 2
+2026-12-24T14:01:27.517Z FLYTEST flight | smallThruster: tap of jump | tilt at most 0.0 deg | biggest jerk 136.7 studs/s in one step | feet from 1.0 to 49.8
+2026-12-24T14:01:27.517Z FLYTEST ok | smallThruster: a tap only jumps | measured rose to 49.8, ends at 1.0, flew false | expected a jump, no flight, back down
+2026-12-24T14:01:27.517Z FLYTEST flight | bigThruster: tap of jump | tilt at most 0.0 deg | biggest jerk 136.7 studs/s in one step | feet from 1.0 to 49.8
+2026-12-24T14:01:27.517Z FLYTEST ok | bigThruster: a tap only jumps | measured rose to 49.8, ends at 1.0, flew false | expected a jump, no flight, back down
+2026-12-24T14:01:27.517Z FLYTEST flight | twoRotor: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.517Z FLYTEST ok | twoRotor: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | fourRotor: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.518Z FLYTEST ok | fourRotor: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | smallPlane: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.518Z FLYTEST ok | smallPlane: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | bigPlane: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.518Z FLYTEST ok | bigPlane: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | mixed: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.518Z FLYTEST ok | mixed: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | lopsided: tap of jump | tilt at most 0.0 deg | biggest jerk 30.0 studs/s in one step | feet from 9.0 to 9.9
+2026-12-24T14:01:27.518Z FLYTEST ok | lopsided: a tap takes off at once (no jump) | measured flew true, feet 9.0 | expected it flies
+2026-12-24T14:01:27.518Z FLYTEST flight | legsRotors: tap of jump | tilt at most 0.0 deg | biggest jerk 85.3 studs/s in one step | feet from 1.0 to 20.3
+2026-12-24T14:01:27.518Z FLYTEST ok | legsRotors: a tap only jumps | measured rose to 20.3, ends at 1.0, flew false | expected a jump, no flight, back down
+2026-12-24T14:01:28.915Z FLYTEST flight | tooHeavy: hold jump for 5 s | tilt at most 0.0 deg | biggest jerk 64.2 studs/s in one step | feet from 1.0 to 12.1
+2026-12-24T14:01:31.915Z FLYTEST ok | tooHeavy: never leaves the ground but for its legs' jump | measured up to 12.1, ends at 1.0, counted as flying for a moment: true | expected no higher than its legs' jump (under 25)
+2026-12-24T14:01:33.516Z FLYTEST flight | smallThruster: hold jump | tilt at most 0.0 deg | biggest jerk 133.5 studs/s in one step | feet from 1.0 to 350.9
+2026-12-24T14:01:33.516Z FLYTEST ok | smallThruster: rises at the listed speed | measured 55.6 studs/s | expected 55.6
+2026-12-24T14:01:33.516Z FLYTEST flight | bigThruster: hold jump | tilt at most 0.0 deg | biggest jerk 133.5 studs/s in one step | feet from 1.0 to 275.1
+2026-12-24T14:01:33.516Z FLYTEST ok | bigThruster: rises at the listed speed | measured 41.8 studs/s | expected 41.8
+2026-12-24T14:01:33.516Z FLYTEST flight | legsRotors: hold jump | tilt at most 0.0 deg | biggest jerk 82.0 studs/s in one step | feet from 1.0 to 188.8
+2026-12-24T14:01:33.516Z FLYTEST ok | legsRotors: rises at the listed speed | measured 30.0 studs/s | expected 30.0
+2026-12-24T14:01:34.815Z FLYTEST flight | twoRotor: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 271.0
+2026-12-24T14:01:34.815Z FLYTEST ok | twoRotor: rises at the listed speed | measured 44.8 studs/s | expected 44.8
+2026-12-24T14:01:34.815Z FLYTEST flight | fourRotor: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 173.8
+2026-12-24T14:01:34.815Z FLYTEST ok | fourRotor: rises at the listed speed | measured 27.9 studs/s | expected 27.9
+2026-12-24T14:01:34.815Z FLYTEST flight | smallPlane: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 247.4
+2026-12-24T14:01:34.815Z FLYTEST ok | smallPlane: rises at the listed speed | measured 40.6 studs/s | expected 40.7
+2026-12-24T14:01:34.815Z FLYTEST flight | bigPlane: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 302.7
+2026-12-24T14:01:34.815Z FLYTEST ok | bigPlane: rises at the listed speed | measured 50.3 studs/s | expected 50.3
+2026-12-24T14:01:34.815Z FLYTEST flight | mixed: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 240.2
+2026-12-24T14:01:34.815Z FLYTEST ok | mixed: rises at the listed speed | measured 39.4 studs/s | expected 39.4
+2026-12-24T14:01:34.816Z FLYTEST flight | lopsided: hold jump | tilt at most 0.0 deg | biggest jerk 2.7 studs/s in one step | feet from 9.0 to 158.1
+2026-12-24T14:01:34.816Z FLYTEST ok | lopsided: rises at the listed speed | measured 25.2 studs/s | expected 25.2
+2026-12-24T14:01:35.715Z FLYTEST flight | tooHeavy: 300 studs up with jump held | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 1.0 to 300.0
+2026-12-24T14:01:35.715Z FLYTEST ok | tooHeavy: sinks in the air, slower than a fall | measured 28.6 studs/s down | expected 10 to 100
+2026-12-24T14:01:45.016Z FLYTEST flight | smallThruster: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 351.8 to 359.2
+2026-12-24T14:01:45.016Z FLYTEST ok | smallThruster: holds its height | measured off by 0.0 studs at most, coasted 7.4 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:45.016Z FLYTEST flight | bigThruster: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 275.8 to 279.9
+2026-12-24T14:01:45.016Z FLYTEST ok | bigThruster: holds its height | measured off by 0.0 studs at most, coasted 4.1 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:45.016Z FLYTEST flight | legsRotors: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 189.3 to 191.3
+2026-12-24T14:01:45.016Z FLYTEST ok | legsRotors: holds its height | measured off by 0.0 studs at most, coasted 2.0 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.315Z FLYTEST flight | twoRotor: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 271.8 to 276.5
+2026-12-24T14:01:46.315Z FLYTEST ok | twoRotor: holds its height | measured off by 0.0 studs at most, coasted 4.7 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.316Z FLYTEST flight | fourRotor: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 174.2 to 176.0
+2026-12-24T14:01:46.316Z FLYTEST ok | fourRotor: holds its height | measured off by 0.0 studs at most, coasted 1.8 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.316Z FLYTEST flight | smallPlane: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 248.1 to 251.9
+2026-12-24T14:01:46.316Z FLYTEST ok | smallPlane: holds its height | measured off by 0.0 studs at most, coasted 3.9 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.316Z FLYTEST flight | bigPlane: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 303.5 to 309.5
+2026-12-24T14:01:46.316Z FLYTEST ok | bigPlane: holds its height | measured off by 0.0 studs at most, coasted 6.0 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.316Z FLYTEST flight | mixed: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 240.9 to 244.5
+2026-12-24T14:01:46.316Z FLYTEST ok | mixed: holds its height | measured off by 0.0 studs at most, coasted 3.6 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:46.316Z FLYTEST flight | lopsided: let go and hold for 10 s | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 158.5 to 159.9
+2026-12-24T14:01:46.316Z FLYTEST ok | lopsided: holds its height | measured off by 0.0 studs at most, coasted 1.4 up after the key went up | expected within 2 studs for 10 s
+2026-12-24T14:01:49.018Z FLYTEST flight | smallThruster: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 359.2 to 359.2
+2026-12-24T14:01:49.018Z FLYTEST ok | smallThruster: top air speed | measured 60.0 studs/s | expected 60.0
+2026-12-24T14:01:49.018Z FLYTEST flight | bigThruster: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 279.9 to 279.9
+2026-12-24T14:01:49.018Z FLYTEST ok | bigThruster: top air speed | measured 60.0 studs/s | expected 60.0
+2026-12-24T14:01:49.018Z FLYTEST flight | legsRotors: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 191.3 to 191.3
+2026-12-24T14:01:49.018Z FLYTEST ok | legsRotors: top air speed | measured 88.0 studs/s | expected 88.0
+2026-12-24T14:01:50.314Z FLYTEST flight | twoRotor: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 276.5 to 276.5
+2026-12-24T14:01:50.314Z FLYTEST ok | twoRotor: top air speed | measured 88.0 studs/s | expected 88.0
+2026-12-24T14:01:50.314Z FLYTEST flight | fourRotor: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 176.0 to 176.0
+2026-12-24T14:01:50.314Z FLYTEST ok | fourRotor: top air speed | measured 88.0 studs/s | expected 88.0
+2026-12-24T14:01:50.314Z FLYTEST flight | smallPlane: forward at full speed | tilt at most 0.0 deg | biggest jerk 2.0 studs/s in one step | feet from 251.9 to 251.9
+2026-12-24T14:01:50.314Z FLYTEST ok | smallPlane: top air speed | measured 115.0 studs/s | expected 115.0
+2026-12-24T14:01:50.314Z FLYTEST flight | bigPlane: forward at full speed | tilt at most 0.0 deg | biggest jerk 2.0 studs/s in one step | feet from 309.5 to 309.5
+2026-12-24T14:01:50.314Z FLYTEST ok | bigPlane: top air speed | measured 115.0 studs/s | expected 115.0
+2026-12-24T14:01:50.314Z FLYTEST flight | mixed: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 244.5 to 244.5
+2026-12-24T14:01:50.314Z FLYTEST ok | mixed: top air speed | measured 88.0 studs/s | expected 88.0
+2026-12-24T14:01:50.314Z FLYTEST flight | lopsided: forward at full speed | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 159.9 to 159.9
+2026-12-24T14:01:50.314Z FLYTEST ok | lopsided: top air speed | measured 88.0 studs/s | expected 88.0
+2026-12-24T14:01:52.014Z FLYTEST flight | smallThruster: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 359.2 to 359.2
+2026-12-24T14:01:52.014Z FLYTEST ok | smallThruster: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:52.014Z FLYTEST flight | bigThruster: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 279.9 to 279.9
+2026-12-24T14:01:52.014Z FLYTEST ok | bigThruster: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:52.014Z FLYTEST flight | legsRotors: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 191.3 to 191.3
+2026-12-24T14:01:52.014Z FLYTEST ok | legsRotors: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.314Z FLYTEST flight | twoRotor: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 276.5 to 276.5
+2026-12-24T14:01:53.314Z FLYTEST ok | twoRotor: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.315Z FLYTEST flight | fourRotor: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 176.0 to 176.0
+2026-12-24T14:01:53.315Z FLYTEST ok | fourRotor: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.315Z FLYTEST flight | smallPlane: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 251.9 to 251.9
+2026-12-24T14:01:53.315Z FLYTEST ok | smallPlane: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.315Z FLYTEST flight | bigPlane: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 309.5 to 309.5
+2026-12-24T14:01:53.315Z FLYTEST ok | bigPlane: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.315Z FLYTEST flight | mixed: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 244.5 to 244.5
+2026-12-24T14:01:53.315Z FLYTEST ok | mixed: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:53.315Z FLYTEST flight | lopsided: keys up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 159.9 to 159.9
+2026-12-24T14:01:53.315Z FLYTEST ok | lopsided: stops and hovers with no direction | measured 0.0 studs in 1 s | expected under 3
+2026-12-24T14:01:54.517Z FLYTEST flight | smallThruster: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 359.2 to 359.2
+2026-12-24T14:01:54.517Z FLYTEST ok | smallThruster: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:54.517Z FLYTEST flight | bigThruster: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 279.9 to 279.9
+2026-12-24T14:01:54.517Z FLYTEST ok | bigThruster: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:54.517Z FLYTEST flight | legsRotors: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 191.3 to 191.3
+2026-12-24T14:01:54.517Z FLYTEST ok | legsRotors: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:55.814Z FLYTEST flight | twoRotor: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 276.5 to 276.5
+2026-12-24T14:01:55.814Z FLYTEST ok | twoRotor: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:55.814Z FLYTEST flight | fourRotor: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 176.0 to 176.0
+2026-12-24T14:01:55.814Z FLYTEST ok | fourRotor: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:55.815Z FLYTEST flight | lopsided: forward looking 30 degrees up | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 159.9 to 159.9
+2026-12-24T14:01:55.815Z FLYTEST ok | lopsided: keeps level however its pilot looks | measured 0.0 studs | expected 0
+2026-12-24T14:01:56.314Z FLYTEST flight | smallPlane: sideways | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 251.9 to 251.9
+2026-12-24T14:01:56.314Z FLYTEST ok | smallPlane: sideways at half speed | measured 57.5 studs/s | expected 57.5
+2026-12-24T14:01:56.314Z FLYTEST flight | bigPlane: sideways | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 309.5 to 309.5
+2026-12-24T14:01:56.314Z FLYTEST ok | bigPlane: sideways at half speed | measured 57.5 studs/s | expected 57.5
+2026-12-24T14:01:56.315Z FLYTEST flight | mixed: sideways | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 244.5 to 244.5
+2026-12-24T14:01:56.315Z FLYTEST ok | mixed: sideways at half speed | measured 43.9 studs/s | expected 44.0
+2026-12-24T14:01:59.499Z FLYTEST flight | smallThruster: turn around while flying | tilt at most 0.0 deg | biggest jerk 2.0 studs/s in one step | feet from 359.2 to 359.2
+2026-12-24T14:01:59.499Z FLYTEST ok | smallThruster: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:01:59.499Z FLYTEST flight | bigThruster: turn around while flying | tilt at most 0.0 deg | biggest jerk 2.0 studs/s in one step | feet from 279.9 to 279.9
+2026-12-24T14:01:59.499Z FLYTEST ok | bigThruster: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:01:59.500Z FLYTEST flight | legsRotors: turn around while flying | tilt at most 0.0 deg | biggest jerk 2.0 studs/s in one step | feet from 191.3 to 191.3
+2026-12-24T14:01:59.500Z FLYTEST ok | legsRotors: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:00.798Z FLYTEST flight | twoRotor: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 276.5 to 276.5
+2026-12-24T14:02:00.798Z FLYTEST ok | twoRotor: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:00.798Z FLYTEST flight | lopsided: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 159.9 to 159.9
+2026-12-24T14:02:00.798Z FLYTEST ok | lopsided: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:00.815Z FLYTEST flight | smallPlane: backward | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 251.9 to 251.9
+2026-12-24T14:02:00.815Z FLYTEST ok | smallPlane: backward at half speed | measured 57.5 studs/s | expected 57.5
+2026-12-24T14:02:00.816Z FLYTEST flight | bigPlane: backward | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 309.5 to 309.5
+2026-12-24T14:02:00.816Z FLYTEST ok | bigPlane: backward at half speed | measured 57.5 studs/s | expected 57.5
+2026-12-24T14:02:00.816Z FLYTEST flight | mixed: backward | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 244.5 to 244.5
+2026-12-24T14:02:00.816Z FLYTEST ok | mixed: backward at half speed | measured 43.9 studs/s | expected 44.0
+2026-12-24T14:02:01.632Z FLYTEST flight | fourRotor: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 176.0 to 176.0
+2026-12-24T14:02:01.632Z FLYTEST ok | fourRotor: turns in the air | measured half a turn in 2.3 s, height changed 0.0 | expected turns, turn rate 1.3 rad/s, keeps its height
+2026-12-24T14:02:04.531Z FLYTEST flight | legsRotors: sink and land | tilt at most 0.2 deg | biggest jerk 75.3 studs/s in one step | feet from -0.0 to 191.3
+2026-12-24T14:02:04.531Z FLYTEST ok | legsRotors: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:05.180Z FLYTEST flight | lopsided: sink and land | tilt at most 0.1 deg | biggest jerk 13.4 studs/s in one step | feet from 9.0 to 159.9
+2026-12-24T14:02:05.181Z FLYTEST ok | lopsided: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:05.315Z FLYTEST flight | smallPlane: look 30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 251.9 to 413.6
+2026-12-24T14:02:05.315Z FLYTEST ok | smallPlane: wings follow the look at 30 degrees | measured 30.1 deg, 57.5 studs/s up, 99.1 along | expected 30 deg, 57.5 studs/s up
+2026-12-24T14:02:05.315Z FLYTEST flight | bigPlane: look 30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 309.5 to 471.2
+2026-12-24T14:02:05.315Z FLYTEST ok | bigPlane: wings follow the look at 30 degrees | measured 30.1 deg, 57.5 studs/s up, 99.1 along | expected 30 deg, 57.5 studs/s up
+2026-12-24T14:02:05.315Z FLYTEST flight | mixed: look 30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 244.5 to 370.1
+2026-12-24T14:02:05.315Z FLYTEST ok | mixed: wings follow the look at 30 degrees | measured 30.0 deg, 44.0 studs/s up, 76.2 along | expected 30 deg, 44.0 studs/s up
+2026-12-24T14:02:06.032Z FLYTEST flight | bigThruster: sink and land | tilt at most 0.1 deg | biggest jerk 74.1 studs/s in one step | feet from -0.4 to 279.9
+2026-12-24T14:02:06.032Z FLYTEST ok | bigThruster: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:06.280Z FLYTEST flight | fourRotor: sink and land | tilt at most 0.1 deg | biggest jerk 13.7 studs/s in one step | feet from 9.0 to 176.0
+2026-12-24T14:02:06.281Z FLYTEST ok | fourRotor: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:06.531Z FLYTEST flight | legsRotors: after landing | tilt at most 0.3 deg | biggest jerk 14.6 studs/s in one step | feet from 0.0 to 1.0
+2026-12-24T14:02:06.531Z FLYTEST ok | legsRotors: lands without bouncing or tipping | measured landed true, lowest -0.0, up again to 1.0, tilt 0.3 deg | expected lands, feet stay above -1.0 and under 3.5, tilt under 5
+2026-12-24T14:02:06.531Z FLYTEST ok | legsRotors: rests as before | measured 1.0 studs | expected 1.0 studs
+2026-12-24T14:02:07.113Z FLYTEST flight | twoRotor: sink and land | tilt at most 0.1 deg | biggest jerk 12.0 studs/s in one step | feet from 9.0 to 276.5
+2026-12-24T14:02:07.113Z FLYTEST ok | twoRotor: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:07.180Z FLYTEST flight | lopsided: after landing | tilt at most 0.1 deg | biggest jerk 0.2 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:07.180Z FLYTEST ok | lopsided: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:07.180Z FLYTEST ok | lopsided: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:07.330Z FLYTEST flight | smallThruster: sink and land | tilt at most 0.2 deg | biggest jerk 75.2 studs/s in one step | feet from -0.1 to 359.2
+2026-12-24T14:02:07.330Z FLYTEST ok | smallThruster: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:08.032Z FLYTEST flight | bigThruster: after landing | tilt at most 0.1 deg | biggest jerk 14.4 studs/s in one step | feet from -0.0 to 1.0
+2026-12-24T14:02:08.032Z FLYTEST ok | bigThruster: lands without bouncing or tipping | measured landed true, lowest -0.4, up again to 1.0, tilt 0.1 deg | expected lands, feet stay above -1.0 and under 3.5, tilt under 5
+2026-12-24T14:02:08.032Z FLYTEST ok | bigThruster: rests as before | measured 1.0 studs | expected 1.0 studs
+2026-12-24T14:02:08.280Z FLYTEST flight | fourRotor: after landing | tilt at most 0.1 deg | biggest jerk 0.2 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:08.281Z FLYTEST ok | fourRotor: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:08.281Z FLYTEST ok | fourRotor: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:09.114Z FLYTEST flight | twoRotor: after landing | tilt at most 0.1 deg | biggest jerk 0.2 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:09.114Z FLYTEST ok | twoRotor: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:09.114Z FLYTEST ok | twoRotor: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:09.180Z FLYTEST flight | lopsided: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 46.4
+2026-12-24T14:02:09.180Z FLYTEST ok | lopsided: takes off again | measured 46.4 | expected it flies
+2026-12-24T14:02:09.331Z FLYTEST flight | smallThruster: after landing | tilt at most 0.3 deg | biggest jerk 14.6 studs/s in one step | feet from 0.0 to 1.0
+2026-12-24T14:02:09.331Z FLYTEST ok | smallThruster: lands without bouncing or tipping | measured landed true, lowest -0.1, up again to 1.0, tilt 0.3 deg | expected lands, feet stay above -1.0 and under 3.5, tilt under 5
+2026-12-24T14:02:09.331Z FLYTEST ok | smallThruster: rests as before | measured 1.0 studs | expected 1.0 studs
+2026-12-24T14:02:10.280Z FLYTEST flight | fourRotor: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 50.4
+2026-12-24T14:02:10.280Z FLYTEST ok | fourRotor: takes off again | measured 50.4 | expected it flies
+2026-12-24T14:02:10.830Z FLYTEST flight | smallPlane: look -30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 3.4 studs/s in one step | feet from 287.7 to 422.5
+2026-12-24T14:02:10.831Z FLYTEST ok | smallPlane: wings follow the look at -30 degrees | measured -32.3 deg, -57.5 studs/s up, 91.1 along | expected -30 deg, -57.5 studs/s up
+2026-12-24T14:02:10.831Z FLYTEST flight | bigPlane: look -30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 3.4 studs/s in one step | feet from 345.3 to 480.1
+2026-12-24T14:02:10.831Z FLYTEST ok | bigPlane: wings follow the look at -30 degrees | measured -32.3 deg, -57.5 studs/s up, 91.1 along | expected -30 deg, -57.5 studs/s up
+2026-12-24T14:02:10.831Z FLYTEST flight | mixed: look -30 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 3.4 studs/s in one step | feet from 270.7 to 375.4
+2026-12-24T14:02:10.831Z FLYTEST ok | mixed: wings follow the look at -30 degrees | measured -30.5 deg, -44.0 studs/s up, 74.8 along | expected -30 deg, -44.0 studs/s up
+2026-12-24T14:02:11.113Z FLYTEST flight | twoRotor: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 75.0
+2026-12-24T14:02:11.113Z FLYTEST ok | twoRotor: takes off again | measured 75.0 | expected it flies
+2026-12-24T14:02:15.330Z FLYTEST flight | smallPlane: look 60 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 276.9 to 445.1
+2026-12-24T14:02:15.330Z FLYTEST ok | smallPlane: wings follow the look at 60 degrees | measured 60.0 deg, 60.0 studs/s up, 34.7 along | expected 60 deg, 60.0 studs/s up
+2026-12-24T14:02:15.330Z FLYTEST flight | bigPlane: look 60 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 334.5 to 502.7
+2026-12-24T14:02:15.330Z FLYTEST ok | bigPlane: wings follow the look at 60 degrees | measured 60.0 deg, 60.0 studs/s up, 34.7 along | expected 60 deg, 60.0 studs/s up
+2026-12-24T14:02:15.330Z FLYTEST flight | mixed: look 60 degrees and fly forward | tilt at most 0.0 deg | biggest jerk 2.8 studs/s in one step | feet from 264.3 to 432.5
+2026-12-24T14:02:15.330Z FLYTEST ok | mixed: wings follow the look at 60 degrees | measured 60.0 deg, 60.0 studs/s up, 34.7 along | expected 60 deg, 60.0 studs/s up
+2026-12-24T14:02:18.830Z FLYTEST flight | smallPlane: look up with no direction | tilt at most 0.0 deg | biggest jerk 0.0 studs/s in one step | feet from 454.8 to 454.8
+2026-12-24T14:02:18.830Z FLYTEST ok | smallPlane: looking up alone does not move it | measured 0.0 studs | expected 0
+2026-12-24T14:02:18.830Z FLYTEST flight | bigPlane: look up with no direction | tilt at most 0.0 deg | biggest jerk 0.0 studs/s in one step | feet from 512.4 to 512.4
+2026-12-24T14:02:18.830Z FLYTEST ok | bigPlane: looking up alone does not move it | measured 0.0 studs | expected 0
+2026-12-24T14:02:18.830Z FLYTEST flight | mixed: look up with no direction | tilt at most 0.0 deg | biggest jerk 0.0 studs/s in one step | feet from 442.2 to 442.2
+2026-12-24T14:02:18.830Z FLYTEST ok | mixed: looking up alone does not move it | measured 0.0 studs | expected 0
+2026-12-24T14:02:22.315Z FLYTEST flight | smallPlane: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 454.8 to 454.8
+2026-12-24T14:02:22.315Z FLYTEST ok | smallPlane: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:22.315Z FLYTEST flight | bigPlane: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 512.4 to 512.4
+2026-12-24T14:02:22.315Z FLYTEST ok | bigPlane: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:22.315Z FLYTEST flight | mixed: turn around while flying | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 442.2 to 442.2
+2026-12-24T14:02:22.315Z FLYTEST ok | mixed: turns in the air | measured half a turn in 1.5 s, height changed 0.0 | expected turns, turn rate 2.0 rad/s, keeps its height
+2026-12-24T14:02:31.429Z FLYTEST flight | mixed: sink and land | tilt at most 0.1 deg | biggest jerk 14.6 studs/s in one step | feet from 9.0 to 442.2
+2026-12-24T14:02:31.430Z FLYTEST ok | mixed: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:31.615Z FLYTEST flight | smallPlane: sink and land | tilt at most 0.1 deg | biggest jerk 13.1 studs/s in one step | feet from 9.0 to 454.8
+2026-12-24T14:02:31.615Z FLYTEST ok | smallPlane: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:32.580Z FLYTEST flight | bigPlane: sink and land | tilt at most 0.1 deg | biggest jerk 13.8 studs/s in one step | feet from 9.0 to 512.4
+2026-12-24T14:02:32.581Z FLYTEST ok | bigPlane: sink goes down at 60 | measured 60.0 | expected 60 studs/s
+2026-12-24T14:02:33.446Z FLYTEST flight | mixed: after landing | tilt at most 0.1 deg | biggest jerk 0.1 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:33.446Z FLYTEST ok | mixed: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:33.447Z FLYTEST ok | mixed: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:33.614Z FLYTEST flight | smallPlane: after landing | tilt at most 0.1 deg | biggest jerk 0.2 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:33.614Z FLYTEST ok | smallPlane: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:33.614Z FLYTEST ok | smallPlane: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:34.580Z FLYTEST flight | bigPlane: after landing | tilt at most 0.1 deg | biggest jerk 0.2 studs/s in one step | feet from 9.0 to 9.0
+2026-12-24T14:02:34.580Z FLYTEST ok | bigPlane: lands without bouncing or tipping | measured landed true, lowest 9.0, up again to 9.0, tilt 0.1 deg | expected lands, feet stay above 7.0 and under 11.5, tilt under 5
+2026-12-24T14:02:34.580Z FLYTEST ok | bigPlane: rests as before | measured 9.0 studs | expected 9.0 studs
+2026-12-24T14:02:35.446Z FLYTEST flight | mixed: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 67.2
+2026-12-24T14:02:35.447Z FLYTEST ok | mixed: takes off again | measured 67.2 | expected it flies
+2026-12-24T14:02:35.629Z FLYTEST flight | smallPlane: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 69.0
+2026-12-24T14:02:35.629Z FLYTEST ok | smallPlane: takes off again | measured 69.0 | expected it flies
+2026-12-24T14:02:36.581Z FLYTEST flight | bigPlane: a second press after landing | tilt at most 0.1 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 83.0
+2026-12-24T14:02:36.581Z FLYTEST ok | bigPlane: takes off again | measured 83.0 | expected it flies
+2026-12-24T14:02:38.312Z FLYTEST courses done
+2026-12-24T14:02:55.278Z FLYTEST flight | smallThruster: into the wall at full speed | tilt at most 0.1 deg | biggest jerk 72.9 studs/s in one step | feet from 107.9 to 107.9
+2026-12-24T14:02:55.278Z FLYTEST ok | smallThruster: the wall stops it | measured 30.0 studs in front of it, tilt 0.1, spin 0.0 rad/s, feet 107.9 to 107.9, still flies true | expected stays in front, level, no spin, no fall
+2026-12-24T14:02:55.978Z FLYTEST flight | twoRotor: into the wall at full speed | tilt at most 1.5 deg | biggest jerk 101.4 studs/s in one step | feet from 104.0 to 104.8
+2026-12-24T14:02:55.978Z FLYTEST ok | twoRotor: the wall stops it | measured 60.0 studs in front of it, tilt 1.5, spin 0.1 rad/s, feet 104.0 to 104.8, still flies true | expected stays in front, level, no spin, no fall
+2026-12-24T14:02:56.195Z FLYTEST flight | smallPlane: into the wall at full speed | tilt at most 0.1 deg | biggest jerk 140.1 studs/s in one step | feet from 104.2 to 104.2
+2026-12-24T14:02:56.195Z FLYTEST ok | smallPlane: the wall stops it | measured 20.0 studs in front of it, tilt 0.1, spin 0.0 rad/s, feet 104.2 to 104.2, still flies true | expected stays in front, level, no spin, no fall
+2026-12-24T14:02:57.296Z FLYTEST flight | smallThruster: hold jump into a ceiling of 300 | tilt at most 0.0 deg | biggest jerk 136.7 studs/s in one step | feet from 1.0 to 299.9
+2026-12-24T14:02:57.296Z FLYTEST ok | smallThruster: stays under the ceiling | measured highest 299.9, now 299.9 | expected between 200 and 303
+2026-12-24T14:02:57.298Z FLYTEST flight | twoRotor: hold jump into a ceiling of 300 | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 299.5
+2026-12-24T14:02:57.298Z FLYTEST ok | twoRotor: stays under the ceiling | measured highest 299.5, now 299.5 | expected between 200 and 303
+2026-12-24T14:02:57.299Z FLYTEST flight | smallPlane: hold jump into a ceiling of 300 | tilt at most 0.0 deg | biggest jerk 3.3 studs/s in one step | feet from 9.0 to 298.9
+2026-12-24T14:02:57.299Z FLYTEST ok | smallPlane: stays under the ceiling | measured highest 298.9, now 299.0 | expected between 200 and 303
+2026-12-24T14:02:58.278Z FLYTEST flight | smallThruster: back off the wall | tilt at most 0.1 deg | biggest jerk 1.0 studs/s in one step | feet from 107.9 to 107.9
+2026-12-24T14:02:58.278Z FLYTEST ok | smallThruster: comes away from the wall | measured 150.5 studs | expected over 80
+2026-12-24T14:02:58.977Z FLYTEST flight | twoRotor: back off the wall | tilt at most 0.1 deg | biggest jerk 1.2 studs/s in one step | feet from 104.0 to 104.0
+2026-12-24T14:02:58.978Z FLYTEST ok | twoRotor: comes away from the wall | measured 200.5 studs | expected over 80
+2026-12-24T14:02:59.195Z FLYTEST flight | smallPlane: back off the wall | tilt at most 0.1 deg | biggest jerk 1.0 studs/s in one step | feet from 104.2 to 104.2
+2026-12-24T14:02:59.196Z FLYTEST ok | smallPlane: comes away from the wall | measured 235.7 studs | expected over 80
+2026-12-24T14:03:02.296Z FLYTEST flight | smallPlane: wings climbing into the ceiling | tilt at most 0.0 deg | biggest jerk 1.0 studs/s in one step | feet from 299.0 to 299.9
+2026-12-24T14:03:02.296Z FLYTEST ok | smallPlane: wings stay under the ceiling | measured 299.9 | expected at most 303
+2026-12-24T14:03:07.410Z FLYTEST ok | twoRotor: a press catches it in the air (over the ramp) | measured 345.6 | expected flies
+2026-12-24T14:03:07.410Z FLYTEST ok | twoRotor: a press catches it in the air (over the block) | measured 345.6 | expected flies
+2026-12-24T14:03:15.094Z FLYTEST flight | twoRotor: land on the ramp | tilt at most 0.0 deg | biggest jerk 12.3 studs/s in one step | feet from 147.1 to 345.6
+2026-12-24T14:03:15.095Z FLYTEST ok | twoRotor: lands on the ramp | measured over the Ramp by 47.1 at its middle, feet 147.1 over the plate, moved 0.0 in 3 s, tilt 0.0 deg | expected rests on the ramp, level, no sliding
+2026-12-24T14:03:16.377Z FLYTEST flight | twoRotor: land on the block | tilt at most 0.0 deg | biggest jerk 12.7 studs/s in one step | feet from 69.0 to 345.6
+2026-12-24T14:03:16.377Z FLYTEST ok | twoRotor: lands on the block | measured over the Block by 9.0 at its middle, feet 69.0 over the plate, moved 0.0 in 3 s, tilt 0.0 deg | expected rests on top (about 60 over the plate), level
+2026-12-24T14:03:21.744Z FLYTEST ok | legsRotors: a press catches it in the air (over the ramp) | measured 337.4 | expected flies
+2026-12-24T14:03:21.744Z FLYTEST ok | smallThruster: a press catches it in the air (over the block) | measured 351.5 | expected flies
+2026-12-24T14:03:29.910Z FLYTEST flight | legsRotors: land on the ramp | tilt at most 0.3 deg | biggest jerk 68.9 studs/s in one step | feet from 101.2 to 337.4
+2026-12-24T14:03:29.910Z FLYTEST ok | legsRotors: lands on the ramp | measured over the Ramp by 9.1 at its middle, feet 105.4 over the plate, moved 0.0 in 3 s, tilt 0.3 deg | expected rests on the ramp, level, no sliding
+2026-12-24T14:03:30.943Z FLYTEST flight | smallThruster: land on the block | tilt at most 0.2 deg | biggest jerk 60.9 studs/s in one step | feet from 59.3 to 351.5
+2026-12-24T14:03:30.944Z FLYTEST ok | smallThruster: lands on the block | measured over the Block by 1.0 at its middle, feet 61.0 over the plate, moved 0.0 in 3 s, tilt 0.2 deg | expected rests on top (about 60 over the plate), level
+2026-12-24T14:03:45.910Z FLYTEST flight | twoRotor: lose 1 of 2 rotors in the air | tilt at most 12.3 deg | biggest jerk 0.0 studs/s in one step | feet from 254.8 to 254.8
+2026-12-24T14:03:45.910Z FLYTEST twoRotor: 1 rotors gone, design lift 26.3, mech Fly 26.3, was at 254.8, tilt 12.3 after the hit
+2026-12-24T14:03:45.910Z FLYTEST ok | twoRotor: one rotor of two still carries it | measured -0.0 studs/s down | expected holds (lift 26.3)
+2026-12-24T14:03:49.127Z FLYTEST flight | fourRotor: lose 2 of 4 rotors in the air | tilt at most 7.9 deg | biggest jerk 3.3 studs/s in one step | feet from 116.4 to 252.2
+2026-12-24T14:03:49.127Z FLYTEST fourRotor: 2 rotors gone, design lift 15.4, mech Fly 15.4, was at 252.2, tilt 7.9 after the hit
+2026-12-24T14:03:49.127Z FLYTEST ok | fourRotor: losing half its rotors sinks it | measured 30.8 studs/s down | expected sinks at 5 to 100, not a fall
+2026-12-24T14:03:54.676Z FLYTEST ok | fourRotor: comes to rest on the ground | measured feet 1.0, tilt 0.1 | expected on the ground, upright
+2026-12-24T14:03:54.877Z FLYTEST obstacles done
+2026-12-24T14:04:33.875Z FLYTEST bots: Walk2 was wrecked
+2026-12-24T14:04:36.743Z FLYTEST bots: Walk1 STUCK for 10 s at -82.619140625, 15.310546875, -625.58203125, feet 5.3, tilt 7.4, flying false
+2026-12-24T14:04:46.891Z FLYTEST bots: Walk1 STUCK for 10 s at -82.619140625, 11.000244140625, -625.58203125, feet 1.0, tilt 0.0, flying false
+2026-12-24T14:04:48.042Z FLYTEST bots: Walk1 was wrecked
+2026-12-24T14:04:56.793Z FLYTEST bots: Fly3 was wrecked
+2026-12-24T14:05:25.141Z FLYTEST bot | Fly4 | in the air 100% | mean height when up 106.7 | highest 180.7 | hits 190, damage 1705 | stuck 0 | upside down 0
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly4 flies | measured 90 s | expected most of 90 s
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly4 flies at its height | measured 180.7 | expected 100 to 140 over ground
+2026-12-24T14:05:25.141Z FLYTEST bot | Fly2 | in the air 81% | mean height when up 113.0 | highest 309.2 | hits 193, damage 1731 | stuck 0 | upside down 0
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly2 flies | measured 73 s | expected most of 90 s
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly2 flies at its height | measured 309.2 | expected 100 to 140 over ground
+2026-12-24T14:05:25.141Z FLYTEST bot | Fly1 | in the air 100% | mean height when up 138.7 | highest 140.0 | hits 261, damage 2313 | stuck 0 | upside down 0
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly1 flies | measured 90 s | expected most of 90 s
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly1 flies at its height | measured 140.0 | expected 100 to 140 over ground
+2026-12-24T14:05:25.141Z FLYTEST bot | Fly3 | in the air 100% | mean height when up 130.5 | highest 198.9 | hits 242, damage 2177 | stuck 0 | upside down 0
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly3 flies | measured 87 s | expected most of 90 s
+2026-12-24T14:05:25.141Z FLYTEST ok | bots: Fly3 flies at its height | measured 198.9 | expected 100 to 140 over ground
+2026-12-24T14:05:25.142Z FLYTEST bot | Walk2 | in the air 1% | mean height when up 10.6 | highest 10.8 | hits 151, damage 2546 | stuck 0 | upside down 0
+2026-12-24T14:05:25.142Z FLYTEST bot | Walk3 | in the air 0% | mean height when up 0.0 | highest 2.3 | hits 66, damage 1433 | stuck 0 | upside down 0
+2026-12-24T14:05:25.142Z FLYTEST bot | Walk4 | in the air 0% | mean height when up 0.0 | highest 3.8 | hits 69, damage 1820 | stuck 0 | upside down 0
+2026-12-24T14:05:25.142Z FLYTEST bot | Walk1 | in the air 1% | mean height when up 28.5 | highest 49.0 | hits 265, damage 2377 | stuck 2 | upside down 0
+2026-12-24T14:05:25.142Z FLYTEST ok | bots: flyers land hits | measured 886 | expected more than 0
+2026-12-24T14:05:25.142Z FLYTEST FAIL | bots: none gets stuck | measured 2 times | expected 0
+2026-12-24T14:05:25.142Z FLYTEST ok | bots: none ends upside down | measured 0 times | expected 0
+2026-12-24T14:05:25.142Z FLYTEST bots: 3 wrecked in 90 s
+2026-12-24T14:05:25.156Z FLYTEST bots done
+2026-12-24T14:05:25.156Z FLYTEST pilot run starts (client)
+2026-12-24T14:05:25.756Z FLYTEST pilot: --- smallThruster
+2026-12-24T14:05:31.088Z FLYTEST pilot: smallThruster at rest: feet 1.0, flying false, Sink button shown, blades no Fan pieces, camera type Custom
+2026-12-24T14:05:33.105Z FLYTEST pilot: smallThruster standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.5% and 70.5% down the screen, mech snapped 0 times
+2026-12-24T14:05:36.221Z FLYTEST pilot: smallThruster tap of Space: up to 49.8, flew false
+2026-12-24T14:05:40.223Z FLYTEST pilot: smallThruster Space held: rises 55.5 studs/s (Fly 55.6), flying true, Lifting true, Sink button shown
+2026-12-24T14:05:40.223Z FLYTEST pilot: smallThruster climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.2% and 70.5% down the screen, mech snapped 0 times
+2026-12-24T14:05:40.223Z FLYTEST pilot: smallThruster in the air: blades no Fan pieces
+2026-12-24T14:05:45.754Z FLYTEST pilot: smallThruster let go: height changes 0.0 in 4 s, body leans 0.0 deg right, -0.0 deg forward
+2026-12-24T14:05:45.754Z FLYTEST pilot: smallThruster hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.5% and 70.5% down the screen, mech snapped 0 times
+2026-12-24T14:05:49.772Z FLYTEST pilot: smallThruster W: 60.0 studs/s (AirSpeed 0.0), body leans -0.0 deg right, 6.0 deg forward
+2026-12-24T14:05:49.772Z FLYTEST pilot: smallThruster flying ahead, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.5% and 70.5% down the screen, mech snapped 0 times
+2026-12-24T14:05:53.821Z FLYTEST pilot: smallThruster A: 60.0 studs/s, body leans -6.0 deg right, 0.0 deg forward
+2026-12-24T14:05:57.339Z FLYTEST pilot: smallThruster D: 60.0 studs/s, body leans 6.0 deg right, 0.0 deg forward
+2026-12-24T14:06:00.338Z FLYTEST pilot: smallThruster mouse to the right while flying: mech turned 148.2 deg, body leans 4.8 deg right, 3.3 deg forward
+2026-12-24T14:06:00.338Z FLYTEST pilot: smallThruster turning, camera: turns 2.9 deg and moves 7.2 studs against the mech in one frame at most, mech between 71.0% and 71.6% down the screen, mech snapped 0 times
+2026-12-24T14:06:06.553Z FLYTEST pilot: smallThruster Shift from 248.7: down 60.0 studs/s, landed true, feet -16.4, Sink button shown, crouched 17.5
+2026-12-24T14:06:08.570Z FLYTEST pilot: smallThruster after landing: feet 1.0 (was 1.0), blades no Fan pieces
+2026-12-24T14:06:08.570Z FLYTEST pilot: smallThruster landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.3% and 70.6% down the screen, mech snapped 0 times
+2026-12-24T14:06:11.587Z FLYTEST pilot: --- twoRotor
+2026-12-24T14:06:17.938Z FLYTEST pilot: twoRotor at rest: feet 9.0, flying false, Sink button hidden, blades 6.0 rad/s on 2 parts, camera type Custom
+2026-12-24T14:06:19.953Z FLYTEST pilot: twoRotor standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 79.1% and 79.1% down the screen, mech snapped 0 times
+2026-12-24T14:06:23.088Z FLYTEST pilot: twoRotor tap of Space: up to 10.2, flew true
+2026-12-24T14:06:27.119Z FLYTEST pilot: twoRotor Space held: rises 44.8 studs/s (Fly 44.8), flying true, Lifting true, Sink button shown
+2026-12-24T14:06:27.120Z FLYTEST pilot: twoRotor climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 79.1% and 79.1% down the screen, mech snapped 0 times
+2026-12-24T14:06:28.120Z FLYTEST pilot: twoRotor in the air: blades 30.0 rad/s on 2 parts
+2026-12-24T14:06:33.653Z FLYTEST pilot: twoRotor let go: height changes 0.0 in 4 s, body leans -0.1 deg right, -0.0 deg forward
+2026-12-24T14:06:33.653Z FLYTEST pilot: twoRotor hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 79.1% and 79.1% down the screen, mech snapped 0 times
+2026-12-24T14:06:37.687Z FLYTEST pilot: twoRotor W: 88.0 studs/s (AirSpeed 88.0), body leans 0.7 deg right, 6.0 deg forward
+2026-12-24T14:06:37.687Z FLYTEST pilot: twoRotor flying ahead, camera: turns 0.0 deg and moves 0.1 studs against the mech in one frame at most, mech between 79.1% and 81.7% down the screen, mech snapped 0 times
+2026-12-24T14:06:41.703Z FLYTEST pilot: twoRotor A: 88.0 studs/s, body leans -5.3 deg right, 0.0 deg forward
+2026-12-24T14:06:45.220Z FLYTEST pilot: twoRotor D: 83.0 studs/s, body leans 6.5 deg right, 0.0 deg forward
+2026-12-24T14:06:48.220Z FLYTEST pilot: twoRotor mouse to the right while flying: mech turned 148.2 deg, body leans 5.1 deg right, 2.9 deg forward
+2026-12-24T14:06:48.220Z FLYTEST pilot: twoRotor turning, camera: turns 2.9 deg and moves 7.2 studs against the mech in one frame at most, mech between 79.8% and 80.4% down the screen, mech snapped 0 times
+2026-12-24T14:06:53.287Z FLYTEST pilot: twoRotor Shift from 188.5: down 60.1 studs/s, landed true, feet 9.0, Sink button hidden, crouched 0.0
+2026-12-24T14:06:56.303Z FLYTEST pilot: twoRotor after landing: feet 9.0 (was 9.0), blades 6.0 rad/s on 2 parts
+2026-12-24T14:06:56.303Z FLYTEST pilot: twoRotor landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 79.1% and 79.1% down the screen, mech snapped 0 times
+2026-12-24T14:06:59.318Z FLYTEST pilot: --- smallPlane
+2026-12-24T14:07:05.669Z FLYTEST pilot: smallPlane at rest: feet 9.0, flying false, Sink button hidden, blades 6.0 rad/s on 2 parts, camera type Custom
+2026-12-24T14:07:07.684Z FLYTEST pilot: smallPlane standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 72.9% and 73.1% down the screen, mech snapped 0 times
+2026-12-24T14:07:10.802Z FLYTEST pilot: smallPlane tap of Space: up to 10.1, flew true
+2026-12-24T14:07:14.834Z FLYTEST pilot: smallPlane Space held: rises 40.7 studs/s (Fly 40.7), flying true, Lifting true, Sink button shown
+2026-12-24T14:07:14.835Z FLYTEST pilot: smallPlane climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 72.9% and 73.1% down the screen, mech snapped 0 times
+2026-12-24T14:07:15.853Z FLYTEST pilot: smallPlane in the air: blades 30.0 rad/s on 2 parts
+2026-12-24T14:07:21.368Z FLYTEST pilot: smallPlane let go: height changes 0.0 in 4 s, body leans -0.0 deg right, -0.0 deg forward
+2026-12-24T14:07:21.368Z FLYTEST pilot: smallPlane hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 72.9% and 73.1% down the screen, mech snapped 0 times
+2026-12-24T14:07:25.401Z FLYTEST pilot: smallPlane W: 112.6 studs/s (AirSpeed 115.0), body leans 0.7 deg right, 15.1 deg forward
+2026-12-24T14:07:25.402Z FLYTEST pilot: smallPlane flying ahead, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 73.0% and 73.6% down the screen, mech snapped 0 times
+2026-12-24T14:07:29.417Z FLYTEST pilot: smallPlane A: 57.5 studs/s, body leans -5.1 deg right, 0.0 deg forward
+2026-12-24T14:07:32.950Z FLYTEST pilot: smallPlane D: 57.5 studs/s, body leans 6.2 deg right, 0.0 deg forward
+2026-12-24T14:07:35.951Z FLYTEST pilot: smallPlane mouse to the right while flying: mech turned 148.2 deg, body leans 20.1 deg right, 24.5 deg forward
+2026-12-24T14:07:35.951Z FLYTEST pilot: smallPlane turning, camera: turns 2.9 deg and moves 7.9 studs against the mech in one frame at most, mech between 73.0% and 75.4% down the screen, mech snapped 0 times
+2026-12-24T14:07:40.051Z FLYTEST pilot: smallPlane view 24.0 deg and W: 94.0 studs/s along, 46.8 up, so 26.5 deg
+2026-12-24T14:07:40.052Z FLYTEST pilot: smallPlane along the view, camera: turns 0.0 deg and moves 0.1 studs against the mech in one frame at most, mech between 76.8% and 80.0% down the screen, mech snapped 0 times
+2026-12-24T14:07:44.183Z FLYTEST pilot: smallPlane view -24.6 deg and W: 96.9 studs/s along, -47.9 up, so -26.3 deg
+2026-12-24T14:07:44.184Z FLYTEST pilot: smallPlane along the view, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 70.1% and 70.4% down the screen, mech snapped 0 times
+2026-12-24T14:07:52.550Z FLYTEST pilot: smallPlane Shift from 142.7: down 59.9 studs/s, landed true, feet 9.0, Sink button hidden, crouched 0.0
+2026-12-24T14:07:55.583Z FLYTEST pilot: smallPlane after landing: feet 9.0 (was 9.0), blades 6.0 rad/s on 2 parts
+2026-12-24T14:07:55.583Z FLYTEST pilot: smallPlane landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 72.7% and 72.9% down the screen, mech snapped 0 times
+2026-12-24T14:07:58.601Z FLYTEST pilot: --- mixed
+2026-12-24T14:08:04.950Z FLYTEST pilot: mixed at rest: feet 9.0, flying false, Sink button hidden, blades 6.0 rad/s on 3 parts, camera type Custom
+2026-12-24T14:08:06.965Z FLYTEST pilot: mixed standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 77.5% and 77.5% down the screen, mech snapped 0 times
+2026-12-24T14:08:10.082Z FLYTEST pilot: mixed tap of Space: up to 9.9, flew true
+2026-12-24T14:08:14.099Z FLYTEST pilot: mixed Space held: rises 39.4 studs/s (Fly 39.4), flying true, Lifting true, Sink button shown
+2026-12-24T14:08:14.099Z FLYTEST pilot: mixed climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 77.5% and 77.5% down the screen, mech snapped 0 times
+2026-12-24T14:08:15.100Z FLYTEST pilot: mixed in the air: blades 30.0 rad/s on 3 parts
+2026-12-24T14:08:20.616Z FLYTEST pilot: mixed let go: height changes 0.0 in 4 s, body leans -0.1 deg right, -0.0 deg forward
+2026-12-24T14:08:20.616Z FLYTEST pilot: mixed hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 77.5% and 77.5% down the screen, mech snapped 0 times
+2026-12-24T14:08:24.649Z FLYTEST pilot: mixed W: 86.2 studs/s (AirSpeed 88.0), body leans 0.7 deg right, 15.1 deg forward
+2026-12-24T14:08:24.649Z FLYTEST pilot: mixed flying ahead, camera: turns 0.0 deg and moves 0.2 studs against the mech in one frame at most, mech between 77.5% and 80.4% down the screen, mech snapped 0 times
+2026-12-24T14:08:28.681Z FLYTEST pilot: mixed A: 44.0 studs/s, body leans -3.7 deg right, 0.0 deg forward
+2026-12-24T14:08:32.198Z FLYTEST pilot: mixed D: 44.0 studs/s, body leans 4.9 deg right, 0.0 deg forward
+2026-12-24T14:08:35.183Z FLYTEST pilot: mixed mouse to the right while flying: mech turned 148.2 deg, body leans 19.7 deg right, 23.9 deg forward
+2026-12-24T14:08:35.183Z FLYTEST pilot: mixed turning, camera: turns 2.9 deg and moves 7.9 studs against the mech in one frame at most, mech between 77.8% and 82.0% down the screen, mech snapped 0 times
+2026-12-24T14:08:39.281Z FLYTEST pilot: mixed view 24.0 deg and W: 78.0 studs/s along, 35.8 up, so 24.6 deg
+2026-12-24T14:08:39.281Z FLYTEST pilot: mixed along the view, camera: turns 0.0 deg and moves 0.2 studs against the mech in one frame at most, mech between 84.0% and 90.1% down the screen, mech snapped 0 times
+2026-12-24T14:08:43.414Z FLYTEST pilot: mixed view -24.6 deg and W: 77.9 studs/s along, -36.7 up, so -25.2 deg
+2026-12-24T14:08:43.414Z FLYTEST pilot: mixed along the view, camera: turns 0.0 deg and moves 0.1 studs against the mech in one frame at most, mech between 73.8% and 76.5% down the screen, mech snapped 0 times
+2026-12-24T14:08:52.199Z FLYTEST pilot: mixed Shift from 169.2: down 60.0 studs/s, landed true, feet 9.0, Sink button hidden, crouched 0.0
+2026-12-24T14:08:55.231Z FLYTEST pilot: mixed after landing: feet 9.0 (was 9.0), blades 6.0 rad/s on 3 parts
+2026-12-24T14:08:55.231Z FLYTEST pilot: mixed landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 77.3% and 77.3% down the screen, mech snapped 0 times
+2026-12-24T14:08:58.246Z FLYTEST pilot: --- legsRotors
+2026-12-24T14:09:04.565Z FLYTEST pilot: legsRotors at rest: feet 1.0, flying false, Sink button shown, blades 6.0 rad/s on 2 parts, camera type Custom
+2026-12-24T14:09:06.580Z FLYTEST pilot: legsRotors standing still, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 75.3% and 75.3% down the screen, mech snapped 0 times
+2026-12-24T14:09:09.713Z FLYTEST pilot: legsRotors tap of Space: up to 20.5, flew false
+2026-12-24T14:09:13.730Z FLYTEST pilot: legsRotors Space held: rises 30.0 studs/s (Fly 30.0), flying true, Lifting true, Sink button shown
+2026-12-24T14:09:13.731Z FLYTEST pilot: legsRotors climbing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 75.3% and 75.3% down the screen, mech snapped 0 times
+2026-12-24T14:09:14.731Z FLYTEST pilot: legsRotors in the air: blades 30.0 rad/s on 2 parts
+2026-12-24T14:09:20.262Z FLYTEST pilot: legsRotors let go: height changes 0.0 in 4 s, body leans 0.0 deg right, -0.0 deg forward
+2026-12-24T14:09:20.263Z FLYTEST pilot: legsRotors hovering, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 75.3% and 75.3% down the screen, mech snapped 0 times
+2026-12-24T14:09:24.296Z FLYTEST pilot: legsRotors W: 88.0 studs/s (AirSpeed 88.0), body leans -0.0 deg right, 6.0 deg forward
+2026-12-24T14:09:24.296Z FLYTEST pilot: legsRotors flying ahead, camera: turns 0.0 deg and moves 0.1 studs against the mech in one frame at most, mech between 75.3% and 77.3% down the screen, mech snapped 0 times
+2026-12-24T14:09:28.346Z FLYTEST pilot: legsRotors A: 88.0 studs/s, body leans -6.0 deg right, 0.0 deg forward
+2026-12-24T14:09:31.879Z FLYTEST pilot: legsRotors D: 83.4 studs/s, body leans 6.0 deg right, 0.0 deg forward
+2026-12-24T14:09:34.881Z FLYTEST pilot: legsRotors mouse to the right while flying: mech turned 148.2 deg, body leans 3.7 deg right, 2.9 deg forward
+2026-12-24T14:09:34.881Z FLYTEST pilot: legsRotors turning, camera: turns 2.9 deg and moves 9.2 studs against the mech in one frame at most, mech between 76.0% and 76.6% down the screen, mech snapped 0 times
+2026-12-24T14:09:39.146Z FLYTEST pilot: legsRotors Shift from 132.5: down 59.9 studs/s, landed true, feet -16.3, Sink button shown, crouched 17.5
+2026-12-24T14:09:42.147Z FLYTEST pilot: legsRotors after landing: feet 1.0 (was 1.0), blades 6.0 rad/s on 2 parts
+2026-12-24T14:09:42.147Z FLYTEST pilot: legsRotors landing, camera: turns 0.0 deg and moves 0.0 studs against the mech in one frame at most, mech between 75.3% and 75.4% down the screen, mech snapped 0 times
+2026-12-24T14:09:59.613Z FLYTEST views ready: workspace:SetAttribute("FlyView", "<mech> side|front|top|quarter near|far")
+2026-12-24T14:09:59.613Z FLYTEST server checks: 161 ok, 2 FAIL
+2026-12-24T14:09:59.613Z FLYTEST RESULT done
+
+# Red script errors in the log: none
+# Creator warnings:
+2026-12-24T13:56:55.120Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T13:56:55.120Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T13:56:55.120Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T13:56:55.120Z Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+2026-12-24T13:57:05.629Z Warning: [Roblox][sabuiltin_VisualizationModes.rbxm.VisualizationModes.Src.Hooks.useToggleAction] VisualizationModes: Could not find toggle action { FeatureId: AudioViewportVisualizations, ActionId: Toggle }
