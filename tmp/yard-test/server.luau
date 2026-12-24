@@ -68,6 +68,10 @@ local ground = own.MechSpot.CFrame * CFrame.new(0, own.MechSpot.Size.Y / 2, 0)
 say(`the player's dock is {own.Name}`)
 
 local function run(what, body)
+	-- Set in Edit: only the pictures, without the tests before them.
+	if workspace:GetAttribute("YardSkip") and what ~= "another mech" then
+		return
+	end
 	local ok, problem = xpcall(body, debug.traceback)
 	if not ok then
 		say(`FAIL {what} stopped: {problem}`)

@@ -153,6 +153,15 @@ RunService:BindToRenderStep("YardView", Enum.RenderPriority.Last.Value, function
 		local bay = CFrame.new(middle) * CFrame.Angles(0, math.rad(Plan.turn(VIEWS[index][1])), 0)
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.CFrame = CFrame.lookAt(bay * VIEWS[index][2], bay * VIEWS[index][3])
+	elseif index == 9 then
+		-- The player's own lift, as the pilot of a tall mech beside it sees it.
+		local mech = own()
+		local root = mech and mech.PrimaryPart
+		if root then
+			local at = V(root.Position.X, yard:GetAttribute("Middle").Y, root.Position.Z)
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = CFrame.lookAt(at + V(620, 420, 520), at)
+		end
 	elseif shown ~= 0 then
 		camera.CameraType = Enum.CameraType.Custom
 	end

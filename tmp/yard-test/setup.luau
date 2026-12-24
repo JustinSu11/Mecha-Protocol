@@ -60,6 +60,15 @@ local function flatten(yard)
 	local grown = 0
 	for _, lift in yard.SpawnPoints:GetChildren() do
 		local platform = lift.Platform
+		-- The arrows on the floor point to the mech's left on the map. They get turned to where it faces.
+		local turned = Instance.new("Frame")
+		turned.Name, turned.BackgroundTransparency, turned.Rotation = "Turned", 1, 90
+		turned.AnchorPoint, turned.Position, turned.Size =
+			Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1)
+		for _, item in platform.DeckPaint:GetChildren() do
+			item.Parent = turned
+		end
+		turned.Parent = platform.DeckPaint
 		local frame = platform.CFrame * CFrame.new(0, platform.Size.Y / 2, 0)
 		local size = platform.Size
 		local wide, long, deep = WIDE / size.X, WIDE / size.Z, DEEP / oldDepth
