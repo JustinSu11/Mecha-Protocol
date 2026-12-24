@@ -102,22 +102,18 @@ local function laneOf(source: BasePart, model: Model, lane: number, lanes: numbe
 	return CFrame.new(across - middle.X, height, -middle.Z)
 end
 
--- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
-function Launch.isAboard(airlock: Model, model: Model): boolean
-	local source = part(airlock, "Platform")
-	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
-	local highest = HIGHEST + 2 * MechSize.beyond(model)
-	return math.abs(pos.X) <= source.Size.X / 2
-		and math.abs(pos.Z) <= source.Size.Z / 2
-		and pos.Y >= 0
-		and pos.Y <= highest
-end
-
 -- Whether a mech or pilot goes down with the airlock's floor, or is down there already.
 function Launch.isOver(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
 	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
-	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y <= 147
+	local highest = HIGHEST + 2 * MechSize.beyond(model)
+	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y <= highest
+end
+
+-- The ready check uses this too, so a squad that counts as ready always passes the launch checks.
+function Launch.isAboard(airlock: Model, model: Model): boolean
+	local above = home(part(airlock, "Platform")):PointToObjectSpace(model:GetPivot().Position).Y
+	return above >= 0 and Launch.isOver(airlock, model)
 end
 
 -- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
