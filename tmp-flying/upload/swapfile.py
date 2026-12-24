@@ -21,6 +21,12 @@ os.makedirs(os.path.join(repo, "models", "parts"))
 for name in names:
     open(os.path.join(repo, "models", "parts", f"{name.removesuffix('Left')}.py"), "w").close()
 subprocess.run([sys.executable, os.path.join(swap, "make.py"), "flyingswap", "flying"], check=True, env=dict(os.environ, REPO=repo))
+# Its own start signal, so no other job's loader reacts to it.
+built = os.path.join(swap, "out", "flyingswap.rbxmx")
+with open(built) as f:
+    text = f.read()
+with open(built, "w") as f:
+    f.write(text.replace("BuildKitModels", "BuildFlyingModels"))
 for end in ("rbxmx", "txt"):
     shutil.copy(os.path.join(swap, "out", f"flyingswap.{end}"), HERE)
 shutil.rmtree(work)
