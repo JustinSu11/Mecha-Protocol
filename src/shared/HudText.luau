@@ -503,4 +503,14 @@ function HudText.compact(state: State): string
 	return join(HudText.compactLines(state))
 end
 
+-- Whether the reward sound rings now for the contracts and achievements a match finished, and how many it has rung
+-- for. Several at once ring once, and while a crate opens it waits.
+function HudText.chime(earned: Earned?, heard: number, isOpening: boolean): (boolean, number)
+	local done = if earned then #earned.feats + #earned.contracts else 0
+	if done > heard and isOpening then
+		return false, heard
+	end
+	return done > heard, done
+end
+
 return HudText
