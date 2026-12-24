@@ -44,14 +44,21 @@ LOW, HIGH = -1200, 5500
 # Roblox takes no mesh wider than this.
 WIDEST = 2040
 # So many triangles for the ground, for each boulder, and for each wreck by its name.
-GROUND, ROCK, WRECK = 14000, 70, {"FallenGiant": 3600, "PlateWall": 260, "TornHolder": 420, "ScrapHeap": 260, "SteelHall": 380}
+GROUND, ROCK, WRECK = 14000, 70, {"FallenGiant": 5600, "PlateWall": 260, "TornHolder": 420, "ScrapHeap": 260, "SteelHall": 380}
 OTHERS = 2200
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
 UNDER, INSIDE = 5, 1.2
 # How fine the skin around a piece is before it gets fewer triangles, in studs of the map, and as a share of its size at least.
 FINE, SHARE = 2.0, 1 / 270
-# The colors of arena_ground.luau for dust, patches, roads, ruts and rock.
-COLORS = np.array([(120, 85, 55), (106, 75, 47), (79, 64, 50), (70, 56, 42), (118, 92, 70)], np.float32)
+# How dust, patches, roads, ruts and rock look in Roblox. The terrain draws the colors of arena_ground.luau over its own
+# textures, which makes them darker, so these are measured in pictures of the arena from 2026-12-24.
+COLORS = np.array([(103, 66, 36), (91, 58, 30), (65, 47, 30), (57, 41, 25), (82, 56, 36)], np.float32)
+# The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
+LAYERS = ((110, 1), (36, 0.82), (84, 1), (32, 1.2), (60, 1), (20, 0.82))
+# The crowd sits in the shade of the roof and of the deck above it, and the backdrop has no shadows.
+SHADE = 0.5
+# The boulders take their colors from squares in the empty corner of the ground's picture, one for each layer.
+STONES, SQUARE = sorted({bright for _, bright in LAYERS}), 24
 UP = Vector((0, 0, 1))
 # What a mesh is made of, as wrecks.pieces gives it after its name and its paint.
 SHAPE = ("places", "normals", "uvs", "triangles")
@@ -269,7 +276,8 @@ def relief(places, tree, columns, rows):
         for i in range(columns + 1):
             near = slice(max(0, i * fine - fine // 2), i * fine + fine // 2), slice(max(0, k * fine - fine // 2), k * fine + fine // 2)
             y = float(np.percentile(depth[near[1], near[0]], 90)) + INSIDE / GROW
-            x = (i / columns * 2 - 1) * (stadium.RADIUS + y) * stadium.HALF
+            # A little wider than it is, or the sky shows between two pieces.
+            x = (i / columns * 2 - 1) * (stadium.RADIUS + y) * stadium.HALF * 1.004
             sheet.append(Vector((x, y, k / rows * float(top[near[0]].min()))))
     wide = columns + 1
     squares = [(k * wide + i, k * wide + i + 1, (k + 1) * wide + i + 1, (k + 1) * wide + i) for k in range(rows) for i in range(columns)]
@@ -331,6 +339,12 @@ def height_at(high, x, y):
     return float(ndimage.map_coordinates(high, [[k], [i]], order=1, mode="nearest")[0])
 
 
+def layered(heights):
+    """How bright rock is at these heights in studs of the game."""
+    ends = np.cumsum([thick for thick, _ in LAYERS])
+    return np.array([bright for _, bright in LAYERS])[np.searchsorted(ends, np.mod(heights, ends[-1]), side="right")]
+
+
 def ground_picture(source):
     """The ground from above, a little darker on slopes and in hollows, as the real one looks from far away."""
     middles = land.middles(source["h"])
@@ -338,9 +352,18 @@ def ground_picture(source):
     color = COLORS[kind]
     spots = land.noise(kind.shape, 90, 21) * 0.05 + land.noise(kind.shape, 18, 22) * 0.05
     hollow = np.clip((ndimage.gaussian_filter(middles, 14) - middles) / 60, -0.12, 0.22)
-    color = np.clip(color * (1 + spots - hollow)[..., None], 0, 255)
+    # A cell of a cliff covers several layers.
+    side, steps = kind.shape[0], (-0.33, 0, 0.33)
+    rows, columns = np.mgrid[0:side, 0:side].astype(np.float32)
+    grown = land.grown(middles)
+    layers = sum(layered(ndimage.map_coordinates(grown, [rows + a, columns + b], order=1, mode="nearest")) for a in steps for b in steps)
+    color = np.clip(color * (1 + spots - hollow)[..., None] * np.where(kind == 4, layers / 9, 1)[..., None], 0, 255)
     # Row by row from the south, but a picture starts in the north.
-    return Image.fromarray(color[::-1].astype(np.uint8)).resize((SIZE, SIZE), Image.LANCZOS)
+    picture = Image.fromarray(color[::-1].astype(np.uint8)).resize((SIZE, SIZE), Image.LANCZOS)
+    for index, bright in enumerate(STONES):
+        stone = tuple(int(v) for v in np.clip(COLORS[4] * bright, 0, 255))
+        picture.paste(stone, (index * SQUARE, 0, (index + 1) * SQUARE, SQUARE))
+    return picture
 
 
 def ground_uv(p):
@@ -383,6 +406,7 @@ def material(paint, sheets):
         node(f"ShaderNode{k}") for k in ("Emission", "BsdfTransparent", "NewGeometry", "MixShader", "OutputMaterial")
     )
     link(dark.outputs[2], light.inputs[0])
+    light.inputs[1].default_value = SHADE if paint == "crowd" else 1
     link(light.outputs[0], both.inputs[1])
     link(see.outputs[0], both.inputs[2])
     link(side.outputs["Backfacing"], both.inputs[0])
@@ -487,9 +511,6 @@ def build(source, fixed, sheets, out):
         places, _, _, list_ = wrecks.triangles(rock)
         places = [(x * GROW, -z * GROW, y * GROW) for x, y, z in places]
         rocks[rock.name] = fewer(places, list_, ROCK)
-    # The place of a rock's color on the ground's picture: the steepest spot of the map.
-    steep = np.unravel_index(np.argmax(ndimage.minimum_filter(source["slope"], 5)), source["slope"].shape)
-    stone = ground_uv([(steep[k] * land.CELL - land.RADIUS) * GROW for k in (1, 0)])
     for place in fixed:
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
@@ -507,9 +528,12 @@ def build(source, fixed, sheets, out):
                 height_at(high, x + a * wide[0] * 0.35, -z + b * wide[1] * 0.35) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
             ]
             frame.translation = Vector((x, -z, min(around) + wide[2] / 6))
-            normals = [frame.to_3x3() @ n for n in smooth(places, list_)]
             for three in list_:
-                earth.add([frame @ (places[i] * 0.96) for i in three], [normals[i] for i in three], [stone] * 3)
+                corners = [frame @ (places[i] * 0.96) for i in three]
+                # Flat faces, because smooth ones look like clay.
+                normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
+                stone = STONES.index(layered(sum(p.z for p in corners) / 3))
+                earth.add(corners, [normal] * 3, [((stone + 0.5) * SQUARE / SIZE, 1 - 0.5 * SQUARE / SIZE)] * 3)
         elif place["piece"] in pieces:
             _, _, photos, few, tree = pieces[place["piece"]]
             shown(still, photos, *few, tree, Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4())

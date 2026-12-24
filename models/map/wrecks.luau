@@ -64,7 +64,8 @@ return function(
 		part.Anchored = true
 		part.CastShadow = false
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.Material = Enum.Material.SmoothPlastic
+		-- SmoothPlastic would shine white where the sun hits it.
+		part.Material = Enum.Material.Plastic
 		mesh:Clone().Parent = part
 		return part
 	end
