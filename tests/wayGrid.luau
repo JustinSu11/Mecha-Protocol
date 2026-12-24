@@ -1,0 +1,97 @@
+--!strict
+-- Bots plan their way with this grid. A mech must not walk into a cliff, and must find the way around one.
+local WayGrid = require("../src/server/WayGrid")
+
+local STEPS, CELL = 40, 50
+local WIDE = STEPS * CELL
+
+-- A grid from a picture of the ground: `height` gives the height at a place, or nothing where there is no ground.
+local function build(height: (number, number) -> number | false): WayGrid.Grid
+	local heights: { number | false } = {}
+	for row = 0, STEPS - 1 do
+		for column = 0, STEPS - 1 do
+			table.insert(heights, height((column + 0.5) * CELL, (row + 0.5) * CELL))
+		end
+	end
+	return WayGrid.new(STEPS, CELL, 0, 0, heights)
+end
+
+-- How long the way is, from the place it starts to its last spot.
+local function long(spots: { WayGrid.Spot }): number
+	local sum = 0
+	for index = 2, #spots do
+		sum += math.sqrt((spots[index].x - spots[index - 1].x) ^ 2 + (spots[index].z - spots[index - 1].z) ^ 2)
+	end
+	return sum
+end
+
+local function near(a: number, b: number, off: number, what: string)
+	assert(math.abs(a - b) <= off, `{what}: {a} instead of about {b}`)
+end
+
+-- Flat ground: straight there.
+local flat = build(function(): number
+	return 0
+end)
+assert(WayGrid.isStraight(flat, 200, 200, 1800, 1700, 1), "Nothing is in the way on flat ground")
+local across = WayGrid.find(flat, 200, 1000, 1800, 1000, 1)
+assert(across, "There is a way across flat ground")
+near(long(across), 1600, CELL * 2, "The way across flat ground")
+near(across[#across].x, 1800, CELL, "It ends at the goal")
+
+-- The outside of the grid is no ground.
+assert(not WayGrid.isStraight(flat, 1000, 1000, 1000, -300, 1), "Nobody walks out of the arena")
+assert(WayGrid.isInside(flat, 10, 10) and not WayGrid.isInside(flat, -10, 10), "It knows where it ends")
+
+-- A gentle hill of 20 degrees is no obstacle, and a slope of 45 degrees is one.
+local hill = build(function(x: number): number
+	return math.max(0, 300 - math.abs(x - 1000)) * math.tan(math.rad(20))
+end)
+assert(WayGrid.isStraight(hill, 200, 1000, 1800, 1000, 1), "A mech walks over a gentle hill")
+local steep = build(function(x: number): number
+	return math.max(0, 300 - math.abs(x - 1000)) * math.tan(math.rad(45))
+end)
+assert(not WayGrid.isStraight(steep, 200, 1000, 1800, 1000, 1), "A mech can't walk up a steep ridge")
+assert(not WayGrid.find(steep, 200, 1000, 1800, 1000, 1), "A ridge from edge to edge has no way around it")
+
+-- A long ridge that is open at one end: the way goes around that end, and every step of it is free.
+local ridge = build(function(x: number, z: number): number
+	return if math.abs(x - 1000) < 100 and z < 1500 then 300 else 0
+end)
+local around = WayGrid.find(ridge, 600, 200, 1400, 200, 1)
+assert(around, "There is a way around the ridge")
+local farthest = 0
+for index, spot in around do
+	farthest = math.max(farthest, spot.z)
+	assert(math.abs(spot.x - 1000) >= 100 or spot.z >= 1500, `It walks into the ridge at {spot.x}, {spot.z}`)
+	if index > 1 then
+		local last = around[index - 1]
+		assert(WayGrid.isStraight(ridge, last.x, last.z, spot.x, spot.z, 1), "A step of the way isn't free")
+	end
+end
+assert(farthest >= 1500 and farthest < 1900, `It goes around the open end, not to {farthest}`)
+-- Straight to the end of the ridge and back is about 2 x 1,350 studs.
+assert(long(around) < 3400, `The way around is {long(around)} studs long`)
+
+-- Two ways through a wall: a narrow gap close by for small mechs, and a wide one farther away for big ones.
+local gaps = build(function(x: number, z: number): number | false
+	local isGap = math.abs(z - 400) < 100 or math.abs(z - 1500) < 300
+	return if math.abs(x - 1000) < 50 and not isGap then false else 0
+end)
+local function crossing(room: number): number
+	local way = WayGrid.find(gaps, 600, 400, 1400, 400, room)
+	assert(way, `There is a way with {room} cells of room`)
+	for _, spot in way do
+		if math.abs(spot.x - 1000) < 50 then
+			return spot.z
+		end
+	end
+	error("It never gets to the other side")
+end
+near(crossing(1), 400, 100, "A small mech takes the narrow gap")
+near(crossing(4), 1500, 200, "A big mech takes the wide gap")
+
+-- Its goal can stand where the mech doesn't fit, such as right at a cliff. It gets as close as it can.
+local beside = WayGrid.find(ridge, 600, 200, 880, 200, 2)
+assert(beside, "It walks up to a goal beside a cliff")
+assert(beside[#beside].x < 880 and beside[#beside].x > 600, "It stops where it still fits")
