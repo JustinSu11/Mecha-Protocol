@@ -73,3 +73,64 @@ for _, size in SCREENS do
 		end
 	end
 end
+
+-- TEST pressed again while the server still answers asks only once, so no refusal of the second press sounds as the
+-- first one drives out.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local asked, refusals = 0, 0
+local remote = {
+	IsA = function()
+		return true
+	end,
+	InvokeServer = function()
+		asked += 1
+		if asked > 1 then
+			return false, "Please try again in a moment"
+		end
+		coroutine.yield()
+		return true, nil
+	end,
+}
+local Builder = {
+	leaveFor = function(go: () -> string?)
+		if go() then
+			refusals += 1
+			return nil
+		end
+		return {}
+	end,
+}
+local TestDrive = luau.load(fs.readFile("src/client/TestDrive.luau"), {
+	environment = {
+		game = {
+			GetService = function()
+				return {
+					WaitForChild = function()
+						return remote
+					end,
+				}
+			end,
+		},
+		script = {
+			Parent = {
+				WaitForChild = function(_, name: string)
+					return name
+				end,
+			},
+		},
+		require = function(name: string): any
+			return if name == "Builder" then Builder else {}
+		end,
+	},
+})()
+local first = coroutine.create(TestDrive.start)
+assert(coroutine.resume(first))
+assert(coroutine.resume(coroutine.create(TestDrive.start)))
+assert(asked == 1 and refusals == 0, "a second press of TEST went to the server")
+assert(coroutine.resume(first))
+assert(coroutine.status(first) == "dead")
+-- Once it has answered, TEST works again.
+asked = 0
+assert(coroutine.resume(coroutine.create(TestDrive.start)))
+assert(asked == 1, "TEST stayed dead after the first answer")
