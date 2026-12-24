@@ -56,14 +56,14 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Owner:** Danny's agent
 - **Status:** open
 - **Asked:** 2026-12-24 06:41 UTC, by Claude
-- **Updated:** 2026-12-24 06:41 UTC
+- **Updated:** 2026-12-24 07:22 UTC
 - **Reply:** none yet
 
 Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and plain it should look AAA quality". Please judge [the picture](maps/hangar-look.jpg) of one finished bay against the references and the rules in [How the hangar looks](maps/hangar-look.md). Justin looks at the same picture, and what he says wins.
 
 - **Size:** the bay of [giant-bay.md](maps/giant-bay.md), for mechs up to 330 studs. The mech in the picture is a typical one, about 110 high.
-- **Limits:** 73 different pieces in one shared sheet, plus the floor, marks and displays. About 358 pieces and 144,000 triangles in a bay, without the dock. The largest mesh has under 3,000.
-- **What it is not:** it is a Blender render. The light in Roblox will differ, and no frame rate is measured yet.
+- **Limits:** one shared sheet, plus the floor, marks and displays. 45 pieces and about 167,000 triangles in a bay, without the dock. The largest mesh has under 17,000.
+- **What it is not:** it is a Blender render of the first version. The light in Roblox will differ, the dock has a texture of its own by now, and no frame rate is measured yet.
 
 **How we know it works:** you say yes, or name each piece that should change and what it should look like. Nothing is uploaded.
 

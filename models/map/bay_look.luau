@@ -51,6 +51,10 @@ return function(yard, slot, layout, source, looks)
 		if item.leaf then
 			part:SetAttribute("Leaf", item.leaf + 1)
 		end
+		-- What hangs over the mechs, so the game can hide it for a pilot whose mech is too tall for the room.
+		if item.leaf or string.match(item.piece, "^BayRoof") then
+			part:AddTag("Overhead")
+		end
 		part.Parent = look
 	end
 	for _, room in { shell, ring.Airlocks[`Airlock{two}`] } do
