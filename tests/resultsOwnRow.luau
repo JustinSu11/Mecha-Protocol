@@ -19,7 +19,7 @@ local colors = setmetatable({}, {
 })
 rawset(colors, "bone", roblox.Color3.new(1, 1, 1))
 local modules: { [string]: any } = {
-	HudText = {},
+	HudText = require("../src/shared/HudText"),
 	Scoreboard = Scoreboard,
 	UiText = require("../src/shared/UiText"),
 	TvScale = { limit = function() end },

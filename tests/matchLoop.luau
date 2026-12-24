@@ -101,8 +101,11 @@ modules.ArenaLaunch = {
 		launches += 1
 	end,
 }
+-- The time left that players saw while the last break was being made ready.
+local shownDuringBreak: number? = nil
 modules.ArenaRotation = {
 	prepareBreak = function()
+		shownDuringBreak = if published then published:GetAttribute("TimeLeft") else nil
 		breaks("arena")
 	end,
 }
@@ -309,6 +312,14 @@ local function warned(text: string)
 end
 
 tick()
+
+-- The results stay up while the next break is made ready, which takes a few seconds. Their count shows 0 by then.
+launch()
+fight()
+Match.command("end")
+runUntil("End")
+runUntil("Break")
+assert(shownDuringBreak == 0, `The count stood at {shownDuringBreak} while the break was made ready`)
 
 -- Paying one player fails when they are destroyed. The others are paid at the end, and the next match runs.
 broken = { earn = "Bea" }

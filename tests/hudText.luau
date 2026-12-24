@@ -365,4 +365,10 @@ do
 	rings, heard = HudText.chime(match({}, { "Damage" }), heard, false)
 	assert(rings, "The sound is lost after the crate")
 end
+-- The results count down to the hangar. Getting there takes a few seconds more, so then the strip says what happens
+-- instead of standing on a number.
+assert(HudText.resultsStrip(5, false) == "BACK IN THE HANGAR IN 5")
+assert(HudText.resultsStrip(1, true) == "CLOSES IN 1")
+assert(HudText.resultsStrip(0, false) == "GOING BACK TO THE HANGAR")
+assert(HudText.resultsStrip(0, true) == "CLOSING")
 print("ok: HUD text for every phase")

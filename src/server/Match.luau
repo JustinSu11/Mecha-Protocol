@@ -549,6 +549,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				guard("Clearing the Scrap", Scavenging.finish)
 				returnFighters()
 			elseif entered == "Break" then
+				-- Starting it takes a few seconds, with the results still up.
+				published:SetAttribute("TimeLeft", 0)
 				guard("Starting the break", startBreak)
 			end
 		end

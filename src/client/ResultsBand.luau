@@ -343,7 +343,7 @@ function ResultsBand.create(parent: Instance): Band
 			xpText.Size = UDim2.new(0, XP_WIDTH[at] - 8, 1, 0)
 			letters(xpText, SMALL_TEXT)
 
-			strip.Text = `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
+			strip.Text = HudText.resultsStrip(timeLeft, isPracticing)
 			letters(strip, STRIP_TEXT)
 			strip.Size = UDim2.new(1, 0, 0, STRIP_HEIGHT[at])
 		end,

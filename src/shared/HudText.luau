@@ -540,6 +540,15 @@ function HudText.results(state: State): Results?
 	}
 end
 
+-- The strip under the results card. Getting the next break ready takes a few seconds after the count, so it then says
+-- what happens instead of standing on a number. The server sends 0 seconds for that.
+function HudText.resultsStrip(timeLeft: number, isPracticing: boolean): string
+	if timeLeft <= 0 then
+		return if isPracticing then "CLOSING" else "GOING BACK TO THE HANGAR"
+	end
+	return `{if isPracticing then "CLOSES" else "BACK IN THE HANGAR"} IN {timeLeft}`
+end
+
 -- The winners of a squad match take too much room on a phone, so this only names the first.
 function HudText.shortWinner(winner: string): string
 	local names = string.split(winner, " + ")
