@@ -65,6 +65,7 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Scrap` | They pick up Scrap | 0.7 s | 1 |
+| `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 
 ## Movement

@@ -1014,14 +1014,14 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 
 **Ability parts**
 
-Two utility parts do something when the pilot presses the ability key, Q on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
+Two utility parts do something when the pilot presses the ability key, E on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
 
 - **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
 - **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
 - **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates.
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
-- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
+- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The key was Q until 2026-12-24, when Q became the one that [spots enemies](#friendly-and-hostile-mechs), as in Robocraft. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
 
 - **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
 - **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
@@ -1049,7 +1049,7 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2026-12-21, over every gun firing together. A mech with machine guns, cannons and flak fires only its machine guns until its pilot picks another kind. The rest is Claude's choice, to tune in playtests:
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind.
-- **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
+- **Picking:** keys 1 to 9 on a keyboard, left and right on a gamepad's D-pad, or a tap on a tile on a phone. The mouse wheel stays on zoom, and the bumpers are taken by the ability and spotting. There is no delay for switching.
 - **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
@@ -2182,10 +2182,16 @@ Each part has four areas with a color of their own (Primary, Secondary, Accent a
 
 ### Friendly and hostile mechs
 
-**No mech has an outline or a highlight.** Justin decided this on 2026-12-24, because he doesn't think Robocraft highlights other players. Until then squadmates' mechs had a blue outline and all others a red one.
+**No mech has an outline or a highlight.** Justin decided this on 2026-12-24, because he doesn't think Robocraft highlights other players. Until then squadmates' mechs had a blue outline and all others a red one. The same day he said yes to Robocraft's way instead: blue tags on squadmates, and red tags only on enemies someone has spotted.
 
-- **What replaces it is open.** Without the outline, nothing on a mech itself tells a squadmate from an enemy in Duo and Trio. Justin gets asked whether Robocraft's way should come in.
-- **Robocraft's way:** players see [their own team as blue and enemies as red](https://steamcommunity.com/app/301520/discussions/0/35219681837732913). Aiming at an enemy and pressing Q spots it: it gets [a red tag for 15 seconds, and a blip on the team's map](https://store.steampowered.com/news/app/301520/view/2882822940996071156). A player guide says that [its name and health bar then show above it to the whole team](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084). No source found mentions outlines, and none says that there were none.
+- **A tag** hangs over the top of a mech and shows its pilot's name and a bar with the Power that is left, with a notch at 25%, where it explodes. It shows through walls, because Robocraft's did. A squadmate's is blue with an open arrow, and an enemy's red with a diamond, so nobody has to tell the colors apart. See the [Tags frames](screens/README.md#the-other-screens-robocraft-look).
+- **Squadmates always have theirs** during a fight.
+- **An enemy gets one when it is spotted:** aim at it and press Q, the right bumper on a controller or Spot on a phone. The whole squad sees the tag for 15 seconds, and spotting the enemy again starts them over. A press that finds nobody costs a wait of 5 seconds. The crosshair says "Nobody spotted, 4 s" meanwhile, and the Spot dial fills up.
+- **What counts as aiming at it:** the crosshair is on the mech, or within 2 degrees of it, up to 3,000 studs away, and the pilot can see it. A cloaked mech can't be spotted, and its tag is gone until the cloak ends.
+- **Spectators** see the tags of the pilot they watch. In Solo there are no blue ones. The hangar has none.
+- **An enemy nobody spotted has nothing over it,** and a player's device isn't told about it either, so a cheat can't show it.
+- **Where the rules come from:** players saw [their own team as blue and enemies as red](https://steamcommunity.com/app/301520/discussions/0/35219681837732913). Q put [a red tag on an enemy for 15 seconds](https://store.steampowered.com/news/app/301520/view/2882822940996071156), [its name and health bar showed above it to the whole team, wherever it went](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and [a miss cost 5 seconds](https://steamcommunity.com/sharedfiles/filedetails/?id=371274837). Robocraft also put a blip on the team's map. We have no map in a fight, so that part is left out.
+- **Claude's choices:** the bar and the shapes, the 2 degrees, the 3,000 studs, the controller button, the place of the phone button, what a cloak does, and no warning for a pilot who gets spotted.
 - **What still shows sides:** the [landing rings of mortar shells](#combat-and-damage) are blue for your side and red for the others, and shots never harm a squadmate.
 
 ## Build archive and leaderboard

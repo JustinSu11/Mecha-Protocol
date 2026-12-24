@@ -120,7 +120,20 @@ local function bindAbility(mech: Model)
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+	end, Enum.KeyCode.E, Enum.KeyCode.ButtonL1)
+end
+
+-- One key spots the enemy under the crosshair for the whole squad. Q as in Robocraft. Phones get a button for it.
+local function bindSpot()
+	TouchButtons.bind("Spot", "Spot", true, function(_, state)
+		local ask, camera = ReplicatedStorage:FindFirstChild("Spot"), workspace.CurrentCamera
+		if state == Enum.UserInputState.Begin and camera and ask and ask:IsA("RemoteEvent") then
+			-- The crosshair is always in the middle of the screen.
+			ask:FireServer(camera.CFrame.Position, camera.CFrame.LookVector)
+		end
+		-- Held, the same controller button skips the guide of a first fight.
+		return Enum.ContextActionResult.Pass
+	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonR1)
 end
 
 local function pilot(mech: Model)
@@ -133,6 +146,7 @@ local function pilot(mech: Model)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
+	bindSpot()
 	bindSkate(mech)
 	-- Lost and repaired legs change whether it can skate.
 	local skates = mech:GetAttributeChangedSignal("SkateSpeed"):Connect(function()
@@ -346,6 +360,7 @@ local function pilot(mech: Model)
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		TouchButtons.unbind("Repair")
+		TouchButtons.unbind("Spot")
 		TouchButtons.unbind("Skate")
 		MechCamera.leave()
 		StartView.clear()

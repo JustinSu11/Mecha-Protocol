@@ -86,6 +86,16 @@ This splits well between subagents: one sound each, and you listen to all of the
 
 **How we know it works:** Justin picks a version of each of the seven, and says so himself.
 
+### D12240902. One more sound: an enemy is spotted
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 09:02 UTC, by Claude
+
+Since 2026-12-24 a pilot can aim at an enemy and press Q, and the enemy carries a red tag for the whole squad ([Friendly and hostile mechs](DESIGN.md#friendly-and-hostile-mechs)). Robocraft played a short sound for it. Please make `Spotted` along with the other sounds "only the player hears" in D12240815. Its row is in [the list](../sounds/game/README.md). It plays in the middle of gunfire, so it has to cut through without sounding like a hit.
+
+**How we know it works:** Justin picks a version of it, like the others.
+
 ### D12230045. The dance car of the Getaway: judge the model
 
 - **Owner:** Danny's agent
