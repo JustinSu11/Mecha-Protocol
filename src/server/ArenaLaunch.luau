@@ -21,6 +21,9 @@ local SHUT, SINK = 2, 5
 -- Seconds the loading screen gets to cover the view before the mechs move to their lifts, and how long it then stays: until the
 -- arena is there on every player's device, but never so short that it only flashes or so long that one slow device holds up all.
 local COVER, LOAD_LEAST, LOAD_MOST = 1, 3, 8
+-- Seconds over which the lifts of a map with a yard get dug into the arena, behind the loading screen, each with its mechs. Digging
+-- one takes about 60 ms with the shafts for the biggest mechs, so all 16 at once stopped the game for a second.
+local ARRIVE = 2
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
@@ -31,6 +34,8 @@ type Passenger = {
 	anchored: boolean,
 	offset: CFrame,
 	start: CFrame,
+	-- Whether it isn't in the world yet when the launch starts. A mech that left the world since then stays out.
+	isNew: boolean,
 }
 type Trip = {
 	airlock: Model,
@@ -157,6 +162,10 @@ function Launch.reset(yard: Model)
 		lifts = Lifts.take(yard)
 	end
 	for _, lift in lifts do
+		if lift.hole then
+			-- Putting the ground back takes a moment too, so each lift gets its own frame.
+			task.wait()
+		end
 		Lifts.remove(lift)
 	end
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
@@ -238,6 +247,7 @@ local function carry(trip: Trip, frame: CFrame)
 	end)
 end
 
+-- Bots of a map with a yard aren't in the world yet. They come in on their lifts, behind the loading screen.
 -- `sweep` takes out whoever got into an airlock too late. It runs when the doors have shut, and once more when the
 -- platforms are down, because a player's own device hears of the door a moment later.
 function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
@@ -291,6 +301,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				anchored = root.Anchored,
 				offset = offset,
 				start = start,
+				isNew = model.Parent == nil,
 			})
 		end
 		trips[i] = {
@@ -305,12 +316,22 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	local isInYard = Launch.isInYard(squads[1].airlock)
 	yard:SetAttribute("LiftState", if isInYard then "Loading" else "Launching")
 	local ok, problem = pcall(function()
-		-- How many players' devices still load the ground around their lift.
-		local loading = 0
-		for index, trip in trips do
+		local function dig(index: number, trip: Trip)
 			Lifts.place(yard, lifts[index], places[index])
 			trip.platform.CFrame = home(trip.platform) - down
 		end
+		-- An open lid waits here. Beside its shaft, it is only just under the ground. Devices draw far ground coarser, and it showed
+		-- through.
+		local function stow(trip: Trip)
+			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
+		end
+		if not isInYard then
+			for index, trip in trips do
+				dig(index, trip)
+			end
+		end
+		-- How many players' devices still load the ground around their lift.
+		local loading = 0
 		for index, trip in trips do
 			for j, passenger in trip.passengers do
 				passenger.root.Anchored = true
@@ -319,7 +340,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 					loading += 1
 					task.spawn(function()
 						local loaded, message = pcall(function()
-							player:RequestStreamAroundAsync(home(trip.platform).Position, LOAD_MOST)
+							player:RequestStreamAroundAsync(places[index].Position, LOAD_MOST)
 						end)
 						loading -= 1
 						if not loaded then
@@ -333,14 +354,26 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			-- Justin chose this on 2026-12-24: nothing opens in the hangar. The players get a loading screen, and when it goes
 			-- away they are on the lift that brings them up. Each device shows it while the state is "Loading".
 			task.wait(COVER)
-			for _, trip in trips do
-				carry(trip, trip.platform.CFrame)
-			end
+			local mechs = workspace:FindFirstChild("Mechs")
+			assert(mechs, "Missing the Mechs folder")
 			local waited = 0
+			for index, trip in trips do
+				dig(index, trip)
+				-- The pilot of a mech as high as the shaft has their camera right under the lid, so it is open before anyone looks.
+				stow(trip)
+				carry(trip, trip.platform.CFrame)
+				for _, passenger in trip.passengers do
+					if passenger.isNew then
+						passenger.model:PivotTo(trip.platform.CFrame * passenger.offset)
+						passenger.model.Parent = mechs
+					end
+				end
+				waited += task.wait(ARRIVE / #trips)
+			end
 			while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
 				waited += task.wait()
 			end
-			ride = OPEN + RISE
+			ride = RISE
 			yard:SetAttribute("LiftState", "Launching")
 		else
 			travel(trips, SHUT, function(trip, t)
@@ -357,13 +390,13 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			for _, trip in trips do
 				carry(trip, home(trip.platform) - down)
 			end
-		end
-		travel(trips, OPEN, function(trip, t)
-			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
-		end)
-		for _, trip in trips do
-			-- Beside its shaft, the lid is only just under the ground. Devices draw far ground coarser, and it showed through.
-			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
+			travel(trips, OPEN, function(trip, t)
+				trip.hatch.CFrame = home(trip.hatch)
+					* CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
+			end)
+			for _, trip in trips do
+				stow(trip)
+			end
 		end
 		for _, trip in trips do
 			for _, passenger in trip.passengers do

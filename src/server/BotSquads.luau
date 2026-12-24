@@ -414,7 +414,7 @@ function BotSquads.arrived(): number
 end
 
 -- The doors are shutting. Returns `count` squads that stand ready in their airlocks, and the others leave.
--- Bots that are still on their way are put in their airlock. In a hangar with a yard they come into the world now, under its floor.
+-- Bots that are still on their way are put in their airlock. In a hangar with a yard they stay out of the world until the launch puts them on their lifts.
 function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mechs: { Model } } }
 	while #squads > count do
 		disband(squads[#squads])
@@ -423,17 +423,14 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 	for _ = #squads + 1, count do
 		add(hangar)
 	end
-	local folder = Workspace:FindFirstChild("Mechs")
-	assert(folder, "Missing the Mechs folder")
 	local ready: { { airlock: Model, mechs: { Model } } } = {}
 	for _, squad in squads do
 		local mechs: { Model } = {}
 		for lane, member in squad.members do
 			local mech = member.mech
 			BotWalk.stop(mech)
-			if isHiding(hangar) then
-				mech.Parent = folder
-			elseif not ArenaLaunch.isAboard(squad.airlock, mech) then
+			-- In a hangar with a yard, the launch brings them into the world, on their lifts.
+			if not isHiding(hangar) and not ArenaLaunch.isAboard(squad.airlock, mech) then
 				mech:PivotTo(spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 			mech:SetAttribute("InMatch", true)
