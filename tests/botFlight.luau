@@ -126,7 +126,15 @@ local services: { [string]: any } = {
 		},
 	},
 }
+-- Where the way around the ridges and wrecks of the arena goes next, for a bot on the ground.
+local around: Vector3? = nil
 local siblings: { [string]: any } = {
+	ArenaWays = {
+		toward = function()
+			return around
+		end,
+		forget = none,
+	},
 	BotBrain = require("../src/server/BotBrain"),
 	Detour = {
 		needed = none,
@@ -307,6 +315,11 @@ for _, height in { 0, 0.5, 1 } do
 		assert(feet(mech) >= 90 and feet(mech) <= 150, `It flies {feet(mech) // 1} studs over the ground`)
 	end
 	assert(mech:GetAttribute("Lifting") == true and mech.told == 1, "Its flames aren't on, or were set again and again")
+	-- What bots on the ground go around, it flies over in a straight line.
+	around = Vector3.new(5000, 0, 0)
+	run(mech, 3)
+	assert(math.abs(mech.PrimaryPart.Position.X) < 1, "In the air it goes around things on the ground")
+	around = nil
 	-- It goes toward its enemy at its normal speed, to ground that is 200 studs higher, and never touches the step.
 	local edge = mech.PrimaryPart.Position.Z - 600
 	ground = function(z)
@@ -345,6 +358,10 @@ for _, height in { 0, 0.5, 1 } do
 	local from = mech.PrimaryPart.Position.Z
 	run(mech, 2)
 	assert(from - mech.PrimaryPart.Position.Z > stats.speed, "It doesn't fight on foot")
+	around = Vector3.new(5000, 0, 0)
+	run(mech, 3)
+	assert(mech.PrimaryPart.Position.X > stats.speed, "On foot it doesn't go around things")
+	around = nil
 	retire(mech)
 end
 

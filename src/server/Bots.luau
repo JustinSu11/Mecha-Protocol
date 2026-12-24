@@ -289,9 +289,11 @@ local function think(mech: Model, bot: Bot, now: number)
 
 	local distance = (goal - position).Magnitude
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
-	-- target.
+	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
-	local spot = if isFighting then goal else ArenaWays.toward(mech, position, goal, now) or goal
+	local spot = if isFighting or MechDrive.isFlying(mech)
+		then goal
+		else ArenaWays.toward(mech, position, goal, now) or goal
 	local far = (spot - position).Magnitude
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
