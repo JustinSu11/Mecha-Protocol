@@ -1,8 +1,7 @@
-"""The mech dock of docs/maps/dock-design.md: its frame, walkways, bridge, stairs, lift, spine, floor, racks and pilot station.
+"""The mech dock of docs/maps/giant-bay.md: its spine, floor, gate, clamps, racks and pilot station.
 
 python models/map/dock.py -- <out folder> writes map/large/<piece>.glb for each piece, the jobs that models/kit/plugin.py packs
-for the upload, and models/map/dock_meshes.luau with where each mesh goes. models/map/dock.luau puts them into a dock. The numbers of the walkways are the ones in
-src/shared/DockPlan.luau, where the code and its test read them.
+for the upload, and models/map/dock_meshes.luau with where each mesh goes. models/map/dock.luau puts them into a dock.
 
 Everything is written in the dock's own Roblox axes: x along the bay, y up and -z towards the airlock, with 0 at the middle of
 the floor under the mech. Channels: Primary is the frame, Secondary the decks, Accent what warns or moves, Hardware the
@@ -14,7 +13,8 @@ import math
 import os
 import sys
 
-import bpy
+import bpy  # before bmesh, which comes with it
+import bmesh
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,15 +23,15 @@ from kit.build import paint  # noqa: E402
 from kit.kit import Part, along, box, frame  # noqa: E402
 from kit.studio import meshes_of  # noqa: E402
 
-LOW, HIGH = 44, 80  # the floors of the two walkways
-IN, OUT = 64, 82  # inner and outer edge of the walkways beside the mech, which has 60 to each side
-WIDE = OUT - IN
-FRONT, BACK = -82, 82  # where the upper walkway ends in front and behind
-LOW_FRONT = -44  # the lower one stops earlier, so the pilot on the floor sees the whole mech
-COLUMN = 92
-TOP = 150
-BRIDGE = 62  # length of one half. dock.luau stretches it to 64, so the halves meet: change both together
-LIFT = (114, 34)
+# Every bay has the same dock, for mechs of up to 330 studs. Justin chose that on 2026-12-24, and a lift like MechWarrior 5's
+# in place of walkways. Where things stand is in models/map/dock.luau and src/shared/DockPlan.luau.
+TOP = 344  # the height of the hoses on the spine
+SPINE = 198  # how far behind the middle it stands: the biggest mech reaches 165
+GRIP = 174  # where the couplings reach for the mech: the middle of its back
+BOARD = 352, 1.7  # middle and size of the board with the bay number
+# The rings of plates in the floor: inner and outer edge, and how many plates.
+RINGS = ((31, 53, 12), (54, 76.5, 24), (77.5, 104, 30), (105, 134, 40), (135, 168, 48), (169, 202, 60), (203, 236, 72))
+MOST = 20000  # triangles in one mesh, which is Roblox's limit
 
 SOOT, EDGE, OCHRE, RED = "#3a3c3e", "#6a6865", "#b77b30", "#8c3a22"
 DECK, STEEL, WARM, COOL, AMBER = "#565554", "#8f9190", "#fff1dc", "#dfe7ea", "#ff8a24"
@@ -53,10 +53,6 @@ class Piece(Part):
         x, y, z = size
         self.slab(channel, frame(R(center[0], center[1] - y / 2, center[2]), (1, 0, 0), (0, 1, 0)), box(-x / 2, -z / 2, x / 2, z / 2, min(x, z) * 0.12), y, min(chamfer, y * 0.3), both=True)
 
-    def tilted(self, channel, place, size, chamfer=0.3):
-        x, y, z = size
-        self.slab(channel, place, box(-x / 2, -y / 2, x / 2, y / 2, min(x, y) * 0.12), z, min(chamfer, z * 0.3), both=True)
-
     def girder(self, channel, a, b, w, d, up=(0, 1, 0), ribs=0.0, ends=True):
         """A rolled I beam, w over the flanges and d deep. `up` is the way its web stands. Ribs stiffen it."""
         a, b = R(*a), R(*b)
@@ -75,307 +71,97 @@ class Piece(Part):
                 self.slab(channel, m @ Matrix.Translation((0, 0, z)), box(-half * 1.25, -deep * 1.2, half * 1.25, deep * 1.2, w * 0.15), t, 0.08)
         return m, long
 
-    def splice(self, m, z, w, d, high=7):
-        """Two bolted plates over a seam in a column, on its flanges."""
-        for s in (-1, 1):
-            at = m @ frame((0, s * d / 2, z), (1, 0, 0), (0, 0, 1)) if s < 0 else m @ frame((0, s * d / 2, z), (-1, 0, 0), (0, 0, 1))
-            self.slab("Hardware", at, box(-w * 0.42, -high / 2, w * 0.42, high / 2, 0.8), 0.7, 0.2)
-            for x in (-w * 0.26, w * 0.26):
-                for y in (-high * 0.3, 0, high * 0.3):
-                    self.bolt(at, x, y, 0.7, 0.5)
+    def bolt(self, place, x, y, z, r=0.34, channel="Detail"):
+        """The kit's bolt as one low cap. There are hundreds, and a pilot sees most of them from more than 50 studs away."""
+        m = place @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(self.random.random(), 4, "Z")
+        corners = [2 * math.pi * i / 6 for i in range(6)]
+        self.loft(channel, m, [[(math.cos(a) * r * k, math.sin(a) * r * k, h * r) for a in corners] for k, h in ((1.3, -0.1), (1.2, 0.4), (0.8, 1.05))])
 
     def tube(self, channel, a, b, r, sides=12):
-        self.turned(channel, R(*a), R(*b), [(0, r * 0.7), (0.004, r), (0.996, r), (1, r * 0.7)], sides)
+        self.turned(channel, R(*a), R(*b), [(0, r), (1, r)], sides)
 
-    def rail(self, a, b, y, y1=None):
-        """A railing from a to b, both (x, z): two pipes, posts on flanges and a toe board. It follows stairs up to y1."""
-        y1 = y if y1 is None else y1
+    def rail(self, a, b, y):
+        """A railing from a to b, both (x, z): two pipes, posts on flanges and a toe board."""
         count = max(round(math.dist(a, b) / 11), 1)
         for h in (2.5, 4.5):
-            self.tube("Accent", (a[0], y + h, a[1]), (b[0], y1 + h, b[1]), 0.3)
+            self.tube("Accent", (a[0], y + h, a[1]), (b[0], y + h, b[1]), 0.3)
         for i in range(count + 1):
             t = i / count
-            x, z, low = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y + (y1 - y) * t
-            self.turned("Accent", R(x, low, z), R(x, low + 4.7, z), [(0, 0.6), (0.06, 0.6), (0.07, 0.3), (0.93, 0.3), (0.94, 0.45), (1, 0.34)], 8)
-        if y1 == y:
-            m = along(R(a[0], y, a[1]), R(b[0], y, b[1]))
-            self.slab("Hardware", m, box(-0.12, -0.05, 0.12, 1.05), math.dist(a, b), 0.05)
-
-    def deck(self, x0, z0, x1, z1, y, light=True):
-        """A walkway: plates on two deep beams with ribs under it, and a lamp along its middle."""
-        x0, x1, z0, z1 = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
-        cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
-        deep = sz > sx
-        long, count = max(sx, sz), max(round(max(sx, sz) / 13), 1)
-        for i in range(count):
-            at = (i + 0.5) / count * long - long / 2
-            size = (sx - 0.3, 0.9, long / count - 0.12) if deep else (long / count - 0.12, 0.9, sz - 0.3)
-            self.plate("Secondary", (cx, y - 0.45, cz + at) if deep else (cx + at, y - 0.45, cz), size, 0.12)
-            a, b = ((x0 + 1, y - 2.4, cz + at), (x1 - 1, y - 2.4, cz + at)) if deep else ((cx + at, y - 2.4, z0 + 1), (cx + at, y - 2.4, z1 - 1))
-            self.girder("Hardware", a, b, 1.6, 2.6, ends=False)
-        for s in (-1, 1):
-            if deep:
-                a, b = (cx + s * (sx / 2 - 1), y - 3.1, z0), (cx + s * (sx / 2 - 1), y - 3.1, z1)
-            else:
-                a, b = (x0, y - 3.1, cz + s * (sz / 2 - 1)), (x1, y - 3.1, cz + s * (sz / 2 - 1))
-            self.girder("Primary", a, b, 2, 4.4, ribs=13, ends=False)
-        if light:
-            size = (1.4, 0.5, long * 0.8) if deep else (long * 0.8, 0.5, 1.4)
-            self.plate("Glow", (cx, y - 4.0, cz), size, 0.12)
-
-    def lamp(self, at, target):
-        """A work light: a finned housing on a yoke, and its glass."""
-        a, b = R(*at), R(*target)
-        d = (b - a).normalized()
-        m = along(a, b)
-        self.slab("Primary", m, box(-6, -4.2, 6, 4.2, 1.6), 5, 0.8, both=True)
-        self.band("Hardware", m, box(-6.3, -4.5, 6.3, 4.5, 1.7), 0, 1.1, 4.4, 1.2)
-        self.slab("Glow", m @ Matrix.Translation((0, 0, 4.9)), box(-4.9, -3.1, 4.9, 3.1, 1.0), 0.5, 0.15)
-        self.fins("Hardware", frame(a, m.col[0].xyz, -m.col[1].xyz), 9, 1.5, 7, 6, 0.35)
-        return a - d * 1.5
+            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            self.turned("Accent", R(x, y, z), R(x, y + 4.7, z), [(0, 0.6), (0.06, 0.6), (0.07, 0.3), (1, 0.3)], 6)
+        m = along(R(a[0], y, a[1]), R(b[0], y, b[1]))
+        self.slab("Hardware", m, box(-0.12, -0.05, 0.12, 1.05), math.dist(a, b), 0.05)
 
 
 def sides():
     return (-1, 1)
 
 
-def dock_frame():
-    p = Piece("DockFrame", (240, 160, 160), 3)
-    for s in sides():
-        for z in (-50, 14, 80):
-            m, _ = p.girder("Primary", (s * COLUMN, 5, z), (s * COLUMN, TOP, z), 11, 13, up=(1, 0, 0), ribs=18)
-            p.splice(m, 60, 11, 13)
-            p.splice(m, 112, 11, 13)
-            p.plate("Secondary", (s * COLUMN, 2.5, z), (22, 5, 24), 1.2)
-            p.plate("Hardware", (s * COLUMN, 5.6, z), (17, 1.2, 19), 0.3)
-            for dx in (-7, 7):
-                for dz in (-8, 8):
-                    p.bolt(frame(R(s * COLUMN + dx, 6.2, z + dz), (1, 0, 0), (0, 1, 0)), 0, 0, 0, 1.1)
-            for y in (LOW, HIGH):
-                # The bracket that carries each walkway.
-                p.girder("Hardware", (s * 87, y - 24, z), (s * (IN + 3), y - 5.4, z), 3, 4.5)
-                p.girder("Primary", (s * 87, y - 7, z), (s * (IN + 1), y - 7, z), 4, 3.2)
-        for a, b in ((-50, 14), (14, 80)):
-            for low, high in ((9, LOW - 8), (HIGH + 14, TOP - 8)):
-                p.girder("Hardware", (s * 94.4, low, a + 5), (s * 94.4, high, b - 5), 3, 4, up=(1, 0, 0))
-                p.girder("Hardware", (s * 97.4, high, a + 5), (s * 97.4, low, b - 5), 3, 4, up=(1, 0, 0))
-        p.girder("Primary", (s * COLUMN, TOP + 6, -60), (s * COLUMN, TOP + 6, 92), 11, 13, ribs=16)
-        for z in (-40, 8, 62):
-            back = p.lamp((s * 80, 121, z), (0, 40, z * 0.3))
-            p.turned("Hardware", R(s * 87, 126, z), back, [(0, 1.4), (0.1, 1.4), (0.12, 0.9), (0.9, 0.9), (1, 1.5)], 14)
-        # Ties to the spine behind the mech, under the board with the number.
-        for y in (30, 126):
-            p.girder("Primary", (s * (COLUMN - 5), y, 86), (s * 49, y, 90), 6, 8, ribs=12)
-    return p, {"Primary": SOOT, "Secondary": RED, "Hardware": EDGE, "Detail": STEEL, "Glow": WARM}
-
-
-def dock_strips():
-    """The cool lights that show the way out: one up each front column, and the lane on the floor."""
-    p = Piece("DockStrips", (240, 130, 170), 4)
-    for s in sides():
-        p.plate("Glow", (s * COLUMN, 78, -57.6), (2.6, 60, 1.2), 0.3)
-        p.plate("Glow", (s * COLUMN, 27, -57.6), (2.6, 26, 1.2), 0.3)
-        for y0, y1 in ((47, 109), (13, 41)):
-            p.plate("Primary", (s * COLUMN, (y0 + y1) / 2, -57.2), (5, y1 - y0, 1.2), 0.3)
-        p.plate("Glow", (s * 52, 0.25, -150), (3, 0.4, 130), 0.1)
-    return p, {"Glow": COOL, "Primary": SOOT}
-
-
-def dock_decks():
-    p = Piece("DockDecks", (170, 50, 170), 5)
-    for y, front in ((LOW, LOW_FRONT), (HIGH, FRONT)):
-        for s in sides():
-            p.deck(s * IN, front, s * OUT, BACK, y)
-            inner, outer = s * (IN + 0.6), s * (OUT - 0.6)
-            # Gaps in the outer railing: the stairs on the left, the lift on the right.
-            p.rail((outer, front), (outer, 26), y)
-            p.rail((outer, 44), (outer, BACK), y)
-            p.rail((inner, front + (18 if y == HIGH else 0)), (inner, IN), y)
-            # Also on the upper one: when the bridge is open it stands in front of this, and nobody walks onto it.
-            p.rail((inner, front + 0.6), (outer, front + 0.6), y)
-        p.deck(-IN, IN, IN, BACK, y)
-        p.rail((-IN, IN + 0.6), (IN, IN + 0.6), y)
-        p.rail((-IN, BACK - 0.6), (IN, BACK - 0.6), y)
-    for s in sides():
-        # The post that carries half a bridge, and its bracket down to the front column.
-        p.turned("Accent", R(s * (IN + WIDE / 2), HIGH - 15, FRONT + WIDE / 2), R(s * (IN + WIDE / 2), HIGH - 5.4, FRONT + WIDE / 2), [(0, 1.6), (0.1, 2.8), (0.9, 2.8), (1, 2.2)], 24)
-        p.girder("Hardware", (s * 88, HIGH - 26, -55), (s * (IN + 8), HIGH - 5.4, FRONT + 6), 4, 5)
-    return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE, "Glow": WARM}
-
-
-def dock_bridge():
-    """Half of the bridge, closed, on the right side. It turns on the post under the front end of the upper walkway. Turned half around it is the left half."""
-    p = Piece("DockBridge", (70, 30, 24), 6)
-    a, z = IN - BRIDGE, FRONT + WIDE / 2
-    p.deck(a + 1.2, FRONT, IN - 0.2, FRONT + WIDE, HIGH, light=False)
-    count = 6
-    long = BRIDGE - 1.5
-    deep = lambda t: 5.6 + 11 * t
-    for s in sides():
-        zz = z + s * (WIDE / 2 - 1)
-        p.rail((a + 1.2, z + s * (WIDE / 2 - 0.6)), (IN - 0.4, z + s * (WIDE / 2 - 0.6)), HIGH)
-        for i in range(count):
-            t0, t1, tm = i / count, (i + 1) / count, (i + 0.5) / count
-            x0, x1, xm = a + 1 + long * t0, a + 1 + long * t1, a + 1 + long * tm
-            p.girder("Primary", (x0, HIGH - deep(t0), zz), (x1, HIGH - deep(t1), zz), 1.8, 2, ends=False)
-            p.girder("Hardware", (x0, HIGH - deep(t0), zz), (xm, HIGH - 5, zz), 1.1, 1.3, ends=False)
-            p.girder("Hardware", (xm, HIGH - 5, zz), (x1, HIGH - deep(t1), zz), 1.1, 1.3, ends=False)
-            p.plate("Hardware", (x1, HIGH - deep(t1), zz), (3.4, 3, 0.7), 0.2)
-    for i in range(count + 1):
-        t = i / count
-        p.girder("Hardware", (a + 1 + long * t, HIGH - deep(t), FRONT + 1), (a + 1 + long * t, HIGH - deep(t), FRONT + WIDE - 1), 1.2, 1.4, ends=False)
-    # The tip that meets the other half, with two locks.
-    p.plate("Accent", (a + 0.8, HIGH - 2.6, z), (1.5, 5, WIDE), 0.4)
-    for s in sides():
-        p.turned("Hardware", R(a + 2.4, HIGH - 2.6, z + s * 5), R(a + 0.05, HIGH - 2.6, z + s * 5), [(0, 1.0), (0.7, 1.0), (0.75, 1.5), (1, 1.2)], 16)
-    return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE}
-
-
-def dock_stairs():
-    p = Piece("DockStairs", (50, 100, 70), 7)
-    x0, x1 = -101, -125
-    for x in (x0, x1):
-        for z in (-10, 46):
-            p.girder("Primary", (x, 1, z), (x, HIGH + 10, z), 4, 4.6, ribs=22)
-            p.plate("Hardware", (x, 0.8, z), (7.5, 1.6, 7.5), 0.4)
-        for y in (LOW, HIGH):
-            p.girder("Hardware", (x, y - 2.6, -8), (x, y - 2.6, 44), 1.6, 2.4)
-    for low, high in ((0, LOW), (LOW, HIGH)):
-        middle = (low + high) / 2
-        for x, z0, z1, y0, y1 in ((-119, 34, 0, low, middle), (-107, 0, 34, middle, high)):
-            for s in sides():
-                p.girder("Primary", (x + s * 5, y0 - 1, z0), (x + s * 5, y1 - 1, z1), 1, 2.6, ends=False)
-                p.rail((x + s * 5, z0), (x + s * 5, z1), y0, y1)
-            steps = round((y1 - y0) / 1.2)
-            for i in range(steps):
-                t = (i + 0.5) / steps
-                p.plate("Secondary", (x, y0 + (y1 - y0) * (i + 1) / steps - 0.25, z0 + (z1 - z0) * t), (9.4, 0.5, 34 / steps + 0.35), 0.1)
-        p.plate("Secondary", (-113, middle - 0.5, -5.5), (24, 1, 11), 0.2)
-        p.rail((-124.5, -10.6), (-101.5, -10.6), middle)
-        p.rail((-124.6, -10.6), (-124.6, 0), middle)
-        p.rail((-101.4, -10.6), (-101.4, 0), middle)
-        # The landing reaches over to the walkway.
-        p.plate("Secondary", (-103.5, high - 0.5, 39.5), (43, 1, 11), 0.2)
-        for z in (35, 44):
-            p.girder("Hardware", (-125, high - 2.2, z), (-OUT, high - 2.2, z), 1.4, 2.4, ends=False)
-        p.rail((-124.6, 44.6), (-OUT, 44.6), high)
-        p.rail((-124.6, 34.6), (-124.6, 44.6), high)
-        p.rail((-101, 34.4), (-OUT, 34.4), high)
-        if high == HIGH:
-            p.rail((-124.6, 34.4), (-113, 34.4), high)
-    return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE}
-
-
-def dock_lift():
-    p = Piece("DockLift", (50, 120, 40), 8)
-    cx, cz = LIFT
-    stops = (22, LOW + 14, HIGH + 14, HIGH + 22)
-    for x in (cx - 11.5, cx + 11.5):
-        for z in (cz - 11.5, cz + 11.5):
-            p.girder("Primary", (x, 1, z), (x, HIGH + 24, z), 3, 3.4)
-            p.plate("Hardware", (x, 0.8, z), (6, 1.6, 6), 0.4)
-        for y in stops:
-            p.girder("Hardware", (x, y, cz - 10), (x, y, cz + 10), 1.8, 2.2)
-    for z in (cz - 11.5, cz + 11.5):
-        for i, y in enumerate(stops):
-            p.girder("Hardware", (cx - 10, y, z), (cx + 10, y, z), 1.8, 2.2)
-            if i:
-                p.girder("Hardware", (cx - 10, stops[i - 1] + 1, z), (cx + 10, y - 1, z), 1.2, 1.6)
-    # The winch on top, and the floor plate under the car.
-    p.plate("Primary", (cx, HIGH + 25, cz), (27, 2, 27), 0.4)
-    p.turned("Accent", R(cx - 6, HIGH + 29.5, cz), R(cx + 6, HIGH + 29.5, cz), [(0, 3.6), (0.08, 3.6), (0.1, 2.6), (0.9, 2.6), (0.92, 3.6), (1, 3.6)], 24)
-    for s in sides():
-        p.plate("Hardware", (cx + s * 7.4, HIGH + 28.4, cz), (2, 5, 6), 0.4)
-    p.plate("Hardware", (cx + 10.5, HIGH + 28.6, cz + 1), (4, 5.4, 9), 0.6)
-    p.plate("Primary", (cx, 0.35, cz), (26, 0.7, 26), 0.2)
-    for y in (LOW, HIGH):
-        p.plate("Secondary", ((OUT + cx - 10) / 2, y - 0.5, 35), (cx - 10 - OUT + 1, 1, 18), 0.2)
-        for z in (26.2, 43.8):
-            p.girder("Hardware", (OUT - 1, y - 2.2, z), (cx - 11, y - 2.2, z), 1.4, 2.4, ends=False)
-            p.rail((OUT, z), (cx - 11, z), y)
-    return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Hardware": EDGE}
-
-
-def dock_car():
-    """The lift's car, standing on the ground floor. It is open towards the dock."""
-    p = Piece("DockLiftCar", (22, 14, 22), 9)
-    cx, cz = LIFT
-    p.plate("Secondary", (cx, 0.9, cz), (19, 1.0, 19), 0.25)
-    p.plate("Primary", (cx, 12.2, cz), (19, 1.2, 19), 0.3)
-    p.plate("Glow", (cx, 11.5, cz), (11, 0.4, 11), 0.1)
-    for x in (cx - 8.8, cx + 8.8):
-        for z in (cz - 8.8, cz + 8.8):
-            p.plate("Accent", (x, 6.6, z), (1.1, 10.4, 1.1), 0.2)
-    for z in (cz - 8.8, cz + 8.8):
-        for y in (3.6, 5.6):
-            p.tube("Accent", (cx - 8.8, y, z), (cx + 8.8, y, z), 0.3)
-    for y in (3.6, 5.6):
-        p.tube("Accent", (cx + 8.8, y, cz - 8.8), (cx + 8.8, y, cz + 8.8), 0.3)
-    p.plate("Primary", (cx + 7.6, 4.6, cz - 6), (1.4, 5, 3), 0.3)
-    return p, {"Primary": SOOT, "Secondary": DECK, "Accent": OCHRE, "Glow": WARM}
-
-
 def dock_gate():
-    """The gate that closes the shaft at a stop while the car is somewhere else. It stands at the hangar floor's stop."""
+    """The gate of the lift: one on its platform, and one where a pilot walks in. It stands along z."""
     p = Piece("DockGate", (3, 7, 22), 17)
-    x, z = LIFT[0] - 11, LIFT[1]
-    p.rail((x, z - 8.4), (x, z + 8.4), 1.4)
-    p.plate("Accent", (x, 4.9, z), (0.6, 2.4, 6), 0.15)
+    p.rail((0, -8.4), (0, 8.4), 0)
+    p.plate("Accent", (0, 3.5, 0), (0.6, 2.4, 6), 0.15)
     return p, {"Accent": OCHRE, "Hardware": EDGE}
 
 
 def dock_spine():
     p = Piece("DockSpine", (110, 190, 70), 10)
+    board, big = BOARD
     for s in sides():
-        m, _ = p.girder("Primary", (s * 40, 4, 93), (s * 40, 190, 93), 18, 20, up=(0, 0, 1), ribs=20)
-        p.plate("Hardware", (s * 40, 2, 93), (26, 4, 27), 1)
-        for y in (62, 118):
-            p.plate("Hardware", (s * 40, y, 93), (21, 6, 23), 0.8)
+        m, _ = p.girder("Primary", (s * 40, 4, SPINE), (s * 40, TOP + 40, SPINE), 18, 20, up=(0, 0, 1), ribs=20)
+        p.plate("Hardware", (s * 40, 2, SPINE), (26, 4, 27), 1)
+        for y in range(62, TOP - 30, 56):
+            p.plate("Hardware", (s * 40, y, SPINE), (21, 6, 23), 0.8)
         for k in range(3):
-            p.hose([R(s * (22 + k * 4), 4, 84), R(s * (22 + k * 4), 60, 84 + k), R(s * (22 + k * 3.5), 112, 84), R(s * (24 + k * 3), 134, 86)], 1.2, sides=10)
-        # The power couplings that reach for the mech's back, under the upper walkway.
-        p.girder("Accent", (s * 22, 66, 90), (s * 17, 66, 50), 6, 6, ribs=9)
-        p.turned("Primary", R(s * 17, 66, 51), R(s * 17, 66, 41), [(0, 4), (0.1, 5.6), (0.35, 5.6), (0.4, 4.6), (0.6, 4.6), (0.65, 6), (0.95, 6), (1, 5)], 32)
-        p.piston(R(s * 28, 51, 88), R(s * 19, 62, 62), 1.8)
-        p.hose([R(s * 26, 74, 88), R(s * 25, 60, 78), R(s * 21, 57, 64), R(s * 17.5, 61.5, 53)], 1.5, sides=10)
-    for low in (10, 100):
-        p.girder("Hardware", (-32, low, 95), (32, low + 34, 95), 5, 6, up=(0, 0, 1))
-        p.girder("Hardware", (32, low, 91), (-32, low + 34, 91), 5, 6, up=(0, 0, 1))
-    for y in (50, 94, 136):
-        p.girder("Primary", (-32, y, 93), (32, y, 93), 9, 9, ribs=10)
+            p.hose([R(s * (22 + k * 4), 4, SPINE - 9), R(s * (22 + k * 4), 60, SPINE - 9 + k), R(s * (22 + k * 3.5), TOP - 38, SPINE - 9), R(s * (24 + k * 3), TOP - 16, SPINE - 7)], 1.2, sides=10)
+        # The power couplings that reach for the mech's back.
+        p.plate("Hardware", (s * 24, GRIP - 6, SPINE - 6.5), (15, 32, 4), 0.8)
+        p.girder("Accent", (s * 22, GRIP, SPINE - 3), (s * 17, GRIP, SPINE - 43), 6, 6, ribs=9)
+        p.turned("Primary", R(s * 17, GRIP, SPINE - 42), R(s * 17, GRIP, SPINE - 52), [(0, 4), (0.1, 5.6), (0.35, 5.6), (0.4, 4.6), (0.6, 4.6), (0.65, 6), (0.95, 6), (1, 5)], 32)
+        p.piston(R(s * 28, GRIP - 15, SPINE - 5), R(s * 19, GRIP - 4, SPINE - 31), 1.8)
+        p.hose([R(s * 26, GRIP + 8, SPINE - 5), R(s * 25, GRIP - 6, SPINE - 15), R(s * 21, GRIP - 9, SPINE - 29), R(s * 17.5, GRIP - 4.5, SPINE - 40)], 1.5, sides=10)
+    for low in range(10, TOP - 40, 90):
+        p.girder("Hardware", (-32, low, SPINE + 2), (32, low + 34, SPINE + 2), 5, 6, up=(0, 0, 1))
+        p.girder("Hardware", (32, low, SPINE - 2), (-32, low + 34, SPINE - 2), 5, 6, up=(0, 0, 1))
+    # One of the beams between them carries the couplings.
+    for y in [GRIP - 6] + [y for y in range(50, TOP - 20, 45) if abs(y - GRIP) > 25]:
+        p.girder("Primary", (-32, y, SPINE), (32, y, SPINE), 9, 9, ribs=10)
     # The board with the bay number. The number itself is a sign in Studio.
-    p.slab("Primary", frame(R(0, 157, 84), (-1, 0, 0), (0, 0, 1)), box(-46, -22, 46, 22, 4), 6, 1, both=True)
-    p.band("Hardware", frame(R(0, 157, 78), (-1, 0, 0), (0, 0, 1)), box(-46, -22, 46, 22, 4), 1.4, 4, 0, 1)
-    p.slab("Secondary", frame(R(0, 157, 78), (-1, 0, 0), (0, 0, 1)), box(-41, -17, 41, 17, 2), 0.5, 0.15)
+    p.slab("Primary", frame(R(0, board, SPINE - 9), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 6, 1, both=True)
+    p.band("Hardware", frame(R(0, board, SPINE - 15), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 1.4, 4, 0, 1)
+    p.slab("Secondary", frame(R(0, board, SPINE - 15), (-1, 0, 0), (0, 0, 1)), box(5 - 46 * big, 5 - 22 * big, 46 * big - 5, 22 * big - 5, 2), 0.5, 0.15)
     for s in sides():
-        p.plate("Glow", (s * 50, 157, 79), (2.4, 40, 3), 0.4)
-        p.plate("Primary", (s * 50, 157, 82), (5, 42, 4), 0.6)
-        for y in (145, 169):
-            p.girder("Hardware", (s * 30, y, 90), (s * 30, y, 88), 6, 6)
+        p.plate("Glow", (s * (46 * big + 4), board, SPINE - 14), (2.4, 40 * big, 3), 0.4)
+        p.plate("Primary", (s * (46 * big + 4), board, SPINE - 11), (5, 42 * big, 4), 0.6)
+        for y in (board - 12, board + 12):
+            p.girder("Hardware", (s * 30, y, SPINE - 3), (s * 30, y, SPINE - 5), 6, 6)
     return p, {"Primary": SOOT, "Secondary": "#242628", "Accent": OCHRE, "Hardware": EDGE, "Detail": "#1f2022", "Glow": COOL}
 
 
 def dock_floor():
     """The turntable: a low round deck of plates, a slotted ring around it and the marks for the clamps."""
     p = Piece("DockFloor", (170, 3, 170), 11)
-    p.turned("Primary", R(0, 0, 0), R(0, 0.9, 0), [(0, 85), (0.5, 85), (1, 84.2)], 96)
-    p.turned("Hardware", R(0, 0.5, 0), R(0, 1.15, 0), [(0, 78), (0.6, 78), (1, 77.4)], 96)
+    edge = RINGS[-1][1] + 8.5
+    p.turned("Primary", R(0, 0, 0), R(0, 0.9, 0), [(0, edge), (0.5, edge), (1, edge - 0.8)], 96)
+    p.turned("Hardware", R(0, 0.5, 0), R(0, 1.15, 0), [(0, edge - 7), (0.6, edge - 7), (1, edge - 7.6)], 96)
     up = lambda x, z, turn=0.0: frame(R(x, 1.1, z), (1, 0, 0), (0, 1, 0)) @ Matrix.Rotation(turn, 4, "Z")
-    for ring, (r0, r1, count) in enumerate(((31, 53, 12), (54, 76.5, 24))):
+    for r0, r1, count in RINGS:
         for i in range(count):
             a0, a1 = 2 * math.pi * i / count, 2 * math.pi * (i + 1) / count
             gap0, gap1 = 0.35 / r0, 0.35 / r1
             arc = [(math.cos(a0 + gap1 + (a1 - a0 - 2 * gap1) * k / 4) * r1, math.sin(a0 + gap1 + (a1 - a0 - 2 * gap1) * k / 4) * r1) for k in range(5)]
             arc += [(math.cos(a1 - gap0 - (a1 - a0 - 2 * gap0) * k / 4) * r0, math.sin(a1 - gap0 - (a1 - a0 - 2 * gap0) * k / 4) * r0) for k in range(5)]
-            p.slab("Secondary", up(0, 0), arc, 0.5, 0.18)
+            p.loft("Secondary", up(0, 0), [[(x, y, h) for x, y in arc] for h in (0, 0.5)])
     p.turned("Secondary", R(0, 0.6, 0), R(0, 1.6, 0), [(0, 30), (0.8, 30), (1, 29.6)], 64)
     p.turned("Hardware", R(0, 1, 0), R(0, 1.8, 0), [(0, 12), (0.7, 12), (1, 11.4)], 48)
     for i in range(12):
         a = 2 * math.pi * i / 12
         p.bolt(up(math.cos(a) * 21, math.sin(a) * 21), 0, 0, 0.5, 1)
-    for i in range(24):
-        a = 2 * math.pi * (i + 0.5) / 24
-        at = frame(R(math.cos(a) * 81, 0.8, math.sin(a) * 81), R(math.cos(a), 0, math.sin(a)), R(math.sin(a), 0, -math.cos(a)))
+    marks = RINGS[-1][2]
+    for i in range(marks):
+        a = 2 * math.pi * (i + 0.5) / marks
+        at = frame(R(math.cos(a) * (edge - 4), 0.8, math.sin(a) * (edge - 4)), R(math.cos(a), 0, math.sin(a)), R(math.sin(a), 0, -math.cos(a)))
         p.slab("Accent", at, box(-2, -5, 2, 5, 0.6), 0.45, 0.15)
     # Pressed almost flat, because mechs stand on the hangar floor itself and roll over this.
     for bm in p.mesh.values():
@@ -485,7 +271,60 @@ def dock_kit():
     return p, {"Primary": "#6d6f70", "Secondary": OCHRE, "Accent": RED, "Hardware": EDGE, "Detail": "#2a2b2d"}
 
 
-PIECES = (dock_frame, dock_strips, dock_decks, dock_bridge, dock_stairs, dock_lift, dock_car, dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)
+PIECES = (dock_gate, dock_spine, dock_floor, dock_clamp, dock_rack, dock_rig, dock_desk, dock_kit)
+
+
+def split(objects):
+    """Cuts a mesh that is over the 20,000 triangles Roblox takes into several, from the bottom up: Accent, Accent2, Accent3.
+
+    It only cuts between loose pieces such as posts and bolts, so no edge or shading changes."""
+    made = []
+    for o in objects:
+        made.append(o)
+        size = [len(f.vertices) - 2 for f in o.data.polygons]
+        if sum(size) <= MOST:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        left, pieces = set(bm.faces), []
+        for start in bm.faces:
+            if start not in left:
+                continue
+            left.remove(start)
+            piece = [start]
+            for f in piece:
+                for other in {g for v in f.verts for g in v.link_faces} & left:
+                    left.remove(other)
+                    piece.append(other)
+            low = min(v.co.z for f in piece for v in f.verts)
+            side = sum(f.calc_center_median().x for f in piece) > 0
+            pieces.append((round(low / 36), side, len(pieces), [f.index for f in piece]))
+        bm.free()
+        groups, count = [set()], 0
+        for *_, piece in sorted(pieces):
+            more = sum(size[i] for i in piece)
+            if count + more > MOST:
+                groups.append(set())
+                count = 0
+            groups[-1].update(piece)
+            count += more
+        whole = o.data
+        for number, group in enumerate(groups, 1):
+            part = o
+            if number > 1:
+                part = o.copy()
+                part.name = part["channel"] = f"{o.name}{number}"
+                bpy.context.scene.collection.objects.link(part)
+                made.append(part)
+            bm = bmesh.new()
+            bm.from_mesh(whole)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in group], context="FACES")
+            part.data = bpy.data.meshes.new(part.name)
+            bm.to_mesh(part.data)
+            bm.free()
+            part.data.materials.append(whole.materials[0])
+    return made
 
 
 def main():
@@ -502,6 +341,7 @@ def main():
         p, colors = make()
         objects, _ = p.finish()
         paint(objects, {channel: (color, "Neon" if channel == "Glow" else "Metal") for channel, color in colors.items()})
+        objects = split(objects)
         counts = {o.name: sum(len(f.vertices) - 2 for f in o.data.polygons) for o in objects}
         low = [min(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]
         high = [max(v.co[i] for o in objects for v in o.data.vertices) for i in range(3)]

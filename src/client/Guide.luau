@@ -80,6 +80,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
 			isMatchOn = match ~= nil and FirstFight.isMatchOn(match:GetAttribute("Phase")),
+			hasYard = match ~= nil and match:GetAttribute("HasYard") == true,
 			pad = {
 				open = KeyNames.pad(Enum.KeyCode.ButtonY),
 				fire = KeyNames.pad(Enum.KeyCode.ButtonR2),

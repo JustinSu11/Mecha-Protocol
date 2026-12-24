@@ -89,6 +89,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	end
 
 	modules.ArenaLaunch = {
+		isInYard = function()
+			return false
+		end,
 		isAboard = function(airlock, mech)
 			return mech.at == airlock
 		end,
@@ -97,6 +100,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 		isSearching = function()
 			return false
+		end,
+		timeLeft = function()
+			return nil
 		end,
 		-- The ride goes on until the test says the lifts are up.
 		launch = function()

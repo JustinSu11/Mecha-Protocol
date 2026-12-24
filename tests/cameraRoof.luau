@@ -44,6 +44,14 @@ local modules: { [string]: any } = {
 	CameraBoom = require("../src/shared/CameraBoom"),
 	CameraFrame = require("../src/shared/CameraFrame"),
 	MouseAim = {},
+	-- This roof isn't one of a dock, which would open for the camera.
+	Overhead = { away = {}, update = function() end },
+	-- The mech of this test is no bigger than the ones the distances were made for.
+	MechSize = {
+		beyond = function()
+			return 0
+		end,
+	},
 	LiftView = { ground = {} },
 	MouseLock = {
 		isHeld = function()

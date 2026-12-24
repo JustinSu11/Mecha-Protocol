@@ -56,13 +56,20 @@ local legUp = table.clone(hovering)
 legUp[4] = { id = "JunkLeg", parent = 3, snap = 1 }
 expect("No movement part reaches the ground", legUp)
 
-expect("the height is", {
-	{ id = "JunkFrame" },
-	{ id = "JunkLeg", parent = 1, snap = 6 },
-	{ id = "JunkFrame", parent = 1, snap = 1 },
-	{ id = "JunkFrame", parent = 3, snap = 1 },
-	{ id = "JunkFrame", parent = 4, snap = 1 },
-})
+-- A mech may be 33 cubes of 10 studs in every direction, as in Robocraft (Justin, 2026-12-24).
+local tower: BuildRules.Build = { { id = "JunkFrame" }, { id = "JunkLeg", parent = 1, snap = 6 } }
+local function tall(): number
+	local bottom, top = MechLayout.bounds(tower, MechLayout.place(tower))
+	return top.y - bottom.y
+end
+while tall() <= 330 do
+	assert(
+		not string.find(table.concat(MechLayout.problems(tower), "\n"), "Too big", 1, true),
+		`A mech {tall()} studs tall doesn't fit`
+	)
+	table.insert(tower, { id = "JunkFrame", parent = if #tower == 2 then 1 else #tower, snap = 1 })
+end
+expect("the height is", tower)
 
 -- Random builds: every part touches its parent, and its axes stay a proper right-handed set.
 local ids: { string } = {}
