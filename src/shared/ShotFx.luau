@@ -277,7 +277,7 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 		return {
 			layers = {
 				star(tone, 0.09, 15, 19),
-				-- As long as its sound is at its loudest.
+				-- Its sound is loud for about as long.
 				burst("Glow", tone.fire, 0.3, 30, 22),
 				jet(tone, 0.15, 30, 38, 1, 0),
 				haze(3, 0.03, 0.8, 13, 22, 2, 60, 14, 0.5),

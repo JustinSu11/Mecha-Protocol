@@ -117,6 +117,11 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	end
 	local name, scale = ShotFx.hit(gun.Name, struck == nil, shot.bursts)
 	if not name then
+		-- The server says that it hit a mech, but on this device that part has moved on or broken off already.
+		local onArmor, size = ShotFx.hit(gun.Name, false)
+		if onArmor and shot.soaked and select(2, Bubble.shows(shot.soaked)) then
+			Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size)
+		end
 		return
 	end
 	local effect = look.hits[name]

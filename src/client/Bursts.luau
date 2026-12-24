@@ -525,8 +525,13 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 	local only = places and places.only
 	local floor = (places and places.floor) or at
 	local touches = (floor.Position - at.Position).Magnitude <= TOUCHES * scale
+	local block = places and places.on
 	local function shows(layer: Vfx.Layer): boolean
-		return (layer.light or not isLight) and (not only or only == layer.kind) and (touches or not layer.ground)
+		if (layer.ground and not touches) or (layer.puff == "Molten" and not block) then
+			-- There is no ground for its dust, or nothing to leave a dent in.
+			return false
+		end
+		return (layer.light or not isLight) and (not only or only == layer.kind)
 	end
 	local sizes = free[effect] or {}
 	local size = math.round(scale / SAME_SIZE)
@@ -548,8 +553,8 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 		if not shows(layer) then
 			continue
 		end
-		if layer.sticks and places and places.on then
-			made.spot.Parent = places.on
+		if layer.sticks and block then
+			made.spot.Parent = block
 		end
 		made.spot.WorldCFrame = (if layer.ground then floor else at) * CFrame.new(0, 0, -(layer.ahead or 0) * scale)
 		if emitter then

@@ -169,9 +169,9 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 	},
 })()
 
-local function play(effect: Vfx.Effect, scale: number): { any }
+local function play(effect: Vfx.Effect, scale: number, on: any): { any }
 	table.clear(emitted)
-	assert(Bursts.show(effect, CFrame.new(0, 0, 0), scale), "It doesn't show")
+	assert(Bursts.show(effect, CFrame.new(0, 0, 0), scale, { on = on }), "It doesn't show")
 	pass(1)
 	return table.clone(emitted)
 end
@@ -198,7 +198,7 @@ end
 
 for _, list in { ShotFx.muzzles, ShotFx.hits } do
 	for name, effect in list do
-		local shown = play(effect, 1)
+		local shown = play(effect, 1, new("Part"))
 		pass(10)
 		assert(#shown == #puffs(effect), `{name}: {#shown} of its {#puffs(effect)} layers show`)
 		for _, layer in puffs(effect) do
@@ -232,6 +232,12 @@ for _, list in { ShotFx.muzzles, ShotFx.hits } do
 		end
 	end
 end
+
+-- A block that broke off left its glowing dent in the air.
+for _, one in play(ShotFx.hits.Slug, 1) do
+	assert(one.emitter.Texture ~= Vfx.pictures.Molten.sheets[1], "A dent hangs in the air")
+end
+assert(#emitted > 0)
 
 -- The same effect uses the same emitters again.
 local slug = ShotFx.hits.Slug
