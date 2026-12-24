@@ -822,4 +822,122 @@ server.leave(player)
 pass(5)
 assert(stored.player_40.save.scrap == scrap, "The visit after a wipe wasn't stored")
 
+-- A player can pile up any amount, from the admin panel or from years of play, and still join again. Their save stays
+-- readable and keeps as much as it can hold, never less than the hundreds of millions they saw.
+server = newServer("Rich")
+player = server.join(81)
+pass(5)
+for _ = 1, 110 do
+	assert(server.data.give(player, "Scrap", "", 10000000))
+end
+for _ = 1, 1100 do
+	server.data.give(player, "XP", "", 1000000)
+end
+server.leave(player)
+pass(20)
+back = newServer("RichAgain").join(81)
+pass(60)
+assert(not back.kicked, "Someone with a billion Scrap can't join anymore")
+assert(stored.player_81.save.scrap >= 999000000, `A billion Scrap became {stored.player_81.save.scrap}`)
+assert(stored.player_81.save.xp >= 999000000, `A billion XP became {stored.player_81.save.xp}`)
+
+-- The same after any mix of rewards, sales and purchases, starting just under that much of everything.
+local Crates = require("../src/shared/Crates")
+local nearly = 999999990
+local match = { power = 500, damage = 100, kills = { { targetPower = 500, means = "Shot" } }, won = true }
+local products = {}
+for number, product in Products.list do
+	-- A clan is kept in the clan records, not in the save.
+	if product.kind ~= "Clan" then
+		table.insert(products, number)
+	end
+end
+table.sort(products)
+for seed = 1, 40 do
+	math.randomseed(seed)
+	local id = 1000 + seed
+	local from = newServer(`Full{seed}`)
+	player = from.join(id)
+	pass(5)
+	local full = from.data.get(player)
+	full.scrap, full.xp, full.deaths = nearly, nearly, nearly
+	full.season.passes, full.season.skips = nearly, nearly
+	full.extras.OvertimeFights = nearly
+	for _, part in { "JunkCannon", "JunkWheel", "StreetLeg", "StreetRailgun", "RiotRamPlate" } do
+		full.owned[part] = nearly
+	end
+	for crate in Crates.list do
+		full.crates[crate] = nearly
+	end
+	for _, feat in { "Wins", "Fights", "Damage", "Kills", "ShotKills" } do
+		full.feats[feat] = nearly
+	end
+	local actions: { () -> () } = {
+		function()
+			from.data.give(player, "Part", "JunkCannon", 100)
+		end,
+		function()
+			from.data.give(player, "Crate", "Rustbox", 100)
+		end,
+		function()
+			from.data.give(player, "Scrap", "", 10000000)
+		end,
+		function()
+			from.data.give(player, "XP", "", 1000000)
+		end,
+		function()
+			from.data.earn(player, 700, 300)
+		end,
+		function()
+			from.data.sellPart(player, "JunkCannon")
+		end,
+		function()
+			from.data.buyPart(player, "JunkWheel")
+		end,
+		function()
+			from.data.buyCrate(player, "Rustbox")
+		end,
+		function()
+			from.data.openCrates(player, "Rustbox", "Weapon", true)
+		end,
+		function()
+			from.data.recordFeats(player, match)
+		end,
+		function()
+			from.data.recordContracts(player, match)
+		end,
+		function()
+			from.data.recordMatchRewards(player, match)
+		end,
+		function()
+			from.data.recordTime(player, 3600)
+		end,
+		function()
+			from.data.finishFight(player)
+		end,
+		function()
+			from.data.countDeath(player)
+		end,
+		function()
+			local product = products[math.random(#products)]
+			from.data.addPurchase(player, `{seed}-{math.random()}`, Products.list[product], math.random() < 0.3, 1)
+		end,
+	}
+	for _ = 1, 60 do
+		actions[math.random(#actions)]()
+		-- Now and then the autosave, a purchase or the next match stores it on the way.
+		if math.random() < 0.1 then
+			assert(from.data.store(player), `Seed {seed}: the save couldn't be stored`)
+		end
+	end
+	from.leave(player)
+	pass(20)
+	local to = newServer(`Back{seed}`)
+	back = to.join(id)
+	pass(60)
+	assert(not back.kicked and to.data.get(back), `Seed {seed}: the save can't be loaded anymore`)
+	to.leave(back)
+	pass(5)
+end
+
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")
