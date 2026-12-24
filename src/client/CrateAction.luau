@@ -278,10 +278,10 @@ local function build(
 	motes.Enabled = true
 
 	-- ---------- the moon
-	local moonCard = FilmKit.card(world, ACTION.moon, WHITE, 1.05)
+	local moonCard = FilmKit.card(world, ACTION.moon, WHITE, 1.35)
 	local cracks = FilmKit.card(world, ACTION.cracks, WHITE, 3)
 	local core = FilmKit.card(world, ACTION.core, WHITE, 2.4)
-	local coreGlow = FilmKit.card(world, FilmPictures.glow, hex("FF8A3C"), 2)
+	local coreGlow = FilmKit.card(world, FilmPictures.glow, hex("FF8A3C"), 1.4)
 	local coreRays = FilmKit.card(world, FilmPictures.rays, hex("FFD9A0"), 2)
 	local struck = FilmKit.card(world, FilmPictures.glow, WHITE, 4)
 	local struckFlare = FilmKit.card(world, FilmPictures.flare, GOLD, 3)
@@ -292,7 +292,7 @@ local function build(
 	local pieces: { FilmKit.Card } = {}
 	for index = 1, #CHUNKS do
 		local sheets = { ACTION.chunks1, ACTION.chunks2, ACTION.chunks3, ACTION.chunks4 }
-		local card = FilmKit.card(world, sheets[(index - 1) // 4 + 1], WHITE, 1.15)
+		local card = FilmKit.card(world, sheets[(index - 1) // 4 + 1], WHITE, 1.4)
 		local cell = (index - 1) % 4
 		card.picture.ImageRectSize = Vector2.new(512, 512)
 		card.picture.ImageRectOffset = Vector2.new(cell % 2, cell // 2) * 512
@@ -329,8 +329,10 @@ local function build(
 		local grown = 1 - math.exp(-age * 3.2)
 		for index, chunk in CHUNKS do
 			local card = pieces[index]
-			local far = 1 + (if index <= 4 then 0.75 elseif index <= 10 then 1.25 else 2.1) * grown + 0.09 * age
-			local roll = (if index % 2 == 0 then 1 else -1) * (0.16 + index % 5 * 0.09) * (grown + age * 0.25)
+			local far = 1 + (if index <= 4 then 0.75 elseif index <= 10 then 1.25 else 3.4) * grown + 0.09 * age
+			local roll = (if index % 2 == 0 then 1 else -1)
+				* (if index > 10 then 0.9 else 0.16 + index % 5 * 0.09)
+				* (grown + age * 0.25)
 			local size = chunk.size * RADIUS * (1 + (if index > 10 then 0.7 else 0.12) * grown)
 			card.set(
 				facing * CF(chunk.x * far * RADIUS, chunk.y * far * RADIUS, 20 + index * 12) * turned(0, 0, roll),
@@ -628,7 +630,7 @@ local function build(
 			sparkBox.CFrame = CF(top)
 			sparks:Emit(many(90))
 			rollBox.CFrame = CF(spot + V(0, 5, 0))
-			roll:Emit(many(26))
+			roll:Emit(many(12))
 		end)
 		view(eye, at(4, 33 + 10 * swells, 0), 62 - 8 * swells, 4)
 		rush(top, tint:Lerp(WHITE, 0.4), 0.8 * swells, now, 1.5)
@@ -758,20 +760,24 @@ local function build(
 	end
 
 	-- It stands sideways like a gunslinger, with its new part toward the camera. `left` is how far it still has to walk.
-	local SIDEWAYS = -0.75 * outer
+	local SIDEWAYS = -1.2 * outer
 	local function sideways(left: number, back: number): CFrame
 		return stands(-math.sin(SIDEWAYS) * -left, 0, STANDS + math.cos(SIDEWAYS) * left + back, SIDEWAYS)
+	end
+
+	-- A point far in front of the mech. `rises` is how steep the barrel looks up.
+	local function ahead(frame: CFrame, rises: number): Vector3
+		return frame.Position + frame.LookVector * 1500 + V(0, actor.height * 0.95 + 1500 * rises, 0)
 	end
 
 	local function drawReady(since: number, lasts: number, now: number)
 		-- Its last steps to the edge, then the barrel goes up to the moon.
 		local walked = share(0, 0.72, since)
 		local frame = sideways((WAITS - STANDS) * (1 - walked), 0)
-		local ahead = at(rest.Position.X, actor.height * 0.95, -1500)
 		local lifts = smooth(share(0.5, 1.05, since))
-		pose(frame, ahead:Lerp(target(), lifts), 0, now)
+		pose(frame, ahead(frame, -0.12 + 0.42 * lifts), 0, now)
 		local drift = moved(since / lasts)
-		local eye = at((92 - 16 * drift) * outer, 18 + 4 * drift, 214 - 34 * drift)
+		local eye = at((90 - 14 * drift) * outer, 20 + 4 * drift, 186 - 30 * drift)
 		moon(eye, 0, -1)
 		for step = 0, 1 do
 			once(`step{step}`, since >= 0.1 + step * 0.45, function()
@@ -784,7 +790,7 @@ local function build(
 		glowAt(held.muzzle(), eye, 9 * lifts, 0.7 * lifts)
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
-		view(eye, at(62 * outer, 136, -100), 62, 3 * outer)
+		view(eye, at(60 * outer, 130, -100), 62, 3 * outer)
 	end
 
 	local function drawCharge(since: number, lasts: number, now: number)
@@ -858,7 +864,7 @@ local function build(
 				0.05 + 0.95 * runs
 			)
 		end
-		lamp(1, tip.Position + tip.LookVector * 14 + stageWay(V(outer * 10, 0, 0)), GOLD, 7)
+		lamp(1, tip.Position + tip.LookVector * 14 + stageWay(V(outer * 10, 0, 0)), GOLD, 3)
 		lamp(2, at(outer * 78, 46, -64), hex("FF9A4A"), 3)
 		once("fires", true, function()
 			sound("Railgun")
@@ -891,20 +897,22 @@ local function build(
 		-- The beam arrives, stays, and thins out right before the moon breaks.
 		local flies = share(0, 0.12, since)
 		local grown = 1 - smooth(share(breaks - 0.34, breaks - 0.14, since))
-		pose(
-			if since >= breaks - WIDER then sideways(0, 14 * tall) else face(STANDS + 16 * tall, 0, 0),
-			target(),
-			5 * grown,
-			now
-		)
+		local isWide = since >= breaks - WIDER
+		if isWide then
+			-- The shot is over. It doesn't even look at the moon.
+			grown = 0
+			local frame = sideways(0, 14 * tall)
+			pose(frame, ahead(frame, 0.3), 0, now)
+		else
+			pose(face(STANDS + 16 * tall, 0, 0), target(), 5 * grown, now)
+		end
 		local tip = held.muzzle()
 		local drift = moved(since / lasts)
-		local isWide = since >= breaks - WIDER
 		local gun = shoulder(face(STANDS, 0, 0)).Position
 		-- Over the shoulder while it shoots, then from far behind.
 		local eye = if isWide
-			then at((88 - 12 * drift) * outer, 22, 216 - 30 * drift)
-			else gun + stageWay(V(outer * (40 - 6 * since), 4, 66 - 12 * since))
+			then at((88 - 12 * drift) * outer, 22, 192 - 26 * drift)
+			else gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
 		moon(eye, cracked, broken)
 		shoot(tip.Position, tip.Position:Lerp(target(), 0.05 + 0.95 * flies), grown, 1, now)
 		if grown > 0.01 then
@@ -945,7 +953,7 @@ local function build(
 		-- Quiet and a little darker, right before.
 		stops -= 0.8 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
 		if isWide then
-			view(eye, at(62 * outer, 136, -90), 62 + 4 * early(share(0, 0.4, broken)), 4 * outer)
+			view(eye, at(60 * outer, 130, -90), 62 + 4 * early(share(0, 0.4, broken)), 4 * outer)
 		else
 			local middle = at(MOON.X, MOON.Y, MOON.Z)
 			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58, 4 * outer)
@@ -967,7 +975,7 @@ local function build(
 		local eye = at(
 			((-36 + 34 * broad) - 22 * (1 - pulls)) * outer,
 			(74 + 12 * (1 - pulls)) * tall,
-			(66 + 28 * pulls + 7 * settles) * tall
+			(62 + 20 * pulls + 7 * settles) * tall
 		)
 		pose(frame, at(-outer * 230, 190 * tall, 130), 0, now)
 		moon(eye, 1, 0.9 + since * 0.45)
@@ -975,17 +983,17 @@ local function build(
 		glowAt(tip, eye, 9, 0.6)
 		local gun = held.block.Position
 		local toEye = (eye - gun).Unit
-		lamp(1, gun + toEye * 30 + V(0, 16, 0), IVORY, 3)
+		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 2)
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 2.5)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
-		lamp(5, at(40, 112 * tall, -40), FIRE, 12)
-		lamp(6, at(-46, 100 * tall, -40), FIRE, 12)
+		lamp(5, at(40, 112 * tall, -40), FIRE, 6)
+		lamp(6, at(-46, 100 * tall, -40), FIRE, 3)
 		light = 0.62
 		once("poster", true, function()
 			sound("LevelUp")
 			sound("AlertRare")
 		end)
-		view(eye, at((-34 + 26 * broad * pulls) * outer, (90 + 6 * (1 - pulls)) * tall, 0), 62, 3 * outer)
+		view(eye, at((-34 + 26 * broad * pulls) * outer, (94 + 4 * (1 - pulls)) * tall, 0), 62, 3 * outer)
 		-- The words slam in.
 		local shown = since - 0.28
 		once("title", shown >= 0, function()

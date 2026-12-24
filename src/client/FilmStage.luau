@@ -672,6 +672,12 @@ local function light(undo: { () -> () }): ((name: SkyName) -> (), (stops: number
 	end, function(value)
 		Lighting.ExposureCompensation = value
 	end, 0)
+	-- The place's fog comes back once its air is parked, and lies over the moon like a veil.
+	number("FogEnd", function()
+		return Lighting.FogEnd
+	end, function(value)
+		Lighting.FogEnd = value
+	end, 1e7)
 	number("EnvironmentSpecularScale", function()
 		return Lighting.EnvironmentSpecularScale
 	end, function(value)
