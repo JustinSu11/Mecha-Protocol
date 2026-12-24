@@ -70,11 +70,15 @@ function DockPlan.bridgeTurn(side: number, open: number): number
 	return -side * math.pi / 2 * ease(open)
 end
 
+-- How far each leaf of the hangar door overlaps the next one, in studs, so no light shines through.
+DockPlan.OVERLAP = 1
+
 -- How far a leaf of the hangar door has come down. `leaf` counts from 1 for the one that ends highest to `leaves` for the
 -- one that reaches the floor, and `height` is that of one leaf. `shut` goes from 0 to 1. They come down together, and
 -- each one stops where it belongs.
 function DockPlan.leafDrop(leaf: number, leaves: number, height: number, shut: number): number
-	return height * math.min(leaf, leaves * shut)
+	local step = if leaves > 1 then height - DockPlan.OVERLAP else height
+	return step * math.min(leaf, leaves * shut)
 end
 
 -- How long the lift takes between two of its stops, in seconds.

@@ -1,5 +1,7 @@
 --!strict
 -- What a player can do at once while the match goes on without them: watch it, or try their mech in a practice arena.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local ClearSpot = require(script.Parent.ClearSpot)
 local Docks = require(script.Parent.Docks)
 local HangarStops = require(script.Parent.HangarStops)
@@ -39,7 +41,8 @@ function Downtime.practice(player: Player)
 	local frame = mech:GetPivot()
 	-- It keeps its height above the ground.
 	local lift = Vector3.yAxis * (frame.Position.Y - home.Y)
-	mech:PivotTo(CFrame.new(ClearSpot.find((Practice.nearest(home))) + lift) * frame.Rotation)
+	local zone = Practice.nearest(home)
+	mech:PivotTo(CFrame.new(ClearSpot.find(zone, MechSize.beyond(mech)) + lift) * frame.Rotation)
 	Docks.handOver(player, mech)
 end
 
