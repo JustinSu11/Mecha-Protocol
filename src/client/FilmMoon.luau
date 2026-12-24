@@ -32,7 +32,7 @@ local LOOSE = 7
 -- The fires: where each is, in radii from the middle, with +z toward the mech, how big, when it starts and how long it burns.
 type Fire = { x: number, y: number, z: number, size: number, starts: number, lasts: number }
 local FIRES: { Fire } = {
-	{ x = -0.12, y = 0.06, z = 0.2, size = 2.2, starts = 0, lasts = 2.5 },
+	{ x = -0.12, y = 0.06, z = 0.2, size = 2.2, starts = 0, lasts = 1.95 },
 	{ x = 0.6, y = 0.42, z = -0.4, size = 1.4, starts = 0.05, lasts = 2.3 },
 	{ x = -0.7, y = -0.32, z = 0, size = 1.35, starts = 0.1, lasts = 2.2 },
 	{ x = 0.3, y = -0.7, z = 0.1, size = 1.2, starts = 0.16, lasts = 2.3 },
@@ -47,22 +47,27 @@ local FIRES: { Fire } = {
 	{ x = 0.45, y = 0.2, z = 0.2, size = 1, starts = 4.1, lasts = 1.9 },
 	{ x = -0.95, y = 0.15, z = -0.2, size = 1.1, starts = 4.8, lasts = 1.9 },
 }
--- Fire that shoots out of the cracks before it breaks: the way out from the middle of the hole, in degrees, and how far away.
-type Jet = { turn: number, far: number, high: number, starts: number }
+-- Fire that shoots out of the cracks before it breaks: where each comes out, in radii from the middle with +z toward the mech, how
+-- fast it is in radii per second, and when it starts while the shot burns into the moon.
+type Jet = { x: number, y: number, fast: number, starts: number }
 local JETS: { Jet } = {
-	{ turn = 62, far = 0.5, high = 0.84, starts = 0.3 },
-	{ turn = -38, far = 0.62, high = 0.94, starts = 0.42 },
-	{ turn = 150, far = 0.55, high = 1.01, starts = 0.52 },
-	{ turn = -112, far = 0.66, high = 0.81, starts = 0.62 },
-	{ turn = 14, far = 0.8, high = 1.15, starts = 0.7 },
-	{ turn = 100, far = 0.74, high = 1.22, starts = 0.78 },
-	{ turn = -160, far = 0.72, high = 1.15, starts = 0.84 },
+	{ x = 0.3, y = 0.34, fast = 1.5, starts = 0.22 },
+	{ x = -0.58, y = 0.36, fast = 1.9, starts = 0.34 },
+	{ x = 0.02, y = -0.52, fast = 1.3, starts = 0.44 },
+	{ x = 0.72, y = -0.06, fast = 2.2, starts = 0.54 },
+	{ x = -0.42, y = -0.44, fast = 1.6, starts = 0.64 },
+	{ x = 0.16, y = 0.82, fast = 2.4, starts = 0.72 },
+	{ x = 0.52, y = -0.62, fast = 1.9, starts = 0.8 },
 }
+-- How fast the whole moon turns until the shot hits it, in degrees per second, and around which way.
+local TURNS, AXIS = 3.4, Vector3.new(0.3, 1, 0.12).Unit
+-- How bright its crust is. At 1 the side in the sun is plain white, without a crater left to see.
+local CRUST = Vector3.new(0.74, 0.73, 0.8)
 
 export type Moon = {
-	-- Call it once a frame, after the camera. `cracked` goes from 0 to 1 while the shot burns into it, and `broken` is how many
-	-- seconds ago it broke, below 0 while it is whole.
-	show: (eye: Vector3, cracked: number, broken: number) -> (),
+	-- Call it once a frame, after the camera. `cracked` goes from 0 to 1 while the shot burns into it, `broken` is how many seconds
+	-- ago it broke, below 0 while it is whole, and `ahead` is how long until the shot hits it.
+	show: (eye: Vector3, cracked: number, broken: number, ahead: number) -> (),
 	-- Where the shot hits it.
 	hole: Vector3,
 }
@@ -76,6 +81,14 @@ local function solid(parent: Instance, mesh: string, picture: string, size: numb
 	shape.Scale = Vector3.one * size
 	shape.Parent = part
 	return part, shape
+end
+
+-- One of its loose rocks for another place of the film, `size` studs big, without the glow.
+function FilmMoon.rock(parent: Instance, index: number, size: number): BasePart
+	local like = MoonBreak.pieces[#MoonBreak.pieces - index % LOOSE]
+	local rock, shape = solid(parent, FilmPictures.mesh(`{like.name}-rock`), FilmPictures.moonRock, size)
+	shape.VertexColor = COOLED * 0.8
+	return rock
 end
 
 -- `middle` is where it stands, with its back (+Z) toward the mech, and `hole` where the shot hits it, in radii.
@@ -104,7 +117,8 @@ function FilmMoon.new(
 		table.insert(rocks, glow)
 		local first = #parts
 		if data.crust then
-			local crust = solid(folder, FilmPictures.mesh(`{data.name}-crust`), FilmPictures.moonCrust, radius)
+			local crust, shade = solid(folder, FilmPictures.mesh(`{data.name}-crust`), FilmPictures.moonCrust, radius)
+			shade.VertexColor = CRUST
 			table.insert(parts, crust)
 		end
 		table.insert(pieces, {
@@ -187,10 +201,38 @@ function FilmMoon.new(
 			fireTurns[index] = random:NextNumber(0, math.pi * 2)
 		end
 	end
-	-- Each jet comes out of a fire of its own, or it would float in front of the moon.
-	local jets: { FilmKit.Flip }, roots: { FilmKit.Flip } = {}, {}
-	for index in JETS do
-		jets[index] = FilmKit.flip(folder, { FilmPictures.jet }, 4, 2.6)
+	-- Each jet comes out of a fire of its own that boils on the crack.
+	local jets: { ParticleEmitter }, roots: { FilmKit.Flip } = {}, {}
+	for index, jet in JETS do
+		local up = math.sqrt(math.max(1 - jet.x ^ 2 - jet.y ^ 2, 0))
+		local out = V(jet.x, jet.y, up)
+		local mouth = FilmKit.block(folder, Vector3.one, CFrame.identity, WHITE)
+		mouth.Transparency = 1
+		-- Its top points out of the moon, and more to the side than at the mech.
+		local way = (middle:VectorToWorldSpace(out * V(1.5, 1.5, 0.7))).Unit
+		mouth.CFrame = CFrame.lookAlong((middle * CF(out * radius * 0.97)).Position, way) * turned(-math.pi / 2, 0, 0)
+		local fire = Instance.new("ParticleEmitter")
+		fire.Enabled = false
+		fire.Texture = FilmPictures.puff
+		fire.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+		fire.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		fire.EmissionDirection = Enum.NormalId.Top
+		fire.Rate = if isLight then 18 else 44
+		fire.Lifetime = NumberRange.new(0.4, 0.75)
+		fire.Speed = NumberRange.new(jet.fast * radius * 0.75, jet.fast * radius * 1.15)
+		fire.Drag = 1.6
+		fire.SpreadAngle = Vector2.new(9, 9)
+		fire.Rotation = NumberRange.new(0, 360)
+		fire.RotSpeed = NumberRange.new(-90, 90)
+		fire.Size = NumberSequence.new(radius * 0.1, radius * 0.34)
+		fire.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.6, 0.12),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		fire.LightEmission, fire.LightInfluence, fire.Brightness = 0.3, 0, 2.6
+		fire.Parent = mouth
+		jets[index] = fire
 		roots[index] = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
 	end
 	local crater = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
@@ -243,12 +285,22 @@ function FilmMoon.new(
 
 	local holeAt = V(hole.X, hole.Y, math.sqrt(math.max(1 - hole.X ^ 2 - hole.Y ^ 2, 0)))
 	local burst = false
-	local function show(eye: Vector3, cracked: number, broken: number)
+	local function show(eye: Vector3, cracked: number, broken: number, ahead: number)
 		local isWhole = broken < 0
 		local age = math.max(broken, 0)
 		-- It bursts at full speed and then flies on, heavy and slow.
 		local time = if isWhole then cracked - 1 else 0.6 * age + 0.3 * (1 - math.exp(-age * 5))
 		local gasp = if isWhole then math.sin(math.pi * 0.5 * share(-FilmMoon.GASPS, 0, broken)) else 0
+		-- It turns until the shot hits it. Then the shot pushes it back, and it trembles harder and harder.
+		local stands = middle
+		if isWhole then
+			local shakes = 0.007 * radius * cracked
+			stands *= CF(
+				shakes * math.sin(broken * 61),
+				shakes * math.sin(broken * 73 + 1),
+				-0.05 * radius * early(share(0, 0.5, cracked))
+			) * CFrame.fromAxisAngle(AXIS, -math.rad(TURNS) * math.max(ahead, 0))
+		end
 		for _, piece in pieces do
 			local x, y, z, qx, qy, qz, qw = MoonBreak.sample(piece.data, time)
 			local at = V(x, y, z)
@@ -256,7 +308,7 @@ function FilmMoon.new(
 				-- The cracks open wider than in the simulation, so their light shows from far away.
 				at = (piece.rest + (at - piece.rest) * 1.9) * (1 - 0.022 * gasp)
 			end
-			local frame = middle * CF(at.X * radius, at.Y * radius, at.Z * radius, qx, qy, qz, qw)
+			local frame = stands * CF(at.X * radius, at.Y * radius, at.Z * radius, qx, qy, qz, qw)
 			if not isWhole then
 				-- The simulation comes to rest, but nothing slows a piece of a moon down.
 				frame *= turned(piece.spin.X * age, piece.spin.Y * age, piece.spin.Z * age)
@@ -265,10 +317,20 @@ function FilmMoon.new(
 				frames[index] = frame
 			end
 		end
-		for _, rock in loose do
+		for index, rock in loose do
+			local swings = rock.spin * (age * 0.7 + 0.5 * (1 - math.exp(-age * 3)))
+			-- A part of them already flies out of the hole while the shot burns into it.
+			local flies = if isWhole and index % 3 == 0 then cracked - 0.08 - 0.7 * index / #loose else 0
+			if flies > 0 then
+				local out = (holeAt + rock.way * V(1, 1, 0.3) * 1.1).Unit
+				swings += rock.spin * flies * 2
+				frames[rock.first] = middle
+					* CF((holeAt + out * rock.fast * 0.9 * flies - Vector3.yAxis * 0.3 * flies * flies) * radius)
+					* turned(swings.X, swings.Y, swings.Z)
+				continue
+			end
 			local far = rock.fast * ((1 - math.exp(-age * 2.4)) * 0.62 + age * 0.13)
 			local at = rock.from + rock.way * far - Vector3.yAxis * 0.03 * age * age
-			local swings = rock.spin * (age * 0.7 + 0.5 * (1 - math.exp(-age * 3)))
 			frames[rock.first] = middle
 				* CF(at * radius * (if isWhole then 0.6 else 1))
 				* turned(swings.X, swings.Y, swings.Z)
@@ -294,26 +356,18 @@ function FilmMoon.new(
 			crater.set(middle, 1, 1, 0, 1)
 		end
 		for index, jet in JETS do
-			local runs = share(jet.starts, jet.starts + 0.42, cracked)
-			local out = turned(0, 0, math.rad(jet.turn)) * CF(0, jet.far * radius, 0)
-			local at = CF(hole.X * radius * 0.6, hole.Y * radius * 0.6, 0) * out
-			local high = jet.high * radius
-			local front = FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at
-			local root = radius * 0.3 * early(share(0, 0.25, runs))
+			local runs = share(jet.starts, 1, cracked)
+			local isOn = isWhole and runs > 0
+			jets[index].Enabled = isOn
+			local mouth = V(jet.x, jet.y, math.sqrt(math.max(1 - jet.x ^ 2 - jet.y ^ 2, 0))) * radius * 1.01
+			local root = radius * (0.2 + 0.05 * (index % 3)) * early(share(0, 0.3, runs))
+			local boils = math.abs((cracked * 3 + index * 0.37) % 2 - 1)
 			roots[index].set(
-				front * CF(0, high * 0.02, 12) * turned(0, 0, index * 1.7),
+				FilmKit.facing(stands * mouth, eye) * turned(0, 0, index * 1.7 + cracked * 2),
 				math.max(root, 1),
 				math.max(root, 1),
-				0.08 + 0.2 * runs,
-				if isWhole and runs > 0 then 0 else 1
-			)
-			jets[index].set(
-				front * CF(0, high * 0.4, 0),
-				high,
-				high,
-				-- Only while the flame still hangs on the crack.
-				0.06 + runs * 0.5,
-				if isWhole and runs > 0 and runs < 1 then smooth(share(0.6, 1, runs)) else 1
+				0.07 + 0.14 * boils,
+				if isOn then 0 else 1
 			)
 		end
 		for index, fire in FIRES do

@@ -15,6 +15,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Sets = require(Shared:WaitForChild("Sets"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
 local CrateDrop = require(script.Parent:WaitForChild("CrateDrop"))
+local FilmClouds = require(script.Parent:WaitForChild("FilmClouds"))
 local FilmEquip = require(script.Parent:WaitForChild("FilmEquip"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmMechs = require(script.Parent:WaitForChild("FilmMechs"))
@@ -57,6 +58,8 @@ local PLANTS = 0.95
 local SKIDS = 26
 -- The moon: its middle, and its radius in studs.
 local MOON, RADIUS = V(165, 670, -1500), 660
+-- How fast the painted sky turns, in degrees per second, so its clouds drift like the near ones.
+local SKY_TURNS = 0.9
 -- Where the shot hits it, in radii from its middle.
 local HOLE = Vector2.new(-0.16, 0.08)
 -- Where the sun is in each shot, seen from the rock: beside the camera or behind the mech, never flat from the front.
@@ -250,7 +253,13 @@ local function build(
 		ink.ImageTransparency = clear
 	end
 
+	-- What the camera sees of the mech is measured from the part, so every mech and every place for it works.
+	local rest = held.mount
+	-- 1 if the part is on the mech's right side, -1 on its left. The camera stands on that side.
+	local outer = if rest.Position.X >= 0 then 1 else -1
+
 	-- ---------- the clouds around the rock
+	local clouds = FilmClouds.new(world, at, outer, at(MOON.X, MOON.Y, MOON.Z), isLight)
 	local mist = FilmKit.air(world, CF(at(0, -150, 0)) * rotation, V(460, 20, 460), {
 		image = FilmPictures.dust,
 		color = hex("DDB0D6"),
@@ -260,6 +269,7 @@ local function build(
 		to = 170,
 		clear = 0.2,
 		spread = 90,
+		pull = rotation * V(3 * outer, 0, 0),
 		glows = 0,
 		isDust = true,
 		isSudden = true,
@@ -321,8 +331,8 @@ local function build(
 	for index = 1, 7 do
 		pulses[index] = FilmKit.card(world, ACTION.shock, if index % 2 == 0 then GOLD else WHITE, 3)
 	end
-	-- `grown` is how thick it is, from 0 to 1.
-	local function shoot(from: Vector3, to: Vector3, grown: number, thick: number, now: number)
+	-- `grown` is how thick it is, from 0 to 1, and `ringed` how big and clear the rings of heat are.
+	local function shoot(from: Vector3, to: Vector3, grown: number, thick: number, now: number, ringed: number)
 		for order, layer in beams do
 			local pulse = 1 + 0.09 * math.sin(now * 70 + order * 2)
 			layer.cone.beam.Width0 = layer.near * thick * grown * pulse
@@ -333,12 +343,12 @@ local function build(
 		local way = CFrame.lookAt(from, to)
 		for index, pulse in pulses do
 			local runs = (now * 2.4 + index / #pulses) % 1
-			local size = (84 + 190 * runs) * thick * grown
+			local size = (84 + 190 * runs) * thick * grown * ringed
 			pulse.set(
 				way * CF(0, 0, -1250 * runs ^ 1.4 - 12) * turned(0, 0, index * 2 + now * 3),
 				size,
 				size,
-				if grown > 0.2 then 0.25 + 0.75 * runs else 1
+				if grown > 0.2 then 1 - 0.75 * ringed * (1 - runs) else 1
 			)
 		end
 	end
@@ -414,6 +424,50 @@ local function build(
 		isMoving = true,
 		isSudden = true,
 	})
+	-- What rises out of the hot barrel, and out of the part's back.
+	local hot: { ParticleEmitter }, hotBox: { Part } = {}, {}
+	for order = 1, 2 do
+		hot[order], hotBox[order] =
+			FilmKit.air(world, CFrame.identity, if order == 1 then V(5, 1, 5) else V(16, 1, 16), {
+				image = FilmPictures.dusts,
+				color = hex("FFF1E4"),
+				lasts = NumberRange.new(0.8, 1.5),
+				speed = if order == 1 then NumberRange.new(10, 26) else NumberRange.new(26, 60),
+				from = if order == 1 then 5 else 4,
+				to = if order == 1 then 26 else 20,
+				clear = 0.3,
+				rate = many(if order == 1 then 30 else 20),
+				spread = 16,
+				drag = 0.9,
+				pull = V(0, 16, 0),
+				glows = 0.25,
+				isMoving = true,
+			})
+	end
+	-- Stones that the charge lifts off the ground and draws in, until the shot blows them away.
+	local stones: { { rock: BasePart, way: Vector3, far: number, late: number, spin: Vector3 } } = {}
+	local stoneFolder = folder("Stones")
+	local random = Random.new(3)
+	for index = 1, many(34) do
+		table.insert(stones, {
+			rock = FilmMoon.rock(stoneFolder, index, random:NextNumber(10, 34)),
+			way = random:NextUnitVector(),
+			far = random:NextNumber(24, 92),
+			late = random:NextNumber(0, 0.4),
+			spin = random:NextUnitVector() * random:NextNumber(1, 4),
+		})
+	end
+	-- `through` the charge from 0 to 1, and `blown` seconds since the shot.
+	local function lift(around: Vector3, through: number, blown: number, now: number)
+		for _, stone in stones do
+			local rises = share(stone.late, 1, through)
+			local spot = around
+				+ stone.way * (stone.far * (1 - 0.5 * late(rises)) + 460 * blown)
+				+ V(0, -75 * (1 - early(rises)), 0)
+			local turns = stone.spin * (now + 6 * blown)
+			stone.rock.CFrame = CF(spot) * turned(turns.X, turns.Y, turns.Z)
+		end
+	end
 	-- What its feet kick up.
 	local kicks, kickBox = FilmKit.air(world, CFrame.identity, V(56, 2, 30), {
 		image = FilmPictures.dusts,
@@ -619,7 +673,7 @@ local function build(
 		partGlow.set(facing, reach * 4, reach * 4, 0.45)
 		for order, ray in partRays do
 			local wheel = turned(0, 0, now * (if order == 1 then 0.5 else -0.35) + order)
-			ray.set(facing * wheel * CF(0, 0, order), reach * 6, reach * 6, 0.12 + 0.2 * order)
+			ray.set(facing * wheel * CF(0, 0, order), reach * 6, reach * 6, 0.34 + 0.2 * order)
 		end
 		local runs = early(share(0, 0.6, since))
 		partWave.set(facing * CF(0, 0, 4), reach * 7 * runs, reach * 7 * runs, runs)
@@ -633,14 +687,12 @@ local function build(
 			sparks:Emit(many(60))
 		end)
 		view(eye, spot, 44, -7 + 3 * moved(since / lasts))
-		rush(spot, WHITE, 0.75 * (1 - 0.6 * settles), now, 1.35)
+		-- It shoots up through the clouds.
+		clouds.fall(eye, spot, if isStill then 0 else since)
+		rush(spot, WHITE, 0.75 * (1 - share(0.1, 0.55, since)), now, 1.35)
 		flash(since, 0.35, 2.2)
 	end
 
-	-- What the camera sees of the mech is measured from the part, so every mech and every place for it works.
-	local rest = held.mount
-	-- 1 if the part is on the mech's right side, -1 on its left. The camera stands on that side.
-	local outer = if rest.Position.X >= 0 then 1 else -1
 	local function stageWay(way: Vector3): Vector3
 		local out = peak.frame:VectorToWorldSpace(way)
 		return out
@@ -746,7 +798,7 @@ local function build(
 	-- Where the camera sees all of the mech, from its feet up, and the moon beside it. It comes a little closer from 0 to 1.
 	-- On an upright phone it stands further back and turns to the mech, or the mech would be out of the picture.
 	local function overlook(closer: number): (Vector3, Vector3)
-		local far = (0.35 + 0.65 * tall) * (1 - 0.14 * closer) * (1.3 - 0.3 * broad)
+		local far = 0.93 * (0.35 + 0.65 * tall) * (1 - 0.14 * closer) * (1.3 - 0.3 * broad)
 		local eye = at(150 * far * outer, 72 * far, 190 * far)
 		return eye, eye + stageWay(V(-(95 - 35 * broad) * outer, 32, -200))
 	end
@@ -783,6 +835,7 @@ local function build(
 		glowAt(held.muzzle(), eye, 9 * math.min(lifts, 1), 0.7 * math.min(lifts, 1))
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
+		lamp(3, held.block.Position + (eye - held.block.Position).Unit * 40, IVORY, 2)
 		view(eye, to, 62, 3 * outer)
 	end
 
@@ -835,6 +888,7 @@ local function build(
 			1 - shines
 		)
 		lamp(1, tip.Position + tip.LookVector * 14, color:Lerp(GOLD, grows), 3 + 6 * grows)
+		lift(seen, through, 0, now)
 		once("charge", true, function()
 			sound("Fuse")
 			sound("Emp", 0.6)
@@ -873,7 +927,7 @@ local function build(
 			)
 			else at(outer * (math.abs(rest.Position.X) + 122 - 10 * drift), 44, -112 - 12 * drift)
 		local grown = early(share(0, 0.1, since))
-		shoot(tip.Position, moon.hole, grown, if isClose then 0.8 else 1.1, now)
+		shoot(tip.Position, moon.hole, grown, if isClose then 0.8 else 1.1, now, 1)
 		glowAt(tip, eye, if isClose then 26 - 6 * share(0, CLOSE, since) else 34, 1)
 		for order, ring in rings do
 			-- Rings of pressure around the barrel, seen from the side.
@@ -888,6 +942,7 @@ local function build(
 		end
 		lamp(1, tip.Position + tip.LookVector * 14 + stageWay(V(outer * 10, 0, 0)), GOLD, 3)
 		lamp(2, at(outer * 78, 46, -64), hex("FF9A4A"), 3)
+		lift(aimedFrom or tip.Position, 1, since, now)
 		once("fires", true, function()
 			sound("Railgun")
 			sound("Explode")
@@ -927,16 +982,18 @@ local function build(
 			-- The shot is over, and the barrel comes down. Then the burst reaches the mech and rocks all of it.
 			grown = 0
 			local reached = broken - FilmMoon.ARRIVES
+			-- Without the push of the shot it tips forward and catches itself.
+			local freed = since - breaks + WIDER
 			local frame = sideways(0, (16 + 9 * early(share(0, 0.7, reached))) * tall)
 			pose(
 				frame,
 				sway(
-					6 + 5 * swing(reached - 0.04, 6, 2.6),
-					3 * swing(reached, 5, 2.4),
+					6 + 5 * swing(reached - 0.04, 6, 2.6) + 4 * swing(freed, 7, 2.6),
+					3 * swing(reached, 5, 2.4) - 5 * swing(freed, 6, 2.6),
 					-outer * 10 * swing(reached, 5.2, 2.1),
 					now
 				),
-				inFront(frame, 0.36 - 0.14 * heaves(since - breaks + WIDER, 6, 3.5) + 0.12 * swing(reached, 6, 2.4)),
+				inFront(frame, 0.36 - 0.14 * heaves(freed, 6, 3.5) + 0.12 * swing(reached, 6, 2.4)),
 				0,
 				now
 			)
@@ -967,10 +1024,13 @@ local function build(
 			eye = gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
 			to = eye + (at(MOON.X, MOON.Y, MOON.Z) - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0))
 		end
-		shoot(tip.Position, moon.hole, grown, 1, now)
+		-- From behind, big rings would hide where the shot hits the moon.
+		shoot(tip.Position, moon.hole, grown, 1, now, 0.4)
 		if grown > 0.01 then
 			glowAt(tip, eye, 26 * grown, grown)
 		end
+		hotBox[1].Position = tip.Position
+		hot[1].Enabled = isWide
 		local hit = FilmKit.facing(moon.hole, eye)
 		if broken < 0 then
 			local shines = 0.9 + 0.1 * math.sin(now * 60)
@@ -1031,38 +1091,66 @@ local function build(
 			sound("Step", 1.2)
 			stomp(frame, 16)
 		end)
-		local settles = moved(early(share(0, 3.2, since)))
-		-- Close enough that the part fills almost half the width of the picture. It starts on the part and pulls back.
+		-- Close enough that the part fills almost half the width of the picture. It starts on the part and pulls back, and then the
+		-- camera keeps gliding around it until the end.
 		local pulls = moved(early(share(0, 0.45, since)))
-		local eye = at(
-			((-36 + 18 * broad) - 14 * (1 - pulls)) * outer,
-			(80 + 8 * (1 - pulls)) * tall,
-			(62 + (20 - 10 * broad) * pulls + 7 * settles) * tall
-		)
-		local raises = heaves(since - 0.15, 6.5, 4)
+		local glides = moved(share(0, ENDS - POSTER, since))
+		local function from(pulled: number, glided: number): Vector3
+			return at(
+				((-36 + 18 * broad) - 14 * (1 - pulled) - 13 * glided) * outer,
+				(80 + 8 * (1 - pulled) + 5 * glided) * tall,
+				(62 + (20 - 10 * broad) * pulled - 3 * glided) * tall
+			)
+		end
+		local eye = from(pulls, glides)
+		-- The barrel comes up, still heavy, and the whole mech rolls its weight from one leg to the other.
+		local raises = heaves(since - 0.15, 4.6, 1.7)
+		local rolls = if isStill then 0 else math.sin(since * 1.7)
 		pose(
 			frame,
-			sway(3 + 6 * swing(settled, 7.5, 3.4), -2 * swing(settled, 6.5, 3), outer * 2.5 * swing(settled, 6, 3), now),
+			sway(
+				3 + 6 * swing(settled, 7.5, 3.4) + 1.2 * math.abs(rolls),
+				-2 * swing(settled, 6.5, 3) + 0.8 * rolls,
+				outer * (2.5 * swing(settled, 6, 3) + 1.5 * rolls),
+				now
+			),
 			-- Sideways to the camera and only a little up, so the light falls on its long side.
-			at(-outer * 230, (60 + 75 * raises) * tall, 75),
+			at(-outer * 230, (60 + 75 * raises + 6 * rolls) * tall, 95),
 			0,
 			now
 		)
+		-- The barrel is still hot. It glows, flickers and smokes, and slowly cools.
 		local tip = held.muzzle()
-		glowAt(tip, eye, 9, 0.6)
 		local gun = held.block.Position
+		local cools = math.exp(-since * 0.9)
+		local flickers = if isStill then 1 else 1 + 0.12 * math.sin(now * 31) * math.sin(now * 17)
+		glowAt(tip, eye, (8 + 12 * cools) * flickers, 0.45 + 0.5 * cools)
+		hotBox[1].Position = tip.Position
+		hotBox[2].CFrame = held.block.CFrame * CF(0, held.size.Y * 0.3, held.size.Z * 0.2)
+		hot[1].Enabled, hot[2].Enabled = true, since < 2.4
+		once("clears", true, function()
+			held.clear(from(1, 0.5))
+		end)
 		local toEye = (eye - gun).Unit
 		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.9)
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 1.7)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
-		lamp(5, at(40, 112 * tall, -40), FIRE, 6)
-		lamp(6, at(-46, 100 * tall, -40), FIRE, 3)
+		-- The fires behind it flicker on its back.
+		local burns = if isStill then 1 else 1 + 0.3 * math.sin(now * 13) * math.sin(now * 7.3)
+		lamp(4, tip.Position + tip.LookVector * 6, FIRE:Lerp(GOLD, 0.5), 5 * cools * flickers)
+		lamp(5, at(40, 112 * tall, -40), FIRE, 6 * burns)
+		lamp(6, at(-46, 100 * tall, -40), FIRE, 3 * burns)
 		light = 0.62
 		once("poster", true, function()
 			sound("LevelUp", 2)
 			sound("AlertRare", 2)
 		end)
-		view(eye, at((-34 + 10 * broad * pulls) * outer, (94 + 4 * (1 - pulls)) * tall, 0), 62, 3 * outer)
+		view(
+			eye,
+			at((-34 + 10 * broad * pulls - 2 * glides) * outer, (94 + 4 * (1 - pulls)) * tall, 0),
+			62,
+			(3 - 3 * glides) * outer
+		)
 		-- The words slam in.
 		local shown = since - 0.28
 		once("title", shown >= 0, function()
@@ -1148,6 +1236,8 @@ local function build(
 		table.move(group, 1, #group, #cards + 1, cards)
 	end
 	local current = 0
+	-- Which way the painted sky turns in this shot, so that it drifts to the same side as the near clouds.
+	local turns, starts = 0, 0
 	local function draw(now: number)
 		local order = 1
 		for index, shot in shots do
@@ -1161,6 +1251,12 @@ local function build(
 			peak.sun(shot.sun)
 			crateFolder.Parent = if order == 1 then kit.folder else nil
 			partFolder.Parent = if order == 2 then kit.folder else nil
+			stoneFolder.Parent = if shot.at == CHARGE or shot.at == FIRES then kit.folder else nil
+			for _, one in hot do
+				one.Enabled = false
+				one:Clear()
+			end
+			turns, starts = 0, now
 			if order == 1 then
 				-- Until it comes flying, the part isn't on the mech.
 				held.slide(CF(0, -900, 0))
@@ -1186,10 +1282,18 @@ local function build(
 		end
 		local ends = if shots[order + 1] then shots[order + 1].at else ENDS
 		shot.draw(now - shot.at, ends - shot.at, now)
+		local eye = camera.CFrame.Position
 		-- Before that it isn't there yet, so nothing stands behind the new part.
 		if now >= READY then
-			moon.show(camera.CFrame.Position, cracked, now - BREAKS)
+			moon.show(eye, cracked, now - BREAKS, HIT - now)
 		end
+		if shot.at ~= PART then
+			clouds.drift(eye, if isStill then shot.at else now, now - BREAKS)
+		end
+		if turns == 0 then
+			turns = if peak.frame:VectorToObjectSpace(camera.CFrame.LookVector).Z < 0 then -outer else outer
+		end
+		peak.turn(if isStill then 0 else turns * SKY_TURNS * (now - starts))
 		peak.tune(stops, light)
 	end
 

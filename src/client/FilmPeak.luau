@@ -12,6 +12,7 @@ export type Peak = {
 	folder: Folder,
 	at: (x: number, y: number, z: number) -> Vector3, -- a point of the place
 	sun: (from: Vector3) -> (), -- where the sunlight comes from, seen from `frame`
+	turn: (degrees: number) -> (), -- how far the painted sky has turned to the left
 	tune: (stops: number, light: number) -> (), -- how much brighter the picture is, in stops, and the share of sunlight
 	destroy: () -> (),
 }
@@ -87,6 +88,7 @@ function FilmPeak.new(isLight: boolean, suns: { Vector3 }): Peak
 			return (frame * CF(x, y, z)).Position
 		end,
 		sun = function() end,
+		turn = function() end,
 		tune = function() end,
 		destroy = destroy,
 	}
@@ -95,6 +97,13 @@ function FilmPeak.new(isLight: boolean, suns: { Vector3 }): Peak
 		local sky, tune, sun = FilmStage.light(undo)
 		sky("Dawn")
 		peak.tune = tune
+		local dawn = Lighting:FindFirstChildOfClass("Sky")
+		if dawn then
+			local rests = dawn.SkyboxOrientation
+			peak.turn = function(degrees: number)
+				dawn.SkyboxOrientation = rests + V(0, degrees, 0)
+			end
+		end
 		peak.sun = function(from: Vector3)
 			local hour = hours[from]
 			sun(hour[1], hour[2])

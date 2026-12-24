@@ -31,6 +31,9 @@ export type Held = {
 	-- Holds it off its mount: the position is in studs along the copy's own right, up and back, and the turn is around the
 	-- part's middle. `CFrame.identity` is mounted.
 	slide: (away: CFrame) -> (),
+	-- Takes other weapons and gadgets out of the picture that stand in front of it or right beside it, as seen from `eye`. The body
+	-- and what the mech moves on always stay.
+	clear: (eye: Vector3) -> (),
 	destroy: () -> (),
 }
 
@@ -230,6 +233,39 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		away = offset
 		hold()
 	end
+	local function clear(eye: Vector3)
+		local tip = muzzle().Position
+		for _, other in blocks do
+			local kind = Parts.list[other.Name].kind
+			if other.Parent == nil or kind == "Structure" or kind == "Movement" then
+				continue
+			end
+			local reach = other.Size.Magnitude * 0.55
+			local covers = false
+			for step = -0.6, 1, 0.2 do
+				local way = block.Position:Lerp(tip, step) - eye
+				local along = (other.Position - eye):Dot(way.Unit)
+				covers = covers
+					or (
+						along > 0
+						and along < way.Magnitude + reach
+						and (eye + way.Unit * along - other.Position).Magnitude < reach
+					)
+			end
+			if not covers then
+				continue
+			end
+			local all = other:GetDescendants()
+			table.insert(all, other)
+			for _, item in all do
+				if item:IsA("BasePart") then
+					item.LocalTransparencyModifier = 1
+				elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
+					item.Enabled = false
+				end
+			end
+		end
+	end
 	local function destroy()
 		shown.model:Destroy()
 	end
@@ -243,6 +279,7 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 		play = shown.play,
 		aim = aim,
 		slide = slide,
+		clear = clear,
 		destroy = destroy,
 	}
 end

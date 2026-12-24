@@ -549,6 +549,11 @@ function FilmStage.prepare()
 		p.blast1,
 		p.blast2,
 		p.heat,
+		p.puff,
+		p.dusts,
+		p.clouds[1],
+		p.clouds[2],
+		p.clouds[3],
 	}
 	for _, picture in p.Action do
 		table.insert(pictures, picture)
