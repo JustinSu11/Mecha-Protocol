@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
+local FxImages = require(Shared:WaitForChild("FxImages"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 
@@ -22,15 +23,15 @@ local STOPPED = 2
 -- A shot is never thinner than this share of its distance to the camera, which is about a pixel and a half.
 local THINNEST = 0.002
 -- The front of the head, and the glow around it, in widths of the shot. The glow is this see-through.
-local NOSE, GLOW_WIDE, GLOW_CLEAR = 2.5, 3, 0.72
+local NOSE, GLOW_WIDE, GLOW_CLEAR = 2.5, 6, 0.25
 -- The line of smoke: how wide it starts and ends, in studs, how see-through it starts, and its color.
-local SMOKE_FROM, SMOKE_TO, SMOKE_CLEAR, SMOKE = 1.4, 4, 0.62, Color3.fromRGB(196, 186, 176)
+local SMOKE_FROM, SMOKE_TO, SMOKE_CLEAR, SMOKE = 3, 9, 0.45, Color3.fromRGB(150, 141, 132)
 
 -- The strips run from the end of the tail over the shoulder of the head to its tip.
 type Strips = {
 	spots: { Attachment },
 	core: { Beam },
-	glow: { Beam },
+	glow: Beam,
 	smoke: Beam,
 }
 type Flying = {
@@ -64,6 +65,16 @@ local function strip(from: Attachment, to: Attachment): Beam
 	return beam
 end
 
+-- A strip that is thickest in its middle and fades to all sides, instead of ending in straight lines.
+local function softStrip(from: Attachment, to: Attachment): Beam
+	local beam = strip(from, to)
+	beam.Texture = FxImages.Glow or ""
+	beam.TextureMode = Enum.TextureMode.Stretch
+	beam.TextureLength = 1
+	beam.TextureSpeed = 0
+	return beam
+end
+
 local function newStrips(): Strips
 	local spots = {}
 	-- The barrel, the end of the tail, the shoulder of the head and its tip.
@@ -74,31 +85,18 @@ local function newStrips(): Strips
 		table.insert(spots, spot)
 	end
 	local core = { strip(spots[2], spots[3]), strip(spots[3], spots[4]) }
-	local glow = { strip(spots[2], spots[3]), strip(spots[3], spots[4]) }
 	for _, beam in core do
 		beam.LightEmission = 1
 		beam.Transparency = NumberSequence.new(0)
 		beam.ZOffset = 0.1
 	end
-	for _, beam in glow do
-		beam.LightEmission = 1
-		beam.Transparency = NumberSequence.new(GLOW_CLEAR)
-	end
-	local smoke = strip(spots[1], spots[4])
+	local glow = softStrip(spots[2], spots[4])
+	glow.LightEmission = 1
+	glow.Transparency = NumberSequence.new(GLOW_CLEAR)
+	local smoke = softStrip(spots[1], spots[4])
 	smoke.LightInfluence = 1
 	smoke.Color = ColorSequence.new(SMOKE)
 	return { spots = spots, core = core, glow = glow, smoke = smoke }
-end
-
-local function show(beams: { Beam }, isShown: boolean)
-	for _, beam in beams do
-		beam.Enabled = isShown
-	end
-end
-
-local function widen(beams: { Beam }, width: number)
-	beams[1].Width0, beams[1].Width1 = width * 0.1, width
-	beams[2].Width0, beams[2].Width1 = width, 0
 end
 
 -- Moves a shot to where it is `seconds` later. Returns whether it is over.
@@ -113,10 +111,12 @@ local function move(shot: Flying, seconds: number, eye: Vector3): boolean
 	strips.spots[2].WorldPosition = shot.from + shot.way * tail
 	strips.spots[3].WorldPosition = shot.from + shot.way * math.max(head - wide * NOSE, (head + tail) / 2)
 	strips.spots[4].WorldPosition = tip
-	widen(strips.core, wide)
-	widen(strips.glow, wide * GLOW_WIDE)
-	show(strips.core, not isThere)
-	show(strips.glow, not isThere and not shot.isLight)
+	local tailStrip, headStrip = strips.core[1], strips.core[2]
+	tailStrip.Width0, tailStrip.Width1 = wide * 0.1, wide
+	headStrip.Width0, headStrip.Width1 = wide, 0
+	tailStrip.Enabled, headStrip.Enabled = not isThere, not isThere
+	strips.glow.Width0, strips.glow.Width1 = wide * GLOW_WIDE, wide * GLOW_WIDE
+	strips.glow.Enabled = not isThere and not shot.isLight
 	local stays = if shot.isLight then nil else bolt.smoke
 	if not stays then
 		return isThere
@@ -146,9 +146,7 @@ function Tracers.show(shots: { Barrel.Shot })
 			beam.Color = ColorSequence.new(rgb(look.hot))
 			beam.Brightness = bolt.bright
 		end
-		for _, beam in strips.glow do
-			beam.Color = ColorSequence.new(rgb(look.glow))
-		end
+		strips.glow.Color = ColorSequence.new(rgb(look.glow))
 		strips.spots[1].WorldPosition = shot.from
 		local _, isLight = Bursts.seen(shot.from)
 		count += 1

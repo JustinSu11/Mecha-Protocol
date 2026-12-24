@@ -1,0 +1,233 @@
+-- Plays effects with the real client code: which way their pictures lie, that the surface they hit doesn't hide them, and
+-- that a long fight leaves nothing behind. Roblox is a stand-in.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local EffectColor = require("../src/shared/EffectColor")
+local ShotFx = require("../src/shared/ShotFx")
+local Vfx = require("../src/shared/Vfx")
+
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+
+-- A clock that only this test moves, and what waits for it.
+local now = 0
+local waiting: { { at: number, run: () -> () } } = {}
+local function delay(seconds: number, run: (...any) -> (), ...: any)
+	local values = table.pack(...)
+	table.insert(waiting, {
+		at = now + seconds,
+		run = function()
+			run(table.unpack(values, 1, values.n))
+		end,
+	})
+end
+local function pass(seconds: number)
+	local finish = now + seconds
+	while true do
+		table.sort(waiting, function(a, b)
+			return a.at < b.at
+		end)
+		if not waiting[1] or waiting[1].at > finish then
+			break
+		end
+		local first = table.remove(waiting, 1) :: any
+		now = first.at
+		first.run()
+	end
+	now = finish
+end
+
+-- Everything the code makes and hasn't destroyed.
+local world: { [any]: true } = {}
+local emitted: { any } = {}
+local function new(class: string): any
+	local made: any = { ClassName = class }
+	world[made] = true
+	function made:Destroy()
+		world[self] = nil
+		for item in table.clone(world) do
+			if item.Parent == self then
+				item:Destroy()
+			end
+		end
+	end
+	function made:IsDescendantOf()
+		return world[self] ~= nil
+	end
+	function made:Emit(count: number)
+		table.insert(emitted, { emitter = self, count = count })
+	end
+	return made
+end
+local function count(class: string): number
+	local found = 0
+	for item in world do
+		found += if item.ClassName == class then 1 else 0
+	end
+	return found
+end
+
+local function folder(items: { [string]: any }): any
+	return {
+		WaitForChild = function(_, name)
+			return items[name]
+		end,
+	}
+end
+-- Any name in it is its own value, such as `Enum.NormalId.Front`.
+local function names(): any
+	return setmetatable({}, {
+		__index = function(self, key)
+			local value = names()
+			rawset(self, key, value)
+			return value
+		end,
+	})
+end
+local images = setmetatable({}, {
+	__index = function(_, name)
+		return name
+	end,
+})
+local nothing = function() end
+local services: { [string]: any } = {
+	Debris = {
+		AddItem = function(_, item, seconds)
+			delay(seconds, item.Destroy, item)
+		end,
+	},
+	GuiService = { ReducedMotionEnabled = false },
+	ReplicatedStorage = folder({
+		Shared = folder({ Bubble = {}, EffectColor = EffectColor, FxImages = images, ShotFx = ShotFx, Vfx = Vfx }),
+	}),
+	RunService = {},
+	TweenService = {
+		Create = function()
+			return { Play = nothing }
+		end,
+	},
+	UserInputService = { PreferredInput = "Mouse" },
+}
+local function pair(...)
+	return { ... }
+end
+local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
+	environment = {
+		require = function(module)
+			return module
+		end,
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		script = { Parent = folder({ Round = { keep = nothing } }) },
+		workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 0, 100) } },
+		Instance = { new = new },
+		os = {
+			clock = function()
+				return now
+			end,
+		},
+		task = { delay = delay, spawn = nothing, defer = nothing },
+		Random = {
+			new = function()
+				return {
+					NextInteger = function(_, from, to)
+						return math.random(from, to)
+					end,
+					NextNumber = function(_, from, to)
+						return from + (to - from) * math.random()
+					end,
+				}
+			end,
+		},
+		Enum = names(),
+		CFrame = CFrame,
+		Vector3 = Vector3,
+		Vector2 = { new = pair },
+		UDim = { new = pair },
+		UDim2 = { fromScale = pair },
+		Color3 = { fromRGB = pair },
+		ColorSequence = { new = pair },
+		NumberRange = { new = pair },
+		NumberSequence = { new = pair },
+		NumberSequenceKeypoint = { new = pair },
+		TweenInfo = { new = pair },
+	},
+})()
+
+local function play(effect: Vfx.Effect, scale: number): { any }
+	table.clear(emitted)
+	assert(Bursts.show(effect, CFrame.new(0, 0, 0), scale), "It doesn't show")
+	pass(1)
+	return table.clone(emitted)
+end
+local function puffs(effect: Vfx.Effect): { Vfx.Layer }
+	local found = {}
+	for _, layer in effect.layers do
+		if layer.kind == "Puffs" then
+			table.insert(found, layer)
+		end
+	end
+	return found
+end
+-- The emitter of each layer, by the picture it shows and when it starts.
+local function emitterOf(shown: { any }, layer: Vfx.Layer): any
+	local picture = Vfx.pictures[layer.puff :: string]
+	for _, one in shown do
+		local isIts = table.find(picture.sheets, one.emitter.Texture) and one.emitter.Lifetime[2] == layer.lasts
+		if isIts and one.count == layer.count then
+			return one.emitter
+		end
+	end
+	error(`The {layer.puff} of layer {layer.layer} doesn't show`)
+end
+
+for _, list in { ShotFx.muzzles, ShotFx.hits } do
+	for name, effect in list do
+		local shown = play(effect, 1)
+		pass(10)
+		assert(#shown == #puffs(effect), `{name}: {#shown} of its {#puffs(effect)} layers show`)
+		for _, layer in puffs(effect) do
+			local emitter = emitterOf(shown, layer)
+			local puff, turn = layer.puff :: string, emitter.Rotation
+			-- Roblox lays a picture sideways along its flight, and ours point up. On 2026-12-24 every spark and flame flew
+			-- broadside.
+			if puff == "Needle" or puff == "Jet" then
+				assert(turn and #turn == 1 and turn[1] == -90, `{name}: its {puff} flies sideways`)
+			end
+			-- A blast is a ball. Drawn where it hit, all but its edges was inside the block (2026-12-24).
+			if list == ShotFx.hits and (puff == "Blaze" or puff == "Billow") then
+				assert(emitter.ZOffset >= layer.to * 0.4, `{name}: what it hit hides its {puff}`)
+			end
+			if puff == "Molten" then
+				assert(emitter.ZOffset < 1, `{name}: its dent floats above the surface`)
+			end
+		end
+	end
+end
+
+-- The same effect uses the same emitters again.
+local slug = ShotFx.hits.Slug
+play(slug, 1)
+pass(5)
+local before = count("ParticleEmitter")
+for _ = 1, 20 do
+	play(slug, 1)
+	pass(3)
+end
+assert(count("ParticleEmitter") <= before, "Every hit makes new emitters")
+
+-- A fight has effects of many sizes and colors. On 2026-12-24 every one of them left its emitters behind, 775 after a few
+-- minutes. What nothing used for a while is gone after the next effect.
+for step = 1, 200 do
+	play(slug, 1 + step / 10)
+end
+assert(count("Attachment") < 700, `{count("Attachment")} attachments are left of a long fight`)
+pass(60)
+play(slug, 1)
+pass(1)
+assert(count("Attachment") <= #slug.layers, `{count("Attachment")} attachments are left after a fight`)
+
+print("ok: sparks fly head first, blasts show in front of what they hit, and a long fight leaves nothing behind")

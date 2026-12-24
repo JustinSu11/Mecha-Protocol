@@ -25,6 +25,7 @@ local now = 0
 local shared: { [string]: any } = {
 	Barrel = Barrel,
 	EffectColor = { ATTRIBUTE = "Effects" },
+	FxImages = { Glow = "glow" },
 	ShotFx = ShotFx,
 }
 local function folder(items: { [string]: any }): any
@@ -58,6 +59,7 @@ local Tracers = load("src/client/Tracers.luau", {
 	},
 	script = { Parent = folder({ Bursts = bursts }) },
 	workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 100, 0) } },
+	Enum = { TextureMode = { Stretch = "Stretch" } },
 	Color3 = { fromRGB = function() end },
 	ColorSequence = { new = function() end },
 	NumberSequence = {
@@ -158,7 +160,18 @@ assert(#beams == made, "Every shot leaves beams behind")
 -- A phone draws only the shot itself, without its glow and its smoke.
 local far = Vector3.new(0, 0, 900)
 Tracers.show({ shot("JunkCannon", Vector3.zero, far) })
-local full = #picture(0.016)
+local all = picture(0.016)
+local full = #all
+-- Only the head and its tail have an edge. On 2026-12-24 the glow and the smoke ended in straight lines too, like a bar.
+local soft = 0
+for _, beam in all do
+	if beam.Texture == "glow" then
+		soft += 1
+		assert(beam.TextureMode == "Stretch" and beam.TextureLength == 1, "It repeats along the shot")
+		assert(beam.TextureSpeed == 0, "It runs along the shot")
+	end
+end
+assert(soft == 2 and full == 4, "The glow and the smoke of a shot end in straight lines")
 picture(3)
 picture(0.016)
 isLight = true
