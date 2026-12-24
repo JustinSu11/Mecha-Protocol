@@ -374,6 +374,53 @@ def floor(folder):
     s.save(folder, "floor", 0.12)
 
 
+def yard(folder):
+    """The ground outside, 512 studs a turn: poured slabs of 128 studs with tar in their joints, rain stains, hairline cracks and the
+    marks of heavy feet. It is lighter and rougher than the floor inside, and one tint each makes ground, road and plaza of it."""
+    s = Sheet(seed=431)
+    s.paint[:] = color("d6d2c8")
+    s.rough[:] = 0.72
+    pick = np.random.default_rng(12)
+    grain, cloud, broad = noise(435, 260, 1000, (N, N)), noise(436, 4, 90, (N, N)), noise(437, 1, 6, (N, N))
+    s.paint *= (1 + 0.16 * (grain - 0.5) + 0.12 * (cloud - 0.5) + 0.08 * (broad - 0.5))[..., None]
+    for i in range(4):
+        for j in range(4):
+            at = np.s_[i * 512 : i * 512 + 512, j * 512 : j * 512 + 512]
+            s.paint[at] *= 1 + pick.uniform(-0.06, 0.05)
+            s.high[at] += pick.uniform(-2, 2)
+    for axis in (s.x, s.y):
+        d = np.abs((axis + 256) % 512 - 256)
+        gap = 1 - step(2.5, 5, d)
+        s.high -= 9 * gap
+        s.paint *= (1 - 0.40 * gap - 0.10 * (1 - step(5, 26 + 120 * cloud, d)))[..., None]
+        # Saw cuts halve each slab.
+        half = 1 - step(0.8, 2.2, np.abs(axis % 512 - 256))
+        s.high -= 3 * half
+        s.paint *= (1 - 0.20 * half)[..., None]
+    # Cracks start at a joint and run in short straight pieces. One square was cut out and poured again.
+    lines = Image.new("L", (N, N))
+    draw = ImageDraw.Draw(lines)
+    for _ in range(9):
+        x, y, way = pick.uniform(0, N), 512.0 * pick.integers(0, 4), pick.choice((-1, 1)) * np.pi / 2 + pick.uniform(-0.6, 0.6)
+        for _ in range(pick.integers(7, 15)):
+            way += pick.uniform(-0.45, 0.45)
+            to = x + 26 * np.cos(way), y + 26 * np.sin(way)
+            for ox in (-N, 0, N):
+                for oy in (-N, 0, N):
+                    draw.line((x + ox, y + oy, to[0] + ox, to[1] + oy), fill=255, width=2)
+            x, y = to
+    crack = np.asarray(lines, np.float32) / 255
+    s.high -= 5 * crack
+    s.paint *= (1 - 0.42 * crack)[..., None]
+    for i, j, x, y, w, h in ((0, 2, 60, 280, 170, 190),):
+        x, y = x + j * 512, y + i * 512
+        s.paint[y : y + h, x : x + w] *= 0.93
+        s.groove(x, y, x + w, y + h, 3, 0, 4, 6, 0, 0.6)
+    # Rubber and oil, soft and wide.
+    s.paint *= (1 - 0.08 * step(0.62, 0.8, noise(443, 2, 14, (N, N))))[..., None]
+    s.save(folder, "yard", 0.14)
+
+
 # Where each mark sits on its sheet, in pixels: x, y, width, height. bay.py reads it too.
 MARKS = {str(i): ((i % 5) * 256, (i // 5) * 384, 256, 384) for i in range(10)}
 MARKS |= {
@@ -567,5 +614,5 @@ def screens(folder):
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    for make in [globals()[n] for n in (sys.argv[2:] or ("trim", "floor", "marks", "screens"))]:
+    for make in [globals()[n] for n in (sys.argv[2:] or ("trim", "floor", "yard", "marks", "screens"))]:
         make(out)

@@ -64,7 +64,7 @@ task.defer(function()
 						CreatorId = StudioService:GetUserId(),
 						CreatorType = Enum.AssetCreatorType.User,
 						Name = `Hangar {item.name}`,
-						Description = "Mecha Protocol hangar mesh, built by models/map/bay.py and dock.py.",
+						Description = "Mecha Protocol hangar mesh, built by the scripts in models/map.",
 					})
 				end)
 				if ok and result == Enum.CreateAssetResult.Success then
