@@ -22,13 +22,14 @@ import math
 import os
 import sys
 
-import bpy  # before bmesh, which only exists after it
-import bmesh
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
 import arena_export as land
@@ -46,17 +47,21 @@ WIDEST = 2040
 # So many triangles for the ground, for each boulder, and for each wreck by its name.
 GROUND, ROCK, WRECK = 14000, 70, {"FallenGiant": 5600, "PlateWall": 260, "TornHolder": 420, "ScrapHeap": 260, "SteelHall": 380}
 OTHERS = 2200
+# A loose bit whose share is smaller than this is left out, unless it is the largest one.
+LEAST = 8
+# The stands go up to here, right under the roof. Of the roof one sees only thin girders from far away.
+STANDS = 377
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
 UNDER, INSIDE = 5, 1.2
 # How fine the skin around a piece is before it gets fewer triangles, in studs of the map, and as a share of its size at least.
 FINE, SHARE = 2.0, 1 / 270
 # How dust, patches, roads, ruts and rock look in Roblox. The terrain draws the colors of arena_ground.luau over its own
 # textures, which makes them darker, so these are measured in pictures of the arena from 2026-12-24.
-COLORS = np.array([(103, 66, 36), (91, 58, 30), (65, 47, 30), (57, 41, 25), (82, 56, 36)], np.float32)
+COLORS = np.array([(99, 68, 43), (87, 60, 36), (64, 48, 33), (56, 42, 28), (73, 52, 32)], np.float32)
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((110, 1), (36, 0.82), (84, 1), (32, 1.2), (60, 1), (20, 0.82))
 # The crowd sits in the shade of the roof and of the deck above it, and the backdrop has no shadows.
-SHADE = 0.5
+SHADE = 0.32
 # The boulders take their colors from squares in the empty corner of the ground's picture, one for each layer.
 STONES, SQUARE = sorted({bright for _, bright in LAYERS}), 24
 UP = Vector((0, 0, 1))
@@ -152,8 +157,9 @@ def loaded(wreck):
     return places, list_
 
 
-def whole(places, list_):
-    """One closed skin around a piece. Its thousands of loose plates and pipes would fall apart when edges are taken out."""
+def whole(places, list_, gaps):
+    """One closed skin around a piece, over gaps of twice so many cells. Its thousands of loose plates and pipes would fall apart
+    when edges are taken out."""
     places, corners = np.array(places), np.array(list_)
     fine = max(FINE, float(np.ptp(places, axis=0).max()) * SHARE)
     low = np.floor(places.min(0) / fine - 3).astype(int)
@@ -168,7 +174,7 @@ def whole(places, list_):
                 spots = a[mine] + (b - a)[mine] * i / n + (c - a)[mine] * k / n
                 solid[tuple((np.floor(spots / fine).astype(int) - low).T)] = True
     # What has a wall all around it is full, or thin walls would get holes. Loose bits smaller than a mech's foot go.
-    solid = ndimage.binary_closing(solid, iterations=2)
+    solid = ndimage.binary_closing(solid, iterations=gaps)
     for level in range(solid.shape[2]):
         solid[:, :, level] = ndimage.binary_fill_holes(solid[:, :, level])
     empty, _ = ndimage.label(~solid)
@@ -182,25 +188,49 @@ def whole(places, list_):
 
 
 def fewer(places, list_, most):
-    """A mesh of about `most` triangles with the same outline."""
-    mesh = bpy.data.meshes.new("Far")
-    mesh.from_pydata(places, [], list_)
-    joined = bmesh.new()
-    joined.from_mesh(mesh)
-    bmesh.ops.remove_doubles(joined, verts=joined.verts, dist=0.01)
-    joined.to_mesh(mesh)
-    joined.free()
-    thing = bpy.data.objects.new("Far", mesh)
-    bpy.context.scene.collection.objects.link(thing)
-    cut = thing.modifiers.new("Fewer", "DECIMATE")
-    cut.ratio, cut.use_collapse_triangulate = min(1, most / len(mesh.polygons)), True
-    bpy.context.view_layer.update()
-    done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    done.calc_loop_triangles()
-    places = [v.co.copy() for v in done.vertices]
-    list_ = [tuple(t.vertices) for t in done.loop_triangles]
-    bpy.data.objects.remove(thing)
-    return places, list_
+    """A mesh of about `most` triangles with the same outline. Each loose bit gets its share of them by its surface, or Blender
+    spends nearly all on one and leaves single triangles of the others hanging in the air."""
+    places, corners = np.array([tuple(p) for p in places]), np.array(list_)
+    _, first, same = np.unique(np.round(places, 2), axis=0, return_index=True, return_inverse=True)
+    places, corners = places[first], same.ravel()[corners]
+    a, b, c = corners.T
+    corners = corners[(a != b) & (b != c) & (c != a)]
+    ends = corners[:, [0, 1, 2]].ravel(), corners[:, [1, 2, 0]].ravel()
+    _, bits = connected_components(coo_matrix((np.ones(corners.size), ends), (len(places), len(places))), directed=False)
+    bits = bits[corners[:, 0]]
+    a, b, c = (places[corners[:, k]] for k in range(3))
+    areas = np.bincount(bits, np.linalg.norm(np.cross(b - a, c - a), axis=1))
+    result, kept = [], []
+    for bit in np.flatnonzero(areas):
+        mine, few = corners[bits == bit], round(most * areas[bit] / areas.sum())
+        if few < LEAST and bit != areas.argmax():
+            continue
+        used, mine = np.unique(mine, return_inverse=True)
+        some, threes = cut(places[used].tolist(), mine.reshape(-1, 3).tolist(), max(few, LEAST))
+        kept += [tuple(i + len(result) for i in three) for three in threes]
+        result += some
+    return result, kept
+
+
+def cut(places, list_, most):
+    """One bit with about `most` triangles."""
+    # Blender stops early where an edge can't go, and gets further when it starts again.
+    for _ in range(4):
+        if len(list_) <= most * 1.1:
+            break
+        mesh = bpy.data.meshes.new("Far")
+        mesh.from_pydata(places, [], list_)
+        thing = bpy.data.objects.new("Far", mesh)
+        bpy.context.scene.collection.objects.link(thing)
+        less = thing.modifiers.new("Fewer", "DECIMATE")
+        less.ratio, less.use_collapse_triangulate = most / len(list_), True
+        bpy.context.view_layer.update()
+        done = thing.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        done.calc_loop_triangles()
+        places = [v.co.copy() for v in done.vertices]
+        list_ = [tuple(t.vertices) for t in done.loop_triangles]
+        bpy.data.objects.remove(thing)
+    return [Vector(p) for p in places], list_
 
 
 def smooth(places, list_):
@@ -251,37 +281,41 @@ def shown(far, photos, places, list_, tree, frame):
 # ---- the wall around the arena
 
 
-def relief(places, tree, columns, rows):
-    """The side of a piece of the wall that looks at the arena, as a sheet of `columns` by `rows` behind all of it."""
-    low, high = np.min(places, 0), np.max(places, 0)
+def relief(tree, columns, rows):
+    """The side of the stands that looks at the arena, as a sheet of `columns` by `rows` behind all of it."""
     half = stadium.hw(0)
     fine = 4
     across, up = columns * fine, rows * fine
-    depth, top = np.full((up, across), -1e9), np.zeros(across)
+    depth = np.full((up, across), np.nan)
     for i in range(across):
-        x = -half + (i + 0.5) / across * 2 * half
-        z = float(high[2])
-        while z > 0 and not tree.ray_cast(Vector((x, low[1] - 9, z)), Vector((0, 1, 0)))[0]:
-            z -= 4
-        top[i] = max(z, 4)
-    for i in range(across):
-        x = -half + (i + 0.5) / across * 2 * half
         for k in range(up):
-            hit = tree.ray_cast(Vector((x, low[1] - 9, (k + 0.5) / up * top[i])), Vector((0, 1, 0)))[0]
-            if hit:
-                depth[k, i] = hit.y
-    depth[depth < -1e8] = np.median(depth[depth > -1e8])
+            spot = Vector((-half + (i + 0.5) / across * 2 * half, -99, (k + 0.5) / up * STANDS))
+            hit = tree.ray_cast(spot, Vector((0, 1, 0)))[0]
+            depth[k, i] = hit.y if hit else np.nan
     sheet = []
     for k in range(rows + 1):
         for i in range(columns + 1):
-            near = slice(max(0, i * fine - fine // 2), i * fine + fine // 2), slice(max(0, k * fine - fine // 2), k * fine + fine // 2)
-            y = float(np.percentile(depth[near[1], near[0]], 90)) + INSIDE / GROW
+            near = slice(max(0, k * fine - fine // 2), k * fine + fine // 2), slice(max(0, i * fine - fine // 2), i * fine + fine // 2)
+            y = float(np.nanpercentile(depth[near], 90)) + INSIDE / GROW
             # A little wider than it is, or the sky shows between two pieces.
             x = (i / columns * 2 - 1) * (stadium.RADIUS + y) * stadium.HALF * 1.004
-            sheet.append(Vector((x, y, k / rows * float(top[near[0]].min()))))
+            # Its foot is in the ground, which lies a little lower in the backdrop.
+            sheet.append(Vector((x, y, k / rows * STANDS if k else -20)))
     wide = columns + 1
     squares = [(k * wide + i, k * wide + i + 1, (k + 1) * wide + i + 1, (k + 1) * wide + i) for k in range(rows) for i in range(columns)]
     return sheet, [t for a, b, c, d in squares for t in ((a, b, c), (a, c, d))]
+
+
+def crates(fronts):
+    """What hangs in front of the stands, as boxes: a front and sides that go back to a depth."""
+    places, list_ = [], []
+    for corners, back in fronts:
+        first = len(places)
+        corners = [Vector((x, y + INSIDE / GROW, z)) for x, y, z in corners]
+        places += corners + [Vector((p.x, back, p.z)) for p in corners]
+        faces = [(0, 1, 2, 3)] + [((i + 1) % 4, i, i + 4, (i + 1) % 4 + 4) for i in range(4)]
+        list_ += [tuple(first + i for i in t) for a, b, c, d in faces for t in ((a, b, c), (a, c, d))]
+    return places, list_
 
 
 # ---- the ground
@@ -456,6 +490,7 @@ def build(source, fixed, sheets, out):
     high = heights(source)
     result = []
     album = Image.new("RGB", (SIZE, SIZE), "#5a4a3c")
+    fronts = stadium.fronts()
     kinds = [("module", wrecks.MODULES), ("fixed", wrecks.FIXED), ("edge", stadium.KINDS)]
     pieces = {}
     for group, makes in kinds:
@@ -466,13 +501,17 @@ def build(source, fixed, sheets, out):
             tree = BVHTree.FromPolygons(places, list_)
             box = np.min(places, 0), np.max(places, 0)
             if group == "edge":
-                photos = [Photo("south", box[0], box[1])]
-                few = relief(places, tree, 4 if key == "stand" else 8, 13)
+                few = crates(fronts[key]) if key in fronts else relief(tree, 4, 13)
+                photos = [Photo("south", np.min(few[0], 0), np.max(few[0], 0))]
             else:
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
                 most = WRECK.get(wreck.name, OTHERS)
-                few = fewer(*whole(places, list_), most)
+                # Every small hole keeps triangles, so a piece with too many of them gets its larger gaps closed, too.
+                for gaps in (2, 4, 6):
+                    few = fewer(*whole(places, list_, gaps), most)
+                    if len(few[1]) < most * 1.25:
+                        break
                 # Nobody sees what is under the ground.
                 kept = [three for three in few[1] if max(few[0][i].z for i in three) > 1]
                 few = sunk(few[0], few[1], tree), kept
@@ -541,8 +580,9 @@ def build(source, fixed, sheets, out):
 
     edge = Far("FarEdge", "FarWrecks", STILL)
     for kind, frame in stadium.ring():
-        _, _, photos, few, tree = pieces[kind]
-        shown(edge, photos, *few, tree, frame)
+        for key in ("stand", kind) if kind in fronts else ("stand",):
+            _, _, photos, few, tree = pieces[key]
+            shown(edge, photos, *few, tree, frame)
     result.append(edge.finish())
     for about, mesh in result:
         print(f"{about['name']}: {len(mesh[5])} triangles, uploaded at 1 to {about['scale']}")

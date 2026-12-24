@@ -24,6 +24,8 @@ RADIUS = 3104.0
 HALF = math.tan(math.pi / SEGMENTS)
 # The screen's glass in the segment's frame: x0, x1, and the y and z of its lower and of its upper edge.
 SCREEN = (-150.0, 150.0, -8.0, 184.0, -20.0, 334.0)
+# The middle of the floodlights over the tower.
+BANK = move(0, 46, 404) @ turn(-10, "X")
 
 # The seating decks. Each: (y, z) of its front edge's foot. A deck is a ribbon board, a rake of seats that goes DECK_RUN back
 # and DECK_RISE up, and a shaded walk behind it, under the next deck. Above some decks lies a floor of glass boxes.
@@ -307,12 +309,22 @@ def stand():
     return segment("StadiumStand")
 
 
+def glass():
+    """The middle of the screen, leaning as it does, and how long it is from its foot to its top."""
+    _, _, y0, z0, y1, z1 = SCREEN
+    lean = math.degrees(math.atan2(y0 - y1, z1 - z0))
+    return move(0, (y0 + y1) / 2, (z0 + z1) / 2) @ turn(lean, "X"), math.hypot(y0 - y1, z1 - z0)
+
+
+def front(z):
+    """How deep the glass front of the house stands at a height."""
+    return 10 - 8 * (z - 230) / 60
+
+
 def screen():
     x0, x1, y0, z0, y1, z1 = SCREEN
     w = segment("StadiumScreen")
-    lean = math.degrees(math.atan2(y0 - y1, z1 - z0))
-    long, mid = math.hypot(y0 - y1, z1 - z0), (z0 + z1) / 2
-    frame = move(0, (y0 + y1) / 2, mid) @ turn(lean, "X")
+    frame, long = glass()
     at = lambda x, y, z: frame @ Vector((x, y, z))
     # The glass: one flat face with UVs from 0 to 1, so the game can show a picture on it.
     free(w, "screen", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -350,7 +362,6 @@ def screen():
 def tower():
     w = segment("StadiumTower", lift=0.0)
     # The house of the show's makers: fourteen floors of glass that lean out over the arena.
-    front = lambda z: 10 - 8 * (z - 230) / 60
     for i in range(14):
         za = 230 + i * FLOOR
         zb = za + FLOOR
@@ -389,22 +400,34 @@ def tower():
     w.truss("bone", (0, 100, 350), (0, 56, 408), 16, 24, 1.2, "steel")
     for x in (-52, 52):
         bar(w, "bone", "steel", (x, 116, 394), (x * 0.5, 54, 408), 1.6)
-    bank = move(0, 46, 404) @ turn(-10, "X")
     for z in (-21, -7, 7, 21):
-        w.box("ochre", "calm", (170, 4, 2), bank @ move(0, 3, z), cut=0.0)
-    w.box("slate", "machine", (170, 1, 44), bank @ move(0, 1, 0), cut=0.0)
+        w.box("ochre", "calm", (170, 4, 2), BANK @ move(0, 3, z), cut=0.0)
+    w.box("slate", "machine", (170, 1, 44), BANK @ move(0, 1, 0), cut=0.0)
     for x in range(-84, 85, 28):
-        w.box("red", "steel", (1.4, 3, 44), bank @ move(x, 2, 0), cut=0.0)
+        w.box("red", "steel", (1.4, 3, 44), BANK @ move(x, 2, 0), cut=0.0)
     for i in range(-7, 8):
         for k in (-14, 0, 14):
             x = i * 11.6
             w.face(
-                "bone", "calm", [bank @ Vector((x + a, -1, k + b)) for a, b in ((-2.2, -2.6), (2.2, -2.6), (2.2, 2.6), (-2.2, 2.6))], 0.0
+                "bone", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-2.2, -2.6), (2.2, -2.6), (2.2, 2.6), (-2.2, 2.6))], 0.0
             )
     return w
 
 
 KINDS = {"stand": stand, "screen": screen, "tower": tower}
+
+
+def fronts():
+    """What hangs in front of the stands, for arena_far.py: the corners of each front from its lower left, and where its back is."""
+    corners = lambda wide, low, high: ((-wide, low), (wide, low), (wide, high), (-wide, high))
+    middle, long = glass()
+    return {
+        "screen": [([middle @ Vector((x, 1, z)) for x, z in corners(SCREEN[1] + 6, -long / 2 - 6, long / 2 + 6)], 0)],
+        "tower": [
+            ([(x, front(z), z) for x, z in corners(80, 224, 292)], 54),
+            ([BANK @ Vector((x, 2, z)) for x, z in corners(85, -22, 22)], 56),
+        ],
+    }
 
 
 def ring():

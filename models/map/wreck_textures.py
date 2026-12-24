@@ -144,15 +144,23 @@ class Cell:
         coat = np.clip(self.paint * tone[..., None], 0, 1)
         # The dust lies evenly, because a wall of plates with more of it at the bottom of each one looks tiled.
         dusty = 0.16 * step(0.4, 0.8, self.big * 0.6 + self.mid * 0.5)
-        picture = mix(coat, rusty, off)
-        picture = mix(picture, np.ones((SIDE, SIDE, 3)) * STEEL * 0.62, chips * 0.55 * (1 - off * 0.6))
-        picture = mix(picture, np.ones((SIDE, SIDE, 3)) * color("b08a63"), dusty * 0.5 * (1 - off))
-        picture = mix(picture, np.ones((SIDE, SIDE, 3)) * DIRT * 0.7, self.gap * 0.72)
+        # What shows the wreck's own paint. The rest keeps its color.
+        painted = coat * (1 - self.own)[..., None]
+        picture = coat
+        for tone, share in (
+            (rusty, off),
+            (STEEL * 0.62, chips * 0.55 * (1 - off * 0.6)),
+            (color("b08a63"), dusty * 0.5 * (1 - off)),
+        ):
+            picture, painted = mix(picture, np.ones((SIDE, SIDE, 3)) * tone, share), painted * (1 - share)[..., None]
+        # The dirt in the gaps takes the paint too, or a pale line runs along each of them from far away.
+        dirt = np.ones((SIDE, SIDE, 3)) * DIRT * 0.7
+        picture, painted = mix(picture, dirt, self.gap * 0.72), mix(painted, dirt * (1 - self.own)[..., None], self.gap * 0.72)
         self.high -= off * 1.6
-        bare = np.maximum.reduce([off, chips * 0.55, self.gap * 0.72, dusty * 0.5, self.own])
         rough = np.clip(self.rough + 0.28 * off - 0.2 * chips + 0.14 * (self.fine - 0.5), 0.2, 1)
         metal = np.clip(self.metal * (1 - off) + 0.55 * chips * (1 - off), 0, 1)
-        return picture, 1 - np.clip(bare, 0, 1), self.high, rough, metal
+        # A pixel takes as much of the wreck's color as the paint gives of its light, or pale rims show around the rust.
+        return picture, np.clip(painted.sum(-1) / np.maximum(picture.sum(-1), 0.01), 0, 1), self.high, rough, metal
 
 
 def seams(c, inset=16):
@@ -393,7 +401,7 @@ def hazard(seed):
 
 def rust(seed):
     c = Cell(seed, False)
-    c.paint = np.ones((SIDE, SIDE, 3)) * DARK * 1.3
+    c.paint = np.ones((SIDE, SIDE, 3)) * OLD * 1.2
     seams(c)
     c.groove(y - 256, 6)
     return c.finish(1.9)
