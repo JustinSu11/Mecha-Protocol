@@ -98,6 +98,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
