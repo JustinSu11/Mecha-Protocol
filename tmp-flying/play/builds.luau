@@ -10,7 +10,7 @@ return function(MechLayout, Grades)
 		-- Puts `id` on the side `face`, so that the lowest cell it takes is x, y, z. A gun is turned to face forward.
 		function mech.add(id, face, x, y, z)
 			local turn = nil
-			if string.find(id, "Gun") or string.find(id, "Cannon") then
+			if string.find(id, "[Gg]un") or string.find(id, "Cannon") then
 				for turns = 0, 3 do
 					local spot = MechLayout.gridSpot(id, { x = 0, y = 0, z = 0 }, face, turns)
 					if spot.back.z > 0.99 then
@@ -75,6 +75,18 @@ return function(MechLayout, Grades)
 		m.add("JunkThruster", BOTTOM, 0, -2, 1)
 		m.add("JunkMachineGun", RIGHT, 3, 1, -2)
 		m.add("JunkMachineGun", LEFT, -4, 1, -2)
+	end)
+	-- Two legs, two railguns and two thrusters under the body that push up.
+	make("railFlyer", function(m)
+		m.frames(-3, 3, 0, 2, -1, 1)
+		m.frames(-1, 1, 0, 2, -3, -1)
+		m.frames(-1, 1, 0, 2, 1, 3)
+		m.add("JunkLeg", BOTTOM, 2, -5, -1)
+		m.add("JunkLeg", BOTTOM, -3, -5, -1)
+		m.add("JunkThruster", BOTTOM, -1, -2, -2)
+		m.add("JunkThruster", BOTTOM, 0, -2, 1)
+		m.add("JunkRailgun", RIGHT, 3, 1, -2)
+		m.add("JunkRailgun", LEFT, -4, 1, -2)
 	end)
 	-- 80 wide and 110 high: 18 frames on four legs, two cannons and four thrusters.
 	make("bigThruster", function(m)

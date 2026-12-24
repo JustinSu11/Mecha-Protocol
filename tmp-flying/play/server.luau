@@ -359,14 +359,11 @@ local function course(r)
 		)}, HoverGap {mech:GetAttribute("HoverGap")}, Glides {glides} | size {tostring(mech:GetExtentsSize())}`
 	)
 	local problems = MechLayout.problems(r.build)
-	-- The long four-rotor is over the size limit on purpose, to see a big body fly. Nothing else may be wrong.
-	local long = name == "fourRotor"
-	local good = if long then #problems == 1 and string.find(problems[1], "length is 200") ~= nil else #problems == 0
 	check(
 		`{name}: a player can build it`,
-		good,
+		#problems == 0,
 		if #problems > 0 then table.concat(problems, ", ") else "no problems",
-		if long then "only too long, on purpose (200 of 120)" else "no problems"
+		"no problems"
 	)
 
 	begin(r, "rest")
@@ -774,15 +771,25 @@ local function fight()
 		end
 		return record(attacker, mech, damage, ...)
 	end
-	local flyer
+	-- One kind on thrusters and one under rotors.
+	local flyers = {}
 	for _, build in BotBuilds.list do
 		for _, placed in build do
-			if string.find(placed.id, "Thruster") then
-				flyer = build
+			if string.find(placed.id, "Thruster") or string.find(placed.id, "Rotor") then
+				table.insert(flyers, build)
+				break
 			end
 		end
 	end
-	assert(flyer, "BotBuilds has no flying bot")
+	assert(#flyers == 2, "BotBuilds has no two flying bots")
+	-- A cliff in the middle of the fight. Flyers have to get over it, and walkers around it.
+	local cliff = Instance.new("Part")
+	cliff.Name = "Cliff"
+	cliff.Anchored = true
+	cliff.Size = V(300, 300, 60)
+	cliff.Position = O + V(0, 150, -1000)
+	cliff.Parent = workspace
+	local bumps = 0
 	local walkers = { BotBuilds.list[1], BotBuilds.list[2], BotBuilds.list[4], BotBuilds.list[8] }
 	local function targets()
 		local list = {}
@@ -822,7 +829,7 @@ local function fight()
 		bots[name].from = nil
 	end
 	for index = 1, 4 do
-		add("Fly" .. index, index * 2 - 1, flyer, false)
+		add("Fly" .. index, index * 2 - 1, flyers[(index - 1) % 2 + 1], false)
 		add("Walk" .. index, index * 2, walkers[index], true)
 	end
 	local began = clock
@@ -869,6 +876,12 @@ local function fight()
 				)
 				b.since = clock
 			end
+			-- Half a flyer is up to 70 studs, so nearer than this below the top it has flown into the cliff.
+			local off = root.Position - cliff.Position
+			if height > 10 and math.abs(off.X) < 150 and math.abs(off.Z) < 45 and off.Y < 140 then
+				bumps += 1
+				say(`bots: {mech.Name} flew into the cliff at {tostring(off)}`)
+			end
 			if height < -20 then
 				say(`bots: {mech.Name} is under the ground by {one(-height)}`)
 			end
@@ -896,6 +909,8 @@ local function fight()
 			)
 		end
 	end
+	cliff:Destroy()
+	check("bots: none flies into the cliff", bumps == 0, bumps .. " times", "0")
 	check("bots: flyers land hits", allHits > 0, allHits, "more than 0")
 	check("bots: none gets stuck", stuck == 0, stuck .. " times", "0")
 	check("bots: none ends upside down", upside == 0, upside .. " times", "0")
@@ -1099,9 +1114,9 @@ if not workspace:GetAttribute("FlySkip") then
 		{ breakRotors, "one of two rotors", "twoRotor", O.X + 700, 1, false },
 	})
 	say("obstacles done")
-	try(fight, "bots")
-	say("bots done")
 end
+try(fight, "bots")
+say("bots done")
 
 workspace:SetAttribute("FlyPhase", "pilot")
 say("pilot run starts (client)")

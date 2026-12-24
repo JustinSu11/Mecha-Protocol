@@ -345,7 +345,11 @@ local function run(kind)
 	say(`{kind} landing, {camera()}`)
 end
 
-for _, kind in { "smallThruster", "twoRotor", "smallPlane", "mixed", "legsRotors" } do
+local kinds = { "smallThruster", "twoRotor", "smallPlane", "mixed", "legsRotors" }
+if workspace:GetAttribute("FlySkip") then
+	kinds = { "fourRotor" }
+end
+for _, kind in kinds do
 	local ok, problem = xpcall(run, debug.traceback, kind)
 	if not ok then
 		say(`FAIL | {kind} stopped | {problem}`)
