@@ -438,7 +438,10 @@ function MechHealth.hitPart(
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	-- Everybody's practice target pays nothing: no score, kill or anything that comes from them.
+	if mech:GetAttribute("Target") ~= true then
+		Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	end
 	breakParts(mech, entry, result.lost)
 	if result.exploded then
 		WreckNotice.send(owner, mech, attacker)

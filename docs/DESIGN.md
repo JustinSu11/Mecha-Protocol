@@ -127,8 +127,11 @@ Someone who fights alone against bots never sees the card, because that match en
 - Every weapon and ability works there with all its effects.
 - Nothing a player does changes another player's mech: no damage, no lost shield or parts, no EMP, no knocking over, no repair beam and no Scrap. Mechs still bump into each other. Their own weapons don't hurt them either.
 - Practice targets take damage from everyone. The target of a new player's first fight is theirs alone: only they can hurt it, and it can hurt only them.
+- A yard target is a mech without a pilot, built from Junk-Grade parts. It never moves, never shoots and can't be pushed. Where one stands, the map says. Claude's choice: a small car, a walker and an armored car in turn.
+- A destroyed target explodes like any mech and stands there whole again 8 seconds later. A hurt one is whole again after 20 seconds without a hit. It waits while a mech stands in its place. Both times are Claude's choice.
+- A target pays nothing: no Scrap, XP, kills or anything else that counts, and it leaves no Scrap behind.
 - Shots stop at the yard's edge. A mech that leaves is disarmed and back at full health.
-- The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard.
+- The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
 
 ### Match cycle
 

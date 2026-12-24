@@ -54,6 +54,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		Docks.start(yard)
 		require(script.Parent.DockAccess).start(yard)
 		require(script.Parent.Practice).start(yard, Docks.piloted)
+		require(script.Parent.YardTargets).start(yard)
 		require(script.Parent.Spectators).start(yard)
 		require(script.Parent.Elevator).start(yard, name)
 		require(script.Parent.Remotes.QuickTravel).start(yard)
