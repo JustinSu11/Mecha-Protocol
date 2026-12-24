@@ -17,8 +17,8 @@ for _, x in { -5, 3 } do
 	add("JunkFrame", x, 2, 0)
 	add("JunkFrame", x, 2, 2)
 end
-add("RiotReverseLeg", 1, -1, 0, 2)
-add("RiotReverseLeg", -3, -1, 0, 2)
+add("RiotLeg", 1, -1, 0, 2)
+add("RiotLeg", -3, -1, 0, 2)
 add("SiegeCannon", 5, 2, 0, 4)
 add("SiegeCannon", -6, 2, 0, 3)
 add("RiotCannon", 1, 4, 0, 4)

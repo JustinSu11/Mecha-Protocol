@@ -1,4 +1,4 @@
--- lune run tmp/bay-look/add.luau <bay.rbxl from place.luau of tmp/giant-bay> <new file.rbxl>
+-- lune run tmp/bay-look/add.luau <new.rbxl from place.luau of tmp/giant-ring> <new file.rbxl>
 -- Adds the pieces, pictures and scripts of this folder to the test place.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
@@ -23,8 +23,6 @@ for name, path in
 		view = HERE .. "view.luau",
 		scene = HERE .. "scene.luau",
 		gunner = HERE .. "gunner.luau",
-		station = HERE .. "station.luau",
-		bay_look = "models/map/bay_look.luau",
 	}
 do
 	add("ModuleScript", name, box).Source = fs.readFile(path)

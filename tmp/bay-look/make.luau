@@ -1,6 +1,6 @@
 --!nocheck
--- Test only. Makes the pictures and pieces in memory, once in a session. Nothing gets uploaded, and none of it is kept when
--- the place closes. A mesh becomes fixed content, because a device has little memory for meshes that can still change.
+-- Test only. Makes the pictures and meshes in memory, once in a session, by the names they get in models/assets.json. Nothing gets
+-- uploaded, and none of it is kept when the place closes.
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
@@ -29,26 +29,28 @@ local function picture(name)
 	return Content.fromObject(image)
 end
 
+-- As in bay_upload.luau, which uploads it instead.
 local function mesh(blob, item)
 	local editable = AssetService:CreateEditableMesh()
 	local points, normals, uvs = {}, {}, {}
-	for index = 1, item.verts do
-		local at = item.at + (index - 1) * 24
+	for index = 1, item.corners do
+		local at = item.at + (index - 1) * 28
 		local function float(k)
 			return buffer.readf32(blob, at + k)
 		end
-		local function byte(k)
-			return buffer.readi8(blob, at + k) / 127
+		local function short(k)
+			return buffer.readi16(blob, at + k)
 		end
 		points[index] = editable:AddVertex(Vector3.new(float(0), float(4), float(8)))
-		normals[index] = editable:AddNormal(Vector3.new(byte(12), byte(13), byte(14)).Unit)
-		uvs[index] = editable:AddUV(Vector2.new(float(16), float(20)))
+		normals[index] = editable:AddNormal(Vector3.new(short(12), short(14), short(16)).Unit)
+		uvs[index] = editable:AddUV(Vector2.new(float(20), float(24)))
 	end
-	local start = item.at + item.verts * 24
-	for index = 0, item.tris - 1 do
-		local a = buffer.readu16(blob, start + index * 6) + 1
-		local b = buffer.readu16(blob, start + index * 6 + 2) + 1
-		local c = buffer.readu16(blob, start + index * 6 + 4) + 1
+	local start = item.at + item.corners * 28
+	for index = 0, item.triangles - 1 do
+		local function corner(k)
+			return buffer.readu16(blob, start + index * 6 + k * 2) + 1
+		end
+		local a, b, c = corner(0), corner(1), corner(2)
 		local face = editable:AddTriangle(points[a], points[b], points[c])
 		editable:SetFaceNormals(face, { normals[a], normals[b], normals[c] })
 		editable:SetFaceUVs(face, { uvs[a], uvs[b], uvs[c] })
@@ -60,8 +62,6 @@ local function mesh(blob, item)
 		RenderFidelity = Enum.RenderFidelity.Precise,
 	})
 	editable:Destroy()
-	part.Name = item.name
-	part:SetAttribute("Middle", Vector3.new(item.middle[1], item.middle[2], item.middle[3]))
 	return part
 end
 
@@ -69,71 +69,28 @@ return function()
 	if made then
 		return made
 	end
-	local began = os.clock()
-	local p = {}
-	for _, name in { "trim", "floor" } do
-		for _, map in { "color", "normal", "rough" } do
-			p[`{name}_{map}`] = picture(`{name}_{map}`)
-		end
-	end
-	for _, name in { "machine_color", "trim_metal", "trim_glow", "marks_color", "screens_color" } do
-		p[name] = picture(name)
-	end
-	local trim = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = p.trim_color,
-		NormalMap = p.trim_normal,
-		RoughnessMap = p.trim_rough,
-		MetalnessMap = p.trim_metal,
-		EmissiveMask = p.trim_glow,
+	local began, ids, triangles = os.clock(), {}, 0
+	ids.BayTrim = AssetService:CreateSurfaceAppearanceAsync({
+		ColorMap = picture("trim_color"),
+		NormalMap = picture("trim_normal"),
+		RoughnessMap = picture("trim_rough"),
+		MetalnessMap = picture("trim_metal"),
+		EmissiveMask = picture("trim_glow"),
 	})
-	trim.EmissiveStrength = 2
-	local machine = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = p.machine_color,
-		NormalMap = p.trim_normal,
-		RoughnessMap = p.trim_rough,
-		MetalnessMap = p.trim_metal,
-		EmissiveMask = p.trim_glow,
+	ids.BayFloor = AssetService:CreateSurfaceAppearanceAsync({
+		ColorMap = picture("floor_color"),
+		NormalMap = picture("floor_normal"),
+		RoughnessMap = picture("floor_rough"),
 	})
-	machine.EmissiveStrength = 2
-	local floor = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = p.floor_color,
-		NormalMap = p.floor_normal,
-		RoughnessMap = p.floor_rough,
-	})
-	local marks = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = p.marks_color })
-	marks.AlphaMode = Enum.AlphaMode.Transparency
-	local screens =
-		AssetService:CreateSurfaceAppearanceAsync({ ColorMap = p.screens_color, EmissiveMask = p.screens_color })
-	screens.EmissiveStrength = 1.2
-	local looks = { trim = trim, machine = machine, floor = floor, marks = marks, screens = screens }
-
-	local list = HttpService:JSONDecode(text("list"))
-	local blob = unpacked("meshes")
-	local source, triangles = {}, 0
-	for _, item in list.pieces do
-		local part = mesh(blob, item)
-		if item.sheet ~= "dock" then
-			part.Color = Color3.new(1, 1, 1)
-			part.Material = Enum.Material.SmoothPlastic
-			-- Roblox blends soft edges only when the part itself is a little see-through.
-			if item.sheet == "marks" then
-				part.Transparency = 0.02
-			end
-			local look = looks[item.sheet]:Clone()
-			if item.tint and item.sheet == "floor" then
-				look.Color = Color3.fromHex(item.tint)
-			end
-			look.Parent = part
-		end
-		source[item.name] = part
-		triangles += item.tris
+	ids.BayMarks = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = picture("marks_color") })
+	local screens = picture("screens_color")
+	ids.BayScreens = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = screens, EmissiveMask = screens })
+	local list, blob = HttpService:JSONDecode(text("list")), unpacked("meshes")
+	for _, item in list do
+		ids[item.name] = mesh(blob, item)
+		triangles += item.triangles
 		task.wait()
 	end
-	made = {
-		source = source,
-		looks = looks,
-		layouts = list.layouts,
-		said = `{#list.pieces} meshes, {triangles} triangles, made in {math.round(os.clock() - began)} s`,
-	}
+	made = { ids = ids, said = `{#list} meshes, {triangles} triangles, made in {math.round(os.clock() - began)} s` }
 	return made
 end

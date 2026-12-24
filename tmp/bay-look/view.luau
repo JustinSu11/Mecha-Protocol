@@ -18,6 +18,16 @@ local VIEWS = {
 	roof = { V(-200, 30, -300), V(120, 420, 80), 54 },
 	wall = { V(300, 60, -60), V(330, 150, 310), 60 },
 	floor = { V(-60, 40, -300), V(-200, 0, -420), 60 },
+	-- The number at the end is another dock than 22. Between 20 and 21 is a way into a practice arena.
+	number = { V(0, 230, -260), V(0, 340, 180), 60 },
+	desk = { V(196, 9, -236), V(214, 6, -214), 50 },
+	airlock = { V(-60, 60, -260), V(20, 200, -695), 60 },
+	way = { V(330, 24, -330), V(462, 200, 320), 62, 20 },
+	inside = { V(441, 60, 900), V(441, 160, 300), 62, 20 },
+	left = { V(-200, 120, -300), V(-330, 160, 300), 60, 21 },
+	hall = { V(-900, 200, -330), V(500, 150, -300), 60 },
+	between = { V(0, 200, -900), V(0, 170, -595), 60 },
+	ring = { V(0, 5200, -4170), V(0, 0, -4169), 60 },
 }
 -- ambient is the light from everywhere, sun the light with a direction, stops the exposure, shine how much of the sky a
 -- surface mirrors. `toward` points at the sun.
@@ -60,7 +70,9 @@ return function(name, lightName)
 	local light = assert(LIGHTS[lightName or "day"], "no such light")
 	local yard = workspace.SoloYard
 	local ring = yard.HangarRing
-	local bay = CFrame.new(yard:GetPivot().Position) * ring.Shell22.Lintel.CFrame.Rotation * CFrame.new(0, 0, 4170)
+	local bay = CFrame.new(yard:GetPivot().Position)
+		* ring[`Shell{view[4] or 22}`].Lintel.CFrame.Rotation
+		* CFrame.new(0, 0, 4170)
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	Lighting.Ambient = light.ambient
 	Lighting.OutdoorAmbient = light.ambient

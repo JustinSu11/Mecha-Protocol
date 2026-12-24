@@ -28,7 +28,7 @@ return function(name, shut)
 			end
 		end
 		for _, part in ring.Look22:GetChildren() do
-			if part:GetAttribute("Service") then
+			if part:GetAttribute("Side") then
 				arms[part] = ground:ToObjectSpace(part.CFrame)
 			end
 		end
@@ -38,7 +38,7 @@ return function(name, shut)
 	if name ~= "empty" then
 		local build = if name == "gunner"
 			then require(script.Parent.gunner)
-			else require(ReplicatedStorage.BayTrial.builds)[name]
+			else require(ReplicatedStorage.RingTrial.builds)[name]
 		local mech = require(game:GetService("ServerScriptService").Server.MechAssembly).create(build, ground)
 		mech.Name = name
 		for _, part in mech:GetDescendants() do
@@ -100,9 +100,9 @@ return function(name, shut)
 		part.CFrame = tower * CFrame.new(0, height, -reach * rest[2]) * tower:Inverse() * rest[1]
 	end
 	for part, rest in arms do
-		local s = part:GetAttribute("Service")
+		local s = part:GetAttribute("Side")
 		local x = if half then math.min(292, half + 54) else 292
-		part.CFrame = ground * CFrame.new(s * (x - 292), 0, if half then 6 else 0) * rest
+		part.CFrame = ground * CFrame.new(s * (x - 292), 0, 0) * rest
 	end
 	-- Pilots of 5 studs: on the platform, at the rig and at the desk.
 	local ok, problem = pcall(function()
