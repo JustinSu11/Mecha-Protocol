@@ -1,9 +1,12 @@
 --!strict
 -- The screen over the hangar while the lifts load (docs/screens/ten): the arena's name, a tip, who goes into the match
--- and the steps of getting there. It covers everything, Roblox's top bar too, and can't stay: see Loading.
+-- and the steps of getting there. It also covers a move to another server and back, where a copy of it is what Roblox
+-- shows (src/first puts that up on the other side). It covers everything, Roblox's top bar too, and can't stay: see
+-- Loading.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Levels = require(Shared:WaitForChild("Levels"))
 local Loading = require(Shared:WaitForChild("Loading"))
@@ -223,6 +226,9 @@ function LoadingScreen.start()
 
 	-- How many bots would come, as the break last said.
 	local bots = 0
+	-- Where the screen takes the player, and whether that is another server.
+	local way: Loading.Way = "Match"
+	local isMoving = false
 
 	local function going(): { Pilot }
 		local mates: { [string]: boolean } = {}
@@ -237,6 +243,9 @@ function LoadingScreen.start()
 			local isIn = other == player
 				or (mech ~= nil and mech:GetAttribute("InMatch") == true)
 				or other:GetAttribute("Riding") == true
+				or other:GetAttribute("Arriving") == true
+				-- The squad moves to a match together.
+				or (mates[other.DisplayName] == true and other:GetAttribute("Moving") == "Match")
 			if isIn then
 				local xp = other:GetAttribute("XP")
 				local title = other:GetAttribute("Title")
@@ -262,7 +271,8 @@ function LoadingScreen.start()
 	local function drawList(force: boolean)
 		local pilots = going()
 		local screen = TvScale.size(content)
-		local parts: { string } = { tostring(bots), tostring(screen), tostring(TvScale.size(low).Y) }
+		local shownBots = if isMoving then 0 else bots
+		local parts: { string } = { way, tostring(shownBots), tostring(screen), tostring(TvScale.size(low).Y) }
 		for _, pilot in pilots do
 			table.insert(parts, `{pilot.name}/{pilot.level}/{pilot.title}/{pilot.isMine}`)
 		end
@@ -275,6 +285,11 @@ function LoadingScreen.start()
 			row:Destroy()
 		end
 		table.clear(rows)
+		-- The way back has no list, and no steps.
+		panel.Visible, bars.Visible = way == "Match", way == "Match"
+		if way == "Hangar" then
+			return
+		end
 		local squad: { Pilot } = {}
 		local others: { Pilot } = {}
 		for _, pilot in pilots do
@@ -289,7 +304,7 @@ function LoadingScreen.start()
 		local room = screen.Y - TOP - BOTTOM - below - GAP - 2 * PANEL_PAD
 		room -= 2 * heading + 2 * PANEL_GAP + #squad * (BADGE + ROW_GAP) + Ui.text(REST_TEXT) + PANEL_GAP + 12
 		local shown = Loading.fits(room, BADGE + ROW_GAP, #others)
-		local rest = Loading.rest(#others - shown, bots)
+		local rest = Loading.rest(#others - shown, shownBots)
 		others = table.move(others, 1, shown, 1, {})
 		group(1, "Your squad", squad)
 		if #others > 0 then
@@ -308,26 +323,39 @@ function LoadingScreen.start()
 		end
 	end
 
-	-- Puts the arena's words and picture on, and a new tip.
-	local function write()
+	local tipText = ""
+	local function writeTip()
+		local heavy = `<font face="Oswald" weight="600" size="{Ui.text(pick(16, 12))}">TIP</font>`
+		tip.Text = `{heavy}   {UiText.escape(tipText)}`
+	end
+
+	-- Puts the words and the picture of where it goes on. The arena is only known on the server that has it.
+	local written = ""
+	local function write(force: boolean)
 		local arena = yard:FindFirstChild("Arena")
 		local id = arena and arena:GetAttribute("Map")
-		local map = if type(id) == "string" then Maps.get(id) else nil
+		local isHere = way == "Match" and not isMoving
+		local map = if isHere and type(id) == "string" then Maps.get(id) else nil
+		-- Right after joining, the screen has no size yet.
+		local room = TvScale.size(content).X - 2 * SIDE
+		local key = `{way} {if map then map.id else ""} {room}`
+		if key == written and not force then
+			return
+		end
+		written = key
 		local image = if map then UiImages.icon(`Arena{map.id}`) else nil
 		picture.Visible, picture.Image = image ~= nil, image or ""
 		art.Visible = image == nil
-		local title = string.upper(Loading.title(if map then map.name else nil))
-		local room = TvScale.size(content).X - 2 * SIDE
+		local heading = if way == "Hangar" then Loading.HOME else Loading.title(if map then map.name else nil)
+		local title = string.upper(heading)
 		local size = Ui.text(NAME_TEXT)
 		local wide = Ui.textWidth(title, Ui.fonts.title, size)
-		if wide and wide > room then
+		if wide and room > 0 and wide > room then
 			size = math.floor(size * room / wide)
 		end
 		name.Text, name.TextSize = title, size
 		name.Size = UDim2.new(1, 0, 0, math.ceil(size * 1.15))
 		nameRow.Size = UDim2.new(1, 0, 0, math.ceil(size * 1.15) + NAME_GAP - GAP)
-		local heavy = `<font face="Oswald" weight="600" size="{Ui.text(pick(16, 12))}">TIP</font>`
-		tip.Text = `{heavy}   {UiText.escape(Loading.tip(math.random()))}`
 		for at, step in Loading.steps(if map then map.name else nil) do
 			steps[at].Text = step
 		end
@@ -348,7 +376,8 @@ function LoadingScreen.start()
 			goneAt = nil
 			fade(0)
 			glass.Enabled = true
-			write()
+			writeTip()
+			write(true)
 			drawList(true)
 		else
 			goneAt = os.clock()
@@ -356,12 +385,48 @@ function LoadingScreen.start()
 		HangarMenu.cover(isShown)
 	end
 
+	-- The screen as one ScreenGui that needs nothing outside itself, which Roblox shows while it moves the player.
+	local function travelling(since: number): ScreenGui
+		local copy = glass:Clone()
+		copy.Name = Loading.SCREEN
+		-- On the other side it stays over ours until ours has laid itself out.
+		copy.DisplayOrder = ORDER + 2
+		copy:SetAttribute("Way", way)
+		copy:SetAttribute("Since", since)
+		copy:SetAttribute("Tip", tipText)
+		-- The words stay as far from the edges as they are now.
+		local corner = TvScale.at(content.AbsolutePosition - glass.AbsolutePosition)
+		local far = TvScale.size(glass) - TvScale.size(content) - corner
+		local safe = frame(copy)
+		safe.ZIndex = 2
+		safe.Position = UDim2.fromOffset(corner.X, corner.Y)
+		safe.Size = UDim2.new(1, -corner.X - far.X, 1, -corner.Y - far.Y)
+		for _, child in content:GetChildren() do
+			if not child:IsA("UIScale") then
+				child:Clone().Parent = safe
+			end
+		end
+		return copy
+	end
+
 	glass.Parent = playerGui
 	content.Parent = playerGui
 
-	local memo = Loading.new()
+	-- What came along with a player who was moved here.
+	local arrival = playerGui:FindFirstChild(Loading.SCREEN)
+	local since = arrival and arrival:GetAttribute("Since")
+	local carried = arrival and arrival:GetAttribute("Tip")
+	local arrived =
+		Loading.arrived(TeleportService:GetLocalPlayerTeleportData(), arrival and arrival:GetAttribute("Way"))
+	local memo = Loading.new(arrived, if type(since) == "number" then os.time() - since else 0)
 	local isUp = false
 	local lookAt = 0
+	local function dropArrival()
+		local came = playerGui:FindFirstChild(Loading.SCREEN)
+		if came then
+			came:Destroy()
+		end
+	end
 	RunService.PreRender:Connect(function()
 		local now = os.clock()
 		if state:GetAttribute("Phase") == "Break" then
@@ -369,19 +434,41 @@ function LoadingScreen.start()
 			bots = if type(said) == "number" then said else 0
 		end
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
-		local isWanted = Loading.shows(
-			memo,
-			mech ~= nil and mech:GetAttribute("InMatch") == true,
-			yard:GetAttribute("LiftState"),
-			now
-		)
-		if isWanted ~= isUp then
-			isUp = isWanted
-			lookAt = now
+		local character = player.Character
+		local isLoaded = player:GetAttribute("XP") ~= nil
+		local hasBody = character ~= nil and character:FindFirstChild("HumanoidRootPart") ~= nil
+		local wanted = Loading.shows(memo, {
+			isInMatch = mech ~= nil and mech:GetAttribute("InMatch") == true,
+			lift = Loading.lift(player:GetAttribute("Lift"), yard:GetAttribute("LiftState")),
+			moving = player:GetAttribute("Moving"),
+			arriving = player:GetAttribute("Arriving") == true,
+			isLoaded = isLoaded,
+			isReady = isLoaded and hasBody and game:IsLoaded(),
+		}, now)
+		way, isMoving = wanted or way, memo.moving ~= nil
+		if (wanted ~= nil) ~= isUp then
+			isUp = wanted ~= nil
+			lookAt = now + LOOK_EVERY
+			-- The same tip as on the screen that came along, so it looks like one screen all the way.
+			tipText = if type(carried) == "string" then carried else Loading.tip(math.random())
+			carried = nil
 			show(isUp)
 		elseif isUp and now >= lookAt then
 			lookAt = now + LOOK_EVERY
+			-- Set again and again until the move, so a second try has it too. Before anything is drawn anew: the copy
+			-- can't lay itself out, so it takes what has had the time to.
+			if isMoving then
+				local copy = travelling(os.time() - math.floor(now - (memo.since or now)))
+				-- Roblox's docs take a ScreenGui here. Its type definitions say GuiObject, which a ScreenGui isn't.
+				TeleportService:SetTeleportGui((copy :: Instance) :: GuiObject)
+			end
+			write(false)
 			drawList(false)
+			-- Ours has had the time to lay itself out, so it takes over from the one that came along.
+			dropArrival()
+		end
+		if not isUp then
+			dropArrival()
 		end
 		if goneAt then
 			local gone = math.min((now - goneAt) / FADE, 1)
