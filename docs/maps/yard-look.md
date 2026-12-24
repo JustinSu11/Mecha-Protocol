@@ -37,4 +37,6 @@ In the picture the screens show a painted fight and sample text. In the game the
 
 ## Numbers
 
-The yard has 814 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. Nobody has seen it in Studio yet, and its frame rate is **not measured yet**.
+The yard has 814 pieces and about 545,000 triangles in 40 different meshes, the largest with under 5,000. It stood in Studio for the first time on 2026-12-24, in a local copy and not in Play. Its frame rate is **not measured yet**.
+
+At graphics level 1 the yard is nearly empty: from its middle neither the gates nor the stage are drawn, and only the ground close by is. At level 3 a mech right outside its gate sees all of its side, but not the far one (tried the same day). Larger meshes don't help here as they do in the bays, because the yard is 6,400 studs wide and a mesh can have 2,048.

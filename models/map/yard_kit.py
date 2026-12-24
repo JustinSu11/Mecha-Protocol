@@ -20,7 +20,8 @@ YARD = RING + DOCK  # from the middle of the yard to the gates
 FRONT = YARD * TURN  # half of the width of a bay there
 TOP = 470  # the highest edge of a front
 CAP = 452.5  # right over the plain roof of the bays
-CONCRETE, WORN, ASPHALT, PLAZA = "#cfc9bd", "#c2bcb0", "#5f676d", "#a3a8aa"
+# Picked in Studio: under its sun, concrete as pale as in a render is almost white and hides the painted lines.
+CONCRETE, WORN, ASPHALT, PLAZA = "#8a857c", "#827d74", "#43494e", "#70757a"
 ROAD = tuple(map(float, re.search(r"^Plan\.ROAD, Plan\.ROAD_END = (\d+), (\d+)$", PLAN, re.M).groups()))
 # The stage: how far it is from the middle to each of its eight sides, and how high its deck is.
 STAGE, DECK = map(float, re.search(r"^Plan\.STAGE, Plan\.STAGE_HIGH = (\d+), (\d+)$", PLAN, re.M).groups())
@@ -96,10 +97,11 @@ def gate_front():
             m.plate(s * (half + 20.5) - 5, 62 + k * 52, 10, 38, 44, 1.6, face="cool", bevel=0.4)
             if k:
                 m.block((s * (half + 21), 55 + k * 52, 40), (34, 9, 12), "plain orange", 1.2)
-        m.block((s * (half + 26), 27, 28), (62, 54, 60), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 5)
+        m.block((s * (half + 26), 27, 28), (62, 54, 60), "plain orange", 5)
         m.plate(s * (half + 26) - 26, 6, 52, 13, 58, 1, face="hazard", bevel=0.3)
-        for y in (30, 38):
-            m.plate(s * (half + 26) - 16, y, 32, 5, 58, 1, face="dark", bevel=0.3)
+        m.slab((s * (half + 26), 34, 58), (1, 0, 0), (0, 1, 0), 48, 18, 1, side="plain orange", bevel=0.3, cell=ORANGE[3])
+        for t in (-1, 1):
+            m.slab((s * (half + 26) + t * 31, 27, 28), (0, 0, -t), (0, 1, 0), 48, 24, 1, side="plain orange", bevel=0.3, cell=ORANGE[1])
         # The armor beside it, up to the pier.
         x0, w = (half + 44, far - half - 44) if s > 0 else (-far, far - half - 44)
         m.plate(x0, 0, w, 440, 0, 1.6, face="plain graphite", bevel=0.1)
@@ -363,7 +365,7 @@ def stage_deck():
         x = (k - 2) * w / 5
         m.block((x, 30, STAGE - 2), (w / 5 - 16, 24, 12), {"front": "vent" if k % 2 else "white", "all": "plain graphite"}, 1.6)
     for s in (-1, 1):
-        m.block((s * w / 2, 31, STAGE - 4), (26, 62, 44), {"front": "orange", "all": "plain orange"}, 4)
+        m.block((s * w / 2, 31, STAGE - 4), (26, 62, 44), "plain orange", 4)
         m.plate(s * w / 2 - 4, 14, 8, 42, STAGE + 18, 1.4, face="cool", bevel=0.4)
     railing(m, -w / 2 + 14, w / 2 - 14, DECK, STAGE - 5, 6, 12)
     # The deck, a wedge to the middle: bands of plates.
@@ -401,14 +403,15 @@ def screen_wall():
     z = w / 2 + 6
     side = w / 2 + 34
     for s in (-1, 1):
-        m.block((0, y + s * (h / 2 + 13), z), (w + 40, 26, 40), {"front": "graphite", "bottom": "warm" if s > 0 else "plain graphite", "all": "plain graphite"}, 4)
+        m.block((0, y + s * (h / 2 + 13), z), (w + 40, 26, 40), {"front": "graphite", "bottom": "warm" if s > 0 else "plain graphite", "all": "plain graphite"}, 4, lamps="middle")
         m.block((s * (w / 2 + 12), y, z), (24, h + 52, 44), {"front": "white", "left": "white", "right": "white", "all": "plain white"}, 5)
         m.block((s * (w / 2 + 12), y, z + 22), (7, h - 30, 4), "cool", 0.8)
         for t in (-1, 1):
-            m.block((s * (w / 2 + 8), y + t * (h / 2 + 8), z + 6), (54, 50, 46), {"front": "orange", "left": "orange", "right": "orange", "all": "plain orange"}, 8)
+            m.block((s * (w / 2 + 8), y + t * (h / 2 + 8), z + 6), (54, 50, 46), "plain orange", 8)
+            m.slab((s * (w / 2 + 8), y + t * (h / 2 + 8), z + 29), (1, 0, 0), (0, 1, 0), 42, 21, 1, side="plain orange", bevel=0.3, cell=ORANGE[1])
             m.drum((s * (w / 2 + 8), y + t * (h / 2 + 8), z + 29), (s * (w / 2 + 8), y + t * (h / 2 + 8), z + 33), 9, "steel", 20, "plain graphite")
     # The strip below, tilted down to the pilots on the ground.
-    m.block((0, y - h / 2 - 52, z - 12), (w - 40, 44, 26), {"all": "plain graphite", "bottom": "warm"}, 4)
+    m.block((0, y - h / 2 - 52, z - 12), (w - 40, 44, 26), {"all": "plain graphite", "bottom": "warm"}, 4, lamps="middle")
     for s in (-1, 1):
         m.block((s * (w / 2 - 14), y - h / 2 - 44, z - 14), (24, 70, 34), "plain orange", 4)
     # The crown.
@@ -567,7 +570,8 @@ def layout():
     group = {"first": 3, "every": 4, "seam": True}
     at("TargetRound", 0, 0, 1400, **group, shadow=True)
     at("TargetSpot", -180, 0, 1430, **group)
-    at("MarkPractice", -180, MARK, 1560, 180, **group, flat=True)
+    # Read by a mech that comes out of its bay.
+    at("MarkPractice", -180, MARK, 1560, 0, **group, flat=True)
     at("CoverBlock", 190, 0, 1470, math.degrees(0.2), **group, shadow=True)
     at("CoverWall", -330, 0, 1500, math.degrees(-0.3), **group, shadow=True)
     # Between the group and the road.

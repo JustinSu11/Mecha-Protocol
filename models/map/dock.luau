@@ -291,7 +291,8 @@ return function(dock, meshes, ids, plan, options)
 		local big = size.X > 30
 		gui.PixelsPerStud = if big then 100 / 80 else 40
 		gui.LightInfluence = 0
-		gui.MaxDistance = 1500
+		-- The bay's number can be read from anywhere in the yard.
+		gui.MaxDistance = if big then 0 else 1500
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
