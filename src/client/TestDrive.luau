@@ -27,12 +27,21 @@ local function ask(remote: Instance?, argument: boolean | string): (boolean, str
 	return worked == true, if type(problem) == "string" then problem else nil
 end
 
+-- Whether a press of TEST still waits for the server.
+local starting = false
+
 -- Saves the open build and drives it in the yard. The builder says why if it can't, and stays open.
 function TestDrive.start()
+	-- A second press would only be told to wait, with an error sound, as the first one drives out.
+	if starting then
+		return
+	end
+	starting = true
 	local left = Builder.leaveFor(function(): string?
 		local worked, problem = ask(ReplicatedStorage:WaitForChild("TestDrive", 10), true)
 		return if worked then nil else problem or UNREACHED
 	end)
+	starting = false
 	if left then
 		visit = left
 	end
