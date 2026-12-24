@@ -29,7 +29,7 @@ An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, 
 
 **Compared again on 2026-12-22,** after Justin said that parts lost detail on the way into the game: the torn edges of the pages with their thin cyan line, the fine writing, the brass on the spine and the runes under the pad were missing. They are back.
 
-**On top of a mech or underneath** it stands on its edge, like any part that joins with its side.
+**On top of a mech or underneath** it lies flat like every hover pad, so underneath the mech hides the book.
 
 **Checked by machine:** `lune run models`, the build script for the size, and `tests/spellbook.luau`.
 

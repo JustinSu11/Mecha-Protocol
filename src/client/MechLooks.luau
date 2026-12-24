@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BodyParts = require(Shared:WaitForChild("BodyParts"))
 local Detail = require(Shared:WaitForChild("Detail"))
 local Drawing = require(Shared:WaitForChild("Drawing"))
 local Looks = require(Shared:WaitForChild("Looks"))
@@ -134,9 +135,16 @@ type Body = {
 	parts: { { block: BasePart, skin: Model, cell: MechLayout.Cell } },
 }
 
--- A block's place counted from the middle of the mech, on the grid: with every step the body bounces a bit.
-local function onGrid(origin: CFrame, block: BasePart): CFrame
-	local now = origin:ToObjectSpace(block.CFrame)
+-- Where the middle of a mech is now, and the middle of its body, which Walk bounces with every step. At rest both are the same.
+type Middle = { root: CFrame, body: CFrame }
+local function middleOf(root: BasePart): Middle
+	local body = root:FindFirstChild("Body")
+	return { root = root.CFrame, body = if body and body:IsA("BasePart") then body.CFrame else root.CFrame }
+end
+
+-- A block's place on the grid while the mech is at rest, counted from its middle.
+local function onGrid(middle: Middle, block: BasePart): CFrame
+	local now = (if BodyParts.bounces(block) then middle.body else middle.root):ToObjectSpace(block.CFrame)
 	local half = CELL / 2
 	local x, y, z = now.X, now.Y, now.Z
 	local right, up = now.RightVector, now.UpVector
@@ -150,13 +158,13 @@ local function onGrid(origin: CFrame, block: BasePart): CFrame
 	)
 end
 
-local function read(mech: Instance, origin: CFrame): Body
+local function read(mech: Instance, middle: Middle): Body
 	local body: Body = { cubes = {}, slopes = {}, taken = {}, blocks = {}, parts = {} }
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") or not Parts.list[block.Name] then
 			continue
 		end
-		local at = onGrid(origin, block)
+		local at = onGrid(middle, block)
 		local size = at:VectorToWorldSpace(block.Size)
 		local shape = if Parts.block[block.Name] then Parts.shape[block.Name] else nil
 		local cells = Looks.cellsIn(
@@ -258,8 +266,8 @@ function MechLooks.along(from: Vector3, to: Vector3): CFrame
 	return if way.Magnitude < 0.01 then CFrame.new(from) else CFrame.lookAlong((from + to) / 2, way, up)
 end
 
--- The edges of the guns, legs and other parts. `origin` is the middle of the mech.
-local function partItems(body: Body, origin: CFrame, isFull: boolean): { Item }
+-- The edges of the guns, legs and other parts.
+local function partItems(body: Body, middle: Middle, isFull: boolean): { Item }
 	local items: { Item } = {}
 	local most = if isFull then Drawing.MOST_PARTS else Drawing.MOST_PARTS_LIGHT
 	for _, part in body.parts do
@@ -276,7 +284,7 @@ local function partItems(body: Body, origin: CFrame, isFull: boolean): { Item }
 				key = `{line.mesh} {index} {MechLayout.cellKey(part.cell)}`,
 				piece = "Thin",
 				cell = part.cell,
-				at = origin:ToObjectSpace(mesh.CFrame) * onAt,
+				at = middle.body:ToObjectSpace(mesh.CFrame) * onAt,
 				scale = Vector3.new(1, 1, (to - from).Magnitude / CELL),
 				on = mesh,
 				onAt = onAt,
@@ -287,24 +295,23 @@ local function partItems(body: Body, origin: CFrame, isFull: boolean): { Item }
 end
 
 -- The lines of Blueprint, and the measurements if the mech is close by.
-local function drawingItems(body: Body, origin: CFrame, isFull: boolean): { Item }
+local function drawingItems(body: Body, middle: Middle, isFull: boolean): { Item }
 	local items: { Item } = {}
 	for _, line in Drawing.lines(body.cubes, body.slopes, if isFull then Drawing.MOST else Drawing.MOST_LIGHT) do
 		table.insert(items, lineItem(line))
 	end
 	for _, slope in body.slopes do
-		local middle = toVector(MechLayout.cellMiddle(slope.cell))
 		local out = toVector(MechLayout.faceOut(slope.face))
 		local up, normal = (Vector3.yAxis - out).Unit, (Vector3.yAxis + out).Unit
 		table.insert(items, {
 			key = `Slant {slope.face} {MechLayout.cellKey(slope.cell)}`,
 			piece = "Slant",
 			cell = slope.cell,
-			at = CFrame.fromMatrix(middle + normal * OFF, up:Cross(normal), up),
+			at = CFrame.fromMatrix(toVector(MechLayout.cellMiddle(slope.cell)) + normal * OFF, up:Cross(normal), up),
 			scale = Vector3.one,
 		})
 	end
-	table.move(partItems(body, origin, isFull), 1, Drawing.MOST_PARTS, #items + 1, items)
+	table.move(partItems(body, middle, isFull), 1, Drawing.MOST_PARTS, #items + 1, items)
 	if not isFull then
 		return items
 	end
@@ -325,8 +332,8 @@ local function drawingItems(body: Body, origin: CFrame, isFull: boolean): { Item
 	return items
 end
 
-local function itemsOf(id: string, body: Body, origin: CFrame, isFull: boolean): { Item }
-	return if id == "Blueprint" then drawingItems(body, origin, isFull) else plantItems(body, isFull)
+local function itemsOf(id: string, body: Body, middle: Middle, isFull: boolean): { Item }
+	return if id == "Blueprint" then drawingItems(body, middle, isFull) else plantItems(body, isFull)
 end
 
 -- What a piece hangs on.
@@ -335,7 +342,7 @@ local function holderOf(body: Body, item: Item): BasePart?
 end
 
 -- Holds a piece on its block, or returns nothing if the piece isn't there.
-local function hang(body: Body, origin: CFrame, item: Item, templates: Instance, isFull: boolean): BasePart?
+local function hang(body: Body, middle: Middle, item: Item, templates: Instance, isFull: boolean): BasePart?
 	local template = templates:FindFirstChild(item.piece)
 	if not template or not template:IsA("BasePart") then
 		return nil
@@ -343,7 +350,7 @@ local function hang(body: Body, origin: CFrame, item: Item, templates: Instance,
 	local block = body.blocks[MechLayout.cellKey(item.cell)]
 	local part = if item.on and item.onAt
 		then join(template, item.on, item.onAt, item.scale)
-		else join(template, block, onGrid(origin, block):Inverse() * item.at, item.scale)
+		else join(template, block, onGrid(middle, block):Inverse() * item.at, item.scale)
 	-- Light throws no shadow.
 	part.CastShadow = isFull and template.Material ~= Enum.Material.Neon
 	return part
@@ -377,7 +384,7 @@ local function removeBands(bands: { Band })
 end
 
 -- One band of light for each wall. They stay off until the light gets there.
-local function addBands(body: Body, origin: CFrame, templates: Instance): { Band }
+local function addBands(body: Body, middle: Middle, templates: Instance): { Band }
 	local template = templates:FindFirstChild("Band")
 	local bands: { Band } = {}
 	if not template or not template:IsA("Beam") then
@@ -388,7 +395,7 @@ local function addBands(body: Body, origin: CFrame, templates: Instance): { Band
 		local low, high, along = toVector(wall.low), toVector(wall.high), toVector(wall.right)
 		local up = (high - low).Unit
 		local turn = CFrame.fromMatrix(along:Cross(up) * OFF, along, up)
-		local home = onGrid(origin, block):Inverse()
+		local home = onGrid(middle, block):Inverse()
 		local beam, bottom, top = template:Clone(), Instance.new("Attachment"), Instance.new("Attachment")
 		beam.Name, bottom.Name, top.Name = "BlueprintBand", "BlueprintBottom", "BlueprintTop"
 		beam.Attachment0, beam.Attachment1 = bottom, top
@@ -509,9 +516,10 @@ local wholes: { [Model]: Whole } = setmetatable({}, { __mode = "k" }) :: any
 -- Makes the pieces on a mech match what is left of it. Those that can stay aren't touched.
 local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Instance)
 	local isFull, id = now.strength == "Full", templates.Name
-	local body = read(mech, root.CFrame)
+	local middle = middleOf(root)
+	local body = read(mech, middle)
 	local wanted: { [string]: Item } = {}
-	local items = itemsOf(id, body, root.CFrame, isFull)
+	local items = itemsOf(id, body, middle, isFull)
 	for _, item in items do
 		wanted[item.key] = item
 	end
@@ -520,7 +528,7 @@ local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Insta
 		addGrid(body, templates)
 		removeBands(now.bands)
 		removeGlows(now.glows)
-		now.bands = if isFull then addBands(body, root.CFrame, templates) else {}
+		now.bands = if isFull then addBands(body, middle, templates) else {}
 		now.glows = if isFull then addGlows(items) else {}
 	end
 	for key, part in table.clone(now.parts) do
@@ -531,7 +539,7 @@ local function dressUp(mech: Model, root: BasePart, now: Shown, templates: Insta
 		end
 	end
 	for key, item in wanted do
-		local part = if now.parts[key] then nil else hang(body, root.CFrame, item, templates, isFull)
+		local part = if now.parts[key] then nil else hang(body, middle, item, templates, isFull)
 		if part then
 			now.parts[key] = part
 			if item.piece == "Line" or item.piece == "Thin" then
@@ -582,17 +590,19 @@ function MechLooks.drawing(mech: Model): ({ Item }, CFrame)
 	if not root then
 		return {}, CFrame.identity
 	end
-	local items = if whole then whole.items else itemsOf("Blueprint", read(mech, root.CFrame), root.CFrame, true)
+	local middle = middleOf(root)
+	local items = if whole then whole.items else itemsOf("Blueprint", read(mech, middle), middle, true)
 	return items, root.CFrame
 end
 
 -- Dresses a mech that stands still in a window of the shop, and returns what it put on. The blocks are the children of
 -- `mech`, counted from the middle of the world.
 function MechLooks.dress(mech: Instance, templates: Instance, isFull: boolean): { Item }
-	local body = read(mech, CFrame.identity)
-	local items = itemsOf(templates.Name, body, CFrame.identity, isFull)
+	local middle: Middle = { root = CFrame.identity, body = CFrame.identity }
+	local body = read(mech, middle)
+	local items = itemsOf(templates.Name, body, middle, isFull)
 	for _, item in items do
-		local part = hang(body, CFrame.identity, item, templates, isFull)
+		local part = hang(body, middle, item, templates, isFull)
 		if part then
 			part.Anchored = true
 			part.Color = if item.piece == "Line" or item.piece == "Thin" then INK else part.Color

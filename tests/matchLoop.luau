@@ -1,0 +1,378 @@
+-- Runs the real match loop with the real clock, ready check, pay and scores. Roblox and the world are stand-ins.
+-- One broken player or mech must never stop the others, or the next match.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+
+-- What breaks: a step, and the name of the one player it breaks for, or `true` for everyone.
+local broken: { [string]: string | boolean } = {}
+local players: { any } = {}
+local mechs: { [any]: any } = {}
+local paid: { [any]: number } = {}
+local bays: { [any]: boolean } = {}
+local warnings: { string } = {}
+local launches = 0
+local published: any = nil
+
+local function breaks(step: string, player: any?)
+	local who = broken[step]
+	if who == true or (player and who == player.DisplayName) then
+		error(`broken {step}`)
+	end
+end
+
+local function object(extra: any?): any
+	local values: { [string]: any } = {}
+	local value = extra or {}
+	value.SetAttribute = function(_, key, new)
+		values[key] = new
+	end
+	value.GetAttribute = function(_, key)
+		return values[key]
+	end
+	return value
+end
+
+local function noop() end
+local modules: any = {}
+local services = {
+	ReplicatedStorage = {
+		Shared = {
+			Achievements = require("../src/shared/Achievements"),
+			Brackets = require("../src/shared/Brackets"),
+			BuildRules = {},
+			FriendBonus = require("../src/shared/FriendBonus"),
+			Levels = require("../src/shared/Levels"),
+			Rewards = require("../src/shared/Rewards"),
+			Scoreboard = require("../src/shared/Scoreboard"),
+		},
+	},
+	Players = {
+		GetPlayers = function()
+			return table.clone(players)
+		end,
+		PlayerRemoving = { Connect = noop },
+	},
+}
+local environment = {
+	game = {
+		GetService = function(_, name)
+			return services[name]
+		end,
+	},
+	workspace = object(),
+	script = { Parent = modules },
+	require = function(module)
+		return module
+	end,
+	warn = function(message)
+		table.insert(warnings, message)
+	end,
+	task = {
+		wait = function(seconds)
+			coroutine.yield()
+			return seconds
+		end,
+		spawn = function(run, ...)
+			assert(coroutine.resume(coroutine.create(run), ...))
+		end,
+	},
+	Instance = {
+		new = function()
+			published = object()
+			return published
+		end,
+	},
+}
+local function load(name: string): any
+	return luau.load(fs.readFile(`src/server/{name}.luau`), { environment = environment })()
+end
+
+modules.ArenaLaunch = {
+	isAboard = function(airlock, mech)
+		return mech.at == airlock
+	end,
+	isAtDoor = function()
+		return false
+	end,
+	isSearching = function()
+		return false
+	end,
+	launch = function()
+		launches += 1
+	end,
+}
+modules.ArenaRotation = {
+	prepareBreak = function()
+		breaks("arena")
+	end,
+}
+modules.BotSquads = {
+	list = function()
+		return {}
+	end,
+	board = function()
+		breaks("bots")
+		return {}
+	end,
+	gather = noop,
+	arrived = function()
+		return 0
+	end,
+	start = noop,
+	clear = noop,
+	remove = noop,
+}
+modules.Docks = {
+	piloted = function(player)
+		local mech = mechs[player]
+		return if mech and mech.Parent then mech else nil
+	end,
+	homeOf = function()
+		return nil
+	end,
+	dock = function(player)
+		breaks("dock", player)
+		mechs[player] = nil
+		bays[player] = true
+	end,
+	handOver = function(player)
+		breaks("handOver", player)
+	end,
+	bringHome = noop,
+	refreshSquad = noop,
+}
+modules.Funnels = setmetatable({}, {
+	__index = function()
+		return noop
+	end,
+})
+modules.MechHealth = { newFight = noop }
+modules.MoveGuard = { pause = noop }
+modules.Scavenging = {
+	held = function()
+		return 0
+	end,
+	begin = noop,
+	finish = noop,
+}
+modules.ClanHall = { addScore = noop }
+modules.Showcase = { record = noop }
+modules.ServerBoosts = {
+	apply = function(payout)
+		return payout
+	end,
+}
+modules.FriendsHere = {
+	count = function()
+		return 0
+	end,
+}
+modules.PlayerData = {
+	get = function()
+		return { xp = 1000, feats = {}, builds = { {} }, selected = 1 }
+	end,
+	isVisiting = function()
+		return false
+	end,
+	earn = function(player, scrap)
+		breaks("earn", player)
+		paid[player] = (paid[player] or 0) + scrap
+	end,
+	useOvertime = function()
+		return 0
+	end,
+	recordFeats = function()
+		return {}
+	end,
+	recordContracts = function()
+		return {}
+	end,
+	recordMatchRewards = function()
+		return {}
+	end,
+	countDay = function()
+		return ""
+	end,
+	finishFirstMatch = function()
+		return {}
+	end,
+	finishFight = function()
+		return {}
+	end,
+}
+modules.Squads = {
+	of = function(player)
+		return player.UserId
+	end,
+	count = function()
+		return #players
+	end,
+	mates = function(player)
+		breaks("mates", player)
+		return ""
+	end,
+	regroup = function()
+		return {}
+	end,
+}
+modules.BotPlan = load("BotPlan")
+modules.ReadyCheck = load("ReadyCheck")
+modules.Standings = load("Standings")
+modules.MatchClock = load("MatchClock")
+modules.Fights = load("Fights")
+modules.MatchPay = load("MatchPay")
+local Match = load("Match")
+
+local airlocks = {}
+for index = 1, 4 do
+	airlocks[index] = object({
+		Name = `Airlock{index}`,
+		IsA = function()
+			return true
+		end,
+	})
+end
+local folder = {
+	GetChildren = function()
+		return airlocks
+	end,
+}
+local ring = {
+	FindFirstChild = function()
+		return folder
+	end,
+}
+local yard = object({
+	FindFirstChild = function()
+		return ring
+	end,
+})
+
+for index, name in { "Ada", "Bea", "Cal" } do
+	players[index] = object({ UserId = index, DisplayName = name, Parent = true })
+end
+local ada, bea, cal = players[1], players[2], players[3]
+
+local server = coroutine.create(function()
+	Match.run(yard, 2, 1)
+end)
+-- One update of the server, a quarter of a second.
+local function tick()
+	local ok, problem = coroutine.resume(server)
+	assert(ok and coroutine.status(server) == "suspended", `The match loop stopped for good: {problem}`)
+end
+local function runUntil(phase: string)
+	for _ = 1, 4000 do
+		tick()
+		if published:GetAttribute("Phase") == phase then
+			return
+		end
+	end
+	error(`The match never reached {phase}, it is stuck in {published:GetAttribute("Phase")}`)
+end
+
+-- Everyone drives into an airlock of their own and launches.
+local function launch()
+	table.clear(paid)
+	table.clear(bays)
+	table.clear(warnings)
+	for index, player in players do
+		local mech = object({ Parent = true, at = airlocks[index] })
+		mech:SetAttribute("Power", 2000)
+		mechs[player] = mech
+	end
+	Match.command("skip")
+	runUntil("Launch")
+end
+
+-- A fight in which everyone deals damage, so everyone has pay coming.
+local function fight()
+	runUntil("Fight")
+	for _, player in players do
+		local mech = mechs[player]
+		if mech then
+			modules.Fights.record(mech, object(), 500, "Shot", 2000)
+		end
+	end
+end
+
+local function warned(text: string)
+	local all = table.concat(warnings, "\n")
+	assert(string.find(all, text, 1, true), `The log doesn't say {text}: {all}`)
+	assert(string.find(all, "stack traceback", 1, true) or string.find(all, "matchLoop", 1, true), "No traceback")
+end
+
+tick()
+
+-- Paying one player fails when they are destroyed. The others are paid at the end, and the next match runs.
+broken = { earn = "Bea" }
+launch()
+fight()
+mechs[bea].Parent = nil
+tick()
+tick()
+warned("broken earn")
+Match.command("end")
+runUntil("End")
+assert(paid[ada] and paid[cal], "The others weren't paid")
+assert(bays[ada] and bays[cal], "The survivors are still in the arena")
+runUntil("Break")
+
+-- Paying one survivor fails at the end, whoever comes first.
+for _, name in { "Ada", "Bea", "Cal" } do
+	broken = { earn = name }
+	launch()
+	fight()
+	Match.command("end")
+	runUntil("End")
+	for _, player in players do
+		assert(player.DisplayName == name or paid[player], `{player.DisplayName} wasn't paid after {name}'s pay failed`)
+	end
+	runUntil("Break")
+end
+
+-- One mech can't be handed over at the start, or docked at the end. The others still fight and get home.
+for _, step in { "handOver", "dock" } do
+	broken = { [step] = "Bea" }
+	launch()
+	fight()
+	assert(mechs[ada]:GetAttribute("Armed") and mechs[cal]:GetAttribute("Armed"), `A broken {step} disarmed the others`)
+	Match.command("end")
+	runUntil("End")
+	assert(bays[ada] and bays[cal], `A broken {step} left others in the arena`)
+	warned(`broken {step}`)
+	runUntil("Break")
+end
+
+-- What the HUD shows about one player fails. The match goes on.
+broken = { mates = "Ada" }
+launch()
+fight()
+Match.command("end")
+runUntil("End")
+assert(cal:GetAttribute("Ready") == false, "The players after the broken one got no update")
+runUntil("Break")
+
+-- A launch that breaks halfway starts over and nobody stays locked in. So does a broken arena change.
+broken = { bots = true }
+launch()
+tick()
+runUntil("Break")
+assert(bays[ada] and bays[bea] and bays[cal], "A failed launch left someone behind")
+warned("broken bots")
+broken = { arena = true }
+launch()
+fight()
+Match.command("end")
+runUntil("Break")
+
+-- With everything fixed, the server still plays matches and pays everyone.
+broken = {}
+local before = launches
+launch()
+fight()
+Match.command("end")
+runUntil("End")
+assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
+
+print("ok: one broken player, mech or step never stops the match loop")
