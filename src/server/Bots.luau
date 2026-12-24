@@ -122,7 +122,7 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 		bot.press += 1
 	end
 	-- Bots switch to a kind of weapon that reaches, as a player would.
-	mech:SetAttribute("Weapon", WeaponPick.reaching(WeaponPick.ids(mech), distance))
+	mech:SetAttribute("Weapon", WeaponPick.reaching(WeaponPick.ids(mech), distance, WeaponPick.carried(mech)))
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
