@@ -1,0 +1,39 @@
+JOB8: does a flying mech still stick to a roof
+Code: tmp/next-all d90ba345, local copy. Starter mech plus one Junk Thruster under its middle (lift 27.6, speed 60).
+Distances and heights in studs, heights are of the mech's middle (61 on flat ground).
+
+1. PRACTICE ARENA, SPACE HELD ALL THE TIME (before: less than 4 studs in 12 s)
+W 6 s:           321 away, height 179 all the time
+W and boost 6 s: 420 away, height 179 all the time
+S 6 s:           322 away, height 179 all the time
+S and boost 3 s: 249 away, height 179 all the time
+
+2. HANGAR ROOF, SPACE HELD ALL THE TIME. It moves in every direction until something is in the way:
+W away from the arena, 6 s:   135 away in 3 s, then Canopy.ServiceCrane (bottom at y 169)
+S back, 6 s:                  116 away, not stopped
+W and boost, 6 s:             115 away in 4 s, then the same crane
+W along the walkway, 6 s:     126 away in 3 s, up from 152 to 189, then a Gantry rib (bottom at y 199)
+S back:                       75 away in 5 s, then stopped, only the roof found within 2 studs
+A, 3 s:                       54 away, then the inner wall
+D, 3 s:                       116 away, not stopped
+between two ribs, W and S:    72 and 113 away, then crane and inner wall
+
+3. SPACE LET GO UNDER THE ROOF
+4 s with nothing held: height 179 all the time, 0 moved
+sink key (left Shift): 179, 138, 78, 40 at 0, 1, 2, 3 s, on the ground after about 3 s, stands at 61 after letting go
+
+4. TAKE OFF, higher every 0.5 s
+hangar 1:           17 39 53 67 82 91 (roof tie), off the ground after 0.25 s
+hangar 2:           28 41 54 67 82 91 (roof tie), after 0.12 s
+hall to Practice08: 26 39 53 68 83 88 (roof), after 0.12 s
+airlock (144 high): 23 39 52 (its roof), after 0.27 s
+After the first jump that is 26 to 30 studs a second.
+
+5. MATCH WITH 6 BOTS (god mode on for the mech)
+under the arm of Crane3 (1050, 1450): W and Space, 319 away in 6 s, up from 272 to 398, open sky above
+inside the big wreck (2475, 375), height 290 under Spinal chassis.Severed hull, 5 to 6 s each with Space:
+  W 33, W and boost 32, S 24, A 51, D 38 away. It slides, then baffles and sockets of the wreck stop it on each side.
+  sink 1 s, then W at height 236: 52 away, then Starboard ribs.Tunnel rib and Armor core
+  Not tested: down to the ground and out along the tunnel.
+
+RED ERRORS: none. Warnings as before.
