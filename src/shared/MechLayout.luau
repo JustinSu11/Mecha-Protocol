@@ -546,54 +546,36 @@ function MechLayout.tidy(build: BuildRules.Build, old: boolean?): (BuildRules.Bu
 	return tidy, #build - #tidy
 end
 
--- Whether a part of the build is in one of the eight cells around the middle.
-local function aroundMiddle(build: BuildRules.Build): boolean
+-- A build whose middle is empty, moved by whole cells until it sits around the middle again. A mech turns around the
+-- middle, so one that grew away from its first blocks would otherwise swing around a point next to it.
+function MechLayout.center(build: BuildRules.Build): BuildRules.Build
 	local _, taken = MechLayout.cells(build)
 	for x = -1, 0 do
 		for y = -1, 0 do
 			for z = -1, 0 do
 				if taken[cellKey(vec(x, y, z))] then
-					return true
+					return build
 				end
 			end
 		end
 	end
-	return false
-end
-
-local function movedBy(build: BuildRules.Build, by: Vec): BuildRules.Build
+	local low, high = MechLayout.bounds(build, MechLayout.place(build))
+	local function cells(from: number, to: number): number
+		local middle = (from + to) / 2 / MechLayout.CELL
+		-- Half a cell off is as close as whole cells get. Moving it then would only move it back the next time.
+		return if math.abs(middle) < 0.5 + 1e-6 then 0 else -math.round(middle)
+	end
+	local by = vec(cells(low.x, high.x), cells(low.y, high.y), cells(low.z, high.z))
 	if by.x == 0 and by.y == 0 and by.z == 0 then
 		return build
 	end
-	local result: BuildRules.Build = {}
+	local moved: BuildRules.Build = {}
 	for index, placed in build do
 		local part = table.clone(placed)
 		part.cell = shifted(placed.cell :: Cell, by)
-		result[index] = part
+		moved[index] = part
 	end
-	return result
-end
-
--- A build whose middle is empty, moved by whole cells until it sits around the middle again. A mech turns around the
--- middle, so one that grew away from its first blocks would otherwise swing around a point next to it.
-function MechLayout.center(build: BuildRules.Build): BuildRules.Build
-	if aroundMiddle(build) then
-		return build
-	end
-	local low, high = MechLayout.bounds(build, MechLayout.place(build))
-	local x, y, z =
-		(low.x + high.x) / 2 / MechLayout.CELL,
-		(low.y + high.y) / 2 / MechLayout.CELL,
-		(low.z + high.z) / 2 / MechLayout.CELL
-	local result = movedBy(build, vec(-math.round(x), -math.round(y), -math.round(z)))
-	if aroundMiddle(result) then
-		return result
-	end
-	-- Still empty, so an axis that is exactly half a cell off would move back and forth on every read. It stays.
-	local function cells(off: number): number
-		return -math.sign(off) * math.ceil(math.abs(off) - 0.5)
-	end
-	return movedBy(build, vec(cells(x), cells(y), cells(z)))
+	return moved
 end
 
 -- The starter mech from before the grid. A player who still has it gets today's starter mech, built from the same
