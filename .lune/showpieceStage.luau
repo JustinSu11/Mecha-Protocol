@@ -65,6 +65,9 @@ local function thing(class: string): any
 	function methods.Emit(_, count)
 		self.emitted = (self.emitted or 0) + count
 	end
+	function methods.SetTextureOffset(object, offset)
+		object.offset = offset
+	end
 	function methods.ClearAllChildren()
 		table.clear(self.children)
 	end

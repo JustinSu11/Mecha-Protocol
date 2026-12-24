@@ -234,6 +234,9 @@ local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, hol
 		made.TextureMode = Enum.TextureMode.Wrap
 		made.TextureLength = 2 * math.pi * look.radius / look.streaks
 		made.TextureSpeed = look.turns * look.streaks
+		if look.phase then
+			made:SetTextureOffset(look.phase)
+		end
 		table.insert(beams, made)
 	end
 end

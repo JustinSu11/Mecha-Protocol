@@ -40,6 +40,18 @@ for id, moves in APPROVED do
 	end
 end
 
+-- The black smoke of Hollow Shroud is one closed band round its hem, as in the picture that Justin approved on 2026-12-24
+-- (docs/models/cloaks.jpg). One layer is gray by day, so there have to be two everywhere, each away from the ends of a
+-- streak, where the picture fades.
+for angle = 0, 359 do
+	local layers = 0
+	for _, ring in remakes.ExtinctionCloak.rings do
+		local along = (angle / 360 * ring.streaks + ring.phase) % 1
+		layers += if ring.color == "dark" and along >= 0.25 and along < 0.75 then 1 else 0
+	end
+	assert(layers >= 2, `The smoke of Hollow Shroud is open at {angle} degrees`)
+end
+
 local function count(list: { [any]: any }): number
 	local found = 0
 	for _ in list do
