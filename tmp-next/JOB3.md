@@ -11,6 +11,7 @@ Rules as in JOB2: own window, own local copy, nothing saved to or published in t
 5. The recorder puts its rows into `ServerStorage.BotWatch`, one `StringValue` for each 30 seconds: `match1-rows-030-1`, and so on, with `match1-ground-1` (JSON) and `match1-layout-1`. **Get all of them out of Studio while Play still runs** and write each one to a text file with its name. They are the whole point. Check that a row looks right after the first 30 seconds, before you wait for the rest: name, position, target, "sees" or "blind", state, guns, movers.
 6. If a bot has not moved for more than 20 seconds, take one picture of it from about 250 studs away and one from above, without stopping the match. The two or three clearest cases are enough.
 7. Push the files to your branch, folder `tmp-bot-watch/`, with the pictures. No names of people, IDs or tokens.
-8. Close the window.
+8. **Blueprint lines (3 minutes, same window, after the matches).** The branch also holds PR 1382, new white lines for 268 parts. Put the Blueprint look on a mech with wheels, a shield, a drone and a pair of reverse legs. Every white line should lie on an edge of its part, also while the legs walk. Two pictures: standing from close by, and walking.
+9. Close the window.
 
 Report: the commit, red errors if any, and which bots stood still where. I read the rows myself.
