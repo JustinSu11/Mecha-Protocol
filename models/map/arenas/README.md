@@ -1,0 +1,25 @@
+# The arena maps
+
+Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
+
+Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each step reads what the one before it wrote. It needs Python with `bpy`, `numpy`, `scipy`, `numba`, `scikit-image`, `pillow` and `zstandard`.
+
+| Step | Command | What it does | Time |
+| --- | --- | --- | --- |
+| 1 | `python3 land.py <map>` | Shapes the ground, the roads, the 32 lift places and the 10 wreck sites from `specs/<map>.py`. A lift that wrecks could shut in goes somewhere else | 45 s |
+| 2 | `python3 dress.py <map>` | Places the landmark, wrecks, walls, boulders and trees. After every solid piece the biggest mech must still get everywhere, also with a wreck filling every site | 1 min |
+| 3 | `python3 measure.py <map> solids` | Cover, views and drive times | 15 s |
+| 4 | `python3 mixes.py <map>` | Every wreck at every site in all four turns, 480 mixes, and 40 whole matches with ten wrecks at once | 2 min |
+| 5 | `python3 -W ignore scene.py <map> hero,play,scale,air` | Four pictures. `scale` has pilots and a mech in it | 5 min |
+| 6 | `python3 pack.py <map>` | The ground as modules for `arena_ground.luau` in Studio | 8 s |
+| 7 | `python3 pieces.py <map>` | The landmark and trees as `.glb` files for `lune run models`, and where everything stands, for `wrecks.luau` | 5 s |
+
+The same script always gives the same map.
+
+## A new map
+
+1. Pick a ground color that no other map has. On the scale that compares colors the way people see them (CIEDE2000), today's closest two are 18 apart. Under 15, two maps look alike.
+2. Copy the spec that plays most like the new one, and draw the big shapes, the roads and the 10 sites. A map is 6,400 studs across here and 2.5 times as wide in the game. A normal mech is 40 wide, the biggest 132, and a pilot is 2 tall.
+3. Build the landmark in `landmarks/`. It is the only thing on the map that is bigger than in real life.
+4. Add its colors to `looks.py` and its name to `MAPS` in `standing.py`, then run the steps.
+5. Fix what steps 2 to 4 report: every lift and site has to be reachable for the biggest mech, whichever wreck stands there.

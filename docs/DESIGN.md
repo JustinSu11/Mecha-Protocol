@@ -47,7 +47,9 @@ The table ties each system to the story. These are first ideas to change freely.
 | Loot boxes     | Sealed salvage crates                                                                                           |
 | Paint          | How prisoners make a mech their own and get recognized                                                          |
 
-**Still open:** who runs the yard and why, what the prisoners did, whether anyone ever gets out, and what the yard is called.
+**The prison is a show.** Justin said on 2026-12-24: "think of it as some twisted dystopian world where this prison is just a game to people. The arena works like the hunger games how theres a different arena, its just built after every match". So an audience watches every fight from the stands around the arena (Claude's reading).
+
+**Still open:** who runs the show, what the prisoners did, whether anyone ever gets out, and what the yard is called.
 
 ## Design pillars
 
@@ -423,6 +425,30 @@ The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.Scr
 - **Size:** all three levels use the same ring. The arena is 16,000 studs across. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
+
+### The maps
+
+**The game has 8 arena maps, as many as Robocraft had.** Justin asked for "a rotation with the same amount of maps as theirs" on 2026-12-24, and for 1 to 3 more with every season. The same day they said: "As long as there is 8 maps total and you can tell which map is which". What a place looks like doesn't matter to them, so the places, names and layouts are Claude's choice. [Robocraft's maps](https://robocraft.gamepedia.com/Maps) gave us the count and the rules under [The arena](#the-arena), never a layout, name or picture.
+
+| Map | Ground | Landmark in the middle | How it plays |
+| --- | --- | --- | --- |
+| The Mechyard | Orange desert | A fallen giant mech | Ridges, shelves and a pit around the giant |
+| Dry Dock | Pink ground and white salt | A ship broken in two | A long open salt pan with islands of rock, and a way through the ship |
+| Glacier Steps | White and blue ice, a frozen lake | A giant radio dish | Three steps of ice, one above the other |
+| The Crevasse | Green ground, violet rock | A crashed rocket | Narrow canyons that meet in rooms, for close fights |
+| Old Fairground | Lavender fields, pale rock, blue water | A giant wheel | A river bend with open meadows on both sides |
+| Watch Hill | Green grass, white chalk | A huge anti-air gun | One hill that everyone wants, with a moat around it |
+| The Caldera | Black ash, glowing lava | A drill rig | A crater with breaches in its rim |
+| Slag Works | Grey ground, green acid canals | A blast furnace | Blocks with canals between them, like streets |
+
+- **You can tell them apart at a glance.** Each has one main color that no other map has, its own giant landmark in the middle, and its own layout. The map's name shows when a match starts. That text isn't built yet, and its frame gets designed first.
+- **All have the same size and the same rules:** 16,000 studs across, 32 places for lifts, 10 places for wrecks that change every match, and a way for the biggest mech to every one of them, whichever wrecks stand there.
+- **The stands.** A stadium full of spectators closes every arena. It is solid, so nobody walks out.
+- **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and a tree reaches a mech's shoulder. Only the landmarks are giants. The numbers are in [the size table](maps/arena-scale.md).
+- **Which map comes.** Every match runs on a server of its own, so the game picks the map its players haven't been on for the longest time. While the same players stay together, all 8 come before one repeats (`src/server/MapRotation.luau`).
+- **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground, and one ground alone takes about half of the [100 MB a place may have](https://create.roblox.com/docs/projects/place-files).
+- **A new map for a season** is a file in `models/map/arenas/specs/`, a landmark in `models/map/arenas/landmarks/`, a set of colors in `looks.py`, and one line in `src/shared/Maps.luau` with the number of the season. [How to make one](../models/map/arenas/README.md).
+- **State:** only The Mechyard gets built into the game so far. The other seven are designed and wait for Justin to see their pictures.
 
 ## First session and bots
 

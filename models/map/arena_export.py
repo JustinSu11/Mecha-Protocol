@@ -1,6 +1,6 @@
 """Packs the land of an arena into Luau modules that arena_ground.luau writes into Studio's terrain.
 
-    python3 arena_export.py <land.npz> <out folder>
+    python3 arena_export.py <land.npz> <out folder> [<looks.json>]
 
 The land is designed on a map of 6,400 studs and stands in the game GROW times as large, so a cell of the map is
 CELL * GROW studs wide there. Heights in the modules are in studs of the game. arena_land.py writes the land:
@@ -10,9 +10,14 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     roads   points along the middle of all roads: x, y, the number of the road, and 1 if it is a narrow side road
     pads    x and y of the middle of each lift place
     sites   x, y and height of each wreck site
+    second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
+
+looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
+looks like the first arena's.
 """
 
 import base64
+import json
 import pathlib
 import sys
 
@@ -29,6 +34,8 @@ UNIT = 8
 EDGE_TOP, EDGE_RISE = 380, 1.5
 # What the ground is made of, in the order that arena_ground.luau lists it.
 DUST, PATCH, ROAD, RUT, ROCK = range(5)
+# A second ground such as ice. 5 and 6 are the darker and the lighter layer of the rock, which arena_ground.luau adds.
+SECOND = 7
 # Half of a road's painted width, how far a wheel track is from its middle, and how wide a track is.
 MAIN, SIDE = (92, 46, 11), (44, 22, 7)
 # Darker earth runs along both sides of a road, this wide, so the road doesn't end in a hard line.
@@ -59,7 +66,7 @@ def without_specks(mask, smallest):
     return mask
 
 
-def paint(height, slope, roads):
+def paint(height, slope, roads, second=None):
     """What each cell of the ground is made of."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
@@ -68,6 +75,8 @@ def paint(height, slope, roads):
     away_from = lambda points: cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
 
     kind = np.where(noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > 0.45, PATCH, DUST).astype(np.uint8)
+    if second is not None:
+        kind[second] = SECOND
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
     bends = noise(shape, 110, 1) * 5 + noise(shape, 34, 2) * 1.2
     soft = noise(shape, 110, 6) * 4
@@ -110,13 +119,27 @@ def vectors(places):
     return ",\n".join(f"\t\tVector3.new({x * GROW:.0f}, {y:.2f}, {-z * GROW:.0f})" for x, z, y in places)
 
 
-def main(source, folder):
+def colors(looks):
+    """What gives the map its own look, as Luau: the material and color of each kind of ground, and its pools."""
+    if not looks:
+        return ""
+    looks = json.loads(pathlib.Path(looks).read_text())
+    color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
+    kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
+    pool = looks.get("pool")
+    return f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (
+        f"\tpool = {{ height = {grown(pool['height']):g}, color = {color(pool['color'])} }},\n" if pool else ""
+    )
+
+
+def main(source, folder, looks=None):
     land = np.load(source)
     height, slope = middles(land["h"]), middles(land["slope"])
     side = height.shape[0]
     axis = (np.arange(side) + 0.5) * CELL - RADIUS
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
-    kind = paint(height, slope, land["roads"])
+    second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
+    kind = paint(height, slope, land["roads"], second)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)
@@ -130,7 +153,7 @@ def main(source, folder):
     sites = [(x, y, grown(z)) for x, y, z in land["sites"]]
     (out / "Map.luau").write_text(
         f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"
-        f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n}}\n"
+        f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n{colors(looks)}}}\n"
     )
     print(f"{len(parts)} modules, {len(text)} characters, heights {height.min():.0f} to {height.max():.0f}")
 

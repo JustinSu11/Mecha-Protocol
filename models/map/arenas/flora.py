@@ -1,0 +1,347 @@
+"""Trees for the arena maps, real geometry only (they ship as Roblox meshes).
+
+How they are built follows the usual stylized low-poly game tree: a tapered trunk with a flared, lobed root, a few big
+limbs, and the crown as several noisy clumps of different size with leaf tufts that break the outline, never balls.
+Searched 2026-12-24: https://blenderartists.org/t/improving-the-structure-of-my-low-poly-trees/1653723.md (thread on
+trunk and crown structure), https://devforum.roblox.com/t/feedback-for-stylised-trees-2/2781952 (Roblox feedback).
+
+KINDS[kind] = [fn, ...]; fn() -> [(role, bpy mesh)], one mesh per role ("wood", "leaf", "leaf2", "snow"), base at z = 0,
+trunk sunk to z = -4, design studs, smooth with sharp creases, at most 1000 triangles together.
+COLORS[kind] has a hex color per role; autumn and green also have "leaves": [(leaf, leaf2), ...].
+Test picture: python3 flora.py  ->  log/flora.jpg
+"""
+
+import math, random
+import bpy, bmesh
+from mathutils import Vector, Matrix, noise
+
+TAU = math.tau
+
+
+class Tree:
+    def __init__(self, seed):
+        self.r = random.Random(seed)
+        self.geo = {}
+
+    def add(self, role, verts, faces):
+        V, F = self.geo.setdefault(role, ([], []))
+        n = len(V)
+        V.extend(Vector(v) for v in verts)
+        F.extend([i + n for i in f] for f in faces)
+
+    def tube(self, path, radii, sides, role="wood", flare=0.0, tip=True, jag=0.0, cap_role=None):
+        """A tapered limb along `path`. flare: root lobes on the first two rings. tip: ends in a point, else in a
+        broken end with splinters (jag high)."""
+        path = [Vector(p) for p in path]
+        rings, turn = [], self.r.uniform(0, TAU)
+        side = None
+        for i, (p, rad) in enumerate(zip(path, radii)):
+            d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+            if side is None:
+                side = d.orthogonal().normalized()
+            side = (side - d * side.dot(d)).normalized()
+            other = d.cross(side)
+            ring = []
+            for k in range(sides):
+                a = TAU * k / sides + turn + i * 0.12
+                m = rad * self.r.uniform(0.86, 1.14)
+                if flare and i < 2:
+                    m *= 1 + flare * (1.0 if i == 0 else 0.45) * max(0, math.cos(a * 3))
+                q = p + (side * math.cos(a) + other * math.sin(a)) * m
+                if jag and i == len(path) - 1:
+                    q += d * (jag * self.r.uniform(0.1, 1.0) * (1 if k % 2 else 0.15))
+                ring.append(q)
+            rings.append(ring)
+        V = [v for ring in rings for v in ring]
+        F = []
+        for i in range(len(rings) - 1):
+            for k in range(sides):
+                a, b = i * sides + k, i * sides + (k + 1) % sides
+                F.append([a, b, b + sides, a + sides])
+        last = (len(rings) - 1) * sides
+        end_d = (path[-1] - path[-2]).normalized()
+        if tip:
+            V.append(path[-1] + end_d * radii[-1] * 1.6)
+            F += [[last + k, last + (k + 1) % sides, len(V) - 1] for k in range(sides)]
+            self.add(role, V, F)
+        else:
+            self.add(role, V, F)
+            top = rings[-1] + [path[-1] + end_d * (jag * 0.25)]
+            self.add(cap_role or role, top, [[k, (k + 1) % sides, sides] for k in range(sides)])
+
+    def clump(self, role, centre, size, tufts=8):
+        """A ragged clump of leaves: a noisy, flat-bottomed lump with pointed tufts around it."""
+        c, r = Vector(centre), self.r
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        off = Vector((r.uniform(-50, 50), r.uniform(-50, 50), r.uniform(-50, 50)))
+        rot = Matrix.Rotation(r.uniform(0, TAU), 3, "Z") @ Matrix.Rotation(r.uniform(-0.35, 0.35), 3, "X")
+        bm.verts.ensure_lookup_table()
+        V = []
+        for v in bm.verts:
+            u = v.co.normalized()
+            m = 1 + 0.42 * noise.noise(u * 1.7 + off) + r.uniform(-0.17, 0.2)
+            p = rot @ (u * m)
+            p = Vector((p.x * size[0], p.y * size[1], p.z * size[2] * (0.62 if p.z < 0 else 1.0)))
+            V.append(c + p)
+        F = [[v.index for v in f.verts] for f in bm.faces]
+        bm.free()
+        self.add(role, V, F)
+        for f in r.sample(F, tufts):
+            a, b, d = (V[i] for i in f)
+            mid = (a + b + d) / 3
+            n = (b - a).cross(d - a).normalized()
+            out = (mid - c).normalized()
+            tip = (
+                mid
+                + (n + out).normalized() * r.uniform(1.9, 3.5)
+                + Vector((r.uniform(-1.5, 1.5), r.uniform(-1.5, 1.5), r.uniform(-2.2, 0.8)))
+            )
+            base = [mid + (p - mid) * 0.82 - n * 0.3 for p in (a, b, d)]
+            self.add(role, base + [tip], [[0, 1, 3], [1, 2, 3], [2, 0, 3]])
+
+    def meshes(self):
+        out = []
+        for role, (V, F) in self.geo.items():
+            me = bpy.data.meshes.new(f"tree_{role}")
+            me.from_pydata([tuple(v) for v in V], [], F)
+            me.validate()
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+            me.set_sharp_from_angle(angle=math.radians(50 if role != "wood" else 62))
+            me.update()
+            out.append((role, me))
+        return out
+
+
+def broadleaf(seed, height, lean, spread, limbs, lumps):
+    """lumps: (x, y, z, rx, ry, rz, role) in shares of the height."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        fork = Vector((lean * H * 0.5, r.uniform(-0.02, 0.02) * H, H * 0.36))
+        top = Vector((lean * H, 0, H * 0.68))
+        mid = Vector((lean * H * 0.15, 0.015 * H, H * 0.16))
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), mid, fork, top],
+            [H * 0.075, H * 0.056, H * 0.042, H * 0.034, H * 0.016],
+            8,
+            flare=1.25,
+        )
+        for x, y, z, start in limbs:
+            end = Vector((x, y, z)) * H
+            a = Vector((lean * H * 0.5 * start, 0, H * 0.36 * start + H * 0.04))
+            elbow = a.lerp(end, 0.55) + Vector((0, 0, -0.04 * H))
+            t.tube([a, elbow, end], [H * 0.03, H * 0.021, H * 0.009], 5)
+        for x, y, z, rx, ry, rz, role in lumps:
+            t.clump(
+                role,
+                Vector((x, y, z)) * H * 1.0,
+                (rx * H * spread * 1.1, ry * H * spread * 1.1, rz * H * 1.14),
+                tufts=13,
+            )
+        return t.meshes()
+
+    return make
+
+
+A = broadleaf(
+    3,
+    64,
+    0.03,
+    1.0,
+    [(-0.26, 0.03, 0.57, 0.9), (0.27, -0.05, 0.62, 1.0), (0.02, 0.2, 0.62, 1.1), (-0.05, -0.2, 0.55, 0.95)],
+    [
+        (0.03, 0, 0.82, 0.19, 0.19, 0.14, "leaf"),
+        (-0.25, 0.03, 0.62, 0.16, 0.15, 0.11, "leaf"),
+        (0.27, -0.05, 0.66, 0.17, 0.15, 0.12, "leaf2"),
+        (0.02, 0.22, 0.66, 0.15, 0.15, 0.11, "leaf2"),
+        (-0.05, -0.21, 0.60, 0.14, 0.13, 0.10, "leaf"),
+        (-0.13, 0.05, 0.78, 0.12, 0.12, 0.09, "leaf2"),
+    ],
+)
+B = broadleaf(
+    11,
+    72,
+    -0.07,
+    0.86,
+    [(-0.25, -0.06, 0.52, 0.85), (0.17, 0.06, 0.60, 1.05), (-0.02, 0.17, 0.68, 1.2)],
+    [
+        (-0.08, 0, 0.87, 0.15, 0.15, 0.12, "leaf2"),
+        (-0.24, -0.06, 0.57, 0.16, 0.15, 0.11, "leaf"),
+        (0.16, 0.06, 0.66, 0.18, 0.17, 0.13, "leaf"),
+        (-0.17, 0.08, 0.74, 0.14, 0.14, 0.11, "leaf"),
+        (0.05, -0.08, 0.77, 0.15, 0.14, 0.11, "leaf2"),
+        (-0.02, 0.19, 0.73, 0.12, 0.12, 0.09, "leaf2"),
+    ],
+)
+C = broadleaf(
+    27,
+    54,
+    0.09,
+    1.12,
+    [(-0.30, 0, 0.60, 1.0), (0.38, 0.02, 0.56, 0.8), (0.08, -0.24, 0.64, 1.05), (0.05, 0.2, 0.70, 1.1)],
+    [
+        (0.09, 0, 0.83, 0.23, 0.21, 0.14, "leaf"),
+        (-0.28, 0, 0.66, 0.18, 0.17, 0.12, "leaf2"),
+        (0.40, 0.02, 0.61, 0.16, 0.15, 0.11, "leaf"),
+        (0.08, -0.26, 0.69, 0.15, 0.14, 0.11, "leaf2"),
+        (0.05, 0.22, 0.74, 0.14, 0.13, 0.10, "leaf"),
+        (-0.10, -0.05, 0.88, 0.11, 0.11, 0.08, "leaf2"),
+    ],
+)
+
+
+def pine(seed, height, width, tiers, lean):
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        t.tube(
+            [(0, 0, -4), (0, 0, 2), (lean * H * 0.2, 0, H * 0.3), (lean * H, 0, H * 0.86)],
+            [H * 0.058, H * 0.042, H * 0.03, H * 0.008],
+            7,
+            flare=0.7,
+        )
+        for i in range(tiers):
+            f = i / (tiers - 1)
+            z = H * (0.17 + 0.66 * f)
+            R = H * width * (1 - 0.74 * f) * r.uniform(0.9, 1.1)
+            h = H * (0.15 - 0.035 * f) if i < tiers - 1 else H * 0.17
+            c = Vector((lean * H * (z / H) + r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8), z))
+            n, turn = 8 if i < 3 else 7, r.uniform(0, TAU)
+            apex = c + Vector((r.uniform(-0.6, 0.6), r.uniform(-0.6, 0.6), h))
+            outer, inner = [], []
+            for k in range(2 * n):
+                a = turn + TAU * k / (2 * n) + r.uniform(-0.09, 0.09)
+                tooth = k % 2 == 0
+                m = R * (r.uniform(0.9, 1.18) if tooth else r.uniform(0.58, 0.72))
+                p = c + Vector(
+                    (math.cos(a) * m, math.sin(a) * m, (-0.11 if tooth else 0.03) * R + r.uniform(-0.7, 0.7))
+                )
+                outer.append(p)
+                inner.append(apex.lerp(p, 0.5) + Vector((0, 0, h * 0.06)))
+            m, F, U = 2 * n, [], []
+            V = [apex] + inner + outer
+            for k in range(m):
+                j = (k + 1) % m
+                F += [[0, 1 + k, 1 + j], [1 + k, 1 + m + k, 1 + m + j, 1 + j]]
+            V.append(c + Vector((0, 0, h * 0.3)))
+            U = [[1 + m + j, 1 + m + k, len(V) - 1] for k in range(m) for j in [(k + 1) % m]]
+            t.add("leaf", V, F)
+            t.add("leaf2", V, U)
+            # the snow lies on the tier: thick in the middle, ragged lip, reaching far out on the teeth
+            lift = Vector((0, 0, H * 0.018))
+            crest = apex + lift * 1.3
+            mids = [p + lift * 1.25 for p in inner]
+            lips = []
+            for k in range(m):
+                reach = r.uniform(0.42, 0.72) if k % 2 == 0 else r.uniform(0.1, 0.45)
+                lips.append(inner[k].lerp(outer[k], reach) + lift * 0.8)
+            foot = [p - lift * 1.0 for p in lips]
+            V = [crest] + mids + lips + foot
+            F = []
+            for k in range(m):
+                j = (k + 1) % m
+                F += [
+                    [0, 1 + k, 1 + j],
+                    [1 + k, 1 + m + k, 1 + m + j, 1 + j],
+                    [1 + m + k, 1 + 2 * m + k, 1 + 2 * m + j, 1 + m + j],
+                ]
+            t.add("snow", V, F)
+        return t.meshes()
+
+    return make
+
+
+def burnt(seed, height, kind):
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        fork = Vector((r.uniform(-0.03, 0.03) * H, 0, H * 0.38))
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), (0.03 * H, -0.02 * H, H * 0.18), fork],
+            [H * 0.105, H * 0.078, H * 0.058, H * 0.05],
+            9,
+            flare=1.3,
+            tip=False,
+            jag=1.5,
+            cap_role="leaf2",
+        )
+        if kind:
+            prongs = [[(-0.17, 0.02, 0.68), (-0.16, 0.0, 1.0)], [(0.14, -0.02, 0.56), (0.26, -0.04, 0.74)]]
+        else:
+            prongs = [[(-0.11, 0, 0.60), (-0.24, 0.03, 0.80)], [(0.09, 0.02, 0.66), (0.07, 0.0, 0.98)]]
+        for i, (m, e) in enumerate(prongs):
+            m, e = Vector(m) * H, Vector(e) * H
+            a = fork + Vector(((-1 if i == 0 else 1) * H * 0.022, 0, -H * 0.05))
+            t.tube([a, m, e], [H * 0.042, H * 0.032, H * 0.022], 7, tip=False, jag=H * 0.1, cap_role="leaf2")
+            for n in range(3):
+                s = a.lerp(m, 0.65 + 0.3 * n) if n < 2 else m.lerp(e, 0.55)
+                way = Vector(
+                    ((-1 if (i + n) % 2 == 0 else 1) * r.uniform(0.6, 1), r.uniform(-0.8, 0.8), r.uniform(0.25, 0.8))
+                ).normalized()
+                L = H * r.uniform(0.13, 0.23)
+                elbow = s + way * L * 0.6
+                end = elbow + (way + Vector((r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4), 0.9))).normalized() * L * 0.5
+                t.tube(
+                    [s, elbow, end],
+                    [H * 0.027, H * 0.018, H * 0.008],
+                    5,
+                    tip=n != 1,
+                    jag=0 if n != 1 else H * 0.035,
+                    cap_role="leaf2",
+                )
+                side = Vector((-way.y, way.x, r.uniform(0.1, 0.6))).normalized() * (1 if n % 2 else -1)
+                t.tube(
+                    [
+                        elbow,
+                        elbow + side * L * 0.28 + Vector((0, 0, L * 0.1)),
+                        elbow + side * L * 0.45 + Vector((0, 0, L * 0.34)),
+                    ],
+                    [H * 0.011, H * 0.007, H * 0.002],
+                    4,
+                )
+                t.tube([end, end + Vector((way.x * L * 0.25, way.y * L * 0.25, L * 0.12))], [H * 0.006, H * 0.002], 4)
+        # jagged stubs of lost limbs on the trunk
+        for z, a in ((0.17, 2.2), (0.28, 5.3)):
+            s = Vector((0.03 * H * z * 4, -0.01 * H, H * z))
+            way = Vector((math.cos(a), math.sin(a), 0.55))
+            t.tube([s, s + way * H * 0.085], [H * 0.028, H * 0.016], 6, tip=False, jag=H * 0.035, cap_role="leaf2")
+        # a torn splinter standing at the fork
+        t.tube(
+            [fork + Vector((0, H * 0.02, -3)), fork + Vector((0.02 * H, H * 0.035, H * 0.09))],
+            [H * 0.025, H * 0.005],
+            4,
+            role="leaf2",
+        )
+        return t.meshes()
+
+    return make
+
+
+KINDS = {
+    "autumn": [A, B, C],
+    "green": [A, B, C],
+    "snow": [pine(5, 86, 0.25, 6, 0.015), pine(9, 64, 0.27, 5, -0.02)],
+    "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
+}
+
+_autumn = [("#f08a1d", "#ffad33"), ("#b8271f", "#d9452a"), ("#eeb21c", "#ffd23f")]
+_green = [("#4f9e32", "#76bd3a"), ("#2f8550", "#48a45c")]
+COLORS = {
+    "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
+    "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
+    "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
+    "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
+}
+
+
+def _mat(hexcode, rough=0.85):
+    c = [int(hexcode[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+    m = bpy.data.materials.new(hexcode)
+    m.use_nodes = True
+    n = m.node_tree.nodes["Principled BSDF"]
+    n.inputs["Base Color"].default_value = (*c, 1)
+    n.inputs["Roughness"].default_value = rough
+    return m
