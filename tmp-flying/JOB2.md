@@ -2,7 +2,7 @@
 
 About 12 minutes, in Play, in your own window, on a local copy. Nothing gets uploaded, saved in the shared place or published.
 
-The rules at the top of `JOB.md` hold here too: 20 GB free on drive C, at least 6 GB of memory free, one window of your own, close it at the end, never touch another one.
+The rules at the top of `JOB.md` hold here too: 20 GB free on drive C, at least 14 GB of memory free, one window of your own, close it at the end, never touch another one.
 
 One `lune` process at a time, and none left running at the end (only stop ones you started). Don't run the repo's tests on this PC.
 
