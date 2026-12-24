@@ -407,8 +407,8 @@ end
 -- The middle of an enemy without legs is under the ground. It still goes for what it sees of it.
 do
 	local mech = meet(fists, 100)
-	hidden = Vector3.new(0, 0, -100)
-	assert(pushes(mech, 1, true), "It lost sight of an enemy right in front of it")
+	hidden, aimed = Vector3.new(0, 0, -100), nil
+	assert(pushes(mech, 1, true) and aimed, "It lost sight of an enemy right in front of it")
 	hidden = nil
 	leave(mech)
 end
