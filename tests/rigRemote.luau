@@ -135,16 +135,18 @@ local dock = {
 	end,
 }
 local yard = {
-	FindFirstChild = function()
-		return {
-			FindFirstChild = function()
-				return {
-					GetChildren = function()
-						return { dock }
-					end,
-				}
-			end,
-		}
+	FindFirstChild = function(_, name: string)
+		return if name ~= "HangarRing"
+			then nil
+			else {
+				FindFirstChild = function()
+					return {
+						GetChildren = function()
+							return { dock }
+						end,
+					}
+				end,
+			}
 	end,
 }
 local body = {
