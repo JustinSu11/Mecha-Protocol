@@ -30,7 +30,7 @@ function CardPictures.create(
 					return
 				end
 				-- The player may scroll or turn their phone at any time, so each frame looks again for what is in view.
-				local first = math.floor(list.CanvasPosition.Y / line) * columns
+				local first = math.floor(list.CanvasPosition.Y / TvScale.now() / line) * columns
 				local inView = (math.ceil(TvScale.size(list).Y / line) + 1) * columns
 				local made, waits = 0, false
 				for at = first + 1, math.min(#ids, first + 2 * inView) do
