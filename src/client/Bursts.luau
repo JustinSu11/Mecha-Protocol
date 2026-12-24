@@ -17,6 +17,8 @@ local Vfx = require(Shared:WaitForChild("Vfx"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Bursts = {}
+-- Test only, on the branch tmp/vfx-studio.
+Bursts.pretendPhone = false
 
 -- Further away than this, nothing shows, and from `LIGHT_FROM` only the light layers. Both in studs.
 local FARTHEST, LIGHT_FROM = 1500, 500
@@ -494,7 +496,7 @@ function Bursts.seen(position: Vector3): (boolean, boolean)
 		return false, true
 	end
 	local distance = (position - camera.CFrame.Position).Magnitude
-	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local isPhone = Bursts.pretendPhone or UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	return distance <= FARTHEST, isPhone or GuiService.ReducedMotionEnabled or distance > LIGHT_FROM
 end
 

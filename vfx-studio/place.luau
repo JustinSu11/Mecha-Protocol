@@ -37,7 +37,7 @@ do
 	assert(#copy:GetDescendants() == #new:GetDescendants(), name .. " was not copied whole")
 	print("swapped", name, #copy:GetDescendants() + 1)
 end
--- The pictures aren't uploaded, so this copy reads them from a folder of Studio.
+-- Until the pictures are uploaded, this copy reads them from a folder of Studio.
 local lines = { "local FxImages: { [string]: string } = {" }
 for _, file in fs.readDir("effects") do
 	local picture = file:match("^(%w+)%.png$")
@@ -48,7 +48,12 @@ end
 table.insert(lines, "}\nreturn FxImages\n")
 assert(#lines == 19, "17 pictures expected")
 local images = assert(at(map, { "ReplicatedStorage", "Shared", "FxImages" }), "FxImages is missing")
-images.Source = table.concat(lines, "\n")
+local _, ids = images.Source:gsub("rbxassetid://%d+", "")
+assert(ids == 0 or ids == 17, "FxImages has only some of the ids")
+if ids == 0 then
+	images.Source = table.concat(lines, "\n")
+end
+print("pictures:", if ids == 17 then "uploaded" else "from the Studio folder")
 local test = roblox.Instance.new("LocalScript")
 test.Name = "VfxTest"
 test.Source = fs.readFile("vfx-studio/VfxTest.client.luau")

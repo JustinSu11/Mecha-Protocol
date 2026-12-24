@@ -10,6 +10,7 @@ local Client = script.Parent:WaitForChild("Client")
 local Bursts = require(Client:WaitForChild("Bursts")) :: any
 local Rails = require(Client:WaitForChild("Rails")) :: any
 local Tracers = require(Client:WaitForChild("Tracers")) :: any
+local Barrel = require(Shared:WaitForChild("Barrel")) :: any
 local Parts = require(Shared:WaitForChild("Parts")) :: any
 local PartBlock = require(Shared:WaitForChild("PartBlock")) :: any
 local ShotFx = require(Shared:WaitForChild("ShotFx")) :: any
@@ -223,13 +224,29 @@ local function look(far: boolean)
 	)
 end
 
+-- Where the shots of a gun leave it, found the way the game does it. It looks for the joint of a gun on a mech.
+local function muzzle(gun: BasePart): CFrame
+	local front = gun.CFrame * CFrame.new(0, 0, -gun.Size.Z / 2)
+	local far = gun.CFrame * Vector3.new(0, 0, -300)
+	if not gun:FindFirstChild("SkinJoint") then
+		local joint = Instance.new("Weld")
+		joint.Name = "SkinJoint"
+		joint.Parent = gun
+	end
+	local mouth = Barrel.mouth(gun, far)
+	if mouth then
+		return CFrame.lookAlong(mouth, Barrel.pipe(gun, far))
+	end
+	return CFrame.lookAlong(Barrel.tip(gun, far, front.Position, os.clock()), front.LookVector)
+end
+
 local function stand(id: string, index: number, x: number): (BasePart, CFrame)
 	-- The gun looks to the right, seen from the camera.
 	local frame = STAGE * CFrame.new(x - 28, 78, 0) * CFrame.Angles(0, -math.pi / 2, 0)
 	local gun = PartBlock.create(id, index, frame)
 	gun.Anchored = true
 	gun.Parent = folder
-	return gun, frame * CFrame.new(0, 0, -gun.Size.Z / 2)
+	return gun, muzzle(gun)
 end
 
 local function ground()
@@ -335,14 +352,14 @@ local function bolts(mine: number)
 	local rails = {}
 	for i, id in { "JunkRailgun", "GodRailgun" } do
 		local gun, tip = stand(id, i, -2 * GAP)
-		gun.CFrame += Vector3.new(0, 40 + i * 24, -20)
-		rails[i] = { gun = gun, from = tip.Position + Vector3.new(0, 40 + i * 24, -20) }
+		gun.CFrame += Vector3.new(0, 26 + i * 12, -20)
+		rails[i] = { gun = gun, from = tip.Position + Vector3.new(0, 26 + i * 12, -20) }
 	end
 	print("VFX READY Bolts: they fly 330 studs again and again")
 	local turn = 0
 	while run == mine do
 		turn += 1
-		if turn % 5 == 1 then
+		if turn % 3 == 1 then
 			for _, item in rails do
 				Rails.fire(item.gun, item.from, item.from + Vector3.new(330, 0, 0))
 				Bursts.flash(item.gun, CFrame.lookAlong(item.from, Vector3.xAxis))
@@ -373,10 +390,19 @@ local function emp(mine: number)
 	box(Vector3.new(30, 100, 30), STAGE * CFrame.new(0, 50, 0), Color3.fromRGB(96, 100, 108), Enum.Material.Metal)
 	local middle = Bursts.facing((STAGE * CFrame.new(0, 50, 0)).Position, Vector3.yAxis)
 	local floor = Bursts.facing(STAGE.Position, Vector3.yAxis)
-	print("VFX READY Emp: one every second")
+	print("VFX READY Emp: one every 8 seconds, 8 times slower than in the game")
+	-- Eight times slower than in the game, so that a still can catch it at any size.
+	local slow = table.clone(Vfx.effects.Emp)
+	slow.layers = {}
+	for index, layer in Vfx.effects.Emp.layers do
+		local copy = table.clone(layer)
+		copy.at, copy.lasts = layer.at * 8, layer.lasts * 8
+		slow.layers[index] = copy
+	end
 	while run == mine do
-		Bursts.show(Vfx.effects.Emp, middle, 1, { floor = floor })
-		task.wait(1)
+		Bursts.show(slow, middle, 1, { floor = floor })
+		print("VFX EMP starts, full size in 4 seconds")
+		task.wait(8)
 	end
 end
 
@@ -410,7 +436,7 @@ local function volley(mine: number, count: number)
 			local gun = PartBlock.create(id, index, spot * CFrame.Angles(0, side * math.pi / 2, 0))
 			gun.Anchored = true
 			gun.Parent = folder
-			local tip = gun.CFrame * CFrame.new(0, 0, -gun.Size.Z / 2)
+			local tip = muzzle(gun)
 			local stats = Parts.list[id].gun
 			task.spawn(function()
 				task.wait(math.random() * stats.cooldown)
@@ -481,7 +507,7 @@ local function change()
 	run += 1
 	local mine = run
 	clear()
-	local wanted = workspace:GetAttribute("VfxShow")
+	local wanted: any = workspace:GetAttribute("VfxShow")
 	if typeof(wanted) ~= "string" or wanted == "" then
 		return
 	end
@@ -491,6 +517,8 @@ local function change()
 		return
 	end
 	setSky()
+	Bursts.pretendPhone = wanted:sub(-6) == " phone"
+	wanted = if Bursts.pretendPhone then wanted:sub(1, -7) else wanted
 	local far = wanted:sub(-4) == " far"
 	local name = if far then wanted:sub(1, -5) else wanted
 	if name == "Colors" then
