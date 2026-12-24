@@ -484,6 +484,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		published:SetAttribute("Ready", shown)
 		published:SetAttribute("Needed", needed)
 		published:SetAttribute("Alive", alive)
+		published:SetAttribute("AdminBots", adminBots)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("Ready", isReady[Squads.of(player)] == true)
 			-- Someone else was in this airlock first, so standing in it or at its door doesn't count.
