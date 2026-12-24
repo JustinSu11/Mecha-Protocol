@@ -242,8 +242,7 @@ function CrateScreen.start()
 	pickGrid.Parent = panel
 	local function fitPicks()
 		local width = TvScale.size(pickGrid).X
-		local side = GridFit.cell(width, GridFit.columns(width, PICK_WIDTH, PICK_GAP), PICK_GAP)
-		pickLayout.CellSize = UDim2.fromOffset(side, side)
+		Ui.fill(pickGrid, pickLayout, GridFit.columns(width, PICK_WIDTH, PICK_GAP), PICK_GAP, math.floor)
 		pickGrid.Size = UDim2.new(1, 0, 0, pickLayout.AbsoluteContentSize.Y / TvScale.now())
 	end
 	pickGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPicks)

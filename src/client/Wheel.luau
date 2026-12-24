@@ -63,7 +63,7 @@ local PHONE_HEIGHT = 500
 -- In pixels: the gap between wedges, the line at the outer edge, and how far the wheel stays from the screen's edge.
 local GAP, EDGE_LINE, SCREEN_GAP = 5, 2, 8
 -- The line with the keys at the bottom.
-local HINT_BOTTOM, HINT_HEIGHT = 24, 26
+local HINT_BOTTOM, HINT_HEIGHT, HINT_KEY = 20, 34, 22
 -- A path can be at most 100 pixels thick, so a wedge is a few arcs, one outside the other, and a straight strip along
 -- each side. The strips are this thick, or this share of the wedge's depth on a big screen.
 local ARC_POINTS, OVERLAP = 5, 6
@@ -274,23 +274,26 @@ function Wheel.create(setup: {
 	ring.AnchorPoint = Vector2.new(0.5, 0.5)
 	ring.Parent = catcher
 	local hints = Instance.new("Frame")
-	hints.BackgroundTransparency = 1
+	hints.BorderSizePixel = 0
+	hints.BackgroundColor3 = Ui.colors.steel
+	hints.BackgroundTransparency = Ui.PANEL_FADE
 	hints.AnchorPoint = Vector2.new(0.5, 1)
 	hints.Position = UDim2.new(0.5, 0, 1, -HINT_BOTTOM)
-	hints.Size = UDim2.new(1, 0, 0, HINT_HEIGHT)
+	hints.Size = UDim2.fromOffset(0, HINT_HEIGHT)
+	hints.AutomaticSize = Enum.AutomaticSize.X
+	Ui.pad(hints, 10, 0)
 	hints.Parent = catcher
 	local row = Ui.list(hints, 8, true)
 	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	for index, hint in setup.hints or {} do
-		local key = Ui.key(hints, hint.key, HINT_HEIGHT)
+		local key = Ui.key(hints, hint.key, HINT_KEY)
 		key.LayoutOrder = index * 2 - 1
 		local text = Ui.label(hints, hint.text, 16)
 		text.AutomaticSize = Enum.AutomaticSize.XY
 		text.Size = UDim2.new()
 		text.TextWrapped = false
 		text.LayoutOrder = index * 2
-		Ui.outline(text)
 		KeyNames.follow(key, function()
 			local pad = hint.pad
 			key.Text = if pad and KeyNames.onPad() then KeyNames.pad(pad) else hint.key

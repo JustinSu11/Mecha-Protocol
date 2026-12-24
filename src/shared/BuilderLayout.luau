@@ -107,7 +107,8 @@ local function computer(
 	isPainting: boolean,
 	hasBlocks: boolean,
 	left: number,
-	right: number
+	right: number,
+	onTouch: boolean
 ): Layout
 	local edge, bar, side, numbers = 16, 52, 168, 220
 	local top = bar + 14
@@ -126,7 +127,8 @@ local function computer(
 	tag.x, tag.w = free.x, free.w
 	local layout: Layout = {
 		compact = false,
-		look = drawer == nil,
+		-- A finger taps the mech itself, so a tablet has no crosshair.
+		look = drawer == nil and not onTouch,
 		bar = { x = 0, y = 0, w = width, h = bar },
 		title = { x = titleAt, y = 0, w = toolsAt - titleAt, h = bar },
 		tools = { x = toolsAt, y = 9, w = toolsWidth, h = 34 },
@@ -145,11 +147,16 @@ local function computer(
 		slot = slot,
 		free = free,
 	}
+	local tall = if onTouch then 3 * 44 + 2 * BuilderLayout.BUTTON_GAP else 110
+	local more = { x = edge, y = height - edge - tall, w = side, h = tall }
 	if not drawer then
-		layout.help = { x = edge, y = height - edge - 164, w = 190, h = 164 }
+		if onTouch then
+			layout.more = more
+		else
+			layout.help = { x = edge, y = height - edge - 164, w = 190, h = 164 }
+		end
 		return layout
 	end
-	local more = { x = edge, y = height - edge - 110, w = side, h = 110 }
 	layout.more = more
 	if drawer == "Stats" then
 		layout.mech = nil
@@ -377,12 +384,13 @@ function BuilderLayout.of(
 	hasBlocks: boolean?,
 	onPad: boolean?,
 	left: number?,
-	right: number?
+	right: number?,
+	onTouch: boolean?
 ): Layout
 	local painting, blocks = isPainting == true, hasBlocks == true
 	local fromLeft, fromRight = left or 0, right or 0
 	if width >= 1000 and height >= 520 then
-		return computer(width, height, drawer, painting, blocks, fromLeft, fromRight)
+		return computer(width, height, drawer, painting, blocks, fromLeft, fromRight, onTouch == true)
 	end
 	local layout = if height > width
 		then upright(width, height, drawer, painting, blocks, fromLeft, fromRight)

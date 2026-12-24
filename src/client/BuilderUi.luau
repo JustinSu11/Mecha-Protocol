@@ -196,7 +196,7 @@ local function buttonGrid(parent: Instance): Grid
 			place(frame, rect)
 			if rect then
 				local wide, tall = GridFit.cell(rect.w, perRow, BUTTON_GAP), GridFit.cell(rect.h, rows, BUTTON_GAP)
-				grid.CellSize = UDim2.fromOffset(wide, tall)
+				grid.CellSize = TvScale.cell(wide, tall)
 			end
 		end,
 	}
@@ -860,8 +860,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(bar, layout.bar)
 		place(heading, layout.title)
 		heading.TextSize = Ui.text(top.title, if compact then top.title else nil)
-		-- Where the tools have a line of their own, as on an upright phone, they share all of it.
-		local isUpright = layout.chip ~= nil
+		-- An upright phone has no quick slots. Its tools have a line of their own and share all of it.
+		local isUpright = layout.slot == 0
 		local hasKeys = KeyNames.onKeys() and not compact
 		local function named(button: TextButton, name: string, side: number): Named
 			local words = keyed[button]
@@ -944,7 +944,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 		local list = layout.cards
 		place(cardList, if list then { x = list.x - 2, y = list.y - 2, w = list.w + 4, h = list.h + 4 } else nil)
-		cardGrid.CellSize = UDim2.fromOffset(layout.card.w, layout.card.h)
+		cardGrid.CellSize = TvScale.cell(layout.card.w, layout.card.h)
 		cardGrid.CellPadding = UDim2.fromOffset(layout.gap, layout.gap)
 		for _, made in cards do
 			made.resize(compact)

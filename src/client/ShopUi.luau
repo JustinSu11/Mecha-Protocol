@@ -643,6 +643,22 @@ function ShopUi.view(parent: Instance): ViewportFrame
 	return view
 end
 
+-- Makes the cells of `layout` fill the whole width of `grid`. `tall` gives their height. The cells and the gaps are
+-- shares of the width that come to whole real pixels, so on a scaled screen too the last one stays on its line.
+function ShopUi.fill(
+	grid: GuiObject,
+	layout: UIGridLayout,
+	columns: number,
+	gap: number,
+	tall: (wide: number) -> number
+)
+	local scale, width = TvScale.now(), math.max(math.floor(grid.AbsoluteSize.X), 1)
+	local between = math.round(gap * scale)
+	local wide = GridFit.cell(width - 1, columns, between)
+	layout.CellPadding = UDim2.new(between / width, 0, 0, gap)
+	layout.CellSize = UDim2.new(wide / width, 0, 0, tall(wide / scale))
+end
+
 -- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.
 -- With `isEven`, it uses fewer columns if that fills every line.
 function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: number?): Frame
@@ -667,8 +683,9 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: 
 			end
 			columns = if count > 0 then GridFit.even(count, columns) else columns
 		end
-		local cell = GridFit.cell(width, columns, ITEM_GAP)
-		layout.CellSize = UDim2.fromOffset(cell, ITEM_STRIP + math.floor(cell * ITEM_ART) + ITEM_PLATE)
+		ShopUi.fill(grid, layout, columns, ITEM_GAP, function(wide)
+			return ITEM_STRIP + math.floor(wide * ITEM_ART) + ITEM_PLATE
+		end)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()

@@ -496,7 +496,7 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 			top.Size = UDim2.new(1, 0, 0, head)
 			grid.Position = UDim2.fromOffset(0, head + 6)
 			grid.Size = UDim2.fromOffset(width, gridHeight)
-			cells.CellSize = UDim2.fromOffset(wide, tall)
+			cells.CellSize = TvScale.cell(wide, tall)
 			rule.Position = UDim2.fromOffset(0, head + 6 + gridHeight + 6)
 			rule.Size = UDim2.new(1, 0, 0, RULE_HEIGHT)
 			local content = head + 6 + gridHeight + 6 + RULE_HEIGHT + 12

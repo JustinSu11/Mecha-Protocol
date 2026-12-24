@@ -777,7 +777,9 @@ function Hud.start()
 		if head then
 			table.remove(lines, 1)
 			-- The lines start 2% down the screen, and the plate at its very top, in the strip with Roblox's buttons.
-			teamRoom = nextMatch.frame.Size.Y.Offset + HEAD_GAP - 0.02 * screen.Y - TopStrip.height()
+			local under = nextMatch.frame.Size.Y.Offset + HEAD_GAP - TopStrip.height()
+			-- On an upright phone the lines are as wide as the screen, so they start below Roblox's buttons.
+			teamRoom = (if isNarrow then math.max(under, 0) else under) - 0.02 * screen.Y
 		end
 		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
 		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil

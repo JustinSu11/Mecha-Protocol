@@ -7,6 +7,7 @@ local Chassis = require(Shared:WaitForChild("Chassis"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local BlockRow = {}
@@ -79,7 +80,7 @@ function BlockRow.create(parent: Instance, onPick: (name: string) -> ()): Row
 			local fit = if isSmall then SMALL else BIG
 			local rows = math.ceil(#Chassis.KINDS / columns)
 			grid.CellPadding = UDim2.fromOffset(fit.gap, fit.gap)
-			grid.CellSize = UDim2.fromOffset(GridFit.cell(width, columns, fit.gap), GridFit.cell(height, rows, fit.gap))
+			grid.CellSize = TvScale.cell(GridFit.cell(width, columns, fit.gap), GridFit.cell(height, rows, fit.gap))
 			-- A phone has room for one line of numbers.
 			local lines = if isSmall then 1 else 2
 			local nameTall, textTall = math.round(fit.name * 1.5), math.round(fit.text * 1.5)

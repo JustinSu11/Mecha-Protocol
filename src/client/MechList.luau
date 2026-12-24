@@ -223,7 +223,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		local top = fit.edge + fit.line
 		shelf.Position = UDim2.fromOffset(fit.edge - 2, top - 2)
 		shelf.Size = UDim2.new(1, -2 * fit.edge + 4, 1, -top - fit.edge + 4)
-		grid.CellSize = UDim2.fromOffset(fit.card.w, fit.card.h)
+		grid.CellSize = TvScale.cell(fit.card.w, fit.card.h)
 		grid.CellPadding = UDim2.fromOffset(fit.gap, fit.gap)
 
 		for index = 1, total do

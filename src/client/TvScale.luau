@@ -36,6 +36,12 @@ function TvScale.size(item: GuiBase2d): Vector2
 	return item.AbsoluteSize / TvScale.now()
 end
 
+-- The size of a grid's cells. Under a UIScale a cell can end between two real pixels, and rounding them up would push the
+-- last one of a full line to the next. So they get a little smaller there.
+function TvScale.cell(width: number, height: number): UDim2
+	return UDim2.fromOffset(if TvScale.now() % 1 == 0 then width else width - 2, height)
+end
+
 -- Real screen pixels in the units that offsets use.
 function TvScale.at(point: Vector2): Vector2
 	return point / TvScale.now()

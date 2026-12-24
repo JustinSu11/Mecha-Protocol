@@ -457,7 +457,7 @@ function InventoryScreen.start()
 		shelf.Size = UDim2.fromOffset(layout.cards.w + 4, layout.cards.h + 4)
 		empty.Position = UDim2.fromOffset(layout.cards.x, layout.cards.y)
 		empty.Size = UDim2.fromOffset(layout.cards.w, 56)
-		grid.CellSize = UDim2.fromOffset(layout.card.w, layout.card.h)
+		grid.CellSize = TvScale.cell(layout.card.w, layout.card.h)
 		grid.CellPadding = UDim2.fromOffset(layout.gap, layout.gap)
 		for _, card in cards do
 			card.resize(layout.small)

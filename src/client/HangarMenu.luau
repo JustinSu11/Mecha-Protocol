@@ -232,7 +232,7 @@ local isUnfolded = false
 -- The bars of the hamburger button, and the room around the open buttons.
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
 -- The line above the buttons that names the controller's button for them.
-local HINT_HEIGHT, HINT_GAP = 22, 6
+local HINT_HEIGHT, HINT_KEY, HINT_GAP = 30, 20, 6
 
 local function isPiloting(): boolean
 	local mechs = workspace:FindFirstChild("Mechs")
@@ -298,7 +298,7 @@ local function arrange()
 	-- In a mech the D-pad switches weapons.
 	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
 	local first = EdgeColumn.burger(screen.Y, piloting).y
-	made.hint.Position = UDim2.fromOffset(10, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
+	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
@@ -374,16 +374,18 @@ local function makeFold(): Fold
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Size = UDim2.fromOffset(0, HINT_HEIGHT)
 	hint.AutomaticSize = Enum.AutomaticSize.X
-	hint.BackgroundTransparency = 1
+	hint.BorderSizePixel = 0
+	hint.BackgroundColor3 = ShopUi.colors.steel
+	hint.BackgroundTransparency = ShopUi.PANEL_FADE
 	hint.Visible = false
+	ShopUi.pad(hint, HINT_GAP, 0)
 	ShopUi.list(hint, HINT_GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
-	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_HEIGHT).LayoutOrder = 1
+	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_KEY).LayoutOrder = 1
 	local words = ShopUi.label(hint, "Menu", 16)
 	words.LayoutOrder = 2
 	words.AutomaticSize = Enum.AutomaticSize.XY
 	words.Size = UDim2.new()
 	words.TextWrapped = false
-	ShopUi.outline(words)
 	hint.Parent = gui
 	KeyNames.follow(gui, function()
 		task.defer(arrange)

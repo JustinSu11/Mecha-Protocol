@@ -223,6 +223,27 @@ do
 	assert(layout.power.w >= 100 and layout.clock.w >= 80, `{name}: the Power or the clock is too narrow`)
 end
 
+-- A tablet is as large as a computer, but it has no keys. So it has the tools as buttons, large enough for a thumb, and
+-- no crosshair, whatever is open.
+for _, screen in { { 1024, 768 }, { 1180, 820 } } do
+	local width, height = screen[1], screen[2]
+	for _, open in opens do
+		local layout =
+			BuilderLayout.of(width, height, open.drawer, open.isPainting, open.hasBlocks, false, 120, 0, true)
+		local name = `a {width} x {height} tablet with {open.name} open`
+		assert(not layout.look and not layout.help, `{name}: it shows keys or a crosshair`)
+		local more = layout.more
+		assert(more, `{name}: no buttons to take a part off or turn it`)
+		local rows = math.ceil(BuilderLayout.MORE / layout.moreColumns)
+		assert(GridFit.cell(more.h, rows, BuilderLayout.BUTTON_GAP) >= 44, `{name}: too short for a thumb`)
+		for _, rect in
+			{ layout.kinds or layout.bar, layout.paint or layout.bar, layout.hotbar or layout.bar, layout.hint }
+		do
+			assert(not overlap(more, rect), `{name}: something covers the tools`)
+		end
+	end
+end
+
 -- The frame in docs/screens/robocraft/builder-parts.jpg: five cards of about 159 by 134 on a PC, and five on a phone.
 local pc = BuilderLayout.of(1280, 720, "Parts")
 assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, "the PC frame has five cards a line")
