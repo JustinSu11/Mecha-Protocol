@@ -40,6 +40,35 @@ local function guns(): { any }
 	table.insert(build, { id = id, parent = top, cell = { x = -2, y = 4, z = 0 }, face = 3, turn = 2 })
 	return build
 end
+-- A starter mech with a long heavy arm on its left side only, and all four machine guns out there.
+local function lopsided(): { any }
+	local build = starter()
+	local id = "JunkMachineGun"
+	table.insert(build, { id = "JunkFrame", parent = 3, cell = { x = -4, y = -1, z = 0 }, face = 3 })
+	local out = #build
+	table.insert(build, { id = "JunkFrame", parent = out, cell = { x = -5, y = 1, z = 0 }, face = 1 })
+	table.insert(build, { id = "JunkFrame", parent = #build, cell = { x = -5, y = 3, z = 0 }, face = 1 })
+	local top = #build
+	table.insert(build, { id = id, parent = out, cell = { x = -6, y = 0, z = 0 }, face = 3, turn = 2 })
+	table.insert(build, { id = id, parent = out + 1, cell = { x = -6, y = 2, z = 0 }, face = 3, turn = 2 })
+	table.insert(build, { id = id, parent = top, cell = { x = -6, y = 4, z = 0 }, face = 3, turn = 2 })
+	table.insert(build, { id = id, parent = top, cell = { x = -4, y = 5, z = 0 }, face = 1 })
+	return build
+end
+-- The 400-part mech without its outer cubes on top, and a cloaking part up there instead.
+local function huge(): { any }
+	local build, top, best = {}, nil, -math.huge
+	for _, placed in LoadTestBuild() do
+		if not (placed.id == "JunkCube" and placed.cell.y >= 4) then
+			table.insert(build, placed)
+			if placed.id == "JunkCube" and placed.cell.x == 0 and placed.cell.z == 0 and placed.cell.y > best then
+				top, best = #build, placed.cell.y
+			end
+		end
+	end
+	table.insert(build, { id = "JunkCloak", parent = top, cell = { x = 0, y = best + 1, z = 0 }, face = 1 })
+	return build
+end
 -- A copy of the build with `id` on the first free spot on top of it, the closest to its middle.
 local function with(build: { any }, id: string): { any }
 	local best, near = nil, math.huge
@@ -81,7 +110,8 @@ end
 local builds: { [string]: any } = {
 	starter = StarterKit.build,
 	guns = guns(),
-	full = LoadTestBuild(400),
+	full = LoadTestBuild(),
+	lopsided = lopsided(),
 	buzzsaw = ready.buzzsaw,
 	gorilla = ready.gorilla,
 	buzzsawCloak = with(ready.buzzsaw, "JunkCloak"),
@@ -90,4 +120,6 @@ local builds: { [string]: any } = {
 for _, grade in GRADES do
 	builds["look" .. grade] = with(starter(), grade .. "Cloak")
 end
+builds.lookHuge = huge()
+builds.lookLopsided = with(lopsided(), "JunkCloak")
 return builds

@@ -165,10 +165,10 @@ end
 local function runDuels()
 	watchFrom(Vector3.new(900, FLOOR + 60, 0))
 	local jobs: { { any } } = {}
-	for run = 1, 4 do
-		for _, other in { "guns", "starter", "full" } do
+	for run = 1, 3 do
+		for _, other in { "guns", "lopsided", "full", "starter" } do
 			for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
-				if other ~= "starter" or run <= 2 then
+				if run <= 2 or other == "guns" or other == "full" then
 					table.insert(jobs, { melee, other, run })
 				end
 			end
@@ -207,14 +207,18 @@ local GRADES = {
 	"Extinction",
 	"God",
 	"Forbidden",
+	-- A mech of 361 parts, and one with all its weight on the left.
+	"Huge",
+	"Lopsided",
 }
 local function runLook()
-	block(Vector3.new(2000, 20, 1200), Vector3.new(720, FLOOR - 10, 0), 0)
+	block(Vector3.new(2400, 20, 1200), Vector3.new(920, FLOOR - 10, 0), 0)
 	watchFrom(Vector3.new(720, FLOOR + 60, 100))
 	local row: { Model } = {}
 	for index, grade in GRADES do
 		-- They face +z, where the camera stands.
-		local ground = CFrame.new((index - 1) * 130, FLOOR + 1, 0) * CFrame.Angles(0, math.pi, 0)
+		local x = if index <= 12 then (index - 1) * 130 else 1430 + (index - 12) * 190
+		local ground = CFrame.new(x, FLOOR + 1, 0) * CFrame.Angles(0, math.pi, 0)
 		local fighter = spawnMech(`Look{grade}`, builds["look" .. grade], ground, true)
 		fighter.mech:SetAttribute("Squad", 1)
 		table.insert(row, fighter.mech)

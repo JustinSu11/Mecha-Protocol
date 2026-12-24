@@ -1,6 +1,6 @@
 --!strict
 -- Client half of the look test. Workspace.MeleeShot puts the camera somewhere: a grade such as "Warlord" for a close
--- picture of its part, "row" for all twelve, or a number of studs from the middle of the row. Workspace.MeleeList = a mech's
+-- picture of its part, "Huge" or "Lopsided" for the whole of that mech, "row" for all twelve, or a number of studs from the middle of the row. Workspace.MeleeList = a mech's
 -- name lists everything that still shows of it.
 local RunService = game:GetService("RunService")
 local FLOOR = 4000
@@ -21,7 +21,11 @@ RunService:BindToRenderStep("MeleeShot", Enum.RenderPriority.Last.Value + 1, fun
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = 50
 	local part = if typeof(shot) == "string" then partOf(shot) else nil
-	if part then
+	local whole = if shot == "Huge" or shot == "Lopsided" then mechs:FindFirstChild("Look" .. shot) else nil
+	if whole and whole:IsA("Model") then
+		local middle = whole:GetPivot().Position
+		camera.CFrame = CFrame.lookAt(middle + Vector3.new(90, 50, 230), middle)
+	elseif part then
 		camera.CFrame = CFrame.lookAt(part.Position + Vector3.new(16, 8, 24), part.Position)
 	elseif shot == "row" then
 		camera.CFrame = CFrame.lookAt(Vector3.new(715, FLOOR + 260, 1050), Vector3.new(715, FLOOR + 30, 0))
