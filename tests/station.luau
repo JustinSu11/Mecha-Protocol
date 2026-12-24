@@ -77,17 +77,23 @@ local function flat(a: Vector3, b: Vector3): number
 	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
 end
 
--- The harness cables end at the pilot's shoulders, which are 0.8 above and 1.5 beside the middle of their body.
+-- With a pilot plugged in, the harness cables end over the shoulders, whose top is 0.8 above and whose outside is 2 beside
+-- the middle of the body, and clear of the head, which is 0.6 to each side. DockMotion swings each one around its upper end,
+-- 0.35 studs towards the chest.
 local function harness(dock)
 	local pilot, count = SPOT:PointToObjectSpace(dock.Rig.CFrame.Position), 0
 	for _, part in dock.PilotRig:GetChildren() do
 		if part.Name == "Umbilical" then
 			local place = SPOT:ToObjectSpace(part.CFrame)
 			local along = place.RightVector * part.Size.X / 2
-			local low = place.Position + (if along.Y < 0 then along else -along) - pilot
-			assert(low.Y > 0.8 and low.Y < 1.5, `a harness cable ends {low.Y} studs above the pilot's middle`)
-			local beside = (low * Vector3.new(1, 0, 1)).Magnitude
-			assert(beside > 0.8 and beside < 1.6, `a harness cable ends {beside} studs beside the pilot`)
+			local down = if along.Y < 0 then along else -along
+			local top, reach = place.Position - down, down * 2
+			local toward = pilot + Vector3.new(0, 1, 0) - (top + reach)
+			local swing = CFrame.fromAxisAngle(reach:Cross(toward).Unit, 0.35 / reach.Magnitude)
+			local tip = top + swing * reach - pilot
+			assert(tip.Y > 0.8 and tip.Y < 1.3, `a harness cable ends {tip.Y} studs above the pilot's middle`)
+			local beside = (tip * Vector3.new(1, 0, 1)).Magnitude
+			assert(beside > 0.9 and beside < 1.7, `a harness cable ends {beside} studs beside the pilot`)
 			count += 1
 		end
 	end
@@ -184,20 +190,42 @@ do
 		end
 	end
 	local far = flat(dock.Rig.CFrame.Position, controls.BuildHere.CFrame.Position)
-	-- The power cable that clutter.luau lays from the middle of the rig to the wall, in lengths.
-	local clutter = add("Model", "Clutter", dock)
+	-- The power cable that clutter.luau lays from the middle of the rig to the wall, in lengths that overlap a little. In some
+	-- docks the first one is short.
 	local from = SPOT:PointToObjectSpace(dock.Rig.CFrame.Position) * Vector3.new(1, 0, 1)
-	for k = 0, 1 do
-		local cable = add("MeshPart", "Pipe", clutter)
-		cable.Material = roblox.Enum.Material.Rubber
-		cable.Size = Vector3.new(21.5, 2.2, 2.2)
-		cable.CFrame = SPOT * CFrame.new(from + Vector3.new(10 + 20 * k, 0.9, 0))
+	local cables = {}
+	for _, first in { 20, 5.4, 4, 2.8 } do
+		local lengths = {}
+		for _, span in { { 0, first }, { first, first + 20 }, { first + 20, first + 40 } } do
+			local cable = Instance.new("MeshPart")
+			cable.Material = roblox.Enum.Material.Rubber
+			cable.Size = Vector3.new(span[2] - span[1] + 1.5, 2.2, 2.2)
+			cable.CFrame = SPOT * CFrame.new(from + Vector3.new((span[1] + span[2]) / 2, 0.9, 0))
+			table.insert(lengths, cable)
+		end
+		cables[first] = lengths
+	end
+	local clutter = add("Model", "Clutter", dock)
+	for _, lengths in cables do
+		for _, cable in lengths do
+			cable.Parent = clutter
+		end
 	end
 	station(dock)
-	local cable, second = clutter:GetChildren()[1], clutter:GetChildren()[2]
-	local gap = flat(cable.CFrame.Position, dock.Rig.CFrame.Position) - cable.Size.X / 2
-	assert(gap > 3 and gap < 6, `the cable on the floor ends {gap} studs from the pilot`)
-	assert(second.Size.X == 21.5, "a length of the cable that is not at the rig changed")
+	for first, lengths in cables do
+		local spans = {}
+		for _, cable in lengths do
+			if cable.Parent then
+				local middle = flat(cable.CFrame.Position, dock.Rig.CFrame.Position)
+				table.insert(spans, { middle - cable.Size.X / 2, middle + cable.Size.X / 2 })
+			end
+		end
+		assert(spans[1][1] > 4 and spans[1][1] < 7, `the cable on the floor ends {spans[1][1]} studs from the pilot`)
+		for i = 2, #spans do
+			assert(spans[i][1] <= spans[i - 1][2], `a gap in the cable whose first length is {first}`)
+		end
+		assert(near(spans[#spans][2], first + 40.75, 0.01), "the far end of the cable moved")
+	end
 
 	local beam = rig.Gantry
 	local low, high = heights(beam)

@@ -14,11 +14,12 @@ local OLDER = { rig = 0.72, desk = 0.85, apart = 0.8 }
 local FLOOR = -0.2
 -- From a pilot's soles to the middle of their body.
 local BODY = 3
--- Where the harness cables end while nobody is plugged in, from the middle of a pilot's body: just over each shoulder.
--- The game pulls them the rest of the way (src/client/DockMotion.luau).
-local SHOULDER = Vector3.new(1.2, 1.25, 0)
--- How far from the pilot the power cable on the floor ends. clutter.luau laid it to the middle of the rig.
-local CLEAR = 5
+-- Where the harness cables end while nobody is plugged in, from the middle of a pilot's body: beside each shoulder. Plugging
+-- in swings them up and in by about 0.3 (src/client/DockMotion.luau), so then they end just over the shoulders.
+local SHOULDER = Vector3.new(1.4, 0.75, 0)
+-- How far from the pilot the power cable on the floor ends. clutter.luau laid it to the middle of the rig. What is left of
+-- a length and shorter than SCRAP goes too.
+local CLEAR, SCRAP = 5, 1
 -- How high dock.py drew the round base of the rig, and how wide.
 local BASE, WIDE = 1.05, 10.4
 
@@ -109,15 +110,26 @@ return function(dock)
 	for _, part in if clutter then clutter:GetChildren() else {} do
 		if part:IsA("BasePart") and part.Material == Enum.Material.Rubber then
 			local place = spot:ToObjectSpace(part.CFrame)
-			for _, along in { place.RightVector, -place.RightVector } do
-				local tail = place.Position - along * part.Size.X / 2
-				local away = Vector3.new(tail.X - pilot.X, 0, tail.Z - pilot.Z)
-				local far, long = away.Magnitude, part.Size.X
-				-- Only the first length starts at the rig. It keeps its other end.
-				if far > CLEAR and long > far - CLEAR and (away + along * long).Magnitude < CLEAR - 1 then
-					part.Size = Vector3.new(far - CLEAR, part.Size.Y, part.Size.Z)
-					part.CFrame = spot * (CFrame.new(tail + along * (far - CLEAR) / 2) * place.Rotation)
-					break
+			local along, long = place.RightVector, part.Size.X
+			local from = (place.Position - along * long / 2 - pilot) * Vector3.new(1, 0, 1)
+			-- Where the length enters and leaves the circle around the pilot, in studs from its first end.
+			local nearest = -from:Dot(along)
+			local beside = (from + along * nearest).Magnitude
+			if beside < CLEAR then
+				local half = math.sqrt(CLEAR ^ 2 - beside ^ 2)
+				local first, last = nearest - half, nearest + half
+				if first < long and last > 0 then
+					-- One end lies in the circle, or both do. The longer rest stays.
+					local a, b = 0, first
+					if long - last > first then
+						a, b = last, long
+					end
+					if b - a < SCRAP then
+						part:Destroy()
+					else
+						part.Size = Vector3.new(b - a, part.Size.Y, part.Size.Z)
+						part.CFrame = spot * (place * CFrame.new((a + b - long) / 2, 0, 0))
+					end
 				end
 			end
 		end
