@@ -1,6 +1,7 @@
 --!strict
 -- The parts window: every part the player owns as a grid of cards, with its kinds at the left and the picked part at
--- the right, as in Robocraft's inventory. A second tab fuses ten spare parts of one grade into one of the next.
+-- the right, as in Robocraft's inventory. A second tab fuses ten spare parts of one grade into one of the next, and
+-- a third switches between saved mechs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -9,6 +10,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local InventoryLayout = require(Shared:WaitForChild("InventoryLayout"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
+local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -16,6 +18,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
+local MechList = require(script.Parent:WaitForChild("MechList"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -32,7 +35,7 @@ local WINDOWS_A_FRAME = 8
 local STEP_WIDTH = 48
 -- Where the parts to make come in the fusing page, after every part that can go in.
 local TARGETS = 1000
-local TABS = { "Parts", "Fuse" }
+local TABS = { "Parts", "Fuse", "Mechs" }
 -- The two pictures on the fusing page, in pixels, and how wide that page gets.
 local FUSE_ART, FUSE_WIDTH = 96, 520
 -- The picked part's panel, on a big screen and on a phone: the strip with its grade, its picture, its name, a number's
@@ -41,11 +44,11 @@ type Fit = { strip: number, art: number, name: number, text: number, stat: numbe
 local BIG: Fit = { strip = 20, art = 170, name = 32, text = 15, stat = 24, button = 42, inset = 12 }
 local SMALL: Fit = { strip = 16, art = 76, name = 20, text = 13, stat = 18, button = 32, inset = 8 }
 -- Room in the heading for the window's name, and at the right for the number of parts and the close button.
-local TITLE_WIDTH, COUNT_WIDTH, CLOSE_WIDTH = 124, 90, 60
+local TITLE_WIDTH, COUNT_WIDTH, CLOSE_WIDTH = 136, 90, 60
 -- The room of the TITLES button beside the close button.
 local TITLES_WIDTH = 92
 -- A window narrower than this has no room for the number of parts.
-local COUNT_NEEDS = 572
+local COUNT_NEEDS = 640
 
 function InventoryScreen.start()
 	local askSpares = assert(ReplicatedStorage:WaitForChild("SpareParts", math.huge))
@@ -69,6 +72,8 @@ function InventoryScreen.start()
 		if tabRow and tabRow:IsA("ScrollingFrame") then
 			tabRow.Position = UDim2.fromOffset(start, 0)
 			tabRow.Size = UDim2.new(1, -start - CLOSE_WIDTH - TITLES_WIDTH, 1, -2)
+			-- On the narrowest phones the tabs get a little smaller.
+			Ui.fitTabs(tabButtons, width - start - CLOSE_WIDTH - TITLES_WIDTH)
 		end
 	end
 	-- Titles are something the player has too, so their window opens from here.
@@ -109,6 +114,10 @@ function InventoryScreen.start()
 	end
 
 	local tab = "Parts"
+	local mechs = MechList.new(body, function()
+		return menu.isShown() and tab == "Mechs"
+	end)
+	mechs.frame.Visible = false
 	local owned: { [string]: number } = {}
 	local spares: { [string]: number } = {}
 	local message = ""
@@ -559,13 +568,20 @@ function InventoryScreen.start()
 		for name, button in tabButtons do
 			Ui.tint(button, if name == tab then "Picked" else "Plain")
 		end
-		partCount.Text = `{UiText.number(countParts())} parts`
+		local saved = mechs.count()
+		partCount.Text = if tab == "Mechs"
+			then `{saved} {if saved == 1 then "mech" else "mechs"}`
+			else `{UiText.number(countParts())} parts`
+		menu.window.title.Text = if tab == "Mechs" then "Your mechs" else "Your parts"
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
+		mechs.frame.Visible = tab == "Mechs"
 		if tab == "Parts" then
 			refreshList()
-		else
+		elseif tab == "Fuse" then
 			refreshFuse()
+		else
+			mechs.refresh()
 		end
 	end
 
@@ -599,6 +615,10 @@ function InventoryScreen.start()
 		message = ""
 		clear()
 		refresh()
+		if name == "Mechs" then
+			-- A controller's bumper gets its answer at once.
+			task.spawn(mechs.load)
+		end
 	end
 
 	for _, name in TABS do
@@ -724,11 +744,17 @@ function InventoryScreen.start()
 	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
+	Pad.tabs(menu.window.frame, function(step)
+		openTab(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
+	end)
 	while true do
 		menu.update(true)
 		-- The fusing page shows counts that change with every tap, and the list only changes when it is told to.
+		-- The mechs page gets its price and its count a moment after it opens.
 		if menu.isShown() and tab == "Fuse" then
 			refreshFuse()
+		elseif menu.isShown() and tab == "Mechs" then
+			refresh()
 		end
 		task.wait(REFRESH_EVERY)
 	end

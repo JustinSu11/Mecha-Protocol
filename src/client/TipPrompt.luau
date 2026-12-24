@@ -37,15 +37,25 @@ function TipPrompt.start()
 	local title = Ui.label(panel, "KNOCKED OVER", 26, Ui.fonts.title)
 	title.TextColor3 = Ui.colors.short
 	title.Size = UDim2.fromScale(1, 0.42)
-	local waiting = Ui.label(panel, "", 18, Ui.fonts.title)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	-- The seconds left in an orange box and the words beside it stand together in the middle, whatever their width.
+	local countdown = Instance.new("Frame")
+	countdown.BackgroundTransparency = 1
+	countdown.Position = UDim2.fromScale(0, 0.45)
+	countdown.Size = UDim2.fromScale(1, 0.45)
+	countdown.Parent = panel
+	local layout = Ui.list(countdown, 8, true)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	local waiting = Ui.label(countdown, "", 18, Ui.fonts.title)
 	waiting.TextColor3 = Ui.colors.dim
-	waiting.Position = UDim2.fromScale(0.3, 0.45)
-	waiting.Size = UDim2.fromScale(0.6, 0.45)
-	waiting.TextXAlignment = Enum.TextXAlignment.Left
-	-- The seconds left, in an orange box.
-	local count = Ui.label(panel, "", 20, Ui.fonts.number)
-	count.AnchorPoint = Vector2.new(1, 0.5)
-	count.Position = UDim2.fromScale(0.27, 0.675)
+	waiting.AutomaticSize = Enum.AutomaticSize.X
+	waiting.Size = UDim2.fromScale(0, 1)
+	waiting.TextWrapped = false
+	waiting.LayoutOrder = 2
+	local count = Ui.label(countdown, "", 20, Ui.fonts.number)
+	count.LayoutOrder = 1
+	count.TextXAlignment = Enum.TextXAlignment.Center
 	count.BackgroundTransparency = 0
 	count.BackgroundColor3 = Ui.colors.well
 	Ui.corner(count, 2)
@@ -54,13 +64,11 @@ function TipPrompt.start()
 	up.AnchorPoint = Vector2.new(0.5, 0)
 	up.Position = UDim2.fromScale(0.5, 0.45)
 	Ui.tint(up, "Main")
-	local key = Ui.label(up, "Space", 14, Ui.fonts.title)
+	-- As wide as the key's name, so it stays clear of GET UP.
+	local key = Ui.key(up, "Space", 26)
+	key.FontFace = Ui.fonts.title
 	key.AnchorPoint = Vector2.new(1, 1)
 	key.Position = UDim2.new(1, 6, 1, 6)
-	key.BackgroundTransparency = 0
-	key.BackgroundColor3 = Ui.colors.bone
-	key.TextColor3 = Ui.colors.ink
-	Ui.corner(key, 8)
 	Ui.stroke(key)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -104,9 +112,7 @@ function TipPrompt.start()
 			elseif KeyNames.onKeys() then "Space"
 			else "JUMP"
 		key.TextSize = if small then 11 else 14
-		-- Wider for a PlayStation's "Cross".
-		local wide = if #key.Text > 4 then 8 else 0
-		key.Size = UDim2.fromOffset((if small then 40 else 52) + wide, if small then 20 else 26)
+		key.Size = UDim2.fromOffset(0, if small then 20 else 26)
 	end)
 end
 
