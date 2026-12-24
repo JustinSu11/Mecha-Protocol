@@ -26,7 +26,14 @@ local function heightAt(x: number, z: number): number
 	return 12 * math.sin(x / 90) * math.cos(z / 110) + 4 * math.sin(z / 40)
 end
 
-local arena = { IsA = function() end }
+-- The arena stands far from the yard, as all maps but one do.
+local MIDDLE = Vector3.new(16200, 0, -9353)
+local arena = {
+	IsA = function() end,
+	GetAttribute = function()
+		return MIDDLE
+	end,
+}
 local yard = {
 	GetAttribute = function()
 		return APOTHEM
@@ -38,7 +45,7 @@ local yard = {
 		return CFrame.new()
 	end,
 }
-local services = {
+local services: any = {
 	CollectionService = {
 		GetTagged = function()
 			return {}
@@ -55,7 +62,12 @@ local services = {
 		},
 	},
 }
+local Arenas = luau.load(fs.readFile("src/shared/Arenas.luau"), { debugName = "Arenas" })()
+services.ReplicatedStorage = { Shared = { Arenas = Arenas } }
 local environment = {
+	require = function(module: any)
+		return module
+	end,
 	Vector3 = Vector3,
 	CFrame = CFrame,
 	Enum = { RaycastFilterType = { Include = 1 } },
@@ -105,6 +117,11 @@ local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), { environm
 math.randomseed(1)
 local sites = LiftSites.find(yard, HALF)
 assert(#sites >= 32, `Only {#sites} places for the lifts of 32 squads`)
+-- All of them in the arena, well inside its wall.
+for _, site in sites do
+	local offset = site.Position - MIDDLE
+	assert(Vector3.new(offset.X, 0, offset.Z).Magnitude <= APOTHEM - 700, `A lift comes up {offset} from the middle`)
+end
 -- Without as much work as in the real arena, the time below says nothing.
 assert(rays >= 16000, `Only {rays} rays, so this ground is easier to search than the real one`)
 assert(now <= LEFT, string.format("The search takes %.1f seconds, so ready squads wait for it", now))

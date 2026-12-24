@@ -47,5 +47,11 @@ print("ok: the hangar keeps its light on every sky")
 
 -- Build mode stands in a closed gray bay. Roblox cuts every part off at 2,048 studs a side, and the sky showed through the
 -- gaps when the walls were meant to be longer.
-local bay = tonumber(fs.readFile("src/client/BuilderStage.luau"):match("local BAY, WALL = (%d+)"))
-assert(bay and bay <= 2048, "The walls of the build bay are longer than Roblox allows, so they leave gaps")
+local stage = fs.readFile("src/client/BuilderStage.luau")
+local small, onPhone, bay =
+	stage:match("then 1 / (%d+) else 1\n"), stage:match("local BAY, WALL = if SCALE < 1 then (%d+) else (%d+)")
+small, onPhone, bay = tonumber(small), tonumber(onPhone), tonumber(bay)
+assert(
+	small and onPhone and bay and bay <= 2048 and onPhone / small <= 2048,
+	"The walls of the build bay are longer than Roblox allows, so they leave gaps"
+)

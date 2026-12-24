@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Visits = require(ReplicatedStorage.Shared.Visits)
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Collisions = require(script.Parent.Collisions)
 local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
@@ -36,7 +37,7 @@ export type Loan = { rig: CFrame, ground: CFrame }
 local free: { Dock } = {}
 local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
--- A mech this close to the middle of a dock is in the way of another one, in studs.
+-- A mech of up to 120 studs this close to the middle of a dock is in the way of another one, in studs.
 local OCCUPIED = 130
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
@@ -61,8 +62,11 @@ end
 local function isOccupied(dock: Dock): boolean
 	local ground = groundOf(dock).Position
 	for _, mech in mechs:GetChildren() do
-		if mech:IsA("Model") and ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude < OCCUPIED then
-			return true
+		if mech:IsA("Model") then
+			local away = ((mech:GetPivot().Position - ground) * Vector3.new(1, 0, 1)).Magnitude
+			if away < OCCUPIED + MechSize.beyond(mech) then
+				return true
+			end
 		end
 	end
 	return false
@@ -413,12 +417,10 @@ function Docks.start(yard: Model)
 	for _, model in folder:GetChildren() do
 		table.insert(free, readDock(model))
 	end
-	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.
-	local concourse = ring:FindFirstChild("Concourse")
-	for _, bay in if concourse then concourse:GetChildren() else {} do
-		local post = bay:FindFirstChild("Signpost")
-		if post and post:IsA("BasePart") then
-			post.CollisionGroup = MechAssembly.DOCKS
+	-- The plinths of the hall's walls keep only pilots on foot away. They would trip a mech that drives along a wall.
+	for _, item in ring:GetDescendants() do
+		if item:IsA("BasePart") and item.Name == DockPlan.WALL_FOOT then
+			item.CollisionGroup = MechAssembly.DOCKS
 		end
 	end
 	-- The elevator stands beside Dock 01. A mech that turned there climbed it from ledge to ledge, up to its roof.

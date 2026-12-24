@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
@@ -79,7 +80,8 @@ local function used(mech: Model)
 		end
 	else
 		local middle = middleOf(place)
-		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = Bursts.floor(middle) })
+		local scale = (ability.far + MechSize.beyond(mech)) / 200
+		Bursts.play("Emp", UP + middle, scale, { floor = Bursts.floor(middle) })
 		GameSounds.voiced("Emp", id, mech, false, middle)
 	end
 end
