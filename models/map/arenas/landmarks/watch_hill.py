@@ -272,9 +272,9 @@ def cheek(w, side):
     # Armor plates still bolted on, one torn loose.
     prism(w, "sage", "patched", [(4, 129), (62, 129), (50, 172), (14, 172)], *sorted((side * 108, side * 115)), 1.6)
     if side > 0:
-        prism(w, "sage", "cross", [(-66, 129), (-8, 129), (-12, 172), (-50, 172)], 108, 115, 1.6)
+        prism(w, "sage", "patched", [(-66, 129), (-8, 129), (-12, 172), (-50, 172)], 108, 115, 1.6)
     else:
-        w.box("sage", "cross", (50, 5, 42), move(-48, -124, 140) @ turn(-20, "X") @ turn(24, "Y"), (0.8, 1), cut=1)
+        w.box("sage", "split", (50, 5, 42), move(-48, -124, 140) @ turn(-20, "X") @ turn(24, "Y"), (0.8, 1), cut=1)
         beam(w, "red", (-38, -105, 126), (-22, -112, 160), 4)
     for p in (
         (-86, 112),

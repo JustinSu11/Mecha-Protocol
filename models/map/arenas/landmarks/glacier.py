@@ -136,7 +136,7 @@ def plate(w, s, b):
     gap = math.degrees(1.2 / ((r0 + r1) / 2))
     a0, a1 = s * step + gap, (s + 1) * step - gap
     grid = [[dish(a1 + (a0 - a1) * i / 2, r0 + (r1 - r0) * j / 2) for j in range(3)] for i in range(3)]
-    kind = ("calm", "calm", "split", "calm", "patched", "calm", "cross")[(s * 3 + b * 5) % 7]
+    kind = ("calm", "calm", "split", "calm", "patched", "calm", "split")[(s * 3 + b * 5) % 7]
     paint = "bone"
     if b == 4 and s % 6 in (2, 3):
         paint, kind = "orange", "calm"
