@@ -629,7 +629,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/station.luau`
 - **Repeats:** 0
 
-### L67. Bright is part of the fun, a dark arena is not a mood
+### L69. Bright is part of the fun, a dark arena is not a mood
 
 - **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
 - **Sure:** yes
