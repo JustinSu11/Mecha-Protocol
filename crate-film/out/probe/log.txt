@@ -1,0 +1,59 @@
+2026-12-24T03:58:16.441Z,4.441949,a2a4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:16.454Z,4.454942,cbd8,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_Edit
+2026-12-24T03:58:16.454Z,4.454942,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:16.457Z,4.457941,16c4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:16.459Z,4.459939,cbd8,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_Edit
+2026-12-24T03:58:16.459Z,4.459939,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:18.974Z,6.974583,a2a4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:18.975Z,6.975575,a2a4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:21.459Z,9.459252,bb20,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_Edit
+2026-12-24T03:58:21.459Z,9.459252,bb20,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:22.764Z,10.764956,a2a4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:23.885Z,11.885269,a2a4,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:26.972Z,14.972878,cd64,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:26.974Z,14.974876,bee8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:58:26.981Z,14.981866,bee8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.208Z,53.208611,cbd8,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_Edit
+2026-12-24T03:59:05.208Z,53.208611,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.209Z,53.209606,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.224Z,53.224289,cbd8,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayServer
+2026-12-24T03:59:05.224Z,53.224289,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.239Z,53.239334,bb20,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayClient
+2026-12-24T03:59:05.239Z,53.239334,bb20,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.424Z,53.424004,8cf0,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:05.976Z,53.976631,bb20,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayServer
+2026-12-24T03:59:05.976Z,53.976631,bb20,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:08.755Z,56.755848,bb20,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayServer
+2026-12-24T03:59:08.755Z,56.755848,bb20,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:08.760Z,56.760834,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:08.763Z,56.763824,8cf0,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:09.020Z,57.020126,cbd8,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayClient
+2026-12-24T03:59:09.020Z,57.020126,cbd8,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:09.504Z,57.504887,8cf0,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayServer
+2026-12-24T03:59:09.504Z,57.504887,8cf0,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:10.799Z,58.799187,7080,6 [telemetryLog] DmId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl-StudioGameStateType_PlayClient
+2026-12-24T03:59:10.799Z,58.799187,7080,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:10.800Z,58.800175,a090,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:11.113Z,59.113552,3b64,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:11.405Z,59.405560,5210,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+2026-12-24T03:59:11.406Z,59.406544,5210,6 [telemetryLog] PlaceSessionId: 68E28753-7555-4DA3-BB2E-A401B49D0FDE-C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl
+C:\Users\justi\AppData\Local\Roblox\Versions\version-f4c79f07a7ec40d0\RobloxStudioBeta.exe C:\Users\justi\Documents\MechaProtocol-playtest\crate-film-20261223\film-job20.rbxl
+CreatorError] Error: Invalid TexturePack source textures. PBR textures may not be visible in game. Change a TextureId property to retry.
+CreatorError] Error: Unable to generate 'Workspace.Probe.MeshPart.SurfaceAppearance' due to some of the textures being unavailable. Change a TextureId property to retry.
+CreatorError] Error: Unable to load Workspace.Probe.MeshPart.SurfaceAppearance - ColorMap 'rbxasset://crate-film/moon-rock.png' (Error: Temp read failed.).
+CreatorError] Error: Unable to load Workspace.Probe.MeshPart.SurfaceAppearance - EmissiveMap 'rbxasset://crate-film/moon-rock-glow.png' (Error: Temp read failed.).
+CreatorOutput] PROBE CreateMeshPartAsync ball.mesh true 2, 2, 2
+CreatorOutput] PROBE CreateMeshPartAsync p02-crust.mesh true 0.2728300094604492, 0.6597400307655334, 0.7441500425338745
+CreatorOutput] PROBE CreateMeshPartAsync p02-rock.mesh true 0.9794400334358215, 0.822950005531311, 0.8684899806976318
+CreatorOutput] PROBE SurfaceAppearance false The current thread cannot write 'ColorMapContent' (lacking capability Plugin)
+CreatorOutput] PROBE film 59.8 frames a second
+CreatorOutput] PROBE ready
+CreatorWarning] Warning: SurfaceAppearance.ColorMapContent has local asset 'rbxasset://crate-film/moon-rock.png'. Local asset is not supported in client.
+CreatorWarning] Warning: SurfaceAppearance.EmissiveMaskContent has local asset 'rbxasset://crate-film/moon-rock-glow.png'. Local asset is not supported in client.
+Error] Asset (Image) "" load failed in fetchTexturePackTextures: Invalid image or texture.
+Error] Asset (Image) "" load failed in fetchTexturePackTextures: TexturePackPreview failed.
+Error] Redundant Flag ID: AnimatedImages
+Error] Redundant Flag ID: ParticleTextureEffects
+Error] Redundant Flag ID: SolidModelingOnMeshes
+Output] Wrap-deformer fetching meshes resulted in error.  Skipping follow-on stages.
+StudioKeyEvents] open place (identifier = C:/Users/justi/Documents/MechaProtocol-playtest/crate-film-20261223/film-job20.rbxl) [start]
