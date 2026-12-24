@@ -180,15 +180,22 @@ for _, row in tableOf({ "Place", "Reward" }) do
 	end
 end
 
--- Account levels: which crate each gives, and what the curve comes to.
-for _, row in tableOf({ "Levels", "Crate for each level" }) do
+-- Account levels: which crate each gives, and what the curve comes to. An "Every 50th" row stands above the ranges.
+local levelRows = tableOf({ "Levels", "Crate for each level" })
+local special: { number } = {}
+for _, row in levelRows do
+	local every = string.match(row[1], "^Every (%d+)th$")
+	if every then
+		table.insert(special, numberIn(every))
+	end
+end
+for _, row in levelRows do
+	local every = string.match(row[1], "^Every (%d+)th$")
 	local first, last = string.match(row[1], "^(%d+) to (%d+)$")
 	local from = tonumber(first) or numberIn(row[1])
-	-- "30 and every 10th after" is a rule of its own, over the range it stands in.
-	local every = if string.find(row[1], "every 10th", 1, true) then 10 else 1
 	local upTo = tonumber(last) or from + 100
-	for level = from, upTo, every do
-		if every == 1 and level >= 30 and level % 10 == 0 then
+	for level = from, upTo, if every then from else 1 do
+		if not every and special[1] and level % special[1] == 0 then
 			continue
 		end
 		same(`The crate of level {level}`, Crates.list[Levels.crate(level)].name, row[2])

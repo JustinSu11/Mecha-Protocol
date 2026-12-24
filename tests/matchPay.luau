@@ -8,7 +8,16 @@ local Levels = require("../src/shared/Levels")
 local Rewards = require("../src/shared/Rewards")
 
 -- What a player's save got, added up over the match.
-type Got = { scrap: number, xp: number, fights: number, wins: number, days: number, kills: number, damage: number }
+type Got = {
+	scrap: number,
+	xp: number,
+	season: number,
+	fights: number,
+	wins: number,
+	days: number,
+	kills: number,
+	damage: number,
+}
 local got: { [any]: Got } = {}
 local results: { string } = {}
 -- Whose score went on which board, and who is an admin on a visit as a new player.
@@ -17,6 +26,8 @@ local visitor: any = nil
 local finished = 0
 local boost = 1
 local overtimeFights = 0
+-- Who may not buy random items.
+local restricted: any = nil
 local friends = 0
 -- The XP every player starts the test with. Someone who has fought before has at least 200.
 local held = 1000
@@ -32,7 +43,7 @@ local function newPlayer(name: string): any
 			return values[key]
 		end,
 	}
-	got[player] = { scrap = 0, xp = 0, fights = 0, wins = 0, days = 0, kills = 0, damage = 0 }
+	got[player] = { scrap = 0, xp = 0, season = 0, fights = 0, wins = 0, days = 0, kills = 0, damage = 0 }
 	return player
 end
 
@@ -87,9 +98,10 @@ local modules = {
 		get = function(player)
 			return { xp = held + got[player].xp }
 		end,
-		earn = function(player, scrap, xp)
+		earn = function(player, scrap, xp, seasonOnly)
 			got[player].scrap += scrap
 			got[player].xp += xp
+			got[player].season += xp + (seasonOnly or 0)
 		end,
 		useOvertime = function(_, scrap)
 			if overtimeFights < 1 or scrap <= 0 then
@@ -117,6 +129,11 @@ local modules = {
 		end,
 		finishFight = function()
 			return {}
+		end,
+	},
+	RandomItemPolicy = {
+		allows = function(player)
+			return player ~= restricted
 		end,
 	},
 	Fights = nil :: any,
@@ -232,6 +249,23 @@ Fights.record(mech, target, 100, "Shot")
 MatchPay.finish(player, mech, nil, false, true)
 assert(got[player].scrap == 3300 and got[player].xp > 400, `The late shot paid {got[player].scrap}`)
 boost = 1
+
+-- Every level gives a crate and XP boosts cost Robux. So where paid random items aren't allowed, the boosted part of the
+-- XP counts for the season only: a 2x fight worth 200 XP, and 300 with the win, gives 300 for the level, 600 for the
+-- season. Scrap is boosted as for everyone.
+boost = 2
+for _, name in { "Allowed", "Restricted" } do
+	player, mech = fight(name)
+	restricted = if name == "Restricted" then player else nil
+	mech.Parent = nil
+	MatchPay.out(player, mech, nil, false)
+	MatchPay.finish(player, mech, nil, true, false)
+	local level = if name == "Restricted" then 300 else 600
+	assert(got[player].xp == level, `{name}: {got[player].xp} XP for the level`)
+	assert(player:GetAttribute("EarnedXP") == level, `{name}: the card says {player:GetAttribute("EarnedXP")} XP`)
+	assert(got[player].season == 600 and got[player].scrap == 4600, `{name}: {got[player].season} for the season`)
+end
+boost, restricted = 1, nil
 
 -- Overtime pays the whole normal Scrap a second time, the win too, and uses up one fight.
 overtimeFights = 2

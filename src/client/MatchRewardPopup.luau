@@ -113,13 +113,9 @@ function MatchRewardPopup.start()
 		coinCorner.CornerRadius = UDim.new(if reward.scrap then 1 else 0, if reward.scrap then 0 else 2)
 		bar.set(math.min(matches, last) / last, colors.rust)
 		local nextOne = MatchRewards.nextOne(matches)
-		if nextOne then
-			local more = nextOne.matches - matches
-			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#f7941d"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
-		else
-			nextLine.Text = "That's every reward today. New ones at midnight UTC."
-		end
+		local more = nextOne.matches - matches
+		nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
+			.. `<font color="#f7941d"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		isOpen = true
 		card.Visible = true
 		if not GameSounds.play("Reward") then

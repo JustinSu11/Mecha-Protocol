@@ -2,12 +2,19 @@
 -- Account levels: how much XP each one takes and what it gives. Levels never end, and every one gives a crate. Justin
 -- decided that on 2026-12-24, after how Overwatch does it. Players can see every reward ahead of time.
 local Crates = require("./Crates")
+local Parts = require("./Parts")
 local Titles = require("./Titles")
 
 local Levels = {}
 
 -- The part of a save that levels change. `level` is the last level whose reward was given.
-export type Progress = { xp: number, level: number, crates: { [string]: number }, extras: { [string]: number } }
+export type Progress = {
+	xp: number,
+	level: number,
+	owned: { [string]: number },
+	crates: { [string]: number },
+	extras: { [string]: number },
+}
 
 -- Starting values. A decent fight pays about 200 XP. `Levels.matchXp` makes sure the first one is always enough.
 local FIRST_COST = 200
@@ -15,6 +22,8 @@ local FIRST_COST = 200
 local COST_STEP = 50
 -- From this level on every level takes the same, so the next one is never out of reach.
 local STEADY_FROM = 41
+-- Level 2 also gives this gun, so a new player's first match changes how they fight. Justin chose that on 2026-12-23.
+local FIRST_GUN = "JunkMachineGun"
 local STEADY_COST = FIRST_COST + COST_STEP * (STEADY_FROM - 2)
 
 -- All the XP it takes to reach a level from nothing.
@@ -42,16 +51,19 @@ function Levels.at(xp: number): number
 	return level
 end
 
--- The crate a level gives. The whole rule is here, because Justin may still change which levels give a Doomsday Crate.
+-- The crate a level gives.
 function Levels.crate(level: number): string
-	if level >= 30 and level % 10 == 0 then
+	if level % 50 == 0 then
 		return "Doomsday"
 	end
 	return if level <= 10 then "Rustbox" elseif level <= 20 then "Lockbox" else "Warden"
 end
 
--- What a level gives besides its crate, such as "title Salvager and a new border". Only every tenth level does.
+-- What a level gives besides its crate, such as "title Salvager and a new border". Only level 2 and every tenth level do.
 function Levels.extra(level: number): string?
+	if level == 2 then
+		return `a {Parts.list[FIRST_GUN].name}`
+	end
 	if level < 10 or level % 10 ~= 0 then
 		return nil
 	end
@@ -67,6 +79,9 @@ function Levels.claim(progress: Progress)
 		progress.level += 1
 		local crate = Levels.crate(progress.level)
 		progress.crates[crate] = (progress.crates[crate] or 0) + 1
+		if progress.level == 2 then
+			progress.owned[FIRST_GUN] = (progress.owned[FIRST_GUN] or 0) + 1
+		end
 	end
 	-- By the level they have, not the ones just paid, so players who passed a title before it existed get it too.
 	for _, title in Titles.list do

@@ -245,6 +245,8 @@ type Words = {
 	tag: (left: number) -> string,
 	away: (left: number) -> string,
 	rule: string,
+	-- What still comes once every card is earned, if anything does.
+	after: ((count: number) -> Step)?,
 	-- Shows the fights toward the week's Warden Crate too.
 	hasWeek: boolean,
 }
@@ -384,11 +386,13 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		progress.frame.Size = UDim2.fromOffset(barWidth, if small then 12 else 18)
 	end
 	local function refresh(count: number)
-		local nextOne = nextStep(words.steps, count)
+		local nextOne = nextStep(words.steps, count) or (if words.after then words.after(count) else nil)
+		-- The count runs to the last card, and past it to what comes next.
+		local toward = math.max(last.at, if nextOne then nextOne.at else 0)
 		played.Text = tostring(count)
-		playedWords.Text = `/ {last.at} {words.unit} today`
+		playedWords.Text = `/ {toward} {words.unit} today`
 		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, playedWords.Position.Y.Offset)
-		progress.set(UiText.share(math.min(count, last.at), last.at), colors.rust)
+		progress.set(UiText.share(math.min(count, toward), toward), colors.rust)
 		for _, item in cards do
 			local isEarned = count >= item.reward.at
 			local isNext = nextOne == item.reward
@@ -532,7 +536,11 @@ local MATCH_WORDS: Words = {
 	away = function(left)
 		return `after <b><font color="#f7941d">{left} more {if left == 1 then "match" else "matches"}</font></b>`
 	end,
-	rule = "Only matches where you deal damage count. Rewards arrive on their own.",
+	rule = "Only matches where you deal damage count. After the 10th, every 5th gives 500 Scrap.",
+	after = function(count)
+		local reward = MatchRewards.nextOne(count)
+		return { at = reward.matches, scrap = reward.scrap }
+	end,
 	hasWeek = true,
 }
 for _, reward in MatchRewards.list do
@@ -763,8 +771,8 @@ function ContractScreen.start()
 			layOut()
 			pick(MATCHES)
 		end
-		local most = MATCH_WORDS.steps[#MATCH_WORDS.steps].at
-		HangarMenu.note(menu.toggle, `{math.min(today("MatchesToday"), most)}/{most}`, colors.bone)
+		local played = today("MatchesToday")
+		HangarMenu.note(menu.toggle, `{played}/{MatchRewards.goal(played)}`, colors.bone)
 		if not menu.isShown() then
 			return
 		end

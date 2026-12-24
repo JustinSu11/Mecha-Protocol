@@ -19,7 +19,7 @@ assert(Levels.at(0) == 1 and Levels.at(199) == 1 and Levels.at(200) == 2 and Lev
 -- Levels never end, and even the most XP a save holds is answered at once.
 assert(Levels.at(999999999) == 41 + (999999999 - 47000) // 2150)
 
--- Levels 2 to 10 give a Rustbox, 11 to 20 a Lockbox and from 21 a Warden Crate, but every 10th from 30 on Doomsday.
+-- Levels 2 to 10 give a Rustbox, 11 to 20 a Lockbox and from 21 a Warden Crate. Every 50th gives a Doomsday Crate.
 for level, crate in
 	{
 		[2] = "Rustbox",
@@ -28,9 +28,12 @@ for level, crate in
 		[20] = "Lockbox",
 		[21] = "Warden",
 		[29] = "Warden",
-		[30] = "Doomsday",
-		[31] = "Warden",
-		[40] = "Doomsday",
+		[30] = "Warden",
+		[49] = "Warden",
+		[50] = "Doomsday",
+		[51] = "Warden",
+		[60] = "Warden",
+		[100] = "Doomsday",
 		[1000] = "Doomsday",
 		[1001] = "Warden",
 	}
@@ -39,7 +42,7 @@ do
 end
 
 local function fresh(xp: number, level: number): Levels.Progress
-	return { xp = xp, level = level, crates = {}, extras = {} }
+	return { xp = xp, level = level, owned = {}, crates = {}, extras = {} }
 end
 local function count(crates: { [string]: number }): number
 	local total = 0
@@ -56,13 +59,18 @@ slow.xp = 200
 Levels.claim(slow)
 Levels.claim(slow)
 assert(slow.level == 2 and slow.crates.Rustbox == 1 and count(slow.crates) == 1, "Claiming twice paid twice")
+-- A new player's first match also gives them a gun, and no later level does.
+assert(slow.owned.JunkMachineGun == 1 and count(slow.owned) == 1)
+slow.xp = 47000
+Levels.claim(slow)
+assert(slow.level == 41 and count(slow.owned) == 1)
 
 -- A save from before at level 41, the last one then, with far more XP: levels 42 to 60 are each paid once.
 local old = fresh(47000 + 19 * 2150 + 100, 41)
 Levels.claim(old)
 assert(old.level == 60, `Level {old.level}`)
--- 50 and 60 are Doomsday, the other 17 Warden. What it had paid before is not paid again.
-assert(old.crates.Doomsday == 2 and old.crates.Warden == 17 and count(old.crates) == 19)
+-- 50 is Doomsday, the other 18 Warden. What it had paid before is not paid again.
+assert(old.crates.Doomsday == 1 and old.crates.Warden == 18 and count(old.crates) == 19)
 Levels.claim(old)
 assert(count(old.crates) == 19, "Claiming again paid again")
 -- Titles of levels passed before there were titles arrive too.
@@ -119,10 +127,11 @@ assert(#Grades.names == 12 and #Grades.colors == 12)
 
 -- What a level gives, in words.
 assert(Levels.describe(1) == "")
+assert(Levels.describe(2) == "Rustbox, a Rivet Gun", Levels.describe(2))
 assert(Levels.describe(14) == "Lockbox")
 assert(Levels.describe(20) == "Lockbox, title Salvager and a new border")
-assert(Levels.describe(30) == "Doomsday Crate, title Street Brawler and a new border")
-assert(Levels.describe(130) == "Doomsday Crate, a new border star")
+assert(Levels.describe(30) == "Warden Crate, title Street Brawler and a new border")
+assert(Levels.describe(150) == "Doomsday Crate, a new border star")
 
 -- The first match always reaches level 2, also one that pays 50 XP or nothing. A good one keeps all it earned, and later
 -- matches pay what they pay.
