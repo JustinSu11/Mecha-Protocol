@@ -65,6 +65,12 @@ def thigh(q):
     axis = Axis(T(0.0, 1.8), T(19.5, 1.8))
     lathe(q, "Accent", axis, [(4.6, 2.0), (5.4, 3.5), (14.6, 3.5), (15.8, 2.2)])
     lathe(q, "Secondary", axis, [(9.0, 3.72), (11.6, 3.72)])
+    lathe(q, "Ivory", axis, [(4.05, 2.55), (4.8, 2.8)], 12)
+    lathe(q, "Primary", axis, [(3.4, 0.9), (4.2, 1.15)], 8)
+    hexb(q, axis(3.45), -axis.u, 0.55, "Ivory")
+    for i in range(6):
+        hexb(q, around(axis, 4.1, 1.95, TAU * i / 6 + 0.2)[0], -axis.u, 0.32)
+    hose(q, [axis(3.6, 0.0, 0.6), T(2.6, 1.9, 2.4), T(2.8, 0.6, 3.5), T(3.6, 0.0, 3.4)], 0.34)
     for t in (6.4, 13.6):
         lathe(q, "Hardware", axis, [(t - 0.6, 3.8), (t + 0.6, 3.8)])
         bolt_ring(q, axis, t, 3.85, 8, 0.4)
@@ -88,6 +94,11 @@ def thigh(q):
 def shin(q):
     A = SHOCK
     disc(q, KNEE, 4.5, 3.2, "Primary", "Secondary", 5)
+    for y, ch, half in ((0.0, "Ivory", 0.65), (-2.9, "Accent", 0.4), (2.9, "Accent", 0.4)):
+        spun(q, ch, KNEE + YY * (y - half), KNEE + YY * (y + half), [(0, 3.4), (1, 3.4)], 12)
+    for a in (2.5, 3.7):
+        way = V(math.cos(a), 0, math.sin(a))
+        hexb(q, KNEE + way * 3.35, way, 0.36)
     # the bracket that carries the shock on the knee
     for s in (-1, 1):
         ends = (A(3.4, -0.4), A(7.4, -0.8))
@@ -109,8 +120,9 @@ def shin(q):
     lathe(q, "Secondary", A, [(0.2, 2.3), (1.4, 3.8), (8.2, 4.4)])
     lathe(q, "Ivory", A, [(8.0, 4.75), (9.1, 4.75)])
     lathe(q, "Hardware", A, [(9.0, 4.0), (10.2, 3.6)])
-    bolt_ring(q, A, 8.55, 4.75, 12)
-    lathe(q, "Ivory", A, [(-0.5, 1.5), (0.5, 2.6)], 10)
+    bolt_ring(q, A, 8.55, 4.75, 10)
+    lathe(q, "Ivory", A, [(-0.5, 1.7), (-0.1, 2.4), (0.35, 2.85)])
+    bolt_ring(q, A, -0.15, 2.4, 6, 0.3)
     lathe(q, "Accent", A, [(-1.2, 1.0), (-0.3, 1.0)], 8)
     hexb(q, A(-1.2), -A.u, 0.6, "Ivory")
     strap_round(q, A, 4.6, 4.12, 0.55)
@@ -125,10 +137,22 @@ def shin(q):
             hexb(q, f @ V(x, y, 0.34), out_(f), 0.3)
     bolt_ring(q, A, 1.5, 3.92, 8, 0.4)
     bolt_ring(q, A, 9.6, 3.9, 8, 0.1)
+    # the back of the upper cup: the donor's number on one quarter, louvres on the other, a steel seam between
+    f = on_round(A, 2.7, 3.92, 2.3)
+    pane(q, "Accent", f, rect(3.2, 3.0, 0.6), 0.34, 0.1)
+    digits(q, reading(f, 1) @ Matrix.Translation((0, 0, 0.34)), "63", 1.8)
+    f = on_round(A, 2.7, 3.92, -2.3)
+    steel(q, f, 3.0, 3.0, 0.0, 2, 2)
+    vents(q, f, 1.8, 2, 0.85, 0.34)
+    seam = [around(A, t, r + 0.08, math.pi)[0] for t, r in ((1.6, 3.85), (4.6, 4.12), (8.0, 4.4))]
+    q.bent("Ivory", seam, [0.8] * 3, 0.24, YY, 0.04)
+    for t, r in ((2.0, 3.9), (3.4, 4.02)):
+        at, way = around(A, t, r + 0.2, math.pi)
+        hexb(q, at, way, 0.36)
     # the lower cup: the biggest white piece, with the donor's number
     lathe(q, "Hardware", A, [(22.2, 3.7), (23.4, 4.2)])
     lathe(q, "Ivory", A, [(23.2, 4.85), (24.3, 4.85)])
-    bolt_ring(q, A, 23.75, 4.85, 12)
+    bolt_ring(q, A, 23.75, 4.85, 10)
     lathe(q, "Secondary", A, [(24.2, 4.55), (28.6, 4.35), (31.4, 3.0)])
     lathe(q, "Hardware", A, [(31.3, 2.5), (33.4, 2.2)], 10)
     lathe(q, "Ivory", A, [(31.9, 2.85), (32.6, 2.85)], 10)
@@ -142,7 +166,7 @@ def shin(q):
         steel(q, f, 3.8, 2.8, 0.0, 3, 2)
         vents(q, f, 2.0, 2, 0.85, 0.32)
     strap_round(q, A, 29.3, 4.15, 2.3)
-    bolt_ring(q, A, 25.0, 4.55, 10, 0.3)
+    bolt_ring(q, A, 25.0, 4.55, 7, 0.3)
     # the bone on the inside of the bend, the reservoir beside it and a ram
     bone = Axis(KNEE, ANKLE)
     beam(q, "Hardware", KNEE, ANKLE, 1.35, 1.1)
@@ -194,6 +218,5 @@ def build():
         q = b.node("keep" + name, soft=0)
         make(q)
         if name == "shin":
-            chips(q, 7, 5, "Secondary", 0.8, "Hardware")  # scratches down to the metal
-            chips(q, 5, 6, "Accent", 0.8)
+            chips(q, 5, 5, "Secondary", 0.8, "Hardware")  # scratches down to the metal
     return b

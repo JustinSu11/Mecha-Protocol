@@ -117,7 +117,11 @@ def arch(q, k):
     weld(k, [over(h, 0.49 + 0.018 * (-1) ** j, -0.9 + 0.3 * j, 0.62) for j in range(7)], 0.32)
     strap_round(k, k, h, 0.73, "Hardware", 0.45, -0.3, 0.65, 1.0)
     strap_round(k, k, h, 0.17, "Hardware", 0.45, -0.4, 0.6, 1.15)
-    wrap(k, h, 0.9, 3, 0.5, "Detail", 0.7, 0.22)
+    # three turns of wire over the lower end, cut off short of the hood's edges so that both ends lie on metal
+    for t in (0.875, 0.91, 0.945):
+        pts = [h.at(t, -1, -0.5, -0.4), h.at(t, -1, 0.5, -0.4), h.at(t, -0.55, 0.9, 0, 0.8), h.at(t, 0, 1.0, 0, 0.85),
+               h.at(t, 0.55, 0.9, 0, 0.8), h.at(t + 0.008, 1, 0.5, 0.4), h.at(t + 0.008, 1, -0.5, 0.4)]
+        pipe(k, "Detail", pts, 0.22, 4, 1)
     patch_on(q, k, rear, "Detail", 0.24, 0.3, 0.34, 0.32, h.n(0.6), 83)
     rust(q, rear, 0.3, 0.75, 0.2, 0.14, 84, lift=0.24)
     rust(q, front, 0.74, 0.22, 0.18, 0.14, 85, lift=0.24)
@@ -133,10 +137,13 @@ def arch(q, k):
     for y in (-1.9, 1.9):
         bar(q, "Primary", at - n * 1.6 + YY * y, at + n * 0.5 + YY * y * 0.85, 0.35, 0.6)
         hexb(q, at - n * 0.5 + YY * y * 1.1, (0, 1 if y > 0 else -1, 0), 0.42)
-    # a coil spring left inside the arch
+    # a damper left inside the arch: a rod with four thick dark ribs
     a, b = KNEE + Vector((2.0, 0, 2.0)), h.at(0.5, 0, -0.2)
-    cyl(q, "Hardware", a, b, 0.6, 8)
-    coil(q, "Detail", a.lerp(b, 0.15), a.lerp(b, 0.9), 1.25, 5, 0.3, 4, 9)
+    cyl(k, "Hardware", a, b, 0.6, 8)
+    d = (b - a).normalized()
+    for t in (0.3, 0.48, 0.66, 0.84):
+        c = a.lerp(b, t)
+        cyl(k, "Hardware", c - d * 0.22, c + d * 0.22, 1.25, 10, 0.1)
 
 
 def panel(q, k):

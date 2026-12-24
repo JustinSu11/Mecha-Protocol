@@ -40,7 +40,7 @@ def build():
     # ---------------- the foot: a toothed slew ring off an excavator, two half decks and a steel seam
     up = Matrix.Rotation(math.pi / 2, 4, "X")
     g.ring("Hardware", -10.0, -9.2, 4.8, 7.0, c=0.2, sides=20, place=up)
-    p.slab("Hardware", frame((0, 0, -9.75), (1, 0, 0), (0, 1, 0)), poly(14, 5.4), 0.7, 0.1)
+    p.slab("Hardware", frame((0, 0, -9.75), (1, 0, 0), (0, 1, 0)), poly(14, 5.4), 0.55, 0.1)
     teeth = []
     for i in range(24):
         for k, rr in ((0.0, 7.0), (0.2, 7.6), (0.5, 7.6), (0.7, 7.0)):
@@ -90,8 +90,8 @@ def build():
             else:
                 for y in (-0.8, 0.0, 0.8):
                     g.block("Hardware", f @ Matrix.Translation((0, y, 0.65)), 3.0, 0.4, 0.3)
-        for x in (-5.2, -1.75, 1.75, 5.2):
-            g.block("Hardware", frame((x, -7.9, -1.9), (1, 0, 0), (0, 1, 0)), 0.75, 2.7, 3.8, 0.2)
+        for x in (-4.9, -1.75, 1.75, 4.9):
+            g.block("Hardware", frame((x, -7.9, -1.75), (1, 0, 0), (0, 1, 0)), 0.75, 2.7, 3.5, 0.2)
 
         # ---- the breech clamp: white, with a ratchet strap round all three
         for z, n in ((1.9, 1), (-1.9, -1)):
@@ -131,6 +131,12 @@ def build():
         else:
             for k in range(3):
                 g.block("Hardware", face((-6.05, 0.8, -5.5 + k * 0.85), (0, -1, 0), (0, 0, 1), (-1, 0, 0)), 3.0, 0.42, 0.3)
+        # the inside of the door: a bolted steel strip on two ribs
+        for y in (-0.5, 2.1):
+            g.block("Hardware", face((s * 5.55, y, -4.55), (0, -s, 0), (0, 0, 1), (-s, 0, 0)), 0.7, 3.8, 0.35, 0.2)
+        g.block("Ivory" if s < 0 else "Accent", face((s * 5.3, 0.8, -4.3), (0, -s, 0), (0, 0, 1), (-s, 0, 0)), 4.6, 1.0, 0.3, 0.3)
+        for y in (-0.5, 0.8, 2.1):
+            g.bolt((s * 5.0, y, -4.3), (-s, 0, 0), 0.3)
         # the head plate that holds the pivot
         p.slab(head, side(s * 5.82), yz(x, [(py - 2.3, pz - 2.5), (py + 2.2, pz - 2.5), (py + 1.5, pz + 1.9), (py - 1.5, pz + 1.9)]), 0.7, 0.18)
         g.adapter(face((s * 6.45, py, pz - 1.9), (0, 1, 0), (0, 0, 1), (s, 0, 0)), 3.6, 0.95, 0.3, False)
@@ -181,7 +187,13 @@ def build():
         g.bolt((x, y - 1.3, z), (0, -1, 0), 0.4)
 
     # ---------------- three bombs in a tray in front
-    p.slab("Hardware", frame((0, 6.6, FLOOR - 0.2), (1, 0, 0), (0, 1, 0)), [(-5.3, -1.0), (5.3, -1.0), (4.2, 1.4), (-4.2, 1.4)], 0.6, 0.15)
+    p.slab("Hardware", frame((0, 6.6, FLOOR - 0.2), (1, 0, 0), (0, 1, 0)), [(-4.9, -1.0), (4.9, -1.0), (5.25, -0.55), (4.35, 1.05), (3.8, 1.4), (-3.8, 1.4), (-4.35, 1.05), (-5.25, -0.55)], 0.6, 0.15)
+    lip = [(-5.0, 5.85), (-4.15, 7.55), (-3.65, 7.8), (3.65, 7.8), (4.15, 7.55), (5.0, 5.85)]
+    p.bent("Accent", [(x, y, -7.9) for x, y in lip], [0.55] * len(lip), 0.45, (0, 0, 1))
+    for x in (-3.4, 3.4):
+        p.slab("Ivory", face((x - 0.3, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0)), [(5.6, -9.75), (6.8, -9.75), (7.85, -8.55), (5.6, -8.55)], 0.6, 0.1)
+        for s in (-1, 1):
+            g.bolt((x + s * 0.3, 7.0, -9.0), (s, 0, 0), 0.25)
     for x, y, look, high in ((-3.3, 6.7, ("Primary", "Secondary", "Accent"), 5.0), (0.0, 7.0, ("Secondary", "Primary", "Hardware"), 5.4), (3.3, 6.7, ("Accent", "Secondary", "Primary"), 4.8)):
         g.bomb((x, y, FLOOR + 0.4), (x, y + 0.1, FLOOR + high), 1.22, *look)
         g.rod("Ivory", (x, y, FLOOR + 0.3), (x, y, FLOOR + 1.0), [(0, 0.95), (1, 0.85)], 8)
@@ -190,6 +202,5 @@ def build():
         y = 5.3 if abs(x) < 4 else 5.75
         g.rod("Hardware", (x, y, FLOOR - 0.1), (x, y, -6.3), [(0, 0.32), (1, 0.32)], 6)
         g.bolt((x, y, -6.25), (0, 0, 1), 0.3)
-    with p.placed(M):
-        g.scratch(frame((3.0, -8.3, 2.45), (1, 0, 0), (0, 1, 0)), 4, 1.2, 2.4, 4, "Ivory", 0.15)
+    g.scratch(frame((3.6, 0.0, -8.5), (1, 0, 0), (0, 1, 0)), 4, 1.4, 2.4, 4, "Ivory")
     return g.b

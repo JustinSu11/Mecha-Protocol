@@ -76,11 +76,12 @@ def build():
 
         # ---- two rack bars behind the pipes, U-bolts and a ratchet strap
         for y, wide in ((-8.0, 11.6), (-1.9, 10.2)):
-            g.block("Hardware", frame((0, y, 1.75), (1, 0, 0), (0, 1, 0)), wide, 1.1, 0.7, 0.2)
+            g.block("Hardware", frame((0, y, 1.45), (1, 0, 0), (0, 1, 0)), wide, 1.1, 0.7, 0.2)
             for x in XS:
-                g.block("Primary", frame((x, y, 2.4), (1, 0, 0), (0, 1, 0)), 1.8, 1.45, 0.35, 0.35)
+                g.block("Ivory", frame((x, y, 1.05), (1, 0, 0), (0, 1, 0)), 1.2, 1.4, 0.55, 0.25)
+                g.block("Primary", frame((x, y, 2.1), (1, 0, 0), (0, 1, 0)), 1.8, 1.45, 0.35, 0.35)
                 for d in (-0.55, 0.55):
-                    g.bolt((x + d, y, 2.75), (0, 0, 1), 0.25)
+                    g.bolt((x + d, y, 2.45), (0, 0, 1), 0.25)
         loop = [(-5.35, -4.9, -0.8), (-4.4, -4.9, -1.95), (4.4, -4.9, -1.95), (5.35, -4.9, -0.8), (5.35, -4.9, 1.0), (4.4, -4.9, 2.05), (-4.4, -4.9, 2.05), (-5.35, -4.9, 1.0)]
         strap(p, loop, (0, 1, 0), 0.9, 0.24)
         ratchet(p, (1.8, -4.9, 2.18), (1, 0, 0), (0, 0, 1), 0.95)
@@ -132,7 +133,11 @@ def build():
         for i in range(5):
             t = TAU * i / 5 + 0.3
             g.bolt((s * 6.93, pivot.y + math.cos(t) * 1.55, pivot.z + math.sin(t) * 1.55), (s, 0, 0), 0.22)
-        g.brace((s * 6.75, 4.4, -0.6), (s * 6.75, 5.9, -6.9), (1, 0, 0), 0.4, 0.6)
+        for k, ch in ((-0.34, "Ivory"), (0.34, "Accent")):
+            beam(g, s, 6.4, 0.45, ch, (5.25 + k, -6.8), (4.4 + k, -0.8), 0.5)
+            for y, z in ((5.19 + k, -6.4), (4.47 + k, -1.3)):
+                g.bolt((s * 6.85, y, z), (s, 0, 0), 0.27)
+        g.block("Hardware", face((s * 6.4, 5.25, -6.95), (0, s, 0), (0, 0, 1), (s, 0, 0)), 1.6, 0.8, 0.65, 0.2)
     for y, z in ((5.4, -5.6), (-5.9, -4.6)):
         g.rod("Ivory", (-5.8, y, z), (5.8, y, z), [(0, 0.42), (1, 0.42)], 8)
         for x in (-3.5, -1.2, 1.2, 3.5):
@@ -145,10 +150,12 @@ def build():
         g.block(chs[0], face((0, y0 + 0.2, z), (1, 0, 0), (0, 0, 1), (0, -1, 0)), 10.6, 1.15, 0.4, 0.2)
         g.block(chs[1], face((0, y1 - 0.2, z), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 10.6, 1.15, 0.4, 0.2)
         for x in (-5.2, 5.2):
-            g.block(chs[1], face((x, (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), (1 if x > 0 else -1, 0, 0)), y1 - y0 - 0.4, 1.15, 0.4, 0.2)
+            g.block(chs[1], face((x, (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), (1 if x > 0 else -1, 0, 0)), y1 - y0 + 0.1, 1.15, 0.4, 0.2)
     for x in (-5.3, 0.0, 5.3):
-        for y, n in ((y0 - 0.15, -1), (y1 + 0.15, 1)):
-            g.block("Ivory", face((x, y, FLOOR + 1.9), (1, 0, 0), (0, 0, 1), (0, n, 0)), 0.8, 3.7, 0.35, 0.2)
+        for y, n in ((y0 + 0.02, -1), (y1 - 0.02, 1)):
+            # the rear corner irons are deep enough to reach the side walls
+            deep = 0.65 if x and n < 0 else 0.0
+            g.block("Ivory", face((x, y - n * deep, FLOOR + 1.9), (1, 0, 0), (0, 0, 1), (0, n, 0)), 0.8, 3.7, 0.35 + deep, 0.2)
             for z in (FLOOR + 1.1, FLOOR + 2.8):
                 g.bolt((x, y + n * 0.35, z), (0, n, 0), 0.25)
     looks = (("Secondary", "Primary", "Accent"), ("Primary", "Secondary", "Hardware"), ("Secondary", "Accent", "Primary"), ("Accent", "Primary", "Secondary"))

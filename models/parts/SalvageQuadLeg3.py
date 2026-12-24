@@ -97,7 +97,7 @@ def shin(q):
         for s in (-1, 1):
             beam(q, "Primary", post(t, s, 0), post(t, s, 1), 0.45, 0.5)
             steel(q, frame(post(t, s, 1) + YY * s * 0.75, V(-s, 0, 0), V(0, 0, 1)), 1.6, 1.6, 0.0, 1, 2, 0.34)
-            if i % 2 == 0:
+            if i % 4 == 0:
                 hexb(q, post(t, s, 0) + YY * s * 0.8, YY * s, 0.42)
         for k in (0, 1):
             rod(q, "Ivory", post(t, -1, k), post(t, 1, k), 0.42)
@@ -128,6 +128,14 @@ def shin(q):
     f = A.top(-8.2, 5.55)
     pane(q, "Accent", f, rect(3.6, 6.2, 0.8), 0.35, 0.12)
     steel(q, f, 2.2, 3.4, 0.35, 2, 2)
+    f = A.under(-8.2, -0.22)
+    pane(q, "Accent", f, rect(6.2, 3.9, 0.8), 0.3, 0.1)
+    steel(q, f, 3.6, 3.2, 0.28, 2, 2)
+    vents(q, f, 2.0, 3, 0.75, 0.62)
+    for x in (-2.5, 2.5):
+        pane(q, "Hardware", f, rect(0.7, 4.2, 0.2, x), 0.55, 0.1)
+        for y in (-1.5, 1.5):
+            hexb(q, f @ V(x, y, 0.55), out_(f), 0.3)
     # the foot end of the boom: a heavier box in another machine's paint, with the number
     sleeve(q, "Secondary", A, 19.6, 25.2, 4.3, 3.7, -1.6, -1.7, 4.9, 4.0, 1.1)
     for s in (-1, 1):
@@ -149,7 +157,11 @@ def shin(q):
             beam(q, "Accent", A(t, h - 1.6, s * 1.0), A(t, h + 0.2, s * 1.0), 0.3, 0.8, YY)
         rod(q, "Ivory", A(t, h - 1.6, -3.5), A(t, h - 1.6, 3.5), 0.45)
         sheave(q, A(t, h), 1.55)
-    cable = [A(-5.8, 6.3), A(-4.0, 7.0), A(-1.0, 6.7), A(17.6, 6.0), A(19.8, 5.4)]
+    cable = [A(-6.6, 6.35), A(-5.2, 6.9), A(-4.0, 7.0), A(-1.0, 6.7), A(17.6, 6.3), A(19.2, 5.8), A(20.6, 4.9)]
+    for ch, a, b, d in (("Primary", A(-7.2, 6.3), A(-5.9, 6.3), 0.75), ("Ivory", A(19.9, 4.95), A(21.3, 4.75), 0.5)):
+        beam(q, ch, a, b, 1.3, d)
+        for s in (-1, 1):
+            hexb(q, a.lerp(b, 0.5) + A.n * (d - 0.05) + YY * s * 0.8, A.n, 0.34)
     pipe(q, "Hardware", cable, 0.36, 6, 1)
     for t in (2.0, 5.4, 8.8, 12.2, 15.2):
         clamp(q, A(t, 6.7 - 0.7 * (t + 1.0) / 18.6), A.u, 0.62, "Ivory", 0.8)
@@ -185,9 +197,14 @@ def foot(q):
             sec = [(0, lo), (s * w, lo), (s * w, (lo + hi) / 2), (0, hi)]
             rings.append([ax(t, h, y) for y, h in (sec if s > 0 else sec[::-1])])
         q.loft("Primary", FLAT, rings)
-    pane(q, "Secondary", frame(ax(3.9, 2.55), ax.u, YY), [(-0.9, -1.2), (0.9, -0.8), (2.4, 0), (0.9, 0.8), (-0.9, 1.2)], 0.4, 0.12)
-    for y in (-0.55, 0.55):
-        hexb(q, ax(3.6, 2.9, y), ax.n, 0.38)
+    rings = []
+    for t, w, lo, hi, p in ((3.3, 2.1, 0.85, 2.36, 0.95), (4.4, 3.1, 0.7, 2.5, 1.25), (6.1, 2.0, 0.36, 1.9, 0.55)):
+        edge = hi - (hi - lo) / 2 * p / w
+        sec = [(-p, edge - 0.15), (0, hi - 0.15), (p, edge - 0.15), (p, edge + 0.4), (0, hi + 0.4), (-p, edge + 0.4)]
+        rings.append([ax(t, h, y) for y, h in sec])
+    q.loft("Secondary", FLAT, rings)
+    for t, h in ((3.8, 2.8), (5.6, 2.45)):
+        hexb(q, ax(t, h), ax.n, 0.38)
     for s in (-1, 1):
         f = ax.side(3.2, -0.6, 1.5, s)
         pane(q, "Accent", f, rect(2.8, 2.0, 0.6), 0.5, 0.15)
@@ -202,6 +219,6 @@ def build():
         q = b.node("keep" + name, soft=0)
         make(q)
         if name == "shin":
-            chips(q, 7, 5, "Secondary", 0.8, "Hardware")  # scratches down to the metal
-            chips(q, 5, 6, "Accent", 0.8)
+            chips(q, 4, 5, "Secondary", 0.8, "Hardware")  # scratches down to the metal
+            chips(q, 3, 6, "Accent", 0.8)
     return b

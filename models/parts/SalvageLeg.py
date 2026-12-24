@@ -183,6 +183,39 @@ def drum(q, at, r, half, cap, n=3):
         for i in range(n):
             t = TAU * i / n + 0.3
             hexb(q, at + V(s * (half + 0.28), math.cos(t) * r * 0.66, math.sin(t) * r * 0.66), (s, 0, 0), 0.32)
+    if r > 2.5:
+        guard(q, at, r, half, cap)
+
+
+def guard(q, at, r, half, cap):
+    """What breaks up a big drum: two bolted clamp bands, a donor cover plate on its back and ribs out to the ends."""
+
+    def way(deg):
+        return V(0, math.cos(math.radians(deg)), math.sin(math.radians(deg)))
+
+    for s in (-1, 1):
+        x = XA * s * 1.85
+        spun(q, "Ivory", at + x - XA * 0.34, at + x + XA * 0.34, [(0, r * 1.08), (1, r * 1.08)], 14)
+        for deg in (90, 180):
+            hexb(q, at + x + way(deg) * r * 1.08, way(deg), 0.34)
+        for deg in (125, 180, 235):
+            q.loft(
+                "Ivory",
+                I4,
+                [
+                    [at + XA * x + way(deg + d) * r * k for d, k in ((-5, 0.96), (-3.5, 1.09), (3.5, 1.09), (5, 0.96))]
+                    for x in (s * 2.1, s * (half - 0.3))
+                ],
+            )
+    rings = []
+    for deg in (112, 140, 170, 200, 220):
+        rings.append([at + XA * x + way(deg) * r * k for x, k in ((-1.45, 0.8), (-1.45, 1.02), (-1.15, 1.11), (1.15, 1.11), (1.45, 1.02), (1.45, 0.8))])
+    q.loft(cap, I4, rings)
+    for deg in (155, 185):
+        d = way(deg)
+        slot(q, at + d * r * 1.09, XA, XA.cross(d) if XA.cross(XA.cross(d)).dot(d) < 0 else -XA.cross(d), 2.0, 0.45, "Hardware", 0.22)
+    for x in (-0.9, 0.9):
+        hexb(q, at + XA * x + way(128) * r * 1.09, way(128), 0.34)
 
 
 def bracket(q, a, b, gap, r, c1="Ivory", c2="Accent"):
@@ -375,12 +408,14 @@ def shin(q):
         for x in (s * 4.0,):
             hexb(q, (x, 3.1, -13.2), (0, 1, 0), 0.38)
             hexb(q, (x, -4.9, -14.6), (0, -1, 0), 0.38)
-    loop = [(-5.3, -4.9, -14.6), (-5.35, 2.5, -14.6), (-4.6, 3.3, -14.6), (4.6, 3.3, -14.6), (5.35, 2.5, -14.6), (5.3, -4.9, -14.6), (4.4, -5.35, -14.6), (-4.4, -5.35, -14.6)]
-    strap(q, loop, (0, 0, 1), 1.0, 0.24)
+    # over the steel plates on both flanks, never through them; closed once, so no stretch of webbing lies on itself
+    half = [(5.22, -4.9), (5.68, -3.1), (5.68, 0.5), (5.4, 2.5), (4.6, 3.3)]
+    loop = [(4.4, -5.35)] + half[:] + [(-x, y) for x, y in half[::-1]] + [(-4.4, -5.35), (4.4, -5.35)]
+    q.bent("Gold", [V(x, y, -14.6) for x, y in loop], [1.0] * len(loop), 0.24, V(0, 0, 1), 0.05)
     buckle(q, (2.0, 3.45, -14.6), (1, 0, 0), (0, 1, 0))
     for s in (-1, 1):
         hose(q, [(s * 3.0, -3.6, -3.4), (s * 3.5, -5.0, -8.0), (s * 3.2, -3.6, -12.6)], 0.36, 2, 2)
-    chip(q, (0.8, -5.05, -13.0), (1, 0, 0), (0, -0.1, 1), 1.0, 11)
+    chip(q, (0.8, -4.47, -13.0), (1, 0, 0), (0, 0.32, 1), 1.0, 11)
 
 
 def foot(q):

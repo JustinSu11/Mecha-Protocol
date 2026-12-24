@@ -328,6 +328,14 @@ def shin(q):
     for s in (-1, 1):
         f = A.side(1.9, 0.9, 4.0, s)
         steel(q, f, 2.3, 3.6, 0.0, 1, 3)
+    # the face that looks back at the mech: louvres between two straps
+    f = A.under(1.8, -2.32)
+    steel(q, f, 4.0, 3.2, 0.0, 2, 2)
+    vents(q, f, 2.2, 3, 0.75, 0.34)
+    for x in (-2.7, 2.7):
+        pane(q, "Hardware", f, rect(0.8, 3.5, 0.2, x), 0.42, 0.1)
+        for y in (-1.2, 1.2):
+            hexb(q, f @ V(x, y, 0.42), out_(f), 0.3)
     # sleeve 2: orange, with the donor's number
     sleeve(q, "Primary", A, 10.3, 15.3, 4.4, 4.6, -2.6, -2.8, 4.4, 4.7)
     for s in (-1, 1):
@@ -343,8 +351,6 @@ def shin(q):
     for s in (-1, 1):
         for h in (-0.4, 2.4):
             hexb(q, A(18.2, h, s * 4.0), YY * s, 0.38)
-    for y in (-1.6, 1.6):
-        hexb(q, A(18.2, 4.4, y), A.n, 0.38)
     # sleeve 4: a white truck panel, the heaviest, flaring to the ankle
     sleeve(q, "Secondary", A, 21.8, 28.6, 4.5, 5.6, -2.9, -3.3, 4.5, 5.4, 1.3)
     f = A.top(25.0, 4.9)
@@ -377,8 +383,7 @@ def shin(q):
     sleeve(q, "Hardware", A, 28.6, 31.4, 3.9, 3.1, -2.8, -2.4, 4.0, 2.8, 1.2)
     sleeve(q, "Ivory", A, 29.3, 30.1, 4.3, 4.1, -3.0, -2.9, 4.3, 3.9, 1.3, 0.15)
     for s in (-1, 1):
-        for h in (-0.8, 1.8):
-            hexb(q, A(29.7, h, s * 4.2), YY * s, 0.34)
+        hexb(q, A(29.7, 0.5, s * 4.2), YY * s, 0.42)
     # the bone on the inside of the bend, with its bands, and two rams
     knee_ankle = Axis(KNEE, ANKLE)
     beam(q, "Hardware", KNEE, ANKLE, 1.35, 1.1)
@@ -407,6 +412,6 @@ def build():
         q = b.node("keep" + name, soft=0)
         make(q)
         if name == "shin":
-            chips(q, 7, 5, "Primary", 0.8)  # scratches down to bare steel
-            chips(q, 5, 6, "Accent", 0.8)
+            chips(q, 4, 5, "Primary", 0.8)  # scratches down to bare steel
+            chips(q, 3, 6, "Accent", 0.8)
     return b

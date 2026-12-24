@@ -4,6 +4,8 @@ standing in a scrap rack on each side.
 References: RPG-7 and M32 MGL in World of Guns (https://store.steampowered.com/app/262410/World_of_Guns_Gun_Disassembly/),
 siege gun, photo by Geoff B, CC BY (flickr), launcher row, photo by manhhai, CC BY (flickr)."""
 
+import math
+
 from kit.remake import *  # noqa: F403
 from kit.tier_junk import V, flat_, strap, torn
 from parts.JunkLauncher import E, Gun
@@ -13,6 +15,21 @@ MUZZLE = (0, 13.9, 0.8)
 PAINTS = {"Primary": "#7e3b1f", "Secondary": "#48626d", "Accent": "#b3862e", "Hardware": "#201d1c", "Detail": "#6b625a"}
 MESHES = {c: [("*", (c,))] for c in PAINTS}
 PLAIN = 9000
+
+
+def blot(g, a, y, r, w, h):
+    """A ragged rust blot bent round the tube, w studs round and h studs along."""
+    bm = g.p.mesh["Primary"]
+    o = bm.verts.new(g.at(a, y, r + 0.06))
+    rim = []
+    for i, k in enumerate((1.0, 0.6, 0.95, 1.1, 0.65, 0.9, 1.05, 0.55, 1.0, 0.8)):
+        t = i / 10 * math.tau
+        rim.append(bm.verts.new(g.at(a + math.degrees(math.cos(t) * w * k / r), y + math.sin(t) * h * k, r)))
+    for i in range(10):
+        f = bm.faces.new([o, rim[i], rim[(i + 1) % 10]])
+        f.normal_update()
+        if f.normal.dot(o.co - V((0, o.co.y, g.z))) < 0:
+            f.normal_flip()
 
 
 def build():
@@ -57,7 +74,18 @@ def build():
         ("Primary", 245, 318, 5.4, 10.0, 4.32, 58, ((0.4, 0.5, 0.14),)),
         ("Accent", 334, 374, 5.4, 8.8, 4.3, 59, ()),
     ):
-        g.sheet(ch, a0, a1, y0, y1, r, seed, holes, jag=0.26, cell=2.0, fine=1.25)
+        if seed == 57:  # the front yellow sheet is torn open over dark ribs
+            g.sheet(ch, a0, a1, y0, y1, r, seed, ((0.5, 0.5, 0.17),), jag=0.55, cell=1.3, fine=0.95)
+            g.arc("Hardware", [(y0 + 0.9, 3.7), (y0 + 0.9, 4.03), (y1 - 0.9, 4.03), (y1 - 0.9, 3.7)], a0 + 9, a1 - 9, 3)
+            for y in (y0 + 1.85, y1 - 1.85):
+                g.arc("Detail", [(y - 0.2, 3.95), (y - 0.2, 4.25), (y + 0.2, 4.25), (y + 0.2, 3.95)], a0 + 9, a1 - 9, 3)
+        else:
+            g.sheet(ch, a0, a1, y0, y1, r, seed, holes, jag=0.6 if seed == 52 else 0.26, cell=2.0, fine=1.25)
+        if seed == 52:  # the back one has a big rust blot
+            blot(g, (a0 + a1) / 2 + 3, (y0 + y1) / 2 - 0.2, r + 0.5, 1.45, 1.75)
+        if seed in (52, 57):  # bolts at three corners
+            for a, y in ((a0 + 11, y0 + 0.9), (a1 - 11, y0 + 1.0), (a1 - 12, y1 - 0.9)):
+                g.bolt(g.at(a, y, r + 0.3), E(a), 0.36, "Hardware")
         g.weld([g.at(a0 + 5 + 2 * (i % 2), y0 + 0.5 + i * (y1 - y0 - 1) / 3, r + 0.16) for i in range(4)], 0.2)
 
     # ---- the fat uneven weld beads that join the drums, over a collar, and wire round the front joint

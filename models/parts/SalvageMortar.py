@@ -133,9 +133,9 @@ class Rig:
         """A hydraulic ram with a gland ring and an eye at both ends."""
         a, b = Vector(a), Vector(b)
         m = a.lerp(b, at)
-        self.rod("Hardware", a, m, [(0, r), (1, r)], 10)
+        self.rod("Hardware", a, a.lerp(b, at - 0.03), [(0, r), (1, r)], 10)
         self.rod("Ivory", a.lerp(b, at - 0.06), m, [(0, r * 1.3), (1, r * 1.3)], 10)
-        self.rod("Detail", m, b, [(0, r * 0.6), (1, r * 0.6)], 8)
+        self.rod("Detail", a.lerp(b, at - 0.03), b, [(0, r * 0.6), (1, r * 0.6)], 8)
         self.rod(sleeve, a.lerp(b, at * 0.25), a.lerp(b, at * 0.62), [(0, r * 1.12), (0.12, r * 1.28), (0.88, r * 1.28), (1, r * 1.12)], 10)
         for e in (a, b):
             self.rod("Ivory", e - V(r * 1.2, 0, 0), e + V(r * 1.2, 0, 0), [(0, r * 0.7), (0.15, r), (0.85, r), (1, r * 0.7)], 8)
@@ -204,28 +204,28 @@ def build():
             g.rod("Hardware", (x, -long, 0), (x, -5.8, 0), [(0, 1.35), (1, 1.35)], 8)
         # left: a sea green drain pipe with a bell mouth and bolted flanges
         x = -3.5
-        tube(p, "Accent", [(-10.6, 1.4), (-10.6, 1.68), (-2.4, 1.68), (-0.9, 2.12), (0.0, 2.12), (0.0, 1.45), (-2.4, 1.45)], 14, Matrix.Translation((x, 0, 0)))
-        g.ring("Ivory", -3.0, -2.35, 1.6, 2.02, x)
+        tube(p, "Accent", [(-10.6, 1.3), (-10.6, 1.58), (-2.4, 1.58), (-0.9, 1.74), (0.0, 1.74), (0.0, 1.42), (-2.4, 1.42)], 14, Matrix.Translation((x, 0, 0)))
+        g.ring("Ivory", -3.0, -2.35, 1.5, 1.76, x)
         g.ring("Ivory", -8.9, -8.2, 1.6, 2.0, x)
         g.ring("Secondary", -13.9, -10.4, 1.3, 1.9, x, c=0.3)
         g.ring("Hardware", -14.4, -13.8, 0.6, 2.0, x)
         for a in (30, 90, 150, 210, 330):
             c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-            g.bolt((x + c * 1.85, 0.0, s * 1.85), (0, 1, 0), 0.24)
+            g.bolt((x + c * 1.58, 0.0, s * 1.58), (0, 1, 0), 0.15)
         # middle: a white exhaust stack, the longest, with a steel coupling and a thick orange muzzle cap
         g.ring("Secondary", -12.0, -1.5, 1.4, 1.66, 0)
-        g.ring("Primary", -1.8, 0.0, 1.45, 2.0, 0, c=0.3, sides=14)
-        g.ring("Hardware", -2.5, -1.75, 1.5, 1.82, 0)
+        g.ring("Primary", -1.8, 0.15, 1.42, 1.74, 0, c=0.14, sides=14)
+        g.ring("Hardware", -2.5, -1.75, 1.5, 1.72, 0)
         for y in (-4.3, -8.0):
             g.ring("Ivory", y - 0.45, y + 0.45, 1.55, 1.95, 0)
             g.ring("Hardware", y - 0.08, y + 0.08, 1.8, 2.02, 0)
         g.ring("Ivory", -15.4, -12.0, 1.3, 1.85, 0, c=0.35)
         # right: an orange hydraulic casing, ribbed, with a square steel collar at the mouth
         x = 3.5
-        g.ring("Primary", -9.0, -0.4, 1.4, 1.7, x)
+        g.ring("Primary", -9.0, -0.4, 1.35, 1.6, x)
         for y in (-3.9, -3.0, -2.1):
-            g.ring("Primary", y - 0.25, y + 0.25, 1.6, 2.0, x, c=0.12)
-        g.ring("Ivory", -0.9, 0.0, 1.45, 2.05, x, c=0.25, sides=8)
+            g.ring("Primary", y - 0.25, y + 0.25, 1.5, 1.82, x, c=0.1)
+        g.ring("Ivory", -0.9, 0.0, 1.42, 1.74, x, c=0.14, sides=8)
         g.ring("Accent", -14.0, -9.0, 1.3, 1.95, x, c=0.3, sides=8)
         for y in (-13.2, -9.8):
             g.ring("Hardware", y - 0.3, y + 0.3, 1.8, 2.1, x, sides=8)
