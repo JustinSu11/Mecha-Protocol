@@ -124,6 +124,30 @@ for index, spot in MechLayout.place(after) do
 	assert(after[index].id == StarterKit.build[index].id)
 	assert(near(spot.position.y, MechLayout.place(StarterKit.build)[index].position.y))
 end
+-- A spider mech whose legs were turned upside down hung 30 studs below the cells they sit on. They stand upright in the
+-- same place now, close together or not, so the mech keeps every leg and still stands on them.
+for _, id in { "JunkSpiderLeg", "JunkArchSpiderLeg", "JunkQuadLeg" } do
+	local spider: BuildRules.Build = {
+		{ id = "JunkFrame", cell = cell(-1, 0, 0), face = 1, grid = BuildRules.GRID },
+		{ id = "JunkFrame", parent = 1, cell = cell(-1, 0, 1), face = BACK },
+		{ id = "JunkCannon", parent = 1, cell = cell(0, 2, 0), face = TOP },
+	}
+	for z = if id == "JunkQuadLeg" then 0 else -1, 2, if id == "JunkQuadLeg" then 2 else 1 do
+		local parent = if z > 0 then 2 else 1
+		table.insert(spider, { id = id, parent = parent, cell = cell(-2, 0, z), face = LEFT, turn = 2 })
+		table.insert(spider, { id = id, parent = parent, cell = cell(1, 0, z), face = RIGHT, turn = 2 })
+	end
+	local stood = assert(MechLayout.read(spider))
+	assert(#stood == #spider, `{#spider - #stood} of {id} got lost`)
+	assert(#MechLayout.problems(stood) == 0, `{id}: {MechLayout.problems(stood)[1]}`)
+	local spots = MechLayout.place(stood)
+	for index, placed in stood do
+		if placed.id == id then
+			local low = MechLayout.bounds({ placed }, { spots[index] })
+			assert(spots[index].up.y == 1 and low.y < -29, `{id} doesn't stand where it hung`)
+		end
+	end
+end
 -- A pad that was saved on its edge lies flat now.
 local edge = table.clone(StarterKit.build)
 table.insert(edge, { id = "JunkHoverPad", parent = 5, cell = cell(1, 0, -3), face = RIGHT, turn = 2 })

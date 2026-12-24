@@ -218,12 +218,16 @@ local function spotOn(
 	local to = vec(-out.x, -out.y, -out.z)
 	local around, spins = out, turns or 0
 	local hangs = isArm(part) and out.y == 0 and out.z == 0
+	local sinks = false
 	if hangs then
 		-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see
 		-- `Barrel.roll`.
 		spins = if out.x < 0 then 2 else 0
 	elseif part.kind == "Movement" then
 		if from.y == 0 and out.y == 0 then
+			-- Half a turn used to hang it upside down from its cell. It stands up in those same cells instead, so a mech
+			-- that stood on such legs still does.
+			sinks = spins % 4 == 2
 			spins = 0
 		else
 			to, around = from, FACES.Bottom
@@ -258,7 +262,7 @@ local function spotOn(
 			-- Grows toward whichever of the part's own right, top or front lies along this axis, so a long gun reaches
 			-- forward past the cube it sits on.
 			local grow = component(right, axis) + component(up, axis) - component(back, axis)
-			step = if grow < 0 then -1 else 1
+			step = if (grow < 0) ~= sinks then -1 else 1
 			first = component(cell, axis)
 			if hangs then
 				-- Its shoulder is at the cell it was put on, one below its top and one in front of its back.
