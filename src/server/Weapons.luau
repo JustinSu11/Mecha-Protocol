@@ -359,13 +359,13 @@ end
 
 -- A punch lands at the end of its wind-up, on what `PunchReach` finds by then. It can miss a mech that got away, and an
 -- arm that broke off meanwhile hits nothing.
-local function strike(mech: Model, block: BasePart, range: number, damage: number, shove: Shove.Shove)
+local function strike(mech: Model, block: BasePart, gun: Parts.Gun, damage: number, shove: Shove.Shove)
 	local target = mech:GetAttribute("AimAt")
 	if block.Parent ~= mech or mech:GetAttribute("Armed") ~= true or isJammed(mech) or typeof(target) ~= "Vector3" then
 		return
 	end
 	local from, spot = Barrel.base(block), PunchReach.find(mech, block, target)
-	local ray = spot and Practice.limit(mech, from, (spot - from).Unit * range)
+	local ray = spot and Practice.limit(mech, from, (spot - from).Unit * gun.range)
 	if not ray then
 		return
 	end
@@ -376,7 +376,7 @@ local function strike(mech: Model, block: BasePart, range: number, damage: numbe
 	if not hit or not hit.Instance:GetAttribute("Index") then
 		return
 	end
-	local dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Punch", shove)
+	local dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Punch", shove, gun.carries)
 	if landed then
 		landed({ gun = block, from = from, to = hit.Position, soaked = if dealt > 0 then soaked / dealt else nil })
 	end
@@ -511,7 +511,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		if gun.punch then
 			-- It winds up first, and hits whatever is in front of it by then.
 			block:SetAttribute("PunchLands", clock + Punch.WIND)
-			task.delay(Punch.WIND, strike, mech, block, gun.range, damage, shove)
+			task.delay(Punch.WIND, strike, mech, block, gun, damage, shove)
 			continue
 		end
 		for _ = 1, gun.pellets or 1 do

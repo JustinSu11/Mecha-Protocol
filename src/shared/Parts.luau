@@ -57,6 +57,8 @@ export type Gun = {
 	mend: boolean?,
 	-- Railguns only: how many more parts a shot goes through after it breaks one, with the damage it has left.
 	pierce: number?,
+	-- Into how many more parts, joined to the one it broke, the damage goes on that is left after a hit. Lost without it.
+	carries: number?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
 -- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons.
@@ -553,7 +555,7 @@ local list: { [string]: Part } = {
 		weight = 30,
 		-- A whole arm, as tall as a leg is long. It hangs from its shoulder on the side of the mech, see `MechLayout.goesOn`.
 		size = { 24, 76, 30 },
-		gun = { damage = 120, cooldown = 1, range = 70, punch = true },
+		gun = { damage = 120, cooldown = 1, range = 70, punch = true, carries = 4 },
 		mount = "Left",
 		snaps = {},
 	},
