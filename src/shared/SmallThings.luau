@@ -79,7 +79,7 @@ function SmallThings.broken(thing: Thing, falls: boolean, mech: Vector3, share: 
 	local away = (thing.at.Position - mech) * Vector3.new(1, 0, 1)
 	away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
 	-- It starts slowly and hits the ground fast.
-	local turn = CFrame.fromAxisAngle(Vector3.yAxis:Cross(away), LIES * share * share)
+	local turn = CFrame.fromAxisAngle(away:Cross(-Vector3.yAxis), LIES * share * share)
 	return CFrame.new(thing.at.Position) * turn * thing.at.Rotation, thing.scale
 end
 
