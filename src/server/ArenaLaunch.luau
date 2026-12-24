@@ -43,8 +43,8 @@ local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
 local surveys = 0
--- Seconds until the lifts are up, once a loading screen has gone away.
-local ride = 0
+-- Seconds until the lifts are up, once a loading screen has gone away. Otherwise nothing.
+local ride: number? = nil
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -145,7 +145,7 @@ end
 -- Seconds until the lifts are up. Nothing while a loading screen covers the way to them, because nobody knows then how long the
 -- slowest device takes, and nothing in a hangar whose platforms go down, where the ride always takes as long as the match clock says.
 function Launch.timeLeft(): number?
-	return if ride > 0 then ride else nil
+	return ride
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.
@@ -212,7 +212,8 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 	repeat
 		local passed = RunService.Heartbeat:Wait()
 		elapsed += passed
-		ride = math.max(ride - passed, 0)
+		local left = ride
+		ride = if left then math.max(left - passed, 0) else nil
 		local t = math.min(1, elapsed / seconds)
 		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
@@ -390,7 +391,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 		end
 	end
-	ride = 0
+	ride = nil
 	if not ok then
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)
