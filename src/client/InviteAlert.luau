@@ -26,8 +26,8 @@ export type Alert = {
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
--- Between two alerts.
-local GAP = 6
+-- Between two alerts, and from the card to the right edge of the screen.
+local GAP, EDGE = 6, 16
 -- An open wheel catches every click below it, so the card goes in front of it meanwhile.
 local ORDER, ORDER_OVER_WHEEL = 2, 6
 
@@ -69,7 +69,20 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		button:AddTag(ShopUi.CONTROL)
 		Pad.addMenu(button)
 	end
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = playerGui
+
+	-- How far down the lines of the next match reach, where a card this wide would cover them, or 0. That is on an
+	-- upright phone, an upright tablet or in a small window.
+	local function linesReach(width: number): number
+		local hud = playerGui:FindFirstChild("MatchHud")
+		local lines = hud and hud:FindFirstChild("MatchPlate", true)
+		if not lines or not lines:IsA("GuiObject") or not lines.Visible then
+			return 0
+		end
+		local at, size = TvScale.at(lines.AbsolutePosition - gui.AbsolutePosition), TvScale.size(lines)
+		return if at.X + size.X + GAP > TvScale.size(gui).X - EDGE - width then at.Y + size.Y else 0
+	end
 
 	local above = 0
 	local function place()
@@ -79,7 +92,7 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
 		card.Position = UDim2.new(
 			1,
-			-16,
+			-EDGE,
 			0,
 			math.max(EdgeColumn.topRight(TvScale.size(gui).X, height) + (if isShort then 24 else 52), above + GAP)
 		)
@@ -109,8 +122,9 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		join = join,
 		place = function(reach: number)
 			gui.DisplayOrder = if Wheel.isOpen() then ORDER_OVER_WHEEL else ORDER
-			if reach ~= above then
-				above = reach
+			local lowest = math.max(reach, linesReach(card.Size.X.Offset))
+			if lowest ~= above then
+				above = lowest
 				place()
 			end
 		end,
