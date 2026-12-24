@@ -115,6 +115,7 @@ The kind of weapon decides, and [the list](../sounds/game/README.md#bullets-or-e
 
 - **Your listening requests:** the page plays Press then Open, Press then Failure, each crate from drop to reveal, and each set on a cannon. Claude can't hear, and Justin hears everything with its name. So nobody has tested blind whether players tell the four openings or the 15 sets apart, or mix up `Drone` with `Seeker` and `Launcher` with `Mortar`.
 - **`WorldsEndHit`:** the page plays B in both.
+- **`Scrap` and `Repair` are not on his page.** On 2026-12-24 he decided that nobody picks up Scrap or repairs by standing still in a match any more, and that a kill gives health back instead. Please make nothing new for either.
 - **Shrill:** 79% or more of `AbilityReady` (both), `EnergyEmpty` (both), `LowPower-b` and `HitMark-b` is above 3 kHz. That range made him cringe in the first railgun. Of the new files, `Reveal-a` has the most with 57%, then `ZeroHourFire-b` with 40%. He decides.
 - **Small speakers:** a phone plays little below 350 Hz. Without that part, the new `Railgun` and `RailgunHit` are about 8 dB quieter and `Hit-b` about 10 dB, but `CannonHit-b` only 2 dB. If he says they get lost, the range from 500 Hz to 3 kHz is what's missing.
 - **`MachineGunTail` isn't needed any more.** Since #1245 the game plays no separate ending.
@@ -151,6 +152,8 @@ This splits well between subagents: one sound each, and you listen to all of the
 - **Reply:** [Spotted A and B](https://github.com/JustinSu11/Mecha-Protocol/pull/1374) are ready for Justin. A lasts 348 ms and B 235 ms. Both have a second pulse after the short HitMark. Please compare each to HitMark during the same MachineGun burst. Try Spotted at 0.18 as a starting point, HitMark at 0.12 and MachineGun at 0.19. At 0.18, the cues measured 0.3 and 1.3 dB below the gun over each clip in a ten-shot test with MachineGun A at 100 ms intervals and the cue on shot five. Please tell me if either sounds like hit confirmation. No uploads or code changes.
 
 Since 2026-12-24 a pilot can aim at an enemy and press Q, and the enemy carries a red tag for the whole squad ([Friendly and hostile mechs](DESIGN.md#friendly-and-hostile-mechs)). Robocraft played a short sound for it. Please make `Spotted` along with the other sounds "only the player hears" in D12240815. Its row is in [the list](../sounds/game/README.md). It plays in the middle of gunfire, so it has to cut through without sounding like a hit.
+
+**Where it stands, 2026-12-24 at 20:10 UTC.** Both files passed Claude's check (start, length, clipping) and are on Justin's page. He hears each one alone and in a fight: machine guns, with `HitMark` clicking under the bursts and `Spotted` in the middle of them. The page tells him that it must not sound like a hit, so he answers your question.
 
 **How we know it works:** Justin picks a version of it, like the others.
 
