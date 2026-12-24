@@ -490,8 +490,11 @@ local function think(mech: Model, bot: Bot, now: number)
 			bot.gear = 1
 		end
 	end
-	-- One that cuts or punches its enemy is where it wants to be.
-	if isOn or (position - bot.cagedFrom).Magnitude > CAGE then
+	-- One that cuts or punches its enemy is where it wants to be. One with guns that is held there by its enemy, or is too
+	-- slow to get that far, isn't wedged between wrecks, and going ahead would only take it into the blades.
+	local isHeld = isOn or (not isMelee and sees and target ~= nil and distance <= CLOSE and isAgainst(mech, target))
+	local cage = math.min(CAGE, speed * CAGED_AFTER * SLIDING)
+	if isHeld or (position - bot.cagedFrom).Magnitude > cage then
 		bot.cagedFrom, bot.cagedAt = position, now
 	elseif sees and now - bot.cagedAt > CAGED_AFTER then
 		bot.detour, bot.failed, bot.backOutUntil = nil, nil, 0
