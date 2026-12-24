@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
+local KeptTouch = require(script.Parent:WaitForChild("KeptTouch"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -116,8 +117,6 @@ function WeaponBar.start()
 	local wanted: string? = nil
 	local bound = false
 	local current: Model? = nil
-	-- The fingers that came down on a picture, until they lift.
-	local fingers: { [InputObject]: true } = {}
 
 	local function pick(kind: string?)
 		if kind then
@@ -155,8 +154,8 @@ function WeaponBar.start()
 		button.InputBegan:Connect(function(input)
 			local isTouch = input.UserInputType == Enum.UserInputType.Touch
 			if isTouch and input.UserInputState == Enum.UserInputState.Begin then
-				fingers[input] = true
 				pick(kinds[at])
+				KeptTouch.hold(input)
 			end
 		end)
 		button.Activated:Connect(function(input)
@@ -175,14 +174,8 @@ function WeaponBar.start()
 		if not on then
 			ContextActionService:UnbindAction("PickWeapon")
 			ContextActionService:UnbindAction("NextWeapon")
-			ContextActionService:UnbindAction("KeepFinger")
 			return
 		end
-		-- A button lets go of a finger that slides, and on a small phone the row is where Roblox's stick appears, so the
-		-- mech walked off (seen in a playtest). The stick asks for touches at High, and this comes before it.
-		ContextActionService:BindActionAtPriority("KeepFinger", function(_, _, input)
-			return if fingers[input] then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
-		end, false, Enum.ContextActionPriority.High.Value + 1, Enum.UserInputType.Touch)
 		ContextActionService:BindAction("PickWeapon", function(_, state, input)
 			if state == Enum.UserInputState.Begin then
 				local at = table.find(KEYS, input.KeyCode)
@@ -203,9 +196,6 @@ function WeaponBar.start()
 		end, false, Enum.KeyCode.DPadRight, Enum.KeyCode.DPadLeft)
 	end
 
-	UserInputService.InputEnded:Connect(function(input)
-		fingers[input] = nil
-	end)
 	RunService.PreRender:Connect(function()
 		local found = mechs:FindFirstChild(tostring(player.UserId))
 		local mech = if found and found:IsA("Model") and found:GetAttribute("Armed") == true then found else nil
@@ -276,7 +266,7 @@ function WeaponBar.start()
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
-			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
+			made.name.TextColor3 = if picked then Ui.colors.scrap else Ui.colors.bone
 			local key = table.find(all, kind) or at
 			made.badge.Text = tostring(key)
 			-- A controller steps through the kinds, so no button picks one by itself.

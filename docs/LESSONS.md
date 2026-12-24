@@ -395,7 +395,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** my reading
 - **Do:** Get the grim look from shapes, wear and muted colors, not from low light. Measure the average brightness of a place against its reference, on every sky, before calling it done.
 - **From:** Justin, 2026-12-21
-- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on all five skies
+- **Check:** by eye: Claude, with the table on [the hangar page](maps/hangar.md#how-bright-it-is) on every sky
 - **Repeats:** 0
 
 ### L38. A mech that fits through a door isn't a level that makes sense
@@ -618,4 +618,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Before calling a movement done, try it on builds at the edge of what the builder allows: many legs, legs right next to each other, and legs far apart. Let each one walk ahead, go sideways, turn on the spot, do both at once, and look left and right quickly. Measure what the eye would see, such as steps a second and how far each piece of a leg turns in one frame, on standing legs too. Don't raise a limit for the case that breaks it: that one is the bug.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/walk.luau`
+- **Repeats:** 0
+
+### L72. Bright is part of the fun, a dark arena is not a mood
+
+- **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
+- **Sure:** yes
+- **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/skies.luau`
 - **Repeats:** 0
