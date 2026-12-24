@@ -37,7 +37,7 @@ FLOOR = 4.1
 STEPS, STANDING = 5, 4.6
 NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
 # Bright places of the live picture (its 0 to 1). The ribbon boards are part of the "screen" mesh and show a patch each.
-PATCHES = ((0.375, 0.905), (0.805, 0.155), (0.555, 0.455), (0.855, 0.865))
+PATCHES = ((0.49, 0.97), (0.5, 0.8), (0.24, 0.87), (0.19, 0.33))
 
 
 def hw(y):
