@@ -1,8 +1,8 @@
 --!nocheck
--- The whole new hangar, as models/map/giant_ring.luau and giant_outside.luau build it out of the old one, which had its middle
--- somewhere else: the ring around the yard has 32 gates and is closed everywhere else, the biggest mech walks all the way around in
--- the lane with ground under it, nothing of the old scenery stands in the hangar, nothing reaches into the arenas, and what pilots
--- use on foot, the elevator and the spectators' gallery, can be reached and is in no mech's way.
+-- The whole new hangar, as models/map/giant_ring.luau and giant_outside.luau build it out of the old one: the ring around the
+-- yard has 32 gates and is closed everywhere else, the biggest mech walks all the way around in the lane with ground under it,
+-- nothing of the old scenery stands in the hangar, nothing reaches into the arenas, and what pilots use on foot, the elevator
+-- and the spectators' gallery, can be reached and is in no mech's way.
 local roblox = require("@lune/roblox")
 local DockPlan = require("../src/shared/DockPlan")
 local GiantBayKit = require("../.lune/giantBayKit")
@@ -10,10 +10,10 @@ local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
 
 local MECH = 330
 -- Distances from the middle of the hangar, in studs: the wall of the yard, the two sides of the lane, a dock and the end of the
--- hall. The ground outside ends at 5,900, and the arenas start at 5,980.
+-- hall. The ground outside ends at 5,900, and the arenas start at 8,100.
 local ARENA = 3202
 local INNER, OUTER, DOCK, HALL = ARENA + 373, ARENA + 734, ARENA + 968, ARENA + 1294
-local FAR, ARENAS = 5900, 5980
+local FAR, ARENAS = 5900, 8100
 local ROOF = 452
 -- The bays of the old ring stood this many degrees apart.
 local OLD_STEP = 11.25

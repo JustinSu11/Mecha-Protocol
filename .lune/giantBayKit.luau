@@ -101,6 +101,7 @@ local tools = {
 	bay = run("models/map/giant_bay.luau"),
 	yard = run("models/map/giant_yard.luau"),
 	dock = run("models/map/dock.luau"),
+	station = run("models/map/station.luau"),
 	meshes = meshes,
 	ids = ids,
 	plan = DockPlan,
@@ -120,6 +121,7 @@ function GiantBayKit.build(slot: number)
 	tools.bay(yard, slot, { ends = { "Left", "Right" } })
 	tools.yard(yard)
 	tools.dock(dock, meshes, ids, DockPlan)
+	tools.station(dock)
 	return GiantBayKit.turn(slot), ring, dock, ring.Airlocks[`Airlock{two}`]
 end
 

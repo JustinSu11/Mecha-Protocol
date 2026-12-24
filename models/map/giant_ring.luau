@@ -3,8 +3,8 @@
 -- ground behind the ring.
 --
 -- Run it in Studio: `require(giant_ring)(workspace.SoloYard, tools)`. `tools` has the other scripts of this folder and what they
--- need: `bay` is giant_bay.luau, `yard` is giant_yard.luau, `dock` is dock.luau, and `meshes`, `ids` and `plan` are what dock.luau
--- wants. `dress`, if there is one, gets (yard, slot) once each bay stands, for the modeled pieces in front of the plain ones.
+-- need: `bay` is giant_bay.luau, `yard` is giant_yard.luau, `dock` is dock.luau, `station` is station.luau, and `meshes`, `ids` and
+-- `plan` are what dock.luau wants. `dress`, if there is one, gets (yard, slot) once each bay stands, for the modeled pieces in front of the plain ones.
 -- Running it again replaces only what it made.
 
 local Plan = require(script.Parent.giant_plan)
@@ -51,6 +51,9 @@ return function(yard, tools)
 		local dock = ring.Docks[string.format("Dock%02d", slot)]
 		table.insert(said, tools.bay(yard, slot))
 		table.insert(said, tools.dock(dock, tools.meshes, tools.ids, tools.plan))
+		-- dock.luau makes the rig and the desk as big as they were drawn.
+		dock:SetAttribute("PilotSized", nil)
+		tools.station(dock)
 		if tools.dress then
 			tools.dress(yard, slot)
 		end
