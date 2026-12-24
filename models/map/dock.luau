@@ -115,8 +115,7 @@ return function(dock, meshes, ids, plan, options)
 	-- Every mesh of a piece, moved by `by` from where it was drawn.
 	local function piece(name, parent, by)
 		local parts = {}
-		-- The model of the lift isn't in dock_meshes.luau yet.
-		for channel, mesh in meshes[name] or {} do
+		for channel, mesh in meshes[name] do
 			-- A big channel comes in several meshes: Accent, Accent2 and so on.
 			local kind = string.match(channel, "%a+")
 			local part = template(ids, `{name}.{channel}`):Clone()
@@ -287,29 +286,25 @@ return function(dock, meshes, ids, plan, options)
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = face
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = if size.X > 30 then 4 else 40
-		gui.LightInfluence = if face == Enum.NormalId.Top then 1 else 0
+		-- Text stops at 100 pixels, and TextScaled leaves room around it. So the bay's number gets a size of its own: 80
+		-- studs, with digits about 48 high.
+		local big = size.X > 30
+		gui.PixelsPerStud = if big then 100 / 80 else 40
+		gui.LightInfluence = 0
 		gui.MaxDistance = 1500
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
 		label.FontFace = Font.fromEnum(Enum.Font.GothamBlack)
-		label.TextScaled = true
+		label.TextScaled = not big
+		label.TextSize = 100
 		label.TextColor3 = color
 		label.Text = text
 		label.Parent = gui
 		gui.Parent = part
 		return part
 	end
-	behind(sign("Bay number", CFrame.new(0, 352, 182.2), V(119, 51, 0.2), number, Enum.NormalId.Front, COOL))
-	sign(
-		"Floor number",
-		CFrame.new(-263, 0.15, -231) * CFrame.Angles(0, math.pi / 2, 0),
-		V(90, 0.2, 58),
-		number,
-		Enum.NormalId.Top,
-		COOL
-	)
+	behind(sign("Bay number", CFrame.new(0, 352, 182.2), V(132, 60, 0.2), number, Enum.NormalId.Front, COOL))
 	sign("Build sign", desk * CFrame.new(0, 9.4, -2.2), V(15, 5.6, 0.2), "BUILD", Enum.NormalId.Back, COOL)
 
 	-- Roblox lights reach 120 studs, and everything is farther than that from a small mech. So these hang in the air,
