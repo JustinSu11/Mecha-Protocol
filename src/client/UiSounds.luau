@@ -85,7 +85,8 @@ function UiSounds.result(worked: boolean)
 	UiSounds.play(if worked then "Success" else "Failure")
 end
 
-local function isPressable(button: GuiButton): boolean
+-- Whether pressing it does something.
+function UiSounds.isPressable(button: GuiButton): boolean
 	return button.Active and (button.AutoButtonColor or button:HasTag(UiSounds.PRESSABLE))
 end
 
@@ -104,18 +105,18 @@ function UiSounds.start()
 			-- A list that scrolls or a window that opens under a resting pointer isn't a hover, and neither is a tap.
 			local at = UserInputService:GetMouseLocation()
 			local isTouch = UserInputService:GetLastInputType() == Enum.UserInputType.Touch
-			if at ~= pointer and not isTouch and isPressable(item) then
+			if at ~= pointer and not isTouch and UiSounds.isPressable(item) then
 				UiSounds.play("Hover")
 			end
 			pointer = at
 		end)
 		item.SelectionGained:Connect(function()
-			if isPressable(item) then
+			if UiSounds.isPressable(item) then
 				UiSounds.play("Hover")
 			end
 		end)
 		item.Activated:Connect(function()
-			if isPressable(item) then
+			if UiSounds.isPressable(item) then
 				UiSounds.play("Press")
 			end
 		end)

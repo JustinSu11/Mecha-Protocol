@@ -387,16 +387,18 @@ local function step(seconds: number)
 	else
 		enter(open, last)
 	end
+	-- A list scrolls in real pixels, so a TV needs more of them for the same speed.
+	local far = SCROLL_SPEED * TvScale.now() * seconds
 	if scrolling ~= 0 then
 		local list = listOf(open, false)
 		if list then
-			list.CanvasPosition += Vector2.new(0, scrolling * SCROLL_SPEED * seconds)
+			list.CanvasPosition += Vector2.new(0, scrolling * far)
 		end
 	end
 	if sliding ~= 0 then
 		local list = listOf(open, true)
 		if list then
-			list.CanvasPosition += Vector2.new(sliding * SCROLL_SPEED * seconds, 0)
+			list.CanvasPosition += Vector2.new(sliding * far, 0)
 		end
 	end
 end

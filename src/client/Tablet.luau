@@ -9,7 +9,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Archive = require(Shared:WaitForChild("Archive"))
 local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
-local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
@@ -58,7 +57,7 @@ local REPORT = "REPORT THE NAME OR SHAPE"
 -- What follows "TAP" on the report button while it waits for the second press.
 local REPORT_AGAIN = "AGAIN TO REPORT IT"
 -- How tall the row of tabs is, and the gap under it, in pixels.
-local TABS_HEIGHT, GAP = 36, 8
+local TABS_HEIGHT, GAP = Ui.tall(36), 8
 -- An open list is read again after this many seconds, unless the player is looking at a row.
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
@@ -173,27 +172,26 @@ function Tablet.start()
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local function ask(...: unknown): (boolean, unknown)
+	-- Returns whether it worked, then the answer or a problem to show, and with the board a line about the player.
+	local function ask(...: unknown): (boolean, unknown, unknown)
 		local args = table.pack(...)
-		local sent, worked, answer = pcall(function()
+		local sent, worked, answer, own = pcall(function()
 			return remote:InvokeServer(table.unpack(args, 1, args.n))
 		end)
 		if not sent then
-			return false, "Couldn't reach the server. Try again."
+			return false, "Couldn't reach the server. Try again.", nil
 		end
-		return worked == true, answer
+		return worked == true, answer, own
 	end
 
 	-- Only a keyboard has a key for it.
 	local openButton = HangarMenu.edgeButton(gui, "LEADERBOARD")
 	KeyNames.follow(openButton, function()
-		openButton.Text = if KeyNames.onKeys() then `LEADERBOARD ({OPEN_KEY_NAME})` else "LEADERBOARD"
+		HangarMenu.note(openButton, if KeyNames.onKeys() then OPEN_KEY_NAME else "", Ui.colors.dim)
 	end)
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(openButton, 5, function()
-		openButton.AnchorPoint = Vector2.new(1, 0)
-		openButton.Position = UDim2.new(1, -10, 0, EdgeColumn.topRight(TvScale.size(gui).X, TvScale.size(gui).Y))
-		openButton.Size = UDim2.fromOffset(160, 40)
+		HangarMenu.place(openButton, 5)
 	end)
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.
@@ -205,6 +203,7 @@ function Tablet.start()
 	panel.Visible = false
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		isShown = panel.Visible
+		HangarMenu.cover(isShown)
 	end)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(900, 560)
@@ -223,16 +222,22 @@ function Tablet.start()
 
 	local filterButton = Ui.button(window.body, "")
 	filterButton.Position = UDim2.fromOffset(0, top)
-	filterButton.Size = UDim2.new(0.55, -GAP, 0, 36)
-	filterButton.TextSize = 15
+	filterButton.Size = UDim2.new(0.55, -GAP, 0, TABS_HEIGHT)
+	filterButton.TextSize = Ui.text(15)
+
+	-- The player's own place or score, above this week's board where the archive lists have their filter.
+	local you = Ui.label(window.body, "", 14, Ui.fonts.strong)
+	you.Position = UDim2.fromOffset(0, top)
+	you.Size = UDim2.new(0.55, -GAP, 0, 36)
+	you.Visible = false
 
 	local side = Ui.scroll(window.body, 6, 1)
 	side.AnchorPoint = Vector2.new(1, 0)
 	side.Position = UDim2.new(1, 0, 0, top)
 	side.Size = UDim2.new(0.45, 0, 1, -top)
 	local view = Instance.new("ViewportFrame")
-	view.Size = UDim2.new(1, 0, 0, 200)
-	view.BackgroundColor3 = Ui.colors.ink
+	view.Size = UDim2.new(1, 0, 0, Ui.pick(200, 120))
+	view.BackgroundColor3 = Ui.colors.well
 	view.BorderSizePixel = 0
 	view.LayoutOrder = 1
 	Ui.stroke(view)
@@ -243,7 +248,7 @@ function Tablet.start()
 	Ui.tint(action, "Main")
 	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
-	reportButton.TextSize = 15
+	reportButton.TextSize = Ui.text(15)
 	local function askAgain()
 		local press = if KeyNames.onPad() then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP"
 		reportButton.Text = `{press} {REPORT_AGAIN}`
@@ -258,17 +263,17 @@ function Tablet.start()
 	end)
 	local nameBox = Instance.new("TextBox")
 	nameBox.Size = UDim2.new(1, 0, 0, 40)
-	nameBox.BackgroundColor3 = Ui.colors.ink
+	nameBox.BackgroundColor3 = Ui.colors.well
 	nameBox.BorderSizePixel = 0
 	nameBox.FontFace = Ui.fonts.strong
-	nameBox.TextSize = 16
+	nameBox.TextSize = Ui.text(16)
 	nameBox.TextColor3 = Ui.colors.bone
 	nameBox.PlaceholderColor3 = Ui.colors.dim
 	nameBox.PlaceholderText = `Name your build (up to {Archive.NAME_LENGTH} letters)`
 	nameBox.Text = ""
 	nameBox.ClearTextOnFocus = false
 	nameBox.LayoutOrder = 4
-	Ui.stroke(nameBox, Ui.colors.rust)
+	Ui.stroke(nameBox, Ui.colors.raised)
 	nameBox.Parent = side
 	local uploadButton = Ui.button(side, "UPLOAD MY SAVED BUILD", 5)
 
@@ -308,7 +313,7 @@ function Tablet.start()
 	local function showFilter(visible: boolean)
 		filterButton.Visible = visible
 		filterButton.Text = string.upper(`Moves on: {if movement then MOVEMENT_NAMES[movement] else "anything"}`)
-		local listTop = if visible then top + 36 + GAP else top
+		local listTop = if visible then top + TABS_HEIGHT + GAP else top
 		rows.Position = UDim2.fromOffset(0, listTop)
 		rows.Size = UDim2.new(0.55, -GAP, 1, -listTop)
 	end
@@ -330,7 +335,7 @@ function Tablet.start()
 			status.Text = if listed == 0 then "Nothing here yet." else "Pick a row to see the build."
 			return
 		end
-		local heading = `<font size="19"><b>{UiText.escape(item.title)}</b></font>`
+		local heading = `<font size="{Ui.text(15)}"><b>{UiText.escape(item.title)}</b></font>`
 		local lines = { heading, UiText.escape(`{item.detail}{if item.fromBoard then ":" else ","} {item.value}`) }
 		table.insert(lines, if item.build then partList(item.build) else "No ranked build this week.")
 		status.Text = table.concat(lines, "\n")
@@ -362,8 +367,8 @@ function Tablet.start()
 			Ui.fillRow(row, item.title, item.detail, item.value, TvScale.size(gui).X < NARROW)
 			-- The top three of the week stand out.
 			local isTop = item.fromBoard and order <= 3
-			row.stripe.BackgroundColor3 = if isTop then Ui.colors.hazard else Ui.colors.line
-			row.title.TextColor3 = if isTop then Ui.colors.hazard else Ui.colors.bone
+			row.stripe.BackgroundColor3 = if isTop then Ui.colors.scrap else Ui.colors.line
+			row.title.TextColor3 = if isTop then Ui.colors.scrap else Ui.colors.bone
 			shown[row.button] = row
 			row.button.Activated:Connect(function()
 				for _, other in shown do
@@ -388,10 +393,12 @@ function Tablet.start()
 			return
 		end
 		busy = true
+		you.Visible = false
+		showFilter(filterButton.Visible)
 		status.Text = "Loading..."
 		fill({})
 		status.Text = "Loading..."
-		local worked, answer = ask(...)
+		local worked, answer, own = ask(...)
 		busy = false
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
@@ -400,6 +407,12 @@ function Tablet.start()
 		-- The two archive lists start with the ready-made builds, also when the archive can't be reached.
 		if first == "browse" then
 			entries = ReadyBuilds.listed(entries)
+		end
+		if type(own) == "string" then
+			you.Text, you.Visible = own, true
+			-- The list starts below it. `showFilter` moves it back up for the next list.
+			local below = top + you.Size.Y.Offset + GAP
+			rows.Position, rows.Size = UDim2.fromOffset(0, below), UDim2.new(0.55, -GAP, 1, -below)
 		end
 		fill(readItems(entries, first == "board"))
 		if not worked then
@@ -464,7 +477,7 @@ function Tablet.start()
 		local item = Ui.button(tabs, entry[2])
 		item.Position = UDim2.new((order - 1) / #tabNames, 1, 0, 0)
 		item.Size = UDim2.new(1 / #tabNames, -2, 1, 0)
-		item.TextSize = 14
+		item.TextSize = Ui.text(14)
 		tabButtons[entry[1]] = item
 		item.Activated:Connect(function()
 			openTab(entry[1])

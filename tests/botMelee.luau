@@ -51,12 +51,16 @@ local services: { [string]: any } = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
 			Boost = require("../src/shared/Boost"),
+			Flight = require("../src/shared/Flight"),
 			MechDrive = {
 				step = function(mech, to, _, boosting, _, sprinting)
 					mech.direction, mech.boosting, mech.sprinting = to, boosting, sprinting
 				end,
 				tipWait = function() end,
 				forget = function() end,
+				isFlying = function()
+					return false
+				end,
 			},
 			Parts = Parts,
 			PunchReach = { find = function() end },
@@ -167,7 +171,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 })()
 
 local function newMech(ids: { string }, at): any
-	local attributes: { [string]: any } = {}
+	local attributes: { [string]: any } = { Speed = 100 }
 	local root = {
 		Position = at,
 		CFrame = CFrame.new(at),

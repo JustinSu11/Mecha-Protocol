@@ -112,10 +112,19 @@ local services: { [string]: any } = {
 local modules: { [string]: any } = {
 	ShopUi = {
 		CONTROL = "Control",
-		colors = { bad = Color3.new(1, 0, 0), ink = Color3.new(), bone = Color3.new(1, 1, 1) },
+		colors = {
+			bad = Color3.new(1, 0, 0),
+			ink = Color3.new(),
+			bone = Color3.new(1, 1, 1),
+			steel = Color3.new(0.1, 0.1, 0.1),
+			on = Color3.new(0.9, 0.9, 0.9),
+		},
 		fonts = {},
 		corner = function() end,
 		stroke = function() end,
+		text = function(size: number)
+			return size
+		end,
 	},
 	FirstFight = {},
 	TouchLayout = TouchLayout,

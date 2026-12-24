@@ -50,10 +50,16 @@ function BuildSummary.main(build: BuildRules.Build, kind: Parts.Kind): string?
 end
 
 -- Only call this with a build whose parts are all joined, as every build in the builder does.
-function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
-	local spots = MechLayout.place(build)
+-- `known` and `worked` are its spots and numbers, when the caller has them already.
+function BuildSummary.of(
+	build: BuildRules.Build,
+	owned: { [string]: number },
+	known: { MechLayout.Spot }?,
+	worked: MechStats.Stats?
+): Summary
+	local spots = known or MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
-	local stats = MechStats.of(build)
+	local stats = worked or MechStats.of(build, nil, spots)
 	local health, firepower, shield = 0, 0, 0
 	local overclocked = Passives.count(build, "Overclock") > 0
 	local kinds: { [string]: number } = {}

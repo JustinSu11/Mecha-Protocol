@@ -11,7 +11,7 @@ local function nothing() end
 
 -- A piece of a screen, or anything else that only has to take what the code does with it.
 local function piece(): any
-	return setmetatable({ Activated = { Connect = nothing } }, {
+	return setmetatable({ Activated = { Connect = nothing }, InputBegan = { Connect = nothing } }, {
 		__index = function(self, name: string)
 			local made = if name == "AbsoluteSize" or name == "AbsolutePosition" then Vector2.zero else nothing
 			rawset(self, name, made)
@@ -123,6 +123,12 @@ local services: { [string]: any } = {
 		UnbindAction = nothing,
 	},
 	UserInputService = {},
+	-- The strip with Roblox's own buttons.
+	GuiService = {
+		GetGuiInset = function()
+			return Vector2.new(0, 58)
+		end,
+	},
 }
 local mechs = {
 	FindFirstChild = function()
@@ -171,6 +177,9 @@ local function screen(): any
 			return made
 		end,
 		outline = nothing,
+		text = function(size: number)
+			return size
+		end,
 		colors = {},
 		fonts = {},
 		CONTROL = "Control",

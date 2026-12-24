@@ -34,7 +34,7 @@ type Mark = {
 	ring: Frame?,
 }
 
--- The same colors as the outlines of mechs.
+-- Blue for the player's own side and red for everyone else.
 local FRIENDLY, HOSTILE = Color3.fromRGB(70, 150, 255), Color3.fromRGB(255, 60, 50)
 -- Around every line of a mark, so that it shows on sand.
 local OUTLINE = Color3.fromRGB(35, 35, 38)
