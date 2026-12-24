@@ -23,8 +23,8 @@ export type Detour = {
 
 -- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs.
 local LOOK, ROOM = 200, 5
--- The longest shape cast that Roblox allows.
-local FARTHEST = 1024
+-- It never backs out farther than this many studs in one go. A bot once backed 2,000 studs along the edge of the arena.
+local MOST = 300
 -- It backs out while something stands closer than this many studs beside it, measured from its side.
 local BESIDE = 30
 -- It can't back out any farther when it doesn't get this many studs in this many seconds.
@@ -61,7 +61,7 @@ function Detour.isClear(
 	local tall = math.max(height - MechDrive.STEP - 1, 1)
 	local size = Vector3.new(mech:GetExtentsSize().X + ROOM * 2, tall, 1)
 	local from = CFrame.lookAlong(root.Position - Vector3.yAxis * tall / 2, toward)
-	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0), FARTHEST), params) == nil
+	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0)), params) == nil
 end
 
 -- `side` is 1 or -1, for the two ways around. `failed` is the try before, if that one gave up.
@@ -70,8 +70,8 @@ function Detour.start(mech: Model, root: BasePart, toward: Vector3, side: number
 	return {
 		along = Vector3.new(-toward.Z, 0, toward.X) * side,
 		out = -toward,
-		-- Only once both ways failed, because backing out takes it away from its goal.
-		backs = failed ~= nil and failed.lasts > SHORTEST,
+		-- Only once both ways failed, because backing out takes it away from its goal. The try after that goes from there.
+		backs = failed ~= nil and failed.lasts > SHORTEST and not failed.backs,
 		from = root.Position,
 		backed = 0,
 		backedAt = now,
@@ -84,7 +84,7 @@ end
 -- Whether it has to back out more, because something stands right beside it on the way along the obstacle. It stops when
 -- it can't get any farther, for example with something behind it, and tries to squeeze along after all.
 local function backsOut(detour: Detour, mech: Model, root: BasePart, backed: number, now: number): boolean
-	if not detour.backs then
+	if not detour.backs or backed >= MOST then
 		return false
 	end
 	local size = mech:GetExtentsSize()

@@ -37,6 +37,16 @@ function Recoil.kick(gun: Parts.Gun, length: number): (number, number)
 	return share * length, share * CLIMB
 end
 
+-- The same as a move in the space of the gun's model, where -Z is along the barrel. `shown` is how the model is turned in the
+-- world. Its muzzle tips up also when the model lies on its side, as on the roof, or hangs upside down.
+function Recoil.move(shown: CFrame, back: number, climb: number): CFrame
+	local sky = shown:VectorToObjectSpace(Vector3.yAxis)
+	local across = sky:Cross(Vector3.zAxis)
+	-- Straight up and down have no higher side.
+	local around = if across.Magnitude > 0.01 then across.Unit else Vector3.xAxis
+	return CFrame.new(0, 0, back) * CFrame.fromAxisAngle(around, climb)
+end
+
 -- How far a body rocks, in radians, for a shot of `damage` with `peak` for a heavy one, on a mech with `heft`.
 function Recoil.rock(damage: number, peak: number, heft: number): number
 	return math.min(peak * weight(damage) / math.max(heft, 0.1), Recoil.MOST_ROCK)

@@ -21,5 +21,8 @@ for _, name in fs.readDir("src/client") do
 		end
 	end
 end
+-- On 2026-12-24 the menu stood over the players' names for a moment, because the results leave after the phase has ended.
+local hud = fs.readFile("src/client/Hud.luau")
+assert(string.find(hud, "HangarMenu.setResults(hasCard)", 1, true), "the HUD doesn't say when the results are gone")
 assert(found >= 2, "The scan found too few buttons, so it is reading the code wrong")
 assert(#wrong == 0, table.concat(wrong, "\n"))
