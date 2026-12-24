@@ -1,0 +1,269 @@
+--!strict
+-- Melee and cloak test in a local copy. It prints lines that start with MELEE. Workspace.MeleeTest says which part runs:
+-- "duels": melee mechs with and without a cloak against others, on floors high over the map.
+-- "look": the twelve cloaking parts on a row of mechs, for pictures, and what stays visible of a cloaked mech.
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+local Server = ServerScriptService:WaitForChild("Server") :: any
+local Abilities = require(Server.Abilities) :: any
+local BotBrain = require(Server.BotBrain) :: any
+local Bots = require(Server.Bots) :: any
+local Collisions = require(Server.Collisions) :: any
+local Fights = require(Server.Fights) :: any
+local MechAssembly = require(Server.MechAssembly) :: any
+local MechHealth = require(Server.MechHealth) :: any
+local builds = HttpService:JSONDecode((script:WaitForChild("Builds") :: StringValue).Value)
+
+local mechs = workspace:WaitForChild("Mechs")
+local FLOOR = 4000
+-- How far apart two mechs start, in studs, and how long a fight goes on, in seconds.
+local APART, CAP = 1500, 100
+local AT_ONCE = 6
+
+local function say(...: any)
+	print("MELEE", ...)
+end
+-- The energy of a mech, 100 while the game hasn't written any, which means all of it.
+local function energy(mech: Model): number
+	local value = mech:GetAttribute("EnergyLeft")
+	return if typeof(value) == "number" then value else 100
+end
+local function round(value: number): string
+	return string.format("%.1f", value)
+end
+local function number(mech: Model, name: string): number
+	local value = mech:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+
+local function block(size: Vector3, at: Vector3, transparency: number): Part
+	local part = Instance.new("Part")
+	part.Name = "MeleeFloor"
+	part.Anchored = true
+	part.Size = size
+	part.Position = at
+	part.Color = Color3.fromRGB(120, 116, 108)
+	part.Transparency = transparency
+	part.CanQuery = transparency == 0
+	part.Parent = workspace
+	return part
+end
+
+type Fighter = { mech: Model, goneAt: number? }
+local function spawnMech(name: string, build: any, ground: CFrame, anchored: boolean): Fighter
+	local mech = MechAssembly.create(build, ground)
+	mech.Name = name
+	mech:SetAttribute("Armed", true)
+	local fighter: Fighter = { mech = mech, goneAt = nil }
+	MechHealth.add(mech, build, function()
+		fighter.goneAt = os.clock()
+	end)
+	Fights.begin(mech)
+	Collisions.add(mech)
+	mech.PrimaryPart.Anchored = anchored
+	mech.Parent = mechs
+	return fighter
+end
+local function powerLeft(fighter: Fighter): number
+	local left = fighter.mech:GetAttribute("PowerLeft")
+	return if fighter.goneAt then 0 elseif typeof(left) == "number" then left else 1
+end
+
+local function duel(index: number, melee: string, other: string, round_: number)
+	local middle = Vector3.new(index * 900, FLOOR, 0)
+	-- Walls that nobody sees and that let shots through, so nobody drives off the edge.
+	local stage = {
+		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, 650), 0),
+		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, -650), 0),
+		block(Vector3.new(90, 600, 2040), middle + Vector3.new(390, 300, 0), 1),
+		block(Vector3.new(90, 600, 2040), middle + Vector3.new(-390, 300, 0), 1),
+		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, 1230), 1),
+		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, -1230), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, 1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, -1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, 1150), 1),
+		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, -1150), 1),
+	}
+	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, APART / 2)), false)
+	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
+	local two = spawnMech(`Other{index}`, builds[other], ground, false)
+	for _, fighter in { one, two } do
+		Bots.add(fighter.mech, BotBrain.skill(0.5), function()
+			return { one.mech, two.mech }
+		end)
+	end
+	-- A pilot who knows the part cloaks before the enemy can shoot, and again whenever it is ready and nobody is close.
+	local start = os.clock()
+	local cloaked, cloaks, wasOn, saw = 0, 0, false, {}
+	local firstHit: number?, leftAtFirst, energyAtFirst = nil, 1, 100
+	local hitting, before, emptiest, charge = 0, 0, 100, nil :: number?
+	-- How often it had to come back after more than a second without a hit: it slid past or got pushed off.
+	local hitAt, returns = 0, 0
+	local fell: string? = nil
+	while not one.goneAt and not two.goneAt and os.clock() - start < CAP do
+		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
+		for _, body in { a, b } do
+			local off = body.Position - middle
+			if math.abs(off.X) > 400 or math.abs(off.Z) > 1240 or off.Y < -60 then
+				fell = `{if body == a then "itself" else "the other"} left the floor at {round(os.clock() - start)} s`
+			end
+		end
+		if fell then
+			break
+		end
+		local isOn = one.mech:GetAttribute("Cloaked") == true
+		if string.find(melee, "Cloak") and a and b and not isOn and (a.Position - b.Position).Magnitude > 250 then
+			Abilities.use(one.mech)
+			isOn = one.mech:GetAttribute("Cloaked") == true
+		end
+		if isOn and not wasOn then
+			cloaks += 1
+		elseif wasOn and not isOn and a and b then
+			table.insert(saw, `{round((a.Position - b.Position).Magnitude)} studs away`)
+		end
+		wasOn = isOn
+		local seconds = task.wait(0.1)
+		if isOn then
+			cloaked += seconds
+		end
+		local dealt = number(one.mech, "Dealt")
+		emptiest = math.min(emptiest, energy(one.mech))
+		if dealt > before then
+			if not firstHit then
+				firstHit, leftAtFirst, energyAtFirst = os.clock() - start, powerLeft(one), energy(one.mech)
+			end
+			hitting += seconds
+			before = dealt
+			if os.clock() - hitAt > 1 and hitAt > 0 then
+				returns += 1
+			end
+			hitAt = os.clock()
+		end
+		if firstHit and not charge and os.clock() - start - firstHit > 0.5 then
+			charge = dealt
+		end
+	end
+	say(
+		"duel",
+		melee,
+		"against",
+		other,
+		`run {round_}:`,
+		if fell then "FELL" elseif two.goneAt then "WON" elseif one.goneAt then "lost" else "nobody",
+		`after {round(os.clock() - start)} s`,
+		`| first hit {if firstHit
+			then `{round(firstHit :: number)} s with {round(leftAtFirst * 100)}% of itself and {round(energyAtFirst)} energy left`
+			else "never"}`,
+		`| {round(charge or 0)} damage in the first half second, {round(before)} in all, hitting for {round(hitting)} s, came back {returns} times, threw {number(
+			one.mech,
+			"Punches"
+		)} punches, ended {if firstHit then round(os.clock() - start - firstHit) else "-"} s after its first hit`,
+		`| least energy {round(emptiest)}`,
+		`| cloaked {cloaks} times, {round(cloaked)} s, seen again {table.concat(saw, ", ")}`,
+		`| {fell or "nobody left the floor"}`,
+		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
+	)
+	for _, fighter in { one, two } do
+		if fighter.mech.Parent then
+			fighter.mech:Destroy()
+		end
+	end
+	for _, part in stage do
+		part:Destroy()
+	end
+end
+
+local function watchFrom(at: Vector3)
+	local focus = Instance.new("Part")
+	focus.Anchored, focus.Transparency, focus.CanCollide, focus.CanQuery = true, 1, false, false
+	focus.Position = at
+	focus.Parent = workspace
+	for _, player in Players:GetPlayers() do
+		player.ReplicationFocus = focus
+	end
+end
+
+local function runDuels()
+	watchFrom(Vector3.new(900, FLOOR + 60, 0))
+	local jobs: { { any } } = {}
+	for run = 1, 3 do
+		for _, other in { "guns", "lopsided", "full", "starter" } do
+			for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
+				if run <= 2 or other == "guns" or other == "full" then
+					table.insert(jobs, { melee, other, run })
+				end
+			end
+		end
+	end
+	say(`{#jobs} duels, {AT_ONCE} at a time, start {APART} studs apart`)
+	local nextJob, busy = 1, 0
+	for lane = 1, AT_ONCE do
+		busy += 1
+		task.spawn(function()
+			while jobs[nextJob] do
+				local job = jobs[nextJob]
+				nextJob += 1
+				duel(lane, job[1], job[2], job[3])
+				task.wait(2)
+			end
+			busy -= 1
+		end)
+	end
+	while busy > 0 do
+		task.wait(0.5)
+	end
+	say("RESULT done")
+end
+
+local GRADES = {
+	"Junk",
+	"Salvage",
+	"Street",
+	"Riot",
+	"Military",
+	"Siege",
+	"Warlord",
+	"Colossus",
+	"Cataclysm",
+	"Extinction",
+	"God",
+	"Forbidden",
+	-- A mech of 361 parts, and one with all its weight on the left.
+	"Huge",
+	"Lopsided",
+	"Gorilla",
+}
+local function runLook()
+	block(Vector3.new(2400, 20, 1200), Vector3.new(920, FLOOR - 10, 0), 0)
+	watchFrom(Vector3.new(720, FLOOR + 60, 100))
+	local row: { Model } = {}
+	for index, grade in GRADES do
+		-- They face +z, where the camera stands.
+		local x = if index <= 12 then (index - 1) * 130 else 1430 + (index - 12) * 190
+		local ground = CFrame.new(x, FLOOR + 1, 0) * CFrame.Angles(0, math.pi, 0)
+		local fighter = spawnMech(`Look{grade}`, builds["look" .. grade] or builds[string.lower(grade)], ground, true)
+		fighter.mech:SetAttribute("Squad", 1)
+		table.insert(row, fighter.mech)
+	end
+	say("RESULT row stands")
+	-- MeleeCloak = true cloaks them all for as long as their energy lasts.
+	workspace:GetAttributeChangedSignal("MeleeCloak"):Connect(function()
+		for _, mech in row do
+			if (workspace:GetAttribute("MeleeCloak") == true) ~= (mech:GetAttribute("Cloaked") == true) then
+				mech:SetAttribute("AbilityReadyAt", nil)
+				mech:SetAttribute("EnergyLeft", 100)
+				Abilities.use(mech)
+			end
+		end
+		say("cloaked:", workspace:GetAttribute("MeleeCloak"))
+	end)
+end
+
+local mode = workspace:GetAttribute("MeleeTest")
+task.wait(12)
+if mode == "duels" then
+	runDuels()
+elseif mode == "look" then
+	runLook()
+end
