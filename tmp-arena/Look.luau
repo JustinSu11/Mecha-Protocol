@@ -124,6 +124,23 @@ function Look.bigLifts(yard)
 					model:ScaleTo(model:GetScale() * 2)
 					model:PivotTo(from.Rotation + top + (from.Position - top) * 2)
 				end
+				-- The yellow arrows on the floor point to the mech's left in today's map. They should point ahead.
+				local paint = platform:FindFirstChild("DeckPaint", true)
+				if paint and not paint:FindFirstChild("Turned") then
+					local turned = Instance.new("Frame")
+					turned.Name = "Turned"
+					turned.BackgroundTransparency = 1
+					turned.Size = UDim2.fromScale(1, 1)
+					turned.AnchorPoint = Vector2.new(0.5, 0.5)
+					turned.Position = UDim2.fromScale(0.5, 0.5)
+					turned.Rotation = 90
+					for _, item in paint:GetChildren() do
+						if item:IsA("GuiObject") then
+							item.Parent = turned
+						end
+					end
+					turned.Parent = paint
+				end
 				done += 1
 				break
 			end
