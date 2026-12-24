@@ -171,6 +171,15 @@ function ResultsBand.create(parent: Instance): Band
 		local most = if isSmall then SMALL_ROWS else ROWS
 		local height = if isSmall then SMALL_ROW_HEIGHT else ROW_HEIGHT
 		header.frame.Size = UDim2.new(1, 0, 0, height)
+		-- Someone further down than the table is long takes its last row, with their place before their name.
+		for at = most + 1, #rows do
+			if rows[at].id == Players.LocalPlayer.UserId then
+				local mine = table.clone(rows[at])
+				mine.name = `{at}. {mine.name}`
+				rows[most] = mine
+				break
+			end
+		end
 		for at = 1, math.max(#lines, math.min(#rows, most)) do
 			local made = lines[at] or line(scores, at)
 			lines[at] = made

@@ -185,6 +185,11 @@ end
 local at = start.CFrame.Position
 assert(math.abs(at.X) > MECH / 2 + 5 and at.Z > OUTER and at.Z < DOCK, "Players start in the way of a mech")
 
+-- Studio refuses to clear too much ground at once. A hall of 900 x 460 x 960 studs went through, 1600 x 900 x 1500 didn't.
+for _, block in cleared do
+	assert(block.Size.X * block.Size.Y * block.Size.Z <= 900 * 460 * 960, `Studio can't clear {block.Size} at once`)
+end
+
 -- The old ground goes wherever a mech walks, and the ground of the match arena stays.
 local function isCleared(at: Vector3): boolean
 	for _, block in cleared do
