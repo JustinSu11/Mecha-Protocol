@@ -1,13 +1,14 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, what their repair beam does, that an EMP jammed their weapons, a red flash at the edges when their mech is hit,
--- and a slow red pulse while it is close to exploding.
+-- land, what their repair beam does, that they are repairing or why that stopped, that an EMP jammed their weapons, a
+-- red flash at the edges when their mech is hit, and a slow red pulse while it is close to exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
+local Repair = require(Shared:WaitForChild("Repair"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -148,8 +149,13 @@ function FightFeedback.start()
 		local squadmate = mech and Menders.target(mech)
 		-- Guns that don't fire matter more than what the beam did a moment ago.
 		local jammed = Ability.left(number(mech, "JammedUntil", 0), workspace:GetServerTimeNow())
-		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil)
-		status.TextColor3 = if jammed > 0 then Ui.colors.short else Ui.colors.good
+		local own, isGood = Repair.says(
+			mech ~= nil and mech:GetAttribute("Repairing") == true,
+			mech and mech:GetAttribute("RepairStopped"),
+			workspace:GetServerTimeNow() - number(mech, "RepairStoppedAt", 0)
+		)
+		status.Visible = spot ~= nil and (jammed > 0 or own ~= nil or squadmate ~= nil)
+		status.TextColor3 = if jammed > 0 or (own and not isGood) then Ui.colors.short else Ui.colors.good
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
 			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
@@ -157,6 +163,7 @@ function FightFeedback.start()
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
+				elseif own then own
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				else "Repairing"
 		end
