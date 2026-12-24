@@ -18,6 +18,26 @@ local colors = setmetatable({}, {
 	end,
 })
 rawset(colors, "bone", roblox.Color3.new(1, 1, 1))
+-- Two pilots with a name over their heads, and one whose body hasn't arrived.
+local function pilot(): (any, any)
+	local label = {
+		Visible = true,
+		IsA = function(_, class)
+			return class == "TextLabel"
+		end,
+	}
+	local function holding(name: string, child: any): any
+		return {
+			FindFirstChild = function(_, wanted)
+				return if wanted == name then child else nil
+			end,
+		}
+	end
+	return { Character = holding("Head", holding("PilotTag", holding("Label", label))) }, label
+end
+local own, ownName = pilot()
+local rival, rivalName = pilot()
+local pilots = { own, rival, {} }
 local modules: { [string]: any } = {
 	HudText = require("../src/shared/HudText"),
 	Scoreboard = Scoreboard,
@@ -48,7 +68,12 @@ local shared = {
 	end,
 }
 local services: { [string]: any } = {
-	Players = { LocalPlayer = { UserId = 7 } },
+	Players = {
+		LocalPlayer = { UserId = 7 },
+		GetPlayers = function()
+			return pilots
+		end,
+	},
 	ReplicatedStorage = {
 		WaitForChild = function()
 			return shared
@@ -130,5 +155,10 @@ for _, size in { 1, 2, 3 } do
 	-- Someone who only watched has no row of their own.
 	check(computer, size, nil, eight .. "Bot8", "")
 end
+
+-- No name shows through the results, and all are back once they close.
+assert(not ownName.Visible and not rivalName.Visible, "A name tag shows through the results band")
+band.show(nil, computer, {}, nil, 0, false)
+assert(ownName.Visible and rivalName.Visible, "The name tags never came back")
 
 print("ok: the player's own row is always in the results table")

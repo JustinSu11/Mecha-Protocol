@@ -139,6 +139,20 @@ local function tile(parent: Instance, color: Color3, picture: string, tinted: bo
 	return { frame = box, icon = icon, big = big, limit = limit, small = small }
 end
 
+-- The names over the pilots' heads show through the band, so they hide while it is up. Only the words go, because other
+-- screens turn the tags themselves on and off.
+local function showNameTags(shown: boolean)
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local head = character and character:FindFirstChild("Head")
+		local tag = head and head:FindFirstChild("PilotTag")
+		local label = tag and tag:FindFirstChild("Label")
+		if label and label:IsA("TextLabel") then
+			label.Visible = shown
+		end
+	end
+end
+
 function ResultsBand.create(parent: Instance): Band
 	local band = Instance.new("Frame")
 	band.Name = "Results"
@@ -273,6 +287,7 @@ function ResultsBand.create(parent: Instance): Band
 			isPracticing: boolean
 		)
 			band.Visible = results ~= nil
+			showNameTags(results == nil)
 			if not results then
 				return
 			end
