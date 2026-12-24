@@ -163,12 +163,14 @@ local function kindAt(at, r0, r1, r2, c0, c1, c2)
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
 			local from = at + (2 - row) * Map.side
-			sum += share
-				* (
-					(if buffer.readu8(kinds, from - 1) + 1 == kind then c0 else 0)
-					+ (if buffer.readu8(kinds, from) + 1 == kind then c1 else 0)
-					+ (if buffer.readu8(kinds, from + 1) + 1 == kind then c2 else 0)
+			sum += share * ((if buffer.readu8(kinds, from - 1) + 1 == kind then c0 else 0) + (if buffer.readu8(
+					kinds,
+					from
 				)
+						+ 1
+					== kind
+				then c1
+				else 0) + (if buffer.readu8(kinds, from + 1) + 1 == kind then c2 else 0))
 		end
 		if sum > most then
 			most, best = sum, kind
@@ -252,15 +254,20 @@ local function around(values, wide, most)
 	return values
 end
 
--- The corner of the arena in the world. Terrain is a grid, so the yard has to stand on it.
+-- Where the middle of an arena is: its attribute Middle, or else the middle of the yard.
+local function middleOf(yard)
+	local middle = yard.Arena:GetAttribute("Middle")
+	return if typeof(middle) == "Vector3" then middle else yard:GetPivot().Position
+end
+
+-- The corner of the arena in the world. Terrain is a grid, so the arena has to stand on it.
 local function corner(yard)
-	local pivot = yard:GetPivot()
-	assert(pivot.Rotation:FuzzyEq(CFrame.identity, 1e-4), "The yard is turned, but terrain can't be")
-	local at = pivot.Position
+	assert(yard:GetPivot().Rotation:FuzzyEq(CFrame.identity, 1e-4), "The yard is turned, but terrain can't be")
+	local at = middleOf(yard)
 	for _, axis in { "X", "Y", "Z" } do
 		assert(
 			math.abs(at[axis] / CELL - math.round(at[axis] / CELL)) < 0.01,
-			`The yard is off the terrain grid along {axis}`
+			`The arena is off the terrain grid along {axis}`
 		)
 	end
 	return at - Vector3.new(RADIUS, 0, RADIUS)
@@ -537,7 +544,7 @@ end
 
 function Ground.marks(yard)
 	clearMarks(yard)
-	local middle = yard:GetPivot().Position
+	local middle = middleOf(yard)
 	local pads, slots = Instance.new("Folder"), Instance.new("Folder")
 	pads.Name, slots.Name = "LiftPads", "ModuleSlots"
 	for _, at in Map.lifts do

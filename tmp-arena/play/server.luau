@@ -424,9 +424,12 @@ local function try(what, name)
 end
 task.wait(5)
 say("starts")
-try(farOut)
-try(drive, "small")
-try(drive, "giant")
+-- Only the fight, for pictures.
+if not workspace:GetAttribute("ArenaSkip") then
+	try(farOut)
+	try(drive, "small")
+	try(drive, "giant")
+end
 try(fight)
 say("RESULT done, the bots fight on")
 workspace:GetAttributeChangedSignal("ArenaStop"):Connect(function()

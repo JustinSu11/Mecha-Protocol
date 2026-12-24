@@ -4,7 +4,8 @@
 --   local wrecks = require(folder.wrecks)(list, meshes, looks)
 --   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from,
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
---   wrecks.landmarks(yard) puts the fallen giant, the scrap walls and the rocks into the yard's Arena.Landmarks
+--   wrecks.landmarks(yard) puts the fallen giant, the scrap walls and the rocks into the yard's Arena.Landmarks, around
+--                          the arena's attribute Middle, or else the middle of the yard
 --
 -- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
 -- SurfaceAppearance for each paint.
@@ -48,6 +49,8 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 	local function build(item: Item): Model
 		local model = Instance.new("Model")
 		model.Name = item.name
+		-- Every player's device keeps all of them, or the far ones would be missing on the horizon.
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		local root = Instance.new("Part")
 		root.Name = "Root"
 		root.Size = Vector3.one
@@ -108,6 +111,24 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 		return model
 	end
 
+	-- Where a rock lies on the ground: its lowest third is in it, also where the ground is lowest under it.
+	local function seated(at: CFrame, rock: Model): CFrame
+		local ground = RaycastParams.new()
+		ground.FilterType = Enum.RaycastFilterType.Include
+		ground.FilterDescendantsInstances = { workspace.Terrain }
+		local size = rock:GetExtentsSize()
+		local lowest = math.huge
+		for _, side in { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+			local over = at.Position + side * size * 0.35 + Vector3.yAxis * 500
+			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
+			if hit then
+				lowest = math.min(lowest, hit.Position.Y)
+			end
+		end
+		assert(lowest < math.huge, "There is no ground under a rock")
+		return at.Rotation + Vector3.new(at.X, lowest + size.Y / 6, at.Z)
+	end
+
 	local Wrecks = {}
 
 	function Wrecks.kit(): number
@@ -130,6 +151,8 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 
 	function Wrecks.landmarks(yard: Model): number
 		local arena = (yard :: any).Arena
+		local set = arena:GetAttribute("Middle")
+		local middle: Vector3 = if typeof(set) == "Vector3" then set else yard:GetPivot().Position
 		local old = arena:FindFirstChild("Landmarks")
 		if old then
 			old:Destroy()
@@ -148,7 +171,11 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 					end
 				end
 			end
-			model:PivotTo(CFrame.new(yard:GetPivot().Position) * CFrame.new(table.unpack(place.at)))
+			local at = CFrame.new(table.unpack(place.at)) + middle
+			if items[place.piece].group == "rock" then
+				at = seated(at, model)
+			end
+			model:PivotTo(at)
 			model.Parent = folder
 		end
 		folder.Parent = arena
