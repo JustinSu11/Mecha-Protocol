@@ -1,0 +1,103 @@
+--- a/tmp/balance-studio/test.server.luau
++++ b/tmp/balance-studio/test.server.luau
+@@ -134,9 +134,20 @@
+ 	end
+ end
+ 
+-local function duel(index: number, melee: string, other: string, stays: boolean, hasWall: boolean): () -> boolean
++local function duel(index: number, melee: string, other: string, stays: boolean, hasWall: boolean, isOpen: boolean?): () -> boolean
+ 	local middle = Vector3.new((index - 1) * 2600, FLOOR, 4000)
+ 	floor(middle)
++	-- Keeps the mechs on the floor. Without it, a bot that backs away from a melee mech walks off the edge.
++	if not isOpen then
++		for _, side in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
++			local edge = Instance.new("Part")
++			edge.Anchored = true
++			edge.Transparency = 0.7
++			edge.Size = Vector3.new(if side.X ~= 0 then 20 else 2048, 400, if side.X ~= 0 then 2048 else 20)
++			edge.Position = middle + side * 1014 + Vector3.yAxis * 200
++			edge.Parent = workspace
++		end
++	end
+ 	if hasWall then
+ 		local wall = Instance.new("Part")
+ 		wall.Anchored = true
+@@ -144,7 +155,7 @@
+ 		wall.Position = middle + Vector3.new(0, 80, 0)
+ 		wall.Parent = workspace
+ 	end
+-	local name = `{melee} against {other}{if hasWall then " behind a wall" else ""}`
++	local name = `{melee} against {other}{if hasWall then " behind a wall" else ""}{if isOpen then " on the open floor" else ""}`
+ 	local done = false
+ 	task.spawn(function()
+ 		local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, 350)), false)
+@@ -157,6 +168,7 @@
+ 			return { one.mech, two.mech }
+ 		end, stays)
+ 		local start = os.clock()
++		local low = { [one] = math.huge, [two] = math.huge }
+ 		local firstHit: number?, hitting, down, before, lowest = nil, 0, 0, 0, 1
+ 		while not one.goneAt and not two.goneAt and os.clock() - start < 100 do
+ 			local seconds = task.wait(0.25)
+@@ -166,6 +178,12 @@
+ 				hitting += seconds
+ 				before = dealt
+ 			end
++			for _, fighter in { one, two } do
++				local body = fighter.mech.PrimaryPart
++				if body then
++					low[fighter] = math.min(low[fighter], body.Position.Y - FLOOR)
++				end
++			end
+ 			local root = one.mech.PrimaryPart
+ 			if root and root.CFrame.UpVector.Y < 0.7 then
+ 				down += seconds
+@@ -181,7 +199,8 @@
+ 			`hitting for {round(hitting)} s`,
+ 			`{before} dealt`,
+ 			`leaning far for {round(down)} s`,
+-			`{round(lowest * 100)}% of its own left`
++			`{round(lowest * 100)}% of its own left`,
++			`lowest point over the floor: {round(low[one])} and the other {round(low[two])}`
+ 		)
+ 		for _, fighter in { one, two } do
+ 			if fighter.mech.Parent then
+@@ -207,6 +226,7 @@
+ 	for _, player in Players:GetPlayers() do
+ 		player.ReplicationFocus = focus
+ 	end
++	if workspace:GetAttribute("DuelsOnly") ~= true then
+ 	timed("ten guns at starter mechs", function()
+ 		lanes("starter", 60, 350)
+ 	end)
+@@ -223,6 +243,7 @@
+ 		lanes("lopsided", 45, 600)
+ 	end)
+ 	task.wait(8)
++	end
+ 	say("duels start")
+ 	focus.Position = Vector3.new(0, FLOOR + 60, 4000)
+ 	timed("melee duels", function()
+@@ -236,6 +257,12 @@
+ 			index += 1
+ 			table.insert(waits, duel(index, melee, "starter", true, true))
+ 		end
++		if workspace:GetAttribute("DuelsOnly") == true then
++			for _, melee in { "gorilla", "saw" } do
++				index += 1
++				table.insert(waits, duel(index, melee, "starter", false, false, true))
++			end
++		end
+ 		for _, done in waits do
+ 			while not done() do
+ 				task.wait(0.2)
+--- a/tmp/balance-studio/place.luau
++++ b/tmp/balance-studio/place.luau
+@@ -59,6 +59,7 @@
+ test.Parent = map:GetService("ServerScriptService")
+ local world = map:GetService("Workspace")
+ world:SetAttribute("BalanceTest", mode)
++world:SetAttribute("DuelsOnly", process.args[5] == "duels")
+ world:SetAttribute("MechTest", 0)
+ world:SetAttribute("BotTest", if mode == "arena" then 10 else 0)
+ fs.writeFile(outPath, roblox.serializePlace(map))

@@ -1,0 +1,34 @@
+2026-12-24T10:57:04.706Z Info [FLog::CreatorOutput] Mecha Protocol server started
+2026-12-24T10:57:04.839Z Warning [FLog::CreatorWarning] Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+2026-12-24T10:57:04.840Z Warning [FLog::CreatorWarning] Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+2026-12-24T10:57:05.279Z Warning [FLog::CreatorWarning] Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+2026-12-24T10:57:05.387Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T10:57:05.931Z Info [FLog::CreatorOutput] Mecha Protocol client started
+2026-12-24T10:57:11.214Z Warning [FLog::CreatorWarning] Warning: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+2026-12-24T10:57:11.214Z Info [FLog::CreatorOutput] Info: Stack Begin
+2026-12-24T10:57:11.214Z Info [FLog::CreatorOutput] Info: Script 'Players.Conbano01.PlayerScripts.Client.MatchRewardPopup', Line 149 - function start
+2026-12-24T10:57:11.214Z Info [FLog::CreatorOutput] Info: Stack End
+2026-12-24T10:57:16.904Z Info [FLog::CreatorOutput] BALANCE duels start
+2026-12-24T10:57:35.826Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against MachineGun lost after 18.9 s first hit 14.7 hitting for 1.8 s 505 dealt leaning far for 0.0 s 0.0% of its own left lowest point over the floor: 25.0 and the other 61.0
+2026-12-24T10:57:38.920Z Info [FLog::CreatorOutput] BALANCE duel saw against starter behind a wall WON after 21.6 s first hit 15.9 hitting for 1.8 s 1406 dealt leaning far for 0.0 s 85.0% of its own left lowest point over the floor: 60.9 and the other 29.6
+2026-12-24T10:57:39.230Z Info [FLog::CreatorOutput] BALANCE duel gorilla against MachineGun lost after 22.2 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 0.0% of its own left lowest point over the floor: 49.4 and the other 61.0
+2026-12-24T10:57:39.970Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against starter WON after 23.1 s first hit 4.6 hitting for 6.5 s 2472 dealt leaning far for 0.0 s 52.2% of its own left lowest point over the floor: 2.0 and the other 4.2
+2026-12-24T10:57:41.361Z Info [FLog::CreatorOutput] BALANCE duel saw against starter WON after 24.2 s first hit 20.8 hitting for 3.6 s 1210 dealt leaning far for 0.0 s 90.0% of its own left lowest point over the floor: 61.0 and the other 61.0
+2026-12-24T10:57:41.364Z Info [FLog::CreatorOutput] BALANCE duel saw against full lost after 24.1 s first hit 8.6 hitting for 3.3 s 968 dealt leaning far for 0.0 s 0.0% of its own left lowest point over the floor: 11.0 and the other 61.0
+2026-12-24T10:57:43.858Z Info [FLog::CreatorOutput] BALANCE duel gorilla against starter WON after 26.8 s first hit 10.0 hitting for 2.3 s 1944 dealt leaning far for 3.9 s 53.9% of its own left lowest point over the floor: 30.6 and the other 11.0
+2026-12-24T10:57:48.059Z Info [FLog::CreatorOutput] BALANCE duel gorilla against starter behind a wall WON after 30.9 s first hit 16.7 hitting for 6.5 s 2569 dealt leaning far for 0.0 s 79.9% of its own left lowest point over the floor: 61.0 and the other 31.5
+2026-12-24T10:57:53.741Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against starter behind a wall WON after 36.7 s first hit 16.7 hitting for 3.9 s 1941 dealt leaning far for 0.0 s 59.6% of its own left lowest point over the floor: 25.0 and the other -9.0
+2026-12-24T10:57:54.292Z Info [FLog::CreatorOutput] BALANCE duel saw against MachineGun lost after 37.1 s first hit 23.4 hitting for 5.7 s 1116 dealt leaning far for 0.0 s 0.0% of its own left lowest point over the floor: -8.0 and the other 61.0
+2026-12-24T10:57:56.609Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against full lost after 39.6 s first hit 8.0 hitting for 14.5 s 3207 dealt leaning far for 3.9 s 0.0% of its own left lowest point over the floor: -0.2 and the other 10.9
+2026-12-24T10:58:00.261Z Info [FLog::CreatorOutput] BALANCE duel gorilla against full lost after 43.2 s first hit 8.4 hitting for 15.8 s 5586 dealt leaning far for 0.0 s 0.0% of its own left lowest point over the floor: 60.8 and the other 61.0
+2026-12-24T10:58:57.152Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against huge nobody, the other has 84.2% left after 100.2 s first hit 7.1 hitting for 28.7 s 12040 dealt leaning far for 0.0 s 75.7% of its own left lowest point over the floor: 25.0 and the other 11.0
+2026-12-24T10:58:57.173Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against lopsided nobody, the other has 50.0% left after 100.1 s first hit 7.1 hitting for 46.1 s 20799 dealt leaning far for 0.0 s 72.6% of its own left lowest point over the floor: 24.9 and the other 11.0
+2026-12-24T10:58:57.181Z Info [FLog::CreatorOutput] BALANCE duel gorilla against huge nobody, the other has 78.8% left after 100.0 s first hit 7.3 hitting for 36.2 s 15606 dealt leaning far for 0.0 s 81.4% of its own left lowest point over the floor: 58.7 and the other 61.0
+2026-12-24T10:58:57.198Z Info [FLog::CreatorOutput] BALANCE duel gorilla against lopsided nobody, the other has 65.0% left after 100.0 s first hit 7.3 hitting for 43.5 s 16028 dealt leaning far for 0.0 s 84.3% of its own left lowest point over the floor: 61.0 and the other 60.9
+2026-12-24T10:58:57.468Z Info [FLog::CreatorOutput] BALANCE duel saw against huge nobody, the other has 78.3% left after 100.2 s first hit 7.5 hitting for 19.8 s 16365 dealt leaning far for 0.0 s 60.0% of its own left lowest point over the floor: 59.8 and the other 61.0
+2026-12-24T10:58:57.489Z Info [FLog::CreatorOutput] BALANCE duel saw against lopsided nobody, the other has 76.2% left after 100.2 s first hit 7.5 hitting for 19.9 s 9512 dealt leaning far for 0.0 s 90.0% of its own left lowest point over the floor: 60.5 and the other 11.0
+2026-12-24T10:58:57.502Z Info [FLog::CreatorOutput] BALANCE duel gorilla against starter on the open floor nobody, the other has 100.0% left after 100.2 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 82.8% of its own left lowest point over the floor: -4480.6 and the other -4488.7
+2026-12-24T10:58:57.502Z Info [FLog::CreatorOutput] BALANCE duel saw against starter on the open floor nobody, the other has 100.0% left after 100.2 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 100.0% of its own left lowest point over the floor: -4498.7 and the other -4485.3
+2026-12-24T10:58:57.508Z Info [FLog::CreatorOutput] BALANCE frames melee duels usual 16.9 ms, worst 474.4 ms
+2026-12-24T10:59:05.547Z Info [FLog::CreatorOutput] BALANCE loose parts left on the floor after 8 s: 0
+2026-12-24T10:59:05.547Z Info [FLog::CreatorOutput] BALANCE RESULT done

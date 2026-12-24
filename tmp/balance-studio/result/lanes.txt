@@ -1,0 +1,79 @@
+2026-12-24T10:47:12.263Z Info [FLog::CreatorOutput] Loading Lua Ribbon, was enabled? true
+2026-12-24T10:47:25.340Z Info [FLog::CreatorOutput] AssetQualityValidation Loaded!
+2026-12-24T10:48:13.306Z Info [FLog::CreatorOutput] Mecha Protocol server started
+2026-12-24T10:48:13.446Z Warning [FLog::CreatorWarning] Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+2026-12-24T10:48:13.447Z Warning [FLog::CreatorWarning] Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+2026-12-24T10:48:13.862Z Warning [FLog::CreatorWarning] Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+2026-12-24T10:48:14.146Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T10:48:14.250Z Info [FLog::CreatorOutput] Mecha Protocol client started
+2026-12-24T10:48:19.536Z Warning [FLog::CreatorWarning] Warning: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+2026-12-24T10:48:19.536Z Info [FLog::CreatorOutput] Info: Stack Begin
+2026-12-24T10:48:19.536Z Info [FLog::CreatorOutput] Info: Script 'Players.Conbano01.PlayerScripts.Client.MatchRewardPopup', Line 149 - function start
+2026-12-24T10:48:19.536Z Info [FLog::CreatorOutput] Info: Stack End
+2026-12-24T10:48:26.807Z Info [FLog::CreatorOutput] BALANCE gun starter Scattergun destroyed in 1.1 s 24 shots 768 dealt
+2026-12-24T10:48:29.309Z Info [FLog::CreatorOutput] BALANCE gun starter FlakUp destroyed in 3.6 s 28 shots 1744 dealt
+2026-12-24T10:48:29.425Z Info [FLog::CreatorOutput] BALANCE gun starter Mortar destroyed in 3.8 s 5 shots 768 dealt
+2026-12-24T10:48:30.908Z Info [FLog::CreatorOutput] BALANCE gun starter MachineGun destroyed in 5.2 s 53 shots 1200 dealt
+2026-12-24T10:48:30.926Z Info [FLog::CreatorOutput] BALANCE gun starter Launcher destroyed in 5.2 s 35 shots 1992 dealt
+2026-12-24T10:48:37.123Z Info [FLog::CreatorOutput] BALANCE gun starter Cannon destroyed in 11.4 s 12 shots 1856 dealt
+2026-12-24T10:48:37.456Z Info [FLog::CreatorOutput] BALANCE gun starter Railgun destroyed in 11.8 s 6 shots 1578 dealt
+2026-12-24T10:48:37.907Z Info [FLog::CreatorOutput] BALANCE gun starter Seeker destroyed in 12.2 s 161 shots 1713 dealt
+2026-12-24T10:48:42.223Z Info [FLog::CreatorOutput] BALANCE gun starter Missile destroyed in 16.5 s 27 shots 1888 dealt
+2026-12-24T10:48:49.872Z Info [FLog::CreatorOutput] BALANCE gun starter Flak destroyed in 24.1 s 123 shots 2153 dealt
+2026-12-24T10:48:50.006Z Info [FLog::CreatorOutput] BALANCE frames ten guns at starter mechs usual 18.1 ms, worst 234.6 ms
+2026-12-24T10:49:37.005Z Info [FLog::CreatorOutput] BALANCE gun full FlakUp destroyed in 38.6 s 175 shots 10689 dealt
+2026-12-24T10:50:06.812Z Info [FLog::CreatorOutput] BALANCE gun full Mortar destroyed in 68.6 s 32 shots 9952 dealt
+2026-12-24T10:50:11.840Z Info [FLog::CreatorOutput] BALANCE gun full Launcher destroyed in 73.5 s 192 shots 11064 dealt
+2026-12-24T10:50:16.171Z Info [FLog::CreatorOutput] BALANCE gun full MachineGun destroyed in 78.0 s 597 shots 11513 dealt
+2026-12-24T10:50:38.436Z Info [FLog::CreatorOutput] BALANCE gun full Scattergun destroyed in 100.2 s 616 shots 10440 dealt
+2026-12-24T10:50:38.670Z Info [FLog::CreatorOutput] BALANCE gun full Cannon destroyed in 100.5 s 62 shots 10312 dealt
+2026-12-24T10:50:52.753Z Info [FLog::CreatorOutput] BALANCE gun full Missile destroyed in 114.4 s 140 shots 9776 dealt
+2026-12-24T10:51:02.085Z Info [FLog::CreatorOutput] BALANCE gun full Seeker destroyed in 123.7 s 1114 shots 11313 dealt
+2026-12-24T10:51:35.766Z Info [FLog::CreatorOutput] BALANCE gun full Flak destroyed in 157.4 s 604 shots 10901 dealt
+2026-12-24T10:51:38.432Z Info [FLog::CreatorOutput] BALANCE gun full Railgun destroyed in 160.2 s 47 shots 8456 dealt
+2026-12-24T10:51:38.532Z Info [FLog::CreatorOutput] BALANCE frames ten guns at full mechs of 400 parts usual 16.9 ms, worst 360.4 ms
+2026-12-24T10:52:31.680Z Info [FLog::CreatorOutput] BALANCE gun huge MachineGun 93.8% left after 45.1 s 372 shots 8760 dealt
+2026-12-24T10:52:31.709Z Info [FLog::CreatorOutput] BALANCE gun huge Cannon 97.5% left after 45.1 s 30 shots 5040 dealt
+2026-12-24T10:52:31.735Z Info [FLog::CreatorOutput] BALANCE gun huge Railgun 93.8% left after 45.1 s 15 shots 4050 dealt
+2026-12-24T10:52:31.753Z Info [FLog::CreatorOutput] BALANCE gun huge Scattergun 90.0% left after 45.1 s 304 shots 9880 dealt
+2026-12-24T10:52:31.778Z Info [FLog::CreatorOutput] BALANCE gun huge Launcher 95.0% left after 45.1 s 126 shots 7280 dealt
+2026-12-24T10:52:31.808Z Info [FLog::CreatorOutput] BALANCE gun huge Mortar 90.8% left after 45.1 s 22 shots 6952 dealt
+2026-12-24T10:52:31.834Z Info [FLog::CreatorOutput] BALANCE gun huge Missile 99.2% left after 45.1 s 60 shots 4130 dealt
+2026-12-24T10:52:31.886Z Info [FLog::CreatorOutput] BALANCE gun huge Seeker 98.3% left after 45.1 s 456 shots 5016 dealt
+2026-12-24T10:52:31.908Z Info [FLog::CreatorOutput] BALANCE gun huge Flak 100.0% left after 45.1 s 197 shots 3546 dealt
+2026-12-24T10:52:31.930Z Info [FLog::CreatorOutput] BALANCE gun huge FlakUp 97.1% left after 45.1 s 197 shots 6020 dealt
+2026-12-24T10:52:32.138Z Info [FLog::CreatorOutput] BALANCE frames ten guns at huge mechs usual 17.0 ms, worst 361.3 ms
+2026-12-24T10:53:13.462Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T10:53:25.229Z Info [FLog::CreatorOutput] BALANCE gun lopsided MachineGun 88.1% left after 45.1 s 371 shots 8496 dealt
+2026-12-24T10:53:25.245Z Info [FLog::CreatorOutput] BALANCE gun lopsided Cannon 93.8% left after 45.0 s 30 shots 5040 dealt
+2026-12-24T10:53:25.363Z Info [FLog::CreatorOutput] BALANCE gun lopsided Railgun 90.6% left after 45.1 s 15 shots 4036 dealt
+2026-12-24T10:53:25.380Z Info [FLog::CreatorOutput] BALANCE gun lopsided Scattergun 82.5% left after 45.1 s 304 shots 9918 dealt
+2026-12-24T10:53:25.413Z Info [FLog::CreatorOutput] BALANCE gun lopsided Launcher 90.6% left after 45.0 s 126 shots 7307 dealt
+2026-12-24T10:53:25.425Z Info [FLog::CreatorOutput] BALANCE gun lopsided Mortar 86.2% left after 45.0 s 22 shots 6952 dealt
+2026-12-24T10:53:25.440Z Info [FLog::CreatorOutput] BALANCE gun lopsided Missile 96.9% left after 45.0 s 60 shots 4130 dealt
+2026-12-24T10:53:25.561Z Info [FLog::CreatorOutput] BALANCE gun lopsided Seeker 95.6% left after 45.1 s 457 shots 5027 dealt
+2026-12-24T10:53:25.578Z Info [FLog::CreatorOutput] BALANCE gun lopsided Flak 98.1% left after 45.1 s 198 shots 3564 dealt
+2026-12-24T10:53:25.593Z Info [FLog::CreatorOutput] BALANCE gun lopsided FlakUp 95.0% left after 45.0 s 198 shots 6084 dealt
+2026-12-24T10:53:25.744Z Info [FLog::CreatorOutput] BALANCE frames ten guns at huge lopsided mechs usual 17.0 ms, worst 503.5 ms
+2026-12-24T10:53:33.761Z Info [FLog::CreatorOutput] BALANCE duels start
+2026-12-24T10:53:51.125Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against MachineGun WON after 17.3 s first hit 13.7 hitting for 1.8 s 1614 dealt leaning far for 0.0 s 76.5% of its own left
+2026-12-24T10:53:51.904Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against starter WON after 18.1 s first hit 4.9 hitting for 4.7 s 2454 dealt leaning far for 0.0 s 80.0% of its own left
+2026-12-24T10:53:52.966Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against starter behind a wall WON after 19.0 s first hit 16.6 hitting for 1.6 s 977 dealt leaning far for 0.0 s 92.2% of its own left
+2026-12-24T10:53:54.527Z Info [FLog::CreatorOutput] BALANCE duel saw against full lost after 20.3 s first hit 8.8 hitting for 3.7 s 772 dealt leaning far for 0.0 s 0.0% of its own left
+2026-12-24T10:53:57.222Z Info [FLog::CreatorOutput] BALANCE duel saw against starter behind a wall WON after 22.8 s first hit 15.8 hitting for 3.1 s 1834 dealt leaning far for 0.0 s 85.0% of its own left
+2026-12-24T10:54:03.620Z Info [FLog::CreatorOutput] BALANCE duel gorilla against starter behind a wall WON after 29.4 s first hit 16.9 hitting for 3.9 s 1912 dealt leaning far for 3.9 s 81.4% of its own left
+2026-12-24T10:54:24.582Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against full lost after 50.7 s first hit 7.7 hitting for 17.1 s 4605 dealt leaning far for 0.0 s 0.0% of its own left
+2026-12-24T10:55:14.092Z Info [FLog::CreatorOutput] BALANCE duel gorilla against starter nobody, the other has 100.0% left after 100.1 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 100.0% of its own left
+2026-12-24T10:55:14.092Z Info [FLog::CreatorOutput] BALANCE duel gorilla against MachineGun nobody, the other has 100.0% left after 100.1 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 76.5% of its own left
+2026-12-24T10:55:14.092Z Info [FLog::CreatorOutput] BALANCE duel gorilla against full nobody, the other has 38.5% left after 100.0 s first hit 8.7 hitting for 24.2 s 7833 dealt leaning far for 0.0 s 51.0% of its own left
+2026-12-24T10:55:14.096Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against huge nobody, the other has 79.2% left after 100.2 s first hit 7.3 hitting for 27.7 s 14245 dealt leaning far for 0.0 s 82.6% of its own left
+2026-12-24T10:55:14.118Z Info [FLog::CreatorOutput] BALANCE duel buzzsaw against lopsided nobody, the other has 70.6% left after 100.2 s first hit 7.3 hitting for 42.6 s 13742 dealt leaning far for 0.0 s 93.0% of its own left
+2026-12-24T10:55:14.363Z Info [FLog::CreatorOutput] BALANCE duel gorilla against huge nobody, the other has 78.8% left after 100.2 s first hit 7.1 hitting for 39.4 s 15354 dealt leaning far for 0.0 s 81.4% of its own left
+2026-12-24T10:55:14.381Z Info [FLog::CreatorOutput] BALANCE duel gorilla against lopsided nobody, the other has 68.8% left after 100.2 s first hit 7.3 hitting for 36.3 s 14338 dealt leaning far for 0.0 s 92.2% of its own left
+2026-12-24T10:55:14.391Z Info [FLog::CreatorOutput] BALANCE duel saw against starter nobody, the other has 100.0% left after 100.2 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 70.0% of its own left
+2026-12-24T10:55:14.391Z Info [FLog::CreatorOutput] BALANCE duel saw against MachineGun nobody, the other has 100.0% left after 100.2 s first hit never hitting for 0.0 s 0 dealt leaning far for 0.0 s 75.0% of its own left
+2026-12-24T10:55:14.391Z Info [FLog::CreatorOutput] BALANCE duel saw against huge nobody, the other has 83.8% left after 100.1 s first hit 7.3 hitting for 16.7 s 11192 dealt leaning far for 0.0 s 80.0% of its own left
+2026-12-24T10:55:14.406Z Info [FLog::CreatorOutput] BALANCE duel saw against lopsided nobody, the other has 76.9% left after 100.0 s first hit 7.2 hitting for 17.7 s 9015 dealt leaning far for 0.0 s 90.0% of its own left
+2026-12-24T10:55:14.474Z Info [FLog::CreatorOutput] BALANCE frames melee duels usual 16.9 ms, worst 704.6 ms
+2026-12-24T10:55:22.514Z Info [FLog::CreatorOutput] BALANCE loose parts left on the floor after 8 s: 0
+2026-12-24T10:55:22.515Z Info [FLog::CreatorOutput] BALANCE RESULT done

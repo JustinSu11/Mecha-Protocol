@@ -1,0 +1,17 @@
+2026-12-24T11:00:48.029Z Info [FLog::CreatorOutput] Mecha Protocol server started
+2026-12-24T11:00:48.150Z Warning [FLog::CreatorWarning] Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+2026-12-24T11:00:48.151Z Warning [FLog::CreatorWarning] Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+2026-12-24T11:00:48.590Z Warning [FLog::CreatorWarning] Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+2026-12-24T11:00:48.702Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T11:00:48.972Z Info [FLog::CreatorOutput] Mecha Protocol client started
+2026-12-24T11:00:54.224Z Warning [FLog::CreatorWarning] Warning: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+2026-12-24T11:00:54.224Z Info [FLog::CreatorOutput] Info: Stack Begin
+2026-12-24T11:00:54.224Z Info [FLog::CreatorOutput] Info: Script 'Players.Conbano01.PlayerScripts.Client.MatchRewardPopup', Line 149 - function start
+2026-12-24T11:00:54.224Z Info [FLog::CreatorOutput] Info: Stack End
+2026-12-24T11:02:07.949Z Info [FLog::CreatorOutput] BALANCE life Bot8 79.7 s dealt nil
+2026-12-24T11:03:13.662Z Info [FLog::CreatorOutput] BALANCE life Bot7 145.4 s dealt nil
+2026-12-24T11:04:03.975Z Info [FLog::CreatorOutput] BALANCE life Bot3 195.7 s dealt nil
+2026-12-24T11:05:48.164Z Warning [FLog::CreatorWarning] Warning: Couldn't look up 238398814's weekly reward: ServerScriptService.Server.Showcase:62: The archive's data stores couldn't be opened
+2026-12-24T11:05:48.287Z Info [FLog::CreatorOutput] BALANCE frames bots in the arena usual 18.3 ms, worst 1106.0 ms
+2026-12-24T11:05:48.288Z Info [FLog::CreatorOutput] BALANCE RESULT done 3 bots died in 300 s, middle life 145.4 s average 140.3 s
+2026-12-24T11:05:54.041Z Info [FLog::CreatorOutput] BALANCE life Bot8 223.1 s dealt nil
