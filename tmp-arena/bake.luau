@@ -1,11 +1,11 @@
--- Puts the new arena's scripts into a copy of a saved place.
--- lune run bake.luau <map.rbxl> <new file.rbxl>
+-- Puts the new arena's scripts into a copy of a saved place, with the game code from "rojo build" and the driving test.
+-- lune run bake.luau <map.rbxl> <code.rbxl> <new file.rbxl>
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
-local from, to = process.args[1], process.args[2]
-assert(from and to, "two paths needed: map, new file")
+local from, codePath, to = process.args[1], process.args[2], process.args[3]
+assert(from and codePath and to, "three paths needed: map, code, new file")
 assert(not fs.isFile(to), "the new file already exists: " .. to)
 local place = roblox.deserializePlace(fs.readFile(from))
 local yard = place:GetService("Workspace"):FindFirstChild("SoloYard")
@@ -38,11 +38,48 @@ for _, file in fs.readDir("pack") do
 end
 pack.Parent = folder
 folder.Parent = storage
--- The new lift places reach closer to the ring than today's (this change comes into the game with the new arena).
-local sites = place:GetService("ServerScriptService"):FindFirstChild("Server"):FindFirstChild("LiftSites")
-local code, changed = string.gsub(sites.Source, "local FROM_RING = %d+", "local FROM_RING = 580")
-assert(changed == 1, "LiftSites has no FROM_RING")
-sites.Source = code
+local code = roblox.deserializePlace(fs.readFile(codePath))
+for _, path in
+	{
+		{ "ReplicatedStorage", "Shared" },
+		{ "ServerScriptService", "Server" },
+		{ "StarterPlayer", "StarterPlayerScripts", "Client" },
+	}
+do
+	local new, parent = code:GetService(path[1]), place:GetService(path[1])
+	for index = 2, #path do
+		new = new:FindFirstChild(path[index])
+		if index < #path then
+			parent = parent:FindFirstChild(path[index])
+		end
+	end
+	local old = parent:FindFirstChild(path[#path])
+	if old then
+		old:Destroy()
+	end
+	new:Clone().Parent = parent
+	print("swapped", path[#path], #new:GetDescendants() + 1)
+end
+local server = place:GetService("ServerScriptService"):FindFirstChild("Server")
+assert(
+	string.find(server:FindFirstChild("LiftSites").Source, "FROM_RING = 580", 1, true),
+	"this isn't the arena's code"
+)
+local function add(class, name, file, parent)
+	local made = roblox.Instance.new(class)
+	made.Name = name
+	if file then
+		made.Source = fs.readFile(file)
+	end
+	made.Parent = parent
+	return made
+end
+local play = add("Folder", "ArenaPlay", nil, place:GetService("ReplicatedStorage"))
+add("ModuleScript", "builds", "play/builds.luau", play)
+add("ModuleScript", "paths", "play/paths.luau", play)
+add("Script", "ArenaPlayServer", "play/server.luau", place:GetService("ServerScriptService"))
+local scripts = place:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
+add("LocalScript", "ArenaPlayClient", "play/client.luau", scripts)
 print("in the arena today:")
 for _, child in yard.Arena:GetChildren() do
 	print("  ", child.Name, child.ClassName, #child:GetDescendants())

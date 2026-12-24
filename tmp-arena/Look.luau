@@ -51,10 +51,12 @@ function Look.light()
 		end
 	end
 	local air = Instance.new("Atmosphere")
+	air.Name = "TestAir"
 	air.Density, air.Haze, air.Glare = 0.16, 0.5, 0
 	air.Color, air.Decay = Color3.fromRGB(242, 228, 210), Color3.fromRGB(200, 184, 170)
 	air.Parent = Lighting
 	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Name = "TestGrade"
 	grade.Contrast, grade.Saturation, grade.TintColor = -0.05, 0.16, Color3.fromRGB(255, 250, 248)
 	grade.Parent = Lighting
 end
@@ -63,6 +65,32 @@ end
 function Look.hideLifts(yard, isHidden)
 	local spawns = yard:FindFirstChild("SpawnPoints") or ServerStorage:FindFirstChild("SpawnPoints")
 	spawns.Parent = if isHidden then ServerStorage else yard
+end
+
+-- Makes the 32 lifts and their shafts twice as wide, for mechs of up to 330 studs.
+function Look.bigLifts(yard)
+	assert(not yard:GetAttribute("BigLifts"), "the lifts are big already")
+	local done = 0
+	for _, lift in yard.SpawnPoints:GetChildren() do
+		local platform = lift.Platform
+		local top = platform.Position + Vector3.yAxis * platform.Size.Y / 2
+		for _, shaft in yard.Arena.Shafts:GetChildren() do
+			local gap = shaft:GetBoundingBox().Position - platform.Position
+			if Vector3.new(gap.X, 0, gap.Z).Magnitude < 20 then
+				for _, model in { lift, shaft } do
+					local from = model:GetPivot()
+					model:ScaleTo(model:GetScale() * 2)
+					model:PivotTo(from.Rotation + top + (from.Position - top) * 2)
+				end
+				done += 1
+				break
+			end
+		end
+	end
+	yard:SetAttribute("LiftDepth", 352)
+	yard:SetAttribute("BigLifts", true)
+	local one = yard.SpawnPoints:GetChildren()[1].Platform
+	print(`{done} lifts are twice as wide now: {one.Size}, top at {one.Position.Y + one.Size.Y / 2}`)
 end
 
 -- Stands one roll of the wrecks on the ten sites, the way ArenaRotation does it: the module and its quarter turns.
@@ -154,13 +182,21 @@ function Look.measure(yard)
 	end
 	print("worst height error at pads and sites", worst)
 	local pit = Map.sites[4]
-	for _, part in workspace:GetPartBoundsInBox(CFrame.new(middle + Vector3.new(pit.X, -90, pit.Z)), Vector3.new(400, 170, 400)) do
+	for _, part in
+		workspace:GetPartBoundsInBox(CFrame.new(middle + Vector3.new(pit.X, -90, pit.Z)), Vector3.new(400, 170, 400))
+	do
 		print("in the pit:", part:GetFullName(), part.Position, part.Size)
 	end
 	-- Just outside and just inside an opening.
 	for _, out in { 3230, 3190, 3000 } do
 		local hit = workspace:Raycast(middle + Vector3.new(60, 100, out), Vector3.yAxis * -300)
-		print("ground at the first opening,", out, "from the middle:", hit and hit.Position.Y, hit and hit.Instance:GetFullName())
+		print(
+			"ground at the first opening,",
+			out,
+			"from the middle:",
+			hit and hit.Position.Y,
+			hit and hit.Instance:GetFullName()
+		)
 	end
 end
 
