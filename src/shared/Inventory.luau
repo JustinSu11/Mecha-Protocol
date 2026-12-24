@@ -48,6 +48,15 @@ local function blockPlace(id: string): number
 	return 0
 end
 
+-- How many of a part a build uses.
+function Inventory.count(build: BuildRules.Build, id: string): number
+	local count = 0
+	for _, placed in build do
+		count += if placed.id == id then 1 else 0
+	end
+	return count
+end
+
 -- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, `search` keeps the parts
 -- whose name, type, grade or set has that text in it, and `block` keeps the body blocks of one kind, such as "Heavy".
 function Inventory.entries(

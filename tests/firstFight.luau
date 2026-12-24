@@ -15,20 +15,34 @@ local inputs: { Steps.Input } = { "Keys", "Touch", "Gamepad" }
 for _, stage in stages do
 	for _, input in inputs do
 		for _, isPiloting in { true, false } do
-			local view = { input = input, isPiloting = isPiloting, hasAimed = true, isRepairing = false }
+			local view = {
+				input = input,
+				isPiloting = isPiloting,
+				hasAimed = true,
+				isRepairing = false,
+				hasCrateFailed = true,
+			}
 			local text = Steps.prompt(stage, view)
 			local most = if input == "Touch" then 31 else 52
 			assert(#text > 0 and #text <= most and not string.find(text, "\n"), `Too long: {text}`)
 		end
 	end
 end
-local view: Steps.View = { input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false }
+local view: Steps.View =
+	{ input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false, hasCrateFailed = false }
 assert(Steps.prompt("Aim", view) == "Put your crosshair on the red mech")
 view.hasAimed = true
 assert(Steps.prompt("Aim", view) == "Hold the left mouse button to fire")
 assert(Steps.prompt("Repair", view) == "Stand still and press R to repair")
 view.isRepairing = true
 assert(Steps.prompt("Repair", view) == "Repairing, stay still")
+-- One press opens the free Rustbox. Only if that fails they hear where to open it themselves.
+assert(Steps.prompt("Crate", view) == "Press X to open your free Rustbox")
+view.isPiloting = false
+assert(not string.find(Steps.prompt("Crate", view), "Shop"), "They are sent to the shop while it opens by itself")
+view.hasCrateFailed = true
+assert(string.find(Steps.prompt("Crate", view), "Shop"), "Nobody tells them where the Rustbox is")
+view.isPiloting = true
 
 -- The marker: on its spot, or at the edge on the side to turn to.
 local function marker(x: number, y: number, depth: number): string
