@@ -314,6 +314,10 @@ Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Roboc
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
 
+## Fight HUD: a kill repairs
+
+Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../DESIGN.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
+
 ## Fight HUD: who wrecked you
 
 Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.

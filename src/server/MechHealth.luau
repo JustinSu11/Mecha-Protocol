@@ -295,20 +295,37 @@ local function awaitSecondWind(mech: Model, entry: Entry)
 	end)
 end
 
--- Repairs a mech for `seconds` with at most `scrap`, and returns the Scrap it took. 0 means nothing was repaired.
-function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
+-- Gives a mech up to `health` back, or all of it without a number. Returns how much that was.
+function MechHealth.repair(mech: Model, health: number?): number
 	local entry = entries[mech]
 	if not entry then
 		return 0
 	end
 	local state = entry.state
-	local spent, joined = Repair.step(state, seconds, scrap)
+	local joined, restored = Repair.mend(state, health or math.huge)
 	if #joined > 0 then
 		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
 		moveAgain(mech, entry)
-		refresh(mech, state)
 	end
-	return spent
+	refresh(mech, state)
+	return restored
+end
+
+-- A kill repairs the mech that made it, with as much health as the destroyed one had when it was whole. It waits until
+-- the shot is through, because parts that come back would change the mech in the middle of it.
+local function healForKill(killer: Model, health: number)
+	task.defer(function()
+		-- It may be gone itself by now, and nothing repairs outside the closing circle.
+		if not entries[killer] or killer:GetAttribute("Outside") == true then
+			return
+		end
+		local given = MechHealth.repair(killer, health)
+		if given >= 1 then
+			-- The pilot's device says so. The time tells it when to stop.
+			killer:SetAttribute("KillHealed", math.floor(given))
+			killer:SetAttribute("KillHealedAt", workspace:GetServerTimeNow())
+		end
+	end)
 end
 
 -- How much of its health a mech has left, from 0 to 1.
@@ -338,15 +355,9 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 	if mech:GetAttribute("Outside") == true then
 		return false
 	end
-	local state = entry.state
-	local joined, gave, restored = Repair.mend(state, amount)
+	local restored = MechHealth.repair(mech, amount)
 	Fights.mended(healer, restored)
-	if #joined > 0 then
-		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
-		moveAgain(mech, entry)
-	end
-	refresh(mech, state)
-	return gave
+	return restored > 0
 end
 
 -- Whether the mech took damage after `time`, as given by os.clock.
@@ -488,6 +499,10 @@ local function damagePart(
 		MechHealth.settle(pending)
 		if attacker then
 			WreckNotice.send(owner, mech, attacker)
+			-- Everybody's practice target pays nothing, and that goes for health too.
+			if mech:GetAttribute("Target") ~= true then
+				healForKill(attacker, entry.wholeHealth)
+			end
 		end
 		KillFeed.send(mech, attacker)
 		entries[mech] = nil

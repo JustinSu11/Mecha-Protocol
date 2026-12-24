@@ -120,8 +120,6 @@ local function readFighter(player: Player): HudText.Fighter?
 		powerLeft = number(mech, "PowerLeft"),
 		shield = number(mech, "Shield"),
 		shieldFull = number(mech, "ShieldFull"),
-		scrap = number(mech, "Scrap"),
-		repairing = mech:GetAttribute("Repairing") == true,
 	}
 end
 

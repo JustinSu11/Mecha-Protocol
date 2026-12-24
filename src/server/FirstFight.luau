@@ -1,6 +1,6 @@
 --!strict
--- Guides a new player through their first fight: it plugs them in, puts a target in the nearest practice arena, lends
--- them Scrap for one repair and gives them a Rustbox. Their device shows the step from the player's attributes.
+-- Guides a new player through their first fight: it plugs them in, puts a target in the nearest practice arena and
+-- gives them a Rustbox once it is destroyed. Their device shows the step from the player's attributes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Parts = require(ReplicatedStorage.Shared.Parts)
@@ -18,7 +18,6 @@ local PlayerData = require(script.Parent.PlayerData)
 local Practice = require(script.Parent.Practice)
 local PracticeRoute = require(script.Parent.PracticeRoute)
 local PracticeTarget = require(script.Parent.PracticeTarget)
-local Scavenging = require(script.Parent.Scavenging)
 
 local FirstFight = {}
 
@@ -37,8 +36,6 @@ type Visit = {
 }
 
 local TICK = 0.2
--- More than a full repair of a starter mech costs. What is left over is taken back.
-local REPAIR_SCRAP = 5000
 
 local visits: { [Player]: Visit } = {}
 
@@ -131,10 +128,10 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		-- Whoever is in a real match needs no guide anymore. If they have no Rustbox yet, the match brings it.
 		return false
 	end
-	-- The target can shoot off their only gun or both legs. There is no Scrap in a practice arena to get them back
-	-- with, so the lesson does that at once.
+	-- The target can shoot off their only gun or both legs. Only a kill would bring them back, so the lesson does that
+	-- at once.
 	if mech and Steps.isFight(visit.stage) and not visit.isDestroyed and not canFight(mech) then
-		MechHealth.repair(mech, 1e5, 1e6)
+		MechHealth.repair(mech)
 	end
 	-- A crate from a match counts too, so opening any of them ends that step.
 	visit.rustboxes = math.max(visit.rustboxes, rustboxes(player))
@@ -143,8 +140,6 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		inArena = mech ~= nil and target ~= nil and mech:GetAttribute("Practice") == target:GetAttribute("Practice"),
 		wasHit = target ~= nil and MechHealth.hitSince(target, 0),
 		isDestroyed = visit.isDestroyed,
-		-- Leaving the practice arena or the mech repairs everything.
-		isWhole = mech == nil or MechHealth.condition(mech) > 0.999,
 		hasOpened = rustboxes(player) < visit.rustboxes,
 		isReady = player:GetAttribute("Ready") == true,
 	})
@@ -153,9 +148,6 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		return false
 	end
 	if stage == "Crate" and visit.stage ~= "Crate" then
-		if mech then
-			Scavenging.takeBack(mech)
-		end
 		PlayerData.finishFirstFight(player, true)
 		visit.rustboxes = rustboxes(player)
 	end
@@ -185,9 +177,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	Funnels.firstFight(player, stage, mech ~= nil)
 	player:SetAttribute("GuideOnFoot", isDocked)
 	local at: Vector3? = nil
-	if mech and stage == "Repair" then
-		Scavenging.lend(mech, REPAIR_SCRAP)
-	elseif mech and stage == "Airlock" and not isQueueStep and not isMatchOn() then
+	if mech and stage == "Airlock" and not isQueueStep and not isMatchOn() then
 		at = nearestAirlock(yard, player, mech:GetPivot().Position)
 	elseif mech and target and Steps.isFight(stage) then
 		local zone = visit.zone
@@ -225,10 +215,6 @@ local function run(yard: Model, player: Player)
 	end
 	visits[player] = nil
 	show(player, nil, nil)
-	local mech = Docks.piloted(player)
-	if mech then
-		Scavenging.takeBack(mech)
-	end
 	if visit.target then
 		visit.target:Destroy()
 	end

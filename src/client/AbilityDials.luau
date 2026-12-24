@@ -1,5 +1,5 @@
 --!strict
--- The keys a mech can use in a fight, as round dials at the bottom right: spotting, boost, its ability part and repair.
+-- The keys a mech can use in a fight, as round dials at the bottom right: spotting, boost and its ability part.
 -- A dial's ring fills up while it recovers, and the seconds left stand in it until it is ready. From the Fight frames of
 -- the design.
 -- Touch screens have buttons for the same things there, so they don't get the dials.
@@ -8,12 +8,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
-local Repair = require(Shared:WaitForChild("Repair"))
 local Spotting = require(Shared:WaitForChild("Spotting"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
-local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -24,9 +22,8 @@ local REFRESH_EVERY = 0.1
 local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 4, 18, 24, 30, 20
 -- The letters of a dial's name and of the seconds in it, and how see-through the dial and the ring's track are.
 local NAME_TEXT, SECONDS_TEXT, FADE, TRACK_FADE = 13, 22, 0.3, 0.4
-local SPOT_KEY, BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Q", "Ctrl", "E", "R"
-local SPOT_PAD, BOOST_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2
-local ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
+local SPOT_KEY, BOOST_KEY, ABILITY_KEY = "Q", "Ctrl", "E"
+local SPOT_PAD, BOOST_PAD, ABILITY_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonL1
 
 type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string, isOff: boolean?) -> () }
 
@@ -68,12 +65,12 @@ local function dial(parent: Instance, order: number): Dial
 	key.Position = UDim2.fromScale(0.5, 1)
 	return {
 		frame = frame,
-		show = function(text: string, share: number, color: Color3, keyText: string, isOff: boolean?)
+		show = function(text: string, share: number, color: Color3, keyText: string)
 			local isSeconds = tonumber(text) ~= nil
 			label.FontFace = if isSeconds then Ui.fonts.number else Ui.fonts.title
 			label.TextSize = Ui.text(if isSeconds then SECONDS_TEXT else NAME_TEXT)
 			label.Text = text
-			label.TextColor3 = if isOff then Ui.colors.dim else Ui.colors.bone
+			label.TextColor3 = Ui.colors.bone
 			cut.Size = UDim2.fromScale(1, math.clamp(share, 0, 1))
 			ring.Color = color
 			key.Text = keyText
@@ -103,15 +100,12 @@ function AbilityDials.start()
 	row.BackgroundTransparency = 1
 	row.Parent = gui
 	Ui.hug(row, Ui.list(row, GAP - 2 * RING, true), Enum.AutomaticSize.XY)
-	local spot, boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3), dial(row, 4)
+	local spot, boost, ability = dial(row, 1), dial(row, 2), dial(row, 3)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	while true do
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local isArmed = mech ~= nil and mech:GetAttribute("Armed") == true
-		-- Nothing repairs outside the closing arena. A touch screen has a button where the others have a dial.
-		local isOutside = mech ~= nil and mech:GetAttribute("Outside") == true
-		TouchButtons.say("Repair", if isOutside then "Off" else "Repair", isOutside)
 		gui.Enabled = isArmed and AbilityDials.isUsed() and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if mech and gui.Enabled then
 			local onPad = KeyNames.onPad()
@@ -142,23 +136,6 @@ function AbilityDials.start()
 				local key = if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
 				recover(ability, label, mech:GetAttribute("AbilityReadyAt"), found.wait, key)
 			end
-
-			local isRepairing = mech:GetAttribute("Repairing") == true
-			local color = if isRepairing then Ui.colors.good else Ui.colors.bone
-			local scrap = mech:GetAttribute("Scrap")
-			local isOut = not isRepairing
-				and Repair.isOutOfScrap(
-					mech:GetAttribute("InMatch") == true,
-					if typeof(scrap) == "number" then scrap else 0
-				)
-			repair.show(
-				if isOutside then "OFF" elseif isOut then "NO SCRAP" else "REPAIR",
-				1,
-				-- A grey ring: it can't be used.
-				if isOutside or isOut then Ui.colors.line else color,
-				if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY,
-				isOutside or isOut
-			)
 		end
 		task.wait(REFRESH_EVERY)
 	end

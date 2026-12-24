@@ -36,8 +36,6 @@ export type Fighter = {
 	powerLeft: number,
 	shield: number,
 	shieldFull: number,
-	scrap: number,
-	repairing: boolean,
 }
 -- `crates` holds the IDs of new crates, `feats` those of new achievements and `contracts` those of finished contracts.
 -- `rank` is the ID of the pilot rank's title that this match reached.
@@ -412,7 +410,6 @@ local function describe(state: State): { Line }
 			if fighter.shield > 0 then
 				add(lines, `Shield {fighter.shield}`, "Shield")
 			end
-			add(lines, `Scrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`, "Scrap")
 		end
 	elseif state.phase == "End" then
 		add(lines, "Match over")
@@ -635,7 +632,6 @@ local function unit(id: string, value: number): string
 		parts = if one then "Part shot off" else "Parts shot off",
 		longest = "Studs, longest hit",
 		repaired = "Health repaired",
-		scrap = "Scrap collected",
 		survived = "Survived",
 	}
 	return units[id] or ""

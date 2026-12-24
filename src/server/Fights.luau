@@ -13,11 +13,34 @@ local kills: { [Model]: { Achievements.Kill } } = {}
 local ranked: { [Model]: Rewards.Fight } = {}
 -- The bots' mechs, which the leaderboard leaves out. This isn't an attribute, because players' devices could read it.
 local unranked: { [Model]: boolean } = {}
--- What else a mech did, for the best stat. `fell` is when it was gone.
-type Tally = { parts: number, longest: number, scrap: number, repaired: number, fell: number? }
+-- What else a mech did. `fell` is when it was gone. `lived` is the seconds that count as survived until `foughtAt`, the
+-- last time it dealt damage, was hit or healed a squadmate.
+type Tally = { parts: number, longest: number, lived: number, foughtAt: number, fell: number? }
 local tallies: { [Model]: Tally } = {}
 -- One start for all, so those who are still standing lived equally long.
 local began: number? = nil
+
+-- Until when the mech lived, up to now.
+local function untilWhen(mech: Model, tally: Tally): number
+	if not tally.fell and not mech.Parent then
+		tally.fell = os.clock()
+	end
+	return tally.fell or os.clock()
+end
+
+-- Call when a mech fights: what lies between this and the last time counts as survived, up to a limit.
+local function fought(mech: Model)
+	local tally = tallies[mech]
+	if tally then
+		local now = untilWhen(mech, tally)
+		tally.lived += Rewards.lived(now - tally.foughtAt)
+		tally.foughtAt = now
+	end
+end
+
+local function newFight(power: number): Rewards.Fight
+	return { power = power, damage = 0, support = 0, survived = 0, targetPower = {}, won = false }
+end
 
 local function show(mech: Model, fight: Rewards.Fight)
 	mech:SetAttribute("Score", Rewards.score(fight))
@@ -34,12 +57,13 @@ end
 function Fights.begin(mech: Model)
 	local power = mech:GetAttribute("Power")
 	assert(typeof(power) == "number", "Missing mech attribute Power")
-	local fight: Rewards.Fight = { power = power, damage = 0, targetPower = {}, won = false }
+	local fight = newFight(power)
 	fights[mech] = fight
-	ranked[mech] = { power = power, damage = 0, targetPower = {}, won = false }
+	ranked[mech] = newFight(power)
 	kills[mech] = {}
-	tallies[mech] = { parts = 0, longest = 0, scrap = 0, repaired = 0 }
-	began = began or os.clock()
+	local now = os.clock()
+	tallies[mech] = { parts = 0, longest = 0, lived = 0, foughtAt = now }
+	began = began or now
 	show(mech, fight)
 end
 
@@ -54,6 +78,9 @@ function Fights.record(
 	broke: number?,
 	reach: number?
 )
+	if dealt > 0 then
+		fought(target)
+	end
 	local fight = fights[attacker]
 	if not fight then
 		return
@@ -62,6 +89,7 @@ function Fights.record(
 	local tally = tallies[attacker]
 	tally.parts += broke or 0
 	if dealt > 0 then
+		fought(attacker)
 		tally.longest = math.max(tally.longest, reach or 0)
 	end
 	if destroyed then
@@ -78,29 +106,19 @@ function Fights.record(
 	show(attacker, fight)
 end
 
--- Scrap the mech picked up in the arena.
-function Fights.loot(mech: Model, scrap: number)
-	local tally = tallies[mech]
-	if tally then
-		tally.scrap += scrap
-	end
-end
-
 -- Health the mech gave back to a squadmate.
 function Fights.mended(mech: Model, health: number)
-	local tally = tallies[mech]
-	if tally then
-		tally.repaired += health
+	local fight = fights[mech]
+	if fight and health > 0 then
+		fight.support += health
+		fought(mech)
 	end
 end
 
 -- Call all through the fight. Notes which mechs are gone, because that is as long as they lived.
 function Fights.tick()
-	local now = os.clock()
 	for mech, tally in tallies do
-		if not tally.fell and not mech.Parent then
-			tally.fell = now
-		end
+		untilWhen(mech, tally)
 	end
 end
 
@@ -120,8 +138,7 @@ function Fights.stats(mech: Model): (BestStat.Stats?, { BestStat.Stats })
 			kills = #fight.targetPower,
 			parts = tally.parts,
 			longest = math.floor(tally.longest),
-			repaired = math.floor(tally.repaired),
-			scrap = math.floor(tally.scrap),
+			repaired = math.floor(fight.support),
 			survived = math.floor((tally.fell or now) - (began or now)),
 		}
 	end
@@ -158,12 +175,13 @@ function Fights.rankedScore(mech: Model): number
 	return if fight then Rewards.score(fight) else 0
 end
 
--- What the mech's player earned, without the Scrap they still hold.
+-- What the mech's player earned so far, before boosts.
 function Fights.payout(mech: Model, won: boolean): Rewards.Payout
-	local fight = fights[mech]
-	if not fight then
+	local fight, tally = fights[mech], tallies[mech]
+	if not fight or not tally then
 		return { scrap = 0, xp = 0 }
 	end
+	fight.survived = tally.lived + Rewards.lived(untilWhen(mech, tally) - tally.foughtAt)
 	fight.won = won
 	return Rewards.payout(fight)
 end

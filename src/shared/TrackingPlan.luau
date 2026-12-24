@@ -26,7 +26,6 @@ TrackingPlan.funnels = {
 			"Reached practice arena",
 			"Hit the target",
 			"Destroyed the target",
-			"Repaired",
 			"Opened the Rustbox",
 			"Ready in an airlock",
 			"First match launched",

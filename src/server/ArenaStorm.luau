@@ -124,9 +124,4 @@ function ArenaStorm.way(mech: Model, isReturning: boolean): Vector3?
 	return Vector3.new(plan.middle.x, at.Y, plan.middle.z)
 end
 
--- Whether a place is inside the circle, or there is none.
-function ArenaStorm.holds(at: Vector3): boolean
-	return plan == nil or ArenaClose.out(plan, flat(at)) <= radius
-end
-
 return ArenaStorm

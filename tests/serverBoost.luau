@@ -1,6 +1,6 @@
 --!strict
 -- Justin approved server-wide Scrap and XP boosts on 2026-12-21. The plan he was shown: twice the match rewards for
--- everyone in the server for 30 minutes, buying again adds 30 minutes, and looted Scrap is never boosted.
+-- everyone in the server for 30 minutes and buying again adds 30 minutes.
 local ServerBoost = require("../src/shared/ServerBoost")
 
 local NOW = 1_000_000

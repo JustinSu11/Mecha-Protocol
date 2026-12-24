@@ -121,7 +121,6 @@ local world = StandIns.server({
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
 	["server/Queue"] = watched("Queue", {}, { join = { true } }),
-	["server/Scavenging"] = watched("Scavenging", {}),
 	["server/Showcase"] = watched("Showcase", { start = function() end, knows = yes }, {
 		board = { {} },
 		browse = { {} },
@@ -415,7 +414,6 @@ local REAL: { [string]: { any } } = {
 	OrderEmotes = { {} },
 	PickWeapon = { "Railgun" },
 	QuickTravel = { "Shop" },
-	Repair = {},
 	SaveBuild = { {} },
 	SaveSchemes = { {} },
 	SaveSettings = { {} },

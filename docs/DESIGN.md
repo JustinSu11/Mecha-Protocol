@@ -54,7 +54,7 @@ The table ties each system to the story. These are first ideas to change freely.
 Three rules decide every feature. If a feature breaks one, it is cut or changed.
 
 1. **Any shape can fight.** If a build passes the validity checks, the game makes it drivable. No body template.
-2. **In a fight, you lose what gets hit until you repair it.** Damage is per part, so how you build decides how you break. Players can repair during a match with Scrap they loot in the arena. Saved builds are never harmed.
+2. **In a fight, you lose what gets hit until something repairs it.** Damage is per part, so how you build decides how you break. In a match, only a kill or a squadmate's repair beam gives health back, see [Health and Scrap in a match](#health-and-scrap-in-a-match). Saved builds are never harmed.
 3. **Money buys an edge, never a win.** Paid-only parts look exclusive and have slightly better stats, but a free player must always be able to beat a player who bought everything. See [Paid-only parts](#paid-only-parts).
 
 ## Match modes
@@ -76,7 +76,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Squadmates:** no damage between them, from weapons or collisions.
 - **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. The first to arrive holds the places of the others for a minute, because not every device loads equally fast (Claude's choice). This is a starting rule, not a final one.
 - **Inviting friends:** an INVITE button in the hangar opens Roblox's own list of friends to invite. A friend who accepts joins the same server and lands in the squad of whoever invited them, if it has room. Justin agreed to this on 2026-12-19, because playing with friends is what brings players back most. The rest is Claude's choice: a friend who joins through Roblox's friends list is treated the same, it only works between Roblox friends, and the button doesn't show for players Roblox doesn't let send invites. **When that squad is already full,** the two friends regroup: both move to a squad with room for them, a new one if need be, and whoever shared the old squad stays in it. Justin chose this on 2026-12-19. Claude's choices: it happens during the next break, never during a fight, and friends who came for the same player earlier move along while there is room.
-- **Friends pay off:** each Roblox friend on the server adds 10% to a player's normal match Scrap, up to 30%. Justin approved this on 2026-12-22, after Grow a Garden 2. It counts for both friends, also as rivals in Solo. It never adds to XP or to Scrap from the arena, and next to boosts it adds up and never multiplies. The INVITE button shows the bonus, in grey while no friend is here (Claude's choice), and the match results name what it paid.
+- **Friends pay off:** each Roblox friend on the server adds 10% to a player's normal match Scrap, up to 30%. Justin approved this on 2026-12-22, after Grow a Garden 2. It counts for both friends, also as rivals in Solo. It never adds to XP, and next to boosts it adds up and never multiplies. The INVITE button shows the bonus, in grey while no friend is here (Claude's choice), and the match results name what it paid.
 - **Teaming up in the hangar:** Justin asked on 2026-12-21 that players can walk up to a pilot who looks for a group and team up with them, and invite any pilot they meet. The guest moves to the host's squad at once, or at the next break if a match is running. Claude's choices: if strangers fill the host's squad, the two move to a squad with room, like invited friends do, and whoever the host already chose to fight with comes along. A squad is only full for new guests when the host chose everyone in it. The guest leaves their old squad. Solo has no squads.
 - **Inviting a pilot nearby:** the invited pilot has 60 seconds to say yes or no. After a no, that host can't ask them again for 5 minutes. The two have to stand within 40 studs when the invite goes out. Claude chose these numbers. The host asks from the interact wheel, and the guest gets a small alert at the top right, like a clan invite. Like a clan invite, it waits while the guest is in the builder or a crate or reward is showing, and doesn't show once its time is up (Claude's choice). In Solo a yes starts the same ride to Duo as Team up, and Invite to squad is grey until Duo's place exists.
 - **Looking for a squad:** the Squad up [emote](#emotes) puts a sign over the pilot, like a seller's in Warframe's bazaar. Justin asked for it on 2026-12-21 and approved [how it looks](screens/README.md#the-emote-wheel-and-finding-a-squad). The pilot raises an arm under "Looking for squad" with the places in their squad, and their level and Power stand under their name. Anyone who walks up gets Team up on the wheel around them and joins at once, because the sign is the host's yes. The sign goes away when its pilot walks 3 studs, gets into the rig or has a full squad. Pilots see [their own sign](screens/emotes/own-sign.jpg) under the match lines at the top of the screen, or beside them on a phone on its side, because their own hand and name would cover it over the head. The sign over someone else shows through walls and the rig up to 160 studs away, so it can be found (both Claude's choice).
@@ -127,12 +127,12 @@ Someone who fights alone against bots never sees the card, because that match en
 It is one shared, round place in the middle of the hangar, where everyone waits until the match starts. Justin decided on 2026-12-24: "The yard will be weapons damage off so they can still shoot and fly and move and test their mechs and weapons but they can also just hangout too in their mechs." What follows is Claude's choice of how that works:
 
 - Every weapon and ability works there with all its effects.
-- Nothing a player does changes another player's mech: no damage, no lost shield or parts, no EMP, no knocking over, no repair beam and no Scrap. Mechs still bump into each other. Their own weapons don't hurt them either.
+- Nothing a player does changes another player's mech: no damage, no lost shield or parts, no EMP, no knocking over, and no repair beam. Mechs still bump into each other. Their own weapons don't hurt them either.
 - Practice targets take damage from everyone. The target of a new player's first fight is theirs alone: only they can hurt it, and it can hurt only them.
 - **No bots in the yard.** Justin decided this on 2026-12-24. Only players drive around there, and [bots](#bots) join in the arena. The mech of a new player's first fight still stands there and shoots back at that player (Claude's reading).
 - A yard target is a mech without a pilot, built from Junk-Grade parts. It never moves, never shoots and can't be pushed. Where one stands, the map says. Claude's choice: a small car, a walker and an armored car in turn.
 - A destroyed target explodes like any mech and stands there whole again 8 seconds later. A hurt one is whole again after 20 seconds without a hit. It waits while a mech stands in its place. Both times are Claude's choice.
-- A target pays nothing: no Scrap, XP, kills or anything else that counts, and it leaves no Scrap behind.
+- A target pays nothing: no Scrap, XP, kills or anything else that counts, and destroying it repairs nothing.
 - Shots stop at the yard's edge. A mech that leaves is disarmed and back at full health.
 - **Nobody flies out.** Justin asked twice on 2026-12-24 how flying mechs are kept in. The same see-through forcefield as over the arena closes the yard about 1,600 studs up. Mechs, blinks and shots stop at it, and the server puts a mech back that gets past it (Claude's answer to him, with Claude's numbers).
 - The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
@@ -280,14 +280,14 @@ Match information is on each player's HUD, not on screens in the world, so it is
 | --- | --- |
 | Break | Once you are queued, the [FIGHT plate](#match-cycle) says the time to the match and the pilots and bots. Where it doesn't show, a plate says "Starts in 0:12" while anyone is queued |
 | Launch | Time until the platform reaches the arena |
-| Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
+| Fight, in the arena | Time left, squads still alive, your squad's score, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
 
 **Who destroyed whom** is a list at the top right, as in the [Fight frames](screens/README.md#the-other-screens-robocraft-look), for everyone who fights in the match or watches it: "Danny destroyed bolt_grinder", or "Kim was destroyed" when nobody did it, such as when a player leaves. The reader and their squad are blue, the others red. It shows at most 4 lines, with the newest at the bottom, and each fades after about 6 seconds. Each line has a dark plate as wide as its words, because red and blue names were hard to read on orange sand (Claude's choice). Long names are shortened to fit. Someone who walks around the hangar doesn't see it, and it goes when the results come up. It makes no sound and counts no kills in a row. The limit of 4, the wording without a destroyer and the shortening are Claude's choices.
 
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-In the hangar, a dark plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: white for good news, pale yellow for a warning, red for danger, gold for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The lines above and below the crosshair, such as "CANNON LOST", have a dark plate instead. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, a dark plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: white for good news, pale yellow for a warning, red for danger, gold for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The lines above and below the crosshair, such as "CANNON LOST", have a dark plate instead. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show spotting, the boost and the ability with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
 **The end of a match gets its own card,** as in frames 04 and 05, shown here [after a defeat](screens/ten/results.jpg) and [after a victory](screens/ten/results-victory.jpg): a dark band across the arena. It says VICTORY, DEFEAT, or MATCH OVER when nobody won, with the squad's place beside it, such as "Your squad came 5th of 8". The winners are first. Behind them, squads that still stand come before destroyed ones, and then the higher score (Claude's choice). At the left is the [best stat](#hud) in big, with up to three small numbers. At the right are the XP with the level's bar and the next crate, and the Scrap with the bar of the [part they work toward](#a-part-to-work-toward). Crates, awards, contracts, match rewards, a new pilot rank, Overtime and friends are counted in one short line under them. A new level says what it gave under the bar.
 
@@ -301,7 +301,7 @@ During a fight, two pills above the plate show the player's squad's score and th
 
 **Best stat.** Justin decided on 2026-12-24 that the results highlight each player's best stat, like Call of Duty Warzone, instead of a best moment. The server picks one number for each player when their part in the match ends, and picks again from the final numbers for those who were out early. Everything below is Claude's choice:
 
-- **What can win:** damage dealt, mechs destroyed, parts broken off, the longest hit in studs, health repaired on squadmates, Scrap picked up and time survived. A 0 never wins, and with nothing to show, nothing shows.
+- **What can win:** damage dealt, mechs destroyed, parts broken off, the longest hit in studs, health repaired on squadmates and time survived. A 0 never wins, and with nothing to show, nothing shows.
 - **How it is picked,** among everyone in the match, bots too: the most in the match first, then a tie for most, then a personal best, then the highest place. Among equals, the number furthest above the match's average wins.
 - **Survival** only counts for someone who is among the three who lived longest, ties included, so it doesn't win every time.
 - **What it says:** the number, such as "2,140 DAMAGE", and one line: "Most in the match", "Tied for most in the match", "Your best yet" or a place such as "2nd of 16".
@@ -428,7 +428,7 @@ The Solo kit has 24 modules. Today 16 different ones are drawn each match, so ei
 | Crushed-block maze | Tight corners that favor close weapons |
 | Crane and hanging wrecks | Overhead cover |
 | Pipe and tank field | Long, low cover |
-| Sunken pit | Low ground that is risky to enter, with more Scrap |
+| Sunken pit | Low ground that is risky to enter |
 | Open flats | Little cover, good for ramming and long-range weapons |
 | Crusher | A hazard to push enemies into. Add it after the first playable version |
 
@@ -436,13 +436,12 @@ The Solo kit has 24 modules. Today 16 different ones are drawn each match, so ei
 
 - **It fits any slot in any rotation.** Nothing sticks out past the slot.
 - **Its outer 70 studs stay passable,** with only low scrap that mechs can walk over. Leave a path at least 140 studs wide where modules meet. It can bend around fixed wrecks. Check the bends against every neighboring module in all four rotations.
-- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open and leave the Scrap spots accessible. The arena windows stay clear. Leave level, empty ground for the lifts, at least 200 studs square for Solo and 460 by 200 for Trio, in a module or shared between two.
+- **Break up long sightlines between modules.** Mix low climbable banks and scattered salvage with solid wrecks tall enough to hide a mech. Keep alternate routes open. The arena windows stay clear. Leave level, empty ground for the lifts, at least 200 studs square for Solo and 460 by 200 for Trio, in a module or shared between two.
 - **The ground is scrap too, never a flat floor with things on it.** Justin said on 2026-12-19 that the ground of the preview was "too flat and not representative of the scrapyard inspiration". The ground rolls, piles up in drifts against wrecks and walls, is cut by crawler ruts, and has wreckage half buried in it. Only the lift ground is level. Justin said the same day that the ground in the three pictures in [maps/pinwheel-layout.md](maps/pinwheel-layout.md) is good, so they are the reference. Loose scrap on level ground isn't enough: the rises and dips have to show from a cockpit. Claude's choice: gentle enough to walk everywhere, and at a module's edge it meets the fixed ground without a step.
 - **Some hills hide a whole mech.** Claude's choice on 2026-12-20, to break up the long views. Low dunes don't hide anything from a 100-stud mech, so every module has two or three hills about 105 to 130 studs high where its wrecks leave gaps, and the fixed ground has some between the modules. Their sides are gentle enough to climb. They stay off lift ground and module edges, and the fixed ones keep 450 studs away from the ring wall, so nothing stands right in front of an airlock window.
 - **Lifts share level ground between two modules.** Claude's choice on 2026-12-20, because rolling ground leaves few level places by chance. Two neighboring Solo slots share one square of 200 studs: each module keeps a level strip of 50 studs along its edge, from 100 to 300 studs off the middle of that side, and the path between them is level too. Plazas keep their own. In the middle of each square the map has an invisible part of 200 by 1 by 200 studs somewhere under `Arena`, with the tag `LiftPad` and no collision or queries. The server checks those places and random ones, and spreads the lifts over all that are level and free. So a lift can also come up away from a mark, and the places stay as random as the ground allows. In Claude's local copy this gives about 68 places for 32 lifts, and the two closest squads come up 632 studs apart.
 - **Give the ground height.** Use climbable scrap mounds, hills, broken mechs and ruined industrial buildings. Provide multiple approaches to high ground and leave room to drive around cover. Keep a mix of ridges and lower fighting spaces in every roll.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out, and the second is at least as wide as the first. Pits have ramps on two or more sides. This has to hold in every rotation and next to any other module.
-- **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more in the four center slots.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
 
 Modules are put together in Studio. Code only picks, places and rotates them, so adding a module should need no code changes.
@@ -517,8 +516,8 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 ### The first fight
 
 - **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
-- **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
-- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none. **They can always finish it:** if the target shoots off their last weapon or their last movement part before it explodes, their whole mech is repaired at once, for free (Claude's choice).
+- **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, then fire. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
+- **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, and that repairs their own mech, so the first kill teaches where health comes from (Claude's choice). **They can always finish it:** if the target shoots off their last weapon or their last movement part before it explodes, their whole mech is repaired at once, for free (Claude's choice).
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD says to press FIGHT,** which ends the first fight's prompts once they are queued (Claude's choice).
 - In a map with airlocks, the HUD points to an airlock. While a match runs, no airlock takes anyone, so the prompt says that the next match opens after this one and nothing is marked (Claude's choice).
@@ -564,8 +563,8 @@ Bots are mechs driven by the server. They fill matches so that new players don't
   - **A match always starts,** also for a player who is alone, as Justin approved on 2026-12-22. Bots alone never start one. There are never more squads than places, and every squad on the server keeps a place, except where a match couldn't start without it (Claude's choice).
   - **Bots are built one by one, never all at the launch,** which would stop the server for a moment. In a hangar with a yard that goes on through the break, the fight and the results. A squad takes about 2.6 seconds on average, so the 15 that a lone player in Solo needs take about 40. A match that starts sooner has fewer bots, down to the minimum of its level (Claude's choice).
   - An admin's own number of bots still wins.
-- **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
-- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
+- **Two settings decide how hard a bot is:** how far its aim is off, and how long it takes to react. Bots in one match differ a little, so they don't all play alike.
+- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the two settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
 - **Some bots fly,** so flak has something to shoot at. Justin approved this on 2026-12-24. About one bot in eleven takes off when its fight starts, flies 100 to 140 studs over the ground, rises early for higher ground and walls, on the spot if it climbs too slowly to do so on the way, and fights on foot once too many of its thrusters are shot off. Bots in a player's first three matches stay on the ground, because a new player has no flak. In the hangar they all walk. The heights and the build are Claude's choice.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
@@ -587,14 +586,14 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
 - Farming stays small, because a kill pays by the target's Power and bots drive small mechs. A strong mech gets as little as a quarter for one.
 
-**In the code so far:** bots fill matches with a name, a squad and one of eleven painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. At the launch, the ones the match doesn't need leave, and the ones still on their way are put in their airlock. The HUD counts the waiting players and the bots that would go up with them.
+**In the code so far:** bots fill matches with a name, a squad and one of eleven painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, with the two settings above. Under 60% of its Power, a bot counts an enemy that is weak as nearer than it is, so it looks for a kill that repairs it. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. At the launch, the ones the match doesn't need leave, and the ones still on their way are put in their airlock. The HUD counts the waiting players and the bots that would go up with them.
 
 The first fight is in the code too. Claude chose these details:
 
 - The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
 - A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt. While nothing counts down, that line says "Next match waits for you" (Claude's choice), and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
-- If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
+- Driving out of the practice arena repairs the mech, as always.
 - A real match ends the first fight, and its prompts don't come back. Justin approved this on 2026-12-22.
 - The save remembers that the first fight is over, which Justin approved on 2026-12-19. Players who already had XP count as done. Someone who leaves the game halfway starts over next time.
 
@@ -720,20 +719,31 @@ Medium keeps what a cube had before. The others stand to it as they do in Robocr
 
 It changes only the reward, not the match score that decides who wins. The limits of 0.25 and 2 are starting guesses.
 
-**What a fight pays.** Scrap and XP each have their own formula with the same three parts: a base for fighting, a share of the match score, and a bonus for winning. Justin asked for this on 2026-12-18, with Star Wars Battlefront II and Delta Force as examples. No exact formula for either game turned up, so this only borrows the idea of paying for performance. The numbers are starting values to tune in playtests.
+**What a fight pays.** Justin decided on 2026-12-24 that players "earn scrap through a combination of survival time and damage done or support done like robocraft". Robocraft paid for the match score, which came from kills, assists, damage and healing ([Steam news, June 2018](https://store.steampowered.com/news/app/301520/view/2882822940996019168), [guide, 2019](https://news.17173.com/z/lbzz/content/02112019/223858192.shtml)). No source gives its exact points, and none says that it paid for survival, so the numbers are Claude's. They keep the average match where it was, so prices and crates still fit.
 
-- **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
-- **XP** = 50 + score / 16 + 100 for winning
+| Earned with | Scrap |
+| --- | --- |
+| Every minute survived | 200 |
+| Every 5 damage dealt, or 5 health given to squadmates | 1 |
+| Every mech destroyed | 250, multiplied as in the table above |
+| Winning | 700 |
 
-**A player who drops out in the middle of a fight** gets what they earned until then, without the win bonus, whether their connection failed or they quit. Justin decided this on 2026-12-24. The Scrap their mech holds stays in the arena for the others (Claude's choice).
+- **XP** is an eighth of the Scrap.
+- **Only a fight counts as survived.** The time pauses after 30 seconds without dealing damage, being hit or healing a squadmate, and goes on with the next one, so hiding doesn't pay (Claude's choice).
+- **Who did nothing gets nothing.** Without any damage dealt or health given, a match pays no Scrap and no XP, also not for the time or a win. The first match still gives the XP for level 2.
+- **Damage** only counts up to the health a part had left.
+- **The match score** is still the damage dealt plus 500 for each mech destroyed. It decides who wins and never what a fight pays.
 
-Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold, and in their first match gets the XP for level 2.
+**A player who drops out in the middle of a fight** gets what they earned until then, without the win bonus, whether their connection failed or they quit. Justin decided this on 2026-12-24.
 
-| Fight, against mechs of equal Power | Score | Scrap, before what you hold | XP |
-| --- | --- | --- | --- |
-| The bare minimum | About 0 | 400 | 50 |
-| Decent: 1,400 damage and 2 mechs destroyed | 2,400 | 1,600 | 200 |
-| The same, and you win | 2,400 | 2,300 | 300 |
+| Fight, against mechs of equal Power | Scrap | XP |
+| --- | --- | --- |
+| One hit, and out after 30 seconds | About 100 | About 12 |
+| Decent: 4 minutes, 1,500 damage and 2 mechs destroyed | 1,600 | 200 |
+| The same, and you win | 2,300 | 287 |
+| A healer in a squad: 5 minutes, 300 damage and 3,000 health given | 1,660 | 207 |
+
+In 200 simulated matches with 16 mechs, hits as often as the bots in Studio, and [the new balance](https://claude.ai/artifact/T67LU3E38y8Rz26BFXF4i4), the average is about 1,550 Scrap, against 1,510 before. Nobody has measured it with players yet. The `MatchScrap` event shows it after a release.
 
 **Power brackets** keep new players away from mega mechs:
 
@@ -995,7 +1005,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - The server's speed check doesn't put a pilot back for what a mech can't help (Claude's choice). After its speed drops it may still go as fast as before while it brakes, and in the air for up to 4 seconds. A mech that can't drive may still be shoved by one next to it, slide down a steep side, and creep at 4 studs a second, so a knock never pins it.
 - **Every gun aims all the way around.** Justin chose this on 2026-12-22, over 90 degrees to each side and over keeping ball joints, after seeing what Robocraft did: lasers on top of a robot turned a full circle ([Laser Gun](https://robocraft.gamepedia.com/Laser_Gun)), and so did [plasma launchers](https://robocraft.fandom.com/wiki/Plasma_Launcher), while lasers mounted on the front only turned about 45 degrees to each side ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/622954747292796597)). Ours don't make that difference. Past 45 degrees, a gun doesn't fire while any of its barrel would be inside another part of its own mech, so where a gun sits still matters. A mortar does fire then, because its shells leave upward (Claude's choice). Drones lose what set them apart, being the only gun that covers every side. Whether they need something else instead is open until a playtest.
 - Parts of the player's own mech turn see-through on their own screen while they hide the crosshair. Cubes that share a block fade together, and faint lines along the block's edges stay, so the pilot can still judge how much room the mech needs. Danny's agent asked for the lines, and how thick and faint they are is Claude's choice.
-- Controls are the same for every mech and every device: move, aim, fire, pick a weapon, repair, and one [ability](#combat-and-damage) if the mech carries a part for it.
+- Controls are the same for every mech and every device: move, aim, fire, pick a weapon, and one [ability](#combat-and-damage) if the mech carries a part for it.
 
 **How movement feels**
 
@@ -1126,7 +1136,7 @@ Two utility parts do something when the pilot presses the ability key, E on a ke
 
 - **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
 - **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
-- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates. The distance is from middle to middle, plus what either mech sticks out past one of 120 studs, or two of the biggest could never reach each other. Scrap is picked up from farther away the same way (both Claude's choice).
+- **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move and use their own ability. It does nothing to squadmates. The distance is from middle to middle, plus what either mech sticks out past one of 120 studs, or two of the biggest could never reach each other (Claude's choice).
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
 - Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The key was Q until 2026-12-24, when Q became the one that [spots enemies](#friendly-and-hostile-mechs), as in Robocraft. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
@@ -1143,7 +1153,7 @@ Two utility parts do something when the pilot presses the ability key, E on a ke
   - **It pays for that:** a Junk-Grade drone deals two thirds of a machine gun's damage, reaches 1,000 studs and has 120 health, the least of any weapon.
   - **A drone can be shot off, and a mech carries as many as its pilot owns.** Justin decided both on 2026-12-20: "Yes it can be shot down, and no special limit". So it is a part like any other: it has its own health, breaks off with the part it was put on, and comes back with a repair.
   - Not built: a drone that trails behind and catches up when the mech moves. Its model only drifts around a fixed spot.
-- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second, the pace of its own repair: damaged parts first, then parts that broke off. It costs no Scrap, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo. A mech still repairs itself only by [standing still and spending Scrap](#combat-and-damage). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale. The beam has a white-hot line inside and a dark sheath around it, swells with every pulse, and throws green sparks where it meets the plate (Claude's choices, for Danny's agent to judge).
+- **A repair beam heals squadmates only, for free.** Justin decided this on 2026-12-19. It fires with the fire button, and a hit on a squadmate's mech gives that mech health back at 40 a second: damaged parts first, then parts that broke off. It costs nothing, works while both mechs move, and does nothing to enemies or to the mech that carries it. So it has no use in Solo, where [only a kill repairs](#health-and-scrap-in-a-match). The beam is a utility part and doesn't count as a weapon: a mech needs something else to deal damage. That last rule, and that the beam earns no score, are Claude's choices. It does earn Scrap and XP, see [what a fight pays](#builder-and-validity-rules). While it heals, it is a thick green line that follows both mechs, and the healer reads "Repairing" at the crosshair, or "Rebuilding 45%" while a part that broke off is on its way back. A beam that heals nobody is thin and pale. The beam has a white-hot line inside and a dark sheath around it, swells with every pulse, and throws green sparks where it meets the plate (Claude's choices, for Danny's agent to judge).
 - **A railgun deals 50 damage a second,** about as much as a cannon. What it has over a cannon is its reach and the size of one hit: 300 at once, as much as two and a half cannon shots.
 - **A railgun shot goes through what it breaks,** like Robocraft's rail. When the part it hits breaks, the damage it has left goes on along the same line into the next part, of any mech, up to two more parts. A shield or a part that survives the hit stops it, and so does a wall. A tracer ends where the shot stopped. Two more parts is Claude's choice, to tune in playtests.
 - **A railgun is inaccurate in the air,** as in Robocraft, so a flyer can't snipe from far away with nobody able to answer. While a mech is off the ground, by the same rule as for flak above, each railgun shot lands up to 3 degrees off the aim, and the crosshair's ticks slide out to show it. This holds in a jump too. On the ground a railgun is exact. Justin approved this on 2026-12-24 with the plan for flying mechs. The numbers are Claude's choice, to tune in playtests.
@@ -1163,7 +1173,7 @@ Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2
 - **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind.
-- **A gun that breaks off is named** (Claude's choice): a line over the crosshair says "CANNON LOST", or how many guns when several go at once. After the last one it says what is left to do: ram, and stand still to repair, find Scrap first, or leave a practice arena. The crosshair then stays as the red cross, without the energy arcs, so the pilot still sees where they look.
+- **A gun that breaks off is named** (Claude's choice): a line over the crosshair says "CANNON LOST", or how many guns when several go at once. After the last one it says what is left to do: ram, because a kill repairs, or leave a practice arena. The crosshair then stays as the red cross, without the energy arcs, so the pilot still sees where they look.
 - **Bots switch too** (Claude's choice). A bot punches when an arm can reach its enemy. Otherwise it takes turns, 5 seconds each, with the guns that reach: flak against a mech in the air, a mortar against one that stands still, and either of those on other mechs only when nothing else reaches. It holds its fire when nothing reaches.
 
 **Weapon energy**
@@ -1242,7 +1252,7 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 | Hits | A bullet on plate, a deep blow for cannons, missiles and fists, bursts on the ground and in the air, a shield, the dome, a blade, two mechs that crash into each other |
 | Big moments | A shield that breaks or comes back, a part that breaks off, a mech that explodes, a blink, an EMP and the arcs of jammed weapons |
 | Movement | Steps, jumps, hard landings, thrusters, hover pads, wheels, tracks and skating legs |
-| Only the player | A hit that counts, a kill, a heartbeat at low Power, looted Scrap, their own mech that explodes |
+| Only the player | A hit that counts, a kill, a heartbeat at low Power, their own mech that explodes |
 | The match | The last ten seconds before the launch for whoever is ready, the hangar door, the lift, the start, a win, a loss, a new level |
 | The hangar | The hum of the hall, plugging in and out, travel, and placing, removing, turning and painting parts |
 | Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards, alerts, invites, announcements |
@@ -1264,26 +1274,21 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. The railgun's hit waits for its new file and sounds like a bullet's until then. A new one starts with 0 as its ID, and the steps, the crates and the reward windows would play their old sound until it has one.
 - **There is no music.** Nobody has decided on any.
 
-### Scrap and repairs in a match
+### Health and Scrap in a match
 
-Scrap lies around the arena for players to loot. During a match, they choose between spending it on repairs and keeping it.
+Justin decided this on 2026-12-24, after Robocraft: "no collecting scrap in the match to repair since we are following how robocraft does it and giving them health back for kills". Standing still to repair goes too. In a match, two things give health back:
 
-- **Looting:** Scrap sits in and around the heaps, with more in the risky center than near the edge.
-- **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
-- **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
-- **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
-- **A pilot reads why nothing happens** (Claude's choice). In a match, without Scrap, the repair dial is grey and says NO SCRAP. While repairing, a line under the crosshair says to stay still. When a repair stops by itself, the line says why for a moment: moving, hit, out of Scrap or fully repaired.
-- **Finished repairs are kept.** HP comes back bit by bit, and Scrap is spent at the same pace. If a repair is interrupted, everything restored so far stays, and the next repair carries on from there. That includes progress on a part that broke off, which reattaches once its repair is done.
-- **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
-- **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
-- **The server decides** every pickup, repair and payout.
-- **Practice arenas have no Scrap**, so it can't be farmed.
+- **A kill.** Destroying a mech repairs the one that did it, at once, with as much health as the destroyed mech has when it is whole. An equal mech repairs everything, and a small one only a bit of a big mech. How much is Claude's proposal, and Justin still has to choose between it and a full repair for every kill. Robocraft's free-for-all, The Pit, [healed the killer completely](https://mmos.com/news/robocraft-challenges-players-to-enter-the-pit), but there everybody came back after 5 seconds.
+- **A squadmate's repair beam,** see [Weapon types](#combat-and-damage).
 
-**Starting guesses to tune in playtests:** the mech has to stand still to repair, and moving or taking damage interrupts it. Justin only said that a repair can be interrupted. Justin confirmed standing still on 2026-12-18. Damaged parts are repaired before broken-off ones.
+The rest:
 
-A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for parts that broke off. Every part that came off has to be rebuilt from nothing. A match holds 480 Scrap for each mech in it, and walking up to a pile picks it up.
-
-**Still open:** what happens to looted Scrap when a mech is destroyed. The suggested default is that it drops on the spot for anyone to take, and the destroyed player still gets their normal match rewards.
+- **Damaged parts come first, then parts that broke off,** which snap back on once they have all their health. That raises the mech's Power again. What is left over is lost. Repairs never fill a shield.
+- **Bots heal the same way,** and so does a player who destroys a bot.
+- **Nothing repairs outside the closing circle,** also not a kill. Everybody's targets in the yard repair nothing.
+- **A pilot sees and hears it** (Claude's choice): "Kill repair +2,400" stands under the crosshair for 2.5 seconds ([PC](screens/hud/kill-repair-pc.jpg), [phone](screens/hud/kill-repair-phone.jpg)), and the repair sound plays for about a second.
+- **There is no Scrap in the arena.** [What a fight pays](#builder-and-validity-rules) comes at its end. Scrap boosters raise only that, so nobody can buy health in a fight (pillar 3).
+- **The server decides** every repair and payout.
 
 ## Parts and progression
 
@@ -1305,7 +1310,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
 | Starter kit    | 2 legs, 1 cannon. Body blocks are free                                                      | Nothing           |
 | Account levels | A crate at every level, without end. See [Levels](#levels)                                     | XP from matches   |
-| Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
+| Match rewards  | Scrap every match, for time survived, damage, support, kills and the win | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
 | Match rewards | Scrap and crates for the 1st, 2nd, 4th, 6th, 8th and 10th match of a day. See [Match rewards](#match-rewards) | Nothing |
@@ -1313,7 +1318,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from match rewards, from looting the arena and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
+- **One earned currency:** Scrap. It comes from match rewards and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
 - **Achievements** count what a player does in matches where they dealt damage, never in practice arenas. Each gives one fixed reward, once. Starting values:
 
 | Achievement | Feat | Reward |
@@ -1873,7 +1878,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - **Ten Warden Crates opened at once always hold a Siege part or better.** Justin approved it on 2026-12-23. If the first nine main parts are all below Siege and the tenth would be too, the tenth is a Siege part of the picked kind. The chances of Warlord and Colossus don't change. Fewer than ten promise nothing, and no other crate does this. The Warden Crate's page says so.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
-- The prices are starting values. A decent fight pays about 1,600 Scrap, and the least is 400.
+- The prices are starting values. A decent fight pays about 1,600 Scrap.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from match rewards.
 
 There is no Doomsday guarantee for free crates since 2026-12-21: it counted the random crates from fights, which are gone.
@@ -2121,7 +2126,7 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 | 2x XP for the whole server | 30 minutes | 99 Robux |
 
 - **Buying it again adds 30 minutes,** whoever buys it. Each boost has its own timer.
-- **It doubles only the match reward:** the Scrap and XP a fight pays. Looted Scrap is never doubled, so a boost can't buy a win (pillar 3).
+- **It doubles only the match reward:** the Scrap and XP a fight pays. That never helps in the fight itself, so a boost can't buy a win (pillar 3).
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
 - Both are in the shop's Extras tab.
@@ -2224,7 +2229,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 - **Saved mechs are switched in the Parts window,** on its Mechs tab. It shows every saved mech with a picture, its Power and its main parts, marks the one in the dock, and switches with one press. There is no limit to how many slots a player has. Switching only works on foot in the hangar. A mech that can't fight can still be picked, to fix it in the builder, and its card says what it lacks. A copied build that waits for the builder stays with the mech it was made for. The place, the screen and these details are Claude's choice ([frames](screens/README.md#shop)).
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
 - It has a page of its own on the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
-- **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
+- **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. A fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
 - **The first kill banner is the Wreck banner, for 39 Robux.** Justin picked it on 2026-12-22 out of the same plan. When a mech is destroyed in a match, its pilot sees for 4 seconds who did it. If that player has the banner, their name stands on a red plate with striped ends. Everyone else's name stands on a plain plate ([both plates](screens/README.md#fight-hud-who-wrecked-you)). It shows on its own once bought. How it looks, the time and the plain plate for everyone are Claude's choice, after [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card), which stand behind their owner's name. A bot's kill shows the plain plate.
 - **On the shop's Small items page** the palette and the finish cards show the next one the player doesn't have yet. That is Claude's choice, so the page stays at five cards.
 - Which other banners there are is open, and so is choosing between several.
@@ -2296,7 +2301,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
-| XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
+| XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
 
 **No purchase is lost or handed out twice.** Justin agreed on 2026-12-19 to save which purchases were handed out, if that is how games with many players do it. It is: the widely used save library ProfileStore [does the same](https://madstudioroblox.github.io/ProfileStore/devproducts).
@@ -2477,7 +2482,7 @@ A funnel is a row of steps in order. Roblox counts how many players reach each s
 
 | Funnel | Counts | Steps |
 |---|---|---|
-| Onboarding | once, new players only | Joined, In mech, Reached practice arena, Hit the target, Destroyed the target, Repaired, Opened the Rustbox, Ready in an airlock, First match launched, First match finished, Reached level 2 |
+| Onboarding | once, new players only | Joined, In mech, Reached practice arena, Hit the target, Destroyed the target, Opened the Rustbox, Ready in an airlock, First match launched, First match finished, Reached level 2 |
 | Match | each match | In an airlock, Launched, Finished, Dealt damage, Destroyed a mech |
 | Shop | each time a shop tab opens | Opened the shop, Asked to buy, Bought |
 | RobuxPurchase | each purchase window | Purchase window opened, Paid |
@@ -2570,7 +2575,7 @@ The MVP answers one question: is it fun to build an odd mech and smash it into s
 - [ ] **1. Movement and load test (10 to 15 hours).** One hard-coded mech with two auto-walking legs and a cannon, drivable from a rig in an empty full-size arena. Then swap the legs for wheels and for hover pads, to prove that one system can drive every type. Then run 32 copies of a 40-part mech at once, raise the part count until it stops running well on a server or a mid-range phone, and set the part limit from that.
 - [ ] **2. Damage (10 to 15 hours).** Per-part HP, parts that break off, collision damage both ways, a mech explodes at 25% Power left and its pilot resets.
 - [ ] **3. Builder (25 to 40 hours).** Snap together 20 parts, the three checks, the Power total, owned copies, the size and part limits, save and load.
-- [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, Scrap to loot and repairs, the platform launch, and eight copies of one plain practice arena.
+- [ ] **4. Hangar and match (30 to 45 hours).** The Solo level only: a blocked-out hangar ring, 32 airlocks, the match cycle, the HUD, one life, scoring, the modular arena with six modules and three skies, repairs, the platform launch, and eight copies of one plain practice arena.
 - [ ] **5. Paint and levels (15 to 20 hours).** Three color channels, the starter palette, XP, and level unlocks.
 
 The MVP is a test build, so it doesn't need every grade. Before the game opens to the public, every kind of part it launches with needs all 12.

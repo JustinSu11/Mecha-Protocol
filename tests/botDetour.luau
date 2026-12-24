@@ -141,12 +141,6 @@ local siblings: { [string]: any } = {
 			return 1
 		end,
 	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
-		end,
-	},
 	Weapons = { release = none },
 }
 local function loadServer(name: string): any
@@ -310,7 +304,7 @@ end
 local function chase(steer: string, from, enemyAt, what: string)
 	local mech = newMech(steer, from, Vector3.new(0, 0, -1))
 	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
-	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0 }, function()
 		return { mech, enemy }
 	end)
 	local seconds, nearest = 0, math.huge
@@ -367,7 +361,7 @@ for _, steer in { "strafe", "car", "tank" } do
 	}
 	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
 	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0 }, function()
 		return { mech, enemy }
 	end)
 	local from, still, longest = Vector3.zero, 0, 0
@@ -391,7 +385,7 @@ walls = {
 }
 local mech = newMech("strafe", Vector3.zero, Vector3.new(0, 0, -1))
 local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+Bots.add(mech, { miss = 0, reaction = 0 }, function()
 	return { mech, enemy }
 end)
 for _ = 1, 40 / FRAME do
@@ -470,7 +464,7 @@ local function duel(steer: string, enemyAt)
 	end
 	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
 	-- It never gets to fire, because this is about how it drives.
-	Bots.add(gunned, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(gunned, { miss = 0, reaction = math.huge }, function()
 		return { gunned, enemy }
 	end)
 	return gunned, enemy
@@ -591,7 +585,7 @@ for _, steer in { "strafe", "tank" } do
 				table.insert(rivals, rival)
 			end
 			for index, rival in rivals do
-				Bots.add(rival, { miss = 0, reaction = 0.5 + 0.5 * index, repairsBelow = 0 }, function()
+				Bots.add(rival, { miss = 0, reaction = 0.5 + 0.5 * index }, function()
 					return rivals
 				end)
 			end

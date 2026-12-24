@@ -170,13 +170,6 @@ modules.Dome = {
 		return 1800
 	end,
 }
-modules.Scavenging = {
-	held = function()
-		return 0
-	end,
-	begin = noop,
-	finish = noop,
-}
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
 modules.RandomItemPolicy = {
@@ -383,8 +376,9 @@ for _, step in { "handOver", "dock" } do
 	runUntil("Break")
 end
 
--- Someone who drops out in the middle of a fight gets what they earned until then: 400 for fighting and half of the 1,000
--- score for 500 damage and one kill, as the design doc says, and no win bonus. The end of the match doesn't pay them again.
+-- Someone who drops out in the middle of a fight gets what they earned until then: 100 for 500 damage and 250 for the kill,
+-- as the design doc says, and no win bonus. The moment they lived adds next to nothing. The end of the match doesn't pay
+-- them again.
 broken = {}
 launch()
 beforeLeaving(cal)
@@ -392,13 +386,14 @@ assert(paid[cal] == nil, "Someone who left during the launch was paid")
 fight()
 beforeLeaving(cal)
 beforeLeaving(cal)
-assert(paid[cal] == 900, `Someone who dropped out got {paid[cal]} Scrap`)
+local dropped = paid[cal]
+assert(dropped >= 350 and dropped <= 360, `Someone who dropped out got {dropped} Scrap`)
 cal.Parent, mechs[cal].Parent = nil, nil
 table.remove(players, 3)
 tick()
 Match.command("end")
 runUntil("End")
-assert(paid[cal] == 900 and paid[ada] and paid[bea], `Paid {paid[cal]} after they left`)
+assert(paid[cal] == dropped and paid[ada] and paid[bea], `Paid {paid[cal]} after they left`)
 local before = paid[ada]
 beforeLeaving(ada)
 runUntil("Break")

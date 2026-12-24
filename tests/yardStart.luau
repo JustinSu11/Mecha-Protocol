@@ -352,7 +352,7 @@ local function world(count: number, needed: number?)
 		end,
 	}
 	modules.MechHealth = setmetatable({ YARD = "Yard" }, { __index = nothing })
-	for _, name in { "ArenaRotation", "Funnels", "MoveGuard", "ClanHall", "Showcase", "Scavenging", "ServerBoosts" } do
+	for _, name in { "ArenaRotation", "Funnels", "MoveGuard", "ClanHall", "Showcase", "ServerBoosts" } do
 		modules[name] = nothing
 	end
 	modules.FriendsHere = nothing

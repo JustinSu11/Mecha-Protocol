@@ -194,13 +194,6 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	}
 	modules.ClanHall = nothing
 	modules.Showcase = nothing
-	modules.Scavenging = {
-		held = function()
-			return 0
-		end,
-		begin = noop,
-		finish = noop,
-	}
 	modules.RandomItemPolicy = {
 		allows = function()
 			return true

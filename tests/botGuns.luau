@@ -75,12 +75,6 @@ local siblings: { [string]: any } = {
 			return 1
 		end,
 	},
-	Scavenging = {
-		nearest = function() end,
-		held = function()
-			return 0
-		end,
-	},
 	Weapons = {
 		release = function() end,
 		isAirborne = function()
@@ -175,7 +169,7 @@ local function fight(ids: { string }, distance: number, speed: number?, inAir: b
 	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(speed or 0, 0, 0)
 	airborne = inAir == true
 	shots = {}
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
 		return { mech, enemy }
 	end)
 	for _ = 1, 60 / THINK do

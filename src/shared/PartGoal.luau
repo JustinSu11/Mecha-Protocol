@@ -16,8 +16,15 @@ export type Progress = {
 -- What of a save this reads and changes. `goalHad` is how many copies they had when they picked it.
 export type Wish = { owned: { [string]: number }, goal: string?, goalHad: number? }
 
--- The decent fight of the pay table in the design: 1,400 damage and 2 equal mechs destroyed, without the win.
-local GOOD_FIGHT = Rewards.payout({ power = 1, damage = 1400, targetPower = { 1, 1 }, won = false }).scrap
+-- The decent fight of the pay table in the design: 4 minutes, 1,500 damage and 2 equal mechs destroyed, without the win.
+local GOOD_FIGHT = Rewards.payout({
+	power = 1,
+	damage = 1500,
+	support = 0,
+	survived = 240,
+	targetPower = { 1, 1 },
+	won = false,
+}).scrap
 
 function PartGoal.canPick(id: string): boolean
 	return PartPrices.buy(id) ~= nil

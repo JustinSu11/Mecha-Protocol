@@ -129,7 +129,7 @@ function AdminTools.heal(userId: number): Result
 	if not player or not mech then
 		return result(false, "That player isn't piloting a mech")
 	end
-	MechHealth.repair(mech, math.huge, math.huge)
+	MechHealth.repair(mech)
 	return result(true, `Healed {player.Name}'s mech`)
 end
 

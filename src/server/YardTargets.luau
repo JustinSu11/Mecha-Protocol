@@ -97,8 +97,7 @@ local function update(spot: Spot)
 		-- Parts that come back must not end up inside a mech either.
 		and isFree(mech:GetBoundingBox())
 	then
-		-- More than enough of both to restore it at once.
-		MechHealth.repair(mech, 1e5, 1e6)
+		MechHealth.repair(mech)
 		MechHealth.newFight(mech)
 	end
 end

@@ -75,7 +75,6 @@ local REACH: { [string]: Reach } = {
 	Emp = { farthest = 1500, most = 3 },
 	Jammed = { farthest = 500, most = 4 },
 	Repair = { farthest = 400, most = 2, loops = true },
-	Scrap = { most = 1 },
 	LowPower = { most = 1, warns = true },
 	HitMark = { most = 2, gap = 0.08 },
 	DomeHit = { farthest = 1500, most = 3, gap = 0.1 },

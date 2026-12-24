@@ -260,7 +260,6 @@ modules.Dome = {
 }
 modules.ClanHall = nothing
 modules.Showcase = nothing
-modules.Scavenging = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
 for _, name in

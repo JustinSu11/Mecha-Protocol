@@ -9,7 +9,6 @@ local function exercise(modules: { string }, skies: { string }, size: number)
 		assert(#plan.slots == 16)
 		assert(table.find(skies, plan.sky) and plan.sky ~= sky)
 		sky = plan.sky
-		local total = 0
 		local visited: { [string]: boolean } = {}
 		local used: { [string]: boolean } = {}
 		for index, slot in plan.slots do
@@ -24,12 +23,8 @@ local function exercise(modules: { string }, skies: { string }, size: number)
 			local key = `{slot.x}/{slot.z}`
 			assert(not visited[key])
 			visited[key] = true
-			local center = math.abs(slot.x) == size / 2 and math.abs(slot.z) == size / 2
-			assert(slot.scrapWeight == (if center then 2 else 1))
-			total += slot.scrapWeight
 			previous[index] = slot.module
 		end
-		assert(total == 20)
 	end
 end
 
@@ -63,61 +58,15 @@ local before: { string } = {}
 for _ = 1, 200 do
 	local plan = Plan.nextLayout(expanded, { "Day", "Night" }, before, nil, 800, ring)
 	assert(#plan.slots == 32)
-	local rich = 0
 	local uses: { [string]: number } = {}
 	for index, slot in plan.slots do
 		assert(slot.x == ring[index].x and slot.z == ring[index].z, "A module missed its slot")
 		assert(slot.module ~= before[index], "A slot kept its module")
 		uses[slot.module] = (uses[slot.module] or 0) + 1
 		assert(uses[slot.module] <= 3, "One module is all over the arena")
-		rich += if slot.scrapWeight == 2 then 1 else 0
 		before[index] = slot.module
 	end
-	assert(rich == 4, "Only the middle holds more Scrap")
 end
-
--- The pinwheel of the Solo arena, from docs/maps/pinwheel-layout.md. Its slots don't lie evenly around the middle.
-local PINWHEEL = {
-	{ -1440, -2000 },
-	{ -1840, -1200 },
-	{ -2240, -400 },
-	{ -240, -2400 },
-	{ -640, -1600 },
-	{ -1040, -800 },
-	{ -1440, 0 },
-	{ -1840, 800 },
-	{ 560, -2000 },
-	{ 160, -1200 },
-	{ -240, -400 },
-	{ -640, 400 },
-	{ -1040, 1200 },
-	{ -1440, 2000 },
-	{ 1360, -1600 },
-	{ 960, -800 },
-	{ 560, 0 },
-	{ 160, 800 },
-	{ -240, 1600 },
-	{ -640, 2400 },
-	{ 2160, -1200 },
-	{ 1760, -400 },
-	{ 1360, 400 },
-	{ 960, 1200 },
-	{ 560, 2000 },
-	{ 2560, 0 },
-	{ 2160, 800 },
-	{ 1760, 1600 },
-}
-local pinwheel: { Plan.Place } = {}
-for at, spot in PINWHEEL do
-	pinwheel[at] = { x = spot[1], z = spot[2] }
-end
-local doubled = {}
-for at, slot in Plan.nextLayout(expanded, { "Day", "Night" }, {}, nil, 800, pinwheel).slots do
-	if slot.scrapWeight == 2 then
-		table.insert(doubled, at)
-	end
-end
-assert(table.concat(doubled, " ") == "11 12 17 18", `The wrong slots hold more Scrap: {table.concat(doubled, " ")}`)
 
 -- With as many modules as slots, every module shows up once, also when the last one left was there before.
 local exact: { Plan.Place } = {}
@@ -147,5 +96,5 @@ for index, slot in Plan.nextLayout(expanded, { "Day", "Night" }, {}, nil, 800, h
 end
 
 print(
-	"ok: 800 arena layouts, slots from the map at their own heights, unique landmarks with the expanded kit, rotations, sky changes, spacing and Scrap weights"
+	"ok: 800 arena layouts, slots from the map at their own heights, unique landmarks with the expanded kit, rotations, sky changes and spacing"
 )

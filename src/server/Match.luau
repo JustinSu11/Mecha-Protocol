@@ -22,7 +22,6 @@ local Muster = require(script.Parent.Muster)
 local PlayerData = require(script.Parent.PlayerData)
 local Queue = require(script.Parent.Queue)
 local ReadyCheck = require(script.Parent.ReadyCheck)
-local Scavenging = require(script.Parent.Scavenging)
 local Squads = require(script.Parent.Squads)
 local TryDrive = require(script.Parent.TryDrive)
 local Standings = require(script.Parent.Standings)
@@ -357,7 +356,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		guard("Readying the closing circle", function()
 			ArenaStorm.start(yard, published)
 		end)
-		local mechs: { Model } = {}
 		for player, mech in fighters do
 			guard(`Starting the fight for {player.UserId}`, function()
 				if Docks.piloted(player) == mech then
@@ -365,7 +363,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					Fights.begin(mech)
 					MechHealth.newFight(mech)
 					mech:SetAttribute("Armed", true)
-					table.insert(mechs, mech)
 				end
 			end)
 		end
@@ -375,13 +372,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					Fights.begin(mech)
 					MechHealth.newFight(mech)
 					mech:SetAttribute("Armed", true)
-					table.insert(mechs, mech)
 				end
 			end)
 		end
-		guard("Laying out the Scrap", function()
-			Scavenging.begin(yard, mechs)
-		end)
 		local fought: { number } = {}
 		for player in fighters do
 			guard(`Reading the fights of {player.UserId}`, function()
@@ -642,7 +635,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					winner = announceWinner()
 				end)
 				payEveryone(winner)
-				guard("Clearing the Scrap", Scavenging.finish)
 				returnFighters()
 			elseif entered == "Break" then
 				-- Changing the arena takes a few seconds, so the results close before it starts.

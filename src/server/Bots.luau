@@ -1,7 +1,7 @@
 --!strict
--- Drives mechs without a pilot: they walk or fly up to the nearest enemy, circle it and shoot, and pick up Scrap and
--- repair when nobody is in sight. A bot goes through the same weapons, damage, repairs and movement as a player's mech,
--- and only its skill makes it easier or harder.
+-- Drives mechs without a pilot: they walk or fly up to the nearest enemy, circle it and shoot. A badly hurt
+-- one looks for a weak enemy, because a kill repairs it. A bot goes through the same weapons, damage and movement as a
+-- player's mech, and only its skill makes it easier or harder.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
@@ -16,8 +16,6 @@ local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
 local Dome = require(script.Parent.Dome)
 local Fire = require(script.Parent.Remotes.Fire)
-local MechHealth = require(script.Parent.MechHealth)
-local Scavenging = require(script.Parent.Scavenging)
 local Weapons = require(script.Parent.Weapons)
 
 local Bots = {}
@@ -56,8 +54,6 @@ type Bot = {
 	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
 	failed: Detour.Detour?,
-	-- Until when it leaves Scrap alone, because it got stuck on the way to some.
-	noLootUntil: number,
 	-- Whether it stands its ground and only turns and shoots.
 	stays: boolean,
 	-- Whether it is on its way back into the closing circle.
@@ -85,12 +81,10 @@ local BACK_OUT_FOR = 1.5
 local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
--- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
-local LOOT_REACH, NO_LOOT_FOR = 500, 10
 -- A target that was hidden for at most this many seconds doesn't surprise it.
 local FORGET_AFTER = 2
--- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
-local CALM_AFTER, STILL = 3, 3
+-- Slower than this counts as standing still, in studs per second.
+local STILL = 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
 -- this far above its middle, in studs.
 local FLY_LOOK, LOOK_FROM = 300, 300
@@ -193,26 +187,6 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
--- Stands still and repairs while that makes sense. Returns whether it does.
-local function rest(mech: Model, bot: Bot, root: BasePart, sees: boolean, now: number): boolean
-	local isRepairing = mech:GetAttribute("Repairing") == true
-	if isRepairing and not sees then
-		return true
-	elseif isRepairing then
-		Scavenging.toggleRepair(mech)
-		return false
-	end
-	local isSafe = not sees and not MechHealth.hitSince(mech, now - CALM_AFTER)
-	if not BotBrain.wantsRepair(bot.skill, MechHealth.condition(mech), Scavenging.held(mech), isSafe) then
-		return false
-	end
-	local velocity = root.AssemblyLinearVelocity
-	if Vector3.new(velocity.X, 0, velocity.Z).Magnitude < STILL then
-		Scavenging.toggleRepair(mech)
-	end
-	return true
-end
-
 -- The height of the highest ground or wall under a mech and ahead of it, the way it goes. Other mechs don't count.
 local function groundHeight(mech: Model, root: BasePart, direction: Vector3): number?
 	local skip: { Instance } = { mech }
@@ -272,6 +246,12 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
 end
 
+-- How much of a mech's Power is left, from 0 to 1.
+local function powerLeft(mech: Model): number
+	local left = mech:GetAttribute("PowerLeft")
+	return if typeof(left) == "number" then left else 1
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -292,7 +272,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	for _, other in bot.targets() do
 		-- Players can't see a cloaked mech either.
 		if other ~= mech and other.PrimaryPart and other:GetAttribute("Cloaked") ~= true then
-			distances[other] = (other.PrimaryPart.Position - position).Magnitude
+			local distance = (other.PrimaryPart.Position - position).Magnitude
+			distances[other] = BotBrain.feelsLike(distance, powerLeft(mech), powerLeft(other))
 		end
 	end
 	local target = BotBrain.pick(distances, bot.target)
@@ -314,13 +295,8 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	bot.saw = sees
 	local goal = back or if body then body.Position else nil
-	if not back and not sees and not bot.stays and now >= bot.noLootUntil then
-		local pile = Scavenging.nearest(position, LOOT_REACH)
-		goal = if pile and ArenaStorm.holds(pile) then pile else goal
-	end
 	local isHunting = body ~= nil and not sees and goal == body.Position
-	local isResting = not back and rest(mech, bot, root, sees, now)
-	if not goal or isResting then
+	if not goal then
 		bot.direction, bot.facing = Vector3.zero, nil
 		bot.movedFrom, bot.movedAt = position, now
 		holdFire(mech, bot)
@@ -378,7 +354,6 @@ local function think(mech: Model, bot: Bot, now: number)
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
 		end
-		bot.noLootUntil = now + NO_LOOT_FOR
 		bot.movedFrom, bot.movedAt = position, now
 	end
 	local detour = bot.detour
@@ -434,7 +409,6 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		backOutUntil = 0,
 		detour = nil,
 		failed = nil,
-		noLootUntil = 0,
 		stays = stays == true,
 		returns = false,
 		cruise = if stays or walks then nil else BotBrain.cruise(random:NextNumber()),

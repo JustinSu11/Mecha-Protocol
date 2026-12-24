@@ -855,12 +855,6 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 						return 1
 					end,
 				},
-				Scavenging = {
-					nearest = none,
-					held = function()
-						return 0
-					end,
-				},
 				Weapons = { release = none },
 			},
 		},
@@ -904,7 +898,7 @@ enemyRoot.Position += Vector3.new(0, 0, -1000)
 botRoot.SetNetworkOwner = none
 bot.GetChildren, enemy.GetChildren = noParts, noParts
 bot.Destroying = { Once = none }
-Bots.add(bot, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+Bots.add(bot, { miss = 0, reaction = 0 }, function()
 	return { bot, enemy }
 end)
 watch(1)

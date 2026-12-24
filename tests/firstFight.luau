@@ -14,10 +14,10 @@ local BotBuilds = require("../src/server/BotBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
-local XBOX = { open = "Y", fire = "RT", repair = "X" }
+local XBOX = { open = "Y", fire = "RT" }
 
 -- The prompts: one short line for every step and every kind of controls.
-local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Repair", "Crate", "Airlock" }
+local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Crate", "Airlock" }
 local inputs: { Steps.Input } = { "Keys", "Touch", "Gamepad" }
 for _, stage in stages do
 	for _, input in inputs do
@@ -27,7 +27,6 @@ for _, stage in stages do
 				input = input,
 				isPiloting = isPiloting,
 				hasAimed = true,
-				isRepairing = false,
 				hasCrateFailed = true,
 				isMatchOn = isMatchOn,
 				pad = XBOX,
@@ -38,14 +37,10 @@ for _, stage in stages do
 		end
 	end
 end
-local view: Steps.View =
-	{ input = "Keys", isPiloting = true, hasAimed = false, isRepairing = false, hasCrateFailed = false, pad = XBOX }
+local view: Steps.View = { input = "Keys", isPiloting = true, hasAimed = false, hasCrateFailed = false, pad = XBOX }
 assert(Steps.prompt("Aim", view) == "Put your crosshair on the red mech")
 view.hasAimed = true
 assert(Steps.prompt("Aim", view) == "Hold the left mouse button to fire")
-assert(Steps.prompt("Repair", view) == "Stand still and press R to repair")
-view.isRepairing = true
-assert(Steps.prompt("Repair", view) == "Repairing, stay still")
 -- One press opens the free Rustbox. Only if that fails they hear where to open it themselves.
 assert(Steps.prompt("Crate", view) == "Press X to open your free Rustbox")
 view.isPiloting = false
@@ -85,8 +80,8 @@ assert(across == 350 and down == 98, "The marker covers the prompt")
 across, down = Steps.markerAt(600, -300, 50, 705, 280, { covered })
 assert(across == 600 and down == 40)
 
--- The same phone with all a pilot sees there: the prompt, Leave mech, Shop, the crosshair, Fire, Repair,
--- Jump and the thumbstick.
+-- The same phone with all a pilot sees there: the prompt, Leave mech, Shop, the crosshair, Fire, an
+-- ability, Jump and the thumbstick.
 local controls: { Steps.Box } = {
 	covered,
 	{ left = 10, right = 160, top = 118, bottom = 162 },
@@ -173,12 +168,10 @@ type World = {
 	targets: { any },
 	destroyTarget: () -> (),
 	hit: boolean,
-	condition: number,
 	-- The player's own mech, with the real damage rules.
 	state: Damage.State,
 	docked: boolean,
 	boards: number,
-	lent: boolean,
 	skip: () -> (),
 	-- Lets the server look once more. Returns false once the first fight is over.
 	tick: () -> boolean,
@@ -196,11 +189,9 @@ local function play(save: any, isLoading: boolean?): World
 		other = nil,
 		targets = {},
 		hit = false,
-		condition = 1,
 		state = Damage.new(StarterKit.build),
 		docked = true,
 		boards = 0,
-		lent = false,
 		-- The steps the tracking heard about, each once, in the order they first came.
 		reported = {},
 	}
@@ -289,12 +280,10 @@ local function play(save: any, isLoading: boolean?): World
 			hitSince = function()
 				return world.hit
 			end,
-			condition = function()
-				return world.condition
-			end,
-			repair = function(mech, seconds, scrap)
+			repair = function(mech, health)
 				assert(mech == world.mech)
-				return (Repair.step(world.state, seconds, scrap))
+				local _, given = Repair.mend(world.state, health or math.huge)
+				return given
 			end,
 		},
 		PlayerData = {
@@ -318,14 +307,6 @@ local function play(save: any, isLoading: boolean?): World
 		PracticeRoute = {
 			next = function()
 				return corner
-			end,
-		},
-		Scavenging = {
-			lend = function()
-				world.lent = true
-			end,
-			takeBack = function()
-				world.lent = false
 			end,
 		},
 	}
@@ -476,12 +457,10 @@ assert(world.tick() and world.guide() == nil, "The prompt leads a ready player o
 assert(world.player:GetAttribute("GuideAt") == nil, "The marker leads a ready player out of the airlock")
 world.player:SetAttribute("Ready", false)
 assert(world.tick() and world.guide() == "Walk", "The prompt is gone after stepping out of the airlock")
-world.condition = 0.5
-world.destroyTarget()
-assert(world.tick() and world.guide() == "Repair" and world.lent, "No Scrap for the repair")
 assert(world.save.crates.Rustbox == nil and not world.save.firstFightDone)
-world.condition = 1
-assert(world.tick() and world.guide() == "Crate" and not world.lent, "The Scrap wasn't taken back")
+-- The kill repairs their mech, so nothing is left to do before the Rustbox.
+world.destroyTarget()
+assert(world.tick() and world.guide() == "Crate")
 assert(world.save.crates.Rustbox == 1 and world.save.firstFightDone)
 -- Two more from matches. Opening any of the three will do.
 world.save.crates.Rustbox = 3
@@ -517,7 +496,7 @@ for _, step in world.reported do
 	end
 end
 local order = table.concat(inMech, ", ")
-assert(order == "Walk, Aim, Break, Repair, Crate, Airlock, Done", `The tracking heard {order}`)
+assert(order == "Walk, Aim, Break, Crate, Airlock, Done", `The tracking heard {order}`)
 
 -- A player whose body is still loading isn't told to get in their mech.
 world = play(newSave(), true)
@@ -534,14 +513,12 @@ assert(table.find(world.reported, "Skipped at Walk"), "Skipping wasn't tracked")
 assert(world.save.firstFightDone and (world.save.crates.Rustbox or 0) == 0)
 -- Skipping once the target is beaten keeps what beating it gives, once: the Rustbox and the 300 Scrap of its first step.
 world = play(newSave())
-world.condition = 0.5
 world.destroyTarget()
-assert(world.tick() and world.guide() == "Repair")
 world.skip()
 world.skip()
 assert(not world.tick())
-assert(world.save.crates.Rustbox == 1, "Skipping the repair loses the Rustbox")
-assert(world.save.scrap == 300, `Skipping the repair paid {world.save.scrap} Scrap for the target`)
+assert(world.save.crates.Rustbox == 1, "Skipping after the kill loses the Rustbox")
+assert(world.save.scrap == 300, `Skipping after the kill paid {world.save.scrap} Scrap for the target`)
 local again = play(world.save)
 again.skip()
 assert(#again.targets == 0 and world.save.crates.Rustbox == 1 and world.save.scrap == 300, "It paid twice")
@@ -552,7 +529,7 @@ assert(world.save.scrap == 0 and not world.save.crates.Rustbox)
 -- Skipping at the end keeps the Rustbox.
 world = play(newSave())
 world.destroyTarget()
-assert(world.tick() and world.tick() and world.guide() == "Crate")
+assert(world.tick() and world.guide() == "Crate")
 world.skip()
 assert(not world.tick() and world.save.crates.Rustbox == 1 and world.save.scrap == 300)
 -- A player who leaves takes the target along, and can try again next time.
@@ -588,17 +565,12 @@ for _, lost in { { "JunkCannon", "Weapon" }, { "JunkLeg", "Movement" } } do
 	assert(not has(world, lost[2]))
 	assert(world.tick() and has(world, lost[2]), `Stuck without a {lost[2]} part`)
 end
--- Losing one of the two legs still leaves a way to move, so that stays for the Repair step.
+-- Losing one of the two legs still leaves a way to move, so the kill brings that back.
 world = play(newSave())
 world.mech:SetAttribute("Practice", "Practice02")
 assert(world.tick())
 Damage.hit(world.state, 7, 1e4)
 assert(world.tick() and not world.state.attached[7], "The lesson repairs what doesn't keep them from finishing")
--- Once the target is beaten they repair it themselves.
-breakOff(world, "JunkCannon")
-world.condition = 0.5
-world.destroyTarget()
-assert(world.tick() and world.guide() == "Repair" and not has(world, "Weapon"), "The Repair step is done for them")
 
 -- The target belongs to one new player. Two of them can train in the same practice arena, and nobody else can take
 -- that lesson from them: not by shooting their target, and their target can't hurt anyone else. Real damage code.

@@ -79,17 +79,6 @@ local function addLeaveButton(mech: Model): ScreenGui
 	return gui
 end
 
--- One key starts and stops a repair. Phones get a button for it.
-local function bindRepair()
-	TouchButtons.bind("Repair", "Repair", true, function(_, state)
-		local ask = ReplicatedStorage:FindFirstChild("Repair")
-		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
-			ask:FireServer()
-		end
-		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
-end
-
 -- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
 local function bindSkate(mech: Model)
 	local speed = mech:GetAttribute("SkateSpeed")
@@ -157,7 +146,6 @@ local function pilot(mech: Model)
 	MechCamera.follow(mech, root)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
-	bindRepair()
 	bindSpot()
 	bindSkate(mech)
 	-- Lost and repaired legs change whether it can skate.
@@ -391,7 +379,6 @@ local function pilot(mech: Model)
 		end
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
-		TouchButtons.unbind("Repair")
 		TouchButtons.unbind("Spot")
 		TouchButtons.unbind("Skate")
 		MechCamera.leave()

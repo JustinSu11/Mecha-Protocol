@@ -195,7 +195,6 @@ assert(near(worn[a], 0.2, 1e-6), `2% a second for 10 seconds outside, not {worn[
 local back = Storm.way(a, false)
 assert(back == Vector3.new(100, 0, 100), "A bot outside walks to the middle")
 assert(Storm.way(b, false) == nil)
-assert(not Storm.holds(Vector3.new(-1400, 0, 100)) and Storm.holds(Vector3.new(100, 500, 100)))
 -- Just inside the edge, a bot that was on its way goes on, and another one stays where it is.
 local edgeAt = published:GetAttribute("CloseRadius")
 local inner = mechAt(100 + edgeAt - 40, 100)
@@ -206,7 +205,8 @@ fight(76.75, 70, 2, true, { a, b, flyer })
 assert(a:GetAttribute("Outside") == nil and near(worn[a], 0.2, 1e-6))
 Storm.stop()
 assert(published:GetAttribute("CloseMiddle") == nil and published:GetAttribute("CloseRadius") == nil)
-assert(Storm.way(a, false) == nil and Storm.holds(Vector3.new(9000, 0, 0)), "No circle is left")
+a.at = Vector3.new(9000, 0, 0)
+assert(Storm.way(a, false) == nil, "No circle is left")
 
 -- A lone squad, or only bots, never see it. Nor does a match that lost its second squad before the last two minutes.
 for _, case in { { 1, true }, { 2, false } } do

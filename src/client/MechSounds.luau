@@ -1,6 +1,7 @@
 --!strict
--- What the mechs around the camera sound like while they move, repair and lose or regain a shield. Guns, hits and steps
--- are played where their effects are shown. A cloak hides a mech's sounds from other players, as it hides its dust.
+-- What the mechs around the camera sound like while they move, when a kill repairs them, and when they lose or regain a
+-- shield. Guns, hits and steps are played where their effects are shown. A cloak hides a mech's sounds from other
+-- players, as it hides its dust.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -18,6 +19,8 @@ local MechSounds = {}
 local JUMPS = 12
 -- How loud hover pads are while the mech floats on the spot. They reach full volume at full speed.
 local HUM = 0.6
+-- For how many seconds a mech is heard being repaired after a kill.
+local HEALS_FOR = 1.2
 
 -- What a mech has, counted again when it gains or loses a part.
 type Has = {
@@ -115,6 +118,11 @@ local function lock(before: Before)
 	end
 end
 
+local function number(mech: Instance, name: string): number?
+	local value = mech:GetAttribute(name)
+	return if typeof(value) == "number" then value else nil
+end
+
 local function hear(mech: Model, root: BasePart)
 	local blocks, before = WorkingParts.of(mech), befores[mech]
 	if not before then
@@ -131,22 +139,17 @@ local function hear(mech: Model, root: BasePart)
 	end
 	move(mech, root, before)
 	lock(before)
-	if mech:GetAttribute("Repairing") == true then
+	local healedAt = number(mech, "KillHealedAt")
+	if healedAt and workspace:GetServerTimeNow() - healedAt < HEALS_FOR then
 		GameSounds.keep("Repair", mech, root.Position)
 	end
-end
-
-local function number(mech: Instance, name: string): number?
-	local value = mech:GetAttribute(name)
-	return if typeof(value) == "number" then value else nil
 end
 
 local function watch(mech: Instance)
 	if not mech:IsA("Model") then
 		return
 	end
-	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
-	local shield, scrap = number(mech, "Shield"), number(mech, "Scrap")
+	local shield = number(mech, "Shield")
 	local connections = {}
 	watched[mech] = connections
 	table.insert(
@@ -183,19 +186,6 @@ local function watch(mech: Instance)
 			end
 		end)
 	)
-	if isOwn then
-		table.insert(
-			connections,
-			mech:GetAttributeChangedSignal("Scrap"):Connect(function()
-				local was, now = scrap, number(mech, "Scrap")
-				scrap = now
-				-- Repairs only take Scrap away.
-				if was and now and now > was then
-					GameSounds.play("Scrap")
-				end
-			end)
-		)
-	end
 end
 
 local function forget(mech: Model)

@@ -170,12 +170,6 @@ local siblings: { [string]: any } = {
 			return 1
 		end,
 	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
-		end,
-	},
 	Weapons = { release = none },
 }
 local Bots = load("src/server/Bots.luau", {
@@ -325,7 +319,7 @@ local function fight(height: number, walks: boolean?): any
 	local mech, enemy = newMech(), newMech()
 	enemy.PrimaryPart.Position = Vector3.new(0, stats.height, -100000)
 	roll = height
-	Bots.add(mech, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = math.huge }, function()
 		return { mech, enemy }
 	end, false, walks)
 	return mech

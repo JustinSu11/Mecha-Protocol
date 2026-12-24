@@ -3,6 +3,7 @@
 -- close to exploding. Strengths go from 0, nothing, to 1, solid red, and never get close to solid.
 local Damage = require("./Damage")
 local FirstFight = require("./FirstFight")
+local UiText = require("./UiText")
 local WeaponPick = require("./WeaponPick")
 
 local FightFeel = {}
@@ -11,6 +12,8 @@ local FightFeel = {}
 FightFeel.STATUS = { width = 180, height = 20 }
 -- From the aim spot to that line.
 local STATUS_AT = 34
+-- Seconds that line says what a kill repaired.
+local HEALED_FOR = 2.5
 
 -- The pulse starts when this share of the mech's Power is left.
 FightFeel.DANGER = 0.4
@@ -50,9 +53,9 @@ function FightFeel.beat(powerLeft: number, seconds: number): number?
 end
 
 -- What a pilot reads when guns broke off their mech. `lost` has the kind of each, and `left` is how many guns remain.
--- Without any left it says what they can still do: only looted Scrap repairs in a match, and a practice arena has no
--- repairs, so there they drive out. Many guns lost at once make one line, not one each.
-function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, scrap: number): string?
+-- Without any left it says what they can still do: in a match only a kill or a squadmate repairs them, and out of a
+-- practice arena they just drive. Many guns lost at once make one line, not one each.
+function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean): string?
 	if #lost == 0 then
 		return nil
 	end
@@ -60,11 +63,14 @@ function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, 
 	if left > 0 then
 		return what
 	end
-	local repair = if not isInMatch
-		then "leave the arena to repair"
-		elseif scrap < 1 then "find Scrap to repair"
-		else "stand still and repair"
-	return `{what}: NO GUNS LEFT\nRam them, or {repair}`
+	return `{what}: NO GUNS LEFT\nRam them{if isInMatch
+		then ", a kill repairs you"
+		else ", or leave the arena to repair"}`
+end
+
+-- What a pilot reads for a moment after a kill gave their mech `health` back, `age` seconds ago.
+function FightFeel.healed(health: number, age: number): string?
+	return if health >= 1 and age < HEALED_FOR then `Kill repair +{UiText.number(math.floor(health))}` else nil
 end
 
 -- Where the line under the crosshair goes: the middle of its top edge, in pixels. `x` and `y` are the aim spot on a

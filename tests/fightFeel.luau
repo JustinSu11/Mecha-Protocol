@@ -59,12 +59,14 @@ local before = WeaponPick.guns({ "JunkCannon", "JunkMachineGun", "JunkMachineGun
 assert(#before == 3, "A repair beam harms nothing, so it isn't a gun")
 local after = WeaponPick.guns({ "JunkMachineGun", "JunkRepairBeam" })
 local gone = WeaponPick.lost(before, after)
-assert(FightFeel.lostGuns(gone, #after, true, 100) == "2 GUNS LOST", "Many at once are one line")
-assert(FightFeel.lostGuns({ "Cannon" }, 1, true, 100) == "CANNON LOST")
-assert(FightFeel.lostGuns({}, 0, true, 100) == nil, "Nothing broke off")
-local last = "CANNON LOST: NO GUNS LEFT\nRam them, or "
-assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 100) == last .. "stand still and repair")
-assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 0) == last .. "find Scrap to repair", "Only Scrap repairs")
-assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 0) == last .. "leave the arena to repair", "Practice arenas")
+assert(FightFeel.lostGuns(gone, #after, true) == "2 GUNS LOST", "Many at once are one line")
+assert(FightFeel.lostGuns({ "Cannon" }, 1, true) == "CANNON LOST")
+assert(FightFeel.lostGuns({}, 0, true) == nil, "Nothing broke off")
+local last = "CANNON LOST: NO GUNS LEFT\nRam them"
+assert(FightFeel.lostGuns({ "Cannon" }, 0, true) == last .. ", a kill repairs you")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false) == last .. ", or leave the arena to repair", "Practice arenas")
+-- A kill that repaired something says how much, for a moment.
+assert(FightFeel.healed(2400.6, 0) == "Kill repair +2,400" and FightFeel.healed(2400, 10) == nil)
+assert(FightFeel.healed(0, 0) == nil, "A whole mech has nothing to say")
 -- A mech that never had a gun has lost none, so its crosshair stays away.
 assert(WeaponPick.hasGun({ "Cannon" }) and not WeaponPick.hasGun({ "" }) and not WeaponPick.hasGun({ "RepairBeam" }))
