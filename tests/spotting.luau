@@ -32,6 +32,7 @@ local function enters(from: any, way: any, box: any, size: any): number?
 end
 
 local Spotting = luau.load(fs.readFile("src/shared/Spotting.luau"), { environment = { Vector3 = Vector3 } })()
+local CameraFrame = require("../src/shared/CameraFrame")
 local MechHealth = {
 	mechs = function()
 		return mechs
@@ -52,7 +53,7 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { Spotting = Spotting } }
+				return { Shared = { CameraFrame = CameraFrame, Spotting = Spotting } }
 			end,
 		},
 		script = { Parent = { MechHealth = MechHealth } },
@@ -265,6 +266,26 @@ assert(count(seenBy(me)) == 0, "Someone in a practice arena sees tags of the mat
 me:SetAttribute("Practice", nil)
 assert(seenBy(me).Enemy == nil, "It was spotted from where nobody can")
 now += 20
+
+-- A device can lie about where its camera is. One behind a hill that the pilot hides behind finds nobody: from the mech,
+-- the hill is in the way of that spot too. The real camera turns around a point up to 17% of its distance above the mech
+-- and backs up to 320 studs away from it (src/shared/CameraFrame.luau), so it can stand behind a ridge and look over it.
+local hill = { box = CFrame.new(0, 100, -300), size = Vector3.new(4000, 500, 40) }
+solids = { hill }
+local sneaky = Vector3.new(0, 120, -500)
+Spotters.use(me, sneaky, (body - sneaky).Unit)
+assert(seenBy(me).Enemy == nil, "A camera behind a hill, far from the mech, spotted an enemy")
+sneaky = Vector3.new(0, 700, 100)
+Spotters.use(me, sneaky, (body - sneaky).Unit)
+assert(seenBy(me).Enemy == nil, "A camera high up, farther out than any zoom, looked over the hill")
+-- Behind the mech, a ridge 145 studs high is 200 studs away. From the top of the mech (100) it hides the camera at 160.
+solids = { { box = CFrame.new(0, 72.5, 200), size = Vector3.new(400, 145, 20) } }
+local far = Vector3.new(0, 160, 320)
+local pivot = Vector3.new(0, 150, 0)
+Spotters.use(me, far, (pivot - far).Unit)
+assert(seenBy(me).Enemy == "red", "The ridge behind the mech blinded its own camera")
+now += 20
+solids = {}
 
 -- In Solo everyone is alone. Mechs without a squad are too.
 local loner, other = add("Loner", nil, Vector3.new(0, 50, 2000)), add("Other", nil, Vector3.new(0, 50, 1200))

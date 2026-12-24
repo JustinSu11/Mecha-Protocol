@@ -114,12 +114,16 @@ end
 
 -- Keeps one property dark until the returned function gives it back, with whatever the screen set meanwhile.
 local function darken<T>(item: Instance, name: string, get: () -> T, set: (T) -> (), dark: (T) -> T): () -> ()
-	local was = get()
+	local was: T, written: T? = get(), nil
 	local function apply()
 		local now = get()
+		if now == written then
+			return
+		end
+		-- The screen wrote this, also where nothing in it needs to turn dark, such as a price without a color.
 		local wanted = dark(now)
+		was, written = now, wanted
 		if now ~= wanted then
-			was = now
 			set(wanted)
 		end
 	end

@@ -4,6 +4,7 @@
 -- doesn't learn where it is.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CameraFrame = require(ReplicatedStorage.Shared.CameraFrame)
 local Spotting = require(ReplicatedStorage.Shared.Spotting)
 local MechHealth = require(script.Parent.MechHealth)
 
@@ -11,9 +12,9 @@ local Spotters = {}
 
 -- Seconds between two updates of the tags.
 local TICK = 0.2
--- How far a pilot's camera can be from their mech, in studs: 320 out, up above a mech of 330, and the way the mech goes
--- during a slow connection.
-local CAMERA_REACH = 800
+-- How far a pilot's camera can be from the point above their mech that it turns around, in studs: 320 out, see
+-- src/client/MechCamera.luau, and the way the mech goes during a slow connection.
+local FARTHEST, ON_THE_WAY = 320, 160
 
 -- Until when each mech is spotted, for every side that spotted it.
 local marks: { [Model]: { [string]: number } } = {}
@@ -33,6 +34,41 @@ end
 local function isSpotted(mech: Model, side: string, now: number): boolean
 	local ends = marks[mech] and marks[mech][side]
 	return ends ~= nil and now < ends and mech:GetAttribute("Cloaked") ~= true
+end
+
+-- How far a mech's box reaches up from its middle. The box leans with the mech.
+local function halfHeight(box: CFrame, size: Vector3): number
+	return (
+		math.abs(box.RightVector.Y) * size.X
+		+ math.abs(box.UpVector.Y) * size.Y
+		+ math.abs(box.LookVector.Y) * size.Z
+	) / 2
+end
+
+-- Whether a pilot's camera can be at `from`. It turns around a point above the mech, which lies on the line it looks
+-- along, and never goes behind a wall as seen from there. The device says where its camera is, so without this a cheater
+-- could look over the hill they hide behind.
+local function isCamera(mech: Model, root: BasePart, from: Vector3, look: Vector3): boolean
+	local box, size = mech:GetBoundingBox()
+	local middle = root.Position
+	local flat = Vector3.new(look.X, 0, look.Z)
+	-- Where that line is closest to the mech's middle, seen from above.
+	local along = if flat.Magnitude > 0.01 then (middle - from):Dot(flat) / flat:Dot(flat) else 0
+	local top = box.Position.Y + halfHeight(box, size) - middle.Y
+	local height = from.Y + look.Y * math.max(along, 0) - middle.Y
+	local pivot = middle + Vector3.yAxis * math.clamp(height, 0, CameraFrame.lift(top, FARTHEST))
+	if (from - pivot).Magnitude > FARTHEST + ON_THE_WAY then
+		return false
+	end
+	local ignored: { Instance } = {}
+	for _, other in MechHealth.mechs() do
+		table.insert(ignored, other)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignored
+	params.RespectCanCollide = true
+	return not workspace:Raycast(middle, pivot - middle, params) and not workspace:Raycast(pivot, from - pivot, params)
 end
 
 -- Whether a line from `from` reaches the mech before anything else.
@@ -84,12 +120,6 @@ local function describe(mech: Model, isFriend: boolean): Spotting.Tag?
 		return nil
 	end
 	local box, size = mech:GetBoundingBox()
-	-- The box leans with the mech.
-	local half = (
-		math.abs(box.RightVector.Y) * size.X
-		+ math.abs(box.UpVector.Y) * size.Y
-		+ math.abs(box.LookVector.Y) * size.Z
-	) / 2
 	local pilot, power = mech:GetAttribute("Pilot"), mech:GetAttribute("PowerLeft")
 	return {
 		id = mech.Name,
@@ -97,7 +127,7 @@ local function describe(mech: Model, isFriend: boolean): Spotting.Tag?
 		isFriend = isFriend,
 		power = if typeof(power) == "number" then power else 1,
 		at = root.Position,
-		over = box.Position + Vector3.yAxis * half - root.Position,
+		over = box.Position + Vector3.yAxis * halfHeight(box, size) - root.Position,
 	}
 end
 
@@ -125,7 +155,7 @@ end
 -- A pilot at `from` looks along `look`, which is one stud long, and wants to spot who is there.
 function Spotters.use(mech: Model, from: Vector3, look: Vector3)
 	local root = mech.PrimaryPart
-	if not root or not isFighting(mech) or (from - root.Position).Magnitude > CAMERA_REACH then
+	if not root or not isFighting(mech) or not isCamera(mech, root, from, look) then
 		return
 	end
 	local now, readyAt = workspace:GetServerTimeNow(), mech:GetAttribute("SpotReadyAt")
