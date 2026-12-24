@@ -10,7 +10,7 @@ local THINK = 0.1
 
 local clock = 0
 local think: (number) -> ()
-local shots: { { kind: string, at: number } } = {}
+local shots: { { kind: string, at: number, target: any } } = {}
 local airborne = false
 -- An arm punches what is within 70 studs, from DESIGN. The real reach has its own test.
 local PunchReach = {
@@ -86,9 +86,18 @@ local siblings: { [string]: any } = {
 		isAirborne = function()
 			return airborne
 		end,
-		fire = function(mech)
-			table.insert(shots, { kind = mech:GetAttribute("Weapon"), at = clock })
+		fire = function(mech, target)
+			table.insert(shots, { kind = mech:GetAttribute("Weapon"), at = clock, target = target })
 			return {}
+		end,
+	},
+}
+-- A wreck hides everything of the enemy that is lower than this.
+local wreck = -math.huge
+local other = {
+	Instance = {
+		IsDescendantOf = function()
+			return false
 		end,
 	},
 }
@@ -103,7 +112,11 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 		require = function(module)
 			return module
 		end,
-		workspace = { Raycast = function() end },
+		workspace = {
+			Raycast = function(_, from, way)
+				return if (from + way).Y < wreck then other else nil
+			end,
+		},
 		RaycastParams = {
 			new = function()
 				return {}
@@ -122,8 +135,8 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 					NextNumber = function()
 						return 0
 					end,
-					NextInteger = function(_, a)
-						return a
+					NextInteger = function(_, low, high)
+						return math.random(low, high)
 					end,
 				}
 			end,
@@ -223,4 +236,64 @@ assert(fight(guard, 800, 40, true) == "Flak", "In the air flak suits")
 assert(fight(guard, 2300) == "Flak", "Past the cannon's reach flak is what there is")
 
 assert(fight({ "JunkBlade" }, 100) == "", "A mech without guns has nothing to fire")
-print("ok: bots use the gun that suits, all kinds they carry, punch up close and hold fire out of reach")
+
+-- An enemy behind a wreck, with only its top part above it. A player shoots at what sticks out, so a bot does too, and
+-- not at the wreck in front of the rest.
+local function ambush(height: number): number
+	wreck = height
+	local mech = newMech({ "JunkCannon" }, Vector3.zero)
+	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
+	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
+	airborne = false
+	shots = {}
+	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	for _ = 1, 20 / THINK do
+		clock += THINK
+		think(THINK)
+	end
+	mech.PrimaryPart = nil
+	for _, shot in shots do
+		assert(shot.target.Y >= height, "It shot at the wreck instead of the part above it")
+	end
+	wreck = -math.huge
+	return #shots
+end
+-- It thinks ten times a second and reacts within half a second, so it shoots for most of the 20 seconds.
+assert(ambush(30) > 100, "It doesn't see a mech that sticks out from behind a wreck")
+assert(ambush(50) == 0, "It shoots at a mech that is hidden completely")
+
+-- It shoots at a mech in the open, and then that one ducks behind a wreck until only its top shows. It doesn't go on
+-- shooting at a part that is hidden now.
+do
+	wreck = -math.huge
+	local mech = newMech({ "JunkCannon" }, Vector3.zero)
+	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
+	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
+	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local function wait(seconds: number)
+		for _ = 1, seconds / THINK do
+			clock += THINK
+			think(THINK)
+		end
+	end
+	for _ = 1, 20 do
+		wreck = -math.huge
+		wait(2)
+		wreck = 30
+		shots = {}
+		wait(2)
+		for _, shot in shots do
+			assert(shot.target.Y >= 30, "It shoots at a part that ducked behind the wreck")
+		end
+	end
+	mech.PrimaryPart = nil
+	wreck = -math.huge
+end
+
+print(
+	"ok: bots use the gun that suits, all kinds they carry, punch up close, shoot what sticks out and hold fire out of reach"
+)
