@@ -159,6 +159,7 @@ The more squads are ready, the shorter the break. It is 5 minutes when no squad 
 - Airlocks sit at even spacing around the inside of the ring. There is one per squad, so Solo has the most and Trio the fewest.
 - The first squad member to enter claims that airlock for the squad. Other squads must use another one.
 - Players can back out until the hangar door shuts. After that, everyone inside is in the match.
+- The door takes 2 seconds to shut. In the code, who goes up is settled as it starts to close, so a mech or pilot that gets in during those seconds goes back to the dock instead of riding down (Claude's choice).
 - **The airlock is the ready area.** A squad counts as ready while at least one of its mechs is inside. Its other members can join until the hangar door shuts, and anyone who doesn't make it sits this match out.
 - **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the airlocks stay open and the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
 
@@ -970,6 +971,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **Saved mechs** still load. An old fist that has no place as an arm, such as one on the front, goes back to its owner, and the rest of the mech stays as it was.
 - The same two parts can only trade collision damage once every 0.5 seconds, so grinding against someone is not a damage beam.
 - The server decides every hit, so a cheating player cannot fake damage.
+- A player's device says how fast its mech moves, so in a ram the server counts it as moving and spinning no faster than the server saw it move over the last half second, with a little room for lag. A mech that stands still can't claim speed (Claude's choice).
 
 **How guns and hits look**
 
