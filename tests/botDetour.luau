@@ -567,6 +567,28 @@ for _, gap in { 7, 3 } do
 	end
 end
 
+-- "The arena closes in" (DESIGN): a bot outside the circle goes back in before it fights on, even with its enemy in plain
+-- sight, and finds its way around a wreck on that way too.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, 400), size = Vector3.new(300, 0, 60) } }
+	local middle, radius = Vector3.new(0, 0, 1200), 500
+	local gunned = duel(steer, Vector3.new(0, 0, -200))
+	local function off(): number
+		return ((gunned.PrimaryPart.Position - middle) * Vector3.new(1, 0, 1)).Magnitude
+	end
+	siblings.ArenaStorm.way = function()
+		return if off() > radius then middle else nil
+	end
+	local seconds = 0
+	while off() > radius do
+		run(gunned)
+		seconds += FRAME
+		assert(seconds < 60, `A {steer} bot outside the circle was still {off() - radius // 1} studs away from it`)
+	end
+	siblings.ArenaStorm.way = none
+	gunned.Parent, gunned.PrimaryPart = nil, nil
+end
+
 -- Two bots that hunt each other around a wreck have to find each other and fight ("Bots walk up to enemies, circle and
 -- shoot them"). On 2026-12-24 two of them circled a radar dish for 40 seconds, each always on the other side of it, and
 -- when a corner let them see each other for a moment, neither was fast enough to shoot.
