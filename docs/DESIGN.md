@@ -194,7 +194,7 @@ Justin's words, 2026-12-18: "The lifts should take them up at a random place in 
 Claude chose these details, so they can change:
 
 - A lift stays at least 700 studs from the hangar ring, and faces roughly toward the middle.
-- It stands 1 stud above the ground. The ground isn't cut open: others see the mech rise out of a black opening under the lid, and the rider sees the sky through the shaft.
+- It stands 1 stud above the ground. The ground under it is dug out for the shaft, and small scrap that was strewn there is gone until the next match. Once the lid has slid away, everyone can look down the dark shaft and see the mech come up on its floor, and the rider sees the sky.
 - Places aren't checked for a clear view to other squads. With up to 8 squads they almost never see each other at the start. In a full Solo match many can.
 
 **Repeated pieces are modular**
