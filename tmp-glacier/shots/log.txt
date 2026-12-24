@@ -1,0 +1,27 @@
+Glacier Steps in Studio, 2026-12-24, graphics quality 21
+
+EDIT
+GLACIER clear took 4.7531407999340445
+12505 squares in 114.25550069997553 seconds
+ground against the map at 5000 places: -0.12 on average, half within 0.00, 95 of 100 within 0.27, worst 32.09
+GLACIER ground done in 124.4098203999456
+150 meshes, 650264 triangles, made in 9 seconds
+kit=12 landmarks=975, all in 10 seconds
+in the arena: 3568 meshes, 1062 solid shapes
+Studio's memory: 7877 MB before the wrecks, 8077 MB after
+
+TREES (foot of the tree against the ground under its middle)
+728 trees: 28 float by more than 1 stud, 22 stand more than 15 studs deep
+worst: 215 studs up at 1413, 1354 / 154 at 3521, -3760 / 49 at -839, -5439 / 37 at 1333, -3159
+deepest: 131 at -5857, -1963 / 121 at -5823, -1955 / 117 at 1612, 1071
+
+COLORS (average of all places where a grid of rays hits that material)
+edit-hero  Snow           (168, 182, 191)  from 19 places
+edit-hero  Mud            (164, 180, 191)  from 55 places
+edit-hero  Rock           (123, 176, 209)  from 70 places
+edit-hero  Glacier (ice)  (101, 191, 202)  from 184 places
+edit-air   Snow           (166, 183, 192)  from 15 places
+edit-air   Ground         (181, 192, 194)  from 5 places
+edit-air   Mud            (162, 179, 190)  from 54 places
+edit-air   Rock           (137, 185, 213)  from 19 places
+edit-air   Glacier (ice)  (96, 192, 203)  from 75 places
