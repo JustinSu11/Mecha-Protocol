@@ -156,7 +156,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		visit.seated = character
 	end
 	mech = Docks.piloted(player)
-	if mech and player:GetAttribute("Ready") == true then
+	if mech and visit.zone and player:GetAttribute("Ready") == true then
 		-- They walked past the first fight into an airlock. The way to the target would lead them out again.
 		show(player, nil, nil)
 		return true

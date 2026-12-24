@@ -49,6 +49,13 @@ view.hasCrateFailed = true
 assert(string.find(Steps.prompt("Crate", view), "Shop"), "Nobody tells them where the Rustbox is")
 view.isPiloting = true
 
+-- A hangar with a yard has no airlocks to walk into.
+view.hasYard = true
+assert(Steps.prompt("Airlock", view) == "Drive into the yard for a real match")
+view.input = "Touch"
+assert(Steps.prompt("Airlock", view) == "Drive into the yard")
+view.input, view.hasYard = "Keys", nil
+
 -- The marker: on its spot, or at the edge on the side to turn to.
 local function marker(x: number, y: number, depth: number): string
 	local left, top = Steps.markerAt(x, y, depth, 1000, 600, {})

@@ -1,6 +1,7 @@
 --!strict
 -- The squads of bots. During the break they come out of free docks and walk to free airlocks, like players do. Those
--- that the match has room for ride up with everyone else.
+-- that the match has room for ride up with everyone else. In a hangar with a yard, the "airlocks" are the places in the
+-- yard where bots wait, and players don't need them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
@@ -18,6 +19,7 @@ local Fights = require(script.Parent.Fights)
 local Leaving = require(script.Parent.Leaving)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
+local Practice = require(script.Parent.Practice)
 
 local BotSquads = {}
 
@@ -103,10 +105,13 @@ local function isInLane(airlock: Model, mech: Model): boolean
 	return math.abs(at.X) < platform.Size.X / 2 + LANE_MARGIN and at.Z < BotPlan.outside(platform.Size.Z) + LANE_MARGIN
 end
 
--- The players' mechs that drive toward an airlock right now.
+-- The players' mechs that drive toward an airlock right now. Nobody drives to a place in the yard to get ready.
 local function visitors(airlock: Model, hangar: Hangar): { Model }
 	local platform = platformOf(airlock)
 	local found: { Model } = {}
+	if ArenaLaunch.isInYard(airlock) then
+		return found
+	end
 	for _, mech in hangar.piloted do
 		local root = mech.PrimaryPart
 		if root then
@@ -118,6 +123,50 @@ local function visitors(airlock: Model, hangar: Hangar): { Model }
 		end
 	end
 	return found
+end
+
+-- Whether a player's mech stands where a bot would wait in the yard.
+local function isOccupied(airlock: Model, hangar: Hangar): boolean
+	if not ArenaLaunch.isInYard(airlock) then
+		return false
+	end
+	local platform = platformOf(airlock)
+	for _, mech in hangar.piloted do
+		local at = platform.CFrame:PointToObjectSpace(mech:GetPivot().Position)
+		local reach = platform.Size.X / 2 + MechSize.beyond(mech)
+		if math.abs(at.X) < reach and math.abs(at.Z) < reach then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether a bot is where it goes up from: in its airlock, or anywhere in the yard.
+local function isThere(airlock: Model, mech: Model): boolean
+	if ArenaLaunch.isInYard(airlock) then
+		return Practice.isInYard(mech:GetPivot().Position)
+	end
+	return ArenaLaunch.isAboard(airlock, mech)
+end
+
+-- Where a mech goes first on its way to its place in an airlock.
+local function wayTo(airlock: Model, mech: Model, lane: number, hangar: Hangar): { Vector3 }
+	-- Some docks stand beside their airlock, and a mech that comes in at a slant gets stuck on the door.
+	local via = { outside(airlock, lane, hangar) }
+	if ArenaLaunch.isInYard(airlock) and not isThere(airlock, mech) then
+		-- Straight out of the gate of its own dock before it turns, or it gets stuck in there.
+		local own, least = airlock, math.huge
+		for _, other in hangar.airlocks do
+			local distance = (platformOf(other).Position - mech:GetPivot().Position).Magnitude
+			if distance < least then
+				own, least = other, distance
+			end
+		end
+		if own ~= airlock then
+			table.insert(via, 1, outside(own, lane, hangar))
+		end
+	end
+	return via
 end
 
 -- Whether a mech in an airlock would run into one of its visitors in the door.
@@ -176,7 +225,7 @@ local function nearestAirlock(from: Vector3, hangar: Hangar): Model?
 		end
 		local distance, isAtHome = (platformOf(airlock).Position - from).Magnitude, homes[airlock] == true
 		local isBetter = if isAtHome == bestAtHome then distance < least else bestAtHome
-		if isBetter and #visitors(airlock, hangar) == 0 then
+		if isBetter and #visitors(airlock, hangar) == 0 and not isOccupied(airlock, hangar) then
 			best, least, bestAtHome = airlock, distance, isAtHome
 		end
 	end
@@ -302,11 +351,39 @@ local function hasLeft(squad: Squad, airlock: Model): boolean
 	return true
 end
 
+-- In the yard, a squad on its way goes to another place once a player's mech stands on theirs. One that waits there already stays.
+local function makeWay(squad: Squad, hangar: Hangar)
+	if not isOccupied(squad.airlock, hangar) then
+		return
+	end
+	for _, member in squad.members do
+		local root = member.mech.PrimaryPart
+		if not member.leaveAt and root and root.Anchored then
+			return
+		end
+	end
+	local other = nearestAirlock(platformOf(squad.airlock).Position, hangar)
+	if not other then
+		return
+	end
+	squad.airlock = other
+	for lane, member in squad.members do
+		if not member.leaveAt then
+			local mech = member.mech
+			BotWalk.start(mech, spotIn(other, lane, hangar) * member.lift, wayTo(other, mech, lane, hangar))
+		end
+	end
+end
+
 -- Sends a squad to another airlock when a player comes for theirs, while there is still room to get out. If the two
 -- would meet in the door, the squad leaves the game before that, and another one comes out of the docks.
 local function makeRoom(hangar: Hangar)
 	for _, squad in table.clone(squads) do
 		local exit, old = squad.exit, squad.airlock
+		if ArenaLaunch.isInYard(old) then
+			makeWay(squad, hangar)
+			continue
+		end
 		if exit and hasLeft(squad, exit) then
 			squad.exit, exit = nil, nil
 		end
@@ -370,20 +447,19 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 		for lane, member in squad.members do
 			if member.leaveAt and now >= member.leaveAt then
 				member.leaveAt = nil
-				-- Some docks stand beside their airlock, and a mech that comes in at a slant gets stuck on the door.
-				local via = { outside(squad.airlock, lane, hangar) }
-				BotWalk.start(member.mech, spotIn(squad.airlock, lane, hangar) * member.lift, via)
+				local goal = spotIn(squad.airlock, lane, hangar) * member.lift
+				BotWalk.start(member.mech, goal, wayTo(squad.airlock, member.mech, lane, hangar))
 			end
 		end
 	end
 end
 
--- How many squads of bots have a mech in their airlock.
+-- How many squads of bots have a mech in their airlock, or out in the yard.
 function BotSquads.arrived(): number
 	local count = 0
 	for _, squad in squads do
 		for _, member in squad.members do
-			if ArenaLaunch.isAboard(squad.airlock, member.mech) then
+			if isThere(squad.airlock, member.mech) then
 				count += 1
 				break
 			end
@@ -393,7 +469,7 @@ function BotSquads.arrived(): number
 end
 
 -- The doors are shutting. Returns `count` squads that stand ready in their airlocks, and the others leave.
--- Bots that are still on their way are put in their airlock.
+-- Bots that are still on their way are put in their airlock. In the yard, only those that aren't out there yet.
 function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mechs: { Model } } }
 	while #squads > count do
 		disband(squads[#squads])
@@ -408,7 +484,7 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 		for lane, member in squad.members do
 			local mech = member.mech
 			BotWalk.stop(mech)
-			if not ArenaLaunch.isAboard(squad.airlock, mech) then
+			if not isThere(squad.airlock, mech) then
 				mech:PivotTo(spotIn(squad.airlock, lane, hangar) * member.lift)
 			end
 			mech:SetAttribute("InMatch", true)

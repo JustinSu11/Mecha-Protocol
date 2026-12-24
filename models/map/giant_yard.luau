@@ -9,6 +9,7 @@
 -- replaces only what it made.
 --
 -- What the code reads:
+-- - HangarRing.StageRadius: how far the stage reaches, so no mech sinks into the ground on it.
 -- - HangarRing.YardRadius and HangarRing.YardHeight: weapons work this far from the middle and this high, and hurt no player.
 -- - SoloYard.HangarMiddle: the middle of the yard, on its floor.
 -- - HangarRing.YardTargets: an unseen box for each target mech. The mech stands on the floor below its middle and looks the same
@@ -242,6 +243,7 @@ return function(yard)
 
 	ring:SetAttribute("YardRadius", Plan.ARENA)
 	ring:SetAttribute("YardHeight", Plan.YARD_HEIGHT)
+	ring:SetAttribute("StageRadius", Plan.STAGE)
 	yard:SetAttribute("HangarMiddle", middle.Position)
 	return `Yard: {#made:GetChildren()} parts`
 end

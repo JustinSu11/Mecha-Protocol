@@ -131,6 +131,10 @@ function Rotation.prepareBreak(yard: Model)
 	assert(#locks == yard:GetAttribute("Airlocks"), "Missing airlock")
 	local windows: { BasePart } = {}
 	for _, lock in locks do
+		-- A place in the hangar's yard has no window.
+		if lock:IsA("Model") and Launch.isInYard(lock) then
+			continue
+		end
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
 			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,

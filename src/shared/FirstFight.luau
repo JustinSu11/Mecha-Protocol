@@ -22,6 +22,8 @@ export type View = {
 	isRepairing: boolean,
 	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
 	hasCrateFailed: boolean,
+	-- Whether the hangar has a yard in place of airlocks.
+	hasYard: boolean?,
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -94,6 +96,8 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
 			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
+	elseif view.hasYard then
+		return if isTouch then "Drive into the yard" else "Drive into the yard for a real match"
 	end
 	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end

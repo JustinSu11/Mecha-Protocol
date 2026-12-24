@@ -39,6 +39,7 @@ end
 -- What the code reads. Weapons work as high as a mech can get here, also on top of the stage.
 assert((yard:GetAttribute("HangarMiddle") - Vector3.new(0, 0, 7500)).Magnitude < 0.01, "The middle is somewhere else")
 assert(ring:GetAttribute("YardRadius") == EDGE, "The yard has another size")
+assert(ring:GetAttribute("StageRadius") == 330, "Hatches would open on the stage")
 assert(ring:GetAttribute("YardHeight") == 1600, "Weapons stop at another height")
 assert(yard:GetAttribute("Airlocks") == nil or yard:GetAttribute("Airlocks") == BAYS, "Another number of bays")
 assert(yard:GetAttribute("LiftDepth") > MECH, "The biggest mech doesn't sink far enough")

@@ -61,6 +61,11 @@ local function placeAt(position: Vector3): string?
 	return nil
 end
 
+-- Whether a point is in the hangar's yard.
+function Practice.isInYard(position: Vector3): boolean
+	return placeAt(position) == MechHealth.YARD
+end
+
 -- Arms a mech that came into a practice arena or the yard, or disarms and restores one that left.
 local function move(mech: Model, inside: string?)
 	mech:SetAttribute("Practice", inside)
