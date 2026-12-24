@@ -1,6 +1,7 @@
 -- Opening the parts window doesn't freeze the game, however many parts the player owns: the 3D pictures are built a few
--- each frame, the ones in view first, and no more of them once the window closes or shows something else.
--- The real InventoryScreen runs here against stand-ins for Roblox.
+-- each frame, and no more of them once the window closes or shows something else. Only the cards in view and one screen
+-- further get theirs. On 2026-12-24, with all 536 kinds of part on the way at once, cards in view stayed empty for 20
+-- seconds. The real InventoryScreen and CardPictures run here against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -72,6 +73,9 @@ local PartCard = {
 			setCount = function() end,
 			pick = function() end,
 			resize = function() end,
+			isBuilt = function()
+				return isBuilt[id] == true
+			end,
 			draw = function()
 				if not isBuilt[id] then
 					isBuilt[id] = true
@@ -179,58 +183,64 @@ local replicated = thing({
 		})
 	end,
 })
-local InventoryScreen = luau.load(luau.compile(fs.readFile("src/client/InventoryScreen.luau")), {
-	debugName = "InventoryScreen",
-	environment = setmetatable({
-		game = {
-			GetService = function(_, service)
-				if service == "ReplicatedStorage" then
-					return replicated
-				end
-				return thing({
-					Heartbeat = {
-						Wait = function()
-							table.insert(waiting, coroutine.running())
-							coroutine.yield()
-						end,
-					},
-				})
-			end,
-		},
-		script = {
-			Parent = {
-				WaitForChild = function(_, name)
-					return name
-				end,
-			},
-		},
-		require = function(name: string): any
-			if string.sub(name, 1, 7) == "shared:" then
-				return (require :: any)(`../src/shared/{string.sub(name, 8)}`)
+local environment: any
+local function load(name: string): any
+	return luau.load(
+		luau.compile(fs.readFile(`src/client/{name}.luau`)),
+		{ debugName = name, environment = environment }
+	)()
+end
+environment = setmetatable({
+	game = {
+		GetService = function(_, service)
+			if service == "ReplicatedStorage" then
+				return replicated
 			end
-			modules[name] = modules[name] or thing()
-			return modules[name]
+			return thing({
+				Heartbeat = {
+					Wait = function()
+						table.insert(waiting, coroutine.running())
+						coroutine.yield()
+					end,
+				},
+			})
 		end,
-		Instance = {
-			new = function()
-				return thing()
+	},
+	script = {
+		Parent = {
+			WaitForChild = function(_, name)
+				return name
 			end,
 		},
-		Enum = roblox.Enum,
-		UDim = roblox.UDim,
-		UDim2 = roblox.UDim2,
-		Vector2 = roblox.Vector2,
-		Color3 = roblox.Color3,
-		task = {
-			wait = function()
-				coroutine.yield()
-			end,
-			spawn = function(run, ...)
-				assert(coroutine.resume(coroutine.create(run), ...))
-			end,
-		},
-	}, { __index = getfenv() }),
-})()
+	},
+	require = function(name: string): any
+		if string.sub(name, 1, 7) == "shared:" then
+			return (require :: any)(`../src/shared/{string.sub(name, 8)}`)
+		end
+		modules[name] = modules[name] or thing()
+		return modules[name]
+	end,
+	Instance = {
+		new = function()
+			return thing()
+		end,
+	},
+	Enum = roblox.Enum,
+	UDim = roblox.UDim,
+	UDim2 = roblox.UDim2,
+	Vector2 = roblox.Vector2,
+	Color3 = roblox.Color3,
+	task = {
+		wait = function()
+			coroutine.yield()
+		end,
+		spawn = function(run, ...)
+			assert(coroutine.resume(coroutine.create(run), ...))
+		end,
+	},
+}, { __index = getfenv() })
+modules.CardPictures = load("CardPictures")
+local InventoryScreen = load("InventoryScreen")
 assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
 
 -- Runs one frame and says how many pictures it built.
@@ -239,28 +249,54 @@ local function step(): number
 	frame()
 	return #built - before
 end
+-- Runs until nothing more gets built.
 local function finish()
-	while #waiting > 0 do
-		assert(step() <= FEW, "too many pictures are built in one frame")
+	local count = step()
+	while count > 0 do
+		assert(count <= FEW, "too many pictures are built in one frame")
+		count = step()
 	end
 end
 
--- The player has scrolled down, and the cards there are the first to get their pictures.
 local layout = InventoryLayout.of(SIZE.X, SIZE.Y, true)
+local line = layout.card.h + layout.gap
+-- How many cards a player can see at once, also the ones that are cut off at the top and the bottom.
+local screenful = (math.ceil(SIZE.Y / line) + 1) * layout.columns
+local function scrollTo(lines: number)
+	shelf.CanvasPosition = roblox.Vector2.new(0, lines * line)
+end
+local function checkInView(lines: number, what: string)
+	for _, card in cards do
+		local order = card.button.LayoutOrder
+		if card.button.Visible and order > lines * layout.columns and order <= lines * layout.columns + screenful then
+			assert(card.isBuilt(), `card {order} in view stays empty {what}`)
+		end
+	end
+end
+
 toggle.fire("Activated")
 assert(#built > 0 and #built <= FEW, `opening the window builds {#built} pictures at once`)
-shelf.CanvasPosition = roblox.Vector2.new(0, 20 * (layout.card.h + layout.gap))
+finish()
+checkInView(0, "after opening")
+-- Those a player can't see yet don't hold up the ones in view.
+assert(#built <= 2 * screenful, `{#built} pictures are on the way for {screenful} cards in view`)
+
+-- The player scrolls down, past cards that have no picture yet.
+scrollTo(20)
 local before = #built
 assert(step() <= FEW, "too many pictures are built in one frame")
 for at = before + 1, #built do
 	local order = cards[built[at]].button.LayoutOrder
 	assert(
-		order > 20 * layout.columns and order <= 23 * layout.columns,
+		order > 20 * layout.columns and order <= 20 * layout.columns + screenful,
 		`card {order} is built before the ones in view`
 	)
 end
+finish()
+checkInView(20, "after scrolling")
 
 -- Closing the window stops it.
+scrollTo(30)
 backs()
 for _ = 1, 5 do
 	assert(step() == 0, "a closed window goes on building pictures")
@@ -269,27 +305,37 @@ end
 toggle.fire("Activated")
 tabs.Fuse.fire("Activated")
 step()
+scrollTo(40)
 assert(step() == 0, "the fusing page goes on building the list's pictures")
 
--- A filter halfway: only the kind that is asked for is built, and all of it.
+-- Only the kind that is asked for is built.
 tabs.Parts.fire("Activated")
 local kind = "Weapon"
 assert(pickKind, "there is no filter")(kind)
+scrollTo(0)
 local from = #built
 finish()
+checkInView(0, "after picking a kind")
 for at = from + 1, #built do
 	assert(Parts.list[built[at]].kind == kind, `{built[at]} is built though the list doesn't show it`)
 end
-for id, part in Parts.list do
-	assert(part.kind ~= kind or isBuilt[id], `{id} never gets its picture`)
-end
 
--- And with every kind out again, every card gets its picture in the end.
+-- And with every kind out again, whoever scrolls through the whole list sees every picture.
 assert(pickKind)(nil)
-finish()
+for lines = 0, math.ceil(all / layout.columns) do
+	scrollTo(lines)
+	finish()
+	checkInView(lines, `at line {lines}`)
+end
 for id in cards do
 	assert(isBuilt[id], `{id} never gets its picture`)
 end
 assert(#built > 500, `only {#built} of {all} parts are listed`)
+
+-- The builder's list has the same cards, so it builds them the same way.
+assert(
+	string.find(fs.readFile("src/client/BuilderUi.luau"), "CardPictures.create(cardList", 1, true),
+	"the builder's list builds its pictures in another way"
+)
 
 print("The parts window draws its cards a few at a time")
