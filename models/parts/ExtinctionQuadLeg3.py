@@ -26,7 +26,7 @@ MESHES = meshes()
 SHADES = shades([(0.22, 0.02, 0.0), (0.6, 0.09, 0.0), (0.95, 0.3, 0.0), (1.0, 0.55, 0.05), (1.0, 0.85, 0.35)], GLOW, 0.5)
 
 
-def slab_(p, a, b, out, wide, thick=1.6, ch="Primary", plate=True, crack=1, strap=False, back=False):
+def slab_(p, a, b, out, wide, thick=1.6, ch="Primary", plate=True, crack=1, strap=False, back=False, second=False, seam=False):
     """A crooked burnt slab from a to b that looks `out`: a glowing underside that shows as a hot rim around it, broken edges,
     an ash plate riveted on, a crack with fire in it and two copper claws that hold it."""
     a, b, out = V(a), V(b), V(out).normalized()
@@ -74,10 +74,21 @@ def slab_(p, a, b, out, wide, thick=1.6, ch="Primary", plate=True, crack=1, stra
         p.far.loft("Secondary", FLAT, rings)
         for u, x in ((0.22, -0.4), (0.52, -0.34), (0.34, -0.02)):
             rivet_(p, top(u, x, 0.48), out, 0.4, "Detail")
-    for u in (0.24, 0.62):  # old bolts along both flanks
-        for x in (-0.82, 0.82):
+    if second:  # a smaller ash plate on the other half
+        rings = []
+        for u, x0, x1 in ((0.34, 0.48, 0.8), (0.46, 0.4, 0.94), (0.8, 0.46, 0.82)):
+            pts = [top(u, x0, 0.42), top(u, (x0 + x1) / 2, 0.52), top(u, x1, 0.42)]
+            rings.append([tuple(q) for q in pts] + [tuple(q - out * 0.75) for q in reversed(pts)])
+        p.far.loft("Secondary", FLAT, rings)
+        rivet_(p, top(0.56, 0.66, 0.48), out, 0.42, "Detail")
+    for u in (0.24,) if second else (0.24, 0.62):  # old bolts along both flanks
+        for x in (-0.82,) if second else (-0.82, 0.82):
             rivet_(p, top(u, x, 0.02), out + side * x, 0.32, "Detail")
+    if seam:  # fire in a crack down the middle
+        pipe(p.far, "Glow", [top(u, x, 0.04) for u, x in ((0.08, 0.1), (0.5, -0.2), (0.94, 0.08))], 0.24, 3, 1)
     if crack:
+        if second and crack > 0:  # it runs between the two plates
+            crack = 0.45
         pts = [top(u, x * crack, 0.04) for u, x in ((0.04, 0.3), (0.3, 0.44), (0.44, 0.2), (0.66, 0.4), (0.8, 0.05), (0.97, 0.12))]
         pipe(p.far, "Glow", pts[::2] + pts[-1:], 0.24, 3, 1)
     if strap:
@@ -167,7 +178,7 @@ def thigh(p):
     # Three slabs over each other on top, each one crooked in its own way.
     for i, (t0, t1, h0, h1, y, wide, turn) in enumerate(((2.6, 8.8, 3.0, 4.3, -0.5, 3.6, -0.18), (7.8, 13.6, 4.2, 5.0, 0.8, 4.0, 0.22), (12.8, 18.2, 4.2, 3.0, -0.4, 3.4, -0.12))):
         out = RISE + Yv * turn
-        slab_(p, up(t0, h0 - 0.4, y), up(t1, h1 - 0.4, y - turn * 3), out, wide, 1.5, plate=True, crack=1 if i != 1 else -1)
+        slab_(p, up(t0, h0 - 0.4, y), up(t1, h1 - 0.4, y - turn * 3), out, wide, 1.5, plate=True, crack=1 if i != 1 else -1, second=True)
         rod(p, "Hardware", up((t0 + t1) / 2, 1.0), up((t0 + t1) / 2, (h0 + h1) / 2 - 0.3, y), 0.7)
     for s in (-1, 1):
         plates(p, up(4.0 + s, -0.6, s * 4.7), up(13.4 + s, 0.6, s * 5.0), Yv * s + RISE * 0.12, 2.75, 1.1)
@@ -182,6 +193,8 @@ def shin(p):
     core(p, lamp, [(1.6, 1.6), (3.3, 2.8), (3.4, 2.8), (2.8, 2.4), (1.8, 1.7)], FRONT, 0.02, 0.99, 13, 7, 8)
     cage(p, lamp, [(1.6, 1.6), (3.5, 3.0), (3.6, 3.0), (3.0, 2.6), (1.8, 1.7)], FRONT, (0.22, 0.52, 0.8))
     bar(p, KNEE, on(-6.6, 1.8), 1.0)  # the top slab stands on the knee
+    end, d = on(-6.6, 1.8), (KNEE - on(-6.6, 1.8)).normalized()
+    spun(p.far, "Accent", end + d * 0.3, end + d * 2.1, [(0, 1.62), (1, 1.62)], 6)  # inside the close up collar; both pipes sit on it
     bar(p, on(-6.6, 1.8), on(-3.0, 2.8), 0.7)
     # The front: six big crooked slabs.
     data = ((-10.8, 8.3, 0.2, 5.4, 3.7, 0.0, 0.6), (-1.3, 7.8, 3.1, 4.8, 2.5, 0.5, -0.7), (-0.6, 7.0, -3.1, 5.5, 2.5, -0.55, 0.6),
@@ -205,7 +218,7 @@ def foot(p):
     point(p, "Primary", "Secondary", "Accent")
     d = (V((14.9, 0, -21.5)) - ANKLE).normalized()
     for s in (-1, 1):  # a shard of crust on each side of the ankle
-        slab_(p, ANKLE + Yv * s * 3.4 - d * 1.6, ANKLE + Yv * s * 3.0 + d * 4.6, Yv * s, 1.5, 0.7, plate=False, crack=0)
+        slab_(p, ANKLE + Yv * s * 3.4 - d * 1.6, ANKLE + Yv * s * 3.0 + d * 4.6, Yv * s, 1.5, 0.7, plate=False, crack=0, seam=True)
 
 
 def build():

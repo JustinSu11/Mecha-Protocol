@@ -6,13 +6,13 @@ x is out, y is sideways across the leg's side view, z is up. Joints: hip (-15,0,
 tip (14,0,-20). The long wings come from GodSpiderLeg."""
 
 from kit.remake import *  # noqa: F403
-from parts.GodSpiderLeg import SHINE, wing
-from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, bolt, collar, cuff, drum,
-    lathe, line, make, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
+from parts.GodSpiderLeg import SHINE, bolt, god, lathe, wing
+from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, collar, cuff, drum,
+    line, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
 
 GRADE = "God"
 PAINTS = dict(
-    Primary="#ece7e3",  # pearl
+    Primary="#f8efe0",  # warm pearl
     Secondary="#a9b4c6",  # the blue shade of pearl
     Gold="#d28a6c",  # rose gold
     Hardware="#17191c",
@@ -21,6 +21,7 @@ PAINTS = dict(
 )
 GLOW = "#0a84ff"
 PLAIN = 9000
+SHINE = dict(SHINE, Primary=(0.2, 0.34))
 
 BLADE = line([(0.2, 10.4), (3.4, 6.6), (6.0, 2.4), (8.4, -2.4), (10.4, -7.0), (11.6, -10.2)], 8)
 SIZES = [(1.6, 2.0), (2.2, 3.0), (2.4, 3.2), (2.2, 3.0), (1.8, 2.3), (1.5, 1.4)]
@@ -56,18 +57,16 @@ def feather(q, t, root, tip, wide, y, s, thick=0.3, rim_to=None):
         q.loft(ch, FLAT, rings)
 
     loft("Primary", ((0.0, -0.4, 0.4), (0.3, -1.0, 0.9), (0.68, -0.85, 0.95), (1.0, -0.04, 0.04)), -thick, thick)
-    loft("Secondary", ((0.02, -0.34, 0.5), (0.26, -0.7, 0.68), (0.5, -0.5, 0.56), (0.66, -0.06, 0.06)), thick - 0.1, thick + 0.34)
+    loft("Gold", ((0.02, -0.4, 0.5), (0.28, -0.74, 0.7), (0.62, -0.62, 0.66), (0.86, -0.05, 0.05)), thick - 0.1, thick + 0.34)
     loft("Gold", ((0.1, -0.3, 0.3), (0.34, -0.5, 0.5), (0.7, -0.4, 0.4), (0.88, -0.05, 0.05)), -thick + 0.1, -thick - 0.3)
-    # the blue light that shines out from between the two layers
-    pipe(t if rim_to else q, "Glow", [at(u, 0.34, thick + 0.06) for u in (0.12, 0.34, 0.56)], lambda u: 0.34 - 0.12 * u, 4, 1)
-    for h, to in ((thick + 0.42, q), (-thick - 0.36, t)):
+    for h, to in ((thick + 0.42, t), (-thick - 0.36, t)):
         pipe(to, "Gold", [at(u, 0.0, h) for u in (0.04, 0.44, 0.84)], lambda u: 0.27 - 0.17 * u, 3, 1)
     for x in (-1, 1):
         pipe((q if x > 0 and not rim_to else t), "Gold", [at(0.02, x * 0.4), at(0.3, x * (0.96 if x < 0 else 0.86)), at(0.68, x * (0.82 if x < 0 else 0.92)), at(0.98, x * 0.08)] if x > 0 else [at(0.02, -0.4), at(0.3, -0.96), at(0.68, -0.82)], lambda u: 0.24 - 0.12 * u, 3, 1)
     bolt(t, at(0.14, 0.0, thick + 0.55), SIDE * s, 0.26, "Gold")
-    for u in (0.55, 0.74):  # barbs, close up only
+    for u in (0.46, 0.62):  # barbs on the rose panel, close up only
         for x in (-1, 1):
-            beam(t, "Secondary", at(u - 0.05, 0.0, thick + 0.12), at(u + 0.1, x * 0.62, thick + 0.12), 0.16, 0.14, 0.04)
+            beam(t, "Primary", at(u - 0.02, 0.0, thick + 0.34), at(u + 0.06, x * 0.36, thick + 0.34), 0.13, 0.12, 0.04)
 
 
 def wings(q, t):
@@ -109,12 +108,12 @@ def bells(q, t):
     for s in (1, -1):
         e = KNEE + SIDE * s * 4.3
         out = SIDE * s
-        lathe(q, "Gold", e, e + out * 1.35, [(0, 1.0), (0.45, 1.25), (0.82, 1.9), (1, 2.5)], 10)
+        lathe(q, "Gold", e, e + out * 1.35, [(0, 1.0), (0.45, 1.25), (0.82, 1.9), (1, 2.5)], 24)
         lathe(q, "Glow", e + out * 1.2, e + out * 1.5, [(0, 1.95), (1, 1.6)], 10)
         for i in range(3):  # bars across the mouth
             a = math.pi * i / 3 + 0.3
             w = V(math.cos(a), 0, math.sin(a)) * 2.2
-            rod(q, "Gold", e + out * 1.55 - w, e + out * 1.55 + w, 0.24, 4)
+            rod(q, "Gold", e + out * 1.55 - w, e + out * 1.55 + w, 0.24, 8)
         lathe(q, "Primary", e + out * 1.4, e + out * 1.7, [(0, 0.75), (1, 0.4)], 8)
         for i in range(8):
             a = TAU * (i + 0.5) / 8
@@ -183,8 +182,8 @@ def foot(q, t):
         for i in range(3):
             a = math.pi * i / 3
             w = V(math.cos(a), 0, math.sin(a)) * 1.75
-            rod(q, "Gold", e + SIDE * s * 1.08 - w, e + SIDE * s * 1.08 + w, 0.22, 4)
+            rod(q, "Gold", e + SIDE * s * 1.08 - w, e + SIDE * s * 1.08 + w, 0.22, 8)
 
 
 def build():
-    return make("GodSpiderLeg2", PAINTS, SHINE, thigh, shin, foot, clean=True)
+    return god("GodSpiderLeg2", PAINTS, SHINE, thigh, shin, foot)

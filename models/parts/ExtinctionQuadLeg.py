@@ -504,14 +504,22 @@ def shin(p):
         lengths = [0.0]
         for a_, b_ in zip(path, path[1:]):
             lengths.append(lengths[-1] + (b_ - a_).length)
-        gone, held = 0.9, 0
-        while gone < lengths[-1] - 2.0:  # a bronze band every few studs
-            i = next(k for k in range(1, len(path)) if lengths[k] >= gone) - 1
-            dd = (path[i + 1] - path[i]).normalized()
-            q = path[i] + dd * (gone - lengths[i])
-            thick = r(gone / lengths[-1])
-            spun(p.far, "Accent", q - dd * 0.4, q + dd * 0.4, [(0, thick * 1.22), (1, thick * 1.22)], 6)
+        def spot(x, lengths=lengths, path=path):  # the point of the tusk x studs from its root
+            i = next((k for k in range(1, len(path)) if lengths[k] >= x), len(path) - 1) - 1
+            return path[i] + (path[i + 1] - path[i]).normalized() * (x - lengths[i])
+
+        def sleeve(ch, xs, lift, sides, lengths=lengths, r=r):  # lies round the tusk and bends with it
+            thick = [(r(min(x / lengths[-1], 1)) + lift) / math.cos(math.pi / sides) for x in xs]
+            taper(p.far, ch, [spot(x) for x in xs], thick, sides)
+
+        long = lengths[-1]
+        horned = long - 3.8  # from here to the tip the tusk is dark horn
+        gone = 0.9
+        while gone < horned - 1.6:  # a bronze band every few studs
+            sleeve("Accent", (gone - 0.4, gone, gone + 0.4), 0.22, 6)
             gone += 3.0
+        sleeve("Accent", (horned - 0.45, horned, horned + 0.45), 0.34, 6)
+        sleeve("Secondary", (horned, horned + 1.3, horned + 2.6, long + 0.15), 0.14, 7)
         for t in (0.36, 0.62):  # two struts hold it to the ice
             i = int(t * (len(path) - 1))
             q = path[i]

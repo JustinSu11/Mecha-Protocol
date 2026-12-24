@@ -18,7 +18,7 @@ PAINTS = dict(
     Glow="#ffd21e",
 )
 GLOW = "#ffd21e"
-PLAIN = 10300
+PLAIN = 10500
 MESHES = meshes()
 
 
@@ -62,7 +62,7 @@ def stave(p, a, b, out, w, deep, tip=1.0, channel="Primary"):
             stud(p, a.lerp(b, 0.5) + (end - a.lerp(b, 0.5)) * 0.55 + side * w * x + out * deep * 0.95, out, 0.24, "Accent")
 
 
-def band(p, at, rx, ry, high, ch="Accent", sides=16, studs=8):
+def band(p, at, rx, ry, high, ch="Accent", sides=14, studs=8):
     """A gold hoop around the staves, with bolts."""
     at = V(at)
 
@@ -70,8 +70,8 @@ def band(p, at, rx, ry, high, ch="Accent", sides=16, studs=8):
         a = TAU * i / sides
         return tuple(at + Xv * math.cos(a) * (rx + g) + Yv * math.sin(a) * (ry + g) + Zv * z)
 
-    rings = [[pt(i, g, z) for g, z in ((-0.45, -high / 2), (0, -high / 2), (0.18, 0), (0, high / 2), (-0.45, high / 2))] for i in range(sides + 1)]
-    p.far.loft(ch, FLAT, rings, caps=False) if False else p.far.loft(ch, FLAT, rings)
+    rings = [[pt(i, g, z) for g, z in ((-0.45, -high / 2), (0.08, -high / 2), (0.08, high / 2), (-0.45, high / 2))] for i in range(sides + 1)]
+    p.far.loft(ch, FLAT, rings)
     for i in range(studs):
         a = TAU * (i + 0.5) / studs
         out = V((math.cos(a) / rx, math.sin(a) / ry, 0)).normalized()
@@ -142,7 +142,7 @@ def volute(p, x, y, z, r, turn):
         a = turn * t * TAU * 1.9 + math.pi / 2
         rr = r * (0.95 - 0.75 * t)
         pts.append(V((x + math.cos(a) * rr, y + 0.66 + t * 0.2, z + math.sin(a) * rr)))
-    pipe(p.far, "Accent", pts[::2] + [pts[-1]], 0.22, 3, 1)
+    pipe(p.far, "Accent", pts, 0.24, 3, 1)
     pipe(p.trim, "Accent", pts, 0.26, 8, 2)
     gem(p, (x, y + 0.75, z), (0, 1, 0), r * 0.22)
 
@@ -159,7 +159,7 @@ def scales(p, at):
     for s in (-1, 1):
         x = at.x + s * 1.2
         for d in (-0.55, 0.55):
-            pipe(p.trim, "Primary", [(x, y, at.z + 1.0), (x + d, y, at.z - 0.2)], 0.15, 6, 1)
+            pipe(p.far, "Primary", [(x, y, at.z + 1.0), (x + d, y, at.z - 0.2)], 0.17, 4, 1)
         pipe(p.far, "Primary", [(x - 0.66, y, at.z - 0.15), (x, y, at.z - 0.62), (x + 0.66, y, at.z - 0.15)], 0.2, 3, 1)
     gem(p, (at.x, y, at.z + 1.6), (0, 1, 0), 0.3)
     for i in range(12):
@@ -191,7 +191,7 @@ def shin(p):
         stave(p, b + o * 3.55, a + o * 3.25, o, 0.9, 0.95, 0.55)
     # The base: two gold tori with a bronze hollow between.
     for z, y, r, high, ch in ((-15.6, -1.0, 4.6, 1.2, "Accent"), (-16.75, -1.2, 4.35, 0.8, "Secondary"), (-18.0, -1.4, 5.1, 1.5, "Accent")):
-        band(p, (0, y, z), r, r * 0.95, high, ch, 16, 12 if ch == "Accent" else 6)
+        band(p, (0, y, z), r, r * 0.95, high, ch, 14, 12 if ch == "Accent" else 6)
     turned(p, "Hardware", (0, -1.3, -15.3), (0, -1.4, -18.4), [(0, 4.0), (1, 4.3)], 10, 30, p.main)
     # The ram and hoses behind the shaft.
     lug(p, (-2.2, -4.0, -3.6), (2.2, -4.0, -3.6), 0.75)

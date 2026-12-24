@@ -40,7 +40,7 @@ def oval(q, ch, hx, hy, z0, z1, bev=0.25, sides=16):
     def ring(less, z):
         return [(math.cos(TAU * i / sides) * (hx - less), CY + math.sin(TAU * i / sides) * (hy - less), z) for i in range(sides)]
 
-    q.loft(ch, FLAT, [ring(bev, z0), ring(0, z0 + bev), ring(0, z1 - bev), ring(bev, z1)])
+    q.loft(ch, FLAT, [ring(bev, z0), ring(0, z0 + bev), ring(0, z1 - bev), ring(bev, z1)] if bev else [ring(0, z0), ring(0, z1)])
 
 
 def post(q, ch, x, y, prof, sides=12, flute=0.0):
@@ -71,11 +71,11 @@ def drum(g):
     # the two stone plates, with gold rims
     for z0, z1 in ((-6.6, -5.55), (-1.0, 0.25)):
         oval(k, "Primary", 6.15, 4.95, z0, z1, 0.3)
-        oval(k, "Accent", 6.35, 5.12, (z0 + z1) / 2 - 0.18, (z0 + z1) / 2 + 0.18, 0.1)
+        oval(k, "Accent", 6.35, 5.12, (z0 + z1) / 2 - 0.18, (z0 + z1) / 2 + 0.18, 0)
     # dark faces inside the drum and under it, so that grenades and pillars stand out
-    oval(k, "Hardware", 5.75, 4.55, -1.3, -0.9, 0.08)
-    oval(k, "Hardware", 5.75, 4.55, -5.65, -5.38, 0.08)
-    oval(k, "Hardware", 4.9, 3.9, -6.72, -6.5, 0.08)
+    oval(k, "Hardware", 5.75, 4.55, -1.3, -0.9, 0)
+    oval(k, "Hardware", 5.75, 4.55, -5.65, -5.38, 0)
+    oval(k, "Hardware", 4.9, 3.9, -6.72, -6.5, 0)
     # the black core of the drum, with ribs between the grenades and one slit of fire
     post(k, "Hardware", 0, CY, [(-5.8, 2.15), (-0.95, 2.15)], 10)
     post(k, "Glow", 0, CY, [(-3.55, 2.27), (-3.15, 2.27)], 10)
@@ -114,6 +114,12 @@ def drum(g):
                 spun(k, "Accent", (x, y - 0.3, z), (x, y + 0.3, z), [(0, 0.7), (1, 0.7)], 6)
 
 
+def band(g, y0, y1, r, ri, ch="Accent", sides=8, turn=22.5):
+    """A ring round the barrel with square edges. It is cheap, so it can stay whole far away."""
+    rings = [[tuple(g.at(turn + 360 * i / sides, rr, y)) for i in range(sides)] for y, rr in ((y0, ri), (y0, r), (y1, r), (y1, ri))]
+    g.k.loft(ch, FLAT, [*rings, rings[0]], caps=False)
+
+
 def barrel(g):
     k, m, o = g.k, g.m, g.o
 
@@ -121,7 +127,7 @@ def barrel(g):
     g.ring(k, "Primary", 10.3, 13.3, 4.15, 2.6, c=0.45)
     g.ring(k, "Accent", 13.1, 13.95, 3.65, 2.4, c=0.18)
     g.ring(k, "Hardware", 9.5, 10.4, 3.85, 2.72, c=0.2)
-    g.ring(k, "Hardware", -9.0, 13.75, 2.65, 2.35, sides=12, c=0.05, turn=0)
+    band(g, -9.0, 13.75, 2.65, 2.35, "Hardware", 12, 0)
     g.lathe(k, "Hardware", [(3.0, 2.45), (3.5, 2.45)], 10)
     g.round_(g.at(0, 0, 3.4), g.at(0, 0, 8.0), 1.4)
     for i in range(8):
@@ -134,7 +140,7 @@ def barrel(g):
 
     # ---- the front barrel: a black tube inside eight stone columns, with one ring of fire
     g.lathe(k, "Hardware", [(2.2, 2.85), (9.6, 2.85)], 10)
-    g.ring(k, "Glow", 7.3, 7.75, 3.0, 2.8, sides=10, c=0.08, turn=0)
+    band(g, 7.3, 7.75, 3.0, 2.8, "Glow", 10, 0)
     for i in range(8):
         a = 45 * i + 22.5
         g.rod(k, "Primary", g.at(a, 3.05, 2.2), g.at(a, 3.05, 9.6), 0.68, 8)
@@ -148,7 +154,7 @@ def barrel(g):
     # ---- the saddle that carries the bearings
     g.ring(k, "Hardware", -1.9, 2.3, 3.9, 2.5, c=0.35)
     for y in (-1.8, 1.55):
-        g.ring(m, "Accent", y, y + 0.55, 4.1, 3.4, c=0.12)
+        band(g, y, y + 0.55, 4.1, 3.4)
     for s in (-1, 1):
         case_ = [(y, s * 3.6) for y in (-2.4, 2.4)]
         k.slab("Primary", face((s * 3.5, 0, 1.3), (0, 1, 0), (0, 0, 1), (s, 0, 0)), box(case_[0][0], -2.6, case_[1][0], 2.6, 0.7), 1.0, 0.15)
@@ -168,12 +174,12 @@ def barrel(g):
             g.bolt((s * 3.9, y, 3.55), (0, 0, 1), 0.3, "Accent")
 
     # ---- the rear barrel: stone plates on the slants, black louvers and hoses between, gold straps round it all
-    g.ring(k, "Hardware", -10.0, -1.8, 3.1, 2.5, sides=10, c=0.05, turn=0)
+    band(g, -10.0, -1.8, 3.1, 2.5, "Hardware", 10, 0)
     for y0, y1 in ((-9.6, -6.0), (-5.6, -2.0)):
         mid = (y0 + y1) / 2
         g.ring(k, "Hardware", y0, y1, 3.3, 2.9, c=0.2)
-        g.ring(m, "Accent", y0 + 0.3, y0 + 0.75, 3.72, 3.0, c=0.1)
-        g.ring(m, "Accent", y1 - 0.75, y1 - 0.3, 3.72, 3.0, c=0.1)
+        band(g, y0 + 0.3, y0 + 0.75, 3.72, 3.0)
+        band(g, y1 - 0.75, y1 - 0.3, 3.72, 3.0)
         for a in (45, 135, 225, 315):
             f = g.face(a, 3.15, mid)
             k.slab("Primary", f, box(-1.15, -1.8, 1.15, 1.8, 0.35), 0.45, 0.1)
@@ -188,9 +194,9 @@ def barrel(g):
 
     # ---- the back: a breech with a ring of fire and a wheel lock
     g.ring(k, "Primary", -13.2, -10.0, 3.9, 1.4, c=0.45)
-    g.ring(m, "Accent", -11.85, -11.3, 4.1, 3.4, c=0.12)
-    g.ring(k, "Hardware", -13.65, -13.1, 3.2, 1.4, c=0.12)
-    g.ring(k, "Glow", -13.8, -13.55, 2.5, 1.75, sides=12, c=0.04, turn=0)
+    band(g, -11.85, -11.3, 4.1, 3.4)
+    band(g, -13.65, -13.1, 3.2, 1.4, "Hardware")
+    band(g, -13.8, -13.55, 2.5, 1.75, "Glow", 12, 0)
     g.lathe(k, "Accent", [(-14.0, 0.9), (-13.85, 1.4), (-13.1, 1.4)], 10)
     for i in range(4):
         a = 45 + 90 * i

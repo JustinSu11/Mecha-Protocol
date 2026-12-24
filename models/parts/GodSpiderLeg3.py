@@ -6,9 +6,9 @@ x is out, y is sideways across the leg's side view, z is up. Joints: hip (-15,0,
 tip (14,0,-20). The long wings come from GodSpiderLeg."""
 
 from kit.remake import *  # noqa: F403
-from parts.GodSpiderLeg import wing
-from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, bolt, collar, cuff, drum,
-    lathe, line, make, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
+from parts.GodSpiderLeg import bolt, god, lathe, wheel, wing
+from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, collar, cuff, drum,
+    line, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
 
 GRADE = "God"
 PAINTS = dict(
@@ -46,17 +46,17 @@ def leaf(q, t, pts, widths, ch, inlay, y=0.0, thick=0.5, veins=(0.3, 0.46, 0.62)
             rings.append([tuple(c + n * a * w + SIDE * (b * th + e)) for a, b, e in shape])
         q.loft(c_, FLAT, rings)
 
-    loft(ch, 0.0, 1.0, 8, [(1, 0, 0), (0.62, 1, 0), (0, 1.25, 0), (-0.62, 1, 0), (-1, 0, 0), (-0.62, -1, 0), (0, -1.25, 0), (0.62, -1, 0)])
+    loft(ch, 0.0, 1.0, 6, [(1, 0, 0), (0.62, 1, 0), (0, 1.25, 0), (-0.62, 1, 0), (-1, 0, 0), (-0.62, -1, 0), (0, -1.25, 0), (0.62, -1, 0)])
     for k in (1, -1):
-        pipe(q, "Gold", [sec(u)[0] + sec(u)[2] * k * sec(u)[3] for u in [i / 6 for i in range(7)]], lambda u: 0.36 - 0.22 * u, 4, 1)
+        pipe(q, "Gold", [sec(u)[0] + sec(u)[2] * k * sec(u)[3] for u in [i / 4 for i in range(5)]], lambda u: 0.36 - 0.22 * u, 4, 1)
     for s in (1, -1):
-        loft(inlay, 0.14, 0.82, 5, [(0.6, s * 0.7, 0), (0.34, s * 1.1, s * 0.34), (-0.34, s * 1.1, s * 0.34), (-0.6, s * 0.7, 0)][::s])
+        loft(inlay, 0.14, 0.82, 4, [(0.6, s * 0.7, 0), (0.34, s * 1.1, s * 0.34), (-0.34, s * 1.1, s * 0.34), (-0.6, s * 0.7, 0)][::s])
         high = lambda u: sec(u)[4] * 1.15 + 0.42
         pipe(q, "Glow" if slot else "Gold", [sec(u)[0] + SIDE * s * high(u) for u in (0.2, 0.36, 0.52, 0.68)], lambda u: 0.42 - 0.24 * u, 4, 1)
         for u in veins:
             c, d, n, w, th = sec(u)
             for k in (1, -1):
-                pipe(t, "Gold", [c + SIDE * s * (th * 1.2 + 0.36), sec(u + 0.08)[0] + n * k * w * 0.5 + SIDE * s * (th + 0.34), sec(u + 0.17)[0] + n * k * sec(u + 0.17)[3] * 0.93 + SIDE * s * th * 0.4], lambda v: 0.25 - 0.1 * v, 3, 1)
+                pipe(q if u == veins[1] else t, "Gold", [c + SIDE * s * (th * 1.2 + 0.36), sec(u + 0.08)[0] + n * k * w * 0.5 + SIDE * s * (th + 0.34), sec(u + 0.17)[0] + n * k * sec(u + 0.17)[3] * 0.93 + SIDE * s * th * 0.4], lambda v: (0.33 if u == veins[1] else 0.25) - 0.1 * v, 3, 1)
             bolt(t, c + SIDE * s * (th * 1.25 + 0.62), SIDE * s, 0.3, "Gold")
         for u in (0.12, 0.84):
             c, d, n, w, th = sec(u)
@@ -126,7 +126,7 @@ def blade(q, t):
     for tt in (0.17, 0.35, 0.53, 0.71, 0.89):
         rim(q, core, tt, 1.1, 0.34, "Gold")
     for u in (-0.84, 0.84):
-        pipe(q, "Detail", [core(0.03 + 0.93 * i / 9, u, 0.06)[0] for i in range(10)], 0.3, 3, 1)
+        pipe(q, "Detail", [core(0.03 + 0.93 * i / 6, u, 0.06)[0] for i in range(7)], 0.3, 3, 1)
     for i, tt in enumerate((0.05, 0.22, 0.4, 0.58, 0.77)):
         ch, inlay = ("Primary", "Secondary") if i % 2 == 0 else ("Secondary", "Primary")
         k = (0.9, 1.0, 0.95, 0.84, 0.72)[i]
@@ -145,8 +145,11 @@ def blade(q, t):
         q.loft(ch, FLAT, rings)
         for side in (0, 4):
             pipe(q, "Gold", [V(*r[side]) for r in rings], lambda u: 0.27 - 0.15 * u, 4, 1)
-        pipe(t, "Gold", [V(*r[2]) for r in rings], lambda u: 0.3 - 0.2 * u, 4, 1)
-        bolt(t, at(0.3)[0] + n * 0.95, n, 0.34, "Gold")
+        pipe(q, "Gold", [V(*r[2]) + n * 0.12 for r in rings], lambda u: 0.42 - 0.3 * u, 4, 1)
+        for side in (1, 3):  # a raised panel in the other color on each half
+            q.loft(inlay, FLAT, [[tuple(V(*r[side]).lerp(V(*r[2 * side - 2 if side == 1 else 4]), a) + n * h)
+                for a, h in ((-0.45, -0.1), (-0.3, 0.3), (0.35, 0.3), (0.5, -0.1))] for r in rings[1:4]])
+        bolt(q, V(*rings[1][2]) + n * 0.45, n, 0.46, "Gold")
         for s in (1, -1):
             a = sized(SIZES, tt)[0]
             base = BLADE(tt + 0.02)[0] + SIDE * s * (a * 0.72 + 0.3) + n * b * 0.1
@@ -161,7 +164,7 @@ def blade(q, t):
             q.loft(inlay, FLAT, rings)
             pipe(t, "Gold", [f(u)[0] + SIDE * s * (0.36 - 0.18 * u) for u in (0.05, 0.45, 0.9)], lambda u: 0.24 - 0.14 * u, 3, 1)
             bolt(t, f(0.14)[0] + SIDE * s * 0.45, SIDE * s, 0.28, "Gold")
-            rod(q, "Hardware", BLADE(tt + 0.08)[0], f(0.45)[0], 0.34, 5)
+            rod(t, "Hardware", BLADE(tt + 0.08)[0], f(0.45)[0], 0.34, 5)
 
 
 def shin(q, t):
@@ -185,7 +188,7 @@ def thigh(q, t):
     for tt in (0.2, 0.5, 0.8):
         rim(q, core, tt, 1.1, 0.34, "Gold")
     for u in (-0.85, 0.85):
-        pipe(q, "Detail", [core(0.05 + 0.9 * i / 6, u, 0.06)[0] for i in range(7)], 0.3, 3, 1)
+        pipe(t, "Detail", [core(0.05 + 0.9 * i / 6, u, 0.06)[0] for i in range(7)], 0.3, 3, 1)
     # three broad petals over the hip, each over the next, with the light under them
     for i, (u, long) in enumerate(((11.6, 5.6), (8.4, 5.8), (5.2, 5.4))):
         pts = [HIP + WAY * u + RISE * 3.2, HIP + WAY * (u - long * 0.5) + RISE * 4.4, HIP + WAY * (u - long) + RISE * (4.4 + i * 0.5)]
@@ -197,7 +200,7 @@ def thigh(q, t):
             rings.append([tuple(p + SIDE * x * a - RISE * abs(x) * a * 0.62 + RISE * h * th) for x, h in ((-1, 0), (-0.55, 1), (0, 1.6), (0.55, 1), (1, 0), (0.55, -1), (-0.55, -1))])
         q.loft(ch, FLAT, rings)
         for side in (0, 2, 4):
-            pipe(q if side != 2 else t, "Gold", [V(*r[side]) for r in rings], lambda v: 0.3 - 0.2 * v, 4, 1)
+            pipe(q, "Gold", [V(*r[side]) for r in rings], lambda v: 0.3 - 0.2 * v, 3 if side != 2 else 4, 1)
         for s in (1, -1):  # a raised vane on each half
             q.loft(inlay, FLAT, [[tuple(V(*r[1 if s < 0 else 3]).lerp(V(*r[2]), a) + RISE * h) for a, h in ((-0.0, -0.1), (0.1, 0.36), (0.6, 0.3), (0.7, -0.1))][::s] for r in rings[1:4]])
             bolt(t, V(*rings[2][1 if s < 0 else 3]) + RISE * 0.35, RISE, 0.32, "Gold")
@@ -216,9 +219,8 @@ def thigh(q, t):
 def foot(q, t):
     point(q, t, "Primary", "Secondary", "Gold", "Gold")
     for s in (1, -1):
-        for ch, r0, r1, h in (("Gold", 2.15, 2.6, 0.22), ("Glow", 1.8, 2.15, 0.14)):
-            tube(q, ch, [(-h, r0), (-h, r1), (h, r1), (h, r0)], 12, Matrix.Translation(ANKLE + SIDE * s * 3.55))
+        wheel(q, ANKLE + SIDE * s * 3.55, 2.15, 2.6, 0.22, 1.8, 0.14)
 
 
 def build():
-    return make("GodSpiderLeg3", PAINTS, SHINE, thigh, shin, foot, clean=True)
+    return god("GodSpiderLeg3", PAINTS, SHINE, thigh, shin, foot, covered=True)

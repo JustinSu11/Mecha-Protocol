@@ -72,6 +72,17 @@ class Blade:
                                  self.at(t + 0.16, s * 0.86, up * 0.3 + side * 0.1)], r, 5, 2)
 
 
+class Leaf(Blade):
+    """A leaf whose veins lie on the blade and end well inside its rim."""
+
+    def veins(self, q, ch="Accent", spots=(0.2, 0.36, 0.52), r=0.1):
+        for t in spots:
+            for s in (-1, 1):
+                for side, heights in ((1, (1.35, 1.06, 0.68)), (-1, (-0.9, -0.58, -0.31))):
+                    pipe(q, ch, [self.at(t + f, s * u, self.th * h + side * 0.02)
+                                 for f, u, h in zip((0.0, 0.06, 0.12), (0.0, 0.36, 0.64), heights)], r, 5, 2)
+
+
 def rams(k, m, a, b, r):
     """A hydraulic ram with a gold gland at each end of its barrel. Fewer pieces than the Warlord's, for the far model."""
     a, b = V(a), V(b)
@@ -116,18 +127,18 @@ def stream(k, m, path, t0, t1, drop):
 def segment(k, m, path, t0, t1, i):
     """One crab segment: an ivory leaf on the back, a sage leaf with an ivory one on it on each flank."""
     span = t1 - t0
-    top = Blade(path.at(t0) + path.up(t0) * 0.7, path.at(t1 + span * 0.25) + path.up(t1) * 2.15, 1.85, path.up((t0 + t1) / 2), 0.55, 0.36)
+    top = Leaf(path.at(t0) + path.up(t0) * 0.7, path.at(t1 + span * 0.25) + path.up(t1) * 2.15, 1.85, path.up((t0 + t1) / 2), 0.55, 0.36)
     top.body(k, "Primary", "Secondary", 0.66)
     top.rib(k, back=False)
     top.veins(m, "Secondary")
     for s in (-1, 1):
         base = path.at(t0 - 0.02) + SIDE * s * 1.45 + path.up(t0) * 0.45
         tip = path.at(t1 + span * 0.28) + SIDE * s * (2.3 + 0.12 * (i % 2)) - path.up(t1) * 0.75
-        low = Blade(base, tip, 1.75, SIDE * s + path.up(t0) * 0.1, 0.45, 0.32)
+        low = Leaf(base, tip, 1.75, SIDE * s + path.up(t0) * 0.1, 0.45, 0.32)
         low.body(k, "Secondary")
         low.rib(k, "Primary", 0.55, 0.9, 0.17, False)
         low.veins(m, "Primary", (0.55, 0.68))
-        high = Blade(base + SIDE * s * 0.62 + path.up(t0) * 0.45, base.lerp(tip, 0.72) + SIDE * s * 0.85 + path.up(t1) * 0.75, 1.05, SIDE * s, 0.35, 0.3)
+        high = Leaf(base + SIDE * s * 0.62 + path.up(t0) * 0.45, base.lerp(tip, 0.72) + SIDE * s * 0.85 + path.up(t1) * 0.75, 1.05, SIDE * s, 0.35, 0.3)
         high.body(k, "Primary")
         high.rib(k if i % 2 == 0 else m, "Accent", 0.05, 0.75, 0.16, False)
         high.veins(m, "Secondary")
@@ -149,7 +160,7 @@ def thigh(k, m):
         rod(k, "Accent", q_ - SIDE * 2.2, q_ + SIDE * 2.2, 0.34, 6)
     for t in (7.4, 12.6):  # small leaves that hang inside the bend
         for s in (-1, 1):
-            leaf = Blade(th(t, -0.6, s * 0.95), th(t + 2.6, -3.2, s * 1.0), 0.8, SIDE * s, 0.2, 0.3)
+            leaf = Leaf(th(t, -0.6, s * 0.95), th(t + 2.6, -3.2, s * 1.0), 0.8, SIDE * s, 0.2, 0.3)
             leaf.body(k, "Secondary")
             leaf.rib(m, r=0.14, back=False)
 
@@ -160,7 +171,7 @@ PEARL = V((1.4, 0, 18.15))
 def hand(k, m, s):
     """An open hand of leaves on one side of the knee: a cupped palm, four long fingers that curve in over the pearl, and a thumb
     that stands off toward the front."""
-    palm = Blade(KNEE + V((-0.3, s * 3.3, -2.2)), KNEE + V((0.1, s * 3.55, 2.05)), 2.5, SIDE * s, 0.55, 0.45,
+    palm = Leaf(KNEE + V((-0.3, s * 3.3, -2.2)), KNEE + V((0.1, s * 3.55, 2.05)), 2.5, SIDE * s, 0.55, 0.45,
                  ((0.0, 0.45), (0.2, 0.82), (0.55, 1.0), (0.82, 0.96), (1.0, 0.7)))
     palm.body(k, "Primary")
     jewel(k, m, KNEE + V((-0.1, s * 4.5, -0.1)), SIDE * s, 0.95)
@@ -173,10 +184,10 @@ def hand(k, m, s):
     )
     for i, (r, mid, end, wide) in enumerate(fingers):
         root, mid, end = (KNEE + V((x, s * y, z)) for x, y, z in (r, mid, end))
-        first = Blade(root, mid + (mid - root) * 0.1, wide, SIDE * s, 0.15, 0.42, ((0.0, 0.8), (0.25, 0.92), (0.6, 0.82), (0.85, 0.86), (1.0, 0.5)))
+        first = Leaf(root, mid + (mid - root) * 0.1, wide, SIDE * s, 0.15, 0.42, ((0.0, 0.8), (0.25, 0.92), (0.6, 0.82), (0.85, 0.86), (1.0, 0.5)))
         first.body(k, "Primary")
         first.rib(k, "Accent", 0.15, 0.8, 0.16, False)
-        tip = Blade(mid, end, wide * 0.95, SIDE * s, 0.35, 0.36, ((0.0, 0.6), (0.25, 0.98), (0.55, 0.82), (0.82, 0.46), (1.0, 0.06)))
+        tip = Leaf(mid, end, wide * 0.95, SIDE * s, 0.35, 0.36, ((0.0, 0.6), (0.25, 0.98), (0.55, 0.82), (0.82, 0.46), (1.0, 0.06)))
         tip.body(k, "Secondary")
         tip.rib(k, "Accent", 0.1, 0.75, 0.15, False)
         tip.veins(m, "Primary", (0.2, 0.42))
@@ -193,10 +204,19 @@ def hand(k, m, s):
 
 def pearl(k, m):
     lathe(k, "Glow", PEARL - V((0, 0, 1.55)), PEARL + V((0, 0, 1.55)), [(0, 0.3), (0.12, 1.05), (0.3, 1.45), (0.5, 1.58), (0.7, 1.45), (0.88, 1.05), (1, 0.3)], 14)
-    for axis in (V((0.35, 0, 1)), V((-0.8, 0, 0.55))):  # two thin gold rings around it
-        u = axis.orthogonal().normalized()
-        v = axis.normalized().cross(u)
-        pipe(k, "Accent", [PEARL + (u * math.cos(TAU * i / 14) + v * math.sin(TAU * i / 8)) * 1.86 for i in range(9)], 0.17, 4, 1)
+    for i in range(4):  # a cage of four gold leaf ribs around it, which meet over its crown: a cross from above
+        a = TAU * (i + 0.5) / 4
+        out, across_ = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+        rings = []
+        for deg, wide in ((-66, 0.2), (-22, 0.52), (26, 0.52), (84, 0.18)):
+            e = math.radians(deg)
+            way = out * math.cos(e) + V((0, 0, math.sin(e)))
+            at = PEARL + out * 1.56 * math.cos(e) + V((0, 0, 1.56 * math.sin(e)))
+            rings.append([at + across_ * wide, at + way * 0.36, at - across_ * wide, at - way * 0.12])
+        solid(k, "Accent", rings)
+    top = PEARL + V((0, 0, 1.6))  # the crown: a gold collar with a bright bud in it
+    lathe(k, "Accent", top - V((0, 0, 0.1)), top + V((0, 0, 0.45)), [(0, 0.82), (0.6, 0.72), (1, 0.55)], 6)
+    lathe(k, "Glow", top + V((0, 0, 0.3)), top + V((0, 0, 0.95)), [(0, 0.45), (0.6, 0.32), (1, 0.06)], 5)
     lathe(k, "Accent", V((1.4, 0, 15.9)), V((1.4, 0, 16.7)), [(0, 0.5), (1, 1.1)], 10)
     lathe(k, "Glow", V((1.4, 0, 14.6)), V((1.4, 0, 16.1)), [(0, 0.55), (1, 0.3)], 8)
 
@@ -229,16 +249,16 @@ def foot(k, m):
     pts = horn(k, "Hardware", [ANKLE, ANKLE.lerp(TIP, 0.5) + V((0.2, 0, 0)), TIP], (1.2, 0.85, 0.05), 6, 4)
     for t, r in ((0.2, 1.55), (0.78, 0.78)):
         band(k, pts, t, r, "Accent", 0.6, 8)
-    front = Blade(ANKLE + V((1.0, 0, -0.3)), ANKLE.lerp(TIP, 0.9) + V((0.45, 0, 0)), 1.25, V((1, 0, 0.2)), 0.8, 0.36)
+    front = Leaf(ANKLE + V((1.0, 0, -0.3)), ANKLE.lerp(TIP, 0.9) + V((0.45, 0, 0)), 1.25, V((1, 0, 0.2)), 0.8, 0.36)
     front.body(k, "Primary", "Secondary", 0.66)
     front.rib(k, back=False)
     front.veins(m, "Secondary")
     for s in (-1, 1):
-        low = Blade(ANKLE + V((0, s * 1.5, -0.2)), ANKLE.lerp(TIP, 0.82) + SIDE * s * 0.35, 1.5, SIDE * s, 0.75, 0.32)
+        low = Leaf(ANKLE + V((0, s * 1.5, -0.2)), ANKLE.lerp(TIP, 0.82) + SIDE * s * 0.35, 1.5, SIDE * s, 0.75, 0.32)
         low.body(k, "Secondary")
         low.rib(k, "Primary", 0.5, 0.85, 0.16, False)
         low.veins(m, "Primary", (0.5, 0.64))
-        high = Blade(ANKLE + V((0.35, s * 2.2, -0.9)), ANKLE.lerp(TIP, 0.56) + V((0.2, s * 1.5, 0)), 0.85, SIDE * s, 0.4, 0.3)
+        high = Leaf(ANKLE + V((0.35, s * 2.2, -0.9)), ANKLE.lerp(TIP, 0.56) + V((0.2, s * 1.5, 0)), 0.85, SIDE * s, 0.4, 0.3)
         high.body(k, "Primary")
         high.rib(k, r=0.15, back=False)
         jewel(k, m, ANKLE + SIDE * s * 2.6, SIDE * s, 0.7)

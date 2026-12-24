@@ -112,7 +112,11 @@ def crags(p, small):
                 seam(p, [mix(2, 0.6), mix(1, 0.35), mix(1, 0.35).lerp(mix(0, 0.7), 0.5), mix(0, 0.55)], tuple(wall), 0.2)
             # A small pale chip of stone on top of each, off to one side.
             small_ = [(-0.55, -0.4), (0.2, -0.55), (0.65, 0.0), (0.25, 0.5), (-0.45, 0.35)]
-            rock(p, "Primary", (turn * 0.75, y + (-0.5 if i == 1 else 0.5), z + q * high * 0.75), (turn * q * 0.3, -0.25, q), (0, 1, 0), small_, 0.65, 20 + i, 0.3, 0.2)
+            if i == 1:
+                rock(p, "Primary", (turn * 0.75, y - 0.5, z + q * high * 0.75), (turn * q * 0.3, -0.25, q), (0, 1, 0), small_, 0.65, 20 + i, 0.3, 0.2)
+            else:  # it stands on the tilted top of the stone, so the whole chip shows
+                slope = high * 0.2
+                rock(p, "Primary", tuple(on_top(0.4, -free * 0.5, -0.08)), (0, -slope, q), (0, 1, q * slope), small_, 0.45, 20 + i, 0.55, 0.1)
             p.turned("Glow", (0, y, z - q * 0.7), (0, y, z + q * 0.15), [(0, 0.95), (0.5, 0.5), (1, 0.75)], 6)
         # Bronze claws that reach up from the gun around the stones without touching them.
         for y in (-6.5, -3.05):
@@ -169,7 +173,7 @@ def pump(p, small):
         flank(p, "Detail", 0.85, s, [(1.0, TUBE - 0.5), (3.6, TUBE - 0.5), (3.6, TUBE - 0.1), (1.0, TUBE - 0.1)], 0.28, 0.06)
     p.slab("Secondary", frame((0, 0, TUBE - 1.2), X, Y), box(-1.55, 3.5, 1.55, 7.0, 0.55), 1.4, 0.4)
     for y in (3.25, 6.75):
-        p.slab("Accent", frame((0, 0, TUBE - 1.35), X, Y), box(-1.7, y, 1.7, y + 0.55, 0.4), 1.7, 0.14)
+        p.slab("Accent", frame((0, 0, TUBE - 1.35), X, Y), box(-1.7, y, 1.7, y + 0.55, 0.16), 1.7, 0.14)
     for y in (4.15, 5.05, 5.95):
         rock(p, "Primary", (0, y + 0.1, TUBE - 1.15), (0, 0, -1), (0, 1, 0), [(-0.36, -1.3), (0.36, -1.15), (0.4, 1.2), (-0.34, 1.35)], 0.45, int(y * 7), 0.7)
         for s in (1, -1):

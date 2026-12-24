@@ -68,6 +68,7 @@ def tinted(glow):
 SHADES = {"Glow": tinted(GLOW)}
 
 DEEP, NIGHT, VIOLET, LILAC, HOT = (hex_(c) for c in ("#1d0f38", "#36187a", "#7038e0", "#b790ff", "#f0e6ff"))
+DEEP2 = hex_("#5a28c4")
 
 
 def sky(at, scale_=0.55):
@@ -309,34 +310,37 @@ class Rig(Gun):
 
 # ---- the rings
 
-# The middle of each ring, half its width, its inner and outer radius, and how far it is turned. The seed hangs in the big gap.
-RINGS = [(-4.2, 0.9, 3.4, 4.6, 22.5), (0.0, 0.95, 3.4, 4.65, 0), (8.6, 0.85, 3.5, 4.65, 56.25), (10.75, 0.8, 3.5, 4.7, 67.5), (12.85, 0.95, 3.75, 5.35, 78.75)]
+# The middle of each ring, half its width, and its inner and outer radius. They stand evenly, with open air between them.
+RINGS = [(-4.6, 0.7, 3.55, 4.65), (-0.25, 0.7, 3.55, 4.65), (4.1, 0.7, 3.55, 4.65), (8.45, 0.7, 3.55, 4.7), (12.8, 0.85, 3.75, 5.35)]
+BEAMS = (45, 135, 225, 315)
 
 
-def stone(g, n, deg, thorn):
+def stone(g, n, deg):
     """One piece of a ring, like a stone of an arch: black, with gold lines around it, a window or a gold thorn."""
     k, o = g.k, g.o
-    y, w, r0, r1, _ = RINGS[n]
-    mouth = n == 4
+    y, w, r0, r1 = RINGS[n]
+    mouth, beam = n == 4, deg in BEAMS
+    thorn = not beam and (n > 1 or deg % 180 == 90)  # not where the arms of the yoke pass
     half = math.tan(math.radians(20.6))
     wi, wo, cut = r0 * half, r1 * half, 0.42
     e = g.out(deg)
     t = V((-e.z, 0, e.x))
     shape = [(-wi, r0), (wi, r0), (wo, r1 - cut), (wo - cut, r1), (cut - wo, r1), (-wo, r1 - cut)]
     f = frame((0, y - w, 0), t, e)
-    if n in (2, 3):  # the next ring hides its front
-        g.skin(k, "Primary", [[f @ V((p[0], p[1], h)) for p in shape] for h in (0, 2 * w)], True)
-    else:
-        k.slab("Primary", f, shape, 2 * w, 0.14)
-    for at in (0.2, 2 * w - 0.33):
-        g.skin(k, "Accent", [[f @ V((p.x, p.y, h)) for p in inset(shape, -0.08)] for h in (at, at + 0.14)])
+    k.loft("Primary", f, [[(p[0], p[1], h) for p in inset(shape, d)] for d, h in ((0, 0), (0, 2 * w - 0.14), (0.14, 2 * w))])
+    for at in (0.17, 2 * w - 0.31):
+        # only where one can see it: over the crown and its two cut edges
+        bm = k.mesh["Accent"]
+        low, top = ([bm.verts.new(f @ V((p.x, p.y, h))) for p in inset(shape, -0.08)[2:]] for h in (at, at + 0.14))
+        for i in range(3):
+            bm.faces.new((low[i], low[i + 1], top[i + 1], top[i]))
     front, back = frame((0, y + w, 0), t, e), frame((0, y - w, 0), -t, e)
     crown = g.face(deg, r1, y)
-    a, b = wo - cut - 0.2, w - 0.48
+    a, b = wo - cut - 0.2, w - 0.38
     if thorn:
         # a gold thorn in a black socket, swept to the front
-        long = 1.45 if mouth else 1.05
-        rows = [(-0.12, -0.75 * w, 0.55 * w, 0.44), (long * 0.45, -0.1 * w, 0.72 * w, 0.27), (long, 0.98 * w, 1.1 * w, 0.05)]
+        long = 1.45 if mouth else 1.0
+        rows = [(-0.12, -0.75 * w, 0.55 * w, 0.44), (long * 0.45, -0.15 * w, 0.67 * w, 0.27), (long, 0.9 * w, 1.02 * w, 0.05)]
         g.skin(k, "Accent", [[crown @ V((x, v, h)) for x, v in ((-u, v0), (u, v0), (u, v1), (-u, v1))] for h, v0, v1, u in rows], True, True)
         o.slab("Hardware", crown, box(-0.62, -0.9 * w, 0.62, 0.72 * w, 0.2), 0.16, 0.05)
         for s in (-1, 1):
@@ -345,103 +349,110 @@ def stone(g, n, deg, thorn):
             o.slab("Primary", crown @ Matrix.Translation((s * (a - 0.12), 0, 0)), box(-0.24, -b - 0.02, 0.24, b + 0.02, 0.1), 0.2, 0.06)
     else:
         g.window(crown, box(-a, -b, a, b), 0, stars=4, seed=round(deg * 7 + y * 31) % 9973)
-    lo, hi = r0 + 0.28, r1 - 0.42
-    wl, wh = lo * half - 0.36, hi * half - 0.4
+    lo, hi = r0 + 0.26, r1 - 0.36
+    wl, wh = lo * half - 0.34, hi * half - 0.36
     slit = [(-wl, lo), (wl, lo), (wh, hi), (-wh, hi)]
-    for side, plane, beam, free in ((1, front, n < 2, n in (0, 1, 4)), (-1, back, n in (1, 2), n < 3)):
-        if beam and not thorn:
-            # the emitter that a beam comes out of
+    for side, plane, lit_ in ((1, front, n < 4), (-1, back, True)):
+        if beam and lit_:
+            # the gold cup that a beam comes out of
             at, way = V(plane @ V((0, (r0 + r1) / 2, 0))), V((0, side, 0))
-            spun(k, "Accent", at - way * 0.05, at + way * 0.3, [(0, 0.5), (1, 0.36)], 6)
+            g.husk(k, "Accent", at - way * 0.05, at + way * 0.34, [(0, 0.56), (1, 0.44)], 5, end=True)
             for s in (-1, 1):
-                g.trace(plane, [(s * 0.58, (r0 + r1) / 2), (s * (wi - 0.2), (r0 + r1) / 2)], 0, (0,), 0.08)
-        elif free:
-            g.window(plane, slit, 0, stars=3, seed=round(deg * 3 + y * 17 + side) % 9973, frame_=k if (side > 0 and n) or n == 2 else o)
-        for s in (-1, 1) if free else ():
+                g.trace(plane, [(s * 0.62, (r0 + r1) / 2), (s * (wi - 0.2), (r0 + r1) / 2)], 0, (0,), 0.08)
+        else:
+            g.window(plane, slit, 0, stars=3, seed=round(deg * 3 + y * 17 + side) % 9973, frame_=k if side > 0 or mouth else o)
+        for s in (-1, 1):
             g.bolt(plane @ V((s * (wo - 0.36), r1 - 0.58, 0)), (0, side, 0), 0.13, "Accent")
 
 
 def rings(g):
     k, o = g.k, g.o
     joint = lambda at: blend([VIOLET, LILAC], 0.5 + noise.noise(at * 0.7))
-    for n, (y, w, r0, r1, turn) in enumerate(RINGS):
+    for n, (y, w, r0, r1) in enumerate(RINGS):
         # what holds the pieces of a ring together: a hoop of light in their joints, clamped in dark steel
         with g.tint(joint):
-            g.hoop_(k, "Glow", [(y - w + 0.45, r0 + 0.45), (y - w + 0.45, r1 - 0.5), (y + w - 0.45, r1 - 0.5), (y + w - 0.45, r0 + 0.45)], 8, turn + 22.5)
-            if n > 2:
-                back = RINGS[n - 1][0] + RINGS[n - 1][1] - 0.1
-                g.skin(k, "Glow", [[g.at(30 * i, 4.15, u) for i in range(12)] for u in (back, y - w + 0.1)])
+            g.hoop_(k, "Glow", [(y - w + 0.4, r0 + 0.45), (y - w + 0.4, r1 - 0.5), (y + w - 0.4, r1 - 0.5), (y + w - 0.4, r0 + 0.45)], 8, 22.5)
         for i in range(8):
-            deg = turn + 45 * i
-            stone(g, n, deg, i % 2 == 1)
+            deg = 45 * i
+            stone(g, n, deg)
             g.seg(o, "Hardware", y - 0.3, y + 0.3, r0 + 0.1, r1 - 0.38, deg + 22.5, 1.7, 1)
             g.bolt(g.at(deg + 22.5, r1 - 0.42, y), g.out(deg + 22.5), 0.12, "Accent")
-    # the beams that the rings hang on. The long ones wind around the seed, with a gold knot in the middle
-    for n in (0, 1):
-        (y, w, r0, r1, turn), (y2, w2, q0, q1, turn2) = RINGS[n], RINGS[n + 1]
-        for i in range(0, 8, 2):
-            a, b = g.at(turn + 45 * i, (r0 + r1) / 2, y + w + 0.2), g.at(turn2 + 45 * i, (q0 + q1) / 2, y2 - w2 - 0.2)
-            with g.tint(lambda at: blend([LILAC, VIOLET, LILAC], (at - a).length / (b - a).length)):
-                spun(k, "Glow", a, b, [(0, 0.26), (0.5, 0.15), (1, 0.26)], 4)
-            if n:
-                d = (b - a).normalized()
-                for u in (0.28, 0.5, 0.72):
-                    c, big = a.lerp(b, u), 0.6 if u == 0.5 else 0.34
-                    spun(k, "Accent", c - d * big * 1.3, c + d * big * 1.3, [(0, 0.12), (0.5, big), (1, 0.12)], 4)
-    # the bore: a dark sleeve in the three front rings, with gold rifling, and the lip of the mouth
-    y, w, r0, r1, turn = RINGS[-1]
-    g.skin(k, "Hardware", [[g.at(22.5 * i, r, u) for i in range(16)] for u, r in ((7.95, 3.72), (7.95, 3.36), (12.3, 3.36), (12.3, 3.9))])
+            # the inner side of a ring: a dark coil shoe with gold cheeks
+            f = face(g.at(deg, r0, y), (-g.out(deg).z, 0, g.out(deg).x), Y, -g.out(deg))
+            o.slab("Hardware", f, box(-0.72, -w + 0.16, 0.72, w - 0.16, 0.16), 0.14, 0.05)
+            for s in (-1, 0, 1):
+                o.slab("Detail" if s else "Accent", f @ Matrix.Translation((s * 0.42, 0, 0.1)), box(-0.13, -w + 0.3, 0.13, w - 0.3, 0.05), 0.12, 0.04)
+    # four thick beams from ring to ring: all that holds them in a line
+    for (y, w, r0, r1), (y2, w2, q0, q1) in zip(RINGS, RINGS[1:]):
+        for deg in BEAMS:
+            a, b = g.at(deg, (r0 + r1) / 2, y + w + 0.2), g.at(deg, (q0 + q1) / 2, y2 - w2 - 0.2)
+            with g.tint(lambda at: blend([HOT, VIOLET, HOT], (at - a).length / (b - a).length)):
+                g.husk(k, "Glow", a, b, [(0, 0.38), (0.5, 0.22), (1, 0.38)], 4)
+    # the bore: a dark sleeve no deeper than the mouth ring, with gold rifling, and the lip of the mouth
+    y, w, r0, r1 = RINGS[-1]
+    g.skin(k, "Hardware", [[g.at(22.5 * i, r, u) for i in range(16)] for u, r in ((y - w - 0.06, r0 + 0.3), (y - w - 0.06, r0 - 0.24), (y + 0.4, r0 - 0.24), (y + 0.4, r0 + 0.1))])
     for i in range(16):
-        for s in (0, 1):
-            g.seg(o, "Accent" if s else "Detail", 8.2 + s * 2.1, 10.0 + s * 2.1, 3.2, 3.36, 22.5 * i + 11.25 + s * 7, 1.6 if s else 3.2, 1)
+        g.seg(o, "Accent" if i % 2 else "Detail", y - w + 0.08, y - 0.1, r0 - 0.38, r0 - 0.24, 22.5 * i + 11.25, 1.8 if i % 2 else 3.4, 1)
     lip = lambda ch, u, long, q: g.skin(k, ch, [[g.at(22.5 * i, x, v) for i in range(16)] for v, x in ((u, r0 + 0.1), (u, q), (u + long, q), (u + long, r0 + 0.1))])
-    lip("Accent", y + 0.35, 0.35, r0 - 0.24)
+    lip("Accent", y + 0.4, 0.34, r0 - 0.3)
     with g.tint(VIOLET):
-        lip("Glow", y - 0.42, 0.37, r0 - 0.12)
+        lip("Glow", y + 0.02, 0.28, r0 - 0.34)
 
 
 # ---- the burning seed
 
 
 def seed(g):
-    """The grenade: a burning heart behind six black staves with gold ribs and a hot nose, and a tail of flames behind it."""
+    """The grenade: a white heart in a cracked violet shell, a black cup with short claws behind it, and flames that blow back."""
     k, o = g.k, g.o
-    y0, y1 = 1.3, 9.6
-    # the body: burning cracks under a black shell. The nose: a flame in the shape of a bud
-    with g.tint(lambda at: blend([VIOLET, LILAC, VIOLET, LILAC, HOT, HOT], (at.y - 3.0) / 6.2 + 0.25 * noise.noise(at * 0.9))):
-        g.lathe(k, "Glow", [(y0 + 0.7, 2.4), (2.9, 2.75), (4.6, 2.85), (5.8, 2.72), (6.9, 2.35), (7.9, 1.8), (8.8, 1.1), (y1 - 0.2, 0.5)], 14)
-    g.lathe(k, "Accent", [(y0, 1.8), (y0 + 0.25, 2.8), (y0 + 0.7, 2.8), (y0 + 0.9, 2.4)], 14)
-    g.lathe(k, "Hardware", [(y0 - 0.6, 1.0), (y0 + 0.1, 1.75)], 8)
-    # six black sepals with gold edges close around it and end in points on the nose
-    line = [(y0 + 0.75, 2.72), (3.0, 3.02), (4.6, 3.12), (5.8, 2.98), (6.9, 2.58), (7.9, 1.98)]
-    wide = (20, 20, 20, 17, 11, 1.2)
+    # the heart: white where the shell is open, violet at both ends
+    line = [(2.6, 2.2), (4.2, 2.6), (5.6, 2.72), (7.0, 2.66), (8.4, 2.38), (9.6, 1.95), (10.7, 1.35), (11.45, 0.75), (11.9, 0.2)]
+    at_ = lambda y: next(p[1] + (q[1] - p[1]) * (y - p[0]) / (q[0] - p[0]) for p, q in zip(line, line[1:]) if y <= q[0])
+    with g.tint(lambda at: blend([VIOLET, LILAC, HOT, HOT, HOT, HOT, HOT, LILAC, VIOLET], (at.y - 2.6) / 9.6)):
+        g.lathe(k, "Glow", line, 14)
+    # the shell: thick violet scales in rows like on a hand grenade, light at their edges
+    for row, (y0, y1, n, gap) in enumerate(((4.7, 5.95, 8, 4.6), (6.4, 7.55, 8, 5.0), (8.0, 9.1, 8, 6.2), (9.5, 10.6, 4, 17))):
+        for i in range(n):
+            deg = 360 * (i + 0.5 * (row % 2)) / n
+            h = 180 / n - gap
+            tone = lambda at: blend([LILAC, VIOLET, DEEP2], (math.hypot(at.x, at.z) - at_(at.y)) / 0.3)  # noqa: B023
+            tops = [[tuple(g.at(deg + s * (h - 2.4), at_(u) + 0.3, u)) for s in (-1, 0, 1)] for u in (y0 + 0.2, y1 - 0.2)]
+            foot = [[tuple(g.at(deg + s * h, at_(u) - 0.04, u)) for s in (-1, 0, 1)] for u in (y0, y1)]
+            with g.tint(tone):
+                bm = k.mesh["Glow"]
+                (a, b), (c, d) = ([[bm.verts.new(v) for v in x] for x in half] for half in (tops, foot))
+                for quad in (
+                    *((a[j], b[j], b[j + 1], a[j + 1]) for j in (0, 1)),
+                    *((c[j], a[j], a[j + 1], c[j + 1]) for j in (0, 1)),
+                    *((b[j], d[j], d[j + 1], b[j + 1]) for j in (0, 1)),
+                    (c[0], d[0], b[0], a[0]),
+                    (a[2], b[2], d[2], c[2]),
+                ):
+                    bm.faces.new(quad)
+    # the cup: black, a gold rim, and six short claws
+    g.lathe(k, "Primary", [(1.5, 1.5), (1.7, 2.3), (2.6, 2.75), (3.4, 2.9), (3.4, 2.4)], 12)
+    g.skin(k, "Accent", [[g.at(30 * i, q, u) for i in range(12)] for u, q in ((3.06, 2.7), (3.06, 3.06), (3.44, 3.06), (3.44, 2.45))])
+    g.lathe(k, "Hardware", [(1.1, 0.9), (1.55, 1.7)], 8)
     for i in range(6):
         deg = 60 * i + 30
-        shell_(k, "Accent", [(y, r - 0.4, r - 0.12, deg, h + 2.4) for (y, r), h in zip(line, wide)], 1)
-        shell_(k, "Primary", [(y - 0.12, r - 0.3, r, deg, h) for (y, r), h in zip(line, wide)], 1)
-        shell_(k, "Accent", [(y, r - 0.1, r + 0.1, deg, h) for (y, r), h in zip((line[1], line[3], line[4]), (2.8, 4.8, 1.6))], 1)
-        for y, r in ((2.5, 2.88), (3.9, 3.05), (5.2, 3.02)):
-            for s in (-1, 1):
-                g.bolt(g.at(deg + s * 12, r - 0.02, y), g.out(deg + s * 12), 0.13, "Accent")
-        b = deg + 30
-        pipe(o, "Accent", [g.at(b, r, y) for y, r in ((5.8, 2.74), (6.9, 2.37), (7.9, 1.82), (8.8, 1.12), (9.3, 0.7))], 0.06, 4, 1)
-    g.skin(k, "Accent", [[g.at(360 * i / 14, q, u) for i in range(14)] for u, q in ((3.33, 2.8), (3.33, 3.24), (3.8, 3.24), (3.8, 2.8))])
-    for i in range(12):
-        g.bolt(g.at(30 * i, 3.22, 3.57), g.out(30 * i), 0.13, "Detail")
-    g.lathe(k, "Accent", [(y1 - 0.3, 0.78), (y1 + 0.05, 0.7), (y1 + 0.5, 0.26)], 8)
-    # the tail: flames that blow back from its base, twisted, long and short in turn
-    for i in range(6):
-        long, r0 = (7.0, 2.2) if i % 2 else (4.6, 2.0)
-        way = [(y0 + 0.3 - long * u, r0 + 0.7 * math.sin(u * 2.2) - 1.0 * u * u, 60 * i + 70 * u, 14 * (1 - u) ** 0.7 + 0.4) for u in (0, 0.25, 0.5, 0.76, 1)]
-        with g.tint(lambda at: blend([HOT, LILAC, VIOLET, VIOLET, NIGHT, NIGHT], (y0 - at.y) / 7.0 + 0.2 * noise.noise(at * 1.1))):
-            shell_(k, "Glow", [(y, r - 0.16, r + 0.16, a, h) for y, r, a, h in way], 1)
-    # shards of light from the rings around it to the seed: they hold it in the middle
-    for n, y, reach, tip in ((1, 0.95, 1.9, 2.85), (2, 7.75, 6.6, 2.6)):
-        for i in range(1, 8, 2):
-            deg = RINGS[n][4] + 45 * i
-            a, b = g.at(deg, 3.7, y), g.at(deg, tip, reach)
-            with g.tint(lambda at: blend([VIOLET, LILAC, HOT], (at - a).length / (b - a).length)):
-                spun(k, "Glow", a, b, [(0, 0.26), (1, 0.05)], 4)
+        claw = [(3.3, 2.82, 13), (4.0, 2.92, 9.5), (5.1, 2.98, 1.2)]
+        shell_(k, "Accent", [(y, r - 0.4, r - 0.04, deg, h + 2.6) for y, r, h in claw], 1)
+        shell_(k, "Primary", [(y - 0.1, r - 0.3, r + 0.1, deg, h) for y, r, h in claw], 1)
+        g.bolt(g.at(deg, 3.0, 3.7), g.out(deg), 0.15, "Accent")
+        g.bolt(g.at(deg + 30, 2.6, 2.45), g.out(deg + 30), 0.15, "Accent")
+        o.slab("Hardware", g.face(deg, 2.42, 2.4), box(-0.5, -0.28, 0.5, 0.28, 0.1), 0.24, 0.05)
+    # the tail: flames that blow back from the cup, long and short in turn
+    for i in range(4):
+        long, r0 = 3.4 if i % 2 else 2.5, 1.55
+        way = [(1.75 - long * u, r0 + 0.5 * math.sin(u * 2.2) - 0.75 * u * u, 90 * i + 45 + 50 * u, 20 * (1 - u) ** 0.7 + 0.6) for u in (0, 0.3, 0.65, 1)]
+        with g.tint(lambda at: blend([HOT, LILAC, VIOLET, VIOLET], (1.8 - at.y) / 3.4)):
+            shell_(k, "Glow", [(y, r - 0.2, r + 0.2, a, h) for y, r, a, h in way], 1)
+    # four short thick beams from the third ring hold it in the middle
+    y, _, r0, _ = RINGS[2]
+    for deg in BEAMS:
+        a, b = g.at(deg, r0 + 0.05, y), g.at(deg, 2.5, y)
+        with g.tint(HOT):
+            g.husk(k, "Glow", a, b, [(0, 0.34), (1, 0.2)], 4)
 
 
 # ---- the breech
@@ -464,11 +475,12 @@ def breech(g):
     g.ring(o, "Accent", -6.55, -6.3, 3.3, 2.4, sides=8, c=0.06)
     with g.tint(lambda at: blend([HOT, LILAC, VIOLET, NIGHT], math.hypot(at.x, at.z) / 2.0)):
         k.loft("Glow", FLAT, [[tuple(g.at(30 * i, r, y)) for i in range(12)] for r, y in ((1.6, -6.4), (1.45, -5.85), (0.55, -5.5))])
-        # the thread of light that the seed hangs on
-        spun(k, "Glow", (0, -5.6, 0), (0, 0.9, 0), [(0, 0.55), (0.25, 0.22), (0.75, 0.22), (1, 0.6)], 6)
-    for i in range(4):
-        a, b = g.at(22.5 + 90 * i, 2.55, -5.9), g.at(22.5 + 90 * i, 3.9, RINGS[0][0] - RINGS[0][1] - 0.2)
-        spun(k, "Accent", g.at(22.5 + 90 * i, 2.5, -6.1), a.lerp(b, 0.2), [(0, 0.5), (1, 0.36)], 6)
+    # the thread of light that the seed hangs on
+    with g.tint(lambda at: blend([HOT, LILAC, VIOLET, LILAC, HOT], (at.y + 5.6) / 6.8)):
+        g.husk(k, "Glow", (0, -5.6, 0), (0, 1.2, 0), [(0, 0.75), (0.25, 0.36), (0.5, 0.28), (0.75, 0.36), (1, 0.8)], 6)
+    for deg in BEAMS:
+        a, b = g.at(deg, 2.55, -5.9), g.at(deg, 3.9, RINGS[0][0] - RINGS[0][1] - 0.1)
+        spun(k, "Accent", g.at(deg, 2.5, -6.1), a.lerp(b, 0.2), [(0, 0.5), (1, 0.36)], 6)
         with g.tint(lambda at: blend([HOT, LILAC], 0.5)):
             spun(k, "Glow", a, b, [(0, 0.24), (1, 0.24)], 4)
     for i in range(8):
@@ -519,7 +531,7 @@ def fins(g):
         for s in (-1, 1):
             f = face((s * 0.52, 0, 0), Y, e, (s, 0, 0))
             m = 1 if f.col[0].y > 0 else -1
-            shape = [(-7.4, 2.3), (-8.3, 4.3), (-10.4, 5.95), (-13.95, 6.95), (-13.0, 5.0), (-12.6, 2.3)]
+            shape = [(-7.4, 2.3), (-8.3, 4.3), (-10.4, 5.95), (-13.8, 6.8), (-13.0, 5.0), (-12.6, 2.3)]
             pts = [(y * m, r) for y, r in shape]
             pts = pts if m > 0 else pts[::-1]
             if s > 0:

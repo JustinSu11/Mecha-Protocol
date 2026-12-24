@@ -9,7 +9,7 @@ from kit.remake import *  # noqa: F403
 from parts.ColossusQuadLeg2 import (
     ANKLE, FRONT, HIP, KNEE, RISE, SHIN, TIP, WAY, V, Xv, Yv, Zv, bar, bolt_, drum, inside, on, root, thigh_at, under_thigh,
 )
-from parts.GodQuadLeg import beam, finish, point, shades
+from parts.GodQuadLeg import bands, beam, finish, point, shades
 
 GRADE = "God"
 PAINTS = dict(
@@ -18,12 +18,12 @@ PAINTS = dict(
     Accent="#e8a81e",  # gold
     Hardware="#171a22",
     Detail="#b4bac6",
-    Glow="#ffc414",
+    Glow="#ffe55c",  # pale bright yellow: light, not paint
 )
-GLOW = "#ffc414"
+GLOW = "#ffe55c"
 PLAIN = 10300
 MESHES = __import__("parts.ColossusQuadLeg2", fromlist=["MESHES"]).MESHES
-SHADES = shades("#ffe45a")
+SHADES = shades()
 
 
 class Path:
@@ -114,7 +114,7 @@ def rails(p, path, s0, s1, taper, y, n=-1.3):
             t = s0 + 1.4 + (s1 - s0 - 2.8) * i / max(count - 1, 1)
             f = 0.45 + 0.55 * taper(t)
             c = path.at(t, n * f, s * (y + 0.3) * f)
-            spun(k, "Primary", c, c + Yv * s * 0.5 * f, [(0, 0.42), (1, 0.28)], 6)
+            spun(k, "Primary", c, c + Yv * s * 0.5 * f, [(0, 0.42), (1, 0.28)], 4)
             spun(p.trim, "Detail", c + Yv * s * 0.4 * f, c + Yv * s * 0.75 * f, [(0, 0.2), (1, 0.14)], 6)
 
 
@@ -131,7 +131,7 @@ def cross(p, path, s, taper, y, n=-1.3):
 RADIUS = 9.0
 FIRST, LAST = math.radians(142), math.atan2(FRONT.z, FRONT.x)
 ARC = Path([KNEE + V((math.cos(a), 0, math.sin(a))) * RADIUS for a in (FIRST + (LAST - FIRST) * i / 24 for i in range(25))]
-           + [on(t, h) for t, h in ((4.0, 9.4), (8.0, 8.8), (12.0, 7.8), (16.0, 6.3), (20.0, 4.3), (23.6, 2.4))])
+           + [on(t, h) for t, h in ((4.0, 10.5), (8.0, 10.6), (12.0, 9.7), (16.0, 7.9), (20.0, 5.3), (23.6, 2.6))])
 
 
 def thick(s):
@@ -144,6 +144,7 @@ def thick(s):
 
 def shin(p):
     drum(p, KNEE, 2.8, 6.3)
+    bands(p, KNEE, 2.85, ((2.1, 0.9, "Secondary"), (4.3, 1.2, "Accent")))
     inside(p, plate="Primary", cap="Accent")
     k = p.far
     lit_band(p, ARC, 0.4, ARC.long - 0.4, thick, -2.5, 0.2, 3.3)
@@ -160,14 +161,14 @@ def shin(p):
         base, out = ARC.at(s), ARC.out(s)
         w = thick(s)
         most = (21.4 - base.z) / out.z if out.z > 0.2 else 9.0
-        far = min(most, 8.6 if i < 4 else 7.0)
+        far = min(most, 8.8 if i < 3 else 10.6)
         near = min(3.7 * w, far - 3.0)
         beam(p, base + out * 0.0, base + out * near, 0.4)
         d = ARC.way(s)
         shape = [(near + 0.1, 0.5), (near + 0.9, 1.4), (far, 0.06)]
         k.loft("Accent", FLAT, [[tuple(base + out * n + d * x * wide + Yv * y * wide) for x, y in ((1, 0), (0, 0.6), (-1, 0), (0, -0.6))] for n, wide in shape])
         for side in (-1, 1):
-            pipe(k, "Primary", [base + out * n + Yv * side * wide * 0.6 for n, wide in ((near + 0.9, 1.45), (far - 0.6, 0.3))], 0.2, 4, 1)
+            pipe(p.trim, "Primary", [base + out * n + Yv * side * wide * 0.6 for n, wide in ((near + 0.9, 1.45), (far - 0.6, 0.3))], 0.2, 4, 1)
     # The orb of the rising sun at the upper end of the arc.
     a, d = ARC.at(0.6, -0.8), ARC.way(0.6)
     spun(k, "Accent", a + d * 0.3, a - d * 0.9, [(0, 2.4), (0.6, 2.6), (1, 1.8)], 6)

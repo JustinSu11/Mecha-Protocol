@@ -18,7 +18,7 @@ PAINTS = dict(
     Glow="#5af0c8",
 )
 GLOW = "#46eec0"
-PLAIN = 10300
+PLAIN = 10500
 
 
 def meshes():
@@ -78,8 +78,8 @@ def stud(p, at, way, r=0.32, ch="Accent"):
 def gem(p, at, way, r, ch="Glow", ring="Accent"):
     """A light in a gold setting, which the far model has too."""
     at, way = V(at), V(way).normalized()
-    spun(p.far, ring, at - way * 0.3, at + way * 0.3, [(0, r * 1.45), (1, r * 1.2)], 6)
-    spun(p.far, ch, at + way * 0.15, at + way * (0.3 + r * 0.6), [(0, r), (1, r * 0.3)], 6)
+    spun(p.far, ring, at - way * 0.3, at + way * 0.3, [(0, r * 1.45), (1, r * 1.2)], 5)
+    spun(p.far, ch, at + way * 0.15, at + way * (0.3 + r * 0.6), [(0, r), (1, r * 0.3)], 5)
     spun(p.trim, ring, at - way * 0.32, at + way * 0.32, [(0, r * 1.47), (0.7, r * 1.47), (1, r * 1.2)], 20)
     spun(p.trim, ch, at + way * 0.15, at + way * (0.32 + r * 0.6), [(0, r * 1.02), (0.55, r * 0.84), (1, r * 0.27)], 16)
     for i in range(6):
@@ -151,7 +151,7 @@ class Blade:
     """A curved plate along a line, such as a petal, a feather or a splint. `out` is where its face looks. u runs across it from -1
     to 1, t along it from the lower end to the upper one."""
 
-    def __init__(self, line, wide, out, deep, thick=0.7, curl=0.9, steps=10):
+    def __init__(self, line, wide, out, deep, thick=0.7, curl=0.9, steps=8):
         pts = [V(q) for q in line]
         if pts[0].z > pts[-1].z:
             pts, wide, deep = pts[::-1], wide[::-1], deep[::-1]
@@ -182,7 +182,7 @@ class Blade:
         n = du.cross(dt).normalized()
         return n if n.dot(self.frame(t)[3]) > 0 else -n
 
-    def sheet(self, q, ch, t0=0.0, t1=1.0, u0=-1.0, u1=1.0, lift=0.0, thick=None, keel=0.0, across=6, steps=None):
+    def sheet(self, q, ch, t0=0.0, t1=1.0, u0=-1.0, u1=1.0, lift=0.0, thick=None, keel=0.0, across=4, steps=None):
         """A skin of the plate, or of a part of it, `lift` above its face."""
         thick = self.thick if thick is None else thick
         n = steps or self.steps
@@ -196,16 +196,39 @@ class Blade:
         q.loft(ch, FLAT, rings)
 
     def rim(self, p, ch="Accent", r=None, t0=0.0, t1=1.0, ends=True, far=True):
-        """A bead of bright metal all around the edge."""
+        """A bead of bright metal all around the edge. Under it, for the far model too, a clean band with square edges that
+        follows the plate at the same steps, so that the plate never shows through it in jagged bits."""
         r = r or self.thick * 0.5 + 0.1
         mid = -self.thick * 0.5
-        n = 5
-        left = [self.at(t0 + (t1 - t0) * i / n, -1, mid) for i in range(n + 1)]
-        right = [self.at(t1 - (t1 - t0) * i / n, 1, mid) for i in range(n + 1)]
-        runs = [left + [self.at(t1, 0, mid)] + right + [self.at(t0, 0, mid), left[0]]] if ends else [left, right[::-1]]
-        for run in runs:
-            pipe(p.far if far else p.trim, ch, run, r, 3, 1)
-            pipe(p.trim, ch, run, r * 1.04 + 0.01, 8, 2)
+        n = self.steps
+        ts = [t0 + (t1 - t0) * i / n for i in range(n + 1)]
+        for s in (-1, 1):
+            if far:
+                p.far.loft(ch, FLAT, [self._edge(t, s) for t in ts])
+            pipe(p.trim, ch, [self.at(t, s, mid) for t in ts], r * 1.04 + 0.01, 8, 2)
+        for t, way in ((t0, 1), (t1, -1)) if ends else ():
+            if self._of(self.wide, t) < 0.6:  # a point needs no band across it
+                continue
+            _, up, _, _ = self.frame(t)
+            inner = t + way * min(0.08, 0.45 / max(0.1, (self.path[-1] - self.path[0]).length))
+            if far:
+                rings = []
+                for u in (-1, 0, 1):
+                    out = -up * way * 0.18
+                    rings.append([tuple(q) for q in (self.at(t, u, 0.14) + out, self.at(inner, u, 0.14), self._back(t, u) + out)])
+                p.far.loft(ch, FLAT, rings)
+            pipe(p.trim, ch, [self.at(t, u, mid) for u in (-1, -0.5, 0, 0.5, 1)], r * 1.04 + 0.01, 8, 2)
+
+    def _back(self, t, u):
+        """Just under the back of the plate, which is flat from the middle to each edge."""
+        mid = -self.thick
+        return self.at(t, 0, mid).lerp(self.at(t, 1 if u > 0 else -1, mid), abs(u)) - self.frame(t)[3] * 0.14
+
+    def _edge(self, t, s):
+        _, _, side, _ = self.frame(t)
+        u = s * (1 - min(0.5, 0.36 / max(0.05, self._of(self.wide, t))))
+        out = side * s * 0.2
+        return [tuple(q) for q in (self.at(t, s, 0.14) + out, self.at(t, u, 0.14), self._back(t, s) + out)]
 
     def studs(self, p, ts, us, r=0.28, ch="Accent", lift=-0.05):
         for t in ts:
@@ -216,7 +239,7 @@ class Blade:
         """Dark slots in a bright frame."""
         for i in range(n):
             a = t + (i - (n - 1) / 2) * gap
-            self.sheet(p.trim, "Hardware", a - gap * 0.24, a + gap * 0.24, u - w, u + w, lift, 0.35, across=2, steps=1)
+            self.sheet(p.far, "Hardware", a - gap * 0.27, a + gap * 0.27, u - w, u + w, lift + 0.08, 0.43, across=2, steps=1)
 
     def hatch(self, p, t, u, dt, du, ch="Secondary", lift=0.28):
         """A small raised cover with four bolts and a latch."""
@@ -233,7 +256,7 @@ class Blade:
             for u in (-0.7, 0.7):
                 stud(p, self.at(t, u, -self.thick - 0.2), -self.normal(t, u), 0.3, "Detail")
         if spine:
-            self.sheet(p.main, ch, 0.08, 0.9, -0.2, 0.2, -self.thick - 0.45, 0.65, across=2, steps=8)
+            self.sheet(p.main, ch, 0.08, 0.9, -0.2, 0.2, -self.thick - 0.45, 0.65, across=2, steps=4)
 
 
 def mount(p, ch="Accent"):
@@ -316,13 +339,13 @@ def halo(p, c, normal, rx, ry, pieces=3, high=1.15, turn=0.3, inner=1.8, ch="Pri
     for i in range(pieces):
         a0 = turn + TAU * i / pieces + 0.09
         a1 = turn + TAU * (i + 1) / pieces - 0.09
-        angles = [a0 + (a1 - a0) * k / 8 for k in range(9)]
-        rings = [[tuple(at(a, g, z * (0.6 if k in (0, 8) else 1))) for g, z in ((-0.55, -high / 2), (0, -high / 2), (0, high / 2), (-0.55, high / 2))] for k, a in enumerate(angles)]
+        angles = [a0 + (a1 - a0) * k / 4 for k in range(5)]
+        rings = [[tuple(at(a, g, z * (0.6 if k in (0, 4) else 1))) for g, z in ((-0.55, -high / 2), (0, -high / 2), (0, high / 2), (-0.55, high / 2))] for k, a in enumerate(angles)]
         p.main.loft(ch, FLAT, rings)
         for z in (-high / 2, high / 2):
-            line = [at(a, -0.22, z) for a in angles]
-            pipe(p.far, edge, line[::2], 0.24, 3, 1)
-            pipe(p.trim, edge, line, 0.27, 8, 2)
+            line = [at(a, -0.1, z) for a in angles]
+            pipe(p.far, edge, line, 0.3, 4, 1)
+            pipe(p.trim, edge, line, 0.33, 8, 1)
         for e, f in ((angles[0], angles[1]), (angles[-1], angles[-2])):
             d = (at(f) - at(e)).normalized()
             turned(p, edge, at(e, -0.28) - d * 0.3, at(e, -0.28) + d * 0.55, [(0, 0.55), (0.3, 0.85), (1, 0.7)], 6, 14)
@@ -378,7 +401,7 @@ def petal(p, blade, inlay="Secondary", back=True, ribs=(0.22, 0.5, 0.76)):
     blade.rim(p)
     blade.sheet(p.far, inlay, 0.14, 0.86, -0.46, 0.46, 0.45, 0.75, across=2, steps=4)
     for s in (-1, 1):
-        pipe(p.far, "Accent", [blade.at(0.16 + 0.68 * i / 3, s * 0.47, 0.5) for i in range(4)], 0.2, 3, 1)
+        pipe(p.far, "Accent", [blade.at(0.14 + 0.72 * i / 4, s * 0.47, 0.5) for i in range(5)], 0.2, 3, 1)
     if back:
         blade.backing(p, ribs)
 
@@ -443,13 +466,13 @@ def shell_guard(p):
         dirx = V((math.sin(a), 0, -math.cos(a)))
         side = V((math.cos(a), 0, math.sin(a)))
         rings = []
-        for t, w, fwd in ((0.1, 0.18, 0.5), (0.4, 0.48, 1.55), (0.72, 0.8, 1.9), (0.96, 0.98, 1.4), (1.04, 0.7, 1.15)):
+        for t, w, fwd in ((0.1, 0.18, 0.5), (0.45, 0.54, 1.65), (0.75, 0.84, 1.88), (1.04, 0.74, 1.15)):
             c = hinge + dirx * long * t + Yv * fwd * (1 - 0.3 * (a / 1.08) ** 2) + Yv * 0.14 * (i % 2)
             rings.append([tuple(c + side * w * x + Yv * y) for x, y in ((-1, 0), (-0.55, 0.42), (0, 0.62), (0.55, 0.42), (1, 0), (0, -0.45))])
         ch = "Primary" if i % 2 == 0 else "Secondary"
         p.main.loft(ch, FLAT, rings)
         crest = [V(g[2]) + Yv * 0.02 for g in rings]
-        pipe(p.far, "Accent", crest, 0.19, 3, 1)
+        pipe(p.far, "Accent", crest, 0.21, 3, 1)
         tip = V(rings[-1][2])
         rim.append(tip - Yv * 0.45)
         stud(p, V(rings[2][2]) - Yv * 0.05, Yv, 0.26, "Accent")
@@ -472,20 +495,18 @@ def tier(p, at, up, wx, wy, high, inlay="Secondary"):
     fwd = (Yv - up * up.y).normalized()
 
     def pt(a, t, grow=0.0):
-        k = 0.8 + 0.2 * (1 - t) ** 0.7
+        k = 0.8 + 0.2 * max(0.0, 1 - t) ** 0.7
         return at + up * (t - 0.5) * high + Xv * math.sin(a) * (wx * k + grow) + fwd * math.cos(a) * (wy * k + grow)
 
     span = 2.15
-    n = 14
+    n = 10
     angles = [-span + 2 * span * i / n for i in range(n + 1)]
     rings = []
     for a in angles:
-        rings.append([tuple(pt(a, 0, 0)), tuple(pt(a, 0.55, 0.05)), tuple(pt(a, 1, 0)), tuple(pt(a, 1, -0.65)), tuple(pt(a, 0.45, -0.65)), tuple(pt(a, 0, -0.65))])
+        rings.append([tuple(pt(a, 0, 0)), tuple(pt(a, 0.55, 0.05)), tuple(pt(a, 1, 0)), tuple(pt(a, 1, -0.65)), tuple(pt(a, 0, -0.65))])
     p.main.loft("Primary", FLAT, rings)
-    for t, r in ((0.02, 0.33), (0.99, 0.24)):
-        line = [pt(a, t, 0.02) for a in angles]
-        pipe(p.far, "Accent", line[::2], r, 3, 1)
-        pipe(p.trim, "Accent", line, r * 1.05 + 0.01, 8, 2)
+    for t0, t1, g in ((-0.08, 0.13, 0.32), (0.9, 1.06, 0.25)):  # the hems, on the same points as the bell
+        p.far.loft("Accent", FLAT, [[tuple(pt(a, t0, -0.05)), tuple(pt(a, t0 + 0.04, g)), tuple(pt(a, t1 - 0.04, g)), tuple(pt(a, t1, -0.05))] for a in angles])
     # A raised cartouche in front, and a window of light in a gold frame on each side of it.
     pane = [[tuple(pt(a, t, 0.28)) for t in (0.18, 0.8)] + [tuple(pt(a, t, -0.2)) for t in (0.8, 0.18)] for a in (-0.34, 0, 0.34)]
     p.far.loft(inlay, FLAT, pane)

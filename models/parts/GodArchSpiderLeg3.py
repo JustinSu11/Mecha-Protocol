@@ -26,11 +26,11 @@ MESHES = meshes()
 FEATHER = ((0.0, 0.4), (0.18, 0.82), (0.52, 1.0), (0.8, 0.8), (1.0, 0.1))
 
 
-def feather(k, m, base, tip, wide, normal, bend=0.3, th=0.32, quill=True, barbs=True):
+def feather(k, m, base, tip, wide, normal, bend=0.3, th=0.32, quill=True, barbs=True, rib=0.6):
     """A white feather with a silver end and a gold quill."""
     f = Blade(base, tip, wide, normal, bend, th, FEATHER)
     f.body(k, "Primary", "Secondary", 0.66)
-    f.rib(k if quill else m, "Accent", 0.02, 0.6, 0.17, False)
+    f.rib(k if quill else m, "Accent", 0.02, rib, 0.17, False)
     if barbs:
         f.veins(m, "Secondary", (0.2, 0.42), 0.09)
         for s in (-1, 1):  # quill on the silver end, close up
@@ -78,28 +78,28 @@ def wing(k, m, s):
     """A wing on one side of the knee, folded half open: a gold arm that climbs from the knee to the wrist, long flight feathers
     that stream back from it toward the hip, and a row of short ones over their roots."""
     y = SIDE * s * 3.55
-    elbow, wrist = V((0.6, 0, 16.0)) + y, V((-0.6, 0, 18.3)) + y
+    elbow, wrist = V((-0.4, 0, 15.3)) + y, V((-2.3, 0, 16.3)) + y
     root = KNEE + y
     flight = (  # from, the way in degrees in the side view, how long and how wide
-        (wrist, 171, 11.6, 1.15),
-        (wrist + V((0.25, 0, -0.45)), 182, 11.2, 1.2),
-        (wrist + V((0.55, 0, -1.2)), 192, 10.2, 1.2),
-        (elbow, 201, 9.0, 1.15),
-        (elbow + V((0.3, 0, -1.0)), 210, 7.4, 1.1),
+        (wrist, 204, 9.0, 1.3),
+        (wrist + V((0.25, 0, -0.45)), 215, 8.0, 1.35),
+        (wrist + V((0.55, 0, -1.2)), 225, 7.8, 1.35),
+        (elbow, 235, 7.4, 1.3),
+        (elbow + V((0.3, 0, -1.0)), 246, 6.0, 1.2),
     )
     for i, (at, deg, long, wide) in enumerate(flight):
         a = math.radians(deg)
         way = V((math.cos(a), 0, math.sin(a)))
         out = SIDE * s * (0.16 * i)
-        feather(k, m, at + out - way * 0.3, at + way * long + out + SIDE * s * 0.45, wide, SIDE * s, 0.25, 0.34)
+        feather(k, m, at + out - way * 0.3, at + way * long + out + SIDE * s * 0.45, wide, SIDE * s, 0.25, 0.22, rib=0.94)
         over = at + SIDE * s * (0.16 * i + 0.72)
-        feather(k, m, over - way * 0.2, over + way * long * 0.42 + SIDE * s * 0.3, wide * 0.78, SIDE * s, 0.15, 0.3, False, False)
+        feather(k, m, over - way * 0.2, over + way * long * 0.42 + SIDE * s * 0.3, wide * 0.78, SIDE * s, 0.15, 0.22, True, False, rib=0.9)
     arm = [root, elbow + SIDE * s * 0.75, wrist + SIDE * s * 0.75]
     for p, q_ in zip(arm, arm[1:]):
         lathe(k, "Accent", p, q_, [(0, 0.8), (1, 0.65)], 4)
     for p, r in ((arm[1], 1.05), (arm[2], 0.95)):
         lathe(k, "Accent", p - SIDE * s * 0.6, p + SIDE * s * 0.45, [(0, r), (0.7, r), (1, r * 0.7)], 8)
-        jewel(k if r > 1 else m, m, p + SIDE * s * 0.5, SIDE * s, r * 0.6)
+        jewel(m, m, p + SIDE * s * 0.5, SIDE * s, r * 0.6)
     lathe(k, "Accent", root - SIDE * s * 0.6, root + SIDE * s * 0.9, [(0, 1.9), (0.6, 2.0), (0.8, 1.8), (1, 1.35)], 12)
     jewel(k, m, root + SIDE * s * 0.95, SIDE * s, 0.95)
     for i in range(8):
@@ -118,7 +118,7 @@ def halo(k, m):
     def around(r, count):
         return [HALO + (u * math.cos(TAU * i / count) + v * math.sin(TAU * i / count)) * r for i in range(count + 1)]
 
-    pipe(k, "Accent", around(2.3, 10), 0.34, 4, 1)
+    pipe(k, "Accent", around(2.3, 9), 0.34, 4, 1)
     pipe(k, "Glow", around(1.7, 8), 0.27, 3, 1)
     for p in around(2.3, 6)[:-1]:
         way = (p - HALO).normalized()
@@ -129,7 +129,7 @@ def halo(k, m):
     low = HALO - (V((0, 0, 1)) - n * n.z).normalized() * 2.3
     foot_ = V((2.7, 1.3, 15.0))
     lathe(k, "Accent", foot_, low, [(0, 0.55), (1, 0.34)], 5)
-    lathe(k, "Glow", foot_.lerp(low, 0.45), foot_.lerp(low, 0.7), [(0, 0.66), (1, 0.6)], 6)
+    lathe(k, "Glow", foot_.lerp(low, 0.45), foot_.lerp(low, 0.7), [(0, 0.66), (1, 0.6)], 4)
 
 
 def shin(k, m):
@@ -157,13 +157,13 @@ def foot(k, m):
     drum(k, m, ANKLE, 1.95, 2.3, "Primary")
     pts = horn(k, "Hardware", [ANKLE, ANKLE.lerp(TIP, 0.5) + V((0.2, 0, 0)), TIP], (1.2, 0.85, 0.05), 6, 4)
     for t, r in ((0.2, 1.55), (0.8, 0.74)):
-        band(k, pts, t, r, "Accent", 0.6, 8)
+        band(k, pts, t, r, "Accent", 0.6, 7)
     feather(k, m, ANKLE + V((1.1, 0, -0.2)), ANKLE.lerp(TIP, 0.93) + V((0.4, 0, 0)), 1.2, V((1, 0, 0.2)), 0.85, 0.36)
     for s in (-1, 1):
         feather(k, m, ANKLE + V((-0.3, s * 1.6, -0.2)), ANKLE.lerp(TIP, 0.84) + V((-0.3, s * 0.4, 0)), 1.35, SIDE * s, 0.7)
         feather(k, m, ANKLE + V((0.4, s * 2.2, -0.6)), ANKLE.lerp(TIP, 0.6) + V((0.5, s * 1.55, 0)), 0.85, SIDE * s, 0.4, 0.3)
         jewel(k, m, ANKLE + SIDE * s * 2.6, SIDE * s, 0.75)
-    lathe(k, "Glow", ANKLE.lerp(TIP, 0.85), ANKLE.lerp(TIP, 0.9), [(0, 0.6), (1, 0.48)], 8)
+    lathe(k, "Glow", ANKLE.lerp(TIP, 0.85), ANKLE.lerp(TIP, 0.9), [(0, 0.6), (1, 0.48)], 6)
 
 
 def build():

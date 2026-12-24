@@ -18,7 +18,7 @@ PAINTS = dict(
     Glow="#2eb4ff",
 )
 GLOW = "#2eb4ff"
-PLAIN = 10300
+PLAIN = 10400
 MESHES = meshes()
 
 
@@ -37,12 +37,12 @@ SHADES = {f"Glow.{cap}": deep_blue(GLOW) for cap in ("Thigh", "Shin", "Foot")}
 
 def feather(p, line, wide, s, x_deep=0.3, channel="Primary", inlay="Secondary", quill=True, bolt=True):
     """One flight feather: a pointed pearl blade with a silver edge, a blue vane and a silver quill."""
-    blade = Blade(line, wide, Xv * s, [x_deep * 0.4, x_deep, x_deep, x_deep * 0.4], 0.55, 0.6, 8)
+    blade = Blade(line, wide, Xv * s, [x_deep * 0.4, x_deep, x_deep, x_deep * 0.4], 0.55, 0.6, 6)
     blade.sheet(p.main, channel, keel=0.12, across=4)
     blade.rim(p, "Accent", 0.37)
-    blade.sheet(p.far, inlay, 0.2, 0.82, -0.56, -0.08, 0.27, 0.5, across=1, steps=4)
+    blade.sheet(p.far, inlay, 0.2, 0.82, -0.56, -0.08, 0.27, 0.5, across=1, steps=3)
     if quill:
-        pipe(p.far, "Accent", [blade.at(0.08 + 0.82 * i / 3, 0.1, 0.22) for i in range(4)], 0.2, 3, 1)
+        pipe(p.far, "Accent", [blade.at(0.08 + 0.82 * i / 2, 0.1, 0.22) for i in range(3)], 0.2, 3, 1)
     for k in range(4):  # barbs
         t = 0.3 + 0.13 * k
         pipe(p.trim, "Accent", [blade.at(t, 0.14, 0.14), blade.at(t + 0.09, 0.75, 0.12)], 0.11, 6, 1)
@@ -57,13 +57,15 @@ def thigh(p):
     mount(p)
     drum(p, HIP, 3.9, 2.9)
     bones(p, HIP, KNEE, 1.6)
-    core(p, (0, -0.3, 17.0), (0, 2.0, 5.4), [1.0, 2.0, 2.1, 1.8, 1.0])
+    core(p, (0, -0.3, 17.0), (0, 2.0, 5.4), [1.0, 2.0, 2.1, 1.8, 1.0], sides=6)
     front = Blade([(0, 1.2, 23.0), (0, 2.9, 17.0), (0, 3.4, 10.6), (0, 3.5, 4.6)], [1.6, 3.1, 3.6, 2.4], Yv, [1.3, 2.4, 2.7, 1.5], 0.75, 0.85)
     petal(p, front)
     gem(p, front.at(0.7, 0, 0.5), front.normal(0.7, 0), 1.1)
     for u in (-0.73, 0.73):
         front.vent(p, 0.45, u, 4, 0.14, 0.055)
         front.studs(p, (0.2, 0.32, 0.62, 0.8), (u,), 0.3)
+    front.sheet(p.far, "Accent", 0.555, 0.605, -1.06, 1.06, 0.8, 0.6, across=4, steps=1)  # a silver band across
+    front.studs(p, (0.58,), (-0.8, 0.8), 0.3, "Primary", 0.75)
     for t in (0.45, 0.3):
         front.hatch(p, t, 0, 0.05, 0.26, "Primary", 0.75)
     for s in (-1, 1):
@@ -114,6 +116,8 @@ def wing(p, s):
     # The light behind the feathers.
     glow = Blade([P(3.2, -0.4, -15.0), P(3.6, -0.6, -9.0), P(3.8, -0.7, -2.0), P(3.8, 0.6, 6.5)], [0.6, 2.7, 2.6, 0.3], Xv * s, [0.1, 0.1, 0.1, 0.1], 0.4, 0.3, 8)
     glow.sheet(p.main, "Glow", across=3)
+    for t in (0.16, 0.33, 0.5, 0.67, 0.84):  # silver ribs across the light
+        glow.sheet(p.far, "Accent", t - 0.018, t + 0.018, -1.1, 1.1, 0.18, 0.76, across=3, steps=1)
     # Flight feathers: the outer ones lie on top.
     feather(p, [P(3.4, 0.4, -16.6), P(4.6, 1.5, -9.0), P(4.9, 3.0, 1.0), P(5.0, 3.0, 6.6), P(4.6, 2.3, 11.8)], [0.5, 1.05, 1.15, 0.9, 0.1], s, 0.3)
     feather(p, [P(3.5, -0.4, -16.2), P(4.6, -0.1, -9.0), P(5.16, 0.5, -1.0), P(4.85, -0.3, 8.8)], [0.5, 1.15, 1.15, 0.1], s, 0.3, "Secondary", "Primary")
@@ -140,7 +144,7 @@ def shin(p):
     keyplate(p, (0, 5.3, 0.9))
     for s in (-1, 1):
         rod(p, KNEE + V((s * 1.7, 0.6, 0.6)), (s * 1.3, 5.2, 1.6), 0.5)
-    core(p, (0, 2.2, -3.2), (0, -0.8, -16.2), [1.3, 2.0, 2.3, 2.0, 1.3])
+    core(p, (0, 2.2, -3.2), (0, -0.8, -16.2), [1.3, 2.0, 2.3, 2.0, 1.3], sides=6)
     # The gate's leaf in front of the shin, with two bars across and light between them.
     front = Blade([(0, 3.8, -2.4), (0, 3.3, -7.0), (0, 1.3, -12.6), (0, -0.7, -17.0)], [1.5, 2.2, 2.3, 1.7], Yv, [1.1, 2.0, 1.9, 1.5], 0.7, 0.7)
     petal(p, front, "Secondary", True, (0.3, 0.68))
@@ -171,8 +175,14 @@ def foot(p):
         for i, (y, z, wide) in enumerate(((-5.9, -18.6, 1.15), (-5.8, -21.4, 1.3))):
             x = 3.5 + i * 0.45
             blade = Blade([(s * x, 0.2 - i * 0.2, -20.6 - i * 0.7), (s * (x + 0.45), -3.2, z - 0.7), (s * (x + 0.4), y, z)], [wide, wide, 0.12], Xv * s, [0.15, 0.35, 0.15], 0.6, 0.5, 6)
-            blade.sheet(p.main, "Primary" if i == 0 else "Secondary", across=4)
+            blade.sheet(p.main, "Primary" if i == 0 else "Secondary", keel=0.12)
             blade.rim(p, "Accent", 0.3)
+            inlay = "Secondary" if i == 0 else "Primary"  # the same stripe and quills as on the wing's feathers
+            blade.sheet(p.far, inlay, 0.14, 0.76, -0.6, -0.1, 0.27, 0.5, across=1, steps=4)
+            pipe(p.far, "Accent", [blade.at(0.08 + 0.82 * j / 3, 0.1, 0.22) for j in range(4)], 0.2, 3, 1)
+            for k in range(3):
+                t = 0.28 + 0.18 * k
+                pipe(p.far, "Accent", [blade.at(t, 0.14, 0.14), blade.at(t + 0.09, 0.75, 0.12)], 0.16, 3, 1)
         lug(p, (s * 1.4, -1.0, -20.4), (s * 4.2, -1.0, -20.5), 0.6)
         gem(p, (s * 4.45, -1.0, -20.5), (s, 0, 0), 0.6)
     instep = Blade([(0, -1.0, -18.8), (0, 1.0, -19.7), (0, 3.0, -21.3)], [1.9, 1.7, 0.8], (0, 0.7, 0.75), [0.4, 0.5, 0.3], 0.55, 0.8, 6)

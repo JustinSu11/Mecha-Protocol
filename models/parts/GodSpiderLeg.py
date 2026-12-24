@@ -5,9 +5,10 @@ the spider legs Justin approved on 2026-12-22.
 x is out, y is sideways across the leg's side view, z is up. Joints: hip (-15,0,0), knee (-1,0,6.6), ankle (12,0,-13.2),
 tip (14,0,-20). The other two God spider legs use the wings, shields and halos of this one."""
 
+import parts.WarlordSpiderLeg as warlord
 from kit.remake import *  # noqa: F403
-from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, belly, bolt, collar, cuff,
-    drum, lathe, line, make, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
+from parts.WarlordSpiderLeg import (ANKLE, HIP, KNEE, MESHES, RISE, SHIN, SIDE, TIP, V, WAY, beam, belly, collar, cuff,
+    drum, line, make, point, rim, rod, saddle, shell_, shin_rams, sized, spine, thigh_frame)
 
 GRADE = "God"
 PAINTS = dict(
@@ -27,6 +28,81 @@ SIZES = [(1.0, 1.0), (2.2, 2.0), (2.9, 2.5), (2.8, 2.4), (2.3, 2.0), (1.8, 1.6)]
 
 
 # ---------------------------------------------------------------- the God pieces
+
+FLAT_LATHE, FLAT_COLLAR, FULL_SADDLE = warlord.lathe, warlord.collar, warlord.saddle
+CLOSE = []  # the close-up node of the piece that is being built
+
+
+def wheel(q, o, r0, r1, h, glow0, g):
+    """A round gold ring with 24 sides and the lit ring inside it, whose outer side is buried in the gold."""
+    tube(q, "Gold", [(-h, r0), (-h, r1), (h, r1), (h, r0)], 24, Matrix.Translation(o))
+    rings = [[tuple(o + V(math.cos(TAU * i / 24) * r, y, math.sin(TAU * i / 24) * r)) for i in range(24)]
+        for y, r in ((g, r0 + 0.06), (g, glow0), (-g, glow0), (-g, r0 + 0.06))]
+    bm = q.mesh["Glow"]
+    made = [[bm.verts.new(p) for p in ring_] for ring_ in rings]
+    for low, high in zip(made, made[1:]):
+        for i in range(24):
+            bm.faces.new((low[(i + 1) % 24], low[i], high[i], high[(i + 1) % 24]))
+
+
+def bolt(q, at, way, r=0.32, ch="Gold"):
+    """A round domed stud. The tiny ones stay four-sided, they are a few pixels wide."""
+    at, way = Vector(at), Vector(way).normalized()
+    u = way.orthogonal().normalized()
+    v = way.cross(u)
+    # A stud that stays in the far model has one band, one that only shows close up has two.
+    fine = getattr(q, "fine", False)
+    n = 4 if r < 0.24 else 10 if fine else 6
+    steps = ((-0.1, 1.15), (r, 0.65)) if n == 4 else ((-0.1, 1.08), (r * 0.5, 0.95), (r * 0.9, 0.5)) if fine else ((-0.1, 1.1), (r * 0.8, 0.7))
+    rings = [[tuple(at + way * h + (u * math.cos(TAU * i / n) + v * math.sin(TAU * i / n)) * r * k) for i in range(n)] for h, k in steps]
+    q.loft(ch, FLAT, rings)
+
+
+def lathe(q, ch, a, b, prof, sides=12):
+    """A lathed piece. The hubs in the middle of the wheels get 16 sides, and the small brass ones become domes."""
+    if sides == 10 and ch in ("Gold", "Glow"):
+        sides = 16
+    elif ch == "Gold" and sides in (6, 7) and len(prof) == 2:
+        (_, r0), (_, r1) = prof
+        prof, sides = [(0, r0), (0.6, r0 * 0.9), (1, min(r0, r1) * 0.55)], 12
+    FLAT_LATHE(q, ch, a, b, prof, sides)
+
+
+def collar(q, ch, c, way, r, w=0.6, sides=6):
+    """The small fittings of the hoses and rams are under a pixel wide from afar, so they only show close up."""
+    FLAT_COLLAR(CLOSE[0] if sides in (4, 5) and CLOSE else q, ch, c, way, r, w, sides)
+
+
+def stay(q, t, a, b, w=1.0, pin_ch="Gold"):
+    """The saddle of the Warlord legs, with its thin side bars and pins only close up."""
+    FULL_SADDLE(q, CLOSE[0] if CLOSE else t, a, b, w, pin_ch)
+
+
+def covered_lathe(q, ch, a, b, prof, sides=12):
+    """For a leg whose knee wheel is a full disc: the hub of the knee drum behind it only shows close up."""
+    at = Vector(a)
+    behind = abs(at.y) > 3.2 and (V(at.x, 0, at.z) - KNEE).length < 0.1
+    lathe(CLOSE[0] if behind and CLOSE else q, ch, a, b, prof, sides)
+
+
+def god(name, paints, shine, thigh, shin, foot, covered=False):
+    """`make` of the Warlord legs, with the round wheels and domed studs of the God parts in the shared pieces."""
+    old = warlord.bolt, warlord.lathe, warlord.collar, warlord.saddle
+    warlord.bolt, warlord.lathe, warlord.collar, warlord.saddle = bolt, covered_lathe if covered else lathe, collar, stay
+
+    def marked(build_it):
+        def both(q, t):
+            t.fine = True
+            CLOSE[:] = [t]
+            build_it(q, t)
+
+        return both
+
+    try:
+        return make(name, paints, shine, marked(thigh), marked(shin), marked(foot), clean=True)
+    finally:
+        warlord.bolt, warlord.lathe, warlord.collar, warlord.saddle = old
+        CLOSE.clear()
 
 
 def wing(q, t, pts, widths, thick=0.6, ch="Primary", inlay="Secondary", edge="Gold", ribs=(0.24, 0.46, 0.68), glow=True):
@@ -48,7 +124,7 @@ def wing(q, t, pts, widths, thick=0.6, ch="Primary", inlay="Secondary", edge="Go
 
     loft(ch, 0.0, 1.0, 10, [(1, 0, 0), (0.6, 1, 0), (-0.6, 1, 0), (-1, 0, 0), (-0.6, -1, 0), (0.6, -1, 0)])
     for k in (1, -1):
-        pipe(q, edge, [sec(u)[0] + sec(u)[2] * k * sec(u)[3] for u in [i / 9 for i in range(10)]], lambda u: 0.3 - 0.18 * u, 4, 1)
+        pipe(q, edge, [sec(u)[0] + sec(u)[2] * k * sec(u)[3] for u in [i / 6 for i in range(7)]], lambda u: 0.3 - 0.18 * u, 4, 1)
     for s in (1, -1):
         loft(inlay, 0.1, 0.8, 6, [(0.52, s, -s * 0.1), (0.26, s, s * 0.34), (-0.26, s, s * 0.34), (-0.52, s, -s * 0.1)][::s])
         pipe(q if glow else t, "Glow" if glow else edge, [sec(u)[0] + SIDE * s * (sec(u)[4] + 0.42) for u in (0.18, 0.34, 0.5, 0.66)], lambda u: 0.3 - 0.14 * u, 4, 1)
@@ -80,7 +156,7 @@ def shield(q, t, at, sizes, t0, t1, lift, grow=1.0, ch="Primary", panel="Seconda
     q.loft(ch, FLAT, [[tuple(pnt(i, u, v)) for u, v in cut] + [tuple(pnt(i, u * 0.8, v - 0.34)) for u, v in cut[::-1]] for i in range(5)])
     for j in (0, 3, 6):
         u, v = cut[j]
-        pipe(q, edge, [pnt(i, u, v, 0.08 if j == 3 else 0) for i in range(5)], 0.27 if j == 3 else 0.24, 4, 1)
+        pipe(q, edge, [pnt(i, u, v, 0.08 if j == 3 else 0) for i in range(5)], 0.27 if j == 3 else 0.24, 3, 1)
     for s in (1, -1):
         rings = []
         for i in (1, 2, 3):
@@ -102,8 +178,7 @@ def halo(q, t, c, y, r, spokes=6, turn=0.3):
     """A gold ring with a lit ring inside it that hangs on both sides of a joint, on short spokes, with points around it."""
     for s in (1, -1):
         o = c + SIDE * s * y
-        for ch, r0, r1, h in (("Gold", r - 0.55, r, 0.3), ("Glow", r - 0.95, r - 0.55, 0.18)):
-            tube(q, ch, [(-h, r0), (-h, r1), (h, r1), (h, r0)], 12, Matrix.Translation(o))
+        wheel(q, o, r - 0.55, r, 0.3, r - 0.95, 0.18)
         for i in range(spokes):
             a = TAU * i / spokes + turn
             w = V(math.cos(a), 0, math.sin(a))
@@ -128,7 +203,7 @@ def shin(q, t):
         shield(q, t, BLADE, SIZES, t0, t1, 1.55)
     # gold bars along the core, so that it shows as a lit cage and not as one field
     for u in (-0.86, 0.86, -0.3, 0.3):
-        pipe(q if abs(u) > 0.5 else t, "Gold", [core(0.05 + 0.9 * i / 9, u, 0.06)[0] for i in range(10)], 0.24, 3, 1)
+        pipe(q if abs(u) > 0.5 else t, "Gold", [core(0.05 + 0.9 * i / 5, u, 0.06)[0] for i in range(6)], 0.24, 3, 1)
     # silver clamps with a gold boss along the inner side of the core, so that the light never is one wide field
     for tt in (0.1, 0.205, 0.3, 0.405):
         c, d = BLADE(tt)
@@ -180,9 +255,8 @@ def thigh(q, t):
 def foot(q, t):
     point(q, t, "Primary", "Secondary", "Gold", "Gold")
     for s in (1, -1):
-        for ch, r0, r1, h in (("Gold", 2.3, 2.75, 0.22), ("Glow", 1.95, 2.3, 0.14)):
-            tube(q, ch, [(-h, r0), (-h, r1), (h, r1), (h, r0)], 12, Matrix.Translation(ANKLE + SIDE * s * 3.55))
+        wheel(q, ANKLE + SIDE * s * 3.55, 2.3, 2.75, 0.22, 1.95, 0.14)
 
 
 def build():
-    return make("GodSpiderLeg", PAINTS, SHINE, thigh, shin, foot, clean=True)
+    return god("GodSpiderLeg", PAINTS, SHINE, thigh, shin, foot)

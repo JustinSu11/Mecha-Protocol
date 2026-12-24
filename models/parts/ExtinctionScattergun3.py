@@ -77,7 +77,7 @@ def blade(p, small):
             n += 1
             steel.append([across_blade(b_, e_, x, f) for x, f in ((-w, low), (w, low), (w, 0.46), (-w, 0.46))])
     p.loft("Hardware", FLAT, steel)
-    # Bands around the back of the blade, each with a barb and a bolt on each side.
+    # Bands around the back of the blade, each with a bolt on each side.
     for y in (-6.6, -2.8, 1.2, 5.2, 8.4):
         t, e = at_blade(y)
         t2, e2 = at_blade(y + 0.7)
@@ -86,11 +86,11 @@ def blade(p, small):
         p.loft("Accent", FLAT, [ring(y, m, t), ring(y + 0.7, m2, t2)])
         for s in (1, -1):
             stud(p, (s * 0.7, y + 0.35, (t + m) / 2), (s, 0, 0), 0.26, "Gold", 0.34)
-        small.turned("Detail", (0, y + 0.5, t), (0, y - 0.3, t + 0.24), [(0, 0.2), (1, 0.03)], 4)
-    # Bone teeth set into the steel, that hang over the glowing edge.
+    # Thick bone thorns rooted in the dark steel, that reach down past the glowing edge.
     for y in (1.4, 2.4, 5.2, 6.4):
         t, e = at_blade(y)
-        p.turned("Secondary", (0, y, e + (t - e) * 0.34), (0, y + 0.45, e - 0.65), [(0, 0.3), (0.45, 0.27), (1, 0.03)], 4)
+        root = e + (t - e) * 0.38
+        p.horn("Secondary", [(0, y, root), (0, y + 0.12, e - 0.1), (0, y + 0.55, e - 0.8)], [0.56, 0.46, 0.05], 6)
 
 
 def mounts(p, small):
@@ -125,7 +125,7 @@ def barrel_and_pump(p, small):
     # The pump: a grip of green plates with bone ribs between two bronze ends.
     p.slab("Primary", frame((0, 0, TUBE - 1.05), X, Y), box(-1.45, 3.1, 1.45, 7.2, 0.45), 1.65, 0.34)
     for y in (2.85, 7.0):
-        p.slab("Accent", frame((0, 0, TUBE - 1.2), X, Y), box(-1.6, y, 1.6, y + 0.55, 0.3), 1.95, 0.14)
+        p.slab("Accent", frame((0, 0, TUBE - 1.2), X, Y), box(-1.6, y, 1.6, y + 0.55, 0.15), 1.95, 0.14)
     for y in (3.75, 4.8, 5.85):
         p.slab("Secondary", frame((0, 0, TUBE - 1.28), X, Y), box(-1.55, y, 1.55, y + 0.55, 0.12), 0.45, 0.1)
         for s in (1, -1):
