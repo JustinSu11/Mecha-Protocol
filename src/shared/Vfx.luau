@@ -101,7 +101,7 @@ Vfx.MOST_PUFFS, Vfx.MOST_LIGHT_PUFFS = 120, 24
 
 Vfx.pictures = {
 	-- A blast: its flames, and its smoke from the same simulation.
-	Blaze = { sheets = { "Blaze1", "Blaze2" }, grid = 4, glow = 0.3, bright = 5, whole = true, fades = 0.7, order = 0 },
+	Blaze = { sheets = { "Blaze1", "Blaze2" }, grid = 4, glow = 0.15, bright = 4, whole = true, fades = 0.7, order = 0 },
 	Billow = {
 		sheets = { "Billow1", "Billow2" },
 		grid = 4,
@@ -114,7 +114,7 @@ Vfx.pictures = {
 	-- Thin smoke with soft edges.
 	Haze = { sheets = { "Haze" }, grid = 4, glow = 0, bright = 1, spin = 25, fades = 0.4, order = -4 },
 	-- Torn flames out of a barrel, seen from the side and from the front.
-	Jet = { sheets = { "Jet1", "Jet2" }, grid = 2, glow = 0.2, bright = 5.5, streak = true, fades = 0.6, order = 1 },
+	Jet = { sheets = { "Jet1", "Jet2" }, grid = 2, glow = 0.1, bright = 4.5, streak = true, fades = 0.6, order = 1 },
 	Star = { sheets = { "Star" }, grid = 2, glow = 0.4, bright = 9, fades = 0.6, order = 2 },
 	-- The first moment of a hit, and the flat streak of light through it.
 	Heart = { sheets = { "Heart" }, grid = 1, glow = 0.4, bright = 10, fades = 0.5, order = 3 },
@@ -132,7 +132,7 @@ Vfx.pictures = {
 local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 85 }, { 70, 60, 52 }
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
 -- For what has to stand out from a bright sky.
-local DEEP = { 145, 45, 240 }
+local DEEP, GLASS = { 145, 45, 240 }, { 52, 16, 96 }
 -- Paler than the bubble, so that a ripple doesn't look like the blue outline of a friend.
 local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
@@ -338,7 +338,8 @@ local effects: { [string]: Effect } = {
 				to = 400,
 				look = "ForceField",
 			},
-			{ layer = 3, kind = "Ball", at = 0, lasts = 0.5, color = SOOT, from = 20, to = 380, look = "Smoke" },
+			-- Dark glass, so that the whole dome shows in front of a bright sky and not only its edge.
+			{ layer = 3, kind = "Ball", at = 0, lasts = 0.5, color = GLASS, from = 20, to = 380, look = "Smoke" },
 			{
 				layer = 4,
 				kind = "Puffs",

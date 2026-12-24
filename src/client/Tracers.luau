@@ -20,6 +20,8 @@ local MOST = 150
 -- Nothing is drawn while the game is minimized. After this many seconds without a picture, new shots don't show, so
 -- they can't pile up.
 local STOPPED = 2
+-- Strips that no shot used for this many seconds go away.
+local IDLE = 10
 -- A shot is never thinner than this share of its distance to the camera, which is about a pixel and a half.
 local THINNEST = 0.002
 -- The front of the head, and the glow around it, in widths of the shot. The glow is this see-through.
@@ -46,7 +48,8 @@ type Flying = {
 }
 
 local flying: { [Flying]: true } = {}
-local free: { Strips } = {}
+-- The strips that wait for the next shot, and since when. The ones that wait longest are first.
+local free: { { strips: Strips, since: number } } = {}
 local count = 0
 local drawnAt = os.clock()
 
@@ -142,7 +145,8 @@ function Tracers.show(shots: { Barrel.Shot })
 		if not look or not bolt or path.Magnitude < 0.05 or count >= MOST then
 			continue
 		end
-		local strips = table.remove(free) or newStrips()
+		local last = table.remove(free)
+		local strips = if last then last.strips else newStrips()
 		for _, beam in strips.core do
 			beam.Color = ColorSequence.new(rgb(look.hot))
 			beam.Brightness = bolt.bright
@@ -173,8 +177,15 @@ function Tracers.start()
 			if move(shot, seconds, eye) then
 				flying[shot] = nil
 				count -= 1
-				table.insert(free, shot.strips)
+				table.insert(free, { strips = shot.strips, since = drawnAt })
 			end
+		end
+		-- One in each picture is enough.
+		if free[1] and drawnAt - free[1].since > IDLE then
+			for _, spot in free[1].strips.spots do
+				spot:Destroy()
+			end
+			table.remove(free, 1)
 		end
 	end)
 end

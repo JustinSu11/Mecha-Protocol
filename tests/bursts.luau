@@ -197,9 +197,22 @@ for _, list in { ShotFx.muzzles, ShotFx.hits } do
 			if puff == "Needle" or puff == "Jet" then
 				assert(turn and #turn == 1 and turn[1] == -90, `{name}: its {puff} flies sideways`)
 			end
-			-- A blast is a ball. Drawn where it hit, all but its edges was inside the block (2026-12-24).
+			-- A blast is a ball. Drawn where it hit, all but its edges was inside the block (2026-12-24). Roblox also fades a
+			-- picture that is closer to a surface than about its own size, so half of that still looked like a ghost.
 			if list == ShotFx.hits and (puff == "Blaze" or puff == "Billow") then
 				assert(emitter.ZOffset >= layer.to * 0.4, `{name}: what it hit hides its {puff}`)
+				if name == "Slug" or name == "Missile" or name == "Burst" then
+					local front = emitter.ZOffset + (layer.ahead or 0)
+					assert(front >= layer.to * 0.65, `{name}: what it hit shows through its {puff}`)
+				end
+			end
+			-- The flame comes out of the barrel. The picture has nothing in the lowest quarter of its height, and at first the
+			-- flame covered the front of the barrel (2026-12-24).
+			if puff == "Jet" then
+				local back = (layer.ahead or 0) - layer.to / 4
+				assert(back > -0.1 * layer.to and back < 0.1 * layer.to, `{name}: its flame starts {back} studs off`)
+			elseif puff == "Star" then
+				assert((layer.ahead or 0) >= layer.to / 5, `{name}: its flash covers the barrel`)
 			end
 			if puff == "Molten" then
 				assert(emitter.ZOffset < 1, `{name}: its dent floats above the surface`)
@@ -220,14 +233,18 @@ end
 assert(count("ParticleEmitter") <= before, "Every hit makes new emitters")
 
 -- A fight has effects of many sizes and colors. On 2026-12-24 every one of them left its emitters behind, 775 after a few
--- minutes. What nothing used for a while is gone after the next effect.
+-- minutes, and with 36 guns on two mechs 2,267, still there a minute after the last shot. What nothing used for a while
+-- goes away by itself.
 for step = 1, 200 do
 	play(slug, 1 + step / 10)
 end
 assert(count("Attachment") < 700, `{count("Attachment")} attachments are left of a long fight`)
-pass(60)
+pass(30)
+assert(count("Attachment") == 0, `{count("Attachment")} attachments are left half a minute after a fight`)
+-- And the next fight is cleaned up as well.
 play(slug, 1)
-pass(1)
-assert(count("Attachment") <= #slug.layers, `{count("Attachment")} attachments are left after a fight`)
+assert(count("Attachment") > 0)
+pass(30)
+assert(count("Attachment") == 0, "Only the first fight is cleaned up")
 
 print("ok: sparks fly head first, blasts show in front of what they hit, and a long fight leaves nothing behind")

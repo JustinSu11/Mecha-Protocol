@@ -30,9 +30,8 @@ export type Look = {
 	strength: number,
 }
 
--- What burns, from its hottest to its coldest, and the soot of its flames. Dust, metal and old smoke look the same for
--- every gun.
-type Tone = { hot: Color, fire: Color, spark: Color, ember: Color, cold: Color, lamp: Color, soot: Color }
+-- What burns, from its hottest to its coldest. Everything else looks the same for every gun.
+type Tone = { hot: Color, fire: Color, spark: Color, ember: Color, cold: Color, lamp: Color }
 local FIRE: Tone = {
 	hot = { 255, 200, 130 },
 	fire = { 255, 138, 52 },
@@ -40,12 +39,12 @@ local FIRE: Tone = {
 	ember = { 255, 100, 28 },
 	cold = { 120, 20, 5 },
 	lamp = { 255, 160, 80 },
-	soot = { 78, 70, 63 },
 }
--- A set color is darker than fire, so it needs darker soot behind it to stand out.
-local DARK_SOOT = { 56, 50, 45 }
-local SMOKE, DUST = { 118, 108, 99 }, { 214, 190, 162 }
-local METAL, DIRT = { 46, 44, 44 }, { 92, 66, 48 }
+-- The sun makes these about twice as light as they are here.
+local SOOT, SMOKE, DUST = { 56, 50, 45 }, { 78, 72, 66 }, { 120, 104, 86 }
+local METAL, DIRT = { 46, 44, 44 }, { 62, 45, 33 }
+-- The ring of dust is no particle, so the sun doesn't change it.
+local RING_DUST = { 214, 190, 162 }
 
 -- A shot flies this fast, in studs a second, but it never takes longer than `LONGEST` seconds, because the server has
 -- already dealt its damage.
@@ -78,6 +77,17 @@ local function burst(
 		light = isLight,
 	}
 end
+-- The white burst at the end of a barrel, in front of it.
+local function star(tone: Tone, lasts: number, from: number, to: number): Layer
+	local layer = burst("Star", tone.hot, lasts, from, to, true)
+	layer.ahead = to * 0.25
+	return layer
+end
+-- The fire and the smoke of a blast on a surface sit on it like a ball. Roblox fades what is close in front of a surface.
+local function resting(layer: Layer): Layer
+	layer.ahead = layer.to * 0.15
+	return layer
+end
 local function flames(tone: Tone, lasts: number, from: number, to: number): Layer
 	return {
 		layer = 2,
@@ -93,22 +103,21 @@ local function flames(tone: Tone, lasts: number, from: number, to: number): Laye
 		light = true,
 	}
 end
-local function billow(tone: Tone, lasts: number, from: number, to: number, clear: number): Layer
+local function billow(lasts: number, from: number, to: number): Layer
 	return {
 		layer = 3,
 		kind = "Puffs",
 		puff = "Billow",
 		at = 0,
 		lasts = lasts,
-		color = tone.soot,
+		color = SOOT,
 		from = from,
 		to = to,
 		count = 1,
 		speed = 0,
-		clear = clear,
 	}
 end
--- The flame starts at the tip of the barrel, which is 0.3 of the way up its picture.
+-- The flame starts at the tip of the barrel, also when it is at its biggest. Its picture is empty below 0.24 of its height.
 local function jet(tone: Tone, lasts: number, from: number, to: number, count: number, spread: number): Layer
 	return {
 		layer = 2,
@@ -122,12 +131,11 @@ local function jet(tone: Tone, lasts: number, from: number, to: number, count: n
 		count = count,
 		speed = 0.1,
 		spread = spread,
-		ahead = from * 0.2,
+		ahead = to * 0.26,
 		light = true,
 	}
 end
 local function haze(
-	tone: Tone,
 	layer: number,
 	at: number,
 	lasts: number,
@@ -144,7 +152,7 @@ local function haze(
 		puff = "Haze",
 		at = at,
 		lasts = lasts,
-		color = if layer == 3 then tone.soot elseif layer == 5 then DUST else SMOKE,
+		color = if layer == 3 then SOOT elseif layer == 5 then DUST else SMOKE,
 		from = from,
 		to = to,
 		count = count,
@@ -194,7 +202,7 @@ local function dust(lasts: number, from: number, to: number): Layer
 		soft = true,
 		at = 0,
 		lasts = lasts,
-		color = DUST,
+		color = RING_DUST,
 		from = from,
 		to = to,
 		light = true,
@@ -267,14 +275,14 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Cannon = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.09, 15, 19, true),
+				star(tone, 0.09, 15, 19),
 				-- As long as its sound is at its loudest.
 				burst("Glow", tone.fire, 0.3, 30, 22),
 				jet(tone, 0.15, 30, 38, 1, 0),
-				haze(tone, 3, 0.03, 0.8, 13, 22, 2, 60, 14, 0.5),
+				haze(3, 0.03, 0.8, 13, 22, 2, 60, 14, 0.5),
 				needles(tone, 0.2, 9, 9, 260, 13),
 				embers(tone, 0.6, 0.9, 9, 110, 26),
-				haze(tone, 7, 0.1, 1.6, 10, 22, 2, 10, 50, 0.55),
+				haze(7, 0.1, 1.6, 10, 22, 2, 10, 50, 0.55),
 				lamp(tone, 0.3, 6, 50),
 			},
 			skipped = { [5] = NOTHING_TOUCHED },
@@ -285,11 +293,11 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 		return {
 			often = true,
 			layers = {
-				burst("Star", tone.hot, 0.05, 6, 8, true),
+				star(tone, 0.05, 6, 8),
 				jet(tone, 0.07, 12, 16, 1, 3),
-				haze(tone, 3, 0.01, 0.4, 3, 7, 1, 40, 10, 0.7),
+				haze(3, 0.01, 0.4, 3, 7, 1, 40, 10, 0.7),
 				needles(tone, 0.12, 5, 2, 220, 9),
-				haze(tone, 7, 0.06, 0.8, 4, 9, 1, 6, 40, 0.75),
+				haze(7, 0.06, 0.8, 4, 9, 1, 6, 40, 0.75),
 			},
 			skipped = {
 				[5] = NOTHING_TOUCHED,
@@ -302,13 +310,13 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Scattergun = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.08, 18, 24, true),
+				star(tone, 0.08, 18, 24),
 				burst("Glow", tone.fire, 0.1, 30, 22),
 				jet(tone, 0.13, 24, 32, 3, 17),
-				haze(tone, 3, 0.03, 0.8, 12, 24, 3, 80, 26, 0.5),
+				haze(3, 0.03, 0.8, 12, 24, 3, 80, 26, 0.5),
 				needles(tone, 0.22, 7, 18, 300, 20),
 				embers(tone, 0.5, 0.8, 12, 140, 30),
-				haze(tone, 7, 0.1, 1.5, 10, 22, 2, 10, 50, 0.6),
+				haze(7, 0.1, 1.5, 10, 22, 2, 10, 50, 0.6),
 				lamp(tone, 0.1, 6, 50),
 			},
 			skipped = { [5] = NOTHING_TOUCHED },
@@ -318,12 +326,12 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Launcher = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.07, 12, 15, true),
+				star(tone, 0.07, 12, 15),
 				jet(tone, 0.11, 18, 24, 1, 0),
-				haze(tone, 3, 0.02, 1, 12, 26, 3, 70, 20, 0.4),
+				haze(3, 0.02, 1, 12, 26, 3, 70, 20, 0.4),
 				needles(tone, 0.16, 6, 5, 180, 16),
 				dust(0.3, 6, 26),
-				haze(tone, 7, 0.08, 1.8, 14, 28, 2, 8, 60, 0.5),
+				haze(7, 0.08, 1.8, 14, 28, 2, 8, 60, 0.5),
 				lamp(tone, 0.1, 5, 40),
 			},
 			skipped = { [6] = "It coughs a shell out, so nothing breaks." },
@@ -332,11 +340,11 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Flak = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.07, 11, 14, true),
+				star(tone, 0.07, 11, 14),
 				jet(tone, 0.1, 22, 28, 1, 2),
-				haze(tone, 3, 0.02, 0.6, 9, 16, 1, 60, 12, 0.55),
+				haze(3, 0.02, 0.6, 9, 16, 1, 60, 12, 0.55),
 				needles(tone, 0.16, 7, 5, 260, 10),
-				haze(tone, 7, 0.08, 1.1, 8, 16, 1, 8, 50, 0.65),
+				haze(7, 0.08, 1.1, 8, 16, 1, 8, 50, 0.65),
 				lamp(tone, 0.08, 4, 36),
 			},
 			skipped = {
@@ -349,12 +357,12 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Missile = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.1, 10, 14, true),
+				star(tone, 0.1, 10, 14),
 				jet(tone, 0.16, 16, 20, 1, 0),
-				haze(tone, 3, 0, 1.1, 10, 24, 4, 46, 70, 0.4),
+				haze(3, 0, 1.1, 10, 24, 4, 46, 70, 0.4),
 				needles(tone, 0.2, 6, 6, 160, 40),
 				embers(tone, 0.7, 0.8, 8, 70, 60),
-				haze(tone, 7, 0.1, 2.2, 14, 32, 3, 9, 70, 0.45),
+				haze(7, 0.1, 2.2, 14, 32, 3, 9, 70, 0.45),
 				lamp(tone, 0.2, 5, 40),
 			},
 			skipped = { [5] = NOTHING_TOUCHED },
@@ -364,7 +372,7 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 	Railgun = function(tone)
 		return {
 			layers = {
-				burst("Star", tone.hot, 0.1, 18, 24, true),
+				star(tone, 0.1, 18, 24),
 				burst("Glow", tone.fire, 0.16, 40, 28),
 				{
 					layer = 2,
@@ -380,11 +388,11 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 					spread = 40,
 					light = true,
 				},
-				haze(tone, 3, 0.03, 0.8, 9, 20, 2, 40, 40, 0.6),
+				haze(3, 0.03, 0.8, 9, 20, 2, 40, 40, 0.6),
 				needles(tone, 0.26, 10, 16, 300, 24),
 				{ layer = 5, kind = "Ring", at = 0, lasts = 0.35, color = tone.hot, from = 4, to = 30 },
 				embers(tone, 0.8, 0.9, 14, 90, 50),
-				haze(tone, 7, 0.12, 1.4, 8, 18, 2, 6, 30, 0.65),
+				haze(7, 0.12, 1.4, 8, 18, 2, 6, 30, 0.65),
 				lamp(tone, 0.25, 8, 50),
 			},
 			skipped = {},
@@ -395,10 +403,10 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 		return {
 			often = true,
 			layers = {
-				burst("Star", tone.hot, 0.05, 5, 7, true),
+				star(tone, 0.05, 5, 7),
 				jet(tone, 0.06, 8, 10, 1, 4),
-				haze(tone, 3, 0.01, 0.35, 2.5, 6, 1, 26, 14, 0.7),
-				haze(tone, 7, 0.06, 0.6, 3, 7, 1, 5, 40, 0.75),
+				haze(3, 0.01, 0.35, 2.5, 6, 1, 26, 14, 0.7),
+				haze(7, 0.06, 0.6, 3, 7, 1, 5, 40, 0.75),
 			},
 			skipped = {
 				[4] = "The streak of the shot already shows where it goes.",
@@ -430,11 +438,11 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					count = 1,
 					speed = 0,
 				},
-				haze(tone, 3, 0, 0.5, 3, 8, 1, 14, 40, 0.5),
+				haze(3, 0, 0.5, 3, 8, 1, 14, 40, 0.5),
 				needles(tone, 0.26, 8, 9, 230, 58),
 				dent(tone, 0.6, 3.5),
 				embers(tone, 0.6, 0.9, 4, 90, 60),
-				haze(tone, 7, 0.08, 0.9, 5, 11, 1, 10, 50, 0.6),
+				haze(7, 0.08, 0.9, 5, 11, 1, 10, 50, 0.6),
 			},
 			skipped = { [8] = TOO_MANY },
 		}
@@ -445,14 +453,14 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 			layers = {
 				burst("Heart", tone.hot, 0.1, 30, 40, true),
 				burst("Flare", tone.hot, 0.13, 60, 40),
-				flames(tone, 1.1, 30, 40),
-				billow(tone, 1.1, 30, 40, 0),
+				resting(flames(tone, 1.1, 30, 40)),
+				resting(billow(1.1, 30, 40)),
 				needles(tone, 0.34, 16, 30, 340, 58),
 				dent(tone, 1.7, 11),
 				dust(0.4, 10, 48),
 				chunks(METAL, 1.2, 3, 12, 120, 62),
 				embers(tone, 1.4, 2.2, 26, 190, 75),
-				haze(tone, 7, 0.2, 2.4, 20, 38, 3, 9, 40, 0.4),
+				haze(7, 0.2, 2.4, 20, 38, 3, 9, 40, 0.4),
 				lamp(tone, 0.25, 8, 60),
 			},
 			skipped = {},
@@ -478,13 +486,13 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					spread = 80,
 					light = true,
 				},
-				haze(tone, 3, 0.02, 0.9, 12, 26, 2, 26, 50, 0.45),
+				haze(3, 0.02, 0.9, 12, 26, 2, 26, 50, 0.45),
 				needles(tone, 0.36, 18, 34, 360, 60),
 				dent(tone, 2.4, 14),
 				dust(0.35, 8, 56),
 				chunks(METAL, 1.2, 3, 10, 130, 60),
 				embers(tone, 1.5, 2, 24, 180, 78),
-				haze(tone, 7, 0.2, 2.4, 14, 30, 2, 8, 40, 0.5),
+				haze(7, 0.2, 2.4, 14, 30, 2, 8, 40, 0.5),
 				lamp(tone, 0.3, 9, 60),
 			},
 			skipped = {},
@@ -508,12 +516,12 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					speed = 0,
 					light = true,
 				},
-				haze(tone, 3, 0, 0.7, 12, 26, 3, 50, 75, 0.45),
+				haze(3, 0, 0.7, 12, 26, 3, 50, 75, 0.45),
 				needles(tone, 0.34, 14, 34, 300, 75),
 				dust(0.35, 12, 54),
 				chunks(METAL, 1.3, 3.4, 16, 130, 70),
 				embers(tone, 1.2, 1.6, 16, 150, 75),
-				haze(tone, 7, 0.1, 1.5, 12, 26, 2, 8, 60, 0.55),
+				haze(7, 0.1, 1.5, 12, 26, 2, 8, 60, 0.55),
 				lamp(tone, 0.14, 5, 45),
 			},
 			skipped = {},
@@ -526,8 +534,8 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 			layers = {
 				burst("Heart", tone.hot, 0.11, 50, 72, true),
 				burst("Flare", tone.hot, 0.16, 120, 80),
-				flames(tone, 1.6, 66, 92),
-				billow(tone, 1.6, 66, 92, 0),
+				resting(flames(tone, 1.6, 66, 92)),
+				resting(billow(1.6, 66, 92)),
 				needles(tone, 0.4, 20, 28, 380, 70),
 				dust(0.5, 20, 100),
 				skirt(1.8, 24, 52, 9, 130),
@@ -550,7 +558,7 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 				},
 				chunks(DIRT, 1.7, 5.5, 26, 230, 32),
 				embers(tone, 1.8, 2.8, 26, 230, 65),
-				haze(tone, 7, 0.3, 3.4, 40, 74, 3, 12, 30, 0.4),
+				haze(7, 0.3, 3.4, 40, 74, 3, 12, 30, 0.4),
 				lamp(tone, 0.35, 10, 60),
 			},
 			skipped = {},
@@ -578,7 +586,7 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 				},
 				needles(tone, 0.3, 14, 26, 340, 180),
 				chunks(METAL, 1.3, 2.6, 14, 170, 180),
-				haze(tone, 7, 0.2, 3.6, 34, 62, 3, 8, 180, 0.35),
+				haze(7, 0.2, 3.6, 34, 62, 3, 8, 180, 0.35),
 				lamp(tone, 0.15, 6, 60),
 			},
 			skipped = { [5] = "Nothing is near enough to touch in the air." },
@@ -590,14 +598,14 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 			layers = {
 				burst("Heart", tone.hot, 0.1, 38, 54, true),
 				burst("Flare", tone.hot, 0.13, 80, 54),
-				flames(tone, 1.4, 46, 64),
-				billow(tone, 1.4, 46, 64, 0),
+				resting(flames(tone, 1.4, 46, 64)),
+				resting(billow(1.4, 46, 64)),
 				needles(tone, 0.36, 17, 26, 340, 66),
 				dent(tone, 1.8, 14),
 				dust(0.45, 14, 66),
 				chunks(METAL, 1.3, 3.4, 12, 140, 62),
 				embers(tone, 1.6, 2.4, 26, 200, 75),
-				haze(tone, 7, 0.25, 2.8, 28, 54, 3, 10, 40, 0.4),
+				haze(7, 0.25, 2.8, 28, 54, 3, 10, 40, 0.4),
 				lamp(tone, 0.3, 9, 60),
 			},
 			skipped = {},
@@ -625,7 +633,7 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					spread = 180,
 					drag = 3,
 				},
-				billow(tone, 1.9, 110, 150, 0),
+				billow(1.9, 110, 150),
 				needles(tone, 0.5, 28, 34, 420, 180),
 				{
 					layer = 5,
@@ -634,7 +642,7 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					fixed = true,
 					at = 0,
 					lasts = 0.7,
-					color = DUST,
+					color = RING_DUST,
 					from = 30,
 					to = 260,
 					light = true,
@@ -648,7 +656,7 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					puff = "Haze",
 					at = 0.4,
 					lasts = 6,
-					color = tone.soot,
+					color = SOOT,
 					from = 60,
 					to = 140,
 					count = 8,
@@ -681,11 +689,11 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					speed = 0,
 					light = true,
 				},
-				haze(tone, 3, 0, 0.6, 7, 16, 2, 24, 70, 0.55),
+				haze(3, 0, 0.6, 7, 16, 2, 24, 70, 0.55),
 				needles(tone, 0.4, 11, 36, 260, 70),
 				dust(0.3, 8, 32),
 				embers(tone, 1.1, 1.4, 22, 140, 70),
-				haze(tone, 7, 0.08, 1.2, 8, 18, 1, 8, 50, 0.6),
+				haze(7, 0.08, 1.2, 8, 18, 1, 8, 50, 0.6),
 				lamp(tone, 0.12, 4, 36),
 			},
 			skipped = {},
@@ -732,7 +740,6 @@ local function toned(color: Color): Tone
 		ember = tint(FIRE.ember),
 		cold = tint(FIRE.cold),
 		lamp = tint(FIRE.lamp),
-		soot = DARK_SOOT,
 	}
 end
 

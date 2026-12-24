@@ -73,6 +73,14 @@ local Tracers = load("src/client/Tracers.luau", {
 			if class == "Beam" then
 				table.insert(beams, made)
 			end
+			-- What sits on a spot goes with it.
+			function made:Destroy()
+				for index = #beams, 1, -1 do
+					if beams[index].Parent == self then
+						table.remove(beams, index)
+					end
+				end
+			end
 			return made
 		end,
 	},
@@ -187,12 +195,20 @@ now += 60
 for _ = 1, 1000 do
 	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
 end
-assert(#picture(0.016) == 0 and #beams == made, "Shots pile up while the game is minimized")
+assert(#picture(0.016) == 0 and #beams <= made, "Shots pile up while the game is minimized")
 -- And a big fight shows many shots, but not without end.
 for _ = 1, 1000 do
 	Tracers.show({ shot("JunkMachineGun", Vector3.zero, far) })
 end
 assert(#picture(0.016) >= 200 and #beams <= 1000, "A big fight has no limit")
+
+-- When the fight is over, nothing of it stays behind. On 2026-12-24 484 spots were still there a minute later.
+for _ = 1, 20 * 60 do
+	picture(1 / 60)
+end
+assert(#beams == 0, `{#beams} beams are left after a fight`)
+Tracers.show({ shot("JunkCannon", Vector3.zero, far) })
+assert(#picture(0.016) == full, "The next fight shows no shots")
 
 -- A scattergun points along its aim, however its pellets fly and however many arrive in one message.
 local at, aimAt = Vector3.new(10, 60, 5), Vector3.new(300, 40, -290)

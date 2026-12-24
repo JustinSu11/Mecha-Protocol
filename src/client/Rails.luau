@@ -25,8 +25,11 @@ local ARC_WIDE = 0.24
 local ARC_CLEAR = 0.45
 -- The thread around the beam: studs between two of its corners, how far it turns there, and how far out it is.
 local THREAD_STEP, THREAD_TURN, THREAD_OUT = 2, 0.9, 2.2
--- The dark edge of the beam: how wide it is next to the glow, and how see-through it starts.
-local EDGE_WIDE, EDGE_CLEAR = 1.5, 0.35
+-- The glow of the beam from its middle to its edge: how wide each strip of it is, as a share of `look.wide`, and how
+-- see-through it starts. The last one is dark, so that the beam stands out from a bright sky.
+local GLOWS = { { 0.7, 0 }, { 1.2, 0.45 }, { 1.8, 0.7 }, { 2.6, 0.75 } }
+-- The beam fades over this many studs at both ends, instead of ending in a straight line.
+local FADES = 14
 local WHITE = Color3.new(1, 1, 1)
 
 type Arc = { spots: { Attachment } }
@@ -168,23 +171,48 @@ local function spotAt(position: Vector3): Attachment
 	return spot
 end
 
+-- How see-through a strip is from its start to its end, when `first` and `last` of its length fade there.
+local function along(clear: number, first: number, last: number): NumberSequence
+	local points = {}
+	if first > 0 then
+		table.insert(points, NumberSequenceKeypoint.new(0, 1))
+	end
+	table.insert(points, NumberSequenceKeypoint.new(first, clear))
+	table.insert(points, NumberSequenceKeypoint.new(1 - last, clear))
+	if last > 0 then
+		table.insert(points, NumberSequenceKeypoint.new(1, 1))
+	end
+	return NumberSequence.new(points)
+end
+
 -- The beam of one shot, from the muzzle to where it ended. The thread around it only shows up close.
 local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: boolean)
 	local spots: { Attachment } = {}
-	local cores: { Beam }, glows: { Beam }, edges: { Beam }, threads: { Beam } = {}, {}, {}, {}
+	-- Each piece of the beam has a white core and the strips of its glow.
+	local pieces: { { core: Beam, glows: { Beam }, first: number, last: number } } = {}
+	local threads: { Beam } = {}
 	local count = Barrel.sections((to - from).Magnitude)
 	local last = spotAt(from)
 	table.insert(spots, last)
 	for index = 1, count do
 		local spot = spotAt(from:Lerp(to, index / count))
 		table.insert(spots, spot)
-		table.insert(glows, strip(last, spot, rgb(look.color), look.wide, false))
 		local core = strip(last, spot, WHITE, look.wide / 3, true)
 		core.ZOffset = 0.1
-		table.insert(cores, core)
-		local edge = strip(last, spot, rgb(look.dark), look.wide * EDGE_WIDE, false)
-		edge.ZOffset = -0.1
-		table.insert(edges, edge)
+		local glows = {}
+		for order, glow in GLOWS do
+			local color = if order == #GLOWS then look.dark else look.color
+			local made = strip(last, spot, rgb(color), look.wide * glow[1], false)
+			made.ZOffset = -0.1 * order
+			table.insert(glows, made)
+		end
+		local fades = math.min(FADES * count / (to - from).Magnitude, 0.4)
+		table.insert(pieces, {
+			core = core,
+			glows = glows,
+			first = if index == 1 then fades else 0,
+			last = if index == count then fades else 0,
+		})
 		last = spot
 	end
 	if look.winds and not isLight then
@@ -210,20 +238,15 @@ local function beam(look: RailFx.Look, from: Vector3, to: Vector3, isLight: bool
 		age = os.clock() - shownAt
 		local coreAge = math.min(age / RailFx.CORE_LASTS, 1)
 		local glowAge = math.min(age / RailFx.GLOW_LASTS, 1)
-		for _, each in cores do
-			local width = look.wide / 3 * (1 - 0.7 * coreAge)
-			each.Width0, each.Width1 = width, width
-			each.Transparency = NumberSequence.new(coreAge ^ 2)
-		end
-		for _, each in glows do
-			local width = look.wide * (1 - 0.6 * glowAge)
-			each.Width0, each.Width1 = width, width
-			each.Transparency = NumberSequence.new(glowAge ^ 2)
-		end
-		for _, each in edges do
-			local width = look.wide * EDGE_WIDE * (1 - 0.6 * glowAge)
-			each.Width0, each.Width1 = width, width
-			each.Transparency = NumberSequence.new(EDGE_CLEAR + (1 - EDGE_CLEAR) * glowAge)
+		for _, piece in pieces do
+			local thin = look.wide / 3 * (1 - 0.7 * coreAge)
+			piece.core.Width0, piece.core.Width1 = thin, thin
+			piece.core.Transparency = along(coreAge ^ 2, piece.first, piece.last)
+			for order, glow in GLOWS do
+				local each, width = piece.glows[order], look.wide * glow[1] * (1 - 0.6 * glowAge)
+				each.Width0, each.Width1 = width, width
+				each.Transparency = along(glow[2] + (1 - glow[2]) * glowAge ^ 2, piece.first, piece.last)
+			end
 		end
 		for _, each in threads do
 			each.Transparency = NumberSequence.new(glowAge)
