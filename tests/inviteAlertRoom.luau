@@ -134,4 +134,12 @@ do
 	assert(not covers(card, given[3]), `the invite covers the next match's lines on {name}`)
 	assert(card.y == show(given[1], given[2], nil, 0).y, `the lines beside the invite push it down on {name}`)
 end
-print("ok: an invite stays clear of the next match's lines")
+-- The menu button stays free on an upright phone. On one 390 pixels wide, in Studio on 2026-12-24, it was 44 pixels at 10
+-- from the left and 220 from the top, and the card reached from 53 to 373 across and down to 232.
+for _, size in { { 390, 786 }, { 360, 742 }, { 320, 568 } } do
+	local menu = { x = 10, y = size[2] / 2 - 173, w = 44, h = 44 }
+	local card = show(size[1], size[2], { x = size[1] / 2 - 87, y = 34, w = 174, h = 77 }, 0)
+	assert(not covers(card, menu), `the invite covers the menu button on a phone {size[1]} pixels wide`)
+	assert(card.x + card.w <= size[1] and card.w >= 240, `the invite is {card.w} pixels wide on {size[1]}`)
+end
+print("ok: an invite stays clear of the next match's lines and the menu button")

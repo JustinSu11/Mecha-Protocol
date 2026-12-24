@@ -39,6 +39,8 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = ORDER
 	local card = ShopUi.panel(gui)
+	-- ADMIN looks for it by this name, to keep clear of it.
+	card.Name = "Card"
 	card.AnchorPoint = Vector2.new(1, 0)
 	card.Active = true
 	card.Visible = false
@@ -89,6 +91,11 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		local isShort = TvScale.size(gui).Y < SHORT
 		local width, pad = if isShort then 230 else 320, if isShort then 9 else 14
 		local height = TvScale.size(gui).Y
+		if not isShort and EdgeColumn.folds(TvScale.size(gui).X, height) then
+			-- On an upright phone it stands as low as the menu button at the left edge, so it ends beside it.
+			local menu = EdgeColumn.burger(height, false).x + EdgeColumn.HEIGHT
+			width = math.min(width, TvScale.size(gui).X - EDGE - GAP - menu)
+		end
 		-- Below the Leaderboard button, or on a phone on its side below the orange plate at the top.
 		card.Position = UDim2.new(
 			1,
