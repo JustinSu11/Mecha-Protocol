@@ -141,6 +141,27 @@ assert(state.shield == full, "The last fight's damage carried over")
 Damage.hit(state, 3, full)
 assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
+-- A shield refills by itself: it starts after 10 seconds without damage and is full 5 seconds later, broken or not.
+state = Damage.new({ shielded[1], shielded[2], shielded[3] })
+Damage.hit(state, 3, 100)
+assert(not Damage.refillShield(state, 9.9, 1) and state.shield == 200, "It refilled within 10 seconds of a hit")
+assert(Damage.refillShield(state, 10, 1) and near(state.shield, 260), "A fifth of the whole shield comes back a second")
+assert(Damage.refillShield(state, 11, 1) and state.shield == 300 and not Damage.refillShield(state, 12, 1))
+assert(Damage.hit(state, 3, 350).shieldBroke and state.shield == 0)
+for second = 1, 5 do
+	assert(
+		Damage.refillShield(state, 9 + second, 1) and near(state.shield, 60 * second),
+		"A broken shield stayed broken"
+	)
+end
+assert(Damage.hit(state, 3, 300).shieldBroke and state.health[3] == 150, "The refilled shield soaks up damage again")
+-- Repairs never fill it, and without a shield part nothing comes back until a repair brings the part back.
+Damage.hit(state, 2, 1000)
+assert(not state.attached[2] and not Damage.refillShield(state, 60, 1) and state.shield == 0)
+state.attached[2] = true
+assert(Damage.refillShield(state, 60, 1) and near(state.shield, 60), "A repaired shield part doesn't refill")
+assert(not Damage.refillShield(Damage.new(StarterKit.build), 60, 1), "A mech without a shield grew one")
+
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
 local heavy = LoadTestBuild()
 assert(#heavy == BuildRules.MAX_PARTS, "The load test needs a full mech")
