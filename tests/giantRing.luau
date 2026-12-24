@@ -4,6 +4,7 @@
 -- under it, nothing of the old scenery stands in a hall or a practice arena, and what pilots use on foot, the elevator and the
 -- spectators' gallery, can be reached and is in no mech's way.
 local roblox = require("@lune/roblox")
+local DockPlan = require("../src/shared/DockPlan")
 local GiantBayKit = require("../.lune/giantBayKit")
 local CFrame, Vector3, Instance = roblox.CFrame, roblox.Vector3, roblox.Instance
 
@@ -142,7 +143,9 @@ for slot = 1, 32 do
 		local floors = {}
 		for _, part in solids do
 			local box = GiantBayKit.boxOf(axes, part)
-			if box.high.Z > INNER and box.low.Z < OUTER and math.abs(box.low.X + box.high.X) < 900 then
+			-- Mechs go through the plinths of the walls.
+			local isAhead = box.high.Z > INNER and box.low.Z < OUTER and math.abs(box.low.X + box.high.X) < 900
+			if isAhead and part.Name ~= DockPlan.WALL_FOOT then
 				local isClear = box.high.Y <= 1
 					or box.low.Y >= MECH + 5
 					or box.low.X >= 100
