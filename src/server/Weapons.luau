@@ -66,7 +66,7 @@ local function distanceTo(frame: CFrame, size: Vector3, point: Vector3): number
 end
 
 -- Whether nothing is close under a mech: it flies, or it is high up in a jump.
-local function isAirborne(mech: Model): boolean
+function Weapons.isAirborne(mech: Model): boolean
 	local frame, size = mech:GetBoundingBox()
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -80,6 +80,10 @@ local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, 
 	local best = -1
 	local bestHit: RaycastResult? = nil
 	for _, other in MechHealth.enemiesOf(mech) do
+		-- Turning onto a cloaked mech would give it away.
+		if other:GetAttribute("Cloaked") == true then
+			continue
+		end
 		local to = other:GetBoundingBox().Position - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
@@ -101,7 +105,7 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 		local along = (frame.Position - from):Dot(way)
 		local spot = from + way * math.clamp(along, 0, path.Magnitude)
 		local at = Flak.fuse(along, distanceTo(frame, size, spot), path.Magnitude, radius)
-		if at and (not first or at < first) and isAirborne(other) then
+		if at and (not first or at < first) and Weapons.isAirborne(other) then
 			first = at
 		end
 	end
@@ -143,11 +147,13 @@ local function burst(
 			end
 		end
 	end
+	local blast: MechHealth.Blast = {}
 	for _, part in reached do
 		local target = part.target
 		local times = if boost then boost(target) else 1
 		local pushes = { force = shove.force * (nearest[target] or 0), light = shove.light }
-		local lost, held = MechHealth.hitPart(target, part.index, damage * part.share * times, mech, "Shot", pushes)
+		local amount = damage * part.share * times
+		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, blast)
 		if lost > 0 then
 			nearest[target] = nil
 			hurt[target] = true
@@ -157,6 +163,7 @@ local function burst(
 			soaked += held
 		end
 	end
+	MechHealth.settle(blast)
 	return dealt, soaked, hurt
 end
 
@@ -397,7 +404,7 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		end
 	end
 	-- As in Robocraft, a mortar only fires from the ground.
-	local grounded = not isAirborne(mech)
+	local grounded = not Weapons.isAirborne(mech)
 	local punch = if MechHealth.hasPassive(mech, "Follow-through") then Passives.FOLLOW_THROUGH_SHARE else 1
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -410,7 +417,11 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	local energy = Energy.of(mech, clock)
 	local spent = false
 	-- Only the picked kind of weapon fires, as in Robocraft.
-	local firing = WeaponPick.firing(WeaponPick.kinds(WeaponPick.ids(mech)), mech:GetAttribute("Weapon"))
+	local firing = WeaponPick.firing(WeaponPick.carried(mech), mech:GetAttribute("Weapon"))
+	-- It stays on this kind, also when a repair brings back one that comes before it.
+	if firing then
+		mech:SetAttribute("Weapon", firing)
+	end
 	-- How far machine-gun shots spread now, from how long they have been firing.
 	local spray = Bloom.of(mech, clock)
 	for _, block in mech:GetChildren() do
@@ -503,7 +514,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif gun.fly then
 				local other = hit and hit.Instance.Parent
-				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+				-- A cloaked mech can't be locked: the missile only flies on to where it was aimed.
+				if
+					hit
+					and other
+					and other:IsA("Model")
+					and other:GetAttribute("Cloaked") ~= true
+					and table.find(MechHealth.enemiesOf(mech), other)
+				then
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)

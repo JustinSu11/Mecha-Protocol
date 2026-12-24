@@ -7,11 +7,13 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local EachChild = require(script.Parent:WaitForChild("EachChild"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Shields = {}
 
-local COLOR = Color3.fromRGB(120, 200, 255)
+-- Deeper than the sky, so the bubble shows in front of it.
+local COLOR = Color3.fromRGB(50, 120, 255)
 
 -- The news that a shield broke can arrive before the shot that broke it. For this many seconds, that shot still finds
 -- where the bubble was.
@@ -38,10 +40,12 @@ local function makeBubble(): Part
 	return bubble
 end
 
-local function watch(mech: Instance)
+-- Returns how to stop watching.
+local function watch(mech: Instance): () -> ()
 	if not mech:IsA("Model") or mech.Name == tostring(Players.LocalPlayer.UserId) then
-		return
+		return function() end
 	end
+	local connections: { RBXScriptConnection } = {}
 	local bubble: Part? = nil
 	local function refresh()
 		local left, root = mech:GetAttribute("Shield"), mech.PrimaryPart
@@ -78,9 +82,9 @@ local function watch(mech: Instance)
 		shapes[mech] = { root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil }
 	end
 	for _, name in { "Armed", "Cloaked" } do
-		mech:GetAttributeChangedSignal(name):Connect(refresh)
+		table.insert(connections, mech:GetAttributeChangedSignal(name):Connect(refresh))
 	end
-	mech:GetAttributeChangedSignal("Shield"):Connect(function()
+	local shield = mech:GetAttributeChangedSignal("Shield"):Connect(function()
 		-- The bubble looks the same however much the shield holds. One that refills changes four times a second, and
 		-- measuring a big mech each time would cost frames.
 		local left = mech:GetAttribute("Shield")
@@ -88,7 +92,8 @@ local function watch(mech: Instance)
 			refresh()
 		end
 	end)
-	mech:GetPropertyChangedSignal("PrimaryPart"):Connect(refresh)
+	table.insert(connections, shield)
+	table.insert(connections, mech:GetPropertyChangedSignal("PrimaryPart"):Connect(refresh))
 	-- A mech can arrive here before its parts do, so it is measured again once they came. They come many at a time.
 	local waiting = false
 	local function measureAgain(block: Instance)
@@ -101,10 +106,20 @@ local function watch(mech: Instance)
 			refresh()
 		end)
 	end
-	mech.ChildAdded:Connect(measureAgain)
-	mech.ChildRemoved:Connect(measureAgain)
-	mech.AncestryChanged:Connect(refresh)
+	table.insert(connections, mech.ChildAdded:Connect(measureAgain))
+	table.insert(connections, mech.ChildRemoved:Connect(measureAgain))
+	table.insert(connections, mech.AncestryChanged:Connect(refresh))
 	refresh()
+	return function()
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		if bubble then
+			bubble:Destroy()
+			bubble = nil
+		end
+		shapes[mech] = nil
+	end
 end
 
 -- What a shot that ended on `hit` shows: where it ripples the bubble, if it does, and whether the armor shows a hit.
@@ -135,10 +150,7 @@ end
 
 function Shields.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	mechs.ChildAdded:Connect(watch)
-	for _, mech in mechs:GetChildren() do
-		watch(mech)
-	end
+	EachChild.watch(mechs, watch)
 end
 
 return Shields

@@ -27,16 +27,19 @@ roblox.implementMethod("Model", "GetPivot", function(model)
 	return model.PrimaryPart.CFrame
 end)
 -- Lune doesn't say when something is destroyed, so `remove` does.
-local leaving: { [any]: () -> () } = {}
+local leaving: { [any]: { () -> () } } = {}
 roblox.implementProperty("Instance", "Destroying", function(item)
 	return {
 		Once = function(_, run: () -> ())
-			leaving[item] = run
+			leaving[item] = leaving[item] or {}
+			table.insert(leaving[item], run)
 		end,
 	}
 end, nothing)
 local function remove(mech: any)
-	leaving[mech]()
+	for _, run in leaving[mech] do
+		run()
+	end
 	mech:Destroy()
 end
 
@@ -70,6 +73,33 @@ local function pass(seconds: number)
 end
 
 local world = Instance.new("Model")
+-- Where a shot lands, and the blocks near it. A test says what they are.
+local shot: any = nil
+roblox.implementMethod("Model", "Raycast", function()
+	return shot
+end)
+roblox.implementMethod("Model", "GetPartBoundsInRadius", function(_, at, radius)
+	local found = {}
+	for _, mech in world:GetChildren() do
+		for _, block in if mech:IsA("Model") then mech:GetChildren() else {} do
+			if block:IsA("BasePart") and block:GetAttribute("Index") then
+				local spot = block.CFrame:PointToObjectSpace(at)
+				local over = spot:Max(-block.Size / 2):Min(block.Size / 2) - spot
+				if over.Magnitude <= radius then
+					table.insert(found, block)
+				end
+			end
+		end
+	end
+	return found
+end)
+-- A mortar or flak asks how big the other mechs are.
+roblox.implementMethod("Model", "GetBoundingBox", function(model)
+	return model.PrimaryPart.CFrame, Vector3.one * 100
+end)
+roblox.implementMethod("Model", "GetServerTimeNow", function()
+	return 0
+end)
 local loaded: { [string]: any } = {}
 local load: (path: string) -> any
 local function folder(path: string)
@@ -105,6 +135,16 @@ function load(path: string): any
 			},
 			script = { Parent = folder("src/server") },
 			workspace = world,
+			OverlapParams = {
+				new = function()
+					return {}
+				end,
+			},
+			RaycastParams = {
+				new = function()
+					return {}
+				end,
+			},
 			os = {
 				clock = function()
 					return clock
@@ -164,6 +204,11 @@ function load(path: string): any
 end
 loaded["src/server/Fights"] = { record = nothing }
 loaded["src/shared/MechDrive"] = { tip = nothing }
+loaded["src/server/Practice"] = {
+	limit = function(_: any, _: any, path: any)
+		return path
+	end,
+}
 
 local MechAssembly, MechHealth = load("src/server/MechAssembly"), load("src/server/MechHealth")
 local build = load("src/shared/LoadTestBuild")()
@@ -373,6 +418,128 @@ while mech.Parent and fought < 2000 do
 	end
 end
 assert(not mech.Parent, "The mech explodes in the end")
+
+-- One shell that bursts on a big mech splits each block it reaches once, not once for every cube it breaks, which held
+-- up the server for a tenth of a second and more.
+do
+	local Weapons = load("src/server/Weapons")
+	local struck = spawnMech()
+	-- Away from the other mechs of this test.
+	struck:PivotTo(CFrame.new(-2000, 0, 0))
+	local gunner = spawnMech()
+	gunner:PivotTo(CFrame.new(2000, 0, 0))
+	-- A launcher over the gunner's mech.
+	local launcher = Instance.new("Part")
+	launcher.Name = "ForbiddenLauncher"
+	launcher.CFrame = gunner:GetPivot() * CFrame.new(0, 100, 0)
+	launcher.Position = launcher.CFrame.Position
+	launcher.Size = Vector3.one * 10
+	launcher:SetAttribute("Index", 1000)
+	launcher:SetAttribute("Reach", 180)
+	launcher.Parent = gunner
+	gunner:SetAttribute("Weapon", Parts.jobs.ForbiddenLauncher)
+	-- As if the gunner's mech was built with it.
+	gunner:SetAttribute("Kinds", Parts.jobs.ForbiddenLauncher)
+	local before: { [any]: boolean } = {}
+	for _, block in blocksOf(struck) do
+		before[block] = true
+	end
+	local realSplit, splits = MechAssembly.split, 0
+	MechAssembly.split = function(mech, parts, block, out)
+		if mech == struck then
+			assert(before[block], "A block that this blast had already split was split again")
+			before[block] = nil
+			splits += 1
+		end
+		return realSplit(mech, parts, block, out)
+	end
+	local at = struck:GetPivot().Position
+	shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
+	local standing = count(covered(struck))
+	Weapons.fire(gunner, at, 1)
+	MechAssembly.split = realSplit
+	assert(splits > 0 and count(covered(struck)) < standing - 10, "The shell broke many cubes")
+	finishMoment()
+	remove(struck)
+	remove(gunner)
+end
+
+-- A blast is quicker than hitting part after part, but breaks, drops and shields the same.
+do
+	-- A starter mech with shields, one with every cube it can have, and one whose cubes hang from each other in strings,
+	-- so much falls off when one breaks.
+	local stringy = table.clone(load("src/shared/StarterKit").build)
+	local BuildRules, MechLayout = load("src/shared/BuildRules"), load("src/shared/MechLayout")
+	local _, taken = MechLayout.cells(stringy)
+	math.randomseed(7)
+	local cell = { x = 0, y = 3, z = 0 }
+	for _ = 1, 4000 do
+		local face = math.random(1, 6)
+		local out = MechLayout.faceOut(face)
+		local next = { x = cell.x + out.x, y = cell.y + out.y, z = cell.z + out.z }
+		local key = MechLayout.cellKey(next)
+		local isInside = math.abs(next.x) <= 5 and next.y >= 3 and next.y <= 9 and math.abs(next.z) <= 5
+		if isInside and not taken[key] and #stringy < BuildRules.MAX_PARTS / 2 then
+			table.insert(stringy, { id = "JunkCube", cell = next, face = face })
+			taken[key] = #stringy
+			cell = next
+		elseif math.random(1, 4) == 1 then
+			local placed = stringy[math.random(1, #stringy)]
+			cell = placed.cell or cell
+		end
+	end
+
+	local parts = load("src/shared/Parts")
+	local function seen(mech: any): string
+		local alive = covered(mech)
+		local bits = {}
+		for index = 1, 400 do
+			bits[index] = if alive[index] then "1" else "0"
+		end
+		return `{table.concat(bits)} {mech:GetAttribute("Shield")} {mech:GetAttribute("Hits")} {mech:GetAttribute(
+			"PowerLeft"
+		)} {mech:GetAttribute("Rebuilding")}`
+	end
+	for round, design in { twice, build, stringy, stringy, stringy } do
+		local one, all = MechAssembly.create(design, CFrame.new()), MechAssembly.create(design, CFrame.new())
+		for _, mech in { one, all } do
+			mech:SetAttribute("Armed", true)
+			mech.Parent = world
+			MechHealth.add(mech, design, nothing)
+		end
+		math.randomseed(round)
+		for wave = 1, 40 do
+			if not one.Parent then
+				break
+			end
+			local blast = {}
+			for _ = 1, 30 do
+				local index = math.random(1, #design)
+				local amount = math.random(1, 2 * parts.list.JunkCube.health)
+				if not one.Parent then
+					break
+				end
+				local dealt, soaked = MechHealth.hitPart(one, index, amount, shooter, "Shot")
+				local together, held = MechHealth.hitPart(all, index, amount, shooter, "Shot", nil, blast)
+				assert(
+					dealt == together and soaked == held,
+					`Round {round}, wave {wave}: part {index} took less or more`
+				)
+			end
+			MechHealth.settle(blast)
+			assert((one.Parent == nil) == (all.Parent == nil), `Round {round}, wave {wave}: only one mech exploded`)
+			if one.Parent then
+				assert(seen(one) == seen(all), `Round {round}, wave {wave}: {seen(one)} and {seen(all)}`)
+			end
+		end
+		finishMoment()
+		for _, mech in { one, all } do
+			if mech.Parent then
+				remove(mech)
+			end
+		end
+	end
+end
 
 -- A mech stands in the middle of its spot, also when its builder added everything on one side. Until 2026-12-24 it stood
 -- by the middle of the grid, so a mech of the biggest size could stand inside a catwalk 64 studs away.
