@@ -238,7 +238,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** On a walking mech, the slopes, the guns and the models bounced with every step, while the plain cubes between them stood still. Gaps opened and closed all over the body. Justin saw it in a film and named it as poor animation, and then in a match while watching another mech.
 - **Sure:** yes
-- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part, hover pads too. `src/shared/BodyParts.luau` says what belongs to it. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
+- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part, rotors and wings too. `src/shared/BodyParts.luau` says what belongs to it. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
@@ -609,6 +609,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** For grades 1 to 6, start from the grade's name, with rich mechanical detail and no theme or effect. When a rule for parts is written, say which grades it covers.
 - **From:** Justin, 2026-12-23
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
+- **Repeats:** 0
+
+### L73. A part goes where the player points
+
+- **Meant:** Tracks, cannons and most other parts reached away from the block they were put on, so a player had to aim beside the spot they wanted. Nobody noticed, because we only checked that a part fits on the grid. Justin named the track as an example and meant every part.
+- **Sure:** yes
+- **Do:** Judge a tool by where its result ends up for the player. Whatever a player points at is where the middle of the thing goes. When a new kind of part comes in, try it on one cube and on a big one, from every side.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/centeredParts.luau`
 - **Repeats:** 0
 
 ### L64. Try an animation on the mechs players build, in every way they move

@@ -265,7 +265,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech on nothing but hover pads gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 

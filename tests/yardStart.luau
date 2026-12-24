@@ -288,6 +288,12 @@ local function world(count: number, needed: number?)
 		modules[name] = nothing
 	end
 	modules.FriendsHere = nothing
+	-- The highest place where a mech's feet can be, in the arena at a height of 20.
+	modules.Dome = {
+		ceiling = function()
+			return 1820
+		end,
+	}
 	for _, name in { "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights" } do
 		modules[name] = load(name)
 	end
@@ -480,6 +486,7 @@ for index, mech in riders do
 	local lift = w.lifts[if index > 3 then 3 else index].platform
 	standsOn(mech, lift, `Rider {index}`)
 	assert(mech:GetAttribute("InMatch") == true)
+	assert(mech:GetAttribute("Ceiling") == 1820, "A mech doesn't know how high it can fly")
 	assert(
 		(w.asked[index + (if index > 2 then 1 else 0)] - lift.CFrame.Position).Magnitude < 1,
 		"The wrong place loads"
@@ -487,6 +494,12 @@ for index, mech in riders do
 end
 for index, bot in w.bots do
 	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
+end
+for index = 1, 5 do
+	-- The ground beside a lift is as thin as 2 studs over its open lid, and from far away the lid showed through it.
+	local lift = w.lifts[index]
+	local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
+	assert(math.abs(lid.X) < 1 and math.abs(lid.Z) < 1 and lid.Y < -DEPTH, "An open lid lies beside its lift")
 end
 assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
 for mech, frame in stayed do

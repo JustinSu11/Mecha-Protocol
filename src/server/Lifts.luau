@@ -40,7 +40,7 @@ local function shaftUnder(shafts: Instance, platform: BasePart): Model
 	error(`No shaft under {platform:GetFullName()}`)
 end
 
--- A black sheet under the lid. The ground isn't cut open, so this is what others see when the lid slides away.
+-- A black sheet under the lid. Ground made of parts isn't cut open, so this is what others see when the lid slides away.
 local function addShade(model: Model, hatch: BasePart, frame: CFrame)
 	local shade = Instance.new("Part")
 	shade.Name = "Shade"
@@ -78,19 +78,28 @@ local function fillHole(ground: Instance, frame: CFrame, half: Vector3)
 	cover.Parent = ground
 end
 
+-- Whether the arena's ground is made of parts, with openings where the lifts stood on the map. In a map with a yard it is all
+-- terrain, which gets dug out under each lift. There everyone can look down the shaft and see the mech come up on its floor.
+local function hasOpenings(yard: Model): boolean
+	return typeof(yard:GetAttribute("HangarMiddle")) ~= "Vector3"
+end
+
 -- Takes the lifts off the map. Call once, after the map is complete.
 function Lifts.take(yard: Model): { Lift }
 	local points, arena, ground =
 		yard:FindFirstChild("SpawnPoints"), yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
 	local shafts = arena and arena:FindFirstChild("Shafts")
 	assert(points and shafts and ground, "The yard needs SpawnPoints, Arena.Shafts and Foundations")
+	local isOpen = hasOpenings(yard)
 	local lifts: { Lift } = {}
 	for _, model in points:GetChildren() do
 		assert(model:IsA("Model"), `{model.Name} isn't a lift`)
 		local platform, hatch = part(model, "Platform"), part(model, "Hatch")
 		local frame = platform.CFrame * CFrame.new(0, platform.Size.Y / 2, 0)
 		shaftUnder(shafts, platform).Parent = model
-		addShade(model, hatch, frame)
+		if isOpen then
+			addShade(model, hatch, frame)
+		end
 		local pieces: { [BasePart]: CFrame } = {}
 		local half = Vector3.zero
 		for _, item in model:GetDescendants() do
@@ -102,7 +111,9 @@ function Lifts.take(yard: Model): { Lift }
 				half = half:Max(offset.Position:Abs() + right:Abs() + up:Abs() + back:Abs())
 			end
 		end
-		fillHole(ground, frame, half)
+		if isOpen then
+			fillHole(ground, frame, half)
+		end
 		model.Parent = nil
 		table.insert(
 			lifts,

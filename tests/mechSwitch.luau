@@ -9,6 +9,7 @@ local ColorLocks = require("../src/shared/ColorLocks")
 local Levels = require("../src/shared/Levels")
 local MechCards = require("../src/shared/MechCards")
 local MechLayout = require("../src/shared/MechLayout")
+local OldPads = require("../src/shared/OldPads")
 local Paint = require("../src/shared/Paint")
 local Products = require("../src/shared/Products")
 local SaveRecord = require("../src/shared/SaveRecord")
@@ -45,6 +46,7 @@ local shared = {
 	ColorLocks = ColorLocks,
 	Levels = Levels,
 	MechLayout = MechLayout,
+	OldPads = OldPads,
 	Paint = Paint,
 	SaveRecord = SaveRecord,
 }
@@ -136,6 +138,18 @@ isDocked = true
 -- Saving after a switch writes the mech in the dock, and never the other one.
 clock += 1
 assert(#made.SaveBuild.OnServerInvoke(player, StarterKit.build) == 0)
+
+-- Hover pads left the game on 2026-12-24. A client that still sends one is refused, and the saved mech stays.
+for _, id in { "JunkHoverPad", "ForbiddenHoverPad2" } do
+	local sent = table.clone(StarterKit.build)
+	table.insert(sent, { id = id, x = 0, y = 4, z = 0 })
+	local before = data.builds[data.selected]
+	clock += 10
+	local problems = made.SaveBuild.OnServerInvoke(player, sent)
+	assert(#problems == 1 and problems[1] == "That isn't a build", `The server took a {id}`)
+	assert(data.builds[data.selected] == before, "A refused build replaced the saved one")
+end
+clock += 10
 assert(data.builds[1] == first and data.builds[2] ~= second, "The build was saved over the wrong mech")
 
 -- What a card says.

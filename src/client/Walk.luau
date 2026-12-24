@@ -1,7 +1,7 @@
 --!strict
 -- Moves the models of legs and wheels on this player's device. The solid blocks that get hit stay put.
--- The body rides on whatever carries it: legs, wheels, tracks, hover pads, rotors or wings. It sways when the mech starts, stops,
--- turns, fires a heavy gun or gets hit, and a mech on nothing but hover pads bobs and banks into its turns.
+-- The body rides on whatever carries it: legs, wheels, tracks, rotors or wings. It sways when the mech starts, stops,
+-- turns, fires a heavy gun or gets hit, and a mech on nothing but rotors and wings bobs and banks into its turns.
 -- Legs take real steps: a foot stays where it lands while it carries the mech, then lifts, swings forward and stomps.
 -- Every foot that lands makes the body drop and lean toward it, and it lags behind when the mech starts, stops or
 -- gets shoved. Only the models move, never the camera.
@@ -163,10 +163,10 @@ local MOST_YAW = math.rad(60)
 -- the feet never flip while it strafes.
 local BACKWARD = math.rad(120)
 local WHEELS: { [string]: boolean } = { Wheel = true }
--- A mech on nothing but hover pads, rotors and wings bobs on its air cushion: how far up and down, in studs, and how long one bob takes,
+-- A mech on nothing but rotors and wings bobs on its air cushion: how far up and down, in studs, and how long one bob takes,
 -- in seconds. It also rolls a little from side to side, more slowly. Claude's picks.
 local HOVER_BOB, HOVER_BOB_TIME, HOVER_ROLL, HOVER_ROLL_TIME = 0.8, 2.6, math.rad(0.8), 3.4
--- How fast the fan of a hover pad spins, in radians per second: when the mech stands, and how much faster for each
+-- How fast the fan of a drone spins, in radians per second: when the mech stands, and how much faster for each
 -- stud per second it goes. Claude's picks.
 local FAN_IDLE, FAN_PER_SPEED = 12, 0.15
 -- How fast the blades of a rotor or a wing spin, in radians per second: on the ground and in the air. Claude's picks.
@@ -231,7 +231,7 @@ type Pace = {
 	hum: number,
 	-- How far a mech that its thrusters carry leans the way it flies, as `lean`.
 	glide: Vector3,
-	-- How far the ground under each track has gone along it, in studs, and how far the fans of hover pads turned, in
+	-- How far the ground under each track has gone along it, in studs, and how far the fans of drones turned, in
 	-- radians.
 	treads: { [BasePart]: number },
 	whirl: number,
@@ -467,7 +467,7 @@ local function hasAirSpeed(mech: Model): boolean
 end
 
 -- Leans the body of a mech that its thrusters, rotors or wings carry the way it flies, and into its turns. `hips` is how
--- high it turns around. `floats` says that it is on nothing but rotors, wings and hover pads, which also bank into their
+-- high it turns around. `floats` says that it is on nothing but rotors and wings, which also bank into their
 -- turns while they don't fly.
 local function glide(
 	mech: Model,
@@ -870,7 +870,7 @@ local function runBelt(block: BasePart, gone: number)
 end
 
 -- Rolls the marked wheels of a track as far as the ground under it went along it, and its belt with them, and spins the
--- marked fans of a hover pad or the rotor of a drone by `whirl` radians, or those of a rotor or wing by `blades`. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
+-- marked rotor of a drone by `whirl` radians, or those of a rotor or wing by `blades`. `went` is how far the mech itself went, seen from itself. The joints are made by `PartBlock`, and a model without marked pieces has none.
 local function spin(pace: Pace, root: BasePart, block: BasePart, job: string, went: Vector3, seconds: number)
 	local isTrack = job == "Track"
 	local name = if isTrack then "Roller" else "Fan"
@@ -928,7 +928,7 @@ local function spinRotors(pace: Pace, root: BasePart, mech: Model, seconds: numb
 end
 
 -- How far the body is from where it rests on a mech without legs: it sways like a load on springs, drops when the mech
--- lands, and a mech on hover pads, rotors or wings bobs and banks into its turns. The body turns about the ground under it.
+-- lands, and a mech on rotors or wings bobs and banks into its turns. The body turns about the ground under it.
 local function ride(
 	mech: Model,
 	root: BasePart,
@@ -952,7 +952,7 @@ local function ride(
 	if change.Magnitude < PLACED then
 		pace.leanSpeed -= Vector3.new(change.X, 0, change.Z) * Gait.kick(Gait.SWAY, heft) * heft
 	end
-	-- Hover pads float, so they never land. Anything else drops onto its wheels or tracks.
+	-- Rotors and wings float, so it never lands. Anything else drops onto its wheels or tracks.
 	local grounded = isHover or stands
 	if not grounded then
 		pace.fall = math.max(pace.fall, -velocity.Y)
@@ -1117,7 +1117,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	local body = if motor and motor:IsA("Motor6D") then motor else nil
 	local seat = if body then body.Transform else CFrame.identity
 	pace.seat, pace.reseats = seat, seat ~= pace.seat
-	-- A mech floats on its air cushion only while every one of its movement parts is a hover pad, a rotor or a wing.
+	-- A mech floats on its air cushion only while every one of its movement parts is a rotor or a wing.
 	local movers, hovers = 0, 0
 	for _, block in WorkingParts.of(mech) do
 		local job = Parts.jobs[block.Name]
@@ -1125,12 +1125,12 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		local part = Parts.list[block.Name]
 		if part and part.kind == "Movement" then
 			movers += 1
-			hovers += if part.hover or part.lifts then 1 else 0
+			hovers += if part.lifts then 1 else 0
 		end
 		if (job == "Track" or job == "Wheel") and block:IsA("BasePart") then
 			touchDown(pace, root, block, job == "Track", grounded, seconds)
 		end
-		if (job == "Track" or job == "HoverPad") and block:IsA("BasePart") then
+		if job == "Track" and block:IsA("BasePart") then
 			spin(pace, root, block, job, gone, seconds)
 			-- A mech that starts to turn on the spot wakes up its treads.
 			local at = root.CFrame:PointToObjectSpace(block.CFrame.Position)
@@ -1574,7 +1574,7 @@ local function animate(mech: Model, root: BasePart, seconds: number)
 	table.clear(turned)
 end
 
--- Whether a mech stands on the ground, or floats just above it on hover pads, rotors or wings.
+-- Whether a mech stands on the ground, or floats just above it on rotors or wings.
 function Walk.stands(mech: Model): boolean
 	local pace = paces[mech]
 	return pace == nil or pace.grounded

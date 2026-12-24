@@ -17,7 +17,7 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 				or at.x + at.size <= spot.x
 				or spot.y + size <= at.y
 				or at.y + at.size <= spot.y
-			-- A mech that can sink floats on hover pads alone, so it never has skating legs.
+			-- A mech gets Sink in the air, on kneeling legs, and never with skating legs on the ground.
 			local never = (name == "Sink" and other == "Skate") or (name == "Skate" and other == "Sink")
 			-- The emotes are for a pilot on foot, and the rest are for the mech.
 			never = never or name == "Emote" or other == "Emote"

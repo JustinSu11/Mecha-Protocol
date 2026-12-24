@@ -122,26 +122,26 @@ local function spinner(movement: string, extra: string?): BuildRules.Build
 	end
 	return made
 end
-local free = MechStats.of(spinner("JunkHoverPad"))
+local free = MechStats.of(spinner("JunkRotor"))
 assert(free.push.z < 0 and free.spin < 0, "A forward thruster on the left spins it clockwise")
 local gripped = MechStats.of(spinner("JunkLeg"))
 assert(math.abs(gripped.spin) < math.abs(free.spin) / 2, "Legs resist spinning")
-assert(math.abs(MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).spin) < math.abs(free.spin) / 2)
-local without = MechStats.of(spinner("JunkHoverPad"), { true, true, true, false })
+assert(math.abs(MechStats.of(spinner("JunkRotor", "JunkHoverStabilizer")).spin) < math.abs(free.spin) / 2)
+local without = MechStats.of(spinner("JunkRotor"), { true, true, true, false })
 assert(without.push.z == 0 and without.spin == 0, "A lost thruster stops pushing")
 
--- Hover mechs drift, and a stabilizer takes some of it away. Anything else on the ground stops the drift.
+-- Floating mechs drift, and a stabilizer takes some of it away. Anything else on the ground stops the drift.
 local drifting = free.hold
-local steadied = MechStats.of(spinner("JunkHoverPad", "JunkHoverStabilizer")).hold
+local steadied = MechStats.of(spinner("JunkRotor", "JunkHoverStabilizer")).hold
 assert(drifting < steadied and steadied < 1 and starter.hold == 1 and stuck.hold == 1)
 assert(MechStats.of(spinner("JunkLeg", "JunkHoverStabilizer")).hold == 1, "Legs don't drift")
-local pads: BuildRules.Build = {
+local rotors: BuildRules.Build = {
 	{ id = "JunkFrame" },
-	{ id = "JunkHoverPad", parent = 1, snap = 6 },
-	{ id = "JunkHoverPad", parent = 1, snap = 2 },
+	{ id = "JunkRotor", parent = 1, snap = 6 },
+	{ id = "JunkRotor", parent = 1, snap = 2 },
 	{ id = "JunkLeg", parent = 1, snap = 3 },
 }
-assert(MechStats.of(pads).hold == 1 and MechStats.of(pads, { true, true, true, false }).hold == drifting)
+assert(MechStats.of(rotors).hold == 1 and MechStats.of(rotors, { true, true, true, false }).hold == drifting)
 
 -- Tracks are 20% harder to push, and 30% more with Anchor. A second one with it adds nothing, and losing the last one
 -- ends it.
@@ -264,43 +264,43 @@ end
 local shaky = tower(false)
 assert(shaky.balance < 1 and shaky.balance >= 0.6 and shaky.hold == shaky.balance, `Its balance is {shaky.balance}`)
 assert(tower(true).balance > shaky.balance and starter.balance == 1 and stuck.balance == 1)
--- Hover pads hold the whole mech 8 studs up wherever they sit. Legs, or legs mixed with pads, stand on the ground.
-local padsOnTop = MechStats.of({
+-- Rotors hold the whole mech 8 studs up wherever they sit. Legs, or legs mixed with rotors, stand on the ground.
+local rotorsOnTop = MechStats.of({
 	{ id = "JunkFrame" },
 	{ id = "JunkFrame", parent = 1, snap = 6 },
 	{ id = "JunkFrame", parent = 1, snap = 1 },
-	{ id = "JunkHoverPad", parent = 3, snap = 1 },
-	{ id = "JunkHoverPad", parent = 2, snap = 2 },
+	{ id = "JunkRotor", parent = 3, snap = 1 },
+	{ id = "JunkRotor", parent = 2, snap = 2 },
 	{ id = "JunkCannon", parent = 1, snap = 3 },
 })
-assert(padsOnTop.weight <= padsOnTop.carry, "Two pads carry this mech")
-assert(padsOnTop.hoverGap == 8, `Pads on top hold the mech {padsOnTop.hoverGap} studs up`)
--- Pads float along with the body, so the box that may never dip into the ground holds them too.
-local onPads = MechStats.of({ { id = "JunkFrame" }, { id = "JunkHoverPad", parent = 1, snap = 6 } })
+assert(rotorsOnTop.weight <= rotorsOnTop.carry, "Two rotors carry this mech")
+assert(rotorsOnTop.hoverGap == 8, `Rotors on top hold the mech {rotorsOnTop.hoverGap} studs up`)
+-- Rotors float along with the body, so the box that may never dip into the ground holds them too.
+local onRotors = MechStats.of({ { id = "JunkFrame" }, { id = "JunkRotor", parent = 1, snap = 6 } })
 assert(
-	onPads.bodyLow.y < -10 and onPads.bodyLow.y == onPads.feetLow.y,
-	`The body ends {onPads.bodyLow.y - onPads.feetLow.y} studs over its pads`
+	onRotors.bodyLow.y < -10 and onRotors.bodyLow.y == onRotors.feetLow.y,
+	`The body ends {onRotors.bodyLow.y - onRotors.feetLow.y} studs over its rotors`
 )
--- Pads that carry less than the mech weighs sink to the ground, as Robocraft's hover blades stop hovering when overloaded.
+-- A rotor that carries less than the mech weighs sits on the ground.
 local sunk = {
 	{ id = "JunkFrame" },
 	{ id = "JunkFrame", parent = 1, snap = 6 },
 	{ id = "JunkFrame", parent = 1, snap = 1 },
-	{ id = "JunkHoverPad", parent = 3, snap = 1 },
+	{ id = "JunkRotor", parent = 3, snap = 1 },
 	{ id = "JunkCannon", parent = 1, snap = 3 },
 }
-for _ = 1, 12 do
+for _ = 1, 24 do
 	table.insert(sunk, { id = "JunkRamPlate", parent = 1, snap = 4 })
 end
 local overloaded = MechStats.of(sunk)
-assert(overloaded.weight > overloaded.carry and overloaded.hoverGap == 0, "Overloaded pads sit on the ground")
+assert(overloaded.weight > overloaded.carry and overloaded.hoverGap == 0, "An overloaded rotor sits on the ground")
 assert(starter.hoverGap == 0, "Legs stand on the ground")
 local mixed = with(function(build)
-	build[8] = { id = "JunkHoverPad", parent = 3, cell = build[8].cell, face = build[8].face }
+	build[8] = { id = "JunkRotor", parent = 3, cell = build[8].cell, face = build[8].face }
 end)
-assert(mixed.hoverGap == 0, "Legs mixed with pads still stand on the ground")
+assert(mixed.hoverGap == 0, "Legs mixed with rotors still stand on the ground")
 
--- Steering, as in Robocraft: wheels drive like a car, tracks like a tank, legs and hover pads strafe.
+-- Steering, as in Robocraft: wheels drive like a car, tracks like a tank, legs and fliers strafe.
 assert(starter.steer == "strafe", "Legs walk any way")
 assert(mixed.steer == "strafe", "A leg in the mix still walks any way")
 local car = with(function(build)
@@ -314,8 +314,8 @@ local tank = with(function(build)
 end)
 assert(tank.steer == "tank", "Tracks turn like a tank")
 assert(stuck.steer == "strafe")
--- Only a mech on nothing but legs crouches.
-assert(starter.crouch and not mixed.crouch and not car.crouch and not stuck.crouch)
+-- A mech on legs crouches, and rotors on it change nothing: it stands on its legs as before. Wheels don't crouch.
+assert(starter.crouch and mixed.crouch and not car.crouch and not stuck.crouch)
 
 -- Stance: a walker's feet are close together for how high its weight is, and a car's are far apart. A taller walker has
 -- less, and one with its feet further apart has more.

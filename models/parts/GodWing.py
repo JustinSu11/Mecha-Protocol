@@ -4,6 +4,7 @@ under it long clean feathers of armor, and past those the last feathers, which a
 from kit.specials import *  # noqa: F403
 
 GRADE = "God"
+LEFT = True  # on the left of a mech it is a model of its own, the mirror image of this one
 PAINTS = dict(Primary="#7c7a73", Accent="#7c4c02", Gold="#b87c04", Hardware="#4a3818", Detail="#b49a5c")
 GLOW = "#fff0d2"
 MESHES = {

@@ -203,7 +203,7 @@ function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): {
 end
 
 -- The ways to move that the archive can be filtered by. Each is how the types of its parts end.
-Archive.MOVEMENT = { "Leg", "Wheel", "Track", "HoverPad", "Rotor", "Wing" }
+Archive.MOVEMENT = { "Leg", "Wheel", "Track", "Rotor", "Wing" }
 
 -- Whether a build has a movement part of that type. Mechs can mix several.
 function Archive.movesBy(build: BuildRules.Build, movement: string): boolean
@@ -231,6 +231,9 @@ function Archive.same(a: BuildRules.Build, b: BuildRules.Build): boolean
 			return false
 		end
 		if cell and otherCell and (cell.x ~= otherCell.x or cell.y ~= otherCell.y or cell.z ~= otherCell.z) then
+			return false
+		end
+		if placed.half ~= other.half then
 			return false
 		end
 		if (placed.finish or 0) ~= (other.finish or 0) or (placed.turn or 0) ~= (other.turn or 0) then
