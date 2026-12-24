@@ -64,7 +64,7 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
 | `Emp` | An EMP goes off and switches the weapons around it off | 2 s | 1 |
 | `Jammed` | An electric arc on a mech with jammed weapons, every 0.4 seconds | 0.35 s | 2 |
-| `Repair` | The player's mech repairs itself with Scrap | 3 s, loop | 1 |
+| `Repair` | A kill repairs the player's mech at once, and lost parts snap back on. Rises to the end, together with `Explode` and `Kill` | 1.2 s | 1 |
 
 ## Only the player hears these in a fight
 
