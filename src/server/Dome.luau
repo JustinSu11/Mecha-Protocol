@@ -16,6 +16,7 @@ local PANEL_CLEAR, RIB_CLEAR = 0.95, 0.7
 
 local middle: CFrame? = nil
 local radius = 0
+local built: Model? = nil
 
 local function add(dome: Model, name: string, size: Vector3, frame: CFrame): Part
 	local part = Instance.new("Part")
@@ -75,6 +76,12 @@ function Dome.build(yard: Model)
 	local top = corners[#corners]
 	add(dome, "Panel", Vector3.new(top.out * 2, THICK, top.out * 2), center * CFrame.new(0, top.y, 0))
 	dome.Parent = yard
+	built = dome
+end
+
+-- The forcefield, once it is built. Bots leave it out when they look for the ground.
+function Dome.model(): Model?
+	return built
 end
 
 -- How high the feet of a mech can get over the arena, in the world.
