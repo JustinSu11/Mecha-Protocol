@@ -520,6 +520,14 @@ do
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
 
+	-- A visitor goes back to their dock when the fight ends, and still gets the winner and the scores.
+	local isWatched = HudText.watched(false, "Fight", true)
+	base.phase, base.watching = "End", HudText.watched(isWatched, "End", false)
+	assert(results().watched, "A visitor who was taken home gets no card")
+	assert(not HudText.watched(true, "Fight", false), "Someone who took the headset off still counts as watching")
+	assert(not HudText.watched(true, "Break", false), "Watching carries over to the next match")
+	assert(not HudText.watched(false, "End", false), "Someone who never watched gets a card")
+
 	-- FIGHT AGAIN: not queued, refused, waiting for the results to end, and counting down to the match.
 	base.phase, base.timeLeft, base.players, base.bots = "End", 8, 4, 12
 	assert(HudText.again(false, nil, 0, base).clock == nil)

@@ -385,5 +385,10 @@ do
 	assert(mine and mine.scrap == 240 and mine.repaired == 80, "Scrap or repairs went uncounted")
 	assert(#others == 1 and others[1].survived > mine.survived, "Someone who is out lived as long as the rest")
 	assert(Fights.stats(newMech()) == nil, "A mech outside the fight has numbers")
+	-- The last one standing outlived the one whose fall ended the match, although both round to the same second. So
+	-- its time alive is the most in the match, not a tie.
+	local winner, theirs = Fights.stats(standing)
+	assert(winner and #theirs == 1, "The winner's numbers")
+	assert(theirs[1].survived < winner.survived, "The last one standing only tied for living longest")
 end
 print("ok: the best stat follows the match to its end")
