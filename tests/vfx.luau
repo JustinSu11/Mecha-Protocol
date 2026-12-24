@@ -90,6 +90,12 @@ for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
 end
 assert(count == 23, "An effect was added or removed: update this test and docs/DESIGN.md")
 
+-- Justin wants bright skies (2026-12-24). A picture that only adds light turns white in front of a cloud, so every one
+-- mostly covers what is behind it.
+for name, picture in Vfx.pictures do
+	assert(picture.glow <= 0.5, `{name} disappears in front of a bright sky`)
+end
+
 -- A picture that isn't in Roblox shows nothing at all.
 for name, picture in Vfx.pictures do
 	for _, sheet in picture.sheets do
