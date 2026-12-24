@@ -58,7 +58,7 @@ end
 
 local function words(parent: Instance, size: number, font: Font?): TextLabel
 	local label = Ui.label(parent, "", size, font)
-	label.Size = UDim2.new(1, 0, 0, 0)
+	label.Size = UDim2.fromScale(1, 0)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	return label
 end
@@ -165,7 +165,7 @@ function LoadingScreen.start()
 	Ui.outline(tip)
 	local bars = frame(low)
 	bars.LayoutOrder = 3
-	bars.Size = UDim2.new(1, 0, 0, 0)
+	bars.Size = UDim2.fromScale(1, 0)
 	bars.AutomaticSize = Enum.AutomaticSize.Y
 	Ui.list(bars, BAR_GAP, true)
 	-- Done, under way and to come.
@@ -197,7 +197,7 @@ function LoadingScreen.start()
 	local function group(order: number, heading: string, pilots: { Pilot })
 		local holder = frame(panel)
 		holder.LayoutOrder = order
-		holder.Size = UDim2.new(1, 0, 0, 0)
+		holder.Size = UDim2.fromScale(1, 0)
 		holder.AutomaticSize = Enum.AutomaticSize.Y
 		Ui.list(holder, ROW_GAP)
 		table.insert(rows, holder)
@@ -304,7 +304,7 @@ function LoadingScreen.start()
 		if rest then
 			local last = frame(panel)
 			last.LayoutOrder = 3
-			last.Size = UDim2.new(1, 0, 0, 0)
+			last.Size = UDim2.fromScale(1, 0)
 			last.AutomaticSize = Enum.AutomaticSize.Y
 			Ui.list(last, pick(10, 5))
 			table.insert(rows, last)

@@ -83,12 +83,12 @@ function SettingsScreen.start()
 		head.BackgroundTransparency = 1
 		head.Parent = holder
 		local name = text(head, string.upper(words.name), NAME_TEXT, Ui.fonts.title)
-		name.Size = UDim2.new(1, 0, 0.56, 0)
+		name.Size = UDim2.fromScale(1, 0.56)
 		name.TextYAlignment = Enum.TextYAlignment.Bottom
 		local line = text(head, words.line, SUB_TEXT)
 		line.TextColor3 = Ui.colors.dim
 		line.Position = UDim2.fromScale(0, 0.56)
-		line.Size = UDim2.new(1, 0, 0.44, 0)
+		line.Size = UDim2.fromScale(1, 0.44)
 		line.TextYAlignment = Enum.TextYAlignment.Top
 		local controls = Instance.new("Frame")
 		controls.BackgroundTransparency = 1
