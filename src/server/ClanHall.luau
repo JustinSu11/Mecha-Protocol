@@ -22,6 +22,10 @@ local BOARD_SIZE = 50
 -- Clan records and the board are read again after this many seconds, to stay inside the data store limits.
 local KEEP_FOR = 300
 local KEEP_SPENT = 20
+-- A clan that couldn't be loaded on joining is tried again after this many seconds, then twice as long each time, up to
+-- the second number.
+local LOAD_AGAIN_AFTER = 5
+local LOAD_AGAIN_AT_MOST = 80
 
 local stores: { clans: DataStore, tags: DataStore, pilots: DataStore }? = nil
 local cache: { [string]: { time: number, clan: Clans.Clan? } } = {}
@@ -80,30 +84,28 @@ local function readClan(id: string, fresh: boolean?): Clans.Clan?
 	return clan
 end
 
--- Changes a clan. `change` returns a problem to stop, or nothing to keep its change. Returns the problem, or the
--- clan as stored.
+-- Changes a clan. `change` returns a problem to stop, or nothing to keep its change. Returns the problem, and the
+-- clan as it is stored now, or nothing if it is gone.
 local function updateClan(id: string, change: (Clans.Clan) -> string?): (string?, Clans.Clan?)
 	local problem: string? = nil
-	local stored: Clans.Clan? = nil
+	local seen: Clans.Clan? = nil
 	reach().clans:UpdateAsync(id, function(raw: unknown)
 		-- Roblox runs this again when another server saved first, so nothing may stay from the earlier try.
-		problem, stored = nil, nil
+		problem, seen = nil, nil
 		if not Clans.isClan(raw) then
 			problem = "That clan is gone"
 			return nil
 		end
 		local clan = raw :: Clans.Clan
+		seen = clan
 		problem = change(clan)
 		if problem then
 			return nil
 		end
-		stored = clan
 		return clan
 	end)
-	if stored then
-		cache[id] = { time = os.clock(), clan = stored }
-	end
-	return problem, stored
+	cache[id] = { time = os.clock(), clan = seen }
+	return problem, seen
 end
 
 local function nameOf(user: number): string
@@ -143,11 +145,17 @@ local function refreshHere(id: string)
 end
 
 -- The clan a pilot is really in, and what their record points at. A removed pilot's record can still point at the
--- clan. Reads the stores, because the player's attributes are empty when their clan couldn't be loaded.
+-- clan. Reads the stores, because the player's attributes are empty when their clan couldn't be loaded, and out of date
+-- when a message from another server got lost. So this also puts what it finds on the player.
 local function clanOf(user: number): (Clans.Clan?, Record)
 	local record = readRecord(reach().pilots:GetAsync(keyOf(user)))
 	local clan = if record.clan then readClan(record.clan, true) else nil
-	return if clan and Clans.roleOf(clan, user) then clan else nil, record
+	local mine = if clan and Clans.roleOf(clan, user) then clan else nil
+	local player = Players:GetPlayerByUserId(user)
+	if player then
+		wear(player, mine)
+	end
+	return mine, record
 end
 
 local function filtered(text: string, user: number): string?
@@ -157,17 +165,23 @@ local function filtered(text: string, user: number): string?
 end
 
 local function load(player: Player)
-	local ok, problem = pcall(function()
-		local raw = reach().pilots:GetAsync(keyOf(player.UserId))
-		local record = readRecord(raw)
-		local clan = if record.clan then readClan(record.clan, true) else nil
-		if player.Parent then
-			wear(player, clan)
-			player:SetAttribute("ClanCredits", #record.credits)
+	local pause = LOAD_AGAIN_AFTER
+	while player.Parent do
+		local ok, problem = pcall(function()
+			local raw = reach().pilots:GetAsync(keyOf(player.UserId))
+			local record = readRecord(raw)
+			local clan = if record.clan then readClan(record.clan, true) else nil
+			if player.Parent then
+				wear(player, clan)
+				player:SetAttribute("ClanCredits", #record.credits)
+			end
+		end)
+		if ok then
+			return
 		end
-	end)
-	if not ok then
 		warn(`Couldn't load the clan of {player.UserId}: {problem}`)
+		task.wait(pause)
+		pause = math.min(pause * 2, LOAD_AGAIN_AT_MOST)
 	end
 end
 
@@ -199,7 +213,7 @@ function ClanHall.found(player: Player, rawName: string, rawTag: string): string
 		return Clans.NAME_RULE
 	elseif not tag then
 		return Clans.TAG_RULE
-	elseif player:GetAttribute("ClanId") then
+	elseif player:GetAttribute("ClanId") and clanOf(player.UserId) then
 		return "Leave your clan first"
 	elseif not filtered(name, player.UserId) then
 		return "That name can't be used"
@@ -276,10 +290,11 @@ function ClanHall.invite(player: Player, target: Player): string?
 		return "You're not in a clan"
 	elseif target == player then
 		return "That's you"
-	elseif target:GetAttribute("ClanId") then
+	elseif target:GetAttribute("ClanId") and clanOf(target.UserId) then
 		return `{target.DisplayName} is already in a clan`
 	end
 	local clan = readClan(id, true)
+	wear(player, clan)
 	if not clan then
 		return "That clan is gone"
 	end
@@ -323,7 +338,7 @@ function ClanHall.answer(player: Player, id: string, accept: boolean): string?
 	open[id] = nil
 	if not accept then
 		return nil
-	elseif player:GetAttribute("ClanId") or clanOf(player.UserId) then
+	elseif clanOf(player.UserId) then
 		return "Leave your clan first"
 	end
 	local problem, clan = updateClan(id, function(stored)
@@ -373,6 +388,8 @@ function ClanHall.leave(player: Player): string?
 		return Clans.leave(stored, player.UserId)
 	end)
 	if problem then
+		-- The clan may be gone or without them, and then their tag goes too.
+		wear(player, clan)
 		return problem
 	end
 	clearPointer(player.UserId, id)
@@ -392,7 +409,7 @@ function ClanHall.manage(player: Player, action: Clans.Action, user: number): st
 	if not id then
 		return "You're not in a clan"
 	end
-	local problem = updateClan(id, function(clan)
+	local problem, stored = updateClan(id, function(clan)
 		if action == "kick" then
 			return Clans.kick(clan, player.UserId, user)
 		elseif action == "handover" then
@@ -401,6 +418,7 @@ function ClanHall.manage(player: Player, action: Clans.Action, user: number): st
 		return Clans.setRole(clan, player.UserId, user, if action == "officer" then "Officer" else "Member")
 	end)
 	if problem then
+		wear(player, stored)
 		return problem
 	end
 	if action == "kick" then
@@ -418,6 +436,7 @@ function ClanHall.disband(player: Player): string?
 		return "You're not in a clan"
 	end
 	local clan = readClan(id, true)
+	wear(player, clan)
 	if not clan then
 		return "That clan is gone"
 	end
@@ -478,10 +497,12 @@ function ClanHall.addScore(player: Player, score: number)
 	end
 	local week, points = Archive.week(os.time()), math.floor(score)
 	-- The record goes first: it knows whether the pilot was removed on another server.
-	local problem = updateClan(id, function(clan)
-		return Clans.addScore(clan, player.UserId, points, week)
+	local problem, clan = updateClan(id, function(stored)
+		return Clans.addScore(stored, player.UserId, points, week)
 	end)
-	if not problem then
+	if problem then
+		wear(player, clan)
+	else
 		DataStoreService:GetOrderedDataStore(`ClanBoard_{week}`):IncrementAsync(id, points)
 	end
 end
