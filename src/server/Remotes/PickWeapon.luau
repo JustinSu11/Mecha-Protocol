@@ -15,22 +15,40 @@ function PickWeapon.start(mechOf: (Player) -> Model?)
 	ask.Name = "PickWeapon"
 	ask.Parent = ReplicatedStorage
 	local last: { [Player]: number } = {}
+	-- A pick that came too soon after the last one. The newest one counts when its moment comes, so the mech fires what
+	-- the HUD shows, and a flood of picks still changes it only that often.
+	local waiting: { [Player]: string } = {}
 	Players.PlayerRemoving:Connect(function(player)
-		last[player] = nil
+		last[player], waiting[player] = nil, nil
 	end)
-	ask.OnServerEvent:Connect(function(player: Player, kind: unknown)
-		local now = os.clock()
-		if now - (last[player] or 0) < SHORTEST_GAP then
-			return
-		end
-		last[player] = now
-		if type(kind) ~= "string" or #kind > LONGEST_NAME then
-			return
-		end
+	local function pick(player: Player, kind: string)
+		last[player] = os.clock()
 		local mech = mechOf(player)
 		if mech and table.find(WeaponPick.kinds(WeaponPick.ids(mech)), kind) then
 			mech:SetAttribute("Weapon", kind)
 		end
+	end
+	ask.OnServerEvent:Connect(function(player: Player, kind: unknown)
+		if type(kind) ~= "string" or #kind > LONGEST_NAME then
+			return
+		end
+		if waiting[player] then
+			waiting[player] = kind
+			return
+		end
+		local early = (last[player] or 0) + SHORTEST_GAP - os.clock()
+		if early <= 0 then
+			pick(player, kind)
+			return
+		end
+		waiting[player] = kind
+		task.delay(early, function()
+			local newest = waiting[player]
+			waiting[player] = nil
+			if newest then
+				pick(player, newest)
+			end
+		end)
 	end)
 end
 
