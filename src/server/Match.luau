@@ -85,13 +85,13 @@ local function findAboard(airlocks: { Model }, isThere: ((Model, Model) -> boole
 	return aboard
 end
 
--- Moves pilots on foot out of the airlocks, because the floor is about to drop.
+-- Moves pilots on foot out of the airlocks, because the floor drops.
 local function clearOnFoot(airlocks: { Model })
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		if character and character.PrimaryPart and not Docks.piloted(player) then
 			for _, airlock in airlocks do
-				if ArenaLaunch.isAboard(airlock, character) then
+				if ArenaLaunch.isOver(airlock, character) then
 					Docks.bringHome(player)
 					break
 				end
@@ -212,8 +212,21 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 			table.insert(squads, { airlock = squad.airlock, riders = together })
 		end
+		-- Whoever drove or walked in while the door closed isn't going, and would be left in the pit.
+		local function sweep()
+			local used: { Model } = {}
+			for _, squad in squads do
+				table.insert(used, squad.airlock)
+			end
+			for _, entry in findAboard(used, ArenaLaunch.isOver) do
+				if entry.mech:GetAttribute("InMatch") ~= true then
+					Docks.dock(entry.player)
+				end
+			end
+			clearOnFoot(used)
+		end
 		task.spawn(function()
-			local ok, problem = pcall(ArenaLaunch.launch, yard, squads)
+			local ok, problem = pcall(ArenaLaunch.launch, yard, squads, sweep)
 			if ok then
 				launched = true
 			else
