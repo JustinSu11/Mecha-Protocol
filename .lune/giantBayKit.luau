@@ -1,6 +1,6 @@
 --!nocheck
 -- Builds a bay of the hangar the way models/map/giant_bay.luau and models/map/dock.luau do in Studio, on a stand-in for the
--- place. tests/giantBay.luau and tests/giantCamera.luau share it.
+-- place. tests/giantBay.luau, tests/giantCamera.luau and tests/giantLaunch.luau share it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -48,10 +48,10 @@ end
 function GiantBayKit.build(slot: number)
 	local turn = CFrame.Angles(0, math.rad((slot - 1) * 11.25), 0)
 	local yard = add("Model", "SoloYard")
-	local ring = add("Folder", "HangarRing", yard)
+	local ring = add("Model", "HangarRing", yard)
 	local two = string.format("%02d", slot)
 	local dock = add("Model", `Dock{two}`, add("Folder", "Docks", ring))
-	local lock = add("Model", `Airlock{two}`, add("Folder", "Airlocks", ring))
+	local lock = add("Model", `Airlock{two}`, add("Model", "Airlocks", ring))
 	add("Folder", `Bay{two}`, add("Folder", "Concourse", ring))
 	for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
 		add("Part", name, dock).CFrame = turn * CFrame.new(0, 0.2, 3656)
