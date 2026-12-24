@@ -54,7 +54,9 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	local askList = assert(ReplicatedStorage:WaitForChild("ListMechs", math.huge))
 	local askSelect = assert(ReplicatedStorage:WaitForChild("SelectMech", math.huge))
 	local askBuy = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
-	assert(askList:IsA("RemoteFunction") and askSelect:IsA("RemoteFunction") and askBuy:IsA("RemoteFunction"))
+	assert(askList:IsA("RemoteFunction"), "ListMechs should be a RemoteFunction")
+	assert(askSelect:IsA("RemoteFunction"), "SelectMech should be a RemoteFunction")
+	assert(askBuy:IsA("RemoteFunction"), "BuyProduct should be a RemoteFunction")
 
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.fromScale(1, 1)
