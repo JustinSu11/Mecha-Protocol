@@ -86,12 +86,12 @@ for out = 0, 3200, 100 do
 end
 assert(DomeShape.holds(RADIUS, 3400, 0), "Mechs in the airlocks are below the dome")
 -- DESIGN.md: the server puts a cheating player back. That includes one that sinks under the arena to hide. The lifts
--- go 192 studs down (docs/maps/hangar-layout.json), so that far under the floor is still fine, anywhere.
+-- of the new arena for 330-stud mechs start 352 studs down, so that far under the floor is still fine, anywhere.
 assert(
-	DomeShape.holds(RADIUS, 3400, -192) and DomeShape.holds(RADIUS, 0, -192),
+	DomeShape.holds(RADIUS, 3400, -352) and DomeShape.holds(RADIUS, 0, -352),
 	"An airlock's shaft is an honest place"
 )
 assert(not DomeShape.holds(RADIUS, 0, -1000), "A mech far under the arena counts as inside")
-assert(not DomeShape.holds(RADIUS, 3000, -400), "A mech under the outer ground counts as inside")
+assert(not DomeShape.holds(RADIUS, 3000, -500), "A mech under the outer ground counts as inside")
 assert(not DomeShape.holds(RADIUS, 0, 0 / 0), "A broken height has to fail")
 print("ok: climbing, hovering out of a fall, the fastest fall, jumps, and a dome without gaps")

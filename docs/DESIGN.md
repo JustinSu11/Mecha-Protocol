@@ -181,7 +181,7 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
 - Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
-- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 300 studs under the arena's floor, where nobody could hit it (the depth is Claude's choice).
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 420 studs under the arena's floor, where nobody could hit it. From down there a mech goes back to where it last stood on the ground, so one that fell through a hole in the map isn't lost either (Claude's choices).
 
 **Where the lifts come up**
 
@@ -294,7 +294,7 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 #### The sounds of the screens
 
-**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices.
+**With your eyes closed you should still know what happened.** Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. The sounds themselves and the numbers are Claude's choices. They are [made again](#what-the-game-sounds-like) too.
 
 | Sound | When | What it is |
 | --- | --- | --- |
@@ -1115,6 +1115,8 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - The ripple and the sparks of a clash haven't been seen in Studio yet.
 
 ### What the game sounds like
+
+**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which starts from zero: no sound we have now is a base or a reference, because "its like training on bad data". [The list of sounds](../sounds/game/README.md) says when each one plays. What this section says about how a sound sounds describes the old ones, until the new ones are in. When, how far and how many at once stays.
 
 Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons and windows are under [The sounds of the screens](#the-sounds-of-the-screens).
 
