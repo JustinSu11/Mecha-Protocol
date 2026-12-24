@@ -2,10 +2,12 @@
 -- What a player sees from a spectator seat: the mech the server picked, its pilot's name between two buttons to switch,
 -- and a way back at the top right. From the Watching frames in docs/screens/robocraft.
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
+local StartView = require(script.Parent:WaitForChild("StartView"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -15,8 +17,11 @@ local REFRESH_EVERY = 0.1
 -- How long after leaving a seat the pilot is helped to stand up, in seconds.
 local STAND_WITHIN = 5
 
--- In pixels: how tall the row is, how wide the plate with the name is, and how far things sit from the edges.
-local HEIGHT, NAME_WIDTH, EDGE = 48, 240, 14
+-- In pixels: how tall the row is, how wide the plate with the name is, how far things sit from the edges, and the gap
+-- between them.
+local HEIGHT, NAME_WIDTH, EDGE, GAP = 48, 240, 14, 6
+-- Below this width, such as on an upright phone, the way back has no room beside the time of the match.
+local NARROW = 600
 
 local function button(parent: Instance, text: string, width: number, pressed: () -> ()): TextButton
 	local made = Ui.button(parent, text)
@@ -77,7 +82,7 @@ function Spectator.start()
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Padding = UDim.new(0, 6)
+	layout.Padding = UDim.new(0, GAP)
 	layout.Parent = row
 	local previous = button(row, "<", HEIGHT, function()
 		ask(-1)
@@ -100,8 +105,16 @@ function Spectator.start()
 	local back = button(gui, "BACK TO HANGAR", 160, function()
 		ask(0)
 	end)
-	back.AnchorPoint = Vector2.new(1, 0)
-	back.Position = UDim2.new(1, -EDGE, 0, EDGE)
+	-- At the top right, or above the row on a narrow screen.
+	local function place()
+		if TvScale.size(gui).X < NARROW then
+			back.AnchorPoint = Vector2.new(0.5, 1)
+			back.Position = UDim2.new(0.5, 0, 1, -EDGE - HEIGHT - GAP)
+		else
+			back.AnchorPoint = Vector2.new(1, 0)
+			back.Position = UDim2.new(1, -EDGE, 0, EDGE)
+		end
+	end
 	local following = button(row, ">", HEIGHT, function()
 		ask(1)
 	end)
@@ -121,33 +134,49 @@ function Spectator.start()
 	while true do
 		local watching = player:GetAttribute("Watching")
 		local isSeated = typeof(watching) == "string"
+		local isBack = false
 		if isSeated ~= gui.Enabled then
 			gui.Enabled = isSeated
+			-- Nobody walks in a seat, and the thumbstick and the jump button cover the buttons on an upright phone.
+			GuiService.TouchControlsEnabled = not isSeated
 			if isSeated then
 				bindKeys(ask)
 			else
 				ContextActionService:UnbindAction("WatchPrevious")
 				ContextActionService:UnbindAction("WatchNext")
 				leftAt = os.clock()
+				-- Also for someone who gets up before the first mech has loaded. The server moves them home as well.
+				isBack = true
 			end
+		end
+		if isSeated then
+			place()
 		end
 		if not isSeated and os.clock() - leftAt < STAND_WITHIN then
 			standUp(player)
 		end
-		-- A mech far away takes a moment to load.
 		local mech = if typeof(watching) == "string" and watching ~= "" then mechs:FindFirstChild(watching) else nil
 		local root = if mech and mech:IsA("Model") then mech.PrimaryPart else nil
-		if root ~= shown then
+		-- A mech far away takes a moment to load, and so does the server to pick the next one when a mech was destroyed.
+		-- Until then the view stays where it is.
+		local isLoading = isSeated and watching ~= "" and not root
+		if root ~= shown and not isLoading then
 			shown = root
 			if root and mech and mech:IsA("Model") then
 				MechCamera.follow(mech, root)
 			else
 				MechCamera.release()
+				isBack = true
 			end
 		end
-		local pilot = mech and mech:GetAttribute("Pilot")
-		what.Text = if typeof(pilot) == "string" then "Watching" else ""
-		name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
+		if isBack then
+			task.spawn(StartView.back)
+		end
+		if not isLoading then
+			local pilot = mech and mech:GetAttribute("Pilot")
+			what.Text = if typeof(pilot) == "string" then "Watching" else ""
+			name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"
+		end
 		task.wait(REFRESH_EVERY)
 	end
 end

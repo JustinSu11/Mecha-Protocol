@@ -2,6 +2,7 @@
 -- Hides cloaked mechs on this player's device. Players can still faintly see their own. Mechs that leave fade out.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local EachChild = require(script.Parent:WaitForChild("EachChild"))
 
 local Cloaks = {}
 
@@ -26,27 +27,28 @@ end
 function Cloaks.start()
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local own = tostring(Players.LocalPlayer.UserId)
-	local function watch(mech: Instance)
+	EachChild.watch(mechs, function(mech)
 		local function hiddenNow(): number
 			return if mech:GetAttribute("Cloaked") ~= true then 0 elseif mech.Name == own then OWN else 1
 		end
-		mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
+		local changed = mech:GetAttributeChangedSignal("Cloaked"):Connect(function()
 			Cloaks.fade(mech, hiddenNow())
 		end)
 		-- A mech can arrive already cloaked, and its parts can arrive later than the mech.
-		mech.DescendantAdded:Connect(function(item)
+		local added = mech.DescendantAdded:Connect(function(item)
 			setHidden(item, hiddenNow())
 		end)
 		Cloaks.fade(mech, hiddenNow())
 		-- A part that breaks off can be seen again.
-		mech.ChildRemoved:Connect(function(part)
+		local removed = mech.ChildRemoved:Connect(function(part)
 			Cloaks.fade(part, 0)
 		end)
-	end
-	mechs.ChildAdded:Connect(watch)
-	for _, mech in mechs:GetChildren() do
-		watch(mech)
-	end
+		return function()
+			changed:Disconnect()
+			added:Disconnect()
+			removed:Disconnect()
+		end
+	end)
 	local leaving = assert(workspace:WaitForChild("Leaving", math.huge))
 	leaving.ChildAdded:Connect(function(shell)
 		local gone = 0

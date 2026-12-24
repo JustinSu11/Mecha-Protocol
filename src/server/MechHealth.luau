@@ -7,6 +7,7 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local Energy = require(ReplicatedStorage.Shared.Energy)
+local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechStats = require(ReplicatedStorage.Shared.MechStats)
 local Passives = require(ReplicatedStorage.Shared.Passives)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
@@ -42,6 +43,21 @@ local WRECK_TIME = 6
 -- A mech slower than this stands still, in studs per second, and how often to check, in seconds.
 local STILL_SPEED = 3
 local STILL_CHECK = 0.1
+-- How often a refilling shield grows, in seconds. The bar on the HUD slides for as long, so it fills without jumps.
+local REFILL_STEP = 0.25
+
+-- What one blast did to a mech and still has to happen. Breaking parts off once, at the end, splits each shared block
+-- once instead of once for each cube.
+type Struck = {
+	entry: Entry,
+	damage: Damage.Blast,
+	lost: { number },
+	-- Whether a part broke since the screens were last told what is being rebuilt.
+	stale: boolean,
+	digs: boolean,
+	cloaks: boolean,
+}
+export type Blast = { [Model]: Struck }
 
 local entries: { [Model]: Entry } = {}
 
@@ -82,6 +98,7 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	for other in entries do
 		local squad = other:GetAttribute("Squad")
 		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
+		isEnemy = isEnemy and FirstFight.mayTrade(mech, other)
 		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
 			table.insert(enemies, other)
 		end
@@ -89,9 +106,11 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	return enemies
 end
 
--- Rounded up, so it only shows 0 once the shield is broken.
+-- Rounded up, so it only shows 0 once the shield is broken. What it can take when full goes along, because that drops
+-- when the strongest shield part breaks off.
 local function showShield(mech: Model, state: Damage.State)
 	mech:SetAttribute("Shield", math.ceil(state.shield))
+	mech:SetAttribute("ShieldFull", math.ceil(Damage.fullShield(state)))
 end
 
 -- Call once for every assembled mech that can be damaged. `exploded` runs after it is gone.
@@ -245,7 +264,7 @@ local function cloak(mech: Model, entry: Entry)
 	end)
 end
 
--- Call when the shield broke. It comes back if the mech still has a shield part by then.
+-- Call when the shield broke. With Second wind it comes back even under fire, if the mech still has a shield part by then.
 local function awaitSecondWind(mech: Model, entry: Entry)
 	local fight = entry.fight
 	task.delay(Passives.SECOND_WIND_AFTER, function()
@@ -328,6 +347,22 @@ function MechHealth.boxes(block: BasePart): { { index: number, frame: CFrame, si
 	return boxes
 end
 
+-- Does what a blast's hits left to do. Call it after the last one, before anything else can happen to the mechs.
+function MechHealth.settle(blast: Blast)
+	for mech, struck in blast do
+		local entry = struck.entry
+		showShield(mech, entry.state)
+		if #struck.lost > 0 then
+			breakParts(mech, entry, struck.lost)
+			if struck.stale then
+				refresh(mech, entry.state)
+			end
+			moveAgain(mech, entry)
+		end
+	end
+	table.clear(blast)
+end
+
 -- Damages the part that was hit at the spot `at`. The rest is like `hitPart`.
 function MechHealth.hit(
 	target: Instance,
@@ -352,13 +387,15 @@ end
 -- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
 -- `shove` is how hard it pushes the mech. Without one, as in a ram, it pushes as hard as what it dealt.
 -- Returns what it dealt, and how much of that the shield took.
+-- A blast that hits many parts passes the same `blast` for each, and calls `settle` after the last.
 function MechHealth.hitPart(
 	mech: Model,
 	index: number,
 	amount: number,
 	attacker: Model,
 	means: Achievements.Means,
-	shove: Shove.Shove?
+	shove: Shove.Shove?,
+	blast: Blast?
 ): (number, number)
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
@@ -378,6 +415,9 @@ function MechHealth.hitPart(
 	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
 		return 0, 0
 	end
+	if not FirstFight.mayTrade(mech, attacker) then
+		return 0, 0
+	end
 	local entry = entries[mech]
 	if not entry then
 		return 0, 0
@@ -388,13 +428,40 @@ function MechHealth.hitPart(
 		return 0, 0
 	end
 	local target = entry.blocks[index]
-	if MechHealth.hasPassive(mech, "Dig in") then
-		amount *= Passives.digIn(os.clock() - entry.movedAt)
+	local pending: Blast = blast or {}
+	local struck = pending[mech]
+	if not struck then
+		local damage: Damage.Blast = { whole = false }
+		struck = {
+			entry = entry,
+			damage = damage,
+			lost = {},
+			stale = false,
+			digs = true,
+			cloaks = true,
+		}
+		pending[mech] = struck
+	end
+	-- Looking through the whole build for a passive is slow, so it is only done again while there is one.
+	if struck.digs then
+		struck.digs = MechHealth.hasPassive(mech, "Dig in")
+		if struck.digs then
+			amount *= Passives.digIn(os.clock() - entry.movedAt)
+		end
 	end
 	if os.clock() < (entry.shreddedUntil[index] or 0) then
 		amount *= Passives.SHRED_SHARE
 	end
-	local result = Damage.hit(state, index, amount)
+	local before = state.health[index]
+	local result = Damage.hit(state, index, amount, struck.damage)
+	-- What is being rebuilt is as it was at the last break: a later hit that breaks nothing doesn't change it.
+	if struck.stale and #result.lost == 0 then
+		local after = state.health[index]
+		state.health[index] = before
+		refresh(mech, state)
+		state.health[index] = after
+		struck.stale = false
+	end
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
 		-- Counts the hits, so its pilot flinches in the rig. Looks only.
@@ -405,30 +472,39 @@ function MechHealth.hitPart(
 			push(mech, target, attacker, share, shove ~= nil and shove.light, owner)
 		end
 	end
-	showShield(mech, state)
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
 	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
-	breakParts(mech, entry, result.lost)
+	table.move(result.lost, 1, #result.lost, #struck.lost + 1, struck.lost)
 	if result.exploded then
+		-- What this blast broke, here and on other mechs, comes off before anything else happens.
+		MechHealth.settle(pending)
 		WreckNotice.send(owner, mech, attacker)
 		entries[mech] = nil
-		local blast = Instance.new("Explosion")
-		blast.Position = mech:GetPivot().Position
-		blast.BlastRadius = 60
+		local explosion = Instance.new("Explosion")
+		explosion.Position = mech:GetPivot().Position
+		explosion.BlastRadius = 60
 		-- For show only. Nearby mechs take no damage.
-		blast.BlastPressure = 0
-		blast.DestroyJointRadiusPercent = 0
-		blast.Parent = workspace
+		explosion.BlastPressure = 0
+		explosion.DestroyJointRadiusPercent = 0
+		explosion.Parent = workspace
 		blowApart(mech, entry, result.lost)
 		mech:Destroy()
 		-- It may wait, and the shot that did this still has work to do.
 		task.spawn(entry.exploded)
-	elseif #result.lost > 0 then
-		refresh(mech, state)
-		moveAgain(mech, entry)
-		cloak(mech, entry)
+	else
+		if #result.lost > 0 then
+			struck.stale = true
+			-- Asked when the first part breaks, as the part with the passive can break off later in the same blast.
+			if struck.cloaks then
+				struck.cloaks = false
+				cloak(mech, entry)
+			end
+		end
+		if not blast then
+			MechHealth.settle(pending)
+		end
 	end
 	return result.dealt, result.soaked
 end
@@ -442,6 +518,17 @@ task.spawn(function()
 			end
 		end
 		task.wait(STILL_CHECK)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		local passed = task.wait(REFILL_STEP)
+		for mech, entry in entries do
+			if Damage.refillShield(entry.state, os.clock() - entry.hitAt, passed) then
+				showShield(mech, entry.state)
+			end
+		end
 	end
 end)
 
