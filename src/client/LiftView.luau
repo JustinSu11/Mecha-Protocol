@@ -62,6 +62,15 @@ local function collect(yard: Instance, platform: BasePart)
 	for _, item in workspace:GetPartBoundsInBox(frame, size, params) do
 		LiftView.ground[item] = true
 	end
+	-- Only to compare in Studio, never for a release.
+	if workspace:GetAttribute("LiftTry") ~= nil and platform.Parent then
+		local hatch = platform.Parent:FindFirstChild("Hatch")
+		for _, item in platform.Parent:GetDescendants() do
+			if item:IsA("BasePart") and item ~= platform and item ~= hatch then
+				LiftView.ground[item] = true
+			end
+		end
+	end
 	local shade = platform.Parent and platform.Parent:FindFirstChild("Shade")
 	if shade and shade:IsA("BasePart") then
 		LiftView.ground[shade] = true

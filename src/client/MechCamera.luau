@@ -60,6 +60,10 @@ local function wallParams(): RaycastParams
 	for ground in LiftView.ground do
 		table.insert(ignored, ground)
 	end
+	-- Only to compare in Studio, never for a release.
+	if next(LiftView.ground) and workspace:GetAttribute("LiftTry") == 2 then
+		table.insert(ignored, workspace.Terrain)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignored
