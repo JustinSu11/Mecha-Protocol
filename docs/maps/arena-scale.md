@@ -1,6 +1,6 @@
 # How large things in the arena are
 
-**The mechs are the giants.** Justin on 2026-12-24: "pilots should feel that their mechs are larger than life, an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". So the arena only shows things that a mech towers over, and many of them are crushed already. The numbers and the rules below are Claude's, and they hold for all eight maps.
+**The mechs are the giants.** Justin on 2026-12-24: "pilots should feel that their mechs are larger than life, an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". So the arena only shows things that a mech towers over, and many of them are crushed already. The numbers and the rules below are Claude's, and they hold for all eight maps. Justin saw pictures of the first arena made by them and said "Yeah that size is good".
 
 A pilot is 5 studs tall in the game. Read as a person of 1.75 meters, that makes one meter 2.857 studs, a mech of normal size (100 studs) 35 meters tall, and the largest one (330 studs) 115 meters.
 
