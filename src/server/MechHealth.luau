@@ -93,9 +93,11 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	return enemies
 end
 
--- Rounded up, so it only shows 0 once the shield is broken.
+-- Rounded up, so it only shows 0 once the shield is broken. What it can take when full goes along, because that drops
+-- when the strongest shield part breaks off.
 local function showShield(mech: Model, state: Damage.State)
 	mech:SetAttribute("Shield", math.ceil(state.shield))
+	mech:SetAttribute("ShieldFull", math.ceil(Damage.fullShield(state)))
 end
 
 -- Call once for every assembled mech that can be damaged. `exploded` runs after it is gone.
