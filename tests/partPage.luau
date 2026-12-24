@@ -198,7 +198,7 @@ press(shown("X"))
 assert(picked[2] == "" and shown("SAVE FOR THIS") and not shown("YOUR GOAL"), "The goal can't be dropped")
 
 -- TRY IT closes the shop when it works, and says why when it doesn't.
-refusal = "Your mech has nothing this can replace"
+refusal = "Your mech has no room for it"
 press(shown("TRY IT"))
 assert(tried[1] == "SalvageCannon" and closed == 0 and shown(refusal), "A refused try says nothing")
 row.show("SalvageLeg")

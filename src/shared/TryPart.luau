@@ -1,7 +1,9 @@
 --!strict
 -- Puts a part that is for sale on a player's own mech, to try it in the yard. It only makes a copy: nothing here or
 -- after it changes what they own or what is saved.
+local BuildEdit = require("./BuildEdit")
 local BuildRules = require("./BuildRules")
+local MechLayout = require("./MechLayout")
 local PartPrices = require("./PartPrices")
 local Parts = require("./Parts")
 local Products = require("./Products")
@@ -55,6 +57,145 @@ function TryPart.swap(build: BuildRules.Build, id: string): BuildRules.Build?
 		tried[index] = copy
 	end
 	return tried
+end
+
+-- The most places looked at for one part, from the nearest on. A big mech has thousands, and the server waits for this.
+local MOST_PLACES = 15
+-- Movement parts this close to one height stand on the same ground, in studs.
+local LEVEL = 0.1
+
+type Place = { aim: BuildEdit.Aim, away: number }
+
+-- The free cells on the blocks of a build where `id` can go, the nearest to `goal` first.
+local function places(build: BuildRules.Build, id: string, goal: MechLayout.Vec): { BuildEdit.Aim }
+	local each, taken = MechLayout.cells(build)
+	local found: { Place } = {}
+	for index, cells in each do
+		for _, held in if MechLayout.holds(build[index].id) then cells else {} do
+			for face in BuildRules.FACES do
+				local out = MechLayout.faceOut(face)
+				local cell = { x = held.x + out.x, y = held.y + out.y, z = held.z + out.z }
+				if MechLayout.goesOn(id, face) and not taken[MechLayout.cellKey(cell)] then
+					local at = MechLayout.cellMiddle(cell)
+					local away = (at.x - goal.x) ^ 2 + (at.y - goal.y) ^ 2 + (at.z - goal.z) ^ 2
+					-- Of two places as near, the one at the mech's side.
+					away += math.abs(out.z)
+					table.insert(found, { aim = { cell = cell, face = face }, away = away })
+				end
+			end
+		end
+	end
+	table.sort(found, function(a: Place, b: Place): boolean
+		return a.away < b.away
+	end)
+	local aims: { BuildEdit.Aim } = {}
+	for at = 1, math.min(#found, MOST_PLACES) do
+		aims[at] = found[at].aim
+	end
+	return aims
+end
+
+-- The build with `id` added as near to `goal` as it fits, facing forward.
+local function add(build: BuildRules.Build, id: string, goal: MechLayout.Vec): BuildRules.Build?
+	local spots = MechLayout.place(build)
+	for _, aim in places(build, id, goal) do
+		local step = BuildEdit.plan(build, spots, id, aim, 0, false, { [id] = math.huge })[1]
+		if not step.blocked and step.spot.back.z > 0.9 then
+			local with = BuildEdit.add(build, id, step.at, step.turn)
+			if #MechLayout.problems(with) == 0 then
+				return with
+			end
+		end
+	end
+	return nil
+end
+
+-- The build with a weapon or any other part that doesn't move it on a free place: across from a weapon it has, as a
+-- second gun would go, or else on top. A mech without room for it gives up one part of the same kind.
+local function carry(build: BuildRules.Build, id: string): BuildRules.Build?
+	local kind = Parts.list[id].kind
+	local spots = MechLayout.place(build)
+	local low, high = MechLayout.bounds(build, spots)
+	local goal = { x = (low.x + high.x) / 2, y = high.y, z = (low.z + high.z) / 2 }
+	local other: number? = nil
+	for index, placed in build do
+		if kind ~= "Structure" and Parts.list[placed.id].kind == kind then
+			other = other or index
+		end
+	end
+	if other and kind == "Weapon" then
+		local at = spots[other].position
+		goal = { x = low.x + high.x - at.x, y = at.y, z = at.z }
+	end
+	local with = add(build, id, goal)
+	if with or not other then
+		return with
+	end
+	return add(BuildEdit.remove(build, other), id, spots[other].position)
+end
+
+-- The build on `id` in place of everything it moves on: a pair where each pair was, all at one height, as many as fit.
+-- Legs that go on a mech's sides, such as a spider's, come as two pairs at least, one ahead of the other.
+local function stand(build: BuildRules.Build, id: string): BuildRules.Build?
+	local spots = MechLayout.place(build)
+	local body: BuildRules.Build = {}
+	for _, placed in build do
+		if Parts.list[placed.id].kind ~= "Movement" then
+			table.insert(body, placed)
+		end
+	end
+	local tried, dropped = MechLayout.tidy(body)
+	if #tried == 0 or dropped > 0 then
+		return nil
+	end
+	local bare = MechLayout.place(tried)
+	local line = BuildEdit.middle(tried, bare)
+	local goals: { MechLayout.Vec } = {}
+	for index, placed in build do
+		local at = spots[index].position
+		-- The left one of a pair comes along with the right one.
+		if Parts.list[placed.id].kind == "Movement" and at.x >= line * MechLayout.CELL / 2 then
+			table.insert(goals, at)
+		end
+	end
+	if #goals == 1 and Parts.list[id].mount == "Left" then
+		local low, high = MechLayout.bounds(tried, bare)
+		goals = { MechLayout.with(goals[1], "z", low.z), MechLayout.with(goals[1], "z", high.z) }
+	end
+	local level: number? = nil
+	for _, goal in goals do
+		local now = MechLayout.place(tried)
+		for _, aim in places(tried, id, goal) do
+			local steps = BuildEdit.plan(tried, now, id, aim, 0, true, { [id] = math.huge }, line)
+			local fitting = true
+			for _, step in steps do
+				local isLevel = not level or math.abs(step.spot.position.y - level) < LEVEL
+				fitting = fitting and not step.blocked and isLevel
+			end
+			if fitting then
+				local with = BuildEdit.commit(tried, id, steps)
+				if level or MechLayout.grounded(with, MechLayout.place(with)) then
+					tried, level = with, steps[1].spot.position.y
+					break
+				end
+			end
+		end
+	end
+	return if level and #MechLayout.problems(tried) == 0 then tried else nil
+end
+
+-- A copy of the build with `id` on it, or nothing if there is no way to put it on. It takes the place of a part like it.
+-- Without one, it goes on a free place, and what a mech moves on takes the place of what it moves on now.
+function TryPart.fit(build: BuildRules.Build, id: string): BuildRules.Build?
+	local part = Parts.list[id]
+	if not part then
+		return nil
+	end
+	local swapped = TryPart.swap(build, id)
+	if swapped and #MechLayout.problems(swapped) == 0 then
+		return swapped
+	end
+	return if part.kind == "Movement" then stand(build, id) else carry(build, id)
 end
 
 return TryPart

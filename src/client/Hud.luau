@@ -740,8 +740,16 @@ function Hud.start()
 		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
 			lines = { lines[1] }
 		end
-		-- The builder has a place for that line on its own bar.
-		local isInBuilder = Builder.showClock(if lines[1] then lines[1].text else "")
+		-- The builder has a place for that line, or for FIGHT, on its own bar.
+		local forBar = table.clone(shown)
+		forBar.isReady = player:GetAttribute("Queued") == true
+		local lesson = player:GetAttribute("Guide")
+		local barFight = HudText.barFight(
+			forBar,
+			player:GetAttribute("XP") ~= nil,
+			if typeof(lesson) == "string" then lesson else nil
+		)
+		local isInBuilder = Builder.showClock(if lines[1] then lines[1].text else "", barFight)
 		if isInBuilder then
 			lines = {}
 		end

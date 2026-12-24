@@ -21,6 +21,7 @@ local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
+local HudText = require(Shared:WaitForChild("HudText"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -35,6 +36,7 @@ local BuilderPaint = require(script.Parent:WaitForChild("BuilderPaint"))
 local BuilderStage = require(script.Parent:WaitForChild("BuilderStage"))
 local BuilderUi = require(script.Parent:WaitForChild("BuilderUi"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
+local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
@@ -82,6 +84,8 @@ local TOOL_KEYS = {
 	Enum.KeyCode.H,
 	Enum.KeyCode.Q,
 	Enum.KeyCode.T,
+	Enum.KeyCode.Return,
+	Enum.KeyCode.KeypadEnter,
 	Enum.KeyCode.LeftBracket,
 	Enum.KeyCode.RightBracket,
 }
@@ -114,13 +118,14 @@ function Builder.onTest(run: () -> ())
 end
 
 -- Writes on the open builder's bar.
-local setClock: ((text: string) -> ())? = nil
+local setClock: ((text: string, fight: HudText.BarFight?) -> ())? = nil
 
--- Shows what the match is doing on the builder's bar. Returns whether the builder is open, so nobody else shows it.
-function Builder.showClock(text: string): boolean
+-- Shows what the match is doing on the builder's bar, and FIGHT there if they can queue. Returns whether the builder is
+-- open, so nobody else shows it.
+function Builder.showClock(text: string, fight: HudText.BarFight?): boolean
 	local write = setClock
 	if write then
-		write(text)
+		write(text, fight)
 	end
 	return write ~= nil
 end
@@ -989,16 +994,43 @@ local function open(
 		end
 	end
 
-	leaveForOpen = function(go: () -> string?): Visit?
+	-- The server only takes a saved mech to the yard or into a match. Returns whether it has this one now, and says why not.
+	local function hasSaved(): boolean
 		if saving or screen.asking() then
-			return nil
+			return false
 		end
 		local alone = looseText()
 		if alone then
 			say(`{alone}. Join them again or take them off first.`, true)
-			return nil
+			return false
 		end
-		if build ~= saved and not save() then
+		return build == saved or save()
+	end
+
+	-- FIGHT on the bar does what it does outside, with the mech as it is here. Whatever changes while they wait is saved
+	-- when the match takes them along.
+	local canFight, isAsking = false, false
+	local function fight()
+		if not canFight or isAsking or screen.asking() then
+			return
+		end
+		isAsking = true
+		task.spawn(function()
+			local joins = Players.LocalPlayer:GetAttribute("Queued") ~= true
+			if not joins or hasSaved() then
+				local worked, why = FightQueue.ask(joins)
+				if isOpen and worked then
+					say(if joins then "You are queued. Keep building while you wait." else "You left the queue.")
+				elseif isOpen and why then
+					say(why, true)
+				end
+			end
+			isAsking = false
+		end)
+	end
+
+	leaveForOpen = function(go: () -> string?): Visit?
+		if not hasSaved() then
 			return nil
 		end
 		local left: Visit = {
@@ -1051,6 +1083,7 @@ local function open(
 		save = askAndSave,
 		exit = exit,
 		test = test,
+		fight = fight,
 		skipTips = function()
 			hasSkipped, isNew, ready = true, false, nil
 			repoint()
@@ -1093,7 +1126,10 @@ local function open(
 			refresh()
 		end,
 	})
-	setClock = screen.clock
+	setClock = function(text: string, now: HudText.BarFight?)
+		canFight = now ~= nil
+		screen.clock(text, now)
+	end
 	painter = BuilderPaint.new(screen.paint, progress, Paint.readSchemes(rawSchemes) or {}, remotes.saveSchemes, {
 		redraw = function()
 			message = ""
@@ -1310,6 +1346,8 @@ local function open(
 			end
 		elseif key == Enum.KeyCode.T then
 			test()
+		elseif key == Enum.KeyCode.Return or key == Enum.KeyCode.KeypadEnter then
+			fight()
 		elseif key == Enum.KeyCode.H then
 			stage.center()
 			repoint()
@@ -1427,6 +1465,7 @@ local function open(
 	end, false, Enum.ContextActionPriority.High.Value, table.unpack(padKeys))
 
 	RunService:BindToRenderStep("BuilderFly", Enum.RenderPriority.Camera.Value + 1, function(seconds: number)
+		stage.hold()
 		local function pull(...: Enum.KeyCode): number
 			for _, key in { ... } do
 				if held[key] then
@@ -1465,7 +1504,7 @@ local function open(
 		strikeOn()
 	end)
 
-	camera.CameraType = Enum.CameraType.Scriptable
+	stage.hold()
 	-- Nobody walks while building, and the jump button would cover the panels.
 	GuiService.TouchControlsEnabled = false
 	-- A match is about to take them away, so the builder closes by itself and nothing they built is lost.

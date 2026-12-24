@@ -10,8 +10,9 @@ local CardPictures = {}
 
 local PER_FRAME = 8
 
--- `draw` builds the picture of one card and `isWaiting` says whether it still loads. `read` tells how many cards a line has and how far apart the lines are, or
--- nothing once the list is closed. Call what it returns with the listed cards when the list opens or changes.
+-- `draw` builds the picture of one card and `isWaiting` says whether it still loads. `read` tells how many cards a line
+-- has and how far apart the lines are, or nothing once the list is closed. Call what it returns with the listed cards when
+-- the list opens or changes.
 function CardPictures.create(
 	list: ScrollingFrame,
 	draw: (id: string) -> (),
@@ -30,7 +31,7 @@ function CardPictures.create(
 					return
 				end
 				-- The player may scroll or turn their phone at any time, so each frame looks again for what is in view.
-				local first = math.floor(list.CanvasPosition.Y / line) * columns
+				local first = math.floor(list.CanvasPosition.Y / TvScale.now() / line) * columns
 				local inView = (math.ceil(TvScale.size(list).Y / line) + 1) * columns
 				local made, waits = 0, false
 				for at = first + 1, math.min(#ids, first + 2 * inView) do

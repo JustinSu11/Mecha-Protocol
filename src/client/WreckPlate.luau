@@ -13,8 +13,8 @@ local WreckPlate = {}
 local SHOWN_FOR, CHECK_EVERY = 4, 0.1
 -- Below this many pixels of width or height, it is smaller.
 local SMALL, SHORT = 600, 500
--- How far it sits from the bottom, as a share of the screen. The match results need the middle, so it moves down then.
-local HIGH, LOW = 0.24, 0.04
+-- How far it sits from the bottom, as a share of the screen.
+local HIGH = 0.24
 local DARK_RED, RED = Color3.fromHex("#5d0709"), Color3.fromHex("#c91c28")
 local STRIPE_DARK, STRIPE_RED = Color3.fromHex("#14090a"), Color3.fromHex("#ff5a4d")
 local PALE = Color3.fromHex("#ffd9d9")
@@ -105,9 +105,10 @@ function WreckPlate.start()
 		gui:ClearAllChildren()
 		local plate = build(gui, name, if type(banner) == "string" then banner else nil)
 		local ends = os.clock() + SHOWN_FOR
+		plate.Position = UDim2.fromScale(0.5, 1 - HIGH)
+		-- The match results take nearly the whole height, and it stuck out below them.
 		local function place()
-			plate.Position = UDim2.fromScale(0.5, 1 - (if HangarMenu.showsResults() then LOW else HIGH))
-			plate.Visible = not HangarMenu.isOpen()
+			plate.Visible = not HangarMenu.isOpen() and not HangarMenu.showsResults()
 		end
 		place()
 		Ui.pop(plate)

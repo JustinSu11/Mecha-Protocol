@@ -1,6 +1,6 @@
 -- Justin approved on 2026-12-24: "TRY IT on a part's page puts it on your own mech for a minute in the yard." The part
--- takes the place of one of the same type, size and mount, and every copy of it, so a pair of legs stays a pair. Only
--- parts that the store or a Robux page sells can be tried.
+-- takes the place of one of the same type, size and mount, and every copy of it, so a pair of legs stays a pair. Without
+-- one it is added to the mech. Only parts that the store or a Robux page sells can be tried.
 local BuildRules = require("../src/shared/BuildRules")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
@@ -107,5 +107,62 @@ for seed = 1, 60 do
 	end
 end
 assert(swapped > 100, `Only {swapped} trials on wild mechs`)
+
+-- At first a part could only take the place of one like it. A new player's mech has one pair of legs and one cannon, so it
+-- could try 22 of the 264 parts for sale, and the playtest of 2026-12-24 ran into "no" right away. It can try them all.
+local function kindOf(id: string): string
+	return Parts.list[id].kind
+end
+for _, id in sold do
+	local tried = assert(TryPart.fit(starter, id), `A new player can't try {id}`)
+	local added = count(tried, id)
+	assert(#MechLayout.problems(tried) == 0, `The mech that tries {id} can't leave the dock`)
+	assert(BuildRules.partCount(tried) <= BuildRules.MAX_PARTS)
+	local spots, legs, guns = MechLayout.place(tried), 0, 0
+	for index, placed in tried do
+		legs += if kindOf(placed.id) == "Movement" then 1 else 0
+		guns += if placed.id == "JunkCannon" then 1 else 0
+		if placed.id == id and kindOf(id) ~= "Movement" then
+			assert(spots[index].back.z > 0.9, `{id} doesn't face forward`)
+		end
+	end
+	assert(count(tried, "JunkFrame") == 6, `Trying {id} took a frame off`)
+	if kindOf(id) == "Movement" then
+		-- Theirs are gone, and the new ones stand in pairs, left and right of the middle at the same height.
+		assert(legs == added and added % 2 == 0, `{legs} movement parts, {added} of them {id}`)
+		assert(added == if Parts.list[id].mount == "Left" then 4 else 2, `{added} of {id}`)
+		assert(guns == 1 and not MechLayout.hanging(tried, spots), `The mech doesn't stand well on {id}`)
+		local balance = 0
+		for index, placed in tried do
+			balance += if placed.id == id then spots[index].position.x else 0
+		end
+		assert(math.abs(balance / added) < 0.1, `{id} stands more on one side than on the other`)
+	else
+		-- One more part, and nothing they have goes, except the cannon that another cannon takes the place of.
+		assert(added == count(starter, id) + 1 and legs == 2, `{added} of {id} on {legs} legs`)
+		local isSwapped = Parts.jobs[id] == "Cannon" and id ~= "JunkCannon"
+		assert(isSwapped == (guns == 0), `Trying {id} changed their cannon`)
+	end
+end
+assert(count(starter, "JunkLeg") == 2 and #starter == 9, "Their own build is not touched")
+
+-- On stranger mechs too, whatever is tried can leave the dock, and most of it fits.
+local fitted, asked = 0, 0
+for seed = 1, 24 do
+	local random = WildMechs.random(seed)
+	local build = WildMechs.wildMech(random, if seed % 2 == 0 then "big" else "small")
+	for _ = 1, 8 do
+		local id = sold[random(#sold)]
+		local tried = TryPart.fit(build, id)
+		asked += 1
+		if tried then
+			fitted += 1
+			assert(count(tried, id) > 0, `{id} isn't on the mech that tries it`)
+			assert(#MechLayout.problems(tried) == 0, `The mech of seed {seed} can't leave the dock with {id}`)
+		end
+	end
+end
+assert(fitted > asked * 0.7, `Only {fitted} of {asked} parts fit on stranger mechs`)
+assert(TryPart.fit(starter, "NoSuchPart") == nil)
 
 print("ok: a tried part takes the place of every copy of one like it, and only for sale parts can be tried")

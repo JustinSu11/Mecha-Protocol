@@ -830,8 +830,7 @@ function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ()
 				+ tab.AbsoluteSize.X / 2
 				- row.AbsolutePosition.X
 				- row.AbsoluteSize.X / 2
-			local middle = row.CanvasPosition.X + past / TvScale.now()
-			row.CanvasPosition = Vector2.new(math.max(0, middle), 0)
+			row.CanvasPosition = Vector2.new(math.max(0, row.CanvasPosition.X + past), 0)
 		end
 	end
 	if row and row:IsA("ScrollingFrame") then

@@ -73,6 +73,7 @@ export type Stage = {
 	look: (on: boolean) -> (),
 	center: () -> (),
 	frame: (free: BuilderLayout.Rect) -> (),
+	hold: () -> (),
 	save: () -> View,
 	restore: (view: View) -> (),
 	destroy: () -> (),
@@ -273,6 +274,8 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 
 	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
+	-- Where `aim` last put the camera.
+	local aimed = camera.CFrame
 
 	local function aim()
 		local at = eye
@@ -280,6 +283,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			-- Robocraft's garage: the camera is the builder's own eyes, and it turns where the mouse goes.
 			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			camera.Focus = camera.CFrame
+			aimed = camera.CFrame
 			return
 		end
 		local frame = seen()
@@ -292,6 +296,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
 			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
+		aimed = camera.CFrame
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
@@ -658,6 +663,15 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		room = free
 		distance = within(distance * fitting(seen()) / before)
 		aim()
+	end
+
+	-- Takes the camera back if anything else moved it. On the way back from a test drive the mech leaves the yard as the
+	-- builder opens, and the view it left behind kept the camera at the dock.
+	function stage.hold()
+		if camera.CameraType ~= Enum.CameraType.Scriptable or camera.CFrame ~= aimed then
+			camera.CameraType = Enum.CameraType.Scriptable
+			aim()
+		end
 	end
 
 	function stage.save(): View

@@ -433,9 +433,12 @@ function AdminScreen.start()
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	-- It would also cover the heading of a hangar window or the leaderboard.
+	-- It would also cover the heading of a hangar window, the leaderboard or the match results.
 	RunService.PreRender:Connect(function()
-		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		open.Visible = ProximityPromptService.Enabled
+			and not HangarMenu.isOpen()
+			and not HangarMenu.showsResults()
+			and not Tablet.isOpen()
 	end)
 
 	local stage = Instance.new("Frame")

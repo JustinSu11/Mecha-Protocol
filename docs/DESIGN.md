@@ -146,7 +146,7 @@ Justin approved both on 2026-12-24: "TEST in the builder: one press and you driv
 - **The way back** is T, or D-pad ▲ on a controller. Holding D-pad ▼ buys the tried part. BACK TO SHOP, and the end of the minute, open the shop's page of that part, in the tab it was tried from, without an offer.
 - **TEST** saves the build as the builder's save does, then puts the player into their mech and the mech on a free spot near the practice targets, facing them. BACK TO BUILD docks the mech, stands the pilot at their rig and opens the builder with the same build, camera and tool.
 - **A build that isn't fit to leave the dock is refused** with the reason. So is anyone in a match or in their first fight. On a map without a yard it says "Practice opens with the new hangar".
-- **TRY IT** works for parts that the store or a Robux page sells. The part takes the place of one of the same type, size and mount, and every copy of that part on the mech, so a pair of legs stays a pair. With several such parts, the one there is most of goes. A mech with none says "Your mech has nothing this can replace".
+- **TRY IT** works for parts that the store or a Robux page sells. The part takes the place of one of the same type, size and mount, and every copy of that part on the mech, so a pair of legs stays a pair. With several such parts, the one there is most of goes. A mech with none gets the part added: a weapon across from a weapon it has, anything else on top, at the front or at the back, always facing forward. Movement parts take the place of all it moves on, a pair where each pair was, and legs that go on its sides come as two pairs at least. So a new player's first mech can try every part the shop sells. A mech too small or too full for the part says "Your mech has no room for it".
 - **The minute starts when the mech stands in the yard.** After it, the mech is back in its dock with the player's own build. Leaving the mech ends it early.
 - **Nothing is owned or saved by trying.** Selling, fusing and saving see only what the player has.
 - **Neither one signs up for a match.** Whoever queues with FIGHT while on one is taken out of it just before the match starts and goes in with their own mech. A mech with a tried part can never go into a match (Claude's choice).
@@ -167,7 +167,7 @@ The lengths are starting guesses to tune in playtests.
 
 Justin decided on 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". Being out in the yard doesn't put anyone into a match. Everything below is Claude's choice.
 
-- **It works anywhere in the hangar:** on foot, in a mech, in the builder or in a shop.
+- **It works all over the hangar:** on foot, in a mech and in the builder. The queue then stays wherever the player goes, also into a shop.
 - **One press queues the whole squad.** Pressing again takes only that player out. A squadmate who can't come stays out and doesn't stop the others. Someone who joins a queued squad is only queued once they press.
 - **A player can't queue, and is told why,** while their save loads, while their selected mech wouldn't be allowed out of its dock, while it has more Power than the server's bracket takes, during their first fight, or while they fight in a match. Whoever's mech was destroyed can queue at once.
 - **The clock:** the match starts 20 seconds after the first squad queued, at the latest, and 5 seconds after every squad on the server has. More players queueing never makes it longer. If everyone leaves the queue, the clock stops.
@@ -179,6 +179,7 @@ How it shows, after the design's hangar frames. The places and keys are Claude's
 
 - **A white plate at the bottom middle,** with who comes along under it. Once queued it is a dark plate with the time to the match, who is in, and CANCEL. A reason against queueing shows under it.
 - **In a mech** the weapons have the bottom, so a smaller plate sits at the top middle.
+- **In the builder** ([picture](screens/ten/builder-fight.jpg), [queued](screens/ten/builder-queued.jpg)) FIGHT stands on the bar, left of TEST, where the clock was. It saves the mech first, because the saved one fights, and says why if it can't. Once queued it shows the time to the match and CANCEL. A controller reaches it as it reaches SAVE and EXIT.
 - **Keys:** Enter, or a click of the right stick on a controller. That click queues and leaves again, and doesn't zoom the camera while the button shows.
 - It is only there in a hangar with a yard. It stays away behind windows, during the first fight until its last step, and while the card of a destroyed mech is up.
 
@@ -268,7 +269,7 @@ Justin approved this on 2026-12-24: "In the last two minutes the safe ground shr
 - **How small:** 700 studs from middle to edge. The edge never moves faster than 80% of the slowest fighter's walking speed, or 20 studs a second if that is more, so the circle stays larger when it has to.
 - **Outside:** a mech loses 2% of its whole health a second, in a bite once a second. Its shield takes it first, then the parts farthest out, one after the other. Nobody gets a kill or damage score for it, and nothing repairs out there. What counts is the middle of the mech over the ground, so flying doesn't help. An admin's god mode still protects.
 - **Bots** that are outside walk back in before they fight on.
-- **The edge in the world:** a pale yellow see-through wall, 600 studs high, that players see and shoot through, with a yellow line with black stripes on the ground. Those in the match and those who watch it see it. The hangar stands inside the arena, so nobody else does.
+- **The edge in the world:** a pale yellow see-through wall, 600 studs high, that players see and shoot through, with a yellow line with black stripes on the ground. Up close the wall is almost clear, and so is all of it between the camera and your own mech, so it never colors the view. The line on the ground stays (Claude's choice, after the first try in Studio). Those in the match and those who watch it see it. The hangar stands inside the arena, so nobody else does.
 - **What a pilot reads** ([picture](screens/ten/closing.jpg), [outside](screens/ten/outside.jpg)): while the circle stands still, "The arena closes in 0:10" and how far the edge is, under the squads' scores. Outside, a red plate says to get back in and how far, with an arrow to the nearest safe ground, and that health drains and nothing repairs. The edges of the screen turn red, steady with fewer flashes on. The repair button says OFF. On a small screen the plate moves aside or down, clear of the weapons and the lines.
 
 ### HUD

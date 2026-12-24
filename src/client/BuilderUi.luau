@@ -12,6 +12,7 @@ local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local HudText = require(Shared:WaitForChild("HudText"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local PadBuild = require(Shared:WaitForChild("PadBuild"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
@@ -47,6 +48,8 @@ export type Calls = {
 	exit: () -> (),
 	-- Drives the draft in the yard.
 	test: () -> (),
+	-- Queues for a match, or leaves the queue.
+	fight: () -> (),
 	skipTips: () -> (),
 	-- Puts the lists away, to build through the crosshair.
 	build: () -> (),
@@ -87,8 +90,8 @@ export type Screen = {
 	hint: (text: string, isWarning: boolean) -> (),
 	-- A new player's tip, and the part it means. Without a tip it goes away.
 	tip: (tip: FirstBuild.Tip?, part: string?) -> (),
-	-- What the match is doing, such as the time to the next one.
-	clock: (text: string) -> (),
+	-- What the match is doing, such as the time to the next one. FIGHT takes its place where players can queue.
+	clock: (text: string, fight: HudText.BarFight?) -> (),
 	covers: (at: Vector2) -> boolean,
 	-- Whether a question is waiting for an answer, so the mouse must be free to give one.
 	asking: () -> boolean,
@@ -351,6 +354,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local testButton = tool(root, "TEST", 5)
 	local exitButton = tool(root, "EXIT", 6)
 	local saveButton = tool(root, "SAVE", 7)
+	local fightButton = tool(root, "FIGHT", 8)
+	fightButton.Name = "Fight"
+	fightButton.Visible = false
 	local removeButton = tool(more.frame, "REMOVE", 1)
 	local rotateButton = tool(more.frame, "ROTATE", 2)
 	local redoButton = tool(more.frame, "REDO", 3)
@@ -386,6 +392,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	onPress(saveButton, calls.save)
 	onPress(exitButton, calls.exit)
 	onPress(testButton, calls.test)
+	onPress(fightButton, calls.fight)
 	Ui.tint(exitButton, "Danger")
 
 	-- The Power, against the most its bracket takes, and the match clock.
@@ -855,6 +862,34 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local hasPick, isEmpty = false, false
 	local shownPick: string? = nil
 	local shownKind: Parts.Kind? = nil
+	-- FIGHT stands in the clock's place, beside TEST and as tall as it. Queued, it says the time to the match, and a press
+	-- leaves the queue.
+	local fight: HudText.BarFight? = nil
+	local function placeFight()
+		local layout, now = shownLayout, fight
+		fightButton.Visible, clock.Visible = now ~= nil, now == nil
+		if not layout or not now then
+			return
+		end
+		local top = if layout.compact then SMALL_BAR else BIG_BAR
+		local isUpright = layout.slot == 0
+		local rect = table.clone(layout.clock)
+		if not isUpright then
+			rect.y, rect.h = layout.ends.y, layout.ends.h
+		end
+		local item: Named = {
+			button = fightButton,
+			-- Every second is as wide, so the button stands still while it counts.
+			name = if not now.isQueued then "FIGHT" elseif now.clock then "0:00  CANCEL" else "QUEUED  CANCEL",
+			key = if KeyNames.onKeys() and not layout.compact and not now.isQueued then "Enter" else nil,
+			side = top.save,
+		}
+		placeTools({ item }, rect, top, layout.compact, true, isUpright)
+		if now.isQueued then
+			fightButton.Text = `{now.clock or "QUEUED"}  <font transparency="0.35">CANCEL</font>`
+		end
+		Ui.tint(fightButton, if now.isQueued then "Plain" else "Main")
+	end
 	function screen.arrange(layout: BuilderLayout.Layout)
 		local wasOpen = shownLayout ~= nil and shownLayout.cards ~= nil
 		shownLayout = layout
@@ -906,6 +941,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		Ui.tint(partsButton, if layout.cards then "Picked" else "Plain")
 		place(power, layout.power)
 		place(clock, layout.clock)
+		placeFight()
 		local powerSize = Ui.text(top.power, if compact then top.power else nil)
 		-- The name and the number above the bar, together in the middle of the room.
 		local block = powerSize + 1 + top.meter
@@ -1222,8 +1258,16 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		tipRing.mark(marked)
 	end
 
-	function screen.clock(text: string)
+	function screen.clock(text: string, now: HudText.BarFight?)
 		clock.Text = string.upper(text)
+		local before = fight
+		fight = now
+		if
+			(before ~= nil) ~= (now ~= nil)
+			or (before and now and (before.isQueued ~= now.isQueued or before.clock ~= now.clock))
+		then
+			placeFight()
+		end
 	end
 
 	-- Whether a place on the screen is on a panel, so the mech behind it isn't pointed at.

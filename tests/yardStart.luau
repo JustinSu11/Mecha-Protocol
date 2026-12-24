@@ -134,10 +134,10 @@ local function world(count: number, needed: number?)
 		cantBoard = {},
 		slow = {},
 		asked = {},
+		placed = 0,
 		ready = 0,
 		boards = 0,
 		stopped = 0,
-		placed = 0,
 	}
 	made.save = {
 		xp = 0,

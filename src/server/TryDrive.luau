@@ -133,17 +133,16 @@ function TryDrive.test(player: Player): string?
 	return drive(player, nil, "Testing", true)
 end
 
--- Drives the player's build with the part `id`, one that is for sale, on it in place of one of theirs, for TryPart.SECONDS from when it stands
--- in the yard. Returns why it didn't work, or nothing.
+-- Drives the player's build with the part `id`, one that is for sale, on it for TryPart.SECONDS from when it stands in the
+-- yard. Returns why it didn't work, or nothing.
 function TryDrive.try(player: Player, id: string): string?
 	local problem, build = check(player)
 	if not build then
 		return problem
 	end
-	local tried = TryPart.swap(build, id)
-	-- The same part on a mech of any size: its new shape still has to be one that can stand and drive.
-	if not tried or #MechLayout.problems(tried) > 0 then
-		return "Your mech has nothing this can replace"
+	local tried = TryPart.fit(build, id)
+	if not tried then
+		return "Your mech has no room for it"
 	end
 	local failed = drive(player, tried, "Trying", id)
 	if failed then

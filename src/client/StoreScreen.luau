@@ -27,7 +27,6 @@ local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
-local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local StoreScreen = {}
 
@@ -228,8 +227,7 @@ function StoreScreen.start()
 		end
 		local shows = isHome and menu.isShown()
 		-- More cards once the end of the list is less than a screen away.
-		local scrolled = panel.CanvasPosition.Y * TvScale.now()
-		local left = panel.AbsoluteCanvasSize.Y - scrolled - panel.AbsoluteSize.Y
+		local left = panel.AbsoluteCanvasSize.Y - panel.CanvasPosition.Y - panel.AbsoluteSize.Y
 		if shows and left < panel.AbsoluteSize.Y and #cards >= math.min(listed, #ids) then
 			listed = math.min(listed + MORE_CARDS, #ids)
 		end
