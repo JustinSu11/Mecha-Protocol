@@ -2,7 +2,7 @@
 -- What the game sounds like, without any Roblox objects: how far each sound is heard, how many of it play at once, and
 -- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. The sounds of buttons and windows are
 -- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
--- Justin picked the railgun, the machine gun, the cannon and the hit by ear on 2026-12-22. Every number is Claude's choice.
+-- Justin picks the sounds by ear. Every number is Claude's choice.
 local Grades = require("./Grades")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
@@ -10,56 +10,33 @@ local SoundFiles = require("./SoundFiles")
 
 local GameSound = {}
 
--- One recording. `skip` is the silence at its start, in seconds of the recording. After `hold` seconds it dies away, and
--- `fade` is how long it takes to lose about two thirds of its loudness. Without them it plays to its end.
-export type Layer = {
-	-- The uploaded file. 0 stays silent.
-	asset: number,
-	volume: number,
-	delay: number?,
-	skip: number?,
-	speed: number?,
-	hold: number?,
-	fade: number?,
-}
+-- One recording. `asset` is the uploaded file, and 0 stays silent.
+export type Take = { asset: number, volume: number }
 -- Where and how often a sound is heard.
 type Reach = {
-	-- From how far it is heard, in studs. For a gun that is as far as its Junk-Grade version shoots, so a pilot hears
-	-- whatever can hit them. Without it, the sound has no place in the world and only this player hears it.
+	-- From how far it is heard, in studs. A gun's sound carries farther than any gun with it shoots (see `CARRIES`), so a
+	-- pilot hears whatever can hit them. Without it, the sound has no place in the world and only this player hears it.
 	farthest: number?,
 	-- Full volume up to this many studs from the camera. Without it, `NEAR`.
 	near: number?,
-	-- How many of them play at once. One more cuts off the oldest. For a loop, only the closest play.
+	-- How many of them play at once. One more cuts off one that isn't nearer to the camera, and isn't played if all are
+	-- nearer. For a loop, only the closest play.
 	most: number,
 	-- The least seconds between two of them, so that ten parts that break at once aren't ten times as loud.
 	gap: number?,
 	loops: boolean?,
 	-- For a loop in the background of a whole place, which comes and goes slowly.
 	slow: boolean?,
+	-- A warning to this player. Everything else is quieter while it plays.
+	warns: boolean?,
 }
 export type Sound = Reach & {
-	-- They take turns, so that a fast gun doesn't repeat one recording. All layers of a take play together.
-	takes: { { Layer } },
+	-- They take turns, so that a fast gun doesn't repeat one recording.
+	takes: { Take },
 }
 
 -- A pilot's camera is at most 320 studs from their own mech, so their own guns are always at full volume.
 GameSound.NEAR = 320
-
--- Free recordings in the Creator Store, all by ProSoundEffects.
-local CANNON: { Layer } = {
-	-- Galil Assault Rifle 2, an octave down: the crack
-	{ asset = 9114551147, volume = 0.36, skip = 0.001, speed = 0.5, hold = 0.06, fade = 0.06 },
-	-- Dirt Explosion 2: the blast
-	{ asset = 9114086964, volume = 0.31, skip = 0.009, speed = 0.7, hold = 0.18, fade = 0.2 },
-	-- Explosion Soft Crack 1: a huge drum
-	{ asset = 9114362943, volume = 0.64, skip = 0.006, speed = 0.75, hold = 0.35, fade = 0.3 },
-	-- Thruster Blast 2: the thump
-	{ asset = 9120006282, volume = 0.61, skip = 0.048, speed = 0.85, hold = 0.3, fade = 0.3 },
-	-- Thunder Lightning 1: the echo
-	{ asset = 9120020146, volume = 0.3, delay = 0.1, skip = 0.655, speed = 0.9, hold = 0.6, fade = 0.5 },
-	-- Steel Door 6: the breech shuts
-	{ asset = 9119630452, volume = 0.1, delay = 0.55, skip = 0.1, speed = 0.8, hold = 0.15, fade = 0.15 },
-}
 
 local REACH: { [string]: Reach } = {
 	-- Guns
@@ -79,6 +56,9 @@ local REACH: { [string]: Reach } = {
 	-- Hits and blasts
 	Hit = { farthest = 1000, most = 8 },
 	HeavyHit = { farthest = 1500, most = 4 },
+	CannonHit = { farthest = 2000, most = 4 },
+	CannonGround = { farthest = 2000, most = 4 },
+	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
 	Burst = { farthest = 1500, most = 4, gap = 0.05 },
@@ -96,7 +76,7 @@ local REACH: { [string]: Reach } = {
 	Jammed = { farthest = 500, most = 4 },
 	Repair = { farthest = 400, most = 2, loops = true },
 	Scrap = { most = 1 },
-	LowPower = { most = 1 },
+	LowPower = { most = 1, warns = true },
 	HitMark = { most = 2, gap = 0.08 },
 	DomeHit = { farthest = 1500, most = 3, gap = 0.1 },
 	-- Movement. A step is loud next to the mech and not across the arena.
@@ -172,14 +152,42 @@ for _, set in Sets.list do
 	end
 end
 
+local FIRES: { [string]: string } = {
+	Railgun = "Railgun",
+	Cannon = "Cannon",
+	MachineGun = "MachineGun",
+	Scattergun = "Scattergun",
+	Flak = "Flak",
+	Launcher = "Launcher",
+	Mortar = "Mortar",
+	Missile = "Missile",
+	Seeker = "Seeker",
+	Drone = "Drone",
+}
+
+-- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
+function GameSound.fire(id: string): string?
+	return FIRES[Parts.jobs[id] or ""]
+end
+
+-- A gun's sound carries this many times as far as the gun can be from the camera of whoever it hits, because the sound
+-- has faded to nothing at `farthest`. The camera is up to `NEAR` behind their mech.
+local CARRIES = 1.25
+for id, part in Parts.list do
+	local gun = part.gun
+	if gun then
+		local reach = REACH[GameSound.fire(id) or if gun.mend then "RepairBeam" else "Punch"]
+		reach.farthest = math.max(reach.farthest or 0, CARRIES * (gun.range + GameSound.NEAR))
+	end
+end
+-- Whoever hears a cannon fire also hears it hit.
+REACH.CannonHit.farthest, REACH.CannonGround.farthest = REACH.Cannon.farthest, REACH.Cannon.farthest
+
 GameSound.list = {} :: { [string]: Sound }
 for name, reach in REACH do
-	local takes: { { Layer } } = {}
+	local takes: { Take } = {}
 	for _, file in SoundFiles[name] or {} do
-		table.insert(takes, { { asset = file[1], volume = file[2] } })
-	end
-	if name == "Cannon" then
-		takes = { CANNON }
+		table.insert(takes, { asset = file[1], volume = file[2] })
 	end
 	GameSound.list[name] = {
 		takes = takes,
@@ -189,6 +197,7 @@ for name, reach in REACH do
 		gap = reach.gap,
 		loops = reach.loops,
 		slow = reach.slow,
+		warns = reach.warns,
 	}
 end
 
@@ -213,29 +222,46 @@ function GameSound.isHeard(damage: number, since: number, last: number): boolean
 	return since >= GameSound.HIT_GAP or damage > last
 end
 
-local FIRES: { [string]: string } = {
-	Railgun = "Railgun",
-	Cannon = "Cannon",
-	MachineGun = "MachineGun",
-	Scattergun = "Scattergun",
-	Flak = "Flak",
-	Launcher = "Launcher",
-	Mortar = "Mortar",
-	Missile = "Missile",
-	Seeker = "Seeker",
-	Drone = "Drone",
+-- What lands on armor with a sound of its own instead of the ring of a bullet. A railgun shoots energy.
+local LANDS: { [string]: string } = {
+	Cannon = "CannonHit",
+	Railgun = "RailgunHit",
+	Missile = "HeavyHit",
+	Fist = "HeavyHit",
 }
--- What lands on armor with a deep blow instead of the ring of a bullet.
-local HEAVY: { [string]: true } = { Cannon = true, Missile = true, Fist = true }
 
--- The sound of a gun's shot, by the ID of the part. An arm is heard when it swings, and a repair beam hums while it is on.
-function GameSound.fire(id: string): string?
-	return FIRES[Parts.jobs[id] or ""]
+-- Four machine guns on a mech take turns and fire 27 times a second, which blurs into an echo. So one shot of a mech is
+-- heard at most this often, in seconds, and it is louder for the shots in between.
+GameSound.TOGETHER = 0.06
+local LOUDEST_TOGETHER = 1.4
+
+-- How loud a shot is that stands for itself and the `missed` ones before it.
+function GameSound.together(missed: number): number
+	return math.min(math.sqrt(1 + missed), LOUDEST_TOGETHER)
 end
 
 -- The sound of its shot on armor.
 function GameSound.armor(id: string): string
-	return if HEAVY[Parts.jobs[id] or ""] then "HeavyHit" else "Hit"
+	return LANDS[Parts.jobs[id] or ""] or "Hit"
+end
+
+-- Everything that terrain can be made of. A slope that is a part of rock sounds like the ground, too. All else on the map
+-- is scrap, so it sounds like metal.
+local GROUND: { [string]: true } = {}
+for name in
+	string.gmatch(
+		"Asphalt Basalt Brick Cobblestone Concrete CrackedLava Glacier Granite Grass Ground Ice LeafyGrass Limestone Marble "
+			.. "Mud Pavement Pebble Rock Salt Sand Sandstone Slate Snow",
+		"%a+"
+	)
+do
+	GROUND[name] = true
+end
+
+-- The sound of its shot on something of this material that isn't a mech, such as a wreck. Only a cannon's shell is heard
+-- there. Justin on 2026-12-24: "if it hits metal than B if it hits terrain then A".
+function GameSound.scenery(id: string, material: string): string?
+	return if Parts.jobs[id] ~= "Cannon" then nil elseif GROUND[material] then "CannonGround" else "CannonHit"
 end
 
 -- The sound of its shell going off. `inAir` is for flak next to a mech that flies.
@@ -250,7 +276,7 @@ local USUALLY_OVER = -3
 -- How loud those sounds are next to the cannon, in decibels, as `SoundFiles` has them.
 local LOUD: { [string]: number } = {
 	Railgun = -1,
-	MachineGun = -7,
+	MachineGun = -13,
 	Scattergun = -2,
 	Flak = -5,
 	Launcher = -4,
@@ -261,8 +287,10 @@ local LOUD: { [string]: number } = {
 	Punch = -8,
 	Emp = 0,
 	Blink = -5,
-	Hit = -6,
+	Hit = 0,
 	HeavyHit = -2,
+	CannonHit = -2,
+	RailgunHit = -2,
 	Blade = -5,
 	Burst = -1,
 	MortarBurst = 1,

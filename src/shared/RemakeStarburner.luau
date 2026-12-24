@@ -91,7 +91,8 @@ starburner.air = {
 -- The fire that is drawn off: four curls from the back of the star into the throat, the same ones as the solid tongues.
 local function curl(k: number, u: number): (number, number, number)
 	local a = k * math.pi / 2 + u * 2.6
-	local r = 2 * (1 - u) ^ 1.1 + 0.5 + 0.25 * math.sin(math.pi * u)
+	-- `pull` asks just past the end, where a fraction power of a number below zero is no number.
+	local r = 2 * math.max(0, 1 - u) ^ 1.1 + 0.5 + 0.25 * math.sin(math.pi * u)
 	return math.cos(a) * r, math.sin(a) * r, 0.9 + 4.2 * u
 end
 

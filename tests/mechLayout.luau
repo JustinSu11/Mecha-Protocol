@@ -15,14 +15,14 @@ local function isAt(spot: MechLayout.Spot, x: number, y: number, z: number): boo
 end
 
 -- The starter mech on the 10-stud grid: frames left, right and on top of another, in front of it and behind it, a leg under
--- the outer half of each side frame and a cannon high on the right of the top frame, reaching forward past it.
+-- the outer half of each side frame and a cannon high on the right of the top frame, centered on it (Justin, 2026-12-24).
 local build = StarterKit.build
 local spots = MechLayout.place(build)
 assert(isAt(spots[2], 20, 0, 0) and isAt(spots[3], -20, 0, 0), "The side frames fill the cells beside the middle one")
 assert(isAt(spots[4], 0, 20, 0), "The top frame sits on the middle one")
 assert(isAt(spots[5], 0, 0, -20) and isAt(spots[6], 0, 0, 20), "Frames cover the front and the back")
 assert(isAt(spots[7], 25, -35, 0) and isAt(spots[8], -25, -35, 0), "The legs hang under the side frames")
-assert(isAt(spots[9], 16, 25, -10) and spots[9].back.z == 1, "The cannon points forward and reaches past its frame")
+assert(isAt(spots[9], 16, 25, 0) and spots[9].back.z == 1, "The cannon points forward, centered on its frame")
 local low, high = MechLayout.bounds(build, spots)
 assert(near(high.y - low.y, 91) and near(low.y, -60), "The starter mech is 91 studs tall")
 assert(#MechLayout.problems(build) == 0)
@@ -273,6 +273,54 @@ for job, shape in LegSkin.SHAPES do
 		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
 	end
 end
+-- A part that this version doesn't have, such as one from a newer version that was taken back, is left out, and the
+-- player gets the rest of the mech. A build of nothing else, as a cheater can send one, isn't a build. Neither errors.
+for at = 1, #StarterKit.build + 1 do
+	local saved = table.clone(StarterKit.build)
+	table.insert(saved, at, { id = "FutureCannon", cell = { x = 9, y = 9, z = 9 }, face = 1 })
+	if at == 1 then
+		saved[1].grid, saved[2] = saved[2].grid, table.clone(saved[2])
+		saved[2].grid = nil
+	end
+	local loaded = assert(MechLayout.read(saved), "One unknown part keeps the player out")
+	local whole = assert(MechLayout.read(StarterKit.build))
+	assert(#loaded == #whole, `{#whole - #loaded} more parts are gone with the unknown one`)
+end
+assert(MechLayout.read({ { id = "x" } }) == nil)
+assert(MechLayout.read({ { id = "x", cell = { x = 0, y = 0, z = 0 }, face = 1 } }) == nil)
+
+-- A hollow ring an odd number of cells across can only sit half a cell off the middle, to one side or the other. A
+-- mech saved on either side stays there, and one that was built far off comes to the middle once and stays.
+local function ring(x0: number, z0: number): BuildRules.Build
+	local made: BuildRules.Build = { { id = "JunkCube", cell = { x = x0, y = 0, z = z0 }, face = 1, grid = 10 } }
+	for x = 0, 4 do
+		for z = 0, 4 do
+			if (x == 0 or x == 4 or z == 0 or z == 4) and x + z > 0 then
+				table.insert(made, { id = "JunkCube", cell = { x = x0 + x, y = 0, z = z0 + z }, face = 1 })
+			end
+		end
+	end
+	return made
+end
+local function sitsAt(mech: BuildRules.Build): string
+	local from, to = MechLayout.bounds(mech, MechLayout.place(mech))
+	return `{from.x} {from.y} {from.z} to {to.x} {to.y} {to.z}`
+end
+for _, x in { -3, -2 } do
+	for _, z in { -3, -2 } do
+		local saved = ring(x, z)
+		local loaded = assert(MechLayout.read(saved))
+		assert(sitsAt(loaded) == sitsAt(saved), `a saved ring jumps from {sitsAt(saved)} to {sitsAt(loaded)}`)
+	end
+end
+local once = assert(MechLayout.read(ring(7, -12)))
+local from, to = MechLayout.bounds(once, MechLayout.place(once))
+assert(
+	math.abs(from.x + to.x) <= 10 and math.abs(from.z + to.z) <= 10,
+	`the ring stayed off the middle, {sitsAt(once)}`
+)
+local twice = assert(MechLayout.read(once))
+assert(sitsAt(twice) == sitsAt(once), `the ring moves again, from {sitsAt(once)} to {sitsAt(twice)}`)
 print(
 	"ok: bent legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
 )
