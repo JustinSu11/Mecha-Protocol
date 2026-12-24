@@ -32,7 +32,7 @@ local PADS = 3
 local TURN_SPEED, RISE_TIME, RISE_AFTER, RISE_FROM = 0.8, 0.45, 0.12, 0.06
 local LIST_ROW = RevealLayout.ROW
 
-type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel }
+type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel, edge: Frame }
 type Screen = {
 	gui: ScreenGui,
 	banner: TextLabel,
@@ -116,6 +116,7 @@ local function make(): Screen
 	banner.TextColor3 = Ui.colors.ink
 	banner.TextWrapped = false
 	Ui.pad(banner, 18, 0)
+	Ui.corner(banner, 2)
 
 	local pads: { Pad } = {}
 	for at = 1, PADS do
@@ -131,17 +132,21 @@ local function make(): Screen
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextWrapped = false
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		-- The hangar behind it is bright, so the name gets a plate.
+		-- The hangar behind it is bright, so the name gets a plate, with a line in the grade's color on top.
 		name.BackgroundColor3 = Ui.colors.steel
 		name.BackgroundTransparency = Ui.PANEL_FADE
-		pads[at] = { frame = frame, view = view, name = name }
+		local edge = Instance.new("Frame")
+		edge.Size = UDim2.new(1, 0, 0, 3)
+		edge.BorderSizePixel = 0
+		edge.Parent = name
+		pads[at] = { frame = frame, view = view, name = name, edge = edge }
 	end
 
 	local list = Ui.panel(back)
 	local heading = Ui.label(list, "", 16, Ui.fonts.title)
 	heading.Size = UDim2.new(1, 0, 0, LIST_ROW)
 	heading.BackgroundTransparency = 0
-	heading.BackgroundColor3 = Ui.colors.line
+	heading.BackgroundColor3 = Ui.colors.base
 	heading.TextColor3 = Ui.colors.head
 	heading.TextWrapped = false
 	heading.TextTruncate = Enum.TextTruncate.AtEnd
@@ -170,7 +175,7 @@ local function make(): Screen
 		local layout = RevealLayout.of(TvScale.size(gui).X, TvScale.size(gui).Y, rowCount)
 		banner.Position = UDim2.fromOffset(layout.banner.x, layout.banner.y)
 		banner.Size = UDim2.fromOffset(0, layout.banner.h)
-		banner.TextSize = Ui.text(if layout.isCompact then 17 else 22)
+		banner.TextSize = Ui.text(if layout.isCompact then 18 else 24, if layout.isCompact then 16 else nil)
 		for at, pad in pads do
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.fromOffset(spot.x, spot.y)
@@ -184,7 +189,7 @@ local function make(): Screen
 		line.Padding = UDim.new(0, layout.buttonGap)
 		for _, each in { again, build, done } do
 			each.Size = UDim2.fromOffset(layout.button.w, layout.button.h)
-			each.TextSize = Ui.text(if layout.isCompact or layout.button.w < 200 then 15 else 18)
+			each.TextSize = Ui.text(15)
 		end
 		return layout
 	end
@@ -283,6 +288,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			PartPreview.pad(pad.view, tint)
 			pad.name.Text = string.upper(part.name)
 			pad.name.TextColor3 = tint
+			pad.edge.BackgroundColor3 = tint
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.new(0, spot.x, RISE_FROM, spot.y)
 			local rise = TweenInfo.new(
