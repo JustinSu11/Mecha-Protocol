@@ -603,7 +603,7 @@ function HudText.tip(state: State): (string?, string)
 	elseif step then
 		return step.name, `{step.how} for {step.reward}`
 	end
-	return `Reach level {level + 1}`, `You get {Levels.describe(level + 1)}`
+	return `Reach level {level + 1}`, `You get a {Levels.describe(level + 1)}`
 end
 
 -- The words under the big number, for each of BestStat's IDs.

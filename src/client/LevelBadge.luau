@@ -16,6 +16,7 @@ export type Badge = { frame: Frame, show: (level: number, isDimmed: boolean?, st
 
 -- The letters and the stars below them, as shares of the badge's size. Three digits are smaller.
 local LETTERS, LONG_LETTERS, STAR = 0.25, 0.2, 0.13
+local LEAST, MOST_LARGER = 11, 1.6
 local MOST_STARS = 5
 -- The pictures have this much room around the square for their glow. See docs/screens/icons.
 local PICTURE = 1.125
@@ -109,7 +110,9 @@ function LevelBadge.create(parent: Instance, size: number): Badge
 			end
 			number.Text = tostring(level)
 			number.TextColor3 = if isDimmed then Ui.colors.dim else Ui.colors.bone
-			number.TextSize = math.round(size * if level < 100 then LETTERS else LONG_LETTERS)
+			-- A small badge can't have the design's small number, which nobody could read.
+			local letters = size * if level < 100 then LETTERS else LONG_LETTERS
+			number.TextSize = math.round(math.max(letters, math.min(LEAST, letters * MOST_LARGER)))
 			local count = starCount or if border then border.stars else 0
 			stars.Text = string.rep("★", math.min(count, MOST_STARS))
 		end,

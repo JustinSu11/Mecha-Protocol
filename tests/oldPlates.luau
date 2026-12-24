@@ -24,6 +24,7 @@ end
 assert(OldPlates.frame("GodPlate") == "JunkFrame" and not OldPlates.frame("GodRamPlate"), "Ram plates stay")
 
 -- The save of a new player from the day before: its mech opens as today's starter mech, with the paint of its plates.
+-- Only the cannon stays where that player had it, 10 studs further forward, because no saved part ever moves.
 local yesterday: BuildRules.Build = {
 	{ id = "JunkCpu", grid = 10 },
 	{ id = "JunkFrame", parent = 1, cell = cell(1, 0, 0), face = 4 },
@@ -55,7 +56,9 @@ local function boxes(build: BuildRules.Build): string
 	table.sort(lines)
 	return table.concat(lines, "\n")
 end
-assert(boxes(save.builds[1]) == boxes(StarterKit.build), "Yesterday's starter mech isn't today's")
+local expected = table.clone(StarterKit.build)
+expected[9] = { id = "JunkCannon", parent = 4, cell = cell(1, 2, 0), face = 4 }
+assert(boxes(save.builds[1]) == boxes(expected), "Yesterday's starter mech changed")
 assert(#BuildRules.problems(save.builds[1], save.owned) == 0 and #MechLayout.problems(save.builds[1]) == 0)
 local isPainted = false
 for index, spot in MechLayout.place(save.builds[1]) do
@@ -141,13 +144,14 @@ for _ = 1, 300 do
 		local far = roll(3)
 		local target = { cell = cell(from.x + out.x * far, from.y + out.y * far, from.z + out.z * far), face = face }
 		local piece = pieces[roll(#pieces)]
-		local ghosts = BuildEdit.plan(build, MechLayout.place(build), piece, target, roll(4) - 1, false, {
-			JunkRamPlate = 99,
-			JunkCannon = 99,
-			JunkLeg = 99,
-		})
-		if not ghosts[1].blocked then
-			build = BuildEdit.commit(build, piece, ghosts) or build
+		-- Back then every part started in the cell that was pointed at, so that's how these go on.
+		local turn = MechLayout.turned(piece, face, BuildEdit.turnOn(piece, face, roll(4) - 1))
+		local _, cells = MechLayout.gridSpot(piece, target.cell, face, turn)
+		if
+			MechLayout.goesOn(piece, face) and MechLayout.isFree(MechLayout.roomOf((MechLayout.cells(build))), cells)
+		then
+			local more = BuildEdit.add(build, piece, target, turn)
+			build = if next(BuildEdit.loose(more)) then build else more
 		end
 	end
 	local before: BuildRules.Build = {}
