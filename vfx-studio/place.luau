@@ -1,5 +1,6 @@
 -- Builds a local test place: an older saved map with the scripts of this branch in it, plus the effects test.
--- lune run vfx-studio/place.luau <map.rbxl> <code.rbxl from "rojo build"> <new file.rbxl>
+-- lune run vfx-studio/place.luau <map.rbxl> <code.rbxl from "rojo build"> <new file.rbxl> [<code of dev.rbxl>]
+-- With the code of dev, it gets the old effects too, to compare what they cost, and 32 mechs that walk instead of bots.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -59,7 +60,22 @@ test.Name = "VfxTest"
 test.Source = fs.readFile("vfx-studio/VfxTest.client.luau")
 test.Parent = at(map, { "StarterPlayer", "StarterPlayerScripts" })
 local world = map:GetService("Workspace")
-world:SetAttribute("MechTest", 0)
-world:SetAttribute("BotTest", 6)
+local devPath = process.args[4]
+world:SetAttribute("MechTest", if devPath then 32 else 0)
+world:SetAttribute("BotTest", if devPath then 0 else 6)
+if devPath then
+	local dev = roblox.deserializePlace(fs.readFile(devPath))
+	local shared = assert(at(dev, { "ReplicatedStorage", "Shared" })):Clone()
+	shared.Name = "SharedOld"
+	shared.Parent = map:GetService("ReplicatedStorage")
+	local client = roblox.Instance.new("Folder")
+	client.Name = "ClientOld"
+	for _, name in { "Bursts", "Round", "Tracers" } do
+		local module = assert(at(dev, { "StarterPlayer", "StarterPlayerScripts", "Client", name })):Clone()
+		module.Source = module.Source:gsub('"Shared"', '"SharedOld"')
+		module.Parent = client
+	end
+	client.Parent = at(map, { "StarterPlayer", "StarterPlayerScripts" })
+end
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath)

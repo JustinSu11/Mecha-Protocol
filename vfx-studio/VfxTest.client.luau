@@ -470,6 +470,142 @@ local function volley(mine: number, count: number)
 	end
 end
 
+-- What the effects cost in a fight of every mech in the arena: `each` guns on each of them shoot at the others without a
+-- break, for 12 seconds with no effects, with the new ones and with the ones that the game has today, three times over.
+-- The mechs, the camera and the shots stay the same, because two playtests differ by more than the effects do.
+type Way = { name: string, flash: (gun: BasePart, at: CFrame) -> (), fly: (shot: any) -> (), hit: (any) -> () }
+local function load(mine: number, each: number)
+	local mechs = workspace:WaitForChild("Mechs")
+	local old = script.Parent:FindFirstChild("ClientOld")
+	local OldBursts, OldTracers, OldVfx
+	if old then
+		OldBursts, OldTracers = (require :: any)(old.Bursts), (require :: any)(old.Tracers)
+		OldVfx = (require :: any)(ReplicatedStorage.SharedOld.Vfx)
+	else
+		warn("VFX PROBLEM: this place has no old effects")
+	end
+	local ways: { Way } = {
+		{ name = "none", flash = function() end, fly = function() end, hit = function() end },
+		{
+			name = "new",
+			flash = Bursts.flash,
+			fly = function(shot)
+				Tracers.show({ shot })
+			end,
+			hit = function(shot)
+				local look, name, scale = Bursts.look(shot.gun), ShotFx.hit(shot.gun.Name, false)
+				Bursts.show(look.hits[name], Bursts.facing(shot.to, shot.normal), scale, { on = shot.on })
+			end,
+		},
+		{
+			name = "old",
+			flash = function(gun, at)
+				OldBursts.play("Muzzle", at, OldVfx.muzzle(Parts.list[gun.Name].gun))
+			end,
+			fly = function(shot)
+				OldTracers.show({ shot })
+			end,
+			hit = function(shot)
+				local name, scale = OldVfx.hit(Parts.list[shot.gun.Name].gun, false)
+				OldBursts.on(name, shot.to, shot.normal, scale)
+			end,
+		},
+	}
+	local roots: { BasePart } = {}
+	local middle = Vector3.zero
+	for _, mech in mechs:GetChildren() do
+		local root = mech:IsA("Model") and mech.PrimaryPart
+		if root then
+			table.insert(roots, root)
+			middle += root.Position
+		end
+	end
+	middle /= #roots
+	local camera = workspace.CurrentCamera
+	camera.FieldOfView = 70
+	local at = CFrame.lookAt(middle + Vector3.new(0, 160, 380), middle)
+	local now, spent, seconds = ways[1], 0, {}
+	local function timed(run: (...any) -> (), ...: any)
+		local start = os.clock()
+		run(...)
+		spent += os.clock() - start
+	end
+	table.insert(
+		holding,
+		RunService.PreRender:Connect(function(passed)
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = at
+			table.insert(seconds, passed)
+		end)
+	)
+	for index, root in roots do
+		for number = 1, each do
+			local id = VOLLEY[(index + number) % #VOLLEY + 1]
+			local stats = Parts.list[id].gun
+			local gun = PartBlock.create(id, number, root.CFrame)
+			gun.Anchored, gun.CanCollide, gun.CanQuery, gun.Transparency = true, false, false, 1
+			for _, item in gun:GetDescendants() do
+				if item:IsA("BasePart") or item:IsA("Decal") then
+					item.Transparency = 1
+				end
+			end
+			gun.Parent = folder
+			task.spawn(function()
+				task.wait(math.random() * stats.cooldown)
+				while run == mine do
+					local target = roots[math.random(#roots)]
+					if target ~= root and root.Parent and target.Parent then
+						local from = root.Position + Vector3.new((number - each / 2) * 12, 30, 0)
+						local to = target.Position + Vector3.new(math.random(-25, 25), math.random(0, 40), 0)
+						local way = (to - from).Unit
+						to -= way * 20
+						gun.CFrame = CFrame.lookAlong(from, way)
+						timed(now.flash, gun, CFrame.lookAlong(from, way))
+						for pellet = 1, math.min(stats.pellets or 1, 6) do
+							local shot = { gun = gun, from = from, to = to, normal = -way, on = target }
+							shot.to += Vector3.new(0, pellet * 3, 0)
+							timed(now.fly, shot)
+							task.delay(ShotFx.flight(id, (to - from).Magnitude), timed, now.hit, shot)
+						end
+					end
+					task.wait(stats.cooldown)
+				end
+			end)
+		end
+	end
+	print(`VFX READY Load {each}: {#roots} mechs with {each} guns each, 2 minutes`)
+	for round = 1, 3 do
+		for step = 1, #ways do
+			-- A new order in each round, so that whatever gets slower over time doesn't count against one of them.
+			now = ways[(step + round) % #ways + 1]
+			task.wait(2)
+			if run ~= mine then
+				return
+			end
+			spent = 0
+			table.clear(seconds)
+			task.wait(12)
+			table.sort(seconds)
+			local total = 0
+			for _, one in seconds do
+				total += one
+			end
+			print(
+				string.format(
+					"VFX LOAD round %d, %s effects: %.1f FPS, slowest 1%% %.1f FPS, %.2f ms a picture to start them",
+					round,
+					now.name,
+					#seconds / total,
+					1 / seconds[math.ceil(#seconds * 0.99)],
+					spent * 1000 / #seconds
+				)
+			)
+		end
+	end
+	now = ways[1]
+	print("VFX LOAD done")
+end
+
 local function follow(name: string)
 	local mechs = workspace:WaitForChild("Mechs")
 	local camera = workspace.CurrentCamera
@@ -529,6 +665,8 @@ local function change()
 		emp(mine)
 	elseif name:sub(1, 6) == "Volley" then
 		volley(mine, tonumber(name:sub(8)) or 24)
+	elseif name:sub(1, 4) == "Load" then
+		load(mine, tonumber(name:sub(6)) or 4)
 	elseif SHOWS[name] then
 		stage(name, far)
 	elseif name:sub(1, 3) == "Bot" then
