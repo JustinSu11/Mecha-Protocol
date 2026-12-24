@@ -123,7 +123,7 @@ return function(yard)
 		-- Players start here until their dock is ready: beside the lane, out of the way of the mech of bay 1.
 		local start = Workspace:FindFirstChild("WalkthroughStart")
 		if start then
-			shift(start, CFrame.new(0, 0, 3411), axes(1) * CFrame.new(-300, 0, 3990))
+			shift(start, CFrame.new(0, 0, 3411), axes(1) * CFrame.new(-190, 0, 3955))
 		end
 	end
 
