@@ -1,6 +1,6 @@
 # Studio job: the cloaking part and the melee mechs
 
-Rules: work only in local copies. Never open, change, save or publish the shared place. Upload nothing. Don't change the game's code or a branch that is checked out. **Before you open a window: drive C needs at least 20 GB free and at most four other Studio windows may be open. Otherwise wait and say so.** One window at a time, and close only the one you opened. Pictures show only the Studio window.
+Rules: work only in local copies. Never open, change, save or publish the shared place. Upload nothing. Don't change the game's code or a branch that is checked out. **Before you open a window: drive C needs at least 20 GB free, and at most one other Studio window may be open. Otherwise wait and say so.** One window at a time, and close only the one you opened. Run `lune` one file at a time, never in parallel, and don't run the game's tests: they passed in the cloud. Pictures show only the Studio window.
 
 Push after each step, so nothing gets lost: a new branch `tmp/melee-studio-result`, folder `tmp/melee-studio/result`, from a separate clone or worktree. No pull request.
 
@@ -18,6 +18,7 @@ Push after each step, so nothing gets lost: a new branch `tmp/melee-studio-resul
 2. Play with one player, by day as the game has it. Twelve mechs stand in a row on a floor 4,000 studs up. Wait for `MELEE RESULT row stands`, then 10 seconds.
 3. Pictures at the full size of the window. Set Workspace attributes on the client: `MeleeShot = "Junk"` puts the camera in front of that part. Take one for each grade (`Junk`, `Salvage`, `Street`, `Riot`, `Military`, `Siege`, `Warlord`, `Colossus`, `Cataclysm`, `Extinction`, `God`, `Forbidden`): `look-<grade>.jpg`. For the last six take a second one 3 seconds later. Then `MeleeShot = "row"`: `look-row.jpg`.
    Do the effects show in daylight: the smoke of Warlord, the snow of Colossus, the green mist of Extinction, the black discs of God and Extinction, the thin light lines of Forbidden? Is anything out of place, too bright or missing?
+   Compare them with the approved pictures in `docs/models/cloaks.jpg` and `docs/models/cloaks-game.jpg`, and say which look different.
 4. Cloaking. Set `MeleeShot = 150` on the client (150 studs away), then `MeleeCloak = true` on the server: a picture right before, 0.3 s after and 2 s after. `MeleeCloak = false`, 1 second, a picture. Then the same with `MeleeShot = 450`.
    Expected: they fade in under a second. Within 200 studs a faint shimmer stays, further away nothing.
 5. With `MeleeCloak = true` and `MeleeShot = 450`, set `MeleeList` on the client to `LookWarlord`, then to the other eleven (`LookJunk` and so on). It prints everything that still shows near each one. Keep the lines.
