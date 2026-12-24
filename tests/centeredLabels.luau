@@ -471,6 +471,7 @@ end
 local AT_THE_LEFT: { [string]: string } = {
 	["BuilderUi strip"] = "the strip over a small panel, as YOUR MECH in robocraft/builder.jpg",
 	["InventoryScreen strip"] = "the strip over the picked part, as in robocraft/parts.jpg",
+	["PartSheet strip"] = "the grade over a part's page, as in the frame docs/screens/ten/part.jpg",
 	["RevealScreen heading"] = "the list's heading, as in shop-robocraft/reveal.jpg",
 	["ShopUi label"] = "a heading between groups, as in the shop's frames",
 	["ShopUi strip"] = "the grade on a card, as in the shop's frames",

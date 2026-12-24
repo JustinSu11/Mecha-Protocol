@@ -121,7 +121,7 @@ function InventoryScreen.start()
 		titles.Position = UDim2.new(1, -titlesAt, 0.5, -1)
 		local countAt = titlesAt + TITLES_WIDTH + HEAD_GAP
 		partCount.Position = UDim2.new(1, -countAt, 0, 0)
-		local name = TextPx.capitals("YOUR MECHS", Ui.pick(NAME_TEXT, PHONE_NAME_TEXT)) + HEAD_GAP
+		local name = TextPx.capitals("YOUR PARTS", Ui.pick(NAME_TEXT, PHONE_NAME_TEXT)) + HEAD_GAP
 		local tabs = Ui.wholeTabs(TABS)
 		local hasCount = width - left - countAt >= name + tabs + COUNT_WIDTH
 		local beside = width - left - if hasCount then countAt + COUNT_WIDTH else titlesAt + TITLES_WIDTH
@@ -623,7 +623,7 @@ function InventoryScreen.start()
 		partCount.Text = if tab == "Mechs"
 			then `{saved} {if saved == 1 then "mech" else "mechs"}`
 			else `{UiText.number(countParts())} parts`
-		menu.window.title.Text = if tab == "Mechs" then "Your mechs" else "Your parts"
+		menu.window.title.Text = "Your parts"
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
 		mechs.frame.Visible = tab == "Mechs"

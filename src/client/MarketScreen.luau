@@ -7,24 +7,21 @@ local BlackMarket = require(Shared:WaitForChild("BlackMarket"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Products = require(Shared:WaitForChild("Products"))
-local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
-local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local MarketScreen = {}
 
 local REFRESH_EVERY = 0.2
 local TRY_AGAIN_AFTER = 5
--- The buy button of a picked part: how tall it is, and the room beside its words.
-local BUY_HEIGHT, BUY_ROOM = Ui.pick(56, 44), Ui.pick(22, 14)
 
 -- Today's stock, for the Featured tab too. Filled once the server has answered.
 local today: { offers: { BlackMarket.Offer }, bought: { [string]: number }, changesAt: number } =
@@ -65,8 +62,13 @@ function MarketScreen.start()
 	local stock, seen = "", ""
 	local info = Ui.card(menu.panel, 2)
 	local buyButton = Ui.button(menu.panel, "", 3)
-	buyButton.TextSize = Ui.text(20, 14)
 	Ui.tint(buyButton, "Hot")
+	-- The same TRY IT and goal as on a part's page.
+	local row = PartSheet.row(menu.panel, 3, buyButton)
+	-- The list here has no panel behind it, and the line under the buttons has to be readable over the hangar.
+	row.frame.BackgroundColor3 = Ui.colors.steel
+	row.frame.BackgroundTransparency = Ui.PANEL_FADE
+	Ui.pad(row.frame, 8)
 	Ui.section(menu.panel, "For Scrap: each one once, until new stock", 4)
 	local dealGrid = Ui.cards(menu.panel, 5)
 	local cards: { Ui.Item } = {}
@@ -129,13 +131,9 @@ function MarketScreen.start()
 			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
 			Ui.tintBuy(buyButton, offer and offer.price)
 			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`
-			-- As wide as its words, and never wider than the list, as on an upright phone.
-			local words = TextPx.capitals(buyButton.Text, Ui.pick(20, 14))
-			local room = TvScale.size(menu.panel).X - 2 * Ui.pick(16, 8)
-			buyButton.Size = UDim2.fromOffset(math.min(words + 2 * BUY_ROOM, room), BUY_HEIGHT)
 		end
 		info.Text = `New deals in <b>{time}</b>. You can buy each one once.{message}{about}`
-		buyButton.Visible = id ~= nil
+		row.show(id)
 		for index, card in cards do
 			local shown = offers[index]
 			card.button.Visible = shown ~= nil

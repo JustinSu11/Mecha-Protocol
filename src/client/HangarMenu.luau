@@ -797,6 +797,8 @@ end
 function HangarMenu.open(name: string, item: string?)
 	local show = openTab[name]
 	if show then
+		-- Another window that is open would keep this one shut.
+		HangarMenu.close()
 		show(item)
 	end
 end
