@@ -42,6 +42,8 @@ local WRECK_TIME = 6
 -- A mech slower than this stands still, in studs per second, and how often to check, in seconds.
 local STILL_SPEED = 3
 local STILL_CHECK = 0.1
+-- How often a refilling shield grows, in seconds. The bar on the HUD slides for as long, so it fills without jumps.
+local REFILL_STEP = 0.25
 
 local entries: { [Model]: Entry } = {}
 
@@ -89,9 +91,11 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	return enemies
 end
 
--- Rounded up, so it only shows 0 once the shield is broken.
+-- Rounded up, so it only shows 0 once the shield is broken. What it can take when full goes along, because that drops
+-- when the strongest shield part breaks off.
 local function showShield(mech: Model, state: Damage.State)
 	mech:SetAttribute("Shield", math.ceil(state.shield))
+	mech:SetAttribute("ShieldFull", math.ceil(Damage.fullShield(state)))
 end
 
 -- Call once for every assembled mech that can be damaged. `exploded` runs after it is gone.
@@ -245,7 +249,7 @@ local function cloak(mech: Model, entry: Entry)
 	end)
 end
 
--- Call when the shield broke. It comes back if the mech still has a shield part by then.
+-- Call when the shield broke. With Second wind it comes back even under fire, if the mech still has a shield part by then.
 local function awaitSecondWind(mech: Model, entry: Entry)
 	local fight = entry.fight
 	task.delay(Passives.SECOND_WIND_AFTER, function()
@@ -442,6 +446,17 @@ task.spawn(function()
 			end
 		end
 		task.wait(STILL_CHECK)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		local passed = task.wait(REFILL_STEP)
+		for mech, entry in entries do
+			if Damage.refillShield(entry.state, os.clock() - entry.hitAt, passed) then
+				showShield(mech, entry.state)
+			end
+		end
 	end
 end)
 
