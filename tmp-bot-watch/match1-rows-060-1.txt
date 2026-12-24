@@ -1,0 +1,240 @@
+31,Quiet Wrench,1204 248 -1017,-7 56 49,near 729,Rusty Piston,729,sees,clear,10/10,fights,spot -,1/1/10,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.89
+31,Grumpy Walrus,1637 128 1390,57 0 15,near 2139,Rusty Piston,2345,blind,Terrain at 301,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+31,Rusty Piston,1912 94 -939,7 -1 -60,near 729,Quiet Wrench,729,sees,clear,10/10,fights,spot -,1/1/11,shots 13,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+31,Rusty Badger,-41 198 -595,-24 -44 -6,near 977,Crooked Sprocket,977,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+31,Mad Walrus,-387 68 699,12 -55 -44,near 1344,Rusty Badger,1344,blind,Terrain at 274,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+31,Rusty Gasket,-2048 91 391,40 7 -20,near 1690,Rusty Badger,2238,blind,Terrain at 807,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+31,Crooked Sprocket,-495 241 -1459,-51 -36 -42,near 639,Stubborn Anvil,639,sees,clear,9/9,fights,spot -,1/1/4,shots 6,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.79
+31,Stubborn Anvil,-97 92 -1937,-1 -5 -45,near 639,Crooked Sprocket,639,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.90
+32,Quiet Wrench,1193 254 -965,2 -1 54,near 739,Rusty Piston,739,sees,clear,10/10,fights,spot -,1/1/10,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.87
+32,Grumpy Walrus,1680 128 1390,5 0 -51,near 2186,Rusty Piston,2401,blind,Terrain at 362,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+32,Rusty Piston,1915 94 -999,-3 -1 -60,near 739,Quiet Wrench,739,sees,clear,10/10,fights,spot -,1/1/11,shots 14,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+32,Rusty Badger,-65 178 -620,-24 -6 -44,near 1003,Crooked Sprocket,1003,blind,Terrain at 725,1/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 0.99,dir 1,1.00
+32,Mad Walrus,-375 11 654,10 -4 -44,near 1322,Rusty Badger,1322,blind,Terrain at 200,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+32,Rusty Gasket,-2008 103 371,38 5 -20,near 1660,Rusty Badger,2182,blind,Terrain at 765,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,1.00
+32,Crooked Sprocket,-543 235 -1501,-44 0 -41,near 672,Stubborn Anvil,672,sees,clear,9/9,fights,spot -,1/1/4,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.78
+32,Stubborn Anvil,-96 91 -1983,1 0 -45,near 672,Crooked Sprocket,672,sees,clear,9/9,fights,spot -,1/1/4,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.90
+33,Quiet Wrench,1200 254 -909,10 -1 53,near 740,Rusty Piston,740,sees,clear,10/10,fights,spot -,1/1/10,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.85
+33,Grumpy Walrus,1686 128 1330,5 0 -60,near 2176,Rusty Piston,2400,blind,Terrain at 301,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+33,Rusty Piston,1907 92 -1060,-12 -1 -59,near 740,Quiet Wrench,740,sees,clear,10/10,fights,spot -,1/1/11,shots 13,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+33,Rusty Badger,-90 147 -665,-25 -1 -44,near 1015,Crooked Sprocket,1015,blind,Terrain at 647,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+33,Mad Walrus,-365 11 610,9 0 -44,near 1310,Rusty Badger,1310,blind,Terrain at 150,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+33,Rusty Gasket,-1969 110 350,37 11 -21,near 1628,Rusty Badger,2136,blind,Terrain at 721,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+33,Crooked Sprocket,-588 238 -1545,-44 8 -45,near 706,Stubborn Anvil,706,sees,clear,9/9,fights,spot -,1/1/4,shots 7,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+33,Stubborn Anvil,-93 93 -2028,3 -1 -45,near 706,Crooked Sprocket,706,sees,clear,9/9,fights,spot -,1/1/4,shots 3,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+34,Quiet Wrench,1214 190 -855,15 -162 52,near 728,Rusty Piston,728,sees,clear,10/10,fights,spot -,1/1/10,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.85
+34,Grumpy Walrus,1691 128 1269,5 0 -60,near 2168,Rusty Piston,2392,blind,Terrain at 242,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+34,Rusty Piston,1891 116 -1115,-18 59 -47,near 728,Quiet Wrench,728,sees,clear,10/10,fights,spot -,1/1/11,shots 13,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+34,Rusty Badger,-115 147 -709,-26 -1 -44,near 1027,Crooked Sprocket,1027,blind,Terrain at 586,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+34,Mad Walrus,-355 -17 565,8 -15 -45,near 1306,Rusty Badger,1306,blind,Terrain at 93,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+34,Rusty Gasket,-1931 116 329,38 -33 -22,near 1598,Rusty Badger,2091,blind,Terrain at 685,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+34,Crooked Sprocket,-632 240 -1592,-43 -1 -48,near 738,Stubborn Anvil,738,sees,clear,9/9,fights,spot -,1/1/4,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+34,Stubborn Anvil,-89 102 -2073,5 11 -44,near 738,Crooked Sprocket,738,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+35,Quiet Wrench,1222 143 -830,-6 4 0,near 728,Rusty Piston,728,sees,clear,10/10,fights,spot -,1/1/10,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.85
+35,Grumpy Walrus,1696 140 1210,4 23 -55,near 2094,Rusty Piston,2375,blind,Terrain at 208,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+35,Rusty Piston,1872 158 -1159,-22 49 -43,near 728,Quiet Wrench,728,sees,clear,10/10,fights,spot -,1/1/11,shots 6,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+35,Rusty Badger,-141 146 -753,-26 -1 -43,near 1041,Crooked Sprocket,1041,blind,Terrain at 528,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+35,Mad Walrus,-347 -10 521,6 59 -39,near 1299,Rusty Badger,1299,blind,Terrain at 48,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+35,Rusty Gasket,-1892 122 307,37 5 -23,near 1565,Rusty Badger,2046,blind,Terrain at 644,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+35,Crooked Sprocket,-675 237 -1642,-42 -37 -51,near 770,Stubborn Anvil,770,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+35,Stubborn Anvil,-81 109 -2116,9 0 -44,near 770,Crooked Sprocket,770,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+36,Quiet Wrench,1218 145 -830,-3 2 0,near 732,Rusty Piston,732,sees,clear,10/10,fights,spot -,1/1/10,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.85
+36,Grumpy Walrus,1700 168 1156,3 26 -52,near 2043,Rusty Piston,2364,blind,Beam<frame<Dressing<Arena at 155,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+36,Rusty Piston,1847 174 -1204,-28 2 -47,near 732,Quiet Wrench,732,sees,clear,10/10,fights,spot -,1/1/11,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+36,Rusty Badger,-168 146 -796,-26 -2 -43,near 1053,Crooked Sprocket,1053,blind,Lump<heap<Dressing<Arena at 328,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+36,Mad Walrus,-348 47 494,-6 59 -36,near 1306,Rusty Badger,1306,blind,Terrain at 45,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+36,Rusty Gasket,-1854 121 283,37 5 -24,near 1521,Rusty Badger,2002,blind,Terrain at 606,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+36,Crooked Sprocket,-715 196 -1694,-39 -1 -53,near 799,Stubborn Anvil,799,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+36,Stubborn Anvil,-70 112 -2160,11 10 -43,near 799,Crooked Sprocket,799,sees,clear,9/9,fights,spot -,1/1/4,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.89
+37,Quiet Wrench,1215 147 -829,-4 1 0,near 735,Rusty Piston,735,sees,clear,10/10,fights,spot -,1/1/10,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+37,Grumpy Walrus,1703 186 1103,2 13 -54,near 1993,Rusty Piston,2358,blind,Terrain at 174,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+37,Rusty Piston,1816 175 -1253,-34 1 -49,near 735,Quiet Wrench,735,sees,clear,10/10,fights,spot -,1/1/11,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+37,Rusty Badger,-194 143 -839,-27 -3 -43,near 1068,Crooked Sprocket,1068,blind,Lump<heap<Dressing<Arena at 266,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+37,Mad Walrus,-348 48 494,-6 -9 -4,near 1345,Rusty Badger,1345,blind,Terrain at 44,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+37,Rusty Gasket,-1815 118 258,37 -9 -25,near 1487,Rusty Badger,1958,blind,Terrain at 571,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,1.00
+37,Crooked Sprocket,-753 189 -1749,-36 -4 -55,near 833,Stubborn Anvil,833,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+37,Stubborn Anvil,-58 113 -2203,12 -7 -44,near 833,Crooked Sprocket,833,sees,clear,9/9,fights,spot -,1/1/4,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+38,Quiet Wrench,1212 149 -829,-4 1 0,near 738,Rusty Piston,738,sees,clear,8/10,fights,spot -,1/1/10,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+38,Grumpy Walrus,1706 200 1069,1 -2 -1,near 1961,Rusty Piston,2370,blind,Girder<frame<Dressing<Arena at 44,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+38,Rusty Piston,1779 175 -1301,-39 -1 -47,near 738,Quiet Wrench,738,sees,clear,8/10,fights,spot -,1/1/11,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+38,Rusty Badger,-221 140 -883,-26 -4 -43,near 1080,Crooked Sprocket,1080,blind,Lump<heap<Dressing<Arena at 197,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+38,Mad Walrus,-348 47 493,-1 -8 0,near 1385,Rusty Badger,1385,blind,Terrain at 44,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 0,1.00
+38,Rusty Gasket,-1777 105 233,36 -11 -26,near 1454,Rusty Badger,1915,blind,Terrain at 456,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.96,dir 1,1.00
+38,Crooked Sprocket,-778 158 -1808,8 -34 -64,near 834,Stubborn Anvil,834,blind,Core<Landmark<Wreckage<Slot02 at 660,3/9,hunts,spot -760 111 -1880,1/1/12,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+38,Stubborn Anvil,-54 110 -2220,-4 -2 44,near 834,Crooked Sprocket,834,blind,Core<Landmark<Wreckage<Slot02 at 171,3/9,hunts,spot -40 164 -2120,1/1/12,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.89
+39,Quiet Wrench,1211 147 -830,-3 0 0,near 716,Rusty Piston,716,blind,Pipe<chimney<Props<Cover at 323,2/10,backs,spot -,1/1/0,shots 2,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.83
+39,Grumpy Walrus,1707 200 1068,0 -1 -1,near 1962,Rusty Piston,2384,blind,Girder<frame<Dressing<Arena at 43,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+39,Rusty Piston,1736 175 -1317,-45 -1 40,near 716,Quiet Wrench,716,blind,Slab<stack<Props<Cover at 141,0/10,hunts,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+39,Rusty Badger,-246 135 -927,-25 -5 -44,near 1065,Crooked Sprocket,1065,blind,Lump<heap<Dressing<Arena at 147,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+39,Mad Walrus,-349 42 497,-1 -1 0,near 1422,Rusty Badger,1430,blind,Terrain at 45,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 0,1.00
+39,Rusty Gasket,-1740 98 206,35 1 -27,near 1422,Rusty Badger,1875,blind,Terrain at 396,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,1.00
+39,Crooked Sprocket,-765 133 -1858,28 -9 -19,near 790,Stubborn Anvil,790,sees,clear,5/9,fights,spot -,1/1/12,shots 2,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+39,Stubborn Anvil,-55 110 -2203,-3 -1 27,near 790,Crooked Sprocket,790,sees,clear,6/9,fights,spot -,1/1/12,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+40,Quiet Wrench,1211 148 -831,31 -27 -32,near 654,Rusty Piston,654,blind,Pipe<chimney<Props<Cover at 322,3/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+40,Grumpy Walrus,1707 200 1067,0 0 0,near 1962,Rusty Piston,2342,blind,Girder<frame<Dressing<Arena at 43,0/10,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+40,Rusty Piston,1691 175 -1275,-45 -1 40,near 654,Quiet Wrench,654,blind,Slab<stack<Props<Cover at 80,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+40,Rusty Badger,-270 137 -971,-23 5 -44,near 1005,Crooked Sprocket,1005,blind,Lump<heap<Dressing<Arena at 99,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+40,Mad Walrus,-349 41 498,0 -1 1,near 1393,Rusty Badger,1473,blind,Terrain at 46,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 0,1.00
+40,Rusty Gasket,-1704 93 178,34 8 -28,near 1393,Rusty Badger,1838,blind,Terrain at 342,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+40,Crooked Sprocket,-726 126 -1868,34 -11 -39,near 754,Stubborn Anvil,754,blind,Core<Landmark<Wreckage<Slot02 at 582,2/9,hunts,spot -680 111 -1880,1/1/12,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+40,Stubborn Anvil,-56 111 -2214,-7 2 -22,near 754,Crooked Sprocket,754,blind,Core<Landmark<Wreckage<Slot02 at 164,2/9,hunts,spot -40 126 -2120,1/1/12,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+41,Quiet Wrench,1228 146 -855,-55 0 -3,near 592,Rusty Piston,592,blind,Pipe<chimney<Props<Cover at 294,3/10,backs,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.83
+41,Grumpy Walrus,1707 200 1067,0 0 0,near 1981,Rusty Piston,2315,blind,Girder<frame<Dressing<Arena at 43,0/10,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+41,Rusty Piston,1671 175 -1248,3 -1 9,near 592,Quiet Wrench,592,blind,Slab<stack<Props<Cover at 57,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+41,Rusty Badger,-292 142 -1016,-21 3 -45,near 927,Crooked Sprocket,927,blind,Lump<heap<Dressing<Arena at 47,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+41,Mad Walrus,-348 41 498,0 0 0,near 1366,Rusty Badger,1518,blind,Terrain at 46,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 0,1.00
+41,Rusty Gasket,-1669 93 150,34 0 -29,near 1366,Rusty Badger,1804,blind,Terrain at 348,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+41,Crooked Sprocket,-681 120 -1858,51 -5 26,near 718,Stubborn Anvil,718,blind,Core<Landmark<Wreckage<Slot02 at 550,3/9,hunts,spot -120 111 -1960,1/1/11,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+41,Stubborn Anvil,-59 112 -2218,-12 5 20,near 718,Crooked Sprocket,718,blind,Core<Landmark<Wreckage<Slot02 at 166,4/9,hunts,spot -40 120 -2120,1/1/11,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.89
+42,Quiet Wrench,1173 142 -860,-55 0 -7,near 629,Rusty Piston,629,blind,Slab<stack<Props<Cover at 553,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.83
+42,Grumpy Walrus,1707 200 1067,0 0 0,near 2000,Rusty Piston,2310,blind,Girder<frame<Dressing<Arena at 43,0/10,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+42,Rusty Piston,1671 174 -1242,-2 -1 2,near 629,Quiet Wrench,629,blind,Slab<stack<Props<Cover at 55,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+42,Rusty Badger,-298 142 -1027,-1 0 0,near 914,Crooked Sprocket,914,blind,Lump<heap<Dressing<Arena at 36,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+42,Mad Walrus,-348 41 499,0 0 0,near 1341,Rusty Badger,1529,blind,Terrain at 47,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 0,1.00
+42,Rusty Gasket,-1634 94 120,33 -1 -30,near 1341,Rusty Badger,1761,blind,Terrain at 300,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+42,Crooked Sprocket,-644 118 -1873,52 0 -11,near 678,Stubborn Anvil,678,blind,clear,4/9,hunts,spot -120 111 -1960,1/1/11,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+42,Stubborn Anvil,-59 112 -2218,-6 0 44,near 678,Crooked Sprocket,678,blind,clear,6/9,hunts,spot -40 118 -2120,1/1/11,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.89
+43,Quiet Wrench,1191 133 -891,44 -1 -33,near 596,Rusty Piston,596,blind,Slab<stack<Props<Cover at 521,2/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+43,Grumpy Walrus,1707 200 1067,0 -1 0,near 2026,Rusty Piston,2306,blind,Girder<frame<Dressing<Arena at 43,0/10,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+43,Rusty Piston,1673 174 -1239,-9 0 -13,near 596,Quiet Wrench,596,blind,Slab<stack<Props<Cover at 58,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+43,Rusty Badger,-299 143 -1026,-1 0 0,near 893,Crooked Sprocket,893,blind,Lump<heap<Dressing<Arena at 37,0/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+43,Mad Walrus,-348 41 499,-1 0 0,near 1317,Rusty Badger,1528,blind,Terrain at 47,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+43,Rusty Gasket,-1600 94 90,34 0 -30,near 1317,Rusty Badger,1714,blind,Terrain at 254,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+43,Crooked Sprocket,-605 118 -1865,33 0 -13,near 660,Stubborn Anvil,660,blind,Core<Landmark<Wreckage<Slot02 at 480,2/9,hunts,spot -120 112 -1960,1/1/11,shots 5,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+43,Stubborn Anvil,-58 112 -2236,-11 7 -9,near 660,Crooked Sprocket,660,blind,Core<Landmark<Wreckage<Slot02 at 174,3/9,hunts,spot -40 118 -2120,1/1/11,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+44,Quiet Wrench,1190 133 -891,0 0 -1,near 609,Rusty Piston,609,blind,Slab<stack<Props<Cover at 520,1/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+44,Grumpy Walrus,1707 200 1067,-1 0 0,near 2026,Rusty Piston,2317,blind,Girder<frame<Dressing<Arena at 43,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+44,Rusty Piston,1681 174 -1250,6 0 -19,near 609,Quiet Wrench,609,blind,Slab<stack<Props<Cover at 65,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+44,Rusty Badger,-272 158 -1025,45 -15 -16,near 883,Crooked Sprocket,883,blind,Girder<heap<Dressing<Arena at 81,0/9,detour 6,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+44,Mad Walrus,-348 42 499,-3 10 -7,near 1294,Rusty Badger,1530,blind,Terrain at 47,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+44,Rusty Gasket,-1565 95 61,34 0 -29,near 1294,Rusty Badger,1689,blind,Terrain at 212,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+44,Crooked Sprocket,-559 118 -1860,35 -1 -15,near 630,Stubborn Anvil,630,sees,clear,4/9,fights,spot -,1/1/11,shots 2,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+44,Stubborn Anvil,-58 113 -2243,9 -3 -44,near 630,Crooked Sprocket,630,sees,clear,6/9,fights,spot -,1/1/10,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.93,dir 1,0.89
+45,Quiet Wrench,1191 138 -893,-24 23 -27,near 617,Rusty Piston,617,blind,Drum<chimney<Props<Cover at 373,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+45,Grumpy Walrus,1707 200 1067,0 0 -1,near 2028,Rusty Piston,2354,blind,Girder<frame<Dressing<Arena at 42,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+45,Rusty Piston,1664 190 -1286,-6 27 -16,near 617,Quiet Wrench,617,blind,Slab<stack<Props<Cover at 42,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.94,dir 1,0.99
+45,Rusty Badger,-225 129 -1042,47 -1 -17,near 861,Crooked Sprocket,861,sees,clear,7/9,detour 6,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+45,Mad Walrus,-359 77 492,33 59 -15,near 1258,Rusty Badger,1540,blind,Terrain at 62,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+45,Rusty Gasket,-1530 94 31,34 -1 -29,near 1258,Rusty Badger,1690,blind,Terrain at 107,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+45,Crooked Sprocket,-516 118 -1852,42 -1 48,near 614,Stubborn Anvil,614,sees,clear,4/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+45,Stubborn Anvil,-57 112 -2261,12 -5 -44,near 614,Crooked Sprocket,614,sees,clear,6/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+46,Quiet Wrench,1225 153 -892,14 -1 3,near 605,Rusty Piston,605,sees,Slab<stack<Props<Cover at 507,2/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+46,Grumpy Walrus,1735 183 1067,59 -21 -2,near 2024,Rusty Piston,2393,blind,Beam<frame<Dressing<Arena at 50,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+46,Rusty Piston,1641 229 -1324,-28 30 -38,near 605,Quiet Wrench,605,sees,Slab<stack<Props<Cover at 78,3/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+46,Rusty Badger,-177 131 -1059,45 18 -18,near 801,Crooked Sprocket,801,sees,clear,7/9,fights,spot -,1/1/0,shots 2,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+46,Mad Walrus,-339 101 490,0 0 1,near 1255,Rusty Badger,1558,blind,Terrain at 65,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+46,Rusty Gasket,-1496 112 3,33 8 -27,near 1255,Rusty Badger,1693,blind,Terrain at 136,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+46,Crooked Sprocket,-470 118 -1805,48 -1 43,near 658,Stubborn Anvil,658,sees,clear,7/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.77
+46,Stubborn Anvil,-27 102 -2294,41 -10 -17,near 658,Crooked Sprocket,658,sees,clear,7/9,fights,spot -,1/1/10,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.89
+47,Quiet Wrench,1227 153 -891,0 -1 -1,near 617,Rusty Piston,617,blind,Pipe<chimney<Props<Cover at 342,2/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+47,Grumpy Walrus,1796 150 1066,59 -34 -2,near 2038,Rusty Piston,2439,blind,Terrain at 180,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+47,Rusty Piston,1612 251 -1365,-31 14 -42,near 617,Quiet Wrench,617,blind,Pipe<chimney<Props<Cover at 245,3/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+47,Rusty Badger,-133 157 -1077,42 18 -18,near 743,Crooked Sprocket,743,sees,clear,9/9,fights,spot -,1/1/0,shots 6,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+47,Mad Walrus,-338 101 492,0 -1 1,near 1237,Rusty Badger,1583,blind,Terrain at 67,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+47,Rusty Gasket,-1463 133 -23,31 36 -25,near 1237,Rusty Badger,1696,blind,Terrain at 109,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+47,Crooked Sprocket,-420 120 -1762,50 0 41,near 695,Stubborn Anvil,695,sees,clear,8/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.76
+47,Stubborn Anvil,17 94 -2303,44 -11 -9,near 695,Crooked Sprocket,695,sees,clear,9/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.98,dir 1,0.89
+48,Quiet Wrench,1227 153 -891,-1 -1 -1,near 634,Rusty Piston,634,sees,clear,9/10,detour 6,spot -,1/1/0,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.83
+48,Grumpy Walrus,1857 134 1065,58 11 -2,near 2054,Rusty Piston,2489,blind,Terrain at 212,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+48,Rusty Piston,1582 260 -1407,-8 -4 -20,near 634,Quiet Wrench,634,sees,clear,9/10,fights,spot -,1/1/0,shots 4,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+48,Rusty Badger,-91 179 -1095,41 26 -19,near 687,Crooked Sprocket,687,sees,clear,9/9,fights,spot -,1/1/0,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+48,Mad Walrus,-374 79 494,-45 -96 3,near 1191,Rusty Badger,1617,blind,Terrain at 71,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+48,Rusty Gasket,-1432 170 -47,29 28 -24,near 1191,Rusty Badger,1702,blind,Terrain at 96,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+48,Crooked Sprocket,-367 117 -1722,52 -1 38,near 687,Stubborn Anvil,730,sees,clear,9/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.75
+48,Stubborn Anvil,62 88 -2312,43 -1 -11,near 730,Crooked Sprocket,730,sees,clear,9/9,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+49,Quiet Wrench,1240 153 -891,0 -1 -1,near 620,Rusty Piston,620,blind,Pipe<chimney<Props<Cover at 333,2/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+49,Grumpy Walrus,1917 133 1063,59 -6 -2,near 2068,Rusty Piston,2463,blind,Terrain at 348,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+49,Rusty Piston,1613 245 -1379,5 5 46,near 620,Quiet Wrench,620,blind,Pipe<chimney<Props<Cover at 257,3/10,hunts,spot -,1/1/0,shots 7,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+49,Rusty Badger,-48 188 -1115,43 0 -21,near 637,Crooked Sprocket,637,sees,clear,7/9,fights,spot -,1/1/0,shots 7,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+49,Mad Walrus,-405 -36 514,-8 -83 44,near 1186,Rusty Badger,1682,blind,Terrain at 54,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+49,Rusty Gasket,-1407 219 -67,2 26 -8,near 1186,Rusty Badger,1716,blind,Slab<wall<Dressing<Arena at 31,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+49,Crooked Sprocket,-313 80 -1684,54 -61 35,near 637,Stubborn Anvil,764,sees,clear,9/9,fights,spot -,1/1/10,shots 4,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.74
+49,Stubborn Anvil,106 91 -2323,43 -2 -13,near 764,Crooked Sprocket,764,sees,clear,8/9,fights,spot -,1/1/10,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+50,Quiet Wrench,1240 153 -891,0 -1 -1,near 571,Rusty Piston,571,blind,Pipe<chimney<Props<Cover at 335,3/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+50,Grumpy Walrus,1977 137 1062,58 1 -2,near 2088,Rusty Piston,2431,blind,Terrain at 371,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+50,Rusty Piston,1584 263 -1334,-34 13 43,near 571,Quiet Wrench,571,blind,Pipe<chimney<Props<Cover at 204,1/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+50,Rusty Badger,-44 186 -1154,-24 -22 -43,near 550,Crooked Sprocket,550,sees,clear,7/9,fights,spot -,1/1/0,shots 2,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+50,Mad Walrus,-394 -37 557,20 35 28,near 1222,Rusty Badger,1760,blind,Terrain at 92,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+50,Rusty Gasket,-1409 234 -70,0 -1 0,near 1222,Rusty Badger,1743,blind,Slab<wall<Dressing<Arena at 31,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+50,Crooked Sprocket,-258 76 -1649,52 8 31,near 550,Stubborn Anvil,799,sees,clear,9/9,fights,spot -,1/1/10,shots 8,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.73
+50,Stubborn Anvil,150 92 -2337,42 1 -15,near 799,Crooked Sprocket,799,sees,clear,8/9,fights,spot -,1/1/10,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+51,Quiet Wrench,1222 147 -869,-34 -10 43,near 580,Rusty Piston,580,blind,Pipe<chimney<Props<Cover at 366,3/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+51,Grumpy Walrus,2036 139 1061,56 17 -4,near 2094,Rusty Piston,2426,blind,Terrain at 427,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+51,Rusty Piston,1571 267 -1317,0 -1 -1,near 580,Quiet Wrench,580,blind,Pipe<chimney<Props<Cover at 183,1/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+51,Rusty Badger,-90 170 -1148,-49 -15 12,near 493,Crooked Sprocket,493,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+51,Mad Walrus,-430 -43 544,-44 6 -7,near 1187,Rusty Badger,1739,blind,Terrain at 94,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+51,Rusty Gasket,-1408 234 -69,0 -1 0,near 1187,Rusty Badger,1704,blind,Slab<wall<Dressing<Arena at 31,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+51,Crooked Sprocket,-206 86 -1620,41 -1 17,near 493,Rusty Badger,493,sees,clear,12/12,fights,spot -,1/1/10,shots 5,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.73
+51,Stubborn Anvil,192 92 -2352,41 0 -16,near 833,Crooked Sprocket,833,sees,clear,9/9,fights,spot -,1/1/10,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+52,Quiet Wrench,1183 138 -863,-34 33 33,near 611,Rusty Piston,611,blind,Pipe<chimney<Props<Cover at 410,3/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+52,Grumpy Walrus,2040 151 1013,-12 26 -55,near 2063,Rusty Piston,2379,blind,Terrain at 400,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+52,Rusty Piston,1572 266 -1317,2 -1 -1,near 611,Quiet Wrench,611,blind,Pipe<chimney<Props<Cover at 193,2/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+52,Rusty Badger,-135 150 -1143,-9 -17 -33,near 471,Crooked Sprocket,471,blind,Terrain at 306,4/9,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+52,Mad Walrus,-476 -44 538,-45 -1 -6,near 1155,Rusty Badger,1726,blind,Terrain at 107,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+52,Rusty Gasket,-1440 181 -59,-34 -57 5,near 1155,Rusty Badger,1697,blind,Terrain at 76,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+52,Crooked Sprocket,-217 96 -1605,-21 14 36,near 471,Rusty Badger,471,blind,Terrain at 110,8/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 1,0.73
+52,Stubborn Anvil,234 93 -2368,42 -1 -16,near 886,Crooked Sprocket,886,sees,clear,9/9,fights,spot -,1/1/10,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+53,Quiet Wrench,1143 126 -866,-44 -11 -34,near 646,Rusty Piston,646,blind,Slab<stack<Props<Cover at 96,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+53,Grumpy Walrus,2029 155 956,-12 0 -59,near 2025,Rusty Piston,2321,blind,Terrain at 344,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+53,Rusty Piston,1582 265 -1320,-26 2 -25,near 646,Quiet Wrench,646,blind,Slab<stack<Props<Cover at 519,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+53,Rusty Badger,-128 142 -1174,39 26 26,near 393,Crooked Sprocket,393,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,1.00
+53,Mad Walrus,-521 -41 532,-45 -3 -6,near 1076,Rusty Badger,1760,blind,Terrain at 123,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+53,Rusty Gasket,-1412 166 -34,28 -7 34,near 1076,Rusty Badger,1717,blind,Terrain at 110,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+53,Crooked Sprocket,-202 114 -1560,33 2 5,near 393,Rusty Badger,393,sees,clear,12/12,fights,spot -,1/1/0,shots 3,guns 2,movers 2,speed 65,fly 0,up,up 1,dir 0.99,0.71
+53,Stubborn Anvil,277 92 -2384,42 1 -16,near 953,Crooked Sprocket,953,sees,clear,9/9,fights,spot -,1/1/10,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+54,Quiet Wrench,1100 133 -897,-34 -1 -1,near 651,Rusty Piston,651,blind,Slab<stack<Props<Cover at 53,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+54,Grumpy Walrus,2017 155 896,-12 0 -59,near 2014,Rusty Piston,2267,blind,Terrain at 279,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+54,Rusty Piston,1573 266 -1324,-1 0 0,near 651,Quiet Wrench,651,blind,Armor<wall<Dressing<Arena at 356,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+54,Rusty Badger,-90 169 -1149,37 25 24,near 442,Crooked Sprocket,442,sees,clear,7/8,fights,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 0.99,1.00
+54,Mad Walrus,-565 -41 522,-40 0 -21,near 990,Rusty Gasket,990,blind,Terrain at 404,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+54,Rusty Gasket,-1383 160 2,28 -43 34,near 990,Mad Walrus,990,blind,Terrain at 88,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+54,Crooked Sprocket,-184 104 -1577,13 -16 -21,near 442,Rusty Badger,442,sees,clear,12/12,fights,spot -,1/1/0,shots 3,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 0.97,dir 0.99,0.70
+54,Stubborn Anvil,291 93 -2384,-37 -1 25,near 936,Crooked Sprocket,936,sees,clear,8/8,fights,spot -,1/1/10,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+55,Quiet Wrench,1058 133 -904,-44 0 -34,near 680,Rusty Piston,680,blind,Slab<stack<Props<Cover at 88,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+55,Grumpy Walrus,2005 155 836,-12 0 -59,near 1981,Rusty Piston,2203,blind,Terrain at 215,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+55,Rusty Piston,1578 266 -1323,1 -1 0,near 680,Quiet Wrench,680,blind,Armor<wall<Dressing<Arena at 382,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+55,Rusty Badger,-50 188 -1131,45 0 -12,near 488,Crooked Sprocket,488,sees,clear,6/8,fights,spot -,1/1/0,shots 1,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+55,Mad Walrus,-603 -38 498,-38 4 -24,near 915,Rusty Gasket,915,blind,Terrain at 364,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+55,Rusty Gasket,-1358 185 30,5 20 0,near 915,Mad Walrus,915,blind,Terrain at 133,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+55,Crooked Sprocket,-168 89 -1595,24 -25 -7,near 488,Rusty Badger,488,sees,clear,12/12,fights,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 0.91,dir 1,0.63
+55,Stubborn Anvil,270 92 -2345,-2 -2 44,near 868,Crooked Sprocket,868,sees,clear,8/8,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+56,Quiet Wrench,1021 133 -898,-34 -4 43,near 712,Rusty Piston,712,blind,Armor<wall<Dressing<Arena at 283,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+56,Grumpy Walrus,1994 174 781,-11 35 -50,near 1940,Rusty Piston,2146,blind,Terrain at 174,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+56,Rusty Piston,1578 266 -1322,0 -1 0,near 712,Quiet Wrench,712,blind,Armor<wall<Dressing<Arena at 399,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+56,Rusty Badger,-40 185 -1169,-13 -23 -49,near 484,Crooked Sprocket,484,blind,Drum<chimney<Props<Cover at 240,0/8,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+56,Mad Walrus,-642 -38 474,-39 -1 -24,near 871,Rusty Gasket,871,blind,Terrain at 313,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+56,Rusty Gasket,-1359 183 31,-1 -1 0,near 871,Mad Walrus,871,blind,Terrain at 119,0/10,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+56,Crooked Sprocket,-156 52 -1620,15 7 12,near 484,Rusty Badger,484,blind,Terrain at 123,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 0.38,dir 1,0.63
+56,Stubborn Anvil,272 92 -2343,11 3 -44,near 840,Crooked Sprocket,840,sees,clear,8/8,fights,spot -,1/1/10,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+57,Quiet Wrench,987 93 -854,-34 -79 43,near 767,Rusty Piston,767,blind,Armor<wall<Dressing<Arena at 328,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+57,Grumpy Walrus,1983 177 725,-12 31 -54,near 1868,Rusty Piston,2120,blind,Terrain at 116,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+57,Rusty Piston,1547 269 -1348,-44 1 -3,near 767,Quiet Wrench,767,blind,Armor<wall<Dressing<Arena at 369,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+57,Rusty Badger,-53 158 -1218,-13 -28 -49,near 377,Crooked Sprocket,377,blind,Drum<chimney<Props<Cover at 182,1/8,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+57,Mad Walrus,-681 -39 450,-39 -1 -24,near 828,Rusty Gasket,828,blind,Terrain at 265,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+57,Rusty Gasket,-1360 183 31,-24 -1 -1,near 828,Mad Walrus,828,blind,Terrain at 112,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+57,Crooked Sprocket,-149 98 -1578,5 1 22,near 377,Rusty Badger,377,blind,Drum<chimney<Props<Cover at 146,3/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 1,dir 1,0.63
+57,Stubborn Anvil,301 93 -2376,40 -2 -20,near 915,Crooked Sprocket,915,sees,clear,8/8,fights,spot -,1/1/10,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+58,Quiet Wrench,944 78 -864,-44 59 -34,near 741,Rusty Piston,741,blind,Terrain at 118,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+58,Grumpy Walrus,1972 225 678,-11 27 -45,near 1858,Rusty Piston,2047,blind,Terrain at 116,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+58,Rusty Piston,1501 270 -1314,-47 0 37,near 741,Quiet Wrench,741,blind,Armor<wall<Dressing<Arena at 329,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+58,Rusty Badger,-66 130 -1267,-13 -10 -49,near 300,Crooked Sprocket,300,blind,Drum<chimney<Props<Cover at 129,1/8,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+58,Mad Walrus,-720 -39 426,-39 -1 -24,near 809,Rusty Gasket,809,blind,Terrain at 194,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+58,Rusty Gasket,-1399 109 11,-45 -132 -13,near 809,Mad Walrus,809,blind,Terrain at 66,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+58,Crooked Sprocket,-144 117 -1557,5 14 20,near 300,Rusty Badger,300,blind,Drum<chimney<Props<Cover at 122,3/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 1,dir 1,0.63
+58,Stubborn Anvil,340 94 -2389,-5 1 16,near 962,Crooked Sprocket,962,sees,clear,8/8,fights,spot -,1/1/10,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+59,Quiet Wrench,900 88 -898,-44 -1 -34,near 693,Rusty Piston,693,blind,Chunk<stack<Props<Cover at 58,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+59,Grumpy Walrus,1961 265 633,-12 59 -43,near 1870,Rusty Piston,1976,blind,Terrain at 97,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+59,Rusty Piston,1453 266 -1278,-50 -11 34,near 693,Quiet Wrench,693,blind,Armor<wall<Dressing<Arena at 308,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+59,Rusty Badger,-79 129 -1316,-13 -1 -49,near 229,Crooked Sprocket,229,blind,Pipe<chimney<Props<Cover at 96,2/8,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+59,Mad Walrus,-758 -33 403,-38 4 -23,near 770,Rusty Gasket,770,blind,Terrain at 148,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+59,Rusty Gasket,-1402 114 7,27 31 1,near 770,Mad Walrus,770,blind,Terrain at 73,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,1.00
+59,Crooked Sprocket,-138 139 -1537,4 59 17,near 229,Rusty Badger,229,blind,Pipe<chimney<Props<Cover at 124,4/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 1,dir 1,0.63
+59,Stubborn Anvil,310 93 -2358,-15 2 42,near 936,Crooked Sprocket,936,sees,clear,8/8,fights,spot -,1/1/10,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89
+60,Quiet Wrench,863 66 -888,-34 -14 43,near 666,Rusty Piston,666,blind,Chunk<stack<Props<Cover at 98,0/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.82
+60,Grumpy Walrus,1956 303 589,-13 59 -41,near 1852,Rusty Piston,1916,blind,Terrain at 81,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+60,Rusty Piston,1402 234 -1244,-51 -47 33,near 666,Quiet Wrench,666,blind,Armor<wall<Dressing<Arena at 270,1/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+60,Rusty Badger,-92 129 -1360,-13 -1 -3,near 166,Crooked Sprocket,166,blind,Pipe<chimney<Props<Cover at 54,3/8,hunts,spot -,1/1/0,shots 0,guns 3,movers 2,speed 50,fly 0,up,up 1,dir 1,1.00
+60,Mad Walrus,-795 -4 381,-34 31 -21,near 711,Rusty Gasket,711,blind,Terrain at 115,0/10,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,1.00
+60,Rusty Gasket,-1388 124 9,5 8 -17,near 711,Mad Walrus,711,blind,Terrain at 66,0/10,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.83,dir 1,1.00
+60,Crooked Sprocket,-134 157 -1519,4 10 18,near 166,Rusty Badger,166,blind,Pipe<chimney<Props<Cover at 110,7/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 25.041617122473248,fly 0,up,up 1,dir 1,0.63
+60,Stubborn Anvil,312 91 -2313,8 -8 44,near 912,Crooked Sprocket,912,sees,clear,8/8,fights,spot -,1/1/10,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.89

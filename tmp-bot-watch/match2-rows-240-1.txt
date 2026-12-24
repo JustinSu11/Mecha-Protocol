@@ -1,0 +1,94 @@
+211,Stubborn Ferret,201 167 1776,-26 26 48,near 291,Lucky Goose,291,blind,Terrain at 158,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+211,Greasy Pigeon,783 59 -2614,0 2 0,near 207,Crooked Anvil,207,blind,clear,5/6,detour out 24,spot -,1/1/1,shots 0,guns 0,movers 0,speed 0,fly 0,up,up 1,dir 1,0.09
+211,Lucky Goose,67 196 2033,40 27 -67,near 291,Stubborn Ferret,291,blind,Terrain at 73,0/8,hunts,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.9,dir 1,0.15
+211,Sleepy Badger,580 181 -1944,-1 0 0,near 710,Greasy Pigeon,710,sees,clear,4/4,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+211,Crooked Anvil,951 77 -2734,41 13 37,near 207,Greasy Pigeon,207,blind,clear,4/4,detour 6,spot -,1/1/1,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+212,Stubborn Ferret,190 194 1811,38 -4 -15,near 200,Lucky Goose,200,sees,clear,4/5,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.60
+212,Greasy Pigeon,783 61 -2614,0 3 0,near 226,Crooked Anvil,226,sees,clear,5/6,detour out 24,spot -,1/1/1,shots 0,guns 0,movers 0,speed 0,fly 0,up,up 1,dir 1,0.08
+212,Lucky Goose,96 231 1985,30 43 -39,near 200,Stubborn Ferret,200,sees,clear,8/8,fights,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.89,dir 1,0.15
+212,Sleepy Badger,583 180 -1963,7 0 -16,near 691,Greasy Pigeon,691,sees,clear,4/4,detour 6,spot -,1/1/0,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+212,Crooked Anvil,992 85 -2696,11 -1 10,near 226,Greasy Pigeon,226,sees,clear,4/4,detour 6,spot -,1/1/1,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+213,Stubborn Ferret,221 216 1780,4 7 -48,near 3758,Sleepy Badger,3758,blind,Beam<frame<Dressing<Arena at 2026,0/9,hunts,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+213,Sleepy Badger,584 180 -1961,-12 0 11,near 846,Crooked Anvil,846,blind,Terrain at 543,0/6,hunts,spot -,1/1/0,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+213,Crooked Anvil,992 85 -2697,0 -1 0,near 846,Sleepy Badger,846,blind,Slab<stack<Props<Cover at 121,0/9,detour 6,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+214,Stubborn Ferret,226 152 1732,6 0 -57,near 3748,Sleepy Badger,3748,blind,Vessel<Cistern<Dry Season<Slot03 at 3325,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+214,Sleepy Badger,609 180 -1996,28 0 -53,near 803,Crooked Anvil,803,blind,Terrain at 502,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+214,Crooked Anvil,992 85 -2697,-3 0 0,near 803,Sleepy Badger,803,blind,Slab<stack<Props<Cover at 120,0/9,detour 12,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+215,Stubborn Ferret,232 152 1672,6 0 -60,near 3743,Sleepy Badger,3743,blind,Beam<pylon<Props<Cover at 2047,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+215,Sleepy Badger,638 144 -2049,28 -30 -53,near 729,Crooked Anvil,729,blind,Terrain at 441,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+215,Crooked Anvil,983 104 -2691,-6 13 8,near 729,Sleepy Badger,729,blind,Slab<stack<Props<Cover at 107,0/9,detour 12,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+216,Stubborn Ferret,239 152 1612,6 0 -60,near 3738,Sleepy Badger,3738,blind,Slab<stack<Props<Cover at 1723,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+216,Sleepy Badger,666 140 -2102,27 0 -52,near 663,Crooked Anvil,663,blind,Terrain at 388,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+216,Crooked Anvil,980 110 -2687,-1 0 0,near 663,Sleepy Badger,663,blind,Slab<stack<Props<Cover at 103,0/9,detour 12,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+217,Stubborn Ferret,246 163 1553,6 20 -56,near 3735,Sleepy Badger,3735,blind,Slab<stack<Props<Cover at 1645,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+217,Sleepy Badger,694 131 -2156,25 -1 -55,near 609,Crooked Anvil,609,blind,Terrain at 315,1/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+217,Crooked Anvil,943 78 -2710,-40 -29 -42,near 609,Sleepy Badger,609,blind,Beam<Berm<Cover<Arena at 79,0/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+218,Stubborn Ferret,253 181 1497,6 16 -55,near 3738,Sleepy Badger,3738,blind,Slab<stack<Props<Cover at 1588,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+218,Sleepy Badger,717 131 -2212,21 -1 -57,near 576,Crooked Anvil,576,blind,Terrain at 313,3/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+218,Crooked Anvil,913 63 -2750,-53 -1 -29,near 576,Sleepy Badger,576,blind,Beam<Berm<Cover<Arena at 141,3/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+219,Stubborn Ferret,260 184 1440,7 0 -59,near 3741,Sleepy Badger,3741,blind,Slab<stack<Props<Cover at 1532,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+219,Sleepy Badger,735 131 -2271,17 -1 -56,near 527,Crooked Anvil,527,sees,clear,3/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+219,Crooked Anvil,859 63 -2779,-53 -1 -29,near 527,Sleepy Badger,527,sees,clear,8/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+220,Stubborn Ferret,268 184 1380,8 0 -60,near 3674,Sleepy Badger,3674,blind,Beam<frame<Dressing<Arena at 1625,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+220,Sleepy Badger,770 131 -2260,38 -1 44,near 553,Crooked Anvil,553,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+220,Crooked Anvil,805 62 -2808,-53 0 -29,near 553,Sleepy Badger,553,sees,clear,9/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+221,Stubborn Ferret,277 189 1320,8 26 -57,near 3578,Sleepy Badger,3578,blind,Terrain at 2552,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+221,Sleepy Badger,813 131 -2218,38 -1 31,near 625,Crooked Anvil,625,blind,Chunk<stack<Props<Cover at 556,2/6,hunts,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+221,Crooked Anvil,751 62 -2837,-53 -1 -29,near 625,Sleepy Badger,625,blind,Chunk<stack<Props<Cover at 52,0/9,detour out 24,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+222,Stubborn Ferret,285 198 1263,8 0 -58,near 3552,Sleepy Badger,3552,blind,Terrain at 2504,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+222,Sleepy Badger,811 131 -2249,-11 -1 -60,near 630,Crooked Anvil,630,blind,Chunk<stack<Props<Cover at 424,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+222,Crooked Anvil,698 62 -2866,-53 -1 -29,near 630,Sleepy Badger,630,blind,Chunk<stack<Props<Cover at 172,0/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+223,Stubborn Ferret,294 198 1203,8 0 -60,near 3542,Sleepy Badger,3542,blind,Beam<frame<Dressing<Arena at 1448,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+223,Sleepy Badger,794 131 -2303,-31 -1 -19,near 614,Crooked Anvil,614,sees,clear,5/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+223,Crooked Anvil,644 62 -2894,-53 0 -29,near 614,Sleepy Badger,614,sees,clear,7/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+224,Stubborn Ferret,302 195 1143,8 -23 -60,near 3441,Sleepy Badger,3441,blind,Beam<frame<Dressing<Arena at 1386,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+224,Sleepy Badger,764 131 -2267,-30 -1 51,near 681,Crooked Anvil,681,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+224,Crooked Anvil,590 62 -2923,-53 -1 -29,near 681,Sleepy Badger,681,sees,clear,7/9,detour out 24,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+225,Stubborn Ferret,310 171 1082,7 -26 -60,near 3384,Sleepy Badger,3384,blind,Slab<stack<Props<Cover at 1175,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+225,Sleepy Badger,745 131 -2274,-18 -1 -58,near 712,Crooked Anvil,712,blind,Slab<stack<Props<Cover at 462,3/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+225,Crooked Anvil,536 62 -2952,-53 0 -29,near 712,Sleepy Badger,712,blind,Slab<stack<Props<Cover at 226,3/9,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+226,Stubborn Ferret,318 153 1022,8 0 -60,near 3339,Sleepy Badger,3339,blind,Beam<frame<Dressing<Arena at 1263,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+226,Sleepy Badger,769 131 -2287,54 -1 22,near 753,Crooked Anvil,753,sees,clear,5/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+226,Crooked Anvil,483 62 -2981,-55 0 -27,near 753,Sleepy Badger,753,sees,clear,7/9,fights,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.30
+227,Stubborn Ferret,327 153 961,9 0 -60,near 3278,Sleepy Badger,3278,blind,Slab<stack<Props<Cover at 1247,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+227,Sleepy Badger,825 131 -2279,52 -1 -29,near 819,Crooked Anvil,819,sees,clear,5/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+227,Crooked Anvil,427 62 -2993,-53 0 22,near 819,Sleepy Badger,819,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+228,Stubborn Ferret,337 153 901,9 0 -60,near 3253,Sleepy Badger,3253,blind,Slab<stack<Props<Cover at 1183,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+228,Sleepy Badger,870 168 -2308,40 21 -31,near 824,Crooked Anvil,824,sees,clear,4/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+228,Crooked Anvil,376 62 -2960,-49 0 35,near 824,Sleepy Badger,824,sees,clear,7/9,fights,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+229,Stubborn Ferret,347 153 841,9 0 -60,near 3230,Sleepy Badger,3230,blind,Slab<stack<Props<Cover at 1126,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+229,Sleepy Badger,873 190 -2346,-35 -1 -38,near 779,Crooked Anvil,779,blind,Slab<stack<Props<Cover at 552,2/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+229,Crooked Anvil,357 62 -2916,27 -1 44,near 779,Sleepy Badger,779,blind,Chunk<stack<Props<Cover at 85,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+230,Stubborn Ferret,356 152 781,9 -4 -60,near 3205,Sleepy Badger,3205,blind,Terrain at 2069,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+230,Sleepy Badger,835 187 -2388,-40 -2 -44,near 663,Crooked Anvil,663,blind,Slab<stack<Props<Cover at 496,1/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+230,Crooked Anvil,397 64 -2871,39 2 44,near 663,Sleepy Badger,663,blind,Chunk<stack<Props<Cover at 25,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+231,Stubborn Ferret,365 134 720,8 -22 -60,near 3183,Sleepy Badger,3183,blind,Beam<frame<Dressing<Arena at 959,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+231,Sleepy Badger,794 172 -2433,-41 -33 -45,near 590,Crooked Anvil,590,blind,Slab<stack<Props<Cover at 433,1/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+231,Crooked Anvil,403 65 -2864,-1 0 -1,near 590,Sleepy Badger,590,blind,Chunk<stack<Props<Cover at 15,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+232,Stubborn Ferret,373 119 660,7 -41 -60,near 3161,Sleepy Badger,3161,blind,Terrain at 847,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+232,Sleepy Badger,753 122 -2479,-41 -67 -45,near 526,Crooked Anvil,526,blind,Girder<frame<Dressing<Arena at 252,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+232,Crooked Anvil,400 65 -2865,-36 0 -25,near 526,Sleepy Badger,526,blind,Chunk<stack<Props<Cover at 18,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+233,Stubborn Ferret,380 45 599,6 -155 -60,near 3141,Sleepy Badger,3141,blind,Terrain at 428,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+233,Sleepy Badger,712 110 -2524,-40 -5 -46,near 505,Crooked Anvil,505,blind,Chunk<stack<Props<Cover at 311,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+233,Crooked Anvil,384 63 -2905,27 -1 -41,near 505,Sleepy Badger,505,blind,Chunk<stack<Props<Cover at 64,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+234,Stubborn Ferret,386 0 539,6 -5 -60,near 3077,Sleepy Badger,3077,blind,Terrain at 304,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+234,Sleepy Badger,694 113 -2521,-13 16 55,near 503,Crooked Anvil,503,sees,clear,5/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+234,Crooked Anvil,428 63 -2946,44 -1 -41,near 503,Sleepy Badger,503,sees,clear,7/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+235,Stubborn Ferret,392 -11 478,5 -1 -60,near 2971,Sleepy Badger,2971,blind,Terrain at 230,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+235,Sleepy Badger,684 122 -2476,7 0 18,near 567,Crooked Anvil,567,sees,clear,6/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+235,Crooked Anvil,463 63 -2995,21 -1 -56,near 567,Sleepy Badger,567,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.30
+236,Stubborn Ferret,398 -11 417,5 -1 -60,near 2870,Sleepy Badger,2870,blind,Terrain at 167,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+236,Sleepy Badger,675 126 -2436,-27 1 50,near 644,Crooked Anvil,644,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.99
+236,Crooked Anvil,488 63 -3050,27 -1 -53,near 644,Sleepy Badger,644,sees,clear,6/9,fights,spot -,1/1/0,shots 1,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.30
+237,Stubborn Ferret,404 -11 357,5 -1 -60,near 2780,Sleepy Badger,2780,blind,Terrain at 103,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+237,Sleepy Badger,654 126 -2410,-13 0 -33,near 693,Crooked Anvil,693,blind,Slab<wall<Dressing<Arena at 42,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+237,Crooked Anvil,509 63 -3085,12 -1 5,near 693,Sleepy Badger,693,blind,Slab<wall<Dressing<Arena at 628,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+238,Stubborn Ferret,408 33 306,3 59 -42,near 2733,Sleepy Badger,2733,blind,Terrain at 98,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+238,Sleepy Badger,643 124 -2416,-12 1 1,near 638,Crooked Anvil,638,blind,Slab<wall<Dressing<Arena at 34,0/6,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+238,Crooked Anvil,521 63 -3040,11 -1 58,near 638,Sleepy Badger,638,blind,Slab<wall<Dressing<Arena at 577,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+239,Stubborn Ferret,412 94 264,3 59 -42,near 2689,Sleepy Badger,2689,blind,Terrain at 151,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+239,Sleepy Badger,639 125 -2416,0 0 0,near 578,Crooked Anvil,578,blind,Slab<wall<Dressing<Arena at 36,0/6,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.99
+239,Crooked Anvil,533 63 -2981,11 -1 58,near 578,Sleepy Badger,578,blind,Slab<wall<Dressing<Arena at 514,3/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30
+240,Stubborn Ferret,416 138 220,3 35 -43,near 2645,Sleepy Badger,2645,blind,Slab<stack<Props<Cover at 310,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+240,Sleepy Badger,639 125 -2416,0 0 0,near 517,Crooked Anvil,517,blind,Slab<wall<Dressing<Arena at 36,0/6,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.99
+240,Crooked Anvil,544 63 -2921,11 -1 58,near 517,Sleepy Badger,517,blind,Slab<wall<Dressing<Arena at 453,3/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 1,speed 60,fly 0,up,up 1,dir 1,0.30

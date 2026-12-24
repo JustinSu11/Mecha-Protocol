@@ -1,0 +1,337 @@
+61,Salty Badger,1425 126 1941,-34 -21 19,near 405,Quiet Walrus,405,sees,clear,10/14,fights,spot -,1/1/7,shots 1,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.22
+61,Stubborn Ferret,1356 269 714,1 11 -8,near 849,Quiet Walrus,849,blind,Chunk<stack<Props<Cover at 41,0/14,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+61,Greasy Pigeon,888 159 -2019,5 -12 -41,near 148,Sleepy Badger,148,blind,Armor<wall<Dressing<Arena at 57,4/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.82,dir 1,0.52
+61,Grumpy Gasket,-89 144 854,-96 -7 -55,near 833,Lucky Goose,833,blind,Slab<wall<Dressing<Arena at 762,2/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.86,dir 1,1.00
+61,Lucky Goose,-512 136 1572,-18 11 5,near 424,Greasy Anvil,424,sees,clear,10/10,fights,spot -,1/1/6,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.94,dir 1,0.73
+61,Sleepy Badger,873 223 -1887,6 -37 58,near 148,Greasy Pigeon,148,blind,Armor<wall<Dressing<Arena at 79,5/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,1.00
+61,Greasy Anvil,-537 161 1995,14 33 41,near 424,Lucky Goose,424,sees,clear,13/13,fights,spot -,1/1/6,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.80
+61,Greasy Bucket,-1524 137 -1659,2 -1 -34,near 1897,Crooked Anvil,1897,blind,Terrain at 391,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 0.99,0.88
+61,Quiet Walrus,1355 89 1543,-47 -1 25,near 405,Salty Badger,405,sees,clear,1/3,fights,spot -,1/1/7,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.82
+61,Scrappy Goose,-1188 152 700,29 -61 -27,near 211,Rusty Otter,211,sees,clear,8/10,fights,spot -,1/1/0,shots 16,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 1,dir 1,0.66
+61,Crooked Anvil,199 121 -2454,-1 -1 0,near 815,Greasy Pigeon,815,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+61,Rusty Otter,-1317 104 861,-55 -54 6,near 211,Scrappy Goose,211,sees,clear,7/11,fights,spot -,1/1/0,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.97
+62,Salty Badger,1392 123 1990,-30 0 51,near 443,Quiet Walrus,443,sees,clear,14/14,fights,spot -,1/1/7,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 0.99,0.22
+62,Stubborn Ferret,1314 237 713,-53 -131 -1,near 863,Quiet Walrus,863,blind,Terrain at 297,0/14,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+62,Greasy Pigeon,860 145 -2083,-23 0 -37,near 239,Sleepy Badger,239,blind,Armor<wall<Dressing<Arena at 106,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.81,dir 1,0.52
+62,Grumpy Gasket,-194 67 821,-89 45 -13,near 880,Lucky Goose,880,blind,Chunk<stack<Props<Cover at 119,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+62,Lucky Goose,-521 152 1634,-50 36 81,near 398,Greasy Anvil,398,sees,clear,10/10,fights,spot -,1/1/6,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.94,dir 1,0.72
+62,Sleepy Badger,863 195 -1849,-60 -1 -6,near 239,Greasy Pigeon,239,blind,Slab<wall<Dressing<Arena at 88,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+62,Greasy Anvil,-513 180 2031,23 53 28,near 398,Lucky Goose,398,sees,clear,13/13,fights,spot -,1/1/6,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.77
+62,Greasy Bucket,-1573 137 -1644,-70 1 31,near 1943,Crooked Anvil,1943,blind,Terrain at 450,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 0.99,0.88
+62,Quiet Walrus,1274 93 1564,-92 0 25,near 443,Salty Badger,443,sees,clear,3/3,fights,spot -,1/1/7,shots 8,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.81
+62,Scrappy Goose,-1166 73 656,8 -93 -63,near 292,Rusty Otter,292,sees,clear,9/10,fights,spot -,1/1/0,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 1,dir 1,0.65
+62,Crooked Anvil,191 121 -2460,-17 -1 -35,near 767,Greasy Pigeon,767,sees,clear,12/12,fights,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+62,Rusty Otter,-1372 85 863,-55 1 0,near 292,Scrappy Goose,292,sees,clear,9/11,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.94
+63,Salty Badger,1365 125 2044,-35 7 43,near 485,Quiet Walrus,485,sees,clear,14/14,fights,spot -,1/1/7,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.21
+63,Stubborn Ferret,1294 167 702,18 -34 -1,near 902,Quiet Walrus,902,blind,Armor<wall<Dressing<Arena at 46,0/14,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+63,Greasy Pigeon,888 144 -2087,75 26 4,near 250,Sleepy Badger,250,blind,Armor<wall<Dressing<Arena at 109,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.88,dir 1,0.52
+63,Grumpy Gasket,-240 89 869,-37 -2 92,near 912,Lucky Goose,912,blind,Chunk<stack<Props<Cover at 50,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+63,Lucky Goose,-575 157 1715,-30 28 58,near 319,Greasy Anvil,319,sees,clear,10/10,fights,spot -,1/1/6,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.72
+63,Sleepy Badger,802 178 -1855,-60 -7 -6,near 250,Greasy Pigeon,250,blind,Slab<wall<Dressing<Arena at 62,0/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+63,Greasy Anvil,-522 162 2030,-11 -61 -2,near 319,Lucky Goose,319,sees,clear,13/13,fights,spot -,1/1/6,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.73
+63,Greasy Bucket,-1610 137 -1645,18 -1 -48,near 1990,Crooked Anvil,1990,blind,Terrain at 533,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+63,Quiet Walrus,1182 93 1595,-89 0 35,near 485,Salty Badger,485,sees,clear,3/3,fights,spot -,1/1/7,shots 9,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.81
+63,Scrappy Goose,-1157 -11 580,8 -1 -109,near 403,Rusty Otter,403,sees,clear,10/10,fights,spot -,1/1/0,shots 16,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 1,dir 1,0.65
+63,Crooked Anvil,180 121 -2515,20 -1 -52,near 827,Greasy Pigeon,827,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+63,Rusty Otter,-1428 83 863,-55 -1 1,near 403,Scrappy Goose,403,sees,clear,11/11,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.93
+64,Salty Badger,1310 125 2069,-54 0 26,near 487,Quiet Walrus,487,sees,clear,14/14,fights,spot -,1/1/7,shots 6,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.21
+64,Stubborn Ferret,1292 164 702,-1 -1 -1,near 955,Quiet Walrus,955,blind,Armor<wall<Dressing<Arena at 43,0/14,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+64,Greasy Pigeon,917 171 -2084,0 1 3,near 271,Sleepy Badger,271,blind,Armor<wall<Dressing<Arena at 114,1/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.89,dir 1,0.51
+64,Grumpy Gasket,-248 116 883,0 -2 0,near 897,Lucky Goose,897,blind,Chunk<stack<Props<Cover at 34,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+64,Lucky Goose,-586 164 1713,-27 59 -61,near 325,Greasy Anvil,325,sees,clear,10/10,fights,spot -,1/1/6,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.72
+64,Sleepy Badger,771 194 -1856,1 0 0,near 271,Greasy Pigeon,271,blind,Slab<wall<Dressing<Arena at 62,1/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,1.00
+64,Greasy Anvil,-522 161 2032,-1 -1 0,near 325,Lucky Goose,325,sees,clear,13/13,fights,spot -,1/1/6,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.71
+64,Greasy Bucket,-1539 150 -1691,91 7 -46,near 1952,Crooked Anvil,1952,blind,Terrain at 458,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+64,Quiet Walrus,1094 93 1634,-86 -2 41,near 487,Salty Badger,487,sees,clear,3/3,fights,spot -,1/1/7,shots 11,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.81
+64,Scrappy Goose,-1197 -21 519,-91 -16 -10,near 462,Rusty Otter,462,sees,Terrain at 329,6/10,fights,spot -,1/1/0,shots 16,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.99,dir 1,0.63
+64,Crooked Anvil,208 127 -2564,12 23 -47,near 857,Greasy Pigeon,857,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+64,Rusty Otter,-1483 83 866,-55 -1 4,near 462,Scrappy Goose,462,sees,Terrain at 113,4/11,fights,spot -,1/1/0,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.93
+65,Salty Badger,1257 126 2098,-52 0 30,near 486,Quiet Walrus,486,sees,clear,14/14,fights,spot -,1/1/7,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 1,0.18
+65,Stubborn Ferret,1293 165 702,18 24 8,near 1019,Quiet Walrus,1019,blind,Armor<wall<Dressing<Arena at 43,0/14,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+65,Greasy Pigeon,917 173 -2080,3 6 3,near 268,Sleepy Badger,268,blind,Armor<wall<Dressing<Arena at 112,2/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.89,dir 1,0.51
+65,Grumpy Gasket,-245 115 883,6 4 -3,near 835,Lucky Goose,835,blind,Chunk<stack<Props<Cover at 36,0/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+65,Lucky Goose,-628 154 1624,-15 8 -86,near 431,Greasy Anvil,431,sees,clear,9/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.72
+65,Sleepy Badger,772 194 -1856,1 -1 0,near 268,Greasy Pigeon,268,blind,Slab<wall<Dressing<Arena at 63,1/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,1.00
+65,Greasy Anvil,-516 189 2039,28 6 -16,near 431,Lucky Goose,431,sees,clear,13/13,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.69
+65,Greasy Bucket,-1440 139 -1740,98 -7 -50,near 1844,Crooked Anvil,1844,blind,Terrain at 343,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+65,Quiet Walrus,1009 102 1680,-83 11 47,near 486,Salty Badger,486,sees,clear,3/3,fights,spot -,1/1/7,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.81
+65,Scrappy Goose,-1244 -6 531,-6 17 30,near 390,Rusty Otter,390,blind,clear,8/10,hunts,spot -1320 83 360,1/1/8,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.96,dir 1,0.63
+65,Crooked Anvil,209 125 -2568,-1 -1 -1,near 861,Greasy Pigeon,861,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+65,Rusty Otter,-1491 83 821,1 -1 -55,near 390,Scrappy Goose,390,blind,clear,7/11,hunts,spot -1480 -12 440,1/1/8,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.93
+66,Salty Badger,1205 125 2131,-50 0 33,near 486,Quiet Walrus,486,sees,clear,14/14,fights,spot -,1/1/7,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 0.99,dir 1,0.16
+66,Stubborn Ferret,1342 189 717,52 15 14,near 1098,Quiet Walrus,1098,blind,Armor<wall<Dressing<Arena at 78,0/14,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+66,Greasy Pigeon,907 162 -2079,-47 -41 5,near 265,Sleepy Badger,265,blind,Armor<wall<Dressing<Arena at 108,0/9,detour 12,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.89,dir 1,0.50
+66,Grumpy Gasket,-230 115 883,21 -2 2,near 799,Lucky Goose,799,blind,Chunk<stack<Props<Cover at 38,0/13,detour 6,spot -440 145 1000,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+66,Lucky Goose,-585 144 1599,84 -2 33,near 429,Greasy Anvil,429,sees,clear,9/9,fights,spot -,1/1/0,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.72
+66,Sleepy Badger,798 189 -1838,48 -49 31,near 265,Greasy Pigeon,265,blind,Slab<wall<Dressing<Arena at 91,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,1.00
+66,Greasy Anvil,-498 156 2019,-9 2 1,near 429,Lucky Goose,429,sees,clear,13/13,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.68
+66,Greasy Bucket,-1340 137 -1791,97 3 -50,near 1732,Crooked Anvil,1732,blind,Terrain at 230,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+66,Quiet Walrus,928 113 1732,-79 2 53,near 486,Salty Badger,486,sees,clear,3/3,fights,spot -,1/1/7,shots 9,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+66,Scrappy Goose,-1257 -5 546,0 8 22,near 376,Rusty Otter,376,blind,Terrain at 260,7/10,hunts,spot -1320 84 360,1/1/8,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.84,dir 1,0.63
+66,Crooked Anvil,209 125 -2568,0 0 -1,near 853,Greasy Pigeon,853,sees,clear,12/12,fights,spot -,1/1/11,shots 3,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+66,Rusty Otter,-1488 84 829,1 -1 -27,near 376,Scrappy Goose,376,blind,Terrain at 107,3/11,hunts,spot -1480 -6 440,1/1/8,shots 2,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.91
+67,Salty Badger,1156 125 2167,-47 -13 37,near 486,Quiet Walrus,486,sees,clear,14/14,fights,spot -,1/1/7,shots 7,guns 1,movers 1,speed 60,fly 0,up,up 1,dir 1,0.15
+67,Stubborn Ferret,1351 191 720,-1 0 0,near 1181,Quiet Walrus,1181,blind,Armor<wall<Dressing<Arena at 82,0/14,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+67,Greasy Pigeon,842 135 -2037,-23 -2 -28,near 235,Sleepy Badger,235,blind,Armor<wall<Dressing<Arena at 50,0/9,detour 12,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.86,dir 1,0.50
+67,Grumpy Gasket,-183 88 865,27 2 -17,near 863,Lucky Goose,863,blind,Chunk<stack<Props<Cover at 95,0/13,detour 6,spot -440 151 1000,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+67,Lucky Goose,-504 154 1663,73 15 71,near 352,Greasy Anvil,352,sees,clear,9/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.72
+67,Sleepy Badger,849 177 -1805,50 -1 32,near 235,Greasy Pigeon,235,blind,Slab<wall<Dressing<Arena at 119,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+67,Greasy Anvil,-490 156 2015,6 0 -2,near 352,Lucky Goose,352,sees,clear,13/13,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.65
+67,Greasy Bucket,-1245 154 -1839,92 6 -48,near 1590,Crooked Anvil,1590,blind,Terrain at 136,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.88
+67,Quiet Walrus,850 142 1789,-74 1 59,near 486,Salty Badger,486,sees,clear,3/3,fights,spot -,1/1/7,shots 12,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+67,Scrappy Goose,-1260 -3 549,2 -4 -4,near 377,Rusty Otter,377,sees,clear,7/10,fights,spot -,1/1/8,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.83,dir 1,0.63
+67,Crooked Anvil,176 132 -2551,-35 -70 49,near 841,Greasy Pigeon,841,sees,clear,12/12,detour 6,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+67,Rusty Otter,-1520 83 809,-11 0 -36,near 377,Scrappy Goose,377,sees,clear,4/11,fights,spot -,1/1/8,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.90
+68,Stubborn Ferret,1351 191 720,-1 0 0,near 1252,Quiet Walrus,1252,blind,Chunk<stack<Props<Cover at 520,0/14,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+68,Greasy Pigeon,831 123 -2073,-39 -26 -61,near 313,Sleepy Badger,313,blind,Armor<wall<Dressing<Arena at 96,0/9,detour 12,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.93,dir 1,0.50
+68,Grumpy Gasket,-217 75 821,-92 -6 -50,near 907,Lucky Goose,907,blind,Slab<stack<Props<Cover at 99,0/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+68,Lucky Goose,-479 156 1686,-10 -6 -36,near 339,Greasy Anvil,339,sees,clear,9/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.72
+68,Sleepy Badger,900 177 -1772,50 -1 32,near 313,Greasy Pigeon,313,blind,Slab<wall<Dressing<Arena at 156,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+68,Greasy Anvil,-498 171 2024,1 -5 -2,near 339,Lucky Goose,339,sees,clear,13/13,fights,spot -,1/1/0,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.9,dir 1,0.62
+68,Greasy Bucket,-1156 176 -1884,29 59 -24,near 1437,Crooked Anvil,1437,blind,Terrain at 57,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.94,dir 1,0.88
+68,Quiet Walrus,798 141 1843,18 -54 32,near 1252,Stubborn Ferret,1252,blind,Slab<stack<Props<Cover at 271,0/9,hunts,spot -,1/1/0,shots 4,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+68,Scrappy Goose,-1257 -5 544,3 11 0,near 386,Rusty Otter,386,blind,Terrain at 256,6/10,hunts,spot -1400 84 440,1/1/7,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.84,dir 1,0.63
+68,Crooked Anvil,141 121 -2501,-35 -1 49,near 812,Greasy Pigeon,812,sees,clear,12/12,detour 6,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+68,Rusty Otter,-1517 84 815,5 0 -53,near 386,Scrappy Goose,386,blind,Terrain at 108,3/11,hunts,spot -1480 -5 440,1/1/7,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.88
+69,Stubborn Ferret,1314 176 692,-5 -44 -54,near 1250,Quiet Walrus,1250,blind,Armor<wall<Dressing<Arena at 88,0/14,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+69,Greasy Pigeon,758 108 -2127,-81 0 -52,near 438,Sleepy Badger,438,blind,Armor<wall<Dressing<Arena at 142,0/9,detour 12,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.50
+69,Grumpy Gasket,-312 83 773,-90 18 -46,near 847,Lucky Goose,847,blind,Chunk<stack<Props<Cover at 87,3/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+69,Lucky Goose,-444 138 1608,54 -31 -66,near 420,Greasy Anvil,420,sees,clear,8/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.94,dir 1,0.72
+69,Sleepy Badger,951 176 -1738,50 -1 32,near 438,Greasy Pigeon,438,blind,Armor<wall<Dressing<Arena at 177,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+69,Greasy Anvil,-497 171 2024,4 1 -1,near 420,Lucky Goose,420,sees,clear,13/13,fights,spot -,1/1/0,shots 7,guns 2,movers 2,speed 45,fly 0,up,up 0.9,dir 1,0.59
+69,Greasy Bucket,-1139 198 -1916,62 59 -38,near 1356,Crooked Anvil,1356,blind,Terrain at 63,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.83,dir 1,0.88
+69,Quiet Walrus,833 118 1844,36 0 -36,near 1250,Stubborn Ferret,1250,blind,Pipe<pipes<Dressing<Arena at 535,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+69,Scrappy Goose,-1256 -3 548,9 -60 8,near 382,Rusty Otter,382,sees,clear,7/10,detour 6,spot -,1/1/7,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.83,dir 1,0.56
+69,Crooked Anvil,104 121 -2453,-56 -1 27,near 730,Greasy Pigeon,730,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+69,Rusty Otter,-1542 83 787,-5 -1 -45,near 382,Scrappy Goose,382,sees,clear,4/11,fights,spot -,1/1/7,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.88
+70,Stubborn Ferret,1306 165 653,-54 -21 -27,near 1202,Quiet Walrus,1202,blind,Armor<wall<Dressing<Arena at 93,0/14,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+70,Greasy Pigeon,676 106 -2179,-81 1 -52,near 579,Sleepy Badger,579,blind,Slab<wall<Dressing<Arena at 283,0/9,detour 12,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.50
+70,Grumpy Gasket,-407 88 728,-108 9 -24,near 873,Lucky Goose,875,sees,clear,13/13,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+70,Lucky Goose,-435 135 1602,11 21 52,near 433,Greasy Anvil,433,sees,clear,8/9,fights,spot -,1/1/0,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.87,dir 1,0.71
+70,Sleepy Badger,1001 179 -1705,49 0 32,near 579,Greasy Pigeon,579,blind,Slab<wall<Dressing<Arena at 267,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+70,Greasy Anvil,-505 170 2028,-20 -16 39,near 433,Lucky Goose,433,sees,clear,12/13,detour 6,spot -,1/1/0,shots 6,guns 2,movers 2,speed 45,fly 0,up,up 0.89,dir 1,0.59
+70,Greasy Bucket,-1074 243 -1947,58 51 -28,near 1227,Crooked Anvil,1227,blind,clear,6/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.89,dir 1,0.88
+70,Quiet Walrus,870 125 1772,34 2 -89,near 1202,Stubborn Ferret,1202,blind,Pipe<pipes<Dressing<Arena at 455,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+70,Scrappy Goose,-1257 -3 548,11 -60 15,near 374,Rusty Otter,374,blind,Terrain at 265,5/10,detour 6,spot -1400 84 440,1/1/7,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.83,dir 1,0.56
+70,Crooked Anvil,47 118 -2432,-55 -1 22,near 677,Greasy Pigeon,677,sees,clear,12/12,fights,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+70,Rusty Otter,-1559 84 752,13 1 -54,near 374,Scrappy Goose,374,blind,Terrain at 101,3/11,hunts,spot -1480 -3 440,1/1/7,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.86
+71,Stubborn Ferret,1252 144 627,-54 8 -26,near 1111,Quiet Walrus,1111,blind,Armor<wall<Dressing<Arena at 57,0/14,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+71,Greasy Pigeon,589 105 -2222,-96 7 -9,near 623,Sleepy Badger,707,blind,Slab<wall<Dressing<Arena at 367,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 1,dir 1,0.50
+71,Grumpy Gasket,-485 106 765,-25 16 94,near 812,Lucky Goose,923,sees,clear,13/13,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.89,dir 1,1.00
+71,Lucky Goose,-399 157 1683,41 -8 92,near 391,Greasy Anvil,391,sees,clear,7/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.70
+71,Sleepy Badger,1041 179 -1683,-5 0 -22,near 707,Greasy Pigeon,707,blind,Slab<wall<Dressing<Arena at 310,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+71,Greasy Anvil,-524 176 2054,-14 -4 15,near 391,Lucky Goose,391,sees,clear,8/13,detour 6,spot -,1/1/0,shots 5,guns 2,movers 2,speed 45,fly 0,up,up 0.95,dir 1,0.57
+71,Greasy Bucket,-1010 279 -1977,70 33 -32,near 1102,Crooked Anvil,1102,sees,Header<Backflow<Slot02<Layout at 934,5/9,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.91,dir 1,0.88
+71,Quiet Walrus,903 155 1682,30 13 -91,near 1111,Stubborn Ferret,1111,blind,Armor<wall<Dressing<Arena at 1007,2/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+71,Scrappy Goose,-1262 -4 552,-5 -2 4,near 344,Rusty Otter,344,blind,Terrain at 246,6/10,detour 12,spot -1400 83 440,1/1/6,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.81,dir 1,0.45
+71,Crooked Anvil,-7 120 -2406,-51 26 26,near 623,Greasy Pigeon,623,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+71,Rusty Otter,-1552 82 716,13 -16 -54,near 344,Scrappy Goose,344,blind,Terrain at 86,3/11,hunts,spot -1480 -4 440,1/1/6,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.86
+72,Stubborn Ferret,1220 166 592,-48 18 -23,near 1084,Quiet Walrus,1084,sees,clear,10/14,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+72,Greasy Pigeon,533 112 -2180,-7 -2 89,near 622,Sleepy Badger,657,blind,Slab<wall<Dressing<Arena at 364,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.95,dir 1,0.50
+72,Grumpy Gasket,-523 93 862,-45 -5 100,near 807,Lucky Goose,938,sees,clear,13/13,fights,spot -520 148 920,1/1/16,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+72,Lucky Goose,-386 155 1789,-40 20 98,near 320,Greasy Anvil,320,blind,Chunk<stack<Props<Cover at 73,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.89,dir 1,0.70
+72,Sleepy Badger,1004 179 -1726,-43 0 -43,near 657,Greasy Pigeon,657,blind,Slab<wall<Dressing<Arena at 261,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+72,Greasy Anvil,-551 169 2063,-43 29 -8,near 320,Lucky Goose,320,blind,Slab<stack<Props<Cover at 209,0/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.99,dir 1,0.57
+72,Greasy Bucket,-923 247 -2017,100 -2 -43,near 946,Crooked Anvil,946,sees,clear,8/9,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+72,Quiet Walrus,931 146 1637,25 -41 -5,near 1084,Stubborn Ferret,1084,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+72,Scrappy Goose,-1262 -5 553,-1 0 0,near 328,Rusty Otter,328,blind,Terrain at 180,6/10,detour 12,spot -1400 81 440,1/1/6,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.82,dir 1,0.45
+72,Crooked Anvil,-55 146 -2381,-47 18 23,near 622,Greasy Pigeon,622,sees,clear,12/12,fights,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+72,Rusty Otter,-1556 81 673,16 -1 -53,near 328,Scrappy Goose,328,blind,Terrain at 115,2/11,hunts,spot -1480 -5 440,1/1/6,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.86
+73,Stubborn Ferret,1171 178 567,-51 6 -25,near 1054,Quiet Walrus,1054,blind,Pipe<pipes<Dressing<Arena at 727,1/14,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+73,Greasy Pigeon,574 113 -2107,69 -3 63,near 517,Sleepy Badger,517,blind,Armor<wall<Dressing<Arena at 271,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.50
+73,Grumpy Gasket,-525 95 973,14 1 107,near 817,Lucky Goose,857,sees,clear,12/13,fights,spot -520 157 1000,1/1/16,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,1.00
+73,Lucky Goose,-399 155 1819,-6 -8 -2,near 298,Greasy Anvil,298,blind,Slab<stack<Props<Cover at 46,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.96,dir 1,0.70
+73,Sleepy Badger,959 176 -1767,-45 0 -40,near 517,Greasy Pigeon,517,blind,Slab<wall<Dressing<Arena at 204,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+73,Greasy Anvil,-574 184 2059,-8 59 -8,near 298,Lucky Goose,298,blind,Slab<stack<Props<Cover at 218,1/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.96,dir 1,0.57
+73,Greasy Bucket,-820 189 -2060,101 -149 -43,near 776,Crooked Anvil,776,sees,clear,8/9,fights,spot -760 163 -2040,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+73,Quiet Walrus,954 125 1598,19 0 -77,near 1054,Stubborn Ferret,1054,blind,Pipe<pipes<Dressing<Arena at 273,2/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.80
+73,Scrappy Goose,-1235 -3 580,73 5 71,near 351,Rusty Otter,351,sees,clear,7/10,detour out 24,spot -,1/1/6,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.83,dir 1,0.44
+73,Crooked Anvil,-103 167 -2358,-48 9 22,near 724,Greasy Pigeon,724,sees,clear,12/12,fights,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,1.00
+73,Rusty Otter,-1565 81 667,-28 -1 47,near 351,Scrappy Goose,351,sees,clear,7/11,fights,spot -,1/1/6,shots 4,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.86
+74,Stubborn Ferret,1147 175 560,37 1 10,near 961,Quiet Walrus,961,sees,clear,6/14,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.83
+74,Greasy Pigeon,644 118 -2045,68 -1 59,near 375,Sleepy Badger,375,blind,Armor<wall<Dressing<Arena at 178,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.99,dir 1,0.50
+74,Grumpy Gasket,-480 95 1067,97 9 48,near 758,Lucky Goose,758,sees,clear,13/13,fights,spot -440 153 1000,1/1/16,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,1.00
+74,Lucky Goose,-401 153 1818,0 -1 0,near 291,Greasy Anvil,291,blind,Chunk<stack<Props<Cover at 39,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.70
+74,Sleepy Badger,922 176 -1799,10 0 7,near 375,Greasy Pigeon,375,blind,Slab<wall<Dressing<Arena at 156,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+74,Greasy Anvil,-573 185 2052,0 -1 -9,near 291,Lucky Goose,291,blind,Slab<stack<Props<Cover at 211,2/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.85,dir 1,0.57
+74,Greasy Bucket,-723 99 -2084,94 2 23,near 658,Crooked Anvil,658,sees,clear,8/9,fights,spot -200 170 -1880,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+74,Quiet Walrus,972 136 1505,17 -7 -94,near 961,Stubborn Ferret,961,sees,clear,6/9,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.73
+74,Scrappy Goose,-1147 -11 601,63 3 -27,near 457,Rusty Otter,457,blind,Terrain at 338,6/10,detour out 24,spot -1400 82 440,1/1/6,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.99,dir 1,0.43
+74,Crooked Anvil,-124 170 -2347,0 0 0,near 658,Greasy Pigeon,826,sees,clear,12/12,fights,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+74,Rusty Otter,-1583 82 703,20 0 -21,near 457,Scrappy Goose,457,blind,Terrain at 106,0/11,hunts,spot -1480 -1 440,1/1/6,shots 4,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+75,Stubborn Ferret,1142 171 600,-59 21 8,near 824,Quiet Walrus,824,sees,clear,12/14,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.82
+75,Greasy Pigeon,705 149 -1994,58 -14 49,near 295,Sleepy Badger,295,blind,Armor<wall<Dressing<Arena at 98,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.94,dir 1,0.50
+75,Grumpy Gasket,-370 91 1076,109 -16 6,near 745,Lucky Goose,745,sees,clear,13/13,fights,spot -360 152 1160,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,1.00
+75,Lucky Goose,-400 152 1818,1 -1 -1,near 294,Greasy Anvil,294,blind,Chunk<stack<Props<Cover at 39,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 0,0.70
+75,Sleepy Badger,924 176 -1797,-1 -1 -1,near 295,Greasy Pigeon,295,blind,Slab<wall<Dressing<Arena at 158,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+75,Greasy Anvil,-582 187 2048,-10 -5 10,near 294,Lucky Goose,294,blind,Slab<stack<Props<Cover at 212,2/13,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.84,dir 1,0.57
+75,Greasy Bucket,-621 100 -2043,102 -1 39,near 587,Crooked Anvil,587,sees,clear,7/9,fights,spot -200 170 -1880,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+75,Quiet Walrus,991 151 1410,17 22 -94,near 824,Stubborn Ferret,824,sees,clear,9/9,fights,spot -,1/1/0,shots 3,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.73
+75,Scrappy Goose,-1114 -14 614,29 -5 53,near 492,Rusty Otter,492,sees,clear,7/10,detour out 24,spot -,1/1/6,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.99,dir 1,0.42
+75,Crooked Anvil,-123 170 -2347,0 -1 0,near 587,Greasy Pigeon,900,sees,clear,12/12,fights,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+75,Rusty Otter,-1594 81 669,-7 0 -55,near 492,Scrappy Goose,492,sees,clear,8/11,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+76,Stubborn Ferret,1097 181 571,-34 38 -44,near 749,Quiet Walrus,749,sees,clear,14/14,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 0.99,0.80
+76,Greasy Pigeon,757 164 -1960,18 -3 -11,near 233,Sleepy Badger,233,blind,Slab<wall<Dressing<Arena at 45,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+76,Grumpy Gasket,-292 97 1135,23 13 107,near 694,Lucky Goose,694,sees,clear,13/13,fights,spot -360 152 1160,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,1.00
+76,Lucky Goose,-400 152 1818,0 0 -1,near 297,Greasy Anvil,297,blind,Chunk<stack<Props<Cover at 39,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 0,0.70
+76,Sleepy Badger,924 176 -1797,0 -1 0,near 233,Greasy Pigeon,233,blind,Slab<wall<Dressing<Arena at 156,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+76,Greasy Anvil,-583 187 2049,-1 0 -1,near 297,Lucky Goose,297,blind,Slab<stack<Props<Cover at 214,2/13,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.83,dir 1,0.57
+76,Greasy Bucket,-516 95 -2003,102 -4 39,near 529,Crooked Anvil,529,sees,clear,8/9,fights,spot -200 170 -1880,1/1/11,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+76,Quiet Walrus,1005 179 1315,11 -1 -95,near 749,Stubborn Ferret,749,sees,clear,9/9,fights,spot -,1/1/0,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.65
+76,Scrappy Goose,-1109 -2 615,18 -61 -51,near 493,Rusty Otter,493,sees,clear,10/10,detour out 24,spot -,1/1/6,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 1,dir 1,0.41
+76,Crooked Anvil,-138 168 -2366,-35 -8 -49,near 529,Greasy Bucket,529,sees,clear,13/13,detour 6,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+76,Rusty Otter,-1596 80 613,0 2 -55,near 493,Scrappy Goose,493,sees,clear,8/11,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+77,Stubborn Ferret,1088 189 530,-36 -13 -45,near 692,Quiet Walrus,692,sees,clear,13/13,fights,spot -,1/1/0,shots 2,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.80
+77,Greasy Pigeon,777 163 -1967,19 0 -10,near 225,Sleepy Badger,225,blind,Slab<wall<Dressing<Arena at 41,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.82,dir 1,0.50
+77,Grumpy Gasket,-293 96 1244,2 -18 109,near 587,Lucky Goose,587,sees,clear,13/13,fights,spot -280 152 1640,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+77,Lucky Goose,-400 152 1818,0 0 0,near 291,Greasy Anvil,291,blind,Chunk<stack<Props<Cover at 36,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 0,0.70
+77,Sleepy Badger,924 176 -1797,0 0 0,near 225,Greasy Pigeon,225,blind,Slab<wall<Dressing<Arena at 152,0/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+77,Greasy Anvil,-558 183 2061,42 0 14,near 291,Lucky Goose,291,blind,Slab<stack<Props<Cover at 213,0/13,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.83,dir 1,0.57
+77,Greasy Bucket,-412 93 -1964,107 -3 23,near 513,Crooked Anvil,513,sees,clear,9/9,fights,spot -120 150 -1960,1/1/11,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+77,Quiet Walrus,1016 170 1219,5 -43 -89,near 692,Stubborn Ferret,692,sees,clear,9/9,fights,spot -,1/1/0,shots 10,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+77,Scrappy Goose,-1094 -24 567,-24 5 -11,near 513,Rusty Otter,513,sees,clear,5/10,detour out 24,spot -,1/1/0,shots 8,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.32
+77,Crooked Anvil,-173 146 -2416,-35 -19 -49,near 513,Greasy Bucket,513,sees,clear,13/13,detour 6,spot -,1/1/11,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+77,Rusty Otter,-1596 85 557,0 4 -55,near 513,Scrappy Goose,513,sees,clear,2/8,fights,spot -,1/1/0,shots 2,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+78,Stubborn Ferret,1059 165 494,-5 -1 6,near 654,Quiet Walrus,654,blind,Pipe<chimney<Props<Cover at 45,0/13,hunts,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+78,Greasy Pigeon,794 163 -1975,2 -1 -1,near 220,Sleepy Badger,220,blind,Slab<wall<Dressing<Arena at 40,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.82,dir 1,0.50
+78,Grumpy Gasket,-290 94 1355,1 -6 109,near 481,Lucky Goose,481,sees,clear,13/13,fights,spot -,1/1/14,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+78,Lucky Goose,-400 165 1818,0 10 0,near 293,Greasy Anvil,293,blind,Slab<stack<Props<Cover at 44,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 0,0.70
+78,Sleepy Badger,924 176 -1797,0 0 0,near 220,Greasy Pigeon,220,blind,Slab<wall<Dressing<Arena at 150,1/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+78,Greasy Anvil,-526 209 2079,17 -10 41,near 293,Lucky Goose,293,blind,Slab<stack<Props<Cover at 153,0/13,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 0.94,dir 1,0.57
+78,Greasy Bucket,-300 95 -1959,109 -5 -1,near 516,Crooked Anvil,516,sees,clear,9/9,fights,spot -120 155 -1960,1/1/11,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+78,Quiet Walrus,1004 131 1145,-5 -22 -79,near 654,Stubborn Ferret,654,blind,Pipe<chimney<Props<Cover at 583,3/9,hunts,spot -,1/1/0,shots 6,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+78,Scrappy Goose,-1092 -15 605,23 -19 77,near 473,Rusty Otter,473,blind,clear,8/10,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 88.21563822677658,fly 0,up,up 1,dir 1,0.32
+78,Crooked Anvil,-207 157 -2463,-31 22 -43,near 516,Greasy Bucket,516,sees,clear,13/13,detour 6,spot -,1/1/11,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+78,Rusty Otter,-1553 80 546,54 -1 6,near 473,Scrappy Goose,473,blind,clear,3/8,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+79,Stubborn Ferret,1054 165 508,-5 0 -1,near 550,Quiet Walrus,550,blind,Pipe<chimney<Props<Cover at 30,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+79,Greasy Pigeon,794 163 -1975,0 -1 -1,near 220,Sleepy Badger,220,blind,Slab<wall<Dressing<Arena at 40,0/9,waits,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 0,0.50
+79,Grumpy Gasket,-340 108 1443,-82 24 67,near 386,Lucky Goose,386,sees,clear,13/13,fights,spot -,1/1/14,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,1.00
+79,Lucky Goose,-410 172 1817,-18 12 -7,near 329,Greasy Anvil,329,blind,Slab<stack<Props<Cover at 42,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.69
+79,Sleepy Badger,924 176 -1797,0 0 0,near 220,Greasy Pigeon,220,blind,Slab<wall<Dressing<Arena at 150,1/12,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,1.00
+79,Greasy Anvil,-532 179 2123,-17 -100 41,near 329,Lucky Goose,329,blind,Slab<stack<Props<Cover at 193,1/13,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+79,Greasy Bucket,-203 101 -1988,58 1 -81,near 525,Crooked Anvil,525,blind,Vessel<Cistern<Dry Season<Slot02 at 165,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.88
+79,Quiet Walrus,1011 93 1052,7 -14 -95,near 550,Stubborn Ferret,550,blind,Pipe<chimney<Props<Cover at 491,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+79,Scrappy Goose,-1081 -13 613,35 8 -72,near 482,Rusty Otter,482,sees,Terrain at 368,6/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.22
+79,Crooked Anvil,-239 165 -2508,-34 -1 -47,near 525,Greasy Bucket,525,blind,Vessel<Cistern<Dry Season<Slot02 at 305,0/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+79,Rusty Otter,-1549 80 541,-29 -1 -48,near 482,Scrappy Goose,482,sees,Terrain at 113,0/5,fights,spot -,1/1/0,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+80,Stubborn Ferret,1052 165 508,-1 -1 -1,near 455,Quiet Walrus,455,blind,Pipe<chimney<Props<Cover at 30,0/13,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.78
+80,Greasy Pigeon,794 163 -1975,0 -1 0,near 215,Sleepy Badger,215,blind,Slab<wall<Dressing<Arena at 40,0/9,waits,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 0,0.50
+80,Grumpy Gasket,-404 105 1497,-18 6 8,near 325,Lucky Goose,325,sees,clear,13/13,fights,spot -,1/1/14,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+80,Lucky Goose,-415 171 1815,3 0 -1,near 325,Greasy Anvil,361,blind,Slab<stack<Props<Cover at 44,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.68
+80,Sleepy Badger,920 176 -1801,4 -1 4,near 215,Greasy Pigeon,215,blind,Slab<wall<Dressing<Arena at 145,1/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+80,Greasy Anvil,-565 154 2144,2 -1 1,near 361,Lucky Goose,361,blind,Slab<stack<Props<Cover at 286,4/13,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+80,Greasy Bucket,-193 117 -2090,-12 35 -102,near 475,Crooked Anvil,475,blind,Vessel<Cistern<Dry Season<Slot02 at 57,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.96,dir 1,0.88
+80,Quiet Walrus,1018 91 956,7 0 -95,near 455,Stubborn Ferret,455,blind,Pipe<chimney<Props<Cover at 394,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+80,Scrappy Goose,-1054 -36 562,-35 -1 16,near 471,Rusty Otter,471,blind,Terrain at 316,3/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.22
+80,Crooked Anvil,-271 158 -2557,-25 -16 -49,near 475,Greasy Bucket,475,blind,Vessel<Cistern<Dry Season<Slot02 at 361,0/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+80,Rusty Otter,-1510 80 532,54 -1 3,near 471,Scrappy Goose,471,blind,Terrain at 85,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+81,Stubborn Ferret,1052 165 508,0 0 0,near 360,Quiet Walrus,360,blind,Pipe<chimney<Props<Cover at 30,0/13,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.78
+81,Greasy Pigeon,794 163 -1975,0 -1 0,near 216,Sleepy Badger,216,blind,Slab<wall<Dressing<Arena at 40,0/9,waits,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 0,0.50
+81,Grumpy Gasket,-409 103 1444,-43 0 -100,near 341,Lucky Goose,341,sees,clear,13/13,fights,spot -,1/1/14,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,1.00
+81,Lucky Goose,-398 152 1782,0 0 -84,near 341,Greasy Anvil,403,blind,Chunk<stack<Props<Cover at 70,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.67
+81,Sleepy Badger,921 176 -1800,-1 -1 -1,near 216,Greasy Pigeon,216,blind,Slab<wall<Dressing<Arena at 146,1/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+81,Greasy Anvil,-528 154 2164,35 -1 27,near 403,Lucky Goose,403,blind,Slab<wall<Dressing<Arena at 86,0/13,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+81,Greasy Bucket,-205 143 -2097,-9 59 -9,near 518,Crooked Anvil,518,sees,clear,5/9,fights,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.88
+81,Quiet Walrus,1025 91 859,7 0 -95,near 360,Stubborn Ferret,360,blind,Pipe<chimney<Props<Cover at 299,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+81,Scrappy Goose,-1073 -16 623,0 -12 21,near 402,Rusty Otter,402,sees,clear,8/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.18
+81,Crooked Anvil,-299 134 -2607,-35 -13 -49,near 518,Greasy Bucket,518,sees,clear,6/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+81,Rusty Otter,-1455 80 540,43 -1 21,near 402,Scrappy Goose,402,sees,clear,0/5,fights,spot -,1/1/0,shots 1,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.84
+82,Stubborn Ferret,1052 165 508,-1 0 0,near 266,Quiet Walrus,266,blind,Pipe<chimney<Props<Cover at 31,0/13,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.78
+82,Greasy Pigeon,793 163 -1975,-3 -1 0,near 216,Sleepy Badger,216,blind,Slab<wall<Dressing<Arena at 41,0/9,waits,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 0,0.50
+82,Grumpy Gasket,-479 111 1361,-76 21 -71,near 355,Lucky Goose,355,sees,clear,11/11,fights,spot -,1/1/14,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.96,dir 1,1.00
+82,Lucky Goose,-408 160 1706,28 -9 -28,near 355,Greasy Anvil,493,blind,Chunk<stack<Props<Cover at 149,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.93,dir 1,0.59
+82,Sleepy Badger,933 176 -1810,-31 0 28,near 216,Greasy Pigeon,216,blind,Slab<wall<Dressing<Arena at 145,1/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+82,Greasy Anvil,-492 154 2193,35 -4 27,near 493,Lucky Goose,493,blind,Slab<wall<Dressing<Arena at 96,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+82,Greasy Bucket,-218 174 -2139,-18 22 -79,near 502,Crooked Anvil,502,blind,Tank<Landmark<Wreckage<Slot02 at 344,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,0.88
+82,Quiet Walrus,1032 91 763,7 0 -95,near 266,Stubborn Ferret,266,blind,Pipe<chimney<Props<Cover at 204,2/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+82,Scrappy Goose,-1072 -23 614,-20 19 40,near 423,Rusty Otter,423,sees,clear,10/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.94,dir 1,0.16
+82,Crooked Anvil,-314 129 -2631,11 -2 34,near 502,Greasy Bucket,502,blind,Tank<Landmark<Wreckage<Slot02 at 131,4/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+82,Rusty Otter,-1480 80 572,-43 -1 34,near 423,Scrappy Goose,423,sees,clear,5/5,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.84
+83,Stubborn Ferret,1052 165 508,-1 0 0,near 174,Quiet Walrus,174,blind,Pipe<chimney<Props<Cover at 32,0/13,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.78
+83,Greasy Pigeon,793 163 -1975,0 -1 0,near 215,Sleepy Badger,215,blind,Slab<wall<Dressing<Arena at 41,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+83,Grumpy Gasket,-517 114 1340,49 17 70,near 412,Lucky Goose,412,sees,clear,10/11,fights,spot -,1/1/14,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,1.00
+83,Lucky Goose,-351 137 1718,98 -43 46,near 412,Greasy Anvil,514,blind,SheetB<heap<Dressing<Arena at 249,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.93,dir 1,0.57
+83,Sleepy Badger,926 176 -1805,-1 -1 0,near 215,Greasy Pigeon,215,blind,Slab<wall<Dressing<Arena at 145,1/12,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+83,Greasy Anvil,-456 110 2221,35 -2 27,near 514,Lucky Goose,514,blind,Armor<wall<Dressing<Arena at 76,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+83,Greasy Bucket,-238 169 -2236,-22 -61 -108,near 353,Crooked Anvil,353,blind,Tank<Landmark<Wreckage<Slot02 at 245,3/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+83,Quiet Walrus,1040 98 668,7 27 -95,near 174,Stubborn Ferret,174,blind,Pipe<chimney<Props<Cover at 109,1/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+83,Scrappy Goose,-1069 -7 668,12 59 1,near 466,Rusty Otter,466,sees,clear,10/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.98,dir 1,0.15
+83,Crooked Anvil,-304 140 -2581,0 0 -2,near 353,Greasy Bucket,353,blind,Tank<Landmark<Wreckage<Slot02 at 81,4/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+83,Rusty Otter,-1523 79 606,-44 -2 32,near 466,Scrappy Goose,466,sees,clear,5/5,fights,spot -,1/1/0,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 0.99,0.84
+84,Stubborn Ferret,1049 165 508,-7 0 -1,near 159,Quiet Walrus,159,blind,Pipe<chimney<Props<Cover at 32,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+84,Greasy Pigeon,795 163 -1975,4 0 0,near 217,Sleepy Badger,217,blind,Slab<wall<Dressing<Arena at 39,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+84,Grumpy Gasket,-470 123 1419,19 1 94,near 379,Lucky Goose,379,sees,clear,11/11,fights,spot -,1/1/14,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.84,dir 1,1.00
+84,Lucky Goose,-279 152 1746,22 10 -36,near 379,Greasy Anvil,524,blind,Armor<wall<Dressing<Arena at 403,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.97,dir 1,0.55
+84,Sleepy Badger,900 176 -1785,-48 1 36,near 217,Greasy Pigeon,217,blind,Slab<wall<Dressing<Arena at 148,1/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+84,Greasy Anvil,-421 110 2249,35 -3 27,near 524,Lucky Goose,524,blind,Armor<wall<Dressing<Arena at 80,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+84,Greasy Bucket,-258 161 -2344,-21 -50 -109,near 234,Crooked Anvil,234,blind,Tank<Landmark<Wreckage<Slot02 at 134,3/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+84,Quiet Walrus,1034 102 653,1 -1 1,near 159,Stubborn Ferret,159,blind,Pipe<chimney<Props<Cover at 93,2/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+84,Scrappy Goose,-1055 55 686,13 59 14,near 494,Rusty Otter,494,sees,clear,10/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.97,dir 1,0.14
+84,Crooked Anvil,-297 153 -2576,10 19 1,near 234,Greasy Bucket,234,blind,Tank<Landmark<Wreckage<Slot02 at 92,5/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+84,Rusty Otter,-1548 81 651,-5 0 54,near 494,Scrappy Goose,494,sees,clear,5/5,fights,spot -,1/1/0,shots 6,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+85,Stubborn Ferret,1045 165 507,-3 0 0,near 160,Quiet Walrus,160,blind,Pipe<chimney<Props<Cover at 32,0/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+85,Greasy Pigeon,777 161 -1991,-56 -16 -58,near 255,Sleepy Badger,255,blind,Slab<wall<Dressing<Arena at 62,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+85,Grumpy Gasket,-461 117 1430,-9 -10 -59,near 363,Lucky Goose,363,sees,clear,11/11,fights,spot -,1/1/14,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.93,dir 1,1.00
+85,Lucky Goose,-292 150 1750,-21 -2 32,near 363,Greasy Anvil,536,blind,Armor<wall<Dressing<Arena at 407,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.99,dir 1,0.55
+85,Sleepy Badger,852 177 -1747,-48 0 36,near 255,Greasy Pigeon,255,blind,Slab<wall<Dressing<Arena at 162,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+85,Greasy Anvil,-385 109 2278,35 -1 27,near 536,Lucky Goose,536,blind,Armor<wall<Dressing<Arena at 89,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+85,Greasy Bucket,-263 117 -2428,24 1 -23,near 170,Crooked Anvil,170,blind,clear,6/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.88
+85,Quiet Walrus,1038 102 655,1 -1 1,near 160,Stubborn Ferret,160,blind,Pipe<chimney<Props<Cover at 95,1/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+85,Scrappy Goose,-1037 107 732,25 59 58,near 515,Rusty Otter,515,sees,clear,10/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.88,dir 1,0.13
+85,Crooked Anvil,-299 173 -2585,-21 19 -21,near 170,Greasy Bucket,170,blind,clear,7/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+85,Rusty Otter,-1551 81 707,-3 0 54,near 515,Scrappy Goose,515,sees,clear,5/5,fights,spot -,1/1/0,shots 7,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+86,Stubborn Ferret,1024 166 504,-60 0 -3,near 166,Quiet Walrus,166,blind,Pipe<chimney<Props<Cover at 54,2/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+86,Greasy Pigeon,705 153 -2026,-43 -5 -15,near 332,Sleepy Badger,332,blind,Armor<wall<Dressing<Arena at 122,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.69,dir 1,0.50
+86,Grumpy Gasket,-478 111 1359,25 -15 -28,near 502,Lucky Goose,502,sees,clear,11/11,fights,spot -360 144 1400,1/1/7,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,1.00
+86,Lucky Goose,-307 145 1830,7 59 85,near 479,Greasy Anvil,479,blind,Armor<wall<Dressing<Arena at 367,1/9,backs,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 1,dir 0.99,0.55
+86,Sleepy Badger,804 181 -1710,-46 12 35,near 332,Greasy Pigeon,332,blind,Slab<wall<Dressing<Arena at 175,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+86,Greasy Anvil,-349 108 2306,35 -1 27,near 479,Lucky Goose,479,blind,Armor<wall<Dressing<Arena at 99,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+86,Greasy Bucket,-244 127 -2389,-21 5 96,near 248,Crooked Anvil,248,sees,clear,9/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.88
+86,Quiet Walrus,1038 102 657,0 -1 5,near 166,Stubborn Ferret,166,blind,Pipe<chimney<Props<Cover at 108,4/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0,0.45
+86,Scrappy Goose,-1003 101 819,37 -15 102,near 524,Rusty Otter,524,blind,Terrain at 88,0/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.12
+86,Crooked Anvil,-277 155 -2634,29 -101 -52,near 248,Greasy Bucket,248,sees,clear,11/13,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.97,dir 0.99,0.93
+86,Rusty Otter,-1520 83 734,54 0 8,near 524,Scrappy Goose,524,blind,Terrain at 266,0/5,hunts,spot -,1/1/0,shots 2,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+87,Stubborn Ferret,991 165 502,3 -1 -3,near 176,Quiet Walrus,176,blind,Chunk<stack<Props<Cover at 103,7/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+87,Greasy Pigeon,712 142 -2047,55 -7 -26,near 379,Sleepy Badger,379,blind,Slab<wall<Dressing<Arena at 126,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.82,dir 1,0.50
+87,Grumpy Gasket,-440 103 1393,70 4 82,near 492,Lucky Goose,492,sees,clear,11/11,fights,spot -,1/1/7,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,1.00
+87,Lucky Goose,-300 138 1863,5 -8 -19,near 462,Greasy Anvil,462,sees,clear,9/9,backs,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.94,dir 0.99,0.55
+87,Sleepy Badger,758 193 -1674,-45 12 34,near 379,Greasy Pigeon,379,blind,Slab<wall<Dressing<Arena at 199,0/12,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+87,Greasy Anvil,-320 116 2325,24 -2 12,near 462,Lucky Goose,462,sees,clear,11/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.57
+87,Greasy Bucket,-303 124 -2298,-75 -3 77,near 384,Crooked Anvil,384,sees,clear,6/9,fights,spot -,1/1/0,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,0.88
+87,Quiet Walrus,1034 115 666,0 0 0,near 176,Stubborn Ferret,176,blind,Chunk<stack<Props<Cover at 62,4/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0,0.45
+87,Scrappy Goose,-965 99 924,37 -1 103,near 531,Rusty Otter,531,blind,Terrain at 208,0/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.12
+87,Crooked Anvil,-239 180 -2672,41 27 -30,near 384,Greasy Bucket,384,sees,clear,11/13,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.93
+87,Rusty Otter,-1466 83 747,51 0 17,near 531,Scrappy Goose,531,blind,Terrain at 207,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+88,Stubborn Ferret,992 165 500,0 -1 -3,near 178,Quiet Walrus,178,blind,Chunk<stack<Props<Cover at 105,7/13,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+88,Greasy Pigeon,799 141 -2074,92 -1 -27,near 393,Sleepy Badger,393,blind,Armor<wall<Dressing<Arena at 148,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+88,Grumpy Gasket,-396 109 1489,-11 17 101,near 385,Lucky Goose,385,sees,clear,11/11,fights,spot -,1/1/7,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,1.00
+88,Lucky Goose,-313 145 1863,-33 23 48,near 385,Greasy Anvil,459,sees,clear,8/9,fights,spot -,1/1/0,shots 16,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.95,dir 1,0.54
+88,Sleepy Badger,746 183 -1687,8 -61 -60,near 393,Greasy Pigeon,393,blind,Slab<wall<Dressing<Arena at 203,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+88,Greasy Anvil,-322 117 2322,39 10 19,near 459,Lucky Goose,459,sees,clear,11/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.56
+88,Greasy Bucket,-342 108 -2262,17 0 -23,near 470,Crooked Anvil,470,sees,clear,7/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.98,dir 1,0.88
+88,Quiet Walrus,1034 115 666,0 -1 0,near 178,Stubborn Ferret,178,blind,Chunk<stack<Props<Cover at 63,4/9,waits,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 0,0.45
+88,Scrappy Goose,-931 101 1025,2 8 69,near 546,Rusty Otter,546,blind,Terrain at 331,5/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 1,dir 1,0.12
+88,Crooked Anvil,-195 203 -2698,46 19 -23,near 470,Greasy Bucket,470,sees,clear,11/13,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.92
+88,Rusty Otter,-1415 83 769,48 0 25,near 546,Scrappy Goose,546,blind,Terrain at 195,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+89,Stubborn Ferret,983 165 509,-9 -3 14,near 172,Quiet Walrus,172,blind,Chunk<stack<Props<Cover at 101,5/13,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+89,Greasy Pigeon,890 152 -2101,81 24 -24,near 378,Sleepy Badger,378,blind,Armor<wall<Dressing<Arena at 120,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.83,dir 1,0.50
+89,Grumpy Gasket,-435 130 1582,-43 15 84,near 367,Lucky Goose,367,sees,clear,11/11,fights,spot -,1/1/7,shots 8,guns 2,movers 4,speed 110,fly 0,up,up 0.97,dir 1,1.00
+89,Lucky Goose,-360 165 1940,-29 59 92,near 367,Greasy Anvil,384,blind,Armor<wall<Dressing<Arena at 259,3/9,hunts,spot -,1/1/0,shots 8,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.96,dir 1,0.54
+89,Sleepy Badger,760 178 -1746,20 0 -57,near 378,Greasy Pigeon,378,blind,Slab<wall<Dressing<Arena at 175,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+89,Greasy Anvil,-324 115 2320,40 5 17,near 384,Lucky Goose,384,blind,Armor<wall<Dressing<Arena at 112,1/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.54
+89,Greasy Bucket,-350 111 -2339,-27 32 -103,near 444,Crooked Anvil,444,sees,clear,6/9,fights,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 1,dir 1,0.88
+89,Quiet Walrus,1034 115 666,-1 0 -1,near 172,Stubborn Ferret,172,blind,Chunk<stack<Props<Cover at 61,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+89,Scrappy Goose,-915 104 1020,48 -11 -61,near 517,Rusty Otter,517,blind,Terrain at 317,4/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.12
+89,Crooked Anvil,-145 217 -2720,52 8 -16,near 444,Greasy Bucket,444,sees,clear,8/13,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.91
+89,Rusty Otter,-1372 81 778,48 -9 25,near 517,Scrappy Goose,517,blind,Terrain at 114,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84
+90,Stubborn Ferret,987 165 515,-4 0 14,near 136,Quiet Walrus,136,blind,Chunk<stack<Props<Cover at 93,6/13,detour 12,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.78
+90,Greasy Pigeon,917 182 -2119,-10 -12 -12,near 343,Sleepy Badger,343,blind,Armor<wall<Dressing<Arena at 146,0/9,detour 6,spot -,1/1/0,shots 0,guns 0,movers 3,speed 96.07826011005328,fly 0,up,up 0.89,dir 1,0.50
+90,Grumpy Gasket,-477 155 1663,-39 9 83,near 401,Lucky Goose,401,blind,Chunk<stack<Props<Cover at 194,5/11,hunts,spot -,1/1/0,shots 16,guns 2,movers 4,speed 110,fly 0,up,up 0.95,dir 1,1.00
+90,Lucky Goose,-357 159 2046,11 -10 107,near 278,Greasy Anvil,278,blind,Armor<wall<Dressing<Arena at 148,2/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 3,speed 108.7878880376057,fly 0,up,up 0.99,dir 1,0.54
+90,Sleepy Badger,783 178 -1802,23 -1 -56,near 343,Greasy Pigeon,343,blind,Slab<wall<Dressing<Arena at 127,0/12,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,1.00
+90,Greasy Anvil,-327 115 2319,27 30 11,near 278,Lucky Goose,278,blind,Armor<wall<Dressing<Arena at 115,0/11,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 45,fly 0,up,up 1,dir 1,0.54
+90,Greasy Bucket,-338 112 -2385,50 9 -24,near 361,Crooked Anvil,361,blind,Tank<Landmark<Wreckage<Slot02 at 105,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 110,fly 0,up,up 0.99,dir 1,0.88
+90,Quiet Walrus,1016 121 642,-1 20 13,near 136,Stubborn Ferret,136,blind,Chunk<stack<Props<Cover at 33,4/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 95,fly 0,up,up 1,dir 1,0.45
+90,Scrappy Goose,-870 102 978,-17 1 29,near 485,Rusty Otter,485,blind,Terrain at 320,1/10,detour out 24,spot -,1/1/0,shots 0,guns 0,movers 2,speed 110,fly 0,up,up 0.99,dir 1,0.12
+90,Crooked Anvil,-169 213 -2688,-30 0 52,near 361,Greasy Bucket,361,blind,Tank<Landmark<Wreckage<Slot02 at 242,3/13,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.91
+90,Rusty Otter,-1321 84 800,51 59 19,near 485,Scrappy Goose,485,blind,Terrain at 51,0/5,hunts,spot -,1/1/0,shots 0,guns 2,movers 4,speed 55,fly 0,up,up 1,dir 1,0.84

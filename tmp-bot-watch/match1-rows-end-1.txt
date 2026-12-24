@@ -1,0 +1,72 @@
+331,Grumpy Walrus,-778 6 563,42 -36 -42,near 552,Rusty Gasket,552,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.87
+331,Rusty Gasket,-1330 28 557,-1 -2 -2,near 552,Grumpy Walrus,552,sees,clear,9/9,fights,spot -,1/1/0,shots 6,guns 1,movers 1,speed 45,fly 0,up,up 0.86,dir 1,0.39
+331,Stubborn Anvil,147 47 -2259,0 -1 0,near 2970,Grumpy Walrus,2970,blind,Terrain at 738,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+332,Grumpy Walrus,-736 -8 519,39 -1 -45,near 598,Rusty Gasket,598,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.87
+332,Rusty Gasket,-1332 29 556,-20 7 -39,near 598,Grumpy Walrus,598,sees,clear,9/9,fights,spot -,1/1/0,shots 7,guns 1,movers 1,speed 45,fly 0,up,up 0.81,dir 1,0.39
+332,Stubborn Anvil,147 47 -2259,0 -1 0,near 2915,Grumpy Walrus,2915,blind,Terrain at 729,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+333,Grumpy Walrus,-698 -8 472,35 -1 -48,near 630,Rusty Gasket,630,sees,clear,6/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.86
+333,Rusty Gasket,-1321 23 562,24 -55 4,near 630,Grumpy Walrus,630,sees,clear,9/9,fights,spot -,1/1/0,shots 7,guns 1,movers 1,speed 45,fly 0,up,up 0.82,dir 1,0.39
+333,Stubborn Anvil,147 47 -2259,0 -1 0,near 2860,Grumpy Walrus,2860,blind,Terrain at 727,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+334,Grumpy Walrus,-664 -9 423,30 -1 -51,near 686,Rusty Gasket,686,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.86
+334,Rusty Gasket,-1328 29 590,-24 13 35,near 686,Grumpy Walrus,686,sees,clear,9/9,fights,spot -,1/1/0,shots 3,guns 1,movers 1,speed 45,fly 0,up,up 0.84,dir 1,0.39
+334,Stubborn Anvil,147 47 -2259,0 -1 0,near 2802,Grumpy Walrus,2802,blind,Terrain at 725,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+335,Grumpy Walrus,-638 12 376,23 -1 -50,near 756,Rusty Gasket,756,sees,clear,6/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0.99,0.86
+335,Rusty Gasket,-1350 42 627,-21 9 36,near 756,Grumpy Walrus,756,sees,clear,9/9,fights,spot -,1/1/0,shots 2,guns 1,movers 1,speed 45,fly 0,up,up 0.87,dir 1,0.39
+335,Stubborn Anvil,147 47 -2259,0 -1 0,near 2749,Grumpy Walrus,2749,blind,Terrain at 733,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+336,Grumpy Walrus,-626 72 339,-18 59 -18,near 812,Rusty Gasket,812,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.85
+336,Rusty Gasket,-1370 56 666,-18 29 37,near 812,Grumpy Walrus,812,sees,clear,9/9,fights,spot -,1/1/0,shots 7,guns 1,movers 1,speed 45,fly 0,up,up 0.9,dir 1,0.39
+336,Stubborn Anvil,147 47 -2259,0 -1 0,near 2710,Grumpy Walrus,2710,blind,Terrain at 403,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+337,Grumpy Walrus,-645 133 310,-20 59 -37,near 842,Rusty Gasket,842,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.85
+337,Rusty Gasket,-1386 72 705,-15 20 38,near 842,Grumpy Walrus,842,sees,clear,9/9,fights,spot -,1/1/0,shots 0,guns 1,movers 1,speed 45,fly 0,up,up 0.92,dir 1,0.39
+337,Stubborn Anvil,147 47 -2259,0 0 0,near 2689,Grumpy Walrus,2689,blind,Terrain at 774,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+338,Grumpy Walrus,-668 172 270,-27 32 -41,near 875,Rusty Gasket,875,sees,clear,6/6,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.85
+338,Rusty Gasket,-1401 91 744,-14 6 39,near 875,Grumpy Walrus,875,sees,clear,9/9,fights,spot -,1/1/0,shots 4,guns 1,movers 1,speed 45,fly 0,up,up 0.98,dir 1,0.35
+338,Stubborn Anvil,147 47 -2259,0 0 0,near 2660,Grumpy Walrus,2660,blind,Terrain at 786,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+339,Grumpy Walrus,-698 190 228,-33 14 -43,near 910,Rusty Gasket,910,sees,clear,6/6,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+339,Rusty Gasket,-1412 93 785,-11 1 42,near 910,Grumpy Walrus,910,sees,clear,9/9,fights,spot -,1/1/0,shots 7,guns 1,movers 1,speed 45,fly 0,up,up 0.99,dir 1,0.35
+339,Stubborn Anvil,147 47 -2259,0 0 0,near 2630,Grumpy Walrus,2630,blind,Terrain at 798,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+340,Grumpy Walrus,-733 206 186,-38 12 -41,near 938,Rusty Gasket,938,sees,clear,3/4,fights,spot -,1/1/0,shots 1,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+340,Rusty Gasket,-1418 94 819,10 12 -42,near 938,Grumpy Walrus,938,sees,clear,8/9,fights,spot -,1/1/0,shots 4,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+340,Stubborn Anvil,147 47 -2259,0 0 0,near 2603,Grumpy Walrus,2603,blind,Terrain at 813,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+341,Grumpy Walrus,-772 215 146,-42 0 -41,near 896,Rusty Gasket,896,sees,clear,4/4,fights,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+341,Rusty Gasket,-1392 89 781,31 -14 -33,near 896,Grumpy Walrus,896,sees,clear,5/9,fights,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.99,dir 1,0.30
+341,Stubborn Anvil,147 47 -2259,0 0 0,near 2580,Grumpy Walrus,2580,blind,Terrain at 828,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+342,Grumpy Walrus,-813 215 142,-41 -1 44,near 829,Rusty Gasket,829,blind,Beam<pylon<Props<Cover at 158,2/4,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+342,Rusty Gasket,-1361 69 747,27 -37 -36,near 829,Grumpy Walrus,829,blind,Beam<pylon<Props<Cover at 659,3/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.86,dir 1,0.30
+342,Stubborn Anvil,147 47 -2259,0 0 0,near 2591,Grumpy Walrus,2591,blind,Terrain at 833,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+343,Grumpy Walrus,-835 218 166,26 -1 -25,near 759,Rusty Gasket,759,blind,Beam<pylon<Props<Cover at 126,2/4,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.99,dir 1,0.84
+343,Rusty Gasket,-1334 41 711,26 -14 -37,near 759,Grumpy Walrus,759,blind,Beam<pylon<Props<Cover at 623,3/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.82,dir 1,0.30
+343,Stubborn Anvil,147 47 -2259,0 0 0,near 2622,Grumpy Walrus,2622,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+344,Grumpy Walrus,-830 217 161,0 -1 -1,near 729,Rusty Gasket,729,blind,Beam<pylon<Props<Cover at 137,1/4,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+344,Rusty Gasket,-1307 14 674,27 -60 -36,near 729,Grumpy Walrus,729,blind,Beam<pylon<Props<Cover at 583,2/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.82,dir 1,0.30
+344,Stubborn Anvil,147 47 -2259,0 0 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+345,Grumpy Walrus,-830 217 161,-1 -1 0,near 691,Rusty Gasket,691,blind,Beam<pylon<Props<Cover at 140,0/4,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.84
+345,Rusty Gasket,-1279 -6 638,27 -29 -36,near 691,Grumpy Walrus,691,blind,Beam<pylon<Props<Cover at 544,1/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.83,dir 1,0.30
+345,Stubborn Anvil,147 47 -2259,0 -1 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+346,Grumpy Walrus,-830 217 161,0 -1 0,near 654,Rusty Gasket,654,blind,Beam<pylon<Props<Cover at 143,0/4,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.84
+346,Rusty Gasket,-1250 -22 602,28 -22 -35,near 654,Grumpy Walrus,654,blind,Beam<pylon<Props<Cover at 505,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.85,dir 1,0.30
+346,Stubborn Anvil,147 47 -2259,0 0 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+347,Grumpy Walrus,-830 217 161,0 -1 0,near 615,Rusty Gasket,615,blind,Beam<pylon<Props<Cover at 146,0/4,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.84
+347,Rusty Gasket,-1221 -29 566,27 -1 -35,near 615,Grumpy Walrus,615,blind,Beam<pylon<Props<Cover at 465,1/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 0.83,dir 1,0.30
+347,Stubborn Anvil,147 47 -2259,0 0 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+348,Grumpy Walrus,-830 217 161,0 -1 0,near 580,Rusty Gasket,580,blind,Beam<pylon<Props<Cover at 151,0/4,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.84
+348,Rusty Gasket,-1191 -43 532,31 -1 -33,near 580,Grumpy Walrus,580,blind,Terrain at 344,1/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+348,Stubborn Anvil,147 47 -2259,0 0 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+349,Grumpy Walrus,-830 217 161,-1 -1 0,near 539,Rusty Gasket,539,blind,Lump<pylon<Props<Cover at 153,0/4,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+349,Rusty Gasket,-1159 -44 499,31 -1 -33,near 539,Grumpy Walrus,539,blind,Terrain at 283,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+349,Stubborn Anvil,147 47 -2259,0 -1 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+350,Grumpy Walrus,-830 217 161,-1 -1 0,near 497,Rusty Gasket,497,blind,Terrain at 145,0/4,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+350,Rusty Gasket,-1128 -38 467,28 59 -30,near 497,Grumpy Walrus,497,blind,Terrain at 211,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+350,Stubborn Anvil,147 47 -2259,0 -1 0,near 2615,Grumpy Walrus,2615,blind,Terrain at 834,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+351,Grumpy Walrus,-838 232 141,-14 29 -38,near 452,Rusty Gasket,452,blind,Terrain at 189,0/4,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+351,Rusty Gasket,-1101 14 439,24 44 -27,near 452,Grumpy Walrus,452,blind,Terrain at 181,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+351,Stubborn Anvil,147 47 -2259,0 0 0,near 2601,Grumpy Walrus,2601,blind,Terrain at 851,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+352,Grumpy Walrus,-877 236 101,-43 -15 -42,near 404,Rusty Gasket,404,blind,Terrain at 198,0/4,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+352,Rusty Gasket,-1077 67 411,21 59 -30,near 404,Grumpy Walrus,404,blind,Pipe<chimney<Props<Cover at 129,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+352,Stubborn Anvil,147 47 -2259,0 0 0,near 2580,Grumpy Walrus,2580,blind,Terrain at 848,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20
+353,Grumpy Walrus,-921 219 59,-44 -1 -42,near 364,Rusty Gasket,364,blind,Terrain at 210,0/4,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+353,Rusty Gasket,-1058 114 379,16 31 -33,near 364,Grumpy Walrus,364,blind,Drum<chimney<Props<Cover at 72,0/9,hunts,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+353,Stubborn Anvil,147 47 -2259,0 0 0,near 2558,Grumpy Walrus,2558,blind,Terrain at 841,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 1,0.20
+354,Grumpy Walrus,-965 219 16,-44 -1 -42,near 345,Rusty Gasket,345,sees,clear,4/4,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.84
+354,Rusty Gasket,-1045 145 344,10 29 -36,near 345,Grumpy Walrus,345,sees,clear,7/9,fights,spot -,1/1/0,shots 0,guns 0,movers 1,speed 45,fly 0,up,up 1,dir 1,0.30
+354,Stubborn Anvil,147 47 -2259,0 0 0,near 2538,Grumpy Walrus,2538,blind,Terrain at 850,0/9,backs,spot -,1/1/0,shots 0,guns 2,movers 0,speed 0,fly 0,up,up 1,dir 0.99,0.20

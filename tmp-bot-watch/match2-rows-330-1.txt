@@ -1,0 +1,60 @@
+301,Stubborn Ferret,563 181 -433,58 -5 -12,near 2641,Sleepy Badger,2641,blind,Terrain at 1066,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+301,Sleepy Badger,-64 76 -2997,-60 -2 3,near 2641,Stubborn Ferret,2641,blind,Terrain at 91,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+302,Stubborn Ferret,571 182 -480,-16 0 -58,near 2610,Sleepy Badger,2610,blind,Terrain at 1022,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+302,Sleepy Badger,-125 68 -2993,-60 0 3,near 2610,Stubborn Ferret,2610,blind,Terrain at 95,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+303,Stubborn Ferret,554 188 -538,-18 0 -57,near 2564,Sleepy Badger,2564,blind,Terrain at 966,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+303,Sleepy Badger,-186 69 -2990,-60 0 3,near 2564,Stubborn Ferret,2564,blind,Terrain at 137,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+304,Stubborn Ferret,536 180 -595,-19 -52 -58,near 2518,Sleepy Badger,2518,blind,Terrain at 902,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+304,Sleepy Badger,-246 69 -2987,-60 0 3,near 2518,Stubborn Ferret,2518,blind,Pipe<chimney<Props<Cover at 155,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+305,Stubborn Ferret,517 178 -653,-20 -1 -57,near 2474,Sleepy Badger,2474,blind,Terrain at 840,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+305,Sleepy Badger,-307 70 -2983,-60 0 3,near 2474,Stubborn Ferret,2474,blind,Girder<heap<Dressing<Arena at 143,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+306,Stubborn Ferret,511 214 -701,-18 42 -45,near 2447,Sleepy Badger,2447,blind,Terrain at 814,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+306,Sleepy Badger,-368 70 -2980,-60 -1 3,near 2447,Stubborn Ferret,2447,blind,Terrain at 375,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+307,Stubborn Ferret,490 202 -753,-23 -15 -56,near 2410,Sleepy Badger,2410,blind,Terrain at 752,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+307,Sleepy Badger,-429 70 -2977,-60 0 3,near 2410,Stubborn Ferret,2410,blind,Saddle<Backflow<Slot02<Layout at 709,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+308,Stubborn Ferret,466 197 -808,-25 -67 -55,near 2370,Sleepy Badger,2370,blind,Terrain at 694,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+308,Sleepy Badger,-490 70 -2973,-60 0 3,near 2370,Stubborn Ferret,2370,blind,Core<Landmark<Wreckage<Slot02 at 444,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+309,Stubborn Ferret,443 198 -860,-23 28 -48,near 2335,Sleepy Badger,2335,blind,Terrain at 648,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+309,Sleepy Badger,-551 70 -2970,-60 -1 3,near 2335,Stubborn Ferret,2335,blind,Terrain at 319,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+310,Stubborn Ferret,419 214 -909,-26 1 -51,near 2305,Sleepy Badger,2305,blind,Chunk<stack<Props<Cover at 615,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+310,Sleepy Badger,-611 70 -2967,-60 -1 3,near 2305,Stubborn Ferret,2305,blind,Drum<chimney<Props<Cover at 193,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+311,Stubborn Ferret,392 205 -962,-29 -22 -54,near 2270,Sleepy Badger,2270,blind,Chunk<stack<Props<Cover at 553,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+311,Sleepy Badger,-672 69 -2963,-60 -1 3,near 2270,Stubborn Ferret,2270,blind,Slab<Berm<Cover<Arena at 104,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+312,Stubborn Ferret,363 197 -1015,-28 13 -50,near 2235,Sleepy Badger,2235,blind,Chunk<stack<Props<Cover at 496,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+312,Sleepy Badger,-733 68 -2960,-60 -2 3,near 2235,Stubborn Ferret,2235,blind,Slab<Berm<Cover<Arena at 169,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+313,Stubborn Ferret,336 214 -1055,-26 -2 -25,near 2217,Sleepy Badger,2217,blind,Pipe<chimney<Props<Cover at 526,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 0.98,dir 1,0.60
+313,Sleepy Badger,-794 66 -2957,-60 -3 3,near 2217,Stubborn Ferret,2217,blind,Terrain at 317,1/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+314,Stubborn Ferret,306 213 -1103,-32 -1 -51,near 2189,Sleepy Badger,2189,blind,Slab<stack<Props<Cover at 1886,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+314,Sleepy Badger,-855 63 -2953,-60 -2 3,near 2189,Stubborn Ferret,2189,blind,Slab<stack<Props<Cover at 266,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+315,Stubborn Ferret,273 189 -1155,-34 -7 -50,near 2157,Sleepy Badger,2157,blind,Armor<Berm<Cover<Arena at 317,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+315,Sleepy Badger,-916 63 -2950,-60 -1 3,near 2157,Stubborn Ferret,2157,blind,Beam<Berm<Cover<Arena at 1783,1/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+316,Stubborn Ferret,239 192 -1204,-34 13 -49,near 2128,Sleepy Badger,2128,blind,Armor<Berm<Cover<Arena at 262,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+316,Sleepy Badger,-977 63 -2947,-60 -1 3,near 2128,Stubborn Ferret,2128,blind,Chunk<stack<Props<Cover at 458,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+317,Stubborn Ferret,204 194 -1253,-36 0 -49,near 2101,Sleepy Badger,2101,blind,Beam<Berm<Cover<Arena at 218,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+317,Sleepy Badger,-1038 63 -2943,-60 -1 3,near 2101,Stubborn Ferret,2101,blind,Beam<Berm<Cover<Arena at 1863,4/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+318,Stubborn Ferret,168 186 -1302,-37 -12 -48,near 2073,Sleepy Badger,2073,blind,Armor<Berm<Cover<Arena at 142,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+318,Sleepy Badger,-1099 63 -2940,-60 -1 3,near 2073,Stubborn Ferret,2073,blind,Beam<Berm<Cover<Arena at 1901,3/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+319,Stubborn Ferret,130 178 -1350,-38 -1 -47,near 2049,Sleepy Badger,2049,blind,Armor<Berm<Cover<Arena at 78,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+319,Sleepy Badger,-1149 63 -2947,-6 -1 -51,near 2049,Stubborn Ferret,2049,blind,Slab<Berm<Cover<Arena at 501,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+320,Stubborn Ferret,97 221 -1392,-20 59 -36,near 2013,Sleepy Badger,2013,blind,Slab<Berm<Cover<Arena at 1482,5/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+320,Sleepy Badger,-1145 63 -2969,-2 -1 0,near 2013,Stubborn Ferret,2013,blind,Slab<Berm<Cover<Arena at 518,2/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+321,Stubborn Ferret,94 231 -1398,-1 0 -1,near 2002,Sleepy Badger,2002,blind,Slab<Berm<Cover<Arena at 1470,3/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+321,Sleepy Badger,-1151 62 -2957,-34 0 38,near 2002,Stubborn Ferret,2002,blind,Slab<Berm<Cover<Arena at 506,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+322,Stubborn Ferret,93 231 -1398,-1 0 -1,near 2017,Sleepy Badger,2017,blind,Terrain at 1423,1/9,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.60
+322,Sleepy Badger,-1207 62 -2931,-60 0 22,near 2017,Stubborn Ferret,2017,blind,Terrain at 494,0/8,backs,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+323,Stubborn Ferret,93 231 -1398,-1 0 0,near 2032,Sleepy Badger,2032,blind,Terrain at 1394,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.60
+323,Sleepy Badger,-1239 62 -2924,-4 0 -39,near 2032,Stubborn Ferret,2032,blind,Pipe<chimney<Props<Cover at 478,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+324,Stubborn Ferret,93 231 -1398,-1 0 0,near 2035,Sleepy Badger,2035,blind,Terrain at 1401,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.60
+324,Sleepy Badger,-1237 62 -2931,-4 0 1,near 2035,Stubborn Ferret,2035,blind,Pipe<chimney<Props<Cover at 485,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+325,Stubborn Ferret,93 231 -1398,-1 0 -1,near 2034,Sleepy Badger,2034,blind,Terrain at 1377,0/9,waits,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 0,0.60
+325,Sleepy Badger,-1256 62 -2911,-60 0 17,near 2034,Stubborn Ferret,2034,blind,Pipe<chimney<Props<Cover at 480,0/8,backs,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+326,Stubborn Ferret,93 231 -1399,-1 0 -1,near 2040,Sleepy Badger,2040,blind,Terrain at 1362,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+326,Sleepy Badger,-1278 62 -2901,-18 -1 3,near 2040,Stubborn Ferret,2040,blind,Terrain at 493,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+327,Stubborn Ferret,93 231 -1399,-1 0 -1,near 2047,Sleepy Badger,2047,blind,Terrain at 1352,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+327,Sleepy Badger,-1296 63 -2894,-25 -1 7,near 2047,Stubborn Ferret,2047,blind,Terrain at 501,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+328,Stubborn Ferret,104 230 -1392,36 38 1,near 2068,Sleepy Badger,2068,blind,Terrain at 1357,0/9,detour 6,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+328,Sleepy Badger,-1314 62 -2888,-6 0 3,near 2068,Stubborn Ferret,2068,blind,Terrain at 512,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+329,Stubborn Ferret,90 252 -1422,-33 3 -15,near 2043,Sleepy Badger,2043,blind,Terrain at 1335,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+329,Sleepy Badger,-1327 63 -2882,-15 -1 6,near 2043,Stubborn Ferret,2043,blind,Terrain at 528,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
+330,Stubborn Ferret,51 242 -1456,-43 -55 -43,near 2008,Sleepy Badger,2008,blind,Terrain at 1268,0/9,hunts,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.60
+330,Sleepy Badger,-1358 63 -2878,-60 -1 3,near 2008,Stubborn Ferret,2008,blind,Chunk<stack<Props<Cover at 500,0/8,detour out 24,spot -,1/1/0,shots 0,guns 2,movers 2,speed 60,fly 0,up,up 1,dir 1,0.99
