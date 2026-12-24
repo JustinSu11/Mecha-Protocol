@@ -51,10 +51,14 @@ export type Earned = {
 export type State = {
 	phase: string,
 	timeLeft: number,
-	ready: number,
-	needed: number,
+	-- The players who wait for the next match, and the bots that would join them.
+	players: number,
+	bots: number,
 	alive: number,
+	-- Whether they are queued, or their squad stands ready in an airlock.
 	isReady: boolean,
+	-- Why they didn't go up with the last match, although they are queued.
+	problem: string?,
 	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
 	-- Whether the hangar has a yard in place of airlocks.
@@ -159,16 +163,50 @@ local function limitLine(state: State): string
 	return `Above the {state.powerLimit} Power limit`
 end
 
-local function addSquads(lines: { Line }, state: State)
-	add(lines, `{state.ready} ready, {state.needed} needed`)
+local function count(amount: number, one: string, many: string): string
+	return `{amount} {if amount == 1 then one else many}`
+end
+
+local function lineUp(state: State): string
+	return `{count(state.players, "player", "players")} and {count(state.bots, "bot", "bots")}`
+end
+
+-- The first line of the break. It only has a clock while somebody waits for a match.
+local function nextMatch(state: State): string
+	if state.players == 0 then
+		return "No match starting yet"
+	end
+	-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
+	return if state.timeLeft == 0 then "Preparing the arena" else `Starts in {clock(state.timeLeft)}`
+end
+
+-- What a queued player reads, such as under the FIGHT button. Nothing while they aren't queued.
+function HudText.queued(state: State): string?
+	if not state.isReady then
+		return nil
+	elseif state.phase == "Break" then
+		return `{nextMatch(state)}\n{lineUp(state)}`
+	elseif state.phase == "Fight" then
+		return `Queued. This match ends in {clock(state.timeLeft)} at most`
+	end
+	return "Queued for the next match"
+end
+
+local function addQueue(lines: { Line }, state: State)
+	if state.players > 0 then
+		add(lines, lineUp(state))
+	end
 	if state.isReady then
-		add(lines, "Your squad is ready", "Good")
+		add(lines, if state.hasYard then "You are queued" else "Your squad is ready", "Good")
 	elseif state.airlockTaken then
 		add(lines, AIRLOCK_TAKEN, "Warn")
-	elseif state.hasYard and state.powerLimit == 0 then
-		add(lines, "Drive into the yard to join", "Warn")
-	else
+	elseif not state.hasYard then
 		add(lines, "Your squad is not ready", "Warn")
+	elseif state.powerLimit == 0 then
+		add(lines, "Press FIGHT to play", "Warn")
+	end
+	if state.problem then
+		add(lines, state.problem, "Bad")
 	end
 	if state.powerLimit > 0 then
 		add(lines, limitLine(state), "Bad")
@@ -202,23 +240,14 @@ end
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
-	-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
-	local isPreparing = state.timeLeft == 0
 	if state.phase == "Break" then
-		add(lines, if isPreparing then "Preparing the arena" else `Next match in {time}`)
-		addSquads(lines, state)
+		add(lines, nextMatch(state))
+		addQueue(lines, state)
 		addStep(lines, state)
 		if not state.showsLevel then
 			add(lines, `Your Scrap: {state.bank}`, "Scrap")
 		end
 		addProgress(lines, state.xp, state.showsLevel == true)
-	elseif state.phase == "Waiting" then
-		add(lines, "Waiting for more squads")
-		addSquads(lines, state)
-		addStep(lines, state)
-	elseif state.phase == "Countdown" then
-		add(lines, if isPreparing then "Preparing the arena" else `Launching in {time}`)
-		addSquads(lines, state)
 	elseif state.phase == "Launch" then
 		add(lines, `Reaching the arena in {time}`)
 	elseif state.phase == "Fight" then
@@ -238,6 +267,8 @@ local function describe(state: State): { Line }
 				add(lines, `Shield {fighter.shield}`, "Shield")
 			end
 			add(lines, `Scrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`, "Scrap")
+		elseif state.isReady and state.hasYard then
+			add(lines, "Queued for the next match", "Good")
 		end
 	elseif state.phase == "End" then
 		add(lines, "Match over")
@@ -334,10 +365,6 @@ end
 -- What is happening and how long is left, for when there is little room.
 function HudText.firstLine(text: string): string
 	return string.split(text, "\n")[1]
-end
-
-local function count(amount: number, one: string, many: string): string
-	return `{amount} {if amount == 1 then one else many}`
 end
 
 local newThings: (state: State, earned: Earned) -> string
@@ -491,6 +518,9 @@ function HudText.compactLines(state: State): { Line }
 	end
 	if state.airlockTaken and not state.isReady then
 		add(lines, AIRLOCK_TAKEN, "Warn")
+	end
+	if state.problem and string.find(text, state.problem, 1, true) then
+		add(lines, state.problem, "Bad")
 	end
 	if state.news ~= "" and string.find(text, state.news, 1, true) then
 		add(lines, state.news, "Prize")

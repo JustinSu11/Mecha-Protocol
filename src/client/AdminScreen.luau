@@ -1143,16 +1143,16 @@ function AdminScreen.start()
 		local state = ReplicatedStorage:FindFirstChild("MatchState")
 		local phase = state and state:GetAttribute("Phase")
 		local timeLeft = state and state:GetAttribute("TimeLeft")
-		local ready = state and state:GetAttribute("Ready")
-		local needed = state and state:GetAttribute("Needed")
+		local players = state and state:GetAttribute("Players")
+		local joining = state and state:GetAttribute("Bots")
 		local clock = if typeof(timeLeft) == "number" then UiText.clock(timeLeft) else ""
 		phaseText.Text = if phase == "Break"
-			then `Break · next fight in {clock}`
+			then if timeLeft == 0 then "Break · no match starting yet" else `Break · next fight in {clock}`
 			elseif phase == "Fight" then `Fighting · {clock} left`
 			elseif typeof(phase) == "string" then `{phase} · {clock}`
 			else "No match yet"
-		readyText.Text = if typeof(ready) == "number" and typeof(needed) == "number"
-			then `{ready} squads ready of {needed} needed`
+		readyText.Text = if typeof(players) == "number" and typeof(joining) == "number"
+			then `{players} players waiting, {joining} bots`
 			else ""
 		local set = state and state:GetAttribute("AdminBots")
 		botText.Text = AdminActions.botsLine(if typeof(set) == "number" then set else nil)

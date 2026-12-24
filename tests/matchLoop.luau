@@ -226,6 +226,7 @@ modules.Squads = {
 modules.BotPlan = load("BotPlan")
 modules.ReadyCheck = load("ReadyCheck")
 modules.Standings = load("Standings")
+modules.Queue = load("Queue")
 modules.MatchClock = load("MatchClock")
 modules.Fights = load("Fights")
 modules.MatchPay = load("MatchPay")
@@ -383,7 +384,7 @@ Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
 
--- Changing the arena takes a few seconds. The results close when their 5 seconds are up, not after it.
+-- Changing the arena takes a few seconds. The results close when their 10 seconds are up, not after it.
 table.clear(duringRebuild)
 launch()
 fight()

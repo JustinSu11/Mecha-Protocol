@@ -249,7 +249,18 @@ modules.Scavenging = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
 for _, name in
-	{ "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "MatchPay", "Match" }
+	{
+		"ReadyCheck",
+		"SpawnPlan",
+		"ArenaLaunch",
+		"BotPlan",
+		"Standings",
+		"MatchClock",
+		"Fights",
+		"MatchPay",
+		"Queue",
+		"Match",
+	}
 do
 	modules[name] = load(name)
 end
