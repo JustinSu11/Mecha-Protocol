@@ -85,6 +85,9 @@ local modules: { [string]: any } = {
 		isUnder = function(place: any)
 			return place.Y < -DomeShape.DEEPEST
 		end,
+		ceiling = function()
+			return 1800
+		end,
 	},
 	RamSpeed = require("../src/server/RamSpeed"),
 	SpeedLimit = SpeedLimit,
