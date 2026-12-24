@@ -74,6 +74,9 @@ return function(yard, slot, options)
 	shell = Instance.new("Model")
 	shell.Name = `Shell{two}`
 	shell:SetAttribute("Slot", slot)
+	-- Every device keeps the plain hall. The ring is wider than what devices load around a player (3,328 studs), so without this
+	-- the arena has no wall on its far side. The modeled pieces in front of it still load only nearby.
+	shell.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 	local function mark(part, name, side, room)
 		part.Name = name
