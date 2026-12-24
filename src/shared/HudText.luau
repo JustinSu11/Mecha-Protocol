@@ -524,7 +524,8 @@ function HudText.results(state: State): Results?
 	local share: number?, text = nil, "MAX"
 	if level < Levels.HIGHEST then
 		local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
-		share, text = (state.xp - start) / (goal - start), `{state.xp - start} / {goal - start} XP`
+		share = (state.xp - start) / (goal - start)
+		text = `{UiText.number(state.xp - start)} / {UiText.number(goal - start)} XP`
 	end
 	return {
 		title = if won then "VICTORY!" elseif state.winner == "" then "MATCH OVER" else "DEFEAT",

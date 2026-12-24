@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
 local ScreenColors = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenColors"))
+local TextPx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TextPx"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
@@ -68,6 +69,8 @@ local FOOT = 0.235
 local DETAIL, DETAIL_FADE = 0.08, 0.38
 -- How wide a letter is on average, as a share of the text size.
 local LETTER = 0.52
+-- How much of the card's width a name has beside a ribbon.
+local BESIDE_RIBBON = 0.62
 -- The smallest a single small line gets before it breaks, and how much larger two lines may be.
 local SMALLEST, BROKEN = 12, 1.6
 -- How high a small line is for its text.
@@ -203,6 +206,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local function fit()
 		local size = TvScale.size(button)
 		name.TextSize = Ui.text(math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12))
+		if sticker.Visible and sticker.Rotation ~= 0 then
+			-- A ribbon across the corner covers the end of a long name.
+			local fitting = size.X * BESIDE_RIBBON / math.max(TextPx.capitals(name.Text, 1), 1)
+			name.TextSize = math.min(name.TextSize, Ui.text(math.max(fitting, 11), math.max(fitting, 11)))
+		end
 		price.TextSize = Ui.text(math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14))
 		if words then
 			-- Long words, such as "NEXT SEASON", get smaller so they stay on the card.
@@ -312,6 +320,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 				sticker.Text = `{first or ""} {second}`
 				ShopUi.countTag(sticker)
 			end
+			fit()
 		end,
 		setBest = function(isBest: boolean)
 			if isBest ~= isTop then
