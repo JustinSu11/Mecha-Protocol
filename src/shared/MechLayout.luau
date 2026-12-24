@@ -1386,6 +1386,26 @@ local function onToday(build: BuildRules.Build): BuildRules.Build
 	return best
 end
 
+-- The build without parts that this version doesn't have. A save can hold one from a newer version that was taken back,
+-- and its player must still get in with the rest.
+local function known(build: BuildRules.Build): BuildRules.Build
+	local kept: BuildRules.Build = {}
+	local newIndex: { [number]: number } = {}
+	for index, placed in build do
+		if partOf(placed.id) or OldPlates.frame(placed.id) then
+			local part = table.clone(placed)
+			part.parent = if placed.parent then newIndex[placed.parent] else nil
+			table.insert(kept, part)
+			newIndex[index] = #kept
+		end
+	end
+	-- Only the first part says which grid the build is on.
+	if #kept > 0 then
+		kept[1].grid = build[1].grid
+	end
+	return kept
+end
+
 -- Reads a build like BuildRules.read, and moves an older one onto the grid. If not all of its parts fit there, the ones
 -- that don't are left out, but an arm moves first, see `rearm`. CPUs, beams, hinges, arms, tails and plates turn into
 -- blocks on the way, see OldParts and OldPlates.
@@ -1394,7 +1414,10 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	if not stored then
 		return nil
 	end
-	local build = withoutLooks(OldParts.swapCpu(stored))
+	local build = known(withoutLooks(OldParts.swapCpu(stored)))
+	if #build == 0 then
+		return nil
+	end
 	if not BuildRules.onGrid(build) then
 		local bare = snapsWithoutPlates(build)
 		if not MechLayout.laidOut(bare) then

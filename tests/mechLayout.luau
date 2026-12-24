@@ -273,6 +273,22 @@ for job, shape in LegSkin.SHAPES do
 		assert(math.abs(joint.x) <= half[1] and math.abs(joint.y) <= half[2] and math.abs(joint.z) <= half[3])
 	end
 end
+-- A part that this version doesn't have, such as one from a newer version that was taken back, is left out, and the
+-- player gets the rest of the mech. A build of nothing else, as a cheater can send one, isn't a build. Neither errors.
+for at = 1, #StarterKit.build + 1 do
+	local saved = table.clone(StarterKit.build)
+	table.insert(saved, at, { id = "FutureCannon", cell = { x = 9, y = 9, z = 9 }, face = 1 })
+	if at == 1 then
+		saved[1].grid, saved[2] = saved[2].grid, table.clone(saved[2])
+		saved[2].grid = nil
+	end
+	local loaded = assert(MechLayout.read(saved), "One unknown part keeps the player out")
+	local whole = assert(MechLayout.read(StarterKit.build))
+	assert(#loaded == #whole, `{#whole - #loaded} more parts are gone with the unknown one`)
+end
+assert(MechLayout.read({ { id = "x" } }) == nil)
+assert(MechLayout.read({ { id = "x", cell = { x = 0, y = 0, z = 0 }, face = 1 } }) == nil)
+
 print(
 	"ok: bent legs, the starter mech's shape, size limit, reaching the ground, turns, overlaps and 2000 random builds"
 )
