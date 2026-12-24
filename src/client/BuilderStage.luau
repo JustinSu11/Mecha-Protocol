@@ -292,7 +292,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
 		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, bottom + tall / 2, 0)))
 		wall.Parent = if mirrorShown then extras else nil
-		-- The floor can come up past a player who looks at the mech from below.
+		-- Taking off the lowest part brings the floor up, past a player who looks at the mech from below.
 		if eye and eye.Y < bottom + LOWEST_EYE then
 			eye = Vector3.new(eye.X, bottom + LOWEST_EYE, eye.Z)
 			aim()
@@ -482,9 +482,10 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	end
 
 	-- Puts the floor this many studs under the lowest block, so the player sees a part that goes there, and can look at the
-	-- underside. Not when the mech already reaches lower.
+	-- underside. Not when the mech already reaches lower. It never comes up past a player who is still down there.
 	function stage.leaveRoom(studs: number)
-		if studs ~= under then
+		local isAbove = eye == nil or eye.Y >= math.min(low.Y, base - studs) + LOWEST_EYE
+		if studs ~= under and (studs > under or isAbove) then
 			under = studs
 			placeGuides()
 		end
