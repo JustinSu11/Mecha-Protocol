@@ -134,6 +134,7 @@ local function open(speed: number, start: any, dockX: number?): World
 	}
 	local nothing = function() end
 	local BotSquads = load("src/server/BotSquads.luau", {
+		Dome = { ceiling = nothing },
 		ArenaLaunch = {
 			isInYard = function()
 				return HAS_YARD

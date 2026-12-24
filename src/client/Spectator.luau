@@ -14,6 +14,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Spectator = {}
 
 local REFRESH_EVERY = 0.1
+-- After this many seconds without the next mech, the plate says that it is still loading.
+local SAYS_LOADING = 2
 -- How long after leaving a seat the pilot is helped to stand up, in seconds.
 local STAND_WITHIN = 5
 
@@ -76,7 +78,6 @@ function Spectator.start()
 	local row = Instance.new("Frame")
 	row.AnchorPoint = Vector2.new(0.5, 1)
 	row.Position = UDim2.new(0.5, 0, 1, -EDGE)
-	row.AutomaticSize = Enum.AutomaticSize.XY
 	row.BackgroundTransparency = 1
 	row.Parent = gui
 	local layout = Instance.new("UIListLayout")
@@ -84,6 +85,7 @@ function Spectator.start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Padding = UDim.new(0, GAP)
 	layout.Parent = row
+	Ui.hug(row, layout, Enum.AutomaticSize.XY)
 	local previous = button(row, "<", HEIGHT, function()
 		ask(-1)
 	end)
@@ -98,9 +100,9 @@ function Spectator.start()
 		label.TextTruncate = Enum.TextTruncate.AtEnd
 		return label
 	end
-	local what = line(13, Ui.fonts.body, 4, 16)
+	local what = line(13, Ui.fonts.body, 0, 20)
 	what.TextColor3 = Ui.colors.dim
-	local name = line(20, Ui.fonts.title, 20, 24)
+	local name = line(20, Ui.fonts.title, 18, 30)
 	-- Takes the headset off.
 	local back = button(gui, "BACK TO HANGAR", 160, function()
 		ask(0)
@@ -131,6 +133,7 @@ function Spectator.start()
 
 	local shown: BasePart? = nil
 	local leftAt = -math.huge
+	local loadingFor = 0
 	while true do
 		local watching = player:GetAttribute("Watching")
 		local isSeated = typeof(watching) == "string"
@@ -172,7 +175,10 @@ function Spectator.start()
 		if isBack then
 			task.spawn(StartView.back)
 		end
-		if not isLoading then
+		loadingFor = if isLoading then loadingFor + REFRESH_EVERY else 0
+		if loadingFor > SAYS_LOADING then
+			what.Text, name.Text = "", "LOADING"
+		elseif not isLoading then
 			local pilot = mech and mech:GetAttribute("Pilot")
 			what.Text = if typeof(pilot) == "string" then "Watching" else ""
 			name.Text = if typeof(pilot) == "string" then string.upper(pilot) else "WAITING FOR A FIGHT"

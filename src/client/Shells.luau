@@ -10,7 +10,6 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Lob = require(Shared:WaitForChild("Lob"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Splash = require(Shared:WaitForChild("Splash"))
-local Vfx = require(Shared:WaitForChild("Vfx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
@@ -35,7 +34,7 @@ type Mark = {
 	ring: Frame?,
 }
 
--- The same colors as the outlines of mechs.
+-- Blue for the player's own side and red for everyone else.
 local FRIENDLY, HOSTILE = Color3.fromRGB(70, 150, 255), Color3.fromRGB(255, 60, 50)
 -- Around every line of a mark, so that it shows on sand.
 local OUTLINE = Color3.fromRGB(35, 35, 38)
@@ -216,7 +215,9 @@ local function newBody(gun: BasePart?): PVInstance
 	streak.Lifetime = STREAK
 	streak.FaceCamera = true
 	streak.Parent = body
-	Bursts.smoke(body)
+	if gun then
+		Bursts.trail(body, gun, false)
+	end
 	return body
 end
 
@@ -279,8 +280,8 @@ function Shells.show(shot: Barrel.Shot, lands: number)
 	place(shell, 0)
 	shell.body.Parent = workspace
 	shells[shell] = true
-	if part and part.gun then
-		Bursts.play("Muzzle", shell.body:GetPivot(), Vfx.muzzle(part.gun))
+	if gun then
+		Bursts.flash(gun, shell.body:GetPivot())
 	end
 end
 

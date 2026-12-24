@@ -34,13 +34,17 @@ local function count(list: { [number]: boolean }): number
 	end
 	return total
 end
--- No two parts share a cell, joined or loose.
+-- No two parts share any space, joined or loose. Cells are one wide each way, and some start halfway along another.
 local function overlapFree(build: BuildRules.Build): boolean
-	local each, taken = MechLayout.cells(build)
+	local each = MechLayout.cells(build)
 	for index, cells in each do
-		for _, c in cells do
-			if taken[MechLayout.cellKey(c)] ~= index then
-				return false
+		for other = 1, index - 1 do
+			for _, a in cells do
+				for _, b in each[other] do
+					if math.abs(a.x - b.x) < 1 and math.abs(a.y - b.y) < 1 and math.abs(a.z - b.z) < 1 then
+						return false
+					end
+				end
 			end
 		end
 	end
@@ -462,6 +466,21 @@ end
 local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face = 1 })
 local links = MechLayout.links(touching)
 assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
+
+-- A click that can't add anything is refused with the reason, so the builder can say it and make the Failure sound.
+local overlap = BuildEdit.plan(core, coreSpots, "JunkCube", { cell = cell(0, 0, 0), face = 4 }, 0, false, plenty)
+assert(BuildEdit.refusal(overlap) == "Another part is in the way")
+local none = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, {})
+assert(BuildEdit.refusal(none) == `No {Parts.list.JunkCannon.name} left`)
+assert(BuildEdit.refusal(pair) == nil)
+-- One side of a mirrored pair still goes on, so that click isn't refused.
+local half = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, true, { JunkCannon = 1 })
+assert(half[2].blocked and BuildEdit.refusal(half) == nil)
+-- Pointing past the last cell of the building space gives no spot, and says why.
+local far: BuildRules.Build = { { id = "JunkCube", cell = { x = BuildRules.MAX_CELL, y = 0, z = 0 }, face = 1 } }
+local farAt = MechLayout.cellMiddle(cell(BuildRules.MAX_CELL, 0, 0))
+local spot, why = BuildEdit.targetAt(far, 1, farAt, { x = 1, y = 0, z = 0 })
+assert(spot == nil and why ~= nil, "A spot past the edge was refused without a reason")
 
 print(
 	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 15000 random edits"

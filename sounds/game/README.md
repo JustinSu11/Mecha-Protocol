@@ -31,7 +31,6 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `CannonGround` | Its shell lands on the ground. New | 3 s | 1 |
 | `Railgun` | A railgun fires, every 6 seconds | 2.5 s | 1 |
 | `MachineGun` | One shot. Each gun fires every 0.15 seconds, and many guns fire at once | 0.4 s | 4 |
-| `MachineGunTail` | The echo after the last shot of a burst. New: the game starts it 0.2 seconds after that shot | 1.5 s | 1 |
 | `Scattergun` | Eight pellets at once, every 1.2 seconds, at close range | 1 s | 1 |
 | `Flak` | A gun against flyers fires, every 0.6 seconds | 0.7 s | 1 |
 | `Launcher` | A splash launcher fires a shell, every 2 seconds | 1 s | 1 |
@@ -77,6 +76,7 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Scrap` | They pick up Scrap | 0.7 s | 1 |
+| `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
 | `HitSelf` | Their own mech is hit, on top of the hit itself. Up to 6 a second. New | 0.3 s | 3 |
 | `PartLost` | A part breaks off their own mech, on top of `PartBreak`. New | 1 s | 1 |
 | `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
@@ -93,7 +93,7 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Jump` | The legs push off | 0.8 s | 1 |
 | `ThrustStart` | The thrusters light | 0.8 s | 1 |
 | `Thrust` | The thrusters burn | 3 s, loop | 1 |
-| `Hover` | Hover pads carry a mech | 3 s, loop | 1 |
+| `Hover` | Rotors over a mech chop the air, low and heavy. Make it for rotors: they take the place of hover pads soon (Justin, 2026-12-24) | 3 s, loop | 1 |
 | `Wheels` | Wheels roll over dirt | 3 s, loop | 1 |
 | `Tracks` | Tank tracks run | 3 s, loop | 1 |
 | `Skate` | Legs with wheels in their feet skate, with sparks | 3 s, loop | 1 |

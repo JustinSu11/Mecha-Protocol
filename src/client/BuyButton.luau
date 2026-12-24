@@ -1,47 +1,40 @@
 --!strict
--- The green buy button Justin approved on 2026-12-21: a thick glossy plate with the price as its biggest text, which
--- drops onto its lower edge when pressed. It covers a plain button, so a screen still only sets the button's Text.
--- Roblox can't slant a frame, so the plate is a white image that Danny's agent made, tinted for each layer.
+-- The green buy button from the page Justin picked on 2026-12-24: flat, in the one green that sells, with a darker lower
+-- edge that it drops onto when pressed. It flips to white like every other button, but keeps that green edge. On a tall
+-- button the price gets a line of its own. It covers a plain button, so a screen still only sets the button's Text.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
+local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuyButton = {}
 
 export type Mode = "Can" | "Short"
 
--- The gloss: light green above a hard line in the middle, darker below it.
-BuyButton.GLOSS = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromHex("#d6ff7a")),
-	ColorSequenceKeypoint.new(0.46, Color3.fromHex("#9bf03f")),
-	ColorSequenceKeypoint.new(0.5, Color3.fromHex("#5fd62c")),
-	ColorSequenceKeypoint.new(1, Color3.fromHex("#34b52a")),
-})
-local GREY = ColorSequence.new(Color3.fromHex("#5a6c80"), Color3.fromHex("#46586c"))
--- The rim and the outline of the letters, and the lower edge.
-BuyButton.RIM = Color3.fromHex("#072a0c")
-local LIP_COLOR = Color3.fromHex("#0a5216")
-local GREY_RIM, GREY_LIP = Color3.fromHex("#17212d"), Color3.fromHex("#263444")
--- The thin light line inside the rim.
-local LINE, GREY_LINE = Color3.fromHex("#c4f59a"), Color3.fromHex("#8394a6")
--- The image of the plate: how tall it is, and its middle, which stretches. Its slanted ends keep their shape.
-local IMAGE_TALL, IMAGE_MIDDLE = 128, Rect.new(16, 0, 240, 128)
-local SHORT = Color3.fromHex("#ff7a7d")
-local FONT = Font.new(Font.fromEnum(Enum.Font.TitilliumWeb).Family, Enum.FontWeight.Heavy)
--- How far it drops when pressed, and how thick the rim and the light line are, in pixels.
-local LIP, RIM, LINE_THICK = 6, 2, 2
+local SELL, SELL_INK = Color3.fromHex(ScreenColors.list.sell), Color3.fromHex(ScreenColors.list.sellInk)
+local WHITE, OFF = Color3.new(1, 1, 1), Color3.fromHex(ScreenColors.looks.Off.color)
+-- What something for sale and something that can't be bought right now are painted in.
+BuyButton.GREEN, BuyButton.GREY = SELL, OFF
+-- The dark letters on the green, and the darker lower edge.
+BuyButton.INK = SELL_INK
+BuyButton.LIP = Color3.fromHex(ScreenColors.looks.Hot.lip)
+local GREY_LIP = Color3.fromHex(ScreenColors.list.steel)
+local SHORT = Color3.fromHex(ScreenColors.list.short)
+local FONT = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.SemiBold)
+-- How thick the lower edge is, which is also how far the button drops, and how round its corners are, in pixels.
+local LIP, CORNER = 3, 2
 -- How much it grows under the pointer, and how long that takes in seconds.
-local GROW, GROW_TIME = 1.05, 0.09
+local GROW, GROW_TIME = 1.03, 0.09
 -- From this height, the price gets a line of its own under the words.
-local TWO_LINES = 50
--- The size of the words and the price, as shares of the button's text size.
-local WORDS, PRICE = 0.72, 1.15
+local TWO_LINES = 56
+-- The size of the words and the price on two lines, as shares of the button's text size.
+local WORDS, PRICE = 0.72, 1
 
 function BuyButton.corner(item: GuiObject, radius: number)
 	local corner = Instance.new("UICorner")
@@ -49,28 +42,21 @@ function BuyButton.corner(item: GuiObject, radius: number)
 	corner.Parent = item
 end
 
-function BuyButton.gloss(item: GuiObject, colors: ColorSequence): UIGradient
-	item.BackgroundColor3 = Color3.new(1, 1, 1)
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Color = colors
-	gradient.Parent = item
-	return gradient
-end
-
--- White letters with a thick dark edge.
-function BuyButton.letters(parent: Instance, size: number, edge: Color3): TextLabel
+-- White letters with a thick dark edge, for words over a picture. Without `edge` they are dark letters for the green.
+function BuyButton.letters(parent: Instance, size: number, edge: Color3?): TextLabel
 	local label = Ui.label(parent, "", size, FONT)
-	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextColor3 = if edge then WHITE else SELL_INK
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextWrapped = false
 	label.RichText = true
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = edge
-	stroke.Thickness = 2
-	stroke.LineJoinMode = Enum.LineJoinMode.Round
-	stroke.Parent = label
+	if edge then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = edge
+		stroke.Thickness = 2
+		stroke.LineJoinMode = Enum.LineJoinMode.Round
+		stroke.Parent = label
+	end
 	return label
 end
 
@@ -89,32 +75,20 @@ type Plate = {
 	-- Its size, and a light that crosses it.
 	grow: UIScale,
 	shine: () -> (),
-	lip: ImageLabel,
-	rims: { ImageLabel },
-	line: ImageLabel,
-	gradient: UIGradient,
-	words: TextLabel,
-	price: TextLabel,
+	paint: (color: Color3, lip: Color3) -> (),
 	show: (mode: Mode) -> (),
 }
 local plates: { [TextButton]: Plate } = {}
 
--- One slanted layer that reaches `out` pixels past its parent on every side.
-local function layer(parent: Instance, out: number): ImageLabel
-	local image = Instance.new("ImageLabel")
-	image.BackgroundTransparency = 1
-	image.Image = UiImages.icon("BuyPlate") or ""
-	image.ScaleType = Enum.ScaleType.Slice
-	image.SliceCenter = IMAGE_MIDDLE
-	image.Position = UDim2.fromOffset(-out, -out)
-	image.Size = UDim2.new(1, 2 * out, 1, 2 * out)
-	local function fit()
-		image.SliceScale = math.max(TvScale.size(image).Y, 1) / IMAGE_TALL
-	end
-	image:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-	image.Parent = parent
-	fit()
-	return image
+-- One flat layer as big as its parent, `under` pixels shorter.
+local function layer(parent: Instance, name: string, under: number): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.Size = UDim2.new(1, 0, 1, -under)
+	frame.BorderSizePixel = 0
+	BuyButton.corner(frame, CORNER)
+	frame.Parent = parent
+	return frame
 end
 
 local function make(button: TextButton): Plate
@@ -127,25 +101,18 @@ local function make(button: TextButton): Plate
 	local grow = Instance.new("UIScale")
 	grow.Parent = frame
 	-- The lower edge stays, and the face drops onto it.
-	local base = Instance.new("Frame")
-	base.Position = UDim2.fromOffset(0, LIP)
-	base.Size = UDim2.new(1, 0, 1, -LIP)
-	base.BackgroundTransparency = 1
-	base.Parent = frame
-	local baseRim, lip = layer(base, RIM), layer(base, 0)
-	local face = Instance.new("Frame")
-	face.Size = UDim2.new(1, 0, 1, -LIP)
-	face.BackgroundTransparency = 1
-	face.Parent = frame
-	local faceRim, line = layer(face, RIM), layer(face, 0)
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Color = BuyButton.GLOSS
-	gradient.Parent = layer(face, -LINE_THICK)
-	local words = BuyButton.letters(face, 16, BuyButton.RIM)
+	local lip = layer(frame, "Edge", 0)
+	local face = layer(frame, "Face", LIP)
+	-- The white plate that wipes over the green while the player is on the button.
+	local white = layer(face, "White", 0)
+	white.BackgroundColor3 = Color3.fromHex(ScreenColors.list.on)
+	local flip = HoverFlip.edge(white)
+	local words = BuyButton.letters(face, 16)
 	words.TextTruncate = Enum.TextTruncate.AtEnd
-	local price = BuyButton.letters(face, 24, BuyButton.RIM)
-	local shine = OfferMotion.band(layer(face, 0))
+	local price = BuyButton.letters(face, 24)
+	local light = layer(face, "Light", 0)
+	light.BackgroundColor3 = Color3.new(1, 1, 1)
+	local shine = OfferMotion.band(light)
 
 	local current: Mode = "Can"
 	local function write()
@@ -153,12 +120,14 @@ local function make(button: TextButton): Plate
 		local isTall = TvScale.size(button).Y >= TWO_LINES and offer ~= nil
 		local small, big = math.round(button.TextSize * WORDS), math.round(button.TextSize * PRICE)
 		words.Visible = isTall
-		words.Size, words.Position = UDim2.new(1, -20, 0.4, 0), UDim2.fromOffset(10, 3)
+		-- Two lines close together in the middle of the button.
+		words.Size, words.Position = UDim2.new(1, -16, 0, small), UDim2.new(0, 8, 0.5, -(small + big) // 2 + 1)
 		words.TextSize = small
-		price.Size = if isTall then UDim2.new(1, -20, 0.6, -2) else UDim2.new(1, -20, 1, 0)
-		price.Position = if isTall then UDim2.new(0, 10, 0.4, 0) else UDim2.fromOffset(10, 0)
+		price.Size = UDim2.new(1, -16, if isTall then 0 else 1, if isTall then big else 0)
+		price.Position = if isTall then UDim2.new(0, 8, 0.5, (small - big) // 2 - 1) else UDim2.fromOffset(8, 0)
 		price.TextSize = if isTall then big else button.TextSize
-		price.TextColor3 = if current == "Short" then SHORT else Color3.new(1, 1, 1)
+		words.TextColor3 = if current == "Short" then WHITE else SELL_INK
+		price.TextColor3 = if current == "Short" then SHORT else SELL_INK
 		if not offer then
 			price.Text = UiText.escape(button.Text)
 			return
@@ -175,9 +144,12 @@ local function make(button: TextButton): Plate
 	local function press(isDown: boolean)
 		face.Position = UDim2.fromOffset(0, if isDown and current == "Can" then LIP else 0)
 	end
-	local function hover(isOver: boolean)
-		local goal = if isOver and current == "Can" then GROW else 1
-		TweenService:Create(grow, TweenInfo.new(GROW_TIME), { Scale = goal }):Play()
+	local isOver = false
+	local function hover(isOn: boolean)
+		isOver = isOn
+		local isLit = isOn and current == "Can"
+		TweenService:Create(grow, TweenInfo.new(GROW_TIME), { Scale = if isLit then GROW else 1 }):Play()
+		HoverFlip.wipe(flip, isLit)
 	end
 	button.MouseButton1Down:Connect(function()
 		press(true)
@@ -185,34 +157,25 @@ local function make(button: TextButton): Plate
 	button.MouseButton1Up:Connect(function()
 		press(false)
 	end)
-	button.MouseEnter:Connect(function()
-		hover(true)
-	end)
 	button.MouseLeave:Connect(function()
 		press(false)
-		hover(false)
 	end)
-	-- The same for a gamepad.
-	button.SelectionGained:Connect(function()
-		hover(true)
-	end)
-	button.SelectionLost:Connect(function()
-		hover(false)
-	end)
+	HoverFlip.watch(button, hover)
 	frame.Parent = button
 	return {
 		frame = frame,
 		grow = grow,
 		shine = shine,
-		lip = lip,
-		rims = { baseRim, faceRim },
-		line = line,
-		gradient = gradient,
-		words = words,
-		price = price,
+		paint = function(color: Color3, edge: Color3)
+			face.BackgroundColor3, lip.BackgroundColor3 = color, edge
+		end,
 		show = function(mode: Mode)
+			local isNew = mode ~= current
 			current = mode
 			write()
+			if isNew then
+				hover(isOver)
+			end
 		end,
 	}
 end
@@ -252,12 +215,7 @@ function BuyButton.wear(button: TextButton, mode: Mode?)
 		end)
 	end
 	local can = mode == "Can"
-	plate.gradient.Color = if can then BuyButton.GLOSS else GREY
-	for _, rim in plate.rims do
-		rim.ImageColor3 = if can then BuyButton.RIM else GREY_RIM
-	end
-	plate.line.ImageColor3 = if can then LINE else GREY_LINE
-	plate.lip.ImageColor3 = if can then LIP_COLOR else GREY_LIP
+	plate.paint(if can then BuyButton.GREEN else BuyButton.GREY, if can then BuyButton.LIP else GREY_LIP)
 	plate.show(mode)
 	dress(button, true)
 end

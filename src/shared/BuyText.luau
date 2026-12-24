@@ -8,6 +8,8 @@ export type Currency = "Robux" | "Scrap"
 -- Such as "BUY", "1,600" and Scrap.
 export type Offer = { words: string, price: string, currency: Currency }
 
+-- The small word after a crate's price in Scrap, where its price in Robux follows.
+BuyText.SMALL_SCRAP = ' <font size="11">SCRAP</font>'
 -- Roblox's own letter for the Robux icon.
 BuyText.ROBUX = utf8.char(0xE002)
 
@@ -45,17 +47,42 @@ end
 
 -- What a crate's card says it costs, and whether that is a price. `canBuy` is false where Roblox restricts paid random
 -- items, and nothing while Roblox hasn't answered. Those players never see a price, because the shop would refuse them.
-function BuyText.crate(scrap: number?, robux: number?, canBuy: boolean?): (string, boolean)
+-- A crate that sells both ways says both, so a player who doesn't pay sees what it costs in Scrap. The two hex colors
+-- are for that case, where one color for the whole line can't say that only the Scrap is too little.
+function BuyText.crate(
+	scrap: number?,
+	robux: number?,
+	canBuy: boolean?,
+	scrapHex: string?,
+	robuxHex: string?
+): (string, boolean)
 	if canBuy == nil then
 		return "CHECKING", false
 	elseif not canBuy then
 		return "NOT FOR SALE", false
+	elseif scrap and robux then
+		-- The word is small so both fit on a phone's card.
+		local first = UiText.number(scrap) .. BuyText.SMALL_SCRAP
+		local second = `{BuyText.ROBUX} {UiText.number(robux)}`
+		first = if scrapHex then UiText.colored(first, scrapHex) else first
+		second = if robuxHex then UiText.colored(second, robuxHex) else second
+		return `{first}  {second}`, true
 	elseif robux then
 		return `{UiText.number(robux)} ROBUX`, true
 	elseif scrap then
 		return `{UiText.number(scrap)} SCRAP`, true
 	end
 	return "COMING SOON", false
+end
+
+-- What a crate's page says after a try to buy it for Scrap. `short` is how much Scrap was missing, or 0 or less.
+function BuyText.crateBought(name: string, bought: boolean, short: number): string
+	if bought then
+		return `You bought a {name}.`
+	elseif short > 0 then
+		return `Not bought. You need {UiText.number(short)} more Scrap.`
+	end
+	return "Not bought. Try again in a moment."
 end
 
 -- How much cheaper each one is in a bundle than alone, in whole percent. 0 if it saves nothing.
