@@ -268,11 +268,8 @@ local function feet(mech): number
 	return mech.PrimaryPart.Position.Y - stats.height
 end
 
--- One frame: the bot thinks and drives, and then the physics move it.
-local function frame(mech)
-	for _, tick in ticks do
-		tick(FRAME)
-	end
+-- What one frame of physics does to a mech.
+local function physics(mech)
 	local root = mech.PrimaryPart
 	local move = root:FindFirstChild("Move")
 	local velocity = root.AssemblyLinearVelocity - Vector3.yAxis * GRAVITY * FRAME
@@ -300,6 +297,14 @@ local function frame(mech)
 	end
 	root.Position, root.AssemblyLinearVelocity = position, velocity
 	root.CFrame = CFrame.new(position)
+end
+
+-- One frame: the bot thinks and drives, and then the physics move it.
+local function frame(mech)
+	for _, tick in ticks do
+		tick(FRAME)
+	end
+	physics(mech)
 end
 
 local function run(mech, seconds: number)
@@ -420,5 +425,25 @@ for _ = 1, 10 / FRAME do
 end
 assert(walker.told == 0)
 retire(walker)
+
+-- DESIGN, "Movement and controls": quadruped legs hover for 4 seconds while the jump key is held, and only thrusters that lift the mech
+-- replace that. "With a lift under 20 the mech is too heavy to fly." So a thruster that is too weak takes nothing away.
+for _, lift in { 0, 10, 19 } do
+	local hovering = newMech()
+	hovering:SetAttribute("Fly", lift)
+	hovering:SetAttribute("Float", 4)
+	hovering.PrimaryPart.Position += Vector3.yAxis * 1000
+	local start = feet(hovering)
+	local function hold(seconds: number)
+		for _ = 1, math.round(seconds / FRAME) do
+			MechDrive.step(hovering, Vector3.zero, FRAME, false, nil, false, true, false)
+			physics(hovering)
+		end
+	end
+	hold(3.9)
+	assert(math.abs(feet(hovering) - start) < 10, `With a lift of {lift} it moved {feet(hovering) - start} studs`)
+	hold(3)
+	assert(feet(hovering) < start - 20, `With a lift of {lift} it hovers for more than 4 seconds`)
+end
 
 print("ok: a bot takes off, keeps its height, gets over higher ground and walls, lands without lift and can stay down")
