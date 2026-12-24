@@ -173,8 +173,8 @@ local function rewardCard(parent: Instance, reward: Step, name: string, isBest: 
 		gives.TextColor3 = colors.scrap
 		local unit = ShopUi.label(card, "Scrap", 13)
 		unit.AnchorPoint = Vector2.new(0, 1)
-		unit.Position = UDim2.new(0, 0, 1, -10)
-		unit.Size = UDim2.new(1, 0, 0, 16)
+		unit.Position = UDim2.new(0, 0, 1, -8)
+		unit.Size = UDim2.new(1, 0, 0, 20)
 		unit.TextXAlignment = Enum.TextXAlignment.Center
 		unit.TextColor3 = colors.dim
 	else
@@ -715,11 +715,10 @@ function ContractScreen.start()
 		end
 	end
 
-	-- Sizes both pages and the reward cards to the window.
+	-- Sizes both pages and the reward cards to the window. The tabs start where the rows below them start.
 	local function layOut()
 		local area = TvScale.size(menu.window.body)
 		local outside, room = area.X, area.Y - ShopUi.TABS_HEIGHT - 12
-		ShopUi.fitTabs(tabs, outside)
 		local lines = DailyFit.lines(outside - 2 * PAGE_SIDES, #MatchRewards.list)
 		local isSlim = lines > 1
 		local sides = if isSlim then PAGE_SIDES_SLIM else PAGE_SIDES
@@ -727,6 +726,10 @@ function ContractScreen.start()
 			item.PaddingLeft, item.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
 		end
 		local width = outside - 2 * sides
+		if tabRow and tabRow:IsA("ScrollingFrame") then
+			tabRow.Position, tabRow.Size = UDim2.fromOffset(sides, 0), UDim2.fromOffset(width, ShopUi.TABS_HEIGHT)
+		end
+		ShopUi.fitTabs(tabs, width)
 		local ruleHeight = if isSlim then RULE_HEIGHT_SLIM else RULE_HEIGHT
 		local tall = math.max(room, if isSlim then DailyFit.LEAST_CONTRACTS else DailyFit.LEAST_HEIGHT)
 		steps.layOut(width, room, isSlim)
