@@ -2259,6 +2259,7 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 - **K/D** is mechs destroyed divided by deaths. Someone who never died counts as having died once.
 - **Whose:** anyone can look at anyone. That is everyone in the same server, and any player on the leaderboard, even when they aren't online. Someone in another server may show numbers that are a few minutes old.
 - **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
+- **Looking up:** pilots and uploads that need a new read from the saves are limited to 10 at once and then one every 3 seconds for each player, and none while the server has few reads left, so nobody can stall saving. Claude's choice.
 
 ## Clans
 
