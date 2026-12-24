@@ -31,6 +31,21 @@ function TvScale.at(point: Vector2): Vector2
 	return point / TvScale.now()
 end
 
+-- How many real pixels one offset of something is, with every UIScale above it. A window can have one of its own.
+function TvScale.of(item: Instance): number
+	local scale = 1
+	local at: Instance? = item
+	while at do
+		for _, child in at:GetChildren() do
+			if child:IsA("UIScale") then
+				scale *= child.Scale
+			end
+		end
+		at = if at:IsA("ScreenGui") then nil else at.Parent
+	end
+	return scale
+end
+
 local function apply(gui: ScreenGui)
 	local found = gui:FindFirstChild(NAME)
 	local scale = TvScale.now()
