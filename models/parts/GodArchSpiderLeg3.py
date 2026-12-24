@@ -26,11 +26,15 @@ MESHES = meshes()
 FEATHER = ((0.0, 0.4), (0.18, 0.82), (0.52, 1.0), (0.8, 0.8), (1.0, 0.1))
 
 
-def feather(k, m, base, tip, wide, normal, bend=0.3, th=0.32, quill=True, barbs=True, rib=0.6):
-    """A white feather with a silver end and a gold quill."""
+def feather(k, m, base, tip, wide, normal, bend=0.3, th=0.32, quill=True, barbs=True, rib=0.6, back=False):
+    """A white feather with a silver end and a gold quill, on its `back` too where both sides show."""
     f = Blade(base, tip, wide, normal, bend, th, FEATHER)
     f.body(k, "Primary", "Secondary", 0.66)
-    f.rib(k if quill else m, "Accent", 0.02, rib, 0.17, False)
+    f.rib(k if quill else m, "Accent", 0.02, rib, 0.17, back)
+    if back:  # two pairs of barbs that stay from afar
+        for t in (0.24, 0.44):
+            for s in (-1, 1):
+                pipe(k, "Secondary", [f.at(t, 0, -th * 0.9 - 0.05), f.at(t + 0.16, s * 0.9, -th * 0.09 - 0.05)], 0.13, 3, 1)
     if barbs:
         f.veins(m, "Secondary", (0.2, 0.42), 0.09)
         for s in (-1, 1):  # quill on the silver end, close up
@@ -42,7 +46,7 @@ def tier(k, m, path, t0, t1, i):
     """One crab segment of plumage: a feather on the ridge and two on each flank, with their tips over the next segment."""
     span = t1 - t0
     mid = (t0 + t1) / 2
-    feather(k, m, path.at(t0) + path.up(t0) * 0.55, path.at(t1 + span * 0.55) + path.up(t1) * 2.6, 1.55, path.up(mid), 0.5, 0.34, i % 2 == 0)
+    feather(k, m, path.at(t0) + path.up(t0) * 0.55, path.at(t1 + span * 0.55) + path.up(t1) * 2.6, 1.55, path.up(mid), 0.5, 0.34)
     for s in (-1, 1):
         base = path.at(t0 - 0.02) + SIDE * s * 1.45 + path.up(t0) * 0.5
         tip = path.at(t1 + span * 0.75) + SIDE * s * (2.3 + 0.12 * (i % 2)) - path.up(t1) * 1.6
@@ -90,9 +94,9 @@ def wing(k, m, s):
     for i, (at, deg, long, wide) in enumerate(flight):
         a = math.radians(deg)
         way = V((math.cos(a), 0, math.sin(a)))
-        out = SIDE * s * (0.16 * i)
-        feather(k, m, at + out - way * 0.3, at + way * long + out + SIDE * s * 0.45, wide, SIDE * s, 0.25, 0.22, rib=0.94)
-        over = at + SIDE * s * (0.16 * i + 0.72)
+        out = SIDE * s * (0.24 * i)  # a clear step from one to the next, on the inside of the wing too
+        feather(k, m, at + out - way * 0.3, at + way * long + out + SIDE * s * 0.45, wide, SIDE * s, 0.25, 0.22, rib=0.94, back=True)
+        over = at + SIDE * s * (0.2 * i + 0.72)
         feather(k, m, over - way * 0.2, over + way * long * 0.42 + SIDE * s * 0.3, wide * 0.78, SIDE * s, 0.15, 0.22, True, False, rib=0.9)
     arm = [root, elbow + SIDE * s * 0.75, wrist + SIDE * s * 0.75]
     for p, q_ in zip(arm, arm[1:]):
@@ -166,7 +170,22 @@ def foot(k, m):
     lathe(k, "Glow", ANKLE.lerp(TIP, 0.85), ANKLE.lerp(TIP, 0.9), [(0, 0.6), (1, 0.48)], 6)
 
 
+def without_hidden(part):
+    """The kit leaves hidden faces of more than one square stud alone. With four times the rays they can go too, and the far model
+    has their triangles for the ribs."""
+    trim = part.trim_hidden
+
+    def both():
+        gone, part.keeps, part.rays = trim(), 99.0, 5000
+        return gone + trim()
+
+    part.trim_hidden = both
+
+
 def build():
     b = make("GodArchSpiderLeg3", PAINTS, thigh, shin, foot)
     b.shine = dict(Primary=(0.15, 0.3), Secondary=(0.6, 0.28), Accent=(0.85, 0.28), Gold=(0.85, 0.28), Hardware=(0.5, 0.35), Detail=(0.85, 0.35))
+    for name, part, _, _ in b.nodes:
+        if name.startswith("keep"):
+            without_hidden(part)
     return b

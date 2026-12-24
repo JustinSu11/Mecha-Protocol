@@ -431,8 +431,7 @@ def clasps(p, at, sizes, out, t0, t1, count, plates):
             return c + Yv * math.sin(w) * a * k - n * math.cos(w) * b * k
 
         under = any(lo - 0.02 <= t <= hi + 0.02 for lo, hi in plates)  # there the ends stop short, under the bone
-        end = 1.45 if under else 1.9
-        arc_ = [spot(w) for w in (-end, -1.1, -0.4, 0.4, 1.1, end)]
+        arc_ = [spot(w) for w in ((-1.1, -0.4, 0.4, 1.1) if under else (-1.9, -1.1, -0.4, 0.4, 1.1, 1.9))]
         pipe(p.far, "Hardware" if i % 2 else "Secondary", arc_, 0.46, 3, 1)
         for w, keel in zip((-0.95, 0.95), keels):
             keel.append(spot(w, 1.12))
@@ -516,24 +515,26 @@ def shin(p):
         horned = long - 3.8  # from here to the tip the tusk is dark horn
         gone = 0.9
         while gone < horned - 1.6:  # a bronze band every few studs
-            sleeve("Accent", (gone - 0.4, gone, gone + 0.4), 0.22, 6)
+            # the last one is wider, or the corners of the tusk cut it into tabs where the tusk hooks
+            sleeve("Accent", (gone - 0.4, gone, gone + 0.4), 0.45 if gone + 3.0 >= horned - 1.6 else 0.22, 6)
             gone += 3.0
         sleeve("Accent", (horned - 0.45, horned, horned + 0.45), 0.34, 6)
         sleeve("Secondary", (horned, horned + 1.3, horned + 2.6, long + 0.15), 0.14, 7)
-        for t in (0.36, 0.62):  # two struts hold it to the ice
+        for t, gap in ((0.36, 0.39), (0.62, 0.64)):  # two struts hold it to the ice, out of the gaps between the bells
             i = int(t * (len(path) - 1))
             q = path[i]
-            a_ = at(0.16 + t * 0.9)[0] + Yv * s * 2.0
+            a_ = at(gap)[0] + Yv * s * 2.0
             bar(p, a_, q, 0.48)
-            rod(p, "Accent", a_.lerp(q, 0.55), a_.lerp(q, 0.72), 0.75, 5)
+            rod(p, "Accent", a_.lerp(q, 0.66), a_.lerp(q, 0.84), 0.75, 5)
         spun(p.far, "Hardware", pts[0] - SHIN * 1.6, pts[0] + SHIN * 0.4, [(0, 1.3), (0.3, 1.9), (1, 1.75)], 10)
         rod(p, "Hardware", on(1.0, 0.6, s * 2.6), pts[0], 0.9)
         for t in (0.32, 0.56, 0.78):  # the shaggy coat under the plates
             c, d = at(t)
             a, b = sized(sizes, t)
-            q = c + Yv * s * (a + 1.0) - FRONT * 1.0
+            # the upper bell flares wide at its lip, so the first tuft hangs further out and lower
+            q = c + Yv * s * (a + (2.0 if t == 0.32 else 1.0)) - FRONT * (2.0 if t == 0.32 else 1.0)
             locks(p, q, d, s, 3)
-            rod(p, "Hardware", c + Yv * s * 1.0 - FRONT * 1.0, q, 0.45)
+            rod(p, "Hardware", c + Yv * s * 1.0 - FRONT * (2.0 if t == 0.32 else 1.0), q, 0.45)
     cuff(p, 3.5)
 
 

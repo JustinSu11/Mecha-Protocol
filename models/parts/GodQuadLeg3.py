@@ -23,12 +23,12 @@ PAINTS = dict(
     Glow="#ffee70",  # pale bright yellow, clearly lighter than the gold
 )
 GLOW = "#ffee70"
-PLAIN = 10300
+PLAIN = 10000
 MESHES = __import__("parts.ColossusQuadLeg2", fromlist=["MESHES"]).MESHES
 SHADES = shades()
 
 
-def tablet(p, at, up, out, wide, long, seed, thick=1.7):
+def tablet(p, at, up, out, wide, long, seed, thick=1.7, sign=False):
     """A marble tablet with a rounded head on a jade back: a golden frame, a sun disc in its head, lines of golden writing and
     veins in the stone. `at` is the middle of its back, `up` points to its head and `out` away from the leg."""
     at, up, out = V(at), V(up).normalized(), V(out).normalized()
@@ -59,17 +59,17 @@ def tablet(p, at, up, out, wide, long, seed, thick=1.7):
     # with its sun and writing stays open between them.
     yc, rad = long - wide * 0.72, wide * 0.78
 
-    def arch(x, r, high, base=0.15):
-        return [tuple(move(x, yc + math.cos(math.pi * i / 5) * r, top - base + math.sin(math.pi * i / 5) * high) @ V((0, 0, 0))) for i in range(6)]
+    def arch(x, r, high, base=0.15, n=4):
+        return [tuple(move(x, yc + math.cos(math.pi * i / n) * r, top - base + math.sin(math.pi * i / n) * high) @ V((0, 0, 0))) for i in range(n + 1)]
 
     for s in (-1, 1):
         x = s * (wide - 0.3)
         k.loft("Primary", FLAT, [arch(x + dx, rad, 1.6) for dx in (-0.28, 0.28)])
-        p.trim.loft("Accent", FLAT, [arch(x + dx, rad + 0.16, 2.0, 0.4) for dx in (-0.12, 0.12)])
+        p.trim.loft("Accent", FLAT, [arch(x + dx, rad + 0.16, 2.0, 0.4, 5) for dx in (-0.12, 0.12)])
     # The sun disc in the head.
     c = move(0, long - wide * 0.86, top) @ V((0, 0, 0))
-    spun(k, "Accent", c - out * 0.15, c + out * 0.45, [(0, wide * 0.34), (1, wide * 0.27)], 8)
-    spun(p.trim, "Secondary", c + out * 0.35, c + out * 0.72, [(0, wide * 0.17), (1, wide * 0.1)], 6)
+    spun(k, "Accent", c - out * 0.15, c + out * 0.45, [(0, wide * 0.34), (1, wide * 0.27)], 6)
+    spun(k, "Secondary", c + out * 0.35, c + out * 0.75, [(0, wide * 0.2), (1, wide * 0.13)], 6)  # the jade stone
     # The writing: short golden strokes in lines.
     low, high = -long + 1.25, long - wide * 1.45
     rows = max(int((high - low) / 1.15) + 1, 2)
@@ -100,22 +100,24 @@ def tablet(p, at, up, out, wide, long, seed, thick=1.7):
             block("Accent", move(s * (wide + 0.2), y, -0.2), [(-0.35, -0.55), (0.35, -0.55), (0.35, 0.55), (-0.35, 0.55)], top + 0.2)
             bolt_(p.trim, move(s * (wide + 0.2), y, top) @ V((0, 0, 0)), out, 0.28)
     # The back: a steel spine with two golden crossbars and a round seal.
-    block("Hardware", move(0, 0, -0.4), [(-0.55, -long + 0.4), (0.55, -long + 0.4), (0.55, long - 1.0), (-0.55, long - 1.0)], 0.5)
+    place, pts = move(0, 0, -0.4), [(-0.55, -long + 0.4), (0.55, -long + 0.4), (0.55, long - 1.0), (-0.55, long - 1.0)]
+    (p.trim if sign else k).loft("Hardware", place, [[(x, y, z) for x, y in pts] for z in (0, 0.5)])  # far off it showed as a black stub
     for y in (-long * 0.6, long * 0.4):
         p.trim.loft("Accent", move(0, y, -0.62), [[(x, v, z) for x, v in ((-wide - 0.1, -0.35), (wide + 0.1, -0.35), (wide + 0.1, 0.35), (-wide - 0.1, 0.35))] for z in (0, 0.72)])
         for x in (-wide * 0.65, wide * 0.65):
             bolt_(p.trim, move(x, y, -0.62) @ V((0, 0, 0)), -out, 0.24)
     # A golden rim around the back, and a carved sign in its head: a ring around a jewel between two bars.
     turned = f @ Matrix.Rotation(math.pi, 4, "Y")
-    p.trim.band("Accent", turned, shape(wide + 0.4, long + 0.4), 0.15, 0.7, 0.0, 0.4)
+    back = k if sign else p.trim  # where the back is seen, the far model keeps its rim and sign
+    back.band("Accent", turned, shape(wide + 0.4, long + 0.4), 0.15, 0.7, 0.0, 0.4)
     for y, w in ((long - wide * 0.8 + 0.95, wide * 0.45), (long - wide * 0.8 - 0.95, wide * 0.7)):
-        p.trim.slab("Accent", move(0, y, -0.45), [(-w, -0.22), (w, -0.22), (w, 0.22), (-w, 0.22)], 0.55, 0.08)
+        back.slab("Accent", move(0, y, -0.45), [(-w, -0.22), (w, -0.22), (w, 0.22), (-w, 0.22)], 0.55, 0.0 if sign else 0.08)
     for s in (-1, 1):
         x = s * wide * 0.62
         p.trim.slab("Accent", move(x, long - wide * 0.8, -0.35), [(-0.2, -0.75), (0.2, -0.75), (0.2, 0.75), (-0.2, 0.75)], 0.45, 0.08)
     # A small boss in the back of the head, so that it is not a bare field of jade.
     c = move(0, long - wide * 0.8, 0.1) @ V((0, 0, 0))
-    spun(p.trim, "Accent", c, c - out * 0.6, [(0, wide * 0.3), (1, wide * 0.18)], 6)
+    spun(back, "Accent", c, c - out * 0.6, [(0, wide * 0.3), (1, wide * 0.18)], 6)
     c = move(0, -long * 0.1, -0.4) @ V((0, 0, 0))
     spun(p.trim, "Accent", c + out * 0.1, c - out * 0.55, [(0, 1.15), (1, 0.8)], 6)
     return f
@@ -156,7 +158,7 @@ def shin(p):
             y = s * (wide + 0.55)
             out = (FRONT + Yv * s * 0.24).normalized()
             at = on(tt, h, y)
-            tablet(p, at, -SHIN, out, wide, long, i * 2 + (s > 0))
+            tablet(p, at, -SHIN, out, wide, long, i * 2 + (s > 0), sign=i == 0)
             beam(p, on(tt - 0.3, 2.7 + 1.3, s * 1.2), at - out * 0.3 - Yv * s * 1.0, 0.36, False)
     # A golden stylus along each side, on two axles through the cage.
     for s in (-1, 1):

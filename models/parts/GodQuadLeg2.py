@@ -142,6 +142,21 @@ def thick(s):
     return 0.5
 
 
+def strut(p, t):
+    """A rod from the bone up into the light of the arc, with a golden collar every few studs and a socket where it goes in."""
+    foot_ = on(t, 0.0)
+    way = on(t, 1.0) - foot_
+    shin_way = on(t + 1.0, 0.0) - foot_
+    # The spot of the arc straight out from the bone.
+    s = min((ARC.long * i / 600 for i in range(300, 601)), key=lambda s: abs((ARC.pos(s) - foot_).dot(shin_way)))
+    reach = (ARC.pos(s) - foot_).dot(way)
+    face = reach - 2.6 * thick(s)  # the underside of the light and its clamps
+    bar(p, foot_, foot_ + way * (reach - 1.0 * thick(s)), 0.7)
+    for h, r, half in [(face, 1.25, 0.6)] + [(face * i / math.ceil(face / 3.0), 1.05, 0.42) for i in range(1, math.ceil(face / 3.0))]:
+        c = foot_ + way * h
+        spun(p.far, "Accent", c - way * half, c + way * half, [(0, r), (1, r)], 6)
+
+
 def shin(p):
     drum(p, KNEE, 2.8, 6.3)
     bands(p, KNEE, 2.85, ((2.1, 0.9, "Secondary"), (4.3, 1.2, "Accent")))
@@ -187,8 +202,7 @@ def shin(p):
             c = a.lerp(e, t)
             spun(k, "Accent", c - way * 0.45, c + way * 0.45, [(0, 1.15), (1, 1.15)], 6)
     for t in (7.0, 14.0, 20.0):
-        h = {7.0: 7.2, 14.0: 5.6, 20.0: 2.8}[t]
-        bar(p, on(t, 0.0), on(t, h), 0.7)
+        strut(p, t)
 
 
 def thigh(p):

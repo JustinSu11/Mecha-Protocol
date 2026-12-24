@@ -1,8 +1,10 @@
-"""Second Beak: an over and under shotgun in the head of a black raven. Two stacked barrels reach out of a tall narrow beak, green fire
-burns in the slit between them, the bearing is the eye, and fat shells stand up along the neck like its hackles.
+"""Second Beak: an over and under shotgun in the head of a black raven. Two stacked barrels reach out of a tall narrow beak that falls
+in one curve to a free hook, green fire burns in the slit between them, and fat shells stand up along the neck like its hackles.
 
 References from the sheet: the pump and semi-auto shotguns of World of Guns (https://store.steampowered.com/app/262410/), a shell
 saddle (photo by Mesa Tactical, CC BY) and a pierced heat shield (photo by Laineema, CC BY)."""
+
+from mathutils.bvhtree import BVHTree
 
 from kit.kit import inset
 from kit.remake import *  # noqa: F403
@@ -22,7 +24,7 @@ PAINTS = {
 GLOW = "#dcffa8"
 PLAIN = 10500
 
-MID, REACH, R = 0.4, 1.75, 0.92  # the slit, how far each barrel is from it, and a barrel
+MID, REACH, R = 0.4, 2.25, 0.92  # the slit, how far each barrel is from it, and a barrel
 
 
 def fire(at, _normal):
@@ -31,10 +33,12 @@ def fire(at, _normal):
         way = (math.hypot(at[1], at[2]) - 1.6) / 1.1
     elif at[1] < -0.45:
         way = math.hypot(at[0], abs(at[2] - (MID - 0.2)) - 1.5) / 0.5
+    elif at[1] < 6 and at[2] - MID > 2.3:  # the eye on the beak
+        way = math.hypot((at[1] - EYE[1]) / 1.15, (at[2] - EYE[2]) / 0.5) - 0.1
     elif abs(at[2] - MID) > 0.8:
         way = 0.92
     else:
-        way = abs(at[2] - MID) / flame(at[1]) * 1.25 - 0.14
+        way = abs(at[2] - MID) / flame(at[1]) * 1.25 - 0.14 if abs(at[0]) > 0.02 else 0.3
     way = min(1, max(0, way))
     return ((1 - way) ** 1.8 + 0.03, 1 - 0.68 * way, (1 - way) ** 2.2 + 0.01)
 
@@ -42,170 +46,206 @@ def fire(at, _normal):
 SHADES = {"Glow": fire}
 
 
-# The beak: at each point along the gun half its width, and how far its cutting edge, its shoulder and its ridge are from the slit. Where
-# the edge jumps, a big notch bites into the fire.
-UPPER = [
-    (-0.5, 1.5, 1.2, 2.95, 4.1), (1.4, 1.58, 1.2, 3.1, 4.42), (3.2, 1.54, 1.1, 3.15, 4.45), (4.35, 1.5, 0.34, 3.12, 4.44), (4.65, 1.49, 1.08, 3.12, 4.43),
-    (5.9, 1.43, 1.0, 3.05, 4.36), (6.75, 1.38, 0.36, 2.95, 4.26), (7.05, 1.36, 1.0, 2.9, 4.22), (7.9, 1.3, 0.92, 2.8, 4.05),
-]  # fmt: skip
-LOWER = [
-    (-0.5, 1.5, 1.2, 2.7, 3.7), (1.4, 1.52, 1.2, 2.85, 3.98), (3.2, 1.46, 1.1, 2.8, 3.86), (5.3, 1.38, 0.36, 2.6, 3.55), (5.6, 1.36, 1.05, 2.57, 3.5),
-    (6.7, 1.28, 1.0, 2.4, 3.25),
-]  # fmt: skip
-# Where it ends. The upper half bends down in front of the slit to one sharp hook, and the lower half runs out to a point under its
-# barrel: half its width, then (y, distance from the slit) of the edge, the shoulder and the ridge.
-HOOK = {
-    1: (
-        (1.26, (8.25, 0.88), (8.55, 2.6), (8.75, 3.82)),
-        (1.22, (8.5, 0.72), (9.05, 2.3), (9.5, 3.28)),
-        (1.16, (8.62, 0.45), (9.35, 1.5), (10.15, 2.2)),
-        (1.02, (8.72, 0.18), (9.5, 0.75), (10.4, 0.9)),
-        (0.66, (8.86, -0.14), (9.5, 0.12), (10.3, 0.2)),
-        (0.34, (9.05, -0.45), (9.5, -0.36), (10.0, -0.34)),
-        (0.05, (9.36, -0.86), (9.42, -0.86), (9.5, -0.84)),
-    ),
-    -1: (
-        (1.2, (7.2, 1.35), (7.45, 2.2), (7.6, 3.08)),
-        (1.05, (7.75, 1.95), (7.95, 2.35), (8.15, 2.98)),
-        (0.1, (8.62, 2.72), (8.64, 2.74), (8.66, 2.86)),
-    ),
-}
+# The beak. Each row is a cut through one half: half its width, then the cutting edge, the shoulder and the ridge as (y, distance from
+# the slit). The upper half falls in one long curve from the crest at the hinge and runs out under its barrel into a hook that points down
+# and back. The lower half ends in a point under its own barrel.
+UPPER = (
+    (1.75, (-0.5, 1.3), (-0.5, 2.9), (-0.5, 4.2)),
+    (1.95, (0.6, 1.36), (0.6, 3.1), (0.6, 4.5)),
+    (1.93, (2.0, 1.36), (2.0, 3.1), (2.0, 4.46)),
+    (1.84, (3.4, 1.32), (3.4, 3.0), (3.45, 4.26)),
+    (1.72, (4.7, 1.27), (4.75, 2.84), (4.9, 3.92)),
+    (1.58, (5.9, 1.2), (6.0, 2.62), (6.2, 3.46)),
+    (1.44, (6.95, 1.1), (7.15, 2.3), (7.4, 2.92)),
+    (1.3, (7.85, 0.94), (8.1, 1.88), (8.45, 2.28)),
+    (1.12, (8.55, 0.7), (8.85, 1.36), (9.25, 1.62)),
+    (0.86, (9.02, 0.36), (9.35, 0.8), (9.78, 0.95)),
+    (0.54, (9.3, -0.02), (9.56, 0.24), (9.95, 0.3)),
+    (0.3, (9.42, -0.4), (9.56, -0.26), (9.79, -0.22)),
+    (0.04, (9.42, -0.84), (9.44, -0.84), (9.47, -0.83)),
+)
+LOWER = (
+    (1.7, (-0.5, 1.3), (-0.5, 2.75), (-0.5, 3.8)),
+    (1.85, (1.0, 1.36), (1.0, 2.95), (1.0, 4.14)),
+    (1.8, (2.6, 1.32), (2.6, 2.92), (2.6, 4.08)),
+    (1.66, (4.2, 1.26), (4.2, 2.84), (4.2, 3.92)),
+    (1.5, (5.6, 1.2), (5.6, 2.72), (5.6, 3.7)),
+    (1.36, (6.7, 1.24), (6.7, 2.62), (6.75, 3.5)),
+    (1.2, (7.3, 1.8), (7.5, 2.55), (7.7, 3.4)),
+    (0.85, (8.0, 2.4), (8.15, 2.75), (8.35, 3.34)),
+    (0.08, (8.95, 3.18), (8.97, 3.2), (9.0, 3.32)),
+)
+# Where the cutting edge bites into the fire: (y, distance from the slit), on top of its own line.
+TEETH = {1: ((3.0, None), (4.15, 0.46), (4.45, None), (6.45, 0.46), (6.75, None)), -1: ((3.2, None), (5.2, 0.48), (5.5, None))}
 
 
-def beak_at(y, q):
-    """Width, edge, shoulder and ridge of a half of the beak, where it runs straight."""
-    table = UPPER if q > 0 else LOWER
-    for a, b in zip(table, table[1:]):
-        if y <= b[0]:
+def horn_at(q, u):
+    """The cut at row `u`, which may lie between two rows: half the width, the edge, the shoulder and the ridge."""
+    rows = UPPER if q > 0 else LOWER
+    i = min(int(max(u, 0)), len(rows) - 2)
+    t = u - i
+    (w0, *a), (w1, *b) = rows[i], rows[i + 1]
+    return (w0 + (w1 - w0) * t, *(Vector((*x, 0)).lerp(Vector((*y, 0)), t) for x, y in zip(a, b)))
+
+
+def row_of(q, y):
+    """The row whose cutting edge is at y."""
+    rows = UPPER if q > 0 else LOWER
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
+        if y <= b[1][0]:
             break
-    t = min(1, max(0, (y - a[0]) / (b[0] - a[0])))
-    return tuple(u + (v - u) * t for u, v in zip(a[1:], b[1:]))
+    return i + (y - a[1][0]) / (b[1][0] - a[1][0])
 
 
 def cuts(q):
-    """All cross-sections of a half of the beak: half its width, and the edge, the shoulder and the ridge as (y, distance)."""
-    return [(w, V(y, lo, 0), V(y, mid, 0), V(y, top, 0)) for y, w, lo, mid, top in (UPPER if q > 0 else LOWER)] + [(w, *(V(*p, 0) for p in pts)) for w, *pts in HOOK[q]]
+    """All cuts for the body, with its teeth."""
+    made = [(u, None) for u in range(len(UPPER if q > 0 else LOWER))] + [(row_of(q, y), bite) for y, bite in TEETH[q]]
+    out = []
+    for u, bite in sorted(made, key=lambda x: x[0]):
+        w, e, m, t = horn_at(q, u)
+        out.append((w, Vector((e.x, bite, 0)) if bite else e, m, t))
+    return out
 
 
-def beak_ring(y, q, more=0.0):
-    w, lo, mid, top = beak_at(y, q)
-    w, lo, mid, top = w + more, lo - more * 0.6, mid + more * 0.4, top + more
-    r = 0.2 * w
-    return [(x, y, MID + q * h) for x, h in ((w, lo), (w * 0.98, mid), (r, top), (-r, top), (-w * 0.98, mid), (-w, lo))]
+def skin(s, q, u, v, out=0.0):
+    """A point on a flank of the beak, `out` over it: v runs from the cutting edge (0) over the shoulder (1) to the ridge (2)."""
+    w, e, m, t = horn_at(q, u)
+    if v <= 1:
+        p, x, way = e.lerp(m, v), w * (1 - 0.02 * v), Vector((1, 0, 0))
+    else:
+        p, x = m.lerp(t, v - 1), w * (0.98 - 0.78 * (v - 1))
+        way = Vector(((t - m).length, (t - m).x * 0.6, 0.78 * w)).normalized()
+        if t.x - m.x > 0.15:  # on the bend it also looks forward
+            way = Vector((way.x, way.y + 0.35, way.z * 0.7)).normalized()
+    return Vector((s * (x + way.x * out), p.x + way.y * out, MID + q * (p.y + way.z * out)))
+
+
+def strip(k, ch, s, q, us, lo, hi, high, edge=0.1):
+    """A long plate that follows the horn. `lo` and `hi` say between which lines it lies at each way along, from 0 to 1."""
+    rings = []
+    for i, u in enumerate(us):
+        t = i / (len(us) - 1)
+        a, b = lo(t), hi(t)
+        c = min(edge, (b - a) * 0.3)
+        rings.append([skin(s, q, u, v, h) for v, h in ((a, -0.06), (a + c, high), (b - c, high), (b, -0.06))])
+    k.loft(ch, FLAT, rings)
+
+
+def seam(k, s, q, us, v, wide, high=0.14, ch="Accent"):
+    """A raised gold line along the horn, `wide` studs to each side, thinner toward the tip."""
+    rings = []
+    for i, u in enumerate(us):
+        w = wide * (1 - 0.35 * i / (len(us) - 1))
+        a, b = skin(s, q, u, v - 0.02), skin(s, q, u, v + 0.02)
+        up = (b - a).normalized() * w
+        c = skin(s, q, u, v)
+        rings.append([c - up + (skin(s, q, u, v, -0.05) - c), skin(s, q, u, v, high), c + up + (skin(s, q, u, v, -0.05) - c)])
+    k.loft(ch, FLAT, rings)
+
+
+def patch(s, q, u, v):
+    """A plane that lies on the horn there, and which way its x runs: 1 for toward the tip."""
+    at = skin(s, q, u, v)
+    along_ = (skin(s, q, u + 0.3, v) - skin(s, q, u - 0.3, v)).normalized()
+    out = (skin(s, q, u, v, 1.0) - at).normalized()
+    up = (skin(s, q, u, v + 0.1) - at).normalized()
+    up = (up - along_ * up.dot(along_)).normalized()
+    f = face(at, along_, up, out)
+    return f, 1 if f.col[0].to_3d().dot(along_) > 0 else -1
+
+
+EYE_U, EYE_V = 2.4, 1.3
+EYE = skin(1, 1, EYE_U, EYE_V, 0.3)
+
+
+def eye(k, o, s):
+    """The raven's eye: fire with a white heart in a gold rim, under a heavy brow that falls toward the tip."""
+    f, d = patch(s, 1, EYE_U, EYE_V)
+    turn = lambda pts: [(d * x, y) for x, y in pts]  # noqa: E731
+    almond = [(-1.12, 0.12), (-0.55, 0.44), (0.2, 0.4), (0.8, 0.08), (1.2, -0.3), (0.5, -0.42), (-0.4, -0.36)]
+    raised(k, "Accent", f, turn(inset(almond, -0.17)), 0.05, 0.3, 0.06)
+    rings = [[(d * x * m, y * m, z) for x, y in almond] for m, z in ((1, 0.2), (0.94, 0.38), (0.36, 0.5))]
+    k.loft("Glow", f, rings if d > 0 else [r[::-1] for r in rings])
+    brow = [(-1.6, 0.4), (-0.6, 0.56), (0.3, 0.46), (1.0, 0.1), (1.95, -0.56), (1.35, 0.3), (0.45, 0.74), (-0.6, 0.82), (-1.6, 0.68)]
+    raised(k, "Gold", f, turn(brow), 0.04, 0.46, 0.05)
+    raised(k, "Primary", f, turn([(x + 0.02, y + 0.1) for x, y in inset(brow, 0.05)]), 0.3, 0.58, 0.08)
+    for i in range(3):
+        bolt(o, f @ Vector((d * (-1.05 + 0.65 * i), 0.7 - 0.03 * i, 0.54)), f.to_3x3() @ Vector((0, 0, 1)), 0.09, "Gold")
+
+
+def slit(k, s, q, u, v, long, high, lean=0.0):
+    """A narrow slit in a plate with the fire behind it, in a gold rim."""
+    f, d = patch(s, q, u, v)
+    pts = [(-long, -high * 0.6), (-long * 0.2, -high), (long, 0.0), (long * 0.2, high), (-long * 0.9, high * 0.7)]
+    pts = [(d * (x + y * lean), y) for x, y in pts]
+    for ch, shape, high_ in (("Accent", inset(turned_right(pts), -0.11), 0.26), ("Glow", turned_right(pts), 0.36)):
+        k.loft(ch, f, [[(x, y, z) for x, y in shape] for z in (0.05, high_)])
+
+
+def growth(o, s, q, us, v0, v1):
+    """Fine growth lines across a plate, bent toward the tip. Close up only."""
+    for i, u in enumerate(us):
+        pipe(o, "Hardware", [skin(s, q, u, v0, 0.17), skin(s, q, u + 0.2, (v0 + v1) / 2, 0.18), skin(s, q, u, v1, 0.17)], 0.055, 4, 1)
 
 
 def beak(k, o):
     for q in (1, -1):
-        rows = cuts(q)
+        rows, last = cuts(q), len(UPPER if q > 0 else LOWER) - 1
         put = lambda x, p: (x, p.x, MID + q * p.y)  # noqa: E731,B023
         k.loft("Primary", FLAT, [[put(x * w, p) for x, p in ((1, e), (0.98, m), (0.2, t), (-0.2, t), (-0.98, m), (-1, e))] for w, e, m, t in rows])
-        # the bands that hold the plates of the horn together
-        for y in (-0.35, 2.7, 5.15, 7.62) if q > 0 else (-0.35, 2.7, 6.05):
-            k.loft("Accent", FLAT, [beak_ring(y, q, 0.08), beak_ring(y + 0.18, q, 0.08)])
-        # gold along the cutting edges, around every notch and down to the tip
+        # the band at the hinge
+        k.loft("Accent", FLAT, [[put(x * (w + 0.08), p) for x, p in ((1, e), (1, m), (0.22, t + Vector((0, 0.08, 0))), (-0.22, t + Vector((0, 0.08, 0))), (-1, m), (-1, e))]
+            for w, e, m, t in (horn_at(q, 0.1), horn_at(q, 0.32))])
         for s in (1, -1):
+            # gold along the cutting edge, around every tooth and broad on both sides of the tip
             edge = []
             for w, e, m, _ in rows[1:]:
+                over = 0.13 if w > 0.06 else 0.02
                 d = (e - m).normalized()
+                deep = 0.14 if m.x < 7.5 or q < 0 else 0.24
                 w = max(w, 0.1)
-                edge.append([put(s * (w - 0.16), e + d * 0.13), put(s * (w + 0.1), e + d * 0.13), put(s * (w + 0.1), e - d * 0.14)])
+                deep = min(deep, max(0.06, (e - m).length * 0.55))
+                edge.append([put(s * (w - 0.16), e + d * over), put(s * (w + (0.1 if w > 0.1 else 0.05)), e + d * over), put(s * (w + (0.1 if w > 0.1 else 0.05)), e - d * deep)])
             k.loft("Accent", FLAT, edge)
-            # the nostril: fire behind a gold lid
-            f = slant(s, q, 3.65 if q > 0 else 3.5)
-            pts = [(-0.62, -0.18), (-0.1, -0.3), (0.62, -0.2), (0.55, 0.08), (-0.05, 0.3), (-0.6, 0.24)]
-            raised(k, "Accent", f, inset(pts, -0.14), -0.05, 0.12, 0.04)
-            raised(k, "Glow", f, pts, 0.02, 0.17, 0.03)
-            raised(k, "Primary", f, [(-0.75, 0.05), (0.0, 0.12), (0.78, 0.02), (0.5, 0.42), (-0.1, 0.56), (-0.78, 0.46)], 0.05, 0.34, 0.08)
-            # slots that let the heat out, smaller towards the tip
-            for y, size in ((5.75, 0.42), (6.35, 0.36), (6.9, 0.3)) if q > 0 else ((4.55, 0.32), (5.1, 0.28)):
-                f = slant(s, q, y)
-                hole = turned_right([(-size * 0.7, -size), (size * 0.1, -size), (size * 0.7, size), (-size * 0.1, size)])
-                k.loft("Accent", f, [[(*p, h) for p in hole] for h in (-0.05, 0.1)])
-                raised(o, "Hardware", f, [(-size * 0.42, -size * 0.72), (size * 0.0, -size * 0.72), (size * 0.42, size * 0.72), (0, size * 0.72)], 0.05, 0.16, 0.02)
-            # a second plate on each flat of the horn, with growth lines
-            for y0, y1 in ((0.7, 2.5), (3.1, 4.95), (5.55, 7.42)) if q > 0 else ((0.7, 2.5), (3.1, 5.8), (6.4, 7.05)):
-
-                def at(y, t, out):
-                    w, _, mid, _ = beak_at(y, q)  # noqa: B023
-                    return V(s * (w * (1 - 0.02 * t) + out), y, MID + q * (1.28 + (mid - 1.28) * t))  # noqa: B023
-
-                cut = 0.3 * (y1 - y0)
-                plate = ((y0, 0.06), (y1, 0.06), (y1, 0.62), (y1 - cut, 0.94), (y0, 0.94))
-                middle = ((y0 + y1) / 2, 0.5)
-                k.loft("Primary", FLAT, [[at(a + (middle[0] - a) * m, b + (middle[1] - b) * m, out) for a, b in plate] for m, out in ((0, -0.05), (0, 0.1), (0.12, 0.17))])
-                for i in range(4 if y1 - y0 > 1 else 0):
-                    y = y0 + (y1 - y0) * (0.2 + 0.17 * i)
-                    pipe(o, "Hardware", [at(y, 0.22, 0.17), at(y + 0.05, 0.5, 0.17), at(y - 0.03, 0.74, 0.17)], 0.05, 4, 1)
-            # engraved lines, and rivets along the bands
-            pts3 = []
-            for i in range(14):
-                y = 0.2 + (7.6 if q > 0 else 6.4) * i / 13
-                w, lo, mid, top = beak_at(y, q)
-                a, b = V(s * w * 0.99, y, MID + q * mid), V(s * 0.2 * w, y, MID + q * top)
-                pts3.append(a.lerp(b, 0.84) + V(s * (top - mid), 0, q * w * 0.8).normalized() * 0.02)
-            pipe(o, "Accent", pts3, 0.05, 4, 1)
-            for y in (-0.26, 2.79, 5.24, 7.71) if q > 0 else (-0.26, 2.79, 6.14):
-                w, lo, mid, top = beak_at(y, q)
-                a, b = V(s * w, y, MID + q * mid), V(s * 0.2 * w, y, MID + q * top)
-                bolt(o, a.lerp(b, 0.5) + V(s * 0.06, 0, q * 0.07), (s * (top - mid), 0, q * w * 0.8), 0.13, "Gold")
-                for t in (0.25, 0.75):
-                    bolt(o, V(s * (w + 0.08), y, MID + q * (1.2 + (mid - 1.2) * t)), (s, 0, 0), 0.13, "Gold")
+            # long plates of horn that run from the hinge to the tip, with gold seams between them
             if q > 0:
-                # the same on the bend of the hook, on its flat and on its slanted cheek
-                spots = lambda i, t, a, b: (rows[i][a].lerp(rows[i + 1][a], t - i), rows[i][b].lerp(rows[i + 1][b], t - i), rows[i][0] + (rows[i + 1][0] - rows[i][0]) * (t - i))  # noqa: E731,B023
-                n = len(UPPER)
-
-                def flat(u, t, out):
-                    e, m, w = spots(int(u), u, 1, 2)  # noqa: B023
-                    p = e.lerp(m, t)
-                    return V(s * (w + out), p.x, MID + p.y)  # noqa: B023
-
-                def cheek(u, t, out):
-                    m, e, w = spots(int(u), u, 2, 3)  # noqa: B023
-                    p = m.lerp(e, t)
-                    long = (e - m).length
-                    way = V(long, (e - m).x / long * -0.8 * w, (e - m).y / long * 0.8 * w).normalized()
-                    way = V(way.x, 0.35, 0.45).normalized()
-                    return V(s * w * (0.98 - 0.78 * t), p.x, MID + p.y) + V(s * way.x, way.y, way.z) * out  # noqa: B023
-
-                for shape, plate, mid_, gold in (
-                    (flat, ((n - 0.75, 0.3), (n + 0.3, 0.34), (n + 0.5, 0.7), (n + 0.2, 0.95), (n - 0.75, 0.95)), (n - 0.1, 0.65), 0.08),
-                    (cheek, ((n - 0.72, 0.14), (n + 0.5, 0.14), (n + 0.62, 0.45), (n + 0.1, 0.8), (n - 0.72, 0.8)), (n - 0.1, 0.45), 0.08),
-                ):
-                    grow = lambda m, out: [shape(a + (mid_[0] - a) * m, b + (mid_[1] - b) * m, out) for a, b in plate]  # noqa: E731,B023
-                    k.loft("Accent", FLAT, [grow(-gold, -0.06), grow(-gold, 0.09)])
-                    k.loft("Primary", FLAT, [grow(0, -0.05), grow(0, 0.13), grow(0.14, 0.2)])
-                for i in range(3):
-                    u = n - 0.5 + 0.3 * i
-                    pipe(o, "Hardware", [flat(u, 0.45, 0.2), flat(u + 0.05, 0.65, 0.2), flat(u - 0.03, 0.83, 0.2)], 0.05, 4, 1)
-                    pipe(o, "Accent", [cheek(u, 0.25, 0.2), cheek(u + 0.05, 0.45, 0.2), cheek(u - 0.03, 0.62, 0.2)], 0.05, 4, 1)
+                us = [0.45, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                strip(k, "Primary", s, q, [*us, 9.7], lambda t: 0.16 + 0.12 * t, lambda t: 0.46 - 0.04 * t, 0.17)
+                strip(k, "Primary", s, q, [*us, 10, 10.6], lambda t: 0.56 + 0.02 * t, lambda t: 0.93 - 0.05 * t, 0.17)
+                strip(k, "Primary", s, q, [*us, 9.8], lambda t: 1.1 + 0.02 * t, lambda t: 1.84 - 0.1 * t, 0.17)
+                seam(k, s, q, [*us, 10, 11, 11.6], 0.51, 0.1)
+                seam(k, s, q, [*us, 10, 11, 11.9], 1.0, 0.13, 0.16)
+                eye(k, o, s)
+                slit(k, s, q, 4.75, 1.4, 0.72, 0.2)  # the nostril
+                growth(o, s, q, [1.2 + 0.36 * i for i in range(19)], 0.24, 0.4)
+                growth(o, s, q, [2.6 + 0.36 * i for i in range(18)], 0.62, 0.86)
+                growth(o, s, q, [3.7, 5.6, 5.95, 6.3, 6.65, 7.0, 7.35, 7.7, 8.05], 1.22, 1.66)
+                for i in range(6):
+                    u = 1.5 + i
+                    bolt(o, skin(s, q, u, 1.0, 0.14), skin(s, q, u, 1.0, 1) - skin(s, q, u, 1.0), 0.1, "Gold")
+            else:
+                us = [0.45, 1, 2, 3, 4, 5]
+                strip(k, "Primary", s, q, [*us, 6, 6.8], lambda t: 0.16, lambda t: 0.93, 0.17)
+                strip(k, "Primary", s, q, [*us, 6, 7], lambda t: 1.1, lambda t: 1.84, 0.17)
+                seam(k, s, q, [*us, 6, 7, 7.9], 1.0, 0.13, 0.16)
+                for i in range(3):  # slits that let the heat out
+                    slit(k, s, q, 2.75 + 0.62 * i, 0.56 + 0.01 * i, 0.44 - 0.05 * i, 0.15, -0.8)
+                slit(k, s, q, 2.9, 1.42, 1.0, 0.22)
+                growth(o, s, q, [0.8 + 0.34 * i for i in range(5)] + [4.6 + 0.3 * i for i in range(6)], 0.26, 0.84)
+                growth(o, s, q, [0.8 + 0.34 * i for i in range(17) if i not in (4, 5, 6, 7, 8)], 1.2, 1.74)
+                for i in range(6):
+                    u = 1.0 + i
+                    bolt(o, skin(s, q, u, 1.0, 0.14), skin(s, q, u, 1.0, 1) - skin(s, q, u, 1.0), 0.1, "Gold")
         ridge = []
         for w, _, m, t in rows:
             d = (t - m).normalized()
-            wide = min(0.16, w)
+            wide = min(0.2, max(w, 0.08))
             ridge.append([put(x * wide, t + d * h) for x, h in ((-1, -0.05), (1, -0.05), (0.6, 0.13), (-0.6, 0.13))])
         k.loft("Gold", FLAT, ridge)
 
 
-def slant(s, q, y):
-    """A plane on the slanted cheek of the beak, u forward on the right side."""
-    w, lo, mid, top = beak_at(y, q)
-    w2, _, mid2, top2 = beak_at(y + 0.6, q)
-    a = V(s * w * 0.98, y, MID + q * mid).lerp(V(s * 0.2 * w, y, MID + q * top), 0.4)
-    b = V(s * w2 * 0.98, y + 0.6, MID + q * mid2).lerp(V(s * 0.2 * w2, y + 0.6, MID + q * top2), 0.4)
-    along_ = (b - a).normalized()
-    up = V(-s * 0.8 * w, 0, q * (top - mid)).normalized()
-    up = (up - along_ * up.dot(along_)).normalized()
-    out = V(s, 0, q * 0.5)
-    m = frame(a, along_, up)
-    if m.col[2].to_3d().dot(out) < 0:
-        # Mirrored, so that it still looks out: the outlines run backward then.
-        m = frame(a, -along_, up)
-    return m
-
-
 # The fire in the slit: at each point along the gun half its width and half its height.
-FLAMES = [(-0.4, 1.3, 0.6), (1.4, 1.42, 0.7), (2.7, 1.4, 0.46), (3.6, 1.38, 0.74), (4.5, 1.34, 0.44), (5.4, 1.28, 0.72), (6.3, 1.24, 0.42), (7.1, 1.18, 0.62), (7.9, 1.0, 0.36), (8.8, 0.66, 0.14)]
+FLAMES = [(-0.4, 1.4, 0.7), (1.4, 1.62, 0.9), (2.7, 1.6, 0.6), (3.6, 1.56, 0.95), (4.4, 1.5, 0.56), (5.3, 1.42, 0.9), (6.1, 1.34, 0.52), (6.9, 1.2, 0.76), (7.6, 0.95, 0.42), (8.35, 0.5, 0.1)]
 
 
 def flame(y):
@@ -219,28 +259,30 @@ def flame(y):
 
 def tongue(k, o):
     """The fire in the slit, from the eye to the tip of the hook: a white middle, deep green around it, and flames for its outline."""
-    half = [(1, 0.14), (0.96, 0.55), (0.8, 1), (-0.8, 1), (-0.96, 0.55), (-1, 0.14)]
+    half = [(1, 0.14), (0.96, 0.55), (0.8, 1), (0, 1.02), (-0.8, 1), (-0.96, 0.55), (-1, 0.14)]
     k.loft("Glow", FLAT, [[(x * w, y, MID + z * h) for x, z in (*half, *((x, -z) for x, z in reversed(half)))] for y, w, h in FLAMES])
 
 
 def barrels(k, o):
     for q in (1, -1):
         z = MID + q * REACH
-        out = 9.25 if q > 0 else 8.75  # where it leaves the beak
+        out = 9.3 if q > 0 else 8.1  # the end of the sleeve that it comes out of
         rod(k, "Hardware", (0, -0.4, z), (0, 11.0, z), R, 14)
         muzzle(k, o, 0, z, 10.75, 11.9, 1.06, 0.76, 14)
-        # the ring that it comes out of, a ring of fire, and cooling ribs up to the muzzle
-        disc(k, "Primary", (0, out, z), (0, out + 0.72, z), 1.14, 0, 14)
-        disc(k, "Accent", (0, out + 0.62, z), (0, out + 0.84, z), 1.08, 0, 14)
-        disc(k, "Glow", (0, out + 0.84, z), (0, out + 1.02, z), 1.0, 0, 14)
-        for y in (10.36, 10.6) if q > 0 else (7.2, 7.75, 8.3, 9.95, 10.4):
-            disc(k, "Hardware", (0, y, z), (0, y + (0.17 if q > 0 else 0.26), z), 1.03 if y > 8.6 else 1.0, 0, 14)
+        # the sleeve that it comes out of, a gold ring, a ring of fire, and cooling ribs up to the muzzle
+        disc(k, "Primary", (0, 6.0 if q > 0 else 6.9, z), (0, out + 0.1, z), 1.06, 0, 14)
+        for y in (7.55, 8.35) if q > 0 else (7.45,):
+            disc(k, "Accent", (0, y, z), (0, y + 0.15, z), 1.14, 0, 14)
+        disc(k, "Accent", (0, out, z), (0, out + 0.24, z), 1.16, 0, 14)
+        disc(k, "Glow", (0, out + 0.24, z), (0, out + 0.42, z), 1.0, 0, 14)
+        for y in (9.98, 10.34) if q > 0 else (8.72, 9.08, 10.04, 10.36):
+            disc(k, "Hardware", (0, y, z), (0, y + 0.22, z), 1.03, 0, 14)
         for i in range(8):
             e, t = across(TAU * (i + 0.5) / 8)
             f = face(V(0, 11.1, z) + e * 1.02, t, Y, e)
             raised(o, "Glow", f, box(-0.1, -0.16, 0.1, 0.16), 0, 0.09, 0.02)
             line(o, "Gold", f @ Matrix.Translation((0, 0, 0.03)), box(-0.18, -0.24, 0.18, 0.24, 0.06), 0.07, 0.06)
-            bolt(o, V(0, out + 0.36, z) + e * 1.12, e, 0.12, "Gold")
+            bolt(o, Vector((0, out - 0.4, z)) + e * 1.04, e, 0.12, "Gold")
 
 
 def feather(k, o, s, y, z, turn, long, wide, x, thick=0.3):
@@ -341,6 +383,30 @@ def breech(k, o):
             disc(k, "Accent", (s * 0.6, -0.55, z), (s * 0.85, -0.55, z), 0.82, 0, 10)
 
 
+def without_hidden(part):
+    """The kit leaves hidden faces of gold and those of more than one square stud alone. With four times the rays they can go too, and
+    the far model has their triangles for the beak."""
+    trim = part.trim_hidden
+
+    def both():
+        gone = trim()
+        points, faces = [], []
+        for channel, bm in part.mesh.items():
+            if channel != "Detail":
+                bm.verts.index_update()
+                start = len(points)
+                points += [v.co.copy() for v in bm.verts]
+                faces += [[start + v.index for v in f.verts] for f in bm.faces]
+        tree = BVHTree.FromPolygons(points, faces)
+        for channel, bm in part.mesh.items():
+            hidden = [f for f in bm.faces if channel != "Void" and not part._seen(f, tree, 5000)]
+            gone += sum(len(f.verts) - 2 for f in hidden)
+            bmesh.ops.delete(bm, geom=hidden, context="FACES")
+        return gone
+
+    part.trim_hidden = both
+
+
 def build():
     b, k, o = nodes("ForbiddenScattergun2", PAINTS, MESHES)
     neck(k, o)
@@ -350,4 +416,7 @@ def build():
     tongue(k, o)
     beak(k, o)
     bearing(k, o)
+    for name, part, _, _ in b.nodes:
+        if name.startswith("keep"):
+            without_hidden(part)
     return b
