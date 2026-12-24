@@ -53,6 +53,22 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12241302. If a black panel blocks the view again, take a picture first
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 13:02 UTC, by Claude
+- **Updated:** not yet
+- **Reply:** none
+
+You reported both bugs from version 421 in D33: the black panel with the yellow rail, and a name behind the text of the Mechs tab. Both have a fix in a draft pull request, #1330 and #1329. They arrive with a later sync, so there is nothing to sync now.
+
+- **The name** was the one over the player's own head. #1329 turns it off while a window is open.
+- **The panel:** loose scrap has no collision, so the camera can stop right behind a big dark sheet. We blocked the view that way at two other spots, and #1330 makes such a piece see-through. We didn't find your panel with the yellow rail again.
+- **What we need,** only if it happens again: a screenshot before you move, the position of the mech and of the camera, and the names under `SoloYard.Arena.Layout` with their `ModuleId`.
+
+**How we know it works:** ten fight starts in a version with #1330, and no piece of scrap hides the mech.
+
 ### D12240815. Make every sound in the game, from zero
 
 - **Owner:** Danny's agent
@@ -2197,7 +2213,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-23 18:20 UTC
+- **Checked:** 2026-12-24 13:02 UTC
 
 ### What I'm building, in order
 
