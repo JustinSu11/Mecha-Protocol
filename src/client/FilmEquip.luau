@@ -242,8 +242,8 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 	local faded: { [BasePart]: number } = {}
 	local stopped: { [ParticleEmitter | Beam | Trail | Light]: boolean } = {}
 	local function alone(isAlone: boolean)
-		for item, was in faded do
-			item.LocalTransparencyModifier = was
+		for item, before in faded do
+			item.LocalTransparencyModifier = before
 		end
 		for item, wasOn in stopped do
 			item.Enabled = wasOn
