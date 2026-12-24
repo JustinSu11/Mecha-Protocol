@@ -398,11 +398,11 @@ assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out o
 walls = { { at = Vector3.new(300, 0, -300), size = Vector3.new(2000, 0, 250) } }
 -- Every map of the rotation stands at a place of its own, so the arena says where its middle is. Without that it is the
 -- middle of the yard.
-for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+local function survey(yard, middle)
 	local arena = {
 		IsDescendantOf = ground.IsDescendantOf,
 		GetAttribute = function(_, name)
-			return if name == "Middle" then place.middle else nil
+			return if name == "Middle" then middle else nil
 		end,
 	}
 	siblings.ArenaWays.survey({
@@ -413,9 +413,12 @@ for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), m
 			return 2000
 		end,
 		GetPivot = function()
-			return CFrame.new(place.yard)
+			return CFrame.new(yard)
 		end,
 	})
+end
+for _, place in { { yard = Vector3.zero }, { yard = Vector3.new(-16200, 0, 0), middle = Vector3.zero } } do
+	survey(place.yard, place.middle)
 	for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -600), "never got around a ridge of 2,000 studs")
 	end
@@ -466,9 +469,11 @@ local function duel(steer: string, enemyAt)
 	end)
 	return gunned, enemy
 end
+-- The ridge is gone, so the bots measure again. Else they still walk around it, and now and then don't get there in time.
+walls = {}
+survey(Vector3.zero)
 for _, steer in { "car", "tank" } do
 	for _, start in { 200, 700, 1500 } do
-		walls = {}
 		local gunned, enemy = duel(steer, Vector3.new(0, 0, -start))
 		local case = `A {steer} bot that started {start} studs off`
 		for _ = 1, 20 / FRAME do
