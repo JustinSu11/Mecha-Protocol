@@ -12,6 +12,7 @@ Use the local copy of the last round with this code in it, without the test-only
 2. **iPad upright (1 min).** Featured page: a picture 1 second and one 4 seconds after opening. The crate OPEN YOUR CRATES is black only in the first one, because every card lights up from a dark shape.
 3. **End of a match (4 min).** On PC, a script that looks at every frame: is the results band (`MatchHud`, the frame with DEFEAT or VICTORY) visible in the same frame as any menu button at the left edge (SHOP, PARTS, DAILY)? Expected: never, for the whole time from the end of the match until 2 seconds after the band is gone. The buttons do come back afterwards.
 4. **Bots around a wreck (8 min).** Solo match with as many bots as the map takes, watched from a spectator seat, with a script that writes down for every bot once a second: position, whether it moves, whether it has shot in the last second. Expected: no bot stands still or slides along one wall for more than 20 seconds while an enemy is within 400 studs, and the match ends by itself. Write down the longest time any two bots within 400 studs of each other went without a shot. Flying bots too, if there are any.
-5. All red and orange lines of the log since Play. Then close the window.
+5. **Empty pictures (2 min).** In the last round the reward popup and the Scrap tile had empty spots. Preload every id of `src/client/UiImages.luau` with `ContentProvider:PreloadAsync` and its callback: list each one that isn't `Success`. Then open the reward popup and the Scrap tile again: which id is empty there?
+6. All red and orange lines of the log since Play. Then close the window.
 
 Report for each step: passed or not, numbers, pictures of anything odd (branch `claude/project-thread-mivw2e`, folder `tmp-next-pictures-2`).
