@@ -259,11 +259,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local hovered: number? = nil
 
 	-- Parts a player no longer owns can't stay in the quick slots.
-	for at = #slots, 1, -1 do
-		if (owned[slots[at]] or 0) <= 0 then
-			table.remove(slots, at)
-		end
-	end
+	slots = Inventory.stillHad(slots, owned)
 
 	-- The mech would hide a glowing spot on its left side from the usual view.
 	local stage = BuilderStage.new(camera, ready ~= nil and ready.cell.x < 0)
@@ -439,7 +435,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			TvScale.size(gui).Y,
 			drawer,
 			tool == "Paint",
-			tab == nil or tab == "Structure"
+			tab == nil or tab == "Structure",
+			KeyNames.onPad()
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -984,6 +981,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	table.insert(
 		connections,
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+			-- A phone shows the crosshair only with a controller in hand.
+			arrange()
 			refresh()
 		end)
 	)
@@ -1298,6 +1297,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	stage.center()
 end
 
+-- Why the builder can't open right now, or nothing. Only a mech in its dock can be changed, so nothing built from the
+-- cockpit or in a match could be saved.
+function Builder.refusal(): string?
+	local mechs = workspace:FindFirstChild("Mechs")
+	local mech = mechs and mechs:FindFirstChild(tostring(Players.LocalPlayer.UserId))
+	if mech and (mech:GetAttribute("Piloted") == true or mech:GetAttribute("InMatch") == true) then
+		return "Your mech has to be in its dock"
+	end
+	return nil
+end
+
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
 -- `inHand` is the part to start with.
 local openNow: ((inHand: string?) -> ())? = nil
@@ -1324,7 +1334,7 @@ function Builder.start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	openNow = function(inHand: string?)
 		-- Prompts are off while the builder is open, so it never opens twice.
-		if not ProximityPromptService.Enabled then
+		if not ProximityPromptService.Enabled or Builder.refusal() then
 			return
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
