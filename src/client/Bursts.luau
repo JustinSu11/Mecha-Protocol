@@ -32,12 +32,13 @@ local ONE_PICTURE = 0.1
 -- An effect touches the ground when it is this close above it at scale 1, in studs.
 local TOUCHES = 60
 -- How far in front of its place a puff of ours is drawn at least, in studs at scale 1. A blast is a ball, so it is drawn
--- in front by its radius. Without that, the surface that was hit hides all but its edges.
-local IN_FRONT = 8
+-- in front by a bit more than its radius, as this share of its size. Without that, the surface that was hit hides all but
+-- its edges, and shows through the rest.
+local IN_FRONT, BLAST_FRONT = 8, 0.6
 -- Roblox lays the picture of a streak sideways along its flight. This turns the top of ours forward, in degrees.
 local FORWARD = -90
 -- Emitters that nothing used for this long go away, and this is also the time between two looks at them, in seconds.
-local IDLE = 20
+local IDLE = 10
 -- Seconds between two looks at how far away a trail of smoke is.
 local SMOKE_EVERY = 0.1
 -- How many puffs of smoke and flames a flying missile leaves, a second.
@@ -87,7 +88,8 @@ type Waiting = { { rig: Rig, since: number } }
 
 -- By effect and size.
 local free: { [Vfx.Effect]: { [number]: Waiting } } = {}
-local cleaned = os.clock()
+-- Whether a look at them is on its way.
+local isCleaning = false
 -- How many particles and lights show right now.
 local particles, lights = 0, 0
 local random = Random.new()
@@ -134,8 +136,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		Size = Vector3.one * layer.to * scale,
 	}):Play()
-	-- A shell shows how far something reaches, so it only fades once it is almost there.
-	local fade = if layer.look == "ForceField" then LATE else LINEAR
+	-- A shell shows how far something reaches, so it and its dark copy only fade once they are almost there.
+	local fade = if layer.look then LATE else LINEAR
 	TweenService:Create(part, TweenInfo.new(layer.lasts, fade, Enum.EasingDirection.In), { Transparency = 1 }):Play()
 	Debris:AddItem(part, layer.lasts)
 end
@@ -349,7 +351,7 @@ local function radius(effect: Vfx.Effect): number
 	local widest = IN_FRONT
 	for _, layer in effect.layers do
 		if layer.kind == "Puffs" and (layer.layer == 2 or layer.layer == 3) and not layer.sticks then
-			widest = math.max(widest, layer.to / 2)
+			widest = math.max(widest, layer.to * BLAST_FRONT)
 		end
 	end
 	return widest
@@ -429,6 +431,24 @@ local function busyFor(effect: Vfx.Effect): number
 	return seconds + ONE_PICTURE
 end
 
+-- Removes the emitters that nothing used for a while, again and again until none are left. A fight leaves nothing behind.
+local function clean()
+	local now = os.clock()
+	isCleaning = false
+	for _, sizes in free do
+		for _, waiting in sizes do
+			while waiting[1] and now - waiting[1].since >= IDLE do
+				removeRig(waiting[1].rig)
+				table.remove(waiting, 1)
+			end
+			isCleaning = isCleaning or #waiting > 0
+		end
+	end
+	if isCleaning then
+		task.delay(IDLE, clean)
+	end
+end
+
 -- Keeps the emitters for the next time, unless one stuck to a part that is gone, and it with that part.
 local function giveBack(waiting: Waiting, rig: Rig)
 	for _, made in rig do
@@ -441,24 +461,9 @@ local function giveBack(waiting: Waiting, rig: Rig)
 		made.spot.Parent = workspace.Terrain
 	end
 	table.insert(waiting, { rig = rig, since = os.clock() })
-end
-
--- Removes the emitters that nothing used for a while, so that a long fight doesn't leave more and more of them behind.
-local function clean()
-	local now = os.clock()
-	if now - cleaned < IDLE then
-		return
-	end
-	cleaned = now
-	for _, sizes in free do
-		for _, waiting in sizes do
-			local oldest = waiting[1]
-			while oldest and now - oldest.since > IDLE do
-				removeRig(oldest.rig)
-				table.remove(waiting, 1)
-				oldest = waiting[1]
-			end
-		end
+	if not isCleaning then
+		isCleaning = true
+		task.delay(IDLE, clean)
 	end
 end
 
@@ -504,7 +509,6 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 	if not isSeen or (effect.often and particles >= FULL) then
 		return false
 	end
-	clean()
 	isLight = isLight or particles >= MANY
 	local only = places and places.only
 	local floor = (places and places.floor) or at
