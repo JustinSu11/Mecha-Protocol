@@ -63,9 +63,11 @@ assert(not Steps.isMatchOn("Break") and not Steps.isMatchOn("Countdown") and not
 
 -- A hangar with a yard has no airlocks to walk into.
 view.hasYard = true
-assert(Steps.prompt("Airlock", view) == "Drive into the yard for a real match")
-view.input = "Touch"
-assert(Steps.prompt("Airlock", view) == "Drive into the yard")
+assert(Steps.prompt("Airlock", view) == "Press FIGHT for a real match")
+view.isPiloting = false
+assert(Steps.prompt("Airlock", view) == "Press FIGHT for a real match", "FIGHT works on foot too")
+view.input, view.isPiloting = "Touch", true
+assert(Steps.prompt("Airlock", view) == "Tap FIGHT")
 view.input, view.hasYard = "Keys", nil
 
 -- The marker: on its spot, or at the edge on the side to turn to.
@@ -152,7 +154,7 @@ local function newAirlock(x: number): any
 	function platform.IsA()
 		return true
 	end
-	return holder({ Platform = platform })
+	return holder({ Platform = platform, HangarDoor = {} })
 end
 local yard = holder({ HangarRing = holder({ Airlocks = holder({ near = newAirlock(100), far = newAirlock(900) }) }) })
 function yard.GetPivot()

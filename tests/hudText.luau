@@ -5,11 +5,10 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 	return HudText.format({
 		phase = phase,
 		timeLeft = timeLeft,
-		ready = 5,
-		needed = 8,
+		players = 5,
+		bots = 11,
 		alive = alive,
 		isReady = isReady,
-		isStarting = true,
 		powerLimit = if alive == 6 then 2500 else 0,
 		mates = if alive == 3 then "Lee" else "",
 		winner = if isReady then "Dana" else "",
@@ -24,20 +23,21 @@ local function show(phase: string, timeLeft: number, isReady: boolean, alive: nu
 	})
 end
 
-local pause = show("Break", 155, false, 0)
-local squads = "Drive into an airlock to join"
-local waiting = "Waiting for more players\n5 of 8 squads ready\nYour squad is ready"
+local pause = show("Break", 12, false, 0)
+local queue = "5 players and 11 bots\nPress FIGHT to play"
 local progress = "Your Scrap: 340\nLevel 2, 100 of 250 XP\nNext: 2 x Bald Tire"
-assert(pause == `Next match in 2:35\n{squads}\n{progress}`)
-assert(show("Waiting", 0, true, 0) == waiting)
-assert(show("Waiting", 0, true, 3) == `{waiting}\nSquad: you, Lee`)
-assert(show("Waiting", 0, true, 4) == `{waiting}\nYou finished #2`)
+-- This map has airlocks, where a squad still gets ready by standing in one.
+local squads = "5 players and 11 bots\nYour squad is not ready"
+assert(pause == `Starts in 0:12\n{squads}\n{progress}`, pause)
+local withLee = show("Break", 12, true, 3)
+assert(string.find(withLee, "Your squad is ready\nSquad: you, Lee", 1, true), withLee)
+assert(string.find(show("Break", 12, true, 4), "You finished #2", 1, true))
 -- Someone who drives into an airlock after another squad has to know why it doesn't count.
 local shutOut = HudText.format({
-	phase = "Countdown",
+	phase = "Break",
 	timeLeft = 9,
-	ready = 5,
-	needed = 4,
+	players = 5,
+	bots = 11,
 	alive = 0,
 	isReady = false,
 	airlockTaken = true,
@@ -49,35 +49,57 @@ local shutOut = HudText.format({
 	xp = 0,
 	news = "",
 })
-assert(shutOut == "Launching in 0:09\nAirlock taken, use another", shutOut)
--- In a hangar with a yard, whoever isn't ready has to know how to join. A mech that is too powerful can't join that way.
-local function inYard(isReady: boolean, powerLimit: number): string
-	return HudText.format({
-		phase = "Countdown",
-		timeLeft = 9,
-		ready = 5,
-		needed = 4,
+assert(string.find(shutOut, "Starts in 0:09\n5 players and 11 bots\nAirlock taken, use another", 1, true), shutOut)
+-- In a hangar with a yard the FIGHT button queues. The queued player reads the clock, and why they didn't go up.
+local function inYard(isReady: boolean, powerLimit: number, players: number?, problem: string?): HudText.State
+	return {
+		phase = "Break",
+		timeLeft = if players == 0 then 0 else 12,
+		players = players or 4,
+		bots = 12,
 		alive = 0,
 		isReady = isReady,
 		hasYard = true,
 		powerLimit = powerLimit,
+		problem = problem,
 		mates = "",
 		winner = "",
 		practiceShield = 0,
 		bank = 0,
 		xp = 0,
 		news = "",
-	})
+	}
 end
-assert(inYard(false, 0) == "Launching in 0:09\nDrive into the yard to join")
-assert(inYard(true, 0) == "Launching in 0:09\nYour squad is ready")
-assert(not string.find(inYard(false, 2500), "Drive into"), "A mech that can't join is told to drive into the yard")
--- Someone who is too strong can't join like that, so they read what to do instead.
-local refused = "Take parts off: 2,500 Power at most"
-assert(show("Countdown", 9, false, 6) == `Launching in 0:09\n{refused}`)
-local practice = show("Waiting", 0, true, 5)
-assert(practice == `{waiting}\nShield 162`)
-assert(show("Countdown", 9, true, 0) == "Launching in 0:09\nYour squad is ready")
+local function said(state: HudText.State): string
+	return HudText.format(state)
+end
+local waiting = said(inYard(false, 0))
+assert(
+	string.find(waiting, `Starts in 0:12\n{string.gsub(queue, "5 players and 11", "4 players and 12")}`, 1, true),
+	waiting
+)
+assert(string.find(said(inYard(true, 0)), "You are queued", 1, true))
+assert(
+	not string.find(said(inYard(false, 2500)), "Press FIGHT", 1, true),
+	"A mech that can't join is told to press FIGHT"
+)
+assert(string.find(said(inYard(false, 2500)), "Take parts off: 2,500 Power at most", 1, true))
+assert(string.find(said(inYard(true, 0, 1, "Your mech isn't ready")), "Your mech isn't ready", 1, true))
+-- With nobody queued there is no clock to read.
+local nobody = said(inYard(false, 0, 0))
+assert(HudText.firstLine(nobody) == "No match starting yet" and not string.find(nobody, "players", 1, true), nobody)
+
+-- What a queued player reads.
+local queued = inYard(true, 0)
+assert(HudText.queued(queued) == "Starts in 0:12\n4 players and 12 bots")
+queued.players, queued.bots = 1, 1
+assert(HudText.queued(queued) == "Starts in 0:12\n1 player and 1 bot")
+queued.phase, queued.timeLeft = "Fight", 130
+assert(HudText.queued(queued) == "Queued. This match ends in 2:10 at most")
+assert(string.find(said(queued), "Queued for the next match", 1, true))
+queued.phase = "End"
+assert(HudText.queued(queued) == "Queued for the next match")
+assert(HudText.queued(inYard(false, 0)) == nil)
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")
 assert(show("Fight", 360, true, 2) == "Time left 6:00\n2 squads alive")
 assert(show("Fight", 60, true, 1) == "Time left 1:00\n1 squad alive")
@@ -94,25 +116,21 @@ local feat = "Last One Standing! You got Subwoofer"
 local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2! You got Rivet Gun`
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
-assert(HudText.firstLine(pause) == "Next match in 2:35" and HudText.firstLine("") == "")
--- With everyone ready fast, the time is up before the arena has found places for the lifts (DESIGN.md: the launch waits
+assert(HudText.firstLine(pause) == "Starts in 0:12" and HudText.firstLine("") == "")
+-- With everyone queued fast, the time is up before the arena has found places for the lifts (DESIGN.md: the launch waits
 -- for them). A clock that stands at 0:00 for seconds looks stuck, so the line says what goes on.
 assert(HudText.firstLine(show("Break", 0, true, 0)) == "Preparing the arena")
-assert(HudText.firstLine(show("Countdown", 0, true, 0)) == "Preparing the arena")
-assert(HudText.firstLine(show("Break", 1, true, 0)) == "Next match in 0:01")
+assert(HudText.firstLine(show("Break", 1, true, 0)) == "Starts in 0:01")
 assert(HudText.firstLine(show("Fight", 0, true, 2)) == "Time left 0:00")
 
--- With nobody ready, nothing starts when the break runs out. Bots fill a match, so a new player reads what to do and
--- how long it then takes, not how many it waits for.
+-- With nobody queued, a new player reads that nothing starts yet, and big numbers stay readable.
 local nobody: HudText.State = {
 	phase = "Break",
-	timeLeft = 272,
-	ready = 0,
-	needed = 4,
+	timeLeft = 0,
+	players = 0,
+	bots = 0,
 	alive = 0,
 	isReady = false,
-	isStarting = false,
-	waitIfReady = 10,
 	powerLimit = 0,
 	mates = "",
 	winner = "",
@@ -121,36 +139,17 @@ local nobody: HudText.State = {
 	xp = 0,
 	news = "",
 }
-local call = "Drive into an airlock to fight\nStarts 10 s after you're in"
-for _, phase in { "Break", "Waiting" } do
-	nobody.phase = phase
-	local said = HudText.format(nobody)
-	assert(string.sub(said, 1, #call) == call, said)
-	assert(not string.find(said, "4:32", 1, true) and not string.find(said, "needed", 1, true), said)
-end
-nobody.phase = "Break"
 assert(string.find(HudText.format(nobody), "Your Scrap: 10,000,000", 1, true), "Big numbers need separators")
-assert(HudText.compact(nobody) == "Drive into an airlock to fight")
--- Once ready, the real time shows.
-nobody.isReady, nobody.isStarting, nobody.timeLeft = true, true, 10
-assert(string.sub(HudText.format(nobody), 1, 38) == "Next match in 0:10\nYour squad is ready")
-nobody.isReady, nobody.isStarting, nobody.powerLimit = false, false, 2500
-local tooStrong = HudText.compact(nobody)
-assert(tooStrong == "Too much Power to fight\nTake parts off: 2,500 Power at most", tooStrong)
--- The first fight's prompt sends them elsewhere, so the line above it doesn't send them to an airlock.
-nobody.powerLimit = 0
-local first = HudText.guideLines(nobody, "Walk")
-assert(first[1].text == "Next match waits for you" and first[2].text == "Walk", first[1].text)
+assert(HudText.compact(nobody) == "No match starting yet")
 
 -- Small screens keep only what matters there. News that the full text leaves out stays out.
 local small: HudText.State = {
 	phase = "Break",
 	timeLeft = 155,
-	ready = 5,
-	needed = 8,
+	players = 5,
+	bots = 11,
 	alive = 0,
 	isReady = false,
-	isStarting = true,
 	powerLimit = 0,
 	mates = "Lee",
 	winner = "",
@@ -161,11 +160,11 @@ local small: HudText.State = {
 	xp = 300,
 	news = "",
 }
-assert(HudText.compact(small) == "Next match in 2:35\nShield 450")
+assert(HudText.compact(small) == "Starts in 2:35\nShield 450")
 small.practiceShield, small.news = 0, "You finished #2"
-assert(HudText.compact(small) == "Next match in 2:35\nYou finished #2")
+assert(HudText.compact(small) == "Starts in 2:35\nYou finished #2")
 small.powerLimit = 2500
-assert(HudText.compact(small) == `Next match in 2:35\n{refused}\nYou finished #2`)
+assert(HudText.compact(small) == "Starts in 2:35\nTake parts off: 2,500 Power at most\nYou finished #2")
 small.phase = "Launch"
 assert(HudText.compact(small) == "Reaching the arena in 2:35", "The limit only matters while squads get ready")
 assert(HudText.shortWinner("Dana + Lee + Kim") == "Dana's squad")
@@ -212,16 +211,16 @@ local function find(lines: { HudText.Line }, start: string): HudText.Line
 end
 small.phase, small.earned, small.winner, small.practiceShield, small.powerLimit = "Break", nil, "", 0, 2500
 small.news = "You finished #2\nYou got a Warden Crate"
-local listed = HudText.lines(small)
-assert(listed[1].text == "Next match in 2:35" and listed[1].tone == "Plain")
-assert(find(listed, "Take parts off").tone == "Bad")
-assert(find(listed, "You finished").tone == "Prize" and find(listed, "You got a Warden").tone == "Prize")
-assert(find(listed, "Your Scrap").tone == "Scrap" and find(listed, "Next:").tone == "Quiet")
-assert(find(listed, "Level 2").bar == 0.4, "100 of 250 XP is two fifths of the bar")
+local waiting = HudText.lines(small)
+assert(waiting[1].text == "Starts in 2:35" and waiting[1].tone == "Plain")
+assert(find(waiting, "Your squad is not").tone == "Warn" and find(waiting, "Take parts off").tone == "Bad")
+assert(find(waiting, "You finished").tone == "Prize" and find(waiting, "You got a Warden").tone == "Prize")
+assert(find(waiting, "Your Scrap").tone == "Scrap" and find(waiting, "Next:").tone == "Quiet")
+assert(find(waiting, "Level 2").bar == 0.4, "100 of 250 XP is two fifths of the bar")
 -- Where the level and the Scrap have their own place at the top right, the lines leave them out, but not what comes next.
 small.showsLevel = true
 local beside = HudText.lines(small)
-assert(#beside == #listed - 2 and find(beside, "Next:").tone == "Quiet")
+assert(#beside == #waiting - 2 and find(beside, "Next:").tone == "Quiet")
 for _, line in beside do
 	assert(not string.find(line.text, "Your Scrap", 1, true) and not string.find(line.text, "Level", 1, true))
 end
@@ -230,7 +229,7 @@ local level, share, words = HudText.level(small.xp)
 assert(level == 2 and share == 0.4 and words == "100 / 250")
 small.isReady = true
 assert(find(HudText.lines(small), "Your squad is").tone == "Good")
-for _, line in listed do
+for _, line in waiting do
 	assert(not string.find(line.text, "\n", 1, true), "A line of the HUD had a line break in it")
 end
 
@@ -252,7 +251,7 @@ for at, line in HudText.lines(small) do
 	texts[at] = line.text
 end
 assert(table.concat(texts, "\n") == HudText.format(small))
-small.phase, small.fighter = "Countdown", nil
+small.phase, small.fighter = "Break", nil
 local few = HudText.compactLines(small)
 assert(#few == 5 and few[2].tone == "Bad" and few[3].tone == "Prize" and few[5].tone == "Shield")
 texts = {}
@@ -263,8 +262,8 @@ assert(table.concat(texts, "\n") == HudText.compact(small))
 assert(#HudText.lines({
 	phase = "",
 	timeLeft = 0,
-	ready = 0,
-	needed = 0,
+	players = 0,
+	bots = 0,
 	alive = 0,
 	isReady = false,
 	powerLimit = 0,
@@ -287,12 +286,12 @@ assert(find(HudText.lines(small), "EMP").text == "EMP ready")
 assert(find(HudText.compactLines(small), "EMP").tone == "Good")
 small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
-small.phase, small.ability = "Countdown", nil
+small.phase, small.ability = "Break", nil
 
 -- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
 small.phase, small.timeLeft = "Break", 155
 local guided = HudText.guideLines(small, "Walk")
-assert(#guided == 2 and guided[1].text == "Next match in 2:35" and guided[2].text == "Walk")
+assert(#guided == 2 and guided[1].text == "Starts in 2:35" and guided[2].text == "Walk")
 -- The mouse steers the mech, so without this line nobody on a keyboard can click SKIP.
 small.holdsMouse = true
 guided = HudText.guideLines(small, "Walk")
@@ -319,8 +318,8 @@ do
 	local base: HudText.State = {
 		phase = "End",
 		timeLeft = 10,
-		ready = 0,
-		needed = 0,
+		players = 0,
+		bots = 0,
 		alive = 0,
 		isReady = false,
 		powerLimit = 0,
@@ -357,11 +356,11 @@ end
 -- The mouse steers a mech, so its pilot has to know how to click a button in the hangar. A fight has no buttons.
 do
 	local docked = table.clone(small)
-	docked.phase, docked.holdsMouse = "Waiting", true
+	docked.phase, docked.holdsMouse = "Break", true
 	assert(string.find(HudText.format(docked), "Left Alt", 1, true), "Nothing says how to get the cursor back")
 	docked.phase = "Fight"
 	assert(not string.find(HudText.format(docked), "Left Alt", 1, true), "The hint is in the way in a fight")
-	docked.phase, docked.holdsMouse = "Waiting", false
+	docked.phase, docked.holdsMouse = "Break", false
 	assert(not string.find(HudText.format(docked), "Left Alt", 1, true), "The hint shows with a free cursor")
 end
 -- A finished contract or achievement rings the reward sound once, several at once too, and never over a crate opening.
@@ -394,8 +393,8 @@ local function tip(phase: string, step: any): (string?, string)
 	return HudText.tip({
 		phase = phase,
 		timeLeft = 9,
-		ready = 5,
-		needed = 8,
+		players = 5,
+		bots = 11,
 		alive = 0,
 		isReady = false,
 		powerLimit = 0,
@@ -409,11 +408,9 @@ local function tip(phase: string, step: any): (string?, string)
 	})
 end
 local paint = { done = 2, name = "Paint your mech", how = "Paint it in the builder and save", reward = "300 Scrap" }
-for _, phase in { "Break", "Waiting", "Countdown" } do
-	local title, detail = tip(phase, paint)
-	assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
-	title, detail = tip(phase, nil)
-	assert(title == "Reach level 3" and detail == "You get 2 x Bald Tire", detail)
-end
+local title, detail = tip("Break", paint)
+assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
+title, detail = tip("Break", nil)
+assert(title == "Reach level 3" and detail == "You get 2 x Bald Tire", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
 print("ok: HUD text for every phase")

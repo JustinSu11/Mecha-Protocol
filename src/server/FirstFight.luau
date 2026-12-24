@@ -59,6 +59,14 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
 end
 
+-- A hangar with a yard has no airlocks: its places have no door, and players press FIGHT from anywhere.
+local function hasYard(yard: Model): boolean
+	local ring = yard:FindFirstChild("HangarRing")
+	local folder = ring and ring:FindFirstChild("Airlocks")
+	local first = folder and folder:GetChildren()[1]
+	return first ~= nil and first:FindFirstChild("HangarDoor") == nil
+end
+
 -- The nearest airlock without another player's mech in it.
 local function nearestAirlock(yard: Model, player: Player, from: Vector3): Vector3?
 	local ring = yard:FindFirstChild("HangarRing")
@@ -167,6 +175,8 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		return true
 	end
 	local isDocked = Docks.isDocked(player)
+	-- Pressing FIGHT works from anywhere, so there is nowhere to lead them.
+	local isQueueStep = stage == "Airlock" and hasYard(yard)
 	if Steps.isFight(stage) and not mech and not (isDocked and visit.isFree) then
 		-- They are still loading, about to be plugged in, or their mech just exploded. There is nothing for them to do.
 		show(player, nil, nil)
@@ -177,7 +187,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	local at: Vector3? = nil
 	if mech and stage == "Repair" then
 		Scavenging.lend(mech, REPAIR_SCRAP)
-	elseif mech and stage == "Airlock" and not isMatchOn() then
+	elseif mech and stage == "Airlock" and not isQueueStep and not isMatchOn() then
 		at = nearestAirlock(yard, player, mech:GetPivot().Position)
 	elseif mech and target and Steps.isFight(stage) then
 		local zone = visit.zone
@@ -185,7 +195,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 			at = PracticeRoute.next(mech:GetPivot().Position, zone.CFrame, yard:GetPivot().Position)
 		end
 		at = at or target:GetPivot().Position
-	elseif isDocked and stage ~= "Crate" then
+	elseif isDocked and stage ~= "Crate" and not isQueueStep then
 		-- The way back to their mech.
 		at = Docks.rigPosition(player)
 	end

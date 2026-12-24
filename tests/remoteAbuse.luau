@@ -120,6 +120,7 @@ local world = StandIns.server({
 	}),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
+	["server/Queue"] = watched("Queue", {}, { join = { true } }),
 	["server/Scavenging"] = watched("Scavenging", {}),
 	["server/Showcase"] = watched("Showcase", { start = function() end, knows = yes }, {
 		board = { {} },
@@ -396,6 +397,7 @@ local REAL: { [string]: { any } } = {
 	Clan = { "info" },
 	Crouch = { true },
 	Downtime = { "Watch" },
+	Fight = { true },
 	Fire = { Vector3.new(1, 2, 3), 1, block, Vector3.new(0, 0, 0) },
 	FuseParts = { "SalvageCannon", { JunkCannon = 10 } },
 	LeaveMech = {},

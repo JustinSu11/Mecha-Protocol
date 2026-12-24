@@ -105,8 +105,8 @@ local function show(phase: string): string
 	return HudText.format({
 		phase = phase,
 		timeLeft = 42,
-		ready = 0,
-		needed = 1,
+		players = 0,
+		bots = 0,
 		alive = 2,
 		isReady = false,
 		powerLimit = 0,
@@ -120,7 +120,7 @@ local function show(phase: string): string
 	})
 end
 local line = "First steps 2/6: Finish a match for 500 Scrap"
-assert(string.find(show("Break"), line, 1, true) and string.find(show("Waiting"), line, 1, true), show("Break"))
+assert(string.find(show("Break"), line, 1, true), show("Break"))
 assert(
 	not string.find(show("Fight"), "First steps", 1, true) and not string.find(show("Launch"), "First steps", 1, true)
 )

@@ -67,7 +67,7 @@ Every match is one open arena where each squad fights every other squad. Squads 
 | Duo   | 2          | 16                    | 2                      | 32                 | 16       | 4 |
 | Trio  | 3          | 11                    | 2                      | 33                 | 11       | 3 |
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of ready squads. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](#bots) count toward the minimum, so a player who is alone gets a match too.
+The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of squads, bots included. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](#bots) count toward the minimum, so a player who is alone gets a match too.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
@@ -87,7 +87,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 
 ### The hangar ring
 
-The lobby is one giant connected mech hangar: a ring of 32 docks around one yard, where everyone waits together until the match starts. Justin chose this on 2026-12-24: "I want them to be forced together so that the gathering area cant be empty". So the arena is no longer in the middle of the ring but stands outside of it. Mechs stay parked in the docks, and players pilot them out into the yard when they are ready. In the yard there are targets to shoot at, a stage for pilots and a road for the Getaway, the train that a mech pulls. Justin approved that layout on 2026-12-24, without the launch pads that Claude had proposed. The numbers, a picture and the references are in [the hangar](maps/giant-bay.md). Players can:
+The lobby is one giant connected mech hangar: a ring of 32 docks around one yard, where everyone waits together until the match starts. Justin chose this on 2026-12-24: "I want them to be forced together so that the gathering area cant be empty". So the arena is no longer in the middle of the ring but stands outside of it. Mechs stay parked in the docks, and players can pilot them out into the yard. A [FIGHT button](#match-cycle) queues them for a match. In the yard there are targets to shoot at, a stage for pilots and a road for the Getaway, the train that a mech pulls. Justin approved that layout on 2026-12-24, without the launch pads that Claude had proposed. The numbers, a picture and the references are in [the hangar](maps/giant-bay.md). Players can:
 
 - See each other and each other's mechs.
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
@@ -139,47 +139,37 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 
 ### Match cycle
 
-| Phase   | Length                                                              | What happens                                                                                                                                                                                                            |
-| ------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Break | 10 seconds to 5 minutes, shorter as more squads get ready | Everyone is free in the hangar and the yard. Piloting a mech out into the yard marks its squad as ready |
-| Launch | 15 seconds | Starts only once enough squads are ready and the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
-| Fight   | Up to 6 minutes                                                     | Nobody can go back to the hangar until they are destroyed or the match ends                                                                                                                                             |
-| End     | A few seconds                                                       | Survivors return to the hangar and get paid, the win is paid, and the next break starts                                                                                                                                             |
+| Phase  | Length | What happens |
+| ------ | ------ | ------------ |
+| Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
+| Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
+| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
+| End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
-The launch, fight and end lengths are starting guesses to tune in playtests.
+The lengths are starting guesses to tune in playtests.
 
-**Break length**
+**The FIGHT button**
 
-The more squads are ready, the shorter the break. It is 5 minutes when no squad is ready and 10 seconds when every squad on the level is ready:
+Justin decided on 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". Being out in the yard doesn't put anyone into a match. Everything below is Claude's choice.
 
-```math
-\text{break in seconds} = 10 + 290 \times \frac{\text{squads not ready}}{\text{all squads on the level}}
-```
+- **It works anywhere in the hangar:** on foot, in a mech, in the builder or in a shop.
+- **One press queues the whole squad.** Pressing again takes only that player out. A squadmate who can't come stays out and doesn't stop the others. Someone who joins a queued squad is only queued once they press.
+- **A player can't queue, and is told why,** while their save loads, while their selected mech wouldn't be allowed out of its dock, while it has more Power than the server's bracket takes, during their first fight, or while they fight in a match. Whoever's mech was destroyed can queue at once.
+- **The clock:** the match starts 20 seconds after the first squad queued, at the latest, and 5 seconds after every squad on the server has. More players queueing never makes it longer. If everyone leaves the queue, the clock stops.
+- **Nobody is queued again without pressing.** The queue stays through a running fight, its results and the break. Whoever goes up with a match leaves it, and so does whoever leaves the game. A queued player whom a launch can't take along stays queued and is told why.
+- **The results** close after 10 seconds, or at once when everyone who was in the match and is still on the server has queued again.
+- **A match needs the minimum number of squads** for its level. [Bots](#bots) make up the difference, so this only holds a match back while an admin has set their number.
 
-| Squads ready, out of 32 | Break length |
-| --- | --- |
-| 0 | 5:00 |
-| 8 | 3:48 |
-| 16 | 2:35 |
-| 24 | 1:23 |
-| 32 | 0:10 |
-
-- The length is worked out again whenever a squad gets ready, backs out, joins or leaves.
-- Time already waited counts. If the break shrinks to 2:35 after 2 minutes, 35 seconds are left.
-- A change never cuts the time left to under 10 seconds, so nobody is surprised by the launch.
-- **Once enough squads are ready for a match, counting bots, the wait is a minute at most.** Justin approved this on 2026-12-22. If squads back out and it isn't enough anymore, the table above applies again. So its longer times only show while nobody is ready.
+The server's side is in the code. The button itself isn't designed yet.
 
 **Who goes into the match**
 
-Justin's words, 2026-12-24: "the mechs still sit in the docks and you pilot them out into the yard when ready". Being out there in a mech is all it takes: everyone in the yard in a mech goes into the next match, and players still in their dock or on foot sit it out.
+Justin's words, 2026-12-24 at 11:30 UTC: "No animation then just take the players into a match". Everyone who is queued when the countdown ends goes, wherever they are. How that works is Claude's choice:
 
-**A FIGHT button replaces this.** Justin asked for it on 2026-12-24 at 11:21 UTC: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". It is being built on its own branch and goes into the game together with the yard. Until it is in, the rules below decide.
-
-- **A squad counts as ready while at least one of its mechs is in the yard.** Anyone who isn't out there when the launch starts sits this match out. Driving back into the dock backs out.
-- **A match needs the minimum number of ready squads** for its level. If the break ends with too few, the match waits. Once enough squads are ready, a 10-second countdown runs and then the launch starts. If squads back out and drop the count below the minimum, the countdown stops.
-- Someone who is still in their [first fight](#the-first-fight) isn't pulled into a match, though the target of it stands in the yard. They count once they opened the Rustbox or skipped the rest (Claude's choice).
-- A mech with too much Power for the server doesn't count and just stays in the yard (Claude's choice).
-- Who goes is settled when the launch starts. A mech that drives out later stays in the yard, and so do pilots on foot.
+- **Into the mech.** 3 seconds before the countdown ends, a queued player's screen saves what they are building and closes the builder and the hangar's windows, the shop included. 2 seconds before the end they get into their mech, out of a spectator's seat too.
+- **Nothing they build is lost.** Changes are saved as usual. A build that can't be saved as it is, such as one with loose parts or one that isn't ready, is not saved: they fight in the mech they saved last, and the changes wait in the builder for their next visit (until they leave the game).
+- **Whoever isn't in a mech at the launch,** such as a pilot who is dead just then, stays queued for the next match and is told why.
+- A mech that isn't queued stays where it is, and so do pilots on foot.
 
 **Entering the arena**
 
@@ -193,7 +183,7 @@ Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they j
 
 The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
-**A map with airlocks still works as before,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, the door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
+**A map with airlocks has no queue,** until the new hangar is in the game: a squad is ready while one of its mechs stands in an airlock that no other squad was in first, which counts like being queued for the clock above. The door shuts in 2 seconds, and the floor sinks with everyone on it. The code tells the two apart by the `HangarDoor` in the airlock models.
 
 **The dome**
 
@@ -251,7 +241,7 @@ Match information is on each player's HUD, not on screens in the world, so it is
 
 | When | What the HUD shows |
 | --- | --- |
-| Break | Until your squad is ready: what to do, "Drive into an airlock to fight", and how long it then takes, such as "Starts 10 s after you're in". With nobody ready, no time runs on screen, because nothing starts when the break runs out. Once other squads count down, the real time and "Drive into an airlock to join". When ready: the real time and that your squad is ready. Squads ready and needed show only if bots can't fill the match (Claude's choice) |
+| Break | "Starts in 0:12" while anyone is queued, the players and bots, such as "4 players and 12 bots", and whether you are queued |
 | Launch | Time until the platform reaches the arena |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
@@ -262,7 +252,7 @@ The server owns the timers and counts. The HUD only displays them, and it has to
 
 In the hangar, a dark plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: white for good news, pale yellow for a warning, red for danger, gold for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
-**The end of a match gets its own card,** like the top games' results: VICTORY! in white, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. A strip under it says CLOSES IN and counts down the 5 seconds until it goes. It doesn't promise a trip to the hangar, because winners are there already and the destroyed wake up on their own time (Claude's choice). During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
+**The end of a match gets its own card,** like the top games' results: VICTORY! in white, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. A strip under it says CLOSES IN and counts down the 10 seconds until it goes. It doesn't promise a trip to the hangar, because winners are there already and the destroyed wake up on their own time (Claude's choice). During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
@@ -474,7 +464,7 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 - **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
 - **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none. **They can always finish it:** if the target shoots off their last weapon or their last movement part before it explodes, their whole mech is repaired at once, for free (Claude's choice).
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
-- **Then the HUD points out into the yard** and shows the time left in the break.
+- **Then the HUD says to press FIGHT,** which ends the first fight's prompts once they are queued (Claude's choice).
 - In a map with airlocks, the HUD points to an airlock. While a match runs, no airlock takes anyone, so the prompt says that the next match opens after this one and nothing is marked (Claude's choice).
 - There too, the prompt goes away while the player is ready in one, also when they walked past the first fight, so it never leads them out again (Claude's choice).
 - A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22. Someone who skips after the target is beaten has earned it, and gets it at once, with the [first step](#first-steps) for beating the target (Claude's reading).
@@ -513,11 +503,13 @@ Six jobs that a new player does once, so there is always something to do next. J
 Bots are mechs driven by the server. They fill matches so that new players don't wait and don't meet only veterans. Justin wants them to work the way Fortnite's do. Epic wrote about Fortnite's bots that they ["work in conjunction with the new matchmaking system, and as your skill improves, you'll face fewer Bots"](https://www.fortnite.com/news/fortnite-matchmaking-update-battle-royale?lang=en-US).
 
 - **Bots look like players.** Justin, 2026-12-19: "They should look like players like how fortnite does it." A bot has a pilot in a rig, a name, a painted mech and a squad like anyone else. Nothing on screen marks it as a bot. In the hangar with [a yard](#the-yard) nobody sees bots before the match, because Justin wants none in the yard. That they don't stand in the docks or sit in rigs there either is Claude's choice, because a mech that never drives out would give them away.
-- **A match always starts.** When fewer squads are ready than a match needs, bots fill the empty places, at any level and in every bracket. One leaves for each squad of players that gets ready. Justin approved this on 2026-12-22. Before that, bots were only in the Rookie bracket, so a player who was alone on a server never got a match.
-- **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
-- **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.
+- **Bots fill every match, as in Fortnite.** Justin, 2026-12-24: "do what fortnite does with bots although im not sure what they do to get quick queues or if they even need to do any bots stuff since they're so popular". Epic [said in 2019](https://www.pcgamer.com/uk/fortnite-is-getting-skill-based-matchmaking-and-bots) that new players meet more bots, and fewer as they improve. How many bots a Fortnite match has is unconfirmed: [leaks](https://insider-gaming.com/fortnite-og-has-up-to-90-bots-per-game/) name 10 to 90.
+  - **A match has at least 16 mechs** (Claude's starting value). In Duo and Trio the bots come in whole squads, so it can be one or two mechs more. More players mean fewer bots. This replaces the shares of bots by account level.
+  - **A match always starts,** also for a player who is alone, as Justin approved on 2026-12-22. Bots alone never start one. There are never more squads than places, and every squad on the server keeps a place, except where a match couldn't start without it (Claude's choice).
+  - **Bots are built one by one, never all at the launch,** which would stop the server for a moment. In a hangar with a yard that goes on through the break, the fight and the results. A squad takes about 2.6 seconds on average, so the 15 that a lone player in Solo needs take about 40. A match that starts sooner has fewer bots, down to the minimum of its level (Claude's choice).
+  - An admin's own number of bots still wins.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
-- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone, as with the share of bots. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
+- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
@@ -537,7 +529,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
 - Farming stays small, because a kill pays by the target's Power and bots drive small mechs. A strong mech gets as little as a quarter for one.
 
-**In the code so far:** bots fill matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. There are always enough for one more squad of players than is ready. At the launch, the ones over the share leave, and the ones still on their way are put in their airlock. The server's count of ready squads holds the players and the bots that would go up with them, not the spare ones. While no player is ready it counts the bots in their airlocks, but never enough for a match.
+**In the code so far:** bots fill matches with a name, a squad and one of ten painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them, pick up Scrap and repair, with the three settings above. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. At the launch, the ones the match doesn't need leave, and the ones still on their way are put in their airlock. The HUD counts the waiting players and the bots that would go up with them.
 
 The first fight is in the code too. Claude chose these details:
 
@@ -696,7 +688,7 @@ Match score is the damage dealt plus 500 for each mech destroyed. Damage only co
 - A squad plays in the bracket of its strongest mech.
 - A mech can play in a higher bracket than its own, but never a lower one.
 - Each hangar server belongs to one bracket. Its airlocks refuse mechs that are too powerful, and the elevator takes the player to the right bracket.
-- **In Studio:** the `Bracket` attribute on Workspace sets the bracket of a server, such as `Rookie`. Without it, every mech can play. A mech above the limit doesn't make its squad ready, goes back to its dock if it is still in the airlock at launch, and the HUD tells its pilot why. The elevator can't pick a bracket yet.
+- **In Studio:** the `Bracket` attribute on Workspace sets the bracket of a server, such as `Rookie`. Without it, every mech can play. A player whose mech is above the limit can't queue, and the HUD tells them why. In a map with airlocks the mech doesn't make its squad ready and goes back to its dock if it is still in the airlock at launch. The elevator can't pick a bracket yet.
 - Every bracket splits the players again, so launch with Solo and two brackets: Rookie, and one for everything above it. Add the others when there are enough players to fill them.
 
 **Size and part limits** exist only because Roblox can't run 32 mechs of unlimited size, and mechs have to fit through the airlocks. The width limit is 120 studs. The part limit is 400. It was 40, became 100 when the grid came, and went to 400 with the 10-stud cells Justin chose on 2026-12-21, since one frame's space now holds eight cubes. Justin decided on 2026-12-22 to keep 400 and let plain cubes share blocks, see [Part grades](#part-grades), instead of lowering the limit. In Studio on his PC, with 32 walking mechs bunched together, 400 parts ran at 35 to 37 frames per second before that and at 60, the cap, after it, also with 40 light hits a second. The slowest 5% of frames went from 52 to 56 ms down to 20 ms. Heavy destruction isn't measured. Later that day, slopes, round shapes and body blocks got fewer moving pieces, too, and scripts stopped looking through every block in each frame. Mechs with 240 shapes each went from under 25 to 59.8 frames per second there, and mechs of 70 big blocks from 34 to 60, in all four kinds of block. A limit below 400 also needs `BuildRules.read` to keep reading old saves with more parts, or those saves count as broken. No real phone has been tested. If the higher brackets need bigger mechs than that, give them fewer players per match.

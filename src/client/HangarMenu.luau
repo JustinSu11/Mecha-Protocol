@@ -608,14 +608,17 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			local piloting = mech ~= nil and mech:GetAttribute("Piloted") == true
 			-- Nothing covers the fight that a spectator watches.
 			local isWatching = player:GetAttribute("Watching") ~= nil
+			-- Their match is about to start, and takes them to it.
+			local isMustering = player:GetAttribute("Mustering") == true
 			local allowed = mech ~= nil
+				and not isMustering
 				and mech:GetAttribute("InMatch") ~= true
 				and (whilePiloting or not piloting)
 				and not isWatching
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
 			-- A tucked window waits for the scene in front of it, which also turns prompts off.
-			if not free and tucked ~= frame then
+			if not free and (tucked ~= frame or isMustering) then
 				hide()
 			end
 			canOpen = free and wanted and not opened and not HangarMenu.showsResults()

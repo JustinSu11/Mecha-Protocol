@@ -1,11 +1,12 @@
--- The start of a match from the hangar's yard, with the real match loop and lift ride. Justin decided on 2026-12-24: "the mechs
--- still sit in the docks and you pilot them out into the yard when ready", and everyone who is out in the yard in a mech goes into
--- the next match. Roblox and the world are stand-ins. The sizes are from docs/maps/giant-bay.md: the yard reaches 3,202 studs
+-- The start of a match from the hangar with a yard, with the real queue, match loop, Muster and lift ride. Justin decided on
+-- 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match".
+-- Roblox and the world are stand-ins. The sizes are from docs/maps/giant-bay.md: the yard reaches 3,202 studs
 -- from the hangar's middle, the lifts go 352 deep, and the biggest mech is 330 studs in every direction.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local StarterKit = require("../src/shared/StarterKit")
 
 local MIDDLE, YARD, DEPTH = Vector3.new(0, 0, 7500), 3202, 352
 -- Seconds between two updates of the stand-in world.
@@ -127,7 +128,15 @@ local function world(count: number, needed: number?)
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any = { breaks = false, bots = {}, slow = {}, asked = {} }
+	local made: any = { breaks = false, bots = {}, cantBoard = {}, slow = {}, asked = {}, ready = 0, boards = 0 }
+	made.save = {
+		xp = 0,
+		feats = {},
+		firstFightDone = true,
+		owned = StarterKit.owned,
+		builds = { StarterKit.build },
+		selected = 1,
+	}
 
 	local modules: any = {}
 	local services = {
@@ -136,7 +145,8 @@ local function world(count: number, needed: number?)
 				Achievements = require("../src/shared/Achievements"),
 				Arenas = require("../src/shared/Arenas"),
 				Brackets = require("../src/shared/Brackets"),
-				BuildRules = {},
+				BuildRules = require("../src/shared/BuildRules"),
+				MechLayout = require("../src/shared/MechLayout"),
 				DockPlan = require("../src/shared/DockPlan"),
 				FriendBonus = require("../src/shared/FriendBonus"),
 				Levels = require("../src/shared/Levels"),
@@ -244,7 +254,8 @@ local function world(count: number, needed: number?)
 			return {}
 		end,
 		-- Bots wait out of sight, 300 studs under one of the places. What the test puts into `bots` goes along.
-		board = function()
+		board = function(count)
+			made.botsAsked = count
 			local squads = {}
 			for index, mech in made.bots do
 				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300))
@@ -252,8 +263,8 @@ local function world(count: number, needed: number?)
 			end
 			return squads
 		end,
-		arrived = function()
-			return 0
+		ready = function()
+			return made.ready
 		end,
 	}, { __index = nothing })
 	modules.Docks = setmetatable({
@@ -263,10 +274,23 @@ local function world(count: number, needed: number?)
 		dock = function(player)
 			docked[player] = true
 		end,
+		-- Gets a player into their mech from anywhere. It doesn't if there is no body to plug in.
+		board = function(player)
+			made.boards += 1
+			if made.cantBoard[player] then
+				return false
+			end
+			if not mechs[player] then
+				local mech = newMech(Vector3.new(100, 100, 100), Vector3.zero)
+				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, mech:GetAttribute("Height") + 2, 4170))
+				mechs[player] = mech
+			end
+			return true
+		end,
 	}, { __index = nothing })
 	modules.PlayerData = setmetatable({
 		get = function()
-			return { xp = 0, feats = {}, builds = { {} }, selected = 1 }
+			return made.save
 		end,
 	}, { __index = nothing })
 	modules.Squads = {
@@ -288,7 +312,10 @@ local function world(count: number, needed: number?)
 		modules[name] = nothing
 	end
 	modules.FriendsHere = nothing
-	for _, name in { "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights" } do
+	modules.Spectators = nothing
+	for _, name in
+		{ "Muster", "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "Queue" }
+	do
 		modules[name] = load(name)
 	end
 	modules.MatchPay, modules.Match = load("MatchPay"), nil
@@ -333,9 +360,17 @@ local function world(count: number, needed: number?)
 		mech:SetAttribute("Practice", if Vector3.new(at.X, 0, at.Z).Magnitude < YARD then "Yard" else nil)
 		return mech
 	end
-	function made.isReady(player: number): boolean
-		return players[player]:GetAttribute("Ready") == true
+	function made.queue(player: number): (boolean, string?)
+		return modules.Queue.join(players[player])
 	end
+	function made.leave(player: number)
+		modules.Queue.leave(players[player])
+	end
+	function made.isQueued(player: number): boolean
+		return players[player]:GetAttribute("Queued") == true
+	end
+	made.setBots = modules.Match.setBots
+	made.command = modules.Match.command
 	-- One frame of the launch. Returns false once all of it is done.
 	function made.frame(): boolean
 		local busy = false
@@ -348,10 +383,23 @@ local function world(count: number, needed: number?)
 		end
 		return busy
 	end
+	-- An admin's Start leaves the last 3 seconds, in which the queued players get into their mechs.
+	function made.skip()
+		modules.Match.command("start")
+		made.tick(13)
+	end
+	function made.piloted(player: number): boolean
+		return mechs[players[player]] ~= nil
+	end
 	function made.launch()
 		modules.Match.command("start")
-		made.tick()
-		assert(published:GetAttribute("Phase") == "Launch", "The match didn't launch")
+		for _ = 1, 13 do
+			made.tick()
+			if published:GetAttribute("Phase") == "Launch" then
+				return
+			end
+		end
+		error("The match didn't launch")
 	end
 	made.airlocks, made.arena = places, modules.ArenaLaunch
 	made.players, made.docked, made.squadOf, made.lifts = players, docked, squadOf, lifts
@@ -361,37 +409,133 @@ end
 
 local DOCK, OUT = Vector3.new(0, 0, 4170), Vector3.new(0, 0, 3000)
 
--- Who is ready.
+-- Being out in the yard doesn't put anyone into a match. FIGHT does, from anywhere.
 local w = world(7)
 assert(w.state:GetAttribute("HasYard") == true, "The screens can't tell that there is a yard")
-w.drive(1, DOCK)
-w.tick()
-assert(not w.isReady(1), "A mech in its dock counts as ready")
 w.drive(1, OUT)
 w.tick()
-assert(w.isReady(1) and w.state:GetAttribute("Ready") == 1, "A mech out in the yard doesn't count as ready")
--- It stays ready wherever it is in the yard, also in the air, on the move and side by side with others.
-w.drive(1, Vector3.new(700, 900, -400))
-w.drive(2, Vector3.new(820, 0, -400))
+assert(not w.isQueued(1) and w.state:GetAttribute("Players") == 0, "Driving into the yard queued a player")
+assert(w.state:GetAttribute("TimeLeft") == 0, "The break has a clock with nobody queued")
+assert(w.queue(3), "A pilot on foot can't queue")
+w.drive(2, DOCK)
+assert(w.queue(2), "A mech in its dock can't queue")
 w.tick()
-assert(w.isReady(1) and w.isReady(2) and w.state:GetAttribute("Ready") == 2, "Two squads side by side don't both count")
-w.drive(1, DOCK)
+assert(w.isQueued(2) and w.isQueued(3) and w.state:GetAttribute("Players") == 2)
+assert(w.state:GetAttribute("TimeLeft") == 20)
+w.leave(2)
+w.leave(3)
 w.tick()
-assert(not w.isReady(1) and w.isReady(2), "Driving back into the dock doesn't end it")
--- Player 3 is on foot. Player 4 is in the middle of the first fight, and player 5 is done with it.
-w.drive(4, OUT)
-w.players[4]:SetAttribute("Guide", "Break")
-w.drive(5, OUT)
-w.players[5]:SetAttribute("Guide", "Airlock")
--- Player 6 goes into the yard while the squadmate, player 7, stays in the dock.
-w.squadOf[7] = 6
-w.drive(6, OUT)
-w.drive(7, DOCK)
+assert(not w.isQueued(2) and w.state:GetAttribute("TimeLeft") == 0, "The clock goes on with an empty queue")
+
+-- One press queues the squad, and pressing again takes only that player out. Whoever can't come stays out.
+w.squadOf[2], w.squadOf[3] = 1, 1
+w.players[3]:SetAttribute("Guide", "Break")
+assert(w.queue(2))
+assert(w.isQueued(1) and w.isQueued(2), "The squad didn't queue with them")
+assert(not w.isQueued(3), "Someone in their first fight was queued")
+assert(not w.isQueued(4), "Another squad was queued")
+w.leave(2)
+assert(w.isQueued(1) and not w.isQueued(2))
+local ok, why = w.queue(3)
+assert(not ok and why and string.find(why, "first fight", 1, true), "A new player can queue out of the first fight")
+w.players[3]:SetAttribute("Guide", "Airlock")
+assert(w.queue(3), "The last step of the first fight is to queue")
+
+-- Refusals.
+local function refused(what: string)
+	local can, reason = w.queue(4)
+	assert(not can and reason and string.find(reason, what, 1, true), `Not refused with {what}: {reason}`)
+	assert(not w.isQueued(4))
+end
+local save = w.save
+w.save = nil
+refused("save is still loading")
+w.save = save
+save.builds = { { StarterKit.build[1] } }
+refused("isn't ready")
+save.builds = { StarterKit.build }
+save.firstFightDone = false
+refused("first fight")
+save.firstFightDone = true
+w.drive(4, OUT):SetAttribute("InMatch", true)
+refused("in a match")
+
+-- A queued player whom the launch can't get into a mech stays queued and hears why. With no player to take along, bots
+-- don't start a match by themselves.
+w = world(2, 2)
+w.setBots(nil)
+w.cantBoard[w.players[1]] = true
+w.queue(1)
 w.tick()
-assert(not w.isReady(3), "A pilot on foot counts as ready")
-assert(not w.isReady(4), "A new player gets pulled out of the first fight")
-assert(w.isReady(5), "A new player who is done with the first fight has to count")
-assert(w.isReady(6) and w.state:GetAttribute("Ready") == 3)
+w.skip()
+assert(w.state:GetAttribute("Phase") == "Break" and w.botsAsked == nil, "Bots started a match alone")
+assert(w.isQueued(1) and w.players[1]:GetAttribute("QueueProblem") ~= nil)
+-- The next try gets them in, on foot. A match has 16 mechs, and only a few bots are built at once at the launch.
+w.cantBoard[w.players[1]] = nil
+w.ready = 2
+w.skip()
+assert(w.state:GetAttribute("Phase") == "Launch")
+while w.frame() do
+end
+assert(not w.isQueued(1) and w.players[1]:GetAttribute("QueueProblem") == nil, "Still queued after going up")
+assert(w.botsAsked == 2, `The launch asked for {w.botsAsked} bots with 2 built`)
+
+-- Justin decided on 2026-12-24 to take the players into the match from wherever they are. They get into their mechs about
+-- 2 seconds before the countdown ends, and their screens hear of it a moment earlier, to save and close what is open.
+w = world(2, 1)
+w.queue(1)
+w.tick(4 * 16)
+assert(not w.piloted(1) and w.players[1]:GetAttribute("Mustering") == nil, "Pulled away long before the match")
+local left = 20
+repeat
+	w.tick()
+	left = w.state:GetAttribute("TimeLeft")
+until w.players[1]:GetAttribute("Mustering") == true
+assert(left == 3 and not w.piloted(1), `Told with {left} seconds left`)
+assert(w.players[2]:GetAttribute("Mustering") == nil, "Someone who isn't queued is pulled away")
+repeat
+	w.tick()
+until w.piloted(1) or w.state:GetAttribute("Phase") == "Launch"
+assert(w.piloted(1) and w.state:GetAttribute("TimeLeft") == 2, "Not in the mech 2 seconds before the launch")
+w.tick(8)
+assert(w.state:GetAttribute("Phase") == "Launch" and w.boards == 1, `Seated {w.boards} times`)
+assert(w.players[1]:GetAttribute("Mustering") == nil)
+while w.frame() do
+end
+assert(not w.isQueued(1))
+
+-- Leaving the queue in that moment calls it off.
+w = world(2, 1)
+w.queue(1)
+w.tick(4 * 17 + 1)
+assert(w.players[1]:GetAttribute("Mustering") == true)
+w.leave(1)
+w.tick()
+assert(w.players[1]:GetAttribute("Mustering") == nil and not w.piloted(1))
+
+-- After a long wait, the bots are built and fill the match up to 16 mechs.
+w = world(2, 2)
+w.setBots(nil)
+w.ready = 15
+w.queue(1)
+w.tick()
+assert(w.state:GetAttribute("Players") == 1 and w.state:GetAttribute("Bots") == 15)
+w.skip()
+assert(w.botsAsked == 15, `{w.botsAsked} bots`)
+while w.frame() do
+end
+
+-- The results end at once when everyone of the match is queued again.
+w.tick()
+w.command("end")
+w.tick()
+assert(w.state:GetAttribute("Phase") == "End")
+w.tick(8)
+assert(w.state:GetAttribute("Phase") == "End", "The results closed before anyone queued again")
+w.drive(1, DOCK):SetAttribute("InMatch", nil)
+assert(w.queue(1))
+w.tick()
+assert(w.state:GetAttribute("Phase") == "Break", "The results stay although everyone is queued again")
 
 -- The ride. Justin decided on 2026-12-24: "instead of the floor opening up they just get a loading screen and then spawn into a lift
 -- bringing them up into the arena". Player 1 has the biggest mech, lopsided, high up in the air and tilted. Player 2 is still in
@@ -465,6 +609,9 @@ w.squadOf[5] = 4
 local mates = { w.drive(4, Vector3.new(-2500, 0, 0)), w.drive(5, Vector3.new(2500, 0, 300)) }
 local pupil = w.drive(6, Vector3.new(0, 0, 2600))
 w.players[6]:SetAttribute("Guide", "Aim")
+for _, player in { 1, 2, 4, 6 } do
+	w.queue(player)
+end
 w.tick()
 -- Two bots go along, one of them big.
 w.bots = { newMech(Vector3.new(100, 100, 100), Vector3.zero), newMech(BIG, Vector3.new(0, 30, 0)) }
@@ -500,6 +647,8 @@ for _, slow in { { 6, 7, 8 }, { 500, 9, 9.6 } } do
 	w = world(2)
 	w.slow = { slow[1] }
 	local both = { w.drive(1, OUT), w.drive(2, Vector3.new(0, 0, -3000)) }
+	w.queue(1)
+	w.queue(2)
 	w.tick()
 	w.launch()
 	covered, up = ride(w, both)
@@ -529,9 +678,10 @@ w = world(32, 2)
 local all = {}
 for index = 1, 32 do
 	all[index] = w.drive(index, Vector3.new(-3000 + index * 180, 0, 900), Vector3.new(170, 330, 170))
+	w.queue(index)
 end
 w.tick()
-assert(w.state:GetAttribute("Ready") == 32)
+assert(w.state:GetAttribute("Players") == 32)
 w.launch()
 ride(w, all)
 for index, mech in all do
@@ -543,6 +693,8 @@ w = world(2)
 w.breaks = true
 local mech = w.drive(1, OUT)
 w.drive(2, Vector3.new(0, 0, -3000))
+w.queue(1)
+w.queue(2)
 w.tick()
 w.launch()
 while w.frame() do
@@ -551,5 +703,5 @@ w.tick()
 assert(w.docked[w.players[1]] and not mech.PrimaryPart.Anchored)
 assert(w.yard:GetAttribute("LiftState") == "Ready", "The loading screen stays after a launch that broke")
 print(
-	"ok: whoever goes into the match is on a lift in the arena, standing on it, before the loading screen goes away, and all come up together"
+	"ok: FIGHT queues, whoever is queued is seated just before the launch and rides up on a lift, and bots fill the match"
 )
