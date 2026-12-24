@@ -8,6 +8,9 @@ local ShowpieceKit = require("./ShowpieceKit")
 local scene, wave, turns = SceneTools.scene, SceneTools.wave, SceneTools.turns
 local halo, motes, puffs = SceneTools.halo, SceneTools.motes, SceneTools.puffs
 
+-- How much of the green light adds up. The rest covers what is behind it, or the mist is pale in the bright arena.
+local GLOWS = 0.5
+
 -- Hollow Shroud: the two halves float and breathe on their own, green mist stands round the empty shape between them, and black
 -- smoke and torn ribbons leave the hem and creep on round the part.
 local function shroud(): ShowpieceKit.Scene
@@ -50,11 +53,11 @@ local function shroud(): ShowpieceKit.Scene
 	}
 	-- The mist that stands up over the empty neck.
 	local mist = puffs("Mist", { 0, 5.4, 0 }, "warm", 1.6, { 2.6, 4 }, 0.8, { 0.3, 0.6 }, 20, "Top")
-	mist.shines, mist.light = true, true
+	mist.shines, mist.covers, mist.light = true, true, true
 	table.insert(made.air, mist)
 	-- The mist that the empty shape ends in.
 	local low = puffs("Breath", { 0, -4.2, 0 }, "core", 1.2, { 2.8, 4.4 }, 0.4, { 0.4, 0.9 }, 60, "Top")
-	low.shines = true
+	low.shines, low.covers = true, true
 	table.insert(made.air, low)
 	table.insert(made.air, motes({ 2.8, -3, 0 }, "hot", 1, { 1, 2 }, 30, "Top"))
 	local bands: { ShowpieceKit.Band } = {}
@@ -83,7 +86,7 @@ local function shroud(): ShowpieceKit.Scene
 		runs = 0,
 		solid = true,
 		bright = 1.6,
-		shines = 0.8,
+		shines = GLOWS,
 		light = true,
 	})
 	for _, side in { -1, 1 } do
@@ -107,7 +110,7 @@ local function shroud(): ShowpieceKit.Scene
 				runs = 0,
 				solid = true,
 				bright = 1.6,
-				shines = 0.8,
+				shines = GLOWS,
 				light = true,
 			})
 		end
@@ -124,7 +127,7 @@ local function shroud(): ShowpieceKit.Scene
 			runs = 0,
 			solid = true,
 			bright = 1.4,
-			shines = 0.8,
+			shines = GLOWS,
 			light = true,
 		})
 	end
@@ -178,7 +181,7 @@ local function shroud(): ShowpieceKit.Scene
 			runs = 0,
 			solid = true,
 			bright = 1.6,
-			shines = 0.8,
+			shines = GLOWS,
 			on = "Trail",
 			light = i % 2 == 0,
 		})
