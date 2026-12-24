@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
 local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
+local MatchServers = require(script.Parent.MatchServers)
 local PlayerData = require(script.Parent.PlayerData)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 local Squads = require(script.Parent.Squads)
@@ -115,6 +116,7 @@ local function teleport(players: { Player }, trip: Trip)
 		party = trip.party,
 		bonds = trip.bonds,
 		match = trip.match,
+		from = MatchServers.match(),
 		since = trip.since,
 		sentAt = os.time(),
 	})
@@ -245,6 +247,13 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?): 
 	return here
 end
 
+-- The match whose server this player came here from, or nothing. Faking it only keeps them out of that match.
+function MatchTravel.cameFrom(player: Player): string?
+	local data: unknown = player:GetJoinData().TeleportData
+	local from: unknown = if type(data) == "table" then (data :: { [string]: unknown }).from else nil
+	return if TicketStore.isId(from) then from :: string else nil
+end
+
 function MatchTravel.landed(player: Player)
 	local sentAt = arrived[player]
 	if sentAt then
@@ -274,7 +283,7 @@ local function arrive(player: Player)
 		end
 	end
 	local note = TicketStore.takeNote(player.UserId)
-	if note then
+	if note and player.Parent then
 		local ends: { [ServerBoost.Kind]: number } = {}
 		for _, kind in ServerBoost.KINDS do
 			ends[kind] = note[kind]

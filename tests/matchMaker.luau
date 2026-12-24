@@ -9,7 +9,7 @@ local function squads(count: number, size: number, since: number, prefix: string
 		for one = 1, size do
 			table.insert(users, at * 10 + one)
 		end
-		table.insert(list, { id = `{prefix}{1000 + at}`, users = users, since = since, server = "a" })
+		table.insert(list, { id = `{prefix}{1000 + at}`, users = users, since = since, avoid = {} })
 	end
 	return list
 end
@@ -86,9 +86,9 @@ queued[1].match = "m"
 placed, rest = MatchMaker.fill(queued, { { id = "one", room = 1 } })
 assert(#placed == 1 and placed[1].ticket == queued[2], "A match with room for one squad didn't get the next one")
 assert(#rest == 1 and rest[1] == queued[3], "The squad without a place isn't left for a new match")
--- One life: FIGHT AGAIN on a match's own server never leads back into that match.
+-- One life: whoever comes from a match never gets back into it.
 queued = squads(2, 1, 100, "again")
-queued[1].server = "over"
+queued[1].avoid = { "before", "over" }
 placed, rest = MatchMaker.fill(queued, { { id = "over", room = 5 } })
 assert(#placed == 1 and placed[1].ticket == queued[2], "A destroyed player got back into the same match")
 assert(#rest == 1 and rest[1] == queued[1], "Someone who fights again doesn't wait for another match")

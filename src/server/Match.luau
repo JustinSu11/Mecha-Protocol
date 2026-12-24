@@ -561,8 +561,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function payEveryone(winner: number?)
 		for player, mech in fighters do
 			guard(`Paying {player.UserId}`, function()
-				-- The save of someone who is moving to another server is on its way there already.
-				if player.Parent and not MatchTravel.isMoving(player) then
+				-- The save of someone who moves to another server can be on its way there already.
+				if player.Parent and PlayerData.get(player) then
 					MatchPay.finish(player, mech, launchedWith[player], squadOf[player] == winner, isAlone)
 				end
 			end)

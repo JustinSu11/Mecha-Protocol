@@ -13,6 +13,8 @@ local units = 0
 -- The same for the one partition that each sorted map is on.
 local sortedUnits = 0
 local down = false
+-- When `down` ends by itself.
+local upAt: number? = nil
 -- Calls on the maps whose name holds this fail.
 local broken: string? = nil
 -- Whether every call pauses, so a test can run two servers in turns or stop one halfway.
@@ -180,6 +182,14 @@ local function server(level: string?, bracket: string?): any
 			end,
 			Enum = { SortDirection = { Ascending = "Ascending" } },
 			warn = function() end,
+			task = {
+				wait = function(seconds: number)
+					now += seconds
+					if upAt and now >= upAt then
+						down, upAt = false, nil
+					end
+				end,
+			},
 			os = {
 				time = function()
 					return now
@@ -197,8 +207,8 @@ local function reset()
 	broken = nil
 end
 
-local function ticket(id: string, users: { number }, from: string): MatchMaker.Ticket
-	return { id = id, users = users, since = now, server = from }
+local function ticket(id: string, users: { number }): MatchMaker.Ticket
+	return { id = id, users = users, since = now, avoid = {} }
 end
 
 local function planOf(store: any, match: string?): { [string]: boolean }
@@ -236,7 +246,7 @@ end
 -- Players of two servers at the same time end up in one match.
 reset()
 local a, b = server(), server()
-local anna, ben = ticket("anna", { 1 }, "a"), ticket("ben", { 2 }, "b")
+local anna, ben = ticket("anna", { 1 }), ticket("ben", { 2 })
 assert(a.refresh(anna) == nil and b.refresh(ben) == nil, "A new ticket already had a match")
 assert(leads(a, "a") == 0, "A match started before anyone waited 20 seconds")
 for _ = 1, 10 do
@@ -258,14 +268,14 @@ assert(b.plan(annas) == nil, "A finished match still has a plan")
 -- Each level and bracket has its own queue and its own leader.
 reset()
 a, b = server("Solo"), server("Duo")
-a.refresh(ticket("solo", { 1 }, "a"))
+a.refresh(ticket("solo", { 1 }))
 assert(#b.open() == 0, "A Solo squad showed up in Duo")
 assert(a.takeLead("a") and b.takeLead("b"), "One queue's leader kept another queue from having one")
 
 -- A plan lasts 10 minutes.
 reset()
 a = server()
-a.refresh(ticket("anna", { 1 }, "a"))
+a.refresh(ticket("anna", { 1 }))
 assert(a.start({ tickets = a.open() }), "A match didn't start")
 local kept = `match-{guids}`
 now += 599
@@ -290,7 +300,7 @@ assert(b.takeLead("b"), "A dead leader was never replaced")
 -- A crashed server's tickets are gone 15 seconds after their last refresh.
 reset()
 a, b = server(), server()
-a.refresh(ticket("ghost", { 1 }, "a"))
+a.refresh(ticket("ghost", { 1 }))
 now += 14
 assert(#b.open() == 1, "A ticket was gone before 15 seconds")
 now += 2
@@ -299,7 +309,7 @@ assert(#b.open() == 0, "A crashed server's ticket stayed")
 -- A player who cancels is out, also when a refresh was already on its way.
 reset()
 a = server()
-local mine = ticket("mine", { 1 }, "a")
+local mine = ticket("mine", { 1 })
 a.refresh(mine)
 assert(a.cancel("mine") == nil, "Leaving the queue gave a match")
 assert(#a.open() == 0, "A cancelled ticket is still waiting")
@@ -309,7 +319,7 @@ assert(match == nil and ok and #a.open() == 0, "A late refresh brought a cancell
 -- A cancel in the moment the match is made: before the mark it takes the player out, after it they are too late.
 reset()
 a, b = server(), server()
-local stays, goes = ticket("stays", { 1 }, "a"), ticket("goes", { 2 }, "b")
+local stays, goes = ticket("stays", { 1 }), ticket("goes", { 2 })
 a.refresh(stays)
 b.refresh(goes)
 local both = a.open()
@@ -328,7 +338,7 @@ assert(a.refresh(stays) == match, "A too late cancel took the match away")
 -- A match of which nobody comes leaves no plan behind.
 reset()
 a = server()
-a.refresh(ticket("gone", { 1 }, "a"))
+a.refresh(ticket("gone", { 1 }))
 local gone = a.open()
 a.cancel("gone")
 assert(not a.start({ tickets = gone }), "A match of nobody started")
@@ -341,7 +351,7 @@ for _ = 1, 300 do
 	a, b = server(), server()
 	local squads = {}
 	for at = 1, 6 do
-		squads[at] = ticket(`s{at}`, { at }, "a")
+		squads[at] = ticket(`s{at}`, { at })
 		a.refresh(squads[at])
 	end
 	local seen = { a.open(), b.open() }
@@ -384,7 +394,7 @@ for stop = 0, 40 do
 	a, b = server(), server()
 	local squads = {}
 	for at = 1, 4 do
-		squads[at] = ticket(`s{at}`, { at }, "b")
+		squads[at] = ticket(`s{at}`, { at })
 		b.refresh(squads[at])
 	end
 	assert(a.takeLead("a"))
@@ -417,7 +427,7 @@ end
 -- A mark that is stored while its answer gets lost still has its squad expected.
 reset()
 a = server()
-local unlucky = ticket("unlucky", { 1 }, "a")
+local unlucky = ticket("unlucky", { 1 })
 a.refresh(unlucky)
 local open = a.open()
 loseAnswer = true
@@ -428,7 +438,7 @@ assert(match and planOf(a, match).unlucky, "A squad whose mark lost its answer i
 -- While the store fails, every call says so without an error, and the queue goes on afterwards.
 reset()
 a = server()
-local patient = ticket("patient", { 1 }, "a")
+local patient = ticket("patient", { 1 })
 a.refresh(patient)
 down = true
 local got, worked = a.refresh(patient)
@@ -454,14 +464,17 @@ local raw = services.MemoryStoreService:GetSortedMap("Fight/Solo/Rookie")
 local bad = {
 	"text",
 	{},
-	{ id = "bad", users = {}, since = 1, server = "a" },
-	{ id = "bad", users = { 1, 2 }, since = 1, server = "a" },
-	{ id = "bad", users = { "1" }, since = 1, server = "a" },
-	{ id = "bad", users = { 1 }, since = "now", server = "a" },
-	{ id = "bad", users = { 1 }, since = -1, server = "a" },
-	{ id = "bad", users = { 1 }, since = 1, server = string.rep("a", 100) },
-	{ id = "bad", users = { 1 }, since = 1, server = "a", match = 5 },
-	{ id = "other", users = { 1 }, since = 1, server = "a" },
+	{ id = "bad", users = {}, since = 1, avoid = {} },
+	{ id = "bad", users = { 1, 2 }, since = 1, avoid = {} },
+	{ id = "bad", users = { "1" }, since = 1, avoid = {} },
+	{ id = "bad", users = { 1 }, since = "now", avoid = {} },
+	{ id = "bad", users = { 1 }, since = -1, avoid = {} },
+	{ id = "bad", users = { 1 }, since = 1, avoid = { string.rep("a", 100) } },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = 5 },
+	{ id = "bad", users = { 1 }, since = 1 },
+	{ id = "bad", users = { 1 }, since = 1, avoid = { 5 } },
+	{ id = "bad", users = { 1 }, since = 1, avoid = { "a", "b", "c", "d", "e" } },
+	{ id = "other", users = { 1 }, since = 1, avoid = {} },
 }
 for _, value in bad do
 	raw:UpdateAsync("bad", function()
@@ -470,7 +483,7 @@ for _, value in bad do
 	assert(#a.open() == 0, `A broken ticket got through: {serde.encode("json", { value })}`)
 end
 local stored = services.MemoryStoreService:GetHashMap("Matches")
-local person = { id = "p", users = { 1 }, since = 1, server = "a" }
+local person = { id = "p", users = { 1 }, since = 1, avoid = {} }
 local crowd = {}
 for at = 1, 33 do
 	crowd[at] = person
@@ -494,7 +507,7 @@ local function started(store: any, count: number): string
 	local list = {}
 	for at = 1, count do
 		early += 1
-		list[at] = ticket(`early{early}`, { 100 + early }, "a")
+		list[at] = ticket(`early{early}`, { 100 + early })
 		store.refresh(list[at])
 	end
 	assert(store.start({ tickets = list }), "The match didn't start")
@@ -514,7 +527,7 @@ reset()
 a, b = server(), server()
 local first = started(a, 2)
 assert(roomIn(b, first) == 30, "A match of 2 doesn't have room for 30 more")
-local latecomer = ticket("late", { 1 }, "b")
+local latecomer = ticket("late", { 1 })
 b.refresh(latecomer)
 assert(b.join(latecomer, first), "A late squad didn't get into an open match")
 assert(b.refresh(latecomer) == first, "A late squad's server doesn't learn of its match")
@@ -524,7 +537,7 @@ now += 59
 assert(roomIn(a, first) == 29, "A match closed before 60 seconds")
 now += 1
 assert(roomIn(a, first) == 0, "A match stayed open after 60 seconds, or a join gave it more time")
-local tooLate = ticket("toolate", { 2 }, "b")
+local tooLate = ticket("toolate", { 2 })
 b.refresh(tooLate)
 assert(not b.join(tooLate, first) and b.refresh(tooLate) == nil, "A squad got into a match that isn't open anymore")
 b.keepOpen(first, 45)
@@ -544,7 +557,7 @@ first = started(a, 1)
 now += 30
 a.keepOpen(first, 45)
 now += 20
-local one = ticket("one", { 1 }, "a")
+local one = ticket("one", { 1 })
 a.refresh(one)
 assert(a.join(one, first), "A match closed while its server kept it open")
 now += 24
@@ -557,7 +570,7 @@ for _, during in { false, true } do
 	reset()
 	a, b = server(), server()
 	first = started(a, 1)
-	one = ticket("one", { 1 }, "a")
+	one = ticket("one", { 1 })
 	a.refresh(one)
 	if during then
 		between = function()
@@ -584,7 +597,7 @@ end
 reset()
 a = server("Trio")
 local function trio(at: number): MatchMaker.Ticket
-	local squad = ticket(`trio{at}`, { at * 3, at * 3 + 1, at * 3 + 2 }, "a")
+	local squad = ticket(`trio{at}`, { at * 3, at * 3 + 1, at * 3 + 2 })
 	a.refresh(squad)
 	return squad
 end
@@ -615,11 +628,11 @@ assert(roomIn(a, first) == 0, "A match that filled up opened again")
 reset()
 a = server()
 first = started(a, 1)
-local left = ticket("left", { 1 }, "a")
+local left = ticket("left", { 1 })
 a.refresh(left)
 a.cancel("left")
 assert(not a.join(left, first) and a.refresh(left) == nil, "A squad that left got into a match")
-local busy = ticket("busy", { 2 }, "a")
+local busy = ticket("busy", { 2 })
 a.refresh(busy)
 local other = started(a, 1)
 assert(a.join(busy, other), "The squad didn't get into the open match")
@@ -628,7 +641,7 @@ assert(not a.join(busy, first) and a.refresh(busy) == other, "A squad was moved 
 -- A squad that cancelled before the match was made leaves its place to somebody else.
 reset()
 a = server()
-local here, away = ticket("here", { 1 }, "a"), ticket("away", { 2 }, "a")
+local here, away = ticket("here", { 1 }), ticket("away", { 2 })
 a.refresh(here)
 a.refresh(away)
 local seenBoth = a.open()
@@ -639,12 +652,12 @@ assert(roomIn(a, `match-{guids}`) == 31, "The place of a squad that never came i
 -- A match of which nobody comes is never open, and one that only may have started is.
 reset()
 a = server()
-a.refresh(ticket("gone", { 1 }, "a"))
+a.refresh(ticket("gone", { 1 }))
 local nobody = a.open()
 a.cancel("gone")
 a.start({ tickets = nobody })
 assert(#a.openMatches() == 0, "A match of nobody is open")
-a.refresh(ticket("unsure", { 2 }, "a"))
+a.refresh(ticket("unsure", { 2 }))
 local unsure = a.open()
 loseAnswer = true
 a.start({ tickets = unsure })
@@ -654,12 +667,12 @@ assert(roomIn(a, `match-{guids}`) == 31, "A match that may have started isn't op
 reset()
 a = server()
 broken = "Open/"
-one = ticket("one", { 1 }, "a")
+one = ticket("one", { 1 })
 a.refresh(one)
 assert(a.start({ tickets = { one } }), "A match didn't start because it couldn't be listed")
 assert(a.refresh(one), "The squad didn't get its match")
 assert(a.openMatches() == nil, "A failed read gave open matches")
-local two = ticket("two", { 2 }, "a")
+local two = ticket("two", { 2 })
 a.refresh(two)
 assert(not a.join(two, "match-1"), "A failed join claimed a match")
 a.keepOpen("match-1", 45)
@@ -669,7 +682,7 @@ a.close("match-1")
 -- go back into the queue, since the match takes late players for 90 seconds.
 reset()
 a = server()
-one = ticket("one", { 1 }, "a")
+one = ticket("one", { 1 })
 a.refresh(one)
 a.start({ tickets = a.open() })
 now += 60
@@ -725,7 +738,7 @@ local function minute(servers: number, each: number, back: number): (number, num
 		for _, player in players do
 			if not player.ticket and player.from <= now then
 				presses += 1
-				player.ticket = ticket(`t{presses}`, { player.user }, `server{player.server}`)
+				player.ticket = ticket(`t{presses}`, { player.user })
 			end
 			if player.ticket and hangars[player.server].refresh(player.ticket) then
 				player.ticket, player.from = nil, now + back
@@ -773,5 +786,10 @@ down = true
 a.leaveNote(5, { Scrap = now + 900 })
 assert(b.takeNote(5) == nil, "A failed call gave a boost")
 down = false
+-- Somebody paid for a boost, so calls that fail for a moment don't lose it.
+down, upAt = true, now + 2
+a.leaveNote(8, { Scrap = now + 900 })
+down, upAt = true, now + 2
+assert(b.takeNote(8), "A boost got lost because a call failed for 2 seconds")
 
 print("ticketStore: ok")

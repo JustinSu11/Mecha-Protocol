@@ -158,6 +158,11 @@ local function server(): any
 		},
 	}
 	local modules: { [string]: any } = {
+		MatchServers = {
+			match = function()
+				return world.ownMatch
+			end,
+		},
 		PlayerData = {
 			handOver = function(player: any)
 				wait(0.5)
@@ -187,6 +192,9 @@ local function server(): any
 			end,
 		},
 		TicketStore = {
+			isId = function(value: any)
+				return type(value) == "string" and #value > 0 and #value <= 64
+			end,
 			leaveNote = function(id: number, boosts: any)
 				world.notes[id] = boosts
 			end,
@@ -295,6 +303,28 @@ world.pass(3)
 local options = world.calls[1].options
 assert(options.ReservedServerId == nil and options.data.match == nil and options.data.since == nil)
 assert(world.count("ServerMove", "Sent Hangar") == 1)
+assert(options.data.from == nil, "They come from a hangar server, not from a match")
+
+-- The next server knows which match somebody comes from. Their device can send anything instead.
+world = server()
+world.ownMatch = "match-1"
+anna = world.player(1)
+world.send({ anna })
+world.pass(3)
+assert(world.calls[1].options.data.from == "match-1", "The next server can't tell which match they come from")
+world = server()
+local function from(value: any): any
+	return world.travel.cameFrom({
+		GetJoinData = function()
+			return { TeleportData = value }
+		end,
+	})
+end
+assert(from({ from = "match-1" }) == "match-1")
+for _, wrong in { 5, "text", {}, { from = 5 }, { from = "" }, { from = string.rep("a", 65) }, { from = {} } } :: { any } do
+	assert(from(wrong) == nil, "Something that is no match got through")
+end
+assert(from(nil) == nil)
 
 -- One save that can't be stored keeps the whole squad, and everyone gets their save back.
 world = server()

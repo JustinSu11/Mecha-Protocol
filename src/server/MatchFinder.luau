@@ -18,7 +18,7 @@ local LOOK_EVERY = 2
 -- After this many seconds without an answer from the shared queue, a squad stops waiting for it.
 local GIVE_UP_AFTER = 20
 
--- A queued squad. `reachedAt` is os.clock() of the last answer. While `isBusy`, something about it is under way.
+-- A queued squad, by the lowest user id in it. `reachedAt` is os.clock() of the last answer. While `isBusy`, something about it is under way.
 type Search = { ticket: TicketStore.Ticket, players: { Player }, reachedAt: number, isBusy: boolean }
 
 local searches: { [number]: Search } = {}
@@ -107,8 +107,15 @@ end
 local function search(players: { Player }): Search
 	local users: { number } = {}
 	local since = math.huge
+	-- Nobody gets back into the match they just lost, neither from its own server nor from the hangar.
+	local own = MatchServers.match()
+	local avoid: { string } = if own then { own } else {}
 	for _, player in players do
 		table.insert(users, player.UserId)
+		local from = MatchTravel.cameFrom(player)
+		if from and not table.find(avoid, from) then
+			table.insert(avoid, from)
+		end
 		-- Whoever joins or leaves a queued squad doesn't change how long it has waited.
 		since = math.min(since, Queue.since(player))
 	end
@@ -117,7 +124,7 @@ local function search(players: { Player }): Search
 			id = TicketStore.newId(),
 			users = users,
 			since = since,
-			server = MatchServers.match() or game.JobId,
+			avoid = avoid,
 			match = nil,
 		},
 		players = players,
@@ -146,11 +153,31 @@ local function lead()
 	end
 end
 
+-- The lowest user id among everyone who goes into a match with this player.
+local function squadOf(player: Player): number
+	local lowest = player.UserId
+	for _, mate in Queue.party(player) do
+		lowest = math.min(lowest, mate.UserId)
+	end
+	return lowest
+end
+
+local function isSearchedFor(players: { Player }): boolean
+	for _, current in searches do
+		for _, player in players do
+			if table.find(current.players, player) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function look()
 	local groups: { [number]: { Player } } = {}
 	for _, player in Queue.players("Everywhere") do
 		if not MatchTravel.isMoving(player) then
-			local squad = Squads.of(player)
+			local squad = squadOf(player)
 			groups[squad] = groups[squad] or {}
 			table.insert(groups[squad], player)
 		end
@@ -169,8 +196,15 @@ local function look()
 		end
 	end
 	for squad, players in groups do
-		local current = searches[squad] or search(players)
-		searches[squad] = current
+		local current = searches[squad]
+		if not current then
+			-- Whoever changed squads waits until their old ticket is out of the queue, or they would be in it twice.
+			if isSearchedFor(players) then
+				continue
+			end
+			current = search(players)
+			searches[squad] = current
+		end
 		if not current.isBusy then
 			work(squad, current, function()
 				refresh(squad, current)
@@ -270,7 +304,7 @@ end
 -- Call once the queue of this server is open. `size` is how many pilots a squad has here.
 function MatchFinder.start(size: number)
 	squadSize = size
-	Queue.share()
+	Queue.share(MatchServers.match() ~= nil)
 	task.spawn(function()
 		while true do
 			local ok, problem = pcall(look)

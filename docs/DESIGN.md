@@ -288,8 +288,8 @@ The rest is Claude's choice:
 - The builder saves and closes first, as before a launch on the hangar server. Then the server stores the player's save and gives it up, and only after that they move. From that moment on nothing they have can change on the old server, so nothing is lost or handed out twice. A purchase that arrives just then is handed out on the next server.
 - The match's server gets each player into their mech as soon as their save is there. It goes as soon as everyone it expects is ready, and at most 8 seconds after the first one is. Whoever comes after that is late and joins like someone who pressed FIGHT late.
 - Someone who can't be put into a mech within 30 seconds, who has no place in this match or who already fought in it goes to a hangar server.
-- **One life per match** holds here too: FIGHT AGAIN never leads back into the same match, and neither does joining again.
-- A server boost comes along to the next server with the player who bought it. Buying a second one there adds to their own time.
+- **One life per match** holds here too: neither FIGHT AGAIN nor FIGHT in the hangar leads back into the match they come from, and joining again doesn't either.
+- A server boost was bought for everyone on the server. So each of them keeps the time that was left when they move to another server. Buying a second one there adds to the buyer's own time.
 
 *Late players*
 
@@ -301,7 +301,7 @@ The rest is Claude's choice:
 
 - HANGAR on the card of a destroyed mech, and BACK on the results, move the player's squad to a hangar server at once. Everyone who hasn't pressed anything goes when the results close. Roblox picks the hangar server, and prefers those with friends and many players. If the move fails, it is tried again every 30 seconds.
 - In a squad nobody can press FIGHT AGAIN while a squadmate they came with still fights, because the squad travels together. HANGAR lets them wait in the hangar of the match's server until then.
-- Players whom the server put into one squad only for this match go their own ways. Those who invited or followed each other stay together.
+- Players whom the server put into one squad only for this match go their own ways, so FIGHT AGAIN takes no stranger along. Those who invited or followed each other stay together. If one of them comes late and is about to fight, the other waits for them.
 
 ### The arena closes in
 

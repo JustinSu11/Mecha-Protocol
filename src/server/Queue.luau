@@ -21,6 +21,8 @@ type Waiting = { place: "Here" | "Everywhere", since: number }
 local queued: { [Player]: Waiting } = {}
 -- Where a press on FIGHT queues.
 local pressed: "Here" | "Everywhere" = "Here"
+-- Whether this server is there for one match only.
+local isForOneMatch = false
 -- The highest Power this server takes. Nothing while it has no queue: a map with airlocks, where players get ready by
 -- standing in one.
 local limit: number? = nil
@@ -42,9 +44,26 @@ function Queue.open(highest: number)
 	end)
 end
 
--- From now on FIGHT looks for a match among the players of all servers.
-function Queue.share()
-	pressed = "Everywhere"
+-- From now on FIGHT looks for a match among the players of all servers. `isMatchServer` is whether this server is there
+-- for one match only.
+function Queue.share(isMatchServer: boolean)
+	pressed, isForOneMatch = "Everywhere", isMatchServer
+end
+
+-- Everyone who goes into the next match with this player: their squad. On a match's own server strangers are in one squad
+-- only for its match, so there it is who fights with the player by choice.
+function Queue.party(player: Player): { Player }
+	if isForOneMatch then
+		return Squads.company(player)
+	end
+	local party: { Player } = {}
+	local squad = Squads.of(player)
+	for _, other in Players:GetPlayers() do
+		if other ~= player and Squads.of(other) == squad then
+			table.insert(party, other)
+		end
+	end
+	return party
 end
 
 -- Why this player can't come now, whatever their mech is like, or nothing.
@@ -101,18 +120,20 @@ function Queue.join(player: Player): (boolean, string?)
 			if mech and mech:GetAttribute("InMatch") == true then
 				return false, `{mate.DisplayName} is still fighting, and you go together`
 			end
+			local waiting = queued[mate]
+			local isNext = isForOneMatch and waiting ~= nil and waiting.place == "Here"
+			if isNext or mate:GetAttribute("Arriving") == true then
+				return false, `{mate.DisplayName} is about to fight, and you go together`
+			end
 		end
 	end
-	local squad = Squads.of(player)
-	local waiting: Waiting = { place = pressed, since = os.time() }
-	local coming: { Player } = {}
-	for _, other in Players:GetPlayers() do
-		if Squads.of(other) == squad then
-			-- A squad waits in one place, so whoever comes later goes where the others are.
-			waiting = queued[other] or waiting
-			if other == player or not Queue.refusal(other) then
-				table.insert(coming, other)
-			end
+	local waiting = queued[player] or { place = pressed, since = os.time() }
+	local coming = { player }
+	for _, other in Queue.party(player) do
+		-- A squad waits in one place, so whoever comes later goes where the others are.
+		waiting = queued[other] or waiting
+		if not Queue.refusal(other) then
+			table.insert(coming, other)
 		end
 	end
 	for _, other in coming do
@@ -130,9 +151,8 @@ end
 -- The squadmates whom a press of FIGHT queues too, by name. Asked all the time, so it doesn't look at their mechs.
 function Queue.coming(player: Player): string
 	local names: { string } = {}
-	local squad = Squads.of(player)
-	for _, other in Players:GetPlayers() do
-		if other ~= player and Squads.of(other) == squad and not away(other) then
+	for _, other in Queue.party(player) do
+		if not away(other) then
 			table.insert(names, other.DisplayName)
 		end
 	end

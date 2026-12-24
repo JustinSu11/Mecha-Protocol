@@ -3,9 +3,9 @@
 -- its own server, filled from all of them. No Roblox objects, so Lune can test it.
 local MatchMaker = {}
 
--- One queued squad. `since` is os.time() of the press on FIGHT, `server` is the server they wait on, and `match` is set
--- once they have one. The `server` of a match's own server is the match's id.
-export type Ticket = { id: string, users: { number }, since: number, server: string, match: string? }
+-- One queued squad. `since` is os.time() of the press on FIGHT, `avoid` are the matches they come from, and `match` is set
+-- once they have one.
+export type Ticket = { id: string, users: { number }, since: number, avoid: { string }, match: string? }
 export type Match = { tickets: { Ticket } }
 -- A match that already started and still takes squads. `room` is how many.
 export type Open = { id: string, room: number }
@@ -33,7 +33,7 @@ local function inOrder(tickets: { Ticket }): { Ticket }
 end
 
 -- Puts waiting squads into matches that already started, the fullest first. Call before `make`, which gets the rest. A
--- squad never gets back into the match it was just destroyed in.
+-- squad never gets back into a match it was already in.
 function MatchMaker.fill(tickets: { Ticket }, open: { Open }): ({ { ticket: Ticket, match: string } }, { Ticket })
 	-- The one with the least room has the most players.
 	local fullest = table.clone(open)
@@ -49,7 +49,7 @@ function MatchMaker.fill(tickets: { Ticket }, open: { Open }): ({ { ticket: Tick
 		local room = match.room
 		local left: { Ticket } = {}
 		for _, ticket in waiting do
-			if room > 0 and ticket.server ~= match.id then
+			if room > 0 and not table.find(ticket.avoid, match.id) then
 				room -= 1
 				table.insert(placed, { ticket = ticket, match = match.id })
 			else

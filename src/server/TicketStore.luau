@@ -28,6 +28,8 @@ local LEAD_LIFE = 6
 local PLAN_LIFE = 600
 -- A note only has to last the way to the next server.
 local NOTE_LIFE = 600
+-- Somebody paid for these boosts, so one failed call must not lose them.
+local NOTE_TRIES, NOTE_AGAIN_AFTER = 3, 1
 -- Buying a boost again adds to it, but a day of it left can't be real.
 local MOST_AHEAD = 24 * 60 * 60
 local MOST_READ = 100
@@ -69,6 +71,11 @@ local function isId(value: unknown): boolean
 	return type(value) == "string" and #value > 0 and #value <= LONGEST_ID
 end
 
+-- Whether this can be the id of a match. What a player's device sends can be anything.
+function TicketStore.isId(value: unknown): boolean
+	return isId(value)
+end
+
 local function isCount(value: unknown): boolean
 	return type(value) == "number" and value >= 0 and value < SPENT and value % 1 == 0
 end
@@ -78,12 +85,20 @@ local function readTicket(raw: unknown, squadSize: number): Ticket?
 		return nil
 	end
 	local data = raw :: { [string]: unknown }
-	local id, users, since, server, match = data.id, data.users, data.since, data.server, data.match
-	if not isId(id) or not isId(server) or not isCount(since) or (match ~= nil and not isId(match)) then
+	local id, users, since, avoid, match = data.id, data.users, data.since, data.avoid, data.match
+	if not isId(id) or not isCount(since) or (match ~= nil and not isId(match)) then
 		return nil
 	end
-	if type(users) ~= "table" then
+	if type(users) ~= "table" or type(avoid) ~= "table" then
 		return nil
+	end
+	local matches: { string } = {}
+	for _, one in avoid :: { unknown } do
+		-- One for each of them, and the one whose server they wait on.
+		if #matches > squadSize or not isId(one) then
+			return nil
+		end
+		table.insert(matches, one :: string)
 	end
 	local list: { number } = {}
 	for _, user in users :: { unknown } do
@@ -99,7 +114,7 @@ local function readTicket(raw: unknown, squadSize: number): Ticket?
 		id = id :: string,
 		users = list,
 		since = since :: number,
-		server = server :: string,
+		avoid = matches,
 		match = match :: string?,
 	}
 end
@@ -356,10 +371,22 @@ local function notes(): MemoryStoreHashMap
 	return MemoryStoreService:GetHashMap("Notes")
 end
 
+local function tryNote(run: () -> unknown): (boolean, unknown)
+	for _ = 2, NOTE_TRIES do
+		local ok, result = pcall(run)
+		if ok then
+			return true, result
+		end
+		task.wait(NOTE_AGAIN_AFTER)
+	end
+	return pcall(run)
+end
+
 -- Leaves when a player's server boosts end for the server they move to. Teleport data can be faked, so it can't go there.
 function TicketStore.leaveNote(userId: number, boosts: { [string]: number })
-	local ok, problem = pcall(function()
+	local ok, problem = tryNote(function(): unknown
 		notes():SetAsync(tostring(userId), boosts, NOTE_LIFE)
+		return nil
 	end)
 	if not ok then
 		warn(`Leaving the boosts of {userId} failed: {problem}`)
@@ -368,7 +395,7 @@ end
 
 -- The boosts left for this player that are still on, or nothing. It only reads, so a second look still finds them.
 function TicketStore.takeNote(userId: number): { [string]: number }?
-	local ok, raw = pcall(function(): unknown
+	local ok, raw = tryNote(function(): unknown
 		return notes():GetAsync(tostring(userId))
 	end)
 	if not ok then

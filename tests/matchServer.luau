@@ -792,6 +792,119 @@ do
 	assert(server.teams.together(one, server.players[42]) and #server.teams.company(one) == 1)
 end
 
+-- A friend who arrives later is about to fight, so FIGHT AGAIN waits for them instead of leading nowhere.
+do
+	local hangars = start(2, "Duo")
+	arrive(hangars[1], 44)
+	arrive(hangars[1], 45, 44)
+	arrive(hangars[2], 46)
+	assert(press(44) and press(46))
+	passUntil("all three on their way", 30, function()
+		return not where(44) and not where(45) and not where(46)
+	end)
+	for _, traveller in travellers do
+		if traveller.player.UserId == 45 then
+			traveller.lands += 20
+		end
+	end
+	passUntil("the friend on the match's server", 40, function()
+		return isArmed(44) and where(45) ~= nil
+	end)
+	local server = (where(44))
+	destroy(44)
+	pass(1)
+	assert(not isArmed(45), "This test wants the friend still on the way up")
+	local worked, why = press(44)
+	assert(not worked and why and string.find(why, "Pilot45", 1, true), "FIGHT AGAIN worked without the friend")
+	passUntil("the friend in the match", 30, function()
+		return isArmed(45)
+	end)
+	assert(isIn(44, server) and isIn(45, server))
+	destroy(45)
+	pass(1)
+	assert(press(44))
+	passUntil("their next fight", 60, function()
+		return isArmed(44) and isArmed(45)
+	end)
+	assert(isIn(45, (where(44))) and not isIn(44, server))
+end
+
+-- Strangers whom the server put into one squad for the match: a press only counts for the one who pressed.
+do
+	local hangars = start(2, "Duo")
+	arrive(hangars[1], 47)
+	arrive(hangars[2], 48)
+	assert(press(47) and press(48))
+	passUntil("the fight", 60, function()
+		return isArmed(47) and isArmed(48)
+	end)
+	local server, one = where(47)
+	local two = server.players[48]
+	assert(server.teams.together(one, two), "This test wants them in one squad")
+	destroy(47)
+	destroy(48)
+	pass(1)
+	assert(one:GetAttribute("Coming") == "", "The button says that the stranger comes along")
+	assert(press(47))
+	pass(1)
+	assert(two:GetAttribute("Queued") == nil, "A stranger's press took them along")
+	passUntil("the next fight", 60, function()
+		return isArmed(47)
+	end)
+	assert(not isIn(48, (where(47))), "A stranger's press took them along")
+end
+
+-- Someone who is about to leave still gets their share when the squad wins that very moment.
+do
+	local hangars = start(2, "Duo")
+	arrive(hangars[1], 49)
+	arrive(hangars[2], 50)
+	assert(press(49) and press(50))
+	passUntil("the fight", 60, function()
+		return isArmed(49) and isArmed(50)
+	end)
+	local server = (where(49))
+	server.fights.record(mechOf(49), mechOf(50), 900, "Shot", 2000)
+	destroy(49)
+	pass(1)
+	local before = scrapOf(49)
+	assert(press(49, "home"))
+	server.match.command("end")
+	passUntil("the hangar", 15, function()
+		local at, player = where(49)
+		return at == hangars[1] and at.data.get(player) ~= nil
+	end)
+	assert(scrapOf(49) > before, "They lost their share of the win")
+end
+
+-- One life: HANGAR and then FIGHT doesn't lead back into the match somebody just lost, though it still takes others.
+do
+	local hangars = start(2)
+	for user = 31, 33 do
+		arrive(hangars[1], user)
+		assert(press(user))
+	end
+	arrive(hangars[2], 34)
+	passUntil("the fight", 60, function()
+		return isArmed(31) and isArmed(32) and isArmed(33)
+	end)
+	local server = (where(31))
+	destroy(31)
+	pass(1)
+	assert(press(31, "home"))
+	passUntil("the hangar", 15, function()
+		local at, player = where(31)
+		return at == hangars[1] and at.data.get(player) ~= nil
+	end)
+	pass(1)
+	assert(press(31) and press(34))
+	passUntil("both in a match", 60, function()
+		assert(not isIn(31, server), "They were sent back into the match they lost")
+		return isArmed(31) and isArmed(34)
+	end)
+	assert(isIn(34, server), "The match was closed already, so this test shows nothing")
+end
+
 -- Someone who gets there when the match is over, or older than 90 seconds, waits for another one. Their wait goes on.
 do
 	local hangar = start(1)[1]
