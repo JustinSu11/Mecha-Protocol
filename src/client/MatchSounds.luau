@@ -31,6 +31,11 @@ local function place(yard: Instance, state: Instance): string?
 		return "Hangar"
 	end
 	local camera = workspace.CurrentCamera
+	-- The hangar with a yard is a place of its own, far from the arenas.
+	local yardMiddle = yard:GetAttribute("HangarMiddle")
+	if camera and typeof(yardMiddle) == "Vector3" then
+		return if IndoorLight.isHome(camera.Focus.Position - yardMiddle) then "Hangar" else "Arena"
+	end
 	local apothem, middle = yard:GetAttribute("ArenaApothem"), yard:GetAttribute("Middle")
 	if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
 		return nil
