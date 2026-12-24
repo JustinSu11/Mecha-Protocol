@@ -116,10 +116,16 @@ local strips = 0
 for _, part in look:GetChildren() do
 	if part.Name == "StageStrip" then
 		strips += 1
+		assert(part:HasTag("StageStrip"), "The game can't find a strip")
 		local at = part.CFrame.Position
 		assert(part.CFrame.LookVector:Dot(Vector3.new(at.X, 0, at.Z).Unit) > 0.999, "A strip looks the wrong way")
 	end
 end
+local screens = 0
+for _, part in ring.Yard:GetChildren() do
+	screens += if part:HasTag("StageScreen") then 1 else 0
+end
+assert(screens == 4, `The game finds {screens} of the four screens`)
 assert(strips == 4, `The stage has {strips} strips for text`)
 
 print(`ok: the yard shows {#look:GetChildren()} pieces, all 32 gates have their number, and no mech walks into a model`)

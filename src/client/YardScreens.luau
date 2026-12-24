@@ -1,7 +1,7 @@
 --!strict
--- Draws the big screens on the yard's stage: the mech of one pilot at a time, turning, with their name beside it. The frame
--- is docs/screens/yard/mechs.jpg, and its sizes are twice the ones here. Each device builds the mech itself, and only for
--- screens that it can see. src/server/YardShow.luau says whose turn it is.
+-- Draws the big screens on the yard's stage: the mechs of the lobby's top performers, one at a time, turning, with a name beside it, and below it
+-- when the next match starts. The frames are mechs.jpg and strip.jpg in docs/screens/yard, and their sizes are twice the ones
+-- here. Each device builds the mech itself, and only for screens that it can see. src/server/YardShow.luau says whose turn it is.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
@@ -17,6 +17,7 @@ local YardScreens = {}
 
 -- The canvas, and how many pixels each of its units gets.
 local CANVAS, SHARP = Vector2.new(780, 438), 2
+local STRIP = Vector2.new(920, 68)
 -- From further away than this, or from flatter than this to the side, a screen shows no mech. In studs, and as a cosine.
 local REACH, FLATTEST = 3200, 0.2
 -- How many parts a device makes in one frame, how often the mech turns a little in a second, and how fast a new one fades
@@ -26,7 +27,7 @@ local AT_ONCE, STEPS, FADE = 8, 30, 0.3
 local COLUMN, DASH, DASH_GAP = 318, 22, 7
 
 local WHITE, SOFT, DIM = Color3.fromHex("#f4f6f8"), Color3.fromHex("#c9d0d8"), Color3.fromHex("#6d747e")
-local INK, PLATE = Color3.fromHex("#10141a"), Color3.fromHex("#1b1e22")
+local INK, PLATE, STRIP_COLOR = Color3.fromHex("#10141a"), Color3.fromHex("#1b1e22"), Color3.fromHex("#101214")
 local WALL, WALL_LIT, FLOOR = Color3.fromHex("#2b3036"), Color3.fromHex("#59626b"), Color3.fromHex("#33393f")
 local BOLD = Font.new(Ui.fonts.title.Family, Enum.FontWeight.Bold)
 
@@ -34,7 +35,7 @@ type Screen = {
 	part: BasePart,
 	gui: SurfaceGui,
 	view: ViewportFrame,
-	write: (YardShow.Turn) -> (),
+	write: (YardShow.Turn?) -> (),
 	-- The turn that the text is about, the one whose mech stands in the window since `from`, and the one being built.
 	written: YardShow.Turn?,
 	shown: YardShow.Turn?,
@@ -93,21 +94,27 @@ local function ringUnder(view: ViewportFrame)
 	folder.Parent = view
 end
 
-local function draw(part: BasePart): Screen
+-- A lit surface on the front of a part, and the plate that covers all of it.
+local function surface(part: BasePart, canvas: Vector2, color: Color3): (SurfaceGui, Frame)
 	local gui = Instance.new("SurfaceGui")
-	gui.Name = "YardScreen"
+	gui.Name = part.Name
 	gui.ResetOnSpawn = false
 	gui.Adornee, gui.Face = part, Enum.NormalId.Front
-	gui.SizingMode, gui.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, CANVAS * SHARP
+	gui.SizingMode, gui.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, canvas * SHARP
 	gui.LightInfluence, gui.MaxDistance = 0, 0
 	gui.ClipsDescendants = true
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-	local wall = box(gui, 0, 0, CANVAS.X, CANVAS.Y, Color3.new(1, 1, 1))
+	local wall = box(gui, 0, 0, canvas.X, canvas.Y, color)
 	wall.ClipsDescendants = true
 	local sharp = Instance.new("UIScale")
 	sharp.Scale = SHARP
 	sharp.Parent = wall
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return gui, wall
+end
+
+local function draw(part: BasePart): Screen
+	local gui, wall = surface(part, CANVAS, Color3.new(1, 1, 1))
 	local shade = Instance.new("UIGradient")
 	shade.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, WALL),
@@ -140,23 +147,18 @@ local function draw(part: BasePart): Screen
 	})
 	fade.Parent = plate
 
-	local tag = box(wall, 32, 31, 140, 40, WHITE)
-	tag.Visible = false
-	local tagText = Ui.label(tag, "", 23, Ui.fonts.title)
+	local tag = box(wall, 32, 31, 126, 40, WHITE)
+	local tagText = Ui.label(tag, "TOP PILOTS", 23, Ui.fonts.title)
 	tagText.Size, tagText.TextColor3 = UDim2.fromScale(1, 1), INK
 	tagText.TextXAlignment = Enum.TextXAlignment.Center
 
-	local name = label(wall, 163, 74, 66, BOLD, WHITE)
+	-- As tall as letters of 66 pixels, which only a long name gets smaller than.
+	local name = label(wall, 150, 98, 66, BOLD, WHITE)
 	name.TextScaled = true
-	local most = Instance.new("UITextSizeConstraint")
-	most.MaxTextSize = 66
-	most.Parent = name
-	local level = label(wall, 248, 40, 31, Ui.fonts.title, SOFT)
-	local note = label(wall, 290, 40, 31, Ui.fonts.title, SOFT)
+	local notes = { label(wall, 248, 40, 31, Ui.fonts.title, SOFT), label(wall, 290, 40, 31, Ui.fonts.title, SOFT) }
 	local dashes = box(wall, 32, 404, COLUMN, 5, WHITE)
 	dashes.BackgroundTransparency = 1
 
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return {
 		part = part,
 		gui = gui,
@@ -164,19 +166,40 @@ local function draw(part: BasePart): Screen
 		from = 0,
 		seen = false,
 		write = function(now)
-			tag.Visible = true
-			tagText.Text = if now.isOut then "IN THE YARD" else "IN THE DOCK"
-			number.Text = if now.bay > 0 then string.format("%02d", now.bay) else ""
-			name.Text, level.Text = string.upper(now.name), `LEVEL {now.level}`
-			note.Text = string.upper(now.note or "")
+			number.Text = if now then tostring(now.place) else ""
+			name.Text = if now then string.upper(now.name) else "NOBODY YET"
+			for index, note in notes do
+				note.Text = if now then now.notes[index] or "" else ""
+			end
 			dashes:ClearAllChildren()
-			local step = math.min(DASH + DASH_GAP, COLUMN / now.count)
+			if not now then
+				return
+			end
 			for at = 1, if now.count > 1 then now.count else 0 do
-				local gap = math.min(DASH_GAP, step / 4)
-				box(dashes, (at - 1) * step, 0, step - gap, 5, if at == now.at then WHITE else DIM)
+				box(dashes, (at - 1) * (DASH + DASH_GAP), 0, DASH, 5, if at == now.place then WHITE else DIM)
 			end
 		end,
 	}
+end
+
+-- The strip below a screen. Returns what sets its texts.
+local function drawStrip(part: BasePart): (SurfaceGui, ({ string }) -> ())
+	local gui, wall = surface(part, STRIP, STRIP_COLOR)
+	local texts: { TextLabel } = {}
+	for index, side in { Enum.TextXAlignment.Left, Enum.TextXAlignment.Center, Enum.TextXAlignment.Right } do
+		local text = Ui.label(wall, "", 42, BOLD)
+		text.Position, text.Size = UDim2.fromOffset(24, 0), UDim2.new(1, -48, 1, -4)
+		text.TextXAlignment, text.TextColor3 = side, if index == 3 then SOFT else WHITE
+		texts[index] = text
+	end
+	return gui,
+		function(says)
+			-- A single text goes in the middle.
+			local first = if #says == 1 then 1 else 0
+			for index, text in texts do
+				text.Text = says[index - first] or ""
+			end
+		end
 end
 
 -- Whether the player could see what stands on the screen.
@@ -228,12 +251,20 @@ local function checkAll()
 	end
 end
 
--- A mech that nobody changed since stays as it stands, such as when only one pilot is out.
-local function receive(new: YardShow.Turn)
+-- A mech that nobody changed since stays as it stands, such as when only one pilot is good enough.
+local function receive(new: YardShow.Turn?)
 	local old = turn
+	if not new then
+		turn = nil
+		for _, screen in screens do
+			screen.building, screen.shown, screen.written = nil, nil, nil
+			PartPreview.clear(screen.view)
+			screen.write(nil)
+		end
+		return
+	end
 	if old and old.id == new.id and HttpService:JSONEncode(old.build) == HttpService:JSONEncode(new.build) then
-		old.name, old.level, old.note = new.name, new.level, new.note
-		old.bay, old.isOut, old.at, old.count = new.bay, new.isOut, new.at, new.count
+		old.name, old.place, old.count, old.notes = new.name, new.place, new.count, new.notes
 		for _, screen in screens do
 			if screen.written == old then
 				screen.write(old)
@@ -245,15 +276,39 @@ local function receive(new: YardShow.Turn)
 	checkAll()
 end
 
+-- Calls `add` for each part with the tag, now and later, and `remove` when one goes.
+local function follow(tag: string, add: (BasePart) -> (), remove: (Instance) -> ())
+	local function came(part: Instance)
+		if part:IsA("BasePart") then
+			add(part)
+		end
+	end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(came)
+	CollectionService:GetInstanceRemovedSignal(tag):Connect(remove)
+	for _, part in CollectionService:GetTagged(tag) do
+		came(part)
+	end
+end
+
+-- What the server publishes about the next match. `Players` is how many are queued for it.
+local function nextMatch(): { string }
+	local state = ReplicatedStorage:FindFirstChild("MatchState")
+	local queued = state and state:GetAttribute("Players")
+	local timeLeft = state and state:GetAttribute("TimeLeft")
+	local isWaiting = state ~= nil and state:GetAttribute("Phase") == "Break"
+	return YardShow.strip(
+		if typeof(queued) == "number" then queued else 0,
+		if isWaiting and typeof(timeLeft) == "number" then timeLeft else nil
+	)
+end
+
 function YardScreens.start()
-	local function add(part: Instance)
-		if part:IsA("BasePart") and not screens[part] then
+	follow(YardShow.SCREEN, function(part)
+		if not screens[part] then
 			screens[part] = draw(part)
 			check(screens[part])
 		end
-	end
-	CollectionService:GetInstanceAddedSignal(YardShow.SCREEN):Connect(add)
-	CollectionService:GetInstanceRemovedSignal(YardShow.SCREEN):Connect(function(part)
+	end, function(part)
 		local screen = screens[part]
 		if screen then
 			screen.building = nil
@@ -261,9 +316,20 @@ function YardScreens.start()
 			screens[part] = nil
 		end
 	end)
-	for _, part in CollectionService:GetTagged(YardShow.SCREEN) do
-		add(part)
-	end
+	local strips: { [Instance]: { gui: SurfaceGui, say: ({ string }) -> () } } = {}
+	follow(YardShow.STRIP, function(part)
+		if not strips[part] then
+			local gui, say = drawStrip(part)
+			strips[part] = { gui = gui, say = say }
+			say(nextMatch())
+		end
+	end, function(part)
+		local strip = strips[part]
+		if strip then
+			strip.gui:Destroy()
+			strips[part] = nil
+		end
+	end)
 
 	local waited, checked = 0, 0
 	RunService.RenderStepped:Connect(function(passed)
@@ -271,6 +337,10 @@ function YardScreens.start()
 		if checked > 0.25 then
 			checked = 0
 			checkAll()
+			local says = nextMatch()
+			for _, strip in strips do
+				strip.say(says)
+			end
 		end
 		if waited < 1 / STEPS or GuiService.ReducedMotionEnabled then
 			return
@@ -284,7 +354,7 @@ function YardScreens.start()
 		end
 	end)
 
-	local remote = ReplicatedStorage:WaitForChild(YardShow.REMOTE, math.huge)
+	local remote = ReplicatedStorage:WaitForChild("YardShow", math.huge)
 	assert(remote and remote:IsA("RemoteEvent"), "The yard has no show")
 	remote.OnClientEvent:Connect(receive)
 end

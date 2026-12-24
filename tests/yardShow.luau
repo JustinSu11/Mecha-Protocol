@@ -1,32 +1,64 @@
--- The big screens in the yard, as docs/maps/yard-look.md says: every mech that is out in the yard gets a turn of 12 seconds,
--- docked ones only while nobody is out, and players in a match neither get turns nor are told about them. The server's real
--- code runs, Roblox is a stand-in.
+-- The big screens in the yard, as docs/maps/yard-look.md says: the three top performers of the lobby take turns of 12 seconds,
+-- by their stats, and players in a match neither get turns nor are told about them. The server's real code runs, Roblox is a
+-- stand-in.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
-local Vector3 = require("@lune/roblox").Vector3
+local PilotStats = require("../src/shared/PilotStats")
 local YardShow = require("../src/shared/YardShow")
 
--- Everyone gets one turn before anyone gets a second one, whoever comes and goes meanwhile.
-local ids = { 30, -1, 7 }
-local id, at = YardShow.next(ids, nil)
-assert(id == -1 and at == 1)
-id, at = YardShow.next(ids, id)
-assert(id == 7 and at == 2)
-id, at = YardShow.next({ 30, 12, -1 }, id)
-assert(id == 12 and at == 2, "Someone new after the last one is next")
-id, at = YardShow.next({ 30, -1 }, id)
-assert(id == 30 and at == 2, "The turns go on when the last one left")
-assert(YardShow.next({ 30, -1 }, 30) == -1)
-assert(YardShow.next({ 5 }, 5) == 5, "Alone, they stay")
-assert(YardShow.next({}, 5) == nil)
+-- The strips below the screens, as on docs/screens/yard/strip.jpg.
+local function says(queued: number, timeLeft: number?): string
+	return table.concat(YardShow.strip(queued, timeLeft), " | ")
+end
+assert(says(9, 42) == "NEXT FIGHT | 0:42 | 9 PILOTS IN")
+assert(says(1, 65) == "NEXT FIGHT | 1:05 | 1 PILOT IN")
+assert(says(3, 0) == "NEXT FIGHT | NOW | 3 PILOTS IN")
+assert(says(3, nil) == "NEXT FIGHT | SOON | 3 PILOTS IN", "The clock of a running match isn't the one of the next")
+assert(says(0, 42) == "PRESS FIGHT TO PLAY")
 
-type Fake = { UserId: number, DisplayName: string, where: string, broken: boolean?, look: string? }
+local function line(id: number, fights: number, kills: number, deaths: number): PilotStats.Line
+	local sheet: PilotStats.Sheet = {
+		level = 1,
+		fights = fights,
+		wins = 38,
+		kills = kills,
+		guns = 0,
+		rams = 0,
+		blades = 0,
+		fists = 0,
+		giants = 0,
+		deaths = deaths,
+		damage = 0,
+	}
+	return { id = id, name = `Pilot{id}`, sheet = sheet, power = 0 }
+end
+local function order(lines: { PilotStats.Line }): string
+	local ids = {}
+	for _, one in YardShow.ranked(lines) do
+		table.insert(ids, one.id)
+	end
+	return table.concat(ids, " ")
+end
+-- K/D counts, not how long somebody has played. Never having died counts as one death.
+assert(order({ line(1, 200, 300, 200), line(2, 20, 60, 20), line(3, 9, 4, 0) }) == "3 2 1")
+assert(
+	order({ line(1, 10, 20, 10), line(2, 40, 80, 40) }) == "2 1",
+	"With the same K/D, more mechs destroyed is better"
+)
+assert(order({ line(1, 1, 3, 0), line(2, 5, 5, 5) }) == "2 1", "One lucky fight beats a pilot with five")
+assert(order({ line(1, 50, 0, 50), line(2, 1, 1, 9) }) == "2", "Nobody gets up there without destroying a mech")
+local notes = YardShow.notes(line(1, 60, 412, 105).sheet)
+assert(notes[1] == "K/D 3.9   WINS 38" and notes[2] == "MECHS DESTROYED 412", table.concat(notes, " | "))
+
+type Fake = { UserId: number, inMatch: boolean?, broken: boolean?, look: string?, line: PilotStats.Line }
 local players: { Fake } = {}
 local told: { [number]: { any } } = {}
 local tagged = 4
 local loop: thread? = nil
+local checked = 0
 local modules: { [string]: any } = {
 	BuildRules = {},
+	PilotStats = PilotStats,
 	YardShow = YardShow,
 	Looks = {
 		worn = function(extras)
@@ -38,47 +70,30 @@ local modules: { [string]: any } = {
 	},
 	MechLayout = {
 		problems = function(build)
+			checked += 1
 			return if build.broken then { "It falls apart" } else {}
 		end,
 	},
 	Docks = {
-		isDocked = function(player)
-			return player.where == "dock"
-		end,
 		isOutOfMatch = function(player)
-			return player.where ~= "match"
+			return not player.inMatch
 		end,
-		-- Everyone lives in the bay with the number of their ID.
-		homeOf = function(player)
-			return Vector3.new(player.UserId * 100, 0, 0)
+	},
+	PilotFiles = {
+		here = function()
+			local lines = {}
+			for _, player in players do
+				table.insert(lines, player.line)
+			end
+			return lines
 		end,
 	},
 	PlayerData = {
 		get = function(player)
-			return { extras = { look = player.look } }
+			local build = { whose = player.UserId, broken = player.broken }
+			return { extras = { look = player.look }, builds = { {}, build }, selected = 2 }
 		end,
 	},
-}
-local function find(user: number): Fake?
-	for _, player in players do
-		if player.UserId == user then
-			return player
-		end
-	end
-	return nil
-end
-modules.PilotFiles = {
-	of = function(user)
-		local player = find(user)
-		return player
-			and {
-				id = user,
-				name = player.DisplayName,
-				title = "Scrapper",
-				sheet = { level = 14 },
-				build = { whose = user, broken = player.broken },
-			}
-	end,
 }
 local byName = setmetatable({}, {
 	__index = function(_, name)
@@ -95,9 +110,6 @@ local services: { [string]: any } = {
 	Players = {
 		GetPlayers = function()
 			return players
-		end,
-		GetPlayerByUserId = function(_, user)
-			return find(user)
 		end,
 	},
 	ReplicatedStorage = { Shared = byName },
@@ -121,7 +133,7 @@ local server = luau.load(luau.compile(fs.readFile("src/server/YardShow.luau")), 
 				return {
 					FireClient = function(_, player, turn)
 						told[player.UserId] = told[player.UserId] or {}
-						table.insert(told[player.UserId], turn)
+						table.insert(told[player.UserId], turn or "nobody")
 					end,
 				}
 			end,
@@ -138,69 +150,51 @@ local server = luau.load(luau.compile(fs.readFile("src/server/YardShow.luau")), 
 		},
 	},
 })()
-
-local docks = {}
-for number = 1, 32 do
-	table.insert(docks, {
-		Name = string.format("Dock%02d", number),
-		IsA = function()
-			return true
-		end,
-		GetPivot = function()
-			return { Position = Vector3.new(number * 100, 0, 3) }
-		end,
-	})
-end
-local function folder(children: { [string]: any }): any
-	return {
-		FindFirstChild = function(_, name)
-			return children[name]
-		end,
-		GetChildren = function()
-			return docks
-		end,
-	}
-end
-local yard = folder({ HangarRing = folder({ Docks = folder({}) }) })
-
-tagged = 0
-server.start(yard)
-assert(made == 0 and loop == nil, "A map without the screens has no show")
-tagged = 4
-
-players = {
-	{ UserId = 9, DisplayName = "RustyKate", where = "yard", look = "Gold" },
-	{ UserId = 3, DisplayName = "Gridlock", where = "yard" },
-	{ UserId = 5, DisplayName = "Moth", where = "dock" },
-	{ UserId = 7, DisplayName = "Nine Volt", where = "match" },
-}
-server.start(yard)
 local function step()
 	assert(coroutine.resume(assert(loop)))
 end
-step()
-step()
-local seen = told[5]
-assert(#seen == 3 and #told[9] == 3 and #told[3] == 3, "Everybody in the hangar is told about each turn")
-assert(told[7] == nil, "A player in a match is told about the yard")
-assert(seen[1].id == 3 and seen[2].id == 9 and seen[3].id == 3, "The two mechs in the yard take turns")
-assert(seen[2].name == "RustyKate" and seen[2].level == 14 and seen[2].note == "Scrapper")
-assert(seen[2].isOut and seen[2].bay == 9 and seen[2].at == 2 and seen[2].count == 2)
-assert(seen[2].build.look == "Gold", "A mech shows without the look its pilot wears")
-assert(seen[1].build.look == nil)
 
--- With nobody out in the yard, the docked mechs take turns, and one that can't be built is left out.
-players[1].where, players[2].where = "dock", "match"
-step()
-assert(seen[4].id == 5 and seen[4].count == 2 and not seen[4].isOut)
-players[1].broken = true
-step()
-assert(#seen == 4)
-step()
-assert(#seen == 5 and seen[5].id == 5)
+local function add(id: number, kills: number): Fake
+	local player: Fake = { UserId = id, line = line(id, 10, kills, 10) }
+	table.insert(players, player)
+	return player
+end
 
--- An empty hangar goes on without errors.
+tagged = 0
+server.start()
+assert(made == 0 and loop == nil, "A map without the screens has no show")
+tagged = 4
+
+add(1, 10)
+add(2, 50).look = "Gold"
+add(3, 40).broken = true
+add(4, 90).inMatch = true
+add(5, 30)
+add(6, 20)
+add(7, 0)
+server.start()
+for _ = 1, 3 do
+	step()
+end
+local seen = told[7]
+assert(told[4] == nil, "A player in a match is told about the yard")
+assert(#seen == 4 and #told[1] == 4, "Everybody in the lobby is told about each turn")
+local shown = {}
+for _, turn in seen do
+	table.insert(shown, `{turn.id}:{turn.place}/{turn.count}`)
+	assert(turn.build.whose == turn.id, "Somebody else's mech")
+end
+assert(table.concat(shown, " ") == "2:1/3 5:2/3 6:3/3 2:1/3", table.concat(shown, " "))
+assert(seen[1].build.look == "Gold", "A mech shows without the look its pilot wears")
+assert(seen[2].build.look == nil and seen[2].name == "Pilot5")
+-- Working out a big mech takes a while, so it only happens for those who could be shown.
+assert(checked == 4 * 4, `{checked} mechs were worked out in 4 turns`)
+
+-- Everyone who was good enough leaves, and then everyone.
+players = { players[7] }
+step()
+assert(seen[5] == "nobody", "Someone who left stays on the screens")
 players = {}
 step()
 
-print("ok: the mechs in the yard take turns on the big screens")
+print("ok: the lobby's top performers take turns on the big screens")
