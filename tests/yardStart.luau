@@ -134,6 +134,7 @@ local function world(count: number, needed: number?)
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				Arenas = require("../src/shared/Arenas"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				DockPlan = require("../src/shared/DockPlan"),
@@ -401,6 +402,8 @@ local BIG = Vector3.new(330, 330, 330)
 -- state of the lifts: "Loading" is the loading screen.
 local function ride(w: any, riders: { any }): (number, number)
 	local covered, up = 0, 0
+	-- Each second the countdown showed on the way up.
+	local shown: { number } = {}
 	local from: { [any]: any } = {}
 	for _, mech in riders do
 		from[mech] = mech.frame
@@ -412,6 +415,11 @@ local function ride(w: any, riders: { any }): (number, number)
 			covered += FRAME
 		elseif state == "Launching" then
 			up += FRAME
+			w.tick()
+			local left = w.state:GetAttribute("TimeLeft")
+			if up > 1 and shown[#shown] ~= left then
+				table.insert(shown, left)
+			end
 		end
 		for _, mech in riders do
 			local isGone = mech.frame ~= from[mech]
@@ -428,6 +436,11 @@ local function ride(w: any, riders: { any }): (number, number)
 	for _, mech in riders do
 		assert(lowest[mech] < 20, "A mech didn't come up from under the ground of the arena")
 	end
+	-- The players read "Reaching the arena in 0:05" there, so it has to be over when they are up.
+	assert(
+		shown[1] and shown[1] <= 6 and shown[#shown] <= 1,
+		`The countdown went {table.concat(shown, ", ")} on the way up`
+	)
 	return covered, up
 end
 local function standsOn(mech: any, lift: any, what: string)

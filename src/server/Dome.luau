@@ -1,6 +1,7 @@
 --!strict
 -- See-through forcefields over the arena and the hangar's yard. Mechs can fly under them, and neither they nor their
 -- shots get out.
+local Arenas = require(game:GetService("ReplicatedStorage").Shared.Arenas)
 local DomeShape = require(script.Parent.DomeShape)
 
 local Dome = {}
@@ -78,7 +79,7 @@ end
 function Dome.build(yard: Model)
 	local apothem = yard:GetAttribute("ArenaApothem")
 	assert(typeof(apothem) == "number", "Missing SoloYard.ArenaApothem")
-	local center = yard:GetPivot()
+	local center = Arenas.frame(yard)
 	-- Devices can't work this out themselves, because they don't load all of the yard.
 	yard:SetAttribute("Middle", center.Position)
 	local field = { middle = center, radius = apothem + INTO_WALL, height = DomeShape.ARENA }
