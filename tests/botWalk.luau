@@ -33,7 +33,7 @@ local MechDrive = {
 }
 local tick
 local services: { [string]: any } = {
-	ReplicatedStorage = { Shared = { MechDrive = MechDrive } },
+	ReplicatedStorage = { Shared = { Boost = require("../src/shared/Boost"), MechDrive = MechDrive } },
 	RunService = {
 		PreSimulation = {
 			Connect = function(_, run)

@@ -5,10 +5,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
+local Boost = require(ReplicatedStorage.Shared.Boost)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
+local Saw = require(ReplicatedStorage.Shared.Saw)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local ArenaWays = require(script.Parent.ArenaWays)
 local BotBrain = require(script.Parent.BotBrain)
@@ -50,6 +52,11 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
+	-- Since when a melee bot is on its enemy and hitting it.
+	onSince: number?,
+	-- Whether it holds the boost key, and its boost meter.
+	boosts: boolean,
+	meter: Boost.Meter,
 	-- Until when it waits for its target to come out from behind a wreck.
 	waitUntil: number,
 	-- How it gets around what is in its way, and the last try if that one gave up.
@@ -80,8 +87,6 @@ local BACK_OUT_FOR = 1.5
 -- How often a bot that can't see its target waits for it instead of going around, from 0 to 1, for how many seconds, and
 -- for how many seconds after that it never does.
 local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
--- How close a mech without guns gets, so its blades touch.
-local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500, 10
 -- A target that was hidden for at most this many seconds doesn't surprise it.
@@ -91,22 +96,36 @@ local CALM_AFTER, STILL = 3, 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
 -- this far above its middle, in studs.
 local FLY_LOOK, LOOK_FROM = 300, 300
+-- A melee bot this many studs from the middle of its enemy goes for what is left of it.
+local CLOSE = 400
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
 local FAR_DOWN, FARTHEST = 4000, 1024
+-- Blades and fists don't reach up to a mech that flies, so for a melee bot on the ground it counts as this many times as
+-- far away.
+local OVERHEAD = 4
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
 
--- How far off to fight: where every gun on the mech hits, and not farther than the bot can aim.
-local function rangeOf(mech: Model): number
-	local range = math.huge
+-- How far off it wants to be and whether it fights up close, by what is still on the mech, see `BotBrain.range`.
+local function rangeOf(mech: Model): (number, boolean)
+	local parts: { BotBrain.Fitted } = {}
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
-		if part and part.gun then
-			range = math.min(range, part.gun.range)
+		if part then
+			table.insert(parts, { cut = part.cut, gun = part.gun })
 		end
 	end
-	return if range == math.huge then TOUCHING else BotBrain.distance(range)
+	return BotBrain.range(parts)
+end
+
+-- Whether the mech is right against its target.
+local function isAgainst(mech: Model, target: Model): boolean
+	local frame, size = mech:GetBoundingBox()
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { target }
+	return #workspace:GetPartBoundsInBox(frame, size + Vector3.one * 2 * Saw.REACH, params) > 0
 end
 
 local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): boolean
@@ -115,6 +134,27 @@ local function canSee(mech: Model, from: Vector3, target: Model, to: Vector3): b
 	params.FilterDescendantsInstances = { mech }
 	local hit = workspace:Raycast(from, to - from, params)
 	return hit == nil or hit.Instance:IsDescendantOf(target)
+end
+
+-- The spot on what is left of the target that is closest to `from`. Nothing solid may be left around its middle.
+local function closestSpot(target: Model, from: Vector3): Vector3?
+	local spot: Vector3?, least = nil, math.huge
+	for _, block in target:GetChildren() do
+		if block:IsA("BasePart") and block:GetAttribute("Index") ~= nil then
+			local inside, half = block.CFrame:PointToObjectSpace(from), block.Size / 2
+			local at = block.CFrame
+				* Vector3.new(
+					math.clamp(inside.X, -half.X, half.X),
+					math.clamp(inside.Y, -half.Y, half.Y),
+					math.clamp(inside.Z, -half.Z, half.Z)
+				)
+			local away = (at - from).Magnitude
+			if away < least then
+				spot, least = at, away
+			end
+		end
+	end
+	return spot
 end
 
 local function anyPart(target: Model): BasePart?
@@ -135,6 +175,14 @@ local function holdFire(mech: Model, bot: Bot)
 	if bot.firing then
 		bot.firing = false
 		Weapons.release(mech)
+	end
+end
+
+-- Holds the boost key or lets go of it. Everyone sees its thrusters burn, as they do for a player.
+local function boost(mech: Model, bot: Bot, on: boolean)
+	if bot.boosts ~= on then
+		bot.boosts = on
+		mech:SetAttribute("Thrusting", on or nil)
 	end
 end
 
@@ -285,11 +333,14 @@ local function think(mech: Model, bot: Bot, now: number)
 		-- It isn't stuck, only on its way up.
 		bot.movedFrom, bot.movedAt = position, now
 	end
+	local range, isMelee = rangeOf(mech)
+	local isGrounded = isMelee and not MechDrive.isFlying(mech)
 	local distances: { [Model]: number } = {}
 	for _, other in bot.targets() do
 		-- Players can't see a cloaked mech either.
 		if other ~= mech and other.PrimaryPart and other:GetAttribute("Cloaked") ~= true then
-			distances[other] = (other.PrimaryPart.Position - position).Magnitude
+			local away = (other.PrimaryPart.Position - position).Magnitude
+			distances[other] = if isGrounded and MechDrive.isFlying(other) then away * OVERHEAD else away
 		end
 	end
 	local target = BotBrain.pick(distances, bot.target)
@@ -315,31 +366,31 @@ local function think(mech: Model, bot: Bot, now: number)
 	local isResting = rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
+		boost(mech, bot, false)
 		bot.movedFrom, bot.movedAt = position, now
 		holdFire(mech, bot)
 		return
 	end
 
 	local distance = (goal - position).Magnitude
+	local left = if isMelee and sees and target and distance <= CLOSE then closestSpot(target, position) else nil
+	local at = left or goal
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
-	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
-	local spot = if isFighting or MechDrive.isFlying(mech)
-		then goal
-		else ArenaWays.toward(mech, position, goal, now) or goal
+	local isFighting = bot.stays or (sees and distance <= range)
+	local spot = if isFighting or MechDrive.isFlying(mech) then at else ArenaWays.toward(mech, position, at, now) or at
 	local far = (spot - position).Magnitude
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
-	local range = rangeOf(mech)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
 	elseif sees then
-		ahead, aside = BotBrain.walk(distance, range, bot.side)
+		ahead, aside = BotBrain.walk(distance, range, bot.side, isMelee)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
-	if sees and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
+	if sees and not isMelee and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
 		bot.gear = if now < bot.aheadUntil then 1 else BotBrain.gear(distance, range, bot.gear)
 		local along, across = BotBrain.weave(bot.side, bot.gear)
 		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
@@ -347,13 +398,22 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.gear = 1
 	end
+	local touches = isMelee and sees and target ~= nil and isAgainst(mech, target)
+	local spentAt = mech:GetAttribute("EnergySpentAt")
+	local sinceHit = if typeof(spentAt) == "number" then workspace:GetServerTimeNow() - spentAt else math.huge
+	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
+	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
+	bot.onSince = if isOn then bot.onSince or now else nil
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > least then
+	elseif isOn or (not touches and (position - bot.movedFrom).Magnitude > least) then
 		bot.movedFrom, bot.movedAt = position, now
+		if bot.onSince and now - bot.onSince > bot.skill.holds and now >= bot.backOutUntil then
+			bot.backOutUntil, bot.onSince = now + BACK_OUT_FOR, nil
+		end
 	elseif now - bot.movedAt > STUCK_AFTER then
 		local failed = bot.detour or bot.failed
 		local waits = not failed and now - bot.waitUntil > WAIT_AGAIN and random:NextNumber() < WAITS
@@ -383,6 +443,10 @@ local function think(mech: Model, bot: Bot, now: number)
 			bot.detour, bot.failed = nil, if isClear then nil else detour
 		end
 	end
+
+	local isClosingIn = sees and isMelee and not bot.stays and not bot.detour and now >= bot.backOutUntil
+	local strafes = mech:GetAttribute("Steer") == "strafe"
+	boost(mech, bot, BotBrain.boosts(isClosingIn, distance, strafes, bot.meter.left, bot.boosts))
 
 	if now < bot.waitUntil and not sees then
 		bot.direction = Vector3.zero
@@ -425,6 +489,9 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,
+		onSince = nil,
+		boosts = false,
+		meter = Boost.new(),
 		detour = nil,
 		failed = nil,
 		noLootUntil = 0,
@@ -455,8 +522,9 @@ RunService.PreSimulation:Connect(function(seconds)
 		end
 	end
 	for mech, bot in bots do
+		local sprints = Boost.step(bot.meter, seconds, bot.boosts, bot.direction.Magnitude > 0.1)
 		local direction = if bot.rises then Vector3.zero else bot.direction
-		MechDrive.step(mech, direction, seconds, false, bot.facing, false, bot.jumping, bot.sinking)
+		MechDrive.step(mech, direction, seconds, bot.boosts, bot.facing, sprints, bot.jumping, bot.sinking)
 		-- Players see the flames, as under a player's flyer.
 		local lifting = MechDrive.isFlying(mech)
 		if lifting ~= bot.lifting then

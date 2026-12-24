@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local ReadyBuilds = require(ReplicatedStorage.Shared.ReadyBuilds)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
@@ -50,6 +51,12 @@ local COME_AFTER_MIN, COME_AFTER_MAX = 1, 4
 local DOCKED_MIN, DOCKED_MAX = 2, 5
 -- The room around the way into an airlock that has to be clear, in studs.
 local LANE_MARGIN = 20
+
+-- Bots also drive the melee mechs that players can copy.
+local builds = table.clone(BotBuilds.list)
+for _, ready in ReadyBuilds.list do
+	table.insert(builds, ready.build)
+end
 
 local random = Random.new()
 -- The squads in the hangar, before a match.
@@ -225,7 +232,7 @@ local function add(hangar: Hangar, now: number?)
 	lastNumber += 1
 	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {} }
 	for lane = 1, hangar.size do
-		local build = BotBuilds.varied(BotBuilds.list[random:NextInteger(1, #BotBuilds.list)], Parts.designs, function()
+		local build = BotBuilds.varied(builds[random:NextInteger(1, #builds)], Parts.designs, function()
 			return random:NextNumber()
 		end)
 		local coat = BotBuilds.COATS[random:NextInteger(1, #BotBuilds.COATS)]
