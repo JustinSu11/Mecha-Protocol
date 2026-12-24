@@ -631,12 +631,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L68. What a pilot uses has a pilot's size
 
-- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two.
+- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two. It came back in the new arena, where a tank's spiral stairs looked as if a mech could walk up them.
 - **Sure:** my reading
-- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid.
+- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid. The same goes for everything people would have built, also where no player gets: stairs, doors, railings, cars and containers have [their real-life size](maps/arena-scale.md). Show it with a pilot and a mech in the same picture.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/station.luau`
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L72. Bright is part of the fun, a dark arena is not a mood
 

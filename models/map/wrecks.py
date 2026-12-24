@@ -80,6 +80,7 @@ class Wreck:
         self.spots = []
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
+        self.quiet = 0  # how many faces still can't have letters
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
 
     def _mesh(self, paint, cut):
@@ -95,6 +96,10 @@ class Wreck:
             return (column + 0.012) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + b + 0.46) / 4
         whole = min(wide, tall) >= WHOLE * self.span and max(wide, tall) / min(wide, tall) <= LONG and kind != "skin"
         name = self.random.choice(names) if whole or kind == "front" else names[0]
+        self.quiet = max(self.quiet - 1, 0)
+        again = name == "code" and self.quiet > 0  # the same letters twice, side by side, look like a mistake
+        if name == "code":
+            name, self.quiet = "split" if again else name, 24
         column, row = CELLS[name]
         a, b, c, d = 0.012, 0.012, 0.988, 0.988
         if kind == "skin":  # plates around a middle: each takes another corner of the cell, or their rust makes a flower
@@ -104,7 +109,7 @@ class Wreck:
             w, h = min(wide / self.span, 0.9), min(tall / self.span, 0.9)
             a, b = self.random.uniform(0.05, 0.95 - w), self.random.uniform(0.05, 0.95 - h)
             c, d = a + w, b + h
-        if name in MIRRORED and self.random.random() < 0.5:
+        if name in MIRRORED and not again and self.random.random() < 0.5:
             a, c = c, a
         return (column + a) / 4, (3 - row + b) / 4, (column + c) / 4, (3 - row + d) / 4
 
@@ -2374,13 +2379,21 @@ def sides(places, part):
 
 
 def halves(places, part):
-    """Cuts some triangles in two across their longest side, if they are too many or too long for one mesh."""
+    """Cuts some triangles across their longest side, if they are too long or too many for one mesh."""
     long_ = sides(places, part)
     if len(part) <= MOST and max(long_) <= LONGEST:
         return [part]
     k = long_.index(max(long_))
-    ordered = sorted(part, key=lambda three: sum(places[i][k] for i in three))
-    return [ordered[: len(part) // 2], ordered[len(part) // 2 :]]
+    middle = lambda three: sum(places[i][k] for i in three) / 3
+    if long_[k] <= LONGEST:
+        ordered = sorted(part, key=middle)
+        return [ordered[: len(part) // 2], ordered[len(part) // 2 :]]
+    # Slabs of the same length, so a long thing gets as few meshes as it can.
+    low, count = min(places[i][k] for three in part for i in three), math.ceil(long_[k] / LONGEST)
+    slabs = [[] for _ in range(count)]
+    for three in part:
+        slabs[min(count - 1, int((middle(three) - low) / long_[k] * count))].append(three)
+    return [slab for slab in slabs if slab]
 
 
 def frame(matrix):
