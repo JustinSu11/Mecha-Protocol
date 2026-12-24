@@ -45,6 +45,8 @@ def thigh(q):
         louvre(q, face((s * 2.9, 5.13, 20.0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 2.2, 3.2, 3)
         for z in (21.6, 18.5):
             bolt(q, (s * 4.75, 1.4, z), (s, 0, 0), 0.34)
+        for z in (20.5, 18.9):
+            side(q, "Secondary", [(1.6, z), (4.6, z + 0.2), (4.8, z - 0.6), (1.7, z - 0.8)], s * 4.5, s * 5.0, 0.1)
     # lower block: drilled
     block(q, "Primary", [(10.2, 0.6, 4.6, 3.8), (9.2, 0.4, 5.6, 4.5), (5.6, 0.6, 6.2, 4.6), (4.2, 1.2, 5.4, 3.6)])
     low = [(5.6, 9.2), (6.2, 5.6)]
@@ -101,13 +103,25 @@ def around(angle, t, r):
     return TOP + (END - TOP) * t + (FWD * math.cos(angle) + SX * math.sin(angle)) * r
 
 
-def stripe_on(q, rows, angle, wide=0.55):
+def slope(angle, t=0.155):
+    """A frame that lies on the upper cup: u is round it, v is up its slope, and it looks out."""
+    lo, hi = around(angle, 0.23, 5.07), around(angle, 0.08, 4.1)
+    up = (hi - lo).normalized()
+    u = (around(angle + 0.1, t, 4.6) - around(angle - 0.1, t, 4.6)).normalized()
+    n = u.cross(up).normalized()
+    p = lo.lerp(hi, (0.23 - t) / 0.15)
+    if n.dot(p - TOP - (END - TOP) * t) < 0:
+        n = -n
+    return face(p + n * 0.12, tuple(n.cross(-up)), tuple(up), tuple(n))
+
+
+def stripe_on(q, rows, angle, wide=0.55, ch="Secondary"):
     """A stripe down the face of a cup."""
     rings = []
     for t, r in rows:
         h = wide / 2 / r
         rings.append([tuple(around(angle + a, t, r + k)) for a, k in ((-h, -0.15), (-h, 0.2), (h, 0.2), (h, -0.15))])
-    q.loft("Secondary", I4, rings)
+    q.loft(ch, I4, rings)
 
 
 def shin(q):
@@ -124,28 +138,34 @@ def shin(q):
     cup(q, up)
     for s in (-1, 1):
         stripe_on(q, up[1:3], s * 0.17)
-        louvre(q, face(around(s * 1.05, 0.165, 4.5), tuple(AXIS.cross(around(s * 1.05, 0, 1) - TOP).normalized()), tuple(-AXIS), tuple(around(s * 1.05, 0, 1) - TOP)), 2.4, 2.4, 3)
-    for i in range(10):
-        a = TAU * i / 10 + 0.31
+        louvre(q, slope(s * 1.05), 2.2, 2.5, 3)
+        # round the sides and the back: two seams and drilled holes
+        for a in (1.75, 2.75):
+            stripe_on(q, up[1:3], s * a, 0.34, "Hardware")
+        holes(q, slope(s * 2.25, 0.17), ((0, 0.8), (0, -0.7)), 0.46)
+    # a white rim round the lower edge
+    tubed(q, "Secondary", around(0, 0.29, 0), around(0, 0.34, 0), 5.42, 16)
+    for i in range(8):
+        a = TAU * i / 8 + 0.31
         n = around(a, 0, 1) - TOP
-        bolt(q, around(a, 0.285, 5.2), n, 0.36)
+        bolt(q, around(a, 0.255, 5.2), n, 0.36)
     # the huge spring, its red adjuster and the damper inside
     line = []
     for i in range(4 * 14 + 1):
         k = i / (4 * 14)
         a = k * 4.0 * TAU
         line.append(TOP + (END - TOP) * (0.34 + k * 0.42) + (FWD * math.cos(a) + SX * math.sin(a)) * 3.85)
-    pipe(q, "Ivory", line, 0.5, 7, 1)
+    pipe(q, "Ivory", line, 0.46, 6, 1)
     d = END - TOP
-    tubed(q, "Hardware", TOP + d * 0.3, TOP + d * 0.6, 2.2, 12)
-    tubed(q, "Accent", TOP + d * 0.58, TOP + d * 0.8, 1.45, 10)
+    tubed(q, "Hardware", TOP + d * 0.3, TOP + d * 0.6, 2.4, 12)
+    tubed(q, "Hardware", TOP + d * 0.58, TOP + d * 0.8, 2.1, 10)
     spun(q, "Red", TOP + d * 0.315, TOP + d * 0.37, [(0, 3.0), (0.3, 3.4), (0.7, 3.4), (1, 3.0)], 14)
     for t in (0.43, 0.5):
         spun(q, "Detail", TOP + d * t, TOP + d * (t + 0.035), [(0, 2.55), (1, 2.55)], 12)
     # lower cup
     low = [(0.76, 4.6), (0.79, 5.1), (0.9, 5.1), (1.0, 3.0)]
     cup(q, low)
-    tubed(q, "Accent", TOP + d * 0.755, TOP + d * 0.775, 4.95, 16)
+    tubed(q, "Hardware", TOP + d * 0.745, TOP + d * 0.775, 4.95, 16)
     for s in (-1, 1):
         stripe_on(q, low[1:], s * 0.17)
         holes(q, face(around(s * 1.0, 0.845, 5.0), tuple(AXIS.cross(around(s * 1.0, 0, 1) - TOP).normalized()), tuple(-AXIS), tuple(around(s * 1.0, 0, 1) - TOP)), ((-0.9, 0), (0.6, 0)), 0.46)

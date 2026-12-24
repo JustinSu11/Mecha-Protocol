@@ -59,8 +59,8 @@ def build():
     # under the deck: the slew motor's gearbox on three spokes
     for a, ch in ((90, "Ivory"), (210, "Primary"), (330, "Accent")):
         u = Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), 0))
-        p.bent(ch, [u * 1.0 + V(0, 0, -9.82), u * 5.2 + V(0, 0, -9.82)], [1.2, 0.9], 0.3, (-u.y, u.x, 0))
-        g.bolt(u * 4.5 + V(0, 0, -9.77), (0, 0, -1), 0.34)
+        p.bent(ch, [u * 1.0 + V(0, 0, -9.72), u * 5.2 + V(0, 0, -9.72)], [1.2, 0.9], 0.3, (-u.y, u.x, 0))
+        g.bolt(u * 4.5 + V(0, 0, -9.72), (0, 0, -1), 0.34)
     g.rod("Secondary", (0, 0, -10.0), (0, 0, -9.6), [(0, 1.4), (1, 1.8)], 10)
 
     # ---------------- three ribbed pipes, their ribs off three machines

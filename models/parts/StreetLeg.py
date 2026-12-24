@@ -127,7 +127,7 @@ def holes(q, f, pts, r=0.42):
     n = (f.to_3x3() @ V(0, 0, 1)).normalized()
     for x, y in pts:
         o = f @ V(x, y, 0)
-        spun(q, "Accent", o - n * 0.1, o + n * 0.16, [(0, r * 1.25), (1, r * 1.05)], 8)
+        spun(q, "Accent", o - n * 0.1, o + n * 0.16, [(0, r * 1.25), (1, r * 1.05)], 7)
         spun(q, "Hardware", o + n * 0.05, o + n * 0.32, [(0, r * 0.74), (1, r * 0.7)], 6)
 
 
@@ -144,7 +144,7 @@ def louvre(q, f, w, h, n=3, ch="Primary"):
 def clamp(q, c, d, r, ch="Accent", w=0.5):
     """A V-band round a tube, with its bolt ears."""
     c, d = Vector(c), Vector(d).normalized()
-    spun(q, ch, c - d * w / 2, c + d * w / 2, [(0, r * 1.02), (0.25, r * 1.32), (0.75, r * 1.32), (1, r * 1.02)], 8)
+    spun(q, ch, c - d * w / 2, c + d * w / 2, [(0, r * 1.02), (0.25, r * 1.32), (0.75, r * 1.32), (1, r * 1.02)], 7)
 
 
 def hose(q, pts, r=0.3):
@@ -153,25 +153,48 @@ def hose(q, pts, r=0.3):
     for e, nxt, ch in ((P[0], P[1], "Red"), (P[-1], P[-2], "Foam")):
         d = (nxt - e).normalized()
         spun(q, ch, e - d * 0.1, e + d * r * 2.4, [(0, r * 1.7), (1, r * 1.6)], 6)
-        spun(q, "Accent", e + d * r * 2.3, e + d * r * 3.6, [(0, r * 1.4), (1, r * 1.3)], 8)
+        spun(q, "Accent", e + d * r * 2.3, e + d * r * 3.6, [(0, r * 1.4), (1, r * 1.3)], 6)
     m = len(P) // 2
     d = (P[m + 1] - P[m - 1]).normalized()
     tubed(q, "Accent", P[m] - d * 0.25, P[m] + d * 0.25, r * 1.55, 8)
 
 
-def exhaust(q, pts, r=0.7, tip=2.6):
+def exhaust(q, pts, r=0.7, tip=2.6, ks=(0.5,)):
     """A polished pipe that ends in straw, bronze and violet heat tint and a rolled lip."""
     P = [Vector(p) for p in pts]
-    line = pipe(q, "Accent", P, r, 7, 2)
+    line = pipe(q, "Accent", P, r, 6, 2)
     a = P[-1]
     d = (P[-1] - P[-2]).normalized()
     at = lambda k: a + d * tip * k
     for k0, k1, ch in ((0.0, 0.34, "Copper"), (0.34, 0.56, "Foam"), (0.56, 0.8, "Accent")):
-        tubed(q, ch, at(k0), at(k1), r, 7)
-    spun(q, "Accent", at(0.78), at(1), [(0, r), (0.3, r * 1.2), (1, r * 1.1)], 7)
+        tubed(q, ch, at(k0), at(k1), r, 6)
+    spun(q, "Accent", at(0.78), at(1), [(0, r), (0.3, r * 1.2), (1, r * 1.1)], 6)
     tubed(q, "Hardware", at(0.9), at(1.03), r * 0.74, 6)
-    for i in (len(line) // 2,):
-        clamp(q, line[i], line[i + 1] - line[i - 1], r, "Detail", 0.55)
+    L = [(b - a).length for a, b in zip(line, line[1:])]
+    for k in ks:
+        left = sum(L) * k
+        for i, l in enumerate(L):
+            if left <= l:
+                clamp(q, line[i].lerp(line[i + 1], left / l), line[i + 1] - line[i], r, "Detail", 0.6)
+                break
+            left -= l
+
+
+def endrim(q, line, widths, t, s, ch="Secondary", out=1, x=0.0, d0=0.4, d1=0.95):
+    """A raised rim along the end face (side s) of a plate(), between the depths d0 and d1 behind its face."""
+    rings = []
+    for i, ((y, z), w) in enumerate(zip(line, widths)):
+        n = normal(line, i, out)
+        rings.append([V(x + s * (w + a), y, z) - n * d for a, d in ((-0.15, d1), (0.2, d1), (0.2, d0), (-0.15, d0))])
+    q.loft(ch, I4, rings)
+
+
+def endbolts(q, line, widths, ks, depth, s, x=0.0, out=1, r=0.34):
+    for k in ks:
+        p, n = on(line, k, out)
+        i = min(int(k * (len(widths) - 1)), len(widths) - 2)
+        w = widths[i] + (widths[i + 1] - widths[i]) * (k * (len(widths) - 1) - i)
+        bolt(q, p - n * depth + SX * (x + s * w), (s, 0, 0), r)
 
 
 def coilover(q, a, b, R=0.95):
@@ -181,7 +204,7 @@ def coilover(q, a, b, R=0.95):
     L = (b - a).length
     tubed(q, "Hardware", a, a + d * L * 0.56, R * 0.62, 10)
     tubed(q, "Accent", a + d * L * 0.5, b, R * 0.36, 8)
-    coil(q, "Ivory", a + d * L * 0.17, b - d * L * 0.15, R, max(4, int(L / (R * 2.1))), R * 0.26, 4, 8)
+    coil(q, "Ivory", a + d * L * 0.17, b - d * L * 0.15, R, max(4, int(L / (R * 2.1))), R * 0.26, 4, 7)
     for e, ch in ((a + d * L * 0.15, "Red"), (b - d * L * 0.13, "Accent")):
         tubed(q, ch, e - d * 0.26, e + d * 0.26, R * 1.3, 10)
     for e in (a, b):
@@ -203,16 +226,16 @@ def beam(q, ch, a, b, w, d, w1=None, d1=None):
 def drum(q, at, half, r, n=4):
     """A joint along x: a ribbed dark drum with clamp bands, and on each end a chrome V-band, a cobalt cover and a bolted hub."""
     at = Vector(at)
-    spun(q, "Hardware", at - SX * half, at + SX * half, [(0, r * 0.9), (0.04, r), (0.96, r), (1, r * 0.9)], 14)
+    spun(q, "Hardware", at - SX * half, at + SX * half, [(0, r * 0.9), (0.04, r), (0.96, r), (1, r * 0.9)], 12)
     for x in (-half * 0.56, 0.0, half * 0.56):
-        spun(q, "Detail", at + SX * (x - 0.34), at + SX * (x + 0.34), [(0, r * 1.09), (1, r * 1.09)], 12)
+        spun(q, "Detail", at + SX * (x - 0.34), at + SX * (x + 0.34), [(0, r * 1.09), (1, r * 1.09)], 10)
     for x in (-half * 0.28, half * 0.28):
         side(q, "Primary", [(at.y - r - 0.28, at.z - r * 0.4), (at.y - r * 0.8, at.z - r * 0.4), (at.y - r * 0.8, at.z + r * 0.4), (at.y - r - 0.28, at.z + r * 0.4)], x - 0.55, x + 0.55, 0.1)
     for s in (-1, 1):
         e = at + SX * s * half
         o = SX * s
-        spun(q, "Accent", e - o * 0.2, e + o * 0.36, [(0, r * 0.93), (0.6, r * 0.93), (1, r * 0.82)], 14)
-        spun(q, "Primary", e + o * 0.3, e + o * 0.7, [(0, r * 0.72), (1, r * 0.66)], 14)
+        spun(q, "Accent", e - o * 0.2, e + o * 0.36, [(0, r * 0.93), (0.6, r * 0.93), (1, r * 0.82)], 12)
+        spun(q, "Primary", e + o * 0.3, e + o * 0.7, [(0, r * 0.72), (1, r * 0.66)], 12)
         spun(q, "Accent", e + o * 0.64, e + o * 0.96, [(0, r * 0.3), (1, r * 0.22)], 8)
         for i in range(n):
             t = TAU * i / n + 0.5
@@ -221,14 +244,14 @@ def drum(q, at, half, r, n=4):
 
 def socket(q, r=4.6):
     """The turntable on top, with its V-band and bolts, and two cheeks down to the hip."""
-    spun(q, "Hardware", (0, -0.6, 24.86), (0, -0.6, 23.5), [(0, r * 0.94), (0.15, r), (0.85, r), (1, r * 0.9)], 18)
-    spun(q, "Accent", (0, -0.6, 24.6), (0, -0.6, 24.0), [(0, r * 1.07), (1, r * 1.07)], 18)
+    spun(q, "Hardware", (0, -0.6, 24.86), (0, -0.6, 23.5), [(0, r * 0.94), (0.15, r), (0.85, r), (1, r * 0.9)], 14)
+    spun(q, "Accent", (0, -0.6, 24.6), (0, -0.6, 24.0), [(0, r * 1.07), (1, r * 1.07)], 14)
     spun(q, "Detail", (0, -0.6, 23.6), (0, -0.6, 22.8), [(0, r * 0.82), (1, r * 0.7)], 14)
     spun(q, "Accent", (0, -0.6, 24.8), (0, -0.6, 25.0), [(0, 2.4), (1, 2.1)], 14)
     for i in range(3):
         bolt(q, (math.cos(TAU * i / 3) * 3.3, -0.6 + math.sin(TAU * i / 3) * 3.3, 24.78), (0, 0, 1), 0.34, "Detail")
-    for i in range(6):
-        t = TAU * i / 6 + 0.39
+    for i in range(5):
+        t = TAU * i / 5 + 0.39
         o = V(math.cos(t), math.sin(t), 0)
         bolt(q, V(0, -0.6, 23.85) + o * r, o, 0.34)
     for s in (-1, 1):
@@ -255,7 +278,7 @@ SLATS = (
 
 def thigh(q):
     socket(q)
-    drum(q, HIP, 4.6, 3.0)
+    drum(q, HIP, 4.6, 3.0, 3)
     # the bone, with clamp ribs
     beam(q, "Hardware", (0, -1.4, 18.5), (0, 2.4, 2.4), 2.5, 2.0, 2.2, 1.7)
     for z in (15.4, 10.0, 4.8):
@@ -272,6 +295,9 @@ def thigh(q):
         cyl(q, "Accent", (-w[-1] + 0.3, y - 0.45, z - 0.05), (w[-1] - 0.3, y - 0.45, z - 0.05), 0.34, 8)
         for s in (-1, 1):
             beam(q, "Detail", (s * 2.6, y - 3.0, z + 1.4), (s * 2.6, y - 0.9, z + 1.6), 0.5, 0.55)
+            # a white rim and a bolt on the end of each cover
+            endrim(q, line, w, 2.3, s, d0=0.75, d1=1.3)
+            endbolts(q, line, w, (0.5,), 1.82, s, r=0.3)
     for s in (-1, 1):
         louvre(q, plane(SLATS[0][0], 0.55, x=s * 2.95, lift=0.02), 2.2, 3.4, 4)
         holes(q, plane(SLATS[1][0], 0.5, x=s * 2.9), ((0, 1.3), (0, -0.1), (0, -1.5)), 0.46)
@@ -283,7 +309,7 @@ def thigh(q):
         side(q, "Secondary", [(1.5, 16.4), (2.0, 16.3), (3.9, 7.7), (3.4, 7.6)], s * 3.6, s * 3.86, 0.08)
         for y, z in ((-0.1, 17.2), (2.9, 7.2)):
             bolt(q, (s * 3.7, y, z), (s, 0, 0), 0.34)
-        exhaust(q, [(s * 2.4, -2.4, 17.6), (s * 3.7, -2.5, 15.4), (s * 3.8, -0.9, 10.0), (s * 3.8, 0.1, 6.8)], 0.66, 2.6)
+        exhaust(q, [(s * 2.4, -2.4, 17.6), (s * 3.7, -2.5, 15.4), (s * 3.8, -0.9, 10.0), (s * 3.8, 0.1, 6.8)], 0.66, 2.6, (0.2, 0.5, 0.8))
     # behind: two coil-overs on a crossbar, a hatch and two braided hoses
     cyl(q, "Detail", (-3.3, -4.3, 16.9), (3.3, -4.3, 16.9), 0.7, 10)
     for s in (-1, 1):
@@ -297,7 +323,7 @@ def thigh(q):
 
 
 def shin(q):
-    drum(q, KNEE, 4.25, 3.0)
+    drum(q, KNEE, 4.25, 3.0, 3)
     # two dark bones and the crossbars
     for s in (-1, 1):
         beam(q, "Hardware", (s * 3.0, 2.4, -0.6), (s * 2.6, -2.2, -17.8), 0.8, 1.2, 0.7, 0.9)
@@ -312,6 +338,9 @@ def shin(q):
             strip(q, "Secondary", line, s * 3.7 - 0.42, s * 3.7 + 0.42)
         bolts(q, upper, (0.1, 0.9), (s * 4.65,))
         bolts(q, lower, (0.12, 0.8), (s * 4.55,))
+        # a dark rib down the back of the lower blade, bolted at both ends
+        strip(q, "Hardware", [(y - 1.2, z) for y, z in lower[:-1]], s * 3.7 - 0.55, s * 3.7 + 0.55, hi=0.1, lo=-0.4)
+        bolts(q, [(y - 1.2, z) for y, z in lower[:-1]], (0.18, 0.82), (s * 3.7,), -1, 0.34, 0.4)
         side(q, "Hardware", [(2.0, -3.4), (4.2, -3.6), (4.0, -9.6), (0.8, -10.6)], s * 3.2, s * 4.3)
         side(q, "Primary", [(-2.9, -6.0), (3.4, -3.4), (2.3, -12.2), (-0.6, -13.6), (-3.0, -10.4)], s * 3.4, s * 4.5, 0.3)
         louvre(q, face((s * 4.5, 0.4, -7.4), (0, s, 0), (0, 0, 1), (s, 0, 0)), 3.0, 3.4, 3)
@@ -324,7 +353,7 @@ def shin(q):
     # the lifting cylinder between the shells
     a, b = V(0, 4.0, -2.4), V(0, -0.2, -16.6)
     d = b - a
-    spun(q, "Hardware", a, a + d * 0.55, [(0, 1.0), (0.05, 1.45), (0.95, 1.45), (1, 1.2)], 14)
+    spun(q, "Hardware", a, a + d * 0.55, [(0, 1.0), (0.05, 1.45), (0.95, 1.45), (1, 1.2)], 12)
     for k in (0.08, 0.3, 0.55):
         clamp(q, a + d * k, d, 1.42, "Accent", 0.8)
     tubed(q, "Accent", a + d * 0.55, b, 0.82, 12)
@@ -339,12 +368,12 @@ def shin(q):
         bolts(q, calf, (0.14, 0.86), (s * 2.2, s * 3.8), -1, 0.26)
         beam(q, "Detail", (s * 2.8, -3.2, -6.4), (s * 2.6, 0.0, -6.2), 0.55, 0.6)
         beam(q, "Detail", (s * 2.8, -2.6, -11.8), (s * 2.6, -0.6, -11.6), 0.55, 0.6)
-        exhaust(q, [(s * 0.9, -0.6, -4.0), (s * 1.0, -2.9, -6.4), (s * 1.0, -3.3, -10.0), (s * 1.0, -3.6, -12.6)], 0.72, 2.8)
-    cyl(q, "Primary", (-1.9, -2.6, -8.2), (1.9, -2.6, -8.2), 0.65, 10)
+        exhaust(q, [(s * 0.9, -0.6, -4.0), (s * 1.0, -2.9, -6.4), (s * 1.0, -3.3, -10.0), (s * 1.0, -3.6, -12.6)], 0.72, 2.8, (0.2, 0.52, 0.84))
+    cyl(q, "Primary", (-1.9, -2.6, -8.2), (1.9, -2.6, -8.2), 0.65, 8)
 
 
 def foot(q):
-    drum(q, ANKLE, 3.0, 1.85, 4)
+    drum(q, ANKLE, 3.0, 1.85, 3)
     sole(q, [(-3.4, -7.8), (3.4, -7.8), (5.3, -5.0), (5.3, 5.2), (3.3, 8.0), (-3.3, 8.0), (-5.3, 5.2), (-5.3, -5.0)], 5.3)
     beam(q, "Hardware", (0, -2.6, -19.6), (0, -1.6, -23.9), 2.3, 2.0, 3.4, 3.0)
     top = [(-0.2, -19.7), (3.0, -20.8), (7.6, -23.0)]

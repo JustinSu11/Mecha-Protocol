@@ -113,7 +113,7 @@ def build():
         g.slab("Hardware", f, 1.7, 0.7, 0.2, 0.2)
     g.lathe("Accent", [(-13.2, 2.1), (-12.8, 2.6), (-11.9, 2.6)], 14)
     g.flange(-12.7, -12.1, 3.0, 2.2, n=6)
-    g.lathe("Hardware", [(-13.97, 0.9), (-13.75, 1.5), (-13.1, 1.5)], 12)
+    g.lathe("Hardware", [(-13.87, 0.9), (-13.75, 1.5), (-13.1, 1.5)], 12)
     g.ring("Ivory", [(-14.0, 0.4), (-14.0, 0.95), (-13.85, 0.95), (-13.85, 0.4)], 12)
 
     # ---- the one hammer: a fat dark arm on a bolted pivot, its steel face over the top pipe's grenade

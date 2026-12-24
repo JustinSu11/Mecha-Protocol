@@ -295,7 +295,7 @@ def build():
     for a in (45, 135, 225, 315):
         g.plate(g.face_at(a, -11.8, 3.15), 1.2, 1.7, 0.35, False)
         g.bolt(g.at(a, -11.8, 3.5), E(a), 0.3)
-    g.lathe("Hardware", [(-13.95, 1.2), (-13.6, 1.9), (-13.0, 1.9), (-12.9, 1.4), (-12.6, 1.4)], 12)
+    g.lathe("Hardware", [(-13.85, 1.2), (-13.6, 1.9), (-13.0, 1.9), (-12.9, 1.4), (-12.6, 1.4)], 12)
     g.ring("Ivory", [(-13.98, 0.6), (-13.98, 1.25), (-13.7, 1.25), (-13.7, 0.6)], 12)
 
     # ---- hoses from the receiver to the front joint, low on both sides

@@ -196,7 +196,8 @@ def sheet(q, f, ch, nu, nv, seed, toward, holes=(), jag=0.26, th=0.34, bolts=((0
     """A torn sheet on the surface f, bolted at its corners."""
     torn(q, ch, f, nu, nv, th, holes=holes, jag=jag, seed=seed)
     for u, v in bolts:
-        hexb(q, f(u, v), facing(f, u, v, toward), 0.42)
+        n = facing(f, u, v, toward)
+        hexb(q, V(f(u, v)) + n * 0.1, n, 0.42)  # its back stays inside the sheet
 
 
 def patch_on(q, f, ch, u, v, du, dv, toward, seed, lift=0.3, welds=True):

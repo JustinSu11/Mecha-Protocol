@@ -288,7 +288,7 @@ def thigh(q):
         up, out = (0, 0, 1), V(s, 0, 0)
         for z in (20.6, 19.7, 18.8):
             slot(q, (x, 3.3, z), (0, s, 0), up, 2.8, 0.42)
-        adapter(q, (x, 2.8, 11.4), (0, s, 0), up, 4.4, 2.5, 0.35, 0.3, slots=1)
+        adapter(q, (x, 2.8, 11.4), (0, s, 0), up, 4.4, 2.5, 0.25, 0.3, slots=1)  # under the strap
         for y, z in ((1.0, 16.9), (4.9, 16.9), (0.6, 13.6), (5.1, 13.4)):
             hexb(q, (x, y, z), out)
     number(q, face((5.5, 2.9, 17.2), (0, 1, 0), (0, 0, 1), (1, 0, 0)), "62", 2.2, "Hardware", 9, 0.05)
@@ -321,11 +321,11 @@ def thigh(q):
         bracket(q, (s * 3.3, 0.8, 10.3), (s * 3.0, 2.3, 3.6), 0.7, 0.3, "Ivory", "Primary" if s > 0 else "Accent")
     # the back: a crossbar and two jack rams, a plate over the core and two hoses
     beam(q, "Hardware", (0, -4.6, 17.2), (0, -0.4, 17.0), 1.0, 0.7)
-    cyl(q, "Primary", (-3.6, -4.7, 17.2), (3.6, -4.7, 17.2), 0.85, 12)
+    cyl(q, "Primary", (-3.72, -4.7, 17.2), (3.72, -4.7, 17.2), 0.85, 12)
     for x in (-1.2, 0.0, 1.2):
         cyl(q, "Ivory", (x - 0.3, -4.7, 17.2), (x + 0.3, -4.7, 17.2), 1.05, 10)
     for s in (-1, 1):
-        hexb(q, (s * 3.55, -4.7, 17.2), (s, 0, 0), 0.55)
+        hexb(q, (s * 3.67, -4.7, 17.2), (s, 0, 0), 0.55)
         a, c = V(s * 2.6, -4.7, 16.9), V(s * 2.4, -1.8, 4.4)
         ram(q, a, c, 0.75, "Accent")
         clamp(q, a, c, 0.24, 1.0)

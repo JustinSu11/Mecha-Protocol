@@ -6,7 +6,7 @@ y is forward."""
 
 from kit.tier_street import *  # noqa: F403
 from parts.StreetLeg import (
-    ANKLE, HIP, KNEE, MESHES, V, SX, beam, bolt, bolts, clamp, coilover, cyl, drum, exhaust, holes, hose, louvre, make, on, plane,
+    ANKLE, HIP, KNEE, MESHES, V, SX, beam, bolt, bolts, clamp, coilover, cyl, drum, endbolts, endrim, exhaust, holes, hose, louvre, make, on, plane,
     plate, side, socket, sole, strip, tubed, twin,
 )  # fmt: skip
 
@@ -39,6 +39,11 @@ def thigh(q):
     for x in (-3.0, 3.0):
         tubed(q, "Detail", (x - 0.45, 6.35, 4.15), (x + 0.45, 6.35, 4.15), 0.62, 8)
     for s in (-1, 1):
+        # the end of the long cover: a white rim, a dark seam across it and bolts
+        endrim(q, lower, [4.0, 4.7, 5.6, 5.3], 2.3, s, d0=0.45, d1=1.05)
+        endrim(q, lower, [4.0, 4.7, 5.6, 5.3], 2.3, s, "Hardware", d0=1.6, d1=1.95)
+        endbolts(q, lower, [4.0, 4.7, 5.6, 5.3], (0.2, 0.48, 0.76), 1.33, s)
+        endrim(q, upper, [2.6, 3.2, 3.8], 2.2, s, d0=0.45, d1=1.05)
         # flank covers, two layers, with a white edge at the foot
         side(q, "Primary", [(-1.4, 17.4), (2.6, 16.6), (4.8, 6.4), (0.6, 5.6), (-0.6, 9.0)], s * 2.4, s * 3.9)
         side(q, "Hardware", [(-0.4, 15.2), (1.8, 14.8), (3.2, 8.4), (0.8, 8.0)], s * 3.8, s * 4.15, 0.1)
@@ -49,7 +54,7 @@ def thigh(q):
         coilover(q, (s * 1.8, -4.1, 16.8), (s * 1.8, -1.4, 4.4), 1.05)
         beam(q, "Hardware", (s * 1.8, -4.1, 16.8), (s * 1.8, -1.2, 17.8), 0.6, 0.7)
         beam(q, "Hardware", (s * 1.8, -1.4, 4.4), (s * 1.8, 1.4, 4.4), 0.55, 0.65)
-        exhaust(q, [(s * 3.6, -1.2, 18.2), (s * 4.2, -2.9, 15.0), (s * 4.1, -2.3, 11.0), (s * 3.7, -1.4, 8.6)], 0.62, 2.4)
+        exhaust(q, [(s * 3.6, -1.2, 18.2), (s * 4.2, -2.9, 15.0), (s * 4.1, -2.3, 11.0), (s * 3.7, -1.4, 8.6)], 0.62, 2.4, (0.24, 0.55, 0.86))
     cyl(q, "Detail", (-3.4, -4.1, 17.2), (3.4, -4.1, 17.2), 0.7, 10)
     hose(q, [(0, -2.9, 17.0), (0, -3.4, 12.6), (0, -2.2, 8.0), (0, -0.2, 5.4)], 0.34)
 
@@ -116,9 +121,9 @@ def foot(q):
     # two long toes, split down the middle
     for s in (-1, 1):
         x = s * 2.75
-        sole(q, [(x - 2.3, -0.6), (x + 2.3, -0.6), (x + 2.3, 6.4), (x + 0.7, 8.0), (x - 0.7, 8.0), (x - 2.3, 6.4)], 2.3)
-        toe = [(-0.2, -20.6), (3.4, -21.6), (7.7, -23.8)]
-        plate(q, "Primary", toe, [1.7, 2.25, 1.3], 1.4, x=x)
+        sole(q, [(x - 2.3, -0.6), (x + 2.3, -0.6), (x + 2.3, 6.4), (x + 1.6, 8.0), (x - 1.6, 8.0), (x - 2.3, 6.4)], 2.3)
+        toe = [(-0.2, -20.6), (3.4, -21.6), (7.0, -23.4)]
+        plate(q, "Primary", toe, [1.7, 2.25, 1.35], 1.2, x=x)
         strip(q, "Secondary", toe, x - 0.45, x + 0.45)
         bolts(q, toe, (0.3,), (s * 4.3,), r=0.3)
         side(q, "Primary", [(-0.6, -23.8), (-0.4, -21.8), (3.4, -22.6), (6.4, -23.8)], s * 4.0, s * 5.2)

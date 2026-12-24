@@ -180,7 +180,7 @@ def mount(q, cap="Primary"):
     for i in range(6):
         a = TAU * i / 6 + 0.4
         hexb(q, HIP + V(1.5, math.cos(a) * 3.7, math.sin(a) * 3.7), X, 0.36)
-    spun(q, "Ivory", HIP, HIP + X * 0.5, [(0, 2.1), (1, 2.4)], 14)
+    spun(q, "Ivory", HIP + X * 0.1, HIP + X * 0.5, [(0, 2.1), (1, 2.4)], 14)  # behind the cap
     spun(q, cap, HIP - X * 0.02, HIP + X * 0.45, [(0, 1.2), (1, 1.45)], 12)
     pane(q, "Hardware", frame(HIP, V(0, -1, 0), V(0, 0, 1)), rect(1.9, 0.55, 0.15), 0.16, 0.06)
     for i in range(6):

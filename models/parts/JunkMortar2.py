@@ -281,7 +281,7 @@ def fittings(p):
         # the water glass on the back left, between two cocks, behind a guard of two bars
         for y in (-10.6, -7.3):
             rod(p, "Detail", pt(135, y, 4.4), pt(135, y, 5.75), 0.42, 8)
-            collar(p, "Accent", pt(135, y, 5.6), (0, 1, 0), 0.62, 0.7, 8)
+            collar(p, "Accent", pt(135, y, 5.6), (0, 1, 0), 0.62, 0.9, 8)
         rod(p, "Secondary", pt(135, -10.4, 5.6), pt(135, -7.5, 5.6), 0.36, 8)
         for d in (127, 143):
             rod(p, "Hardware", pt(d, -10.7, 5.7), pt(d, -7.2, 5.7), 0.18, 5)

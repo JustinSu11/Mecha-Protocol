@@ -110,7 +110,7 @@ class Rig:
         """SIGNATURE. A doubled bracket: two mismatched struts with a bolt through each end."""
         a, b, s = Vector(a), Vector(b), Vector(side).normalized()
         for k, ch in ((0.5, "Ivory"), (-0.5, "Accent")):
-            self.p.bent(ch, [a + s * gap * k, b + s * gap * k], [w, w], 0.34, s)
+            self.p.bent(ch, [a + s * gap * k, b + s * gap * k], [w, w], 0.34 if k > 0 else 0.52, s)  # no two faces in one plane
         for e in (a, b):
             self.bolt(e + s * (gap * 0.5 + w * 0.45), s, 0.32)
             self.bolt(e - s * (gap * 0.5 + w * 0.45), -s, 0.32)
@@ -185,7 +185,7 @@ def build():
     # under the deck: a welded cross of donor bars and the old hub
     for turn, ch in ((0.6, "Ivory"), (0.6 + math.pi / 2, "Accent")):
         u = Vector((math.cos(turn), math.sin(turn), 0))
-        p.bent(ch, [u * -5.8 + V(0, 0, -9.8), u * 5.8 + V(0, 0, -9.8)], [1.1, 1.1], 0.3 + 0.04 * (ch == "Ivory"), (-u.y, u.x, 0))
+        p.bent(ch, [u * -5.8 + V(0, 0, -9.7), u * 5.8 + V(0, 0, -9.7)], [1.1, 1.1], 0.3 + 0.04 * (ch == "Ivory"), (-u.y, u.x, 0))
         for e in (-5.0, 5.0):
             g.bolt(u * e + V(0, 0, -9.75), (0, 0, -1), 0.34)
     g.rod("Primary", (0, 0, -10.0), (0, 0, -9.6), [(0, 1.5), (1, 1.9)], 8)
@@ -256,12 +256,10 @@ def build():
             strap(p, loop, (0, 1, 0), 1.0, 0.24)
             ratchet(p, (s * 2.4, y, 2.35), (1, 0, 0), (0, 0, 1), 1.0)
             for x in (-5.55, 5.65):
-                g.block("Ivory", face((x, y, 0), (0, 1, 0), (0, 0, 1), (x, 0, 0)), 1.5, 1.3, 0.3, 0.3)
+                g.block("Ivory", face((x, y, 0), (0, 1, 0), (0, 0, 1), (x, 0, 0)), 1.5, 1.3, 0.42, 0.3)  # clearly over the number behind it
         # the old number of the white truck on a panel screwed to the middle pipe
         g.block("Secondary", frame((0, -8.9, 1.55), (1, 0, 0), (0, 1, 0)), 3.0, 2.3, 0.5, 0.4)
         g.stencil(frame((0, -8.9, 2.05), (1, 0, 0), (0, 1, 0)), "17", 1.6, "Hardware")
-        g.scratch(frame((3.5, -6.6, 1.68), (1, 0, 0), (0, 1, 0)), 4, 1.4, 1.6, 5, "Ivory")
-        g.scratch(frame((-3.5, -5.6, 1.66), (1, 0, 0), (0, 1, 0)), 4, 1.2, 2.6, 9, "Ivory")
 
     # ---------------- the yoke and its two pivots
     mid = S(8.4)

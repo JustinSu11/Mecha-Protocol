@@ -178,14 +178,15 @@ class Rig:
     def shell(self, a, b, r, body="Ivory", nose="Primary"):
         """A finned mortar bomb from its tail a to its nose b."""
         a, b = Vector(a), Vector(b)
-        self.rod("Detail", a, a.lerp(b, 0.34), [(0, r * 0.5), (0.2, r * 0.36), (1, r * 0.5)], 8)
-        self.rod(body, a.lerp(b, 0.3), a.lerp(b, 0.7), [(0, r * 0.48), (0.35, r), (1, r)], 10)
+        # the body ends in a clean flat ring, wider than the tail that goes into it, and the fins stop below it
+        self.rod("Detail", a, a.lerp(b, 0.34), [(0, r * 0.62), (0.2, r * 0.5), (1, r * 0.52)], 8)
+        self.rod(body, a.lerp(b, 0.3), a.lerp(b, 0.7), [(0, r * 0.66), (0.35, r), (1, r)], 10)
         self.rod("Red", a.lerp(b, 0.68), a.lerp(b, 0.76), [(0, r * 1.07), (1, r * 1.07)], 10)
         self.rod(nose, a.lerp(b, 0.75), b, [(0, r), (0.6, r * 0.62), (1, r * 0.2)], 10)
         f, long = along(a, b), (b - a).length
         for i in range(4):
             m = f @ Matrix.Rotation(TAU * i / 4 + TAU / 8, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
-            fin = [(r * 0.2, 0), (r * 1.0, 0), (r * 1.0, long * 0.15), (r * 0.2, long * 0.3)]
+            fin = [(r * 0.2, 0), (r * 1.0, 0), (r * 1.0, long * 0.15), (r * 0.2, long * 0.28)]
             self.p.loft("Gold", m, [[(x, y, z) for x, y in fin] for z in (-0.16, 0.16)])
 
     def foot(self, sides=16, r=7.3, skip=()):
@@ -213,10 +214,10 @@ class Rig:
             t = TAU * i / 6 + 0.2
             self.bolt((math.cos(t) * 2.15, math.sin(t) * 2.15, FLOOR + 0.25), (0, 0, 1), 0.27)
         # under it: two crossed steel ribs, a red drain plug and bolts
-        self.block("Gold", frame((0, 0, -9.55), (1, 0, 0), (0, -1, 0)), 10.4, 1.1, 0.45)
-        self.block("Gold", frame((0, 0, -9.55), (0, 1, 0), (1, 0, 0)), 10.4, 1.1, 0.33)
-        self.rod("Detail", (0, 0, -9.5), (0, 0, -9.95), [(0, 1.9), (1, 1.6)], 10)
-        self.rod("Red", (0, 0, -9.85), (0, 0, -10.0), [(0, 0.8), (1, 0.75)], 6)
+        self.block("Gold", frame((0, 0, -9.35), (1, 0, 0), (0, -1, 0)), 10.4, 1.1, 0.35)
+        self.block("Gold", frame((0, 0, -9.35), (0, 1, 0), (1, 0, 0)), 10.4, 1.1, 0.3)
+        self.rod("Detail", (0, 0, -9.5), (0, 0, -9.84), [(0, 1.9), (1, 1.6)], 10)
+        self.rod("Red", (0, 0, -9.7), (0, 0, -10.0), [(0, 0.8), (1, 0.75)], 6)
         for i in range(4):
             t = TAU * i / 4 + 0.4
             self.bolt((math.cos(t) * 6.3, math.sin(t) * 6.3, -9.68), (0, 0, -1), 0.36)
@@ -227,12 +228,12 @@ class Rig:
         long = abs(x1 - x0)
         a = V(x0, y, z)
         e = V(s, 0, 0)
-        self.rod("Hardware", a, a + e * long * 0.55, [(0, r), (1, r)], 14)
-        self.rod("Detail", a + e * long * 0.5, a + e * long * 0.75, [(0, r * 1.05), (0.6, r * 1.05), (1, r * 0.9)], 14)
+        self.rod("Hardware", a, a + e * long * 0.55, [(0, r), (1, r)], 12)
+        self.rod("Detail", a + e * long * 0.5, a + e * long * 0.75, [(0, r * 1.05), (0.6, r * 1.05), (1, r * 0.9)], 12)
         self.rod("Hardware", a + e * long * 0.72, a + e * long * 0.86, [(0, r * 0.55), (1, r * 0.55)], 12)
         self.rod("Detail", a + e * long * 0.83, a + e * long, [(0, r * 0.45), (1, r * 0.36)], 6)
-        for i in range(5):
-            t = TAU * i / 5 + 0.5
+        for i in range(4):
+            t = TAU * i / 4 + 0.5
             self.bolt(a + e * long * 0.74 + V(0, math.cos(t) * r * 0.74, math.sin(t) * r * 0.74), e, r * 0.14)
 
 
@@ -257,14 +258,18 @@ def build():
         g.vband(-2.2, 2.85, at=180)
         for y in (-9.2, -8.4, -7.6):
             g.ring("Detail", y - 0.22, y + 0.22, 2.4, 3.15, c=0.1, sides=16)
+        # louvre slots in the sleeve behind the mouth, between the stripes and the sight, one in the middle of a flat each
+        for d in (56.25, 123.75):
+            out = ev(d)
+            along_it = V(out.z, 0, -out.x)
+            for y in (-5.15, -4.3, -3.45):
+                g.block("Hardware", frame(out * 2.86 + V(0, y, 0), along_it, (0, 1, 0)), 1.15, 0.46, 0.22, 0.1)
         for y in (-13.0, -11.2):
             for d in (232, 308, 50, 130):
                 g.bolt(ev(d) * 3.12 + V(0, y, 0), ev(d), 0.27)
         g.mouth()
         for d in (150, 330):
             g.bolt(ev(d) * 2.72 + V(0, 0.0, 0), (0, 1, 0), 0.22)
-        for i in range(0, 8, 2):
-            g.bolt(ev(45 * i + 20) * 2.3 + V(0, -15.0, 0), (0, -1, 0), 0.25)
         # the sight on the back: a small scope on two posts
         g.rod("Detail", (0, -5.4, 3.75), (0, -3.1, 3.75), [(0, 0.55), (0.15, 0.42), (0.85, 0.42), (1, 0.6)], 8)
         for y in (-4.9, -3.6):
@@ -281,7 +286,7 @@ def build():
             g.slab("Hardware", side(y + 0.45), [(0.0, -0.4), (1.2, -0.4), (2.0, 8.4), (0.9, 8.6), (0.2, 2.2), (0.0, 2.2)], 0.9)
             for i in range(3):
                 x, z = 4.35 + i * 0.3, 3.0 + i * 2.05
-                g.ring("Detail", y - 0.26 - 0.16 * (i % 2), y + 0.26 + 0.16 * (i % 2), 0.95, 1.36, x, z, c=0.05, sides=10)
+                g.ring("Detail", y - 0.26 - 0.34 * (i % 2), y + 0.26 + 0.34 * (i % 2), 0.95, 1.36, x, z, c=0.05, sides=10)
                 g.bolt((x + 1.3, y, z), (1, 0, 0), 0.24)
         # the end stop under the tails
         g.slab("Primary", frame((3.4, -14.05, 2.0), (1, 0, 0), (0, 0, 1)), [(0, 0), (2.3, 0.2), (2.7, 6.4), (0.5, 6.5)], 0.7)
@@ -310,7 +315,9 @@ def build():
         g.block("Gold", frame((s * 4.05, y0, FLOOR + 0.2), (0, 1, 0), (1, 0, 0)) @ Matrix.Translation((0, 0, -0.25)), 9.4, 1.9, 0.5)
         for y in (y0 - 3.6, y0, y0 + 3.6):
             g.bolt((s * 4.6, y, FLOOR + 0.42), (0, 0, 1), 0.32)
-        g.boss(s * 3.2, s * 6.7, y0, z0, 1.75)
+        # the pivot sits flat on the outer face of the cheek, a short axle runs inside it to the pipe
+        g.rod("Hardware", (s * 2.9, y0, z0), (s * 3.6, y0, z0), [(0, 1.0), (1, 1.0)], 8)
+        g.boss(s * 4.31, s * 6.7, y0, z0, 1.6)
     g.rod("Detail", (-3.6, y0 - 3.0, -6.6), (3.6, y0 - 3.0, -6.6), [(0, 0.5), (1, 0.5)], 8)
     for x in (-1.8, 1.8):
         g.rod("Gold", (x - 0.35, y0 - 3.0, -6.6), (x + 0.35, y0 - 3.0, -6.6), [(0, 0.72), (1, 0.72)], 8)
@@ -321,7 +328,7 @@ def build():
     # ---------------- the front leg: a big coil-over from the foot to a clamp on the pipe
     top = S(5.9, 0, -4.1)
     low = V(0, 6.3, FLOOR + 0.7)
-    g.coilover(low, top, 1.05)
+    g.coilover(low, top, 1.05, per=6)
     g.block("Hardware", frame((0, 6.3, FLOOR + 0.35), (1, 0, 0), (0, 1, 0)) @ Matrix.Translation((0, 0, -0.4)), 3.6, 2.0, 0.8)
     for x in (-1.35, 1.35):
         g.bolt((x, 6.3, FLOOR + 0.75), (0, 0, 1), 0.36)
@@ -331,7 +338,7 @@ def build():
             g.bolt((x, -5.9, -3.5), (x, 0, 0), 0.34)
 
     # ---------------- the polished side pipe with its heat tint, from the breech down the other side
-    g.pipe([S(13.0, -2.8, 0.8), S(13.6, -4.9, 2.0), S(14.6, -5.6, 3.4), V(-5.7, -5.9, -5.6), V(-5.5, -6.6, -6.4)], 0.66, 1.7, 2.4)
+    g.pipe([S(13.0, -2.8, 0.8), S(13.6, -4.9, 2.0), S(14.6, -5.6, 3.4), V(-5.7, -5.9, -5.6), V(-5.5, -6.6, -6.4)], 0.66, 1.7, 2.7)
     g.pipe([S(10.9, -2.6, 1.6), S(11.9, -3.6, 4.2), S(13.3, -3.3, 5.0), V(-3.0, -6.5, -5.4), V(-2.7, -6.8, -6.3)], 0.55, 1.5, 2.4)
     for x, y, top_z in ((-5.6, -5.95, -5.4), (-2.9, -6.6, -5.2)):
         g.rod("Gold", (x, y + 0.5, FLOOR - 0.1), (x, y, top_z), [(0, 0.42), (1, 0.36)], 6)

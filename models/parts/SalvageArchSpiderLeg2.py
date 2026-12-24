@@ -79,7 +79,7 @@ def hose(k, pts, r=0.32, clip="Accent"):
     path = pipe(k, "Hardware", [Vector(p) for p in pts], r, 5, 2)
     for e, n in ((path[0], path[1]), (path[-1], path[-2])):
         d = (n - e).normalized()
-        cyl(k, "Ivory", e, e + d * 1.0, r * 1.55, 6)
+        cyl(k, "Ivory", e - d * 0.17, e + d * 1.0, r * 1.55, 6)
     steps = [(b - a).length for a, b in zip(path, path[1:])]
     total = sum(steps)
     n = max(1, math.ceil(total / 3.0) - 1)
@@ -113,16 +113,24 @@ def thigh(q, k):
         for i, ((t0, h0), (t1, h1)) in enumerate(zip(TOP, TOP[1:])):
             bar(k, "Primary", arch(t0, h0, y), arch(t1, h1, y), 0.75, 0.8)
         bar(k, "Secondary", arch(0.6, 0.35, y * 1.05), arch(18.6, 0.6, y * 1.05), 0.75, 0.95)
+        # a bolted steel shoe takes the foot of the top chord down into the hip drum
+        bar(k, "Ivory", arch(0.55, 1.8, y), arch(2.3, 3.42, y), 0.92, 1.05)
+        for t, h in ((1.05, 2.26), (1.85, 3.0)):
+            hexb(q, arch(t, h, s * 3.2), (0, s, 0), 0.4)
         # the lattice, with a bolted steel gusset at every node
         nodes = [(2.6, 0.4), (4.2, 4.7), (7.0, 0.5), (9.6, 5.4), (12.2, 0.5), (14.2, 4.5), (16.8, 0.6)]
         for i, ((t0, h0), (t1, h1)) in enumerate(zip(nodes, nodes[1:])):
             bar(k, "Primary" if i % 2 else "Ivory", arch(t0, h0, y), arch(t1, h1, y), 0.34, 0.45)
         for i, (t, h) in enumerate(nodes):
             up = h > 2
-            pts = [(t - 1.0, h + (0.6 if up else -0.6)), (t + 1.0, h + (0.6 if up else -0.6)), (t + 0.45, h + (-0.95 if up else 0.95)), (t - 0.45, h + (-0.95 if up else 0.95))]
+            # the outer edge of a gusset follows its chord and stays inside it, so no point sticks out
+            def edge(a):
+                return top_h(a) + 0.5 if up else 0.3 + 0.3 * (a - 0.8) / 17.6 - 0.65
+
+            pts = [(t - 0.8, edge(t - 0.8)), (t, edge(t)), (t + 0.8, edge(t + 0.8)), (t + 0.45, h + (-0.95 if up else 0.95)), (t - 0.45, h + (-0.95 if up else 0.95))]
             if i in (1, 3, 5) or i in (0, 6):
                 plate(k, "Ivory", [xz(arch(a, b)) for a, b in pts], y + s * 0.3, y + s * 1.0, 0.15)
-                for a in (t - 0.45, t + 0.45):
+                for a in (t - 0.4, t + 0.4):
                     p = arch(a, h + (0.1 if up else -0.1))
                     hexb(q, (p.x, y + s * 1.0, p.z), (0, s, 0), 0.36)
         # sleeves on the lower chord and splices on the top one, from other machines
@@ -165,13 +173,12 @@ def thigh(q, k):
         for y in (-1.5, 1.5):
             hexb(q, arch(t, h, y), CROWN, 0.34)
     # a ratchet strap round the jib near the knee
-    w = 3.2
-    loop = [(-w, -0.5), (-w, 3.6), (-1.6, 4.75), (1.6, 4.75), (w, 3.6), (w, -0.5), (0, -0.75)]
+    # over the top of the chords and tight down both sides, so it ends nowhere
+    loop = [(-3.2, -0.5), (-3.2, 4.65), (-2.65, 5.17), (2.65, 5.17), (3.2, 4.65), (3.2, -0.5), (0, -0.75)]
     pts = [arch(15.4, h, y) for y, h in loop]
     k.bent("Gold", pts + pts[:2], [1.0] * (len(pts) + 2), 0.3, CLIMB, 0.05)
-    bar(k, "Ivory", arch(15.4, 5.05, -1.1), arch(15.4, 5.05, 0.5), 0.55, 0.3)
-    bar(k, "Primary", arch(15.4, 5.35, 0.3), arch(15.4, 5.6, 1.5), 0.45, 0.2)
-
+    bar(k, "Ivory", arch(15.4, 5.42, -1.1), arch(15.4, 5.42, 0.5), 0.55, 0.3)
+    bar(k, "Primary", arch(15.4, 5.72, 0.3), arch(15.4, 5.95, 1.5), 0.45, 0.2)
 
 # The outrigger post: it grows thicker toward the ankle, in telescoping stages.
 POST = Blade([(6.3, 11.3), (9.9, 4.8), (12.7, -0.6), (14.3, -5.6)], [(3.9, 10.0), (6.9, 3.2), (9.3, -2.3), (10.8, -7.3)], [1.6, 2.2, 2.55, 2.9])
@@ -207,15 +214,43 @@ def head(q, k):
         hexb(q, c + YY * s * 2.5, (0, s, 0), 0.55)
     spun(k, "Ivory", c - YY * 0.95, c + YY * 0.95, [(0, 2.4), (0.25, 2.4), (0.36, 1.75), (0.64, 1.75), (0.75, 2.4), (1, 2.4)], 14)
     # a painted guard over the wheel
+    crown = [(-2.0, 17.2), (-0.6, 18.85), (1.4, 19.2), (3.2, 18.35), (4.4, 16.6)]
+    norm = [(P(x, z) - c).normalized() for x, z in crown]
     rings = []
-    for x, z in ((-2.0, 17.3), (-0.6, 19.0), (1.4, 19.35), (3.2, 18.5), (4.4, 16.7)):
-        p = P(x, z)
-        n = (p - c).normalized()
-        rings.append([p + YY * y + n * h for y, h in ((-1.6, -0.55), (-1.6, 0), (-1.0, 0.35), (1.0, 0.35), (1.6, 0), (1.6, -0.55))])
+    for (x, z), n in zip(crown, norm):
+        rings.append([P(x, z) + YY * y + n * h for y, h in ((-1.6, -0.55), (-1.6, 0), (-1.0, 0.35), (1.0, 0.35), (1.6, 0), (1.6, -0.55))])
     k.loft("Primary", I4, rings)
-    for x, z in ((-0.3, 19.4), (2.3, 19.25)):
-        hexb(q, (x, 0, z), (0, 0, 1), 0.42)
+    top = [P(x, z) + n * 0.35 for (x, z), n in zip(crown, norm)]
 
+    def on(i, t):
+        """A point on the flat of the guard between two of its bends, and the way out from there."""
+        d = (top[i + 1] - top[i]).normalized()
+        m = Vector((-d.z, 0, d.x))
+        return top[i].lerp(top[i + 1], t), m if m.dot(norm[i]) > 0 else -m
+
+    # outer slope: a louvred steel plate off another machine
+    a, m = on(3, 0.02)
+    b, _ = on(3, 0.98)
+    bar(k, "Ivory", a + m * 0.05, b + m * 0.05, 1.25, 0.2)
+    for t in (0.22, 0.5, 0.78):
+        bar(k, "Hardware", a.lerp(b, t - 0.075) + m * 0.27, a.lerp(b, t + 0.075) + m * 0.27, 0.95, 0.12)
+    for t in (0.1, 0.9):
+        for y in (-0.95, 0.95):
+            hexb(q, a.lerp(b, t) + m * 0.22 + YY * y * 1.08, m, 0.26)
+    # the flat before it: a welded seam
+    a, m = on(2, 0.55)
+    bar(k, "Hardware", a - (top[3] - top[2]).normalized() * 0.16 + m * 0.02, a + (top[3] - top[2]).normalized() * 0.16 + m * 0.02, 1.15, 0.14)
+    # the side toward the mech: a bolted patch
+    a, m = on(0, 0.12)
+    b, _ = on(0, 0.92)
+    bar(k, "Secondary", a + m * 0.04, b + m * 0.04, 1.15, 0.18)
+    for t in (0.18, 0.82):
+        for y in (-0.7, 0.7):
+            hexb(q, a.lerp(b, t) + m * 0.2 + YY * y, m, 0.28)
+    # a strap over the crest
+    pts = [P(*crown[2]) + YY * y + norm[2] * h for y, h in ((-1.75, -0.45), (-1.72, 0.05), (-1.05, 0.47), (1.05, 0.47), (1.72, 0.05), (1.75, -0.45))]
+    k.bent("Gold", pts, [0.8] * len(pts), 0.24, Vector((norm[2].z, 0, -norm[2].x)), 0.04)
+    hexb(q, P(*crown[2]) + norm[2] * 0.56, norm[2], 0.24)
 
 def shin(q, k):
     joint(k, q, KNEE_, 3.5, 2.3, "Accent", 4)

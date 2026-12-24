@@ -10,6 +10,7 @@ from parts.StreetMortar import FLOOR, HOLE, MESHES, M, PAINTS, Rig, S, ev
 GRADE = "Street"
 PLAIN = 9000
 DZ = 6.35  # how far behind the pipe the drum's axle is
+FRONT_EAR, BACK_EAR = 215, 180  # the angles of the left legs' ears on the collar; the right ones mirror them
 
 
 def strut(g, low, top, r=0.6):
@@ -41,11 +42,24 @@ def build():
         shroud = [(-14.6, 2.85), (-14.1, 3.1), (-9.0, 3.1), (-8.5, 2.85)]
         tube(p, "Primary", [(-14.6, 2.4)] + shroud + [(-8.5, 2.4)], 16)
         for mid in (270, 180, 0):
-            twin(p, shroud, mid, 0.0, y0=-14.1, y1=-9.0, w=12)
-        for y in (-13.0, -10.4):
-            for d in (232, 308, 45, 135):
+            twin(p, shroud, mid, 0.0, y0=-14.1, y1=-10.4, w=12)
+        for y in (-13.0, -10.8):
+            for d in (232, 308):
                 g.bolt(ev(d) * 3.06 + V(0, y, 0), ev(d), 0.3)
-        g.vband(-8.1, 2.8, at=215)
+        # a louvred cover on each side of the back, toward the drum
+        for d in (45, 135):
+            out = ev(d)
+            g.vent(frame(out * 2.92 + V(0, -12.3, 0), V(out.z, 0, -out.x), (0, 1, 0)), 2.3, 3.0, 2, "Primary")
+        # ---------------- the leg collar below the fins: a black band with a steel ear and a bolt for each leg
+        g.ring("Hardware", -10.15, -8.75, 2.85, 3.45, c=0.2, sides=16)
+        for d in (FRONT_EAR, 540 - FRONT_EAR, BACK_EAR, 180 - BACK_EAR):
+            out = ev(d)
+            f = frame(out * 3.2 + V(0, -9.45, 0), out, (0, 1, 0))
+            n = f.to_3x3() @ V(0, 0, 1)
+            g.slab("Gold", f @ Matrix.Translation((0, 0, -0.4)), [(0, -0.75), (1.0, -0.65), (1.45, -0.25), (1.45, 0.25), (1.0, 0.65), (0, 0.75)], 0.8)
+            # the leg's bolt goes through its head and shows on both sides
+            at = out * 4.35 + V(0, -9.45, 0)
+            g.rod("Detail", at - n * 1.12, at + n * 1.12, [(0, 0.34), (0.12, 0.46), (0.88, 0.46), (1, 0.34)], 6)
         for y in (-6.3, -4.75, -3.2):
             g.ring("Ivory", y - 0.45, y + 0.45, 2.4, 3.42, c=0.22, sides=16)
         g.vband(-2.2, 2.85, at=145)
@@ -93,9 +107,9 @@ def build():
                 g.bolt((x, y - 0.35, 3.2), (0, -1, 0), 0.3)
 
     # ---------------- four polished legs
-    for s in (1, -1):
-        strut(g, (s * 5.6, 5.0, FLOOR), S(6.4, s * 2.9, -0.6))
-        strut(g, (s * 5.7, -3.6, FLOOR), S(10.0, s * 2.9, -0.4))
+    for s, front, back in ((1, 540 - FRONT_EAR, 180 - BACK_EAR), (-1, FRONT_EAR, BACK_EAR)):
+        for low, d in (((s * 5.6, 5.0, FLOOR), front), ((s * 5.7, -3.6, FLOOR), back)):
+            strut(g, low, S(9.45, ev(d).x * 4.35, ev(d).z * 4.35))
     with p.placed(M):
         for y in (-10.0, -6.4):
             for s in (1, -1):

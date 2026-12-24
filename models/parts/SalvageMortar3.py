@@ -137,7 +137,7 @@ def build():
             beam(g, s, 6.4, 0.45, ch, (5.25 + k, -6.8), (4.4 + k, -0.8), 0.5)
             for y, z in ((5.19 + k, -6.4), (4.47 + k, -1.3)):
                 g.bolt((s * 6.85, y, z), (s, 0, 0), 0.27)
-        g.block("Hardware", face((s * 6.4, 5.25, -6.95), (0, s, 0), (0, 0, 1), (s, 0, 0)), 1.6, 0.8, 0.65, 0.2)
+        g.block("Hardware", face((s * 6.3, 5.25, -6.95), (0, s, 0), (0, 0, 1), (s, 0, 0)), 1.6, 0.8, 0.75, 0.2)
     for y, z in ((5.4, -5.6), (-5.9, -4.6)):
         g.rod("Ivory", (-5.8, y, z), (5.8, y, z), [(0, 0.42), (1, 0.42)], 8)
         for x in (-3.5, -1.2, 1.2, 3.5):
@@ -161,7 +161,4 @@ def build():
     looks = (("Secondary", "Primary", "Accent"), ("Primary", "Secondary", "Hardware"), ("Secondary", "Accent", "Primary"), ("Accent", "Primary", "Secondary"))
     for x, high, look in zip((-3.7, -1.25, 1.25, 3.7), (6.7, 7.2, 6.5, 7.0), looks):
         g.bomb((x, -5.75, FLOOR + 0.5), (x, -5.9, FLOOR + high), 1.12, *look)
-    with p.placed(M):
-        for x in (-3.5, 3.5):
-            g.scratch(frame((x, -10.9, 1.7), (1, 0, 0), (0, 1, 0)), 3, 0.8, 3.4, 11 + int(x), "Ivory", 0.05)
     return g.b

@@ -44,12 +44,16 @@ def thigh(q, k):
         side_plate(k, "Ivory", [(15.0, 2.5), (18.0, 1.3), (18.4, 2.6), (15.8, 3.8)], s * 2.8, s * 3.25, 0.12)
         for t, h in ((15.8, 2.9), (17.6, 2.2)):
             hexb(q, arch(t, h, s * 3.25), (0, s, 0), 0.34)
-        for t in (8.0, 14.6):
-            side_plate(k, "Hardware", [(t - 0.5, -1.15), (t + 0.5, -1.15), (t + 0.5, 1.55), (t - 0.5, 1.55)], s * 2.9, s * 3.4, 0.1)
+        for t, top in ((8.0, 1.15), (14.6, 1.55)):
+            side_plate(k, "Hardware", [(t - 0.5, -1.15), (t + 0.5, -1.15), (t + 0.5, top), (t - 0.5, top)], s * 2.9, s * 3.4, 0.1)
             hexb(q, arch(t, 0.2, s * 3.4), (0, s, 0), 0.38)
-        # the boom ram, from the hip up to the hump
-        piston(k, arch(2.0, -0.1, s * 3.75), arch(11.4, 3.5, s * 3.75), 0.62, "Primary")
-        for t, h in ((2.0, -0.1), (11.4, 3.5)):
+        for t, h in ((6.95, 5.0), (6.95, 6.2), (11.55, 4.55), (11.55, 5.65)):
+            hexb(q, arch(t, h, s * 3.3), (0, s, 0), 0.28)
+        # the boom ram, from the hip up to a bracket that hangs off the upper arm under the number
+        side_plate(k, "Ivory", [(10.3, 4.0), (12.5, 3.75), (12.2, 2.2), (11.2, 1.7), (10.3, 2.2)], s * 2.85, s * 3.4, 0.14)
+        hexb(q, arch(12.0, 3.35, s * 3.4), (0, s, 0), 0.3)
+        piston(k, arch(2.0, -0.1, s * 3.75), arch(11.2, 2.6, s * 3.75), 0.62, "Primary")
+        for t, h in ((2.0, -0.1), (11.2, 2.6)):
             cyl(k, "Hardware", arch(t, h, s * 2.8), arch(t, h, s * 3.4), 0.75, 8)
         # in the slot: two oil pipes with clips
         for h in (1.95, 2.85):
@@ -64,10 +68,12 @@ def thigh(q, k):
     for t in (2.6, 16.0):
         bar(k, "Ivory", arch(t, -0.4), arch(t, -2.9), 2.1, 0.55)
     # pins through both arms
-    for t, h, r in ((10.6, 5.3, 0.7), (19.2, 0.8, 0.95), (3.0, 1.6, 0.8)):
+    for t, h, r in ((19.2, 0.8, 0.95), (3.0, 1.6, 0.8)):
         cyl(k, "Ivory", arch(t, h, -3.3), arch(t, h, 3.3), r, 8)
         for s in (-1, 1):
             hexb(q, arch(t, h, s * 3.3), (0, s, 0), r * 0.6)
+    # the middle pin stays inside the two arms, behind the number plates
+    cyl(k, "Ivory", arch(10.6, 5.3, -2.7), arch(10.6, 5.3, 2.7), 0.7, 8)
     # crab plates over the top, each over the next, with a filler cap and a grab rail
     deck(q, k, "Secondary", [(1.0, 2.3), (4.0, 5.7), (7.2, 7.4)], 2.2)
     deck(q, k, "Primary", [(6.8, 7.55), (10.6, 7.05), (13.0, 5.95)], 2.35)
@@ -122,7 +128,8 @@ def shin(q, k):
     joint(k, q, KNEE_, 3.5, 2.35, "Primary", 4)
     # the rocker over the knee: two steel links, and a painted guard in steps
     for s in (-1, 1):
-        plate(k, "Ivory", [(-1.6, 14.0), (-1.2, 16.8), (0.4, 17.6), (3.6, 16.4), (3.4, 13.6)], s * 1.3, s * 1.95, 0.14)
+        hollow = [(KNEE_.x + 2.55 * math.cos(math.radians(a)), KNEE_.z + 2.55 * math.sin(math.radians(a))) for a in (35, 57, 79, 101, 123, 145)]
+        plate(k, "Ivory", hollow + [(-1.5, 15.4), (-1.2, 16.8), (0.4, 17.6), (3.6, 16.4)], s * 1.3, s * 1.95, 0.14)
         for x, z in ((-0.4, 16.4), (2.6, 15.8)):
             cyl(k, "Hardware", P(x, z, s * 1.8), P(x, z, s * 2.4), 0.65, 8)
             hexb(q, (x, s * 2.4, z), (0, s, 0), 0.4)
@@ -218,12 +225,12 @@ def foot(q, k):
         bar(k, "Accent", spine(t, -1.75), spine(t + 0.09, -1.72), 1.3, 0.3)
     for s in (-1, 1):
         # a bucket cheek on each side, with a short side tooth under it
-        pts = [spine(t, h) for t, h in ((0.1, -1.3), (0.08, 1.2), (0.3, 1.45), (0.5, 0.4), (0.4, -1.2))]
+        pts = [spine(t, h) for t, h in ((0.1, -1.3), (0.08, 1.2), (0.3, 1.45), (0.47, 0.6), (0.47, -0.5), (0.4, -1.2))]
         plate(k, "Secondary", [xz(p) for p in pts], s * 1.6, s * 2.45, 0.2)
         for t, h in ((0.16, -0.6), (0.16, 0.6), (0.36, 0.3)):
             p = spine(t, h)
             hexb(q, (p.x, s * 2.45, p.z), (0, s, 0), 0.38)
-        pts = [spine(t, h) for t, h in ((0.36, -0.9), (0.4, 0.4), (0.68, -0.2))]
+        pts = [spine(t, h) for t, h in ((0.36, -0.9), (0.4, 0.4), (0.51, 0.35), (0.51, -0.75))]
         plate(k, "Ivory", [xz(p) for p in pts], s * 1.75, s * 2.3, 0.1)
         p = spine(0.24, -0.1)
         cyl(k, "Hardware", p + YY * s * 2.35, p + YY * s * 2.85, 0.7, 8)

@@ -20,10 +20,10 @@ def build():
     with p.placed(M):
         # ---------------- the pipe: cobalt breech, polished middle that turns gold and violet, a cobalt bell
         g.ring("Hardware", -14.0, -2.6, 2.0, 2.45, c=0.02, sides=14)
-        g.rod("Hardware", (0, -14.9, 0), (0, -13.7, 0), [(0, 1.8), (0.4, 2.9), (1, 3.0)], 14)
+        g.rod("Hardware", (0, -14.9, 0), (0, -13.78, 0), [(0, 1.8), (0.4, 2.7), (1, 2.75)], 14)
         low = [(-13.8, 3.0), (-13.3, 3.3), (-10.4, 3.3), (-9.9, 3.0)]
         tube(p, "Primary", [(-13.8, 2.4)] + low + [(-9.9, 2.4)], 16)
-        for mid in (270, 180, 0):
+        for mid in (270, 180, 0, 90):
             twin(p, low, mid, 0.0, y0=-13.3, y1=-10.4, w=13)
         g.vband(-9.5, 2.9, at=210)
         g.ring("Detail", -9.1, -3.9, 2.4, 2.9, c=0.1, sides=14)
@@ -41,8 +41,8 @@ def build():
             g.bolt(ev(d) * 3.2 + V(0, 0.02, 0), (0, 1, 0), 0.25)
         g.ring("Hardware", -6.4, -0.15, BORE - 0.16, BORE + 0.06, c=0.02, sides=18)
         g.rod("Hardware", (0, -6.8, 0), (0, -6.2, 0), [(0, BORE + 0.02), (1, BORE + 0.02)], 18)
-        for y in (-11.9,):
-            for d in (232, 308):
+        for y, angles in ((-12.6, (232, 308, 50, 130)), (-11.1, (232, 308))):
+            for d in angles:
                 g.bolt(ev(d) * 3.27 + V(0, y, 0), ev(d), 0.3)
 
     # ---------------- the two tall coil-overs and the chrome cross tube they push against
@@ -50,7 +50,7 @@ def build():
     for s in (1, -1):
         foot = V(s * 5.6, 0.3, FLOOR + 0.9)
         eye = V(s * 5.3, high.y, high.z)
-        g.coilover(foot, eye, 1.35, turns=6, sides=5, per=7)
+        g.coilover(foot, eye, 1.35, turns=6, sides=5, per=6)
         g.block("Hardware", frame((s * 5.6, 0.3, FLOOR - 0.1), (0, 1, 0), (-1, 0, 0)), 3.4, 2.4, 1.0)
         for y in (-0.9, 1.5):
             g.bolt((s * 6.2, y, FLOOR + 0.9), (0, 0, 1), 0.34)
@@ -60,7 +60,7 @@ def build():
         g.rod("Hardware", (s * 2.6, high.y, high.z), (s * 3.9, high.y, high.z), [(0, 1.35), (1, 1.35)], 12)
         g.rod("Gold", (s * 3.9, high.y, high.z), (s * 4.35, high.y, high.z), [(0, 1.05), (1, 1.05)], 10)
     with p.placed(M):
-        g.ring("Hardware", -5.3, -3.9, 2.85, 3.25, c=0.1)
+        g.ring("Hardware", -5.4, -4.35, 2.85, 3.3, c=0.1)  # clear of the V-band above it
 
     # ---------------- the cobalt wedge the breech sits on: drilled, striped, vented at the back
     side = [(-6.6, FLOOR - 0.1), (2.0, FLOOR - 0.1), (0.6, -6.2), (-3.0, -4.6), (-5.6, -6.0)]
@@ -72,7 +72,7 @@ def build():
         g.block("Gold", frame((s * 3.6, -2.2, FLOOR - 0.1), (0, 1, 0), (-1, 0, 0)), 9.2, 1.0, 0.45)
         for y in (-6.0, 1.6):
             g.bolt((s * 3.6, y, FLOOR + 0.35), (0, 0, 1), 0.32)
-    g.vent(frame((0, -6.05, -7.2), (-1, 0, 0), (0, 0.47, 0.88)), 5.4, 2.4, 2, "Primary")
+    g.vent(frame((0, -6.1, -7.3), (1, 0, 0), (0, 0.359, 0.933)), 5.2, 2.3, 2, "Primary")
 
     slope = frame((0, -4.3, -5.3), (1, 0, 0), (0, 0.88, 0.47))
     g.stripe(slope, 0, 0, -1.3, 1.3, 0.0, 0.6, 0.4)
