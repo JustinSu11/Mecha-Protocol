@@ -19,9 +19,10 @@ export type Sky = {
 
 -- The same for every sky, because the hangar's light builds on them. In stops: 1 doubles the light.
 Skies.EXPOSURE = 0.5
--- How much the light of the sky itself fills the shade and shows on metal, from 0 to 1.
+-- How much the light of the sky itself fills the shade and shows on metal, from 0 to 1. More of it on metal, or bluer air,
+-- makes black paint look navy.
 Skies.DIFFUSE = 0.6
-Skies.SPECULAR = 0.8
+Skies.SPECULAR = 0.4
 
 Skies.list = {
 	Clear = {
@@ -32,29 +33,29 @@ Skies.list = {
 		wind = Vector3.new(4, 0, 1),
 		clouds = { cover = 0.3, density = 0.3, color = Color3.fromRGB(255, 255, 255) },
 		air = {
-			density = 0.2,
+			density = 0.16,
 			haze = 0.5,
 			glare = 0,
-			color = Color3.fromRGB(198, 212, 246),
-			decay = Color3.fromRGB(134, 160, 232),
+			color = Color3.fromRGB(242, 228, 210),
+			decay = Color3.fromRGB(200, 184, 170),
 		},
-		grade = { contrast = 0.05, saturation = 0.18, tint = Color3.fromRGB(255, 250, 248) },
+		grade = { contrast = -0.05, saturation = 0.16, tint = Color3.fromRGB(255, 250, 248) },
 	},
 	Cloudy = {
 		clock = 11,
 		sun = 3.3,
-		ambient = Color3.fromRGB(186, 182, 178),
-		outdoors = Color3.fromRGB(206, 202, 200),
+		ambient = Color3.fromRGB(235, 220, 205),
+		outdoors = Color3.fromRGB(250, 236, 222),
 		wind = Vector3.new(21, 0, 5),
 		clouds = { cover = 0.62, density = 0.45, color = Color3.fromRGB(246, 246, 250) },
 		air = {
-			density = 0.2,
+			density = 0.16,
 			haze = 0.5,
 			glare = 0,
-			color = Color3.fromRGB(204, 214, 244),
-			decay = Color3.fromRGB(146, 168, 228),
+			color = Color3.fromRGB(242, 228, 210),
+			decay = Color3.fromRGB(200, 184, 170),
 		},
-		grade = { contrast = 0.05, saturation = 0.16, tint = Color3.fromRGB(255, 251, 250) },
+		grade = { contrast = -0.05, saturation = 0.14, tint = Color3.fromRGB(255, 251, 250) },
 	},
 	GoldenMorning = {
 		clock = 8.8,
