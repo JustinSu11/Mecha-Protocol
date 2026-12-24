@@ -258,19 +258,6 @@ Claude chose these details, so they can change:
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
-#### Players from all servers
-
-Justin decided on 2026-12-24 that a FIGHT button queues players, in place of getting ready, and that every match gets its own server, filled from all hangar servers. **It isn't switched on yet:** the rules and the shared queue are in the code, and nothing uses them.
-
-The rest is Claude's choice:
-
-- Each level and bracket has its own queue. A squad is queued, matched and moved as one.
-- Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise once its oldest squad has waited 20 seconds. Bots fill the empty places.
-- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
-- One hangar server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
-- A squad can leave the queue until it has a match.
-- A match's server must not wait for everyone it was told about, because a squad may never arrive.
-
 ### The arena closes in
 
 Justin approved this on 2026-12-24: "In the last two minutes the safe ground shrinks, so the last squads meet". The model is [Fortnite's storm](https://www.hotspawn.com/fortnite/guide/fortnite-storm-mechanics): players first see where it will end, then it moves. The numbers and details here are Claude's choices, to tune in playtests.
