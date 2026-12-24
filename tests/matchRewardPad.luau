@@ -231,13 +231,19 @@ local function load(path: string): any
 			UDim = roblox.UDim,
 			Color3 = roblox.Color3,
 			TweenInfo = { new = function() end },
+			workspace = {
+				WaitForChild = function()
+					return { FindFirstChild = function() end }
+				end,
+			},
+			task = { wait = coroutine.yield },
 		},
 	})()
 end
 local Pad = load("src/client/Pad.luau")
 modules.Pad = Pad
 Pad.start()
-load("src/client/MatchRewardPopup.luau").start()
+coroutine.wrap(load("src/client/MatchRewardPopup.luau").start)()
 
 local function step()
 	heartbeat.fire(1 / 60)

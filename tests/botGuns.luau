@@ -60,18 +60,19 @@ local siblings: { [string]: any } = {
 		end,
 	},
 	Remotes = { Fire = { show = function() end } },
+	-- No circle closes here.
+	ArenaStorm = {
+		way = function() end,
+		holds = function()
+			return true
+		end,
+	},
 	MechHealth = {
 		hitSince = function()
 			return false
 		end,
 		condition = function()
 			return 1
-		end,
-	},
-	Scavenging = {
-		nearest = function() end,
-		held = function()
-			return 0
 		end,
 	},
 	Weapons = {
@@ -181,7 +182,7 @@ local function fight(ids: { string }, distance: number, speed: number?, inAir: b
 	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(speed or 0, 0, 0)
 	airborne = inAir == true
 	shots = {}
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
 		return { mech, enemy }
 	end)
 	for _ = 1, 60 / THINK do
@@ -239,7 +240,7 @@ local function ambush(height: number): number
 	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
 	airborne = false
 	shots = {}
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
 		return { mech, enemy }
 	end)
 	for _ = 1, 20 / THINK do
@@ -264,7 +265,7 @@ do
 	local mech = newMech({ "JunkCannon" }, Vector3.zero)
 	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
 	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
 		return { mech, enemy }
 	end)
 	local function wait(seconds: number)

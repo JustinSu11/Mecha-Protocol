@@ -5,7 +5,6 @@ local BlackMarket = require("../src/shared/BlackMarket")
 local BuildRules = require("../src/shared/BuildRules")
 local Crates = require("../src/shared/Crates")
 local Grades = require("../src/shared/Grades")
-local Levels = require("../src/shared/Levels")
 local MechLayout = require("../src/shared/MechLayout")
 local OldParts = require("../src/shared/OldParts")
 local Parts = require("../src/shared/Parts")
@@ -33,9 +32,6 @@ for id, crate in Crates.list do
 			end
 		end
 	end
-end
-for level = 2, Levels.HIGHEST do
-	assert(not isGone(assert(Levels.reward(level)).id), `Level {level}`)
 end
 for _ = 1, 100 do
 	for _, offer in BlackMarket.stock(math.random) do

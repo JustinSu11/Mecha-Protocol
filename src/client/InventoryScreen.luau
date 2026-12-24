@@ -15,6 +15,7 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local StatBars = require(Shared:WaitForChild("StatBars"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
+local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -121,7 +122,7 @@ function InventoryScreen.start()
 		titles.Position = UDim2.new(1, -titlesAt, 0.5, -1)
 		local countAt = titlesAt + TITLES_WIDTH + HEAD_GAP
 		partCount.Position = UDim2.new(1, -countAt, 0, 0)
-		local name = TextPx.capitals("YOUR MECHS", Ui.pick(NAME_TEXT, PHONE_NAME_TEXT)) + HEAD_GAP
+		local name = TextPx.capitals("YOUR PARTS", Ui.pick(NAME_TEXT, PHONE_NAME_TEXT)) + HEAD_GAP
 		local tabs = Ui.wholeTabs(TABS)
 		local hasCount = width - left - countAt >= name + tabs + COUNT_WIDTH
 		local beside = width - left - if hasCount then countAt + COUNT_WIDTH else titlesAt + TITLES_WIDTH
@@ -553,8 +554,10 @@ function InventoryScreen.start()
 		return count
 	end
 
-	local drawCards = CardPictures.create(shelf, function(id)
+	local drawPictures = CardPictures.create(shelf, function(id)
 		cards[id].draw()
+	end, function(id)
+		return cards[id].isWaiting()
 	end, function()
 		-- A hidden page doesn't build its 3D windows.
 		if not latest or tab ~= "Parts" or not menu.isShown() then
@@ -563,8 +566,37 @@ function InventoryScreen.start()
 		return latest.columns, latest.card.h + latest.gap
 	end)
 
-	local function refreshList()
-		local ids = Inventory.stock(owned, kind)
+	-- The parts in the list, in its order.
+	local ids: { string } = {}
+	local refreshList: () -> ()
+	-- Returns whether the card had to be made.
+	local function showCard(id: string, at: number): boolean
+		local old = cards[id]
+		local card = old or PartCard.create(shelf, id)
+		if not old then
+			card.resize(latest ~= nil and latest.small)
+			card.button.Activated:Connect(function()
+				-- Tapping it again puts it away, where the panel covers the cards.
+				picked = if picked == id and latest and latest.upright then nil else id
+				message = ""
+				refreshList()
+			end)
+			cards[id] = card
+		end
+		card.button.LayoutOrder = at
+		card.button.Visible = true
+		card.setCount(UiText.number(owned[id]))
+		card.pick(id == picked)
+		return old == nil
+	end
+	local fillCards = CardFill.create(showCard, function()
+		return menu.isShown() and tab == "Parts"
+	end, function(count: number)
+		drawPictures(table.move(ids, 1, count, 1, {}))
+	end)
+
+	refreshList = function()
+		ids = Inventory.stock(owned, kind)
 		if picked and not table.find(ids, picked) then
 			picked = nil
 		end
@@ -590,29 +622,18 @@ function InventoryScreen.start()
 		local listed: { [string]: boolean } = {}
 		for at, id in ids do
 			listed[id] = true
+			-- Those that are there already keep to the order while the rest come.
 			local card = cards[id]
-			if not card then
-				card = PartCard.create(shelf, id)
-				card.resize(latest ~= nil and latest.small)
-				card.button.Activated:Connect(function()
-					-- Tapping it again puts it away, where the panel covers the cards.
-					picked = if picked == id and latest and latest.upright then nil else id
-					message = ""
-					refreshList()
-				end)
-				cards[id] = card
+			if card then
+				card.button.LayoutOrder = at
 			end
-			card.button.LayoutOrder = at
-			card.button.Visible = true
-			card.setCount(UiText.number(owned[id]))
-			card.pick(id == pick)
 		end
 		for id, card in cards do
 			if not listed[id] then
 				card.button.Visible = false
 			end
 		end
-		drawCards(ids)
+		fillCards(ids)
 	end
 
 	local function refresh()
@@ -623,7 +644,7 @@ function InventoryScreen.start()
 		partCount.Text = if tab == "Mechs"
 			then `{saved} {if saved == 1 then "mech" else "mechs"}`
 			else `{UiText.number(countParts())} parts`
-		menu.window.title.Text = if tab == "Mechs" then "Your mechs" else "Your parts"
+		menu.window.title.Text = "Your parts"
 		list.Visible = tab == "Parts"
 		panel.Visible = tab == "Fuse"
 		mechs.frame.Visible = tab == "Mechs"

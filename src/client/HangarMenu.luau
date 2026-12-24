@@ -1,6 +1,6 @@
 --!strict
 -- The windows of the hangar: a button at the left edge for each, and one window open at a time. On a phone the buttons
--- fold into one hamburger button.
+-- fold into one hamburger button, and only the shop keeps its own.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -138,16 +138,10 @@ function HangarMenu.close()
 	end
 end
 
--- The HUD says here whether the results are still on the screen. It takes them off a moment after the phase has ended.
-local resultsUp = false
-function HangarMenu.setResults(isUp: boolean)
-	resultsUp = isUp
-end
-
--- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile.
+-- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile. ResultsBand says so on
+-- this device, because a player can close them early or keep the scores open a little longer.
 function HangarMenu.showsResults(): boolean
-	local state = ReplicatedStorage:FindFirstChild("MatchState")
-	return resultsUp or (state ~= nil and state:GetAttribute("Phase") == "End")
+	return Players.LocalPlayer:GetAttribute("ResultsUp") == true
 end
 
 -- Whether one of the windows is open.
@@ -171,6 +165,7 @@ local SHORT_NAMES: { [string]: string } = {
 	CLAN = "Clan",
 	STATS = "Stats",
 	LEADERBOARD = "Leaderboard",
+	SETTINGS = "Settings",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
 -- The icon on a button, and where the name starts with one and without one, in pixels.
@@ -181,6 +176,48 @@ local NUDGE = 6
 -- How tall a button of the column is here.
 function HangarMenu.tall(): number
 	return ShopUi.tall(EdgeColumn.BUTTON)
+end
+
+-- The gear's ring and its eight teeth, in pixels, for the Settings button until its picture is uploaded.
+local RING, RING_LINE, TOOTH_WIDE, TOOTH_LONG, TOOTH_AT = 11, 3, 4, 6, 9
+
+local function gearStandIn(button: TextButton): Frame
+	local icon = Instance.new("Frame")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	local pieces: { Frame } = {}
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(RING, RING)
+	ring.BackgroundTransparency = 1
+	ShopUi.corner(ring, 999)
+	local line = ShopUi.stroke(ring, button.TextColor3, RING_LINE)
+	ring.Parent = icon
+	for at = 1, 8 do
+		local angle = (at - 1) * 45
+		local tooth = Instance.new("Frame")
+		tooth.AnchorPoint = Vector2.new(0.5, 0.5)
+		tooth.Position = UDim2.new(
+			0.5,
+			math.round(math.sin(math.rad(angle)) * TOOTH_AT),
+			0.5,
+			-math.round(math.cos(math.rad(angle)) * TOOTH_AT)
+		)
+		tooth.Size = UDim2.fromOffset(TOOTH_WIDE, TOOTH_LONG)
+		tooth.Rotation = angle
+		tooth.BorderSizePixel = 0
+		tooth.Parent = icon
+		table.insert(pieces, tooth)
+	end
+	for _, piece in pieces do
+		piece.BackgroundColor3 = button.TextColor3
+	end
+	-- The flip turns the teeth dark by itself, but not a line.
+	button:GetAttributeChangedSignal(HoverFlip.FLIPPED):Connect(function()
+		line.Color = if button:GetAttribute(HoverFlip.FLIPPED) == true then HoverFlip.INK else button.TextColor3
+	end)
+	return icon
 end
 
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
@@ -209,15 +246,22 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 		else ShopUi.colors.bone
 	button.TextColor3 = color
 	local image = UiImages.icon(text)
+	local isDrawn = image == nil and text == "SETTINGS"
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, if image then NAME_LEFT else PLAIN_LEFT)
+	padding.PaddingLeft = UDim.new(0, if image or isDrawn then NAME_LEFT else PLAIN_LEFT)
 	padding.Parent = button
-	if image then
-		local icon = Instance.new("ImageLabel")
-		icon.Name = "Icon"
-		icon.BackgroundTransparency = 1
-		icon.Image = image
-		icon.ImageColor3 = color
+	if image or isDrawn then
+		local icon: GuiObject
+		if image then
+			local picture = Instance.new("ImageLabel")
+			picture.Name = "Icon"
+			picture.BackgroundTransparency = 1
+			picture.Image = image
+			picture.ImageColor3 = color
+			icon = picture
+		else
+			icon = gearStandIn(button)
+		end
 		icon.AnchorPoint = Vector2.new(0, 0.5)
 		icon.Position = UDim2.new(0, ICON_LEFT - NAME_LEFT, 0.5, 0)
 		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
@@ -302,6 +346,24 @@ local function hasNews(shown: { Edge }): boolean
 	return false
 end
 
+-- Shows the name of a button beside its icon, or the icon alone in the middle of a square.
+local function nameButton(button: TextButton, isNamed: boolean)
+	button.TextTransparency = if isNamed then 0 else 1
+	local icon = button:FindFirstChild("Icon")
+	if icon and icon:IsA("GuiObject") then
+		local left = if isNamed then ICON_LEFT else (EdgeColumn.HEIGHT - ICON_SIZE) / 2
+		icon.Position = UDim2.new(0, left - NAME_LEFT, 0.5, 0)
+	end
+end
+
+-- Puts the shop's own button in its place on a phone.
+local function placeShop(button: TextButton, screen: Vector2, piloting: boolean)
+	local x, y, width = EdgeColumn.shop(screen.X, screen.Y, piloting)
+	button.Position = UDim2.fromOffset(x, y)
+	button.Size = UDim2.fromOffset(width, EdgeColumn.HEIGHT)
+	nameButton(button, width > EdgeColumn.HEIGHT)
+end
+
 -- Shows and places every button that folds.
 local function arrange()
 	local made = fold
@@ -310,29 +372,35 @@ local function arrange()
 	end
 	local screen = TvScale.size(made.gui)
 	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y, HangarMenu.tall()), isPiloting()
+	-- The shop is never one of the folded ones: Justin wants its button in sight on a phone too.
 	local shown: { Edge } = {}
 	for _, edge in edges do
-		if edge.isWanted and not isCovered then
+		if edge.isWanted and not isCovered and edge.button ~= shopButton then
 			table.insert(shown, edge)
 		end
 	end
 	isUnfolded = isUnfolded and isFolded and #shown > 0
 	for _, edge in edges do
-		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded)
-		if not isFolded then
+		local isShop = edge.button == shopButton
+		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded or isShop)
+		if isShop and isFolded then
+			placeShop(edge.button, screen, piloting)
+		elseif not isFolded then
+			if isShop then
+				nameButton(edge.button, true)
+			end
 			edge.place()
 		end
 	end
 	made.burger.Visible = isFolded and #shown > 0
 	-- In a mech the D-pad switches weapons.
 	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
-	local first = EdgeColumn.burger(screen.Y, piloting).y
-	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
+	local burger = EdgeColumn.burger(screen.X, screen.Y, piloting)
+	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, burger.y - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
 	end
-	local burger = EdgeColumn.burger(screen.Y, piloting)
 	made.burger.Position = UDim2.fromOffset(burger.x, burger.y)
 	made.dot.Visible = not isUnfolded and hasNews(shown)
 	-- Three bars, or an X while it is open.
@@ -350,12 +418,12 @@ local function arrange()
 	local half = EdgeColumn.HEIGHT / 2
 	local low, high = Vector2.new(math.huge, math.huge), Vector2.zero
 	for at, edge in shown do
-		local spot = EdgeColumn.folded(at, screen.X, screen.Y, piloting)
+		local x, y, wide = EdgeColumn.folded(at, screen.X, screen.Y, piloting)
 		edge.button.AnchorPoint = Vector2.new(0, 0.5)
-		edge.button.Position = UDim2.fromOffset(spot.x, spot.y)
-		edge.button.Size = UDim2.fromOffset(EdgeColumn.WIDTH, EdgeColumn.HEIGHT)
-		low = low:Min(Vector2.new(spot.x, spot.y - half))
-		high = high:Max(Vector2.new(spot.x + EdgeColumn.WIDTH, spot.y + half))
+		edge.button.Position = UDim2.fromOffset(x, y)
+		edge.button.Size = UDim2.fromOffset(wide, EdgeColumn.HEIGHT)
+		low = low:Min(Vector2.new(x, y - half))
+		high = high:Max(Vector2.new(x + wide, y + half))
 	end
 	made.back.Position = UDim2.fromOffset(low.X - FOLD_PAD, low.Y - FOLD_PAD)
 	made.back.Size = UDim2.fromOffset(high.X - low.X + 2 * FOLD_PAD, high.Y - low.Y + 2 * FOLD_PAD)
@@ -432,7 +500,8 @@ function HangarMenu.cover(isOn: boolean)
 	arrange()
 end
 
--- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
+-- Adds a button that folds away on a phone, unless it is the shop's, in `order` from the first. Call what it returns to
+-- show or hide the button.
 function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()): (isWanted: boolean) -> ()
 	fold = fold or makeFold()
 	local edge: Edge = { button = button, order = order, isWanted = false, place = place }
@@ -670,14 +739,17 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 			local piloting = mech ~= nil and mech:GetAttribute("Piloted") == true
 			-- Nothing covers the fight that a spectator watches.
 			local isWatching = player:GetAttribute("Watching") ~= nil
+			-- Their match is about to start, and takes them to it.
+			local isMustering = player:GetAttribute("Mustering") == true
 			local allowed = mech ~= nil
+				and not isMustering
 				and mech:GetAttribute("InMatch") ~= true
 				and (whilePiloting or not piloting)
 				and not isWatching
 			-- The builder turns prompts off while it is open.
 			local free = allowed and ProximityPromptService.Enabled
 			-- A tucked window waits for the scene in front of it, which also turns prompts off.
-			if not free and tucked ~= frame then
+			if not free and (tucked ~= frame or isMustering) then
 				hide()
 			end
 			-- Also for a new body, which gets a name of its own.
@@ -851,6 +923,8 @@ end
 function HangarMenu.open(name: string, item: string?)
 	local show = openTab[name]
 	if show then
+		-- Another window that is open would keep this one shut.
+		HangarMenu.close()
 		show(item)
 	end
 end

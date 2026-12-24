@@ -15,6 +15,7 @@ UiImages.icons = {
 	CLAN = "125032994008752",
 	LEADERBOARD = "",
 	["LEAVE MECH (X)"] = "98393607494297",
+	SETTINGS = "",
 	-- The slices of the wheel on a pilot nearby, from the wheel-*.png pictures.
 	Invite = "129576666509579",
 	Stats = "82336272741141",
@@ -29,6 +30,28 @@ UiImages.icons = {
 	KindMovement = "",
 	KindStructure = "",
 	KindUtility = "",
+	-- The border of every tenth level, by its grade in Borders.luau, with a dark middle for the number.
+	Border1 = "",
+	Border2 = "",
+	Border3 = "",
+	Border4 = "",
+	Border5 = "",
+	Border6 = "",
+	Border7 = "",
+	Border8 = "",
+	Border9 = "",
+	Border10 = "",
+	Border11 = "",
+	Border12 = "",
+	-- The loading screen's picture of each arena map, by its id in Maps.luau.
+	ArenaMechyard = "",
+	ArenaDryDock = "",
+	ArenaGlacier = "",
+	ArenaCrevasse = "",
+	ArenaFairground = "",
+	ArenaWatchHill = "",
+	ArenaCaldera = "",
+	ArenaSlagWorks = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 } :: { [string]: string }

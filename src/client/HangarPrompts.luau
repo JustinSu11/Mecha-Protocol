@@ -1,14 +1,15 @@
 --!strict
 -- Shows the hangar's prompts, such as CLIMB IN, side by side at the bottom of the screen, as in the design's hangar
 -- frames. Hides them where they are no use: another pilot's rig and build controls, which only their owner can
--- use, and every prompt behind an open window or wheel or while the player watches a fight. PlayerMenu looks after its
--- own.
+-- use, and every prompt behind an open window or wheel, behind the match results or while the player watches a fight.
+-- PlayerMenu looks after its own.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local UserInputService = game:GetService("UserInputService")
 local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
+local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PromptPanel = require(script.Parent:WaitForChild("PromptPanel"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -49,7 +50,7 @@ function HangarPrompts.start()
 	local function isCovered(): boolean
 		-- E switches to the next mech while watching.
 		local isWatching = player:GetAttribute("Watching") ~= nil
-		return isWatching or HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen()
+		return isWatching or HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
 	end
 	local function hide(prompt: ProximityPrompt)
 		if not hidden[prompt] then
@@ -125,8 +126,9 @@ function HangarPrompts.start()
 	end)
 	while true do
 		local room = if TvScale.size(gui).X < NARROW then ABOVE_THUMBS else BOTTOM
-		local card = AfterDeath.room()
-		row.Position = UDim2.new(0.5, 0, 1, -(if card > 0 then math.max(room, card + GAP) else room))
+		-- Above the FIGHT button, or above the card of a destroyed mech.
+		local below = math.max(AfterDeath.room(), FightButton.room())
+		row.Position = UDim2.new(0.5, 0, 1, -(if below > 0 then math.max(room, below + GAP) else room))
 		if isCovered() then
 			for prompt in shown do
 				hide(prompt)

@@ -88,22 +88,18 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	end
 
 	local above = 0
-	-- Below the hangar's tip and any alert above, where the edge column says the right side starts.
+	-- Below the hangar's tip, an upright phone's row of buttons and any alert above, where the edge column says the right
+	-- side starts.
 	local function move()
 		local screen = TvScale.size(gui)
 		local top = EdgeColumn.topRight(screen.X, screen.Y)
-		local lowest = math.max(TipEdge.of(gui), linesReach(card.Size.X.Offset), above)
+		local cards = math.max(TipEdge.of(gui), EdgeColumn.rowEnds(screen.X, screen.Y))
+		local lowest = math.max(cards, linesReach(card.Size.X.Offset), above)
 		card.Position = UDim2.new(1, -EDGE, 0, math.max(top, lowest + GAP))
 	end
 	local function place()
 		local isShort = TvScale.size(gui).Y < SHORT
 		local width, pad = if isShort then 230 else 280, if isShort then 8 else 12
-		local screen = TvScale.size(gui)
-		if not isShort and EdgeColumn.folds(screen.X, screen.Y) then
-			-- On an upright phone it stands as low as the menu button at the left edge, so it ends beside it.
-			local menu = EdgeColumn.burger(screen.Y, false).x + EdgeColumn.HEIGHT
-			width = math.min(width, screen.X - EDGE - GAP - menu)
-		end
 		local fromText, nameText = if isShort then 12 else 13, if isShort then 14 else 16
 		local fromHigh, nameHigh = ShopUi.text(fromText), ShopUi.text(nameText)
 		local barAt = 6 + fromHigh + nameHigh + 4

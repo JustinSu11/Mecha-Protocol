@@ -38,6 +38,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				BestStat = require("../src/shared/BestStat"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				FriendBonus = require("../src/shared/FriendBonus"),
@@ -89,6 +90,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	end
 
 	modules.ArenaLaunch = {
+		isInYard = function()
+			return false
+		end,
 		isAboard = function(airlock, mech)
 			return mech.at == airlock
 		end,
@@ -97,6 +101,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 		isSearching = function()
 			return false
+		end,
+		timeLeft = function()
+			return nil
 		end,
 		-- The ride goes on until the test says the lifts are up.
 		launch = function()
@@ -116,6 +123,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 				table.insert(squads, { airlock = {}, mechs = { mech } })
 			end
 			return squads
+		end,
+		ready = function()
+			return bots
 		end,
 		arrived = function()
 			return bots
@@ -153,6 +163,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			end
 		end,
 	})
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return player.UserId
@@ -168,6 +183,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 	}
 	modules.ArenaRotation = nothing
+	modules.ArenaStorm = nothing
 	modules.Funnels = nothing
 	modules.MechHealth = nothing
 	modules.MoveGuard = nothing
@@ -178,12 +194,10 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	}
 	modules.ClanHall = nothing
 	modules.Showcase = nothing
-	modules.Scavenging = {
-		held = function()
-			return 0
+	modules.RandomItemPolicy = {
+		allows = function()
+			return true
 		end,
-		begin = noop,
-		finish = noop,
 	}
 	modules.ServerBoosts = {
 		apply = function(payout)
@@ -195,7 +209,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			return 0
 		end,
 	}
-	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay" } do
+	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay", "Queue" } do
 		modules[name] = load(name)
 	end
 	local Match = load("Match")

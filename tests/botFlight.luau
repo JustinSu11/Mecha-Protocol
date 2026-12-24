@@ -159,17 +159,18 @@ local siblings: { [string]: any } = {
 		start = none,
 	},
 	Dome = { model = none },
+	-- No closing circle here.
+	ArenaStorm = {
+		way = none,
+		holds = function()
+			return true
+		end,
+	},
 	Remotes = { Fire = {} },
 	MechHealth = {
 		hitSince = none,
 		condition = function()
 			return 1
-		end,
-	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
 		end,
 	},
 	Weapons = { release = none },
@@ -321,7 +322,7 @@ local function fight(height: number, walks: boolean?): any
 	local mech, enemy = newMech(), newMech()
 	enemy.PrimaryPart.Position = Vector3.new(0, stats.height, -100000)
 	roll = height
-	Bots.add(mech, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = math.huge }, function()
 		return { mech, enemy }
 	end, false, walks)
 	return mech

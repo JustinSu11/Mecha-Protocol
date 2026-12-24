@@ -306,6 +306,22 @@ assert(visit(1, 0) == 2300, "Someone who left and came back lost their Scrap")
 assert(visit(2, 1) == 2300, "One failed write on leaving lost the Scrap")
 assert(visit(3, 3) == 2300, "A few failed writes on leaving lost the Scrap")
 
+-- What someone still gets as they leave is in the save that is stored, and an error in it doesn't cost them the rest.
+for id, breaks in { [940] = false, [941] = true } do
+	local from = newServer(`Leaving{id}`)
+	local leaver = from.join(id)
+	pass(5)
+	from.data.beforeLeaving(function(player)
+		from.data.earn(player, 900, 0)
+		assert(not breaks, "broken pay")
+	end)
+	from.data.earn(leaver, 100, 0)
+	from.leave(leaver)
+	pass(20)
+	local save = stored[`player_{id}`].save
+	assert(save.scrap == 1000, `Someone who left with 100 Scrap and 900 more to come has {save.scrap}`)
+end
+
 -- Someone who comes back to the same server while the old visit still tries to save: the new visit has the save, with
 -- what the old one earned.
 local server = newServer("Same")
@@ -606,6 +622,8 @@ assert(back:GetAttribute("EarnedSteps") == nil, "Old steps show again on the nex
 stored.player_79 = copy(stored.player_78)
 stored.player_79.lock = nil
 local older = stored.player_79.save
+-- 5000 XP is level 12, already paid, so the only Rustbox to come is the step's.
+older.level = 12
 older.xp, older.scrap, older.crates.Rustbox, older.feats = 5000, 0, 0, { Kills = 12 }
 for key in older.extras do
 	if string.match(key, "^Step") then
@@ -652,6 +670,21 @@ assert(player:GetAttribute("ForbiddenMark") == nil)
 save.crates.Warden, roll = 10, 0.999
 won = assert(server.data.openCrates(player, "Warden", "Weapon", true))
 assert(string.match(won[37], "^Siege") and save.kingpinDry == 0, `The tenth of ten Wardens was {won[37]}`)
+
+-- The part they work toward shows on the player and ends once they buy it, win it or are given one.
+assert(not server.data.setPartGoal(player, "GodCannon"), "A part Scrap can't buy became a goal")
+assert(not server.data.setPartGoal(player, "Banana") and player:GetAttribute("PartGoal") == nil)
+assert(server.data.setPartGoal(player, "JunkCannon") and player:GetAttribute("PartGoal") == "JunkCannon")
+assert(server.data.setPartGoal(player, "") and player:GetAttribute("PartGoal") == nil and save.goal == nil)
+assert(server.data.setPartGoal(player, "JunkCannon"))
+save.scrap = 320
+assert(server.data.buyPart(player, "JunkCannon"))
+assert(player:GetAttribute("PartGoal") == nil and save.goal == nil, "Buying the part didn't end the goal")
+-- After selling a copy, the next one still ends it.
+assert(server.data.setPartGoal(player, "JunkCannon"))
+assert(server.data.sellPart(player, "JunkCannon") and save.goal == "JunkCannon")
+assert(server.data.give(player, "Part", "JunkCannon", 1))
+assert(save.goal == nil and player:GetAttribute("PartGoal") == nil, "The goal got stuck after a sale")
 
 -- An admin plays one visit as a new player and then has their old save back, complete.
 local Products = require("../src/shared/Products")
@@ -718,7 +751,7 @@ pass(5)
 save = visitor.data.get(player)
 assert(save, "The new player's visit didn't start")
 assert(same(save.owned, StarterKit.owned), "The new player has more than the starter kit")
-assert(#save.builds == 1 and save.scrap == 0 and #save.receipts == 0, "The new player has old things")
+assert(#save.builds == 2 and save.scrap == 0 and #save.receipts == 0, "The new player has old things")
 assert(save.level == 1 and save.xp == 0 and not save.firstFightDone, "The new player isn't at the start")
 assert(visitor.data.isNewcomer(player), "The visit doesn't count as a newcomer")
 assert(same(stored.player_40.save, old) and stored.player_40.lock == nil, "The old save isn't stored and unlocked")
@@ -785,7 +818,7 @@ for _, trouble in { "failed", "lost" } do
 	player = to.join(40)
 	pass(10)
 	assert(to.data.isVisiting(player) == (trouble == "failed"), `After a {trouble} write the visit was wrong`)
-	assert(stored.player_40.save.extras.AdminNewPlayer == nil and #stored.player_40.save.builds == 2)
+	assert(stored.player_40.save.extras.AdminNewPlayer == nil and #stored.player_40.save.builds == 3)
 	to.leave(player)
 	pass(5)
 	assert(stored.player_40.lock == nil and same(stored.player_40.save.builds, old.builds))
@@ -799,8 +832,8 @@ pass(5)
 failures = 1
 assert(not server.data.wipe(player, "wiped") and player.kicked == nil)
 pass(100)
-assert(#server.data.get(player).builds == 2, "A failed wipe took the save away")
-assert(#stored.player_40.save.builds == 2, "A failed wipe was stored later")
+assert(#server.data.get(player).builds == 3, "A failed wipe took the save away")
+assert(#stored.player_40.save.builds == 3, "A failed wipe was stored later")
 assert(server.data.canBuy(player, Products.list[CRATE]), "A failed wipe locked the shop")
 -- A purchase that arrives while the wipe is stored waits for the save they have after it.
 lag = 5
@@ -815,7 +848,7 @@ pass(5)
 player = server.join(40)
 pass(5)
 assert(server.buy(player, CRATE, "during-wipe") == "granted", "The purchase was lost with the wiped save")
-assert(not server.data.isVisiting(player) and #server.data.get(player).builds == 1)
+assert(not server.data.isVisiting(player) and #server.data.get(player).builds == 2)
 server.data.earn(player, 50, 0)
 local scrap = server.data.get(player).scrap
 server.leave(player)
@@ -958,5 +991,21 @@ server.data.store(player)
 assert(notice() == "The game is having trouble saving. It keeps trying.")
 assert(server.data.store(player))
 assert(not notice(), "The line stays after a save worked")
+
+-- A player's settings follow them: what they save is kept, and another server hands it back to their device.
+do
+	local first, second = newServer("Tuned"), newServer("Later")
+	local tuner = first.join(91)
+	pass(5)
+	assert(tuner:GetAttribute("SettingLookSpeed") == 100 and tuner:GetAttribute("SettingFewerFlashes") == 0)
+	first.data.saveSettings(tuner, { LookSpeed = 150, FewerFlashes = 1 })
+	assert(tuner:GetAttribute("SettingLookSpeed") == 150, "The change doesn't show")
+	first.leave(tuner)
+	pass(20)
+	local again = second.join(91)
+	pass(5)
+	assert(again:GetAttribute("SettingLookSpeed") == 150 and again:GetAttribute("SettingFewerFlashes") == 1)
+	assert(again:GetAttribute("SettingGameVolume") == 100, "An untouched one moved")
+end
 
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

@@ -25,6 +25,7 @@ type Entry = { line: Feed.Line, at: number }
 -- What other screens keep at the top, which the list stays clear of. "" means everything in that screen.
 local IN_THE_WAY = {
 	{ screen = "MatchHud", pieces = { "MatchPlate", "SquadScores", "NextMatch" } },
+	{ screen = "CloseWarning", pieces = { "Banner" } },
 	{ screen = "WeaponBar", pieces = { "Kinds" } },
 	{ screen = "Alerts", pieces = { "Alerts" } },
 	{ screen = "Spectator", pieces = { "" } },
@@ -145,7 +146,7 @@ function KillFeed.start()
 		if scores and screen.X >= screen.Y then
 			room = screen.X - scores.right - 2 * place.right
 		end
-		local most = Feed.letters(screen.X, screen.Y, room - 2 * SIDES)
+		local both, most = Feed.letters(screen.X, screen.Y, room - 2 * SIDES)
 		local colors = {
 			plain = Ui.colors.bone:ToHex(),
 			friend = FRIEND,
@@ -157,7 +158,7 @@ function KillFeed.start()
 			label.Visible = entry ~= nil
 			if entry then
 				local faded = Feed.fade(now - entry.at) or 1
-				label.Text = Feed.text(entry.line, most, colors)
+				label.Text = Feed.text(entry.line, both, most, colors)
 				label.TextSize = Ui.text(place.text, place.text)
 				label.Size = UDim2.fromOffset(0, place.tall - BETWEEN)
 				label.TextTransparency = faded

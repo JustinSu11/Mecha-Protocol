@@ -45,6 +45,11 @@ local modules: { [string]: any } = {
 		end,
 	},
 }
+-- The level, the goal and the tip aren't made here.
+for _, name in { "HangarMenu", "HoverFlip", "LevelBadge", "Pad", "PartGoal", "PartPreview", "PartPrices", "Parts" } do
+	modules[name] = {}
+end
+modules.UiText = {}
 local finder = {
 	WaitForChild = function(self, name: string)
 		return if name == "Shared" then self else name

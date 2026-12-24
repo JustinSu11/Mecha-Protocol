@@ -40,6 +40,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			FriendBonus = require("../src/shared/FriendBonus"),
@@ -90,6 +91,9 @@ local function load(name: string): any
 end
 
 modules.ArenaLaunch = {
+	isInYard = function()
+		return false
+	end,
 	isAboard = function(airlock, mech)
 		return mech.at == airlock
 	end,
@@ -99,10 +103,15 @@ modules.ArenaLaunch = {
 	isSearching = function()
 		return false
 	end,
+	timeLeft = function()
+		return nil
+	end,
 	launch = function()
 		launches += 1
 	end,
 }
+-- The closing circle has its own test.
+modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 modules.ArenaRotation = {
 	prepareBreak = function()
 		if published then
@@ -120,6 +129,9 @@ modules.BotSquads = {
 		return {}
 	end,
 	gather = noop,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,
@@ -158,15 +170,13 @@ modules.Dome = {
 		return 1800
 	end,
 }
-modules.Scavenging = {
-	held = function()
-		return 0
-	end,
-	begin = noop,
-	finish = noop,
-}
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
+modules.RandomItemPolicy = {
+	allows = function()
+		return true
+	end,
+}
 modules.ServerBoosts = {
 	apply = function(payout)
 		return payout
@@ -177,7 +187,12 @@ modules.FriendsHere = {
 		return 0
 	end,
 }
+-- What runs before the save of someone who leaves is stored.
+local beforeLeaving: (any) -> () = noop
 modules.PlayerData = {
+	beforeLeaving = function(run)
+		beforeLeaving = run
+	end,
 	get = function()
 		return { xp = 1000, feats = {}, builds = { {} }, selected = 1 }
 	end,
@@ -191,6 +206,7 @@ modules.PlayerData = {
 	useOvertime = function()
 		return 0
 	end,
+	recordBests = function() end,
 	recordFeats = function()
 		return {}
 	end,
@@ -208,6 +224,11 @@ modules.PlayerData = {
 	end,
 	finishFight = function()
 		return {}
+	end,
+}
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
 	end,
 }
 modules.Squads = {
@@ -228,6 +249,7 @@ modules.Squads = {
 modules.BotPlan = load("BotPlan")
 modules.ReadyCheck = load("ReadyCheck")
 modules.Standings = load("Standings")
+modules.Queue = load("Queue")
 modules.MatchClock = load("MatchClock")
 modules.Fights = load("Fights")
 modules.MatchPay = load("MatchPay")
@@ -280,12 +302,6 @@ local function runUntil(phase: string)
 	end
 	error(`The match never reached {phase}, it is stuck in {published:GetAttribute("Phase")}`)
 end
-
--- With nobody ready, the server says that the time left starts nothing, and how long it takes once a squad gets in.
-tick()
-tick()
-assert(published:GetAttribute("Starting") == false, "Nothing starts while nobody is ready")
-assert(published:GetAttribute("WaitIfReady") == 60, "A match with enough squads is at most a minute away")
 
 -- Everyone drives into an airlock of their own and launches.
 local function launch()
@@ -360,6 +376,32 @@ for _, step in { "handOver", "dock" } do
 	runUntil("Break")
 end
 
+-- Someone who drops out in the middle of a fight gets what they earned until then: 100 for 500 damage and 250 for the kill,
+-- as the design doc says, and no win bonus. The moment they lived adds next to nothing. The end of the match doesn't pay
+-- them again.
+broken = {}
+launch()
+beforeLeaving(cal)
+assert(paid[cal] == nil, "Someone who left during the launch was paid")
+fight()
+beforeLeaving(cal)
+beforeLeaving(cal)
+local dropped = paid[cal]
+assert(dropped >= 350 and dropped <= 360, `Someone who dropped out got {dropped} Scrap`)
+cal.Parent, mechs[cal].Parent = nil, nil
+table.remove(players, 3)
+tick()
+Match.command("end")
+runUntil("End")
+assert(paid[cal] == dropped and paid[ada] and paid[bea], `Paid {paid[cal]} after they left`)
+local before = paid[ada]
+beforeLeaving(ada)
+runUntil("Break")
+beforeLeaving(ada)
+assert(paid[ada] == before, `Leaving after the match paid once more: {paid[ada]}`)
+cal.Parent = true
+table.insert(players, cal)
+
 -- What the HUD shows about one player fails. The match goes on.
 broken = { mates = "Ada" }
 launch()
@@ -391,7 +433,7 @@ Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
 
--- Changing the arena takes a few seconds. The results close when their 5 seconds are up, not after it.
+-- Changing the arena takes a few seconds. The results close when their 10 seconds are up, not after it.
 table.clear(duringRebuild)
 launch()
 fight()

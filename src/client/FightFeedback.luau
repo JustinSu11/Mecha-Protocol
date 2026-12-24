@@ -9,9 +9,9 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
-local Repair = require(Shared:WaitForChild("Repair"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -147,7 +147,7 @@ function FightFeedback.start()
 			GameSounds.play("HitMark")
 		end
 		if nowPower < power then
-			flash = math.max(flash, FightFeel.flash(power - nowPower))
+			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(power - nowPower)))
 		end
 		if nowKills > kills then
 			GameSounds.play("Kill")
@@ -196,15 +196,11 @@ function FightFeedback.start()
 		local serverNow = workspace:GetServerTimeNow()
 		local jammed = Ability.left(number(mech, "JammedUntil", 0), serverNow)
 		local missed = Ability.left(number(mech, "SpotReadyAt", 0), serverNow)
-		local own, isGood = Repair.says(
-			mech ~= nil and mech:GetAttribute("Repairing") == true,
-			mech and mech:GetAttribute("RepairStopped"),
-			serverNow - number(mech, "RepairStoppedAt", 0)
-		)
-		status.Visible = spot ~= nil and (jammed > 0 or own ~= nil or squadmate ~= nil or missed > 0)
-		status.TextColor3 = if jammed > 0 or (own and not isGood)
+		local healed = FightFeel.healed(number(mech, "KillHealed", 0), serverNow - number(mech, "KillHealedAt", 0))
+		status.Visible = spot ~= nil and (jammed > 0 or healed ~= nil or squadmate ~= nil or missed > 0)
+		status.TextColor3 = if jammed > 0
 			then Ui.colors.short
-			elseif own or squadmate then Ui.colors.good
+			elseif healed or squadmate then Ui.colors.good
 			else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
@@ -213,17 +209,12 @@ function FightFeedback.start()
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
-				elseif own then own
+				elseif healed then healed
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				elseif squadmate then "Repairing"
 				else `Nobody spotted, {missed} s`
 		end
-		local words = FightFeel.lostGuns(
-			lost,
-			#guns,
-			mech ~= nil and mech:GetAttribute("InMatch") == true,
-			number(mech, "Scrap", 0)
-		)
+		local words = FightFeel.lostGuns(lost, #guns, mech ~= nil and mech:GetAttribute("InMatch") == true)
 		notice.Visible = spot ~= nil and words ~= nil
 		if spot then
 			local above = spot.Y - LOST_ABOVE

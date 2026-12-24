@@ -2,30 +2,10 @@
 -- Pure rules for which module goes where. The server supplies the current Studio inventory.
 local Plan = {}
 
-export type Choice = { module: string, turns: number, x: number, y: number, z: number, scrapWeight: number }
+export type Choice = { module: string, turns: number, x: number, y: number, z: number }
 -- `y` is how high the slot's ground is. A slot without it is level with the middle of the arena.
 export type Place = { x: number, z: number, y: number? }
 export type Layout = { sky: string, slots: { Choice } }
-
--- How many slots hold twice as much Scrap.
-local RICH = 4
-
--- The slots closest to the middle. Two that are just as close go by their number.
-local function middleSlots(places: { Place }): { [number]: boolean }
-	local order: { number } = {}
-	for i in places do
-		order[i] = i
-	end
-	table.sort(order, function(a, b)
-		local one, other = places[a].x ^ 2 + places[a].z ^ 2, places[b].x ^ 2 + places[b].z ^ 2
-		return if one == other then a < b else one < other
-	end)
-	local rich: { [number]: boolean } = {}
-	for at = 1, math.min(RICH, #order) do
-		rich[order[at]] = true
-	end
-	return rich
-end
 
 local function choose(names: { string }, last: string?, uses: { [string]: number }): string
 	local options = {}
@@ -76,7 +56,6 @@ function Plan.nextLayout(
 	assert(#modules >= 2 and #skies >= 2, "The yard needs multiple modules and skies")
 	assert(slotSize > 0 and slotSize < math.huge, "Expected a positive slot width")
 	assert(#places > 0, "The arena has no slots")
-	local rich = middleSlots(places)
 	local slots: { Choice } = {}
 	local used: { [string]: number } = {}
 	for i, place in places do
@@ -99,7 +78,6 @@ function Plan.nextLayout(
 			x = place.x,
 			y = place.y or 0,
 			z = place.z,
-			scrapWeight = if rich[i] then 2 else 1,
 		}
 	end
 	return { sky = choose(skies, lastSky, {}), slots = slots }

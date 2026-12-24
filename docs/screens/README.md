@@ -36,7 +36,6 @@ What the game's own code draws since 2026-12-24, next to the pictures above. Dra
 
 Claude's choices, not Justin's:
 
-- On a phone the hangar's buttons stay folded into one hamburger button, as Justin asked on 2026-12-21. The design shows them open.
 - FIRE and the other touch buttons keep their places, where a thumb already knows them.
 - The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
 - The timers of offers sit on a dark plate, so they can be read on any picture.
@@ -316,6 +315,10 @@ Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Roboc
 ## Fight HUD: knocked over
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
+
+## Fight HUD: a kill repairs
+
+Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../DESIGN.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
 
 ## Fight HUD: who wrecked you
 

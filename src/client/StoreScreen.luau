@@ -1,6 +1,6 @@
 --!strict
 -- The shop's Parts tab, and the button that opens the shop. One row of filters, then
--- the cards of the parts. Pick one to buy or sell it.
+-- the cards of the parts. Pick one to try, save for, buy or sell it.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +22,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -32,6 +33,8 @@ local StoreScreen = {}
 local REFRESH_EVERY = 0.2
 local HIGHEST_GRADE = 12
 local ALL = "All"
+-- The bars a part's page lists first, in the design's order. The rest come after them.
+local BAR_ORDER: { [string]: number } = { Damage = 1, Range = 2, Health = 3, Power = 4 }
 -- The row of filters: how high a chip is, its letters and the room at each side of them, in the pixels of the design's
 -- frames. A thumb gets a higher chip.
 local CHIP_HEIGHT, CHIP_TEXT, CHIP_SIDES = Ui.tall(30), Ui.pick(13, 11), Ui.pick(10, 6)
@@ -85,10 +88,11 @@ function StoreScreen.start()
 	local busy = false
 	-- The picked part's page: the part standing in the hangar at the left, and the rest in the panel at the right.
 	local stand = Ui.stand(menu.side)
-	local info, infoCard = Ui.card(panel, 2)
+	local head = PartSheet.head(panel, 1)
+	local info, infoCard = Ui.card(panel, 14)
 	local stats: { Ui.Stat } = {}
 	for at = 1, StatBars.MOST do
-		stats[at] = Ui.stat(panel, 2 + at)
+		stats[at] = Ui.stat(head.bars, at)
 	end
 	-- Under the bars: how the part compares with the one on the player's mech.
 	local versus, versusCard = Ui.card(panel, 15)
@@ -99,10 +103,9 @@ function StoreScreen.start()
 			mech = LookPage.load()
 		end)
 	end
-	local buyButton = Ui.button(menu.actions, "", 1)
-	buyButton.Size = UDim2.new(1, 0, 0, 60)
-	buyButton.TextSize = Ui.text(24)
+	local buyButton = Ui.button(menu.actions, "")
 	Ui.tint(buyButton, "Hot")
+	local row = PartSheet.row(menu.actions, 1, buyButton, nil, panel)
 	local sellButton = Ui.button(menu.actions, "", 2)
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
@@ -163,11 +166,7 @@ function StoreScreen.start()
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			table.insert(lines, 1, Ui.headline(part.name, hex))
 			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
-			if message ~= "" then
-				table.insert(lines, `<b>{UiText.colored(message, Ui.colors.head:ToHex())}</b>`)
-			end
 			info.Text = table.concat(lines, "\n")
 			local cost = price(id)
 			if cost then
@@ -181,14 +180,18 @@ function StoreScreen.start()
 			PartPreview.part(stand.view, id)
 			stand.paint(Ui.gradeColor(part.grade))
 		end
+		head.show(id)
+		row.show(id, if message ~= "" then message else nil)
 		local bars = if id then StatBars.of(id) else {}
 		for at, stat in stats do
 			local bar = bars[at]
 			stat.frame.Visible = bar ~= nil
 			if bar and part then
 				stat.name.Text = string.upper(bar.name)
-				stat.value.Text = PartInfo.number(bar.value)
-				stat.bar.set(bar.share, Ui.gradeColor(part.grade))
+				-- "2,200" reads faster than "2200".
+				stat.value.Text = if bar.value >= 1000 then UiText.number(bar.value) else PartInfo.number(bar.value)
+				stat.bar.set(bar.share, Ui.colors.bone)
+				stat.frame.LayoutOrder = BAR_ORDER[bar.name] or 4 + at
 			end
 		end
 		local mine = if id and mech then PartCompare.mine(id, mech) else nil
@@ -208,7 +211,6 @@ function StoreScreen.start()
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		menu.split(not isHome)
 		infoCard.Visible = not isHome
-		buyButton.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
 		fitChip(gradeButton, `{if grade then Grades.names[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
@@ -381,11 +383,14 @@ function StoreScreen.start()
 			ask("sell", picked)
 		end
 	end)
-	local function open()
-		if picked then
+	-- `item` is a part to open on its page, such as the one the player saves for.
+	local function open(item: string?)
+		menu.show()
+		if item and Parts.list[item] then
+			task.spawn(pick, item)
+		elseif picked then
 			loadMech()
 		end
-		menu.show()
 		refresh()
 	end
 	-- The shop opens on its Featured tab.

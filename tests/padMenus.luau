@@ -299,6 +299,25 @@ assert(GuiService.SelectedObject == upper, "left on the D-pad doesn't go to the 
 assert(upper.NextSelectionDown == lower and lower.NextSelectionUp == upper, "the menu buttons aren't joined")
 press(Enum.KeyCode.ButtonB)
 assert(GuiService.SelectedObject == nil, "B doesn't leave the menu buttons")
+-- On a phone the shop is the next one after the hamburger button beside it, before what that button opens.
+lower.Visible, upper.Visible = false, false
+local parts, shopButton, hamburger =
+	make("Button", edgeGui, 10, 108), make("Button", otherGui, 59, 60), make("Button", edgeGui, 10, 60)
+parts.AbsoluteSize, shopButton.AbsoluteSize = Vector2.new(150, 44), Vector2.new(110, 44)
+hamburger.AbsoluteSize = Vector2.new(44, 44)
+for _, button in { parts, shopButton, hamburger } do
+	Pad.addMenu(button)
+end
+press(Enum.KeyCode.DPadLeft)
+assert(GuiService.SelectedObject == hamburger, "left on the D-pad doesn't go to the hamburger button")
+assert(
+	hamburger.NextSelectionDown == shopButton and shopButton.NextSelectionDown == parts,
+	"a controller doesn't reach the shop"
+)
+press(Enum.KeyCode.ButtonB)
+for _, button in { parts, shopButton, hamburger } do
+	button.Visible = false
+end
 
 -- The builder's screen is only a window while its lists are out. B puts them away, and the triggers build again.
 local builderGui = make("Gui")

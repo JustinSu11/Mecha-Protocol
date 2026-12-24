@@ -22,8 +22,7 @@ local ONBOARDING = TrackingPlan.ONBOARDING
 local FIRST_FIGHT: { [FirstFightSteps.Stage]: string } = {
 	Aim = "Reached practice arena",
 	Break = "Hit the target",
-	Repair = "Destroyed the target",
-	Crate = "Repaired",
+	Crate = "Destroyed the target",
 	Airlock = "Opened the Rustbox",
 }
 
@@ -227,7 +226,7 @@ function Funnels.finished(player: Player, match: Achievements.Match?, scrap: num
 	if done == #list then
 		Tracking.step(player, "Daily", "All contracts done", today())
 	end
-	if played > 0 and not MatchRewards.nextOne(played) and ladderDone[player] ~= today() then
+	if played > 0 and MatchRewards.isRowDone(played) and ladderDone[player] ~= today() then
 		ladderDone[player] = today()
 		Tracking.event(player, "MatchRewardsDone")
 	end

@@ -1,13 +1,21 @@
 --!strict
--- The end of a match: a dark band across the arena with the result, every fighter's score, what the player took home
--- and a strip with the time until it closes. The arena stays visible above and below it, as in Robocraft.
--- From the Results frames in docs/screens/robocraft.
+-- The end of a match: a dark band across the arena with the result and the squad's place, the player's best stat big at
+-- the left, their XP and Scrap at the right, and what to do next along the bottom. EVERYONE'S SCORES swaps the right
+-- half for the table of fighters. From frames 04 and 05 in docs/screens/ten.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
+local Parts = require(Shared:WaitForChild("Parts"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
+local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -16,249 +24,294 @@ local ResultsBand = {}
 
 export type Band = {
 	frame: Frame,
-	show: (
-		results: HudText.Results?,
-		screen: Vector2,
-		board: { Scoreboard.Row },
-		own: number?,
-		timeLeft: number
-	) -> (),
+	-- Call often. `results` is nothing outside the results, and `isCovered` while something else needs the screen.
+	show: (results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean) -> (),
 }
 
--- Below this many pixels of width, or this many of height, everything has a phone's sizes. A TV is higher than that in
--- its own offsets. Below the width, the halves stack.
-local SMALL, SHORT = 600, 500
--- The pairs below are the big screen's size and the small one's, in pixels.
-type Pair = { number }
--- How many fighters the table lists, and the heights of its heading and of a row.
-local ROWS: Pair, HEADER_HEIGHT: Pair, ROW_HEIGHT: Pair = { 8, 4 }, { 29, 20 }, { 30, 20 }
--- The table's letters, the room at its sides, and the widths of the score and damage columns.
-local HEADER_TEXT: Pair, ROW_TEXT: Pair, CELL_SIDE: Pair = { 14, 11 }, { 15, 12 }, { 12, 8 }
-local SCORE_WIDTH: Pair, DAMAGE_WIDTH: Pair = { 80, 56 }, { 90, 62 }
--- The band's top edge on a big screen, as a share of the height below Roblox's bar.
-local TOP = 0.14
--- The band's content is at most this wide. The table gets this share of it, and the rest goes to the rewards.
-local WIDEST, TABLE_SHARE = 980, 1.15 / 2.15
-local GAP: Pair, BOTTOM: Pair = { 24, 12 }, { 18, 8 }
--- The block with the result: its height, then the title and the line below it, by their letters and their middles.
-local HEAD: Pair, TITLE: Pair, TITLE_AT: Pair = { 97, 54 }, { 52, 28 }, { 40, 20 }
-local WINNER: Pair, WINNER_AT: Pair = { 15, 11 }, { 77, 42 }
--- A reward's card: the least and most height, the gap between two, its picture and its two lines of letters.
-local TILE_LEAST: Pair, TILE_MOST: Pair, TILE_GAP: Pair = { 112, 70 }, { 125, 86 }, { 8, 5 }
-local ICON: Pair, BIG_TEXT: Pair, SMALL_TEXT: Pair = { 42, 24 }, { 24, 15 }, { 13, 11 }
--- The level's line: its height, the room for its two texts, the bar's height and the space above the line.
-local LEVEL_HEIGHT: Pair, LEVEL_WIDTH: Pair, XP_WIDTH: Pair = { 23, 17 }, { 68, 52 }, { 118, 96 }
-local BAR_HEIGHT: Pair, LEVEL_GAP: Pair = { 8, 6 }, { 10, 6 }
-local STRIP_HEIGHT: Pair, STRIP_TEXT: Pair = { 39, 24 }, { 18, 12 }
--- From this many letters on, the new things take the picture's room.
-local LONG = 18
-local XP_COLOR, NEW_COLOR = Color3.fromHex("#4fb3ff"), Color3.fromHex("#c77dff")
--- How much of its color the top of a reward's card has.
-local TINT = 0.27
+local pick = Ui.pick
+local colors = Ui.colors
+-- Below this many pixels of width, everything is stacked, as on an upright phone.
+local NARROW = 600
+-- The band's height, the most its content is wide, the room at its sides and ends, and between its three rows.
+local HEIGHT, WIDEST = pick(586, 368), 1100
+local SIDE, ENDS, GAP = pick(90, 26), pick(24, 10), pick(12, 4)
+-- How far above the middle the band sits where there is room, and the least room above and below it.
+local LIFT, EDGE = pick(22, 0), 2
+-- The heights of the title's row and of the buttons' row, and the gap between the two halves.
+local HEAD, FOOT, HALVES = pick(50, 30), pick(56, 40), pick(40, 18)
+-- The right half, and the most of the content that it takes.
+local GOT, GOT_SHARE = pick(430, 300), 0.5
+-- The letters of the big number. A wide one gets smaller ones, about `DIGIT` of their height each.
+local BIG, LEAST_BIG, DIGIT = pick(150, 86), 40, 0.56
+-- Roblox draws no letters bigger than this, so a bigger number is drawn at this size and scaled up.
+local MOST_TEXT = 100
+-- The buttons' widths: EVERYONE'S SCORES, BACK TO HANGAR and FIGHT AGAIN. Then the plate that says queued.
+local SCORES_WIDE, BACK_WIDE, FIGHT_WIDE = pick(200, 137), pick(182, 124), pick(184, 125)
+local QUEUED_WIDE, CANCEL_WIDE = pick(340, 250), pick(112, 78)
+-- The room the line with the time needs beside the buttons.
+local TIME_ROOM = pick(230, 180)
+-- The table: how many fighters it lists at most, its rows, its letters and the columns.
+local ROWS = 8
+local HEADER_HEIGHT, ROW_HEIGHT = pick(29, 20), pick(30, 22)
+local HEADER_TEXT, ROW_TEXT, CELL_SIDE = pick(14, 11), pick(15, 12), pick(12, 8)
+local SCORE_WIDTH, DAMAGE_WIDTH = pick(80, 56), pick(90, 62)
 
 type Line = { frame: Frame, cells: { TextLabel } }
-type Tile = { frame: Frame, icon: ImageLabel, big: TextLabel, limit: UITextSizeConstraint, small: TextLabel }
 
-local function clear(parent: Instance, order: number): Frame
+local function clear(parent: Instance): Frame
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
-	frame.LayoutOrder = order
 	frame.Parent = parent
 	return frame
 end
 
-local function line(parent: Instance, order: number): Line
-	local holder = Instance.new("Frame")
-	holder.BorderSizePixel = 0
-	holder.LayoutOrder = order
-	holder.Parent = parent
+local function solid(parent: Instance, color: Color3): Frame
+	local frame = Instance.new("Frame")
+	frame.BackgroundColor3 = color
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	return frame
+end
+
+-- A line of text in the design's letters, `pc` pixels on a PC and `phone` on a phone. It never wraps.
+local function words(parent: Instance, pc: number, phone: number, font: Font?, color: Color3?): TextLabel
+	local label = Ui.label(parent, "", pc, font)
+	label.TextSize = Ui.text(pc, phone)
+	label.TextColor3 = color or colors.bone
+	label.TextWrapped = false
+	return label
+end
+
+-- As wide as its text, and `height` high.
+local function fitted(label: TextLabel, height: number)
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Size = UDim2.fromOffset(0, height)
+end
+
+local function place(item: GuiObject, x: number, y: number, width: number, height: number)
+	item.Position, item.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(width, height)
+end
+
+-- A bar with what the player had, and after it what the match added.
+local function gainBar(parent: Instance, color: Color3): (Frame, (from: number, share: number) -> ())
+	local well = solid(parent, colors.well)
+	local had = solid(well, color)
+	local added = solid(well, colors.warn)
+	return well,
+		function(from: number, share: number)
+			had.Size = UDim2.fromScale(math.clamp(from, 0, 1), 1)
+			added.Position = UDim2.fromScale(math.clamp(from, 0, 1), 0)
+			added.Size = UDim2.fromScale(math.clamp(share - from, 0, 1 - math.clamp(from, 0, 1)), 1)
+		end
+end
+
+-- "+1,240 Scrap" behind its picture. Until a gear is uploaded, a coin stands in for it.
+local function gain(parent: Instance, icon: GuiObject, what: string): (Frame, TextLabel)
+	local row = clear(parent)
+	local list = Ui.list(row, pick(8, 5), true)
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	icon.LayoutOrder = 1
+	icon.Parent = row
+	local amount = words(row, 24, 15, Ui.fonts.number)
+	fitted(amount, pick(30, 20))
+	amount.LayoutOrder = 2
+	local name = words(row, 14, 11, nil, colors.dim)
+	fitted(name, pick(30, 20))
+	name.LayoutOrder = 3
+	name.Text = what
+	return row, amount
+end
+
+local function star(): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromOffset(pick(28, 18), pick(28, 18))
+	label.Text = "☆"
+	label.FontFace = Ui.fonts.number
+	label.TextSize = pick(32, 22)
+	label.TextColor3 = colors.bone
+	return label
+end
+
+local function gear(): GuiObject
+	local size = pick(26, 17)
+	local picture = UiImages.icon("Scrap")
+	if picture then
+		local image = Instance.new("ImageLabel")
+		image.BackgroundTransparency = 1
+		image.Size = UDim2.fromOffset(size, size)
+		image.Image = picture
+		return image
+	end
+	local coin = Instance.new("Frame")
+	coin.Size = UDim2.fromOffset(size, size)
+	coin.BackgroundColor3 = colors.scrap
+	coin.BorderSizePixel = 0
+	Ui.corner(coin, 999)
+	local hole = solid(coin, colors.steel)
+	hole.AnchorPoint = Vector2.new(0.5, 0.5)
+	hole.Position = UDim2.fromScale(0.5, 0.5)
+	hole.Size = UDim2.fromScale(0.36, 0.36)
+	Ui.corner(hole, 999)
+	return coin
+end
+
+local function line(parent: Instance): Line
+	local holder = solid(parent, colors.plate)
 	local cells: { TextLabel } = {}
 	for at = 1, 3 do
-		local cell = Ui.label(holder, "", ROW_TEXT[1], if at == 1 then Ui.fonts.body else Ui.fonts.number)
+		local cell = words(holder, 15, 12, if at == 1 then Ui.fonts.body else Ui.fonts.number)
 		cell.TextTruncate = Enum.TextTruncate.AtEnd
-		cell.TextWrapped = false
 		cells[at] = cell
 	end
 	return { frame = holder, cells = cells }
 end
 
--- Puts a line's cells in their columns and gives it its height. `at` is 1 for a big screen and 2 for a small one.
-local function shape(made: Line, at: number, height: number, text: number)
-	local side, score, damage = CELL_SIDE[at], SCORE_WIDTH[at], DAMAGE_WIDTH[at]
-	made.frame.Size = UDim2.new(1, 0, 0, height)
+-- Puts a line's cells in their columns and gives it its place.
+local function shape(made: Line, y: number, height: number, text: number)
+	made.frame.Position, made.frame.Size = UDim2.fromOffset(0, y), UDim2.new(1, 0, 0, height)
 	local name, second, third = made.cells[1], made.cells[2], made.cells[3]
-	name.Position, name.Size = UDim2.fromOffset(side, 0), UDim2.new(1, -2 * side - score - damage, 1, 0)
-	second.Position, second.Size = UDim2.new(1, -side - score - damage, 0, 0), UDim2.new(0, score, 1, 0)
-	third.Position, third.Size = UDim2.new(1, -side - damage, 0, 0), UDim2.new(0, damage, 1, 0)
+	name.Position = UDim2.fromOffset(CELL_SIDE, 0)
+	name.Size = UDim2.new(1, -2 * CELL_SIDE - SCORE_WIDTH - DAMAGE_WIDTH, 1, 0)
+	second.Position, second.Size =
+		UDim2.new(1, -CELL_SIDE - SCORE_WIDTH - DAMAGE_WIDTH, 0, 0), UDim2.new(0, SCORE_WIDTH, 1, 0)
+	third.Position, third.Size = UDim2.new(1, -CELL_SIDE - DAMAGE_WIDTH, 0, 0), UDim2.new(0, DAMAGE_WIDTH, 1, 0)
 	for _, cell in made.cells do
 		cell.TextSize = Ui.text(text, text)
 	end
 end
 
--- A thing the player took home: a line in its color on top, its color fading down, a picture and two lines.
-local function tile(parent: Instance, color: Color3, picture: string, tinted: boolean, order: number): Tile
-	local box = Instance.new("Frame")
-	box.BorderSizePixel = 0
-	box.LayoutOrder = order
-	box.Parent = parent
-	Ui.fade(box, Ui.colors.steel:Lerp(color, TINT), Ui.colors.steel)
-	local edge = Instance.new("Frame")
-	edge.Size = UDim2.new(1, 0, 0, 3)
-	edge.BackgroundColor3 = color
-	edge.BorderSizePixel = 0
-	edge.Parent = box
-	local column = clear(box, 0)
-	column.Size = UDim2.fromScale(1, 1)
-	local list = Ui.list(column, 2)
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.VerticalAlignment = Enum.VerticalAlignment.Center
-	local icon = Instance.new("ImageLabel")
-	icon.BackgroundTransparency = 1
-	icon.LayoutOrder = 1
-	-- Until a picture is uploaded, the words below say what it is.
-	local image = UiImages.icon(picture)
-	icon.Image = image or ""
-	icon.Visible = image ~= nil
-	-- The gear has colors of its own.
-	if tinted then
-		icon.ImageColor3 = color
-	end
-	icon.Parent = column
-	local big = Ui.label(column, "", BIG_TEXT[1], Ui.fonts.number)
-	big.TextXAlignment = Enum.TextXAlignment.Center
-	big.TextScaled = true
-	big.LayoutOrder = 2
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.Parent = big
-	local small = Ui.label(column, "", SMALL_TEXT[1])
-	small.TextXAlignment = Enum.TextXAlignment.Center
-	small.TextColor3 = Ui.colors.dim
-	small.TextWrapped = false
-	small.LayoutOrder = 3
-	return { frame = box, icon = icon, big = big, limit = limit, small = small }
-end
-
 function ResultsBand.create(parent: Instance): Band
-	local band = Instance.new("Frame")
+	local player = Players.LocalPlayer
+	local band = solid(parent, colors.steel)
 	band.Name = "Results"
-	band.BackgroundColor3 = Ui.colors.steel
 	band.BackgroundTransparency = 0.07
-	band.BorderSizePixel = 0
 	band.Size = UDim2.fromScale(1, 0)
+	-- Taps beside the buttons do nothing else.
+	band.Active = true
 	band.Visible = false
-	band.Parent = parent
-	local column = Ui.list(band, 0)
-	column.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	Ui.hug(band, column, Enum.AutomaticSize.Y)
-
-	local edge = Instance.new("Frame")
-	edge.Size = UDim2.new(1, 0, 0, 1)
-	edge.BackgroundColor3 = Ui.colors.line
-	edge.BorderSizePixel = 0
-	edge.LayoutOrder = 0
-	edge.Parent = band
-
-	local head = clear(band, 1)
-	local function centered(holder: Instance, font: Font): TextLabel
-		local label = Ui.label(holder, "", 16, font)
-		label.TextXAlignment = Enum.TextXAlignment.Center
-		label.AnchorPoint = Vector2.new(0, 0.5)
-		label.TextWrapped = false
-		return label
+	for at = 0, 1 do
+		local edge = solid(band, colors.line)
+		edge.Position = UDim2.new(0, 0, at, -at)
+		edge.Size = UDim2.new(1, 0, 0, 1)
 	end
-	local title = centered(head, Ui.fonts.title)
-	local winner = centered(head, Ui.fonts.body)
-	winner.TextColor3 = Ui.colors.dim
+	local content = clear(band)
 
-	local body = clear(band, 2)
-	local halves = Ui.list(body, GAP[1], true)
-	local under = Instance.new("UIPadding")
-	under.Parent = body
-	Ui.hug(body, halves, Enum.AutomaticSize.Y)
+	local head = clear(content)
+	local headList = Ui.list(head, pick(16, 10), true)
+	headList.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	local title = words(head, 44, 26, Ui.fonts.title)
+	fitted(title, HEAD)
+	title.LayoutOrder = 1
+	title.TextYAlignment = Enum.TextYAlignment.Bottom
+	local under = words(head, 16, 12, nil, colors.dim)
+	fitted(under, HEAD)
+	under.LayoutOrder = 2
+	under.TextYAlignment = Enum.TextYAlignment.Bottom
+	local lift = Instance.new("UIPadding")
+	lift.PaddingBottom = UDim.new(0, pick(6, 3))
+	lift.Parent = under
 
-	local scores = clear(body, 1)
-	Ui.hug(scores, Ui.list(scores, 2), Enum.AutomaticSize.Y)
-	local header = line(scores, 0)
-	header.frame.BackgroundColor3 = Ui.colors.plate
+	-- The left half: why, the big number, what it counts and three small numbers.
+	local hero = clear(content)
+	local note = words(hero, 17, 12, Ui.fonts.title, colors.ink)
+	note.BackgroundTransparency = 0
+	note.BackgroundColor3 = colors.on
+	note.AutomaticSize = Enum.AutomaticSize.X
+	local noteRoom = Instance.new("UIPadding")
+	noteRoom.PaddingLeft, noteRoom.PaddingRight = UDim.new(0, pick(12, 8)), UDim.new(0, pick(12, 8))
+	noteRoom.Parent = note
+	local big = words(hero, BIG, BIG, Ui.fonts.title, colors.head)
+	local grow = Instance.new("UIScale")
+	grow.Parent = big
+	local unit = words(hero, 32, 19, Ui.fonts.title)
+	local small = clear(hero)
+	Ui.list(small, pick(28, 16), true)
+	local numbers: { { frame: Frame, value: TextLabel, label: TextLabel } } = {}
+	for at = 1, 3 do
+		local cell = clear(small)
+		cell.LayoutOrder = at
+		cell.Size = UDim2.fromScale(0, 1)
+		Ui.hug(cell, Ui.list(cell, 0), Enum.AutomaticSize.X)
+		local value = words(cell, 22, 14, Ui.fonts.number)
+		fitted(value, pick(26, 17))
+		local label = words(cell, 14, 11, nil, colors.dim)
+		fitted(label, pick(17, 14))
+		label.LayoutOrder = 1
+		numbers[at] = { frame = cell, value = value, label = label }
+	end
+
+	-- The right half: the XP with the level and the next crate, and the Scrap with the part they work toward.
+	local got = clear(content)
+	local xpRow, xpAmount = gain(got, star(), "XP")
+	local levelPlate = Ui.panel(got)
+	local badge = LevelBadge.create(levelPlate, pick(50, 34))
+	local levelName = words(levelPlate, 15, 11, Ui.fonts.title)
+	local levelText = words(levelPlate, 13, 11, Ui.fonts.number)
+	levelText.TextXAlignment = Enum.TextXAlignment.Right
+	local levelBar, fillLevel = gainBar(levelPlate, colors.meter)
+	local levelLine = words(levelPlate, 13, 11, nil, colors.dim)
+	-- A tenth level's news is long, so it gets smaller rather than cut.
+	levelLine.TextScaled = true
+	local levelFit = Instance.new("UITextSizeConstraint")
+	levelFit.Parent = levelLine
+	TvScale.limit(levelFit, Ui.text(13, 11))
+	local crate = Ui.view(levelPlate)
+	local scrapRow, scrapAmount = gain(got, gear(), "Scrap")
+	local goalPlate = Ui.panel(got)
+	local stripe = solid(goalPlate, colors.scrap)
+	local partView = Ui.view(goalPlate)
+	local goalName = words(goalPlate, 16, 12, Ui.fonts.title)
+	goalName.TextTruncate = Enum.TextTruncate.AtEnd
+	local goalCount = words(goalPlate, 13, 11, Ui.fonts.number, colors.dim)
+	goalCount.TextXAlignment = Enum.TextXAlignment.Right
+	local goalBar, fillGoal = gainBar(goalPlate, colors.scrap)
+	local goalWords = words(goalPlate, 13, 11, nil, colors.dim)
+	goalWords.TextTruncate = Enum.TextTruncate.AtEnd
+	local news = words(got, 13, 11, nil, colors.dim)
+	news.TextTruncate = Enum.TextTruncate.AtEnd
+
+	local scores = clear(content)
+	local header = line(scores)
 	for at, text in { "PLAYER", "SCORE", "DAMAGE" } do
 		header.cells[at].Text = text
-		header.cells[at].TextColor3 = Ui.colors.head
+		header.cells[at].TextColor3 = colors.head
 		header.cells[at].FontFace = Ui.fonts.title
 	end
 	local lines: { Line } = {}
 
-	local rewards = clear(body, 2)
-	local stack = Ui.list(rewards, LEVEL_GAP[1])
-	Ui.hug(rewards, stack, Enum.AutomaticSize.Y)
-	local tiles = clear(rewards, 1)
-	local across = Ui.list(tiles, TILE_GAP[1], true)
-	local scrap = tile(tiles, Ui.colors.scrap, "Scrap", false, 1)
-	local xp = tile(tiles, XP_COLOR, "DAILY", true, 2)
-	local extras = tile(tiles, NEW_COLOR, "SHOP", true, 3)
-	scrap.small.Text, xp.small.Text, extras.small.Text = "Scrap", "XP", "New"
-	local levelRow = clear(rewards, 2)
-	local level = Ui.label(levelRow, "", 15, Ui.fonts.title)
-	level.TextWrapped = false
-	local track = Instance.new("Frame")
-	track.AnchorPoint = Vector2.new(0, 0.5)
-	track.BackgroundColor3 = Color3.new()
-	track.BackgroundTransparency = 0.4
-	track.BorderSizePixel = 0
-	track.Parent = levelRow
-	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = Ui.colors.meter
-	fill.BorderSizePixel = 0
-	fill.Parent = track
-	local xpText = Ui.label(levelRow, "", 13, Ui.fonts.number)
-	xpText.AnchorPoint = Vector2.new(1, 0)
-	xpText.Position = UDim2.fromScale(1, 0)
-	xpText.TextXAlignment = Enum.TextXAlignment.Right
-	xpText.TextColor3 = Ui.colors.dim
-	xpText.TextWrapped = false
-
-	local strip = Ui.label(band, "", STRIP_TEXT[1], Ui.fonts.title)
-	strip.TextXAlignment = Enum.TextXAlignment.Center
-	strip.LayoutOrder = 3
-	strip.BackgroundTransparency = 0
-	strip.BackgroundColor3 = Ui.colors.steel
-	strip.TextColor3 = Ui.colors.head
-
-	-- Returns how high the table is.
-	local function showTable(board: { Scoreboard.Row }, own: number?, at: number): number
-		local rows = Scoreboard.sorted(board)
-		local most = ROWS[at]
-		shape(header, at, HEADER_HEIGHT[at], HEADER_TEXT[at])
-		-- Someone further down than the table is long takes its last row, with their place before their name.
-		for place = most + 1, #rows do
-			if rows[place].id == Players.LocalPlayer.UserId then
-				local mine = table.clone(rows[place])
-				mine.name = `{place}. {mine.name}`
-				rows[most] = mine
-				break
-			end
-		end
-		for index = 1, math.max(#lines, math.min(#rows, most)) do
-			local made = lines[index] or line(scores, index)
-			lines[index] = made
-			local fighter = if index <= most then rows[index] else nil
-			made.frame.Visible = fighter ~= nil
-			shape(made, at, ROW_HEIGHT[at], ROW_TEXT[at])
-			if fighter then
-				local isPlayer = fighter.id == Players.LocalPlayer.UserId
-				made.cells[1].Text = fighter.name
-				made.cells[2].Text = UiText.number(fighter.score)
-				made.cells[3].Text = UiText.number(fighter.dealt)
-				made.frame.BackgroundColor3 = if isPlayer
-					then Ui.colors.bone
-					elseif fighter.squad == own then Ui.colors.mine
-					else Ui.colors.others
-				for _, cell in made.cells do
-					cell.TextColor3 = if isPlayer then Ui.colors.ink else Ui.colors.bone
-				end
-			end
-		end
-		return HEADER_HEIGHT[at] + math.min(#rows, most) * (ROW_HEIGHT[at] + 2)
+	local foot = clear(content)
+	local time = words(foot, 14, 11, nil, colors.dim)
+	time.RichText = true
+	time.TextWrapped = true
+	local showScores = Ui.button(foot, "Everyone's scores")
+	local back = Ui.button(foot, "Back to hangar")
+	local fight = Ui.button(foot, "Fight again")
+	Ui.tint(fight, "Main")
+	for _, button in { showScores, back } do
+		button.TextSize = Ui.text(17, 12)
 	end
+	fight.TextSize = Ui.text(24, 17)
+	local queued = Ui.panel(foot)
+	local waited = words(queued, 38, 26, Ui.fonts.number)
+	local queueTitle = words(queued, 17, 13, Ui.fonts.title)
+	local queueSub = words(queued, 14, 11, nil, colors.dim)
+	local cancel = Ui.button(queued, "Cancel")
+	cancel.TextSize = Ui.text(17, 12)
+
+	-- What the player chose on these results. It starts over with the next ones.
+	local isClosed, isScores = false, false
+	local queuedAt: number? = nil
+	local refusal: string? = nil
+	local isAsking = false
+	local last: HudText.Results? = nil
+	local lastState: HudText.State? = nil
+	-- The fighters of those results, and the player's squad. The server empties its scoreboard as the break starts.
+	local lastBoard: { Scoreboard.Row } = {}
+	local lastSquad: number? = nil
+	local lastScreen, lastCovered = Vector2.zero, false
+	-- Whether someone was reading the scores when the server's results ended.
+	local isKept = false
 
 	-- The band is see-through, and the name over the player's own head would stand right behind its title.
 	local hidden: BillboardGui? = nil
@@ -270,101 +323,372 @@ function ResultsBand.create(parent: Instance): Band
 			end
 			return
 		end
-		local character = Players.LocalPlayer.Character
+		local character = player.Character
 		local pilotHead = character and character:FindFirstChild("Head")
 		local tag = pilotHead and pilotHead:FindFirstChild("PilotTag")
 		if tag and tag:IsA("BillboardGui") and tag.Enabled then
 			tag.Enabled, hidden = false, tag
 		end
 	end
+	-- A phone's thumbstick and jump button would lie over the buttons. A seat may have turned them off already.
+	local controlsWere: boolean? = nil
+	local function hideControls(isHidden: boolean)
+		if isHidden and controlsWere == nil then
+			controlsWere = GuiService.TouchControlsEnabled
+			GuiService.TouchControlsEnabled = false
+		elseif not isHidden and controlsWere ~= nil then
+			-- Only turned back on if the band turned them off: a pilot may have stood up from a seat meanwhile.
+			if controlsWere then
+				GuiService.TouchControlsEnabled = true
+			end
+			controlsWere = nil
+		end
+	end
+
+	-- The table of fighters in a space `height` high.
+	local function showTable(board: { Scoreboard.Row }, own: number?, height: number)
+		local rows = Scoreboard.sorted(board)
+		local most = math.clamp((height - HEADER_HEIGHT) // (ROW_HEIGHT + 2), 1, ROWS)
+		shape(header, 0, HEADER_HEIGHT, HEADER_TEXT)
+		-- Someone further down than the table is long takes its last row, with their place before their name.
+		for at = most + 1, #rows do
+			if rows[at].id == player.UserId then
+				local mine = table.clone(rows[at])
+				mine.name = `{at}. {mine.name}`
+				rows[most] = mine
+				break
+			end
+		end
+		for index = 1, math.max(#lines, math.min(#rows, most)) do
+			local made = lines[index] or line(scores)
+			lines[index] = made
+			local fighter = if index <= most then rows[index] else nil
+			made.frame.Visible = fighter ~= nil
+			shape(made, HEADER_HEIGHT + 2 + (index - 1) * (ROW_HEIGHT + 2), ROW_HEIGHT, ROW_TEXT)
+			if fighter then
+				local isPlayer = fighter.id == player.UserId
+				made.cells[1].Text = fighter.name
+				made.cells[2].Text = UiText.number(fighter.score)
+				made.cells[3].Text = UiText.number(fighter.dealt)
+				made.frame.BackgroundColor3 = if isPlayer
+					then colors.bone
+					elseif fighter.squad == own then colors.mine
+					else colors.others
+				for _, cell in made.cells do
+					cell.TextColor3 = if isPlayer then colors.ink else colors.bone
+				end
+			end
+		end
+	end
+
+	-- Returns how high the left half is, `width` wide, with its pieces in place. The big number gets smaller where they
+	-- would be higher than `most`, as on a small phone on its side.
+	local function showHero(results: HudText.Results, width: number, most: number): number
+		local y = 0
+		note.Visible = results.note ~= nil
+		if results.note then
+			note.Text = string.upper(results.note)
+			note.Position, note.Size = UDim2.fromOffset(0, y), UDim2.fromOffset(0, pick(31, 20))
+			y += pick(31, 20)
+		end
+		local rest = y + pick(16, 8) + pick(36, 22) + if #results.small > 0 then pick(20, 9) + pick(43, 31) else 0
+		local letters = math.min(
+			BIG,
+			width // (DIGIT * math.max(utf8.len(results.big) or 1, 1)),
+			math.max((most - rest) / 1.05, LEAST_BIG)
+		)
+		local text = Ui.text(letters, letters)
+		grow.Scale = math.max(text / MOST_TEXT, 1)
+		big.TextSize = math.min(text, MOST_TEXT)
+		big.Text = results.big
+		place(big, 0, y, width / grow.Scale, letters * 1.05 / grow.Scale)
+		y += math.ceil(letters * 1.05) + pick(16, 8)
+		unit.Text = string.upper(results.unit)
+		place(unit, 0, y, width, pick(36, 22))
+		y += pick(36, 22)
+		small.Visible = #results.small > 0
+		for at, number in numbers do
+			local shown = results.small[at]
+			number.frame.Visible = shown ~= nil
+			if shown then
+				number.value.Text, number.label.Text = shown.value, shown.label
+			end
+		end
+		if small.Visible then
+			y += pick(20, 9)
+			place(small, 0, y, width, pick(43, 31))
+			y += pick(43, 31)
+		end
+		return y
+	end
+
+	-- The same for the right half.
+	local function showGot(results: HudText.Results, width: number): number
+		xpAmount.Text = `+{UiText.number(results.xp)}`
+		place(xpRow, 0, 0, width, pick(30, 20))
+		local y = pick(36, 23)
+		local side, size = 6, pick(50, 34)
+		place(levelPlate, 0, y, width, pick(82, 58))
+		badge.show(results.level)
+		place(badge.frame, side, pick(8, 4), size, size)
+		local x = side + size + pick(10, 6)
+		local crateSize = pick(46, 32)
+		local room = width - x - crateSize - pick(18, 12)
+		place(crate, width - crateSize - pick(10, 6), pick(10, 5), crateSize, crateSize)
+		PartPreview.crate(crate, results.crate)
+		levelName.Text = `LEVEL {results.level}`
+		levelText.Text = results.levelText
+		place(levelName, x, pick(18, 7), room, pick(18, 14))
+		place(levelText, x, pick(18, 7), room, pick(18, 14))
+		place(levelBar, x, pick(40, 24), room, pick(6, 5))
+		fillLevel(results.levelFrom, results.levelShare)
+		levelLine.Text = results.levelLine
+		place(levelLine, x, pick(54, 35), width - x - 8, pick(18, 15))
+		y += pick(82, 58) + pick(20, 8)
+
+		scrapAmount.Text = `+{UiText.number(results.scrap)}`
+		place(scrapRow, 0, y, width, pick(30, 20))
+		y += pick(30, 20)
+		local goal = results.goal
+		goalPlate.Visible = goal ~= nil
+		if goal then
+			y += pick(6, 3)
+			local height, picture = pick(70, 52), pick(74, 50)
+			place(goalPlate, 0, y, width, height)
+			local part = Parts.list[goal.id]
+			stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
+			place(stripe, 0, 0, 4, height)
+			place(partView, pick(10, 7), 2, picture, height - 4)
+			PartPreview.part(partView, goal.id)
+			local left = pick(10, 7) + picture + pick(10, 6)
+			local across = width - left - pick(12, 8)
+			local top = pick(9, 6)
+			goalName.Text = string.upper(goal.name)
+			-- A phone has no room for the price beside what they have.
+			goalCount.Text = pick(1, 0) == 1 and `{goal.have} / {goal.price}` or goal.have
+			place(goalName, left, top, across - pick(100, 54), pick(20, 15))
+			place(goalCount, left, top, across, pick(20, 15))
+			place(goalBar, left, top + pick(25, 18), across, pick(6, 5))
+			fillGoal(goal.from, goal.share)
+			goalWords.Text = goal.words
+			place(goalWords, left, top + pick(35, 25), across, pick(18, 15))
+			y += height
+		end
+		news.Visible = results.news ~= ""
+		if news.Visible then
+			news.Text = `New: {results.news}`
+			y += pick(6, 2)
+			place(news, 0, y, width, pick(18, 14))
+			y += pick(18, 14)
+		end
+		return y
+	end
+
+	-- The row along the bottom. Returns how high it is.
+	local function showFoot(results: HudText.Results, state: HudText.State, width: number, isNarrow: boolean): number
+		local isQueued = player:GetAttribute("Queued") == true
+		queuedAt = if isQueued then queuedAt or os.clock() else nil
+		local again = HudText.again(
+			isQueued,
+			refusal or state.problem,
+			if queuedAt then math.floor(os.clock() - queuedAt) else 0,
+			state
+		)
+		local isFighter = not results.watched
+		showScores.Visible, back.Visible = isFighter, isFighter
+		showScores.Text = if isScores then "MY REWARDS" else "EVERYONE'S SCORES"
+		fight.Visible = isFighter and again.clock == nil
+		queued.Visible = isFighter and again.clock ~= nil
+		local gap = pick(12, 8)
+		local rightWide = if queued.Visible then math.min(QUEUED_WIDE, width) else FIGHT_WIDE
+		-- While scores stay open into the break, nothing counts down.
+		local seconds = UiText.colored(`<b>{state.timeLeft}</b>`, colors.bone:ToHex())
+		local says = if state.phase ~= "End"
+			then ""
+			elseif isFighter then `Back in the hangar by itself in {seconds}`
+			else `Closes in {seconds}`
+		local isProblem = again.problem ~= nil and isFighter
+		time.Text = if isProblem then again.problem or "" else says
+		time.TextColor3 = if isProblem then colors.warn else colors.dim
+
+		local height: number
+		if isNarrow and isFighter then
+			local top = 34
+			height = top + 40 + gap + 48
+			place(time, 0, 0, width, 30)
+			time.TextXAlignment = Enum.TextXAlignment.Center
+			local half = (width - gap) / 2
+			place(showScores, 0, top, half, 40)
+			place(back, half + gap, top, half, 40)
+			place(fight, 0, top + 40 + gap, width, 48)
+			place(queued, 0, top + 40 + gap, width, 48)
+		else
+			height = FOOT
+			local buttons = if isFighter then SCORES_WIDE + BACK_WIDE + rightWide + 2 * gap else 0
+			local room = width - buttons - gap
+			time.Visible = isProblem or room >= TIME_ROOM
+			time.TextXAlignment = Enum.TextXAlignment.Left
+			place(time, 0, 0, math.max(if isFighter then room else width, 0), FOOT)
+			place(fight, width - rightWide, 0, rightWide, FOOT)
+			place(queued, width - rightWide, 0, rightWide, FOOT)
+			place(back, width - rightWide - gap - BACK_WIDE, 0, BACK_WIDE, FOOT)
+			place(showScores, width - rightWide - 2 * gap - BACK_WIDE - SCORES_WIDE, 0, SCORES_WIDE, FOOT)
+		end
+		if isNarrow then
+			time.Visible = true
+		end
+		if queued.Visible then
+			local high = queued.Size.Y.Offset
+			local wide = queued.Size.X.Offset
+			waited.Text = again.clock or ""
+			queueTitle.Text = string.upper(again.title)
+			queueSub.Text = again.sub
+			local left = pick(16, 10) + pick(80, 54)
+			place(waited, pick(16, 10), 0, pick(80, 54), high)
+			place(queueTitle, left, high / 2 - pick(21, 16), wide - left - CANCEL_WIDE, pick(21, 16))
+			place(queueSub, left, high / 2, wide - left - CANCEL_WIDE, pick(19, 15))
+			place(cancel, wide - CANCEL_WIDE, 0, CANCEL_WIDE, high)
+		end
+		return height
+	end
+
+	local function render()
+		local results, state = last, lastState
+		local isShown = results ~= nil and state ~= nil and not isClosed and not lastCovered
+		band.Visible = isShown
+		player:SetAttribute("ResultsUp", if isShown then true else nil)
+		hideName(isShown)
+		hideControls(isShown)
+		if not isShown or not results or not state then
+			return
+		end
+		local screen = lastScreen
+		local isNarrow = screen.X < NARROW
+		local side = if isNarrow then 16 else math.max(math.min(SIDE, screen.X // 14), (screen.X - WIDEST) // 2)
+		local width = screen.X - 2 * side
+		local gap = if isNarrow then 12 else GAP
+		local gotWidth = if isNarrow then width else math.min(GOT, math.floor(width * GOT_SHARE))
+		local heroWidth = if isNarrow then width else width - gotWidth - HALVES
+		title.Text = results.title
+		title.TextColor3 = if results.won then colors.bone else colors.dim
+		under.Text = results.line
+
+		local footHeight = showFoot(results, state, width, isNarrow)
+		-- Someone who only watched sees the scores and nothing of their own.
+		local showsTable = results.watched or isScores
+		hero.Visible = not results.watched and not (isNarrow and isScores)
+		got.Visible = not showsTable
+		scores.Visible = showsTable
+		local around = 2 * ENDS + HEAD + footHeight + 2 * gap
+		local highest = screen.Y - 2 * EDGE
+		local heroHigh = if hero.Visible
+			then showHero(results, heroWidth, if isNarrow then math.huge else highest - around)
+			else 0
+		local gotHigh = if got.Visible then showGot(results, gotWidth) else 0
+		local tableHigh = HEADER_HEIGHT + ROWS * (ROW_HEIGHT + 2)
+		-- Stacked, the band is as high as what is in it.
+		local stacked = around + (if showsTable then tableHigh else heroHigh + gap + gotHigh)
+		local height = math.min(if isNarrow then stacked else HEIGHT, highest)
+		local body = height - around
+		local top = math.max((screen.Y - height) / 2 - (if isNarrow then 0 else LIFT), 0)
+		band.Position = UDim2.fromOffset(0, top)
+		band.Size = UDim2.new(1, 0, 0, height)
+		place(content, side, ENDS, width, height - 2 * ENDS)
+		place(head, 0, 0, width, HEAD)
+		place(foot, 0, height - 2 * ENDS - footHeight, width, footHeight)
+		local bodyTop = HEAD + gap
+		local function middle(high: number): number
+			return bodyTop + math.max((body - high) // 2, 0)
+		end
+		if isNarrow then
+			place(hero, 0, bodyTop, width, heroHigh)
+			place(got, 0, bodyTop + heroHigh + gap, width, gotHigh)
+			place(scores, 0, bodyTop, width, body)
+		else
+			place(hero, 0, middle(heroHigh), heroWidth, heroHigh)
+			-- On a low screen it reaches up beside the title, so it never covers the buttons.
+			place(got, width - gotWidth, middle(gotHigh) - math.max(gotHigh - body, 0), gotWidth, gotHigh)
+			local high = math.min(tableHigh, body)
+			local across = if results.watched then math.min(width, 2 * GOT) else gotWidth
+			place(
+				scores,
+				if results.watched then (width - across) // 2 else width - gotWidth,
+				middle(high),
+				across,
+				high
+			)
+		end
+		if scores.Visible then
+			showTable(lastBoard, lastSquad, scores.Size.Y.Offset)
+		end
+	end
+
+	local function ask(join: boolean)
+		if isAsking then
+			return
+		end
+		isAsking, refusal = true, nil
+		task.spawn(function()
+			local worked, why = FightQueue.ask(join)
+			isAsking = false
+			refusal = if worked then nil else why
+			render()
+		end)
+	end
+	local function close()
+		isClosed = true
+		render()
+	end
+	-- B leaves the scores first, and the results after that.
+	local function stepBack()
+		if isScores then
+			isScores = false
+			render()
+		else
+			close()
+		end
+	end
+	fight.Activated:Connect(function()
+		ask(true)
+	end)
+	cancel.Activated:Connect(function()
+		ask(false)
+	end)
+	showScores.Activated:Connect(function()
+		isScores = not isScores
+		render()
+	end)
+	Pad.onBack(back, close)
+	Pad.panel(
+		band,
+		-- A window of the hangar or the tablet lies over the band, and a controller stays in there.
+		function()
+			return not HangarMenu.isOpen() and not Tablet.isOpen()
+		end,
+		stepBack,
+		function()
+			return if fight.Visible then fight elseif queued.Visible then cancel else nil
+		end
+	)
 
 	return {
 		frame = band,
-		show = function(
-			results: HudText.Results?,
-			screen: Vector2,
-			board: { Scoreboard.Row },
-			own: number?,
-			timeLeft: number
-		)
-			hideName(results ~= nil)
-			band.Visible = results ~= nil
-			if not results then
-				return
+		show = function(results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean)
+			-- With the scores being read, the band stays open after the server's results end, until it is closed or the
+			-- next match starts. Going back from the scores to the rewards isn't closing it.
+			isKept = not results and (isScores or isKept) and not isClosed and state.phase == "Break"
+			if results then
+				last = results
+				if state.board and #state.board > 0 then
+					lastBoard, lastSquad = state.board, state.squad
+				end
+			elseif not isKept then
+				last, refusal, queuedAt = nil, nil, nil
+				lastBoard, lastSquad = {}, nil
+				isClosed, isScores = false, false
 			end
-			local isNarrow = screen.X < SMALL
-			local isSmall = isNarrow or screen.Y < SHORT
-			local at = if isSmall then 2 else 1
-			local function letters(label: TextLabel, sizes: Pair)
-				label.TextSize = Ui.text(sizes[at], sizes[at])
-			end
-			band.Position = UDim2.fromScale(0, if isSmall then 0 else TOP)
-
-			head.Size = UDim2.new(1, 0, 0, HEAD[at])
-			title.Text = results.title
-			title.TextColor3 = if results.won then Ui.colors.good else Ui.colors.bone
-			winner.Text = results.winner
-			letters(title, TITLE)
-			letters(winner, WINNER)
-			title.Position, title.Size =
-				UDim2.fromOffset(0, TITLE_AT[at]), UDim2.new(1, 0, 0, Ui.text(TITLE[at], TITLE[at]))
-			winner.Position, winner.Size =
-				UDim2.fromOffset(0, WINNER_AT[at]), UDim2.new(1, 0, 0, Ui.text(WINNER[at], WINNER[at]))
-
-			local hasTable = #board > 0
-			scores.Visible = hasTable
-			local side = if isNarrow then 12 elseif isSmall then 40 else math.max(20, (screen.X - WIDEST) / 2)
-			-- How high they are follows from what is in them.
-			body.Size = UDim2.new(UDim.new(1, -2 * side), body.Size.Y)
-			under.PaddingBottom = UDim.new(0, BOTTOM[at])
-			halves.FillDirection = if isNarrow then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
-			halves.Padding = UDim.new(0, GAP[at])
-			local isSplit = hasTable and not isNarrow
-			local left = if isSplit then UDim.new(TABLE_SHARE, -GAP[at] / 2) else UDim.new(1, 0)
-			local right = if isSplit then UDim.new(1 - TABLE_SHARE, -GAP[at] / 2) else UDim.new(1, 0)
-			scores.Size, rewards.Size = UDim2.new(left, scores.Size.Y), UDim2.new(right, rewards.Size.Y)
-			local tableHeight = showTable(board, own, at)
-
-			-- Beside the table, the cards and the level's line are as high as it is, within their limits.
-			local high = if isSplit then tableHeight - LEVEL_HEIGHT[at] - LEVEL_GAP[at] else TILE_LEAST[at]
-			local tileHeight = math.clamp(high, TILE_LEAST[at], TILE_MOST[at])
-			stack.Padding = UDim.new(0, LEVEL_GAP[at])
-			across.Padding = UDim.new(0, TILE_GAP[at])
-			tiles.Size = UDim2.new(1, 0, 0, tileHeight)
-			local hasExtras = results.extras ~= ""
-			local count = if hasExtras then 3 else 2
-			scrap.big.Text = `+{UiText.number(results.scrap)}`
-			xp.big.Text = `+{UiText.number(results.xp)}`
-			extras.frame.Visible = hasExtras
-			extras.big.Text = results.extras
-			local isLong = #results.extras > LONG
-			extras.icon.Visible = not isLong and extras.icon.Image ~= ""
-			for _, each in { scrap, xp, extras } do
-				each.frame.Size = UDim2.new(1 / count, -TILE_GAP[at] * (count - 1) / count, 1, 0)
-				each.icon.Size = UDim2.fromOffset(ICON[at], ICON[at])
-				letters(each.small, SMALL_TEXT)
-				each.small.Size = UDim2.new(1, -8, 0, Ui.text(SMALL_TEXT[at], SMALL_TEXT[at]))
-				TvScale.limit(each.limit, Ui.text(BIG_TEXT[at], BIG_TEXT[at]))
-				local rows = if each == extras and isLong then 3 else 1
-				each.big.Size = UDim2.new(1, -8, 0, rows * Ui.text(BIG_TEXT[at], BIG_TEXT[at]))
-			end
-
-			levelRow.Size = UDim2.new(1, 0, 0, LEVEL_HEIGHT[at])
-			level.Text = `LEVEL {results.level}`
-			level.Size = UDim2.new(0, LEVEL_WIDTH[at], 1, 0)
-			letters(level, { 15, 11 })
-			track.Visible = results.levelShare ~= nil
-			track.Position = UDim2.new(0, LEVEL_WIDTH[at], 0.5, 0)
-			track.Size = UDim2.new(1, -LEVEL_WIDTH[at] - XP_WIDTH[at], 0, BAR_HEIGHT[at])
-			fill.Size = UDim2.fromScale(math.clamp(results.levelShare or 1, 0, 1), 1)
-			xpText.Text = results.levelText
-			xpText.Size = UDim2.new(0, XP_WIDTH[at] - 8, 1, 0)
-			letters(xpText, SMALL_TEXT)
-
-			-- Not a trip to the hangar: winners are there already, and the destroyed wake up on their own time.
-			strip.Text = `CLOSES IN {timeLeft}`
-			letters(strip, STRIP_TEXT)
-			strip.Size = UDim2.new(1, 0, 0, STRIP_HEIGHT[at])
+			lastState, lastScreen, lastCovered = state, screen, isCovered
+			render()
 		end,
 	}
 end

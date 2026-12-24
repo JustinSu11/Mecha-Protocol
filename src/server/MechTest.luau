@@ -16,15 +16,12 @@ local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
-local Scavenging = require(script.Parent.Scavenging)
 local Skate = require(script.Parent.Remotes.Skate)
 local Spot = require(script.Parent.Remotes.Spot)
 
 local MechTest = {}
 
 local RESPAWN_TIME = 3
--- There is no Scrap in the test arena, so bots bring some for repairs.
-local BOT_SCRAP = 200
 
 function MechTest.run(yard: Model, extras: number)
 	local points = yard:FindFirstChild("SpawnPoints")
@@ -126,7 +123,6 @@ function MechTest.run(yard: Model, extras: number)
 		end)
 		Collisions.add(mech)
 		mech.Parent = folder
-		Scavenging.add(mech, BOT_SCRAP)
 		Bots.add(mech, skill, mechs)
 	end
 	local wanted = workspace:GetAttribute("BotTest")

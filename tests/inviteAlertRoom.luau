@@ -4,6 +4,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local EdgeColumn = require("../src/shared/EdgeColumn")
 local Vector2 = roblox.Vector2
 
 -- Stands in for everything on the screen that doesn't matter here. It remembers what it is told.
@@ -51,7 +52,7 @@ local ShopUi = anything()
 ShopUi.text, ShopUi.tall = same, same
 gui.AbsolutePosition = Vector2.new(0, 0)
 local modules: { [string]: any } = {
-	EdgeColumn = require("../src/shared/EdgeColumn"),
+	EdgeColumn = EdgeColumn,
 	ShopUi = ShopUi,
 	TipEdge = {
 		of = function()
@@ -145,12 +146,18 @@ do
 	assert(not covers(card, given[3]), `the invite covers the next match's lines on {name}`)
 	assert(card.y == show(given[1], given[2], nil, 0).y, `the lines beside the invite push it down on {name}`)
 end
--- The menu button stays free on an upright phone. On one 390 pixels wide, in Studio on 2026-12-24, it was 44 pixels at 10
--- from the left and 220 from the top, and the card reached from 53 to 373 across and down to 232.
+-- The menu button and the shop's stay free on an upright phone, also without the lines of a match. In Studio on 2026-12-24
+-- the card covered the menu button on one 390 pixels wide.
 for _, size in { { 390, 786 }, { 360, 742 }, { 320, 568 } } do
-	local menu = { x = 10, y = size[2] / 2 - 173, w = 44, h = 44 }
-	local card = show(size[1], size[2], { x = size[1] / 2 - 87, y = 34, w = 174, h = 77 }, 0)
-	assert(not covers(card, menu), `the invite covers the menu button on a phone {size[1]} pixels wide`)
-	assert(card.x + card.w <= size[1] and card.w >= 240, `the invite is {card.w} pixels wide on {size[1]}`)
+	local burger = EdgeColumn.burger(size[1], size[2], false)
+	local shopX, shopY, shopWide = EdgeColumn.shop(size[1], size[2], false)
+	local menu, shop =
+		{ x = burger.x, y = burger.y - 22, w = 44, h = 44 }, { x = shopX, y = shopY - 22, w = shopWide, h = 44 }
+	for _, shown in { { x = size[1] / 2 - 87, y = 110, w = 174, h = 50 }, false } :: { Box | false } do
+		local card = show(size[1], size[2], shown or nil, 0)
+		assert(not covers(card, menu), `the invite covers the menu button on a phone {size[1]} pixels wide`)
+		assert(not covers(card, shop), `the invite covers the shop's button on a phone {size[1]} pixels wide`)
+		assert(card.x + card.w <= size[1] and card.w >= 240, `the invite is {card.w} pixels wide on {size[1]}`)
+	end
 end
 print("ok: an invite stays clear of the next match's lines and the menu button")

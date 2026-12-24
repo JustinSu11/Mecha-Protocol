@@ -53,6 +53,17 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12242007. No more Scrap piles in new arenas
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 20:07 UTC, by Claude
+
+Justin decided on 2026-12-24 that nobody collects Scrap in the arena anymore: [a kill gives health back](DESIGN.md#health-and-scrap-in-a-match), and match Scrap comes from surviving, damage and support.
+
+1. New arena modules and maps need no `ScrapSpots` markers.
+2. Leave the markers in the existing modules and `ReplicatedStorage.ScrapPile` where they are until a version with this change is published, because the published one still uses them. The new code ignores both.
+
 ### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
 
 - **Owner:** Danny's agent
@@ -746,7 +757,7 @@ The fight, the match results and the spectator view now follow the frames in [do
 1. The two squad bars and the clock sit at the top middle, and the other lines in the top left corner have no plate behind them. All of it reads well against the sky.
 2. Two teal arcs around the crosshair empty while you fire and fill again. Both arcs are clean curves with no cut or doubled edge.
 3. With two kinds of weapon, each shows as a round picture of the real part, and the picked one has an orange ring.
-4. On a PC, the dials for boost, ability and repair fill from the bottom while they recover. On a phone they don't show.
+4. On a PC, the dials for spotting, boost and the ability fill from the bottom while they recover. On a phone they don't show.
 5. The Power cells go from white to yellow to red, and the red line sits at a quarter.
 6. At the end, the band shows the table, the rewards and the countdown, and no text is cut off.
 7. As a spectator, the arrows switch pilots and "Back to hangar" works.

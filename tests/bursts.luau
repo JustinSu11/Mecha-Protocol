@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local EffectColor = require("../src/shared/EffectColor")
 local FxImages = require("../src/shared/FxImages")
+local Settings = require("../src/shared/Settings")
 local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
 
@@ -123,6 +124,12 @@ local services: { [string]: any } = {
 local function pair(...)
 	return { ... }
 end
+local hasFewerFlashes = false
+local PlayerSettings = {
+	flash = function(strength)
+		return Settings.flash(strength, hasFewerFlashes)
+	end,
+}
 local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 	environment = {
 		require = function(module)
@@ -133,7 +140,7 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 				return services[name]
 			end,
 		},
-		script = { Parent = folder({ Round = { keep = nothing } }) },
+		script = { Parent = folder({ PlayerSettings = PlayerSettings, Round = { keep = nothing } }) },
 		workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 0, 100) } },
 		Instance = { new = new },
 		os = {
@@ -231,6 +238,27 @@ for _, list in { ShotFx.muzzles, ShotFx.hits } do
 			end
 		end
 	end
+end
+
+-- "Fewer flashes makes flashes softer and never removes them" (docs/DESIGN.md), also for one that was used before.
+local function shine(): { number }
+	local all = {}
+	for _, one in play(ShotFx.hits.Slug, 1, new("Part")) do
+		if one.emitter.LightInfluence == 0 then
+			table.insert(all, one.emitter.Brightness)
+		end
+	end
+	pass(10)
+	table.sort(all)
+	return all
+end
+local usual = shine()
+hasFewerFlashes = true
+local softer = shine()
+hasFewerFlashes = false
+assert(#usual > 0 and #softer == #usual, "Fewer flashes takes some away")
+for at, bright in softer do
+	assert(bright > 0 and bright < usual[at], "Fewer flashes doesn't make a hit softer")
 end
 
 -- A block that broke off left its glowing dent in the air.

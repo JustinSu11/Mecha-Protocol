@@ -144,4 +144,24 @@ for _ = 1, 3000 do
 	readyOnes += if valid then 1 else 0
 end
 assert(readyOnes > 50, "The random builds were hardly ever valid")
+-- Without the frame it stands on, a leg is loose. It is one thing to fix, named, though the mech without it is fine.
+local function fixes(summary: BuildSummary.Summary): number
+	local count = 0
+	for _, item in summary.checks do
+		count += if item.ok then 0 else 1
+	end
+	return count
+end
+local joined = BuildSummary.of(StarterKit.build, StarterKit.owned)
+BuildSummary.loose(joined, {})
+assert(joined.ready and fixes(joined) == 0, "Nothing is loose")
+BuildSummary.loose(joined, { "JunkLeg" })
+assert(not joined.ready and fixes(joined) == 1, `{fixes(joined)} things to fix with a loose leg`)
+local leg = Parts.list.JunkLeg.name
+assert(check(joined, "Parts").text == `{leg} isn't joined`, check(joined, "Parts").text)
+assert(joined.problems[1] == `{leg} isn't joined. Join it again, or saving takes it off`, joined.problems[1])
+local two = BuildSummary.of(StarterKit.build, StarterKit.owned)
+BuildSummary.loose(two, { "JunkLeg", "JunkCannon", "JunkLeg" })
+assert(fixes(two) == 1 and check(two, "Parts").text == `{leg} and 2 more aren't joined`)
+
 print("ok: the starter mech's numbers, each check and 3000 random builds")

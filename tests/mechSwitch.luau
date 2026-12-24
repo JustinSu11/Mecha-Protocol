@@ -150,6 +150,13 @@ local bare = MechCards.of({ StarterKit.build[1] }, StarterKit.owned)
 assert(bare.problem, "A mech that can't fight looks fine")
 assert(MechCards.of(StarterKit.build, {}).problem, "A mech with parts they don't have looks fine")
 
+-- Locked cards: always at least one, and enough to fill the last line.
+for _, case in { { 4, 2, 2 }, { 4, 3, 1 }, { 4, 4, 4 }, { 4, 5, 3 }, { 2, 2, 2 }, { 2, 3, 1 }, { 5, 2, 3 } } do
+	local across, mechs, locked = case[1], case[2], case[3]
+	assert(MechCards.locked(across, mechs) == locked, `{mechs} mechs, {across} on a line: not {locked} locked cards`)
+end
+assert(MechCards.LOCKED == "LOCKED" and MechCards.LOCKED_HINT == "Buy more slots in the shop")
+
 -- The frame: on a PC and a phone on its side, three mechs and the card that sells a slot stand in one line, and each
 -- card fits below Roblox's top bar and the heading, down to its button. An upright phone has two on a line.
 for _, screen in { { 1920, 1080 }, { 1280, 720 }, { 844, 390 }, { 705, 338 }, { 685, 338 }, { 390, 844 }, { 359, 718 } } do
@@ -231,6 +238,7 @@ local Ui = {
 	end,
 	outline = function() end,
 	tint = function() end,
+	PANEL_FADE = 0,
 	label = function(parent, text)
 		local label = make("TextLabel", parent)
 		label.Text = text
@@ -254,7 +262,7 @@ local Ui = {
 
 local serverBuilds = { StarterKit.build, second }
 local serverAt = 1
-local calls = { list = 0, select = 0, buy = 0 }
+local calls = { list = 0, select = 0 }
 local waiting: { thread } = {}
 local refusal: string? = nil
 local function remote(invoke: (...any) -> ...any)
@@ -283,25 +291,20 @@ local remotes = {
 		serverAt = index
 		return true, nil
 	end),
-	BuyProduct = remote(function()
-		calls.buy += 1
-		table.insert(waiting, coroutine.running())
-		coroutine.yield()
-		return true
-	end),
 }
 local function answer()
 	coroutine.resume(assert(table.remove(waiting, 1), "Nothing is waiting"))
 end
 
 local attributes = {}
-local offer: any = nil
+-- Where the shop was opened, and on what.
+local opened: { string } = {}
+local hovered: { [any]: (boolean) -> () } = {}
 local pageDraft = newDraft()
 local client = {
 	MechCards = MechCards,
 	BuildRules = BuildRules,
 	MechLayout = MechLayout,
-	Products = Products,
 	UiText = UiText,
 	Draft = pageDraft,
 	PartCard = { paint = function() end },
@@ -317,26 +320,14 @@ local client = {
 		end,
 	},
 	PartPreview = { TURN = 0, aim = function() end, build = function() end, clear = function() end },
-	RobuxPrices = {
-		get = function()
-			return 79
+	HangarMenu = {
+		open = function(tab: string, item: string)
+			table.insert(opened, `{tab} {item}`)
 		end,
 	},
-	OfferArt = { place = function() end, slot = function() end },
-	OfferCard = {
-		create = function(parent)
-			offer = {
-				button = make("TextButton", parent),
-				view = make("ViewportFrame", parent),
-				name = make("TextLabel", parent),
-				paint = function() end,
-				setDetail = function() end,
-				setPrice = function(price)
-					offer.price = price
-				end,
-				setWords = function() end,
-			}
-			return offer
+	HoverFlip = {
+		watch = function(button, onChange)
+			hovered[button] = onChange
 		end,
 	},
 }
@@ -358,6 +349,8 @@ local MechList = load("src/client/MechList.luau", {
 						end,
 					},
 				}
+			elseif name == "UserInputService" then
+				return { PreferredInput = "a mouse" }
 			end
 			return {
 				WaitForChild = function(_, child: string)
@@ -406,8 +399,42 @@ local function button(index: number): any
 	error(`No card for mech {index}`)
 end
 
-assert(page.count() == 2 and button(1).Text == "IN THE DOCK" and button(2).Text == "PILOT THIS")
-assert(offer.button.Visible and offer.price == "79", "No way to buy another slot")
+-- Justin on 2026-12-24: "just 2 with the others shown on the same screen as locked and tells them to buy more from the
+-- shop when hovered and will take them to that shop item when clicked". The page is as big as a phone on its side.
+local function locked(): { any }
+	local found = {}
+	for _, item in page.frame:GetDescendants() do
+		if item:IsA("TextButton") and item.Name == "Locked" and item.Visible then
+			table.insert(found, item)
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	return found
+end
+-- Whether a locked card says where slots come from, and shows the way there.
+local function says(card: any): boolean
+	local words = 0
+	for _, item in card:GetChildren() do
+		if (item:IsA("TextLabel") or item:IsA("TextButton")) and item.Visible then
+			words += if item.Text == "Buy more slots in the shop" or item.Text == "GO TO THE SHOP" then 1 else 0
+		end
+	end
+	return words == 2
+end
+
+assert(page.count() == 2 and button(1).Text == "IN YOUR DOCK" and button(2).Text == "PILOT THIS")
+assert(#locked() == 2, "Two mechs: the rest of the line isn't locked cards")
+assert(string.find(texts(), "LOCKED", 1, true) and not string.find(texts(), "%d+ ROBUX"), "A price on a locked card")
+local shut = locked()[1]
+assert(not says(shut), "The hint shows before anyone is on the card")
+hovered[shut](true)
+assert(says(shut), "Hovering says nothing")
+hovered[shut](false)
+assert(not says(shut))
+fire(shut, "Activated")
+assert(#opened == 1 and opened[1] == "Extras MechSlot", "The card doesn't lead to the mech slot in the shop")
 
 -- The mech in the dock needs no press, and two quick presses on the other one ask once.
 pageDraft.set(copy)
@@ -418,7 +445,7 @@ assert(calls.select == 1, `The server was asked {calls.select} times`)
 -- Already now, so a builder opened before the answer doesn't get the other mech's copy.
 assert(pageDraft.take() == nil and pageDraft.has(1), "The copy moved to the other mech")
 answer()
-assert(button(2).Text == "IN THE DOCK" and button(1).Text == "PILOT THIS", "The dock mark didn't move")
+assert(button(2).Text == "IN YOUR DOCK" and button(1).Text == "PILOT THIS", "The dock mark didn't move")
 assert(string.find(texts(), "Mech 2 is in your dock now.", 1, true))
 
 -- A no from the server is said in its words, and nothing moves.
@@ -426,19 +453,26 @@ refusal = "Your mech has to be in its dock"
 fire(button(1), "Activated")
 answer()
 assert(string.find(texts(), "Your mech has to be in its dock", 1, true), "Nothing says why it didn't switch")
-assert(button(2).Text == "IN THE DOCK" and pageDraft.has(1), "A refused switch moved something")
+assert(button(2).Text == "IN YOUR DOCK" and pageDraft.has(1), "A refused switch moved something")
 refusal = nil
 
--- One purchase window at a time, and the new slot shows without opening the page again.
-fire(offer.button, "Activated")
-fire(offer.button, "Activated")
-assert(calls.buy == 1, "Two purchase windows")
-answer()
+-- A slot bought in the shop shows without opening the page again, also while the thanks hide the window.
 table.insert(serverBuilds, table.clone(second))
--- The thanks for the purchase hides the window while the slot arrives.
 isShown = false
 fire(attributes, "Purchases")
 isShown = true
 page.refresh()
 assert(page.count() == 3 and button(3).Text == "PILOT THIS", "The bought slot doesn't show")
+assert(#locked() == 1, "Three mechs: one locked card fills the line")
+
+-- One slot, and six: there is always a locked card, and they fill the last line of four.
+for _, case in { { 1, 3 }, { 6, 2 } } do
+	local mechs, expected = case[1], case[2]
+	serverBuilds, serverAt = {}, 1
+	for _ = 1, mechs do
+		table.insert(serverBuilds, table.clone(second))
+	end
+	page.load()
+	assert(page.count() == mechs and #locked() == expected, `{mechs} mechs: not {expected} locked cards`)
+end
 print("ok: saved mechs can be switched, and none is lost or overwritten")

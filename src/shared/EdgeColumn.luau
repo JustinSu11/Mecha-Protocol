@@ -1,6 +1,7 @@
 --!strict
 -- Where the menu buttons go, in pixels. On a screen with room they are one column at the left edge, counted from the top
--- of the screen to the middle of each. On a phone they fold into one hamburger button, and open as a grid beside it.
+-- of the screen to the middle of each. On a phone they fold into one hamburger button, and open as a grid beside it. Only
+-- the shop keeps a button of its own there.
 local EdgeColumn = {}
 
 -- How tall and wide a button of the column is and the gap to the next, as in the Hangar frame. On a touch screen it is as
@@ -10,9 +11,9 @@ local GAP = 4
 -- The least room to the top of the screen, and from the left edge to the column.
 local EDGE = 2
 EdgeColumn.LEFT = 16
--- The rows on foot, from Shop to the Leaderboard, with row 1 in the middle of the screen. In a mech there are three:
+-- The rows on foot, from Shop to Settings, with row 1 in the middle of the screen. In a mech there are three:
 -- leaving it, Shop and Invite.
-local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 5, 2
+local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 6, 2
 -- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
 -- A screen narrower than this is an upright phone.
@@ -21,6 +22,9 @@ local NARROW = 500
 -- the most columns.
 EdgeColumn.WIDTH = 150
 local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 3
+-- The shop's own button beside a folded menu is wide enough for its name and a count of crates with three digits. On an
+-- upright phone their row starts this far down, below the level.
+local SHOP_WIDTH, UPRIGHT_ROW = 120, 54
 
 -- The player's level and Scrap sit in the strip at the very top, at the right, where there is room beside the next match.
 -- That takes this width, and less on a phone, where all of it is smaller. A phone's screen is this low at most. What
@@ -63,32 +67,56 @@ function EdgeColumn.middle(row: number, height: number, isPiloting: boolean, tal
 	return math.max(height / 2 + (FIRST - MIDDLE) * spacing, EDGE + half) + (row - FIRST) * spacing
 end
 
--- The left edge and the middle of the hamburger button, a square as high as the other buttons. It takes the place of
--- the first button that folds into it.
-function EdgeColumn.burger(height: number, isPiloting: boolean): Place
-	return { x = SIDE, y = EdgeColumn.middle(if isPiloting then 1 else FIRST, height, isPiloting, EdgeColumn.HEIGHT) }
+-- How far down the hamburger button and the shop's reach on foot on an upright phone. They are in a row of their own right
+-- below the level, and what else is at the top starts below them. 0 on other screens, which have room beside them.
+function EdgeColumn.rowEnds(width: number, height: number): number
+	return if width < NARROW and width < height then UPRIGHT_ROW + EdgeColumn.HEIGHT else 0
 end
 
--- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the hamburger button, and
+-- The left edge and the middle of the hamburger button, a square as high as the other buttons. On foot it is at the top of
+-- the column, and in a mech below the shop.
+function EdgeColumn.burger(width: number, height: number, isPiloting: boolean): Place
+	local row, ends = if isPiloting then LAST_PILOTING else FIRST, EdgeColumn.rowEnds(width, height)
+	return {
+		x = SIDE,
+		y = if ends > 0 and not isPiloting
+			then ends - EdgeColumn.HEIGHT / 2
+			else EdgeColumn.middle(row, height, isPiloting, EdgeColumn.HEIGHT),
+	}
+end
+
+-- The left edge, the middle and the width of the shop's own button on a phone. On foot it is beside the hamburger button.
+-- In a mech the pilot's weapons need that room, so it is a square with only its icon, above the hamburger button.
+function EdgeColumn.shop(width: number, height: number, isPiloting: boolean): (number, number, number)
+	if isPiloting then
+		return SIDE, EdgeColumn.middle(1, height, true, EdgeColumn.HEIGHT), EdgeColumn.HEIGHT
+	end
+	return SIDE + EdgeColumn.HEIGHT + GRID_GAP, EdgeColumn.burger(width, height, false).y, SHOP_WIDTH
+end
+
+-- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the shop's button, and
 -- above the grid that opens below it.
 function EdgeColumn.admin(width: number, height: number, tall: number?): Place
-	return if EdgeColumn.folds(width, height, tall)
-		then { x = SIDE + EdgeColumn.HEIGHT + 8, y = EDGE }
-		else { x = 12, y = 12 }
+	if not EdgeColumn.folds(width, height, tall) then
+		return { x = 12, y = 12 }
+	end
+	local shop, _, wide = EdgeColumn.shop(width, height, false)
+	return { x = shop + wide + 8, y = if EdgeColumn.rowEnds(width, height) > 0 then UPRIGHT_ROW else EDGE }
 end
 
--- The left edge and the middle of button `at` of an open folded menu, counted from 1. On foot the grid is below the
--- hamburger button. In a mech there are only two, beside it, because the button for leaving is above.
-function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): Place
-	local burger = EdgeColumn.burger(height, isPiloting)
-	local across = EdgeColumn.WIDTH + GRID_GAP
+-- The left edge, the middle and the width of button `at` of an open folded menu, counted from 1. On foot the grid is below
+-- the hamburger button, and on an upright phone two buttons fill the screen's width, so nothing behind them sticks out. In
+-- a mech it is beside the hamburger button, because that is the last row above the thumb.
+function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): (number, number, number)
+	local burger = EdgeColumn.burger(width, height, isPiloting)
 	local left = if isPiloting then SIDE + EdgeColumn.HEIGHT + GRID_GAP else SIDE
+	local top = if isPiloting then burger.y else burger.y + GRID_SPACING + 3
+	local wide = if EdgeColumn.rowEnds(width, height) > 0 and not isPiloting
+		then (width - 2 * SIDE - GRID_GAP) // 2
+		else EdgeColumn.WIDTH
+	local across = wide + GRID_GAP
 	local columns = math.clamp((width - left - SIDE + GRID_GAP) // across, 1, MOST_COLUMNS)
-	local down = (at - 1) // columns + (if isPiloting then 0 else 1)
-	return {
-		x = left + (at - 1) % columns * across,
-		y = burger.y + down * GRID_SPACING + (if isPiloting then 0 else 3),
-	}
+	return left + (at - 1) % columns * across, top + (at - 1) // columns * GRID_SPACING, wide
 end
 
 -- The row of a button in a mech, where leaving it comes first.

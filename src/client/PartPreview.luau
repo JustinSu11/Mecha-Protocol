@@ -8,6 +8,8 @@ local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local ViewFit = require(Shared:WaitForChild("ViewFit"))
 
+local Pictures = require(script.Parent:WaitForChild("Pictures"))
+
 local PartPreview = {}
 
 -- A narrow lens keeps a part's shape from bending at the edges.
@@ -47,6 +49,7 @@ end
 
 -- Takes out whatever the window shows. Its outline and labels stay.
 function PartPreview.clear(view: ViewportFrame)
+	Pictures.done(view)
 	for _, child in view:GetChildren() do
 		if child:IsA("Model") or child:IsA("Camera") or child.Name == "CrateAura" or child.Name == "Pad" then
 			child:Destroy()
@@ -66,6 +69,7 @@ local function fill(view: ViewportFrame, shows: string, model: Model)
 	camera.Parent = view
 	view.CurrentCamera = camera
 	PartPreview.aim(view, PartPreview.TURN)
+	Pictures.show(view, model)
 end
 
 -- Shows one part with its own model, or its plain block if it has none yet.

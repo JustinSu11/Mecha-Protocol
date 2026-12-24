@@ -1,14 +1,14 @@
 --!strict
--- What a bot decides: who it fights, how well it aims, where it walks and when it repairs. No Roblox objects, so Lune can test it.
+-- What a bot decides: who it fights, how well it aims, and where it walks. No Roblox objects, so Lune can test it.
 local BotBrain = {}
 
 -- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
--- fires. It stops to repair once it has less than `repairsBelow` of its health left, from 0 to 1.
-export type Skill = { miss: number, reaction: number, repairsBelow: number }
+-- fires.
+export type Skill = { miss: number, reaction: number }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
-BotBrain.EASIEST = { miss = 8, reaction = 1.5, repairsBelow = 0.4 } :: Skill
-BotBrain.HARDEST = { miss = 2, reaction = 0.4, repairsBelow = 0.8 } :: Skill
+BotBrain.EASIEST = { miss = 8, reaction = 1.5 } :: Skill
+BotBrain.HARDEST = { miss = 2, reaction = 0.4 } :: Skill
 
 -- How much of the way to the hardest an easy bot can be.
 local EASY_SHARE = 1 / 4
@@ -21,8 +21,8 @@ local NEAR, FAR = 0.4, 0.8
 local WEAVE = 40
 -- It drives backward once it is this share of its range away, so it stays about as far off as a walking bot that circles.
 local WEAVE_NEAR = 0.7
--- With less Scrap than this, a repair isn't worth standing still for.
-local LEAST_SCRAP = 20
+-- With this share of its Power left or less, a bot looks for a weak enemy: a kill repairs it.
+local HURT = 0.6
 -- A flying bot wants its feet this many studs over the ground, each one a bit differently, and lets them be this far
 -- off before it rises or sinks. It stays this far under its ceiling.
 local CRUISE_LOW, CRUISE_HIGH, CRUISE_SLACK = 100, 140, 10
@@ -36,7 +36,6 @@ function BotBrain.skill(roll: number): Skill
 	return {
 		miss = easiest.miss + (hardest.miss - easiest.miss) * roll,
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
-		repairsBelow = easiest.repairsBelow + (hardest.repairsBelow - easiest.repairsBelow) * roll,
 	}
 end
 
@@ -63,10 +62,10 @@ function BotBrain.miss(skill: Skill, distance: number, roll: number): number
 	return math.tan(math.rad(skill.miss)) * distance * roll
 end
 
--- Whether to stop for a repair. `condition` is how much of its health the mech has left, from 0 to 1. `isSafe` is when
--- it sees no enemy and wasn't hit for a moment.
-function BotBrain.wantsRepair(skill: Skill, condition: number, scrap: number, isSafe: boolean): boolean
-	return isSafe and scrap >= LEAST_SCRAP and condition < skill.repairsBelow
+-- How far away an enemy counts for a bot, in studs. A hurt bot counts a weak one as closer, because destroying that one
+-- repairs it. `own` and `theirs` are how much of their Power each has left, from 0 to 1.
+function BotBrain.feelsLike(distance: number, own: number, theirs: number): number
+	return if own <= HURT then distance * theirs else distance
 end
 
 -- How high over the ground a flying bot wants to be, in studs. `roll` goes from 0 to 1.

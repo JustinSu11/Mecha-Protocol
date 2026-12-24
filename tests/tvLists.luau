@@ -96,6 +96,8 @@ for _, tv in { false, true } do
 	CardPictures.create(list, function(id)
 		drawn[id] = true
 	end, function()
+		return false
+	end, function()
 		return COLUMNS, LINE
 	end)(ids)
 	for _ = 1, 20 do

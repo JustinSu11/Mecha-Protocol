@@ -436,9 +436,12 @@ function AdminScreen.start()
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	-- It would also cover the heading of a hangar window or the leaderboard.
+	-- It would also cover the heading of a hangar window, the leaderboard or the match results.
 	RunService.PreRender:Connect(function()
-		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		open.Visible = ProximityPromptService.Enabled
+			and not HangarMenu.isOpen()
+			and not HangarMenu.showsResults()
+			and not Tablet.isOpen()
 	end)
 
 	local stage = Instance.new("Frame")
@@ -1153,16 +1156,16 @@ function AdminScreen.start()
 		local state = ReplicatedStorage:FindFirstChild("MatchState")
 		local phase = state and state:GetAttribute("Phase")
 		local timeLeft = state and state:GetAttribute("TimeLeft")
-		local ready = state and state:GetAttribute("Ready")
-		local needed = state and state:GetAttribute("Needed")
+		local players = state and state:GetAttribute("Players")
+		local joining = state and state:GetAttribute("Bots")
 		local clock = if typeof(timeLeft) == "number" then UiText.clock(timeLeft) else ""
 		phaseText.Text = if phase == "Break"
-			then `Break · next fight in {clock}`
+			then if timeLeft == 0 then "Break · no match starting yet" else `Break · next fight in {clock}`
 			elseif phase == "Fight" then `Fighting · {clock} left`
 			elseif typeof(phase) == "string" then `{phase} · {clock}`
 			else "No match yet"
-		readyText.Text = if typeof(ready) == "number" and typeof(needed) == "number"
-			then `{ready} squads ready of {needed} needed`
+		readyText.Text = if typeof(players) == "number" and typeof(joining) == "number"
+			then `{players} players waiting, {joining} bots`
 			else ""
 		local set = state and state:GetAttribute("AdminBots")
 		botText.Text = AdminActions.botsLine(if typeof(set) == "number" then set else nil)
@@ -1315,7 +1318,7 @@ function AdminScreen.start()
 			end
 		end
 		local hud = playerGui:FindFirstChild("MatchHud")
-		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "Skip" } do
+		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "LevelAndScrap", "Skip" } do
 			avoid(hud and hud:FindFirstChild(name, true))
 		end
 		local weapons = playerGui:FindFirstChild("WeaponBar")
