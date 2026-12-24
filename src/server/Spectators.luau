@@ -202,10 +202,15 @@ function Spectators.start(yard: Model)
 		while true do
 			task.wait(TICK)
 			for player in seats do
-				show(player, 0)
-				if visiting[player] and player:GetAttribute("Watching") == "" then
-					Spectators.leave(player)
-				end
+				-- An error for one spectator is logged, or nobody's view would follow the fight anymore.
+				xpcall(function()
+					show(player, 0)
+					if visiting[player] and player:GetAttribute("Watching") == "" then
+						Spectators.leave(player)
+					end
+				end, function(problem)
+					warn(`Spectating for {player.UserId} failed: {debug.traceback(tostring(problem))}`)
+				end)
 			end
 		end
 	end)

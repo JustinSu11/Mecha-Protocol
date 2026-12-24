@@ -60,11 +60,17 @@ function PilotSync.start(mechOf: (Player) -> Model?, botPilots: () -> { [Model]:
 	task.spawn(function()
 		while true do
 			task.wait(TICK)
+			-- An error for one pilot is logged, or the rigs would stop moving for everybody.
+			local function report(problem: unknown)
+				warn(`Acting out a pilot failed: {debug.traceback(tostring(problem))}`)
+			end
 			for _, player in Players:GetPlayers() do
-				update(player.Character, mechOf(player))
+				xpcall(function()
+					update(player.Character, mechOf(player))
+				end, report)
 			end
 			for pilot, mech in botPilots() do
-				update(pilot, mech)
+				xpcall(update, report, pilot, mech)
 			end
 		end
 	end)
