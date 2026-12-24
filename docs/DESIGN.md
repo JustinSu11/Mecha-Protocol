@@ -193,7 +193,7 @@ Justin's words, 2026-12-18: "The lifts should take them up at a random place in 
 
 Claude chose these details, so they can change:
 
-- A lift stays at least 580 studs from the hangar ring, and faces roughly toward the middle.
+- A lift stays at least 580 studs from the arena's edge, and faces roughly toward the middle.
 - It stands 1 stud above the ground. The ground isn't cut open: others see the mech rise out of a black opening under the lid, and the rider sees the sky through the shaft.
 - **Walls protect the start.** With 32 mechs at once, nine of ten lifts have a rival in sight. So four steel walls come out of the ground around each lift before its lid opens. They stand 15 studs higher than the tallest mech on it, at least 90, and sink three seconds after everyone is up. They work like the [jet blast deflectors](https://en.wikipedia.org/wiki/Jet_blast_deflector) on an aircraft carrier. The pilot inside sees through their own walls. Justin approved the idea with the arena on 2026-12-24. The heights and seconds are Claude's choice.
 - Places aren't checked for a clear view to other squads.
@@ -315,29 +315,31 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 ### The arena
 
-The arena is a scrapyard wasteland inside the hangar ring, where giant machines came to die. Its wrecks change for every match, so a small set of them gives a huge number of maps.
+The arena is a scrapyard wasteland where giant machines came to die. Its wrecks change for every match, so a small set of them gives a huge number of maps.
 
 **The arena follows Robocraft's map rules.** Justin asked for it on 2026-12-24: "Copy how robocraft designs its terrain and maps", and "The map needs to be more high quality". The same day he saw the plan and tapped "Build this arena". It replaces the battle royale landscape of 2026-12-21 and the pinwheel before it. We take over the rules, never one of Robocraft's maps, models or names. No source gives sizes or drive times, so ours are Claude's choice.
 
 | Robocraft's rule | In our arena |
 | --- | --- |
-| Big shapes of land hide you, not scattered props | Ridges up to 600 studs high, shelves 150 to 300 studs up, a pit 180 deep, and canyons between them |
-| Smooth ground to drive on, dark steep rock where you can't | 86% of the arena can be driven on. Ground is sand and dirt, and everything too steep is layered rock |
+| Big shapes of land hide you, not scattered props | Ridges up to 1,480 studs high, shelves 370 to 750 studs up, a pit 450 deep, and canyons between them |
+| Smooth ground to drive on, dark steep rock where you can't | 87% of the arena can be driven on. Ground is sand and dirt, and everything too steep is layered rock |
 | Dirt roads show the way | A ring road, a loop around the middle, and roads up to the shelves |
-| One huge landmark in the middle | A fallen giant mech, 1,400 studs long. Mechs fight under its ribs and arms |
+| One huge landmark in the middle | A fallen giant mech, 3,500 studs long. Mechs fight under its ribs and arms |
 | Every area has its own character | Ten wreck sites, each with another wreck every match |
 | Shortcuts carry a risk | The gully under the giant, narrow back ways and the pit |
-| Few large pieces and clean ground | No litter and no groves of props. Ninety large pieces stay where they are: scrap walls, fallen towers and boulders at the foot of the cliffs |
+| Few large pieces and clean ground | No litter and no groves of props. About ninety large pieces stay where they are: scrap walls, fallen towers and boulders at the foot of the cliffs |
 
 Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and [map structures](https://robocraft.fandom.com/wiki/Map_Structures), the [maps from above](https://www.moddb.com/games/robocraft/news/robocraft-releases-top-down-view-of-the-multiplayer-maps) on ModDB, and the [Steam pictures](https://store.steampowered.com/app/301520).
+
+**It is 16,000 studs across,** 2.5 times as wide as the arena before it, and everything in it grew with it. Justin asked for that on 2026-12-24: "Make sure our arena is on the same scale as the robocraft maps", and tapped "2.5 times wider". Every mech drives 2.5 times as fast in return (`src/shared/Pace.luau`), so a mech with a speed of 80 in the part tables still crosses it in 84 seconds. The ground and the wrecks are designed on a map of 6,400 studs and stand in the game 2.5 times as large. The lifts, their walls and the pads keep their size.
 
 **It fits every mech up to 330 studs** (see [Scale](#scale)). Measured on the height map with all wrecks in place, and Claude's choice where Justin didn't say it:
 
 - The biggest mech gets to all 32 lift places, whichever wrecks a match brings and however they are turned. Its longest way is at most a quarter longer than without the wrecks.
-- A 100-stud mech gets to every lift place and every site, and finds full cover within 400 studs in 93 of 100 places. The biggest one finds it in 36 of 100. That is the price of its size.
-- About a fifth of the ground is open enough to see 800 studs in half of all directions.
-- 32 marked places are level enough for a lift of 360 studs square. The closest two are 400 studs apart, and the farthest is 2,625 from the middle.
-- The ground in front of every airlock is level, 360 studs wide and 350 deep.
+- A 100-stud mech gets to every lift place and every site, and when it is seen, it finds full cover within 1,000 studs in 97 of 100 places. The biggest one finds it in 86 of 100.
+- Two 100-stud mechs that are 1,000 studs apart see each other in 82 of 100 cases, at 2,250 studs in 41 and at 3,000 studs in 31. For two of the biggest mechs it is 97, 64 and 46.
+- 32 marked places are level enough for a lift of 360 studs square. The closest two are 1,005 studs apart, and the farthest is 6,560 from the middle.
+- The ground gets level toward the edge, with rocks in front of it.
 
 **How a map is built**
 
@@ -358,7 +360,9 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio.
+**Every player's device keeps all wrecks loaded,** because they show where a pilot is from the other end of the arena. All of them together are about 160 meshes and 200,000 triangles.
+
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_export.py` packs the land, and `models/map/arena_ground.luau` writes it into Studio's terrain.
 
 **Map pieces come from Blender too**
 
@@ -416,7 +420,7 @@ The values live in the presets under `ServerStorage.ScrapyardKit.Skies`. The ear
 
 - **The hangar ring** walls in the arena, with guard towers and floodlights on top. Each airlock keeps its forcefield on the arena side as a window, so players in the hangar can watch the fight without a spectator headset. It is see-through but solid: no mech, shot or pilot gets through it in either direction.
 - **Look:** rust and grime, with dull surroundings so painted mechs stand out.
-- **Size:** all three levels use the same ring. The Solo arena spans 6,400 studs between opposite wall faces. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
+- **Size:** all three levels use the same ring. The arena is 16,000 studs across. Each of the 32 airlocks has a 136-stud hangar door for a mech up to 120 studs wide. See [Scale](#scale).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
 
