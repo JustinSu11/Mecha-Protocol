@@ -4,6 +4,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Aim = require(Shared.Aim)
+local BodyParts = require(Shared.BodyParts)
 local ChassisBoxes = require(Shared.ChassisBoxes)
 local BuildRules = require(Shared.BuildRules)
 local Fork = require(Shared.Fork)
@@ -11,6 +12,7 @@ local MechLayout = require(Shared.MechLayout)
 local MechStats = require(Shared.MechStats)
 local PartBlock = require(Shared.PartBlock)
 local Parts = require(Shared.Parts)
+local WeaponPick = require(Shared.WeaponPick)
 
 local MechAssembly = {}
 
@@ -18,6 +20,10 @@ local MechAssembly = {}
 PhysicsService:RegisterCollisionGroup("Mechs")
 PhysicsService:RegisterCollisionGroup("Wrecks")
 PhysicsService:CollisionGroupSetCollidable("Mechs", "Wrecks", false)
+-- The pieces of a dock carry pilots, but never hold a mech.
+MechAssembly.DOCKS = "Docks"
+PhysicsService:RegisterCollisionGroup(MechAssembly.DOCKS)
+PhysicsService:CollisionGroupSetCollidable("Mechs", MechAssembly.DOCKS, false)
 
 -- Roblox mass for each unit of part weight.
 local MASS = 200
@@ -160,8 +166,8 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
 	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
-	-- Legs, wheels and the like stand on the ground. Walk moves the top of a leg along with the body.
-	if Parts.list[placed.id].kind ~= "Movement" then
+	-- Legs, wheels and tracks stand on the ground. Walk moves the top of a leg along with the body.
+	if BodyParts.has(placed.id) then
 		ride(root, block)
 	else
 		rideSleeve(root, block)
@@ -173,9 +179,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
-	-- A body part whose mesh is its block bounces as a whole with every step.
-	local bounces = Parts.list[placed.id].kind == "Structure" and not block:FindFirstChild("SkinJoint")
-	PartBlock.weld(if bounces then bodyOf(root) else root, block)
+	PartBlock.weld(if BodyParts.bounces(block) then bodyOf(root) else root, block)
 	block.Parent = mech
 	return block
 end
@@ -331,13 +335,20 @@ function MechAssembly.split(
 	return loose, MechAssembly.join(mech, build, left)
 end
 
--- The caller checks the build first. The middle of the grid ends up `height` studs above `ground`, facing the same way.
+-- The caller checks the build first. The mech stands on `ground`, facing the same way, with as much of it on the left as on
+-- the right and in front as behind. Many builds reach further to one side of the grid's middle than to the other.
 -- Set the mech's Parent to put it in the world.
 function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	local stats = MechStats.of(build)
 	local mech = Instance.new("Model")
 	mech.Name = "Mech"
 	mech.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local ids: { string } = {}
+	for _, placed in build do
+		table.insert(ids, placed.id)
+	end
+	-- The kinds of gun in the order of their keys, which stays when guns are shot off.
+	mech:SetAttribute("Kinds", table.concat(WeaponPick.kinds(ids), " "))
 
 	-- All the weight sits in one hidden part, so a lopsided mech still drives straight.
 	local root = Instance.new("Part")
@@ -372,7 +383,7 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	face.Parent = root
 	MechAssembly.setStats(mech, stats)
 
-	-- The models of everything but the legs hang on this instead of on their blocks. Walk moves its `Bounce` joint on
+	-- The models of everything but legs, wheels and tracks hang on this instead of on their blocks. Walk moves its `Bounce` joint on
 	-- each player's device, so the body drops and leans with every step while the blocks that get hit stay put.
 	-- It is a motor, because moving a weld that carries a thousand pieces makes Roblox rebuild them every frame.
 	local body = hidden("Body", root.CFrame)
@@ -385,7 +396,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 
 	local cubes: { number } = {}
 	local onGrid = BuildRules.onGrid(build)
-	for index, spot in MechLayout.place(build) do
+	local spots = MechLayout.place(build)
+	for index, spot in spots do
 		if onGrid and joins(build[index].id) then
 			table.insert(cubes, index)
 		else
@@ -393,7 +405,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 		end
 	end
 	MechAssembly.join(mech, build, cubes)
-	mech:PivotTo(ground * CFrame.new(0, stats.height + 2, 0))
+	local low, high = MechLayout.bounds(build, spots)
+	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height + 2, -(low.z + high.z) / 2))
 	return mech
 end
 
