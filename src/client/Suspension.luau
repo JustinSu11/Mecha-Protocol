@@ -6,6 +6,7 @@
 -- https://www.aircraftsystemstech.com/p/there-are-many-different-designsof.html
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BodyParts = require(Shared:WaitForChild("BodyParts"))
 local Fork = require(Shared:WaitForChild("Fork"))
 local Parts = require(Shared:WaitForChild("Parts"))
 
@@ -42,8 +43,9 @@ local function piece(block: BasePart, name: string, color: Color3, holder: BaseP
 	return hold
 end
 
--- How far along the block the mech holds a strut: the spot nearest to `along` that has a body part right above it.
-local function held(block: BasePart, along: number): number
+-- How far along the block the mech holds a strut: the spot nearest to `along` that has a body part right above it when the mech
+-- is at rest. `seat` is how far the body is from there now, seen from the block.
+local function held(block: BasePart, along: number, seat: CFrame): number
 	local mech, size = block.Parent, block.Size
 	local best, nearest = along, math.huge
 	for _, other in if mech then mech:GetChildren() else {} do
@@ -55,10 +57,11 @@ local function held(block: BasePart, along: number): number
 		-- too thin for that, so there it only has to be under the middle.
 		local thin = math.min(other.Size.X, other.Size.Y, other.Size.Z)
 		local spare = math.sign(along) * math.min(size.Y * THICK * 1.1 + SWAY, thin * 0.45)
+		local rest = block.CFrame * (if BodyParts.bounces(other) then seat else CFrame.identity)
 		for step = -10, 10 do
 			local z = step / 20 * size.Z
 			-- Over the wheel itself, because a narrow body doesn't reach further in. The yoke goes from there to the strut.
-			local above = block.CFrame * Vector3.new(0, size.Y / 2 + 1, z + spare)
+			local above = rest * Vector3.new(0, size.Y / 2 + 1, z + spare)
 			local at, half = other.CFrame:PointToObjectSpace(above), other.Size / 2
 			local isUnder = math.abs(at.X) < half.X and math.abs(at.Y) < half.Y and math.abs(at.Z) < half.Z
 			if isUnder and math.abs(z - along) < nearest then
@@ -94,7 +97,7 @@ function Suspension.hold(
 		local along = if isTrack then size.Z * APART * (if index == 1 then -1 else 1) else 0
 		local yoke = holdOf(block, `Yoke{index}`)
 		local kept = yoke and yoke:GetAttribute("Spot")
-		local spot = if typeof(kept) == "number" then kept else held(block, along)
+		local spot = if typeof(kept) == "number" then kept else held(block, along, seat)
 		-- A track is held right below the body, also when that is shorter than the track. A strut that leans to a spot further out
 		-- comes out of the front of the body.
 		local hub = Vector3.new(aside, 0, if isTrack then spot else along)

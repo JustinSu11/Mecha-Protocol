@@ -124,8 +124,12 @@ function Gait.sprawl(phase: number, folds: number, hip: number): (number, number
 		return 0, 0, 0
 	end
 	local done = (phase - sprawl.duty) / (1 - sprawl.duty)
-	local up = math.sin(math.pi * done)
-	return sprawl.lift * hip * up, sprawl.snap * folds * math.sin(2 * math.pi * done), sprawl.bow * hip * up
+	-- A mech that walks to the side folds and stretches its legs so far that they would snap. So that is spread over the whole
+	-- step, and the foot goes up and down slower where it is close to the hip, and a little less high.
+	local far = math.clamp(math.abs(folds) / hip - 0.5, 0, 0.7) * math.sign(folds)
+	local up = math.sin(math.pi * (done + far * done * (1 - done))) * (1 - 0.3 * math.abs(far))
+	local early = sprawl.snap * math.clamp(folds, -hip / 2, hip / 2) * math.sin(2 * math.pi * done)
+	return sprawl.lift * hip * up, early, sprawl.bow * hip * math.sin(math.pi * done)
 end
 
 -- How far from its hip a leg can put its ankle when it slides all the way out.
