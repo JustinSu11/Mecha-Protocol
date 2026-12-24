@@ -58,11 +58,25 @@ assert(
 	"High above the hangar is outside"
 )
 
--- The sun stands up, to the side and toward the arena, in every bay alike.
+-- Where Roblox puts the sun. The numbers were measured in Studio with Lighting:GetSunDirection() on 2026-12-24.
 local function direction(clock: number, latitude: number)
 	local turn, lean = math.rad(clock * 15), math.rad(latitude - 23.5)
 	return Vector3.new(math.sin(turn) * math.cos(lean), -math.cos(turn) * math.cos(lean), math.sin(lean))
 end
+for _, seen in
+	{
+		{ 6, 0, Vector3.new(0.91706, 0, -0.39875) },
+		{ 12, 23.5, Vector3.new(0, 1, 0) },
+		{ 12, -30, Vector3.new(0, 0.59483, -0.80385) },
+		{ 14.5, 41.733, Vector3.new(-0.57819, 0.75352, 0.3129) },
+		{ 10, -20, Vector3.new(0.36269, 0.6282, -0.68835) },
+		{ 8, 67, Vector3.new(0.62819, 0.36268, 0.68836) },
+	}
+do
+	assert((direction(seen[1], seen[2]) - seen[3]).Magnitude < 0.001, `The sun at {seen[1]}, {seen[2]} is elsewhere`)
+end
+
+-- The sun stands up, to the side and toward the arena, in every bay alike.
 for slot = 1, 32 do
 	local angle = math.rad(slot * 360 / 32)
 	local outward = Vector3.new(math.sin(angle), 0, math.cos(angle))
