@@ -776,21 +776,6 @@ function MechLayout.toGrid(build: BuildRules.Build, old: boolean?): (BuildRules.
 	return tidy, #build - #tidy
 end
 
--- Whether an older build hangs together properly enough to be laid out from its snaps.
-function MechLayout.laidOut(build: BuildRules.Build): boolean
-	for index = 2, #build do
-		local placed = build[index]
-		local parent = placed.parent and build[placed.parent]
-		if not parent or (placed.parent :: number) >= index or not placed.snap or not partOf(parent.id) then
-			return false
-		end
-		if not partOf(parent.id).snaps[placed.snap] or not partOf(placed.id) then
-			return false
-		end
-	end
-	return true
-end
-
 -- Only call this with a build that BuildRules accepts.
 function MechLayout.place(build: BuildRules.Build, old: boolean?): { Spot }
 	local spots: { Spot } = { { position = vec(0, 0, 0), right = FACES.Right, up = FACES.Top, back = FACES.Back } }
@@ -859,7 +844,10 @@ end
 local function gridWithoutPlates(build: BuildRules.Build, old: boolean): BuildRules.Build
 	local kept: BuildRules.Build, plates: BuildRules.Build = {}, {}
 	for _, placed in build do
-		table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
+		-- A damaged part with no place on the grid can't go anywhere. `tidy` would drop it later anyway.
+		if placed.cell and placed.face then
+			table.insert(if OldPlates.frame(placed.id) then plates else kept, placed)
+		end
 	end
 	for _, placed in kept do
 		if not partOf(placed.id) then
@@ -1219,9 +1207,26 @@ local function stand(build: BuildRules.Build, old: boolean): BuildRules.Build
 	return stood
 end
 
+-- An older build without the parts that don't hang properly from its first one, because a damaged save or a cheater
+-- can hold any parent and snap. Only what is left can be laid out.
+local function hung(build: BuildRules.Build): BuildRules.Build
+	local ok: { [BuildRules.Placed]: boolean } = {}
+	for index, placed in build do
+		local parent = placed.parent and placed.parent < index and build[placed.parent]
+		-- A plate holds nothing.
+		ok[placed] = index == 1
+			or (parent and ok[parent] and placed.snap and not OldPlates.frame(parent.id)) and partOf(parent.id).snaps[placed.snap] ~= nil
+			or false
+	end
+	return without(build, function(placed)
+		return not ok[placed]
+	end)
+end
+
 -- Moves an older build onto today's grid, with its movement parts where they can stand. With `old`, its parts first go
 -- where they were before 2026-12-24.
-local function moved(build: BuildRules.Build, old: boolean): BuildRules.Build
+local function moved(stored: BuildRules.Build, old: boolean): BuildRules.Build
+	local build = if BuildRules.onGrid(stored) then stored else hung(stored)
 	local hasPlates = false
 	for _, placed in build do
 		hasPlates = hasPlates or OldPlates.frame(placed.id) ~= nil
@@ -1385,6 +1390,11 @@ local function onToday(build: BuildRules.Build): BuildRules.Build
 			best = other
 		end
 	end
+	-- A result that still can't fight, with parts left out, can read differently again. It is read until it stays, so a
+	-- damaged mech doesn't change from one load to the next.
+	if #best > 0 and #best < #build and #MechLayout.problems(best) > 0 then
+		return onToday(best)
+	end
 	return best
 end
 
@@ -1419,12 +1429,6 @@ function MechLayout.read(raw: unknown): BuildRules.Build?
 	local build = known(withoutLooks(OldParts.swapCpu(stored)))
 	if #build == 0 then
 		return nil
-	end
-	if not BuildRules.onGrid(build) then
-		local bare = snapsWithoutPlates(build)
-		if not MechLayout.laidOut(bare) then
-			return bare
-		end
 	end
 	local best = onToday(build)
 
