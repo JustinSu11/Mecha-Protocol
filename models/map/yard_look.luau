@@ -70,6 +70,9 @@ return function(list, ids)
 		for _, part in ring.Yard:GetChildren() do
 			if HIDDEN[part.Name] then
 				part.Transparency, part.CastShadow = 1, false
+			elseif part.Name == "StageScreen" then
+				-- For src/client/YardScreens.luau, which draws on it.
+				part:AddTag("StageScreen")
 			end
 		end
 		-- The guard towers, the wire and the floodlights of the yard take the place of those that stood on the old roof.
