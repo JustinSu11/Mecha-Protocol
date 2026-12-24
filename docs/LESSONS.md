@@ -243,6 +243,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
 
+### L66. What breaks in a film really breaks
+
+- **Meant:** In the crate film, the moon was a painted picture whose cut-out pieces slid apart. Justin saw an image, not an animation. He wants real animation of high quality.
+- **Sure:** yes
+- **Do:** Whatever breaks, burns or flies is a solid model with its own motion, or moments of simulated fire and dust that play one after another. A flat picture may only be light, such as a glow or a flash.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/moonBreak.luau` for the moon, and by eye: twenty pictures a second, next to the reference
+- **Repeats:** 0
+
 ## The game
 
 ### L13. Every part is worth choosing
