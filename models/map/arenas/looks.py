@@ -138,6 +138,17 @@ DARKER = 0.55
 # rock, it has to get more blue than that. Roblox's own textures, such as snow, aren't measured yet and count as 1.
 DIRT, STONE = (0.66, 0.61, 0.56), (0.36, 0.31, 0.23)
 LEFT = {"Sand": DIRT, "Ground": DIRT, "Mud": DIRT, "Salt": DIRT, "Rock": STONE, "Slate": STONE, "Basalt": STONE}
+# Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
+# snow (221, 227, 233), ground (205, 215, 220), mud (174, 193, 209), salt (155, 178, 201), ice (116, 199, 218).
+MEASURED = {
+    "glacier": {
+        "Snow": [155, 171, 191],
+        "Ground": [144, 174, 227],
+        "Mud": [115, 134, 157],
+        "Salt": [90, 107, 134],
+        "Glacier": [53, 109, 132],
+    }
+}
 
 
 def linear(v):

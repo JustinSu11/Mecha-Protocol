@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import arena_export
-from looks import LOOKS, mixed, rgb, shaded, usual
+from looks import LOOKS, mixed, rgb, shaded, usual, MEASURED
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
@@ -60,7 +60,8 @@ def looks(name):
         kinds.append((SECOND[kind], glow or color))
         if name in POOL:
             out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
-    out["kinds"] = [(material, [round(v) for v in rgb(code, material)]) for material, code in kinds]
+    right = MEASURED.get(name, {})
+    out["kinds"] = [(material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds]
     return out
 
 
