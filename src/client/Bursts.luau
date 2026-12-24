@@ -31,9 +31,13 @@ local SAME_SIZE = 0.05
 local ONE_PICTURE = 0.1
 -- An effect touches the ground when it is this close above it at scale 1, in studs.
 local TOUCHES = 60
--- How far in front of the surface a puff of ours is drawn, in studs at scale 1. Without it, the surface that was hit
--- cuts through the middle of the blast.
+-- How far in front of its place a puff of ours is drawn at least, in studs at scale 1. A blast is a ball, so it is drawn
+-- in front by its radius. Without that, the surface that was hit hides all but its edges.
 local IN_FRONT = 8
+-- Roblox lays the picture of a streak sideways along its flight. This turns the top of ours forward, in degrees.
+local FORWARD = -90
+-- Emitters that nothing used for this long go away, and this is also the time between two looks at them, in seconds.
+local IDLE = 20
 -- Seconds between two looks at how far away a trail of smoke is.
 local SMOKE_EVERY = 0.1
 -- How many puffs of smoke and flames a flying missile leaves, a second.
@@ -78,9 +82,12 @@ type Made = {
 -- The emitters and lights of one effect at one size. They can play it again as soon as the last layer has started and
 -- nothing sticks to them any more, because the particles stay where they were in the world.
 type Rig = { Made }
+-- The ones that wait to be used again, and since when. The one that waits longest is first.
+type Waiting = { { rig: Rig, since: number } }
 
--- The ones that wait to be used again, by effect and size.
-local free: { [Vfx.Effect]: { [number]: { Rig } } } = {}
+-- By effect and size.
+local free: { [Vfx.Effect]: { [number]: Waiting } } = {}
+local cleaned = os.clock()
 -- How many particles and lights show right now.
 local particles, lights = 0, 0
 local random = Random.new()
@@ -315,7 +322,9 @@ local function ours(emitter: ParticleEmitter, layer: Vfx.Layer, picture: Vfx.Pic
 	elseif picture.flat then
 		emitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
 	end
-	if not (picture.streak or picture.level or picture.whole) then
+	if picture.streak then
+		emitter.Rotation = NumberRange.new(FORWARD)
+	elseif not (picture.level or picture.whole) then
 		emitter.Rotation = NumberRange.new(0, 360)
 	end
 	local spin = picture.spin or 0
@@ -332,8 +341,20 @@ local function grows(from: number, to: number): NumberSequence
 	return NumberSequence.new(points)
 end
 
--- An emitter for the puffs of a layer. `sheet` picks one of the pictures it can have.
-local function newEmitter(layer: Vfx.Layer, scale: number, sheet: number): ParticleEmitter
+-- How far in front of its place an effect is drawn, in studs at scale 1. The flames of a gun stay at its barrel.
+local function radius(effect: Vfx.Effect): number
+	local widest = IN_FRONT
+	for _, layer in effect.layers do
+		if layer.kind == "Puffs" and (layer.layer == 2 or layer.layer == 3) and not layer.sticks then
+			widest = math.max(widest, layer.to / 2)
+		end
+	end
+	return widest
+end
+
+-- An emitter for the puffs of a layer. `sheet` picks one of the pictures it can have, and `front` is how far in front of
+-- its place it is drawn.
+local function newEmitter(layer: Vfx.Layer, scale: number, sheet: number, front: number): ParticleEmitter
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Enabled = false
 	emitter.Color = ColorSequence.new(colorOf(layer))
@@ -351,7 +372,7 @@ local function newEmitter(layer: Vfx.Layer, scale: number, sheet: number): Parti
 		ours(emitter, layer, picture, sheet)
 		emitter.Size = grows(layer.from * scale, layer.to * scale)
 		-- A dent lies on the surface itself.
-		emitter.ZOffset = if picture.flat then 0.5 else (IN_FRONT + picture.order) * scale
+		emitter.ZOffset = if picture.flat then 0.5 else (front + picture.order) * scale
 	else
 		stock(emitter, layer)
 		emitter.Size = NumberSequence.new(layer.from * scale, layer.to * scale)
@@ -371,10 +392,10 @@ end
 local function newRig(effect: Vfx.Effect, scale: number): Rig
 	local rig: Rig = {}
 	-- The flames and the smoke of one blast are from the same sheet.
-	local sheet = random:NextInteger(0, 1)
+	local sheet, front = random:NextInteger(0, 1), radius(effect)
 	for _, layer in effect.layers do
 		if layer.kind == "Puffs" then
-			local emitter, spot = newEmitter(layer, scale, sheet), newSpot()
+			local emitter, spot = newEmitter(layer, scale, sheet, front), newSpot()
 			emitter.Parent = spot
 			table.insert(rig, { layer = layer, picture = pictureOf(layer), spot = spot, emitter = emitter })
 		elseif layer.kind == "Light" then
@@ -406,7 +427,7 @@ local function busyFor(effect: Vfx.Effect): number
 end
 
 -- Keeps the emitters for the next time, unless one stuck to a part that is gone, and it with that part.
-local function giveBack(waiting: { Rig }, rig: Rig)
+local function giveBack(waiting: Waiting, rig: Rig)
 	for _, made in rig do
 		if not made.spot:IsDescendantOf(game) then
 			removeRig(rig)
@@ -416,7 +437,26 @@ local function giveBack(waiting: { Rig }, rig: Rig)
 	for _, made in rig do
 		made.spot.Parent = workspace.Terrain
 	end
-	table.insert(waiting, rig)
+	table.insert(waiting, { rig = rig, since = os.clock() })
+end
+
+-- Removes the emitters that nothing used for a while, so that a long fight doesn't leave more and more of them behind.
+local function clean()
+	local now = os.clock()
+	if now - cleaned < IDLE then
+		return
+	end
+	cleaned = now
+	for _, sizes in free do
+		for _, waiting in sizes do
+			local oldest = waiting[1]
+			while oldest and now - oldest.since > IDLE do
+				removeRig(oldest.rig)
+				table.remove(waiting, 1)
+				oldest = waiting[1]
+			end
+		end
+	end
 end
 
 local function shine(made: Made, lamp: PointLight)
@@ -461,6 +501,7 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 	if not isSeen or (effect.often and particles >= FULL) then
 		return false
 	end
+	clean()
 	isLight = isLight or particles >= MANY
 	local only = places and places.only
 	local floor = (places and places.floor) or at
@@ -471,7 +512,8 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 	local sizes = free[effect] or {}
 	local size = math.round(scale / SAME_SIZE)
 	local waiting = sizes[size] or {}
-	local rig = table.remove(waiting) or newRig(effect, scale)
+	local last = table.remove(waiting)
+	local rig = if last then last.rig else newRig(effect, scale)
 	-- The flames of a blast and its smoke turn the same way.
 	local turn = NumberRange.new(random:NextNumber(-40, 40))
 	local count = 0
@@ -585,7 +627,7 @@ function Bursts.trail(body: BasePart, gun: BasePart, burns: boolean)
 	back.CFrame = CFrame.new(0, 0, body.Size.Z / 2) * CFrame.Angles(0, math.pi, 0)
 	back.Parent = body
 	local function stream(layer: Vfx.Layer, rate: number): ParticleEmitter
-		local emitter = newEmitter(layer, 1, 0)
+		local emitter = newEmitter(layer, 1, 0, IN_FRONT)
 		emitter.Rate = rate
 		emitter.Parent = back
 		return emitter
