@@ -204,4 +204,10 @@ function MatchPay.begin(players: { Player })
 	end
 end
 
+-- `begin` for one player who comes late. What everyone else got stays.
+function MatchPay.join(player: Player)
+	paid[player], bests[player] = nil, nil
+	forget(player)
+end
+
 return MatchPay
