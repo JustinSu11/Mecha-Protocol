@@ -23,7 +23,9 @@ DOOR, WALL, ROOF, BEAMS = 3575 - DOCK, 4480 - DOCK, 440, 394
 WIDE, HIGH = 360, 350
 STAGE = 0.4  # the top of the turntable
 # The floor is one picture in three colors.
-LANE, APRON, WALK = "#6d7479", "#d2d0ca", "#c7682a"
+LANE, APRON, WALK = "#6d7479", "#d2d0ca", "#565d62"
+# Machines are yellow and the walls' accents orange, as in MechWarrior 5. Both are the same picture in another tint.
+MACHINE = "#f0ac18"
 TURN = math.tan(math.pi / 32)
 FIELD, RIB = 86, 24  # a wall is made of fields between ribs, 110 studs apart
 PITCH = FIELD + RIB
@@ -313,7 +315,7 @@ def field_low(kind):
         for s in (-1, 1):
             m.block((s * 36, 78, 7), (9, 66, 11), {"front": "beam", "all": "plain graphite"}, 0.8)
         for k in range(7):
-            m.plate(-31, 45.5 + k * 8.4, 62, 7.6, 2, 3.4, face="orange", bevel=1.1)
+            m.plate(-31, 45.5 + k * 8.4, 62, 7.6, 2, 3.4, face="plain white", bevel=1.1)
         m.block((0, 109, 9), (82, 10, 15), {"front": "graphite", "bottom": "warm", "all": "plain graphite"}, 1)
         m.plate(-26, 106.5, 52, 5, 16.4, 0.6, face="hazard", bevel=0.2)
     elif kind == "Vents":
@@ -322,7 +324,7 @@ def field_low(kind):
             for k in range(5):
                 q = math.pi * k / 5 + i
                 m.slab((x, 80, 9.6), (math.cos(q), math.sin(q), 0), (-math.sin(q), math.cos(q), 0), 24, 2.6, 0.8, "plain graphite", bevel=0.2)
-            m.drum((x, 80, 9), (x, 80, 13), 4, "plain orange", 16, "plain orange")
+            m.drum((x, 80, 9), (x, 80, 13), 4, "plain graphite", 16, "steel")
         m.packed(-w / 2, 96, w, 22, GRAPHITE, (4, 6))
         m.packed(-w / 2, 45, w, 19, GRAPHITE, (4, 6))
     elif kind == "Pipes":
@@ -338,7 +340,7 @@ def field_low(kind):
         for x in (-28, 0, 28):
             m.drum((x, 47, 13), (x, 112, 13), 11, "white", 24, "plain white", 0.25)
             for y in (58, 100):
-                m.drum((x, y, 13), (x, y + 3.4, 13), 11.8, "plain orange", 24)
+                m.drum((x, y, 13), (x, y + 3.4, 13), 11.8, "plain graphite", 24)
             m.tube([(x, 112, 13), (x, 119, 13), (x + 9, 119, 13)], 1.6, "steel", 10)
         for y in (52, 80, 107):
             m.block((0, y, 25.5), (84, 2.6, 2.6), "plain graphite", 0.5)
@@ -356,8 +358,13 @@ def field_mid(kind):
         m.packed(-w / 2, 133, w, 54, WHITE, (4, 7))
         m.packed(-w / 2, 187, w, 22, VENT[:1] + GRAPHITE, (3, 5))
     elif kind == "B":
-        m.packed(-w / 2, 133, w, 22, ORANGE[1:3] + GRAPHITE[:2], (4, 6))
-        m.packed(-w / 2, 155, w, 54, WHITE, (4, 7))
+        # Tall orange hatches between the armor, as on the walls of MechWarrior 5.
+        m.packed(-w / 2, 133, 54, 76, WHITE, (4, 7))
+        m.plate(14, 134, 28, 74, 0, 5, face="graphite", bevel=1.2)
+        m.plate(18, 138, 20, 66, 5, 3, face="plain orange", bevel=1.6, cut=4)
+        for y in (146, 158, 170, 182):
+            m.plate(22, y, 12, 4, 8, 0.8, face="dark", bevel=0.2)
+        m.plate(20, 194, 16, 5, 8, 0.8, face="hazard", bevel=0.2)
     else:
         # A tall alcove of cells with a brace across it, between two narrow plates.
         for s in (-1, 1):
@@ -366,7 +373,7 @@ def field_mid(kind):
             m.plate(-20.5, 134 + k * 25, 41, 24, 1.6, 1.6, face="cell", bevel=0.4, scale=2)
         q = math.atan2(66, 34)
         for s in (-1, 1):
-            m.slab((0, 171, 3), (math.cos(q), s * math.sin(q), 0), (-s * math.sin(q), math.cos(q), 0), 74, 5, 4, "orange", bevel=0.7)
+            m.slab((0, 171, 3), (math.cos(q), s * math.sin(q), 0), (-s * math.sin(q), math.cos(q), 0), 74, 5, 4, "beam", bevel=0.7)
         m.drum((0, 171, 3), (0, 171, 9), 6.5, "plain graphite", 20, "plain white")
     # The control room: a deep frame, its sill and a railing in front. Its glass is a piece of its own.
     m.block((0, 212.5, 9), (w, 6, 18), {"front": "beam", "top": "grate", "bottom": "plain graphite", "all": "plain graphite"}, 0.6)
@@ -645,36 +652,62 @@ def lamp_bank():
     return m
 
 
-def crane():
-    """The bridge crane over the dock, 744 long between its rails: two box girders, a trolley and a hook. It hangs above the
-    highest mech (330) and the top of the dock (362), and below the roof beams (394)."""
-    m = Mesh("CraneBridge")
+def spine():
+    """110 studs of the spine under the roof, from z 0 on: a dark grid with panels of light, as over the runway of
+    MechWarrior 5. It hangs above the highest mech (330) and below the roof beams (394)."""
+    m = Mesh("RoofSpine")
     for s in (-1, 1):
-        for k in range(12):
-            m.block((-341 + k * 62, 377, s * 15), (61.4, 24, 11), {"front": "orange", "back": "orange", "all": "plain orange"}, 1.4)
-            m.block((-310 + k * 62, 377, s * 15), (3, 25.4, 12.6), "plain graphite", 0.5, skip="top")
-        m.block((0, 390.4, s * 15), (744, 2, 3), "steel", 0.3)
-        # The end truck, on the rail.
-        m.block((s * 372, 378, 0), (22, 18, 66), {"left": "graphite", "right": "graphite", "all": "plain graphite"}, 2)
-        m.plate(s * 372 - 9, 370, 18, 6, 33, 1, face="hazard", bevel=0.2)
-        for z in (-22, 22):
-            m.drum((s * 372 - 12, 382, z), (s * 372 + 12, 382, z), 8, "steel", 20, "plain orange")
-    x = 150
-    m.block((x, 372, 0), (54, 30, 18), {"front": "graphite", "back": "graphite", "bottom": "vent", "all": "plain graphite"}, 1.6)
-    m.drum((x - 20, 365, 0), (x + 20, 365, 0), 8, "pipes", 22, "plain orange")
-    for d in (-6, 6):
-        m.tube([(x + d, 362, 0), (x + d, 351, 0)], 0.7, "dark", 6)
-    m.block((x, 347, 0), (18, 9, 8), {"front": "hazard", "back": "hazard", "all": "plain orange"}, 1.2)
-    m.tube([(x, 343, 0), (x, 339.4, 0), (x + 4, 336.6, 0), (x + 7, 339.8, 0)], 1.2, "steel", 8)
+        m.block((s * 23, 376, 55), (7, 26, 110), {"left": "beam", "right": "beam", "all": "plain graphite"}, 1.2, skip="frontback")
+        m.block((s * 23, 362, 55), (12, 3, 110), {"bottom": "graphite", "all": "plain graphite"}, 0.8, skip="frontback")
+        m.block((s * 30, 366.4, 55), (2, 3, 110), {"all": "steel"}, 0.4, skip="frontback")
+        for k in range(3):
+            # The brackets that the machines run past, in the colors of a warning.
+            m.block((s * 31, 378, 18 + k * 37), (11, 8, 15), {"left": "hazard", "right": "hazard", "bottom": "hazard", "all": "plain graphite"}, 1.2)
+    for k in range(6):
+        z = 9.2 + k * 18.35
+        m.block((0, 368, z + 7), (40, 5, 3), "plain graphite", 0.7)
+        for x in (-11.5, 11.5):
+            for t in (-3.4, 3.4):
+                m.block((x, 366.6, z - 2 + t), (13, 1.6, 4.4), {"bottom": "cool", "all": "plain graphite"}, 0.3)
+    m.tube([(0, 366, 0), (0, 366, 110)], 2.6, "plain graphite", 14, collar=36, caps=False)
+    for z in (27.5, 82.5):
+        m.block((0, 391.4, z), (36, 6, 10), "plain graphite", 0.8)
     return m
 
 
-def crane_rail():
-    """One of the two rails of the crane, 480 long, under the roof beams."""
-    m = Mesh("CraneRail")
-    m.block((0, 391, 0), (8, 6, 480), {"left": "beam", "right": "beam", "all": "plain graphite"}, 0.6)
-    for k in range(5):
-        m.block((0, 393, -180 + k * 120 - 55), (20, 10, 10), "plain graphite", 0.8)
+def roof_arm():
+    """A robot arm that hangs from the spine and is folded away over the mechs: its carriage, a joint and the flat platform with
+    the three-cornered windows. It works to +x, and nothing of it hangs lower than 338."""
+    m = Mesh("RoofArm")
+    m.tint = MACHINE
+    m.block((38, 372, 0), (12, 22, 34), {"right": "orange", "bottom": "vent", "all": "plain orange"}, 2.4)
+    for z in (-11, 11):
+        m.drum((31, 366.4, z), (35, 366.4, z), 3.4, "steel", 18, "plain graphite")
+    joint(m, (52, 366, 0), 13, 10)
+    lean = turned(z=-58)
+    m.block(add((52, 366, 0), lean((0, 17, 0))), (13, 30, 16), {"front": "orange", "back": "orange", "all": "plain orange"}, 2.2, lean)
+    e = add((52, 366, 0), lean((0, 33, 0)))
+    e = (e[0], 372, 0)
+    joint(m, e, 11, 11)
+    fall = turned(z=-168)
+    m.block(add(e, fall((0, 9, 0))), (11, 15, 13), {"all": "plain orange"}, 2, fall)
+    # The platform: two side boards with windows between their braces, a grating and a rail.
+    x0, x1, y = e[0] - 4, e[0] + 66, 349
+    m.block(((x0 + x1) / 2, y - 3, 0), (x1 - x0, 2.4, 34), {"bottom": "vent", "top": "grate", "all": "plain graphite"}, 0.5)
+    for s in (-1, 1):
+        z = s * 18
+        for h in (y - 5, y + 8):
+            m.block(((x0 + x1) / 2, h, z), (x1 - x0, 3.2, 3), {"front": "plain orange", "back": "plain orange", "all": "plain orange"}, 0.7)
+        for k in range(5):
+            a, b = x0 + 3 + k * 13.4, x0 + 3 + (k + 1) * 13.4
+            up = k % 2 == 0
+            m.tube([(a, y - 4 if up else y + 7, z), (b, y + 7 if up else y - 4, z)], 1.1, "plain orange", 8)
+        for h in (y + 14, y + 19):
+            m.tube([(x0 + 14, h, z), (x1, h, z)], 0.6, "plain graphite", 8)
+        for k in range(5):
+            m.block((x0 + 14 + k * (x1 - x0 - 14) / 4, y + 14, z), (1, 11, 1), "plain graphite", 0.2)
+    m.block((x1, y + 1, 0), (3, 13, 39), {"right": "hazard", "all": "plain orange"}, 0.8)
+    m.tube([(36, 382, 8), (54, 388, 10), (e[0], 386, 9), (e[0] + 8, 366, 9)], 1.4, "dark", 10)
     return m
 
 
@@ -702,6 +735,33 @@ def track():
     return m
 
 
+def runway(long):
+    """The way from the dock to the door, 350 wide, from z 0 to `long`: white strips, dark plates, rails and a grating down the
+    middle between two warning lines, as in MechWarrior 5."""
+    m = Mesh(f"FloorRunway{long}")
+    count = round(long / 46)
+    each = long / count
+    lay = lambda x, wide, high, face, gap=0.5, cut=count, **more: [
+        m.slab((x, 0, (k + 0.5) * long / cut), (1, 0, 0), (0, 0, -1), wide, long / cut - gap, high, face=face, bevel=min(0.1, high / 3), **more) for k in range(cut)]
+    lay(0, 339, 0.1, "dark", 0)
+    lay(0, 31, 0.2, "grate", 0.4, scale=1.5)
+    for s in (-1, 1):
+        lay(s * 17.6, 3, 0.36, "steel", 0.2)
+        lay(s * 27, 14.6, 0.26, "plain graphite")
+        lay(s * 41, 12, 0.34, "plain white")
+        lay(s * 50.4, 5, 0.42, "steel", 0.2)
+        for x, wide in ((70, 33), (104.4, 33)):
+            lay(s * x, wide, 0.26, "graphite", 0.9)
+        lay(s * 88.2, 2.2, 0.34, "plain white", 0.2)
+        lay(s * 142, 40, 0.36, "plain white", 1)
+        # Lamps in the seams between the white plates.
+        for k in range(count):
+            m.slab((s * 164.6, 0, (k + 0.5) * each), (1, 0, 0), (0, 0, -1), 2, 12, 0.44, face="cool", bevel=0.1)
+        for k in range(3):
+            m.quad((s * 172.5, 0.2, (k + 0.5) * long / 3), (0, 0, -1), (-1, 0, 0), long / 3, 8, m.row_uv("hazard", long / 3, 8, 1.0, 0.0))
+    return m
+
+
 def stage_light():
     """An eighth of the ring of light around the turntable, sunk into the floor between two steel edges."""
     m = Mesh("StageLight")
@@ -712,28 +772,6 @@ def stage_light():
         for k in range(steps):
             (a, b), (c, d), (e, f), (g, h) = ring(near, k), ring(far, k), ring(far, k + 1), ring(near, k + 1)
             m.face([(a, y, b), (g, y, h), (e, y, f), (c, y, d)], [uv[0], uv[1], uv[2], uv[3]], [(0, 1, 0)] * 4)
-    return m
-
-
-def dock_armor(kind):
-    """Armor for one side of a dock's column, 16 wide, between its walkways. At most 2 studs thick."""
-    m = Mesh(f"DockArmor{kind}")
-    w = 14.6
-    m.plate(-w / 2, 8, w, 6, 0, 1.6, face="hazard", bevel=0.4)
-    white, dark = [WHITE[0], WHITE[1], WHITE[3]], [GRAPHITE[0], GRAPHITE[2]]
-    for i, (y0, y1) in enumerate(((15, 53), (88, 125), (160, 197), (232, 304))):
-        y, last = y0, None
-        while True:
-            row = white if (i + (kind == "B")) % 2 == 0 or last in dark else dark
-            fit = [c for c in row if c != last and y + w * c[3] / c[2] <= y1]
-            if not fit:
-                break
-            last = m.pick.choice(fit)
-            high = w * last[3] / last[2]
-            m.plate(-w / 2, y + 0.3, w, high - 0.6, 0, m.pick.uniform(1.1, 1.9), cell=last, side="dark", bevel=0.5)
-            y += high
-        if y1 - y > 2:
-            m.plate(-w / 2, y + 0.3, w, y1 - y - 0.6, 0, 1.4, face="plain orange" if i % 2 == 0 else "vent", bevel=0.4)
     return m
 
 
@@ -775,13 +813,20 @@ def joint(m, middle, half, r):
 
 
 def robot_arm():
-    """A service arm as high as a small mech, with a welding head. It reaches to -z."""
+    """A service arm on a cart, as high as a small mech, with a welding head. It reaches to -z."""
     m = Mesh("PropArm")
-    m.block((0, 5, 0), (44, 10, 44), {"all": "graphite", "top": "plain graphite"}, 2)
+    m.tint = MACHINE
+    m.block((0, 8.4, 0), (42, 10, 44), {"front": "white", "back": "white", "left": "white", "right": "white", "all": "plain white"}, 4)
+    m.block((0, 3.4, 0), (36, 3, 46), {"all": "hazard", "top": "plain graphite", "bottom": "dark"}, 0.8)
     for s in (-1, 1):
-        m.plate(-20, 1.5, 40, 5, 22, 0.8, face="hazard", bevel=0.2)
-        m.block((s * 15, 11.5, 15), (6, 3, 6), "steel", 0.8)
-        m.block((s * 15, 11.5, -15), (6, 3, 6), "steel", 0.8)
+        # It drives to the mech on wheels, and stands on its four jacks while it works.
+        for z in (-13, 13):
+            m.drum((s * 15, 4.6, z), (s * 23.4, 4.6, z), 4.6, "dark", 24, "steel")
+            m.block((s * 21, 11.4, z), (6, 3, 12), "plain white", 1)
+        for z in (-22, 22):
+            m.block((s * 12, 6, z + math.copysign(3, z)), (6, 8, 5), "plain graphite", 0.8)
+            m.drum((s * 12, 0.2, z + math.copysign(3, z)), (s * 12, 5, z + math.copysign(3, z)), 2, "steel", 14, "dark")
+        m.block((s * 12, 9.6, -21.8), (5, 2.6, 1.4), {"back": "warm", "all": "plain graphite"}, 0.3)
     m.drum((0, 10, 0), (0, 20, 0), 17, "plain graphite", 32)
     m.drum((0, 20, 0), (0, 31, 0), 14, "orange", 32, "plain orange")
     for s in (-1, 1):
@@ -810,9 +855,219 @@ def robot_arm():
     return m
 
 
+def reach_arm():
+    """A smaller service arm that hangs on a gantry, folded so that it stays within 34 studs of it. It is bolted to a post
+    behind it, looks along -z and works to its left."""
+    m = Mesh("PropReach")
+    m.tint = MACHINE
+    m.block((0, 0, 3), (13, 22, 6), {"all": "graphite"}, 1.6)
+    for x in (-4.6, 4.6):
+        for y in (-8.6, 8.6):
+            m.drum((x, y, 0.4), (x, y, -1.2), 1.1, "steel", 8, "steel")
+    m.block((0, 0, -4), (9, 13, 10), {"left": "orange", "right": "orange", "all": "plain orange"}, 1.6)
+    joint(m, (0, 0, -12), 8, 6)
+    lean = turned(z=52)
+    c = add((0, 0, -12), lean((0, 22, 0)))
+    m.block(c, (10, 40, 9), {"left": "orange", "right": "orange", "all": "plain orange"}, 1.8, lean)
+    for s in (-1, 1):
+        m.block(add((0, 0, -12), lean((0, 22, s * 5))), (5, 26, 1.4), {"front": "vent", "back": "vent", "all": "plain graphite"}, 0.4, lean)
+    e = add((0, 0, -12), lean((0, 44, 0)))
+    m.drum(add(e, (0, 0, -7.4)), add(e, (0, 0, 7.4)), 6, "plain graphite", 24, "plain orange")
+    for s in (-1, 1):
+        m.drum(add(e, (0, 0, s * 7.2)), add(e, (0, 0, s * 8.6)), 2.4, "steel", 14, "steel")
+    fall = turned(z=158)
+    m.block(add(e, fall((0, 17, 0))), (7.4, 30, 7.4), {"all": "orange"}, 1.4, fall)
+    h = add(e, fall((0, 36, 0)))
+    m.drum(add(h, (0, 0, -5)), add(h, (0, 0, 5)), 4.4, "plain graphite", 20, "plain orange")
+    tool = turned(x=-24, z=176)
+    m.block(add(h, tool((0, 7, 0))), (5.4, 9, 5.4), {"all": "plain white"}, 0.9, tool)
+    m.drum(add(h, tool((0, 11, 0))), add(h, tool((0, 17, 0))), 2, "steel", 14, "warm")
+    m.tube([(6, 6, -4), add(c, (8, 4, -6)), add(e, (6, 9, -6)), add(e, (10, -12, -8)), add(h, (4, 4, -6))], 1.1, "dark", 8)
+    return m
+
+
+# ---- the lift, after the open towers of white steel beside the mechs of MechWarrior 5. docs/maps/hangar-look.md
+
+POST, NODES = 18, (20, 86, 152, 218, 284)  # where the posts of a tower stand, and the heights of its joints
+
+
+def tower(m, top, deep=POST, closed=(-1, 1), foot=True):
+    """Four white posts with dark joints. The sides in `closed` get beams and braces, the way along z stays open."""
+    corners = [(sx, sz) for sx in (-1, 1) for sz in (-1, 1)]
+    levels = [y for y in NODES if y < top - 30] + [top - 6]
+    for sx, sz in corners:
+        x, z = sx * POST, sz * deep
+        for a, b in zip([0] + levels, levels):
+            m.block((x, (a + b) / 2, z), (6.4, b - a, 6.4), "white" if a else "plain white", 1.2, skip="top")
+            # A dark channel with bolts on the outside, so the post doesn't look like a stick.
+            m.block((x + sx * 3.2, (a + b) / 2, z), (0.9, b - a - 14, 2.4), {"left": "beam", "right": "beam", "all": "plain graphite"}, 0.2)
+        for y in levels:
+            m.block((x, y, z), (9.4, 11, 9.4), {"all": "plain graphite", "left": "graphite", "right": "graphite"}, 2.2)
+            for t in (-3, 3):
+                m.drum((x + sx * 4.4, y + t, z), (x + sx * 5.4, y + t, z), 1, "steel", 8, "steel")
+        if foot:
+            m.block((x + sx * 0.6, 3.4, z + sz * 0.6), (12, 6.8, 12), {"all": "hazard", "top": "plain graphite"}, 2)
+            m.block((x + sx * 0.6, 7.8, z + sz * 0.6), (10, 2.4, 10), "plain graphite", 0.9)
+    for s in closed:
+        for i, y in enumerate(levels):
+            if y > 30:
+                m.block((s * POST, y, 0), (4.4, 6.4, deep * 2 - 8), {"left": "plain white", "right": "plain white", "all": "plain white"}, 0.9)
+            if i + 1 < len(levels):
+                rise, run = levels[i + 1] - y - 11, deep * 2 - 9
+                long, lean = math.hypot(rise, run), math.degrees(math.atan2(run, rise))
+                for k, tilt in enumerate((lean, -lean)):
+                    m.block((s * (POST + (0.9 if k else -0.9)), (y + levels[i + 1]) / 2, 0), (1.4, long, 3), "plain graphite", 0.3, turned(x=tilt))
+    # The top closes the frame on all four sides.
+    for s in (-1, 1):
+        m.block((0, top - 4, s * deep), (POST * 2 - 8, 6, 4.4), {"front": "plain white", "back": "plain white", "all": "plain white"}, 0.9)
+    return levels
+
+
+def lift_tower():
+    """What stands still of the pilot's lift: 44 by 44 and 352 high. The middle of its floor is the origin and -z points at the
+    middle of the dock. Both ways along z are open to the top for the arm, both sides are open for the pilot up to 16 high."""
+    m = Mesh("LiftTower")
+    tower(m, 352)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            # The rail that the carriage climbs, with its rack.
+            m.block((sx * 13.8, 174, sz * 15.4), (1.6, 338, 2.6), {"all": "steel"}, 0.3)
+            m.block((sx * 12.9, 174, sz * 15.4), (0.6, 338, 1), "dark", 0.1)
+            m.tube([(sx * 11.6, 5, sz * 17.6), (sx * 11.6, 344, sz * 17.6)], 0.45, "dark", 6)
+            m.block((sx * 21.8, 12.6, sz * 21.8), (3.4, 2.6, 3.4), {"all": "warm", "top": "plain graphite"}, 0.4)
+        m.block((sx * 10, 348.4, 0), (12, 6, 30), {"left": "graphite", "right": "graphite", "all": "plain graphite"}, 1)
+        m.drum((sx * 4, 348, -9), (sx * 16, 348, -9), 3.6, "pipes", 22, "plain orange")
+        m.drum((sx * 4, 348, 9), (sx * 16, 348, 9), 3.6, "pipes", 22, "plain orange")
+        # Columns of light up the corners that face the dock, in lengths between the joints.
+        for a, b in zip(NODES, NODES[1:] + (346,)):
+            m.block((sx * POST, (a + b) / 2, -POST - 3.5), (2.2, b - a - 22, 1), {"back": "cool", "all": "plain graphite"}, 0.2)
+    # The floor under the platform: a shallow bed with a hazard edge.
+    up = lambda x, z, wide, high, thick, **more: m.slab((x, 0, z), (1, 0, 0), (0, 0, -1), wide, high, thick, **more)
+    up(0, 0, 26, 26, 0.12, face="hazard", bevel=0.02)
+    up(0, 0, 21, 21, 0.16, face="dark", bevel=0.02)
+    return m
+
+
+def lattice(m, x, low, high, near, far, row, stick=0.55, step=9.0):
+    """One side of a truss: two chords along z and a zigzag between them."""
+    for y in (low, high):
+        m.block((x, y, (near + far) / 2), (1.3, 1.3, far - near), {"left": "plain " + row, "right": "plain " + row, "all": "plain " + row}, 0.25)
+    count = max(2, round((far - near) / step))
+    each = (far - near) / count
+    for k in range(count):
+        a, b = near + k * each, near + (k + 1) * each
+        up, down = (low + 0.5, high - 0.5) if k % 2 == 0 else (high - 0.5, low + 0.5)
+        m.tube([(x, up, a + 0.4), (x, down, b - 0.4)], stick, "plain " + row, 6)
+
+
+def lift_carriage():
+    """What climbs the tower: two cheeks with rollers on the rails, and the drive over the arm. Nothing of it hangs lower than
+    11 above the platform's floor, so people walk under it."""
+    m = Mesh("LiftCarriage")
+    m.tint = MACHINE
+    for s in (-1, 1):
+        m.block((s * 10, 18.4, 0), (4.4, 12, 27), {"left": "orange", "right": "orange", "bottom": "plain graphite", "all": "plain orange"}, 1.4)
+        m.block((s * 7.4, 18.4, 0), (1.4, 3, 24), "steel", 0.3)
+        for t in (-1, 1):
+            m.block((s * 12, 18.4, t * 14.4), (3, 13.6, 5), "plain graphite", 0.7)
+            for y in (13.4, 23.4):
+                m.drum((s * 12.2, y, t * 12.6), (s * 14.8, y, t * 12.6), 1.5, "steel", 16, "dark")
+    for t in (-1, 1):
+        m.block((0, 23.6, t * 9.5), (20, 3.2, 5), {"front": "hazard", "back": "hazard", "all": "plain graphite"}, 0.6)
+    m.drum((-6.4, 23.4, 0), (6.4, 23.4, 0), 2.2, "plain graphite", 20, "plain orange")
+    m.block((0, 21.8, 0), (9, 0.8, 9), {"bottom": "warm", "all": "plain graphite"}, 0.2)
+    return m
+
+
+def lift_arm():
+    """The outer truss of the arm, from z -20 to 100. It is open below, for the posts that the platform hangs from."""
+    m = Mesh("LiftArm")
+    m.tint = MACHINE
+    for s in (-1, 1):
+        lattice(m, s * 5.8, 14.7, 19.3, -19, 99, "orange")
+        m.block((s * 5.8, 17, -18.6), (2.4, 6, 2.6), "plain graphite", 0.5)
+        m.block((s * 4.7, 15.4, 40), (0.8, 0.7, 116), "steel", 0.15)
+    for k in range(14):
+        m.block((0, 19.5, -18 + k * 9), (11.6, 0.9, 1.1), "plain orange", 0.2)
+    m.block((0, 17, 98.6), (13, 6, 2.6), {"front": "hazard", "back": "hazard", "all": "plain graphite"}, 0.6)
+    # The chain that carries the platform's cables.
+    m.block((8, 18.6, 40), (2, 1.4, 112), {"all": "cell"}, 0.2)
+    return m
+
+
+def lift_platform():
+    """The pilot's platform, 18 by 18 with its top at 1.2, and the inner truss it hangs from, from z -9 to 100. Its +x side is open:
+    that is where the pilot steps on."""
+    m = Mesh("LiftPlatform")
+    m.tint = MACHINE
+    m.block((0, 0.7, 0), (18, 1, 18), {"top": "grate", "bottom": "vent", "all": "plain graphite"}, 0.15, scale=0.55)
+    # Side boards with three-cornered windows, as on a crane.
+    for z, along in ((-9.1, 0), (9.1, 180)):
+        go = turned(y=along)
+        m.block(go((0, 1.5, -9.1)), (18.8, 2.8, 0.6), {"front": "hazard", "back": "hazard", "all": "plain orange"}, 0.2, go, 0.6)
+    m.block((-9.1, 1.5, 0), (0.6, 2.8, 17.6), {"left": "hazard", "right": "hazard", "all": "plain orange"}, 0.2, None, 0.6)
+    m.block((9.1, 0.7, 0), (0.5, 1, 18), "plain orange", 0.15)
+    # At the hip of a pilot, who is 5 studs tall. The solid part behind it is higher, so nobody falls off.
+    rail = lambda a, b: [m.tube([(a[0], y, a[1]), (b[0], y, b[1])], r, row, 8) for y, r, row in ((4.5, 0.24, "plain orange"), (3.6, 0.12, "steel"))]
+    corners = [(8.8, -8.8), (-8.8, -8.8), (-8.8, 8.8), (8.8, 8.8)]
+    for a, b in zip(corners, corners[1:]):
+        rail(a, b)
+        for k in range(4):
+            x, z = a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4
+            m.block((x, 2.9, z), (0.45, 3.2, 0.45), "plain orange", 0.08)
+    m.block((8.8, 2.9, 8.8), (0.45, 3.2, 0.45), "plain orange", 0.08)
+    # The panel with the two buttons, and floodlights for the mech.
+    tip = turned(x=-28)
+    m.block((-6.2, 2.7, -7.6), (2.2, 3, 1.2), "plain graphite", 0.2)
+    m.block((-6.2, 4.5, -7.3), (3.4, 0.4, 2.2), {"top": "cool", "all": "plain graphite"}, 0.1, tip)
+    for s in (-1, 1):
+        m.block((s * 7.4, 3.6, -9.6), (2.4, 1.3, 1), {"back": "warm", "all": "plain graphite"}, 0.2)
+        # The two posts it hangs from.
+        m.block((s * 3, 10, 7.8), (1.3, 17.6, 1.7), "plain white", 0.25)
+        m.block((s * 3, 2.8, 7.2), (2.4, 3.2, 2.6), "plain graphite", 0.4)
+        lattice(m, s * 3, 15.7, 18.3, -8.4, 99, "white", 0.4, 7)
+    m.plate(-2.3, 6.6, 4.6, 5.4, 7.2, 0.7, face="plain orange", bevel=0.2)
+    m.block((0, 13, 7.8), (5, 1, 1.2), "plain graphite", 0.2)
+    for k in range(13):
+        m.block((0, 18.4, -7 + k * 8.6), (6, 0.7, 0.9), "plain white", 0.15)
+    m.block((0, 17, -8.6), (7.6, 4, 1.4), "plain graphite", 0.4)
+    return m
+
+
+def lift():
+    """The four pieces of the lift. They belong to the dock: dock.py lists them in dock_meshes.luau and dock.luau places them."""
+    return [lift_tower(), lift_carriage(), lift_arm(), lift_platform()]
+
+
+def gantry():
+    """A service gantry of the same white steel, 300 high, with machinery in its foot. Its arms are pieces of their own."""
+    m = Mesh("PropGantry")
+    levels = tower(m, 300, 24, foot=False)
+    m.block((0, 10, 0), (46, 20, 58), {"left": "graphite", "right": "graphite", "front": "vent", "back": "vent", "all": "plain graphite"}, 2)
+    m.block((0, 1.6, 0), (50, 3.2, 62), {"all": "hazard", "top": "plain graphite"}, 0.8)
+    for s in (-1, 1):
+        m.block((s * 23.2, 11, 13), (1.2, 12, 20), {"left": "white", "right": "white", "all": "plain white"}, 0.4)
+        m.block((s * 23.2, 11, -13), (1.2, 12, 20), {"left": "vent", "right": "vent", "all": "plain graphite"}, 0.4)
+        for y in levels[1:-1]:
+            m.block((0, y, s * 24), (POST * 2 - 8, 5, 4), "plain white", 0.9)
+        # Columns of light on the corners that face the way out.
+        for a, b in zip(levels, levels[1:]):
+            m.block((s * POST, (a + b) / 2, -27.6), (2.2, b - a - 22, 1), {"back": "cool", "all": "plain graphite"}, 0.2)
+    # Tanks and pipes inside.
+    for k, (x, z, r, top, row) in enumerate(((-8, -10, 7, 74, "white"), (8, -8, 6, 62, "graphite"), (0, 11, 8, 80, "white"))):
+        m.drum((x, 20, z), (x, top, z), r, row, 26, "plain white", 0.25)
+        m.drum((x, 30, z), (x, 32, z), r + 0.6, "plain graphite", 26)
+        m.tube([(x, top, z), (x, top + 14 + k * 5, z), (x, 292, z)], 1.6, "pipes", 12, collar=44)
+    for y in (118, 182, 250):
+        m.block((0, y, 6), (20, 16, 16), {"front": "vent", "back": "cell", "left": "graphite", "right": "graphite", "all": "plain graphite"}, 1.4)
+    m.block((0, 303, 0), (44, 5, 56), {"left": "beam", "right": "beam", "front": "beam", "back": "beam", "all": "plain graphite"}, 1)
+    return m
+
+
 def hauler():
     """A tracked tug with a crane mast, 46 long: the biggest thing people here drive. It looks along -z."""
     m = Mesh("PropHauler")
+    m.tint = MACHINE
     for s in (-1, 1):
         for z in (-15, 0, 15):
             m.drum((s * 9, 4.6, z), (s * 15, 4.6, z), 4.6, "dark", 24, "plain graphite")
@@ -919,11 +1174,11 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), crane(), crane_rail(), trench(), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line(), dock_armor("A"), dock_armor("B")]
+    made += [field_glass(), field_shade(), rib(), riser(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
-    made += [robot_arm(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
+    made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
-    return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "DoorLintel", "PropArm")]
+    return made + [mirrored(m) for m in made if m.name in ("DoorFrame", "DoorLintel", "PropArm", "PropReach", "RoofArm")]
 
 
 # ---- where everything goes
@@ -1002,13 +1257,14 @@ def everything(bay=1):
                 if name or i < 7:
                     at(name or ("RoofDucts" if (k + i) % 3 else "RoofSkylight"), k * step - wide / 2, ROOF, along, wide=step / PITCH)
         at("RoofSeam", -half(z), ROOF, z, lean)
-        for x in (-250, 0, 250):
-            # The number of the dock hangs where the seventh lamp in the middle would be.
-            if x or i != 6:
-                at("RoofLamps", x, BEAMS - 10, z)
-    at("CraneBridge", 0, 0, 125)
+        for x in (-250, 250):
+            at("RoofLamps", x, BEAMS - 10, z)
+    # The spine runs from the door to the dock's number, with arms over the runway and beside the mech.
+    for k in range(6):
+        at("RoofSpine", 0, 0, DOOR + 25 + 110 * k)
     for s in (-1, 1):
-        at("CraneRail", s * 372, 0, 60)
+        for z in (DOOR + 150, -150, 40):
+            at("RoofArm" if s > 0 else "RoofArmMirror", 0, 0, z)
     at("FloorLane", 0, 0, 0)
     at("FloorBay", 0, 0, 0)
     for z in (DOOR + 34, DOOR + 357):
@@ -1026,8 +1282,9 @@ def everything(bay=1):
         if abs(x) < half(apron) + 20:
             at("FloorTrench", x, 0, apron)
     flat = lambda name, x, z, turn=0, y=0.16, **more: at(name, x, y, z, turn, flat=True, **more)
-    for i in range(3):
-        flat("MarkChevrons", 0, DOOR + 92 + i * 78, 0, scale=1.25)
+    # The rails of the haulers cross the runway in its gap.
+    at("FloorRunway90", 0, 0, -278 - 90)
+    at("FloorRunway134", 0, 0, DOOR + 4)
     for s in (-1, 1):
         flat("MarkArrow", s * 262, lane + s * 74, -s * 90, scale=0.9)
         flat("MarkTracks", s * 34, lane + 60, 8 * s, scale=1.3)
@@ -1041,11 +1298,6 @@ def everything(bay=1):
         at("StageLight", 0, 0, 0, 45 * k)
         at("FloorRing", 0, 0, 0, 45 * k)
         at("FloorWalk", 0, 0, 0, 45 * k)
-    # Both sides of the dock's columns (COLUMN and COLUMNS in dock.py).
-    for i, z in enumerate((-150, -58, 14, 98, 181)):
-        for s in (-1, 1):
-            at(f"DockArmor{'AB'[i % 2]}", s * 187.2, 0, z - 0.2, -s * 90)
-            at(f"DockArmor{'BA'[i % 2]}", s * 206.8, 0, z - 0.2, s * 90)
     flat("MarkCrest", 0, 0, 180, STAGE + 0.15, scale=3.6)
     flat("MarkLane", -230, lane, 0, scale=0.9)
     flat("MarkBay", -250, -228 - 60, 180, scale=0.72)
@@ -1053,12 +1305,17 @@ def everything(bay=1):
         flat(f"Mark{digit}", -322 - i * 46, -228 - 60, 180, scale=0.8)
     # Props stand in the pockets beside the dock and by the walls, never in the lane, the dock or the way to the door.
     for s in (-1, 1):
-        arm = "PropArm" if s > 0 else "PropArmMirror"
-        at(arm, s * 292, 0, 36, s * 90)
-        at(arm, s * 292, 0, 150, s * 74)
+        # The arms drive up to the mech. They wait here while no mech is in.
+        at("PropArm" if s > 0 else "PropArmMirror", s * 292, 0, 20, s * 100, scale=0.62, service=s)
+        # The towers of white steel to both sides of the mech. The lift's tower stands in front on the right.
+        for z in (-150, 110) if s < 0 else (110,):
+            at("PropGantry", s * 236, 0, z)
+            for y, side, up in ((92, -18, 1), (158, 18, -1), (224, -18, 1)):
+                at("PropReach" if s * up > 0 else "PropReachMirror", s * 214, y, z + side, s * 90)
+            flat("MarkBlob", s * 236, z, 0, 0.13, scale=96)
     at("PropHauler", 322, 0, -118, 32)
-    at("PropHauler", -300, 0, -160, 96)
-    for x, z, wide in ((-292, 36, 76), (292, 36, 76), (-292, 150, 76), (292, 150, 76), (322, -118, 74), (-300, -160, 74)):
+    at("PropHauler", -320, 0, -160, 96)
+    for x, z, wide in ((322, -118, 74), (-320, -160, 74)):
         flat("MarkBlob", x, z, 0, 0.13, scale=wide)
     for name, x, z, turn in (("Tanks", -330, 84, 90), ("Crates", -336, -20, 78), ("Reel", 330, -44, 200), ("Bench", 366, 50, -90), ("Crates", 330, -190, 12), ("Reel", -330, 180, 60), ("Tanks", 340, 170, 90), ("Bench", -356, -118, 90)):
         at(f"PropCargo{name}", x, 0, z, turn)
@@ -1094,10 +1351,8 @@ def part_of(item):
         return None
     if name in ("FloorLane", "FloorBay"):
         return name
-    if name.startswith("DockArmor"):
-        return "Armor"
     # What hangs over the mechs. The game can hide it for a pilot whose mech is too tall for the room.
-    if name.startswith(("Roof", "Crane", "DoorLintel")) or name == "MarkLift":
+    if name.startswith(("Roof", "DoorLintel")) or name == "MarkLift":
         return "Roof"
     return "Ground" if name.startswith(("Floor", "StageLight")) or item.get("flat") else "Walls"
 
@@ -1109,18 +1364,18 @@ def joined(kind):
     for item in everything(kind):
         part, m = part_of(item), source[item["piece"]]
         if part:
-            groups.setdefault((part, m.sheet), []).append((item, m))
+            groups.setdefault((part, m.sheet, m.tint), []).append((item, m))
     made = []
-    for (part, sheet), items in groups.items():
+    for (part, sheet, tint), items in groups.items():
         bins = math.ceil(sum(size_of(m) for _, m in items) / MOST)
         version = "AB"[kind % KINDS] if part == "Walls" else ""
-        name = lambda i: f"Bay{part}{'' if sheet == 'trim' else sheet.capitalize()}{version}{i + 1 if bins > 1 else ''}"
+        name = lambda i: f"Bay{part}{'Machine' if tint == MACHINE else '' if sheet == 'trim' else sheet.capitalize()}{version}{i + 1 if bins > 1 else ''}"
         big = [Mesh(name(i), sheet) for i in range(bins)]
         # The largest first, each into the emptiest mesh, so every mesh gets pieces from all over the bay.
         for item, m in sorted(items, key=lambda t: -size_of(t[1])):
             min(big, key=size_of).take(m, item)
         for m in big:
-            m.tint = items[0][1].tint
+            m.tint = tint
         made += big
     return made
 
@@ -1151,8 +1406,9 @@ def main():
     layouts = {bay: layout(bay) for bay in range(1, 33)}
     used = {item["piece"] for items in layouts.values() for item in items}
     total = {}
-    for m in {m.name: m for m in pieces() + [m for kind in range(KINDS) for m in joined(kind)]}.values():
-        if m.name not in used:
+    ride = [m.name for m in lift()]
+    for m in {m.name: m for m in pieces() + [m for kind in range(KINDS) for m in joined(kind)] + lift()}.values():
+        if m.name not in used and m.name not in ride:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         o = bpy.data.objects.new(m.name, to_blender(m))
@@ -1167,6 +1423,7 @@ def main():
     print("one bay:", sum(count.values()), "pieces,", sum(total[k] * n for k, n in count.items()), "triangles;", len(total), "different meshes in the ring, largest", max(total.values()))
     with open(os.path.join(out, "layout.json"), "w") as f:
         json.dump(layouts, f)
+    print("the lift:", {name: total[name] for name in ride})
 
 
 if __name__ == "__main__":

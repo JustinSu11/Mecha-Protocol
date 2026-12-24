@@ -76,7 +76,7 @@ return function()
 			p[`{name}_{map}`] = picture(`{name}_{map}`)
 		end
 	end
-	for _, name in { "trim_metal", "trim_glow", "marks_color", "screens_color" } do
+	for _, name in { "machine_color", "trim_metal", "trim_glow", "marks_color", "screens_color" } do
 		p[name] = picture(name)
 	end
 	local trim = AssetService:CreateSurfaceAppearanceAsync({
@@ -87,6 +87,14 @@ return function()
 		EmissiveMask = p.trim_glow,
 	})
 	trim.EmissiveStrength = 2
+	local machine = AssetService:CreateSurfaceAppearanceAsync({
+		ColorMap = p.machine_color,
+		NormalMap = p.trim_normal,
+		RoughnessMap = p.trim_rough,
+		MetalnessMap = p.trim_metal,
+		EmissiveMask = p.trim_glow,
+	})
+	machine.EmissiveStrength = 2
 	local floor = AssetService:CreateSurfaceAppearanceAsync({
 		ColorMap = p.floor_color,
 		NormalMap = p.floor_normal,
@@ -97,7 +105,7 @@ return function()
 	local screens =
 		AssetService:CreateSurfaceAppearanceAsync({ ColorMap = p.screens_color, EmissiveMask = p.screens_color })
 	screens.EmissiveStrength = 1.2
-	local looks = { trim = trim, floor = floor, marks = marks, screens = screens }
+	local looks = { trim = trim, machine = machine, floor = floor, marks = marks, screens = screens }
 
 	local list = HttpService:JSONDecode(text("list"))
 	local blob = unpacked("meshes")
@@ -112,7 +120,7 @@ return function()
 				part.Transparency = 0.02
 			end
 			local look = looks[item.sheet]:Clone()
-			if item.tint then
+			if item.tint and item.sheet == "floor" then
 				look.Color = Color3.fromHex(item.tint)
 			end
 			look.Parent = part

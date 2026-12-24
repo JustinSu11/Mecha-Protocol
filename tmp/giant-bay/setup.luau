@@ -30,6 +30,35 @@ return function()
 		)
 	)
 
+	-- Until the lift has its model, its solid shapes are shown, and bars where its arm will be.
+	if not require(Trial.dock_meshes).LiftPlatform then
+		local dock, plan = ring.Docks.Dock22, require(ReplicatedStorage.Shared.DockPlan)
+		local tower = dock.MechSpot.CFrame * CFrame.lookAt(Vector3.new(plan.LIFT_X, 0, plan.LIFT_Z), Vector3.zero)
+		local function bar(parent, at, size, color)
+			local part = Instance.new("Part")
+			part.Name = "Stand-in"
+			part.Anchored, part.CanCollide = true, false
+			part.CFrame, part.Size, part.Color = tower * CFrame.new(at), size, color
+			part.Parent = parent
+		end
+		local V, white, yellow = Vector3.new, Color3.fromHex("#D9DCDD"), Color3.fromHex("#E0A21B")
+		bar(dock.LiftCarriage, V(0, 18, 14), V(30, 8, 8), white)
+		bar(dock.LiftArm, V(0, 18.2, 40), V(8, 6, 120), yellow)
+		bar(dock.LiftPlatform, V(0, 18.2, 45.5), V(5, 4, 109), white)
+		for _, x in { -7, 7 } do
+			bar(dock.LiftPlatform, V(x, 9, 8), V(1, 16, 1), white)
+		end
+		for _, name in { "LiftTower", "LiftPlatform" } do
+			for _, part in dock[name]:GetChildren() do
+				if part.Transparency == 1 then
+					part.Transparency, part.Color =
+						if part.Name == "Post" or part.Name == "Floor" then 0 else 0.7, white
+				end
+			end
+		end
+		say("the lift is made of plain bars")
+	end
+
 	-- Whatever else of today's place stands in the three bays goes away, and the ground too.
 	local ours = { ring.Docks.Dock22 }
 	for _, two in { "21", "22", "23" } do
@@ -61,6 +90,12 @@ return function()
 	end
 	for path, times in names do
 		say(`moved away: {times}x {path}`)
+	end
+	-- Dock01 has an older dock with one lift stop less, which the new lift code refuses.
+	local oldStops = ring.Docks.Dock01:FindFirstChild("LiftStops")
+	if oldStops and not oldStops:FindFirstChild("4") then
+		oldStops.Parent = away
+		say("moved away: the old LiftStops of Dock01")
 	end
 	local Air, V = Enum.Material.Air, Vector3.new
 	for _, turn in { -1, 0, 1 } do

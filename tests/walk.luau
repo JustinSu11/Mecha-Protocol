@@ -2,6 +2,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local BodyParts = require("../src/shared/BodyParts")
 local Fork = require("../src/shared/Fork")
 local Gait = require("../src/shared/Gait")
 local LegSkin = require("../src/shared/LegSkin")
@@ -65,6 +66,9 @@ local modules: { [string]: any } = {
 			return skating
 		end,
 		crouchDepth = function()
+			return 0
+		end,
+		hoverGap = function()
 			return 0
 		end,
 		CROUCH_SHARE = 0.35,
@@ -138,7 +142,7 @@ modules.Suspension = luau.load(fs.readFile("src/client/Suspension.luau"), {
 			end,
 		},
 		require = function(module: { module: string })
-			return if module.module == "Parts" then Parts else Fork
+			return ({ BodyParts = BodyParts, Fork = Fork, Parts = Parts } :: any)[module.module]
 		end,
 		Instance = { new = newPart },
 		Enum = { PartType = {}, Material = {} },
@@ -628,8 +632,8 @@ for _, job in { "SpiderLeg", "ArchSpiderLeg" } do
 					planted[index] = spot
 				end
 			end
+			assert(table.find(up, false), `A spider mech had every foot in the air {name}`)
 			for index = 1, 4 do
-				assert(not (up[index] and up[index + 2]), `Two legs next to each other were up at once {name}`)
 				assert(tips[index + 2].Z > tips[index].Z + 1, `A leg crossed the one behind it {name}`)
 				-- A shin's armor is as deep as its block, 12 studs.
 				for step, z in shins[index] do
@@ -824,6 +828,141 @@ for job, top in TOP do
 			go("standing after landing", 0.5, Vector3.zero, 0)
 		end
 		hill = nil
+	end
+end
+
+-- Legs never step so quickly that they flicker, however close together they sit: Justin saw that on a spider mech on
+-- 2026-12-24, while it walked and while it turned. Mech Revolution's spider legs take 0.57 seconds for a step, and Justin
+-- wants ours slower. The mechs here turn at 2 radians a second, the most a mech can, and go at their legs' top speeds.
+-- No leg jumps to another pose either, whether it stands, lifts, swings or lands: in Mech Revolution a thigh turns about 15.5
+-- degrees in 1/60 of a second at most, as traced from video. In Studio, thighs turned by 38 on a mech that walked sideways.
+local MOST_TURN = 15.5
+-- How far the thigh or the shin of any leg turned since the last time, in degrees.
+local function mostTurned(mechLegs, before: { [number]: { any } }): number
+	local most = 0
+	for index, block in mechLegs do
+		local thigh, shin = frames(block)
+		local last = before[index]
+		if last then
+			local swung, bent = turnBetween(last[1], thigh, Vector3.xAxis), turnBetween(last[2], shin, Vector3.xAxis)
+			most = math.max(most, swung, bent)
+		end
+		before[index] = { thigh, shin }
+	end
+	return most
+end
+grounded = true
+for _, job in { "SpiderLeg", "QuadLeg" } do
+	local size = Parts.list[`Junk{job}`].size
+	local tip, top = at(LegSkin.SHAPES[job].tip), TOP[job]
+	-- How far apart the legs on a side sit in studs, and how many there are on each side.
+	for _, row in { { 10, 3 }, { 10, 5 }, { 20, 3 }, { 20, 4 }, { 50, 2 } } do
+		for name, way in
+			{
+				ahead = { Vector3.new(0, 0, -top), 0 },
+				sideways = { Vector3.new(top, 0, 0), 0 },
+				["turning on the spot"] = { Vector3.zero, 2 },
+				["ahead in a turn"] = { Vector3.new(0, 0, -top), 1.5 },
+				["sideways in a turn"] = { Vector3.new(top, 0, 0), -1.5 },
+			}
+		do
+			local mech, body, mechLegs = mechWith(3, table.create(row[2] * 2, 0))
+			local tall = size[2] / 2
+			mech.GetAttribute = function(_, child: string)
+				return if child == "Height" then tall else nil
+			end
+			for index, block in mechLegs do
+				local isRight = index % 2 == 1
+				block.Name = `Junk{job}`
+				block.Size = Vector3.new(size[1], size[2], size[3])
+				block.offset = CFrame.new(
+					(size[1] / 2 + 10) * (if isRight then 1 else -1),
+					0,
+					(math.ceil(index / 2) - (row[2] + 1) / 2) * row[1]
+				) * CFrame.Angles(0, if isRight then 0 else math.pi, 0)
+			end
+			run(mech, body, mechLegs, 1.5, way[1], way[2])
+			local steps, slid, turned = 0, 0, 0
+			local stood: { [number]: any }, poses: { [number]: { any } } = {}, {}
+			run(mech, body, mechLegs, 3, way[1], way[2], function()
+				local down = 0
+				for index, block in mechLegs do
+					local _, _, foot = frames(block)
+					local spot = block.CFrame * (foot * tip)
+					local isDown = spot.Y - (body.CFrame.Position.Y - tall) < 0.02
+					if isDown and stood[index] then
+						slid = math.max(slid, (spot - stood[index]).Magnitude)
+					end
+					steps += if stood[index] and not isDown then 1 else 0
+					down += if isDown then 1 else 0
+					stood[index] = if isDown then spot else nil
+				end
+				assert(down > 0, `Every {job} was in the air {name}`)
+				turned = math.max(turned, mostTurned(mechLegs, poses))
+			end)
+			local found = `{row[2]} {job}s on each side, {row[1]} studs apart, {name}`
+			assert(steps / #mechLegs < 3 / 0.57, `{found} took {steps / #mechLegs} steps in 3 seconds`)
+			assert(steps / #mechLegs >= 1, `{found} took only {steps / #mechLegs} steps in 3 seconds`)
+			if way[2] == 0 or way[1] == Vector3.zero then
+				assert(slid < 0.1, `{found}: a standing foot slid {slid} studs in a frame`)
+			end
+			assert(turned <= MOST_TURN, `{found}: a leg turned {turned} degrees in a frame`)
+			-- Then it goes back the way it came.
+			for frame = 1, 90 do
+				local share = math.max(1 - frame / 45, -1)
+				run(mech, body, mechLegs, FRAME, way[1] * share, way[2] * share)
+				turned = math.max(turned, mostTurned(mechLegs, poses))
+			end
+			assert(turned <= MOST_TURN, `{found} and back: a leg turned {turned} degrees in a frame`)
+		end
+	end
+end
+
+-- A pilot who looks left and right quickly turns the mech back and forth. In Studio, the legs of a spider mech snapped to
+-- another pose then, a thigh by 46 degrees in a frame. The feet on the ground stay where they are. Two studs, a fiftieth of
+-- a mech's height, is Claude's choice.
+for _, job in { "SpiderLeg", "QuadLeg" } do
+	for _, gap in { 10, 20 } do
+		for _, every in { 0.35, 0.6, 1.2 } do
+			-- How far apart the two ways are that the pilot looks, in radians.
+			for _, apart in { 0.7, 3 } do
+				local mech, body, mechLegs = mechWith(3, table.create(6, 0))
+				local size, tip = Parts.list["Junk" .. job].size, at(LegSkin.SHAPES[job].tip)
+				mech.GetAttribute = function(_, child: string)
+					return if child == "Height" then size[2] / 2 else nil
+				end
+				for index, block in mechLegs do
+					local isRight = index % 2 == 1
+					block.Name = "Junk" .. job
+					block.Size = Vector3.new(size[1], size[2], size[3])
+					block.offset = CFrame.new(if isRight then 25 else -25, 0, (math.ceil(index / 2) - 2) * gap)
+						* CFrame.Angles(0, if isRight then 0 else math.pi, 0)
+				end
+				run(mech, body, mechLegs, 0.5, Vector3.zero, 0)
+				local poses: { [number]: { any } }, spots: { [number]: any } = {}, {}
+				local facing, most, slid = 0, 0, 0
+				for frame = 1, 360 do
+					local goal = if frame * FRAME // every % 2 == 0 then apart / 2 else -apart / 2
+					-- A mech turns at most this fast, and faster the further it has to go, as in the game.
+					local turn = math.clamp((goal - facing) * 15, -2, 2)
+					facing += turn * FRAME
+					run(mech, body, mechLegs, FRAME, Vector3.zero, turn)
+					most = math.max(most, mostTurned(mechLegs, poses))
+					for index, block in mechLegs do
+						local _, _, foot = frames(block)
+						local spot = block.CFrame * (foot * tip)
+						local isDown = spot.Y - (body.CFrame.Position.Y - size[2] / 2) < 0.02
+						if isDown and spots[index] then
+							slid = math.max(slid, (spot - spots[index]).Magnitude)
+						end
+						spots[index] = if isDown then spot else nil
+					end
+				end
+				local found = `{job}s {gap} studs apart, looking {apart} radians to the other side every {every} s`
+				assert(most <= MOST_TURN, `{found}: a leg turned {most} degrees in a frame`)
+				assert(slid < 2, `{found}: a standing foot slid {slid} studs in a frame`)
+			end
+		end
 	end
 end
 
@@ -1501,11 +1640,16 @@ local function carWith(name: string, long: number, tall: number, back: number?)
 			Name = "JunkFrame",
 			Size = Vector3.new(20, 20, BODY_LONG),
 			IsA = axle.IsA,
+			FindFirstChild = function() end,
 		}
 		setmetatable(body, {
 			__index = function(_, key: string)
 				return if key == "CFrame"
-					then base.CFrame * CFrame.new(spot[1], tall + 10 - HEIGHT, spot[2] + (back or 0))
+					then base.CFrame * base.bounce.Transform * CFrame.new(
+						spot[1],
+						tall + 10 - HEIGHT,
+						spot[2] + (back or 0)
+					)
 					else nil
 			end,
 		})
@@ -1677,6 +1821,31 @@ for _, back in { -15, -5, 5, 15 } do
 				local yoke = block.children.Yoke1.children.Hold.C0.Position.Y
 				local under = block.Size.Y / 2 + base.bounce.Transform.Position.Y
 				assert(near(yoke, under, 1), `{what} has a strut that starts {yoke - under} studs up in the body`)
+			end
+		end
+	end
+end
+-- A strut that is put up while the body is off its place, such as after a repair on the run, holds the same spot of the body as
+-- one that was put up at rest.
+hill = function(from, way)
+	return if from.Y + way.Y <= 0 then { Position = Vector3.new(from.X, 0, from.Z), Normal = Vector3.yAxis } else nil
+end
+for _, back in { -15, 15 } do
+	for _, away in
+		{ CFrame.new(0, 3.5, 0), CFrame.new(0, 2, 4), CFrame.new(0, 2, 0) * CFrame.Angles(math.rad(5), 0, 0) }
+	do
+		local car, base, blocks = carWith("JunkTrack", 48, 20, back)
+		run(car, base, blocks, 1, Vector3.zero, 0)
+		base.bounce.Transform = away
+		for _, block in blocks do
+			local rest = { block.children.Yoke1, block.children.Yoke2 }
+			table.clear(block.children)
+			local seat = block.offset:Inverse() * away * block.offset
+			modules.Suspension.hold(block, block.drop.C0, 16, seat, block.offset.Position.X < 0, true)
+			for index, yoke in rest do
+				local spot = block.children[`Yoke{index}`].children.Hold:GetAttribute("Spot")
+				local want = yoke.children.Hold:GetAttribute("Spot")
+				assert(near(spot, want, 0.01), `A strut under a moving body stands at {spot} instead of {want}`)
 			end
 		end
 	end

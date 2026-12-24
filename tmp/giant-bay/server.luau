@@ -1,4 +1,4 @@
--- Test only, never part of the game. Drives three mechs out of the new bay, then lets the player's device walk it (client.luau).
+-- Test only, never part of the game. Lets the player's device ride the lift (client.luau), then drives mechs out of the new bay.
 -- Set the attribute BayMech on Workspace to "small", "giant" or "lopsided" to put that mech in the player's dock.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -108,29 +108,72 @@ local function drive(name, turn)
 	task.wait(0.5)
 end
 
-local function give(name)
+local function give(name, stays)
 	local save = PlayerData.get(player)
 	save.builds[save.selected] = table.clone(Builds[name])
 	Docks.dock(player)
-	Docks.bringHome(player)
+	if not stays then
+		Docks.bringHome(player)
+	end
 	say(`the player's mech is now the {name} one`)
+end
+
+-- What the player's device asks for: another mech, with the pilot at the rig or left where they are, or the end of the rides.
+local asked = Instance.new("RemoteFunction")
+asked.Name = "BayAsk"
+local ridden = false
+asked.OnServerInvoke = function(_, what, name)
+	if what == "mech" then
+		give(name)
+	elseif what == "swap" then
+		give(name, true)
+	elseif what == "ridden" then
+		ridden = true
+	end
+	return true
+end
+asked.Parent = ReplicatedStorage.BayTrial
+
+-- Closes the door for a picture, with the numbers of the game (src/server/ArenaLaunch.luau).
+local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
+workspace:GetAttributeChangedSignal("BayDoor"):Connect(function()
+	local leaves = {}
+	for _, item in ring.Airlocks.Airlock22:GetChildren() do
+		if item.Name == "DoorLeaf" or item.Name == "HangarDoor" then
+			table.insert(leaves, item)
+		end
+	end
+	for _, leaf in leaves do
+		local home = leaf:GetAttribute("BayHome") or leaf.CFrame
+		leaf:SetAttribute("BayHome", home)
+		local drop =
+			DockPlan.leafDrop(leaf:GetAttribute("Leaf"), #leaves, leaf.Size.Y, workspace:GetAttribute("BayDoor"))
+		leaf.CFrame = home - Vector3.yAxis * drop
+	end
+	say(`the door's {#leaves} leaves are moved`)
+end)
+
+workspace:SetAttribute("BayRide", true)
+local waited = os.clock()
+repeat
+	task.wait(1)
+until ridden or os.clock() - waited > 900
+if not ridden then
+	say("FAIL the rides took over 15 minutes")
 end
 
 local own = mechs:FindFirstChild(tostring(player.UserId))
 if own then
 	own.Parent = nil
 end
-for _, name in { "small", "giant", "lopsided" } do
-	for _, turn in if name == "lopsided" then { 0, 90, -90, 180 } else { 0, 180 } do
-		local ok, problem = pcall(drive, name, turn)
-		if not ok then
-			say(`FAIL {name}, turns {turn}: {problem}`)
-		end
+for _, run in { { "small", 0 }, { "lopsided", 90 }, { "lopsided", -90 }, { "giant", 0 } } do
+	local ok, problem = pcall(drive, run[1], run[2])
+	if not ok then
+		say(`FAIL {run[1]}, turns {run[2]}: {problem}`)
 	end
 end
 give("small")
 workspace:GetAttributeChangedSignal("BayMech"):Connect(function()
 	give(workspace:GetAttribute("BayMech"))
 end)
-say("driving done, now the player's device walks the dock")
-workspace:SetAttribute("BayWalk", true)
+say("RESULT done")

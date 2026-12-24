@@ -21,6 +21,9 @@ for name, path in
 		look = HERE .. "look.luau",
 		make = HERE .. "make.luau",
 		view = HERE .. "view.luau",
+		scene = HERE .. "scene.luau",
+		gunner = HERE .. "gunner.luau",
+		station = HERE .. "station.luau",
 		bay_look = "models/map/bay_look.luau",
 	}
 do

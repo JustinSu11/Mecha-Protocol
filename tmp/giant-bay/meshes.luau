@@ -2,7 +2,7 @@
 return function()
 	local parts, count = {}, 0
 	for name, part in require(game:GetService("ServerStorage").BayLook.make)().source do
-		if string.match(name, "^Dock%a+%.") then
+		if string.match(name, "^Dock%a+%.") or string.match(name, "^Lift%a+%.") then
 			parts[name] = part
 			count += 1
 		end

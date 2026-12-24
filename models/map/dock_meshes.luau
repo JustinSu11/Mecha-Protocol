@@ -1,54 +1,8 @@
 -- Where each mesh of the dock goes, from its middle, and its color. Written by dock.py: change it there.
 return {
-	DockFrame = {
-		Detail = { at = Vector3.new(0.0032, 140.92, 15.5118), color = "8f9190" },
-		Detail2 = { at = Vector3.new(197, 272.992, 139.498), color = "8f9190" },
-		Glow = { at = Vector3.new(0, 311.253, 17.522), color = "fff1dc" },
-		Hardware = { at = Vector3.new(0, 171.402, 15.5), color = "6a6865" },
-		Hardware2 = { at = Vector3.new(6.6215, 322.899, 15.5254), color = "6a6865" },
-		Primary = { at = Vector3.new(0, 183.35, 19.2169), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(0, 2.5, 15.5), color = "8c3a22" },
-	},
-	DockStrips = {
-		Glow = { at = Vector3.new(0, 156.025, -240.125), color = "dfe7ea" },
-		Primary = { at = Vector3.new(0, 163, -160.45), color = "3a3c3e" },
-	},
-	DockDecks = {
-		Accent = { at = Vector3.new(0, 154.4, 0), color = "b77b30" },
-		Accent2 = { at = Vector3.new(0, 218.9, 0), color = "b77b30" },
-		Glow = { at = Vector3.new(0, 148, 14.55), color = "fff1dc" },
-		Hardware = { at = Vector3.new(0, 150.675, 0), color = "6a6865" },
-		Primary = { at = Vector3.new(0, 148.9, 0), color = "3a3c3e" },
-		Primary2 = { at = Vector3.new(96.63, 220.9, 29.9336), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(0, 151.55, 0), color = "565554" },
-	},
-	DockBridge = {
-		Accent = { at = Vector3.new(85.5848, 223.85, -178), color = "b77b30" },
-		Hardware = { at = Vector3.new(86.125, 208.6, -178), color = "6a6865" },
-		Primary = { at = Vector3.new(85.8261, 207.881, -178), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(86, 223.55, -178), color = "565554" },
-	},
-	DockStairs = {
-		Accent = { at = Vector3.new(-208.3, 114.4, 17), color = "b77b30" },
-		Hardware = { at = Vector3.new(-210.375, 112.525, 18), color = "6a6865" },
-		Primary = { at = Vector3.new(-218, 115.954, 18), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(-208.5, 112.361, 17), color = "565554" },
-	},
-	DockLift = {
-		Accent = { at = Vector3.new(205.74, 168.55, 35), color = "b77b30" },
-		Hardware = { at = Vector3.new(209.75, 127.65, 34), color = "6a6865" },
-		Primary = { at = Vector3.new(219, 125, 34), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(198, 151.5, 35), color = "565554" },
-	},
-	DockLiftCar = {
-		Accent = { at = Vector3.new(219, 6.6, 34), color = "b77b30" },
-		Glow = { at = Vector3.new(219, 11.5, 34), color = "fff1dc" },
-		Primary = { at = Vector3.new(219, 7.45, 34), color = "3a3c3e" },
-		Secondary = { at = Vector3.new(219, 0.9, 34), color = "565554" },
-	},
 	DockGate = {
-		Accent = { at = Vector3.new(208, 3.8, 34), color = "b77b30" },
-		Hardware = { at = Vector3.new(208, 1.9, 34), color = "6a6865" },
+		Accent = { at = Vector3.new(0, 1.9125, 0), color = "b77b30" },
+		Hardware = { at = Vector3.new(0, 1.6, 0), color = "6a6865" },
 	},
 	DockSpine = {
 		Accent = { at = Vector3.new(0, 174, 175.005), color = "b77b30" },
@@ -99,5 +53,17 @@ return {
 		Hardware = { at = Vector3.new(7.7, 5.572, 2.325), color = "6a6865" },
 		Primary = { at = Vector3.new(0.25, 3.45, 1), color = "6d6f70" },
 		Secondary = { at = Vector3.new(-1.75, 6, 0.9), color = "b77b30" },
+	},
+	LiftTower = {
+		Trim = { at = Vector3.new(0, 175.782, 0), color = "bfbdb6" },
+	},
+	LiftCarriage = {
+		Trim = { at = Vector3.new(0, 18.6, 0), color = "bfbdb6" },
+	},
+	LiftArm = {
+		Trim = { at = Vector3.new(1, 17, 40), color = "bfbdb6" },
+	},
+	LiftPlatform = {
+		Trim = { at = Vector3.new(0, 9.55, 44.45), color = "bfbdb6" },
 	},
 }

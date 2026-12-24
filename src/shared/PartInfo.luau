@@ -1,5 +1,6 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
+local Damage = require("./Damage")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Parts = require("./Parts")
@@ -143,6 +144,7 @@ function PartInfo.lines(id: string): { string }
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
+		table.insert(lines, `Refills after {show(Damage.SHIELD_WAIT)} s without damage`)
 	end
 	if part.gap then
 		table.insert(lines, `Floats {show(part.gap)} studs off the mech`)

@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Ability = require("../src/shared/Ability")
+local MechSize = require("../src/shared/MechSize")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -33,7 +34,7 @@ local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { Ability = Ability, Parts = Parts } }
+				return { Shared = { Ability = Ability, MechSize = MechSize, Parts = Parts } }
 			end,
 		},
 		script = {
@@ -115,6 +116,19 @@ assert(target:GetAttribute("JammedUntil") == ends, "A short EMP ended a longer o
 now = ends + 1
 Abilities.use(mechWith("StreetEmp"))
 assert(target:GetAttribute("JammedUntil") == now + short.lasts, "An EMP that is over still counted")
+
+-- Two of the biggest mechs, 330 studs, stand side by side with their middles 340 apart. An EMP reaches 80 studs from the side
+-- of a 120-stud mech to the side of another, and as far between these.
+for _, apart in { 340, 420 } do
+	local giant, other = mechWith("JunkEmp"), mechWith("JunkFrame")
+	giant:SetAttribute("Size", 330)
+	other:SetAttribute("Size", 330)
+	other.pivot = CFrame.new(apart, 50, 0)
+	enemies = { other }
+	Abilities.use(giant)
+	assert((other:GetAttribute("JammedUntil") ~= nil) == (apart == 340), `An EMP between giants {apart} studs apart`)
+end
+enemies = { target }
 
 -- A blink that can go somewhere uses the ability up.
 local blinker = mechWith("JunkBlink")

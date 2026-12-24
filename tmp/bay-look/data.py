@@ -23,21 +23,22 @@ def put(name, points, normals, uvs, tris, **more):
     assert len(c) < 60000 and len(tris) <= 20000, name
     list_.append(dict(name=name, at=len(blob), verts=len(c), tris=len(tris), middle=mid.tolist(), **more))
     blob.extend(c.tobytes() + tris.tobytes() + b"\0" * (-(len(tris) * 6) % 4))
-for m in {m.name: m for m in bay.pieces() + bay.joined(0) + bay.joined(1)}.values():
-    if m.name not in used: continue
+RIDE = [m.name for m in bay.lift()]
+for m in {m.name: m for m in bay.pieces() + bay.joined(0) + bay.joined(1) + bay.lift()}.values():
+    if m.name not in used and m.name not in RIDE: continue
     points, normals, uvs, tris = [], [], [], []
     for face, uv, normal in zip(m.faces, m.uvs, m.normals):
         n = len(points); points += [m.points[i] for i in face]; normals += normal; uvs += [(u, 1 - v) for u, v in uv]  # Roblox counts v from the top
         tris += [(n, n + k, n + k + 1) for k in range(1, len(face) - 1)]
-    put(m.name, points, normals, uvs, tris, sheet=m.sheet, tint=m.tint)
+    put(m.name + ".Trim" if m.name in RIDE else m.name, points, normals, uvs, tris, sheet="dock" if m.name in RIDE else "machine" if m.sheet == "trim" and m.tint else m.sheet, tint=m.tint)
 for file in sorted(os.listdir(DOCK)):
     for name, mesh in dock_skin.read(os.path.join(DOCK, file)).items():
         put(f"{file[:-4]}.{name.split('.')[0]}", *dock_skin.skin(file[:-4], name, *mesh), sheet="dock")
 write("meshes", bytes(blob)); json.dump(dict(pieces=list_, layouts=layouts), open(os.path.join(OUT, "list.json"), "w"), separators=(",", ":"))
-tint = np.array([int(c, 16) / 255 for c in ("e8", "76", "1e")])
-for name in ("trim_color", "trim_normal", "trim_rough", "trim_metal", "trim_glow", "floor_color", "floor_normal", "floor_rough", "marks_color", "screens_color"):
-    a = Image.open(f"{T}/{name}.png")
-    if name == "trim_color":  # the orange baked in: only the real upload uses the tint mask
+hex_ = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+for name in ("trim_color", "machine_color", "trim_normal", "trim_rough", "trim_metal", "trim_glow", "floor_color", "floor_normal", "floor_rough", "marks_color", "screens_color"):
+    a = Image.open(f"{T}/{name.replace('machine', 'trim')}.png"); tint = hex_(bay.MACHINE[1:] if name == "machine_color" else "e8761e")
+    if name.endswith(("trim_color", "machine_color")):  # the orange baked in: only the real upload uses the tint mask
         c = np.asarray(a, np.float32) / 255; k = c[..., 3:]; a = Image.fromarray(((c[..., :3] * (1 - k + k * tint)) * 255 + .5).astype(np.uint8))
     a = a.convert("RGBA").resize((SIDE, SIDE), Image.LANCZOS); b = np.asarray(a).copy()
     if name != "marks_color": b[..., 3] = 255

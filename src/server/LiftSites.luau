@@ -49,10 +49,11 @@ local function level(frame: CFrame, half: Vector3, rays: RaycastParams): number?
 	return high
 end
 
--- Thin things can stand between two rays. Slopes are left to the rays, because their boxes are bigger than they are.
+-- Thin things can stand between two rays. Slopes are left to the rays, because their boxes are bigger than they are. The way
+-- up is free as high as the lift is wide, because no mech is taller than that.
 local function isClear(frame: CFrame, half: Vector3, high: number, boxes: OverlapParams): boolean
-	local size = Vector3.new(half.X * 2, 150, half.Z * 2)
-	for _, item in workspace:GetPartBoundsInBox(frame * CFrame.new(0, high + 80, 0), size, boxes) do
+	local size = Vector3.new(half.X * 2, half.X * 2, half.Z * 2)
+	for _, item in workspace:GetPartBoundsInBox(frame * CFrame.new(0, high + 5 + half.X, 0), size, boxes) do
 		if not item:IsA("WedgePart") then
 			return false
 		end

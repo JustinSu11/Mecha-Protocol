@@ -31,4 +31,9 @@ function CameraFrame.start(height: number, nearest: number, farthest: number): n
 	return math.clamp(AWAY * height, nearest, farthest)
 end
 
+-- How high above the mech's middle the camera is from this far away, before the player tilts it.
+function CameraFrame.eye(top: number, distance: number): number
+	return CameraFrame.lift(top, distance) + distance * math.sin(CameraFrame.TILT)
+end
+
 return CameraFrame

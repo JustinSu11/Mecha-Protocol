@@ -19,7 +19,7 @@ export type Vec = { x: number, y: number, z: number }
 export type Spot = { position: Vec, right: Vec, up: Vec, back: Vec }
 
 -- The widest a mech can be in any direction, in studs, so it fits through the airlocks.
-MechLayout.MAX_SIZE = 330
+MechLayout.MAX_SIZE = 120
 
 local function vec(x: number, y: number, z: number): Vec
 	return { x = x, y = y, z = z }

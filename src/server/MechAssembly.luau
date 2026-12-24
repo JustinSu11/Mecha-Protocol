@@ -4,6 +4,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Aim = require(Shared.Aim)
+local BodyParts = require(Shared.BodyParts)
 local ChassisBoxes = require(Shared.ChassisBoxes)
 local BuildRules = require(Shared.BuildRules)
 local Fork = require(Shared.Fork)
@@ -165,8 +166,8 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	local placed = build[index]
 	local frame = root.CFrame * PartBlock.frame(spot)
 	local block = PartBlock.create(placed.id, index, frame, placed.paint, placed.finish)
-	-- Legs, wheels and the like stand on the ground. Walk moves the top of a leg along with the body.
-	if Parts.list[placed.id].kind ~= "Movement" then
+	-- Legs, wheels and tracks stand on the ground. Walk moves the top of a leg along with the body.
+	if BodyParts.has(placed.id) then
 		ride(root, block)
 	else
 		rideSleeve(root, block)
@@ -178,9 +179,7 @@ function MechAssembly.attach(mech: Model, build: BuildRules.Build, index: number
 	block:SetAttribute("Reach", Aim.reach(placed.id))
 	block.Massless = true
 	block.CollisionGroup = "Mechs"
-	-- A body part whose mesh is its block bounces as a whole with every step.
-	local bounces = Parts.list[placed.id].kind == "Structure" and not block:FindFirstChild("SkinJoint")
-	PartBlock.weld(if bounces then bodyOf(root) else root, block)
+	PartBlock.weld(if BodyParts.bounces(block) then bodyOf(root) else root, block)
 	block.Parent = mech
 	return block
 end
@@ -378,7 +377,7 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	face.Parent = root
 	MechAssembly.setStats(mech, stats)
 
-	-- The models of everything but the legs hang on this instead of on their blocks. Walk moves its `Bounce` joint on
+	-- The models of everything but legs, wheels and tracks hang on this instead of on their blocks. Walk moves its `Bounce` joint on
 	-- each player's device, so the body drops and leans with every step while the blocks that get hit stay put.
 	-- It is a motor, because moving a weld that carries a thousand pieces makes Roblox rebuild them every frame.
 	local body = hidden("Body", root.CFrame)

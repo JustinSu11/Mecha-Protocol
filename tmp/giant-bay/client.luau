@@ -1,5 +1,5 @@
--- Test only, never part of the game. Shows the dock's meshes on this device, walks the stairs, the bridge and the lift by
--- itself, and shows the views for the pictures: set the attribute BayView of the player's PlayerGui to a number of VIEWS.
+-- Test only, never part of the game. Shows the dock's meshes on this device, rides the lift with three mechs, and shows the
+-- views for the pictures: set the attribute BayView of the player's PlayerGui to a number of VIEWS.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -45,7 +45,7 @@ local VIEWS = {
 	{ V(250, 60, -640), V(-20, 150, 0) }, -- from the lane, the whole dock
 	{ V(0, 90, -760), V(0, 160, 0) }, -- from the doorway, straight on
 	{ V(330, 330, -330), V(-30, 130, 20) }, -- from above
-	{ V(178, 230, -150), V(-60, 150, 0) }, -- from the upper walkway
+	{ V(300, 130, -260), V(0, 110, 0) }, -- the lift tower with the mech behind it
 	{ V(-230, 40, -100), V(0, 170, -700) }, -- from the dock to the door
 	{ V(203, 12, -240), V(0, 120, 0) }, -- over the pilot's shoulder at the rig
 	{ V(-330, 20, -330), V(60, 170, 20) }, -- from the floor, low
@@ -79,9 +79,48 @@ RunService:BindToRenderStep("BayView", Enum.RenderPriority.Last.Value + 10, func
 	end
 end)
 
-while not workspace:GetAttribute("BayWalk") do
+-- What the player sees of their own mech while they drive it: where its top and its feet are on the screen.
+task.spawn(function()
+	local told = nil
+	while true do
+		task.wait(1)
+		local mechs = workspace:FindFirstChild("Mechs")
+		local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
+		if mech and mech:GetAttribute("Piloted") and not view then
+			local camera = workspace.CurrentCamera
+			local box, size = mech:GetBoundingBox()
+			local top, feet = math.huge, -math.huge
+			for _, x in { -0.5, 0.5 } do
+				for _, y in { -0.5, 0.5 } do
+					for _, z in { -0.5, 0.5 } do
+						local at = camera:WorldToViewportPoint(box * (V(x, y, z) * size))
+						top, feet = math.min(top, at.Y), math.max(feet, at.Y)
+					end
+				end
+			end
+			local away = 0
+			for _, part in game:GetService("CollectionService"):GetTagged("Overhead") do
+				away += if part.LocalTransparencyModifier == 1 then 1 else 0
+			end
+			local tall = camera.ViewportSize.Y
+			local eye = ground:PointToObjectSpace(camera.CFrame.Position)
+			local now = `CAMERA top of the mech at {math.round(top / tall * 100)}%, feet at {math.round(
+				feet / tall * 100
+			)}% of the screen, {away} roof pieces away, eye at {math.round(eye.X)}, {math.round(eye.Y)}, {math.round(
+				eye.Z
+			)}`
+			if now ~= told then
+				told = now
+				say(now)
+			end
+		end
+	end
+end)
+
+while not workspace:GetAttribute("BayRide") do
 	task.wait(0.5)
 end
+local ask = Trial:WaitForChild("BayAsk")
 task.wait(4)
 local character = player.Character or player.CharacterAdded:Wait()
 local humanoid, body = character:WaitForChild("Humanoid"), character:WaitForChild("HumanoidRootPart")
@@ -90,105 +129,190 @@ pcall(function()
 	controls = require(player.PlayerScripts.PlayerModule):GetControls()
 	controls:Disable()
 end)
+-- The lift's own axes: 0 in the middle of the tower, -z towards the mech, and the pilot comes from +x.
+local tower = ground * CFrame.lookAt(V(DockPlan.LIFT_X, 0, DockPlan.LIFT_Z), Vector3.zero)
+local floor = dock:WaitForChild("LiftPlatform"):WaitForChild("Floor")
+local posts = dock:WaitForChild("LiftPosts")
+local HALF = DockPlan.LIFT_HALF
 local function here()
-	return ground:PointToObjectSpace(body.Position)
+	return tower:PointToObjectSpace(body.Position)
+end
+local function onFloor()
+	return floor.CFrame:PointToObjectSpace(body.Position)
 end
 local function text(at)
-	return `{math.round(at.X)}, {math.round(at.Y)}, {math.round(at.Z)}`
+	return `{math.round(at.X * 10) / 10}, {math.round(at.Y * 10) / 10}, {math.round(at.Z * 10) / 10}`
 end
-local function put(at)
-	character:PivotTo(CFrame.new(ground * at) * ground.Rotation)
-	task.wait(1)
+local function report(fine, what)
+	say(`{if fine then "PASS" else "FAIL"} {what}`)
+	return fine
 end
--- Walks to a point, and says whether the pilot got there at the right height.
-local function walk(label, x, y, z)
-	local goal, began = ground * V(x, y, z), os.clock()
-	local flat = math.huge
+-- Walks to a point in the lift's axes. Returns whether the pilot got there.
+local function walk(x, z, most)
+	local goal, began, flat = tower * V(x, 3, z), os.clock(), math.huge
 	repeat
 		humanoid:MoveTo(goal)
 		task.wait(0.1)
 		local at = here()
 		flat = math.sqrt((at.X - x) ^ 2 + (at.Z - z) ^ 2)
-	until flat < 2.5 or os.clock() - began > 40
-	local at = here()
-	local fine = flat < 2.5 and at.Y > y - 1 and at.Y < y + 8
-	if label or not fine then
-		say(
-			`{if fine then "PASS" else "FAIL"} {label or "on the way"}: at {text(at)}, wanted {x}, {y}, {z}, {math.round(
-				os.clock() - began
-			)} s`
-		)
+	until flat < 2 or os.clock() - began > (most or 15)
+	humanoid:MoveTo(body.Position)
+	return flat < 2
+end
+-- Waits until the person or session at the computer has taken the pictures.
+local function picture(name)
+	gui:SetAttribute("BayGo", nil)
+	say(`PICTURE {name}: take it, then set the PlayerGui attribute BayGo to true`)
+	local began = os.clock()
+	repeat
+		task.wait(0.25)
+	until gui:GetAttribute("BayGo") or os.clock() - began > 180
+end
+-- Presses a button of the lift. `real` waits for a real key press from the computer.
+local function press(name, real)
+	local prompt = posts[name]:WaitForChild("LiftPrompt")
+	local began = os.clock()
+	repeat
+		task.wait(0.1)
+	until prompt.Enabled or os.clock() - began > 5
+	if not prompt.Enabled then
+		return report(false, `the button {name} never showed`)
 	end
-	return fine
+	local before = dock:GetAttribute("LiftSince")
+	if not real then
+		task.wait(0.5)
+		prompt:InputHoldBegin()
+		task.wait(0.2)
+		prompt:InputHoldEnd()
+		task.wait(1)
+	end
+	if dock:GetAttribute("LiftSince") == before then
+		say(`PRESS E now, for real: "{prompt.ActionText}"`)
+		began = os.clock()
+		repeat
+			task.wait(0.1)
+		until dock:GetAttribute("LiftSince") ~= before or os.clock() - began > 120
+	end
+	return dock:GetAttribute("LiftSince") ~= before or report(false, `nothing happened on "{prompt.ActionText}"`)
+end
+local function ownMech()
+	return workspace.Mechs:FindFirstChild(tostring(player.UserId))
+end
+-- The pieces of the mech that the platform or its arm is in now.
+local function touching(height, reach)
+	local mech = ownMech()
+	if not mech then
+		return 0
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { mech }
+	local cabin = tower * CFrame.new(0, height + DockPlan.LIFT_FLOOR + 4.5, -reach)
+	local arm = tower * CFrame.new(0, height + DockPlan.LIFT_FLOOR + 17, -reach + 45)
+	return #workspace:GetPartBoundsInBox(cabin, V(2 * HALF, 11, 2 * HALF), params)
+		+ #workspace:GetPartBoundsInBox(arm, V(10, 6, 108), params)
+end
+-- Follows a ride to its end, and says how well the pilot stayed on the platform.
+local function follow(label)
+	local height, reach, isUp =
+		dock:GetAttribute("LiftHeight"), dock:GetAttribute("LiftReach"), dock:GetAttribute("LiftUp")
+	local since = dock:GetAttribute("LiftSince")
+	local lasts = DockPlan.liftTime(height, reach)
+	local start = onFloor()
+	local low, high, aside, hits, falling = math.huge, -math.huge, 0, 0, 0
+	repeat
+		RunService.Heartbeat:Wait()
+		local at = onFloor()
+		low, high = math.min(low, at.Y), math.max(high, at.Y)
+		aside = math.max(aside, math.abs(at.X - start.X), math.abs(at.Z - start.Z))
+		local h, r = DockPlan.liftAt(height, reach, isUp, workspace:GetServerTimeNow() - since)
+		hits = math.max(hits, touching(h, r))
+		falling += if humanoid:GetState() == Enum.HumanoidStateType.Freefall then 1 else 0
+	until workspace:GetServerTimeNow() - since > lasts + 0.5
+	local at = here()
+	report(
+		low > start.Y - 1 and high < start.Y + 1 and aside < 1.5 and hits == 0,
+		`{label}: {math.round(height)} up, {math.round(reach)} out, {math.round(lasts * 10) / 10} s, feet {math.round(
+			(low - start.Y) * 100
+		) / 100} to {math.round((high - start.Y) * 100) / 100} off the floor, {math.round(aside * 100) / 100} aside, `
+			.. `{falling} frames falling, in {hits} pieces of the mech at most, now at {text(at)}`
+	)
+end
+-- Runs and jumps against every side of the platform.
+local function tryToFall(label)
+	local worst, lowest = 0, math.huge
+	for _, way in { V(1, 0, 0), V(-1, 0, 0), V(0, 0, 1), V(0, 0, -1), V(1, 0, 1), V(-1, 0, -1) } do
+		local goal, began = floor.CFrame * (way * 40), os.clock()
+		repeat
+			humanoid:MoveTo(goal)
+			humanoid.Jump = true
+			task.wait(0.1)
+			local at = onFloor()
+			worst, lowest = math.max(worst, math.abs(at.X), math.abs(at.Z)), math.min(lowest, at.Y)
+		until os.clock() - began > 2
+	end
+	humanoid:MoveTo(floor.Position)
+	task.wait(1)
+	report(
+		worst < HALF and lowest > 0,
+		`{label}: nobody gets off by jumping, {math.round(worst * 10) / 10} of {HALF} out`
+	)
 end
 
 local ran, problem = pcall(function()
-	-- The stairs, from the floor to the upper walkway.
-	put(V(-224, 5, 52))
-	local began, low = os.clock(), 0
-	for high = 44, DockPlan.HIGH, 36 do
-		local middle = (low + high) / 2
-		walk(nil, -224, low, 39)
-		walk(nil, -224, middle, -5)
-		walk(nil, -212, middle, -5)
-		walk(nil, -212, high, 39)
-		if table.find(DockPlan.LEVELS, high) then
-			walk(`stairs to the walkway at {high}`, -178, high, 39)
-			walk(nil, -212, high, 39)
+	for index, name in { "small", "giant", "lopsided" } do
+		ask:InvokeServer("mech", name)
+		task.wait(3)
+		report(walk(32, 0) and walk(0, 0), `{name}: walks from the rig onto the platform, at {text(here())}`)
+		if not press("Ground", index == 1) then
+			continue
 		end
-		low = high
+		follow(`{name}: ride up`)
+		picture(`{name}-up`)
+		tryToFall(name)
+		report(dock:GetAttribute("LiftUp"), `{name}: the lift waits while the pilot is on it`)
+		if not press("Platform", index == 1) then
+			continue
+		end
+		follow(`{name}: ride down`)
+		report(walk(34, 0), `{name}: walks off again, at {text(here())}`)
 	end
-	say(`the stairs with all three walkways took {math.round(os.clock() - began)} s`)
-	-- Over the bridge to the other side.
-	local mech = workspace.Mechs:FindFirstChild(tostring(player.UserId))
-	say(
-		`the mech has {if mech and mech:GetAttribute("Piloted") then "a" else "no"} pilot, the bridge is {if dock:GetAttribute(
-				"BridgeClosed"
-			)
-			then "closed"
-			else "open"}`
-	)
-	walk("front of the upper walkway", -178, DockPlan.HIGH, -140)
+
+	-- Called up without anyone on it: the way in is shut meanwhile, and it comes back by itself.
+	ask:InvokeServer("mech", "small")
 	task.wait(3)
-	walk(nil, -178, DockPlan.HIGH, -178)
-	walk("middle of the bridge", 0, DockPlan.HIGH, -178)
-	walk("other side of the bridge", 178, DockPlan.HIGH, -178)
-	walk("behind the mech", 178, DockPlan.HIGH, 178)
-	walk("in front of the lift", 192, DockPlan.HIGH, DockPlan.LIFT_Z)
-	-- The lift to every stop.
-	local at = 4
-	local function press(to)
-		for _, prompt in dock.LiftStops[tostring(at)]:GetChildren() do
-			if
-				prompt:IsA("ProximityPrompt")
-				and prompt.ActionText
-					== ({ "Hangar floor", "Lower walkway", "Middle walkway", "Upper walkway" })[to]
-			then
-				prompt:InputHoldBegin()
-				task.wait(0.2)
-				prompt:InputHoldEnd()
-				return true
-			end
-		end
-		return false
+	walk(26, 0)
+	if press("Ground") then
+		local lasts = DockPlan.liftTime(dock:GetAttribute("LiftHeight"), dock:GetAttribute("LiftReach"))
+		walk(0, 0, 3)
+		report(here().X > 20, `the gate on the ground is shut while the lift is up, at {text(here())}`)
+		local began = os.clock()
+		repeat
+			task.wait(0.1)
+		until not dock:GetAttribute("LiftUp") or os.clock() - began > 20
+		report(not dock:GetAttribute("LiftUp"), `the empty lift comes back after {math.round(os.clock() - began)} s`)
+		task.wait(lasts + 1)
+		report(walk(0, 0), `the gate opens again, at {text(here())}`)
 	end
-	press(1) -- The lift is on the floor, so this calls it.
-	task.wait(DockPlan.liftTime(1, 4) + 2)
-	for _, to in { 1, 2, 3, 4, 1 } do
-		if to ~= at then
-			walk(nil, DockPlan.LIFT_X, DockPlan.STOPS[at], DockPlan.LIFT_Z)
-			local pressed = press(to)
-			task.wait(DockPlan.liftTime(at, to) + 2)
-			say(`{if pressed then "pressed" else "FAIL no button"}: lift from stop {at} to {to}, now at {text(here())}`)
-			at = to
-			walk(`out of the lift at stop {to}`, 192, if to == 1 then 0 else DockPlan.LEVELS[to - 1], DockPlan.LIFT_Z)
-		end
+
+	-- The mech is rebuilt into a giant one while its pilot is up there.
+	if press("Ground") then
+		follow("small again: ride up")
+		ask:InvokeServer("swap", "giant")
+		task.wait(1)
+		report(not dock:GetAttribute("LiftUp"), "the lift goes down when the mech is rebuilt")
+		task.wait(DockPlan.liftTime(dock:GetAttribute("LiftHeight"), dock:GetAttribute("LiftReach")) + 2)
+		local at = here()
+		report(
+			math.abs(at.X) < HALF and math.abs(at.Z) < HALF and at.Y < 8 and humanoid.Health > 0,
+			`the pilot is still on it when the mech became a giant, at {text(at)}`
+		)
 	end
 end)
 if not ran then
-	say(`FAIL the walk stopped: {problem}`)
+	say(`FAIL the rides stopped: {problem}`)
 end
 if controls then
 	controls:Enable()
 end
-say("RESULT done")
+ask:InvokeServer("ridden")
