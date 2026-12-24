@@ -10,10 +10,12 @@ local HudText = require(Shared:WaitForChild("HudText"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
 local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -648,8 +650,9 @@ function ResultsBand.create(parent: Instance): Band
 	Pad.onBack(back, close)
 	Pad.panel(
 		band,
+		-- A window of the hangar or the tablet lies over the band, and a controller stays in there.
 		function()
-			return true
+			return not HangarMenu.isOpen() and not Tablet.isOpen()
 		end,
 		stepBack,
 		function()

@@ -52,6 +52,10 @@ local player: any = {
 	end,
 }
 local back: () -> () = nothing
+local holdsPad: () -> boolean = function()
+	return false
+end
+local isWindowOpen = false
 local stepBack: () -> () = nothing
 local firstSelected: () -> any = function()
 	return nil
@@ -71,6 +75,16 @@ local modules: { [string]: any } = {
 			return true, nil
 		end,
 	},
+	HangarMenu = {
+		isOpen = function()
+			return isWindowOpen
+		end,
+	},
+	Tablet = {
+		isOpen = function()
+			return false
+		end,
+	},
 	LevelBadge = {
 		create = function(parent)
 			return { frame = thing(parent), show = nothing }
@@ -80,8 +94,8 @@ local modules: { [string]: any } = {
 		onBack = function(_, run)
 			back = run
 		end,
-		panel = function(_, _, run, first)
-			stepBack, firstSelected = run, first
+		panel = function(_, isOpen, run, first)
+			holdsPad, stepBack, firstSelected = isOpen, run, first
 		end,
 	},
 	PartPreview = { part = nothing, crate = nothing },
@@ -218,6 +232,12 @@ assert(band.frame.Visible and attributes.ResultsUp == true, "No band after a mat
 assert(services.GuiService.TouchControlsEnabled == false, "The jump button lies over the buttons")
 assert(find("Back in the hangar by itself in") and find("<b>8</b>"), "Nothing says when it closes")
 assert(firstSelected() == find("Fight again"), "A controller doesn't start on FIGHT AGAIN")
+
+-- A window of the hangar lies over the band, so a controller and its B stay with the window.
+assert(holdsPad(), "A controller can't use the results")
+isWindowOpen = true
+assert(not holdsPad(), "A controller is taken from the open window to the results behind it")
+isWindowOpen = false
 
 -- FIGHT AGAIN queues, says so with the clock, and can be cancelled.
 press("Fight again")
