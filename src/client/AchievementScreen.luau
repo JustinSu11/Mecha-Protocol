@@ -18,7 +18,9 @@ local ROW_HEIGHT, REWARD_AT, GOAL_LINE = 84, 47, 18
 
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Achievements", -1)
+	local menu = HangarMenu.create("Achievements", 0)
+	-- The same name as on its button.
+	menu.window.title.Text = "Awards"
 	local summary = Ui.card(menu.panel, 1)
 	local rows: { [string]: Ui.Row } = {}
 	local bars: { [string]: Ui.Bar } = {}
