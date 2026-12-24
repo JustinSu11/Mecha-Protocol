@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
+local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -19,6 +20,15 @@ local MatchRewardPopup = {}
 local colors = ShopUi.colors
 -- The pop-in, the same Back easing as the shop's reveal.
 local POP_TIME = 0.45
+-- The size of the card in pixels, how far down the screen its middle is, and the room it keeps to the edges.
+local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
+
+local isOpen = false
+
+-- Whether the card is on screen now. Alerts wait for it.
+function MatchRewardPopup.isOpen(): boolean
+	return isOpen
+end
 
 function MatchRewardPopup.start()
 	local player = Players.LocalPlayer
@@ -27,18 +37,14 @@ function MatchRewardPopup.start()
 	gui.Name = "MatchReward"
 	gui.DisplayOrder = 3
 	gui.ResetOnSpawn = false
-	gui.Enabled = false
+	-- The screen itself stays on. Roblox doesn't update the size of one that is off, and the first card on an upright phone
+	-- was too wide because of that.
 	local card = ShopUi.panel(gui)
+	card.Visible = false
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.Position = UDim2.fromScale(0.5, 0.56)
-	card.Size = UDim2.fromOffset(440, 330)
+	card.Position = UDim2.fromScale(0.5, MIDDLE)
+	card.Size = UDim2.fromOffset(WIDE, HIGH)
 	card.ClipsDescendants = true
-	local fit = Instance.new("UISizeConstraint")
-	fit.MaxSize = Vector2.new(440, 330)
-	fit.Parent = card
-	local aspect = Instance.new("UIAspectRatioConstraint")
-	aspect.AspectRatio = 440 / 330
-	aspect.Parent = card
 	local scale = Instance.new("UIScale")
 	scale.Parent = card
 
@@ -75,11 +81,24 @@ function MatchRewardPopup.start()
 	nice.Size = UDim2.new(1, -32, 0, 46)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	-- The whole card is smaller on a phone, so it never reaches past the screen.
+	local function fit(): number
+		local screen = TvScale.size(gui)
+		local below = screen.Y * (1 - MIDDLE)
+		return math.clamp(math.min((screen.X / 2 - MARGIN) * 2 / WIDE, (below - MARGIN) * 2 / HIGH), 0.4, 1)
+	end
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if isOpen then
+			scale.Scale = fit()
+		end
+	end)
+
 	local function hide()
-		if gui.Enabled then
+		if isOpen then
 			UiSounds.play("Close")
 		end
-		gui.Enabled = false
+		isOpen = false
+		card.Visible = false
 	end
 	local function show(matches: number)
 		local reward = MatchRewards.at(matches)
@@ -101,13 +120,14 @@ function MatchRewardPopup.start()
 		else
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end
-		gui.Enabled = true
+		isOpen = true
+		card.Visible = true
 		if not GameSounds.play("Reward") then
 			UiSounds.play("Success")
 		end
 		scale.Scale = 0.4
 		TweenService
-			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit() })
 			:Play()
 	end
 	-- A controller starts on Nice!, and B closes the card too. Under a crate's scene or the screen with its parts, the
@@ -124,22 +144,29 @@ function MatchRewardPopup.start()
 	)
 	nice.Activated:Connect(hide)
 
-	-- The server sets the match counts of the rewards a match earned at its end, and clears them at the next launch.
+	-- The server sets the match counts of the rewards a match earned as soon as the player is out, which can be a moment
+	-- before the match ends. It clears them at the next launch.
+	local state = ReplicatedStorage:WaitForChild("MatchState")
+	local isTold = false
 	local function check()
 		local earned = player:GetAttribute("EarnedMatchRewards")
-		-- In the middle of a match it is on the card for a destroyed mech (AfterDeath).
-		local match = ReplicatedStorage:FindFirstChild("MatchState")
-		local isFight = match ~= nil and match:GetAttribute("Phase") == "Fight"
-		if typeof(earned) ~= "string" or earned == "" or isFight then
+		if typeof(earned) ~= "string" or earned == "" then
+			isTold = false
 			hide()
+			return
+		end
+		-- In the middle of a match it is on the card for a destroyed mech.
+		if isTold or state:GetAttribute("Phase") == "Fight" or AfterDeath.wasShown() then
 			return
 		end
 		local matches = tonumber(string.split(earned, " ")[1])
 		if matches then
+			isTold = true
 			show(matches)
 		end
 	end
 	player:GetAttributeChangedSignal("EarnedMatchRewards"):Connect(check)
+	state:GetAttributeChangedSignal("Phase"):Connect(check)
 end
 
 return MatchRewardPopup
