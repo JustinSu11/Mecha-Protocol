@@ -4,6 +4,7 @@ local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local Paint = require("./Paint")
 local Parts = require("./Parts")
+local UiText = require("./UiText")
 
 local Archive = {}
 
@@ -32,6 +33,22 @@ local SETTLE_TRIES = 5
 local WEEK = 7 * 24 * 60 * 60
 -- 1 January 1970 was a Thursday, so weeks that start on Monday at 00:00 UTC start 4 days later.
 local FIRST_MONDAY = 4 * 24 * 60 * 60
+
+-- What the leaderboard tells a player about themselves. `place` is theirs if the list shows them, `score` is what they
+-- have this week, and `last` is the score in the lowest place, if every place is taken.
+function Archive.ownLine(place: number?, score: number, last: number?): string
+	if place then
+		return `You: #{place} with {UiText.number(score)}.`
+	elseif score <= 0 then
+		return "Play a match and damage other pilots to get on this board."
+	elseif last and score <= last then
+		-- One more than the last place, because a tie may not get them on.
+		local missing = UiText.number(last - score + 1)
+		return `You: {UiText.number(score)}. {missing} more to reach the top {Archive.BOARD_SIZE}.`
+	end
+	-- They earned enough since the list was read.
+	return `You: {UiText.number(score)}. The list catches up in a few minutes.`
+end
 
 -- The number of the leaderboard week that `now`, in seconds since 1970 UTC, falls in.
 function Archive.week(now: number): number
