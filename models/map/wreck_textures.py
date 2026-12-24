@@ -36,7 +36,9 @@ CELLS = {
     "slab": (3, 3),
 }
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("8b4f33", "4f2f22", "b0754a", "3a2f27", "8d9092", "34373a"))
+# Roblox's daylight makes rust look brighter and more orange than it is here.
+RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("744531", "482c21", "93644a", "3a2f27", "8d9092", "34373a"))
+OLD = color("3b2e27")  # rust that turned brown
 y, x = np.mgrid[0:SIDE, 0:SIDE].astype(float)
 
 
@@ -118,17 +120,19 @@ class Cell:
         if own:
             self.own = np.maximum(self.own, where)
 
-    def finish(self, rust=0.5):
-        """Rust starts at edges, gaps and in blooms, and runs down from there."""
+    def finish(self, rust=0.5, old=0.0):
+        """Rust starts at edges, gaps and in blooms, and runs down from there. `old` turns it brown, because bright rust on
+        dark steel looks like a leopard's coat from a few hundred studs away."""
         border = np.minimum.reduce([x, y, SIDE - 1 - x, SIDE - 1 - y])
         self.lip = np.maximum(self.lip, 1 - step(2, 12, border))
-        blooms = self.big * 0.62 + self.mid * 0.42 + 0.16 * (1 - step(0, 90, border)) + 0.1 * self.gap
+        blooms = self.big * 0.62 + self.mid * 0.42 + 0.07 * (1 - step(0, 90, border)) + 0.1 * self.gap
         bloom = step(0.8 - rust * 0.3, 0.92 - rust * 0.3, blooms)
         wet = np.maximum(self.gap * step(0.5, 0.62, self.mid), bloom * 0.8)
         drip = running(wet, 90) * step(0.42, 0.66, self.streak) * (0.35 + rust * 0.7)
         chips = self.lip * step(0.5, 0.6, self.mid * 0.6 + self.fine * 0.4)
         rusty = mix(np.ones((SIDE, SIDE, 3)) * RUST, np.ones((SIDE, SIDE, 3)) * DEEP, step(0.42, 0.72, self.mid * 0.6 + self.fine * 0.45))
         rusty = mix(rusty, np.ones((SIDE, SIDE, 3)) * LIGHT, step(0.6, 0.85, self.fine * 0.7 + self.big * 0.35) * 0.6)
+        rusty = rusty + (OLD - rusty) * old
         off = np.clip(np.maximum(bloom, drip * 0.75), 0, 1)
         # Sun and dust fade the paint unevenly.
         tone = 1 - 0.16 * step(0.35, 0.8, self.streak) - 0.12 * (0.5 - self.big) - 0.1 * (self.fine - 0.5)
@@ -384,7 +388,7 @@ def steel(seed):
     c.rough[:], c.metal[:] = 0.55, 0.55
     c.groove(y - 256, 6)
     c.bolts(30, 226, SIDE - 30, 286, 9, 2, 7)
-    return c.finish(0.4)
+    return c.finish(0.35, 0.6)
 
 
 def machine(seed):
@@ -402,7 +406,7 @@ def machine(seed):
         d = np.abs(y - 400 - row * 34 - 8 * np.sin(x / SIDE * 2 * np.pi)) - 13
         c.high += 14 * np.sqrt(np.clip(1 - (d + 13) ** 2 / 169, 0, 1))
         c.gap = np.maximum(c.gap, 0.8 * step(-2, 1, d) * (1 - step(1, 8, d)))
-    return c.finish(0.45)
+    return c.finish(0.35, 0.6)
 
 
 def concrete(seed, slab=False):
