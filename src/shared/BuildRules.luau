@@ -31,7 +31,7 @@ export type Build = { Placed }
 -- snaps did: 100 with 20-stud cells, and 400 since Justin chose 10-stud cells on 2026-12-21 (the numbers are Claude's).
 BuildRules.MAX_PARTS = 400
 -- How far a cell may be from the middle on each axis. The size limit keeps real builds well inside it.
-BuildRules.MAX_CELL = 24
+BuildRules.MAX_CELL = 32
 -- How many studs a grid cell is, as the first part of a build says it. Justin chose 10 on 2026-12-21, down from 20.
 BuildRules.GRID = 10
 -- The six sides of a grid cell, in the order `face` counts them: which way each points out of the part below.

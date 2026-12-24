@@ -8,8 +8,10 @@ local ROOM = Vector3.new(80, 90, 80)
 -- How far above the ground that room starts, and how uneven the ground may be.
 local CLEARANCE, UNEVEN = 5, 5
 
--- The first spot on the floor with nothing in the way, such as scrap or another mech.
-function ClearSpot.find(zone: BasePart): Vector3
+-- The first spot on the floor with nothing in the way, such as scrap or another mech. A mech that sticks out `beyond` the
+-- room above on each side needs that much more.
+function ClearSpot.find(zone: BasePart, beyond: number): Vector3
+	local room = ROOM + Vector3.one * 2 * beyond
 	local mechs = workspace:FindFirstChild("Mechs")
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -31,8 +33,8 @@ function ClearSpot.find(zone: BasePart): Vector3
 	local overlap = OverlapParams.new()
 	overlap.RespectCanCollide = true
 	for _, spot in spots do
-		local middle = zone.CFrame.Rotation + spot + Vector3.yAxis * (CLEARANCE + ROOM.Y / 2)
-		if spot.Y < lowest + UNEVEN and #workspace:GetPartBoundsInBox(middle, ROOM, overlap) == 0 then
+		local middle = zone.CFrame.Rotation + spot + Vector3.yAxis * (CLEARANCE + room.Y / 2)
+		if spot.Y < lowest + UNEVEN and #workspace:GetPartBoundsInBox(middle, room, overlap) == 0 then
 			return spot
 		end
 	end

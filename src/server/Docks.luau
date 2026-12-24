@@ -353,7 +353,13 @@ function Docks.start(yard: Model)
 	local ring = yard:FindFirstChild("HangarRing")
 	local folder = ring and ring:FindFirstChild("Docks")
 	assert(ring and folder, "Missing SoloYard.HangarRing.Docks")
-	for _, model in folder:GetChildren() do
+	-- Test only: the first player gets the dock that is tried out, because the last one goes first.
+	local order = folder:GetChildren()
+	table.sort(order, function(a, b)
+		return (if a:GetAttribute("NewDock") and a.Name == "Dock22" then 1 else 0)
+			< (if b:GetAttribute("NewDock") and b.Name == "Dock22" then 1 else 0)
+	end)
+	for _, model in order do
 		table.insert(free, readDock(model))
 	end
 	-- The number post of each bay stands beside the way out, where it would hook a mech like a post of the dock.

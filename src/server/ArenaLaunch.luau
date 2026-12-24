@@ -3,11 +3,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
 local SpawnPlan = require(script.Parent.SpawnPlan)
 
+-- How high above the platform a mech's pivot can be while it stands on it, in studs. A bigger mech's can be higher.
+local HIGHEST = 147
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
 
@@ -102,14 +105,18 @@ end
 function Launch.isAboard(airlock: Model, model: Model): boolean
 	local source = part(airlock, "Platform")
 	local pos = home(source):PointToObjectSpace(model:GetPivot().Position)
-	return math.abs(pos.X) <= source.Size.X / 2 and math.abs(pos.Z) <= source.Size.Z / 2 and pos.Y >= 0 and pos.Y <= 147
+	local highest = HIGHEST + 2 * MechSize.beyond(model)
+	return math.abs(pos.X) <= source.Size.X / 2
+		and math.abs(pos.Z) <= source.Size.Z / 2
+		and pos.Y >= 0
+		and pos.Y <= highest
 end
 
 -- Whether a mech stands in front of the airlock, such as when the first one inside blocks the way.
 function Launch.isAtDoor(airlock: Model, model: Model): boolean
 	local door = part(airlock, "HangarDoor")
 	local pos = home(door):PointToObjectSpace(model:GetPivot().Position)
-	return ReadyCheck.isAtDoor(pos.X, pos.Z, door.Size.X)
+	return ReadyCheck.isAtDoor(pos.X, pos.Z, door.Size.X, MechSize.beyond(model))
 end
 
 -- Called only in an empty arena, after the previous roster has been returned.
