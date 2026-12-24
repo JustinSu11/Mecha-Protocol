@@ -821,6 +821,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 					else {
 						Shared = {
 							Aim = require("../src/shared/Aim"),
+							Boost = require("../src/shared/Boost"),
 							MechDrive = MechDrive,
 							Parts = { list = {} },
 							WeaponPick = {},
