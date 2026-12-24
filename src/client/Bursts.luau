@@ -131,7 +131,7 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Parent = workspace
 	-- A see-through shell and a dull dark copy grow big enough for their flat faces to show at the edge.
 	if layer.look then
-		Round.keep(part, if layer.look == "Smoke" then "Solid" else "Shell")
+		Round.keep(part, if layer.look == "Smoke" then "Solid" else "Dome")
 	end
 	-- Fast at first, like a blast.
 	TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {

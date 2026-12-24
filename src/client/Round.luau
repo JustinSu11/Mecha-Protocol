@@ -7,8 +7,9 @@ local RunService = game:GetService("RunService")
 
 local Round = {}
 
--- "Shell" is a see-through bubble with a bright edge. "Solid" is filled all over, like the dark copy of an effect.
-export type Look = "Shell" | "Solid"
+-- "Shell" is a see-through bubble with a bright edge, and "Dome" is one that comes out of the ground. "Solid" is filled
+-- all over, like the dark copy of an effect.
+export type Look = "Shell" | "Dome" | "Solid"
 
 -- How clear the middle of a shell is. Its edge is a thin bright line inside a wider soft one, in pixels.
 local SHELL_FILL, EDGE, SOFT_EDGE, SOFT_CLEAR = 0.85, 2, 6, 0.75
@@ -16,8 +17,8 @@ local SHELL_FILL, EDGE, SOFT_EDGE, SOFT_CLEAR = 0.85, 2, 6, 0.75
 local SOFT_FILLS = 0.96
 -- How far the bright edge is toward white.
 local EDGE_WHITE = 0.5
--- A solid circle fades between these shares of its height, from its top. It stands upright in the middle of its ball, so
--- on the ground its color would end in a straight line.
+-- The fill of a dome and of a solid circle fades between these shares of its height, from its top. The circle stands
+-- upright in the middle of its ball, so on the ground its color would end in a straight line.
 local FADES_FROM, FADES_TO = 0.3, 0.55
 -- Close to the ball the circle would grow without end. It never gets wider than this many times the ball.
 local MOST_WIDE = 4
@@ -51,7 +52,7 @@ function Round.keep(ball: BasePart, look: Look)
 	gui.LightInfluence = 0
 	gui.MaxDistance = math.huge
 	gui.ResetOnSpawn = false
-	local isShell = look == "Shell"
+	local isShell = look ~= "Solid"
 	local body = circle(gui, 1)
 	local line = if isShell then edge(body, EDGE) else nil
 	local soft = if isShell then circle(body, SOFT_FILLS) else nil
@@ -59,7 +60,7 @@ function Round.keep(ball: BasePart, look: Look)
 	if soft then
 		soft.BackgroundTransparency = 1
 	end
-	if not isShell then
+	if look ~= "Shell" then
 		local fade = Instance.new("UIGradient")
 		fade.Rotation = 90
 		fade.Transparency = NumberSequence.new({
