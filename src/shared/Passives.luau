@@ -49,7 +49,7 @@ Passives.list = {
 	{ name = "Anchor", text = "pushed around 30% less" },
 	{
 		name = "Second wind",
-		text = "a broken shield comes back after 10 seconds at 25% strength, once per match",
+		text = "a broken shield comes back at 25% strength after 10 seconds, even under fire, once per match",
 	},
 	{ name = "Spring", text = "boosting makes the mech hop about 15 studs, even without thrusters" },
 	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },

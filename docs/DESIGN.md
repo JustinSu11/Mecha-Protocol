@@ -1064,7 +1064,9 @@ When two mechs charge each other, each part counts as both striker and struck. E
 A shield part soaks up damage for the whole mech until it breaks. After that, hits reach the parts again.
 
 - A Junk-Grade shield takes 300 damage, and higher grades take more. Only the strongest shield on a mech counts, so ten of them are no better than one.
-- It doesn't refill, and repairs don't restore it. It comes back once, through its passive.
+- **It refills by itself, a broken one too.** Justin decided this on 2026-12-24: "shields should regenerate". After 10 seconds without damage it starts to grow, and 5 seconds later it is full. Any damage to the mech, to the shield or to a part, stops it and starts the 10 seconds again. The mech can move and shoot meanwhile. That a broken shield refills the same way is Claude's reading. The numbers are Claude's choice, to tune in playtests, from Robocraft: its robots repaired themselves [after 10 seconds without damage](https://en.wikipedia.org/wiki/Robocraft), and its electroplates got their shield back [after 15](https://www.moddb.com/games/robocraft/news/warning-game-changer-inside), which is when ours is full. Halo Infinite waits [about 5](https://support.halowaypoint.com/hc/en-us/articles/24284987877524-Shields-in-Halo-Infinite).
+- **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
+- **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
 - Damage to a shield counts toward the attacker's score.
 - The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds.
 
@@ -1270,7 +1272,7 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock and Follow-through. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server can't see the boost key. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. A broken shield only comes back if a part with Second wind is still attached. Only one style of a type has its passive, as the roster below says.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock and Follow-through. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server can't see the boost key. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. Second wind only brings a shield back if a part with it is still attached. Only one style of a type has its passive, as the roster below says.
 
 ### The part roster
 
@@ -1440,7 +1442,7 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
 | Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Cataclysm) |
 | Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Forbidden) |
-| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
+| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
 
 ### Part grades
 
