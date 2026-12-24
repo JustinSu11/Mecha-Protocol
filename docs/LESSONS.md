@@ -637,3 +637,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
+
+### L73. A part goes where the player points
+
+- **Meant:** Tracks, cannons and most other parts reached away from the block they were put on, so a player had to aim beside the spot they wanted. Nobody noticed, because we only checked that a part fits on the grid. Justin named the track as an example and meant every part.
+- **Sure:** yes
+- **Do:** Judge a tool by where its result ends up for the player. Whatever a player points at is where the middle of the thing goes. When a new kind of part comes in, try it on one cube and on a big one, from every side.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/centeredParts.luau`
+- **Repeats:** 0

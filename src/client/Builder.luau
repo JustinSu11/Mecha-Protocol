@@ -180,7 +180,7 @@ end
 -- In seconds.
 local STRIKE_AFTER, STRIKE_EVERY = 0.35, 0.12
 
-local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
+local function sameAim(a: BuildEdit.Aim?, b: BuildEdit.Aim?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
@@ -240,7 +240,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	end
 	-- Where a new player's first part goes with a single click, wherever they point. Nothing once it is on or they
 	-- did something else.
-	local ready: BuildEdit.Snap? = nil
+	local ready: BuildEdit.Aim? = nil
 	if inHand and not copied then
 		picked = inHand
 		slots = Inventory.remember(slots, inHand)
@@ -250,11 +250,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local isGuided = ready ~= nil
 
 	local pointer: Vector2? = nil
-	-- The snap the picked part would go on, and what adding it there would do.
-	local target: BuildEdit.Snap? = nil
+	-- What the picked part would go on, and what adding it there would do.
+	local target: BuildEdit.Aim? = nil
 	local steps: { BuildEdit.Step } = {}
 	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
-	local armed: BuildEdit.Snap? = nil
+	local armed: BuildEdit.Aim? = nil
 	-- The placed part under the pointer.
 	local hovered: number? = nil
 
@@ -680,10 +680,15 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			message = ""
 			showHint()
 		elseif target then
-			if touch and not ready and not sameSnap(armed, target) then
-				armed = target
-				showHint()
-				return
+			if touch and not ready then
+				if not sameAim(armed, target) then
+					armed = target
+					showHint()
+					return
+				end
+				-- A finger never hits the same point twice, so the part goes exactly where the first tap showed it.
+				target = armed
+				showTarget()
 			end
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
