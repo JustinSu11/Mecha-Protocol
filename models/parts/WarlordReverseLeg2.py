@@ -5,19 +5,18 @@ Justin approved the preview on 2026-12-22 ("The 5 legs are good"). Made from scr
 the elephant armor in the Royal Armouries in Leeds."""
 
 import math
-from contextlib import contextmanager
 
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from kit.fine import blend, dirty, grain, stains
-from kit.kit import Part, _curve, box, frame
-from kit.scratch import lug, share, wander
-from kit.shell import KEEL, SQUARE, shell
+from kit import scratch
+from kit.fine import blend, close_up, dirty, grain, stains
+from kit.kit import Part, _curve, frame
+from kit.scratch import share, wander
+from kit.shell import SQUARE, shell
 
 GRADE = "Warlord"
-# How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 9600
 # Thick grey-brown hide, ivory, brass, black steel and red cloth. The steel of the tiles is a darker share of the ivory.
 COLORS = ("#5a4e42", "#d9c9a3", "#8f6526", "#17171a", "#5a1519")
 # Roblox draws Neon with much more contrast by day, so a warm flame starts out pink.
@@ -55,7 +54,7 @@ def brass(point, _facing):
 
 
 # The hide is one even grey.
-SHADES = {"Secondary": bone_and_steel, "Accent": brass}
+TONES = {"Secondary": bone_and_steel, "Accent": brass}
 
 
 def fine_ivory(points, _facing, base):
@@ -66,7 +65,7 @@ def fine_ivory(points, _facing, base):
 
 
 OLD_BRASS = dirty(share("#4c3414", COLORS[2]), 0.7, 0.6)
-FINE = {
+CLOSE_UP = {
     "Secondary.Thigh": (fine_ivory, 11000),
     "Secondary.Shin": (fine_ivory, 5000),
     "Accent.Thigh": (OLD_BRASS, 18000),
@@ -74,17 +73,97 @@ FINE = {
 }
 
 
-@contextmanager
-def kept(p):
-    """What is built inside the `with` block stays as it is on the model that every mech carries."""
-    before = {channel: len(bm.faces) for channel, bm in p.mesh.items()}
-    yield
-    for channel, bm in p.mesh.items():
-        if len(bm.faces) > before.get(channel, 0):
-            mark = bm.faces.layers.int.get("keep") or bm.faces.layers.int.new("keep")
-            bm.faces.ensure_lookup_table()
-            for f in bm.faces[before.get(channel, 0) :]:
-                f[mark] = 1
+def tone(o):
+    """Colors the points of a mesh."""
+    shade = TONES.get(o.name.split(".")[0])
+    if shade:
+        layer = o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+        for corner in o.data.loops:
+            v = o.data.vertices[corner.vertex_index]
+            much = shade(v.co, v.normal)
+            layer.data[corner.index].color = (*(much if isinstance(much, tuple) else (much,) * 3), 1)
+
+
+class Whole(Part):
+    """The model for close up, with its stains and worn brass."""
+
+    low = False
+
+    def finish(self):
+        made, removed = super().finish()
+        for o in made:
+            tone(o)
+            if o.name in CLOSE_UP:
+                close_up(o, *CLOSE_UP[o.name])
+        return made, removed
+
+
+class Low(Part):
+    """The model that every mech carries, drawn from the same shapes: rounds with fewer sides and steps. Nothing is made coarser
+    later, so nothing tears."""
+
+    low = True
+
+    def __init__(self, *rest, **more):
+        super().__init__(*rest, **more)
+        # Every face goes that nobody can see, also a big one.
+        self.keeps = 60
+
+    def finish(self):
+        made, removed = super().finish()
+        for o in made:
+            tone(o)
+        return made, removed
+
+    def exact(self, channel, a, b, profile, sides):
+        super().turned(channel, a, b, profile, sides)
+
+    def loft(self, channel, place, rings, caps=True):
+        # The shells of the kit have 15 rings. Nine show the same curve.
+        super().loft(channel, place, [*rings[:1], *rings[1:-1:2], rings[-1]] if len(rings) == 15 else rings, caps)
+
+    def turned(self, channel, a, b, profile, sides=24):
+        r = max(r for _, r in profile)
+        if len(profile) > 3 and profile[0] == profile[-1]:
+            # A ring around something round.
+            profile, sides = [(0, r), (1, r)], 12 if r > 1 else 8
+        super().turned(channel, a, b, profile, min(sides, 4 if r < 0.4 else 6 if r < 0.72 else 8 if r < 1.3 else 12 if r < 2.6 else 14))
+
+    def slab(self, channel, place, outline, depth, chamfer=0.22, both=False):
+        self.loft(channel, place, [[(*q, 0) for q in outline], [(*q, depth) for q in outline]])
+
+    def horn(self, channel, points, radii, sides=12, flat=1.0, wide=None):
+        r = max(radii)
+        path = [Vector(q) for q in points]
+        path = path if r < 0.3 else _curve(path, 3 if channel == "Secondary" else 2)
+        sides = min(sides, 3 if r < 0.16 else 4 if r < 0.4 else 6 if r < 0.9 else 8 if r < 1.7 else 10)
+        rings, last, end = [], None, len(path) - 1
+        for i, q in enumerate(path):
+            t = (path[min(i + 1, end)] - path[max(i - 1, 0)]).normalized()
+            u = last or (Vector(wide) if wide else Z if abs(t.z) < 0.9 else X)
+            u = (u - t * u.dot(t)).normalized()
+            last, v = u, t.cross(u)
+            at = i / end * (len(radii) - 1)
+            k = min(int(at), len(radii) - 1)
+            r = radii[k] + (radii[min(k + 1, len(radii) - 1)] - radii[k]) * (at - k)
+            rings.append([tuple(q + (u * math.cos(TAU * j / sides) + v * math.sin(TAU * j / sides) * flat) * r) for j in range(sides)])
+        self.loft(channel, Matrix.Identity(4), rings)
+        return path
+
+    def loop(self, channel, points, r, sides=8):
+        super().loop(channel, points[::2], r, 3)
+
+
+def lug(p, a, b, r, bolts="Detail"):
+    """`lug` of the kit: a drum with a round cap at both ends. The simple one leaves out the ring of small bolts."""
+    if not p.low:
+        return scratch.lug(p, a, b, r, bolts=bolts)
+    drum = [(0, 0.78), (0.05, 1), (0.2, 1), (0.23, 0.88), (0.77, 0.88), (0.8, 1), (0.95, 1), (1, 0.78)]
+    p.exact("Hardware", a, b, [(t, r * w) for t, w in drum], 14)
+    way = (b - a).normalized()
+    for end, out in ((a, -way), (b, way)):
+        p.exact("Accent", end - out * 0.1, end + out * 0.27, [(0, r * 0.56), (0.7, r * 0.56), (1, r * 0.46)], 14)
+        p.exact(bolts, end + out * 0.2, end + out * 0.42, [(0, r * 0.26), (1, r * 0.2)], 6)
 
 
 def side(at, right, up, out):
@@ -106,14 +185,15 @@ def flank(p, s):
             tile = [(-0.86, -1.0), (0.86, -1.0), (0.86, 0.9), (0.6, 1.12), (-0.6, 1.12), (-0.86, 0.9)]
             p.slab("Secondary" if (row + k) % 4 else "Accent", side(at, Y, (s * 0.12, 0, 1), X * s), tile, 0.3, 0.08)
     boss = Vector((s * 4.3, 6.4, 13.2))
-    p.turned("Accent", boss - X * s * 0.5, boss + X * s, [(0, 1.9), (0.3, 1.95), (0.45, 1.6), (0.6, 1.65), (0.8, 1.0), (1, 0.3)], 28)
-    for i in range(10):
+    steps = [(0, 1.9), (0.3, 1.95), (0.45, 1.6), (0.6, 1.65), (0.8, 1.0), (1, 0.3)]
+    p.turned("Accent", boss - X * s * 0.5, boss + X * s, [steps[1], steps[3], steps[5]] if p.low else steps, 28)
+    for i in range(0 if p.low else 10):
         nail = boss + 1.72 * (Y * math.cos(TAU * i / 10) + Z * math.sin(TAU * i / 10))
         p.turned("Detail", nail, nail + X * s * 0.3, [(0, 0.2), (0.6, 0.17), (1, 0.06)], 8)
     # The tusk leaves the face high up, beside the trunk, sweeps down and forward and curls up again.
-    tusk = [Vector((s * x, y, z)) for x, y, z in ((3.0, 4.6, 12.3), (3.55, 7.3, 9.2), (4.15, 8.45, 6.5), (4.0, 9.4, 5.9), (3.7, 9.75, 8.5))]
-    p.horn("Secondary", tusk, [1.15, 1.05, 0.82, 0.55, 0.07], 14)
-    for a, b, t, wide in ((tusk[0], tusk[1], 0.62, 1.4), (tusk[1], tusk[2], 0.12, 1.24), (tusk[2], tusk[3], 0.05, 0.9)):
+    tusk = [Vector((s * x, y, z)) for x, y, z in ((3.0, 4.6, 12.3), (3.55, 7.2, 9.3), (4.1, 8.15, 6.7), (3.95, 9.2, 6.1), (3.7, 9.75, 8.5))]
+    p.horn("Secondary", tusk, [1.15, 1.02, 0.76, 0.5, 0.07], 14)
+    for a, b, t, wide in ((tusk[0], tusk[1], 0.62, 1.4), (tusk[1], tusk[2], 0.12, 1.22), (tusk[2], tusk[3], 0.05, 0.88))[: 2 if p.low else 3]:
         at, way = a.lerp(b, t), (b - a).normalized()
         p.turned("Accent", at - way * 0.4, at + way * 0.4, ring(wide), 18)
 
@@ -127,7 +207,8 @@ def cloth(p, s):
         p.slab("Detail", side(at, Y, Z, X * s), strip, 0.16, 0.05, both=True)
         p.slab("Accent", side(at + X * s * 0.08, Y, Z, X * s), hem, 0.16, 0.04)
         end = at - Z * (long - 0.1)
-        p.turned("Accent", end, end - Z * 1.2, [(0, 0.1), (0.15, 0.24), (0.5, 0.36), (0.85, 0.48), (1, 0.4)], 14)
+        bell = [(0, 0.1), (0.15, 0.24), (0.5, 0.36), (0.85, 0.48), (1, 0.4)]
+        p.turned("Accent", end, end - Z * 1.2, bell[::2] if p.low else bell, 14)
 
 
 def lamp(p, s):
@@ -140,6 +221,7 @@ def lamp(p, s):
             links = [top - Z * (0.35 + 0.62 * j) + wide * math.cos(TAU * m / 10) + Z * 0.42 * math.sin(TAU * m / 10) for m in range(10)]
             p.loop("Accent", links, 0.075, 6)
         bowl = [(0, 0.1), (0.1, 0.42), (0.18, 0.2), (0.35, 0.8), (0.7, 1.0), (0.9, 0.95), (1, 0.8)]
+        bowl = [(0, 0.35), (0.18, 0.25), (0.5, 0.95), (1, 0.9)] if p.low else bowl
         p.turned("Accent", middle - Z * 1.5, middle - Z * 0.2, bowl, 22)
         p.turned("Accent", middle + Z * 1.25, middle + Z * 2.0, [(0, 0.95), (0.2, 0.8), (0.6, 0.35), (1, 0.12)], 18)
         for m in range(4):
@@ -192,6 +274,10 @@ BACK = reader(NAPE)
 def dome(p, at, out, r=0.26):
     """A brass rivet."""
     out = Vector(out).normalized()
+    if p.low:
+        if r > 0.3:
+            p.exact("Accent", Vector(at) - out * 0.05, Vector(at) + out * r * 0.95, [(0, r * 1.08), (1, r * 0.55)], 4 if r < 0.35 else 5 if r < 0.5 else 8)
+        return
     p.turned("Accent", Vector(at) - out * 0.15, Vector(at) + out * r * 1.1, [(0, r), (0.55, r * 0.9), (1, r * 0.3)], 8)
 
 
@@ -201,7 +287,7 @@ def skin(p, channel, rows, lift, thick=0.5, face=None, out=1):
     rings = []
     for z, w in rows:
         y = face(z)[0]
-        xs = [w * k / 3 for k in range(-3, 4)]
+        xs = [-w, w] if p.low else [w * k / 3 for k in range(-3, 4)]
         rings.append([(x, y + out * lift, z) for x in xs] + [(x, y + out * (lift - thick), z) for x in reversed(xs)])
     p.loft(channel, Matrix.Identity(4), rings)
 
@@ -246,7 +332,7 @@ def eye(p, s):
 def ear(p, s):
     """A great ear plate that lies over the front of the tiles."""
     shape = [(4.3, 18.0), (2.6, 19.8), (0.4, 19.4), (-0.8, 17.4), (-0.5, 15.6), (-0.9, 13.8), (0.3, 12.0), (1.6, 11.4), (2.5, 9.0), (3.6, 10.2), (3.8, 12.4), (4.4, 13.8)]
-    shape = [(v.x, v.y) for v in _curve([Vector((y, z, 0)) for y, z in shape + shape[:1]], 3)[:-1]]
+    shape = [(v.x, v.y) for v in _curve([Vector((y, z, 0)) for y, z in shape + shape[:1]], 2 if p.low else 3)[:-1]]
     place = side((s * 5.05, 4.3, 0), (-s * 0.05, 1, 0), Z, X * s)
 
     def flat(points):
@@ -259,16 +345,24 @@ def ear(p, s):
         return points if area > 0 else points[::-1]
 
     outline = ccw(flat(shape))
-    with kept(p):
-        p.slab("Primary", place, outline, 0.34, 0.1, both=True)
+    p.slab("Primary", place, outline, 0.34, 0.1, both=True)
     middle = (1.7, 14.6)
     inner = [(middle[0] + (y - middle[0]) * 0.62, middle[1] + (z - middle[1]) * 0.66) for y, z in shape]
-    p.slab("Primary", place @ Matrix.Translation((0, 0, 0.3)), ccw(flat(inner)), 0.2, 0.08)
+    p.slab("Primary", place @ Matrix.Translation((0, 0, 0.3)), ccw(flat(inner[:: 2 if p.low else 1])), 0.2, 0.08)
     edge = [place @ Vector((u, v, 0.34)) for u, v in outline]
-    for a, b in zip(edge, edge[1:] + edge[:1]):
-        p.horn("Accent", [a, b], [0.19], 6)
-    for a in edge[1::4]:
-        dome(p, a, X * s, 0.27)
+    if p.low:
+        # One closed gold rim all around, and a stud on it here and there.
+        rim = [(0.05, -0.16), (0.05, 0.4), (-0.38, 0.4), (-0.38, -0.16)]
+        ways = [Vector(outline[(i + 1) % len(outline)]) - Vector(outline[i - 1]) for i in range(len(outline))]
+        outs = [Vector((w.y, -w.x)).normalized() for w in ways]
+        p.loft("Accent", place, [[(u + o.x * q, v + o.y * q, 0.2 + h) for (u, v), o in zip(outline, outs)] for q, h in rim], caps=False)
+        for (u, v), o in list(zip(outline, outs))[1::3]:
+            dome(p, place @ Vector((u - o.x * 0.17, v - o.y * 0.17, 0.6)), X * s, 0.301)
+    else:
+        for a, b in zip(edge, edge[1:] + edge[:1]):
+            p.horn("Accent", [a, b], [0.19], 6)
+        for a in edge[1::4]:
+            dome(p, a, X * s, 0.27)
     for u, v in ccw(flat(inner))[::4]:
         dome(p, place @ Vector((u, v, 0.48)), X * s, 0.2)
     for z in (17.2, 13.8):
@@ -285,13 +379,16 @@ def trunk_root(p):
         i = min(int(x), len(line) - 2)
         return line[i].lerp(line[i + 1], x - i)
 
-    p.horn("Hardware", [on(i / 8) for i in range(9)], [1.8, 1.2], 14)
+    p.horn("Hardware", [on(i / 8 + (0.02 if i == 0 else 0)) for i in range(0, 9, 2 if p.low else 1)], [1.8, 1.2], 14)
     count = 7
     for i in range(count):
         a, b = on(i / count), on((i + 0.93) / count)
         r = 2.25 - 0.8 * i / count
-        p.turned("Primary", a, b, [(0, r * 0.82), (0.15, r), (0.75, r * 0.98), (1, r * 0.8)], 18)
-        if i % 2 == 0:
+        p.turned("Primary", a, b, [(0, r * 0.82), (0.15, r), (1, r * 0.86)] if p.low else [(0, r * 0.82), (0.15, r), (0.75, r * 0.98), (1, r * 0.8)], 18)
+        if p.low:
+            if i % 2 == 0 and i < 6:
+                p.exact("Accent", a.lerp(b, 0.42), a.lerp(b, 0.7), [(0, r * 1.09), (1, r * 1.09)], 12)
+        elif i % 2 == 0:
             p.turned("Accent", a.lerp(b, 0.5), a.lerp(b, 0.74), [(0, r * 0.95), (0.3, r * 1.07), (0.7, r * 1.07), (1, r * 0.95)], 18)
 
 
@@ -348,8 +445,7 @@ def nape(p):
 
 
 def thigh(p):
-    with kept(p):
-        p.turned("Hardware", (0, 0, 25), (0, 0, 20.4), [(0, 4.6), (0.22, 4.6), (0.3, 3.8), (1, 3.2)], 20)
+    (p.exact if p.low else p.turned)("Hardware", (0, 0, 25), (0, 0, 20.4), [(0, 4.6), (0.22, 4.6), (0.3, 3.8), (1, 3.2)], 20)
     lug(p, HIP - X * 4.6, HIP + X * 4.6, 2.9)
     p.horn("Hardware", [HIP, (0, -2.4, 11), KNEE], [2.5, 2.4, 1.9], 12)
     head(p)
@@ -392,8 +488,8 @@ def shin(p):
     def hoop_at(t, k):
         c, out, w, front, back = section(t)
         ring = []
-        for i in range(24):
-            a = TAU * i / 24
+        for i in range(12 if p.low else 24):
+            a = TAU * i / (12 if p.low else 24)
             x, v = math.cos(a), math.sin(a)
             x, v = math.copysign(abs(x) ** 0.85, x), math.copysign(abs(v) ** 0.85, v)
             ring.append(c + X * (x * w * k) + out * (v * (front if v > 0 else back) * k))
@@ -402,9 +498,15 @@ def shin(p):
     def band(channel, parts):
         p.loft(channel, Matrix.Identity(4), [hoop_at(max(t, 0.0), k) for t, k in parts])
 
-    band("Hardware", [(t / 12, 0.76) for t in range(13)])
+    band("Hardware", [(t / 12, 0.76) for t in range(0, 13, 3 if p.low else 1)])
     for i in range(FOLDS):
         t, step = i / FOLDS, 1 / FOLDS
+        if p.low:
+            band("Primary", [(t + step * u, k) for u, k in ((0.0, 0.9), (0.14, 1.02), (0.78, 1.0))])
+            band("Secondary", [(t + step * u, k) for u, k in ((0.7, 0.94), (1.04, 0.92))])
+            if i % 3 == 1:
+                band("Accent", [(t + step * u, k) for u, k in ((0.4, 1.08), (0.68, 1.08))])
+            continue
         band("Primary", [(t + step * u, k) for u, k in ((0.0, 0.86), (0.1, 0.99), (0.6, 1.02), (0.76, 0.97), (0.8, 0.86))])
         band("Secondary", [(t + step * u, k) for u, k in ((0.7, 0.8), (0.76, 0.93), (0.98, 0.91), (1.06, 0.8))])
         if i % 3 != 1:
@@ -428,16 +530,18 @@ def shin(p):
             q = top.lerp(low, t)
             p.turned("Accent", q - way * 0.3, q + way * 0.3, ring(r), 16)
         for q, inner in ((top, 4.0), (low, 3.0)):
-            p.turned("Hardware", (s * inner, q.y, q.z), (q.x + s * 0.45, q.y, q.z), [(0, 0.72), (0.85, 0.72), (1, 0.55)], 14)
-            p.turned("Accent", (q.x + s * 0.35, q.y, q.z), (q.x + s * 0.68, q.y, q.z), [(0, 0.5), (0.6, 0.45), (1, 0.15)], 10)
+            p.turned("Hardware", (s * inner, q.y, q.z), (q.x + s * 0.45, q.y, q.z), [(0, 0.72), (1, 0.62)] if p.low else [(0, 0.72), (0.85, 0.72), (1, 0.55)], 14)
+            p.turned("Accent", (q.x + s * 0.35, q.y, q.z), (q.x + s * 0.68, q.y, q.z), [(0, 0.5), (1, 0.3)] if p.low else [(0, 0.5), (0.6, 0.45), (1, 0.15)], 10)
 
 
 def foot(p):
     """Round and heavy, in five toes, each with a brass nail."""
     lug(p, ANKLE - X * 3.4, ANKLE + X * 3.4, 1.9, bolts="Accent")
 
+    around = 16 if p.low else 28
+
     def oval(r, z):
-        return [(math.cos(TAU * i / 28) * r, 0.8 + math.sin(TAU * i / 28) * r * 1.22, z) for i in range(28)]
+        return [(math.cos(TAU * i / around) * r, 0.8 + math.sin(TAU * i / around) * r * 1.22, z) for i in range(around)]
 
     def point(a, r, z):
         return Vector((math.cos(a) * r, 0.8 + math.sin(a) * r * 1.22, z))
@@ -445,7 +549,7 @@ def foot(p):
     def wedge(a0, a1, rows, inner=2.8):
         rings = []
         for z, r in rows:
-            n = 7
+            n = max(4, round((a1 - a0) * 3)) if p.low else 7
             outer = [point(a0 + (a1 - a0) * i / (n - 1), r * (0.93 if i in (0, n - 1) else 1.0), z) for i in range(n)]
             back = [point(a1, inner, z), point((a0 + a1) / 2, inner, z), point(a0, inner, z)]
             rings.append(outer + back)
@@ -465,19 +569,34 @@ def foot(p):
         p.horn("Accent", nail, [0.5, 0.85, 0.55], 10, 0.75, Vector((-out.y, out.x, 0)))
         dome(p, point(a, 5.3, -21.65), out + Z * 0.4, 0.34)
     wedge(math.radians(214), math.radians(326), rows)
-    for i in range(16):
-        a = TAU * (i + 0.5) / 16
+    for i in range(11 if p.low else 16):
+        a = TAU * (i + 0.5) / (11 if p.low else 16)
         dome(p, point(a, 4.02, -19.45), Vector((math.cos(a), math.sin(a) / 1.22, 0.7)), 0.34)
     band = [(0, 4.4), (0.2, 4.85), (0.8, 4.75), (1, 4.2)]
-    with kept(p), p.placed(frame((0, 0.8, -20.4), X, Y)):
-        p.loft("Accent", frame((0, 0, 0), X, Y), [[(math.cos(TAU * i / 28) * r, math.sin(TAU * i / 28) * r * 1.2, z * 0.8) for i in range(28)] for z, r in band])
+    p.loft("Accent", here, [[(math.cos(TAU * i / around) * r, 0.8 + math.sin(TAU * i / around) * r * 1.2, z * 0.8 - 20.4) for i in range(around)] for z, r in band])
+
+
+def make(p):
+    for name, draw in (("Thigh", thigh), ("Shin", shin), ("Foot", foot)):
+        with p.piece(name):
+            draw(p)
+    return p
 
 
 def build():
-    p = Part("WarlordReverseLeg2", (12, 20, 50), seed=7)
+    p = Whole("WarlordReverseLeg2", (12, 20, 50), seed=7)
     p.bevel = 0.05
     p.raw = ("Accent.Thigh", "Accent.Shin", "Accent.Foot", "Accent.LampA", "Accent.LampB")
-    for name, make in (("Thigh", thigh), ("Shin", shin), ("Foot", foot)):
-        with p.piece(name):
-            make(p)
-    return p
+    return make(p)
+
+
+def light(objects):
+    """What every mech carries: the same leg drawn again with few triangles. The whole one is only for close up."""
+    looks = {o.name: (o.data.materials[0], o["channel"], o["material"]) for o in objects}
+    for o in objects:
+        bpy.data.objects.remove(o)
+    made, _ = make(Low("WarlordReverseLeg2", (12, 20, 50), seed=7)).finish()
+    for o in made:
+        paint, o["channel"], o["material"] = looks[o.name]
+        o.data.materials.append(paint)
+    return made

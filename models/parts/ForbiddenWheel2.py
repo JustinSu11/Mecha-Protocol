@@ -110,7 +110,7 @@ class Crust:
         toward the cracks. With `flow`, the way the lava ran, three folds lie on its lower half, each on top of the one before."""
         r = self.random
         middle, outline = np.mean(shape, 0), []
-        step = 1.5 if self.fine else 2.3
+        step = 1.5 if self.fine else 2.6
         for a, b in zip(shape, shape[1:] + shape[:1]):
             long = math.hypot(b[0] - a[0], b[1] - a[1])
             if long < 0.3:
@@ -121,6 +121,24 @@ class Crust:
                 outline.append((a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / long * off, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / long * off))
         n, outline = len(outline), np.array(outline)
         tone, seed = r.uniform(0.58, 1.0), r.uniform(0, 50)
+        if self.fine:
+            self.top(outline, middle, place, high, rough, sector, flow, tone, seed)
+        else:
+            self.low_top(outline, middle, place, high, rough, sector, flow, tone, seed)
+        # The lava lights the foot of the slab: bright at the bottom, dark red where it ends.
+        inside = np.array(place(*middle, high * 0.4))
+        points, shades = [], []
+        for size, up, heat in ((1.0, 0.0, 0.62), (1.01, 0.24, 0.42), (1.02, 0.5, 0.08)):
+            for x, y in outline:
+                points.append(place(middle[0] + (x - middle[0]) * size, middle[1] + (y - middle[1]) * size, high * up))
+                shades.append(lava(np.array([heat * r.uniform(0.6, 1.2)]))[0])
+        band = [t for k in range(2) for i in range(n) for a, b in ((k * n + i, k * n + (i + 1) % n),) for t in ((a, b, b + n), (a, b + n, a + n))]
+        self.add(self.fire, points, outward(points, band, inside), shades, sector)
+        self.cracks(sector)
+
+    def top(self, outline, middle, place, high, rough, sector, flow, tone, seed):
+        """The rock of a slab, for the close model."""
+        r, n = self.random, len(outline)
         # Two rings for the sides, one for the rounded edge, and then the top.
         points, light = [], []
         for size, up, jitter, much in ((1, 0, 0, 0.2), (1, 0.46, 0.07, 0.4), (0.9, 0.84, 0.1, 0.95)):
@@ -148,15 +166,150 @@ class Crust:
         spots = clouds(p[:, 0] * 0.9 + seed, p[:, 1] * 0.9, p[:, 2] * 0.9)
         shades = tone * np.array(light) * (0.35 + 1.25 * spots)
         self.add(self.rock, points, faces, [(c, c * 0.93, c * 0.97) for c in np.clip(shades, 0.05, 1)], sector)
-        # The lava lights the foot of the slab: bright at the bottom, dark red where it ends.
-        points, shades = [], []
-        for size, up, heat in ((1.0, 0.0, 0.62), (1.01, 0.24, 0.42), (1.02, 0.5, 0.08)):
+        self.found = faces, p[np.array(faces)], kind
+
+    def low_top(self, outline, middle, place, high, rough, sector, flow, tone, seed):
+        """The rock of a slab, for the model on every mech. Its folds are built low instead of taking points out of the close ones:
+        two or three long ropes across the slab. Each one rises slowly, drops at a hard edge, and has a dark hollow at its foot."""
+        r, n = self.random, len(outline)
+        points, light = [], []
+        # The foot is hidden behind the glow, so the sides start halfway up.
+        for size, up, jitter, much in ((1, 0.42, 0.05, 0.34), (0.9, 0.84, 0.08, 0.92)):
             for x, y in outline:
-                points.append(place(middle[0] + (x - middle[0]) * size, middle[1] + (y - middle[1]) * size, high * up))
-                shades.append(lava(np.array([heat * r.uniform(0.6, 1.2)]))[0])
-        band = [t for k in range(2) for i in range(n) for a, b in ((k * n + i, k * n + (i + 1) % n),) for t in ((a, b, b + n), (a, b + n, a + n))]
-        self.add(self.fire, points, outward(points, band, inside), shades, sector)
-        self.veins(faces, p[np.array(faces)], kind, sector)
+                k = size * r.uniform(0.96, 1.0)
+                points.append((middle[0] + (x - middle[0]) * k, middle[1] + (y - middle[1]) * k, high * up + r.uniform(-jitter, jitter) * rough))
+                light.append(much * r.uniform(0.9, 1.05))
+        edge = np.array(points[n:])[:, :2]
+        ropes, lines = self.ropes(edge, high, rough, flow), []
+        crest, foot = {}, {}
+        for k, (tops, feet) in enumerate(ropes):
+            for own, chain, much in ((crest, tops, 1.0), (foot, feet, 0.1)):
+                start = len(points)
+                points.extend(chain)
+                light.extend([much] * len(chain))
+                own.update({start + i: k for i in range(len(chain))})
+                lines += [(start + i - n, start + i + 1 - n) for i in range(len(chain) - 1)]
+        found = delaunay_2d_cdt([Vector(q[:2]) for q in points[n:]], lines, [list(range(n))], 1, 1e-4)
+        names = [n + first[0] for first in found[3]]
+        way = np.cross(outline[1] - outline[0], middle - outline[0])
+        faces = [t for i in range(n) for a, b in ((i, (i + 1) % n),) for t in ((a, b, b + n), (a, b + n, a + n))]
+        faces += [tuple(names[i] for i in (f if way > 0 else f[::-1])) for f in found[2]]
+        points = [place(*q) for q in points]
+        faces = outward(points, faces, np.array(place(*middle, high * 0.4)))
+        # The drop of each rope has points of its own, so its edges stay hard and its dark doesn't run onto the plate.
+        p, twins, own = np.array(points), {}, []
+        for f in faces:
+            drop = {crest[i] for i in f if i in crest} & {foot[i] for i in f if i in foot}
+            corners = []
+            for i in f:
+                if (drop and i in crest) or (not drop and i in foot):
+                    if i not in twins:
+                        twins[i] = len(points)
+                        points.append(points[i])
+                        light.append(0.42 if i in crest else 0.7)
+                    i = twins[i]
+                corners.append(i)
+            own.append(tuple(corners))
+        q = np.array(points)
+        spots = clouds(q[:, 0] * 0.9 + seed, q[:, 1] * 0.9, q[:, 2] * 0.9)
+        shades = tone * np.array(light) * (0.72 + 0.5 * spots)
+        self.add(self.rock, points, own, [(c, c * 0.93, c * 0.97) for c in np.clip(shades, 0.05, 1)], sector)
+        self.found = faces, p[np.array(faces)], [1] * (2 * n) + [2] * len(found[2])
+
+    def ropes(self, edge, high, rough, flow):
+        """The crest and the foot of each low rope, from side to side of a slab, as two rows of points."""
+        r = self.random
+        turn = r.uniform(-0.25, 0.25)
+        flow = np.array(flow) / np.linalg.norm(flow)
+        flow = np.array((flow[0] * math.cos(turn) - flow[1] * math.sin(turn), flow[0] * math.sin(turn) + flow[1] * math.cos(turn)))
+        across = np.array((-flow[1], flow[0]))
+        middle = edge.mean(0)
+        low, reach = ((edge - middle) @ flow).min(), ((edge - middle) @ flow).max()
+        half = abs((edge - middle) @ across).max()
+        long = reach - low
+        made = []
+        for t in (0.27, 0.53, 0.79) if long > 3.1 else (0.36, 0.72) if long > 1.7 else (0.55,):
+            start, wave = low + long * (t + r.uniform(-0.035, 0.035)), r.uniform(0, 6)
+
+            def at(s, off, start=start, wave=wave):
+                sag = 0.72 * min(1, half / 2.3) * (0.45 - (s / half) ** 2 * 1.5)
+                return middle + across * s + flow * (start + sag + 0.13 * math.sin(s * 2.1 + wave) + off)
+
+            runs, run = [], []
+            for s in np.linspace(-half, half, 61):
+                if self.within(edge, *at(s, 0), 0.16) and self.within(edge, *at(s, -0.28), 0.16):
+                    run.append(s)
+                elif run:
+                    runs.append(run)
+                    run = []
+            run = max([*runs, run], key=len)
+            if len(run) < 2 or run[-1] - run[0] < 0.9:
+                continue
+            count = min(6, max(2, round((run[-1] - run[0]) / 0.8)))
+            tops, feet = [], []
+            for k in range(count + 1):
+                q = k / count
+                s = run[0] + (run[-1] - run[0]) * (q + (r.uniform(-0.1, 0.1) / count if 0 < k < count else 0))
+                fade = (0.6 + 0.4 * rough) * (1 - 0.6 * abs(2 * q - 1) ** 2.5) * r.uniform(0.85, 1.15)
+                tops.append((*at(s, -0.27), high * 0.93 + 0.24 * fade))
+                feet.append((*at(s, 0), high * 0.93 - 0.28 * fade))
+            made.append((tops, feet))
+        return made
+
+    def cracks(self, sector):
+        """The hairline cracks of the slab that was built last."""
+        faces, corners, kind = self.found
+        if self.fine:
+            self.veins(faces, corners, kind, sector)
+        else:
+            self.low_veins(faces, corners, kind, sector)
+
+    def low_veins(self, faces, p, kind, sector):
+        """One jagged crack across a slab, as wide as in the close model. It bends every half stud, also inside a big face."""
+        r, sharing = self.random, {}
+        for i, f in enumerate(faces):
+            for k in range(3):
+                sharing.setdefault(frozenset((f[k], f[(k + 1) % 3])), []).append(i)
+        starts, best = [i for i in range(len(faces)) if kind[i] > 1], []
+        # The longest of a few tries.
+        for _ in range(6):
+            i, seen, steps = r.choice(starts), set(), []
+            first = spot = p[i].mean(0)
+            while np.linalg.norm(spot - first) < 2.6:
+                seen.add(i)
+                ways = []
+                for k in range(3):
+                    for j in sharing[frozenset((faces[i][k], faces[i][(k + 1) % 3]))]:
+                        if j not in seen:
+                            t = r.uniform(0.25, 0.75)
+                            ways.append((j, p[i][k] * (1 - t) + p[i][(k + 1) % 3] * t))
+                if not ways or len(steps) > 8:
+                    break
+                j, end = max(ways, key=lambda w: np.linalg.norm(w[1] - first))
+                steps.append((i, spot, end))
+                spot, i = end, j
+            if not best or np.linalg.norm(spot - first) > np.linalg.norm(best[-1][2] - best[0][1]):
+                best = steps
+        heat, wide, turn = r.uniform(0.16, 0.25), 0.075, r.choice((-1, 1))
+        for i, spot, end in best:
+            out = np.cross(p[i][1] - p[i][0], p[i][2] - p[i][0])
+            out /= np.linalg.norm(out) + 1e-9
+            side = np.cross(out, end - spot)
+            far = np.linalg.norm(side)
+            if far < 0.08:
+                continue
+            side /= far
+            bends, way = max(0, round(far / 0.42) - 1), [spot]
+            for k in range(bends):
+                turn = -turn
+                way.append(spot + (end - spot) * (k + 1 + r.uniform(-0.2, 0.2)) / (bends + 1) + side * turn * r.uniform(0.1, 0.2))
+            way.append(end)
+            strip = [q + side * wide * s + out * 0.05 for q in way for s in (-1, 1)]
+            flat = [t for k in range(len(way) - 1) for t in ((2 * k, 2 * k + 1, 2 * k + 3), (2 * k, 2 * k + 3, 2 * k + 2))]
+            facing = np.cross(strip[1] - strip[0], strip[3] - strip[0]) @ out
+            flat = flat if facing > 0 else [(a, c, b) for a, b, c in flat]
+            self.add(self.fire, [tuple(q) for q in strip], flat, [lava(np.array([heat * r.uniform(0.8, 1.15)]))[0]] * len(strip), sector)
+            wide *= 0.94
 
     def within(self, edge, x, y, room):
         """If a spot lies inside this ring of points, at least `room` from its sides."""
@@ -179,7 +332,7 @@ class Crust:
             turn, sag = r.uniform(0, 6), back + reach * down
             # The top of the rope, and the hollow right below it.
             for off, up, much in ((-0.14, 0.16, 1.0), (0.2, -0.17, 0.22)):
-                count = max(4, round(1.9 * sag / (0.5 if self.fine else 0.8)))
+                count = max(4, round(1.9 * sag / 0.5))
                 for i in range(count + 1):
                     a = -1.15 + 2.3 * i / count + r.uniform(-0.04, 0.04)
                     far = sag + off + 0.13 * math.sin(a * 4.3 + turn) + 0.05 * math.sin(a * 11 + turn * 2)
@@ -202,21 +355,21 @@ class Crust:
         t = wide.min()
         while t < wide.max():
             line.append((t, off + r.uniform(-0.28, 0.28)))
-            t += r.uniform(0.5, 0.9) * (1 if self.fine else 1.4)
+            t += r.uniform(0.5, 0.9)
         for t, y in line:
             for step, up, much in ((0, 0.12, 1.0), (0.17, -0.2, 0.22)):
                 q = middle + along * t + over * (y + step)
                 if self.within(edge, *q, 0.1):
                     made.append((*q, high * 0.92 + up * rough, much))
-        for _ in range(80 if self.fine else 44):
+        for _ in range(80):
             q = middle + along * r.uniform(wide.min(), wide.max()) + over * r.uniform(-1, 1) * abs((edge - middle) @ over).max()
             lower = (q - middle) @ over > off
-            if self.within(edge, *q, 0.3) and all(math.hypot(q[0] - m[0], q[1] - m[1]) > (0.52 if self.fine else 0.8) for m in made):
+            if self.within(edge, *q, 0.3) and all(math.hypot(q[0] - m[0], q[1] - m[1]) > 0.52 for m in made):
                 made.append((*q, high * 0.92 + (r.uniform(-0.26, -0.1) if lower else r.uniform(-0.1, 0.18)) * rough, r.uniform(0.4, 0.7) if lower else r.uniform(0.6, 1.0)))
         return made
 
     def veins(self, faces, corners, kind, sector):
-        """Hairline cracks that glow a dull red. Each one runs from edge to edge over a few faces of the slab's top."""
+        """Hairline cracks that glow a dull red, for the close model. Each one runs from edge to edge over a few faces of the slab's top."""
         r = self.random
         p = np.array(corners).reshape(-1, 3, 3)
         sharing = {}
@@ -225,7 +378,7 @@ class Crust:
                 for k in range(3):
                     sharing.setdefault(frozenset((f[k], f[(k + 1) % 3])), []).append((i, k))
         starts = [i for i in range(len(faces)) if kind[i] > 1]
-        for _ in range(2 if self.fine else 1):
+        for _ in range(2):
             i, seen = r.choice(starts), set()
             spot, heat, long = p[i].mean(0), r.uniform(0.14, 0.25), r.uniform(1.4, 3.2)
             first = spot
@@ -249,9 +402,9 @@ class Crust:
                 if far > 0.05:
                     side /= far
                     bend = (spot + end) / 2 + side * r.uniform(-0.16, 0.16)
-                    way = [(spot, 0.05), (bend, 0.075), (end, 0.05)] if self.fine else [(spot, 0.05), (end, 0.05)]
+                    way = [(spot, 0.05), (bend, 0.075), (end, 0.05)]
                     strip = [q + side * w * (1 - 0.06 * step) * s + out * 0.045 for q, w in way for s in (-1, 1)]
-                    flat = [(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)][: 2 * len(way) - 2]
+                    flat = [(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)]
                     facing = np.cross(strip[1] - strip[0], strip[3] - strip[0]) @ out
                     flat = flat if facing > 0 else [(a, c, b) for a, b, c in flat]
                     self.add(self.fire, [tuple(q) for q in strip], flat, [lava(np.array([heat * r.uniform(0.7, 1.15)]))[0]] * len(strip), sector)
@@ -280,7 +433,7 @@ def crust(fine):
     shapes = cells(seeds, -3.6, 3.8, plates, around)
     folds = folded(shapes, plates, SECTORS)
     for i, shape in enumerate(shapes):
-        flow = (1, 0.35 * (-1) ** plates[i]) if i in folds else None
+        flow = (1, 0.35 * (-1) ** plates[i]) if i in folds or not fine else None
         made.slab(shape, tread, (HIGH - LOW) + r.uniform(-0.6, 0.35), 1.0, plates[i], flow)
     for side, start, deep in ((1, RIGHT_FACE - 0.05, 1.05), (-1, LEFT_FACE + 0.05, 0.85)):
         around = math.tau * 8.6
@@ -295,7 +448,7 @@ def crust(fine):
         shapes = cells(seeds, HOLE, 10.45, plates, around)
         folds = folded(shapes, plates, 7)
         for i, shape in enumerate(shapes):
-            flow = (0.5 * (-1) ** plates[i], 1) if i in folds else None
+            flow = (0.5 * (-1) ** plates[i], 1) if i in folds or not fine else None
             made.slab(shape, wall, deep + r.uniform(-0.25, 0.25), 0.6, plates[i], flow)
     return made
 
@@ -543,6 +696,12 @@ def fork(p):
             shape = [(2.95 + end, 3.62), (2.95 + end, 4.3 - end), (3.15, 4.5 - end), (4.1, 4.5 - end), (4.42 - end, 4.25 - end), (4.42 - end, 3.0), (3.95, 3.0), (3.95, 3.62)]
             rings.append([(math.cos(a) * r, math.sin(a) * r, h) for r, h in shape])
         p.loft("Hardware", on(LEFT, 0), rings)
+    with p.on_bone("Root", DARK):
+        # Cooling ribs on the caliper: one between its two bolts, from its face over its edge, and four that only cross the edge.
+        for a, start in ((8, 3.12), (-9, 4.13), (-0.5, 4.13), (16.5, 4.13), (25, 4.13)):
+            shape = [(start, 4.44), (4.06, 4.44), (4.36, 4.2), (4.36, 3.06), (4.58, 3.06), (4.58, 4.32), (4.17, 4.68), (start + 0.1, 4.68)]
+            sides = [(math.radians(a) + s * 0.045, s) for s in (-1, 1)]
+            p.loft("Hardware", on(LEFT, 0), [[(math.cos(b) * r, math.sin(b) * r, h) for r, h in shape] for b, _ in sides])
     with p.on_bone("Root", STEEL):
         p.turned("Hardware", side @ Vector((0, 0, 0.6)), side @ Vector((0, 0, 0.9)), [(0, 0.8), (0.6, 0.8), (1, 0.55)], 6)
         for x in (-4.4, -1.6, 1.6, 4.4):

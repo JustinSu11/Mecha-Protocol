@@ -16,7 +16,6 @@ from kit.blink import EIGHT
 from kit.block import BOTTOM, TOP, on
 from kit.bones import object_from
 from kit.kit import box
-from kit.panel import pad
 from parts.ForbiddenThruster2 import Showpiece, block, low_model, nut
 
 GRADE = "Forbidden"
@@ -218,7 +217,8 @@ def eyes():
 
 # The ice around the ring. It stands in five bunches with the machine between them.
 # Where a bunch is, counted from the top of the head, how long and wide its biggest crystal is, and how many it has.
-BUNCHES = [(0.50, 9.6, 1.0, 8), (1.42, 7.0, 0.82, 6), (2.75, 5.2, 0.7, 5), (3.85, 6.0, 0.72, 5), (5.05, 8.0, 0.9, 7)]
+# None of them reaches up to the ears.
+BUNCHES = [(0.24, 7.7, 1.0, 8), (1.42, 6.8, 0.82, 6), (2.75, 5.2, 0.7, 5), (3.85, 5.4, 0.72, 5), (5.05, 7.0, 0.9, 7)]
 
 
 def burst(floor=-1.4):
@@ -388,12 +388,28 @@ def gate(p):
         lathe(p, "Detail", [rim[i] for i in (0, 1, 3, 0)] if p.far else rim, 32 if p.far else 48)
 
 
+def seat(p):
+    """The round foot in the middle, which ends at the edge of the block. A bolted cover closes the hole in it."""
+    down = on(BOTTOM, 7.0)
+    if p.far:
+        lathe(p, "Hardware", [(2.6, -5.8), (3.6, -6.45), (3.6, -6.9), (3.46, -7), (2.59, -7), (2.45, -6.55), (1.95, -6.55), (1.85, -6.72)], 16)
+    else:
+        steps = [(-1.2, 2.88), (-0.72, 2.88), (-0.6, 3.6), (-0.55, 3.6), (-0.45, 3.38), (-0.3, 3.38), (-0.2, 3.6), (0, 3.46), (0, 2.59), (-0.45, 2.45), (-0.45, 1.98), (-0.34, 1.98), (-0.28, 1.9)]
+        p.turned("Hardware", down @ Vector((0, 0, -1.2)), down @ Vector((0, 0, 0)), [((z + 1.2) / 1.2, r) for z, r in steps], 24)
+        for i in range(6):
+            block(p, "Hardware", down @ Matrix.Rotation(math.pi * i / 3, 4, "Z") @ Matrix.Translation((2.18, 0, -0.5)), box(-0.4, -0.3, 0.4, 0.3), 0.34, 0.08)
+    with p.on_bone(shade=IRON):
+        block(p, "Hardware", down, [(1.62 * math.cos(a), 1.62 * math.sin(a)) for a in (math.tau * (i + 0.5) / 8 for i in range(8))], -0.15, 0.05, -0.4)
+    p.turned("Hardware", down @ Vector((0, 0, -0.3)), down @ Vector((0, 0, 0)), [(0, 0.74), (1, 0.74)] if p.far else [(0, 0.86), (0.6, 0.86), (0.7, 0.74), (0.92, 0.74), (1, 0.66)], 8 if p.far else 16)
+    with p.on_bone(STILL, STEEL):
+        for i in range(4 if p.far else 8):
+            a = math.tau * (i + 0.5) / (4 if p.far else 8)
+            nut(p, down @ Matrix.Translation((0, 0, -0.15)), 1.18 * math.cos(a), 1.18 * math.sin(a), 0.13)
+
+
 def base(p):
     """A low housing with eight feet, which holds the ring close to what carries it, with ribs below."""
-    if p.far:
-        lathe(p, "Hardware", [(2.6, -5.8), (3.6, -6.45), (3.6, -6.9), (3.46, -7), (2.59, -7), (2.45, -6.55), (1.85, -6.55), (1.75, -7)], 16)
-    else:
-        pad(p, on(BOTTOM, 7.0), 3.6, 1.2)
+    seat(p)
     p.slab("Hardware", on(TOP, -6.4), EIGHT, 0.9, 0.25, both=True)
     for i in range(8):
         a = math.tau * i / 8

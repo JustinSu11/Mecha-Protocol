@@ -470,8 +470,31 @@ def rock_mesh(bm):
         reach = max(v.co.dot(w) for v in bm.verts)
         r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=w * reach * rnd.uniform(0.89, 0.96), plane_no=w, clear_outer=True)
         bmesh.ops.holes_fill(bm, edges=[e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])
+    # At the back one corner stood out so far that its face looked like a loose sheet. It is ground down too.
+    for w, less in (((-0.72, -0.62, 0.3), 0.55), ((-0.7, -0.7, -0.1), 0.5)):
+        w = V(w).normalized()
+        reach = max(v.co.dot(w) for v in bm.verts)
+        r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=w * (reach - less), plane_no=w, clear_outer=True)
+        bmesh.ops.holes_fill(bm, edges=[e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.3)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+
+
+# The veins of light on each side of the boulder, from the band to the hub: how far around in degrees (0 is the front, 90 the top) and
+# how far on the way to the hub. The branches start at a point of the vein before them.
+VEINS = [
+    [(27, 0.0), (15, 0.3), (24, 0.55), (10, 1.0)],
+    [(15, 0.3), (-6, 0.42), (-14, 0.7)],
+    [(-34, 0.0), (-47, 0.28), (-34, 0.6), (-52, 1.0)],
+    [(-47, 0.28), (-68, 0.3), (-80, 0.52)],
+    [(-34, 0.6), (-16, 0.78)],
+    [(-122, 0.0), (-107, 0.3), (-122, 0.62), (-102, 1.0)],
+    [(-122, 0.62), (-143, 0.52), (-152, 0.72)],
+    [(-196, 0.0), (-183, 0.32), (-196, 0.62), (-176, 1.0)],
+    [(-183, 0.32), (-163, 0.24)],
+    [(-196, 0.62), (-216, 0.5)],
+    [(84, 0.0), (95, 0.22), (86, 0.5)],
+]
 
 
 def boulder(k, m, veins):
@@ -480,28 +503,45 @@ def boulder(k, m, veins):
     bm = bmesh.new()
     rock_mesh(bm)
     tree = BVHTree.FromBMesh(bm)
-    rnd = random.Random(12)
 
-    def on_rock(d):
-        d = d.normalized()
-        hit = tree.ray_cast(d * 20, -d)[0]
-        return hit + d * 0.05
+    def on_rock(q):
+        d = V(q).normalized()
+        hit, look, _, _ = tree.ray_cast(d * 20, -d)
+        return hit, look if look.dot(d) > 0 else -look
 
-    def crack(start, heading, steps, wide):
-        d, h, path = V(start).normalized(), V(heading), []
-        for _ in range(steps):
-            path.append(on_rock(d))
-            h = (h - d * h.dot(d)).normalized()
-            h = (h + d.cross(h) * rnd.uniform(-0.9, 0.9)).normalized()
-            d = (d + h * 0.2).normalized()
-        pipe(veins, "Primary", path, lambda u: wide * (1 - 0.75 * u), 4, 1)
-        return path
+    def spot(s, a, t):
+        a = math.radians(a)
+        r = 6.3 - 3.5 * t
+        return V((s * (1.75 + 2.35 * t), math.cos(a) * r, math.sin(a) * r))
 
+    def vein(path, wide):
+        """Ice in a crack: a low ridge that follows every facet of the rock, wide at its start and thin at its end."""
+        steps = [q for a, b in zip(path, path[1:]) for n in [max(1, round((b - a).length / 0.85))] for q in [a.lerp(b, i / n) for i in range(n)]]
+        steps.append(path[-1])
+        rows = []
+        for i, q in enumerate(steps):
+            at, look = on_rock(q)
+            ahead = (steps[min(i + 1, len(steps) - 1)] - steps[max(i - 1, 0)]).normalized()
+            across_ = look.cross(ahead).normalized() * wide * (1 - 0.4 * i / (len(steps) - 1)) / 2
+            rows.append([on_rock(at + across_)[0] - look * 0.08, at + look * 0.24, on_rock(at - across_)[0] - look * 0.08])
+
+        def strip(bm):
+            made = [[bm.verts.new(q) for q in row_] for row_ in rows]
+            for one, two in zip(made, made[1:]):
+                for i in (0, 1):
+                    bm.faces.new((one[i], two[i], two[i + 1], one[i + 1]))
+            bm.normal_update()
+            if sum(f.normal.dot(f.calc_center_median()) for f in bm.faces) < 0:
+                bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+
+        shard(veins, "Primary", strip, [])
+        return [row_[1] for row_ in rows]
+
+    ice = []
     for s in (-1, 1):
-        for i in range(3):
-            a = TAU * (i + 0.25 * s) / 3 + 0.5
-            path = crack((s * 0.5, math.cos(a), math.sin(a)), (s * 0.4, -math.sin(a), math.cos(a)), 5, 0.36)
-            crack(path[2], V((-s, 0, 0)), 3, 0.26)
+        for way in VEINS:
+            # The other side is turned a little, so that it is no mirror image.
+            ice += vein([spot(s, a - 9 * (s < 0), t) for a, t in way], 0.95 if way[0][1] == 0 else 0.76)
         # The hub: a round iron plate with six bolts, in a ring of ice.
         out = V((s, 0, 0))
         spun(k, "Secondary", out * 3.6, out * 4.62, [(0, 2.7), (1, 2.6)], 16)
@@ -511,15 +551,21 @@ def boulder(k, m, veins):
             a = TAU * i / 6
             nut(k, out * 4.6 + V((0, math.cos(a), math.sin(a))) * 2.12, out, 0.36, "Accent", 0.22)
     # Slabs that split off but still hang on, so that the boulder is broken and not round.
-    for i in range(10):
-        a, s = TAU * (i + rnd.uniform(-0.2, 0.2)) / 10, 1 if i % 2 else -1
-        d = V((s * rnd.uniform(0.42, 0.62), math.cos(a), math.sin(a))).normalized()
-        at, look, _, _ = tree.ray_cast(d * 20, -d)
-        look = look if look.dot(d) > 0 else -look
-        size = rnd.uniform(1.0, 1.7)
-        shape = [(math.cos(TAU * j / 5) * size * rnd.uniform(0.75, 1.1), math.sin(TAU * j / 5) * size * rnd.uniform(0.5, 0.8)) for j in range(5)]
+    # They lie between the veins and never cover one.
+    rnd = random.Random(12)
+    placed = []
+    for i in range(7):
+        s = 1 if i % 2 else -1
+        spots = [on_rock(spot(s, a, t)) for a in range(0, 360, 6) for t in (0.2, 0.35, 0.5, 0.65) if s > 0 or not 140 < a < 215]
+        room = lambda q: min([(q - v).length for v in ice] + [(q - v).length - 1.9 for v in placed])
+        at, look = max(spots, key=lambda q: room(q[0]))
+        size = min(rnd.uniform(1.2, 1.6), room(at) - 0.2)
+        if size < 0.8:
+            continue
+        placed.append(at)
+        shape = [(math.cos(TAU * j / 5) * size * rnd.uniform(0.85, 1.0), math.sin(TAU * j / 5) * size * rnd.uniform(0.7, 0.95)) for j in range(5)]
         f = along(at, at + look)
-        k.loft("Accent", f, [[(x * w, y * w, z) for x, y in shape] for z, w in ((-0.5, 1.1), (rnd.uniform(0.22, 0.36), 0.86))])
+        k.loft("Accent", f, [[(x * w, y * w, z) for x, y in shape] for z, w in ((-0.5, 1.0), (rnd.uniform(0.24, 0.36), 0.8))])
     bm.free()
     # The band: worn iron, sunk into the rock, with chunky cleats that reach over its edges.
     prof = [(-1.2, 5.5), (-1.2, 6.32), (1.2, 6.32), (1.2, 5.5)]

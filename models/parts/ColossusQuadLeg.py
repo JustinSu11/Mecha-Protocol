@@ -7,18 +7,17 @@ import math
 import random
 
 import bmesh
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
-from kit.fine import between, blend, grain
+from kit.fine import between, blend, close_up, grain
 from kit.kit import Part, _curve, along, box, frame
 from kit.scratch import lug, wander
 from kit.shell import KEEL, SQUARE, shell
 
 GRADE = "Colossus"
-# How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 8800
 # Weathered steel, the snow on the rock, brass, black steel and pine green. The rock is a darker share of the snow.
 COLORS = ("#5a5a55", "#dfe6ea", "#9a7b45", "#16171a", "#2f4a2c")
 GLOW = "#a6d2ee"
@@ -76,9 +75,6 @@ def falls(point, _facing):
     return 0.32 + 0.24 * much, 0.29 + 0.13 * much, 0.31 + 0.07 * much
 
 
-SHADES = {"Secondary": stone, "Glow": falls}
-
-
 def fine_stone(points, facing, base):
     """The same rock close up: thin layers, grain, and moss and snow with ragged edges."""
 
@@ -101,9 +97,6 @@ def fine_falls(points, _facing, _base):
     x, y, z = points.T
     streak = 0.55 * grain(np.stack([x * 3.1 - z * 0.9, z * 0.55, y * 2], 1)) + 0.45 * grain(np.stack([x * 7, z * 1.4, y * 5], 1))
     return blend((0.32, 0.29, 0.31), (0.56, 0.42, 0.38), between(0.36, 0.72, streak))
-
-
-FINE = {"Secondary.Shin": (fine_stone, 19500, True), "Secondary.Foot": (fine_stone, 5000, True), "Glow": (fine_falls, 9000)}
 
 
 def crag(p, base, top, wide, tip, seed, flat=1.0, sides=18, steps=36):
@@ -193,16 +186,16 @@ ROCKS = {}
 LANDINGS = [3, 7, 11]
 
 
-def marked(p, names, mark, make):
-    """Marks what `make` adds to these meshes, as `keep` or `ornament` for the far model."""
-    before = {c: len(p.mesh[c].faces) for c in names}
-    make()
-    for c in names:
-        bm = p.mesh[c]
-        layer = bm.faces.layers.int.get(mark) or bm.faces.layers.int.new(mark)
-        bm.faces.ensure_lookup_table()
-        for face in bm.faces[before[c] :]:
-            face[layer] = 1
+def level(place, t, side, step):
+    """A plane that lies flat on a plate at `t`, on its ridge (0) or on a flank, also where the plate gets wider."""
+    here = place(t, side)
+    ahead = (place(t + step, side).translation - place(t - step, side).translation).normalized()
+    right = here.col[0].to_3d()
+    right = (right - ahead * right.dot(ahead)).normalized()
+    middle = (place(t + step, side).translation + place(t - step, side).translation) / 2
+    out = here.col[2].to_3d()
+    # As far out as the highest of the three spots.
+    return frame(middle + out * max(0, (here.translation - middle).dot(out)), right, ahead)
 
 
 def head(p, place, x, y, z, r):
@@ -225,7 +218,7 @@ def iron_thigh(p):
             # And eight on the step that looks out.
             p.turned("Detail", at * 4.18 + X * -19.15, at * 4.18 + X * -18.55, [(0, 0.34), (0.5, 0.34), (0.6, 0.24), (1, 0.2)], 6)
 
-    marked(p, ("Accent", "Detail"), "keep", steps)
+    steps()
     lug(p, (-15.4, -4.2, 0.4), (-15.4, 4.2, 0.4), 2.8)
     p.horn("Hardware", [(-15.4, 0, 0.4), (-9, 0, 5), KNEE], [2.5, 2.4, 2.1], 12)
     lug(p, KNEE - Y * 4.6, KNEE + Y * 4.6, 2.9)
@@ -259,25 +252,28 @@ def iron_thigh(p):
                     # The flank's frame sits a little inside the flat side.
                     head(p, place(t, side), 0, 0, a * 0.05, 0.2)
 
-        marked(p, ("Hardware",), "ornament", rows)
+        rows()
 
         def fittings():
             middle = start + span * 0.5
             a, b = size(middle)
+            top = level(place, middle, 0, span * 0.2)
             if i == 1:
-                p.slab("Hardware", place(middle), box(-2.0, -1.45, 2.0, 1.45, 0.4), 0.16, 0.06)
-                p.vent(place(middle) @ Matrix.Translation((0, 0, 0.12)), 3.4, 2.4, 5, "Accent")
+                p.slab("Hardware", top, box(-2.0, -1.45, 2.0, 1.45, 0.4), 0.16, 0.06)
+                p.vent(top @ Matrix.Translation((0, 0, 0.12)), 3.4, 2.4, 5, "Accent")
             else:
-                p.slab("Secondary", place(middle), box(-a * 0.42, -1.25, a * 0.42, 1.25, 0.4), 0.3, 0.1)
-                p.slab("Hardware", place(middle) @ Matrix.Translation((0, 0, 0.24)), box(-0.9, -0.28, 0.9, 0.28, 0.12), 0.24, 0.06)
+                # A hatch in the grey of the armor, on a dark seal.
+                p.slab("Hardware", top, box(-a * 0.42 - 0.2, -1.45, a * 0.42 + 0.2, 1.45, 0.45), 0.2, 0.06)
+                p.slab("Primary", top, box(-a * 0.42, -1.25, a * 0.42, 1.25, 0.4), 0.42, 0.1)
+                p.slab("Hardware", top @ Matrix.Translation((0, 0, 0.36)), box(-0.9, -0.28, 0.9, 0.28, 0.12), 0.24, 0.06)
             for side in (-1, 1):
-                flank = place(middle, side) @ Matrix.Translation((0, 0, a * 0.04))
+                flank = level(place, middle, side, span * 0.22) @ Matrix.Translation((0, 0, a * 0.05 - 0.02))
                 long = span * 15 * 0.27
                 p.slab("Hardware", flank, box(-b * 0.3, -long, b * 0.3, long, 0.2), 0.3, 0.08)
                 for y in (-0.55, 0, 0.55):
                     p.slab("Accent", flank @ Matrix.Translation((0, y * long, 0.24)), box(-b * 0.22, -0.16, b * 0.22, 0.16, 0.05), 0.18, 0.04)
 
-        marked(p, ("Hardware", "Accent", "Secondary"), "keep", fittings)
+        fittings()
     belly = shell(p, "Secondary", [(-14.5, 0, -3.2), (-9, 0, -0.2), (-4.4, 0, 3.4)], [(2.6, 1.0), (3.6, 1.7), (2.4, 1.0)], -up, 0, 1, Y, KEEL)
     for t in (0.2, 0.5, 0.8):
         a = 3.6 - abs(t - 0.5) * 2
@@ -303,7 +299,7 @@ def iron_thigh(p):
                 inward = Vector((at.x, s * 3.3, at.z - 0.5))
                 p.turned("Accent", inward, at + Vector((0, s * 0.1, 0)), [(0, 0.55), (0.7, 0.5), (1, 0.3)], 8)
 
-        marked(p, ("Hardware", "Accent"), "keep", chain)
+        chain()
 
 
 def falls_path():
@@ -553,7 +549,7 @@ def snowy_shin(p):
     floors = cut_beds(p, path)
     snow(p)
     lug(p, ANKLE - Y * 2.9, ANKLE + Y * 2.9, 1.8)
-    marked(p, ("Glow",), "keep", lambda: water(p, path, floors))
+    water(p, path, floors)
     foam(p, path, floors)
 
 
@@ -607,12 +603,66 @@ def fine_water_paint(points, facing, base):
     return np.where(white[:, None], np.array([0.56, 0.42, 0.38]), found)
 
 
-SHADES = {"Secondary": rock_paint, "Glow": water_paint}
-FINE = {"Secondary.Shin": (fine_rock_paint, 19500, True), "Secondary.Foot": (fine_rock_paint, 5000, True), "Glow": (fine_water_paint, 9000)}
+# The paint of each mesh, and how fine it gets close up.
+PAINTED = {"Secondary": rock_paint, "Glow": water_paint}
+CLOSE = {"Secondary.Shin": (fine_rock_paint, 19500, True), "Secondary.Foot": (fine_rock_paint, 5000, True), "Glow": (fine_water_paint, 9000)}
+
+
+def painted(objects, shades):
+    """Lays the colors on the points of these meshes, the way build.py does it with `SHADES`."""
+    for o in objects:
+        shade = shades.get(o.name) or shades.get(o.name.split(".")[0])
+        if not shade:
+            continue
+        layer = o.data.color_attributes.get("Color") or o.data.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+        for face in o.data.polygons:
+            for i in face.loop_indices:
+                v = o.data.vertices[o.data.loops[i].vertex_index]
+                much = shade(v.co, v.normal)
+                layer.data[i].color = (*(much if isinstance(much, tuple) else (much,) * 3), 1)
+
+
+class CloseUp(Part):
+    """The whole model, with its colors and its fine surface. The one that every mech carries is not made out of it: `light` draws
+    that one again with few corners, because taking corners out of this one tore it."""
+
+    painted, close = {}, {}
+
+    def finish(self):
+        from kit.build import shadows
+
+        objects, removed = super().finish()
+        shadows(objects)
+        painted(objects, self.painted)
+        for o in objects:
+            fine = self.close.get(o.name) or self.close.get(o.name.split(".")[0])
+            if fine:
+                close_up(o, *fine)
+        return objects, removed
+
+
+def instead(objects, part, shades):
+    """The meshes of `part` with the names, paints and marks of `objects`, which it takes the place of."""
+    looks = {o.name: (list(o.data.materials), dict(o.items())) for o in objects}
+    for o in objects:
+        bpy.data.meshes.remove(o.data)
+    made = part.finish()[0]
+    painted(made, shades)
+    for o in made:
+        materials, marks = looks.pop(o.name)
+        for material in materials:
+            o.data.materials.append(material)
+        for key, value in marks.items():
+            if key != "shadow":
+                o[key] = value
+    if looks:
+        raise SystemExit(f"The far model has no {', '.join(looks)}")
+    return made
 
 
 def build():
-    p = Part("ColossusQuadLeg", (40, 18, 43), seed=5)
+    p = CloseUp("ColossusQuadLeg", (40, 18, 43), seed=5)
+    p.painted, p.close = PAINTED, CLOSE
     # The soft edge was too narrow to see and tripled the triangles of every small piece.
     p.bevel = 0
     p.raw = ("Secondary.Shin", "Secondary.Foot")
@@ -620,3 +670,376 @@ def build():
         with p.piece(name):
             make(p)
     return p
+
+
+# The far model: the same leg out of few clean shapes.
+
+# The color of the rock and the snow at each point of the far model.
+FAR_PAINT = {}
+
+
+def key_of(point):
+    return tuple(round(c, 2) for c in point)
+
+
+def block(p, channel, place, outline, depth):
+    p.loft(channel, place, [[(x, y, z) for x, y in outline] for z in (0, depth)])
+
+
+def low_lug(p, a, b, r, sides=16):
+    """The joint of `lug` without its small bolts."""
+    p.turned("Hardware", a, b, [(0, r * 0.7), (0.05, r), (0.2, r), (0.23, r * 0.86), (0.77, r * 0.86), (0.8, r), (0.95, r), (1, r * 0.7)], sides)
+    a, b = Vector(a), Vector(b)
+    way = (b - a).normalized()
+    for end, out in ((a, -way), (b, way)):
+        p.turned("Accent", end - out * 0.1, end + out * 0.25, [(0, r * 0.55), (0.7, r * 0.55), (1, r * 0.46)], 14)
+        p.turned("Detail", end + out * 0.2, end + out * 0.42, [(0, r * 0.26), (1, r * 0.22)], 6)
+
+
+def low_shell(p, channel, points, sizes, out, start, end, side, section, cuts=3):
+    """The armor shell of kit.shell with fewer cuts along it. It returns the same function."""
+    from kit.shell import EDGE
+
+    place = shell(Part("spots", (1, 1, 1)), channel, points, sizes, out, start, end, side, section)
+    path = _curve([Vector(q) for q in points], 6)
+    long = sum((b - a).length for a, b in zip(path, path[1:]))
+    edge = min(EDGE / long, (end - start) / 4)
+    rings = []
+    for t, shrink in [(start, EDGE), *((start + edge + (end - start - 2 * edge) * i / cuts, 0) for i in range(cuts + 1)), (end, EDGE)]:
+        x = min(max(t, 0), 1) * (len(sizes) - 1)
+        i = min(int(x), len(sizes) - 2)
+        f = (x - i) ** 2 * (3 - 2 * (x - i))
+        a, b = (lo + (hi - lo) * f for lo, hi in zip(sizes[i], sizes[i + 1]))
+        ridge = place(t).col[2].to_3d()
+        middle = place(t).translation - ridge * (b * 0.85)
+        a, b = max(a - shrink, 0.1), max(b - shrink, 0.1)
+        rings.append([middle + Vector(side) * (u * a) + ridge * (v * b) for u, v in section])
+    p.loft(channel, Matrix.Identity(4), rings)
+    return place
+
+
+def far_thigh(p):
+    p.turned("Hardware", HIP, (-16.4, 0, 0), [(0.15, 3.6), (0, 3.75), (0, 4.6), (0.25, 4.6), (0.35, 3.8), (1, 3.4)], 22)
+    p.turned("Accent", (-19.4, 0, 0), (-19.85, 0, 0), [(0, 2.05), (0, 2.65), (1, 2.6), (1, 2.15), (0, 2.05)], 20)
+    p.turned("Accent", (-19.4, 0, 0), (-19.97, 0, 0), [(0, 1.35), (0.5, 1.35), (0.6, 1.05), (1, 0.85)], 14)
+    for i in range(8):
+        a = TAU * i / 8 + 0.2
+        at = Vector((0, math.cos(a), math.sin(a)))
+        p.turned("Detail", at * 3.15 + X * -19.45, at * 3.15 + X * -19.97, [(0, 0.46), (1, 0.36)], 6)
+        p.turned("Detail", at * 4.18 + X * -19.15, at * 4.18 + X * -18.6, [(0, 0.34), (1, 0.24)], 5)
+    low_lug(p, (-15.4, -4.2, 0.4), (-15.4, 4.2, 0.4), 2.8)
+    low_lug(p, KNEE - Y * 4.6, KNEE + Y * 4.6, 2.9)
+    arm = _curve([Vector((-15.4, 0, 0.4)), Vector((-9, 0, 5)), KNEE], 2)
+    rings = []
+    for i, at in enumerate(arm):
+        way = (arm[min(i + 1, len(arm) - 1)] - arm[max(i - 1, 0)]).normalized()
+        up = way.cross(Y).normalized()
+        r = 2.5 - 0.4 * i / (len(arm) - 1)
+        rings.append([at + (Y * math.cos(TAU * k / 14) + up * math.sin(TAU * k / 14)) * r for k in range(14)])
+    p.loft("Hardware", Matrix.Identity(4), rings)
+    up = Vector((-0.45, 0, 1)).normalized()
+    line = [(-17, 0, 4.0), (-11, 0, 8.4), (-4.6, 0, 11.6)]
+    sizes = [(3.4, 1.6), (5.0, 2.6), (4.6, 2.5), (3.2, 1.6)]
+    # Half width of a hatch and half height of a flank on each of the three plates.
+    for i, (start, end, grow, a, b) in enumerate(((0.0, 0.4, 1.0, 4.6, 2.36), (0.34, 0.71, 1.09, 5.2, 2.75), (0.65, 1.0, 1.0, 4.0, 2.15))):
+        place = low_shell(p, "Primary", line, [(x * grow, y * grow) for x, y in sizes], up, start, end, Y, SQUARE)
+        span, middle = end - start, (start + end) / 2
+        top = level(place, middle, 0, span * 0.2)
+        if i == 1:
+            block(p, "Hardware", top, box(-2.0, -1.45, 2.0, 1.45, 0.4), 0.2)
+            rim = [box(-1.7 + d, -1.2 + d, 1.7 - d, 1.2 - d, 0.3 - d * 0.4) for d in (0, 0.28)]
+            rings = [[(x, y, z) for x, y in rim[k]] for k, z in ((0, 0.1), (0, 0.42), (1, 0.42), (1, 0.1))]
+            p.loft("Accent", top, rings, caps=False)
+            for k in range(5):
+                y = -0.76 + 0.38 * k
+                p.loft("Detail", top, [[(x, y - 0.17, 0.1), (x, y + 0.17, 0.1), (x, y + 0.17, 0.24), (x, y - 0.17, 0.34)] for x in (-1.45, 1.45)])
+        else:
+            block(p, "Hardware", top, box(-a * 0.42 - 0.2, -1.45, a * 0.42 + 0.2, 1.45, 0.45), 0.2)
+            block(p, "Primary", top, box(-a * 0.42, -1.25, a * 0.42, 1.25, 0.4), 0.42)
+            block(p, "Hardware", top, box(-0.9, -0.28, 0.9, 0.28), 0.6)
+        for side in (-1, 1):
+            flank = level(place, middle, side, span * 0.22) @ Matrix.Translation((0, 0, a * 0.05 - 0.02))
+            long = span * 15 * 0.27
+            block(p, "Hardware", flank, box(-b * 0.3, -long, b * 0.3, long, 0.2), 0.3)
+            for y in (-0.55, 0, 0.55):
+                block(p, "Accent", flank @ Matrix.Translation((0, y * long, 0.24)), box(-b * 0.22, -0.16, b * 0.22, 0.16), 0.2)
+    belly = low_shell(p, "Secondary", [(-14.5, 0, -3.2), (-9, 0, -0.2), (-4.4, 0, 3.4)], [(2.6, 1.0), (3.6, 1.7), (2.4, 1.0)], -up, 0, 1, Y, KEEL, 4)
+    for t in (0.2, 0.5, 0.8):
+        a = 3.6 - abs(t - 0.5) * 2
+        block(p, "Hardware", belly(t) @ Matrix.Translation((0, 0, -0.05)), box(-a * 0.62, -0.35, a * 0.62, 0.35), 0.5)
+        for x in (-0.45, 0, 0.45):
+            at = belly(t)
+            p.turned("Detail", at @ Vector((x * a, 0, 0.4)), at @ Vector((x * a, 0, 0.7)), [(0, 0.27), (1, 0.2)], 6)
+    for s in (1, -1):
+        a, b, r = Vector((-14.2, s * 4.4, -2.2)), Vector((-5.0, s * 4.0, 5.2)), 0.95
+        m = a.lerp(b, 0.55)
+        p.turned("Hardware", a, m, [(0, r * 0.7), (0.06, r), (0.1, r * 0.88), (0.82, r * 0.88), (0.84, r * 1.12), (0.95, r * 1.12), (1, r * 0.8)], 12)
+        p.turned("Detail", m, b, [(0, r * 0.5), (0.86, r * 0.5), (0.88, r * 0.85), (1, r * 0.8)], 10)
+        start, end = Vector((-9.4, s * 4.7, 10.2)), Vector((-2.3, s * 4.25, 10.6))
+        hang = [start.lerp(end, k / 7) - Vector((0, 0, 1.5 * math.sin(math.pi * k / 7))) for k in range(8)]
+        for k in range(7):
+            way = (hang[k + 1] - hang[k]).normalized()
+            side = way.cross(Vector((0, 0, 1))).normalized()
+            side = side if k % 2 else way.cross(side).normalized()
+            half, middle = (hang[k + 1] - hang[k]).length * 0.7, (hang[k] + hang[k + 1]) / 2
+            p.loop("Hardware", [middle + way * (x * half) + side * (y * 0.42) for x, y in ((1, 0), (0, 1), (-1, 0), (0, -1))], 0.17, 3)
+        for at in (start, end):
+            p.turned("Accent", Vector((at.x, s * 3.3, at.z - 0.5)), at + Y * s * 0.1, [(0, 0.55), (0.7, 0.5), (1, 0.3)], 8)
+
+
+def terraces(p, base, top, wide, tip, seed, flat=1.0, sides=10, levels=6, hanging=False, slim=False):
+    """The rock of `crag` as a few big steps: each layer has a steep wall and a ledge on it. The walls are lighter and darker by
+    turns, so that the layers show from far away. A `slim` one gets smoother toward its tip. It returns its rings."""
+    base, top = Vector(base), Vector(top)
+    long, place, dice = (top - base).length, along(base, top), random.Random(seed)
+    cuts = [0.0]
+    for _ in range(levels):
+        cuts.append(cuts[-1] + dice.uniform(0.75, 1.25))
+    cuts = [t / cuts[-1] for t in cuts]
+
+    def reach(t, i):
+        """The radius of `crag` there, and how far its ledge lies off."""
+        a = TAU * i / sides
+        r = wide + (tip - wide) * (t**1.2 * 0.5 + t * 0.5)
+        at = Vector((math.cos(a), math.sin(a), 0)) * 1.7 + Vector((seed * 3.1, seed, t * long * 0.16))
+        k = 1 + 0.6 * (0.5 - abs(noise.noise(at))) - 0.3 + 0.3 * noise.noise(at * 2.3 + Vector((0, 0, t * long * 0.25)))
+        return r * k, 1.1 * noise.noise(at * 1.9) if 0 < t < 1 else 0
+
+    rings = []
+    for j in range(levels):
+        low, high = cuts[j], cuts[j + 1]
+        shade = (0.6 if j % 2 else 1.05) + dice.uniform(-0.08, 0.08)
+        for t, upper in ((low, False), (high, True)):
+            ring = []
+            for i in range(sides):
+                (r, up), (r0, _) = reach(t, i), reach(low, i)
+                # Broken unevenly: the ledge is wide on one side and nearly gone on another.
+                much = min(1, max(0, 0.5 + 1.6 * noise.noise(Vector((math.cos(TAU * i / sides) * 1.3, math.sin(TAU * i / sides) * 1.3, seed + j * 1.7)))))
+                much *= 1 - 0.7 * t if slim else 1
+                if hanging:
+                    # It gets narrower downward: every layer sticks out at its lower end.
+                    r *= 1 + (0.09 if upper else -0.07) * much
+                elif t == 1:
+                    r = tip * 0.4
+                elif upper:
+                    r += (r0 - r) * 0.7 * much if r0 > r else 0.1 * much
+                a = TAU * i / sides
+                point = place @ Vector((math.cos(a) * r, math.sin(a) * r * flat, t * long + up))
+                FAR_PAINT[key_of(point)] = shade * dice.uniform(0.9, 1.1)
+                ring.append(point)
+            rings.append(ring)
+    p.loft("Secondary", Matrix.Identity(4), rings)
+    return rings
+
+
+def snow_cap(p, rings, lows, windows=None, thick=0.32):
+    """A closed layer of snow over the rings of a rock, from its lower edge to the tip. `lows` says for each column how far down it
+    comes, as a place in the list of rings. `windows` lists the spots, as (column, ring), where the rock shows: with None all of it,
+    and with a number only the half at that corner."""
+    windows = windows or {}
+    bm, count = p.mesh["Secondary"], len(lows)
+    share = count // len(rings[0])
+    middles = [sum(ring, Vector()) / len(ring) for ring in rings]
+    axis = (middles[-1] - middles[0]).normalized()
+
+    def spot(c, s, high):
+        j = min(int(s), len(rings) - 2)
+        i, f = (c % count) // share, (c % share) / share
+        n = len(rings[0])
+        a, b = (ring[i].lerp(ring[(i + 1) % n], f) for ring in (rings[j], rings[j + 1]))
+        at = a.lerp(b, s - j)
+        out = at - middles[j].lerp(middles[j + 1], s - j)
+        out = (out - axis * out.dot(axis)).normalized()
+        # It comes to a point.
+        wide = 0.94 if s < len(rings) - 1 else 0.2
+        return at + (out * wide + axis * 0.34) * high
+
+    found, top, bottom, polygons = {}, {}, {}, []
+
+    def corner(c, j):
+        s = max(j, lows[c % count])
+        name = (c % count, round(s, 3))
+        if name not in found:
+            edge = s == lows[c % count]
+            found[name] = (c, s, thick * 0.55 if edge else thick)
+        return name
+
+    for j in range(len(rings) - 1):
+        for c in range(count):
+            around = [corner(c, j), corner(c + 1, j), corner(c + 1, j + 1), corner(c, j + 1)]
+            if (c, j) in windows:
+                # Its sides are slanted: one corner of the outer spots stays free of snow.
+                gone = windows[(c, j)]
+                if gone is None:
+                    continue
+                around.pop(gone)
+            corners = []
+            for name in around:
+                if name not in corners:
+                    corners.append(name)
+            if len(corners) > 2:
+                polygons.append(corners)
+    polygons.append([corner(c, len(rings) - 1) for c in range(count)])
+    for polygon in polygons:
+        for name in polygon:
+            if name not in top:
+                c, s, high = found[name]
+                top[name] = bm.verts.new(spot(c, s, high))
+                bottom[name] = bm.verts.new(spot(c, s, -0.12))
+                for v in (top[name], bottom[name]):
+                    FAR_PAINT[key_of(v.co)] = "snow"
+    edges = {(a, b) for polygon in polygons for a, b in zip(polygon, polygon[1:] + polygon[:1])}
+    for polygon in polygons:
+        bm.faces.new([top[name] for name in polygon])
+        bm.faces.new([bottom[name] for name in reversed(polygon)])
+    for a, b in edges:
+        if (b, a) not in edges:
+            bm.faces.new((top[b], top[a], bottom[a], bottom[b]))
+
+
+def tongues(count, long, short, waves, seed):
+    """The lower edge of the snow: `waves` rounded tongues of uneven length, as places in the list of rings."""
+    dice = random.Random(seed)
+    deep = [dice.uniform(0.55, 1.0) for _ in range(waves)]
+    out = []
+    for c in range(count):
+        x = c / count * waves
+        out.append(short - (short - long) * deep[int(x)] * math.sin(math.pi * (x - int(x))) ** 0.8)
+    return out
+
+
+def far_water(p, tree):
+    """The falls follow the steps of the far rock, between low banks, and break into one round patch of foam at each landing."""
+    spots = [(v.x, v.y, v.z) for v in _curve([Vector((x, z, WIDE[i])) for i, (x, _, z) in enumerate(WATER)], 2)]
+    dice = random.Random(3)
+    for s in (1, -1):
+        found = []
+        for i, (x, z, wide) in enumerate(spots):
+            ahead = Vector((spots[min(i + 1, len(spots) - 1)][0] - spots[max(i - 1, 0)][0], spots[min(i + 1, len(spots) - 1)][1] - spots[max(i - 1, 0)][1]))
+            ahead.normalize()
+            hits = []
+            # The highest rock around, also halfway to the spots before and after it, so that no ledge covers the water.
+            for other in (i - 1, i, i + 1):
+                x2, z2, _ = spots[min(max(other, 0), len(spots) - 1)]
+                for t in (0.25, 0.5):
+                    mid = Vector((x + (x2 - x) * t, 0, z + (z2 - z) * t))
+                    for u in (-0.42, 0, 0.42):
+                        hit = tree.ray_cast(mid + Vector((-ahead.y * u * wide, s * 30, ahead.x * u * wide)), Vector((0, -s, 0)))[0]
+                        if hit:
+                            hits.append(s * hit.y)
+            found.append((x, z, wide, ahead, max(hits) if hits else None))
+        outs = [f[4] for f in found]
+        outs = [o if o is not None else next(q for q in outs[i:] + outs[::-1] if q is not None) for i, o in enumerate(outs)]
+        rings = []
+        for (x, z, wide, ahead, _), out in zip(found, outs):
+            ring = [(-0.5, 0.02), (-0.22, 0.2), (0.22, 0.2), (0.5, 0.02), (0.35, -1.0), (-0.35, -1.0)]
+            rings.append([(x - ahead.y * u * wide, s * (out + h), z + ahead.x * u * wide) for u, h in ring])
+        p.loft("Glow", Matrix.Identity(4), rings)
+        # The banks: rock that stands a little higher than the water on both sides.
+        for side in (-1, 1):
+            rings = []
+            for (x, z, wide, ahead, _), out in list(zip(found, outs))[3::2]:
+                near, far_ = wide * 0.5 - 0.06, wide * 0.5 + dice.uniform(0.55, 0.95)
+                ring = [(near, -1.2), (near + 0.1, dice.uniform(0.2, 0.4)), (far_, -1.2)]
+                points = [Vector((x - ahead.y * u * side, s * (out + h), z + ahead.x * u * side)) for u, h in ring]
+                for q in points:
+                    FAR_PAINT[key_of(q)] = dice.uniform(0.62, 0.8)
+                rings.append(points)
+            p.loft("Secondary", Matrix.Identity(4), rings)
+        for index in LANDINGS:
+            x, _, z = WATER[index]
+            i = min(range(len(spots)), key=lambda k: (spots[k][0] - x) ** 2 + (spots[k][1] - z) ** 2)
+            place = frame((x, s * (outs[i] + 0.1), z - 0.15), X, (0, 0, 1))
+            rings = []
+            for share, high in ((1, -0.3), (0.94, 0.12), (0.6, 0.38), (0.2, 0.46)):
+                ring = []
+                for k in range(12):
+                    r = share * (1.0 if k % 3 else 0.8)
+                    ring.append((math.cos(TAU * k / 12) * 1.3 * r, math.sin(TAU * k / 12) * 0.85 * r, high * (-s)))
+                rings.append(ring)
+            p.loft("Glow", place, rings)
+
+
+def pines_of(objects):
+    """Where the pines of the whole model stand, and how high they are."""
+    wood = bmesh.new()
+    wood.from_mesh(next(o for o in objects if o.name == "Detail.Shin").data)
+    seen, skirts = set(), {}
+    for start in wood.verts:
+        if start in seen:
+            continue
+        piece = [start]
+        seen.add(start)
+        for v in piece:
+            for other in (e.other_vert(v) for e in v.link_edges):
+                if other not in seen:
+                    seen.add(other)
+                    piece.append(other)
+        tip = max(piece, key=lambda v: v.co.z).co
+        # Not a bolt of the ankle.
+        if len(piece) == 24 and (tip - ANKLE).length > 3.5:
+            skirts.setdefault((round(tip.x, 1), round(tip.y, 1)), []).extend(v.co.copy() for v in piece)
+    wood.free()
+    return [(Vector((x, y, min(q.z for q in points))), max(q.z for q in points) - min(q.z for q in points)) for (x, y), points in skirts.items()]
+
+
+def far_pines(p, trees, tree):
+    bm = p.mesh["Detail"]
+    for at, high in trees:
+        hit = tree.ray_cast(at + Vector((0, 0, 1.6)), Vector((0, 0, -1)))[0]
+        ground = hit if hit and abs(hit.z - at.z) < 1.6 else at
+        for low, top, r in ((-0.15, 0.68, 0.36), (0.34, 1.05, 0.26)):
+            ring = [bm.verts.new((at.x + math.cos(TAU * k / 5 + low) * r * high, at.y + math.sin(TAU * k / 5 + low) * r * high, ground.z + low * high)) for k in range(5)]
+            tip = bm.verts.new((at.x, at.y, ground.z + top * high))
+            for k in range(5):
+                bm.faces.new((ring[k], ring[(k + 1) % 5], tip))
+            bm.faces.new(ring[::-1])
+
+
+def far_shin(p, trees):
+    terraces(p, (-1.2, 0, 5.0), (12.6, 0, -13.6), 5.4, 2.3, 2, 0.95, 16, 11, True)
+    main, *others = [terraces(p, base, top, wide, 0.22, seed, 1.0, 16 if i == 0 else 10, 9 if i == 0 else 5, slim=True) for i, (base, top, wide, seed) in enumerate(PEAKS)]
+    rock = p.mesh["Secondary"]
+    bmesh.ops.recalc_face_normals(rock, faces=rock.faces)
+    tree = BVHTree.FromBMesh(rock)
+    far_water(p, tree)
+    # Where the rock breaks through: slanted walls, some with a piece of the ledge under them.
+    windows = {}
+    for c, j, wide, left, right in ((1, 10, 4, 2, 3), (8, 12, 4, 1, 3), (12, 10, 4, 1, 0), (18, 12, 4, 2, 0), (24, 10, 4, 2, 3), (29, 12, 4, 1, 3)):
+        windows.update({(c + k, j): left if k == 0 else right if k == wide - 1 else None for k in range(wide)})
+        windows.update({(c + 1, j - 1): 3, (c + 2, j - 1): 2})
+    snow_cap(p, main, tongues(32, 4.2, 8.8, 6, 5), windows)
+    for i, long, short, waves in ((1, 5.2, 7.6, 4), (2, 6.4, 8.2, 3), (6, 3.4, 6.4, 4), (7, 3.6, 6.6, 4)):
+        snow_cap(p, others[i - 1], tongues(20, long, short, waves, i), thick=0.26)
+    far_pines(p, trees, tree)
+    low_lug(p, ANKLE - Y * 2.9, ANKLE + Y * 2.9, 1.8)
+
+
+def far_foot(p):
+    p.horn("Hardware", [ANKLE, (14.2, 0, -17), TIP + Vector((-0.05, 0, 0.5))], [1.5, 1.2, 0.1], 8)
+    for s in (1, -1):
+        low_shell(p, "Primary", [(12.6, s * 1.4, -11.9), (14.0, s * 1.7, -16), (14.8, s * 0.35, -21.2)], [(1.7, 0.8), (1.7, 0.9), (0.35, 0.2)], Y * s, 0, 1, X, KEEL, 4)
+    terraces(p, (14.6, 0, -14.0), (16.6, 0, -20.0), 1.7, 0.25, 41, 1.1, 10, 4)
+
+
+def far_rock(point, facing):
+    """Snow, or the rock in light and dark layers with moss on its ledges."""
+    much = FAR_PAINT.get(key_of(point))
+    if much == "snow":
+        return (1.0, 1.0, 1.0)
+    if much is None:
+        return 0.3
+    look = tuple(c * 0.95 * much for c in ROCK)
+    return mix(look, (0.075, 0.11, 0.05), max(0, min(0.5, (facing.z - 0.5) * 1.4)) if point.z < 10 else 0)
+
+
+def light(objects):
+    """What every mech carries."""
+    trees = pines_of(objects)
+    p = Part("ColossusQuadLeg", (40, 18, 43), seed=5)
+    # The faces are big, so also the big ones that nobody sees have to go, and it has to look harder for them.
+    p.rays, p.keeps = 3000, 4.0
+    for name, make in (("Thigh", far_thigh), ("Shin", lambda p: far_shin(p, trees)), ("Foot", far_foot)):
+        with p.piece(name):
+            make(p)
+    return instead(objects, p, {"Secondary": far_rock, "Glow": water_paint})

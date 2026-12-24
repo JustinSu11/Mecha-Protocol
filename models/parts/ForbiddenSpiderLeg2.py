@@ -9,6 +9,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 from kit.fine import between, blend, grain
 from kit.kit import CREASE, Part, _curve, _turn_out, along
@@ -113,8 +114,8 @@ def fine_heat(points, _facing, base):
 FINE = {"Secondary": (fine_world, 19500), "Glow.Thigh": (fine_heat, 19500)}
 
 
-def crust(p, dice):
-    """An even spread of plates. Each is a piece of a ball, cut halfway to its neighbors and hollow inside, a little off its place."""
+def plates(dice):
+    """An even spread of plates: the middle of each, those of its neighbors, how deep it is, and how far it is off its place."""
     count = 26
     seeds = []
     for i in range(count):
@@ -127,10 +128,26 @@ def crust(p, dice):
     for seed in seeds:
         if seed in gone:
             continue
+        deep = 0.6 + 0.1 * dice.random()
+        # The world comes apart at the top and in front. To the sides there is no room in the block.
+        apart = max(0, min(1, seed.x * 0.8 + seed.z * 0.45 + 0.2))
+        lift = seed * 0.1 + Vector((seed.x, 0, seed.z)) * apart * dice.uniform(0.7, 1.9)
+        yield seed, [other for other in seeds if other != seed and (other - seed).length < 1.25], deep, lift
+
+
+def placed(seed, lift, point):
+    """Where a point of the whole ball is on its plate, which is a little smaller than its place."""
+    middle = seed * SIZE * 0.85
+    return WORLD + lift + middle + (point - middle) * 0.86
+
+
+def crust(p, dice):
+    """Each plate is a piece of a ball, cut halfway to its neighbors and hollow inside."""
+    for seed, near, deep, lift in plates(dice):
         bm = bmesh.new()
         bmesh.ops.create_icosphere(bm, subdivisions=4, radius=SIZE)
-        cuts = [(Vector(), (other - seed).normalized()) for other in seeds if other != seed and (other - seed).length < 1.25]
-        cuts.append((seed * SIZE * (0.6 + 0.1 * dice.random()), -seed))
+        cuts = [(Vector(), (other - seed).normalized()) for other in near]
+        cuts.append((seed * SIZE * deep, -seed))
         for at, way in cuts:
             everything = bm.verts[:] + bm.edges[:] + bm.faces[:]
             cut = bmesh.ops.bisect_plane(bm, geom=everything, plane_co=at, plane_no=way, clear_outer=True)
@@ -138,14 +155,197 @@ def crust(p, dice):
             if edges:
                 bmesh.ops.contextual_create(bm, geom=edges)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-        # The world comes apart at the top and in front. To the sides there is no room in the block.
-        apart = max(0, min(1, seed.x * 0.8 + seed.z * 0.45 + 0.2))
-        lift = seed * 0.1 + Vector((seed.x, 0, seed.z)) * apart * dice.uniform(0.7, 1.9)
-        middle = seed * SIZE * 0.85
-        made = {v: p.mesh["Secondary"].verts.new(WORLD + lift + middle + (v.co - middle) * 0.86) for v in bm.verts}
+        made = {v: p.mesh["Secondary"].verts.new(placed(seed, lift, v.co)) for v in bm.verts}
         for f in bm.faces:
             p.mesh["Secondary"].faces.new([made[v] for v in f.verts])
         bm.free()
+
+
+# The world of the far model. Its plates and its fire are built low, because taking points out of the whole one dents the plates and
+# smears their colors. Each color ends at a clear border.
+
+
+def cut_at(triangles, value, least=1e-4):
+    """Cuts flat triangles where `value` of a point goes through 0. Gives those above 0, those below it, and the borders between them.
+    What is below 0 by less than `least` counts as above, so no speck is left there."""
+    above, below, borders = [], [], []
+    for triangle in triangles:
+        much = [value(q) for q in triangle]
+        much = [m if abs(m) > least else least for m in much]
+        sides, crossing = ([], []), []
+        for k in range(3):
+            q, m, r, n = triangle[k], much[k], triangle[(k + 1) % 3], much[(k + 1) % 3]
+            sides[m < 0].append(q)
+            if (m < 0) != (n < 0):
+                spot = q.lerp(r, min(0.9, max(0.1, m / (m - n))))
+                crossing.append(spot)
+                sides[0].append(spot)
+                sides[1].append(spot)
+        for into, piece in zip((above, below), sides, strict=True):
+            into += [(piece[0], piece[k], piece[k + 1]) for k in range(1, len(piece) - 1)]
+        if crossing:
+            borders.append(crossing)
+    return above, below, borders
+
+
+def painted(name, triangles):
+    """A mesh from (points, their colors) of each triangle. Where they touch it is smooth, except at a hard edge."""
+    seen, faces, colors = {}, [], []
+    for points, shades in triangles:
+        face = [seen.setdefault(tuple(round(c, 3) for c in q), len(seen)) for q in points]
+        if len(set(face)) == 3:
+            faces.append(face)
+            colors += [(*shade, 1) for shade in shades]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(list(seen), [], faces)
+    layer = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
+    layer.data.foreach_set("color", np.clip(np.array(colors), 0, 1).ravel())
+    mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
+    mesh.set_sharp_from_angle(angle=math.radians(35))
+    return mesh
+
+
+def coast(way):
+    """Above 0 on the big lands of `fine_world`, without its small islands."""
+    near = np.array([(0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]) * 0.11
+    q = (np.array(way) + near) * 1.7 + 4
+    return float((0.52 * grain(q) + 0.27 * grain(q, 2.1)).mean() + 0.105 - 0.4925)
+
+
+def far_plate(seed, near, deep, lift):
+    """The triangles of one low plate, in the colors that it has close up, and the bright cracks on it."""
+    u = seed.orthogonal().normalized()
+    v = seed.cross(u)
+    # Its corners, on a plane that touches the ball in its middle.
+    ring = [(-9.0, -9.0), (9.0, -9.0), (9.0, 9.0), (-9.0, 9.0)]
+    for other in near:
+        way, cut = other - seed, []
+        a, b, c = way.dot(u), way.dot(v), way.dot(seed)
+        for (x, y), (z, w) in zip(ring, ring[1:] + ring[:1]):
+            m, n = a * x + b * y + c, a * z + b * w + c
+            if m <= 0:
+                cut.append((x, y))
+            if (m < 0 < n) or (n < 0 < m):
+                cut.append((x + (z - x) * m / (m - n), y + (w - y) * m / (m - n)))
+        ring = cut
+    # A side that is too short to see goes, so the plate has five or six straight ones.
+    ring = [q for q, after in zip(ring, ring[1:] + ring[:1]) if math.dist(q, after) > 0.13]
+    middle = Vector((sum(x for x, _ in ring) / len(ring), sum(y for _, y in ring) / len(ring)))
+    corners = [Vector(q) for q in ring]
+
+    def ball(q):
+        return (seed + u * q.x + v * q.y).normalized() * SIZE
+
+    def outside(q):
+        return placed(seed, lift, ball(q))
+
+    steps, flat = 3, []
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+
+        def at(i, j, a=a, b=b):
+            return middle + (a - middle) * (i / steps) + (b - middle) * (j / steps)
+
+        for i in range(steps):
+            for j in range(steps - i):
+                flat.append((at(i, j), at(i + 1, j), at(i, j + 1)))
+                if i + j < steps - 1:
+                    flat.append((at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)))
+
+    def facing(q):
+        return (outside(q) - WORLD).normalized()
+
+    land, sea, _ = cut_at(flat, lambda q: coast(facing(q)))
+    # On the night side the cities shine, in a few big patches.
+    town, land, _ = cut_at(land, lambda q: min(grain(np.array([facing(q)]), 6.5)[0] - 0.55, -0.42 - facing(q).dot(SUN)), 0.01)
+    # Its colors are those of the close model around each point, but only from the same side of the coast.
+    spots = np.array([outside(q.lerp(r, t)) for q, r, s in flat for t in (0.2, 0.5, 0.8) for q, r in ((q, r.lerp(s, 0.5)),)])
+    ways = (spots - np.array(WORLD)) / np.linalg.norm(spots - np.array(WORLD), axis=1)[:, None]
+    looks = fine_world(spots, ways, None)
+    high = rough(ways * 1.7 + 4) - 0.4925
+    made = []
+    dark = grain(ways, 13) < 0.5
+    made += [([outside(q) for q in triangle], [(0.8, 0.66, 0.38)] * 3) for triangle in town]
+    for triangles, own in ((land, (high > 0.004) & (dark | (ways @ np.array(SUN) > 0))), (sea, high < -0.004)):
+        if not own.any():
+            own = np.ones(len(high), bool)
+        whole = looks[own].mean(0)
+        for triangle in triangles:
+            points = [outside(q) for q in triangle]
+            shades = []
+            for q in points:
+                much = np.exp(-(((spots[own] - np.array(q)) ** 2).sum(1)) / 0.9) + 1e-4
+                shades.append(0.45 * whole + 0.55 * (looks[own] * much[:, None]).sum(0) / much.sum())
+            made.append((points, shades))
+    # The broken sides: dark rock that gets hot toward the core.
+    for a, b in zip(corners, corners[1:] + corners[:1]):
+        for i in range(steps):
+            top = [ball(a.lerp(b, k / steps)) for k in (i, i + 1)]
+            low = [q * deep * SIZE / q.dot(seed) for q in top]
+            quad = [placed(seed, lift, q) for q in (*top, *low[::-1])]
+            shades = [mix((0.2, 0.165, 0.15), (1, 0.2, 0.05), (4.75 - (q - WORLD).length) / 1.1) for q in quad]
+            made += [([quad[k] for k in f], [shades[k] for k in f]) for f in ((1, 0, 3), (1, 3, 2))]
+    inner = [placed(seed, lift, q * deep * SIZE / q.dot(seed)) for q in map(ball, corners)]
+    made += [([inner[0], inner[k + 1], inner[k]], [(0.9, 0.2, 0.06)] * 3) for k in range(1, len(inner) - 1)]
+    lines = []
+    for border in cut_at(flat, lambda q: sum(x * s for x, s in zip(crack(outside(q)), (-0.5, 0.5))))[2]:
+        a, b = (outside(q) for q in border)
+        if sum(crack((a + b) / 2)) > 0.0145 and (b - a).length > 0.07:
+            # Pieces that meet are one line, and a line that is too short to see goes.
+            met = [line for line in lines if any((q - r).length < 0.15 for piece in line for q in piece for r in (a, b))]
+            lines = [line for line in lines if line not in met] + [[(a, b), *(piece for line in met for piece in line)]]
+    cracks = []
+    for a, b in (piece for line in lines if sum((b - a).length for a, b in line) > 2 for piece in line):
+        out = ((a + b) / 2 - WORLD).normalized()
+        side = out.cross(b - a).normalized() * 0.075
+        quad = [q + out * 0.05 for q in (a - side, b - side, b + side, a + side)]
+        cracks += [([quad[k] for k in f], [(1.0, 0.72, 0.55)] * 3) for f in ((0, 1, 2), (0, 2, 3))]
+    return made, cracks
+
+
+def in_sight(triangles, walls):
+    """Those of these (points, colors) that anybody can see past `walls`."""
+    corners = [q for points, _ in walls for q in points]
+    tree = BVHTree.FromPolygons(corners, [(i, i + 1, i + 2) for i in range(0, len(corners), 3)])
+    ways = [Vector((math.cos(i * 2.39996) * math.sqrt(1 - z * z), math.sin(i * 2.39996) * math.sqrt(1 - z * z), z)) for i in range(90) for z in (1 - 2 * (i + 0.5) / 90,)]
+
+    def shows(points):
+        middle = (points[0] + points[1] + points[2]) / 3
+        out = (points[1] - points[0]).cross(points[2] - points[0]).normalized()
+        spots = [middle.lerp(q, t) + out * 0.02 for q, t in ((middle, 0), *((q, 0.85) for q in points))]
+        return any(way.dot(out) > 0.12 and not tree.ray_cast(spot, way)[0] for spot in spots for way in ways)
+
+    return [triangle for triangle in triangles if shows(triangle[0])]
+
+
+def far_world(dice, claws):
+    """The plates of the far model, and its fire with a few big patches that are cooler. `claws` are the triangles that hold it."""
+    crusts, fire = [], []
+    for plate_of in plates(dice):
+        made, cracks = far_plate(*plate_of)
+        crusts += made
+        fire += cracks
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=4.8)
+    whole = [tuple(v.co.copy() for v in f.verts) for f in bm.faces]
+    bm.free()
+
+    def much(q):
+        q = np.array([q + WORLD])
+        return float(0.7 * grain(q, 0.9)[0] + 0.3 * grain(q, 1.6)[0]) - 0.45
+
+    # Only where a border runs, its triangles are smaller.
+    ball = []
+    for a, b, c in whole:
+        d, e, f = (a + b) / 2, (b + c) / 2, (c + a) / 2
+        ball += [(a, b, c)] if len({much(q) > -0.02 for q in (a, b, c, d, e, f)}) == 1 else [(a, d, f), (d, b, e), (f, e, c), (d, e, f)]
+    hot, cool, _ = cut_at(ball, much, 0.02)
+    core = []
+    for triangle in hot:
+        core.append(([q + WORLD for q in triangle], [mix((1, 0.8, 0.66), (1, 0.42, 0.22), much(q) / 0.13) for q in triangle]))
+    for triangle in cool:
+        core.append(([q + WORLD for q in triangle], [mix((0.85, 0.16, 0.07), (0.6, 0.06, 0.02), -much(q) / 0.13) for q in triangle]))
+    walls = crusts + core + claws
+    return painted("world", in_sight(crusts, walls)), painted("fire", in_sight(fire + core, walls))
 
 
 class Skin:
@@ -371,7 +571,7 @@ def thigh(p, dice):
     p.horn("Hardware", [(-10.8, 0, 0.3), (-7.6, 0, 3.6), (-5.6, 0, 5.4)], [2.3, 2.0, 1.4], 12)
     claw(p, (-6.6, 0, 4.4), 0.62)
     if p.low:
-        # The far model gets the world of the whole one, with fewer points.
+        # The far model gets its world from `far_world`.
         return thigh_armor(p)
     crust(p, dice)
     burn(p, ["Secondary"], "Glow", crack, lambda point: (point - WORLD).length > SIZE - 0.15 and min(crack(point)) > -0.03, 0.42)
@@ -526,12 +726,17 @@ class Leg(Part):
                 dress(o, self.trim.mesh[name])
         if not self.low:
             far = Leg(low=True)
-            made = far.finish()[0]
+            made, claws = far.finish()[0], []
             for name, o in zip([name for name, bm in far.mesh.items() if bm.faces], made, strict=True):
                 # The light on the shin has shades of its own.
                 if not name.startswith("Glow"):
                     self.rows[name] = (o.data, [Matrix.Identity(4)])
+                if name in ("Primary.Thigh", "Hardware.Thigh"):
+                    o.data.calc_loop_triangles()
+                    claws += [([o.data.vertices[i].co.copy() for i in t.vertices], None) for t in o.data.loop_triangles]
                 bpy.data.objects.remove(o)
+            for name, mesh in zip(("Secondary.Thigh", "Glow.Thigh"), far_world(random.Random(21), claws), strict=True):
+                self.rows[name] = (mesh, [Matrix.Identity(4)])
         return objects, removed
 
 

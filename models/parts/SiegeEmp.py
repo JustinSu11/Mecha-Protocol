@@ -121,23 +121,28 @@ def build():
         g = out(a - math.pi / 4, -6.55, 6.38)
         p.slab("Accent", g, box(-3.2, -.14, 3.2, .14), .12, .04)
 
-    # cables: a red plug in a socket on the base, the hose past the lower windings on their outside, a coupling under its own coil
-    for n, deg in enumerate((22, 135, 248)):
+    # cables: a red plug in a socket that you see whole, and a light grey hose into it
+    def socket(a, r, half, plug, top=-5.05):
+        """A socket that stands on the lowest step of the foot (-6.25) with a red plug in it."""
+        p.slab("Primary", frame(at(a, r, -6.25), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-half, -half, half, half, .2), top + 6.25, .12)
+        spun(p, "Accent", at(a, r, top), at(a, r, top + .45), [(0, plug), (.8, plug), (1, plug - .12)], 10)
+
+    # the short lead at the front: from socket to socket outside the winding, high over the big rivet on the corner
+    for deg in (31, 59):
+        socket(math.radians(deg), 6.8, .5, .42)
+    lead = [(31, 6.8, -4.8), (31.3, 6.9, -4.15), (34, 6.95, -3.7), (39, 6.98, -3.45), (45, 6.98, -3.38), (51, 6.98, -3.45), (56, 6.95, -3.7), (58.7, 6.9, -4.15), (59, 6.8, -4.8)]
+    pipe(p, "Detail", [at(math.radians(d), r, z) for d, r, z in lead], .27, 6, 1)
+    # the long hoses: their sockets stand outside the lowest winding, the hose rises from the plug in one curve
+    for n, deg in ((1, 152), (2, 240)):
         R, z0 = COILS[n][:2]
         a = math.radians(deg)
-        p.slab("Primary", frame(at(a, 5.3, -5.6), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-.65, -.65, .65, .65, .25), .55, .14)
-        spun(p, "Accent", at(a, 5.3, -5.1), at(a, 5.3, -4.65), [(0, .48), (.8, .48), (1, .36)], 10)
-        if n == 0:  # the short lead: an arch from the plug to a coupling, both on the base
-            p.slab("Primary", frame(at(a + .3, 6.4, -5.6), at(a + .3, 1, 0), at(a + .3 + math.pi / 2, 1, 0)), box(-.55, -.55, .55, .55, .2), .55, .1)
-            spun(p, "Accent", at(a + .3, 6.4, -5.1), at(a + .3, 6.4, -4.65), [(0, .45), (1, .45)], 8)
-            pipe(p, "Hardware", [at(a, 5.3, -4.8), at(a + .03, 6.0, -3.7), at(a + .2, 6.6, -3.7), at(a + .3, 6.4, -4.7)], .27, 6, 3)
-            continue
-        end = at(a + .2, R - .6, z0 - .4)
-        way = [at(a, 5.3, -4.8), at(a + .05, 6.6, -4.6), at(a + .1, 6.65, -2.5)]
-        if n == 2:
-            way += [at(a + .15, 5.8, -.9), at(a + .17, 5.75, .9)]
-        way += [end]
-        pipe(p, "Hardware", way, .27, 6, 2)
-        p.slab("Primary", frame(end - V(0, 0, .05), at(a + .2, 1, 0), at(a + .2 + math.pi / 2, 1, 0)), box(-.55, -.55, .65, .55, .2), .5, .1)
+        socket(a, 6.85, .55, .45)
+        end = at(a, R - .6, z0 - .4)
+        if n == 1:
+            way = [(6.85, -4.8), (6.88, -3.9), (6.87, -3.1), (6.72, -2.45), (6.35, -1.95), (5.75, -1.7), (R - .6, z0 - .4)]
+        else:
+            way = [(6.85, -4.8), (6.88, -3.6), (6.75, -2.6), (6.35, -1.8), (6.0, -.8), (5.85, .2), (5.6, .95), (4.9, 1.5), (R - .6, z0 - .4)]
+        pipe(p, "Detail", [at(a, r, z) for r, z in way], .27, 6, 2)
+        p.slab("Primary", frame(end - V(0, 0, .05), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-.55, -.55, .65, .55, .2), .5, .1)
         spun(p, "Accent", end - V(0, 0, .45), end + V(0, 0, .05), [(0, .45), (1, .45)], 8)
     return b

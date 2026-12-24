@@ -8,10 +8,10 @@ https://en.wikipedia.org/wiki/Strongbox). The joints are those of src/shared/Leg
 
 import math
 
-from kit.remake import TAU, Matrix, Remake, Vector, _curve, coil, frame, lug, noise, pipe
+from kit import remake
+from kit.remake import TAU, Matrix, Remake, Vector, _curve, bpy, frame, noise
 
 GRADE = "Warlord"
-PLAIN = 8650
 # The Night Raid's indigo, black rope, iron, stolen wood, gold and the amber of its coins.
 PAINTS = {
     "Primary": "#4038b0",
@@ -60,6 +60,83 @@ def weathered(point, _facing):
 SHADES = {"Primary": weathered, "Secondary": weathered}
 
 
+class Low:
+    """Draws the model that every mech carries, from the same shapes: rounds with fewer sides and steps, nothing made coarser later,
+    so nothing tears. `low` tells the functions below to draw their simple version."""
+
+    low = True
+
+    def __init__(self, part):
+        self.part = part
+
+    def loft(self, color, place, rings, caps=True):
+        self.part.loft(color, place, rings, caps)
+
+    def turned(self, color, a, b, profile, sides=24):
+        r, long = max(r for _, r in profile), (Vector(b) - Vector(a)).length
+        sides = min(sides, 4 if r < 0.4 else 6 if r < 0.75 else 8 if r < 1.2 else 12 if r < 3.2 else 14)
+        if long < 1.8 and 0.5 * r < min(profile[0][1], profile[-1][1]) <= max(profile[0][1], profile[-1][1]) < r < 2:
+            # A collar: one straight band.
+            profile = [(0, r), (1, r)]
+        elif r < 0.75 and len(profile) > 2:
+            profile = [profile[0], profile[-1]] if profile[0][1] > 0.9 * r else [(0, r), (1, r)]
+        self.part.turned(color, a, b, profile, sides)
+
+    def exact(self, color, *rest):
+        """A round piece with just as many sides as it asks for."""
+        self.part.turned(color, *rest)
+
+    def slab(self, color, place, outline, depth, chamfer=0.22, both=False):
+        self.part.slab(color, place, outline, depth, chamfer, both)
+
+    def bolt(self, place, x, y, z, r=0.34, channel="Detail"):
+        at, out = place @ Vector((x, y, z)), place.to_3x3() @ Z
+        self.part.turned(channel, at, at + out * r, [(0, r * 1.2), (1, r)], 5)
+
+
+def low(p):
+    return getattr(p, "low", False)
+
+
+def pipe(p, color, pts, r, sides=8, smooth=3):
+    """`pipe` of the kit. The simple model gets fewer sides and steps."""
+    if low(p):
+        most = max(r(i / 8) for i in range(9)) if callable(r) else r
+        sides, smooth = min(sides, 4 if most < 0.5 else 6 if most < 1.2 else 8), min(smooth, 2)
+    return remake.pipe(p, color, pts, r, sides, smooth)
+
+
+def coil(p, color, a, b, wide, turns, r, sides=6, per=16):
+    """`coil` of the kit. The simple model gets a sleeve with grooves."""
+    if not low(p):
+        return remake.coil(p, color, a, b, wide, turns, r, sides, per)
+    if wide < 0.6:
+        return p.turned(color, a, b, [(0, wide + r), (1, wide + r)], 6)
+    p.exact(color, a, b, [(i / 4, wide + r * (1.1 if i % 2 else 0.2)) for i in range(5)], 12)
+
+
+def lug(p, a, b, r):
+    """`lug` of the kit: a drum, a round cap and bolts at both ends. The simple one is even and round."""
+    if not low(p):
+        return remake.lug(p, a, b, r)
+    drum = [(0, 0.78), (0.05, 1), (0.2, 1), (0.23, 0.88), (0.77, 0.88), (0.8, 1), (0.95, 1), (1, 0.78)]
+    p.exact("Hardware", a, b, [(t, r * w) for t, w in drum], 14)
+    way = (b - a).normalized()
+    for end, out in ((a, -way), (b, way)):
+        p.exact("Accent", end - out * 0.1, end + out * 0.27, [(0, r * 0.56), (0.7, r * 0.56), (1, r * 0.46)], 14)
+        p.exact("Detail", end + out * 0.2, end + out * 0.42, [(0, r * 0.26), (1, r * 0.2)], 6)
+        face = remake.along(end, end + out)
+        for i in range(6):
+            at = face @ Vector((math.cos(TAU * i / 6 + 0.3) * r * 0.72, math.sin(TAU * i / 6 + 0.3) * r * 0.72, -0.12))
+            p.exact("Detail", at, at + out * 0.28, [(0, r * 0.1), (1, r * 0.08)], 4)
+
+
+def hoop(p, color, at, u, v, r):
+    """A round wire of radius r around a point: the eye of a rope or a link of a chain. u and v are its two half axes."""
+    n = 7 if low(p) else 12
+    (remake.pipe if low(p) else pipe)(p, color, [at + u * math.cos(TAU * k / n) + v * math.sin(TAU * k / n) for k in range(n + 1)], r, 3 if low(p) else 6, 1)
+
+
 def on(t, out=0.0, side=0.0):
     return KNEE + SHIN * t + FRONT * out + X * side
 
@@ -98,14 +175,23 @@ def chest(p, place, w, d, h, ajar, seams=True):
 
     slabbed("Secondary", -w, w, -d, d, 0, h, 0.5)
     # The lid: a half barrel, hinged at the back and lifted at the front.
-    rings = []
-    for i in range(9):
-        a = math.pi * i / 8
+    rings, n = [], 6 if low(p) else 8
+    for i in range(n + 1):
+        a = math.pi * i / n
         y, z = -d * math.cos(a), d * 0.7 * math.sin(a)
         lift = ajar * (y + d) / (2 * d)
         rings.append((y, z + h + 0.15 + lift))
     p.loft("Secondary", I, [[tuple(at(x, y, z)) for y, z in rings] for x in (-w, w)])
     for x in (-w * 0.96, -w * 0.45, w * 0.45, w * 0.96):
+        if low(p):
+            # Flat iron straps: over the lid, down the front and down the back.
+            for line in ([Vector((0, y, z)) for y, z in rings], [Vector((0, -d, 0.07)), Vector((0, -d, h - 0.07))], [Vector((0, d, h - 0.07)), Vector((0, d, 0.07))]):
+                bars = []
+                for i, q in enumerate(line):
+                    out = X.cross(line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+                    bars.append([tuple(at(x + a, *(q + out * o).yz)) for a, o in ((-0.4, -0.2), (0.4, -0.2), (0.32, 0.36), (-0.32, 0.36))])
+                p.loft("Hardware", I, bars)
+            continue
         pipe(p, "Hardware", [at(x, y, z + 0.08) for y, z in rings], 0.34, 8, 1)
         pipe(p, "Hardware", [at(x, -d - 0.05, 0), at(x, -d - 0.05, h)], 0.34, 8, 1)
         pipe(p, "Hardware", [at(x, d + 0.05, 0), at(x, d + 0.05, h)], 0.34, 8, 1)
@@ -119,7 +205,7 @@ def chest(p, place, w, d, h, ajar, seams=True):
     slabbed("Gold", -0.9, 0.9, d, d + 0.45, h - 2.0, h - 0.4, 0.3)
     p.turned("Hardware", at(0, d + 0.3, h - 1.2), at(0, d + 0.6, h - 1.2), [(0, 0.3), (1, 0.25)], 8)
     slabbed("Glow", -w + 0.45, w - 0.45, -d + 0.3, d - 0.25, h - 0.1, h + ajar * 0.62, 0.3)
-    for i in range(22):
+    for i in range(0, 22, (3 if w > 3.5 else 22) if low(p) else 1):
         x = (((i * 0.618) % 1) * 2 - 1) * (w - 0.8)
         y = d - 0.35 - (i % 4) * 0.55
         z = h + ajar * 0.6 * (y + d) / (2 * d) + 0.15 * (i % 2)
@@ -138,7 +224,19 @@ def rope(p, pts, thick, ties):
         ahead = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
         u = (u - ahead * u.dot(ahead)).normalized()
         frames.append((c, ahead, u, ahead.cross(u)))
-    for k in range(3):
+    if low(p):
+        # One closed skin with three strands that run round it.
+        rings, step = [], 0.88
+        for n in range(int(long[-1] / step) + 1):
+            i = min(range(len(line)), key=lambda i: abs(long[i] - n * step * long[-1] / (int(long[-1] / step) * step)))
+            c, _, u, v = frames[i]
+            ring = []
+            for k in range(9):
+                a = TAU * (k / 9 + long[i] / 10.5)
+                ring.append(tuple(c + (u * math.cos(a) + v * math.sin(a)) * thick(long[i] / long[-1]) * (0.66 if k % 3 == 0 else 1.0)))
+            rings.append(ring)
+        p.loft("Primary", I, rings)
+    for k in range(0 if low(p) else 3):
         strand = []
         for i, (c, _, u, v) in enumerate(frames):
             turn = TAU * (k / 3 + long[i] / 6.5)
@@ -158,13 +256,19 @@ def rope(p, pts, thick, ties):
             knob = c + out * r * 0.8
             p.turned("Hardware", knob - side * 0.7, knob + side * 0.7, [(0, 0.2), (0.3, 0.55), (0.7, 0.55), (1, 0.2)], 10)
         elif kind == "buckle":
-            p.turned("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r), (0.2, r * 1.07), (0.8, r * 1.07), (1, r)], 16)
+            if low(p):
+                p.exact("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r * 1.07), (1, r * 1.07)], 12)
+            else:
+                p.turned("Hardware", c - ahead * 0.5, c + ahead * 0.5, [(0, r), (0.2, r * 1.07), (0.8, r * 1.07), (1, r)], 16)
             mid = c + out * r * 1.08
             corners = [mid + ahead * a + side * b for a, b in ((-0.85, -0.75), (0.85, -0.75), (0.85, 0.75), (-0.85, 0.75))]
             pipe(p, "Gold", corners + corners[:1], 0.2, 6, 1)
             pipe(p, "Gold", [mid - ahead * 0.85, mid + ahead * 0.6 + out * 0.15], 0.17, 6, 1)
         else:
-            p.turned("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r), (0.12, r * 1.08), (0.88, r * 1.08), (1, r)], 8)
+            if low(p):
+                p.exact("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r * 1.06), (1, r * 1.06)], 12)
+            else:
+                p.turned("Gold", c - ahead * 0.85, c + ahead * 0.85, [(0, r), (0.12, r * 1.08), (0.88, r * 1.08), (1, r)], 8)
             for a in (-0.45, 0.45):
                 stud = c + ahead * a + out * r * 1.03
                 p.turned("Hardware", stud, stud + out * 0.3, [(0, 0.3), (1, 0.15)], 8)
@@ -173,11 +277,28 @@ def rope(p, pts, thick, ties):
 def dome(p, color, at, out, r=0.26):
     """A rivet head."""
     at, out = Vector(at), Vector(out).normalized()
+    if low(p):
+        if r > 0.23:
+            p.exact(color, at - out * 0.05, at + out * r, [(0, r * 1.15), (1, r * 0.7)], 5 if r > 0.45 else 4)
+        return
     p.turned(color, at - out * 0.2, at + out * r, [(0, r), (0.6, r * 0.85), (1, r * 0.3)], 7)
 
 
 def block(p, color, x0, x1, y0, y1, z0, z1, c=0.14):
     """A bar of iron with cut corners."""
+    if low(p):
+        long = max(range(3), key=lambda i: (x1 - x0, y1 - y0, z1 - z0)[i])
+        a, b, c0 = [(i + long) % 3 for i in (1, 2, 0)]
+        lo, hi = (x0, y0, z0), (x1, y1, z1)
+        rings = []
+        for end in (lo[c0], hi[c0]):
+            ring = []
+            for u, v in ((lo[a], lo[b]), (hi[a], lo[b]), (hi[a], hi[b]), (lo[a], hi[b])):
+                q = [0, 0, 0]
+                q[a], q[b], q[c0] = u, v, end
+                ring.append(tuple(q))
+            rings.append(ring)
+        return p.loft(color, I, rings)
     ring = lambda z, k: [
         (x, y, z) for x, y in ((x0 + k, y0), (x1 - k, y0), (x1, y0 + k), (x1, y1 - k), (x1 - k, y1), (x0 + k, y1), (x0, y1 - k), (x0, y0 + k))
     ]
@@ -222,8 +343,8 @@ def mounts(p, keep, studs):
             dome(studs, "Gold", foot_at + X * s * 1.55, X * s, 0.36)
         front = FLOOR.y + CD + 0.4
         block(keep, "Hardware", -4.55, 4.55, front, front + 0.55, z - 0.4, z + 0.4)
-        for x in (-4.0, -2.9, -0.9, 0.9, 2.9, 4.0):
-            dome(studs, "Gold", (x, front + 0.55, z), Y, 0.22)
+        for x in (-2.9, -0.9, 0.9, 2.9) if low(keep) else (-4.0, -2.9, -0.9, 0.9, 2.9, 4.0):
+            dome(studs, "Gold", (x, front + 0.55, z), Y, 0.24)
     under = FLOOR.z - 0.9
     for s in (1, -1):
         # A gusset from the shelf back to the thigh bone, and a brace from the shelf's front down to the rope above the knee.
@@ -232,17 +353,17 @@ def mounts(p, keep, studs):
             I,
             [[(x, y, z) for y, z in ((-4.6, under + 0.2), (0.6, under + 0.2), (-4.6, under - 2.6))] for x in (s * 1.5, s * 2.1)],
         )
-        low, way = on_rope(s, 4.9)
+        rest, way = on_rope(s, 4.9)
         high = Vector((s * 3.2, FLOOR.y + 3.0, under + 0.1))
-        low = low + Vector((-s * 0.4, 0, 0))
-        along = (low - high).normalized()
-        pipe(keep, "Hardware", [high, low], 0.55, 8, 1)
-        for t in (0.04, 0.5, 0.94):
-            c = high.lerp(low, t)
+        rest = rest + Vector((-s * 0.4, 0, 0))
+        along = (rest - high).normalized()
+        pipe(keep, "Hardware", [high, rest], 0.55, 8, 1)
+        for t in (0.3, 0.7) if low(keep) else (0.04, 0.5, 0.94):
+            c = high.lerp(rest, t)
             keep.turned("Hardware", c - along * 0.35, c + along * 0.35, [(0, 0.6), (0.2, 0.85), (0.8, 0.85), (1, 0.6)], 10)
-        low, way = on_rope(s, 4.9)
-        keep.turned("Hardware", low - way * 0.5, low + way * 0.5, [(0, 1.42), (0.2, 1.62), (0.8, 1.62), (1, 1.42)], 14)
-        dome(studs, "Gold", low + X * s * 1.5, X * s, 0.36)
+        rest, way = on_rope(s, 4.9)
+        keep.turned("Hardware", rest - way * 0.5, rest + way * 0.5, [(0, 1.42), (0.2, 1.62), (0.8, 1.62), (1, 1.42)], 14)
+        dome(studs, "Gold", rest + X * s * 1.5, X * s, 0.36)
 
 
 def chest_studs(p):
@@ -269,7 +390,11 @@ def chest_studs(p):
 def thigh(p, keep, studs):
     way = THIGH.normalized()
     front = Vector((0, -way.z, way.y))
-    p.turned("Hardware", (0, 0, 25), (0, 0, 23.4), [(0, 4.8), (0.2, 5.2), (0.8, 5.2), (1, 4.5)], 32)
+    plate = [(0, 4.8), (0.2, 5.2), (0.8, 5.2), (1, 4.5)]
+    if low(p):
+        p.exact("Hardware", Vector((0, 0, 25)), Vector((0, 0, 23.4)), plate, 20)
+    else:
+        p.turned("Hardware", (0, 0, 25), (0, 0, 23.4), plate, 32)
     p.turned("Gold", (0, 0, 23.5), (0, 0, 22.8), [(0, 4.6), (1, 4.0)], 32)
     for i in range(8):
         t = TAU * i / 8
@@ -310,6 +435,20 @@ def thigh(p, keep, studs):
     pipe(p, "Hardware", [HIP.lerp(KNEE, 0.1) - front * 2, Vector((0, -5.5, 11)), KNEE - front * -1.0 + Z * 2], 0.8, 8, 6)
 
 
+# The two armor plates of the shin, as (share of the way, half width, inside, outside). They end just before the drum of the ankle.
+FACE = [(0.07, 1.75, 1.3, 2.5), (0.22, 2.5, 1.4, 3.35), (0.84, 2.5, 1.4, 3.45), (0.92, 2.3, 1.9, 3.3), (0.98, 1.9, 2.4, 3.0)]
+CALF = [(0.53, 1.8, -1.5, -2.7), (0.6, 2.45, -1.5, -3.45), (0.84, 2.45, -1.5, -3.4), (0.93, 1.8, -1.6, -2.6)]
+
+
+def skin_at(rows, t):
+    """How far out a plate's face is there, and how wide."""
+    for (t0, w0, _, a), (t1, w1, _, b) in zip(rows, rows[1:]):
+        if t <= t1:
+            q = max(0, (t - t0) / (t1 - t0))
+            return a + (b - a) * q, w0 + (w1 - w0) * q
+    return rows[-1][3], rows[-1][1]
+
+
 def armor_plate(p, rows):
     """A thick indigo plate along the shin with a silver edge. The rows are (share of the way, half width, inside, outside)."""
     rings = []
@@ -326,14 +465,21 @@ def armor_plate(p, rows):
 
 
 def band_round(p, t0, t1, centre, deep, turns=4):
-    """Black rope wound round the whole shin, plates and core."""
-    per = 12
+    """Black rope wound round the whole shin, plates and core. Its way round is a box with round corners, so no plate cuts it."""
+
+    def spot(t, a, more=0.0):
+        x, y = math.cos(a), math.sin(a)
+        x, y = math.copysign(abs(x) ** 0.34, x), math.copysign(abs(y) ** 0.34, y)
+        return on(t, centre + y * (deep + more), x * (2.6 + more))
+
+    if low(p):
+        # A sleeve with a groove between every two turns.
+        half = (t1 - t0) / turns
+        rows = [(t0 + half * (i + q), more) for i in range(turns) for q, more in ((0.0, 0.1), (0.27, 0.42), (0.73, 0.42))] + [(t1, 0.1)]
+        return p.loft("Hardware", I, [[tuple(spot(t, TAU * (k + 0.5) / 10, more)) for k in range(10)] for t, more in rows])
+    per = 16
     n = turns * per
-    pts = []
-    for i in range(n + 1):
-        a = TAU * i / per
-        pts.append(on(t0 + (t1 - t0) * i / n, centre + math.sin(a) * deep, math.cos(a) * 2.45))
-    pipe(p, "Hardware", pts, 0.42, 5, 1)
+    pipe(p, "Hardware", [spot(t0 + (t1 - t0) * i / n, TAU * i / per) for i in range(n + 1)], 0.42, 5, 1)
 
 
 def shin(p, loot, keep, studs):
@@ -342,42 +488,44 @@ def shin(p, loot, keep, studs):
     for s in (1, -1):
         hook(p, KNEE + X * s * 4.4 + Y * 1.5, Vector((s * 0.12, -0.6, 0.75)), Vector((0, -0.6, -0.8)), 3.0, 0.62)
     # A dark core, a purple plate in front of it and one behind, below the swinging box.
-    core = [(0.02, 1.2, -0.8, 1.5), (0.44, 1.45, -1.0, 1.7), (0.54, 1.5, -1.8, 1.7), (0.98, 1.15, -1.4, 1.2)]
+    core = [(0.02, 1.3, -0.8, 1.6), (0.44, 1.7, -1.0, 1.8), (0.54, 1.75, -1.8, 1.8), (0.98, 1.3, -1.4, 1.2)]
     keep.loft("Hardware", I, [[tuple(on(t, o, x)) for x, o in ((-w, a), (w, a), (w, b), (-w, b))] for t, w, a, b in core])
-    armor_plate(keep, [(0.07, 1.6, 1.2, 2.3), (0.24, 2.15, 1.4, 3.0), (0.62, 2.15, 1.4, 3.0), (0.93, 1.55, 0.9, 2.1)])
-    armor_plate(keep, [(0.5, 1.7, -1.5, -2.5), (0.64, 2.15, -1.5, -3.1), (0.93, 1.55, -1.1, -2.2)])
+    armor_plate(keep, FACE)
+    armor_plate(keep, CALF)
     for t in (0.45, 0.55, 0.64):
-        keep.turned("Hardware", on(t, 0.3, -1.9), on(t, 0.3, 1.9), [(0, 0.7), (0.1, 0.85), (0.9, 0.85), (1, 0.7)], 10)
+        keep.turned("Hardware", on(t, 0.3, -2.1), on(t, 0.3, 2.1), [(0, 0.8), (1, 0.8)] if low(keep) else [(0, 0.7), (0.1, 0.85), (0.9, 0.85), (1, 0.7)], 10)
     # A hatch on the front plate, and bolts on both.
-    keep.loft("Primary", I, [[tuple(on(t, o, x)) for x, t in ((-w, 0.4), (w, 0.4), (w, 0.62), (-w, 0.62))] for o, w in ((2.9, 1.25), (3.35, 1.0))])
-    for t in (0.42, 0.6):
+    keep.loft("Primary", I, [[tuple(on(t, o, x)) for x, t in ((-w, 0.38), (w, 0.38), (w, 0.62), (-w, 0.62))] for o, w in ((3.3, 1.5), (3.75, 1.2))])
+    for t in (0.41, 0.59):
         for s in (1, -1):
-            dome(studs, "Detail", on(t, 3.35, s * 0.65), FRONT, 0.28)
-    for t, o in ((0.12, 2.45), (0.2, 2.8), (0.66, 2.9), (0.9, 2.2), (0.56, -2.75), (0.66, -3.1), (0.9, -2.35)):
-        for s in (1, -1):
-            dome(studs, "Detail", on(t, o, s * 0.85), FRONT * (1 if o > 0 else -1), 0.3)
+            dome(studs, "Detail", on(t, 3.7, s * 0.8), FRONT, 0.3)
+    for rows, spots in ((FACE, (0.11, 0.19, 0.66, 0.93)), (CALF, (0.57, 0.66, 0.9))):
+        for t in spots:
+            out, wide = skin_at(rows, t)
+            for s in (1, -1):
+                dome(studs, "Detail", on(t, out - math.copysign(0.04, out), s * (wide - 1.05)), FRONT * math.copysign(1, out), 0.3)
     # Rope in two places only.
-    band_round(keep, 0.16, 0.33, 0.7, 2.75)
-    band_round(keep, 0.71, 0.86, 0.0, 3.3)
-    # A piston on each side, pinned to the core at both ends.
+    band_round(keep, 0.15, 0.32, 0.8, 2.85)
+    band_round(keep, 0.71, 0.86, 0.0, 3.6)
+    # A piston on each side, set wide of the plates and pinned to the core at both ends.
     for s in (1, -1):
-        top, low = on(0.07, 0.1, s * 3.25), on(0.94, 0.1, s * 3.25)
-        way = (low - top).normalized()
-        middle = top.lerp(low, 0.56)
-        keep.turned("Hardware", top, middle, [(0, 0.45), (0.04, 0.6), (0.94, 0.6), (1, 0.45)], 10)
-        keep.turned("Detail", middle - way * 0.2, low, [(0, 0.36), (1, 0.36)], 8)
+        top, low_ = on(0.07, 0.1, s * 3.35), on(0.94, 0.1, s * 3.35)
+        way = (low_ - top).normalized()
+        middle = top.lerp(low_, 0.56)
+        keep.turned("Hardware", top, middle, [(0, 0.45), (0.04, 0.62), (0.94, 0.62), (1, 0.45)], 10)
+        keep.turned("Detail", middle - way * 0.2, low_, [(0, 0.37), (1, 0.37)], 8)
         for t in (0.05, 0.3, 0.54, 0.95):
-            c = top.lerp(low, t)
-            keep.turned("Detail", c - way * 0.28, c + way * 0.28, [(0, 0.5), (0.2, 0.72), (0.8, 0.72), (1, 0.5)], 10)
+            c = top.lerp(low_, t)
+            keep.turned("Detail", c - way * 0.3, c + way * 0.3, [(0, 0.55), (0.2, 0.75), (0.8, 0.75), (1, 0.55)], 10)
         for t in (0.07, 0.94):
-            keep.turned("Hardware", on(t, 0.1, s * 0.8), on(t, 0.1, s * 3.75), [(0, 0.55), (0.9, 0.55), (1, 0.4)], 10)
+            keep.turned("Hardware", on(t, 0.1, s * 0.8), on(t, 0.1, s * 3.95), [(0, 0.6), (0.9, 0.6), (1, 0.45)], 10)
     # The arm that holds the chain, and the stolen strongbox swinging behind the shin.
     pipe(p, "Detail", [on(0.1, -1.2), HOOK + Y * -3.8 + Z * 1.0, HOOK + Y * -5.9 + Z * 0.2], 0.6, 10, 5)
     top = HOOK + Y * -5.9
     for i in range(4):
         c = top - Z * (0.55 + i * 0.95)
         u = X if i % 2 else Y
-        pipe(loot, "Detail", [c + u * 0.42 * math.cos(a) + Z * 0.68 * math.sin(a) for a in [TAU * k / 12 for k in range(13)]], 0.17, 6, 1)
+        hoop(loot, "Detail", c, u * 0.42, Z * 0.68, 0.2)
     chest(loot, Matrix.Translation(top + Z * -8.3), 3.0, 2.1, 3.0, 1.2)
     for s in (1, -1):
         pipe(loot, "Hardware", [top - Z * 4.1, top + X * s * 2.2 - Z * 5.9], 0.25, 6, 1)
@@ -416,15 +564,23 @@ def foot(p, keep, studs):
             i = int(q * (len(line) - 1))
             ahead = (line[i + 1] - line[i - 1]).normalized()
             r = thick(q)
-            keep.turned("Detail", line[i] - ahead * 0.28, line[i] + ahead * 0.28, [(0, r * 0.95), (0.2, r * 1.09), (0.8, r * 1.09), (1, r * 0.95)], 9)
-            for k in (1, -1):
+            ring = [(0, r * 0.95), (0.2, r * 1.09), (0.8, r * 1.09), (1, r * 0.95)]
+            if low(keep):
+                keep.exact("Detail", line[i] - ahead * 0.28, line[i] + ahead * 0.28, [(0, r * 1.1), (1, r * 1.1)], 8)
+            else:
+                keep.turned("Detail", line[i] - ahead * 0.28, line[i] + ahead * 0.28, ring, 9)
+            for k in () if low(keep) else (1, -1):
                 dome(studs, "Gold", line[i] + side * k * (r * 1.02) + ahead * 0.65, side * k, 0.28)
         eye_at = line[int(0.5 * (len(line) - 1))] + Z * (thick(0.5) + 0.55)
-        pipe(p, "Detail", [eye_at + way * math.cos(t) * 0.68 + Z * math.sin(t) * 0.68 for t in [TAU * k / 12 for k in range(13)]], 0.22, 6, 1)
+        hoop(p, "Detail", eye_at, way * 0.68, Z * 0.68, 0.22)
         coil(p, "Hardware", eye_at - Z * 0.95 - way * 0.4, eye_at - Z * 0.6 + way * 0.4, 0.42, 2, 0.2, 6, 10)
         tip = pts[-1]
         down = (pts[-1] - pts[-2]).normalized()
-        keep.turned("Detail", tip - down * 0.45, tip + down * 1.25, [(0, 0.95), (0.25, 1.22), (0.4, 0.85), (1, 0.05)], 9)
+        barb = [(0, 0.95), (0.25, 1.22), (0.4, 0.85), (1, 0.05)]
+        if low(keep):
+            keep.exact("Detail", tip - down * 0.45, tip + down * 1.25, [(0, 1.15), (0.25, 1.15), (1, 0.05)], 6)
+        else:
+            keep.turned("Detail", tip - down * 0.45, tip + down * 1.25, barb, 9)
         for k in (1, -1):
             root = tip + side * k * 0.7
             keep.turned("Detail", root, root + side * k * 0.7 - down * 1.15 + Z * 0.25, [(0, 0.5), (1, 0.04)], 6)
@@ -434,13 +590,16 @@ class Paint:
     """The same piece, with some colors swapped: each mesh of the game model then holds one color only."""
 
     def __init__(self, part, swap):
-        self.part, self.swap = part, swap
+        self.part, self.swap, self.low = part, swap, low(part)
 
     def _to(self, color):
         return self.swap.get(color, color)
 
     def turned(self, color, *rest):
         self.part.turned(self._to(color), *rest)
+
+    def exact(self, color, *rest):
+        self.part.exact(self._to(color), *rest)
 
     def loft(self, color, *rest):
         self.part.loft(self._to(color), *rest)
@@ -452,16 +611,20 @@ class Paint:
         self.part.bolt(place, x, y, z, r, self._to(channel))
 
 
-def build():
+def make(simple=False):
     b = Remake("WarlordReverseLeg", (12, 20, 50), PAINTS, MESHES)
     b.shine = dict(Primary=(0.55, 0.35), Secondary=(0.1, 0.7), Hardware=(0.2, 0.7), Detail=(0.85, 0.3), Gold=(0.9, 0.3))
-    nodes = {name: b.node(name, soft=0.08) for name in ("thigh", "shin", "foot")}
-    nodes["loot"] = b.node("loot", soft=0.08)
-    # The clean low shapes that the model on every mech keeps as they are, and the rivets that only show up close.
-    for name in ("keepthigh", "keepshin", "keepfoot"):
-        nodes[name] = b.node(name, soft=0)
-    for name in ("studs", "shinstuds", "footstuds"):
-        nodes[name] = b.node(name, soft=0, ornament=True)
+
+    def node(name, soft=0.0):
+        made = b.node(name, soft=0 if simple else soft)
+        if simple:
+            # Every face goes that nobody can see, also a big one.
+            made.keeps = 60
+        return Low(made) if simple else made
+
+    nodes = {name: node(name, 0.08) for name in ("thigh", "shin", "foot", "loot")}
+    # The frames, plates and hooks have edges of their own, and the rivets are small.
+    nodes.update({name: node(name) for name in ("keepthigh", "keepshin", "keepfoot", "studs", "shinstuds", "footstuds")})
     thigh(Paint(nodes["thigh"], {"Detail": "Gold", "Accent": "Gold"}), nodes["keepthigh"], nodes["studs"])
     shin(
         Paint(nodes["shin"], {"Gold": "Detail", "Accent": "Detail"}),
@@ -471,3 +634,19 @@ def build():
     )
     foot(Paint(nodes["foot"], {"Accent": "Gold"}), nodes["keepfoot"], nodes["footstuds"])
     return b
+
+
+def build():
+    return make()
+
+
+def light(objects):
+    """What every mech carries: the same leg drawn again with few triangles. The whole one is only for close up."""
+    looks = {o.name: (o.data.materials[0], o["channel"], o["material"]) for o in objects}
+    for o in objects:
+        bpy.data.objects.remove(o)
+    made, _ = make(simple=True).finish()
+    for o in made:
+        paint, o["channel"], o["material"] = looks[o.name]
+        o.data.materials.append(paint)
+    return made

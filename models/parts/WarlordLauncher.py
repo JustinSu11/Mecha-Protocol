@@ -5,6 +5,7 @@ banners on its poles come from the effect in the game, because they wave behind 
 
 import math
 import random
+from contextlib import contextmanager
 
 from mathutils import Matrix, Vector
 
@@ -14,7 +15,7 @@ from kit.shell import KEEL, shell
 
 GRADE = "Warlord"
 # How many triangles the model has that every mech carries. The whole one shows up close.
-PLAIN = 10000
+PLAIN = 10500
 # Red lacquer, rope, brass and cast iron.
 COLORS = ("#7a1a1c", "#c9b99a", "#b08a45", "#1c1d20", "#2a2422")
 GLOW = "#ff3b4e"
@@ -116,37 +117,50 @@ def chased(p, face):
             p.turned("Accent", at - out * 0.1, at + out * 0.17, [(0, 0.19), (1, 0.06)], 6)
 
 
+@contextmanager
+def kept(p):
+    """What is built inside the `with` block stays exactly as it is on the model that every mech carries: its faces are marked
+    `keep`, so that taking triangles away can't dent a ring or drop a bolt."""
+    before = {c: len(bm.faces) for c, bm in p.mesh.items()}
+    yield
+    for c, bm in p.mesh.items():
+        mark = bm.faces.layers.int.get("keep")
+        bm.faces.ensure_lookup_table()
+        for f in bm.faces[before.get(c, 0) :]:
+            f[mark] = 1
+
+
 def mount(p):
     """The flange on the left that the gun hangs from: a stepped rim, flat to the mech, with eight bolts sunk into it."""
     steps = [(0.13, 0.02), (0.13, 1.45), (0.07, 1.5), (0.07, 2.65), (0.0, 2.75), (0.0, 3.4), (0.14, 3.4), (0.2, 2.8), (0.6, 2.4), (1, 2.2)]
-    p.turned("Hardware", (-7, -5, 0), (-2, -5, 0), steps, 32)
+    p.turned("Hardware", (-7, -5, 0), (-2, -5, 0), steps, 24)
     for i in range(8):
         a = TAU * (i + 0.5) / 8
         at = Vector((-6.65, -5 + math.cos(a) * 2.08, math.sin(a) * 2.08))
         p.turned("Accent", at, at - Vector((0.32, 0, 0)), [(0, 0.46), (0.55, 0.46), (0.6, 0.32), (1, 0.26)], 6)
-    for r, tube_r in ((3.08, 0.12),):
-        x = -6.86 if r > 2 else -6.6
-        p.loop("Accent", [(x, -5 + math.cos(TAU * i / 32) * r, math.sin(TAU * i / 32) * r) for i in range(18)], tube_r, 4)
     p.turned("Accent", (-6.3, -5, 0), (-6.96, -5, 0), [(0, 0.8), (0.5, 0.75), (0.6, 0.5), (1, 0.3)], 8)
 
 
 def barrel(p):
     """Cast iron, thick at the chamber, with hoops on it, a brass mouth, and red lacquer that leaves the iron open in between."""
-    mount(p)
+    with kept(p):
+        mount(p)
+    # The big rings have the same sides as each other, so that none of them cuts into the next.
     outside = [(-2.8, 2.0), (-2.8, 4.7), (-2.3, 5.1), (-0.7, 5.1), (-0.3, 4.6), (1.0, 4.2), (6.5, 3.7), (8.0, 3.85), (9.6, 4.7), (11.2, 5.5)]
-    tube(p, "Hardware", [*outside, (12.4, 5.75), (12.4, 4.6), (10.6, 3.6), (8.8, 2.5), (7.4, 2.05)])
-    for y, r in ((0.6, 4.75), (3.2, 4.5), (5.8, 4.3)):
-        hoop(p, "Hardware", y, y + 1.0, 3.5, r, 0.2)
-        for i in range(16):
-            out, _ = across(TAU * i / 16)
-            p.turned("Accent", out * (r - 0.1) + Y * (y + 0.5), out * (r + 0.2) + Y * (y + 0.5), [(0, 0.27), (0.5, 0.24), (1, 0.08)], 8)
-    tube(p, "Accent", [(12.0, 4.5), (12.0, 5.75), (12.3, 6.1), (13.3, 6.1), (13.8, 5.75), (13.8, 4.95), (13.2, 4.6), (12.4, 4.45)], 56)
+    with kept(p):
+        tube(p, "Hardware", [*outside, (12.4, 5.75), (12.4, 4.6), (10.6, 3.6), (8.8, 2.5), (7.4, 2.05)], 32)
+        for y, r in ((0.6, 4.75), (3.2, 4.5), (5.8, 4.3)):
+            tube(p, "Hardware", [(y, 3.5), (y, r - 0.2), (y + 0.2, r), (y + 0.8, r), (y + 1.0, r - 0.2), (y + 1.0, 3.5)], 24)
+            for i in range(12):
+                out, _ = across(TAU * i / 12 + math.pi / 12)
+                p.turned("Accent", out * (r - 0.1) + Y * (y + 0.5), out * (r + 0.3) + Y * (y + 0.5), [(0, 0.4), (0.55, 0.34), (1, 0.12)], 6)
+        tube(p, "Accent", [(12.0, 4.5), (12.0, 5.75), (12.3, 6.1), (13.3, 6.1), (13.8, 5.75), (13.8, 4.95), (13.2, 4.6), (12.4, 4.45)], 32)
+        for y, r in ((9.0, 2.75), (10.7, 3.8)):
+            tube(p, "Accent", [(y, r), (y, r - 0.22), (y + 0.3, r - 0.05), (y + 0.3, r + 0.3)], 32)
+        bore = [(7.7, 2.3), *((8.15 - 0.1 * (2.3 - r), r) for r in (2.3, 1.8, 1.3, 0.6, 0.02))]
+        rings = [[(math.cos(TAU * i / 32) * r, y, math.sin(TAU * i / 32) * r) for i in range(32)] for y, r in bore]
+        p.loft("Glow", Matrix.Identity(4), rings)
     hoop(p, "Accent", -0.95, -0.4, 4.3, 5.35, 0.14)
-    for y, r in ((9.0, 2.75), (10.7, 3.8)):
-        tube(p, "Accent", [(y, r), (y, r - 0.22), (y + 0.3, r - 0.05), (y + 0.3, r + 0.3)])
-    bore = [(7.7, 2.3), *((8.15 - 0.1 * (2.3 - r), r) for r in (2.3, 2.05, 1.8, 1.55, 1.3, 1.0, 0.6, 0.02))]
-    rings = [[(math.cos(TAU * i / 40) * r, y, math.sin(TAU * i / 40) * r) for i in range(40)] for y, r in bore]
-    p.loft("Glow", Matrix.Identity(4), rings)
     for i in range(4):
         out, side = across(TAU * i / 4 + math.pi / 4)
         line = [out * r + Y * y for r, y in ((5.1, -1.6), (4.7, 2.5), (4.7, 7.0), (5.7, 11.4))]
@@ -157,9 +171,10 @@ def barrel(p):
             strap = [out * r + Y * (y + k * 0.25) for k in range(3)]
             shell(p, "Accent", strap, [(1.98, 0.92), (1.98, 0.92)], out, 0, 1, side, KEEL)
     # The rope the crew lifted it with.
-    for k in range(4):
-        y = 4.0 + 0.42 * k
-        tube(p, "Secondary", [(y, 4.05), (y, 4.4), (y + 0.12, 4.5), (y + 0.28, 4.5), (y + 0.4, 4.4), (y + 0.4, 4.05)], 40)
+    with kept(p):
+        for k in range(4):
+            y = 4.0 + 0.42 * k
+            tube(p, "Secondary", [(y, 4.05), (y + 0.06, 4.45), (y + 0.34, 4.45), (y + 0.4, 4.05)], 24)
 
 
 def cylinder(p):
@@ -176,16 +191,13 @@ def cylinder(p):
 
 def door(p):
     """The breech block, which opens: a round door with a ring of twelve bolts, a hinge, a locking lever and a cap."""
-    p.turned("Hardware", (0, -12.9, 0), (0, -13.4, 0), [(0, 2.45), (0.6, 2.45), (1, 2.25)], 32)
-
-    def circle(r, y):
-        return [(math.cos(TAU * i / 32) * r, y, math.sin(TAU * i / 32) * r) for i in range(28)]
-
-    p.loop("Accent", circle(2.3, -13.38), 0.16, 4)
-    for i in range(12):
-        a = TAU * (i + 0.5) / 12
-        at = Vector((math.cos(a) * 1.78, -13.3, math.sin(a) * 1.78))
-        p.turned("Accent", at, at - Y * 0.38, [(0, 0.3), (0.55, 0.3), (0.62, 0.2), (1, 0.16)], 6)
+    with kept(p):
+        p.turned("Hardware", (0, -12.9, 0), (0, -13.4, 0), [(0, 2.45), (0.6, 2.45), (1, 2.25)], 24)
+        p.loop("Accent", [(math.cos(TAU * i / 24) * 2.3, -13.38, math.sin(TAU * i / 24) * 2.3) for i in range(24)], 0.16, 4)
+        for i in range(12):
+            a = TAU * (i + 0.5) / 12
+            at = Vector((math.cos(a) * 1.78, -13.3, math.sin(a) * 1.78))
+            p.turned("Accent", at, at - Y * 0.38, [(0, 0.3), (0.6, 0.3), (1, 0.16)], 6)
     p.turned("Hardware", (0, -13.3, 0), (0, -13.72, 0), [(0, 1.05), (0.4, 1.0), (0.75, 0.75), (1, 0.3)], 20)
     p.turned("Accent", (0, -13.6, 0), (0, -13.86, 0), [(0, 0.45), (1, 0.3)], 6)
     # The hinge: three knuckles on a pin at one side, with two straps that reach onto the door.
@@ -217,8 +229,8 @@ def back(p):
                 for t in ((start + end) / 2,):
                     rivet(p, face, t, u, 0.22)
         tip = out * 6.2 - Y * 13.2
-        p.horn("Hardware", [out * 4.6 - Y * 9.6, tip], [0.34, 0.28], 8)
-        p.turned("Accent", tip - side * 1.7, tip + side * 1.7, [(0, 0.1), (0.06, 0.36), (0.12, 0.2), (0.88, 0.2), (0.94, 0.36), (1, 0.1)], 10)
+        p.horn("Hardware", [out * 4.6 - Y * 9.6, tip], [0.34, 0.28], 6)
+        p.turned("Accent", tip - side * 1.7, tip + side * 1.7, [(0, 0.1), (0.06, 0.36), (0.12, 0.2), (0.88, 0.2), (0.94, 0.36), (1, 0.1)], 6)
 
 
 def banner():
@@ -260,6 +272,8 @@ def build():
     p = Part("WarlordLauncher", (14, 28, 14), seed=6)
     p.bevel = 0.06
     p.raw = ("Accent", "Secondary")
+    for bm in p.mesh.values():
+        bm.faces.layers.int.new("keep")
     barrel(p)
     cylinder(p)
     back(p)

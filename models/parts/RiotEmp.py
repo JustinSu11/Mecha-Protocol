@@ -152,17 +152,19 @@ def build():
     for a in (0, 90, 180, 270):
         e, t = V3(math.cos(D(a)), math.sin(D(a)), 0), V3(-math.sin(D(a)), math.cos(D(a)), 0)
         for s in (-1.1, 1.1):
-            at = e * 4.0 + t * s
+            at = e * 3.55 + t * s
             spun(p, "Detail", at + V3(0, 0, -5.8), at + V3(0, 0, -4.1), [(0, 0.8), (0.85, 0.8), (1, 0.45)], 6)
-            spun(p, "Accent", at + V3(0, 0, -5.25), at + V3(0, 0, -4.8), [(0, 0.9), (1, 0.9)], 10)
-        front = e * 5.15 + V3(0, 0, -4.9)
-        pipe(p, "Hardware", [front + t * x + V3(0, 0, z) for x, z in ((-2.2, -0.9), (2.2, -0.9), (2.2, 0.9), (-2.2, 0.9), (-2.2, -0.9))], 0.24, 4, 1)
+            spun(p, "Accent", at + V3(0, 0, -5.25), at + V3(0, 0, -4.8), [(0, 0.9), (1, 0.9)], 8)
+        front = e * 4.65 + V3(0, 0, -4.9)
+        # straight square posts that stand on the foot, straight rails between them
+        for x in (-2.2, 2.2):
+            p.slab("Hardware", frame(front + t * x + V3(0, 0, -1.2), e, t), box(-0.19, -0.19, 0.19, 0.19), 2.3, 0.04)
+            p.slab("Hardware", frame(front + t * x - e * 1.1 + V3(0, 0, 0.9), t, Z), box(-0.15, -0.15, 0.15, 0.15), 0.95, 0.03)
+        for z in (-0.9, 0.9):
+            p.slab("Hardware", frame(front + t * 2.05 + V3(0, 0, z), e, Z), box(-0.17, -0.17, 0.17, 0.17), 4.1, 0.03)
         for x in (-1.32, -0.44, 0.44, 1.32):
             pipe(p, "Detail", [front + t * x + V3(0, 0, -0.9), front + t * x + V3(0, 0, 0.9)], 0.15, 4, 1)
-        pipe(p, "Detail", [front - t * 2.2 + e * 0.1, front + t * 2.2 + e * 0.1], 0.15, 4, 1)
-        for x in (-2.2, 2.2):
-            for z in (0.9,):
-                pipe(p, "Hardware", [front + t * x + V3(0, 0, z), front + t * x + V3(0, 0, z) - e * 1.0], 0.2, 6, 1)
+        pipe(p, "Detail", [front - t * 2.1 + e * 0.1, front + t * 2.1 + e * 0.1], 0.15, 4, 1)
 
     # ---- one thick yellow-clamped cable from the foot to each coil, front and back, past the lower rings on their outside
     for s in (-1, 1):
@@ -172,21 +174,23 @@ def build():
             def at(r, z, x=x):
                 return V3(x, s * math.sqrt(r * r - x * x), z)
 
-            r, z = outer - 1.0, zc - 1.45
+            r, z = outer - 0.45, zc - 1.5
             end = at(r, z)
-            way = [V3(x * 1.7, s * 5.5, -6.0)]
+            # the plug stands upright and whole on the dark foot, inside the warning edge
+            way = [V3(x * 1.7, s * 5.2, -5.6), V3(x * 1.7, s * 5.25, -4.95)]
             if n == 0:
-                way += [V3(x * 1.6, s * 6.2, -5.1)]
+                way += [V3(x * 1.6, s * 6.0, -4.6)]
             else:
                 way += [at(6.35, -3.9), at(6.35, -1.7)]
             if n == 2:
                 way += [at(5.4, 0.6), at(5.3, 1.9)]
             way += [end]
             pipe(p, "Hardware", way, 0.28, 6, 2)
-            spun(p, "Accent", way[0] - V3(0, 0, 0.3), way[0] + (way[1] - way[0]).normalized() * 0.7, [(0, 0.45), (1, 0.42)], 8)
-            e = V3(end.x, end.y, 0).normalized()
-            p.slab("Primary", frame(V3(end.x, end.y, z - 0.05), e, (-e.y, e.x, 0)), box(-0.5, -0.45, 0.6, 0.45, 0.2), 0.55, 0.1)
-            spun(p, "Accent", end - V3(0, 0, 0.45), end + V3(0, 0, 0.05), [(0, 0.45), (1, 0.45)], 8)
+            foot = V3(way[0].x, way[0].y, 0)
+            spun(p, "Accent", foot + V3(0, 0, -6.1), foot + V3(0, 0, -5.35), [(0, 0.45), (0.85, 0.45), (1, 0.36)], 8)
+            # the upper plug: all yellow and as big as the lower one, under a black flange on the winding
+            spun(p, "Accent", end - V3(0, 0, 0.3), end + V3(0, 0, 0.5), [(0, 0.38), (0.15, 0.5), (1, 0.5)], 8)
+            spun(p, "Primary", end + V3(0, 0, 0.45), end + V3(0, 0, 0.65), [(0, 0.6), (1, 0.6)], 8)
 
     chips(b.main, 7, 5, "Secondary", 0.5)
     return b

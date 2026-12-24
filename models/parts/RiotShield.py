@@ -22,11 +22,12 @@ def polar(r, a, z):
     return V3(math.cos(a) * r, math.sin(a) * r, z)
 
 
-def shell_(p, ch, a0, a1, profile, out, thick, n=4):
-    """A curved plate on the dish: from angle a0 to a1, `out` off the dish and `thick` thick (inwards)."""
+def shell_(p, ch, a0, a1, profile, out, thick, n=4, top=0.0):
+    """A curved plate on the dish: from angle a0 to a1, `out` off the dish and `thick` thick (inwards). The last edge is `top` radians shorter at each end."""
     rings = []
-    for r, z in profile:
-        angles = [a0 + (a1 - a0) * k / n for k in range(n + 1)]
+    for i, (r, z) in enumerate(profile):
+        cut = top if i == len(profile) - 1 else 0.0
+        angles = [a0 + cut + (a1 - a0 - 2 * cut) * k / n for k in range(n + 1)]
         rings.append([tuple(polar(r + out, a, z - out * 0.5)) for a in angles] + [tuple(polar(r + out - thick, a, z - out * 0.5 + thick * 0.5)) for a in angles[::-1]])
     p.loft(ch, UP, rings)
 
@@ -115,7 +116,8 @@ def build():
     # ---- eight petals
     for i in range(8):
         c = TAU * i / 8 + D(22.5)
-        shell_(p, "Secondary", c - D(20), c + D(20), DISH, 0, 0.5)
+        # the white ends inside the striped rim, a little narrower than it, so that no white tip shows in the gaps
+        shell_(p, "Secondary", c - D(20), c + D(20), DISH[:-1] + ((6.66, 3.15),), 0, 0.5, top=D(1.4))
         shell_(p, "Primary", c - D(14), c + D(14), ((4.9, 0.3), (5.85, 1.3), (6.25, 2.0)), 0.2, 0.25, 2)
         # warning edge on the lip
         for k in range(4):
@@ -175,10 +177,13 @@ def build():
             pipe(p, "Hardware", [(x, s * 2.2, -4.0), (x, s * 4.6, -4.4)], 0.34, 6, 1)
         for y in (-1.1, 1.1):  # a tank of 12 sides with a yellow strap and a valve
             full = [(0, 0.72), (0.06, 0.85), (0.86, 0.85), (1, 0.5)]
-            p.full("Detail", (s * 3.5, y, -5.85), (s * 3.5, y, -3.5), full, 12)
-            p.full("Accent", (s * 3.5, y, -5.0), (s * 3.5, y, -4.45), [(0, 0.86), (0.15, 0.97), (0.85, 0.97), (1, 0.86)], 12)
-            spun(p, "Hardware", (s * 3.5, y, -3.55), (s * 3.5, y, -3.05), [(0, 0.2), (1, 0.2)], 8)
-            spun(p, "Accent", (s * 3.5, y, -3.2), (s * 3.5, y, -2.95), [(0, 0.36), (0.5, 0.44), (1, 0.36)], 8)
-            pipe(p, "Hardware", [(s * 3.5, y, -3.35), (s * 3.0, y * 0.75, -3.05), (s * 2.1, y * 0.6, -3.0)], 0.22, 6, 1)
+            x = s * 3.6
+            p.full("Detail", (x, y, -5.85), (x, y, -3.75), full, 12)
+            p.full("Accent", (x, y, -5.1), (x, y, -4.55), [(0, 0.86), (0.15, 0.97), (0.85, 0.97), (1, 0.86)], 12)
+            # the valve: low and toward the bars, clear of the strut behind it
+            w = s * 3.75
+            p.full("Hardware", (w, y, -3.8), (w, y, -3.4), [(0, 0.16), (1, 0.16)], 6)
+            p.full("Accent", (w, y, -3.45), (w, y, -3.23), [(0, 0.3), (1, 0.3)], 10)
+            pipe(p, "Hardware", [(w, y, -3.65), (s * 3.0, y * 0.4, -3.6), (s * 2.1, y * 0.3, -3.55)], 0.2, 5, 1)
         cage_foot(p, s)
     return b
