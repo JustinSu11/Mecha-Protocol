@@ -56,8 +56,8 @@ export type FightButton = {
 	-- `state` what the match is doing. `head` is the match plate at the top, to stay below it, and `cards` where the
 	-- level row ends, where that stands under the strip.
 	update: (hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject, cards: number) -> (),
-	-- Asks to queue or to leave the queue. A "no" shows its reason under the plate.
-	ask: (join: boolean) -> (),
+	-- Asks to queue, to leave the queue or to go home, see FightQueue. A "no" shows its reason under the plate.
+	ask: (join: boolean | "home") -> (),
 }
 
 local shown, room, ends = false, 0, 0
@@ -169,7 +169,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 	Ui.plate(under, true)
 
 	local note, noteUntil, isAsking = "", 0, false
-	local function ask(join: boolean)
+	local function ask(join: boolean | "home")
 		if isAsking then
 			return
 		end

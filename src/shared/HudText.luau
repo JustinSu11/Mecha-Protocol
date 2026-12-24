@@ -70,6 +70,8 @@ export type State = {
 	isReady: boolean,
 	-- Why they didn't go up with the last match, although they are queued.
 	problem: string?,
+	-- Seconds until their match is made at the latest, while they are queued with the players of all servers.
+	searchLeft: number?,
 	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
 	-- Whether the hangar has a yard in place of airlocks.
@@ -157,7 +159,8 @@ export type Results = {
 	news: string,
 }
 
--- What stands where FIGHT AGAIN was. Without `clock` they aren't queued, and `problem` says why the last press failed.
+-- What stands where FIGHT AGAIN was. With an empty `title` they aren't queued, and `problem` says why the last press
+-- failed.
 export type Again = { problem: string?, clock: string?, title: string, sub: string }
 -- Also under the bar of a test drive.
 HudText.TEST_ENDS = "Your test drive ends when your match starts"
@@ -227,13 +230,25 @@ local function count(amount: number, one: string, many: string): string
 	return `{amount} {if amount == 1 then one else many}`
 end
 
+-- In the queue of all servers this server's clock and players say nothing.
+local TO_MATCH, FINDING, EVERYONE = "To the match", "Finding your match", "Players from all servers"
+
+-- The countdown to the match of all servers. Nothing once its time is up, when it may still take a moment.
+local function searchClock(left: number): string?
+	local seconds = math.ceil(left)
+	return if seconds > 0 then clock(seconds) else nil
+end
+
 local function lineUp(state: State): string
 	return `{count(state.players, "player", "players")} and {count(state.bots, "bot", "bots")}`
 end
 
 -- The first line of the break. It only has a clock while somebody waits for a match.
 local function nextMatch(state: State): string
-	if state.players == 0 then
+	if state.searchLeft then
+		local left = searchClock(state.searchLeft)
+		return if left then `{TO_MATCH} in {left}` else FINDING
+	elseif state.players == 0 then
 		return "No match starting yet"
 	end
 	-- Out of time and still here: the arena is looking for places for its lifts, which takes a few seconds.
@@ -317,6 +332,10 @@ export type Waiting = { clock: string?, title: string, detail: string? }
 
 -- Nothing while they aren't queued.
 function HudText.waiting(state: State): Waiting?
+	if state.isReady and state.searchLeft then
+		local left = searchClock(state.searchLeft)
+		return { clock = left, title = if left then TO_MATCH else FINDING, detail = EVERYONE }
+	end
 	local words = HudText.queued(state)
 	if not words then
 		return nil
@@ -334,7 +353,7 @@ function HudText.waiting(state: State): Waiting?
 	elseif state.timeLeft == 0 then
 		return { title = "Preparing the arena", detail = pilots }
 	end
-	return { clock = clock(state.timeLeft), title = "To the match", detail = pilots }
+	return { clock = clock(state.timeLeft), title = TO_MATCH, detail = pilots }
 end
 
 -- What FIGHT on the builder's bar shows: whether they are queued, and the clock while it counts down to the match.
@@ -807,12 +826,16 @@ function HudText.again(isQueued: boolean, problem: string?, waited: number, stat
 	if not isQueued then
 		return { problem = problem, clock = nil, title = "", sub = "" }
 	end
+	if state.searchLeft then
+		local left = searchClock(state.searchLeft)
+		return { problem = nil, clock = left, title = if left then TO_MATCH else FINDING, sub = EVERYONE }
+	end
 	-- Only the break has a clock that ends at the match.
 	if state.phase == "Break" and state.timeLeft > 0 then
 		return {
 			problem = nil,
 			clock = clock(state.timeLeft),
-			title = "To the match",
+			title = TO_MATCH,
 			sub = `{count(state.players, "pilot", "pilots")}, {count(state.bots, "bot", "bots")}`,
 		}
 	end
