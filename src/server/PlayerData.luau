@@ -13,6 +13,7 @@ local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
 local FirstBuild = require(ReplicatedStorage.Shared.FirstBuild)
+local FirstSteps = require(ReplicatedStorage.Shared.FirstSteps)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -356,6 +357,25 @@ local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("SeasonPass", save.season.passes > 0)
 end
 
+-- Gives the first steps the player has done since the last look. The alerts read the attribute, which has the IDs of all
+-- the steps done on this visit, so two at once both show.
+local function giveSteps(player: Player, save: SaveRecord.Save, beatTarget: boolean?)
+	local before = totals(save)
+	local new = FirstSteps.claim(save, beatTarget)
+	if #new == 0 then
+		return
+	end
+	local seen = player:GetAttribute("EarnedSteps")
+	local ids = if type(seen) == "string" then { seen } else {}
+	for _, step in new do
+		table.insert(ids, step.id)
+		Tracking.event(player, "FirstStep", 1, step.id)
+	end
+	report(player, save, before, "Onboarding", "First steps")
+	publish(player, save)
+	player:SetAttribute("EarnedSteps", table.concat(ids, " "))
+end
+
 -- Counts a finished fight toward crates. Returns the ones it gave.
 function PlayerData.finishFight(player: Player): { string }
 	local save = saves[player]
@@ -393,6 +413,7 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	local new = Achievements.claim(save)
 	report(player, save, before, "Gameplay", "Achievement")
 	publish(player, save)
+	giveSteps(player, save)
 	return new
 end
 
@@ -505,14 +526,17 @@ function PlayerData.finishFirstFight(player: Player, won: boolean)
 		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
 	end
+	giveSteps(player, save, won)
 end
 
--- Remembers that the player saved a mech, so the builder's tips for new players stay away from now on.
+-- Remembers that the player saved a mech, so the builder's tips for new players stay away from now on. Saving can also
+-- finish a first step.
 function PlayerData.markBuilt(player: Player)
 	local save = saves[player]
 	if save then
 		save.extras[FirstBuild.DONE] = 1
 		player:SetAttribute(FirstBuild.DONE, 1)
+		giveSteps(player, save)
 	end
 end
 
@@ -755,6 +779,7 @@ function PlayerData.give(player: Player, kind: AdminActions.GiveKind, id: string
 		Levels.claim(save)
 	end
 	publish(player, save)
+	giveSteps(player, save)
 	return true
 end
 
@@ -841,6 +866,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		Season.earn(save, xp, os.time() // BlackMarket.DAY)
 		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
+		giveSteps(player, save)
 	end
 end
 
@@ -897,6 +923,8 @@ function PlayerData.start()
 		end
 		Tracking.step(player, "Daily", "Played today", `Day {os.time() // Contracts.DAY}`)
 		publish(player, save)
+		-- Someone who played before there were first steps gets the ones they have done already.
+		giveSteps(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
 			release(store, player)

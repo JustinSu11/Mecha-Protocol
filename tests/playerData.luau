@@ -421,6 +421,65 @@ back = after.join(77)
 pass(5)
 assert(back:GetAttribute(FirstBuild.DONE) ~= nil, "The tips come back on the next visit")
 
+-- The first steps get paid on their own as a new player does them, once, and the alerts hear of every one of them.
+local stepsServer = newServer("Steps")
+player = stepsServer.join(78)
+pass(5)
+stepsServer.data.finishFirstFight(player, true)
+assert(player:GetAttribute("Scrap") == 300 and player:GetAttribute("StepTarget") == 1, "The target paid nothing")
+assert(player:GetAttribute("EarnedSteps") == "Target", "The target has no alert")
+stepsServer.data.recordFeats(player, {
+	power = 500,
+	damage = 100,
+	kills = { { targetPower = 500, means = "Shot" } },
+	won = false,
+})
+stepsServer.data.earn(player, 0, 200)
+assert(player:GetAttribute("EarnedSteps") == "Target Kill Match", `Alerts: {player:GetAttribute("EarnedSteps")}`)
+assert(player:GetAttribute("Scrap") == 1300, `{player:GetAttribute("Scrap")} Scrap instead of 1,300`)
+stepsServer.data.earn(player, 0, 50)
+assert(player:GetAttribute("Scrap") == 1300 and player:GetAttribute("EarnedSteps") == "Target Kill Match")
+stepsServer.leave(player)
+pass(20)
+back = after.join(78)
+pass(5)
+after.data.earn(back, 0, 0)
+assert(back:GetAttribute("Scrap") == 1300 and back:GetAttribute("StepKill") == 1, "The steps start over")
+assert(back:GetAttribute("EarnedSteps") == nil, "Old steps show again on the next visit")
+
+-- Someone who played before there were first steps gets what they did already on joining, once, and nothing after that.
+stored.player_79 = copy(stored.player_78)
+stored.player_79.lock = nil
+local older = stored.player_79.save
+older.xp, older.scrap, older.crates.Rustbox, older.feats = 5000, 0, 0, { Kills = 12 }
+for key in older.extras do
+	if string.match(key, "^Step") then
+		older.extras[key] = nil
+	end
+end
+player = stepsServer.join(79)
+pass(5)
+assert(
+	player:GetAttribute("EarnedSteps") == "Target Match Kill Level",
+	`On joining: {player:GetAttribute("EarnedSteps")}`
+)
+assert(player:GetAttribute("Scrap") == 1300, `An older player got {player:GetAttribute("Scrap")} Scrap, not 1,300`)
+assert(stepsServer.data.get(player).crates.Rustbox == 1, "An older player got no Rustbox")
+stepsServer.leave(player)
+pass(20)
+player = stepsServer.join(79)
+pass(5)
+assert(player:GetAttribute("Scrap") == 1300 and player:GetAttribute("EarnedSteps") == nil, "The steps paid again")
+stepsServer.leave(player)
+pass(20)
+-- XP from the admin panel finishes them too.
+player = stepsServer.join(80)
+pass(5)
+assert(stepsServer.data.give(player, "XP", "", 5000))
+assert(player:GetAttribute("StepLevel") == 1, "XP from an admin didn't finish the last step")
+stepsServer.leave(player)
+pass(20)
+
 -- The server keeps the Kingpin counter and the mark, and opens ten Wardens as one batch.
 server = newServer("Crates")
 player = server.join(30)
