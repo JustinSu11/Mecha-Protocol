@@ -117,9 +117,25 @@ return function()
 			end
 		end
 	end
+	-- The modeled pieces of the bays and the yard, once all of them are uploaded.
+	local missing = {}
+	for _, list in { require(Trial.bay_pieces), require(Trial.yard_pieces) } do
+		for name in list.pieces do
+			if not ids[name] then
+				table.insert(missing, name)
+			end
+		end
+	end
+	local hasLook = #missing == 0
+	table.insert(
+		said,
+		if hasLook then "the look is complete" else `without the look, {#missing} pieces aren't uploaded`
+	)
 	table.insert(
 		said,
 		require(Trial.giant_ring)(yard, {
+			dress = if hasLook then require(Trial.bay_look)(require(Trial.bay_pieces), ids) else nil,
+			dressYard = if hasLook then require(Trial.yard_look)(require(Trial.yard_pieces), ids) else nil,
 			bay = require(Trial.giant_bay),
 			yard = require(Trial.giant_yard),
 			dock = require(Trial.dock),

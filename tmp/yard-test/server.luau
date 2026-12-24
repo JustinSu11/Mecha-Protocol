@@ -6,6 +6,10 @@
 -- - Workspace.YardDock = the same names, or "starter": the player's mech, left in the dock with the player on foot beside it.
 -- - Workspace.YardLose = true: a bot wrecks the player's mech in the arena, and 4 seconds later the match ends.
 -- - Workspace.YardCrowd = true: twelve parked mechs all over the yard, as if other players were there.
+-- The speed test runs alone (speed_server.luau).
+if workspace:GetAttribute("YardSpeed") then
+	return
+end
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")

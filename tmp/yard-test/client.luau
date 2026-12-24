@@ -1,4 +1,8 @@
 -- Test only, never part of the game. The player's side of the yard's test (server.luau), and the views for the pictures.
+-- The speed test runs alone (speed_server.luau).
+if workspace:GetAttribute("YardSpeed") then
+	return
+end
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")

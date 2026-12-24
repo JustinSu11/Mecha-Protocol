@@ -70,8 +70,29 @@ add("ModuleScript", "builds", fs.readFile(HERE .. "builds.luau"), trial)
 add("ModuleScript", "setup", fs.readFile(HERE .. "setup.luau"), trial)
 add("Script", "YardTest", fs.readFile(HERE .. "server.luau"), map:GetService("ServerScriptService"))
 add("LocalScript", "YardTest", fs.readFile(HERE .. "client.luau"), at(map, { "StarterPlayer", "StarterPlayerScripts" }))
+add("Script", "YardSpeed", fs.readFile(HERE .. "speed_server.luau"), map:GetService("ServerScriptService"))
+add(
+	"LocalScript",
+	"YardSpeed",
+	fs.readFile(HERE .. "speed_client.luau"),
+	at(map, { "StarterPlayer", "StarterPlayerScripts" })
+)
 for _, name in
-	{ "giant_plan", "giant_ring", "giant_bay", "giant_yard", "giant_outside", "dock", "dock_meshes", "station" }
+	{
+		"giant_plan",
+		"giant_ring",
+		"giant_bay",
+		"giant_yard",
+		"giant_outside",
+		"dock",
+		"dock_meshes",
+		"station",
+		"look_kit",
+		"bay_look",
+		"bay_pieces",
+		"yard_look",
+		"yard_pieces",
+	}
 do
 	add("ModuleScript", name, fs.readFile("models/map/" .. name .. ".luau"), trial)
 end
