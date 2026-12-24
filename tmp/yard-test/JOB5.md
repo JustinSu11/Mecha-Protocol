@@ -1,6 +1,6 @@
 # Nine fixes from round four, fifth round
 
-About 20 minutes. Round four found nine problems. All are fixed in the code, none has been seen in Roblox.
+About 22 minutes. Round four found nine problems. All are fixed in the code, none has been seen in Roblox.
 
 **Rules.** The same as in JOB.md and JOB4.md: local copy only, never the shared place, no uploads, no frame rates, at least 14 GB of memory and 20 GB on drive C free, one window of your own, at most two Studio windows on the PC while one plays.
 
@@ -17,5 +17,6 @@ About 20 minutes. Round four found nine problems. All are fixed in the code, non
 5. **FIGHT in the builder.** `YardDock = "small"`, open the builder, place one block and don't save. A picture of the bar at the top: FIGHT stands left of TEST. Press FIGHT with the mouse. In the arena the mech must have the block. `YardEnd = true`. The same once more with another block and Enter in place of the mouse. Open the builder afterwards: both blocks are still there.
 6. **TRY IT on the starter mech.** `YardDock = "starter"`. In the shop, press TRY IT on a spider leg, then on a wheel, then on a railgun. None may be refused. A picture of the mech in the yard each time: is the new part on it, does it hang in the air, does the mech stand and drive? After each one the player must be back with their own mech.
 7. **The open lids.** `YardMech = "giant"`, wait for "the mech is out in the yard", `YardStart = true`. A picture as soon as the loading screen is gone, one a second later, one when the mech is up. The first one must show the arena and the open shaft, no rusty ceiling. Once up: one picture of the ground beside two other lifts, from about 1,000 studs away. No pale strips may lie there.
+8. **Small phone, only if two minutes are left.** Device emulator, a small phone held sideways (Galaxy A06 or iPhone SE). Three pictures: FIGHT below the builder's bar, the arena's warning while the mech stands outside the closing edge (it must stay clear of the crosshair), and the results (no number may lie under a button).
 
-Push the pictures as `.jpg` and all lines as `output.txt` to `tmp/yard-test/result-5` on the branch `tmp/yard-test-result`. Close your window. Answer with the FAIL and SLOW lines first, then for each of the seven points what you saw. No pull request.
+Push the pictures as `.jpg` and all lines as `output.txt` to `tmp/yard-test/result-5` on the branch `tmp/yard-test-result`. Close your window. Answer with the FAIL and SLOW lines first, then for each of the points what you saw. No pull request.
