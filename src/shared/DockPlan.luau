@@ -16,6 +16,13 @@ DockPlan.FRONT, DockPlan.BACK = -82, 82
 -- along. Closed, the halves meet in front of the mech's face. Open, they point to the airlock.
 DockPlan.HINGE_X, DockPlan.HINGE_Z = 73, -73
 DockPlan.BRIDGE = 64
+
+-- What holds the walkways up stands at least this far to each side of the middle, and this far behind it. The biggest mech
+-- can turn all the way around between them.
+DockPlan.POSTS, DockPlan.SPINE = 85, 82
+-- Pieces of a dock that start higher than this hang in the air. The rig, the desk and the feet of the posts are lower.
+local HANGS = 20
+
 -- How long the bridge takes to swing, in seconds.
 DockPlan.SWING = 2.5
 
@@ -37,6 +44,19 @@ function DockPlan.isUp(at: Vector3): boolean
 		and math.abs(at.X) < 127
 		and at.Z > DockPlan.FRONT - DockPlan.BRIDGE
 		and at.Z < DockPlan.BACK + 2
+end
+
+-- Whether a piece of a dock hangs where a mech turns around: a walkway with its railings and gates, or the bridge. `frame`
+-- is where the middle of the piece is. Mechs go through these pieces, because one with its corners between two walkways
+-- gets stuck. Pilots on foot stand on them.
+function DockPlan.isInTheWay(frame: CFrame, size: Vector3): boolean
+	local right, up, look = frame.RightVector, frame.UpVector, frame.LookVector
+	local function half(x: number, y: number, z: number): number
+		return (math.abs(x) * size.X + math.abs(y) * size.Y + math.abs(z) * size.Z) / 2
+	end
+	return frame.Position.Y - half(right.Y, up.Y, look.Y) > HANGS
+		and math.abs(frame.Position.X) - half(right.X, up.X, look.X) < DockPlan.POSTS
+		and frame.Position.Z - half(right.Z, up.Z, look.Z) < DockPlan.SPINE
 end
 
 -- Whether a mech at `at` could be on its way out of the dock, or back in.

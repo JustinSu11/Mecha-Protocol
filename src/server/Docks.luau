@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Collisions = require(script.Parent.Collisions)
 local Funnels = require(script.Parent.Funnels)
@@ -340,6 +341,11 @@ local function readDock(model: Instance): Dock
 	assert(rig and rig:IsA("BasePart"), `Missing Rig in {model.Name}`)
 	assert(spot and spot:IsA("BasePart"), `Missing MechSpot in {model.Name}`)
 	assert(buildHere, `Missing BuilderControls.BuildHere in {model.Name}`)
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") and DockPlan.isInTheWay(spot.CFrame:ToObjectSpace(item.CFrame), item.Size) then
+			item.CollisionGroup = MechAssembly.WALKWAYS
+		end
+	end
 	return { rig = rig, spot = spot, controls = buildHere }
 end
 
