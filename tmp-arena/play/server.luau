@@ -479,8 +479,9 @@ local function scene(name)
 		end
 	end
 	for index, one in plan.mechs do
-		local build = BotBuilds.painted(BotBuilds.list[usual], BotBuilds.COATS[(index - 1) % #BotBuilds.COATS + 1])
-		local mech = MechAssembly.create(build, standing(place, one))
+		local build = BotBuilds.painted(BotBuilds.list[usual], BotBuilds.COATS[(index + 2) % #BotBuilds.COATS + 1])
+		-- The foot models end about 2 studs over the lowest point of a leg, so without this the mech floats in a picture.
+		local mech = MechAssembly.create(build, standing(place, one) - V(0, 2, 0))
 		mech.Name = "SceneMech" .. index
 		mech:SetAttribute("Squad", 9000 + index)
 		mech.PrimaryPart.Anchored = true
