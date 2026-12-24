@@ -592,11 +592,12 @@ local function load(mine: number, each: number)
 			end
 			print(
 				string.format(
-					"VFX LOAD round %d, %s effects: %.1f FPS, slowest 1%% %.1f FPS, %.2f ms a picture to start them",
+					"VFX LOAD round %d, %s effects: %.2f ms a picture (%.1f FPS), slowest 1%% %.1f ms, %.2f ms of it to start effects",
 					round,
 					now.name,
+					total * 1000 / #seconds,
 					#seconds / total,
-					1 / seconds[math.ceil(#seconds * 0.99)],
+					seconds[math.ceil(#seconds * 0.99)] * 1000,
 					spent * 1000 / #seconds
 				)
 			)
