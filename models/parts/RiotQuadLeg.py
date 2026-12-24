@@ -294,16 +294,23 @@ def spear(q):
     n = A.len
     ankle(q)
     # the dark blade, broad in the side view too
-    side(q, "Hardware", A, [(0.0, -2.0), (2.6, -2.1), (n, -0.1), (4.6, 1.2), (0.0, 1.2)], -1.1, 1.1, 0.25)
-    way = (A(n, -0.1) - A(2.6, -2.1)).normalized()
-    plate = Axis(A(1.0, -2.05), A(1.0, -2.05) + way * 3.0)
+    q.loft("Hardware", I4, [[A(t, h, y) for h, y in ((lo, -w * 0.75), (lo, w * 0.75), (lo + 0.1, w), (hi - 0.1, w), (hi, w * 0.75), (hi, -w * 0.75), (hi - 0.1, -w), (lo + 0.1, -w))]
+                             for t, lo, hi, w in ((0.0, -2.0, 1.2, 1.1), (2.6, -2.1, 1.2, 1.1), (4.6, -1.45, 1.2, 1.05), (n, -0.22, 0.0, 0.1))])
+    plate = Axis(A(2.6, -2.1), A(4.6, -1.45))  # the plate behind, lying on the underside of the blade
     if plate.n.dot(A.n) > 0:
         plate.n = -plate.n
-    flat(q, "Secondary", plate, oct_(0.4, 2.9, 0.8, 0.6, 0.25), -0.1, 0.45, 0.12)
-    # the white leaf on the outer face, its black rim under it, and a raised ridge
-    flat(q, "Primary", A, [(-0.6, -2.4), (2.6, -4.1), (5.4, -2.7), (n - 0.1, -0.2), (n - 0.1, 0.2), (5.4, 2.7), (2.6, 4.1), (-0.6, 2.4)], 1.0, 1.9, 0.3)
-    flat(q, "Secondary", A, [(0.0, -1.9), (2.7, -3.3), (5.0, -2.2), (7.2, -0.35), (7.2, 0.35), (5.0, 2.2), (2.7, 3.3), (0.0, 1.9)], 1.75, 2.35, 0.22)
-    flat(q, "Primary", A, [(3.2, -0.55), (5.6, -0.3), (6.6, 0), (5.6, 0.3), (3.2, 0.55)], 2.25, 2.7, 0.14)
+    flat(q, "Secondary", plate, oct_(0.05, 2.5, 0.9, 0.65, 0.25), -0.05, 0.4, 0.12)
+    for t in (0.7, 1.8):
+        hexb(q, plate(t, 0.4), plate.n, 0.34)
+    # the white leaf on the outer face, its black rim under it, and a raised ridge: it lies on the blade and ends well
+    # above the point, so that only the spike reaches the ground
+    flat(q, "Primary", A, [(-0.6, -2.4), (2.4, -4.1), (4.4, -2.6), (5.9, -0.3), (5.9, 0.3), (4.4, 2.6), (2.4, 4.1), (-0.6, 2.4)], 0.85, 1.9, 0.3)
+    flat(q, "Secondary", A, [(0.0, -1.9), (2.4, -3.3), (4.0, -2.1), (5.2, -0.35), (5.2, 0.35), (4.0, 2.1), (2.4, 3.3), (0.0, 1.9)], 1.75, 2.35, 0.22)
+    flat(q, "Primary", A, [(3.0, -0.55), (4.2, -0.3), (4.8, 0), (4.2, 0.3), (3.0, 0.55)], 2.25, 2.7, 0.14)
+    for s in (-1, 1):  # behind the leaf, on both wings: a rib with two bolts
+        flat(q, "Detail", A, [(0.4, s * 2.1), (3.4, s * 2.1), (3.4, s * 2.6), (2.4, s * 3.4), (0.4, s * 2.6)], 0.95, 0.45, 0.12)
+        for t in (1.0, 2.4):
+            hexb(q, A(t, 0.45, s * 2.4), -A.n, 0.34)
     stripe_out(q, A, 2.0, 2.37, 4.4, 0.9, 4)
     for s in (-1, 1):
         for t, y in ((0.8, 1.5), (3.6, 2.0)):

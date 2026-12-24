@@ -255,7 +255,6 @@ def foot(q):
     ankle_drum(q)
     A = POINT
     lathe(q, "Hardware", A(0.6), A(5.2), [(0, 1.7), (1, 1.4)], 8)
-    vband(q, A(2.6), A.d, 1.78, 0.8, SIDE, 10)
     lathe(q, "Secondary", A(3.7), A(4.8), [(0, 1.75), (0.5, 1.95), (1, 1.6)], 14)
     steel_point(q, A, 4.9, 1.4, A.long - 0.1)
     solid(q, "Primary", [[A(u, n, y) for y, n in ((-w, 1.3), (-w, 1.9), (-w + 0.4, 2.3), (w - 0.4, 2.3), (w, 1.9), (w, 1.3))] for u, w in ((0.6, 1.9), (3.0, 1.9), (5.6, 0.8))])
@@ -263,7 +262,7 @@ def foot(q):
         solid(q, "Secondary", [[A(u, n, y + d) for u, n in ((0.8, 2.22), (0.8, 2.5), (4.2, 2.5), (4.2, 2.22))] for d in (-0.26, 0.26)])
     for s in (1, -1):
         rod(q, "Accent", A(0.4, -0.7, s * 1.9), A(4.3, -1.0, s * 1.4), 0.45, 8)
-        collar(q, A(2.3, -0.85, s * 1.65), A.d, 0.75, 0.8, "Hardware", 8)
+        collar(q, A(2.9, -0.9, s * 1.55), A.d, 0.64, 0.6, "Accent", 8)
 
 
 def build():

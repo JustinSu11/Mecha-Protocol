@@ -10,7 +10,7 @@ from functools import partial
 
 from kit.tier_street import *  # noqa: F403
 from parts.StreetQuadLeg import (
-    KNEE, MESHES, PAINTS, PLAIN, POINT, SIDE, THIGH, TAU, V, ankle_drum, anline, bolt, coilover, collar, cuff, drilled, hole,
+    CUFF, DOWN, KNEE, MESHES, PAINTS, PLAIN, POINT, SIDE, THIGH, TAU, V, ankle_drum, anline, bolt, coilover, collar, cuff, drilled, hole,
     inner_ram, knee_drum, knee_stub, lathe, louvres, make, plate, rod, solid, steel_point, strip, stripes, thigh_base, vband,
 )  # fmt: skip
 from parts.StreetQuadLeg2 import SHIN
@@ -133,7 +133,7 @@ def shin(q):
             solid(q, "Hardware", [[A(s_ + d, n + e, s * y) for d, e in ((-0.6, -0.6), (-0.6, 0.6), (0.6, 0.6), (0.6, -0.6))] for y in (y0, y1)])
 
     # The ankle end: a white sleeve under the last step, and the collar.
-    lathe(q, "Secondary", A(23.2, 1.0), A(24.6, 0.6), [(0, 3.3), (1, 3.3)], 12)
+    lathe(q, "Secondary", CUFF - DOWN * 1.3, CUFF, [(0, 3.1), (1, 3.1)], 14)  # on the collar's own line, inside it
     cuff(q, 3.5, 2.3)
     inner_ram(q)
     s0, w, lo, hi = STEPS[3]
@@ -187,12 +187,19 @@ def thigh(q):
     for u in (2.9, 13.7):
         for k in range(5):
             a = TAU * k / 5 + 0.5
+            if u < 5 and abs(math.sin(a)) > 0.8:  # the flanks near the hip belong to the stripes
+                continue
             out = A.n * math.cos(a) + SIDE * math.sin(a)
             bolt(q, at(u) + out * (pod(u) - 0.04), out, 0.32)
     for s in (1, -1):
         g = face(at(9.7) + SIDE * s * 3.35, A.d, A.n, SIDE * s)
         louvres(q, g, 2.8, 2.8, 2, "Primary")
-        strip(q, "Secondary", face(at(3.6) + SIDE * s * 2.85, A.d, A.n, SIDE * s), 0, 0, 2.8, 0.55, 0.0, 0.2)
+        for mid_ in (-15, 15):  # a full pair of stripes bent along the round end
+            rings = []
+            for u in (2.3, 3.2, 4.1, 4.9):
+                ways = [A.n * math.cos(a) + SIDE * s * math.sin(a) for a in (math.radians(90 + mid_ - 6.5), math.radians(90 + mid_ + 6.5))]
+                rings.append([at(u) + w * (pod(u) + 0.2) for w in ways] + [at(u) + w * (pod(u) - 0.3) for w in reversed(ways)])
+            solid(q, "Secondary", rings)
         anline(q, [A(0.4, -1.3, s * 1.9), A(3.6, -2.2, s * 2.5), A(9.0, -2.1, s * 2.8), A(13.8, -0.6, s * 2.4)], 0.28)
     knee_stub(q)
 
@@ -201,10 +208,13 @@ def foot(q):
     """Two prongs side by side, pinned across, each with its own cobalt blade."""
     ankle_drum(q, 2.8)
     A = POINT
-    lathe(q, "Hardware", A(0.6), A(2.8), [(0, 1.8), (1, 1.5)], 8)
-    rod(q, "Accent", A(2.6, 0, -2.6), A(2.6, 0, 2.6), 0.65, 8)
+    lathe(q, "Hardware", A(0.6), A(2.0), [(0, 1.0), (1, 1.0)], 8)
+    rod(q, "Accent", A(2.6, 0, -2.3), A(2.6, 0, 2.3), 0.65, 8)
+    # The yoke: a wide black block that holds both shafts, with a grey cover plate on its back.
+    solid(q, "Hardware", [[A(u, n, y) for y, n in ((-w, -0.7), (-w, 0.7), (-w + 0.3, 1.0), (w - 0.3, 1.0), (w, 0.7), (w, -0.7), (w - 0.3, -1.05), (-w + 0.3, -1.05))] for u, w in ((1.2, 2.2), (2.0, 2.2), (4.4, 1.94))])
+    solid(q, "Detail", [[A(u, n, y) for y, n in ((-w, -1.0), (-w, -1.25), (w, -1.25), (w, -1.0))] for u, w in ((1.7, 1.4), (4.0, 1.15))])
     for s in (1, -1):
-        rod(q, "Hardware", A(2.6, 0, s * 2.5), A(2.6, 0, s * 2.85), 0.65, 8)
+        rod(q, "Hardware", A(2.6, 0.45, s * 2.3), A(2.6, 0.45, s * 2.72), 0.34, 8)
         line = lambda u: A(u, 0.0, s * (1.45 - 0.11 * max(u - 2.0, 0)))
         rod(q, "Detail", line(1.4), line(5.0), 0.9, 8)
         collar(q, line(4.6), A.d, 1.1, 0.7, "Accent", 8)
@@ -212,7 +222,6 @@ def foot(q):
         lathe(q, "Accent", line(5.65), line(A.long - 0.1), [(0, 0.72), (0.4, 0.55), (1, 0.06)], 8)
         solid(q, "Primary", [[A(u, n, s * (y - 0.11 * max(u - 2.0, 0))) for u, n in ((0.4, 0.5), (1.0, 2.3), (4.4, 1.7), (5.8, 0.5), (3.2, -0.6))] for y in (2.0, 2.6)])
         solid(q, "Secondary", [[A(u, n, s * (y - 0.11 * max(u - 2.0, 0))) for u, n in ((1.4, 1.2), (1.4, 1.85), (4.2, 1.45), (4.2, 0.9))] for y in (2.55, 2.8)])
-        bolt(q, A(3.4, 0.1, s * 2.45), SIDE * s, 0.34)
 
 
 def build():

@@ -51,6 +51,7 @@ def board(q, t0, t1, w, h, i):
             th = 0.9 if ch == rim else 0.6
             sec = [(w * y0, h0), (w * y1, h1), (w * y1, h1 - th), (w * y0, h0 - th)]
             q.loft(ch, I4, [[R(t, hh, s * y) for y, hh in sec] for t in (a, b)])
+        dress_wing(q, s, t0, t1, w, h, i)
         for t in (t0 + 1.0, t1 - 1.0):
             hexb(q, R(t, h + 0.25, s * w * 0.56), R.n, 0.36)
         # clamp to the rail and a bolt under it
@@ -67,6 +68,29 @@ def board(q, t0, t1, w, h, i):
             hexb(q, R((t0 + t1) / 2, h - 2.55, s * (w * 0.35 + 1.6)), -R.n, 0.42)
     # behind: a cross stiffener
     cyl(q, "Detail", R((t0 + t1) / 2, h - 2.4, -w * 0.66), R((t0 + t1) / 2, h - 2.4, w * 0.66), 0.45, 6)
+
+
+def dress_wing(q, s, t0, t1, w, h, i):
+    """What keeps a bent wing from being a blank slab: a slit or a warning edge along its middle and two bolts."""
+    lean = Vector((0.0, 0.65, 0.23 * w)).normalized()  # (-, out to the side, out of the face)
+
+    def on(t, f, lift=0.0):
+        return R(t, h - 0.3 - 0.65 * f + lift * lean.z, s * (w * (0.68 + 0.23 * f) + lift * lean.y))
+
+    def patch(ch, a, b, shift=0.0, f0=0.28, f1=0.66, lift=0.17):
+        q.loft(ch, I4, [[on(t, f, up) for t, f in ((a, f0), (b, f0), (b + shift, f1), (a + shift, f1))] for up in (-0.08, lift)])
+
+    a, b = t0 + 2.0, t1 - 2.0
+    if i == 2:
+        n = 5
+        step = (b - a) / n
+        for k in range(n):
+            patch("Accent" if k % 2 == 0 else "Primary", a + step * k, a + step * (k + 1), 0.3, 0.2, 0.72)
+    else:
+        patch("Detail" if i == 1 else "Primary", a, b)
+    out = R.n * lean.z + Vector((0, s * lean.y, 0))
+    for t in (t0 + 1.35, t1 - 1.35):
+        hexb(q, on(t, 0.47), out, 0.34)
 
 
 def shin(q):
@@ -109,6 +133,11 @@ def shin(q):
             hexb(q, R(t, 1.5, s * 0.8), R.n, 0.34, "Accent")
     # the works and two rams on the inside of the bend
     keel(q, R, 8.0, 26.6, -3.9, -0.6, 1.3, 2)
+    # the dark core runs on down to the cuff in one taper
+    side(q, "Hardware", R, [(23.6, -3.75), (25.2, -3.7), (29.8, -2.5), (29.8, -0.6), (23.6, -0.6)], -1.15, 1.15, 0.25)
+    for s in (-1, 1):
+        side(q, "Secondary", R, [(25.4, -3.0), (28.6, -2.25), (28.6, -1.1), (25.4, -1.1)], s * 1.0, s * 1.6, 0.14)
+        hexb(q, R(26.6, -1.9, s * 1.6), (0, s, 0), 0.34)
     for s in (-1, 1):
         ram(q, KNEE + V(-0.3, s * 2.1, -3.2), R(23.4, -3.0, s * 2.1), 0.66)
         cyl(q, "Hardware", R(23.4, -3.0, s * 0.8), R(23.4, -3.0, s * 2.7), 0.8, 8)
@@ -122,7 +151,7 @@ def foot(q):
     """A pile driver: a stepped collar over one long plain spike."""
     A = Axis(ANKLE, TIP)
     n = A.len
-    ankle(q)
+    ankle(q, 2.95)  # wider than the cheeks under it, so that they never cut its caps
     spun(q, "Hardware", A(0.4), A(2.4), [(0, 1.5), (1, 1.6)], 10)
     spun(q, "Secondary", A(1.9), A(3.5), [(0, 2.0), (0.2, 2.4), (0.8, 2.4), (1, 2.0)], 14)
     spun(q, "Primary", A(3.4), A(4.1), [(0, 1.7), (1, 1.7)], 14)

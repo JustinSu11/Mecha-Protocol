@@ -462,16 +462,17 @@ def foot(q):
     A = POINT
     lathe(q, "Hardware", A(0.6), A(4.6), [(0, 1.8), (1, 1.35)], 8)
     steel_point(q, A, 4.2, 1.45, A.long - 0.1)
-    vband(q, A(4.2), A.d, 1.65, 0.8, SIDE, 12)
+    lathe(q, "Accent", A(3.9), A(4.7), [(0, 1.5), (0.25, 1.82), (0.75, 1.82), (1, 1.5)], 12)  # a whole ring below the plate
+    lathe(q, "Hardware", A(4.22), A(4.38), [(0, 1.86), (1, 1.86)], 12)
     for s in (1, -1):  # two cobalt blades on the sides of the point, each with a white line
         ring_ = ((0.0, 1.0), (1.0, 2.3), (4.4, 1.6), (6.0, 0.2), (2.4, -1.7), (0.4, -1.3))
         solid(q, "Primary", [[A(u, n, s * y) for u, n in ring_] for y in (1.75, 2.45)])
         solid(q, "Secondary", [[A(u, n, s * y) for u, n in ((1.4, 0.55), (1.4, 1.15), (4.2, 0.65), (4.2, 0.15))] for y in (2.4, 2.62)])
         for u, n in ((1.2, -0.7), (2.8, -0.7)):
             bolt(q, A(u, n, s * 2.45), SIDE * s, 0.34)
-    solid(q, "Primary", [[A(u, n, y) for u, n in ((1.2, 1.5), (1.4, 2.3), (4.0, 1.9), (5.6, 1.0), (4.0, 1.0))] for y in (-0.9, 0.9)])
+    solid(q, "Primary", [[A(u, n, y) for u, n in ((1.2, 1.5), (1.4, 2.3), (3.2, 2.15), (3.65, 1.7), (3.5, 1.0))] for y in (-0.9, 0.9)])
     for y in (-0.42, 0.42):
-        solid(q, "Secondary", [[A(u, n, y + dy) for u, n in ((1.45, 2.22), (1.45, 2.45), (3.95, 2.1), (3.95, 1.85))] for dy in (-0.22, 0.22)])
+        solid(q, "Secondary", [[A(u, n, y + dy) for u, n in ((1.45, 2.22), (1.45, 2.45), (3.2, 2.32), (3.2, 2.07))] for dy in (-0.22, 0.22)])
 
 
 def make(name, build_thigh, build_shin, build_foot):

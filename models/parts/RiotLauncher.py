@@ -274,9 +274,26 @@ def build():
         for y, z in ((-9.35, -2.6), (-4.3, -2.6), (-8.4, -6.3), (-3.3, -6.3)):
             bolt(p, (s * 1.95, y, z), (s, 0, 0), 0.34)
     base = frame((-2.0, 0, 0), (0, 1, 0), (0, 0, 1))
-    p.slab("Primary", base, [(-9.0, -7.0), (-1.3, -7.0), (-1.5, -6.5), (-9.0, -6.5)], 4.0, 0.14)
+    p.slab("Primary", base, [(-9.0, -6.75), (-1.3, -6.75), (-1.5, -6.45), (-9.0, -6.45)], 4.0, 0.1)
     for s in (1, -1):
         warn(p, FR((s * 2.06, -5.2, -6.63), (s, 0, 0)), 6.6, 0.55, 0.05, 6)
+
+    # under the floor: a raised hinged hatch between two cross ribs, corner bolts, a warning edge at the front
+    under = FR((0, -5.55, -6.75), (0, 0, -1))  # u forward, v sideways
+    p.slab("Secondary", under, box(-1.9, -1.45, 1.9, 1.45, 0.4), 0.1, 0.04)
+    for v in (-0.55, 0.05, 0.65):
+        bar(p, "Primary", under, -0.6, v - 0.16, 0.6, v + 0.16, 0.0, 0.25)
+    for u in (-0.95, 0.95):
+        hinge(p, under, u, 1.6, 1.2, 0.17, 0.08)
+        bar(p, "Detail", under, u - 0.3, -1.35, u + 0.3, -0.95, 0.1, 0.25)
+    for u in (-2.35, 2.35):
+        bar(p, "Hardware", under, u - 0.28, -1.95, u + 0.28, 1.95, -0.1, 0.25)
+        for v in (-1.45, 1.45):
+            bolt(p, under @ V((u, v, 0.05)), (0, 0, -1), 0.3)
+    for u in (-3.05,):
+        for v in (-1.45, 1.45):
+            bolt(p, under @ V((u, v, 0)), (0, 0, -1), 0.32)
+    warn(p, FR((0, -2.1, -6.75), (0, 0, -1), (1, 0, 0)), 3.6, 0.85, -0.06, 4)
 
     # ---- the sight: a boxed optic on two posts, with a lens and a guard bar
     for y in (-8.4, -5.0):

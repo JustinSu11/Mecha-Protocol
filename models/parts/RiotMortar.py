@@ -241,7 +241,8 @@ def checkpoint_tube(q):
         fbolts(q, f, [(-0.85, -0.7), (0.85, -0.7), (-0.85, 0.7), (0.85, 0.7)], 0.45, 0.24)
     # lugs for the rams
     for s in (-1, 1):
-        rod(q, "Primary", (s * 3.6, -4.3, 3.0), (s * 5.2, -4.0, 3.0), 0.75, 8)
+        # a boss wider than the ram's eye, which starts outside the band: no two faces share a plane
+        rod(q, "Primary", (s * 3.4, -4.0, 3.0), (s * 4.95, -4.0, 3.0), 1.02, 10)
 
 
 def cheek(q, s):
@@ -263,6 +264,19 @@ def cheek(q, s):
     for i in range(5):
         t = TAU * i / 5 + 0.3
         hexb(q, at + V(s * 7.35, math.cos(t) * 1.27, math.sin(t) * 1.27), (s, 0, 0), 0.28)
+
+
+def ramfoot(q, s):
+    """A thick lug that carries the foot out under a ram's lower bracket, with two bolts."""
+    pts = [(2.9, -5.4), (4.3, -8.4), (7.5, -8.4), (7.5, -5.9), (5.2, -4.3)]
+    pts = [(s * x, y) for x, y in pts]
+    if s < 0:
+        pts.reverse()
+    top = inset(pts, 0.25)
+    q.loft("Primary", I4, [[V(x, y, -10.0) for x, y in pts], [V(x, y, -8.65) for x, y in pts], [V(p.x, p.y, -8.4) for p in top]])
+    stripe(q, fr((s * 7.5, -7.15, -9.35), (0, 0, 1), (s, 0, 0)), 0, 0, 2.3, 0.8, 2)
+    for y in (-6.5, -7.8):
+        hexb(q, (s * 7.0, y, -8.4), (0, 0, 1), 0.36)
 
 
 def shield_front(q):
@@ -340,9 +354,10 @@ def build():
         checkpoint_tube(q)
     for s in (-1, 1):
         cheek(q, s)
-        a, c = V(s * 5.7, -7.1, -7.9), T(s * 5.6, -4.0, 3.0)
+        a, c = V(s * 5.7, -7.1, -7.9), T(s * 5.82, -4.0, 3.0)
         ram(q, a, c, 0.78)
         side(q, "Primary", [(-8.0, -8.7), (-6.2, -8.7), (-6.7, -7.5), (-7.5, -7.5)], s * 4.9, s * 6.5)
+        ramfoot(q, s)
     shield_front(q)
     rear(q)
     return b

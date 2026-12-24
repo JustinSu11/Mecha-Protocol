@@ -175,18 +175,22 @@ class Rig:
             pts = [a + off - u * w / 2, b + off - u * w / 2, b + off + u * w / 2, a + off + u * w / 2]
             self.p.loft("Ivory", f, [[(p.x, p.y, z - 0.08) for p in pts], [(p.x, p.y, z + 0.17) for p in pts]])
 
-    def shell(self, a, b, r, body="Ivory", nose="Primary"):
-        """A finned mortar bomb from its tail a to its nose b."""
+    def shell(self, a, b, r, body="Ivory", nose="Primary", clean=False):
+        """A finned mortar bomb from its tail a to its nose b. `clean`: one grey tail, and the body ends in a flat ring."""
         a, b = Vector(a), Vector(b)
-        # the body ends in a clean flat ring, wider than the tail that goes into it, and the fins stop below it
-        self.rod("Detail", a, a.lerp(b, 0.34), [(0, r * 0.62), (0.2, r * 0.5), (1, r * 0.52)], 8)
-        self.rod(body, a.lerp(b, 0.3), a.lerp(b, 0.7), [(0, r * 0.66), (0.35, r), (1, r)], 10)
+        tail = "Gold" if clean else "Detail"
+        self.rod(tail, a, a.lerp(b, 0.34), [(0, r * 0.62), (0.2, r * 0.5), (1, r * 0.52)], 8)
+        if clean:
+            self.rod(body, a.lerp(b, 0.31), a.lerp(b, 0.7), [(0, r * 0.82), (0.3, r), (1, r)], 10)
+            self.rod("Hardware", a.lerp(b, 0.28), a.lerp(b, 0.33), [(0, r * 0.93), (1, r * 0.93)], 10)
+        else:
+            self.rod(body, a.lerp(b, 0.3), a.lerp(b, 0.7), [(0, r * 0.66), (0.35, r), (1, r)], 10)
         self.rod("Red", a.lerp(b, 0.68), a.lerp(b, 0.76), [(0, r * 1.07), (1, r * 1.07)], 10)
         self.rod(nose, a.lerp(b, 0.75), b, [(0, r), (0.6, r * 0.62), (1, r * 0.2)], 10)
         f, long = along(a, b), (b - a).length
         for i in range(4):
             m = f @ Matrix.Rotation(TAU * i / 4 + TAU / 8, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
-            fin = [(r * 0.2, 0), (r * 1.0, 0), (r * 1.0, long * 0.15), (r * 0.2, long * 0.28)]
+            fin = [(r * 0.2, 0), (r * 1.0, 0), (r * 1.0, long * 0.15), (r * 0.2, long * (0.24 if clean else 0.28))]
             self.p.loft("Gold", m, [[(x, y, z) for x, y in fin] for z in (-0.16, 0.16)])
 
     def foot(self, sides=16, r=7.3, skip=()):
@@ -340,8 +344,11 @@ def build():
     # ---------------- the polished side pipe with its heat tint, from the breech down the other side
     g.pipe([S(13.0, -2.8, 0.8), S(13.6, -4.9, 2.0), S(14.6, -5.6, 3.4), V(-5.7, -5.9, -5.6), V(-5.5, -6.6, -6.4)], 0.66, 1.7, 2.7)
     g.pipe([S(10.9, -2.6, 1.6), S(11.9, -3.6, 4.2), S(13.3, -3.3, 5.0), V(-3.0, -6.5, -5.4), V(-2.7, -6.8, -6.3)], 0.55, 1.5, 2.4)
-    for x, y, top_z in ((-5.6, -5.95, -5.4), (-2.9, -6.6, -5.2)):
-        g.rod("Gold", (x, y + 0.5, FLOOR - 0.1), (x, y, top_z), [(0, 0.42), (1, 0.36)], 6)
+    for top, low in ((V(-5.6, -5.95, -5.4), V(-4.95, -3.5, FLOOR)), (V(-2.9, -6.6, -5.2), V(-2.45, -5.45, FLOOR))):
+        g.rod("Gold", low + V(0, 0, 0.2), top, [(0, 0.42), (1, 0.36)], 6)
+        g.block("Hardware", frame(low + V(0, 0, -0.1), (1, 0, 0), (0, 1, 0)), 1.5, 1.5, 0.5, 0.4)
+        for s in (1, -1):
+            g.bolt(low + V(s * 0.46, s * 0.46, 0.4), (0, 0, 1), 0.2)
 
     # ---------------- hoses and two vented boxes on the foot
     g.hose([S(13.4, 2.4, -1.2), S(14.8, 3.9, -2.0), V(5.6, 0.6, -6.4), V(5.7, 2.6, -8.3)], 0.34)

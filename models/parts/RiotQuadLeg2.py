@@ -53,17 +53,21 @@ def head(q):
         a = TAU * i / 5 + 0.5
         d = R.n * math.cos(a) + side_y * math.sin(a)
         hexb(q, R(0.0) + d * 2.95, -R.u, 0.36)
-    spun(q, "Primary", R(2.1), R(3.6), [(0, 4.6), (0.15, 4.95), (0.85, 4.95), (1, 4.6)], 14)
-    # yellow blocks on the black band and clamps over the head
-    for i in range(11):
-        a = TAU * i / 11 + 0.2
-        d = R.n * math.cos(a) + side_y * math.sin(a)
-        e = R.u.cross(d).normalized()
-        q.loft("Accent", I4, [[R(2.85) + d * h + R.u * x + e * w for x, w in ((-0.76, -0.95), (0.1, -0.95), (0.76, 0.55), (-0.1, 0.55))] for h in (4.6, 5.04)])
+    # the black band, built facet by facet so that the yellow slashes lie flat in it
+    def on(t, k, r):
+        a = TAU * k / 14
+        return R(t) + (R.n * math.cos(a) + side_y * math.sin(a)) * r
+
+    q.loft("Primary", I4, [[on(t, k + 0.5, r) for k in range(14)] for t, r in ((2.1, 4.6), (2.33, 4.95), (3.37, 4.95), (3.6, 4.6))])
+    for k in range(0, 14, 2):  # every second facet: the ones in between carry the ram bars
+        def face_(t, f, lift):
+            return on(t, k - 0.5, 4.95 + lift).lerp(on(t, k + 0.5, 4.95 + lift), f)
+
+        q.loft("Accent", I4, [[face_(t, f, lift) for t, f in ((2.36, 0.06), (2.36, 0.62), (3.34, 0.94), (3.34, 0.38))] for lift in (-0.1, 0.17)])
     for i in range(4):
         a = TAU * i / 4 + 0.8
         d = R.n * math.cos(a) + side_y * math.sin(a)
-        beam(q, "Hardware", R(0.8) + d * 4.6, R(2.3) + d * 4.6, 0.4, 0.4)
+        beam(q, "Hardware", R(0.8) + d * 4.6, R(2.15) + d * 4.6, 0.4, 0.4)
         hexb(q, R(1.3) + d * 4.95, d, 0.36)
 
 
@@ -80,7 +84,7 @@ def shin(q):
             a = TAU * i / 3 - 0.6
             d = R.n * math.cos(a) + V(0, math.sin(a), 0)
             hexb(q, R(t) + d * 3.85, d, 0.34)
-    for t in (6.1, 20.6):
+    for t in (6.1,):
         cyl(q, "Hardware", R(t - 0.3), R(t + 0.3), 3.65, 14)
     # struts from the knee to the collars
     for s in (-1, 1):
@@ -93,7 +97,13 @@ def shin(q):
         for t in (12.6, 14.4):
             flat(q, "Primary", R, oct_(t - 0.35, t + 0.35, 1.5, 1.5, 0.15), 4.15, 4.5, 0.1)
         guard(q, R, t0 + 0.6, t1 - 0.6, 2.2, 4.25, 0.6, 3, 3)
-    stripe_out(q, R, 20.8, 3.6, 3.6, 0.9, 4)
+    for i in range(8):  # a warning band bent round the bottom of the barrel
+        a0, a1 = math.radians(-48 + 12 * i), math.radians(-48 + 12 * (i + 1))
+        rings = []
+        for t, turn in ((19.55, -0.07), (20.95, 0.09)):
+            q_ = [R(t) + (R.n * math.cos(a + turn) + V(0, 1, 0) * math.sin(a + turn)) * h for a, h in ((a0, 3.1), (a0, 3.56), (a1, 3.56), (a1, 3.1))]
+            rings.append(q_)
+        q.loft("Accent" if i % 2 == 0 else "Primary", I4, rings)
     for s in (-1, 1):
         hinge(q, R(10.2, 3.4, s * 1.4), 1.6, 0.5)
         # flank covers on the barrel, and the ram bars
@@ -103,7 +113,11 @@ def shin(q):
             side(q, "Primary", R, [(t, -0.9), (t + 0.65, -0.9), (t + 1.05, 1.0), (t + 0.4, 1.0)], s * 3.7, s * 3.98, 0.1)
         for t, h in ((11.0, -1.1), (16.4, -1.1)):
             hexb(q, R(t, h, s * 3.75), (0, s, 0), 0.3)
-        rambar(q, [R(3.0, 1.0, s * 4.6), R(7.0, 1.4, s * 6.3), R(17.0, 1.4, s * 6.3), R(20.6, 0.2, s * 3.4)], 0.5, clamps=((1, 0.22), (1, 0.82)), bands=((1, 0.52),))
+        bar_end = R(3.0, 1.1, s * 5.05)
+        way = (bar_end - R(3.0)).normalized()
+        cyl(q, "Detail", bar_end - way * 0.7, bar_end + way * 0.7, 0.85, 8)  # the clamp that holds the bar on the band
+        hexb(q, bar_end + way * 0.68, way, 0.36)
+        rambar(q, [bar_end, R(7.0, 1.4, s * 6.3), R(17.0, 1.4, s * 6.3), R(20.6, 0.2, s * 3.4)], 0.5, clamps=((1, 0.22), (1, 0.82)), bands=((1, 0.52),))
         cyl(q, "Hardware", R(9.2, 1.3, s * 3.4), R(9.2, 1.3, s * 6.3), 0.45, 6)
     # the blade under the ram: black, with two white shields and warning edges
     side(q, "Primary", L, [(-0.6, -2.8), (3.2, -3.9), (8.0, -2.9), (12.8, -1.1), (12.8, 0.6), (4.0, 1.9), (-0.6, 1.5)], -2.4, 2.4, 0.45)
@@ -134,15 +148,15 @@ def foot(q):
     """One long point under stepped collars, as of a breaching spike."""
     A = Axis(ANKLE, TIP)
     n = A.len
-    ankle(q)
+    ankle(q, 2.95)  # wider than the cheeks under it, so that they never cut its caps
     spun(q, "Hardware", A(0.4), A(3.4), [(0, 1.5), (0.5, 1.75), (1, 1.6)], 10)
     spun(q, "Accent", A(3.1), A(4.3), [(0, 1.9), (0.2, 2.15), (0.8, 2.15), (1, 1.9)], 14)
     spun(q, "Primary", A(4.2), A(5.6), [(0, 1.75), (1, 1.6)], 14)
     spun(q, "Hardware", A(5.4), A(n), [(0, 1.45), (0.35, 1.0), (1, 0.08)], 6)
     for s in (-1, 1):
-        side(q, "Primary", A, [(-0.4, -1.5), (3.0, -2.6), (6.8, -0.9), (3.4, -0.6), (-0.4, 0.8)], s * 1.55, s * 2.35, 0.22)
-        side(q, "Secondary", A, [(0.6, -1.3), (2.8, -1.95), (5.0, -0.9), (3.0, -0.8), (0.6, 0.1)], s * 2.25, s * 2.7, 0.14)
-        hexb(q, A(2.2, -1.0, s * 2.7), (0, s, 0), 0.36, "Accent")
+        side(q, "Primary", A, [(-0.4, -1.5), (2.2, -2.5), (4.6, -1.15), (2.9, -0.6), (-0.4, 0.8)], s * 1.55, s * 2.35, 0.22)
+        side(q, "Secondary", A, [(0.4, -1.3), (2.1, -1.95), (3.5, -1.15), (2.3, -0.8), (0.4, 0.1)], s * 2.25, s * 2.7, 0.14)
+        hexb(q, A(1.8, -1.1, s * 2.7), (0, s, 0), 0.36, "Accent")
     flat(q, "Hardware", A, oct_(0.4, 4.4, 1.6, 1.3, 0.5), 1.0, 2.0, 0.22)
     flat(q, "Secondary", A, oct_(0.8, 3.8, 1.15, 0.95, 0.35), 1.85, 2.5, 0.18)
     for t in (1.5, 3.0):

@@ -63,6 +63,16 @@ def build():
         for y in (-19.3, -7.15):
             j.blk("Secondary", s * 1.2, s * 3.75, y - 0.45, y + 0.45, -3.0, 3.0, 0.2)
             j.row(j.side(s, 3.75, y, 0), (0, -2.2), (0, 2.2), 3, 0, 0.27)
+        # the outer end of each white post: a black slot with steel bars, a warning strip, corner bolts
+        for d, y in ((-1, -19.75), (1, -6.7)):
+            f = j.end(d, s * 2.5, y, 0)
+            j.rect("Primary", f, 1.3, 2.7, 0.22, 0.3, (0, 0.45, 0))
+            for h in (-0.25, 0.45, 1.15):
+                j.rect("Detail", f, 0.85, 0.32, 0.22, 0.06, (0, h, 0.22))
+            j.warn(f @ Matrix.Translation((0, -1.75, 0)), 1.9, 0.75, 3)
+            for x in (-0.8, 0.8):
+                for h in (-2.6, 2.55):
+                    j.stud(f, x, h, 0, 0.26)
 
         # ------------- white hinged shields on the rear of the blades, above and below the cells
         u = 1 if s > 0 else -1
@@ -136,7 +146,7 @@ def build():
     for s in (1, -1):
         x, z = s * 2.6, 3.55
         j.drum("Primary", (x, -15.6, z), (x, 3.6, z), [(0, 0.75), (0.02, 1.0), (0.16, 1.0), (0.18, 0.72), (0.76, 0.72), (0.79, 0.92), (1, 0.92)], 12)
-        for y, ch, r in ((-15.0, "Accent", 1.15), (-12.7, "Detail", 1.12), (-8.6, "Detail", 0.9), (-6.3, "Accent", 0.9), (-4.0, "Detail", 0.9), (-1.6, "Detail", 0.9)):
+        for y, ch, r in ((-15.0, "Accent", 1.15), (-12.7, "Detail", 1.12), (-8.6, "Detail", 0.9), (-6.3, "Accent", 0.9), (-4.0, "Detail", 0.9), (-1.6, "Detail", 0.9), (-10.65, "Detail", 0.9), (1.55, "Accent", 1.12)):
             j.can(ch, (x, y - 0.3, z), (x, y + 0.3, z), r, 12)
         # a square hood over the lens
         j.blk("Secondary", x - 1.1, x + 1.1, 2.6, 6.2, z - 1.15, z + 1.15, 0.45)

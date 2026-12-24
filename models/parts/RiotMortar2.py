@@ -67,6 +67,19 @@ def drum_tube(q):
     q.slab("Secondary", f, box(-1.6, -1.8, 1.6, 1.8, 0.4), 0.7, 0.2)
     q.slab("Primary", f @ Matrix.Translation((0, 0, 0.65)), box(-1.0, -1.0, 1.0, 1.0, 0.25), 0.35, 0.1)
     guard(q, f, 3.7, 3.9, 1.35, 3, 4)
+    # the breech door on the back: hinged, bolted, with a handle, and a yellow band below it on the cap
+    f = facet(90, 5.0, -11.65)
+    q.slab("Secondary", f, box(-1.8, -1.0, 1.8, 0.95, 0.35), 0.55, 0.15)
+    q.slab("Primary", f @ Matrix.Translation((0, -0.1, 0.5)), box(-0.9, -0.45, 0.9, 0.45, 0.15), 0.2, 0.06)
+    rod(q, "Detail", P(f, -0.65, -0.1, 0.9), P(f, 0.65, -0.1, 0.9), 0.2, 6)
+    fbolts(q, f, [(-1.35, -0.55), (1.35, -0.55), (-1.35, 0.5), (1.35, 0.5)], 0.55, 0.24)
+    hinge(q, P(f, -1.2, 1.05, 0.4), P(f, 1.2, 1.05, 0.4), 0.3)
+    n = V(0, 0, 1)
+    out = (n - V(0, 1, 0)).normalized()
+    g = fr(n * 3.8 + V(0, -12.85, 0), (n + V(0, 1, 0)), out)
+    q.slab("Accent", g, box(-1.45, -0.42, 1.45, 0.42, 0.12), 0.35, 0.08)
+    for x in (-0.9, 0.9):
+        q.slab("Detail", g @ Matrix.Translation((x, 0, 0.3)), box(-0.18, -0.55, 0.18, 0.55, 0.06), 0.25, 0.05)
     # the belly: a hatch
     f = facet(270, 5.0, -5.7)
     q.slab("Secondary", f, box(-1.5, -1.4, 1.5, 1.4, 0.4), 0.4, 0.1)
@@ -94,8 +107,12 @@ def cradle(q, s):
         rod(q, "Hardware", PIVOT + V(s * 5.9, 0, 0), end, 0.42, 6)
         hexb(q, end + V(s * 0.8, 0, 0), (s, 0, 0), 0.4)
     # pinion and its motor box under the arc
-    cyl(q, "Hardware", (s * 4.6, 0.3, -6.7), (s * 7.2, 0.3, -6.7), 1.0, 14)
-    cyl(q, "Secondary", (s * 7.1, 0.3, -6.7), (s * 7.5, 0.3, -6.7), 0.7, 14)
+    cyl(q, "Hardware", (s * 4.6, 0.3, -6.7), (s * 7.0, 0.3, -6.7), 1.0, 14)
+    cyl(q, "Secondary", (s * 6.9, 0.3, -6.7), (s * 7.2, 0.3, -6.7), 0.7, 14)
+    # a white bolted plate on the cheek, inside the arc: the cradle reads as its own piece
+    side(q, "Secondary", [(-1.7, -4.15), (2.15, -4.15), (1.55, -2.0), (-1.1, -2.0)], s * 5.7, s * 6.2, 0.18)
+    for y, z in ((-1.15, -3.6), (1.6, -3.6), (-0.8, -2.75), (1.25, -2.75)):
+        hexb(q, (s * 6.2, y, z), (s, 0, 0), 0.26)
     at = PIVOT
     cyl(q, "Hardware", at + V(s * 4.6, 0, 0), at + V(s * 7.0, 0, 0), 2.0, 16)
     cyl(q, "Secondary", at + V(s * 6.85, 0, 0), at + V(s * 7.4, 0, 0), 1.6, 16)

@@ -5,7 +5,7 @@ pierced heat shield photo by Laineema (CC BY). y is forward."""
 
 from kit.remake import *  # noqa: F403
 from kit.tier_riot import COL, LOOK, edge
-from parts.RiotScattergun import ball, barrel, bearings, block, bolt, bore, guard, plate, rear, shell, tbar
+from parts.RiotScattergun import ball, barrel, bearings, block, bolt, bore, plate, rear, shell, tbar, tray
 
 GRADE = "Riot"
 MUZZLE = (0, 11.9, 0.4)
@@ -43,7 +43,7 @@ def build():
     k.slab("Primary", under, box(-3.9, -1.55, 3.9, 1.55, 0.5), 0.2, 0.06)
     for x in (-2.3, 0.0, 2.3):
         ball(k, "Detail", (-1.15, -6.7 + x, -2.4), (1.15, -6.7 + x, -2.4), 0.55, 10)
-    guard(k, under, 6.6, 2.7, 1.05, 6)
+    tray(k, under, 6.6, 2.7, 1.05, 7)
 
     # ---- the joint block and the bearings
     block(k, "Hardware", 2.1, -2.0, 1.6, -2.0, 1.9, 0.8)

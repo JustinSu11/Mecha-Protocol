@@ -97,7 +97,16 @@ def shield_wall(q):
     p, n = face_at(LOW, 0.3, 0, -0.1)
     up = n.cross(Vector((-1, 0, 0)))
     up = up if up.z > 0 else -up
-    mesh(q, p, (-1, 0, 0), up, 4.6, 3.4, 0.7, 4, 3)
+    # black behind the mesh, so the guard reads against it
+    strip(q, "Primary", [tuple(face_at(LOW, t, 0, 0.16)[0].yz) for t in (0.09, 0.3, 0.51)], 2.45, 0, 0.3, 0.1)
+    mesh(q, p, (-1, 0, 0), up, 4.6, 3.4, 0.9, 4, 3)
+    # a yellow bar on each wing beside the guard, bolted at both ends
+    for s in (-1, 1):
+        a, b = (face_at(LOW, t, s * 3.6, -0.42)[0] for t in (0.17, 0.47))
+        cyl(q, "Accent", a, b, 0.42, 8)
+        for t in (0.11, 0.53):
+            p, n = face_at(LOW, t, s * 3.6, -0.58)
+            hexb(q, p, n, 0.36)
     p, n = face_at(LOW, 0.78, 0, 0.12)
     up = n.cross(Vector((-1, 0, 0)))
     up = up if up.z > 0 else -up

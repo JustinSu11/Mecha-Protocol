@@ -138,8 +138,9 @@ def build():
 
     # ---- underneath: an angle iron along the pipe, and a hose from the breech to the coupling
     strap(p, [g.at(270, -4.6, 4.75), g.at(270, -2.0, 5.15), g.at(268, 0.6, 5.05), g.at(268, 2.0, 5.0)], 1.3, (1, 0, 0), "Primary", 0.4)
-    for y in (-2.0, 0.4):
-        g.bolt(g.at(270, y, 5.35), (0, 0, -1), 0.42, "Accent")
+    for y in (-2.0, 0.4):  # two thick studs that reach the block's lower face, so it sits flat when mounted on top
+        for ch, r0, r1, wide in (("Hardware", 5.2, 5.72, 0.75), ("Accent", 5.66, 6.0, 0.46)):
+            spun(p, ch, g.at(270, y, r0), g.at(270, y, r1), [(0, wide), (1, wide * 0.85)], 6)
     pts = [g.at(238, -7.0, 3.6), g.at(236, -5.8, 5.3), g.at(234, -2.0, 5.3), g.at(236, 1.6, 5.0)]
     pipe(p, "Hardware", pts, 0.36, 6, 3)
     g.clamp(-3.6, 0.58, g.at(234, -3.6, 5.34).x, g.at(234, -3.6, 5.34).z, 0.7, "Detail")

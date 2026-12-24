@@ -29,7 +29,7 @@ def build():
     # ---- four long white rails, held wide of the grenades: you look straight through the windows between them
     for deg in (45, 135, 225, 315):
         f = on(deg, 4.15, -2.25, 0)
-        p.slab("Secondary", f, box(-9.2, -0.6, 9.2, 0.6, 0.2), 0.75, 0.14)
+        p.slab("Secondary", f, box(-8.3, -0.6, 9.2, 0.6, 0.2), 0.75, 0.14)
         for u in (-5.8, -0.2, 5.6):
             p.slab("Primary", f @ Matrix.Translation((u, 0, 0.7)), box(-1.35, -0.38, 1.35, 0.38, 0.12), 0.25, 0.06)
             bolts(p, f, [(u - 0.9, 0), (u + 0.9, 0)], 0.95, 0.26)
@@ -55,8 +55,8 @@ def build():
     bearing(p, 4.6, y=0.0, r=2.3)
 
     # ---- the back: a black breech drum under four hinged white shields, a flared vent with a warning ring
-    band(p, "Primary", -11.8, -10.9, 5.0, 2.0, 0.25, 0, 8, TURN)
-    band(p, "Hardware", -13.0, -11.7, 3.7, 1.8, 0.2, 0, 8, TURN)
+    band(p, "Primary", -10.7, -9.8, 5.0, 2.0, 0.25, 0, 8, TURN)  # in front of the four shields, so it cuts none
+    band(p, "Hardware", -13.0, -10.6, 3.7, 1.8, 0.2, 0, 8, TURN)
     ring(p, "Primary", [(-14.0, 3.6), (-13.6, 3.85), (-12.9, 3.2)], 2.0, 0, sides=8, turn=TURN)
     band(p, "Accent", -13.8, -13.3, 4.15, 3.4, 0.12, 0, 8, TURN)
     lathe(p, "Hardware", [(-13.2, 2.05), (-12.6, 2.05)], 0, sides=8)
@@ -65,15 +65,15 @@ def build():
         a = E(90 * i + 45)
         bolt(p, a * 2.85 + V((0, -14.0, 0)), (0, -1, 0), 0.34)
     for deg in (0, 90, 180, 270):
-        f = on(deg, 3.45, -11.3, 0)
-        p.slab("Secondary", f, box(-1.55, -1.25, 1.55, 1.25, 0.45), 0.75, 0.14)
-        warn(p, f, 2.2, 0.8, 0.76, 2)
-        hinge(p, f @ Matrix.Rotation(math.pi / 2, 4, "Z"), 0, 1.6, 1.8, 0.32, 0.4)
-        bolts(p, f, [(u, v) for u in (-1.05, 1.05) for v in (-0.82, 0.82)], 0.75, 0.24)
+        f = on(deg, 3.45, -11.85, 0)
+        p.slab("Secondary", f, box(-1.2, -1.25, 1.2, 1.25, 0.4), 0.75, 0.14)
+        warn(p, f, 1.7, 0.8, 0.76, 2)
+        hinge(p, f @ Matrix.Rotation(math.pi / 2, 4, "Z"), 0, 1.6, 1.7, 0.32, 0.4)
+        bolts(p, f, [(u, v) for u in (-0.78, 0.78) for v in (-0.82, 0.82)], 0.75, 0.24)
 
     for i in range(8):
         a = E(45 * i)
-        bolt(p, a * 4.25 + V((0, -11.8, 0)), (0, -1, 0), 0.34)
+        bolt(p, a * 4.25 + V((0, -10.7, 0)), (0, -1, 0), 0.34)
         bolt(p, a * 4.35 + V((0, 6.2, 0)), (0, -1, 0), 0.34)
         bolt(p, a * 4.15 + V((0, 11.2, 0)), (0, -1, 0), 0.3)
 

@@ -84,7 +84,7 @@ def build():
         for i in range(6):
             t = math.radians(60 * i)
             x, z = math.cos(t) * 2.3, DZ + math.sin(t) * 2.3
-            g.shell((x, y0 + 0.2, z), (x, y1 + 1.7, z), 1.0)
+            g.shell((x, y0 + 0.2, z), (x, y1 + 1.7, z), 1.0, clean=True)
             g.ring("Detail", y1 - 0.1, y1 + 0.3, 0.9, 1.12, x, z, c=0.02, sides=10)
         g.rod("Hardware", (0, y0 - 0.5, DZ), (0, y1 + 0.3, DZ), [(0, 1.1), (1, 1.1)], 10)
         g.rod("Detail", (0, y1, DZ), (0, y1 + 1.1, DZ), [(0, 1.25), (0.5, 1.25), (1, 0.9)], 6)
@@ -110,11 +110,6 @@ def build():
     for s, front, back in ((1, 540 - FRONT_EAR, 180 - BACK_EAR), (-1, FRONT_EAR, BACK_EAR)):
         for low, d in (((s * 5.6, 5.0, FLOOR), front), ((s * 5.7, -3.6, FLOOR), back)):
             strut(g, low, S(9.45, ev(d).x * 4.35, ev(d).z * 4.35))
-    with p.placed(M):
-        for y in (-10.0, -6.4):
-            for s in (1, -1):
-                g.block("Hardware", frame((s * 2.7, y, -0.5), (0, 1, 0), (0, 0, 1)) if s > 0 else frame((s * 2.7, y, -0.5), (0, -1, 0), (0, 0, 1)), 1.6, 2.0, 0.6)
-
     # ---------------- two headers from the breech, down to heat-tinted tips on the foot
     for s in (1, -1):
         g.pipe([S(13.6, s * 2.6, -1.2), S(14.4, s * 3.7, -2.4), V(s * 3.3, 0.6, -6.6), V(s * 2.5, 2.6, -7.3)], 0.55, 1.6, 2.4)
@@ -123,6 +118,6 @@ def build():
     # ---------------- the crank box on the foot, with its louvres and a hose to the drum
     g.block("Hardware", frame((0, -5.3, FLOOR - 0.1), (1, 0, 0), (0, 1, 0)), 4.4, 2.6, 2.0)
     g.vent(frame((0, -5.3, FLOOR + 1.85), (1, 0, 0), (0, 1, 0)), 4.6, 2.9, 3)
-    g.hose([V(1.6, -5.9, -6.4), V(2.8, -7.4, -5.0), S(14.6, 2.2, 3.4), S(14.4, 0.9, 5.4)], 0.34)
-    g.hose([V(-1.6, -5.9, -6.4), V(-2.8, -7.0, -5.6), S(15.6, -2.2, 1.6), S(15.4, -1.7, -0.2)], 0.34)
+    g.hose([V(1.55, -5.6, -6.3), V(1.9, -6.2, -5.35), V(2.8, -7.4, -4.6), S(14.6, 2.2, 3.4), S(14.4, 0.9, 5.4)], 0.34)
+    g.hose([V(-1.55, -5.6, -6.3), V(-1.9, -6.2, -5.35), V(-2.8, -7.0, -5.0), S(15.6, -2.2, 1.6), S(15.4, -1.7, -0.2)], 0.34)
     return g.b

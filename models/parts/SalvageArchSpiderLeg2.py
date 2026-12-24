@@ -162,7 +162,11 @@ def thigh(q, k):
         cyl(k, "Hardware", arch(4.6, 2.5, y - 0.22), arch(4.6, 2.5, y + 0.22), 1.45, 10)
     bar(k, "Hardware", arch(4.6, 0.3), arch(4.6, 2.3), 1.0, 0.6)
     for y in (-0.5, 0.5):
-        bar(k, "Hardware", arch(4.8, 3.85, y), arch(18.6, 3.3, y), 0.16, 0.16)
+        bar(k, "Hardware", arch(4.8, 3.85, y), arch(18.95, 1.95, y), 0.16, 0.16)
+    # the eye on the knee drum that holds both ropes
+    cyl(k, "Ivory", arch(19.0, 1.9, -0.95), arch(19.0, 1.9, 0.95), 0.45, 8)
+    for s in (-1, 1):
+        hexb(q, arch(19.0, 1.9, s * 0.95), (0, s, 0), 0.34)
     # a motor box with cooling fins behind the winch, and a hatch in the deck further up
     bar(k, "Hardware", arch(7.4, 1.9), arch(10.0, 2.0), 1.7, 1.0)
     for t in (7.9, 8.7, 9.5):
@@ -177,8 +181,9 @@ def thigh(q, k):
     loop = [(-3.2, -0.5), (-3.2, 4.65), (-2.65, 5.17), (2.65, 5.17), (3.2, 4.65), (3.2, -0.5), (0, -0.75)]
     pts = [arch(15.4, h, y) for y, h in loop]
     k.bent("Gold", pts + pts[:2], [1.0] * (len(pts) + 2), 0.3, CLIMB, 0.05)
-    bar(k, "Ivory", arch(15.4, 5.42, -1.1), arch(15.4, 5.42, 0.5), 0.55, 0.3)
-    bar(k, "Primary", arch(15.4, 5.72, 0.3), arch(15.4, 5.95, 1.5), 0.45, 0.2)
+    # the buckle and its handle lie flat on the strap
+    bar(k, "Ivory", arch(14.75, 5.42, -0.5), arch(16.05, 5.42, -0.5), 0.75, 0.25)
+    bar(k, "Primary", arch(15.0, 5.66, -0.5), arch(15.85, 5.66, -0.5), 0.4, 0.16)
 
 # The outrigger post: it grows thicker toward the ankle, in telescoping stages.
 POST = Blade([(6.3, 11.3), (9.9, 4.8), (12.7, -0.6), (14.3, -5.6)], [(3.9, 10.0), (6.9, 3.2), (9.3, -2.3), (10.8, -7.3)], [1.6, 2.2, 2.55, 2.9])
@@ -324,7 +329,7 @@ def shin(q, k):
     k.bent("Gold", loop + loop[:2], [1.0] * 6, 0.26, POST.down(0.19), 0.04)
     at = face(0.19, 0.8, 0.95)
     bar(k, "Ivory", at - POST.down(0.19) * 0.8, at + POST.down(0.19) * 0.8, 0.6, 0.3)
-    bar(k, "Primary", face(0.19, 0.8, 1.25), face(0.27, 0.8, 1.35), 0.45, 0.2)
+    bar(k, "Primary", face(0.19, 0.8, 1.2), face(0.235, 0.8, 1.2), 0.45, 0.2)
 
 
 def foot(q, k):

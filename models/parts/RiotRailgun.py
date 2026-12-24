@@ -206,6 +206,9 @@ def build():
                 j.drum("Detail", (s * 2.85, y, z * 2.7), (s * 2.85, y, z * 3.1), [(0, 0.4), (1, 0.3)], 6)
         for z in (-3.05, 3.05):  # bus bars that the terminals go into
             j.blk("Hardware", s * 1.7, s * 3.25, -19.0, -8.9, z - 0.22, z + 0.22, 0.1)
+            j.blk("Detail", s * 1.55, s * 3.4, -19.35, -18.85, z - 0.37, z + 0.37, 0.1)  # its square bolted end
+            for x in (2.0, 2.95):
+                j.stud(j.end(-1, s * x, -19.35, z), 0, 0, 0, 0.24)
         f = j.side(s, 3.95, -14.0, 0)
         j.guard(f, 11.2, 3.0, 0.3, 7, 2)
         for x in (-5.45, 5.45):  # the guard's legs stand on two white end posts
@@ -233,7 +236,7 @@ def build():
         j.blk("Hardware", -0.5, 0.5, y - 0.3, y + 0.3, -3.5, -2.9, 0.1)
     for s in (1, -1):
         # stations of a fin: y, middle x and z, half height
-        st = [(-9.6, 1.7, 2.2, 0.6), (-16.5, 2.55, 2.85, 1.6), (-23.7, 3.75, 3.9, 0.85)]
+        st = [(-9.6, 2.45, 3.4, 0.3), (-16.5, 2.45, 3.8, 0.8), (-23.7, 3.75, 3.6, 1.35)]  # it stands on the bus bar, above the cells
 
         def ring(y, x, z, h, t, grow=0.0, dz=0.0):
             d = V(-s * 0.62, 0, 0.78)  # up the fin
@@ -260,10 +263,9 @@ def build():
             for m in (1, -1):
                 f = face(V(s * x, y, z) + n * m * 0.3, Y, d, n * m)
                 j.stud(f, 0, 0, 0.06 if y < -21 else -0.02, 0.27)
-        # a brace from the breech to the fin
-        a = V(s * 2.0, -19.6, 1.9)
-        _, x, z, h = on(-18.0)
-        j.tube([a, V(s * x, -18.0, z) - d * (h - 0.1)], 0.28)
+        # a short brace from the buffer to the fin, behind the last cell
+        _, x, z, h = on(-20.8)
+        j.tube([V(s * 1.9, -20.5, 2.4), V(s * x, -20.8, z) - d * (h - 0.15)], 0.28)
 
     # ------------- the yoke that holds both rails and the bearing
     j.blk("Primary", -1.3, 1.3, -2.3, 2.3, -2.4, 2.4, 0.35)
@@ -299,7 +301,7 @@ def build():
 
     # ------------- the long scope on two posts
     j.drum("Primary", (0, -12.4, 4.05), (0, 5.8, 4.05), [(0, 0.62), (0.03, 0.8), (0.17, 0.8), (0.2, 0.55), (0.76, 0.55), (0.8, 0.8), (1, 0.8)], 12)
-    for y, ch in ((-11.7, "Accent"), (-9.3, "Detail"), (-5.0, "Detail"), (-2.4, "Accent"), (0.2, "Detail"), (3.0, "Detail"), (5.4, "Accent")):
+    for y, ch in ((-11.7, "Accent"), (-9.3, "Detail"), (-7.15, "Detail"), (-5.0, "Detail"), (-2.4, "Accent"), (0.2, "Detail"), (3.0, "Detail"), (5.4, "Accent")):
         big = 0.8 if y < -9 or y > 2 else 0.66
         j.can(ch, (0, y - 0.3, 4.05), (0, y + 0.3, 4.05), big + 0.2, 12)
     j.drum("Detail", (0, 5.7, 4.05), (0, 6.05, 4.05), [(0, 0.55), (1, 0.45)], 10)

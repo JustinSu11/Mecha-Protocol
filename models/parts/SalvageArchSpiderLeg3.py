@@ -128,11 +128,12 @@ def shin(q, k):
     joint(k, q, KNEE_, 3.5, 2.35, "Primary", 4)
     # the rocker over the knee: two steel links, and a painted guard in steps
     for s in (-1, 1):
-        hollow = [(KNEE_.x + 2.55 * math.cos(math.radians(a)), KNEE_.z + 2.55 * math.sin(math.radians(a))) for a in (35, 57, 79, 101, 123, 145)]
-        plate(k, "Ivory", hollow + [(-1.5, 15.4), (-1.2, 16.8), (0.4, 17.6), (3.6, 16.4)], s * 1.3, s * 1.95, 0.14)
-        for x, z in ((-0.4, 16.4), (2.6, 15.8)):
-            cyl(k, "Hardware", P(x, z, s * 1.8), P(x, z, s * 2.4), 0.65, 8)
-            hexb(q, (x, s * 2.4, z), (0, s, 0), 0.4)
+        # each link ends in a steel ring round the barrel
+        cyl(k, "Ivory", P(KNEE_.x, KNEE_.z, s * 1.2), P(KNEE_.x, KNEE_.z, s * 2.1), 2.7, 14)
+        plate(k, "Ivory", [(3.6, 14.8), (-0.6, 14.8), (-1.4, 16.0), (-1.2, 16.8), (0.4, 17.7), (3.6, 16.8), (4.0, 15.8)], s * 1.3, s * 1.95, 0.14)
+        for x, z in ((-0.4, 16.55), (2.7, 16.65)):
+            cyl(k, "Hardware", P(x, z, s * 1.8), P(x, z, s * 2.4), 0.55, 8)
+            hexb(q, (x, s * 2.4, z), (0, s, 0), 0.38)
     for ch, pts, w, th in (
         ("Primary", [(-2.4, 16.4), (-0.6, 18.3), (2.4, 18.4), (4.6, 16.6)], 2.0, 0.6),
         ("Accent", [(-0.9, 18.45), (0.2, 19.15), (2.0, 19.2), (3.1, 18.5)], 1.35, 0.5),
@@ -179,7 +180,7 @@ def shin(q, k):
     ring = [jack(10.3, math.cos(a) * 2.62, math.sin(a) * 2.62) for a in (TAU * i / 12 for i in range(12))]
     k.bent("Gold", ring + ring[:2], [0.9] * 14, 0.28, JU, 0.04)
     bar(k, "Ivory", jack(9.9, 2.85, 0.5), jack(10.9, 2.85, 0.5), 0.55, 0.3)
-    bar(k, "Primary", jack(10.6, 3.15, 0.5), jack(11.8, 3.3, 0.5), 0.42, 0.18)
+    bar(k, "Primary", jack(10.6, 3.08, 0.5), jack(11.7, 3.08, 0.5), 0.42, 0.18)
     # the bright rod, with a wiper ring and a clamp, down into a forked eye
     spun(k, "Ivory", jack(13.0), jack(19.4), [(0, 1.35), (1, 1.35)], 10)
     for t, r, ch in ((15.4, 1.65, "Hardware"), (17.6, 1.65, "Accent")):

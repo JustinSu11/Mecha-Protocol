@@ -40,6 +40,9 @@ def drum(q, at, half, r, n=5):
     """A joint: a black drum with two bands, a white collar and a bolted yellow cap on each end."""
     at = Vector(at)
     spun(q, "Hardware", at - X_ * half, at + X_ * half, [(0, r * 0.82), (0.05, r), (0.3, r), (0.33, r * 0.82), (0.67, r * 0.82), (0.7, r), (0.95, r), (1, r * 0.82)], 14)
+    # raised light steel ribs round the drum, as on the elbow of the Riot fist
+    for x in (-0.5, 0.0, 0.5):
+        cyl(q, "Detail", at + X_ * (x * half - 0.24), at + X_ * (x * half + 0.24), r * 1.12, 14)
     for s in (-1, 1):
         cyl(q, "Secondary", at + X_ * s * (half - 0.15), at + X_ * s * (half + 0.32), r * 0.8, 14)
         cyl(q, "Accent", at + X_ * s * (half + 0.2), at + X_ * s * (half + 0.62), r * 0.45, 14)
@@ -205,6 +208,22 @@ def thigh(q):
     for y, z in ((3.6, 19.4), (3.9, 12.8), (3.3, 6.0)):
         cyl(q, "Hardware", (-2.7, y, z), (2.7, y, z), 0.6, 8)
         cyl(q, "Accent", (-0.9, y, z), (0.9, y, z), 0.9, 8)
+    # the works in the slot between the blades: a ribbed cylinder low, two steel rods with yellow collars above
+    cyl(q, "Hardware", (0, 3.8, 13.0), (0, 3.7, 19.4), 1.5, 12)
+    for z in (14.3, 16.1, 17.9):
+        cyl(q, "Detail", (0, 3.8, z - 0.3), (0, 3.78, z + 0.3), 1.95, 12)
+    cyl(q, "Accent", (0, 3.8, 15.0), (0, 3.79, 15.45), 1.7, 12)
+    for s in (-1, 1):
+        a, b = Vector((s * 1.4, 4.0, 19.3)), Vector((s * 1.4, 2.0, 22.7))
+        cyl(q, "Detail", a, b, 0.45, 8)
+        for t in (0.3, 0.72):
+            p, u = a.lerp(b, t), (b - a).normalized()
+            cyl(q, "Accent", p - u * 0.38, p + u * 0.38, 0.75, 8)
+        # a feed line on the inside of each blade, clamped to the blade
+        cyl(q, "Detail", (s * 2.2, 4.9, 12.8), (s * 2.2, 4.9, 20.2), 0.36, 6)
+        for z in (14.4, 17.4, 19.4):
+            cyl(q, "Accent" if z != 17.4 else "Detail", (s * 2.2, 4.9, z - 0.35), (s * 2.2, 4.9, z + 0.35), 0.58, 6)
+            cyl(q, "Hardware", (s * 2.1, 4.9, z), (s * 2.7, 4.9, z), 0.34, 6)
     # mesh guard over the cooler in front
     mesh(q, (0, 3.5, 9.4), (-1, 0, 0), (0, 0.14, 1), 3.6, 4.4, 0.8, 3, 4)
     # the white guard blade at the back, hinged to the hip on two arms
@@ -308,7 +327,7 @@ def foot(q):
         prism(q, "Secondary", [(0.2, -21.6), (2.6, -21.2), (7.6, -24.0), (6.6, -24.5), (0.2, -23.4)], s * 1.55, s * 2.6, 0.25)
         boltx(q, s * 2.6, [(1.2, -22.4), (3.0, -22.6), (5.0, -23.4)], 0.34)
     strip(q, "Secondary", [(0.6, -19.9), (3.2, -21.0), (6.6, -23.2)], [1.2, 1.0, 0.6], 0, 0.5)
-    stripe(q, (0, 4.2, -21.62), (-1, 0, 0), (0, -0.84, 0.55), 2.0, 0.9, 2)
+    stripe(q, (0, 4.7, -21.77), (-1, 0, 0), (0, -0.84, 0.543), 1.5, 1.0, 2)
     hinges(q, (0, -0.2, -19.5), 2.4, 0.45)
     # side outriggers that make the stance broad
     for s in (-1, 1):
@@ -323,7 +342,7 @@ def foot(q):
     beam(q, "Hardware", (0, -2.6, -20.0), (0, -5.6, -22.0), 1.1, 0.9)
     prism(q, "Hardware", [(-6.4, -21.6), (-5.0, -22.0), (-6.0, -25), (-7.2, -25)], -1.0, 1.0, 0.25)
     strip(q, "Secondary", [(-3.6, -19.6), (-5.9, -20.8), (-7.3, -23.6)], [1.3, 1.6, 0.8], 0, 0.7)
-    stripe(q, (0, -6.62, -22.25), (1, 0, 0), (0, 0.45, 0.9), 2.2, 0.8, 2)
+    stripe(q, (0, -6.72, -22.2), (1, 0, 0), (0, 0.447, 0.894), 1.7, 0.8, 2)
     for s in (-1, 1):
         cyl(q, "Accent", (s * 0.8, -5.6, -22.6), (s * 1.6, -5.6, -22.6), 0.6, 8)
 

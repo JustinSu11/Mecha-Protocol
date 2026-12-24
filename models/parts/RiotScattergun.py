@@ -100,6 +100,25 @@ def guard(k, f, w, h, lift=0.65, n=5):
             spun(k, "Detail", T(x, y, -0.1), T(x, y, lift + 0.3), [(0, 0.34), (1, 0.3)], 6)
 
 
+def tray(k, f, w, h, lift=0.65, n=6):
+    """A steel mesh guard on four legs: every bar runs from one side of the frame to the other."""
+    a, c = w / 2, h / 2
+
+    def T(x, y, q=lift):
+        return f @ Vector((x, y, q))
+
+    # the frame in the same light steel as the bars, so that the join shows against the black behind it
+    pipe(k, "Detail", [T(x, y) for x, y in ((-a, -c), (a, -c), (a, c), (-a, c), (-a, -c))], 0.24, 6, 1)
+    for i in range(1, n):
+        x = -a + i * w / n
+        pipe(k, "Detail", [T(x, -c), T(x, c)], 0.14, 4, 1)
+    for y in (-c / 3, c / 3):
+        pipe(k, "Detail", [T(-a, y, lift + 0.08), T(a, y, lift + 0.08)], 0.14, 4, 1)
+    for x in (-a, a):
+        for y in (-c, c):
+            spun(k, "Hardware", T(x, y, -0.1), T(x, y, lift + 0.34), [(0, 0.38), (1, 0.34)], 6)
+
+
 def knuckles(k, f, x, y, w=1.3, r=0.32, z=0.25):
     """A small hinge on a shield's upper edge."""
     for i, ch in enumerate(("Hardware", "Detail", "Hardware")):
@@ -148,7 +167,7 @@ def build():
     # top: a mesh guard over the loading gate, hex bolts in rows
     top = face((0, -6.8, 4.05), Y, X, Z)
     k.slab("Hardware", top, box(-3.7, -1.45, 3.7, 1.45, 0.4), 0.2, 0.06)
-    guard(k, top, 6.0, 2.4)
+    tray(k, top, 6.0, 2.4)
     for y in (-10.4,):
         for x in (-1.0, 1.0):
             bolt(k, (x, y, 4.1), Z, 0.3)
@@ -172,25 +191,32 @@ def build():
         n, u = Vector(n), Vector(u)
         fr = face(Vector((0, (y0 + y1) / 2, z)) + n * 1.6, Y, u, n)
         w = (y1 - y0) / 2
+        # a slotted plate: two bolted rails, two ends, a solid middle and two narrow slots each way
         for side in (-1, 1):
-            k.slab("Secondary", fr, box(-w, side * 1.62 - 0.33, w, side * 1.62 + 0.33, 0.08), 0.42, 0.1)
-        for i in range(4):
-            x = -w + 0.3 + i * (2 * w - 0.6) / 3
-            k.slab("Secondary", fr, box(x - 0.3, -1.33, x + 0.3, 1.33), 0.38, 0.08)
-        for i in (0, 3):
-            x = -w + 0.3 + i * (2 * w - 0.6) / 3
-            for side in (-1, 1):
-                k.bolt(fr, x, side * 1.62, 0.42, 0.24, "Detail")
+            k.slab("Secondary", fr, box(-w, side * 1.5 - 0.45, w, side * 1.5 + 0.45, 0.08), 0.42, 0.1)
+            for x in (-2.75, -0.95, 0.95, 2.75):
+                bolt(k, fr @ Vector((x, side * 1.55, 0.42)), n, 0.26)
+        for x0, x1 in ((-w, -2.45), (-1.82, -1.45), (-0.8, 0.8), (1.45, 1.82), (2.45, w)):
+            k.slab("Secondary", fr, box(x0, -1.12, x1, 1.12), 0.36, 0.06)
+        edge(k, fr @ Matrix.Translation((0, 0, 0.45)), 1.5, 0.9)
     for y in (y0 - 0.25, y1 + 0.25):
         block(k, "Primary", 2.3, y - 0.4, y + 0.4, z - 2.3, z + 2.3, 0.5)
         block(k, "Accent", 2.38, y - 0.15, y + 0.15, z - 2.38, z + 2.38, 0.52)
+
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            bolt(k, (sx * 1.65, y1 + 0.65, z + sz * 1.75), Y, 0.3)
 
     # ---- muzzle: a clamp head with a warning band, two tube ram bars back to the jacket
     ball(k, "Hardware", (0, 9.9, z), (0, 11.6, z), 1.62, 14, 0.2)
     ball(k, "Accent", (0, 10.45, z), (0, 10.95, z), 1.76, 14, 0.06)
     bore(k, z, 1.5)
     for s in (-1, 1):
-        tbar(k, [(s * 2.0, 8.3, z - 1.2), (s * 2.0, 10.7, z - 1.2), (s * 1.2, 10.7, z - 0.6)], 0.28)
+        # a tube ram from the jacket into a bolted lug on the muzzle ring
+        ball(k, "Hardware", (s * 2.0, 8.6, z - 1.2), (s * 2.0, 10.5, z - 1.2), 0.28, 8, 0.05)
+        ball(k, "Detail", (s * 2.0, 8.6, z - 1.2), (s * 2.0, 9.2, z - 1.2), 0.45, 8, 0.08)
+        k.slab("Primary", face((s * 1.75, 10.2, z - 1.2), X, Z, Y), box(-0.65, -0.55, 0.65, 0.55, 0.15), 0.9, 0.08)
+        bolt(k, (s * 2.0, 11.1, z - 1.2), Y, 0.3)
 
     # ---- two shell drums side by side, six shells each, with a tube bar round the outside
     zd = -2.7
