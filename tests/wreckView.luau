@@ -17,11 +17,18 @@ local player: any = {
 	},
 }
 local camera: any = {}
-local function newBody(health: number): any
+-- With `late`, its Humanoid arrives a few frames after the body, as on a slow connection.
+local function newBody(health: number, late: boolean?): any
 	local humanoid = { Health = health }
+	local arrived = not late
 	return {
 		humanoid = humanoid,
 		FindFirstChildOfClass = function()
+			return if arrived then humanoid else nil
+		end,
+		WaitForChild = function(_, name: string)
+			assert(name == "Humanoid", `Waits for {name}`)
+			arrived = true
 			return humanoid
 		end,
 	}
@@ -94,8 +101,8 @@ assert(
 	camera.CameraType == "Scriptable" and camera.CameraSubject == mech,
 	"The view left the wreck before the clone woke up"
 )
-player.Character = newBody(100)
-assert(coroutine.resume(added :: thread))
+player.Character = newBody(100, true)
+assert(coroutine.resume(added :: thread, player.Character))
 assert(isBack == false, "It says the view is at the pilot already, though the clone still has to get to the rig")
 assert(camera.CameraType == "Custom", "The view stayed at the wreck after the clone woke up")
 assert(camera.CameraSubject == player.Character.humanoid, "The camera isn't on the new clone")
