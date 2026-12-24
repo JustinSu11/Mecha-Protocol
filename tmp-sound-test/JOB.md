@@ -30,11 +30,11 @@ Set the workspace attributes `MechTest = 0` and `BotTest = 10` in Edit, then pla
 
 With a cannon on the player's mech, or by calling the same server code that fires a gun:
 
-1. Three shots at the ground. Pass: `CannonGround` rises by one per shot, `CannonHit` doesn't.
+1. Three shots at the ground, and three at a slope of rock (`ScrapBanks.Slope`). Pass: `CannonGround` rises by one per shot, `CannonHit` doesn't.
 2. Three shots at a wreck or a wall of steel. Pass: `CannonHit` rises by one per shot, `CannonGround` doesn't.
-3. Three shots at a mech's armor. Pass: `CannonHit` rises.
+3. Ten shots at a mech that walks. Pass: `CannonHit` rises for every shot that did damage on the server, also when it breaks a part off.
 4. Three shots at the sky. Pass: neither rises (the dome's own sound, DomeHit, may).
-5. If it is quick: a mech with four machine guns fires for 5 seconds with no other machine gun near. Read `Fastest` after it. Pass: at most 17.
+5. A mech with four machine guns fires for 5 seconds with no other machine gun near. Read `Fastest` after it. Pass: at most 17. A build can only be saved in the hangar dock, so do this one in a normal match with bots (`Bracket = "Rookie"`, no `MechTest`).
 
 If a step takes more than three tries, skip it and say so. Don't change the game's code to get past it.
 
