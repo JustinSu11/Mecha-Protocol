@@ -34,13 +34,14 @@ local function collect(player: Player)
 	end)
 	local gifts = if ok then GiftBox.read(raw) else nil
 	if gifts and #gifts > 0 then
-		local isRestricted = not RandomItemPolicy.wait(player)
+		local mayHave = RandomItemPolicy.wait(player)
 		local taken: { [string]: boolean } = {}
 		for _, gift in gifts do
 			local product = Products.list[gift.product]
-			-- An older server may not know the product yet. The gift then waits for a newer one.
-			if product then
-				PlayerData.addPurchase(player, gift.id, product, isRestricted)
+			-- An older server may not know the product yet. The gift then waits for a newer one. Crates wait in the box
+			-- until it is known whether the player may have them.
+			if product and (product.kind ~= "Crate" or mayHave ~= nil) then
+				PlayerData.addPurchase(player, gift.id, product, mayHave == false)
 				taken[gift.id] = true
 			end
 		end

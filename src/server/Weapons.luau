@@ -75,16 +75,42 @@ function Weapons.isAirborne(mech: Model): boolean
 	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
 end
 
+-- Where the part of a mech is that is closest to `spot`.
+local function partNearest(mech: Model, spot: Vector3): Vector3
+	local nearest, distance = spot, math.huge
+	for _, block in mech:GetChildren() do
+		if block:IsA("BasePart") and block:GetAttribute("Index") then
+			local away = (block.Position - spot).Magnitude
+			if away < distance then
+				nearest, distance = block.Position, away
+			end
+		end
+	end
+	return nearest
+end
+
 -- Turns a shot onto the enemy mech nearest to the aim, if one is within `degrees` of it, in reach and in sight.
 local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, params: RaycastParams): RaycastResult?
 	local best = -1
 	local bestHit: RaycastResult? = nil
 	for _, other in MechHealth.enemiesOf(mech) do
-		local to = other:GetBoundingBox().Position - from
+		-- Turning onto a cloaked mech would give it away.
+		if other:GetAttribute("Cloaked") == true then
+			continue
+		end
+		local middle = other:GetBoundingBox().Position
+		local to = middle - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
 			-- Something in the way, or a part of another mech, breaks it.
 			local hit = workspace:Raycast(from, to.Unit * path.Magnitude, params)
+			if not (hit and hit.Instance.Parent == other) then
+				-- A mech can have a gap in its middle, such as between its legs. Then the shot goes for the part next to it.
+				local way = partNearest(other, middle) - from
+				if way.Magnitude <= path.Magnitude and Aim.within(way.Unit:Dot(path.Unit), degrees) then
+					hit = workspace:Raycast(from, way.Unit * path.Magnitude, params)
+				end
+			end
 			if hit and hit.Instance.Parent == other then
 				best, bestHit = straightness, hit
 			end
@@ -108,15 +134,17 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 	return if first then from + way * first else nil
 end
 
--- Damages every part of other mechs within `radius` of where a shot landed, less toward the edge. Returns what it dealt
--- to `struck`, how much of that the shield took, and the mechs it damaged. It shoves each mech once, with its hardest hit,
--- however many parts it reaches. `boost` gives how many times its damage it deals to each mech, if that differs.
+-- Damages every other mech within `radius` of where a shot landed once, as in Robocraft: the part nearest to it takes the
+-- damage, less toward the edge, and what is left goes on into the parts joined to that one. Returns what it dealt to
+-- `struck`, how much of that the shield took, and the mechs it damaged. `boost` gives how many times its damage it deals
+-- to each mech, if that differs.
 local function burst(
 	mech: Model,
 	at: Vector3,
 	radius: number,
 	damage: number,
 	shove: Shove.Shove,
+	carries: number?,
 	struck: Instance?,
 	boost: ((target: Instance) -> number)?
 ): (number, number, { [Instance]: boolean })
@@ -129,29 +157,23 @@ local function burst(
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
-	-- Measured to the nearest point of each part's box, so a big part that was hit directly gets all of it. All of them
-	-- are measured before the first one is damaged, because parts can move into other blocks when one breaks off.
-	local reached: { { target: Model, index: number, share: number } } = {}
-	local nearest: { [Model]: number } = {}
+	-- Measured to the nearest point of each part's box, so a big part that was hit directly gets all of it.
+	local nearest: { [Model]: { index: number, share: number } } = {}
 	for _, block in workspace:GetPartBoundsInRadius(at, radius, params) do
 		local target = block.Parent
 		for _, box in if target and target:IsA("Model") then MechHealth.boxes(block) else {} do
 			local share = Splash.share(distanceTo(box.frame, box.size, at), radius)
-			if share > 0 then
-				table.insert(reached, { target = target :: Model, index = box.index, share = share })
-				nearest[target :: Model] = math.max(nearest[target :: Model] or 0, share)
+			local best = nearest[target :: Model]
+			if share > (if best then best.share else 0) then
+				nearest[target :: Model] = { index = box.index, share = share }
 			end
 		end
 	end
-	local blast: MechHealth.Blast = {}
-	for _, part in reached do
-		local target = part.target
-		local times = if boost then boost(target) else 1
-		local pushes = { force = shove.force * (nearest[target] or 0), light = shove.light }
-		local amount = damage * part.share * times
-		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, blast)
+	for target, part in nearest do
+		local pushes = { force = shove.force * part.share, light = shove.light }
+		local amount = damage * part.share * (if boost then boost(target) else 1)
+		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, nil, carries)
 		if lost > 0 then
-			nearest[target] = nil
 			hurt[target] = true
 		end
 		if target == struck then
@@ -159,18 +181,17 @@ local function burst(
 			soaked += held
 		end
 	end
-	MechHealth.settle(blast)
 	return dealt, soaked, hurt
 end
 
 -- A lobbed shot comes down on `spot` from above, so it lands on whatever is over it: a roof, or a flying mech.
-local function land(mech: Model, spot: Vector3, radius: number, damage: number, shove: Shove.Shove)
+local function land(mech: Model, spot: Vector3, gun: Parts.Gun, damage: number, shove: Shove.Shove)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local drop = Vector3.yAxis * Splash.DROP
 	local result = workspace:Raycast(spot + drop, -2 * drop, params)
-	burst(mech, if result then result.Position else spot, radius, damage, shove)
+	burst(mech, if result then result.Position else spot, gun.splash or 0, damage, shove, gun.carries)
 end
 
 -- Flies a missile until it hits something or is out of fuel. What it hits counts for the mech that fired it.
@@ -181,14 +202,16 @@ local function chase(
 	flight: Homing.Flight,
 	damage: number,
 	params: RaycastParams,
-	shove: Shove.Shove
+	shove: Shove.Shove,
+	carries: number?
 )
 	while true do
 		local isOver, hit = Homing.step(flight, RunService.Heartbeat:Wait(), params)
 		if isOver then
 			-- The mech may have been destroyed in the meantime.
 			if hit and mech.Parent then
-				local share = Bubble.spills(MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove))
+				local share =
+					Bubble.spills(MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove, carries))
 				local hear = spilled
 				if share and hear then
 					hear(gun, hit.Position, share)
@@ -227,15 +250,20 @@ local function watchCharge(mech: Model, block: BasePart)
 	end
 end
 
--- Returns whether a gun is fully charged and fires now. Every device shows the charge through the attribute.
-local function charge(mech: Model, block: BasePart, length: number, now: number, press: number): boolean
+-- Returns whether a gun is fully charged and fires now. Every device shows the charge through the attribute. With `keeps`,
+-- as for the lock of a missile launcher, it stays charged for as long as the trigger is held.
+local function charge(mech: Model, block: BasePart, length: number, now: number, press: number, keeps: boolean): boolean
 	local before = charges[block]
 	local state, fires = Charge.hold(before, now, length, press)
-	if fires then
+	if fires and not keeps then
 		stopCharge(block)
 		return true
 	end
 	charges[block] = state
+	if fires then
+		block:SetAttribute("Charging", nil)
+		return true
+	end
 	if not before then
 		block:SetAttribute("Charging", true)
 		task.spawn(watchCharge, mech, block)
@@ -270,7 +298,12 @@ local function takeTurns(mech: Model, now: number, overclocked: boolean)
 		for _, entry in guns do
 			if readyAt(entry.block) <= now then
 				turn += 1
-				local length = Reload.time(entry.gun.cooldown, entry.gun.charge, 1 / Reload.crowd(#guns), overclocked)
+				local length = Reload.time(
+					entry.gun.cooldown,
+					Reload.charge(entry.gun),
+					1 / Reload.crowd(#guns, entry.gun),
+					overclocked
+				)
 				entry.block:SetAttribute("ReadyAt", now + Reload.turn(turn, #guns, length))
 			end
 		end
@@ -278,20 +311,22 @@ local function takeTurns(mech: Model, now: number, overclocked: boolean)
 end
 
 -- A railgun shot goes on through each part it breaks, with the damage it has left, up to `times` more parts. `left` is
--- that damage, and `reach` how many studs of its range are left. Returns where it stopped, if it hit something more.
+-- that damage, and `reach` how many studs of its range are left. What the last one leaves goes on into the parts joined to
+-- it. Returns where it stopped, if it hit something more.
 local function pierce(
 	mech: Model,
 	hit: RaycastResult,
 	along: Vector3,
 	reach: number,
 	left: number,
-	times: number
+	times: number,
+	carries: number?
 ): Vector3?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local skip: { Instance } = { mech, hit.Instance }
 	local at, stop = hit.Position, nil
-	for _ = 1, times do
+	for more = 1, times do
 		if left <= 0 or reach <= 0 then
 			break
 		end
@@ -305,8 +340,15 @@ local function pierce(
 			break
 		end
 		-- The first part it hit already shoved the mech with the whole shot.
-		local dealt, soaked =
-			MechHealth.hit(nextHit.Instance, nextHit.Position, left, mech, "Shot", { force = 0, light = false })
+		local dealt, soaked = MechHealth.hit(
+			nextHit.Instance,
+			nextHit.Position,
+			left,
+			mech,
+			"Shot",
+			{ force = 0, light = false },
+			if more == times then carries else nil
+		)
 		left = Damage.pierces(left, dealt, soaked)
 		reach -= nextHit.Distance
 		at = nextHit.Position
@@ -423,7 +465,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 	for _, block in mech:GetChildren() do
 		local part = Parts.list[block.Name]
 		local gun = part and part.gun
-		if not gun or not block:IsA("BasePart") or now < readyAt(block) or Parts.jobs[block.Name] ~= firing then
+		if not gun or not block:IsA("BasePart") or Parts.jobs[block.Name] ~= firing then
+			continue
+		end
+		-- A missile launcher keeps its lock while it reloads.
+		if gun.fly and charges[block] then
+			charges[block] = Charge.hold(charges[block], now, 0, press)
+		end
+		if now < readyAt(block) then
 			continue
 		end
 		-- The arms of a mech take turns.
@@ -449,10 +498,12 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		end
 		local cost = Energy.cost(gun)
 		if energy < cost then
-			stopCharge(block)
+			if not gun.fly then
+				stopCharge(block)
+			end
 			continue
 		end
-		if gun.charge and not charge(mech, block, gun.charge, now, press) then
+		if gun.charge and not charge(mech, block, gun.charge, now, press, gun.fly ~= nil) then
 			continue
 		end
 		local sprays = Parts.jobs[block.Name] == Bloom.JOB
@@ -471,8 +522,8 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 		local passive = Passives.of(block.Name)
 		local rate = if passive and passive.name == "Spin-up" then spin else 1
 		local count = counts[Parts.jobs[block.Name]] or 1
-		local crowd = Reload.crowd(count)
-		local length = Reload.time(gun.cooldown, gun.charge, rate / crowd, overclocked)
+		local crowd = Reload.crowd(count, gun)
+		local length = Reload.time(gun.cooldown, Reload.charge(gun), rate / crowd, overclocked)
 		block:SetAttribute("ReadyAt", Reload.next(readyAt(block), now, length))
 		if gun.punch then
 			nextPunch[mech] = Reload.next(nextPunch[mech] or 0, now, Reload.turn(2, count, length))
@@ -510,36 +561,45 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif gun.fly then
 				local other = hit and hit.Instance.Parent
-				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+				-- A cloaked mech can't be locked: the missile only flies on to where it was aimed.
+				if
+					hit
+					and other
+					and other:IsA("Model")
+					and other:GetAttribute("Cloaked") ~= true
+					and table.find(MechHealth.enemiesOf(mech), other)
+				then
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)
-				task.spawn(chase, mech, block, flight, damage, params, shove)
+				task.spawn(chase, mech, block, flight, damage, params, shove, gun.carries)
 			elseif gun.lob and gun.splash then
 				-- It flies over whatever is in the way, to the aimed spot or as far as it reaches.
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
-				task.delay(gun.lob, land, mech, to, gun.splash, damage, shove)
+				task.delay(gun.lob, land, mech, to, gun, damage, shove)
 			elseif gun.splash then
-				dealt, soaked = burst(mech, to, gun.splash, damage, shove, struck)
+				dealt, soaked = burst(mech, to, gun.splash, damage, shove, gun.carries, struck)
 			elseif gun.flak then
-				local burstAt = fuse(mech, from, to - from, gun.flak)
+				local burstAt = fuse(mech, from, to - from, gun.flak * Flak.TRIGGER)
 				if burstAt then
 					to, bursts = burstAt, true
 					local stacks = flakStacks[mech] or {}
 					flakStacks[mech] = stacks
-					local _, _, hurt = burst(mech, to, gun.flak, damage, shove, nil, function(other: Instance): number
+					local function boost(other: Instance): number
 						return Flak.boost(Flak.steps(stacks[other], now))
-					end)
+					end
+					local _, _, hurt = burst(mech, to, gun.flak, damage, shove, gun.carries, nil, boost)
 					Flak.record(stacks, hurt, now)
 				elseif hit then
-					dealt, soaked =
-						MechHealth.hit(hit.Instance, hit.Position, damage * Flak.GROUND_SHARE, mech, "Shot", shove)
+					dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove, gun.carries)
 				end
 			elseif hit then
-				dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove)
+				local carries = if gun.pierce then nil else gun.carries
+				dealt, soaked = MechHealth.hit(hit.Instance, hit.Position, damage, mech, "Shot", shove, carries)
 				local left = if gun.pierce then Damage.pierces(damage, dealt, soaked) else 0
 				if gun.pierce and left > 0 then
-					to = pierce(mech, hit, path.Unit, path.Magnitude - hit.Distance, left, gun.pierce) or to
+					local reach = path.Magnitude - hit.Distance
+					to = pierce(mech, hit, path.Unit, reach, left, gun.pierce, gun.carries) or to
 				end
 			end
 			table.insert(shots, {

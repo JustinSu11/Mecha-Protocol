@@ -22,6 +22,8 @@ export type View = {
 	isRepairing: boolean,
 	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
 	hasCrateFailed: boolean,
+	-- The names of the buttons on the player's controller.
+	pad: { open: string, fire: string, repair: string },
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -30,6 +32,13 @@ local MARGIN, GAP = 40, 21
 
 -- A part of the screen that the marker stays out of, such as the prompt, a button or the crosshair.
 export type Box = { left: number, right: number, top: number, bottom: number }
+
+-- Whether two mechs can hurt each other, as far as first fights go. The target of one only trades damage with the new
+-- player it stands there for. A player's mech is named after their user ID.
+function FirstFight.mayTrade(one: Instance, other: Instance): boolean
+	local first, second = one:GetAttribute("TargetOf"), other:GetAttribute("TargetOf")
+	return (first == nil or other.Name == tostring(first)) and (second == nil or one.Name == tostring(second))
+end
 
 -- The step after looking at the facts. Nothing once it is all done.
 function FirstFight.next(stage: Stage, facts: Facts): Stage?
@@ -64,7 +73,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 		if view.isPiloting then
 			return if isTouch
 				then "Tap Leave: open your Rustbox"
-				else `Press {pick(input, "X", "", "Y")} to open your free Rustbox`
+				else `Press {pick(input, "X", "", view.pad.open)} to open your free Rustbox`
 		elseif not view.hasCrateFailed then
 			return "Here comes your free Rustbox"
 		end
@@ -77,7 +86,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			else `Walk to the marker with {pick(input, "W A S D", "", "the left stick")}`
 	elseif stage == "Aim" then
 		return if view.hasAimed
-			then pick(input, "Hold the left mouse button to fire", "Hold Fire", "Hold RT to fire")
+			then pick(input, "Hold the left mouse button to fire", "Hold Fire", `Hold {view.pad.fire} to fire`)
 			elseif isTouch then "Aim at the red mech"
 			else "Put your crosshair on the red mech"
 	elseif stage == "Break" then
@@ -86,7 +95,7 @@ function FirstFight.prompt(stage: Stage, view: View): string
 		return if view.isRepairing
 			then "Repairing, stay still"
 			elseif isTouch then "Stand still and tap Repair"
-			else `Stand still and {pick(input, "press R", "", "press X")} to repair`
+			else `Stand still and {pick(input, "press R", "", `press {view.pad.repair}`)} to repair`
 	end
 	return if isTouch then "Walk into an airlock" else "Walk into an airlock for a real match"
 end

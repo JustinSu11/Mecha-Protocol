@@ -234,8 +234,8 @@ for _, height in { 100, 60 } do
 		local hit = pull(mine, over)
 		assert(hit and hit.mech == enemy, `No punch at a mech of {height} studs that is {gap} studs away`)
 		assert(
-			hit.damage == 120 and (hit.at - shoulder).Magnitude <= 70,
-			"A Junk punch deals 120 damage up to 70 studs away"
+			hit.damage == 80 and (hit.at - shoulder).Magnitude <= 70,
+			"A Junk punch deals 80 damage up to 70 studs away"
 		)
 		local way = (hit.at - shoulder).Unit
 		assert(math.deg(math.acos(-way.Z)) <= 45.1, "An arm aims 45 degrees to each side")
@@ -306,6 +306,15 @@ assert(hit and hit.mech == enemy, "The enemy next to a squadmate gets the punch"
 begin()
 other(30, 0, nil, 60):SetAttribute("Cloaked", true)
 assert(not pull(fighter(), over), "An arm finds a cloaked mech")
+
+-- It leaves another new player's first target alone, and punches their own.
+for _, entry in { { name = "7", punches = true }, { name = "8", punches = false } } do
+	begin()
+	local mine = fighter()
+	mine.Name = entry.name
+	other(30, 0, nil, 60):SetAttribute("TargetOf", 7)
+	assert((pull(mine, over) ~= nil) == entry.punches, `The arm of player {entry.name} and the target of player 7`)
+end
 
 -- A mech that gets away during the wind-up isn't hit.
 begin()

@@ -13,7 +13,7 @@ end
 
 local starter = MechStats.of(StarterKit.build)
 assert(
-	starter.speed == 60 and starter.weight == 16 * 6 + 25 * 2 + 25 and starter.height == 60,
+	starter.speed == 82 and starter.weight == 16 * 6 + 25 * 2 + 25 and starter.height == 60,
 	"The starter mech isn't the sum of its parts"
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
@@ -44,7 +44,7 @@ assert(starter.bodyLow.y == -10, "The box around the body leaves out the legs")
 local mixed = with(function(build)
 	build[8] = { id = "JunkTrack", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 }
 end)
-assert(mixed.speed == 45)
+assert(mixed.speed == 82, "Legs are slower than tracks")
 -- No movement parts left: stuck.
 local stuck = MechStats.of({ { id = "JunkFrame" }, { id = "JunkCannon", parent = 1, snap = 3 } })
 assert(stuck.speed == 0 and stuck.turnRate == 0)
@@ -61,7 +61,7 @@ assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) 
 -- test mech is heavier than that, so it crawls at a tenth.
 local loaded = MechStats.of(heavy)
 assert(loaded.weight > math.sqrt(10) * loaded.carry, "The load test mech is lighter than this test needs")
-assert(loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
+assert(math.abs(loaded.speed - 82 * 0.1) < 1e-9, "Weight never stops a mech completely")
 
 -- Thrusters. One on the back of a frame pushes forward without turning the mech.
 assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
@@ -83,6 +83,13 @@ local jumper = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", paren
 assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
 local pressed = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
+-- DESIGN.md: thrusters that push down do nothing. So one on top takes nothing from the one underneath.
+local both = MechStats.of({
+	{ id = "JunkFrame" },
+	{ id = "JunkThruster", parent = 1, snap = 6 },
+	{ id = "JunkThruster", parent = 1, snap = 1 },
+})
+assert(both.jump > 0 and both.fly > 0, "A thruster on top stopped the one underneath")
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
