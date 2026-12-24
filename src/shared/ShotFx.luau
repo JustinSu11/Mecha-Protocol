@@ -268,13 +268,14 @@ local muzzles: { [string]: (tone: Tone) -> Effect } = {
 		return {
 			layers = {
 				burst("Star", tone.hot, 0.09, 15, 19, true),
-				burst("Glow", tone.fire, 0.1, 30, 24),
+				-- As long as its sound is at its loudest.
+				burst("Glow", tone.fire, 0.3, 30, 22),
 				jet(tone, 0.15, 30, 38, 1, 0),
 				haze(tone, 3, 0.03, 0.8, 13, 22, 2, 60, 14, 0.5),
 				needles(tone, 0.2, 9, 9, 260, 13),
 				embers(tone, 0.6, 0.9, 9, 110, 26),
 				haze(tone, 7, 0.1, 1.6, 10, 22, 2, 10, 50, 0.55),
-				lamp(tone, 0.12, 6, 50),
+				lamp(tone, 0.3, 6, 50),
 			},
 			skipped = { [5] = NOTHING_TOUCHED },
 		}
