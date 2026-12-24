@@ -20,7 +20,9 @@ local function one(n)
 	return string.format("%.1f", n)
 end
 
-for _, name in { "MouseLock", "Pilot", "Walk", "ThrusterFlames", "HoverDust" } do
+local STARTS =
+	{ "MouseLock", "Pilot", "Walk", "ThrusterFlames", "HoverDust", "ShowpiecePlayer", "PartAuras", "GradeEffects" }
+for _, name in STARTS do
 	task.spawn(function()
 		local ok, problem = pcall(function()
 			require(Client:WaitForChild(name)).start()

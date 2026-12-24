@@ -1,7 +1,7 @@
 --!nonstrict
 -- Test only. The mechs that the flying test builds, on the game's own grid: x is right, y is up, z is back (the front is
 -- -z), one cell is 10 studs. Each part is placed by the lowest cell it takes, so this reads like a drawing.
-return function(MechLayout)
+return function(MechLayout, Grades)
 	local TOP, BOTTOM, LEFT, RIGHT = 1, 2, 3, 4
 
 	local function new()
@@ -175,5 +175,14 @@ return function(MechLayout)
 		m.add("JunkMachineGun", RIGHT, 3, 1, -1)
 		m.add("JunkMachineGun", LEFT, -4, 1, -1)
 	end)
+	-- One mech for each grade with its rotor and both its wings, to look at the models: `gradeJunk` to `gradeForbidden`.
+	for _, grade in Grades.names do
+		make("grade" .. grade, function(m)
+			m.frames(-1, 1, 0, 2, -6, 6)
+			m.add(grade .. "Rotor", TOP, -3, 2, 0)
+			m.add(grade .. "Wing", RIGHT, 1, 0, -5)
+			m.add(grade .. "Wing", LEFT, -7, 0, -5)
+		end)
+	end
 	return builds
 end

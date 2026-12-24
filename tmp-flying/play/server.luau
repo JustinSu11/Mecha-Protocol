@@ -18,7 +18,8 @@ local Trial = ReplicatedStorage:WaitForChild("FlyPlay")
 local MechDrive = require(Shared.MechDrive)
 local MechLayout = require(Shared.MechLayout)
 local Parts = require(Shared.Parts)
-local Builds = require(Trial.builds)(MechLayout)
+local Grades = require(Shared.Grades)
+local Builds = require(Trial.builds)(MechLayout, Grades)
 local BotBrain = require(Server.BotBrain)
 local BotBuilds = require(Server.BotBuilds)
 local Bots = require(Server.Bots)
@@ -1002,6 +1003,15 @@ local function show()
 			end)
 		end
 	end
+	-- A row for the 12 grades, behind the others.
+	for index, grade in Grades.names do
+		local r = spawn("grade" .. grade, V(O.X + (index - 6.5) * 450, O.Y, O.Z + 1500))
+		gallery["grade" .. grade] = r
+		task.spawn(function()
+			sleep(3)
+			takeOff(r, 60)
+		end)
+	end
 end
 workspace:GetAttributeChangedSignal("FlyView"):Connect(function()
 	local view = workspace:GetAttribute("FlyView")
@@ -1010,13 +1020,19 @@ workspace:GetAttributeChangedSignal("FlyView"):Connect(function()
 	if not r then
 		workspace:SetAttribute("ViewFrom", nil)
 		if view ~= nil then
-			say(`views: no view "{view}". Use "<mech> side|quarter near|far", mechs: {table.concat(ORDER, ", ")}`)
+			say(
+				`views: no view "{view}". Use "<mech> side|front|top|quarter near|far", mechs: {table.concat(
+					ORDER,
+					", "
+				)}`
+			)
 		end
 		return
 	end
 	local box, size = r.mech:GetBoundingBox()
 	local reach = math.max(size.X, size.Y, size.Z) * (if far == "far" then 5 else 1.3)
-	local way = if side == "side" then V(1, 0.08, 0) else V(0.7, 0.35, -0.7).Unit
+	local ways = { side = V(1, 0.08, 0), front = V(0, 0.2, -1).Unit, top = V(0.1, 1, -0.3).Unit }
+	local way = ways[side] or V(0.7, 0.35, -0.7).Unit
 	focus.Position = box.Position
 	player.ReplicationFocus = focus
 	workspace:SetAttribute("ViewAt", box.Position)
@@ -1100,6 +1116,6 @@ release()
 show()
 sleep(14)
 workspace:SetAttribute("FlyPhase", "views")
-say(`views ready: workspace:SetAttribute("FlyView", "<mech> side|quarter near|far")`)
+say(`views ready: workspace:SetAttribute("FlyView", "<mech> side|front|top|quarter near|far")`)
 say(`server checks: {passed} ok, {failed} FAIL`)
 say("RESULT done")
