@@ -47,6 +47,8 @@ local FLASH, STOPS = 0.035, 3
 local BURNS = 1.2
 -- How far the reveal is over when the camera leaves the close-up and shows the whole part. Lower strengths have no close-up.
 local CLOSE_UP, CLOSE_FROM = 0.3, 3
+-- In pixels on the screen.
+local SMALLEST_WORDS = 13
 -- How long the sound of a crate swells before its loudest moment, for each strength, in seconds. The part appears at that moment.
 local SWELLS = { 0, 0.05, 0.8, 0.6 }
 -- How loud the film is next to the same sounds in a fight.
@@ -147,10 +149,16 @@ local function build(
 	local cover = FilmKit.bar(page, wide / 2, high / 2, wide, high, NIGHT, 30)
 	cover.BackgroundTransparency = 1
 	kit.gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-	UserInputService.MouseIconEnabled = false
+	-- No joystick or jump button over the film on a phone.
+	local hadControls = GuiService.TouchControlsEnabled
+	UserInputService.MouseIconEnabled, GuiService.TouchControlsEnabled = false, false
 	table.insert(undo, function()
-		UserInputService.MouseIconEnabled = true
+		UserInputService.MouseIconEnabled, GuiService.TouchControlsEnabled = true, hadControls
 	end)
+	-- Small words stay readable on a phone.
+	local function readable(size: number): number
+		return math.max(size, SMALLEST_WORDS * wide / camera.ViewportSize.X)
+	end
 	local began = os.clock()
 	while cover.BackgroundTransparency > 0 do
 		task.wait()
@@ -233,6 +241,10 @@ local function build(
 			made:Destroy()
 		end)
 		return made
+	end
+	-- 0 on an upright phone, which shows little to the sides, up to 1 on a tablet, a sideways phone or a PC.
+	local function broad(): number
+		return math.clamp((camera.ViewportSize.X / camera.ViewportSize.Y - 0.5) / 0.8, 0, 1)
 	end
 	local tint = WHITE
 
@@ -329,7 +341,8 @@ local function build(
 				local through = since / lasts
 				-- It comes in from behind the camera, hangs there, and races off toward the clouds.
 				local comes, goes = early(share(0, 0.4, through)), late(share(0.72, 1, through))
-				local rest = V(16 + 10 * through, -8 - 4 * through, -118)
+				-- On an upright phone it falls through the middle.
+				local rest = V((16 + 10 * through) * broad(), -8 - 4 * through, -118)
 				local spot = rest + V(-78, 52, 14) * (1 - comes) + V(420, -300, -260) * goes
 				local spin = turned(rad(-24 + 26 * through), rad(28 - 46 * through), rad(-26 - 20 * through))
 				fall(base * spot, way, base.Rotation * spin, eye, 300, 0, now)
@@ -858,6 +871,9 @@ local function build(
 		shows.model:Destroy()
 	end)
 	local reach = shows.size.Magnitude
+	-- How far away the camera has to be for all of the part: a leg is tall, and an upright phone shows little to the sides.
+	local across = Vector3.new(shows.size.X, 0, shows.size.Z).Magnitude
+	local fits = across * 1.6 * camera.ViewportSize.Y / camera.ViewportSize.X
 	-- The longest side runs across the picture, and it shows its right side.
 	local isLong = shows.size.Z > shows.size.X * 1.2
 	local black = Instance.new("Highlight")
@@ -903,7 +919,7 @@ local function build(
 		local rays = FilmKit.card(own5, FilmPictures.rays, color:Lerp(HOT, 0.4), 1.6)
 		local flare = FilmKit.card(own5, FilmPictures.flare, HOT, 1.6)
 		-- So near that the part fills almost half of the picture.
-		local near = math.clamp(reach * 1.2, 50, 150)
+		local near = math.max(math.clamp(reach * 1.2, 50, 150), shows.size.Y * 1.7, fits)
 		local look = if isLong then V(1, 0.16, 0) else V(0.35, 0.06, 1)
 		scenes.Outline = {
 			folder = own5,
@@ -947,11 +963,15 @@ local function build(
 	-- ---------- 6. there it is
 	do
 		local own6 = folder("Reveal")
-		local far = math.clamp(reach * (if strength >= CLOSE_FROM then 1.05 else 1.2), 24, 130)
+		-- The tip of a blade points up, so it needs more room.
+		local isNearer = strength >= CLOSE_FROM and Parts.jobs[best] ~= "Blade"
+		local usual = math.clamp(reach * (if isNearer then 1.05 else 1.2), 24, 130)
+		-- The words take the lower third, so a tall part has to fit above them.
+		local far = math.max(usual, shows.size.Y * 1.85, fits)
 		local size = far / 62
 		-- High above the arena, so none of its ground is in the picture.
 		local aloft = 460
-		local rest = V(3 * size, aloft, 0)
+		local rest = V(3 * size * broad(), aloft, 0)
 		local look = if isLong then V(1, 0.2, 0.5) else V(0.5, 0.08, 1)
 		-- The camera flies along the part first, close by, and then shows all of it.
 		local takes = shots[#shots].lasts
@@ -980,7 +1000,7 @@ local function build(
 		local wave = FilmKit.card(own6, FilmPictures.ring, HOT, 2)
 		local glint = FilmKit.card(own6, FilmPictures.flare, HOT, 1.8)
 		local function lampBeside(x: number, y: number, z: number, one: Color3, bright: number)
-			local spot = rest + V(x, y, z) * math.min(size, 1.4)
+			local spot = rest + V(x, y, z) * math.min(usual / 62, 1.4)
 			FilmKit.lamp(own6, at(spot.X, spot.Y, spot.Z), one, bright)
 		end
 		lampBeside(20, 26, 30, hex("F2F4FF"), 4)
@@ -988,6 +1008,11 @@ local function build(
 		lampBeside(24, 16, -28, hex("FFC9A8"), 9)
 		lampBeside(-26, 12, -30, color, 8)
 		lampBeside(6, -26, 8, color, 5)
+		-- A tall part is dark at its ends without these.
+		if shows.size.Y > 30 then
+			lampBeside(10, 20, 24, hex("F2F4FF"), 5)
+			lampBeside(-10, -18, 24, hex("F2F4FF"), 5)
+		end
 		-- Embers that hang all around the part, and mist on the ground.
 		local motes = FilmKit.air(own6, CF(at(0, aloft + 2, -30)), V(200, 120, 90), {
 			image = FilmPictures.glow,
@@ -1044,9 +1069,20 @@ local function build(
 		local middle, most = wide / 2, wide * 0.86
 		local kind = string.upper(if set then set.name else Parts.jobs[best] or part.kind)
 		local lines = {
-			FilmKit.words(title, spaced(Grades.names[grade]), middle, high - 272, 42, most, BOLD, color, 4, center),
+			FilmKit.words(
+				title,
+				spaced(Grades.names[grade]),
+				middle,
+				high - 272,
+				readable(42),
+				most,
+				BOLD,
+				color,
+				4,
+				center
+			),
 			FilmKit.words(title, spaced(part.name), middle, high - 182, 104, most, THIN, WHITE, 4, center),
-			FilmKit.words(title, kind, middle, high - 60, 28, most, BOLD, hex("CDD6F2"), 4, center),
+			FilmKit.words(title, kind, middle, high - 60, readable(28), most, BOLD, hex("CDD6F2"), 4, center),
 		}
 		scenes.Reveal = {
 			folder = own6,
@@ -1096,7 +1132,8 @@ local function build(
 				local orbit = if isStill then 0 else -0.16 + 0.22 * settled + math.max(shown, 0) * 0.03
 				local away = far * (if isStill then 1 else 1.22 - 0.22 * settled - math.max(shown, 0) * 0.012)
 				local eye = at(math.sin(orbit) * away, aloft - 10 * size, math.cos(orbit) * away)
-				local to = at(0, aloft - 8 * size, 0)
+				-- Above the words, but on an upright phone not up in the corner with the buttons.
+				local to = at(0, aloft - 8 * size * broad(), 0)
 				local field, roll = 50, 0
 				if shown < 0.6 and close > 0 then
 					local flown = smooth(share(0, close, since)) * 0.92 + 0.08 * share(0, close, since)
@@ -1154,7 +1191,8 @@ local function build(
 		}
 	end
 
-	local skipWords = FilmKit.words(page, "", wide - 92, 46, 28, 600, BOLD, WHITE, 12, Enum.TextXAlignment.Right).label
+	local skipWords =
+		FilmKit.words(page, "", wide - 92, 46, readable(28), 600, BOLD, WHITE, 12, Enum.TextXAlignment.Right).label
 	local edge = Instance.new("UIStroke")
 	edge.Color, edge.Thickness, edge.Transparency = NIGHT, 2, 0.3
 	edge.Parent = skipWords
