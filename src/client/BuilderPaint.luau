@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
+local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
@@ -30,6 +31,8 @@ export type Painter = {
 	apply: (build: BuildRules.Build, index: number) -> BuildRules.Build,
 	applyAll: (build: BuildRules.Build) -> BuildRules.Build,
 	hint: () -> string,
+	-- The picked color, where a controller starts.
+	first: () -> GuiButton?,
 }
 
 local SWATCH = 38
@@ -348,6 +351,19 @@ function BuilderPaint.new(
 	redraw()
 	isBuilt = true
 
+	-- With many colors the picked one is far down, so the paints come out with it in view.
+	parent:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not parent.Visible then
+			return
+		end
+		-- A frame later the list is laid out.
+		task.wait()
+		local swatch = colorButtons[color]
+		local top = (swatch.AbsolutePosition.Y - scroll.AbsolutePosition.Y) / TvScale.now() + scroll.CanvasPosition.Y
+		local at = BuilderLayout.scrollTo(scroll.CanvasPosition.Y, TvScale.size(scroll).Y, top, SWATCH)
+		scroll.CanvasPosition = Vector2.new(0, at)
+	end)
+
 	local painter = {} :: Painter
 
 	function painter.wantsSample(): boolean
@@ -404,6 +420,10 @@ function BuilderPaint.new(
 			return `Click a part to color its effects: {nameOf(color)}.`
 		end
 		return `Click a part to paint its {area} color: {nameOf(color)}.`
+	end
+
+	function painter.first(): GuiButton?
+		return colorButtons[color]
 	end
 
 	return painter
