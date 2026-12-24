@@ -10,7 +10,6 @@ local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Reload = require(Shared:WaitForChild("Reload"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
-local CameraShake = require(script.Parent:WaitForChild("CameraShake"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Walk = require(script.Parent:WaitForChild("Walk"))
@@ -150,7 +149,6 @@ end
 
 function Turrets.start()
 	local own = tostring(Players.LocalPlayer.UserId)
-	CameraShake.start()
 	Nearby.animate(function(mech, _, seconds)
 		local armed = mech:GetAttribute("Armed") == true
 		-- An arm that had just punched when the fight ended has to come back first, and barrels have to stop.
@@ -177,9 +175,6 @@ function Turrets.start()
 				local rotor = rotors[block]
 				if rotor then
 					turnRotor(block, rotor)
-				end
-				if armed and block:GetAttribute("Charging") == true then
-					CameraShake.rumble(block.Position)
 				end
 			end
 		end

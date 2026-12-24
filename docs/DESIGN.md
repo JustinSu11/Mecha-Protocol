@@ -1624,9 +1624,9 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 | Junk | Scrapshot | Scrap plates, mismatched bolts and an old engine block |
 | Military | Longbow | A clean steel tank cannon with a recoil system |
 | Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
-| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, the ground shakes and loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
+| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
 
-**The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. The ground shakes for everyone nearby meanwhile. Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
+**The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. Meanwhile the gun is heard locking on, and the ground effect below it shows. The view never shakes (Justin, see [What a fight shows](#what-a-fight-shows)). Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
 
 **Rules for models and effects**
 
