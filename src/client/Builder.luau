@@ -1427,6 +1427,7 @@ local function open(
 	end, false, Enum.ContextActionPriority.High.Value, table.unpack(padKeys))
 
 	RunService:BindToRenderStep("BuilderFly", Enum.RenderPriority.Camera.Value + 1, function(seconds: number)
+		stage.hold()
 		local function pull(...: Enum.KeyCode): number
 			for _, key in { ... } do
 				if held[key] then
@@ -1465,7 +1466,7 @@ local function open(
 		strikeOn()
 	end)
 
-	camera.CameraType = Enum.CameraType.Scriptable
+	stage.hold()
 	-- Nobody walks while building, and the jump button would cover the panels.
 	GuiService.TouchControlsEnabled = false
 	-- A match is about to take them away, so the builder closes by itself and nothing they built is lost.

@@ -2,6 +2,8 @@
 -- BACK TO BUILD returns you to the same spot." and "TRY IT on a part's page puts it on your own mech for a minute in the
 -- yard." Runs the real server rules with a stand-in dock, yard and save.
 local StandIns = require("./lib/standIns")
+local BuildRules = require("../src/shared/BuildRules")
+local MechLayout = require("../src/shared/MechLayout")
 local StarterKit = require("../src/shared/StarterKit")
 local roblox = require("@lune/roblox")
 
@@ -129,7 +131,22 @@ assert(stood == save.builds[1], "The tried part stayed in the dock")
 free = true
 
 -- TRY, for a minute from when it stands in the yard.
-assert(TryDrive.try(player, "SalvageRailgun") == "Your mech has nothing this can replace")
+-- A mech with every part it can have, and none like the new one.
+local own, full = save.builds[1], table.clone(StarterKit.build)
+for y = 3, 6 do
+	for x = -5, 4 do
+		for z = -5, 4 do
+			if #full < BuildRules.MAX_PARTS then
+				table.insert(full, { id = "JunkCube", cell = { x = x, y = y, z = z }, face = 1 })
+			end
+		end
+	end
+end
+save.builds[1] = (MechLayout.tidy(full))
+assert(#save.builds[1] == BuildRules.MAX_PARTS, "Not a full mech")
+assert(TryDrive.try(player, "SalvageShield") == "Your mech has no room for it")
+assert(not piloted and at("Trying") == nil, "They went out without the part")
+save.builds[1] = own
 assert(TryDrive.try(player, "SalvageLeg") == nil, "The part can't be tried")
 assert(piloted and TryDrive.isOn(player) and at("Trying") == "SalvageLeg")
 assert(legs() == "SalvageLeg", "The mech doesn't have the tried part")

@@ -43,7 +43,16 @@ local services: { [string]: any } = {
 		},
 	},
 }
+local results = false
 local modules: { [string]: any } = {
+	HangarMenu = {
+		isOpen = function()
+			return false
+		end,
+		showsResults = function()
+			return results
+		end,
+	},
 	AfterDeath = {
 		room = function()
 			return card
@@ -163,6 +172,17 @@ assert(not plates[prompt], "The prompt stays on the screen while watching")
 watching = nil
 look()
 assert(prompt.MaxActivationDistance == 10, "After watching, the player can't get into their mech")
+
+-- After a match on 2026-12-24, CLIMB IN lay over the buttons of the results, and E climbed in behind them.
+shown(prompt, nil)
+results = true
+look()
+assert(prompt.MaxActivationDistance == 0, "E gets a player into their mech behind the match results")
+left(prompt)
+assert(not plates[prompt], "CLIMB IN lies over the match results")
+results = false
+look()
+assert(prompt.MaxActivationDistance == 10, "After the results, the player can't get into their mech")
 
 -- Roblox draws its own black prompt for every one that doesn't say Custom.
 local function check(folder: string)

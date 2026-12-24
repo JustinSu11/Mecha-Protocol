@@ -144,7 +144,7 @@ local function check(radius: number)
 		local out = math.sqrt(at.X ^ 2 + at.Z ^ 2)
 		assert(out <= radius + 1 and out >= radius * 0.99 - 1, `a part is {out} out, not at {radius}`)
 		if part.Size.Y >= 330 and part.Size.X > 20 then
-			assert(part.Transparency > 0.3 and part.Transparency < 0.8, "the wall is see-through")
+			assert(part.Transparency > 0.3, "the wall is see-through")
 			high = math.max(high, at.Y + part.Size.Y / 2)
 		end
 		if at.Y < 20 then
@@ -163,6 +163,45 @@ now = 1200
 tick()
 check(700)
 assert(#made == count, "parts are moved, never made again")
+
+-- In the running game on 2026-12-24 the wall turned the whole view yellow once it was near, or between the camera and
+-- the player's mech, which can be 320 studs apart. Up close it is almost clear, and from afar it is still a wall.
+local function look(eye: any)
+	camera.CFrame = CFrame.new(eye)
+	tick()
+	local close, distant = 0, 0
+	for _, part in made do
+		if part.Size.Y >= 330 then
+			local from = part.CFrame:PointToObjectSpace(eye)
+			local away = Vector3.new(math.max(math.abs(from.X) - part.Size.X / 2, 0), 0, from.Z).Magnitude
+			if away <= 320 then
+				close += 1
+				assert(part.Transparency >= 0.8, `a piece {away} studs away is only {part.Transparency} see-through`)
+				assert(part.Size.X < 20 or part.Transparency >= 0.9, "the wall colors the view up close")
+				assert(part.Transparency < 1, "the wall is gone up close")
+			elseif away >= 1000 then
+				distant += 1
+				assert(part.Transparency < 0.7, `the wall can't be seen from {away} studs`)
+			end
+		end
+	end
+	assert(close > 0 and distant > 0, `{close} pieces close to the camera and {distant} far away`)
+	-- The line on the ground says where the edge is, however close it is.
+	for _, part in made do
+		if part.Size.Y < 10 and part.CFrame.Position.Y < 20 then
+			assert(part.Transparency == 0, "the line on the ground fades")
+		end
+	end
+end
+look(Vector3.new(650, 120, 0))
+look(Vector3.new(0, 200, 900))
+look(Vector3.new(-700, 120, 0))
+camera.CFrame = CFrame.new(0, 100, 0)
+tick()
+for _, part in made do
+	assert(part.Transparency < 0.8, "the wall fades though the camera is in the middle")
+end
+camera.CFrame = CFrame.new(1500, 100, 0)
 
 -- Whoever stays in the hangar doesn't get it, and it goes with the circle.
 mech.inMatch = false
