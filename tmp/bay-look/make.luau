@@ -1,12 +1,11 @@
 --!nocheck
--- Test only. Makes the pictures and meshes in memory, once in a session, by the names they get in models/assets.json. Nothing gets
--- uploaded, and none of it is kept when the place closes.
+-- Test only. Makes the meshes that aren't uploaded yet in memory, once in a session, by the names they get in models/assets.json.
+-- Everything else comes by its ID. Nothing gets uploaded, and none of it is kept when the place closes.
 local AssetService = game:GetService("AssetService")
 local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
 local Box = script.Parent
 
-local SIDE = 1024
 local made
 
 local function text(name)
@@ -22,13 +21,6 @@ local function unpacked(name)
 		Enum.CompressionAlgorithm.Zstd
 	)
 end
-local function picture(name)
-	local image = assert(AssetService:CreateEditableImage({ Size = Vector2.new(SIDE, SIDE) }), "no memory for " .. name)
-	image:WritePixelsBuffer(Vector2.zero, Vector2.new(SIDE, SIDE), unpacked(name))
-	task.wait()
-	return Content.fromObject(image)
-end
-
 -- As in bay_upload.luau, which uploads it instead.
 local function mesh(blob, item)
 	local editable = AssetService:CreateEditableMesh()
@@ -69,22 +61,9 @@ return function()
 	if made then
 		return made
 	end
-	local began, ids, triangles = os.clock(), {}, 0
-	ids.BayTrim = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = picture("trim_color"),
-		NormalMap = picture("trim_normal"),
-		RoughnessMap = picture("trim_rough"),
-		MetalnessMap = picture("trim_metal"),
-		EmissiveMask = picture("trim_glow"),
-	})
-	ids.BayFloor = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = picture("floor_color"),
-		NormalMap = picture("floor_normal"),
-		RoughnessMap = picture("floor_rough"),
-	})
-	ids.BayMarks = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = picture("marks_color") })
-	local screens = picture("screens_color")
-	ids.BayScreens = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = screens, EmissiveMask = screens })
+	local began, triangles = os.clock(), 0
+	-- What is uploaded already, from models/assets.json. bay_look.luau and dock.luau load it by ID, as in the shared place.
+	local ids = HttpService:JSONDecode(text("known"))
 	local list, blob = HttpService:JSONDecode(text("list")), unpacked("meshes")
 	for _, item in list do
 		ids[item.name] = mesh(blob, item)

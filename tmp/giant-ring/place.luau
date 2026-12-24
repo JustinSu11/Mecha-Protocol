@@ -55,7 +55,7 @@ map:GetService("Workspace"):SetAttribute("RingTrial", mode)
 if mode == "new" then
 	add("ModuleScript", "setup", fs.readFile(HERE .. "setup.luau"), trial)
 	for _, name in
-		{ "giant_ring", "giant_bay", "giant_practice", "giant_outside", "dock", "dock_meshes", "bay_look", "bay_pieces" }
+		{ "giant_plan", "giant_ring", "giant_bay", "giant_practice", "giant_outside", "dock", "dock_meshes", "bay_look", "bay_pieces" }
 	do
 		add("ModuleScript", name, fs.readFile("models/map/" .. name .. ".luau"), trial)
 	end

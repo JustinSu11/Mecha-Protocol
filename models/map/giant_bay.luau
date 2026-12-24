@@ -74,6 +74,9 @@ return function(yard, slot, options)
 	shell = Instance.new("Model")
 	shell.Name = `Shell{two}`
 	shell:SetAttribute("Slot", slot)
+	-- Every device keeps the plain hall. The ring is wider than what devices load around a player (3,328 studs), so without this
+	-- the arena has no wall on its far side. The modeled pieces in front of it still load only nearby.
+	shell.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 
 	local function mark(part, name, side, room)
 		part.Name = name
@@ -86,6 +89,8 @@ return function(yard, slot, options)
 		if side == "Top" or name == "Lintel" then
 			part:AddTag("Overhead")
 		end
+		-- The sun of the hangar (src/client/HangarLight.luau) shines on mechs and docks through the roof and the walls.
+		part.CastShadow = name == "Pier" or name == "PierFoot"
 		return part
 	end
 	-- A block from one corner to the other, in the bay's axes or in those of `frame`.
