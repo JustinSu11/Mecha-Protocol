@@ -614,7 +614,7 @@ A lesson has a heading with the next free number and these lines:
 ### L67. Bright is part of the fun, a dark arena is not a mood
 
 - **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
-- **Sure:** my reading
+- **Sure:** yes
 - **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
