@@ -41,7 +41,7 @@ local modules: { [string]: any } = {
 local shared = {}
 setmetatable(shared, {
 	__index = function(_, name: string)
-		return name
+		return `shared/{name}`
 	end,
 })
 local services: { [string]: any } = {
@@ -60,12 +60,12 @@ local services: { [string]: any } = {
 	},
 }
 local function load(name: string): any
+	-- Some names are both a server module and a shared one, such as FirstFight.
+	if string.sub(name, 1, 7) == "shared/" then
+		return modules[string.sub(name, 8)] or require(`../src/{name}`)
+	end
 	if modules[name] == nil then
 		local path = `src/server/{name}.luau`
-		if not fs.isFile(path) then
-			modules[name] = require(`../src/shared/{name}`)
-			return modules[name]
-		end
 		modules[name] = luau.load(fs.readFile(path), {
 			debugName = path,
 			environment = {
