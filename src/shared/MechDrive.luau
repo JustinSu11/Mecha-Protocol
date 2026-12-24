@@ -611,8 +611,11 @@ function MechDrive.step(
 		local going = root.AssemblyLinearVelocity
 		local climb = -(going.X * slope.X + going.Z * slope.Z) / slope.Y
 		local lift = math.clamp((height - ground) * gain + climb, -LIFT_SPEED, LIFT_SPEED)
+		-- When it should sink and doesn't, its body lies on something, such as the edge of a ledge. Its legs don't press it
+		-- onto that, or it would stick there. It rests with its own weight and slides off.
+		local isHeld = lift < -HANG_STILL and math.abs(going.Y) < HANG_STILL
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
-		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
+		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity, seconds)

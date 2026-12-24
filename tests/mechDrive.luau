@@ -275,18 +275,67 @@ do
 end
 
 -- A mech that walks off a ledge can catch its body on the lip. It gets off without flying up, however far its pilot pushes
--- the stick. The ledge is 200 high and ends at 0, and the mech walks toward negative Z.
+-- the stick. The ledge ends at 0, and the mech walks toward negative Z. In Studio on 2026-12-24 the artillery bot, whose
+-- body is 1.5 studs over its feet, stayed stuck on ledges of 6 and 10 studs.
 do
-	local LEDGE, RUB = 200, 0.3
+	local RUB = 0.3
+	local ledge = 200
 	local flat = environment.workspace.Blockcast
 	environment.workspace.Blockcast = function(_, start, size, way)
 		local bottom = start.Position.Y - 0.5
-		local isOver = start.Position.Z + size.Z / 2 >= 0 and bottom >= LEDGE
-		local top = if isOver then LEDGE else 0
+		local isOver = start.Position.Z + size.Z / 2 >= 0 and bottom >= ledge
+		local top = if isOver then ledge else 0
 		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
 	end
 	local function toVector(vec): any
 		return Vector3.new(vec.x, vec.y, vec.z)
+	end
+	-- Walks a build off the ledge with the stick at `share`. The block that catches the lip is `belly` studs over the feet.
+	-- Returns whether it caught.
+	local function walkOff(who: string, shape: MechStats.Stats, belly: number, share: number): boolean
+		local walker, walkerRoot, walkerMove, walkerStats = mechWith(0, 0)
+		walkerStats.Height, walkerStats.Speed = shape.height, shape.speed
+		walkerStats.Hold, walkerStats.Heft = shape.hold, shape.heft
+		walkerStats.FeetLow, walkerStats.FeetHigh = toVector(shape.feetLow), toVector(shape.feetHigh)
+		walkerStats.BodyLow, walkerStats.BodyHigh = toVector(shape.bodyLow), toVector(shape.bodyHigh)
+		walkerRoot.Position = Vector3.new(0, ledge + shape.height + 1, 5 - shape.feetLow.z)
+		walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
+		local top, isCaught = 0, false
+		for _ = 1, 12 / FRAME do
+			MechDrive.step(walker, Vector3.new(0, 0, -share), FRAME, false)
+			for _ = 1, math.round(FRAME / TICK) do
+				local now, at = walkerRoot.AssemblyLinearVelocity, walkerRoot.Position
+				local most = walkerMove.MaxAxesForce / walkerRoot.AssemblyMass * TICK
+				local goal = walkerMove.VectorVelocity
+				local fallen = now.Y - GRAVITY * TICK
+				local up = fallen + math.clamp(goal.Y - fallen, -most.Y, most.Y)
+				local along = now.Z + math.clamp(goal.Z - now.Z, -most.Z, most.Z)
+				-- The back of the body rests on the lip and rubs on it.
+				local feet = at.Y - shape.height
+				local over = feet + belly - ledge
+				if over <= 0 and over > -2 and at.Z + shape.bodyHigh.z >= 0 and up < 0 then
+					local rub = -up * RUB
+					along -= math.clamp(along, -rub, rub)
+					up, isCaught = 0, true
+				end
+				local floor = if at.Z + shape.feetHigh.z >= 0 and feet >= ledge - 1 then ledge else 0
+				if feet <= floor and up < 0 then
+					up = 0
+				end
+				walkerRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
+				walkerRoot.Position = at + Vector3.new(0, up, along) * TICK
+				walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
+				top = math.max(top, walkerRoot.Position.Y - shape.height - ledge)
+			end
+			if walkerRoot.Position.Z + math.max(shape.bodyHigh.z, shape.feetHigh.z) < -30 then
+				break
+			end
+		end
+		local name = `{who} with the stick at {share} on a ledge of {ledge} studs, caught {belly} over its feet,`
+		assert(top < 3, `{name} rose {top} studs`)
+		local left = walkerRoot.Position.Z + shape.bodyHigh.z
+		assert(left < 0, `{name} still has {left} studs of its body over it`)
+		return isCaught
 	end
 	local builds = table.clone(BotBuilds.list)
 	table.insert(builds, StarterKit.build)
@@ -294,48 +343,70 @@ do
 	for index, build in builds do
 		local shape = MechStats.of(build)
 		for _, share in { 1, 0.5, 0.25 } do
-			local walker, walkerRoot, walkerMove, walkerStats = mechWith(0, 0)
-			walkerStats.Height, walkerStats.Speed = shape.height, shape.speed
-			walkerStats.FeetLow, walkerStats.FeetHigh = toVector(shape.feetLow), toVector(shape.feetHigh)
-			walkerStats.BodyLow, walkerStats.BodyHigh = toVector(shape.bodyLow), toVector(shape.bodyHigh)
-			walkerRoot.Position = Vector3.new(0, LEDGE + shape.height + 1, 30 - shape.feetLow.z)
-			walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
-			local top, isCaught = 0, false
-			for _ = 1, 12 / FRAME do
-				MechDrive.step(walker, Vector3.new(0, 0, -share), FRAME, false)
-				for _ = 1, math.round(FRAME / TICK) do
-					local now, at = walkerRoot.AssemblyLinearVelocity, walkerRoot.Position
-					local most = walkerMove.MaxAxesForce / walkerRoot.AssemblyMass * TICK
-					local goal = walkerMove.VectorVelocity
-					local fallen = now.Y - GRAVITY * TICK
-					local up = fallen + math.clamp(goal.Y - fallen, -most.Y, most.Y)
-					local along = now.Z + math.clamp(goal.Z - now.Z, -most.Z, most.Z)
-					-- The back of the body rests on the lip and rubs on it.
-					local feet, belly = at.Y - shape.height, at.Y + shape.bodyLow.y
-					local isOnLip = belly <= LEDGE and belly > LEDGE - 4 and at.Z + shape.bodyHigh.z >= 0
-					if isOnLip and up < 0 then
-						local rub = -up * RUB
-						along -= math.clamp(along, -rub, rub)
-						up, isCaught = 0, true
-					end
-					local floor = if at.Z + shape.feetHigh.z >= 0 and feet >= LEDGE - 1 then LEDGE else 0
-					if feet <= floor and up < 0 then
-						up = 0
-					end
-					walkerRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
-					walkerRoot.Position = at + Vector3.new(0, up, along) * TICK
-					walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
-					top = math.max(top, walkerRoot.Position.Y - shape.height - LEDGE)
-				end
-			end
-			local who = `Build {index} with the stick at {share}`
-			assert(top < 3, `{who} rose {top} studs over the ledge it walked off`)
-			assert(walkerRoot.Position.Y < shape.height + 2, `{who} is still {walkerRoot.Position.Y} studs up`)
-			caught += if isCaught then 1 else 0
+			caught += if walkOff(`Build {index}`, shape, shape.height + shape.bodyLow.y, share) then 1 else 0
 		end
 	end
 	assert(caught > 0, "None of the mechs caught its body on the lip, so this tested nothing")
+	-- The artillery bot. The lower ground is within reach of its feet while its body rests on the lip.
+	local artillery = MechStats.of(BotBuilds.list[9])
+	assert(artillery.height == 11.5, "Build 9 isn't the artillery bot any more")
+	for _, high in { 4, 6, 8, 10, 14, 20, 60 } do
+		ledge = high
+		for _, belly in { 1.5, 4, 6, 8, 12 } do
+			for _, share in { 1, 0.5, 0.25 } do
+				walkOff("The artillery bot", artillery, belly, share)
+			end
+		end
+	end
 	environment.workspace.Blockcast = flat
+end
+
+-- Walking over an edge and down a slope of 30 degrees keeps the feet on the ground at any speed, and so does walking up.
+do
+	local STEEP = math.tan(math.rad(30))
+	for name, build in { artillery = BotBuilds.list[9], starter = StarterKit.build } do
+		local shape = MechStats.of(build)
+		for _, share in { 1, 0.5, 0.25 } do
+			for _, way in { 1, -1 } do
+				-- Level ground first, then the slope.
+				land = function(_, z)
+					return math.max(-z, 0) * -way * STEEP
+				end
+				local hiker, hikerRoot, hikerMove, hikerStats = mechWith(0, 0)
+				hikerStats.Height, hikerStats.Speed = shape.height, shape.speed
+				hikerStats.Hold, hikerStats.Heft = shape.hold, shape.heft
+				local low, high = shape.feetLow, shape.feetHigh
+				hikerStats.FeetLow = Vector3.new(low.x, low.y, low.z)
+				hikerStats.FeetHigh = Vector3.new(high.x, high.y, high.z)
+				hikerRoot.Position = Vector3.new(0, shape.height + 1, 30)
+				hikerRoot.CFrame = CFrame.new(hikerRoot.Position)
+				local most = 0
+				for _ = 1, 4 / FRAME do
+					MechDrive.step(hiker, Vector3.new(0, 0, -share), FRAME, false)
+					for _ = 1, math.round(FRAME / TICK) do
+						local now, at = hikerRoot.AssemblyLinearVelocity, hikerRoot.Position
+						local force = hikerMove.MaxAxesForce / hikerRoot.AssemblyMass * TICK
+						local goal = hikerMove.VectorVelocity
+						local fallen = now.Y - GRAVITY * TICK
+						local up = fallen + math.clamp(goal.Y - fallen, -force.Y, force.Y)
+						local along = now.Z + math.clamp(goal.Z - now.Z, -force.Z, force.Z)
+						local spot = at + Vector3.new(0, up, along) * TICK
+						local ground = math.max(land(0, spot.Z + low.z), land(0, spot.Z + high.z)) + shape.height
+						if spot.Y < ground then
+							spot, up = Vector3.new(0, ground, spot.Z), math.max(up, 0)
+						end
+						hikerRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
+						hikerRoot.Position, hikerRoot.CFrame = spot, CFrame.new(spot)
+						most = math.max(most, spot.Y - ground)
+					end
+				end
+				-- It rides 1 stud over the highest ground within 6 studs of its feet, which is 4.5 studs here.
+				local which = `{name} walking {if way == 1 then "down" else "up"} with the stick at {share}`
+				assert(most < 7, `The {which} left the ground by {most} studs`)
+			end
+		end
+	end
+	land = nil
 end
 
 -- Skating is faster and grips less, but only with legs that can do it.
