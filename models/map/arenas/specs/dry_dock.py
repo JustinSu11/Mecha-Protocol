@@ -1,4 +1,4 @@
-"""Dry Dock (desert): a drained harbor. A long white salt pan with a ship broken in two, between four headlands of
+"""Dry Dock (desert): a drained harbor. A long white salt pan with a rock arch over it, between four headlands of
 different shapes and an old quay wall. Open, for long shots: low sand bars are the only cover on the pan."""
 
 import math

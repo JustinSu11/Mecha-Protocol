@@ -227,7 +227,8 @@ class Landmark(Wreck):
 
     def __init__(self, name, key, seed=1):
         super().__init__(name, seed)
-        self.stones = {}  # kind: [(points, faces, shade, edges, how much it is the map's second ground)]
+        # kind: [(points, faces, shade, edges, how much it is the map's second ground, normals if nothing on it is sharp)]
+        self.stones = {}
         land = np.load(folders.run(key) + "ground.npz")
         self.heights, self.crust = land["h"], (land["look"] > 0).astype(np.float32)
         x, y, turned, z = LANDMARK[key]
@@ -312,12 +313,15 @@ class Landmark(Wreck):
     def objects(self):
         made = super().objects()
         for kind, stones in self.stones.items():
-            for v, f, dark, edge, crust in stones:
+            for v, f, dark, edge, crust, *normals in stones:
                 data = bpy.data.meshes.new(f"{self.name}_{kind}")
                 data.from_pydata(v.tolist(), [], f.tolist())
                 data.uv_layers.new(name="UVMap")
                 data.shade_smooth()
-                data.set_sharp_from_angle(angle=math.radians(38))
+                if normals:
+                    data.normals_split_custom_set_from_vertices(normals[0].tolist())
+                else:
+                    data.set_sharp_from_angle(angle=math.radians(38))
                 earthen(data, dark, edge, crust)
                 thing = bpy.data.objects.new(data.name, data)
                 bpy.context.scene.collection.objects.link(thing)

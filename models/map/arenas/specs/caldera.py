@@ -1,4 +1,4 @@
-"""The Caldera (volcano): a crater with four breaches in its rim and a drill rig over the lava in the middle. Tongues of old
+"""The Caldera (volcano): a crater with four breaches in its rim and a needle of rock in the lava in the middle. Tongues of old
 lava run out from it like spokes, so every sector is its own fight with a way into the crater."""
 
 import math

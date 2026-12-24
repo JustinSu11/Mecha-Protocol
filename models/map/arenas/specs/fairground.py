@@ -1,5 +1,5 @@
 """Old Fairground (green hills): a river valley that winds between grassy tables with bluffs. You can cross the river
-anywhere. A giant wheel stands crooked on the island in the middle."""
+anywhere. A giant tree stands on the island in the middle."""
 
 import math
 from land import *

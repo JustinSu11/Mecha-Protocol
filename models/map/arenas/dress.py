@@ -152,6 +152,15 @@ def try_wall(kind, x, y, t):
         return False
     if not DRY and at(look, px, py).max():
         return False
+    # The landmark and the town at its foot stay in full view.
+    if TOWN.query(np.c_[px.ravel(), py.ravel()])[0].min() < 90:
+        why["town"] += 1
+        return False
+    hx, hy = HERO[NAME][:2]
+    along = np.clip(((px - hx) * (lx - hx) + (py - hy) * (ly - hy)) / ((lx - hx) ** 2 + (ly - hy) ** 2), 0, 1)
+    if np.hypot(px - hx - along * (lx - hx), py - hy - along * (ly - hy)).min() < 130 * along[0, 0] + 20:
+        why["view"] += 1
+        return False
     M = place(x, y, float(g.min()) - 2, t)
     C = circles_of(wall_made[kind], M)
     if not clear_of(C):
@@ -180,7 +189,7 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
     dead[:] = False
     for a, b in walls:
         dead |= np.hypot(P[:, 0] - a, P[:, 1] - b) < apart
-    while len(walls) < enough and tries < 450 and time.time() - T0 < 100:
+    while len(walls) < enough and tries < 450:
         if tries == 0 or len(walls) % 3 == 0:
             o, far = ml.openness(H64, T, P, 50.0, 800.0, 16)
             sc = nd.uniform_filter(o.reshape(side, side).astype(float), 5).ravel() + 1.2 * roadside + far.mean(1) / 600
@@ -244,6 +253,7 @@ def rock_ok(x, y, r):
     return (
         np.hypot(x, y) + r < 3055
         and lift_gap(x, y) > r + 60
+        and TOWN.query((x, y))[0] > r + 14
         and site_far(x, y) > 300 + r
         and at(road, x, y) - 150 > r + 14
         and at(road, x + r * np.cos(a), y + r * np.sin(a)).min() > 158

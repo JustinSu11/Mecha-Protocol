@@ -1,5 +1,5 @@
 """Slag Works (volcano): a foundry on the slope. Straight canals of cooling slag split it into nine blocks behind steep
-walls. You fight on the blocks, and the canals are the quick way around. A blast furnace stands in the middle."""
+walls. You fight on the blocks, and the canals are the quick way around. A geyser of acid stands in the middle."""
 
 import math
 from land import *

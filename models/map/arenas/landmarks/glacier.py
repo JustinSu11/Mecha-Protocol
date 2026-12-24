@@ -9,26 +9,34 @@ from nature import Landmark, Rock, smoothstep
 from small import *
 
 
+# The wave cut across, in the middle: (y, z, how thick). It rises at the back, hangs over its hollow face and comes down again.
+CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 34), (12, 242, 26), (-50, 284, 20), (-112, 296, 16), (-162, 280, 12), (-196, 246, 9), (-210, 210, 5)]
+FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
+
+
 def wave(w):
-    r = Rock((-330, -190, -40), (330, 230, 370), 3.0, seed=31)
-    along = np.clip((r.x + 330) / 660, 0, 1)
-    bend = 46 * np.sin(r.x / 210) + 24 * np.sin(r.x / 90 + 1)  # seen from above it winds
-    top = 335 * smoothstep(-0.02, 0.42, along) * (1 - 0.72 * smoothstep(0.62, 1.02, along)) + 26 * np.sin(r.x / 47) * smoothstep(0.1, 0.4, along)
-    y, high = r.y - bend, np.clip(r.z / np.maximum(top, 20), 0, 1)
-    # The back rises evenly. The face is hollow and its lip hangs far over the station, towards -Y.
-    back = 118 * (1 - high) ** 1.5 + 34 - 126 * smoothstep(0.45, 1.0, high)
-    face = -34 * (1 - high) ** 2 + 62 * np.sin(np.clip(high, 0, 0.62) / 0.62 * math.pi) - 172 * smoothstep(0.52, 1.0, high)
-    middle, half = (back + face) / 2, np.maximum((back - face) / 2, 13)
-    r.d = np.maximum((np.abs(y - middle) - half) * 0.72, (r.z - top) * 0.6).astype(np.float32)
-    # Icicles and a torn edge at the lip.
-    lip = smoothstep(0.8, 1.0, high)
-    r.d += lip * (r.noise.rough(r.x / 17, r.y / 60, r.z * 0, 2) - 0.42) * 24
-    r.warp(120, 14)
-    # Ribs that run up the face and over the lip, as wind and melting cut them.
-    ribs = r.noise.rough(r.x / 26, r.y / 160, r.z / 240, 2)
-    r.d += (np.abs(ribs - 0.5) * 2 - 0.3) * 15
-    r.joints(85, 10, 0.0)
-    r.wear(((60, 6.0), (18, 2.0)))
+    r = Rock((-330, -240, -40), (330, 270, 350), 3.0, seed=31)
+    along = (r.x + 330) / 660
+    # It grows toward one end, where it broke off: there one looks into the hollow under it.
+    tall = 0.3 + 0.7 * smoothstep(-0.04, 0.74, along) + 0.03 * np.sin(r.x / 31) + 0.02 * np.sin(r.x / 13 + 2)
+    y = (r.y - 40 * np.sin(r.x / 190) - 14 * np.sin(r.x / 74 + 1)) / tall
+    z = np.where(r.z > 0, r.z / tall, r.z)
+    done = np.zeros(r.d.shape, np.float32)  # how far along the curl the nearest part of it is, 1 at its tip
+    for line in (CURL, FLOOR):
+        for k, ((y0, z0, r0), (y1, z1, r1)) in enumerate(zip(line, line[1:])):
+            t = np.clip(((y - y0) * (y1 - y0) + (z - z0) * (z1 - z0)) / ((y1 - y0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            d = (np.hypot(y - y0 - (y1 - y0) * t, z - z0 - (z1 - z0) * t) - r0 - (r1 - r0) * t) * tall
+            done = np.where(d < r.d, (k + t) / (len(CURL) - 1) if line is CURL else 0, done)
+            r.add(d.astype(np.float32), 14)
+    # Flutes run up the face and over the lip, as the water ran, and end in icicles at its edge.
+    flute = np.abs(r.noise.rough(r.x / 24, r.y * 0 + 3, r.z / 700, 2) - 0.5) * 2
+    r.d += (0.36 - flute) * (9 + 9 * done)
+    r.d += smoothstep(0.86, 1.0, done) * (r.noise.rough(r.x / 11, r.y / 90, r.z * 0, 2) - 0.5) * 34
+    r.warp(130, 9)
+    r.wear(((60, 4.5), (18, 1.6)))
+    broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
+    # Closed also where the field ends.
+    r.d = np.maximum.reduce([r.d, broken, np.abs(r.x) - 324, -234 - r.y, r.y - 264]).astype(np.float32)
     w.stone(r, most=62000)
 
 

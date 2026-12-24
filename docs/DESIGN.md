@@ -462,18 +462,19 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 | Map | Ground | Landmark in the middle | How it plays |
 | --- | --- | --- | --- |
 | The Mechyard | Orange desert | A fallen giant mech | Ridges, shelves and a pit around the giant |
-| Dry Dock | Pink ground and white salt | A ship broken in two | A long open salt pan with islands of rock, and a way through the ship |
-| Glacier Steps | White and blue ice, a frozen lake | A giant radio dish | Three steps of ice, one above the other |
-| The Crevasse | Green ground, violet rock | A crashed rocket | Narrow canyons that meet in rooms, for close fights |
-| Old Fairground | Lavender fields, pale rock, blue water | A giant wheel | A river bend with open meadows on both sides |
-| Watch Hill | Green grass, white chalk | A huge anti-air gun | One hill that everyone wants, with a moat around it |
-| The Caldera | Black ash, glowing lava | A drill rig | A crater with breaches in its rim |
-| Slag Works | Grey ground, green acid canals | A blast furnace | Blocks with canals between them, like streets |
+| Dry Dock | Pink ground and white salt | A rock arch over a dried-up harbor | A long open salt pan with islands of rock, and a way under the arch |
+| Glacier Steps | White and blue ice, a frozen lake | A frozen wave of blue ice over a research station | Three steps of ice, one above the other |
+| The Crevasse | Green ground, violet rock | Crystals as long as a street, with a mine at their foot | Narrow canyons that meet in rooms, for close fights |
+| Old Fairground | Lavender fields, pale rock, blue water | A tree eight mechs high, with a fair under it | A river bend with open meadows on both sides |
+| Watch Hill | Green grass, white chalk | A dead giant that sits above a village | One hill that everyone wants, with a moat around it |
+| The Caldera | Black ash, glowing lava | A needle of rock with lava in its cracks | A crater with breaches in its rim |
+| Slag Works | Grey ground, green acid canals | A geyser of acid with basins down its sides | Blocks with canals between them, like streets |
 
 - **You can tell them apart at a glance.** Each has one main color that no other map has, its own giant landmark in the middle, and its own layout. The map's name shows when a match starts. That text isn't built yet, and its frame gets designed first.
 - **All have the same size and the same rules:** 16,000 studs across, 32 places for lifts, 10 places for wrecks that change every match, and a way for the biggest mech to every one of them, whichever wrecks stand there.
 - **The stands.** A stadium full of spectators closes every arena. It is solid, so nobody walks out.
-- **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and a tree reaches a mech's shoulder. Only the landmarks are giants. The numbers are in [the size table](maps/arena-scale.md).
+- **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and an ordinary tree reaches a mech's knee. The numbers are in [the size table](maps/arena-scale.md).
+- **Only nature and dead giants are bigger than a mech.** Justin on 2026-12-24: "an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". The seven landmarks used to be such things, so all seven were replaced. Real rocks, waves of ice and geysers are the models for the new ones, and a small town or harbor that a mech walked through lies at the foot of each (Claude's choices). The sources are at the top of each file in `models/map/arenas/landmarks/`.
 - **Which map comes.** Every match runs on a server of its own, so the game picks the map its players haven't been on for the longest time. While the same players stay together, all 8 come before one repeats (`src/server/MapRotation.luau`).
 - **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground. One ground takes about 22 MB, measured with The Mechyard, and a place may have [100 MB](https://create.roblox.com/docs/projects/place-files).
 - **A new map for a season** is a file in `models/map/arenas/specs/`, a landmark in `models/map/arenas/landmarks/`, a set of colors in `looks.py`, and one line in `src/shared/Maps.luau` with the number of the season. [How to make one](../models/map/arenas/README.md).

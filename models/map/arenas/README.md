@@ -1,6 +1,6 @@
 # The arena maps
 
-Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
+Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its small things, its cover rocks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
 
 Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each step reads what the one before it wrote. It needs Python with `bpy`, `numpy`, `scipy`, `numba`, `scikit-image`, `pillow` and `zstandard`.
 
@@ -24,6 +24,6 @@ The same script always gives the same map.
 
 1. Pick a ground color that no other map has. On the scale that compares colors the way people see them (CIEDE2000), today's closest two are 18 apart. Under 15, two maps look alike.
 2. Copy the spec that plays most like the new one, and draw the big shapes, the roads and the 10 sites. A map is 6,400 studs across here and 2.5 times as wide in the game. A normal mech is 40 wide, the biggest 132, and a pilot is 2 tall.
-3. Build the landmark in `landmarks/`. It is the only thing on the map that is bigger than in real life.
+3. Build the landmark in `landmarks/`: something of nature, or a dead giant, about eight mechs high, so it can be seen from everywhere. `nature.py` turns a few thick lines into weathered rock or ice. Around its foot goes a place where people lived, from the small things in `../props.py`, with footprints through it. Nothing that people built is higher than a mech's hip ([the sizes](../../../docs/maps/arena-scale.md)).
 4. Add its colors to `looks.py` and its name to `MAPS` in `standing.py`, then run the steps.
 5. Fix what steps 2 to 4 report: every lift and site has to be reachable for the biggest mech, whichever wreck stands there.

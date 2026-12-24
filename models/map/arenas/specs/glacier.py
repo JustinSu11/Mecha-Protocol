@@ -1,5 +1,5 @@
 """Glacier Steps (snow): three giant steps of ice from the high north down to a frozen lake in the south. Two meltwater
-canyons cut through all of them. A giant dish antenna lies on the middle step."""
+canyons cut through all of them. A frozen wave of ice stands on the middle step."""
 
 import math
 from land import *

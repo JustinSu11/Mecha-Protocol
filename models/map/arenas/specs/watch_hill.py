@@ -1,4 +1,4 @@
-"""Watch Hill (green hills): one great hill in three tiers with a gun tower on top, and a dry moat around it. Whoever holds
+"""Watch Hill (green hills): one great hill in three tiers with a dead giant on top, and a dry moat around it. Whoever holds
 the top sees everything, and six hills around it look right back."""
 
 import math

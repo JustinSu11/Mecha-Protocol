@@ -1,5 +1,5 @@
 """The Crevasse (snow): a thick sheet of ice that slid downhill and tore into plates of different heights. Canyons zigzag between
-them and meet in rooms of different sizes. Tight, for close fights. A crashed rocket lies across the middle room."""
+them and meet in rooms of different sizes. Tight, for close fights. Giant crystals lie across the middle room."""
 
 import math
 from land import *

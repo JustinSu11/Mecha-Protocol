@@ -14,7 +14,7 @@ from skimage.graph import MCP_Geometric
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import wrecks as W
-from looks import LOOKS, LANDMARK
+from looks import LOOKS, LANDMARK, HERO
 
 T0 = time.time()
 NAME = sys.argv[1]
@@ -318,6 +318,10 @@ else:
 lm = importlib.import_module(NAME).landmark()
 LM = place(lx, ly, ground(lx, ly) if lz is None else lz, math.radians(lt))
 LC = circles_of(lm, LM)
+# What people left around it, which nothing else may stand on: every point of its small things.
+town = [LM @ frame.translation for _, frame, _ in lm.props]
+town += [LM @ v for verts, *_ in lm.meshes.values() for v in verts[::4]]
+TOWN = cKDTree(np.array(town)[:, :2])
 keep(LC)
 hard.append(LC)
 fixed.append(entry(NAME, LM, "landmark"))

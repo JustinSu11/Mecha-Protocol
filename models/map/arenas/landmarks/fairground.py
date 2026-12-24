@@ -12,9 +12,9 @@ from small import *
 from draw import METER, round_rail
 
 KINDS = {
-    "pale": dict(code="#ae8d76", rough=0.85, grain=0.2),
+    "pale": dict(code="#9b7863", rough=0.85, grain=0.2),
     "bark": dict(code="#8d6754", rough=0.85, grain=0.22),
-    "furrow": dict(code="#553529", rough=0.95, grain=0.2),
+    "furrow": dict(code="#684639", rough=0.95, grain=0.2),
     "gold": dict(code="#ffbe26", rough=0.6, glow=0.22),
     "leaf": dict(code="#f57c14", rough=0.65, glow=0.14),
     "ember": dict(code="#c9431c", rough=0.75, glow=0.08),
@@ -109,8 +109,14 @@ def trunk(w):
     x, y, z = v[f].mean(1).T
     around = np.arctan2(y, x) - TWIST * np.clip(z, 0, 135) / 135
     streak = r.noise(around * 7.0, np.hypot(x, y) / 60, z / 90) > 0.56
+    # Wood has no sharp edges, also not where one tone meets the next.
+    across = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    normals = np.zeros_like(v)
+    for k in range(3):
+        np.add.at(normals, f[:, k], across)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
     for kind, faces in (("bark", f[~deep & ~streak]), ("pale", f[~deep & streak]), ("furrow", f[deep])):
-        w.stones.setdefault(kind, []).append((v, faces, dark, edge, crust))
+        w.stones.setdefault(kind, []).append((v, faces, dark, edge, crust, normals))
 
 
 def icosphere():

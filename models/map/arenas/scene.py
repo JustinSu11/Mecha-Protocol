@@ -19,7 +19,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat
 from nature import earthen
-from looks import LOOKS, LANDMARK
+from looks import LOOKS, LANDMARK, HERO
 
 L = LOOKS[MAP]
 R = 3200
@@ -1239,13 +1239,16 @@ def air_view():
 
 
 FOV = {"watch_hill": 76}
-# chosen by eye from the candidates of `find`: (x, y, height over ground, target x, y, z); None = the best candidate
-# camera spots that were picked by eye
-HERO = {
-    "crevasse": (648, -99, 48, -140, 40, 200),
-    "watch_hill": (621, -1227, 48, 71, 7, 615),
-}  # (x, y, height, target x, y, z)
-SCALE = {"crevasse": (-538, -294, 40), "caldera": (-324, -313, 44), "watch_hill": (-429, -301, 35)}  # (x, y, heading)
+# Camera spots that were picked by eye, among them those of the pictures from before the mechs became the giants.
+SCALE = {
+    "dry_dock": (104, -275, 126),
+    "glacier": (-204, 49, 358),
+    "crevasse": (250, -100, 137),
+    "fairground": (-172, -324, 63),
+    "watch_hill": (150, -250, 118),
+    "caldera": (-190, -300, 62),
+    "slag_works": (-87, -395, 69),
+}  # (x, y, heading)
 PLAYC = {"watch_hill": (-1340, 300, 52, -16)}  # (x, y, height over ground, heading)
 
 
