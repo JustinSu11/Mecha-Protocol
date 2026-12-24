@@ -75,16 +75,42 @@ function Weapons.isAirborne(mech: Model): boolean
 	return workspace:Raycast(frame.Position, Vector3.yAxis * -reach, params) == nil
 end
 
+-- Where the part of a mech is that is closest to `spot`.
+local function partNearest(mech: Model, spot: Vector3): Vector3
+	local nearest, distance = spot, math.huge
+	for _, block in mech:GetChildren() do
+		if block:IsA("BasePart") and block:GetAttribute("Index") then
+			local away = (block.Position - spot).Magnitude
+			if away < distance then
+				nearest, distance = block.Position, away
+			end
+		end
+	end
+	return nearest
+end
+
 -- Turns a shot onto the enemy mech nearest to the aim, if one is within `degrees` of it, in reach and in sight.
 local function seek(mech: Model, from: Vector3, path: Vector3, degrees: number, params: RaycastParams): RaycastResult?
 	local best = -1
 	local bestHit: RaycastResult? = nil
 	for _, other in MechHealth.enemiesOf(mech) do
-		local to = other:GetBoundingBox().Position - from
+		-- Turning onto a cloaked mech would give it away.
+		if other:GetAttribute("Cloaked") == true then
+			continue
+		end
+		local middle = other:GetBoundingBox().Position
+		local to = middle - from
 		local straightness = to.Unit:Dot(path.Unit)
 		if to.Magnitude <= path.Magnitude and straightness > best and Aim.within(straightness, degrees) then
 			-- Something in the way, or a part of another mech, breaks it.
 			local hit = workspace:Raycast(from, to.Unit * path.Magnitude, params)
+			if not (hit and hit.Instance.Parent == other) then
+				-- A mech can have a gap in its middle, such as between its legs. Then the shot goes for the part next to it.
+				local way = partNearest(other, middle) - from
+				if way.Magnitude <= path.Magnitude and Aim.within(way.Unit:Dot(path.Unit), degrees) then
+					hit = workspace:Raycast(from, way.Unit * path.Magnitude, params)
+				end
+			end
 			if hit and hit.Instance.Parent == other then
 				best, bestHit = straightness, hit
 			end
@@ -510,7 +536,14 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				end
 			elseif gun.fly then
 				local other = hit and hit.Instance.Parent
-				if hit and other and other:IsA("Model") and table.find(MechHealth.enemiesOf(mech), other) then
+				-- A cloaked mech can't be locked: the missile only flies on to where it was aimed.
+				if
+					hit
+					and other
+					and other:IsA("Model")
+					and other:GetAttribute("Cloaked") ~= true
+					and table.find(MechHealth.enemiesOf(mech), other)
+				then
 					chases = hit.Instance
 				end
 				local flight = Homing.launch(muzzle, to, path.Magnitude, gun.fly, chases)

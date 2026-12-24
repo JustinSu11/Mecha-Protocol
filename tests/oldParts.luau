@@ -146,4 +146,98 @@ local far: BuildRules.Build = { { id = "JunkFrame", cell = cell(7, 3, 5), face =
 local low, high = MechLayout.bounds(MechLayout.center(far), MechLayout.place(MechLayout.center(far)))
 assert(math.abs(low.x + high.x) <= 10 and math.abs(low.y + high.y) <= 10 and math.abs(low.z + high.z) <= 10)
 assert(MechLayout.center(strongest) == strongest)
+-- Fists were small blocks on any side until 2026-12-22, and are now arms 76 studs high on the left or right. A mech saved
+-- with one keeps it where there is room, moved as little as needed, and never loses anything else.
+do
+	local StarterKit = require("../src/shared/StarterKit")
+	local function withParts(base: BuildRules.Build, extra: BuildRules.Build): BuildRules.Build
+		local build = table.clone(base)
+		for _, placed in extra do
+			table.insert(build, placed)
+		end
+		return build
+	end
+	local function ids(build: BuildRules.Build): { [string]: number }
+		local counts: { [string]: number } = {}
+		for _, placed in build do
+			counts[placed.id] = (counts[placed.id] or 0) + 1
+		end
+		return counts
+	end
+	-- Loads the mech, checks that nothing but arms can be missing and that loading again changes nothing.
+	local function load(build: BuildRules.Build): BuildRules.Build
+		local loaded = assert(MechLayout.read(build), "A mech with a fist doesn't load")
+		local have = ids(loaded)
+		for id, count in ids(build) do
+			assert(id == "JunkFist" or have[id] == count, `The mech lost a {id}`)
+		end
+		local problems = MechLayout.problems(loaded)
+		assert(#problems == 0, `The mech can't fight: {table.concat(problems, ", ")}`)
+		local twice = assert(MechLayout.read(loaded))
+		assert(#twice == #loaded, "Loading again changes the mech")
+		for index, placed in twice do
+			local was = loaded[index]
+			local at, before = placed.cell :: BuildRules.Cell, was.cell :: BuildRules.Cell
+			assert(
+				placed.id == was.id and at.x == before.x and at.y == before.y and at.z == before.z,
+				`Loading again moves part {index}`
+			)
+		end
+		return loaded
+	end
+	local function fist(x: number, y: number, z: number, face: number): BuildRules.Placed
+		return { id = "JunkFist", cell = cell(x, y, z), face = face }
+	end
+
+	-- On the right side of the starter mech, where it was. It is now longer than the legs, so it has to go higher.
+	local beside = load(withParts(StarterKit.build, { fist(3, -1, 0, 4) }))
+	assert(ids(beside).JunkFist == 1, "The fist on the side left the mech")
+	-- One on each side both stay.
+	local pair = load(withParts(StarterKit.build, { fist(3, -1, 0, 4), fist(-4, -1, 0, 3) }))
+	assert(ids(pair).JunkFist == 2, "A pair of fists didn't stay")
+	-- In front, where arms no longer go, it moves to a side.
+	local front = load(withParts(StarterKit.build, { fist(-1, -1, -4, 5) }))
+	assert(ids(front).JunkFist == 1, "The fist in front left the mech")
+
+	-- A mech whose only weapon was a fist is still armed.
+	local unarmed = {}
+	for _, placed in StarterKit.build do
+		if placed.id ~= "JunkCannon" then
+			table.insert(unarmed, placed)
+		end
+	end
+	assert(ids(load(withParts(unarmed, { fist(3, -1, 0, 4) }))).JunkFist == 1, "The only weapon is gone")
+
+	-- A cube that was built under the fist stays, and the arm makes way for it.
+	load(withParts(StarterKit.build, {
+		fist(3, 0, 0, 4),
+		{ id = "JunkCube", cell = cell(3, -1, 0), face = 4 },
+	}))
+
+	-- An arm that fits where it is stays exactly there.
+	local tall: BuildRules.Build = { { id = "JunkFrame", cell = cell(-1, -1, 0), face = 1, grid = 10 } }
+	for level = 1, 2 do
+		table.insert(tall, { id = "JunkFrame", cell = cell(-1, 2 * level - 1, 0), face = 1 })
+	end
+	table.insert(tall, { id = "JunkLeg", cell = cell(0, -2, 0), face = 2 })
+	table.insert(tall, { id = "JunkLeg", cell = cell(-1, -2, 0), face = 2 })
+	table.insert(tall, fist(1, 2, 0, 4))
+	local stays = load(tall)
+	for _, placed in stays do
+		if placed.id == "JunkFist" then
+			local at = placed.cell :: BuildRules.Cell
+			assert(at.x == 1 and at.y == 2 and at.z == 0 and placed.face == 4, "An arm that fits moved")
+		end
+	end
+
+	-- A mech too small for an arm gives it back and keeps the rest.
+	local small: BuildRules.Build = {
+		{ id = "JunkCube", cell = cell(0, 0, 0), face = 1, grid = 10 },
+		{ id = "JunkWheel", cell = cell(0, -1, 0), face = 2 },
+		{ id = "JunkCannon", cell = cell(0, 1, 0), face = 1 },
+		fist(1, 0, 0, 4),
+	}
+	assert(not ids(load(small)).JunkFist, "A small mech has no room for an arm")
+end
+
 print("ok: the parts that left the game, mechs that had them, their paint, the part limit and mechs in pieces")

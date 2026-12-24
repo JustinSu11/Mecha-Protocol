@@ -146,4 +146,15 @@ function Inventory.remember(slots: { string }, id: string): { string }
 	return changed
 end
 
+-- The quick slots without the parts the player no longer has. Free blocks stay, although nobody owns a copy of one.
+function Inventory.stillHad(slots: { string }, owned: { [string]: number }): { string }
+	local kept: { string } = {}
+	for _, id in slots do
+		if BuildRules.have(owned, id) > 0 then
+			table.insert(kept, id)
+		end
+	end
+	return kept
+end
+
 return Inventory
