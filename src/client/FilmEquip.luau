@@ -255,9 +255,9 @@ function FilmEquip.put(actor: FilmMechs.Actor, id: string, isLight: boolean): He
 			if not covers then
 				continue
 			end
-			local all = other:GetDescendants()
-			table.insert(all, other)
-			for _, item in all do
+			local pieces = other:GetDescendants()
+			table.insert(pieces, other)
+			for _, item in pieces do
 				if item:IsA("BasePart") then
 					item.LocalTransparencyModifier = 1
 				elseif item:IsA("ParticleEmitter") or item:IsA("Beam") or item:IsA("Trail") or item:IsA("Light") then
