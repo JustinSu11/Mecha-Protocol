@@ -42,7 +42,7 @@ say(`{shown} pieces of the dock have their mesh`)
 
 -- Where the camera stands and what it looks at, in the dock's axes.
 local VIEWS = {
-	{ V(250, 60, -640), V(-20, 150, 0) }, -- from the lane, the whole dock
+	{ V(250, 60, -560), V(-20, 150, 0) }, -- from the lane, the whole dock
 	{ V(0, 90, -760), V(0, 160, 0) }, -- from the doorway, straight on
 	{ V(330, 330, -330), V(-30, 130, 20) }, -- from above
 	{ V(300, 130, -260), V(0, 110, 0) }, -- the lift tower with the mech behind it
