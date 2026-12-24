@@ -59,7 +59,7 @@ end
 local function words(parent: Instance, size: number, font: Font?): TextLabel
 	local label = Ui.label(parent, "", size, font)
 	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.fitText(label)
 	return label
 end
 
@@ -151,8 +151,7 @@ function LoadingScreen.start()
 	low.AnchorPoint = Vector2.new(0, 1)
 	low.Position = UDim2.new(0, SIDE, 1, -BOTTOM)
 	low.Size = UDim2.new(1, -2 * SIDE, 0, 0)
-	low.AutomaticSize = Enum.AutomaticSize.Y
-	Ui.list(low, GAP)
+	Ui.hug(low, Ui.list(low, GAP), Enum.AutomaticSize.Y)
 	local nameRow = frame(low)
 	nameRow.LayoutOrder = 1
 	local name = Ui.label(nameRow, "", NAME_TEXT, Ui.fonts.title)
@@ -166,16 +165,14 @@ function LoadingScreen.start()
 	local bars = frame(low)
 	bars.LayoutOrder = 3
 	bars.Size = UDim2.fromScale(1, 0)
-	bars.AutomaticSize = Enum.AutomaticSize.Y
-	Ui.list(bars, BAR_GAP, true)
+	Ui.hug(bars, Ui.list(bars, BAR_GAP, true), Enum.AutomaticSize.Y)
 	-- Done, under way and to come.
 	local steps: { TextLabel } = {}
 	for at, see in { 0, 0.45, 0.72 } do
 		local step = frame(bars)
 		step.LayoutOrder = at
 		step.Size = UDim2.new(1 / 3, -math.ceil(BAR_GAP * 2 / 3), 0, 0)
-		step.AutomaticSize = Enum.AutomaticSize.Y
-		Ui.list(step, pick(6, 3))
+		Ui.hug(step, Ui.list(step, pick(4, 1)), Enum.AutomaticSize.Y)
 		local bar = frame(step, Ui.colors.bone, see)
 		bar.Size = UDim2.new(1, 0, 0, BAR)
 		local label = words(step, STEP_TEXT)
@@ -189,17 +186,15 @@ function LoadingScreen.start()
 	panel.AnchorPoint = Vector2.new(1, 0)
 	panel.Position = UDim2.new(1, -pick(32, 14), 0, TOP)
 	panel.Size = UDim2.fromOffset(PANEL_WIDE, 0)
-	panel.AutomaticSize = Enum.AutomaticSize.Y
 	Ui.pad(panel, PANEL_PAD)
-	Ui.list(panel, PANEL_GAP)
+	Ui.hug(panel, Ui.list(panel, PANEL_GAP), Enum.AutomaticSize.Y)
 
 	local rows: { GuiObject } = {}
 	local function group(order: number, heading: string, pilots: { Pilot })
 		local holder = frame(panel)
 		holder.LayoutOrder = order
 		holder.Size = UDim2.fromScale(1, 0)
-		holder.AutomaticSize = Enum.AutomaticSize.Y
-		Ui.list(holder, ROW_GAP)
+		Ui.hug(holder, Ui.list(holder, ROW_GAP), Enum.AutomaticSize.Y)
 		table.insert(rows, holder)
 		local head = words(holder, HEAD_TEXT, Ui.fonts.title)
 		head.Text = string.upper(heading)
@@ -213,8 +208,7 @@ function LoadingScreen.start()
 			text.AnchorPoint = Vector2.new(0, 0.5)
 			text.Position = UDim2.new(0, BADGE + BADGE_GAP, 0.5, 0)
 			text.Size = UDim2.new(1, -BADGE - BADGE_GAP, 0, 0)
-			text.AutomaticSize = Enum.AutomaticSize.Y
-			Ui.list(text, 0)
+			Ui.hug(text, Ui.list(text, 0), Enum.AutomaticSize.Y)
 			for line, value in { pilot.name, pilot.title } do
 				local size = if line == 1 then WHO_TEXT else TITLE_TEXT
 				local label = Ui.label(text, value, size, if line == 1 then Ui.fonts.title else Ui.fonts.body)
@@ -305,8 +299,7 @@ function LoadingScreen.start()
 			local last = frame(panel)
 			last.LayoutOrder = 3
 			last.Size = UDim2.fromScale(1, 0)
-			last.AutomaticSize = Enum.AutomaticSize.Y
-			Ui.list(last, pick(10, 5))
+			Ui.hug(last, Ui.list(last, pick(10, 5)), Enum.AutomaticSize.Y)
 			table.insert(rows, last)
 			frame(last, Ui.colors.line, 0.3).Size = UDim2.new(1, 0, 0, 1)
 			local label = words(last, REST_TEXT)

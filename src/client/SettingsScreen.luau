@@ -56,8 +56,7 @@ function SettingsScreen.start()
 	space.Parent = list
 	local panel = Ui.panel(list)
 	panel.LayoutOrder = 1
-	panel.AutomaticSize = Enum.AutomaticSize.Y
-	Ui.list(panel, 0)
+	Ui.hug(panel, Ui.list(panel, 0), Enum.AutomaticSize.Y)
 
 	local function text(parent: Instance, words: string, size: number, font: Font?): TextLabel
 		local label = Ui.label(parent, words, size, font)

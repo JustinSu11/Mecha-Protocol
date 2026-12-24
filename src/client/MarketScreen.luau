@@ -66,10 +66,6 @@ function MarketScreen.start()
 	Ui.tint(buyButton, "Hot")
 	-- The same TRY IT and goal as on a part's page.
 	local row = PartSheet.row(menu.panel, 3, buyButton, MarketScreen.TAB)
-	-- The list here has no panel behind it, and the line under the buttons has to be readable over the hangar.
-	row.frame.BackgroundColor3 = Ui.colors.steel
-	row.frame.BackgroundTransparency = Ui.PANEL_FADE
-	Ui.pad(row.frame, 8)
 	Ui.section(menu.panel, "For Scrap: each one once, until new stock", 4)
 	local dealGrid = Ui.cards(menu.panel, 5)
 	local cards: { Ui.Item } = {}

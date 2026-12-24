@@ -185,7 +185,7 @@ function Wheel.wedge(
 	end
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.fitText(label)
 	label.LayoutOrder = 2
 	return {
 		label = label,
@@ -238,7 +238,7 @@ function Wheel.middle(ring: GuiObject, inner: number, isPhone: boolean): (TextLa
 		local label = Ui.label(face, "", size, font)
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.Size = UDim2.fromScale(1, 0)
-		label.AutomaticSize = Enum.AutomaticSize.Y
+		Ui.fitText(label)
 		label.LayoutOrder = order
 		Ui.outline(label)
 		return label
@@ -280,12 +280,12 @@ function Wheel.create(setup: {
 	hints.AnchorPoint = Vector2.new(0.5, 1)
 	hints.Position = UDim2.new(0.5, 0, 1, -HINT_BOTTOM)
 	hints.Size = UDim2.fromOffset(0, HINT_HEIGHT)
-	hints.AutomaticSize = Enum.AutomaticSize.X
 	Ui.pad(hints, 10, 0)
 	hints.Parent = catcher
 	local row = Ui.list(hints, 8, true)
 	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
+	Ui.hug(hints, row, Enum.AutomaticSize.X)
 	for index, hint in setup.hints or {} do
 		local key = Ui.key(hints, hint.key, HINT_KEY)
 		key.LayoutOrder = index * 2 - 1

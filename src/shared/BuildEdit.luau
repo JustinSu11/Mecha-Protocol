@@ -232,7 +232,7 @@ function BuildEdit.aimAt(
 		return aim, why
 	end
 	if not MechLayout.holds(build[index].id) then
-		return aim, nil
+		return aim, why
 	end
 	local _, taken = MechLayout.cells(build)
 	local out = MechLayout.faceOut(aim.face)
@@ -421,6 +421,34 @@ function BuildEdit.twin(build: BuildRules.Build, spots: { MechLayout.Spot }, ind
 		end
 	end
 	return nil
+end
+
+-- Where the mirror runs when it goes on, in half cells right of the middle of the grid: where the most parts face one
+-- like them. Among several such places it is the one nearest to the middle of the mech.
+function BuildEdit.middle(build: BuildRules.Build, spots: { MechLayout.Spot }): number
+	-- Places are told apart to a quarter of a stud.
+	local function key(id: string, at: MechLayout.Vec): string
+		return `{id} {math.round(4 * at.x)} {math.round(4 * at.y)} {math.round(4 * at.z)}`
+	end
+	local taken: { [string]: boolean } = {}
+	local left, right = math.huge, -math.huge
+	for index, spot in spots do
+		taken[key(build[index].id, spot.position)] = true
+		left = math.min(left, spot.position.x)
+		right = math.max(right, spot.position.x)
+	end
+	local best, most, nearest = 0, 0, math.huge
+	for line = math.floor(left / HALF), math.ceil(right / HALF) do
+		local matches = 0
+		for index, spot in spots do
+			matches += if taken[key(build[index].id, across(spot.position, line))] then 1 else 0
+		end
+		local off = math.abs(line * HALF - (left + right) / 2)
+		if matches > most or (matches == most and off < nearest) then
+			best, most, nearest = line, matches, off
+		end
+	end
+	return best
 end
 
 -- One part the player is about to add. `blocked` says why it can't go there, and is missing when it can.

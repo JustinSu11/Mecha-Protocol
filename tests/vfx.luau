@@ -320,7 +320,17 @@ end
 
 -- Justin ruled out camera shake. No effect here may move the view.
 for _, file in
-	{ "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles", "Tracers", "Turrets", "GradeEffects" }
+	{
+		"Bursts",
+		"Hits",
+		"AbilityEffects",
+		"Menders",
+		"Shells",
+		"Missiles",
+		"Tracers",
+		"Turrets",
+		"GradeEffects",
+	}
 do
 	local source = fs.readFile(`src/client/{file}.luau`)
 	local movesView = string.find(source, "CameraShake", 1, true) or string.find(source, "[Cc]amera%.CFrame%s*[%+%*]?=")

@@ -231,13 +231,13 @@ function ResultsBand.create(parent: Instance): Band
 	for at = 1, 3 do
 		local cell = clear(small)
 		cell.LayoutOrder = at
-		cell.AutomaticSize = Enum.AutomaticSize.X
 		cell.Size = UDim2.fromScale(0, 1)
+		Ui.hug(cell, Ui.list(cell, 0), Enum.AutomaticSize.X)
 		local value = words(cell, 22, 14, Ui.fonts.number)
 		fitted(value, pick(26, 17))
 		local label = words(cell, 14, 11, nil, colors.dim)
 		fitted(label, pick(17, 14))
-		label.Position = UDim2.fromOffset(0, pick(26, 17))
+		label.LayoutOrder = 1
 		numbers[at] = { frame = cell, value = value, label = label }
 	end
 

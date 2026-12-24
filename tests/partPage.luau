@@ -16,6 +16,7 @@ local function signal(owner: any)
 	}
 end
 roblox.implementProperty("TextButton", "Activated", signal)
+roblox.implementMethod("Frame", "GetPropertyChangedSignal", signal)
 local function press(button: any)
 	for _, run in signals[button] do
 		run()
@@ -48,6 +49,8 @@ local Ui = {
 		return scrap
 	end,
 	list = function() end,
+	hug = function() end,
+	fitText = function() end,
 	pad = function() end,
 	label = function(parent, text)
 		local label = make("TextLabel", parent)
@@ -70,6 +73,8 @@ local picked: { string } = {}
 local tried: { string } = {}
 local closed = 0
 local refusal: string? = nil
+-- How many pixels the page has for its buttons: a PC's panel.
+local wide = 400
 local client = {
 	ShopUi = Ui,
 	HangarMenu = {
@@ -94,6 +99,11 @@ local client = {
 		end,
 	},
 	UiSounds = { play = function() end },
+	TvScale = {
+		size = function()
+			return { X = wide }
+		end,
+	},
 }
 local function named()
 	return {
@@ -160,6 +170,14 @@ row.show("SalvageCannon")
 assert(shown("TRY IT") and shown("SAVE FOR THIS"), "A part Scrap buys can't be tried or saved for")
 assert(shown("Try it: 60 seconds in the yard, on your own mech."), "Nothing says what TRY IT does")
 assert(buy.Parent.Parent == row.frame and buy.Position.X.Offset > 0, "BUY doesn't stand beside TRY IT")
+
+-- An upright iPad's page is 287 pixels wide. BUY 24,000 SCRAP takes 137 of them, and stood out of its button there.
+wide = 287
+row.show("SiegeMissile")
+local tryIt = shown("TRY IT")
+assert(wide + buy.Size.X.Offset >= 137 + 2 * 8, "BUY's words don't fit in it on an upright iPad")
+assert(tryIt.Size.X.Offset <= buy.Position.X.Offset and tryIt.Size.X.Offset >= 80, "TRY IT is too small or under BUY")
+wide = 400
 
 -- A free block, and a part above what the shop sells, have neither.
 for _, id in { "JunkCube", "WarlordCannon", "ForbiddenCannon" } do

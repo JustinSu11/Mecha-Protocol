@@ -107,6 +107,8 @@ local TAB_TEXT, TAB_KEY, TAB_SIDES = pick(16, 13), 12, 0
 local TAB_LEAST = 0.75
 -- The line under a window's heading, and the darker bottom edge of a button.
 local RULE, LIP = 2, 3
+-- The room above and below the text in a box of text, and how high a heading between groups is at least.
+local CARD_ENDS, SECTION_HEIGHT = 10, 30
 -- Every corner is this round at most. Dots, coins and switches ask for ROUND or more and stay circles.
 local CORNER, ROUND = 2, 900
 -- A card: how wide at least, the gap between two, and the most on a line of a phone.
@@ -145,6 +147,7 @@ ShopUi.list = Ui.list
 ShopUi.fillRow = Ui.fillRow
 ShopUi.textWidth = Ui.textWidth
 ShopUi.fitText = Ui.fitText
+ShopUi.hug = Ui.hug
 ShopUi.pop = Ui.pop
 
 -- A grade's color for words on a panel, light enough to read also with a white wall of the hangar behind the panel.
@@ -381,13 +384,13 @@ function ShopUi.section(parent: Instance, text: string, order: number): TextLabe
 	label.TextColor3 = ShopUi.colors.head
 	capitals(label)
 	-- One line high at least. A long heading takes more lines on a narrow phone.
-	label.Size = UDim2.new(1, 0, 0, 30)
-	label.AutomaticSize = Enum.AutomaticSize.Y
+	label.Size = UDim2.new(1, 0, 0, SECTION_HEIGHT)
 	label.LayoutOrder = order
 	-- Some headings float over the hangar, where letters need a plate behind them. Inside a panel it blends in.
 	label.BackgroundColor3 = ShopUi.colors.steel
 	label.BackgroundTransparency = ShopUi.PANEL_FADE
 	Ui.pad(label, 8, 0)
+	ShopUi.fitText(label, SECTION_HEIGHT)
 	return label
 end
 
@@ -434,15 +437,14 @@ end
 function ShopUi.card(parent: Instance, order: number): (TextLabel, Frame)
 	local card = ShopUi.panel(parent)
 	card.BackgroundColor3 = ShopUi.colors.well
-	card.Size = UDim2.fromScale(1, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.LayoutOrder = order
-	ShopUi.pad(card, 12, 10)
+	ShopUi.pad(card, 12, CARD_ENDS)
 	local label = ShopUi.label(card, "", 15)
 	label.Size = UDim2.new(1, 0, 0, 20)
 	label.RichText = true
 	label.TextYAlignment = Enum.TextYAlignment.Top
 	ShopUi.fitText(label)
+	Ui.hugText(card, label, CARD_ENDS)
 	return label, card
 end
 

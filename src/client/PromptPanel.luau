@@ -37,11 +37,12 @@ function PromptPanel.create(prompt: ProximityPrompt, input: Enum.ProximityPrompt
 	button.BorderSizePixel = 0
 	button.BackgroundColor3 = ShopUi.colors.steel
 	button.BackgroundTransparency = ShopUi.PANEL_FADE
-	button.AutomaticSize = Enum.AutomaticSize.X
 	button.Size = UDim2.fromOffset(0, HEIGHT)
 	ShopUi.stroke(button)
 	ShopUi.pad(button, SIDES, 0)
-	ShopUi.list(button, GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
+	local row = ShopUi.list(button, GAP, true)
+	row.VerticalAlignment = Enum.VerticalAlignment.Center
+	ShopUi.hug(button, row, Enum.AutomaticSize.X)
 	ShopUi.key(button, keyName(prompt, input), KEY).LayoutOrder = 1
 	local function words(name: string, size: number, font: Font?): TextLabel
 		local label = ShopUi.label(button, "", size, font)

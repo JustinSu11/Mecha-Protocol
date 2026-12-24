@@ -172,4 +172,20 @@ button.SelectionGained:Fire()
 check(true)
 button.SelectionLost:Fire()
 check(false)
-print("ok: keys and tags stay readable on the button the player is on")
+
+-- A price that changes while the player is on the card is the one that shows afterwards, with or without a crossed-out
+-- old price in it.
+local price = make("TextLabel", { Name = "Price", RichText = true, TextColor3 = white })
+price.Parent = button
+price.Text = '<font color="#a7b0bc">320</font> 192'
+button.SelectionGained:Fire()
+assert(not string.find(price.Text, "a7b0bc"), "a grey price can't be read on the white plate")
+price.Text = "300"
+button.SelectionLost:Fire()
+assert(price.Text == "300", `the card shows the old price: {price.Text}`)
+button.SelectionGained:Fire()
+price.Text = '<font color="#a7b0bc">300</font> 150'
+assert(not string.find(price.Text, "a7b0bc"), "a new grey price can't be read on the white plate")
+button.SelectionLost:Fire()
+assert(price.Text == '<font color="#a7b0bc">300</font> 150', `the new price lost its grey: {price.Text}`)
+print("ok: keys and tags stay readable on the button the player is on, and a new price stays new")

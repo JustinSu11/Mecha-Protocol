@@ -120,6 +120,7 @@ local modules: { [string]: any } = {
 		panel = thing,
 		view = thing,
 		list = thing,
+		hug = nothing,
 		corner = nothing,
 		tint = nothing,
 		gradeColor = function()

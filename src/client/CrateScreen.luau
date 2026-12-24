@@ -222,7 +222,7 @@ function CrateScreen.start()
 	start.Parent = chaseBar.frame
 	local chaseSince = Ui.label(panel, "", 13)
 	chaseSince.Size = UDim2.new(1, 0, 0, 20)
-	chaseSince.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.fitText(chaseSince, 20)
 	chaseSince.LayoutOrder = 14
 	local chaseText, chaseBox = Ui.card(panel, 15)
 	bare(chaseBox, true)
@@ -254,7 +254,7 @@ function CrateScreen.start()
 	-- Why a try to buy failed, right above the button that was pressed.
 	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
 	failText.Size = UDim2.new(1, 0, 0, 20)
-	failText.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.fitText(failText, 20)
 	failText.TextColor3 = Ui.colors.short
 	failText.LayoutOrder = 999
 	-- The last thing on a crate's page, so players scroll past every chance before they can buy.

@@ -3,7 +3,7 @@
 local OfferFit = {}
 
 -- How high a card is for its width where there is room. The lowest and the widest it gets, in pixels.
-local HIGH, LOWEST, WIDEST = 0.42, 150, 900
+local HIGH, LOWEST, WIDEST = 0.42, 150, 1300
 -- The heading above the cards and the gaps around both, in pixels. The wide card has a thick edge below it as well.
 local HEADING, WIDE_HEADING = 52, 60
 -- What the gaps and the edge take when there is no heading.

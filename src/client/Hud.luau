@@ -44,6 +44,8 @@ local REFRESH_EVERY = 0.2
 local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 -- The room a line can't use on a narrow screen: the plate's own padding and a gap at both sides.
 local LINE_MARGIN = 44
+-- The room inside that plate, left and right of its lines.
+local PLATE_LEFT, PLATE_RIGHT = 14, 10
 -- From the plate in the hangar to the lines below it, in pixels.
 local HEAD_GAP = 6
 -- When the level, the Scrap and the part they save for show at the top right: all the time in the hangar, but not over
@@ -189,16 +191,16 @@ type Plate = {
 	show: (lines: { HudText.Line }, isSmall: boolean, most: number, look: PlateLook) -> (),
 }
 
-local function createPlate(parent: Instance): Plate
+local function createPlate(parent: Frame): Plate
 	local frame = Ui.panel(parent)
-	frame.AutomaticSize = Enum.AutomaticSize.XY
 	frame.BackgroundTransparency = 0.15
 	local edge = assert(frame:FindFirstChildOfClass("UIStroke"))
-	Ui.list(frame, 1)
+	local rows = Ui.list(frame, 1)
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 14)
-	padding.PaddingRight = UDim.new(0, 10)
+	padding.PaddingLeft = UDim.new(0, PLATE_LEFT)
+	padding.PaddingRight = UDim.new(0, PLATE_RIGHT)
 	padding.Parent = frame
+	Ui.hug(frame, rows, Enum.AutomaticSize.XY)
 	-- Keeps the plate from changing width with every second of the timer.
 	local least = Instance.new("Frame")
 	least.BackgroundTransparency = 1
@@ -210,10 +212,11 @@ local function createPlate(parent: Instance): Plate
 	block.ZIndex = 2
 	block.Parent = parent
 	local function fitBlock()
-		block.Size = UDim2.fromOffset(4, TvScale.size(frame).Y)
+		parent.Size = frame.Size
+		block.Size = UDim2.fromOffset(4, frame.Size.Y.Offset)
 		block.Visible = frame.Visible
 	end
-	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitBlock)
+	frame:GetPropertyChangedSignal("Size"):Connect(fitBlock)
 	frame:GetPropertyChangedSignal("Visible"):Connect(fitBlock)
 
 	local slots: { Slot } = {}
@@ -253,7 +256,7 @@ local function createPlate(parent: Instance): Plate
 			padding.PaddingTop = UDim.new(0, if isBare then 0 elseif isSmall or not hasHeading then 2 else 6)
 			padding.PaddingBottom = UDim.new(0, if isBare then 0 elseif isSmall or not hasHeading then 3 else 7)
 			-- In a fight the lines start at the same edge as the Power panel below them.
-			padding.PaddingLeft = UDim.new(0, if isBare then 0 elseif hasHeading then 14 else 10)
+			padding.PaddingLeft = UDim.new(0, if isBare then 0 elseif hasHeading then PLATE_LEFT else 10)
 			-- The bars are as wide as the widest line was a moment ago. They can't follow the plate itself, because
 			-- they are part of what makes it wide.
 			local widest = if isSmall then SMALL_WIDTH else WIDTH
@@ -323,7 +326,6 @@ local function createPanel(parent: ScreenGui): Panel
 	frame.Name = "PowerPanel"
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromOffset(PANEL_WIDTH, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
 	-- Follows the input the player uses now, so it moves when they switch, and a touch screen that also has a mouse
 	-- still counts as touch.
 	local function place()
@@ -338,7 +340,7 @@ local function createPanel(parent: ScreenGui): Panel
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(place)
 	frame.Visible = false
 	frame.Parent = parent
-	Ui.list(frame, PANEL_GAP)
+	Ui.hug(frame, Ui.list(frame, PANEL_GAP), Enum.AutomaticSize.Y)
 	local function row(height: number, order: number): Frame
 		local made = Instance.new("Frame")
 		made.BackgroundTransparency = 1
@@ -568,7 +570,6 @@ function Hud.start()
 	local top = Instance.new("Frame")
 	top.AnchorPoint = Vector2.new(0.5, 0)
 	top.Position = UDim2.fromScale(0.5, 0.02)
-	top.AutomaticSize = Enum.AutomaticSize.XY
 	top.BackgroundTransparency = 1
 	top.Parent = gui
 	local plate = createPlate(top)
@@ -828,7 +829,7 @@ function Hud.start()
 		end
 		-- Outside of a fight, the first line is the plate at the top.
 		local head = if fighter == nil and step == nil and not isSaid then lines[1] else nil
-		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
+		nextMatch.show(if head then head.text else nil, isNarrow or isShort, levelRow.reach())
 		if head then
 			table.remove(lines, 1)
 			-- The lines start 2% down the screen, and the plate at its very top, in the strip with Roblox's buttons.
@@ -854,8 +855,8 @@ function Hud.start()
 		local isAlone = notice ~= nil and lines[1] == notice
 		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
 		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered.
-		local beside = if showsLevel and HangarHead.width() > 0
-			then screen.X - 2 * (HangarHead.width() + HEAD_GAP)
+		local beside = if showsLevel and levelRow.reach() > 0
+			then screen.X - 2 * levelRow.reach() - PLATE_LEFT - PLATE_RIGHT
 			else math.huge
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else beside, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.

@@ -445,13 +445,14 @@ local function makeFold(): Fold
 	local hint = Instance.new("Frame")
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Size = UDim2.fromOffset(0, HINT_HEIGHT)
-	hint.AutomaticSize = Enum.AutomaticSize.X
 	hint.BorderSizePixel = 0
 	hint.BackgroundColor3 = ShopUi.colors.steel
 	hint.BackgroundTransparency = ShopUi.PANEL_FADE
 	hint.Visible = false
 	ShopUi.pad(hint, HINT_GAP, 0)
-	ShopUi.list(hint, HINT_GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
+	local hintRow = ShopUi.list(hint, HINT_GAP, true)
+	hintRow.VerticalAlignment = Enum.VerticalAlignment.Center
+	ShopUi.hug(hint, hintRow, Enum.AutomaticSize.X)
 	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_KEY).LayoutOrder = 1
 	local words = ShopUi.label(hint, "Menu", 16)
 	words.LayoutOrder = 2

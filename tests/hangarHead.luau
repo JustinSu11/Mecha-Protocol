@@ -74,6 +74,7 @@ local function run(isPhone: boolean)
 			panel = thing,
 			view = thing,
 			list = thing,
+			hug = nothing,
 			stroke = thing,
 			bar = function()
 				return { frame = thing(), set = nothing }
