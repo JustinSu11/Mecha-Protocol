@@ -4,19 +4,27 @@
 --   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from,
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
+--   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
+--                          device stands them up around the wrecks (src/client/SmallThings.luau)
 --   wrecks.landmarks(yard) puts the fallen giant, the scrap walls, the rocks and the stadium wall into the yard's
 --                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
 -- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
 -- SurfaceAppearance for each paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
 -- meshes made in memory leaves it out.
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
 local ROCK = Color3.fromRGB(118, 92, 70)
+-- The dust of the ground, for the footprints of mechs.
+local DUST = Color3.fromRGB(150, 100, 62)
 
 export type Mesh = { name: string, paint: string?, middle: { number } }
 export type Solid = { shape: string, size: { number }, at: { number } }
+-- One of the pieces that wrecks share: where it stands, how much it's stretched, and the color of its paint.
+export type Shared = { piece: string, at: { number }, scale: { number }?, paint: string? }
 export type Item = {
 	name: string,
 	group: string,
@@ -24,6 +32,10 @@ export type Item = {
 	meshes: { Mesh },
 	solid: { Solid },
 	scrap: { { number } },
+	small: { Shared }?,
+	-- A thin tower that a mech knocks over.
+	falls: boolean?,
+	rocks: { Shared }?,
 }
 export type Place = { piece: string, at: { number }, scale: { number }? }
 export type List = { models: { Item }, fixed: { Place } }
@@ -70,6 +82,30 @@ return function(
 		return part
 	end
 
+	-- One mesh of a piece, around the piece's own middle.
+	local function shown(item: Item, mesh: Mesh): MeshPart
+		local part = meshes[mesh.name]:Clone()
+		part.Name = mesh.name
+		part.Position = vector(mesh.middle)
+		part.Anchored = true
+		part.CanTouch = false
+		-- A rock is its own solid shape.
+		local isRock = item.group == "rock"
+		part.CanCollide, part.CanQuery = isRock, isRock
+		part.Material = Enum.Material.Metal
+		part.Color = Color3.new(1, 1, 1)
+		if isRock then
+			part.Material, part.Color = Enum.Material.Rock, ROCK
+		elseif item.group == "track" then
+			part.Material, part.Color = Enum.Material.Ground, DUST
+		end
+		local look = mesh.paint and looks[mesh.paint]
+		if look then
+			look:Clone().Parent = part
+		end
+		return part
+	end
+
 	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
 	-- shots touch, and the marks where Scrap can come up.
 	local function build(item: Item): Model
@@ -85,21 +121,23 @@ return function(
 		root.CFrame = CFrame.identity
 		root.Parent = model
 		model.PrimaryPart = root
-		local isRock = item.group == "rock"
 		for _, mesh in item.meshes do
-			local part = meshes[mesh.name]:Clone()
-			part.Name = mesh.name
-			part.Position = vector(mesh.middle)
-			part.Anchored = true
-			part.CanTouch = false
-			-- A rock is its own solid shape.
-			part.CanCollide, part.CanQuery = isRock, isRock
-			part.Material = if isRock then Enum.Material.Rock else Enum.Material.Metal
-			part.Color = if isRock then ROCK else Color3.new(1, 1, 1)
-			if mesh.paint then
-				looks[mesh.paint]:Clone().Parent = part
-			end
+			shown(item, mesh).Parent = model
+		end
+		for _, rock in item.rocks or {} do
+			local kind = items[rock.piece]
+			local part = shown(kind, kind.meshes[1])
+			local scale = if rock.scale then vector(rock.scale) else Vector3.one
+			part.Size *= scale
+			part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(kind.meshes[1].middle) * scale)
 			part.Parent = model
+		end
+		if item.small and #item.small > 0 then
+			local small = Instance.new("StringValue")
+			small.Name = "Small"
+			small.Value = HttpService:JSONEncode(item.small)
+			small:AddTag("SmallThings")
+			small.Parent = model
 		end
 		if #item.solid > 0 then
 			local solid = Instance.new("Model")
@@ -177,6 +215,40 @@ return function(
 			end
 		end
 		return #folder:GetChildren()
+	end
+
+	function Wrecks.small(): number
+		local old = ReplicatedStorage:FindFirstChild("SmallThings")
+		if old then
+			old:Destroy()
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "SmallThings"
+		for _, item in list.models do
+			if item.group == "small" then
+				local model = Instance.new("Model")
+				model.Name = item.name
+				model:SetAttribute("Falls", item.falls)
+				for _, mesh in item.meshes do
+					local part = shown(item, mesh)
+					-- The paint "any" takes the color that the thing was given where it stands.
+					part:SetAttribute("Painted", mesh.paint == "any" or nil)
+					part.Parent = model
+				end
+				model.Parent = folder
+			end
+		end
+		-- The looks of those colors.
+		local colors = Instance.new("Folder")
+		colors.Name = "Looks"
+		for paint, look in looks do
+			local copy = look:Clone()
+			copy.Name = paint
+			copy.Parent = colors
+		end
+		colors.Parent = folder
+		folder.Parent = ReplicatedStorage
+		return #folder:GetChildren() - 1
 	end
 
 	function Wrecks.landmarks(yard: Model): number

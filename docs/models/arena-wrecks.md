@@ -1,9 +1,13 @@
 # The wrecks of the new arena
 
-Claude built these on 2026-12-24 for the new arena ([#1254](https://github.com/JustinSu11/Mecha-Protocol/pull/1254)): twelve wrecks of which each match picks ten, the fallen giant, four kinds of scrap wall and the stadium around the edge. The pictures are from Roblox, in a local copy, with a pilot of 5 studs and a mech of 100 studs beside each.
+Claude built these on 2026-12-24 for the new arena ([#1254](https://github.com/JustinSu11/Mecha-Protocol/pull/1254)): twelve wrecks of which each match picks ten, the fallen giant, four kinds of cover that always stand, and the stadium around the edge. The pictures are drawn in Blender. Nobody has seen these wrecks in Roblox yet.
 
-![Every wreck with a pilot and a mech](arena-wrecks.jpg)
+![Every wreck from the air, each with an orange mech of 100 studs](arena-wrecks.jpg)
 
-**What they have to do:** hide a mech, show a pilot from the other end of the arena where they are, and look like things that people built and threw away. Justin said on 2026-12-24 that some objects were too big next to a mech, such as a tank with spiral stairs, and that the map has to be bright and of higher quality. So everything has its real-life size, with 2.857 studs to a meter. [How large things are](https://github.com/JustinSu11/Mecha-Protocol/blob/feat/new-arena/docs/maps/arena-scale.md) lists the real example for each.
+![The four kinds of cover, and four wrecks from the height of a cockpit](arena-wrecks-close.jpg)
 
-**Changed since these pictures:** the faint pale lines along the plates, best seen on the tank farm and the red wall, are gone. The dirt between plates now takes the paint, as it does up close.
+**What they have to do:** hide a mech, show a pilot from the other end of the arena where they are, and make a mech look like a giant.
+
+**Why they changed on the day they were made:** the first ones had their real size too, but they were things such as a container ship, cooling towers and tower blocks, up to six times as high as a normal mech. Justin said about the maps: "pilots should feel that their mechs are larger than life [...] those things should feel like it would be crushed by our mechs". Now everything people built ends at a mech's hip, and rock, dead giants and heaps of cars hide the mechs. [How large things in the arena are](../maps/arena-scale.md) has the rules and the games and films behind them.
+
+![The harbor before and after, with a pilot of 5 studs and a mech of 100](arena-wrecks-size.jpg)
