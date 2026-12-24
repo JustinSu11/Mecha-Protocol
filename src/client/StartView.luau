@@ -95,12 +95,14 @@ local function watch(character: Model)
 end
 
 -- Call once the camera is back at the player after piloting. It still looks where it did around the mech, which can leave
--- it against the rig's seat, or in front of a new clone.
+-- it against the rig's seat, or in front of a new clone. A player who already watches or pilots another mech keeps that
+-- view.
 function StartViewClient.clear()
 	RunService.RenderStepped:Wait()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if character and root and root:IsA("BasePart") then
+	local subject = workspace.CurrentCamera.CameraSubject
+	if character and root and root:IsA("BasePart") and subject and subject:IsDescendantOf(character) then
 		settle(character, root)
 	end
 end
