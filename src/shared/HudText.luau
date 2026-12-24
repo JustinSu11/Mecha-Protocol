@@ -374,7 +374,7 @@ newThings = function(state: State, earned: Earned): string
 		table.insert(extras, count(#earned.crates, "crate", "crates"))
 	end
 	if #earned.feats > 0 then
-		table.insert(extras, count(#earned.feats, "achievement", "achievements"))
+		table.insert(extras, count(#earned.feats, "award", "awards"))
 	end
 	if #earned.contracts > 0 then
 		table.insert(extras, count(#earned.contracts, "contract done", "contracts done"))

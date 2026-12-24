@@ -17,7 +17,7 @@ function TravelScreen.start()
 		return
 	end
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Travel", -2)
+	local menu = HangarMenu.create("Travel", 1)
 	local function refresh()
 		-- Spectators leave their seat first.
 		menu.update(player:GetAttribute("Watching") == nil)

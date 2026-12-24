@@ -119,7 +119,7 @@ small.earned = {
 	matchRewards = { 5 },
 }
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
-	.. "New: 1 crate, 2 achievements, 1 contract done, 1 match reward, 1 level"
+	.. "New: 1 crate, 2 awards, 1 contract done, 1 match reward, 1 level"
 assert(HudText.compact(small) == short)
 -- The card after the player's mech is destroyed names what they got.
 assert(HudText.gains(small.earned) == "800 Scrap, Rustbox and 2 more", HudText.gains(small.earned))
