@@ -32,11 +32,18 @@ function TipRing.create(): Ring
 			{ Thickness = THICK }
 		):Play()
 	end
+	local marked: GuiObject? = nil
+	local before = 0
 	return {
 		mark = function(item: GuiObject?)
-			if frame.Parent == item then
+			if marked == item then
 				return
 			end
+			-- The buttons beside it would cover the ring, so its button comes to the front meanwhile.
+			if marked then
+				marked.ZIndex = before
+			end
+			marked = item
 			if item then
 				-- The padding moves everything inside a button, so the ring steps back out to the edge.
 				local padding = item:FindFirstChildOfClass("UIPadding")
@@ -45,6 +52,8 @@ function TipRing.create(): Ring
 				local out = if item.ClipsDescendants then -INSIDE else OUTSIDE
 				frame.Position = UDim2.fromOffset(-sides - out, -ends - out)
 				frame.Size = UDim2.new(1, 2 * (sides + out), 1, 2 * (ends + out))
+				before = item.ZIndex
+				item.ZIndex = before + 1
 			end
 			frame.Parent = item
 		end,

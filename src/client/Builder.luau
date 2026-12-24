@@ -214,7 +214,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	-- The kind of body block the part list shows.
 	local block = Chassis.KINDS[1].name
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
-	local byTouch = UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+	local byTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	-- Like Robocraft's garage, building starts with the part list closed. A computer has the crosshair out then.
 	local drawer: BuilderLayout.Drawer? = nil
 	-- Whether the mouse steers the camera and the crosshair points, because the panels are put away.
@@ -307,7 +307,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		return FirstBuild.tip({
 			input = if KeyNames.onPad() then "Gamepad" elseif byTouch then "Touch" else "Keys",
 			hasPart = picked ~= nil,
-			hasAdded = #build > #saved,
+			hasAdded = FirstBuild.hasAdded(saved, build),
 			isListOpen = drawer == "Parts",
 			isFlying = looking,
 			isWaiting = armed ~= nil,

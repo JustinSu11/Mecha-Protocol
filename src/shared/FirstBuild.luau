@@ -1,7 +1,9 @@
 --!strict
 -- The three short tips for a player who has never saved a mech: pick a part, put it on, save. The builder shows one at
 -- a time and marks what to press.
+local BuildRules = require("./BuildRules")
 local Inventory = require("./Inventory")
+local MechLayout = require("./MechLayout")
 
 local FirstBuild = {}
 
@@ -16,7 +18,7 @@ export type Tip = { step: number, text: string, mark: Mark? }
 export type View = {
 	input: Input,
 	hasPart: boolean,
-	-- Whether the mech has more parts than the saved one.
+	-- Whether the mech has a part that the saved one doesn't have there.
 	hasAdded: boolean,
 	isListOpen: boolean,
 	-- Whether the mouse or a stick steers the camera, so nothing on the screen can be pressed.
@@ -68,6 +70,22 @@ function FirstBuild.tip(view: View): Tip
 		step = 2,
 		text = pick(input, "Point at your mech and click to add it", tap, `Point at your mech and press {pad.place}`),
 	}
+end
+
+-- Whether the player put something on since the last save, also when they took something else off. `hasAdded` in a view.
+function FirstBuild.hasAdded(saved: BuildRules.Build, build: BuildRules.Build): boolean
+	local before: { [string]: string } = {}
+	for _, placed in saved do
+		if placed.cell then
+			before[MechLayout.cellKey(placed.cell)] = placed.id
+		end
+	end
+	for _, placed in build do
+		if placed.cell and before[MechLayout.cellKey(placed.cell)] ~= placed.id then
+			return true
+		end
+	end
+	return false
 end
 
 -- The part to start with: one they own and haven't placed, such as from their first crate, or else a free block.

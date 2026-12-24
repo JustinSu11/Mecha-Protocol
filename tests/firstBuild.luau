@@ -1,6 +1,7 @@
 --!strict
 -- The builder's tips for new players. Justin asked on 2026-12-23: "First time in build menu -> show them how to build",
 -- only the first time, and "It cant be super long". Every way of playing gets the same three steps.
+local BuildEdit = require("../src/shared/BuildEdit")
 local FirstBuild = require("../src/shared/FirstBuild")
 local Inventory = require("../src/shared/Inventory")
 local StarterKit = require("../src/shared/StarterKit")
@@ -88,5 +89,16 @@ local owned = table.clone(StarterKit.owned)
 owned.JunkShield = 1
 local fresh = FirstBuild.part(Inventory.entries(owned, StarterKit.build))
 assert(fresh and fresh.id == "JunkShield", `The tips mark {fresh and fresh.id or "nothing"} instead of the new part`)
+
+-- Putting a part on leads to SAVE, also for someone who took another part off first. Taking one off alone doesn't.
+local starter = StarterKit.build
+local above: BuildEdit.Snap = { cell = { x = -1, y = 3, z = 0 }, face = 1 }
+local with = BuildEdit.add(starter, "JunkCube", above)
+local without = BuildEdit.remove(starter, 5)
+assert(#with == #starter + 1 and #without == #starter - 1, "The test builds are wrong")
+assert(not FirstBuild.hasAdded(starter, starter), "Nothing was added")
+assert(FirstBuild.hasAdded(starter, with), "The new part doesn't count")
+assert(not FirstBuild.hasAdded(starter, without), "Taking a part off counts as adding one")
+assert(FirstBuild.hasAdded(starter, BuildEdit.add(without, "JunkCube", above)), "Swapping a part gets stuck on step 2")
 
 print("ok: three short tips for a first mech, with keys, touch and a controller")
