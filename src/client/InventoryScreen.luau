@@ -555,6 +555,8 @@ function InventoryScreen.start()
 
 	local drawCards = CardPictures.create(shelf, function(id)
 		cards[id].draw()
+	end, function(id)
+		return cards[id].isWaiting()
 	end, function()
 		-- A hidden page doesn't build its 3D windows.
 		if not latest or tab ~= "Parts" or not menu.isShown() then

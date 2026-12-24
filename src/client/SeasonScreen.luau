@@ -128,9 +128,14 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	if reward and reward.part and part then
-		local view = Ui.view(inside)
-		view.Size = UDim2.new(1, 0, 1, if isLow then -18 else -44)
-		view.LayoutOrder = 1
+		-- Its own box, so the word that stands in while the picture loads doesn't get a place in the list.
+		local room = Instance.new("Frame")
+		room.BackgroundTransparency = 1
+		room.Size = UDim2.new(1, 0, 1, if isLow then -18 else -44)
+		room.LayoutOrder = 1
+		room.Parent = inside
+		local view = Ui.view(room)
+		view.Size = UDim2.fromScale(1, 1)
 		PartPreview.part(view, reward.part)
 		local count = reward.count or 1
 		local name =

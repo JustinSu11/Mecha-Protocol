@@ -807,6 +807,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local isGone = false
 	local drawPictures = CardPictures.create(cardList, function(id)
 		cards[id].draw()
+	end, function(id)
+		return cards[id].isWaiting()
 	end, function()
 		local layout = shownLayout
 		if isGone or not layout or not layout.cards then
