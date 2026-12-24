@@ -1,0 +1,178 @@
+--!strict
+-- Runs the real reveal of a crate. A match that starts takes it off the screen, and the hangar keeps it up as before.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+
+-- A stand-in for anything on the screen.
+local function thing(): any
+	local made: any = { AbsoluteSize = { X = 1280, Y = 720 } }
+	made.Activated = { Connect = function() end }
+	made.GetPropertyChangedSignal = function()
+		return { Connect = function() end }
+	end
+	made.GetChildren = function()
+		return {}
+	end
+	return made
+end
+-- Any property of any enum or style.
+local function anything(): any
+	return setmetatable({}, {
+		__index = function()
+			return anything()
+		end,
+	})
+end
+
+local nothing = function() end
+local gui: any = nil
+local frame: () -> () = nil :: any
+local inMatch = false
+local restored, windowsClosed = 0, 0
+local mech = {
+	GetAttribute = function(_, name: string)
+		return if name == "InMatch" then inMatch else nil
+	end,
+}
+local prompts = { Enabled = true }
+local guiService = { TouchControlsEnabled = true }
+local player = {
+	UserId = 7,
+	GetAttribute = function() end,
+	WaitForChild = thing,
+}
+local ui = {
+	colors = anything(),
+	fonts = anything(),
+	gradeColor = anything,
+	label = thing,
+	panel = thing,
+	scroll = thing,
+	view = thing,
+	list = thing,
+	button = thing,
+	pad = nothing,
+	tint = nothing,
+}
+local stubs: { [string]: any } = {
+	ShopUi = ui,
+	Builder = {},
+	GameSounds = {
+		has = function()
+			return false
+		end,
+		play = nothing,
+	},
+	HangarMenu = {
+		isOpen = function()
+			return false
+		end,
+		close = function()
+			windowsClosed += 1
+		end,
+		tuck = function()
+			return function()
+				restored += 1
+			end
+		end,
+	},
+	Pad = { onBack = nothing, panel = nothing },
+	PartPreview = { TURN = 0, part = nothing, pad = nothing, aim = nothing },
+	UiSounds = { play = nothing },
+	TvScale = {
+		fit = nothing,
+		size = function()
+			return { X = 1280, Y = 720 }
+		end,
+	},
+}
+local function named()
+	return {
+		WaitForChild = function(_, name: string)
+			return name
+		end,
+	}
+end
+local services: { [string]: any } = {
+	Players = { LocalPlayer = player },
+	GuiService = guiService,
+	ProximityPromptService = prompts,
+	ReplicatedStorage = { WaitForChild = named },
+	RunService = {
+		PreRender = {
+			Connect = function(_, run)
+				frame = function()
+					run(1 / 60)
+				end
+			end,
+		},
+	},
+	TweenService = {
+		Create = function()
+			return { Play = nothing }
+		end,
+	},
+}
+local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return services[name]
+			end,
+		},
+		script = { Parent = named() },
+		require = function(name: string): any
+			return stubs[name] or (require :: any)(`../src/shared/{name}`)
+		end,
+		workspace = {
+			FindFirstChild = function()
+				return {
+					FindFirstChild = function()
+						return mech
+					end,
+				}
+			end,
+		},
+		Instance = {
+			new = function(class: string)
+				local made = thing()
+				if class == "ScreenGui" then
+					gui = made
+				end
+				return made
+			end,
+		},
+		task = { delay = nothing },
+		UDim2 = { new = thing, fromOffset = thing, fromScale = thing },
+		UDim = { new = thing },
+		Vector2 = { new = thing },
+		TweenInfo = { new = thing },
+		Enum = anything(),
+	},
+})()
+
+-- In the hangar it stays.
+Reveal.show({ "JunkCannon", "JunkLeg" }, "Rustbox Crate")
+frame()
+assert(Reveal.isOpen(), "The reveal doesn't show in the hangar")
+assert(not prompts.Enabled, "The hangar's buttons show through the reveal")
+
+-- The fight begins: it goes by itself, gives the screen and the controls back, and leaves no window behind.
+inMatch = true
+frame()
+assert(not Reveal.isOpen(), "The reveal stays over the match")
+assert(prompts.Enabled and guiService.TouchControlsEnabled, "The controls stay off in the match")
+assert(restored == 1 and windowsClosed == 1, "The shop window behind it comes back in the match")
+frame()
+assert(windowsClosed == 1, "It closed again while it was already gone")
+
+-- Something that arrives during a match doesn't cover it either.
+Reveal.show({ "JunkCannon" })
+assert(not Reveal.isOpen() and prompts.Enabled, "A reveal opens over a match")
+
+-- After the match the next one shows as before.
+inMatch = false
+Reveal.show({ "JunkCannon" })
+frame()
+assert(Reveal.isOpen(), "No reveal after the match")
+print("ok: the reveal closes when a match starts")
