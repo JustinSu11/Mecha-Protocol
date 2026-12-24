@@ -2,6 +2,7 @@
 -- What an arm punches at. The server and every device use this, so the damage, the fist and the crosshair agree.
 local Aim = require("./Aim")
 local Barrel = require("./Barrel")
+local FirstFight = require("./FirstFight")
 local Parts = require("./Parts")
 
 local PunchReach = {}
@@ -37,6 +38,7 @@ local function isEnemy(mech: Model, other: Instance?): boolean
 	return (squad == nil or squad ~= mech:GetAttribute("Squad"))
 		and other:GetAttribute("Practice") == mech:GetAttribute("Practice")
 		and other:GetAttribute("Cloaked") ~= true
+		and FirstFight.mayTrade(mech, other)
 end
 
 -- Where a punch of `arm` goes while its pilot aims at `target`, or nothing when no mech is in reach. It goes to the mech
