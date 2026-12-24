@@ -12,22 +12,25 @@ local Skies = require(Shared:WaitForChild("Skies"))
 
 local HangarLight = {}
 
--- The sky's haze and tint would still color the mech in build mode. This turns them off there, and back on after.
-local function clearAir(thickness: { [Atmosphere]: number }, building: boolean)
+-- The sky's haze and tint would still color the hangar and build mode. `share` is how much of them shows: 1 in the arena
+-- and 0 indoors. Every new sky brings a new haze and a new tint, so what the server set is read from each once.
+local lastAir: Atmosphere?, density = nil, 0
+local lastGrade: ColorCorrectionEffect?, contrast, saturation, tint = nil, 0, 0, Color3.new(1, 1, 1)
+local function showWeather(share: number)
 	local air, grade = Lighting:FindFirstChild("YardAir"), Lighting:FindFirstChild("YardGrade")
-	if grade and grade:IsA("ColorCorrectionEffect") then
-		grade.Enabled = not building
-	end
 	if air and air:IsA("Atmosphere") then
-		if building then
-			thickness[air] = thickness[air] or air.Density
-			air.Density = 0
-		elseif thickness[air] then
-			air.Density = thickness[air]
+		if air ~= lastAir then
+			lastAir, density = air, air.Density
 		end
+		air.Density = density * share
 	end
-	if not building then
-		table.clear(thickness)
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		if grade ~= lastGrade then
+			lastGrade, contrast, saturation, tint = grade, grade.Contrast, grade.Saturation, grade.TintColor
+		end
+		grade.Contrast = contrast * share
+		grade.Saturation = saturation * share
+		grade.TintColor = Color3.new(1, 1, 1):Lerp(tint, share)
 	end
 end
 
@@ -41,7 +44,6 @@ function HangarLight.start()
 	local writtenAmbient, writtenSun = outdoorAmbient, outdoorSun
 	local writtenSides, writtenClock = outdoorSides, outdoorClock
 	local wasBuilding = false
-	local thickness: { [Atmosphere]: number } = {}
 	local blend = 0
 
 	RunService.RenderStepped:Connect(function(seconds)
@@ -80,8 +82,8 @@ function HangarLight.start()
 		if building or wasBuilding then
 			Lighting.OutdoorAmbient = if building then IndoorLight.WORKSHOP.outdoorAmbient else outdoorSides
 			Lighting.ClockTime = if building then IndoorLight.WORKSHOP.clock else outdoorClock
-			clearAir(thickness, building)
 		end
+		showWeather(if building then 0 else 1 - blend)
 		wasBuilding = building
 		writtenAmbient, writtenSun = Lighting.Ambient, Lighting.Brightness
 		writtenSides, writtenClock = Lighting.OutdoorAmbient, Lighting.ClockTime

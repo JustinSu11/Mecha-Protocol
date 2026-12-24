@@ -251,7 +251,7 @@ function WeaponBar.start()
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
 			made.name.TextSize = if small then 11 else 13
-			made.name.TextColor3 = if picked then Ui.colors.rust else Ui.colors.bone
+			made.name.TextColor3 = if picked then Ui.colors.hazard else Ui.colors.bone
 			-- A controller steps through the kinds, so no button picks one by itself.
 			made.badge.Visible = not small and at <= #KEYS and KeyNames.onKeys()
 		end

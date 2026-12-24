@@ -23,7 +23,7 @@ IndoorLight.WORKSHOP = {
 	outdoorAmbient = Color3.fromRGB(170, 174, 182),
 	sun = 2.5,
 	clock = 14.5,
-	stops = 0,
+	stops = 0.6,
 }
 
 -- `offset` is the camera's place seen from the middle of the arena floor, and `apothem` the distance from there to the
