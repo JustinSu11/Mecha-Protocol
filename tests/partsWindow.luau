@@ -67,6 +67,7 @@ local built: { string } = {}
 local isBuilt: { [string]: boolean } = {}
 local cards: { [string]: any } = {}
 local PartCard = {
+	paint = function() end,
 	create = function(_, id: string)
 		local card = {
 			button = thing(),
