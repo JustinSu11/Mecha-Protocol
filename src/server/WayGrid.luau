@@ -96,15 +96,22 @@ function WayGrid.isInside(grid: Grid, x: number, z: number): boolean
 	return column >= 0 and column < grid.steps and row >= 0 and row < grid.steps
 end
 
--- Whether a mech can go straight from one place to another with at least `room` cells around it.
-function WayGrid.isStraight(grid: Grid, fromX: number, fromZ: number, toX: number, toZ: number, room: number): boolean
-	local long = math.sqrt((toX - fromX) ^ 2 + (toZ - fromZ) ^ 2)
+-- Whether a mech can go straight from one place to another. `half` is how far it reaches to each side, in studs, so its
+-- shoulder doesn't catch on a corner beside the line either.
+function WayGrid.isStraight(grid: Grid, fromX: number, fromZ: number, toX: number, toZ: number, half: number): boolean
+	local alongX, alongZ = toX - fromX, toZ - fromZ
+	local long = math.sqrt(alongX * alongX + alongZ * alongZ)
 	local count = math.ceil(long / (grid.cell / 2))
+	local aside = math.ceil(half / (grid.cell / 2))
 	for index = 0, count do
 		local share = if count == 0 then 0 else index / count
-		local column, row = cellAt(grid, fromX + (toX - fromX) * share, fromZ + (toZ - fromZ) * share)
-		if roomAt(grid, column, row) < room then
-			return false
+		local x, z = fromX + alongX * share, fromZ + alongZ * share
+		for side = -aside, aside do
+			local off = if side == 0 or long == 0 then 0 else side / aside * half / long
+			local column, row = cellAt(grid, x - alongZ * off, z + alongX * off)
+			if roomAt(grid, column, row) < 1 then
+				return false
+			end
 		end
 	end
 	return true
@@ -189,7 +196,9 @@ function WayGrid.find(grid: Grid, fromX: number, fromZ: number, toX: number, toZ
 		for _, way in AROUND do
 			local a, b = column + way[1], row + way[2]
 			local free = roomAt(grid, a, b)
-			if free >= room then
+			-- It doesn't go diagonally past a closed corner.
+			local isWide = roomAt(grid, a, row) >= room and roomAt(grid, column, b) >= room
+			if free >= room and isWide then
 				local other = b * steps + a + 1
 				local total = cost[index] + way[3] * (if free <= room then BESIDE_CLIFF else 1)
 				if total < (cost[other] or math.huge) then
