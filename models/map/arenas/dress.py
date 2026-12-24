@@ -63,7 +63,7 @@ for k, (x, y, z, turn) in enumerate(sites):
 
         def harm(o):
             r, b, l, n = reach(raster(o[3], Now.grid))
-            return (int((Now.lifts_ok & ~l).sum()), int(((n > 405) & (n > Now.near + 1)).sum()), o[0])
+            return (int((Now.lifts_ok & ~l).sum()), int(((n > NEAR) & (n > Now.near + 1)).sum()), o[0])
 
         kind, hit = min(((q, o) for q in pool[:4] for o in options(q)), key=lambda p: harm(p[1]))
         print("  WRECK BREAKS A RULE at site", k, kind, harm(hit))
@@ -76,7 +76,7 @@ for k, (x, y, z, turn) in enumerate(sites):
     names[k] = kind
     wrecks_at.append(C)
     fixed.append(entry(kind, M, "wreck"))
-print(f"wrecks: lifts {Now.lifts_ok.sum()}, sites {(Now.near <= 405).sum()}  {time.time() - T0:.0f}s")
+print(f"wrecks: lifts {Now.lifts_ok.sum()}, sites {(Now.near <= NEAR).sum()}  {time.time() - T0:.0f}s")
 
 # --- wreck walls where the view is longest --------------------------------------------------------------------------
 T = H.astype(np.float64).copy()
@@ -445,7 +445,7 @@ summary = dict(
     **count,
     groups=len(groups),
     lifts=int(Now.lifts_ok.sum()),
-    sites=int((Now.near <= 405).sum()),
+    sites=int((Now.near <= NEAR).sum()),
     detour_pct=round(float(np.nanmax(detour) * 100), 1),
     over_limit_studs=round(float(max(np.nanmax(over), 0))),
     narrow_gaps=int(stuck),

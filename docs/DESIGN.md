@@ -355,7 +355,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 **Rules for every wreck**
 
-- **It fits any site in any quarter turn,** and leaves a way around it for the biggest mech.
+- **It fits any site in any quarter turn,** and leaves a way around it for the biggest mech. On the newer maps a site is turned itself, to fit the roads and rocks around it, and the quarter turn comes on top.
 - **What people built has the size it has in real life.** Justin said on 2026-12-24, about a tank with stairs around it: "Some of these objects should not be this big compared to a mech, like the cylinder with the spiral stairs looks like a mech could walk up it, which shouldnt be the case". Stairs, doors, railings, cars and containers fit a 5-stud pilot, so a mech is clearly too big for them. The sizes are in [How large things in the arena are](maps/arena-scale.md).
 - **Large things, not litter.** A site has a few landmarks as tall as a mech or taller, with something to go through, under or behind. A thing may be larger than a mech only if the real one is.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out.

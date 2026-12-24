@@ -83,8 +83,10 @@ for _ in range(7):
     START.append(int(np.argmax(np.min([np.hypot(*(pads - pads[s]).T) for s in START], 0))))
 
 
-# The same on a finer grid and with a wreck filling every site: a lift has to stay open in every match.
+# The same on a finer grid and with a wreck filling every site: a lift and the way to a wreck have to stay open in every match.
 FINE = 8
+# So near to the middle of a site the biggest mech has to get: the level ground, half of the mech, and 50 to spare.
+NEAR = 405
 fine_bare = nd.maximum_filter((np.degrees(np.arctan(np.hypot(a_, b_))) > 30) | (RAD > 3104), 3)[::2, ::2]
 worst = fine_bare.copy()
 for sx, sy in sites[:, :2]:
@@ -101,14 +103,16 @@ def fine_raster(cs, into):
     return m
 
 
-def fine_lifts(m, need=70):
-    """Which lifts the biggest mech can leave. It needs 66; the rest is for the size of a cell."""
+def fine_open(m, need=70):
+    """Which lifts the biggest mech can leave, and then which sites it gets to. It needs 66; the rest is for the size of a cell."""
     l, _ = nd.label(nd.distance_transform_edt(~m) * FINE > need, np.ones((3, 3)))
     z = np.bincount(l.ravel())
     z[0] = 0
     big = l == z.argmax()
     c = [[int((v + s + R) / FINE) for v in p for s in (-48, 48)] for p in pads]
-    return np.array([bool(big[y0 : y1 + 1, x0 : x1 + 1].any()) for x0, x1, y0, y1 in c])
+    lifts = [bool(big[y0 : y1 + 1, x0 : x1 + 1].any()) for x0, x1, y0, y1 in c]
+    fx, fy = X[::2, ::2][big], Y[::2, ::2][big]
+    return np.array(lifts + [bool((np.hypot(fx - x, fy - y) <= NEAR).any()) for x, y in sites[:, :2]])
 
 
 def raster(cs, into):
@@ -167,7 +171,7 @@ class Now:
 
     grid = bare.copy()
     worst = worst
-    open_ = fine_lifts(worst)
+    open_ = fine_open(worst)
     room, big, lifts_ok, near = reach(grid)
     way, used = ways(big)
 
@@ -175,22 +179,22 @@ class Now:
 way0 = Now.way.copy()
 LIMIT = way0 * 1.25 + 100
 if not Now.open_.all():
-    print("LIFTS SHUT IN BY WRECKS", pads[~Now.open_].tolist())
-print(NAME, f"bare: biggest mech reaches {Now.lifts_ok.sum()} lifts, {(Now.near <= 405).sum()} sites")
+    print("SHUT IN BY WRECKS", np.r_[pads, sites[:, :2]][~Now.open_].tolist())
+print(NAME, f"bare: biggest mech reaches {Now.lifts_ok.sum()} lifts, {(Now.near <= NEAR).sum()} sites")
 
 
 def check(cs, apply=True, pocket=120):
     """True if the biggest mech loses nothing when these circles are added; then they are."""
     m = raster(cs, Now.grid)
     r, b, l, n = reach(m)
-    if (Now.lifts_ok & ~l).any() or ((n > 405) & (n > Now.near + 1)).any():
+    if (Now.lifts_ok & ~l).any() or ((n > NEAR) & (n > Now.near + 1)).any():
         return False
     if (Now.big & r & ~b).sum() > pocket:
         return False  # ground with room on it that would be cut off
     worst = fine_raster(cs, Now.worst)
-    open_ = fine_lifts(worst)
+    open_ = fine_open(worst)
     if (Now.open_ & ~open_).any():
-        return False  # a lift that some match would shut in
+        return False  # a lift or a site that some match would shut in
     if (Now.used & ~b).any():
         w, u = ways(b, np.maximum(LIMIT, Now.way + 1))
         if w is None:
@@ -204,9 +208,9 @@ def check(cs, apply=True, pocket=120):
 
 
 def shuts_in(cs):
-    """True if these circles, too small for check(), would shut in a lift. Otherwise they count from now on."""
+    """True if these circles, too small for check(), would shut in a lift or a site. Otherwise they count from now on."""
     worst = fine_raster(cs, Now.worst)
-    if (Now.open_ & ~fine_lifts(worst)).any():
+    if (Now.open_ & ~fine_open(worst)).any():
         return True
     Now.worst = worst
     return False
@@ -216,7 +220,7 @@ def add(cs):
     """Puts these circles on the map, whatever they block."""
     Now.grid = raster(cs, Now.grid)
     Now.worst = fine_raster(cs, Now.worst)
-    Now.open_ = fine_lifts(Now.worst)
+    Now.open_ = fine_open(Now.worst)
     Now.room, Now.big, Now.lifts_ok, Now.near = reach(Now.grid)
     Now.way, Now.used = ways(Now.big)
 

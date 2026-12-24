@@ -106,3 +106,17 @@ LANDMARK = {
     "caldera": (0, 0, 0, -60),
     "slag_works": None,
 }
+
+
+# The bright skies in Roblox make every color a good deal lighter, so all colors are this much darker there than in the pictures.
+# It is what the first arena needed: its sand is (120, 85, 55) in the game and (201, 138, 85) in its pictures.
+DARKER = 0.6
+
+
+def rgb(code, much=DARKER):
+    """The color for Roblox, from 0 to 255."""
+    return [int(code[i : i + 2], 16) * much for i in (1, 3, 5)]
+
+
+def hexed(code):
+    return "#" + "".join(f"{round(v):02x}" for v in rgb(code))

@@ -49,8 +49,9 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 	local places: { Plan.Place } = {}
 	for index, mark in marks do
 		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
-		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
-		places[index] = { x = offset.X, z = offset.Z, y = offset.Y }
+		local offset = yard:GetPivot():ToObjectSpace(mark.CFrame)
+		local _, turn = offset:ToOrientation()
+		places[index] = { x = offset.X, z = offset.Z, y = offset.Y, turn = turn }
 	end
 	return places
 end
@@ -181,7 +182,9 @@ function Rotation.prepareBreak(yard: Model)
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
-			yard:GetPivot() * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+			yard:GetPivot()
+				* CFrame.new(choice.x, choice.y, choice.z)
+				* CFrame.Angles(0, choice.turn + choice.turns * math.pi / 2, 0)
 		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()

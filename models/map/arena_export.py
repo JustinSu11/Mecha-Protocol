@@ -9,7 +9,7 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     slope   how steep the ground is there, in degrees
     roads   points along the middle of all roads: x, y, the number of the road, and 1 if it is a narrow side road
     pads    x and y of the middle of each lift place
-    sites   x, y and height of each wreck site
+    sites   x, y and height of each wreck site, and optionally how far it is turned, in degrees to the left
     second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
 
 looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
@@ -150,10 +150,13 @@ def main(source, folder, looks=None):
         (out / f"Data{i}.luau").write_text(f'return "{part}"\n')
     cell = lambda v: int((v + RADIUS) / CELL)
     lifts = [(x, y, height[cell(y), cell(x)]) for x, y in land["pads"]]
-    sites = [(x, y, grown(z)) for x, y, z in land["sites"]]
+    sites = [(x, y, grown(z)) for x, y, z in land["sites"][:, :3]]
+    turns = ", ".join(f"{v:g}" for v in land["sites"][:, 3:].ravel())
     (out / "Map.luau").write_text(
         f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"
-        f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n{colors(looks)}}}\n"
+        f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n"
+        + (f"\tturns = {{ {turns} }},\n" if turns else "")
+        + f"{colors(looks)}}}\n"
     )
     print(f"{len(parts)} modules, {len(text)} characters, heights {height.min():.0f} to {height.max():.0f}")
 

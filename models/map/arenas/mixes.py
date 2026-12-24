@@ -36,7 +36,7 @@ for k, (x, y, z, turn) in enumerate(sites):
             bad = []
             if (lifts_ok & ~l).any():
                 bad.append(f"lifts {int((lifts_ok & ~l).sum())}")
-            if ((n > 405) & (n > near + 1)).any():
+            if ((n > NEAR) & (n > near + 1)).any():
                 bad.append("sites")
             p = int((big & r & ~b).sum())
             if p > 600:
@@ -89,12 +89,12 @@ for _ in range(MATCHES):
     for site, name in enumerate(random.permutation(list(mods))[: len(sites)]):
         C = circles[site, name, int(random.integers(4))]
         m, f = raster(C, m), fine_raster(C, f)
-    r, b, l, n = reach(m)
-    l = fine_lifts(f)
-    if not l.all():
-        bad[f"{int((~l).sum())} lifts cut off"] += 1
-    if (n > 405).any():
-        bad["a site cut off"] += 1
+    r, b, *_ = reach(m)
+    lifts, near = np.split(fine_open(f), [len(pads)])
+    if not lifts.all():
+        bad[f"{int((~lifts).sum())} lifts cut off"] += 1
+    if not near.all():
+        bad[f"{int((~near).sum())} sites cut off"] += 1
     w, _ = ways(b)
     longer = float(np.nanmax(w / np.maximum(way, 1)))
     if not np.isfinite(longer) or longer > 1.4:

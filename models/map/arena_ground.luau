@@ -559,7 +559,8 @@ function Ground.marks(yard)
 		mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads):AddTag("LiftPad")
 	end
 	for index, at in Map.sites do
-		mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		local slot = mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		slot.CFrame *= CFrame.Angles(0, math.rad(if Map.turns then Map.turns[index] else 0), 0)
 	end
 	-- The game takes the lifts off the map when it starts, and lays a cover where each one stood. On its pad that cover
 	-- is under the ground.

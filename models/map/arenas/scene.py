@@ -613,10 +613,8 @@ def things():
         if name.startswith("Tree:") and flora:
             _, kind, index = name.split(":")[:3]
             variant = name.split(":")[3] if name.count(":") > 2 else 0
-            colors = flora.COLORS[kind]
-            if "leaves" in colors:
-                a, b = colors["leaves"][int(variant) % len(colors["leaves"])]
-                colors = dict(colors, leaf=a, leaf2=b)
+            tints = flora.tints(kind)
+            colors = tints[int(variant) % len(tints)]
             before = set(bpy.data.objects)
             parts = flora.KINDS[kind][int(index)]()
             out = []
@@ -637,7 +635,7 @@ def things():
         name = it["piece"]
         a = it["at"]
         if name.startswith("Tree:"):  # groves share their leaves' color
-            name = f"{name}:{int((a[0] + 3200) // 700 + 3 * ((a[1] + 3200) // 700)) % 3}"
+            name = f"{name}:{flora.grove(a[0], a[1])}"
         if name not in PIECES:
             try:
                 PIECES[name] = make(name)

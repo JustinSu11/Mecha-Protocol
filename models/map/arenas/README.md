@@ -7,12 +7,15 @@ Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each 
 | Step | Command | What it does | Time |
 | --- | --- | --- | --- |
 | 1 | `python3 land.py <map>` | Shapes the ground, the roads, the 32 lift places and the 10 wreck sites from `specs/<map>.py`. A lift that wrecks could shut in goes somewhere else | 45 s |
-| 2 | `python3 dress.py <map>` | Places the landmark, wrecks, walls, boulders and trees. After every solid piece the biggest mech must still get everywhere, also with a wreck filling every site | 1 min |
+| 2 | `python3 dress.py <map>` | Places the landmark, wrecks, walls, boulders and trees. After every solid piece the biggest mech must still get to every lift and every wreck, also with a wreck filling every site | 1 min |
 | 3 | `python3 measure.py <map> solids` | Cover, views and drive times | 15 s |
 | 4 | `python3 mixes.py <map>` | Every wreck at every site in all four turns, 480 mixes, and 40 whole matches with ten wrecks at once | 2 min |
 | 5 | `python3 -W ignore scene.py <map> hero,play,scale,air` | Four pictures. `scale` has pilots and a mech in it | 5 min |
 | 6 | `python3 pack.py <map>` | The ground as modules for `arena_ground.luau` in Studio | 8 s |
 | 7 | `python3 pieces.py <map>` | The landmark and trees as `.glb` files for `lune run models`, and where everything stands, for `wrecks.luau` | 5 s |
+| 8 | `python3 far.py <map>` | What a weak phone sees of the map from far away, with `arena_far.py` | 4 min |
+
+Steps 5 and 8 need the pictures of the wrecks and the stadium in the folder `tex` beside the maps: `python3 ../wreck_textures.py <tex>`, `python3 ../stadium_textures.py <tex>/crowd.png`, and for step 8 a picture of any arena as `screen.png`.
 
 The same script always gives the same map.
 

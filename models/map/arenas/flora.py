@@ -336,6 +336,17 @@ COLORS = {
 }
 
 
+def tints(kind):
+    """The colors that a tree of this kind can have: for each choice, a color for every role."""
+    colors = {role: color for role, color in COLORS[kind].items() if role != "leaves"}
+    return [dict(colors, leaf=a, leaf2=b) for a, b in COLORS[kind].get("leaves", [])] or [colors]
+
+
+def grove(x, y):
+    """Trees with the same number stand together and share their leaves' color."""
+    return int((x + 3200) // 700 + 3 * ((y + 3200) // 700)) % 3
+
+
 def _mat(hexcode, rough=0.85):
     c = [int(hexcode[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]

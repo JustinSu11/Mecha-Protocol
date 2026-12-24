@@ -10,11 +10,8 @@ import folders
 import numpy as np
 
 import arena_export
-from looks import LOOKS
+from looks import DARKER, LOOKS, rgb
 
-# The bright skies in Roblox make every color a good deal lighter, so the ground is this much darker than in the pictures. It is
-# what the first arena needed: its sand is (120, 85, 55) in the game and (201, 138, 85) in its pictures.
-DARKER = 0.6
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 SECOND = {"salt": "Limestone", "ice": "Glacier", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
@@ -23,13 +20,9 @@ POOL = {"fairground": -8, "slag_works": -11}
 LAVA, CRATER = -70, 700
 
 
-def rgb(code, much=DARKER):
-    return np.array([int(code[i : i + 2], 16) for i in (1, 3, 5)]) * much
-
-
 def looks(name):
     look = LOOKS[name]
-    low, high = rgb(look["rock"][0]), rgb(look["rock"][1])
+    low, high = (np.array(rgb(color)) for color in look["rock"][:2])
     kinds = [
         (MAIN.get(name, "Sand"), rgb(look["ground"][0])),
         ("Ground", rgb(look["patch"])),
@@ -70,7 +63,7 @@ def main(name):
         slope=ground["slope"],
         roads=np.concatenate(roads).astype(float),
         pads=np.load(run + "pads.npy"),
-        sites=ground["sites"][:, :3],
+        sites=ground["sites"],
         **({"second": second} if second.any() else {}),
     )
     with open(run + "looks.json", "w") as file:
