@@ -4,9 +4,9 @@
 -- that Justin and Danny pick from. When each one plays is in `GameSound`.
 return {
 	-- Made by Danny's agent. Justin picked them by ear on 2026-12-24.
-	Cannon = { { 0, 0.38 } },
-	CannonHit = { { 0, 0.36 } },
-	CannonGround = { { 0, 0.31 } },
+	Cannon = { { 75790607242698, 0.38 } },
+	CannonHit = { { 134366468414228, 0.36 } },
+	CannonGround = { { 130683041367337, 0.31 } },
 	-- Waits for its new file. Until then, a railgun's hit sounds like a bullet's.
 	RailgunHit = { { 0, 0.33 } },
 	Railgun = { { 119388955265235, 0.37 } },
