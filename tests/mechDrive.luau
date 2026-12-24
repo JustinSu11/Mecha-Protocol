@@ -8,18 +8,27 @@ local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
+local Pace = require("../src/shared/Pace")
 local Parts = require("../src/shared/Parts")
 local StarterKit = require("../src/shared/StarterKit")
 local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local GRAVITY, FRAME, TICK, HEIGHT = 196.2, 1 / 60, 1 / 240, 50
-local Tipping =
-	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	},
+})()
 local modules: { [string]: any } = {
 	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
+	["./Pace"] = Pace,
 	["./Parts"] = Parts,
 	["./Steering"] = Steering,
 	["./Tipping"] = Tipping,
@@ -111,7 +120,7 @@ local function mechWith(jump: number, float: number)
 		FeetHigh = Vector3.new(10, 0, 10),
 		BodyLow = Vector3.new(-10, -HEIGHT / 2, -10),
 		BodyHigh = Vector3.new(10, HEIGHT / 2, 10),
-		Speed = 60,
+		Speed = 150,
 		Climb = 1,
 		Push = Vector3.zero,
 		Hold = 1,
@@ -435,16 +444,16 @@ end
 local walkSpeed, walkForce = drive()
 skaterStats.Skating = true
 assert(drive() == walkSpeed and not MechDrive.isSkating(skater), "A mech without skating legs can't skate")
-skaterStats.SkateSpeed = 100
+skaterStats.SkateSpeed = 250
 local skateSpeed, skateForce = drive()
-assert(math.abs(walkSpeed - 60) < 1e-6 and math.abs(skateSpeed - 100) < 1e-6, `It skated at {skateSpeed}`)
+assert(math.abs(walkSpeed - 150) < 1e-6 and math.abs(skateSpeed - 250) < 1e-6, `It skated at {skateSpeed}`)
 assert(math.abs(skateForce / walkForce - 0.5) < 1e-6, "Skating should have half the grip")
 -- Any mech boosts 40% faster with its meter, also while skating.
 MechDrive.step(skater, ahead, FRAME, false, nil, true)
-assert(math.abs(skaterMove.VectorVelocity.Magnitude - 140) < 1e-6, "A boost should make a skater 40% faster")
+assert(math.abs(skaterMove.VectorVelocity.Magnitude - 350) < 1e-6, "A boost should make a skater 40% faster")
 skaterStats.Skating = false
 MechDrive.step(skater, ahead, FRAME, false, nil, true)
-assert(math.abs(skaterMove.VectorVelocity.Magnitude - 84) < 1e-6, "A boost should make legs 40% faster")
+assert(math.abs(skaterMove.VectorVelocity.Magnitude - 210) < 1e-6, "A boost should make legs 40% faster")
 -- A mech on hover pads floats 8 studs over the ground and stays there (Justin, 2026-12-21: the gap is Claude's
 -- choice), wherever its pads sit, so its lowest part never drags.
 local floater, floaterRoot, floaterMove, floaterStats = mechWith(0, 0)
@@ -459,10 +468,10 @@ local north, east = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
 MechDrive.step(car, east, FRAME, false, north)
 assert(carMove.VectorVelocity.X == 0 and carMove.VectorVelocity.Z == 0, "A car can't slide sideways")
 MechDrive.step(car, north, FRAME, false, north)
-assert(math.abs(carMove.VectorVelocity.Z + 60) < 1e-6, "A car drives forward at its speed")
+assert(math.abs(carMove.VectorVelocity.Z + 150) < 1e-6, "A car drives forward at its speed")
 local carFace = carRoot:FindFirstChild("Face")
 assert(math.abs(carFace.MaxAngularVelocity - 0.25) < 1e-6, "A car standing still turns at a quarter of its rate")
-carRoot.AssemblyLinearVelocity = north * 60
+carRoot.AssemblyLinearVelocity = north * 150
 MechDrive.step(car, north, FRAME, false, north)
 assert(math.abs(carFace.MaxAngularVelocity - 1) < 1e-6, "A car at full speed turns at its full rate")
 
@@ -507,7 +516,7 @@ for _ = 1, 30 do
 	MechDrive.step(kneeler, north, FRAME, false, north, nil, false, true)
 end
 assert(math.abs(MechDrive.crouchDepth(kneeler) - HEIGHT * 0.35) < 1e-6, "It crouches 35% of its height")
-assert(math.abs(kneelMove.VectorVelocity.Z + 30) < 1e-6, "It walks at half speed while crouched")
+assert(math.abs(kneelMove.VectorVelocity.Z + 75) < 1e-6, "It walks at half speed while crouched")
 for _ = 1, 9 do
 	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
 end
@@ -552,7 +561,7 @@ for _ = 1, 75 do
 end
 assert(MechDrive.tipWait(faller) == nil, "The jump key rights it in about a second")
 MechDrive.step(faller, north, FRAME, false, north)
-assert(math.abs(fallMove.VectorVelocity.Z + 60) < 1e-6, "Once up, it drives again")
+assert(math.abs(fallMove.VectorVelocity.Z + 150) < 1e-6, "Once up, it drives again")
 assert(fallFace(faller).UpVector.Y > 0.999, "Once up, it stands straight")
 
 -- On a hill it lies down along the slope, whichever way it falls. In Studio, on 2026-12-22, it hung level over the hill
@@ -575,7 +584,7 @@ slopeX, slopeZ = 0, 0
 -- A fast car in a hard turn leans out of it, as Robocraft's fast wheels tip. Legs in the same turn don't.
 local racer, racerRoot, _, racerStats = mechWith(0, 0)
 racerStats.Steer = "car"
-racerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
+racerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -275)
 racerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
 for _ = 1, 30 do
 	MechDrive.step(racer, Vector3.zero, FRAME, false)
@@ -735,8 +744,17 @@ for name, height in lands do
 			local axis, angle = (face.CFrame.Rotation * riderRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
 			local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
 			riderRoot.AssemblyAngularVelocity = axis * speed
-			riderRoot.AssemblyLinearVelocity = riderMove.VectorVelocity
-			riderRoot.Position += riderMove.VectorVelocity * FRAME
+			-- It speeds up as hard as `Move` may push it.
+			local flat = Vector3.new(1, 0, 1)
+			local gain = (riderMove.VectorVelocity - riderRoot.AssemblyLinearVelocity) * flat
+			local hardest = riderMove.MaxAxesForce.X / riderRoot.AssemblyMass * FRAME
+			if gain.Magnitude > hardest then
+				gain = gain.Unit * hardest
+			end
+			riderRoot.AssemblyLinearVelocity = riderRoot.AssemblyLinearVelocity * flat
+				+ gain
+				+ riderMove.VectorVelocity * Vector3.yAxis
+			riderRoot.Position += riderRoot.AssemblyLinearVelocity * FRAME
 			local was = riderRoot.CFrame.Rotation
 			riderRoot.CFrame = CFrame.new(riderRoot.Position)
 				* (if angle > 1e-6 then CFrame.fromAxisAngle(axis, speed * FRAME) else CFrame.identity)
@@ -792,7 +810,7 @@ do
 end
 land = nil
 local walker, walkerRoot = mechWith(0, 0)
-walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -110)
+walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -275)
 walkerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
 for _ = 1, 30 do
 	MechDrive.step(walker, Vector3.zero, FRAME, false)
@@ -822,6 +840,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 						Shared = {
 							Aim = require("../src/shared/Aim"),
 							MechDrive = MechDrive,
+							Pace = Pace,
 							Parts = { list = {} },
 							WeaponPick = {},
 						},
@@ -892,13 +911,16 @@ Bots.add(bot, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 	return { bot, enemy }
 end)
 watch(1)
-assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "The bot walks toward the enemy")
+assert(math.abs(botMove.VectorVelocity.Z + 150) < 1e-3, "The bot walks toward the enemy")
 MechDrive.tip(bot, Vector3.xAxis, 0.65, false)
 watch(2.5)
 assert(MechDrive.tipWait(bot) ~= nil, "The hit knocks the bot over, and it can't get up before a player could")
 assert(botMove.VectorVelocity == Vector3.zero, "It can't walk while it lies there")
 watch(4)
 assert(MechDrive.tipWait(bot) == nil, "A bot gets up by itself once the wait is over")
-assert(math.abs(botMove.VectorVelocity.Z + 60) < 1e-3, "It walks on toward the enemy, not backward as if it were stuck")
+assert(
+	math.abs(botMove.VectorVelocity.Z + 150) < 1e-3,
+	"It walks on toward the enemy, not backward as if it were stuck"
+)
 
 print("ok: bots that get up, skating, jumps, hovering on legs and pads, landing and boosting")

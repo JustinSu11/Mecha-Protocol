@@ -1,13 +1,15 @@
 --!strict
 -- How thrusters that push up carry a mech, and how fast it may fall.
+local Pace = require("./Pace")
+
 local Flight = {}
 
 -- The fastest thrusters lift a mech, in studs per second. The server allows climbing at this speed.
-Flight.MAX_RISE = 60
+Flight.MAX_RISE = 60 * Pace
 -- A mech never falls faster than this, in studs per second, or it could end up below the ground.
 Flight.MAX_FALL = 200
 -- How hard thrusters catch a falling mech, on top of carrying its weight, in studs per second squared.
-local CATCH = 160
+local CATCH = 160 * Pace
 
 -- `speed` is how fast the mech rises now and `rise` how fast its thrusters lift it, or 0 while they are off.
 -- `seconds` is how long until the next call, so gravity is caught before it takes the mech below either speed.

@@ -14,6 +14,7 @@ local Fork = require(Shared:WaitForChild("Fork"))
 local Gait = require(Shared:WaitForChild("Gait"))
 local LegSkin = require(Shared:WaitForChild("LegSkin"))
 local MechDrive = require(Shared:WaitForChild("MechDrive"))
+local Pace = require(Shared:WaitForChild("Pace"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Recoil = require(Shared:WaitForChild("Recoil"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
@@ -121,7 +122,7 @@ local TALL = 100
 -- somewhere else.
 local LONGEST_JUMP = 0.25
 -- A change of speed this big within one frame is a mech that was put somewhere else, in studs per second.
-local PLACED = 100
+local PLACED = 100 * Pace
 -- The joints of the legs that stand bent, at rest and in the space of their block. A plain leg has none.
 type Rest = {
 	hip: Vector3,
@@ -156,7 +157,7 @@ end
 local CROUCH, SKATE_LEAN, SWITCH = 3, math.rad(3), 5
 -- How far a skating leg pushes out to its side and back, and how far it glides ahead, in studs. One push with each
 -- leg covers `GLIDE` studs. Slower than `FULL_PUSH` studs per second, it pushes less.
-local PUSH_OUT, PUSH_BACK, GLIDE_AHEAD, GLIDE, FULL_PUSH = 4, 8, 3, 110, 60
+local PUSH_OUT, PUSH_BACK, GLIDE_AHEAD, GLIDE, FULL_PUSH = 4, 8, 3, 110 * Pace, 60 * Pace
 -- The furthest the feet of a skating mech turn away from its front, in radians.
 local MOST_YAW = math.rad(60)
 -- A mech that skates this far away from its front, in radians, rolls backward. Straight sideways is still forward, so
@@ -168,11 +169,11 @@ local WHEELS: { [string]: boolean } = { Wheel = true }
 local HOVER_BOB, HOVER_BOB_TIME, HOVER_ROLL, HOVER_ROLL_TIME = 0.8, 2.6, math.rad(0.8), 3.4
 -- How fast the fan of a hover pad spins, in radians per second: when the mech stands, and how much faster for each
 -- stud per second it goes. Claude's picks.
-local FAN_IDLE, FAN_PER_SPEED = 12, 0.15
+local FAN_IDLE, FAN_PER_SPEED = 12, 0.15 / Pace
 -- A mech that turns slower than this, in radians per second, counts as not turning, so its treads can rest.
 local STILL_TURN = 0.05
 -- How far it banks into a turn for each stud per second squared it is pushed sideways, and the most, in radians.
-local HOVER_BANK, MOST_BANK = 0.002, math.rad(6)
+local HOVER_BANK, MOST_BANK = 0.002 / Pace, math.rad(6)
 -- A mech without legs that lands this fast, in studs per second, drops its body as far as a walking step would on legs
 -- half its height. Slower landings drop it less, and faster ones more, up to `HARDEST` times.
 local LANDING_SHARE = 0.5
@@ -196,6 +197,8 @@ type Pace = {
 	air: number,
 	-- How long its steps are, as a share of full ones. Legs that would hit each other take shorter and quicker steps.
 	short: number,
+	-- The share of a step that its feet spend on the ground. A mech that runs has less.
+	duty: number,
 	-- How much it skates instead of walks, from 0 to 1, how far it has skated, in studs, and how far its feet are
 	-- turned to the left of its front, in radians.
 	skate: number,
@@ -936,6 +939,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			step = 0,
 			air = 0,
 			short = 1,
+			duty = Gait.DUTY,
 			skate = 0,
 			crouch = 0,
 			skated = 0,
@@ -1131,9 +1135,9 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		end
 	end
 	-- All legs walk in the same time, so they also take the same steps.
-	local duty: number? = nil
+	local duty, brisk = Gait.DUTY, Gait.BRISK
 	if tight < math.huge then
-		longest, duty = if longest > 0 then math.min(longest, tight) else tight, Gait.SPRAWL.duty
+		longest, duty, brisk = if longest > 0 then math.min(longest, tight) else tight, Gait.SPRAWL.duty, QUICKEST
 	end
 	if #legs == 0 then
 		ride(mech, root, pace, body, seconds, movers > 0 and hovers == movers, grounded)
@@ -1171,9 +1175,13 @@ local function step(mech: Model, root: BasePart, seconds: number)
 	resumes = resumes or starts and walking and not skating and moving >= STILL
 	pace.halting = if resumes then nil else halting
 	pace.resumed = resumes or nil
+	-- Too fast to walk, it runs. The change is smooth, or feet on the ground would jump with it.
+	local runs = Gait.hurry(pacing / (Gait.stride(longest, duty) * pace.short), duty, brisk)
+	pace.duty = if pace.step == 0 then runs else approach(pace.duty, runs, EASE, seconds)
+	duty = pace.duty
 	local cycles = pacing / (Gait.stride(longest, duty) * pace.short)
 	-- How much of the ground's way a standing foot goes along with.
-	local grip = if duty then math.min(QUICKEST / cycles, 1) else 1
+	local grip = if tight < math.huge then math.min(QUICKEST / cycles, 1) else 1
 	if walking and not halting then
 		pace.walked += cycles * grip * seconds * share
 	end
@@ -1259,7 +1267,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 		local wide = isWide(block)
 		-- The back legs step a little after the front ones. With more than four, two legs next to each other never lift
 		-- together, so the back ones are only behind by as much as a foot stands longer than half of the time.
-		local behind = if #legs > 4 then Gait.SPRAWL.duty - 0.5 else Gait.SPRAWL.lag
+		local behind = if #legs > 4 then math.max(duty - 0.5, 0) else Gait.SPRAWL.lag
 		local lag = if wide then behind * (sole.Z - front) / math.max(rear - front, 1) else 0
 		if wide and crowded then
 			local shape = RESTS[Parts.jobs[block.Name]]
@@ -1299,7 +1307,7 @@ local function step(mech: Model, root: BasePart, seconds: number)
 			local lifts, lands =
 				arm + fans[index] + ahead(pace, sole, flow, -size * full),
 				arm + fans[index] + ahead(pace, sole, flow, size * full)
-			local high, out, aside = Gait.sprawl(phase, lifts.Magnitude - lands.Magnitude, hipAt.Y - sole.Y)
+			local high, out, aside = Gait.sprawl(phase, lifts.Magnitude - lands.Magnitude, hipAt.Y - sole.Y, duty)
 			edge = high * effort
 			local at = arm + stepped
 			if edge > 0 then

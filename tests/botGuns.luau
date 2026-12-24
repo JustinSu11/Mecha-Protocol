@@ -23,6 +23,7 @@ local services: { [string]: any } = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
 			MechDrive = { step = function() end, tipWait = function() end, forget = function() end },
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			PunchReach = PunchReach,
 			WeaponPick = require("../src/shared/WeaponPick"),

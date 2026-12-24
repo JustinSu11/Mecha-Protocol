@@ -2,6 +2,8 @@
 -- How a mech tips over, as robots do in Robocraft: hard hits rock it, and one that leans too far falls onto its side.
 -- After a short wait its pilot can right it. A tall or narrow mech tips more easily, a low, wide one less.
 -- Pure, so it runs the same on the pilot's device, on the server for bots and in tests.
+local Pace = require("./Pace")
+
 local Tipping = {}
 
 -- How hard a mech pulls itself back upright, and how quickly that settles. It rocks back in about two seconds.
@@ -68,7 +70,7 @@ end
 
 -- How hard turning leans a mech out of the turn, for each g of sideways pull. A steady car in its hardest turn at full
 -- speed leans about 25 degrees, and the most top-heavy one rolls over.
-Tipping.SWAY = 3.6
+Tipping.SWAY = 3.6 / Pace
 
 -- While it turns, the pull toward the middle of the turn, `pull` in studs per second squared, leans it outward over
 -- `seconds`, as Robocraft's fast wheels are prone to tipping over. `gravity` is in studs per second squared.

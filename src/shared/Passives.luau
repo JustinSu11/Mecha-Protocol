@@ -2,6 +2,7 @@
 -- Small effects that some parts have on their own. A mech with several copies still gets each effect once.
 -- The server decides when one triggers.
 local BuildRules = require("./BuildRules")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Styles = require("./Styles")
 
@@ -13,7 +14,7 @@ export type Passive = { name: string, text: string }
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
 local CLOAK_AGAIN = 20
-local BRACE_SPEED = 20
+local BRACE_SPEED = 20 * Pace
 local BRACE_SHARE = 0.8
 local OVERPRESSURE_AFTER = 5
 local OVERPRESSURE_SHARE = 1.15
@@ -28,7 +29,7 @@ Passives.CRUSH_SHARE = 1.1
 Passives.CRUMPLE_SHARE = 0.9
 local RAMJET_SHARE = 1.1
 -- How much faster than it can walk a mech has to move before its thrusters must be pushing it.
-local RAMJET_MARGIN = 3
+local RAMJET_MARGIN = 3 * Pace
 local DIG_IN_AFTER = 2
 local DIG_IN_SHARE = 0.9
 Passives.SHRED_TIME = 3

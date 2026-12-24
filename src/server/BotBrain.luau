@@ -25,8 +25,9 @@ local NEAR, FAR = 0.4, 0.8
 -- How far off its target a bot on wheels or tracks points while it weaves, in degrees. Up to 45, no gun is blocked by
 -- the mech's own parts.
 local WEAVE = 40
--- It drives backward once it is this share of its range away, so it stays about as far off as a walking bot that circles.
-local WEAVE_NEAR = 0.7
+-- It drives backward once it is the first share of its range away, so it stays about as far off as a walking bot that
+-- circles, and ahead again from the second one, so it can still brake inside its range.
+local WEAVE_NEAR, WEAVE_FAR = 0.7, 0.74
 -- With less Scrap than this, a repair isn't worth standing still for.
 local LEAST_SCRAP = 20
 -- How close a mech gets for its blades to touch, and one without any weapon.
@@ -127,7 +128,7 @@ end
 -- near end of the distance they keep, and backward up to the far end, which takes them around it. `gear` is 1 ahead or
 -- -1 backward.
 function BotBrain.gear(distance: number, range: number, gear: number): number
-	if distance >= range * FAR then
+	if distance >= range * WEAVE_FAR then
 		return 1
 	elseif distance <= range * WEAVE_NEAR then
 		return -1

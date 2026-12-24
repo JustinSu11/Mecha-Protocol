@@ -111,7 +111,7 @@ local function mech(id: string, size: any, out: number, at: any): any
 		AssemblyLinearVelocity = Vector3.zero,
 		AssemblyAngularVelocity = Vector3.zero,
 	}
-	local model: any = { PrimaryPart = root, Parent = true, attributes = { Armed = true, Speed = 60 } }
+	local model: any = { PrimaryPart = root, Parent = true, attributes = { Armed = true, Speed = 150 } }
 	local block: any = {
 		Name = id,
 		Parent = model,
@@ -236,9 +236,9 @@ local function near(value: number, expected: number): boolean
 	return math.abs(value - expected) < 0.5
 end
 
--- A cheater stands still and says the mech moves at 300. Standing still hurts nobody.
+-- A cheater stands still and says the mech moves at 750. Standing still hurts nobody.
 local cheater = newMech("JunkRamPlate", PLATE, 0)
-move(cheater, 1, standing(cheater:GetPivot(), AHEAD * 300, Vector3.zero))
+move(cheater, 1, standing(cheater:GetPivot(), AHEAD * 750, Vector3.zero))
 local taken, own = strike(cheater, 0, PLATE, AHEAD)
 assert(taken == 0 and own == 0, `A ram that stood still dealt {taken} and took {own}`)
 local spinner = newMech("JunkBlade", BLADE, 52)
@@ -246,17 +246,17 @@ move(spinner, 1, standing(spinner:GetPivot(), Vector3.zero, Vector3.new(0, 10, 0
 taken = strike(spinner, 52, BLADE, AHEAD)
 assert(taken == 0, `A blade that never turned dealt {taken}`)
 
--- The design's table: a charge with a ram plate at 60 studs a second takes 120 off the struck part and 12 off the plate.
+-- The design's table: a charge with a ram plate at 150 studs a second takes 120 off the struck part and 12 off the plate.
 local function assertCharge(model: any, why: string)
 	local struck, recoil = strike(model, 0, PLATE, AHEAD)
-	assert(near(struck, 120) and near(recoil, 12), `{why}: a charge at 60 dealt {struck} and took {recoil}`)
+	assert(near(struck, 120) and near(recoil, 12), `{why}: a charge at 150 dealt {struck} and took {recoil}`)
 end
 for _, every in { 1 / 60, 1 / 20 } do
 	local rammer = newMech("JunkRamPlate", PLATE, 0)
 	local start = rammer:GetPivot()
 	-- At every moment, not only when the last position has just arrived.
 	for frames = 0, 5 do
-		move(rammer, 0.6 + frames / 60, driving(start, AHEAD * 60), every)
+		move(rammer, 0.6 + frames / 60, driving(start, AHEAD * 150), every)
 		assertCharge(rammer, `positions every {every} s`)
 	end
 end
@@ -288,8 +288,8 @@ local function assertUncut(why: string, seconds: number, after: number, where: W
 		end
 	)
 end
--- From standing still, at the fastest a mech speeds up, to the top speed of a boost on wheels. Below 30 nothing is at
--- stake, because bumps under 20 are free.
+-- From standing still, at the fastest a mech speeds up, to the top speed of a boost on wheels. Below 75 nothing is at
+-- stake, because bumps under 50 are free.
 local function speedingUp(rate: number, top: number, way: any): Where
 	return function(time)
 		local speed = math.min(rate * time, top)
@@ -299,7 +299,7 @@ local function speedingUp(rate: number, top: number, way: any): Where
 	end
 end
 for _, every in { 1 / 60, 1 / 20 } do
-	assertUncut("From a standing start, boosting", 2, 0.2, speedingUp(150, 154, AHEAD), every)
+	assertUncut("From a standing start, boosting", 2, 0.2, speedingUp(375, 385, AHEAD), every)
 	-- Gravity, up to the fastest a mech falls.
 	assertUncut("Falling from a height", 2, 0.2, speedingUp(196.2, 200, Vector3.new(0, -1, 0)), every)
 	for _, turns in { 0.6, 2, 6 } do
@@ -323,15 +323,15 @@ local lifted = newMech("JunkRamPlate", PLATE, 0)
 local low = lifted:GetPivot()
 move(lifted, 1, standing(low, Vector3.zero, Vector3.zero))
 MoveGuard.watch(lifted)
-move(lifted, 0.2, standing(low + Vector3.new(0, 150, 0), AHEAD * 300, Vector3.zero))
+move(lifted, 0.2, standing(low + Vector3.new(0, 150, 0), AHEAD * 750, Vector3.zero))
 taken = strike(lifted, 0, PLATE, AHEAD)
 assert(taken == 0, `The server's own jump let a standing mech deal {taken}`)
 -- A charge that blinks ahead keeps its speed.
 local blinker = newMech("JunkRamPlate", PLATE, 0)
 local from = blinker:GetPivot()
-move(blinker, 1, driving(from, AHEAD * 60))
+move(blinker, 1, driving(from, AHEAD * 150))
 MoveGuard.watch(blinker)
-move(blinker, 1 / 60, driving(from + AHEAD * 210, AHEAD * 60))
+move(blinker, 1 / 60, driving(from + AHEAD * 210, AHEAD * 150))
 assertCharge(blinker, "Right after a blink")
 
 -- A mech that moves farther than it can is put back. Neither the way out nor the way back is speed.
@@ -348,7 +348,7 @@ for _, beat in beats do
 	beat(0.3)
 end
 assert((jumper:GetPivot().Position - home.Position).Magnitude < 1, "MoveGuard didn't put it back")
-move(jumper, 0.05, standing(home, AHEAD * 300, Vector3.zero))
+move(jumper, 0.05, standing(home, AHEAD * 750, Vector3.zero))
 taken = strike(jumper, 0, PLATE, AHEAD)
 assert(taken == 0, `Being put back let a standing mech deal {taken}`)
 

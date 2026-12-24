@@ -4,7 +4,8 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-local FRAME, SPEED = 1 / 60, 60
+-- In the hangar bots go at 60 studs a second, though their legs go at 150 in the arena.
+local FRAME, SPEED, TOP_SPEED = 1 / 60, 60, 150
 
 -- Walls that a mech can't walk through, as the lowest and highest corner.
 local walls: { { any } } = {}
@@ -25,7 +26,7 @@ local MechDrive = {
 	step = function(mech, direction, seconds, _boosting, toward)
 		assert(direction.Magnitude < 1.01, "Faster than the mech can go")
 		facing = toward
-		local to = mech.PrimaryPart.Position + direction * SPEED * seconds
+		local to = mech.PrimaryPart.Position + direction * TOP_SPEED * seconds
 		if not blocked(to) then
 			mech.PrimaryPart.Position = to
 		end
@@ -33,7 +34,7 @@ local MechDrive = {
 }
 local tick
 local services: { [string]: any } = {
-	ReplicatedStorage = { Shared = { MechDrive = MechDrive } },
+	ReplicatedStorage = { Shared = { MechDrive = MechDrive, Pace = require("../src/shared/Pace") } },
 	RunService = {
 		PreSimulation = {
 			Connect = function(_, run)
@@ -49,12 +50,15 @@ local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
 				return services[name]
 			end,
 		},
-		-- These bots walk. tests/botDetour.luau has the ones on wheels and tracks.
+		-- These bots only step aside. tests/botDetour.luau has the ones that go along what is in their way.
 		script = {
 			Parent = {
 				Detour = {
 					needed = function()
 						return false
+					end,
+					isClear = function()
+						return true
 					end,
 				},
 			},

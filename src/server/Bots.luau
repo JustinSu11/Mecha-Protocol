@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local Saw = require(ReplicatedStorage.Shared.Saw)
@@ -66,7 +67,7 @@ local SWITCH_AFTER = 5
 local STUCK_STUDS, STUCK_AFTER = 8, 2
 local BACK_OUT_FOR = 1.5
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
-local LOOT_REACH, NO_LOOT_FOR = 500, 10
+local LOOT_REACH, NO_LOOT_FOR = 500 * Pace, 10
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
 

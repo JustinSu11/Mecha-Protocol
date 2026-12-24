@@ -63,8 +63,8 @@ assert(GameSound.clash(200) == 1 and GameSound.clash(20) < 1 and GameSound.clash
 -- A small hop is only heard as steps, and a deep fall is louder than a short one.
 assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(120) > GameSound.land(70))
 -- What rolls is silent while it stands, and louder the faster it is.
-assert(GameSound.roll(0) == 0 and GameSound.roll(1) == 0 and GameSound.roll(60) == 1)
-assert(GameSound.roll(30) > 0 and GameSound.roll(30) < GameSound.roll(50))
+assert(GameSound.roll(0) == 0 and GameSound.roll(1) == 0 and GameSound.roll(150) == 1)
+assert(GameSound.roll(75) > 0 and GameSound.roll(75) < GameSound.roll(125))
 -- Better crates sound better, with the same four steps as the show.
 assert(GameSound.crate(1) == "CrateOpen1" and GameSound.crate(3) == "CrateOpen1")
 assert(

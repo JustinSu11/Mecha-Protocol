@@ -93,14 +93,14 @@ assert(both.jump > 0 and both.fly > 0, "A thruster on top stopped the one undern
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
-assert(jumper.fly == 60, "A light mech rises at the limit")
+assert(jumper.fly == 150, "A light mech rises at the limit")
 local flyer = with(function(build)
 	for _, at in { { 2, 0, 0, 4 }, { -2, 0, 0, 3 }, { 0, 2, 0, 1 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
 		table.insert(build, { id = "JunkFrame", cell = { x = at[1], y = at[2], z = at[3] }, face = at[4] })
 	end
 	table.insert(build, { id = "JunkThruster", cell = { x = 0, y = -1, z = 0 }, face = 2 })
 end)
-assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
+assert(flyer.fly > 0 and flyer.fly < 150, "Any thruster that pushes up lifts a mech")
 
 -- A hover mech with a frame on the left and a thruster behind that.
 local function spinner(movement: string, extra: string?): BuildRules.Build
@@ -203,14 +203,14 @@ assert(standing("JunkQuadLeg", "JunkLeg").float == 4 and standing("JunkQuadLeg",
 -- Skating legs are fast and slippery on their wheels, and slow with full grip on foot.
 local skater = onLegs("JunkSkateLeg", "JunkSkateLeg")
 local rolling = assert(skater.skate, "Skating legs should skate")
-assert(skater.speed == 45 and skater.hold == 1 and skater.climb == 0.7)
-assert(rolling.speed == 100 and rolling.hold == 0.5 and rolling.climb == 0.3)
+assert(skater.speed == 113 and skater.hold == 1 and skater.climb == 0.7)
+assert(rolling.speed == 250 and rolling.hold == 0.5 and rolling.climb == 0.3)
 local racing = onLegs("RiotSkateLeg", "RiotSkateLeg")
-assert(racing.speed == 45 and racing.skate and racing.skate.speed == 120, "A Racer is only faster on wheels")
+assert(racing.speed == 113 and racing.skate and racing.skate.speed == 300, "A Racer is only faster on wheels")
 assert(not onLegs("JunkSkateLeg", "JunkLeg").skate, "A leg without wheels can't skate along")
 assert(not onLegs("JunkLeg", "JunkLeg").skate and not onLegs("JunkWheel", "JunkWheel").skate)
 local rolled = assert(onLegs("JunkSkateLeg", "JunkWheel").skate, "Wheels can join in")
-assert(rolled.speed == 100 and rolled.hold == 0.75)
+assert(rolled.speed == 250 and rolled.hold == 0.75)
 -- Tracks keep a mech on the ground: no jump from legs or a Spring, only from thrusters.
 assert(onLegs("JunkReverseLeg", "JunkTrack").jump == 0 and onLegs("StreetLeg", "JunkTrack").jump == 0)
 local lifted = MechStats.of({

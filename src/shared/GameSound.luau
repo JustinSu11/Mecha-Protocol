@@ -4,6 +4,7 @@
 -- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
 -- Justin picked the railgun, the machine gun, the cannon and the hit by ear on 2026-12-22. Every number is Claude's choice.
 local Grades = require("./Grades")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
 local SoundFiles = require("./SoundFiles")
@@ -309,7 +310,7 @@ function GameSound.alert(grade: number): string
 end
 
 -- How loud something that rolls or skates is at `speed`, in studs per second. Below 0.05 it is silent.
-local FULL_ROLL = 60
+local FULL_ROLL = 60 * Pace
 function GameSound.roll(speed: number): number
 	local share = math.clamp(speed / FULL_ROLL, 0, 1)
 	return if share < 0.05 then 0 else 0.25 + 0.75 * share
