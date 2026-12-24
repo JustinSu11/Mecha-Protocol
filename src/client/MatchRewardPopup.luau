@@ -34,8 +34,10 @@ function MatchRewardPopup.start()
 	gui.Name = "MatchReward"
 	gui.DisplayOrder = 3
 	gui.ResetOnSpawn = false
-	gui.Enabled = false
+	-- The screen itself stays on. Roblox doesn't update the size of one that is off, and the first card on an upright phone
+	-- was too wide because of that.
 	local card = ShopUi.panel(gui)
+	card.Visible = false
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.Position = UDim2.fromScale(0.5, MIDDLE)
 	card.Size = UDim2.fromOffset(WIDE, HIGH)
@@ -93,7 +95,7 @@ function MatchRewardPopup.start()
 			UiSounds.play("Close")
 		end
 		isOpen = false
-		gui.Enabled = false
+		card.Visible = false
 	end
 	local function show(matches: number)
 		local reward = MatchRewards.at(matches)
@@ -116,7 +118,7 @@ function MatchRewardPopup.start()
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end
 		isOpen = true
-		gui.Enabled = true
+		card.Visible = true
 		if not GameSounds.play("Reward") then
 			UiSounds.play("Success")
 		end

@@ -55,7 +55,7 @@ local function thing(kind: string): any
 		end,
 	}
 end
-local screen = { X = 1920, Y = 1022 }
+local screen = { X = 749, Y = 331 }
 local gui: any, card: any, scale: any, nice: any = nil, nil, nil, nil
 local texts: { any } = {}
 local player, state = holder(), holder()
@@ -173,6 +173,13 @@ Popup.start()
 local function phase(name: string)
 	state:SetAttribute("Phase", name)
 end
+-- Roblox doesn't tell a screen that is off about its new size.
+local function resize(size: any)
+	if gui.Enabled ~= false then
+		screen = size
+		resized.fire()
+	end
+end
 -- A match up to the moment the player's mech is destroyed.
 local function fight()
 	wasOnDeathCard = false
@@ -187,34 +194,34 @@ end
 -- Alone against bots, the match ends a moment after the player's mech is destroyed.
 fight()
 pay()
-assert(not gui.Enabled, "The card covers the fight")
+assert(not card.Visible, "The card covers the fight")
 phase("End")
-assert(gui.Enabled and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
+assert(card.Visible and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
 assert(texts[1].Text == "MATCH 1 REWARD!", `It says {texts[1].Text}`)
 nice.Activated.fire()
-assert(not gui.Enabled and not Popup.isOpen(), "Nice! doesn't close it")
+assert(not card.Visible and not Popup.isOpen(), "Nice! doesn't close it")
 phase("Break")
-assert(not gui.Enabled, "It comes back after it was closed")
+assert(not card.Visible, "It comes back after it was closed")
 
 -- The survivors get paid as the match ends.
 fight()
 phase("End")
 pay()
-assert(gui.Enabled, "It doesn't come for a player who survived the match")
+assert(card.Visible, "It doesn't come for a player who survived the match")
 phase("Break")
-assert(gui.Enabled, "It closes by itself before the next match")
+assert(card.Visible, "It closes by itself before the next match")
 fight()
-assert(not gui.Enabled, "It is still there in the next match")
+assert(not card.Visible, "It is still there in the next match")
 
 -- The card for a destroyed mech already said it, long before the match ended.
 pay()
 wasOnDeathCard = true
 phase("End")
-assert(not gui.Enabled, "The reward gets a second card")
+assert(not card.Visible, "The reward gets a second card")
 
 -- Its edges on an upright phone, a phone on its side and a computer, below Roblox's own bar.
 for _, size in { { X = 389, Y = 704 }, { X = 360, Y = 582 }, { X = 844, Y = 332 }, { X = 1920, Y = 1022 } } do
-	screen = size
+	resize(size)
 	fight()
 	phase("End")
 	pay()
