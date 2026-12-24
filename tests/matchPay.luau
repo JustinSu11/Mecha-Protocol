@@ -11,6 +11,9 @@ local Rewards = require("../src/shared/Rewards")
 type Got = { scrap: number, xp: number, fights: number, wins: number, days: number, kills: number, damage: number }
 local got: { [any]: Got } = {}
 local results: { string } = {}
+-- Whose score went on which board, and who is an admin on a visit as a new player.
+local boards: { string } = {}
+local visitor: any = nil
 local finished = 0
 local boost = 1
 local overtimeFights = 0
@@ -44,8 +47,16 @@ local function count(player: any, match: Achievements.Match)
 end
 
 local modules = {
-	ClanHall = { addScore = function() end },
-	Showcase = { record = function() end },
+	ClanHall = {
+		addScore = function(player)
+			table.insert(boards, `clan {player.UserId}`)
+		end,
+	},
+	Showcase = {
+		record = function(player)
+			table.insert(boards, `week {player.UserId}`)
+		end,
+	},
 	Scavenging = {
 		held = function(mech)
 			return if mech.Parent then mech.held else 0
@@ -70,6 +81,9 @@ local modules = {
 		end,
 	},
 	PlayerData = {
+		isVisiting = function(player)
+			return player == visitor
+		end,
 		get = function(player)
 			return { xp = held + got[player].xp }
 		end,
@@ -124,6 +138,11 @@ local function load(name: string): any
 			game = {
 				GetService = function(_, service)
 					return services[service]
+				end,
+			},
+			task = {
+				spawn = function(run)
+					run()
 				end,
 			},
 			script = { Parent = modules },
@@ -267,5 +286,13 @@ Fights.begin(mech)
 Fights.record(mech, target, 160, "Shot")
 MatchPay.finish(player, mech, nil, false, true)
 assert(got[player].xp == 260, `A weak second match made it {got[player].xp} XP`)
+
+-- The score goes on the weekly boards. An admin's visit as a new player keeps nothing, so it stays off them.
+for _, name in { "Ranked", "Visitor" } do
+	player, mech = fight(name)
+	visitor = if name == "Visitor" then player else nil
+	MatchPay.finish(player, mech, {}, false, true)
+end
+assert(table.concat(boards, ", ") == "week Ranked, clan Ranked", `On the boards: {table.concat(boards, ", ")}`)
 
 print("ok: pay at the moment a mech is destroyed, and the win at the end")

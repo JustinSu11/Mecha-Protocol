@@ -31,7 +31,8 @@ end
 
 local function rank(player: Player, mech: Model, build: BuildRules.Build?)
 	local score = Fights.rankedScore(mech)
-	if score <= 0 or not build then
+	-- Nothing of an admin's visit as a new player is kept, so it doesn't count on the boards either.
+	if score <= 0 or not build or PlayerData.isVisiting(player) then
 		return
 	end
 	task.spawn(function()
