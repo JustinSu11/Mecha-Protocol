@@ -18,9 +18,7 @@ local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
 -- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
 local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
 -- What a controller's button takes at the left of a choice on a small screen.
-local KEY_ROOM, WIDE_KEY_ROOM = 28, 42
--- Below this width a choice with a wide button name has smaller letters.
-local NARROW_CHOICE = 118
+local KEY_ROOM, WIDE_KEY_ROOM = 28, 34
 local XP_COLOR = Color3.fromHex("#4fb3ff")
 -- Each has a button of its own on a controller, which is free while the player walks around.
 -- An arrow of the D-pad is the same on every controller, so it is written here.
@@ -161,16 +159,19 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 				choice.key.Text = KeyNames.pad(of.code)
 			end
 			local isWide = #choice.key.Text > 3
-			choice.key.TextSize = if isSmall then 12 else 15
-			choice.key.Position = UDim2.new(0, if not isSmall then 8 elseif isWide then -6 else 4, 0.5, 0)
+			choice.key.TextSize = if isSmall then 17 else 22
+			choice.key.Position = UDim2.new(0, if isWide then -6 elseif isSmall then 4 else 8, 0.5, 0)
 			-- On a small screen the words stand in the middle of what the controller's button leaves free.
 			local left = 0
 			if isSmall and choice.key.Visible then
 				left = if isWide then WIDE_KEY_ROOM else KEY_ROOM
 			end
 			choice.name.TextSize = Ui.text(20, 15)
-			choice.detail.TextSize = Ui.text(13, if isWide and each < NARROW_CHOICE then 9 else 11)
-			choice.name.Position, choice.name.Size = UDim2.new(0, left, 0.1, 0), UDim2.new(1, -left, 0.45, 0)
+			choice.detail.TextSize = Ui.text(13, 11)
+			-- Beside a wide name an upright phone has no room for the second line.
+			choice.detail.Visible = not (isNarrow and left == WIDE_KEY_ROOM)
+			choice.name.Position = UDim2.new(0, left, if choice.detail.Visible then 0.1 else 0.275, 0)
+			choice.name.Size = UDim2.new(1, -left, 0.45, 0)
 			choice.detail.Position, choice.detail.Size = UDim2.new(0, left, 0.54, 0), UDim2.new(1, -left, 0.34, 0)
 		end
 	end

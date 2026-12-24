@@ -177,6 +177,7 @@ local modules: { [string]: any } = {
 		size = function()
 			return SIZE
 		end,
+		cell = roblox.UDim2.fromOffset,
 	},
 }
 -- Every thread that waits for the next frame, and the main loop's own wait.

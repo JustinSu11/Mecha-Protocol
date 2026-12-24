@@ -220,6 +220,7 @@ local Ui = {
 	}),
 	fonts = {},
 	pad = function() end,
+	plate = function() end,
 	tall = function(pixels)
 		return pixels
 	end,
@@ -310,6 +311,7 @@ local client = {
 		size = function()
 			return Vector2.new(844, 338)
 		end,
+		cell = UDim2.fromOffset,
 		now = function()
 			return 1
 		end,

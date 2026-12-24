@@ -442,12 +442,12 @@ do
 			if child.ClassName == "TextLabel" then
 				if child.AutomaticSize == Enum.AutomaticSize.X then
 					key = child
-				else
+				elseif child.Visible then
 					table.insert(words, child)
 				end
 			end
 		end
-		assert(key and #words == 2, `a choice has no key or no words on {screenName}`)
+		assert(key and #words >= 1, `a choice has no key or no words on {screenName}`)
 		for _, label in words do
 			local from, to = letters(label, found[label])
 			local plate = found[key]
@@ -455,8 +455,11 @@ do
 			assert(gap >= 4, `the key is {gap} pixels from {label.Text} on {screenName}`)
 			-- In the middle of the button, or on a narrow one in the middle of what the key leaves free.
 			local wide = button.Size.X.Offset
-			local middle = if wide < 130 then (plate.x + plate.w + wide) / 2 else wide / 2
+			-- A key is a square or wider.
+			local keyEnd = plate.x + math.max(plate.w, plate.h)
+			local middle = if wide < 130 then (keyEnd + wide) / 2 else wide / 2
 			assert(math.abs((from + to) / 2 - middle) <= 3, `{label.Text} is off on {screenName}`)
+			assert(from >= 0 and to <= wide, `{label.Text} sticks out of its button on {screenName}`)
 		end
 	end
 	assert(choices == 3, `{choices} choices on {screenName}`)

@@ -82,6 +82,9 @@ local Ui = {
 	pick = function(pc: number)
 		return pc
 	end,
+	headline = function(name: string)
+		return name
+	end,
 	text = function(design: number, phone: number?)
 		return TextPx.size(design, false, phone)
 	end,
@@ -183,7 +186,7 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			end,
 		},
 		Instance = { new = thing },
-		UDim2 = { new = thing, fromOffset = thing },
+		UDim2 = { new = thing, fromOffset = thing, fromScale = thing },
 		Vector2 = { zero = { X = 0, Y = 0 } },
 		Enum = setmetatable({}, {
 			__index = function()

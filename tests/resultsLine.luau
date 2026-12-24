@@ -24,6 +24,9 @@ local Ui: any = setmetatable({
 		end,
 	}),
 	fonts = {},
+	text = function(size: number)
+		return size
+	end,
 	bar = function()
 		return { frame = piece(), set = nothing }
 	end,
@@ -42,6 +45,7 @@ local modules: { [string]: any } = {
 	UiText = { number = tostring },
 	ShopUi = Ui,
 	TvScale = { limit = nothing },
+	UiImages = { icon = nothing },
 }
 local folder: any = {}
 function folder.WaitForChild(_, name: string): any

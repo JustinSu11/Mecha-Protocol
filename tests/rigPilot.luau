@@ -129,7 +129,7 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 				}
 			end,
 		},
-		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ModelStreamingMode = {} },
+		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ProximityPromptStyle = {}, ModelStreamingMode = {} },
 		CFrame = roblox.CFrame,
 		Vector3 = roblox.Vector3,
 		workspace = {},
