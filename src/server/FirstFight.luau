@@ -231,7 +231,7 @@ function FirstFight.skip(player: Player)
 	if visit then
 		visits[player] = nil
 		Funnels.skippedFirstFight(player, visit.stage)
-		PlayerData.finishFirstFight(player, false)
+		PlayerData.finishFirstFight(player, visit.isDestroyed)
 	end
 end
 
