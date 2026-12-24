@@ -366,6 +366,13 @@ function Docks.start(yard: Model)
 			post.CollisionGroup = MechAssembly.DOCKS
 		end
 	end
+	-- The elevator stands beside Dock 01. A mech that turned there climbed it from ledge to ledge, up to its roof.
+	local elevator = yard:FindFirstChild("Elevator")
+	for _, item in if elevator then elevator:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			item.CollisionGroup = MechAssembly.DOCKS
+		end
+	end
 
 	mechs = Instance.new("Folder")
 	mechs.Name = "Mechs"

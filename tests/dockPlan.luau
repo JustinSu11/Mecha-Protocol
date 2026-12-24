@@ -2,6 +2,7 @@
 -- come from docs/maps/dock-design.md: a mech is at most 120 studs wide, its way out is 128, and the walkways are 44 and
 -- 80 studs up.
 local fs = require("@lune/fs")
+local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local DockPlan = require("../src/shared/DockPlan")
@@ -143,4 +144,78 @@ do
 	end
 end
 assert(not DockPlan.isInTheWay(piece(166, 0, 24, 306, 126, 94)), "A mech walks through the shelves beside its dock")
+-- The hangar's elevator stands beside the way out of Dock 01. A mech there stepped up it from ledge to ledge and jumped
+-- 31 studs, onto its roof. So the server lets mechs through all of it, like a dock. Pilots still stand on it.
+local function solid(name: string): any
+	return {
+		Name = name,
+		CollisionGroup = "Default",
+		IsA = function(_, class: string)
+			return class == "BasePart"
+		end,
+	}
+end
+local elevatorParts = { solid("LeftDoor"), solid("Hoist") }
+local function holds(children: { [string]: any }, all: { any }?): any
+	return {
+		FindFirstChild = function(_, name: string)
+			return children[name]
+		end,
+		GetChildren = function()
+			return {}
+		end,
+		GetDescendants = function()
+			return all or {}
+		end,
+	}
+end
+local yard = holds({
+	HangarRing = holds({ Docks = holds({}) }),
+	Elevator = holds({}, elevatorParts),
+})
+local event = { Connect = function() end }
+local modules: { [string]: any } = {
+	DockPlan = DockPlan,
+	MechAssembly = { DOCKS = "Docks" },
+}
+local reach = setmetatable({}, {
+	__index = function(_, name: string)
+		return name
+	end,
+})
+local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string): any
+				if name == "ReplicatedStorage" then
+					return { Shared = reach }
+				end
+				return {
+					PlayerAdded = event,
+					PlayerRemoving = event,
+					GetPlayers = function()
+						return {}
+					end,
+				}
+			end,
+		},
+		script = { Parent = reach },
+		require = function(name: string): any
+			return modules[name] or {}
+		end,
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
+		workspace = {},
+		CFrame = CFrame,
+		Vector3 = Vector3,
+	},
+})()
+Docks.start(yard)
+for _, part in elevatorParts do
+	assert(part.CollisionGroup == "Docks", `A mech can still climb the elevator's {part.Name}`)
+end
+
 print("ok: the bridge clears the way out, the lift meets both walkways, and no mech gets stuck in a dock")
