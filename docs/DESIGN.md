@@ -422,6 +422,10 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 
 A new player should be shooting within about a minute and in a real match within one break. Roblox advises reaching the fun ["in 5 minutes or less"](https://create.roblox.com/docs/production/analytics/retention), and without this section a new player could spend the first five minutes waiting for a match. Justin chose the three parts below on 2026-12-19: a guided first fight, lower minimums, and bots. The details are Claude's choices unless they name Justin.
 
+### The first hour
+
+Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): a guided first part, a list of six starter jobs, [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
+
 ### The first fight
 
 - **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
@@ -432,10 +436,6 @@ A new player should be shooting within about a minute and in a real match within
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
 - A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
-
-### The first hour
-
-Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): a guided first part, a list of six starter jobs, [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
 
 ### Bots
 
