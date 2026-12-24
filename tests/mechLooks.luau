@@ -112,6 +112,8 @@ end
 local left = block("JunkCube", Vector3.new(20, 20, 40), Vector3.new(-10, 10, 0))
 local right = block("JunkCube", Vector3.new(20, 20, 40), Vector3.new(10, 10, 0))
 local gun = block("JunkCannon", Vector3.new(10, 10, 20), Vector3.new(5, 25, 0))
+-- It stands on the body and is lower than its cells.
+local shield = block("JunkShield", Vector3.new(14, 14, 14), Vector3.new(-5, 27, 5))
 mech:SetAttribute("Look", "Overgrown")
 mech.Parent = mechs
 
@@ -153,6 +155,7 @@ for _, cube in { left, right } do
 end
 assert(all >= 20, `only {all} pieces on the mech`)
 assert(#plantsOn(gun) == 0, "plants cover a gun")
+assert(#plantsOn(shield) == 0, "plants hang on a shield")
 
 -- One half breaks off. Its plants go with it, and those on the other half stay the same ones.
 local kept = plantsOn(left)
@@ -220,6 +223,8 @@ for _, part in plantsOn(left) do
 end
 assert(lines >= 12 and signs > 0, `{lines} lines and {signs} signs on a drawn mech`)
 assert(grids() == 6, `{grids()} grids on a block with 6 sides`)
+-- Seen in Studio on 2026-12-24: the outline of the body's top was 2 studs too high, because the shield on it held those lines.
+assert(#plantsOn(shield) == 0, `{#plantsOn(shield)} lines of the body hang on the shield`)
 -- The edges of the gun are held by its barrel, so they turn along when it aims.
 local edges = plantsOn(barrel)
 assert(#edges >= 8, `{#edges} edges on a gun`)
