@@ -10,9 +10,9 @@ local DockPlan = require(ReplicatedStorage.Shared.DockPlan)
 local DockAccess = {}
 
 -- What moves, by its name in the dock, and how far it slides out when the platform slides 1 stud. The arm has two sections.
-local SLIDES = { LiftCarriage = 0, LiftArm = 0.5, LiftPlatform = 1, LiftGate = 1, GroundGate = 0 }
+local SLIDES: { [string]: number } = { LiftCarriage = 0, LiftArm = 0.5, LiftPlatform = 1, LiftGate = 1, GroundGate = 0 }
 -- These are only there while the platform is off the ground.
-local GATES = { LiftGate = true, GroundGate = true }
+local GATES: { [string]: boolean } = { LiftGate = true, GroundGate = true }
 
 -- Parts that move together, and where each one was built.
 type Group = { folder: Instance, rest: { [BasePart]: CFrame }, fresh: boolean }
