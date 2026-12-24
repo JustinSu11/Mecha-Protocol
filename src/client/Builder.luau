@@ -1139,7 +1139,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		elseif key == Enum.KeyCode.X then
 			setTool(if tool == "Remove" then "Build" else "Remove")
 		elseif key == Enum.KeyCode.P then
-			setTool(if tool == "Paint" then "Build" else "Paint")
+			-- Once more puts the paint tool away. While painting through the crosshair, the paints come out again.
+			setTool(if tool == "Paint" and drawer == "Parts" then "Build" else "Paint")
 		elseif key == Enum.KeyCode.F then
 			-- Picks up the kind of part under the crosshair or the mouse, like the middle button.
 			local at = if looking then crosshair() else pointer
@@ -1150,7 +1151,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			stage.center()
 			repoint()
 		elseif key == Enum.KeyCode.Q and not byTouch then
-			-- Opens the part list, or closes what is open to build through the crosshair.
+			-- Closes what is open to build or paint through the crosshair, or opens the part list.
+			if not drawer and tool == "Paint" then
+				tool = "Build"
+			end
 			drawer = if drawer then nil else "Parts"
 			arrange()
 			refresh()

@@ -94,13 +94,8 @@ local function read(text: string, plain: Stats): { Claim }?
 	local percent, word, what = string.match(text, "^(%d+)%% (%a+) ([%a ]+)$")
 	if percent and (word == "more" or word == "less") then
 		local stat = MORE[what]
-		-- A blade cuts and charges, and its style changes both.
-		if what == "damage" and has("cut") then
-			local times = factor(percent, word == "more")
-			return { { stat = "impact", times = times }, { stat = "cut", times = times } }
-		end
 		if what == "damage" then
-			stat = if has("damage") then "damage" else "impact"
+			stat = if has("damage") then "damage" elseif has("cut") then "cut" else "impact"
 		end
 		return if stat then { { stat = stat, times = factor(percent, word == "more") } } else nil
 	end
