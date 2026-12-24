@@ -258,6 +258,8 @@ local function build(
 	local frontLamp, frontAt = FilmKit.lamp(falling, Vector3.zero, WHITE, 7)
 	local warmLamp, warmAt = FilmKit.lamp(falling, Vector3.zero, hex("FFC49A"), 9)
 	local moonLamp, moonAt = FilmKit.lamp(falling, Vector3.zero, hex("FFD2A6"), 9)
+	-- Orange from below, or a yellow crate looks olive in the shade.
+	local lowLamp, lowAt = FilmKit.lamp(falling, Vector3.zero, hex("FFA25A"), 14)
 	-- `turn` is how the crate is turned. The middle of it is at `middle`.
 	local function fall(
 		middle: Vector3,
@@ -276,9 +278,11 @@ local function build(
 		local side = way:Cross(toEye).Unit
 		warmAt.Position = middle + toEye * 30 + side * 40
 		moonAt.Position = middle + toEye * 30 - side * 40
+		lowAt.Position = middle + toEye * 24 - V(0, 32, 0)
 		frontLamp.Color = tint
 		local isNear = clear < 0.5
-		frontLamp.Enabled, warmLamp.Enabled, moonLamp.Enabled = isNear, isNear, isNear
+		frontLamp.Enabled, warmLamp.Enabled = isNear, isNear
+		moonLamp.Enabled, lowLamp.Enabled = isNear, isNear
 		GameSounds.keep("Thrust", "CrateFilm", camera.CFrame.Position, LOUD)
 	end
 
