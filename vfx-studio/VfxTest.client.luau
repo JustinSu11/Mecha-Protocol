@@ -2,15 +2,19 @@
 -- Test only, never merged. Freezes the new weapon effects at five ages, side by side, for one still each.
 -- Set the attribute VfxShow on Workspace (client) to a weapon, "Colors", "Bots 1" (follows Bot1), or "" to clear.
 -- A name that ends in " far" shows the light version that phones get.
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Client = script.Parent:WaitForChild("Client")
 local Bursts = require(Client:WaitForChild("Bursts")) :: any
+local Rails = require(Client:WaitForChild("Rails")) :: any
 local Tracers = require(Client:WaitForChild("Tracers")) :: any
 local Parts = require(Shared:WaitForChild("Parts")) :: any
 local PartBlock = require(Shared:WaitForChild("PartBlock")) :: any
 local ShotFx = require(Shared:WaitForChild("ShotFx")) :: any
+local Skies = require(Shared:WaitForChild("Skies")) :: any
+local Vfx = require(Shared:WaitForChild("Vfx")) :: any
 
 local STAGE = CFrame.new(0, 4000, 14000)
 local GAP = 78
@@ -64,6 +68,43 @@ local function box(size: Vector3, at: CFrame, color: Color3, material: Enum.Mate
 	part.Size, part.CFrame, part.Color, part.Material = size, at, color, material
 	part.Parent = folder
 	return part
+end
+
+-- The sky that the attribute VfxSky names, on this device only, the way ArenaRotation sets it.
+local function setSky()
+	local name = workspace:GetAttribute("VfxSky") or "Clear"
+	local sky = Skies.list[name]
+	if not sky then
+		warn(`VFX PROBLEM: no sky is called {name}`)
+		return
+	end
+	local function swap(effect: Instance, known: string)
+		local old = Lighting:FindFirstChild(known)
+		if old then
+			old:Destroy()
+		end
+		effect.Name = known
+		effect.Parent = Lighting
+	end
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover, clouds.Density, clouds.Color = sky.clouds.cover, sky.clouds.density, sky.clouds.color
+	clouds.Enabled = true
+	clouds.Parent = workspace.Terrain
+	local dome = Instance.new("Sky")
+	dome.SkyboxBk, dome.SkyboxDn, dome.SkyboxFt = "", "", ""
+	dome.SkyboxLf, dome.SkyboxRt, dome.SkyboxUp = "", "", ""
+	swap(dome, "YardSky")
+	local air = Instance.new("Atmosphere")
+	air.Density, air.Haze, air.Glare = sky.air.density, sky.air.haze, sky.air.glare
+	air.Color, air.Decay = sky.air.color, sky.air.decay
+	swap(air, "YardAir")
+	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Contrast, grade.Saturation, grade.TintColor = sky.grade.contrast, sky.grade.saturation, sky.grade.tint
+	swap(grade, "YardGrade")
+	Lighting.ClockTime, Lighting.Brightness = sky.clock, sky.sun
+	Lighting.Ambient, Lighting.OutdoorAmbient = sky.ambient, sky.outdoors
+	Lighting.ExposureCompensation = Skies.EXPOSURE
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = Skies.DIFFUSE, Skies.SPECULAR
 end
 
 local function clear()
@@ -291,14 +332,51 @@ local function bolts(mine: number)
 		gun.CFrame += Vector3.new(0, 34 - i * 22, i * 4)
 		guns[i] = { gun = gun, from = tip.Position + Vector3.new(0, 34 - i * 22, i * 4) }
 	end
+	local rails = {}
+	for i, id in { "JunkRailgun", "GodRailgun" } do
+		local gun, tip = stand(id, i, -2 * GAP)
+		gun.CFrame += Vector3.new(0, 40 + i * 24, -20)
+		rails[i] = { gun = gun, from = tip.Position + Vector3.new(0, 40 + i * 24, -20) }
+	end
 	print("VFX READY Bolts: they fly 330 studs again and again")
+	local turn = 0
 	while run == mine do
+		turn += 1
+		if turn % 5 == 1 then
+			for _, item in rails do
+				Rails.fire(item.gun, item.from, item.from + Vector3.new(330, 0, 0))
+				Bursts.flash(item.gun, CFrame.lookAlong(item.from, Vector3.xAxis))
+			end
+		end
 		for _, item in guns do
 			local to = item.from + Vector3.new(330, 0, 0)
 			Tracers.show({ { from = item.from, to = to, gun = item.gun } })
 			Bursts.flash(item.gun, CFrame.lookAlong(item.from, Vector3.xAxis))
 		end
 		task.wait(0.13)
+	end
+end
+
+-- The wave of an EMP, again and again, in front of the sky.
+local function emp(mine: number)
+	box(Vector3.new(1200, 4, 900), STAGE * CFrame.new(0, -2, 0), Color3.fromRGB(150, 112, 82), Enum.Material.Sand)
+	local camera = workspace.CurrentCamera
+	camera.FieldOfView = 70
+	local at = STAGE * CFrame.lookAt(Vector3.new(0, 60, 420), Vector3.new(0, 110, 0))
+	table.insert(
+		holding,
+		RunService.PreRender:Connect(function()
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = at
+		end)
+	)
+	box(Vector3.new(30, 100, 30), STAGE * CFrame.new(0, 50, 0), Color3.fromRGB(96, 100, 108), Enum.Material.Metal)
+	local middle = Bursts.facing((STAGE * CFrame.new(0, 50, 0)).Position, Vector3.yAxis)
+	local floor = Bursts.facing(STAGE.Position, Vector3.yAxis)
+	print("VFX READY Emp: one every second")
+	while run == mine do
+		Bursts.show(Vfx.effects.Emp, middle, 1, { floor = floor })
+		task.wait(1)
 	end
 end
 
@@ -412,12 +490,15 @@ local function change()
 	if run ~= mine then
 		return
 	end
+	setSky()
 	local far = wanted:sub(-4) == " far"
 	local name = if far then wanted:sub(1, -5) else wanted
 	if name == "Colors" then
 		colors()
 	elseif name == "Bolts" then
 		bolts(mine)
+	elseif name == "Emp" then
+		emp(mine)
 	elseif name:sub(1, 6) == "Volley" then
 		volley(mine, tonumber(name:sub(8)) or 24)
 	elseif SHOWS[name] then
