@@ -139,7 +139,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | --- | --- | --- |
 | Hangar, on foot | [hangar](robocraft/hangar.jpg) | yes |
 | Fight | [fight](robocraft/fight.jpg) | yes |
-| Tags over squadmates and spotted enemies, and the Spot button | [tags](robocraft/tags.jpg), [upright phone](robocraft/tags-upright.jpg) | yes, not seen in Studio yet |
+| Tags over squadmates and spotted enemies, and the Spot button | [tags](robocraft/tags.jpg), [upright phone](robocraft/tags-upright.jpg) | yes, tried in Studio on 2026-12-24 with emulated phones and a match set up by hand |
 | End of a match | [results](robocraft/results.jpg) | yes |
 | Your parts | [parts](robocraft/parts.jpg) | yes |
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
