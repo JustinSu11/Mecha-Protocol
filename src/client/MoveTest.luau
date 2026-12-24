@@ -39,9 +39,10 @@ local function now(): number
 	return DateTime.now().UnixTimestampMillis
 end
 
+-- Roblox takes no nil here, so an empty text stands for no test.
 local function store(state: MoveStats.State?)
 	local saved, problem = pcall(function()
-		TeleportService:SetTeleportSetting(KEY, if state then HttpService:JSONEncode(state) else nil)
+		TeleportService:SetTeleportSetting(KEY, if state then HttpService:JSONEncode(state) else "")
 	end)
 	if not saved then
 		warn(`Could not keep the move test: {problem}`)
