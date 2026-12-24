@@ -13,7 +13,7 @@ end
 
 local starter = MechStats.of(StarterKit.build)
 assert(
-	starter.speed == 60 and starter.weight == 16 * 6 + 25 * 2 + 25 and starter.height == 60,
+	starter.speed == 150 and starter.weight == 16 * 6 + 25 * 2 + 25 and starter.height == 60,
 	"The starter mech isn't the sum of its parts"
 )
 assert(starter.turnRate == 2, "Legs close together turn at the fastest rate")
@@ -44,7 +44,7 @@ assert(starter.bodyLow.y == -10, "The box around the body leaves out the legs")
 local mixed = with(function(build)
 	build[8] = { id = "JunkTrack", parent = 3, cell = { x = -1, y = -1, z = 0 }, face = 2 }
 end)
-assert(mixed.speed == 45)
+assert(mixed.speed == 113)
 -- No movement parts left: stuck.
 local stuck = MechStats.of({ { id = "JunkFrame" }, { id = "JunkCannon", parent = 1, snap = 3 } })
 assert(stuck.speed == 0 and stuck.turnRate == 0)
@@ -61,7 +61,7 @@ assert(#BuildRules.problems(heavy, plenty) == 0 and #MechLayout.problems(heavy) 
 -- test mech is heavier than that, so it crawls at a tenth.
 local loaded = MechStats.of(heavy)
 assert(loaded.weight > math.sqrt(10) * loaded.carry, "The load test mech is lighter than this test needs")
-assert(loaded.speed == 60 * 0.1, "Weight never stops a mech completely")
+assert(loaded.speed == 150 * 0.1, "Weight never stops a mech completely")
 
 -- Thrusters. One on the back of a frame pushes forward without turning the mech.
 assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
@@ -86,14 +86,14 @@ assert(pressed.jump == 0, "Pushing down isn't a jump")
 
 -- The same thrusters carry it for as long as they fire. A heavier mech rises more slowly.
 assert(starter.fly == 0 and math.abs(boosted.fly) < 1e-6 and pressed.fly == 0)
-assert(jumper.fly == 60, "A light mech rises at the limit")
+assert(jumper.fly == 150, "A light mech rises at the limit")
 local flyer = with(function(build)
 	for _, at in { { 2, 0, 0, 4 }, { -2, 0, 0, 3 }, { 0, 2, 0, 1 }, { -1, 1, 0, 3 }, { 0, 1, 1, 6 }, { 0, 1, -1, 5 } } do
 		table.insert(build, { id = "JunkFrame", cell = { x = at[1], y = at[2], z = at[3] }, face = at[4] })
 	end
 	table.insert(build, { id = "JunkThruster", cell = { x = 0, y = -1, z = 0 }, face = 2 })
 end)
-assert(flyer.fly > 0 and flyer.fly < 60, "Any thruster that pushes up lifts a mech")
+assert(flyer.fly > 0 and flyer.fly < 150, "Any thruster that pushes up lifts a mech")
 
 -- A hover mech with a frame on the left and a thruster behind that.
 local function spinner(movement: string, extra: string?): BuildRules.Build
@@ -196,14 +196,14 @@ assert(standing("JunkQuadLeg", "JunkLeg").float == 4 and standing("JunkQuadLeg",
 -- Skating legs are fast and slippery on their wheels, and slow with full grip on foot.
 local skater = onLegs("JunkSkateLeg", "JunkSkateLeg")
 local rolling = assert(skater.skate, "Skating legs should skate")
-assert(skater.speed == 45 and skater.hold == 1 and skater.climb == 0.7)
-assert(rolling.speed == 100 and rolling.hold == 0.5 and rolling.climb == 0.3)
+assert(skater.speed == 113 and skater.hold == 1 and skater.climb == 0.7)
+assert(rolling.speed == 250 and rolling.hold == 0.5 and rolling.climb == 0.3)
 local racing = onLegs("RiotSkateLeg", "RiotSkateLeg")
-assert(racing.speed == 45 and racing.skate and racing.skate.speed == 120, "A Racer is only faster on wheels")
+assert(racing.speed == 113 and racing.skate and racing.skate.speed == 300, "A Racer is only faster on wheels")
 assert(not onLegs("JunkSkateLeg", "JunkLeg").skate, "A leg without wheels can't skate along")
 assert(not onLegs("JunkLeg", "JunkLeg").skate and not onLegs("JunkWheel", "JunkWheel").skate)
 local rolled = assert(onLegs("JunkSkateLeg", "JunkWheel").skate, "Wheels can join in")
-assert(rolled.speed == 100 and rolled.hold == 0.75)
+assert(rolled.speed == 250 and rolled.hold == 0.75)
 -- Tracks keep a mech on the ground: no jump from legs or a Spring, only from thrusters.
 assert(onLegs("JunkReverseLeg", "JunkTrack").jump == 0 and onLegs("StreetLeg", "JunkTrack").jump == 0)
 local lifted = MechStats.of({

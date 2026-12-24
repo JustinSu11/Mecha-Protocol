@@ -27,18 +27,25 @@ function Trigger.aimSpot(): Vector2?
 	return if camera then camera.ViewportSize / 2 else nil
 end
 
--- What the crosshair points at.
-function Trigger.aimPoint(mech: Model): Vector3?
+-- What the crosshair points at. On a mech, also the block under it and the place on that block, seen from the block.
+function Trigger.aimPoint(mech: Model): (Vector3?, BasePart?, Vector3?)
 	local camera, at = workspace.CurrentCamera, Trigger.aimSpot()
 	if not camera or not at then
-		return nil
+		return nil, nil, nil
 	end
 	local ray = camera:ViewportPointToRay(at.X, at.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * AIM_RANGE, params)
-	return if hit then hit.Position else ray.Origin + ray.Direction * AIM_RANGE
+	if not hit then
+		return ray.Origin + ray.Direction * AIM_RANGE, nil, nil
+	end
+	local block = hit.Instance
+	if not block:IsA("BasePart") or block:GetAttribute("Index") == nil then
+		return hit.Position, nil, nil
+	end
+	return hit.Position, block, (block.CFrame:PointToObjectSpace(hit.Position))
 end
 
 -- Works until the mech is destroyed.
@@ -53,14 +60,15 @@ function Trigger.arm(mech: Model)
 	local sentAt, heard = 0, 0
 
 	-- Sends one press: at once, however short it is, and then again and again while it is held. The first request aims at
-	-- `target`, where the player pressed, even if it has to wait.
-	local function pull(mine: number, target: Vector3?)
+	-- `target`, where the player pressed, even if it has to wait. The server puts the place on a block where that block is
+	-- there, because a mech bounces and is a moment behind on this screen.
+	local function pull(mine: number, target: Vector3?, block: BasePart?, place: Vector3?)
 		while os.clock() - sentAt < SOONEST do
 			task.wait(SOONEST - (os.clock() - sentAt))
 		end
 		while mech.Parent do
 			if target then
-				ask:FireServer(target, mine)
+				ask:FireServer(target, mine, block, place)
 				sentAt, heard = os.clock(), mine
 			end
 			if not held or press ~= mine then
@@ -72,7 +80,7 @@ function Trigger.arm(mech: Model)
 			if not held or press ~= mine then
 				return
 			end
-			target = Trigger.aimPoint(mech)
+			target, block, place = Trigger.aimPoint(mech)
 		end
 	end
 

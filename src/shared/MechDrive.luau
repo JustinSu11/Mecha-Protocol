@@ -4,6 +4,7 @@
 local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Steering = require("./Steering")
 local Tipping = require("./Tipping")
@@ -23,14 +24,14 @@ local SWEEP_FROM = MechDrive.STEP + 1
 local LOOK_AHEAD = 6
 -- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.
 -- A mech with more heft gets less, as if the same legs had to move more weight.
-local ACCELERATION = 150
+local ACCELERATION = 150 * Pace
 -- How well a flying mech holds its course, like one on hover pads.
 local AIR_HOLD = 0.4
 -- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
-local LIFT_SPEED = 60
--- How quickly a mech settles at the right height.
-local LIFT_GAIN = 15
+local LIFT_SPEED = 60 * Pace
+-- How quickly a mech settles at the right height. Per second.
+local LIFT_GAIN = 15 * Pace
 -- Quicker while it leans, so its low side stays on the ground when it swings from one side to the other.
 local LEAN_GAIN = 40
 -- Divided by the mech's mass, this is how fast a spin builds up and dies down. Heavier mechs take longer.
@@ -47,7 +48,7 @@ local MOST_LIE_SLOPE = math.rad(45)
 
 -- A mech on nothing but wheels and tracks lies along the ground under it, up to this steep, in radians. How quickly it
 -- follows the ground, per second, and how far down it looks for it, in studs.
-local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8, 25
+local MOST_SLOPE, SLOPE_GAIN, SLOPE_REACH = math.rad(35), 8 * Pace, 25
 
 -- Hover pads rise and sink between these heights over the ground, at this many studs a second, as Robocraft's hovers
 -- change height with the jump and crouch keys. Claude's choice, to tune in playtests.
@@ -62,6 +63,18 @@ MechDrive.CROUCH_SHARE = 0.35
 MechDrive.CROUCH_SPEED = 0.5
 MechDrive.CROUCH_TIME = 0.3
 
+-- A body that lies on something between its legs, such as a girder, keeps its feet off the ground. When it wants to walk
+-- and its feet hang more than HANG_GAP studs too high without sinking for HANG_TIME seconds, its legs push it up at
+-- HANG_RISE studs a second, until its feet are as high as what is under its body, or nothing is.
+local HANG_GAP, HANG_TIME, HANG_RISE = 1.5, 0.3, 20
+-- Up to this many studs a second, up or down, counts as not sinking.
+local HANG_STILL = 1
+
+-- A mech that sinks slower than this share of the speed it should sink at is held by something under its body. It can bob
+-- up on it at HELD_BOB studs a second. One that rises faster just came over the top of a hill or got rammed.
+-- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
+local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 6
+
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
@@ -74,6 +87,9 @@ local jumped: { [Model]: boolean } = {}
 local rising: { [Model]: boolean } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
+
+-- For how many seconds each mech has hung on something.
+local hangs: { [Model]: number } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -313,6 +329,12 @@ function MechDrive.isSkating(mech: Model): boolean
 	return mech:GetAttribute("Skating") == true and number(mech, "SkateSpeed") > 0
 end
 
+-- How fast a mech slows down or speeds up on the ground, in studs per second squared.
+function MechDrive.braking(mech: Model): number
+	local hold = number(mech, if MechDrive.isSkating(mech) then "SkateHold" else "Hold")
+	return ACCELERATION * hold / number(mech, "Heft") ^ 2
+end
+
 -- Turns `heading` toward `toward`, by at most `most` radians.
 local function turnStep(heading: CFrame, toward: Vector3, most: number): CFrame
 	local way = heading:VectorToObjectSpace(toward)
@@ -388,6 +410,38 @@ local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pres
 	return true
 end
 
+-- Whether something under a mech's body reaches higher than its feet, so the body can hang on it.
+local function isOverSomething(mech: Model, root: BasePart): boolean
+	local low, high = mech:GetAttribute("BodyLow"), mech:GetAttribute("BodyHigh")
+	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech body")
+	local middle, height = (low + high) / 2, number(mech, "Height")
+	local start = CFrame.new(root.Position + Vector3.yAxis * (low.Y + SWEEP_FROM))
+		* flatFacing(root)
+		* CFrame.new(middle.X, 0, middle.Z)
+	local size = Vector3.new(high.X - low.X, 1, high.Z - low.Z)
+	-- The bottom of the box ends at the feet.
+	local down = Vector3.yAxis * -(low.Y + SWEEP_FROM + height - 0.5)
+	return workspace:Blockcast(start, size, down, groundParams(mech)) ~= nil
+end
+
+-- Whether a mech pushes itself up off something its body hangs on. `high` is how far its feet are above where they should
+-- be, and `wants` is whether it should be walking and falling freely.
+local function hangStep(mech: Model, root: BasePart, high: number, wants: boolean, seconds: number): boolean
+	local hung = hangs[mech] or 0
+	local isStill = math.abs(root.AssemblyLinearVelocity.Y) < HANG_STILL
+	if not wants or high <= HANG_GAP or not (isStill or hung >= HANG_TIME) then
+		hangs[mech] = nil
+		return false
+	end
+	hung += seconds
+	if hung >= HANG_TIME and not isOverSomething(mech, root) then
+		hangs[mech] = nil
+		return false
+	end
+	hangs[mech] = hung
+	return hung >= HANG_TIME
+end
+
 -- The share of its speed a mech keeps on the ground it is climbing.
 local function climbStep(mech: Model, root: BasePart, below: number?): number
 	if not below then
@@ -412,6 +466,7 @@ function MechDrive.forget(mech: Model)
 	jumped[mech] = nil
 	rising[mech] = nil
 	floated[mech] = nil
+	hangs[mech] = nil
 	trails[mech] = nil
 	lifts[mech] = nil
 	crouches[mech] = nil
@@ -473,6 +528,7 @@ function MechDrive.step(
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
+		hangs[mech] = nil
 		trails[mech] = nil
 		tips[mech] = nil
 		headings[mech] = nil
@@ -494,6 +550,7 @@ function MechDrive.step(
 	end
 	if tip and tip.lying and not tip.righting then
 		-- It lies where it fell. Nothing holds it up, so it rests on its blocks.
+		hangs[mech] = nil
 		slopes[mech] = nil
 		move.VectorVelocity, move.MaxAxesForce = Vector3.zero, Vector3.zero
 		headings[mech] = face.CFrame
@@ -545,22 +602,32 @@ function MechDrive.step(
 		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
 		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
-	local hold = number(mech, if skating then "SkateHold" else "Hold")
-	local push = root.AssemblyMass * ACCELERATION * hold / number(mech, "Heft") ^ 2
+	local push = root.AssemblyMass * MechDrive.braking(mech)
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
 	local rise = if up and not down then number(mech, "Fly") else 0
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
 	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		rise = FLOAT_RISE
 	end
-	if ground and not goingUp and rise == 0 then
-		local gain = if tip then LEAN_GAIN else LIFT_GAIN
+	-- Hover pads have nothing to push with, and neither has a mech that lost everything it moves with.
+	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
+	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and rise == 0 and not down
+	if hangStep(mech, root, if ground then ground - height else math.huge, wants, seconds) then
+		local _, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, HANG_RISE, workspace.Gravity, seconds)
+		move.VectorVelocity = Vector3.new(velocity.X, HANG_RISE, velocity.Z)
+		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * pull, push)
+	elseif ground and not goingUp and rise == 0 then
+		-- On a slow device no more than all of the way in one frame, or it would overshoot.
+		local gain = math.min(if tip then LEAN_GAIN else LIFT_GAIN, 1 / seconds)
 		-- On a slope it also goes up or down as fast as the ground does.
 		local going = root.AssemblyLinearVelocity
 		local climb = -(going.X * slope.X + going.Z * slope.Z) / slope.Y
 		local lift = math.clamp((height - ground) * gain + climb, -LIFT_SPEED, LIFT_SPEED)
+		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
+		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
+		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
-		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * 2000, push)
+		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity, seconds)

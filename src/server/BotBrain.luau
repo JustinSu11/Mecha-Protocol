@@ -16,6 +16,12 @@ local EASY_SHARE = 1 / 4
 local MUCH_CLOSER = 0.6
 -- The shares of its range that a bot stays between.
 local NEAR, FAR = 0.4, 0.8
+-- How far off its target a bot on wheels or tracks points while it weaves, in degrees. Up to 45, no gun is blocked by
+-- the mech's own parts.
+local WEAVE = 40
+-- It drives backward once it is the first share of its range away, so it stays about as far off as a walking bot that
+-- circles, and ahead again from the second one, so it can still brake inside its range.
+local WEAVE_NEAR, WEAVE_FAR = 0.7, 0.74
 -- With less Scrap than this, a repair isn't worth standing still for.
 local LEAST_SCRAP = 20
 
@@ -66,6 +72,25 @@ function BotBrain.walk(distance: number, range: number, side: number): (number, 
 		return -0.7, side * 0.7
 	end
 	return 0, side
+end
+
+-- Wheels and tracks can't step sideways, so in range they weave: they point off their target and drive ahead up to the
+-- near end of the distance they keep, and backward up to the far end, which takes them around it. `gear` is 1 ahead or
+-- -1 backward.
+function BotBrain.gear(distance: number, range: number, gear: number): number
+	if distance >= range * WEAVE_FAR then
+		return 1
+	elseif distance <= range * WEAVE_NEAR then
+		return -1
+	end
+	return gear
+end
+
+-- Which way it points while it weaves, as shares toward the target and sideways around it, like `walk`. `side` is 1 or
+-- -1. The angle flips with the gear, so it gets farther around both ahead and backward.
+function BotBrain.weave(side: number, gear: number): (number, number)
+	local angle = math.rad(WEAVE) * side * gear
+	return math.cos(angle), math.sin(angle)
 end
 
 return BotBrain

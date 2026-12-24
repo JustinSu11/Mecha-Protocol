@@ -6,7 +6,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local ArenaWays = require(script.Parent.ArenaWays)
 local BotBrain = require(script.Parent.BotBrain)
@@ -27,6 +29,9 @@ type Bot = {
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
+	-- The kind of gun it uses now, and since when.
+	kind: string?,
+	kindAt: number,
 	-- The part it shoots at, how far off its aim is, and when it picks both again.
 	aimPart: BasePart?,
 	aimOff: Vector3,
@@ -34,6 +39,10 @@ type Bot = {
 	direction: Vector3,
 	facing: Vector3?,
 	side: number,
+	-- Whether it drives ahead (1) or backward (-1) while it weaves on wheels or tracks, and until when it has to go ahead,
+	-- because it backed into something.
+	gear: number,
+	aheadUntil: number,
 	-- Where it last got anywhere, and until when it backs out of a dead end.
 	movedFrom: Vector3,
 	movedAt: number,
@@ -50,13 +59,15 @@ type Bot = {
 -- Seconds between decisions, the same as a player holding the trigger.
 local THINK_EVERY = 0.1
 local AIM_AGAIN_AFTER = 0.7
+-- A bot with several kinds of gun moves on to the next one after this many seconds, long enough for a slow one to fire.
+local SWITCH_AFTER = 5
 -- A bot that moves less than this many studs in this many seconds is stuck.
 local STUCK_STUDS, STUCK_AFTER = 8, 2
 local BACK_OUT_FOR = 1.5
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
-local LOOT_REACH, NO_LOOT_FOR = 500, 10
+local LOOT_REACH, NO_LOOT_FOR = 500 * Pace, 10
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
 
@@ -104,6 +115,31 @@ local function holdFire(mech: Model, bot: Bot)
 	end
 end
 
+-- The kind of weapon it uses on a target it aims at `at`, or nothing when none can get there. It punches when an arm can,
+-- and otherwise takes turns with the guns that suit the target, as a player switches between them.
+local function weaponFor(mech: Model, bot: Bot, target: Model, at: Vector3, now: number): string?
+	local root, body = mech.PrimaryPart, target.PrimaryPart
+	if not root or not body then
+		return nil
+	end
+	for _, block in mech:GetChildren() do
+		local part = Parts.list[block.Name]
+		if part and part.gun and part.gun.punch and block:IsA("BasePart") and PunchReach.find(mech, block, at) then
+			return Parts.jobs[block.Name]
+		end
+	end
+	local velocity = body.AssemblyLinearVelocity
+	local isStill = Vector3.new(velocity.X, 0, velocity.Z).Magnitude < STILL
+	local distance = (at - root.Position).Magnitude
+	local kinds = WeaponPick.suited(WeaponPick.ids(mech), distance, isStill, Weapons.isAirborne(target))
+	if not bot.kind or not table.find(kinds, bot.kind) then
+		bot.kind, bot.kindAt = kinds[1], now
+	elseif now - bot.kindAt >= SWITCH_AFTER then
+		bot.kind, bot.kindAt = WeaponPick.step(kinds, bot.kind, 1), now
+	end
+	return if #kinds > 0 then bot.kind else nil
+end
+
 local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now: number)
 	local part = bot.aimPart
 	if not part or part.Parent ~= target or now >= bot.aimAgainAt then
@@ -118,12 +154,16 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 	if not part then
 		return
 	end
+	local kind = weaponFor(mech, bot, target, part.Position + bot.aimOff, now)
+	if not kind then
+		holdFire(mech, bot)
+		return
+	end
 	if not bot.firing then
 		bot.firing = true
 		bot.press += 1
 	end
-	-- Bots switch to a kind of weapon that reaches, as a player would.
-	mech:SetAttribute("Weapon", WeaponPick.reaching(WeaponPick.ids(mech), distance))
+	mech:SetAttribute("Weapon", kind)
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
@@ -193,13 +233,22 @@ local function think(mech: Model, bot: Bot, now: number)
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
+	local range = rangeOf(mech)
 	local ahead, aside = 1, 0
 	if now < bot.backOutUntil then
 		ahead, aside = -0.7, bot.side * 0.7
 	elseif sees then
-		ahead, aside = BotBrain.walk(distance, rangeOf(mech), bot.side)
+		ahead, aside = BotBrain.walk(distance, range, bot.side)
 	end
 	bot.direction = toward * ahead + Vector3.new(-toward.Z, 0, toward.X) * aside
+	if sees and distance <= range and now >= bot.backOutUntil and Detour.needed(mech) then
+		bot.gear = if now < bot.aheadUntil then 1 else BotBrain.gear(distance, range, bot.gear)
+		local along, across = BotBrain.weave(bot.side, bot.gear)
+		local facing = toward * along + Vector3.new(-toward.Z, 0, toward.X) * across
+		bot.direction, bot.facing = facing * bot.gear, facing
+	else
+		bot.gear = 1
+	end
 	if bot.stays then
 		bot.direction = Vector3.zero
 	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
@@ -208,6 +257,9 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.side = -bot.side
 		if not Detour.isClear(mech, root, toward, far, target) then
 			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
+		elseif bot.gear < 0 then
+			-- Something is behind it, so backing out would only push into that.
+			bot.aheadUntil = now + BACK_OUT_FOR
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
 		end
@@ -244,12 +296,16 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		seenAt = nil,
 		press = 0,
 		firing = false,
+		kind = nil,
+		kindAt = 0,
 		aimPart = nil,
 		aimOff = Vector3.zero,
 		aimAgainAt = 0,
 		direction = Vector3.zero,
 		facing = nil,
 		side = if random:NextNumber() < 0.5 then 1 else -1,
+		gear = 1,
+		aheadUntil = 0,
 		movedFrom = root.Position,
 		movedAt = os.clock(),
 		backOutUntil = 0,

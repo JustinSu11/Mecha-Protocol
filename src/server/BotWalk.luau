@@ -3,9 +3,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Detour = require(script.Parent.Detour)
 
 local BotWalk = {}
+
+-- The share of its speed a mech uses in there, so it still parks and gets around things in the space it has.
+BotWalk.SHARE = 1 / Pace
 
 type Walk = {
 	goal: CFrame,
@@ -21,7 +25,7 @@ type Walk = {
 	movedAt: number,
 	side: number,
 	aroundUntil: number,
-	-- How it gets around that on wheels or tracks.
+	-- How it gets around that, when something stands in its way.
 	detour: Detour.Detour?,
 	closeSince: number?,
 }
@@ -123,7 +127,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 		walk.movedFrom, walk.movedAt = position, now
 	elseif now - walk.movedAt > STUCK_AFTER then
 		walk.side = -walk.side
-		if Detour.needed(mech) and not Detour.isClear(mech, root, toward, distance) then
+		if not Detour.isClear(mech, root, toward, distance) then
 			walk.detour = Detour.start(mech, root, toward, walk.side, now, walk.detour)
 		else
 			walk.aroundUntil = now + GO_AROUND_FOR
@@ -134,7 +138,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	if detour then
 		local along, facing = Detour.step(detour, mech, root, toward, distance, now)
 		if along and facing then
-			MechDrive.step(mech, along, seconds, false, facing)
+			MechDrive.step(mech, along * BotWalk.SHARE, seconds, false, facing)
 			return
 		end
 		walk.detour = nil
@@ -143,7 +147,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	if now < walk.aroundUntil then
 		direction = Vector3.new(-toward.Z, 0, toward.X) * walk.side * 0.9 - toward * 0.3
 	end
-	MechDrive.step(mech, direction, seconds, false, toward)
+	MechDrive.step(mech, direction * BotWalk.SHARE, seconds, false, toward)
 end
 
 RunService.PreSimulation:Connect(function(seconds)

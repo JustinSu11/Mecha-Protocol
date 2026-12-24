@@ -42,4 +42,15 @@ for _, side in { -1, 1 } do
 		assert(ahead * ahead + aside * aside <= 1)
 	end
 end
+-- On wheels and tracks it drives ahead until it is close and backward until it is far again, so it never stops.
+assert(BotBrain.gear(900, 1000, -1) == 1 and BotBrain.gear(100, 1000, 1) == -1)
+assert(BotBrain.gear(720, 1000, 1) == 1 and BotBrain.gear(720, 1000, -1) == -1)
+for _, side in { -1, 1 } do
+	for _, gear in { -1, 1 } do
+		local along, across = BotBrain.weave(side, gear)
+		-- It points at its target well enough to shoot, and whichever gear it is in, it moves to the same side.
+		assert(along >= math.cos(math.rad(45)), "A weaving bot points too far off its target")
+		assert(across * gear * side > 0, "Weaving doesn't take it around its target")
+	end
+end
 print("ok: bots pick a target, miss by their skill, repair when it is safe and keep their distance")
