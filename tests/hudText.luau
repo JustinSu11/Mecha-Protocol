@@ -25,7 +25,7 @@ end
 
 local pause = show("Break", 12, false, 0)
 local queue = "5 players and 11 bots\nPress FIGHT to play"
-local progress = "Your Scrap: 340\nLevel 2, 100 of 250 XP\nNext: 2 x Bald Tire"
+local progress = "Your Scrap: 340\nLevel 2, 100 of 250 XP\nNext: Rustbox"
 -- This map has airlocks, where a squad still gets ready by standing in one.
 local squads = "5 players and 11 bots\nYour squad is not ready"
 assert(pause == `Starts in 0:12\n{squads}\n{progress}`, pause)
@@ -118,7 +118,7 @@ assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the m
 assert(string.find(fight, "explodes at 25%\nShield 75\nScrap 3, repairing", 1, true))
 local finish = show("End", 5, true, 1)
 local feat = "Last One Standing! You got Subwoofer"
-local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2! You got Rivet Gun`
+local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2: Rustbox, a Rivet Gun`
 assert(finish == `Match over\nDana wins\n{loot}`)
 assert(show("End", 5, false, 0) == "Match over\nNobody won")
 assert(HudText.firstLine(pause) == "Starts in 0:12" and HudText.firstLine("") == "")
@@ -344,11 +344,11 @@ do
 	assert(base.earned).rank = "Veteran"
 	local ranked = assert(HudText.results(base)).extras
 	assert(string.find(ranked, "Veteran", 1, true) and string.find(ranked, "1,600 Scrap", 1, true), ranked)
-	-- The card shows "LEVEL 30" already, so at the highest level it isn't written a second time.
+	-- Levels never end, so however much XP someone has, the card shows the way to the next one and never MAX.
 	local top = table.clone(base)
 	top.xp = 100000000
 	local most = assert(HudText.results(top))
-	assert(most.levelShare == nil and not string.find(most.levelText, "Level", 1, true), most.levelText)
+	assert(most.levelShare >= 0 and most.levelShare < 1 and string.find(most.levelText, " XP", 1, true), most.levelText)
 	base.won = false
 	assert(assert(HudText.results(base)).title == "DEFEAT", "A loss isn't a victory")
 	base.winner = ""
@@ -416,6 +416,6 @@ local paint = { done = 2, name = "Paint your mech", how = "Paint it in the build
 local title, detail = tip("Break", paint)
 assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
 title, detail = tip("Break", nil)
-assert(title == "Reach level 3" and detail == "You get 2 x Bald Tire", detail)
+assert(title == "Reach level 3" and detail == "You get Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
 print("ok: HUD text for every phase")

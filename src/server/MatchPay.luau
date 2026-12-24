@@ -12,6 +12,7 @@ local Fights = require(script.Parent.Fights)
 local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
+local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
 local Scavenging = require(script.Parent.Scavenging)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 local Showcase = require(script.Parent.Showcase)
@@ -47,6 +48,15 @@ local function rank(player: Player, mech: Model, build: BuildRules.Build?)
 	end)
 end
 
+-- Gives a player a match's Scrap and XP, and returns the XP that counted for their account level. `xp` has the boosts
+-- in it and `unboosted` doesn't. Every level gives a crate and an XP boost costs Robux, so where paid random items
+-- aren't allowed, what the boost added only counts for the season.
+local function earn(player: Player, scrap: number, xp: number, unboosted: number): number
+	local counts = if RandomItemPolicy.allows(player) then xp else unboosted
+	PlayerData.earn(player, scrap, counts, xp - counts)
+	return counts
+end
+
 -- Pays for the whole match. `won` is nothing while the player's squad can still win. `build` is what they launched with.
 local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: boolean?)
 	local isWin = won == true
@@ -58,8 +68,10 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
 	local save = PlayerData.get(player)
-	local xp = if save then Levels.matchXp(save.xp, payout.xp) else payout.xp
-	PlayerData.earn(player, scrap, xp)
+	local held = if save then save.xp else nil
+	local boosted = if held then Levels.matchXp(held, payout.xp) else payout.xp
+	local unboosted = if held then Levels.matchXp(held, normal.xp) else normal.xp
+	local xp = earn(player, scrap, boosted, unboosted)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
 	player:SetAttribute("EarnedFriends", friends)
@@ -110,11 +122,11 @@ local function payRest(player: Player, mech: Model, before: Rewards.Payout, won:
 		local overtime = if earned(player, "EarnedOvertime") > 0 then normal.scrap else 0
 		local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 		local scrap = rest.scrap + overtime + friends
-		PlayerData.earn(player, scrap, rest.xp)
+		local xp = earn(player, scrap, rest.xp, normal.xp)
 		player:SetAttribute("EarnedScrap", earned(player, "EarnedScrap") + scrap)
 		player:SetAttribute("EarnedFriends", earned(player, "EarnedFriends") + friends)
 		player:SetAttribute("EarnedOvertime", earned(player, "EarnedOvertime") + overtime)
-		player:SetAttribute("EarnedXP", earned(player, "EarnedXP") + rest.xp)
+		player:SetAttribute("EarnedXP", earned(player, "EarnedXP") + xp)
 	end
 	if not won then
 		return

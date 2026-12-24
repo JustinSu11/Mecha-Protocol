@@ -1247,7 +1247,7 @@ A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for 
 
 Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate and a very long road through fusing. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
 
-**Testers in Studio have everything.** Justin asked on 2026-12-21 that testers can try every part and screen. Every player in a Studio playtest gets a save with 40 of every part, 50 of every crate, every palette and finish, the last account level, every achievement and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written, so nothing reaches a live server. To play with a normal save, such as for the first fight or a test of real saving, set the Workspace attribute `TesterKit` to false. That goes for Justin's and Danny's accounts too: the live grant below never runs in Studio. The amounts are Claude's choice.
+**Testers in Studio have everything.** Justin asked on 2026-12-21 that testers can try every part and screen. Every player in a Studio playtest gets a save with 40 of every part, 50 of every crate, every palette and finish, account level 120, the level of the last title and border, every achievement and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written, so nothing reaches a live server. To play with a normal save, such as for the first fight or a test of real saving, set the Workspace attribute `TesterKit` to false. That goes for Justin's and Danny's accounts too: the live grant below never runs in Studio. The amounts are Claude's choice.
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
@@ -1262,7 +1262,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
 | Starter kit    | 2 legs, 1 cannon. Body blocks are free                                                      | Nothing           |
-| Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
+| Account levels | A crate at every level, without end. See [Levels](#levels)                                     | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
@@ -1291,13 +1291,33 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Lifer | Deal damage in 100 matches | Riot cannon |
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
-- **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
-- **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its part, with a picture (Claude's choice). The results card only has room to count levels.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **Levels are the main path** to crates, and every level is one more. Achievements and the store give a specific part. See [Levels](#levels).
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Body blocks are free, and low-grade structure parts cost very little Scrap.
+
+### Levels
+
+Justin decided on 2026-12-24 how account levels reward: "how overwatch does it with infinite levels pretty much and crates for rewards every level with the rarity climbing up every 10 and capping at the highest free crate. Also every 10 levels should give like a border or something on their profile and a title." Before that, there were 41 levels and each gave a fixed Junk-Grade part.
+
+- **Levels never end.** Every level gives a crate, and Junk parts no longer come from levels:
+
+| Levels | Crate for each level |
+| --- | --- |
+| 2 to 10 | Rustbox |
+| 11 to 20 | Lockbox |
+| 21 and up | Warden Crate |
+| Every 50th | Doomsday Crate |
+
+- **Every 50th level gives a Doomsday Crate,** the highest free crate, in place of the Warden Crate. Justin chose this on 2026-12-24. That the rarity changes after levels 10 and 20 is Claude's reading of "every 10", which the three crates below Doomsday allow twice.
+- **Level crates are free crates** with their normal odds, so the rules for paid random items don't apply to them. A Doomsday Crate can hold a part of grade 10 to 12.
+- **An [XP boost](#server-boosts) costs Robux,** so for players who may not buy paid random items, the XP it adds counts for the season but not for their account level (Claude's choice, to be safe).
+- **XP for each level** (starting values, Claude's choice): level 2 takes 200 XP, about one decent fight, and each level after it takes 50 more, up to 2,150 XP at level 41. Every later level takes 2,150 too, about 11 decent fights, so the next one is never out of reach. At about 2,900 XP a day, which is 90 minutes of play, that is level 10 on the second day, level 41 after 16 days and level 120 after 75.
+- **The first match always reaches level 2.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 2 gives a machine gun next to its Rustbox, because Justin chose that gun on 2026-12-23, so the first match changes how a new player fights. Keeping both is Claude's choice.
+- **Every 10th level gives a border for the profile.** A new one each 10 levels, named and colored after the 12 [part grades](#part-grades): level 10 is Junk and level 120 is Forbidden. From level 130, each further 10 levels add one star, as Overwatch does. `Borders.at` in `src/shared/Borders.luau` says which one a level has. The grades and stars are Claude's choice, and the screens that show the border are not designed yet.
+- **Every 10th level up to 120 gives a [title](#titles).** The names are Claude's choice.
+- **Levels already paid are never paid again.** A player who was at level 41, the last one until now, with more XP gets each further level once. Players who already passed a title's level get the title when they join. Both are Claude's choice.
+- **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its crate, with a picture of the crate, and at a 10th level the title and the border. The results card only has room to count levels (Claude's choice).
 
 ### Daily contracts
 
@@ -1336,11 +1356,13 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 | 8th | 1,500 Scrap |
 | 9th | Rustbox |
 | 10th | Lockbox |
+| 15th, 20th, 25th and every 5th after | 500 Scrap |
 
+- **After the 10th a small reward keeps coming,** so a long day never runs out. Justin approved it on 2026-12-24. Every 5th match and the 500 Scrap are Claude's choice.
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10, or out of the next reward's match after that, with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10, or 12/15 after the 10th. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **After a match that earns one,** a card pops in with light rays behind it, once the results have closed, so the card and the results table never lie over each other (Claude's choice): "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
@@ -1387,7 +1409,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 439 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
-- **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
+- **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the plain one a new player starts with or buys first.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
 - **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, and `src/shared/Designs.luau` lists them.
 - **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
@@ -1662,7 +1684,7 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 - **Only the look differs.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
-- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Levels, achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
+- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
 - **Bots use the designs too,** with one design for each type on a mech, so its legs match.
 - **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
@@ -1761,7 +1783,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
-- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and late levels and fusing reach grades 7 to 9.
+- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and fusing reaches grades 7 to 9.
 - Power brackets match mechs by total Power, so a mech full of Robux parts fights mechs that are just as strong.
 - Higher grades cost more Power to match their strength, so they are cooler and more compact, not free wins.
 
@@ -1853,7 +1875,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
 - **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
-- Robux grades are never sold for Scrap or given on the level track. Besides crates, and the store for grade 10, only fusing reaches them.
+- Robux grades are never sold for Scrap or given outright on the level track. Besides crates, which include the Doomsday Crates of the later [levels](#levels), and the store for grade 10, only fusing reaches them.
 
 **The reroll upgrade**
 
@@ -2086,6 +2108,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
+- Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Cataclysm Survivor (90), Extinction Proof (100), Scrap God (110) and The Forbidden (120). The one shown by default follows how long each takes (Claude's choice).
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
@@ -2299,7 +2322,7 @@ The archive is a public library of builds that players chose to share.
 
 - Parts they own are placed as normal, up to the number of copies they have.
 - A paid-only part is swapped for its normal version if they own that.
-- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its price in the store.
+- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its price in the store.
 - The mech can't leave the dock until every ghost is either owned or removed, because a mech can only use parts its player owns.
 
 This keeps levels, the store and boxes worth playing for. A copied build is a plan to work toward, not a shortcut.
@@ -2406,8 +2429,8 @@ Every change to Scrap, crates and parts is reported with what caused it, so the 
 | Currency | Comes from | Goes to |
 |---|---|---|
 | Scrap | match pay, match rewards, the season pass, selling parts, Robux purchases | parts, Black Market offers, crates |
-| Crates | match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
-| Parts | crates, levels, achievements, the season pass, the store, fusing | selling, fusing |
+| Crates | levels, match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
+| Parts | crates, achievements, the season pass, the store, fusing | selling, fusing |
 
 ### The signals behind Roblox's recommendations
 

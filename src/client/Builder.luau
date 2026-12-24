@@ -523,7 +523,7 @@ local function open(
 		end
 		local notes: { string } = {}
 		missing.show(build, owned)
-		local sources = PartSources.missing(build, owned, progress.level)
+		local sources = PartSources.missing(build, owned)
 		if #sources > 0 then
 			table.insert(notes, "Where to get the gray parts:")
 			table.move(sources, 1, #sources, #notes + 1, notes)

@@ -195,6 +195,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		begin = noop,
 		finish = noop,
 	}
+	modules.RandomItemPolicy = {
+		allows = function()
+			return true
+		end,
+	}
 	modules.ServerBoosts = {
 		apply = function(payout)
 			return payout

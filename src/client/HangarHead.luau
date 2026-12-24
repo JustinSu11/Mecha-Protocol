@@ -27,7 +27,7 @@ local TIP_TITLE, TIP_TEXT = pick(16, 12), pick(13, 11)
 export type Tag = { frame: Frame, show: (text: string?, isSmall: boolean) -> () }
 export type Level = {
 	-- `text` is the XP toward the next level.
-	show: (level: number, share: number?, text: string, scrap: number) -> (),
+	show: (level: number, share: number, text: string, scrap: number) -> (),
 	hide: () -> (),
 }
 -- Without a title it hides.
@@ -139,12 +139,12 @@ function HangarHead.level(gui: ScreenGui): Level
 	held.Size = UDim2.fromOffset(0, SCRAP_HEIGHT)
 	held.LayoutOrder = 2
 	return {
-		show = function(at: number, share: number?, said: string, scrap: number)
+		show = function(at: number, share: number, said: string, scrap: number)
 			row.Visible = true
 			level.Text = `LEVEL {at}`
 			-- A phone only has room for how much of the way that is.
-			xp.Text = if LEVEL_WIDTH > 100 or not share then said else `{math.floor(share * 100)}%`
-			bar.set(share or 1)
+			xp.Text = if LEVEL_WIDTH > 100 then said else `{math.floor(share * 100)}%`
+			bar.set(share)
 			showHeld(scrap)
 		end,
 		hide = function()

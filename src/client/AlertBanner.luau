@@ -38,7 +38,16 @@ local XP_COLOR = Color3.fromHex("5cc8ff")
 local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
 
 -- `part` is shown as a small picture. Without one, `mark` stands there in big letters.
-type Alert = { text: string, detail: string, color: Color3, part: string?, mark: string, lasts: number, sound: string? }
+type Alert = {
+	text: string,
+	detail: string,
+	color: Color3,
+	part: string?,
+	crate: string?,
+	mark: string,
+	lasts: number,
+	sound: string?,
+}
 type Shown = { frame: Frame, hideAt: number }
 
 -- Returns a function to call often. It takes whether the player is in a match, where alerts never show, whether alerts
@@ -111,6 +120,10 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			local view = Ui.view(art)
 			view.Size = UDim2.fromScale(1, 1)
 			PartPreview.part(view, alert.part)
+		elseif alert.crate then
+			local view = Ui.view(art)
+			view.Size = UDim2.fromScale(1, 1)
+			PartPreview.crates(view, alert.crate, 1)
 		else
 			local mark = Ui.label(art, alert.mark, layout.text + 1, Ui.fonts.title)
 			mark.Size = UDim2.fromScale(1, 1)
@@ -280,12 +293,14 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		end
 		table.clear(firstSteps)
 		for _, level in levels do
-			local reward = Levels.reward(level)
+			local crate = Levels.crate(level)
+			local extra = Levels.extra(level)
 			add({
-				text = `Level {level}`,
-				detail = `You got {Levels.describe(level)}`,
+				-- Two lines, because one with a title and a border would be cut off on a phone.
+				text = `Level {level}: {Crates.list[crate].name}`,
+				detail = if extra then `Also {extra}` else "Open it in Shop, then Crates",
 				color = Ui.colors.head,
-				part = if reward then reward.id else nil,
+				crate = crate,
 				mark = tostring(level),
 				lasts = SHOWN_FOR,
 				sound = "Reward",

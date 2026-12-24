@@ -908,7 +908,8 @@ function PlayerData.useOvertime(player: Player, scrap: number): number
 	return if save then Overtime.use(save.extras, scrap) else 0
 end
 
-function PlayerData.earn(player: Player, scrap: number, xp: number)
+-- `seasonOnly` is XP that counts for the season and not for the account level.
+function PlayerData.earn(player: Player, scrap: number, xp: number, seasonOnly: number?)
 	local save = saves[player]
 	if save then
 		local before = totals(save)
@@ -917,7 +918,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		report(player, save, before, "Gameplay", "Match pay")
 		before = totals(save)
 		Levels.claim(save)
-		Season.earn(save, xp, os.time() // BlackMarket.DAY)
+		Season.earn(save, xp + (seasonOnly or 0), os.time() // BlackMarket.DAY)
 		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
 		giveSteps(player, save)
@@ -966,7 +967,7 @@ function PlayerData.start()
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
-		-- Levels added since they last played may have rewards waiting.
+		-- Levels and titles added since they last played may be waiting.
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save

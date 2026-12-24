@@ -71,8 +71,17 @@ local ResultsBand = luau.load(fs.readFile("src/client/ResultsBand.luau"), {
 })()
 
 local band = ResultsBand.create(piece())
-local results =
-	{ title = "DEFEAT", winner = "Ada wins", won = false, scrap = 1, xp = 1, extras = "", level = 1, levelText = "" }
+local results = {
+	title = "DEFEAT",
+	winner = "Ada wins",
+	won = false,
+	scrap = 1,
+	xp = 1,
+	extras = "",
+	level = 1,
+	levelShare = 0,
+	levelText = "",
+}
 -- The last argument is for a player who went to practice while the match went on.
 for _, isPracticing in { false, true } do
 	band.show(results, roblox.Vector2.new(1920, 1080), {}, nil, 4, isPracticing)

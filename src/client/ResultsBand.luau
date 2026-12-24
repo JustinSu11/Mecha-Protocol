@@ -351,10 +351,9 @@ function ResultsBand.create(parent: Instance): Band
 			level.Text = `LEVEL {results.level}`
 			level.Size = UDim2.new(0, LEVEL_WIDTH[at], 1, 0)
 			letters(level, { 15, 11 })
-			track.Visible = results.levelShare ~= nil
 			track.Position = UDim2.new(0, LEVEL_WIDTH[at], 0.5, 0)
 			track.Size = UDim2.new(1, -LEVEL_WIDTH[at] - XP_WIDTH[at], 0, BAR_HEIGHT[at])
-			fill.Size = UDim2.fromScale(math.clamp(results.levelShare or 1, 0, 1), 1)
+			fill.Size = UDim2.fromScale(math.clamp(results.levelShare, 0, 1), 1)
 			xpText.Text = results.levelText
 			xpText.Size = UDim2.new(0, XP_WIDTH[at] - 8, 1, 0)
 			letters(xpText, SMALL_TEXT)

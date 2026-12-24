@@ -82,8 +82,17 @@ local ResultsBand = luau.load(luau.compile(fs.readFile("src/client/ResultsBand.l
 })()
 local band = ResultsBand.create(thing())
 
-local results =
-	{ title = "DEFEAT", won = false, winner = "", scrap = 0, xp = 0, extras = "", level = 2, levelText = "" }
+local results = {
+	title = "DEFEAT",
+	won = false,
+	winner = "",
+	scrap = 0,
+	xp = 0,
+	extras = "",
+	level = 2,
+	levelShare = 0,
+	levelText = "",
+}
 
 -- 32 fighters in squads of `size`, and the player at `place`, or not fighting at all. Returns the names in the rows.
 local function rows(screen: any, size: number, place: number?): ({ string }, { string })

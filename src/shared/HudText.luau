@@ -111,7 +111,7 @@ export type Results = {
 	extras: string,
 	level: number,
 	-- How far to the next level, from 0 to 1, and the XP as text. Nothing at the highest level.
-	levelShare: number?,
+	levelShare: number,
 	levelText: string,
 }
 
@@ -153,12 +153,6 @@ end
 -- The player's level and what the next one gives.
 local function addProgress(lines: { Line }, xp: number, isShown: boolean)
 	local level = Levels.at(xp)
-	if level == Levels.HIGHEST then
-		if not isShown then
-			add(lines, `Level {level}`)
-		end
-		return
-	end
 	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
 	local line: Line = {
 		text = `Level {level}, {xp - start} of {goal - start} XP`,
@@ -174,7 +168,7 @@ end
 -- The rewards of every level reached with the latest XP.
 local function addUnlocked(lines: { Line }, xp: number, earned: number)
 	for level = Levels.at(xp - earned) + 1, Levels.at(xp) do
-		add(lines, `Level {level}! You got {Levels.describe(level)}`, "Good")
+		add(lines, `Level {level}: {Levels.describe(level)}`, "Good")
 	end
 end
 
@@ -486,12 +480,9 @@ function HudText.rank(id: string): string?
 	return `New pilot rank: {title.name}. You got {UiText.number(rank.scrap)} Scrap`
 end
 
--- The player's level, how far to the next one from 0 to 1, and the XP as text. No share at the highest level.
-function HudText.level(xp: number): (number, number?, string)
+-- The player's level, how far to the next one from 0 to 1, and the XP as text.
+function HudText.level(xp: number): (number, number, string)
 	local level = Levels.at(xp)
-	if level == Levels.HIGHEST then
-		return level, nil, "MAX"
-	end
 	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
 	return level, (xp - start) / (goal - start), `{UiText.number(xp - start)} / {UiText.number(goal - start)}`
 end
@@ -505,10 +496,8 @@ function HudText.tip(state: State): (string?, string)
 		return nil, ""
 	elseif step then
 		return step.name, `{step.how} for {step.reward}`
-	elseif level < Levels.HIGHEST then
-		return `Reach level {level + 1}`, `You get {Levels.describe(level + 1)}`
 	end
-	return nil, ""
+	return `Reach level {level + 1}`, `You get {Levels.describe(level + 1)}`
 end
 
 -- The results card, once a match the player was in is over. Nothing otherwise.
@@ -519,13 +508,7 @@ function HudText.results(state: State): Results?
 	end
 	local won = state.won == true
 	local level = Levels.at(state.xp)
-	-- The card shows the level beside this, so the highest one only says that there is no more.
-	local share: number?, text = nil, "MAX"
-	if level < Levels.HIGHEST then
-		local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
-		share = (state.xp - start) / (goal - start)
-		text = `{UiText.number(state.xp - start)} / {UiText.number(goal - start)} XP`
-	end
+	local start, goal = Levels.xpFor(level), Levels.xpFor(level + 1)
 	return {
 		title = if won then "VICTORY!" elseif state.winner == "" then "MATCH OVER" else "DEFEAT",
 		won = won,
@@ -534,8 +517,8 @@ function HudText.results(state: State): Results?
 		xp = earned.xp,
 		extras = newThings(state, earned),
 		level = level,
-		levelShare = share,
-		levelText = text,
+		levelShare = (state.xp - start) / (goal - start),
+		levelText = `{UiText.number(state.xp - start)} / {UiText.number(goal - start)} XP`,
 	}
 end
 

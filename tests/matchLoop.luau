@@ -173,6 +173,11 @@ modules.Scavenging = {
 }
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
+modules.RandomItemPolicy = {
+	allows = function()
+		return true
+	end,
+}
 modules.ServerBoosts = {
 	apply = function(payout)
 		return payout

@@ -136,13 +136,9 @@ function MatchRewardPopup.start()
 		picture.ImageColor3 = if reward.scrap then Color3.new(1, 1, 1) else color
 		bar.set(math.min(matches, last) / last, colors.meter)
 		local nextOne = MatchRewards.nextOne(matches)
-		if nextOne then
-			local more = nextOne.matches - matches
-			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
-		else
-			nextLine.Text = "That's every reward today. New ones at midnight UTC."
-		end
+		local more = nextOne.matches - matches
+		nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
+			.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		isOpen = true
 		card.Visible = true
 		if not GameSounds.play("Reward") then
