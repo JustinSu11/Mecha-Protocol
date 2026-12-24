@@ -6,13 +6,33 @@ Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pic
 
 - **A local copy only.** Never open, save or publish the shared place. Upload nothing: the six new icons are missing on purpose, and words or a model stand in their place.
 - Build the branch with rojo in a new temporary folder of your own, swap its scripts into a copy of the newest local map file (as in the last two tries), and open it with `open_place`.
-- Before opening Studio: drive C needs at least 20 GB free, the PC at least 6 GB of free memory, and at most four other Studio windows may be open. Otherwise don't open it and tell me. One window of your own. Close it at the end, never another one.
+- Before opening Studio: drive C needs at least 20 GB free, the PC at least 10 GB of free memory, and at most one other Studio window may be open (it takes 5 to 10 GB of memory each). Otherwise don't open it and tell me. One window of your own. Close it at the end, never another one.
 - Don't touch the checked out branch in `D:\projects\Mecha-Protocol` and don't edit the game's code. If something is refused, write it down and go on with the rest.
-- The window has to be closed by 13:40 UTC (5:40 AM in San Diego). No frame rate tests. If time runs out, step 1 to 4 matter most, then 9. Push the report after step 3 and again at the end.
+- The window has to be closed 30 minutes after you open it. No frame rate tests. If time runs out, step 1 to 4 matter most, then 9. Push the report after step 3 and again at the end.
 
 ## The checker
 
 `check.luau` beside this file runs on the client during play. It prints cut text, things off the screen, words under Roblox's own buttons, and card grids that leave room for another card. Run it on every screen you take a picture of and keep its lines in the report. A line can be harmless, so look at the picture before you call it a mistake.
+
+## Second try, after the stop at 13:09 UTC
+
+Fetch this branch again and build the game from it anew. Start with step 6, because it needs a fresh join, then go on with step 2 where you stopped (PC hangar and Awards are done), then 3, 4, 9, 7, 5. Step 8 is done. New since then: the tabs in Daily start 20 pixels in, like the rows below them, and on an upright phone the shop's tabs start 8 pixels in, like its cards.
+
+Step 10, one minute, on the server in edit mode: something in the place asks for `rbxassetid://nil`, as a picture and as a sound. No script in `src/` builds that address, so it is saved in the map. This names it:
+
+```lua
+local function look(item, name)
+	local ok, value = pcall(function() return item[name] end)
+	return ok and type(value) == "string" and string.find(value, "nil", 1, true) ~= nil
+end
+for _, item in game:GetDescendants() do
+	for _, name in { "Texture", "TextureID", "Image", "SoundId", "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap", "MeshId" } do
+		if look(item, name) then print(name, item:GetFullName()) end
+	end
+end
+```
+
+Only write down what it prints. Change nothing.
 
 ## Steps
 
@@ -30,4 +50,4 @@ Draft PR 1327, branch `feat/ui-like-the-artifact`. Justin picked a design on pic
 
 ## Report
 
-On your own branch `claude/project-thread-qm7spr`: `report3.md` (a table: step, result, numbers) and `pictures3/` as JPG, at most 1280 wide, upright ones at full height. No account ids or names of real people. Then answer with the branch, the worst five things, and whether your window is closed.
+On your own branch `claude/project-thread-v3wdhi`: go on in `report3.md` (a table: step, result, numbers) and `pictures3/` as JPG, at most 1280 wide, upright ones at full height. No account ids or names of real people. Then answer with the branch, the worst five things, and whether your window is closed.
