@@ -53,6 +53,31 @@ end
 
 -- What stands around the pilot: whether a line from one point to another is blocked.
 local blocked: ((from: any, line: any) -> boolean)? = nil
+-- The dock the pilot stands at, once it has loaded, with its desk beside them.
+local docks: { any } = {}
+local function part(position: any): any
+	return {
+		Position = position,
+		IsA = function(_, class)
+			return class == "BasePart"
+		end,
+	}
+end
+local function holds(children: { [string]: any }): any
+	return {
+		FindFirstChild = function(_, name)
+			return children[name]
+		end,
+		GetChildren = function()
+			return docks
+		end,
+	}
+end
+local function dockWithDesk(beside: any): any
+	local controls = holds({ BuildHere = part(root.CFrame:PointToWorldSpace(beside)) })
+	return holds({ Rig = part(root.Position), BuilderControls = controls })
+end
+local yard = holds({ HangarRing = holds({ Docks = holds({}) }) })
 local services: { [string]: any } = {
 	Players = {
 		LocalPlayer = {
@@ -86,6 +111,9 @@ local StartViewClient = luau.load(luau.compile(fs.readFile("src/client/StartView
 		},
 		workspace = {
 			CurrentCamera = camera,
+			FindFirstChild = function(_, name)
+				return if name == "SoloYard" then yard else nil
+			end,
 			Raycast = function(_, from, line)
 				return if blocked and blocked(from, line) then {} else nil
 			end,
@@ -232,5 +260,48 @@ end
 StartViewClient.back()
 look = camera.CFrame.LookVector:Dot(root.CFrame.LookVector)
 assert(look < 0.1, `After watching, the view looks through the back of the rig: {look}`)
+
+-- In the first Studio try on 2026-12-24 the menu at the left edge covered the BUILD sign of the desk. So the view turns
+-- 20 degrees to the desk, whichever side it stands on. The dock can load a moment after the pilot is there.
+local function turnedToDesk(): number
+	local at = root.CFrame:VectorToObjectSpace(camera.CFrame.LookVector)
+	return math.deg(math.atan2(at.X, -at.Z))
+end
+for side, name in { [-19] = "left", [19] = "right" } do
+	for _, late in { 0, 2 } do
+		join()
+		began = clock
+		docks = {}
+		local dock = dockWithDesk(Vector3.new(side, 0, 0))
+		during = function()
+			if clock >= began + late then
+				docks = { dock }
+			end
+		end
+		during()
+		StartViewClient.clear()
+		local degrees = turnedToDesk()
+		assert(
+			math.abs(degrees - 20 * math.sign(side)) < 1,
+			`With the desk on the {name}, loaded after {late} s, the view turns {degrees} degrees to the right`
+		)
+	end
+end
+-- Away from the docks it stays straight behind the pilot.
+join()
+docks = { dockWithDesk(Vector3.new(19, 0, 0)) }
+root.Position += Vector3.new(0, 0, 400)
+StartViewClient.clear()
+root.Position = home
+assert(math.abs(turnedToDesk()) < 1, `Away from its dock the view turns {turnedToDesk()} degrees`)
+-- Something stands where the turned view would look from.
+join()
+docks = { dockWithDesk(Vector3.new(-19, 0, 0)) }
+local pole = root.CFrame:PointToWorldSpace(Vector3.new(4.8, 6, 13.2))
+blocked = function(from: any, line: any): boolean
+	return (from - pole).Magnitude < 2 or (from + line - pole).Magnitude < 2
+end
+StartViewClient.clear()
+assert(math.abs(turnedToDesk()) < 1, `Something is in the way, and the view still turns {turnedToDesk()} degrees`)
 
 print("hangarView: ok")

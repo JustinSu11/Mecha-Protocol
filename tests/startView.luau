@@ -32,4 +32,17 @@ end) == 1, "Doesn't take the only direction that shows the player")
 assert(StartView.pick(function()
 	return 0
 end) == nil, "Picks a direction the player can't be seen from")
+
+-- From straight behind, the menu at the left edge covered the BUILD sign of the desk in the first Studio try on
+-- 2026-12-24. So the view turned by 20 degrees to the desk comes first, unless something stands in the way there.
+local degrees = 360 / StartView.DIRECTIONS
+assert(math.abs(StartView.toDesk(true) * degrees - 20) < 0.01, "Doesn't turn 20 degrees to a desk on the left")
+assert(math.abs(StartView.toDesk(false) * degrees + 20) < 0.01, "Doesn't turn 20 degrees to a desk on the right")
+local desk = StartView.toDesk(true)
+assert(StartView.pick(function()
+	return 5
+end, desk) == desk, "Doesn't turn to the desk though every view is just as clear")
+assert(StartView.pick(function(step)
+	return if step == desk then 4 else 5
+end, desk) == 0, "Turns to the desk though something stands in the way there")
 print("startView: ok")
