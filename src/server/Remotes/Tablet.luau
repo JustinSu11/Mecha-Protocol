@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Archive = require(ReplicatedStorage.Shared.Archive)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local ReadyBuilds = require(ReplicatedStorage.Shared.ReadyBuilds)
 local LookupBudget = require(script.Parent.Parent.LookupBudget)
 local PlayerData = require(script.Parent.Parent.PlayerData)
 local Showcase = require(script.Parent.Parent.Showcase)
@@ -99,11 +100,20 @@ function Tablet.start()
 				end
 			elseif action == "remove" and type(a) == "number" and isSlot(a) then
 				local id = Archive.readId(b)
-				if id then
+				if id and not ReadyBuilds.find(id) then
 					Showcase.remove(player, a, id)
 					answer = Showcase.uploads(player.UserId, player.UserId)
 				else
 					problem = "That isn't a request"
+				end
+			elseif action == "copy" and a == ReadyBuilds.OWNER then
+				-- The ready-made builds are in the game itself, so this needs no data store and counts no copy.
+				local id = Archive.readId(c)
+				local ready = id and ReadyBuilds.find(id)
+				if ready then
+					answer = ready.build
+				else
+					problem = "That build isn't in the archive anymore"
 				end
 			elseif action == "copy" and type(a) == "number" and type(b) == "number" and isUserId(a) and isSlot(b) then
 				local id = Archive.readId(c)

@@ -1,6 +1,7 @@
 --!strict
 -- The mechs that bots drive, made only from Junk-Grade parts that a new player can own. No Roblox objects, so Lune can
--- test it. They are built on the grid, and a part on the left is the mirror image of one on the right.
+-- test it. They are built on the grid, and a part on the left is the mirror image of one on the right. Bots also drive
+-- the melee mechs in `ReadyBuilds`, which players can copy.
 local BotBuilds = {}
 
 -- The same shape as in BuildRules. Each build sits on the grid: `cell` and `face` as BuildRules says, and `parent` the
