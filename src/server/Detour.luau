@@ -1,7 +1,7 @@
 --!strict
 -- How a bot gets around something in its way: it goes along the obstacle until the way to its goal is clear, and then
--- turns back. Wheels and tracks can't step aside as legs do, so they first back off while they turn. In a corner with
--- something on that side too, it first backs out.
+-- turns back. Wheels and tracks can't step aside as legs do, so they first back off while they turn. When both ways
+-- around failed, as in a corner, it first backs out until there is room beside it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 
@@ -11,7 +11,8 @@ export type Detour = {
 	-- The flat ways it drives along the obstacle, and out of a corner.
 	along: Vector3,
 	out: Vector3,
-	-- Where it started, how far it has backed out from there, and when it last got farther.
+	-- Whether it backs out first, from where, how far it got, and when it last got farther.
+	backs: boolean,
 	from: Vector3,
 	backed: number,
 	backedAt: number,
@@ -67,6 +68,8 @@ function Detour.start(mech: Model, root: BasePart, toward: Vector3, side: number
 	return {
 		along = Vector3.new(-toward.Z, 0, toward.X) * side,
 		out = -toward,
+		-- Only once both ways failed, because backing out takes it away from its goal.
+		backs = failed ~= nil and failed.lasts > SHORTEST,
 		from = root.Position,
 		backed = 0,
 		backedAt = now,
@@ -79,6 +82,9 @@ end
 -- Whether it has to back out more, because something stands right beside it on the way along the obstacle. It stops when
 -- it can't get any farther, for example with something behind it, and tries to squeeze along after all.
 local function backsOut(detour: Detour, mech: Model, root: BasePart, backed: number, now: number): boolean
+	if not detour.backs then
+		return false
+	end
 	local size = mech:GetExtentsSize()
 	local isOpen = Detour.isClear(mech, root, detour.along, math.max(size.X, size.Z) / 2 + BESIDE)
 	if isOpen or backed > detour.backed + BACKING then

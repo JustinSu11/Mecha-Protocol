@@ -323,14 +323,39 @@ for _, steer in { "strafe", "car", "tank" } do
 		chase(steer, Vector3.zero, Vector3.new(0, 0, -350), `never got out of a corner {deep} studs deep`)
 	end
 end
--- In Studio a bot on legs froze there on the same day, because the ground behind it kept it from backing out. Between two
--- walls that are only a little farther apart than it is wide, it can't back out and has to go along them.
+-- Between two walls that are only a little farther apart than it is wide, it can't back out and has to go along them.
 for _, steer in { "strafe", "car", "tank" } do
 	walls = {
 		{ at = Vector3.new(0, 0, -WIDE - 8), size = Vector3.new(130, 0, 10) },
 		{ at = Vector3.new(0, 0, WIDE + 8), size = Vector3.new(130, 0, 10) },
 	}
 	chase(steer, Vector3.zero, Vector3.new(0, 0, -350), "never got out from between two walls")
+end
+-- With the ground behind it a bot on legs froze in Studio on the same day, because it only pushed backward. However
+-- closed in it is, it keeps trying the other ways.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = {
+		{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(0, 0, 45), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(-50, 0, 0), size = Vector3.new(10, 0, 100) },
+		{ at = Vector3.new(50, 0, 0), size = Vector3.new(10, 0, 100) },
+	}
+	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
+	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
+	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local from, still, longest = Vector3.zero, 0, 0
+	for _ = 1, 60 / FRAME do
+		run(mech)
+		still += FRAME
+		if (mech.PrimaryPart.Position - from).Magnitude > 8 then
+			from, still = mech.PrimaryPart.Position, 0
+		end
+		longest = math.max(longest, still)
+	end
+	assert(longest < 10, `A closed in {steer} bot stood still for {longest // 1} seconds`)
+	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")
