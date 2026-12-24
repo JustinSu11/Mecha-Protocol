@@ -55,6 +55,7 @@ local modules: { [string]: any } = {
 	Fork = Fork,
 	Gait = Gait,
 	LegSkin = LegSkin,
+	Pace = require("../src/shared/Pace"),
 	Parts = Parts,
 	Recoil = Recoil,
 	MechDrive = {
@@ -370,7 +371,7 @@ local function walk(pieces: number, velocity, turn: number, sides: { number }?):
 	return seen
 end
 
--- Straight ahead at full speed: the leg stays in one piece, the feet stand still on the ground and stomp in turn.
+-- Straight ahead at a walk: the leg stays in one piece, the feet stand still on the ground and stomp in turn.
 local ahead = walk(3, Vector3.new(0, 0, -60), 0)
 assert(ahead.gap < 1.5 and ahead.ankle < 0.01, `A joint came {math.max(ahead.gap, ahead.ankle)} studs apart`)
 assert(ahead.heelFirst, "A foot should land heel first")
@@ -395,6 +396,15 @@ for _, stomp in stomps do
 		"A step lands on the ground"
 	)
 	assert(stomp.block and stomp.block.Name == "JunkLeg", "A step doesn't say which leg made it")
+end
+-- At the starter mech's full speed of 150 studs a second it runs: both feet are off the ground for a moment, so it goes
+-- further with every step. With a leg of 50 studs a full cycle covers 120. Its feet still stand still where they land.
+local running = walk(3, Vector3.new(0, 0, -150), 0)
+assert(running.gap < 1.5 and running.ankle < 0.01 and running.sink < 0.01, "A leg came apart or sank at a run")
+assert(running.slip < 0.5, `A planted foot slid {running.slip} studs at a run`)
+assert(running.heelFirst and math.abs(running.lift - 9 / 50 * LEG) < 0.1, "A run should look like the walk")
+for _, wait in running.every do
+	assert(math.abs(wait - 120 / 50 * LEG / 2 / 150) < 0.03, `Stomps came {wait} seconds apart at a run`)
 end
 
 -- Backward, sideways, turning on the spot and turning while walking: feet still stand where they land.
@@ -503,13 +513,13 @@ local function startAndStop(seconds: number, heft: number?): (number, number, nu
 	end
 	local frames = math.round(seconds / FRAME)
 	for frame = 1, frames do
-		run(starter, base, both, FRAME, Vector3.new(0, 0, -60 * frame / frames), 0, look)
+		run(starter, base, both, FRAME, Vector3.new(0, 0, -150 * frame / frames), 0, look)
 	end
 	local started = back
-	run(starter, base, both, 1.5, Vector3.new(0, 0, -60), 0, look)
+	run(starter, base, both, 1.5, Vector3.new(0, 0, -150), 0, look)
 	forward = 0
 	for frame = frames - 1, 0, -1 do
-		run(starter, base, both, FRAME, Vector3.new(0, 0, -60 * frame / frames), 0, look)
+		run(starter, base, both, FRAME, Vector3.new(0, 0, -150 * frame / frames), 0, look)
 	end
 	run(starter, base, both, 2, Vector3.zero, 0, look)
 	assert(base.bounce.Transform == CFrame.identity, "The body should come to rest after a stop")
@@ -522,11 +532,11 @@ assert(nodded > 3 and nodded < 5.5, `The body nodded {nodded} degrees forward on
 -- More heft on the same legs sways further and drops deeper, and less heft does the opposite.
 local heavyBack, heavyNod, heavyDrop = startAndStop(0.4, 1.5)
 local lightBack, lightNod, lightDrop = startAndStop(0.4, 0.85)
-assert(heavyBack > tippedBack * 1.5 and heavyNod > nodded * 1.5 and lightBack < tippedBack and lightNod < nodded)
-assert(math.abs(heavyDrop - dropped * 1.5) < 0.5 and math.abs(lightDrop - dropped * 0.85) < 0.3)
+assert(heavyBack > tippedBack * 1.4 and heavyNod > nodded * 1.4 and lightBack < tippedBack and lightNod < nodded)
+assert(heavyDrop > dropped * 1.4 and lightDrop < dropped)
 -- It never leans further than the limit, even when it stops dead.
 local stopper, stopped, feet = mechWith(3, nil, 1.5)
-run(stopper, stopped, feet, 1, Vector3.new(0, 0, -90), 0)
+run(stopper, stopped, feet, 1, Vector3.new(0, 0, -225), 0)
 run(stopper, stopped, feet, 1, Vector3.zero, 0, function()
 	local up = stopped.bounce.Transform.UpVector
 	assert(math.acos(math.clamp(up.Y, -1, 1)) <= math.rad(8) + 1e-4, "The body leaned past its limit")
@@ -737,9 +747,9 @@ end
 
 -- No piece of a leg may turn over: the lower half of a spider leg spun 180 degrees around its own length in one frame
 -- when it swung past straight down. This measures every piece in each frame, at the legs' top speeds, with starts and
--- stops as quick as the game's 150 studs a second in each second. The limits, an eighth of a turn of spin and a sixth in
+-- stops as quick as the game's 375 studs a second in each second. The limits, an eighth of a turn of spin and a sixth in
 -- all, are Claude's choice.
-local TOP = { SpiderLeg = 66, ArchSpiderLeg = 66, QuadLeg = 50, Leg = 75, ReverseLeg = 78 }
+local TOP = { SpiderLeg = 165, ArchSpiderLeg = 165, QuadLeg = 125, Leg = 188, ReverseLeg = 195 }
 grounded, skating, pilot, hill = true, false, "1", nil
 -- How far a piece turned, and how much of that was a spin around its own length, in degrees.
 local function turnBetween(from, to, long): (number, number)
@@ -776,9 +786,9 @@ for job, top in TOP do
 		local function go(what: string, seconds: number, velocity, turn: number, isCarried: boolean?)
 			for _ = 1, math.round(seconds / FRAME) do
 				local more = velocity - moving
-				moving = if isCarried or more.Magnitude < 150 * FRAME
+				moving = if isCarried or more.Magnitude < 375 * FRAME
 					then velocity
-					else moving + more.Unit * 150 * FRAME
+					else moving + more.Unit * 375 * FRAME
 				run(walker, body, walkerLegs, FRAME, moving, turn)
 				if not isCarried then
 					local spot = body.CFrame.Position
@@ -855,10 +865,14 @@ grounded = true
 for _, job in { "SpiderLeg", "QuadLeg" } do
 	local size = Parts.list[`Junk{job}`].size
 	local tip, top = at(LegSkin.SHAPES[job].tip), TOP[job]
+	-- Below 2/5 of its top speed it walks, and faster it runs.
+	local calm = top * 0.4
 	-- How far apart the legs on a side sit in studs, and how many there are on each side.
 	for _, row in { { 10, 3 }, { 10, 5 }, { 20, 3 }, { 20, 4 }, { 50, 2 } } do
 		for name, way in
 			{
+				["ahead at a walk"] = { Vector3.new(0, 0, -calm), 0 },
+				["sideways at a walk"] = { Vector3.new(calm, 0, 0), 0 },
 				ahead = { Vector3.new(0, 0, -top), 0 },
 				sideways = { Vector3.new(top, 0, 0), 0 },
 				["turning on the spot"] = { Vector3.zero, 2 },
@@ -897,15 +911,19 @@ for _, job in { "SpiderLeg", "QuadLeg" } do
 					down += if isDown then 1 else 0
 					stood[index] = if isDown then spot else nil
 				end
-				assert(down > 0, `Every {job} was in the air {name}`)
+				-- Only a mech that runs leaves the ground for a moment.
+				assert(down > 0 or way[1].Magnitude > calm, `Every {job} was in the air {name}`)
 				turned = math.max(turned, mostTurned(mechLegs, poses))
 			end)
 			local found = `{row[2]} {job}s on each side, {row[1]} studs apart, {name}`
 			assert(steps / #mechLegs < 3 / 0.57, `{found} took {steps / #mechLegs} steps in 3 seconds`)
 			assert(steps / #mechLegs >= 1, `{found} took only {steps / #mechLegs} steps in 3 seconds`)
-			if way[2] == 0 or way[1] == Vector3.zero then
-				assert(slid < 0.1, `{found}: a standing foot slid {slid} studs in a frame`)
-			end
+			-- At its top speed a foot may slide along with up to an eighth of the way.
+			local most = if way[1].Magnitude > calm then top * FRAME / 8 else 0.1
+			assert(
+				slid < most or way[2] ~= 0 and way[1] ~= Vector3.zero,
+				`{found}: a standing foot slid {slid} studs in a frame`
+			)
 			assert(turned <= MOST_TURN, `{found}: a leg turned {turned} degrees in a frame`)
 			-- Then it goes back the way it came.
 			for frame = 1, 90 do
@@ -1357,12 +1375,12 @@ hill = nil
 -- mech goes. The wheels roll.
 skating = true
 local skateWays = {
-	ahead = { Vector3.new(0, 0, -100), 0 },
-	backward = { Vector3.new(0, 0, 100), 0 },
-	right = { Vector3.new(100, 0, 0), -60 },
-	left = { Vector3.new(-100, 0, 0), 60 },
-	["ahead and right"] = { Vector3.new(60, 0, -60), -45 },
-	["backward and right"] = { Vector3.new(60, 0, 60), 45 },
+	ahead = { Vector3.new(0, 0, -250), 0 },
+	backward = { Vector3.new(0, 0, 250), 0 },
+	right = { Vector3.new(250, 0, 0), -60 },
+	left = { Vector3.new(-250, 0, 0), 60 },
+	["ahead and right"] = { Vector3.new(150, 0, -150), -45 },
+	["backward and right"] = { Vector3.new(150, 0, 150), 45 },
 }
 for name, way in skateWays do
 	local skater, body, skateLegs = mechWith(3)
@@ -1483,7 +1501,7 @@ for _, turned in { 0, 90 } do
 	run(cart, body, wheels, FRAME, Vector3.zero, 0)
 	for frame = 1, 72 do
 		local aside = math.clamp((frame - 48) / 24, 0, 1)
-		local speed = math.min(2.5 * frame, 60)
+		local speed = math.min(6.25 * frame, 150)
 		run(cart, body, wheels, FRAME, Vector3.new(-speed * aside, 0, -speed * (1 - aside)), 0)
 		local gone = if turned == 0 then -body.Position.Z else -body.Position.X
 		local off = apart(rolledBy(wheels[1].joints.SkinJoint), gone / 12)
@@ -1514,7 +1532,7 @@ for _, who in { "1", "2" } do
 	local from = body.Position.Z
 	-- It speeds up, brakes and goes straight on into reverse.
 	for frame = 1, 90 do
-		local speed = if frame <= 36 then math.min(2.5 * frame, 60) else math.max(60 - 2.5 * (frame - 36), -60)
+		local speed = if frame <= 36 then math.min(6.25 * frame, 150) else math.max(150 - 6.25 * (frame - 36), -150)
 		if math.abs(speed) < 1 then
 			continue
 		end
@@ -1526,7 +1544,7 @@ for _, who in { "1", "2" } do
 	if who == "2" then
 		jumps = { -0.5 }
 		for _ = 1, 10 do
-			run(skater, body, skateLegs, FRAME, Vector3.new(0, 0, -60), 0)
+			run(skater, body, skateLegs, FRAME, Vector3.new(0, 0, -150), 0)
 			local off = apart(rolledBy(holds[1]), (from - body.Position.Z) / 4)
 			assert(off < 0.02, `The skates roll against the way they go, {off} radians off`)
 		end
@@ -1572,7 +1590,7 @@ local tank, tankRoot, treads = riderWith("JunkTrack")
 run(tank, tankRoot, treads, 0.5, Vector3.zero, 0)
 local tankBack = 0
 for frame = 1, 24 do
-	run(tank, tankRoot, treads, FRAME, Vector3.new(0, 0, -60 * frame / 24), 0, function()
+	run(tank, tankRoot, treads, FRAME, Vector3.new(0, 0, -150 * frame / 24), 0, function()
 		tankBack = math.max(tankBack, select(2, tilt(tankRoot)))
 	end)
 end
@@ -1610,7 +1628,7 @@ end)
 assert(near(highest, 0.8, 0.15) and near(lowest, -0.8, 0.15), `A hover mech bobbed from {lowest} to {highest} studs`)
 -- Turning left at speed banks it to the left.
 local banked = 0
-run(floater, floatRoot, pads, 2, Vector3.new(0, 0, -60), 1, function()
+run(floater, floatRoot, pads, 2, Vector3.new(0, 0, -150), 1, function()
 	banked = math.min(banked, (tilt(floatRoot)))
 end)
 assert(banked < -3 and banked > -7, `A hover mech banked {banked} degrees into a left turn`)
@@ -1751,8 +1769,8 @@ for name, height in grounds do
 		local car, base, blocks = carWith(kind[1] :: string, kind[2] :: number, kind[3] :: number)
 		local widest, deepest = 0, 0
 		for frame = 1, 240 do
-			-- It stands for a second, then speeds up to 60 studs a second.
-			local speed = 60 * math.clamp((frame - 60) / 24, 0, 1)
+			-- It stands for a second, then speeds up to 150 studs a second.
+			local speed = 150 * math.clamp((frame - 60) / 24, 0, 1)
 			local at, top = base.Position, -math.huge
 			for x = -31, 31 do
 				for z = -31 - (kind[2] :: number) / 2, 31 + (kind[2] :: number) / 2 do

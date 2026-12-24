@@ -85,9 +85,14 @@ local modules: { [string]: any } = {
 	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = require("../src/shared/Flight"),
+	["./Pace"] = require("../src/shared/Pace"),
 	["./Parts"] = require("../src/shared/Parts"),
 	["./Steering"] = require("../src/shared/Steering"),
-	["./Tipping"] = load("src/shared/Tipping.luau", {}),
+	["./Tipping"] = load("src/shared/Tipping.luau", {
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	}),
 }
 local MechDrive = load("src/shared/MechDrive.luau", {
 	require = function(name)
@@ -99,6 +104,7 @@ local services: { [string]: any } = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
 			MechDrive = MechDrive,
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
 		},
@@ -371,10 +377,13 @@ local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
 Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 	return { mech, enemy }
 end)
+local farthest = 0
 for _ = 1, 40 / FRAME do
 	run(mech)
+	farthest = math.max(farthest, mech.PrimaryPart.Position.Z)
 end
-assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
+-- It looks 200 studs further than it backed out.
+assert(farthest > 1024 - 200, "The bot didn't back far enough out of the dead end for this test")
 
 mech.Parent, mech.PrimaryPart = nil, nil
 

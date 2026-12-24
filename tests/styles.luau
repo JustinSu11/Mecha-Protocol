@@ -54,7 +54,7 @@ for id, part in Parts.list do
 end
 
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel
-assert(racer.speed == 132 and racer.carry and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6 and racer.health == 248)
+assert(racer.speed == 330 and racer.carry and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6 and racer.health == 248)
 assert(Parts.list.SalvageWheel.climb == 0.8 and plain.climb == 0.4)
 local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
