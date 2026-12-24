@@ -2162,9 +2162,11 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
 | Emote | 25 to 50 | A move for the pilot on foot |
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
-| Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
+| Mech slot | 79 to 99 | One more saved mech on top of the two free ones, starting as a copy of the one they pilot |
 | Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
+- **Every player has two mechs for free.** Justin decided this on 2026-12-24: two free slots, with the others shown as locked on the same screen, saying on hover to buy more from the shop and opening that shop item on a click. New players start with two starter mechs. A save from before gets one more starter mech once, after the mechs it has, so who had bought a slot has three, and the picked mech stays. A player who no longer has a starter part it needs gets it back (Claude's choice).
+- **Locked cards, not on screen yet.** After the mechs there is always at least one card saying "LOCKED", and as many as fill the last row. It says "Buy more slots in the shop" when hovered or selected. Until that screen is designed and built, the last card sells one more slot. The rows and the words "LOCKED" are Claude's choice.
 - **Saved mechs are switched in the Parts window,** on its Mechs tab. It shows every saved mech with a picture, its Power and its main parts, marks the one in the dock, and switches with one press. Its last card sells one more slot, and there is no limit to how many a player has. Switching only works on foot in the hangar. A mech that can't fight can still be picked, to fix it in the builder, and its card says what it lacks. A copied build that waits for the builder stays with the mech it was made for. The place, the screen and these details are Claude's choice ([frames](screens/README.md#shop)).
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
 - It has a page of its own on the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.

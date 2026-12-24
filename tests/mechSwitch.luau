@@ -150,6 +150,13 @@ local bare = MechCards.of({ StarterKit.build[1] }, StarterKit.owned)
 assert(bare.problem, "A mech that can't fight looks fine")
 assert(MechCards.of(StarterKit.build, {}).problem, "A mech with parts they don't have looks fine")
 
+-- Locked cards: always at least one, and enough to fill the last line.
+for _, case in { { 4, 2, 2 }, { 4, 3, 1 }, { 4, 4, 4 }, { 4, 5, 3 }, { 2, 2, 2 }, { 2, 3, 1 }, { 5, 2, 3 } } do
+	local across, mechs, locked = case[1], case[2], case[3]
+	assert(MechCards.locked(across, mechs) == locked, `{mechs} mechs, {across} on a line: not {locked} locked cards`)
+end
+assert(MechCards.LOCKED == "LOCKED" and MechCards.LOCKED_HINT == "Buy more slots in the shop")
+
 -- The frame: on a PC and a phone on its side, three mechs and the card that sells a slot stand in one line, and each
 -- card fits below Roblox's top bar and the heading, down to its button. An upright phone has two on a line.
 for _, screen in { { 1920, 1080 }, { 1280, 720 }, { 844, 390 }, { 705, 338 }, { 685, 338 }, { 390, 844 }, { 359, 718 } } do

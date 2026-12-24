@@ -27,6 +27,10 @@ export type Fit = {
 	card: { w: number, h: number },
 }
 
+-- What a locked card says, and what it says when the player hovers or selects it.
+MechCards.LOCKED = "LOCKED"
+MechCards.LOCKED_HINT = "Buy more slots in the shop"
+
 -- A window lower than this below its heading gets a phone's sizes, and so does a narrow one.
 local SHORT, NARROW = 450, 700
 type Sizes = { line: number, edge: number, gap: number, narrowest: number, widest: number, low: number, tall: number }
@@ -61,6 +65,12 @@ function MechCards.of(build: BuildRules.Build?, owned: { [string]: number }): Ca
 		problem = problem,
 		canDraw = #loose == 0,
 	}
+end
+
+-- How many locked cards go after the mechs when `across` cards fit on a line: at least one, and enough to fill the
+-- last line.
+function MechCards.locked(across: number, mechs: number): number
+	return across - mechs % across
 end
 
 -- `width` and `height` are the room below the window's heading.

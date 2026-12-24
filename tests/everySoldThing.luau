@@ -346,7 +346,7 @@ for _, id in products do
 		check(Overtime.left(save.extras) == 5 * product.count - 1, "A fight doesn't use up one Overtime")
 	elseif kind == "MechSlot" then
 		buy(player, id)
-		check(ask("SelectMech", player, 2) == true and save.selected == 2, "A bought mech slot can't be picked")
+		check(ask("SelectMech", player, 3) == true and save.selected == 3, "A bought mech slot can't be picked")
 	elseif kind == "Crate" then
 		buy(player, id)
 		check(Crates.list[product.id] ~= nil, `There is no crate {product.id}`)
