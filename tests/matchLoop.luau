@@ -40,6 +40,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			FriendBonus = require("../src/shared/FriendBonus"),
@@ -109,6 +110,8 @@ modules.ArenaLaunch = {
 		launches += 1
 	end,
 }
+-- The closing circle has its own test.
+modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 modules.ArenaRotation = {
 	prepareBreak = function()
 		if published then
@@ -171,6 +174,11 @@ modules.Scavenging = {
 }
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
+modules.RandomItemPolicy = {
+	allows = function()
+		return true
+	end,
+}
 modules.ServerBoosts = {
 	apply = function(payout)
 		return payout
@@ -195,6 +203,7 @@ modules.PlayerData = {
 	useOvertime = function()
 		return 0
 	end,
+	recordBests = function() end,
 	recordFeats = function()
 		return {}
 	end,
@@ -212,6 +221,11 @@ modules.PlayerData = {
 	end,
 	finishFight = function()
 		return {}
+	end,
+}
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
 	end,
 }
 modules.Squads = {

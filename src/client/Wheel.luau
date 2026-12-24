@@ -1,6 +1,6 @@
 --!strict
 -- A wheel of two to eight options, for the emotes and for what you can do with a pilot you meet. From the frames in
--- docs/screens/emotes: dark wedges, the picked one orange, and the world visible between them. Point with the mouse, a
+-- docs/screens/emotes: dark wedges, the picked one white, and the world visible between them. Point with the mouse, a
 -- finger or the left stick; click, let go of the finger, press A or press the option's number to take it.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -24,7 +24,7 @@ export type Option = {
 	label: string,
 	-- A name from UiImages. Until that image is uploaded, the wedge shows only its label.
 	icon: string?,
-	-- Main is lit until the player points at something. Leave turns red instead of orange.
+	-- Main is lit until the player points at something. Leave turns red instead of white.
 	look: Look?,
 	-- A few words under the name in the middle of the wheel.
 	note: string?,
@@ -63,7 +63,7 @@ local PHONE_HEIGHT = 500
 -- In pixels: the gap between wedges, the line at the outer edge, and how far the wheel stays from the screen's edge.
 local GAP, EDGE_LINE, SCREEN_GAP = 5, 2, 8
 -- The line with the keys at the bottom.
-local HINT_BOTTOM, HINT_HEIGHT = 24, 26
+local HINT_BOTTOM, HINT_HEIGHT, HINT_KEY = 20, 34, 22
 -- A path can be at most 100 pixels thick, so a wedge is a few arcs, one outside the other, and a straight strip along
 -- each side. The strips are this thick, or this share of the wedge's depth on a big screen.
 local ARC_POINTS, OVERLAP = 5, 6
@@ -71,14 +71,19 @@ local STRIP, STRIP_SHARE = 16, 0.1
 -- How far below the head the middle of a pilot is, and how far away the pilot can be, in studs.
 local CHEST, REACH = 2, 24
 -- The buttons in the corners, in pixels.
-local CORNER_GAP, CORNER_HEIGHT, MORE_WIDTH = 16, 42, 146
+local CORNER_GAP, CORNER_HEIGHT, MORE_WIDTH = 16, 44, 146
 -- How far the stick has to be pushed to point.
 local STICK_PUSH = 0.5
 -- Above the weapon bar and the other things that use the number keys.
 local PRIORITY = Enum.ContextActionPriority.High.Value + 1
 
-export type Wedge =
-	{ paint: (fill: Color3, line: Color3) -> (), label: TextLabel, picture: ImageLabel?, option: Option }
+export type Wedge = {
+	paint: (fill: Color3, line: Color3) -> (),
+	label: TextLabel,
+	picture: ImageLabel?,
+	figure: Frame?,
+	option: Option,
+}
 
 -- How many wheels are open.
 local openCount = 0
@@ -153,7 +158,7 @@ function Wheel.wedge(
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 
 	local textSize = if isPhone then 12 else 15
-	local picture: ImageLabel? = nil
+	local picture: ImageLabel?, figure: Frame? = nil, nil
 	local image = option.icon and UiImages.icon(option.icon)
 	if option.draw then
 		local slot = Instance.new("Frame")
@@ -161,6 +166,7 @@ function Wheel.wedge(
 		slot.Size = UDim2.new(1, 0, 1, -(textSize + 6))
 		slot.Parent = box
 		option.draw(slot)
+		figure = slot
 	elseif image then
 		local made = Instance.new("ImageLabel")
 		made.BackgroundTransparency = 1
@@ -184,6 +190,7 @@ function Wheel.wedge(
 	return {
 		label = label,
 		picture = picture,
+		figure = figure,
 		option = option,
 		paint = function(fill, line)
 			for _, path in fills do
@@ -194,7 +201,7 @@ function Wheel.wedge(
 	}
 end
 
--- Colors a wedge: orange, or red for leaving, while it is lit.
+-- Colors a wedge: white, or red for leaving, while it is lit.
 function Wheel.light(wedge: Wedge, isLit: boolean)
 	local option = wedge.option
 	if not isLit or option.isOff then
@@ -204,11 +211,16 @@ function Wheel.light(wedge: Wedge, isLit: boolean)
 		wedge.paint(Ui.colors.bad, Ui.colors.bad)
 		wedge.label.TextColor3 = Color3.new(1, 1, 1)
 	else
-		wedge.paint(Ui.colors.rust, Ui.colors.rust)
+		wedge.paint(Ui.colors.on, Ui.colors.on)
 		wedge.label.TextColor3 = Ui.colors.ink
 	end
 	if wedge.picture then
 		wedge.picture.ImageColor3 = wedge.label.TextColor3
+	end
+	-- A pale figure would disappear on a white wedge.
+	local view = wedge.figure and wedge.figure:FindFirstChildOfClass("ViewportFrame")
+	if view then
+		view.ImageColor3 = if isLit and not option.isOff then Ui.colors.raised else Color3.new(1, 1, 1)
 	end
 end
 
@@ -262,23 +274,26 @@ function Wheel.create(setup: {
 	ring.AnchorPoint = Vector2.new(0.5, 0.5)
 	ring.Parent = catcher
 	local hints = Instance.new("Frame")
-	hints.BackgroundTransparency = 1
+	hints.BorderSizePixel = 0
+	hints.BackgroundColor3 = Ui.colors.steel
+	hints.BackgroundTransparency = Ui.PANEL_FADE
 	hints.AnchorPoint = Vector2.new(0.5, 1)
 	hints.Position = UDim2.new(0.5, 0, 1, -HINT_BOTTOM)
-	hints.Size = UDim2.new(1, 0, 0, HINT_HEIGHT)
+	hints.Size = UDim2.fromOffset(0, HINT_HEIGHT)
+	hints.AutomaticSize = Enum.AutomaticSize.X
+	Ui.pad(hints, 10, 0)
 	hints.Parent = catcher
 	local row = Ui.list(hints, 8, true)
 	row.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	for index, hint in setup.hints or {} do
-		local key = Ui.key(hints, hint.key, HINT_HEIGHT)
+		local key = Ui.key(hints, hint.key, HINT_KEY)
 		key.LayoutOrder = index * 2 - 1
 		local text = Ui.label(hints, hint.text, 16)
 		text.AutomaticSize = Enum.AutomaticSize.XY
 		text.Size = UDim2.new()
 		text.TextWrapped = false
 		text.LayoutOrder = index * 2
-		Ui.outline(text)
 		KeyNames.follow(key, function()
 			local pad = hint.pad
 			key.Text = if pad and KeyNames.onPad() then KeyNames.pad(pad) else hint.key
@@ -296,7 +311,7 @@ function Wheel.create(setup: {
 		button.AnchorPoint = Vector2.new(1, if isTop then 0 else 1)
 		button.Position = UDim2.new(1, -CORNER_GAP, if isTop then 0 else 1, if isTop then CORNER_GAP else -CORNER_GAP)
 		button.Size = UDim2.fromOffset(width, CORNER_HEIGHT)
-		button.TextSize = 16
+		button.TextSize = Ui.text(16)
 		-- The controller points with the stick instead.
 		button.Selectable = false
 		table.insert(corners, button)
@@ -436,11 +451,13 @@ function Wheel.create(setup: {
 	local function build(options: { Option })
 		ring:ClearAllChildren()
 		wedges, faceName, faceNote = {}, nil, nil
-		local isPhone = TvScale.size(catcher).Y < PHONE_HEIGHT
+		-- The short side, so the wheel fits an upright phone too.
+		local short = math.min(TvScale.size(catcher).X, TvScale.size(catcher).Y)
+		local isPhone = short < PHONE_HEIGHT
 		showHints()
 		-- Everyone else has a key to close it.
 		close.Visible = isPhone and anchor == nil
-		outer, inner = WheelShape.radii(TvScale.size(catcher).Y, isPhone, anchor ~= nil)
+		outer, inner = WheelShape.radii(short, isPhone, anchor ~= nil)
 		ring.Size = UDim2.fromOffset(outer * 2, outer * 2)
 		for index, option in options do
 			table.insert(wedges, Wheel.wedge(ring, outer, inner, index, #options, option, isPhone))

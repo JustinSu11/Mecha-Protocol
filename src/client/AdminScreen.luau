@@ -45,7 +45,7 @@ local RELOAD_EVERY = 2
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local PURPLE = Color3.fromHex("#c18cff")
-local SWITCH_OFF, SWITCH_ON = Color3.fromHex("#3a414d"), Color3.fromHex("#f7941d")
+local SWITCH_OFF = Color3.fromHex("#3a414d")
 -- The colors of the round letters in front of names, picked by the name.
 local FACES = { "#ff8a3d", "#3d7bff", "#33d14a", "#b45cff", "#ff5c8a", "#2ec4d6" }
 local TABS = { "Players", "Match & me", "Bans" }
@@ -139,7 +139,7 @@ end
 local function button(parent: Instance, text: string, look: Ui.Look, width: number, order: number): TextButton
 	local made = Ui.button(parent, text, order)
 	made.Size = UDim2.fromOffset(width, 40)
-	made.TextSize = 17
+	made.TextSize = Ui.text(17)
 	Ui.tint(made, look)
 	return made
 end
@@ -150,7 +150,7 @@ local function input(parent: Instance, hint: string, order: number): TextBox
 	box.BorderSizePixel = 0
 	box.Size = UDim2.new(1, 0, 0, 40)
 	box.FontFace = Ui.fonts.strong
-	box.TextSize = 16
+	box.TextSize = Ui.text(16)
 	box.TextColor3 = Ui.colors.bone
 	box.PlaceholderText = hint
 	box.PlaceholderColor3 = Ui.colors.dim
@@ -203,14 +203,14 @@ local function switch(parent: Instance, text: string, order: number, changed: (o
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0, 0.5)
 	knob.Size = UDim2.fromOffset(20, 20)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
 	knob.BorderSizePixel = 0
 	Ui.corner(knob, 999)
 	knob.Parent = track
 	local isOn = false
 	local function show(on: boolean)
 		isOn = on
-		track.BackgroundColor3 = if on then SWITCH_ON else SWITCH_OFF
+		track.BackgroundColor3 = if on then Ui.colors.on else SWITCH_OFF
+		knob.BackgroundColor3 = if on then Ui.colors.ink else Ui.colors.head
 		TweenService:Create(knob, SLIDE, { Position = UDim2.new(0, if on then 30 else 4, 0.5, 0) }):Play()
 	end
 	show(false)
@@ -256,7 +256,7 @@ local function choice(parent: Instance, names: { string }, picked: number, order
 	end
 	for index, name in names do
 		local made = button(parent, name, "Plain", 62 + 8 * #name, order + index)
-		made.TextSize = 15
+		made.TextSize = Ui.text(15)
 		made.Size = UDim2.fromOffset(made.Size.X.Offset, 34)
 		made.Activated:Connect(function()
 			picked = index
@@ -430,7 +430,7 @@ function AdminScreen.start()
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
 	open.Size = UDim2.fromOffset(96, 44)
-	open.TextSize = 16
+	open.TextSize = Ui.text(16)
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
@@ -515,7 +515,7 @@ function AdminScreen.start()
 		local tab = button(tabRow, name, "Plain", 0, index)
 		table.insert(arranges, function(isNarrow)
 			tab.Size = UDim2.fromOffset(if isNarrow then 24 + 8 * #name else 40 + 11 * #name, 44)
-			tab.TextSize = if isNarrow then 15 else 18
+			tab.TextSize = Ui.text(if isNarrow then 15 else 18)
 		end)
 		tabs[name] = tab
 		local page = Instance.new("Frame")
@@ -639,7 +639,7 @@ function AdminScreen.start()
 		shown.TextWrapped = false
 		shown.TextTruncate = Enum.TextTruncate.AtEnd
 		shown.FontFace = Ui.fonts.strong
-		shown.TextSize = 16
+		shown.TextSize = Ui.text(16)
 		Ui.flat(shown)
 		shown.BackgroundColor3 = Ui.colors.well
 		Ui.pad(shown, 14, 0)
@@ -657,7 +657,7 @@ function AdminScreen.start()
 			for index, option in options do
 				local row = button(list, option.name, "Plain", 0, index)
 				row.Size = UDim2.new(1, -4, 0, 36)
-				row.TextSize = 15
+				row.TextSize = Ui.text(15)
 				row.FontFace = Ui.fonts.strong
 				row.TextXAlignment = Enum.TextXAlignment.Left
 				row.TextWrapped = false
@@ -972,7 +972,7 @@ function AdminScreen.start()
 				Ui.corner(row, 12)
 				Ui.stroke(row)
 				if picked then
-					row.BackgroundColor3 = Ui.colors.rust
+					row.BackgroundColor3 = Ui.colors.on
 				else
 					row.BackgroundColor3 = Ui.colors.plate
 				end
@@ -1315,7 +1315,7 @@ function AdminScreen.start()
 			avoid(control)
 		end
 		local screen = TvScale.size(gui)
-		local corner = EdgeColumn.admin(screen.X, screen.Y)
+		local corner = EdgeColumn.admin(screen.X, screen.Y, HangarMenu.tall())
 		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)

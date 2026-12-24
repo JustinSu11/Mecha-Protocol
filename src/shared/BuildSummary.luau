@@ -47,11 +47,35 @@ function BuildSummary.main(build: BuildRules.Build, kind: Parts.Kind): string?
 	return best
 end
 
+-- Marks a summary as not ready because of parts that nothing joins to the rest, by their IDs. The summary itself is of
+-- the mech without them, so no other check would count them or say which they are.
+function BuildSummary.loose(summary: Summary, ids: { string })
+	if #ids == 0 then
+		return
+	end
+	local name = Parts.list[ids[1]].name
+	local words = if #ids == 1 then `{name} isn't joined` else `{name} and {#ids - 1} more aren't joined`
+	for _, check in summary.checks do
+		if check.name == "Parts" then
+			check.ok, check.text = false, words
+		end
+	end
+	summary.ready = false
+	local them = if #ids == 1 then "it" else "them"
+	table.insert(summary.problems, 1, `{words}. Join {them} again, or saving takes {them} off`)
+end
+
 -- Only call this with a build whose parts are all joined, as every build in the builder does.
-function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): Summary
-	local spots = MechLayout.place(build)
+-- `known` and `worked` are its spots and numbers, when the caller has them already.
+function BuildSummary.of(
+	build: BuildRules.Build,
+	owned: { [string]: number },
+	known: { MechLayout.Spot }?,
+	worked: MechStats.Stats?
+): Summary
+	local spots = known or MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
-	local stats = MechStats.of(build)
+	local stats = worked or MechStats.of(build, nil, spots)
 	local health, firepower, shield = 0, 0, 0
 	local overclocked = Passives.count(build, "Overclock") > 0
 	local kinds: { [string]: number } = {}

@@ -6,9 +6,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
+local TouchSize = require(Shared:WaitForChild("TouchSize"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Ui = {}
@@ -85,7 +88,18 @@ Ui.TABS_HEIGHT = 38
 -- The tag of buttons and marks that the marker of the first fight stays out of.
 Ui.CONTROL = "Control"
 local TAPE_HEIGHT = 4
-local CHIP_HEIGHT, CHIP_GAP = 34, 6
+-- A button's height. On a touch screen it is never less than a thumb can hit.
+function Ui.tall(pixels: number): number
+	return TouchSize.button(pixels, UserInputService.PreferredInput == Enum.PreferredInput.Touch)
+end
+
+-- The TextSize for letters of `design` pixels, as they stand in the design's PC frames. `phone` is for a phone whose
+-- frame has a size of its own.
+function Ui.text(design: number, phone: number?): number
+	return TextPx.size(design, TvScale.isPhone(), phone)
+end
+
+local CHIP_HEIGHT, CHIP_GAP = Ui.tall(34), 6
 -- A shop card: how tall it is, how wide it is at least, the gap between two, and how tall its 3D window is.
 local ITEM_HEIGHT, ITEM_WIDTH, ITEM_GAP, ITEM_VIEW = 184, 140, 8, 100
 local TAG_HEIGHT = 20
@@ -130,7 +144,7 @@ function Ui.label(parent: Instance, text: string, size: number?, font: Font?): T
 	label.BackgroundTransparency = 1
 	label.BorderSizePixel = 0
 	label.FontFace = font or Ui.fonts.body
-	label.TextSize = size or 15
+	label.TextSize = Ui.text(size or 15)
 	label.TextColor3 = Ui.colors.bone
 	label.TextWrapped = true
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -169,7 +183,7 @@ function Ui.button(parent: Instance, text: string, order: number?): TextButton
 	button.Size = UDim2.new(1, 0, 0, 40)
 	button.BorderSizePixel = 0
 	button.FontFace = Ui.fonts.title
-	button.TextSize = 17
+	button.TextSize = Ui.text(17)
 	button.TextWrapped = true
 	button.Text = text
 	button.LayoutOrder = order or 0
@@ -454,7 +468,7 @@ function Ui.tabs(parent: Instance, names: { string }): { [string]: TextButton }
 		local tab = Ui.button(row, string.upper(name))
 		tab.Size = UDim2.new(1 / #names, -2, 1, -6)
 		tab.Position = UDim2.new((index - 1) / #names, 1, 0, 3)
-		tab.TextSize = 15
+		tab.TextSize = Ui.text(15)
 		buttons[name] = tab
 	end
 	return buttons
@@ -485,7 +499,7 @@ function Ui.window(parent: Instance, name: string): Window
 	close.AnchorPoint = Vector2.new(1, 0.5)
 	close.Position = UDim2.new(1, -7, 0.5, 0)
 	close.Size = UDim2.fromOffset(84, 30)
-	close.TextSize = 15
+	close.TextSize = Ui.text(15)
 	local tape = Ui.tape(frame, TAPE_HEIGHT)
 	tape.Position = UDim2.fromOffset(0, HEADER_HEIGHT)
 	local body = Instance.new("Frame")

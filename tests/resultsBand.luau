@@ -1,0 +1,344 @@
+--!strict
+-- What the results band does: FIGHT AGAIN and its states, closing, the scores that stay open, and the table's own
+-- row. The table lists every fighter by score, with the player's own row lit, and someone further down takes the last
+-- row, with their place. The band is see-through, so the player's own name tag is off while it shows, or it stands
+-- right behind the title. The real ResultsBand and HudText run against stand-ins for Roblox.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local HudText = require("../src/shared/HudText")
+local Scoreboard = require("../src/shared/Scoreboard")
+
+local function nothing() end
+local made: { any } = {}
+local function thing(parent: any?): any
+	local listeners: { () -> () } = {}
+	local item: any = { Parent = parent, Visible = true, Text = "" }
+	item.Activated = {
+		Connect = function(_, listener)
+			table.insert(listeners, listener)
+		end,
+	}
+	item.press = function()
+		for _, listener in listeners do
+			listener()
+		end
+	end
+	setmetatable(item, {
+		__index = function(_, name)
+			return if name == "Parent" then nil else nothing
+		end,
+	})
+	table.insert(made, item)
+	return item
+end
+local colors = setmetatable({}, {
+	__index = function()
+		return roblox.Color3.new()
+	end,
+})
+rawset(colors, "bone", roblox.Color3.new(1, 1, 1))
+
+local asked: { boolean } = {}
+local refusal: string? = nil
+local attributes: { [string]: any } = {}
+local player: any = {
+	UserId = 7,
+	GetAttribute = function(_, name)
+		return attributes[name]
+	end,
+	SetAttribute = function(_, name, value)
+		attributes[name] = value
+	end,
+}
+local back: () -> () = nothing
+local stepBack: () -> () = nothing
+local firstSelected: () -> any = function()
+	return nil
+end
+local modules: { [string]: any } = {
+	HudText = HudText,
+	Parts = require("../src/shared/Parts"),
+	Scoreboard = Scoreboard,
+	UiText = require("../src/shared/UiText"),
+	FightQueue = {
+		ask = function(join: boolean): (boolean, string?)
+			table.insert(asked, join)
+			if refusal then
+				return false, refusal
+			end
+			attributes.Queued = if join then true else nil
+			return true, nil
+		end,
+	},
+	LevelBadge = {
+		create = function(parent)
+			return { frame = thing(parent), show = nothing }
+		end,
+	},
+	Pad = {
+		onBack = function(_, run)
+			back = run
+		end,
+		panel = function(_, _, run, first)
+			stepBack, firstSelected = run, first
+		end,
+	},
+	PartPreview = { part = nothing, crate = nothing },
+	TvScale = { limit = nothing },
+	UiImages = { icon = nothing },
+	ShopUi = {
+		colors = colors,
+		fonts = {},
+		pick = function(pc: number)
+			return pc
+		end,
+		label = function(parent, text)
+			local label = thing(parent)
+			label.Text = text
+			return label
+		end,
+		button = function(parent, text)
+			local button = thing(parent)
+			button.Text = text
+			return button
+		end,
+		panel = thing,
+		view = thing,
+		list = thing,
+		corner = nothing,
+		tint = nothing,
+		gradeColor = function()
+			return roblox.Color3.new()
+		end,
+		text = function(size: number)
+			return size
+		end,
+	},
+}
+local shared = {
+	WaitForChild = function(_, name)
+		return name
+	end,
+}
+local services: { [string]: any } = {
+	GuiService = { TouchControlsEnabled = true },
+	Players = { LocalPlayer = player },
+	ReplicatedStorage = {
+		WaitForChild = function()
+			return shared
+		end,
+	},
+}
+local ResultsBand = luau.load(luau.compile(fs.readFile("src/client/ResultsBand.luau")), {
+	environment = {
+		game = {
+			GetService = function(_, name)
+				return services[name]
+			end,
+		},
+		script = { Parent = shared },
+		require = function(name)
+			return modules[name]
+		end,
+		Instance = {
+			new = function()
+				return thing()
+			end,
+		},
+		task = {
+			spawn = function(run)
+				run()
+			end,
+		},
+		Enum = roblox.Enum,
+		Vector2 = roblox.Vector2,
+		UDim2 = roblox.UDim2,
+		UDim = roblox.UDim,
+		Color3 = roblox.Color3,
+	},
+})()
+local band = ResultsBand.create(thing())
+
+local function isShown(item: any): boolean
+	while item do
+		if item.Visible == false then
+			return false
+		end
+		item = item.Parent
+	end
+	return true
+end
+local function find(text: string): any
+	for _, item in made do
+		if
+			type(item.Text) == "string"
+			and string.find(string.upper(item.Text), string.upper(text), 1, true)
+			and isShown(item)
+		then
+			return item
+		end
+	end
+	return nil
+end
+local function press(text: string)
+	assert(find(text), `There is no "{text}" to press`).press()
+end
+
+local state: HudText.State = {
+	phase = "End",
+	timeLeft = 8,
+	players = 4,
+	bots = 12,
+	alive = 0,
+	isReady = false,
+	powerLimit = 0,
+	mates = "",
+	winner = "Ada",
+	practiceShield = 0,
+	earned = { scrap = 1, xp = 1, crates = {}, feats = {}, contracts = {}, matchRewards = {} },
+	bank = 0,
+	xp = 1,
+	news = "",
+}
+local computer, phone = roblox.Vector2.new(1280, 662), roblox.Vector2.new(844, 332)
+local function show(screen: any?)
+	band.show(HudText.results(state), state, screen or computer, false)
+end
+local function nextResults()
+	state.phase = "Fight"
+	show()
+	state.phase, state.timeLeft = "End", 8
+	attributes.Queued = nil
+	show()
+end
+
+show()
+assert(band.frame.Visible and attributes.ResultsUp == true, "No band after a match")
+assert(services.GuiService.TouchControlsEnabled == false, "The jump button lies over the buttons")
+assert(find("Back in the hangar by itself in") and find("<b>8</b>"), "Nothing says when it closes")
+assert(firstSelected() == find("Fight again"), "A controller doesn't start on FIGHT AGAIN")
+
+-- FIGHT AGAIN queues, says so with the clock, and can be cancelled.
+press("Fight again")
+assert(#asked == 1 and asked[1] == true, "FIGHT AGAIN didn't queue")
+assert(find("Queued") and find("0:00") and not find("Fight again"), "It doesn't say queued")
+press("Cancel")
+assert(#asked == 2 and asked[2] == false and find("Fight again") and not find("QUEUED"), "Cancel didn't leave")
+-- A refusal shows its reason.
+refusal = "Your save is still loading"
+press("Fight again")
+assert(find("Your save is still loading") and find("Fight again"), "The reason doesn't show")
+refusal = nil
+
+-- B leaves the scores first, and then closes the band.
+nextResults()
+press("Everyone's scores")
+assert(find("PLAYER") and find("MY REWARDS"), "No scores")
+stepBack()
+assert(band.frame.Visible and not find("PLAYER"), "B doesn't leave the scores")
+stepBack()
+assert(not band.frame.Visible and attributes.ResultsUp == nil, "B doesn't close the results")
+assert(services.GuiService.TouchControlsEnabled == true, "The jump button stays away")
+show()
+assert(not band.frame.Visible, "It comes back after it was closed")
+-- BACK TO HANGAR closes it too, and the next match's results come again.
+nextResults()
+assert(band.frame.Visible, "The next results don't come")
+back()
+assert(not band.frame.Visible, "BACK TO HANGAR doesn't close")
+
+-- Scores that are being read stay open after the server's results end, until the next match starts.
+nextResults()
+press("Everyone's scores")
+state.phase, state.timeLeft = "Break", 20
+show()
+assert(band.frame.Visible and find("PLAYER") and not find("Back in the hangar"), "The scores closed under the reader")
+state.phase = "Launch"
+show()
+assert(not band.frame.Visible, "The scores stay over the launch")
+-- Without them open, it closes with the server's results.
+nextResults()
+state.phase = "Break"
+show()
+assert(not band.frame.Visible, "It stays up after the results")
+
+-- 32 fighters in squads of `size`, and the player at `place`, or not fighting at all. Returns the names in the rows.
+local function rows(screen: any, size: number, place: number?): ({ string }, { string })
+	local board: { Scoreboard.Row } = {}
+	for at = 1, 32 do
+		local isPlayer = at == place
+		table.insert(board, {
+			squad = (at - 1) // size + 1,
+			id = if isPlayer then 7 else 0,
+			score = 1000 - at,
+			dealt = 0,
+			alive = false,
+			name = if isPlayer then "Pat" else `Bot{at}`,
+		})
+	end
+	state.board, state.squad = board, if place then (place - 1) // size + 1 else nil
+	nextResults()
+	band.show(HudText.results(state), state, screen, false)
+	press("Everyone's scores")
+	local names, lit: { string } = {}, {}
+	for _, item in made do
+		local row = item.Parent
+		if row and row.Visible and (string.find(item.Text, "^Bot%d") or string.find(item.Text, "Pat$")) then
+			table.insert(names, item.Text)
+			if row.BackgroundColor3 == colors.bone then
+				table.insert(lit, item.Text)
+			end
+		end
+	end
+	return names, lit
+end
+
+-- A computer's table has room for 8 fighters.
+local eight = "Bot1, Bot2, Bot3, Bot4, Bot5, Bot6, Bot7, "
+for _, size in { 1, 2, 3 } do
+	for _, place in { 9, 32 } do
+		local names, lit = rows(computer, size, place)
+		assert(table.concat(names, ", ") == `{eight}{place}. Pat`, table.concat(names, ", "))
+		assert(table.concat(lit) == `{place}. Pat`)
+	end
+	local names, lit = rows(computer, size, 8)
+	assert(table.concat(names, ", ") == eight .. "Pat" and table.concat(lit) == "Pat", table.concat(names, ", "))
+end
+-- However small the screen, their own row is in it and lit.
+local names, lit = rows(phone, 1, 25)
+assert(names[#names] == "25. Pat" and table.concat(lit) == "25. Pat", table.concat(names, ", "))
+
+-- A pilot with a name tag. The player gets a new body when they wake up, which can be while the results show.
+local function pilot(): (any, any)
+	local tag = {
+		Enabled = true,
+		IsA = function()
+			return true
+		end,
+	}
+	local function holds(name: string, held: any): any
+		return {
+			FindFirstChild = function(_, wanted)
+				return if wanted == name then held else nil
+			end,
+		}
+	end
+	return holds("Head", holds("PilotTag", tag)), tag
+end
+local first, second
+player.Character, first = pilot()
+state.phase = "Fight"
+show()
+assert(first.Enabled, "The player's name is off without results")
+state.phase = "End"
+show()
+assert(not first.Enabled, "The player's name stands behind the results")
+player.Character, second = pilot()
+show()
+assert(not second.Enabled, "The new body's name stands behind the results")
+state.phase = "Fight"
+show()
+assert(second.Enabled, "The player's name stays off after the results")
+
+print("ok: the results queue again, close, keep the scores open and light the player's own row")

@@ -13,6 +13,11 @@ end
 local status, record = SaveRecord.open(nil, "A", 1000)
 assert(status == "ok" and record, "A new player gets a save")
 assert(#BuildRules.problems(record.save.builds[record.save.selected], record.save.owned) == 0)
+-- Two mechs are free.
+assert(#record.save.builds == 2 and record.save.selected == 1, "A new player doesn't start with two mechs")
+for _, build in record.save.builds do
+	assert(#BuildRules.problems(build, record.save.owned) == 0 and #MechLayout.problems(build) == 0)
+end
 record.save.owned.JunkLeg = 50
 assert(StarterKit.owned.JunkLeg == 2, "One player's parts changed the starter kit")
 
@@ -103,6 +108,25 @@ for name, bad in { number = 7, ["a God part"] = "GodRailgun", ["no part"] = "Ban
 	assert(result == "ok" and opened and opened.save.kingpinMark == nil, `A mark that is {name} did harm`)
 	assert(opened.save.kingpinDry == 17)
 end
+-- The part a player works toward is saved too, and is only a wish like the mark: a bad one is dropped.
+assert(hunter.save.goal == nil and hunter.save.goalHad == nil, "A save without a goal got one")
+record.save.goal, record.save.goalHad = "JunkCannon", 1
+local _, saver = SaveRecord.open(stored(record), "A", 1000)
+assert(saver and saver.save.goal == "JunkCannon" and saver.save.goalHad == 1, "The goal got lost")
+for name, bad in { number = 7, ["a God part"] = "GodRailgun", ["no part"] = "Banana" } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.goal = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.goal == nil, `A goal that is {name} did harm`)
+end
+for name, bad in { text = "one", negative = -1 } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.goalHad = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.goal == "JunkCannon", `A count that is {name} did harm`)
+	assert(opened.save.goalHad == opened.save.owned.JunkCannon)
+end
+record.save.goal, record.save.goalHad = nil, nil
 local nineteen = stored(record.save) :: { [string]: unknown }
 nineteen.version, nineteen.kingpinMark = 19, nil
 local nineteenStatus, grown = SaveRecord.open({ save = nineteen }, "A", 1000)
@@ -127,6 +151,17 @@ assert(#seasoned.save.emotes == 0, "Nobody has changed their wheel yet")
 record.save.emotes = { "Wave", "SquadUp" }
 local _, waver = SaveRecord.open(stored(record), "A", 1000)
 assert(waver and table.concat(waver.save.emotes, " ") == "Wave SquadUp", "The order of the emote wheel got lost")
+-- Settings came after version 19 too. A bad one is dropped, and the save still opens.
+assert(next(waver.save.settings) == nil, "Nobody has changed a setting yet")
+record.save.settings = { LookSpeed = 150, FewerFlashes = 1 }
+local _, tuned = SaveRecord.open(stored(record), "A", 1000)
+assert(tuned and tuned.save.settings.LookSpeed == 150 and tuned.save.settings.FewerFlashes == 1, "Settings got lost")
+for name, bad in { text = "loud", number = 7, list = { LookSpeed = 1000 } } :: { [string]: unknown } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.settings = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and next(opened.save.settings) == nil, `Settings that are a {name} did harm`)
+end
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
@@ -142,7 +177,7 @@ assert(upgraded.save.market.day == 0 and next(upgraded.save.market.bought) == ni
 assert(upgraded.save.paidWeek == 0 and #upgraded.save.schemes == 0 and upgraded.save.deaths == 0)
 assert(#upgraded.save.receipts == 0 and upgraded.save.kingpinDry == 0)
 assert(upgraded.save.daily.day == 0 and next(upgraded.save.daily.progress) == nil)
-assert(next(upgraded.save.extras) == nil and upgraded.save.season.number == 0 and next(upgraded.save.gifting) == nil)
+assert(upgraded.save.season.number == 0 and next(upgraded.save.gifting) == nil)
 assert(#upgraded.save.emotes == 0, "An old save starts with the standard wheel")
 assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a first fight")
 
@@ -270,6 +305,43 @@ assert(large).save.builds[1] = huge
 local canOpen, opened = SaveRecord.open(stored(large), "A", 1000)
 assert(canOpen == "ok", "A mech of 33 cubes makes the whole save unreadable")
 assert(opened and #opened.save.builds[1] == #huge, "A mech of 33 cubes loses parts")
+
+-- A save from before the second free mech: it gets a starter mech at the end, once, and the picked mech stays. Who
+-- bought a slot then has three.
+local function before(mechs: number, selected: number): { [string]: unknown }
+	local _, made = SaveRecord.open(nil, "A", 1000)
+	local save = assert(made).save
+	local builds = {}
+	for _ = 1, mechs do
+		-- One part fewer, to tell it from the starter mech.
+		local build = table.clone(StarterKit.build)
+		table.remove(build)
+		table.insert(builds, build)
+	end
+	save.builds, save.selected, save.extras = builds, selected, {}
+	return stored(save) :: { [string]: unknown }
+end
+for had = 1, 3 do
+	local _, first = SaveRecord.open({ save = before(had, had) }, "A", 1000)
+	local save = assert(first).save
+	assert(#save.builds == had + 1, `A player with {had} mechs has {#save.builds}`)
+	assert(save.selected == had, "Another mech got picked")
+	assert(#save.builds[had] == #StarterKit.build - 1, "Their own mech changed")
+	assert(#save.builds[had + 1] == #StarterKit.build, "The new mech isn't the starter mech")
+	-- Opening it again, after switching or deleting one, adds nothing.
+	save.selected = 1
+	local _, again = SaveRecord.open(stored(first), "A", 1000)
+	assert(#assert(again).save.builds == had + 1, "The second mech was given twice")
+	table.remove(save.builds)
+	local _, fewer = SaveRecord.open(stored(first), "A", 1000)
+	assert(#assert(fewer).save.builds == had, "A mech they no longer have came back")
+end
+-- Someone who sold their starter parts can still use the free mech.
+local sold = before(1, 1)
+sold.owned = {}
+local _, poor = SaveRecord.open({ save = sold }, "A", 1000)
+local given = assert(poor).save
+assert(#BuildRules.problems(given.builds[2], given.owned) == 0, "The free mech misses parts")
 
 -- BuildRules.read keeps only the known fields and refuses everything else.
 local read = BuildRules.read({ { id = "JunkCpu", extra = true }, { id = "JunkLeg", parent = 1, snap = 2 } })

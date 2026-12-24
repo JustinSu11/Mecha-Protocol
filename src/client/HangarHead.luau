@@ -1,32 +1,68 @@
 --!strict
--- The top of the screen in the hangar, as in the Hangar frame: an orange plate with what happens next in the middle,
--- and the player's level and Scrap at the right.
+-- The top of the screen in the hangar, as in the frame "Hangar" in docs/screens/ten: a dark plate with what happens next
+-- in the middle, the player's level and Scrap at the right, and below them the part they save for and a tip. The plate
+-- and the level lie in the strip with Roblox's buttons, where there is room for them.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
+local PartGoal = require(Shared:WaitForChild("PartGoal"))
+local PartPrices = require(Shared:WaitForChild("PartPrices"))
+local Parts = require(Shared:WaitForChild("Parts"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
+local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarHead = {}
 
--- The orange plate: its height, its text, the room at each side, and how wide its slanted ends are. A phone's is lower.
+local pick = Ui.pick
+-- The dark plate: its height, its text, the room at each side, and how wide its slanted ends are. A phone's is lower.
 type Fit = { height: number, text: number, room: number, slant: number }
-local BIG: Fit = { height = 44, text = 24, room = 14, slant = 14 }
-local SMALL: Fit = { height = 28, text = 16, room = 8, slant = 9 }
--- The level at the right: how far from the edges, how wide its bar is, how tall the row is, and the gap to the Scrap.
-local EDGE, LEVEL_WIDTH, LEVEL_HEIGHT, GAP, BAR = 10, 170, 32, 14, 4
+local BIG: Fit = { height = 48, text = 24, room = 14, slant = 14 }
+local SMALL: Fit = { height = 28, text = 15, room = 8, slant = 8 }
+-- The level at the right: how far from the edges, how big its border is, how wide the words beside it and how thick the
+-- bar, and the room around them.
+local TOP, SIDE, BADGE = pick(10, 6), pick(16, 8), pick(50, 34)
+local LEVEL_WIDTH, BAR, BAR_GAP = pick(172, 126), pick(6, 5), pick(4, 2)
+local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(10, 6), pick(14, 8)
+local LEVEL_TEXT, XP_TEXT, SCRAP_TEXT = pick(15, 11), pick(13, 11), pick(18, 13)
+local ROW_HEIGHT = BADGE + 2 * LEVEL_ENDS
+-- The part they save for: its card's size, the gap to the level above, the edge in the grade's color, the picture's
+-- column and height, and its letters.
+local GOAL_WIDTH, GOAL_HEIGHT, GOAL_BELOW = pick(326, 258), pick(76, 52), pick(12, 8)
+local GOAL_EDGE, ART_WIDTH, ART_HEIGHT, ART_GAP = 4, pick(74, 50), pick(84, 56), pick(10, 6)
+local GOAL_NAME, GOAL_TEXT = pick(16, 12), pick(13, 11)
+-- From one card at the right to the next.
+local STACK = pick(8, 6)
+-- The tip: its width, the line at its left edge, the room inside, and its letters.
+local TIP_WIDTH, TIP_LINE, TIP_SIDE, TIP_ENDS = pick(280, 210), 4, pick(12, 8), pick(8, 5)
+local TIP_TITLE, TIP_TEXT = pick(16, 12), pick(13, 11)
 
 export type Tag = { frame: Frame, show: (text: string?, isSmall: boolean) -> () }
+export type Goal = {
+	-- Without a part Scrap buys it hides.
+	show: (id: string?, scrap: number) -> (),
+}
 export type Level = {
-	show: (level: number, share: number?, text: string, scrap: string) -> (),
+	-- `text` is the XP toward the next level.
+	show: (level: number, share: number, text: string, scrap: number) -> (),
 	hide: () -> (),
 }
+-- Without a title it hides.
+export type Tip = { frame: Frame, show: (title: string?, text: string) -> () }
 
 -- One slanted end. A frame can't be a triangle, so a hard step in a turned see-through fade cuts it along its diagonal.
 local function slantedEnd(parent: Instance, isRight: boolean): (Frame, UIGradient)
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(if isRight then 0 else 1, 0)
 	frame.Position = UDim2.fromScale(if isRight then 1 else 0, 0)
-	frame.BackgroundColor3 = Ui.colors.rust
+	frame.BackgroundColor3 = Ui.colors.steel
 	frame.BorderSizePixel = 0
 	local cut = Instance.new("UIGradient")
 	cut.Transparency = NumberSequence.new({
@@ -40,18 +76,46 @@ local function slantedEnd(parent: Instance, isRight: boolean): (Frame, UIGradien
 	return frame, cut
 end
 
--- The orange plate with one line, such as "NEXT MATCH IN 0:42".
+-- Where each card at the right ends, in pixels from the top of the screen, and nothing while it hides. `rowWidth` is
+-- how much of the strip the level takes from the right.
+local ends: { [string]: number } = {}
+local rowWidth = 0
+local moved: { () -> () } = {}
+
+local function setEnd(name: string, at: number?)
+	if ends[name] ~= at then
+		ends[name] = at
+		for _, place in moved do
+			place()
+		end
+	end
+end
+
+-- Where a card starts below the ones in `names`.
+local function under(gui: ScreenGui, names: { string }): number
+	local screen = TvScale.size(gui)
+	local top = EdgeColumn.topRight(screen.X, screen.Y)
+	for _, name in names do
+		local at = ends[name]
+		if at then
+			top = math.max(top, at + (if name == "level" then GOAL_BELOW else STACK))
+		end
+	end
+	return top
+end
+
+-- The dark plate with one line, such as "NEXT MATCH IN 0:42".
 function HangarHead.tag(gui: ScreenGui): Tag
 	local frame = Instance.new("Frame")
 	frame.Name = "NextMatch"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.BackgroundColor3 = Ui.colors.rust
+	frame.BackgroundColor3 = Ui.colors.steel
 	frame.BorderSizePixel = 0
 	frame.Visible = false
 	frame.Parent = gui
 	local label = Ui.label(frame, "", BIG.text, Ui.fonts.title)
 	label.Size = UDim2.fromScale(1, 1)
-	label.TextColor3 = Ui.colors.ink
+	label.TextColor3 = Ui.colors.head
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = false
 	local left, leftCut = slantedEnd(frame, false)
@@ -66,18 +130,21 @@ function HangarHead.tag(gui: ScreenGui): Tag
 				return
 			end
 			local fit = if isSmall then SMALL else BIG
-			label.TextSize = fit.text
+			label.TextSize = Ui.text(fit.text, fit.text)
 			label.Text = string.upper(text)
 			-- As wide as the text would be with every digit a 0, so the plate doesn't twitch with every second.
 			local steady = string.gsub(label.Text, "%d", "0")
 			local key = `{steady} {fit.text}`
 			if measured ~= key then
 				measured = key
-				wide = Ui.textWidth(steady, label.FontFace, fit.text) or #steady * fit.text * 0.5
+				wide = Ui.textWidth(steady, label.FontFace, label.TextSize) or TextPx.capitals(steady, fit.text)
 			end
 			frame.Size = UDim2.fromOffset(math.ceil(wide) + 2 * fit.room, fit.height)
 			local whole = frame.Size.X.Offset + 2 * fit.slant
-			frame.Position = UDim2.fromOffset(EdgeColumn.clock(TvScale.size(gui).X, TvScale.size(gui).Y, whole), 0)
+			local before, after = TopStrip.taken(gui)
+			after = math.max(after, rowWidth)
+			frame.Position =
+				UDim2.fromOffset(EdgeColumn.clock(TvScale.size(gui).X, whole, before, after), -TopStrip.height())
 			left.Size, right.Size = UDim2.new(0, fit.slant, 1, 0), UDim2.new(0, fit.slant, 1, 0)
 			-- The plate is wide at the top and narrow at the bottom.
 			local angle = math.deg(math.atan2(fit.slant, fit.height))
@@ -86,51 +153,244 @@ function HangarHead.tag(gui: ScreenGui): Tag
 	}
 end
 
--- The level with its bar, and the Scrap beside it.
-function HangarHead.level(parent: Instance): Level
+-- The level in its border with its bar, and the Scrap beside it, each on a dark plate.
+function HangarHead.level(gui: ScreenGui): Level
 	local row = Instance.new("Frame")
 	row.Name = "LevelAndScrap"
 	row.AnchorPoint = Vector2.new(1, 0)
-	row.Position = UDim2.new(1, -EDGE, 0, EDGE)
-	row.Size = UDim2.fromOffset(0, LEVEL_HEIGHT)
+	row.Size = UDim2.fromOffset(0, ROW_HEIGHT)
 	row.AutomaticSize = Enum.AutomaticSize.X
 	row.BackgroundTransparency = 1
 	row.Visible = false
-	row.Parent = parent
+	row.Parent = gui
 	Ui.list(row, GAP, true)
-	-- The hangar is bright, so the thin letters need a plate.
-	local plate = Ui.panel(row)
-	plate.Size = UDim2.fromOffset(LEVEL_WIDTH + 16, LEVEL_HEIGHT)
-	plate.LayoutOrder = 1
+
+	local panel = Ui.panel(row)
+	panel.Size = UDim2.fromOffset(4 + BADGE + LEVEL_GAP + LEVEL_WIDTH + LEVEL_PAD, ROW_HEIGHT)
+	panel.LayoutOrder = 1
+	local badge = LevelBadge.create(panel, BADGE)
+	badge.frame.Position = UDim2.fromOffset(4, LEVEL_ENDS)
+	local words = Instance.new("Frame")
+	words.BackgroundTransparency = 1
+	words.AnchorPoint = Vector2.new(0, 0.5)
+	words.Position = UDim2.new(0, 4 + BADGE + LEVEL_GAP, 0.5, 0)
+	words.Size = UDim2.fromOffset(LEVEL_WIDTH, Ui.text(LEVEL_TEXT, LEVEL_TEXT) + BAR_GAP + BAR)
+	words.Parent = panel
 	local function text(size: number, font: Font, align: Enum.TextXAlignment): TextLabel
-		local label = Ui.label(plate, "", size, font)
-		label.Position = UDim2.fromOffset(8, 3)
-		label.Size = UDim2.new(1, -16, 0, 18)
+		local label = Ui.label(words, "", size, font)
+		label.TextSize = Ui.text(size, size)
+		label.Size = UDim2.new(1, 0, 1, -BAR - BAR_GAP)
 		label.TextXAlignment = align
+		label.TextYAlignment = Enum.TextYAlignment.Bottom
 		label.TextWrapped = false
 		return label
 	end
-	local level = text(15, Ui.fonts.title, Enum.TextXAlignment.Left)
-	local xp = text(13, Ui.fonts.number, Enum.TextXAlignment.Right)
-	xp.TextColor3 = Ui.colors.dim
-	local bar = Ui.bar(plate, Ui.colors.rust)
-	bar.frame.Position = UDim2.new(0, 8, 1, -BAR - 4)
-	bar.frame.Size = UDim2.new(1, -16, 0, BAR)
-	local held = Ui.scrapPill(row)
-	held.Size = UDim2.fromOffset(0, LEVEL_HEIGHT)
+	local level = text(LEVEL_TEXT, Ui.fonts.title, Enum.TextXAlignment.Left)
+	local xp = text(XP_TEXT, Ui.fonts.number, Enum.TextXAlignment.Right)
+	local bar = Ui.bar(words, Ui.colors.meter)
+	bar.frame.AnchorPoint = Vector2.new(0, 1)
+	bar.frame.Position = UDim2.fromScale(0, 1)
+	bar.frame.Size = UDim2.new(1, 0, 0, BAR)
+	local held, showHeld = Ui.scrapPill(row)
+	held.TextSize = Ui.text(SCRAP_TEXT, SCRAP_TEXT)
+	held.Size = UDim2.fromOffset(0, ROW_HEIGHT)
 	held.LayoutOrder = 2
+
+	-- In the strip where there is room beside the match plate, and below it on an upright screen.
+	local function place()
+		local screen = TvScale.size(gui)
+		local _, right = TopStrip.taken(gui)
+		local isUp = EdgeColumn.hasLevel(screen.X, screen.Y)
+		local top = if isUp then TOP - TopStrip.height() else EdgeColumn.topRight(screen.X, screen.Y)
+		local side = math.max(SIDE, if isUp then right else 0)
+		row.Position = UDim2.new(1, -side, 0, top)
+		rowWidth = if row.Visible and isUp then TvScale.size(row).X + side else 0
+		setEnd("level", if row.Visible then top + ROW_HEIGHT else nil)
+	end
+	TopStrip.follow(row, place)
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	row:GetPropertyChangedSignal("Visible"):Connect(place)
 	return {
-		show = function(at: number, share: number?, words: string, scrap: string)
-			row.Visible = true
+		show = function(at: number, share: number, said: string, scrap: number)
+			badge.show(at)
 			level.Text = `LEVEL {at}`
-			xp.Text = words
-			bar.set(share or 1)
-			held.Text = `SCRAP {scrap}`
+			xp.Text = `{said} XP`
+			bar.set(share)
+			showHeld(scrap)
+			row.Visible = true
 		end,
 		hide = function()
 			row.Visible = false
 		end,
 	}
+end
+
+-- The part they save for, with how far their Scrap is. A press opens that part in the shop.
+function HangarHead.goal(gui: ScreenGui): Goal
+	local card = Instance.new("TextButton")
+	card.Name = "PartGoal"
+	card.AnchorPoint = Vector2.new(1, 0)
+	card.Size = UDim2.fromOffset(GOAL_WIDTH, GOAL_HEIGHT)
+	card.Text = ""
+	card.AutoButtonColor = false
+	card.BackgroundColor3 = Ui.colors.steel
+	card.BackgroundTransparency = Ui.PANEL_FADE
+	card.BorderSizePixel = 0
+	card.Visible = false
+	card:AddTag(Ui.CONTROL)
+	local outline = Ui.stroke(card, Ui.colors.line)
+	card.Parent = gui
+	HoverFlip.watch(card, function(isOn: boolean)
+		outline.Color = if isOn then Ui.colors.head else Ui.colors.line
+		outline.Thickness = if isOn then 2 else 1
+	end)
+	local edge = Instance.new("Frame")
+	edge.Size = UDim2.new(0, GOAL_EDGE, 1, 0)
+	edge.BorderSizePixel = 0
+	edge.Parent = card
+	-- The picture is bigger than its column, because a model has room around it.
+	local view = Ui.view(card)
+	view.AnchorPoint = Vector2.new(0.5, 0.5)
+	view.Position = UDim2.new(0, GOAL_EDGE + ART_WIDTH / 2, 0.5, 0)
+	view.Size = UDim2.fromOffset(ART_WIDTH + 2 * GOAL_EDGE, math.min(ART_HEIGHT, GOAL_HEIGHT))
+	local words = Instance.new("Frame")
+	words.BackgroundTransparency = 1
+	words.AnchorPoint = Vector2.new(0, 0.5)
+	words.Position = UDim2.new(0, GOAL_EDGE + ART_WIDTH + ART_GAP, 0.5, 0)
+	local wide = GOAL_WIDTH - GOAL_EDGE - ART_WIDTH - ART_GAP - LEVEL_PAD
+	words.Size = UDim2.fromOffset(wide, 0)
+	words.AutomaticSize = Enum.AutomaticSize.Y
+	words.Parent = card
+	Ui.list(words, pick(4, 2))
+	local head = Instance.new("Frame")
+	head.BackgroundTransparency = 1
+	head.Size = UDim2.new(1, 0, 0, Ui.text(GOAL_NAME, GOAL_NAME))
+	head.LayoutOrder = 1
+	head.Parent = words
+	local function text(parent: Instance, size: number, font: Font): TextLabel
+		local label = Ui.label(parent, "", size, font)
+		label.TextSize = Ui.text(size, size)
+		label.Size = UDim2.fromScale(1, 1)
+		label.TextWrapped = false
+		return label
+	end
+	local name = text(head, GOAL_NAME, Ui.fonts.title)
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	local count = text(head, GOAL_TEXT, Ui.fonts.number)
+	count.TextXAlignment = Enum.TextXAlignment.Right
+	count.TextColor3 = Ui.colors.dim
+	local bar = Ui.bar(words, Ui.colors.scrap)
+	bar.frame.Size = UDim2.new(1, 0, 0, pick(6, 5))
+	bar.frame.LayoutOrder = 2
+	local say = text(words, GOAL_TEXT, Ui.fonts.body)
+	say.Size = UDim2.new(1, 0, 0, Ui.text(GOAL_TEXT, GOAL_TEXT))
+	say.TextColor3 = Ui.colors.dim
+	say.TextTruncate = Enum.TextTruncate.AtEnd
+	say.LayoutOrder = 3
+
+	local picked = ""
+	card.Activated:Connect(function()
+		HangarMenu.open("Parts", picked)
+	end)
+	Pad.addMenu(card)
+	local function place()
+		local screen = TvScale.size(gui)
+		local top = under(gui, { "level" })
+		local isUp = EdgeColumn.hasLevel(screen.X, screen.Y)
+		local _, right = TopStrip.taken(gui)
+		card.Position = UDim2.new(1, -math.max(SIDE, if isUp and top < 0 then right else 0), 0, top)
+		setEnd("goal", if card.Visible then top + GOAL_HEIGHT else nil)
+	end
+	table.insert(moved, place)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
+	return {
+		show = function(id: string?, scrap: number)
+			local progress = if id then PartGoal.progress(scrap, id) else nil
+			local part = if id then Parts.list[id] else nil
+			local isShown = progress ~= nil and part ~= nil
+			if id and progress and part then
+				picked = id
+				PartPreview.part(view, id)
+				edge.BackgroundColor3 = Ui.gradeColor(part.grade)
+				name.Text = string.upper(part.name)
+				-- A phone only has room for what they have.
+				count.Text = if pick(1, 0) == 1
+					then `{UiText.number(scrap)} / {UiText.number(assert(PartPrices.buy(id)))}`
+					else UiText.number(scrap)
+				bar.set(progress.share)
+				say.Text = PartGoal.words(progress.missing)
+			end
+			if card.Visible ~= isShown then
+				card.Visible = isShown
+				place()
+			end
+		end,
+	}
+end
+
+-- A small card at the right with what to do next, such as "Walk to your dock".
+function HangarHead.tip(gui: ScreenGui): Tip
+	local frame = Ui.panel(gui)
+	frame.Name = "Tip"
+	frame.AnchorPoint = Vector2.new(1, 0)
+	frame.Size = UDim2.fromOffset(TIP_WIDTH, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.Y
+	frame.Visible = false
+	Ui.list(frame, 0)
+	local room = Instance.new("UIPadding")
+	room.PaddingLeft, room.PaddingRight = UDim.new(0, TIP_LINE + TIP_SIDE), UDim.new(0, TIP_SIDE)
+	room.PaddingTop, room.PaddingBottom = UDim.new(0, TIP_ENDS), UDim.new(0, TIP_ENDS)
+	room.Parent = frame
+	-- The line can't be in the card, whose padding and list would move it.
+	local line = Instance.new("Frame")
+	line.AnchorPoint = Vector2.new(1, 0)
+	line.BackgroundColor3 = Ui.colors.line
+	line.BorderSizePixel = 0
+	line.ZIndex = 2
+	line.Visible = false
+	line.Parent = gui
+	local title = Ui.label(frame, "", TIP_TITLE, Ui.fonts.title)
+	title.TextSize = Ui.text(TIP_TITLE, TIP_TITLE)
+	title.LayoutOrder = 1
+	local words = Ui.label(frame, "", TIP_TEXT)
+	words.TextSize = Ui.text(TIP_TEXT, TIP_TEXT)
+	words.TextColor3 = Ui.colors.dim
+	words.LayoutOrder = 2
+	for _, label in { title, words } do
+		label.Size = UDim2.fromScale(1, 0)
+		label.AutomaticSize = Enum.AutomaticSize.Y
+	end
+	local function place()
+		local top = under(gui, { "level", "goal" })
+		frame.Position = UDim2.new(1, -SIDE, 0, top)
+		line.Position = UDim2.new(1, TIP_LINE - SIDE - TIP_WIDTH, 0, top)
+		line.Size = UDim2.fromOffset(TIP_LINE, TvScale.size(frame).Y)
+		setEnd("tip", if frame.Visible then top + math.ceil(TvScale.size(frame).Y) else nil)
+	end
+	table.insert(moved, place)
+	frame:GetPropertyChangedSignal("Visible"):Connect(place)
+	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	place()
+	return {
+		frame = frame,
+		show = function(heading: string?, said: string)
+			frame.Visible, line.Visible = heading ~= nil, heading ~= nil
+			title.Text = string.upper(heading or "")
+			words.Text = said
+		end,
+	}
+end
+
+-- How much of the strip the level and the Scrap take from the right, and nothing where they aren't up there.
+function HangarHead.width(): number
+	return rowWidth
+end
+
+-- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.
+function HangarHead.below(gui: ScreenGui): number
+	return under(gui, { "level", "goal", "tip" })
 end
 
 return HangarHead

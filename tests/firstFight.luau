@@ -21,13 +21,15 @@ local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Repair", "Crate", "Ai
 local inputs: { Steps.Input } = { "Keys", "Touch", "Gamepad" }
 for _, stage in stages do
 	for _, input in inputs do
-		for _, isPiloting in { true, false } do
+		for _, state in { { true, false }, { false, false }, { true, true } } do
+			local isPiloting, isMatchOn = state[1], state[2]
 			local view = {
 				input = input,
 				isPiloting = isPiloting,
 				hasAimed = true,
 				isRepairing = false,
 				hasCrateFailed = true,
+				isMatchOn = isMatchOn,
 				pad = XBOX,
 			}
 			local text = Steps.prompt(stage, view)
@@ -51,6 +53,13 @@ assert(not string.find(Steps.prompt("Crate", view), "Shop"), "They are sent to t
 view.hasCrateFailed = true
 assert(string.find(Steps.prompt("Crate", view), "Shop"), "Nobody tells them where the Rustbox is")
 view.isPiloting = true
+-- A match that runs takes nobody in, so the prompt says when the next one opens and doesn't send them to an airlock.
+assert(string.find(Steps.prompt("Airlock", view), "Walk into an airlock", 1, true))
+view.isMatchOn = true
+local later = Steps.prompt("Airlock", view)
+assert(string.find(later, "after this one", 1, true) and not string.find(later, "Walk into", 1, true), later)
+assert(Steps.isMatchOn("Fight") and Steps.isMatchOn("Launch") and Steps.isMatchOn("End"))
+assert(not Steps.isMatchOn("Break") and not Steps.isMatchOn("Countdown") and not Steps.isMatchOn(nil))
 
 -- A hangar with a yard has no airlocks to walk into.
 view.hasYard = true
@@ -322,7 +331,16 @@ local function play(save: any, isLoading: boolean?): World
 	}
 	local shared = { StarterKit = StarterKit, FirstFight = Steps, Parts = Parts }
 	local services = {
-		ReplicatedStorage = { Shared = shared },
+		ReplicatedStorage = {
+			Shared = shared,
+			FindFirstChild = function()
+				return {
+					GetAttribute = function()
+						return world.phase
+					end,
+				}
+			end,
+		},
 		Players = {
 			PlayerAdded = { Connect = function() end },
 			GetPlayers = function()
@@ -474,6 +492,14 @@ world.save.crates.Rustbox = 2
 assert(world.tick() and world.guide() == "Airlock", "The prompt stays after opening a crate")
 world.docked = false
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 100)
+-- While a match runs, no airlock takes them, so nothing marks one.
+for _, phase in { "Launch", "Fight", "End" } do
+	world.phase = phase
+	assert(world.tick() and world.guide() == "Airlock")
+	assert(world.player:GetAttribute("GuideAt") == nil, `It marks an airlock during {phase}`)
+end
+world.phase = "Break"
+assert(world.tick() and world.player:GetAttribute("GuideAt").X == 100, "No way to an airlock after the match")
 world.other = newThing("8", Vector3.new(110, 0, 500))
 assert(world.tick() and world.player:GetAttribute("GuideAt").X == 900, "It leads to someone else's airlock")
 world.player:SetAttribute("Ready", true)

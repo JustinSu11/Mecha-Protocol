@@ -38,6 +38,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				BestStat = require("../src/shared/BestStat"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				FriendBonus = require("../src/shared/FriendBonus"),
@@ -162,6 +163,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			end
 		end,
 	})
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return player.UserId
@@ -177,6 +183,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 	}
 	modules.ArenaRotation = nothing
+	modules.ArenaStorm = nothing
 	modules.Funnels = nothing
 	modules.MechHealth = nothing
 	modules.MoveGuard = nothing
@@ -188,6 +195,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 		begin = noop,
 		finish = noop,
+	}
+	modules.RandomItemPolicy = {
+		allows = function()
+			return true
+		end,
 	}
 	modules.ServerBoosts = {
 		apply = function(payout)

@@ -57,7 +57,7 @@ Vfx.MOST_PUFFS, Vfx.MOST_LIGHT_PUFFS = 120, 24
 local HOT, FIRE, EMBER = { 255, 236, 200 }, { 255, 140, 50 }, { 255, 90, 30 }
 local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 85 }, { 70, 60, 52 }
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
--- Paler than the bubble, so that a ripple doesn't look like the blue outline of a friend.
+-- Paler than the bubble, so that a ripple doesn't look like the blue mark of a friend.
 local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 

@@ -9,7 +9,7 @@ local RailFx = require("../src/shared/RailFx")
 local Vfx = require("../src/shared/Vfx")
 
 local KINDS = { Ball = true, Puffs = true, Ring = true, Line = true, Light = true }
--- The outlines and landing marks that tell friend from foe. No shape of an effect may look like either.
+-- The colors of the landing marks that tell friend from foe. No shape of an effect may look like either.
 local OUTLINES = { friendly = { 70, 150, 255 }, hostile = { 255, 60, 50 } }
 
 local function ends(layer: Vfx.Layer): number
@@ -216,7 +216,7 @@ for _, radius in { 12, 50, 110 } do
 end
 
 -- Justin ruled out camera shake. No effect here may move the view.
-for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles" } do
+for _, file in { "Bursts", "Hits", "AbilityEffects", "Menders", "Shells", "Missiles", "Turrets", "GradeEffects" } do
 	local source = fs.readFile(`src/client/{file}.luau`)
 	local movesView = string.find(source, "CameraShake", 1, true) or string.find(source, "[Cc]amera%.CFrame%s*[%+%*]?=")
 	assert(not movesView, `{file} moves or shakes the view`)

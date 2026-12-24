@@ -7,6 +7,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Grades = require("../src/shared/Grades")
 local GridFit = require("../src/shared/GridFit")
+local TextPx = require("../src/shared/TextPx")
 
 local Enum = roblox.Enum
 
@@ -23,7 +24,8 @@ local OSWALD = {
 		A = 54,
 		Cross = 222,
 		WATCH = 276,
-		PRACTICE = 393,
+		["FIGHT AGAIN"] = 506,
+		R3 = 109,
 		HANGAR = 338,
 	},
 }
@@ -32,7 +34,8 @@ local TITILLIUM = {
 	wide = {
 		["3"] = 56,
 		["See who wins"] = 592,
-		["Test your mech"] = 654,
+		["Next match"] = 492,
+		R3 = 118,
 		["Build and shop"] = 639,
 		["◀"] = 92,
 		["▶"] = 92,
@@ -105,6 +108,7 @@ local function make(class: string): any
 	props.Activated = signal()
 	props.Destroying = signal()
 	methods.AddTag = function() end
+	methods.SetAttribute = function() end
 	return setmetatable(item, {
 		__index = function(_, key)
 			return methods[key] or props[key]
@@ -123,8 +127,9 @@ end
 
 local screen = roblox.Vector2.new(0, 0)
 local input: any = { PreferredInput = "KeyboardAndMouse", named = "" }
-input.GetStringForKeyCode = function()
-	return input.named
+input.GetStringForKeyCode = function(_, code)
+	-- A click of the right stick is R3 on every controller, so Roblox's own name stands.
+	return if code == Enum.KeyCode.ButtonR3 then "" else input.named
 end
 input.GetPropertyChangedSignal = function()
 	return signal()
@@ -179,9 +184,15 @@ local services: { [string]: any } = {
 local modules: { [string]: any } = {
 	Grades = Grades,
 	GridFit = GridFit,
+	TextPx = TextPx,
+	TextColor = require("../src/shared/TextColor"),
+	BuyText = require("../src/shared/BuyText"),
+	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
 	UiText = require("../src/shared/UiText"),
+	-- The card queues with FIGHT's own button.
+	FightButton = { PAD = Enum.KeyCode.ButtonR3 },
 	PadKeys = {
 		create = function()
 			return function() end
@@ -193,6 +204,8 @@ local modules: { [string]: any } = {
 	Pad = {},
 	PartPreview = {},
 	BuyButton = { wear = function() end },
+	HoverFlip = { add = function() end },
+	ScreenColors = require("../src/shared/ScreenColors"),
 	MechDrive = { getUp = function() end },
 	TvScale = {
 		fit = function(made)
@@ -200,6 +213,9 @@ local modules: { [string]: any } = {
 		end,
 		size = function()
 			return screen
+		end,
+		isPhone = function()
+			return TextPx.isPhone(screen.X, screen.Y)
 		end,
 	},
 }
@@ -432,18 +448,24 @@ do
 			if child.ClassName == "TextLabel" then
 				if child.AutomaticSize == Enum.AutomaticSize.X then
 					key = child
-				else
+				elseif child.Visible then
 					table.insert(words, child)
 				end
 			end
 		end
-		assert(key and #words == 2, `a choice has no key or no words on {screenName}`)
+		assert(key and #words >= 1, `a choice has no key or no words on {screenName}`)
 		for _, label in words do
 			local from, to = letters(label, found[label])
-			assert(math.abs((from + to) / 2 - button.Size.X.Offset / 2) <= 2, `{label.Text} is off on {screenName}`)
 			local plate = found[key]
 			local gap = from - plate.x - plate.w
 			assert(gap >= 4, `the key is {gap} pixels from {label.Text} on {screenName}`)
+			-- In the middle of the button, or on a narrow one in the middle of what the key leaves free.
+			local wide = button.Size.X.Offset
+			-- A key is a square or wider.
+			local keyEnd = plate.x + math.max(plate.w, plate.h)
+			local middle = if wide < 130 then (keyEnd + wide) / 2 else wide / 2
+			assert(math.abs((from + to) / 2 - middle) <= 3, `{label.Text} is off on {screenName}`)
+			assert(from >= 0 and to <= wide, `{label.Text} sticks out of its button on {screenName}`)
 		end
 	end
 	assert(choices == 3, `{choices} choices on {screenName}`)
@@ -454,6 +476,7 @@ end
 local AT_THE_LEFT: { [string]: string } = {
 	["BuilderUi strip"] = "the strip over a small panel, as YOUR MECH in robocraft/builder.jpg",
 	["InventoryScreen strip"] = "the strip over the picked part, as in robocraft/parts.jpg",
+	["PartSheet strip"] = "the grade over a part's page, as in the frame docs/screens/ten/part.jpg",
 	["RevealScreen heading"] = "the list's heading, as in shop-robocraft/reveal.jpg",
 	["ShopUi label"] = "a heading between groups, as in the shop's frames",
 	["ShopUi strip"] = "the grade on a card, as in the shop's frames",

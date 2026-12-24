@@ -9,7 +9,6 @@ local Chassis = require("../src/shared/Chassis")
 local Crates = require("../src/shared/Crates")
 local Fusing = require("../src/shared/Fusing")
 local Grades = require("../src/shared/Grades")
-local Levels = require("../src/shared/Levels")
 local MechLayout = require("../src/shared/MechLayout")
 local OldPlates = require("../src/shared/OldPlates")
 local PartInfo = require("../src/shared/PartInfo")
@@ -107,10 +106,6 @@ for id, crate in Crates.list do
 			end
 		end
 	end
-end
-for level = 2, Levels.HIGHEST do
-	local reward = Levels.reward(level)
-	assert(reward and not BuildRules.FREE[reward.id], `Level {level} gives something free`)
 end
 for _ = 1, 300 do
 	for _, offer in BlackMarket.stock(math.random) do

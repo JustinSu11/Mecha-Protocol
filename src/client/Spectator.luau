@@ -98,9 +98,9 @@ function Spectator.start()
 		label.TextTruncate = Enum.TextTruncate.AtEnd
 		return label
 	end
-	local what = line(13, Ui.fonts.body, 4, 16)
+	local what = line(13, Ui.fonts.body, 0, 20)
 	what.TextColor3 = Ui.colors.dim
-	local name = line(20, Ui.fonts.title, 20, 24)
+	local name = line(20, Ui.fonts.title, 18, 30)
 	-- Takes the headset off.
 	local back = button(gui, "BACK TO HANGAR", 160, function()
 		ask(0)
@@ -152,6 +152,9 @@ function Spectator.start()
 		if isSeated then
 			place()
 		end
+		-- The match results cover the screen, and these would lie over their buttons.
+		local isFree = player:GetAttribute("ResultsUp") ~= true
+		row.Visible, back.Visible = isFree, isFree
 		if not isSeated and os.clock() - leftAt < STAND_WITHIN then
 			standUp(player)
 		end

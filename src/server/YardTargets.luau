@@ -31,6 +31,13 @@ type Spot = {
 	backAt: number,
 }
 
+-- Where the targets stand, on the floor.
+local grounds: { Vector3 } = {}
+
+function YardTargets.grounds(): { Vector3 }
+	return grounds
+end
+
 -- Whether no mech reaches into the box. Other targets don't count, so ones that stand close never wait for each other.
 local function isFree(frame: CFrame, size: Vector3): boolean
 	local mechs = workspace:FindFirstChild("Mechs")
@@ -130,6 +137,7 @@ function YardTargets.start(yard: Model)
 			continue
 		end
 		local turn = #spots % #KINDS + 1
+		table.insert(grounds, ground.Position)
 		table.insert(spots, {
 			name = `YardTarget{#spots + 1}`,
 			ground = ground,

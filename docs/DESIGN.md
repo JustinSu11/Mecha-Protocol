@@ -97,7 +97,7 @@ The lobby is one giant connected mech hangar: a ring of 32 docks around one yard
 
 **The yard takes the place of the practice arenas.** There were 8 small ones around the ring in Solo. That they are gone, also for fights between players, is how Claude understood Justin's "there really is no other place to be until the match starts". Wherever this doc still says practice arena, it means the yard. The code still knows both, because the map in the game changes later than the code.
 
-**Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match. This is for players who lost, skipped the match or joined late.
+**Spectating happens in a seating area in the hangar.** Pilots on foot sit down and put on a headset, and their view switches to a player in the live match: first a squadmate who is still fighting, else a friend on this server, else any pilot (Claude's choice). This is for players who lost, skipped the match or joined late.
 
 - They can switch between the players still fighting and take the headset off at any time.
 - They see the fight from the mech's own view or from a camera following the mech.
@@ -108,8 +108,8 @@ The lobby is one giant connected mech hangar: a ring of 32 docks around one yard
 **Dying isn't dead time.** Justin approved this on 2026-12-22. As soon as the new clone is awake, a small card at the bottom says what the match paid and offers three things, each at once:
 
 - **Watch** puts them in a free spectator seat. They go back to their dock when they take the headset off or the fight ends (Claude's choice).
-- **Practice** plugs them into their mech in the nearest practice arena.
-- **On a controller** the three are left and right on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
+- **Fight again** queues them for the next match, in white as the card's first choice. It took the place of Practice (Claude's choice).
+- **On a controller** they are a click of the right stick, left on the D-pad and B, and the card shows that (Claude's choice). Justin asked on 2026-12-22 to keep console players in mind too.
 - **Hangar** closes the card. The plan called this one Leave, but there is nothing left to leave by then (Claude's choice).
 
 The card only comes once for each destroyed mech, and never covers the middle of the screen. A match reward that came with the pay is on it, instead of on a card of its own.
@@ -137,13 +137,28 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 - **Nobody flies out.** Justin asked twice on 2026-12-24 how flying mechs are kept in. The same see-through forcefield as over the arena closes the yard about 1,600 studs up. Mechs, blinks and shots stop at it, and the server puts a mech back that gets past it (Claude's answer to him, with Claude's numbers).
 - The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
 
+#### Test drive and trying a part
+
+Justin approved both on 2026-12-24: "TEST in the builder: one press and you drive your build in the yard, with targets. BACK TO BUILD returns you to the same spot." and "TRY IT on a part's page puts it on your own mech for a minute in the yard." TRY IT stands beside BUY on a part's page in the Parts tab and the Black Market, dark so that BUY stands out alone, with a line saying it is 60 seconds in the yard on their own mech. It closes the shop when it works and says why when it doesn't. What follows is Claude's choice:
+
+- **TEST** is on the builder's bar beside EXIT and SAVE. T on a keyboard. A controller holds the right stick (R3) down for a moment, because a push of it already centers the view.
+- **The bar in the yard** is at the top middle. On a test drive it says "TESTING MECH 1", "Nobody can hurt you in the yard" and BACK TO BUILD. For a tried part it says "TRYING BALLISTA" with the time left, BACK TO SHOP and a green BUY with the price the shop asks. The clock only informs. While queued it also says that the test drive ends when the match starts. The other lines at the top are hidden meanwhile.
+- **The way back** is T, or D-pad ▲ on a controller. Holding D-pad ▼ buys the tried part. BACK TO SHOP, and the end of the minute, open the shop's page of that part, without an offer.
+- **TEST** saves the build as the builder's save does, then puts the player into their mech and the mech on a free spot near the practice targets, facing them. BACK TO BUILD docks the mech, stands the pilot at their rig and opens the builder with the same build, camera and tool.
+- **A build that isn't fit to leave the dock is refused** with the reason. So is anyone in a match or in their first fight. On a map without a yard it says "Practice opens with the new hangar".
+- **TRY IT** works for parts that the store or a Robux page sells. The part takes the place of one of the same type, size and mount, and every copy of that part on the mech, so a pair of legs stays a pair. With several such parts, the one there is most of goes. A mech with none says "Your mech has nothing this can replace".
+- **The minute starts when the mech stands in the yard.** After it, the mech is back in its dock with the player's own build. Leaving the mech ends it early.
+- **Nothing is owned or saved by trying.** Selling, fusing and saving see only what the player has.
+- **Neither one signs up for a match.** Whoever queues with FIGHT while on one is taken out of it just before the match starts and goes in with their own mech. A mech with a tried part can never go into a match (Claude's choice).
+- **The bracket's Power limit doesn't matter** for a tried part. There is no pressure wording and no timer sound.
+
 ### Match cycle
 
 | Phase  | Length | What happens |
 | ------ | ------ | ------------ |
 | Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
 | Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
-| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends |
+| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends. In the last two minutes [the arena closes in](#the-arena-closes-in) |
 | End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
 The lengths are starting guesses to tune in playtests.
@@ -160,7 +175,12 @@ Justin decided on 2026-12-24: "what if we removed the ready up thing and just ha
 - **The results** close after 10 seconds, or at once when everyone who was in the match and is still on the server has queued again.
 - **A match needs the minimum number of squads** for its level. [Bots](#bots) make up the difference, so this only holds a match back while an admin has set their number.
 
-The server's side is in the code. The button itself isn't designed yet.
+How it shows, after the design's hangar frames. The places and keys are Claude's choice:
+
+- **A white plate at the bottom middle,** with who comes along under it. Once queued it is a dark plate with the time to the match, who is in, and CANCEL. A reason against queueing shows under it.
+- **In a mech** the weapons have the bottom, so a smaller plate sits at the top middle.
+- **Keys:** Enter, or a click of the right stick on a controller. That click queues and leaves again, and doesn't zoom the camera while the button shows.
+- It is only there in a hangar with a yard. It stays away behind windows, during the first fight until its last step, and while the card of a destroyed mech is up.
 
 **Who goes into the match**
 
@@ -170,6 +190,7 @@ Justin's words, 2026-12-24 at 11:30 UTC: "No animation then just take the player
 - **Nothing they build is lost.** Changes are saved as usual. A build that can't be saved as it is, such as one with loose parts or one that isn't ready, is not saved: they fight in the mech they saved last, and the changes wait in the builder for their next visit (until they leave the game).
 - **Whoever isn't in a mech at the launch,** such as a pilot who is dead just then, stays queued for the next match and is told why.
 - A mech that isn't queued stays where it is, and so do pilots on foot.
+- **Queueing during a [test drive or a trial](#test-drive-and-trying-a-part) is allowed.** It ends before they are seated, so that mech never goes into a match (Claude's choice).
 
 **Entering the arena**
 
@@ -180,6 +201,8 @@ Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they j
 3. The server picks a random place in the arena for each squad. Nobody is told where the others are.
 4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
+
+**The loading screen** ([picture](screens/ten/loading.jpg)) shows the arena's name, a picture of it once one is uploaded, one tip, the squad and the other pilots with their level and title, how many bots come, and the three steps of getting there. It fades out when the lifts start, and after 15 seconds at the latest.
 
 The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
@@ -235,53 +258,116 @@ Claude chose these details, so they can change:
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
+#### Players from all servers
+
+Justin decided on 2026-12-24 that a FIGHT button queues players, in place of getting ready, and that every match gets its own server, filled from all hangar servers. **It isn't switched on yet:** the rules and the shared queue are in the code, and nothing uses them.
+
+The rest is Claude's choice:
+
+- Each level and bracket has its own queue. A squad is queued, matched and moved as one.
+- Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise once its oldest squad has waited 20 seconds. Bots fill the empty places.
+- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
+- One hangar server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
+- A squad can leave the queue until it has a match.
+- A match's server must not wait for everyone it was told about, because a squad may never arrive.
+
+### The arena closes in
+
+Justin approved this on 2026-12-24: "In the last two minutes the safe ground shrinks, so the last squads meet". The model is [Fortnite's storm](https://www.hotspawn.com/fortnite/guide/fortnite-storm-mechanics): players first see where it will end, then it moves. The numbers and details here are Claude's choices, to tune in playtests.
+
+- **When:** with 120 seconds left, and only if at least two squads are still alive and at least one player is among them. A match that ends earlier never sees it.
+- **Where:** around the middle of the smallest circle that holds every mech still fighting, moved toward the arena's middle until the final circle fits inside the arena.
+- **How it moves:** it starts 200 studs outside the farthest mech, but never smaller than 700 studs, so nobody is outside at first. It stands still for 15 seconds as a warning, then shrinks at an even speed until 15 seconds are left.
+- **How small:** 700 studs from middle to edge. The edge never moves faster than 80% of the slowest fighter's walking speed, or 20 studs a second if that is more, so the circle stays larger when it has to.
+- **Outside:** a mech loses 2% of its whole health a second, in a bite once a second. Its shield takes it first, then the parts farthest out, one after the other. Nobody gets a kill or damage score for it, and nothing repairs out there. What counts is the middle of the mech over the ground, so flying doesn't help. An admin's god mode still protects.
+- **Bots** that are outside walk back in before they fight on.
+- **The edge in the world:** a pale yellow see-through wall, 600 studs high, that players see and shoot through, with a yellow line with black stripes on the ground. Those in the match and those who watch it see it. The hangar stands inside the arena, so nobody else does.
+- **What a pilot reads** ([picture](screens/ten/closing.jpg), [outside](screens/ten/outside.jpg)): while the circle stands still, "The arena closes in 0:10" and how far the edge is, under the squads' scores. Outside, a red plate says to get back in and how far, with an arrow to the nearest safe ground, and that health drains and nothing repairs. The edges of the screen turn red, steady with fewer flashes on. The repair button says OFF. On a small screen the plate moves aside or down, clear of the weapons and the lines.
+
 ### HUD
 
 Match information is on each player's HUD, not on screens in the world, so it is visible wherever they are.
 
 | When | What the HUD shows |
 | --- | --- |
-| Break | "Starts in 0:12" while anyone is queued, the players and bots, such as "4 players and 12 bots", and whether you are queued |
+| Break | Once you are queued, the [FIGHT plate](#match-cycle) says the time to the match and the pilots and bots. Where it doesn't show, a plate says "Starts in 0:12" while anyone is queued |
 | Launch | Time until the platform reaches the arena |
 | Fight, in the arena | Time left, squads still alive, your squad's score, the Scrap you hold, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
 | Fight, in the hangar or spectating | Time left and squads still alive |
 
+**Who destroyed whom** is a list at the top right, as in the [Fight frames](screens/README.md#the-other-screens-robocraft-look), for everyone who fights in the match or watches it: "Danny destroyed bolt_grinder", or "Kim was destroyed" when nobody did it, such as when a player leaves. The reader and their squad are blue, the others red. It shows at most 4 lines, with the newest at the bottom, and each fades after about 6 seconds. Each line has a dark plate as wide as its words, because red and blue names were hard to read on orange sand (Claude's choice). Long names are shortened to fit. Someone who walks around the hangar doesn't see it, and it goes when the results come up. It makes no sound and counts no kills in a row. The limit of 4, the wording without a destroyer and the shortening are Claude's choices.
+
 The server owns the timers and counts. The HUD only displays them, and it has to stay readable on a phone.
 
-In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
+In the hangar, a dark plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: white for good news, pale yellow for a warning, red for danger, gold for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. Text that floats over the arena is white or yellow with a dark outline, never the blue of the sky or the orange of the ground (Claude's choice, since every sky is bright). The lines above and below the crosshair, such as "CANNON LOST", have a dark plate instead. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
-**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. The table is as long as the screen has room for, 8 rows or 3 on a small one. Someone further down takes its last row, with their place before their name (Claude's choice). It takes the place of the results lines in the plate. A strip under it says CLOSES IN and counts down the 10 seconds until it goes. It doesn't promise a trip to the hangar, because winners are there already and the destroyed wake up on their own time (Claude's choice). During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
+**The end of a match gets its own card,** as in frames 04 and 05, shown here [after a defeat](screens/ten/results.jpg) and [after a victory](screens/ten/results-victory.jpg): a dark band across the arena. It says VICTORY, DEFEAT, or MATCH OVER when nobody won, with the squad's place beside it, such as "Your squad came 5th of 8". The winners are first. Behind them, squads that still stand come before destroyed ones, and then the higher score (Claude's choice). At the left is the [best stat](#hud) in big, with up to three small numbers. At the right are the XP with the level's bar and the next crate, and the Scrap with the bar of the [part they work toward](#a-part-to-work-toward). Crates, awards, contracts, match rewards, a new pilot rank, Overtime and friends are counted in one short line under them. A new level says what it gave under the bar.
+
+- **The buttons:** FIGHT AGAIN queues the player and then says so with a clock and CANCEL, or shows why they can't queue. It is where a controller starts. BACK TO HANGAR closes the band. EVERYONE'S SCORES swaps the right half for the table of every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. Someone further down than the table is long takes its last row, with their place before their name (Claude's choice).
+- **It closes by itself** 10 seconds after the match, and says so. Scores that are open stay until they are closed or the next match starts (Claude's choice).
+- **Nothing to show:** without a best stat, the place is the big thing. Without a part to work toward, the Scrap stands alone. A 0 is never listed (Claude's choice).
+- **Someone who only watched** from a seat gets the winner and the scores, and no buttons. Their own buttons for the seat wait until it closes (Claude's choice).
+- **Honest:** "Your best yet" only shows when it is true, a defeat is never dressed up, there are no near misses and nothing is for sale on it.
+
+During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
+
+**Best stat.** Justin decided on 2026-12-24 that the results highlight each player's best stat, like Call of Duty Warzone, instead of a best moment. The server picks one number for each player when their part in the match ends, and picks again from the final numbers for those who were out early. Everything below is Claude's choice:
+
+- **What can win:** damage dealt, mechs destroyed, parts broken off, the longest hit in studs, health repaired on squadmates, Scrap picked up and time survived. A 0 never wins, and with nothing to show, nothing shows.
+- **How it is picked,** among everyone in the match, bots too: the most in the match first, then a tie for most, then a personal best, then the highest place. Among equals, the number furthest above the match's average wins.
+- **Survival** only counts for someone who is among the three who lived longest, ties included, so it doesn't win every time.
+- **What it says:** the number, such as "2,140 DAMAGE", and one line: "Most in the match", "Tied for most in the match", "Your best yet" or a place such as "2nd of 16".
+- **Personal bests** are kept in the save for every one of these, also the ones that weren't shown.
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
+**The game says when a save is slow or in trouble.** After about 3 seconds of loading, a line under the other lines says "Your mech and parts are still loading." until they are there. After two failed saves in a row, "The game is having trouble saving. It keeps trying." shows until a save works. A player whose save can't be loaded at all is asked to join again, and nothing of theirs is changed. The words, the times and the spot are Claude's choice.
+
 ### Look of the screens
 
-**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark. The design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The shop, the hangar, the parts window, the builder, the fight, the match results and the spectator view follow [their new frames](screens/README.md#the-other-screens-robocraft-look). The remaining windows have the new colors, fonts and pieces in their old layout.
+**Every screen looks like Robocraft's, and sells like the top Roblox games.** Justin asked for this on 2026-12-21, for the shop and every other screen, and approved the look the same day. The game world stays visible behind a screen, and alerts block as little as possible. It replaces the bright blue look. The world, the hangar and the models stay grimdark.
+
+**Dark grey, with one green that only sells.** Justin picked these colors on 2026-12-24, on [pictures of our own screens](screens/README.md#the-colors). From the menus of other games he liked a shop button that stands out from everything else, and menus that stay out of the way. Many bright colors at once were "very distracting". So every color has one job, they all stand in `src/shared/ScreenColors.luau`, and `tests/screenColors.luau` checks that their text can be read. 
+
+**The layout follows those pictures too.** Justin asked on 2026-12-24 for the screens to "look like the artifact you showed with colors and design". He had seen the hangar, the shop's Featured tab, the builder and the fight. Claude carried the same design over to every other window, on phones, tablets and TVs too. [What the game draws now](screens/README.md#the-game-in-this-design) is in docs/screens. Where an older frame shows another layout, these win.
+
+- **Sizes are those of the frames.** They are 1280 by 720 pixels, and a bigger window shows everything bigger, so a screen looks the same on every monitor (Claude's choice). A letter size in the design is the size of the letters. Roblox's TextSize is the height of a line, 1.5 times as much, so every size goes through `src/shared/TextPx.luau`.
+- **Words never float over the world without a plate,** or without a dark outline in a fight, where a plate would hide the arena.
+- **The top strip beside Roblox's own buttons is used:** a window's name, its tabs, the Scrap and the X lie there, and the next match and the level in the hangar.
+- **Prompts such as "E CLIMB IN"** are a dark plate with a white key, in place of Roblox's black one.
+
+**The button you are on flips its colors.** Justin liked that in Metaphor: ReFantazio, and picked it with the colors. A white plate wipes over the button with a slanted edge in 0.13 seconds and its words turn dark. The same happens for a mouse, for the button a controller has selected, and while a finger presses. At the left edge of the hangar the icon and the name also move 6 pixels to the right. A card only flips the plate with its name, so its picture stays. For players who asked their device for less motion it switches at once. The times and distances are Claude's choices.
+
+**A picture that is still loading says so.** Justin saw crates that were black and part cards that were empty for a while, because Roblox downloads a model the first time something shows it. So until then the card keeps its own colors with the word LOADING where the model will be, in the quiet grey of small text. The six crates are fetched a few seconds after joining, never during a fight, and Your Parts and the builder fetch the cards in view before those further down. The word, its look and the times are Claude's choices.
+
+The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), with pictures in [docs/screens](screens/README.md#shop-robocraft-look). The game builds every screen from `src/client/ShopUi.luau`. The [frames of the other screens](screens/README.md#the-other-screens-robocraft-look) still say what is on each one.
 
 | Piece | Look |
 | --- | --- |
-| Windows | Slate blue panels, 88% solid, with thin lighter lines and almost square corners. The name is orange, over a thin orange line |
-| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Without enough Scrap it is grey with a red price. Nothing else is green except bars and texts that mean "good" |
-| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A red star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. The plate is slanted by 7 degrees, and slow sun rays turn behind the picture |
-| The main action that costs nothing | Orange with black text, such as Save, Fuse, Claim and Collect |
-| Leaving, sales and what you can't afford | Red |
-| Picked tabs, chips and rows | Orange |
-| Every other button | Lighter slate with a darker bottom edge |
+| Windows | Dark grey panels, 88% solid, with thin lighter lines and almost square corners. The name is white, over a thin grey line |
+| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are dark, because white on this green is hard to read. Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
+| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A green star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. Since 2026-12-24 the card is a straight one like all the others, without the slant and the sun rays, because the new design has neither (Claude's reading) |
+| The main action that costs nothing | White with dark text, such as Save, Fuse, Claim and Collect |
+| Leaving, danger and what you can't afford | Red. A price you can't pay also gets a lock, and a check in the builder a ✓ or a ✕, for who can't tell the colors apart (Claude's choice) |
+| Picked tabs, chips and rows | White with dark text, or a thick white edge around a card or a row |
+| Headings, timers, counts and bars | White. A warning is pale yellow and always says what is wrong (Claude's choice) |
+| Every other button | Lighter grey with a darker bottom edge |
 | Brightness | Never near-black. Justin found the first version too dark on 2026-12-21. A frame should be at least as bright on average as [Robocraft's Robot Shop](https://steamcommunity.com/app/301520), about 30 of 100, with almost nothing below 12. The numbers are Claude's |
 | Scrap | Gold, wherever a price or a balance shows |
 | Parts | A strip in the grade's color with its name in black, over a picture tinted in that color |
 | Text | Oswald in capitals for headings and buttons, Titillium Web for the rest. Roblox ships both |
-| The buttons at the left edge | See-through tabs with an orange icon and name, like the kinds in Robocraft's inventory. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
-| FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit to the left of the buttons |
-| The top of the hangar | An orange plate in the middle says what happens next, such as the next match. The level and the Scrap sit at the top right, with the Leaderboard button below. On a phone there is no room for them there, so they are lines under the orange plate |
+| The buttons at the left edge | See-through tabs with a white icon and name, like the kinds in Robocraft's inventory. Only the shop is solid green. Leaving the mech is red. On a phone they fold into one hamburger button, which opens them as a grid with icons and names and has a red dot while something in it is new. Justin asked for that on 2026-12-21; the grid is Claude's choice. Leaving the mech stays outside it |
+| FIRE on a phone | A red disc of 84 pixels, nearly twice the other buttons, because a pilot holds it most (Fitts's law). Justin approved it on 2026-12-21. The weapon tiles sit above it at the top right |
+| The top of the hangar | A dark plate in the middle says what happens next, such as the next match. The level in its border, its bar and the Scrap sit at the top right, with the [part to work toward](#a-part-to-work-toward) and a small card for the next step below. On an upright phone they stand under Roblox's own buttons |
 | On a controller | Opening a window selects a button in it. B goes back or closes it, the bumpers change the tab, and the right stick scrolls, also sideways along a row such as the season's levels. On foot, left on the D-pad goes to the buttons at the left edge, and a line above them says so. Hints name the controller's own button. Justin asked for console players on 2026-12-22; these controls are Claude's choice |
 | On a TV | Everything on the screen is drawn bigger, 1.73 times at 1080p, so it shows as much as a small laptop does. Text of 15 pixels then is the 26 that [Microsoft asks for on a console](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/101). Roblox tells a TV apart with [ViewportDisplaySize](https://create.roblox.com/docs/production/publishing/console-guidelines). The scale is Claude's choice |
+| On a phone | A button is at least 44 pixels high and wide, as [Apple asks](https://developer.apple.com/design/human-interface-guidelines/buttons), and letters are at least 11. A PC and a TV keep the sizes of the frames. The numbers are Claude's choice |
 
 - **Every screen is designed first, in Figma or with the Claude design skill, then brought into the game.** Justin asked for this on 2026-12-20. The rule is in [AGENTS.md](../AGENTS.md#screens).
 - **Code for the layout, images for the art.** Justin chose this on 2026-12-20. Code builds the layout, the text and the numbers from one shared set of pieces, `src/client/ShopUi.luau`. The textured plates, frames and icons come out of the design as images. Until an image is uploaded and approved by Roblox, the plain coded plate shows in its place, so nothing waits for an asset.
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
-- Everything has to work on a phone, upright and on its side.
+- Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show, and the Power bar sits above the thumbstick and Jump, which lay over its words.
 
 #### The shop's look
 
@@ -289,19 +375,19 @@ In the hangar, an orange plate at the top says what is happening and the time, w
 
 | Principle | What the shop does |
 | --- | --- |
-| One color draws the eye | The buy button is the only bright green thing on a slate blue screen |
-| Colors carry meaning | Green buys, red means you can't or the clock is running, gold is Scrap. A price you can't afford turns red |
+| One color draws the eye | Buying is the only bright green thing on a dark grey screen |
+| Colors carry meaning | Green sells, red means you can't, gold is Scrap. A price you can't afford turns red and gets a lock |
 | Rarity is visible | Every grade has its own strip and picture color. The color gets stronger with the grade, 7 to 9 also get an edge in it, and 10 to 12 a moving shine |
 | Every card moves | Justin asked on 2026-12-21 for every shop item to move. The light behind the model swells and shrinks, weapons lie on a diagonal and fill the picture, and the top grades shine. On 2026-12-22 he asked for new animations on everything players can buy: see [How the shop moves](screens/README.md#how-the-shop-moves) |
 | Hierarchy | Item, then price, then button, from biggest to smallest |
 | Big buttons in one place (Fitts's law) | Buy is always the large button at the bottom right |
-| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers. The Parts tab has one row of filters above the parts: the grade, then the type. Both start on Any, which lists every part from the lowest grade up |
+| Few choices at a time (Hick's law) | Tabs, and a Featured tab first with at most five offers. The Parts tab has one row of filters above the parts: All, the four types, then the grade. It starts with every part, one of each grade in turn, so the first screen shows what the high grades look like |
 | One thing stands out (isolation effect) | Featured's big offer is filled with its part's grade color. On a phone on its side it is as high as the screen has room for, so Buy shows without scrolling |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
 | Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest, and between parts of the same grade that is the crate's main part (Claude's choice). After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
-Justin approved the filled offer and the filter row on 2026-12-21, and asked for Any. Claude's choices, not Justin's: that Any lists the lowest grade first, the shorter names Body and Move on phones, which offers sit on Featured, and that tags such as "-30%" sit flat in the corner instead of as a diagonal ribbon, because Roblox can't cut a turned label off at the card's edge. A ribbon needs an uploaded image. Bundle discounts show as `[X]%` until Justin sets them.
+Justin approved the filled offer and the filter row on 2026-12-21, and asked for a way to show every part. Claude's choices, not Justin's: that the grades take turns there, and which offers sit on Featured. A tag such as "-30%" is a diagonal ribbon in the corner, as in the design. Bundle discounts show as `[X]%` until Justin sets them.
 
 #### The sounds of the screens
 
@@ -314,7 +400,7 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 | Open | A window, a wheel or the builder opens | A hatch: the bolt slides back, then the plate swings up |
 | Close | It closes | The hatch drops shut, lower and heavier, then the bolt goes home |
 | Success | The server confirmed a purchase, a sale, a fuse, a save, an upload or an invite | Three ratchet teeth, a heavy lock, then two metal rings, the second one higher |
-| Failure | The server refused, or a warning shows | A locked door: the handle rattles twice, the second time lower. Nothing rings |
+| Failure | The server refused, a warning shows, or a click in the builder can't add or remove a part | A locked door: the handle rattles twice, the second time lower. Nothing rings |
 
 - **They are recordings of real metal, locks and switches.** Justin rejected the first set, which was made from pure tones, on 2026-12-22 and asked for references. `sounds/make.py` mixes free (CC0) recordings, listed in [sounds/recordings](../sounds/recordings/README.md). Their shape follows shipped games: a deep thump with a sharp click and two hits about 30 ms apart, as in [Helldivers 2](https://github.com/aido727/HD2-buttons-soundboard-app), a dry 20 ms tick for pointing, as in [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason), and doors and locks that sound like objects, as in [Space Station 14](https://github.com/space-wizards/space-station-14). None of their audio is used. Rising sounds mean opening and success and falling ones mean closing and failure, from [Audiokinetic's guide to interface sound](https://www.audiokinetic.com/en/approaching-ui-audio-ui-design-perspective-2).
 - **One at a time.** Everything that asks in the same frame becomes one sound, and the most important one wins: `src/shared/UiSound.luau`. A hover never cuts another sound off.
@@ -446,7 +532,8 @@ Justin chose four changes on 2026-12-23, after a [comparison with the most playe
 - **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none. **They can always finish it:** if the target shoots off their last weapon or their last movement part before it explodes, their whole mech is repaired at once, for free (Claude's choice).
 - **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD says to press FIGHT,** which ends the first fight's prompts once they are queued (Claude's choice).
-- In a map with airlocks, the prompt goes away while the player is ready in one, also when they walked past the first fight, so it never leads them out again (Claude's choice).
+- In a map with airlocks, the HUD points to an airlock. While a match runs, no airlock takes anyone, so the prompt says that the next match opens after this one and nothing is marked (Claude's choice).
+- There too, the prompt goes away while the player is ready in one, also when they walked past the first fight, so it never leads them out again (Claude's choice).
 - A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22. Someone who skips after the target is beaten has earned it, and gets it at once, with the [first step](#first-steps) for beating the target (Claude's reading).
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
 
@@ -514,7 +601,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 The first fight is in the code too. Claude chose these details:
 
 - The target is a painted copy of the starter mech. Each new player gets their own, up to several in one practice arena. Only that player can damage it, and it damages only them. Shots from others stop on it, and missiles and arms don't pick it.
-- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt, and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
+- A yellow marker leads along the ring and around each corner into the practice arena, then to the target. It sits at the edge of the screen on the side to turn to, and never covers the prompt. Prompts are shorter on phones. The time to the next match stays above the prompt. While nothing counts down, that line says "Next match waits for you" (Claude's choice), and the results card of a match shows as always, because players may ignore the prompts and go fight. The rest of the match text and the alerts stay away meanwhile.
 - Someone who is destroyed wakes up back in their mech and goes on. Someone who leaves their mech is told how to get back in, with the marker on their rig. They stay out until they get in by themselves.
 - If the target never hit the player, there is nothing to repair and that step is left out. Driving out of the practice arena repairs the mech as always and also ends the step.
 - A real match ends the first fight, and its prompts don't come back. Justin approved this on 2026-12-22.
@@ -558,7 +645,8 @@ Mechs tower over pilots the way giant robots do in Power Rangers. A pilot standi
 - **The piloting rig is on the ground floor of the dock,** and so are the builder controls. Players never need stairs, lifts or catwalks to pilot or build.
 - **What a pilot uses fits a pilot, not a mech.** Justin said on 2026-12-24 that the pilot rig and the build desk had the wrong scale: they were drawn for someone about 10 studs tall. For a 5-stud pilot, the rig is 8 studs high with about 7 between its arms, and the desk is 11 wide with its worktop at 3 (Claude's numbers). [station.luau](../models/map/station.luau) gives the rig and desk of a dock that size.
 - **Every dock has a lift to the head of the mech.** Justin asked for it on 2026-12-24, like the one in MechWarrior 5, in place of the catwalks that every dock has had. It is optional, for getting a close look at the upper parts and showing off the size. It comes with [the bay for mechs of 33 cubes](maps/giant-bay.md), and until then the docks keep their walkways.
-- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map.
+- **Getting around on foot:** pilots need trams or quick travel between docks, the spectator area, the practice arenas and the elevator. The wider ring makes a full lap on foot impractical. For now, a Travel menu takes players on foot to their own dock or any stop placed in the map. It also lists the friends and squadmates on the server and takes them to that person's dock, a few steps in front of the rig: friends first, at most the 6 nearest to the player's own dock (the order, the number and the spot are Claude's choice).
+- **Friends dock together:** a player who joins while a friend is on the server gets the free dock nearest to that friend's, and without a friend the one nearest to a squadmate's. While Roblox hasn't answered about friendships yet, what it already said counts, so no dock waits for it. Bots' docks are only taken when no other is free, as before (Claude's choice).
 - **It has to feel heavy.** Slow, weighty steps, dust and deep sound sell the size more than extra height does. Steps never shake the camera.
 - **Numbers to redo:** mech speeds, weapon ranges and the collision damage numbers were written before the size was set. Milestone 1 retunes them at full scale.
 
@@ -682,7 +770,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 
 **The stage.** Opening the builder at the dock moves the camera to a build bay: the mech stands on a floor with a 10-stud grid, one line for each cell, and the camera flies around it freely. The mech in the dock is rebuilt when the player saves.
 
-**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the bar at the top, the mech's numbers, the list of keys and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones open with the parts put away too, but keep the drag and tap controls below, since Robocraft had no phone version. The size of the crosshair and the turn speed are Claude's choices.
+**On a computer it builds like Robocraft's garage.** Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. In Robocraft the camera is the builder's own eyes: W A S D fly, Space goes up, Shift goes down, the part goes where the crosshair points, Q opens the inventory, the scroll wheel turns a block, F or the middle button picks up the block under the crosshair, and the paint tool colors the whole robot with the other mouse button ([Quick start](https://robocraft.fandom.com/wiki/Quick_start) and [Controls](https://robocraft.fandom.com/wiki/Controls), Robocraft wiki). So the builder opens with every panel put away: the mouse turns the camera, a crosshair sits in the middle of the screen, and only the bar at the top, the mech's numbers, the list of keys and the quick slots stay. Q brings out the parts, the tools and the mech's numbers, and frees the mouse to use them. Q again puts them away. Phones and tablets open with the parts put away too, but keep the drag and tap controls below, since Robocraft had no phone version. They have buttons for removing, turning and the rest in place of the list of keys. The size of the crosshair and the turn speed are Claude's choices.
 
 **Placing parts**
 
@@ -704,6 +792,7 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
 - **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the middle with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
 - **One part to a cell.** The builder refuses a part that needs a cell another part fills.
+- **A refused click says why and sounds.** The line at the bottom says in red why the part can't go there, and a click or tap there plays the Failure sound. Holding the button or sweeping doesn't repeat it. The words and the sound are Claude's choice.
 - **Removing many.** On a computer, holding the right button takes off one part after another under the crosshair, as Robocraft did ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/35220315971101065/)). A short click takes off one. The pace, eight parts a second after a third of a second, is Claude's choice.
 - **Removing a part leaves what it held in place.** A part that nothing joins to the rest of the mech any more turns red and stays, so a player can swap a cube in the middle without losing what is behind it. It joins again once parts lead back to the rest. The numbers on the screen leave loose parts out, the mech isn't ready while it has any, and saving takes them off after a question. Robocraft worked the same way: unconnected cubes stayed in the garage and came off after a warning on the way to a fight ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/43099721556034236)). Justin asked on 2026-12-21 for build mode to work exactly like Robocraft's. The red color is Claude's choice.
 - Undo and redo cover every change: adding, removing, painting and copying a build from the archive. The last 100 changes are kept until the builder closes.
@@ -1031,18 +1120,18 @@ Justin chose the full Robocraft-style roster on 2026-12-19, over a smaller set o
 
 **Ability parts**
 
-Two utility parts do something when the pilot presses the ability key, Q on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
+Two utility parts do something when the pilot presses the ability key, E on a keyboard, the left bumper on a gamepad and a button of its own on a phone. The [shield](#combat-and-damage) the game already has needs no key.
 
 - **One ability part per mech.** Justin decided this on 2026-12-19. A build with two of them isn't valid, whether they are the same kind or not, so a pilot picks between getting away and switching others off. The builder says so in its Parts check.
 - **A blink jumps the mech 150 studs the way it faces,** and works again after 12 seconds. It stops 2 studs short of anything in the way of the upper 70% of the mech, so it passes over low scrap and never through a wall or the dome. Up a hill of up to 45 degrees it follows the slope, for the same 150 studs. Anything steeper counts as a wall. Following the slope and the 45 degrees are Claude's choice. In a practice arena it stops at the edge.
 - **An EMP switches off the weapons of every enemy mech within 200 studs for 3 seconds,** and works again after 25. Jammed mechs can still move, repair and use their own ability. It does nothing to squadmates. The distance is from middle to middle, plus what either mech sticks out past one of 120 studs, or two of the biggest could never reach each other. Scrap is picked up from farther away the same way (both Claude's choice).
 - **A higher grade reaches further.** How often an ability works and how long an EMP lasts only change with the style.
 - **Like weapons, abilities only work in the arena and the practice arenas.** A part that broke off doesn't work until it is repaired.
-- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
+- Every number here, the key, and what a blink passes over are Claude's choices, to tune in playtests. The key was Q until 2026-12-24, when Q became the one that [spots enemies](#friendly-and-hostile-mechs), as in Robocraft. The HUD says "Blink ready" or "Blink in 7 s", and a pilot hit by an EMP reads "Weapons jammed, 3 s" under the crosshair (Claude's choices too). What both look like when they go off is under [What a fight shows](#what-a-fight-shows).
 
 - **A scattergun counts every pellet as its own hit.** Each one takes its own path inside the cone and damages the part it reaches. Up close all eight land on one mech for 80 damage a second, a third more than a machine gun. Past 500 studs it does nothing.
 - **A burst damages every part of other mechs inside it.** A part where the shot lands takes the full damage, and one at the edge of the burst a quarter. It never hurts the mech that fired it, or its squadmates. Walls don't stop a burst.
-- **A mortar shell ignores what is between the gun and the aimed spot.** It comes down from 170 studs above that spot, after its delay, and bursts on the first thing under it: a roof, a flying mech or the ground. Even the slowest mech walks out of the burst in that time if its pilot sees it coming. Everyone sees the shell fly in an arc, and two rings on the ground where it will land. The outer ring is as wide as the burst, and the inner one closes in until the shell lands. Like the outlines of mechs, the rings are blue for your own and your squad's shells and red for everyone else's. Red ones also have arrows that point in, and blue ones two ticks on each side (the art director's choice). Two shells share rings only if both would look the same.
+- **A mortar shell ignores what is between the gun and the aimed spot.** It comes down from 170 studs above that spot, after its delay, and bursts on the first thing under it: a roof, a flying mech or the ground. Even the slowest mech walks out of the burst in that time if its pilot sees it coming. Everyone sees the shell fly in an arc, and two rings on the ground where it will land. The outer ring is as wide as the burst, and the inner one closes in until the shell lands. The rings are blue for your own and your squad's shells and red for everyone else's. Red ones also have arrows that point in, and blue ones two ticks on each side (the art director's choice). Two shells share rings only if both would look the same.
 - **A flak shell bursts when it comes within 60 studs of an enemy mech that is off the ground,** so a near miss still hits, and the burst damages every part inside it. A mech is off the ground when its lowest point is more than 25 studs above whatever is under it. That covers flying and a jump on reverse-joint legs, and leaves out a hop on a Spring. A shell that hits anything without bursting deals 30% of its damage, which makes flak the weakest gun against a mech on the ground. This is the one weapon whose damage depends on what the target is doing. The game needs it because nothing else answers flying. **Flak that keeps landing hits harder,** as Robocraft's did ([Weapons, Robocraft wiki](https://robocraft.fandom.com/wiki/Weapons)): each burst that damages a mech within 1.5 seconds of the last one on that mech adds 15% to the next one on it, up to 60% more. Each target has its own count, so spreading flak over several flyers doesn't build it up. A longer pause starts again from the usual damage. The numbers are Claude's choice, to tune in playtests.
 - **A shot from a missile or a seeker turns onto a mech.** If the aim isn't on a mech already, the shot goes to the enemy mech nearest to the crosshair, as long as it is within a few degrees of it, in reach and in plain sight. A missile turns up to 12 degrees and a seeker 8. Cover between the gun and the mech breaks it, and so does another mech in the way. A shot that is already on a mech goes for the part the player aimed at. Otherwise it goes for the middle of the mech, or for the part next to it if there is a gap, such as between two legs (Claude's choice). A cloaked mech isn't given away: no shot turns onto it, and a missile aimed straight at it flies there without chasing it (Claude's choice).
 - **A missile has to lock first.** The trigger stays held for 1.5 seconds before each shot, and everyone sees the launcher charge, like a charging cannon. The lock doesn't need a target yet: what counts is where the crosshair is when the missile leaves. Then it flies at 700 studs a second and chases the mech it locked, turning up to 120 degrees a second. It damages the first thing in its way, so a pilot shakes it off behind cover, with a blink at the last moment, or by running when it is almost out of reach. It flies as far as its range and then goes out. Without a mech to chase, it flies straight. The speed, the turn and that nothing can shoot it down are Claude's choices.
@@ -1066,11 +1155,12 @@ Two utility parts do something when the pilot presses the ability key, Q on a ke
 Only one kind of weapon fires at a time, as in Robocraft. Justin chose this on 2026-12-21, over every gun firing together. A mech with machine guns, cannons and flak fires only its machine guns until its pilot picks another kind. The rest is Claude's choice, to tune in playtests:
 
 - **Kinds come in build order.** The first kind built is 1, the next 2, and so on, so the keys stay the same from fight to fight. A fresh mech fires its first kind. Losing guns doesn't move a kind: a kind with no gun left drops off the HUD and the others keep their order and their numbers, so a repair brings it back to its old place.
-- **Picking:** keys 1 to 9 on a keyboard and 0 for the tenth kind, left and right on a gamepad's D-pad, or a tap on a tile on a phone. An eleventh or twelfth kind has no key: on a keyboard, hold Left Alt to free the mouse and click its tile (0 and no further keys are Claude's choice). The mouse wheel stays on zoom, and the bumpers are taken by the ability and boost. There is no delay for switching.
-- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top on a phone held sideways, to the left of the fire button. It also goes to the top on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind is gold and raised, the others dark. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
+- **Picking:** keys 1 to 9 on a keyboard and 0 for the tenth kind, left and right on a gamepad's D-pad, or a tap on a tile on a phone. An eleventh or twelfth kind has no key: on a keyboard, hold Left Alt to free the mouse and click its tile (0 and no further keys are Claude's choice). The mouse wheel stays on zoom, and the bumpers are taken by the ability and spotting. There is no delay for switching.
+- **The HUD** shows a tile for each kind, with its name, how many the mech carries and its key: a row at the bottom middle on a PC, and at the top right on a phone held sideways, beside the scores and above the fire button. A phone without room for that has it below the scores. On the smallest ones it goes right of the crosshair, or else left of it below the match lines. Only six kinds or more reach across the middle there (Claude's choice). It also goes to the top right on a tablet, and in a PC window with no room between the Power at the left and the round dials at the right (Claude's choice). The picked kind has a thick white ring, the others a thin gray one. It only shows with two kinds or more. When they don't all fit, they move closer together, shrink if they have to, and only the picked kind shows its name (Claude's choice). See the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - **A mech that loses every gun of its picked kind** fires its first kind left. Once it fires that one, it stays on it, also when a repair brings the old kind back.
 - **Fists, blades and repair beams:** fists and repair beams are kinds like any gun. Blades and rams always work, since they hit by touch.
 - The crosshair and the energy arcs only count the picked kind.
+- **A gun that breaks off is named** (Claude's choice): a line over the crosshair says "CANNON LOST", or how many guns when several go at once. After the last one it says what is left to do: ram, and stand still to repair, find Scrap first, or leave a practice arena. The crosshair then stays as the red cross, without the energy arcs, so the pilot still sees where they look.
 - **Bots switch too** (Claude's choice). A bot punches when an arm can reach its enemy. Otherwise it takes turns, 5 seconds each, with the guns that reach: flak against a mech in the air, a mortar against one that stands still, and either of those on other mechs only when nothing else reaches. It holds its fire when nothing reaches.
 
 **Weapon energy**
@@ -1115,7 +1205,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 
 Justin asked on 2026-12-20 to start making the effects: "lets start making vfx". These are the ones every part gets, whatever its grade. The code builds them from Roblox's own particle pictures, so nothing has to be uploaded. Each one is built from the [eight layers](../AGENTS.md#models), and `tests/vfx.luau` fails if one has a layer missing without a reason, pops off instead of fading, or throws more particles than a phone can take. How each one looks is Claude's choice, for Danny's agent to judge and change. The recipes are in `src/shared/Vfx.luau`.
 
-- **Three colors, so a pilot knows what happened without reading.** Everything that burns is white-hot metal, dirty orange fire, soot and rust-brown smoke. Abilities are a violet arc, which no outline, landing mark or weapon uses. Repairs are green.
+- **Three colors, so a pilot knows what happened without reading.** Everything that burns is white-hot metal, dirty orange fire, soot and rust-brown smoke. Abilities are a violet arc, which no landing mark or weapon uses. Repairs are green.
 - **A small shot** (machine gun, pellet, seeker, drone) throws sparks off the surface and a puff of soot. **A heavy shot** (cannon, railgun, missile, a fist that lands) is a white flash, fire, a ring over the surface, glowing fragments that fall, and smoke that hangs for two seconds. A railgun's is half again as big as a cannon's.
 - **A shell that bursts** (splash launcher, mortar) is a fireball with a dust ring on the ground. The ring ends exactly where the damage does, so a pilot learns how far a burst reaches. **Flak in the air** leaves a black cloud that hangs for four seconds. Flak that found nobody in the air shows nothing.
 - **Every gun flashes at its barrel,** more for a slow, hard gun than for a fast one. A plain mortar shell or missile trails a streak and dark smoke.
@@ -1157,6 +1247,7 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **A harder hit is louder.** On one mech, hits closer together than 0.08 seconds are heard as one, unless the next one is harder. So four machine guns don't become one long rattle.
 - **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
 - **Few at once.** Each sound has its own limit, and of thrusters, wheels and beams only the closest few play.
+- **A finished contract or achievement rings the reward sound,** once for several at the same time. While a crate opens it waits (Claude's choice).
 - **Sets of grades 10 to 12 have a voice.** Each of the 15 sets has one sound for firing and one for hitting, on top of the normal one. Both together are no louder than the normal one alone, so a strong part doesn't drown the others out, and a fast gun has its voice only twice a second. The Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield have a sound of their own.
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
 - **Where they come from:** the cannon's six recordings are free ones in the Creator Store, which the game plays together. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
@@ -1171,6 +1262,7 @@ Scrap lies around the arena for players to loot. During a match, they choose bet
 - **Repairing:** a player can spend looted Scrap to restore damaged parts. Bringing back a part that broke off costs more, and raises the mech's remaining Power again. A mech that has exploded can't be repaired.
 - **One key repairs.** Pressing the repair key starts repairing, and pressing it again stops. Touch and controller players get a button for it.
 - **Repair time matches the damage.** The more HP there is to restore, the longer it takes. A scratch is quick and a wrecked mech is slow.
+- **A pilot reads why nothing happens** (Claude's choice). In a match, without Scrap, the repair dial is grey and says NO SCRAP. While repairing, a line under the crosshair says to stay still. When a repair stops by itself, the line says why for a moment: moving, hit, out of Scrap or fully repaired.
 - **Finished repairs are kept.** HP comes back bit by bit, and Scrap is spent at the same pace. If a repair is interrupted, everything restored so far stays, and the next repair carries on from there. That includes progress on a part that broke off, which reattaches once its repair is done.
 - **Taking it home:** Scrap a player still holds when the match ends is added to their normal match rewards.
 - **Only looted Scrap pays for repairs.** Scrap saved from earlier matches can't be used in a fight, and Scrap boosters raise only the normal match reward, not what a player loots. Otherwise rich or paying players could buy a win, which breaks pillar 3.
@@ -1187,7 +1279,7 @@ A repair restores 40 HP a second and costs 40 Scrap for every 100 HP, or 80 for 
 
 Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate and a very long road through fusing. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
 
-**Testers in Studio have everything.** Justin asked on 2026-12-21 that testers can try every part and screen. Every player in a Studio playtest gets a save with 40 of every part, 50 of every crate, every palette and finish, the last account level, every achievement and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written, so nothing reaches a live server. To play with a normal save, such as for the first fight or a test of real saving, set the Workspace attribute `TesterKit` to false. That goes for Justin's and Danny's accounts too: the live grant below never runs in Studio. The amounts are Claude's choice.
+**Testers in Studio have everything.** Justin asked on 2026-12-21 that testers can try every part and screen. Every player in a Studio playtest gets a save with 40 of every part, 50 of every crate, every palette and finish, account level 120, the level of the last title and border, every achievement and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written, so nothing reaches a live server. To play with a normal save, such as for the first fight or a test of real saving, set the Workspace attribute `TesterKit` to false. That goes for Justin's and Danny's accounts too: the live grant below never runs in Studio. The amounts are Claude's choice.
 
 Justin asked on 2026-12-21 to test the published game too, while it is private. The accounts in `src/server/Admins.luau` (Justin's Conbano01 and Danny's GummyChamp7) get the same kit in their real save each time they join: it tops up what they used and never takes away what they have more of.
 
@@ -1202,7 +1294,7 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Source         | What it gives                                                                                   | Costs             |
 | -------------- | ----------------------------------------------------------------------------------------------- | ----------------- |
 | Starter kit    | 2 legs, 1 cannon. Body blocks are free                                                      | Nothing           |
-| Account levels | A fixed part at each level, shown ahead of time                                                 | XP from matches   |
+| Account levels | A crate at every level, without end. See [Levels](#levels)                                     | XP from matches   |
 | Match rewards  | Scrap every match, plus the Scrap you looted and still hold at the end, plus a chance at a part | Nothing           |
 | Achievements   | A specific part for a feat, such as 100 ram kills                                               | Nothing           |
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
@@ -1231,13 +1323,33 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Lifer | Deal damage in 100 matches | Riot cannon |
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
-- **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
-- **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
-- **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its part, with a picture (Claude's choice). The results card only has room to count levels.
-- **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
+- **Levels are the main path** to crates, and every level is one more. Achievements and the store give a specific part. See [Levels](#levels).
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
 - **Basic parts are cheap.** Body blocks are free, and low-grade structure parts cost very little Scrap.
+
+### Levels
+
+Justin decided on 2026-12-24 how account levels reward: "how overwatch does it with infinite levels pretty much and crates for rewards every level with the rarity climbing up every 10 and capping at the highest free crate. Also every 10 levels should give like a border or something on their profile and a title." Before that, there were 41 levels and each gave a fixed Junk-Grade part.
+
+- **Levels never end.** Every level gives a crate, and Junk parts no longer come from levels:
+
+| Levels | Crate for each level |
+| --- | --- |
+| 2 to 10 | Rustbox |
+| 11 to 20 | Lockbox |
+| 21 and up | Warden Crate |
+| Every 50th | Doomsday Crate |
+
+- **Every 50th level gives a Doomsday Crate,** the highest free crate, in place of the Warden Crate. Justin chose this on 2026-12-24. That the rarity changes after levels 10 and 20 is Claude's reading of "every 10", which the three crates below Doomsday allow twice.
+- **Level crates are free crates** with their normal odds, so the rules for paid random items don't apply to them. A Doomsday Crate can hold a part of grade 10 to 12.
+- **An [XP boost](#server-boosts) costs Robux,** so for players who may not buy paid random items, the XP it adds counts for the season but not for their account level (Claude's choice, to be safe).
+- **XP for each level** (starting values, Claude's choice): level 2 takes 200 XP, about one decent fight, and each level after it takes 50 more, up to 2,150 XP at level 41. Every later level takes 2,150 too, about 11 decent fights, so the next one is never out of reach. At about 2,900 XP a day, which is 90 minutes of play, that is level 10 on the second day, level 41 after 16 days and level 120 after 75.
+- **The first match always reaches level 2.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 2 gives a machine gun next to its Rustbox, because Justin chose that gun on 2026-12-23, so the first match changes how a new player fights. Keeping both is Claude's choice.
+- **Every 10th level gives a border for the profile.** A new one each 10 levels, named and colored after the 12 [part grades](#part-grades): level 10 is Junk and level 120 is Forbidden. From level 130, each further 10 levels add one star, as Overwatch does. `Borders.at` in `src/shared/Borders.luau` says which one a level has. The grades and stars are Claude's choice. Each border has its own outline ([pictures](screens/ten/borders.jpg)). Awards has a second tab, Borders, with all twelve, their titles, your own marked and the ones you lack dimmed. The level in its border also stands beside a pilot's name over their head in the hangar and yard, and on their stats page. Over mechs in a fight the tags stay as they were.
+- **Every 10th level up to 120 gives a [title](#titles).** The names are Claude's choice.
+- **Levels already paid are never paid again.** A player who was at level 41, the last one until now, with more XP gets each further level once. Players who already passed a title's level get the title when they join. Both are Claude's choice.
+- **A new level says what it gave.** Back in the hangar, a [small card](screens/ten/level-card.jpg) at the right names the level and its crate, and at a 10th level the new border and title. Several levels at once are one card. Its button opens the crates page of the shop, never a crate by itself. It goes after 12 seconds, at its X, or when the player queues, opens a window or gets into a match. It never shows during a fight or the results (Claude's choice). The results say it under the level's bar too.
 
 ### Daily contracts
 
@@ -1276,11 +1388,13 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 | 8th | 1,500 Scrap |
 | 9th | Rustbox |
 | 10th | Lockbox |
+| 15th, 20th, 25th and every 5th after | 500 Scrap |
 
+- **After the 10th a small reward keeps coming,** so a long day never runs out. Justin approved it on 2026-12-24. Every 5th match and the 500 Scrap are Claude's choice.
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10, or out of the next reward's match after that, with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10, or 12/15 after the 10th. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **After a match that earns one,** a card pops in with light rays behind it, once the results have closed, so the card and the results table never lie over each other (Claude's choice): "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
@@ -1327,7 +1441,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 439 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
 - **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Plain machine guns deal 60 damage a second up to 1,200 studs, and plain cannons 48 a second up to 2,000 studs in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
-- **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the one the starter kit and the first levels teach.
+- **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the plain one a new player starts with or buys first.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
 - **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, and `src/shared/Designs.luau` lists them.
 - **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
@@ -1602,7 +1716,7 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 - **Only the look differs.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
-- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Levels, achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
+- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
 - **Bots use the designs too,** with one design for each type on a mech, so its legs match.
 - **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
@@ -1638,9 +1752,9 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 | Junk | Scrapshot | Scrap plates, mismatched bolts and an old engine block |
 | Military | Longbow | A clean steel tank cannon with a recoil system |
 | Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
-| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, the ground shakes and loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
+| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
 
-**The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. The ground shakes for everyone nearby meanwhile. Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
+**The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. Meanwhile the gun is heard locking on, and the ground effect below it shows. The view never shakes (Justin, see [What a fight shows](#what-a-fight-shows)). Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
 
 **Rules for models and effects**
 
@@ -1701,7 +1815,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
-- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and late levels and fusing reach grades 7 to 9.
+- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and fusing reaches grades 7 to 9.
 - Power brackets match mechs by total Power, so a mech full of Robux parts fights mechs that are just as strong.
 - Higher grades cost more Power to match their strength, so they are cooler and more compact, not free wins.
 
@@ -1745,6 +1859,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
+- **Buying one keeps its page open.** The page goes to the top, says it was bought and has the button to open it. If it can't be bought, the reason shows right above the buy button (Claude's choice). The page never asks the player to buy another one.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - **Ten Warden Crates opened at once always hold a Siege part or better.** Justin approved it on 2026-12-23. If the first nine main parts are all below Siege and the tenth would be too, the tenth is a Siege part of the picked kind. The chances of Warlord and Colossus don't change. Fewer than ten promise nothing, and no other crate does this. The Warden Crate's page says so.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
@@ -1792,7 +1907,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Restricted players can't open paid crates.** They can buy parts up to grade 10 directly in the [Store](#store) instead. Grades 11 and 12 only reach them through Doomsday Crates and fusing.
 - There is no limit on how many paid crates a player can buy.
 - **They are sold in bundles of 1, 3 and 10,** with the bigger ones a little cheaper for each crate. Justin agreed to the bundles on 2026-12-20.
-- Robux grades are never sold for Scrap or given on the level track. Besides crates, and the store for grade 10, only fusing reaches them.
+- Robux grades are never sold for Scrap or given outright on the level track. Besides crates, which include the Doomsday Crates of the later [levels](#levels), and the store for grade 10, only fusing reaches them.
 
 **The reroll upgrade**
 
@@ -1882,11 +1997,13 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Cards:** every part, deal and crate is a card with a 3D view of it, its name in its grade color, one quieter line and a price strip in brass. Two cards fit side by side on an upright phone and five on a desktop.
 - **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
 - **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
-- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Forbidden. Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
+- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Forbidden. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
 - **Parts of grade 7 and up:** the Parts tab lists them like the others. Grades 7 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
 - **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
+- **Comparing:** under the bars, the page compares the part with the same kind of part on the mech in the player's dock, such as railgun with railgun, under "Better" and "Worse", as in the [approved picture](screens/shop-robocraft/part-page.jpg). Guns compare by damage a second, more Power and more weight count as worse, and a mech without that kind of part shows nothing (Claude's choices).
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
+- **The first page's cards** open what they show: a deal's card opens the Black Market with that part picked, and the Rustbox card opens the Rustbox's page. "Open your crates" opens the list of crates.
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.
 
@@ -1924,6 +2041,17 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - Players can't pay to refresh the stock. Roblox counts a paid shop refresh as a paid random item.
 - The server picks the stock and checks every price and purchase.
 - **How a Robux deal works** (Claude's choice): Roblox sets the price on the product, so a part on sale needs a second, cheaper product. Only parts with both can come up. A deal shows up only if Roblox reports a lower price for it than for the normal product, so the discount is always real.
+
+### A part to work toward
+
+A player can pick one part to work toward. People work faster for a reward the closer they see it is ([Kivetz, Urminsky and Zheng on the goal gradient](https://business.columbia.edu/faculty/research/goal-gradient-hypothesis-resurrected-purchase-acceleration-illusionary-goal)). All of this is Claude's choice.
+
+- **Only parts Scrap buys in the store,** grades 1 to 6, so the way there is always playing. A part they already own can be picked, to get another copy.
+- **It shows the Scrap still missing and about how many good fights that is,** such as "3,600 Scrap to go, about 3 good fights", then "Ready to buy". A good fight is the decent one in [the pay table](#builder-and-validity-rules), 1,600 Scrap, and at least 1 is said. The bar is their Scrap out of the price.
+- **It ends by itself** once they get another copy, bought or found. Selling or fusing a copy first doesn't stop that.
+- **It never pushes.** No timer and no "almost there", and without a goal nothing shows.
+- **In the hangar** a card under the Scrap shows the part, the Scrap out of its price and what is still missing. Pressing it opens the part in the shop. A phone hides it while the weapons are out.
+- **Where it is picked:** a part's page, in the Parts tab and the Black Market, has SAVE FOR THIS above the buttons. The goal then shows its bar and words there, with an X that drops it. The list of missing parts in the builder has no such button, because its rows have no room for one. [The page](screens/ten/part.jpg).
 
 ### Shop plan
 
@@ -2023,6 +2151,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
+- Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Cataclysm Survivor (90), Extinction Proof (100), Scrap God (110) and The Forbidden (120). The one shown by default follows how long each takes (Claude's choice).
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
@@ -2076,10 +2205,12 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
 | Emote | 25 to 50 | A move for the pilot on foot |
 | Kill banner | 25 to 50 | A banner that a player sees when you destroy them |
-| Mech slot | 79 to 99 | One more saved mech, starting as a copy of the one they pilot |
+| Mech slot | 79 to 99 | One more saved mech on top of the two free ones, starting as a copy of the one they pilot |
 | Overtime | 49 | The normal match Scrap twice, for the next 5 fights that pay any |
 
-- **Saved mechs are switched in the Parts window,** on its Mechs tab. It shows every saved mech with a picture, its Power and its main parts, marks the one in the dock, and switches with one press. Its last card sells one more slot, and there is no limit to how many a player has. Switching only works on foot in the hangar. A mech that can't fight can still be picked, to fix it in the builder, and its card says what it lacks. A copied build that waits for the builder stays with the mech it was made for. The place, the screen and these details are Claude's choice ([frames](screens/README.md#shop)).
+- **Every player has two mechs for free.** Justin decided this on 2026-12-24: two free slots, with the others shown as locked on the same screen, saying on hover to buy more from the shop and opening that shop item on a click. New players start with two starter mechs. A save from before gets one more starter mech once, after the mechs it has, so who had bought a slot has three, and the picked mech stays. A player who no longer has a starter part it needs gets it back (Claude's choice).
+- **Locked cards.** After the mechs there is always at least one card with a lock saying "LOCKED", and as many as fill the last row. Hovered or selected, it says "Buy more slots in the shop" and shows GO TO THE SHOP, and a press opens the shop's mech slot, scrolled to and outlined. No card has a price. A finger can't hover, so on a touch screen the first locked card always shows the words, and any tap goes to the shop. The rows, the words "LOCKED" and the touch rule are Claude's choice. [The screen](screens/ten/mechs.jpg).
+- **Saved mechs are switched in the Parts window,** on its Mechs tab. It shows every saved mech with a picture, its Power and its main parts, marks the one in the dock, and switches with one press. There is no limit to how many slots a player has. Switching only works on foot in the hangar. A mech that can't fight can still be picked, to fix it in the builder, and its card says what it lacks. A copied build that waits for the builder stays with the mech it was made for. The place, the screen and these details are Claude's choice ([frames](screens/README.md#shop)).
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
 - It has a page of its own on the [Extras tab](screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. It never doubles looted Scrap, and a fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
@@ -2199,18 +2330,21 @@ Each part has four areas with a color of their own (Primary, Secondary, Accent a
 - **Finishes:** Matte, Metal and Glow, free for everyone. The store sells Rust, Tread, Foil and Concrete. A part has one finish for all its paint channels, and without one it keeps its own materials. Bare hardware, such as bolts and pistons, is never painted. The glowing pieces take the color of the effects and no finish.
 - **Speed tools:** paint every part at once, copy colors from one part to another, and save up to 8 schemes. A scheme is one set of four colors, for single parts or the whole mech.
 - **How parts are made:** each part model keeps its pieces in one folder per channel. Painting sets the color and material of that piece, so no custom textures are needed.
-- **Friend or foe:** paint never shows whose side a mech is on. Highlights do. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
+- **Friend or foe:** paint never shows whose side a mech is on. See [Friendly and hostile mechs](#friendly-and-hostile-mechs).
 
 ### Friendly and hostile mechs
 
-**Squadmates' mechs are highlighted blue and hostile mechs are highlighted red,** so players always know who is on their side.
+**No mech has an outline or a highlight.** Justin decided this on 2026-12-24, because he doesn't think Robocraft highlights other players. Until then squadmates' mechs had a blue outline and all others a red one. The same day he said yes to Robocraft's way instead: blue tags on squadmates, and red tags only on enemies someone has spotted.
 
-- The highlight is an outline around the whole mech, so the paint job stays visible.
-- It only shows when the mech is in plain view. It never shows through walls or scrap, because that would give away every hiding spot.
-- It shows in matches and practice arenas. In the hangar there are no highlights.
-- Your own mech has no highlight. In Solo, every other mech is red.
-- Spectators see the colors of the player they are watching.
-- Each player's device draws its own highlights, because the same mech is blue to one player and red to another. Use one Roblox `Highlight` per mech, with `DepthMode` set to `Occluded`. Roblox [shows up to 255 at once](https://create.roblox.com/docs/effects/highlighting), far more than the 33 mechs in the biggest match. Include highlights in the phone test in milestone 1.
+- **A tag** hangs over the top of a mech and shows its pilot's name and a bar with the Power that is left, with a notch at 25%, where it explodes. It shows through walls, because Robocraft's did. A squadmate's is blue with an open arrow, and an enemy's red with a diamond, so nobody has to tell the colors apart. When a mech reaches the top of the screen, its tag slides down onto it, below the match lines and a phone's weapon pictures, but never lower than the middle of the mech. See the [Tags frames](screens/README.md#the-other-screens-robocraft-look).
+- **Squadmates always have theirs** during a fight.
+- **An enemy gets one when it is spotted:** aim at it and press Q, the right bumper on a controller or Spot on a phone. The whole squad sees the tag for 15 seconds, and spotting the enemy again starts them over. A press that finds nobody costs a wait of 5 seconds. The crosshair says "Nobody spotted, 4 s" meanwhile, and the Spot dial fills up.
+- **What counts as aiming at it:** the crosshair is on the mech, or within 2 degrees of it, up to 3,000 studs away, and the pilot can see some of it. A thin post in front of a mech doesn't hide it, a hill does. A cloaked mech can't be spotted, and its tag is gone until the cloak ends.
+- **Spectators** see the tags of the pilot they watch. In Solo there are no blue ones. The hangar has none.
+- **An enemy nobody spotted has nothing over it,** and a player's device isn't told about it either, so a cheat can't show it.
+- **Where the rules come from:** players saw [their own team as blue and enemies as red](https://steamcommunity.com/app/301520/discussions/0/35219681837732913). Q put [a red tag on an enemy for 15 seconds](https://store.steampowered.com/news/app/301520/view/2882822940996071156), [its name and health bar showed above it to the whole team, wherever it went](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and [a miss cost 5 seconds](https://steamcommunity.com/sharedfiles/filedetails/?id=371274837). Robocraft also put a blip on the team's map. We have no map in a fight, so that part is left out.
+- **Claude's choices:** the bar and the shapes, the 2 degrees, the 3,000 studs, the controller button, the place of the phone button, what a cloak does, and no warning for a pilot who gets spotted.
+- **What still shows sides:** the [landing rings of mortar shells](#combat-and-damage) are blue for your side and red for the others, and shots never harm a squadmate.
 
 ## Build archive and leaderboard
 
@@ -2233,7 +2367,7 @@ The archive is a public library of builds that players chose to share.
 
 - Parts they own are placed as normal, up to the number of copies they have.
 - A paid-only part is swapped for its normal version if they own that.
-- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its level or its price in the store.
+- Every other part or missing copy is shown as a gray ghost, and the builder lists it with where to get it, such as its price in the store.
 - The mech can't leave the dock until every ghost is either owned or removed, because a mech can only use parts its player owns.
 
 This keeps levels, the store and boxes worth playing for. A copied build is a plan to work toward, not a shortcut.
@@ -2244,6 +2378,7 @@ Pilots carry a tablet they can open on foot anywhere in the hangar. It shows the
 
 - **Board:** one board for everyone, across Solo, Duo and Trio, ranking the top 50 players by their own match score this week. It resets every Monday at 00:00 UTC. A player's score is the damage they dealt and the mechs they destroyed, not their squad's total, so all three levels count the same way.
 - **What each row shows:** rank, name, score, and the build they used in their last ranked match, as a 3D preview with its paint. Players can turn the preview around and see the part list.
+- **Your own place:** a line above this week's board always says where you stand: your place, or else your score this week and how much more you need to reach the top 50, such as "You: 4,210. 830 more to reach the top 50." Without a score it says how to get on. No countdown. The words and the spot are Claude's choice.
 - **View only:** a build on the leaderboard can't be copied from there.
 - **The archive link:** if that same build is in the player's archive uploads, the row shows a "Copy from archive" button that opens the archive entry. If they have other uploads, it shows "See their archive" instead. If they have none, there is no button.
 
@@ -2285,6 +2420,21 @@ Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other
 - **Whose:** anyone can look at anyone. That is everyone in the same server, and any player on the leaderboard, even when they aren't online. Someone in another server may show numbers that are a few minutes old.
 - **Their mech:** the build they have selected now, to look at only. It can't be copied from here, like on the leaderboard.
 - **Looking up:** pilots and uploads that need a new read from the saves are limited to 10 at once and then one every 3 seconds for each player, and none while the server has few reads left, so nobody can stall saving. Claude's choice.
+
+## Settings
+
+Players can turn these down or up. The server keeps them in the save, so they follow the player to every device. SETTINGS, the last button at the left edge, opens the window on foot. On a controller, left and right change the picked value. Which settings there are, and their ranges, are Claude's choice, after the basic list of the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/): volume controls for each kind of sound, a setting for how fast the view turns, and less flashing.
+
+| Setting | Values | Default | What it changes |
+| --- | --- | --- | --- |
+| Game sounds | 0% to 100% in steps of 10 | 100% | Guns, hits, steps and everything else that happens in the game |
+| Menu sounds | 0% to 100% in steps of 10 | 100% | The sounds of the screens |
+| Look speed | 20% to 200% in steps of 10 | 100% | How fast mouse, stick and touch turn the view of a mech |
+| Fewer flashes | Off or on | Off | The red edge on a hit, the glow and light of bursts and of an opening crate, and no lightning there |
+
+- **Fewer flashes makes flashes softer and never removes them,** so nobody misses that they were hit.
+- **A player's volume multiplies the game's own,** so what the game turns down under a warning still works.
+- There is no music yet, so it has no volume. When music comes, it gets one.
 
 ## Clans
 
@@ -2339,8 +2489,8 @@ Every change to Scrap, crates and parts is reported with what caused it, so the 
 | Currency | Comes from | Goes to |
 |---|---|---|
 | Scrap | match pay, match rewards, the season pass, selling parts, Robux purchases | parts, Black Market offers, crates |
-| Crates | match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
-| Parts | crates, levels, achievements, the season pass, the store, fusing | selling, fusing |
+| Crates | levels, match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
+| Parts | crates, achievements, the season pass, the store, fusing | selling, fusing |
 
 ### The signals behind Roblox's recommendations
 

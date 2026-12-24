@@ -1,17 +1,22 @@
 --!strict
 -- The windows of the hangar: a button at the left edge for each, and one window open at a time. On a phone the buttons
 -- fold into one hamburger button.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local PadPick = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PadPick"))
 local PageFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PageFit"))
+local TextPx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TextPx"))
 local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
@@ -51,10 +56,14 @@ local isShopOpen = false
 
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
 local TABS = { "Featured", "Parts", "Crates", "Black Market", "Extras", "Season" }
-local openTab: { [string]: () -> () } = {}
+local openTab: { [string]: (item: string?) -> () } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
+-- The news that also shows on the Shop button, because something waits there to be opened. New stock only shows on its
+-- tab, or the dot would be bait to visit the shop.
+local ON_SHOP = "Crates"
+local shopButton: TextButton? = nil
 -- The keys that open the shop's tabs while the shop is open, in the order of TABS.
 local TAB_KEYS = {
 	Enum.KeyCode.One,
@@ -66,12 +75,21 @@ local TAB_KEYS = {
 }
 -- How much of a split window the 3D column takes. In the shop the thing stands in the hangar, with more room.
 local SIDE_SHARE, SHOP_SIDE_SHARE = 0.42, 0.6
--- Room in the shop's heading for its name, and at the right for the Scrap and the close button.
-local SHOP_NAME, SHOP_RIGHT = 74, 212
--- How see-through the dark layer between the hangar and the shop's cards is.
-local SHOP_FADE = 0.75
+-- The keys as the tabs show them.
+local KEY_NAMES: { [string]: string } = {}
+for at, tab in TABS do
+	KEY_NAMES[tab] = tostring(at)
+end
+local pick = ShopUi.pick
+-- In the shop's heading: the room at both ends, for its name, for the close button and the Scrap's own icon and edges,
+-- how tall the Scrap's panel is, and the gap between all of them.
+local HEAD_SIDE, SHOP_NAME, CLOSE_WIDTH, SCRAP_ROOM = pick(16, 8), pick(56, 40), 44, pick(48, 32)
+local SCRAP_HEIGHT, HEAD_GAP, SCRAP_TEXT = pick(30, 24), 8, pick(17, 14)
+-- How see-through the dark layer between the hangar and the shop's cards is. The cards stand right in the hangar.
+local SHOP_FADE = 1
 -- The room inside the shop's list and around the panel of a page.
-local SHOP_INSET, PAGE_GAP = 14, 10
+local LIST_SIDE, LIST_TOP, LIST_BOTTOM = pick(16, 8), pick(10, 6), pick(14, 6)
+local PAGE_GAP = 10
 
 -- Puts each window in the part of the screen that is free, in pixels from the bottom.
 local fitWindows: { (foot: number) -> () } = {}
@@ -99,13 +117,13 @@ function HangarMenu.close()
 	end
 end
 
--- Whether one of the windows is open.
--- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile.
+-- Whether the match results are up. They need the room, so the buttons on foot hide meanwhile. ResultsBand says so on
+-- this device, because a player can close them early or keep the scores open a little longer.
 function HangarMenu.showsResults(): boolean
-	local state = ReplicatedStorage:FindFirstChild("MatchState")
-	return state ~= nil and state:GetAttribute("Phase") == "End"
+	return Players.LocalPlayer:GetAttribute("ResultsUp") == true
 end
 
+-- Whether one of the windows is open.
 function HangarMenu.isOpen(): boolean
 	return opened ~= nil
 end
@@ -124,49 +142,127 @@ local SHORT_NAMES: { [string]: string } = {
 	INVENTORY = "Parts",
 	INVITE = "Invite",
 	CLAN = "Clan",
+	STATS = "Stats",
+	LEADERBOARD = "Leaderboard",
+	SETTINGS = "Settings",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
 -- The icon on a button, and where the name starts with one and without one, in pixels.
-local ICON_SIZE, ICON_LEFT, NAME_LEFT, PLAIN_LEFT = 24, 12, 44, 14
+local ICON_SIZE, ICON_LEFT, NAME_LEFT, PLAIN_LEFT = 24, 13, 45, 13
+-- How far the icon and the name move to the right while the player is on the button, in pixels.
+local NUDGE = 6
+
+-- How tall a button of the column is here.
+function HangarMenu.tall(): number
+	return ShopUi.tall(EdgeColumn.BUTTON)
+end
+
+-- The gear's ring and its eight teeth, in pixels, for the Settings button until its picture is uploaded.
+local RING, RING_LINE, TOOTH_WIDE, TOOTH_LONG, TOOTH_AT = 11, 3, 4, 6, 9
+
+local function gearStandIn(button: TextButton): Frame
+	local icon = Instance.new("Frame")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	local pieces: { Frame } = {}
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(RING, RING)
+	ring.BackgroundTransparency = 1
+	ShopUi.corner(ring, 999)
+	local line = ShopUi.stroke(ring, button.TextColor3, RING_LINE)
+	ring.Parent = icon
+	for at = 1, 8 do
+		local angle = (at - 1) * 45
+		local tooth = Instance.new("Frame")
+		tooth.AnchorPoint = Vector2.new(0.5, 0.5)
+		tooth.Position = UDim2.new(
+			0.5,
+			math.round(math.sin(math.rad(angle)) * TOOTH_AT),
+			0.5,
+			-math.round(math.cos(math.rad(angle)) * TOOTH_AT)
+		)
+		tooth.Size = UDim2.fromOffset(TOOTH_WIDE, TOOTH_LONG)
+		tooth.Rotation = angle
+		tooth.BorderSizePixel = 0
+		tooth.Parent = icon
+		table.insert(pieces, tooth)
+	end
+	for _, piece in pieces do
+		piece.BackgroundColor3 = button.TextColor3
+	end
+	-- The flip turns the teeth dark by itself, but not a line.
+	button:GetAttributeChangedSignal(HoverFlip.FLIPPED):Connect(function()
+		line.Color = if button:GetAttribute(HoverFlip.FLIPPED) == true then HoverFlip.INK else button.TextColor3
+	end)
+	return icon
+end
 
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
--- They are see-through tabs with an orange icon and name, like the kinds in Robocraft's inventory.
+-- They are see-through tabs with an icon and a name, like the kinds in Robocraft's inventory. Only the shop is a solid
+-- green, so it stands out from everything else in the hangar.
 function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local button = ShopUi.button(parent, SHORT_NAMES[text] or text)
 	button:AddTag(ShopUi.CONTROL)
 	ShopUi.flat(button)
+	local line = button:FindFirstChild("Line")
+	if line then
+		line:Destroy()
+	end
 	button.AnchorPoint = Vector2.new(0, 0.5)
-	button.Size = UDim2.fromOffset(150, EdgeColumn.HEIGHT)
+	button.Size = UDim2.fromOffset(EdgeColumn.WIDE, HangarMenu.tall())
 	button.TextXAlignment = Enum.TextXAlignment.Left
 	button.TextTruncate = Enum.TextTruncate.AtEnd
 	button.TextWrapped = false
-	button.BackgroundColor3 = ShopUi.colors.steel
-	button.BackgroundTransparency = ShopUi.PANEL_FADE
+	local isShop = text == "SHOP"
+	button.BackgroundColor3 = if isShop then ShopUi.colors.sell else ShopUi.colors.steel
+	button.BackgroundTransparency = if isShop then 0 else ShopUi.PANEL_FADE
 	-- Leaving is red on every screen.
-	local color = if text == "LEAVE MECH (X)" then ShopUi.colors.short else ShopUi.colors.rust
+	local color = if isShop
+		then ShopUi.colors.sellInk
+		elseif text == "LEAVE MECH (X)" then ShopUi.colors.short
+		else ShopUi.colors.bone
 	button.TextColor3 = color
 	local image = UiImages.icon(text)
+	local isDrawn = image == nil and text == "SETTINGS"
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, if image then NAME_LEFT else PLAIN_LEFT)
+	padding.PaddingLeft = UDim.new(0, if image or isDrawn then NAME_LEFT else PLAIN_LEFT)
 	padding.Parent = button
-	if image then
-		local icon = Instance.new("ImageLabel")
-		icon.Name = "Icon"
-		icon.BackgroundTransparency = 1
-		icon.Image = image
-		icon.ImageColor3 = color
+	if image or isDrawn then
+		local icon: GuiObject
+		if image then
+			local picture = Instance.new("ImageLabel")
+			picture.Name = "Icon"
+			picture.BackgroundTransparency = 1
+			picture.Image = image
+			picture.ImageColor3 = color
+			icon = picture
+		else
+			icon = gearStandIn(button)
+		end
 		icon.AnchorPoint = Vector2.new(0, 0.5)
 		icon.Position = UDim2.new(0, ICON_LEFT - NAME_LEFT, 0.5, 0)
 		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)
 		icon.Parent = button
 	end
+	local rest: UDim? = nil
+	button:GetAttributeChangedSignal(HoverFlip.FLIPPED):Connect(function()
+		local from = rest or padding.PaddingLeft
+		rest = from
+		local isOn = button:GetAttribute(HoverFlip.FLIPPED) == true
+		local time = if GuiService.ReducedMotionEnabled then 0 else HoverFlip.TIME
+		TweenService:Create(padding, TweenInfo.new(time, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			PaddingLeft = if isOn then from + UDim.new(0, NUDGE) else from,
+		}):Play()
+	end)
 	return button
 end
 
 -- Shows a few letters at the right of such a button, such as today's count.
 function HangarMenu.note(button: TextButton, text: string, color: Color3)
 	local found = button:FindFirstChild("Note")
-	local label = if found and found:IsA("TextLabel") then found else ShopUi.label(button, "", 15, ShopUi.fonts.number)
+	local label = if found and found:IsA("TextLabel") then found else ShopUi.label(button, "", 13, ShopUi.fonts.number)
 	label.Name = "Note"
 	label.AnchorPoint = Vector2.new(1, 0)
 	label.Position = UDim2.new(1, -10, 0, 0)
@@ -183,10 +279,12 @@ local edges: { Edge } = {}
 type Fold = { gui: ScreenGui, burger: TextButton, dot: Frame, bars: { Frame }, back: Frame, hint: Frame }
 local fold: Fold? = nil
 local isUnfolded = false
+-- While a screen that isn't one of these windows has the middle, such as the leaderboard.
+local isCovered = false
 -- The bars of the hamburger button, and the room around the open buttons.
 local BAR_WIDTH, BAR_HEIGHT, BAR_GAP, FOLD_PAD = 22, 3, 7, 5
 -- The line above the buttons that names the controller's button for them.
-local HINT_HEIGHT, HINT_GAP = 22, 6
+local HINT_HEIGHT, HINT_KEY, HINT_GAP = 30, 20, 6
 
 local function isPiloting(): boolean
 	local mechs = workspace:FindFirstChild("Mechs")
@@ -194,16 +292,33 @@ local function isPiloting(): boolean
 	return mech ~= nil and mech:GetAttribute("Piloted") == true
 end
 
--- Whether something behind the folded buttons is new: an invite on a button, or stock in the shop.
+-- The red dot for something new, `inset` pixels in from the button's top right corner.
+local function newDot(button: TextButton, inset: number): Frame
+	local dot = Instance.new("Frame")
+	dot.Name = "New"
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.new(1, -inset, 0, inset)
+	dot.Size = UDim2.fromOffset(10, 10)
+	dot.BackgroundColor3 = ShopUi.colors.bad
+	dot.Visible = false
+	ShopUi.corner(dot, 999)
+	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
+	dot.Parent = button
+	return dot
+end
+
+-- Puts the red dot on a button at the left edge, or takes it off.
+function HangarMenu.dot(button: TextButton, isNew: boolean)
+	local found = button:FindFirstChild("New")
+	local dot = if found and found:IsA("Frame") then found else newDot(button, 1)
+	dot.Visible = isNew
+end
+
+-- Whether a button behind the folded ones has a dot, so that opening them always shows what is new.
 local function hasNews(shown: { Edge }): boolean
 	for _, edge in shown do
 		local dot = edge.button:FindFirstChild("New")
 		if dot and dot:IsA("GuiObject") and dot.Visible then
-			return true
-		end
-	end
-	for _, isNew in news do
-		if isNew then
 			return true
 		end
 	end
@@ -217,16 +332,16 @@ local function arrange()
 		return
 	end
 	local screen = TvScale.size(made.gui)
-	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y), isPiloting()
+	local isFolded, piloting = EdgeColumn.folds(screen.X, screen.Y, HangarMenu.tall()), isPiloting()
 	local shown: { Edge } = {}
 	for _, edge in edges do
-		if edge.isWanted then
+		if edge.isWanted and not isCovered then
 			table.insert(shown, edge)
 		end
 	end
 	isUnfolded = isUnfolded and isFolded and #shown > 0
 	for _, edge in edges do
-		edge.button.Visible = edge.isWanted and (isUnfolded or not isFolded)
+		edge.button.Visible = edge.isWanted and not isCovered and (isUnfolded or not isFolded)
 		if not isFolded then
 			edge.place()
 		end
@@ -235,7 +350,7 @@ local function arrange()
 	-- In a mech the D-pad switches weapons.
 	made.hint.Visible = #shown > 0 and not piloting and KeyNames.onPad()
 	local first = EdgeColumn.burger(screen.Y, piloting).y
-	made.hint.Position = UDim2.fromOffset(10, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
+	made.hint.Position = UDim2.fromOffset(EdgeColumn.LEFT, first - EdgeColumn.HEIGHT / 2 - HINT_GAP)
 	made.back.Visible = isUnfolded
 	if not isFolded then
 		return
@@ -294,21 +409,12 @@ local function makeFold(): Fold
 		local bar = Instance.new("Frame")
 		bar.AnchorPoint = Vector2.new(0.5, 0.5)
 		bar.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT)
-		bar.BackgroundColor3 = ShopUi.colors.rust
+		bar.BackgroundColor3 = ShopUi.colors.bone
 		bar.BorderSizePixel = 0
 		bar.Parent = burger
 		bars[at] = bar
 	end
-	local dot = Instance.new("Frame")
-	dot.Name = "New"
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.Position = UDim2.new(1, -4, 0, 4)
-	dot.Size = UDim2.fromOffset(12, 12)
-	dot.BackgroundColor3 = ShopUi.colors.bad
-	dot.Visible = false
-	ShopUi.corner(dot, 999)
-	ShopUi.stroke(dot, ShopUi.colors.ink, 2)
-	dot.Parent = burger
+	local dot = newDot(burger, 4)
 	Pad.addMenu(burger)
 	burger.Activated:Connect(function()
 		isUnfolded = not isUnfolded
@@ -320,16 +426,18 @@ local function makeFold(): Fold
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Size = UDim2.fromOffset(0, HINT_HEIGHT)
 	hint.AutomaticSize = Enum.AutomaticSize.X
-	hint.BackgroundTransparency = 1
+	hint.BorderSizePixel = 0
+	hint.BackgroundColor3 = ShopUi.colors.steel
+	hint.BackgroundTransparency = ShopUi.PANEL_FADE
 	hint.Visible = false
+	ShopUi.pad(hint, HINT_GAP, 0)
 	ShopUi.list(hint, HINT_GAP, true).VerticalAlignment = Enum.VerticalAlignment.Center
-	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_HEIGHT).LayoutOrder = 1
+	ShopUi.key(hint, KeyNames.pad(Enum.KeyCode.DPadLeft), HINT_KEY).LayoutOrder = 1
 	local words = ShopUi.label(hint, "Menu", 16)
 	words.LayoutOrder = 2
 	words.AutomaticSize = Enum.AutomaticSize.XY
 	words.Size = UDim2.new()
 	words.TextWrapped = false
-	ShopUi.outline(words)
 	hint.Parent = gui
 	KeyNames.follow(gui, function()
 		task.defer(arrange)
@@ -337,6 +445,12 @@ local function makeFold(): Fold
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return { gui = gui, burger = burger, dot = dot, bars = bars, back = back, hint = hint }
+end
+
+-- Hides the buttons at the left edge behind a screen that isn't one of these windows, or shows them again.
+function HangarMenu.cover(isOn: boolean)
+	isCovered = isOn
+	arrange()
 end
 
 -- Adds a button that folds away on a phone, in `order` from the first. Call what it returns to show or hide the button.
@@ -363,16 +477,27 @@ function HangarMenu.addEdge(button: TextButton, order: number, place: () -> ()):
 	end
 end
 
+-- Puts a button on row `slot` of the column, where the buttons don't fold.
+function HangarMenu.place(button: TextButton, slot: number)
+	local gui = button:FindFirstAncestorOfClass("ScreenGui")
+	if gui then
+		local piloting = isPiloting()
+		local row = if piloting then EdgeColumn.pilotRow(slot) else slot
+		local tall = HangarMenu.tall()
+		button.Position = UDim2.fromOffset(EdgeColumn.LEFT, EdgeColumn.middle(row, TvScale.size(gui).Y, piloting, tall))
+		button.Size = UDim2.fromOffset(EdgeColumn.WIDE, tall)
+	end
+end
+
+-- Where the things in the heading at the top of the screen start and end, clear of Roblox's own buttons.
+local function headEnds(gui: ScreenGui): (number, number)
+	local left, right = TopStrip.taken(gui)
+	return math.max(left, HEAD_SIDE), math.max(right, HEAD_SIDE)
+end
+
 -- `slot` is the row of the button in `EdgeColumn`, counted down from the middle. A `wide` window has room for
 -- several shop cards side by side on a big screen. A `shop` window fills the screen and has the shop's tabs.
--- `place` puts the button somewhere else on a screen where the buttons don't fold.
-function HangarMenu.create(
-	name: string,
-	slot: number,
-	wide: boolean?,
-	shop: boolean?,
-	place: ((toggle: TextButton, screen: Vector2) -> ())?
-): Menu
+function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boolean?): Menu
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local gui = Instance.new("ScreenGui")
@@ -382,25 +507,39 @@ function HangarMenu.create(
 	gui.DisplayOrder = 2
 	gui.ResetOnSpawn = false
 	local toggle = HangarMenu.edgeButton(gui, string.upper(name))
+	if name == "Shop" then
+		shopButton = toggle
+		HangarMenu.dot(toggle, news[ON_SHOP] == true)
+	end
 	local canOpen = false
 	local setWanted = HangarMenu.addEdge(toggle, slot, function()
-		if place then
-			place(toggle, TvScale.size(gui))
-			return
-		end
-		local piloting = isPiloting()
-		local row = if piloting then EdgeColumn.pilotRow(slot) else slot
-		toggle.Position = UDim2.fromOffset(10, EdgeColumn.middle(row, TvScale.size(gui).Y, piloting))
+		HangarMenu.place(toggle, slot)
 	end)
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	local function fitWindow(foot: number)
-		frame.Position = UDim2.new(0.5, 0, 0.5, -foot / 2)
-		frame.Size = if shop then UDim2.new(1, 0, 1, -foot) else UDim2.new(1, -20, 1, -20 - foot)
+		-- The shop's heading lies in the strip at the very top of the screen, beside Roblox's own buttons.
+		local up = if shop then TopStrip.height() else 0
+		frame.Position = UDim2.new(0.5, 0, 0.5, -(foot + up) / 2)
+		frame.Size = if shop then UDim2.new(1, 0, 1, up - foot) else UDim2.new(1, -20, 1, -20 - foot)
 	end
-	fitWindow(0)
-	table.insert(fitWindows, fitWindow)
+	local lastFoot = 0
+	table.insert(fitWindows, function(foot: number)
+		lastFoot = foot
+		fitWindow(foot)
+	end)
+	TopStrip.follow(gui, function()
+		fitWindow(lastFoot)
+		if shop then
+			local left, right = headEnds(gui)
+			window.title.Position = UDim2.fromOffset(left, 0)
+			window.title.Size = UDim2.new(1, -left - right - CLOSE_WIDTH - HEAD_GAP, 1, -2)
+			if window.close.Parent == window.header then
+				window.close.Position = UDim2.new(1, -right, 0.5, -1)
+			end
+		end
+	end)
 	frame.Visible = false
 	if shop then
 		-- The shop is a bar across the top with its cards over the hangar, not a box.
@@ -414,7 +553,12 @@ function HangarMenu.create(
 		limit.MaxSize = if wide then Vector2.new(780, 560) else Vector2.new(400, 560)
 		limit.Parent = frame
 	end
-	local panel = if shop then ShopUi.scroll(window.body, 10, SHOP_INSET) else ShopUi.scroll(window.body, 8, 10)
+	local panel = ShopUi.scroll(window.body, if shop then PAGE_GAP else 8, 10)
+	local around = panel:FindFirstChildOfClass("UIPadding")
+	if shop and around then
+		around.PaddingLeft, around.PaddingRight = UDim.new(0, LIST_SIDE), UDim.new(0, LIST_SIDE)
+		around.PaddingTop, around.PaddingBottom = UDim.new(0, LIST_TOP), UDim.new(0, LIST_BOTTOM)
+	end
 	panel.Size = UDim2.fromScale(1, 1)
 	panel.BackgroundColor3 = ShopUi.colors.steel
 	local sideShare = if shop then SHOP_SIDE_SHARE else SIDE_SHARE
@@ -444,7 +588,7 @@ function HangarMenu.create(
 		local tall = math.huge
 		if shop and on then
 			if rows then
-				tall = rows.AbsoluteContentSize.Y / TvScale.now() + 2 * SHOP_INSET
+				tall = rows.AbsoluteContentSize.Y / TvScale.now() + LIST_TOP + LIST_BOTTOM
 			end
 			local room = TvScale.size(window.body)
 			local view = PageFit.top(room.X, room.Y - top, room.X * (1 - sideShare) - PAGE_GAP)
@@ -564,14 +708,15 @@ end
 
 -- Makes a window one of the shop's tabs: the tabs and the player's Scrap go in the heading.
 -- The window must be made with `shop`.
-function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
+function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ())
 	local player = Players.LocalPlayer
-	menu.window.title.Text = "Shop"
-	menu.window.title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
-	local scrap = ShopUi.scrapPill(menu.window.header)
+	local gui = assert(menu.window.frame:FindFirstAncestorOfClass("ScreenGui"))
+	local title = menu.window.title
+	title.Text = "Shop"
+	title.Size = UDim2.new(0, SHOP_NAME, 1, -2)
+	local scrap, writeScrap = ShopUi.scrapPill(menu.window.header)
 	scrap.AnchorPoint = Vector2.new(1, 0.5)
-	scrap.Position = UDim2.new(1, -60, 0.5, -1)
-	scrap.Size = UDim2.fromOffset(0, 30)
+	scrap.Size = UDim2.fromOffset(0, SCRAP_HEIGHT)
 	-- On a page, "BACK" sits at the bottom left of the 3D view and an X in the heading closes the whole shop.
 	local close, header = menu.close, menu.window.header
 	local place = close.Position
@@ -597,18 +742,56 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		menu.side:GetPropertyChangedSignal(property):Connect(placeBack)
 	end
 	placeBack()
-	local function showScrap()
-		local held = player:GetAttribute("Scrap")
-		scrap.Text = `SCRAP {UiText.number(if typeof(held) == "number" then held else 0)}`
+	local function held(): number
+		local amount = player:GetAttribute("Scrap")
+		return if typeof(amount) == "number" then amount else 0
 	end
-	player:GetAttributeChangedSignal("Scrap"):Connect(showScrap)
-	showScrap()
 	local tabs = ShopUi.tabs(header, TABS)
 	local row = header:FindFirstChild("Tabs")
-	if row and row:IsA("ScrollingFrame") then
-		row.Position = UDim2.fromOffset(SHOP_NAME, 0)
-		row.Size = UDim2.new(1, -SHOP_NAME - SHOP_RIGHT, 1, -2)
+	-- The tabs shrink until all of them show, beside the shop's name where there is room for it. An upright phone has no
+	-- room for them beside the Scrap, so there they get a line of their own below it.
+	local function placeTabs()
+		local size = TvScale.size(menu.window.frame)
+		local left, right = headEnds(gui)
+		writeScrap(held())
+		leave.Position = UDim2.new(1, -right, 0.5, -1)
+		if close.Parent == header then
+			close.Position = leave.Position
+		end
+		place = leave.Position
+		scrap.Position = UDim2.new(1, -right - CLOSE_WIDTH - HEAD_GAP, 0.5, -1)
+		local most = TextPx.number(UiText.number(held()), SCRAP_TEXT) + SCRAP_ROOM
+		local beside = size.X - left - right - CLOSE_WIDTH - most - 3 * HEAD_GAP
+		local isBelow = size.X < size.Y and beside < ShopUi.leastTabs(TABS)
+		local isNamed = isBelow or beside - SHOP_NAME - HEAD_GAP >= ShopUi.wholeTabs(TABS)
+		title.Visible = isNamed
+		title.Position = UDim2.fromOffset(left, 0)
+		if isNamed then
+			left += SHOP_NAME + HEAD_GAP
+			beside -= SHOP_NAME + HEAD_GAP
+		end
+		local top = ShopUi.HEADER_HEIGHT + if isBelow then ShopUi.TABS_HEIGHT else 0
+		menu.window.body.Position = UDim2.fromOffset(0, top)
+		menu.window.body.Size = UDim2.new(1, 0, 1, -top)
+		if row and row:IsA("ScrollingFrame") then
+			row.Position = UDim2.fromOffset(if isBelow then 0 else left, if isBelow then ShopUi.HEADER_HEIGHT else 0)
+			row.Size = if isBelow then UDim2.new(1, 0, 0, ShopUi.TABS_HEIGHT) else UDim2.new(0, beside, 1, -2)
+			row.BackgroundColor3 = ShopUi.colors.base
+			row.BackgroundTransparency = if isBelow then 0.2 else 1
+			-- A line of their own goes from edge to edge, but the tabs on it start where the cards below them start.
+			local sides = row:FindFirstChildOfClass("UIPadding")
+			if sides then
+				local side = UDim.new(0, if isBelow then HEAD_SIDE else 0)
+				sides.PaddingLeft, sides.PaddingRight = side, side
+			end
+		end
+		local room = if isBelow then size.X - 2 * HEAD_SIDE else beside
+		ShopUi.fitTabs(tabs, room, if KeyNames.onKeys() then KEY_NAMES else nil)
 	end
+	player:GetAttributeChangedSignal("Scrap"):Connect(placeTabs)
+	TopStrip.follow(menu.window.frame, placeTabs)
+	menu.window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTabs)
+	KeyNames.follow(menu.window.frame, placeTabs)
 	table.insert(tabRows, { open = name, tabs = tabs })
 	-- On a phone the row is wider than its room, so it scrolls to the open tab.
 	local function showTab()
@@ -627,8 +810,8 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 		row:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(showTab)
 		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(showTab)
 	end
-	openTab[name] = function()
-		open()
+	openTab[name] = function(item: string?)
+		open(item)
 		showTab()
 		-- The row has no places for its tabs until the open window has been drawn once.
 		task.delay(0, showTab)
@@ -653,32 +836,33 @@ function HangarMenu.addTab(menu: Menu, name: string, open: () -> ())
 	for other, tab in tabs do
 		ShopUi.pickTab(tab, other == name)
 		ShopUi.markNew(tab, other ~= name and news[other] == true)
-		local size = tab.Size
-		KeyNames.follow(tab, function()
-			local onKeys = KeyNames.onKeys()
-			tab.Text = if onKeys then `{other} [{table.find(TABS, other)}]` else other
-			tab.Size = if onKeys then size + UDim2.fromOffset(22, 0) else size
-		end)
 		tab.Activated:Connect(function()
 			go(other)
 		end)
 	end
 end
 
--- Opens one of the shop's tabs, such as "Featured".
-function HangarMenu.open(name: string)
+-- Opens one of the shop's tabs, such as "Featured". With an `item`, such as a part's or a crate's id, the tab opens on
+-- it, if it knows how.
+function HangarMenu.open(name: string, item: string?)
 	local show = openTab[name]
 	if show then
-		show()
+		-- Another window that is open would keep this one shut.
+		HangarMenu.close()
+		show(item)
 	end
 end
 
--- Puts a red dot on a shop tab while it has something new, on every window's row of tabs.
+-- Puts a red dot on a shop tab while it has something new, on every window's row of tabs. Crates that wait also put
+-- one on the Shop button.
 function HangarMenu.markNew(name: string, isNew: boolean)
 	if news[name] == isNew then
 		return
 	end
 	news[name] = isNew
+	if name == ON_SHOP and shopButton then
+		HangarMenu.dot(shopButton, isNew)
+	end
 	for _, row in tabRows do
 		local tab = row.tabs[name]
 		-- The open tab never needs a dot: the player is looking at it.

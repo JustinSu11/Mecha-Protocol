@@ -37,6 +37,7 @@ local player: any = {
 		return nil
 	end,
 	CharacterAdded = { Connect = function() end },
+	SetAttribute = function() end,
 }
 
 -- A thing that takes any call and gives nothing back.
@@ -129,7 +130,7 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 				}
 			end,
 		},
-		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ModelStreamingMode = {} },
+		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ProximityPromptStyle = {}, ModelStreamingMode = {} },
 		CFrame = roblox.CFrame,
 		Vector3 = roblox.Vector3,
 		workspace = {},

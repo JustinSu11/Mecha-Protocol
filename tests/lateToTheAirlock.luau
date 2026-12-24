@@ -111,6 +111,7 @@ local services = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
 			Arenas = require("../src/shared/Arenas"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			DockPlan = require("../src/shared/DockPlan"),
@@ -229,6 +230,11 @@ modules.PlayerData = setmetatable({
 		return { xp = 0, feats = {}, builds = { {} }, selected = 1 }
 	end,
 }, { __index = nothing })
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
+	end,
+}
 modules.Squads = {
 	of = function(player)
 		return player.UserId

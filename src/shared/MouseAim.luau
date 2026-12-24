@@ -29,4 +29,18 @@ function MouseAim.turn(pitch: number, yaw: number, x: number, y: number): (numbe
 	return math.clamp(pitch - y * UPWARD, -MouseAim.STEEPEST, MouseAim.STEEPEST), yaw - x * SIDEWAYS
 end
 
+-- The view after something else turned it from one to another, here `speed` times as far: the player's look speed for a
+-- stick or a touch. It goes the short way round.
+function MouseAim.paced(
+	fromPitch: number,
+	fromYaw: number,
+	toPitch: number,
+	toYaw: number,
+	speed: number
+): (number, number)
+	local turned = (toYaw - fromYaw + math.pi) % (2 * math.pi) - math.pi
+	local pitch = fromPitch + (toPitch - fromPitch) * speed
+	return math.clamp(pitch, -MouseAim.STEEPEST, MouseAim.STEEPEST), fromYaw + turned * speed
+end
+
 return MouseAim

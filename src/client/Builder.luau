@@ -40,6 +40,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -49,8 +50,8 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
-	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local COPIED = "Get the gray parts from the list or remove them, then save. Colors you don't have are left off. "
+	.. "Exit to keep your old build."
 local KEPT = "These changes weren't saved before your match. SAVE keeps them."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
@@ -80,6 +81,7 @@ local TOOL_KEYS = {
 	Enum.KeyCode.F,
 	Enum.KeyCode.H,
 	Enum.KeyCode.Q,
+	Enum.KeyCode.T,
 	Enum.KeyCode.LeftBracket,
 	Enum.KeyCode.RightBracket,
 }
@@ -104,6 +106,12 @@ local tab: Parts.Kind? = nil
 -- Whether the player put the tips for new players away. They come back on the next visit to the game.
 local hasSkipped = false
 
+-- What TEST does. TestBar sets it, because the test drive comes back to the builder.
+local testDrive: (() -> ())? = nil
+function Builder.onTest(run: () -> ())
+	testDrive = run
+end
+
 -- Writes on the open builder's bar.
 local setClock: ((text: string) -> ())? = nil
 
@@ -116,13 +124,25 @@ function Builder.showClock(text: string): boolean
 	return write ~= nil
 end
 
+-- What a test drive comes back to: the tool, the part in hand and the camera.
+export type Visit = {
+	tool: BuilderUi.Tool,
+	picked: string?,
+	turn: number,
+	block: string,
+	drawer: BuilderLayout.Drawer?,
+	view: BuilderStage.View,
+}
+
+-- Set while the builder is open. See Builder.leaveFor.
+local leaveForOpen: ((go: () -> string?) -> Visit?)? = nil
+
 type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: RemoteFunction }
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
 -- What the boost key will do, so nobody spins by accident.
-local function describeThrust(build: BuildRules.Build): string?
-	local stats = MechStats.of(build)
+local function describeThrust(stats: MechStats.Stats): string?
 	local x, z = math.round(stats.push.x), math.round(stats.push.z)
 	local effects: { string } = {}
 	if z ~= 0 then
@@ -147,8 +167,8 @@ local function describeThrust(build: BuildRules.Build): string?
 end
 
 -- Warns about a mech that is too tall for its feet.
-local function describeBalance(build: BuildRules.Build): string?
-	local balance = MechStats.of(build).balance
+local function describeBalance(stats: MechStats.Stats): string?
+	local balance = stats.balance
 	if balance >= 0.995 then
 		return nil
 	end
@@ -186,7 +206,15 @@ local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 end
 
 -- `inHand` is the part it starts with, such as one that just came out of a crate. With `painting`, the paints are out.
-local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?, painting: boolean?)
+-- With a `visit`, it comes back to how that one was left.
+local function open(
+	gui: ScreenGui,
+	remotes: Remotes,
+	closed: () -> (),
+	inHand: string?,
+	painting: boolean?,
+	visit: Visit?
+)
 	local camera = workspace.CurrentCamera
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
@@ -254,6 +282,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The snap the picked part would go on, and what adding it there would do.
 	local target: BuildEdit.Snap? = nil
 	local steps: { BuildEdit.Step } = {}
+	-- Why nothing can go where the player points, when there is no spot to show it on.
+	local noRoom: string? = nil
+	-- Whether this hold of the right button already said a part stays.
+	local toldStays = false
 	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
 	local armed: BuildEdit.Snap? = nil
 	-- The placed part under the pointer.
@@ -338,7 +370,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		if first and first.blocked then
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
-			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+			screen.hint(BuildEdit.mirrorHint(second.blocked), true)
+		elseif noRoom then
+			screen.hint(noRoom, true)
 		elseif message ~= "" then
 			screen.hint(message, isWarning)
 		else
@@ -399,13 +433,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local function point(at: Vector2?)
 		pointer = at
 		local hit = if at then hitAt(at) else nil
-		target = nil
+		target, noRoom = nil, nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+			target, noRoom = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
-			target = ready
+			target, noRoom = ready, nil
 		end
 		hovered = if hit then hit.index else nil
 		showTarget()
@@ -423,7 +457,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			point(crosshair())
 		elseif byTouch then
 			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
-			pointer, hovered, target = nil, nil, ready or armed
+			pointer, hovered, target, noRoom = nil, nil, ready or armed, nil
 			showTarget()
 		else
 			point(pointer)
@@ -431,13 +465,19 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	end
 
 	local function arrange()
+		-- The builder's screen reaches up into the strip where Roblox's buttons are.
+		local strip = TopStrip.height()
+		local left, right = TopStrip.taken(gui)
 		local layout = BuilderLayout.of(
 			TvScale.size(gui).X,
-			TvScale.size(gui).Y,
+			TvScale.size(gui).Y + strip,
 			drawer,
 			tool == "Paint",
 			tab == nil or tab == "Structure",
-			KeyNames.onPad()
+			KeyNames.onPad(),
+			left,
+			right,
+			UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -455,7 +495,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		-- The camera counts in screen pixels.
 		stage.frame({
 			x = corner.X + free.x * scale,
-			y = corner.Y + free.y * scale,
+			y = corner.Y + (free.y - strip) * scale,
 			w = free.w * scale,
 			h = free.h * scale,
 		})
@@ -490,21 +530,24 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		end
 		local notes: { string } = {}
 		missing.show(build, owned)
-		local sources = PartSources.missing(build, owned, progress.level)
+		local sources = PartSources.missing(build, owned)
 		if #sources > 0 then
 			table.insert(notes, "Where to get the gray parts:")
 			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
-		local hangs = MechLayout.hanging(whole, MechLayout.place(whole))
+		-- The slow work on a big mech is done once here and handed on.
+		local wholeSpots = if whole == build then spots else MechLayout.place(whole)
+		local stats = MechStats.of(whole, nil, wholeSpots)
+		local hangs = MechLayout.hanging(whole, wholeSpots)
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(whole)
+		local thrust = describeThrust(stats)
 		if thrust then
 			table.insert(notes, thrust)
 		end
-		local balance = describeBalance(whole)
+		local balance = describeBalance(stats)
 		if balance then
 			table.insert(notes, balance)
 		end
@@ -514,12 +557,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local entries = Inventory.entries(owned, build, tab, search, block)
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
-		local summary = BuildSummary.of(whole, owned)
-		local alone = looseText()
-		if alone then
-			summary.ready = false
-			table.insert(summary.problems, 1, `{alone}. Join them again, or saving takes them off`)
+		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
+		local alone: { string } = {}
+		for index, placed in build do
+			if loose[index] then
+				table.insert(alone, placed.id)
+			end
 		end
+		BuildSummary.loose(summary, alone)
 		screen.render({
 			tool = tool,
 			mirror = mirror,
@@ -566,7 +611,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		local changed = BuildEdit.remove(build, index, twin)
 		if changed == build then
-			say("The last block stays, so there is something to build on.", true)
+			-- A held button keeps trying, and says it only once.
+			if not (nextStrike and toldStays) then
+				toldStays = true
+				say("The last block stays, so there is something to build on.", true)
+			end
 			return
 		end
 		change(changed)
@@ -681,6 +730,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			message = ""
 			showHint()
 		elseif target then
+			-- The hint already says why. Only a click or tap makes the sound, never a sweep.
+			if BuildEdit.refusal(steps) then
+				UiSounds.play("Failure")
+			end
 			if touch and not ready and not sameSnap(armed, target) then
 				armed = target
 				showHint()
@@ -698,6 +751,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		else
 			-- A tap on nothing puts the waiting part away.
 			armed = nil
+			if noRoom then
+				UiSounds.play("Failure")
+			end
 			showHint()
 		end
 	end
@@ -772,6 +828,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The mouse's right button or the left trigger goes down.
 	local function startStrike()
 		byTouch = false
+		nextStrike, toldStays = nil, false
 		strike(crosshair())
 		-- Painting the whole mech happens once.
 		nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
@@ -782,6 +839,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			return
 		end
 		isOpen = false
+		leaveForOpen = nil
 		UiSounds.play("Close")
 		Tablet.close()
 		ContextActionService:UnbindAction("BuilderPointer")
@@ -880,6 +938,43 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		})
 	end
 
+	-- Saves and drives out. It waits for the server, so it gets a thread of its own.
+	local function test()
+		local run = testDrive
+		if run and not screen.asking() then
+			task.spawn(run)
+		end
+	end
+
+	leaveForOpen = function(go: () -> string?): Visit?
+		if saving or screen.asking() then
+			return nil
+		end
+		local alone = looseText()
+		if alone then
+			say(`{alone}. Join them again or take them off first.`, true)
+			return nil
+		end
+		if build ~= saved and not save() then
+			return nil
+		end
+		local left: Visit = {
+			tool = tool,
+			picked = picked,
+			turn = turn,
+			block = block,
+			drawer = drawer,
+			view = stage.save(),
+		}
+		local problem = go()
+		if problem then
+			say(problem, true)
+			return nil
+		end
+		leave()
+		return left
+	end
+
 	-- Brings out what a copied build still needs. The numbers come out too, which frees the mouse.
 	local function showMissing()
 		drawer = if byTouch then nil else "Stats"
@@ -912,6 +1007,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		end,
 		save = askAndSave,
 		exit = exit,
+		test = test,
 		skipTips = function()
 			hasSkipped, isNew, ready = true, false, nil
 			repoint()
@@ -920,6 +1016,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			drawer = nil
 			arrange()
 			refresh()
+		end,
+		paintStart = function()
+			return painter.first()
 		end,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
@@ -978,6 +1077,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		HangarMenu.open("Crates")
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
+	-- The bar stays clear of Roblox's own buttons as they come and go.
+	TopStrip.follow(screen.root, arrange)
 	-- The keys and the help name the buttons of what the player holds.
 	table.insert(
 		connections,
@@ -1148,6 +1249,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			if at then
 				sample(at)
 			end
+		elseif key == Enum.KeyCode.T then
+			test()
 		elseif key == Enum.KeyCode.H then
 			stage.center()
 			repoint()
@@ -1176,6 +1279,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- A controller builds through the crosshair. With a list or a question out, Pad has its buttons instead.
 	local flying, turning = Vector3.zero, Vector3.zero
 	local padDown: { [Enum.KeyCode]: boolean } = {}
+	-- How often the right stick was pushed down, so only the push that is still held starts a test drive.
+	local centerPresses = 0
 	local presses: { [Enum.KeyCode]: () -> () } = {
 		[PAD.place] = startPlacing,
 		[PAD.remove] = startStrike,
@@ -1210,9 +1315,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		[PAD.undo] = function()
 			step(true)
 		end,
+		-- A push centers the view. Held down, it also tests: every other button builds.
 		[PAD.center] = function()
 			stage.center()
 			repoint()
+			centerPresses += 1
+			local this = centerPresses
+			task.delay(PadBuild.TEST_HOLD, function()
+				if isOpen and looking and padDown[PAD.center] and this == centerPresses then
+					test()
+				end
+			end)
 		end,
 	}
 	for button, by in { [PAD.slotBefore] = -1, [PAD.slotAfter] = 1 } do
@@ -1329,6 +1442,14 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		setTool("Paint")
 	end
 	stage.center()
+	if visit then
+		tool, picked, turn, block, drawer = visit.tool, visit.picked, visit.turn, visit.block, visit.drawer
+		arrange()
+		refresh()
+		stage.restore(visit.view)
+		-- The player may have changed what they play with meanwhile.
+		stage.look(looking)
+	end
 	-- The call may have come while the build was loading.
 	task.spawn(muster)
 end
@@ -1342,6 +1463,13 @@ function Builder.putAway(isUnsaved: () -> boolean, isLoose: boolean, save: () ->
 	if isUnsaved() then
 		keep()
 	end
+end
+
+-- Saves the open build, asks `go` to take the player away and closes the builder. Returns what to come back to, or
+-- nothing if it stays open: the builder isn't open, the build wasn't saved, or `go` returned why not.
+function Builder.leaveFor(go: () -> string?): Visit?
+	local run = leaveForOpen
+	return if run then run(go) else nil
 end
 
 -- Why the builder can't open right now, or nothing. Only a mech in its dock can be changed, so nothing built from the
@@ -1360,11 +1488,11 @@ end
 
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
 -- `inHand` is the part to start with, and with `painting` the paints are out.
-local openNow: ((inHand: string?, painting: boolean?) -> ())? = nil
-function Builder.open(inHand: string?, painting: boolean?)
+local openNow: ((inHand: string?, painting: boolean?, visit: Visit?) -> ())? = nil
+function Builder.open(inHand: string?, painting: boolean?, visit: Visit?)
 	local start = openNow
 	if start then
-		start(inHand, painting)
+		start(inHand, painting, visit)
 	end
 end
 
@@ -1382,7 +1510,7 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	openNow = function(inHand: string?, painting: boolean?)
+	openNow = function(inHand: string?, painting: boolean?, visit: Visit?)
 		-- Prompts are off while the builder is open, so it never opens twice.
 		if not ProximityPromptService.Enabled or Builder.refusal() then
 			return
@@ -1392,7 +1520,7 @@ function Builder.start()
 		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
-		end, inHand, painting)
+		end, inHand, painting, visit)
 	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local start = openNow

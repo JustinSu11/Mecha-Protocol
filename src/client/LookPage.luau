@@ -43,12 +43,14 @@ local GIVES: { [string]: { [LookStage.Moment]: string } } = {
 }
 -- A page lower than this is on a phone on its side, in pixels.
 local SHORT = 400
-local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = 40, 124, 6
+local BUTTONS_TALL, BUTTONS_WIDE, BUTTONS_GAP = Ui.tall(34), 124, Ui.pick(4, 3)
+-- The button that buys or wears the look.
+local BIG = Ui.pick(56, 44)
 local LOADING, FAILED = "Loading your mech...", "Your mech didn't load."
 
--- A small diamond in front of a line, orange for the moment on the stage.
+-- A small diamond in front of a line, white for the moment on the stage.
 local function mark(isShown: boolean): string
-	local color = if isShown then Ui.colors.rust else Ui.colors.dim
+	local color = if isShown then Ui.colors.head else Ui.colors.raised
 	return `<font color="#{color:ToHex()}">{utf8.char(0x25C6)}</font>`
 end
 
@@ -74,37 +76,44 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	local written: string? = nil
 
 	local stand = Ui.stand(menu.side)
-	stand.view.Size = UDim2.new(1, 0, 1, -(BUTTONS_TALL + 60))
+	stand.view.Size = UDim2.new(1, 0, 1, -(BUTTONS_TALL + 68))
 	stand.paint(Ui.colors.ink)
 	local stage = LookStage.create(stand.view)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
 	row.AnchorPoint = Vector2.new(0.5, 1)
 	-- Above the hint, and above the BACK button in the corner.
-	row.Position = UDim2.new(0.5, 0, 1, -52)
+	row.Position = UDim2.new(0.5, 0, 1, -60)
 	row.Size = UDim2.new(1, 0, 0, BUTTONS_TALL)
 	row.Parent = menu.side
 	local list = Ui.list(row, BUTTONS_GAP, true)
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
 	-- Stands in for the mech while it loads, with a button if that failed.
-	local note = Ui.label(menu.side, "", 18)
+	local note = Ui.label(menu.side, "", 16)
 	note.AnchorPoint = Vector2.new(0.5, 1)
-	note.Position = UDim2.fromScale(0.5, 0.5)
-	note.Size = UDim2.new(1, 0, 0, 28)
-	note.TextXAlignment = Enum.TextXAlignment.Center
+	-- Both stand above the middle, clear of the buttons for the moments on a low screen.
+	note.Position = UDim2.new(0.5, 0, 0.5, -28)
+	note.Size = UDim2.fromOffset(0, 32)
+	Ui.plate(note, true)
 	Ui.outline(note)
 	local again = Ui.button(menu.side, "TRY AGAIN", 1)
 	again.AnchorPoint = Vector2.new(0.5, 0)
-	again.Position = UDim2.new(0.5, 0, 0.5, 8)
+	again.Position = UDim2.new(0.5, 0, 0.5, -22)
 	again.Size = UDim2.fromOffset(BUTTONS_WIDE, BUTTONS_TALL)
-	again.TextSize = 16
+	again.TextSize = Ui.text(15, 12)
 
 	local title = Ui.section(menu.panel, "Mech look", order - 1)
 	local info, card = Ui.card(menu.panel, order + 1)
+	-- The words stand on the page's one panel, with no box of their own.
+	card.BackgroundTransparency = 1
+	local edge = card:FindFirstChildOfClass("UIStroke")
+	if edge then
+		edge.Enabled = false
+	end
 	local go = Ui.button(menu.panel, "", order + 2)
-	go.Size = UDim2.new(1, 0, 0, 60)
-	go.TextSize = 24
+	go.Size = UDim2.new(1, 0, 0, BIG)
+	go.TextSize = Ui.text(22, 16)
 
 	local buttons: { [LookStage.Moment]: TextButton } = {}
 	local price: string? = nil
@@ -124,7 +133,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 			return
 		end
 		local lines = {
-			`<font size="30"><b>{string.upper(look.name)}</b></font>`,
+			Ui.headline(look.name),
 			"This is your mech. A look works on every mech you build.",
 			"",
 		}
@@ -163,7 +172,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	for at, each in MOMENTS do
 		local button = Ui.button(row, each.label, at)
 		button.Size = UDim2.new(1 / #MOMENTS, -BUTTONS_GAP, 1, 0)
-		button.TextSize = 16
+		button.TextSize = Ui.text(15, 11)
 		button.TextWrapped = false
 		local limit = Instance.new("UISizeConstraint")
 		limit.MaxSize = Vector2.new(BUTTONS_WIDE, BUTTONS_TALL)

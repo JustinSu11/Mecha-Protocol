@@ -463,6 +463,28 @@ local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face 
 local links = MechLayout.links(touching)
 assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
 
+-- A click that can't add anything is refused with the reason, so the builder can say it and make the Failure sound.
+local overlap = BuildEdit.plan(core, coreSpots, "JunkCube", { cell = cell(0, 0, 0), face = 4 }, 0, false, plenty)
+assert(BuildEdit.refusal(overlap) == "Another part is in the way")
+local none = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, {})
+assert(BuildEdit.refusal(none) == `No {Parts.list.JunkCannon.name} left`)
+assert(BuildEdit.refusal(pair) == nil)
+-- One side of a mirrored pair still goes on, so that click isn't refused.
+local half = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, true, { JunkCannon = 1 })
+assert(half[2].blocked and BuildEdit.refusal(half) == nil)
+-- Pointing past the last cell of the building space gives no spot, and says why.
+local far: BuildRules.Build = { { id = "JunkCube", cell = { x = BuildRules.MAX_CELL, y = 0, z = 0 }, face = 1 } }
+local farAt = MechLayout.cellMiddle(cell(BuildRules.MAX_CELL, 0, 0))
+local spot, why = BuildEdit.targetAt(far, 1, farAt, { x = 1, y = 0, z = 0 })
+assert(spot == nil and why ~= nil, "A spot past the edge was refused without a reason")
+
+-- The mirror's hint goes on after a colon, and the sentences and names after its first letter keep their capitals.
+assert(
+	BuildEdit.mirrorHint("Nothing holds it there. Put it on a square side of a cube or a frame")
+		== "The mirrored side is left out: nothing holds it there. Put it on a square side of a cube or a frame"
+)
+assert(BuildEdit.mirrorHint("No Rivet Gun left") == "The mirrored side is left out: no Rivet Gun left")
+
 print(
 	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 15000 random edits"
 )

@@ -114,6 +114,9 @@ local world = StandIns.server({
 		start = function()
 			return { "Shop" }
 		end,
+		company = function()
+			return {}
+		end,
 	}),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
@@ -126,6 +129,7 @@ local world = StandIns.server({
 		copy = { {} },
 	}),
 	["server/Spectators"] = watched("Spectators", {}),
+	["server/Spotters"] = watched("Spotters", { start = function() end }),
 	["server/SquadFinder"] = watched(
 		"SquadFinder",
 		{ start = function() end, isOpen = yes },
@@ -140,6 +144,7 @@ local world = StandIns.server({
 		end,
 	},
 	["server/Tracking"] = StandIns.silent(),
+	["server/TryDrive"] = watched("TryDrive", { forget = function() end }, { stop = { true } }),
 	["server/Weapons"] = watched("Weapons", { onPunch = function() end, onSpill = function() end }, { fire = { {} } }),
 })
 
@@ -374,6 +379,12 @@ for _, entry in remotes do
 		local count = random(5)
 		send({ anything(), anything(), anything(), anything(), anything() }, count)
 	end
+	-- Everyone has two mechs, so some garbage names the cheater's own other one, which is theirs to pick.
+	if name == "SelectMech" then
+		local mine = assert(PlayerData.get(cheater))
+		assert(mine.builds[mine.selected], "SelectMech picked a mech they don't have")
+		before[2].selected = mine.selected
+	end
 	if not same(before, snapshot()) then
 		report(`{name} changes a save or another player's mech`, "after garbage")
 	end
@@ -407,18 +418,23 @@ local REAL: { [string]: { any } } = {
 	Repair = {},
 	SaveBuild = { {} },
 	SaveSchemes = { {} },
+	SaveSettings = { {} },
 	ScreenOpened = { "Shop" },
 	InputUsed = { "Touch" },
 	SelectMech = { 1 },
+	SetPartGoal = { "JunkCannon" },
 	Skate = {},
 	SkipFirstFight = {},
 	SpareParts = {},
+	Spot = { Vector3.new(1, 2, 3), Vector3.new(0, 0, -1) },
 	SquadInvite = { "invite", 2 },
 	SquadSign = { "look" },
 	Stats = { "here" },
 	Tablet = { "board" },
 	Thrust = { true },
+	TestDrive = { true },
 	TradePart = { "buy", "JunkCannon" },
+	TryPart = { "SalvageCannon" },
 	Watch = { 1 },
 	WearLook = { "" },
 	WearTitle = { "" },

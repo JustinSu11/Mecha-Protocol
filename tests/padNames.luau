@@ -68,6 +68,9 @@ local modules: { [string]: any } = {
 		panel = piece,
 		label = piece,
 		button = piece,
+		text = function(size: number)
+			return size
+		end,
 		key = function(_, text: string)
 			local made = piece()
 			made.Text = text
@@ -97,9 +100,7 @@ local folder: any = {}
 function folder.WaitForChild(_, name: string): any
 	return if name == "Shared" then folder else name
 end
-function folder.FindFirstChild(): any
-	return nil
-end
+folder.FindFirstChild = nothing
 services.ReplicatedStorage = folder
 local function load(path: string): any
 	local environment: { [string]: any } = {
@@ -120,6 +121,7 @@ local function load(path: string): any
 	end
 	return luau.load(fs.readFile(path), { environment = setmetatable(environment, { __index = getfenv() }) })()
 end
+modules.FightButton = { PAD = (roblox :: any).Enum.KeyCode.ButtonR3 }
 modules.KeyNames = load("src/client/KeyNames.luau")
 modules.FirstFight = load("src/shared/FirstFight.luau")
 

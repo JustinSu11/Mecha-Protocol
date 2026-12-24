@@ -1,0 +1,410 @@
+--!strict
+-- The screen over the hangar while the lifts load (docs/screens/ten): the arena's name, a tip, who goes into the match
+-- and the steps of getting there. It covers everything, Roblox's top bar too, and can't stay: see Loading.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Levels = require(Shared:WaitForChild("Levels"))
+local Loading = require(Shared:WaitForChild("Loading"))
+local Maps = require(Shared:WaitForChild("Maps"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
+local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
+
+local LoadingScreen = {}
+
+-- The short fade when it goes, in seconds, as other screens fade.
+local FADE = 0.3
+-- How often the list of pilots is looked at again while the screen is up, in seconds.
+local LOOK_EVERY = 0.25
+-- Over every other screen of ours.
+local ORDER = 100
+
+local pick = Ui.pick
+-- The frame's numbers, on a PC and on a phone.
+local SIDE, BOTTOM, TOP = pick(40, 20), pick(30, 14), pick(40, 14)
+local NAME_TEXT, NAME_GAP, TIP_TEXT, STEP_TEXT, GAP =
+	pick(84, 46), pick(26, 16), pick(18, 13), pick(14, 11), pick(20, 9)
+local BAR, BAR_GAP = pick(5, 4), pick(8, 5)
+local PANEL_WIDE, PANEL_PAD, PANEL_GAP = pick(300, 196), pick(16, 8), pick(16, 7)
+local BADGE, BADGE_GAP, WHO_TEXT, TITLE_TEXT = pick(52, 36), pick(10, 6), pick(18, 13), pick(14, 11)
+local ROW_GAP, HEAD_TEXT, REST_TEXT = pick(8, 3), pick(14, 11), pick(15, 12)
+
+type Pilot = { player: Player, name: string, level: number, title: string, isMine: boolean }
+
+local function layer(name: string, order: number, insets: Enum.ScreenInsets): ScreenGui
+	local gui = Instance.new("ScreenGui")
+	TvScale.fit(gui)
+	gui.Name = name
+	gui.DisplayOrder = order
+	gui.ScreenInsets = insets
+	gui.ResetOnSpawn = false
+	gui.Enabled = false
+	return gui
+end
+
+local function frame(parent: Instance, color: Color3?, see: number?): Frame
+	local made = Instance.new("Frame")
+	made.BorderSizePixel = 0
+	made.BackgroundColor3 = color or Ui.colors.ink
+	made.BackgroundTransparency = if color then see or 0 else 1
+	made.Parent = parent
+	return made
+end
+
+local function words(parent: Instance, size: number, font: Font?): TextLabel
+	local label = Ui.label(parent, "", size, font)
+	label.Size = UDim2.new(1, 0, 0, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
+	return label
+end
+
+function LoadingScreen.start()
+	local player = Players.LocalPlayer
+	local yard = assert(workspace:WaitForChild("SoloYard", math.huge))
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
+	local playerGui = player:WaitForChild("PlayerGui")
+
+	-- The picture reaches the real edges of the glass. The words keep clear of a notch.
+	local glass = layer("LoadingGlass", ORDER, Enum.ScreenInsets.None)
+	local content = layer("LoadingScreen", ORDER + 1, Enum.ScreenInsets.DeviceSafeInsets)
+
+	-- What the fade takes away. Each is told how far it has gone, from 0 to 1.
+	local fading: { (gone: number) -> () } = {}
+	local function between(shown: number, gone: number): number
+		return shown + (1 - shown) * gone
+	end
+
+	local back = frame(glass, Color3.new(1, 1, 1))
+	back.Size = UDim2.fromScale(1, 1)
+	-- Nothing under it can be pressed.
+	back.Active = true
+	Ui.fade(back, Ui.colors.base, Ui.colors.ink)
+	table.insert(fading, function(gone)
+		back.BackgroundTransparency = gone
+	end)
+	-- The stand-in for an arena's picture: rings around a sight, as if from a lift's shaft.
+	local art = frame(back)
+	art.AnchorPoint = Vector2.new(0.5, 0.5)
+	art.Position = UDim2.fromScale(0.42, 0.42)
+	art.Size = UDim2.fromScale(1, 1)
+	art.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	for at, size in { 0.3, 0.52, 0.78, 1.08 } do
+		local ring = frame(art)
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.Size = UDim2.fromScale(size, size)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(1, 0)
+		round.Parent = ring
+		local line = Ui.stroke(ring, Ui.colors.bone, if at == 1 then 3 else 1)
+		table.insert(fading, function(gone)
+			line.Transparency = between(0.88, gone)
+		end)
+	end
+	for _, across in { true, false } do
+		local line = frame(art, Ui.colors.bone, 0.92)
+		line.AnchorPoint = Vector2.new(0.5, 0.5)
+		line.Position = UDim2.fromScale(0.5, 0.5)
+		line.Size = if across then UDim2.new(1.4, 0, 0, 1) else UDim2.new(0, 1, 1.4, 0)
+		table.insert(fading, function(gone)
+			line.BackgroundTransparency = between(0.92, gone)
+		end)
+	end
+	local picture = Instance.new("ImageLabel")
+	picture.BackgroundTransparency = 1
+	picture.Size = UDim2.fromScale(1, 1)
+	picture.ScaleType = Enum.ScaleType.Crop
+	picture.Parent = back
+	table.insert(fading, function(gone)
+		picture.ImageTransparency = gone
+	end)
+	-- Darker at the right, behind the list, and at the bottom, behind the words.
+	local function veil(rotation: number, keys: { NumberSequenceKeypoint })
+		local made = frame(back, Ui.colors.ink)
+		made.Size = UDim2.fromScale(1, 1)
+		local shade = Instance.new("UIGradient")
+		shade.Rotation = rotation
+		shade.Transparency = NumberSequence.new(keys)
+		shade.Parent = made
+		table.insert(fading, function(gone)
+			made.BackgroundTransparency = gone
+		end)
+	end
+	veil(0, {
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.45, 1),
+		NumberSequenceKeypoint.new(1, 0.28),
+	})
+	veil(90, {
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.48, 1),
+		NumberSequenceKeypoint.new(1, 0.06),
+	})
+
+	local low = frame(content)
+	low.AnchorPoint = Vector2.new(0, 1)
+	low.Position = UDim2.new(0, SIDE, 1, -BOTTOM)
+	low.Size = UDim2.new(1, -2 * SIDE, 0, 0)
+	low.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.list(low, GAP)
+	local nameRow = frame(low)
+	nameRow.LayoutOrder = 1
+	local name = Ui.label(nameRow, "", NAME_TEXT, Ui.fonts.title)
+	name.TextWrapped = false
+	name.TextColor3 = Ui.colors.head
+	Ui.outline(name)
+	local tip = words(low, TIP_TEXT)
+	tip.LayoutOrder = 2
+	tip.RichText = true
+	Ui.outline(tip)
+	local bars = frame(low)
+	bars.LayoutOrder = 3
+	bars.Size = UDim2.new(1, 0, 0, 0)
+	bars.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.list(bars, BAR_GAP, true)
+	-- Done, under way and to come.
+	local steps: { TextLabel } = {}
+	for at, see in { 0, 0.45, 0.72 } do
+		local step = frame(bars)
+		step.LayoutOrder = at
+		step.Size = UDim2.new(1 / 3, -math.ceil(BAR_GAP * 2 / 3), 0, 0)
+		step.AutomaticSize = Enum.AutomaticSize.Y
+		Ui.list(step, pick(6, 3))
+		local bar = frame(step, Ui.colors.bone, see)
+		bar.Size = UDim2.new(1, 0, 0, BAR)
+		local label = words(step, STEP_TEXT)
+		label.LayoutOrder = 1
+		label.TextColor3 = if at == 3 then Ui.colors.dim else Ui.colors.bone
+		Ui.outline(label)
+		steps[at] = label
+	end
+
+	local panel = Ui.panel(content)
+	panel.AnchorPoint = Vector2.new(1, 0)
+	panel.Position = UDim2.new(1, -pick(32, 14), 0, TOP)
+	panel.Size = UDim2.fromOffset(PANEL_WIDE, 0)
+	panel.AutomaticSize = Enum.AutomaticSize.Y
+	Ui.pad(panel, PANEL_PAD)
+	Ui.list(panel, PANEL_GAP)
+
+	local rows: { GuiObject } = {}
+	local function group(order: number, heading: string, pilots: { Pilot })
+		local holder = frame(panel)
+		holder.LayoutOrder = order
+		holder.Size = UDim2.new(1, 0, 0, 0)
+		holder.AutomaticSize = Enum.AutomaticSize.Y
+		Ui.list(holder, ROW_GAP)
+		table.insert(rows, holder)
+		local head = words(holder, HEAD_TEXT, Ui.fonts.title)
+		head.Text = string.upper(heading)
+		head.TextColor3 = Ui.colors.dim
+		for at, pilot in pilots do
+			local row = frame(holder)
+			row.LayoutOrder = at
+			row.Size = UDim2.new(1, 0, 0, BADGE)
+			LevelBadge.create(row, BADGE).show(pilot.level)
+			local text = frame(row)
+			text.AnchorPoint = Vector2.new(0, 0.5)
+			text.Position = UDim2.new(0, BADGE + BADGE_GAP, 0.5, 0)
+			text.Size = UDim2.new(1, -BADGE - BADGE_GAP, 0, 0)
+			text.AutomaticSize = Enum.AutomaticSize.Y
+			Ui.list(text, 0)
+			for line, value in { pilot.name, pilot.title } do
+				local size = if line == 1 then WHO_TEXT else TITLE_TEXT
+				local label = Ui.label(text, value, size, if line == 1 then Ui.fonts.title else Ui.fonts.body)
+				label.LayoutOrder = line
+				label.Size = UDim2.new(1, 0, 0, math.floor(Ui.text(size) * 0.92))
+				label.TextWrapped = false
+				label.TextTruncate = Enum.TextTruncate.AtEnd
+				label.TextColor3 = if line == 1 then Ui.colors.bone else Ui.colors.dim
+			end
+		end
+	end
+
+	-- Who was queued and how many bots would come, as the break last said. By the time the lifts load, the server has
+	-- emptied the queue.
+	local queued: { [Player]: boolean } = {}
+	local bots = 0
+
+	local function going(): { Pilot }
+		local mates: { [string]: boolean } = {}
+		local said = player:GetAttribute("Squadmates")
+		for _, each in string.split(if type(said) == "string" then said else "", ", ") do
+			mates[each] = true
+		end
+		local found: { Pilot } = {}
+		for _, other in Players:GetPlayers() do
+			local mech = mechs:FindFirstChild(tostring(other.UserId))
+			-- Another player's mech may not have arrived on this device, so those who were queued count too.
+			local isIn = other == player
+				or (mech ~= nil and mech:GetAttribute("InMatch") == true)
+				or (queued[other] == true and other:GetAttribute("Ready") ~= true)
+			if isIn then
+				local xp = other:GetAttribute("XP")
+				local title = other:GetAttribute("Title")
+				table.insert(found, {
+					player = other,
+					name = if other == player then "You" else other.DisplayName,
+					level = Levels.at(if typeof(xp) == "number" then xp else 0),
+					title = if typeof(title) == "string" then title else "No title yet",
+					isMine = other == player or mates[other.DisplayName] == true,
+				})
+			end
+		end
+		table.sort(found, function(a: Pilot, b: Pilot): boolean
+			if (a.player == player) ~= (b.player == player) then
+				return a.player == player
+			end
+			return a.name < b.name
+		end)
+		return found
+	end
+
+	local drawn = ""
+	local function drawList(force: boolean)
+		local pilots = going()
+		local screen = TvScale.size(content)
+		local parts: { string } = { tostring(bots), tostring(screen), tostring(TvScale.size(low).Y) }
+		for _, pilot in pilots do
+			table.insert(parts, `{pilot.name}/{pilot.level}/{pilot.title}/{pilot.isMine}`)
+		end
+		local key = table.concat(parts, "|")
+		if key == drawn and not force then
+			return
+		end
+		drawn = key
+		for _, row in rows do
+			row:Destroy()
+		end
+		table.clear(rows)
+		local squad: { Pilot } = {}
+		local others: { Pilot } = {}
+		for _, pilot in pilots do
+			table.insert(if pilot.isMine then squad else others, pilot)
+		end
+		-- On its side, the big name stands beside the list, so only the lines under it need room.
+		local below = TvScale.size(low).Y
+		if screen.X >= screen.Y then
+			below -= TvScale.size(nameRow).Y
+		end
+		local heading = Ui.text(HEAD_TEXT) + 4
+		local room = screen.Y - TOP - BOTTOM - below - GAP - 2 * PANEL_PAD
+		room -= 2 * heading + 2 * PANEL_GAP + #squad * (BADGE + ROW_GAP) + Ui.text(REST_TEXT) + PANEL_GAP + 12
+		local shown = Loading.fits(room, BADGE + ROW_GAP, #others)
+		local rest = Loading.rest(#others - shown, bots)
+		others = table.move(others, 1, shown, 1, {})
+		group(1, "Your squad", squad)
+		if #others > 0 then
+			group(2, "Other pilots", others)
+		end
+		if rest then
+			local last = frame(panel)
+			last.LayoutOrder = 3
+			last.Size = UDim2.new(1, 0, 0, 0)
+			last.AutomaticSize = Enum.AutomaticSize.Y
+			Ui.list(last, pick(10, 5))
+			table.insert(rows, last)
+			frame(last, Ui.colors.line, 0.3).Size = UDim2.new(1, 0, 0, 1)
+			local label = words(last, REST_TEXT)
+			label.LayoutOrder = 1
+			label.Text = rest
+		end
+	end
+
+	-- Puts the arena's words and picture on, and a new tip.
+	local function write()
+		local arena = yard:FindFirstChild("Arena")
+		local id = arena and arena:GetAttribute("Map")
+		local map = if type(id) == "string" then Maps.get(id) else nil
+		local image = if map then UiImages.icon(`Arena{map.id}`) else nil
+		picture.Visible, picture.Image = image ~= nil, image or ""
+		art.Visible = image == nil
+		local title = string.upper(Loading.title(if map then map.name else nil))
+		local room = TvScale.size(content).X - 2 * SIDE
+		local size = Ui.text(NAME_TEXT)
+		local wide = Ui.textWidth(title, Ui.fonts.title, size)
+		if wide and wide > room then
+			size = math.floor(size * room / wide)
+		end
+		name.Text, name.TextSize = title, size
+		name.Size = UDim2.new(1, 0, 0, math.ceil(size * 1.15))
+		nameRow.Size = UDim2.new(1, 0, 0, math.ceil(size * 1.15) + NAME_GAP - GAP)
+		local heavy = `<font face="Oswald" weight="600" size="{Ui.text(pick(16, 12))}">TIP</font>`
+		tip.Text = `{heavy}   {UiText.escape(Loading.tip(math.random()))}`
+		for at, step in Loading.steps(if map then map.name else nil) do
+			steps[at].Text = step
+		end
+	end
+
+	local function fade(gone: number)
+		for _, each in fading do
+			each(gone)
+		end
+	end
+
+	-- When it was taken down, while it still fades.
+	local goneAt: number? = nil
+
+	local function show(isShown: boolean)
+		content.Enabled = isShown
+		if isShown then
+			goneAt = nil
+			fade(0)
+			glass.Enabled = true
+			write()
+			drawList(true)
+		else
+			goneAt = os.clock()
+		end
+		HangarMenu.cover(isShown)
+	end
+
+	glass.Parent = playerGui
+	content.Parent = playerGui
+
+	local memo = Loading.new()
+	local isUp = false
+	local lookAt = 0
+	RunService.PreRender:Connect(function()
+		local now = os.clock()
+		if state:GetAttribute("Phase") == "Break" then
+			table.clear(queued)
+			for _, other in Players:GetPlayers() do
+				queued[other] = other:GetAttribute("Ready") == true or nil
+			end
+			local said = state:GetAttribute("Bots")
+			bots = if type(said) == "number" then said else 0
+		end
+		local mech = mechs:FindFirstChild(tostring(player.UserId))
+		local isWanted = Loading.shows(
+			memo,
+			mech ~= nil and mech:GetAttribute("InMatch") == true,
+			yard:GetAttribute("LiftState"),
+			now
+		)
+		if isWanted ~= isUp then
+			isUp = isWanted
+			lookAt = now
+			show(isUp)
+		elseif isUp and now >= lookAt then
+			lookAt = now + LOOK_EVERY
+			drawList(false)
+		end
+		if goneAt then
+			local gone = math.min((now - goneAt) / FADE, 1)
+			fade(gone)
+			if gone >= 1 then
+				goneAt = nil
+				glass.Enabled = false
+			end
+		end
+	end)
+end
+
+return LoadingScreen

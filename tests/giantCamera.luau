@@ -172,6 +172,11 @@ local modules = {
 	LiftView = { ground = {} },
 	MechSize = MechSize,
 	MouseAim = {},
+	PlayerSettings = {
+		lookSpeed = function()
+			return 1
+		end,
+	},
 	MouseLock = {
 		isHeld = function()
 			return false

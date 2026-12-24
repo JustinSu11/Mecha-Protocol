@@ -63,6 +63,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 		return nil, ""
 	end
 	local id = Players.LocalPlayer.UserId
+	local match = ReplicatedStorage:FindFirstChild("MatchState")
 	local own, target = findMech(tostring(id)), findMech(`Target{id}`)
 	if stage ~= "Aim" then
 		hasAimed = false
@@ -70,7 +71,6 @@ function Guide.read(): (FirstFight.Stage?, string)
 		local point = Trigger.aimPoint(own)
 		hasAimed = point ~= nil and (point - target:GetPivot().Position).Magnitude < ON_TARGET
 	end
-	local match = ReplicatedStorage:FindFirstChild("MatchState")
 	return stage,
 		FirstFight.prompt(stage, {
 			input = readInput(),
@@ -79,6 +79,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
+			isMatchOn = match ~= nil and FirstFight.isMatchOn(match:GetAttribute("Phase")),
 			hasYard = match ~= nil and match:GetAttribute("HasYard") == true,
 			pad = {
 				open = KeyNames.pad(Enum.KeyCode.ButtonY),
@@ -150,7 +151,7 @@ function Guide.start()
 	marker.AnchorPoint = Vector2.new(0.5, 0.5)
 	marker.Size = UDim2.fromOffset(SIZE, SIZE)
 	marker.Rotation = 45
-	marker.BackgroundColor3 = Ui.colors.hazard
+	marker.BackgroundColor3 = Ui.colors.head
 	marker.BorderSizePixel = 0
 	marker.Visible = false
 	Ui.stroke(marker, Ui.colors.ink, 3)

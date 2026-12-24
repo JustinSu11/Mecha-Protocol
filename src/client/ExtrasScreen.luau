@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
@@ -16,10 +17,11 @@ local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
 local Season = require(Shared:WaitForChild("Season"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
-local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
@@ -37,7 +39,10 @@ local ExtrasScreen = {}
 local REFRESH_EVERY = 0.2
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
-local INK = Color3.fromHex("#07090c")
+-- The chips that switch between the pages: how tall one is, the room beside its word, the gap to the next, and the
+-- room above them and at the sides of the window.
+local CHIP_HEIGHT, CHIP_ROOM, CHIP_GAP = Ui.tall(Ui.pick(30, 28)), Ui.pick(12, 9), Ui.pick(4, 3)
+local CHIP_TOP, CHIP_SIDE, CHIP_TEXT = Ui.pick(10, 6), Ui.pick(16, 8), Ui.pick(13, 11)
 -- The pages, and what the line beside their tabs says.
 local STARTER = "Starter"
 local PAGES = { STARTER, "Small items", "Packs", "Looks", "Boosts" }
@@ -74,7 +79,6 @@ local function addRow(panel: Instance, order: number): Frame
 	row.LayoutOrder = order
 	row.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = row
 	return row
@@ -192,6 +196,32 @@ local function animateStamps(row: Frame, panel: ScrollingFrame, stamps: { Stamp 
 	})
 end
 
+-- A row of chips, one for each page. Returns its buttons by name.
+local function chips(parent: Instance): { [string]: TextButton }
+	local row = Instance.new("ScrollingFrame")
+	row.Name = "Pages"
+	row.Position = UDim2.fromOffset(CHIP_SIDE, CHIP_TOP)
+	row.Size = UDim2.new(1, -2 * CHIP_SIDE, 0, CHIP_HEIGHT)
+	row.BackgroundTransparency = 1
+	row.BorderSizePixel = 0
+	row.ScrollingDirection = Enum.ScrollingDirection.X
+	row.ScrollBarThickness = 0
+	row.Selectable = false
+	row.AutomaticCanvasSize = Enum.AutomaticSize.X
+	row.CanvasSize = UDim2.new()
+	Ui.list(row, CHIP_GAP, true)
+	row.Parent = parent
+	local buttons: { [string]: TextButton } = {}
+	for order, name in PAGES do
+		local chip = Ui.button(row, name, order)
+		chip.TextSize = Ui.text(13, 11)
+		chip.TextWrapped = false
+		chip.Size = UDim2.fromOffset(TextPx.capitals(name, CHIP_TEXT) + 2 * CHIP_ROOM, CHIP_HEIGHT)
+		buttons[name] = chip
+	end
+	return buttons
+end
+
 function ExtrasScreen.start()
 	local player = Players.LocalPlayer
 	local buyProduct = assert(ReplicatedStorage:WaitForChild("BuyProduct", math.huge))
@@ -235,16 +265,14 @@ function ExtrasScreen.start()
 		return player:GetAttribute(key) ~= nil
 	end
 
-	local tabs = Ui.tabs(menu.window.body, PAGES)
-	local note = Ui.label(menu.window.body, "", 14)
+	local tabs = chips(menu.window.body)
+	local note = Ui.label(menu.window.body, "", 13)
 	note.AnchorPoint = Vector2.new(1, 0)
-	note.Position = UDim2.new(1, -10, 0, 6)
-	note.Size = UDim2.new(0.4, 0, 0, Ui.TABS_HEIGHT - 12)
-	note.TextXAlignment = Enum.TextXAlignment.Right
-	note.TextWrapped = false
-	note.TextTruncate = Enum.TextTruncate.AtEnd
-	panel.Position = UDim2.fromOffset(0, Ui.TABS_HEIGHT)
-	panel.Size = UDim2.new(1, 0, 1, -Ui.TABS_HEIGHT)
+	note.Position = UDim2.new(1, -CHIP_SIDE, 0, CHIP_TOP)
+	note.Size = UDim2.fromOffset(0, CHIP_HEIGHT)
+	Ui.plate(note, true)
+	panel.Position = UDim2.fromOffset(0, CHIP_TOP + CHIP_HEIGHT)
+	panel.Size = UDim2.new(1, 0, 1, -CHIP_TOP - CHIP_HEIGHT)
 	-- The price at a card's foot. Without a product it isn't for sale yet.
 	local function showPrice(card: OfferCard.Offer, kind: Products.Kind, id: string): boolean
 		local robux = priceOf(kind, id)
@@ -346,7 +374,7 @@ function ExtrasScreen.start()
 		packs[pack.id] = card
 		card.setDetail(PACK_LINES[pack.id], true)
 		-- Three lines stand below the picture.
-		card.view.Size -= UDim2.fromScale(0, 0.24)
+		card.view.Size -= UDim2.fromScale(0, 0.32)
 		if pack.id == "Welder" then
 			local kit: { Paint.Pack } = {}
 			local sheet = ""
@@ -402,11 +430,10 @@ function ExtrasScreen.start()
 		boosts[kind] = card
 		card.paint(BOOST_TINTS[kind])
 		card.name.Text = `SERVER {string.upper(kind)}`
-		local big = BuyButton.letters(card.view, 24, INK)
+		local big = OfferArt.letters(card.view)
 		big.AnchorPoint = Vector2.new(0.5, 0.5)
 		big.Position = UDim2.fromScale(0.5, 0.425)
 		big.Size = UDim2.fromScale(1, 0.85)
-		big.TextScaled = true
 		big.Text = `{ServerBoost.MULTIPLIER}x`
 		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
 		card.button.Activated:Connect(function()
@@ -657,7 +684,29 @@ function ExtrasScreen.start()
 			end
 		end
 	end
+	-- The white line around a card that another screen sent the player to.
+	local found = Ui.stroke(slot.button, Ui.colors.head, 3)
+	found.Enabled = false
+	-- Scrolls to the mech slot and marks it.
+	local function showSlot()
+		refresh()
+		found.Enabled = true
+		-- The cards only have their places once the page is drawn.
+		task.delay(0, function()
+			local below = slot.button.AbsolutePosition.Y
+				+ slot.button.AbsoluteSize.Y
+				- panel.AbsolutePosition.Y
+				- panel.AbsoluteSize.Y
+			if below > 0 then
+				panel.CanvasPosition = Vector2.new(0, below / TvScale.now() + CHIP_GAP)
+			end
+			if KeyNames.onPad() then
+				GuiService.SelectedObject = slot.button
+			end
+		end)
+	end
 	local function go(name: string)
+		found.Enabled = false
 		at = name
 		page.open(nil)
 		panel.CanvasPosition = Vector2.zero
@@ -669,10 +718,15 @@ function ExtrasScreen.start()
 			go(name)
 		end)
 	end
-	HangarMenu.addTab(menu, "Extras", function()
+	HangarMenu.addTab(menu, "Extras", function(item: string?)
 		menu.show()
-		-- The starter pack is the best offer until the player has it.
-		go(if has("StarterPack") then "Small items" else STARTER)
+		if item == "MechSlot" then
+			go("Small items")
+			showSlot()
+		else
+			-- The starter pack is the best offer until the player has it.
+			go(if has("StarterPack") then "Small items" else STARTER)
+		end
 	end)
 	Pad.onBack(menu.close, function()
 		if page.look() then

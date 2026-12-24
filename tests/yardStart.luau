@@ -128,7 +128,8 @@ local function world(count: number, needed: number?)
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any = { breaks = false, bots = {}, cantBoard = {}, slow = {}, asked = {}, ready = 0, boards = 0 }
+	local made: any =
+		{ breaks = false, bots = {}, cantBoard = {}, slow = {}, asked = {}, ready = 0, boards = 0, stopped = 0 }
 	made.save = {
 		xp = 0,
 		feats = {},
@@ -249,6 +250,7 @@ local function world(count: number, needed: number?)
 			lift.hatch:SetAttribute("Home", site)
 		end,
 	}
+	modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 	modules.BotSquads = setmetatable({
 		list = function()
 			return {}
@@ -293,6 +295,22 @@ local function world(count: number, needed: number?)
 			return made.save
 		end,
 	}, { __index = nothing })
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+		stop = function(player: any)
+			if player:GetAttribute("Testing") == nil and player:GetAttribute("Trying") == nil then
+				return false
+			end
+			made.stopped += 1
+			-- The mech goes back to its dock, so its pilot is out of it.
+			mechs[player] = nil
+			player:SetAttribute("Testing", nil)
+			player:SetAttribute("Trying", nil)
+			return true
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return squadOf[player.UserId] or player.UserId
@@ -512,6 +530,17 @@ assert(w.players[1]:GetAttribute("Mustering") == true)
 w.leave(1)
 w.tick()
 assert(w.players[1]:GetAttribute("Mustering") == nil and not w.piloted(1))
+
+-- Queueing during a test drive or a trial is allowed. It ends before they are seated, so that mech never goes into a match.
+for mark, value in { Testing = true, Trying = "SalvageLeg" } do
+	w = world(2, 1)
+	local tried = w.drive(1, OUT)
+	w.players[1]:SetAttribute(mark, value)
+	w.queue(1)
+	w.tick(4 * 18 + 1)
+	assert(w.piloted(1) and w.piloted(1) ~= tried, `A mech that is {mark} goes into the match`)
+	assert(w.players[1]:GetAttribute(mark) == nil and tried:GetAttribute("InMatch") ~= true)
+end
 
 -- After a long wait, the bots are built and fill the match up to 16 mechs.
 w = world(2, 2)

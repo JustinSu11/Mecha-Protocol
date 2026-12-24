@@ -20,6 +20,9 @@ PadBuild.BUTTONS = {
 	center = Enum.KeyCode.ButtonR3,
 }
 
+-- Seconds the button that centers the view is held to test the mech in the yard.
+PadBuild.TEST_HOLD = 0.8
+
 -- The sticks rest inside this. Past it a small push is slow, so the crosshair can be aimed at one cell.
 local REST = 0.15
 

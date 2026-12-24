@@ -591,6 +591,30 @@ pass(5.5)
 assert(shieldLeft() == 300, "The shield is full again")
 remove(guarded)
 
+-- Damage that nobody deals, as outside the closing circle: it takes exactly its share of the whole health, the shield
+-- first, then the parts farthest out, and in the end the mech explodes.
+local drained = MechAssembly.create(covering, CFrame.new())
+drained:SetAttribute("Armed", true)
+drained.Parent = world
+local exploded = false
+MechHealth.add(drained, covering, function()
+	exploded = true
+end)
+local whole = 0
+for _, placed in covering do
+	whole += Parts.list[placed.id].health
+end
+MechHealth.wear(drained, 0.02)
+assert(math.abs(drained:GetAttribute("Shield") - math.ceil(300 - whole * 0.02)) <= 1, "2% comes off the shield first")
+assert(MechHealth.condition(drained) == 1, "No part is hurt while the shield holds")
+local seconds = 1
+while not exploded and seconds < 200 do
+	MechHealth.wear(drained, 0.02)
+	seconds += 1
+end
+-- 2% a second takes 50 seconds for the whole mech, plus the shield, and it explodes before the last part goes.
+assert(exploded and seconds <= 50 + math.ceil(300 / (whole * 0.02)), `It took {seconds} seconds`)
+
 -- An unpainted block shows its kind by its color and its pattern. Paint changes the color and keeps the pattern, as
 -- Justin approved on 2026-12-22, and a finish the player picks goes over it.
 local PartBlock = load("src/shared/PartBlock")

@@ -1,0 +1,75 @@
+-- The bar of a test drive and of a tried part, and where the builder's TEST button goes.
+local BuilderLayout = require("../src/shared/BuilderLayout")
+local Parts = require("../src/shared/Parts")
+local TestBarState = require("../src/shared/TestBarState")
+
+-- A test drive.
+local bar = TestBarState.of(true, nil, 1, nil, 100, false)
+assert(bar and bar.kind == "Test", "a test drive shows the bar")
+assert(bar.title == "TESTING MECH 1")
+assert(bar.detail == "Nobody can hurt you in the yard")
+assert(bar.back == "BACK TO BUILD")
+assert(bar.clock == nil and bar.note == nil)
+assert((assert(TestBarState.of(true, nil, nil, nil, 100, false))).title == "TESTING YOUR MECH")
+assert((assert(TestBarState.of(true, nil, 2, nil, 100, true))).note == "Your test drive ends when your match starts")
+
+-- A tried part: 42 seconds left of the 60.
+local tried = assert(TestBarState.of(false, "SiegeMissile", 1, 142, 100, false))
+assert(tried.kind == "Try" and tried.title == "TRYING " .. string.upper(Parts.list.SiegeMissile.name))
+assert(tried.clock == "0:42" and tried.back == "BACK TO SHOP" and tried.detail == nil)
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 160, 100, false))).clock == "1:00")
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 100.2, 100, false))).clock == "0:01")
+assert((assert(TestBarState.of(false, "SiegeMissile", nil, 99, 100, false))).clock == "0:00")
+assert(TestBarState.of(false, nil, 1, nil, 100, true) == nil, "nothing shows in the hangar")
+
+-- Only a try that ran out goes back to the shop by itself.
+assert(TestBarState.ranOut(100, 100))
+assert(not TestBarState.ranOut(130, 100), "a try the player ended early")
+assert(not TestBarState.ranOut(nil, 100))
+
+-- The key and the button work only while they drive, and never while they type. The pilot menu has the same key and only
+-- listens on foot.
+assert(TestBarState.listens(true, nil, false))
+assert(TestBarState.listens(false, "SiegeMissile", false))
+assert(not TestBarState.listens(false, nil, false), "on foot the key is the pilot menu's")
+assert(not TestBarState.listens(true, nil, true), "typing is not a press")
+
+-- The bar stays above the place of the button below it, which starts at 110 on a PC and 74 on a phone, and beside
+-- Roblox's buttons.
+for _, width in { 1280, 1024, 1920 } do
+	local spot = TestBarState.place(width, false, 58, 520, 124, 0)
+	assert(spot.y + spot.h + 4 + 22 <= 110, "a PC's bar and its line end above 110")
+	assert(spot.x >= 124 and spot.x + 520 <= width)
+end
+for _, width in { 800, 844, 874 } do
+	local spot = TestBarState.place(width, true, 58, 440, 112, 0)
+	assert(spot.y + spot.h + 4 + 18 <= 74, "a phone's bar and its line end above 74")
+	assert(spot.x >= 112 and spot.x + 440 <= width)
+end
+local narrow = TestBarState.place(390, true, 58, 360, 120, 0)
+assert(narrow.y >= 58 + 70, "where Roblox's buttons leave no room, the bar goes under them and the weapons")
+assert(narrow.x >= 0 and narrow.x + 360 <= 390)
+
+-- TEST, EXIT and SAVE never cover anything else on the builder's bar, with and without touch.
+local function covers(a: BuilderLayout.Rect, b: BuilderLayout.Rect): boolean
+	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+end
+local SCREENS = { { 640, 360 }, { 800, 360 }, { 844, 390 }, { 390, 844 }, { 360, 800 }, { 1024, 768 }, { 1280, 720 } }
+for _, size in SCREENS do
+	for _, onTouch in { false, true } do
+		for _, taken in { { 0, 0 }, { 124, 0 } } do
+			local width, height = size[1], size[2]
+			local layout = BuilderLayout.of(width, height, nil, false, false, false, taken[1], taken[2], onTouch)
+			local at = `{width}x{height} touch {onTouch} taken {taken[1]}`
+			local pieces = { tools = layout.tools, power = layout.power, clock = layout.clock, ends = layout.ends }
+			for name, rect in pieces do
+				assert(rect.x >= 0 and rect.x + rect.w <= width, `{at}: {name} is off the screen`)
+				for other, second in pieces do
+					assert(name == other or not covers(rect, second), `{at}: {name} covers {other}`)
+				end
+			end
+			-- Room for three buttons a finger can hit.
+			assert(layout.ends.w >= 3 * 44, `{at}: no room for TEST`)
+		end
+	end
+end

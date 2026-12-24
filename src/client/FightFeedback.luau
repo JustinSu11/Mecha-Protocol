@@ -1,19 +1,24 @@
 --!strict
 -- What a fight feels like on the screen: marks around the crosshair and a count of the damage when the player's hits
--- land, what their repair beam does, that an EMP jammed their weapons, a red flash at the edges when their mech is hit,
--- and a slow red pulse while it is close to exploding.
+-- land, what their repair beam does, that they are repairing or why that stopped, that an EMP jammed their weapons, that
+-- a press on Spot found nobody, a red flash at the edges when their mech is hit, and a slow red pulse while it is close to
+-- exploding.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
+local Repair = require(Shared:WaitForChild("Repair"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local Carried = require(script.Parent:WaitForChild("Carried"))
+local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 
 local FightFeedback = {}
 
@@ -21,6 +26,10 @@ local FightFeedback = {}
 local MARK_FOR, COUNT_FOR = 0.2, 0.9
 -- How far the marks sit from the aim spot, and how long they are, in pixels.
 local MARK_AT, MARK_LENGTH = 11, 10
+-- Seconds the line about a lost gun stays, and longer when it was the last one. Then how far its bottom sits above the
+-- aim spot, in pixels: over the marks and the damage count, so it never covers the line below. And the gap to that line.
+local LOST_FOR, LAST_LOST_FOR = 3, 6
+local LOST_ABOVE, LOST_GAP = 36, 2
 
 local function number(source: Instance?, name: string, otherwise: number): number
 	local value = source and source:GetAttribute(name)
@@ -51,7 +60,7 @@ local function addMark(parent: Instance, x: number, y: number)
 	made.Position = UDim2.new(0.5, x * MARK_AT, 0.5, y * MARK_AT)
 	made.Size = UDim2.fromOffset(2, MARK_LENGTH)
 	made.Rotation = if x == y then -45 else 45
-	made.BackgroundColor3 = Ui.colors.rust
+	made.BackgroundColor3 = Ui.colors.head
 	made.BorderSizePixel = 0
 	Ui.stroke(made, Ui.colors.ink)
 	made.Parent = parent
@@ -67,11 +76,18 @@ function FightFeedback.start()
 	gui.DisplayOrder = -1
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
+	-- The red reaches the real edges of the glass, also beside a phone's notch, where nothing else may go.
+	local glass = Instance.new("ScreenGui")
+	TvScale.fit(glass)
+	glass.Name = "DamageEdges"
+	glass.DisplayOrder = -1
+	glass.ScreenInsets = Enum.ScreenInsets.None
+	glass.ResetOnSpawn = false
 	local edges = {
-		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 0), 90),
-		addEdge(gui, UDim2.fromScale(1, 0.2), Vector2.new(0, 1), 270),
-		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(0, 0), 0),
-		addEdge(gui, UDim2.fromScale(0.14, 1), Vector2.new(1, 0), 180),
+		addEdge(glass, UDim2.fromScale(1, 0.2), Vector2.new(0, 0), 90),
+		addEdge(glass, UDim2.fromScale(1, 0.2), Vector2.new(0, 1), 270),
+		addEdge(glass, UDim2.fromScale(0.14, 1), Vector2.new(0, 0), 0),
+		addEdge(glass, UDim2.fromScale(0.14, 1), Vector2.new(1, 0), 180),
 	}
 	local marks = Instance.new("Frame")
 	marks.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -82,22 +98,35 @@ function FightFeedback.start()
 	for _, corner in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
 		addMark(marks, corner[1], corner[2])
 	end
-	local count = Ui.label(gui, "", 18, Ui.fonts.number)
+	local count = Ui.label(gui, "", 16, Ui.fonts.title)
 	count.Size = UDim2.fromOffset(90, 22)
-	count.TextColor3 = Ui.colors.scrap
-	count.TextStrokeColor3 = Ui.colors.ink
-	count.TextStrokeTransparency = 0
+	count.TextColor3 = Ui.colors.head
+	Ui.outline(count)
 	count.TextWrapped = false
 	count.Visible = false
-	local status = Ui.label(gui, "", 16, Ui.fonts.number)
+	local status = Ui.label(gui, "", 16, Ui.fonts.title)
 	status.AnchorPoint = Vector2.new(0.5, 0)
-	status.Size = UDim2.fromOffset(FightFeel.STATUS.width, FightFeel.STATUS.height)
-	status.TextStrokeColor3 = Ui.colors.ink
-	status.TextStrokeTransparency = 0
+	status.Size = UDim2.fromOffset(0, FightFeel.STATUS.height)
 	status.TextXAlignment = Enum.TextXAlignment.Center
-	status.TextWrapped = false
+	Ui.plate(status, true)
 	status.Visible = false
+	local notice = Ui.label(gui, "", 16, Ui.fonts.title)
+	notice.AnchorPoint = Vector2.new(0.5, 1)
+	notice.TextColor3 = Ui.colors.short
+	notice.TextXAlignment = Enum.TextXAlignment.Center
+	-- On the arena's orange sand the light red can't be read without a plate.
+	Ui.plate(notice, true)
+	notice.Size = UDim2.new()
+	notice.AutomaticSize = Enum.AutomaticSize.XY
+	notice.Visible = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	glass.Parent = gui.Parent
+
+	-- The armed mech's guns a moment ago, and those that broke off while the line about them shows.
+	local gunsOf: Instance? = nil
+	local guns: { string } = {}
+	local lost: { string } = {}
+	local lostUntil = 0
 
 	local watched: Instance? = nil
 	local dealt, power, kills = 0, 1, 0
@@ -119,12 +148,30 @@ function FightFeedback.start()
 			GameSounds.play("HitMark")
 		end
 		if nowPower < power then
-			flash = math.max(flash, FightFeel.flash(power - nowPower))
+			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(power - nowPower)))
 		end
 		if nowKills > kills then
 			GameSounds.play("Kill")
 		end
 		dealt, power, kills = nowDealt, nowPower, nowKills
+
+		local armed = if mech and mech:GetAttribute("Armed") == true then mech else nil
+		local nowGuns = WeaponPick.guns(if armed then Carried.of(armed).guns else {})
+		if armed ~= gunsOf or now >= lostUntil then
+			table.clear(lost)
+		end
+		if armed == gunsOf then
+			local gone = WeaponPick.lost(guns, nowGuns)
+			-- A repair brought a gun back, so the line is out of date.
+			if #WeaponPick.lost(nowGuns, guns) > 0 then
+				table.clear(lost)
+			end
+			if #gone > 0 then
+				table.move(gone, 1, #gone, #lost + 1, lost)
+				lostUntil = now + if #nowGuns == 0 then LAST_LOST_FOR else LOST_FOR
+			end
+		end
+		gunsOf, guns = armed, nowGuns
 		local nowBeat = if mech then FightFeel.beat(nowPower, now) else nil
 		if nowBeat and nowBeat ~= beat then
 			GameSounds.play("LowPower")
@@ -147,23 +194,50 @@ function FightFeedback.start()
 		count.Visible = spot ~= nil and counted > 0
 		local squadmate = mech and Menders.target(mech)
 		-- Guns that don't fire matter more than what the beam did a moment ago.
-		local jammed = Ability.left(number(mech, "JammedUntil", 0), workspace:GetServerTimeNow())
-		status.Visible = spot ~= nil and (jammed > 0 or squadmate ~= nil)
-		status.TextColor3 = if jammed > 0 then Ui.colors.short else Ui.colors.good
+		local serverNow = workspace:GetServerTimeNow()
+		local jammed = Ability.left(number(mech, "JammedUntil", 0), serverNow)
+		local missed = Ability.left(number(mech, "SpotReadyAt", 0), serverNow)
+		local own, isGood = Repair.says(
+			mech ~= nil and mech:GetAttribute("Repairing") == true,
+			mech and mech:GetAttribute("RepairStopped"),
+			serverNow - number(mech, "RepairStoppedAt", 0)
+		)
+		status.Visible = spot ~= nil and (jammed > 0 or own ~= nil or squadmate ~= nil or missed > 0)
+		status.TextColor3 = if jammed > 0 or (own and not isGood)
+			then Ui.colors.short
+			elseif own or squadmate then Ui.colors.good
+			else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
-			count.Position = UDim2.fromOffset(spot.X + 24, spot.Y - 30)
+			count.Position = UDim2.fromOffset(spot.X + 52, spot.Y - 30)
 			count.Text = `+{counted}`
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
+				elseif own then own
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
-				else "Repairing"
+				elseif squadmate then "Repairing"
+				else `Nobody spotted, {missed} s`
 		end
-		if spot and status.Visible then
-			local screen = TvScale.size(gui)
-			local buttons = TouchButtons.boxes(gui.AbsolutePosition)
-			status.Position = UDim2.fromOffset(FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons))
+		local words = FightFeel.lostGuns(
+			lost,
+			#guns,
+			mech ~= nil and mech:GetAttribute("InMatch") == true,
+			number(mech, "Scrap", 0)
+		)
+		notice.Visible = spot ~= nil and words ~= nil
+		if spot then
+			local above = spot.Y - LOST_ABOVE
+			if status.Visible then
+				local screen = TvScale.size(gui)
+				local buttons = TouchButtons.boxes(gui.AbsolutePosition)
+				local x, y = FightFeel.statusSpot(spot.X, spot.Y, screen.X, screen.Y, buttons)
+				status.Position = UDim2.fromOffset(x, y)
+				-- On an upright phone a button can push that line up here.
+				above = if y < spot.Y then math.min(above, y - LOST_GAP) else above
+			end
+			notice.Text = words or ""
+			notice.Position = UDim2.fromOffset(spot.X, above)
 		end
 	end)
 end
