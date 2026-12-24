@@ -13,6 +13,9 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local Guide = {}
 
+-- Set when the free Rustbox didn't open by itself, so the prompt says where to open it.
+Guide.hasCrateFailed = false
+
 -- The marker's size in pixels, and how far above the spot it floats, in studs. It is lower over the corners of the way,
 -- which are close.
 local SIZE, ABOVE, ABOVE_CORNER = 22, 70, 40
@@ -72,6 +75,7 @@ function Guide.read(): (FirstFight.Stage?, string)
 			isPiloting = Players.LocalPlayer:GetAttribute("GuideOnFoot") ~= true,
 			hasAimed = hasAimed,
 			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
+			hasCrateFailed = Guide.hasCrateFailed,
 		})
 end
 

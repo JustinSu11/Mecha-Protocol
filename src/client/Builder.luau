@@ -100,6 +100,8 @@ local mirror = false
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
+-- Whether the player put the tips for new players away. They come back on the next visit to the game.
+local hasSkipped = false
 
 -- Writes on the open builder's bar.
 local setClock: ((text: string) -> ())? = nil
@@ -182,7 +184,8 @@ local function sameSnap(a: BuildEdit.Snap?, b: BuildEdit.Snap?): boolean
 	return a ~= nil and b ~= nil and a.face == b.face and MechLayout.cellKey(a.cell) == MechLayout.cellKey(b.cell)
 end
 
-local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
+-- `inHand` is the part it starts with, such as one that just came out of a crate.
+local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: string?)
 	local camera = workspace.CurrentCamera
 	local ok, rawOwned, rawBuild, rawSchemes = pcall(function()
 		return remotes.load:InvokeServer()
@@ -227,7 +230,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local nextStrike: number? = nil
 	local message, isWarning = if copied then COPIED else "", false
 	-- Whether to show the tips for someone who has never saved a mech. A copied build has its own help.
-	local isNew = not copied and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
+	local isNew = not copied and not hasSkipped and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
 	-- The part that the tips mark until they pick one.
 	local suggested: string? = nil
 	if isNew then
@@ -235,6 +238,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		local fresh = FirstBuild.part(Inventory.entries(owned, build))
 		tab = if fresh and fresh.left < math.huge then Parts.list[fresh.id].kind else nil
 	end
+	-- Where a new player's first part goes with a single click, wherever they point. Nothing once it is on or they
+	-- did something else.
+	local ready: BuildEdit.Snap? = nil
+	if inHand and not copied then
+		picked = inHand
+		slots = Inventory.remember(slots, inHand)
+		ready = if isNew then FirstBuild.spot(build, inHand, owned) else nil
+	end
+	-- Their mouse stays free for the whole visit, so they can click SAVE and EXIT right away.
+	local isGuided = ready ~= nil
 
 	local pointer: Vector2? = nil
 	-- The snap the picked part would go on, and what adding it there would do.
@@ -311,6 +324,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			isListOpen = drawer == "Parts",
 			isFlying = looking,
 			isWaiting = armed ~= nil,
+			isReady = ready ~= nil,
 			pad = {
 				parts = KeyNames.pad(PAD.parts),
 				choose = KeyNames.pad(Enum.KeyCode.ButtonA),
@@ -348,7 +362,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 	local function showTarget()
 		local id = picked
 		if tool == "Build" and id and target then
-			steps = BuildEdit.plan(build, spots, id, target, turn, mirror, owned, mirrorLine)
+			steps = BuildEdit.plan(build, spots, id, target, turn, mirror and not ready, owned, mirrorLine)
 			local ghosts: { BuilderStage.Ghost } = {}
 			for _, step in steps do
 				table.insert(ghosts, { spot = step.spot, ok = step.blocked == nil })
@@ -371,8 +385,12 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		showHint()
 	end
 
+	local function isCovered(at: Vector2): boolean
+		return screen.covers(at) or missing.covers(at)
+	end
+
 	local function hitAt(at: Vector2): BuilderStage.Hit?
-		if screen.covers(at) or missing.covers(at) then
+		if isCovered(at) then
 			return nil
 		end
 		-- Input positions leave out the top bar, and the camera's don't.
@@ -387,6 +405,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
 			target = BuildEdit.targetAt(build, hit.index, hit.point, hit.normal)
+		end
+		if ready and not (at and isCovered(at)) then
+			target = ready
 		end
 		hovered = if hit then hit.index else nil
 		showTarget()
@@ -404,7 +425,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			point(crosshair())
 		elseif byTouch then
 			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
-			pointer, hovered, target = nil, nil, armed
+			pointer, hovered, target = nil, nil, ready or armed
 			showTarget()
 		else
 			point(pointer)
@@ -419,6 +440,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			tool == "Paint",
 			tab == nil or tab == "Structure"
 		)
+		if isGuided and not KeyNames.onPad() then
+			layout.look = false
+		end
 		looking = layout.look
 		-- The button may come up while the panels are out, where the crosshair doesn't see it, so a sweep ends as
 		-- soon as they come out.
@@ -521,7 +545,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		BuildHistory.push(history, changed)
 		build = history.now
 		spots = MechLayout.place(build)
-		message, armed = "", nil
+		message, armed, ready = "", nil, nil
 		refresh()
 	end
 
@@ -552,7 +576,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 
 	local function setTool(wanted: BuilderUi.Tool)
 		tool = wanted
-		message, armed = "", nil
+		message, armed, ready = "", nil, nil
 		-- The paint panel takes the part list's place. Any other tool needs the mech in view.
 		drawer = if tool == "Paint" then "Parts" else nil
 		arrange()
@@ -572,7 +596,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			drawer = nil
 		end
 		tool = "Build"
-		message, armed = "", nil
+		message, armed, ready = "", nil, nil
 		arrange()
 		refresh()
 	end
@@ -658,13 +682,17 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			message = ""
 			showHint()
 		elseif target then
-			if touch and not sameSnap(armed, target) then
+			if touch and not ready and not sameSnap(armed, target) then
 				armed = target
 				showHint()
 				return
 			end
 			local changed = BuildEdit.commit(build, picked, steps)
 			if changed ~= build then
+				-- With their only one on the mech, a new player goes on to SAVE instead of reading that none is left.
+				if isNew and Inventory.count(changed, picked) >= BuildRules.have(owned, picked) then
+					picked = nil
+				end
 				change(changed)
 				GameSounds.play("Place")
 			end
@@ -800,6 +828,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 			saved = sending
 			isNew = false
 			message, isWarning = "Saved. Your mech in the dock is rebuilt.", false
+			if isGuided then
+				message = "Saved. EXIT takes you back to your mech."
+			end
 		elseif sent and type(answer) == "table" then
 			message, isWarning = "Not saved: " .. table.concat(answer, ". "), true
 		else
@@ -882,6 +913,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 		end,
 		save = askAndSave,
 		exit = exit,
+		skipTips = function()
+			hasSkipped, isNew, ready = true, false, nil
+			repoint()
+		end,
 		build = function()
 			drawer = nil
 			arrange()
@@ -1263,11 +1298,12 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> ())
 end
 
 -- Opens the builder without the prompt at the rig, such as from the shop. Does nothing before it has started.
-local openNow: (() -> ())? = nil
-function Builder.open()
+-- `inHand` is the part to start with.
+local openNow: ((inHand: string?) -> ())? = nil
+function Builder.open(inHand: string?)
 	local start = openNow
 	if start then
-		start()
+		start(inHand)
 	end
 end
 
@@ -1285,7 +1321,7 @@ function Builder.start()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	openNow = function()
+	openNow = function(inHand: string?)
 		-- Prompts are off while the builder is open, so it never opens twice.
 		if not ProximityPromptService.Enabled then
 			return
@@ -1295,7 +1331,7 @@ function Builder.start()
 		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
-		end)
+		end, inHand)
 	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		local start = openNow

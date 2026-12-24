@@ -2,8 +2,11 @@
 -- The builder's tips for new players. Justin asked on 2026-12-23: "First time in build menu -> show them how to build",
 -- only the first time, and "It cant be super long". Every way of playing gets the same three steps.
 local BuildEdit = require("../src/shared/BuildEdit")
+local BuildRules = require("../src/shared/BuildRules")
+local Crates = require("../src/shared/Crates")
 local FirstBuild = require("../src/shared/FirstBuild")
 local Inventory = require("../src/shared/Inventory")
+local MechLayout = require("../src/shared/MechLayout")
 local StarterKit = require("../src/shared/StarterKit")
 
 local pad = { parts = "Triangle", choose = "Cross", place = "R2" }
@@ -15,6 +18,7 @@ local function view(input: FirstBuild.Input): FirstBuild.View
 		isListOpen = false,
 		isFlying = input ~= "Touch",
 		isWaiting = false,
+		isReady = false,
 		pad = pad,
 	}
 end
@@ -100,5 +104,45 @@ assert(not FirstBuild.hasAdded(starter, starter), "Nothing was added")
 assert(FirstBuild.hasAdded(starter, with), "The new part doesn't count")
 assert(not FirstBuild.hasAdded(starter, without), "Taking a part off counts as adding one")
 assert(FirstBuild.hasAdded(starter, BuildEdit.add(without, "JunkCube", above)), "Swapping a part gets stuck on step 2")
+
+-- The gun from the first crate is in hand and glows on the mech, so putting it on is one click, tap or press.
+for input, says in
+	{
+		Keys = "Click to put it on the glowing spot",
+		Touch = "Tap to put it on the glowing spot",
+		Gamepad = "Press R2 to put it on the glowing spot",
+	} :: { [FirstBuild.Input]: string }
+do
+	local now = view(input)
+	now.hasPart, now.isReady = true, true
+	local tip = FirstBuild.tip(now)
+	assert(tip.step == 2 and tip.mark == nil and tip.text == says, `{input} says "{tip.text}"`)
+end
+
+-- Every weapon the free Rustbox can hold has such a spot on the starter mech, looks forward there, and the mech with it
+-- is allowed to fight.
+local weapons = Crates.chances(Crates.list.Rustbox, "Weapon")
+assert(#weapons > 10, "The Rustbox has hardly any weapons")
+for _, chance in weapons do
+	local id = chance.id
+	local has = table.clone(StarterKit.owned)
+	has[id] = (has[id] or 0) + 1
+	local spot = assert(FirstBuild.spot(starter, id, has), `{id} has no place on the starter mech`)
+	local steps = BuildEdit.plan(starter, MechLayout.place(starter), id, spot, 0, false, has)
+	local built = BuildEdit.commit(starter, id, steps)
+	assert(#built == #starter + 1 and Inventory.count(built, id) == has[id], `{id} doesn't go on with one click`)
+	assert(steps[1].spot.back.z > 0.9, `{id} doesn't look forward`)
+	local problems = BuildRules.problems(built, has)
+	table.move(MechLayout.problems(built), 1, 9, #problems + 1, problems)
+	assert(#problems == 0, `With {id}: {table.concat(problems, ". ")}`)
+end
+-- A second cannon stands on the other shoulder, level with the first one.
+local pair = table.clone(StarterKit.owned)
+pair.JunkCannon = 2
+local other = assert(FirstBuild.spot(starter, "JunkCannon", pair))
+local plan = BuildEdit.plan(starter, MechLayout.place(starter), "JunkCannon", other, 0, false, pair)
+local places = MechLayout.place(BuildEdit.commit(starter, "JunkCannon", plan))
+local right, left = places[#starter].position, places[#places].position
+assert(left.x == -right.x and left.y == right.y and left.z == right.z, "The second cannon doesn't mirror the first")
 
 print("ok: three short tips for a first mech, with keys, touch and a controller")
