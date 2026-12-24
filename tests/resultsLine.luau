@@ -8,7 +8,7 @@ local roblox = require("@lune/roblox")
 local function nothing() end
 local pieces: { any } = {}
 local function piece(): any
-	local made = setmetatable({}, {
+	local made = setmetatable({ Size = roblox.UDim2.new() }, {
 		__index = function()
 			return nothing
 		end,
