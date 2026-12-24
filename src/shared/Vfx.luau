@@ -1,15 +1,52 @@
 --!strict
 -- What every one-shot effect is made of, without any Roblox objects. Each effect has up to eight layers, in the order
--- of AGENTS.md: core, body, dark copy, motion, contact, debris, tail and light. `src/client/Bursts.luau` plays them.
+-- of AGENTS.md: core, body, dark copy, motion, contact, debris, tail and light. `src/client/Bursts.luau` plays them. The
+-- effects here are those of abilities, shields and repairs. What burns or bursts is in `ShotFx.luau`.
 -- Sizes are in studs and times in seconds, for an effect played at scale 1. The colors and numbers are Claude's
 -- choices, for Danny's agent to judge and change.
-local Parts = require("./Parts")
-
 local Vfx = {}
 
 -- "Ball" is a glowing ball that grows or shrinks. "Puffs" is one burst of particles. "Ring" is a circle that spreads
 -- over the surface. "Line" runs to a second place. "Light" shines on what is nearby.
 export type Kind = "Ball" | "Puffs" | "Ring" | "Line" | "Light"
+export type Puff = "Smoke" | "Fire" | "Spark" | OwnPuff
+export type OwnPuff =
+	"Blaze"
+	| "Billow"
+	| "Haze"
+	| "Jet"
+	| "Star"
+	| "Heart"
+	| "Flare"
+	| "Glow"
+	| "Needle"
+	| "Ember"
+	| "Shard"
+	| "Molten"
+	| "Arc"
+-- How a picture of ours is drawn. All of them are white, so a layer gives them their color, and `bright` makes the hot
+-- middle of a flame white while its thin edges keep the color. `glow` is from 0, solid, to 1, only light.
+-- `sheets` are the names in `Shared.FxImages`, one of which is picked for each effect. Each has `grid` times `grid` frames,
+-- which play once, or of which each puff shows one if they are `still`.
+export type Picture = {
+	sheets: { string },
+	grid: number,
+	still: boolean?,
+	glow: number,
+	bright: number,
+	-- Lies flat on the surface, or always stands upright.
+	flat: boolean?,
+	level: boolean?,
+	-- The fire and the smoke of one blast come from the same simulation, so they turn the same way.
+	whole: boolean?,
+	streak: boolean?,
+	-- How fast it turns, in degrees a second.
+	spin: number?,
+	-- The share of its life after which it fades.
+	fades: number,
+	-- What is drawn over what.
+	order: number,
+}
 export type Layer = {
 	-- Which of the eight layers it is.
 	layer: number,
@@ -32,368 +69,75 @@ export type Layer = {
 	look: ("Neon" | "ForceField" | "Smoke")?,
 	-- For puffs: how many, what they are, how fast they leave and how wide they fan out, in degrees from the way the
 	-- effect points. `fall` pulls them down, `drag` slows them, `glow` is from 0 to 1, and `streak` stretches each one
-	-- along its flight.
+	-- along its flight. The first three puffs are Roblox's own pictures. `Vfx.pictures` says how the others look.
 	count: number?,
-	puff: ("Smoke" | "Fire" | "Spark")?,
+	puff: Puff?,
 	speed: number?,
 	spread: number?,
 	fall: number?,
 	drag: number?,
 	glow: number?,
-	-- How see-through the puffs start, from 0 to 1.
+	-- How see-through the puffs start, from 0 to 1. A puff with a picture of ours starts solid without it.
 	clear: number?,
 	streak: boolean?,
+	-- For puffs with a picture of ours: the color they cool down to, and how far ahead of the effect they start.
+	cools: { number }?,
+	ahead: number?,
+	-- Moves along with the block that was hit or that fired.
+	sticks: boolean?,
+	-- Shows on the ground below the effect, and only if the ground is within its blast.
+	ground: boolean?,
+	-- For rings: a wave of dust instead of a clear line.
+	soft: boolean?,
 }
--- `skipped` says why a layer is left out, by its number. An effect that plays `often`, many times a second, only
--- shows so many times at once.
-export type Effect = { layers: { Layer }, skipped: { [number]: string }, often: boolean? }
+-- `skipped` says why a layer is left out, by its number. An effect that plays `often`, many times a second, is the first
+-- to go when too much shows at once. The emitters of a `kept` one are used again and again, so there may only be a few of
+-- these.
+export type Effect = { layers: { Layer }, skipped: { [number]: string }, often: boolean?, kept: boolean? }
 
 Vfx.LAYERS = { "core", "body", "dark copy", "motion", "contact", "debris", "tail", "light" }
 -- The most particles one effect may throw, in full and on a phone.
 Vfx.MOST_PUFFS, Vfx.MOST_LIGHT_PUFFS = 120, 24
 
--- White-hot metal, fire, embers, soot, dust and old smoke for everything that burns. Abilities are a violet arc, which
--- no outline, mark or weapon uses. Repairs are the green of the repair beam.
-local HOT, FIRE, EMBER = { 255, 236, 200 }, { 255, 140, 50 }, { 255, 90, 30 }
+Vfx.pictures = {
+	-- A blast: its flames, and its smoke from the same simulation.
+	Blaze = { sheets = { "Blaze1", "Blaze2" }, grid = 4, glow = 0.15, bright = 4, whole = true, fades = 0.7, order = 0 },
+	Billow = {
+		sheets = { "Billow1", "Billow2" },
+		grid = 4,
+		glow = 0,
+		bright = 1,
+		whole = true,
+		fades = 0.7,
+		order = -3,
+	},
+	-- Thin smoke with soft edges.
+	Haze = { sheets = { "Haze" }, grid = 4, glow = 0, bright = 1, spin = 25, fades = 0.4, order = -4 },
+	-- Torn flames out of a barrel, seen from the side and from the front.
+	Jet = { sheets = { "Jet1", "Jet2" }, grid = 2, glow = 0.1, bright = 4.5, streak = true, fades = 0.6, order = 1 },
+	Star = { sheets = { "Star" }, grid = 2, glow = 0.4, bright = 9, fades = 0.6, order = 2 },
+	-- The first moment of a hit, and the flat streak of light through it.
+	Heart = { sheets = { "Heart" }, grid = 1, glow = 0.4, bright = 10, fades = 0.5, order = 3 },
+	Flare = { sheets = { "Flare" }, grid = 1, glow = 0.4, bright = 5, level = true, fades = 0.3, order = 3 },
+	Glow = { sheets = { "Glow" }, grid = 1, glow = 0.35, bright = 1.2, fades = 0.2, order = -1 },
+	Needle = { sheets = { "Needle" }, grid = 1, glow = 0.3, bright = 7, streak = true, fades = 0.5, order = 1 },
+	Ember = { sheets = { "Ember" }, grid = 1, glow = 0.3, bright = 7, fades = 0.6, order = 2 },
+	Shard = { sheets = { "Shard" }, grid = 4, still = true, glow = 0, bright = 1, spin = 500, fades = 0.8, order = 2 },
+	Molten = { sheets = { "Molten" }, grid = 1, glow = 0.3, bright = 7, flat = true, fades = 0.4, order = -5 },
+	Arc = { sheets = { "Arc" }, grid = 4, still = true, glow = 0.3, bright = 6, spin = 90, fades = 0.4, order = 2 },
+} :: { [string]: Picture }
+
+-- Sparks, soot, dust and old smoke. Abilities are a violet arc, which no outline, mark or weapon uses. Repairs are the
+-- green of the repair beam.
 local SPARK, SOOT, DUST, SMOKE = { 255, 200, 110 }, { 28, 25, 23 }, { 125, 105, 85 }, { 70, 60, 52 }
 local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
+-- For what has to stand out from a bright sky.
+local DEEP, GLASS = { 145, 45, 240 }, { 52, 16, 96 }
 -- Paler than the bubble, so that a ripple doesn't look like the blue mark of a friend.
 local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 
 local effects: { [string]: Effect } = {
-	-- A small shot on metal or ground: machine guns, pellets, seekers and drones. Many land every second.
-	Hit = {
-		often = true,
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.06, color = HOT, from = 1.5, to = 4, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.35,
-				color = SPARK,
-				from = 0.8,
-				to = 0,
-				light = true,
-				count = 8,
-				puff = "Spark",
-				speed = 60,
-				spread = 55,
-				fall = 80,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.7,
-				color = SOOT,
-				from = 3,
-				to = 8,
-				count = 2,
-				puff = "Smoke",
-				speed = 6,
-				spread = 40,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.15,
-				color = HOT,
-				from = 0.5,
-				to = 0,
-				count = 3,
-				puff = "Spark",
-				speed = 140,
-				spread = 12,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 5,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.6,
-				color = DUST,
-				from = 2,
-				to = 9,
-				count = 3,
-				puff = "Smoke",
-				speed = 14,
-				spread = 85,
-				drag = 3,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.1,
-				lasts = 1.2,
-				color = SMOKE,
-				from = 4,
-				to = 12,
-				count = 1,
-				puff = "Smoke",
-				speed = 3,
-				spread = 20,
-				fall = -4,
-			},
-		},
-		skipped = {
-			[6] = "A hit this small throws nothing that shows next to a mech.",
-			[8] = "Sixteen of these can show at once, and that many lights are too much for a phone.",
-		},
-	},
-	-- One heavy shot: cannons, railguns and missiles. Also a part that breaks off.
-	Slug = {
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = HOT, from = 4, to = 14, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.35,
-				color = FIRE,
-				from = 6,
-				to = 14,
-				light = true,
-				count = 10,
-				puff = "Fire",
-				speed = 30,
-				spread = 60,
-				glow = 0.8,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 1,
-				color = SOOT,
-				from = 8,
-				to = 22,
-				count = 6,
-				puff = "Smoke",
-				speed = 14,
-				spread = 60,
-				drag = 2,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.25,
-				color = HOT,
-				from = 1.2,
-				to = 0,
-				count = 14,
-				puff = "Spark",
-				speed = 220,
-				spread = 25,
-				fall = 60,
-				glow = 1,
-				streak = true,
-			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.35, color = DUST, from = 6, to = 40, light = true },
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.9,
-				color = SPARK,
-				from = 1.5,
-				to = 0.5,
-				count = 12,
-				puff = "Spark",
-				speed = 90,
-				spread = 70,
-				fall = 160,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.15,
-				lasts = 2.2,
-				color = SMOKE,
-				from = 10,
-				to = 30,
-				count = 4,
-				puff = "Smoke",
-				speed = 5,
-				spread = 30,
-				fall = -5,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.25, color = FIRE, from = 6, to = 45 },
-		},
-		skipped = {},
-	},
-	-- A shell that bursts on something: splash launchers and mortars. At scale 1 its ring ends 50 studs out, so play it
-	-- at the burst's radius over 50 and the ring shows exactly how far the damage reached.
-	Burst = {
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.12, color = HOT, from = 10, to = 36, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.6,
-				color = FIRE,
-				from = 18,
-				to = 44,
-				light = true,
-				count = 16,
-				puff = "Fire",
-				speed = 60,
-				spread = 80,
-				drag = 2,
-				glow = 0.7,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 1.6,
-				color = SOOT,
-				from = 24,
-				to = 60,
-				count = 10,
-				puff = "Smoke",
-				speed = 40,
-				spread = 80,
-				drag = 2,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.3,
-				color = HOT,
-				from = 2,
-				to = 0,
-				count = 20,
-				puff = "Spark",
-				speed = 320,
-				spread = 80,
-				glow = 1,
-				streak = true,
-			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.45, color = DUST, from = 10, to = 100, light = true },
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 1.4,
-				color = EMBER,
-				from = 2.5,
-				to = 1,
-				count = 14,
-				puff = "Spark",
-				speed = 150,
-				spread = 60,
-				fall = 200,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.25,
-				lasts = 3.5,
-				color = SMOKE,
-				from = 30,
-				to = 80,
-				count = 8,
-				puff = "Smoke",
-				speed = 10,
-				spread = 30,
-				fall = -8,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.4, color = FIRE, from = 10, to = 60 },
-		},
-		skipped = {},
-	},
-	-- A shell that bursts in the air: flak. The black cloud is what stays. At scale 1 it reaches 60 studs.
-	AirBurst = {
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = HOT, from = 8, to = 26, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.25,
-				color = EMBER,
-				from = 14,
-				to = 30,
-				count = 8,
-				puff = "Fire",
-				speed = 40,
-				spread = 180,
-				glow = 0.6,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 2.2,
-				color = SOOT,
-				from = 20,
-				to = 46,
-				light = true,
-				count = 12,
-				puff = "Smoke",
-				speed = 30,
-				spread = 180,
-				drag = 4,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.22,
-				color = HOT,
-				from = 1.6,
-				to = 0,
-				count = 18,
-				puff = "Spark",
-				speed = 380,
-				spread = 180,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 1.2,
-				color = SPARK,
-				from = 1.5,
-				to = 0.4,
-				count = 12,
-				puff = "Spark",
-				speed = 120,
-				spread = 180,
-				fall = 150,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.3,
-				lasts = 4,
-				color = SMOKE,
-				from = 30,
-				to = 70,
-				count = 5,
-				puff = "Smoke",
-				speed = 4,
-				spread = 180,
-				drag = 1,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.3, color = FIRE, from = 8, to = 50 },
-		},
-		skipped = { [5] = "It bursts in the air and touches nothing." },
-	},
 	-- Where a shot goes into a shield: a wave that spreads over the bubble.
 	Ripple = {
 		often = true,
@@ -435,160 +179,6 @@ local effects: { [string]: Effect } = {
 			[5] = "The wave itself runs over the bubble it touches.",
 			[6] = "Nothing breaks off a shield that holds.",
 			[8] = "Sixteen of these can show at once, and that many lights are too much for a phone.",
-		},
-	},
-	-- Two parts that hurt each other: blades, rams, fists and kicks. Sparks spray up from where they meet.
-	Grind = {
-		often = true,
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = HOT, from = 3, to = 10, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.5,
-				color = SPARK,
-				from = 1.2,
-				to = 0,
-				light = true,
-				count = 14,
-				puff = "Spark",
-				speed = 110,
-				spread = 75,
-				fall = 160,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.9,
-				color = SOOT,
-				from = 5,
-				to = 14,
-				count = 2,
-				puff = "Smoke",
-				speed = 10,
-				spread = 60,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.2,
-				color = HOT,
-				from = 0.8,
-				to = 0,
-				count = 6,
-				puff = "Spark",
-				speed = 220,
-				spread = 85,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.9,
-				color = EMBER,
-				from = 1.5,
-				to = 0.5,
-				count = 5,
-				puff = "Spark",
-				speed = 60,
-				spread = 70,
-				fall = 140,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.1,
-				lasts = 1.4,
-				color = SMOKE,
-				from = 6,
-				to = 18,
-				count = 1,
-				puff = "Smoke",
-				speed = 5,
-				spread = 30,
-				fall = -5,
-			},
-		},
-		skipped = {
-			[5] = "Two mechs meet above the ground, so there is no surface for a ring or dust.",
-			[8] = "A spinning blade throws several of these at once, and that many lights are too much for a phone.",
-		},
-	},
-	-- The end of a barrel when a gun fires. It points the way the shot goes.
-	Muzzle = {
-		often = true,
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.05, color = HOT, from = 2, to = 6, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.12,
-				color = FIRE,
-				from = 3,
-				to = 8,
-				count = 4,
-				puff = "Fire",
-				speed = 50,
-				spread = 12,
-				glow = 1,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.6,
-				color = SOOT,
-				from = 3,
-				to = 9,
-				count = 2,
-				puff = "Smoke",
-				speed = 20,
-				spread = 20,
-				drag = 3,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.12,
-				color = HOT,
-				from = 0.7,
-				to = 0,
-				count = 4,
-				puff = "Spark",
-				speed = 180,
-				spread = 8,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.05,
-				lasts = 1,
-				color = SMOKE,
-				from = 4,
-				to = 12,
-				count = 1,
-				puff = "Smoke",
-				speed = 6,
-				spread = 20,
-				fall = -4,
-			},
-		},
-		skipped = {
-			[5] = "The end of a barrel touches nothing.",
-			[6] = "Spent casings from 32 mechs would cost more than they show.",
-			[8] = "Fast guns flash many times a second, and the tracer already shows where the shot starts.",
 		},
 	},
 	-- Where a blinking mech was. Its line runs to where the mech is now. At scale 1 it fits a mech 100 studs tall.
@@ -743,12 +333,13 @@ local effects: { [string]: Effect } = {
 				kind = "Ball",
 				at = 0,
 				lasts = 0.5,
-				color = VIOLET,
+				color = DEEP,
 				from = 20,
 				to = 400,
 				look = "ForceField",
 			},
-			{ layer = 3, kind = "Ball", at = 0, lasts = 0.5, color = SOOT, from = 20, to = 380, look = "Smoke" },
+			-- Dark glass, so that the whole dome shows in front of a bright sky and not only its edge.
+			{ layer = 3, kind = "Ball", at = 0, lasts = 0.5, color = GLASS, from = 20, to = 380, look = "Smoke" },
 			{
 				layer = 4,
 				kind = "Puffs",
@@ -764,7 +355,7 @@ local effects: { [string]: Effect } = {
 				glow = 1,
 				streak = true,
 			},
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.5, color = VIOLET, from = 20, to = 400, light = true },
+			{ layer = 5, kind = "Ring", at = 0, lasts = 0.5, color = DEEP, from = 20, to = 400, light = true },
 			{
 				layer = 6,
 				kind = "Puffs",
@@ -936,99 +527,6 @@ local effects: { [string]: Effect } = {
 		},
 		skipped = { [4] = "The beam itself shows where it comes from." },
 	},
-	-- A mech that explodes. At scale 1 it fits a mech 100 studs tall.
-	Wreck = {
-		layers = {
-			{ layer = 1, kind = "Ball", at = 0, lasts = 0.16, color = HOT, from = 30, to = 110, light = true },
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.9,
-				color = FIRE,
-				from = 40,
-				to = 90,
-				light = true,
-				count = 20,
-				puff = "Fire",
-				speed = 90,
-				spread = 180,
-				drag = 2,
-				glow = 0.7,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 2.4,
-				color = SOOT,
-				from = 50,
-				to = 120,
-				count = 14,
-				puff = "Smoke",
-				speed = 60,
-				spread = 180,
-				drag = 2,
-			},
-			{
-				layer = 4,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.4,
-				color = HOT,
-				from = 3,
-				to = 0,
-				count = 28,
-				puff = "Spark",
-				speed = 420,
-				spread = 180,
-				glow = 1,
-				streak = true,
-			},
-			{
-				layer = 5,
-				kind = "Ring",
-				at = 0,
-				lasts = 0.6,
-				color = DUST,
-				from = 30,
-				to = 260,
-				fixed = true,
-				light = true,
-			},
-			{
-				layer = 6,
-				kind = "Puffs",
-				at = 0,
-				lasts = 2,
-				color = EMBER,
-				from = 4,
-				to = 1.5,
-				count = 24,
-				puff = "Spark",
-				speed = 200,
-				spread = 80,
-				fall = 200,
-				glow = 1,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.4,
-				lasts = 6,
-				color = SMOKE,
-				from = 60,
-				to = 150,
-				count = 10,
-				puff = "Smoke",
-				speed = 14,
-				spread = 30,
-				fall = -10,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.6, color = FIRE, from = 12, to = 60 },
-		},
-		skipped = {},
-	},
 }
 Vfx.effects = effects
 
@@ -1050,44 +548,6 @@ function Vfx.puffs(effect: Effect, isLight: boolean): number
 		end
 	end
 	return count
-end
-
--- Which effect a gun's shot leaves where it ends, and at what scale. `inAir` is for a shot that ended on nothing, and
--- `bursts` for a flak shell that went off. Nothing for a shot that shows no hit: a repair beam, which has its own, and
--- a shot that ended in the sky.
-function Vfx.hit(gun: Parts.Gun, inAir: boolean, bursts: boolean?): (string?, number)
-	if gun.mend then
-		return nil, 1
-	elseif gun.punch then
-		-- A fist that lands is a heavy hit. One that swings at air shows nothing.
-		return if inAir then nil else "Slug", 1
-	elseif gun.flak then
-		if bursts then
-			-- Next to a mech in the air, also when it hits that mech.
-			return "AirBurst", gun.flak / 60
-		end
-		-- One that didn't go off is only a weak hit. One that found nothing at all shows nothing.
-		return if inAir then nil else "Hit", 1
-	elseif gun.splash then
-		return if inAir then "AirBurst" else "Burst", gun.splash / (if inAir then 60 else 50)
-	elseif inAir then
-		return nil, 1
-	elseif gun.cooldown >= 1 and not gun.pellets then
-		-- One slow, hard shot. A railgun's 300 shows half again as big as a cannon's 120.
-		return "Slug", math.clamp(math.sqrt(gun.damage / 120), 1, 1.6)
-	end
-	return "Hit", 1
-end
-
--- How big the sparks are where two parts hit each other. A kick with a plain foot is 1.
-function Vfx.clash(damage: number): number
-	return math.clamp(math.sqrt(damage / 80), 0.6, 2)
-end
-
--- How big the flash at the barrel is. Slow, hard guns flash more than fast ones, and a scattergun flashes once for
--- all its pellets.
-function Vfx.muzzle(gun: Parts.Gun): number
-	return math.clamp(math.sqrt(gun.damage * (gun.pellets or 1) / 30), 0.7, 3)
 end
 
 return Vfx
