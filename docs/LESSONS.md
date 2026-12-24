@@ -249,7 +249,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Whatever breaks, burns or flies is a solid model with its own motion, or moments of simulated fire and dust that play one after another. A flat picture may only be light, such as a glow or a flash.
 - **From:** Justin, 2026-12-24
-- **Check:** `tests/moonBreak.luau` for the moon, and by eye: twenty pictures a second, next to the reference
+- **Check:** by eye: whoever made the film looks at twenty pictures a second of it, next to the reference
 - **Repeats:** 0
 
 ## The game
