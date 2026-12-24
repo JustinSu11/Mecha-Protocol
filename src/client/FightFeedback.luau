@@ -77,6 +77,7 @@ function FightFeedback.start()
 	gui.ResetOnSpawn = false
 	-- The red reaches the real edges of the glass, also beside a phone's notch, where nothing else may go.
 	local glass = Instance.new("ScreenGui")
+	TvScale.fit(glass)
 	glass.Name = "DamageEdges"
 	glass.DisplayOrder = -1
 	glass.ScreenInsets = Enum.ScreenInsets.None
