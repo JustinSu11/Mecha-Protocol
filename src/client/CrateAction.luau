@@ -64,7 +64,7 @@ local SUN: { [string]: Vector3 } = {
 	crate = V(0.75, 0.5, -0.45),
 	part = V(0.6, 0.6, -0.5),
 	clamp = V(0.35, 0.6, -0.7),
-	ready = V(0.75, 0.42, -0.5),
+	ready = V(-0.35, 0.6, 0.6),
 	charge = V(0.65, 0.5, 0.55),
 	fires = V(0.3, 0.55, -0.78),
 	poster = V(-0.8, 0.5, 0.35),
@@ -312,7 +312,14 @@ local function build(
 		cone.beam.Brightness = if one.color == WHITE then 3 else 1.6
 		-- Added to a bright sky, every color turns white. So the outer layers cover it instead.
 		cone.beam.LightEmission = one.adds
+		-- All layers lie in one plane, so without this they would take turns in front.
+		cone.beam.ZOffset = #beams * 4
 		table.insert(beams, { cone = cone, near = one.near, far = one.far, clear = one.clear })
+	end
+	-- Rings of heat that run along it.
+	local pulses: { FilmKit.Card } = {}
+	for index = 1, 7 do
+		pulses[index] = FilmKit.card(world, ACTION.shock, if index % 2 == 0 then GOLD else WHITE, 3)
 	end
 	-- `grown` is how thick it is, from 0 to 1.
 	local function shoot(from: Vector3, to: Vector3, grown: number, thick: number, now: number)
@@ -322,6 +329,17 @@ local function build(
 			layer.cone.beam.Width1 = layer.far * thick * grown * pulse
 			layer.cone.beam.Transparency = NumberSequence.new(if grown > 0.01 then layer.clear else 1)
 			layer.cone.aim(from, to)
+		end
+		local way = CFrame.lookAt(from, to)
+		for index, pulse in pulses do
+			local runs = (now * 2.4 + index / #pulses) % 1
+			local size = (84 + 190 * runs) * thick * grown
+			pulse.set(
+				way * CF(0, 0, -1250 * runs ^ 1.4 - 12) * turned(0, 0, index * 2 + now * 3),
+				size,
+				size,
+				if grown > 0.2 then 0.25 + 0.75 * runs else 1
+			)
 		end
 	end
 	local muzzleGlow = FilmKit.card(world, FilmPictures.glow, color:Lerp(FIRE, 0.5), 2.4)
@@ -641,9 +659,9 @@ local function build(
 		-- It offers its shoulder. The part weighs as much as a house, so the whole mech goes down with it and pushes back up.
 		local offers = smooth(share(0, touches, since)) * (1 - share(0, 0.12, after))
 		local body = sway(
-			9 * swing(after, 10, 4.2),
+			11 * swing(after, 10, 4),
 			-2.5 * swing(after, 8, 4),
-			outer * (2 * offers - 8 * swing(after, 8.5, 3.6)),
+			outer * (2 * offers - 14 * swing(after, 8.5, 3.4)),
 			now
 		)
 		held.slide(CF(V(16 * outer, 56, -14) * (1 - comes)) * turned(-0.9 * (1 - comes), 1.3 * (1 - comes), 0))
@@ -652,7 +670,7 @@ local function build(
 		local eye = spot + stageWay(V(reach * 1.05 * outer, -reach * 0.16, -reach * 1.2))
 		local to = spot + stageWay(V(-reach * 0.1 * outer, reach * (0.18 + 0.3 * (1 - comes)), 0))
 		lamp(1, spot + (eye - spot).Unit * 34 + V(0, 20, 0), IVORY, 4)
-		lamp(2, spot + (eye - spot).Unit * 16, GOLD, if since >= touches then 14 * (1 - share(0, 0.35, after)) else 0)
+		lamp(2, spot + (eye - spot).Unit * 16, GOLD, if since >= touches then 4 * (1 - share(0, 0.35, after)) else 0)
 		once("comes", true, function()
 			sound("Missile", 0.8)
 		end)
@@ -678,7 +696,7 @@ local function build(
 		-- The camera gives way when it hits.
 		local push = if isStill then 0 else 0.14 * early(share(0, 0.2, after))
 		light = 0.62
-		view(eye + (eye - spot) * push, to, 52, 7 * outer)
+		view(eye + (eye - spot) * push, to, 58, 7 * outer)
 		rush(spot, WHITE, if since < touches then 0.9 else 0.9 * (1 - share(0, 0.25, after)), now, 1.3)
 		if since >= touches then
 			star(spot, WHITE, high * (0.5 + 3 * after), 70, share(0, 0.09, after))
@@ -725,6 +743,12 @@ local function build(
 		return stands(-math.sin(SIDEWAYS) * -left, 0, STANDS + math.cos(SIDEWAYS) * left + back, SIDEWAYS)
 	end
 
+	-- Where the camera sees all of the mech, from its feet up, and the moon beside it. It comes a little closer from 0 to 1.
+	local function overlook(closer: number): Vector3
+		local far = (0.35 + 0.65 * tall) * (1 - 0.14 * closer)
+		return at(150 * far * outer, 72 * far, 190 * far)
+	end
+
 	-- A point far in front of the mech. `rises` is how steep the barrel looks up.
 	local function inFront(frame: CFrame, rises: number): Vector3
 		return frame.Position + frame.LookVector * 1500 + V(0, actor.height * 0.95 + 1500 * rises, 0)
@@ -744,8 +768,7 @@ local function build(
 			now
 		)
 		local drift = moved(since / lasts)
-		-- From the height of its shoulders, because the edge of the roof hides the part from below.
-		local eye = at((84 - 14 * drift) * outer, 100 * tall + 6, 140 - 22 * drift)
+		local eye = overlook(0.5 * drift)
 		for step = 0, 2 do
 			once(`step{step}`, since >= PLANTS * step / 2 - 0.02, function()
 				sound("Step", if step == 2 then 1.4 else 1)
@@ -758,7 +781,7 @@ local function build(
 		glowAt(held.muzzle(), eye, 9 * math.min(lifts, 1), 0.7 * math.min(lifts, 1))
 		lamp(1, at(outer * 84, 70 * tall, 60), hex("D8CCFF"), 3)
 		lamp(2, at(outer * 20, 50 * tall, 84), hex("C8C0FF"), 2.5)
-		view(eye, eye + stageWay(V(-60 * outer, 24, -200)), 62, 3 * outer)
+		view(eye, eye + stageWay(V(-60 * outer, 32, -200)), 62, 3 * outer)
 	end
 
 	local aimedFrom: Vector3? = nil
@@ -893,9 +916,8 @@ local function build(
 		kicks.Enabled = false
 		local breaks = BREAKS - HIT
 		local broken = since - breaks
-		cracked = share(0.12, breaks, since)
-		-- The beam arrives, stays, and thins out right before the moon breaks.
-		local flies = share(0, 0.12, since)
+		cracked = share(0.05, breaks, since)
+		-- The beam has arrived. It stays, and thins out right before the moon breaks.
 		local grown = 1 - smooth(share(breaks - 0.46, breaks - WIDER, since))
 		local isWide = since >= breaks - WIDER
 		local rough = if isStill then 0 else grown
@@ -937,21 +959,21 @@ local function build(
 		local tip = held.muzzle()
 		local drift = moved(since / lasts)
 		local gun = shoulder(face(STANDS + SKIDS * tall, 0)).Position
-		-- Over the shoulder while it shoots, then from far behind.
+		-- Over the shoulder while it shoots, then all of it.
 		local eye = if isWide
-			then at((92 - 16 * drift) * outer, 100 * tall + 6, 156 - 26 * drift)
+			then overlook(0.5 + 0.5 * drift)
 			else gun + stageWay(V(outer * (30 - 4 * since), 7, 44 - 8 * since))
-		shoot(tip.Position, tip.Position:Lerp(moon.hole, 0.05 + 0.95 * flies), grown, 1, now)
+		shoot(tip.Position, moon.hole, grown, 1, now)
 		if grown > 0.01 then
 			glowAt(tip, eye, 26 * grown, grown)
 		end
 		local hit = FilmKit.facing(moon.hole, eye)
-		if flies >= 1 and broken < 0 then
+		if broken < 0 then
 			local shines = 0.9 + 0.1 * math.sin(now * 60)
 			struck.set(hit * CF(0, 0, 60), 520 * shines, 520 * shines, 0.15 + 0.6 * (1 - grown))
 			struckFlare.set(hit * CF(0, 0, 70), 1500 * shines, 700 * shines, 0.2 + 0.6 * (1 - grown))
 		end
-		once("hit", flies >= 1, function()
+		once("hit", true, function()
 			sound("HeavyHit")
 			sound(GameSound.voice(best, true))
 		end)
@@ -977,7 +999,7 @@ local function build(
 		-- Quiet and a little darker, right before.
 		stops -= 0.9 * smooth(share(breaks - 0.3, breaks, since)) * (if broken < 0 then 1 else 0)
 		if isWide then
-			view(eye, eye + stageWay(V(-50 * outer, 28, -200)), 62 + 5 * early(share(0, 0.5, broken)), 4 * outer)
+			view(eye, eye + stageWay(V(-60 * outer, 32, -200)), 62 + 5 * early(share(0, 0.5, broken)), 4 * outer)
 		else
 			local middle = at(MOON.X, MOON.Y, MOON.Z)
 			view(eye, eye + (middle - eye).Unit * 200 + stageWay(V(-outer * 42, -26, 0)), 58 - 5 * since, 4 * outer)
@@ -1066,7 +1088,7 @@ local function build(
 			end
 		end
 		titleScale.Scale = fits
-		flash(since, 0.3, 1.8)
+		flash(since, 0.22, 1.2)
 		flash(shown - 0.12, 0.2, 0.7)
 	end
 
@@ -1122,7 +1144,9 @@ local function build(
 		muzzleFlare,
 		glint,
 	}
-	table.move(rings, 1, #rings, #cards + 1, cards)
+	for _, group in { rings, pulses } do
+		table.move(group, 1, #group, #cards + 1, cards)
+	end
 	local current = 0
 	local function draw(now: number)
 		local order = 1
@@ -1162,7 +1186,10 @@ local function build(
 		end
 		local ends = if shots[order + 1] then shots[order + 1].at else ENDS
 		shot.draw(now - shot.at, ends - shot.at, now)
-		moon.show(camera.CFrame.Position, cracked, now - BREAKS)
+		-- Before that it isn't there yet, so nothing stands behind the new part.
+		if now >= READY then
+			moon.show(camera.CFrame.Position, cracked, now - BREAKS)
+		end
 		peak.tune(stops, light)
 	end
 

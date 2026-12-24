@@ -13,12 +13,13 @@ local FilmPictures = require(script.Parent:WaitForChild("FilmPictures"))
 local FilmMoon = {}
 
 local V, CF, turned = Vector3.new, CFrame.new, CFrame.Angles
-local share, smooth, early, late = CrateFilm.share, CrateFilm.smooth, CrateFilm.early, CrateFilm.late
+local share, smooth, early = CrateFilm.share, CrateFilm.smooth, CrateFilm.early
 local hex = Color3.fromHex
 local WHITE, GOLD, EMBER = Color3.new(1, 1, 1), hex("FFC460"), hex("FF6A24")
 
--- How bright the rock inside glows: while the moon is whole, when it bursts, and once it has cooled.
-local COLD, HOT, COOLED = 1.2, 5, 1.6
+-- How bright the rock inside glows, in red, green and blue: in the cracks, when it bursts, and once it has cooled. Above 1 it
+-- shines.
+local CRACKS, HOT, COOLED = V(15, 5.6, 1.8), V(6.5, 5, 4.2), V(1.7, 1.6, 1.6)
 -- It draws together for this long before it bursts, in seconds.
 FilmMoon.GASPS = 0.22
 -- How long the burst takes to reach the mech.
@@ -31,32 +32,31 @@ local LOOSE = 7
 -- The fires: where each is, in radii from the middle, with +z toward the mech, how big, when it starts and how long it burns.
 type Fire = { x: number, y: number, z: number, size: number, starts: number, lasts: number }
 local FIRES: { Fire } = {
-	{ x = -0.12, y = 0.06, z = 0.2, size = 2.5, starts = 0, lasts = 2.3 },
-	{ x = 0.62, y = 0.35, z = -0.3, size = 1.7, starts = 0.05, lasts = 2.2 },
-	{ x = -0.7, y = -0.32, z = 0.1, size = 1.6, starts = 0.1, lasts = 2 },
-	{ x = 0.25, y = -0.7, z = 0.35, size = 1.45, starts = 0.16, lasts = 2.1 },
-	{ x = -0.45, y = 0.72, z = -0.2, size = 1.5, starts = 0.2, lasts = 1.9 },
-	{ x = 0.95, y = -0.35, z = 0.3, size = 1.15, starts = 0.34, lasts = 1.8 },
-	{ x = -1.15, y = 0.3, z = -0.1, size = 1.1, starts = 0.45, lasts = 1.8 },
-	{ x = 0.1, y = 0.95, z = 0.4, size = 1, starts = 0.6, lasts = 1.7 },
-	-- What still blows up behind the mech in the last picture.
-	{ x = 0.1, y = 0.05, z = -0.4, size = 1.9, starts = 1.5, lasts = 2.4 },
-	{ x = -0.8, y = 0.45, z = 0.2, size = 0.95, starts = 2.3, lasts = 1.7 },
-	{ x = 0.75, y = 0.6, z = 0, size = 1.15, starts = 2.8, lasts = 1.9 },
-	{ x = -0.35, y = -0.4, z = 0.3, size = 1.2, starts = 3.4, lasts = 1.9 },
-	{ x = 0.45, y = 0.1, z = 0.2, size = 1, starts = 4.1, lasts = 1.8 },
-	{ x = -0.95, y = 0.05, z = -0.2, size = 1.1, starts = 4.7, lasts = 1.8 },
+	{ x = -0.12, y = 0.06, z = 0.2, size = 2.2, starts = 0, lasts = 2.5 },
+	{ x = 0.6, y = 0.42, z = -0.4, size = 1.4, starts = 0.05, lasts = 2.3 },
+	{ x = -0.7, y = -0.32, z = 0, size = 1.35, starts = 0.1, lasts = 2.2 },
+	{ x = 0.3, y = -0.7, z = 0.1, size = 1.2, starts = 0.16, lasts = 2.3 },
+	{ x = -0.45, y = 0.72, z = -0.2, size = 1.25, starts = 0.2, lasts = 2 },
+	{ x = 1, y = -0.3, z = -0.2, size = 1, starts = 0.4, lasts = 2 },
+	{ x = -1.15, y = 0.3, z = -0.1, size = 0.95, starts = 0.55, lasts = 2 },
+	-- What still blows up in the last pictures.
+	{ x = 0.1, y = 0.05, z = -0.3, size = 1.7, starts = 1.45, lasts = 2.4 },
+	{ x = -0.8, y = 0.5, z = 0.2, size = 0.95, starts = 2.3, lasts = 1.9 },
+	{ x = 0.75, y = 0.6, z = 0, size = 1.15, starts = 2.8, lasts = 2 },
+	{ x = -0.35, y = -0.3, z = 0.3, size = 1.1, starts = 3.4, lasts = 2 },
+	{ x = 0.45, y = 0.2, z = 0.2, size = 1, starts = 4.1, lasts = 1.9 },
+	{ x = -0.95, y = 0.15, z = -0.2, size = 1.1, starts = 4.8, lasts = 1.9 },
 }
 -- Fire that shoots out of the cracks before it breaks: the way out from the middle of the hole, in degrees, and how far away.
 type Jet = { turn: number, far: number, high: number, starts: number }
 local JETS: { Jet } = {
-	{ turn = 62, far = 0.5, high = 0.62, starts = 0.3 },
-	{ turn = -38, far = 0.62, high = 0.7, starts = 0.42 },
-	{ turn = 150, far = 0.55, high = 0.75, starts = 0.52 },
-	{ turn = -112, far = 0.66, high = 0.6, starts = 0.62 },
-	{ turn = 14, far = 0.8, high = 0.85, starts = 0.7 },
-	{ turn = 100, far = 0.74, high = 0.9, starts = 0.78 },
-	{ turn = -160, far = 0.72, high = 0.85, starts = 0.84 },
+	{ turn = 62, far = 0.5, high = 0.84, starts = 0.3 },
+	{ turn = -38, far = 0.62, high = 0.94, starts = 0.42 },
+	{ turn = 150, far = 0.55, high = 1.01, starts = 0.52 },
+	{ turn = -112, far = 0.66, high = 0.81, starts = 0.62 },
+	{ turn = 14, far = 0.8, high = 1.15, starts = 0.7 },
+	{ turn = 100, far = 0.74, high = 1.22, starts = 0.78 },
+	{ turn = -160, far = 0.72, high = 1.15, starts = 0.84 },
 }
 
 export type Moon = {
@@ -69,7 +69,7 @@ export type Moon = {
 
 -- A solid piece. Its rock can glow brighter than white.
 local function solid(parent: Instance, mesh: string, picture: string, size: number): (Part, SpecialMesh)
-	local part = FilmKit.block(parent, Vector3.one, CFrame.identity, WHITE, Enum.Material.SmoothPlastic)
+	local part = FilmKit.block(parent, Vector3.one, CFrame.identity, WHITE, Enum.Material.Slate)
 	local shape = Instance.new("SpecialMesh")
 	shape.MeshType = Enum.MeshType.FileMesh
 	shape.MeshId, shape.TextureId = mesh, picture
@@ -114,7 +114,9 @@ function FilmMoon.new(
 			first = first,
 			last = #parts,
 		})
-		if index % 4 == 2 and not isLight then
+		local _, _, near = MoonBreak.sample(data, 1.2)
+		-- Smoke right in front of the camera would only be a blur.
+		if index % 3 == 2 and near < 0.4 and not isLight then
 			local smoke = Instance.new("ParticleEmitter")
 			smoke.Enabled = false
 			smoke.Texture = FilmPictures.puff
@@ -190,9 +192,7 @@ function FilmMoon.new(
 		jets[index] = FilmKit.flip(folder, { FilmPictures.jet }, 4, 2.6)
 	end
 	local crater = FilmKit.flip(folder, FilmPictures.fireball, 4, 3)
-	local heart = FilmKit.block(folder, Vector3.one, middle, hex("FFD9A0"), Enum.Material.Neon)
-	heart.Shape = Enum.PartType.Ball
-	heart.Transparency = 1
+	local heart = FilmKit.card(folder, FilmPictures.glow, hex("FFF2D8"), 4)
 	local glow = FilmKit.card(folder, FilmPictures.glow, hex("FF8A3C"), 1.5)
 	local rays = FilmKit.card(folder, FilmPictures.rays, hex("FFD9A0"), 2)
 	local embers, emberBox = FilmKit.air(folder, middle, Vector3.one * radius * 0.8, {
@@ -274,10 +274,10 @@ function FilmMoon.new(
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 
 		local heat = if isWhole
-			then COLD + (HOT - COLD) * math.max(late(cracked), gasp)
-			else COOLED + (HOT - COOLED) * math.exp(-age * 1.5)
+			then COOLED:Lerp(CRACKS, share(0, 0.25, cracked)) * (1 + 0.6 * gasp)
+			else COOLED:Lerp(HOT, math.exp(-age * 1.5))
 		for _, one in rocks do
-			one.VertexColor = V(heat, heat * 0.94, heat * 0.88)
+			one.VertexColor = heat
 		end
 
 		-- Fire out of the hole and the cracks.
@@ -285,7 +285,9 @@ function FilmMoon.new(
 		local burns = share(0.02, 0.2, cracked)
 		if isWhole and burns > 0 then
 			local size = radius * (0.34 + 0.3 * cracked) * burns
-			crater.set(toEye * CF(0, 0, 30) * turned(0, 0, cracked * 2), size, size, 0.06 + cracked * 1.6 % 0.22, 0)
+			-- Back and forth through the hottest moments, so it boils without a jump.
+			local boils = math.abs(cracked * 3 % 2 - 1)
+			crater.set(toEye * CF(0, 0, 30) * turned(0, 0, cracked * 2), size, size, 0.07 + 0.12 * boils, 0)
 		else
 			crater.set(middle, 1, 1, 0, 1)
 		end
@@ -295,11 +297,12 @@ function FilmMoon.new(
 			local at = CF(hole.X * radius * 0.6, hole.Y * radius * 0.6, 0) * out
 			local high = jet.high * radius
 			jets[index].set(
-				FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at * CF(0, high * 0.42, 0),
+				FilmKit.facing(middle.Position, eye) * CF(0, 0, radius * 0.86) * at * CF(0, high * 0.4, 0),
 				high,
 				high,
-				runs * 0.8,
-				if isWhole and runs > 0 and runs < 1 then 0 else 1
+				-- Only while the flame still hangs on the crack.
+				0.06 + runs * 0.5,
+				if isWhole and runs > 0 and runs < 1 then smooth(share(0.6, 1, runs)) else 1
 			)
 		end
 		for index, fire in FIRES do
@@ -315,17 +318,16 @@ function FilmMoon.new(
 						* turned(0, 0, fireTurns[index] + 0.25 * runs),
 					math.min(size, 2040),
 					math.min(size, 2040),
-					-- It is gone before all of it is smoke.
-					math.clamp(runs, 0, 1) ^ 0.85 * 0.66,
-					if isOn then smooth(share(0.42, 1, runs)) else 1
+					-- It burns for a long time and turns to smoke quickly.
+					0.42 * share(0, 0.66, runs) + 0.5 * share(0.66, 1, runs),
+					if isOn then smooth(share(0.7, 1, runs)) else 1
 				)
 			end
 		end
-		local lives = if isWhole then 0 else 1 - smooth(share(0.2, 5, age))
-		heart.Transparency = if isWhole then 1 else 0
-		heart.Size = Vector3.one * math.max(radius * (0.9 * math.exp(-age * 2.2) + 0.34 * lives), 1)
+		local shine = radius * 2.6
+		heart.set(toEye * CF(0, 0, 60), shine, shine, if isWhole then 1 else share(0, 0.7, age))
 		local behind = FilmKit.facing(middle.Position, eye)
-		local shines = if isWhole then 0.35 * late(cracked) else 0.35 + 0.55 * math.exp(-age * 1.2)
+		local shines = if isWhole then 0.35 * cracked else 0.35 + 0.55 * math.exp(-age * 1.2)
 		glow.set(behind * CF(0, 0, -radius * 0.9), 2040, 2040, 1 - shines)
 		rays.set(
 			behind * CF(0, 0, -radius) * turned(0, 0, age * 0.07),
