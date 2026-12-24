@@ -38,16 +38,18 @@ See-through parts: the crosshair was held on the cloaking part and then on a bla
 **3.4 iPhone 17 Pro, sideways** (`play/phone.jpg`, `play/phone-cloaked.jpg`). The Cloak button is there, above Boost and Repair. While cloaked, the button doesn't change: the seconds only stand in small green text at the top left. The FIRE button also shows, although this mech has no gun. Tapping Cloak could not be tested: the button only takes real touches and the test tool sends mouse clicks.
 
 ## 2. The duels, normal speed
-All 40 ran, every line is in `duels-normal.txt`. No red errors on the server or the client.
+**The first run doesn't count** (`duels-normal-thin-walls.txt`). Mechs got through the invisible walls and the 20-stud floor of the test. In a fast run with the same floor, 9 of 22 tracked mechs fell. I changed only `test.server.luau` in my folder (`test.server.changed.luau` here): the floor is 400 studs thick, the walls 90 thick and 600 high, and a duel ends as FELL if a mech still gets out. A mech that counts as FELL can also be one that was squeezed deep into a wall.
 
-| Melee mech | Won | Lost | Nobody after 100 s |
-|---|---|---|---|
-| Buzzsaw | 6 | 2 | 2 |
-| Buzzsaw with a cloak | 8 | 1 | 1 |
-| Gorilla | 0 | 9 | 1 |
-| Gorilla with a cloak | 2 | 7 | 1 |
+Second run: all 40 ran, every line is in `duels-normal.txt`. No red errors.
 
-- Buzzsaw loses mostly against `lopsided`. With the cloak it lands its first hit at 13.1 to 13.5 s with 100% of itself left, every time.
-- Gorilla never landed a hit in 3 of its 10 duels (`guns` runs 2 and 3, `lopsided` run 1), and it always ends with no energy.
-- Gorilla's cloak runs out before it arrives: in every duel it showed again after about 15.6 s, 244 to 253 studs away.
-- `duels/gorilla.jpg`: the arms hang from the shoulders. `duels/buzzsaw.jpg`: cutting. `duels/buzzsaw-wedged.jpg`: against the big mech Buzzsaw can end up inside it and stand there, seen for about 5 s in one duel.
+| Melee mech | Won | Lost | Nobody after 100 s | Left the floor |
+|---|---|---|---|---|
+| Buzzsaw | 8 | 0 | 1 | 1 |
+| Buzzsaw with a cloak | 9 | 0 | 1 | 0 |
+| Gorilla | 0 | 7 | 0 | 3 |
+| Gorilla with a cloak | 1 | 8 | 1 | 0 |
+
+- With the cloak Buzzsaw lands its first hit at 13.2 to 13.5 s with 100% of itself left, every time. Without it: 11.8 to 13.0 s with 80 to 100%.
+- Gorilla's cloak runs out before it arrives: after about 15.6 s, 242 to 265 studs away. Its first hit comes at 17.5 to 21.2 s.
+- Gorilla without a cloak never landed a hit in 2 of its 10 duels. Every Gorilla ran out of energy.
+- `duels/gorilla.jpg`: the arms hang from the shoulders. `duels/buzzsaw.jpg`: cutting. `duels/buzzsaw-wedged.jpg`: against the big mech Buzzsaw can end up inside it and stand there, seen for about 5 s in one duel. These pictures are from the first run.
