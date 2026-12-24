@@ -31,7 +31,7 @@ export type Fit = {
 local SHORT, NARROW = 450, 700
 type Sizes = { line: number, edge: number, gap: number, narrowest: number, widest: number, low: number, tall: number }
 local BIG: Sizes = { line = 40, edge = 16, gap = 14, narrowest = 230, widest = 300, low = 360, tall = 430 }
-local SMALL: Sizes = { line = 30, edge = 8, gap = 6, narrowest = 150, widest = 200, low = 220, tall = 300 }
+local SMALL: Sizes = { line = 30, edge = 8, gap = 6, narrowest = 150, widest = 200, low = 160, tall = 300 }
 -- Room for the scroll bar beside the cards.
 local BAR = 8
 
