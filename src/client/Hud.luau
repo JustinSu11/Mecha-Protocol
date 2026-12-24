@@ -137,6 +137,12 @@ local function readAbility(player: Player): { label: string, wait: number }?
 	return { label = Ability.LABELS[ability.name], wait = wait }
 end
 
+-- Whether the pilot is alive. After their mech is destroyed they are not, until they wake up as a new clone.
+local function isAwake(player: Player): boolean
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
 -- Whether the player stands in the elevator, where the choices and the countdown need the room.
 local function isInElevator(player: Player): boolean
 	local yard = workspace:FindFirstChild("SoloYard")
@@ -620,8 +626,10 @@ function Hud.start()
 		if step then
 			lines = HudText.guideLines(shown, prompt)
 		end
-		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way.
-		if (not ProximityPromptService.Enabled or inElevator) and #lines > 1 then
+		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way, and also
+		-- behind the card for a match reward.
+		local hasReward = MatchRewardPopup.isOpen()
+		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
 			lines = { lines[1] }
 		end
 		-- The builder has a place for that line on its own bar.
@@ -729,10 +737,12 @@ function Hud.start()
 		else
 			Guide.keepClear(nil)
 		end
-		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them.
+		-- Windows, the builder, the match results and the day's match reward need the room, so alerts wait for them. They
+		-- also wait until a destroyed pilot is awake again, because the results come a moment after the death.
 		local isBusy = step ~= nil or inElevator or isOpening or hasCard or HangarMenu.isOpen() or Tablet.isOpen()
 		local mustWait = isBusy
-			or MatchRewardPopup.isOpen()
+			or hasReward
+			or not isAwake(player)
 			or not ProximityPromptService.Enabled
 			or (isTight and phase == "End")
 		local invite = 0
