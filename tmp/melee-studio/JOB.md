@@ -31,6 +31,7 @@ Open `duels-normal.rbxl`, Play with one player and read the output until `MELEE 
 Open `play.rbxl` (Buzzsaw and Gorilla have a cloaking part in it) and Play. Copy Buzzsaw from the archive with real clicks, and fight in a match against bots.
 1. Press Q far away from the bots. Pictures: your own mech while cloaked, the dial of the ability, the energy arcs. Does the dial show how long it still lasts, and then the 10 seconds of waiting?
 2. Drive up to a bot while cloaked. Does it keep quiet until you cut? Does the cloak end at the first cut?
+   Then the question that matters most here: **can a player stay on an enemy with Buzzsaw?** Hold W, keep the camera on the bot and stay on it for 20 seconds. Count the seconds in which it cuts, and how often it slides past and has to turn back. Do it with a bot on legs and with one on wheels or tracks if there is one. Take a picture at the moment it slides past, and say why it happens: too fast, turns too slowly, slides along the enemy's side, or drives under it.
 3. Once more cloaked, get hit by a bot, or end the match while cloaked if that is quicker. Does your mech show again?
 4. In the device emulator (an iPhone, sideways): one picture of the fight HUD with the ability button.
 
