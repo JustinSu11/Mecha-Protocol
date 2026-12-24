@@ -83,6 +83,9 @@ local spins: { [Model]: number } = {}
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
+-- Mechs that their thrusters carry, until they land, and for how many seconds each pilot has held the jump key.
+local flying: { [Model]: boolean } = {}
+local pressed: { [Model]: number } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
 
@@ -394,6 +397,45 @@ local function jumpStep(mech: Model, root: BasePart, grounded: boolean, pressed:
 	return rising[mech] == true
 end
 
+-- Whether thrusters that push up carry the mech now, also while it holds its height.
+function MechDrive.isFlying(mech: Model): boolean
+	return flying[mech] == true
+end
+
+-- How fast thrusters that push up should lift the mech now, or nothing while they don't carry it. Holding the jump key
+-- takes it off the ground, and pressing it in the air catches it. From then on it holds its height until it lands.
+local function flyStep(
+	mech: Model,
+	root: BasePart,
+	isOnGround: boolean,
+	up: boolean,
+	down: boolean,
+	seconds: number
+): number?
+	local lift = number(mech, "Fly")
+	local held = if up then (pressed[mech] or 0) + seconds else 0
+	pressed[mech] = if up then held else nil
+	if lift <= 0 then
+		flying[mech] = nil
+		return nil
+	end
+	if held >= Flight.TAP or up and not isOnGround and not rising[mech] then
+		flying[mech] = true
+	end
+	if not flying[mech] then
+		return nil
+	end
+	-- Only the arena has a highest place to fly.
+	local ceiling = mech:GetAttribute("Ceiling")
+	local room = if typeof(ceiling) == "number" then ceiling - (root.Position.Y - number(mech, "Height")) else math.huge
+	local aim = Flight.aim(lift, up, down, room)
+	if isOnGround and aim <= 0 then
+		flying[mech] = nil
+		return nil
+	end
+	return aim
+end
+
 -- Whether the mech's legs keep it in the air now. It gets its time back by landing.
 local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pressed: boolean): boolean
 	if isOnGround then
@@ -463,6 +505,8 @@ function MechDrive.forget(mech: Model)
 	spins[mech] = nil
 	jumped[mech] = nil
 	rising[mech] = nil
+	flying[mech] = nil
+	pressed[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
 	trails[mech] = nil
@@ -501,8 +545,8 @@ end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
 -- `boosting` fires the thrusters that push the mech along or spin it. `jumping` makes legs jump, quadruped legs hover,
--- thrusters that push up lift it and hover pads rise, and `sinking` lowers hover pads, as Robocraft's jump and crouch
--- keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
+-- thrusters that push up lift it and hover pads rise, and `sinking` takes flyers and hover pads down, as Robocraft's
+-- jump and crouch keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
 -- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
 -- faster now.
 function MechDrive.step(
@@ -526,6 +570,7 @@ function MechDrive.step(
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
+		flying[mech] = nil
 		hangs[mech] = nil
 		trails[mech] = nil
 		tips[mech] = nil
@@ -544,6 +589,7 @@ function MechDrive.step(
 		if Tipping.isDown(tip) then
 			-- Lying on its side or getting up, it can't drive, turn, jump or fire thrusters.
 			direction, facing, boosting, up, down, sprinting = Vector3.zero, nil, false, false, false, false
+			flying[mech] = nil
 		end
 	end
 	if tip and tip.lying and not tip.righting then
@@ -558,7 +604,9 @@ function MechDrive.step(
 	end
 
 	liftStep(mech, seconds, up, down)
-	crouchStep(mech, seconds, down)
+	-- The same key takes a flyer down, and its legs only crouch once it stands on them.
+	local crouching = down and not flying[mech]
+	crouchStep(mech, seconds, crouching)
 	local slope = slopeStep(mech, root, seconds)
 	local height = (number(mech, "Height") + CLEARANCE) / slope.Y
 		+ MechDrive.hoverGap(mech)
@@ -592,7 +640,7 @@ function MechDrive.step(
 	if sprinting then
 		velocity *= Boost.SPEED
 	end
-	if down and mech:GetAttribute("CanCrouch") == true then
+	if crouching and mech:GetAttribute("CanCrouch") == true then
 		velocity *= MechDrive.CROUCH_SPEED
 	end
 	if boosting then
@@ -602,19 +650,19 @@ function MechDrive.step(
 	end
 	local push = root.AssemblyMass * MechDrive.braking(mech)
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
-	local rise = if up and not down then number(mech, "Fly") else 0
+	local aim = flyStep(mech, root, ground ~= nil, up, down, seconds)
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first.
-	if rise == 0 and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
-		rise = FLOAT_RISE
+	if not aim and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
+		aim = FLOAT_RISE
 	end
 	-- Hover pads have nothing to push with, and neither has a mech that lost everything it moves with.
 	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
-	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and rise == 0 and not down
+	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and not aim and not down
 	if hangStep(mech, root, if ground then ground - height else math.huge, wants, seconds) then
-		local _, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, HANG_RISE, workspace.Gravity, seconds)
+		local pull = Flight.pull(root.AssemblyLinearVelocity.Y, HANG_RISE, workspace.Gravity, seconds)
 		move.VectorVelocity = Vector3.new(velocity.X, HANG_RISE, velocity.Z)
 		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * pull, push)
-	elseif ground and not goingUp and rise == 0 then
+	elseif ground and not goingUp and not aim then
 		local gain = if tip then LEAN_GAIN else LIFT_GAIN
 		-- On a slope it also goes up or down as fast as the ground does.
 		local going = root.AssemblyLinearVelocity
@@ -627,8 +675,9 @@ function MechDrive.step(
 		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
-		local upward, pull = Flight.vertical(root.AssemblyLinearVelocity.Y, rise, workspace.Gravity, seconds)
-		local steer = if rise > 0 then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
+		local upward = aim or -Flight.MAX_FALL
+		local pull = Flight.pull(root.AssemblyLinearVelocity.Y, upward, workspace.Gravity, seconds)
+		local steer = if aim then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end

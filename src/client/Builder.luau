@@ -21,6 +21,7 @@ local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
+local Flight = require(Shared:WaitForChild("Flight"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -134,7 +135,8 @@ local function describeThrust(build: BuildRules.Build): string?
 		table.insert(effects, `jump {math.round(stats.jump ^ 2 / (2 * workspace.Gravity))} studs`)
 	end
 	if stats.fly > 0 then
-		table.insert(effects, `fly up {math.max(math.round(stats.fly), 1)}`)
+		local isAble = Flight.canFly(stats.fly)
+		table.insert(effects, if isAble then `fly up {math.round(stats.fly)}` else "too heavy to fly")
 	end
 	if stats.float > 0 then
 		table.insert(effects, `hover {math.round(stats.float)} s in the air`)
