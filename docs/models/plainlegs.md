@@ -1,5 +1,7 @@
 # The twelve plain legs, each with its own design
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude built these on 2026-12-22. Justin approved the shape of the plain leg and asked for many different designs, so the legs don't look copied and pasted. About these twelve Justin said yes, and that all the parts should follow this direction. IDs, names, sizes, styles and stats stay.
 
 ![The twelve legs, Junk at the top left to Forbidden at the bottom right](plainlegs.jpg)
@@ -10,7 +12,7 @@ What all twelve share: the joints of `LegSkin.SHAPES.Leg`, a black hip, knee and
 
 | Part | Design | Colors | Set | Triangles |
 | --- | --- | --- | --- | --- |
-| Crane Leg, `JunkLeg` | A bent plate, a flared shin and two toes: the sample Justin approved first | A scrapped crane: faded orange with a mint green panel from another machine | None | 20,808 |
+| Patchwork Leg, `JunkLeg` | A bent plate, a flared shin and two toes: the sample Justin approved first | A scrapped crane: faded orange with a mint green panel from another machine | None | 20,808 |
 | Jack Stand, `SalvageLeg` | Square blocks on a bare screw jack, and a square pad | Garage red worn to the metal, with a steel gray plate | None | 18,397 |
 | Lift Leg, `StreetLeg` | Three slats on the thigh, and two thin shells around a lifting cylinder | A yellow and gray scissor lift | None | 20,747 |
 | Stomper, `RiotLeg` | Thin and sharp, with a blade in front of the knee, up on its toes | Riot police navy with a white band | None | 17,453 |
@@ -45,7 +47,7 @@ Justin asked for several designs in each rarity on 2026-12-22. These 24 come nex
 | --- | --- | --- | --- | --- | --- |
 | Downspout, `JunkLeg2` | Three short pipes with flanges, each one a little out of line | Bent gutter pipes in chalky teal, with rusted flanges | None | 20,999 | 15 |
 | Odd Boot, `JunkLeg3` | One big patched plate on the outside, and nothing but the bone and a hose on the inside | One green car panel, and nothing on the other side | None | 18,655 | 14 |
-| Tow Truck, `SalvageLeg2` | A truck's leaf spring behind a plain front: five thin bows, each one shorter | A tow truck's navy paint and its own leaf springs | None | 15,744 | 14 |
+| Leaf Spring, `SalvageLeg2` | A truck's leaf spring behind a plain front: five thin bows, each one shorter | A tow truck's navy paint and its own leaf springs | None | 15,744 | 14 |
 | Toolbox Leg, `SalvageLeg3` | A slim front, and a big square case on the calf | A mechanic's orange with a steel case | None | 17,506 | 15 |
 | Coilover, `StreetLeg2` | One big coil between two cups | Bus green and cream, on one huge spring | None | 22,090 | 14 |
 | Fire Shutter, `StreetLeg3` | Flat steps all the way down, like a shutter, with the pistons showing between them | Shop shutter grey with a bright pink edge | None | 20,182 | 14 |

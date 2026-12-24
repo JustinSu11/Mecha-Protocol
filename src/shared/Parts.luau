@@ -379,7 +379,7 @@ local list: { [string]: Part } = {
 		snaps = {},
 	},
 	JunkLeg = {
-		name = "Crane Leg",
+		name = "Patchwork Leg",
 		kind = "Movement",
 		grade = 1,
 		power = 80,
