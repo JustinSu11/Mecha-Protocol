@@ -1243,13 +1243,14 @@ def pieces():
 # ---- where everything goes
 
 
-def everything(bay=1, practice=None):
+def everything(bay=1, practice=None, end=None):
     """Every piece of one bay: its name, its place, its turn around y in degrees, and more: scale, wide (stretched along x),
     flat (lying on the floor) and leaf (of the door). Walls come in KINDS versions, so neighbors differ. With `practice`, a way
-    into a practice arena runs past the bay on its "Left" or "Right", as in giant_practice.luau: that side stays empty."""
-    pick = random.Random(kind_of(bay, practice))
+    into a practice arena runs past the bay on its "Left" or "Right", as in giant_practice.luau: that side stays empty. With
+    `end`, the hall ends on that side of the bay: a wall stands there instead of piers."""
+    pick = random.Random(f"{kind_of(bay, practice)}{end or ''}")
     put = []
-    gap = {"Left": -1, "Right": 1}.get(practice, 0)
+    gap, stop = ({"Left": -1, "Right": 1}.get(v, 0) for v in (practice, end))
 
     def at(name, x, y, z, turn=0, **more):
         # Half of the way in belongs to this bay. Paint on the floor can stay.
@@ -1263,9 +1264,9 @@ def everything(bay=1, practice=None):
     lows, mids, highs = ["Shutter", "Vents", "Pipes", "Tanks"], ["A", "B", "C"], ["Plain", "Armor"]
     seen = {}
 
-    def field(x, z, turn, group, high=None, wide=1.0):
+    def field(x, z, turn, group, high=None, wide=1.0, low=None):
         """One field. It never has the bottom or the middle of the field beside it."""
-        low = pick.choice([k for k in lows if k != seen.get((group, "low"))])
+        low = low or pick.choice([k for k in lows if k != seen.get((group, "low"))])
         mid = pick.choice([k for k in mids if k != seen.get((group, "mid"))])
         seen[group, "low"], seen[group, "mid"] = low, mid
         for name in (f"WallLow{low}", f"WallMid{mid}", "WallGlass", "WallShade", f"WallHigh{high or pick.choice(highs)}"):
@@ -1289,7 +1290,7 @@ def everything(bay=1, practice=None):
     # the flanks that face it on both sides.
     lean = math.degrees(math.atan(TURN))
     side = lambda s, along, off: (s * (half(along) - off * math.cos(math.radians(lean))), along + off * math.sin(math.radians(lean)))
-    for near, turn in ((WALL - 135, 180), (WALL - 365, 180), (WALL - 295, 0)):
+    for near, turn in ((WALL - 135, 180), (WALL - 365, 180), (WALL - 295, 0)) if stop != -1 else ():
         x, z = side(-1, near, 0)
         at("PierNose", x, 0, z, turn - lean)
         if near != WALL - 295:
@@ -1300,6 +1301,14 @@ def everything(bay=1, practice=None):
         field(x, z, -s * 90 + s * lean, f"pier{s}")
         x, z = side(s, WALL - 117, 15)
         at("WallRib", x, 0, z, -s * 90 + s * lean)
+        if s == stop:
+            # The end of the hall. The rails of the lane run out under a shutter.
+            for k in range(1, 8):
+                x, z = side(s, WALL - 62 - PITCH * k, 15)
+                field(x, z, -s * 90 + s * lean, f"pier{s}", low="Shutter" if k == 6 else None)
+                x, z = side(s, WALL - 117 - PITCH * k, 15)
+                at("WallRib", x, 0, z, -s * 90 + s * lean)
+            continue
         x, z = side(s, WALL - 330, 15)
         at("PierSide", x, 0, z, -s * 90 + s * lean)
     # The wall with the door.
@@ -1311,7 +1320,13 @@ def everything(bay=1, practice=None):
         for k in range(3):
             for y in (0, 175):
                 at("ShaftPanel", s * WIDE / 2, y, DOOR - 62 - 124 * k, -s * 90)
-    at("WallRiser", -half(DOOR), 0, DOOR, -lean)
+    if stop != -1:
+        # Between the last ribs of two bays: a pipe, or one more field where there is room for it.
+        rest = 2 * (half(DOOR) - 331 - RIB / 2)
+        if rest < FIELD / 2:
+            at("WallRiser", -half(DOOR), 0, DOOR, -lean)
+        else:
+            field(-half(DOOR), DOOR, -lean, "front-1", wide=rest / FIELD)
     for k in range(4):
         at(f"DoorLeaf{'AB'[k % 2]}", 0, HIGH - 87.5 * (k + 1), DOOR - 5 - 3.5 * k, leaf=k)
     at("MarkLift", 0, HIGH + 20, DOOR + 18.6, scale=0.94)
@@ -1329,7 +1344,8 @@ def everything(bay=1, practice=None):
             for k in range(count):
                 if name or i < 7:
                     at(name or ("RoofDucts" if (k + i) % 3 else "RoofSkylight"), k * step - wide / 2, ROOF, along, wide=step / PITCH)
-        at("RoofSeam", -half(z), ROOF, z, -lean)
+        if stop != -1:
+            at("RoofSeam", -half(z), ROOF, z, -lean)
         for x in (-250, 250):
             at("RoofLamps", x, BEAMS - 10, z)
     # The spine runs from the door to the dock's number, with arms over the runway and beside the mech.
@@ -1360,9 +1376,10 @@ def everything(bay=1, practice=None):
     # The trench stops beside the pilot's rig and desk: up close, a grating this coarse is a blur.
     run("FloorTrench", apron, -half(apron), PITCH)
     # Each bay covers the seam to the bay on its left. The rails are 42 apart.
-    for off in (-21, 21):
-        at("FloorSeam", -half(lane + off), 0.02, lane + off, -lean, scale=0.42)
-    at("FloorSeam", -half(apron), 0.02, apron, -lean)
+    if stop != -1:
+        for off in (-21, 21):
+            at("FloorSeam", -half(lane + off), 0.02, lane + off, -lean, scale=0.42)
+        at("FloorSeam", -half(apron), 0.02, apron, -lean)
     at("FloorSeam", PITCH, 0.02, apron)
     flat = lambda name, x, z, turn=0, y=0.16, **more: at(name, x, y, z, turn, flat=True, **more)
     # The rails of the haulers cross the runway in its gap.
@@ -1484,26 +1501,37 @@ def join(items, version):
 
 
 @functools.cache
-def joined(kind, practice=None):
+def joined(kind, practice=None, end=None):
     """The large meshes of one version of the bay."""
-    return join(everything(kind, practice), {"Walls": "AB"[kind] + (practice or ""), "GroundMarks": practice or ""})
+    ends = f"End{end}" if end else ""
+    names = {"Walls": "AB"[kind] + (practice or "") + ends, "GroundMarks": practice or ""}
+    if end == "Left":
+        # Without the seams to a bay on the left.
+        names |= {"Roof": ends, "Ground": ends}
+    return join(everything(kind, practice, end), names)
 
 
 @functools.cache
 def joined_way():
-    return join(way_in(), dict.fromkeys(("Walls", "Ground", "Roof"), "Way"))
+    made = join(way_in(), dict.fromkeys(("Walls", "Ground", "Roof"), "Way"))
+    for m in made:
+        if m.name == "BayRoofWay":
+            # A speck under the floor by the lane. On the lowest graphics level Roblox hides what is over about 500 studs away at its
+            # nearest point, and then the lintel was gone for a pilot who drove up to it.
+            m.face([(0, -4, 0), (0.1, -4, 0), (0, -4, 0.1)], [(0, 0)] * 3, [(0, 1, 0)] * 3)
+    return made
 
 
-def layout(bay=1, practice=None):
+def layout(bay=1, practice=None, end=None):
     """What gets placed in a bay: the large meshes of its version, and the pieces that are not part of them. The bay with the way
     in on its right also places the doorway."""
-    put = [{"piece": m.name, "at": (0, 0, 0), "turn": 0} for m in joined(kind_of(bay, practice), practice)]
+    put = [{"piece": m.name, "at": (0, 0, 0), "turn": 0} for m in joined(kind_of(bay, practice), practice, end)]
     if practice == "Right":
         # Half a bay further around the arena, and ASIDE from there.
-        q = math.pi / 32
+        q = math.atan(TURN)
         x, z = DOCK * math.sin(q) + ASIDE * math.cos(q), DOCK * math.cos(q) - ASIDE * math.sin(q) - DOCK
         put += [{"piece": m.name, "at": (x, 0, z), "turn": math.degrees(q)} for m in joined_way()]
-    return put + [item for item in everything(bay, practice) if part_of(item) is None]
+    return put + [item for item in everything(bay, practice, end) if part_of(item) is None]
 
 
 def to_blender(m):
