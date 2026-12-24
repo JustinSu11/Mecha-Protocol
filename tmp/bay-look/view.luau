@@ -18,17 +18,16 @@ local VIEWS = {
 	roof = { V(-200, 30, -300), V(120, 420, 80), 54 },
 	wall = { V(300, 60, -60), V(330, 150, 310), 60 },
 	floor = { V(-60, 40, -300), V(-200, 0, -420), 60 },
-	-- The number at the end is another dock than 22. Bays 21 to 24 share a hall, with a way into a practice arena between 22 and 23.
 	number = { V(0, 230, -260), V(0, 340, 180), 60 },
 	desk = { V(196, 9, -236), V(214, 6, -214), 50 },
 	airlock = { V(-60, 60, -260), V(20, 200, -695), 60 },
-	way = { V(330, 24, -330), V(445, 200, 320), 62, 22 },
-	inside = { V(465, 60, 900), V(440, 160, 300), 62, 22 },
-	left = { V(-200, 120, -300), V(-330, 160, 300), 60, 23 },
-	hall = { V(-1100, 60, -430), V(500, 150, -400), 60 },
-	ending = { V(250, 60, -420), V(-420, 190, -120), 62, 21 },
-	corner = { V(60, 40, -300), V(-383, 150, -595), 60, 21 },
+	hall = { V(-900, 200, -330), V(500, 150, -300), 60 },
+	seam = { V(60, 40, -300), V(-383, 150, -595), 60 },
+	launch = { V(150, 130, -560), V(-10, 0, -800), 62 },
+	launch2 = { V(-40, 12, -950), V(20, 60, -600), 70 },
+	yard = { V(-350, 160, -1700), V(0, 170, -968), 60 },
 	back = { V(60, 30, -930), V(-60, 170, -595), 60 },
+	ring = { V(0, 5200, -4170), V(0, 0, -4169), 60 },
 	own = { V(0, 0, 0), V(0, 0, 1), 70 },
 	trim = { V(-60, 6, 200), V(-90, 34, 310), 50 },
 	between = { V(0, 200, -900), V(0, 170, -595), 60 },
@@ -77,7 +76,7 @@ return function(name, lightName)
 	local ring = yard.HangarRing
 	local bay = CFrame.new(yard:GetPivot().Position)
 		* ring[`Shell{view[4] or 22}`].Lintel.CFrame.Rotation
-		* CFrame.new(0, 0, 8970)
+		* CFrame.new(0, 0, 4170)
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	Lighting.Ambient = light.ambient
 	Lighting.OutdoorAmbient = light.ambient
