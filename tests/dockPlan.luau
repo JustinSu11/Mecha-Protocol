@@ -17,6 +17,23 @@ assert(DockPlan.IN * 2 == WAY_OUT, "The walkways leave the way out free")
 assert(DockPlan.IN == DockPlan.BRIDGE, "The two halves of the closed bridge meet, with no gap to step over")
 assert(math.abs(DockPlan.FRONT) - 18 >= MECH / 2, "The closed bridge stays out of the mech's own space")
 
+-- Plugged in, the feet of any avatar stand on the base of the rig, which is 3 studs under its marker. On 2026-12-24 one whose
+-- hips are 2.158 up had its toes in the base. A body is as high as its hips and half of its root part, from the soles to the middle.
+for _, avatar in { { 2, 2 }, { 2.158, 2 }, { 1.4, 1.5 }, { 2.8, 2.3 } } do
+	local hips, root = avatar[1], avatar[2]
+	local soles = 12 + DockPlan.pilotRise(hips, root) - root / 2 - hips
+	assert(
+		math.abs(soles - (12 - 3)) < 1e-4,
+		`The soles of a pilot with hips at {hips} are {soles - 9} studs off the base`
+	)
+end
+local docksCode = fs.readFile("src/server/Docks.luau")
+local home = assert(string.match(docksCode, "function Docks%.bringHome.-\nend"))
+assert(
+	string.find(home, "pilotRise(humanoid.HipHeight, body.Size.Y)", 1, true),
+	"Players don't stand by their own height"
+)
+
 -- Where a point of a bridge half ends up on the ground. Closed, a half reaches from the walkway to the middle.
 local function turned(side: number, x: number, z: number, open: number): (number, number)
 	local angle = DockPlan.bridgeTurn(side, open)
