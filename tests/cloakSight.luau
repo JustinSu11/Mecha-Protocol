@@ -296,7 +296,7 @@ other.DescendantAdded.fire(mesh)
 for _ = 1, 2 / FRAME do
 	wait(FRAME)
 	local shows, pieceShows = 1 - shown(other), 1 - mesh.LocalTransparencyModifier
-	assert(pieceShows > 0 and pieceShows < shows / 2, `A piece shows {pieceShows}, and a block {shows}`)
+	assert(pieceShows > 0 and pieceShows < shows / 3, `A piece shows {pieceShows}, and a block {shows}`)
 end
 
 -- Without a mech in the fight, it counts from the camera.
