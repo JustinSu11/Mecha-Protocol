@@ -3,6 +3,7 @@
 local BuildRules = require("../src/shared/BuildRules")
 local ColorLocks = require("../src/shared/ColorLocks")
 local Crates = require("../src/shared/Crates")
+local FirstBuild = require("../src/shared/FirstBuild")
 local Levels = require("../src/shared/Levels")
 local Looks = require("../src/shared/Looks")
 local Paint = require("../src/shared/Paint")
@@ -44,6 +45,8 @@ for _, look in Looks.list do
 end
 -- Testers start in the hangar, not in the first fight.
 assert(save.firstFightDone, "The first fight would start")
+-- Nor do they get the builder's tips for new players.
+assert(save.extras[FirstBuild.DONE] == 1, "A tester would get the first-time tips in the builder")
 -- The kit is still a save the game can read.
 local raw = { save = save }
 local status, again = SaveRecord.open(raw, "studio", 0)

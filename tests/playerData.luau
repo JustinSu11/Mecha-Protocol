@@ -370,4 +370,19 @@ save.crates.Warden, roll = 10, 0.999
 won = assert(server.data.openCrates(player, "Warden", "Weapon", true))
 assert(string.match(won[37], "^Siege") and save.kingpinDry == 0, `The tenth of ten Wardens was {won[37]}`)
 
+-- The builder's tips are for a player's first time (Justin, 2026-12-23). A new player gets them, and whoever saved a
+-- mech never sees them again, on any server.
+local FirstBuild = require("../src/shared/FirstBuild")
+local before, after = newServer("Before"), newServer("After")
+player = before.join(77)
+pass(5)
+assert(player:GetAttribute(FirstBuild.DONE) == nil, "A new player gets no tips in the builder")
+before.data.markBuilt(player)
+assert(player:GetAttribute(FirstBuild.DONE) ~= nil, "The tips stay after saving a mech")
+before.leave(player)
+pass(20)
+back = after.join(77)
+pass(5)
+assert(back:GetAttribute(FirstBuild.DONE) ~= nil, "The tips come back on the next visit")
+
 print("ok: saves survive leaving, moving on and shutting down")

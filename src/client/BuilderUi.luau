@@ -10,6 +10,7 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
+local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
@@ -25,6 +26,7 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TipRing = require(script.Parent:WaitForChild("TipRing"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -76,6 +78,8 @@ export type Screen = {
 	arrange: (layout: BuilderLayout.Layout) -> (),
 	render: (view: View) -> (),
 	hint: (text: string, isWarning: boolean) -> (),
+	-- A new player's tip, and the part it means. Nothing puts it away.
+	tip: (tip: FirstBuild.Tip?, part: string?) -> (),
 	-- What the match is doing, such as the time to the next one.
 	clock: (text: string) -> (),
 	covers: (at: Vector2) -> boolean,
@@ -348,6 +352,36 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	hintLabel.BackgroundTransparency = 0.35
 	hintLabel.TextXAlignment = Enum.TextXAlignment.Center
 	Ui.fitText(hintLabel, 24)
+
+	-- A new player's tip takes the place of the line of help, and a ring marks what it says to press.
+	local tipHolder = Instance.new("Frame")
+	tipHolder.BackgroundTransparency = 1
+	tipHolder.Parent = root
+	local tipPlate = Instance.new("Frame")
+	tipPlate.AnchorPoint = Vector2.new(0.5, 0)
+	tipPlate.Position = UDim2.fromScale(0.5, 0)
+	tipPlate.Size = UDim2.fromScale(0, 1)
+	tipPlate.AutomaticSize = Enum.AutomaticSize.X
+	tipPlate.BackgroundTransparency = 1
+	tipPlate.Visible = false
+	tipPlate.Parent = tipHolder
+	Ui.list(tipPlate, 0, true)
+	local tipStep = Ui.label(tipPlate, "", 17, Ui.fonts.number)
+	tipStep.LayoutOrder = 1
+	tipStep.BackgroundColor3 = Ui.colors.rust
+	tipStep.BackgroundTransparency = 0
+	tipStep.TextColor3 = Ui.colors.ink
+	local tipText = Ui.label(tipPlate, "", 17, Ui.fonts.strong)
+	tipText.LayoutOrder = 2
+	tipText.BackgroundColor3 = Ui.colors.steel
+	tipText.BackgroundTransparency = Ui.PANEL_FADE
+	for _, label in { tipStep, tipText } do
+		label.Size = UDim2.fromScale(0, 1)
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.TextWrapped = false
+		Ui.pad(label, 10, 0)
+	end
+	local tipRing = TipRing.create()
 
 	-- The name of the part in hand, above the quick slots.
 	local tagHolder = Instance.new("Frame")
@@ -746,6 +780,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		hintLabel.AnchorPoint = if hangs then Vector2.zero else Vector2.new(0, 1)
 		hintLabel.Position = if hangs then UDim2.new() else UDim2.fromScale(0, 1)
 		hintLabel.TextSize = if compact then 14 else 16
+		place(tipHolder, BuilderLayout.tip(layout))
+		tipText.TextSize = if compact then 14 elseif layout.look then 20 else 17
+		tipStep.TextSize = tipText.TextSize
 		place(tagHolder, layout.tag)
 		tag.TextSize = if compact then 15 else 19
 		place(help, layout.help)
@@ -1009,6 +1046,23 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		hintLabel.Visible = text ~= ""
 	end
 
+	function screen.tip(tip: FirstBuild.Tip?, part: string?)
+		tipPlate.Visible = tip ~= nil
+		local marked: GuiObject? = nil
+		if tip then
+			tipStep.Text, tipText.Text = `{tip.step}/{FirstBuild.STEPS}`, tip.text
+			local card = cards[part or ""]
+			if tip.mark == "Parts" then
+				marked = partsButton
+			elseif tip.mark == "Save" then
+				marked = saveButton
+			elseif tip.mark == "Card" and card then
+				marked = card.button
+			end
+		end
+		tipRing.mark(marked)
+	end
+
 	function screen.clock(text: string)
 		clock.Text = string.upper(text)
 	end
@@ -1113,6 +1167,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	function screen.destroy()
 		isGone = true
 		Players.LocalPlayer:SetAttribute("ThanksTop", nil)
+		tipRing.destroy()
 		root:Destroy()
 	end
 
