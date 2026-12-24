@@ -188,7 +188,7 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	for _, hit in hits do
 		if hit.damage > 0 then
 			MechHealth.hitPart(hit.mech, hit.index, hit.damage, hit.by, meansOf(hit.with))
-			if shreds(hit.with) then
+			if shreds(hit.with) and MechHealth.mayHurt(hit.by, hit.mech) then
 				MechHealth.shred(hit.mech, hit.index)
 			end
 		end

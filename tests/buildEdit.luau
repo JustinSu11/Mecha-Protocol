@@ -208,15 +208,15 @@ local topped = BuildEdit.add(core, "JunkFrame", middle)
 local inTheWay = BuildEdit.plan(topped, MechLayout.place(topped), "JunkFrame", middle, 0, false, plenty)
 assert(inTheWay[1].blocked == "Another part is in the way")
 assert(BuildEdit.commit(topped, "JunkFrame", inTheWay) == topped, "A blocked part changes nothing")
--- Cubes on top of a 20-stud frame, 10 studs each: ten of them make a mech 120 studs tall.
+-- Cubes on top of a 20-stud frame, 10 studs each: 31 of them make a mech 330 studs tall, which is 33 cubes, the limit.
 local tower = core
-for height = 1, 10 do
+for height = 1, 31 do
 	tower = BuildEdit.add(tower, "JunkCube", { cell = cell(0, height, 0), face = 1 })
 end
-assert(#tower == 11, "Ten cubes on the frame make a mech 120 studs tall")
+assert(#tower == 32, "31 cubes on the frame make a mech 330 studs tall")
 local tooTall =
-	BuildEdit.plan(tower, MechLayout.place(tower), "JunkCube", { cell = cell(0, 11, 0), face = 1 }, 0, false, plenty)
-assert(tooTall[1].blocked == "That makes the mech bigger than 120 studs")
+	BuildEdit.plan(tower, MechLayout.place(tower), "JunkCube", { cell = cell(0, 32, 0), face = 1 }, 0, false, plenty)
+assert(tooTall[1].blocked == "That makes the mech bigger than 330 studs")
 local full = LoadTestBuild()
 assert(#full == BuildRules.MAX_PARTS, `Only {#full} parts fit`)
 local fullSpots = MechLayout.place(full)

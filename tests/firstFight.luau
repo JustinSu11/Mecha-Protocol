@@ -52,6 +52,13 @@ view.hasCrateFailed = true
 assert(string.find(Steps.prompt("Crate", view), "Shop"), "Nobody tells them where the Rustbox is")
 view.isPiloting = true
 
+-- A hangar with a yard has no airlocks to walk into.
+view.hasYard = true
+assert(Steps.prompt("Airlock", view) == "Drive into the yard for a real match")
+view.input = "Touch"
+assert(Steps.prompt("Airlock", view) == "Drive into the yard")
+view.input, view.hasYard = "Keys", nil
+
 -- The marker: on its spot, or at the edge on the side to turn to.
 local function marker(x: number, y: number, depth: number): string
 	local left, top = Steps.markerAt(x, y, depth, 1000, 600, {})
@@ -227,6 +234,7 @@ local function play(save: any, isLoading: boolean?): World
 			end,
 		},
 		ClearSpot = nil :: any,
+		PracticeTarget = nil :: any,
 		Collisions = { add = function() end },
 		Funnels = {
 			firstFight = function(_, stage, inMech)
@@ -370,6 +378,7 @@ local function play(save: any, isLoading: boolean?): World
 		},
 	}
 	modules.ClearSpot = luau.load(fs.readFile("src/server/ClearSpot.luau"), options)()
+	modules.PracticeTarget = luau.load(fs.readFile("src/server/PracticeTarget.luau"), options)()
 	local FirstFight = luau.load(fs.readFile("src/server/FirstFight.luau"), options)()
 	function world.tick()
 		if coroutine.status(thread) == "dead" then
@@ -407,6 +416,7 @@ local world = play(newSave())
 assert(world.boards == 1 and world.guide() == "Walk", "A new player starts in their mech")
 local target = world.targets[1]
 assert(#world.targets == 1 and target.Name == "Target7" and target:GetAttribute("Armed") == true)
+assert(target:GetAttribute("TargetOf") == 7, "Somebody else could hurt this target in the yard")
 assert((target.at - zone.Position).Magnitude > 110, "The target stands in the scrap")
 assert(#target.enemies() == 0, "The target shoots someone who isn't there yet")
 assert(world.tick() and world.player:GetAttribute("GuideAt") == corner, "The marker doesn't lead around the walls")

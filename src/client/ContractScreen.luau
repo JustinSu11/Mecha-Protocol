@@ -508,6 +508,11 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 			end
 			local count, following = FirstSteps.progress(isDone)
 			done.Text = tostring(count)
+			local state = ReplicatedStorage:FindFirstChild("MatchState")
+			local hasYard = state ~= nil and state:GetAttribute("HasYard") == true
+			for _, step in FirstSteps.list do
+				cards[step.id].how.Text = if hasYard then step.yardHow or step.how else step.how
+			end
 			for id, item in cards do
 				local isNext = following ~= nil and following.id == id
 				item.tick.Visible, item.nextTag.Visible = isDone(id), isNext

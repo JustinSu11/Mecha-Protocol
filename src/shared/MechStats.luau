@@ -55,6 +55,8 @@ export type Stats = {
 	-- How far apart its feet stand, front to back or side to side, whichever is less, for each stud that the middle of its
 	-- weight is above the ground. A tall or narrow mech has less, and gets knocked over more easily.
 	stance: number,
+	-- The longest side of the box around it, in studs.
+	size: number,
 	height: number,
 	-- How far a mech on nothing but hover pads, rotors and wings floats above the ground, wherever they sit. 0 for
 	-- anything else.
@@ -250,6 +252,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		heft = 1,
 		balance = balance,
 		stance = stance,
+		size = math.max(high.x - low.x, high.y - low.y, high.z - low.z),
 		height = -low.y,
 		-- Justin chose on 2026-12-21 that hover pads too heavy for what they carry sink to the ground, as in Robocraft.
 		hoverGap = if moving > 0 and hovering == moving and weight <= carry then MechStats.HOVER_GAP else 0,
