@@ -214,12 +214,17 @@ function ThrusterFlames.start()
 	Nearby.animate(function(mech)
 		-- A cloak hides the flames from other players.
 		local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= own
-		local on = mech:GetAttribute("Thrusting") == true and not isHidden
+		local pushes = mech:GetAttribute("Thrusting") == true and not isHidden
+		local lifts = mech:GetAttribute("Lifting") == true and not isHidden
+		local root = mech.PrimaryPart
 		for _, block in WorkingParts.of(mech) do
 			local part = Parts.list[block.Name]
 			if not part or not part.thrust or not block:IsA("BasePart") then
 				continue
 			end
+			-- A flyer holds its height without the thrusters that push it along.
+			local isLift = root ~= nil and root.CFrame:VectorToObjectSpace(block.CFrame.LookVector).Y > 0.5
+			local on = if isLift then lifts else pushes
 			local nozzle = flames[block]
 			if nozzle and nozzle.Parent == nil then
 				nozzle = nil

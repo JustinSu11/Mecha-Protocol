@@ -171,6 +171,12 @@ modules.TvScale = {
 local buttons: { [string]: any } = {}
 local windows: { [string]: any } = {}
 modules.ShopUi = thing({
+	tall = function(pixels)
+		return pixels
+	end,
+	pick = function(pc)
+		return pc
+	end,
 	button = function(_, text: string)
 		local button = thing()
 		buttons[text] = button
@@ -201,7 +207,7 @@ look()
 local function key()
 	keys.Leaderboard("Leaderboard", roblox.Enum.UserInputState.Begin)
 end
-buttons.LEADERBOARD.fire("Activated")
+buttons.Leaderboard.fire("Activated")
 look()
 assert(Tablet.isOpen(), "the LEADERBOARD button doesn't open the Leaderboard")
 

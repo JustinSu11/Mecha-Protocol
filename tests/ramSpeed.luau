@@ -38,6 +38,9 @@ local modules: { [string]: any } = {
 		holds = function()
 			return true
 		end,
+		ceiling = function()
+			return 1800
+		end,
 	},
 }
 local shared = {}

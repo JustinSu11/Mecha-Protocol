@@ -21,6 +21,7 @@ local BuildSummary = require(Shared:WaitForChild("BuildSummary"))
 local Chassis = require(Shared:WaitForChild("Chassis"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
+local Flight = require(Shared:WaitForChild("Flight"))
 local Inventory = require(Shared:WaitForChild("Inventory"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -40,6 +41,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
@@ -49,8 +51,8 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Copied from the archive. Get the gray parts from the list at the right or remove them, then save. "
-	.. "Colors you don't have yet are left off. Exit without saving to keep your old build."
+local COPIED = "Get the gray parts from the list or remove them, then save. Colors you don't have are left off. "
+	.. "Exit to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
 -- How far a stick pushed all the way turns the camera in a second, in the same pixels.
@@ -96,7 +98,8 @@ local NUMBER_KEYS = {
 
 -- What the builder keeps between visits: the mirror, the quick slots and the open tab.
 local mirror = false
--- Where the mirror runs, in half cells right of the middle of the grid. [ and ] move it, as in Robocraft.
+-- Where the mirror runs, in half cells right of the middle of the grid. It goes on in the middle of the mech, and [ and ]
+-- move it, as in Robocraft.
 local mirrorLine = 0
 local slots: { string } = {}
 local tab: Parts.Kind? = nil
@@ -119,9 +122,13 @@ type Remotes = { load: RemoteFunction, save: RemoteFunction, saveSchemes: Remote
 -- A mouse button or a finger held down. A finger is told apart from the others by its own input.
 type Press = { kind: Enum.UserInputType, input: InputObject, travel: number, last: Vector2, isDrag: boolean }
 
+-- Whether this is still the finger or the mouse button that started the press.
+local function isSame(press: Press, input: InputObject): boolean
+	return press.kind == input.UserInputType and (press.kind ~= Enum.UserInputType.Touch or press.input == input)
+end
+
 -- What the boost key will do, so nobody spins by accident.
-local function describeThrust(build: BuildRules.Build): string?
-	local stats = MechStats.of(build)
+local function describeThrust(stats: MechStats.Stats): string?
 	local x, z = math.round(stats.push.x), math.round(stats.push.z)
 	local effects: { string } = {}
 	if z ~= 0 then
@@ -134,7 +141,8 @@ local function describeThrust(build: BuildRules.Build): string?
 		table.insert(effects, `jump {math.round(stats.jump ^ 2 / (2 * workspace.Gravity))} studs`)
 	end
 	if stats.fly > 0 then
-		table.insert(effects, `fly up {math.max(math.round(stats.fly), 1)}`)
+		local isAble = Flight.canFly(stats.fly)
+		table.insert(effects, if isAble then `fly up {math.round(stats.fly)}` else "too heavy to fly")
 	end
 	if stats.float > 0 then
 		table.insert(effects, `hover {math.round(stats.float)} s in the air`)
@@ -146,8 +154,8 @@ local function describeThrust(build: BuildRules.Build): string?
 end
 
 -- Warns about a mech that is too tall for its feet.
-local function describeBalance(build: BuildRules.Build): string?
-	local balance = MechStats.of(build).balance
+local function describeBalance(stats: MechStats.Stats): string?
+	local balance = stats.balance
 	if balance >= 0.995 then
 		return nil
 	end
@@ -208,6 +216,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The build the server has. Any other build has changes to save.
 	local saved = firstBuild
 	local saving = false
+	-- The first thing that keeps the server from taking the build, loose parts left out.
+	local lacks: string? = nil
 	local isOpen = true
 
 	local tool: BuilderUi.Tool = "Build"
@@ -256,6 +266,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- copy would look as if the click had failed. So nothing shows until the player points elsewhere or clicks again.
 	local justAdded, quiet = false, nil :: BuildEdit.Aim?
 	local steps: { BuildEdit.Step } = {}
+	-- Why nothing can go where the player points, when there is no spot to show it on.
+	local noRoom: string? = nil
+	-- Whether this hold of the right button already said a part stays.
+	local toldStays = false
 	-- On a phone, the first tap shows the part and the second one on the same spot adds it.
 	local armed: BuildEdit.Aim? = nil
 	-- The placed part under the pointer.
@@ -341,6 +355,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
 			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+		elseif noRoom then
+			screen.hint(noRoom, true)
 		elseif message ~= "" then
 			screen.hint(message, isWarning)
 		else
@@ -409,13 +425,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local function point(at: Vector2?)
 		pointer = at
 		local hit = if at then hitAt(at) else nil
-		target = nil
+		target, noRoom = nil, nil
 		if hit and tool == "Build" and picked and hit.index then
 			-- Like a cube in Robocraft, the part goes in the cell next to the side that is pointed at.
-			target = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
+			target, noRoom = BuildEdit.aimAt(build, picked, hit.index, hit.point, hit.normal)
 		end
 		if ready and not (at and isCovered(at)) then
-			target = ready
+			target, noRoom = ready, nil
 		end
 		hovered = if hit then hit.index else nil
 		showTarget()
@@ -433,7 +449,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			point(crosshair())
 		elseif byTouch then
 			-- A phone has no pointer, but a part waiting for its second tap stays where it is.
-			pointer, hovered, target = nil, nil, ready or armed
+			pointer, hovered, target, noRoom = nil, nil, ready or armed, nil
 			showTarget()
 		else
 			point(pointer)
@@ -441,13 +457,19 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	end
 
 	local function arrange()
+		-- The builder's screen reaches up into the strip where Roblox's buttons are.
+		local strip = TopStrip.height()
+		local left, right = TopStrip.taken(gui)
 		local layout = BuilderLayout.of(
 			TvScale.size(gui).X,
-			TvScale.size(gui).Y,
+			TvScale.size(gui).Y + strip,
 			drawer,
 			tool == "Paint",
 			tab == nil or tab == "Structure",
-			KeyNames.onPad()
+			KeyNames.onPad(),
+			left,
+			right,
+			UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		)
 		if isGuided and not KeyNames.onPad() then
 			layout.look = false
@@ -465,7 +487,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		-- The camera counts in screen pixels.
 		stage.frame({
 			x = corner.X + free.x * scale,
-			y = corner.Y + free.y * scale,
+			y = corner.Y + (free.y - strip) * scale,
 			w = free.w * scale,
 			h = free.h * scale,
 		})
@@ -506,15 +528,18 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			table.move(sources, 1, #sources, #notes + 1, notes)
 		end
 		-- Such a mech may still fight, so this is only a note.
-		local hangs = MechLayout.hanging(whole, MechLayout.place(whole))
+		-- The slow work on a big mech is done once here and handed on.
+		local wholeSpots = if whole == build then spots else MechLayout.place(whole)
+		local stats = MechStats.of(whole, nil, wholeSpots)
+		local hangs = MechLayout.hanging(whole, wholeSpots)
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(whole)
+		local thrust = describeThrust(stats)
 		if thrust then
 			table.insert(notes, thrust)
 		end
-		local balance = describeBalance(whole)
+		local balance = describeBalance(stats)
 		if balance then
 			table.insert(notes, balance)
 		end
@@ -524,7 +549,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local entries = Inventory.entries(owned, build, tab, search, block)
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
-		local summary = BuildSummary.of(whole, owned)
+		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
+		lacks = summary.problems[1]
 		local alone = looseText()
 		if alone then
 			summary.ready = false
@@ -576,7 +602,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		local changed = BuildEdit.remove(build, index, twin)
 		if changed == build then
-			say("The last block stays, so there is something to build on.", true)
+			-- A held button keeps trying, and says it only once.
+			if not (nextStrike and toldStays) then
+				toldStays = true
+				say("The last block stays, so there is something to build on.", true)
+			end
 			return
 		end
 		change(changed)
@@ -622,6 +652,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 
 	local function setMirror()
 		mirror = not mirror
+		if mirror then
+			mirrorLine = BuildEdit.middle(build, spots)
+		end
 		GameSounds.play("Turn")
 		message = ""
 		refresh()
@@ -630,10 +663,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- Moves the mirror half a cell left or right, and turns it on.
 	local function moveMirror(by: number)
 		local limit = 2 * BuildRules.MAX_CELL
-		mirrorLine = math.clamp(mirrorLine + by, -limit, limit)
+		local middle = BuildEdit.middle(build, spots)
+		mirrorLine = math.clamp((if mirror then mirrorLine else middle) + by, -limit, limit)
 		mirror = true
 		GameSounds.play("Turn")
-		say(if mirrorLine == 0 then "The mirror runs through the middle." else "The mirror moved.")
+		say(if mirrorLine == middle then "The mirror runs through the middle." else "The mirror moved.")
 		refresh()
 	end
 
@@ -666,6 +700,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				return
 			end
 		end
+		if BuildEdit.crowded(build, spots, id, steps) then
+			return
+		end
 		local placed: { MechLayout.Vec } = {}
 		for _, planned in steps do
 			table.insert(placed, planned.spot.position)
@@ -693,6 +730,10 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			message = ""
 			showHint()
 		elseif target then
+			-- The hint already says why. Only a click or tap makes the sound, never a sweep.
+			if BuildEdit.refusal(steps) then
+				UiSounds.play("Failure")
+			end
 			if touch and not ready then
 				if not sameAim(armed, target) then
 					armed = target
@@ -716,6 +757,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		else
 			-- A tap on nothing puts the waiting part away.
 			armed = nil
+			if noRoom then
+				UiSounds.play("Failure")
+			end
 			showHint()
 		end
 	end
@@ -790,6 +834,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	-- The mouse's right button or the left trigger goes down.
 	local function startStrike()
 		byTouch = false
+		nextStrike, toldStays = nil, false
 		strike(crosshair())
 		-- Painting the whole mech happens once.
 		nextStrike = if tool == "Paint" then nil else os.clock() + STRIKE_AFTER
@@ -881,6 +926,16 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			leave()
 			return
 		end
+		local keep = { text = "KEEP BUILDING", look = "Plain", run = function() end }
+		local lose = { text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave }
+		if lacks then
+			keep.look = "Main"
+			screen.confirm(
+				`This mech can't be saved yet. {lacks}. If you leave now, the changes are lost.`,
+				{ keep, lose }
+			)
+			return
+		end
 		local alone = looseText()
 		local question = "Leave without saving? The changes to this mech will be lost."
 		screen.confirm(if alone then `{question} {alone}, and saving takes them off.` else question, {
@@ -893,8 +948,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 					end
 				end,
 			},
-			{ text = "LEAVE WITHOUT SAVING", look = "Danger", run = leave },
-			{ text = "KEEP BUILDING", look = "Plain", run = function() end },
+			lose,
+			keep,
 		})
 	end
 
@@ -938,6 +993,9 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			drawer = nil
 			arrange()
 			refresh()
+		end,
+		paintStart = function()
+			return painter.first()
 		end,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
@@ -996,6 +1054,8 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		HangarMenu.open("Crates")
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
+	-- The bar stays clear of Roblox's own buttons as they come and go.
+	TopStrip.follow(screen.root, arrange)
 	-- The keys and the help name the buttons of what the player holds.
 	table.insert(
 		connections,
@@ -1011,21 +1071,35 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local pinchedFrom = 0
 	local function onPinch(scale: number, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
-			isPinching = true
 			pinchedFrom = stage.reach()
-			if press then
-				press.isDrag = true
-			end
 		elseif state == Enum.UserInputState.Change then
 			stage.setReach(pinchedFrom / math.max(scale, 0.05))
-		else
-			isPinching = false
+		end
+		isPinching = state == Enum.UserInputState.Begin or state == Enum.UserInputState.Change
+		if press and isPinching then
+			press.isDrag = true
 		end
 	end
 	table.insert(
 		connections,
 		UserInputService.TouchPinch:Connect(function(_, scale, _, state)
 			onPinch(scale, state)
+		end)
+	)
+	-- Roblox doesn't tell an action about a finger or a mouse button that lets go over a button of the screen. Such a press
+	-- would never end, and nothing could be tapped any more. The action goes first, so a tap still counts.
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input)
+			local ended = press
+			if not ended or not isSame(ended, input) then
+				return
+			end
+			task.defer(function()
+				if press == ended then
+					press = nil
+				end
+			end)
 		end)
 	)
 
@@ -1089,9 +1163,11 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				end
 			elseif state == Enum.UserInputState.Begin then
 				if not press then
-					press = { kind = kind, input = input, travel = 0, last = at, isDrag = isPinching }
+					-- Nor does a pinch always say that it is over.
+					isPinching = false
+					press = { kind = kind, input = input, travel = 0, last = at, isDrag = false }
 				end
-			elseif press and press.kind == kind and (kind ~= Enum.UserInputType.Touch or press.input == input) then
+			elseif press and isSame(press, input) then
 				if state == Enum.UserInputState.Change then
 					drag(at, input.Delta)
 				else
@@ -1216,11 +1292,13 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 			setTool(if tool == "Paint" then "Build" else "Paint")
 		end,
 		[PAD.mirror] = function()
-			mirror, mirrorLine = PadBuild.nextMirror(mirror, mirrorLine)
+			local middle = BuildEdit.middle(build, spots)
+			local isOn, line = PadBuild.nextMirror(mirror, mirrorLine - middle)
+			mirror, mirrorLine = isOn, middle + line
 			say(
 				if not mirror
 					then "The mirror is off."
-					elseif mirrorLine == 0 then "The mirror runs through the middle."
+					elseif line == 0 then "The mirror runs through the middle."
 					else "The mirror runs half a cell to the right."
 			)
 			refresh()

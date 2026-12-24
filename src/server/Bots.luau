@@ -1,10 +1,11 @@
 --!strict
--- Drives mechs without a pilot: they walk up to the nearest enemy, circle it and shoot, and pick up Scrap and repair
--- when nobody is in sight. A bot goes through the same weapons, damage, repairs and movement as a player's mech, and
--- only its skill makes it easier or harder.
+-- Drives mechs without a pilot: they walk or fly up to the nearest enemy, circle it and shoot, and pick up Scrap and
+-- repair when nobody is in sight. A bot goes through the same weapons, damage, repairs and movement as a player's mech,
+-- and only its skill makes it easier or harder.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
+local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
@@ -12,6 +13,7 @@ local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
 local ArenaWays = require(script.Parent.ArenaWays)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
+local Dome = require(script.Parent.Dome)
 local Fire = require(script.Parent.Remotes.Fire)
 local MechHealth = require(script.Parent.MechHealth)
 local Scavenging = require(script.Parent.Scavenging)
@@ -23,8 +25,10 @@ type Bot = {
 	skill: BotBrain.Skill,
 	targets: () -> { Model },
 	target: Model?,
-	-- Since when it sees its target.
+	-- Since when it sees its target, when it last did, and whether it did a moment ago.
 	seenAt: number?,
+	sawAt: number,
+	saw: boolean,
 	-- Goes up each time it starts firing, like a player pressing the trigger.
 	press: number,
 	firing: boolean,
@@ -46,6 +50,8 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
+	-- Until when it waits for its target to come out from behind a wreck.
+	waitUntil: number,
 	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
 	failed: Detour.Detour?,
@@ -53,6 +59,13 @@ type Bot = {
 	noLootUntil: number,
 	-- Whether it stands its ground and only turns and shoots.
 	stays: boolean,
+	-- How high over the ground it flies, or nothing for one that never flies.
+	cruise: number?,
+	-- The keys it holds to fly, whether it rises on the spot first, and whether its thrusters carry it now.
+	jumping: boolean,
+	sinking: boolean,
+	rises: boolean,
+	lifting: boolean,
 }
 
 -- Seconds between decisions, the same as a player holding the trigger.
@@ -60,15 +73,26 @@ local THINK_EVERY = 0.1
 local AIM_AGAIN_AFTER = 0.7
 -- A bot with several kinds of gun moves on to the next one after this many seconds, long enough for a slow one to fire.
 local SWITCH_AFTER = 5
--- A bot that moves less than this many studs in this many seconds is stuck.
-local STUCK_STUDS, STUCK_AFTER = 8, 2
+-- A bot that moves less than this many studs in this many seconds is stuck. So is one that sees no enemy and gets less than
+-- this share of its speed ahead, because it slides along a wreck.
+local STUCK_STUDS, STUCK_AFTER, SLIDING = 8, 2, 0.25
 local BACK_OUT_FOR = 1.5
+-- How often a bot that can't see its target waits for it instead of going around, from 0 to 1, for how many seconds, and
+-- for how many seconds after that it never does.
+local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
 local LOOT_REACH, NO_LOOT_FOR = 500, 10
+-- A target that was hidden for at most this many seconds doesn't surprise it.
+local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
+-- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
+-- this far above its middle, in studs.
+local FLY_LOOK, LOOK_FROM = 300, 300
+-- The longest ray down to the ground, and the longest shape cast that Roblox allows.
+local FAR_DOWN, FARTHEST = 4000, 1024
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -186,6 +210,65 @@ local function rest(mech: Model, bot: Bot, root: BasePart, sees: boolean, now: n
 	return true
 end
 
+-- The height of the highest ground or wall under a mech and ahead of it, the way it goes. Other mechs don't count.
+local function groundHeight(mech: Model, root: BasePart, direction: Vector3): number?
+	local skip: { Instance } = { mech }
+	local mechs, dome = workspace:FindFirstChild("Mechs"), Dome.model()
+	if mechs then
+		table.insert(skip, mechs)
+	end
+	if dome then
+		table.insert(skip, dome)
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = skip
+	params.RespectCanCollide = true
+	params.CollisionGroup = "Mechs"
+	local under = workspace:Raycast(root.Position, Vector3.yAxis * -FAR_DOWN, params)
+	local height = if under then under.Position.Y else nil
+	if direction.Magnitude > 0.1 then
+		-- One strip from its middle on, as wide as the mech, so not even a thin wall slips through.
+		local way = direction.Unit
+		local size = mech:GetExtentsSize()
+		local wide = math.max(size.X, size.Z)
+		-- Under a crane or a hanging wreck it looks from below that, or it would take the top of it for the ground, rise and
+		-- press against its underside.
+		local up = Vector3.yAxis * LOOK_FROM
+		local roof = workspace:Blockcast(CFrame.new(root.Position), Vector3.new(wide, 1, wide), up, params)
+		local above = if roof then math.max(roof.Distance - 1, 0) else LOOK_FROM
+		local from = root.Position + way * FLY_LOOK / 2 + Vector3.yAxis * above
+		local down = Vector3.yAxis * -FARTHEST
+		local ahead = workspace:Blockcast(CFrame.lookAlong(from, way), Vector3.new(wide, 1, FLY_LOOK), down, params)
+		if ahead then
+			height = math.max(height or ahead.Position.Y, ahead.Position.Y)
+		end
+	end
+	return height
+end
+
+-- Picks the keys it flies with. Without thrusters that can still lift it, it holds none and stays on the ground.
+local function fly(mech: Model, bot: Bot, root: BasePart)
+	bot.jumping, bot.sinking, bot.rises = false, false, false
+	local lift = mech:GetAttribute("Fly")
+	if not bot.cruise or typeof(lift) ~= "number" or not Flight.canFly(lift) then
+		return
+	end
+	local ground = groundHeight(mech, root, bot.direction)
+	if not ground then
+		return
+	end
+	local height, ceiling = mech:GetAttribute("Height"), mech:GetAttribute("Ceiling")
+	assert(typeof(height) == "number", "Missing mech attribute Height")
+	local feet = root.Position.Y - height
+	local room = if typeof(ceiling) == "number" then ceiling - feet else math.huge
+	bot.jumping, bot.sinking = BotBrain.fly(feet - ground, bot.cruise, room)
+	-- The other half of what it looks at is for slowing down.
+	local speed = mech:GetAttribute("Speed")
+	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -195,6 +278,11 @@ local function think(mech: Model, bot: Bot, now: number)
 	if MechDrive.tipWait(mech) then
 		-- It lies on its side. It gets up as soon as a player could, and hasn't walked into a dead end meanwhile.
 		MechDrive.getUp(mech)
+		bot.movedFrom, bot.movedAt = position, now
+	end
+	fly(mech, bot, root)
+	if bot.rises then
+		-- It isn't stuck, only on its way up.
 		bot.movedFrom, bot.movedAt = position, now
 	end
 	local distances: { [Model]: number } = {}
@@ -210,11 +298,20 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local body = target and target.PrimaryPart
 	local sees = target ~= nil and body ~= nil and canSee(mech, position, target, body.Position)
-	bot.seenAt = if sees then bot.seenAt or now else nil
+	if sees then
+		bot.seenAt, bot.sawAt = bot.seenAt or now, now
+	elseif bot.saw then
+		-- It stepped behind a corner while it circled, so it steps back out.
+		bot.side = -bot.side
+	elseif now - bot.sawAt > FORGET_AFTER then
+		bot.seenAt = nil
+	end
+	bot.saw = sees
 	local goal = if body then body.Position else nil
 	if not sees and not bot.stays and now >= bot.noLootUntil then
 		goal = Scavenging.nearest(position, LOOT_REACH) or goal
 	end
+	local isHunting = body ~= nil and not sees and goal == body.Position
 	local isResting = rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
@@ -225,9 +322,11 @@ local function think(mech: Model, bot: Bot, now: number)
 
 	local distance = (goal - position).Magnitude
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
-	-- target.
+	-- target. One in the air flies over all of it.
 	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
-	local spot = if isFighting then goal else ArenaWays.toward(mech, position, goal, now) or goal
+	local spot = if isFighting or MechDrive.isFlying(mech)
+		then goal
+		else ArenaWays.toward(mech, position, goal, now) or goal
 	local far = (spot - position).Magnitude
 	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
@@ -248,14 +347,24 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.gear = 1
 	end
+	local speed = mech:GetAttribute("Speed")
+	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > STUCK_STUDS then
+	elseif (position - bot.movedFrom).Magnitude > least then
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
-		bot.side = -bot.side
+		local failed = bot.detour or bot.failed
+		local waits = not failed and now - bot.waitUntil > WAIT_AGAIN and random:NextNumber() < WAITS
+		-- Two bots that both hunt each other around a wreck would never meet if both always went the same way around.
+		bot.side = if failed or random:NextNumber() < 0.5 then -bot.side else bot.side
 		if not Detour.isClear(mech, root, toward, far, target) then
-			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
+			if waits and isHunting then
+				bot.waitUntil = now + WAIT_FOR
+			else
+				bot.detour = Detour.start(mech, root, toward, bot.side, now, failed)
+			end
 		elseif bot.gear < 0 then
 			-- Something is behind it, so backing out would only push into that.
 			bot.aheadUntil = now + BACK_OUT_FOR
@@ -275,7 +384,12 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
-	if target and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
+	if now < bot.waitUntil and not sees then
+		bot.direction = Vector3.zero
+		bot.movedFrom, bot.movedAt = position, now
+	end
+
+	if target and sees and bot.seenAt and now - bot.seenAt >= bot.skill.reaction then
 		shoot(mech, bot, target, distance, now)
 	else
 		holdFire(mech, bot)
@@ -283,8 +397,8 @@ local function think(mech: Model, bot: Bot, now: number)
 end
 
 -- Starts driving a mech that is in the world. `targets` returns the mechs it may fight, and it can be in there itself.
--- With `stays`, it never leaves its spot.
-function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, stays: boolean?)
+-- With `stays`, it never leaves its spot. With `walks`, it never flies, whatever thrusters it has.
+function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, stays: boolean?, walks: boolean?)
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root:SetNetworkOwner(nil)
@@ -293,6 +407,9 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		targets = targets,
 		target = nil,
 		seenAt = nil,
+		sawAt = 0,
+		saw = false,
+		waitUntil = -math.huge,
 		press = 0,
 		firing = false,
 		kind = nil,
@@ -312,6 +429,11 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		failed = nil,
 		noLootUntil = 0,
 		stays = stays == true,
+		cruise = if stays or walks then nil else BotBrain.cruise(random:NextNumber()),
+		jumping = false,
+		sinking = false,
+		rises = false,
+		lifting = false,
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil
@@ -333,7 +455,14 @@ RunService.PreSimulation:Connect(function(seconds)
 		end
 	end
 	for mech, bot in bots do
-		MechDrive.step(mech, bot.direction, seconds, false, bot.facing)
+		local direction = if bot.rises then Vector3.zero else bot.direction
+		MechDrive.step(mech, direction, seconds, false, bot.facing, false, bot.jumping, bot.sinking)
+		-- Players see the flames, as under a player's flyer.
+		local lifting = MechDrive.isFlying(mech)
+		if lifting ~= bot.lifting then
+			bot.lifting = lifting
+			mech:SetAttribute("Lifting", lifting or nil)
+		end
 	end
 end)
 

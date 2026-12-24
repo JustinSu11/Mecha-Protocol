@@ -16,14 +16,16 @@ local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 
 local TouchButtons = {}
 
--- The pictures of Roblox's own action buttons, so ours look the same.
-local UP, DOWN = "rbxassetid://97166444", "rbxassetid://97166756"
--- Fire looks different, so a thumb finds it first: a red disc with a white ring, darker while it is held.
+-- Round buttons with a white ring, as in the design: dark, and white with dark letters while a finger is on one.
+local UP, DOWN = Ui.colors.steel, Ui.colors.on
+-- Fire looks different, so a thumb finds it first: a red disc, darker while it is held.
 local FIRE, FIRE_UP, FIRE_DOWN = "Fire", Ui.colors.bad, Ui.colors.bad:Lerp(Ui.colors.ink, 0.4)
+-- The ring and the letters, in pixels, and how see-through a button and Fire are.
+local RING, TEXT, FIRE_TEXT, FADE, FIRE_FADE = 3, 12, 18, 0.3, 0.15
 
 export type Handler = (string, Enum.UserInputState, InputObject) -> Enum.ContextActionResult?
 -- `finger` is the touch that holds the button down, also after it slid off.
-type Button = { image: ImageButton, handler: Handler, finger: InputObject? }
+type Button = { image: ImageButton, label: TextLabel, handler: Handler, finger: InputObject? }
 
 local buttons: { [string]: Button } = {}
 local gui: ScreenGui? = nil
@@ -81,19 +83,20 @@ local function refresh()
 	task.spawn(arrangeSoon)
 end
 
-local function paint(name: string, image: ImageButton, isHeld: boolean)
+local function paint(name: string, image: ImageButton, label: TextLabel, isHeld: boolean)
 	if name == FIRE then
 		image.BackgroundColor3 = if isHeld then FIRE_DOWN else FIRE_UP
-	else
-		image.Image = if isHeld then DOWN else UP
+		return
 	end
+	image.BackgroundColor3 = if isHeld then DOWN else UP
+	label.TextColor3 = if isHeld then Ui.colors.ink else Ui.colors.bone
 end
 
 local function release(name: string, button: Button, state: Enum.UserInputState)
 	local finger = button.finger
 	if finger then
 		button.finger = nil
-		paint(name, button.image, false)
+		paint(name, button.image, button.label, false)
 		button.handler(name, state, finger)
 	end
 end
@@ -134,36 +137,31 @@ end
 local function addButton(name: string, title: string, handler: Handler)
 	local image = Instance.new("ImageButton")
 	image.Name = name
-	image.BackgroundTransparency = if name == FIRE then 0.15 else 1
+	image.BackgroundTransparency = if name == FIRE then FIRE_FADE else FADE
+	image.BorderSizePixel = 0
 	image.AutoButtonColor = false
-	paint(name, image, false)
 	image:AddTag(Ui.CONTROL)
+	-- 9999 makes it round at any size.
+	Ui.corner(image, 9999)
+	Ui.stroke(image, Ui.colors.on, RING)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.SourceSansBold
+	label.FontFace = Ui.fonts.title
 	label.Size = UDim2.fromScale(1, 1)
-	label.Text = title
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextSize = 14
-	label.TextStrokeTransparency = 0
+	label.Text = string.upper(title)
+	label.TextColor3 = Ui.colors.bone
+	label.TextSize = Ui.text(if name == FIRE then FIRE_TEXT else TEXT, if name == FIRE then FIRE_TEXT else TEXT)
 	label.TextWrapped = true
-	if name == FIRE then
-		-- 9999 makes it round at any size.
-		Ui.corner(image, 9999)
-		Ui.stroke(image, Ui.colors.bone, 3)
-		label.FontFace = Ui.fonts.title
-		label.Text = string.upper(title)
-		label.TextSize = 22
-	end
 	label.Parent = image
-	local button: Button = { image = image, handler = handler, finger = nil }
+	paint(name, image, label, false)
+	local button: Button = { image = image, label = label, handler = handler, finger = nil }
 	buttons[name] = button
 	image.InputBegan:Connect(function(input)
 		local isPress = input.UserInputType == Enum.UserInputType.Touch
 			and input.UserInputState == Enum.UserInputState.Begin
 		if isPress and not button.finger then
 			button.finger = input
-			paint(name, image, true)
+			paint(name, image, label, true)
 			handler(name, Enum.UserInputState.Begin, input)
 		end
 	end)
@@ -177,6 +175,9 @@ function TouchButtons.boxes(corner: Vector2): { FirstFight.Box }
 		return boxes
 	end
 	for _, button in buttons do
+		if not button.image.Visible then
+			continue
+		end
 		local at, size = TvScale.at(button.image.AbsolutePosition - corner), TvScale.size(button.image)
 		table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
 	end
@@ -191,6 +192,17 @@ function TouchButtons.unbind(name: string)
 		buttons[name] = nil
 		button.image:Destroy()
 		release(name, button, Enum.UserInputState.Cancel)
+	end
+end
+
+-- Shows or hides the touch button of an action. Its keys keep working. A finger on a button that goes lets go first.
+function TouchButtons.show(name: string, isShown: boolean)
+	local button = buttons[name]
+	if button and button.image.Visible ~= isShown then
+		button.image.Visible = isShown
+		if not isShown then
+			release(name, button, Enum.UserInputState.Cancel)
+		end
 	end
 end
 

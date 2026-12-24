@@ -184,7 +184,7 @@ local function load(name: string): any
 	})()
 end
 
-for _, name in { "Shields", "Cloaks", "Outlines", "LookShows" } do
+for _, name in { "Shields", "Cloaks", "LookShows" } do
 	load(name).start()
 end
 

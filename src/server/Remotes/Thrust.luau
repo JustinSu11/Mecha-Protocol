@@ -1,5 +1,6 @@
 --!strict
--- A pilot tells the server when they hold or let go of the boost key, so every player sees the mech's thrusters fire.
+-- A pilot tells the server when their thrusters fire, so every player sees it: those that push the mech along, and
+-- those that lift it.
 -- Looks only: the server never uses it for movement, speed or damage.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,22 +15,23 @@ function Thrust.start(mechOf: (Player) -> Model?)
 	local ask = Instance.new("RemoteEvent")
 	ask.Name = "Thrust"
 	ask.Parent = ReplicatedStorage
-	local last: { [Player]: number } = {}
+	-- When each player last turned either kind on. The two can start at the same moment.
+	local last: { [boolean]: { [Player]: number } } = { [true] = {}, [false] = {} }
 	Players.PlayerRemoving:Connect(function(player)
-		last[player] = nil
+		last[true][player], last[false][player] = nil, nil
 	end)
-	ask.OnServerEvent:Connect(function(player: Player, on: unknown)
-		if typeof(on) ~= "boolean" then
+	ask.OnServerEvent:Connect(function(player: Player, on: unknown, lifts: unknown)
+		if typeof(on) ~= "boolean" or typeof(lifts) ~= "boolean" then
 			return
 		end
 		local now = os.clock()
-		if on and now - (last[player] or 0) < SHORTEST_GAP then
+		if on and now - (last[lifts][player] or 0) < SHORTEST_GAP then
 			return
 		end
-		last[player] = now
+		last[lifts][player] = now
 		local mech = mechOf(player)
 		if mech then
-			mech:SetAttribute("Thrusting", on or nil)
+			mech:SetAttribute(if lifts then "Lifting" else "Thrusting", on or nil)
 		end
 	end)
 end

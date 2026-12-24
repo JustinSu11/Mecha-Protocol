@@ -940,4 +940,23 @@ for seed = 1, 40 do
 	pass(5)
 end
 
+-- A player hears of it when saving keeps failing, until a save works again.
+local HudText = require("../src/shared/HudText")
+server = newServer("Trouble")
+player = server.join(90)
+pass(5)
+local function notice(): string?
+	local line = HudText.saveNotice(nil, player:GetAttribute("SaveFails") or 0)
+	return line and line.text
+end
+assert(not notice())
+failures = 1
+server.data.store(player)
+assert(not notice(), "One failed save is nothing to worry anyone with")
+failures = 1
+server.data.store(player)
+assert(notice() == "The game is having trouble saving. It keeps trying.")
+assert(server.data.store(player))
+assert(not notice(), "The line stays after a save worked")
+
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

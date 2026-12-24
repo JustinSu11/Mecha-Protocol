@@ -9,13 +9,13 @@ local function overlap(a: Rect, b: Rect): boolean
 	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
 end
 
--- The frame in docs/screens/robocraft/parts.jpg: five cards of about 144 by 158 on a PC, and four of about 118 by 86 on
--- a phone on its side.
+-- The design gives the parts window the builder's tiles: 134 high on a PC (a 104 picture, the name's 26 and a line of 3)
+-- and 74 on a phone, five a line on a PC and four on a phone on its side.
 local pc = InventoryLayout.of(1280, 720 - HEADER, true)
-assert(pc.columns == 5 and math.abs(pc.card.w - 144) <= 4 and pc.card.h == 158, "the PC frame has five cards a line")
+assert(pc.columns == 5 and math.abs(pc.card.w - 144) <= 4 and pc.card.h == 134, "the PC frame has five cards a line")
 assert(pc.kinds.w == 168 and pc.detail and pc.detail.w == 300, "the PC frame's columns")
 local phone = InventoryLayout.of(844, 390 - HEADER, true)
-assert(phone.columns == 4 and math.abs(phone.card.w - 118) <= 4 and phone.card.h == 86, "the phone has four a line")
+assert(phone.columns == 4 and math.abs(phone.card.w - 118) <= 4 and phone.card.h == 74, "the phone has four a line")
 assert(phone.kinds.w == 108 and phone.detail and phone.detail.w == 220, "the phone frame's columns")
 
 -- Small phones both ways, a tablet both ways, a small window and two monitors.
