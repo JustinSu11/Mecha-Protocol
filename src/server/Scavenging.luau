@@ -2,6 +2,7 @@
 -- Scrap in the arena during a match: picking it up, dropping it when destroyed, and spending it on repairs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Fights = require(script.Parent.Fights)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Scavenging = {}
@@ -76,6 +77,7 @@ local function update(mech: Model, purse: Purse, seconds: number)
 			piles[pile] = nil
 			pile.model:Destroy()
 			purse.scrap += pile.amount
+			Fights.loot(mech, pile.amount)
 		end
 	end
 	local since = purse.repairingSince

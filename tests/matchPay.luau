@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local Achievements = require("../src/shared/Achievements")
+local BestStat = require("../src/shared/BestStat")
 local FriendBonus = require("../src/shared/FriendBonus")
 local Levels = require("../src/shared/Levels")
 local Rewards = require("../src/shared/Rewards")
@@ -10,6 +11,8 @@ local Rewards = require("../src/shared/Rewards")
 -- What a player's save got, added up over the match.
 type Got = { scrap: number, xp: number, fights: number, wins: number, days: number, kills: number, damage: number }
 local got: { [any]: Got } = {}
+-- Each player's save keeps its feats here.
+local feats: { [any]: { [string]: number } } = {}
 local results: { string } = {}
 -- Whose score went on which board, and who is an admin on a visit as a new player.
 local boards: { string } = {}
@@ -85,7 +88,11 @@ local modules = {
 			return player == visitor
 		end,
 		get = function(player)
-			return { xp = held + got[player].xp }
+			feats[player] = feats[player] or {}
+			return { xp = held + got[player].xp, feats = feats[player] }
+		end,
+		recordBests = function(player, mine)
+			BestStat.keep(feats[player], mine)
 		end,
 		earn = function(player, scrap, xp)
 			got[player].scrap += scrap
@@ -125,6 +132,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			FriendBonus = FriendBonus,
+			BestStat = BestStat,
 			Achievements = Achievements,
 			Levels = Levels,
 			Rewards = Rewards,
@@ -296,3 +304,48 @@ end
 assert(table.concat(boards, ", ") == "week Ranked, clan Ranked", `On the boards: {table.concat(boards, ", ")}`)
 
 print("ok: pay at the moment a mech is destroyed, and the win at the end")
+
+-- The results show each player one number in big. Whoever is out gets it at once, and again from the final numbers,
+-- compared with their best from before this match.
+do
+	local function shown(player: any): string
+		return `{player:GetAttribute("EarnedBestTitle")}, {player:GetAttribute("EarnedBestNote")}`
+	end
+	Fights.clear()
+	MatchPay.clear()
+	local first, second = newPlayer("First"), newPlayer("Second")
+	local mine, theirs = newMech(), newMech()
+	Fights.begin(mine)
+	Fights.begin(theirs)
+	Fights.record(mine, theirs, 700, "Shot", nil, 2, 120)
+	mine.Parent = nil
+	MatchPay.out(first, mine, nil, true)
+	assert(shown(first) == "700 DAMAGE, Most in the match", `Out, it shows {shown(first)}`)
+	assert(first:GetAttribute("EarnedBest") == "damage" and first:GetAttribute("EarnedBestValue") == 700)
+	-- The other one then does more of everything they did.
+	Fights.record(theirs, mine, 900, "Shot", nil, 3, 600)
+	MatchPay.finish(first, mine, nil, false, true)
+	assert(shown(first) == "700 DAMAGE, Your best yet", `At the end it shows {shown(first)}`)
+	MatchPay.finish(second, theirs, nil, true, true)
+	assert(shown(second) == "600 STUD HIT, Most in the match", `The winner sees {shown(second)}`)
+	assert(feats[first].BestDamage == 700 and feats[first].BestLongest == 120 and feats[first].BestParts == 2)
+	-- The next match doesn't start with the last one's number.
+	MatchPay.begin({ first })
+	assert(first:GetAttribute("EarnedBestTitle") == nil and first:GetAttribute("EarnedBest") == nil, "It stayed")
+end
+
+-- Someone who is out never lived longer than those still standing. Picked up Scrap and repairs count too.
+do
+	Fights.clear()
+	local gone, standing = newMech(), newMech()
+	Fights.begin(gone)
+	Fights.begin(standing)
+	Fights.loot(gone, 240)
+	Fights.mended(gone, 80.5)
+	gone.Parent = nil
+	local mine, others = Fights.stats(gone)
+	assert(mine and mine.scrap == 240 and mine.repaired == 80, "Scrap or repairs went uncounted")
+	assert(#others == 1 and others[1].survived > mine.survived, "Someone who is out lived as long as the rest")
+	assert(Fights.stats(newMech()) == nil, "A mech outside the fight has numbers")
+end
+print("ok: the best stat follows the match to its end")

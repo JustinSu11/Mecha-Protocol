@@ -78,7 +78,7 @@ local Fights = luau.load(fs.readFile("src/server/Fights.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { Rewards = Rewards, Achievements = {} } }
+				return { Shared = { Rewards = Rewards, Achievements = {}, BestStat = {} } }
 			end,
 		},
 		require = function(module)

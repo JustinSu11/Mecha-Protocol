@@ -505,6 +505,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			guard("The scoreboard", function()
 				published:SetAttribute("Scoreboard", Scoreboard.encode(board()))
 			end)
+			Fights.tick()
 			payTheDestroyed()
 		end
 

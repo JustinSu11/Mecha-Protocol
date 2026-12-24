@@ -312,7 +312,8 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 		return false
 	end
 	local state = entry.state
-	local joined, gave = Repair.mend(state, amount)
+	local joined, gave, restored = Repair.mend(state, amount)
+	Fights.mended(healer, restored)
 	if #joined > 0 then
 		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
 		moveAgain(mech, entry)
@@ -475,7 +476,16 @@ function MechHealth.hitPart(
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	local from = attacker.PrimaryPart
+	Fights.record(
+		attacker,
+		mech,
+		result.dealt,
+		means,
+		if result.exploded then state.power else nil,
+		#result.lost,
+		if from then (target.Position - from.Position).Magnitude else nil
+	)
 	table.move(result.lost, 1, #result.lost, #struck.lost + 1, struck.lost)
 	if result.exploded then
 		-- What this blast broke, here and on other mechs, comes off before anything else happens.
