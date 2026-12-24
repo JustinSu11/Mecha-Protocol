@@ -1097,6 +1097,8 @@ local function build(
 		-- It turns its back on what is left of the moon and comes to rest, heavily.
 		local turns = early(share(0, 0.62, since))
 		local frame = face(-6, math.pi + (0.3 + 0.55 * (1 - turns) - 0.05 * swing(since - 0.5, 7, 4)) * outer)
+		-- Everything here is measured from where the part ends up, so it fills the picture on a mech of any size.
+		local spot = shoulder(face(-6, math.pi + 0.3 * outer)).Position
 		local settled = since - 0.5
 		once("rests", settled >= 0, function()
 			sound("Step", 1.2)
@@ -1106,24 +1108,28 @@ local function build(
 		-- camera keeps gliding around it until the end.
 		local pulls = moved(early(share(0, 0.45, since)))
 		local glides = moved(share(0, ENDS - POSTER, since))
-		local eye = at(
-			((-36 + 18 * broad) - 14 * (1 - pulls) - 13 * glides) * outer,
-			(80 + 8 * (1 - pulls) + 5 * glides) * tall,
-			(62 + (20 - 10 * broad) * pulls - 3 * glides) * tall
-		)
+		local eye = spot
+			+ stageWay(
+				V(
+					(3 + 18 * broad - 14 * (1 - pulls) - 13 * glides) * outer,
+					-2 + 8 * (1 - pulls) + 3 * glides,
+					30 + (20 - 10 * broad) * pulls - 3 * glides
+				)
+			)
 		-- The barrel comes up, still heavy, and the whole mech rolls its weight from one leg to the other.
 		local raises = heaves(since - 0.15, 4.6, 1.7)
 		local rolls = if isStill then 0 else math.sin(since * 1.7)
 		pose(
 			frame,
+			-- It bows a little toward the camera, which shows the core behind the armor.
 			sway(
 				3 + 6 * swing(settled, 7.5, 3.4) + 1.2 * math.abs(rolls),
-				-2 * swing(settled, 6.5, 3) + 0.8 * rolls,
+				-4 - 2 * swing(settled, 6.5, 3) + 0.8 * rolls,
 				outer * (2.5 * swing(settled, 6, 3) + 1.5 * rolls),
 				now
 			),
 			-- Sideways to the camera and only a little up, so the light falls on its long side.
-			at(-outer * 230, (60 + 75 * raises + 6 * rolls) * tall, 95),
+			spot + stageWay(V(-outer * 207, -32 + 75 * raises + 6 * rolls, 55)),
 			0,
 			now
 		)
@@ -1138,7 +1144,7 @@ local function build(
 		hot[1].Enabled, hot[2].Enabled = true, since < 2.4
 		local toEye = (eye - gun).Unit
 		-- While the barrel is still low, this lamp stands close to the plates below it and would burn out the white ones.
-		lamp(1, gun + toEye * 34 + V(0, 22, 0), IVORY, 1.1 + 0.8 * smooth(share(0.4, 1.4, since)))
+		lamp(1, gun + toEye * 34 + V(0, 26, 0), IVORY, 1 + 0.5 * smooth(share(0.4, 1.4, since)))
 		lamp(2, gun + toEye * 26 - V(0, 26, 0), hex("FFC49A"), 0.9)
 		lamp(3, at(30, 60 * tall, 66), hex("DDE4FF"), 1.6)
 		-- The fires behind it flicker on its back.
@@ -1154,7 +1160,10 @@ local function build(
 		end)
 		view(
 			eye,
-			at((-34 + 10 * broad * pulls - 2 * glides) * outer, (94 + 4 * (1 - pulls)) * tall, 0),
+			spot
+				+ stageWay(
+					V((7 - 6 * broad - 10 * (1 - pulls) - 2 * glides) * outer, -20 + 4 * (1 - pulls) - 3 * glides, -40)
+				),
 			62,
 			(3 - 3 * glides) * outer
 		)
