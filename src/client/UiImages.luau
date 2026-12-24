@@ -28,6 +28,19 @@ UiImages.icons = {
 	KindMovement = "",
 	KindStructure = "",
 	KindUtility = "",
+	-- The border of every tenth level, by its grade in Borders.luau, with a dark middle for the number.
+	Border1 = "",
+	Border2 = "",
+	Border3 = "",
+	Border4 = "",
+	Border5 = "",
+	Border6 = "",
+	Border7 = "",
+	Border8 = "",
+	Border9 = "",
+	Border10 = "",
+	Border11 = "",
+	Border12 = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 } :: { [string]: string }
