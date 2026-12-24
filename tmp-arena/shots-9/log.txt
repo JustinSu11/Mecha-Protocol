@@ -1,0 +1,208 @@
+JOB9, 2026-12-24, 17:12 to 17:31 UTC. Test copy new-arena-test-9h.rbxl, never saved. BotDebug text off after RESULT.
+No other Studio window. Blender (idle) and the League client were open.
+The quality in the SPEED lines is the saved setting. The real level was Level21 for the first run, then Level03, then Level07.
+render CPU and GPU printed 0 because Stats gives seconds. The raw lines at the end hold the real values.
+
+fight 10 s: 31 bots, nearest rival 697 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+fight 20 s: 32 bots, nearest rival 527 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+fight 30 s: 32 bots, nearest rival 540 studs off on average, 3 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot20 at 534, 65, 3114, UNDER the ground at 67
+fight 40 s: 31 bots, nearest rival 510 studs off on average, 6 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+fight 50 s: 31 bots, nearest rival 454 studs off on average, 7 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+still: Bot6 at -1999, 1724, nearest rival 371, touches only ground, speed 204, 19% whole, 200 Scrap, Scrap at 1649, -34, -5363 from it, goal -76 11 -366 (Bot23), next spot -76 -366, goes -1 0.2, sees it for 13.3 s, range 900, no detour, no loot for 0 s, fires true
+fight 60 s: 32 bots, nearest rival 516 studs off on average, 10 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+still: Bot11 at 4654, 831, nearest rival 716, touches only ground, speed 0, 27% whole, 147 Scrap, Scrap at -5004, -36, -4470 from it, goal 389 600 43 (Bot30), next spot 389 43, goes 1 0.1, sees it for 0.5 s, range 10, no detour, no loot for 5 s, fires false
+still: Bot28 at 613, 4306, nearest rival 193, touches only ground, speed 0, 27% whole, 224 Scrap, Scrap at -2914, -165, -2537 from it, goal -176 -14 77 (Bot26), next spot -176 77, goes -0.4 -0.9, sees nothing, range 1200, detour, no loot for 8 s, fires false
+fight 70 s: 32 bots, nearest rival 403 studs off on average, 11 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot22 at -2771, 3150, nearest rival 54, touches Bot27, speed 0, 23% whole, 600 Scrap, Scrap at 469, -44, -1381 from it, goal 2 24 48 (Bot27), next spot 2 48, goes -0.7 -0.7, sees it for 13.3 s, range 2000, no detour, no loot for 8 s, fires true
+still: Bot18 at 592, -7418, nearest rival 391, touches only ground, speed 0, 12% whole, 200 Scrap, Scrap at 4063, 23, 8249 from it, goal -241 22 -301 (Bot3), next spot -241 -301, goes 1 0.1, sees it for 12.1 s, range 3500, no detour, no loot for 8 s, fires true
+still: Bot32 at 724, 32, -3871, UNDER the ground at 36
+still: Bot28 at 613, 4306, nearest rival 151, touches only ground, speed 0, 40% whole, 88 Scrap, Scrap at -2914, -188, -2537 from it, goal -136 -31 48 (Bot26), next spot -136 48, goes 0.4 -0.9, sees it for 0.4 s, range 1200, no detour, no loot for 9 s, fires false
+fight 80 s: 32 bots, nearest rival 473 studs off on average, 14 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot14 at -1348, 5556, nearest rival 485, touches only ground, speed 113, 73% whole, 200 Scrap, Scrap at -953, -486, -3786 from it, goal -254 -398 -137 (Bot4), next spot -254 -137, goes -0.9 -0.5, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot32 at 757, 40, -3885, UNDER the ground at 42
+still: Bot32 at 757, -3885, nearest rival 90, touches only ground, speed 0, 10% whole, 160 Scrap, Scrap at -165, -35, -3533 from it, goal 29 91 -19 (Bot12), next spot 29 -19, goes -0.2 1, sees it for 7.6 s, range 1200, no detour, no loot for 9 s, fires true
+still: Bot28 at 613, 4306, nearest rival 300, touches only ground, speed 0, 28% whole, 88 Scrap, Scrap at -2914, -188, -2537 from it, goal -158 19 254 (Bot26), next spot -158 254, goes 0.9 0.5, sees it for 9.3 s, range 1200, detour, no loot for 9 s, fires true
+fight 90 s: 31 bots, nearest rival 430 studs off on average, 17 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+still: Bot8 at 4133, 2628, nearest rival 186, touches only ground, speed 163, 68% whole, 200 Scrap, Scrap at 521, -772, -1797 from it, goal -102 -49 -149 (Bot29), next spot -102 -149, goes -0.6 -0.8, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot6 at -2010, 3078, nearest rival 647, touches PlateWall, speed 238, 97% whole, 200 Scrap, Scrap at -292, -65, -1309 from it, goal 275 -15 -973 (Bot23), next spot 275 -973, goes 0.3 -1, sees nothing, range 900, no detour, no loot for 0 s, fires false
+still: Bot19 at 836, -3919, nearest rival 54, touches only ground, speed 125, 49% whole, 355 Scrap, Scrap at -244, -67, -3499 from it, goal -22 33 36 (Bot12), next spot -22 36, goes -0.3 -1, sees it for 0.9 s, range 2200, no detour, no loot for 0 s, fires false
+still: Bot26 at 455, 4561, nearest rival 830, touches only ground, speed 0, 19% whole, 0 Scrap, Scrap at 158, -166, -255 from it, goal -504 -96 684 (Bot24), next spot -504 684, goes -0.1 -1, sees it for 8.4 s, range 900, no detour, no loot for 9 s, fires true
+still: Bot29 at 4031, 2480, nearest rival 186, touches RadarDish, speed 125, 80% whole, 118 Scrap, Scrap at 624, -723, -1649 from it, goal 101 48 148 (Bot8), next spot 101 148, goes 0.6 0.8, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+fight 100 s: 31 bots, nearest rival 442 studs off on average, 22 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+still: Bot29 at 4030, 2496, nearest rival 145, touches RadarDish, speed 125, 80% whole, 118 Scrap, Scrap at -3417, -696, 1810 from it, goal 52 48 112 (Bot8), next spot 52 112, goes 0.3 -0.9, sees it for 0.5 s, range 1200, no detour, no loot for 0 s, fires false
+still: Bot24 at -80, 5242, nearest rival 871, touches only ground, speed 113, 95% whole, 200 Scrap, Scrap at 693, -62, -936 from it, goal 539 99 -688 (Bot26), next spot 539 -688, goes 1 -0.2, sees it for 16.8 s, range 1200, no detour, no loot for 0 s, fires true
+still: Bot26 at 455, 4561, nearest rival 734, touches only ground, speed 0, 18% whole, 0 Scrap, Scrap at 158, -161, -255 from it, goal -540 -100 687 (Bot24), next spot -540 687, goes 1 -0.1, sees it for 18.5 s, range 900, no detour, no loot for 9 s, fires true
+fight 110 s: 31 bots, nearest rival 510 studs off on average, 26 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot29 at 4031, 2485, nearest rival 164, touches RadarDish, speed 125, 80% whole, 118 Scrap, Scrap at -3418, -696, 1821 from it, goal 71 48 135 (Bot8), next spot 71 135, goes 0.5 0.9, sees nothing, range 1200, no detour, no loot for 0 s, fires true
+still: Bot8 at 4104, 2623, nearest rival 164, touches only ground, speed 163, 66% whole, 200 Scrap, Scrap at -3491, -744, 1683 from it, goal -72 -49 -136 (Bot29), next spot -72 -136, goes -0.5 -0.9, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot23 at -1699, 2838, nearest rival 140, touches only ground, speed 0, 13% whole, 147 Scrap, Scrap at -259, -12, 22 from it, goal -99 -20 97 (Bot22), next spot -99 97, goes -0.7 0.7, sees nothing, range 500, no detour, no loot for 4 s, fires false
+still: Bot24 at -71, 5204, nearest rival 836, touches only ground, speed 113, 91% whole, 200 Scrap, Scrap at 684, -64, -898 from it, goal 526 91 -643 (Bot26), next spot 526 -643, goes 0 1, sees it for 27 s, range 1200, no detour, no loot for 0 s, fires true
+still: Bot22 at -1797, 29, 2935, UNDER the ground at 33
+still: Bot26 at 455, 4561, nearest rival 811, touches only ground, speed 0, 16% whole, 0 Scrap, Scrap at 158, -156, -255 from it, goal -527 -92 642 (Bot24), next spot -527 642, goes -0.1 -1, sees it for 28.6 s, range 900, no detour, no loot for 9 s, fires true
+fight 120 s: 31 bots, nearest rival 445 studs off on average, 29 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot8 at 4107, 2600, nearest rival 110, touches RadarDish, speed 163, 65% whole, 200 Scrap, Scrap at -3494, -745, 1707 from it, goal -71 -50 -73 (Bot29), next spot -71 -73, goes -0.7 -0.7, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot22 at -1797, 30, 2936, UNDER the ground at 33
+still: Bot22 at -1797, 2936, nearest rival 133, touches only ground, speed 0, 15% whole, 120 Scrap, Scrap at -160, 6, -76 from it, goal -39 89 89 (Bot31), next spot -39 89, goes 0.9 -0.4, sees it for 9.8 s, range 1200, no detour, no loot for 9 s, fires true
+still: Bot26 at 455, 4561, nearest rival 1089, touches only ground, speed 0, 16% whole, 0 Scrap, Scrap at 158, -154, -255 from it, goal -749 -126 781 (Bot24), next spot -749 781, goes 1 -0, sees it for 38.7 s, range 900, no detour, no loot for 9 s, fires false
+fight 130 s: 31 bots, nearest rival 419 studs off on average, 30 wrecked, 5 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot29 at 4037, 2541, nearest rival 85, touches RadarDish, speed 125, 80% whole, 118 Scrap, Scrap at -1770, -447, -2303 from it, goal 39 48 57 (Bot8), next spot 39 57, goes 0.2 -1, sees it for 0.1 s, range 1200, no detour, no loot for 0 s, fires false
+still: Bot8 at 4075, 2599, nearest rival 85, touches RadarDish, speed 163, 63% whole, 200 Scrap, Scrap at -1808, -495, -2361 from it, goal -40 -49 -58 (Bot29), next spot -40 -58, goes 1 0.2, sees it for 0.1 s, range 1200, no detour, no loot for 0 s, fires false
+still: Bot9 at -1506, 3428, nearest rival 473, touches SteelHall, speed 125, 79% whole, 200 Scrap, Scrap at 2119, -5, 878 from it, goal -319 70 -345 (Bot31), next spot -319 -345, goes -0.7 -0.7, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot22 at -1797, 32, 2936, UNDER the ground at 33
+still: Bot22 at -1797, 2936, nearest rival 182, touches only ground, speed 0, 12% whole, 120 Scrap, Scrap at 2410, 33, 1370 from it, goal -27 109 146 (Bot31), next spot -27 146, goes 0.8 -0.6, sees it for 19.9 s, range 1200, no detour, no loot for 10 s, fires true
+still: Bot26 at 455, 4561, nearest rival 1171, touches only ground, speed 0, 16% whole, 0 Scrap, Scrap at 158, -154, -255 from it, goal -836 -127 813 (Bot24), next spot -836 813, goes 0 -1, sees it for 48.8 s, range 900, no detour, no loot for 9 s, fires false
+fight 140 s: 30 bots, nearest rival 451 studs off on average, 32 wrecked, 3 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+still: Bot9 at -1502, 3459, nearest rival 499, touches SteelHall, speed 125, 79% whole, 200 Scrap, Scrap at -193, 6, 1427 from it, goal -253 49 -428 (Bot31), next spot -253 -428, goes -0.5 -0.9, sees nothing, range 1200, no detour, no loot for 0 s, fires false
+still: Bot22 at -1797, 32, 2938, UNDER the ground at 33
+still: Bot22 at -1797, 2938, nearest rival 135, touches only ground, speed 0, 7% whole, 120 Scrap, Scrap at 102, 45, 1948 from it, goal 42 88 93 (Bot31), next spot 42 93, goes -0.9 -0.4, sees it for 30 s, range 1200, no detour, no loot for 8 s, fires true
+still: Bot26 at 455, 4561, nearest rival 1369, touches only ground, speed 0, 16% whole, 0 Scrap, Scrap at 158, -156, -255 from it, goal -1155 -126 719 (Bot24), next spot -1155 719, goes 1 0.2, sees it for 58.9 s, range 900, no detour, no loot for 9 s, fires false
+fight 150 s: 31 bots, nearest rival 509 studs off on average, 35 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+still: Bot26 at 455, 4561, nearest rival 591, touches only ground, speed 0, 16% whole, 0 Scrap, Scrap at 158, -159, -255 from it, goal 96 113 577 (Bot17), next spot 96 577, goes -1 0.2, sees it for 1 s, range 900, detour, no loot for 9 s, fires true
+the fight ran 153 s, 35 wrecked, the worst bot stood still 7 of 15 times
+RESULT done, the bots fight on
+SPEED low, everything, 1: 58 FPS, frame 17.2 ms, slowest 1% 32.3 ms, 934 draws, 1031k triangles, quality QualityLevel10
+SPEED low, no wrecks, 1: 59 FPS, frame 17 ms, slowest 1% 22.4 ms, 865 draws, 727k triangles, quality QualityLevel10
+SPEED low, no mechs, 1: 59 FPS, frame 17 ms, slowest 1% 30.1 ms, 903 draws, 990k triangles, quality QualityLevel10
+SPEED low, everything, 2: 59 FPS, frame 17 ms, slowest 1% 22.1 ms, 919 draws, 1002k triangles, quality QualityLevel10
+SPEED low, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 21.4 ms, 828 draws, 700k triangles, quality QualityLevel10
+SPEED low, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, 913 draws, 998k triangles, quality QualityLevel10
+SPEED low, everything, 3: 59 FPS, frame 16.9 ms, slowest 1% 19.8 ms, 925 draws, 1011k triangles, quality QualityLevel10
+SPEED low, no wrecks, 3: 59 FPS, frame 17 ms, slowest 1% 49.1 ms, 859 draws, 723k triangles, quality QualityLevel10
+SPEED low, no mechs, 3: 59 FPS, frame 17 ms, slowest 1% 19.6 ms, 899 draws, 1001k triangles, quality QualityLevel10
+SPEED giant, everything, 1: 58 FPS, frame 17.3 ms, slowest 1% 52.1 ms, 1203 draws, 1262k triangles, quality QualityLevel10
+SPEED giant, no wrecks, 1: 58 FPS, frame 17.1 ms, slowest 1% 54.2 ms, 1129 draws, 934k triangles, quality QualityLevel10
+SPEED giant, no mechs, 1: 58 FPS, frame 17.3 ms, slowest 1% 54.8 ms, 1181 draws, 1249k triangles, quality QualityLevel10
+SPEED giant, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, 1197 draws, 1257k triangles, quality QualityLevel10
+SPEED giant, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, 1125 draws, 931k triangles, quality QualityLevel10
+SPEED giant, no mechs, 2: 59 FPS, frame 16.8 ms, slowest 1% 21.2 ms, 1198 draws, 1260k triangles, quality QualityLevel10
+SPEED giant, everything, 3: 59 FPS, frame 17 ms, slowest 1% 22.6 ms, 1187 draws, 1251k triangles, quality QualityLevel10
+SPEED giant, no wrecks, 3: 59 FPS, frame 16.8 ms, slowest 1% 19.9 ms, 1139 draws, 936k triangles, quality QualityLevel10
+SPEED giant, no mechs, 3: 59 FPS, frame 16.8 ms, slowest 1% 19.7 ms, 1203 draws, 1273k triangles, quality QualityLevel10
+SPEED flats, everything, 1: 57 FPS, frame 17.7 ms, slowest 1% 58.8 ms, 326 draws, 393k triangles, quality QualityLevel10
+SPEED flats, no wrecks, 1: 58 FPS, frame 17.1 ms, slowest 1% 50.2 ms, 265 draws, 224k triangles, quality QualityLevel10
+SPEED flats, no mechs, 1: 58 FPS, frame 17.1 ms, slowest 1% 57.9 ms, 323 draws, 389k triangles, quality QualityLevel10
+SPEED flats, everything, 2: 59 FPS, frame 16.9 ms, slowest 1% 20.2 ms, 363 draws, 438k triangles, quality QualityLevel10
+SPEED flats, no wrecks, 2: 59 FPS, frame 17 ms, slowest 1% 19.4 ms, 269 draws, 228k triangles, quality QualityLevel10
+SPEED flats, no mechs, 2: 59 FPS, frame 17 ms, slowest 1% 46.9 ms, 323 draws, 389k triangles, quality QualityLevel10
+SPEED flats, everything, 3: 58 FPS, frame 17.2 ms, slowest 1% 51.1 ms, 327 draws, 392k triangles, quality QualityLevel10
+SPEED flats, no wrecks, 3: 58 FPS, frame 17.3 ms, slowest 1% 56.9 ms, 279 draws, 238k triangles, quality QualityLevel10
+SPEED flats, no mechs, 3: 57 FPS, frame 17.4 ms, slowest 1% 54.7 ms, 323 draws, 390k triangles, quality QualityLevel10
+SPEED over, everything, 1: 56 FPS, frame 17.7 ms, slowest 1% 38.8 ms, 1153 draws, 801k triangles, quality QualityLevel10
+SPEED over, no wrecks, 1: 59 FPS, frame 16.8 ms, slowest 1% 20.8 ms, 1073 draws, 424k triangles, quality QualityLevel10
+SPEED over, no mechs, 1: 57 FPS, frame 17.6 ms, slowest 1% 55.1 ms, 1126 draws, 782k triangles, quality QualityLevel10
+SPEED over, everything, 2: 59 FPS, frame 16.9 ms, slowest 1% 20.5 ms, 1150 draws, 794k triangles, quality QualityLevel10
+SPEED over, no wrecks, 2: 59 FPS, frame 16.9 ms, slowest 1% 22.3 ms, 1063 draws, 414k triangles, quality QualityLevel10
+SPEED over, no mechs, 2: 59 FPS, frame 17 ms, slowest 1% 21.6 ms, 1128 draws, 782k triangles, quality QualityLevel10
+SPEED over, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, 1156 draws, 798k triangles, quality QualityLevel10
+SPEED over, no wrecks, 3: 60 FPS, frame 16.8 ms, slowest 1% 19.1 ms, 1065 draws, 418k triangles, quality QualityLevel10
+SPEED over, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.7 ms, 1128 draws, 782k triangles, quality QualityLevel10
+SPEED air, everything, 1: 60 FPS, frame 16.8 ms, slowest 1% 27.1 ms, 1666 draws, 1387k triangles, quality QualityLevel10
+SPEED air, no wrecks, 1: 60 FPS, frame 16.8 ms, slowest 1% 24.1 ms, 1507 draws, 695k triangles, quality QualityLevel10
+SPEED air, no mechs, 1: 58 FPS, frame 17.1 ms, slowest 1% 53 ms, 1603 draws, 1323k triangles, quality QualityLevel10
+SPEED air, everything, 2: 57 FPS, frame 17.6 ms, slowest 1% 55.8 ms, 1600 draws, 1322k triangles, quality QualityLevel10
+SPEED air, no wrecks, 2: 59 FPS, frame 16.8 ms, slowest 1% 18.5 ms, 1468 draws, 665k triangles, quality QualityLevel10
+SPEED air, no mechs, 2: 59 FPS, frame 17 ms, slowest 1% 48.3 ms, 1600 draws, 1322k triangles, quality QualityLevel10
+SPEED air, everything, 3: 58 FPS, frame 17.1 ms, slowest 1% 18.6 ms, 1600 draws, 1322k triangles, quality QualityLevel10
+SPEED air, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 17.8 ms, 1468 draws, 665k triangles, quality QualityLevel10
+SPEED air, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.1 ms, 1600 draws, 1322k triangles, quality QualityLevel10
+SPEED low, everything, 1: 57 FPS, frame 17.5 ms, slowest 1% 40.2 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED low, no wrecks, 1: 59 FPS, frame 16.9 ms, slowest 1% 32.3 ms, 16 draws, 12k triangles, quality QualityLevel2
+SPEED low, no mechs, 1: 58 FPS, frame 17.3 ms, slowest 1% 53.1 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED low, everything, 2: 59 FPS, frame 17 ms, slowest 1% 27.2 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED low, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, 16 draws, 12k triangles, quality QualityLevel2
+SPEED low, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED low, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED low, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, 16 draws, 12k triangles, quality QualityLevel2
+SPEED low, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, 20 draws, 39k triangles, quality QualityLevel2
+SPEED giant, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.7 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED giant, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, 0 draws, 0k triangles, quality QualityLevel2
+SPEED low, everything, 1: 59 FPS, frame 16.9 ms, slowest 1% 19.7 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED low, no wrecks, 1: 59 FPS, frame 17 ms, slowest 1% 18.9 ms, 70 draws, 63k triangles, quality QualityLevel3
+SPEED low, no mechs, 1: 59 FPS, frame 16.8 ms, slowest 1% 18.6 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED low, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED low, no wrecks, 2: 58 FPS, frame 17.4 ms, slowest 1% 51.5 ms, 70 draws, 63k triangles, quality QualityLevel3
+SPEED low, no mechs, 2: 59 FPS, frame 16.9 ms, slowest 1% 19.3 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED low, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED low, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, 70 draws, 63k triangles, quality QualityLevel3
+SPEED low, no mechs, 3: 59 FPS, frame 17 ms, slowest 1% 20.6 ms, 74 draws, 90k triangles, quality QualityLevel3
+SPEED giant, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.5 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, everything, 2: 59 FPS, frame 16.8 ms, slowest 1% 18.9 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no wrecks, 2: 59 FPS, frame 17 ms, slowest 1% 47.6 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no mechs, 2: 56 FPS, frame 17.9 ms, slowest 1% 56.6 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.2 ms, 0 draws, 0k triangles, quality QualityLevel3
+SPEED giant, no mechs, 3: 60 FPS, frame 16.8 ms, slowest 1% 18.8 ms, 0 draws, 0k triangles, quality QualityLevel3
+row: RowMech300 is 300 studs off, number 1 from the left
+row: RowMech500 is 500 studs off, number 2 from the left
+row: RowMech800 is 800 studs off, number 3 from the left
+row: RowMech1000 is 1000 studs off, number 4 from the left
+row: RowMech1200 is 1200 studs off, number 5 from the left
+row: RowMech1600 is 1600 studs off, number 6 from the left
+row: RowMech2000 is 2000 studs off, number 7 from the left
+
+Raw, in seconds per frame:
+giant, no wrecks, 1: cpu 0.006401 gpu 0.004287 frame 0.017324 heartbeat 0.000200 n 155
+giant, no wrecks, 2: cpu 0.006514 gpu 0.003981 frame 0.016660 heartbeat 0.000173 n 218
+giant, no mechs, 2: cpu 0.006381 gpu 0.002576 frame 0.016817 heartbeat 0.000194 n 215
+giant, no mechs, 1: cpu 0.006337 gpu 0.002401 frame 0.017138 heartbeat 0.000257 n 211
+giant, everything, 2: cpu 0.006344 gpu 0.003878 frame 0.016666 heartbeat 0.000204 n 218
+air, everything, 3: cpu 0.006626 gpu 0.004711 frame 0.017139 heartbeat 0.000125 n 211
+air, no mechs, 1: cpu 0.008895 gpu 0.004361 frame 0.016984 heartbeat 0.000190 n 213
+air, no wrecks, 3: cpu 0.006458 gpu 0.004211 frame 0.016664 heartbeat 0.000082 n 218
+over, no wrecks, 2: cpu 0.006364 gpu 0.003970 frame 0.016896 heartbeat 0.000197 n 214
+over, no mechs, 3: cpu 0.006561 gpu 0.002648 frame 0.016670 heartbeat 0.000181 n 217
+flats, no wrecks, 3: cpu 0.005239 gpu 0.002516 frame 0.017314 heartbeat 0.000190 n 209
+air, no wrecks, 2: cpu 0.006428 gpu 0.004274 frame 0.016817 heartbeat 0.000105 n 215
+flats, no mechs, 2: cpu 0.005141 gpu 0.002025 frame 0.017057 heartbeat 0.000239 n 212
+over, no mechs, 1: cpu 0.006412 gpu 0.002876 frame 0.017623 heartbeat 0.000241 n 207
+flats, everything, 1: cpu 0.007056 gpu 0.003246 frame 0.017760 heartbeat 0.000202 n 204
+air, no mechs, 2: cpu 0.006825 gpu 0.004585 frame 0.016904 heartbeat 0.000232 n 215
+over, no wrecks, 1: cpu 0.006367 gpu 0.002636 frame 0.016817 heartbeat 0.000231 n 215
+giant, no mechs, 3: cpu 0.006797 gpu 0.003801 frame 0.016823 heartbeat 0.000186 n 215
+flats, no mechs, 1: cpu 0.005159 gpu 0.003146 frame 0.017137 heartbeat 0.000222 n 211
+flats, everything, 2: cpu 0.005337 gpu 0.001992 frame 0.016899 heartbeat 0.000214 n 215
+flats, no wrecks, 2: cpu 0.005144 gpu 0.001252 frame 0.016973 heartbeat 0.000230 n 213
+giant, no wrecks, 3: cpu 0.006341 gpu 0.002592 frame 0.016823 heartbeat 0.000255 n 216
+giant, everything, 3: cpu 0.006443 gpu 0.003437 frame 0.016816 heartbeat 0.000205 n 215
+over, no wrecks, 3: cpu 0.006251 gpu 0.003026 frame 0.016822 heartbeat 0.000195 n 215
+air, no mechs, 3: cpu 0.006447 gpu 0.004693 frame 0.016659 heartbeat 0.000052 n 218
+air, no wrecks, 1: cpu 0.009627 gpu 0.004253 frame 0.016818 heartbeat 0.000189 n 215
+air, everything, 2: cpu 0.006661 gpu 0.004492 frame 0.017471 heartbeat 0.000147 n 207
+air, everything, 1: cpu 0.010143 gpu 0.004434 frame 0.016812 heartbeat 0.000200 n 215
+over, everything, 3: cpu 0.006468 gpu 0.003892 frame 0.016663 heartbeat 0.000182 n 217
+flats, no mechs, 3: cpu 0.005245 gpu 0.001269 frame 0.017465 heartbeat 0.000227 n 210
+over, everything, 2: cpu 0.006439 gpu 0.003919 frame 0.016896 heartbeat 0.000210 n 217
+over, no mechs, 2: cpu 0.006369 gpu 0.003944 frame 0.016977 heartbeat 0.000213 n 213
+over, everything, 1: cpu 0.009018 gpu 0.004415 frame 0.017776 heartbeat 0.000336 n 204
+flats, everything, 3: cpu 0.005171 gpu 0.002620 frame 0.017140 heartbeat 0.000192 n 211
+flats, no wrecks, 1: cpu 0.005108 gpu 0.002728 frame 0.017144 heartbeat 0.000210 n 211
+giant, everything, 1: cpu 0.004047 gpu 0.000405
+low, no mechs, 1: cpu 0.004076 gpu 0.000505
+giant, everything, 2: cpu 0.004195 gpu 0.000417
+low, everything, 1: cpu 0.004228 gpu 0.000868
+low, no mechs, 2: cpu 0.004135 gpu 0.000822
+low, no wrecks, 1: cpu 0.004286 gpu 0.000964
+giant, no mechs, 2: cpu 0.004043 gpu 0.000305
+low, no wrecks, 2: cpu 0.004252 gpu 0.000334
+low, everything, 2: cpu 0.004230 gpu 0.000942
+giant, everything, 3: cpu 0.004194 gpu 0.000301
+giant, no wrecks, 2: cpu 0.004013 gpu 0.000201
+giant, no wrecks, 3: cpu 0.003847 gpu 0.000217
+low, no wrecks, 3: cpu 0.004471 gpu 0.001003
+giant, no mechs, 3: cpu 0.003952 gpu 0.000426
+giant, no mechs, 1: cpu 0.004134 gpu 0.000324
+giant, no wrecks, 1: cpu 0.003984 gpu 0.000178
+low, no mechs, 3: cpu 0.004294 gpu 0.000514
+low, everything, 3: cpu 0.004431 gpu 0.001056
+
+Rows seen in the pictures: Level01 300-500, Level02 300-800, Level03 300-1200 (Level04 reads back as Level03), Level05 to Level10 300-1600, Level21 all 300-2000 studs.
