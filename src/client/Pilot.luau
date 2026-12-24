@@ -347,8 +347,9 @@ local function pilot(mech: Model)
 		ContextActionService:UnbindAction("LeaveMech")
 		TouchButtons.unbind("Repair")
 		TouchButtons.unbind("Skate")
-		MechCamera.release()
-		StartView.clear()
+		if MechCamera.leave() then
+			StartView.clear()
+		end
 	end)
 end
 

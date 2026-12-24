@@ -159,4 +159,14 @@ function AdminActions.banSeconds(days: number): number
 	return if days < 0 then -1 else days * 86400
 end
 
+-- What the panel says about bots. `squads` is what an admin picked, or nothing while the bracket decides.
+function AdminActions.botsLine(squads: number?): string
+	if not squads then
+		return "Bots follow the bracket until you change them."
+	elseif squads == 0 then
+		return "No bots join the next matches."
+	end
+	return `{squads} {if squads == 1 then "squad" else "squads"} of bots join each match.`
+end
+
 return AdminActions

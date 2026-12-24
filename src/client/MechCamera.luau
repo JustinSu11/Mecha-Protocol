@@ -19,6 +19,8 @@ local NEAREST, FARTHEST = 140, 320
 local HOLD_VIEW = 0.5
 -- How far it sits from the pilot when they are back on foot. StartView starts there too.
 local ON_FOOT = 14
+-- The server destroys a wrecked mech just before its pilot dies. How long that may take to arrive here, in seconds.
+local DEATH_WAIT = 0.1
 -- How much room the camera keeps to a wall.
 local WALL_GAP = 4
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
@@ -244,6 +246,31 @@ function MechCamera.release()
 	if camera and humanoid then
 		camera.CameraSubject = humanoid
 	end
+end
+
+-- Call when the player's own mech is gone. Returns whether the camera is back at the pilot. If the mech was wrecked, the
+-- pilot died with it, and the camera would sit inside the body in the rig. So it stays at the wreck then, until they
+-- wake up as a new clone.
+function MechCamera.leave(): boolean
+	followed = nil
+	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local ends = os.clock() + DEATH_WAIT
+	while humanoid and humanoid.Health > 0 and os.clock() < ends do
+		RunService.Heartbeat:Wait()
+	end
+	if not camera or not humanoid or humanoid.Health > 0 then
+		MechCamera.release()
+		return true
+	end
+	camera.CameraType = Enum.CameraType.Scriptable
+	if player.Character == character then
+		player.CharacterAdded:Wait()
+	end
+	camera.CameraType = Enum.CameraType.Custom
+	MechCamera.release()
+	return false
 end
 
 return MechCamera

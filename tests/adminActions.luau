@@ -48,3 +48,12 @@ assert(not ok({ action = "god", target = JUSTIN, on = "yes" }))
 assert(ok({ action = "shutdown" }) and ok({ action = "refill" }) and ok({ action = "newPlayer" }))
 assert(not ok({ action = "deleteEverything" }))
 assert(AdminActions.read("give") == nil and AdminActions.read(nil) == nil)
+
+-- Under ADD BOTS stands what is set now. On 2026-12-24 it still said that bots follow the bracket after they were added.
+local untouched = AdminActions.botsLine(nil)
+assert(string.find(untouched, "bracket", 1, true), "Doesn't say that the bracket decides while no admin has")
+for _, squads in { 0, 1, 2 } do
+	local line = AdminActions.botsLine(squads)
+	assert(not string.find(line, "bracket", 1, true), `Still says that the bracket decides after an admin set {squads}`)
+	assert(squads == 0 or string.find(line, tostring(squads), 1, true), `Doesn't say that {squads} squads join`)
+end
