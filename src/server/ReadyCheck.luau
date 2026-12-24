@@ -1,11 +1,6 @@
 --!strict
--- Pure rules for which squad holds which airlock. A squad is ready while it holds one. A launch pad is an airlock
--- without a door, out in the hangar's yard.
+-- Pure rules for which squad holds which airlock. A squad is ready while it holds one.
 local ReadyCheck = {}
-
--- A mech counts as on a launch pad once it has stood there this many seconds, slower than this in studs a second. So one
--- that only drives across never counts. Claude's choice.
-ReadyCheck.STILL_SPEED, ReadyCheck.STILL_FOR = 8, 1
 
 -- How far outside its door a mech counts as trying to get into an airlock. The docks start 240 studs from the doors.
 local DOOR_REACH = 130
@@ -16,15 +11,6 @@ local DOOR_GAP = 10
 -- mech can't get its middle as close, so it counts from `beyond` studs farther out.
 function ReadyCheck.isAtDoor(across: number, out: number, doorWidth: number, beyond: number): boolean
 	return math.abs(across) <= doorWidth / 2 and out >= -DOOR_GAP and out <= DOOR_REACH + beyond
-end
-
--- How long a mech over a launch pad has stood still, after another `seconds` at this speed. One that has counted keeps
--- counting while it stays over the pad, however it moves there.
-function ReadyCheck.stand(still: number, speed: number, seconds: number): number
-	if still >= ReadyCheck.STILL_FOR then
-		return still
-	end
-	return if speed < ReadyCheck.STILL_SPEED then still + seconds else 0
 end
 
 -- `aboard` lists every mech standing in an airlock. The first squad in claims the airlock and

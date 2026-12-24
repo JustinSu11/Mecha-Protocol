@@ -9,8 +9,6 @@ local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
--- Whether the platforms are launch pads, which have no door.
-local IS_PAD = false
 -- Solo's platforms, and how far in front of them the docks are.
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
 -- How long the player's mech is. A bot is 80 studs at most, and two mechs this close touch.
@@ -131,9 +129,6 @@ local function open(speed: number, start: any, dockX: number?): World
 	local nothing = function() end
 	local BotSquads = load("src/server/BotSquads.luau", {
 		ArenaLaunch = {
-			isPad = function()
-				return IS_PAD
-			end,
 			isAboard = function(airlock, mech)
 				local at = mech.PrimaryPart.Position - airlock.Position
 				return math.abs(at.X) <= SIZE.X / 2 and math.abs(at.Z) <= SIZE.Z / 2
@@ -272,28 +267,6 @@ for _, long in { 330, 100 } do
 	LONG, TOUCHING = long, long / 2 + 40
 	makesRoom()
 end
--- Launch pads: the same platforms without a door, out in the yard. A bot walks straight from its dock to the pad ahead of
--- it and stops there. Mechs drive around the yard all the time, so it only leaves once a squad holds its pad.
-IS_PAD = true
-LONG, TOUCHING = 100, 90
-local pads = open(60, Vector3.new(0, 0, 3000), airlocks[2].Position.X)
-assert(
-	math.abs(at(pads, 1)) < 6 and math.abs(pads.bots[1].PrimaryPart.Position.Z) < 6,
-	"The bot didn't stop on its pad"
-)
-assert(pads.aside < 1, `The bot came in {pads.aside} studs off the line from its dock`)
-pads.hangar.piloted[1].PrimaryPart.Position = Vector3.new(airlocks[2].Position.X, 0, DOCK)
-pads.run(DOCK / 200, Vector3.new(0, 0, -200))
-local parked = pads.bots[1].PrimaryPart
-assert(
-	not pads.bots[1].gone and parked.Anchored and math.abs(at(pads, 1)) < 6 and math.abs(parked.Position.Z) < 6,
-	"A mech that only drove across chased the bot off its pad"
-)
-pads.hangar.piloted[1].PrimaryPart.Position = Vector3.new(0, 0, 3000)
-pads.hangar.claims = { [airlocks[2]] = 1 }
-pads.run(30)
-assert(not pads.bots[1].gone and math.abs(at(pads, 1)) > 400, "The bot stays on the pad that a squad holds")
-assert(pads.bots[1].PrimaryPart.Anchored, "The bot doesn't stop on its next pad")
 print(
 	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"
 )

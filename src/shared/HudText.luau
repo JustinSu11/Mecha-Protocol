@@ -12,7 +12,6 @@ local UiText = require("./UiText")
 
 local HudText = {}
 local AIRLOCK_TAKEN = "Airlock taken, use another"
-local PAD_TAKEN = "Launch pad taken, use another"
 -- The mouse steers a mech, so its pilot has to know how to reach a button.
 local MOUSE_HINT = "Hold Left Alt to use the mouse"
 
@@ -58,8 +57,6 @@ export type State = {
 	isReady: boolean,
 	-- Whether they stand in an airlock that another squad was in first, or at its door.
 	airlockTaken: boolean?,
-	-- Whether the map has launch pads in place of airlocks.
-	launchPads: boolean?,
 	-- The highest Power allowed here, if the player's mech is above it. 0 otherwise.
 	powerLimit: number,
 	-- The names of the player's squadmates. Empty if they have none.
@@ -160,16 +157,12 @@ local function limitLine(state: State): string
 	return `Above the {state.powerLimit} Power limit`
 end
 
-local function takenLine(state: State): string
-	return if state.launchPads then PAD_TAKEN else AIRLOCK_TAKEN
-end
-
 local function addSquads(lines: { Line }, state: State)
 	add(lines, `{state.ready} ready, {state.needed} needed`)
 	if state.isReady then
 		add(lines, "Your squad is ready", "Good")
 	elseif state.airlockTaken then
-		add(lines, takenLine(state), "Warn")
+		add(lines, AIRLOCK_TAKEN, "Warn")
 	else
 		add(lines, "Your squad is not ready", "Warn")
 	end
@@ -322,7 +315,7 @@ function HudText.guideLines(state: State, prompt: string): { Line }
 	local lines: { Line } = { describe(state)[1] }
 	add(lines, prompt, "Prize")
 	if state.airlockTaken and not state.isReady then
-		add(lines, takenLine(state), "Warn")
+		add(lines, AIRLOCK_TAKEN, "Warn")
 	end
 	if state.holdsMouse then
 		add(lines, MOUSE_HINT, "Quiet")
@@ -493,7 +486,7 @@ function HudText.compactLines(state: State): { Line }
 		add(lines, limitLine(state), "Bad")
 	end
 	if state.airlockTaken and not state.isReady then
-		add(lines, takenLine(state), "Warn")
+		add(lines, AIRLOCK_TAKEN, "Warn")
 	end
 	if state.news ~= "" and string.find(text, state.news, 1, true) then
 		add(lines, state.news, "Prize")

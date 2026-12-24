@@ -107,10 +107,6 @@ end
 local function visitors(airlock: Model, hangar: Hangar): { Model }
 	local platform = platformOf(airlock)
 	local found: { Model } = {}
-	-- A launch pad lies open in the yard, where mechs drive across all the time. Its bots only leave once a squad holds it.
-	if ArenaLaunch.isPad(airlock) then
-		return found
-	end
 	for _, mech in hangar.piloted do
 		local root = mech.PrimaryPart
 		if root then
@@ -283,10 +279,6 @@ end
 
 -- Whether a squad can't get out of an airlock anymore, because a player is in the door or will be there first.
 local function isShutIn(squad: Squad, airlock: Model, hangar: Hangar): boolean
-	-- A launch pad is open on all sides.
-	if ArenaLaunch.isPad(airlock) then
-		return false
-	end
 	local coming = visitors(airlock, hangar)
 	for _, member in squad.members do
 		local mech = member.mech
