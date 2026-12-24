@@ -987,6 +987,9 @@ def far_water(p, tree):
                 rings.append(points)
             p.loft("Secondary", Matrix.Identity(4), rings)
         for index in LANDINGS:
+            # The middle ledge of this side sinks into the rock and only a torn tip of its foam would show.
+            if (index, s) == (7, 1):
+                continue
             x, _, z = WATER[index]
             i = min(range(len(spots)), key=lambda k: (spots[k][0] - x) ** 2 + (spots[k][1] - z) ** 2)
             place = frame((x, s * (outs[i] + 0.1), z - 0.15), X, (0, 0, 1))
@@ -1001,11 +1004,59 @@ def far_water(p, tree):
 
 
 def far_pines(p):
-    """The same pines as two simple cones each."""
+    """The same pines as two simple cones each. The far rock is coarser, so one that would hang over its edge moves into the slope
+    and down until its whole bottom is in it, or is left out."""
+    bm = p.mesh["Secondary"]
+    bm.normal_update()
+    rock, wet = BVHTree.FromBMesh(bm), BVHTree.FromBMesh(p.mesh["Glow"])
     bm = p.mesh["Detail"]
+
+    def held(q):
+        """Whether rock or snow lies right under this point, or it is inside of it."""
+        hit = rock.ray_cast(q + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 1.1)[0]
+        if hit:
+            return True
+        near, normal = rock.find_nearest(q)[:2]
+        if (q - near).dot(normal) < 0 and rock.ray_cast(q, Vector((0, 0, 1)))[0]:
+            return True
+        # The drum of the knee.
+        return any(abs(q.y) < half and math.hypot(q.x - KNEE.x, q.z - KNEE.z) < r + 0.25 for r, half in ((2.9, 4.5), (1.6, 4.8)))
+
+    def hanging(at, high):
+        """How many of ten points around its bottom have nothing under them."""
+        return sum(not held(at + Vector((math.cos(TAU * k / 10) * 0.36 * high, math.sin(TAU * k / 10) * 0.36 * high, 0.04 * high))) for k in range(10))
+
+    done = []
     for at, high in planted(p):
+        if hanging(at, high) > 3:
+            best = None
+            for reach in (0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.3, 1.6):
+                for k in range(16 if reach else 1):
+                    for down in (0, 0.2, 0.4, 0.6, 0.8, 1.0):
+                        q = at + Vector((math.cos(TAU * k / 16) * reach, math.sin(TAU * k / 16) * reach, -down))
+                        cost = reach + down
+                        if (best and cost >= best[0]) or hanging(q, high) > 2:
+                            continue
+                        if wet.find_nearest(q + Vector((0, 0, 0.4 * high)))[3] < 0.36 * high + 0.1:
+                            continue
+                        # Not buried: its middle shows, and it does not melt into another one.
+                        if rock.ray_cast(q + Vector((0, 0, 0.5 * high)), Vector((0, 0, 1)))[0] or any((q - o).length < 0.7 for o in done):
+                            continue
+                        best = (cost, q)
+            if best is None:
+                print("KIT far pine left out at", [round(c, 1) for c in at])
+                continue
+            print("KIT far pine moved", [round(c, 1) for c in at], round(best[0], 1))
+            at = best[1]
+        done.append(at)
         for low, top, r in ((0.04, 0.74, 0.38), (0.42, 1.1, 0.27)):
             ring = [bm.verts.new((at.x + math.cos(TAU * k / 5 + low) * r * high, at.y + math.sin(TAU * k / 5 + low) * r * high, at.z + low * high)) for k in range(5)]
+            if low < 0.1:
+                # Its lowest skirt reaches down to the slope, so that no sky shows under it.
+                for v in ring:
+                    hit = rock.ray_cast(v.co + Vector((0, 0, 0.3)), Vector((0, 0, -1)), 0.3 + 0.6 * high)[0]
+                    if hit:
+                        v.co.z = min(v.co.z, hit.z - 0.05)
             tip = bm.verts.new((at.x, at.y, at.z + top * high))
             for k in range(5):
                 bm.faces.new((ring[k], ring[(k + 1) % 5], tip))
