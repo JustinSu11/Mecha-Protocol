@@ -91,7 +91,7 @@ function Look.light()
 	end
 	local air = Instance.new("Atmosphere")
 	air.Name = "TestAir"
-	air.Density, air.Haze, air.Glare = 0.16, 0.5, 0
+	air.Density, air.Haze, air.Glare = 0.07, 0.2, 0
 	air.Color, air.Decay = Color3.fromRGB(242, 228, 210), Color3.fromRGB(200, 184, 170)
 	air.Parent = Lighting
 	local grade = Instance.new("ColorCorrectionEffect")
@@ -104,6 +104,8 @@ end
 function Look.hideLifts(yard, isHidden)
 	local spawns = yard:FindFirstChild("SpawnPoints") or ServerStorage:FindFirstChild("SpawnPoints")
 	spawns.Parent = if isHidden then ServerStorage else yard
+	local shafts = yard.Arena:FindFirstChild("Shafts") or ServerStorage:FindFirstChild("Shafts")
+	shafts.Parent = if isHidden then ServerStorage else yard.Arena
 end
 
 -- Makes the 32 lifts and their shafts twice as wide, for mechs of up to 330 studs.

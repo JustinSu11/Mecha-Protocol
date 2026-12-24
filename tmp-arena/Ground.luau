@@ -58,8 +58,10 @@ local OVER = 2
 -- widths, each slid out or in by up to so many studs, and into ledges this many studs high.
 local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
+-- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
+local THIN = 5
 
-local heights, kinds, rocks
+local heights, kinds, rocks, edges
 
 -- The height and the kind of ground of every cell, row by row from the south.
 local function readMap()
@@ -85,6 +87,17 @@ local function readMap()
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
 		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 1 else 0)
+	end
+	-- Whether a cell or one beside it is of another kind.
+	edges = buffer.create(count)
+	for i = Map.side + 1, count - Map.side - 2 do
+		local kind = buffer.readu8(kinds, i)
+		for _, step in { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 } do
+			if buffer.readu8(kinds, i + step) ~= kind then
+				buffer.writeu8(edges, i, 1)
+				break
+			end
+		end
 	end
 end
 
@@ -119,11 +132,15 @@ end
 -- Rock at a place: blocks that stand out or back, with ledges.
 local function broken(across, along)
 	local u, v, lift = across, along, 0
-	for index, block in BLOCKS do
-		local wide, push = block[1], block[2]
+	local atX, atZ = across, along
+	-- From the small blocks to the big ones. A small one lies in a big one as a whole, or the border of the big one cuts
+	-- off thin slices, which stand up as needles.
+	for index = #BLOCKS, 1, -1 do
+		local wide, push = BLOCKS[index][1], BLOCKS[index][2]
 		-- The borders of the blocks wander, or they show the grid.
-		local x = math.floor(across / wide + math.noise(across / wide * 0.55, along / wide * 0.55, index * 3.3) * 0.6)
-		local z = math.floor(along / wide + math.noise(across / wide * 0.55, along / wide * 0.55, index * 5.7) * 0.6)
+		local x = math.floor(atX / wide + math.noise(atX / wide * 0.55, atZ / wide * 0.55, index * 3.3) * 0.6)
+		local z = math.floor(atZ / wide + math.noise(atX / wide * 0.55, atZ / wide * 0.55, index * 5.7) * 0.6)
+		atX, atZ = (x + 0.5) * wide, (z + 0.5) * wide
 		u += math.clamp(math.noise(x * 0.83, z * 0.83, index * 7.1) * 2.4, -1, 1) * push
 		v += math.clamp(math.noise(x * 0.83, z * 0.83, index * 9.7) * 2.4, -1, 1) * push
 		lift += math.noise(x * 0.83, z * 0.83, index * 12.3) * 0.9 / index ^ 2
@@ -134,6 +151,29 @@ local function broken(across, along)
 	local part = math.clamp((level - whole - 0.3) / 0.4, 0, 1)
 	local stair = (whole + part - lift) * LEDGE
 	return height + (stair - height) * 0.85 + math.noise(across / 60, along / 60, 11.5) * 7
+end
+
+-- The kind of ground around the cell `at` of the map that counts most, from how much each row and column counts. So the edge of a
+-- road is a smooth line, though the cells of the map are bigger than those of the terrain.
+local function kindAt(at, r0, r1, r2, c0, c1, c2)
+	local most, best = 0, 1
+	for kind = 1, 4 do
+		local sum = 0
+		for row, share in { r0, r1, r2 } do
+			-- The map counts its rows from the south and keeps the north first.
+			local from = at + (2 - row) * Map.side
+			sum += share
+				* (
+					(if buffer.readu8(kinds, from - 1) + 1 == kind then c0 else 0)
+					+ (if buffer.readu8(kinds, from) + 1 == kind then c1 else 0)
+					+ (if buffer.readu8(kinds, from + 1) + 1 == kind then c2 else 0)
+				)
+		end
+		if sum > most then
+			most, best = sum, kind
+		end
+	end
+	return best
 end
 
 -- The ground of the cells x0 to x1 and z0 to z1 of the terrain: calls take(x, z, height, kind) for each. South is where Z
@@ -178,14 +218,37 @@ local function survey(x0, x1, z0, z1, take)
 			if rock > 0.02 then
 				height += (broken(across, along) - height) * math.min(rock * 1.5, 1)
 			end
-			-- The edge of a road or a patch follows the cells of the map, so noise breaks it up.
-			local u = across + math.noise(across / 27, along / 27, 1.5) * 9
-			local v = along + math.noise(across / 27, along / 27, 5.5) * 9
-			local column = math.clamp(math.floor(u / Map.step), 0, last)
-			local line = math.clamp(math.floor(v / Map.step), 0, last)
-			take(x, z, height, if rock > 0.3 then ROCK else buffer.readu8(kinds, (last - line) * Map.side + column) + 1)
+			local kind = ROCK
+			if rock <= 0.3 then
+				local at = (last - r1) * Map.side + math.clamp(ups[i], 0, last)
+				kind = if buffer.readu8(edges, at) == 1
+					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
+					else buffer.readu8(kinds, at) + 1
+			end
+			take(x, z, height, kind)
 		end
 	end
+end
+
+-- For each cell of a square of `wide` cells, the least (or with `most`, the greatest) value within THIN cells of it.
+local function around(values, wide, most)
+	local pick = if most then math.max else math.min
+	for _, step in { 1, wide } do
+		local across = if step == 1 then wide else 1
+		local next = table.create(wide * wide, 0)
+		for line = 0, wide - 1 do
+			local first = line * across + 1
+			for i = 0, wide - 1 do
+				local best = values[first + i * step]
+				for k = math.max(i - THIN, 0), math.min(i + THIN, wide - 1) do
+					best = pick(best, values[first + k * step])
+				end
+				next[first + i * step] = best
+			end
+		end
+		values = next
+	end
+	return values
 end
 
 -- The corner of the arena in the world. Terrain is a grid, so the yard has to stand on it.
@@ -322,20 +385,33 @@ function Ground.write(yard, most)
 	textures(STUDS)
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
-		local tops, looks, around = {}, {}, {}
-		-- Two cells more on each side: rock has to reach down to the ground of the square beside this one.
-		survey(x - 2, x + SQUARE + 1, z - 2, z + SQUARE + 1, function(cx, cz, height, look)
-			if not isInside(cx, cz) then
-				return
-			end
-			low, high = math.min(low, height), math.max(high, height)
+		local tops, looks = {}, {}
+		-- More on each side: the thin rock is found with the ground around it, and rock has to reach down to the ground of
+		-- the square beside this one.
+		local more = 2 + 2 * THIN
+		local wide = SQUARE + 2 * more
+		local all, isRock = table.create(wide * wide, 0), false
+		survey(x - more, x + SQUARE + more - 1, z - more, z + SQUARE + more - 1, function(cx, cz, height, look)
 			local a, b = cx - x, cz - z
-			around[(a + 2) * (SQUARE + 4) + b + 2] = height
-			if a >= 0 and a < SQUARE and b >= 0 and b < SQUARE then
-				tops[a * SQUARE + b], looks[a * SQUARE + b] = height, look
+			all[(a + more) * wide + b + more + 1] = height
+			isRock = isRock or look == ROCK
+			if a >= 0 and a < SQUARE and b >= 0 and b < SQUARE and isInside(cx, cz) then
+				looks[a * SQUARE + b] = look
 				inside += 1
 			end
 		end)
+		if isRock then
+			all = around(around(all, wide, false), wide, true)
+		end
+		for a = -2, SQUARE + 1 do
+			for b = -2, SQUARE + 1 do
+				local height = all[(a + more) * wide + b + more + 1]
+				low, high = math.min(low, height), math.max(high, height)
+				if looks[a * SQUARE + b] and b >= 0 and b < SQUARE then
+					tops[a * SQUARE + b] = height
+				end
+			end
+		end
 		if inside == 0 then
 			return false
 		end
@@ -367,9 +443,9 @@ function Ground.write(yard, most)
 			local cells = (height - bottom - OVER) / CELL
 			local full, look = math.floor(cells), looks[spot]
 			-- What is steeper than a mech can climb is rock, whatever the map says.
-			local here = (a + 1) * (SQUARE + 4) + b + 1
-			for _, step in { 1, -1, SQUARE + 4, -SQUARE - 4 } do
-				if math.abs((around[here + step] or height) - height) > CELL * 1.2 then
+			local here = (a - 1 + more) * wide + b + more
+			for _, step in { 1, -1, wide, -wide } do
+				if math.abs(all[here + step] - height) > CELL * 1.2 then
 					look = ROCK
 				end
 			end
