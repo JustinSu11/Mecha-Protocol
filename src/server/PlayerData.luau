@@ -56,7 +56,10 @@ local writable: { [Player]: boolean } = {}
 -- save is being wiped right now.
 local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
+-- Until then this server tries to store them again.
 local unstored: { [number]: SaveRecord.Save } = {}
+-- The visit that joined last, by user id, until its save is handed back.
+local newest: { [number]: Player } = {}
 -- JobId is empty in Studio.
 local server = if game.JobId ~= "" then game.JobId else "studio"
 -- Players who had never played when they joined. Only they go through the onboarding funnel.
@@ -228,7 +231,10 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 			-- Roblox may call this more than once, so only the last time counts.
 			-- Someone who is already back has the save, and this would take away what they did since. A slow write of a
 			-- visit that is over must not land either, because they may have come back and left again meanwhile.
-			stored = SaveRecord.isMine(raw, server) and saves[player] == save and not isBack(player)
+			stored = SaveRecord.isMine(raw, server)
+				and saves[player] == save
+				and newest[player.UserId] == player
+				and not isBack(player)
 			if not stored then
 				return nil
 			end
@@ -245,7 +251,8 @@ end
 
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
-	if writable[player] then
+	-- A newer visit already read the store, so this one must not be kept to write later.
+	if writable[player] and newest[player.UserId] == player then
 		unstored[player.UserId] = saves[player]
 	end
 	for try = 1, RELEASE_TRIES do
@@ -260,6 +267,44 @@ local function release(store: DataStore, player: Player)
 		if isBack(player) then
 			return
 		end
+	end
+end
+
+-- Tries once more to store the save of someone who left. Returns false if Roblox failed, so it is still unsaved.
+local function writeLeft(store: DataStore, userId: number): boolean
+	local save = unstored[userId]
+	if not save then
+		return true
+	end
+	local finished = false
+	local ok, problem = pcall(function()
+		store:UpdateAsync(keyFor(userId), function(raw: unknown)
+			finished = false
+			-- Their new visit on this server has it by now.
+			if unstored[userId] ~= save then
+				return nil
+			end
+			-- Either it is written now, or it is stored already or another server has had it since, so this one is old.
+			finished = true
+			if not SaveRecord.isMine(raw, server) then
+				return nil
+			end
+			local record: SaveRecord.Record = { save = save }
+			return record
+		end)
+	end)
+	if not ok then
+		warn(`Saving {userId}, who left, failed: {problem}`)
+	elseif finished and unstored[userId] == save then
+		unstored[userId] = nil
+	end
+	return ok
+end
+
+-- Call once a visit's save is handed back. A newer visit may have taken their place meanwhile.
+local function forget(player: Player)
+	if newest[player.UserId] == player then
+		newest[player.UserId] = nil
 	end
 end
 
@@ -886,6 +931,7 @@ function PlayerData.start()
 	end)
 	playerStore = if found then store else nil
 	local function join(player: Player)
+		newest[player.UserId] = player
 		-- Testers in Studio get everything, and their real save is neither read nor written.
 		local isTester = RunService:IsStudio() and workspace:GetAttribute("TesterKit") ~= false
 		local save = if found and not isTester then load(store, player) else nil
@@ -928,8 +974,10 @@ function PlayerData.start()
 		-- Someone who played before there were first steps gets the ones they have done already.
 		giveSteps(player, save)
 		if not player.Parent then
-			-- They left while it was loading, so hand it back right away.
+			-- They left while it was loading, so hand it back right away. Not if they have been back since: that visit
+			-- has the save, and this one may be older.
 			release(store, player)
+			forget(player)
 			saves[player] = nil
 			writable[player] = nil
 			visiting[player] = nil
@@ -940,7 +988,12 @@ function PlayerData.start()
 		task.spawn(join, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		local hadSave = saves[player] ~= nil
 		release(store, player)
+		-- Someone who left while their save loaded still needs their place for when it arrives.
+		if hadSave then
+			forget(player)
+		end
 		saves[player] = nil
 		writable[player] = nil
 		visiting[player] = nil
@@ -956,11 +1009,27 @@ function PlayerData.start()
 			for player in table.clone(saves) do
 				write(store, player, false)
 			end
+			for userId in table.clone(unstored) do
+				writeLeft(store, userId)
+			end
 		end
 	end)
 	game:BindToClose(function()
 		-- Save everyone at once, because the server only gets 30 seconds.
 		local left = 0
+		-- Also who left and isn't stored. Read before the releases below add the players who are still here.
+		for userId in table.clone(unstored) do
+			left += 1
+			task.spawn(function()
+				for try = 1, RELEASE_TRIES do
+					if writeLeft(store, userId) or try == RELEASE_TRIES then
+						break
+					end
+					task.wait(RELEASE_AGAIN_AFTER)
+				end
+				left -= 1
+			end)
+		end
 		for player in table.clone(saves) do
 			left += 1
 			task.spawn(function()
