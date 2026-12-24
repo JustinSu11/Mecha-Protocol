@@ -123,13 +123,14 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 			new = function()
 				return {
 					SetAttribute = function() end,
+					AddTag = function() end,
 					GetChildren = function()
 						return {}
 					end,
 				}
 			end,
 		},
-		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ModelStreamingMode = {} },
+		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ProximityPromptStyle = {}, ModelStreamingMode = {} },
 		CFrame = roblox.CFrame,
 		Vector3 = roblox.Vector3,
 		workspace = {},

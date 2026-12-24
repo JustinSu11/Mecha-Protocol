@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
+local Repair = require(ReplicatedStorage.Shared.Repair)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Scavenging = {}
@@ -58,6 +59,9 @@ end
 
 local function setRepairing(mech: Model, purse: Purse, since: number?)
 	purse.repairingSince = since
+	if since then
+		mech:SetAttribute("RepairStopped", nil)
+	end
 	mech:SetAttribute("Repairing", since ~= nil)
 end
 
@@ -84,12 +88,14 @@ local function update(mech: Model, purse: Purse, seconds: number)
 	if since then
 		-- Moving or taking damage interrupts a repair. What was restored stays.
 		local moving = flat(root.AssemblyLinearVelocity) > STILL
-		local spent = if moving or MechHealth.hitSince(mech, since)
-			then 0
-			else MechHealth.repair(mech, seconds, purse.scrap)
+		local hit = MechHealth.hitSince(mech, since)
+		local spent = if moving or hit then 0 else MechHealth.repair(mech, seconds, purse.scrap)
 		purse.scrap -= spent
 		if spent == 0 then
 			setRepairing(mech, purse, nil)
+			-- The pilot's device says why. The time tells it when to stop saying so.
+			mech:SetAttribute("RepairStopped", Repair.whyStopped(moving, hit, MechHealth.condition(mech)))
+			mech:SetAttribute("RepairStoppedAt", workspace:GetServerTimeNow())
 		end
 	end
 	mech:SetAttribute("Scrap", math.floor(purse.scrap))

@@ -250,6 +250,12 @@ local function world(count: number, needed: number?)
 			lift.hatch:SetAttribute("Home", site)
 		end,
 	}
+	-- DESIGN.md: nothing flies higher than 1,800 studs over the arena.
+	modules.Dome = {
+		ceiling = function()
+			return MIDDLE.Y + 1800
+		end,
+	}
 	modules.BotSquads = setmetatable({
 		list = function()
 			return {}

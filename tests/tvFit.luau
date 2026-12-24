@@ -1,6 +1,7 @@
 --!strict
--- A TV is read from across the room, so the screens are drawn bigger there. Microsoft's Xbox accessibility guideline 101
--- wants console text at least 26 px high at 1080p.
+-- The design's frames are 1280 by 720, and a bigger window shows them as much bigger, so a screen looks the same on every
+-- monitor. A TV is read from across the room, so the screens are bigger still there. Microsoft's Xbox accessibility
+-- guideline 101 wants console text at least 26 px high at 1080p.
 local fs = require("@lune/fs")
 local BuilderLayout = require("../src/shared/BuilderLayout")
 local EdgeColumn = require("../src/shared/EdgeColumn")
@@ -9,11 +10,16 @@ local InventoryLayout = require("../src/shared/InventoryLayout")
 local RevealLayout = require("../src/shared/RevealLayout")
 local TvFit = require("../src/shared/TvFit")
 
-for _, height in { 280, 338, 720, 1080, 1440, 2160 } do
-	assert(TvFit.scale(false, height) == 1, `a screen {height} high that is no TV changed size`)
+-- Phones, upright or not, and small windows keep the design's own pixels.
+for _, screen in { { 844, 390 }, { 390, 844 }, { 667, 375 }, { 768, 1024 }, { 1024, 600 }, { 1280, 720 } } do
+	assert(TvFit.scale(false, screen[1], screen[2]) == 1, `a screen {screen[1]} by {screen[2]} changed size`)
 end
-assert(15 * TvFit.scale(true, 1080) >= 26 - 0.05, "15 px text is under 26 px on a 1080p TV")
-assert(math.abs(TvFit.scale(true, 2160) - 2 * TvFit.scale(true, 1080)) < 0.001, "a 4K TV isn't twice 1080p")
+-- A window 1.5 times the frame shows everything 1.5 times as big. One that is only wider or only taller doesn't.
+for _, screen in { { 1920, 1080, 1.5 }, { 2560, 1440, 2 }, { 3840, 2160, 3 }, { 2560, 1080, 1.5 }, { 1920, 1200, 1.5 } } do
+	assert(TvFit.scale(false, screen[1], screen[2]) == screen[3], `a monitor {screen[1]} by {screen[2]}`)
+end
+assert(15 * TvFit.scale(true, 1920, 1080) >= 26 - 0.05, "15 px text is under 26 px on a 1080p TV")
+assert(math.abs(TvFit.scale(true, 3840, 2160) - 2 * TvFit.scale(true, 1920, 1080)) < 0.001, "a 4K TV isn't twice 1080p")
 
 type Rect = { x: number, y: number, w: number, h: number }
 
@@ -26,7 +32,7 @@ end
 local INSET, HEADER = 58, 52
 
 for _, tv in { { 1920, 1080 }, { 1280, 720 } } do
-	local scale = TvFit.scale(true, tv[2])
+	local scale = TvFit.scale(true, tv[1], tv[2])
 	local width, whole = tv[1] / scale, tv[2] / scale
 	-- A screen may start at the very top or below the top bar.
 	for _, height in { whole, whole - INSET / scale } do
@@ -102,4 +108,4 @@ for _, file in fs.readDir("src/client") do
 	)
 end
 
-print("ok: the screens are bigger on a TV, and unchanged elsewhere")
+print("ok: the screens grow with the window, and more on a TV")

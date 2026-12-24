@@ -111,6 +111,11 @@ local function rustboxes(player: Player): number
 	return if save then save.crates.Rustbox or 0 else 0
 end
 
+local function isMatchOn(): boolean
+	local state = ReplicatedStorage:FindFirstChild("MatchState")
+	return state ~= nil and Steps.isMatchOn(state:GetAttribute("Phase"))
+end
+
 -- Looks at what the player did since the last time. Returns false once there is nothing left to show.
 local function step(yard: Model, player: Player, visit: Visit): boolean
 	local mech = Docks.piloted(player)
@@ -172,7 +177,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	local at: Vector3? = nil
 	if mech and stage == "Repair" then
 		Scavenging.lend(mech, REPAIR_SCRAP)
-	elseif mech and stage == "Airlock" then
+	elseif mech and stage == "Airlock" and not isMatchOn() then
 		at = nearestAirlock(yard, player, mech:GetPivot().Position)
 	elseif mech and target and Steps.isFight(stage) then
 		local zone = visit.zone

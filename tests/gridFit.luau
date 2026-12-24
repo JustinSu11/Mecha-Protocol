@@ -10,6 +10,20 @@ for width = 100, 400 do
 		assert(used <= width and used > width - perRow, `{perRow} cells use {used} of {width} pixels`)
 	end
 end
+-- On a screen that is drawn bigger, a card and a gap in the design's pixels can end between two real ones. Rounded up,
+-- four cards in this TV's shop are wider than their line, so only three showed and a quarter of the screen stayed empty.
+for _, scale in { 1, 1.07, 1.5, 1080 / 624, 2, 3 } do
+	for width = 500, 1900, 7 do
+		for perRow = 2, 7 do
+			local card, gap = GridFit.shares(width, perRow, 8 * scale)
+			local used = math.ceil(card * width - 0.01) * perRow + math.ceil(gap * width - 0.01) * (perRow - 1)
+			assert(used <= width, `{perRow} cards use {used} of {width} pixels at {scale}`)
+			assert(used >= width - 1 - perRow, `{perRow} cards leave {width - used} of {width} pixels empty at {scale}`)
+		end
+	end
+end
+local none = GridFit.shares(0, 4, 8)
+assert(none == 0, "A grid without a size yet gave cards a width")
 assert(GridFit.cell(0, 4, 6) == 0, "A grid without a size yet gave a negative width")
 
 -- Cards: two on an upright phone, more on a wide window, and each at least as wide as asked where more than two fit.

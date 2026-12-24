@@ -87,12 +87,12 @@ end)
 local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
 	environment = {
 		require = function(name: string)
-			return if name == "Arenas" then Arenas else DomeShape
+			return if name == "Arenas" then Arenas elseif name == "Flight" then Flight else DomeShape
 		end,
 		script = { Parent = { DomeShape = "DomeShape" } },
 		game = {
 			GetService = function()
-				return { Shared = { Arenas = "Arenas" } }
+				return { Shared = { Arenas = "Arenas", Flight = "Flight" } }
 			end,
 		},
 		typeof = roblox.typeof or typeof,
@@ -318,6 +318,29 @@ assert(
 )
 local lost = leavesYard(0, -90)
 assert(lost.root.Position.Y > -500, `It fell out of the yard, down to {lost.root.Position.Y}`)
+
+-- No mech flies higher than 1,800 studs over the arena's floor, here at 0. One in a match that climbs more than 100 studs
+-- over that is put back, and one at the top or just over it isn't. The feet of these mechs are 15 studs under their
+-- middle, and they climb no faster than a mech may.
+for _, high in { 1800, 1895, 1960 } do
+	local climber = pilot(60)
+	climber.attributes.InMatch = true
+	climber.root.Position = Vector3.new(0, 1740 + 15, 0)
+	climber.root.CFrame = CFrame.new(climber.root.Position)
+	-- The guard starts watching where it is now.
+	MoveGuard.pause(climber.mech)
+	MoveGuard.watch(climber.mech)
+	onGround = false
+	climber.drive(0, (high - 1740) / 50, 50)
+	climber.drive(0, 3)
+	onGround = true
+	local feet = climber.root.Position.Y - 15
+	if high <= 1900 then
+		assert(climber.putBack == 0, `With its feet {high} studs up it was put back {climber.putBack} times`)
+	else
+		assert(climber.putBack > 0 and feet <= 1901, `A mech that climbed to {high} studs is at {feet}`)
+	end
+end
 
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(60)

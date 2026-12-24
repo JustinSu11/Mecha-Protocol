@@ -7,6 +7,14 @@ function GridFit.cell(width: number, perRow: number, gap: number): number
 	return math.max(0, math.floor((width - gap * (perRow - 1)) / perRow))
 end
 
+-- The width of a cell and of a gap as shares of the grid, all in real pixels. Both come to whole real pixels, so on a
+-- screen that is drawn bigger nothing gets rounded up either.
+function GridFit.shares(width: number, perRow: number, gap: number): (number, number)
+	local whole, between = math.max(math.floor(width), 1), math.round(gap)
+	-- A pixel to spare, because a share is not exactly a pixel.
+	return GridFit.cell(whole - 1, perRow, between) / whole, between / whole
+end
+
 -- How many cells at least `least` wide fit on one line, and never fewer than two.
 function GridFit.columns(width: number, least: number, gap: number): number
 	return math.max(2, math.floor((width + gap) / (least + gap)))

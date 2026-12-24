@@ -11,6 +11,7 @@ local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
+local Dome = require(script.Parent.Dome)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
@@ -237,6 +238,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				local save = PlayerData.get(player)
 				launchedWith[player] = if save then save.builds[save.selected] else nil
 				mech:SetAttribute("InMatch", true)
+				mech:SetAttribute("Ceiling", Dome.ceiling())
 				MoveGuard.pause(mech)
 				local together = riders[entry.squad]
 				if not together then
@@ -604,6 +606,16 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				end)
 			end
 		end
+
+		-- What the HUD needs to tell a squad that isn't ready how long it would take.
+		local function squadsWith(squads: number, filled: number): MatchClock.Counts
+			return { all = Squads.count(), ready = squads, bots = filled, needed = needed, alive = 0, launched = false }
+		end
+		local wait =
+			MatchClock.waitIfReady(clock, squadsWith(ready + 1, countBots(waiting, ready + 1, #airlocks, needed)))
+		published:SetAttribute("WaitIfReady", if wait then math.ceil(wait) else nil)
+		-- Whether the time left ends in a launch. With nobody ready it runs out and nothing happens.
+		published:SetAttribute("Starting", MatchClock.hasEnough(squadsWith(ready, bots)))
 
 		published:SetAttribute("Phase", clock.phase)
 		published:SetAttribute("TimeLeft", math.ceil(ArenaLaunch.timeLeft() or clock.timeLeft))

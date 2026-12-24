@@ -3,6 +3,7 @@
 -- close to exploding. Strengths go from 0, nothing, to 1, solid red, and never get close to solid.
 local Damage = require("./Damage")
 local FirstFight = require("./FirstFight")
+local WeaponPick = require("./WeaponPick")
 
 local FightFeel = {}
 
@@ -46,6 +47,24 @@ end
 -- Counts those pulses: a new number each time one begins, or nothing while there is no pulse.
 function FightFeel.beat(powerLeft: number, seconds: number): number?
 	return if FightFeel.pulse(powerLeft, seconds) > 0 then math.floor(seconds * PULSE_RATE) else nil
+end
+
+-- What a pilot reads when guns broke off their mech. `lost` has the kind of each, and `left` is how many guns remain.
+-- Without any left it says what they can still do: only looted Scrap repairs in a match, and a practice arena has no
+-- repairs, so there they drive out. Many guns lost at once make one line, not one each.
+function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, scrap: number): string?
+	if #lost == 0 then
+		return nil
+	end
+	local what = if #lost == 1 then `{string.upper(WeaponPick.label(lost[1]))} LOST` else `{#lost} GUNS LOST`
+	if left > 0 then
+		return what
+	end
+	local repair = if not isInMatch
+		then "leave the arena to repair"
+		elseif scrap < 1 then "find Scrap to repair"
+		else "stand still and repair"
+	return `{what}: NO GUNS LEFT\nRam them, or {repair}`
 end
 
 -- Where the line under the crosshair goes: the middle of its top edge, in pixels. `x` and `y` are the aim spot on a

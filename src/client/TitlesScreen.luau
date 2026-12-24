@@ -17,9 +17,9 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local TitlesScreen = {}
 
 local REFRESH_EVERY = 0.2
-local WIDTH, GAP = 420, 12
-local HEAD, ROW = 30, 54
-local BUTTON_WIDTH, BUTTON_HEIGHT = 92, 38
+local WIDTH, GAP = 420, Ui.pick(16, 8)
+local HEAD, ROW = 30, Ui.pick(46, 48)
+local BUTTON_WIDTH, BUTTON_HEIGHT = 92, Ui.tall(38)
 -- Below this width the list sits in this share at the bottom, so the pilot stays visible above it.
 local NARROW, LOW_SHARE = 700, 0.5
 -- How fast the view moves to the pilot, and how far it stays from walls, in studs.
@@ -58,7 +58,7 @@ function TitlesScreen.start()
 	local head = Ui.label(Ui.tape(panel, HEAD), "", 15, Ui.fonts.title)
 	head.Position = UDim2.fromOffset(12, 0)
 	head.Size = UDim2.new(1, -24, 1, 0)
-	head.TextColor3 = Ui.colors.ink
+	head.TextColor3 = Ui.colors.head
 	head.TextWrapped = false
 	local list = Ui.scroll(panel, 0, 0)
 	list.Position = UDim2.fromOffset(0, HEAD)
@@ -84,14 +84,14 @@ function TitlesScreen.start()
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			return label
 		end
-		local name = words(string.upper(title.name), 18, Ui.fonts.title, 6, 24)
-		local source = words(Titles.source(title.id), 14, Ui.fonts.body, 29, 18)
+		local name = words(string.upper(title.name), Ui.pick(15, 13), Ui.fonts.title, Ui.pick(3, 5), Ui.pick(23, 20))
+		local source = words(Titles.source(title.id), Ui.pick(13, 11), Ui.fonts.body, Ui.pick(25, 26), Ui.pick(20, 17))
 		source.TextColor3 = Ui.colors.dim
 		local button = Ui.button(frame, "Wear")
 		button.AnchorPoint = Vector2.new(1, 0.5)
 		button.Position = UDim2.new(1, -12, 0.5, 0)
 		button.Size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT)
-		button.TextSize = 15
+		button.TextSize = Ui.text(15)
 		button.Activated:Connect(function()
 			-- The server checks that they have it, and the row changes once it answers.
 			wear:FireServer(title.id)

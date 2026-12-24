@@ -159,6 +159,11 @@ modules.Funnels = setmetatable({}, {
 })
 modules.MechHealth = { newFight = noop }
 modules.MoveGuard = { pause = noop }
+modules.Dome = {
+	ceiling = function()
+		return 1800
+	end,
+}
 modules.Scavenging = {
 	held = function()
 		return 0
@@ -281,6 +286,12 @@ local function runUntil(phase: string)
 	end
 	error(`The match never reached {phase}, it is stuck in {published:GetAttribute("Phase")}`)
 end
+
+-- With nobody ready, the server says that the time left starts nothing, and how long it takes once a squad gets in.
+tick()
+tick()
+assert(published:GetAttribute("Starting") == false, "Nothing starts while nobody is ready")
+assert(published:GetAttribute("WaitIfReady") == 60, "A match with enough squads is at most a minute away")
 
 -- Everyone drives into an airlock of their own and launches.
 local function launch()

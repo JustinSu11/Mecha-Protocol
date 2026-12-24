@@ -74,10 +74,15 @@ local function join(id: number): any
 	return player
 end
 local one, two, three, four = join(1), join(2), join(3), join(4)
+assert(FriendsHere.are(one, two) and FriendsHere.are(two, one) and not FriendsHere.are(one, three))
 assert(FriendsHere.count(one) == 1 and FriendsHere.count(two) == 2, "Both friends have to count")
 assert(FriendsHere.count(three) == 1 and FriendsHere.count(four) == 0)
 leaving[1](two)
 assert(FriendsHere.count(one) == 0 and FriendsHere.count(three) == 0, "A friend who left still counts")
 isDown = true
-assert(FriendsHere.count(join(2)) == 0, "Without an answer from Roblox there is no bonus")
+local back = join(2)
+assert(FriendsHere.count(back) == 0, "Without an answer from Roblox there is no bonus")
+-- A dock is picked at once, by what Roblox already said about the others.
+assert(FriendsHere.are(back, one) and FriendsHere.are(back, three), "What a friend's list says counts")
+assert(not FriendsHere.are(back, four))
 print("ok: friends on the server")
