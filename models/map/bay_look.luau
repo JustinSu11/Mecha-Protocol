@@ -135,9 +135,12 @@ return function(list, ids)
 			part.CFrame = at * CFrame.new(V(table.unpack(list.pieces[name].middle)) * stretch)
 			-- The light in the hangar comes from one side through the roof. Only what stands in the hall throws a shadow.
 			part.CastShadow = string.match(name, "^Prop") ~= nil
-			-- The arms that drive up to the mech: 1 on the right, -1 on the left.
+			-- The arms that src/client/ServiceArms.luau drives up to the mech: 1 on the right, -1 on the left. It also needs
+			-- the middle of the floor under the mech.
 			if item.service then
-				part:SetAttribute("Service", item.service)
+				part:SetAttribute("Side", item.service)
+				part:SetAttribute("Dock", bay * CFrame.new(0, 0, DOCK))
+				part:AddTag("ServiceArm")
 			end
 			-- What hangs over the mechs, so the game can hide it for a pilot whose mech is too tall for the room.
 			if item.leaf or string.match(name, "^BayRoof") then

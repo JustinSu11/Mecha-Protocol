@@ -1357,7 +1357,7 @@ def everything(bay=1, practice=None):
     # Props stand in the pockets beside the dock and by the walls, never in the lane, the dock or the way to the door.
     for s in (-1, 1):
         # The arms drive up to the mech. They wait here while no mech is in.
-        at("PropArm" if s > 0 else "PropArmMirror", s * 292, 0, 20, s * 100, scale=0.62, service=s)
+        at("PropArm" if s > 0 else "PropArmMirror", s * 292, 0, 0, s * 100, scale=0.62, service=s)
         # The towers of white steel to both sides of the mech. The lift's tower stands in front on the right.
         for z in (-150, 110) if s < 0 else (110,):
             at("PropGantry", s * 236, 0, z)
@@ -1368,7 +1368,7 @@ def everything(bay=1, practice=None):
     at("PropHauler", -320, 0, -160, 96)
     for x, z, wide in ((322, -118, 74), (-320, -160, 74)):
         flat("MarkBlob", x, z, 0, 0.13, scale=wide)
-    for name, x, z, turn in (("Tanks", -330, 84, 90), ("Crates", -336, -20, 78), ("Reel", 330, -44, 200), ("Bench", 366, 50, -90), ("Crates", 330, -190, 12), ("Reel", -330, 180, 60), ("Tanks", 340, 170, 90), ("Bench", -356, -118, 90)):
+    for name, x, z, turn in (("Tanks", -330, 84, 90), ("Crates", -336, -20, 78), ("Reel", 330, -44, 200), ("Bench", 366, 50, -90), ("Crates", 330, -190, 12), ("Reel", -330, 180, 60), ("Tanks", 340, 170, 90), ("Bench", -349, -118, 90)):
         at(f"PropCargo{name}", x, 0, z, turn)
         flat("MarkBlob", x, z, 0, 0.13, scale=70)
     # The pilot's rig and desk stand at x 203, z -211: nothing may come between them and the dock.

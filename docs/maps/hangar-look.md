@@ -1,6 +1,6 @@
 # How the hangar looks
 
-Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and plain it should look AAA quality". After the first picture he asked for more: "I want more like mech warrior 5, they have like a lift instead of a catwalk". This page says how the bay of [giant-bay.md](giant-bay.md) gets that look, so that every piece added later matches. **Nothing here is in the game yet:** Justin judges one finished bay first. Everything below is Claude's choice unless it says otherwise.
+Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and plain it should look AAA quality". After the first picture he asked for more: "I want more like mech warrior 5, they have like a lift instead of a catwalk". This page says how the bay of [giant-bay.md](giant-bay.md) gets that look, so that every piece added later matches. He approved the finished bay on 2026-12-24 ("Yes, use it"), for all 32 bays. It goes into the game together with the rest of [giant-bay.md](giant-bay.md). Everything below is Claude's choice unless it says otherwise.
 
 ![One finished bay, rendered in Blender](hangar-look.jpg)
 
@@ -30,13 +30,17 @@ Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and 
 9. **Large meshes on purpose.** At graphics level 1, Studio drew nothing whose nearest point was more than about 500 studs from the camera, and at level 2 about 800 (tried on 2026-12-24). So `joined()` puts all that stands still into meshes that each reach through the whole bay. Never split them by place, or the far walls vanish on weak phones.
 10. **The dock wears the same pictures.** `dock_skin.py` picks a material for each flat face by its paint channel and its width. Its shape stays as `dock.py` made it.
 
+11. **Two service arms come to the mech.** They wait 292 studs from the middle of the dock, one on each side, and drive up on their carts until the welding head is 12 studs from the mech. When it leaves, they drive back first. Only the player's own device moves them ([ServiceArms.luau](../../src/client/ServiceArms.luau)).
+12. **A way into a practice arena** looks like the one to the lift: the same frame, lamps and lettering. The two bays beside it leave out what would stand in that way.
+
 ## Files
 
 - [bay_textures.py](../../models/map/bay_textures.py) draws the four pictures: the trim sheet (its rows are in `ROWS`), the floor, the painted marks and the displays. All of them are our own.
-- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece and `layout.json`.
+- [bay.py](../../models/map/bay.py) models the pieces and says in `layout()` where each one goes. `python bay.py -- <folder>` writes a `.glb` for each piece, and `bay_pieces.luau` with the four versions of a bay: even, odd, and the two beside a practice arena.
 - [dock_skin.py](../../models/map/dock_skin.py) lays the dock on the trim sheet: `python dock_skin.py <the .glb files of dock.py> <folder>`.
-- [bay_look.luau](../../models/map/bay_look.luau) puts the pieces of a bay in front of the plain parts of `giant_bay.luau`, in Studio.
+- [bay_look.luau](../../models/map/bay_look.luau) puts the pieces of a bay in front of the plain parts of `giant_bay.luau`, in Studio. `giant_ring.luau` calls it for each bay.
+- [bay_upload.py](../../models/map/bay_upload.py) packs all meshes, those of the dock too, into a Studio plugin that uploads each one once.
 
 ## Numbers
 
-A bay has 56 pieces and about 238,000 triangles, and its largest mesh has under 18,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 49 different meshes. The frame rate with 32 bays is **not measured yet**.
+A bay has 56 pieces and about 240,000 triangles, and its largest mesh has under 18,000. Beside a practice arena it is about 175,000 to 200,000. The dock with its lift adds about 92,000, less than half of what it had with walkways. All 32 bays share 61 different meshes. The frame rate with 32 bays is **not measured yet**.
