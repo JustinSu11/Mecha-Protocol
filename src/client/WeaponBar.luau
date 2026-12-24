@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
+local Carried = require(script.Parent:WaitForChild("Carried"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -188,9 +189,10 @@ function WeaponBar.start()
 		if mech ~= current then
 			current, wanted = mech, nil
 		end
-		local ids = if mech then WeaponPick.ids(mech) else {}
-		all = if mech then WeaponPick.all(mech) else {}
-		kinds = if mech then WeaponPick.carried(mech) else {}
+		local read = if mech then Carried.of(mech) else nil
+		local guns = if read then read.guns else {}
+		all = if read then read.all else {}
+		kinds = if read then read.carried else {}
 		local shown = #kinds >= 2
 		row.Visible = shown
 		bind(shown)
@@ -232,7 +234,7 @@ function WeaponBar.start()
 			local made = tiles[at] or tile(at)
 			tiles[at] = made
 			local count, shownPart = 0, ""
-			for _, id in ids do
+			for _, id in guns do
 				if WeaponPick.kindOf(id) == kind then
 					count += 1
 					-- The first by name, so the picture stays the same from one frame to the next.

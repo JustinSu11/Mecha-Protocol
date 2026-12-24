@@ -211,7 +211,9 @@ function Docks.bringHome(player: Player)
 	local bay = bays[player]
 	local character = player.Character
 	if bay and character then
-		character:PivotTo(rigOf(bay.dock))
+		local body, humanoid = bodyOf(character)
+		local rise = if body and humanoid then DockPlan.pilotRise(humanoid.HipHeight, body.Size.Y) else 0
+		character:PivotTo(rigOf(bay.dock) + Vector3.yAxis * rise)
 	end
 end
 
