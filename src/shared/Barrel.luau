@@ -149,12 +149,17 @@ function Barrel.isMirrored(id: string): boolean
 end
 
 -- How far the model of a gun turns around its own barrel to stand upright, in the space of its block. `frame` is where the
--- block goes on a mech that stands upright. Every gun is mounted by its left side, so without this it hangs upside
--- down on the left of a mech and lies on its side on the roof. A gun that points straight up or down stays as it is.
+-- block goes on a mech that stands upright, seen from that mech. Every gun is mounted by its left side, so without this it hangs upside
+-- down on the left of a mech and lies on its side on the roof.
 function Barrel.roll(id: string, frame: CFrame): number
 	local isMirrored = Barrel.isMirrored(id)
 	if not (HELD_ON_BOTH_SIDES[Parts.jobs[id]] or isMirrored) then
 		return 0
+	end
+	-- A gun that points straight up or down has no upright. On the left of a mech it still gets the half turn, so it is the
+	-- mirror image of the one on the right.
+	if math.abs(frame.LookVector.Y) > 0.99 then
+		return if frame.RightVector.X < -0.99 then 180 else 0
 	end
 	local best, highest = 0, frame.UpVector.Y
 	for turn = 90, 270, 90 do
