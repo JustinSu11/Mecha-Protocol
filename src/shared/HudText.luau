@@ -205,18 +205,26 @@ function HudText.queued(state: State): string?
 	return "Queued for the next match"
 end
 
+-- With a yard the FIGHT plate says all of this, so the lines leave it out. It isn't said twice.
 local function addQueue(lines: { Line }, state: State)
+	if state.hasYard then
+		if state.powerLimit > 0 then
+			add(lines, limitLine(state), "Bad")
+		end
+		if state.news ~= "" then
+			add(lines, state.news, "Prize")
+		end
+		return
+	end
 	if state.players > 0 then
 		add(lines, lineUp(state))
 	end
 	if state.isReady then
-		add(lines, if state.hasYard then "You are queued" else "Your squad is ready", "Good")
+		add(lines, "Your squad is ready", "Good")
 	elseif state.airlockTaken then
 		add(lines, AIRLOCK_TAKEN, "Warn")
-	elseif not state.hasYard then
+	else
 		add(lines, "Your squad is not ready", "Warn")
-	elseif state.powerLimit == 0 then
-		add(lines, "Press FIGHT to play", "Warn")
 	end
 	if state.testing then
 		add(lines, "Your test drive ends when your match starts", "Quiet")
@@ -233,6 +241,59 @@ local function addQueue(lines: { Line }, state: State)
 	if state.news ~= "" then
 		add(lines, state.news, "Prize")
 	end
+end
+
+-- What the FIGHT plate looks at to decide whether it shows. `lesson` is the step of a first fight the player is at,
+-- and `covered` whether something else has the screen, such as a window or the builder.
+export type FightFacts = {
+	hasYard: boolean,
+	loaded: boolean,
+	lesson: string?,
+	inMatch: boolean,
+	covered: boolean,
+}
+
+-- The first fight's last step is to press FIGHT.
+function HudText.showsFight(facts: FightFacts): boolean
+	local isTaught = facts.lesson == nil or facts.lesson == "Airlock"
+	return facts.hasYard and facts.loaded and isTaught and not facts.inMatch and not facts.covered
+end
+
+-- What the plate of a queued player says: the clock while it counts down to the match, a heading and a line.
+export type Waiting = { clock: string?, title: string, detail: string? }
+
+-- Nothing while they aren't queued.
+function HudText.waiting(state: State): Waiting?
+	local words = HudText.queued(state)
+	if not words then
+		return nil
+	end
+	if state.phase ~= "Break" then
+		-- "Queued. This match ends in 4:12 at most" is a heading and a line.
+		local at = string.find(words, ". ", 1, true)
+		return if at
+			then { title = string.sub(words, 1, at - 1), detail = string.sub(words, at + 2) }
+			else { title = words }
+	end
+	local pilots = `{count(state.players, "pilot", "pilots")}, {count(state.bots, "bot", "bots")}`
+	if state.players == 0 then
+		return { title = "Queued", detail = "No match starting yet" }
+	elseif state.timeLeft == 0 then
+		return { title = "Preparing the arena", detail = pilots }
+	end
+	return { clock = clock(state.timeLeft), title = "To the match", detail = pilots }
+end
+
+-- Who goes into the match with them, from their squadmates' names. Nothing without any.
+function HudText.comes(mates: string): string?
+	if mates == "" then
+		return nil
+	end
+	local names = string.split(mates, ", ")
+	if #names == 1 then
+		return `{names[1]} comes with you`
+	end
+	return `{table.concat(names, ", ", 1, #names - 1)} and {names[#names]} come with you`
 end
 
 local function addStep(lines: { Line }, state: State)
@@ -285,8 +346,6 @@ local function describe(state: State): { Line }
 				add(lines, `Shield {fighter.shield}`, "Shield")
 			end
 			add(lines, `Scrap {fighter.scrap}{if fighter.repairing then ", repairing" else ""}`, "Scrap")
-		elseif state.isReady and state.hasYard then
-			add(lines, "Queued for the next match", "Good")
 		end
 	elseif state.phase == "End" then
 		add(lines, "Match over")

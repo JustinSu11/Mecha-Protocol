@@ -155,4 +155,10 @@ end
 assert(PlayerSettings.get("GameVolume") == 50, "The save undid a change")
 assert(near(PlayerSettings.lookSpeed(), 1.4) and PlayerSettings.hasFewerFlashes(), "The save was ignored")
 
+-- The window's − and +, and left and right on a controller: one step, and they stop at both ends.
+assert(Settings.step("GameVolume", 100, -1) == 90 and Settings.step("GameVolume", 100, 1) == 100)
+assert(Settings.step("MenuVolume", 0, -1) == 0 and Settings.step("MenuVolume", 0, 1) == 10)
+assert(Settings.step("LookSpeed", 20, -1) == 20 and Settings.step("LookSpeed", 120, 1) == 130)
+assert(Settings.step("LookSpeed", 200, 1) == 200)
+
 print("ok: settings are checked, kept and applied")

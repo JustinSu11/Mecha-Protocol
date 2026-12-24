@@ -24,7 +24,8 @@ local OSWALD = {
 		A = 54,
 		Cross = 222,
 		WATCH = 276,
-		PRACTICE = 393,
+		["FIGHT AGAIN"] = 506,
+		R3 = 109,
 		HANGAR = 338,
 	},
 }
@@ -33,7 +34,8 @@ local TITILLIUM = {
 	wide = {
 		["3"] = 56,
 		["See who wins"] = 592,
-		["Test your mech"] = 654,
+		["Next match"] = 492,
+		R3 = 118,
 		["Build and shop"] = 639,
 		["◀"] = 92,
 		["▶"] = 92,
@@ -125,8 +127,9 @@ end
 
 local screen = roblox.Vector2.new(0, 0)
 local input: any = { PreferredInput = "KeyboardAndMouse", named = "" }
-input.GetStringForKeyCode = function()
-	return input.named
+input.GetStringForKeyCode = function(_, code)
+	-- A click of the right stick is R3 on every controller, so Roblox's own name stands.
+	return if code == Enum.KeyCode.ButtonR3 then "" else input.named
 end
 input.GetPropertyChangedSignal = function()
 	return signal()
@@ -188,6 +191,8 @@ local modules: { [string]: any } = {
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
 	UiText = require("../src/shared/UiText"),
+	-- The card queues with FIGHT's own button.
+	FightButton = { PAD = Enum.KeyCode.ButtonR3 },
 	PadKeys = {
 		create = function()
 			return function() end

@@ -14,6 +14,7 @@ UiImages.icons = {
 	INVITE = "76454720394100",
 	CLAN = "125032994008752",
 	["LEAVE MECH (X)"] = "98393607494297",
+	SETTINGS = "",
 	-- The slices of the wheel on a pilot nearby, from the wheel-*.png pictures.
 	Invite = "129576666509579",
 	Stats = "82336272741141",

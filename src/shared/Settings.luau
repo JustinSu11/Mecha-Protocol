@@ -63,6 +63,12 @@ function Settings.get(values: Values, id: string): number
 	return values[id] or Settings.byId[id].default
 end
 
+-- The value one step down or up, with `direction` -1 or 1. It stops at both ends.
+function Settings.step(id: string, value: number, direction: number): number
+	local setting = Settings.byId[id]
+	return math.clamp(value + direction * setting.step, setting.least, setting.most)
+end
+
 -- The value as a screen shows it, such as "80%" or "Off".
 function Settings.text(id: string, value: number): string
 	if Settings.byId[id].kind == "Toggle" then

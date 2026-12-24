@@ -8,7 +8,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local watching: string? = nil
-local card = 0
+local card, fight = 0, 0
 local screen = { X = 1280, Y = 720 }
 local show: ((any, any) -> ())? = nil
 local leave: ((any) -> ())? = nil
@@ -47,6 +47,11 @@ local modules: { [string]: any } = {
 	AfterDeath = {
 		room = function()
 			return card
+		end,
+	},
+	FightButton = {
+		room = function()
+			return fight
 		end,
 	},
 	PromptPanel = {
@@ -140,6 +145,11 @@ assert(bottom() == 96, `The prompts are {bottom()} pixels up, not 96`)
 card = 208
 assert(bottom() > 208, "The prompts are under the card that shows after a death")
 card = 0
+-- And above the FIGHT button.
+fight = 134
+look()
+assert(bottom() > 134, "The prompts are under the FIGHT button")
+fight = 0
 screen = { X = 390, Y = 844 }
 assert(bottom() >= 170, "The prompts are between the thumbs of an upright phone")
 screen = { X = 1280, Y = 720 }

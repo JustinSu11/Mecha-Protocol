@@ -121,6 +121,7 @@ local function load(path: string): any
 	end
 	return luau.load(fs.readFile(path), { environment = setmetatable(environment, { __index = getfenv() }) })()
 end
+modules.FightButton = { PAD = (roblox :: any).Enum.KeyCode.ButtonR3 }
 modules.KeyNames = load("src/client/KeyNames.luau")
 modules.FirstFight = load("src/shared/FirstFight.luau")
 

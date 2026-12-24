@@ -10,6 +10,7 @@ local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local AlertBanner = require(script.Parent:WaitForChild("AlertBanner"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
+local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
@@ -45,8 +46,9 @@ local ALERT_GAP, SHORT_ALERT_GAP = 8, 4
 local LINE_MARGIN = 44
 -- From the plate in the hangar to the lines below it, in pixels.
 local HEAD_GAP = 6
--- When the level and the Scrap show at the top right: between matches.
-local LEVEL_PHASES = { Break = true }
+-- When the level, the Scrap and the part they save for show at the top right: all the time in the hangar, but not over
+-- the results, which say it.
+local LEVEL_PHASES = { Break = true, Launch = true, Fight = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
@@ -575,10 +577,12 @@ function Hud.start()
 	local panel = createPanel(gui)
 	local nextMatch = HangarHead.tag(gui)
 	local levelRow = HangarHead.level(gui)
+	local goal = HangarHead.goal(gui)
 	local tip = HangarHead.tip(gui)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
-	local updateAfterDeath = AfterDeath.create(gui)
+	local fightButton = FightButton.create(gui)
+	local updateAfterDeath = AfterDeath.create(gui, fightButton.ask)
 	-- Alerts stand in the top right corner, clear of the middle of the screen.
 	local playerGui = player:WaitForChild("PlayerGui")
 	local alertGui = Instance.new("ScreenGui")
@@ -650,12 +654,13 @@ function Hud.start()
 		local winners = if typeof(winner) == "string" then winner else ""
 		-- With keys, the dials show the ability and the boost.
 		local hasDials = AbilityDials.isUsed()
-		-- The level and the Scrap have a place of their own in the hangar, where there is room for it.
+		-- The level and the Scrap have a place of their own in the hangar.
+		local isWatching = player:GetAttribute("Watching") ~= nil
 		local showsLevel = fighter == nil
 			and step == nil
+			and not isWatching
 			and typeof(phase) == "string"
 			and LEVEL_PHASES[phase] == true
-			and EdgeColumn.hasLevel(screen.X, screen.Y)
 		local shown: HudText.State = {
 			phase = if typeof(phase) == "string" then phase else "",
 			timeLeft = number(state, "TimeLeft"),
@@ -714,19 +719,29 @@ function Hud.start()
 		if isOpening then
 			lines = {}
 		end
+		-- The FIGHT plate says when the next match starts, so the top of the screen doesn't say it too.
+		local isSaid = FightButton.isShown() and shown.phase == "Break" and not isInBuilder
+		if isSaid and #lines > 0 then
+			table.remove(lines, 1)
+		end
 		local isFree = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if showsLevel and isFree and not inElevator and not isOpening then
 			local level, share, words = HudText.level(shown.xp)
 			levelRow.show(level, share, words, shown.bank)
-			-- In a practice arena a phone has the weapons there.
+			-- With weapons out in the yard, a phone has them there.
 			local own = ownMech(player)
-			if own and own:GetAttribute("Armed") == true then
+			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
+			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			local picked = player:GetAttribute("PartGoal")
+			goal.show(if type(picked) == "string" and not (isArmed and onTouch) then picked else nil, shown.bank)
+			if isArmed then
 				tip.show(nil, "")
 			else
 				tip.show(HudText.tip(shown))
 			end
 		else
 			levelRow.hide()
+			goal.show(nil, 0)
 			tip.show(nil, "")
 		end
 		local hasPanel = fighter ~= nil and step == nil and not isOpening
@@ -773,7 +788,7 @@ function Hud.start()
 			lines = {}
 		end
 		-- Outside of a fight, the first line is the plate at the top.
-		local head = if fighter == nil and step == nil then lines[1] else nil
+		local head = if fighter == nil and step == nil and not isSaid then lines[1] else nil
 		nextMatch.show(if head then head.text else nil, isNarrow or isShort)
 		if head then
 			table.remove(lines, 1)
@@ -781,6 +796,14 @@ function Hud.start()
 			local under = nextMatch.frame.Size.Y.Offset + HEAD_GAP - TopStrip.height()
 			-- On an upright phone the lines are as wide as the screen, so they start below Roblox's buttons.
 			teamRoom = (if isNarrow then math.max(under, 0) else under) - 0.02 * screen.Y
+		end
+		-- Below the FIGHT button over a mech, and on an upright screen below the cards at the right.
+		local clear = FightButton.ends()
+		if showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y) then
+			clear = math.max(clear, HangarHead.below(gui))
+		end
+		if clear > 0 then
+			teamRoom = math.max(teamRoom, clear + HEAD_GAP - 0.02 * screen.Y)
 		end
 		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
 		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil
@@ -846,6 +869,13 @@ function Hud.start()
 		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
 		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
+		-- Last, when the results and the card of a destroyed mech have decided whether they are up.
+		local isHidden = isCovered
+			or hasReward == true
+			or isWatching
+			or resultsBand.frame.Visible
+			or AfterDeath.room() > 0
+		fightButton.update(shown.hasYard == true, isHidden, table.clone(shown), nextMatch.frame)
 	end
 	gui.Parent = playerGui
 	alertGui.Parent = gui.Parent

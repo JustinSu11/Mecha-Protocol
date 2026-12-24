@@ -144,6 +144,7 @@ local SHORT_NAMES: { [string]: string } = {
 	CLAN = "Clan",
 	STATS = "Stats",
 	LEADERBOARD = "Leaderboard",
+	SETTINGS = "Settings",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
 -- The icon on a button, and where the name starts with one and without one, in pixels.
@@ -154,6 +155,48 @@ local NUDGE = 6
 -- How tall a button of the column is here.
 function HangarMenu.tall(): number
 	return ShopUi.tall(EdgeColumn.BUTTON)
+end
+
+-- The gear's ring and its eight teeth, in pixels, for the Settings button until its picture is uploaded.
+local RING, RING_LINE, TOOTH_WIDE, TOOTH_LONG, TOOTH_AT = 11, 3, 4, 6, 9
+
+local function gearStandIn(button: TextButton): Frame
+	local icon = Instance.new("Frame")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	local pieces: { Frame } = {}
+	local ring = Instance.new("Frame")
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.fromScale(0.5, 0.5)
+	ring.Size = UDim2.fromOffset(RING, RING)
+	ring.BackgroundTransparency = 1
+	ShopUi.corner(ring, 999)
+	local line = ShopUi.stroke(ring, button.TextColor3, RING_LINE)
+	ring.Parent = icon
+	for at = 1, 8 do
+		local angle = (at - 1) * 45
+		local tooth = Instance.new("Frame")
+		tooth.AnchorPoint = Vector2.new(0.5, 0.5)
+		tooth.Position = UDim2.new(
+			0.5,
+			math.round(math.sin(math.rad(angle)) * TOOTH_AT),
+			0.5,
+			-math.round(math.cos(math.rad(angle)) * TOOTH_AT)
+		)
+		tooth.Size = UDim2.fromOffset(TOOTH_WIDE, TOOTH_LONG)
+		tooth.Rotation = angle
+		tooth.BorderSizePixel = 0
+		tooth.Parent = icon
+		table.insert(pieces, tooth)
+	end
+	for _, piece in pieces do
+		piece.BackgroundColor3 = button.TextColor3
+	end
+	-- The flip turns the teeth dark by itself, but not a line.
+	button:GetAttributeChangedSignal(HoverFlip.FLIPPED):Connect(function()
+		line.Color = if button:GetAttribute(HoverFlip.FLIPPED) == true then HoverFlip.INK else button.TextColor3
+	end)
+	return icon
 end
 
 -- One of the buttons at the left edge of the screen. Other screens use it for theirs, so the edge stays one column.
@@ -182,15 +225,22 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 		else ShopUi.colors.bone
 	button.TextColor3 = color
 	local image = UiImages.icon(text)
+	local isDrawn = image == nil and text == "SETTINGS"
 	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, if image then NAME_LEFT else PLAIN_LEFT)
+	padding.PaddingLeft = UDim.new(0, if image or isDrawn then NAME_LEFT else PLAIN_LEFT)
 	padding.Parent = button
-	if image then
-		local icon = Instance.new("ImageLabel")
-		icon.Name = "Icon"
-		icon.BackgroundTransparency = 1
-		icon.Image = image
-		icon.ImageColor3 = color
+	if image or isDrawn then
+		local icon: GuiObject
+		if image then
+			local picture = Instance.new("ImageLabel")
+			picture.Name = "Icon"
+			picture.BackgroundTransparency = 1
+			picture.Image = image
+			picture.ImageColor3 = color
+			icon = picture
+		else
+			icon = gearStandIn(button)
+		end
 		icon.AnchorPoint = Vector2.new(0, 0.5)
 		icon.Position = UDim2.new(0, ICON_LEFT - NAME_LEFT, 0.5, 0)
 		icon.Size = UDim2.fromOffset(ICON_SIZE, ICON_SIZE)

@@ -10,9 +10,9 @@ local GAP = 4
 -- The least room to the top of the screen, and from the left edge to the column.
 local EDGE = 2
 EdgeColumn.LEFT = 16
--- The rows on foot, from Shop to the Leaderboard, with row 1 in the middle of the screen. In a mech there are three:
+-- The rows on foot, from Shop to Settings, with row 1 in the middle of the screen. In a mech there are three:
 -- leaving it, Shop and Invite.
-local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 5, 2
+local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 6, 2
 -- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
 -- A screen narrower than this is an upright phone.
@@ -82,12 +82,21 @@ end
 function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): Place
 	local burger = EdgeColumn.burger(height, isPiloting)
 	local across = EdgeColumn.WIDTH + GRID_GAP
-	local left = if isPiloting then SIDE + EdgeColumn.HEIGHT + GRID_GAP else SIDE
-	local columns = math.clamp((width - left - SIDE + GRID_GAP) // across, 1, MOST_COLUMNS)
-	local down = (at - 1) // columns + (if isPiloting then 0 else 1)
+	local function fit(left: number): number
+		return math.clamp((width - left - SIDE + GRID_GAP) // across, 1, MOST_COLUMNS)
+	end
+	-- On the lowest phones the ten rows of the column don't fit below the button, so they start beside it.
+	local isBeside = isPiloting
+	if not isPiloting then
+		local rows = math.ceil((LAST - FIRST + 1) / fit(SIDE))
+		isBeside = burger.y + rows * GRID_SPACING + 3 + EdgeColumn.HEIGHT / 2 > height - THUMB
+	end
+	local left = if isBeside then SIDE + EdgeColumn.HEIGHT + GRID_GAP else SIDE
+	local columns = fit(left)
+	local down = (at - 1) // columns + (if isBeside then 0 else 1)
 	return {
 		x = left + (at - 1) % columns * across,
-		y = burger.y + down * GRID_SPACING + (if isPiloting then 0 else 3),
+		y = burger.y + down * GRID_SPACING + (if isBeside then 0 else 3),
 	}
 end
 

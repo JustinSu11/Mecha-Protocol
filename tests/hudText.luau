@@ -74,25 +74,80 @@ end
 local function said(state: HudText.State): string
 	return HudText.format(state)
 end
+-- The FIGHT plate says who waits and whether you are queued, so the top of the screen says none of it twice.
+local function saysNoQueue(text: string)
+	for _, words in { "players", "bots", "queued", "Queued", "Press FIGHT", "test drive", "ready" } do
+		assert(not string.find(text, words, 1, true), `The hangar's lines still say "{words}":\n{text}`)
+	end
+end
 local waiting = said(inYard(false, 0))
-assert(
-	string.find(waiting, `Starts in 0:12\n{string.gsub(queue, "5 players and 11", "4 players and 12")}`, 1, true),
-	waiting
-)
-assert(string.find(said(inYard(true, 0)), "You are queued", 1, true))
-assert(
-	not string.find(said(inYard(false, 2500)), "Press FIGHT", 1, true),
-	"A mech that can't join is told to press FIGHT"
-)
-assert(string.find(said(inYard(false, 2500)), "Take parts off: 2,500 Power at most", 1, true))
-assert(string.find(said(inYard(true, 0, 1, "Your mech isn't ready")), "Your mech isn't ready", 1, true))
--- Someone on a test drive may queue, and reads that the drive ends when the match starts.
+assert(HudText.firstLine(waiting) == "Starts in 0:12", waiting)
+saysNoQueue(waiting)
 local driving = inYard(true, 0)
-driving.testing = true
-assert(string.find(said(driving), "test drive ends when your match starts", 1, true), said(driving))
+driving.testing, driving.mates = true, "Danny"
+saysNoQueue(said(driving))
+assert(string.find(said(inYard(false, 2500)), "Take parts off: 2,500 Power at most", 1, true))
+assert(not string.find(said(inYard(true, 0, 1, "Your mech isn't ready")), "isn't ready", 1, true))
 -- With nobody queued there is no clock to read.
-local nobody = said(inYard(false, 0, 0))
-assert(HudText.firstLine(nobody) == "No match starting yet" and not string.find(nobody, "players", 1, true), nobody)
+assert(HudText.firstLine(said(inYard(false, 0, 0))) == "No match starting yet")
+
+-- What the plate of a queued player says, as in the frame "Queued": the clock, to the match, who is in.
+local plate = assert(HudText.waiting(inYard(true, 0)))
+assert(plate.clock == "0:12" and plate.title == "To the match" and plate.detail == "4 pilots, 12 bots")
+local one = inYard(true, 0, 1)
+one.bots = 1
+assert(assert(HudText.waiting(one)).detail == "1 pilot, 1 bot")
+local running = inYard(true, 0)
+running.phase, running.timeLeft = "Fight", 130
+plate = assert(HudText.waiting(running))
+assert(plate.clock == nil and plate.title == "Queued" and plate.detail == "This match ends in 2:10 at most")
+running.phase = "End"
+assert(assert(HudText.waiting(running)).title == "Queued for the next match")
+local none = inYard(true, 0)
+none.timeLeft = 0
+assert(assert(HudText.waiting(none)).clock == nil and assert(HudText.waiting(none)).title == "Preparing the arena")
+assert(HudText.waiting(inYard(false, 0)) == nil)
+
+-- Who comes along.
+assert(HudText.comes("") == nil)
+assert(HudText.comes("Danny") == "Danny comes with you")
+assert(HudText.comes("Danny, Kim") == "Danny and Kim come with you")
+assert(HudText.comes("Ana, Danny, Kim") == "Ana, Danny and Kim come with you")
+
+-- When the FIGHT plate shows: in a map with a yard, but not in a player's first fight before its last step, not while
+-- they fight in a match, and not while something else has the screen.
+local function shows(change: (HudText.FightFacts) -> ()): boolean
+	local facts: HudText.FightFacts = { hasYard = true, loaded = true, inMatch = false, covered = false }
+	change(facts)
+	return HudText.showsFight(facts)
+end
+assert(shows(function() end))
+assert(shows(function(facts)
+	facts.lesson = "Airlock"
+end))
+for _, lesson in { "Walk", "Aim", "Break", "Repair", "Crate" } do
+	assert(not shows(function(facts)
+		facts.lesson = lesson
+	end), `FIGHT shows during the step {lesson} of the first fight`)
+end
+for _, change in
+	{
+		function(facts: HudText.FightFacts)
+			facts.hasYard = false
+		end,
+		function(facts: HudText.FightFacts)
+			facts.loaded = false
+		end,
+		function(facts: HudText.FightFacts)
+			facts.inMatch = true
+		end,
+		function(facts: HudText.FightFacts)
+			facts.covered = true
+		end,
+	}
+do
+	assert(not shows(change))
+end
 
 -- What a queued player reads.
 local queued = inYard(true, 0)
@@ -101,7 +156,6 @@ queued.players, queued.bots = 1, 1
 assert(HudText.queued(queued) == "Starts in 0:12\n1 player and 1 bot")
 queued.phase, queued.timeLeft = "Fight", 130
 assert(HudText.queued(queued) == "Queued. This match ends in 2:10 at most")
-assert(string.find(said(queued), "Queued for the next match", 1, true))
 queued.phase = "End"
 assert(HudText.queued(queued) == "Queued for the next match")
 assert(HudText.queued(inYard(false, 0)) == nil)
