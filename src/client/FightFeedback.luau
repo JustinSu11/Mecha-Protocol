@@ -84,7 +84,7 @@ function FightFeedback.start()
 	end
 	local count = Ui.label(gui, "", 18, Ui.fonts.number)
 	count.Size = UDim2.fromOffset(90, 22)
-	count.TextColor3 = Ui.colors.hazard
+	count.TextColor3 = Ui.colors.scrap
 	count.TextStrokeColor3 = Ui.colors.ink
 	count.TextStrokeTransparency = 0
 	count.TextWrapped = false

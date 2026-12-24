@@ -318,7 +318,7 @@ local function createPanel(parent: Instance): Panel
 	local percentText = text(head, "", 30, Ui.fonts.number, Ui.colors.bone)
 	local name = text(head, "POWER", 14, Ui.fonts.title, Ui.colors.bone)
 	name.Position = UDim2.fromOffset(PERCENT_WIDTH, -4)
-	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.hazard)
+	local limit = text(head, "explodes at 25%", 13, Ui.fonts.strong, Ui.colors.scrap)
 	limit.Position = UDim2.fromOffset(0, -4)
 	limit.TextXAlignment = Enum.TextXAlignment.Right
 	-- Yellow, as in the design. Red was hard to read on the orange ground, and the outline keeps it apart from the
@@ -366,8 +366,11 @@ local function createPanel(parent: Instance): Panel
 			fullShield = math.max(fullShield, fighter.shield)
 			local percent, tone = HudText.power(fighter.powerLeft)
 			percentText.Text = `{percent}%`
-			-- White while all is well, then the color of how worried the player should be.
-			local color = if tone == "Good" then Ui.colors.bone else TONES[tone]
+			-- White while all is well, then yellow, then red. The orange of other warnings is the color of the ground.
+			local color = if tone == "Good"
+				then Ui.colors.bone
+				elseif tone == "Warn" then Ui.colors.scrap
+				else TONES[tone]
 			percentText.TextColor3 = color
 			local full = math.ceil(fighter.powerLeft * CELLS - 1e-6)
 			for at, cell in cells do
