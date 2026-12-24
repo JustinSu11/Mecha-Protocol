@@ -77,10 +77,14 @@ return function()
 		made = { ids = ids, said = "everything comes from the uploads" }
 		return made.ids, made.said
 	end
+	-- The far backdrop only takes uploaded meshes.
+	if not ids["YardFar.Color"] then
+		require(Trial.yard_pieces).layouts.Far = {}
+	end
 	local began, count, triangles = os.clock(), 0, 0
 	local blob = unpacked(missing.meshes)
 	for _, item in HttpService:JSONDecode(text(missing.list)) do
-		if not ids[item.name] then
+		if not ids[item.name] and not string.find(item.name, "^YardFar") then
 			ids[item.name] = mesh(blob, item)
 			count += 1
 			triangles += item.triangles
