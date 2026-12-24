@@ -1,5 +1,5 @@
 --!strict
--- Draws the big screens on the yard's stage: the mech of one pilot at a time, turning, with their name beside it, and below it
+-- Draws the big screens on the yard's stage: the mechs of the best pilots, one at a time, turning, with a name beside it, and below it
 -- when the next match starts. The frames are mechs.jpg and strip.jpg in docs/screens/yard, and their sizes are twice the ones
 -- here. Each device builds the mech itself, and only for screens that it can see. src/server/YardShow.luau says whose turn it is.
 local CollectionService = game:GetService("CollectionService")
@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local UiText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UiText"))
 local YardShow = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("YardShow"))
 
 local YardScreens = {}
@@ -147,19 +148,16 @@ local function draw(part: BasePart): Screen
 	})
 	fade.Parent = plate
 
-	local tag = box(wall, 32, 31, 140, 40, WHITE)
-	tag.Visible = false
-	local tagText = Ui.label(tag, "", 23, Ui.fonts.title)
+	local tag = box(wall, 32, 31, 126, 40, WHITE)
+	local tagText = Ui.label(tag, "TOP PILOTS", 23, Ui.fonts.title)
 	tagText.Size, tagText.TextColor3 = UDim2.fromScale(1, 1), INK
 	tagText.TextXAlignment = Enum.TextXAlignment.Center
 
-	local name = label(wall, 163, 74, 66, BOLD, WHITE)
+	-- As tall as letters of 66 pixels, which only a long name gets smaller than.
+	local name = label(wall, 150, 98, 66, BOLD, WHITE)
 	name.TextScaled = true
-	local most = Instance.new("UITextSizeConstraint")
-	most.MaxTextSize = 66
-	most.Parent = name
-	local level = label(wall, 248, 40, 31, Ui.fonts.title, SOFT)
-	local note = label(wall, 290, 40, 31, Ui.fonts.title, SOFT)
+	local note = label(wall, 248, 40, 31, Ui.fonts.title, SOFT)
+	local score = label(wall, 290, 40, 31, Ui.fonts.title, SOFT)
 	local dashes = box(wall, 32, 404, COLUMN, 5, WHITE)
 	dashes.BackgroundTransparency = 1
 
@@ -170,11 +168,9 @@ local function draw(part: BasePart): Screen
 		from = 0,
 		seen = false,
 		write = function(now)
-			tag.Visible = true
-			tagText.Text = if now.isOut then "IN THE YARD" else "IN THE DOCK"
-			number.Text = if now.bay > 0 then string.format("%02d", now.bay) else ""
-			name.Text, level.Text = string.upper(now.name), `LEVEL {now.level}`
-			note.Text = string.upper(now.note or "")
+			number.Text = tostring(now.place)
+			name.Text, note.Text = string.upper(now.name), string.upper(now.note)
+			score.Text = `{UiText.number(now.score)} POINTS`
 			dashes:ClearAllChildren()
 			local step = math.min(DASH + DASH_GAP, COLUMN / now.count)
 			for at = 1, if now.count > 1 then now.count else 0 do
@@ -254,12 +250,12 @@ local function checkAll()
 	end
 end
 
--- A mech that nobody changed since stays as it stands, such as when only one pilot is out.
+-- A mech that nobody changed since stays as it stands, such as when only one pilot has scored this week.
 local function receive(new: YardShow.Turn)
 	local old = turn
 	if old and old.id == new.id and HttpService:JSONEncode(old.build) == HttpService:JSONEncode(new.build) then
-		old.name, old.level, old.note = new.name, new.level, new.note
-		old.bay, old.isOut, old.at, old.count = new.bay, new.isOut, new.at, new.count
+		old.name, old.place, old.note, old.score = new.name, new.place, new.note, new.score
+		old.at, old.count = new.at, new.count
 		for _, screen in screens do
 			if screen.written == old then
 				screen.write(old)
@@ -349,7 +345,7 @@ function YardScreens.start()
 		end
 	end)
 
-	local remote = ReplicatedStorage:WaitForChild(YardShow.REMOTE, math.huge)
+	local remote = ReplicatedStorage:WaitForChild("YardShow", math.huge)
 	assert(remote and remote:IsA("RemoteEvent"), "The yard has no show")
 	remote.OnClientEvent:Connect(receive)
 end

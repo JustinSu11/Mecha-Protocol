@@ -1,81 +1,64 @@
 --!strict
--- Gives the pilots in the hangar turns on the big screens of the yard. Mechs that are out in the yard go first: the docked
--- ones only get turns while nobody is out. src/client/YardScreens.luau draws them. A screen only needs a YardShow.Turn, so
--- what it shows can come from anywhere.
+-- Shows the mechs of the best pilots on the big screens of the yard, one after the other. Justin decided on 2026-12-24 that
+-- only high performers get there. For now those are the first ones on this week's leaderboard. src/client/YardScreens.luau
+-- draws them, and a screen only needs a YardShow.Turn, so the best can come from somewhere else too.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
-local Looks = require(ReplicatedStorage.Shared.Looks)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Turns = require(ReplicatedStorage.Shared.YardShow)
 local Docks = require(script.Parent.Docks)
-local PilotFiles = require(script.Parent.PilotFiles)
-local PlayerData = require(script.Parent.PlayerData)
+local Showcase = require(script.Parent.Showcase)
 
 local YardShow = {}
 
--- The number of the bay whose dock is closest to where the player's mech lives.
-local function bayOf(docks: Instance, player: Player): number
-	local home, best, bay = Docks.homeOf(player), math.huge, 0
-	for _, dock in docks:GetChildren() do
-		local number = tonumber(string.match(dock.Name, "%d+$"))
-		if home and number and dock:IsA("Model") then
-			local away = (dock:GetPivot().Position - home).Magnitude
-			if away < best then
-				best, bay = away, number
-			end
+-- The best of this week whose mech can be shown. Showcase keeps the board for a few minutes, so asking often is fine.
+local function best(): { Showcase.Row }
+	local worked, rows = pcall(Showcase.board, 0)
+	if not worked then
+		warn(`The yard's screens can't read the board: {rows}`)
+		return {}
+	end
+	local found: { Showcase.Row } = {}
+	for _, row in rows do
+		if #found < Turns.MOST and row.build and #MechLayout.problems(row.build) == 0 then
+			table.insert(found, row)
 		end
 	end
-	return bay
+	return found
 end
 
-local function turnOf(docks: Instance, player: Player, at: number, count: number): Turns.Turn?
-	local file, save = PilotFiles.of(player.UserId), PlayerData.get(player)
-	if not file or not save or #MechLayout.problems(file.build) > 0 then
-		return nil
-	end
-	local look = Looks.worn(save.extras)
-	local build: BuildRules.Build = if look then Looks.painted(file.build, look) else file.build
-	return {
-		id = file.id,
-		name = file.name,
-		level = file.sheet.level,
-		note = file.title,
-		bay = bayOf(docks, player),
-		isOut = not Docks.isDocked(player),
-		build = build,
-		at = at,
-		count = count,
-	}
-end
-
-function YardShow.start(yard: Model)
-	local ring = yard:FindFirstChild("HangarRing")
-	local docks = ring and ring:FindFirstChild("Docks")
-	if not docks or #CollectionService:GetTagged(Turns.SCREEN) == 0 then
+function YardShow.start()
+	if #CollectionService:GetTagged(Turns.SCREEN) == 0 then
 		return
 	end
 	local remote = Instance.new("RemoteEvent")
-	remote.Name = Turns.REMOTE
+	remote.Name = "YardShow"
 	remote.Parent = ReplicatedStorage
 	task.spawn(function()
-		local last: number? = nil
+		local last = 0
 		while true do
-			local here: { Player }, out: { number }, docked: { number } = {}, {}, {}
+			local viewers: { Player } = {}
 			for _, player in Players:GetPlayers() do
 				if Docks.isOutOfMatch(player) then
-					table.insert(here, player)
-					table.insert(if Docks.isDocked(player) then docked else out, player.UserId)
+					table.insert(viewers, player)
 				end
 			end
-			local ids = if #out > 0 then out else docked
-			local id, at = Turns.next(ids, last)
-			local player = if id then Players:GetPlayerByUserId(id) else nil
-			local turn = if player then turnOf(docks, player, at, #ids) else nil
-			last = id
-			if turn then
-				for _, viewer in here do
+			local rows = if #viewers > 0 then best() else {}
+			last = if last < #rows then last + 1 else 1
+			local row = rows[last]
+			if row and row.build then
+				local turn: Turns.Turn = {
+					id = row.owner,
+					name = row.ownerName,
+					place = row.rank,
+					note = `No. {row.rank} this week`,
+					score = row.score,
+					build = row.build,
+					at = last,
+					count = #rows,
+				}
+				for _, viewer in viewers do
 					remote:FireClient(viewer, turn)
 				end
 			end

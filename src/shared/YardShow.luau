@@ -1,41 +1,27 @@
 --!strict
--- What the big screens on the yard's stage show, as docs/maps/yard-look.md says: one pilot's mech at a time, in turns.
+-- What the big screens on the yard's stage show, as docs/maps/yard-look.md says: the mechs of the best
+-- pilots, one at a time.
 local BuildRules = require("./BuildRules")
 
 local YardShow = {}
 
--- The remote that tells the players in the hangar what to show, and the tags of the four screens and of the strip for text
--- below each one.
-YardShow.REMOTE, YardShow.SCREEN, YardShow.STRIP = "YardShow", "StageScreen", "StageStrip"
--- How long each mech stays, in seconds.
-YardShow.SECONDS = 12
+-- The tags of the four screens and of the strip for text below each one.
+YardShow.SCREEN, YardShow.STRIP = "StageScreen", "StageStrip"
+-- How long each mech stays, in seconds, and how many of the best get a turn.
+YardShow.SECONDS, YardShow.MOST = 12, 10
 
--- One turn. `note` is a line of its own under the level, and `at` is this turn's place among the `count` that come around.
+-- One turn. `place` is the pilot's place among the best, and `note` says of what, such as "No. 3 this week". `at` is this
+-- turn's place among the `count` that come around.
 export type Turn = {
 	id: number,
 	name: string,
-	level: number,
-	note: string?,
-	bay: number,
-	-- Whether the mech is out in the yard, and not in its dock.
-	isOut: boolean,
+	place: number,
+	note: string,
+	score: number,
 	build: BuildRules.Build,
 	at: number,
 	count: number,
 }
-
--- Whose turn is next after `last`, and their place in the round. Going by ID, nobody loses or repeats a turn when others
--- come and go.
-function YardShow.next(ids: { number }, last: number?): (number?, number)
-	local order = table.clone(ids)
-	table.sort(order)
-	for at, id in order do
-		if last == nil or id > last then
-			return id, at
-		end
-	end
-	return order[1], 1
-end
 
 -- What the strips say about the next match, from left to right: one text if nobody waits for it, and three otherwise.
 -- `timeLeft` is in seconds, and nothing while another match still runs.
