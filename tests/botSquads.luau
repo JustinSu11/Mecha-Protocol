@@ -112,7 +112,14 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts, ReadyBuilds = ReadyBuilds } },
+		ReplicatedStorage = {
+			Shared = {
+				Boost = require("../src/shared/Boost"),
+				MechDrive = MechDrive,
+				Parts = Parts,
+				ReadyBuilds = ReadyBuilds,
+			},
+		},
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)

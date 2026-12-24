@@ -907,7 +907,7 @@ Justin asked on 2026-12-20 for a boost that works like a sprint for every mech, 
 - **It fills 1 second after the key goes up,** from empty to full in 5 seconds.
 - **The HUD shows the meter** as a line with a bar, only while it isn't full. It reads "Boost empty" when it ran out.
 - **The server keeps its own meter** from how fast the mech goes, a quarter larger for lag, because it can't see the key. A mech that stays fast after that is put back, like any other mech that is too fast.
-- Bots don't boost yet. Ramjet counts while boosting, since the mech is then faster than its parts carry it.
+- **Melee bots boost on their way in,** as a player would, and fire the thrusters they have. They let go within 150 studs of their enemy, or a car would shoot past, and when the meter is empty, until it is half full again (Claude's choice). In a Studio test on 2026-12-24 a walking melee mech never reached some enemies, because they backed off as fast as it came. Other bots don't boost yet. Ramjet counts while boosting, since the mech is then faster than its parts carry it.
 
 **How the game treats a build**
 
@@ -2309,7 +2309,7 @@ The archive is a public library of builds that players chose to share.
 Justin approved two ready-made melee mechs to copy on 2026-12-24. The builds and the details are Claude's choice.
 
 - **Buzzsaw** is a fast car with eight blades on its prow, in four rows over each other, from 30 up to 90 studs over the ground. So they reach a low car as well as the chest of a mech on legs. Until 2026-12-24 its blades were all low: in a test in Studio it drove in between the legs and stopped under the body, where they touched almost nothing. Worked out against mechs that stand still, four small ones on legs now fall in 4 to 10 seconds instead of 18 to 24, and low ones about as fast as before. Every blade sits on a cube of its own, so losing one part takes at most one blade. It has 1480 Power, weighs 200 of the 240 its wheels carry, and drives 110 studs a second.
-- **Gorilla** is a walker with a broad chest and four punching arms, and no guns. It has 1020 Power, weighs 188 of the 240 its legs carry, and walks 82 studs a second.
+- **Gorilla** is a walker with a broad, armored chest, four punching arms, two thrusters on its back and no guns. It has 1500 Power, weighs 220 of the 240 its legs carry, which leaves room for a cloaking part, and walks 82 studs a second. Holding the boost key adds about 45 more for as long as it is held, so it catches other walkers. Its first version had no thrusters and no armor, and won none of 10 duels against bots in Studio on 2026-12-24: it was as slow as its enemies and fell apart first.
 - Both are Rookie, made of Junk-Grade parts only, mirrored left to right and painted with colors everyone has.
 - **They are at the top of Most copied and Newest for everyone,** with "Mechyard" where an uploader's name stands, and the movement filter applies to them. They show 0 copies, because nobody counts them. They can't be reported or removed, and they show also when the archive can't be reached.
 - Copying one works like any other copy. The client sends only its ID, and the server takes the build from the game itself, `src/shared/ReadyBuilds.luau`. Bots drive the same two builds.
