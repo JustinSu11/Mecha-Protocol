@@ -123,7 +123,7 @@ def hose(k, o, pts, r, ch="Hardware", every=2.6, band="Accent"):
             spun(k, "Detail", b - d * 0.3, b + d * 0.3, [(0, r * 1.5), (1, r * 1.5)], 8)
 
 
-def ram(k, o, a, b, r, part=0.55):
+def ram(k, o, a, b, r, part=0.55, foot=True):
     """A hydraulic ram: sleeve, bright rod, and an eye in a lug on both ends."""
     a, b = V(a), V(b)
     drum(k, "Hardware", a, a.lerp(b, part), r, 8, 0.15)
@@ -131,7 +131,13 @@ def ram(k, o, a, b, r, part=0.55):
     d = (b - a).normalized()
     t = a.lerp(b, part) - d * 0.45
     drum(k, "Accent", t - d * 0.3, t + d * 0.3, r * 1.25, 8, 0.1)
-    for c in (a, b):
+    if not foot:
+        # Two plain beveled blocks hold the lower end: a base on the ground and a clevis around the sleeve.
+        for ch, half, z0, deep in (("Hardware", 0.95, -9.2, 1.2), ("Secondary", 0.72, -8.05, 0.8)):
+            k.slab(ch, Matrix.Translation((a.x, a.y, z0)), box(-half, -half, half, half, 0.25), deep, 0.22)
+        for s in (-1, 1):
+            bolt(o, V((a.x + s * 0.72, a.y, -7.65)), (s, 0, 0), r * 0.45)
+    for c in (a, b) if foot else (b,):
         drum(k, "Secondary", c - V((r * 1.3, 0, 0)), c + V((r * 1.3, 0, 0)), r * 1.05, 8, 0.15)
         for s in (-1, 1):
             bolt(o, c + V((s * r * 1.3, 0, 0)), (s, 0, 0), r * 0.45)
@@ -209,6 +215,21 @@ def cheek(k, o, outline, pivot, plates, edge, x0=5.35, x1=6.15):
     drum(k, "Detail", (-x0 - 0.1, -3.2, -7.2), (x0 + 0.1, -3.2, -7.2), 0.42, 8, 0.1)
     for x in (-3.2, 0, 3.2):
         drum(k, "Accent", (x - 0.25, -3.2, -7.2), (x + 0.25, -3.2, -7.2), 0.62, 8, 0.1)
+
+
+def lining(k, o, pts, brace, boss, x0=5.35):
+    """The inner face of both cheeks: an inset dark panel in a frame, with a cross brace over it. pts are its four (y, z) corners."""
+    mid = (sum(y for y, _ in pts) / 4, sum(z for _, z in pts) / 4)
+    for s in (1, -1):
+        plate(k, "Hardware", pts, s * (x0 + 0.05), s * (x0 - 0.3), 0.1)
+        rim(k, brace, pts, s * x0, s * (x0 - 0.3), 0.42, 0.34)
+        x = s * (x0 - 0.46)
+        ends = [(y + (mid[0] - y) * 0.1, z + (mid[1] - z) * 0.1) for y, z in pts]
+        for a, b in ((0, 2), (1, 3)):
+            bar(k, brace, (x, *ends[a]), (x, *ends[b]), 0.34, 4)
+        drum(k, boss, (s * (x0 - 0.2), *mid), (s * (x0 - 0.98), *mid), 0.85, 8, 0.15)
+        for y, z in ends:
+            bolt(o, (s * (x0 - 0.62), y, z), (-s, 0, 0), 0.22)
 
 
 def chunk(k, o, y, a, r, size, dice, plates, mark):
@@ -331,12 +352,12 @@ def cradle(k, o):
     for s in (1, -1):
         bearing(k, o, s, pivot.y, pivot.z, 2.35, 3.0)
     cheek(k, o, [(-4.6, -8.6), (4.6, -8.6), (3.9, -6.4), (2.3, -1.0), (1.6, 0.4), (-0.9, 0.4), (-1.7, -1.0), (-3.9, -6.4)], pivot, "Primary", "Secondary")
+    lining(k, o, [(-3.5, -7.7), (3.5, -7.7), (2.0, -2.9), (-2.3, -2.9)], "Secondary", "Accent")
     for s in (1, -1):
         # Two fat hoses take the light from the intake up to the breech, and a ram holds the pipe from the front.
         hose(k, o, [(s * 3.7, 3.9, -8.4), (s * 4.0, 4.3, -5.6), (s * 3.5, 2.6, -4.2), at(-11.7, -3.1, s * 1.7)], 0.55, "Detail", 2.2)
         drum(k, "Accent", (s * 3.7, 3.9, -9.0), (s * 3.7, 3.9, -7.7), 1.1, 10)
-        ram(k, o, (s * 1.6, -5.2, -7.9), at(-12.6, 3.45, s * 1.6), 0.62)
-        block(k, "Hardware", s * 0.7, s * 2.5, -6.0, -4.4, -9.2, -7.6, 0.25)
+        ram(k, o, (s * 1.6, -5.2, -7.9), at(-12.6, 3.45, s * 1.6), 0.62, foot=False)
     drum(k, "Hardware", (0, 0, -8.2), at(-15.0), 1.3, 12, 0.2)
     for t in (0.3, 0.62):
         a, b = V((0, 0, -8.2)), at(-15.0)

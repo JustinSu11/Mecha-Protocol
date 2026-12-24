@@ -180,13 +180,18 @@ def cheeks(k, o):
 
 def ram_horn(k, o, s):
     """A curled horn that grows out of the end of the round body and curls around its bearing."""
-    drum(k, "Hardware", on(s * 5.7, 68, 3.1), on(s * 6.85, 68, 3.1), 1.25, 10, 0.2)
-    turns = [(68, 3.1, 6.8), (105, 3.6, 6.8), (145, 3.85, 6.8), (190, 3.9, 6.8), (235, 3.85, 6.8), (280, 3.75, 7.0), (320, 3.8, 7.15), (350, 4.15, 7.45), (10, 4.7, 7.75)]
+    turns = [(68, 3.5, 6.8), (105, 3.75, 6.8), (145, 3.85, 6.8), (190, 3.9, 6.8), (235, 3.85, 6.8), (280, 3.75, 7.0), (320, 3.8, 7.15), (350, 4.15, 7.45), (10, 4.7, 7.75)]
     path = horn(k, [on(s * x, deg, r) for deg, r, x in turns], [1.0, 0.1], "Ivory", 7, bands=(0.16, 0.26, 0.36), band="Accent", smooth=2)
-    # the root ends in a round socket that points along the horn, so that no cut face shows
+    # The root ends in one short round socket along the axis of the horn, closed and chamfered at its end.
     d = (path[1] - path[0]).normalized()
-    drum(k, "Hardware", path[0] - d * 0.75, path[0] + d * 0.75, 1.17, 10, 0.3)
-    drum(k, "Accent", path[0] + d * 0.6, path[0] + d * 1.05, 1.2, 10, 0.1)
+    spun(k, "Hardware", path[0] - d * 0.9, path[0] + d * 0.7, [(0, 0.75), (0.25, 1.14), (1, 1.14)], 12)
+    drum(k, "Accent", path[0] - d * 0.45, path[0] - d * 0.1, 1.2, 12, 0.08)
+    drum(k, "Accent", path[0] + d * 0.6, path[0] + d * 1.05, 1.2, 12, 0.1)
+    # One plain bracket holds it on the pivot.
+    foot_, top = on(s * 6.45, 68, 1.7), on(s * 6.45, 68, 2.8)
+    way = (top - foot_).normalized()
+    side = V((0, -way.z, way.y))
+    k.loft("Secondary", FLAT, [[tuple(p + side * u + V((x, 0, 0))) for u, x in ((-w, -0.4), (w, -0.4), (w, 0.4), (-w, 0.4))] for p, w in ((foot_, 0.75), (top, 0.55))])
 
 
 def belt(k, o):

@@ -70,10 +70,11 @@ def hose(q, ch, pts, r, clip_ch="Gold", every=2.0):
         rod(q, clip_ch, a, a + (b - a).normalized() * 0.55, r * 1.7, 8)
 
 
-def shell(q, a, b, r, sides=12, hull="Secondary"):
+def shell(q, a, b, r, sides=12, hull="Secondary", crimp=True):
     """A shotgun shell from the middle of its brass base at a to the crimp at b."""
     q.turned("Gold", a, b, [(0, r * 0.9), (0.02, r * 1.14), (0.08, r * 1.14), (0.1, r), (0.34, r), (0.35, r * 0.86)], sides)
-    q.turned(hull, a, b, [(0.33, r * 0.9), (0.34, r * 0.98), (0.9, r * 0.98), (0.97, r * 0.76), (0.97, r * 0.42), (0.93, 0.03)], sides)
+    end = [(0.97, r * 0.76), (0.97, r * 0.42), (0.93, 0.03)] if crimp else [(0.97, r * 0.76)]
+    q.turned(hull, a, b, [(0.33, r * 0.9), (0.34, r * 0.98), (0.9, r * 0.98), *end], sides)
 
 
 def bearing(q, small, s, inner=2.2, y=0.0, z=0.0, rim="Primary"):
@@ -129,14 +130,15 @@ def barrel(p, mouth, fin, small):
     band(p, "Detail", 9.2, 9.45, 1.15, 1.42, 0, AXIS)
     # The fins: eight thin discs on a dark core, between two teal collars.
     band(fin, "Primary", 0.95, 1.75, 1.1, 2.15, 0, AXIS)
-    band(fin, "Primary", 7.0, 7.75, 1.1, 1.95, 0, AXIS)
+    band(fin, "Primary", 7.0, 7.75, 1.1, 2.15, 0, AXIS)
     for i in range(7):
         y = 2.2 + i * 0.68
-        band(fin, "Detail" if i % 3 else "Accent", y, y + 0.32, 1.1, 1.92 - i * 0.04, 0, AXIS, c=0.06)
-    # Four tie rods hold the fin stack.
+        r = 1.92 - i * 0.04
+        fin.turned("Detail" if i % 3 else "Accent", (0, y, AXIS), (0, y + 0.32, AXIS), [(0, 1.1), (0, r), (1, r), (1, 1.1)], 12)
+    # Four square tie bars hold the fin stack. They stand clear of the discs, so they stay whole on the far model.
     for i in range(4):
         e, t = across(TAU * i / 4 + math.pi / 4)
-        rod(p, "Gold", e * 1.72 + V(0, 1.4, AXIS), e * 1.72 + V(0, 7.3, AXIS), 0.17, 6)
+        fin.slab("Gold", face(e * 1.95 + V(0, 0, AXIS), t, Y, e), box(-0.19, 1.4, 0.19, 7.35, 0), 0.38, 0)
     for x in (-1, 1):
         for y in (1.35, 7.35):
             small.bolt(frame((x * 2.05, y, AXIS), (0, x, 0), (0, 0, 1)), 0, 0, 0, 0.17)
@@ -150,7 +152,9 @@ def cylinder(p, drum, small):
         a = TAU * i / 8 + math.pi / 2
         e, t = across(a)
         c = e * 2.75
-        shell(drum, c + V(0, -8.55, 0), c + V(0, -3.35, 0), 0.92, 11)
+        shell(drum, c + V(0, -8.55, 0), c + V(0, -3.35, 0), 0.92, 10, crimp=False)  # its end hides in the front plate
+        # A dark clamp band breaks up each long case.
+        drum.turned("Hardware", c + V(0, -5.3, 0), c + V(0, -4.75, 0), [(0, 0.8), (0, 1.05), (1, 1.05), (1, 0.8)], 10)
         small.turned("Detail", c + V(0, -8.7, 0), c + V(0, -8.52, 0), [(0, 0.3), (1, 0.36)], 8)
         # A black web between two shells, with a gold clip on it.
         e2, t2 = across(a + TAU / 16)
@@ -163,7 +167,7 @@ def cylinder(p, drum, small):
         # The teeth that turn the cylinder, one over each shell.
         for i in range(8):
             e, t = across(TAU * i / 8 + math.pi / 2)
-            drum.slab("Primary", face(e * 3.4 + V(0, (a + b) / 2, 0), t, Y, e), box(-0.7, -0.4, 0.7, 0.4, 0.22), 0.55, 0.16)
+            drum.slab("Primary", face(e * 3.4 + V(0, (a + b) / 2, 0), t, Y, e), box(-0.7, -0.4, 0.7, 0.4, 0.22), 0.55, 0)
             small.bolt(face(e * 3.95 + V(0, (a + b) / 2, 0), t, Y, e), 0, 0, 0, 0.16)
 
 
@@ -198,10 +202,10 @@ def frame_(p, body, plates, small):
         z = 4.05 if q > 0 else -4.55
         block(body, "Hardware", -0.85, 0.85, -10.2, -2.6, z, z + 0.5, 0.1)
         for y0, y1 in ((-9.5, -7.1), (-6.6, -4.9), (-4.4, -2.9)):
-            block(plates, "Primary", -1.2, 1.2, y0, y1, *sorted((4.35 * q, 4.95 * q)), 0.2)
-            block(p, "Gold", -0.3, 0.3, y0 + 0.3, y1 - 0.3, *sorted((4.9 * q, 5.0 * q)), 0.02)
+            block(plates, "Primary", -1.2, 1.2, y0, y1, *sorted((4.35 * q, 4.78 * q)), 0.14)
+            block(plates, "Gold", -0.3, 0.3, y0 + 0.25, y1 - 0.25, *sorted((4.6 * q, 5.0 * q)), 0.06)
             for x in (-0.75, 0.75):
-                small.bolt(frame((x, y0 + 0.4, 4.98 * q), X, (0, q, 0)), 0, 0, 0, 0.16)
+                small.bolt(frame((x, y0 + 0.4, 4.81 * q), X, (0, q, 0)), 0, 0, 0, 0.16)
         for y in (-6.85, -4.65):
             block(p, "Glow", -0.7, 0.7, y - 0.22, y + 0.22, *sorted((4.45 * q, 4.72 * q)), 0.05)
     # The top and bottom of the breech block.
@@ -244,7 +248,12 @@ def under(p, mech, small):
         for s in (1, -1):
             small.bolt(frame((s * 0.46, y, 1.0), (0, s, 0), (0, 0, 1)), 0, 0, 0, 0.18)
     for s in (1, -1):
-        hose(p, "Detail", [V(s * 1.7, -2.0, -3.0), V(s * 1.6, 0.1, -3.55), V(s * 1.3, 2.6, -2.2), V(s * 0.6, 3.6, -0.3)], 0.22)
+        # A feed line: thick, with few faces, and kept, so it stays a line on the far model.
+        pts = [V(s * 1.7, -2.0, -3.0), V(s * 1.6, 0.1, -3.55), V(s * 1.3, 2.6, -2.2), V(s * 0.6, 3.6, -0.3)]
+        pipe(mech, "Hardware", pts, 0.3, 6, 1)
+        for a, b in ((pts[0], pts[1]), (pts[3], pts[2])):
+            d = (b - a).normalized()
+            rod(mech, "Gold", a - d * 0.1, a + d * 0.45, 0.42, 6)
 
 
 def build():

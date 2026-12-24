@@ -44,6 +44,12 @@ class Gun:
         self.k = self.b.node("keep", soft=0)
         self.o = self.b.node("orn", soft=0, ornament=True)
         self.dice = random.Random(seed)
+        # One small block of each color inside the gun. A mesh with nothing but kept and close-up faces would keep the
+        # close-up ones, torn to shards, in the far model.
+        q = self.b.node("core", soft=0)
+        for i, ch in enumerate(paints):
+            y = -3.0 + 0.8 * i
+            q.loft(ch, FLAT, [[(x, y + v, z) for x, v in ((-0.32, 0), (0.32, 0), (0.32, 0.65), (-0.32, 0.65))] for z in (-0.32, 0.32)])
 
     def ring(self, ch, y0, y1, r, ri, sides=12, c=0.2, turn=None, q=None):
         turn = 180 / sides if turn is None else turn
@@ -70,6 +76,11 @@ class Gun:
         spun(self.o, ch, p - way * 0.1, p + way * r * 0.8, [(0, r), (0.55, r), (1, r * 0.6)], 6)
         spun(self.o, "Hardware", p - way * 0.14, p + way * r * 0.2, [(0, r * 1.45), (0.6, r * 1.45), (1, r * 1.2)], 8)
 
+    def stud(self, p, way, r=0.3, ch="Accent"):
+        """A clean stud that the far model keeps too."""
+        p, way = V(p), V(way).normalized()
+        spun(self.k, ch, p - way * 0.1, p + way * r * 0.8, [(0, r), (0.55, r), (1, r * 0.6)], 6)
+
     def chunk(self, ch, a0, a1, y0, y1, r0, r1, jag=0.45, c=0.22, q=None):
         """A broken piece of round armor with torn front and back edges, from angle a0 to a1 (radians)."""
         j0 = [self.dice.uniform(-jag, jag) for _ in range(5)]
@@ -82,13 +93,14 @@ class Gun:
             rings.append([tuple(at(math.degrees(a), r, y)) for y, r in sec])
         (q or self.k).loft(ch, FLAT, rings)
 
-    def boss(self, ch, deg, r, y, w, long, t=0.35, rim=None):
+    def boss(self, ch, deg, r, y, w, long, t=0.35, rim=None, close=False):
         """A bolted cover plate on top of armor, whose face lies at `r`."""
         f = on(deg, r - 0.25, y)
         shape = box(-w / 2, -long / 2, w / 2, long / 2, min(w, long) * 0.22)
         self.k.slab(ch, f, shape, 0.25 + t, 0.12)
         for i in (-1, 0, 1):
-            self.o.slab(rim or "Hardware", f @ Matrix.Translation((0, i * long * 0.22, t + 0.18)), box(-w * 0.28, -0.13, w * 0.28, 0.13, 0.05), 0.2, 0.04)
+            u, v = w * 0.28, i * long * 0.22
+            (self.o if close else self.k).loft(rim or "Hardware", f, [[(x, v + y, h) for x, y in ((-u, -0.13), (u, -0.13), (u, 0.13), (-u, 0.13))] for h in (t + 0.18, t + 0.38)])
         for u in (-1, 1):
             for v in (-1, 1):
                 self.bolt(f @ V((u * (w / 2 - 0.3), v * (long / 2 - 0.3), 0.25 + t)), out(deg), 0.17)
@@ -110,7 +122,22 @@ class Gun:
             rings.append([tuple(c + side * u + n * v) for u, v in sec])
         (q or self.k).loft(ch, FLAT, rings)
 
-    def grenade(self, a, b, r, band="Glow", nose="Secondary"):
+    def strip(self, ch, deg, path, top, under):
+        """A flat rib along (y, r, width) points, from `top` to `under` as measured towards the outside."""
+        e = out(deg)
+        side = V((-e.z, 0, e.x))
+        rings = []
+        for i, (y, r, w) in enumerate(path):
+            a, b = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+            d = V((0, b[0] - a[0], 0)) + e * (b[1] - a[1])
+            n = side.cross(d).normalized()
+            if n.dot(e) < 0:
+                n = -n
+            c = at(deg, r, y)
+            rings.append([tuple(c + side * u + n * v) for u, v in ((-w / 2, under), (-w / 2, top), (w / 2, top), (w / 2, under))])
+        self.k.loft(ch, FLAT, rings)
+
+    def grenade(self, a, b, r, band="Glow", nose="Secondary", rings=True):
         """A fat grenade from a to b: brass case, black groove, burning band and a blunt nose."""
         a, b = V(a), V(b)
         d = (b - a).normalized()
@@ -119,8 +146,8 @@ class Gun:
         spun(self.k, band, a.lerp(b, 0.61), a.lerp(b, 0.7), [(0, r * 0.99), (1, r * 0.99)], 10)
         spun(self.k, nose, a.lerp(b, 0.69), b, [(0, r), (0.4, r * 0.9), (0.75, r * 0.62), (1, r * 0.26)], 10)
         spun(self.o, "Hardware", a - d * 0.18, a + d * 0.12, [(0, r * 0.4), (1, r * 0.5)], 8)
-        for t in (0.34, 0.46):
-            spun(self.o, "Detail", a.lerp(b, t), a.lerp(b, t + 0.035), [(0, r), (0.5, r * 1.07), (1, r)], 24)
+        for t in (0.34, 0.46) if rings else ():
+            spun(self.o if rings == "close" else self.k, "Detail", a.lerp(b, t), a.lerp(b, t + 0.045), [(0, r * 1.08), (1, r * 1.08)], 10)
         spun(self.o, "Detail", b - d * 0.1, b + d * 0.12, [(0, r * 0.22), (1, r * 0.14)], 10)
 
     def bearings(self, r0, rim="Primary"):
@@ -160,13 +187,20 @@ def petals(g):
         g.blade("Primary" , a, path, [3.0, 3.55, 2.9, 0.4], 0.8)
         g.blade("Secondary", a, [(8.3, 4.55), (9.4, 4.8), (11.4, 5.55), (13.3, 6.55)], [2.0, 2.5, 2.0, 0.3], 0.35, -0.42)
         g.blade("Accent", a, [(8.0, 4.48), (9.4, 4.82), (11.4, 5.55), (13.5, 6.65)], [0.75, 0.7, 0.55, 0.25], 0.35, 0.45)
+        g.strip("Primary", a, ((9.0, 4.73, 0.95), (11.4, 5.55, 0.85), (12.75, 6.22, 0.3)), -0.5, -0.82)
+        g.strip("Glow", a, ((9.5, 4.85, 0.34), (11.4, 5.55, 0.34), (12.3, 5.99, 0.14)), -0.74, -0.98)
+        e = out(a)
+        for y, r, u, d in ((9.0, 4.73, 0.85, (0.2, 1)), (10.6, 5.26, 0.9, (0.33, 1)), (12.0, 5.85, 0.66, (0.45, 1))):
+            n = (e * d[1] - V((0, d[0], 0))).normalized()
+            for s in (-1, 1):
+                g.bolt(at(a, r, y) - n * 0.58 + V((-e.z, 0, e.x)) * s * u, -n, 0.19)
         # A hinge at the root, and a ram along the back of the petal.
         e = out(a)
         side = V((-e.z, 0, e.x))
         h = at(a, 4.6, 7.5)
-        g.rod("Hardware", h - side * 1.55, h + side * 1.55, 0.55, 8)
+        g.rod("Hardware", h - side * 1.55, h + side * 1.55, 0.55)
         for s in (-1, 1):
-            spun(g.k, "Accent", h + side * s * 1.4, h + side * s * 1.8, [(0, 0.45), (0.7, 0.45), (1, 0.3)], 8)
+            spun(g.k, "Accent", h + side * s * 1.4, h + side * s * 1.8, [(0, 0.45), (0.7, 0.45), (1, 0.3)], 6)
         p0, p1 = at(a, 4.9, 6.6), at(a, 5.85, 10.7)
         g.rod("Detail", p0, p1, 0.24)
         g.rod("Hardware", p0, p0.lerp(p1, 0.55), 0.38)
@@ -239,7 +273,7 @@ def drum(g):
         g.rod("Detail", at(a, 4.35, -11.8), at(a, 4.35, -7.6), 0.32)
         g.collar("Accent", at(a, 4.35, -11.8), at(a, 4.35, -7.6), 0.55, 0.52, 0.7)
         g.blade("Secondary", a, [(-8.4, 4.55), (-7.0, 4.65), (-5.6, 4.3)], [1.2, 1.1, 0.35], 0.55)
-        g.boss("Secondary", a, 5.2, -12.5, 1.6, 1.2, 0.2, "Accent")
+        g.boss("Secondary", a, 5.2, -12.5, 1.6, 1.2, 0.2, "Accent", close=True)
         g.bolt(at(a, 4.5, -7.1), Y, 0.26)
         g.bolt(at(a, 3.3, -4.32), Y, 0.2)
     # The back: a cap with a burning ring.
@@ -248,7 +282,7 @@ def drum(g):
     g.lathe("Secondary", [(-13.9, 1.65), (-13.5, 1.75)], 12)
     g.lathe("Accent", [(-14.0, 0.7), (-13.85, 0.85)], 6)
     for i in range(8):
-        g.bolt(at(45 * i, 4.2, -13.32), (0, -1, 0), 0.3, "Accent")
+        g.stud(at(45 * i, 4.2, -13.32), (0, -1, 0), 0.34)
         g.bolt(at(45 * i + 22.5, 1.2, -13.92), (0, -1, 0), 0.17)
 
 

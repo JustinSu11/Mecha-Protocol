@@ -50,11 +50,13 @@ def cracked(g):
             plate(g, "Primary", a, 24.5, y0 + slide, y1 + slide, 3.75, 4.6 + lift, lean)
             ym = (y0 + y1) / 2 + slide
             ch = "Secondary" if (i + k) % 2 else "Primary"
+            if k == 0 and a % 180 != 90:
+                continue  # the bracket of the bearing covers this plate: a panel here would be cut in half
             g.boss(ch, a, 4.6 + lift, ym, 2.1, 2.3, 0.32, "Accent" if ch == "Primary" else "Hardware")
         if k < 2:
             # Staples over the crack between two rows.
-            for i in range(3):
-                a = 120 * i + 60 * k + 30
+            # None beside the bracket of the bearing.
+            for a in (90, 270) if k == 0 else (90, 210, 330):
                 f = on(a, 4.75, y1 + 0.35)
                 g.k.slab("Accent", f, box(-0.34, -1.0, 0.34, 1.0, 0.14), 0.42, 0.1)
                 for v in (-0.65, 0.65):
@@ -84,8 +86,10 @@ def mouth(g):
 def magazine(g, s):
     """Three fat grenades that lie across the gun above and below the breech, each held by two brass clamps on a post."""
     for y in (-9.95, -7.15, -4.35):
-        g.grenade((-3.6 * s, y, 5.38 * s), (3.9 * s, y, 5.38 * s), 1.3)
-        g.rod("Detail", (-3.92 * s, y, 5.38 * s), (-3.7 * s, y, 5.38 * s), 0.3, 8, g.o)
+        g.grenade((-3.6 * s, y, 5.38 * s), (3.9 * s, y, 5.38 * s), 1.3, rings="close")
+        # One even six-sided inset in the base of each shell.
+        g.rod("Hardware", (-3.92 * s, y, 5.38 * s), (-3.5 * s, y, 5.38 * s), 0.55)
+        g.rod("Detail", (-4.06 * s, y, 5.38 * s), (-3.8 * s, y, 5.38 * s), 0.24, 8, g.o)
         for x in (-1.6, 1.6):
             g.rod("Accent", (x - 0.34, y, 5.38 * s), (x + 0.34, y, 5.38 * s), 1.52, 10)
             g.k.slab("Hardware", frame((x - 0.45, y - 0.45, s * 3.65 - 0.65), X, Y), box(0, 0, 0.9, 0.9, 0.14), 1.3, 0.12)
@@ -121,7 +125,7 @@ def breech(g):
         a = 60 * i
         rings = [[tuple(at(a - 26 + 52 * j / 4, r, y)) for y, r in ((-13.4, 1.7), (-13.4, 3.7), (-13.0, 4.25), (-11.9, 4.25), (-11.9, 1.7))] for j in range(5)]
         g.k.loft("Secondary" if i % 2 else "Primary", FLAT, rings)
-        g.bolt(at(a, 3.35, -13.42), (0, -1, 0), 0.3, "Accent")
+        g.stud(at(a, 3.35, -13.42), (0, -1, 0), 0.34)
         g.bolt(at(a + 13, 2.3, -13.42), (0, -1, 0), 0.18)
         g.bolt(at(a - 13, 2.3, -13.42), (0, -1, 0), 0.18)
     g.lathe("Hardware", [(-13.6, 1.75), (-12.4, 1.95)], 12)

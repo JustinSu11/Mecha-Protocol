@@ -47,6 +47,29 @@ def rod(q, ch, a, b, r, sides=8):
     spun(q, ch, a, b, [(0, r * 0.8), (0.08, r), (0.92, r), (1, r * 0.8)], sides)
 
 
+def grille(q, at, w, h):
+    """A vent: a plate with three even dark slots that stand proud of it, clean on the far model too."""
+    q.slab("Detail", at, [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], 0.24, 0.07)
+    for k in (-1, 0, 1):
+        u, v = w / 2 - 0.22, k * h * 0.29
+        prism(q, "Hardware", at, [(-u, v - 0.09), (u, v - 0.09), (u, v + 0.09), (-u, v + 0.09)], 0.12, 0.4)
+
+
+def chunk(q, ch, c, size, seed):
+    """A thick faceted lump of the broken armor."""
+    dice = random.Random(seed)
+    jit = lambda: dice.uniform(0.7, 1.3)
+    rings = []
+    for u, k in ((-0.85, 0.62), (-0.4, 1.0), (0.5, 0.9), (0.8, 0.45)):
+        dy = dice.uniform(-0.2, 0.2) * size  # no two ends alike
+        ring_ = []
+        for j in range(4):
+            a, r = TAU * j / 4 + seed + u * 0.35, size * 0.82 * k * jit()
+            ring_.append(tuple(Vector(c) + Vector((math.cos(a) * r, u * size + dy * math.cos(a), math.sin(a) * r))))
+        rings.append(ring_)
+    q.loft(ch, FLAT, rings)
+
+
 def slab_of_rail(low, body, p, small, i, s):
     y0, y1, off, t = SLABS[i]
     zi, zo = off + s * HALF, off + s * (HALF + t)
@@ -70,20 +93,35 @@ def slab_of_rail(low, body, p, small, i, s):
         block(small, "Copper", -wide * 0.72, wide * 0.72, y, y + 0.4, *sorted((zi - s * 0.05, zi + s * 0.3)), 0.05)
         y += 1.2
     for x in (-1, 1):
-        # A dark side plate on each flank with a slot of fire, where the slab is splitting too.
+        if i == 2:
+            continue
+        # A dark side plate on each flank: the clamp lug stands on it.
         side = [(y0 + 0.8, at(0.16)), (end - 1.1, at(0.16)), (end - 0.5, at(0.42)), (end - 1.2, at(0.84)), (y0 + 1.5, at(0.84)), (y0 + 0.75, at(0.52))]
         plate(body, "Hardware", *sorted((x * (wide - 0.12), x * (wide + 0.28))), side, 0.1, flip)
-        crack = [(y0 + 1.5, at(0.42)), (ym - 0.3, at(0.6)), (ym + 0.2, at(0.45)), (end - 1.4, at(0.62)), (ym + 0.3, at(0.66)), (ym - 0.2, at(0.76))]
-        plate(body, "Glow", *sorted((x * (wide + 0.1), x * (wide + 0.4))), crack, 0.04, flip)
         for y in (y0 + 1.25, end - 1.25):
             small.bolt(on_side(x * (wide + 0.24), y, at(0.3), x), 0, 0, 0, 0.24)
-        for k in range(3):
-            y = ym - 0.8 + 0.62 * k
-            block(small, "Secondary", *sorted((x * (wide + 0.2), x * (wide + 0.4))), y, y + 0.3, *sorted((at(0.22), at(0.36))), 0.03)
+    if i == 2:
+        tip(low, at, s, wide)
     for y in (y0 + 1.9, end - 1.5):
         for x in (-1, 1):
             small.bolt(frame((x * wide * 0.45, y, zo + s * 0.42), X, (0, s, 0)), 0, 0, 0, 0.2)
-    p.vent(face((0, (y0 + end) / 2 + 0.45, zo + s * 0.52), X, (0, s, 0), (0, 0, s)), wide * 0.9, 1.1, 3, "Hardware")
+    grille(low, face((0, (y0 + end) / 2 + 0.45, zo + s * 0.4), X, (0, s, 0), (0, 0, s)), wide * 0.9, 1.1)
+
+
+def tip(low, at, s, wide):
+    """The nose of a rail: a small vent with two rivets on each flank, and a slate edge plate with a slot of fire over its slope."""
+    for x in (-1, 1):
+        grille(low, face((x * (wide + 0.05), 21.0, at(0.42)), Y, (0, 0, 1), (x, 0, 0)), 1.3, 0.9)
+        for y in (19.95, 22.05):
+            low.bolt(on_side(x * (wide + 0.04), y, at(0.42), x), 0, 0, 0, 0.24)
+    slope = lambda y: at(0.85) + (at(0.2) - at(0.85)) * (y - 22.0) / 1.9  # the top of the nose
+    edge = lambda y0, y1, lo, hi: [(y0, slope(y0) + s * lo), (y1, slope(y1) + s * lo), (y1, slope(y1) + s * hi), (y0, slope(y0) + s * hi)]
+    flip = s < 0
+    plate(low, "Secondary", -wide * 0.66, wide * 0.66, edge(22.0, 23.6, -0.15, 0.28), 0.08, flip)
+    plate(low, "Glow", -0.2, 0.2, edge(22.45, 23.15, 0.15, 0.45), 0.03, flip)
+    for x in (-1, 1):
+        for y in (22.3, 23.3):
+            block(low, "Detail", x * wide * 0.44 - 0.17, x * wide * 0.44 + 0.17, y - 0.17, y + 0.17, *sorted((slope(y) + s * 0.2, slope(y) + s * 0.46)), 0.05)
 
 
 def breaks(body, small, s):
@@ -102,10 +140,13 @@ def breaks(body, small, s):
         for at, to in ((pts[0], pts[1]), (pts[2], pts[1])):
             d = (Vector(to) - Vector(at)).normalized()
             spun(small, "Gold", Vector(at) + d * 0.5, Vector(at) + d * 1.0, [(0, 0.38), (0.5, 0.46), (1, 0.36)], 8)
-        # Splinters that the break threw out.
-        for x, dz, dy in ((0.95, -1.0, 0.3), (-0.95, 0.9, -0.25)):
-            c = Vector((x, m + dy, (z + nz) / 2 + dz * h * 2))
-            small.horn("Primary", [c + Vector((0, -0.6, 0)), c + Vector((x * 0.3, 0.1, dz * 0.4)), c + Vector((x * 0.5, 0.85, dz * 0.6))], [0.3, 0.22, 0.03], 5)
+
+def thrown(q, s):
+    """Thick lumps that each break threw out: they hang clear of the slabs, over the break and beside it."""
+    spots = [[(-1.95, 3.3, 3.55), (1.85, 4.1, 1.55)], [(0.3, 10.6, 4.25), (1.95, 10.0, 1.2)], [(-0.3, 17.0, 3.0), (-1.95, 17.6, 0.55)]]
+    for k, pair in enumerate(spots):
+        for j, (x, y, z) in enumerate(pair):
+            chunk(q, "Primary", (x, y, s * z), 0.72 - 0.1 * j, 3 * k + j + (s > 0))
 
 
 def struts(low, body, small, y, i):
@@ -158,7 +199,7 @@ def yoke(p, low, ring_, small):
 CELLS = (-16.1, -11.2, -6.3)
 
 
-def cells(p, low, body, small):
+def cells(p, low, body, small, q):
     """The capacitor bank: two rows of three upright cells on top and two below, ribbed, with a band of fire in each."""
     block(body, "Hardware", -2.3, 2.3, -18.8, -3.5, -1.9, 1.9, 0.3)
     for s in (1, -1):
@@ -191,7 +232,7 @@ def cells(p, low, body, small):
             for y in (y0 + 0.55, y1 - 0.75):
                 for z in (-0.75, 0.75):
                     small.bolt(on_side(x * 3.52, y, dz + z, x), 0, 0, 0, 0.22)
-            p.vent(face((x * 3.84, ym - 0.2, dz), (0, 1, 0), (0, 0, 1), (x, 0, 0)), 2.6, 1.0, 4, "Detail")
+            grille(q, face((x * 3.8, ym - 0.2, dz), (0, 1, 0), (0, 0, 1), (x, 0, 0)), 2.6, 1.05)
         for z in (-1.55, 1.55):
             path = pipe(small, "Hardware", [(x * 2.6, -18.6, z), (x * 3.4, -15.0, z * 1.05), (x * 3.0, -11.2, z), (x * 3.4, -7.4, z * 1.05), (x * 2.4, -3.4, z)], 0.24, 6, 4)
             for k in (2, 6, 10, 14):
@@ -256,11 +297,12 @@ def build():
         for i in range(len(SLABS)):
             slab_of_rail(rails, body, p, small, i, s)
         breaks(body, small, s)
+        thrown(rails, s)
     struts_ = b.node("keepstruts", soft=0)
     for i, y in ((0, 7.0), (1, 13.8), (2, 20.0)):
         struts(struts_, body, small, y, i)
     yoke(p, body, b.node("keepyoke", soft=0), small)
-    cells(p, b.node("keepcells", soft=0), body, small)
+    cells(p, b.node("keepcells", soft=0), body, small, rails)
     tail(p, body, small)
     rubble(body)
     return b

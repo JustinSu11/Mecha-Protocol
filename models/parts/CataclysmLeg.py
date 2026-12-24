@@ -56,6 +56,17 @@ def panel(p, ch, pts, out, depth, chamfer=0.18):
     p.slab(ch, place, flat, depth, chamfer)
 
 
+def tile(p, ch, pts, out, depth, bevel=0.2):
+    """A raised step with sloped edges, from very few triangles, so that the far model has it too."""
+    out = V(out).normalized()
+    pts = [V(q) for q in pts]
+    o = sum(pts, V()) / len(pts)
+    if sum((a - o).cross(b - o).dot(out) for a, b in zip(pts, pts[1:] + pts[:1])) < 0:
+        pts = pts[::-1]
+    top = [q + (o - q).normalized() * bevel + out * depth for q in pts]
+    p.far.loft(ch, FLAT, [[tuple(q) for q in pts], [tuple(q) for q in top]])
+
+
 def stud(p, at, way, r=0.3, ch="Detail"):
     """A bolt head on a washer, only close up."""
     at, way = V(at), V(way).normalized()
@@ -140,8 +151,7 @@ def hose(p, pts, r, ch="Hardware", every=3.0):
 def drum(p, at, r, half, eye=True):
     """A joint: a dark ribbed barrel with painted flanges, bolts and a lit eye on each end."""
     at = V(at)
-    low = [(0, r * 0.7), (0.06, r * 0.96), (0.2, r * 0.96), (0.24, r * 0.8), (0.42, r * 0.8), (0.45, r * 0.93), (0.55, r * 0.93),
-           (0.58, r * 0.8), (0.76, r * 0.8), (0.8, r * 0.96), (0.94, r * 0.96), (1, r * 0.7)]
+    low = [(0, r * 0.7), (0.06, r * 0.96), (0.2, r * 0.96), (0.24, r * 0.8), (0.76, r * 0.8), (0.8, r * 0.96), (0.94, r * 0.96), (1, r * 0.7)]
     spun(p.far, "Hardware", at - Xv * half, at + Xv * half, low, 12)
     for t in (0.13, 0.31, 0.64, 0.69, 0.87):
         spun(p.trim, "Hardware", at + Xv * half * (2 * t - 1.04), at + Xv * half * (2 * t - 0.96), [(0, r * 0.8), (0.3, r * 1.0), (0.7, r * 1.0), (1, r * 0.8)], 32)
@@ -301,17 +311,32 @@ def block(p, z0, z1, w0, w1, yb, yf, seed, lean=0.0):
     p.far.loft("Glow", FLAT, rings)
     # Front: two halves of one slab.
     line = crack(z0, z1, -w(z0) * 0.12, w(z1) * 0.22, 5, seed, 0.75)
+    p.far.loft("Glow", FLAT, [[(x - 0.68, yf - 1.3 + dy(z), z), (x + 0.68, yf - 1.3 + dy(z), z), (x + 0.68, yf - 0.34 + dy(z), z),
+                                (x - 0.68, yf - 0.34 + dy(z), z)] for x, z in line])
+
+    def front(x0, x1, z0_, z1_, lift=-0.2):
+        return [(x, yf + lift + dy(z), z) for x, z in ((x0, z0_), (x1, z0_), (x1, z1_), (x0, z1_))]
+
     for s in (-1, 1):
-        edge = [(x + s * 0.42, z) for x, z in line]
+        edge = [(x + s * 0.62, z) for x, z in line]
+        if h > 6:  # a dark rib across the half, and a second step of concrete in the bare quarter
+            zr = z0 + h * (0.47 if s < 0 else 0.53)
+            tile(p, "Hardware", front(s * 0.9, s * (w(zr) - 0.3), zr - 0.28, zr + 0.28), (0, 1, 0), 0.5, 0.1)
+            zq, xq = z0 + h * (0.23 if s < 0 else 0.77), s * w(z0) * 0.57
+            tile(p, "Primary", front(xq - w(zq) * 0.29, xq + w(zq) * 0.29, zq - h * 0.14, zq + h * 0.14), (0, 1, 0), 0.68, 0.3)
+            tile(p, "Secondary", front(xq - w(zq) * 0.17, xq + w(zq) * 0.17, zq - h * 0.055, zq + h * 0.055, 0.34), (0, 1, 0), 0.4, 0.12)
+        else:
+            zq, xq = z0 + h * (0.66 if s < 0 else 0.34), s * w(z0) * 0.55
+            tile(p, "Secondary", front(xq - 1.0, xq + 1.0, zq - 0.75, zq + 0.75), (0, 1, 0), 0.55, 0.2)
         pts = edge + [(s * (w(z1) - 0.5), z1), (s * w(z1), z1 - 0.6), (s * w(z0), z0 + 0.7), (s * (w(z0) - 0.6), z0)]
         panel(p, "Primary", [(x, yf - 1.2 + dy(z), z) for x, z in pts], (0, h, -lean), 1.2 if s < 0 else 1.05, 0.22)
         # A second, smaller layer of broken skin with bolts.
         zm = z0 + h * (0.68 if s < 0 else 0.3)
         xm = s * w(zm) * 0.6
         if h > 6:
-            tile = [(xm - 1.4, zm - 1.1), (xm + 0.8, zm - 1.35), (xm + 1.4, zm + 0.2), (xm + 0.3, zm + 1.3), (xm - 1.3, zm + 0.9)]
-            tile = [(x, zm + (z - zm) * min(1, h / 7)) for x, z in tile]
-            panel(p.far, "Secondary", [(x, yf - 0.15 + dy(z), z) for x, z in tile], (0, h, -lean), 0.42 if s < 0 else 0.55, 0.14)
+            patch = [(xm - 1.4, zm - 1.1), (xm + 0.8, zm - 1.35), (xm + 1.4, zm + 0.2), (xm + 0.3, zm + 1.3), (xm - 1.3, zm + 0.9)]
+            patch = [(x, zm + (z - zm) * min(1, h / 7)) for x, z in patch]
+            panel(p.far, "Secondary", [(x, yf - 0.15 + dy(z), z) for x, z in patch], (0, h, -lean), 0.42 if s < 0 else 0.55, 0.14)
             for x, z in ((xm - 0.6, zm - 0.4), (xm + 0.55, zm + 0.4)):
                 stud(p, (x, yf + 0.38 + dy(z), z), (0, 1, 0), 0.26)
         for x, z in ((s * (w(z1) - 1.0), z1 - 0.8), (s * (w(z0) - 1.0), z0 + 0.8)):
@@ -322,7 +347,7 @@ def block(p, z0, z1, w0, w1, yb, yf, seed, lean=0.0):
     for k, t in enumerate((0.3, 0.72)):
         z = z0 + h * t
         x = line[int(t * 5)][0] * 0.5 + line[int(t * 5) + 1][0] * 0.5
-        rod(p, (x - 1.3, yf - 0.55 + dy(z), z + 0.3 - 0.6 * k), (x + 1.3, yf - 0.55 + dy(z), z - 0.3 + 0.6 * k), 0.22)
+        rod(p, (x - 1.3, yf - 0.25 + dy(z), z + 0.3 - 0.6 * k), (x + 1.3, yf - 0.25 + dy(z), z - 0.3 + 0.6 * k), 0.24, "Hardware")
     # Flanks: an upper and a lower piece with a slanted break between them.
     for s in (-1, 1):
         za = z0 + h * (0.34 if s < 0 else 0.6)
@@ -339,6 +364,17 @@ def block(p, z0, z1, w0, w1, yb, yf, seed, lean=0.0):
             for a in (-0.8, 0.7):
                 stud(p, (s * (w(zc) + 0.22), yc + a + dy(zc), zc), (s, 0, 0), 0.26)
         if h > 6:  # an inspection port and a bolted strip fill the big flank
+
+            def side(y0, y1, za_, zb_, lift=-0.12):
+                return [(s * (w(z) + lift), y + dy(z), z) for y, z in ((y0, za_), (y1, za_), (y1, zb_), (y0, zb_))]
+
+            y1 = yb + (yf - yb) * 0.6
+            tile(p, "Primary", side(y1, y1 + 2.7, z0 + h * 0.66, z0 + h * 0.94), (s, 0, 0), 0.6, 0.28)
+            tile(p, "Secondary", side(y1 + 0.55, y1 + 2.15, z0 + h * 0.74, z0 + h * 0.86, 0.34), (s, 0, 0), 0.36, 0.12)
+            tile(p, "Secondary", side(yf - 2.3, yf - 1.45, z0 + h * 0.08, z0 + h * 0.34), (s, 0, 0), 0.45, 0.14)
+            tile(p, "Primary", side(yb + 0.6, yb + 2.4, z0 + h * 0.52, z0 + h * 0.7), (s, 0, 0), 0.55, 0.25)
+            if s > 0:
+                tile(p, "Secondary", side(y1 + 0.2, y1 + 2.4, z0 + h * 0.47, z0 + h * 0.6), (s, 0, 0), 0.45, 0.16)
             zc, yc = z0 + h * (0.17 if s > 0 else 0.2), yb + (yf - yb) * 0.66
             spun(p.far, "Hardware", (s * (w(zc) - 0.3), yc + dy(zc), zc), (s * (w(zc) + 0.3), yc + dy(zc), zc), [(0, 1.0), (1, 0.95)], 8)
             boltring(p.trim, (s * (w(zc) + 0.3), yc + dy(zc), zc), Yv, Zv * s, 0.68, 6, 0.09, 0.0, "Detail")

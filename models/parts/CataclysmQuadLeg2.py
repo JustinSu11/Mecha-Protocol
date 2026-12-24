@@ -19,23 +19,13 @@ PAINTS = dict(
     Gold="#eab45a",  # brass
     Hardware="#151218",
     Detail="#938c98",
-    Glow="#ff3d92",
+    Glow="#ff4796",
 )
-GLOW = "#ff3d92"
+GLOW = "#ff4796"
 PLAIN = 10500
 
 
-def fire(point_):
-    q = V(point_)
-    way = 0.55 + 0.6 * noise.noise(q * 0.55) + 0.35 * noise.noise(q * 1.4 + V((2.0, 7.1, 3.3)))
-    return STEPS, way
-
-
-STEPS = [(0.3, 0.0, 0.1), (0.75, 0.02, 0.28), (1.0, 0.12, 0.45), (1.0, 0.4, 0.62), (1.0, 0.75, 0.85)]
-SHADES = {f"Glow.{cap}": lit(GLOW, fire) for cap in ("Thigh", "Shin", "Foot")}
-
-
-def tongue(p, pts, width, thick, out, ch="Primary", inner="Secondary", spine=True):
+def tongue(p, pts, width, thick, out, ch="Primary", inner="Secondary", spine=True, broad=False):
     """One flame: a flat blade with a ridge along a curve, widest near its root and drawn out to a point. A second, brighter
     tongue lies on it, with a brass spine."""
     path = curve([V(q) for q in pts], 8)
@@ -56,15 +46,32 @@ def tongue(p, pts, width, thick, out, ch="Primary", inner="Secondary", spine=Tru
             rings.append([tuple(c + s * u * width * w * k + n * v * th * max(k, 0.35)) for u, v in ((-1, 0), (-0.5, 0.78), (0.5, 0.78), (1, 0), (0, -0.55))])
         p.far.loft(chan, FLAT, rings)
 
-    blade(ch, 1.0, thick, 0.0, 0.0, 1.0, ((0, 0.6), (0.2, 1.0), (0.5, 0.82), (0.76, 0.46), (1.0, 0.04)))
+    outer = ((0, 0.6), (0.2, 1.0), (0.5, 0.82), (0.76, 0.46), (1.0, 0.04))
+    middle = ((0, 0.6), (0.25, 1.0), (0.65, 0.6), (1.0, 0.05))
+    if broad:  # the two long flames stay wide nearly to their points
+        outer = ((0, 0.6), (0.2, 1.0), (0.55, 0.95), (0.82, 0.62), (1.0, 0.04))
+        middle = ((0, 0.6), (0.25, 1.0), (0.7, 0.72), (1.0, 0.05))
+    blade(ch, 1.0, thick, 0.0, 0.0, 1.0, outer)
     if inner:
-        blade(inner, 0.5, thick * 0.7, thick * 0.72, 0.06, 0.8, ((0, 0.6), (0.25, 1.0), (0.65, 0.6), (1.0, 0.05)))
+        blade(inner, 0.5, thick * 0.7, thick * 0.72, 0.06, 0.8, middle)
+
+    def size(sizes, t):
+        for (a, ka), (b, kb) in zip(sizes, sizes[1:]):
+            if t <= b:
+                return ka + (kb - ka) * (t - a) / (b - a)
+        return sizes[-1][1]
+
+    def top(t):  # the face the spine lies on
+        if inner:
+            return thick * 0.72 + 0.78 * thick * 0.7 * max(size(middle, (t - 0.06) / 0.74), 0.35)
+        return 0.78 * thick * max(size(outer, t), 0.35)
+
     if spine:
         crest = []
-        for t, h in ((0.12, 1.45), (0.36, 1.45), (0.62, 1.0)):
+        for t in (0.1, 0.2, 0.3, 0.42, 0.54, 0.66):
             c, d, n, s = at(t)
-            crest.append(c + n * thick * h)
-        pipe(p.far, "Gold", crest, 0.22, 3, 1)
+            crest.append(c + n * top(t))
+        pipe(p.far, "Gold", crest, 0.24, 3, 1)
         c, d, n, s = at(0.14)
         for side in (-1, 1):
             p.trim.bolt(face(c + s * side * width * 0.66 + n * thick * 0.56, d, s, n), 0, 0, 0, 0.26, "Gold")
@@ -91,20 +98,22 @@ def burner(p, at, t, r, out=OUT, nozzles=6, turn=0.0):
         p.trim.bolt(face(c + d * 0.86 + way * r * 0.72, way, d.cross(way), d), 0, 0, 0, 0.24, "Detail")
 
 
-def whorl(p, at, t, r, long, width, angles, out=OUT, flare=1.0, seed=1):
-    """A ring of flames that rise from a burner toward the top of the leg and lean outward."""
+def whorl(p, at, t, r, long, width, angles, out=OUT, flare=1.0, seed=1, swirl=0.75):
+    """A ring of flames of unequal length that rise from a burner toward the top of the leg and all curl the same way."""
     d_ = random.Random(seed)
     c, d = at(t)
     n = normal(d, out)
+
+    def way(a):
+        return Yv * math.cos(a) + n * math.sin(a)
+
     for i, a in enumerate(angles):
-        way = Yv * math.cos(a) + n * math.sin(a)
-        k = 1.0 if i % 2 == 0 else 0.82
-        k *= d_.uniform(0.92, 1.08)
-        root = c + way * r * 0.92
-        mid = c - d * long * k * 0.42 + way * (r + 1.3 * flare)
-        high = c - d * long * k * 0.78 + way * (r + 0.9 * flare)
-        end = c - d * long * k + way * (r + 2.0 * flare)
-        tongue(p, [root + d * 0.3, mid, high, end], width * k, 0.75, way, spine=i < 3)
+        k = (1.3, 0.72, 1.08, 0.9, 0.62)[i % 5] * d_.uniform(0.94, 1.06)
+        root = c + way(a) * r * 0.92
+        mid = c - d * long * k * 0.38 + way(a + swirl * 0.2) * (r + 1.0 * flare)
+        high = c - d * long * k * 0.72 + way(a + swirl * 0.6) * (r + 0.7 * flare)
+        end = c - d * long * k + way(a + swirl * 1.05) * (r + 1.5 * flare)
+        tongue(p, [root + d * 0.3, mid, high, end], width * (0.75 + 0.25 * k), 0.7, way(a + swirl * 0.3), spine=i % 2 == 0)
 
 
 def embers(p, centre, axis, radius, count, seed, start=0.0, size=1.0):
@@ -161,22 +170,26 @@ def thigh(p):
     # Burners along the thigh. Their flames lick toward the hip and end over the burner before.
     for i, (t, ang) in enumerate(((0.36, 0), (0.66, 1), (0.95, 0))):
         burner(p, at, t, 3.0, RISE, 6, 0.5 * i)
-        whorl(p, at, t, 3.0, (5.0, 7.4, 7.6)[i], 2.1, (1.57, 0.5, 2.64, -0.45), RISE, 0.75 + 0.15 * i, 10 + i)
-    embers(p, at(0.52)[0] + RISE * 0.3, WAY, 7.0, 2, 3, 0.45, 1.05)
+        whorl(p, at, t, 3.0, (5.4, 7.6, 7.75)[i], 1.75, (1.45, 0.3, 2.45, -0.75), RISE, 0.75 + 0.15 * i, 10 + i, 0.6)
+    embers(p, at(0.5)[0] + RISE * 0.3, WAY, 7.1, 2, 3, 0.45, 1.05)
 
 
 def shin(p):
     under_shin(p)
     at = line(BLADE, 14)
-    core(p, at, 0.04, 0.97, 2.7, 2.6, OUT, (0.23, 0.52, 0.81))
-    for i, (t, r, long, width) in enumerate(((0.13, 2.7, 3.8, 2.0), (0.37, 3.6, 7.8, 2.7), (0.64, 3.9, 10.2, 2.9), (0.93, 3.3, 10.4, 2.6))):
+    core(p, at, 0.24, 0.97, 2.7, 2.6, OUT, (0.3, 0.52, 0.81))
+    for i, (t, r, long, width) in enumerate(((0.37, 3.4, 6.2, 2.1), (0.64, 3.8, 11.5, 2.25), (0.93, 3.3, 12.0, 2.1))):
         burner(p, at, t, r, OUT, 6, 0.4 * i)
-        whorl(p, at, t, r, long, width, (1.57, 0.6, 2.54, -0.35, 3.49)[(1 if i == 0 else 0):(4 if i == 0 else 5)], OUT, 0.55 + 0.2 * i, 20 + i)
-    # The crown over the knee: three long flames that reach up and back toward the mech.
-    top, d = at(0.06)
-    for y, end, w in ((0.0, V((-10.2, 0, 15.6)), 1.9), (2.6, V((-8.8, 3.6, 14.4)), 1.45), (-2.6, V((-8.8, -3.6, 14.4)), 1.45)):
-        root = top + Yv * y * 0.8 + normal(d) * 2.0
-        tongue(p, [root, root.lerp(end, 0.4) + V((0.6, y * 0.3, 1.0)), root.lerp(end, 0.75) + V((0.2, y * 0.15, 0.7)), end], w, 0.7, (0.6, y * 0.1, 0.8))
+        whorl(p, at, t, r, long, width, (1.1, 2.35, -0.1, 3.6, -1.35) if i else (0.2, 2.95, -1.0, 4.1), OUT, 0.5 + 0.25 * i, 20 + i, 0.8)
+
+    def up(t, lift, y):
+        c, d = at(t)
+        return c + normal(d) * lift + Yv * y
+
+    # The two long flames that run from the shin past the knee and end in a swept point each.
+    tongue(p, [up(0.66, 3.0, 0.0), up(0.42, 4.4, 0.0), up(0.22, 3.4, 0.2), up(0.08, 2.2, 0.3), V((-9.0, 0.5, 21.2))], 3.3, 1.05, (0.6, 0, 0.8), broad=True)
+    tongue(p, [up(0.5, 2.0, 2.6), up(0.3, 2.6, 3.3), up(0.12, 0.6, 3.0), V((-7.8, 2.6, 16.2)), V((-9.6, 2.4, 16.8))], 2.3, 0.85, (0.4, 0.6, 0.7), broad=True)
+    tongue(p, [up(0.5, 1.6, -2.6), up(0.28, 1.0, -3.2), up(0.12, -1.2, -2.8), V((-8.0, -2.4, 13.6)), V((-10.4, -2.6, 13.8))], 1.7, 0.75, (0.3, -0.7, 0.6))
     for t in (0.5, 0.78):
         c, d = at(t)
         a = KNEE + SHIN * (c - KNEE).dot(SHIN)

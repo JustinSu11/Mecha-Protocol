@@ -36,31 +36,24 @@ def wheel(g):
     """The feed: eight grenades between two toothed rings."""
     for i in range(8):
         a = 45 * i + 22.5
-        g.grenade(at(a + turned(3.1), 4.85, 3.1), at(a + turned(11.4), 4.85, 11.4), 1.38, "Glow", "Secondary")
-    for y, ch in ((3.6, "Primary"), (7.0, "Hardware")):
-        # A strap around the outside of all eight, with a buckle on every grenade.
-        g.ring(ch, y, y + 0.85, 6.52, 5.95, 16, 0.12, 0)
+        g.grenade(at(a + turned(3.1), 4.85, 3.1), at(a + turned(11.4), 4.85, 11.4), 1.38, "Glow", "Secondary", rings=False)
+    for y in (3.6, 7.0):
+        # A dark strap around the outside of all eight, with one gold buckle in each gap between two grenades.
+        g.ring("Hardware", y, y + 0.85, 6.52, 5.95, 16, 0.12, 0)
         for i in range(8):
-            a = 45 * i + 22.5 + turned(y + 0.42)
-            f = on(a, 6.35, y + 0.42)
-            g.k.slab("Accent", f, box(-0.6, -0.65, 0.6, 0.65, 0.14), 0.4, 0.1)
-            for u in (-0.32, 0.32):
-                g.bolt(f @ V((u, 0, 0.4)), out(a), 0.18)
-            # A spoke between two grenades, from the barrel to the strap, with a clamp.
             b = 45 * i + turned(y + 0.42)
+            f = on(b, 6.35, y + 0.42)
+            g.k.slab("Accent", f, box(-0.5, -0.65, 0.5, 0.65, 0.14), 0.42, 0.1)
+            for v in (-0.3, 0.3):
+                g.bolt(f @ V((0, v, 0.42)), out(b), 0.17)
+            # A spoke under the buckle, from the barrel to the strap, with a clamp.
             p0, p1 = at(b, 3.4, y + 0.42), at(b, 6.2, y + 0.42)
             g.rod("Hardware", p0, p1, 0.36)
             g.collar("Detail", p0, p1, 0.55, 0.52, 0.5, g.o)
-            g.bolt(at(b, 6.5, y + 0.42), out(b), 0.24)
-    for i in range(8):
-        for y in (3.75, 7.15):
-            tooth(g, "Secondary", 45 * i + turned(y), 6.3, 7.0, y, y + 0.55, 11)
-        # Glow lamps on the second strap.
-        g.k.slab("Glow", on(45 * i + turned(7.42) - 7, 6.3, 7.42), box(-0.45, -0.25, 0.45, 0.25, 0.1), 0.32, 0.06)
     # The drive gear behind the wheel.
     g.ring("Primary", 2.0, 3.0, 5.3, 3.0, 16, 0.25, 0)
     for i in range(16):
-        tooth(g, "Hardware", 22.5 * i, 5.1, 5.95, 2.25, 2.75, 7, g.o if i % 2 else None)
+        tooth(g, "Hardware", 22.5 * i, 5.1, 5.95, 2.25, 2.75, 7)
     for i in range(8):
         g.bolt(at(45 * i, 4.4, 2.02), (0, -1, 0), 0.26)
         g.bolt(at(45 * i + 22.5, 4.0, 2.02), (0, -1, 0), 0.18, "Accent")
@@ -74,8 +67,8 @@ def barrel(g):
     g.ring("Hardware", 11.7, 13.5, 4.1, 2.95, 16, 0.2)
     for i in range(8):
         a = 45 * i + 22.5
-        g.chunk("Primary" if i % 2 else "Secondary", math.radians(a - 19), math.radians(a + 19), 11.6, 13.65, 3.8, 4.55, 0.06)
-        g.boss("Secondary" if i % 2 else "Primary", a, 4.55, 12.55, 1.35, 1.4, 0.2, "Accent")
+        g.chunk("Primary", math.radians(a - 19), math.radians(a + 19), 11.6, 13.65, 3.8, 4.55, 0.06)
+        g.boss("Primary", a, 4.55, 12.55, 1.35, 1.4, 0.2, "Accent")
     g.ring("Accent", 13.4, 14.0, 3.9, 2.95, 16, 0.14)
     for i in range(16):
         g.bolt(at(22.5 * i, 3.42, 14.0), Y, 0.17)
@@ -85,12 +78,12 @@ def neck(g):
     """Between the breech and the wheel: a clamp band, a hatch above and below, and feed pipes to the drive gear."""
     g.ring("Primary", -0.7, 0.7, 4.05, 3.4, 12, 0.2)
     for a in (90, 270):
-        g.boss("Secondary", a, 4.3, 0.0, 2.3, 2.6, 0.3, "Accent")
+        g.boss("Primary", a, 4.3, 0.0, 2.3, 2.6, 0.3, "Accent")
     for a in (45, 135, 225, 315):
         p0, p1 = at(a, 4.0, -2.8), at(a, 4.0, 2.3)
         g.rod("Detail", p0, p1, 0.3)
         g.rod("Accent", p0.lerp(p1, 0.12), p0.lerp(p1, 0.36), 0.46, 8)
-        g.collar("Primary", p0, p1, 0.78, 0.58, 0.6, None if a % 180 == 45 else g.o)
+        g.collar("Primary", p0, p1, 0.78, 0.58, 0.6)
 
 
 def breech(g):
@@ -103,7 +96,7 @@ def breech(g):
         for i in range(4):
             a = 90 * i + 45 * k
             g.chunk("Primary", math.radians(a - 38), math.radians(a + 38), y0, y1, 3.35, 4.2, 0.4)
-            g.boss("Secondary" if i % 2 == k else "Primary", a, 4.2, (y0 + y1) / 2, 2.1, 2.2, 0.3, "Accent")
+            g.boss("Primary", a, 4.2, (y0 + y1) / 2, 2.1, 2.2, 0.3, "Accent")
     for i in range(4):
         # A gas pipe in every second gap, with clamps.
         a = 90 * i + 22.5
@@ -119,11 +112,11 @@ def breech(g):
         a = 90 * i + 45
         g.blade("Secondary", a, [(-10.6, 4.35), (-12.0, 5.35), (-13.5, 5.9)], [2.6, 2.2, 1.0], 1.0, 0, 0.2)
         g.blade("Accent", a, [(-11.2, 4.75), (-12.0, 5.35), (-13.0, 5.75)], [0.8, 0.7, 0.35], 0.35, 0.6)
-        g.bolt(at(a + 45, 3.45, -12.78), (0, -1, 0), 0.3)
-        g.bolt(at(a, 3.45, -12.78), (0, -1, 0), 0.3)
+        g.stud(at(a + 45, 3.45, -12.78), (0, -1, 0), 0.32, "Detail")
+        g.stud(at(a, 3.45, -12.78), (0, -1, 0), 0.32, "Detail")
     g.lathe("Hardware", [(-13.5, 2.2), (-13.0, 2.65), (-12.2, 2.65)], 12)
     g.ring("Glow", -13.65, -13.4, 1.85, 1.1, 12, 0.05)
-    g.lathe("Secondary", [(-13.85, 0.95), (-13.4, 1.05)], 8)
+    g.lathe("Primary", [(-13.85, 0.95), (-13.4, 1.05)], 8)
     g.lathe("Accent", [(-14.0, 0.45), (-13.8, 0.55)], 6)
     for i in range(8):
         g.bolt(at(45 * i + 22.5, 2.25, -13.5), (0, -1, 0), 0.2)
@@ -131,7 +124,7 @@ def breech(g):
 
 def storm(g):
     for y, a, size in ((-7.6, 66, 1.05), (-3.6, 122, 0.95), (-9.0, 205, 0.95), (-4.2, 292, 1.1), (-8.2, 318, 0.75), (-2.8, 238, 0.75)):
-        g.shard(a, 5.7, y, size * 1.1, "Secondary")
+        g.shard(a, 5.7, y, size * 1.1, "Accent")
 
 
 def build():

@@ -3,7 +3,7 @@
 References from the sheet: coast gun with trunnion cheeks (photo by Will Bostwick, CC BY), old gun on its cradle (photo by
 aydogmus, CC BY) and garrison gun on its slide (photo by vxla, CC BY)."""
 
-from parts.CataclysmMortar import (FLOOR, LEAN, at, bar, barrel, bearing, block, bolt, cheek, chunk, collar, drum, hose, leaning, made,
+from parts.CataclysmMortar import (FLOOR, LEAN, at, bar, barrel, bearing, block, bolt, cheek, chunk, collar, drum, hose, leaning, lining, made,
                                    mouth, ram, ring_of, underside)
 from kit.remake import *  # noqa: F403
 
@@ -25,7 +25,10 @@ MESHES = {
     "Detail": [("*", ("Detail",))],
     "Glow": [("*", ("Glow",))],
 }
-GLOW = "#ff4a0c"
+GLOW = "#ffd21e"
+# How much of that yellow is left where the fire is orange.
+ORANGE = (1.0, 0.11, 0.25)
+HOT = set()
 PLAIN = 10500
 V = Vector
 BLADES = (30, 150, 270)
@@ -85,7 +88,7 @@ def pipe_(k, o):
             a = 40 * i + 10
             k.loft("Hardware", FLAT, [[tuple(polar(a + d, r, y)) for r, d in ((2.65, -8), (3.05, -5.5), (3.05, 5.5), (2.65, 8))] for y in (-9.2, -2.0)])
         for y in (-6.9, -4.3):
-            collar(k, "Detail", y - 0.22, y + 0.22, 2.6, 3.2, 14, 0.06)
+            collar(k, "Hardware", y - 0.3, y + 0.3, 2.6, 3.4, 14, 0.1)
         # The ring that the blades grow from.
         collar(k, "Primary", -10.0, -8.6, 2.5, 3.75, 14, 0.25)
         collar(k, "Accent", -9.55, -9.05, 3.4, 3.95, 14, 0.08)
@@ -109,6 +112,32 @@ def pipe_(k, o):
 
 # Along each blade: where, how far out its middle is, and half its width in degrees.
 LINE = [(-9.6, 3.3, 30), (-8.3, 3.8, 40), (-5.8, 3.6, 36), (-3.4, 3.8, 29), (-1.8, 4.4, 23), (-0.8, 4.8, 13), (-0.1, 4.95, 2)]
+
+
+def flame(k, a, start, end, out, wide, hot):
+    """One tongue of fire that leaves the pipe, sways and ends in a point. A hot one is yellow."""
+    way = [(start, 2.8, 0, 0.7), (start + (end - start) * 0.34, out - 0.7, 6, 1.0), (start + (end - start) * 0.67, out - 0.55, -4, 0.62), (end, out, 4, 0.05)]
+    rings = []
+    for y, r, sway, m in way:
+        mid = polar(a + sway, r, y)
+        side_, up = polar(a + sway + 90, 1, 0), polar(a + sway, 1, 0)
+        w = wide * m
+        rings.append([tuple(mid + side_ * w), tuple(mid + up * 0.24), tuple(mid - side_ * w), tuple(mid - up * 0.24)])
+    k.loft("Glow", FLAT, rings)
+    if hot:
+        HOT.update(place(LEAN @ V(p)) for ring_ in rings for p in ring_)
+
+
+def place(p):
+    return tuple(round(c, 1) for c in p)
+
+
+def tone(point, _normal):
+    """The light is yellow in the hot tongues and orange everywhere else."""
+    return (1.0, 1.0, 1.0) if place(point) in HOT else ORANGE
+
+
+SHADES = {"Glow": tone}
 
 
 def blades(k, o):
@@ -142,18 +171,11 @@ def blades(k, o):
             for y, r in ((-6.3, 3.35), (-2.7, 3.7)):
                 drum(k, "Detail", polar(a, 2.8, y - 0.7), polar(a, r, y), 0.4, 8, 0.08)
                 drum(k, "Hardware", polar(a, 2.75, y - 0.75), polar(a, 3.25, y - 0.4), 0.65, 8, 0.1)
-        # Tongues of fire in the three rifts.
+        # Tongues of fire in the three rifts: orange ones with gaps between them, and a yellow tongue lying on each.
         for a in RIFTS:
-            for turn, start, end, out, wide in ((0, -7.8, -0.5, 4.35, 0.85), (-13, -6.2, -1.9, 4.3, 0.55), (14, -8.4, -3.6, 4.2, 0.55)):
-                way = [(start, 2.8, 0, 0.6), (start + (end - start) * 0.35, out - 0.75, 7, 1.0), (start + (end - start) * 0.7, out - 0.6, -4, 0.6), (end, out, 4, 0.06)]
-                rings = []
-                for y, r, sway, m in way:
-                    mid = polar(a + turn + sway, r, y)
-                    across_ = polar(a + turn + sway + 90, 1, 0)
-                    up = polar(a + turn + sway, 1, 0)
-                    w = wide * m
-                    rings.append([tuple(mid + across_ * w), tuple(mid + up * 0.25), tuple(mid - across_ * w), tuple(mid - up * 0.25)])
-                k.loft("Glow", FLAT, rings)
+            for turn, start, end, out, wide in ((0, -8.6, -0.5, 4.45, 0.66), (-21, -8.6, -3.4, 3.95, 0.45), (21, -8.6, -2.2, 4.05, 0.45)):
+                flame(k, a + turn, start, end, out, wide, 0.0)
+                flame(k, a + turn, start + 0.3, start + (end - start) * 0.72, out + 0.28, wide * 0.68, 1.0)
 
 
 def magazine(k, o):
@@ -180,13 +202,13 @@ def magazine(k, o):
 
 def cradle(k, o):
     pivot = at(-11.4)
+    lining(k, o, [(-3.6, -7.8), (3.6, -7.8), (1.9, -3.4), (-2.6, -3.4)], "Primary", "Accent")
     for s in (1, -1):
         bearing(k, o, s, pivot.y, pivot.z, 2.3, 2.9, "Accent", "Primary")
     cheek(k, o, [(-4.8, -8.6), (4.8, -8.6), (3.9, -6.6), (2.2, -4.6), (1.5, -0.7), (0.9, -0.1), (-1.4, -0.1), (-2.1, -0.9), (-4.4, -6.4)], pivot, "Secondary", "Primary")
     for s in (1, -1):
         # A ram from the front of the foot and a fire pipe up to the breech.
-        ram(k, o, (s * 1.8, 4.5, -7.8), at(-9.4, -3.35, s * 1.8), 0.7)
-        block(k, "Hardware", s * 0.8, s * 2.8, 3.7, 5.3, -8.6, -7.5, 0.25)
+        ram(k, o, (s * 1.8, 4.5, -7.8), at(-9.4, -3.35, s * 1.8), 0.7, foot=False)
         hose(k, o, [(s * 3.4, -5.2, -8.4), (s * 3.3, -6.2, -5.8), (s * 2.7, -5.4, -3.6), at(-12.8, 2.6, s * 1.9)], 0.5, "Detail", 2.2)
         drum(k, "Accent", (s * 3.4, -5.2, -8.8), (s * 3.4, -5.2, -7.7), 0.95, 8)
 

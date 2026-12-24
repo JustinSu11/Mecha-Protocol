@@ -28,7 +28,7 @@ SHINE = dict(Primary=(0.05, 0.7), Secondary=(0.15, 0.6), Gold=(0.9, 0.3), Ivory=
 CUT = [(-1.0, -0.6), (-0.6, -1.0), (0.45, -1.0), (0.95, -0.6), (1.1, 0.05), (0.9, 0.62), (0.4, 1.0), (-0.65, 1.0), (-1.0, 0.55)]
 
 
-def chunk(q, t, at, sizes, t0, t1, ch="Primary", seed=1, flip=1, crack=True, plate="Secondary", band=None):
+def chunk(q, t, at, sizes, t0, t1, ch="Primary", seed=1, flip=1, crack=True, plate="Secondary", band=None, back=False):
     """One broken block of rock along a path: ragged ends, flat flanks with a raised flake and a glowing crack on each, a
     ridge of broken stone on its back, and an iron band with copper bolts if asked for."""
     dice = random.Random(seed)
@@ -72,12 +72,36 @@ def chunk(q, t, at, sizes, t0, t1, ch="Primary", seed=1, flip=1, crack=True, pla
             q.loft(c2, FLAT, [[tuple(p) for p in low], [tuple(p.lerp(mid, 0.16)) for p in high]])
         for f, x in ((0.3, -0.55), (0.7, 0.6)):
             bolt(t, flank(x, f, s, 0.36), SIDE * s, 0.26, "Gold")
+    if back:
+        # The back and outer face, split too: a glowing crack down the middle with broken plates of darker rock beside it.
+        def top(f, y, lift=0.0):
+            u = t0 + span * f
+            c, d, n, a, b = ways(u)
+            i = max(j for j in range(4) if us[j] <= u + 1e-6)
+            k = ks[i] + (ks[i + 1] - ks[i]) * (u - us[i]) / (us[i + 1] - us[i])
+            if n.x + n.z > 0:  # the keel of the cut looks outward
+                high = 1.1 - 0.15 * (abs(y - 0.05) / 0.6) if -0.6 <= y <= 0.62 else 0.95 - 0.4 * (abs(y) - 0.6) / 0.4
+            else:  # the block runs the other way, and its flat floor is the face on top
+                high, n = 1.0 if abs(y) <= 0.6 else 1.0 - 0.4 * (abs(y) - 0.6) / 0.4, -n
+            return c + n * (high * a * k * 1.04 + lift) + SIDE * y * b * k
+
+        pts = [top(f, y, 0.06) for f, y in ((0.06, -0.05), (0.24, 0.24), (0.44, -0.18), (0.62, 0.2), (0.8, -0.14), (0.95, 0.08))]
+        pipe(q, "Glow", pts, lambda w: 0.2 + 0.28 * math.sin(math.pi * (0.12 + 0.76 * w)), 4, 1)
+        for shape, c2 in ((((0.08, -0.86), (0.5, -0.9), (0.42, -0.26), (0.14, -0.32)), "Ivory"),
+                          (((0.28, 0.3), (0.66, 0.34), (0.76, 0.86), (0.34, 0.8)), "Secondary"),
+                          (((0.6, -0.84), (0.94, -0.68), (0.88, -0.2), (0.64, -0.28)), "Secondary")):
+            low = [top(f, y, -0.2) for f, y in shape]
+            high = [top(f, y, 0.68) for f, y in shape]
+            mid = sum(high, Vector()) / 4
+            q.loft(c2, FLAT, [[tuple(p) for p in low], [tuple(p.lerp(mid, 0.14)) for p in high]])
+            n = ways(t0 + span * shape[0][0])[2]
+            bolt(t, mid, n if n.x + n.z > 0 else -n, 0.26, "Gold")
     # broken stone along the back
     for i, f in enumerate((0.3, 0.68)):
         u = t0 + span * f
         c, d, n, a, b = ways(u)
         root = c + n * a * 0.92 + SIDE * (b * 0.25 if i else -b * 0.25)
-        spike(q, "Secondary" if i else "Ivory", root, n - d * 0.5, min(2.0, a * 0.8), min(0.75, a * 0.32), 4, None)
+        spike(q if i else t, "Secondary" if i else "Ivory", root, n - d * 0.5, min(2.0, a * 0.8), min(0.75, a * 0.32), 4, None)
         for s in (1, -1):
             spike(t, "Ivory", c + n * a * 0.75 + SIDE * s * b * 0.72, n + SIDE * s * 0.7 + d * 0.3, 1.0, 0.34, 4, None)
     if band:
@@ -162,8 +186,8 @@ def thigh(q, t):
     sizes = [(1.8, 2.0), (3.0, 3.2), (1.8, 2.0)]
     magma(q, t, at, [(1.1, 1.2), (1.9, 2.0), (1.1, 1.2)], (0.5,), -1 if RISE.dot(at(0.5)[1].cross(SIDE)) < 0 else 1)
     flip = -1 if RISE.dot(at(0.5)[1].cross(SIDE)) < 0 else 1
-    chunk(q, t, at, sizes, 0.0, 0.44, "Primary", 11, flip, band=0.42)
-    chunk(q, t, at, sizes, 0.57, 1.0, "Primary", 12, flip)
+    chunk(q, t, at, sizes, 0.0, 0.44, "Primary", 11, flip, band=0.42, back=True)
+    chunk(q, t, at, sizes, 0.57, 1.0, "Primary", 12, flip, back=True)
     stone(q, HIP + WAY * 6.4 + RISE * 7.2 + SIDE * 2.0, 1.0, 31)
     stone(q, HIP + WAY * 9.2 - RISE * 5.4 - SIDE * 3.0, 0.85, 32)
 
@@ -176,17 +200,17 @@ def shin(q, t):
     shin_rams(q)
     magma(q, t, CORE, [(1.1, 1.4), (1.5, 1.8), (1.4, 1.7), (0.9, 1.2)], (0.1, 0.23, 0.36, 0.5, 0.64, 0.79, 0.92))
     crust(q, CORE, [(1.1, 1.4), (1.5, 1.8), (1.4, 1.7), (0.9, 1.2)])
-    magma(q, t, CROWN, [(1.0, 1.1), (1.6, 1.7), (1.6, 1.7), (1.2, 1.3), (0.4, 0.5)], (0.34, 0.69))
+    magma(q, t, lambda u: CROWN(u * 0.84), [(1.0, 1.1), (1.6, 1.7), (1.6, 1.7), (1.2, 1.3), (0.7, 0.8)], (0.4, 0.82))
     # the hooked crown over the knee: three blocks
-    chunk(q, t, CROWN, CROWN_SIZES, 0.0, 0.31, "Primary", 1, band=0.55)
-    chunk(q, t, CROWN, CROWN_SIZES, 0.37, 0.66, "Primary", 2)
+    chunk(q, t, CROWN, CROWN_SIZES, 0.0, 0.31, "Primary", 1, band=0.55, back=True)
+    chunk(q, t, CROWN, CROWN_SIZES, 0.37, 0.66, "Primary", 2, back=True)
     chunk(q, t, CROWN, CROWN_SIZES, 0.72, 0.93, "Secondary", 3, plate="Primary", band=0.2)
     tip, d = CROWN(0.9)
     spike(q, "Secondary", tip, d + V(0, 0, -0.35), 2.6, 0.85, 5, None)
     # the outer slab and the inner one, split apart
     chunk(q, t, OUTER, OUTER_SIZES, 0.0, 0.29, "Secondary", 4, plate="Primary")
-    chunk(q, t, OUTER, OUTER_SIZES, 0.35, 0.69, "Primary", 5, band=0.5)
-    chunk(q, t, OUTER, OUTER_SIZES, 0.75, 1.0, "Primary", 6)
+    chunk(q, t, OUTER, OUTER_SIZES, 0.35, 0.69, "Primary", 5, band=0.5, back=True)
+    chunk(q, t, OUTER, OUTER_SIZES, 0.75, 1.0, "Primary", 6, back=True)
     chunk(q, t, INNER, INNER_SIZES, 0.02, 0.45, "Primary", 7, band=0.7)
     chunk(q, t, INNER, INNER_SIZES, 0.53, 1.0, "Secondary", 8, plate="Primary")
     for a, b in ((KNEE + V(0.2, 0, 1.6), CROWN(0.14)[0]), (KNEE + V(0.6, 0, 0.6), CROWN(0.45)[0]), (KNEE + SHIN * 4.2, INNER(0.14)[0]),

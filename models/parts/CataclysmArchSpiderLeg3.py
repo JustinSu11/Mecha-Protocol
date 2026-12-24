@@ -66,16 +66,6 @@ def band(k, m, w, t0, t1, s0, turn, wide, ch, thick=0.5, rows=7, edge="Accent"):
         bm.faces.new((bot[0][j + 1], bot[0][j], top[0][j], top[0][j + 1]))
         bm.faces.new((bot[-1][j], bot[-1][j + 1], top[-1][j + 1], top[-1][j]))
     pipe(k, edge, [line[2][0] for line in mids], 0.2, 4, 1)
-    pipe(m, "Hardware", [line[0][0] for line in mids], 0.16, 5, 2)
-    for i in range(1, rows - 1, 2):
-        for j in (0, 2):
-            p, out = mids[i][j]
-            q = p.lerp(mids[i][1][0], 0.22)
-            rivet_(m, q, out, 0.17)
-    # thin streaks of wind along the cloud, close up
-    for o in (-0.22, 0.3):
-        pts = [mids[i][1][0].lerp(mids[i][2 if o > 0 else 0][0], abs(o) * 2) + mids[i][1][1] * 0.16 for i in range(1, rows - 1)]
-        pipe(m, "Secondary" if ch == "Primary" else "Primary", pts, 0.11, 6, 3)
 
 
 def ring_(k, m, at, d, r, ch="Hardware", wide=0.5, studs_=6):
@@ -94,9 +84,7 @@ def cyclone(k, m, w, turn, first):
     pipe(k, "Glow", [w.surf(t, 0, 0, 0.0)[0] for t in (0.04, 0.5, 0.96)], lambda u: 1.3 + 0.55 * u, 8, 3)
     for i in range(3):
         s = first + i * 120
-        band(k, m, w, 0.0, 1.0, s, turn, 82, "Secondary" if i == 1 else "Primary", 0.55)
-        # a cage bar in the gap, against the turn
-        pipe(k, "Hardware", [w.surf(t, s + 60 - turn * t * 0.3, 0, 0.66)[0] for t in (0.02, 0.35, 0.68, 0.98)], 0.26, 4, 2)
+        band(k, m, w, 0.0, 1.0, s, turn, 92, "Secondary" if i == 1 else "Primary", 0.55)
     for t in (0.0, 0.5, 1.0):
         p = w.at(t)
         ring_(k, m, p, w.way(t), 1.6 + 0.6 * t, "Detail" if t == 0.5 else "Hardware", 0.55, 6)
@@ -122,9 +110,11 @@ def gusts(k, m, spots):
             rings.append([tuple(at(f, r + th_)), tuple(at(f, r) + d * h), tuple(at(f, r - th_)), tuple(at(f, r) - d * h)])
         k.loft("Secondary" if i % 2 else "Primary", FLAT, rings)
         pipe(k, "Accent" if i % 3 else "Glow", [at(f, r) - d * (0.75 if 0.2 < f < 0.9 else 0.2) for f in (0.05, 0.35, 0.7, 0.95)], 0.13, 4, 1)
-        for n in range(5):
-            p = at(-0.15 - n * 0.09, r + (n % 2) * 0.3)
-            lathe(m, "Secondary", p - d * 0.2, p + d * 0.3, [(0, 0.05), (0.4, 0.22 - n * 0.025), (1, 0.03)], 7)
+        span = 1.5 / (r * math.radians(abs(a1 - a0)))  # a torn-off piece of band, 1.5 studs long, trails behind
+        piece = []
+        for f, h, t_ in ((-0.12 - span, 0.05, 0.04), (-0.12 - span * 0.6, 0.42, 0.22), (-0.12 - span * 0.25, 0.3, 0.18), (-0.12, 0.05, 0.04)):
+            piece.append([tuple(at(f, r + t_)), tuple(at(f, r) + d * h), tuple(at(f, r - t_)), tuple(at(f, r) - d * h)])
+        k.loft("Primary" if i % 2 else "Secondary", FLAT, piece)
 
 
 CYCLONE1 = Round([th(3.9), th(7.4), th(10.8)], [(1.7, 1.7), (2.3, 2.2), (3.1, 2.9)], CROWN)
@@ -148,12 +138,14 @@ def shin(k, m):
     pipe(k, "Glow", [SPIRE.at(t) for t in (0.1, 0.35, 0.55, 0.75, 0.96)], lambda u: 0.35 + 1.0 * math.sin(math.pi * min(1, 0.12 + 0.8 * u)), 8, 3)
     for n, (t0, t1) in enumerate(((0.19, 0.42), (0.46, 0.71), (0.75, 0.99))):
         for i in range(3):
-            band(k, m, SPIRE, t0, t1, n * 50 + i * 120, 130, 96, "Secondary" if (i + n) % 3 == 1 else "Primary", 0.45, 5)
+            band(k, m, SPIRE, t0, t1, n * 50 + i * 120, 260, 92, "Secondary" if (i + n) % 3 == 1 else "Primary", 0.45, 7)
         ring_(k, m, SPIRE.at(t0 - 0.015), SPIRE.way(t0), max(SPIRE.size(t0)) * 0.82, "Hardware", 0.45)
     ring_(k, m, SPIRE.at(0.99), SPIRE.way(0.99), 1.6, "Hardware", 0.5)
     # The point of the spire: a twisted horn of cloud with a straw collar.
-    for i in range(3):
-        band(k, m, SPIRE, 0.005, 0.17, i * 120, 100, 112, "Secondary", 0.3, 5)
+    horn = [SPIRE.at(t) for t in (0.2, 0.13, 0.065, 0.0)]
+    pipe(k, "Primary", horn, lambda u: 1.3 * (1 - u) ** 0.8 + 0.04, 8, 3)
+    wind = [SPIRE.surf(0.19 * (1 - f), 40 + 300 * f, 0.0)[0].lerp(SPIRE.at(0.19 * (1 - f)), 0.02 + f * 0.6) for f in (i / 8 for i in range(9))]
+    pipe(k, "Accent", wind, lambda u: 0.34 * (1 - u * 0.9), 4, 2)
     lathe(k, "Accent", SPIRE.at(0.17), SPIRE.at(0.195), [(0, 1.35), (1, 1.45)], 8)
     for t, s_t in ((0.3, 5.0), (0.585, 11.4), (0.87, 18.0)):
         p, _ = SPIRE.surf(t, 180, 0.0, 0.4)
@@ -184,4 +176,4 @@ def foot(k, m):
 
 
 def build():
-    return make("CataclysmArchSpiderLeg3", PAINTS, thigh, shin, foot)
+    return make("CataclysmArchSpiderLeg3", PAINTS, thigh, shin, foot, sparse=True)

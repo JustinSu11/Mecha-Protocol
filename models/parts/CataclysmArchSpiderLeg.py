@@ -21,9 +21,9 @@ PAINTS = dict(
     Gold="#e8c27a",
     Hardware="#17181c",
     Detail="#a2a6ac",
-    Glow="#ff6a12",
+    Glow="#ffd21e",
 )
-GLOW = "#ff6a12"
+GLOW = "#ffd21e"
 
 
 def meshes():
@@ -87,6 +87,8 @@ def bolt(q, at, way, r=0.3, ch="Detail"):
 
 def rivet_(q, at, way, r=0.26, ch="Detail"):
     """A round rivet with a washer, only for close up."""
+    if getattr(q, "sparse", False):
+        return
     at, way = V(at), V(way).normalized()
     q.turned(ch, at - way * 0.15, at + way * r * 1.1, [(0, r * 1.3), (0.45, r * 1.3), (0.46, r), (0.75, r * 0.9), (1, r * 0.35)], 9)
 
@@ -149,7 +151,7 @@ def ram(k, m, a, b, r=0.6, band_="Accent"):
         c = a + d * f
         lathe(m, "Detail", c - u * 0.14, c + u * 0.14, [(0, r * 1.02), (0.5, r * 1.16), (1, r * 1.02)], 20)
     side = u.orthogonal().normalized()
-    for s in (-1, 1):
+    for s in () if getattr(m, "sparse", False) else (-1, 1):
         pipe(m, "Detail", [a + u * 1.0 + side * s * r * 1.15, mid - u * 0.4 + side * s * r * 1.15], 0.12, 6, 1)
 
 
@@ -166,7 +168,7 @@ def beam(k, m, a, b, wide, high, rib="Detail"):
         k.loft(rib, f, [[(x * s, y * s, z + dz) for x, y in box(-wide, -high, wide, high, c)] for dz, s in ((-0.24, 1.16), (0.24, 1.16))])
         if i < count - 1:
             zz = z + n / count * 0.5
-            for s in (-1, 1):
+            for s in () if getattr(m, "sparse", False) else (-1, 1):
                 m.turned("Detail", f @ V((0, 0, zz)) + SIDE * s * (wide - 0.1), f @ V((0, 0, zz)) + SIDE * s * (wide + 0.3), [(0, 0.45), (0.7, 0.45), (1, 0.25)], 10)
 
 
@@ -318,11 +320,13 @@ def joint_studs(b):
             bolt(q, at + SIDE * (half + 0.4) + V((math.cos(a), 0, math.sin(a))) * r * 0.42, SIDE, 0.1, ch)
 
 
-def make(name, paints, thigh_, shin_, foot_):
+def make(name, paints, thigh_, shin_, foot_, sparse=False):
     b = Remake(name, (30, 12, 40), paints, MESHES)
     b.shine = dict(Primary=(0.35, 0.45), Secondary=(0.35, 0.55), Accent=(0.6, 0.35), Gold=(0.6, 0.35), Hardware=(0.5, 0.35), Detail=(0.85, 0.35))
     for node, build_ in (("thigh", thigh_), ("shin", shin_), ("foot", foot_)):
-        build_(b.node(f"keep{node}", soft=0), b.node(f"trim{node}", soft=0, ornament=True))
+        keep, trim = b.node(f"keep{node}", soft=0), b.node(f"trim{node}", soft=0, ornament=True)
+        trim.sparse = sparse
+        build_(keep, trim)
     joint_studs(b)
     return b
 
@@ -413,14 +417,14 @@ def crust(k, m, w, cuts, seed, t0=0.0, t1=1.0, spans=((-50, 46), (57, 94), (-94,
     """Broken plates of earth around a mass, with crooked gaps between them where the molten light shows."""
     d = random.Random(seed)
     core(k, "Secondary", w, t0 + 0.02, t1 - 0.02, 0.74, 4, 9)
-    core(k, "Glow", w, t0 + 0.08, t1 - 0.08, 0.93, 3, 10)
+    core(k, "Glow", w, t0 + 0.05, t1 - 0.05, 1.0, 4, 12)
     edges = [t0, *cuts, t1]
     count = len(edges) - 1
     # Each cut zigzags, and both plates beside it follow the same line.
     zig = [[0.0 if i in (0, count) else (0.045 if (j + i) % 2 else -0.045) * d.uniform(0.6, 1.4) for j in range(3)] for i in range(count + 1)]
     for si, (s0, s1) in enumerate(spans):
         for i in range(count):
-            gap = 0.022
+            gap = 0.03
             a0, a1 = edges[i] + (gap if i else 0), edges[i + 1] - (gap if i < count - 1 else 0)
             lift = d.uniform(0.0, 0.28)
             wob = [d.uniform(-9, 9) for _ in range(3)]
@@ -434,7 +438,15 @@ def crust(k, m, w, cuts, seed, t0=0.0, t1=1.0, spans=((-50, 46), (57, 94), (-94,
                     s = s0 + (s1 - s0) * g + (wob[r] * 0.7 if j == 0 else -wob[r] * 0.7 if j == (4 if si == 3 else 2) else 0)
                     row_.append((t, s, lift))
                 grid.append(row_)
-            skin(k, "Secondary" if si == 3 else "Primary", w, grid, 0.5, False, 0.16)
+            # A plate of dark rock, and the ocher crust inset on it: a dark edge on both sides of every seam.
+            skin(k, "Secondary", w, grid, 0.42, False, 0.16)
+            if si != 3:
+                n = len(grid[0]) - 1
+                face_ = [
+                    [(t + (0.04, 0.0, -0.04)[r], s + (7 if j == 0 else -7 if j == n else 0), lf) for j, (t, s, lf) in enumerate(row_)]
+                    for r, row_ in enumerate(grid)
+                ]
+                skin(k, "Primary", w, face_, 0.62, False, 0.16, 0.3)
             # A raised stratum on the middle of the plate, its own broken shape.
             mid, ms = (a0 + a1) / 2, (s0 + s1) / 2
             ht, hs = (a1 - a0) * 0.3, (s1 - s0) * 0.27
@@ -448,13 +460,10 @@ def crust(k, m, w, cuts, seed, t0=0.0, t1=1.0, spans=((-50, 46), (57, 94), (-94,
             crack = [w.surf(a0 + (a1 - a0) * f, ms + (s1 - s0) * o, lift + 0.56)[0] for f, o in ((0.04, 0.34), (0.3, 0.24), (0.42, 0.4), (0.74, 0.22), (0.96, 0.33))]
             if si in (1, 2):
                 pipe(m, "Secondary", crack, 0.11, 5, 1)
-            for f, g in ((0.13, 0.13), (0.87, 0.87)):
-                    p, out = w.surf(a0 + (a1 - a0) * f, s0 + (s1 - s0) * g, lift + 0.48)
+            for f, g in ((0.2, 0.2), (0.8, 0.8)):
+                    p, out = w.surf(a0 + (a1 - a0) * f, s0 + (s1 - s0) * g, lift + 0.62)
                     bolt(m, p, out, 0.24)
-            for f, g in ((0.13, 0.87), (0.87, 0.13), (0.5, 0.9), (0.13, 0.5)):
-                p, out = w.surf(a0 + (a1 - a0) * f, s0 + (s1 - s0) * g, lift + 0.48)
-                rivet_(m, p, out, 0.2)
-            for n in range(9):  # gravel baked on the crust
+            for n in range(1):  # gravel baked on the crust
                 p, out = w.surf(a0 + (a1 - a0) * d.uniform(0.08, 0.92), s0 + (s1 - s0) * d.uniform(0.06, 0.94), lift + 0.5)
                 chunk(m, "Primary" if n % 3 else "Secondary", p, d.uniform(0.14, 0.24), seed + n * 7 + i, out)
     # Iron staples that hold the crust together across the cracks.
@@ -462,7 +471,7 @@ def crust(k, m, w, cuts, seed, t0=0.0, t1=1.0, spans=((-50, 46), (57, 94), (-94,
         for s in (-4, 91, -88):
             a, oa = w.surf(c - 0.07, s, 0.4)
             b, ob = w.surf(c + 0.07, s, 0.4)
-            pipe(k, "Detail", [a, a + oa * 0.5, b + ob * 0.5, b], 0.2, 4, 1)
+            pipe(m, "Detail", [a, a + oa * 0.5, b + ob * 0.5, b], 0.2, 4, 1)
 
 
 def rock_collar(k, m, c, d, size):
@@ -476,8 +485,8 @@ def rock_collar(k, m, c, d, size):
     for i in range(10):
         a = TAU * i / 10 + 0.2
         o = u * math.cos(a) + SIDE * math.sin(a)
-        rivet_(m, c + o * 1.82 * size, o, 0.18)
-        chunk(m, "Secondary", c + o * 1.55 * size + d * 0.55, 0.24, i + 3, o)
+        if i % 5 == 0:
+            chunk(m, "Secondary", c + o * 1.55 * size + d * 0.55, 0.24, i + 3, o)
 
 
 def shards(k, m, spots, seed=5):
@@ -488,7 +497,7 @@ def shards(k, m, spots, seed=5):
         way = V((d.uniform(-1, 1), d.uniform(-1, 1), d.uniform(-0.4, 1))).normalized()
         chunk(k, "Secondary", at, size, i * 3 + 1, way)
         chunk(k, "Primary", at + way * size * 0.72, size * 0.7, i * 5 + 2, way)
-        for n in range(4):
+        for n in range(1):
             o = V((d.uniform(-1, 1), d.uniform(-1, 1), d.uniform(-1, 1))).normalized()
             chunk(m, "Accent" if n % 2 else "Secondary", at + o * size * 1.45, size * 0.2, i + n * 11, o)
 
@@ -547,4 +556,4 @@ def foot(k, m):
 
 
 def build():
-    return make("CataclysmArchSpiderLeg", PAINTS, thigh, shin, foot)
+    return make("CataclysmArchSpiderLeg", PAINTS, thigh, shin, foot, sparse=True)

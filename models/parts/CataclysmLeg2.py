@@ -7,7 +7,7 @@ y is forward, z is up. Joints: hip (0,0,25), knee (0,2.6,1), ankle (0,-2.6,-18),
 from kit.remake import *  # noqa: F403
 from kit.shell import shell
 from parts.CataclysmLeg import (ANKLE, HIP, KNEE, V, Xv, Yv, Zv, assemble, claw, core, drum, hose, panel, pin, ram, ring_at, rod,
-                                stud, turntable, veins)
+                                stud, tile, turntable, veins)
 
 GRADE = "Cataclysm"
 PAINTS = dict(
@@ -27,17 +27,15 @@ SHADES = {f"Glow.{cap}": lit(GLOW, veins(AQUA)) for cap in ("Thigh", "Shin", "Fo
 def teeth(p, pts, ways, long, r):
     """Foam: a white roll along an edge, with curled drops of spray that stand on it."""
     pts = [V(q) for q in pts]
-    pipe(p.far, "Accent", pts, r, 4, 1)
     pipe(p.trim, "Accent", pts, r * 1.08, 10, 5)
     path = curve(pts, 4)
+    # One thick rounded roll with three bumps: all of the foam that the far model has.
+    roll = [path[round(i * (len(path) - 1) / 6)] for i in range(7)]
+    pipe(p.far, "Accent", roll, lambda t: r * (0.85, 1.5, 0.95, 1.55, 0.95, 1.5, 0.85)[round(t * 6)], 5, 1)
     for i, way in enumerate(ways):
         a = path[int((i + 0.7) / (len(ways) + 0.4) * (len(path) - 1))]
         way = V(way).normalized()
-        tip = [a, a + way * long * 0.7, a + way * long - Zv * long * 0.4]
-        if i % 2 == 0:
-            pipe(p.far, "Accent", tip, lambda t, r=r: r * 1.25 * (1 - 0.9 * t), 4, 1)
-        else:
-            p.trim.horn("Accent", tip, [r * 1.1, r * 0.7, 0.06], 8)
+        p.trim.horn("Accent", [a, a + way * long * 0.7, a + way * long - Zv * long * 0.4], [r * 1.1, r * 0.7, 0.06], 8)
         spun(p.trim, "Accent", a + way * 0.2, a + way * (r + 0.35), [(0, r * 0.55), (1, r * 0.3)], 10)
 
 
@@ -100,6 +98,15 @@ def thigh(p):
             for k in (-1, 1):
                 g = place(a + (b - a) * t, k)
                 stud(p, g @ V((0, 0, 0.15)), g.to_3x3() @ V((0, 0, 1)), 0.3)
+        if i:  # a concrete inset with a slot of light on each side of the two lower rolls
+            for k in (-1, 1):
+                ends = [place(a + (b - a) * t, k).translation for t in (0.14, 0.86)]
+                face_of = place(a + (b - a) * 0.5, k).to_3x3() @ V((0, 0, 1))
+                for ch, wide_, short, lift, deep in (("Secondary", 1.05, 0.0, 0.1, 0.5), ("Glow", 0.26, 0.17, 0.55, 0.22)):
+                    low, high = ends[0].lerp(ends[1], short), ends[1].lerp(ends[0], short)
+                    ahead = V((0, 1, 0))
+                    mid = [q + ahead * 1.0 + V((k * lift, 0, 0)) for q in (low, high)]
+                    tile(p, ch, [mid[0] - ahead * wide_, mid[0] + ahead * wide_, mid[1] + ahead * wide_, mid[1] - ahead * wide_], (k, 0, 0), deep, 0.22 if wide_ > 0.5 else 0.08)
         f = place(a + (b - a) * 0.42)
         o = f @ V((0, 0, 0))
         n = (f.to_3x3() @ V((0, 0, 1))).normalized()
@@ -117,7 +124,7 @@ def thigh(p):
         teeth(p, lip, [n + up * 0.4 + Xv * x for x in (-0.5, -0.2, 0.1, 0.3, 0.55)], 1.1, 0.42)
     # The curl that rolls over at the front of the hip.
     for x, k in ((-1.9, 0.85), (0.0, 1.0), (1.9, 0.85)):
-        claw(p, "Accent", [(x, 4.8, 20.7), (x * 1.05, 6.0 * k + 0.2, 22.4), (x * 1.1, 6.6 * k, 23.7 * k + 0.3), (x * 1.1, 7.6 * k, 22.4 * k + 0.6)], [0.85, 0.75, 0.55, 0.1], 5, 1)
+        claw(p, "Accent", [(x, 4.8, 20.7), (x * 1.05, 6.0 * k + 0.2, 22.4), (x * 1.1, 6.6 * k, 23.7 * k + 0.3), (x * 1.1, 7.6 * k, 22.4 * k + 0.6)], [0.85, 0.8, 0.65, 0.34], 5, 1)
         stud(p, (x, 6.5 * k + 0.15, 22.0), (0, 1, 0.3), 0.3)
     # Waves on the flanks that roll back.
     for s in (-1, 1):
@@ -208,12 +215,16 @@ def foot(p):
         a, b, c = V(root), V(knuckle), V(tip)
         way = V((c.x - a.x, c.y - a.y, 0)).normalized()
         side = way.cross(Zv)
-        claw(p, "Hardware", [a, b, c.lerp(b, 0.3)], [r * 0.8, r * 0.8, r * 0.55], 5, 1)
+        claw(p, "Hardware", [a, b, c.lerp(b, 0.55)], [r * 0.8, r * 0.8, r * 0.45], 5, 1)
         rings = []
         for q, w, h in ((a.lerp(b, 0.1), 0.75, 0.6), (a.lerp(b, 0.75), 1.15, 1.05), (b.lerp(c, 0.35), 0.95, 0.9), (b.lerp(c, 0.65), 0.6, 0.55)):
             q = q + Zv * r * 0.25
             rings.append([tuple(q + side * r * w * u + Zv * r * h * v) for u, v in ((-1, 0), (-0.7, 0.75), (0, 1), (0.7, 0.75), (1, 0), (0, -0.2))])
-        p.loft("Primary", FLAT, rings)
+        p.far.loft("Primary", FLAT, rings)
+        # A dark collar where the white claw leaves the toe.
+        root_, tip_ = b.lerp(c, 0.55) + Zv * 0.2, c + way * 0.3 + Zv * 0.5
+        ahead = (tip_ - root_).normalized()
+        spun(p.far, "Hardware", root_ - ahead * 0.1, root_ + ahead * 0.55, [(0, r * 0.82), (0.6, r * 0.86), (1, r * 0.72)], 8)
         spun(p.far, "Secondary", b - side * r * 1.3, b + side * r * 1.3, [(0, r * 0.5), (1, r * 0.5)], 8)
         for k in (-1, 1):
             stud(p, b + side * r * 1.3 * k, side * k, r * 0.28)

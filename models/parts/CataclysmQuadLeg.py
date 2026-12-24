@@ -15,9 +15,9 @@ PAINTS = dict(
     Gold="#dfa446",  # bronze
     Hardware="#131316",
     Detail="#868c96",
-    Glow="#ff4a0c",
+    Glow="#ff520e",
 )
-GLOW = "#ff4a0c"
+GLOW = "#ff520e"
 PLAIN = 10500
 
 
@@ -43,16 +43,6 @@ SHIN = (ANKLE - KNEE).normalized()
 IN = V((SHIN.z, 0, -SHIN.x))  # the inside of the bend
 OUT = V((1, 0, 0.6)).normalized()
 BLADE = [(-8.2, 0, 18.0), (-1.1, 0, 12.9), (5.6, 0, 2.9), (12.0, 0, -10.0)]
-
-
-def fire(point):
-    q = V(point)
-    way = 0.55 + 0.55 * noise.noise(q * 0.55) + 0.35 * noise.noise(q * 1.4 + V((2.0, 7.1, 3.3)))
-    return STEPS, way
-
-
-STEPS = [(0.3, 0.02, 0.0), (0.7, 0.08, 0.0), (1.0, 0.25, 0.0), (1.0, 0.5, 0.02), (1.0, 0.85, 0.25)]
-SHADES = {f"Glow.{cap}": lit(GLOW, fire) for cap in ("Thigh", "Shin", "Foot")}
 
 
 # ------------------------------------------------------------ small pieces, shared by the three Cataclysm legs
@@ -167,7 +157,7 @@ def drum(p, at, r, half, rim="Gold", eye="Glow"):
             spun(p.trim, "Detail", c, c + Yv * s * 0.4, [(0, r * 0.11), (1, r * 0.09)], 5)
         spun(q, "Accent", e + Yv * s * 0.4, e + Yv * s * 0.75, [(0, r * 0.4), (1, r * 0.34)], 8)
         spun(q, eye, e + Yv * s * 0.65, e + Yv * s * 0.95, [(0, r * 0.22), (1, r * 0.1)], 6)
-        boltring(p.trim, e + Yv * s * 0.45, Xv, Zv * -s, r * 0.5, 8, r * 0.055, 0.2, "Detail")
+        boltring(p.trim, e + Yv * s * 0.52, Xv, Zv * -s, r * 0.5, 8, r * 0.055, 0.2, "Detail")
 
 
 def mount(p):
@@ -319,7 +309,7 @@ def point(p, main="Primary", side_ch="Secondary", edge="Gold", wide_=1.0):
 CUT = [(-1.0, -0.6), (-1.0, 0.36), (-0.5, 0.95), (0.42, 1.0), (1.0, 0.36), (1.0, -0.6), (0.0, -0.85)]
 
 
-def rock(q, ch, at, t0, t1, wide, high, out, seed, shift=0.0):
+def rock(q, ch, at, t0, t1, wide, high, out, seed, shift=0.0, jagged=1.0, lift=0.0):
     """A broken block of stone along a path: flat facets that meet in hard edges, and jagged ends."""
     d_ = random.Random(seed)
     cut = [(u if abs(u) == 1 else u * d_.uniform(0.85, 1.15), v) for u, v in CUT]
@@ -328,6 +318,8 @@ def rock(q, ch, at, t0, t1, wide, high, out, seed, shift=0.0):
     for t, w, h, jag in ((0, 0.72, 0.66, 0.8), (0.11, 1.0, 1.0, 0.25), (0.89, 1.0, 1.0, 0.25), (1, 0.74, 0.7, 0.8)):
         c, d = at(t0 + span * t)
         n = normal(d, out)
+        c = c + n * lift * t
+        jag *= jagged
         rings.append([tuple(c + Yv * (u * wide * w + shift) + n * (v * high * h) + d * d_.uniform(-jag, jag)) for u, v in cut])
     q.loft(ch, FLAT, rings)
 
@@ -351,11 +343,24 @@ def staple(p, a, b, out, ch="Gold"):
     side = out.cross(d).normalized()
     f = face((a + b) / 2 + out * 0.15, d, side, out)
     long = (b - a).length
-    tile(p.far, ch, f, rect(long, 0.85, 0.25), 0.5)
+    tile(p.far, ch, f, rect(long, 1.25, 0.35), 0.5)
     for s in (-1, 1):
-        g = f @ Matrix.Translation((s * (long / 2 - 0.45), 0, 0))
-        tile(p.far, "Hardware", g, rect(1.2, 1.5, 0.35), 0.75)
-        p.trim.bolt(g, 0, 0, 0.75, 0.34, "Detail")
+        g = f @ Matrix.Translation((s * (long / 2 - 0.45), 0, -0.17))
+        tile(p.far, "Hardware", g, rect(1.2, 1.9, 0.35), 0.92)
+        p.trim.bolt(g, 0, 0, 0.92, 0.34, "Detail")
+
+
+def clasps(p, at, blocks, out, lift):
+    """A bronze staple on each side of every seam, laid on the sides of both blocks it holds."""
+    for a_, b_ in zip(blocks, blocks[1:]):
+        (_, t1, wa, _, sa), (t0, _, wb, _, sb) = a_, b_
+        c, d = at((t1 + t0) / 2)
+        n = normal(d, out)
+        long = (at(t0)[0] - at(t1)[0]).length / 2 + 1.0
+        for s_ in (-1, 1):
+            y = s_ * (min(wa + s_ * sa, wb + s_ * sb) - 0.3)
+            o = c + Yv * y + n * lift
+            staple(p, o - d * long, o + d * long, Yv * s_)
 
 
 def flank(p, at, t0, t1, wide, high, out, shift, seed):
@@ -386,6 +391,33 @@ def flank(p, at, t0, t1, wide, high, out, shift, seed):
         for k in range(3):  # pebbles of broken stone along the lower edge
             x = long * (-0.3 + 0.2 * k)
             column(p.trim, "Primary", o + d * x - n * high * (0.45 + 0.06 * (k % 2)) - Yv * s * 0.1, Yv * s, 0.42, 0.15 + 0.2 * (k % 3), k)
+
+
+def slabs(p, at, t0, t1, wide, high, out, shift, seed):
+    """Breaks up the outer face of a block: a lava crack across it, and two stepped plates of stone beside the crack."""
+    d_ = random.Random(seed)
+    c, d = at(t0 + (t1 - t0) * 0.5)
+    n = normal(d, out)
+    c = c + n * 0.55
+    long = (at(t1)[0] - at(t0)[0]).length
+    pts = []
+    for i, (u, v) in enumerate(((-0.92, 0.55), (-0.55, 0.98), (-0.18, 1.05), (0.18, 1.05), (0.5, 0.97), (0.9, 0.58))):
+        pts.append(c + Yv * (u * wide + shift) + n * (high * v + 0.05) + d * ((0.55 if i % 2 else -0.55) + d_.uniform(-0.2, 0.2)))
+    pipe(p.far, "Glow", pts, 0.34, 3, 1)
+    for k, y, ch, top in ((-0.25, 0.3, "Secondary", "Primary"), (0.25, -0.38, "Primary", "Secondary")):
+        o = c + d * long * k + Yv * (y * wide + shift) + n * (high * 0.9)
+        f = face(o, d, n.cross(d), n)
+        w, h = long * 0.34, wide * 0.72
+        tile(p.far, ch, f, [(-w / 2, -h / 2), (w * 0.3, -h / 2), (w / 2, -h * 0.15), (w * 0.4, h / 2), (-w * 0.35, h * 0.42)], high * 0.1 + 0.5)
+        g = f @ Matrix.Translation((-w * 0.08, 0, high * 0.1 + 0.4))
+        tile(p.far, top, g, [(-w * 0.28, -h * 0.28), (w * 0.22, -h * 0.2), (w * 0.14, h * 0.28), (-w * 0.3, h * 0.16)], 0.45)
+        p.trim.bolt(g, -w * 0.08, 0, 0.45, 0.28, "Detail")
+    # A third broken plate on the half the other two leave bare.
+    o = c + d * long * 0.22 + Yv * (0.3 * wide + shift) + n * (high * 0.92)
+    f = face(o, d, n.cross(d), n)
+    w, h = long * 0.3, wide * 0.55
+    tile(p.far, "Primary", f, [(-w / 2, -h * 0.3), (w * 0.2, -h / 2), (w / 2, h * 0.2), (-w * 0.1, h / 2)], high * 0.1 + 0.55)
+    p.trim.bolt(f, 0, 0, high * 0.1 + 0.55, 0.28, "Detail")
 
 
 def teeth(p, at, t, high, out, ch="Primary", gap=1.0):
@@ -424,43 +456,41 @@ def thigh(p):
     under_thigh(p)
     at = line([HIP + WAY * 2.6 + RISE * 1.3, HIP + WAY * 8.5 + RISE * 2.3, HIP + WAY * 13.5 + RISE * 2.1, KNEE - WAY * 1.8 + RISE * 1.1])
     # The core of lava under the blocks.
-    rock(p, "Glow", at, 0.03, 0.97, 2.75, 2.4, RISE, 11)
-    blocks = ((0.0, 0.28, 3.5, 3.1, 0.6), (0.37, 0.64, 4.2, 3.7, -0.9), (0.73, 1.0, 3.5, 3.0, 0.6))
+    rock(p, "Glow", at, 0.03, 0.97, 2.3, 1.1, RISE, 11, 0.0, 0.4)
+    blocks = ((0.0, 0.23, 3.5, 2.8, 0.6), (0.39, 0.61, 4.2, 3.6, -0.9), (0.77, 1.0, 3.5, 2.8, 0.6))
     for i, (t0, t1, wide, high, shift) in enumerate(blocks):
-        rock(p, "Primary", at, t0, t1, wide, high, RISE, 20 + i, shift)
+        rock(p, "Primary", at, t0, t1, wide, high, RISE, 20 + i, shift, 0.4, 1.1)
         flank(p, at, t0, t1, wide, high, RISE, shift, 30 + i)
+        slabs(p, at, t0, t1, wide, high, RISE, shift, 40 + i)
         d_ = random.Random(50 + i)
-        for k, y, r, h in ((0.3, -1.5, 1.2, 1.0), (0.55, 0.2, 1.5, 2.1), (0.72, 1.6, 1.0, 0.9)):
+        for k, y, r, h in ((0.3, -2.0, 0.8, 0.2), (0.68, 1.9, 0.75, 0.15)):
             c, d = at(t0 + (t1 - t0) * k)
             n = normal(d, RISE)
-            column(p, "Secondary" if r > 1.0 else "Primary", c + n * high * 0.82 + Yv * (y + shift), n - WAY * 0.3, r, h * (0.8 + 0.3 * (i == 1)), d_.random(), "Glow" if k == 0.55 else None)
-    for i, t in enumerate((0.325, 0.685)):
-        c, d = at(t)
-        n = normal(d, RISE)
-        staple(p, c + n * 2.6 - d * 1.7, c + n * 2.6 + d * 1.7, n)
-        teeth(p, at, t, 2.8, RISE)
-    orbit(p, at(0.5)[0] + RISE * 0.3, WAY, 6.9, 4, 1.2, 3, 0.45)
+            column(p, "Secondary" if k < 0.5 else "Primary", c + n * high * 0.8 + Yv * (y + shift), n - WAY * 0.3, r, h, d_.random(), "Glow" if k < 0.5 else None)
+    clasps(p, at, blocks, RISE, 0.5)
+    for t in (0.315, 0.69):
+        teeth(p, at, t, 0.9, RISE)
+    orbit(p, at(0.5)[0] + RISE * 0.3, WAY, 6.9, 3, 1.2, 3, 0.45)
 
 
 def shin(p):
     under_shin(p)
     at = line(BLADE, 14)
-    rock(p, "Glow", at, 0.04, 0.96, 2.75, 2.6, OUT, 12)
-    blocks = ((0.0, 0.195, 3.2, 2.9, 0.5), (0.265, 0.465, 4.6, 4.0, -1.0), (0.535, 0.735, 4.4, 3.9, 1.0), (0.805, 1.0, 3.5, 3.1, -0.5))
+    rock(p, "Glow", at, 0.04, 0.96, 2.4, 1.3, OUT, 12, 0.0, 0.4)
+    blocks = ((0.0, 0.17, 3.2, 2.8, 0.5), (0.28, 0.45, 4.6, 3.9, -1.0), (0.555, 0.725, 4.4, 3.8, 1.0), (0.83, 1.0, 3.5, 2.9, -0.5))
     for i, (t0, t1, wide, high, shift) in enumerate(blocks):
-        rock(p, "Primary", at, t0, t1, wide, high, OUT, 60 + i, shift)
+        rock(p, "Primary", at, t0, t1, wide, high, OUT, 60 + i, shift, 0.4, 1.2)
         flank(p, at, t0, t1, wide, high, OUT, shift, 70 + i)
         # A cluster of columns on the outer face of the block.
+        slabs(p, at, t0, t1, wide, high, OUT, shift, 90 + i)
         d_ = random.Random(80 + i)
-        for k, y, r, h in ((0.27, -1.5, 1.3, 0.9), (0.5, 0.2, 1.6, 1.8), (0.7, 1.5, 1.15, 1.0)):
+        for k, y, r, h in ((0.3, -2.2, 0.85, 0.4), (0.7, 2.1, 0.8, 0.3)):
             c, d = at(t0 + (t1 - t0) * k)
             n = normal(d)
-            column(p, "Secondary" if r > 1.0 else "Primary", c + n * high * 0.8 + Yv * (y * wide / 3.8 + shift), n - d * 0.45, r, h, d_.random(), "Glow" if y == 0.2 else None)
-    for i, t in enumerate((0.232, 0.502, 0.772)):
-        c, d = at(t)
-        n = normal(d)
-        staple(p, c + n * 2.9 - d * 1.8, c + n * 2.9 + d * 1.8, n)
-        teeth(p, at, t, 3.0, OUT)
+            column(p, "Secondary" if k < 0.5 else "Primary", c + n * high * 0.78 + Yv * (y * wide / 3.8 + shift), n - d * 0.45, r, h, d_.random(), "Glow" if k < 0.5 else None)
+    clasps(p, at, blocks, OUT, 0.5)
+    for t in (0.225, 0.5, 0.775):
+        teeth(p, at, t, 1.1, OUT)
     # The crown over the knee: columns that broke upward.
     top, d = at(0.03)
     for way, r, long, y, ch in ((V((-0.62, 0, 0.8)), 1.25, 3.3, 0.0, "Primary"), (V((-0.9, 0.12, 0.45)), 0.95, 2.6, 1.7, "Secondary"),
@@ -474,7 +504,7 @@ def shin(p):
             rod(p.far, a + Yv * s * 1.0, c + Yv * s * 1.6, 0.55, "Hardware")
     cuff(p)
     c, d = at(0.52)
-    orbit(p, c + normal(d) * 0.3, d, 7.0, 7, 1.35, 5, 0.2)
+    orbit(p, c + normal(d) * 0.3, d, 7.0, 4, 1.35, 5, 0.2)
 
 
 def foot(p):

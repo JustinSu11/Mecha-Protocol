@@ -28,7 +28,7 @@ MESHES = {
     "Glow": [("*", ("Glow",))],
 }
 GLOW = "#ffd23a"
-PLAIN = 9000
+PLAIN = 10200
 
 HALF = 0.85  # half of the air between the rails
 START, PITCH, TURNS = -21.6, 6.0, 2.75  # the screw: where it starts, how far one turn goes, how many turns
@@ -64,7 +64,7 @@ def screw(low, body, small):
             helix(body, "Glow", a1 - 0.04, a1 + 0.18, 2.6, 4.2, 1.0, 0.8, steps=2)
         for s in (1, -1):
             helix(body, "Hardware", a0 + 0.3, a1 - 0.3, 3.05, 3.95, 0.34, 0.34, s * 0.9, 4)
-            helix(small, "Accent", a0 + 0.5, a1 - 0.5, 3.35, 3.65, 0.2, 0.2, s * 1.11, 4)
+            helix(low, "Accent", a0 + 0.5, a1 - 0.5, 3.3, 3.7, 0.24, 0.24, s * 1.12, 3)
             for a in (a0 + 0.14, (a0 + a1) / 2, a1 - 0.14):
                 e, t = across(a)
                 c = point(a, 4.1, s * 0.77)
@@ -90,7 +90,7 @@ def stack(low, body, small):
         rod(body, "Detail", e * 2.6 + yv(-21.6), e * 2.6 + yv(-5.4), 0.24, 6)
         coil(small, "Hardware", e * 2.6 + yv(-21.2), e * 2.6 + yv(-18.8), 0.34, 5, 0.1, 6, 10)
         for y in (-18.2, -15.4, -12.6, -9.8, -7.0):
-            spun(small, "Accent", e * 2.6 + yv(y - 0.3), e * 2.6 + yv(y + 0.3), [(0, 0.34), (0.3, 0.46), (0.7, 0.46), (1, 0.34)], 8)
+            spun(low, "Accent", e * 2.6 + yv(y - 0.3), e * 2.6 + yv(y + 0.3), [(0, 0.34), (0.3, 0.46), (0.7, 0.46), (1, 0.34)], 6)
 
 
 def tail(low, body, small):
@@ -115,21 +115,21 @@ def drive(low, ring_, body, small):
         body.slab("Accent", face(e * 3.1 + yv(-5.3), t, Y, e), box(-0.34, -0.4, 0.34, 0.4, 0.08), 0.5, 0.1)
     block(low, "Secondary", -2.45, 2.45, -4.6, 3.0, -2.4, 2.4, 0.5)
     for s in (1, -1):
-        side = [(-4.0, -1.9), (-2.8, -2.9), (2.0, -2.9), (3.6, -1.5), (3.6, 1.5), (2.0, 2.9), (-2.8, 2.9), (-4.0, 1.9)]
+        side = [(-3.1, -1.9), (-2.3, -2.9), (1.2, -2.9), (2.1, -1.7), (2.1, 1.7), (1.2, 2.9), (-2.3, 2.9), (-3.1, 1.9)]
         plate(low, "Primary", *sorted((s * 2.3, s * 3.05)), side, 0.22)
         for y, z in side:
             small.bolt(on_side(s * 3.05, y * 0.82, z * 0.8, s), 0, 0, 0, 0.22)
         bearing(ring_, small, s)
     for s in (1, -1):
         flip = s < 0
-        cover = [(-4.2, s * 2.2), (2.6, s * 2.2), (1.9, s * 4.25), (0.0, s * 4.25), (-0.4, s * 3.8), (-1.0, s * 4.25), (-3.4, s * 4.25)]
-        plate(low, "Primary", -1.9, 1.9, cover, 0.26, flip)
-        body.vent(face((0, 0.9, s * 4.3), X, (0, s, 0), (0, 0, s)), 2.4, 1.5, 4, "Hardware")
-        body.vent(face((0, -2.2, s * 4.3), X, (0, s, 0), (0, 0, s)), 2.4, 1.5, 4, "Hardware")
+        # Behind the rails only a short lid is left, with a lamp slot.
+        cover = [(-4.3, s * 2.2), (-1.5, s * 2.2), (-1.9, s * 3.9), (-3.6, s * 4.25), (-4.3, s * 3.7)]
+        plate(low, "Primary", -1.9, 1.9, cover, 0.22, flip)
+        block(low, "Hardware", -1.1, 1.1, -3.5, -2.4, *sorted((s * 3.6, s * 4.42)), 0.08)
+        block(low, "Glow", -0.75, 0.75, -3.15, -2.75, *sorted((s * 4.3, s * 4.58)), 0.03)
         for x in (-1, 1):
-            plate(body, "Accent", *sorted((x * 1.8, x * 2.2)), [(-3.6, s * 2.7), (1.6, s * 2.7), (1.2, s * 3.7), (-3.2, s * 3.7)], 0.12, flip)
-            for y in (-2.9, -1.3, 0.4):
-                small.bolt(on_side(x * 2.2, y, s * 3.2, x), 0, 0, 0, 0.22)
+            for y in (-3.5, -2.3):
+                small.bolt(on_side(x * 1.9, y, s * 3.0, x), 0, 0, 0, 0.22)
     spun(low, "Glow", yv(2.9), yv(5.2), [(0, 0.75), (0.5, 0.62), (1, 0.1)], 10)
     spun(low, "Hardware", yv(2.5), yv(3.6), [(0, 1.5), (0.7, 1.35), (1, 0.95)], 12)
 
@@ -142,14 +142,14 @@ def outer(y):
 def tine(low, body, small, s):
     """One flat rail: a dark bed, gold armor in broken slabs with fire between them, a steel conductor and green edges."""
     flip = s < 0
-    bed = [(1.0, s * 1.15), (21.5, s * 1.15), (21.5, s * 1.75), (16.6, s * 2.0), (16.6, s * 2.4), (9.6, s * 2.5), (9.6, s * 2.85), (1.0, s * 2.95)]
+    bed = [(-1.2, s * 1.15), (21.5, s * 1.15), (21.5, s * 1.75), (16.6, s * 2.0), (16.6, s * 2.4), (9.6, s * 2.5), (9.6, s * 2.85), (-1.2, s * 2.95)]
     plate(low, "Hardware", -1.65, 1.65, bed, 0.16, flip)
     block(low, "Detail", -1.0, 1.0, 3.6, 21.6, *sorted((s * HALF, s * 1.3)), 0.1)
     y = 4.2
     while y < 21.0:
-        block(small, "Copper", -1.3, 1.3, y, y + 0.45, *sorted((s * (HALF + 0.1), s * 1.45)), 0.06)
+        block(low, "Copper", -1.3, 1.3, y, y + 0.45, *sorted((s * (HALF + 0.1), s * 1.45)), 0)
         y += 1.25
-    for i, (y0, y1) in enumerate(((3.4, 9.6), (10.5, 16.6), (17.5, 23.9))):
+    for i, (y0, y1) in enumerate(((-1.1, 9.6), (10.5, 16.6), (17.5, 23.9))):
         z = outer(y0 + 0.5)
         w = 2.15 - i * 0.22
         if i < 2:
@@ -161,9 +161,11 @@ def tine(low, body, small, s):
         # A raised spine with cooling slots.
         ridge = [(y0 + 0.9, s * (z - 0.12)), (ym + 1.9, s * (z - 0.12)), (ym + 1.2, s * (z + 0.5)), (y0 + 1.5, s * (z + 0.5))]
         plate(body, "Secondary", -w * 0.55, w * 0.55, ridge, 0.14, flip)
-        for k in range(4):
-            y = y0 + 1.75 + k * 0.7
-            block(small, "Hardware", -w * 0.4, w * 0.4, y, y + 0.35, *sorted((s * (z + 0.4), s * (z + 0.68))), 0.05)
+        # Three black slots, on the far model too. The long first slab has two sets.
+        for start in ((y0 + 1.75, y0 + 5.3) if i == 0 else (y0 + 1.75,)):
+            for k in range(3):
+                y = start + k * 0.85
+                block(low, "Hardware", -w * 0.42, w * 0.42, y, y + 0.42, *sorted((s * (z + 0.4), s * (z + 0.68))), 0)
         for x in (-1, 1):
             # Green edge bars and a bolted cheek with a slit of light.
             plate(body, "Accent", *sorted((x * (w - 0.2), x * (w + 0.22))), [(y0 + 0.6, s * (z - 0.82)), (ym + 1.6, s * (z - 0.82)), (ym + 2.0, s * (z - 0.25)), (y0 + 0.6, s * (z - 0.25))], 0.08, flip)
@@ -185,7 +187,9 @@ def clamp(low, small, y):
             block(low, "Accent", *sorted((x * 1.5, x * 2.85)), y - 0.75, y + 0.75, *sorted((s * 1.2, s * (z - 0.45))), 0.2)
             small.bolt(on_side(x * 2.85, y, s * (1.2 + z - 0.45) / 2, x), 0, 0, 0, 0.26)
         for s in (1, -1):
-            coil(small, "Detail", (x * 2.3, y, s * 0.55), (x * 2.3, y, s * 1.35), 0.52, 3, 0.11, 6, 10)
+            rod(low, "Detail", (x * 2.3, y, s * 0.4), (x * 2.3, y, s * 1.4), 0.3, 6)
+            for h in (0.62, 0.93):
+                spun(low, "Detail", (x * 2.3, y, s * (h - 0.1)), (x * 2.3, y, s * (h + 0.1)), [(0, 0.5), (0.5, 0.63), (1, 0.5)], 8)
         spun(low, "Hardware", (x * 2.45, y, 0), (x * 3.05, y, 0), [(0, 0.82), (0.7, 0.8), (1, 0.62)], 10)
         spun(low, "Detail", (x * 3.0, y, 0), (x * 3.3, y, 0), [(0, 0.38), (0.7, 0.38), (1, 0.24)], 6)
 

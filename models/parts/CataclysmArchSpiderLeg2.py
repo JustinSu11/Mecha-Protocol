@@ -28,6 +28,31 @@ GLOW = "#ff4f9e"
 V = Vector
 
 
+def flame(k, ch, w, grid, thick):
+    """A thick tongue on a mass whose last row is one point, so that it never ends in a cut."""
+    bm = k.mesh[ch]
+    top, bot = [], []
+    for row_ in grid[:-1]:
+        pts = [w.surf(t, s, lift) for t, s, lift in row_]
+        top.append([bm.verts.new(p + out * thick) for p, out in pts])
+        bot.append([bm.verts.new(p) for p, out in pts])
+    t, s, lift = grid[-1][1]
+    p, out = w.surf(t, s, lift)
+    tip = bm.verts.new(p + out * thick * 0.5)
+    for i in range(len(top) - 1):
+        for j in range(2):
+            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
+            bm.faces.new((bot[i][j], bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j]))
+        bm.faces.new((bot[i][0], bot[i + 1][0], top[i + 1][0], top[i][0]))
+        bm.faces.new((bot[i + 1][2], bot[i][2], top[i][2], top[i + 1][2]))
+    for j in range(2):
+        bm.faces.new((bot[0][j + 1], bot[0][j], top[0][j], top[0][j + 1]))
+        bm.faces.new((top[-1][j], tip, top[-1][j + 1]))
+        bm.faces.new((bot[-1][j + 1], tip, bot[-1][j]))
+    bm.faces.new((bot[-1][0], tip, top[-1][0]))
+    bm.faces.new((top[-1][2], tip, bot[-1][2]))
+
+
 def tongue(k, m, w, t0, t1, s, half, ch="Primary", lift=0.25, rise=1.2, sway=1, ridge=True):
     """A flame-shaped scale: broad at its root, waving, and curling off the leg to a point. It runs from t0 to t1."""
     steps = ((0.0, 0.62, 0, 0.0), (0.3, 1.0, 9, 0.12), (0.66, 0.6, -7, 0.4), (1.0, 0.03, 13, 1.0))
@@ -36,18 +61,15 @@ def tongue(k, m, w, t0, t1, s, half, ch="Primary", lift=0.25, rise=1.2, sway=1, 
         t = t0 + (t1 - t0) * f
         c = s + off * sway
         grid.append([(t, c - half * wide, lift + rise * up), (t + (t1 - t0) * 0.07 * (f < 1), c, lift + rise * up + 0.16 * wide), (t, c + half * wide, lift + rise * up)])
-    skin(k, ch, w, grid, 0.45, rise > 1.0, 0.0, 0.0)
+    flame(k, ch, w, grid, 0.45)
     if ridge:  # a raised vein down the middle, close up
         pts = [w.surf(min(max(g[1][0], 0), 1), g[1][1], g[1][2] + 0.5)[0] for g in grid]
-        pipe(k, "Secondary" if ch == "Primary" else "Primary", pts, lambda u: 0.34 * (1 - u * 0.8), 4, 1)
+        pipe(k, "Secondary" if ch == "Primary" else "Primary", pts[:-1], lambda u: 0.34 * (1 - u * 0.9), 4, 1)
         for f in (1, 2):
             for j in (0 if f == 1 else 2,):
                 t, a, lf = grid[f][j]
                 p, out = w.surf(t, a + (8 if j == 0 else -8), lf + 0.45)
                 rivet_(m, p, out, 0.2)
-        for side in (0, 2):  # scorched seams along both edges
-            pts = [w.surf(min(max(g[side][0], 0), 1), g[side][1] * 0.9 + g[1][1] * 0.1, g[side][2] + 0.45)[0] for g in grid]
-            pipe(m, "Hardware", pts, 0.09, 4, 2)
         for f in (0.3, 0.55):  # sparks of hot metal on each half
             for q in (-0.45, 0.45):
                 p, out = w.surf(t0 + (t1 - t0) * f, s + half * q * (1.1 - f), lift + rise * f * 0.45 + 0.55)
@@ -65,8 +87,8 @@ def fire(k, m, w, up=1, reach=0.0):
 
     for i, s in enumerate((0, 72, 144, -144, -72)):
         dark = i % 2 == 1
-        tongue(k, m, w, at(0.0), at(0.66), s, 37, "Secondary" if dark else "Primary", 0.3, 0.9, 1 if i % 2 else -1)
-        tongue(k, m, w, at(0.45), at(1.04 + reach), s + 32, 30, "Primary" if i % 3 else "Secondary", 0.55, 1.3, -1 if i % 2 else 1)
+        tongue(k, m, w, at(0.12), at(0.66), s, 37, "Secondary" if dark else "Primary", 0.3, 0.9, 1 if i % 2 else -1)
+        tongue(k, m, w, at(0.45), at(1.0 - 0.025 * i + reach), s + 32, 30, "Primary" if i % 3 else "Secondary", 0.55, 1.3, -1 if i % 2 else 1)
         # a small ember tongue between the two
         if i in (1, 4):
             tongue(k, m, w, at(0.34), at(0.68), s + 36, 11, "Accent", 0.5, 0.7, 1 if i % 2 else -1, False)
@@ -74,13 +96,14 @@ def fire(k, m, w, up=1, reach=0.0):
     for f in (0.13,):
         t = at(f)
         d = w.way(t) * up
-        skin(k, "Secondary", w, [[(t - 0.04, s, 0.85) for s in range(-180, 181, 45)], [(t + 0.04, s, 0.85) for s in range(-180, 181, 45)]], 0.4, False, 0.0, 0.3)
+        ends = [[(t + o, s, 0.95) for s in range(-180, 181, 30)] for o in (-0.045, 0.045)]
+        skin(k, "Secondary", w, ends, 0.5, False, 0.0, 0.3)
         for s in range(-135, 180, 90):
-            p, out = w.surf(t, s, 1.22)
+            p, out = w.surf(t, s, 1.45)
             bolt(k, p, out, 0.26)
         for s in range(-180, 180, 30):
             for o in (-0.028, 0.028):
-                p, out = w.surf(t + o, s, 1.22)
+                p, out = w.surf(t + o, s, 1.45)
                 rivet_(m, p, out, 0.13)
 
 
@@ -145,7 +168,7 @@ def blade(k, m, pts, halves, y, thick, ch):
         h = halves[j] + (halves[j + 1] - halves[j]) * (f - j)
         d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
         n = V((-d.z, 0, d.x))
-        rings.append([tuple(c + n * h * u + SIDE * thick * v) for u, v in ((-1, 0), (-0.45, 1), (0.45, 1), (1, 0), (0.45, -1), (-0.45, -1))])
+        rings.append([tuple(c + n * h * u + SIDE * thick * min(1, h / 0.8) * v) for u, v in ((-1, 0), (-0.45, 1), (0.45, 1), (1, 0), (0.45, -1), (-0.45, -1))])
     k.loft(ch, FLAT, rings)
     for s in (-1, 1):
         pipe(m, "Accent", [c + SIDE * s * (thick + 0.02) for c in path[1:-2]], 0.14, 5, 2)

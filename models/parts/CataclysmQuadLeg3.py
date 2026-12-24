@@ -24,16 +24,6 @@ GLOW = "#b4f2ff"
 PLAIN = 10500
 
 
-def fire(point_):
-    q = V(point_)
-    way = 0.55 + 0.6 * noise.noise(q * 0.5) + 0.35 * noise.noise(q * 1.3 + V((2.0, 7.1, 3.3)))
-    return STEPS, way
-
-
-STEPS = [(0.15, 0.45, 0.62), (0.35, 0.68, 0.82), (0.6, 0.88, 0.96), (0.82, 0.97, 1.0), (1.0, 1.0, 1.0)]
-SHADES = {f"Glow.{cap}": lit(GLOW, fire) for cap in ("Thigh", "Shin", "Foot")}
-
-
 def spot(at, t, angle, r, out):
     """A point around a path, the way ahead and the way out there. The angle is 0 toward +y and a quarter turn toward `out`."""
     c, d = at(t)
@@ -79,7 +69,7 @@ def band(p, at, t0, t1, a0, a1, r0, r1, wide, out, ch="Primary", steps=10, seed=
             p.trim.bolt(f, x, 0, 0.72, 0.28, "Gold")
     for q, turn in ((0.0, -1), (1.0, 1)):
         c, d, way = place(q)
-        drumlet(p.far, "Gold", c - d * wide * 0.42, c + d * wide * 0.42, 0.62, 6)
+        drumlet(p.far, "Gold", c - d * wide * 0.42, c + d * wide * 0.42, 0.62, 4)
         p.trim.bolt(face(c + way * 0.6, d, way.cross(d), way), 0, 0, 0, 0.3, "Detail")
     for i in range(7):  # rows of rivets and fine ribs, close up only
         c, d, way = place(0.08 + 0.14 * i)
@@ -125,11 +115,12 @@ def shaft(p, at, t0, t1, r0, r1, out, collars):
     for k in range(4):
         pts = [spot(at, t0 + (t1 - t0) * (0.03 + 0.94 * i / 4), TAU * (k + 0.5) / 4, (r0 + (r1 - r0) * i / 4) * 1.1, out)[0] for i in range(5)]
         pipe(p.far, "Hardware", pts, 0.38, 4, 1)
-    for t in collars:
+    for i, t in enumerate(collars):
         c, d = at(t)
         r = r0 + (r1 - r0) * (t - t0) / (t1 - t0)
-        spun(p.far, "Accent", c - d * 0.6, c + d * 0.6, [(0, r * 1.22), (1, r * 1.22)], 8)
-        spun(p.far, "Gold", c - d * 0.2, c + d * 0.2, [(0, r * 1.38), (1, r * 1.38)], 8)
+        if i % 2 == 0:
+            spun(p.far, "Accent", c - d * 0.6, c + d * 0.6, [(0, r * 1.22), (1, r * 1.22)], 8)
+        spun(p.far, "Gold", c - d * 0.3, c + d * 0.3, [(0, r * 1.36), (1, r * 1.36)], 8)
 
 
 def shards(p, centre, axis, radius, count, seed, start=0.0, size=1.0):
@@ -152,50 +143,92 @@ def shards(p, centre, axis, radius, count, seed, start=0.0, size=1.0):
         p.far.loft("Secondary", FLAT, lips)
 
 
+def end_cap(p, at, t, r):
+    """The upper end of the shaft: a ribbed flange, a brass ring, vanes and a hub."""
+    c, d = at(t)
+    u = Yv
+    w = d.cross(u).normalized()
+    spun(p.far, "Accent", c - d * 0.9, c + d * 0.5, [(0, r * 0.75), (0.3, r), (1, r)], 8)
+    spun(p.far, "Gold", c - d * 1.15, c - d * 0.7, [(0, r * 0.72), (1, r * 0.82)], 8)
+    spun(p.far, "Hardware", c - d * 1.7, c - d * 1.05, [(0, r * 0.3), (0.5, r * 0.46), (1, r * 0.46)], 8)
+    spun(p.far, "Glow", c - d * 1.95, c - d * 1.6, [(0, r * 0.14), (1, r * 0.22)], 6)
+    for i in range(6):
+        way = u * math.cos(TAU * i / 6) + w * math.sin(TAU * i / 6)
+        f = face(c - d * 0.9 + way * r * 0.66, way, d.cross(way), -d)
+        p.far.loft("Secondary" if i % 2 else "Primary", f, [[(x, y, z) for x, y in box(-r * 0.2, -0.36, r * 0.42, 0.36, 0.15)] for z in (0.0, 0.55)])
+        p.trim.bolt(f, r * 0.14, 0, 0.55, 0.24, "Gold")
+
+
+def flag(p, at):
+    """The last band of the storm: a flat tail that leaves the shaft below the knee and leans up over it."""
+    root, _, way = spot(at, 0.33, 0.5, 2.4, OUT)
+    pts = [root, V((0.4, 3.6, 13.8)), V((-0.2, 2.2, 17.0)), V((1.3, 0.9, 19.4)), V((4.2, 0.5, 20.6))]
+    path = curve(pts, 6)
+    last = len(path) - 1
+
+    def place(q):
+        x = min(max(q, 0), 1) * last
+        i = min(int(x), last - 1)
+        c = path[i].lerp(path[i + 1], x - i)
+        ahead = (path[min(i + 1, last)] - path[max(i - 1, 0)]).normalized()
+        wide = Yv.cross(ahead).normalized()
+        return c, ahead, wide, ahead.cross(wide).normalized()
+
+    def width(q):
+        return 2.3 - 0.9 * q * q
+
+    def strip(chan, lo, hi, z0, z1, q0=0.0, q1=1.0, n_=8):
+        rings = []
+        for i in range(n_ + 1):
+            q = q0 + (q1 - q0) * i / n_
+            c, ahead, wide, flat = place(q)
+            w = width(q)
+            rings.append([tuple(c + wide * w * a + flat * b) for a, b in ((lo, z0), (lo, z1), (hi, z1), (hi, z0))])
+        p.far.loft(chan, FLAT, rings)
+
+    strip("Primary", -1.0, 1.0, -0.42, 0.42)
+    strip("Secondary", -1.22, -0.78, -0.62, 0.62, 0.02, 0.97, 7)
+    strip("Secondary", 0.78, 1.22, -0.62, 0.62, 0.02, 0.97, 7)
+    strip("Glow", -0.13, 0.13, -0.72, 0.72, 0.08, 0.9, 6)
+    for i, q in enumerate((0.22, 0.45, 0.68)):
+        c, ahead, wide, flat = place(q)
+        for s_ in (-1, 1):
+            f = face(c + flat * s_ * 0.3, ahead, flat.cross(ahead) * s_, flat * s_)
+            p.far.loft("Accent" if i != 1 else "Secondary", f, [[(x, y, z) for x, y in box(-0.75, -width(q) * 0.72, 0.75, width(q) * 0.72, 0.3)] for z in (0.0, 0.7)])
+            for y in (-0.6, 0.6):
+                p.trim.bolt(f, 0, y * width(q), 0.7, 0.28, "Gold")
+    c, ahead, wide, flat = place(1.0)
+    drumlet(p.far, "Gold", c - wide * 1.45, c + wide * 1.45, 0.66, 6)
+    rod(p.far, at(0.33)[0] + way * 1.6, root, 0.6, "Hardware", "Gold", 9.0)
+
+
 def thigh(p):
     mount(p)
     under_thigh(p)
     at = line([HIP + WAY * 2.6 + RISE * 1.3, HIP + WAY * 8.5 + RISE * 2.4, HIP + WAY * 13.5 + RISE * 2.2, KNEE - WAY * 1.8 + RISE * 1.1])
     shaft(p, at, 0.02, 0.98, 2.3, 2.1, RISE, (0.04, 0.5, 0.96))
-    rotor(p, at, 0.2, 2.9, RISE, 8, 0.2)
+    rotor(p, at, 0.2, 2.9, RISE, 6, 0.2)
     band(p, at, 0.16, 0.52, -0.9, 3.9, 4.3, 5.6, 3.3, RISE, seed=2)
     band(p, at, 0.5, 0.92, 2.4, 7.3, 5.6, 4.5, 3.6, RISE, seed=3)
-    shards(p, at(0.5)[0] + RISE * 0.3, WAY, 7.2, 2, 3, 0.45, 1.1)
+    shards(p, at(0.5)[0] + RISE * 0.3, WAY, 7.2, 1, 3, 0.45, 1.1)
 
 
 def shin(p):
     under_shin(p)
     at = line(BLADE, 14)
-    shaft(p, at, 0.03, 0.98, 2.84, 2.45, OUT, (0.2, 0.5, 0.82, 0.95))
-    rotor(p, at, 0.34, 3.5, OUT, 9, 0.1)
-    rotor(p, at, 0.66, 3.3, OUT, 9, 0.45)
-    band(p, at, 0.1, 0.33, -0.45, 4.4, 4.25, 6.2, 3.6, OUT, steps=11)
-    band(p, at, 0.36, 0.66, 2.3, 7.4, 6.4, 6.0, 4.2, OUT, steps=11)
-    band(p, at, 0.68, 0.9, -0.5, 4.6, 5.8, 4.0, 3.4, OUT, steps=11)
-    top, d = at(0.035)
-    spun(p.far, "Gold", top - d * 0.7, top + d * 0.3, [(0, 1.0), (1, 1.6)], 8)
-    spun(p.far, "Hardware", top - d * 1.1, top - d * 0.6, [(0, 0.55), (1, 0.7)], 6)
-    # The hook over the knee: a last band that whips up and back toward the mech.
-    top, d = at(0.04)
-    n = normal(d)
-    pts = [top + n * 2.4, top + V((-0.4, 0, 2.2)), top + V((-2.0, 0, 2.8)), top + V((-3.6, 0, 1.8))]
-    path = curve(pts, 6)
-    for chan, y0, y1, lift in (("Primary", -1.7, 1.7, 0.0), ("Secondary", -2.0, -1.2, 0.3), ("Secondary", 1.2, 2.0, 0.3), ("Glow", -0.3, 0.3, 0.55)):
-        rings = []
-        for i in range(0, len(path), 3):
-            q = i / (len(path) - 1)
-            ahead = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-            up = Yv.cross(ahead).normalized()
-            k = 1.0 - 0.75 * q
-            rings.append([tuple(path[i] + ahead * lift * 0.6 + Yv * y * k + up * (h * max(k, 0.5) + lift)) for y, h in ((y0, -0.4), (y0, 0.4), (y1, 0.4), (y1, -0.4))])
-        p.far.loft(chan, FLAT, rings)
-    for i in (5, 11):
-        drumlet(p.far, "Gold", path[i] - Yv * 2.1, path[i] + Yv * 2.1, 0.55, 6)
+    shaft(p, at, 0.09, 0.98, 2.5, 2.2, OUT, (0.15, 0.23, 0.31, 0.51, 0.62, 0.7, 0.85, 0.95))
+    end_cap(p, at, 0.09, 2.45)
+    rotor(p, at, 0.51, 3.0, OUT, 6, 0.1)
+    rotor(p, at, 0.775, 2.9, OUT, 6, 0.45)
+    band(p, at, 0.3, 0.45, -0.9, 3.9, 5.2, 6.4, 2.3, OUT, steps=9)
+    band(p, at, 0.57, 0.72, 2.2, 7.1, 6.5, 6.1, 2.5, OUT, steps=9)
+    band(p, at, 0.82, 0.93, -0.5, 4.5, 5.4, 4.0, 2.0, OUT, steps=9)
+    flag(p, at)
     for t in (0.44, 0.76):
         c, d = at(t)
         a = KNEE + SHIN * (c - KNEE).dot(SHIN)
         for s in (-1, 1):
-            rod(p.far, a + Yv * s * 1.0, c + Yv * s * 1.4, 0.55, "Hardware")
+            rod(p.far, a + Yv * s * 1.0, c + Yv * s * 1.4, 0.55, "Hardware", "Gold", 9.0)
     cuff(p)
     c, d = at(0.5)
     shards(p, c + normal(d) * 0.3, d, 7.7, 3, 5, 0.3, 1.25)
@@ -211,7 +244,7 @@ def foot(p):
             way = (out * math.sin(a) + d * math.cos(a)).normalized()
             q = ANKLE + way * 1.6 + Yv * s * 2.5
             pts = [q, q + way * 1.2 + Yv * s * 0.6 - d * 0.5, q + way * 1.6 - d * 1.8, q + way * 1.0 - d * 3.0]
-            pipe(p.far, "Secondary", [pts[0], pts[1], pts[2], pts[3]], lambda t: 0.75 - 0.65 * t, 4, 2)
+            pipe(p.far, "Secondary", pts, lambda t: 0.75 - 0.65 * t, 4, 1)
 
 
 def build():
