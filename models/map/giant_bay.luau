@@ -86,6 +86,8 @@ return function(yard, slot, options)
 		if side == "Top" or name == "Lintel" then
 			part:AddTag("Overhead")
 		end
+		-- The sun of the hangar (src/client/HangarLight.luau) shines on mechs and docks through the roof and the walls.
+		part.CastShadow = name == "Pier" or name == "PierFoot"
 		return part
 	end
 	-- A block from one corner to the other, in the bay's axes or in those of `frame`.

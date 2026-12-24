@@ -41,6 +41,8 @@ local function closeRing(yard, ring)
 				part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 				part.Size, part.CFrame = size, axes * frame
 				part.Color, part.Material = color, Enum.Material.Metal
+				-- Like the walls of the bays.
+				part.CastShadow = false
 				part:SetAttribute("BayPiece", name)
 				part:SetAttribute("Side", side)
 				part:SetAttribute("Room", "Arena")
