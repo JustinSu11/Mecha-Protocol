@@ -53,11 +53,16 @@ local function isHidden(mech: Instance): boolean
 	return mech:GetAttribute("Cloaked") == true and mech.Name ~= tostring(Players.LocalPlayer.UserId)
 end
 
+-- Whether its thrusters push it along or lift it.
+local function fires(mech: Instance): boolean
+	return mech:GetAttribute("Thrusting") == true or mech:GetAttribute("Lifting") == true
+end
+
 local function move(mech: Model, root: BasePart, before: Before)
 	local has, at, velocity = before.has, root.Position, root.AssemblyLinearVelocity
 	-- On a lift, the mech is carried.
 	local isCarried = root.Anchored
-	local thrusts = mech:GetAttribute("Thrusting") == true and has.thrusters and not isCarried
+	local thrusts = fires(mech) and has.thrusters and not isCarried
 	if thrusts then
 		if not before.thrusts then
 			GameSounds.play("ThrustStart", at)
@@ -121,7 +126,7 @@ local function hear(mech: Model, root: BasePart)
 	before.at = root.Position
 	if isHidden(mech) then
 		-- It isn't heard landing or lighting its thrusters at the moment its cloak ends.
-		before.thrusts, before.stands, before.fall = mech:GetAttribute("Thrusting") == true, true, 0
+		before.thrusts, before.stands, before.fall = fires(mech), true, 0
 		return
 	end
 	move(mech, root, before)

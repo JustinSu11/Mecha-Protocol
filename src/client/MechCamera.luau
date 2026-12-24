@@ -24,8 +24,9 @@ local DEATH_WAIT = 0.1
 -- The new clone stands at a spawn point until the server has loaded its rig, for 5 seconds at most. How long to wait
 -- for that, in seconds.
 local HOME_WAIT = 6
--- How much room the camera keeps to a wall.
-local WALL_GAP = 4
+-- How much room the camera keeps to a wall. A sphere cast misses what the sphere touches where it starts, so it stops
+-- SPARE before the wall, or the next one from there would go right through it.
+local WALL_GAP, SPARE = 4, 0.5
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
 local LONGEST_CAST = 1000
 -- How many seconds ahead it looks for walls.
@@ -76,7 +77,7 @@ local function clearLength(from: Vector3, line: Vector3, params: RaycastParams):
 		line = line.Unit * LONGEST_CAST
 	end
 	local hit = workspace:Spherecast(from, WALL_GAP, line, params)
-	return if hit then hit.Distance else line.Magnitude
+	return if hit then math.max(hit.Distance - SPARE, 0) else line.Magnitude
 end
 
 -- How high the mech reaches above its root, and how tall it is.

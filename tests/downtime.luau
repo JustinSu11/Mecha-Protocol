@@ -190,6 +190,7 @@ local function newPlayer(): any
 		GetAttribute = function(_, name)
 			return values[name]
 		end,
+		RequestStreamAroundAsync = function() end,
 	}
 	players[character] = player
 	return player
@@ -225,9 +226,23 @@ local Spectators = load("Spectators", {
 		end,
 	},
 	WatchList = WatchList,
+	-- Nobody here is a friend or a squadmate of the one mech in the fight.
+	FriendsHere = {
+		are = function()
+			return false
+		end,
+	},
+	Squads = {
+		of = function()
+			return 1
+		end,
+	},
 }, {
 	Players = {
 		PlayerRemoving = { Connect = function() end },
+		GetPlayerByUserId = function()
+			return nil
+		end,
 		GetPlayerFromCharacter = function(_, character)
 			return players[character]
 		end,
@@ -257,17 +272,19 @@ local Spectators = load("Spectators", {
 			local made = coroutine.create(run)
 			if player then
 				holding[player] = made
-			else
+			elseif not loop then
 				loop = made
 			end
 			assert(coroutine.resume(made, player, ...))
 		end,
+		delay = function() end,
 	},
 	os = {
 		clock = function()
 			return clock
 		end,
 	},
+	Enum = { ModelStreamingMode = { PersistentPerPlayer = 1 } },
 })
 Spectators.start(yard)
 local function tick()
@@ -284,6 +301,8 @@ table.insert(fighting, {
 	GetAttribute = function()
 		return true
 	end,
+	AddPersistentPlayer = function() end,
+	RemovePersistentPlayer = function() end,
 })
 seats[1]:Sit(walker.humanoid)
 hear()

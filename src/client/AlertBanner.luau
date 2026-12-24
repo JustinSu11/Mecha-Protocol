@@ -22,6 +22,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local TipEdge = require(script.Parent:WaitForChild("TipEdge"))
 
 local AlertBanner = {}
 
@@ -29,9 +30,10 @@ local AlertBanner = {}
 local SHOWN_FOR, HIGHEST_SHOWN_FOR = 6, 10
 -- How many show at once, and how many more may wait. Older ones are dropped.
 local MOST, MOST_WAITING = 2, 5
--- Where the Leaderboard and Stats buttons at the top right end, in pixels.
-local BUTTONS_HIGH = 40
-local GAP, SLIDE_TIME, STRIPE = 6, 0.25, 4
+-- Between two alerts, how long one slides in, and the width of the line in its color.
+local GAP, SLIDE_TIME, STRIPE = 4, 0.25, 3
+-- A boost's chip.
+local CHIP_HEIGHT = Ui.pick(30, 24)
 local XP_COLOR = Color3.fromHex("5cc8ff")
 local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
 
@@ -52,22 +54,21 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 
 	local chips = Instance.new("Frame")
 	chips.BackgroundTransparency = 1
-	chips.AutomaticSize = Enum.AutomaticSize.XY
-	chips.Size = UDim2.new()
 	chips.Parent = corner
-	Ui.list(chips, GAP, true)
+	Ui.hug(chips, Ui.list(chips, GAP, true), Enum.AutomaticSize.XY)
 	local timers: { [ServerBoost.Kind]: TextLabel } = {}
 	for order, kind in ServerBoost.KINDS do
 		local chip = Ui.label(chips, "", 14, Ui.fonts.number)
 		chip.AutomaticSize = Enum.AutomaticSize.X
-		chip.Size = UDim2.fromOffset(0, 28)
+		chip.Size = UDim2.fromOffset(0, CHIP_HEIGHT)
 		chip.BackgroundColor3 = Ui.colors.steel
 		chip.BackgroundTransparency = Ui.PANEL_FADE
 		chip.RichText = true
 		chip.TextWrapped = false
 		chip.LayoutOrder = order
 		chip.Visible = false
-		Ui.stroke(chip, BOOST_COLORS[kind], 1)
+		Ui.corner(chip, 2)
+		Ui.stroke(chip)
 		Ui.pad(chip, 8, 0)
 		timers[kind] = chip
 	end
@@ -101,7 +102,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		local art = Instance.new("Frame")
 		art.Position = UDim2.fromOffset(STRIPE, 0)
 		art.Size = UDim2.new(0, layout.height, 1, 0)
-		art.BackgroundColor3 = alert.color:Lerp(Ui.colors.well, 0.6)
+		art.BackgroundColor3 = alert.color:Lerp(Ui.colors.steel, 0.7)
 		art.BorderSizePixel = 0
 		art.Parent = panel
 		if alert.part then
@@ -109,14 +110,19 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			view.Size = UDim2.fromScale(1, 1)
 			PartPreview.part(view, alert.part)
 		else
-			local mark = Ui.label(art, alert.mark, layout.text + 4, Ui.fonts.title)
+			local mark = Ui.label(art, alert.mark, layout.text + 1, Ui.fonts.title)
 			mark.Size = UDim2.fromScale(1, 1)
 			mark.TextColor3 = alert.color
 			mark.TextXAlignment = Enum.TextXAlignment.Center
 		end
 		local left = STRIPE + layout.height + 8
 		for line, words in { alert.text, alert.detail } do
-			local label = Ui.label(panel, words, if line == 1 then layout.text else layout.small, Ui.fonts.strong)
+			local label = Ui.label(
+				panel,
+				words,
+				if line == 1 then layout.text else layout.small,
+				if line == 1 then Ui.fonts.strong else Ui.fonts.body
+			)
 			label.Position = UDim2.new(0, left, (line - 1) * 0.5, if line == 1 then 2 else -2)
 			label.Size = UDim2.new(1, -left - 6, 0.5, 0)
 			label.RichText = true
@@ -171,7 +177,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		add({
 			text = if isHost then `{UiText.escape(name)} joined your squad` else "You joined the squad",
 			detail = `{UiText.escape(name)} is your squadmate now`,
-			color = Ui.colors.rust,
+			color = Ui.colors.head,
 			mark = string.upper(string.sub(name, 1, (utf8.offset(name, 2) or #name + 1) - 1)),
 			lasts = SHOWN_FOR,
 		})
@@ -253,7 +259,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `{reward.minutes} minutes played`,
 				detail = `You got {if reward.crate then "a " else ""}{MatchRewards.describe(reward)}`,
-				color = if reward.crate then Ui.colors.rust else Ui.colors.scrap,
+				color = if reward.crate then Ui.colors.head else Ui.colors.scrap,
 				mark = tostring(reward.minutes),
 				lasts = SHOWN_FOR,
 				sound = "Reward",
@@ -264,7 +270,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `{step.name}: done`,
 				detail = `First steps. You got {if step.crate then "a " else ""}{MatchRewards.describe(step)}`,
-				color = if step.crate then Ui.colors.rust else Ui.colors.scrap,
+				color = if step.crate then Ui.colors.head else Ui.colors.scrap,
 				mark = "✓",
 				lasts = SHOWN_FOR,
 				sound = "Reward",
@@ -276,7 +282,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			add({
 				text = `Level {level}`,
 				detail = `You got {Levels.describe(level)}`,
-				color = Ui.colors.rust,
+				color = Ui.colors.head,
 				part = if reward then reward.id else nil,
 				mark = tostring(level),
 				lasts = SHOWN_FOR,
@@ -285,11 +291,12 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		end
 		table.clear(levels)
 		local layout = AlertLayout.of(screen.X, screen.Y)
-		local buttonsEnd = EdgeColumn.topRight(screen.X, screen.Y) + BUTTONS_HIGH
+		local tipEnds = if parent:IsA("GuiBase2d") then TipEdge.of(parent) else 0
 		-- An upright phone has no room for them beside the open menu either.
 		local menuEnds = if screen.X < screen.Y then HangarMenu.foldEnds() else 0
-		local top = math.max(buttonsEnd, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
-		corner.Position = UDim2.new(1, -layout.right, 0, top + GAP * 2)
+		local above = math.max(tipEnds, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
+		local top = math.max(EdgeColumn.topRight(screen.X, screen.Y), above + GAP)
+		corner.Position = UDim2.new(1, -layout.right, 0, top)
 		corner.Size = UDim2.fromOffset(layout.width, 0)
 		local isAnyOn = false
 		for kind, chip in timers do
@@ -297,7 +304,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			local left = ServerBoost.left(if type(endsAt) == "number" then endsAt else nil, os.time())
 			chip.Visible = left > 0
 			isAnyOn = isAnyOn or left > 0
-			chip.TextSize = layout.small
+			chip.TextSize = Ui.text(layout.small)
 			chip.Text =
 				`{UiText.colored(`{ServerBoost.MULTIPLIER}x {kind}`, BOOST_COLORS[kind]:ToHex())}  {UiText.clock(left)}`
 		end

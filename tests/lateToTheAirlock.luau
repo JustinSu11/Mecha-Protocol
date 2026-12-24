@@ -245,6 +245,11 @@ modules.BlastWalls = nothing
 modules.Funnels = nothing
 modules.MechHealth = nothing
 modules.MoveGuard = nothing
+modules.Dome = {
+	ceiling = function()
+		return 1800
+	end,
+}
 modules.ClanHall = nothing
 modules.Showcase = nothing
 modules.Scavenging = nothing

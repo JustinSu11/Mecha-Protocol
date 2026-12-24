@@ -243,6 +243,7 @@ function StandIns.server(stubs: { [string]: any }): any
 			end,
 		},
 		ProximityPromptService = { PromptTriggered = signal() },
+		Debris = { AddItem = nothing },
 	}
 	world.services = services
 
