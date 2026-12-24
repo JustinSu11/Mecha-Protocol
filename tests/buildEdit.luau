@@ -478,6 +478,13 @@ local farAt = MechLayout.cellMiddle(cell(BuildRules.MAX_CELL, 0, 0))
 local spot, why = BuildEdit.targetAt(far, 1, farAt, { x = 1, y = 0, z = 0 })
 assert(spot == nil and why ~= nil, "A spot past the edge was refused without a reason")
 
+-- The mirror's hint goes on after a colon, and the sentences and names after its first letter keep their capitals.
+assert(
+	BuildEdit.mirrorHint("Nothing holds it there. Put it on a square side of a cube or a frame")
+		== "The mirrored side is left out: nothing holds it there. Put it on a square side of a cube or a frame"
+)
+assert(BuildEdit.mirrorHint("No Rivet Gun left") == "The mirrored side is left out: no Rivet Gun left")
+
 print(
 	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 15000 random edits"
 )

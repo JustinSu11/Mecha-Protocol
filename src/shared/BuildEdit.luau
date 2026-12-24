@@ -321,6 +321,12 @@ local function blocked(
 	return nil
 end
 
+-- What the builder says when only the mirrored part can't go on, from why it can't. Only the first letter goes down,
+-- so names and later sentences keep their capitals.
+function BuildEdit.mirrorHint(why: string): string
+	return `The mirrored side is left out: {string.lower(string.sub(why, 1, 1))}{string.sub(why, 2)}`
+end
+
 -- The quarter turns part `id` gets on side number `face` when the player has turned it `turns` times. A gun that would
 -- point backward there, such as a cannon on the left or a mortar under a mech, starts half a turn further, so it points
 -- forward right away. It then turns the other way around, so it points up after one turn on the left as on the right.

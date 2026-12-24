@@ -341,7 +341,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 		if first and first.blocked then
 			screen.hint(first.blocked, true)
 		elseif second and second.blocked then
-			screen.hint(`The mirrored side is left out: {string.lower(second.blocked)}`, true)
+			screen.hint(BuildEdit.mirrorHint(second.blocked), true)
 		elseif noRoom then
 			screen.hint(noRoom, true)
 		elseif message ~= "" then
