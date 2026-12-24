@@ -220,6 +220,9 @@ local Ui = {
 	}),
 	fonts = {},
 	pad = function() end,
+	tall = function(pixels)
+		return pixels
+	end,
 	art = function() end,
 	paintArt = function() end,
 	outline = function() end,

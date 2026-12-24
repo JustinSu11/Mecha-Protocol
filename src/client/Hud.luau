@@ -46,7 +46,7 @@ local LEVEL_PHASES = { Break = true, Waiting = true, Countdown = true }
 -- How far the plate sits from the left edge of a short screen during a fight.
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
-local SKIP_WIDTH, SKIP_HEIGHT = 220, 40
+local SKIP_WIDTH, SKIP_HEIGHT = 220, 44
 -- On a controller it is a button held for this many seconds, next to the trigger that fires.
 local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.

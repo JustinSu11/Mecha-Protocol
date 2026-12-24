@@ -255,7 +255,7 @@ function WeaponBar.start()
 			-- It has the width of the design, also over a narrower picture.
 			made.name.Visible = picked or wide == usual
 			made.name.Size = UDim2.fromOffset(usual, 16)
-			made.name.TextSize = if small then 11 else 13
+			made.name.TextSize = if small then 12 else 13
 			made.name.TextColor3 = if picked then Ui.colors.scrap else Ui.colors.bone
 			local key = table.find(all, kind) or at
 			made.badge.Text = tostring(key)

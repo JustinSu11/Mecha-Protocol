@@ -32,9 +32,9 @@ export type Painter = {
 	hint: () -> string,
 }
 
-local SWATCH = 38
+local SWATCH = Ui.tall(38)
 -- How tall the buttons are that stay below the list.
-local FOOT = 38
+local FOOT = Ui.tall(38)
 -- A panel lower than this, as on a phone, leaves out the first two headings and puts those buttons on one line. Three rows
 -- of colors then show without scrolling.
 local LOW = 360
@@ -242,7 +242,7 @@ function BuilderPaint.new(
 		item.BorderSizePixel = 0
 		item.BackgroundColor3 = shade or Ui.colors.plate
 		item.FontFace = Ui.fonts.strong
-		item.TextSize = 11
+		item.TextSize = 12
 		item.TextColor3 = inkOn(shade or Ui.colors.plate)
 		item.Text = if not isOpen then "LOCK" elseif shade then "" else "RESET"
 		-- Colors the player hasn't earned yet are faded.
