@@ -28,7 +28,7 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- The plates behind the words at the top and bottom edge: how high they are and how far from the edge, in pixels.
-local PLATE, EDGE = 40, 12
+local TOP_PLATE, SKIP_PLATE, EDGE = Ui.pick(44, 32), Ui.pick(34, 28), 12
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
 -- The room the camera keeps when there is no crate on the pad, in studs.
@@ -45,23 +45,24 @@ local function addPlate(parent: Instance, atTop: boolean, words: string, size: n
 	label.AnchorPoint = Vector2.new(0.5, if atTop then 0 else 1)
 	label.Position = UDim2.new(0.5, 0, if atTop then 0 else 1, if atTop then EDGE else -EDGE)
 	label.AutomaticSize = Enum.AutomaticSize.X
-	label.Size = UDim2.fromOffset(0, PLATE)
+	label.Size = UDim2.fromOffset(0, if atTop then TOP_PLATE else SKIP_PLATE)
 	label.BackgroundColor3 = Ui.colors.steel
 	label.BackgroundTransparency = Ui.PANEL_FADE
 	label.TextWrapped = false
 	Ui.pad(label, 16, 0)
+	Ui.corner(label, 2)
+	Ui.stroke(label)
 	return label
 end
 
--- Big words over the scene, with a dark outline so they read against anything.
+-- Big words over the scene, with a soft shadow so they read against anything.
 local function addWords(parent: Instance, height: number, size: number, color: Color3): TextLabel
 	local label = Ui.label(parent, "", size, Ui.fonts.title)
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.Position = UDim2.fromScale(0.5, height)
-	label.Size = UDim2.new(1, -20, 0, size + 8)
+	label.Size = UDim2.new(1, -20, 0, Ui.text(size))
 	label.TextColor3 = color
-	label.TextStrokeColor3 = Ui.colors.ink
-	label.TextStrokeTransparency = 0
+	Ui.outline(label)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = false
 	label.TextTruncate = Enum.TextTruncate.AtEnd
@@ -154,7 +155,7 @@ local function run(show: Show): boolean
 	skip.Text = ""
 	skip.Parent = gui
 	addPlate(skip, true, string.upper(show.heading), 24)
-	local skipWords = addPlate(skip, false, "TAP ANYWHERE TO SKIP", 18)
+	local skipWords = addPlate(skip, false, "TAP ANYWHERE TO SKIP", 15)
 	skipWords.TextColor3 = Ui.colors.dim
 	-- No box around the whole screen while a controller has it selected.
 	local noBox = Instance.new("Frame")
@@ -164,15 +165,10 @@ local function run(show: Show): boolean
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
 	local wordsAt = if isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
-	local gradeName = addWords(skip, wordsAt, 54, Color3.new(1, 1, 1))
+	local gradeName = addWords(skip, wordsAt, 52, color)
 	gradeName.Text = string.upper(show.big)
-	gradeName.TextStrokeTransparency = 1
-	local edge = Instance.new("UIStroke")
-	edge.Color = color:Lerp(Color3.new(), 0.65)
-	edge.Thickness = 4
-	edge.Parent = gradeName
 	local partName = addWords(skip, wordsAt, 24, Ui.colors.bone)
-	partName.Position = UDim2.new(0.5, 0, wordsAt, 42)
+	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
 	partName.Text = show.small
 	local revealed = false
 	local skipped = false
@@ -293,7 +289,7 @@ end
 function CrateScene.thank(what: string, grade: number?): boolean
 	return run({
 		grade = grade or 1,
-		color = if grade then Ui.gradeColor(grade) else Ui.colors.hazard,
+		color = if grade then Ui.gradeColor(grade) else Ui.colors.scrap,
 		heading = "Purchase complete",
 		big = "Thank you!",
 		small = what,

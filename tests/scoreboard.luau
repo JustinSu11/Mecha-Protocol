@@ -25,8 +25,13 @@ local squads = Scoreboard.squads(back)
 assert(squads[1].squad == 1 and squads[1].score == 630 and squads[1].alive)
 assert(squads[2].squad == 3 and not squads[2].alive)
 
--- The player finds their own squad by user id, and the best other squad is the one to beat.
+-- The player finds their own squad by user id. The squad to beat is the best one still alive, because a destroyed squad
+-- can't win, however high its score.
 assert(Scoreboard.squadOf(back, 102) == 1 and Scoreboard.squadOf(back, 999) == nil)
 local rival = assert(Scoreboard.rival(back, 1))
-assert(rival.squad == 3 and rival.score == 400)
+assert(rival.squad == 2 and rival.score == 180 and rival.alive, "A destroyed squad isn't the one to beat")
+-- With every other squad out, the best of them still shows.
+back[3].alive = false
+local out = assert(Scoreboard.rival(back, 1))
+assert(out.squad == 3 and not out.alive)
 print("ok: the scoreboard shows every squad's and fighter's score")

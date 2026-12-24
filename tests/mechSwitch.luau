@@ -220,8 +220,15 @@ local Ui = {
 	}),
 	fonts = {},
 	pad = function() end,
+	plate = function() end,
+	tall = function(pixels)
+		return pixels
+	end,
 	art = function() end,
 	paintArt = function() end,
+	text = function(design: number)
+		return design
+	end,
 	outline = function() end,
 	tint = function() end,
 	label = function(parent, text)
@@ -297,12 +304,14 @@ local client = {
 	Products = Products,
 	UiText = UiText,
 	Draft = pageDraft,
+	PartCard = { paint = function() end },
 	ShopUi = Ui,
 	UiSounds = { result = function() end },
 	TvScale = {
 		size = function()
 			return Vector2.new(844, 338)
 		end,
+		cell = UDim2.fromOffset,
 		now = function()
 			return 1
 		end,

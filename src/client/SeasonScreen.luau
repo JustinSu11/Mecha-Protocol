@@ -14,7 +14,6 @@ local Titles = require(Shared:WaitForChild("Titles"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local OfferCard = require(script.Parent:WaitForChild("OfferCard"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -26,9 +25,13 @@ local SeasonScreen = {}
 
 local REFRESH_EVERY = 0.2
 -- The room around the tab and between its pieces, and how tall the level bar and the buttons are.
-local EDGE, LOW_EDGE, GAP, TOP, FOOT = 12, 6, 6, 52, 48
+local SIDES, EDGE, LOW_EDGE, GAP, TOP, FOOT = Ui.pick(16, 8), Ui.pick(10, 6), 6, Ui.pick(10, 5), 52, Ui.tall(34)
 -- A level's column: how wide, and how tall the strip with its number is. The names of the tracks stand to the left.
-local COLUMN, STRIP, NAMES = 118, 24, 84
+local COLUMN, STRIP, NAMES = Ui.pick(118, 104), 24, Ui.pick(92, 72)
+-- A card of a level is no taller than this, so it stays a small card and the hangar shows below.
+local MOST_CELL = Ui.pick(170, 130)
+-- A page narrower than this, as on an upright phone, puts the XP bar and the buttons on lines of their own.
+local NARROW, NARROW_TOP = 560, 64
 -- Below this height, such as on a phone, everything is smaller.
 local SHORT = 420
 -- With less room than this for both tracks, such as on a phone, the rewards leave out their second line, so both tracks
@@ -39,15 +42,17 @@ local SKIPS = { 1, 10 }
 local SKIP_SHARES, BUTTONS, LOW_BUTTONS, NOTE = { 0.25, 0.29 }, 0.62, 0.72, 0.36
 -- How many of a palette's colors its picture shows.
 local SWATCHES = 4
+-- The room around the levels for the outline of the one the player is on, and how thick the bar below them is.
+local OUTLINE, TRACK_BAR = 3, 6
 -- The premium row lights up level by level, this many seconds apart, for at most this many levels, and how see-through
 -- that light starts. A shine runs along the row at the same pace.
 local LEVEL_AFTER, MOST_LIT = 0.07, 24
 local OPEN_LIGHT = 0.1
--- The rays behind the next premium reward that was made for the season.
-local RAYS_FADE, RAYS_SIZE = 0.68, 1.6
+-- How far the next premium reward that was made for the season glows, in pixels.
+local GLOW = 14
 
--- What a cell shows, the lights over it, and the place for rays behind it.
-type Cell = { mark: TextLabel, scale: UIScale, light: Frame, shine: () -> (), back: Frame }
+-- A cell's card, what it shows, and the lights over it.
+type Cell = { box: Frame, mark: TextLabel, scale: UIScale, light: Frame, shine: () -> () }
 
 type Column = { frame: Frame, number: TextLabel, edge: UIStroke, free: Cell, premium: Cell }
 
@@ -57,18 +62,19 @@ local function held(name: string): number
 	return if typeof(value) == "number" then value else 0
 end
 
+-- Keeps the levels, and the names of the two tracks beside them, clear of the bar, which cut off the premium cards.
+local function padTrack(frame: GuiObject, sides: number)
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, sides), UDim.new(0, sides)
+	padding.PaddingTop, padding.PaddingBottom = UDim.new(0, OUTLINE), UDim.new(0, OUTLINE + TRACK_BAR)
+	padding.Parent = frame
+end
+
 local function centered(parent: Instance, text: string, size: number, height: number, order: number): TextLabel
 	local label = Ui.label(parent, text, size)
 	label.Size = UDim2.new(1, 0, 0, height)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.LayoutOrder = order
-	return label
-end
-
--- A dark edge, so the words stay readable on the light rays.
-local function outlined(label: TextLabel): TextLabel
-	label.TextStrokeColor3 = Ui.colors.ink
-	label.TextStrokeTransparency = 0
 	return label
 end
 
@@ -99,9 +105,19 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 	local strip, gap = if isLow then LOW_STRIP else STRIP, if isLow then GAP / 2 else GAP
 	box.Size = UDim2.new(1, 0, 0.5, -(strip / 2 + gap))
 	box.Position = if isPremium then UDim2.new(0, 0, 0.5, strip / 2 + gap) else UDim2.fromOffset(0, strip + gap)
-	-- What was made for the season stands out from the Scrap.
-	if isPremium and reward and not reward.scrap then
+	local part = if reward and reward.part then Parts.list[reward.part] else nil
+	-- The premium track stands apart: lighter cards with a brighter edge.
+	if isPremium then
 		box.BackgroundColor3 = Ui.colors.picked
+		local edge = box:FindFirstChildOfClass("UIStroke")
+		if edge then
+			edge.Color = Ui.colors.dim
+		end
+	end
+	-- A part's card is tinted in its grade's color, like its card in the shop.
+	if part then
+		Ui.art(box)
+		Ui.paintArt(box, Ui.gradeColor(part.grade), Ui.tier(part.grade))
 	end
 	local back = Instance.new("Frame")
 	back.BackgroundTransparency = 1
@@ -115,12 +131,13 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 	inside.BackgroundTransparency = 1
 	inside.Size = UDim2.new(1, -8, 1, 0)
 	inside.Position = UDim2.fromScale(0.5, 0.5)
+	-- Over the light behind a part.
+	inside.ZIndex = 3
 	inside.Parent = box
 	local list = Ui.list(inside, 2)
 	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	if reward and reward.part then
-		local part = Parts.list[reward.part]
+	if reward and reward.part and part then
 		local view = Ui.view(inside)
 		view.Size = UDim2.new(1, 0, 1, if isLow then -18 else -44)
 		view.LayoutOrder = 1
@@ -130,10 +147,10 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 			centered(inside, if count > 1 then `{count} x {part.name}` else part.name, 13, if isLow then 15 else 32, 2)
 		name.TextWrapped = not isLow
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.TextColor3 = Ui.gradeColor(part.grade)
+		Ui.outline(name)
 	end
 	if reward and reward.scrap then
-		local amount = centered(inside, UiText.number(reward.scrap), 20, 24, 1)
+		local amount = centered(inside, UiText.number(reward.scrap), 16, 24, 1)
 		amount.FontFace = Ui.fonts.number
 		amount.TextColor3 = Ui.colors.scrap
 		centered(inside, "Scrap", 13, 16, 2).TextColor3 = Ui.colors.dim
@@ -143,16 +160,16 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 		for _, title in Titles.list do
 			if Titles.key(title.id) == extra then
 				centered(inside, "Title", 13, 16, 3).TextColor3 = Ui.colors.bone
-				outlined(centered(inside, title.name, 14, if isLow then 16 else 34, 4)).TextColor3 = Ui.colors.rust
+				centered(inside, title.name, 14, if isLow then 16 else 34, 4).TextColor3 = Ui.colors.head
 			end
 		end
 		for _, pack in Paint.packs do
 			if `Palette{pack.id}` == extra then
 				swatches(inside, pack, if isLow then 16 else 20)
 				if not isLow then
-					outlined(centered(inside, "Palette", 13, 16, 3))
+					centered(inside, "Palette", 13, 16, 3)
 				end
-				outlined(centered(inside, pack.name, 14, if isLow then 16 else 34, 4))
+				centered(inside, pack.name, 14, if isLow then 16 else 34, 4)
 			end
 		end
 	end
@@ -171,12 +188,13 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 	light.Size = UDim2.fromScale(1, 1)
 	light.ZIndex = 5
 	light.Parent = box
+	mark.ZIndex = 4
 	return {
+		box = box,
 		mark = mark,
 		scale = OfferMotion.scale(inside),
 		light = light,
 		shine = shine,
-		back = back,
 	}
 end
 
@@ -194,11 +212,11 @@ function SeasonScreen.start()
 	page.Parent = menu.window.body
 
 	local top = Ui.panel(page)
-	local level = Ui.label(top, "", 26, Ui.fonts.title)
+	local level = Ui.label(top, "", 24, Ui.fonts.title)
 	level.Position = UDim2.fromOffset(12, 0)
 	level.Size = UDim2.new(0, 110, 1, 0)
 	level.TextWrapped = false
-	local name = Ui.label(top, "", 14)
+	local name = Ui.label(top, "", 13)
 	name.Position = UDim2.fromOffset(126, 4)
 	name.Size = UDim2.new(1, -370, 0, 20)
 	name.TextColor3 = Ui.colors.dim
@@ -210,7 +228,7 @@ function SeasonScreen.start()
 	xp.Size = UDim2.fromOffset(110, 20)
 	xp.TextXAlignment = Enum.TextXAlignment.Right
 	xp.TextWrapped = false
-	local bar = Ui.bar(top, Ui.colors.rust)
+	local bar = Ui.bar(top, Ui.colors.meter)
 	bar.frame.AnchorPoint = Vector2.new(0, 1)
 	bar.frame.Position = UDim2.new(0, 126, 1, -8)
 	bar.frame.Size = UDim2.new(1, -266, 0, 8)
@@ -218,7 +236,7 @@ function SeasonScreen.start()
 	ends.AnchorPoint = Vector2.new(1, 0)
 	ends.Position = UDim2.new(1, -12, 0, 0)
 	ends.Size = UDim2.new(0, 120, 1, 0)
-	ends.TextColor3 = Ui.colors.rust
+	ends.TextColor3 = Ui.colors.head
 	ends.TextXAlignment = Enum.TextXAlignment.Right
 
 	local tracks = Instance.new("ScrollingFrame")
@@ -232,29 +250,36 @@ function SeasonScreen.start()
 	local names = Instance.new("Frame")
 	names.BackgroundTransparency = 1
 	names.Parent = tracks
+	padTrack(names, 0)
 	local track = Instance.new("ScrollingFrame")
 	track.Selectable = false
 	track.BackgroundTransparency = 1
 	track.BorderSizePixel = 0
 	track.ScrollingDirection = Enum.ScrollingDirection.X
-	track.ScrollBarThickness = 6
+	track.ScrollBarThickness = TRACK_BAR
 	track.ScrollBarImageColor3 = Ui.colors.dim
-	-- Room for the outline of the level the player is on.
-	Ui.pad(track, 3, 3)
+	padTrack(track, OUTLINE)
 	track.CanvasSize = UDim2.fromOffset(Season.LEVELS * (COLUMN + GAP) + GAP, 0)
 	track.Parent = tracks
 	Ui.list(track, GAP, true)
 	local rows: { TextLabel } = {}
 	for at, text in { "Free", "Premium" } do
-		rows[at] = Ui.label(names, string.upper(text), 17, Ui.fonts.title)
-		rows[at].TextColor3 = if at == 1 then Ui.colors.bone else Ui.colors.rust
+		rows[at] = Ui.label(names, string.upper(text), 16, Ui.fonts.title)
+		rows[at].TextColor3 = Ui.colors.head
+		-- As dark as the rewards beside it, so it can be read over anything in the hangar.
+		rows[at].BackgroundColor3 = Ui.colors.steel
+		rows[at].BackgroundTransparency = Ui.PANEL_FADE
+		rows[at].TextXAlignment = Enum.TextXAlignment.Center
+		Ui.corner(rows[at], 2)
 	end
 
+	-- The premium track's name is as light as its cards, with the same edge, so the two tracks can't be mistaken.
+	rows[2].BackgroundColor3, rows[2].BackgroundTransparency = Ui.colors.picked, 0
+	Ui.stroke(rows[2], Ui.colors.dim)
+
 	local columns: { Column } = {}
-	local rays = OfferCard.rays(track, UDim2.fromScale(0.5, 0.5))
-	rays.Size = UDim2.fromScale(RAYS_SIZE, RAYS_SIZE)
-	rays.ImageTransparency = RAYS_FADE
-	rays.Parent = nil
+	-- The premium card that glows.
+	local lit: Frame? = nil
 	-- Made the first time the tab opens, because its 3D windows take a moment. `number` is the season they are for.
 	local madeFor, madeLow = 0, false
 	local isLow = false
@@ -263,7 +288,7 @@ function SeasonScreen.start()
 			return
 		end
 		madeFor, madeLow = number, isLow
-		rays.Parent = nil
+		lit = nil
 		for _, column in columns do
 			column.frame:Destroy()
 		end
@@ -274,11 +299,12 @@ function SeasonScreen.start()
 			frame.Size = UDim2.new(0, COLUMN, 1, 0)
 			frame.LayoutOrder = at
 			frame.Parent = track
-			local strip = Ui.label(frame, tostring(at), 15, Ui.fonts.title)
+			local strip = Ui.label(frame, tostring(at), 13, Ui.fonts.title)
+			Ui.corner(strip, 2)
 			strip.Size = UDim2.new(1, 0, 0, if isLow then LOW_STRIP else STRIP)
 			strip.BackgroundTransparency = 0
 			strip.TextXAlignment = Enum.TextXAlignment.Center
-			local edge = Ui.stroke(frame, Ui.colors.rust, 2)
+			local edge = Ui.stroke(frame, Ui.colors.head, 2)
 			edge.Enabled = false
 			columns[at] = {
 				frame = frame,
@@ -291,23 +317,21 @@ function SeasonScreen.start()
 	end
 
 	local foot = Instance.new("Frame")
-	foot.AnchorPoint = Vector2.new(0, 1)
-	foot.Position = UDim2.fromScale(0, 1)
 	foot.BackgroundTransparency = 1
 	foot.Parent = page
 	local note = Ui.label(foot, "", 14)
+	Ui.plate(note)
 	note.TextTruncate = Enum.TextTruncate.AtEnd
-	note.TextColor3 = Ui.colors.dim
+	note.TextColor3 = Ui.colors.bone
 	local buttons = Instance.new("Frame")
-	buttons.AnchorPoint = Vector2.new(1, 0)
-	buttons.Position = UDim2.fromScale(1, 0)
 	buttons.BackgroundTransparency = 1
 	buttons.Parent = foot
-	Ui.list(buttons, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Right
+	Ui.list(buttons, Ui.pick(4, 3), true).HorizontalAlignment = Enum.HorizontalAlignment.Right
 	-- The more words a button has, the wider it is.
 	local function button(order: number, share: number): TextButton
 		local made = Ui.button(buttons, "", order)
-		made.Size = UDim2.new(share, -6, 1, 0)
+		made.Size = UDim2.new(share, -Ui.pick(4, 3), 1, 0)
+		made.TextSize = Ui.text(15, 11)
 		return made
 	end
 	local skips: { TextButton } = {}
@@ -330,31 +354,50 @@ function SeasonScreen.start()
 		local whole = TvScale.size(menu.window.body).Y
 		local isShort = whole < SHORT
 		local around = if isShort then LOW_EDGE else EDGE
-		page.Position = UDim2.fromOffset(EDGE, around)
-		page.Size = UDim2.new(1, -2 * EDGE, 1, -2 * around)
-		local above = if isShort then 36 else TOP
-		local below = if isShort then 38 else FOOT
+		page.Position = UDim2.fromOffset(SIDES, around)
+		page.Size = UDim2.new(1, -2 * SIDES, 1, -2 * around)
+		local isNarrow = TvScale.size(menu.window.body).X < NARROW
+		local above = if isShort then 36 elseif isNarrow then NARROW_TOP else TOP
+		local below = FOOT
 		local gap = if isShort then GAP / 2 else GAP
 		top.Size = UDim2.new(1, 0, 0, above)
 		tracks.Position = UDim2.fromOffset(0, above + gap)
-		tracks.Size = UDim2.new(1, 0, 1, -above - below - 2 * gap)
-		local room = whole - 2 * around - above - below - 2 * gap
+		-- There the note stands above the buttons.
+		local footTall = if isNarrow then 2 * below + gap else below
+		local room = whole - 2 * around - above - footTall - 2 * gap
 		isLow = room < ROOMY_TRACKS
-		local tall = math.max(LEAST_TRACKS, room)
-		local strip = if isLow then LOW_STRIP else STRIP
+		local strip, between = if isLow then LOW_STRIP else STRIP, if isLow then GAP / 2 else GAP
+		local tall = math.clamp(room, LEAST_TRACKS, 2 * (MOST_CELL + between) + strip)
+		local seen = math.min(room, tall)
+		tracks.Size = UDim2.new(1, 0, 0, seen)
+		foot.Position = UDim2.fromOffset(0, above + seen + 2 * gap)
 		for at, label in rows do
-			label.Position = UDim2.new(0, 0, (at - 1) / 2, if at == 1 then strip else strip / 2)
-			label.Size = UDim2.new(1, 0, 0.5, -strip / 2)
+			label.Position = UDim2.new(0, 0, (at - 1) / 2, between + if at == 1 then strip else strip / 2)
+			label.Size = UDim2.new(1, -GAP, 0.5, -strip / 2 - between)
 		end
-		buttons.Size = UDim2.fromScale(if isShort then LOW_BUTTONS else BUTTONS, 1)
-		note.Size = UDim2.fromScale(if isShort then 1 - LOW_BUTTONS - 0.02 else NOTE, 1)
-		note.TextSize = if isShort then 12 else 14
+		local share = if isShort then LOW_BUTTONS else BUTTONS
+		buttons.AnchorPoint = Vector2.new(1, 1)
+		buttons.Position = UDim2.fromScale(1, 1)
+		buttons.Size = if isNarrow then UDim2.new(1, 0, 0, below) else UDim2.fromScale(share, 1)
+		note.Size = if isNarrow
+			then UDim2.new(1, 0, 0, below)
+			else UDim2.fromScale(if isShort then 1 - LOW_BUTTONS - 0.02 else NOTE, 1)
+		-- Beside the level: the season's name over the bar, with the XP at its right. On a narrow page the name has the
+		-- whole line, and the XP and the time left share the one below it.
+		name.Size = UDim2.new(1, if isNarrow then -134 else -370, 0, 20)
+		xp.AnchorPoint = Vector2.new(if isNarrow then 0 else 1, 0)
+		xp.Position = if isNarrow then UDim2.fromOffset(126, 24) else UDim2.new(1, -140, 0, 4)
+		xp.TextXAlignment = if isNarrow then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+		bar.frame.Size = UDim2.new(1, if isNarrow then -138 else -266, 0, 8)
+		ends.Position = UDim2.new(1, -12, 0, if isNarrow then 24 else 0)
+		ends.Size = if isNarrow then UDim2.fromOffset(120, 20) else UDim2.new(0, 120, 1, 0)
+		note.TextSize = Ui.text(if isShort then 12 else 14)
 		tracks.CanvasSize = UDim2.fromOffset(0, tall)
 		names.Size = UDim2.fromOffset(NAMES, tall)
 		track.Position = UDim2.fromOffset(NAMES, 0)
 		-- Room at the right for the bar that scrolls down.
 		track.Size = UDim2.new(1, -NAMES - 8, 0, tall)
-		foot.Size = UDim2.new(1, 0, 0, below)
+		foot.Size = UDim2.new(1, 0, 0, footTall)
 	end
 	menu.window.body:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	place()
@@ -385,7 +428,7 @@ function SeasonScreen.start()
 		for index, column in columns do
 			local isHere = index == at
 			column.edge.Enabled = isHere
-			column.number.BackgroundColor3 = if isHere then Ui.colors.rust else Ui.colors.plate
+			column.number.BackgroundColor3 = if isHere then Ui.colors.on else Ui.colors.plate
 			column.number.TextColor3 = if isHere then Ui.colors.ink else Ui.colors.bone
 			column.free.mark.Text = if index <= at then "✓" else ""
 			column.free.mark.TextColor3 = Ui.colors.good
@@ -395,14 +438,22 @@ function SeasonScreen.start()
 				elseif not hasPass then "🔒"
 				elseif index <= at then "✓"
 				else ""
-			column.premium.mark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.rust
+			column.premium.mark.TextColor3 = if hasPass then Ui.colors.good else Ui.colors.dim
 			-- What was made for the season, not the Scrap between it.
 			local isSpecial = theme ~= nil and theme.premium[index] ~= nil
 			if isSpecial and index > at and not nextPlace then
-				nextPlace = column.premium.back
+				nextPlace = column.premium.box
 			end
 		end
-		rays.Parent = nextPlace
+		if lit ~= nextPlace then
+			if lit then
+				Ui.glow(lit, nil, GLOW, false)
+			end
+			if nextPlace then
+				Ui.glow(nextPlace, Ui.colors.head, GLOW, false, 0.4)
+			end
+			lit = nextPlace
+		end
 		local isSold = Season.isSold(now // 86400)
 		local _, passPrice = offer("SeasonPass", 1)
 		local canPass = isSold and passPrice ~= nil and not hasPass
@@ -447,8 +498,9 @@ function SeasonScreen.start()
 	-- The columns that show in the row now: the first one, and how many.
 	local function inView(): (number, number)
 		local wide = COLUMN + GAP
-		local first = track.CanvasPosition.X // wide + 1
-		local last = math.ceil((track.CanvasPosition.X + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
+		local left = track.CanvasPosition.X / TvScale.now()
+		local first = left // wide + 1
+		local last = math.ceil((left + track.AbsoluteWindowSize.X / TvScale.now()) / wide)
 		return first, math.clamp(math.min(last, Season.LEVELS) - first + 1, 0, MOST_LIT)
 	end
 	-- What is hidden until its turn comes, so a scroll in between can't leave anything out.
@@ -520,8 +572,10 @@ function SeasonScreen.start()
 	HangarMenu.addTab(menu, "Season", function()
 		menu.show()
 		refresh()
-		-- Starts a little before the level the player is on.
-		track.CanvasPosition = Vector2.new(math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP), 0)
+		-- Starts a little before the level the player is on. A list scrolls in real pixels, also where a TV draws the screens
+		-- bigger.
+		local start = math.max(0, held("SeasonLevel") - 3) * (COLUMN + GAP)
+		track.CanvasPosition = Vector2.new(start * TvScale.now(), 0)
 	end)
 	Pad.onBack(menu.close, function()
 		menu.hide()

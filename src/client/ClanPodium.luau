@@ -11,7 +11,7 @@ local ClanPodium = {}
 -- Each place, from the approved frame: the middle as a share of the free width, the top of its block and the pilot's
 -- height as shares of the free height, and the block's color.
 local SPOTS = {
-	{ x = 0.5, y = 0.66, tall = 0.36, color = Color3.fromHex("#f7941d") },
+	{ x = 0.5, y = 0.66, tall = 0.36, color = Color3.fromHex("#ffc93c") },
 	{ x = 0.2, y = 0.72, tall = 0.28, color = Color3.fromHex("#c3cad4") },
 	{ x = 0.8, y = 0.72, tall = 0.28, color = Color3.fromHex("#b5713a") },
 }
@@ -101,11 +101,11 @@ function ClanPodium.create(parent: Frame): Podium
 				stand.view.Size = UDim2.fromOffset(tall * 0.8, tall)
 				stand.tag.Position = UDim2.fromOffset(x, y - tall)
 				stand.tag.Size = UDim2.fromOffset(wide / 3, tagSize + 6)
-				stand.tag.TextSize = tagSize
+				stand.tag.TextSize = ShopUi.text(tagSize)
 				stand.tag.Text = `[{row.tag}]`
 				stand.block.Position = UDim2.fromOffset(x, y)
 				stand.block.Size = UDim2.fromOffset(wide * (if place == 1 then 0.26 else 0.21), high * BLOCK_TALL)
-				stand.block.TextSize = tagSize
+				stand.block.TextSize = ShopUi.text(tagSize)
 				if row.leader and row.leader > 0 then
 					dress(stand.view, row.leader)
 				end

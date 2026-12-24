@@ -127,3 +127,17 @@ for id, part in Parts.list do
 	assert(not (part.gun and part.gun.mend) or part.kind ~= "Weapon", `{id} counts as a weapon`)
 end
 print("ok: partial repairs, costs, broken parts, exploded mechs and 300 random fights")
+
+-- A pilot learns why a repair stopped by itself, and that they have to stand still while it runs.
+local running, isGood = Repair.says(true, nil, 0)
+assert(running == "Repairing, stay still" and isGood)
+assert(Repair.says(false, Repair.whyStopped(true, false, 0.5), 0) == "Stand still to repair")
+assert(Repair.says(false, Repair.whyStopped(false, true, 0.5), 0) == "Hit! Repair stopped")
+assert(Repair.says(false, Repair.whyStopped(true, true, 0.5), 0) == "Hit! Repair stopped", "A shove is a hit")
+assert(Repair.says(false, Repair.whyStopped(false, false, 0.5), 0) == "Out of Scrap")
+assert(Repair.says(false, Repair.whyStopped(false, false, 1), 0) == "Fully repaired")
+assert(Repair.says(false, "Moving", 10) == nil, "The line goes away again")
+assert(Repair.says(false, nil, 0) == nil, "Stopping it yourself says nothing")
+-- In a match only looted Scrap pays. Outside of one repairs are free.
+assert(Repair.isOutOfScrap(true, 0) and not Repair.isOutOfScrap(true, 40))
+assert(not Repair.isOutOfScrap(false, 0))
