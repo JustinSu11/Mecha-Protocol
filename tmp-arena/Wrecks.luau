@@ -2,7 +2,8 @@
 -- looks: made in memory for a test, or from their asset IDs.
 --
 --   local wrecks = require(folder.wrecks)(list, meshes, looks)
---   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from
+--   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from,
+--                          and the wall for the lifts into ScrapyardKit.BlastWall
 --   wrecks.landmarks(yard) puts the fallen giant, the scrap walls and the rocks into the yard's Arena.Landmarks
 --
 -- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
@@ -116,6 +117,12 @@ return function(list: List, meshes: { [string]: MeshPart }, looks: { [string]: S
 			if item.group == "module" then
 				build(item).Parent = folder
 				task.wait()
+			elseif item.group == "wall" then
+				local old = ServerStorage.ScrapyardKit:FindFirstChild(item.name)
+				if old then
+					old:Destroy()
+				end
+				build(item).Parent = ServerStorage.ScrapyardKit
 			end
 		end
 		return #folder:GetChildren()
