@@ -132,13 +132,16 @@ def mix(a, b, t):
 
 
 def shade(at, normal):
+    black = 0.0
     if abs(at.y) < 0.2 and abs(at.x) < 2.8 and -5.6 < at.z < 4.95:
         # nothing at all in the middle: its edge is soft with the green of the mist, and lower down the mist takes it
-        color = mix((0.07, 0.56, 0.3), (0.0, 0.0, 0.0), ease(depth_in(at.x, at.z) / 0.55) ** 0.7)
-        color = mix(color, (0.01, 0.34, 0.19), ease((-0.8 - at.z) / 3.4))
+        deep, low = ease(depth_in(at.x, at.z) / 0.55) ** 0.7, ease((-0.8 - at.z) / 3.4)
+        color = mix(mix((0.07, 0.56, 0.3), (0.0, 0.0, 0.0), deep), (0.01, 0.34, 0.19), low)
+        # the darkest that `coded_neon` gives is a gray in the bright arena, so the middle goes down to a real black
+        black = deep * (1 - low)
     else:
         color = veil(lit_at(at, normal))
-    return tuple(min(1, a / b) for a, b in zip(linear(coded_neon(color)), linear(GLOW)))
+    return tuple(min(1, a / b) * (1 - black) for a, b in zip(linear(coded_neon(color)), linear(GLOW)))
 
 
 SHADES = {"Glow": shade}
