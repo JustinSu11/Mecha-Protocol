@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local FriendBonus = require(ReplicatedStorage.Shared.FriendBonus)
+local Levels = require(ReplicatedStorage.Shared.Levels)
 local Rewards = require(ReplicatedStorage.Shared.Rewards)
 local ClanHall = require(script.Parent.ClanHall)
 local Fights = require(script.Parent.Fights)
@@ -30,7 +31,8 @@ end
 
 local function rank(player: Player, mech: Model, build: BuildRules.Build?)
 	local score = Fights.rankedScore(mech)
-	if score <= 0 or not build then
+	-- Nothing of an admin's visit as a new player is kept, so it doesn't count on the boards either.
+	if score <= 0 or not build or PlayerData.isVisiting(player) then
 		return
 	end
 	task.spawn(function()
@@ -55,11 +57,13 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
-	PlayerData.earn(player, scrap, payout.xp)
+	local save = PlayerData.get(player)
+	local xp = if save then Levels.matchXp(save.xp, payout.xp) else payout.xp
+	PlayerData.earn(player, scrap, xp)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
 	player:SetAttribute("EarnedFriends", friends)
-	player:SetAttribute("EarnedXP", payout.xp)
+	player:SetAttribute("EarnedXP", xp)
 	-- Only for the results card. The server already paid the win out.
 	player:SetAttribute("Won", isWin)
 	local feats = Fights.feats(mech, isWin)

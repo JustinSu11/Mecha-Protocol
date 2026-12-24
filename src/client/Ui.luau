@@ -272,7 +272,7 @@ function Ui.scroll(parent: Instance, gap: number?, inset: number?): ScrollingFra
 	local layout = Ui.list(scroll, gap or 6)
 	-- Roblox's automatic size cut off the end of long lists on phones.
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y / TvScale.now() + 2 * around)
+		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y / TvScale.of(scroll) + 2 * around)
 	end)
 	scroll.Parent = parent
 	return scroll
@@ -533,7 +533,7 @@ function Ui.cards(parent: Instance, order: number, isEven: boolean?): Frame
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y / TvScale.now())
+		grid.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y / TvScale.of(grid))
 	end)
 	if isEven then
 		grid.ChildAdded:Connect(function(card)

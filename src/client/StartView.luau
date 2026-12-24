@@ -17,16 +17,23 @@ local JUMP = 30
 local WATCH_FOR = 20
 -- How much room the camera needs around it, in studs.
 local ROOM = 1.5
+-- After a match far away the rig loads a moment after the camera is back, and then it can stand in the way after all.
+-- So this looks again for so many seconds, this often, whether the camera got pushed closer than `CLOSE` studs.
+local AGAIN_FOR, AGAIN_EVERY, CLOSE = 8, 0.1, 9
+-- After the first second, a view that differs from the one set here was turned by the player and stays. A player who
+-- walked this far is left alone too.
+local HOLD, SAME, WALKED = 1, 0.99, 2
 
-local function aim(character: Model, root: BasePart)
+-- Returns which way the camera looks now, or nothing if it had to stay as it was.
+local function aim(character: Model, root: BasePart): Vector3?
 	local camera = workspace.CurrentCamera
 	if not camera or camera.CameraType ~= Enum.CameraType.Custom then
-		return
+		return nil
 	end
 	local head = root.Position + Vector3.new(0, 2, 0)
 	local facing = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	if facing.Magnitude < 0.01 then
-		return
+		return nil
 	end
 	local behind = -facing.Unit
 	local ray = RaycastParams.new()
@@ -43,7 +50,27 @@ local function aim(character: Model, root: BasePart)
 			and #workspace:GetPartBoundsInRadius(spot, ROOM, overlap) == 0
 		then
 			camera.CFrame = CFrame.lookAt(spot, head)
+			return camera.CFrame.LookVector
+		end
+	end
+	return nil
+end
+
+-- Turns the camera to a clear spot, and again if something that loads late gets in its way.
+local function settle(character: Model, root: BasePart)
+	local looks, from, began = aim(character, root), root.Position, os.clock()
+	while os.clock() < began + AGAIN_FOR do
+		task.wait(AGAIN_EVERY)
+		local camera = workspace.CurrentCamera
+		local subject = camera and camera.CameraSubject
+		if not camera or not subject or not subject:IsDescendantOf(character) then
 			return
+		elseif (root.Position - from).Magnitude > WALKED or camera.CameraType ~= Enum.CameraType.Custom then
+			return
+		elseif looks and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
+			return
+		elseif (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
+			looks = aim(character, root) or looks
 		end
 	end
 end
@@ -60,10 +87,21 @@ local function watch(character: Model)
 		if (root.Position - last).Magnitude > JUMP then
 			-- One more frame, so the camera has followed the character to its new place.
 			RunService.RenderStepped:Wait()
-			aim(character, root)
+			settle(character, root)
 			return
 		end
 		last = root.Position
+	end
+end
+
+-- Call once the camera is back at the player after piloting. It still looks where it did around the mech, which can leave
+-- it against the rig's seat, or in front of a new clone.
+function StartViewClient.clear()
+	RunService.RenderStepped:Wait()
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character and root and root:IsA("BasePart") then
+		settle(character, root)
 	end
 end
 

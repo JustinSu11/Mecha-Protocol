@@ -4,16 +4,22 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local Achievements = require("../src/shared/Achievements")
 local FriendBonus = require("../src/shared/FriendBonus")
+local Levels = require("../src/shared/Levels")
 local Rewards = require("../src/shared/Rewards")
 
 -- What a player's save got, added up over the match.
 type Got = { scrap: number, xp: number, fights: number, wins: number, days: number, kills: number, damage: number }
 local got: { [any]: Got } = {}
 local results: { string } = {}
+-- Whose score went on which board, and who is an admin on a visit as a new player.
+local boards: { string } = {}
+local visitor: any = nil
 local finished = 0
 local boost = 1
 local overtimeFights = 0
 local friends = 0
+-- The XP every player starts the test with. Someone who has fought before has at least 200.
+local held = 1000
 
 local function newPlayer(name: string): any
 	local values: { [string]: any } = {}
@@ -41,8 +47,16 @@ local function count(player: any, match: Achievements.Match)
 end
 
 local modules = {
-	ClanHall = { addScore = function() end },
-	Showcase = { record = function() end },
+	ClanHall = {
+		addScore = function(player)
+			table.insert(boards, `clan {player.UserId}`)
+		end,
+	},
+	Showcase = {
+		record = function(player)
+			table.insert(boards, `week {player.UserId}`)
+		end,
+	},
 	Scavenging = {
 		held = function(mech)
 			return if mech.Parent then mech.held else 0
@@ -67,6 +81,12 @@ local modules = {
 		end,
 	},
 	PlayerData = {
+		isVisiting = function(player)
+			return player == visitor
+		end,
+		get = function(player)
+			return { xp = held + got[player].xp }
+		end,
 		earn = function(player, scrap, xp)
 			got[player].scrap += scrap
 			got[player].xp += xp
@@ -103,7 +123,13 @@ local modules = {
 }
 local services = {
 	ReplicatedStorage = {
-		Shared = { FriendBonus = FriendBonus, Achievements = Achievements, Rewards = Rewards, BuildRules = {} },
+		Shared = {
+			FriendBonus = FriendBonus,
+			Achievements = Achievements,
+			Levels = Levels,
+			Rewards = Rewards,
+			BuildRules = {},
+		},
 	},
 }
 local function load(name: string): any
@@ -112,6 +138,11 @@ local function load(name: string): any
 			game = {
 				GetService = function(_, service)
 					return services[service]
+				end,
+			},
+			task = {
+				spawn = function(run)
+					run()
 				end,
 			},
 			script = { Parent = modules },
@@ -236,5 +267,32 @@ Fights.begin(mech)
 MatchPay.out(player, mech, nil, true)
 MatchPay.finish(player, mech, nil, true, false)
 assert(got[player].scrap == 0 and got[player].wins == 0 and got[player].days == 0, "Standing still paid")
+
+-- A first match reaches level 2 at 200 XP, however badly it went, and the results card says so. It pays no Scrap for
+-- standing still, and the win still adds its own 100 XP. The second match pays as always.
+held = 0
+Fights.clear()
+MatchPay.clear()
+player, mech = newPlayer("Newcomer"), newMech()
+Fights.begin(mech)
+mech.Parent = nil
+MatchPay.out(player, mech, nil, true)
+MatchPay.finish(player, mech, nil, false, true)
+assert(got[player].xp == 200 and player:GetAttribute("EarnedXP") == 200, `A first match gave {got[player].xp} XP`)
+assert(got[player].scrap == 0 and got[player].days == 0, "Standing still paid Scrap")
+MatchPay.clear()
+mech = newMech()
+Fights.begin(mech)
+Fights.record(mech, target, 160, "Shot")
+MatchPay.finish(player, mech, nil, false, true)
+assert(got[player].xp == 260, `A weak second match made it {got[player].xp} XP`)
+
+-- The score goes on the weekly boards. An admin's visit as a new player keeps nothing, so it stays off them.
+for _, name in { "Ranked", "Visitor" } do
+	player, mech = fight(name)
+	visitor = if name == "Visitor" then player else nil
+	MatchPay.finish(player, mech, {}, false, true)
+end
+assert(table.concat(boards, ", ") == "week Ranked, clan Ranked", `On the boards: {table.concat(boards, ", ")}`)
 
 print("ok: pay at the moment a mech is destroyed, and the win at the end")

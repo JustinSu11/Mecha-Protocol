@@ -12,6 +12,8 @@ local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
 local BlackMarket = require(ReplicatedStorage.Shared.BlackMarket)
 local Crates = require(ReplicatedStorage.Shared.Crates)
 local Emotes = require(ReplicatedStorage.Shared.Emotes)
+local FirstBuild = require(ReplicatedStorage.Shared.FirstBuild)
+local FirstSteps = require(ReplicatedStorage.Shared.FirstSteps)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -36,7 +38,7 @@ local Tracking = require(script.Parent.Tracking)
 local PlayerData = {}
 
 local AUTOSAVE_EVERY = 90
--- In `extras`, marks a save an admin asked to start over with, so the tester kit waits one visit.
+-- In `extras`, marks a save whose admin asked to play one visit as a new player.
 local NEW_PLAYER = "AdminNewPlayer"
 -- Long enough for the server a player just left to finish saving.
 local TRIES = 8
@@ -50,6 +52,9 @@ local saves: { [Player]: SaveRecord.Save } = {}
 local playerStore: DataStore? = nil
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
+-- Admins who play one visit as a new player. Their save here is a temporary one and never writable. Also everyone whose
+-- save is being wiped right now.
+local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
 local unstored: { [number]: SaveRecord.Save } = {}
 -- JobId is empty in Studio.
@@ -125,6 +130,12 @@ function PlayerData.isNewcomer(player: Player): boolean
 	return newcomers[player] == true
 end
 
+-- Whether this is an admin's visit as a new player, or their save is being wiped. Nothing of it is stored, so nothing paid
+-- for may be handed out in it.
+function PlayerData.isVisiting(player: Player): boolean
+	return visiting[player] == true
+end
+
 -- Whether the player's save has loaded, also while they are leaving.
 function PlayerData.hasLoaded(player: Player): boolean
 	return newcomers[player] ~= nil
@@ -146,6 +157,7 @@ end
 local function load(store: DataStore, player: Player): SaveRecord.Save?
 	for try = 1, TRIES do
 		local status: string, record: SaveRecord.Record? = "busy", nil
+		local isVisit = false
 		local ok, problem = pcall(function()
 			store:UpdateAsync(keyOf(player), function(raw: unknown)
 				status, record = SaveRecord.open(raw, server, os.time())
@@ -157,12 +169,24 @@ local function load(store: DataStore, player: Player): SaveRecord.Save?
 					-- if Roblox stores this but its answer gets lost, the next try finds the lock of this server again.
 					unstored[player.UserId] = nil
 				end
+				isVisit = record ~= nil and record.save.extras[NEW_PLAYER] ~= nil
+				if record and isVisit then
+					-- This visit is played on a temporary save, so the real one is stored for good right here: without the
+					-- mark and without the lock.
+					record.save.extras[NEW_PLAYER] = nil
+					record.lock = nil
+				end
 				-- Returning nothing leaves the stored save as it was.
 				return record
 			end)
 		end)
 		if ok and record then
 			unstored[player.UserId] = nil
+			if isVisit then
+				local _, starter = SaveRecord.open(nil, server, os.time())
+				visiting[player] = true
+				return starter and starter.save
+			end
 			writable[player] = true
 			return record.save
 		end
@@ -333,6 +357,25 @@ local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("SeasonPass", save.season.passes > 0)
 end
 
+-- Gives the first steps the player has done since the last look. The alerts read the attribute, which has the IDs of all
+-- the steps done on this visit, so two at once both show.
+local function giveSteps(player: Player, save: SaveRecord.Save, beatTarget: boolean?)
+	local before = totals(save)
+	local new = FirstSteps.claim(save, beatTarget)
+	if #new == 0 then
+		return
+	end
+	local seen = player:GetAttribute("EarnedSteps")
+	local ids = if type(seen) == "string" then { seen } else {}
+	for _, step in new do
+		table.insert(ids, step.id)
+		Tracking.event(player, "FirstStep", 1, step.id)
+	end
+	report(player, save, before, "Onboarding", "First steps")
+	publish(player, save)
+	player:SetAttribute("EarnedSteps", table.concat(ids, " "))
+end
+
 -- Counts a finished fight toward crates. Returns the ones it gave.
 function PlayerData.finishFight(player: Player): { string }
 	local save = saves[player]
@@ -370,6 +413,7 @@ function PlayerData.recordFeats(player: Player, match: Achievements.Match): { st
 	local new = Achievements.claim(save)
 	report(player, save, before, "Gameplay", "Achievement")
 	publish(player, save)
+	giveSteps(player, save)
 	return new
 end
 
@@ -481,6 +525,18 @@ function PlayerData.finishFirstFight(player: Player, won: boolean)
 	if FreeRustbox.finishFight(save, won) then
 		report(player, save, before, "Onboarding", "First fight")
 		publish(player, save)
+	end
+	giveSteps(player, save, won)
+end
+
+-- Remembers that the player saved a mech, so the builder's tips for new players stay away from now on. Saving can also
+-- finish a first step.
+function PlayerData.markBuilt(player: Player)
+	local save = saves[player]
+	if save then
+		save.extras[FirstBuild.DONE] = 1
+		player:SetAttribute(FirstBuild.DONE, 1)
+		giveSteps(player, save)
 	end
 end
 
@@ -657,7 +713,7 @@ end
 -- Whether the player may buy a product right now.
 function PlayerData.canBuy(player: Player, product: Products.Product): boolean
 	local save = saves[player]
-	return save ~= nil and Purchases.isAllowed(save, product, os.time())
+	return save ~= nil and not visiting[player] and Purchases.isAllowed(save, product, os.time())
 end
 
 -- Remembers who a gift is for, because Roblox only names the product when it reports the purchase. Call `store` after it.
@@ -723,6 +779,7 @@ function PlayerData.give(player: Player, kind: AdminActions.GiveKind, id: string
 		Levels.claim(save)
 	end
 	publish(player, save)
+	giveSteps(player, save)
 	return true
 end
 
@@ -737,16 +794,17 @@ function PlayerData.refill(player: Player): boolean
 	return true
 end
 
--- Starts the player over with a new save, stores it and sends them out of the server. With `once`, an admin plays the
--- next visit as a new player and gets their kit back the visit after. Returns whether the new save was stored.
-function PlayerData.wipe(player: Player, message: string, once: boolean): boolean
+-- Starts the player over with a new save, stores it and sends them out of the server. Returns whether it was stored.
+function PlayerData.wipe(player: Player, message: string): boolean
 	local _, starter = SaveRecord.open(nil, server, os.time())
-	if not saves[player] or not starter then
+	local old = saves[player]
+	if not old or not starter then
 		return false
 	end
-	if once then
-		starter.save.extras[NEW_PLAYER] = 1
-	end
+	-- A purchase or a gift that arrives while this is stored would be lost with one of the two saves. Roblox sends the
+	-- purchase again, and the gift stays in its box.
+	local wasVisiting = visiting[player]
+	visiting[player] = true
 	saves[player] = starter.save
 	local stored = RunService:IsStudio() and not writable[player]
 		or playerStore ~= nil and write(playerStore, player, true)
@@ -754,13 +812,36 @@ function PlayerData.wipe(player: Player, message: string, once: boolean): boolea
 		-- Nothing is written again once they are gone, so the old save can't come back.
 		writable[player] = nil
 		player:Kick(message)
+	else
+		-- They stay and play on, so the next autosave has to write what they had.
+		saves[player] = old
+		visiting[player] = wasVisiting
+	end
+	return stored
+end
+
+-- Marks the player's save, so their next visit is played as a new player, and sends them out of the server. The save
+-- itself stays as it is, and leaving hands it back as always. Returns false, and keeps them here, if it wasn't stored.
+function PlayerData.visitAsNew(player: Player, message: string): boolean
+	local save = saves[player]
+	if not save or visiting[player] then
+		return false
+	end
+	save.extras[NEW_PLAYER] = 1
+	-- The lock stays until they are gone. If only the answer got lost, this server can still save over the mark.
+	local stored = RunService:IsStudio() and not writable[player]
+		or playerStore ~= nil and write(playerStore, player, false)
+	if stored then
+		player:Kick(message)
+	else
+		save.extras[NEW_PLAYER] = nil
 	end
 	return stored
 end
 
 -- Saves the player right now. Returns whether it worked.
 function PlayerData.store(player: Player): boolean
-	if RunService:IsStudio() and saves[player] and not writable[player] then
+	if RunService:IsStudio() and saves[player] and not writable[player] and not visiting[player] then
 		-- A temporary save in Studio is never stored, and purchases there are only tests.
 		return true
 	end
@@ -785,6 +866,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		Season.earn(save, xp, os.time() // BlackMarket.DAY)
 		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
+		giveSteps(player, save)
 	end
 end
 
@@ -824,10 +906,7 @@ function PlayerData.start()
 			player:Kick("Your save couldn't be loaded, so nothing was changed. Please join again in five minutes.")
 			return
 		end
-		if save.extras[NEW_PLAYER] then
-			-- An admin asked to play once as a new player. Their kit comes back the time after.
-			save.extras[NEW_PLAYER] = nil
-		elseif not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
+		if not visiting[player] and not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
 			-- Admins test the live game, so their real save gets everything too. Not in Studio: there the TesterKit
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
@@ -844,11 +923,14 @@ function PlayerData.start()
 		end
 		Tracking.step(player, "Daily", "Played today", `Day {os.time() // Contracts.DAY}`)
 		publish(player, save)
+		-- Someone who played before there were first steps gets the ones they have done already.
+		giveSteps(player, save)
 		if not player.Parent then
 			-- They left while it was loading, so hand it back right away.
 			release(store, player)
 			saves[player] = nil
 			writable[player] = nil
+			visiting[player] = nil
 		end
 	end
 	Players.PlayerAdded:Connect(join)
@@ -859,6 +941,7 @@ function PlayerData.start()
 		release(store, player)
 		saves[player] = nil
 		writable[player] = nil
+		visiting[player] = nil
 		-- The tracking still asks while the player leaves.
 		task.defer(function()
 			newcomers[player] = nil

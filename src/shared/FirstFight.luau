@@ -20,6 +20,8 @@ export type View = {
 	-- Whether the crosshair was on the target already.
 	hasAimed: boolean,
 	isRepairing: boolean,
+	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
+	hasCrateFailed: boolean,
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -61,8 +63,10 @@ function FirstFight.prompt(stage: Stage, view: View): string
 	if stage == "Crate" then
 		if view.isPiloting then
 			return if isTouch
-				then "Tap Leave for your Rustbox"
-				else `Press {pick(input, "X", "", "Y")} to go open your free Rustbox`
+				then "Tap Leave: open your Rustbox"
+				else `Press {pick(input, "X", "", "Y")} to open your free Rustbox`
+		elseif not view.hasCrateFailed then
+			return "Here comes your free Rustbox"
 		end
 		return if isTouch then "Free Rustbox: Shop, then Crates" else "Open your free Rustbox: Shop, then Crates"
 	elseif not view.isPiloting then

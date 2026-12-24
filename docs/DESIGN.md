@@ -236,7 +236,7 @@ The server owns the timers and counts. The HUD only displays them, and it has to
 
 In the hangar, an orange plate at the top says what is happening and the time, with the other lines on a plate below it. Lines are colored by what they mean: green for good news, yellow for a warning, red for danger, brass for Scrap and blue for the shield. In a fight the plate goes away, as in Robocraft, so the arena shows. The squads' scores are two thin bars at the top with the clock between them, and the other lines float in the top left corner. Power is a big percent over a row of white cells at the bottom left, or at the bottom middle on a touch screen, where the thumbstick has the left. A red line marks 25%, where the mech explodes, and the cells turn yellow and then red. The shield is a thin blue bar below. On a keyboard or gamepad, round dials at the bottom right show the boost, the ability and the repair with their keys. The end of a match is a dark band across the arena. The level line has a bar for the XP to the next level. The crosshair is four ticks around a dot, and turns into a red cross when no weapon can reach the target.
 
-**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games.
+**The end of a match gets its own card,** like the top games' results: VICTORY! in gold, DEFEAT, or MATCH OVER when nobody won, in big letters, who won, a tile each for the Scrap, the XP and anything new, such as crates and levels, and the level bar. Under them, a table lists every fighter by score, with their damage: the player's squad in blue, the others in red, and the player's own row lit. It takes the place of the results lines in the plate. During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there).
 
 **A fight answers back.** Hits that land put four slanted marks around the crosshair and add up next to it, such as "+120". A hit on the player's own mech flashes the edges of the screen red, harder for bigger hits. Under 40% Power the edges pulse slowly, until the mech is repaired or explodes. These are visual only and starting values.
 
@@ -422,16 +422,48 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 
 A new player should be shooting within about a minute and in a real match within one break. Roblox advises reaching the fun ["in 5 minutes or less"](https://create.roblox.com/docs/production/analytics/retention), and without this section a new player could spend the first five minutes waiting for a match. Justin chose the three parts below on 2026-12-19: a guided first fight, lower minimums, and bots. The details are Claude's choices unless they name Justin.
 
+### The first hour
+
+Justin chose four changes on 2026-12-23, after a [comparison with the most played Roblox games](https://claude.ai/artifact/39XHnzxEn1kiVH8KKUCvca): [a guided first part](#first-time-tips), [a list of six starter jobs](#first-steps), [easier bots](#bots) in the first three matches, and [level 2 after the first match](#parts-and-progression).
+
 ### The first fight
 
 - **A new player starts plugged into their starter mech** at their own dock, not on foot. The starter kit already passes the validity checks.
 - **Short HUD prompts lead them to the nearest practice arena,** one step at a time: walk, aim, fire, then repair. Each prompt goes away as soon as the player does what it says. There are no cutscenes and no text to read before playing.
 - **A target mech waits in that practice arena.** It is a bot on the easiest settings in a Junk-Grade build. It stands its ground and shoots back (Claude's choice). The player shoots parts off it until it explodes, then repairs their own mech once. Scrap for that one repair is handed to them, because practice arenas have none.
-- **It ends with a reward:** one free Rustbox, opened at their dock. Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
+- **It ends with a reward:** one free Rustbox. One press takes them out of their mech, and the Rustbox drops in at their dock and opens by itself. It always holds a weapon, so there is something to put on (Claude's choice). Roblox advises ending the first session on [a moment of joy](https://create.roblox.com/docs/production/game-design/onboarding). The Rustbox is given once per account and is part of what Justin agreed to.
 - **Then the HUD points to an airlock** and shows the time left in the break.
 - **The prompt goes away while the player is ready in an airlock,** also when they walked past the first fight, so it never leads them out again (Claude's choice).
 - A player can skip the first fight, and it never comes back after it is finished or skipped. On a controller they hold R1 for 0.6 seconds, so nobody skips by accident next to the trigger (Claude's choice). **Nobody loses the free Rustbox:** a player who skips or ignores the first fight gets it after their first real match, and the match results name it. Justin approved this on 2026-12-22.
 - The first fight gives no XP, no achievements and nothing besides the Rustbox.
+
+### First-time tips
+
+Justin asked on 2026-12-23 for help that comes in pieces: "It cant be super long, im thinking it can be broken up and only show up if its the players first time. Lets say first time in the game -> show them how to start a match. First time in build menu -> show them how to build, etc." So each place explains itself in one to three short steps, only the first time a player gets there. Roblox calls these [contextual tutorials](https://create.roblox.com/docs/production/game-design/onboarding-techniques), "triggered by normal play".
+
+- **In the builder: pick a part, put it on, save.** One line says the next step, numbered 1/3 to 3/3, and a white ring pulses around what to press, as Hello Kitty Cafe marks its buttons on that page. The words fit the keyboard, the touch screen or the controller in use. [The frames](screens/builder/first-build.jpg).
+- **The tips never block anything.** They take the place of the builder's line of help and cover nothing else. A warning, such as a part that doesn't fit, shows instead until it is solved.
+- **They are for players who have never saved a mech.** Someone who leaves without saving sees them again, and after the first save they never come back (Claude's choice).
+- **The first new gun goes on with one click.** Justin approved this on 2026-12-24 as part of the onboarding plan. PUT IT ON MY MECH is the main button after the free Rustbox. The builder opens with the gun in hand, and it glows on the mech, as the partner of the gun that is there. One click, tap or press anywhere puts it on, and SAVE is next. The mouse stays free on this visit, so SAVE and EXIT are one click away. SKIP beside the tip puts the tips away until the player's next visit to the game (Claude's choices). [The frames](screens/builder/first-part.jpg).
+- **They point to a new part first.** If the player owns a part that isn't on the mech, such as one from their first crate, the list opens on its kind and the ring marks it. Otherwise it marks a free block (Claude's choice). Once their only copy of a part is on the mech, their hand is empty, so the tip goes on to SAVE instead of a warning that none is left.
+- **The practice fight stays before the first match.** Justin chose the plan with it on 2026-12-24, to play it and "see what we like". Tips for starting a match, the first fight and the first repair are not planned apart from it.
+
+### First steps
+
+Six jobs that a new player does once, so there is always something to do next. Justin approved the list on 2026-12-24. RIVALS has [one-time Beginner Tasks](https://rivalswiki.wiki/guides/getting-started/), and Adopt Me! [replaced its tutorial with a reward list](https://bloxgamer.com/guides/adopt-me-beginner-guide-how-to-earn-bucks-and-raise-your-first-pets/). The amounts are Claude's choice: all six together are a bit more than one good match pays.
+
+| Job | Done when | Gives |
+| --- | --- | --- |
+| Beat the target | the target of the first fight is beaten, or any mech is destroyed | 300 Scrap |
+| Put a part on | the saved mech has more of any part than the starter mech | 300 Scrap |
+| Finish a match | the first match paid out | 500 Scrap |
+| Destroy a mech | in a match, bots count | 500 Scrap |
+| Paint your mech | the saved mech has paint or a finish | 300 Scrap |
+| Reach level 3 | | Rustbox |
+
+- **Any order, no time limit, and nothing waits for them.** Each reward comes by itself, with an alert once the player is back in the hangar.
+- **The next job is always on the hangar screen,** in one line under the time to the next match. The target is never the next one while another is left, because it only stands there in the first fight (Claude's choice).
+- **All six are on the first tab of the DAILY window,** which opens there until the last one is done. Then the tab goes away (Claude's choice). [The frames](screens/daily/first-steps.jpg).
 
 ### Bots
 
@@ -442,6 +474,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **Rookies meet more of them, and fewer as they level up.** In the Rookie bracket, the share of bots in a match follows the lowest account level among the human players in it. Starting values: up to three quarters of the squads are bots while that level is under 5, up to half under 10, up to a quarter under 15, and from level 15 only the ones a match needs to start.
 - **Bots count as ready squads,** so a match starts even if only one human squad is ready. Bots alone never start one. Bots never take a place a human squad wants.
 - **Three settings decide how hard a bot is:** how far its aim is off, how long it takes to react, and how often it stops to repair. Bots in one match differ a little, so they don't all play alike.
+- **Bots are easier in a player's first three matches.** Justin chose this on 2026-12-23. War Robots does the same: its [first three battles](https://steamcommunity.com/sharedfiles/filedetails/?id=1911859358) are against bots that rarely shoot (a player guide from 2019). Every bot of such a match stays in the easiest quarter of the three settings above, so it misses by 6.5 to 8 degrees instead of 2 to 8. Only matches with damage dealt count toward the three. If players share a match, the newest one decides for everyone, as with the share of bots. Nothing on screen says so. How much easier they are, and what happens in a shared match, are Claude's choices.
 - **A bot never gets more health or damage than its build gives.** It follows every rule a player follows, so losing to one is fair.
 - **Bots drive saved builds** that Claude makes with the builder, 10 to 20 for a start, at Rookie Power and from parts a new player could own. Later the [build archive](#build-archive) can supply more.
 - **Bots don't adjust to one player during a fight.** A bot that eases off a losing player was considered and left out.
@@ -597,7 +630,7 @@ It changes only the reward, not the match score that decides who wins. The limit
 - **Scrap** = 400 + score / 2 + 700 for winning + the Scrap you still hold at the end
 - **XP** = 50 + score / 16 + 100 for winning
 
-Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold.
+Match score is the damage dealt plus 500 for each mech destroyed. Damage only counts up to the health a part had left. For pay, the 500 is multiplied as in the table above. A player who deals no damage only keeps the Scrap they hold, and in their first match gets the XP for level 2.
 
 | Fight, against mechs of equal Power | Score | Scrap, before what you hold | XP |
 | --- | --- | --- | --- |
@@ -819,7 +852,7 @@ Justin asked on 2026-12-21 for movement to play like Robocraft's, as a true spir
 - **A mech on wheels and tracks, with at least one track, turns like a tank:** also only along its body, but at its full turn rate standing still and at half of it at full speed.
 - **Everything else strafes,** as before: legs of every kind, hover pads, and any mix with one of them.
 - In the air nothing grips, so this only applies on the ground. Thrusters still push the way they face.
-- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails (Claude's choice).
+- Bots follow the same rules. A bot on wheels drives at what it aims at. When something blocks it, it backs off while it turns, drives along the obstacle until the way is clear, and tries the other side if that fails, for longer each time. Bots on legs or hover pads do the same without backing off. When both sides failed, as in a corner, every bot first backs out until there is room beside it, if it can (Claude's choice).
 - The quarter, the half and how the mix is sorted are Claude's choices, to tune in playtests.
 
 **Boost**
@@ -1114,7 +1147,7 @@ Justin asked on 2026-12-21 to test the published game too, while it is private. 
 **The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the purple ADMIN button at the top left, which moves out of the way of the match lines and the other buttons, and hides while a window or the builder is open, and the server checks every press again. It has three tabs:
 
 - **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
-- **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or start over as a new player once.
+- **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or play one visit as a new player: nothing you do or buy in it is kept, and your own save is back the time after.
 - **Bans:** ban someone who isn't here by username or user ID, and a list of who is banned with Unban.
 
 Claude's choices: the button's place, the amounts the panel can give at once (100 parts or crates, 10 million Scrap, 1 million XP), and that bots follow the match's own bracket (the design's bracket list was left out).
@@ -1152,6 +1185,8 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Wrecking Crew | Deal 100,000 damage | Riot machine gun |
 
 - **Levels are the main path.** Fixed unlocks let players plan a build. Boxes are a bonus on top.
+- **The first match always reaches level 2, and level 2 gives a machine gun.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 3 gives the two wheels that level 2 gave before.
+- **A new level says what it gave.** Back in the hangar, a small alert in the top right corner names the level and its part, with a picture (Claude's choice). The results card only has room to count levels.
 - **XP for each level** (starting values): level 2 takes 200 XP, about one decent fight, and each level after that takes 50 more than the one before. There are 41 levels so far, about 235 decent fights in all. Together they give every kind of Junk-Grade part, and higher grades join the end of the list once those parts exist.
 - **Rarity:** every part has one of 12 grades. See [Part grades](#part-grades).
 - **Duplicates are kept,** because builds need every copy. Players can sell spares for Scrap.
@@ -1198,7 +1233,7 @@ A row of rewards for playing more matches in a day, so there is always a reason 
 - **Only matches count,** and only ones where the player dealt damage, as for contracts. Nobody earns it by standing still.
 - **Each reward comes by itself** at the end of the match that earns it, and the match results name it.
 - **It starts again at 00:00 UTC,** with the contracts. Missing a day costs nothing, and nothing carries over.
-- **The DAILY window** has three tabs, Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
+- **The DAILY window** has three tabs, and [First steps](#first-steps) before them for new players: Matches, [Time played](#time-played) and Contracts, in the shop's look. Matches shows today's count out of 10 with a bar, the time until the reset, and all ten rewards as cards in one row, each with its match underneath. Earned ones get a tick. The next one gets a gold ring and a "1 MORE!" tag, because people push harder the closer the next reward looks (goal-gradient effect). Lockboxes are gold. The 10th is bigger, purple and glowing, with a FINAL tag. Green stays for buying only. The Contracts tab shows the three contracts as cards, and has a red dot until the player has looked at the day's three. The DAILY button itself shows today's matches, such as 3/10. On a controller, L1 and R1 go through the tabs. What comes next and the weekly crate stay in sight at the bottom while the cards scroll, and only a little of the hangar shows through the window, so small text stays readable (both Claude's choice). The design is in [docs/screens](screens/README.md#daily-match-rewards-and-contracts).
 - **At the end of a match that earns one,** a card pops in over the results with light rays behind it: "MATCH 5 REWARD!", what it gave, the bar and what comes next.
 - References: Roblox's [Engagement Rewards](https://create.roblox.com/docs/resources/feature-packages/engagement-rewards) package, which lists every reward and its state; [daily reward calendars](https://www.gamedeveloper.com/business/the-science-craft-of-designing-daily-rewards-and-why-ftp-games-need-them) such as Cookie Run, which show the whole schedule ahead; and the backlash when [Fortnite's Winterfest](https://www.altchar.com/game-news/fortnite-winterfest-rewards-now-require-daily-logins-to-unlock-everything-aBtl87r0EEIf) made missed days lost, which is why nothing is lost here.
 - Not decided: a holiday part on the last reward in December. See [Holiday items](#holiday-items).
@@ -2282,6 +2317,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
   - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
   - **Building:** what was wrong with a build the server refused, and parts fused.
   - **Daily rewards:** finishing the day's match rewards, and each time played reward.
+  - **First steps:** each of the six starter jobs, when a player finishes it.
   - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
   - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
 - **Levels:** each account level reached.

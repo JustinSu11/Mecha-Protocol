@@ -37,8 +37,9 @@ type Bot = {
 	movedFrom: Vector3,
 	movedAt: number,
 	backOutUntil: number,
-	-- How it gets around what is in its way on wheels or tracks.
+	-- How it gets around what is in its way, and the last try if that one gave up.
 	detour: Detour.Detour?,
+	failed: Detour.Detour?,
 	-- Until when it leaves Scrap alone, because it got stuck on the way to some.
 	noLootUntil: number,
 	-- Whether it stands its ground and only turns and shoots.
@@ -199,8 +200,8 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
-		if Detour.needed(mech) and not Detour.isClear(mech, root, toward, distance, target) then
-			bot.detour = Detour.start(toward, bot.side, now)
+		if not Detour.isClear(mech, root, toward, distance, target) then
+			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
 		end
@@ -209,12 +210,11 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local detour = bot.detour
 	if detour then
-		local isClear = Detour.isClear(mech, root, toward, distance, target)
-		local along, facing = Detour.step(detour, root.CFrame.LookVector, isClear, now)
+		local along, facing, isClear = Detour.step(detour, mech, root, toward, distance, now, target)
 		if along and facing then
 			bot.direction, bot.facing = along, facing
 		else
-			bot.detour = nil
+			bot.detour, bot.failed = nil, if isClear then nil else detour
 		end
 	end
 
@@ -248,6 +248,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedAt = os.clock(),
 		backOutUntil = 0,
 		detour = nil,
+		failed = nil,
 		noLootUntil = 0,
 		stays = stays == true,
 	}

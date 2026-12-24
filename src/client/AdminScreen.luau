@@ -31,6 +31,11 @@ type Option = { id: string, name: string }
 local COMPACT_BELOW, COMPACT_SCALE = 560, 0.75
 -- How wide the list of players is, and how wide the Give and Move cards must be together to sit side by side.
 local LIST_WIDTH, SIDE_BY_SIDE = 300, 640
+-- Under this screen width, such as on a phone held upright, everything stands in one column. The player list then takes
+-- this much of the window's height.
+local NARROW, LIST_SHARE = 700, 0.35
+-- The least room for the note in front of a button and for the name of a picked part or crate.
+local NOTE_WIDTH, PICK_WIDTH = 100, 160
 -- The left thumb steers in this much of the bottom of a phone.
 local THUMB = 96
 local TOAST_FOR, BANNER_FOR = 4, 8
@@ -82,6 +87,13 @@ local function line(parent: Instance, order: number, height: number?): Frame
 	local frame = holder(parent, order, true)
 	frame.AutomaticSize = Enum.AutomaticSize.None
 	frame.Size = UDim2.new(1, 0, 0, height or 40)
+	return frame
+end
+
+-- A row of buttons. The ones that don't fit go on a line below.
+local function buttonRow(parent: Instance, order: number): Frame
+	local frame, layout = holder(parent, order, true)
+	layout.Wraps = true
 	return frame
 end
 
@@ -413,6 +425,8 @@ function AdminScreen.start()
 	-- In front of every other window, because admins use it during a match too.
 	gui.DisplayOrder = 4
 	gui.ResetOnSpawn = false
+	-- So a question stands in front of the dark cover it lies on.
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local open = Ui.button(gui, "ADMIN")
 	open:AddTag(Ui.CONTROL)
 	open.Size = UDim2.fromOffset(96, 44)
@@ -441,15 +455,34 @@ function AdminScreen.start()
 	local most = Instance.new("UISizeConstraint")
 	most.MaxSize = Vector2.new(1220, 660)
 	most.Parent = frame
+	-- What each piece of the window does when it turns narrow or wide.
+	local arranges: { (isNarrow: boolean) -> () } = {}
+	local wasNarrow: boolean? = nil
 	local function fit()
 		local size = TvScale.size(gui)
 		local shrink = if size.Y < COMPACT_BELOW then COMPACT_SCALE else 1
 		scale.Scale = shrink
 		stage.Size = UDim2.fromScale(1 / shrink, 1 / shrink)
+		local isNarrow = size.X < NARROW
+		if isNarrow ~= wasNarrow then
+			wasNarrow = isNarrow
+			for _, arrange in arranges do
+				arrange(isNarrow)
+			end
+		end
 	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	-- A row for a button with a note in front of it, `height` pixels tall. On a narrow screen the note stands above.
+	local function noteRow(parent: Instance, text: string, order: number, height: number): (Frame, TextLabel)
+		local row = buttonRow(parent, order)
+		local words = note(row, text, 1)
+		table.insert(arranges, function(isNarrow)
+			words.AutomaticSize = if isNarrow then Enum.AutomaticSize.Y else Enum.AutomaticSize.None
+			words.Size = if isNarrow then UDim2.fromScale(1, 0) else UDim2.fromOffset(NOTE_WIDTH, height)
+		end)
+		flex(words)
+		return row, words
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
-	fit()
 
 	-- The heading: the title, who can see it, the tabs and the close button.
 	window.title.Size = UDim2.new(0, 110, 1, -4)
@@ -473,10 +506,17 @@ function AdminScreen.start()
 	tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	local pages: { [string]: Frame } = {}
 	local tabs: { [string]: TextButton } = {}
+	table.insert(arranges, function(isNarrow)
+		window.title.Visible, only.Visible = not isNarrow, not isNarrow
+		tabRow.Size = UDim2.new(1, if isNarrow then -74 else -360, 0, 48)
+		tabLayout.Padding = UDim.new(0, if isNarrow then 4 else 10)
+	end)
 	for index, name in TABS do
-		local tab = button(tabRow, name, "Plain", 40 + 11 * #name, index)
-		tab.Size = UDim2.fromOffset(tab.Size.X.Offset, 44)
-		tab.TextSize = 18
+		local tab = button(tabRow, name, "Plain", 0, index)
+		table.insert(arranges, function(isNarrow)
+			tab.Size = UDim2.fromOffset(if isNarrow then 24 + 8 * #name else 40 + 11 * #name, 44)
+			tab.TextSize = if isNarrow then 15 else 18
+		end)
 		tabs[name] = tab
 		local page = Instance.new("Frame")
 		page.Name = name
@@ -579,7 +619,7 @@ function AdminScreen.start()
 		words.AutomaticSize = Enum.AutomaticSize.Y
 		local row, layout = holder(coverCard, 2, true)
 		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-		local cancel = button(row, "CANCEL", "Plain", 120, 1)
+		local cancel = button(row, "CANCEL", "Plain", 100, 1)
 		local go = button(row, yes, "Danger", 40 + 11 * #yes, 2)
 		cancel.Activated:Connect(closeCover)
 		go.Activated:Connect(function()
@@ -593,7 +633,7 @@ function AdminScreen.start()
 	-- A button that shows the picked option. Pressing it lists every option with a search box.
 	local function picker(parent: Instance, options: { Option }, order: number): () -> string
 		local picked = options[1]
-		local shown = button(parent, `{picked.name}  ▼`, "Plain", 200, order)
+		local shown = button(parent, `{picked.name}  ▼`, "Plain", PICK_WIDTH, order)
 		flex(shown)
 		shown.TextXAlignment = Enum.TextXAlignment.Left
 		shown.TextWrapped = false
@@ -649,14 +689,18 @@ function AdminScreen.start()
 	local playersPage = pages.Players
 	local find = input(playersPage, "Find a player", 0)
 	find.Position = UDim2.fromOffset(16, 16)
-	find.Size = UDim2.fromOffset(LIST_WIDTH, 40)
 	local people = Ui.scroll(playersPage, 8, 4)
 	people.Position = UDim2.fromOffset(12, 64)
-	-- Leaves room at the bottom for the message after a press.
-	people.Size = UDim2.new(0, LIST_WIDTH + 8, 1, -124)
 	local detail = Ui.scroll(playersPage, 14, 4)
-	detail.Position = UDim2.fromOffset(LIST_WIDTH + 28, 12)
-	detail.Size = UDim2.new(1, -(LIST_WIDTH + 40), 1, -16)
+	table.insert(arranges, function(isNarrow)
+		find.Size = if isNarrow then UDim2.new(1, -32, 0, 40) else UDim2.fromOffset(LIST_WIDTH, 40)
+		-- Leaves room at the bottom for the message after a press.
+		people.Size = if isNarrow then UDim2.new(1, -24, LIST_SHARE, -64) else UDim2.new(0, LIST_WIDTH + 8, 1, -124)
+		detail.Position = if isNarrow then UDim2.new(0, 12, LIST_SHARE, 8) else UDim2.fromOffset(LIST_WIDTH + 28, 12)
+		detail.Size = if isNarrow
+			then UDim2.new(1, -24, 1 - LIST_SHARE, -12)
+			else UDim2.new(1, -(LIST_WIDTH + 40), 1, -16)
+	end)
 
 	local seen: { Seen } = {}
 	local target: Seen? = nil
@@ -675,7 +719,11 @@ function AdminScreen.start()
 	whoName.TextWrapped = false
 	whoName.TextTruncate = Enum.TextTruncate.AtEnd
 	local whoDetail = caption(whoText, "", 2, 14)
-	whoDetail.Size = UDim2.new(1, 0, 0, 18)
+	table.insert(arranges, function(isNarrow)
+		whoRow.Size = UDim2.new(1, 0, 0, if isNarrow then 64 else 52)
+		whoDetail.Size = UDim2.new(1, 0, 0, if isNarrow then 34 else 18)
+		whoDetail.TextWrapped = isNarrow
+	end)
 	local whoAdmin = Ui.label(whoRow, "ADMIN", 12, Ui.fonts.number)
 	whoAdmin.LayoutOrder = 3
 	whoAdmin.Size = UDim2.fromOffset(66, 24)
@@ -717,13 +765,18 @@ function AdminScreen.start()
 		local head = caption(heads, name, 1)
 		head.Size = UDim2.fromScale(0, 1)
 		flex(head)
-		caption(heads, "HOW MANY", 2).Size = UDim2.fromOffset(124, 16)
+		local howMany = caption(heads, "HOW MANY", 2)
+		howMany.Size = UDim2.fromOffset(124, 16)
+		table.insert(arranges, function(isNarrow)
+			-- The number and GIVE are on a line of their own then.
+			howMany.Visible = not isNarrow
+		end)
 		local gap = Instance.new("Frame")
 		gap.BackgroundTransparency = 1
 		gap.Size = UDim2.fromOffset(96, 16)
 		gap.LayoutOrder = 3
 		gap.Parent = heads
-		local row = line(give, order + 1)
+		local row = buttonRow(give, order + 1)
 		local pick = picker(row, options, 1)
 		local count = stepper(row, start, 1, AdminActions.MOST[kind], 2)
 		button(row, "GIVE", "Main", 96, 3).Activated:Connect(function()
@@ -774,7 +827,7 @@ function AdminScreen.start()
 		end)
 	end)
 
-	local moves = line(move, 1)
+	local moves = buttonRow(move, 1)
 	for index, step in { "GO TO", "BRING", "HEAL MECH" } do
 		button(moves, step, "Plain", 40 + 10 * #step, index).Activated:Connect(function()
 			local userId = targetId()
@@ -805,11 +858,13 @@ function AdminScreen.start()
 	local moderate = card(detail, "MODERATE", 3)
 	caption(moderate, "REASON (THE PLAYER SEES IT)", 1)
 	local reason = input(moderate, "Exploiting a bug", 2)
-	local acts = line(moderate, 3)
+	local acts = buttonRow(moderate, 3)
 	local kick = button(acts, "KICK", "Danger", 84, 1)
 	local banFor = caption(acts, "BAN FOR", 2)
 	banFor.Size = UDim2.fromOffset(70, 16)
-	banFor.TextXAlignment = Enum.TextXAlignment.Right
+	table.insert(arranges, function(isNarrow)
+		banFor.TextXAlignment = if isNarrow then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+	end)
 	local days = choice(acts, BAN_NAMES, 2, 2)
 	local ban = button(acts, "BAN", "Danger", 72, 10)
 	local actsGap = Instance.new("Frame")
@@ -982,17 +1037,20 @@ function AdminScreen.start()
 	local matchPage = pages["Match & me"]
 	local left = Ui.scroll(matchPage, 14, 4)
 	left.Position = UDim2.fromOffset(12, 12)
-	left.Size = UDim2.new(0.5, -18, 1, -16)
 	local right = Ui.scroll(matchPage, 14, 4)
 	right.Position = UDim2.new(0.5, 6, 0, 12)
 	right.Size = UDim2.new(0.5, -18, 1, -16)
+	table.insert(arranges, function(isNarrow)
+		left.Size = if isNarrow then UDim2.new(1, -24, 1, -16) else UDim2.new(0.5, -18, 1, -16)
+		right.Visible = not isNarrow
+	end)
 
 	local thisMatch = card(left, "THIS MATCH", 1)
 	local phaseText = Ui.label(thisMatch, "", 22, Ui.fonts.title)
 	phaseText.Size = UDim2.new(1, 0, 0, 28)
 	phaseText.LayoutOrder = 1
 	local readyText = note(thisMatch, "", 2)
-	local steps = line(thisMatch, 3)
+	local steps = buttonRow(thisMatch, 3)
 	for index, step in { "START NOW", "SKIP BREAK", "END MATCH" } do
 		local look: Ui.Look = if index == 1 then "Main" elseif index == 3 then "Danger" else "Plain"
 		local request: AdminActions.Request = {
@@ -1017,11 +1075,7 @@ function AdminScreen.start()
 	button(botRow, "ADD BOTS", "Main", 130, 3).Activated:Connect(function()
 		run({ action = "bots", squads = botCount() })
 	end)
-	local botEnd = line(bots, 3)
-	local botNote = note(botEnd, "Bots follow the bracket until you change them.", 1)
-	botNote.AutomaticSize = Enum.AutomaticSize.None
-	botNote.Size = UDim2.fromScale(0, 1)
-	flex(botNote)
+	local botEnd, botText = noteRow(bots, AdminActions.botsLine(nil), 3, 40)
 	button(botEnd, "REMOVE ALL", "Danger", 140, 2).Activated:Connect(function()
 		run({ action = "bots", squads = 0 })
 	end)
@@ -1031,19 +1085,15 @@ function AdminScreen.start()
 	serverText.Size = UDim2.new(1, 0, 0, 22)
 	serverText.RichText = true
 	serverText.LayoutOrder = 1
-	local serverEnd = line(server, 2, 48)
-	local serverNote =
-		note(serverEnd, "Shut down sends everyone out with a message, so they come back on the newest version.", 1)
-	serverNote.AutomaticSize = Enum.AutomaticSize.None
-	serverNote.Size = UDim2.fromScale(0, 1)
-	flex(serverNote)
+	local serverEnd =
+		noteRow(server, "Shut down sends everyone out with a message, so they come back on the newest version.", 2, 48)
 	button(serverEnd, "SHUT DOWN", "Danger", 140, 2).Activated:Connect(function()
 		confirm("Shut down this server? Everyone in it is sent out, you too.", "SHUT DOWN", function()
 			run({ action = "shutdown" })
 		end)
 	end)
 
-	local announce = card(right, "ANNOUNCE TO THIS SERVER", 1)
+	local announce = card(right, "ANNOUNCE TO THIS SERVER", 4)
 	caption(announce, "MESSAGE", 1)
 	local sendRow = line(announce, 2)
 	local message = input(sendRow, "Patch test in 5 minutes, stay in the hangar", 1)
@@ -1063,27 +1113,31 @@ function AdminScreen.start()
 		message.Text = ""
 	end)
 
-	local me = card(right, "ME", 2)
+	local me = card(right, "ME", 5)
+	table.insert(arranges, function(isNarrow)
+		local column = if isNarrow then left else right
+		announce.Parent, me.Parent = column, column
+	end)
 	local showMyGod = switch(me, "God mode for my mech", 1, function(on)
 		run({ action = "god", target = player.UserId, on = on })
 	end)
 	local showHidden = switch(me, "Hide me from other players", 2, function(on)
 		run({ action = "hide", on = on })
 	end)
-	local mine = line(me, 3)
+	local mine = buttonRow(me, 3)
 	button(mine, "REFILL MY TESTER KIT", "Main", 220, 1).Activated:Connect(function()
 		run({ action = "refill" })
 	end)
 	button(mine, "MAKE ME A NEW PLAYER", "Danger", 230, 2).Activated:Connect(function()
 		confirm(
-			"Start over as a new player? You leave the server, and the next time you join you start at the first fight.",
+			"Play one visit as a new player? You leave the server. Join again to start at the first fight. Nothing you do in that visit is kept, and your own save is back the time after.",
 			"MAKE ME NEW",
 			function()
 				run({ action = "newPlayer" })
 			end
 		)
 	end)
-	note(me, "A new player starts at the first fight. Your kit comes back the next time you join.", 4)
+	note(me, "One visit as a new player. Your own save is back the time after.", 4)
 
 	local function showMatch()
 		local state = ReplicatedStorage:FindFirstChild("MatchState")
@@ -1100,6 +1154,8 @@ function AdminScreen.start()
 		readyText.Text = if typeof(ready) == "number" and typeof(needed) == "number"
 			then `{ready} squads ready of {needed} needed`
 			else ""
+		local set = state and state:GetAttribute("AdminBots")
+		botText.Text = AdminActions.botsLine(if typeof(set) == "number" then set else nil)
 		serverText.Text =
 			`Place version <b>{game.PlaceVersion}</b> · <b>{#Players:GetPlayers()}</b> of {Players.MaxPlayers} players · up <b>{uptime(
 				workspace.DistributedGameTime
@@ -1122,7 +1178,7 @@ function AdminScreen.start()
 	local awayReason = input(awayRow, "Teaming in Solo", 2)
 	flex(awayName)
 	flex(awayReason)
-	local awayEnd = line(away, 3, 40)
+	local awayEnd = buttonRow(away, 3)
 	local forLabel = caption(awayEnd, "FOR", 0)
 	forLabel.Size = UDim2.fromOffset(34, 16)
 	local awayDays = choice(awayEnd, BAN_NAMES, 3, 0)
@@ -1250,7 +1306,7 @@ function AdminScreen.start()
 			end
 		end
 		local hud = playerGui:FindFirstChild("MatchHud")
-		for _, name in { "MatchPlate", "SquadScores", "NextMatch" } do
+		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "Skip" } do
 			avoid(hud and hud:FindFirstChild(name, true))
 		end
 		local weapons = playerGui:FindFirstChild("WeaponBar")
@@ -1274,6 +1330,8 @@ function AdminScreen.start()
 		frame.Visible = false
 		closeCover()
 	end)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 
 	while true do
 		task.wait(RELOAD_EVERY)

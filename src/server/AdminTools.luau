@@ -287,21 +287,24 @@ function AdminTools.unban(userId: number): Result
 	return result(true, "Unbanned")
 end
 
-function AdminTools.wipe(admin: Player, userId: number): Result
+function AdminTools.wipe(userId: number): Result
 	local player = find(userId)
 	if not player then
 		return result(false, "Only players in this server can be wiped")
 	end
-	local self = player == admin
-	if not PlayerData.wipe(player, "An admin reset your save. Join again to start over.", self) then
+	if not PlayerData.wipe(player, "An admin reset your save. Join again to start over.") then
 		return result(false, "The new save couldn't be stored, so nothing changed")
 	end
 	return result(true, `Wiped {player.Name}'s save`)
 end
 
 function AdminTools.newPlayer(admin: Player): Result
-	if not PlayerData.wipe(admin, "Join again to play as a new player. Your kit comes back the time after.", true) then
-		return result(false, "The new save couldn't be stored, so nothing changed")
+	if PlayerData.isVisiting(admin) then
+		return result(false, "You are a new player right now. Join again to get your own save back")
+	end
+	local message = "Join again to play one visit as a new player. Your own save is back the time after."
+	if not PlayerData.visitAsNew(admin, message) then
+		return result(false, "Your save couldn't be stored, so nothing changed")
 	end
 	return result(true, "")
 end
@@ -379,10 +382,7 @@ end
 
 function AdminTools.bots(squads: number): Result
 	Match.setBots(squads)
-	return result(
-		true,
-		if squads > 0 then `{squads} squads of bots join each match` else "No bots join the next matches"
-	)
+	return result(true, AdminActions.botsLine(squads))
 end
 
 function AdminTools.shutdown(): Result

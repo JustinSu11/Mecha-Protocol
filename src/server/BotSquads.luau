@@ -405,13 +405,15 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 	return ready
 end
 
--- Lets the bots go once the lifts are up. `targets` returns the mechs that a squad may fight.
-function BotSquads.start(targets: (squad: number) -> { Model })
+-- Lets the bots go once the lifts are up. `targets` returns the mechs that a squad may fight. With `isEasy`, none of them
+-- aims well.
+function BotSquads.start(targets: (squad: number) -> { Model }, isEasy: boolean)
 	for mech, bot in fighting do
 		local root = mech.PrimaryPart
 		if mech.Parent and root then
 			root.Anchored = false
-			Bots.add(mech, BotBrain.skill(random:NextNumber()), function()
+			local roll = random:NextNumber()
+			Bots.add(mech, if isEasy then BotBrain.easySkill(roll) else BotBrain.skill(roll), function()
 				return targets(bot.squad)
 			end)
 		end

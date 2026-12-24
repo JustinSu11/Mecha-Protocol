@@ -4,6 +4,8 @@
 local Achievements = require("./Achievements")
 local BuildRules = require("./BuildRules")
 local Crates = require("./Crates")
+local FirstBuild = require("./FirstBuild")
+local FirstSteps = require("./FirstSteps")
 local Levels = require("./Levels")
 local Looks = require("./Looks")
 local Paint = require("./Paint")
@@ -44,8 +46,13 @@ function TesterKit.fill(save: SaveRecord.Save)
 		save.extras[Looks.key(look.id)] = 1
 	end
 	save.scrap = math.max(save.scrap, TesterKit.SCRAP)
-	-- Testers go straight to the hangar. Turn the kit off to try the first fight.
+	-- Testers go straight to the hangar and know the builder. Turn the kit off to try the first fight, the
+	-- tips and the first steps.
 	save.firstFightDone = true
+	save.extras[FirstBuild.DONE] = 1
+	for _, step in FirstSteps.list do
+		save.extras[FirstSteps.key(step.id)] = 1
+	end
 end
 
 return TesterKit

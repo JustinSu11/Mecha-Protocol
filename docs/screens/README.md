@@ -56,6 +56,15 @@ Approved by Justin on 2026-12-21, after Robocraft's Robot Shop, whose side panel
 | --- | --- |
 | What a copied build still needs | [missing-parts](builder/missing-parts.jpg) |
 
+## First-time tips
+
+Justin asked for short tips that show only the first time on 2026-12-23. Claude drew them, and Justin hasn't judged the look yet. They follow Roblox's [onboarding techniques](https://create.roblox.com/docs/production/game-design/onboarding-techniques): help comes when a player gets to a place, and Hello Kitty Cafe marks the button to press. The parts on the cards are sample icons.
+
+| What | Computer, phone sideways, controller |
+| --- | --- |
+| The builder: pick a part, put it on, save | [first-build](builder/first-build.jpg) |
+| The builder: a new player's first gun goes on with one click | [first-part](builder/first-part.jpg) |
+
 ## Alerts and boosts
 
 Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
@@ -189,6 +198,7 @@ Time played was drawn by Claude on 2026-12-22 in the Robocraft look, after Justi
 
 | Screen | PC, phone sideways below, upright phone at the right |
 | --- | --- |
+| A new player's first steps, and the next one in the hangar | [first-steps](daily/first-steps.jpg) |
 | Time played tab | [time-played](daily/time-played.jpg) |
 | Matches tab with the week's Warden Crate | [matches-week](daily/matches-week.jpg) |
 | Today's count on DAILY, and what friends add on INVITE | [hangar-counts](daily/hangar-counts.jpg) |

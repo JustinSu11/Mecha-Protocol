@@ -38,6 +38,8 @@ local environment: { [string]: any } = {
 				-- The ground is at 0.
 				return if start.Position.Y + way.Y <= 0 then { Position = Vector3.zero } else nil
 			end
+			-- Roblox refuses a longer one and only warns about it.
+			assert(way.Magnitude <= 1024, `A shape cast of {way.Magnitude // 1} studs is too long`)
 			for ahead = 0, way.Magnitude, 5 do
 				for aside = -size.X / 2, size.X / 2, 5 do
 					if blocked(start.Position + way.Unit * ahead + start.RightVector * aside, 0) then
@@ -282,20 +284,96 @@ environment.workspace.Raycast = function(_, from, way)
 		},
 	}
 end
-for _, steer in { "car", "tank" } do
-	walls = { { at = Vector3.new(0, 0, -155), size = Vector3.new(70, 0, 10) } }
+local function chase(steer: string, from, enemyAt, what: string)
+	local mech = newMech(steer, from, Vector3.new(0, 0, -1))
+	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
+	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+		return { mech, enemy }
+	end)
+	local seconds, nearest = 0, math.huge
+	while nearest > 100 and seconds < 60 do
+		run(mech)
+		seconds += FRAME
+		nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+	end
+	assert(nearest <= 100, `A {steer} bot {what}`)
+	-- The loop drives every bot there is, so this one stops thinking about it.
+	mech.Parent, mech.PrimaryPart = nil, nil
+end
+-- The arena's wrecks and heaps are a few hundred studs wide, and a match lasts minutes, so nobody may wait a minute for a
+-- bot. The bot starts in front of the middle of the wall, which is the longest way around, and a bit beside it.
+for _, steer in { "strafe", "car", "tank" } do
+	for _, width in { 70, 140, 300, 500 } do
+		for _, aside in { 0, 40 } do
+			walls = { { at = Vector3.new(aside, 0, -155), size = Vector3.new(width, 0, 10) } }
+			local what = `{aside} beside the middle never got around a wall of {width} studs`
+			chase(steer, Vector3.zero, Vector3.new(0, 0, -350), what)
+		end
+	end
+end
+
+-- On the real map a bot on legs stepped back and forth for 28 seconds between a wall and a chimney, on 2026-12-24. With
+-- something on both sides of it, neither way along the wall leads out. It has to back out first, and then go around.
+for _, steer in { "strafe", "car", "tank" } do
+	for _, deep in { 60, 120 } do
+		-- A wall in front of it, and one on each side that comes toward it. It has 15 studs to each of those.
+		walls = {
+			{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+			{ at = Vector3.new(-50, 0, deep / 2 - 40), size = Vector3.new(10, 0, deep) },
+			{ at = Vector3.new(50, 0, deep / 2 - 40), size = Vector3.new(10, 0, deep) },
+		}
+		chase(steer, Vector3.zero, Vector3.new(0, 0, -350), `never got out of a corner {deep} studs deep`)
+	end
+end
+-- Between two walls that are only a little farther apart than it is wide, it can't back out and has to go along them.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = {
+		{ at = Vector3.new(0, 0, -WIDE - 8), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(0, 0, WIDE + 8), size = Vector3.new(130, 0, 10) },
+	}
+	chase(steer, Vector3.zero, Vector3.new(0, 0, -350), "never got out from between two walls")
+end
+-- With the ground behind it a bot on legs froze in Studio on the same day, because it only pushed backward. However
+-- closed in it is, it keeps trying the other ways.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = {
+		{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(0, 0, 45), size = Vector3.new(130, 0, 10) },
+		{ at = Vector3.new(-50, 0, 0), size = Vector3.new(10, 0, 100) },
+		{ at = Vector3.new(50, 0, 0), size = Vector3.new(10, 0, 100) },
+	}
 	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
 	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
 	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
 		return { mech, enemy }
 	end)
-	local seconds, nearest = 0, math.huge
-	while nearest > 100 and seconds < 40 do
+	local from, still, longest = Vector3.zero, 0, 0
+	for _ = 1, 60 / FRAME do
 		run(mech)
-		seconds += FRAME
-		nearest = math.min(nearest, (enemy.PrimaryPart.Position - mech.PrimaryPart.Position).Magnitude)
+		still += FRAME
+		if (mech.PrimaryPart.Position - from).Magnitude > 8 then
+			from, still = mech.PrimaryPart.Position, 0
+		end
+		longest = math.max(longest, still)
 	end
-	assert(nearest <= 100, `A {steer} bot never got around the wall to its enemy`)
+	assert(longest < 10, `A closed in {steer} bot stood still for {longest // 1} seconds`)
+	mech.Parent, mech.PrimaryPart = nil, nil
 end
+
+-- Out of a very long dead end it backs so far that the look back to its enemy gets too long for one shape cast.
+walls = {
+	{ at = Vector3.new(0, 0, -45), size = Vector3.new(130, 0, 10) },
+	{ at = Vector3.new(-50, 0, 960), size = Vector3.new(10, 0, 2000) },
+	{ at = Vector3.new(50, 0, 960), size = Vector3.new(10, 0, 2000) },
+}
+local mech = newMech("strafe", Vector3.zero, Vector3.new(0, 0, -1))
+local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
+Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	return { mech, enemy }
+end)
+for _ = 1, 40 / FRAME do
+	run(mech)
+end
+assert(mech.PrimaryPart.Position.Z > 1024, "The bot didn't back far enough out of the dead end for this test")
 
 print("ok: bots on wheels, tracks and legs get around a wall, in the hangar and in a fight")
