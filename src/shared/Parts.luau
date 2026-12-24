@@ -85,6 +85,8 @@ export type Part = {
 	-- Parts made for hitting: damage per stud per second of a collision, and the share of it they take themselves.
 	impact: number?,
 	recoil: number?,
+	-- Blades only: damage each time it cuts, for as long as it touches an enemy. See `Saw`.
+	cut: number?,
 	gun: Gun?,
 	ability: Ability?,
 	-- Thrusters only: how hard it pushes in the direction it faces.
@@ -549,6 +551,7 @@ local list: { [string]: Part } = {
 		size = { 4, 12, 44 },
 		impact = 5,
 		recoil = 0.1,
+		cut = 32,
 		mount = "Back",
 		snaps = {},
 	},
@@ -861,6 +864,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.speed = if junk.speed then math.round(junk.speed * (times.speed or 1)) else nil
 	part.carry = strong(junk.carry, "carry")
 	part.impact = sets.impact or strong(junk.impact, "impact")
+	part.cut = strong(junk.cut, "cut")
 	part.thrust = strong(junk.thrust, "thrust")
 	part.shield = strong(junk.shield, "shield")
 	part.climb = sets.climb or junk.climb

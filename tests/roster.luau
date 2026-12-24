@@ -15,7 +15,8 @@ type Stats = { [string]: number }
 type Claim = { stat: string, times: number?, is: number?, was: number?, within: number? }
 
 -- "Part grades": every grade is 5% of the Junk part stronger than the one before. Only these numbers grow.
-local GROWS = { health = true, carry = true, impact = true, thrust = true, shield = true, damage = true, far = true }
+local GROWS =
+	{ health = true, carry = true, impact = true, cut = true, thrust = true, shield = true, damage = true, far = true }
 -- "Collisions": a part that isn't made for hitting has an impact rating of 2, at every grade.
 local USUAL_IMPACT = 2
 
@@ -29,6 +30,7 @@ local function statsOf(part: Parts.Part): Stats
 	add("speed", part.speed)
 	add("carry", part.carry)
 	add("impact", part.impact)
+	add("cut", part.cut)
 	add("recoil", part.recoil)
 	add("thrust", part.thrust)
 	add("climb", part.climb)
@@ -92,6 +94,11 @@ local function read(text: string, plain: Stats): { Claim }?
 	local percent, word, what = string.match(text, "^(%d+)%% (%a+) ([%a ]+)$")
 	if percent and (word == "more" or word == "less") then
 		local stat = MORE[what]
+		-- A blade cuts and charges, and its style changes both.
+		if what == "damage" and has("cut") then
+			local times = factor(percent, word == "more")
+			return { { stat = "impact", times = times }, { stat = "cut", times = times } }
+		end
 		if what == "damage" then
 			stat = if has("damage") then "damage" else "impact"
 		end

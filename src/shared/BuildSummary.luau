@@ -8,11 +8,13 @@ local MechStats = require("./MechStats")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local Reload = require("./Reload")
+local Saw = require("./Saw")
 
 local BuildSummary = {}
 
 export type Check = { name: string, ok: boolean, text: string }
--- Firepower is the damage per second of every gun and fist firing at once. Size is width, height and length.
+-- Firepower is the damage per second of every gun and fist firing at once, with every blade touching an enemy. Size is
+-- width, height and length.
 export type Summary = {
 	power: number,
 	bracket: string,
@@ -59,12 +61,14 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 	local abilities = 0
 	-- More guns of one kind add less and less, see Reload.share.
 	local guns: { [string]: number } = {}
+	local blades = 0
 	for _, placed in build do
 		local job = Parts.jobs[placed.id]
 		local gun = Parts.list[placed.id].gun
 		if job and gun then
 			guns[job] = (guns[job] or 0) + 1
 		end
+		blades += if Parts.list[placed.id].cut then 1 else 0
 	end
 	for _, placed in build do
 		local part = Parts.list[placed.id]
@@ -82,6 +86,9 @@ function BuildSummary.of(build: BuildRules.Build, owned: { [string]: number }): 
 				1 / crowd,
 				overclocked
 			) + Reload.charge(gun))
+		end
+		if part.cut then
+			firepower += part.cut / Saw.every(blades)
 		end
 	end
 	local short = 0

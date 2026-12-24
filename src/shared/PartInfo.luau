@@ -6,6 +6,7 @@ local Flak = require("./Flak")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local Reload = require("./Reload")
+local Saw = require("./Saw")
 local Sets = require("./Sets")
 local Styles = require("./Styles")
 
@@ -141,6 +142,11 @@ function PartInfo.lines(id: string): { string }
 					else "each shot"}`
 			)
 		end
+	end
+	if part.cut then
+		-- More blades take turns, so each of them cuts less often.
+		local often = string.format("%.1f", 1 / Saw.every(1))
+		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
 		table.insert(lines, `Ramming deals {show(part.impact)} damage for each stud per second of speed`)
