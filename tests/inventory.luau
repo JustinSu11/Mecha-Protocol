@@ -145,4 +145,8 @@ local guns = Inventory.stock(owned, "Weapon")
 assert(table.concat(guns, " ") == "ForbiddenCannon RiotCannon JunkCannon", table.concat(guns, " "))
 assert(#Inventory.stock({}) == 0)
 
+-- The starter mech has one cannon. A part it doesn't have counts as none.
+assert(Inventory.count(StarterKit.build, "JunkCannon") == 1, "The starter mech's cannon isn't counted once")
+assert(Inventory.count(StarterKit.build, "JunkMachineGun") == 0, "A part that isn't on the mech is counted")
+
 print("ok: parts left, tabs, sorting, searching, quick slots and the inventory window's list")
