@@ -181,7 +181,7 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
 - Claude's choices: it is about 1,600 studs high in the middle, so mechs can fly over the tallest wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
-- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it.
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 420 studs under the arena's floor, where nobody could hit it. From down there a mech goes back to where it last stood on the ground, so one that fell through a hole in the map isn't lost either (Claude's choices).
 
 **Where the lifts come up**
 
@@ -857,6 +857,7 @@ Against two enemies it is 36% to 77%. A narrow tank falls in up to 2% of its liv
 - **After 3 seconds its pilot can get up** with the jump key: Space, the gamepad's A or Roblox's Jump button, or a tap on the GET UP button. It rights itself in a second. The prompt is the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e).
 - The pilot's own device moves its mech, so the server tells that device about each push. Bots tip on the server, and get up as soon as the 3 seconds are over.
 - Steep ground doesn't tip a mech yet. The 3 second wait and the 1 second to get up are Claude's choice, to tune in playtests.
+- **A mech never stays stuck on what is under its belly,** such as a girder between its legs. If its feet hang in the air for 0.3 seconds while its pilot walks, it pushes itself up at 20 studs a second until its feet are over the thing, and steps off. Its legs also don't press its body onto something it lies on, such as the edge of a low ledge, so it slides off. The push ends as soon as nothing is under its body, so walking off a ledge never lifts it. Standing still, it stays where it is. Mechs on hover pads and mechs without movement parts don't do this. The numbers are Claude's choice, to tune in playtests.
 
 **Wheels and tracks steer like vehicles**
 
