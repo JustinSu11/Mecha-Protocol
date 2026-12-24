@@ -15,6 +15,8 @@ local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local Carried = require(script.Parent:WaitForChild("Carried"))
+local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 
 local FightFeedback = {}
 
@@ -22,6 +24,10 @@ local FightFeedback = {}
 local MARK_FOR, COUNT_FOR = 0.2, 0.9
 -- How far the marks sit from the aim spot, and how long they are, in pixels.
 local MARK_AT, MARK_LENGTH = 11, 10
+-- Seconds the line about a lost gun stays, and longer when it was the last one. Then its size, and how far its bottom
+-- sits above the aim spot, in pixels: over the marks and the damage count, so it never covers the line below.
+local LOST_FOR, LAST_LOST_FOR = 3, 6
+local LOST_WIDTH, LOST_HEIGHT, LOST_ABOVE = 300, 40, 36
 
 local function number(source: Instance?, name: string, otherwise: number): number
 	local value = source and source:GetAttribute(name)
@@ -98,7 +104,23 @@ function FightFeedback.start()
 	status.TextXAlignment = Enum.TextXAlignment.Center
 	status.TextWrapped = false
 	status.Visible = false
+	local notice = Ui.label(gui, "", 16, Ui.fonts.number)
+	notice.AnchorPoint = Vector2.new(0.5, 1)
+	notice.Size = UDim2.fromOffset(LOST_WIDTH, LOST_HEIGHT)
+	notice.TextColor3 = Ui.colors.short
+	notice.TextStrokeColor3 = Ui.colors.ink
+	notice.TextStrokeTransparency = 0
+	notice.TextXAlignment = Enum.TextXAlignment.Center
+	notice.TextYAlignment = Enum.TextYAlignment.Bottom
+	notice.TextWrapped = false
+	notice.Visible = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	-- The armed mech's guns a moment ago, and those that broke off while the line about them shows.
+	local gunsOf: Instance? = nil
+	local guns: { string } = {}
+	local lost: { string } = {}
+	local lostUntil = 0
 
 	local watched: Instance? = nil
 	local dealt, power, kills = 0, 1, 0
@@ -126,6 +148,24 @@ function FightFeedback.start()
 			GameSounds.play("Kill")
 		end
 		dealt, power, kills = nowDealt, nowPower, nowKills
+
+		local armed = if mech and mech:GetAttribute("Armed") == true then mech else nil
+		local nowGuns = WeaponPick.guns(if armed then Carried.of(armed).guns else {})
+		if armed ~= gunsOf or now >= lostUntil then
+			table.clear(lost)
+		end
+		if armed == gunsOf then
+			local gone = WeaponPick.lost(guns, nowGuns)
+			-- A repair brought a gun back, so the line is out of date.
+			if #WeaponPick.lost(nowGuns, guns) > 0 then
+				table.clear(lost)
+			end
+			if #gone > 0 then
+				table.move(gone, 1, #gone, #lost + 1, lost)
+				lostUntil = now + if #nowGuns == 0 then LAST_LOST_FOR else LOST_FOR
+			end
+		end
+		gunsOf, guns = armed, nowGuns
 		local nowBeat = if mech then FightFeel.beat(nowPower, now) else nil
 		if nowBeat and nowBeat ~= beat then
 			GameSounds.play("LowPower")
@@ -166,6 +206,17 @@ function FightFeedback.start()
 				elseif own then own
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				else "Repairing"
+		end
+		local words = FightFeel.lostGuns(
+			lost,
+			#guns,
+			mech ~= nil and mech:GetAttribute("InMatch") == true,
+			number(mech, "Scrap", 0)
+		)
+		notice.Visible = spot ~= nil and words ~= nil
+		if spot and words then
+			notice.Text = words
+			notice.Position = UDim2.fromOffset(spot.X, spot.Y - LOST_ABOVE)
 		end
 		if spot and status.Visible then
 			local screen = TvScale.size(gui)
