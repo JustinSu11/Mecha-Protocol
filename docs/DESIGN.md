@@ -1729,6 +1729,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
+- **Buying one keeps its page open.** The page goes to the top, says it was bought and has the button to open it. If it can't be bought, the reason shows right above the buy button (Claude's choice). The page never asks the player to buy another one.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - **Ten Warden Crates opened at once always hold a Siege part or better.** Justin approved it on 2026-12-23. If the first nine main parts are all below Siege and the tenth would be too, the tenth is a Siege part of the picked kind. The chances of Warlord and Colossus don't change. Fewer than ten promise nothing, and no other crate does this. The Warden Crate's page says so.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
