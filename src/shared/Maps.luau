@@ -1,19 +1,21 @@
 --!strict
--- The arena maps the game rotates through, and the name players see for each.
+-- The arena maps the game rotates through, and the name players see for each. Every map is a place of its own in the
+-- experience, with its ground saved in it, because a server would need over a minute to build the ground.
 local Maps = {}
 
-export type Map = { id: string, name: string, season: number }
+-- `place` is the id of the map's place, and 0 while there is none.
+export type Map = { id: string, name: string, season: number, place: number }
 
 -- To add a map for a new season, add one line at the end with that season's number. Never change an id.
 Maps.list = table.freeze({
-	{ id = "Mechyard", name = "The Mechyard", season = 1 },
-	{ id = "DryDock", name = "Dry Dock", season = 1 },
-	{ id = "Glacier", name = "Glacier Steps", season = 1 },
-	{ id = "Crevasse", name = "The Crevasse", season = 1 },
-	{ id = "Fairground", name = "Old Fairground", season = 1 },
-	{ id = "WatchHill", name = "Watch Hill", season = 1 },
-	{ id = "Caldera", name = "The Caldera", season = 1 },
-	{ id = "SlagWorks", name = "Slag Works", season = 1 },
+	{ id = "Mechyard", name = "The Mechyard", season = 1, place = 0 },
+	{ id = "DryDock", name = "Dry Dock", season = 1, place = 0 },
+	{ id = "Glacier", name = "Glacier Steps", season = 1, place = 0 },
+	{ id = "Crevasse", name = "The Crevasse", season = 1, place = 0 },
+	{ id = "Fairground", name = "Old Fairground", season = 1, place = 0 },
+	{ id = "WatchHill", name = "Watch Hill", season = 1, place = 0 },
+	{ id = "Caldera", name = "The Caldera", season = 1, place = 0 },
+	{ id = "SlagWorks", name = "Slag Works", season = 1, place = 0 },
 }) :: { Map }
 
 -- The ids of all maps there are in `season`, in the order of the list.
@@ -27,10 +29,10 @@ function Maps.inSeason(season: number): { string }
 	return ids
 end
 
-function Maps.name(id: string): string?
+function Maps.get(id: string): Map?
 	for _, map in Maps.list do
 		if map.id == id then
-			return map.name
+			return map
 		end
 	end
 	return nil

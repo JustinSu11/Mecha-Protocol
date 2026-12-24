@@ -102,6 +102,9 @@ modules.ArenaLaunch = {
 	isSearching = function()
 		return false
 	end,
+	timeLeft = function()
+		return nil
+	end,
 	launch = function()
 		launches += 1
 	end,
