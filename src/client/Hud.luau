@@ -525,6 +525,7 @@ function Hud.start()
 	local updateAlert = AlertBanner.create(alertGui)
 	-- Shows during a first fight. Alerts wait until it is over.
 	local skip = Ui.button(gui, "")
+	skip.Name = "Skip"
 	skip.AnchorPoint = Vector2.new(0.5, 0)
 	skip.Size = UDim2.fromOffset(SKIP_WIDTH, SKIP_HEIGHT)
 	skip.Visible = false
