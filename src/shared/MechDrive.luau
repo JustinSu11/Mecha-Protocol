@@ -75,6 +75,9 @@ local HANG_STILL = 1
 -- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
 local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 
+-- A flyer that aims up for this many seconds without getting any higher is under a roof.
+local ROOF_TIME = 0.25
+
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How high over the ground each hover mech floats now, when its pilot has moved it.
@@ -95,6 +98,8 @@ local floated: { [Model]: number } = {}
 
 -- For how many seconds each mech has hung on something.
 local hangs: { [Model]: number } = {}
+-- For how many seconds each flyer has aimed up without rising.
+local stops: { [Model]: number } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -526,6 +531,7 @@ function MechDrive.forget(mech: Model)
 	jumpHeld[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
+	stops[mech] = nil
 	trails[mech] = nil
 	lifts[mech] = nil
 	seenGaps[mech] = nil
@@ -697,7 +703,10 @@ function MechDrive.step(
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
-		local pull = Flight.pull(root.AssemblyLinearVelocity.Y, upward, workspace.Gravity, seconds, isLifted)
+		local rise = root.AssemblyLinearVelocity.Y
+		local stopped = if upward > HANG_STILL and math.abs(rise) < HANG_STILL then (stops[mech] or 0) + seconds else 0
+		stops[mech] = if stopped > 0 then stopped else nil
+		local pull = Flight.pull(rise, upward, workspace.Gravity, seconds, isLifted, stopped > ROOF_TIME)
 		local steer = if aim then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
