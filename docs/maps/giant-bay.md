@@ -23,19 +23,24 @@ All numbers are Claude's choice, worked out from a mech of 330 studs that needs 
 
 The 32 bays stay. A walk of 380 studs from dock to lift becomes 785: about 13 seconds instead of 6 on legs that do 60 studs a second.
 
-The door comes down in four leaves of 88 studs that hang behind one another, because a door in one piece would stick out of the roof.
+The door comes down in four leaves of 88 studs that hang behind one another, because a door in one piece would stick out of the roof. The top one hangs closest to the hangar, right behind the lintel, so no dark slot shows over the closed door.
 
 ## The dock
 
 **Every bay has the same big dock, for small mechs too.** Justin picked that on 2026-12-24 over a dock in three sizes.
 
-**A lift like MechWarrior 5's in place of walkways.** Justin asked for it on 2026-12-24: "I want more like mech warrior 5, they have like a lift instead of a catwalk". The mech stands free on its floor, with only the spine behind it. An open tower stands beside its way out, next to the pilot's rig. Its platform goes up to 15 studs below the top of the mech in this dock, and slides towards it until about 15 studs are left, so a pilot gets close to a small mech too. It comes down by itself after 3 seconds with nobody on it, and when the mech gets a pilot. Going up is optional: the rig and the build desk stay on the floor. The numbers are Claude's choice.
+**A lift like MechWarrior 5's in place of walkways.** Justin asked for it on 2026-12-24: "I want more like mech warrior 5, they have like a lift instead of a catwalk". The mech stands free on its floor, with only the spine behind it. An open tower stands beside its way out, next to the pilot's rig. Its platform goes up to 15 studs below the top of the mech in this dock, and then slides towards it until about 15 studs are left to the closest part at that height. So a pilot gets close to the head of a small mech too, and to a gun on a mast in the middle of a wide one. It comes down by itself after 3 seconds with nobody on it, and when the mech gets a pilot. Going up is optional: the rig and the build desk stay on the floor. The numbers are Claude's choice.
 
 | Mech | The platform goes up | and out | in |
 | --- | --- | --- | --- |
 | 80 wide, 110 high, 58 deep | 94 studs | 186 studs | 5.7 s |
-| 120 in every direction | 104 | 157 | 4.8 s |
-| 330 in every direction | 314 | 29 | 6.3 s |
+| 120 in every direction | 104 | 157 | 5.6 s |
+| 330 in every direction | 314 | 29 | 5.8 s |
+
+**It works in Studio** (2026-12-24, in a local copy, with plain bars in place of its model): up and down with a small, a 330-stud and a lopsided mech, and nobody falls off by jumping at the railings. Since then it goes up first and slides after that, and it gets closer to a lopsided mech. That part isn't seen in Studio yet.
+
+**The spine and the bay number go away on a pilot's own screen** while they are between the mech and its camera, like the roof over a tall one. They carry the tag `BehindMech`. In Studio the black back of the number covered most of a 330-stud mech (Claude's choice).
+
 [dock.py](../../models/map/dock.py) makes its pieces, [giant_bay.luau](../../models/map/giant_bay.luau) builds the hall and the airlock around it, [dock.luau](../../models/map/dock.luau) puts the dock into them, and [DockPlan](../../src/shared/DockPlan.luau) has the numbers they share with the code. The hall is plain parts at final size: they stay as what mechs and pilots bump into, and the modeled walls, roof and floor go in front of them. [A test](../../tests/giantBay.luau) runs these scripts and checks that the biggest mech gets from its dock to the lift.
 
 ## References

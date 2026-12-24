@@ -80,11 +80,11 @@ local function clearLength(from: Vector3, line: Vector3, params: RaycastParams):
 	return if hit then hit.Distance else line.Magnitude
 end
 
--- How high the mech reaches above its root, and how tall it is.
-local function measure(root: BasePart): (number, number)
+-- How high the mech reaches above its root, how tall it is, and how far it reaches to the side.
+local function measure(root: BasePart): (number, number, number)
 	local mech = root.Parent
 	if not mech or not mech:IsA("Model") then
-		return 0, 0
+		return 0, 0, 0
 	end
 	local box, size = mech:GetBoundingBox()
 	-- The box leans with the mech.
@@ -93,13 +93,14 @@ local function measure(root: BasePart): (number, number)
 		+ math.abs(box.UpVector.Y) * size.Y
 		+ math.abs(box.LookVector.Y) * size.Z
 	) / 2
-	return box.Position.Y + half - root.Position.Y, 2 * half
+	return box.Position.Y + half - root.Position.Y, 2 * half, math.max(size.X, size.Z) / 2
 end
 
--- Takes the roof away if the view of a mech this tall doesn't fit under it.
-local function openRoof(middle: Vector3, top: number, tall: number)
+-- Takes away the roof if the view of a mech this tall doesn't fit under it, and the back of its dock if that is in the way.
+-- The camera wants to be `distance` away in the direction `way`.
+local function openBay(middle: Vector3, top: number, tall: number, wide: number, way: Vector3, distance: number)
 	local start = CameraFrame.start(tall, nearest, farthest)
-	Overhead.update(middle, middle.Y + top - tall, middle.Y + CameraFrame.eye(top, start))
+	Overhead.update(middle, middle.Y + top - tall, wide, way * distance, middle.Y + CameraFrame.eye(top, start))
 end
 
 -- Which way the mouse has turned the view, or nothing while the mouse is free.
@@ -180,8 +181,16 @@ local function guard()
 		end
 		local isNew = subject ~= root
 		if isNew or os.clock() - measuredAt > MEASURE_EVERY then
-			reaches, tall = measure(root)
-			openRoof(middle, reaches, tall)
+			local wide
+			reaches, tall, wide = measure(root)
+			openBay(
+				middle,
+				reaches,
+				tall,
+				wide,
+				way,
+				if isNew then CameraFrame.start(tall, nearest, farthest) else wanted
+			)
 			measuredAt = os.clock()
 		end
 		if isNew then

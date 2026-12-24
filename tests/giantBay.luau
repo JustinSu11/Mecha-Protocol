@@ -84,5 +84,21 @@ for _, slot in { 1, 22 } do
 	end
 	-- Where two leaves only touch, light shines through, as it did in Studio on 2026-12-24.
 	assert(overlaps >= #leaves - 1, "The leaves of the closed door don't overlap")
+	-- From the hangar nobody sees over the top leaf, under the lintel at 350. In Studio there was a dark slot.
+	table.sort(leaves, function(a, b)
+		return a:GetAttribute("Leaf") < b:GetAttribute("Leaf")
+	end)
+	local lintel = nil
+	for _, part in ring:GetDescendants() do
+		lintel = if part.Name == "Lintel" then GiantBayKit.boxOf(turn, part) else lintel
+	end
+	local top = GiantBayKit.boxOf(turn, leaves[1])
+	local edge = top.high.Y - DockPlan.leafDrop(1, #leaves, leaves[1].Size.Y, 1)
+	local between = lintel.low.Z - top.high.Z
+	assert(between >= 0, "The top leaf hangs inside the lintel")
+	for _, away in { 60, 200, 595 } do
+		local over = lintel.low.Y + (lintel.low.Y - 5) / away * between
+		assert(over < edge, `A pilot {away} studs from the closed door sees {over - edge} studs over it`)
+	end
 end
 print("ok: the biggest mech gets from its dock to the lift in the new bay, with ground under it all the way")

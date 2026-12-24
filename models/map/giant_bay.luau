@@ -125,7 +125,8 @@ return function(yard, slot, options)
 	x = half(DOOR)
 	block("Wall", "Front", "Bay", -x, 0, DOOR - THICK, -WIDE / 2, ROOF, DOOR, CONCRETE)
 	block("Wall", "Front", "Bay", WIDE / 2, 0, DOOR - THICK, x, ROOF, DOOR, CONCRETE)
-	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
+	-- It starts right in front of the top leaf of the door.
+	block("Lintel", "Front", "Bay", -WIDE / 2, HIGH, DOOR - 1.9, WIDE / 2, ROOF, DOOR + 4, CONCRETE)
 	for z = DOOR + 60, WALL - 40, 120 do
 		block("RoofBeam", "Top", "Bay", -half(z), BEAMS, z - 7, half(z), ROOF, z + 7, DARK)
 	end
@@ -222,7 +223,8 @@ return function(yard, slot, options)
 	lock.ReadyCenter.CFrame = bay * CFrame.new(0, 60, middle)
 	lock.Forcefield.Size = V(WIDE, HIGH, 1)
 	lock.Forcefield.CFrame = bay * CFrame.new(0, HIGH / 2, ARENA)
-	-- The leaves hang one behind the other. The first one ends highest, and HangarDoor is the last, which reaches the floor.
+	-- The leaves hang one behind the other. The first one ends highest, and HangarDoor is the last, which reaches the floor. The
+	-- first one is closest to the hangar, right behind the lintel, or a dark slot shows over the closed door.
 	local leaf = HIGH / LEAVES
 	for _, item in lock:GetChildren() do
 		if item.Name == "DoorLeaf" then
@@ -237,7 +239,7 @@ return function(yard, slot, options)
 	for index = 1, LEAVES do
 		local part = if index == LEAVES then door else door:Clone()
 		part.Name = if index == LEAVES then "HangarDoor" else "DoorLeaf"
-		part.CFrame = bay * CFrame.new(0, HIGH + (leaf + OVERLAP) / 2, DOOR - THICK + 3.5 * index - 1.5)
+		part.CFrame = bay * CFrame.new(0, HIGH + (leaf + OVERLAP) / 2, DOOR - THICK + 3.5 * (LEAVES + 1 - index) - 1.5)
 		part:SetAttribute("Leaf", index)
 		part.Parent = lock
 	end
