@@ -179,8 +179,8 @@ def dock_frame():
                     p.bolt(frame(R(s * COLUMN + dx * HEAVY, 6.2, z + dz * HEAVY), (1, 0, 0), (0, 1, 0)), 0, 0, 0, 1.1)
             for y in LEVELS:
                 # The bracket that carries each walkway.
-                p.girder("Hardware", (s * (OUT + 5), y - 24, z), (s * (IN + 3), y - 5.4, z), 3, 4.5)
-                p.girder("Primary", (s * (OUT + 5), y - 7, z), (s * (IN + 1), y - 7, z), 4, 3.2)
+                p.girder("Hardware", (s * (OUT + 1), y - 24, z), (s * (IN + 3), y - 5.4, z), 3, 4.5)
+                p.girder("Primary", (s * (OUT + 1), y - 7, z), (s * (IN + 1), y - 7, z), 4, 3.2)
         # Crosses between the columns, in every gap that is high enough for people and walkways.
         gaps = [(9, LOW - 8)] + [(a + 14, b - 8) for a, b in zip(LEVELS, LEVELS[1:]) if b - a > STEP] + [(HIGH + 14, TOP - 8)]
         for a, b in zip(COLUMNS, COLUMNS[1:]):
@@ -376,6 +376,7 @@ def dock_spine():
         for k in range(3):
             p.hose([R(s * (22 + k * 4), 4, SPINE - 9), R(s * (22 + k * 4), 60, SPINE - 9 + k), R(s * (22 + k * 3.5), TOP - 38, SPINE - 9), R(s * (24 + k * 3), TOP - 16, SPINE - 7)], 1.2, sides=10)
         # The power couplings that reach for the mech's back, under a walkway.
+        p.plate("Hardware", (s * 24, grip - 6, SPINE - 6.5), (15, 32, 4), 0.8)
         p.girder("Accent", (s * 22, grip, SPINE - 3), (s * 17, grip, SPINE - 43), 6, 6, ribs=9)
         p.turned("Primary", R(s * 17, grip, SPINE - 42), R(s * 17, grip, SPINE - 52), [(0, 4), (0.1, 5.6), (0.35, 5.6), (0.4, 4.6), (0.6, 4.6), (0.65, 6), (0.95, 6), (1, 5)], 32)
         p.piston(R(s * 28, grip - 15, SPINE - 5), R(s * 19, grip - 4, SPINE - 31), 1.8)
@@ -383,7 +384,8 @@ def dock_spine():
     for low in range(10, TOP - 40, 90):
         p.girder("Hardware", (-32, low, SPINE + 2), (32, low + 34, SPINE + 2), 5, 6, up=(0, 0, 1))
         p.girder("Hardware", (32, low, SPINE - 2), (-32, low + 34, SPINE - 2), 5, 6, up=(0, 0, 1))
-    for y in range(50, TOP - 20, 45):
+    # One of the beams between them carries the couplings.
+    for y in [grip - 6] + [y for y in range(50, TOP - 20, 45) if abs(y - grip) > 25]:
         p.girder("Primary", (-32, y, SPINE), (32, y, SPINE), 9, 9, ribs=10)
     # The board with the bay number. The number itself is a sign in Studio.
     p.slab("Primary", frame(R(0, board, SPINE - 9), (-1, 0, 0), (0, 0, 1)), box(-46 * big, -22 * big, 46 * big, 22 * big, 4), 6, 1, both=True)
