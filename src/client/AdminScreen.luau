@@ -34,6 +34,8 @@ local LIST_WIDTH, SIDE_BY_SIDE = 300, 640
 -- Under this screen width, such as on a phone held upright, everything stands in one column. The player list then takes
 -- this much of the window's height.
 local NARROW, LIST_SHARE = 700, 0.35
+-- The least room for the note in front of a button and for the name of a picked part or crate.
+local NOTE_WIDTH, PICK_WIDTH = 100, 160
 -- The left thumb steers in this much of the bottom of a phone.
 local THUMB = 96
 local TOAST_FOR, BANNER_FOR = 4, 8
@@ -61,11 +63,10 @@ local function isShown(item: GuiObject): boolean
 	return at ~= nil and at:IsA("LayerCollector") and at.Enabled
 end
 
-local function flex(item: GuiObject): UIFlexItem
+local function flex(item: GuiObject)
 	local grow = Instance.new("UIFlexItem")
 	grow.FlexMode = Enum.UIFlexMode.Fill
 	grow.Parent = item
-	return grow
 end
 
 -- A see-through frame with nothing but a list in it.
@@ -86,6 +87,13 @@ local function line(parent: Instance, order: number, height: number?): Frame
 	local frame = holder(parent, order, true)
 	frame.AutomaticSize = Enum.AutomaticSize.None
 	frame.Size = UDim2.new(1, 0, 0, height or 40)
+	return frame
+end
+
+-- A row of buttons. The ones that don't fit go on a line below.
+local function buttonRow(parent: Instance, order: number): Frame
+	local frame, layout = holder(parent, order, true)
+	layout.Wraps = true
 	return frame
 end
 
@@ -463,24 +471,15 @@ function AdminScreen.start()
 			end
 		end
 	end
-	-- A row of buttons that stand below each other on a narrow screen.
-	local function buttonRow(parent: Instance, order: number): Frame
-		local row, layout = holder(parent, order, true)
-		table.insert(arranges, function(isNarrow)
-			layout.FillDirection = if isNarrow then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
-		end)
-		return row
-	end
 	-- A row for a button with a note in front of it, `height` pixels tall. On a narrow screen the note stands above.
 	local function noteRow(parent: Instance, text: string, order: number, height: number): Frame
 		local row = buttonRow(parent, order)
 		local words = note(row, text, 1)
-		local grow = flex(words)
 		table.insert(arranges, function(isNarrow)
-			grow.FlexMode = if isNarrow then Enum.UIFlexMode.None else Enum.UIFlexMode.Fill
 			words.AutomaticSize = if isNarrow then Enum.AutomaticSize.Y else Enum.AutomaticSize.None
-			words.Size = if isNarrow then UDim2.fromScale(1, 0) else UDim2.fromOffset(0, height)
+			words.Size = if isNarrow then UDim2.fromScale(1, 0) else UDim2.fromOffset(NOTE_WIDTH, height)
 		end)
+		flex(words)
 		return row
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -634,7 +633,7 @@ function AdminScreen.start()
 	-- A button that shows the picked option. Pressing it lists every option with a search box.
 	local function picker(parent: Instance, options: { Option }, order: number): () -> string
 		local picked = options[1]
-		local shown = button(parent, `{picked.name}  ▼`, "Plain", 200, order)
+		local shown = button(parent, `{picked.name}  ▼`, "Plain", PICK_WIDTH, order)
 		flex(shown)
 		shown.TextXAlignment = Enum.TextXAlignment.Left
 		shown.TextWrapped = false
@@ -720,7 +719,11 @@ function AdminScreen.start()
 	whoName.TextWrapped = false
 	whoName.TextTruncate = Enum.TextTruncate.AtEnd
 	local whoDetail = caption(whoText, "", 2, 14)
-	whoDetail.Size = UDim2.new(1, 0, 0, 18)
+	table.insert(arranges, function(isNarrow)
+		whoRow.Size = UDim2.new(1, 0, 0, if isNarrow then 64 else 52)
+		whoDetail.Size = UDim2.new(1, 0, 0, if isNarrow then 34 else 18)
+		whoDetail.TextWrapped = isNarrow
+	end)
 	local whoAdmin = Ui.label(whoRow, "ADMIN", 12, Ui.fonts.number)
 	whoAdmin.LayoutOrder = 3
 	whoAdmin.Size = UDim2.fromOffset(66, 24)
@@ -762,13 +765,18 @@ function AdminScreen.start()
 		local head = caption(heads, name, 1)
 		head.Size = UDim2.fromScale(0, 1)
 		flex(head)
-		caption(heads, "HOW MANY", 2).Size = UDim2.fromOffset(124, 16)
+		local howMany = caption(heads, "HOW MANY", 2)
+		howMany.Size = UDim2.fromOffset(124, 16)
+		table.insert(arranges, function(isNarrow)
+			-- The number and GIVE are on a line of their own then.
+			howMany.Visible = not isNarrow
+		end)
 		local gap = Instance.new("Frame")
 		gap.BackgroundTransparency = 1
 		gap.Size = UDim2.fromOffset(96, 16)
 		gap.LayoutOrder = 3
 		gap.Parent = heads
-		local row = line(give, order + 1)
+		local row = buttonRow(give, order + 1)
 		local pick = picker(row, options, 1)
 		local count = stepper(row, start, 1, AdminActions.MOST[kind], 2)
 		button(row, "GIVE", "Main", 96, 3).Activated:Connect(function()

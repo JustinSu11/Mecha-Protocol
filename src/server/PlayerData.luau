@@ -52,7 +52,8 @@ local saves: { [Player]: SaveRecord.Save } = {}
 local playerStore: DataStore? = nil
 -- Players whose save may be written. In Studio without DataStore access, nobody is on this list.
 local writable: { [Player]: boolean } = {}
--- Admins who play one visit as a new player. Their save here is a temporary one and never writable.
+-- Admins who play one visit as a new player. Their save here is a temporary one and never writable. Also everyone whose
+-- save is being wiped right now.
 local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
 local unstored: { [number]: SaveRecord.Save } = {}
@@ -129,7 +130,8 @@ function PlayerData.isNewcomer(player: Player): boolean
 	return newcomers[player] == true
 end
 
--- Whether this is an admin's visit as a new player. Nothing of it is stored, so nothing paid for may be handed out in it.
+-- Whether this is an admin's visit as a new player, or their save is being wiped. Nothing of it is stored, so nothing paid
+-- for may be handed out in it.
 function PlayerData.isVisiting(player: Player): boolean
 	return visiting[player] == true
 end
@@ -799,6 +801,10 @@ function PlayerData.wipe(player: Player, message: string): boolean
 	if not old or not starter then
 		return false
 	end
+	-- A purchase or a gift that arrives while this is stored would be lost with one of the two saves. Roblox sends the
+	-- purchase again, and the gift stays in its box.
+	local wasVisiting = visiting[player]
+	visiting[player] = true
 	saves[player] = starter.save
 	local stored = RunService:IsStudio() and not writable[player]
 		or playerStore ~= nil and write(playerStore, player, true)
@@ -809,6 +815,7 @@ function PlayerData.wipe(player: Player, message: string): boolean
 	else
 		-- They stay and play on, so the next autosave has to write what they had.
 		saves[player] = old
+		visiting[player] = wasVisiting
 	end
 	return stored
 end
