@@ -60,7 +60,9 @@ end
 -- How many of the 32 pads the game's own code takes for a lift of today's size and one of 360 studs.
 function Look.lifts(yard)
 	local LiftSites = require(ServerScriptService.Server.LiftSites)
-	for _, half in { Vector3.new(90, 96, 90), Vector3.new(170, 176, 170) } do
+	-- The game takes these off the map when it starts, too.
+	yard.SpawnPoints.Parent = ServerStorage
+	for _, half in { Vector3.new(90, 96, 90), Vector3.new(180, 176, 180) } do
 		local sites = LiftSites.find(yard, half)
 		local pads = 0
 		for _, pad in CollectionService:GetTagged("LiftPad") do
@@ -74,6 +76,7 @@ function Look.lifts(yard)
 		end
 		print(`lift {half.X * 2} studs wide: {#sites} places, {pads} of them on the 32 pads`)
 	end
+	ServerStorage.SpawnPoints.Parent = yard
 end
 
 -- Compares the ground at the pads and the wreck sites with the plan, and looks for parts that lie over the pit.
@@ -83,6 +86,7 @@ function Look.measure(yard)
 	local only = RaycastParams.new()
 	only.FilterType = Enum.RaycastFilterType.Include
 	only.FilterDescendantsInstances = { workspace.Terrain }
+	require(script.Parent.Ground).compare(yard, 5000)
 	local worst = 0
 	for _, list in { Map.lifts, Map.sites } do
 		for _, at in list do

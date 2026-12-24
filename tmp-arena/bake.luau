@@ -21,6 +21,11 @@ for _, name in { "Ground", "Map", "Look", "Data1", "Data2", "Data3", "Data4", "D
 	script.Parent = folder
 end
 folder.Parent = storage
+-- The new lift places reach closer to the ring than today's (this change comes into the game with the new arena).
+local sites = place:GetService("ServerScriptService"):FindFirstChild("Server"):FindFirstChild("LiftSites")
+local code, changed = string.gsub(sites.Source, "local FROM_RING = %d+", "local FROM_RING = 580")
+assert(changed == 1, "LiftSites has no FROM_RING")
+sites.Source = code
 print("in the arena today:")
 for _, child in yard.Arena:GetChildren() do
 	print("  ", child.Name, child.ClassName, #child:GetDescendants())
