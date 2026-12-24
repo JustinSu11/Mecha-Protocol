@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 local Ground = require(script.Parent.ArenaGround)
+local ArenaWays = require(script.Parent.ArenaWays)
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
 
@@ -181,6 +182,7 @@ function Rotation.prepareBreak(yard: Model)
 		Ground.raise(slot)
 	end
 	Launch.survey(yard)
+	ArenaWays.survey(yard)
 	-- Each player's device keeps its windows covered until the arena has arrived there too.
 	yard:SetAttribute("Frosted", false)
 	for window, transparency in clear do

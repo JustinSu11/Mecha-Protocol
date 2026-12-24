@@ -8,6 +8,7 @@ local Aim = require(ReplicatedStorage.Shared.Aim)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
+local ArenaWays = require(script.Parent.ArenaWays)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
 local Fire = require(script.Parent.Remotes.Fire)
@@ -184,7 +185,12 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 
 	local distance = (goal - position).Magnitude
-	local x, z = Aim.toward(goal.X - position.X, goal.Z - position.Z)
+	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
+	-- target.
+	local isFighting = bot.stays or (sees and distance <= rangeOf(mech))
+	local spot = if isFighting then goal else ArenaWays.toward(mech, position, goal, now) or goal
+	local far = (spot - position).Magnitude
+	local x, z = Aim.toward(spot.X - position.X, spot.Z - position.Z)
 	local toward = if x and z then Vector3.new(x, 0, z) else root.CFrame.LookVector
 	bot.facing = if x then toward else nil
 	local ahead, aside = 1, 0
@@ -200,7 +206,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
 		bot.side = -bot.side
-		if not Detour.isClear(mech, root, toward, distance, target) then
+		if not Detour.isClear(mech, root, toward, far, target) then
 			bot.detour = Detour.start(mech, root, toward, bot.side, now, bot.detour or bot.failed)
 		else
 			bot.backOutUntil = now + BACK_OUT_FOR
@@ -210,7 +216,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	local detour = bot.detour
 	if detour then
-		local along, facing, isClear = Detour.step(detour, mech, root, toward, distance, now, target)
+		local along, facing, isClear = Detour.step(detour, mech, root, toward, far, now, target)
 		if along and facing then
 			bot.direction, bot.facing = along, facing
 		else
@@ -254,6 +260,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil
+		ArenaWays.forget(mech)
 		MechDrive.forget(mech)
 	end)
 end
