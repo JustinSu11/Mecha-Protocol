@@ -107,6 +107,9 @@ def thigh(p):
     sizes = [(2.0, 1.9), (3.1, 2.7), (3.0, 2.6), (1.9, 1.8)]
     core(p, at, sizes, RISE, 0.04, 0.96, 4, 8, 6)
     spine = line([up(3.0, 4.0), up(8.0, 5.4), up(13.0, 5.5), up(17.8, 3.6)])
+    pipe(p.far, "Hardware", [spine(i / 8)[0] for i in range(9)], 0.7, 5, 1)  # the spine that the bones sit on
+    for t in (0.06, 0.52, 0.95):
+        rod(p, "Hardware", spine(t)[0], at(t)[0], 0.7)
     for i, t in enumerate((0.06, 0.29, 0.52, 0.75, 0.96)):
         c, d, n = frame_of(spine, t, RISE)
         vertebra(p, c, d, n, (0.85, 1.0, 1.05, 1.0, 0.82)[i])
@@ -130,6 +133,10 @@ def shin(p):
         c, d, n = frame_of(lamp, t, FRONT)
         a, b = sized(sizes, t)
         pipe(p.far, "Accent", [c + Yv * math.cos(TAU * i / 8) * a * 1.08 + n * math.sin(TAU * i / 8) * b * 1.08 for i in range(9)], 0.3, 4, 1)
+    # A brown cap closes the top of the light and holds the ends of the bars.
+    c, d, n = frame_of(lamp, 0.0, FRONT)
+    spun(p.far, "Secondary", c - d * 0.55, c + d * 1.7, [(0, 1.5), (0.25, 2.25), (1, 2.25)], 10)
+    spun(p.far, "Accent", c + d * 1.0, c + d * 1.5, [(0, 2.5), (1, 2.5)], 10)
     for way in (-1.0, -0.35, 0.35, 1.0):  # bronze bars around the top of the light, seen from the sides and the back
         pts = []
         for t in (0.0, 0.12, 0.26, 0.4):

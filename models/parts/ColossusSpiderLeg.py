@@ -7,6 +7,7 @@ tip (14,0,-20). The other two Colossus spider legs use the small pieces of this 
 `keep` node, which are also the far model, and close-up ornaments in a `trim` node."""
 
 from kit.remake import *  # noqa: F403
+from mathutils.bvhtree import BVHTree
 from parts.SiegeSpiderLeg import Axis, Blade, band, block, lathe, prism, segment
 
 GRADE = "Colossus"
@@ -95,6 +96,19 @@ def rock(k, ch, at, d, o, long, wide, high, seed, rough=0.22, sides=6):
             ring.append(at + d * long * (u + dice.uniform(-0.08, 0.08)) + s * wide * r * math.copysign(abs(c) ** 0.7, c) + o * high * r * math.copysign(abs(n) ** 0.7, n))
         rings.append(ring)
     k.loft(ch, FLAT, rings)
+    return rings
+
+
+def on_rock(t, rings, above, out, r):
+    """A bolt that sits whole on the face of a boulder: found by a ray from `above`, straight against `out`."""
+    n = len(rings[0])
+    points = [p for ring in rings for p in ring]
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rings) - 1) for i in range(n)]
+    out = V(out).normalized()
+    hit, normal, _, _ = BVHTree.FromPolygons(points, faces).ray_cast(V(above) + out * 6, -out)
+    if hit:
+        normal = normal if normal.dot(out) > 0 else -normal
+        bolt(t, hit + normal * 0.1, normal, r)
 
 
 def cracked(k, ch, B, t0, t1, k0, k1, y0, y1, nu=2, nq=2, gap=0.42, seed=1, jag=0.22, c=0.22):
@@ -291,9 +305,9 @@ def stone_shell(k, t, B, t0, t1, w, seed, nu=2, lip=True, grow=0.0):
     for i in range(n):
         tt = t0 + (t1 - t0) * (i + 0.5) / n
         long = (B(t0, 1.0) - B(t1, 1.0)).length / n / 2 - 0.22
-        rock(k, "Secondary", B(tt, 0.93, 0, grow), B.down(tt), B.out(tt), long, w * 0.66, 0.95, seed * 7 + i, 0.16)
-        for y in (-w * 0.32, w * 0.36):
-            rock(t, "Secondary", B(tt, 0.93, y, grow + 0.5), B.down(tt), B.out(tt), long * 0.3, 0.5, 0.4, seed + i + int(y * 3) + 40, 0.3, 6)
+        rings = rock(k, "Secondary", B(tt, 0.93, 0, grow), B.down(tt), B.out(tt), long, w * 0.66, 0.95, seed * 7 + i, 0.16)
+        for y in (-w * 0.3, w * 0.3):
+            on_rock(t, rings, B(tt, 0.93, y, grow), B.out(tt), 0.36)
     if lip:  # the blue lip that overlaps the next segment, like a crab's
         d = B.down(t1)
         cut(k, "Primary", B(t1, 1.02), SIDE, d, B.out(t1), w + 0.35, 0.62, 0.62, 0.25, 8)
@@ -341,11 +355,6 @@ def shin(k, t):
         stone_shell(k, t, HOOD, t0, t1, w, 31 + i * 5, 2 if i == 1 else 1, i < 2)
     plug(k, HOOD, 0.012, -1, 3.9)
     plug(k, HOOD, 0.988, 1, 4.3)
-    # three stone spurs on its crown
-    for tt, up, s_ in ((0.2, 0.1, 0.85), (0.79, 0.1, 0.85)):
-        o = HOOD.out(tt)
-        rock(k, "Secondary", HOOD(tt, 1.0, 0, up), o, -HOOD.down(tt), 1.15 * s_, 0.85 * s_, 0.85 * s_, int(tt * 90), 0.18, 5)
-        band(k, "Accent", HOOD(tt, 1.0, 0, 0.55), o, 1.05 * s_, 0.45, 4)
     for tt in (0.3, 0.72):  # arms that carry the hood
         a, b = KNEE, HOOD(tt, 0.3)
         d = (b - a).normalized()

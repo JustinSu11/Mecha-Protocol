@@ -263,8 +263,12 @@ def shin(p):
     p.far.loft("Secondary", FLAT, rings)
     for (y, z), w in hide[1:4]:
         pipe(p.far, "Accent", [(-w - 0.05, y + 0.55, z), (-w * 0.55, y - 0.2, z), (0, y - 0.55, z), (w * 0.55, y - 0.2, z), (w + 0.05, y + 0.55, z)], 0.26, 4, 1)
-        for x in (-w * 0.5, w * 0.5):
-            rivet_(p, (x, y - 0.3, z + 0.8), (0, -1, 0), 0.3, "Detail")
+        # The bolts sit on the hide where it is, because it bends in above each band.
+        (y1, z1), w1 = hide[hide.index(((y, z), w)) - 1]
+        t = 0.8 / (z1 - z)
+        yy, ww = y + (y1 - y) * t, w + (w1 - w) * t
+        for x in (-ww * 0.5, ww * 0.5):
+            rivet_(p, (x, yy - 0.13, z + 0.8), (0, -1, 0), 0.3, "Detail")
 
     # The ram behind the lower shin.
     joint(p, (-1.8, -4.2, -10.6), (1.8, -4.2, -10.6), 0.75)

@@ -213,9 +213,19 @@ def ribs(k, o):
     with leaning(k, o):
         for a in (42, 90, 138, 222, 270, 318):
             pts = [polar(a, r, y) for r, y in RIB]
-            path = horn(k, pts, [1.0, 0.2], "Secondary", 6, bands=(0.3, 0.68), band="Accent", smooth=2)
-            drum(k, "Hardware", polar(a, 2.7, -12.7), polar(a, 4.3, -12.7), 1.05, 8, 0.2)
-            bolt(o, polar(a, 4.3, -12.7), polar(a, 1, 0), 0.5, "Accent")
+            path = horn(k, pts, [1.0, 0.2], "Secondary", 6, smooth=2)
+            for t in (0.3, 0.68):  # sharp bronze bands: they cost half the triangles of bevelled ones
+                i = round(t * (len(path) - 1))
+                way = (path[i + 1] - path[i - 1]).normalized()
+                drum(k, "Accent", path[i] - way * 0.3, path[i] + way * 0.3, (1.0 - 0.8 * t**1.4) * 1.22, 8, 0)
+            # A thick black boot that swallows the foot of the rib down to the breech, with a bronze lip round its mouth.
+            d = (path[1] - path[0]).normalized()
+            d2 = (path[3] - path[2]).normalized()
+            pipe(k, "Hardware", [path[0] - d * 0.7, path[1], path[2] + d2 * 0.25], 1.3, 8, 1)
+            drum(k, "Accent", path[2], path[2] + d2 * 0.55, 1.38, 8, 0)
+            out = polar(a, 1, 0)
+            way = (out - d * out.dot(d)).normalized()
+            bolt(o, path[1] + way * 1.18, way, 0.4, "Detail")
             # Thorns on the back of each rib.
             for t in (0.19, 0.49):
                 q = path[round(t * (len(path) - 1))]
@@ -258,6 +268,15 @@ def cradle(k, o):
             for q in (a, c):
                 drum(k, "Ivory", q - V((s * 0.55, 0, 0)), q + V((s * 0.6, 0, 0)), 0.85, 8, 0.25)
                 bolt(o, q + V((s * 0.55, 0, 0)), (s, 0, 0), 0.4, "Accent")
+        # The inner face: a dark recess, bone frame ribs across it and a strap bolted down its middle.
+        plate(k, "Hardware", [(-4.5, -7.7), (4.1, -7.7), (1.7, -2.5), (-2.4, -2.5)], s * 5.8, s * 5.45, 0.12)
+        for z, a, c in ((-7.0, -4.3, 3.9), (-5.3, -3.6, 3.1), (-3.6, -2.9, 2.3)):
+            block(k, "Secondary", s * 5.15, s * 5.55, a, c, z - 0.36, z + 0.36)
+            for y in (a + 0.55, c - 0.55):
+                bolt(o, (s * 5.2, y, z), (-s, 0, 0), 0.26, "Accent")
+        plate(k, "Primary", [(-1.15, -7.6), (0.55, -7.6), (0.25, -3.2), (-0.85, -3.2)], s * 5.2, s * 4.85, 0.12)
+        for z in (-7.0, -5.3, -3.6):
+            bolt(o, (s * 4.9, -0.3, z), (-s, 0, 0), 0.3, "Accent")
         for y in (-4.6, 0.0, 4.4):
             block(k, "Hardware", s * 5.3, s * 7.3, y - 0.8, y + 0.8, -8.75, -8.0, 0.2)
     sleeve(k, o, pivot, 3.6, 5.75, 2.25)

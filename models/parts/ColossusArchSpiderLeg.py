@@ -11,6 +11,7 @@ the far model is the whole model; rivets, pebbles and chips that only show close
 import random
 
 from kit.remake import *  # noqa: F403
+from mathutils.bvhtree import BVHTree
 
 GRADE = "Colossus"
 PLAIN = 10400
@@ -318,29 +319,49 @@ def boulder(k, at, way, out, long, wide, high, seed, ch="Secondary", sides=5):
     k.loft(ch, FLAT, rings)
 
 
-def gem(k, at, way, long, r, sides=5):
-    """One crystal with a dark foot and a bright point."""
+def solid(k, ch, pts, faces):
+    """A closed solid with shared corners, so that every face of it looks outward."""
+    bm = k.mesh[ch]
+    made = [bm.verts.new(p) for p in pts]
+    for f in faces:
+        bm.faces.new([made[i] for i in f])
+
+
+def gem(k, at, way, long, r, turn=0.0):
+    """One whole four-sided crystal with a bright side and a dark green side, its root sunk under `at`: each half is a closed
+    solid of its own color, so that no face of it can be missing."""
     at, way = V(at), V(way).normalized()
     u = way.orthogonal().normalized()
     v = way.cross(u)
-    rings = [[at + way * long * t + (u * math.cos(TAU * i / sides) + v * math.sin(TAU * i / sides)) * r * q for i in range(sides)] for t, q in ((-0.1, 0.75), (0.36, 0.95), (0.72, 0.9))]
-    tip = at + way * long
-    for i in range(sides):
-        j = (i + 1) % sides
-        for ch, pts in (("Primary", (rings[0][i], rings[0][j], rings[1][j], rings[1][i])),
-                        ("Primary" if i == 1 or i == 3 else "Glow", (rings[1][i], rings[1][j], rings[2][j], rings[2][i])),
-                        ("Primary" if i == 3 else "Glow", (rings[2][i], rings[2][j], tip))):
-            bm = k.mesh[ch]
-            bm.faces.new([bm.verts.new(p) for p in pts])
+    for ch, start in (("Glow", 0), ("Primary", 2)):
+        around = [u * math.cos(TAU * i / 4 + turn) + v * math.sin(TAU * i / 4 + turn) for i in range(start, start + 3)]
+        pts = [at - way * 0.6 + d * r * 0.8 for d in around] + [at + way * long * 0.7 + d * r for d in around] + [at + way * long]
+        sides = [(i, (i + 1) % 3, 3 + (i + 1) % 3, 3 + i) for i in range(3)] + [(3, 4, 6), (4, 5, 6), (5, 3, 6)]
+        solid(k, ch, pts, sides + [(2, 1, 0)])
 
 
-def geode(k, at, way, size=1.0, spread=SIDE):
-    """Three or four crystals out of one stone socket."""
-    at, way, spread = V(at), V(way).normalized(), V(spread).normalized()
+def seated(k, at, way):
+    """The spot on the stone or the moss that is already there, straight under `at`."""
+    at, way = V(at), V(way).normalized()
+    hits = []
+    for ch in ("Secondary", "Primary"):
+        bm = k.mesh[ch]
+        bm.verts.index_update()
+        tree = BVHTree.FromPolygons([x.co.copy() for x in bm.verts], [[x.index for x in f.verts] for f in bm.faces])
+        hit = tree.ray_cast(at + way * 4, -way, 9)[0]
+        if hit:
+            hits.append(hit)
+    return max(hits, key=lambda h: h.dot(way)) if hits else at
+
+
+def geode(k, at, way, size=1.0, spread=SIDE, count=3):
+    """Three or four crystals out of one stone socket that sits in the rock."""
+    way, spread = V(way).normalized(), V(spread).normalized()
+    at = seated(k, at, way)
     other = way.cross(spread).normalized()
-    k.turned("Secondary", at - way * 0.7, at + way * 0.35, [(0, 1.05 * size), (0.75, 1.3 * size), (1, 0.95 * size)], 6)
-    for a, b, long, r in ((0.0, 0.0, 3.0, 0.6), (0.7, 0.25, 2.2, 0.46), (-0.65, 0.3, 1.9, 0.44), ):
-        gem(k, at + (spread * a + other * b) * size, way + (spread * a + other * b) * 0.5, long * size, r * size)
+    k.turned("Secondary", at - way * 0.9, at + way * 0.45, [(0, 1.05 * size), (1, 1.15 * size)], 5)
+    for a, b, long, r in ((0.0, 0.0, 3.0, 0.6), (0.6, 0.2, 2.2, 0.46), (-0.55, 0.25, 1.9, 0.44), (0.05, -0.6, 1.7, 0.42))[:count]:
+        gem(k, at + (spread * a + other * b) * size, way + (spread * a + other * b) * 0.45, long * size, r * size)
 
 # the three boulders of the thigh: rings of (t, h, half height, half width)
 CRAGS = (
@@ -370,17 +391,17 @@ def thigh(k, m):
     for t, y, seed in ((9.7, -1.5, 5), (11.4, 1.0, 8)):
         boulder(k, T(t, 5.0, y), T.u + SIDE * 0.3, T.n + SIDE * y * 0.35, 1.3, 1.45, 0.8, seed)
     # one group of crystals on each boulder
-    geode(k, T(5.6, 6.0, -0.2), T.n + T.u * 0.3 - SIDE * 0.2, 1.0, T.u)
+    geode(k, T(5.6, 6.0, -0.2), T.n + T.u * 0.3 - SIDE * 0.2, 1.05, T.u, 4)
     geode(k, T(8.5, 5.4, 1.5), T.n + T.u * 0.1 + SIDE * 0.55, 0.95, T.u)
     geode(k, T(13.3, 3.9, -1.3), T.n + T.u * 0.1 - SIDE * 0.55, 0.85, T.u)
     # peaks of slate on the two big boulders
     for t, h, r, long in ((5.9, 5.5, 1.3, 1.9), (10.9, 4.3, 1.05, 1.6), (16.5, 2.9, 0.8, 1.3)):
         a = T(t, h - 0.4)
-        k.turned("Secondary", a, a + T.n * long - T.u * 0.5, [(0, r), (0.45, r * 0.75), (1, 0.15)], 5)
+        k.turned("Secondary", a, a + T.n * long - T.u * 0.5, [(0, r), (0.45, r * 0.75), (1, 0.15)], 4)
     for s in (1, -1):
         # slate ledges bolted to the flanks
         prism(k, "Secondary", T, [(2.6, -0.4), (6.2, -0.1), (5.6, 1.0), (3.1, 0.8)], s * 3.55, s * 4.35, 0.18)
-        bolt(k, T(4.6, 0.3, s * 4.35), SIDE * s, 0.36)
+        bolt(m, T(4.6, 0.3, s * 4.35), SIDE * s, 0.36)
     pebbles(m, T, 2.6, 6.6, 1.6, 3.75, 31)
     pebbles(m, T, 8.6, 12.0, 1.4, 2.95, 32, 5)
     pebbles(m, T, 14.2, 17.0, 1.0, 2.15, 33, 4)

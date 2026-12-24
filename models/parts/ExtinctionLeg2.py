@@ -76,7 +76,7 @@ def ice(p, base, tip, r, out, flat=0.66, seed=1, bands=(), crack=True):
                 t = lo + (hi - lo) * k / 3
                 a, b = V(ring_(t, width(t))[face_i]), V(ring_(t, width(t))[(face_i + 1) % 6])
                 pts.append(a.lerp(b, 0.35 + 0.3 * (k % 2)))
-            pipe(p.trim, "Secondary", pts, 0.17, 4, 1)
+            pipe(p.far, "Secondary", pts, 0.21, 4, 1)  # the dark cracks show from far away too
 
 
 def shard_(p, base, tip, r, out, ch="Primary", seed=2):
@@ -181,12 +181,13 @@ def thigh(p):
         struts(p, (0, 0.6 if z > 10 else 1.2, z), (0, 3.6, z), 0.55)
     # Sides: a tall blade off each flank.
     for s in (-1, 1):
-        ice(p, (s * 4.3, 1.0, 8.4), (s * 4.6, 0.4, 23.4), 1.75, (s, 0.15, 0), 0.62, 40 + s, bands=(0.19,))
-        root(p, (s * 3.9, 1.0, 8.6), 1.9, 43 + s, 1.4)
+        # They lean forward, so that their points pass in front of the hip drum and not through it.
+        ice(p, (s * 4.3, 1.5, 8.4), (s * 4.6, 3.2, 22.4), 1.75, (s, 0.15, 0), 0.62, 40 + s, bands=(0.19,))
+        root(p, (s * 3.9, 1.5, 8.6), 1.9, 43 + s, 1.4)
         shard_(p, (s * 4.4, 0.0, 10.0), (s * 5.4, -2.0, 14.8), 0.85, (s, 0, 0))
-        shard_(p, (s * 4.4, 2.0, 10.4), (s * 5.3, 3.0, 15.0), 0.7, (s, 0, 0), "Accent")
-        struts(p, (s * 2.4, 0.6, 11.2), (s * 4.0, 0.9, 11.2))
-        struts(p, (s * 2.0, -0.6, 17.2), (s * 4.1, 0.8, 17.2))
+        shard_(p, (s * 4.4, 2.7, 10.4), (s * 5.3, 3.8, 15.0), 0.7, (s, 0, 0), "Accent")
+        struts(p, (s * 2.4, 0.6, 11.2), (s * 4.0, 1.8, 11.2))
+        struts(p, (s * 2.0, -0.2, 16.0), (s * 4.3, 2.4, 16.4))
     # Back: two blades that hang down off the haunch, and the ram between them.
     for s in (-1, 1):
         ice(p, (s * 2.7, -3.5, 20.8), (s * 3.3, -3.6, 6.6), 2.05, (s * 0.35, -1, 0), 0.68, 50 + s, bands=(0.18, 0.5))
@@ -315,8 +316,9 @@ def hoof(p, top, low, out, w, seed):
     shard_(p, a + Zv * 0.9, a + out * 0.9 - Zv * 2.3, w * 0.36, out, "Accent", seed)
     c = top.lerp(mid, 0.3)
     p.far.loft("Hardware", FLAT, [ring_(c - Zv * 0.35, w * 0.85, w * 0.72), ring_(c + Zv * 0.35, w * 0.72, w * 0.62)])
-    for u in (-0.5, 0.5):
-        rivet_(p, c + out * w * 0.75 + side * w * u, out + Zv * 0.3, 0.32, "Detail")
+    for u in (-0.45, 0.45):  # on the two front faces of the band
+        s = 1 if u > 0 else -1
+        rivet_(p, c + side * w * 0.785 * u + out * w * 0.67 * 0.76, out * 0.91 + side * s * 0.41, 0.3, "Detail")
 
 
 def foot(p):

@@ -59,6 +59,13 @@ def make(name, parts, paints):
         p.far = b.node(f"keep{node}", soft=0)  # clean closed shapes that the far model keeps as they are
         p.trim = b.node(f"trim{node}", ornament=True)  # only close up
         build_(p)
+    # One tiny stud of each color, buried in every joint. A mesh with nothing but kept and close-up faces would keep the
+    # close-up ones, torn to shards, in the far model.
+    for node, at in (("thigh", HIP + Xv * 3.4), ("shin", KNEE), ("foot", ANKLE)):
+        q = b.node(node, soft=0)
+        for i, ch in enumerate(("Primary", "Secondary", "Accent", "Detail", "Glow")):
+            c = at + V((0.3 * math.cos(TAU * i / 5), 0, 0.3 * math.sin(TAU * i / 5)))
+            spun(q, ch, c - Yv * 0.06, c + Yv * 0.06, [(0, 0.08), (1, 0.08)], 3)
     return b
 
 
@@ -77,7 +84,10 @@ def up(t, h=0.0, y=0.0):
 
 def rivet_(p, at, way, r=0.3, ch="Accent"):
     at, way = V(at), V(way).normalized()
-    spun(p.trim, ch, at - way * 0.25, at + way * r, [(0, r), (0.6, r), (0.8, r * 0.75), (1, r * 0.3)], 8)
+    if r >= 0.38:  # big enough to stay in the far model, as one clean low pyramid
+        spun(p.far, ch, at - way * 0.2, at + way * r, [(0, r), (1, r * 0.4)], 4)
+    else:
+        spun(p.trim, ch, at - way * 0.25, at + way * r, [(0, r), (0.6, r), (0.8, r * 0.75), (1, r * 0.3)], 8)
 
 
 def rod(p, ch, a, b, r, sides=5):
@@ -154,7 +164,7 @@ def bolts(p, at, u, v, r, n, size):
     for i in range(n):
         a = TAU * i / n
         q = at + u * math.cos(a) * r + v * math.sin(a) * r
-        spun(p.far, "Detail", q - out * size * 0.9, q + out * size * 0.9, [(0, size * 0.9), (1, size * 0.9)], 4)
+        spun(p.far, "Detail", q - out * size * 0.9, q + out * size * 0.9, [(0, size * 0.9), (1, size * 0.9)], 3)
 
 
 def drum(p, at, r, half, hub="Primary"):
@@ -376,7 +386,7 @@ def bone_plate(p, at, sizes, out, t0, t1, grow=1.0, ch="Primary", saddle=True):
         for u in (-0.38, 0.38):
             for u_ in (0.24, 0.55):
                 t = t0 + span * u_
-                rivet_(p, top(t, u, 1.06) + ways(t)[2] * 0.5, ways(t)[2], 0.38, "Detail")
+                rivet_(p, top(t, u, 1.06) + ways(t)[2] * 0.5, ways(t)[2], 0.37, "Detail")
     for u in (-0.84, 0.84):
         for u_ in (0.3, 0.72):
             t = t0 + span * u_
@@ -404,6 +414,33 @@ def locks(p, at_, d, side, n=3):
         q = at_ + d * t
         lock(p, q, V((0.25 - 0.2 * i, side * out, -1)), long, r, d * (0.9 if i != 1 else -0.7) + Yv * side * 0.3)
         spun(p.trim, "Hardware", q - d * 0.35, q + d * 0.35, [(0, 0.68), (1, 0.68)], 8)
+
+
+def clasps(p, at, sizes, out, t0, t1, count, plates):
+    """Dark ribs across the ice on the inside of the bend, every few studs, with a bronze stud at each end, and two keels that
+    join them."""
+    keels = ([], [])
+    for i in range(count):
+        t = t0 + (t1 - t0) * i / (count - 1)
+        c, d = at(t)
+        n = d.cross(Yv).normalized()
+        n = n if n.dot(out) > 0 else -n
+        a, b = sized(sizes, t)
+
+        def spot(w, k=1.1, c=c, n=n, a=a, b=b):
+            return c + Yv * math.sin(w) * a * k - n * math.cos(w) * b * k
+
+        under = any(lo - 0.02 <= t <= hi + 0.02 for lo, hi in plates)  # there the ends stop short, under the bone
+        end = 1.45 if under else 1.9
+        arc_ = [spot(w) for w in (-end, -1.1, -0.4, 0.4, 1.1, end)]
+        pipe(p.far, "Hardware" if i % 2 else "Secondary", arc_, 0.46, 3, 1)
+        for w, keel in zip((-0.95, 0.95), keels):
+            keel.append(spot(w, 1.12))
+        for q in () if under else (arc_[0], arc_[-1]):
+            way = q - c
+            rod(p, "Accent", q - way.normalized() * 0.5, q + way.normalized() * 0.55, 0.55, 3)
+    for keel in keels:
+        pipe(p.far, "Accent", keel, 0.3, 3, 1)
 
 
 def thigh(p):
@@ -456,22 +493,31 @@ def shin(p):
         for s in (-1, 1):
             crystal(p, c + Yv * s * a * 0.8 + n * b * 0.15, Yv * s + n * 0.35 - d * 0.55, 2.8 - 0.25 * i, 0.75)
             crystal(p, c + Yv * s * a * 0.45 + n * b * 0.65, n + Yv * s * 0.45 - d * 0.6, 2.0, 0.6)
+    clasps(p, at, sizes, FRONT, 0.02, 0.97, 12, cuts)
     top, d = at(0.02)
     for way, long, r in (((-0.55, 0, 1), 3.2, 0.8), ((-1, 0.5, 0.45), 2.4, 0.65), ((-1, -0.5, 0.45), 2.4, 0.65)):
         crystal(p, top + V((0, way[1], 0)), way, long, r)
     for s in (-1, 1):
-        # The tusk: from a bronze socket beside the knee, down and out along the blade and curled up at its end.
-        pts = [on(1.2, 2.4, s * 4.6), on(6.0, 7.0, s * 6.4), on(13.0, 8.4, s * 6.8), on(19.5, 7.4, s * 6.2), on(23.6, 8.0, s * 4.8), on(23.2, 10.6, s * 3.4)]
+        # The tusk: from a bronze socket beside the knee, down close along the plates and hooked up a little at its end.
+        pts = [on(1.2, 2.4, s * 4.6), on(6.0, 3.8, s * 6.8), on(13.0, 2.9, s * 6.6), on(19.0, 2.0, s * 5.4), on(22.8, 2.3, s * 4.6), on(23.6, 4.2, s * 3.7)]
         path, r = horn(p.far, "Primary", pts, [1.35, 1.45, 1.25, 0.95, 0.6, 0.1], 7, 3)
-        for t in (0.04, 0.2, 0.42, 0.64):  # bronze bands
+        lengths = [0.0]
+        for a_, b_ in zip(path, path[1:]):
+            lengths.append(lengths[-1] + (b_ - a_).length)
+        gone, held = 0.9, 0
+        while gone < lengths[-1] - 2.0:  # a bronze band every few studs
+            i = next(k for k in range(1, len(path)) if lengths[k] >= gone) - 1
+            dd = (path[i + 1] - path[i]).normalized()
+            q = path[i] + dd * (gone - lengths[i])
+            thick = r(gone / lengths[-1])
+            spun(p.far, "Accent", q - dd * 0.4, q + dd * 0.4, [(0, thick * 1.22), (1, thick * 1.22)], 6)
+            gone += 3.0
+        for t in (0.36, 0.62):  # two struts hold it to the ice
             i = int(t * (len(path) - 1))
-            q, dd = path[i], (path[i + 1] - path[i]).normalized()
-            spun(p.far, "Accent", q - dd * 0.45, q + dd * 0.45, [(0, r(t) * 1.22), (1, r(t) * 1.22)], 8)
-            if t > 0.1:
-                c = at(0.16 + t * 1.0)[0]
-                a_ = c + Yv * s * 2.0
-                bar(p, a_, q, 0.48)
-                rod(p, "Accent", a_.lerp(q, 0.55), a_.lerp(q, 0.72), 0.75, 5)
+            q = path[i]
+            a_ = at(0.16 + t * 0.9)[0] + Yv * s * 2.0
+            bar(p, a_, q, 0.48)
+            rod(p, "Accent", a_.lerp(q, 0.55), a_.lerp(q, 0.72), 0.75, 5)
         spun(p.far, "Hardware", pts[0] - SHIN * 1.6, pts[0] + SHIN * 0.4, [(0, 1.3), (0.3, 1.9), (1, 1.75)], 10)
         rod(p, "Hardware", on(1.0, 0.6, s * 2.6), pts[0], 0.9)
         for t in (0.32, 0.56, 0.78):  # the shaggy coat under the plates

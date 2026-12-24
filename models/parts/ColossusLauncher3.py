@@ -79,6 +79,12 @@ def joint(g, y0, y1):
         g.rod(k, "Detail", g.at(a, 3.95, y0 - 0.15), g.at(a, 3.95, y1 + 0.15), 0.21, 5)
 
 
+def bar_of_grille(q, f):
+    """One white bar of a grille: an even box with a cut top, so that the far model can keep it as it is."""
+    rings = [[tuple(f @ V((x * w, y * h, z))) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for w, h, z in ((0.22, 0.9, 0), (0.22, 0.9, 0.14), (0.17, 0.85, 0.2))]
+    q.loft("Detail", FLAT, rings)
+
+
 def barrel(g):
     k, m, o = g.k, g.m, g.o
 
@@ -151,6 +157,9 @@ def barrel(g):
         f = side(g, a, 0.0, 4.25)
         k.slab("Secondary", face((g.out(a).x * 4.2, 0, -0.6), (0, 1, 0), (0, 0, 1), g.out(a)), box(-2.9, -2.6, 2.4, 2.6, 0.8), 0.45, 0.12)
     g.bearings(4.0)
+    for s in (-1, 1):
+        # the white ring round each bearing, whole in the far model too: it covers the corner of the blue plate behind it
+        spun(k, "Detail", (s * 4.42, 0, 0), (s * 4.78, 0, 0), [(0, 2.7), (1, 2.7)], 14)
     for a in (90, 270):
         g.plate(a, 3.95 if a == 90 else 4.2, -2.6, 2.1, 3.4, "Secondary", 0.45, "Accent")
 
@@ -163,13 +172,13 @@ def barrel(g):
     for a in (0, 90, 180, 270):
         for y in (-10.0, -5.9):
             f = side(g, a, y, 3.05)
-            m.slab("Hardware", f, box(-1.6, -1.15, 1.6, 1.15, 0.35), 0.5, 0.1)
+            k.slab("Hardware", f, box(-1.6, -1.15, 1.6, 1.15, 0.35), 0.5, 0.1)
             for u in (-0.9, 0.0, 0.9):
-                m.slab("Detail", f @ Matrix.Translation((u, 0, 0.45)), box(-0.22, -0.9, 0.22, 0.9, 0.08), 0.2, 0.05)
+                bar_of_grille(k, f @ Matrix.Translation((u, 0, 0.45)))
     for a in (45, 135, 225, 315):
         g.rod(k, "Detail", g.at(a, 3.6, -11.5), g.at(a, 3.6, -3.8), 0.42)
         for y in (-10.1, -5.9):
-            spun(m, "Accent", g.at(a, 3.6, y - 0.3), g.at(a, 3.6, y + 0.3), [(0, 0.65), (1, 0.65)], 8)
+            spun(k, "Accent", g.at(a, 3.6, y - 0.3), g.at(a, 3.6, y + 0.3), [(0, 0.67), (1, 0.67)], 6)
 
     # ---- the back: a shut block with a ring of cold fire and a star of ice
     block(k, "Primary", -13.6, -12.4, 3.75, 3.95, 0.3)
@@ -248,7 +257,7 @@ def tank(g):
         for y, to in ((-11.2, -11.9), (-3.8, -3.1)):
             spun(k, "Accent", (x, y, zc), (x, to, zc), [(0, 0.9), (0.6, 0.8), (1, 0.45)], 8)
         for y in (-9.0, -6.0):
-            spun(m, "Hardware", (x, y - 0.3, zc), (x, y + 0.3, zc), [(0, r + 0.02), (1, r + 0.02)], 10)
+            spun(k, "Hardware", (x, y - 0.3, zc), (x, y + 0.3, zc), [(0, r + 0.02), (1, r + 0.02)], 10)
     for y in (-10.6, -7.5, -4.4):
         k.loft("Hardware", FLAT, [[(x, yy, z) for x, z in ((-3.3, -5.2), (-3.0, -4.2), (3.0, -4.2), (3.3, -5.2), (0.0, -5.0))] for yy in (y - 0.4, y + 0.4)])
         g.bolt((0, y, -5.35), (0, 0, -1), 0.3, "Accent")
@@ -259,4 +268,8 @@ def build():
     barrel(g)
     wheel(g)
     tank(g)
+    # One tiny stud of Glow and of Primary on the back, each on its own color. A mesh with nothing but kept and close-up
+    # faces would keep the close-up ones, torn to black shards, in the far model. The Glow one brings the Hardware washer.
+    g.bolt(g.at(90, 2.3, -13.74), (0, -1, 0), 0.12, "Glow", g.m)
+    g.bolt(g.at(0, 3.4, -13.5), (0, -1, 0), 0.12, "Primary", g.m)
     return g.b

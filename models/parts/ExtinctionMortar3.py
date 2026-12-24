@@ -39,7 +39,7 @@ def pipe_(k, o):
         core(k, -11.8, -2.6, 3.15)
         for i in range(6):
             y = -11.3 + i * 1.55
-            band(k, "Secondary", y, y + 0.95, 2.95, 4.05 - i * 0.04, 16, 0.25)
+            band(k, "Secondary", y, y + 0.95, 2.95, 4.05 - i * 0.04, 14, 0.25)
             band(o, "Detail", y + 0.33, y + 0.6, 3.6, 4.17 - i * 0.04, 16, 0.07)
         # The mouth: an old bone ring on iron, with a bronze lip and tooth bolts.
         band(k, "Hardware", -2.5, -1.3, 2.9, 3.9, 14)
@@ -71,11 +71,19 @@ def thick(t):
     return 1.55 if t < 0.35 else max(0.06, 1.55 * (1 - ((t - 0.35) / 0.65) ** 1.7))
 
 
+TIP = 0.69  # the share of a claw's way where its dark tip begins
+
+
 def claw(k, o, angle, points, spur):
     """A huge claw from its knuckle at the pipe down to the point that digs into the ground, with a small spur that rises."""
     a = math.radians(angle)
     out = V((math.cos(a), math.sin(a), 0))
-    path = pipe(k, "Primary", [V(p) for p in points], thick, 8, 4)
+    # The claw is one smooth curve: bare horn for two thirds of its way, then a tip of dark old horn.
+    path = curve([V(p) for p in points], 4)
+    last = len(path) - 1
+    cut = round(TIP * last)
+    pipe(k, "Primary", path[: cut + 1], lambda t: thick(t * cut / last), 8, 1)
+    pipe(k, "Secondary", path[cut:], lambda t: thick((cut + t * (last - cut)) / last) + 0.02, 8, 1)
 
     def place(t):
         i = max(1, min(len(path) - 2, round(t * (len(path) - 1))))
@@ -83,20 +91,36 @@ def claw(k, o, angle, points, spur):
 
     for t, wide in ((0.14, 0.5), (0.44, 0.3)):
         q, d = place(t)
-        drum(k, "Accent", q - d * wide, q + d * wide, thick(t) + 0.26, 10, 0.12)
+        drum(k, "Accent", q - d * wide, q + d * wide, thick(t) + 0.26, 8, 0)
         way = d.cross(out).normalized()
         for s in (1, -1):
             bolt(o, q + way * s * (thick(t) + 0.18), way * s, 0.34, "Detail")
+    for t, wide in ((0.29, 0.24), (TIP, 0.3)):
+        q, d = place(t)
+        drum(k, "Accent", q - d * wide, q + d * wide, thick(t) + 0.2, 8, 0)
+    # Dark growth cracks across both flanks.
+    for t, lean in ((0.215, 1), (0.365, -1), (0.56, 1)):
+        q, d = place(t)
+        n = (out - d * out.dot(d)).normalized()
+        way = d.cross(n).normalized()
+        for s in (1, -1):
+            crack = []
+            for turn, along in ((-62, 0.0), (-22, 0.55), (10, -0.1), (50, 0.4)):
+                a = math.radians(turn)
+                at_, tan = place(t + lean * along * 0.045)
+                side = way * s * math.cos(a) + (out - tan * out.dot(tan)).normalized() * math.sin(a)
+                crack.append(at_ + side * (thick(t + lean * along * 0.045) * 0.95))
+            pipe(k, "Secondary", crack, lambda u: 0.3 - 0.1 * abs(2 * u - 1), 4, 1)
     # A dark ridge down its back, with thorns.
     ridge = []
     for i in range(9):
-        t = 0.18 + 0.64 * i / 8
+        t = 0.18 + 0.5 * i / 8
         q, d = place(t)
         n = (out - d * out.dot(d)).normalized()
         ridge.append(q + n * (thick(t) * 0.92))
     pipe(k, "Secondary", ridge, lambda t: 0.45 - 0.3 * t, 4, 1)
     for i in (1, 3, 6):
-        t = 0.18 + 0.64 * i / 8
+        t = 0.18 + 0.5 * i / 8
         q, d = place(t)
         n = (out - d * out.dot(d)).normalized()
         horn(o, [ridge[i], ridge[i] + n * 0.5 - d * 0.1, ridge[i] + n * 0.55 - d * 0.9], [0.4, 0.04], "Ivory", 4, smooth=1)
@@ -164,12 +188,12 @@ def shells(k, o):
         def p(t, a=a, b=b):
             return a.lerp(b, t)
 
-        drum(k, "Hardware", u * 5.32 + V((0, 0, -8.7)), p(0.08), 1.1, 10, 0.15)
+        drum(k, "Hardware", u * 5.32 + V((0, 0, -8.7)), p(0.08), 1.1, 10, 0)
         bar(k, "Detail", p(0.06), p(0.3), 0.55, 8)
         spun(k, "Secondary", p(0.26), p(0.62), [(0, 0.8), (0.25, 1.22), (1, 1.22)], 10)
-        drum(k, "Accent", p(0.6), p(0.68), 1.34, 10, 0.08)
+        drum(k, "Accent", p(0.6), p(0.68), 1.34, 10, 0)
         spun(k, "Secondary", p(0.67), b, [(0, 1.22), (0.4, 1.0), (0.75, 0.6), (1, 0.12)], 10)
-        drum(k, "Glow", p(0.41), p(0.46), 1.27, 10, 0.03)
+        drum(k, "Glow", p(0.41), p(0.46), 1.27, 10, 0)
         side = (b - a).normalized()
         e1 = side.cross(w).normalized()
         for i in range(4):

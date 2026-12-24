@@ -98,6 +98,33 @@ def slab_(p, a, b, out, wide, thick=1.6, ch="Primary", plate=True, crack=1, stra
             rivet_(p, top(0.78, x, 0.36), out, 0.42, "Detail")
 
 
+def plates(p, a, b, out, wide, thick, count=3):
+    """A long flank cover: hard edged plates that step down toward its end, fire in the cracks between them and an ash plate
+    bolted on each."""
+    a, b, out = V(a), V(b), V(out).normalized()
+    d = (b - a).normalized()
+    out = (out - d * out.dot(d)).normalized()
+    side = d.cross(out)
+    long = (b - a).length
+    gap = 0.6
+    each = (long - gap * (count - 1)) / count
+
+    def ring_(u, w, low, high, bev=0.3):
+        c = a + d * u
+        return [tuple(c + side * x + out * z) for x, z in ((-w, low), (-w, high - bev), (-w + bev, high), (w - bev, high), (w, high - bev), (w, low))]
+
+    p.far.loft("Glow", FLAT, [ring_(u, wide * 0.72, -0.4, 0.35, 0.15) for u in (0.6, long - 0.6)])
+    for i in range(count):
+        u = i * (each + gap)
+        h, w = thick * (1.25 - 0.22 * i), wide * (0.98 if i == 0 else 1.1 - 0.16 * i)
+        p.far.loft("Primary", FLAT, [ring_(u + v, w * k, 0.0, h * g) for v, k, g in ((0, 0.78, 0.8), (0.4, 1.0, 1.0), (each - 0.4, 1.0, 1.0), (each, 0.78, 0.8))])
+        p.far.loft("Secondary", FLAT, [ring_(u + each * v, w * k, h - 0.2, h + 0.45, 0.2) for v, k in ((0.2, 0.3), (0.38, 0.55), (0.72, 0.55), (0.82, 0.3))])
+        for v, x in ((0.36, -0.26), (0.68, 0.26)):
+            rivet_(p, a + d * (u + each * v) + side * w * x + out * (h + 0.45), out, 0.4, "Detail")
+        for x in (-0.76, 0.76):
+            rivet_(p, a + d * (u + each * 0.5) + side * w * x + out * h, out, 0.37, "Detail")
+
+
 def stack(p, root, way, long, r):
     """A short exhaust that still breathes fire."""
     root, way = V(root), V(way).normalized()
@@ -118,11 +145,18 @@ def cage(p, at, sizes, out, ts):
         x = t * (len(sizes) - 1)
         i = min(int(x), len(sizes) - 2)
         wide, high = [u + (v - u) * (x - i) for u, v in zip(sizes[i], sizes[i + 1])]
-        ring = [c + Yv * math.cos(TAU * k / 8) * wide * 1.12 + n * math.sin(TAU * k / 8) * high * 1.12 for k in range(9)]
+        ring = [c + Yv * math.cos(TAU * k / 8) * wide * 1.08 + n * math.sin(TAU * k / 8) * high * 1.08 for k in range(9)]
         pipe(p.far, "Hardware", ring, 0.45, 3, 1)
+        for side in (-1, 1):  # a copper clamp closes the strap and the ends of the bars on each flank
+            q, reach = c + Yv * side * wide * 1.12, n * (high * 0.45 + 0.7)
+            spun(p.far, "Accent", q - reach, q + reach, [(0, 0.6), (0.12, 0.85), (0.88, 0.85), (1, 0.6)], 6)
         spots.append([c + Yv * s * wide * 1.14 + n * h for s in (-1, 1) for h in (high * 0.45, -high * 0.45)])
     for k in range(4):
-        pipe(p.far, "Detail", [spots[0][k], spots[-1][k]] if k % 2 else [row[k] for row in spots], 0.3, 3, 1)
+        path = [spots[0][k], spots[-1][k]] if k % 2 else [row[k] for row in spots]
+        pipe(p.far, "Detail", path, 0.3, 3, 1)
+        for a, b in zip(path, path[1:]):  # a copper collar half way, so no bar runs bare
+            d = (b - a).normalized()
+            spun(p.far, "Accent", a.lerp(b, 0.5) - d * 0.4, a.lerp(b, 0.5) + d * 0.4, [(0, 0.55), (1, 0.55)], 4)
 
 
 def thigh(p):
@@ -136,7 +170,7 @@ def thigh(p):
         slab_(p, up(t0, h0 - 0.4, y), up(t1, h1 - 0.4, y - turn * 3), out, wide, 1.5, plate=True, crack=1 if i != 1 else -1)
         rod(p, "Hardware", up((t0 + t1) / 2, 1.0), up((t0 + t1) / 2, (h0 + h1) / 2 - 0.3, y), 0.7)
     for s in (-1, 1):
-        slab_(p, up(4.0 + s, -0.6, s * 4.6), up(13.4 + s, 0.6, s * 4.9), Yv * s + RISE * 0.12, 2.6, 1.3, plate=True, crack=s)
+        plates(p, up(4.0 + s, -0.6, s * 4.7), up(13.4 + s, 0.6, s * 5.0), Yv * s + RISE * 0.12, 2.75, 1.1)
         for t in (6.0, 11.0):
             rod(p, "Hardware", up(t, 0.1, s * 1.0), up(t, 0.1, s * 4.8), 0.6)
         stack(p, up(3.2, 2.0, s * 2.8), RISE - WAY * 0.6 + Yv * s * 0.35, 4.2, 0.95)
@@ -159,8 +193,8 @@ def shin(p):
         rod(p, "Hardware", on(t + long / 2, 1.6), a.lerp(b, 0.5) + out.normalized() * 0.2, 0.8)
     for s in (-1, 1):
         # A slab on each flank, low over the frame.
-        slab_(p, on(0.6, 0.6, s * 4.8), on(10.6, -0.4, s * 5.6), Yv * s + FRONT * 0.15, 2.5, 1.2, plate=False, crack=s)
-        slab_(p, on(12.0, 0.9, s * 4.3), on(20.6, 0.4, s * 3.8), Yv * s + FRONT * 0.2, 1.9, 1.1, plate=True, crack=-s)
+        plates(p, on(0.6, 0.6, s * 4.8), on(10.8, -0.4, s * 5.6), Yv * s + FRONT * 0.15, 2.75, 1.1)
+        plates(p, on(11.8, 0.9, s * 4.3), on(20.6, 0.4, s * 3.8), Yv * s + FRONT * 0.2, 2.1, 1.0, 2)
         for t, y in ((3.0, 4.9), (8.0, 5.4), (16.0, 4.0)):
             rod(p, "Hardware", on(t, 0.4, s * 1.2), on(t, 0.4, s * y), 0.6)
         stack(p, on(-4.6, 1.4, s * 2.6), -SHIN * 0.8 - FRONT * 0.45 + Yv * s * 0.5, 4.6, 1.0)

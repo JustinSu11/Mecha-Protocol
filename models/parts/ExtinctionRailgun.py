@@ -95,14 +95,18 @@ def spring(k, o, a, b, r, n, ch="Detail", core="Hardware"):
         drum(k, "Hardware", e, e + d.normalized() * 0.55, r * 1.2, 8, 0.12)
 
 
-def conductor(k, o, s, y0, y1, shoe="Accent", light=True, a=A, lift=lambda y: 0.0):
+def conductor(k, o, s, y0, y1, shoe="Accent", light=True, a=A, lift=lambda y: 0.0, far=None):
     """The inner face of a rail: a black conductor bar with shoes toward the gap, and a line of light above it. `lift` bends it."""
     ys = [y0] + [y for y in (-1.0, 2.0, 5.0, 8.0, 11.0, 14.0, 17.0) if y0 + 1 < y < y1 - 3.5] + [y1 - 3.0, y1]
     bar(k, "Hardware", [(y, 0, s * (a + lift(y) + (0.4 if y == y1 else 0.42)), 0.45 if y == y1 else 1.02, 0.3 if y == y1 else 0.42) for y in ys])
     y = y0 + 6.6
+    i = 0
     while y < y1 - 2.6:
-        block(o, "Detail", -0.5, 0.5, y, y + 0.45, s * (a + lift(y) - 0.1), s * (a + lift(y) + 0.2))
+        # With a `far` node, every third rung goes into it, so the far model keeps a ladder on the rail.
+        node, w, l = (far, 0.7, 0.65) if far and i % 3 == 0 else (o, 0.5, 0.45)
+        block(node, "Detail", -w, w, y, y + l, s * (a + lift(y) - 0.1), s * (a + lift(y) + 0.2))
         y += 1.15
+        i += 1
     y = y0 + 6.9
     while y < y1 - 3.4:
         z = a + lift(y + 0.45)
@@ -128,11 +132,16 @@ def bearing(k, o, s, inner, rim="Secondary", cap="Accent"):
         bolt(o, (s * 4.3, math.cos(t + 0.39) * 1.79, math.sin(t + 0.39) * 1.79), (s, 0, 0), 0.11, "Accent")
 
 
-def hub(k, o, shell_ch="Primary", side_ch="Secondary", trim="Accent", a=A):
+def hub(k, o, shell_ch="Primary", side_ch="Secondary", trim="Accent", a=A, split=None):
     """The frame that holds both bearings. The air gap runs through it: an upper and a lower half that only the axle joins."""
     for s in (-1, 1):
         block(k, "Hardware", -1.9, 1.9, -4.9, 2.0, s * a, s * 3.0, 0.3)
-        bar(k, shell_ch, [(y, 0, s * z, w, 0.45) for y, z, w in ((-4.7, 2.95, 1.9), (-3.8, 3.1, 2.3), (0.8, 3.1, 2.3), (2.5, 2.75, 1.6))])
+        shell = ((-4.7, 2.95, 1.9), (-3.8, 3.1, 2.3), (0.8, 3.1, 2.3), (2.5, 2.75, 1.6))
+        parts = [shell]
+        if split is not None and s < 0:
+            parts = [shell[:2] + ((split - 0.25, 3.1, 2.3),), ((split + 0.25, 3.1, 2.3),) + shell[2:]]
+        for part in parts:
+            bar(k, shell_ch, [(y, 0, s * z, w, 0.45) for y, z, w in part])
         block(k, trim, -2.42, 2.42, -0.2, 0.3, s * 2.8, s * 3.45)
         for x in (-1.2, 1.2):
             for y in (-3.0, 1.0):
@@ -147,19 +156,19 @@ def hub(k, o, shell_ch="Primary", side_ch="Secondary", trim="Accent", a=A):
     drum(k, "Detail", (-2.0, 0, 0), (2.0, 0, 0), 0.62, 10, 0.1)
 
 
-def cell(k, o, x, z, y0, y1, case="Secondary", band="Accent", r=1.3):
+def cell(k, o, x, z, y0, y1, case="Secondary", band="Accent", r=1.3, sides=9):
     """A capacitor cell: a ribbed can with a window of light, end caps with bolts and a terminal."""
     c = lambda y: (x, y, z)
-    drum(k, case, c(y0 + 0.7), c(y1 - 0.7), r, 9)
+    drum(k, case, c(y0 + 0.7), c(y1 - 0.7), r, sides)
     mid = (y0 + y1) / 2
-    drum(k, "Glow", c(mid - 0.75), c(mid + 0.75), r + 0.06, 9, 0.05)
+    drum(k, "Glow", c(mid - 0.75), c(mid + 0.75), r + 0.06, sides, 0.05)
     out = V((x, 0, z)).normalized()
     u = V((-out.z, 0, out.x))
     for t in (-0.55, 0.55):
         d = (out + u * t).normalized() * (r + 0.1)
         rod(k, "Hardware", V(c(mid - 1.0)) + d, V(c(mid + 1.0)) + d, 0.2, 4)
     for y in (mid - 1.35, mid + 1.35):
-        drum(k, band, c(y - 0.35), c(y + 0.35), r + 0.22, 9, 0.12)
+        drum(k, band, c(y - 0.35), c(y + 0.35), r + 0.22, sides, 0.12)
     for ya, yb in ((y0, y0 + 0.9), (y1 - 0.9, y1)):
         drum(k, "Hardware", c(ya), c(yb), r + 0.14, 7, 0.25)
     for y in (y0 + 1.5, mid - 2.3, mid + 2.3, y1 - 1.5):
@@ -182,9 +191,9 @@ def fang(k, ch, pts, radii, sides=6):
     pipe(k, ch, [V(q) for q in pts], r, sides, 2)
 
 
-def studs(q, spots, way):
+def studs(q, spots, way, r=0.2):
     for at, ch in zip(spots, ("Primary", "Secondary", "Accent", "Hardware", "Detail", "Glow")):
-        bolt(q, at, way, 0.2, ch)
+        bolt(q, at, way, r, ch)
 
 
 def made(name, paints, shine=None):
@@ -231,7 +240,7 @@ def vertebra(k, o, y0, y1, w, spike=True):
 
 
 def upper(k, o):
-    conductor(k, o, 1, -4.9, 23.2, lift=hump)
+    conductor(k, o, 1, -4.9, 23.2, lift=hump, far=k)
     # The beam of the rail stays straight. The back arches over it on bronze ribs.
     bar(k, "Secondary", [(y, 0, z + hump(y), w, h) for y, z, w, h in [(-4.6, 1.95, 0.9, 0.36)] + [(v, 1.95, 0.88, 0.35) for v in (1.0, 4.5, 8.0, 10.5, 13.0, 16.0)] + [(19.0, 1.9, 0.85, 0.34), (22.4, 1.5, 0.4, 0.22)]])
     for y in (-0.4, 4.4, 9.2, 14.0):
@@ -246,7 +255,7 @@ def upper(k, o):
 
 
 def lower(k, o):
-    conductor(k, o, -1, -4.9, 23.2)
+    conductor(k, o, -1, -4.9, 23.2, far=k)
     bar(k, "Secondary", [(y, 0, z, w, h) for y, z, w, h in ((-4.6, -2.15, 1.15, 0.45), (13.0, -2.05, 1.05, 0.42), (19.0, -1.95, 0.9, 0.34), (22.4, -1.55, 0.45, 0.22))])
     for y0, y1, d, w in ((2.6, 7.6, 2.9, 1.5), (8.2, 13.0, 2.75, 1.38), (13.6, 17.6, 2.55, 1.25)):
         bar(k, "Secondary", [(y, 0, -z, ww, 0.3) for y, z, ww in ((y0, d - 0.4, w * 0.6), (y0 + 0.8, d, w), (y1, d - 0.35, w * 0.8))])
@@ -258,9 +267,9 @@ def lower(k, o):
                 bolt(o, (x * (w + 0.3), y, -(d - 0.55)), (x, 0, 0), 0.22, "Accent")
         # A tooth of the belly that hangs back.
         plate(k, "Hardware", [(y1 - 1.7, -(d + 0.1)), (y1 - 0.5, -d + 0.1), (y1 - 2.3, -(d + 0.95))], -0.2, 0.2, 0.06)
-    for y in (0.6, 7.9, 13.3, 18.2):
-        for x in (-1, 1):
-            rod(k, "Detail", (x * 0.8, y, -1.7), (x * 0.95, y, -2.45), 0.24, 4)
+    # Dark links that fill the joints between the bones of the belly, so no pale sliver shows through them.
+    for y in (7.9, 13.3, 18.1):
+        block(k, "Hardware", -0.95, 0.95, y - 0.55, y + 0.55, -1.7, -2.45)
 
 
 def clamp(k, o, y, top, bot):
@@ -272,7 +281,7 @@ def clamp(k, o, y, top, bot):
         for z in (top - 0.45, -bot + 0.45):
             bolt(o, (x * 1.9, y, z), (x, 0, 0), 0.3)
     for z in (top, -bot):
-        block(k, "Hardware", -1.9, 1.9, y - 0.46, y + 0.46, z - 0.3, z + 0.3, 0.12)
+        block(k, "Hardware", -1.9, 1.9, y - 0.46, y + 0.46, z - 0.3, z + 0.3)
 
 
 def muzzle(k, o):
@@ -287,12 +296,21 @@ def muzzle(k, o):
             fang(k, "Primary", [(x * 1.3, 17.4, s * 1.5), (x * 2.1, 18.7, s * 1.3), (x * 1.9, 20.2, s * 0.65)], [0.4, 0.28, 0.04], 4)
 
 
+def belly(k, o):
+    """The bone plate under the hub, broken up like the plates of the back: a brown strip, one split across and raised edges."""
+    for y0, y1 in ((-4.2, -2.1), (-1.15, 1.8)):
+        bar(k, "Secondary", [(y, 0, -3.6, w, 0.18) for y, w in ((y0, 0.42), (y0 + 0.5, 0.72), (y1, 0.5))])
+        for x in (-1, 1):
+            block(k, "Primary", x * 1.62, x * 2.18, y0 - 0.1, y1 - 0.45, -3.35, -3.82, 0.18)
+            bolt(o, (x * 1.9, (y0 + y1) / 2 - 0.2, -3.82), (0, 0, -1), 0.18, "Accent")
+
+
 def breech(k, o):
     # The hot heart, half covered by the cells, the ribs and the plates around it.
     bar(k, "Glow", [(y, 0, 0, r, r) for y, r in ((-18.0, 1.2), (-16.0, 2.0), (-7.0, 2.0), (-4.8, 1.3))])
     for x in (-1, 1):
         for s in (-1, 1):
-            cell(k, o, x * 2.3, s * 1.95, -16.6, -4.9)
+            cell(k, o, x * 2.3, s * 1.95, -16.6, -4.9, sides=8)
     for y in (-16.9, -11.4, -5.6):
         # A rib cage of bronze around the cells.
         way = [(2.0, 3.75), (3.5, 2.95), (4.0, 1.0), (4.0, -1.0), (3.5, -2.95), (2.0, -3.75)]
@@ -301,7 +319,7 @@ def breech(k, o):
             drum(k, "Hardware", (x * 3.7, y, 0), (x * 4.4, y, 0), 0.6, 8, 0.12)
             bolt(o, (x * 4.4, y, 0), (x, 0, 0), 0.24)
         for s in (-1, 1):
-            block(k, "Hardware", -2.2, 2.2, y - 0.3, y + 0.3, s * 3.45, s * 3.95, 0.1)
+            block(k, "Hardware", -2.2, 2.2, y - 0.3, y + 0.3, s * 3.45, s * 3.95)
     for x in (-1, 1):
         # Bone plates that float off each flank, with stone leaves over them.
         for y0, y1 in ((-16.2, -12.0), (-10.8, -6.2)):
@@ -315,7 +333,7 @@ def breech(k, o):
     for y0, y1 in ((-16.6, -12.4), (-11.0, -5.6)):
         for x in (-1, 1):
             bar(k, "Secondary", [(y, x * 2.05, -z, w, 0.45) for y, z, w in ((y0, 3.75, 0.7), (y0 + 0.8, 4.0, 1.1), (y1, 3.7, 0.85))])
-            block(k, "Primary", x * 1.5, x * 2.6, y0 + 1.0, y1 - 1.0, -4.3, -4.72, 0.2)
+            block(k, "Primary", x * 1.5, x * 2.6, y0 + 1.0, y1 - 1.0, -4.3, -4.72)
             for y in (y0 + 0.6, y1 - 0.6):
                 block(k, "Accent", x * 0.9, x * 3.15, y - 0.2, y + 0.2, -3.6, -4.55)
                 bolt(o, (x * 2.05, y, -4.55), (0, 0, -1), 0.2)
@@ -360,9 +378,11 @@ def build():
     lower(k, o)
     for y, top, bot in ((6.6, 2.35 + hump(6.6), 2.55), (11.8, 2.35 + hump(11.8), 2.45), (17.2, 2.2 + hump(17.2), 2.3)):
         clamp(k, o, y, top, bot)
-    hub(k, o)
+    hub(k, o, split=-1.6)
+    belly(k, o)
     breech(k, o)
     tail(k, o)
     muzzle(k, o)
-    studs(b.main, [(-1.0 + 0.4 * i, -1.6, -3.75) for i in range(6)], (0, 0, -1))
+    # The far model needs one piece of each color in the main mesh: specks on the hub, too small to see.
+    studs(b.main, [(0.95 + 0.11 * i, -0.8, -3.55) for i in range(6)], (0, 0, -1), 0.05)
     return b

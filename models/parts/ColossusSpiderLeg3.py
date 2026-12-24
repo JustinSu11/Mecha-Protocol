@@ -94,7 +94,6 @@ def thigh(k, t):
     for i, (tt, high, r) in enumerate(((0.24, 2.0, 0.9), (0.66, 2.5, 1.05), (0.86, 1.6, 0.75))):
         o = CAP.out(tt)
         rock(k, "Secondary", CAP(tt, 1.0, (i - 1) * 1.1, high * 0.5), o, -CAP.down(tt), high * 0.75, r, r, 80 + i, 0.15, 5)
-        ring_(k, "Primary", CAP(tt, 1.0, (i - 1) * 1.1, 0.9), o, r * 1.2, 0.45, 5)
     for x, y, long in ((-10.4, 2.6, 2.6), (-8.0, -2.7, 3.2), (-5.4, 2.7, 2.4)):
         tt = (x + 11.0) / 9.0
         icicle(k, CAP(tt, 0.1, y), long, 0.62)

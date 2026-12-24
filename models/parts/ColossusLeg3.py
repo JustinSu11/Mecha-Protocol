@@ -151,6 +151,26 @@ def bolts(p, at, r, half):
                                         for d, w in ((-0.1, 1.25), (0.3, 0.9))])
 
 
+def collar_rock(p, s, seed):
+    """A curved slab of ash behind the side of the knee. Its round recess is half a stud wider than the copper ring of the
+    drum, so that the ring, its bolts and the eye stand free."""
+    rnd = random.Random(seed)
+    rings = []
+    for i in range(8):
+        a = math.radians(105 + 180 * i / 7)
+        way = V((0, math.cos(a), math.sin(a)))
+        end = i in (0, 7)
+        out = 3.45 if end else rnd.uniform(3.9, 4.75)
+        deep = 4.25 if end else 4.6 + rnd.uniform(-0.15, 0.3)
+        at = V((0, KNEE.y, KNEE.z))
+        rings.append([tuple(at + way * r + Xv * s * x) for r, x in (
+            (3.02, 3.3), (3.02, deep - 0.25), (3.25, deep), (out - 0.45, deep + rnd.uniform(-0.2, 0.2)), (out, deep - 0.55), (out, 3.3))])
+    p.loft("Secondary", FLAT, rings)
+    for i in (1, 3, 5):
+        a = math.radians(105 + 180 * (i + 0.5) / 7)
+        rivet_(p, (s * 4.55, KNEE.y + math.cos(a) * 3.5, KNEE.z + math.sin(a) * 3.5), Xv * s, 0.3, "Secondary")
+
+
 def thigh(p):
     drum(p, HIP, 2.9, 4.7, "Accent", "Secondary")
     bolts(p, HIP, 2.9, 4.7)
@@ -216,8 +236,8 @@ def shin(p):
     # The knee boulder: three rocks bolted over the joint, lava in the joints between them.
     core(p, [(3.6, 4.6, 1.8, 1.4), (4.1, 2.4, 3.1, 2.0), (4.1, -0.4, 3.1, 2.0), (3.4, -2.8, 2.0, 1.4)], 15)
     for k, (z, y, w, h, shape, up) in enumerate((
-        (4.1, 4.3, 8.6, 3.9, [1.0, 0.95, 0.5], (0, -0.35, 1)),
-        (-0.9, 4.7, 10.6, 3.8, [0.55, 1.0, 1.0], (0, 0.12, 1)),
+        (4.1, 4.3, 7.4, 3.9, [1.0, 0.95, 0.5], (0, -0.35, 1)),
+        (-0.9, 4.7, 7.4, 3.8, [0.7, 1.0, 1.0], (0, 0.12, 1)),  # both end inside the drum's copper rings, which stay whole
     )):
         out = V((0, V(up).z, -V(up).y))
         ch = "Primary" if k else "Secondary"
@@ -229,9 +249,9 @@ def shin(p):
     for s in (-1, 1):
         bar(p, KNEE + V((s * 2.0, 0.4, 0.8)), (s * 2.4, 4.8, 3.6), 0.65, ribs=False)
         bar(p, KNEE + V((s * 2.0, 0.4, -1.4)), (s * 2.6, 5.0, -1.2), 0.65, ribs=False)
-        place = rock(p, "Secondary", (s * 3.9, 2.0, 0.7), Zv, Xv * s, 4.4, 7.0, [0.35, 1.0, 0.55], 0.1, 1.0, 90 + s, rough=0.3)
+        collar_rock(p, s, 90 + s)
         if s < 0:
-            staple(p, place(0, 0.05, 0.95), Zv, Xv * s, 2.6)
+            staple(p, (s * 4.6, KNEE.y - 3.75, KNEE.z), Zv, Xv * s, 2.0)
 
     core(p, [(1.6, -2.4, 2.4, 2.2), (0.2, -5.5, 3.5, 3.7), (-1.5, -9.5, 3.7, 4.0), (-2.4, -13.2, 2.9, 3.2), (-2.1, -16.6, 1.6, 1.5)], 17)
 

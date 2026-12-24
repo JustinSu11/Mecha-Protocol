@@ -67,9 +67,11 @@ def collar(p, ch, x, z, y0, y1, r, sides=10):
 
 def barrel(p, x, z, y0, r, y1=12.0, sides=12, muzzle="Accent"):
     """A slim barrel with a flared muzzle ring and a deep open bore."""
-    p.turned("Hardware", (x, y0, z), (x, y1 - 0.8, z), [(0, r), (1, r)], sides)
-    long = 0.9
-    p.turned(muzzle, (x, y1 - long, z), (x, y1, z), [(0, r), (0.3, r + 0.22), (0.92, r + 0.22), (1, r + 0.1), (1, r - 0.28), (0.4, r - 0.3), (0.4, 0.06)], sides)
+    long, bore = 0.9, r - 0.24
+    p.turned("Hardware", (x, y0, z), (x, y1 - long + 0.04, z), [(0, r), (1, r)], sides)
+    # The muzzle is a ring, lined in black: a deep hole with straight walls, and the black end of the barrel at the bottom.
+    p.turned(muzzle, (x, y1 - long, z), (x, y1, z), [(0, r), (0.3, r + 0.22), (0.92, r + 0.22), (1, r + 0.1), (1, bore + 0.05), (0, bore + 0.05), (0, r)], sides)
+    p.turned("Hardware", (x, y1 - long, z), (x, y1 - 0.02, z), [(0, bore + 0.1), (1, bore + 0.1), (1, bore - 0.08), (0, bore - 0.08), (0, bore + 0.1)], sides)
 
 
 def shell_(p, at, r=0.55):
@@ -204,6 +206,9 @@ def barrel_and_tubes(p, small):
         p.slab("Hardware", frame((0, 0, TUBE - 1.18), X, Y), box(-2.0, y, 2.0, y + 0.45, 0.1), 0.4, 0.08)
         for s in (1, -1):
             flank(p, "Primary", 1.82, s, [(y - 0.1, TUBE - 0.75), (y + 0.6, TUBE - 0.75), (y + 0.4, TUBE + 0.55), (y - 0.3, TUBE + 0.55)], 0.28, 0.08)
+    # Cross ribs on top of the pump.
+    for y in (3.6, 4.45, 5.3, 6.15):
+        p.slab("Hardware", frame((0, 0, TUBE + 0.6), X, Y), box(-1.5, y - 0.22, 1.5, y + 0.22), 0.38, 0.08)
     for s in (1, -1):
         flank(p, "Detail", 1.45, s, [(0.8, TUBE + 0.05), (3.0, TUBE + 0.05), (3.0, TUBE + 0.45), (0.8, TUBE + 0.45)], 0.25, 0.06)
 
@@ -268,7 +273,7 @@ def spine(p, small):
 
 def cage(p, small):
     spine(p, small)
-    for y, tip, wide, out in ((-8.3, 1.9, 0.8, 2.8), (-5.5, 1.75, 0.95, 3.05), (-2.7, 2.05, 1.05, 3.2), (0.1, 2.0, 1.1, 3.25), (2.9, -0.9, 1.1, 3.05)):
+    for y, tip, wide, out in ((-8.3, 1.9, 0.8, 2.8), (-5.5, 1.75, 0.95, 3.05), (-2.7, 2.05, 1.05, 3.2), (0.1, 2.0, 1.1, 3.25), (2.9, 0.45, 1.1, 3.05)):
         for s in (1, -1):
             rib(p, small, y, s, tip, wide, out)
     # Belly ribs under the receiver, so the cage is around the gun and it reads the same upside down.

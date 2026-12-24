@@ -9,8 +9,8 @@ from parts.ExtinctionScattergun import V, barrel, bearing, close_wires, collar, 
 GRADE = "Extinction"
 MUZZLE = (0, 11.9, 1.0)
 PAINTS = {
-    "Primary": "#8b7d6e",  # pale basalt
-    "Secondary": "#544640",  # dark basalt
+    "Primary": "#a39482",  # pale basalt, only the chips
+    "Secondary": "#362d2b",  # dark basalt
     "Accent": "#b0773a",  # bronze
     "Gold": "#dfa848",
     "Hardware": "#17181c",
@@ -31,20 +31,39 @@ Z0, WIDE, TUBE = 1.0, 1.18, -0.95
 
 
 def rock(p, ch, base, out, along, outline, high, seed=0, top=0.62, tilt=0.0):
-    """A faceted boulder: `outline` in the plane along, out x along, rising `high` towards `out`. Flat faces, crisp edges."""
+    """A broken boulder: `outline` in the plane along, out x along, rising `high` towards `out`: a wall, a hard cut shoulder and a flat
+    tilted top, with more than the kit's crease angle between them, so nothing is shaded round. It returns a point maker for the top."""
     out, along = V(*out).normalized(), V(*along).normalized()
     side = out.cross(along)
     d = random.Random(seed)
     cu = sum(u for u, v in outline) / len(outline)
     cv = sum(v for u, v in outline) / len(outline)
+    rough = [1 + d.uniform(-0.14, 0.1) for _ in outline]
     rings = []
-    for t, k, rough in ((0.0, 0.84, 0.0), (0.3, 1.0, 0.04), (0.62, 0.94, 0.08), (1.0, top, 0.14)):
+    for t, k in ((0.0, 0.94), (0.55, 1.0), (1.0, top)):
         ring = []
-        for u, v in outline:
-            h = t * high * (1 + d.uniform(-rough, rough) + tilt * (u - cu))
-            ring.append(tuple(V(*base) + along * (cu + (u - cu) * k) + side * (cv + (v - cv) * k) + out * h))
+        for (u, v), j in zip(outline, rough):
+            u_, v_ = cu + (u - cu) * k * j, cv + (v - cv) * k * j
+            ring.append(tuple(V(*base) + along * u_ + side * v_ + out * t * high * (1 + tilt * (u_ - cu))))
         rings.append(ring)
     p.loft(ch, FLAT, rings)
+
+    def on_top(u, v, lift=0.0):
+        return V(*base) + along * (cu + u) + side * (cv + v) + out * (high * (1 + tilt * u) + lift)
+
+    return on_top, rings
+
+
+def seam(p, pts, way, wide=0.24):
+    """A crack with fire in it: a ribbon along the points that lie on a face, raised along `way`."""
+    way = V(*way).normalized()
+    pts = [V(*q) for q in pts]
+    rings = []
+    for i, q in enumerate(pts):
+        d = (pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
+        side = way.cross(d).normalized() * wide * (1 - 0.7 * abs(2 * i / (len(pts) - 1) - 1))
+        rings.append([tuple(q - side - way * 0.12), tuple(q + side - way * 0.12), tuple(q + side + way * 0.17), tuple(q - side + way * 0.17)])
+    p.loft("Glow", FLAT, rings)
 
 
 def flank_stones(p, small):
@@ -53,11 +72,13 @@ def flank_stones(p, small):
     mid = [(-6.1, -2.55), (-2.6, -2.55), (-1.7, -1.2), (-2.6, -0.2), (-1.5, 1.0), (-2.1, 3.0), (-5.4, 3.0), (-6.1, 1.55), (-5.35, 0.7), (-6.35, -0.4), (-5.45, -1.4)]
     front = [(-2.0, -2.55), (0.2, -2.55), (1.05, -1.7), (1.05, 2.2), (0.3, 3.0), (-1.55, 3.0), (-0.95, 1.0), (-2.05, -0.2), (-1.15, -1.2)]
     for s in (1, -1):
-        for shape, ch in ((rear, "Primary"), (mid, "Secondary"), (front, "Primary")):
+        for shape, ch in ((rear, "Secondary"), (mid, "Secondary"), (front, "Secondary")):
             flank(p, ch, 1.66, s, shape, 0.62, 0.24)
-        # Raised lumps on each slab, so no face is flat for long.
-        for y, z, ch, turn in ((-8.3, 1.9, "Secondary", 1), (-3.9, 2.15, "Primary", 2), (-0.2, 1.95, "Secondary", 3), (-0.4, -1.75, "Secondary", 4), (-8.1, -1.8, "Secondary", 5)):
-            rock(p, ch, (s * 2.2, y, z), (s, 0, 0), (0, 1, 0.12), [(-1.1, -0.4), (-0.2, -0.72), (1.0, -0.45), (1.15, 0.3), (0.1, 0.72), (-0.9, 0.5)], 0.55, turn)
+        # Broken lumps on the slabs: dark ones, and a few small pale chips.
+        for y, z, turn in ((-8.3, 1.9, 1), (-3.9, 2.15, 2), (-0.4, -1.75, 4)):
+            rock(p, "Secondary", (s * 2.2, y, z), (s, 0, 0), (0, 1, 0.12), [(-1.1, -0.4), (-0.2, -0.72), (1.0, -0.45), (1.15, 0.3), (0.1, 0.72), (-0.9, 0.5)], 0.55, turn)
+        for y, z, turn in ((-0.2, 1.95, 3), (-8.1, -1.8, 5)):
+            rock(p, "Primary", (s * 2.2, y, z), (s, 0, 0), (0, 1, 0.3), [(-0.6, -0.25), (0.3, -0.45), (0.65, 0.15), (-0.2, 0.45)], 0.45, turn)
         # Side branches of the cracks, thin and slanted.
         for pts in ([(-9.3, 0.4), (-8.2, 0.55), (-7.4, 0.15), (-6.5, 0.05), (-6.45, 0.3), (-7.4, 0.45), (-8.2, 0.85), (-9.3, 0.62)],
                     [(-4.9, 0.9), (-4.1, 1.55), (-3.0, 1.35), (-2.2, 1.75), (-2.25, 1.95), (-3.05, 1.65), (-4.2, 1.85), (-5.1, 1.1)]):
@@ -74,10 +95,24 @@ def crags(p, small):
             if q < 0:
                 high *= 0.72
             shape = [(-long, -0.7), (-long * 0.35, -1.65), (long * 0.7, -1.4), (long, -0.2), (long * 0.6, 1.5), (-long * 0.5, 1.6), (-long * 0.95, 0.7)]
-            rock(p, ch, (0, y, z), (0, 0, q), (0, 1, 0), shape, high, 10 + i + q, 0.55, -0.22 if i == 1 else 0.22)
-            # A second tooth of stone on top of each, off to one side.
-            small_ = [(-0.8, -0.55), (0.3, -0.8), (0.95, 0.0), (0.4, 0.75), (-0.65, 0.55)]
-            rock(p, "Primary" if ch == "Secondary" else "Secondary", ((0.55 if i % 2 else -0.55), y + (-0.5 if i == 1 else 0.5), z + q * high * 0.8), (q * (0.3 if i % 2 else -0.3), -0.25, q), (0, 1, 0), small_, 0.8, 20 + i, 0.25, 0.2)
+            turn = -1 if i % 2 else 1  # which flank the small stone on top leaves free
+            on_top, rings = rock(p, "Secondary", (0, y, z), (0, 0, q), (0, 1, 0), shape, high, 10 + i + q, 0.66, -0.2 if i == 1 else 0.2)
+            free = q * turn  # v of the free flank: x = -q * v
+            path = [on_top(-long * 0.42, free * 0.65, 0), on_top(-long * 0.1, free * 0.2, 0), on_top(long * 0.08, free * 0.55, 0), on_top(long * 0.4, free * 0.1, 0)]
+            seam(p, path, (0, 0, q), 0.27)
+            seam(p, [path[1], on_top(-long * 0.05, -free * 0.3, 0), on_top(-long * 0.36, -free * 0.6, 0)], (0, 0, q), 0.2)
+            # Down the walls: from the shoulder of the stone to its foot, on both flanks.
+            for side_ in (-1, 1):
+                edges = [(j, (j + 1) % len(shape)) for j in range(len(shape))]
+                j, k_ = max(edges, key=lambda e: side_ * (rings[1][e[0]][0] + rings[1][e[1]][0]))
+                mix = lambda ring, t: V(*rings[ring][j]).lerp(V(*rings[ring][k_]), t)
+                wall = (mix(1, 0.5) - mix(0, 0.5)).cross(mix(1, 1) - mix(1, 0))
+                if wall.x * side_ < 0:
+                    wall = -wall
+                seam(p, [mix(2, 0.6), mix(1, 0.35), mix(1, 0.35).lerp(mix(0, 0.7), 0.5), mix(0, 0.55)], tuple(wall), 0.2)
+            # A small pale chip of stone on top of each, off to one side.
+            small_ = [(-0.55, -0.4), (0.2, -0.55), (0.65, 0.0), (0.25, 0.5), (-0.45, 0.35)]
+            rock(p, "Primary", (turn * 0.75, y + (-0.5 if i == 1 else 0.5), z + q * high * 0.75), (turn * q * 0.3, -0.25, q), (0, 1, 0), small_, 0.65, 20 + i, 0.3, 0.2)
             p.turned("Glow", (0, y, z - q * 0.7), (0, y, z + q * 0.15), [(0, 0.95), (0.5, 0.5), (1, 0.75)], 6)
         # Bronze claws that reach up from the gun around the stones without touching them.
         for y in (-6.5, -3.05):
@@ -113,8 +148,8 @@ def barrels(p, small):
     # The broken mouth of the stone block: jagged teeth of rock around the roots of the barrels.
     tooth = [(-0.5, -0.65), (0.6, -0.5), (0.75, 0.35), (-0.1, 0.7), (-0.7, 0.2)]
     for i, (x, z, long, ch) in enumerate((
-        (-2.0, 2.4, 3.1, "Primary"), (0.0, 2.65, 2.0, "Secondary"), (2.0, 2.4, 2.6, "Primary"), (2.4, 0.2, 2.0, "Secondary"),
-        (-2.4, 0.2, 2.7, "Secondary"), (-1.95, -1.75, 2.2, "Primary"), (1.95, -1.75, 3.0, "Primary"),
+        (-2.0, 2.4, 3.1, "Secondary"), (0.0, 2.65, 2.0, "Primary"), (2.0, 2.4, 2.6, "Secondary"), (2.4, 0.2, 2.0, "Secondary"),
+        (-2.4, 0.2, 2.7, "Secondary"), (-1.95, -1.75, 2.2, "Primary"), (1.95, -1.75, 3.0, "Secondary"),
     )):
         rock(p, ch, (x, 0.5, z), (x * 0.07, 1, (z - Z0) * 0.07), (1, 0, 0), tooth, long * 0.85, 30 + i, 0.55, 0.25)
     collar(p, "Glow", -WIDE, Z0, 1.1, 1.6, 1.12)
@@ -150,7 +185,7 @@ def back(p, small):
     shape = [(-0.5, -0.6), (0.55, -0.6), (0.7, 0.3), (0.0, 0.7), (-0.65, 0.3)]
     for i in range(6):
         e, t = across(TAU * i / 6 + TAU / 12)
-        rock(p, "Primary" if i % 2 else "Secondary", tuple(e * 2.0 + V(0, -9.7, z)), tuple(e * 0.22 + V(0, -1, 0)), tuple(t), shape, 1.8, 40 + i, 0.55, 0.25)
+        rock(p, "Secondary", tuple(e * 2.0 + V(0, -9.7, z)), tuple(e * 0.22 + V(0, -1, 0)), tuple(t), shape, 1.8, 40 + i, 0.55, 0.25)
     for i in range(8):
         e, t = across(TAU * i / 8)
         small.bolt(face(e * 1.4 + V(0, -10.6, z), t, Y, (0, -1, 0)), 0, 0, 0, 0.12)

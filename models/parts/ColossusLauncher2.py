@@ -18,7 +18,7 @@ PAINTS = {
 }
 GLOW = "#ffb52e"
 MESHES = {c: [("*", (c,))] for c in PAINTS}
-PLAIN = 10100
+PLAIN = 9900
 V = Vector
 Z = 2.6  # the bore
 CY = -7.9  # the middle of the drum
@@ -60,7 +60,7 @@ def pillar(g, x, y):
     octa(k, "Secondary", x, y, 1.45, 1.45, 2.35, 3.7, 0.4)
     post(k, "Accent", x, y, [(3.65, 0.9), (4.1, 0.75), (4.5, 0.35)], 8)
     for z in (-2.6, -0.2):
-        post(m, "Accent", x, y, [(z - 0.22, 1.02), (z - 0.1, 1.17), (z + 0.1, 1.17), (z + 0.22, 1.02)], 10)
+        post(k, "Accent", x, y, [(z - 0.2, 1.2), (z + 0.2, 1.2)], 8)
     s = 1 if x > 0 else -1
     g.bolt((x + s * 1.45, y, 3.05), (s, 0, 0), 0.34, "Accent")
     g.bolt((x + s * 1.45, y, -6.35), (s, 0, 0), 0.3, "Accent")
@@ -71,7 +71,7 @@ def drum(g):
     # the two stone plates, with gold rims
     for z0, z1 in ((-6.6, -5.55), (-1.0, 0.25)):
         oval(k, "Primary", 6.15, 4.95, z0, z1, 0.3)
-        oval(m, "Accent", 6.35, 5.12, (z0 + z1) / 2 - 0.18, (z0 + z1) / 2 + 0.18, 0.1)
+        oval(k, "Accent", 6.35, 5.12, (z0 + z1) / 2 - 0.18, (z0 + z1) / 2 + 0.18, 0.1)
     # dark faces inside the drum and under it, so that grenades and pillars stand out
     oval(k, "Hardware", 5.75, 4.55, -1.3, -0.9, 0.08)
     oval(k, "Hardware", 5.75, 4.55, -5.65, -5.38, 0.08)
@@ -93,13 +93,13 @@ def drum(g):
         post(k, "Secondary", x, y, [(-2.6, 1.23), (-2.0, 1.15), (-1.35, 0.8), (-0.95, 0.3)], 10)
         post(o, "Detail", x, y, [(-4.35, 1.27), (-4.2, 1.34), (-4.05, 1.27)], 20)
         # its base under the drum, and its cap on top
-        post(m, "Accent", x, y, [(-6.85, 0.85), (-6.72, 1.05), (-6.55, 1.05)], 10)
+        post(k, "Accent", x, y, [(-6.85, 1.02), (-6.55, 1.02)], 8)
         post(m, "Hardware", x, y, [(-7.0, 0.35), (-6.82, 0.45)], 8)
         if abs(x) > 3.6:
             post(m, "Secondary", x, y, [(0.2, 0.95), (0.5, 0.95), (0.68, 0.7)], 10)
             post(o, "Accent", x, y, [(0.66, 0.4), (0.9, 0.32)], 6)
     # the hub under the drum: a gold wheel with a lapis eye
-    post(m, "Accent", 0, CY, [(-6.85, 1.5), (-6.72, 1.85), (-6.55, 1.85)], 12)
+    post(k, "Accent", 0, CY, [(-6.85, 1.5), (-6.72, 1.85), (-6.55, 1.85)], 12)
     post(m, "Hardware", 0, CY, [(-7.0, 0.6), (-6.82, 0.85)], 6)
     for i in range(8):
         a = TAU * i / 8
@@ -111,7 +111,7 @@ def drum(g):
         for z in (-6.35, 3.05):
             g.rod(k, "Detail" if z > 0 else "Hardware", (x, -10.8, z), (x, -5.0, z), 0.45)
             for y in (-9.4, -6.4):
-                spun(m, "Accent", (x, y - 0.3, z), (x, y + 0.3, z), [(0, 0.7), (1, 0.7)], 8)
+                spun(k, "Accent", (x, y - 0.3, z), (x, y + 0.3, z), [(0, 0.7), (1, 0.7)], 6)
 
 
 def barrel(g):
@@ -139,7 +139,7 @@ def barrel(g):
         a = 45 * i + 22.5
         g.rod(k, "Primary", g.at(a, 3.05, 2.2), g.at(a, 3.05, 9.6), 0.68, 8)
         for y in (3.2, 8.6):
-            spun(m, "Accent", g.at(a, 3.05, y - 0.25), g.at(a, 3.05, y + 0.25), [(0, 0.82), (1, 0.82)], 8)
+            spun(k, "Accent", g.at(a, 3.05, y - 0.25), g.at(a, 3.05, y + 0.25), [(0, 0.86), (1, 0.86)], 6)
     for y in (5.0, 6.1):
         g.ring(k, "Hardware" if y < 5.5 else "Accent", y, y + 0.9, 4.0 if y < 5.5 else 3.85, 2.8, c=0.2)
     for i in range(8):
@@ -206,7 +206,7 @@ def barrel(g):
         pts = [g.at(a, 3.4, -9.9), g.at(a, 3.95, -8.6), g.at(a, 3.95, -3.0), g.at(a, 3.4, -1.6)]
         pipe(m, "Detail", pts, 0.32, 6, 1)
         for y in (-7.8, -5.8, -3.8):
-            spun(m, "Accent", g.at(a, 3.95, y - 0.22), g.at(a, 3.95, y + 0.22), [(0, 0.52), (1, 0.52)], 6)
+            spun(k, "Accent", g.at(a, 3.95, y - 0.22), g.at(a, 3.95, y + 0.22), [(0, 0.52), (1, 0.52)], 6)
     for y in (2.6, 9.3):
         for i in range(24):
             g.bolt(g.at(15 * i + 7.5, 3.6, y), g.out(15 * i + 7.5), 0.17)

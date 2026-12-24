@@ -3,6 +3,8 @@
 References from the sheet: coast gun with trunnion cheeks (photo by Will Bostwick, CC BY), old gun on its cradle (photo by
 aydogmus, CC BY) and garrison gun on its slide (photo by vxla, CC BY)."""
 
+from mathutils.bvhtree import BVHTree
+
 from kit.remake import *  # noqa: F403
 from kit.siege import stave
 from parts.ExtinctionMortar import MESHES, at, band, bore, core, deck, leaning, made, polar, sleeve
@@ -55,22 +57,37 @@ def rock(k, o, a, wide, y0, y1, r, thick=1.0, seed=1, ch="Secondary"):
         rings.append(outer + inner[::-1])
     k.loft(ch, FLAT, rings)
     mid = (y0 + y1) / 2
+    # The face is twisted and humped, so whatever sits on it asks the face how far out it is there.
+    rows = [ring_[: n + 1] for ring_ in rings]
+    face_ = BVHTree.FromPolygons(
+        [p for row_ in rows for p in row_],
+        [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)],
+    )
+
+    def on(turn, y, lift=0.0):
+        way = polar(turn, 1, 0)
+        hit = face_.ray_cast(polar(turn, r + 4, y), -way)[0]
+        if hit is None:
+            hit = face_.find_nearest(polar(turn, r, y))[0]
+        return hit + way * lift
     for y in (y0 + 1.0, y1 - 1.0):
         bar(k, "Hardware", polar(a, 3.0, y), polar(a, r - thick + 0.2, y), 0.45, 6)
         way = polar(a - wide * 0.22, 1, 0)
-        foot_ = polar(a - wide * 0.22, r - 0.1, y)
-        drum(k, "Accent", foot_, foot_ + way * 0.6, 0.55, 8, 0.12)
-        bolt(k, foot_ + way * 0.55, way, 0.3, "Detail")
-        bolt(o, polar(a + wide * 0.28, r + 0.05, y), polar(a + wide * 0.28, 1, 0), 0.34, "Accent")
+        foot_ = on(a - wide * 0.22, y, -0.25)
+        drum(k, "Accent", foot_, foot_ + way * 0.75, 0.55, 8, 0.12)
+        bolt(k, foot_ + way * 0.7, way, 0.3, "Detail")
+        bolt(o, on(a + wide * 0.24, y, -0.08), polar(a + wide * 0.24, 1, 0), 0.34, "Accent")
     # A broken crest of stone that stands out of the face.
     for turn, y, high in ((a + wide * 0.12, mid - 0.7, 1.15), (a - wide * 0.02, mid + 1.1, 0.8)):
-        base = [polar(turn + t, r - 0.1, y + u) for t, u in ((-9, -0.2), (0, -0.95), (10, 0.1), (-2, 0.9))]
-        tip = polar(turn + 3, r + high, y + 0.25)
+        base = [on(turn + t, y + u, -0.15) for t, u in ((-9, -0.2), (0, -0.95), (10, 0.1), (-2, 0.9))]
+        tip = on(turn + 3, y + 0.25, high)
         k.loft("Ivory", FLAT, [[tuple(q) for q in base], [tuple(q.lerp(tip, 0.85)) for q in base]])
     # Chips of lighter stone that stand proud.
     for i in range(1):
         turn, y = a + d.uniform(-0.12, 0.25) * wide, mid + d.uniform(-1.2, 1.2)
-        stave(o, "Ivory", turn - 6, turn + 7, [(y - 0.5, r + 0.3), (y, r + 0.62), (y + 0.45, r + 0.35)], 0.5, 1)
+        low = [on(turn + t, y + u, -0.15) for t, u in ((-7, -0.4), (6, -0.6), (8, 0.35), (-4, 0.55))]
+        top = on(turn, y, 0.55)
+        o.loft("Ivory", FLAT, [[tuple(q) for q in low], [tuple(q.lerp(top, 0.7)) for q in low]])
 
 
 def pipe_(k, o):
