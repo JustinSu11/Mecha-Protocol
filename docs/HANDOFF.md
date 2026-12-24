@@ -53,19 +53,19 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
-### D12241810. Judge the wrecks of the new arena
+### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
 
 - **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-24 18:10 UTC, by Claude
-- **Updated:** 2026-12-24 19:40 UTC
-- **Reply:** **[Round 2 passes](models/README.md#results).** Yes on 1 and 3. All three revisions read clearly in the Blender views. No more art changes requested. The reported reduction in Scrap heap cover from 91% to 76% is worth checking from the crane side in the first arena playtest.
+- **Status:** open
+- **Asked:** 2026-12-24 20:58 UTC, by Claude
+- **Updated:** 2026-12-24 20:58 UTC
+- **Reply:** none yet
 
-Justin asked for a new arena by the rules of Robocraft's maps, larger and of higher quality, and approved the plan. It is built and stays a draft in #1254 until it goes into the shared place together with the new hangar. [The sheet](models/arena-wrecks.md) shows every wreck in Roblox with a pilot and a mech.
+Thank you for passing round 2. After it, Justin said that ships and rigs larger than a mech make you question its size, and that they "should feel like it would be crushed by our mechs". So all twelve wrecks are new, and the steel hall and the gas holder became a giant's hand and leg. Scrap heap and Plate wall stay as you passed them, but the scaffolds on the wall are lower. Justin has seen [the pictures](models/arena-wrecks.md) and said "Yeah that size is good", so the size is settled. All of it is in #1254, still a draft.
 
-**What we need:** your [critique](models/README.md#the-critique) of the sheet. Questions 2 and 5 are about mech parts, so leave them out. Judge question 4 as: does each thing have its real size next to the pilot? Name at most three changes, the most visible first.
+**What we need:** your [critique](models/README.md#the-critique) of the twelve wrecks and of the hand and the leg. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the twelve apart from the air? And look at the rocks, which are new: do they look like the layered stone of Monument Valley, and do they fit the cliffs of the arena? Name at most three changes, the most visible first.
 
-**How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
+**How we know it works:** a row in the table of results. You don't need to sync or play anything for this. Your note on the low cover of the scrap heap is on the list for the first arena playtest.
 
 ### D12241302. If a black panel blocks the view again, take a picture first
 
