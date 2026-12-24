@@ -67,6 +67,17 @@ local function watch(character: Model)
 	end
 end
 
+-- Call once the camera is back at the player after piloting. It still looks where it did around the mech, which can leave
+-- it against the rig's seat.
+function StartViewClient.clear()
+	RunService.RenderStepped:Wait()
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character and root and root:IsA("BasePart") then
+		aim(character, root)
+	end
+end
+
 function StartViewClient.start()
 	local player = Players.LocalPlayer
 	player.CharacterAdded:Connect(watch)

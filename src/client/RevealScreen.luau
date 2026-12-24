@@ -2,6 +2,7 @@
 -- The moment after getting something: the parts rise on lit hexagon pads in front of the hangar, which stays visible,
 -- with their names, a list at the right and the buttons at the bottom. After Robocraft's crate opening, as Justin
 -- asked on 2026-12-21. A bought part shows alone. A crate shows its three best parts and lists the rest.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -67,6 +68,7 @@ local function close()
 		if hasTurnedOff then
 			hasTurnedOff = false
 			ProximityPromptService.Enabled = true
+			GuiService.TouchControlsEnabled = true
 		end
 		UiSounds.play("Close")
 	end
@@ -246,6 +248,8 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	if ProximityPromptService.Enabled and not HangarMenu.isOpen() then
 		hasTurnedOff = true
 		ProximityPromptService.Enabled = false
+		-- The thumb stick and the jump button would show through the buttons.
+		GuiService.TouchControlsEnabled = false
 	end
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
