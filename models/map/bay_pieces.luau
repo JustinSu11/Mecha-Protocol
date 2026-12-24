@@ -38,7 +38,7 @@ return {
 		BayRoofMachine2 = { middle = { 0.0, 365.7394, -202.5 }, sheet = "trim", tint = "#f0ac18" },
 		BayFloorLaneFloor = { middle = { 0.0, 0.05, -414.5 }, sheet = "floor", tint = "#6d7479" },
 		BayFloorBayFloor = { middle = { 0.0, 0.05, 38.0 }, sheet = "floor", tint = "#d2d0ca" },
-		BayGround = { middle = { 0.0, 0.25, -157.0 }, sheet = "trim" },
+		BayGround = { middle = { -5.8375, 0.31, -157.0 }, sheet = "trim" },
 		BayGroundMarks = { middle = { 8.5, 0.34, -165.1102 }, sheet = "marks" },
 		BayGroundFloor = { middle = { 0.0, 0.13, 0.0 }, sheet = "floor", tint = "#565d62" },
 		BayWallsB1 = { middle = { -18.1181, 220.0, -265.5 }, sheet = "trim" },

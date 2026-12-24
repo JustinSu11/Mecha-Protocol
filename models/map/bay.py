@@ -610,13 +610,14 @@ def door_frame():
 def door_lintel():
     """Half of the lintel, with the housing of the door leaves. It is a piece of its own because it hangs over the mechs."""
     m = Mesh("DoorLintel")
-    top = HIGH
+    top, lap = HIGH, 1.6
+    # The halves meet at -WIDE / 2. Each reaches over the middle by its chamfer, or a bright line shows between them.
     # The lip under it reaches back to the top leaf, or a dark slot shows over the closed door.
-    m.block((-WIDE / 4, top + 0.9, 3.05), (WIDE / 2, 2, 9.9), {"front": "beam", "bottom": "plain graphite", "all": "plain graphite"}, 0.4)
-    m.plate(-WIDE / 2, top + 2, 108, 34, 0, 18, face="plain graphite", bevel=1.6)
+    m.block((-WIDE / 4 - 0.2, top + 0.9, 3.05), (WIDE / 2 + 0.4, 2, 9.9), {"front": "beam", "bottom": "plain graphite", "all": "plain graphite"}, 0.4)
+    m.plate(-WIDE / 2 - lap, top + 2, 108 + lap, 34, 0, 18, face="plain graphite", bevel=lap)
     m.packed(-WIDE / 2 + 109, top + 2, WIDE / 2 - 109, 34, GRAPHITE, (13, 17))
     m.packed(-WIDE / 2, top + 58, WIDE / 2, 32, VENT[1:] + GRAPHITE, (5, 9))
-    m.plate(-WIDE / 2, top + 37, WIDE / 2, 20, 0, 22, face="beam", bevel=1.4, scale=2)
+    m.plate(-WIDE / 2 - lap, top + 37, WIDE / 2 + lap, 20, 0, 22, face="beam", bevel=lap, scale=2)
     for k in range(3):
         m.plate(-50 - k * 58, top + 44, 40, 5, 22, 1.2, face="warm", bevel=0.3)
     return m
@@ -792,6 +793,17 @@ def runway(long):
             m.slab((s * 164.6, 0, (k + 0.5) * each), (1, 0, 0), (0, 0, -1), 2, 12, 0.44, face="cool", bevel=0.1)
         for k in range(3):
             m.quad((s * 172.5, 0.2, (k + 0.5) * long / 3), (0, 0, -1), (-1, 0, 0), long / 3, 8, m.row_uv("hazard", long / 3, 8, 1.0, 0.0))
+    return m
+
+
+def floor_seam():
+    """A steel plate on bolts, 12 by 36. It covers where two trenches or rails meet at an angle, or where one ends."""
+    m = Mesh("FloorSeam")
+    m.slab((0, 0, 0), (1, 0, 0), (0, 0, -1), 12, 36, 0.3, face="plain graphite", bevel=0.2)
+    m.slab((0, 0.3, 0), (1, 0, 0), (0, 0, -1), 6, 30, 0.08, face="dark", bevel=0.05)
+    for x in (-4.4, 4.4):
+        for z in (-15, -5, 5, 15):
+            m.drum((x, 0.2, z), (x, 0.6, z), 0.7, "steel", 8, "steel")
     return m
 
 
@@ -1148,6 +1160,17 @@ def cargo(kind):
     elif kind == "Reel":
         for z in (-6, 6):
             m.drum((0, 13, z - 0.8), (0, 13, z + 0.8), 12.5, "plain orange", 32, "plain orange")
+            # Ribs, holes and a hub on both faces of the side, so it isn't a bare disc.
+            for s in (-1, 1):
+                face = z + s * 0.8
+                m.drum((0, 13, face), (0, 13, face + s * 0.9), 3.4, "plain graphite", 20, "steel")
+                m.drum((0, 13, face + s * 0.8), (0, 13, face + s * 1.5), 1.4, "steel", 12, "dark")
+                for k in range(6):
+                    q = math.radians(60 * k)
+                    spin = turned(z=60 * k)
+                    m.block((math.cos(q) * 7.4, 13 + math.sin(q) * 7.4, face + s * 0.2), (8.4, 1.5, 0.7), "plain orange", 0.2, spin)
+                    q += math.radians(30)
+                    m.drum((math.cos(q) * 7.6, 13 + math.sin(q) * 7.6, face - s * 0.1), (math.cos(q) * 7.6, 13 + math.sin(q) * 7.6, face + s * 0.12), 2.2, "dark", 16, "dark")
         m.drum((0, 13, -5.4), (0, 13, 5.4), 9, "pipes", 28)
         for s in (-1, 1):
             m.block((s * 9, 3, 0), (5, 6, 17), "plain graphite", 0.7)
@@ -1210,7 +1233,7 @@ def mirrored(m):
 
 def pieces():
     made = [field_low(k) for k in ("Shutter", "Vents", "Pipes", "Tanks")] + [field_mid(k) for k in "ABC"] + [field_high(k) for k in ("Plain", "Armor")]
-    made += [field_glass(), field_shade(), rib(), riser(), way_floor(), way_ceiling(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
+    made += [field_glass(), field_shade(), rib(), riser(), way_floor(), way_ceiling(), pier_nose(), pier_side(), shaft_panel(), roof_seam(), door_frame(), door_lintel(), door_leaf("A"), door_leaf("B"), truss(), roof_panel("Skylight"), roof_panel("Ducts"), lamp_bank(), spine(), roof_arm(), trench(), runway(90), runway(134), track(), floor_seam(), stage_light(), floor_ring(True), floor_ring(False), floor_line()]
     made += [floor_piece("FloorLane", DOOR, DOOR + 361, 0.05, LANE), floor_piece("FloorBay", DOOR + 361, WALL, 0.05, APRON)]
     made += [robot_arm(), reach_arm(), gantry(), hauler(), barrier(), screen_frame()] + [cargo(k) for k in ("Crates", "Tanks", "Reel", "Bench")]
     made += [mark(str(i), 60) for i in range(10)] + [mark(k, w) for k, w in SIZES.items()] + [picture(f"Screen{k}", box, 94) for k, box in SCREENS.items()]
@@ -1326,13 +1349,21 @@ def everything(bay=1, practice=None):
     # Floor: rails along the lane, a trench in front of the docks, and paint.
     lane = (DOOR + DOOR + 361) / 2
     apron = DOOR + 361 + 36
-    for k in range(-4, 4):
-        x = (k + 0.5) * PITCH
-        if abs(x) < half(lane) + 20:
-            at("FloorTrack", x, 0, lane)
-        # Not where the pilot's rig and desk stand: up close, a grating this coarse is a blur.
-        if abs(x) < half(apron) + 20 and k not in (1, 2):
-            at("FloorTrench", x, 0, apron)
+
+    def run(name, z, a, b):
+        count = round((b - a) / PITCH)
+        step = (b - a) / count
+        for k in range(count):
+            at(name, a + (k + 0.5) * step, 0, z, wide=step / PITCH)
+
+    run("FloorTrack", lane, -half(lane), half(lane))
+    # The trench stops beside the pilot's rig and desk: up close, a grating this coarse is a blur.
+    run("FloorTrench", apron, -half(apron), PITCH)
+    # Each bay covers the seam to the bay on its left. The rails are 42 apart.
+    for off in (-21, 21):
+        at("FloorSeam", -half(lane + off), 0.02, lane + off, -lean, scale=0.42)
+    at("FloorSeam", -half(apron), 0.02, apron, -lean)
+    at("FloorSeam", PITCH, 0.02, apron)
     flat = lambda name, x, z, turn=0, y=0.16, **more: at(name, x, y, z, turn, flat=True, **more)
     # The rails of the haulers cross the runway in its gap.
     at("FloorRunway90", 0, 0, -278 - 90)
