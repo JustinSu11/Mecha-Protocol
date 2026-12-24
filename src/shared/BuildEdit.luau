@@ -220,14 +220,11 @@ end
 
 -- How to turn a part on the mirrored spot so it looks like the mirror image of the first one, and the spot it goes
 -- on. A part can't be flipped inside out, so one side has to give: its front and back match first, then its top and
--- bottom. Legs on the side of a mech are the other way around, or the twin would stand on its head. A part wider than
--- one cell grows toward its own right, top or front, which the twin can't mirror, so the twin moves across the side it
--- sits on until it covers the mirror image of the first part's cells.
+-- bottom. A part wider than one cell grows toward its own right, top or front, which the twin can't mirror, so the twin
+-- moves across the side it sits on until it covers the mirror image of the first part's cells.
 function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, line: number?): (number, Snap)
 	local first = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local target = across(first.position, line)
-	local part = Parts.list[id]
-	local upFirst = part.kind == "Movement" and part.mount ~= "Top"
 	local best, bestAt, bestScore = 0, twin, -math.huge
 	for turns = 0, 3 do
 		local spot = MechLayout.gridSpot(id, twin.cell, twin.face, turns)
@@ -242,7 +239,7 @@ function BuildEdit.mirrorTurn(id: string, at: Snap, turn: number, twin: Snap, li
 			at2 = { cell = { x = twin.cell.x + dx, y = twin.cell.y + dy, z = twin.cell.z + dz }, face = twin.face }
 			spot = MechLayout.gridSpot(id, at2.cell, at2.face, turns)
 		end
-		local score = (if upFirst then 1 else 4) * dot(spot.back, mirrored(first.back))
+		local score = 4 * dot(spot.back, mirrored(first.back))
 			+ 2 * dot(spot.up, mirrored(first.up))
 			+ dot(spot.right, mirrored(first.right))
 			-- A turn that also lands it on the mirrored spot wins over one that only looks right.
@@ -291,7 +288,11 @@ local function blocked(
 		return `No {Parts.list[id].name} left`
 	end
 	if not MechLayout.goesOn(id, at.face) then
-		return "Arms go on the left or right side of a mech"
+		local part = Parts.list[id]
+		if part.kind ~= "Movement" then
+			return "Arms go on the left or right side of a mech"
+		end
+		return `It has to reach the ground. Put it {if part.mount == "Top" then "under" else "on the side of"} a block`
 	end
 	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn)
 	local _, taken = MechLayout.cells(build)

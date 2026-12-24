@@ -186,14 +186,24 @@ local function isArm(part: Parts.Part): boolean
 end
 
 -- Whether a part can sit on side number `face` of another. Arms only go on the left and the right, like shoulders.
+-- Movement parts only go where they can stand on the ground, as in Robocraft (Justin, 2026-12-24): those that join with
+-- their top go underneath, and those that join with their side go around the mech. Hover pads go anywhere.
 function MechLayout.goesOn(id: string, face: number): boolean
+	local part = partOf(id)
 	local side = BuildRules.FACES[face]
-	return not isArm(partOf(id)) or side == "Left" or side == "Right"
+	if isArm(part) then
+		return side == "Left" or side == "Right"
+	elseif part.kind == "Movement" and not part.hover then
+		return if part.mount == "Top" then side == "Bottom" else side ~= "Top" and side ~= "Bottom"
+	end
+	return true
 end
 
 -- Where a part goes on the grid and which cells it takes. It sits on the side of the cell below `cell`, the way `face`
 -- points, turned `turns` quarter turns. Every cell it reaches by more than half is its own, at least one each way.
 -- Across that side, a part wider than one cell grows toward its own right, top or front, so turning it moves it.
+-- A movement part always stands upright, so a hover pad blows at the ground from every side of a mech. Turning one spins
+-- it about its up line, except on a side that it joins with its own side, which has to stay against the mech.
 local function spotOn(
 	part: Parts.Part,
 	cell: Cell,
@@ -206,13 +216,24 @@ local function spotOn(
 	local out = MechLayout.faceOut(face)
 	local from = FACES[part.mount]
 	local to = vec(-out.x, -out.y, -out.z)
-	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
+	local around, spins = out, turns or 0
 	local hangs = isArm(part) and out.y == 0 and out.z == 0
-	-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see `Barrel.roll`.
-	for _ = 1, if hangs then (if out.x < 0 then 2 else 0) else turns or 0 do
-		right = add(cross(out, right), out, dot(out, right))
-		up = add(cross(out, up), out, dot(out, up))
-		back = add(cross(out, back), out, dot(out, back))
+	if hangs then
+		-- On the left, half a turn makes its front the front of the mech. Its model stands upright there, see
+		-- `Barrel.roll`.
+		spins = if out.x < 0 then 2 else 0
+	elseif part.kind == "Movement" then
+		if from.y == 0 and out.y == 0 then
+			spins = 0
+		else
+			to, around = from, FACES.Bottom
+		end
+	end
+	local right, up, back = turn(FACES.Right, from, to), turn(FACES.Top, from, to), turn(FACES.Back, from, to)
+	for _ = 1, spins do
+		right = add(cross(around, right), around, dot(around, right))
+		up = add(cross(around, up), around, dot(around, up))
+		back = add(cross(around, back), around, dot(around, back))
 	end
 	local center = vec((cell.x + offset) * size, (cell.y + offset) * size, (cell.z + offset) * size)
 	local position = vec(0, 0, 0)
@@ -446,22 +467,33 @@ function MechLayout.tidy(build: BuildRules.Build): (BuildRules.Build, number)
 	if not BuildRules.onGrid(build) then
 		return build, 0
 	end
-	-- A part in a taken cell goes, earlier parts first, and so does an arm that isn't on a side.
-	local kept: BuildRules.Build = {}
+	-- A part in a taken cell goes, and so does one on a side where it can't sit, such as a leg on top. Earlier parts get
+	-- their cells first, but movement parts come last: those of mechs saved before 2026-12-24 can stand in other cells
+	-- than they used to, and must not push out a block.
+	local fits: { [number]: boolean } = {}
 	local taken: { [string]: boolean } = {}
-	for _, placed in build do
-		if placed.cell and placed.face and partOf(placed.id) and partOf(placed.id).mount then
-			local _, cells = MechLayout.gridSpot(placed.id, placed.cell, placed.face, placed.turn)
-			local free = true
-			for _, c in cells do
-				free = free and not taken[cellKey(c)]
-			end
-			if free and MechLayout.goesOn(placed.id, placed.face) then
+	for _, moves in { false, true } do
+		for index, placed in build do
+			local part = partOf(placed.id)
+			if placed.cell and placed.face and part and part.mount and (part.kind == "Movement") == moves then
+				local _, cells = MechLayout.gridSpot(placed.id, placed.cell, placed.face, placed.turn)
+				local free = MechLayout.goesOn(placed.id, placed.face)
 				for _, c in cells do
-					taken[cellKey(c)] = true
+					free = free and not taken[cellKey(c)]
 				end
-				table.insert(kept, placed)
+				if free then
+					for _, c in cells do
+						taken[cellKey(c)] = true
+					end
+					fits[index] = true
+				end
 			end
+		end
+	end
+	local kept: BuildRules.Build = {}
+	for index, placed in build do
+		if fits[index] then
+			table.insert(kept, placed)
 		end
 	end
 	if #kept == 0 then

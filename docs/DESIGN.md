@@ -570,7 +570,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 **The three checks**
 
 1. **One piece:** every part is joined to the rest. No loose parts. A [drone](#combat-and-damage) floats beside the mech, but it still belongs to the side it was put on.
-2. **Movement:** at least one movement part, placed so it can reach the ground. Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
+2. **Movement:** at least one movement part, placed so it can reach the ground ([which sides each one goes on](#build-mode)). Hover pads count wherever they sit, because they float on air (Justin, 2026-12-21). Thrusters and stabilizers only support movement, so they don't count on their own.
 3. **Damage:** at least one weapon part. Ramming alone does not count.
 
 **Power is a measure, not a limit**
@@ -673,6 +673,17 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 - Pick a part and point at the mech. A see-through copy of the part shows where it would go, on the side of the cube under the crosshair or pointer: green if it fits, red with the reason if it doesn't. A click adds it. The part stays picked, so the next click adds another copy.
 - **Turning.** A part can sit on its side in four ways, a quarter turn apart. This is how a cannon points forward, up, back or down from the same spot. Parts made before this keep their old direction.
 - **A gun points forward as soon as it is placed** (Justin, 2026-12-23), on every side where a turn allows it. Before this, guns on the left started out backward, and so did mortars and drones under a mech. It goes for everything that shoots, the repair beam included. A cannon on the front or back can't point forward, so it still starts sideways. Turning it still works, and on the left it now goes the same way as on the right: up, back, down (Claude's choice). Mechs saved before stay as they are.
+- **Movement parts only go where they can stand on the ground, and always stand upright.** Justin asked for this on 2026-12-24, "like Robocraft", after a leg went on top of a block and pointed at the sky. In Robocraft [sprinter legs](https://robocraft.fandom.com/wiki/Sprinter_Legs) go on the bottom of a robot, [insect legs](https://robocraft.fandom.com/wiki/Insect_Legs) on its sides, front and back, [mech legs](https://robocraft.fandom.com/wiki/Mech_Legs) "can only be placed upright", and [hover blades](https://robocraft.fandom.com/wiki/Hover_Blade) can't be placed vertically. On any other side the see-through copy is red and says where the part goes.
+
+  | Part | Goes on |
+  | --- | --- |
+  | Legs, reverse-joint legs, skating legs, wheels, tracks | The underside of a block |
+  | Quadruped legs, spider legs | The left, right, front or back of a block |
+  | Hover pads | Any side. They always lie flat and blow at the ground |
+
+  Robocraft's [tracks](https://robocraft.fandom.com/wiki/Tank_Tracks) went on the left and right of a block. Ours and our wheels hang from a mounting plate on their top, so they go underneath (Claude's choice). Turning a part that goes underneath, or a hover pad, spins it flat. Quadruped and spider legs only fit one way, so turning them does nothing. Neither does turning Unwritten on a side, whose arm has to stay against the mech.
+
+  **Mechs saved before** (Claude's choice): a pad on its edge now lies flat, and a tilted leg stands up. A part on a side where it can't be any more, or without room to stand up, comes off and is back in the player's parts. Everything else stays.
 - **Mirror.** With the mirror on, a part placed on one side also goes on the matching spot on the other side, turned to match. A thin wall of light shows the middle of the mech. Removing a part with the mirror on also removes its twin. A part in the middle has no twin and goes on alone. On a computer, [ and ] move the mirror half a cell left or right and turn it on, as in Robocraft, so a mech that isn't centered can still be built evenly. Phones keep the mirror in the middle (Claude's choice, to keep their buttons as they are).
 - **Sweeping a row.** On a computer, holding the button down while looking through the crosshair adds the picked part on every new side the crosshair sweeps over, as Robocraft did. It never adds a part on top of the one it just added, so holding still doesn't stack parts toward the camera (Claude's choice).
 - **No nudge for the whole mech.** Robocraft's arrow keys moved the whole robot because its garage bay had fixed walls. Our grid grows from the middle with no walls, so nothing needs room made (Claude's reading). The arrow keys fly the camera instead.
