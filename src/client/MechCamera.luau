@@ -265,8 +265,10 @@ function MechCamera.leave(): boolean
 		return true
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	if player.Character == character then
-		player.CharacterAdded:Wait()
+	local clone = if player.Character == character then player.CharacterAdded:Wait() else player.Character
+	if clone then
+		-- On a slow connection it comes after the body, and the camera needs it.
+		clone:WaitForChild("Humanoid", 10)
 	end
 	camera.CameraType = Enum.CameraType.Custom
 	MechCamera.release()
