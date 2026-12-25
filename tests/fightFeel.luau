@@ -8,9 +8,17 @@ assert(FightFeel.flash(0.1) > FightFeel.flash(0.02))
 assert(FightFeel.flash(1) == 0.7 and FightFeel.flash(0.5) == 0.7)
 
 -- A flash is gone in well under a second.
-assert(FightFeel.fade(0.7, 0) == 0.7)
-assert(FightFeel.fade(0.7, 0.3) > 0 and FightFeel.fade(0.7, 0.3) < 0.7)
-assert(FightFeel.fade(0.7, 0.6) < 1e-9 and FightFeel.fade(0.25, 5) == 0)
+local function after(strength: number, seconds: number): number
+	for frame = 1, math.round(seconds * 60) do
+		strength = FightFeel.fade(strength, 1 / 60, frame / 60)
+	end
+	return strength
+end
+assert(FightFeel.fade(0.7, 0, 0) == 0.7)
+assert(after(0.7, 0.3) > 0 and after(0.7, 0.3) < 0.7)
+assert(after(0.7, 0.8) < 1e-9 and after(0.25, 0.8) == 0)
+-- Quick hits, five a second, make a steady glow. Blinking red more than three times a second can hurt some people.
+assert(after(FightFeel.flash(0.001), 0.2) >= 0.25, "A machine gun's hits make the screen blink")
 
 -- The pulse only runs between the danger line and the explosion.
 assert(FightFeel.pulse(1, 0) == 0 and FightFeel.pulse(0.41, 0.3) == 0)

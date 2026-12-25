@@ -128,31 +128,33 @@ function FightFeedback.start()
 	local lostUntil = 0
 
 	local watched: Instance? = nil
-	local dealt, power, kills = 0, 1, 0
+	local dealt, power, taken, kills = 0, 1, 0, 0
 	local beat: number? = nil
 	local counted, markUntil, countUntil = 0, 0, 0
-	local flash = 0
+	local flash, hitAt = 0, 0
 	RunService.PreRender:Connect(function(step)
 		local now = os.clock()
 		local mech = mechs:FindFirstChild(name)
 		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
-		local nowKills = number(mech, "Kills", 0)
+		local nowTaken, nowKills = number(mech, "Taken", 0), number(mech, "Kills", 0)
 		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
 		if mech ~= watched then
-			watched, dealt, power, kills = mech, nowDealt, nowPower, nowKills
+			watched, dealt, power, taken, kills = mech, nowDealt, nowPower, nowTaken, nowKills
 		end
 		if nowDealt > dealt then
 			counted += nowDealt - dealt
 			markUntil, countUntil = now + MARK_FOR, now + COUNT_FOR
 			GameSounds.play("HitMark")
 		end
-		if nowPower < power then
-			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(power - nowPower)))
+		-- Power only goes down when a part breaks off, and most hits break nothing.
+		if nowPower < power or nowTaken > taken then
+			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(math.max(power - nowPower, nowTaken - taken))))
+			hitAt = now
 		end
 		if nowKills > kills then
 			GameSounds.play("Kill")
 		end
-		dealt, power, kills = nowDealt, nowPower, nowKills
+		dealt, power, taken, kills = nowDealt, nowPower, nowTaken, nowKills
 
 		local armed = if mech and mech:GetAttribute("Armed") == true then mech else nil
 		local nowGuns = WeaponPick.guns(if armed then Carried.of(armed).guns else {})
@@ -177,7 +179,7 @@ function FightFeedback.start()
 		end
 		beat = nowBeat
 
-		flash = FightFeel.fade(flash, step)
+		flash = FightFeel.fade(flash, step, now - hitAt)
 		local strength = math.max(flash, if mech then FightFeel.pulse(nowPower, now) else 0)
 		for _, edge in edges do
 			edge.Visible = strength > 0
