@@ -66,6 +66,17 @@ local function most(): number
 	return if UserInputService.PreferredInput == Enum.PreferredInput.Touch then MOST_ON_PHONES else MOST
 end
 
+-- Whether a bubble is close enough to show what happens to it, and whether only a part of it. What counts is how far away
+-- its closest side is: the bubble of a huge mech fills the screen from far away.
+local function seen(bubble: BasePart, always: boolean?): (boolean, boolean)
+	local camera, at = workspace.CurrentCamera, bubble.Position
+	if camera then
+		local toCamera = camera.CFrame.Position - at
+		at += toCamera * math.min(bubble.Size.X / 2 / math.max(toCamera.Magnitude, 1e-3), 1)
+	end
+	return Bursts.seen(at, always)
+end
+
 -- A tile with corners `size` studs from its middle. Nothing while its mesh hasn't loaded.
 local function take(size: number): MeshPart?
 	local part = table.remove(spare) or EffectMeshes.copy("ShieldTile")
@@ -244,7 +255,7 @@ end
 -- Lights up the tiles around a hit. `way` points from the middle of the bubble to it, as the bubble sees it, and `reach`
 -- is how far the light runs: 1 is the other side of the bubble. With `always`, it shows however far away it is.
 function Honeycombs.touch(bubble: BasePart, way: Vector3, reach: number, always: boolean?)
-	if not Bursts.seen(bubble.Position, always) then
+	if not seen(bubble, always) then
 		return
 	end
 	local glow: Glow = glows[bubble] or { hits = {}, lit = {} }
@@ -262,7 +273,7 @@ end
 -- Without one, it breaks from the side of the camera. With `always`, it shows however far away it is.
 function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, always: boolean?)
 	local camera = workspace.CurrentCamera
-	local isSeen, isLight = Bursts.seen(bubble.Position, always)
+	local isSeen, isLight = seen(bubble, always)
 	if not camera or not isSeen then
 		bubble:Destroy()
 		return
