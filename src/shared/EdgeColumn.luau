@@ -13,15 +13,15 @@ local EDGE = 2
 EdgeColumn.LEFT = 16
 -- The rows on foot, from Shop to Settings, with row 1 in the middle of the screen. In a mech there are three:
 -- leaving it, Shop and Invite.
-local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 6, 2
+local FIRST, MIDDLE, LAST, LAST_PILOTING = -4, 1, 6, 2
 -- The player steers with the left thumb in this much of the bottom of a phone.
 local THUMB = 96
 -- A screen narrower than this is an upright phone.
 local NARROW = 500
 -- The grid of a folded menu: how wide a button is, how far the grid stays from the edges, from one row to the next, and
 -- the most columns.
-EdgeColumn.WIDTH = 150
-local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 3
+EdgeColumn.WIDTH = 140
+local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 4
 -- The shop's own button beside a folded menu is wide enough for its name and a count of crates with three digits. On an
 -- upright phone their row starts this far down, below the level.
 local SHOP_WIDTH, UPRIGHT_ROW = 120, 54

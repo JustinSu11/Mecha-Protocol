@@ -71,7 +71,7 @@ function StoreScreen.start()
 		return
 	end
 
-	local menu = HangarMenu.create("Shop", -3, true, true)
+	local menu = HangarMenu.create("Shop", -4, true, true)
 	local panel = menu.panel
 
 	-- The parts that pass the filters, and how many of them have a card so far.

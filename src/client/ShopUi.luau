@@ -25,6 +25,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local ShopUi = {}
 
@@ -490,6 +491,10 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 		tab.Size = UDim2.fromOffset(tabWidth(name), TAB_HEIGHT)
 		tab.TextSize = ShopUi.text(TAB_TEXT, TAB_TEXT)
 		tab.TextWrapped = false
+		-- Roblox's own darker color can stay on after the pointer left, which turned the white tab grey in Studio. The
+		-- flip already shows what the player is on.
+		tab.AutoButtonColor = false
+		tab:AddTag(UiSounds.PRESSABLE)
 		-- The red dot for something new, on the tab's top right corner.
 		local dot = Instance.new("Frame")
 		dot.Name = "New"
@@ -880,7 +885,8 @@ end
 
 -- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
 -- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
-function ShopUi.stand(parent: Instance): Stand
+-- A pilot shows their face instead: `aim` points the camera at one, and only a controller, which can't drag, turns it.
+function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number) -> ())?): Stand
 	local floor = oval(parent, "Floor")
 	floor.Position = UDim2.fromScale(0.5, 0.82)
 	floor.Size = UDim2.fromScale(0.8, 0.16)
@@ -898,7 +904,7 @@ function ShopUi.stand(parent: Instance): Stand
 	KeyNames.follow(hint, function()
 		hint.Visible = not KeyNames.onPad()
 	end)
-	local angle = PartPreview.TURN
+	local angle = if aim then 0 else PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
 	view.InputBegan:Connect(function(input)
@@ -927,10 +933,14 @@ function ShopUi.stand(parent: Instance): Stand
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held and not GuiService.ReducedMotionEnabled then
+			if not held and not GuiService.ReducedMotionEnabled and (not aim or KeyNames.onPad()) then
 				angle += step * STAND_TURN
 			end
-			PartPreview.aim(view, angle)
+			if aim then
+				aim(view, angle)
+			else
+				PartPreview.aim(view, angle)
+			end
 		end,
 	}
 end

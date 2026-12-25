@@ -161,6 +161,7 @@ local SHORT_NAMES: { [string]: string } = {
 	ACHIEVEMENTS = "Awards",
 	SHOP = "Shop",
 	INVENTORY = "Parts",
+	OUTFIT = "Outfit",
 	INVITE = "Invite",
 	CLAN = "Clan",
 	STATS = "Stats",

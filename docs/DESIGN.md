@@ -620,6 +620,18 @@ Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways,
 - Any step ends an emote, and so does getting into the rig. In the mech, the builder or a window, the wheel doesn't open.
 - **Change emotes:** the button at the bottom right of the wheel, or Y on a controller, opens the [approved screen](screens/README.md#the-emote-wheel-and-finding-a-squad). Pick an emote, then its place, and the two swap. The order is saved with the player.
 
+### Pilot outfits
+
+**Pilots change clothes the way they do in Brookhaven.** Justin asked on 2026-12-24 whether the big role-play games sell outfits for Robux from inside the game, and on 2026-12-25 decided: "However brookhaven does it". So OUTFIT at the left edge of the hangar opens an editor for the pilot, after [Brookhaven's](https://brookhaven.fandom.com/wiki/Avatar_Editor) ([its makers' guide](https://www.brookhavenrp.com/guides/avatar), both read on 2026-12-25), in the look of our own screens. The [frames](screens/README.md#pilot-outfits) went to him the same day, he asked to see it in Roblox first, and after the pictures from Studio he said to put it in.
+
+- **Anything on Roblox's Marketplace can be worn for free in this game.** Pick Body, Clothes, Accessories or Animations, search by name or type an item's number, and press a card to put it on. The cards start with the best sellers, and a search with its best match (Claude's choice). Everyone in the server sees it.
+- **The list at the left shows what the pilot wears.** Each line has an X to take it off and, if the player doesn't own the thing, its price. BUY ALL opens Roblox's own window for everything they wear and don't own. Bought things are theirs in every Roblox game. RESET goes back to their Roblox avatar.
+- **SAVED keeps up to 20 outfits,** gives a code that lets a friend wear the same one, and can save the outfit to the player's Roblox avatar. Roblox asks them first, and only things they own go there.
+- **What the game earns:** 40% of each sale inside the game, 30 days later. The maker of the thing gets 30% and Roblox the rest ([fees](https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions), read on 2026-12-25). Not seen yet: a player [reported in 2024](https://devforum.roblox.com/t/the-bulk-purchase-api-does-not-provide-a-commission-for-avatar-item-sales/3221668) that this kind of window paid the game nothing, and Roblox's answer only says that the owner earns nothing from their own purchases. The first real sale has to show it.
+- Outfits are only for show and change nothing in a fight.
+
+Claude's choices, not Justin's: the outfit stays on after a death and on the next visit, 20 places without names, codes of eight letters and digits, and no body size, because the rig is built for one height. Moving or sizing an accessory and outfits made by other players are left out for now.
+
 ### Clones
 
 - The new clone wakes up in the hangar a few seconds after the death, so the player can spectate, practice or build right away.
@@ -2296,6 +2308,7 @@ The 5% and 55% figures are starting guesses to tune in playtests. When part stat
 | Starter pack | Direct purchase | 3 parts, a palette and Scrap, once. See [Small items](#small-items) |
 | Emotes, kill banners and mech slots | Direct purchase | See [Small items](#small-items) |
 | Gifts | Like the item | Any of these for a friend. See [Gifts](#gifts) |
+| Clothes for the pilot | Roblox's Marketplace | Things made by others, bought in Roblox's own window. See [Pilot outfits](#pilot-outfits) |
 | XP or Scrap booster   | Direct purchase | More XP or Scrap from normal match rewards for a set time. It never affects Scrap looted in the arena |
 | Reroll upgrade | Permanent, affects random items | Reroll up to 3 crate openings a day. See [Crates](#crates) |
 
@@ -2464,9 +2477,9 @@ Players can turn these down or up. The server keeps them in the save, so they fo
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 29, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 30, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
 
-- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 3,900. `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 4,100. `tests/tracking.luau` adds them up, so a new event with many details fails there.
 - **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, and screens at most 20 times a minute.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.

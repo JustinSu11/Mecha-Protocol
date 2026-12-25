@@ -208,6 +208,16 @@ function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	end
 end
 
+-- Where a controller starts in a watched window, each time it opens or changes its tab. Without it, or while `first`
+-- finds nothing, that is the top left button.
+function Pad.first(frame: GuiObject, first: () -> GuiObject?)
+	for _, window in windows do
+		if window.frame == frame then
+			window.first = first
+		end
+	end
+end
+
 -- For a watched window with pages inside: `stepBack` leaves the page that is open and returns true, or returns false
 -- on the first page, where B closes the window.
 function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
