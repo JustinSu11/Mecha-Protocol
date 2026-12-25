@@ -14,4 +14,6 @@ is, 20 GB free on C, no other window in Play while you record. We have about 10 
    Save as `crate-film/out/39/play.mp4`, crf 18 or better, the returned line in the log. **Push at once** and tell me.
 5. Stills as jpg into `crate-film/out/39/still-<seconds>.jpg` for: 0.5, 1.4, 1.8, 2.4, 2.9, 3.3, 3.8, 5.0, 6.4, 7.2, 8.2, 8.6, 10.6, 13.0, 14.8, 15.2, 16.0,
    16.4, 17.1, 17.5, 18.8, 20.4, 21.8, 22.4, 22.5, 22.6, 22.7, 22.9, 23.2, 24.2, 26, 27.5. Push.
-6. `film.off()`, save as `film-job39.rbxl`, close our window, tell me the end time.
+6. Light test, stills as jpg `crate-film/out/39/tune-<seconds>-<glow>-<lamp>.jpg`, each after `print(film.tune(seconds, glow, lamp))`:
+   26 with (1,0) (2,0) (3,0) (1,2) (1,5) (2,3), and 20.4 with (1,0) (2,0) (3,0). Push.
+7. `film.off()`, save as `film-job39.rbxl`, close our window, tell me the end time.
