@@ -19,6 +19,8 @@ type Waiting = { place: "Here" | "Everywhere", since: number }
 
 -- `since` is os.time() of the press on FIGHT.
 local queued: { [Player]: Waiting } = {}
+-- Who is on the way up with a match, with the press on FIGHT that took them there.
+local aboard: { [Player]: true } = {}
 -- Where a press on FIGHT queues.
 local pressed: "Here" | "Everywhere" = "Here"
 -- Whether this server is there for one match only.
@@ -30,7 +32,7 @@ local limit: number? = nil
 -- Attributes replicate, so the player's screen needs no remote. `QueueProblem` is why they didn't go up with a match, and
 -- `SearchEnds` when the queue of all servers has a match for them at the latest.
 local function mark(player: Player, waiting: Waiting?, problem: string?)
-	queued[player] = waiting
+	queued[player], aboard[player] = waiting, nil
 	player:SetAttribute("Queued", if waiting then true else nil)
 	player:SetAttribute("QueueProblem", problem)
 	local isSearching = waiting ~= nil and waiting.place == "Everywhere"
@@ -40,7 +42,7 @@ end
 function Queue.open(highest: number)
 	limit = highest
 	Players.PlayerRemoving:Connect(function(player)
-		queued[player] = nil
+		queued[player], aboard[player] = nil, nil
 	end)
 end
 
@@ -189,10 +191,20 @@ function Queue.players(place: ("Here" | "Everywhere")?): { Player }
 	return list
 end
 
--- Call with everyone who went up with a match.
+-- Call with everyone who goes up with a match, when their ride starts.
+function Queue.board(players: { Player })
+	for _, player in players do
+		aboard[player] = true
+	end
+end
+
+-- Call with them once they are up. Their press on FIGHT is used up then. One who left the queue on the way, such as after
+-- a reset, and pressed again waits for the next match.
 function Queue.launched(players: { Player })
 	for _, player in players do
-		Queue.leave(player)
+		if aboard[player] then
+			Queue.leave(player)
+		end
 	end
 end
 
