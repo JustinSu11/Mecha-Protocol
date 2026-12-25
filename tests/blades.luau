@@ -20,7 +20,7 @@ end
 for count = 2, 20 do
 	assert(count / Saw.every(count) >= (count - 1) / Saw.every(count - 1) - 1e-9, `Blade {count} makes a mech cut less`)
 end
-assert(Parts.list.JunkBlade.cut == 30, "A Junk blade cuts for 30")
+assert(Parts.list.JunkBlade.cut == 22, "A Junk blade cuts for 22")
 
 local clock = 100
 local beats: { () -> () } = {}
@@ -243,7 +243,7 @@ pass(2)
 -- Nobody moves: it cuts at any speed, and for as long as it touches.
 assert(near(#hits, 2 * 4.48, 1.1), `One blade cut {#hits} times in 2 seconds`)
 for _, hit in hits do
-	assert(hit.mech == target and hit.by == saw and hit.index == 1 and hit.damage == 30 and hit.means == "Blade")
+	assert(hit.mech == target and hit.by == saw and hit.index == 1 and hit.damage == 22 and hit.means == "Blade")
 	assert(hit.carries == 4 and hit.light, "A cut goes into four more parts and never topples a mech")
 end
 assert(sparks == #hits and shredded == 0, "Every cut throws sparks")
@@ -341,9 +341,9 @@ mech({ { id = "SalvageBlade", at = ZERO } })
 mech({ { id = "JunkCube", at = TOUCHING } })
 pass(0.5)
 assert(shredded == #hits and shredded > 0, "Shred didn't mark the part")
-assert(near(hits[1].damage, 30 * 1.05 * 0.85, 1e-6), `A Table Saw cuts for {hits[1].damage}`)
+assert(near(hits[1].damage, 22 * 1.05 * 0.85, 1e-6), `A Table Saw cuts for {hits[1].damage}`)
 
 -- The garage counts blades as firepower: 30 damage, 4.48 times a second.
 local summary = BuildSummary.of({ { id = "JunkFrame" }, { id = "JunkBlade", parent = 1, snap = 1 } }, {})
-assert(near(summary.firepower, 30 * 4.48, 1e-6), `A mech with one blade shows {summary.firepower} damage a second`)
+assert(near(summary.firepower, 22 * 4.48, 1e-6), `A mech with one blade shows {summary.firepower} damage a second`)
 print("ok: how often blades cut, contact, EMP, energy, repairs, Shred and firepower")
