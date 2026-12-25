@@ -4,6 +4,8 @@
 -- nothing and saves nothing. kit.py packs it. Set the attribute MapLook of Workspace:
 -- "<map> build"        takes away the arena that stands there and builds this map, about 15 minutes
 -- "<map> view <name>"  light, mechs, small things and the camera of one picture: lift0, lift4 ... lift28, hero, place, air
+-- "<map> tint <material> <color>"  tries another color, such as "dry_dock tint Concrete #a8a297": of a ground, or of
+--                      the rock in a piece: "dry_dock tint NeedlesEye #c9a68c"
 -- "<map> colors"       gives the ground its colors again, after a trial
 -- Each run ends with a line MAPLOOK OK or MAPLOOK WRONG.
 local AssetService = game:GetService("AssetService")
@@ -277,6 +279,25 @@ local function colors()
 	end
 end
 
+local function tint(name, code)
+	local color = Color3.fromHex(code)
+	local count = 0
+	for _, model in workspace.SoloYard.Arena.Landmarks:GetChildren() do
+		if model.Name == name then
+			for _, part in model:GetDescendants() do
+				if part:IsA("MeshPart") and part.Material == Enum.Material.Rock then
+					part.Color = color
+					count += 1
+				end
+			end
+		end
+	end
+	if count == 0 then
+		workspace.Terrain:SetMaterialColor(Enum.Material[name], color)
+	end
+	say(`{name} is {code}, {count} pieces`)
+end
+
 local busy = false
 workspace:GetAttributeChangedSignal("MapLook"):Connect(function()
 	local words = string.split(workspace:GetAttribute("MapLook") or "", " ")
@@ -292,9 +313,9 @@ workspace:GetAttributeChangedSignal("MapLook"):Connect(function()
 	busy = true
 	local began = os.clock()
 	local ok, problem = xpcall(function()
-		local step = ({ build = build, view = view, colors = colors })[words[2]]
+		local step = ({ build = build, view = view, colors = colors, tint = tint })[words[2]]
 		assert(step, `there is no step {words[2]}`)
-		step(words[3])
+		step(words[3], words[4])
 	end, function(problem)
 		return `{problem}\n{debug.traceback()}`
 	end)

@@ -23,6 +23,9 @@ throws it away.
    view, 1600 wide, `shots/<map>-<name>.jpg`. Names: `lift0`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift24`, `lift28`, `hero`,
    `place`, `air`. **After the first one, look at it and report right then:** are the landmark, trees and corals there, or a pink and
    black or cyan checkerboard, or nothing?
+   Only for Dry Dock, after its eleven pictures: `dry_dock tint Concrete #a09b90`, `dry_dock tint NeedlesEye #c9a68c`, then the views
+   `lift8`, `place` and `air` once more as `shots/dry_dock-<name>-pale.jpg`. This tries a pale arch and a darker salt.
 5. Push the pictures and the lines (`shots/<map>-log.txt`) to the branch you may push to, after each map, and report that they are there.
-   Then the next map in the same window: step 3 again.
+   Then the next map in the same window: step 3 again. The order: `dry_dock`, `glacier`, `crevasse`, `caldera`, `slag_works`,
+   `fairground`, `watch_hill`. Before each one: at least 5 GB of memory free, or stop there and report.
 6. At the end: close the window without saving, take the plugins out of the Plugins folder, and say so.
