@@ -1,6 +1,7 @@
 --!strict
 -- The match controller owns readiness and calls launch once with the locked-in roster.
 local RunService = game:GetService("RunService")
+local BlastWalls = require(script.Parent.BlastWalls)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -19,6 +20,7 @@ type Trip = {
 	platform: BasePart,
 	hatch: BasePart,
 	passengers: { Passenger },
+	walls: BlastWalls.Ring?,
 }
 
 local lifts: { Lifts.Lift } = {}
@@ -223,6 +225,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			platform = platform,
 			hatch = lifts[i].hatch,
 			passengers = passengers,
+			walls = nil,
 		}
 	end
 
@@ -231,6 +234,11 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		for index, trip in trips do
 			Lifts.place(yard, lifts[index], places[index])
 			trip.platform.CFrame = home(trip.platform) - down
+			local tallest = 0
+			for _, passenger in trip.passengers do
+				tallest = math.max(tallest, passenger.model:GetExtentsSize().Y)
+			end
+			trip.walls = BlastWalls.build(lifts[index].model, places[index], lifts[index].half, tallest)
 		end
 		for index, trip in trips do
 			for j, passenger in trip.passengers do
@@ -264,6 +272,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		end
 		travel(trips, 1.5, function(trip, t)
 			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
+			if trip.walls then
+				BlastWalls.move(trip.walls, t)
+			end
 		end)
 		for _, trip in trips do
 			for _, passenger in trip.passengers do
@@ -294,11 +305,19 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 		end
 	end
+	local walls: { BlastWalls.Ring } = {}
+	for _, trip in trips do
+		if trip.walls then
+			table.insert(walls, trip.walls)
+		end
+	end
 	if not ok then
+		BlastWalls.clear(walls)
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)
 		error(problem)
 	end
+	BlastWalls.drop(walls)
 	yard:SetAttribute("LiftState", "Raised")
 	yard:SetAttribute("WeaponsEnabled", true)
 end

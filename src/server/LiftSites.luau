@@ -6,21 +6,22 @@ local RunService = game:GetService("RunService")
 local LiftSites = {}
 
 -- The least room between the middle of a lift and the hangar ring, so none comes up right outside an airlock.
-local FROM_RING = 700
+local FROM_RING = 580
 -- One random place is tried in each square of this size, in studs.
-local STEP = 90
+local STEP = 225
 -- Free ground around the lift, and how much the ground may rise or fall under it.
 local MARGIN = 10
 local UNEVEN = 4
 -- How far apart the rays are that feel for the ground.
 local FEEL = 30
 -- Nothing in the arena is taller than this, or deeper than that.
-local SKY = 900
-local DEEPEST = 200
+local SKY = 1700
+local DEEPEST = 500
 -- A lift faces the middle of the arena, give or take this many radians.
 local TURN = 0.8
--- The map marks level ground it keeps free for a lift with parts that have this tag.
-local PAD = "LiftPad"
+-- The map marks level ground it keeps free for a lift with parts that have this tag. With this attribute the lift faces the
+-- same way as the part, because the map knows where the view is best.
+local PAD, FACES = "LiftPad", "Faces"
 -- How long to work in one frame, in seconds. The whole search is about 3 seconds of work, and when every squad is ready
 -- the break leaves it only 4 or 5 seconds. Nobody fights in a break, so it may take most of a frame.
 local BUDGET = 0.012
@@ -106,7 +107,9 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 			local offset = middle:ToObjectSpace(pad.CFrame)
 			if offset.X ^ 2 + offset.Z ^ 2 <= reach * reach then
 				local yaw = math.atan2(-offset.LookVector.X, -offset.LookVector.Z)
-				local quarters = math.round((math.atan2(offset.X, offset.Z) - yaw) / (math.pi / 2))
+				local quarters = if pad:GetAttribute(FACES)
+					then 0
+					else math.round((math.atan2(offset.X, offset.Z) - yaw) / (math.pi / 2))
 				try(offset.X, offset.Z, yaw + quarters * math.pi / 2)
 			end
 		end

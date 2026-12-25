@@ -1,0 +1,526 @@
+-- Builds the wrecks of the arena in Studio from what wrecks.py wrote. Run it from a script that has the meshes and the
+-- looks: made in memory for a test, or from their asset IDs.
+--
+--   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
+--   wrecks.kit()           puts the modules into ServerStorage.ScrapyardKit.Modules, where ArenaRotation takes them from,
+--                          and the wall for the lifts into ScrapyardKit.BlastWall
+--   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
+--                          device stands them up around the wrecks (src/client/SmallThings.luau)
+--   wrecks.landmarks(yard) puts the landmark, the scrap walls, the rocks, the trees and the stadium wall into the yard's
+--                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
+--
+-- list: wrecks.json, and in `fixed` the place of each landmark. A map with a landmark, trees and ground of its own adds them
+-- to `models` and `colors` (arenas/pieces.py). meshes: a MeshPart for each mesh, by name. looks: a SurfaceAppearance for each
+-- paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
+-- meshes made in memory leaves it out.
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+-- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
+local ROCK = Color3.fromRGB(138, 84, 60)
+-- The parts of a rock that face up are paler, as on the cliffs.
+local TOP = Color3.fromRGB(166, 129, 91)
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
+-- arena_ground.luau).
+local STONE = Color3.fromRGB(178, 164, 138)
+-- The top of a cut step and its lowest row.
+local STONES = { stone_top = 1.05, stone_low = 0.84 }
+-- The sand of the ground, for what the wind blew over streets.
+local SAND = Color3.fromRGB(174, 139, 93)
+-- The dust of the ground, for the rims of footprints.
+local DUST = Color3.fromRGB(150, 100, 62)
+-- What the ground of a footprint gets darker by: the damp earth under the dust.
+local HOLE = Color3.fromRGB(38, 32, 28)
+-- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
+local BORDER: { [string]: number? } =
+	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
+-- What most people in a sector of the stands wear. The tint of a segment says which sector it's in (stadium.py), and the lights
+-- there have the same hue (SECTORS in draw.py).
+local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#C4A154", "#8E6CA9", "#529EA3", "#B0564A" }
+-- How many pictures the big screens have (StadiumScreen1 and on). No two screens next to each other show the same.
+local SCREENS = 4
+-- How high the light over a place goes. Its bright middle stands in a dark edge, or a pale one is lost in front of the sky
+-- (critique-3.md, 5, and critique-4.md, 2). For each: how wide it is, how much of its color is black, how see-through it is, and
+-- how much it shines.
+local BEAM_HEIGHT = 4000
+-- Some beams have gaps, because their color is close to that of another place: this many studs of light, and this many without.
+local LIT, UNLIT = 420, 260
+local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
+-- How deep the foot of a tree is in the ground.
+local FOOT = 5
+-- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
+local SMALL_BOULDER = 0.25
+
+-- A mesh without paint can have a material and a color, or one color for each tint that its place can ask for.
+export type Mesh = {
+	name: string,
+	paint: string?,
+	material: string?,
+	color: string?,
+	colors: { string }?,
+	middle: { number },
+}
+export type Solid = { shape: string, size: { number }, at: { number } }
+-- One of the pieces that wrecks share: where it stands, how much it's stretched, and the color of its paint.
+export type Shared = { piece: string, at: { number }, scale: { number }?, paint: string? }
+export type Item = {
+	name: string,
+	group: string,
+	material: string,
+	meshes: { Mesh },
+	solid: { Solid },
+	scrap: { { number } },
+	small: { Shared }?,
+	-- The light over the mast of a place.
+	beam: { at: { number }, color: string, dashed: boolean? }?,
+	-- A thin tower that a mech knocks over.
+	falls: boolean?,
+	-- The ground around a wreck, for its meshes with the paint "stain".
+	ground: { material: string, color: string }?,
+	rocks: { Shared }?,
+}
+export type Place = {
+	piece: string,
+	at: { number },
+	scale: { number }?,
+	tint: number?,
+	-- The ground that a footprint lies on.
+	ground: { material: string, color: string }?,
+}
+export type List = {
+	models: { Item },
+	fixed: { Place },
+	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
+	fillers: { { size: { number }, at: { number } } }?,
+	colors: { rock: string, dust: string, stone: string }?,
+}
+
+local function vector(list: { number }): Vector3
+	return Vector3.new(list[1], list[2], list[3])
+end
+
+local function hidden(part: BasePart)
+	part.Anchored = true
+	part.Transparency = 1
+	part.CastShadow = false
+	part.CanTouch = false
+end
+
+return function(
+	list: List,
+	meshes: { [string]: MeshPart },
+	looks: { [string]: SurfaceAppearance },
+	far: { [string]: SpecialMesh }?
+)
+	local items: { [string]: Item } = {}
+	for _, item in list.models do
+		items[item.name] = item
+	end
+	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
+	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
+	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
+	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
+
+	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
+	-- as the arena, so it's drawn on every device.
+	local function backdrop(name: string, at: CFrame): Part?
+		local mesh = far and far[`Far{name}`]
+		if not mesh then
+			return nil
+		end
+		local part = Instance.new("Part")
+		part.Name = `Far{name}`
+		part.Size = Vector3.one
+		part.CFrame = at
+		part.Anchored = true
+		part.CastShadow = false
+		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+		-- SmoothPlastic would shine white where the sun hits it.
+		part.Material = Enum.Material.Plastic
+		mesh:Clone().Parent = part
+		return part
+	end
+
+	-- The color of a flat sheet or a clod on the ground of a place (stain in wrecks.py), nil for everything else.
+	local function groundColor(item: Item, paint: string?): Color3?
+		if not item.ground then
+			return nil
+		end
+		local own = Color3.fromHex(item.ground.color)
+		if paint == "stain" then
+			return own
+		elseif BORDER[paint] then
+			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
+		elseif paint == "print" then
+			return own:Lerp(HOLE, 0.3)
+		elseif paint == "worn" then
+			return own:Lerp(HOLE, 0.15)
+		elseif paint == "deep" then
+			return own:Lerp(HOLE, 0.5)
+		elseif paint == "clod" then
+			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
+			return own:Lerp(Color3.new(1, 1, 1), 0.04)
+		end
+		return nil
+	end
+
+	-- One mesh of a piece, around the piece's own middle.
+	local function shown(item: Item, mesh: Mesh, tint: number?): MeshPart
+		local part = meshes[mesh.name]:Clone()
+		part.Name = mesh.name
+		part.Position = vector(mesh.middle)
+		part.Anchored = true
+		part.CanTouch = false
+		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it.
+		local isRock, isTop = item.group == "rock", mesh.paint == "top"
+		local onGround = groundColor(item, mesh.paint)
+		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
+		part.Material = Enum.Material.Metal
+		part.Color = Color3.new(1, 1, 1)
+		if isRock then
+			part.Material = if isTop then Enum.Material.Basalt else Enum.Material.Rock
+			part.Color = if isTop then topColor else rockColor
+		elseif item.group == "rubble" then
+			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
+		elseif item.group == "track" then
+			part.Material, part.Color = Enum.Material.Ground, dustColor
+		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
+			local bright = STONES[mesh.paint or ""] or 1
+			part.Material, part.MaterialVariant = Enum.Material.Limestone, "ArenaStone"
+			part.Color = Color3.new(
+				math.min(stoneColor.R * bright, 1),
+				math.min(stoneColor.G * bright, 1),
+				math.min(stoneColor.B * bright, 1)
+			)
+		elseif onGround and item.ground then
+			part.Material, part.Color = (Enum.Material :: any)[item.ground.material], onGround
+			part.CastShadow = mesh.paint == "clod"
+		elseif mesh.paint == "sand" then
+			part.Material, part.Color = Enum.Material.Sand, if list.colors then dustColor else SAND
+		elseif mesh.paint == "lamp" then
+			-- The eye of the giant that still burns.
+			part.Material, part.Color = Enum.Material.Neon, Color3.fromRGB(214, 128, 44)
+		elseif mesh.colors then
+			part.Material = if mesh.material then (Enum.Material :: any)[mesh.material] else Enum.Material.Plastic
+			part.Color = Color3.fromHex(mesh.colors[tint or 1])
+		elseif mesh.material and mesh.color then
+			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
+		end
+		local look = mesh.paint
+			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
+		if look then
+			local own = look:Clone()
+			if mesh.paint == "crowd" or mesh.paint == "fans" then
+				-- The blocks of the guests wear the color of the section across the arena.
+				local section = (tint or 1) + if mesh.paint == "fans" then #SECTIONS / 2 else 0
+				own.Color = Color3.fromHex(SECTIONS[(section - 1) % #SECTIONS + 1])
+			end
+			own.Parent = part
+		end
+		return part
+	end
+
+	-- The light that goes up from the mast of a place, in the place's color. Players see it over every hill, and it fades out
+	-- toward the sky.
+	local function beam(at: Vector3, color: Color3, dashed: boolean?): Part
+		local foot = Instance.new("Part")
+		foot.Name = "Beam"
+		foot.Size = Vector3.one
+		hidden(foot)
+		foot.CanCollide, foot.CanQuery = false, false
+		foot.Position = at
+		local long = if dashed then LIT else BEAM_HEIGHT / 2
+		for from = 0, BEAM_HEIGHT - long, if dashed then LIT + UNLIT else long do
+			local low, high = Instance.new("Attachment"), Instance.new("Attachment")
+			low.Position, high.Position = Vector3.yAxis * from, Vector3.yAxis * (from + long)
+			low.Parent, high.Parent = foot, foot
+			for order, layer in BEAM_LAYERS do
+				local width, dark, clear, shine = table.unpack(layer)
+				local function see(height: number): number
+					return clear + (1 - clear) * math.clamp(height / BEAM_HEIGHT * 2 - 1, 0, 1)
+				end
+				local light = Instance.new("Beam")
+				light.Attachment0, light.Attachment1 = low, high
+				light.Width0, light.Width1 = width, width
+				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
+				light.Transparency = NumberSequence.new(see(from), see(from + long))
+				light.LightEmission, light.LightInfluence = shine, 0
+				light.ZOffset = order -- the middle in front of the edge
+				light.FaceCamera = true
+				light.Parent = foot
+			end
+		end
+		return foot
+	end
+
+	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
+	-- shots touch, and the marks where Scrap can come up.
+	local function build(item: Item, tint: number?): Model
+		local model = Instance.new("Model")
+		model.Name = item.name
+		-- Every player's device keeps all of them, or the far ones would be missing on the horizon. What is too low to be seen
+		-- from afar comes and goes with the player.
+		local isBlock = string.find(item.name, "CliffBlock") == 1
+		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble" or isBlock
+		model.ModelStreamingMode = if low then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Persistent
+		local root = Instance.new("Part")
+		root.Name = "Root"
+		root.Size = Vector3.one
+		hidden(root)
+		root.CanCollide, root.CanQuery = false, false
+		root.CFrame = CFrame.identity
+		root.Parent = model
+		model.PrimaryPart = root
+		for _, mesh in item.meshes do
+			shown(item, mesh, tint).Parent = model
+		end
+		for _, rock in item.rocks or {} do
+			local kind = items[rock.piece]
+			local scale = if rock.scale then vector(rock.scale) else Vector3.one
+			for _, mesh in kind.meshes do
+				local part = shown(kind, mesh)
+				local clod = groundColor(item, "clod")
+				if kind.group == "track" and item.ground and clod then
+					part.Material, part.Color = (Enum.Material :: any)[item.ground.material], clod
+				end
+				part.Size *= scale
+				part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(mesh.middle) * scale)
+				part.Parent = model
+			end
+		end
+		if item.small and #item.small > 0 then
+			local small = Instance.new("StringValue")
+			small.Name = "Small"
+			small.Value = HttpService:JSONEncode(item.small)
+			small:AddTag("SmallThings")
+			small.Parent = model
+		end
+		if #item.solid > 0 then
+			local solid = Instance.new("Model")
+			solid.Name = "Solid"
+			for _, shape in item.solid do
+				local part = Instance.new("Part")
+				hidden(part)
+				part.Material = (Enum.Material :: any)[item.material]
+				part.Size = vector(shape.size)
+				part.CFrame = CFrame.new(table.unpack(shape.at))
+				if shape.shape == "Cylinder" then
+					-- A cylinder in Roblox lies along X.
+					part.Shape = Enum.PartType.Cylinder
+					part.Size = Vector3.new(shape.size[2], shape.size[1], shape.size[3])
+					part.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+				end
+				part.Parent = solid
+			end
+			solid.Parent = model
+		end
+		if item.beam then
+			beam(vector(item.beam.at), Color3.fromHex(item.beam.color), item.beam.dashed).Parent = model
+		end
+		local simple = backdrop(item.name, CFrame.identity)
+		if simple then
+			simple.Parent = model
+		end
+		if #item.scrap > 0 then
+			local spots = Instance.new("Folder")
+			spots.Name = "ScrapSpots"
+			for _, at in item.scrap do
+				local mark = Instance.new("Part")
+				mark.Name = "ScrapSpot"
+				mark.Size = Vector3.one
+				hidden(mark)
+				mark.CanCollide, mark.CanQuery = false, false
+				mark.Position = vector(at)
+				mark.Parent = spots
+			end
+			spots.Parent = model
+		end
+		return model
+	end
+
+	local ground = RaycastParams.new()
+	ground.FilterType = Enum.RaycastFilterType.Include
+	ground.FilterDescendantsInstances = { workspace.Terrain }
+
+	-- Where a rock or a tree stands on the ground. The lowest third of a rock is in it, also where the ground is lowest under
+	-- it. Of a tree only the foot counts.
+	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
+		local size = if isTree then Vector3.zero else model:GetExtentsSize()
+		local lowest = math.huge
+		for step = 0, 8 do
+			local side = if step == 0 then Vector3.zero else CFrame.Angles(0, step * math.pi / 4, 0).LookVector
+			local over = at.Position + side * size * 0.35 + Vector3.yAxis * 500
+			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
+			if hit then
+				lowest = math.min(lowest, hit.Position.Y)
+			end
+		end
+		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
+		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
+	end
+
+	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the
+	-- lowest ground under them.
+	local function laid(at: CFrame, model: Model): CFrame
+		local size = model:GetExtentsSize() * 0.3
+		local function under(side: Vector3): Vector3
+			local hit = workspace:Raycast(at.Position + side + Vector3.yAxis * 500, Vector3.yAxis * -1000, ground)
+			assert(hit, `There is no ground under a {model.Name}`)
+			return hit.Position
+		end
+		local right, left = under(at.RightVector * size.X), under(at.RightVector * -size.X)
+		local ahead, behind = under(at.LookVector * size.Z), under(at.LookVector * -size.Z)
+		local up = (right - left):Cross(ahead - behind).Unit
+		local lowest = math.min(right.Y, left.Y, ahead.Y, behind.Y)
+		if up.Y < 0.85 then
+			return at.Rotation + Vector3.new(at.X, lowest - 1, at.Z)
+		end
+		-- Over a hump it goes down to the lower one of the two lines.
+		local hump = math.abs(right.Y + left.Y - ahead.Y - behind.Y) / 4
+		local middle = (right + left + ahead + behind) / 4 - up - Vector3.yAxis * hump
+		return CFrame.fromMatrix(middle, (right - left).Unit, up)
+	end
+
+	-- The places of the wrecks are level, but a wall or a giant's leg stands on open land. Each small thing beside it goes up or
+	-- down to the ground, or it hangs in the air.
+	local function settle(model: Model)
+		local small = model:FindFirstChild("Small")
+		if not (small and small:IsA("StringValue")) then
+			return
+		end
+		local things = HttpService:JSONDecode(small.Value)
+		for _, thing in things do
+			local over = model:GetPivot() * Vector3.new(thing.at[1], 500, thing.at[3])
+			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
+			assert(hit, `There is no ground under a {thing.piece} of the {model.Name}`)
+			thing.at[2] += 500 - hit.Distance
+		end
+		small.Value = HttpService:JSONEncode(things)
+	end
+
+	local Wrecks = {}
+
+	function Wrecks.kit(): number
+		local folder = ServerStorage.ScrapyardKit.Modules
+		folder:ClearAllChildren()
+		for _, item in list.models do
+			if item.group == "module" then
+				build(item).Parent = folder
+				task.wait()
+			elseif item.group == "wall" then
+				local old = ServerStorage.ScrapyardKit:FindFirstChild(item.name)
+				if old then
+					old:Destroy()
+				end
+				build(item).Parent = ServerStorage.ScrapyardKit
+			end
+		end
+		return #folder:GetChildren()
+	end
+
+	function Wrecks.small(): number
+		local old = ReplicatedStorage:FindFirstChild("SmallThings")
+		if old then
+			old:Destroy()
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "SmallThings"
+		for _, item in list.models do
+			if item.group == "small" then
+				local model = Instance.new("Model")
+				model.Name = item.name
+				model:SetAttribute("Falls", item.falls)
+				for _, mesh in item.meshes do
+					local part = shown(item, mesh)
+					-- The paint "any" takes the color that the thing was given where it stands.
+					part:SetAttribute("Painted", mesh.paint == "any" or nil)
+					part.Parent = model
+				end
+				model.Parent = folder
+			end
+		end
+		-- The looks of those colors.
+		local colors = Instance.new("Folder")
+		colors.Name = "Looks"
+		for paint, look in looks do
+			local copy = look:Clone()
+			copy.Name = paint
+			copy.Parent = colors
+		end
+		colors.Parent = folder
+		folder.Parent = ReplicatedStorage
+		return #folder:GetChildren() - 1
+	end
+
+	function Wrecks.landmarks(yard: Model): number
+		local arena = (yard :: any).Arena
+		local set = arena:GetAttribute("Middle")
+		local middle: Vector3 = if typeof(set) == "Vector3" then set else yard:GetPivot().Position
+		local old = arena:FindFirstChild("Landmarks")
+		if old then
+			old:Destroy()
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "Landmarks"
+		local made: { [string]: Model } = {}
+		for _, place in list.fixed do
+			local key = `{place.piece} {place.tint} {if place.ground then place.ground.color else ""}`
+			if not made[key] then
+				local item = table.clone(items[place.piece])
+				item.ground = place.ground or item.ground
+				made[key] = build(item, place.tint)
+			end
+			local model = made[key]:Clone()
+			if place.scale then
+				for _, part in model:GetChildren() do
+					if part:IsA("MeshPart") then
+						part.Size *= vector(place.scale)
+						part.Position *= vector(place.scale)
+					end
+				end
+			end
+			local at = CFrame.new(table.unpack(place.at)) + middle
+			local group = items[place.piece].group
+			if group == "rock" and place.scale and place.scale[1] < SMALL_BOULDER then
+				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
+			end
+			if group == "rock" or group == "tree" or group == "plant" then
+				at = seated(at, model, group ~= "rock")
+			elseif group == "rubble" then
+				at = laid(at, model)
+			end
+			model:PivotTo(at)
+			settle(model)
+			model.Parent = folder
+		end
+		if list.fillers then
+			local fillers = Instance.new("Model")
+			fillers.Name = "Fillers"
+			for _, block in list.fillers do
+				local part = Instance.new("Part")
+				hidden(part)
+				part.Material = Enum.Material.Metal
+				part.Size = vector(block.size)
+				part.Position = vector(block.at) + middle
+				part.Parent = fillers
+			end
+			fillers.Parent = folder
+		end
+		-- What always stands in the arena has one backdrop for all of it, which has to reach players wherever they are.
+		local always = Instance.new("Model")
+		always.Name = "Backdrop"
+		always.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		for _, name in { "Ground", "Landmarks", "Trees", "Edge" } do
+			local simple = backdrop(name, CFrame.new(middle))
+			if simple then
+				simple.Parent = always
+			end
+		end
+		always.Parent = folder
+		folder.Parent = arena
+		return #folder:GetChildren()
+	end
+
+	return Wrecks
+end

@@ -631,12 +631,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L68. What a pilot uses has a pilot's size
 
-- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two.
+- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two. It came back in the new arena, where a tank's spiral stairs looked as if a mech could walk up them.
 - **Sure:** my reading
-- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid.
+- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid. The same goes for everything people would have built, also where no player gets: stairs, doors, railings, cars and containers have [their real-life size](maps/arena-scale.md). Show it with a pilot and a mech in the same picture.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/station.luau`
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L72. Bright is part of the fun, a dark arena is not a mood
 
@@ -645,6 +645,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
+- **Repeats:** 0
+
+### L79. The mechs are the giants, everywhere
+
+- **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
+- **Sure:** yes
+- **Do:** Before building anything for a map, put it beside a mech of 100 studs. What people built ends below its hip, and only rock, hills and dead giants are bigger. Pick things that are small in real life too, instead of shrinking large ones, so L68 still holds. The rules are in [How large things in the arena are](maps/arena-scale.md).
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/smallThings.luau`
 - **Repeats:** 0
 
 ### L74. Before adding a marker or a hint to the fight, look up whether Robocraft has it
@@ -682,3 +691,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
 - **Repeats:** 1
+
+### L81. Details get judged by someone who didn't make them
+
+- **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
+- **Sure:** my reading
+- **Do:** Before Justin sees a new map or another large piece of art, a fresh agent that never saw how it was built looks at its pictures next to real references, grades them and names each fault with its place. Fix what it finds and let it look again. `docs/maps/arena-critique.md` says how, and what it found so far.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: the table of rounds in `docs/maps/arena-critique.md` has a new row before a map goes to Justin
+- **Repeats:** 0
