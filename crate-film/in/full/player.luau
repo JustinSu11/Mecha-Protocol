@@ -664,7 +664,7 @@ function Player.new(kit)
 				end
 			end
 			under.ImageColor3 = Color3.new(1, 1, 1):Lerp(Color3.new(0.25, 0.2, 0.2), clamp(1 - heat))
-			underFace.Brightness = 0.6 + 2.4 * heat
+			underFace.Brightness = (0.6 + 2.4 * heat) / 2 ^ exposure
 		end
 		if id == "rise" then
 			local s = tracks.s_rise
