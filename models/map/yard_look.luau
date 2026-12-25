@@ -42,7 +42,8 @@ local function far(list, ids, item, frame, slot)
 	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 	part.Size = Vector3.one
 	part.CFrame = frame * CFrame.new(at)
-	part.Material = Enum.Material.SmoothPlastic
+	-- On smooth plastic the ground mirrors the sun. The picture covers the pattern of the plaster.
+	part.Material = Enum.Material.Plaster
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.FileMesh
 	mesh.MeshId = `rbxassetid://{ids[name]}`
