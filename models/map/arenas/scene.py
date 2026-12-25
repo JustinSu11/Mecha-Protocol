@@ -117,14 +117,6 @@ def attributes():
         out["shore"] = np.clip(1 - d / 40, 0, 1)
     else:
         out["shore"] = np.zeros_like(H)
-    glow = np.zeros_like(H)
-    if KIND == "lava":
-        glow = (
-            np.clip(nd.gaussian_filter((sec > 0.5).astype(np.float32), 30) * 2.2, 0, 1)
-            * (1 - sec)
-            * smooth01((140 - H) / 160)
-        )
-    out["glow"] = glow.astype(np.float32)
     e = arena_export
     out |= dict(
         band=soft(e.PATCH), way=soft(e.ROAD, e.RUT), worn=soft(e.RUT), dried=soft(e.CRUST), gravel=soft(e.GRAVEL)
@@ -422,10 +414,6 @@ def ground_material():
         col = k.mix(m, col, sc)
         height = k.val(m, height, sh)
         rough = k.val(m, rough, sr)
-    if KIND == "lava":
-        glow = k.mul(k.attr("glow"), k.inv(m), 0.35)
-        ecol = k.mix(k.ramp(m, 0.0, 0.5), lin("#d8420a"), ecol)
-        emit = k.add(emit, glow)
     spec = 0.3
     if MAP == "glacier":
         spec = 0.5
