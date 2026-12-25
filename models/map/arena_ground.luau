@@ -4,7 +4,7 @@
 --
 --   local ground = require(folder.Ground)
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
---   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about four minutes)
+--   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about 15 minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
 --   ground.pools(yard)     covers the pools of a map that has some with water or acid
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
@@ -30,7 +30,8 @@ local SQUARE = 32
 -- Cells along one side of the arena.
 local SIDE = 2 * RADIUS / CELL
 local PAD_SIZE, SITE_SIZE = 360, 8
-local CRUST = 32
+-- How thick the ground is, in studs.
+local SHELL = 32
 -- How wide one tile of a pool's surface is. Roblox allows parts of up to 2,048 studs.
 local POOL = 800
 
@@ -118,6 +119,27 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+
+-- Cliffs aren't smooth curtains: hard layers stand out as ledges, soft ones are worn back, and pieces fell out of them. For each
+-- turn of the layers (LAYERS): how high it starts, how thick it is and how far it stands out, in studs. The two dark layers are
+-- the soft ones, the light one is the last.
+local LEDGES = {
+	{ at = 62, thick = 24, out = 16 },
+	{ at = 140, thick = 34, out = -18 },
+	{ at = 174, thick = 26, out = 18 },
+	{ at = 290, thick = 30, out = 22 },
+	{ at = 404, thick = 22, out = -16 },
+	{ at = 426, thick = 30, out = 17 },
+	{ at = 540, thick = 20, out = 12 },
+	{ at = 626, thick = 34, out = 24 },
+}
+-- A ledge is broken into pieces this wide. Where one is gone, the cliff is this many studs further back.
+local PIECE, GONE = 84, 24
+-- Ledges hang at least this high over the foot of the cliff, so no mech gets stuck under one. Down there a bench stands out this
+-- far, and rubble lies against the cliff in places.
+local FREE, BENCH, PILE = 80, 15, 24
+-- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
+local REACH = 12
 
 local heights, kinds, rocks, edges
 
@@ -374,20 +396,173 @@ local function isLift(x, z)
 	return false
 end
 
--- The rock at a height, for a column whose layers are lifted by `wave`.
-local function layer(y, wave)
-	local thick = 0
-	for _, item in LAYERS do
-		thick += item[1]
+-- Whether there is rock in a square or so near to it that it reaches in.
+local function isCliff(x, z)
+	local last, per = Map.side - 1, CELL / Map.step
+	local more = REACH + 2 * THIN
+	local x0, x1 = math.floor((x - more) * per), math.ceil((x + SQUARE + more) * per)
+	local z0, z1 = math.floor((z - more) * per), math.ceil((z + SQUARE + more) * per)
+	for row = math.max(z0, 0), math.min(z1, last) do
+		for column = math.max(x0, 0), math.min(x1, last) do
+			if buffer.readf32(rocks, ((last - row) * Map.side + column) * 4) > 0.02 then
+				return true
+			end
+		end
 	end
-	local at = (y + wave) % thick
+	return false
+end
+
+-- The kind of the rock at a height, for a column whose layers are lifted by `wave`.
+local TURN = 0
+for _, item in LAYERS do
+	TURN += item[1]
+end
+local function layer(y, wave)
+	local at = (y + wave) % TURN
 	for _, item in LAYERS do
 		at -= item[1]
 		if at < 0 then
-			return KINDS[item[2]].material
+			return item[2]
 		end
 	end
-	return KINDS[ROCK].material
+	return ROCK
+end
+
+-- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
+-- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby.
+local function cliff(all, wide, spot, foot, across, along, wave)
+	local far = 6
+	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
+	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
+	local slope = math.sqrt(slopeX * slopeX + slopeZ * slopeZ)
+	if slope <= 0.5 then
+		return nil
+	end
+	local steep = math.min((slope - 0.5) / 0.7, 1)
+	local u, v = across / PIECE, along / PIECE
+	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
+	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
+	local held = {}
+	for index in LEDGES do
+		held[index] = math.clamp(0.62 + math.noise(x, z, (index - 1) * 3.7 + 0.5) * 2.3, 0, 1.15)
+	end
+	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
+	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
+		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
+	local lift = math.noise(x, z, 30.1)
+	-- The way out of the cliff, in cells.
+	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
+
+	local band, gone
+	local function out(y)
+		local level = y + wave
+		local at, up = level % TURN, y - foot
+		local push = 0
+		for index, ledge in LEDGES do
+			local on = math.min((at - ledge.at) / 3, (ledge.at + ledge.thick - at) / 9, 1)
+			if on > 0 then
+				push = if ledge.out > 0
+					then math.max(push, on * held[index] * ledge.out)
+					else math.min(push, on * math.min(held[index] + 0.3, 1) * ledge.out)
+			end
+		end
+		-- From one gap to the next it's the same block.
+		if math.floor(level / 96 + lift) ~= band then
+			band = math.floor(level / 96 + lift)
+			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
+		end
+		if gone then
+			push -= GONE
+		end
+		push *= math.clamp((up - FREE) / 14, 0, 1)
+		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
+		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
+	end
+	local function heightAt(push)
+		local a, b = outX * push, outZ * push
+		local da, db = math.floor(a), math.floor(b)
+		local base = spot + da * wide + db
+		a, b = a - da, b - db
+		return (all[base] * (1 - b) + all[base + 1] * b) * (1 - a)
+			+ (all[base + wide] * (1 - b) + all[base + wide + 1] * b) * a
+	end
+	-- What is deeper in the cliff or higher in the air than anything can stand out or back is quick to tell.
+	local least, most = math.huge, -math.huge
+	for push = -44, 28, CELL do
+		local height = heightAt(push)
+		least, most = math.min(least, height), math.max(most, height)
+	end
+	local soft = CELL * math.max(slope, 1)
+	least, most = least - OVER - soft - CELL, most + soft
+	-- How full a cell is and what it's made of.
+	return function(y)
+		if y > most then
+			return 0, ROCK
+		elseif y < least then
+			return 1, ROCK
+		end
+		local push = out(y)
+		local look = layer(y, wave)
+		if fan > 0.2 and y - foot < 46 * fan then
+			look = GRAVEL
+		elseif look == LIGHT and held[#LEDGES] <= 0.6 then
+			look = ROCK
+		end
+		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look
+	end
+end
+
+-- Takes off what hangs in the air. `solid` holds for each column how high it is filled from below, in cells over FLOOR, and `hung`
+-- lists what is filled above that: its column, its first and its last cell. A ledge touches the cliff through its neighbors.
+local function clean(from, solid, hung)
+	local columns = {}
+	for _, run in hung do
+		local spot = run.x * SIDE + run.z
+		columns[spot] = columns[spot] or {}
+		table.insert(columns[spot], run)
+	end
+	local held = {}
+	local sides = { SIDE, -SIDE, 1, -1 }
+	for _, run in hung do
+		for _, step in sides do
+			local spot = run.x * SIDE + run.z + step
+			if spot >= 0 and spot < SIDE * SIDE and buffer.readu16(solid, spot * 2) >= run.first then
+				run.isHeld = true
+				table.insert(held, run)
+				break
+			end
+		end
+	end
+	while #held > 0 do
+		local run = table.remove(held)
+		for _, step in sides do
+			for _, other in columns[run.x * SIDE + run.z + step] or {} do
+				if not other.isHeld and other.first <= run.last and other.last >= run.first then
+					other.isHeld = true
+					table.insert(held, other)
+				end
+			end
+		end
+	end
+	local count = 0
+	for _, run in hung do
+		if not run.isHeld then
+			count += 1
+			local tall = run.last - run.first + 1
+			local start = from + Vector3.new(run.x * CELL, FLOOR + (run.first - 1) * CELL, run.z * CELL)
+			local materials, fill = {}, {}
+			for y = 1, tall do
+				materials[y], fill[y] = { Enum.Material.Air }, { 0 }
+			end
+			workspace.Terrain:WriteVoxels(
+				Region3.new(start, start + Vector3.new(CELL, tall * CELL, CELL)),
+				CELL,
+				{ materials },
+				{ fill }
+			)
+		end
+	end
+	print(`{count} of {#hung} hanging columns taken off`)
 end
 
 local function textures()
@@ -466,31 +641,35 @@ function Ground.write(yard, most)
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
 	textures()
+	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
 		local tops, looks = {}, {}
 		-- More on each side: the thin rock is found with the ground around it, and rock has to reach down to the ground of
 		-- the square beside this one.
-		local more = 2 + 2 * THIN
+		local more = if isCliff(x, z) then REACH + 2 * THIN else 2
 		local wide = SQUARE + 2 * more
-		local all, isRock = table.create(wide * wide, 0), false
+		local all = table.create(wide * wide, 0)
 		survey(x - more, x + SQUARE + more - 1, z - more, z + SQUARE + more - 1, function(cx, cz, height, look)
 			local a, b = cx - x, cz - z
 			all[(a + more) * wide + b + more + 1] = height
-			isRock = isRock or look == ROCK
 			if a >= 0 and a < SQUARE and b >= 0 and b < SQUARE and isInside(cx, cz) then
 				looks[a * SQUARE + b] = look
 				inside += 1
 			end
 		end)
-		if isRock then
+		local foot
+		if more > 2 then
 			all = around(around(all, wide, false), wide, true)
+			foot = around(around(all, wide, false), wide, false)
 		end
-		for a = -2, SQUARE + 1 do
-			for b = -2, SQUARE + 1 do
+		-- What stands out of a cliff can reach over the ground of this square.
+		local reach = if foot then REACH else 2
+		for a = -reach, SQUARE + reach - 1 do
+			for b = -reach, SQUARE + reach - 1 do
 				local height = all[(a + more) * wide + b + more + 1]
 				low, high = math.min(low, height), math.max(high, height)
-				if looks[a * SQUARE + b] and b >= 0 and b < SQUARE then
+				if a >= 0 and b >= 0 and b < SQUARE and looks[a * SQUARE + b] then
 					tops[a * SQUARE + b] = height
 				end
 			end
@@ -499,7 +678,7 @@ function Ground.write(yard, most)
 			return false
 		end
 		local whole = inside == SQUARE * SQUARE
-		local bottom = math.floor(low / CELL) * CELL - CRUST
+		local bottom = math.floor(low / CELL) * CELL - SHELL
 		local top = math.ceil(high / CELL) * CELL + CELL
 		if whole then
 			local under = if isLift(x, z) then KINDS[ROCK].material else Enum.Material.Air
@@ -542,6 +721,35 @@ function Ground.write(yard, most)
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
 			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
+			local cut = foot and cliff(all, wide, here, foot[here], across, along, wave)
+			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
+			if cut then
+				-- The cells from the ground up are one piece. What comes over the first gap hangs.
+				local isSolid, run = true, nil
+				for y = 1, layers do
+					local share, kind = cut(bottom + (y - 0.5) * CELL)
+					if isSolid then
+						if share < 0.4 then
+							isSolid = false
+						else
+							buffer.writeu16(solid, column * 2, under + y)
+						end
+					elseif share < 0.4 then
+						share, run = 0, nil
+					elseif run then
+						run.last = under + y
+					else
+						run = { x = x + a - 1, z = z + b - 1, first = under + y, last = under + y, isHeld = false }
+						table.insert(hung, run)
+					end
+					fill[a][y][b] = share
+					materials[a][y][b] = if share == 0
+						then Enum.Material.Air
+						else KINDS[if y > pale then LIGHT else kind].material
+				end
+				continue
+			end
+			buffer.writeu16(solid, column * 2, under + full + (if last >= 0.4 then 1 else 0))
 			for y = 1, layers do
 				local share = if y <= full then 1 elseif y == full + 1 then last else 0
 				fill[a][y][b] = share
@@ -549,12 +757,13 @@ function Ground.write(yard, most)
 					then Enum.Material.Air
 					elseif y > pale then KINDS[LIGHT].material
 					elseif y > skin then KINDS[look].material
-					else layer(bottom + y * CELL, wave)
+					else KINDS[layer(bottom + y * CELL, wave)].material
 			end
 		end
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)
+	clean(from, solid, hung)
 end
 
 -- Compares the ground with the map at random places a mech can drive over, and prints how far off it is.

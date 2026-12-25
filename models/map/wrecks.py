@@ -662,7 +662,7 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     the two. It is `wide` studs from its middle at most. The `prints` of mechs are pressed into it, and never lie across its
     edge. Drawn in studs."""
     w.ground = {"material": material, "color": color}
-    step = 2.5
+    step = 2
     axis = np.arange(-wide - 25, wide + 26, step)
     x, y = np.meshgrid(axis, axis)
     pick = np.random.default_rng(seed)
@@ -681,17 +681,26 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
             foot = np.minimum(foot, np.maximum(np.abs(u) - long * grown, np.abs(v) - side * grown))
         shape = np.maximum(shape, 0.05 * (1.3 - np.hypot(x - print_[0] * METER[0][0], y - print_[1] * METER[0][0]) / (print_[3] * 0.8)))
     # Its edge is a strip as wide as a mech, where islands of both grounds lie between each other.
-    crumbs = soft(4.4) * 0.05
+    crumbs = soft(4.4) * 0.045 + soft(1.7) * 0.04
     shape = np.where(far > wide + 20, -1, shape)
     ragged = foot + soft(2.6) * 0.35
     for paint, field, up in (
         ("stain", np.minimum(shape + crumbs, foot / 60), 0.3),
         # A strip of 60 to 120 studs in the game, with islands of its own.
-        ("fade", np.minimum.reduce((shape + 0.13 + soft(5) * 0.055, 0.05 - shape, foot / 60)), 0.25),
+        ("fade", np.minimum.reduce((shape + 0.13 + soft(5) * 0.05 + soft(1.8) * 0.04, 0.05 - shape, foot / 60)), 0.25),
         ("print", (0.5 - ragged) / 60, 0.25),
     ):
         sheet(w, paint, np.pad(field, 1, constant_values=-1), axis[0] - step, step, up)
     base, w.base = w.base, Matrix()
+    # Loose stones of 1 to 4 studs in the game lie on the border.
+    rows, columns = np.nonzero((shape + crumbs > -0.12) & (shape + crumbs < 0.04) & (foot > 3))
+    for k in pick.choice(len(rows), 260, replace=False):
+        size, turned = pick.uniform(0.35, 0.8) * (2 if k % 7 == 0 else 1), pick.uniform(0, 6.28)
+        at = Vector((axis[columns[k]] + pick.uniform(-1, 1), axis[rows[k]] + pick.uniform(-1, 1), 0.1))
+        ring = [turned + a * 1.257 + pick.uniform(-0.3, 0.3) for a in range(5)]
+        points = [at + Vector((math.cos(a), math.sin(a), 0)) * size * pick.uniform(0.75, 1.25) for a in ring]
+        points.append(at + Vector((pick.uniform(-0.3, 0.3), pick.uniform(-0.3, 0.3), pick.uniform(0.6, 1))) * size)
+        w.flat("clod", points, [(a, (a + 1) % 5, 5) for a in range(5)])
     for x, y, turned, size in prints:  # what the bars of the soles pressed in
         here = METER @ move(x, y) @ turn(turned)
         for ahead in FOOT_BARS:

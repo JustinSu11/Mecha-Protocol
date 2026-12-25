@@ -118,15 +118,15 @@ def gravel():
 
 def crust():
     """Ground where water stood once: plates with cracks between them and curled edges, and sand that filled them again."""
-    count = 1700
+    count = 4500  # plates of 2 to 3 studs: larger ones make a mech look small
     edge, which = cells(count, 31, 0.0025)
     tone = np.random.default_rng(33).uniform(0.93, 1.06, count)[which]
     worn = smooth(-0.35, 0.8, soft(0.1, 35) + soft(0.03, 38) * 0.4)
     # Now and then two plates still hang together.
-    open_ = smooth(-1.5, -0.3, soft(0.012, 34))
+    open_ = smooth(-1.5, -0.3, soft(0.008, 34))
     crack = np.maximum(1 - (1 - smooth(0.02, 0.17, edge)) * open_, worn * 0.9)
     curl = np.exp(-(((edge - 0.26) / 0.1) ** 2)) * (1 - worn)
-    height = crack * 0.0019 + curl * 0.0005 + rough(0.03, 36) * 0.0006
+    height = crack * 0.0012 + curl * 0.0003 + rough(0.03, 36) * 0.0006
     light = (0.74 + 0.2 * crack) * (1 + (tone - 1) * (1 - worn)) + curl * 0.02 + rough(0.05, 37) * 0.035 + soft(0.22, 39) * 0.035
     return light * shade(height, 0.8), height, 0.02
 
@@ -146,7 +146,13 @@ def broken(count, squash, seed, bend=0.006):
     wide = np.sqrt(1 / (count * squash)) * squash
     piece = (first % count).reshape(SIDE, SIDE)
     side, up = pick.uniform(-1, 1, count)[piece], pick.uniform(-1, 1, count)[piece]
-    return pick.uniform(-1, 1, count)[piece], side * u / wide, up * v / wide * squash, side, ((far[:, 1] - far[:, 0]) / wide).reshape(SIDE, SIDE)
+    return (
+        pick.uniform(-1, 1, count)[piece],
+        side * u / wide,
+        up * v / wide * squash,
+        side,
+        ((far[:, 1] - far[:, 0]) / wide).reshape(SIDE, SIDE),
+    )
 
 
 def road():
@@ -180,10 +186,10 @@ def rock():
     # A few deep cracks between the big pieces, open in one place and closed in the next.
     open_ = smooth(0.35, 1.5, soft(0.07, 94, (1, 0.5)))
     crack = open_ * smooth(0.05 + 0.03 * open_, 0.0, far)
-    height -= crack * 0.006
+    height -= crack * 0.0036
     light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
-    light = light * (1 + pits * 0.022 + fine * 0.016) - crack * 0.16
-    return light * shade(height, 0.5), height, 0.03
+    light = light * (1 + pits * 0.022 + fine * 0.016) - crack * 0.08
+    return light * shade(height, 0.26), height, 0.03
 
 
 def stone():
