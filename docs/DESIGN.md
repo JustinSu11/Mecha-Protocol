@@ -1436,7 +1436,7 @@ A shield part soaks up damage for the whole mech until it breaks. After that, hi
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
 - Damage to a shield counts toward the attacker's score.
-- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds. It is a deeper blue than the sky, and its bright edge has a dark line around it, so it shows in front of the sky and the ground alike (Claude's choice).
+- The HUD shows how much the player's own shield can still take. Other mechs show a bubble in a fight while their shield holds. It holds the whole mech, so no corner of a big or lopsided one sticks out (Claude's choice). It is a deeper blue than the sky, and its bright edge has a dark line around it, so it shows in front of the sky and the ground alike (Claude's choice).
 
 ### What a fight shows
 
