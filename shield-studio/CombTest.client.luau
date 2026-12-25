@@ -128,7 +128,7 @@ local function hit(mech: Instance, from: Vector3, isSmall: boolean)
 	end
 	local normal = (from - bubble.Position).Unit
 	local wave = { at = bubble.Position + normal * bubble.Size.X / 2, normal = normal }
-	Bursts.play("Ripple", Bursts.facing(wave.at, normal), if isSmall then 0.4 else 1, { on = bubble })
+	Bursts.play("Ripple", Bursts.facing(wave.at, normal), if isSmall then 0.55 else 1, { on = bubble })
 	Shields.light(mech, wave, isSmall, true)
 end
 
