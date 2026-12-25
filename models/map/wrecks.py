@@ -714,7 +714,8 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     # Where the place and each strip of its border end, 11 to 25 studs in the game further out than the one before, or one sees
     # a line. Each has a ragged edge of its own.
     place_ = tidy(shape + crumbs)
-    out = ndimage.distance_transform_edt(place_ <= 0) * step
+    # Smooth, or two edges that meet leave a square corner in every strip.
+    out = ndimage.gaussian_filter(ndimage.distance_transform_edt(place_ <= 0) * step, 3)
     strip = 7 * np.clip(1 + soft(16) * 0.3, 0.6, 1.4)
     edges = [place_, *(tidy((strip * i + soft(3) * 1.6 - out) / 60) for i in range(1, len(BORDER) + 1))]
     for paint, field, up in (
@@ -1406,7 +1407,7 @@ def tank_farm():
     """An oil depot. A mech stamped on its tanks as on empty cans."""
     w = Wreck("TankFarm", 5)
     cliff(w, "Arch", -189, 81, 64, 0.95)
-    cliff(w, "Wall", -18, -207, 7, 0.85)
+    cliff(w, "Wall", -76, -212, 16, 0.85)
     cliff(w, "Stack", 123, -26, 48, 0.9)
     cliff(w, "Fin", 138, -118, 40)
     cliff(w, "Stack", -164, -104, 0, 1.25)

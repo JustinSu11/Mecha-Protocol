@@ -193,7 +193,11 @@ def rock():
     grain = rough(0.0016, 97, octaves=2)
     lines = smooth(0.8, 1.6, soft(0.002, 98, (13, 1))) * smooth(-0.4, 0.8, soft(0.03, 99, (2, 1)))
     holes = smooth(1.7, 2.3, soft(0.0024, 102, (1.4, 1)) + soft(0.02, 103) * 0.5)
-    height += grain * 0.00007 - lines * 0.0006 - holes * 0.0008
+    # In places, and never all over, thin sheets flaked off: from afar the same small thing everywhere looks like fur.
+    peeled = smooth(0.35, 0.75, soft(0.045, 106, (1.7, 1)) + soft(0.012, 107) * 0.35)
+    flakes = np.floor(rough(0.014, 104, (1.6, 1), 4) * 1.2) * peeled
+    sheets = ndimage.gaussian_filter(np.clip(flakes, -2, 2), 0.7, mode="wrap")
+    height += grain * 0.00014 - lines * 0.0006 - holes * 0.0008 + sheets * 0.0006
     # A few cracks between the big pieces, from a hair to half a stud wide, and closed over most of their length. A pilot stands right
     # beside this rock, and there a wider crack is a black brush stroke.
     open_ = smooth(1.1, 2.4, soft(0.06, 94, (1, 0.5)))
@@ -201,7 +205,7 @@ def rock():
     height -= crack * 0.0012
     light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
     light = light * (1 + pits * 0.022 + fine * 0.016 + beds * 0.018) - crack * 0.04
-    light = light * (1 + grain * 0.02) - lines * 0.09 - holes * 0.1
+    light = light * (1 + grain * 0.08 + sheets * 0.05) - lines * 0.14 - holes * 0.18
     return light * shade(height, 0.13), height, 0.03
 
 

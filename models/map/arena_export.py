@@ -11,6 +11,7 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     pads    x and y of the middle of each lift place
     sites   x, y and height of each wreck site, and optionally how far it is turned, in degrees to the left
     faces   which way the mech on each lift looks, in degrees to the left from the east (optional, arena_places.py)
+    blown   optional: what the wind left against the lifts, DUST or ROAD
     second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
 
 looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
@@ -49,6 +50,9 @@ DEEP, LIP, BANK = 2.2, 0.8, 1.8
 SHOULDER = 14
 # Half of a lift, how wide the worn ground around it is, and half of the way from it to the road.
 LIFT, RING, SPUR = 72, 12, 10
+# Around that lies the sand that the wind left against the lift, at least this far out and in tongues much further. The drifts of
+# LiftFrame (wrecks.py) lie on it: on the brown earth of a road they look cut out.
+DRIFT = 40
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -150,9 +154,10 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def paint(height, slope, roads, second=None, earth=None, lifts=()):
+def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
-    places of the lifts with the way each of them looks, in degrees."""
+    places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
+    against the lifts: sand, or the earth of the roads."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -180,6 +185,8 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
     below = height < ndimage.maximum_filter(height, 41) - 20
     fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
     kind[without_specks(fell & below, 30)] = GRAVEL
+    if shore is not None:
+        kind[shore] = GRAVEL
     if second is not None:
         kind[second] = SECOND
     if earth is not None:
@@ -197,10 +204,15 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
         kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
+    tongue = np.maximum(noise(shape, 110, 43) * 34 + 6, 0) + noise(shape, 26, 44) * 3
     for x, y, turned in lifts:
         a = np.radians(turned)
         u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
         out = np.maximum(np.abs(u), np.abs(v)) - LIFT + rough
+        round_ = np.hypot(np.maximum(np.abs(u) - LIFT, 0), np.maximum(np.abs(v) - LIFT, 0))
+        other = (ROAD, RUT) if blown == DUST else (DUST, CRUST)
+        kind[(round_ - tongue < DRIFT + SHOULDER * 0.7) & np.isin(kind, other)] = PATCH
+        kind[(round_ - tongue < DRIFT) & (kind != SECOND)] = blown
         worn = out < RING
         far = np.hypot(roads[:, 0] - x, roads[:, 1] - y)
         if far.min() > LIFT + 20:
@@ -267,7 +279,9 @@ def main(source, folder, looks=None, listed=None):
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
     earth = land["earth"][:-1, :-1] if "earth" in land else None
     lifts = np.c_[land["pads"], land["faces"]] if "faces" in land else ()
-    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts)
+    shore = land["shore"] if "shore" in land else None
+    blown = land["blown"] if "blown" in land else DUST
+    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)
