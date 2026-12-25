@@ -469,7 +469,7 @@ The arena is a scrapyard wasteland where giant machines came to die. Its wrecks 
 | One huge landmark in the middle | A fallen giant mech, 3,500 studs long. Mechs fight under its ribs and arms |
 | Every area has its own character | Ten wreck sites, each with another wreck every match |
 | Shortcuts carry a risk | The gully under the giant, narrow back ways and the pit |
-| Few large pieces and clean ground | Mechs hide behind a few large pieces: rock, dead giants and hills of scrap. About ninety stay where they are, such as scrap walls, a giant's hand and leg, and boulders at the foot of the cliffs. What people built is small and stands together in towns and yards, never strewn over the open ground |
+| Few large pieces and clean ground | Mechs hide behind a few large pieces: rock, dead giants and hills of scrap. About a hundred stay where they are, such as steel walls, a giant's hand and leg, thirteen dead mechs, and boulders at the foot of the cliffs. What people built is small and stands together in towns and yards, never strewn over the open ground |
 
 Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and [map structures](https://robocraft.fandom.com/wiki/Map_Structures), the [maps from above](https://www.moddb.com/games/robocraft/news/robocraft-releases-top-down-view-of-the-multiplayer-maps) on ModDB, and the [Steam pictures](https://store.steampowered.com/app/301520).
 
@@ -484,6 +484,8 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 - The ground gets level toward the edge, with rocks in front of it.
 
 **A stadium stands around it,** 48 straight pieces with seven decks of spectators, floodlight towers and big screens. The story behind it is Justin's (2026-12-24): "this prison is just a game to people. The arena works like the hunger games how theres a different arena, its just built after every match". That it is a stadium, and how it looks, is Claude's choice. It is 1,075 studs high, far higher than a real one, so it closes the view from everywhere, and its seats, boxes and doors have the size of people. The crowd stands on steps, so it can be seen from the ground. It is the same on every map.
+
+**A pilot sees where to go from the first second** (Claude's choice, after a critic went through the arena on 2026-12-25, which Justin had asked for). Each lift faces a goal: a place, the fallen giant or a dead mech, between a tenth and half as high as the picture. Every place sends a beam of light in its own color into the sky. Plants stand along the roads, and footprints of a mech lead on from 24 of the 32 lifts. What the critic found, and the rules that came out of it, are in [The arena's critique](maps/arena-critique.md).
 
 **How a map is built**
 
@@ -501,6 +503,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 - **Mechs were here, and still are.** Footprints run through every site, with what stood there flat inside them. During a match, a mech stamps houses flat and knocks thin towers over as it walks, and everything small stands again in the next match. Small things hold no mech up and stop no shot (Claude's choices).
 - **Room to hide.** Each site has cover for a mech of normal size and for the biggest: rocks, stone arches to walk under, dead mechs, or hills of crushed cars and containers, whose pieces are small. On average they hide 59% of a normal mech and 35% of the biggest from a mech outside of the site.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out.
+- **No low gaps.** Between 5 and 80 studs under something solid, a small mech gets wedged: on 2026-12-25 a plane hung under the fallen giant for 50 seconds. Such a gap is filled with solid blocks, or it is at least 80 studs high. `wrecks.py` and `arena_places.py check` stop with an error if one is left.
 - **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more on the four sites closest to the middle.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
 - **No stain or letter shows twice side by side** (Claude's choice, after the first pictures from Roblox). Sheets of steel each show another piece of their texture, and a heap of cars has real depth instead of a print on a flat wall.
@@ -508,13 +511,13 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**Every player's device keeps all rocks, dead mechs and heaps loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 630 meshes and 1,100,000 triangles, a sixth of them the stadium. With the larger wrecks before Justin's note on their size, 520 meshes and 920,000 triangles, it ran at 56 to 60 FPS with 32 fighting bots on Justin's PC on 2026-12-24, where 60 is the cap. The new wrecks have not been measured, and no phone has.
+**Every player's device keeps all rocks, dead mechs and heaps loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 1,500 meshes and 2,260,000 triangles, a tenth of them the stadium. Loose stones, plants, footprints and drive marks are too low to be seen from afar, so they load and leave with the player. An earlier state with 520 meshes and 920,000 triangles ran at 56 to 60 FPS with 32 fighting bots on Justin's PC on 2026-12-24, where 60 is the cap. The new one has not been measured, and no phone has.
 
 **Small things stand only near the player.** A wreck carries a list of its houses, cars and cranes, and each player's device builds those within 3,600 studs, or 1,800 on a phone (`src/client/SmallThings.luau`). That is about 640 parts on average on a PC. The device also breaks them when a mech steps on them, so the server has no work with it, and two players can see a different house fall. Nothing that decides a fight depends on them. All of this is Claude's choice.
 
 **Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena with about 56,000 triangles: the ground, the landmarks, the stadium, and one piece for each wreck, which moves with it. It leaves the small things out, or a crushed house would still stand in it. Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies a little below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. Mechs still vanish at that distance on such a phone.
 
-**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), from the small things of `props.py` and the rocks of `rocks.py`, and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts the giant, the scrap walls and the rocks onto it and checks that the biggest mech still gets everywhere, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `stadium.py` makes the wall around it, and `arena_far.py` the backdrop. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), from the small things of `props.py`, the rocks of `rocks.py`, the plants of `plants.py` and the footprints of `tracks.py`, and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts everything onto it that always stands, turns the lifts to their goals, and checks that the biggest mech still gets everywhere, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `stadium.py` makes the wall around it, and `arena_far.py` the backdrop. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
 
 **Map pieces come from Blender too**
 
@@ -524,7 +527,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | --- | --- |
 | Small pieces, such as a barrel, pipe or scrap sheet | At most 2 meshes |
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
-| Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
+| Large pieces, such as a crane or a wrecked robot | At most 12 meshes. The giant in the middle of the arena is 5,500 studs long and has 26, so Roblox can skip what is out of view (Claude's choice, 2026-12-25) |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
 | Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has four of its own: a trim sheet, the floor, painted marks and displays (Claude's choice, 2026-12-24, see [How the hangar looks](maps/hangar-look.md)). Never one for a single piece. Part models still have none |
 
