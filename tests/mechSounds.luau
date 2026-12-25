@@ -11,7 +11,7 @@ local Vector3 = roblox.Vector3
 -- The time that the server gives everybody.
 local serverNow = 100
 
-local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv() })
+local environment = setmetatable({ Color3 = roblox.Color3, Vector3 = Vector3 }, { __index = getfenv() })
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
 
 local function signal(): any
@@ -368,6 +368,16 @@ assert(said() == "Creak")
 camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3.new(0, 8, 1300)
 pass(0.1)
 assert(kept.Hangar and not kept.Arena, "Behind the hangar door it sounds like the hangar")
+-- The hangar for mechs of 33 cubes has a yard in its middle, and the arenas stand 16,200 studs away.
+yard.set("HangarMiddle", Vector3.zero)
+camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 200, 2500), Vector3.new(0, 100, 2300)
+pass(0.1)
+assert(kept.Hangar and not kept.Arena, "The yard sounds like the arena")
+camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 50, 16200), Vector3.new(0, 50, 16200)
+pass(0.1)
+assert(kept.Arena and not kept.Hangar, "The arena sounds like the hangar")
+yard.set("HangarMiddle", nil)
+camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3.new(0, 8, 1300)
 local pilot = mech("7", { id("Cannon") }, {})
 local function count(phase: string): string
 	state.set("Phase", phase)
