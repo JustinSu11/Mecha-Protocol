@@ -53,6 +53,24 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12240641. The new look of the hangar: judge one finished bay
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 06:41 UTC, by Claude
+- **Updated:** 2026-12-24 08:40 UTC
+- **Reply:** none yet
+
+**Justin approved this look on 2026-12-24 ("Yes, use it"), for all 32 bays,** so it goes ahead. Your judgment still helps the pieces that come later.
+
+Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and plain it should look AAA quality". After the first picture he added: "I want more like mech warrior 5, they have like a lift instead of a catwalk", so the picture is a new one. Please judge [the picture](maps/hangar-look.jpg) of one finished bay against the references and the rules in [How the hangar looks](maps/hangar-look.md). Justin looks at the same picture, and what he says wins.
+
+- **Size:** the bay of [giant-bay.md](maps/giant-bay.md), for mechs up to 330 studs. The mech in the picture is a typical one, about 110 high.
+- **Limits:** one shared sheet, plus the floor, marks and displays. 56 pieces and about 240,000 triangles in a bay, and about 92,000 in the dock with its lift. The largest mesh has under 18,000.
+- **What it is not:** it is a Blender render. The light in Roblox will differ, and no frame rate is measured yet.
+
+**How we know it works:** you say yes, or name each piece that should change and what it should look like.
+
 ### D12241810. Judge the wrecks of the new arena
 
 - **Owner:** Danny's agent
