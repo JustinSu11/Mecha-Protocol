@@ -407,8 +407,8 @@ function AdminScreen.start()
 			and not HangarMenu.showsResults()
 			and not Tablet.isOpen()
 			and not isFolded
-		-- A controller's View looks at the front window first and picked this one. It should land on the shop, and the
-		-- D-pad still comes here from there.
+		-- A controller's View looks at the front window first and picked this one. It should land on the shop. On foot this
+		-- button is in the menu, where the D-pad reaches it.
 		open.Selectable = GuiService.SelectedObject ~= nil
 	end)
 

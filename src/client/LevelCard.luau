@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local LevelShow = require(Shared:WaitForChild("LevelShow"))
 local Levels = require(Shared:WaitForChild("Levels"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -28,6 +29,8 @@ local pick = Ui.pick
 local REFRESH_EVERY = 0.2
 -- The card, the room inside it and between its lines, and how far it stays from the edge of the screen.
 local WIDTH, ROOM, GAP, SIDE = pick(326, 258), pick(14, 7), pick(12, 5), pick(16, 8)
+-- How narrow a phone makes it beside the match texts. With less room than that it goes below them.
+local LEAST = pick(326, 220)
 local HEADING, CLOSE = pick(32, 20), pick(36, 30)
 -- A line's picture and its letters.
 local ART_WIDE, ART_TALL, NAME, DETAIL = pick(84, 50), pick(60, 40), pick(20, 14), pick(14, 11)
@@ -207,20 +210,26 @@ function LevelCard.start()
 		}
 	end
 
-	-- Below what HangarHead shows at the right, and below the match texts where those reach under the card, as on an
-	-- upright phone.
-	local function top(): number
-		local at = HangarHead.below(gui)
+	-- Below what HangarHead shows at the right, beside the match texts, or below those where they leave too little room,
+	-- as on an upright phone. A phone on its side has no height for the goal and the tip too, so Hud hides them, or the
+	-- card would reach down to FIGHT and Jump.
+	local function place()
+		local screen, wide = TvScale.size(gui), WIDTH
+		local at = if screen.Y < AlertLayout.SMALL then HangarHead.belowLevel(gui) else HangarHead.below(gui)
 		local hud = playerGui:FindFirstChild("MatchHud")
 		local plate = hud and hud:FindFirstChild("MatchPlate", true)
 		if plate and plate:IsA("GuiObject") and plate.Visible then
 			local corner = TvScale.at(plate.AbsolutePosition - gui.AbsolutePosition)
 			local size = TvScale.size(plate)
-			if corner.X + size.X > TvScale.size(gui).X - SIDE - WIDTH and size.Y > 0 then
+			local room = screen.X - SIDE - GAP - corner.X - size.X
+			if size.Y > 0 and room >= LEAST then
+				wide = math.min(WIDTH, room)
+			elseif size.Y > 0 then
 				at = math.max(at, corner.Y + size.Y + GAP)
 			end
 		end
-		return at
+		panel.Position = UDim2.new(1, -SIDE, 0, at)
+		panel.Size = UDim2.fromOffset(wide, panel.Size.Y.Offset)
 	end
 
 	local last = os.clock()
@@ -238,7 +247,7 @@ function LevelCard.start()
 				end
 				up, isUp = after, what == "show"
 				panel.Visible = isUp
-				panel.Position = UDim2.new(1, -SIDE, 0, top())
+				place()
 			end
 		end
 		task.wait(REFRESH_EVERY)

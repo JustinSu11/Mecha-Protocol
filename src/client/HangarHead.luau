@@ -415,9 +415,22 @@ end
 -- How far the goal and the tip reach from the screen's right edge.
 HangarHead.CARDS = SIDE + math.max(GOAL_WIDTH, TIP_WIDTH)
 
+-- Where something starts below the level row, in pixels from the top of `gui`.
+function HangarHead.belowLevel(gui: ScreenGui): number
+	return under(gui, { "level" })
+end
+
 -- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.
 function HangarHead.below(gui: ScreenGui): number
 	return under(gui, { "level", "goal", "tip" })
+end
+
+-- How wide something in the middle of the screen can be if it starts `top` pixels from the top of `gui`: beside the level,
+-- which reaches in by `level`, or below it beside the cards. On a phone the weapons take the cards' place over a mech,
+-- and at the left the buttons take less.
+function HangarHead.middle(gui: ScreenGui, top: number, level: number): number
+	local reach = if top >= HangarHead.belowLevel(gui) then HangarHead.CARDS else level
+	return TvScale.size(gui).X - 2 * reach
 end
 
 return HangarHead

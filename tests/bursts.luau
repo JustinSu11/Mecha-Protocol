@@ -111,6 +111,7 @@ local services: { [string]: any } = {
 		end,
 	},
 	GuiService = { ReducedMotionEnabled = false },
+	Players = { LocalPlayer = { UserId = 7 } },
 	ReplicatedStorage = folder({
 		Shared = folder({
 			Bubble = {},
@@ -189,6 +190,14 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 do
 	local ahead = Vector3.new(0, 0, -1600)
 	assert(not Bursts.seen(ahead), "An effect 1,700 studs from a usual camera shows")
+	-- Guns reach up to 3,000 studs, and a player sees their own hits there, as light as anything beyond 500.
+	local isSeen, isLight = Bursts.seen(Vector3.new(0, 0, -3000), true)
+	assert(isSeen and isLight, "A player's own hit 3,100 studs away doesn't show in its light version")
+	local far = CFrame.new(0, 0, -3000)
+	assert(not Bursts.show(ShotFx.hits.Slug, far, 1), "The hit of another player shows 3,100 studs away")
+	assert(Bursts.show(ShotFx.hits.Slug, far, 1, { always = true }), "A player's own hit doesn't show 3,100 studs away")
+	assert(Bursts.isOwn({ Parent = { Name = "7" } }), "A gun on the player's mech isn't their own")
+	assert(not Bursts.isOwn({ Parent = { Name = "8" } }) and not Bursts.isOwn({}) and not Bursts.isOwn(nil))
 	camera.CameraSubject = {
 		Parent = {
 			GetAttribute = function()

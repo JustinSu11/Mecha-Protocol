@@ -1,7 +1,6 @@
 --!strict
 -- Puts a mech back when its pilot's device moves it faster than its parts allow, or out of the dome over the arena or the yard.
 local RunService = game:GetService("RunService")
-local Boost = require(game:GetService("ReplicatedStorage").Shared.Boost)
 local Flight = require(game:GetService("ReplicatedStorage").Shared.Flight)
 local MechDrive = require(game:GetService("ReplicatedStorage").Shared.MechDrive)
 local Dome = require(script.Parent.Dome)
@@ -16,7 +15,6 @@ type Watch = {
 	allowance: SpeedLimit.Allowance,
 	good: CFrame,
 	sinceCheck: number,
-	meter: Boost.Meter,
 	carried: number,
 	slowing: number,
 	low: number,
@@ -43,7 +41,7 @@ local watched: { [Model]: Watch } = {}
 
 -- How fast a mech's own parts take it, flat: its movement parts, on the ground or flying, and what its thrusters add.
 local function speeds(mech: Model): (number, number)
-	local walk, skate, push = mech:GetAttribute("Speed"), mech:GetAttribute("SkateSpeed"), mech:GetAttribute("Push")
+	local walk, skate = mech:GetAttribute("Speed"), mech:GetAttribute("SkateSpeed")
 	local air = mech:GetAttribute("AirSpeed")
 	-- A mech that stops skating or lands keeps going for a moment, so the fastest always counts.
 	local top = math.max(
@@ -51,8 +49,13 @@ local function speeds(mech: Model): (number, number)
 		if typeof(skate) == "number" then skate else 0,
 		if typeof(air) == "number" then air else 0
 	)
-	-- Pilots can fire their thrusters at any time.
-	return top, if typeof(push) == "Vector3" then push.Magnitude else 0
+	-- The server doesn't know which way a pilot steers, so the strongest side counts.
+	local push = 0
+	for _, side in { "PushAhead", "PushBack", "PushLeft", "PushRight" } do
+		local most = mech:GetAttribute(side)
+		push = math.max(push, if typeof(most) == "number" then most else 0)
+	end
+	return top, push
 end
 
 -- The fastest that a mech right next to this one could push it.
@@ -65,8 +68,8 @@ local function shoveSpeed(mech: Model): number
 	for _, part in workspace:GetPartBoundsInBox(frame, size + Vector3.one * 2 * SHOVE_REACH, params) do
 		local other = part.Parent
 		if other and other:IsA("Model") and typeof(other:GetAttribute("Speed")) == "number" then
-			local top, boost = speeds(other)
-			fastest = math.max(fastest, top * Boost.SPEED + boost)
+			local top, push = speeds(other)
+			fastest = math.max(fastest, top + push)
 		end
 	end
 	return fastest
@@ -81,9 +84,7 @@ local function carry(mech: Model, root: BasePart, watch: Watch, now: number, fal
 	end
 	watch.slowing += watch.sinceCheck
 	if watch.slowing > LAG and (watch.slowing > MOST_AIR and not falling or MechDrive.grounded(mech, root)) then
-		-- A boost counts on top of what it carries, so that fades this much slower, or it would outrun the brakes.
-		local fade = MechDrive.braking(mech) / Boost.SPEED
-		watch.carried = math.max(now, watch.carried - fade * watch.sinceCheck)
+		watch.carried = math.max(now, watch.carried - MechDrive.braking(mech) * watch.sinceCheck)
 	end
 end
 
@@ -99,7 +100,7 @@ RunService.Heartbeat:Connect(function(seconds)
 		if watch.sinceCheck < CHECK_EVERY or not root or typeof(mech:GetAttribute("Speed")) ~= "number" then
 			continue
 		end
-		local topSpeed, boost = speeds(mech)
+		local topSpeed, push = speeds(mech)
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
 		local inMatch = mech:GetAttribute("InMatch") == true
@@ -107,7 +108,8 @@ RunService.Heartbeat:Connect(function(seconds)
 		local feet = root.Position.Y - (if typeof(height) == "number" then height else 0)
 		local isLow = not inMatch or not ceiling or feet <= ceiling + OVER_CEILING
 		local inside = isLow and Dome.holds(root.Position, inMatch)
-		local stuck = topSpeed + boost == 0
+		local own = topSpeed + push
+		local stuck = own == 0
 		if stuck and flat > 1 then
 			local shove = shoveSpeed(mech)
 			if shove > watch.carried then
@@ -115,14 +117,8 @@ RunService.Heartbeat:Connect(function(seconds)
 			end
 		end
 		local falling = -moved.Y >= FALLING * watch.sinceCheck
-		carry(mech, root, watch, topSpeed + boost, falling)
-		-- Any mech may boost, until its meter runs out.
-		local walk = math.max(topSpeed, watch.carried - boost)
-		local fastest = Boost.allowed(watch.meter, watch.sinceCheck, flat / watch.sinceCheck, walk, boost)
-		-- Nothing slows one that falls, also if it boosted when its parts broke and its meter has run out since.
-		if falling and watch.slowing > 0 then
-			fastest = math.max(fastest, watch.carried * Boost.SPEED)
-		end
+		carry(mech, root, watch, own, falling)
+		local fastest = math.max(own, watch.carried)
 		local travelled = flat
 		if stuck then
 			fastest = math.max(fastest, CREEP)
@@ -159,14 +155,13 @@ end
 -- Call it again after the server moves the mech itself.
 function MoveGuard.watch(mech: Model)
 	RamSpeed.moved(mech)
-	-- The meter and the speed it carries stay when the server moves the mech, such as on a blink.
+	-- The speed it carries stays when the server moves the mech, such as on a blink.
 	local before = watched[mech]
 	local good = mech:GetPivot()
 	watched[mech] = {
 		allowance = SpeedLimit.new(),
 		good = good,
 		sinceCheck = 0,
-		meter = if before then before.meter else Boost.new(),
 		carried = if before then before.carried else 0,
 		slowing = if before then before.slowing else 0,
 		low = good.Position.Y,

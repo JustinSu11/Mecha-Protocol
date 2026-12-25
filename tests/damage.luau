@@ -337,3 +337,11 @@ Damage.hit(state, 3, 1000)
 result = Damage.carry(state, 4, 5000, 4)
 assert(result.exploded and #result.lost == 1, "It exploded, and the hit went on")
 assert(state.health[1] == Parts.list.JunkFrame.health, "The last part of a mech that exploded took damage")
+
+-- Asking whether a hit would destroy a mech changes nothing on it.
+state = Damage.new({ { id = "JunkFrame" }, { id = "JunkFrame", parent = 1, snap = 2 } })
+assert(
+	not Damage.isLethal(state, 1, 1, 4) and Damage.isLethal(state, 1, 5000, 4),
+	"A hit is lethal or not, and it's wrong"
+)
+assert(state.attached[1] and state.attached[2] and state.health[1] == Parts.list.JunkFrame.health)

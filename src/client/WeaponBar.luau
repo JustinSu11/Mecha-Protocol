@@ -254,7 +254,8 @@ function WeaponBar.start()
 				width = screen.X,
 				-- It is in the middle of the whole screen, which starts above this one.
 				crosshair = (screen.Y - TvScale.at(GuiService:GetGuiInset()).Y) / 2,
-				lines = piece("MatchHud", "MatchPlate"),
+				-- The prompt of a first fight has SKIP below it.
+				lines = WeaponPick.both(piece("MatchHud", "MatchPlate"), piece("MatchHud", "Skip")),
 				scores = scores,
 				first = first,
 				leave = piece("LeaveMech", "Leave"),

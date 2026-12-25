@@ -70,5 +70,11 @@ assert(last(thing("Bot 1", { Pilot = "Rex" }), lost, victim) == "Victim: Rex nil
 assert(last(thing("7", { Pilot = "Dana" }), thing("8", { Pilot = "Lee" }), victim) == nil, "Practice shows a banner")
 assert(last(lost, lost, victim) == nil, "Nobody else did this")
 assert(last(thing("7", { Pilot = "Dana" }), lost, nil) == nil, "A bot can't see a banner")
+-- Outside of the closing arena a mech falls apart without anybody shooting it. In Studio on 2026-12-25 nothing said so, and
+-- the results hid the wreck after 0.4 seconds.
+local outside = thing("8", { InMatch = true, Pilot = "Lee", Outside = true })
+assert(last(nil, outside, victim) == "Victim: The closing arena nil", "Nobody says that the closing arena did it")
+assert(last(thing("7", { Pilot = "Dana" }), outside, victim) == "Victim: Dana Wreck", "The arena takes Dana's kill")
+assert(last(nil, lost, victim) == nil, "The closing arena gets a wreck inside of it")
 
 print("wreckNotice: ok")

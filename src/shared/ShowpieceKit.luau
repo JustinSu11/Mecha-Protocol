@@ -160,7 +160,7 @@ export type Scene = {
 	glass: Glass?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,
-	-- The color of a thruster's own flame, when it isn't orange. The big flame while the pilot boosts takes it too.
+	-- The color of a thruster's own flame, when it isn't orange. The big flame while it pushes takes it too.
 	burns: string?,
 }
 

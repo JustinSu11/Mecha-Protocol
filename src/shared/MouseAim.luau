@@ -14,13 +14,11 @@ export type Facts = {
 	usesMouse: boolean,
 	-- Whether something is up that needs a cursor: a window, a wheel, a scene, the builder, the chat or Roblox's menu.
 	needsCursor: boolean,
-	-- Whether they hold the key that frees the cursor.
-	freesCursor: boolean,
 }
 
--- Whether the mouse stays in the middle of the screen and turns the view.
+-- Whether the mouse stays in the middle of the screen and turns the view, unless a key frees it.
 function MouseAim.holds(facts: Facts): boolean
-	return facts.isPiloting and facts.usesMouse and not facts.needsCursor and not facts.freesCursor
+	return facts.isPiloting and facts.usesMouse and not facts.needsCursor
 end
 
 -- The view after the mouse moved `x` pixels to the right and `y` down. Pitch is up from level and yaw is to the left,

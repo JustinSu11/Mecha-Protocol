@@ -44,6 +44,11 @@ local CALL_AHEAD, SEAT_AHEAD = 3, 2
 local OPEN_FOR, LATEST = 45, 90
 -- Seconds between two tries to bring those who stayed on a match's server back to a hangar server.
 local HOME_EVERY = 30
+-- Seconds between two squads of bots that get built while nobody fights. A player who skips the first fight is in a match 25
+-- seconds after a new server started, and at the usual pace only half of the bots were built by then.
+local BREAK_BUILD = 1
+-- How many seconds before the end of a fight the hangar starts to load for those still in it. A decided fight has 2.5 left.
+local HOME_AHEAD = 5
 
 type Aboard = { airlock: Model, squad: number, player: Player, mech: Model }
 
@@ -226,6 +231,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	-- The squads that are on their way up after the launch.
 	local late: { [Player]: { Player } } = {}
 	local homeAt = 0
+	-- Whether the hangar already loads for those who still fight.
+	local isHomeLoading = false
 
 	local function startBreak()
 		for _, player in Players:GetPlayers() do
@@ -424,6 +431,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end
 
 	local function startFight()
+		isHomeLoading = false
 		if match then
 			fightSince = os.clock()
 			task.spawn(TicketStore.keepOpen, match, OPEN_FOR)
@@ -759,7 +767,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				BotSquads.gather(if isDone or (not match and mechs == 0) then 0 else wanted, hangar(), os.clock(), 0)
 			end
 		elseif clock.phase == "Break" or (hasYard and clock.phase ~= "Launch") then
-			BotSquads.gather(wanted, hangar(), os.clock())
+			-- Where they walk through the hangar, they show up one after the other like players.
+			local every = if hasYard and clock.phase == "Break" then BREAK_BUILD else nil
+			BotSquads.gather(wanted, hangar(), os.clock(), every)
 		end
 		local alive = 0
 		local scores, working, hasPlayers = tally()
@@ -858,6 +868,15 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					task.spawn(TicketStore.finish, match)
 				end
 				guard("Starting the break", startBreak)
+			end
+		end
+
+		-- Survivors are home as soon as the results come up. Roblox would stop their device until the hangar has loaded, with a
+		-- box over the results.
+		if clock.phase == "Fight" and not isHomeLoading and (clock.decided or clock.timeLeft <= HOME_AHEAD) then
+			isHomeLoading = true
+			for player in fighters do
+				task.spawn(Docks.load, player)
 			end
 		end
 

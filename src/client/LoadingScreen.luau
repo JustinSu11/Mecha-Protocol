@@ -1,8 +1,8 @@
 --!strict
--- The screen over the hangar while the lifts load (docs/screens/ten): the arena's name, a tip, who goes into the match
--- and the steps of getting there. It also covers a move to another server and back, where a copy of it is what Roblox
--- shows (Arrival puts that up on the other side). It covers everything, Roblox's top bar too, and can't stay: see
--- Loading.
+-- The screen over the hangar while the lifts load (docs/screens/ten): the arena's name, a line of the show, a tip, who
+-- goes into the match and the steps of getting there. It also covers a move to another server and back, where a copy of
+-- it is what Roblox shows (src/first/Join puts that up on the other side). It covers everything, Roblox's top bar too,
+-- and can't stay: see Loading. The screen for joining the game is src/first/Join.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -10,6 +10,7 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Levels = require(Shared:WaitForChild("Levels"))
 local Loading = require(Shared:WaitForChild("Loading"))
+local LoadingWords = require(Shared:WaitForChild("LoadingWords"))
 local Maps = require(Shared:WaitForChild("Maps"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -20,8 +21,6 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local LoadingScreen = {}
 
--- The short fade when it goes, in seconds, as other screens fade.
-local FADE = 0.3
 -- How often the list of pilots is looked at again while the screen is up, in seconds.
 local LOOK_EVERY = 0.25
 -- Over every other screen of ours.
@@ -30,8 +29,8 @@ local ORDER = 100
 local pick = Ui.pick
 -- The frame's numbers, on a PC and on a phone.
 local SIDE, BOTTOM, TOP = pick(40, 20), pick(30, 14), pick(40, 14)
-local NAME_TEXT, NAME_GAP, TIP_TEXT, STEP_TEXT, GAP =
-	pick(84, 46), pick(26, 16), pick(18, 13), pick(14, 11), pick(20, 9)
+local NAME_TEXT, NAME_GAP, LINE_TEXT, TIP_TEXT, STEP_TEXT, GAP =
+	pick(84, 46), pick(8, 4), pick(24, 15), pick(18, 13), pick(14, 11), pick(20, 9)
 local BAR, BAR_GAP = pick(5, 4), pick(8, 5)
 local PANEL_WIDE, PANEL_PAD, PANEL_GAP = pick(300, 196), pick(16, 8), pick(16, 7)
 local BADGE, BADGE_GAP, WHO_TEXT, TITLE_TEXT = pick(46, 32), pick(18, 12), pick(18, 13), pick(14, 11)
@@ -161,22 +160,27 @@ function LoadingScreen.start()
 	name.TextWrapped = false
 	name.TextColor3 = Ui.colors.head
 	Ui.outline(name)
+	-- What the show says about it.
+	local saying = words(low, LINE_TEXT)
+	saying.LayoutOrder = 2
+	saying.TextColor3 = Ui.colors.head
+	Ui.outline(saying)
 	local tip = words(low, TIP_TEXT)
-	tip.LayoutOrder = 2
+	tip.LayoutOrder = 3
 	tip.RichText = true
 	Ui.outline(tip)
 	local bars = frame(low)
-	bars.LayoutOrder = 3
+	bars.LayoutOrder = 4
 	bars.Size = UDim2.fromScale(1, 0)
 	Ui.hug(bars, Ui.list(bars, BAR_GAP, true), Enum.AutomaticSize.Y)
 	-- Done, under way and to come.
 	local steps: { TextLabel } = {}
-	for at, see in { 0, 0.45, 0.72 } do
+	for at = 1, 3 do
 		local step = frame(bars)
 		step.LayoutOrder = at
 		step.Size = UDim2.new(1 / 3, -math.ceil(BAR_GAP * 2 / 3), 0, 0)
 		Ui.hug(step, Ui.list(step, pick(4, 1)), Enum.AutomaticSize.Y)
-		local bar = frame(step, Ui.colors.bone, see)
+		local bar = frame(step, Ui.colors.bone, Loading.bar(at, 2))
 		bar.Size = UDim2.new(1, 0, 0, BAR)
 		local label = words(step, STEP_TEXT)
 		label.LayoutOrder = 1
@@ -323,10 +327,17 @@ function LoadingScreen.start()
 		end
 	end
 
-	local tipText = ""
-	local function writeTip()
+	-- The words, what this player has already read since they joined, and since when the tip stands there.
+	local tipText, lineText, tipAt = "", "", 0
+	local seen: { [string]: boolean } = {}
+	local function writeWords()
 		local heavy = `<font face="Oswald" weight="600" size="{Ui.text(pick(16, 12))}">TIP</font>`
-		tip.Text = `{heavy}   {UiText.escape(tipText)}`
+		tip.Text, saying.Text = `{heavy}   {UiText.escape(tipText)}`, lineText
+	end
+	local function nextTip(now: number)
+		local xp = player:GetAttribute("XP")
+		local tips = LoadingWords.tips(way, if type(xp) == "number" then Levels.at(xp) else nil)
+		tipText, tipAt = LoadingWords.pick(tips, seen, math.random(), tipText), now
 	end
 
 	-- The arena map of the match it leads to, if that one has a place of its own or the arena here says which it is.
@@ -342,6 +353,15 @@ function LoadingScreen.start()
 		return if type(id) == "string" then Maps.get(id) else Maps.at(game.PlaceId)
 	end
 
+	-- Whether the line fits any arena, because it wasn't known yet which one it is.
+	local isAnyArena = false
+	local function nextLine()
+		local map = mapAhead()
+		local lines = if way == "Hangar" then LoadingWords.HOME else LoadingWords.arena(if map then map.id else nil)
+		lineText = LoadingWords.pick(lines, seen, math.random(), lineText)
+		isAnyArena = way == "Match" and map == nil
+	end
+
 	-- Puts the words and the picture of where it goes on.
 	local written = ""
 	local function write(force: boolean)
@@ -353,7 +373,14 @@ function LoadingScreen.start()
 			return
 		end
 		written = key
-		local image = if map then UiImages.icon(`Arena{map.id}`) else nil
+		if map and isAnyArena then
+			nextLine()
+			writeWords()
+		end
+		local image = if way == "Hangar"
+			then UiImages.icon("LoadingHome")
+			elseif map then UiImages.icon(`Arena{map.id}`)
+			else nil
 		picture.Visible, picture.Image = image ~= nil, image or ""
 		art.Visible = image == nil
 		local heading = if way == "Hangar" then Loading.HOME else Loading.title(if map then map.name else nil)
@@ -386,7 +413,7 @@ function LoadingScreen.start()
 			goneAt = nil
 			fade(0)
 			glass.Enabled = true
-			writeTip()
+			writeWords()
 			write(true)
 			drawList(true)
 		else
@@ -404,6 +431,7 @@ function LoadingScreen.start()
 		copy:SetAttribute("Way", way)
 		copy:SetAttribute("Since", since)
 		copy:SetAttribute("Tip", tipText)
+		copy:SetAttribute("Line", lineText)
 		-- The words stay as far from the edges as they are now.
 		local corner = TvScale.at(content.AbsolutePosition - glass.AbsolutePosition)
 		local far = TvScale.size(glass) - TvScale.size(content) - corner
@@ -425,7 +453,8 @@ function LoadingScreen.start()
 	-- What came along with a player who was moved here.
 	local arrival = playerGui:FindFirstChild(Loading.SCREEN)
 	local since = arrival and arrival:GetAttribute("Since")
-	local carried = arrival and arrival:GetAttribute("Tip")
+	local carriedTip = arrival and arrival:GetAttribute("Tip")
+	local carriedLine = arrival and arrival:GetAttribute("Line")
 	local arrived =
 		Loading.arrived(TeleportService:GetLocalPlayerTeleportData(), arrival and arrival:GetAttribute("Way"))
 	local memo = Loading.new(arrived, if type(since) == "number" then os.time() - since else 0)
@@ -459,12 +488,23 @@ function LoadingScreen.start()
 		if (wanted ~= nil) ~= isUp then
 			isUp = wanted ~= nil
 			lookAt = now + LOOK_EVERY
-			-- The same tip as on the screen that came along, so it looks like one screen all the way.
-			tipText = if type(carried) == "string" then carried else Loading.tip(math.random())
-			carried = nil
+			if isUp then
+				nextTip(now)
+				nextLine()
+				-- The same words as on the screen that came along, so it looks like one screen all the way.
+				tipText = if type(carriedTip) == "string" then carriedTip else tipText
+				if type(carriedLine) == "string" then
+					lineText, isAnyArena = carriedLine, false
+				end
+				carriedTip, carriedLine = nil, nil
+			end
 			show(isUp)
 		elseif isUp and now >= lookAt then
 			lookAt = now + LOOK_EVERY
+			if now - tipAt >= LoadingWords.EVERY then
+				nextTip(now)
+				writeWords()
+			end
 			-- Set again and again until the move, so a second try has it too. Before anything is drawn anew: the copy
 			-- can't lay itself out, so it takes what has had the time to.
 			if isMoving then
@@ -481,7 +521,7 @@ function LoadingScreen.start()
 			dropArrival()
 		end
 		if goneAt then
-			local gone = math.min((now - goneAt) / FADE, 1)
+			local gone = math.min((now - goneAt) / Loading.FADE, 1)
 			fade(gone)
 			if gone >= 1 then
 				goneAt = nil

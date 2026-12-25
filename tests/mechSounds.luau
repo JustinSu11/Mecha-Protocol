@@ -246,7 +246,7 @@ grounded, body.AssemblyLinearVelocity = false, Vector3.new(0, 40, 0)
 look(walker)
 look(walker)
 assert(said() == "Jump")
-walker.set("Thrusting", true)
+walker.set("Thrusting", Vector3.new(0, 0, -1))
 look(walker)
 look(walker)
 assert(said() == "ThrustStart" and kept.Thrust == 1)
@@ -265,7 +265,7 @@ grounded = true
 look(walker)
 assert(said() == "")
 -- A lift carries it, so its thrusters don't burn and it doesn't land.
-walker.set("Thrusting", true)
+walker.set("Thrusting", Vector3.new(0, 0, -1))
 body.Anchored = true
 look(walker)
 assert(said() == "" and next(kept) == nil)
@@ -283,7 +283,7 @@ for _, speed in { 0, -60 } do
 	assert(said() == "" and kept.Thrust == 1, `The thrusters were cut off while it flew at {speed}`)
 end
 -- Boosting on top of that doesn't light them a second time, and letting go of it leaves them lifting.
-walker.set("Thrusting", true)
+walker.set("Thrusting", Vector3.new(0, 0, -1))
 look(walker)
 walker.set("Thrusting", nil)
 look(walker)

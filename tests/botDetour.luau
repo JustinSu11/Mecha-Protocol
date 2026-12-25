@@ -98,7 +98,6 @@ local function load(path: string, extra: { [string]: any }): any
 end
 
 local modules: { [string]: any } = {
-	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = require("../src/shared/Flight"),
 	["./Pace"] = require("../src/shared/Pace"),
@@ -119,7 +118,6 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
-			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
 			Pace = require("../src/shared/Pace"),
@@ -192,6 +190,7 @@ local function newMech(steer: string, at, look): any
 		}
 	end
 	move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.lookAlong(Vector3.zero, look)
 	face.MaxAngularVelocity = 0
 	local position = Vector3.new(at.X, stats.height + 1, at.Z)
@@ -218,7 +217,10 @@ local function newMech(steer: string, at, look): any
 		Steer = stats.steer,
 		Balance = 1,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = stats.hold,
 		Heft = stats.heft,
 		Fly = 0,

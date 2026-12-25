@@ -1,48 +1,57 @@
 --!strict
--- Plays the film of a crate opening over the whole screen, with its sound beside it: see CrateFilms.
+-- Plays the film of a crate opening in the yard, with its sound beside it: see CrateFilms.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local StarterGui = game:GetService("StarterGui")
 local CrateFilms = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrateFilms"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
+local KingpinFilm = require(script.Parent:WaitForChild("KingpinFilm"))
+local KingpinKit = require(script.Parent:WaitForChild("KingpinKit"))
 local SkipCover = require(script.Parent:WaitForChild("SkipCover"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local CrateFilm = {}
 
--- The films are made in this shape. Other screens get black bars.
-local SHAPE = 16 / 9
--- The sound jumps to the picture once they are this many seconds apart, such as after the video had to load.
+-- The sound jumps to the picture once they are this many seconds apart.
 local APART = 0.15
+-- How long the film takes to come out of black, and to go back into it, in seconds.
+local FADE = 0.25
+-- Roblox's own windows, which would cover the film.
+local WINDOWS = { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList }
 
--- Returns when the film is over, skipped or `isOver` says so. Returns false if it didn't load in time.
-function CrateFilm.play(film: CrateFilms.Film, isOver: () -> boolean): boolean
+local function newGui(name: string, order: number): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	TvScale.fit(gui)
-	-- CrateScene finds an opening by this name.
-	gui.Name = "CrateScene"
-	gui.DisplayOrder = 10
+	gui.Name = name
+	gui.DisplayOrder = order
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	return gui
+end
+
+-- Plays the film where a crate lands at `place`. Returns when it is over, skipped or `isOver` says so. Returns false if
+-- it didn't load in time, or if something of it is missing.
+function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> boolean): boolean
+	local pictures = newGui("CrateFilm", 9)
+	local isOpen, kit = pcall(KingpinKit.open, place, pictures)
+	if not isOpen or not kit then
+		if not isOpen then
+			warn(`The crate's film can't be opened: {kit}`)
+		end
+		pictures:Destroy()
+		return false
+	end
+	-- CrateScene finds an opening by this name.
+	local gui = newGui("CrateScene", 10)
 	local black = Instance.new("Frame")
 	black.Size = UDim2.fromScale(1, 1)
 	black.BackgroundColor3 = Color3.new()
 	black.BorderSizePixel = 0
 	black.ZIndex = 0
 	black.Parent = gui
-	local video = Instance.new("VideoFrame")
-	video.AnchorPoint = Vector2.new(0.5, 0.5)
-	video.Position = UDim2.fromScale(0.5, 0.5)
-	video.Size = UDim2.fromScale(1, 1)
-	video.BackgroundTransparency = 1
-	video.Volume = 0
-	video.Video = `rbxassetid://{film.video}`
-	local shape = Instance.new("UIAspectRatioConstraint")
-	shape.AspectRatio = SHAPE
-	shape.Parent = video
-	video.Parent = black
 	-- The top right corner, because the film has the part's name at the top left and the grade along the bottom.
 	local cover = SkipCover.add(gui, Vector2.new(1, 0))
 	local sound = Instance.new("Sound")
@@ -50,40 +59,78 @@ function CrateFilm.play(film: CrateFilms.Film, isOver: () -> boolean): boolean
 	sound.SoundId = if film.sound ~= 0 then `rbxassetid://{film.sound}` else ""
 	sound.Volume = film.volume
 	sound.Parent = SoundService
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local screens = Players.LocalPlayer:WaitForChild("PlayerGui")
+	pictures.Parent = screens
+	gui.Parent = screens
 	cover.listen()
+	local shown: { Enum.CoreGuiType } = {}
+	for _, window in WINDOWS do
+		if StarterGui:GetCoreGuiEnabled(window) then
+			table.insert(shown, window)
+			StarterGui:SetCoreGuiEnabled(window, false)
+		end
+	end
 
 	local function isDone(): boolean
 		return cover.isSkipped() or isOver()
 	end
+	local isLoaded = false
+	-- What still loads after a skip goes on: it is there the next time.
+	task.spawn(KingpinKit.load, kit, function()
+		isLoaded = true
+	end)
 	local asked = os.clock()
-	while not video.IsLoaded and not isDone() and os.clock() - asked < CrateFilms.LONGEST_WAIT do
-		RunService.PreRender:Wait()
-	end
-	local isLoaded = video.IsLoaded
-	if isLoaded then
-		local ended = false
-		video.Ended:Connect(function()
-			ended = true
-		end)
-		GameSounds.hush(true)
-		video:Play()
-		sound:Play()
-		-- A video that gets stuck doesn't hold the player.
-		local latest = os.clock() + film.length + CrateFilms.LONGEST_WAIT
-		while not ended and not isDone() and os.clock() < latest do
-			if math.abs(sound.TimePosition - video.TimePosition) > APART then
-				sound.TimePosition = video.TimePosition
+	local played = false
+	local scene: KingpinFilm.Film? = nil
+	-- Whatever goes wrong in here, the player gets the camera and the light back.
+	local worked, problem = pcall(function()
+		local made = KingpinFilm.new(kit)
+		scene = made
+		-- Behind the black, until the first pictures are really on the screen.
+		while not played and not isDone() and os.clock() - asked < CrateFilms.LONGEST_WAIT do
+			if isLoaded then
+				made.draw(0)
+				played = made.isReady()
+			else
+				made.warm()
 			end
 			RunService.PreRender:Wait()
 		end
-		GameSounds.hush(false)
+		if played and not isDone() then
+			GameSounds.hush(true)
+			sound:Play()
+			local started = os.clock()
+			while not isDone() do
+				local now = os.clock() - started
+				if now >= film.length then
+					break
+				end
+				made.draw(now)
+				black.BackgroundTransparency = math.clamp(math.min(now, film.length - now) / FADE, 0, 1)
+				if math.abs(sound.TimePosition - now) > APART then
+					sound.TimePosition = now
+				end
+				RunService.PreRender:Wait()
+			end
+		end
+	end)
+	if not worked then
+		warn(`The crate's film broke off: {problem}`)
+		played = false
 	end
+	if scene then
+		scene.clear()
+	end
+	GameSounds.hush(false)
 	local wasDone = isDone()
+	for _, window in shown do
+		StarterGui:SetCoreGuiEnabled(window, true)
+	end
 	cover.close()
 	gui:Destroy()
+	pictures:Destroy()
 	sound:Destroy()
-	return isLoaded or wasDone
+	return played or wasDone
 end
 
 return CrateFilm

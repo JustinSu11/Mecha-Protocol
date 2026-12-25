@@ -427,12 +427,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them. Then 15 deliveries of new sounds came without one reference that their maker had looked for, and Justin could hear it: "I can tell its not doing that".
 - **Sure:** yes
-- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-24
-- **Check:** by eye: Justin listens to ours beside a real game on one page
-- **Repeats:** 1
+- **Do:** Before making a sound, search for at least three references yourself, measure at least one, and write them into [REFERENCES.md](../sounds/game/REFERENCES.md). Links that somebody else gave you are where the search starts. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/soundReferences.luau`
+- **Repeats:** 2
 
 ### L67. A weapon sounds like its type
 
@@ -683,14 +683,14 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
 - **Repeats:** 0
 
-### L77. In a film nothing jumps, not the sound and not the color
+### L77. In a film nothing jumps, not the picture, not the sound and not the color
 
-- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next.
-- **Sure:** my reading
-- **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
+- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next. An hour later he saw that the picture still had cuts: we had smoothed the sound and the color, and left the camera jumping from shot to shot. The whole film has to be one smooth animation.
+- **Sure:** yes
+- **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
 - **From:** Justin, 2026-12-25
-- **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
-- **Repeats:** 0
+- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
+- **Repeats:** 1
 
 ### L78. A reward has to look like a prize, not like a shape
 
@@ -701,7 +701,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
 - **Repeats:** 0
 
-### L80. Details get judged by someone who didn't make them
+### L80. "However Robocraft does it" is the whole answer
+
+- **Meant:** Justin read that a sound was for boost that runs out, and wrote that our thrusters shouldn't run out if Robocraft's never did. On a card with three ways to do that he picked none and typed "However robocraft does it", the same words as a day before about health for kills. Our sprint with a meter was an idea of our own that Robocraft doesn't have.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft did it, all of it: also which key it had and who could do it. Build that, link the sources, and take out what we added on top. A card is only for a choice that Robocraft doesn't answer, or where its answer can't work with ours.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/mechDrive.luau`
+- **Repeats:** 0
+
+### L81. Details get judged by someone who didn't make them
 
 - **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
 - **Sure:** my reading
