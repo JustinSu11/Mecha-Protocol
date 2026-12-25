@@ -21,6 +21,9 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
    - `tmp/everything-round/check-ids.luau`: a LOOK line about a part is a finding.
    On a WRONG line: write me the lines at once and go on with the next one.
    **Write down the seconds of each. The same steps run in the shared place later, so say what was awkward.**
+   - `tmp/everything-round/old-copies.luau`, first as it is (it only looks), then with `DELETE = true`. If this file has none of the nine folders, the lines say
+     `is there 0 times`. Then A to C still show that the game runs without them, and the look at what is inside them happens in the shared place later, before the backup.
+     `OldPartModels` stays.
 4. Take the attributes of these steps away, save the file, close the window.
    **Known, no find:** 209 more rebuilt guns, legs and other parts and the looks of the 8 bot pilots are in the code already, but their models come with a second swap that
    gets its own test. Until then these parts show their older model, and their lines in the blueprint look don't fit it.
