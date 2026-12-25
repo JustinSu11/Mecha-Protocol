@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
+local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local PartCount = require(Shared:WaitForChild("PartCount"))
@@ -295,7 +296,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			)
 			TweenService:Create(pad.frame, rise, { Position = UDim2.fromOffset(spot.x, spot.y) }):Play()
 			task.delay((at - 1) * RISE_AFTER, function()
-				GameSounds.play("Reveal")
+				GameSounds.play("Reveal", nil, nil, GameSound.REVEAL_STEPS[at])
 			end)
 		end
 	end

@@ -14,7 +14,7 @@ local MechSize = require(Shared:WaitForChild("MechSize"))
 
 local GameSounds = {}
 
--- Each sound varies this much in pitch, so that repeats don't sound like a machine.
+-- Each sound varies this much in pitch, so that repeats don't sound like a machine. Those with notes don't.
 local VARY = 0.04
 -- A loop that nobody asked for in this many seconds fades out, so none goes on after its mech is gone.
 local KEPT = 0.25
@@ -173,9 +173,10 @@ local function heardFrom(at: Vector3?): Vector3?
 	return from:Lerp(at, math.max(1 - MechSize.pulledBack(camera) / math.max(away, 1), looks))
 end
 
--- Plays a sound once, at a place in the world if it has one. `share` is how loud it is next to its usual volume. Returns
--- whether the sound has a file, also when it is too far away to hear.
-function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
+-- Plays a sound once, at a place in the world if it has one. `share` is how loud it is next to its usual volume, and
+-- `steps` how many half steps higher than its file. Returns whether the sound has a file, also when it is too far away to
+-- hear.
+function GameSounds.play(name: string, at: Vector3?, share: number?, steps: number?): boolean
 	if not GameSounds.has(name) then
 		return false
 	end
@@ -203,7 +204,7 @@ function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
 	local sound = voice.sound
 	sound:Stop()
 	sound.Volume = voice.volume * (share or 1)
-	sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
+	sound.PlaybackSpeed = GameSound.pitch(steps or 0) * (if entry.tuned then 1 else 1 + random:NextNumber(-VARY, VARY))
 	sound:Play()
 	if entry.warns and since >= ROW then
 		quietUntil = math.max(quietUntil, now + sound.TimeLength)

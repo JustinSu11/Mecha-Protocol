@@ -28,6 +28,8 @@ type Reach = {
 	fade: number?,
 	-- A warning to this player. Everything else is quieter while it plays.
 	warns: boolean?,
+	-- It has notes that ring together with those of other sounds, all in one key. So its pitch never varies by chance.
+	tuned: boolean?,
 }
 export type Sound = Reach & {
 	-- They take turns, so that a fast gun doesn't repeat one recording.
@@ -104,8 +106,8 @@ local REACH: { [string]: Reach } = {
 	FightStart = { most = 1 },
 	Kill = { most = 1 },
 	Wrecked = { most = 1 },
-	Win = { most = 1 },
-	Lose = { most = 1 },
+	Win = { most = 1, tuned = true },
+	Lose = { most = 1, tuned = true },
 	Arena = { most = 1, loops = true, fade = 1.5 },
 	Creak = { farthest = 1500, most = 1 },
 	-- The hangar and the builder
@@ -119,14 +121,14 @@ local REACH: { [string]: Reach } = {
 	-- Crates and rewards
 	CrateLand = { most = 1 },
 	CrateRattle = { most = 1 },
-	CrateOpen1 = { most = 1 },
-	CrateOpen2 = { most = 1 },
-	CrateOpen3 = { most = 1 },
-	CrateOpen4 = { most = 1 },
-	Reveal = { most = 3 },
-	Fuse = { most = 1 },
-	Reward = { most = 1, gap = 0.5 },
-	LevelUp = { most = 1 },
+	CrateOpen1 = { most = 1, tuned = true },
+	CrateOpen2 = { most = 1, tuned = true },
+	CrateOpen3 = { most = 1, tuned = true },
+	CrateOpen4 = { most = 1, tuned = true },
+	Reveal = { most = 3, tuned = true },
+	Fuse = { most = 1, tuned = true },
+	Reward = { most = 1, gap = 0.5, tuned = true },
+	LevelUp = { most = 1, tuned = true },
 	-- News for the whole server
 	Alert = { most = 1, gap = 0.5 },
 }
@@ -177,7 +179,16 @@ for name, reach in REACH do
 		loops = reach.loops,
 		fade = reach.fade,
 		warns = reach.warns,
+		tuned = reach.tuned,
 	}
+end
+
+-- How many half steps above its file each part of a crate sounds, in the order they show up. The file is a D, so three
+-- parts make a chord of D minor.
+GameSound.REVEAL_STEPS = { 0, 3, 7 }
+-- How fast a file has to play to sound that many half steps higher.
+function GameSound.pitch(steps: number): number
+	return 2 ^ (steps / 12)
 end
 
 -- The least time between two hits on one mech, in seconds, so that four machine guns don't become one long rattle.
