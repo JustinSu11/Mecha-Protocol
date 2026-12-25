@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L77. The mechs are the giants, everywhere
+### L79. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -690,6 +690,7 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
+- **Repeats:** 0
 
 ### L78. A reward has to look like a prize, not like a shape
 
