@@ -34,6 +34,20 @@ RunService.RenderStepped:Connect(function(seconds: number)
 	end
 	things = now
 end)
+-- Roblox stops a device while the world around the player isn't loaded, and shows a box that says so. PAUSED lines name when.
+local localPlayer = Players.LocalPlayer
+local pausedAt = 0
+localPlayer:GetPropertyChangedSignal("GameplayPaused"):Connect(function()
+	if localPlayer.GameplayPaused then
+		pausedAt = os.clock()
+	end
+	local humanoid = localPlayer.Character and localPlayer.Character:FindFirstChildOfClass("Humanoid")
+	print(
+		"PAUSED",
+		if localPlayer.GameplayPaused then "starts" else `ends after {math.round((os.clock() - pausedAt) * 1000)} ms`,
+		`{state:GetAttribute("Phase")}, {where()}, {if humanoid and humanoid.Health > 0 then "awake" else "dead"}`
+	)
+end)
 -- What takes the time: the whole frame, drawing it on the processor and on the graphics card, scripts, and physics.
 local COSTS = { "FrameTime", "RenderCPUFrameTime", "RenderGPUFrameTime", "HeartbeatTime", "PhysicsStepTime" }
 local sums: { [string]: number }, added = {}, 0

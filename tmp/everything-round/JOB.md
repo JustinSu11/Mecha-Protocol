@@ -183,6 +183,20 @@ Always look at both screens: what does the other one see?
 28. **Alone against bots, one client, normal Play.** Get destroyed: WRECKED BY stands alone for 4 seconds, without FIGHT button and level row, then the results come and count down
     from 10. Once on the PC, once on an upright Galaxy or iPhone: there the damage count and the energy stand at the left of the crosshair, clear of BLINK.
 
+## F. Second look at what E found (15 minutes, one client, normal Play)
+
+Build the code again first (step 5), it needs 3a673596 or newer in it. `StreamingIntegrityMode`, `StreamingMinRadius` and `StreamingTargetRadius` of Workspace: write down
+what the file has, change nothing. A new line `PAUSED` says when Roblox stops the device and for how long.
+
+29. **Destroyed while the match goes on.** On the PC, `workspace.FightSeconds = 240`, all 15 bots. Let them destroy you while others still fight, two times. WRECKED BY stands
+    alone for 4 seconds: no FIGHT button, no level row, no gray box "Gameplay Paused" at any moment. Pictures 1 and 3 seconds after the death. Then the card MECH DESTROYED,
+    and you stand in your dock with the floor under you. How many seconds from the death until you are awake? Count `workspace:GetChildren()` for `WreckSpot` 25 seconds later: 0.
+30. **Survive to the end.** `workspace.FightSeconds = 40`, stay alive until the time is up. The results come up without the gray box, and closing them shows the hangar, not a hole.
+    Keep the PAUSED lines around it.
+31. **Watch and come back.** After one of the deaths in 29: WATCH for 20 seconds, then BACK TO HANGAR. Keep the PAUSED lines, and say whether the gray box shows.
+32. **iPad upright** (device before Play): in the results press FIGHT AGAIN. EVERYONE'S SCORES and BACK TO HANGAR stay in a row, QUEUED with CANCEL below them, nothing cut off.
+    A picture before and after.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
