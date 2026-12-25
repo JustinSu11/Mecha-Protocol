@@ -1,0 +1,31 @@
+Third round, softer shield, shield-test-3.rbxl, 2026-12-25, about 16:43 to 16:48 UTC.
+
+COMB ready
+COMBSPEED ready
+SHIELDS ready
+COMB stage ready
+COMB mesh ShieldBall: made from its id, 2, 2, 2
+COMB mesh ShieldTile: made from its id, 1.7320507764816284, 2, 0.10000000149011612
+COMB READY Calm 1: real age 1.001, CombLeft 0 tiles, bubble 116 studs, CombRight 0 tiles, bubble 103 studs
+COMB READY Hit 0.12: real age 0.142, CombLeft 62 tiles, bubble 116 studs, CombRight 62 tiles, bubble 103 studs
+COMB READY Hit 0.3: real age 0.301, CombLeft 170 tiles, bubble 116 studs, CombRight 170 tiles, bubble 103 studs
+COMB READY Hit 0.5: real age 0.500, CombLeft 207 tiles, bubble 116 studs, CombRight 207 tiles, bubble 103 studs
+COMB READY Break 0.1: real age 0.101, CombLeft 381 tiles, bubble 116 studs, CombRight 381 tiles, bubble 103 studs
+COMB READY Break 0.19: real age 0.201, CombLeft 600 tiles, bubble 116 studs, CombRight 600 tiles, bubble 103 studs
+COMB READY Break 0.25: real age 0.251, CombLeft 600 tiles, bubble 116 studs, CombRight 600 tiles, bubble 103 studs
+COMB READY Break 0.45: real age 0.451, CombLeft 594 tiles, bubble 116 studs, CombRight 594 tiles, bubble 103 studs
+COMB READY Big Hit 0.3: real age 0.301, CombBig 128 tiles, bubble 427 studs
+COMB READY Big Break 0.25: real age 0.253, CombBig 480 tiles, bubble 427 studs
+CombClear 0.3: COMB READY Calm 1: real age 1.000, CombLeft 0 tiles, CombRight 0 tiles
+CombClear 0.3: COMB READY Hit 0.3: real age 0.300, CombLeft 170 tiles, CombRight 170 tiles
+CombClear 0.7: COMB READY Calm 1: real age 1.000, CombLeft 0 tiles, CombRight 0 tiles
+CombClear 0.7: COMB READY Hit 0.3: real age 0.316, CombLeft 177 tiles, CombRight 177 tiles
+COMB READY Bot8: follows it until CombShow changes
+SHIELDS lines of the server, 18 until 16:47: 11 to 12 armed mechs, 2 to 8 shields broke and 8 to 66 times one got weaker in 10 seconds
+
+No error or warning named a shield or effect script. Others, read before the last two bot stills:
+Error   ReplicatedStorage.Shots: "did you forget to implement OnClientEvent?" (1 and 2 events dropped), at the start
+Warning Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+Warning data stores of the archive and the clans can't be reached, because the place is a local copy
+
+Left out, as allowed: Big Calm 1, Hit 0.04, Break 0.8. Three bot stills instead of four.

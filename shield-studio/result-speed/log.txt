@@ -1,0 +1,67 @@
+Speed test of the softer shield, 2026-12-25, 16:32 to 16:42 UTC, speed-shields.rbxl, viewport 1920x1080.
+During all views: a Roblox player ran, no mouse or keyboard input, my Studio window was not in front. The picture rate seems capped at 60.
+
+== View low, highest graphics level (21)
+COMBWALL 40 extra shields, round 1, none: 16.67 ms a picture (60.0 FPS), slowest 1% 23.4 ms, at most 200 tiles, 0 hits, 13 breaks, 0.013 ms a picture to start them, RenderCPUFrameTime 0.00672, RenderGPUFrameTime 0.00423, FrameTime 0.01667, SceneDrawcallCount 833.48815
+COMBWALL 40 extra shields, round 1, old: 16.66 ms a picture (60.0 FPS), slowest 1% 24.6 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00682, RenderGPUFrameTime 0.00443, FrameTime 0.01667, SceneDrawcallCount 1048.76995
+COMBWALL 40 extra shields, round 1, new: 16.67 ms a picture (60.0 FPS), slowest 1% 23.8 ms, at most 198 tiles, 0 hits, 11 breaks, 0.005 ms a picture to start them, RenderCPUFrameTime 0.00620, RenderGPUFrameTime 0.00481, FrameTime 0.01666, SceneDrawcallCount 943.62736
+COMBWALL 40 extra shields, round 1, hits: 16.86 ms a picture (59.3 FPS), slowest 1% 24.7 ms, at most 600 tiles, 568 hits, 13 breaks, 0.112 ms a picture to start them, RenderCPUFrameTime 0.00928, RenderGPUFrameTime 0.00424, FrameTime 0.01687, SceneDrawcallCount 969.52257
+COMBWALL 40 extra shields, round 1, breaks: 16.71 ms a picture (59.9 FPS), slowest 1% 24.4 ms, at most 600 tiles, 513 hits, 21 breaks, 0.124 ms a picture to start them, RenderCPUFrameTime 0.00814, RenderGPUFrameTime 0.00422, FrameTime 0.01671, SceneDrawcallCount 961.76540
+COMBWALL 40 extra shields, round 2, breaks: 16.71 ms a picture (59.9 FPS), slowest 1% 22.7 ms, at most 600 tiles, 505 hits, 26 breaks, 0.131 ms a picture to start them, RenderCPUFrameTime 0.00758, RenderGPUFrameTime 0.00415, FrameTime 0.01671, SceneDrawcallCount 952.22143
+COMBWALL 40 extra shields, round 2, hits: 16.67 ms a picture (60.0 FPS), slowest 1% 23.6 ms, at most 600 tiles, 562 hits, 12 breaks, 0.108 ms a picture to start them, RenderCPUFrameTime 0.00820, RenderGPUFrameTime 0.00426, FrameTime 0.01666, SceneDrawcallCount 954.40758
+COMBWALL 40 extra shields, round 2, new: 16.67 ms a picture (60.0 FPS), slowest 1% 20.4 ms, at most 200 tiles, 0 hits, 9 breaks, 0.002 ms a picture to start them, RenderCPUFrameTime 0.00598, RenderGPUFrameTime 0.00498, FrameTime 0.01666, SceneDrawcallCount 887.34824
+COMBWALL 40 extra shields, round 2, old: 16.67 ms a picture (60.0 FPS), slowest 1% 24.1 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00648, RenderGPUFrameTime 0.00463, FrameTime 0.01667, SceneDrawcallCount 990.72406
+COMBWALL 40 extra shields, round 2, none: 16.71 ms a picture (59.9 FPS), slowest 1% 25.3 ms, at most 30 tiles, 0 hits, 8 breaks, 0.003 ms a picture to start them, RenderCPUFrameTime 0.00587, RenderGPUFrameTime 0.00516, FrameTime 0.01670, SceneDrawcallCount 839.19294
+COMBWALL done
+
+== View giant, highest graphics level (21)
+COMBWALL 40 extra shields, round 1, none: 16.66 ms a picture (60.0 FPS), slowest 1% 27.0 ms, at most 0 tiles, 0 hits, 8 breaks, 0.003 ms a picture to start them, RenderCPUFrameTime 0.00589, RenderGPUFrameTime 0.00533, FrameTime 0.01667, SceneDrawcallCount 940.07529
+COMBWALL 40 extra shields, round 1, old: 16.71 ms a picture (59.9 FPS), slowest 1% 26.6 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00633, RenderGPUFrameTime 0.00554, FrameTime 0.01671, SceneDrawcallCount 1098.96454
+COMBWALL 40 extra shields, round 1, new: 16.71 ms a picture (59.9 FPS), slowest 1% 23.6 ms, at most 0 tiles, 0 hits, 9 breaks, 0.003 ms a picture to start them, RenderCPUFrameTime 0.00590, RenderGPUFrameTime 0.00588, FrameTime 0.01670, SceneDrawcallCount 992.63333
+COMBWALL 40 extra shields, round 1, hits: 16.69 ms a picture (59.9 FPS), slowest 1% 23.6 ms, at most 600 tiles, 566 hits, 15 breaks, 0.106 ms a picture to start them, RenderCPUFrameTime 0.00879, RenderGPUFrameTime 0.00470, FrameTime 0.01667, SceneDrawcallCount 1076.61557
+COMBWALL 40 extra shields, round 1, breaks: 16.74 ms a picture (59.7 FPS), slowest 1% 27.1 ms, at most 600 tiles, 506 hits, 25 breaks, 0.119 ms a picture to start them, RenderCPUFrameTime 0.00819, RenderGPUFrameTime 0.00471, FrameTime 0.01675, SceneDrawcallCount 1093.80615
+COMBWALL 40 extra shields, round 2, breaks: 16.66 ms a picture (60.0 FPS), slowest 1% 25.2 ms, at most 600 tiles, 506 hits, 21 breaks, 0.119 ms a picture to start them, RenderCPUFrameTime 0.00788, RenderGPUFrameTime 0.00464, FrameTime 0.01666, SceneDrawcallCount 1100.63679
+COMBWALL 40 extra shields, round 2, hits: 16.66 ms a picture (60.0 FPS), slowest 1% 25.4 ms, at most 600 tiles, 568 hits, 9 breaks, 0.096 ms a picture to start them, RenderCPUFrameTime 0.00858, RenderGPUFrameTime 0.00470, FrameTime 0.01668, SceneDrawcallCount 1076.96244
+COMBWALL 40 extra shields, round 2, new: 16.67 ms a picture (60.0 FPS), slowest 1% 24.9 ms, at most 0 tiles, 0 hits, 10 breaks, 0.003 ms a picture to start them, RenderCPUFrameTime 0.00596, RenderGPUFrameTime 0.00583, FrameTime 0.01667, SceneDrawcallCount 1012.46209
+COMBWALL 40 extra shields, round 2, old: 16.67 ms a picture (60.0 FPS), slowest 1% 28.7 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00625, RenderGPUFrameTime 0.00564, FrameTime 0.01670, SceneDrawcallCount 1113.23810
+COMBWALL 40 extra shields, round 2, none: 16.67 ms a picture (60.0 FPS), slowest 1% 28.2 ms, at most 0 tiles, 0 hits, 11 breaks, 0.004 ms a picture to start them, RenderCPUFrameTime 0.00622, RenderGPUFrameTime 0.00507, FrameTime 0.01667, SceneDrawcallCount 977.31294
+COMBWALL done
+
+== View low, graphics level 3
+COMBWALL 40 extra shields, round 1, none: 16.66 ms a picture (60.0 FPS), slowest 1% 27.5 ms, at most 48 tiles, 0 hits, 9 breaks, 0.003 ms a picture to start them, RenderCPUFrameTime 0.00454, RenderGPUFrameTime 0.00117, FrameTime 0.01666, SceneDrawcallCount 58.84235
+COMBWALL 40 extra shields, round 1, old: 16.67 ms a picture (60.0 FPS), slowest 1% 28.7 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00470, RenderGPUFrameTime 0.00242, FrameTime 0.01667, SceneDrawcallCount 213.98810
+COMBWALL 40 extra shields, round 1, new: 16.66 ms a picture (60.0 FPS), slowest 1% 29.3 ms, at most 0 tiles, 0 hits, 13 breaks, 0.005 ms a picture to start them, RenderCPUFrameTime 0.00466, RenderGPUFrameTime 0.00111, FrameTime 0.01666, SceneDrawcallCount 45.12559
+COMBWALL 40 extra shields, round 1, hits: 16.74 ms a picture (59.7 FPS), slowest 1% 29.4 ms, at most 600 tiles, 561 hits, 15 breaks, 0.100 ms a picture to start them, RenderCPUFrameTime 0.00722, RenderGPUFrameTime 0.00092, FrameTime 0.01667, SceneDrawcallCount 41.64916
+COMBWALL 40 extra shields, round 1, breaks: 16.74 ms a picture (59.7 FPS), slowest 1% 30.9 ms, at most 600 tiles, 520 hits, 24 breaks, 0.121 ms a picture to start them, RenderCPUFrameTime 0.00628, RenderGPUFrameTime 0.00108, FrameTime 0.01675, SceneDrawcallCount 41.28504
+COMBWALL 40 extra shields, round 2, breaks: 16.79 ms a picture (59.6 FPS), slowest 1% 32.4 ms, at most 600 tiles, 498 hits, 24 breaks, 0.131 ms a picture to start them, RenderCPUFrameTime 0.00650, RenderGPUFrameTime 0.00089, FrameTime 0.01678, SceneDrawcallCount 41.07177
+COMBWALL 40 extra shields, round 2, hits: 16.67 ms a picture (60.0 FPS), slowest 1% 29.5 ms, at most 600 tiles, 562 hits, 14 breaks, 0.099 ms a picture to start them, RenderCPUFrameTime 0.00739, RenderGPUFrameTime 0.00042, FrameTime 0.01667, SceneDrawcallCount 41.00000
+COMBWALL 40 extra shields, round 2, new: 16.79 ms a picture (59.6 FPS), slowest 1% 32.4 ms, at most 0 tiles, 0 hits, 10 breaks, 0.004 ms a picture to start them, RenderCPUFrameTime 0.00441, RenderGPUFrameTime 0.00102, FrameTime 0.01679, SceneDrawcallCount 41.00000
+COMBWALL 40 extra shields, round 2, old: 16.83 ms a picture (59.4 FPS), slowest 1% 33.5 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00463, RenderGPUFrameTime 0.00229, FrameTime 0.01684, SceneDrawcallCount 206.72038
+COMBWALL 40 extra shields, round 2, none: 16.78 ms a picture (59.6 FPS), slowest 1% 31.3 ms, at most 480 tiles, 0 hits, 7 breaks, 0.007 ms a picture to start them, RenderCPUFrameTime 0.00531, RenderGPUFrameTime 0.00141, FrameTime 0.01678, SceneDrawcallCount 53.80569
+COMBWALL done
+
+== View low, graphics level 1
+COMBWALL 40 extra shields, round 1, none: 16.82 ms a picture (59.4 FPS), slowest 1% 32.7 ms, at most 100 tiles, 0 hits, 13 breaks, 0.007 ms a picture to start them, RenderCPUFrameTime 0.00478, RenderGPUFrameTime 0.00071, FrameTime 0.01682, SceneDrawcallCount 17.00000
+COMBWALL 40 extra shields, round 1, old: 17.11 ms a picture (58.4 FPS), slowest 1% 42.7 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00610, RenderGPUFrameTime 0.00079, FrameTime 0.01711, SceneDrawcallCount 180.44634
+COMBWALL 40 extra shields, round 1, new: 16.87 ms a picture (59.3 FPS), slowest 1% 32.8 ms, at most 0 tiles, 0 hits, 8 breaks, 0.004 ms a picture to start them, RenderCPUFrameTime 0.00447, RenderGPUFrameTime 0.00029, FrameTime 0.01684, SceneDrawcallCount 21.00000
+COMBWALL 40 extra shields, round 1, hits: 16.74 ms a picture (59.7 FPS), slowest 1% 32.4 ms, at most 600 tiles, 569 hits, 13 breaks, 0.103 ms a picture to start them, RenderCPUFrameTime 0.00801, RenderGPUFrameTime 0.00027, FrameTime 0.01678, SceneDrawcallCount 21.00000
+COMBWALL 40 extra shields, round 1, breaks: 16.82 ms a picture (59.4 FPS), slowest 1% 30.9 ms, at most 600 tiles, 497 hits, 24 breaks, 0.120 ms a picture to start them, RenderCPUFrameTime 0.00619, RenderGPUFrameTime 0.00030, FrameTime 0.01683, SceneDrawcallCount 17.00000
+COMBWALL 40 extra shields, round 2, breaks: 16.67 ms a picture (60.0 FPS), slowest 1% 27.5 ms, at most 600 tiles, 502 hits, 23 breaks, 0.120 ms a picture to start them, RenderCPUFrameTime 0.00602, RenderGPUFrameTime 0.00028, FrameTime 0.01667, SceneDrawcallCount 17.00000
+COMBWALL 40 extra shields, round 2, hits: 16.69 ms a picture (59.9 FPS), slowest 1% 30.1 ms, at most 600 tiles, 568 hits, 12 breaks, 0.100 ms a picture to start them, RenderCPUFrameTime 0.00767, RenderGPUFrameTime 0.00027, FrameTime 0.01667, SceneDrawcallCount 17.00000
+COMBWALL 40 extra shields, round 2, new: 16.71 ms a picture (59.9 FPS), slowest 1% 31.1 ms, at most 0 tiles, 0 hits, 8 breaks, 0.002 ms a picture to start them, RenderCPUFrameTime 0.00439, RenderGPUFrameTime 0.00056, FrameTime 0.01671, SceneDrawcallCount 17.00000
+COMBWALL 40 extra shields, round 2, old: 16.74 ms a picture (59.7 FPS), slowest 1% 27.5 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00464, RenderGPUFrameTime 0.00080, FrameTime 0.01674, SceneDrawcallCount 177.00000
+COMBWALL 40 extra shields, round 2, none: 16.67 ms a picture (60.0 FPS), slowest 1% 27.5 ms, at most 100 tiles, 0 hits, 7 breaks, 0.005 ms a picture to start them, RenderCPUFrameTime 0.00419, RenderGPUFrameTime 0.00028, FrameTime 0.01667, SceneDrawcallCount 17.00000
+COMBWALL done
+
+== Real fight, over Bot1's shoulder, highest graphics level (21)
+COMBSPEED round 1, honeycombs off: 25.47 ms a picture (39.3 FPS), slowest 1% 82.0 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.01008, RenderGPUFrameTime 0.00397, FrameTime 0.02554, SceneDrawcallCount 413.37722
+COMBSPEED round 1, honeycombs on: 17.95 ms a picture (55.7 FPS), slowest 1% 44.2 ms, at most 480 tiles, 0 hits, 10 breaks, 0.010 ms a picture to start them, RenderCPUFrameTime 0.00885, RenderGPUFrameTime 0.00406, FrameTime 0.01796, SceneDrawcallCount 624.10215
+COMBSPEED round 2, honeycombs on: 16.84 ms a picture (59.4 FPS), slowest 1% 32.5 ms, at most 100 tiles, 0 hits, 8 breaks, 0.006 ms a picture to start them, RenderCPUFrameTime 0.00895, RenderGPUFrameTime 0.00451, FrameTime 0.01683, SceneDrawcallCount 845.89799
+COMBSPEED round 2, honeycombs off: 17.45 ms a picture (57.3 FPS), slowest 1% 39.4 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00956, RenderGPUFrameTime 0.00411, FrameTime 0.01744, SceneDrawcallCount 767.25389
+COMBSPEED round 3, honeycombs off: 18.80 ms a picture (53.2 FPS), slowest 1% 54.4 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00941, RenderGPUFrameTime 0.00413, FrameTime 0.01880, SceneDrawcallCount 818.63806
+COMBSPEED round 3, honeycombs on: 16.75 ms a picture (59.7 FPS), slowest 1% 29.7 ms, at most 223 tiles, 0 hits, 17 breaks, 0.011 ms a picture to start them, RenderCPUFrameTime 0.00771, RenderGPUFrameTime 0.00361, FrameTime 0.01675, SceneDrawcallCount 705.68325
+COMBSPEED done
+
+COMB mesh ShieldBall: made from its id, 2, 2, 2
+COMB mesh ShieldTile: made from its id, 1.7320507764816284, 2, 0.10000000149011612
+No errors or warnings in the output of the client or the server.
