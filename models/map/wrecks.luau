@@ -49,6 +49,8 @@ local LIT, UNLIT = 420, 260
 local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
+-- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
+local SMALL_BOULDER = 0.25
 
 -- A mesh without paint can have a material and a color, or one color for each tint that its place can ask for.
 export type Mesh = {
@@ -480,6 +482,9 @@ return function(
 			end
 			local at = CFrame.new(table.unpack(place.at)) + middle
 			local group = items[place.piece].group
+			if group == "rock" and place.scale and place.scale[1] < SMALL_BOULDER then
+				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
+			end
 			if group == "rock" or group == "tree" or group == "plant" then
 				at = seated(at, model, group ~= "rock")
 			elseif group == "rubble" then
