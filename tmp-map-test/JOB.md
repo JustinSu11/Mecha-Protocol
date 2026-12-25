@@ -11,7 +11,7 @@ line in your copy, say what you changed, and go on.
 **Files.** A fresh folder. `git fetch origin tmp/map-test tmp/everything`, `git archive` both. Build the code:
 `rojo build -o <code.rbxl>`. If `tmp-map-test/ids.json` is missing or holds only `{}`, stop and say so. For each map, in
 `tmp-map-test/common/`: `lune run next.luau <new-arena-test-11.rbxl> <code.rbxl> <map> <map-<map>-1.rbxl>`. The first file is the first
-arena's test copy, saved after its step `done`. `everything-arena.rbxl` from `D:\projects\mp-alpha-copies-20261224` is fine, too. The new map
+arena's test copy, saved after its step `done`: `D:\projects\mp-alpha-copies-20261224\new-arena-test-11.rbxl`. Only read it, never change it. The new map
 takes the place of the first arena, 16,200 studs beside the hangar. The hangar stays as it is. The maps are `fairground`, `crevasse`, `caldera`, `slag_works`, `watch_hill`,
 `dry_dock` and `glacier`.
 
