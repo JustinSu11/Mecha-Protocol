@@ -760,6 +760,14 @@ do
 	destroy(winner, starter, shooter, "Shot")
 	finishMoment()
 	assert(not winner.Parent and MechHealth.condition(winner) == 0, "A destroyed mech was repaired")
+
+	-- When the match takes its winner away in that moment, Roblox says so only a little later, and nothing is repaired either.
+	local taken = spawnMech()
+	hurtBadly(taken)
+	destroy(spawnStarter(), starter, taken, "Shot")
+	taken.PrimaryPart = nil
+	finishMoment()
+	assert(taken:GetAttribute("KillHealed") == nil, "A mech that was taken away was repaired")
 end
 
 print(

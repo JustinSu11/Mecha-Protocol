@@ -247,8 +247,8 @@ for _, hit in hits do
 	assert(hit.carries == 4 and hit.light, "A cut goes into four more parts and never topples a mech")
 end
 assert(sparks == #hits and shredded == 0, "Every cut throws sparks")
--- It reaches 3 studs further than its edge, and stops as soon as it is farther away.
-for _, case in { { gap = 2.5, cuts = true }, { gap = 3.5, cuts = false } } do
+-- It reaches 7.5 studs further than its edge, and stops as soon as it is farther away.
+for _, case in { { gap = 7, cuts = true }, { gap = 8, cuts = false } } do
 	local spot = TOUCHING - Vector3.new(0, 0, case.gap)
 	target.blocks[1].Position, target.blocks[1].CFrame = spot, CFrame.new(spot)
 	pass(0.5)
