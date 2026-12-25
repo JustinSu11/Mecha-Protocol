@@ -461,6 +461,10 @@ local function world(count: number, needed: number?)
 	function made.mech(player: number): any
 		return mechs[players[player]]
 	end
+	-- Their character was reset: the mech went with it, see Docks.
+	function made.reset(player: number)
+		mechs[players[player]] = nil
+	end
 	function made.launch()
 		modules.Match.command("start")
 		for _ = 1, 13 do
@@ -865,6 +869,23 @@ w.tick()
 assert(w.docked[w.players[1]] and not mech.PrimaryPart.Anchored)
 assert(w.yard:GetAttribute("LiftState") == "Ready", "The loading screen stays after a launch that broke")
 assert(w.cleared == #w.walls, "Walls stay in the arena after a launch that broke")
+-- A rider resets on the lift ride, takes the queue out and presses FIGHT again. That press is for the next match, so the
+-- end of the ride must not take it back. DESIGN.md: one press on FIGHT queues, and nobody is queued again without a press.
+w = world(2)
+w.squadOf[2], w.squadOf[1] = 1, 1
+w.drive(1, DOCK)
+w.drive(2, DOCK)
+w.queue(1)
+w.tick()
+w.launch()
+w.reset(1)
+w.leave(1)
+assert(w.queue(1), "A pilot who reset on the lift can't queue again")
+while w.frame() do
+end
+assert(w.isQueued(1), "The end of the ride dropped a new press on FIGHT without a word")
+assert(not w.isQueued(2), "A rider is still queued after going up")
+
 print(
 	"ok: FIGHT queues, whoever is queued is seated just before the launch and rides up on a lift, and bots fill the match"
 )
