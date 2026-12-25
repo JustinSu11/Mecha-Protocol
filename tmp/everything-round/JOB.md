@@ -330,6 +330,13 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
     box, and what is missing of it: nothing, the far half, all of it. The arena thread saw its own mech missing in two pictures at level 1 and doesn't know why. Put the level back to automatic
     afterwards.
 
+64. **What Roblox still draws far away at level 1** (a try, nothing of it goes into the game). In the arena-2 copy in Play, camera set to Scriptable, about 200 studs over open ground, looking level
+    over the sand with at least 4,000 studs free ahead. Run `far-boxes.client.luau` on the client. One picture at levels 1, 2 and 4. For each color and distance (400 to 4,000 studs):
+    drawn or not. Red is a plain part, green a BoxHandleAdornment, blue a small SpecialMesh on a part of 2,048 studs, white like green but behind a wall (does it show through?). Also say how
+    green and blue are lit next to red at 400 studs: flat color, shaded, does the haze of the sky cover them.
+    Then, if green is drawn at 1,000 and farther: put 200 of them (`BoxHandleAdornment` of 20 studs, each on its own unseen part) into view at 1,000 studs, and read
+    `game:GetService("Stats").RenderCPUFrameTime` and `SceneDrawcallCount` as the average of 5 seconds, with them and without, at level 1.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
