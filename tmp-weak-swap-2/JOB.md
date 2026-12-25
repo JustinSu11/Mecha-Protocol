@@ -1,21 +1,20 @@
 # Test the other 183 rebuilt guns and legs, 26 repaired parts and 8 bot pilots in a local copy (about 75 minutes)
 
-Everything here happens in ONE local copy of the game, in your own Studio window. Never open, save or publish the shared place (125952188173765), never publish the copy, never touch windows of others. Drive C needs at least 20 GB free, and 17 GB of memory before you open the window (the new arena is in this copy). Report at once, with the exact words, when something is refused or a step fails twice.
+Everything here happens in ONE local copy of the game, in your own Studio window. Never open, save or publish the shared place (125952188173765), never publish the copy, never touch windows of others. Drive C needs at least 20 GB free, and 17 GB of memory before you open the window. Report at once, with the exact words, when something is refused or a step fails twice.
 
 Files: `WeakSwap_1.rbxmx` to `WeakSwap_4.rbxmx`, `swap.luau`, `grid.luau`, `undo.luau`, `done.luau`, `parts.txt`, `old-models.luau`, `pilots.luau`, `pilots-view.luau`, `save-pilots.luau`, `PilotLooks-old.rbxm`, folder `play/`, `check-models.luau`.
 
 ## A. The copy (no Studio yet)
 
-1. The base is `D:\projects\mp-alpha-copies-20261224\everything-arena.rbxl` (read only, it belongs to the alpha session): **815 models** in PartModels, as in the shared place, and the new arena. `lune run old-models.luau <file>` prints what is in it (it only reads). On another number: stop and report.
-2. Copy that file into a new folder of yours, `D:\projects\mp-weak-swap-2\` (keep the original as it is), and work only on the copy.
+1. The base is `D:\projects\mp-weak-swap-2\base.rbxl`, a copy of the shared place that the alpha session writes there: about **891 models** in PartModels, with the first 100 parts already in. `lune run old-models.luau <file>` prints what is in it (it only reads). `RiotEmp` and `StreetEmp` must be in it. Otherwise stop and report.
+2. Copy that file to `weak-swap-test-4.rbxl` in the same folder and work only on the copy.
 3. `lune run old-models.luau <copy> parts.txt old-models-2.rbxm` saves today's models of the 209 parts to a file. That is the way back, keep it. Write down the counts and how many were saved. "without a model" must say none.
-4. Fetch the package of the first swap too: branch `tmp/weak-swap-1`, folder `tmp-weak-swap` (`WeakSwap.rbxmx`, `swap.luau`, `done.luau`). The base doesn't have the first 100 parts yet, so both swaps run in your copy, as later in the shared place. Right before you open your window, put `WeakSwap.rbxmx` and the four `WeakSwap_*.rbxmx` into Studio's local plugin folder. They hold asset IDs only, upload nothing, and only answer their own signal (`BuildWeakModels` and `BuildWeakParts2`). If `WeakSwap.rbxmx` is there already, it belongs to the alpha session: use it, and leave it there.
+4. Right before you open your window, put the four `WeakSwap_*.rbxmx` into Studio's local plugin folder. They hold asset IDs only, upload nothing, and only answer the signal `BuildWeakParts2`.
 
 ## B. The swap, in Edit
 
 5. Open the copy in a new Studio window (`open_place` with `file_path`). Check that it is the local file.
-   Then the first swap: run all of `tmp-weak-swap/swap.luau` (Edit), wait for its `WEAK ok` line (up to 15 minutes), run its `done.luau`. PartModels must have 819 models now. Write the lines down with `first swap` in front.
-6. Run all of our own `swap.luau` with `execute_luau` (Edit). It returns at once. Read the console until `WEAK ok: 369 of 369 models` or `WEAK WRONG` (up to 40 minutes). Write down the lines `WEAK before`, `WEAK moved`, `WEAK after`, and how long it took. On WRONG: report the line and wait.
+6. Run all of `swap.luau` with `execute_luau` (Edit). It returns at once. Read the console until `WEAK ok: 369 of 369 models` or `WEAK WRONG` (up to 40 minutes). Write down the lines `WEAK before`, `WEAK moved`, `WEAK after`, and how long it took. On WRONG: report the line and wait.
 7. Run `done.luau` (it deletes the old models from this copy, the file from step 3 keeps them). Write down `WEAK done`: these are the counts for the real swap. Take the plugins you put in out of the folder now.
 8. Run all of `grid.luau`. It builds every part on a grey cube on each side and prints a line for each. `_G.WeakView(page, "front")` and `(page, "back")` move the camera: pages 1 to 18, 12 parts each. Take both pictures of each page. If `_G.WeakView` is gone in the next call, set the camera yourself: `local m = Vector3.new((page - 1) * 1500 + 225, 12750, 0)`, Scriptable, field of view 50, `CFrame.lookAt(m + Vector3.new(-90, 70, -520), m)` for the front and `+520` for the back. Then delete `workspace.WeakGrid`.
 
