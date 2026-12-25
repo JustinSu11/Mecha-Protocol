@@ -234,7 +234,7 @@ bots as the game sets them. Change nothing else, give yourself nothing, and play
 
 ## I. The fixes of H (12 minutes, one client, normal Play)
 
-Build the code again first (step 5), it needs fa7242f8 or newer in it, and use the new `place.luau`: the old one switched the easy bots off for everybody unless `EasyBots` was
+Build the code again first (step 5), it needs db8f22d8 or newer in it, and use the new `place.luau`: the old one switched the easy bots off for everybody unless `EasyBots` was
 set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as in H.
 
 43. **PC, from the start to the first real match.** The target in the yard is really red (body red, dark and bone parts). PUT IT ON MY MECH, SAVE, EXIT: the camera shows the pilot
@@ -247,6 +247,11 @@ set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as
 46. **OUTFIT** (steps 15 and 16, there is no line or picture of them so far). PC: two things on, save, wear, one match and back: still on. Upright phone: all five tabs, save
     one, delete it again under Saved, and the shirt icon in the hangar's MENU, sharp and in line with the others. Two pictures: OUTFIT upright, and MENU with the icon.
     If you did do them in B or C, say what you saw then. The upright phone is needed either way.
+47. **Loading screens** (new, nobody has seen them in Studio). PC and the upright iPhone. Joining: a dark screen with MECHA PROTOCOL, a line, a tip and three steps stands from the
+    first moment instead of Roblox's own, goes when your mech is ready (15 seconds after loading at the latest) and never comes back. In Studio it may only flash by: film-free, take
+    pictures right after pressing Play, and write down how many seconds it stood. Everything behind it works at once afterwards: keys, mouse lock, sticks. Then FIGHT: the arena's name,
+    a line under it and a tip that changes every 8 seconds, nothing over the list of pilots, nothing cut off. The way back the same. The two new pictures aren't uploaded yet, so
+    both are dark behind the words. A picture of each, on both devices.
 
 ## Report
 

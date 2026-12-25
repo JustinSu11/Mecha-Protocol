@@ -21,6 +21,7 @@ local function at(place, path: { string })
 end
 for _, path in
 	{
+		{ "ReplicatedFirst", "Join" },
 		{ "ReplicatedStorage", "Shared" },
 		{ "ServerScriptService", "Server" },
 		{ "StarterPlayer", "StarterPlayerScripts", "Client" },

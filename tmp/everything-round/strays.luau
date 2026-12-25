@@ -3,6 +3,7 @@
 local ROOTS: { Instance } = {}
 for _, at in
 	{
+		{ game:GetService("ReplicatedFirst"), "Join" },
 		{ game:GetService("ServerScriptService"), "Server" },
 		{ game:GetService("ReplicatedStorage"), "Shared" },
 		{ game:GetService("StarterPlayer").StarterPlayerScripts, "Client" },
@@ -50,4 +51,4 @@ for _, place in PLACES do
 		)
 	end
 end
-print("STRAY done:", `{ours} scripts from the repo, {strays} others, {#ROOTS} of 3 folders found`)
+print("STRAY done:", `{ours} scripts from the repo, {strays} others, {#ROOTS} of 4 folders found`)
