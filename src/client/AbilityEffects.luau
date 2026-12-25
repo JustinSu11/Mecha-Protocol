@@ -160,7 +160,8 @@ local function blast(explosion: Explosion)
 			break
 		end
 	end
-	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
+	-- Mechs rarely explode, and whoever shot one from afar has to see it.
+	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at), always = true }) then
 		explosion.Visible = false
 	end
 	GameSounds.play("Explode", at)

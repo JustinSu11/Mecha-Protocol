@@ -1,5 +1,5 @@
 --!strict
--- A plain bubble around every other mech in a fight while its shield holds, until the real effect is made.
+-- A bubble around every other mech in a fight while its shield holds. When the shield breaks, it shatters.
 -- The player's own shield is on their HUD, so the bubble never blocks their view.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +8,7 @@ local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local EachChild = require(script.Parent:WaitForChild("EachChild"))
+local Honeycombs = require(script.Parent:WaitForChild("Honeycombs"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Shields = {}
@@ -18,11 +19,26 @@ local COLOR = Color3.fromRGB(50, 120, 255)
 -- The news that a shield broke can arrive before the shot that broke it. For this many seconds, that shot still finds
 -- where the bubble was.
 local LINGERS = 0.5
+-- A shield breaks where it was hit last, if that was at most this many seconds ago.
+local LAST_HIT = 1
+-- How far a hit lights up the honeycomb: a small shot, and any other. 1 is the other side of the bubble.
+local SMALL_REACH, REACH = 0.13, 0.23
 
 -- Where a mech's bubble is, counted from its root, and how wide it is. `brokeAt` is when its shield broke, if it did.
-type Shape = { root: BasePart, offset: CFrame, width: number, brokeAt: number? }
--- Where a shot went into a bubble, which way the bubble faces there, and the radius of the bubble.
-export type Wave = { at: Vector3, normal: Vector3, radius: number }
+-- `hit` is the way from the middle of the bubble to the last hit, as the bubble sees it, `hitAt` when that was, and
+-- `isOwn` whether the player's own mech fired it.
+type Shape = {
+	root: BasePart,
+	offset: CFrame,
+	width: number,
+	brokeAt: number?,
+	bubble: BasePart?,
+	hit: Vector3?,
+	hitAt: number?,
+	isOwn: boolean?,
+}
+-- Where a shot went into a bubble, and which way the bubble faces there.
+export type Wave = { at: Vector3, normal: Vector3 }
 
 local shapes: { [Instance]: Shape } = {}
 
@@ -54,22 +70,40 @@ local function watch(mech: Instance): () -> ()
 			and mech:GetAttribute("Armed") == true
 			and mech:GetAttribute("Cloaked") ~= true
 		local shown = canShow and typeof(left) == "number" and left > 0
+		local shape = shapes[mech]
 		if bubble then
-			bubble:Destroy()
+			if canShow and typeof(left) == "number" and left <= 0 then
+				if shape and shape.hitAt and os.clock() - shape.hitAt <= LAST_HIT then
+					Honeycombs.shatter(mech, bubble, shape.hit, shape.isOwn)
+				else
+					Honeycombs.shatter(mech, bubble)
+				end
+			else
+				bubble:Destroy()
+			end
 			bubble = nil
 		end
 		if not shown or not root then
-			local shape = shapes[mech]
 			if shape and canShow then
+				shape.bubble = nil
 				shape.brokeAt = shape.brokeAt or os.clock()
 			else
 				shapes[mech] = nil
 			end
 			return
 		end
-		local box, size = mech:GetBoundingBox()
+		local box = mech:GetBoundingBox()
+		-- A mech as deep as it is wide has corners farther out than its longest side tells.
+		local reach = 0
+		for _, block in mech:GetChildren() do
+			if block:IsA("BasePart") then
+				local middle, half = block.CFrame:PointToObjectSpace(box.Position), block.Size / 2
+				local x, y, z = math.abs(middle.X) + half.X, math.abs(middle.Y) + half.Y, math.abs(middle.Z) + half.Z
+				reach = math.max(reach, Vector3.new(x, y, z).Magnitude)
+			end
+		end
 		local made = makeBubble()
-		made.Size = Vector3.one * Bubble.width(size)
+		made.Size = Vector3.one * Bubble.width(reach)
 		made.CFrame = box
 		local joint = Instance.new("WeldConstraint")
 		joint.Part0 = root
@@ -79,7 +113,8 @@ local function watch(mech: Instance): () -> ()
 		made.Parent = workspace
 		Round.keep(made, "Shell")
 		bubble = made
-		shapes[mech] = { root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil }
+		shapes[mech] =
+			{ root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil, bubble = made }
 	end
 	for _, name in { "Armed", "Cloaked" } do
 		table.insert(connections, mech:GetAttributeChangedSignal(name):Connect(refresh))
@@ -145,7 +180,19 @@ function Shields.struck(shot: Barrel.Shot, hit: RaycastResult): (Wave?, boolean)
 	if not at then
 		return nil, true
 	end
-	return { at = at, normal = (at - middle).Unit, radius = radius }, reaches
+	return { at = at, normal = (at - middle).Unit }, reaches
+end
+
+-- Lights up the honeycomb where a shot went into the bubble of a mech. A bubble that breaks starts from there. The
+-- player sees what their own shots do however far away it is.
+function Shields.light(mech: Instance?, wave: Wave, isSmall: boolean, isOwn: boolean)
+	local shape = mech and shapes[mech]
+	if not shape or not shape.bubble then
+		return
+	end
+	local way = shape.bubble.CFrame:VectorToObjectSpace(wave.normal)
+	shape.hit, shape.hitAt, shape.isOwn = way, os.clock(), isOwn
+	Honeycombs.touch(shape.bubble, way, if isSmall then SMALL_REACH else REACH, isOwn)
 end
 
 function Shields.start()
