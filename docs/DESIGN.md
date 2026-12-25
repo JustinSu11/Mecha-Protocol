@@ -271,10 +271,11 @@ Justin asked on 2026-12-25 for "content for loading screens", "both on load into
 
 | When | Big words | Picture | Tips |
 | --- | --- | --- | --- |
-| [Joining the game](screens/ten/loading-join.jpg) | Mecha Protocol | A prisoner in front of their mech, in the yard | Hangar and basics |
+| [Joining the game](screens/ten/loading-join.jpg) | Mecha Protocol | A pilot in front of their mech, in the yard | Hangar and basics |
 | [Before a match](screens/ten/loading.jpg) | The arena's name | [The arena](#the-maps) | Fight. Up to level 5 only the basics |
-| [Back from a match](screens/ten/loading-back.jpg) | Back to the hangar | The mech comes home through its gate, and the crew waits | Hangar |
+| [Back from a match](screens/ten/loading-back.jpg) | Back to the hangar | The mech comes home through its gate, and the other pilots wait | Hangar |
 
+- **Only things from the game.** Justin asked for that on 2026-12-25: "Make sure its using in-game assets". The mechs are built from today's parts and body blocks and pass the building rules, the pilots are the game's own, and everything has its true size.
 - **Two voices.** A tip is plain and always true. Above it stands one line of the show, because this prison is [a game to the people watching](#story): "Cold enough to keep your clone fresh." [Helldivers 2](https://helldivers.wiki.gg/Training_Manual_Tips) mixes real tips with jokes of its world the same way. Every arena has three lines of its own. No line may answer what [the story](#story) leaves open.
 - **A tip stays 8 seconds,** and then the next one comes. Nobody reads one twice before they have seen all that fit.
 - **At most 90 letters for a tip and 75 for a line,** so both fit under the name on a phone. `tests/loadingWords.luau` holds every number in a tip against the rule it comes from, because two old tips stayed up after the rules had changed.
