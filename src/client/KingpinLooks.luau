@@ -132,7 +132,8 @@ local LOOKS: { [string]: Look } = {
 		lamps = {
 			{ at = Vector3.new(70, 56, 37), color = "868BFF", brightness = 1.25, range = 120, follows = "hole" },
 			{ at = Vector3.new(-80, 31, -42), color = "9082FF", brightness = 0.36, range = 120 },
-			{ at = Vector3.new(18, 66, -80), color = "CFC6FF", brightness = 0.16, range = 120 },
+			{ at = Vector3.new(18, 66, -80), color = "CFC6FF", brightness = 0.5, range = 120, follows = "floods" },
+			{ at = Vector3.new(0, 40, 0), color = "FF6371", brightness = 0.9, range = 60, follows = "red" },
 			{ at = Vector3.new(0, 20, -1), color = "AA45FF", brightness = 0.375, range = 60, follows = "hole" },
 			{ at = Vector3.new(0, 5, -20), color = "FF5966", brightness = 0.075, range = 60 },
 			{ at = Vector3.new(-20, 5, 10), color = "FF5966", brightness = 0.075, range = 60 },
@@ -190,6 +191,10 @@ local LOOKS: { [string]: Look } = {
 		exposure = 1,
 		yard = 0.25,
 		lamps = {
+			-- In front of the gun, and on the ground in front of the letters.
+			{ at = Vector3.new(12.2, 12.3, -35.4), color = "E8D6DC", brightness = 4.5, range = 100 },
+			{ at = Vector3.new(-75, 50, -80), color = "DCD0E8", brightness = 2, range = 120, stays = true },
+			{ at = Vector3.new(75, 50, -80), color = "DCD0E8", brightness = 2, range = 120, stays = true },
 			{
 				at = Vector3.new(64.3, 10, -28.3),
 				color = "8E76FF",

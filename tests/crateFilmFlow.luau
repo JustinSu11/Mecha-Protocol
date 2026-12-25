@@ -148,4 +148,36 @@ for _, join in { 5.2, 6.45, 7.9, 9.65, 12.75, 14.05, 19.85, 21.15 } do
 		)
 	end
 end
+
+-- The stage in the middle of the yard stood right before the camera in Studio on 2026-12-25, where it flies out of the hole.
+-- It is 70 studs high and made of four pieces, 124 studs to the sides of the middle and up to 175 studs wide each way. The
+-- crate lands 2,642 studs from there. So wherever the camera comes near it that low, all four have to be hidden.
+local isHidden = true
+for _, x in { -124, 124 } do
+	for _, z in { -124, 124 } do
+		local at = Vector3.new(x, 35, z - 2642 + KingpinShots.OUT)
+		local isInside = false
+		for _, box in KingpinShots.CLEAR do
+			local isAcross = at.X > box.low.X and at.X < box.high.X
+			isInside = isInside or box.place == "out" and isAcross and at.Z > box.low.Z and at.Z < box.high.Z
+		end
+		isHidden = isHidden and isInside
+	end
+end
+for _, one in KingpinShots.SHOTS do
+	local shot = shots[one.name]
+	for x = 0, if one.place == "out" then shot.track.cam.moments - 1 else -1 do
+		local eye = view(shot, x).place.Position
+		local isNear = math.abs(eye.X) < 400 and math.abs(eye.Z + 2642 - KingpinShots.OUT) < 400
+		assert(isHidden or eye.Y > 160 or not isNear, `the stage of the yard stands before the camera at {eye}`)
+	end
+end
+
+-- The approved film's gun is black until 19.4 seconds. Then light runs over it, and at 19.9 all of it is lit.
+local pieces = serde.decode("json", fs.readFile(DATA .. "Pieces.txt"))
+for _, piece in pieces.gun do
+	local at = 17.45 + piece.lit
+	assert(at > 19.45 and at < 19.85, `{piece.m[1]} lights up at {at} s`)
+end
+
 print("ok: nobody can see where one part of the crate's film ends")

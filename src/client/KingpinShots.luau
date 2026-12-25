@@ -145,6 +145,14 @@ KingpinShots.PANES = PANES
 KingpinShots.NIGHT = NIGHT
 -- The giant letters stand this many studs farther from the gate than the crate, so that the sky is open over them.
 KingpinShots.OUT = 1500
+-- What stands in these boxes of the yard is hidden, seen from a place of the film: around the crate, and from the gates behind
+-- the letters to the middle of the yard with its stage, where the camera flies out of the hole.
+export type Box = { place: "yard" | "out", low: Vector3, high: Vector3 }
+local CLEAR: { Box } = {
+	{ place = "yard", low = Vector3.new(-300, 0, -330), high = Vector3.new(300, 400, 300) },
+	{ place = "out", low = Vector3.new(-1100, 0, -1400), high = Vector3.new(1100, 400, 900) },
+}
+KingpinShots.CLEAR = CLEAR
 -- The moment the crate strikes the ground.
 KingpinShots.HIT = 6.45 + 1.05
 -- The letters light up and the name comes on this clock. The camera is still in the hole when it starts.

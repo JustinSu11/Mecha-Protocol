@@ -44,7 +44,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 
 	-- Where the shots play.
 	local frame = kit.frame
-	local places = {
+	local places: { [string]: CFrame } = {
 		yard = frame,
 		-- Farther from the gate, so that the sky is open over the letters.
 		out = frame * CFrame.new(0, 0, -KingpinShots.OUT),
@@ -70,11 +70,11 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.group })
 	local sky = FilmSky.new(stage, camera)
-	-- Where the crate lands, and between the letters and the gates behind them.
-	local clearing = FilmClearing.new(stage, {
-		{ place = places.yard, low = Vector3.new(-300, 0, -330), high = Vector3.new(300, 400, 300) },
-		{ place = places.out, low = Vector3.new(-1100, 0, -380), high = Vector3.new(1100, 400, 900) },
-	})
+	local spots: { FilmClearing.Spot } = {}
+	for i, box in KingpinShots.CLEAR do
+		spots[i] = { place = places[box.place], low = box.low, high = box.high }
+	end
+	local clearing = FilmClearing.new(stage, spots)
 
 	local lastShot: KingpinShots.Shot? = nil
 	local function draw(seconds: number)

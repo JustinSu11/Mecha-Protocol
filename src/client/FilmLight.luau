@@ -17,6 +17,8 @@ local mix = FilmKit.mix
 local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
 -- How far around a shot of the gun its reflections are turned, in degrees.
 local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
+-- How soft shadows are. The letters throw theirs toward the camera.
+local SOFTNESS: { [string]: number } = { show = 0.8 }
 -- The color of the yard's lamps at night, and in how many steps they get half as bright: each step touches every lamp.
 local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 4
 -- There are so many of them that a change of all at once takes as long as three frames. So it is spread over this many
@@ -315,7 +317,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 				clouds.Enabled = false
 			end
 			Lighting.GlobalShadows = true
-			Lighting.ShadowSoftness = 0.2
+			Lighting.ShadowSoftness = SOFTNESS[shot.name] or 0.2
 		end,
 		day = function(dark)
 			local night = LOOKS.day

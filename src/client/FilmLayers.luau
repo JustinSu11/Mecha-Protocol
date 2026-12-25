@@ -52,31 +52,45 @@ function FilmLayers.follow(track: FilmTracks.Track, made: number, x: number): Li
 	}
 end
 
--- Shows the picture of this moment on its sheet. `live` says the shot uses these sheets, and `lie` how a picture that was made
--- at this second has to lie now. `place` turns heights of the screen into a size or a place.
-local function flip(
-	sheets: Sheets,
-	seconds: number,
-	live: boolean,
-	lie: (made: number) -> Lie,
-	place: (x: number, y: number) -> UDim2
-)
-	local plate = sheets.plate
-	local cell = -1
-	if live and seconds >= plate.t[1] - plate.step then
-		local low, high = 1, #plate.t
-		while low < high do
-			local middle = (low + high + 1) // 2
-			if plate.t[middle] <= seconds then
-				low = middle
-			else
-				high = middle - 1
-			end
-		end
-		if not (low == #plate.t and seconds > plate.t[low] + plate.step + 0.02) then
-			cell = low - 1
+-- The number of the picture that shows at this second, from 0 on, or -1 if there is none.
+local function cellAt(plate: FilmKit.Plate, seconds: number): number
+	if seconds < plate.t[1] - plate.step then
+		return -1
+	end
+	local low, high = 1, #plate.t
+	while low < high do
+		local middle = (low + high + 1) // 2
+		if plate.t[middle] <= seconds then
+			low = middle
+		else
+			high = middle - 1
 		end
 	end
+	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
+end
+
+-- Two pictures that cover everything flow into each other, so nobody sees that there are only 15 a second: the one of this
+-- moment, and how far the next one has come over it, from 0 to 1. Each is on its own at the middle of its time.
+function FilmLayers.blend(plate: FilmKit.Plate, seconds: number): (number, number)
+	local half = plate.step / 2
+	local cell = cellAt(plate, seconds)
+	if cell < 0 then
+		return -1, 0
+	end
+	if seconds < plate.t[cell + 1] + half then
+		cell -= 1
+	end
+	if cell < 0 then
+		return 0, 0
+	end
+	local share = FilmKit.clamp((seconds - plate.t[cell + 1] - half) / plate.step)
+	return cell, if cell + 1 < #plate.t then share else 0
+end
+
+-- Shows this picture on its sheet, or none for -1. `lie` says how a picture that was made at a second has to lie now, and
+-- `place` turns heights of the screen into a size or a place.
+local function flip(sheets: Sheets, cell: number, lie: (made: number) -> Lie, place: (x: number, y: number) -> UDim2)
+	local plate = sheets.plate
 	local now: Lie = if cell >= 0 then lie(plate.t[cell + 1] + plate.step / 2) else { x = 0, y = 0, size = 1, turn = 0 }
 	local size = place(FilmKit.SHAPE * ROOM * now.size, ROOM * now.size)
 	local per = plate.cols * plate.rows
@@ -100,6 +114,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	local front: { [string]: Sheets } = {}
 	local back: { [string]: Sheets } = {}
 	local early: { [string]: Sheets } = {}
+	-- The same sheets as in `back` once more, for the picture that comes next.
+	local over: { [string]: Sheets } = {}
 
 	-- The picture behind the gun: a wall that fills the view, far behind it.
 	local wall = FilmKit.part()
@@ -190,12 +206,13 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			for _, name in shot.back or {} do
 				wanted[name] = true
 				back[name] = back[name] or open(name, wallFace, 1)
+				over[name] = over[name] or open(name, wallFace, 2)
 				-- The wall isn't in the world before its shot, and its pictures would load too late. So each is on the screen
 				-- as a dot meanwhile.
 				early[name] = early[name] or open(name, gui, 1)
 			end
 		end
-		for _, held in { front, back, early } do
+		for _, held in { front, back, early, over } do
 			for name, sheets in held do
 				if not wanted[name] then
 					for _, label in sheets.labels do
@@ -240,10 +257,20 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			end
 			for name, sheets in front do
 				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
-				flip(sheets, seconds, isLive, if sheets.plate.far then lieFar else lie, onScreen)
+				local cell = if isLive then cellAt(sheets.plate, seconds) else -1
+				flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
 			end
 			for name, sheets in back do
-				flip(sheets, seconds, shot.back ~= nil and table.find(shot.back, name) ~= nil, lieFar, onWall)
+				local cell, share = -1, 0
+				if shot.back and table.find(shot.back, name) then
+					cell, share = FilmLayers.blend(sheets.plate, seconds)
+				end
+				flip(sheets, cell, lieFar, onWall)
+				local coverer = over[name]
+				flip(coverer, if share > 0 then cell + 1 else -1, lieFar, onWall)
+				for _, label in coverer.labels do
+					label.ImageTransparency = 1 - share
+				end
 			end
 			if hasWall then
 				local tall = 2 * WALL_FAR * math.tan(math.rad(camera.FieldOfView) / 2)

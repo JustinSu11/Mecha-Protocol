@@ -35,8 +35,8 @@ local RED = {
 	{ 9.65, 0.76 },
 	{ 12.84, 0.76 },
 	{ 13.06, 2.2 },
-	{ 13.6, 2.2 },
-	{ 15.6, 0 },
+	{ 14.4, 2.2 },
+	{ 15.4, 0 },
 }
 
 -- All by the second of the film, so that a light goes on through the moment where two shots meet.
@@ -52,6 +52,10 @@ local CURVES: { [string]: (at: number) -> number } = {
 			end
 		end
 		return 0
+	end,
+	-- The floodlights on the ground, until the hole takes their light.
+	floods = function(at)
+		return 1 - 0.85 * rise(RISE + 0.9, RISE + 2.6, at)
 	end,
 	gems = function(at)
 		local all = 1.5 * rise(LEAK, LEAK + 0.14, at)
