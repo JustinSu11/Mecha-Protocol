@@ -1040,6 +1040,42 @@ do
 		assert(not MechDrive.isFlying(it) and math.abs(feet(itsRoot)) < 1, "It should come down to the ground")
 	end
 
+	-- Under a roof it still flies along it with jump held. In Studio on 2026-12-24 one moved less than 4 studs in 12
+	-- seconds. The roof rubs with half of what the mech is pressed onto it with.
+	for _, frame in { 1 / 60, 1 / 15 } do
+		local ROOF, RUB = 100, 0.5
+		local it, itsRoot, itsMove = flyer(30)
+		put(itsRoot, ROOF - 40, 30)
+		local ahead = Vector3.new(0, 0, -1)
+		local gone, late = 0, 0
+		for tick = 1, math.round(12 / frame) do
+			MechDrive.step(it, ahead, frame, false, ahead, nil, true, false)
+			for _ = 1, math.round(frame / TICK) do
+				local now, most = itsRoot.AssemblyLinearVelocity, itsMove.MaxAxesForce / itsRoot.AssemblyMass * TICK
+				local goal = itsMove.VectorVelocity
+				local up = now.Y - GRAVITY * TICK
+				up += math.clamp(goal.Y - up, -most.Y, most.Y)
+				local along = now.Z + math.clamp(goal.Z - now.Z, -most.Z, most.Z)
+				if feet(itsRoot) >= ROOF and up > 0 then
+					along -= math.clamp(along, -up * RUB, up * RUB)
+					up = 0
+				end
+				itsRoot.AssemblyLinearVelocity = Vector3.new(0, up, along)
+				itsRoot.Position += Vector3.new(0, up, along) * TICK
+				itsRoot.CFrame = CFrame.new(itsRoot.Position)
+				gone -= along * TICK
+				late = -along
+			end
+			if tick * frame > 4 then
+				assert(feet(itsRoot) > ROOF - 1, `It came off the roof, {feet(itsRoot)} studs up`)
+			end
+		end
+		assert(late > 55 and gone > 500, `Under a roof it flew {gone} studs in 12 seconds, at {late} at the end`)
+		-- Past the edge of the roof it rises at its lift again.
+		run(it, itsRoot, itsMove, 1, true, frame)
+		assert(math.abs(speedOf(itsRoot) - 30) < 1, `After the roof it rises at {speedOf(itsRoot)}`)
+	end
+
 	-- It can't fly higher than 1,800 studs over the arena's floor, here at 0, and the lift fades over the last 100.
 	for _, lift in { 20, 60 } do
 		local it, itsRoot, itsMove, stats = flyer(lift)

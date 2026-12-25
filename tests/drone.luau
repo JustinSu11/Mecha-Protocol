@@ -11,8 +11,9 @@ local Parts = require("../src/shared/Parts")
 local drone, rivet = Parts.list.JunkDrone, Parts.list.JunkMachineGun
 assert(drone.gun and rivet.gun and drone.gap == 14, "A drone floats 14 studs off its snap")
 -- A drone has no blind spot. It pays with two thirds of a machine gun's damage, less range and little health.
-local share = (drone.gun.damage / drone.gun.cooldown) / (rivet.gun.damage / rivet.gun.cooldown)
-assert(math.abs(share - 2 / 3) < 1e-9, `A drone deals {share} of a machine gun's damage`)
+-- Damage is in whole numbers.
+assert(drone.gun.cooldown == rivet.gun.cooldown, "A drone fires as often as a machine gun")
+assert(drone.gun.damage == math.round(rivet.gun.damage * 2 / 3), `A drone deals {drone.gun.damage} damage`)
 assert(drone.gun.range < rivet.gun.range and drone.health == 183)
 -- Only drones float, in every grade and by the same distance, so one fits where another was.
 for id, part in Parts.list do
