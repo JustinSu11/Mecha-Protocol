@@ -1,0 +1,97 @@
+--!strict
+-- For a local copy only. It prints lines that start with PACE: how long each mech of a match lives, how many are left
+-- every 30 seconds, and how long the match took.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local mechs = workspace:WaitForChild("Mechs")
+local state = ReplicatedStorage:WaitForChild("MatchState")
+
+type Life = { from: number, parts: number, power: number }
+local lives: { [Instance]: Life } = {}
+local lived: { number } = {}
+local startedAt = 0
+
+local function say(...: any)
+	print("PACE", ...)
+end
+local function number(from: Instance, name: string): number
+	local value = from:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+local function fighting(): boolean
+	return state:GetAttribute("Phase") == "Fight"
+end
+local function follow(mech: Instance)
+	if not fighting() or lives[mech] or mech:GetAttribute("Armed") ~= true or mech:GetAttribute("Practice") ~= nil then
+		return
+	end
+	local parts = 0
+	for _, thing in mech:GetChildren() do
+		if thing:IsA("BasePart") and thing:GetAttribute("Index") ~= nil then
+			parts += 1
+		end
+	end
+	lives[mech] = { from = os.clock(), parts = parts, power = number(mech, "Power") }
+end
+local function watch(mech: Instance)
+	mech:GetAttributeChangedSignal("Armed"):Connect(function()
+		follow(mech)
+	end)
+	follow(mech)
+end
+mechs.ChildAdded:Connect(watch)
+for _, mech in mechs:GetChildren() do
+	watch(mech)
+end
+mechs.ChildRemoved:Connect(function(mech)
+	local life = lives[mech]
+	lives[mech] = nil
+	if life and fighting() then
+		local seconds = os.clock() - life.from
+		table.insert(lived, seconds)
+		say(
+			"gone",
+			mech.Name,
+			`{life.parts} parts, Power {math.round(life.power)}, lived {math.round(seconds)} s`,
+			`{number(mech, "Kills")} kills, {math.round(number(mech, "Dealt"))} dealt`,
+			`took {string.format("%.2f", number(mech, "Taken"))} of its health`
+		)
+	end
+end)
+local function report(what: string)
+	local left, most = 0, 0
+	for mech in lives do
+		left += 1
+		most = math.max(most, number(mech, "Kills"))
+	end
+	say(
+		what,
+		`after {math.round(os.clock() - startedAt)} s: {left} left, {#lived} gone, most kills of those left {most}`
+	)
+end
+state:GetAttributeChangedSignal("Phase"):Connect(function()
+	local phase = tostring(state:GetAttribute("Phase"))
+	if phase == "Fight" then
+		table.clear(lives)
+		table.clear(lived)
+		startedAt = os.clock()
+		for _, mech in mechs:GetChildren() do
+			follow(mech)
+		end
+		say("fight starts with", #mechs:GetChildren(), "mechs in the folder")
+		return
+	end
+	if startedAt > 0 then
+		report("fight over")
+		table.sort(lived)
+		say("middle life of those destroyed", if #lived > 0 then math.round(lived[(#lived + 1) // 2]) else "none", "s")
+		startedAt = 0
+	end
+	say("phase", phase)
+end)
+say("ready")
+while true do
+	task.wait(30)
+	if startedAt > 0 then
+		report("now")
+	end
+end
