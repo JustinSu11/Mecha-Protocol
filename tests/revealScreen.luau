@@ -83,7 +83,6 @@ local stubs: { [string]: any } = {
 	},
 	Pad = { onBack = nothing, panel = nothing },
 	PartPreview = { TURN = 0, part = nothing, pad = nothing, aim = nothing },
-	UiSounds = { play = nothing },
 	TvScale = {
 		fit = nothing,
 		size = function()

@@ -12,7 +12,6 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Wheel = {}
@@ -361,7 +360,6 @@ function Wheel.create(setup: {
 			return
 		end
 		catcher.Visible = false
-		UiSounds.play("Close")
 		openCount -= 1
 		ContextActionService:UnbindAction(keyAction)
 		ContextActionService:UnbindAction(padAction)
@@ -557,7 +555,6 @@ function Wheel.create(setup: {
 				return
 			end
 			catcher.Visible = true
-			UiSounds.play("Open")
 			openCount += 1
 			ContextActionService:BindActionAtPriority(keyAction, onKey, false, PRIORITY, table.unpack(KEYS))
 			ContextActionService:BindActionAtPriority(

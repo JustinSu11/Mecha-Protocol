@@ -18,7 +18,6 @@ local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarMenu = {}
@@ -463,7 +462,6 @@ local function foldUp(): boolean
 	local was = isUnfolded
 	if was then
 		isUnfolded = false
-		UiSounds.play("Close")
 		arrange()
 	end
 	return was
@@ -494,7 +492,6 @@ local function makeFold(): Fold
 			return
 		end
 		isUnfolded = true
-		UiSounds.play("Open")
 		arrange()
 		local first: Edge? = nil
 		for _, edge in edges do
@@ -701,9 +698,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
-		if frame.Visible then
-			UiSounds.play("Close")
-		end
 		frame.Visible = false
 		if opened == frame then
 			opened, hideOpened = nil, nil
@@ -739,7 +733,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 					hideName()
 				end
 				Ui.pop(frame)
-				UiSounds.play("Open")
 				Track.screen(name)
 			end
 		end,

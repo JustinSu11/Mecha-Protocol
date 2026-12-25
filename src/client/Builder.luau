@@ -46,7 +46,6 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Builder = {}
@@ -400,9 +399,6 @@ local function open(
 
 	local function say(text: string, warning: boolean?)
 		message, isWarning = text, warning == true
-		if isWarning then
-			UiSounds.play("Failure")
-		end
 		showHint()
 	end
 
@@ -771,10 +767,6 @@ local function open(
 				target = armed
 				showTarget()
 			end
-			-- The hint already says why. Only a click or tap makes the sound, never a sweep.
-			if BuildEdit.refusal(steps) then
-				UiSounds.play("Failure")
-			end
 			if isShowing then
 				armed = target
 				showHint()
@@ -793,9 +785,6 @@ local function open(
 		else
 			-- A tap on nothing puts the waiting part away.
 			armed = nil
-			if noRoom then
-				UiSounds.play("Failure")
-			end
 			showHint()
 		end
 	end
@@ -882,7 +871,6 @@ local function open(
 		end
 		isOpen = false
 		leaveForOpen = nil
-		UiSounds.play("Close")
 		Tablet.close()
 		ContextActionService:UnbindAction("BuilderPointer")
 		ContextActionService:UnbindAction("BuilderKeys")
@@ -922,7 +910,6 @@ local function open(
 			return false
 		end
 		local taken = sent and type(answer) == "table" and #answer == 0
-		UiSounds.result(taken)
 		if taken then
 			saved = sending
 			isNew = false
@@ -1621,7 +1608,6 @@ function Builder.start()
 		end
 		-- Hides every prompt, so nobody plugs in with the builder open.
 		ProximityPromptService.Enabled = false
-		UiSounds.play("Open")
 		open(gui, remotes, function()
 			ProximityPromptService.Enabled = true
 		end, inHand, painting, visit)

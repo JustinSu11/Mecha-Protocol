@@ -21,7 +21,6 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local RevealScreen = {}
@@ -80,7 +79,6 @@ local function close()
 			ProximityPromptService.Enabled = true
 			GuiService.TouchControlsEnabled = true
 		end
-		UiSounds.play("Close")
 	end
 	local back = restore
 	restore = nil
@@ -273,10 +271,6 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	end
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
-	-- It only shows what the server already handed out.
-	if not GameSounds.has("Reveal") then
-		UiSounds.play("Success")
-	end
 	local layout = shown.place(if from then #kinds else 0)
 	for at, pad in shown.pads do
 		local id = kinds[at]

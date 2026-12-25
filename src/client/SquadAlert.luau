@@ -10,7 +10,6 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local SquadAlert = {}
 
@@ -93,9 +92,6 @@ function SquadAlert.start()
 			return remote:InvokeServer("answer", invite.id, accept)
 		end)
 		isAnswering = false
-		if accept then
-			UiSounds.result(sent and worked == true)
-		end
 		-- After a yes that worked, the squad's own banner or the ride's countdown takes over.
 		if accept and not (sent and worked) then
 			note = if sent and type(problem) == "string" then problem else "That didn't work. Try again"

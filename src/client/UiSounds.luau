@@ -1,6 +1,6 @@
 --!strict
--- Plays the sounds of the screens, one at a time. Every button gets its hover and press by itself. Windows call `play`
--- when they open and close, and a screen plays "Success" or "Failure" only after the server answered.
+-- Plays the sounds of the screens, one at a time. Every button gets its hover and press by itself, and no screen asks
+-- for a sound of its own.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,7 +13,7 @@ local UiSounds = {}
 -- The tag of a button that can be pressed although it doesn't light up by itself. The others without
 -- AutoButtonColor are plain rows or cover the screen, and stay silent.
 UiSounds.PRESSABLE = "Pressable"
--- Sounds heard all the time vary this much in pitch, so they don't tire the ear.
+-- Hover and press are heard all the time, so their pitch varies this much to not tire the ear.
 local VARY = 0.04
 
 local asked: { [UiSound.Name]: boolean } = {}
@@ -67,22 +67,17 @@ local function flush()
 		last:Stop()
 	end
 	playing, startedAt = name, os.clock()
-	sound.PlaybackSpeed = if name == "Hover" or name == "Press" then 1 + random:NextNumber(-VARY, VARY) else 1
+	sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
 	sound:Play()
 end
 
 -- Asks for a sound. Everything asked in one frame becomes one sound.
-function UiSounds.play(name: UiSound.Name)
+local function ask(name: UiSound.Name)
 	asked[name] = true
 	if not waiting then
 		waiting = true
 		RunService.Heartbeat:Once(flush)
 	end
-end
-
--- What the server said. Call it only with its answer, never when the button is pressed.
-function UiSounds.result(worked: boolean)
-	UiSounds.play(if worked then "Success" else "Failure")
 end
 
 -- Whether pressing it does something.
@@ -106,18 +101,18 @@ function UiSounds.start()
 			local at = UserInputService:GetMouseLocation()
 			local isTouch = UserInputService:GetLastInputType() == Enum.UserInputType.Touch
 			if at ~= pointer and not isTouch and UiSounds.isPressable(item) then
-				UiSounds.play("Hover")
+				ask("Hover")
 			end
 			pointer = at
 		end)
 		item.SelectionGained:Connect(function()
 			if UiSounds.isPressable(item) then
-				UiSounds.play("Hover")
+				ask("Hover")
 			end
 		end)
 		item.Activated:Connect(function()
 			if UiSounds.isPressable(item) then
-				UiSounds.play("Press")
+				ask("Press")
 			end
 		end)
 	end

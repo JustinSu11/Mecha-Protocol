@@ -17,7 +17,6 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -57,7 +56,6 @@ end
 function SquadSigns.look()
 	task.spawn(function()
 		local worked, problem = ask("look")
-		UiSounds.result(worked == true)
 		if not worked then
 			note(problem or FAILED)
 		end

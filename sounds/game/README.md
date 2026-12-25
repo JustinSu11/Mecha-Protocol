@@ -153,10 +153,8 @@ Each one tells the player something they have to react to, so it has to stand ou
 | --- | --- | --- | --- |
 | `UiHover` | The pointer reaches a button. By far the quietest in the game | 0.05 s | 1 |
 | `UiPress` | Any button or tab | 0.22 s | 1 |
-| `UiOpen` | A window opens | 0.48 s | 1 |
-| `UiClose` | It closes | 0.42 s | 1 |
-| `UiSuccess` | The server confirmed a purchase, a save or an invite | 0.75 s | 1 |
-| `UiFailure` | The server refused, or a warning shows | 0.42 s | 1 |
+
+Menus make no other sound. Justin chose this on 2026-12-25, because a sound for a window or an answer would play at the same time as the press.
 
 ## The sets of grades 10 to 12
 
