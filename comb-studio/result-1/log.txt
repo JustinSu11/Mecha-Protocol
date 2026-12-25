@@ -1,0 +1,51 @@
+Honeycomb shield in Studio, 2026-12-25, 09:17 to 09:31 UTC. Local copy, pictures from the Studio folder, nothing uploaded.
+
+Names: no prefix = first build (8b344b6e), new- = second build (2a96c6b3 and later, before 9365f961), v3- = third build (with 9365f961).
+The red edge and the "CANNON LOST" panel in some stills belong to the player's own mech being hit elsewhere, not to this effect.
+
+QUESTIONS OF STEP 14, answered for the third build
+1. Do both pictures load? Yes, no white squares, no picture errors. From the Studio folder, not from uploaded ids.
+2. Do the hexagons lie flat on the bubble? Yes. None turned toward the camera or stood on edge while the bubble was whole.
+3. Do they join without gaps or overlaps? Yes, side to side with an even thin line between them. Some tiles are not regular hexagons. Tiles of the back show through the front.
+4. Can you see the mech behind them? Yes. At Break 0.17 it is pale but clear.
+5. Are lines crooked or cut along a diagonal? None seen.
+6. Is anything left after it is over? No. 5 s after a break, 4 bubbles were there with 0 beams in total.
+
+SEEN BESIDES
+- Big Break 0.4 (and new-big-break-0.26): the white glow is cut off in a straight horizontal line on the ground in front of the mech, at about 71% of the picture's height.
+- The smooth bubble outline and the honeycomb do not line up exactly when the mech is away from the middle of the screen: the tiles reach past the outline on the outer side (v3-hit-0.1, left mech). Probably because the outline always faces the camera; not checked in the code.
+- In front of the bright sky the effect is much paler than in front of the dark wall.
+- v3-bot5-breaks: the mech is already away from the middle of its breaking bubble. The breaking pieces seem to stay where the shield broke while the mech drives on.
+
+NOT DONE
+- Bot1 itself: it was rarely near enough to be loaded. Stills are of Bot3, Bot5 and Bot6 (and Bot1, Bot5, Bot7, Bot8 in older builds).
+- "Far other": in the first build CombShow was refused ("Bot1 has no gun"), so no usable still.
+- Hit 0.25, Big Hit 0.1, and phone versions of Hit 0.1 and Break 0.4.
+- No upload of the two pictures.
+
+SPEED (third build, one PC, another Studio window open: rough only)
+The tile counter said 0 in all rounds, although tiles were on screen in the stills, so it is not certain that these rounds measured tiles. Round 1 "on" was the slowest and came right after the view moved to a new place; rounds 2 and 3 were at 60 with and without honeycombs.
+COMBSPEED round 1, honeycombs off: 16.67 ms a picture (60.0 FPS), slowest 1% 20.3 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00635, RenderGPUFrameTime 0.00343, FrameTime 0.01666, SceneDrawcallCount 595.85406
+COMBSPEED round 1, honeycombs on: 20.19 ms a picture (49.5 FPS), slowest 1% 86.6 ms, at most 0 tiles, 8 hits, 3 breaks, 0.001 ms a picture to start them, RenderCPUFrameTime 0.00809, RenderGPUFrameTime 0.00337, FrameTime 0.02019, SceneDrawcallCount 368.63855
+COMBSPEED round 2, honeycombs on: 16.67 ms a picture (60.0 FPS), slowest 1% 19.0 ms, at most 0 tiles, 4 hits, 2 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00526, RenderGPUFrameTime 0.00303, FrameTime 0.01667, SceneDrawcallCount 668.06822
+COMBSPEED round 2, honeycombs off: 16.67 ms a picture (60.0 FPS), slowest 1% 18.9 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00532, RenderGPUFrameTime 0.00309, FrameTime 0.01667, SceneDrawcallCount 668.43833
+COMBSPEED round 3, honeycombs off: 16.67 ms a picture (60.0 FPS), slowest 1% 19.1 ms, at most 0 tiles, 0 hits, 0 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00526, RenderGPUFrameTime 0.00316, FrameTime 0.01667, SceneDrawcallCount 662.44186
+COMBSPEED round 3, honeycombs on: 16.67 ms a picture (60.0 FPS), slowest 1% 19.6 ms, at most 0 tiles, 4 hits, 2 breaks, 0.000 ms a picture to start them, RenderCPUFrameTime 0.00619, RenderGPUFrameTime 0.00340, FrameTime 0.01667, SceneDrawcallCount 659.03306
+
+LINES OF THE THIRD BUILD
+COMB READY Hit 0.1: real age 0.109, CombLeft 10 tiles, bubble 124 studs, CombRight 30 tiles, bubble 108 studs
+COMB READY Break 0.17: real age 0.173, CombLeft 262 tiles, bubble 124 studs, CombRight 282 tiles, bubble 108 studs
+COMB READY Break 0.26: real age 0.262, CombLeft 262 tiles, bubble 124 studs, CombRight 282 tiles, bubble 107 studs
+COMB READY Break 0.5: real age 0.501, CombLeft 252 tiles, bubble 124 studs, CombRight 252 tiles, bubble 107 studs
+COMB READY Break 0.85: real age 0.851, CombLeft 252 tiles, bubble 124 studs, CombRight 252 tiles, bubble 107 studs
+COMB READY Break 1.1: real age 1.103, CombLeft 252 tiles, bubble 124 studs, CombRight 252 tiles, bubble 107 studs
+COMB READY Big Break 0.17: real age 0.184, CombBig 103 tiles, bubble 435 studs
+COMB READY Big Break 0.4: real age 0.401, CombBig 100 tiles, bubble 435 studs
+Phone: COMB READY Break 0.17: real age 0.184, CombLeft 95 tiles, bubble 124 studs, CombRight 104 tiles, bubble 107 studs
+SHIELDS, 19 reports: 10 to 12 armed mechs, 2 to 11 shields broke and 9 to 74 times one got weaker in 10 seconds
+
+ERRORS AND WARNINGS
+None names Honeycombs, Honeycomb, Shields, Bursts, Hits, Shells, GradeEffects, AbilityEffects, Vfx or FxImages.
+First build, client, once, error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (1 events dropped)
+Client: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+Server: warnings that data stores can't be reached in an unpublished local copy.
