@@ -529,8 +529,12 @@ def beacon(w):
             w.bar("slate", "steel", a[k], b[k], 0.24)
             w.bar("slate", "steel", a[k], b[(k + 1) % 4], 0.13)
             w.bar("slate", "steel", b[k], b[(k + 1) % 4], 0.13)
-    w.tube("any", "calm", [(4.6, 17.6), (5, 17.9), (5, 19.2), (4.6, 19.5)], Matrix(), 4, 6)
-    w.tube("any", "calm", [(4.6, 17.6), (4.6, 19.5)], Matrix(), 4, 6, inside=True)
+    # The ring is a dark frame. Two lines of light run around it, and one inside.
+    w.tube("slate", "machine", [(4.5, 17.3), (5, 17.6), (5, 19.5), (4.5, 19.8)], Matrix(), 4, 6)
+    w.tube("slate", "machine", [(4.5, 17.3), (4.5, 19.8)], Matrix(), 4, 6, inside=True)
+    for z in (17.85, 18.75):
+        w.tube("any", "calm", [(5.0, z), (5.12, z), (5.12, z + 0.5), (5.0, z + 0.5)], Matrix(), 4, 6)
+    w.tube("any", "calm", [(4.4, 18.3), (4.4, 18.8)], Matrix(), 4, 6, inside=True)
     for a in range(0, 360, 90):
         w.bar("slate", "steel", (0, 0, 18.5), turn(a) @ Vector((4.7, 0, 18.5)), 0.24)
     for a in (0, 90, 180, 270):  # the lamps look down on all four sides

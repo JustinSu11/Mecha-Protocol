@@ -53,6 +53,7 @@ PAINT = {
     "sage": "#8A9A8C",
     "slate": "#66717A",
     "orange": "#C4602A",
+    "blue": "#2D4B78",
     # What only houses and streets have.
     "plaster": "#B0905F",
     "faded": "#6C8494",
@@ -64,9 +65,8 @@ PAINT = {
 }
 # The walls of houses.
 HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
-# Freshly cut rock. It has no picture: Roblox shows it in a material of its own (wrecks.luau), so only its color is here. It is
-# darker than it should look, like the ground's colors, because Roblox's sun makes it brighter.
-STONE = "#84725B"
+# Freshly cut rock. Roblox shows it in a material of its own (ArenaStone in arena_ground.luau), so only its color is here.
+STONE = "#B2A48A"
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # From meters to the studs of this file: a pilot of 1.75 meters is 5 studs tall in the game, which is 2.5 times as large.
 METER = Matrix.Scale(5 / 1.75 / 2.5, 4)

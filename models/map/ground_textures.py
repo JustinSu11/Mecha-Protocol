@@ -1,11 +1,11 @@
-"""Draws the ground of the arenas: sand with wind ripples, gravel, cracked crust, a packed road and layered rock.
+"""Draws the ground of the arenas: sand with wind ripples, gravel, cracked crust, a packed road, layered rock and sawn stone.
 
     python3 ground_textures.py <out folder>
 
 writes a color and a normal picture for each. They have hardly any color of their own: terrain:SetMaterialColor tints them
 (KINDS in arena_ground.luau), so all maps share them. Each repeats without a seam. STUDS in arena_ground.luau says how many
-studs one covers, and the sizes here are for those numbers: what a pilot sees from the cockpit of a mech, 100 studs up, are
-stones of 1 to 8 studs and ripples of 9.
+studs one covers, and the sizes here are for those numbers: plates of dry mud 4 studs wide, stones of 1 to 2 and ripples of 4.
+Everybody knows how large those are. Drawn larger, they turn a mech of 100 studs into a person.
 
 Looked at before drawing: the red sand with stone clusters and wind streaks in MechWarrior 5, the desert of Mecha BREAK at mech
 speed, and the cliffs of Crossout and Sand Land with layers of uneven thickness (docs/maps/arena-critique.md has the links).
@@ -94,37 +94,41 @@ def sand():
     """Drifted sand: ripples where the wind reached it, smooth where it didn't, and small stones that it left behind."""
     y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
     bend = soft(0.16, 1) * 0.035 + soft(0.05, 2) * 0.006
-    wave = (x + y * 3 + bend * 3) * 6  # whole numbers, so it repeats
+    wave = (x + y * 3 + bend * 3) * 10  # whole numbers, so it repeats
     ripple = np.abs(((wave % 1) - 0.72) / np.where(wave % 1 < 0.72, 0.72, 0.28))
     ripple = 1 - ripple  # a long side to the wind and a short one behind
     ripples = smooth(-0.5, 0.9, soft(0.14, 3) + soft(0.03, 4) * 0.25)
     bare = smooth(0.5, 1.5, soft(0.1, 5) + soft(0.02, 6) * 0.3) * (1 - ripples)
     high, bright = stones(900, 0.0016, 0.011, 7, 0.04 + bare)
-    height = ripple * ripples * 0.0042 + soft(0.1, 8) * 0.004 + rough(0.012, 9) * 0.00035 + high * 0.8
-    light = 0.9 + 0.09 * (ripple - 0.5) * ripples - 0.2 * bare + soft(0.2, 10) * 0.035 + rough(0.02, 11, (1, 3)) * 0.03
-    light = np.where(high > 0, light * 0.8 * bright, light)
+    height = ripple * ripples * 0.0025 + soft(0.1, 8) * 0.004 + rough(0.012, 9) * 0.00035 + high * 0.8
+    light = 0.9 + 0.08 * (ripple - 0.5) * ripples - 0.07 * bare + soft(0.2, 10) * 0.035 + rough(0.02, 11, (1, 3)) * 0.03
+    light = np.where(high > 0, light * (0.62 + 0.36 * bright), light)
     return light * shade(height, 0.42), height, 0.03
 
 
 def gravel():
     """What fell off the cliffs: stones of all sizes, with sand between them."""
-    high, bright = stones(5200, 0.004, 0.034, 21, smooth(-1.1, 0.7, soft(0.12, 22)) + 0.12)
+    high, bright = stones(17000, 0.003, 0.011, 21, smooth(-1.1, 0.7, soft(0.12, 22)) + 0.12)
+    few, tone = stones(90, 0.011, 0.024, 26)
+    high, bright = np.maximum(high, few), np.where(few > high, tone, bright)
     height = high * 0.75 + rough(0.05, 23) * 0.0022 + rough(0.008, 24) * 0.0003
-    light = np.where(high > 0, 0.8 + (bright - 0.87) * 0.55, 0.78) + rough(0.03, 25) * 0.05
+    light = np.where(high > 0, 0.8 + (bright - 0.87) * 0.5, 0.76) + rough(0.03, 25) * 0.04 + soft(0.2, 27) * 0.03
     return light * shade(height, 0.55), height, 0.04
 
 
 def crust():
-    """Ground where water stood once: plates with cracks between them and curled edges."""
-    edge, which = cells(64, 31, 0.006)
-    small, _ = cells(520, 34, 0.003)
-    tone = np.random.default_rng(33).uniform(0.94, 1.05, 64)[which]
-    worn = smooth(-0.5, 0.9, soft(0.12, 35) + soft(0.03, 38) * 0.3)  # where sand filled the cracks again
-    crack = np.maximum(smooth(0.0, 0.05, edge) * (0.72 + 0.28 * np.maximum(smooth(0.0, 0.07, small), worn)), worn * 0.85)
-    curl = np.exp(-(((edge - 0.1) / 0.06) ** 2)) * (1 - worn)
-    height = crack * 0.005 + curl * 0.0016 + rough(0.03, 36) * 0.0007
-    light = (0.72 + 0.22 * crack) * tone + curl * 0.04 + rough(0.05, 37) * 0.045
-    return light * shade(height, 0.5), height, 0.02
+    """Ground where water stood once: plates with cracks between them and curled edges, and sand that filled them again."""
+    count = 1700
+    edge, which = cells(count, 31, 0.0025)
+    tone = np.random.default_rng(33).uniform(0.93, 1.06, count)[which]
+    worn = smooth(-0.35, 0.8, soft(0.1, 35) + soft(0.03, 38) * 0.4)
+    # Now and then two plates still hang together.
+    open_ = smooth(-1.5, -0.3, soft(0.012, 34))
+    crack = np.maximum(1 - (1 - smooth(0.02, 0.17, edge)) * open_, worn * 0.9)
+    curl = np.exp(-(((edge - 0.26) / 0.1) ** 2)) * (1 - worn)
+    height = crack * 0.0019 + curl * 0.0005 + rough(0.03, 36) * 0.0006
+    light = (0.74 + 0.2 * crack) * (1 + (tone - 1) * (1 - worn)) + curl * 0.02 + rough(0.05, 37) * 0.035 + soft(0.22, 39) * 0.035
+    return light * shade(height, 0.8), height, 0.02
 
 
 def road():
@@ -184,6 +188,36 @@ def rock():
     return light * shade(height, 0.5), height, 0.03
 
 
+def stone():
+    """The wall of a quarry: a line for each time the saw came down, scratches along it, and halves of the holes that were
+    drilled to split the blocks off."""
+    y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
+    pick, lines, holes = np.random.default_rng(81), 8, 5
+    level = y * lines + soft(0.2, 82) * 0.02
+    row, within = np.floor(level).astype(int) % lines, level % 1
+    cut = np.minimum(within, 1 - within)
+    tone = pick.uniform(0.9, 1.04, lines)[row]
+    height = pick.uniform(-1, 1, lines)[row] * 0.0016 + smooth(0, 0.035, cut) * 0.0028
+    scratch = soft(0.004, 83, (9, 0.35)) + soft(0.012, 84, (7, 0.4))
+    light = tone * (0.8 + 0.1 * smooth(0, 0.04, cut)) + scratch * 0.006
+    height += scratch * 0.00005
+    offset = pick.uniform(0, 1, lines)[row]
+    across = np.abs(((x * holes + offset) % 1) - 0.5) / holes
+    which = np.floor(x * holes + offset).astype(int) % holes
+    drilled = (pick.random((lines, holes)) < 0.62)[row, which] * smooth(0.05, 0.1, within) * smooth(0.98, 0.8, within)
+    groove = np.sqrt(np.clip(1 - (across / 0.006) ** 2, 0, 1)) * drilled
+    height -= groove * 0.004
+    light -= groove * 0.16
+    split = np.abs(soft(0.07, 86, (1.2, 0.6)))  # hair cracks, only here and there
+    crack = smooth(0.02, 0.0, split) * smooth(0.6, 1.4, soft(0.12, 87))
+    chips = smooth(1.0, 2.6, rough(0.016, 88) + 1.1 * smooth(0.12, 0.0, cut))
+    height -= crack * 0.0016 + chips * 0.0016
+    grain = rough(0.02, 89, octaves=6)
+    height += grain * 0.0004
+    light = light - crack * 0.2 - chips * 0.06 + grain * 0.02 + soft(0.06, 91) * 0.02 + soft(0.2, 90) * 0.03
+    return light * shade(height, 0.6), height, 0.03
+
+
 def normal(height):
     """Roblox counts green up, as OpenGL does. A height is a share of the picture's width."""
     down = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * SIDE / 2
@@ -194,7 +228,7 @@ def normal(height):
 
 def main(folder):
     os.makedirs(folder, exist_ok=True)
-    for draw in (sand, gravel, crust, road, rock):
+    for draw in (sand, gravel, crust, road, rock, stone):
         light, height, warm = draw()
         light = np.clip(light, 0.02, None) ** 2.2
         light = np.clip(light * (MEAN / light.mean()), 0, 1)

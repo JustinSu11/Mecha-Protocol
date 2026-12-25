@@ -21,15 +21,17 @@ local ServerStorage = game:GetService("ServerStorage")
 local ROCK = Color3.fromRGB(138, 84, 60)
 -- The parts of a rock that face up are paler, as on the cliffs.
 local TOP = Color3.fromRGB(166, 129, 91)
--- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py). The ground doesn't use Limestone, so its colors stay
--- off this one.
-local STONE = Color3.fromRGB(132, 114, 91)
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
+-- arena_ground.luau).
+local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
-local STONES = { stone_top = 1.14, stone_low = 0.82 }
+local STONES = { stone_top = 1.05, stone_low = 0.84 }
 -- The sand of the ground, for what the wind blew over streets.
 local SAND = Color3.fromRGB(174, 139, 93)
--- The dust of the ground, for the footprints of mechs.
+-- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(150, 100, 62)
+-- The bottom of a footprint, where the light doesn't get.
+local HOLE = Color3.fromRGB(38, 32, 28)
 -- What most people in a section of the stands wear. The tint of a segment says which section it's in (stadium.py).
 local SECTIONS = { "#8A4038", "#46618E", "#9A7E42", "#8F9096", "#3F7A58", "#9A6236", "#3E7C80", "#6E5284" }
 -- How deep the foot of a tree is in the ground.
@@ -114,6 +116,28 @@ return function(
 		return part
 	end
 
+	-- The color of a flat sheet or a clod on the ground of a place (stain in wrecks.py), nil for everything else.
+	local function groundColor(item: Item, paint: string?): Color3?
+		if not item.ground then
+			return nil
+		end
+		local own = Color3.fromHex(item.ground.color)
+		if paint == "stain" then
+			return own
+		elseif paint == "fade" then
+			-- The strip between the place and the sand around it.
+			return own:Lerp(if list.colors then dustColor else SAND, 0.5)
+		elseif paint == "print" then
+			return own:Lerp(HOLE, 0.6)
+		elseif paint == "deep" then
+			return HOLE
+		elseif paint == "clod" then
+			-- Earth that was turned over is lighter.
+			return own:Lerp(Color3.new(1, 1, 1), 0.12)
+		end
+		return nil
+	end
+
 	-- One mesh of a piece, around the piece's own middle.
 	local function shown(item: Item, mesh: Mesh, tint: number?): MeshPart
 		local part = meshes[mesh.name]:Clone()
@@ -123,6 +147,7 @@ return function(
 		part.CanTouch = false
 		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it.
 		local isRock, isTop = item.group == "rock", mesh.paint == "top"
+		local onGround = groundColor(item, mesh.paint)
 		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
@@ -135,18 +160,20 @@ return function(
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
 			local bright = STONES[mesh.paint or ""] or 1
-			part.Material = Enum.Material.Limestone
+			part.Material, part.MaterialVariant = Enum.Material.Limestone, "ArenaStone"
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
 				math.min(stoneColor.B * bright, 1)
 			)
-		elseif mesh.paint == "stain" and item.ground then
-			part.Material = (Enum.Material :: any)[item.ground.material]
-			part.Color = Color3.fromHex(item.ground.color)
-			part.CastShadow = false
+		elseif onGround and item.ground then
+			part.Material, part.Color = (Enum.Material :: any)[item.ground.material], onGround
+			part.CastShadow = mesh.paint == "clod"
 		elseif mesh.paint == "sand" then
 			part.Material, part.Color = Enum.Material.Sand, if list.colors then dustColor else SAND
+		elseif mesh.paint == "lamp" then
+			-- The eye of the giant that still burns.
+			part.Material, part.Color = Enum.Material.Neon, Color3.fromRGB(214, 128, 44)
 		elseif mesh.colors then
 			part.Material, part.Color = Enum.Material.Plastic, Color3.fromHex(mesh.colors[tint or 1])
 		elseif mesh.material and mesh.color then
@@ -186,6 +213,10 @@ return function(
 			local scale = if rock.scale then vector(rock.scale) else Vector3.one
 			for _, mesh in kind.meshes do
 				local part = shown(kind, mesh)
+				local clod = groundColor(item, "clod")
+				if kind.group == "track" and item.ground and clod then
+					part.Material, part.Color = (Enum.Material :: any)[item.ground.material], clod
+				end
 				part.Size *= scale
 				part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(mesh.middle) * scale)
 				part.Parent = model
