@@ -1,12 +1,10 @@
-"""Packs the 21 menu pictures into MechaMenuIcons.rbxmx: python pack.py <docs/screens/icons>. Needs pillow, numpy, zstandard."""
+"""Packs the 13 border pictures into MechaBorders.rbxmx, and an empty place to run it in: python pack.py <docs/screens/icons>. Needs pillow, numpy, zstandard."""
 import base64, pathlib, sys
 import numpy as np, zstandard
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
-NAMES = {"LEADERBOARD": "leaderboard", "SETTINGS": "settings", "Scrap": "scrap", "OUTFIT": "outfit"}
-NAMES |= {f"Kind{k}": f"kind-{k.lower()}" for k in ("All", "Weapons", "Movement", "Structure", "Utility")}
-NAMES |= {f"Border{i}": f"border-{i}" for i in range(1, 13)}
+NAMES = {f"Border{i}": f"border-{i}" for i in range(1, 13)} | {"Star": "star"}
 
 
 def bleed(a):
@@ -36,7 +34,9 @@ for name, file in NAMES.items():
     data = base64.b64encode(zstandard.ZstdCompressor(19).compress(bleed(a).tobytes())).decode()
     icons += item("ModuleScript", name, f'return {{ size = {a.shape[0]}, data = "{data}" }}')
 main = (HERE / "main.luau").read_text(encoding="utf8")
-out = item("Folder", "MechaMenuIcons", inside=item("Script", "Main", main) + item("Folder", "Icons", inside=icons))
-(HERE / "MechaMenuIcons.rbxmx").write_text(f'<roblox version="4">{out}</roblox>', encoding="utf8")
+out = item("Folder", "MechaBorders", inside=item("Script", "Main", main) + item("Folder", "Icons", inside=icons))
+(HERE / "MechaBorders.rbxmx").write_text(f'<roblox version="4">{out}</roblox>', encoding="utf8")
+mark = item("ServerStorage", "ServerStorage", inside=item("Folder", "MechaBordersUpload"))
+(HERE / "borders-upload.rbxlx").write_text(f'<roblox version="4">{mark}</roblox>', encoding="utf8")
 (HERE / "names.txt").write_text("\n".join(NAMES) + "\n")
 print(len(NAMES), "pictures", len(out) // 1024, "KB")

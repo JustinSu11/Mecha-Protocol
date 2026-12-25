@@ -1,12 +1,3 @@
-LEADERBOARD
-SETTINGS
-Scrap
-OUTFIT
-KindAll
-KindWeapons
-KindMovement
-KindStructure
-KindUtility
 Border1
 Border2
 Border3
@@ -19,3 +10,4 @@ Border9
 Border10
 Border11
 Border12
+Star

@@ -1,16 +1,16 @@
 --!strict
--- The plugin that pack.py writes. In the game's place it uploads each of the 21 menu pictures once, from the account that is
--- signed in, and adds nothing to the place. It prints `IMAGE <name> <asset ID>` for each and `MECHA MENU ICONS DONE` at the end.
+-- The plugin that pack.py writes. In the empty place borders-upload.rbxlx, and in no other, it uploads each of the 13 border
+-- pictures once, from the account that is signed in. It prints `IMAGE <name> <asset ID>` for each and `MECHA BORDERS DONE` at the end.
 -- It keeps the IDs in its settings, so a run that stopped goes on where it was. Then it checks that Roblox hands each one out.
 local AssetService = game:GetService("AssetService")
 local ContentProvider = game:GetService("ContentProvider")
 local EncodingService = game:GetService("EncodingService")
 local StudioService = game:GetService("StudioService")
 
-local PLACE = 125952188173765
-local KEPT = "MechaMenuIcons20"
+local KEPT = "MechaBorders13"
 
-if game.PlaceId ~= PLACE or game:GetService("RunService"):IsRunning() then
+local mark = game:GetService("ServerStorage"):FindFirstChild("MechaBordersUpload")
+if game.PlaceId ~= 0 or not mark or game:GetService("RunService"):IsRunning() then
 	return
 end
 
@@ -27,7 +27,7 @@ local function upload(name: string, icon: { size: number, data: string }): numbe
 			return AssetService:CreateAssetAsync(image, Enum.AssetType.Image, {
 				CreatorId = StudioService:GetUserId(),
 				CreatorType = Enum.AssetCreatorType.User,
-				Name = `Menu {name}`,
+				Name = `Level {name}`,
 				Description = "Mecha Protocol menu picture from docs/screens/icons.",
 			})
 		end)
@@ -60,7 +60,7 @@ local function check(ids: { [string]: number })
 		label:Destroy()
 		print(`LOADED {name} {status}`)
 	end
-	print("MECHA MENU ICONS CHECKED")
+	print("MECHA BORDERS CHECKED")
 end
 
 task.defer(function()
@@ -78,6 +78,6 @@ task.defer(function()
 			failed += 1
 		end
 	end
-	print(`MECHA MENU ICONS DONE, {failed} failed`)
+	print(`MECHA BORDERS DONE, {failed} failed`)
 	check(ids)
 end)
