@@ -53,6 +53,19 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12252104. Judge the first arena again, after twelve rounds with a critic
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-25 21:04 UTC, by Claude
+- **Updated:** 2026-12-25 21:04 UTC
+
+You passed the twelve wrecks on 2026-12-24. After that, Justin asked to "Have an agent critique the details of the map", so a fresh agent compared the whole arena with screenshots of real games again and again, and each round changed something you haven't seen: the ground and its pictures, the cliffs in broken layers, ten of the twelve places, the fallen giant, dead mechs, plants, tracks, the lifts and the stadium. [What it found and what changed](maps/arena-critique.md), and [how it looks now](maps/arena-now.jpg). The sizes stay as Justin approved them. All of it is in #1254, still a draft.
+
+**What we need:** your [critique](models/README.md#the-critique) of the arena as a whole. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the places apart, and does a pilot see at once where to go? And look at the cliffs first: do they read as the broken sandstone of Monument Valley, and do the wrecks, the ground and the stadium look like one hand made them? Name at most three changes, the most visible first.
+
+**How we know it works:** a row in the table of results. The pictures are drawings with the real models, not from Roblox. You don't need to sync or play anything for this.
+
 ### D12250321. Two grades have new names: Calamity and Meltdown
 
 - **Owner:** Danny's agent

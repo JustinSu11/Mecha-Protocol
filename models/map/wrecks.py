@@ -42,7 +42,7 @@ from hanging import hanging
 import low_gaps
 import plants as grown
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
-from rocks import FOOT, FOOT_BARS, ROCKS, STACKS, boulders, rocks, scatter, solids, top
+from rocks import FOOT, FOOT_BARS, ROCKS, STACKS, boulders, cliff_blocks, rocks, scatter, solids, top
 import tracks
 import bpy
 import numpy as np
@@ -1407,7 +1407,7 @@ def tank_farm():
     """An oil depot. A mech stamped on its tanks as on empty cans."""
     w = Wreck("TankFarm", 5)
     cliff(w, "Arch", -189, 81, 64, 0.95)
-    cliff(w, "Wall", -76, -212, 16, 0.85)
+    cliff(w, "Wall", -70, -206, -16, 0.8)
     cliff(w, "Stack", 123, -26, 48, 0.9)
     cliff(w, "Fin", 138, -118, 40)
     cliff(w, "Stack", -164, -104, 0, 1.25)
@@ -2797,9 +2797,10 @@ BASE = METER.inverted()
 
 
 def stone(rock):
-    """What Roblox has to know about a rock, a group of stones or a footprint, and its meshes: all of it, and the pale parts that face up."""
+    """What Roblox has to know about a rock, a group of stones or a footprint, and its meshes: all of it, and the pale parts that face up.
+    A block that just broke off a cliff has none: on so small a rock they look like stains."""
     group = {"Tra": "track", "Rub": "rubble"}.get(rock.name[:3], "rock")
-    things = [(rock, None), (top(rock), "top")] if group == "rock" else [(rock, None)]
+    things = [(rock, None), (top(rock), "top")] if group == "rock" and rock.name[:5] != "Cliff" else [(rock, None)]
     meshes = []
     for thing, paint in things:
         places, *rest = triangles(thing)
@@ -2829,7 +2830,7 @@ def build():
             # The walls come up around a lift, and the lifts keep their size.
             grow = 1 if group == "wall" else GROW
             yield {"group": group, **describe(wreck, grow)}, list(pieces(wreck, grow))
-    for rock in boulders() + scatter():
+    for rock in boulders() + cliff_blocks() + scatter():
         yield stone(rock)
     for name, things in grown.plants():
         meshes = []

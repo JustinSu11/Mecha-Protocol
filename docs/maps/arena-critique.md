@@ -15,7 +15,9 @@ the place of each fault. The bar is 8 on every point.
 | 7 | 7 to 8, only rocks, wrecks and readability at 7 | two cliffs beside a lift with one round lip all around, black lines in the rock picture, a car hill whose upper half was printed, three first views without a beam of light, pale stripes that end like tape, stones like little pyramids | cliffs in square blocks without a lip that runs all around, a rock picture without steep steps, every pressed car modeled up to the top and across the corners, first views measured with the camera of the game, pale rock that gets thinner at its ends, broken stones, round corners on patches and footprints |
 | 8 | 7 to 8, only rocks and lifts at 7 | cliff feet that looked melted, one rock in front of the player with a blurred picture, two boulders that hung on a cliff, drifts of sand with a hard rim on a brown road, thin splinters on cliffs, lift floors that stood crooked in their frames (only in our drawing) | cliff feet in upright steps down to the ground, a rock picture with more grain and small holes, and flakes in places, no boulder over an edge, blown sand around each lift, no threads of rock |
 | 9 | 8, only rocks at 7 | low shelves with soft slabs instead of blocks, a sharp ridge of sand where rock starts on gentle land, slivers one cell thick, a patch with the color of sand on a wall and a stretched picture on one rock (both only in our drawing) | shelves and gentle cliff feet break into blocks too, rock starts softly on gentle land, plates one cell thick come off |
-| 10 | 7, only rocks judged | one soft cliff foot at the edge of the map with pale patches on it, and the red color of rock on smooth sand, like paint | smooth sand keeps its color up to 45 degrees, the lowest steps of a cliff have no pale tops and break into smaller blocks, and 170 groups of fallen blocks lie on and in front of them (`put_fallen`) |
+| 10 | 7, only rocks judged | one soft cliff foot at the edge of the map with pale patches on it, and the red color of rock on smooth sand, like paint | smooth sand keeps its color up to 45 degrees, the lowest steps of a cliff have no pale tops and break into smaller blocks, and 170 groups of fallen blocks lie in front of them (`put_fallen`) |
+| 11 | 7, 14 of 15 pictures at 8 | the round boulder at the foot of the last soft cliff looked like a stain, because its pale cap ended in the middle of a flat side, and the low steps behind it were still soft | fallen blocks have models of their own (`cliff_blocks` in `rocks.py`): flat breaks, clear edges, one color, a third of the triangles; four of them lie on those steps, and none lies in front of a steel wall or a dead mech |
+| 12 | **8, all four findings about rocks fixed** | loose stones on a slope hovered on its lower side | they lie on the slope as Roblox has it (`laid` in `wrecks.luau`) |
 
 ## The references
 
@@ -41,8 +43,8 @@ the place of each fault. The bar is 8 on every point.
   breaks into upright steps too, or it looks melted, and the steps get lower where the slope gets flat, or they stand there as thin walls.
   Nothing hangs out by more than 16 studs under a height of 80 studs over the ground.
 - Rock color needs rock under it. On a smooth slope it looks painted, whatever the slope, so sand stays sand up to 45 degrees.
-- Where a cliff meets the ground, blocks lie that broke off it: a large one, one on the step above and loose stone. They cover the part
-  that looks softest from up close.
+- Where a cliff meets the ground, blocks lie that broke off it: a large one, two smaller ones and loose stone. They have flat
+  breaks, clear edges and the color of the cliff, and they cover the part that looks softest from up close.
 - Cracks in a picture of rock are a hair to half a stud wide and closed over most of their length, and no step in it is steep. Equal dark lines look
   like pen strokes.
 - Players can tell from every spot which side of the arena they are on: each eighth of the wall has its own light and number.
