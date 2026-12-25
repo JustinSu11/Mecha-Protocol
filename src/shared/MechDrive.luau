@@ -71,6 +71,11 @@ local HANG_STILL = 1
 -- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
 local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 
+-- Legs that should lift a mech for PRESS_TIME seconds without lifting it are pressed down, such as by a mech that lies on
+-- it. Then they only push with PRESS_FORCE times its mass, up to PRESS_RISE studs a second, until PRESS_EASE seconds after
+-- it is free. That is three times its weight, so it still climbs along a wall.
+local PRESS_TIME, PRESS_FORCE, PRESS_RISE, PRESS_EASE = 0.1, 600, 12 * Pace, 0.3
+
 -- A flyer that aims up for this many seconds without getting any higher is under a roof.
 local ROOF_TIME = 0.25
 
@@ -90,6 +95,8 @@ local floated: { [Model]: number } = {}
 
 -- For how many seconds each mech has hung on something.
 local hangs: { [Model]: number } = {}
+-- For how many seconds something has pressed down each mech while its legs lift it.
+local presses: { [Model]: number } = {}
 -- For how many seconds each flyer has aimed up without rising.
 local stops: { [Model]: number } = {}
 
@@ -539,6 +546,16 @@ local function hangStep(mech: Model, root: BasePart, high: number, wants: boolea
 	return hung >= HANG_TIME
 end
 
+-- Whether something presses down a mech whose legs lift it. They could at once rise as fast as `wanted`, what they were told
+-- a frame ago, and it rises `rise` studs a second. Pushing with all their strength against a mech that lay on it threw both
+-- into the air as soon as one slipped off (Studio, 2026-12-25).
+local function pressStep(mech: Model, wanted: number, rise: number, seconds: number): boolean
+	local isStopped = wanted > HANG_STILL and rise > -HANG_STILL and rise < wanted / 2
+	local pressed = (presses[mech] or 0) + (if isStopped then seconds else -seconds)
+	presses[mech] = if pressed > 0 then math.min(pressed, PRESS_TIME + PRESS_EASE) else nil
+	return pressed > PRESS_TIME
+end
+
 -- The share of its speed a mech keeps on the ground it is climbing.
 local function climbStep(mech: Model, root: BasePart, below: number?): number
 	if not below then
@@ -566,6 +583,7 @@ function MechDrive.forget(mech: Model)
 	jumpHeld[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
+	presses[mech] = nil
 	stops[mech] = nil
 	trails[mech] = nil
 	crouches[mech] = nil
@@ -746,9 +764,16 @@ function MechDrive.step(
 		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
 		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
 		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
+		local strength = 2000
+		if isHeld or isOnMech then
+			strength = 0
+		elseif pressStep(mech, move.VectorVelocity.Y, going.Y, seconds) and lift > 0 then
+			lift, strength = math.min(lift, PRESS_RISE), PRESS_FORCE
+		end
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
-		move.MaxAxesForce = Vector3.new(push, if isHeld or isOnMech then 0 else root.AssemblyMass * 2000, push)
+		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * strength, push)
 	else
+		presses[mech] = nil
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
 		local rise = root.AssemblyLinearVelocity.Y

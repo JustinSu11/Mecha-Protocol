@@ -192,6 +192,7 @@ local function newMech(steer: string, at, look): any
 		}
 	end
 	move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.lookAlong(Vector3.zero, look)
 	face.MaxAngularVelocity = 0
 	local position = Vector3.new(at.X, stats.height + 1, at.Z)

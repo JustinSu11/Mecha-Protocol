@@ -455,6 +455,7 @@ local function driven(stats: MechStats.Stats): (any, any, any, { [string]: any }
 	end
 	set(stats)
 	local move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame, face.MaxAngularVelocity = CFrame.new(), 1
 	local at = Vector3.new(0, stats.height + 1, 0)
 	local root: any = {
