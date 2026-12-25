@@ -227,4 +227,16 @@ assert(math.abs(highest - 8) < 0.5 and math.abs(feetOf(climber) - 8) < 0.5, `Its
 floor += 14
 run(0.25, climber, Vector3.zero)
 assert(math.abs(feetOf(climber) - 22) < 1, `After a quarter of a second on a step its feet are {feetOf(climber)} high`)
-print("ok: legs never push off another mech, one on top of another can walk off, and one under another isn't thrown")
+
+-- Legs lift it up a rock at 150 studs a second, and the rock ends before it is up. It hops, and isn't thrown: 60 studs a
+-- second make 9 studs.
+floor += 14
+run(0.1, climber, Vector3.zero)
+assert(root.AssemblyLinearVelocity.Y > 80, "Its legs lift it quickly")
+local before = feetOf(climber)
+floor -= 200
+local top = run(1, climber, Vector3.zero)
+assert(top - before < 12, `It flies {top - before} studs up from the edge`)
+print(
+	"ok: legs never push off another mech, one on top of another can walk off, one under another isn't thrown, and none flies off an edge"
+)
