@@ -30,6 +30,8 @@ local character = {
 		return humanoid
 	end,
 }
+-- What runs when the player gets a new body.
+local wake: (any) -> () = function() end
 local player: any = {
 	UserId = 1,
 	DisplayName = "Rusty Otter",
@@ -37,9 +39,18 @@ local player: any = {
 	GetAttribute = function()
 		return nil
 	end,
-	CharacterAdded = { Connect = function() end },
+	CharacterAdded = {
+		Connect = function(_, run)
+			wake = run
+		end,
+	},
 	SetAttribute = function() end,
 }
+-- Where Roblox was asked to load the world for the player.
+local loads: { any } = {}
+player.RequestStreamAroundAsync = function(_, place: any)
+	table.insert(loads, place)
+end
 
 -- A thing that takes any call and gives nothing back.
 local function quiet(given: { [string]: any }): any
@@ -50,8 +61,10 @@ local function quiet(given: { [string]: any }): any
 	})
 end
 local event = { Connect = function() end }
+local WRECK = roblox.Vector3.new(16200, 40, 90)
 local root = {
 	CFrame = roblox.CFrame.new(),
+	Position = WRECK,
 	FindFirstChild = function()
 		return {
 			IsA = function()
@@ -121,6 +134,8 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 			GetService = function(_, name: string): any
 				if name == "ReplicatedStorage" then
 					return { Shared = reach }
+				elseif name == "Debris" then
+					return { AddItem = function() end }
 				elseif name == "Players" then
 					return {
 						PlayerAdded = {
@@ -161,6 +176,11 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 		CFrame = roblox.CFrame,
 		Vector3 = roblox.Vector3,
 		workspace = world,
+		task = {
+			spawn = function(run, ...)
+				run(...)
+			end,
+		},
 	},
 })()
 
@@ -199,12 +219,27 @@ assert(solid(), "A pilot who left the rig stayed a ghost to mechs")
 -- A mech that goes back to the dock gets new blocks, and nobody is in it.
 loseMech()
 assert(humanoid.Health == 100, "A pilot on foot died with the mech in their dock")
+assert(player.ReplicationFocus == nil and #loads == 0, "The world loads around a mech that nobody lost")
 assert(Docks.board(player), "The player didn't get into the rig again")
 loseMech()
 assert(humanoid.Health == 0, "A pilot whose mech fell out of the world stays plugged in to nothing")
+-- They look at the wreck until they wake up. Without a place to load around, Roblox took the pilot in the hangar, which isn't
+-- loaded that far from an arena. It stopped the player's device and put a box over the wreck, on 2026-12-25 in Studio.
+local wreck = player.ReplicationFocus
+assert(wreck and wreck.Position == WRECK, "The world doesn't load around the wreck that the player looks at")
+assert(wreck.Parent == world, "Roblox can't load around a place that isn't in the world")
+assert(wreck.Anchored and not wreck.CanCollide and not wreck.CanQuery, "The place of the wreck is in the way")
+assert(loads[1] == rig.Position, "The hangar doesn't load before they wake up there")
 
 -- Someone who quits takes their mech along. That is no death.
 humanoid.Health = 100
+wake({
+	WaitForChild = function()
+		assert(player.ReplicationFocus == nil, "The new clone falls through a floor that isn't loaded")
+		return nil
+	end,
+})
+assert(player.ReplicationFocus == nil, "The world still loads around the wreck once they are awake")
 Docks.dock(player)
 assert(Docks.board(player), "The player didn't get into the rig after waking up")
 leave(player)
