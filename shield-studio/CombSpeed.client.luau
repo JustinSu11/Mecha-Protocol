@@ -121,4 +121,109 @@ workspace:GetAttributeChangedSignal("CombSpeed"):Connect(function()
 	isRunning = false
 	print("COMBSPEED done")
 end)
+
+-- The worst case, the same each time: CombWall on Workspace (client) puts that many extra shields into the view as it is
+-- now, 180 to 900 studs away. In turns there are none, the plain old ones, the new ones, new ones that are hit twice a
+-- second each, and such ones of which two a second break and come back.
+local Bursts = require(Client:WaitForChild("Bursts")) :: any
+local WIDE = 110
+type Extra = { mech: Model, root: Part, bubble: BasePart?, at: CFrame }
+
+local function wall(count: number, stage: string): string
+	local camera = workspace.CurrentCamera
+	local extras: { Extra } = {}
+	local random = Random.new(7)
+	local function fill(extra: Extra)
+		local bubble = (_G :: any).CombBubble(extra.root, extra.at, WIDE)
+		local lines = bubble:FindFirstChild("Lines")
+		if lines then
+			local away = (bubble.Position - camera.CFrame.Position).Magnitude
+			lines.Transparency = math.clamp((away - 400) / 250, 0, 1)
+		end
+		extra.bubble = bubble
+	end
+	workspace:SetAttribute("CombOff", if stage == "old" then true else nil)
+	if stage ~= "none" then
+		for i = 1, count do
+			local column, row = (i - 1) % 8, (i - 1) // 8
+			local rows = math.ceil(count / 8)
+			local x, y = (column + 0.5) / 8, (row + 0.5) / rows
+			local ray = camera:ViewportPointToRay(camera.ViewportSize.X * x, camera.ViewportSize.Y * y)
+			local mech, root = Instance.new("Model"), Instance.new("Part")
+			root.Size, root.Transparency, root.Anchored = Vector3.one, 1, true
+			root.CanCollide, root.CanQuery, root.CanTouch = false, false, false
+			root.CFrame = CFrame.new(ray.Origin + ray.Direction * (180 + (i * 137) % 720))
+			root.Parent = mech
+			mech.Name, mech.PrimaryPart = "CombExtra", root
+			mech.Parent = workspace
+			local extra: Extra = { mech = mech, root = root, bubble = nil, at = root.CFrame }
+			fill(extra)
+			table.insert(extras, extra)
+		end
+	end
+	local hitDebt, breakDebt = 0, 0
+	local storm = RunService.Heartbeat:Connect(function(passed)
+		if stage ~= "hits" and stage ~= "breaks" then
+			return
+		end
+		hitDebt += passed * count * 2
+		while hitDebt >= 1 do
+			hitDebt -= 1
+			local extra = extras[random:NextInteger(1, #extras)]
+			local bubble = extra.bubble
+			if bubble then
+				local way = ((camera.CFrame.Position - bubble.Position).Unit + random:NextUnitVector() * 0.7).Unit
+				local isSmall = random:NextNumber() < 0.7
+				local at = bubble.Position + way * WIDE / 2
+				Bursts.play("Ripple", Bursts.facing(at, way), if isSmall then 0.55 else 1, { on = bubble })
+				Honeycombs.touch(bubble, way, if isSmall then 0.13 else 0.3)
+			end
+		end
+		breakDebt += if stage == "breaks" then passed * 2 else 0
+		while breakDebt >= 1 do
+			breakDebt -= 1
+			local extra = extras[random:NextInteger(1, #extras)]
+			local bubble = extra.bubble
+			if bubble then
+				extra.bubble = nil
+				Honeycombs.shatter(extra.mech, bubble, random:NextUnitVector())
+				task.delay(2, function()
+					if extra.mech.Parent then
+						fill(extra)
+					end
+				end)
+			end
+		end
+	end)
+	task.wait(2)
+	local result = measure(7)
+	storm:Disconnect()
+	for _, extra in extras do
+		extra.mech:Destroy()
+		if extra.bubble then
+			extra.bubble:Destroy()
+		end
+	end
+	workspace:SetAttribute("CombOff", nil)
+	task.wait(2.2)
+	return result
+end
+
+workspace:GetAttributeChangedSignal("CombWall"):Connect(function()
+	local count = workspace:GetAttribute("CombWall")
+	if typeof(count) ~= "number" or count < 1 or isRunning then
+		return
+	end
+	isRunning = true
+	local stages = { "none", "old", "new", "hits", "breaks" }
+	for round = 1, 2 do
+		for i = 1, #stages do
+			local stage = stages[if round == 1 then i else #stages + 1 - i]
+			print(`COMBWALL {count} extra shields, round {round}, {stage}: {wall(count, stage)}`)
+		end
+	end
+	isRunning = false
+	workspace:SetAttribute("CombWall", nil)
+	print("COMBWALL done")
+end)
 print("COMBSPEED ready")

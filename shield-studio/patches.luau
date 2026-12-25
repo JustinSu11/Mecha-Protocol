@@ -91,6 +91,19 @@ function patches.shields(map)
 		"	local strongest = 0\n",
 		"	local strongest = 300\n"
 	)
+	-- The speed test makes extra bubbles the way the game makes them.
+	local client = patches.at(map, { "StarterPlayer", "StarterPlayerScripts", "Client" })
+	patches.patch(
+		client:FindFirstChild("Shields"),
+		"\nreturn Shields",
+		"\n(_G :: any).CombBubble = makeBubble\nreturn Shields"
+	)
+	-- The speed test of the arena starts only some scripts of the game.
+	local arena = client.Parent:FindFirstChild("ArenaPlayClient")
+	if arena then
+		patches.patch(arena, '"Hits", ', '"Hits", "Shields", ')
+		print("the arena's test starts the shields too")
+	end
 	patches.add("Script", "ShieldStorm", "ShieldStorm.server.luau", map:GetService("ServerScriptService"))
 	patches.add(
 		"LocalScript",
