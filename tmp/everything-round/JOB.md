@@ -146,6 +146,12 @@ Every 10 seconds there are new lines now, `FRAMES cost` (what takes the time in 
     `workspace:SetAttribute("CombSpeed", 3)`: 72 seconds with and without the honeycombs. All COMBSPEED lines, and one picture of a shield that breaks. The script
     says so if a round measured nothing. Then go closer.
 
+22. **The jumping spider.** After steps 20 and 21, in `everything-test.rbxl`: put `tmp/everything-round/bounce.client.luau` into `StarterPlayerScripts` as a LocalScript.
+    Get into a match with the same spider and go to the ledge at 10975, 178, 3426 (move the mech there on the server if that is quicker: anchor its root, set the CFrame 5 studs
+    over the ground beside the ledge, unanchor). Drive against the ledge from a few sides, let go of all keys, and wait 5 seconds each time. When it jumps,
+    it prints 120 lines with `BOUNCE`. I need two of those blocks whole, the picture, and which parts of the mech touch the ledge.
+    Then the same with a two-legged mech and wheels at the same spot, 1 minute each: only whether they jump too.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
