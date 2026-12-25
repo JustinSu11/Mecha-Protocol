@@ -92,6 +92,9 @@ mech, which must not leave the mech.
    - In the last 3 seconds before a match nothing says "You can build and shop while you wait".
    - The big screens in the yard: K/D, WINS and MECHS DESTROYED in full, no dots.
    - Numbers of a part from a thousand up have a comma: "Reaches 2,260 studs".
+15e. **How far a player sees and hits.** On the server print `workspace.StreamingEnabled, StreamingMinRadius, StreamingTargetRadius, StreamOutBehavior`. Then in a
+   match stand still, put a bot 2,000 studs away in the open (on the server, `PivotTo`), aim at it with a cannon and fire: is the bot there on the player's screen, does
+   the hit count, and what shows? If the bot isn't there at all, say from which distance on.
 
 ## C. Phone, tablet, controller (pick the device BEFORE Play)
 
