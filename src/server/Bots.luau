@@ -62,6 +62,9 @@ type Bot = {
 	backOutUntil: number,
 	-- Since when a melee bot is on its enemy and hitting it.
 	onSince: number?,
+	-- Where one on wheels or tracks wants to go while it chases its enemy, in radians, and how fast that turns.
+	heading: number?,
+	turning: number,
 	-- Whether it holds the boost key, and its boost meter.
 	boosts: boolean,
 	meter: Boost.Meter,
@@ -361,6 +364,33 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
 end
 
+-- Steers a melee bot on wheels or tracks after an enemy that moves. `way` is the way to that one. Returns whether it needs
+-- the boost.
+local function chase(
+	mech: Model,
+	bot: Bot,
+	root: BasePart,
+	target: Model,
+	way: Vector3,
+	speed: number,
+	push: number
+): boolean
+	local body = target.PrimaryPart
+	local going = if body then body.AssemblyLinearVelocity else Vector3.zero
+	local flat = Vector3.new(1, 0, 1)
+	local top = speed * (if BotBrain.canBoost(bot.meter.left, bot.boosts, false) then Boost.SPEED else 1) + push
+	local strafes = target:GetAttribute("Steer") == "strafe"
+	local wanted = BotBrain.chase(way * flat, going * flat, strafes, MechDrive.braking(mech), top)
+	local heading = math.atan2(-wanted.X, -wanted.Z)
+	bot.turning = if bot.heading then BotBrain.turning(heading, bot.heading, bot.turning, THINK_EVERY) else 0
+	bot.heading = heading
+	local aim = heading + bot.turning * BotBrain.LATE
+	local facing = Vector3.new(-math.sin(aim), 0, -math.cos(aim))
+	local fast = wanted:Dot(root.CFrame.LookVector)
+	bot.direction, bot.facing = facing * math.clamp(fast / speed, 0, 1), facing
+	return fast > speed
+end
+
 local function isTurning(detour: Detour.Detour?, now: number): boolean
 	return detour ~= nil and not detour.turned and now < detour.endsAt - detour.lasts + TURN_FOR
 end
@@ -421,6 +451,8 @@ local function think(mech: Model, bot: Bot, now: number)
 
 	local distance = (goal - position).Magnitude
 	local at = goal
+	local push = mech:GetAttribute("Push")
+	local thrust = if typeof(push) == "Vector3" then -push.Z else 0
 	local left = if sees and isMelee and target and distance <= CLOSE then closest(target, position, false) else nil
 	if left and target then
 		-- It takes its enemy's weapons first. While it hits it, it stays on one until that breaks off. An arm takes one that
@@ -438,6 +470,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.weapon = nil
 	end
+	local way = at - position
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	if sees and isMelee and body then
@@ -475,10 +508,16 @@ local function think(mech: Model, bot: Bot, now: number)
 	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
 	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
 	bot.onSince = if isOn then bot.onSince or now else nil
+	local isChasing, isShort = false, false
 	if isMelee then
 		local steer, turnRate = mech:GetAttribute("Steer"), mech:GetAttribute("TurnRate")
-		local isFree = sees and spot == at and not isOn and now >= math.max(bot.backOutUntil, bot.aheadUntil)
-		if isFree and Detour.needed(mech) and typeof(steer) == "string" and typeof(turnRate) == "number" then
+		local isFree = sees and spot == at and Detour.needed(mech) and not isFreeing
+		local going = if body then body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) else Vector3.zero
+		isChasing = isFree and going.Magnitude > speed * BotBrain.CHASES_FROM
+		if isChasing and target then
+			bot.gear = 1
+			isShort = chase(mech, bot, root, target, way, speed, thrust)
+		elseif isFree and not isOn and typeof(steer) == "string" and typeof(turnRate) == "number" then
 			local forward = root.CFrame.LookVector
 			local flat = Vector3.new(forward.X, 0, forward.Z)
 			local off = if flat.Magnitude > 0.1 then math.acos(math.clamp(flat.Unit:Dot(toward), -1, 1)) else 0
@@ -490,6 +529,9 @@ local function think(mech: Model, bot: Bot, now: number)
 		else
 			bot.gear = 1
 		end
+	end
+	if not isChasing then
+		bot.heading = nil
 	end
 	-- One that cuts or punches its enemy is where it wants to be.
 	if isOn or (position - bot.cagedFrom).Magnitude > CAGE then
@@ -549,9 +591,14 @@ local function think(mech: Model, bot: Bot, now: number)
 	local strafes = mech:GetAttribute("Steer") == "strafe"
 	local gap = if left and strafes then (left.spot - position).Magnitude else distance
 	local away = if body then body.AssemblyLinearVelocity:Dot(toward) / math.max(speed, 1) else 0
-	local push = mech:GetAttribute("Push")
-	local thrusts = typeof(push) == "Vector3" and -push.Z > LEAST_PUSH
-	boost(mech, bot, BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts, away, thrusts))
+	local thrusts = thrust > LEAST_PUSH
+	boost(
+		mech,
+		bot,
+		if isChasing
+			then isClosingIn and isShort and BotBrain.canBoost(bot.meter.left, bot.boosts, thrusts)
+			else BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts, away, thrusts)
+	)
 
 	if now < bot.waitUntil and not sees and not back then
 		bot.direction = Vector3.zero
@@ -599,6 +646,8 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedAt = os.clock(),
 		backOutUntil = 0,
 		onSince = nil,
+		heading = nil,
+		turning = 0,
 		boosts = false,
 		meter = Boost.new(),
 		detour = nil,

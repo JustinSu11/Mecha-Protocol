@@ -9,7 +9,7 @@ local StudioService = game:GetService("StudioService")
 
 local PLACE = 0
 -- One key for each round: under an old key, a mesh that changed keeps its old ID.
-local KEPT = "MechaWrecks1"
+local KEPT = "MechaWrecks2"
 local CORNER = 24
 
 if game.PlaceId ~= PLACE or game:GetService("RunService"):IsRunning() then
