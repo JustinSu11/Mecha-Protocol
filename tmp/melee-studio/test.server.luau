@@ -96,22 +96,23 @@ local function nearest(mech: Model, other: Model): number
 	return least
 end
 
+-- Duels won and fought by each melee mech with the best pilot, by the damage of a blade.
+local tally: { [string]: { number } } = {}
 type Arm = { name: string, good: boolean?, apart: number? }
 local function duel(index: number, melee: string, other: string, round_: number, arm: Arm?)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
-	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
-	-- Walls that nobody sees and that let shots through, so nobody drives off the edge.
+	local middle = Vector3.new(20000 + index * 2300, FLOOR, 0)
+	-- 2,000 by 2,400 studs of floor, wide enough that a mech which backs away isn't in a corner right away. The walls let
+	-- shots through and nobody sees them.
 	local stage = {
-		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, 650), 0),
-		block(Vector3.new(880, 400, 1300), middle + Vector3.new(0, -200, -650), 0),
-		block(Vector3.new(90, 600, 2040), middle + Vector3.new(390, 300, 0), 1),
-		block(Vector3.new(90, 600, 2040), middle + Vector3.new(-390, 300, 0), 1),
-		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, 1230), 1),
-		block(Vector3.new(700, 600, 90), middle + Vector3.new(0, 300, -1230), 1),
-		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, 1150), 1),
-		block(Vector3.new(90, 600, 400), middle + Vector3.new(390, 300, -1150), 1),
-		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, 1150), 1),
-		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, -1150), 1),
+		block(Vector3.new(2040, 400, 1300), middle + Vector3.new(0, -200, 650), 0),
+		block(Vector3.new(2040, 400, 1300), middle + Vector3.new(0, -200, -650), 0),
+		block(Vector3.new(90, 600, 1300), middle + Vector3.new(1045, 300, 650), 1),
+		block(Vector3.new(90, 600, 1300), middle + Vector3.new(1045, 300, -650), 1),
+		block(Vector3.new(90, 600, 1300), middle + Vector3.new(-1045, 300, 650), 1),
+		block(Vector3.new(90, 600, 1300), middle + Vector3.new(-1045, 300, -650), 1),
+		block(Vector3.new(2040, 600, 90), middle + Vector3.new(0, 300, 1245), 1),
+		block(Vector3.new(2040, 600, 90), middle + Vector3.new(0, 300, -1245), 1),
 	}
 	local apart = if arm and arm.apart then arm.apart else APART
 	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, apart / 2)), false)
@@ -146,7 +147,7 @@ local function duel(index: number, melee: string, other: string, round_: number,
 		local a, b = one.mech.PrimaryPart, two.mech.PrimaryPart
 		for _, body in { a, b } do
 			local off = body.Position - middle
-			if math.abs(off.X) > 400 or math.abs(off.Z) > 1240 or off.Y < -60 then
+			if math.abs(off.X) > 1060 or math.abs(off.Z) > 1240 or off.Y < -60 then
 				fell = `{if body == a then "itself" else "the other"} left the floor at {round(os.clock() - start)} s`
 			end
 		end
@@ -255,6 +256,11 @@ local function duel(index: number, melee: string, other: string, round_: number,
 		`| {fell or "nobody left the floor"}`,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
 	)
+	if arm and arm.good and arm.apart ~= nil and other ~= "guns" then
+		local key = `{(string.gsub(melee, "Cloak", ""))} cut {Parts.list.JunkBlade.cut}`
+		local now = tally[key] or { 0, 0 }
+		tally[key] = { now[1] + (if two.goneAt and not one.goneAt then 1 else 0), now[2] + 1 }
+	end
 	for _, fighter in { one, two } do
 		if fighter.mech.Parent then
 			fighter.mech:Destroy()
@@ -275,11 +281,31 @@ local function watchFrom(at: Vector3)
 	end
 end
 
+local function runJobs(jobs: { { any } })
+	say(`{#jobs} duels, {AT_ONCE} at a time, a blade cuts for {Parts.list.JunkBlade.cut}`)
+	local nextJob, busy = 1, 0
+	for lane = 1, AT_ONCE do
+		busy += 1
+		task.spawn(function()
+			while jobs[nextJob] do
+				local job = jobs[nextJob]
+				nextJob += 1
+				duel(lane, job[1], job[2], job[3], job[4])
+				task.wait(2)
+			end
+			busy -= 1
+		end)
+	end
+	while busy > 0 do
+		task.wait(0.5)
+	end
+end
+
 -- Buzzsaw and Gorilla against mechs with guns and as much Power, from three distances and cloaked. "medium": both sides are
 -- bots of medium skill. "good": both are the best bots, and the melee mech never lets go, as a player wouldn't.
 local ENEMIES = { buzzsaw = { "gunCarBig", "gunWalkerBig" }, gorilla = { "gunCar", "gunWalker" } }
 local function runEqual()
-	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
+	watchFrom(Vector3.new(22300, FLOOR + 60, 0))
 	local jobs: { { any } } = {}
 	for run = 1, 4 do
 		for _, level in { "good", "medium" } do
@@ -302,22 +328,22 @@ local function runEqual()
 			end
 		end
 	end
-	say(`{#jobs} duels, {AT_ONCE} at a time`)
-	local nextJob, busy = 1, 0
-	for lane = 1, AT_ONCE do
-		busy += 1
-		task.spawn(function()
-			while jobs[nextJob] do
-				local job = jobs[nextJob]
-				nextJob += 1
-				duel(lane, job[1], job[2], job[3], job[4])
-				task.wait(2)
+	runJobs(jobs)
+	-- When Buzzsaw wins far too often or too rarely, its duels run again with another damage, to pick a number from.
+	local first = tally[`buzzsaw cut {Parts.list.JunkBlade.cut}`] or { 0, 1 }
+	local share = first[1] / first[2]
+	if share > 0.78 or share < 0.45 then
+		Parts.list.JunkBlade.cut = if share > 0.78 then 19 else 30
+		local again: { { any } } = {}
+		for _, job in jobs do
+			if string.find(job[1], "buzzsaw") and job[4].good and job[2] ~= "guns" then
+				table.insert(again, { job[1], job[2], job[3] + 10, job[4] })
 			end
-			busy -= 1
-		end)
+		end
+		runJobs(again)
 	end
-	while busy > 0 do
-		task.wait(0.5)
+	for key, now in tally do
+		say(`tally {key}: {now[1]} of {now[2]}`)
 	end
 	say("RESULT equal done")
 end
