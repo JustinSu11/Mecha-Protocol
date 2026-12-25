@@ -230,7 +230,10 @@ local function client(rules: any): any
 				end,
 			},
 			require = function(name)
-				return if name == "GameSound" then rules else {}
+				return if name == "GameSound"
+					then rules
+					elseif name == "MechSize" then (require)("../src/shared/MechSize")
+					else {}
 			end,
 			workspace = { CurrentCamera = camera, Terrain = {} },
 			Instance = { new = make },
@@ -555,6 +558,28 @@ sounds.play("PartBreak", Vector3.new(1100, 0, 0))
 assert(#heard == 0)
 sounds.play("PartBreak", near)
 assert(#heard == 1, "A sound that never played holds the next one back")
+
+-- The camera follows a mech of 330 studs from 900 studs away. Its own steps are heard, and another mech's there aren't.
+sounds = client(full)
+local root = {
+	Position = Vector3.new(0, 0, -900),
+	Parent = {
+		GetAttribute = function()
+			return 330
+		end,
+	},
+	IsA = function()
+		return true
+	end,
+}
+local looking = camera :: any
+looking.CameraSubject = root
+table.clear(heard)
+sounds.play("Step", root.Position - Vector3.new(0, 165, 0))
+assert(#heard == 1, "A giant mech's own steps are silent")
+sounds.play("Step", Vector3.new(900, 0, 0))
+assert(#heard == 1, "Another mech's steps carry farther than before")
+looking.CameraSubject = nil
 
 -- The player's own warning is heard over the fight: the rest drops by 6 dB under it.
 assert(list.LowPower.warns and not list.MissileLock.warns)
