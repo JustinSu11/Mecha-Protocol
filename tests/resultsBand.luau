@@ -225,8 +225,10 @@ local state: HudText.State = {
 	news = "",
 }
 local computer, phone = roblox.Vector2.new(1280, 662), roblox.Vector2.new(844, 332)
+-- Whether the plate that says who destroyed the player's mech is up.
+local isWrecked = false
 local function show(screen: any?)
-	band.show(HudText.results(state), state, screen or computer, false)
+	band.show(HudText.results(state), state, screen or computer, false, isWrecked)
 end
 local function nextResults()
 	state.phase = "Fight"
@@ -247,6 +249,16 @@ assert(holdsPad(), "A controller can't use the results")
 isWindowOpen = true
 assert(not holdsPad(), "A controller is taken from the open window to the results behind it")
 isWindowOpen = false
+
+-- In a fight alone against bots the match ends with the player's own mech. The results wait until the plate that says who
+-- did it is gone, and the buttons on foot already make room. In Studio on 2026-12-25 the results hid it after 0.4 seconds.
+isWrecked = true
+nextResults()
+assert(not band.frame.Visible, "The results cover who destroyed the mech")
+assert(attributes.ResultsUp == true, "The buttons on foot come up for a moment before the results")
+isWrecked = false
+show()
+assert(band.frame.Visible and attributes.ResultsUp == true, "The results never come after the plate")
 
 -- FIGHT AGAIN queues, says so with the clock, and can be cancelled.
 press("Fight again")
@@ -347,7 +359,7 @@ local function rows(screen: any, size: number, place: number?): ({ string }, { s
 	end
 	state.board, state.squad = board, if place then (place - 1) // size + 1 else nil
 	nextResults()
-	band.show(HudText.results(state), state, screen, false)
+	band.show(HudText.results(state), state, screen, false, false)
 	press("Everyone's scores")
 	local names, lit: { string } = {}, {}
 	for _, item in made do

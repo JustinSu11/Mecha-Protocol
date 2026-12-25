@@ -12,7 +12,7 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WreckPlate = {}
 
--- Seconds it stays.
+-- Seconds it stays. MatchClock gives the results this much longer when it was the last player's mech.
 local SHOWN_FOR = 4
 -- Below this many pixels of width or height, it is smaller.
 local SMALL, SHORT = 600, 500
@@ -93,6 +93,13 @@ local function build(gui: ScreenGui, name: string, banner: string?): Frame
 	return plate
 end
 
+local current: Frame? = nil
+-- Whether it is up now. The match results wait for that: in a fight alone against bots they are due at the same moment, and
+-- hid it after 0.4 seconds.
+function WreckPlate.isUp(): boolean
+	return current ~= nil and current.Parent ~= nil
+end
+
 function WreckPlate.start()
 	local wrecked = ReplicatedStorage:WaitForChild("Wrecked", math.huge)
 	if not wrecked or not wrecked:IsA("RemoteEvent") then
@@ -103,7 +110,6 @@ function WreckPlate.start()
 	gui.Name = "WreckPlate"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local current: Frame? = nil
 	wrecked.OnClientEvent:Connect(function(name: unknown, banner: unknown)
 		if type(name) ~= "string" then
 			return
@@ -115,11 +121,10 @@ function WreckPlate.start()
 		local plate = build(gui, name, if type(banner) == "string" then banner else nil)
 		current = plate
 		local ends = os.clock() + SHOWN_FOR
-		-- The match results take nearly the whole height, and it stuck out below them.
 		local function place()
 			local taken = math.max(AfterDeath.room(), FightButton.room(), HangarPrompts.room())
 			plate.Position = UDim2.new(0.5, 0, 1, -math.max(HIGH * TvScale.size(gui).Y, taken + GAP))
-			plate.Visible = not HangarMenu.isOpen() and not HangarMenu.showsResults()
+			plate.Visible = not HangarMenu.isOpen()
 		end
 		place()
 		Ui.pop(plate)
