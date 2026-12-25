@@ -146,8 +146,9 @@ function FightFeedback.start()
 			markUntil, countUntil = now + MARK_FOR, now + COUNT_FOR
 			GameSounds.play("HitMark")
 		end
-		-- Power only goes down when a part breaks off, and most hits break nothing.
-		if nowPower < power or nowTaken > taken then
+		-- Power only goes down when a part breaks off, and most hits break nothing. The closing circle also breaks parts
+		-- off, but it isn't a hit: the edges already glow for as long as a mech is outside.
+		if nowTaken > taken then
 			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(math.max(power - nowPower, nowTaken - taken))))
 			hitAt = now
 		end

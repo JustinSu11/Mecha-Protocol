@@ -179,6 +179,8 @@ end
 assert(bottom() == 96, `The prompts are {bottom()} pixels up, not 96`)
 card = 208
 assert(bottom() > 208, "The prompts are under the card that shows after a death")
+-- Whatever comes up above them has to know how high they reach. The row is as high as the screen here.
+assert(HangarPrompts.room() == bottom() + screen.Y, "Nobody else knows how much room the prompts take")
 card = 0
 -- And above the FIGHT button.
 fight = 134
@@ -194,6 +196,8 @@ look()
 assert(prompt.MaxActivationDistance == 0, "E gets a spectator into their own mech")
 left(prompt)
 assert(not plates[prompt], "The prompt stays on the screen while watching")
+look()
+assert(HangarPrompts.room() == 0, "Prompts that are gone still take up room")
 watching = nil
 look()
 assert(prompt.MaxActivationDistance == 10, "After watching, the player can't get into their mech")

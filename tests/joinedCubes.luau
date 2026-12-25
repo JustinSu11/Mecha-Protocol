@@ -645,6 +645,9 @@ assert(math.abs(drained:GetAttribute("Shield") - math.ceil(300 - whole * 0.02)) 
 assert(MechHealth.condition(drained) == 1, "No part is hurt while the shield holds")
 local seconds = 1
 while not exploded and seconds < 200 do
+	-- None of it is a hit. In Studio on 2026-12-25, the screen flashed and a hit sounded every second outside.
+	local hits = (drained:GetAttribute("Hits") or 0) + drained:GetAttribute("Taken")
+	assert(hits == 0, "The circle feels like being shot")
 	MechHealth.wear(drained, 0.02)
 	seconds += 1
 end

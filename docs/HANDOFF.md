@@ -67,8 +67,10 @@ Justin decided on 2026-12-24 that nobody collects Scrap in the arena anymore: [a
 ### D12242356. Judge the landmarks of the seven new maps
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-24 23:56 UTC, by Claude
+- **Updated:** 2026-12-25 00:40 UTC
+- **Reply:** **[Round 1 passes](models/README.md#results) for telling the maps apart.** Both blind reads separated the seven. We both guessed a stepped shrine for Slag Works, and one read the broken ring at Watch Hill as a dish. Keep all seven designs and the scale. For #1343 please favor the wave profile and a clear skyline behind the lava needle in the map previews. Give one geyser jet a wider spray if it still reads as a statue in motion. Check the arch edge-on against the needle in the first Roblox pass.
 
 The game gets 8 maps, and each new one has a landmark in its middle that no other map has. They are nature or a dead giant, because only those may be larger than a mech, the same rule as for the wrecks you just passed. Justin saw the pictures and said "Yeah that works for the maps", so the kinds of landmark are settled. Nothing is uploaded yet, so shapes and details can still change. All of it is in #1343, a draft.
 
@@ -2322,7 +2324,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-24 22:39 UTC
+- **Checked:** 2026-12-25 00:40 UTC
 
 ### Rejoin save verified on c879d659
 

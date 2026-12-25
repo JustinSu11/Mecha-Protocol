@@ -81,7 +81,7 @@ local LINES_GAP = Ui.pick(6, 4)
 -- room for the clock, the letters of the names, the scores and the clock, and the gap below.
 local TEAMS = {
 	big = { top = 10, height = 40, bar = 8, side = 190, clock = 80, name = 15, score = 20, time = 26 },
-	small = { top = 5, height = 29, bar = 6, side = 96, clock = 52, name = 11, score = 14, time = 17 },
+	small = { top = 5, height = 29, bar = 6, side = 116, clock = 52, name = 11, score = 14, time = 17 },
 }
 local TEAM_GAP, TEAM_TOP = 6, 8
 -- The player's squad and the other one, and how see-through the empty part of a bar is.

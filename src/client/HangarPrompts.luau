@@ -25,6 +25,12 @@ local REFRESH_EVERY = 0.1
 local BOTTOM, ABOVE_THUMBS, NARROW = ShopUi.pick(96, 54), 170, 600
 local GAP = 8
 
+-- How much of the screen's bottom the prompts take up now.
+local taken = 0
+function HangarPrompts.room(): number
+	return taken
+end
+
 function HangarPrompts.start()
 	local player = Players.LocalPlayer
 	local gui = Instance.new("ScreenGui")
@@ -127,8 +133,10 @@ function HangarPrompts.start()
 	while true do
 		local room = if TvScale.size(gui).X < NARROW then ABOVE_THUMBS else BOTTOM
 		-- Above the FIGHT button, or above the card of a destroyed mech.
-		local below = math.max(AfterDeath.room(), FightButton.room())
-		row.Position = UDim2.new(0.5, 0, 1, -(if below > 0 then math.max(room, below + GAP) else room))
+		local under = math.max(AfterDeath.room(), FightButton.room())
+		local below = if under > 0 then math.max(room, under + GAP) else room
+		row.Position = UDim2.new(0.5, 0, 1, -below)
+		taken = if next(panels) then below + TvScale.size(row).Y else 0
 		if isCovered() then
 			for prompt in shown do
 				hide(prompt)
