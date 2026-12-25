@@ -138,7 +138,8 @@ local SHIELD, PALE, AZURE = { 190, 240, 255 }, { 232, 245, 255 }, { 60, 150, 255
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 
 local effects: { [string]: Effect } = {
-	-- Where a shot goes into a shield. `src/client/Honeycombs.luau` lights up the tiles of the bubble around it.
+	-- Where a shot goes into a shield. `src/client/Honeycombs.luau` lights up the tiles of the bubble around it, so the flash
+	-- stays small enough to leave them in sight.
 	Ripple = {
 		often = true,
 		layers = {
@@ -148,8 +149,8 @@ local effects: { [string]: Effect } = {
 				at = 0,
 				lasts = 0.12,
 				color = PALE,
-				from = 40,
-				to = 58,
+				from = 26,
+				to = 38,
 				count = 1,
 				puff = "Star",
 				speed = 0,
@@ -161,8 +162,8 @@ local effects: { [string]: Effect } = {
 				at = 0,
 				lasts = 0.12,
 				color = PALE,
-				from = 84,
-				to = 52,
+				from = 56,
+				to = 34,
 				count = 1,
 				puff = "Flare",
 				speed = 0,
@@ -173,8 +174,8 @@ local effects: { [string]: Effect } = {
 				at = 0,
 				lasts = 0.32,
 				color = AZURE,
-				from = 54,
-				to = 62,
+				from = 44,
+				to = 50,
 				count = 1,
 				puff = "Glow",
 				speed = 0,
@@ -196,10 +197,10 @@ local effects: { [string]: Effect } = {
 				layer = 5,
 				kind = "Puffs",
 				at = 0,
-				lasts = 0.3,
+				lasts = 0.22,
 				color = SHIELD,
-				from = 32,
-				to = 46,
+				from = 18,
+				to = 30,
 				count = 1,
 				puff = "Molten",
 				-- It lies flat on the bubble, and only what moves has a side that faces forward.
