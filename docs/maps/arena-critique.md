@@ -81,6 +81,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 | 1 | 3.9 to 5.0 | flat single-color ground, smooth walls for cliffs, nothing to go to in many first views | open ground filled, plants of each map's own kind, a goal in view of the lifts, the cliffs drawn as Roblox builds them |
 | 2 | 3.5 to 4.6, the first arena 4.8 | no fair at the fairground, crates for dead mechs, smeared cliff edges, ball-shaped trees, water like a sticker | stops of each map's show in front of the lifts, wrecks and cliffs of the first arena's seventh round, new tree crowns, gravel shores |
 | 3 (three maps) | 3.9 to 4.9, the first arena 5.3 | the crystals, coral and trees of a map in hardly any first view, plants in the color of the rock, a needle in the color of the cliffs, a fair of specks | crystals, coral and trees around the lifts, plants in a color of their own, a dark needle |
+| 4 | 4.0 to 5.1, the first arena 4.9 and 5.5 | nothing at the foot of the cliffs, small things spread too thin, rock and ground of one color, a wave like a wall | fallen blocks at the cliffs, twice as many stops, one beside the other, new rock and road colors, a wave of ice sheets with icicles and snow, a stronger geyser |
 
 What they taught, on top of the rules above:
 
@@ -98,3 +99,9 @@ What they taught, on top of the rules above:
   otherwise, so for three rounds all cliffs were wax in our pictures and not in the game (`add_mesh` in `scene.py`).
 - Compare a drawing with the data of the game before a critic sees it. The ground's color that ran up the cliffs in round 2 was only in
   our drawing.
+- Roblox draws a face only from the side it looks to. The rock of all seven landmarks was inside out, and Blender showed it like any
+  other. `Rock.mesh` in `nature.py` stops now at a mesh with a negative volume.
+- A change to a landmark can close a way under it. Icicles that end lower than 105 design studs cut two lifts off, so run the test matches
+  (`mixes.py`) after each one.
+- All eight arenas get the same brief, the same kinds of pictures and the same bar: 8 on all eight points. A grade next to another map says
+  nothing about the bar.

@@ -20,7 +20,7 @@ KINDS = {"snow": dict(code="#eaf2f8", rough=0.8, grain=0.1)}
 
 
 def wave(w):
-    r = Rock((-330, -262, -40), (330, 270, 350), 3.0, seed=31)
+    r = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     along = (r.x + 330) / 660
     # It grows toward one end, where it broke off: there one looks into the hollow under it.
     tall = 0.3 + 0.7 * smoothstep(-0.04, 0.74, along) + 0.03 * np.sin(r.x / 31) + 0.02 * np.sin(r.x / 13 + 2)
@@ -36,7 +36,7 @@ def wave(w):
     # It froze in sheets, one over the next, each with an edge that runs up its back and over the lip.
     sheet = (r.x + 16 * np.sin(r.z / 95) + 60 * r.noise.rough(r.x / 150, r.y * 0 + 9, r.z / 400, 2)) / 74
     sheet = sheet - np.floor(sheet)
-    r.d -= (sheet * 17 * (1 - smoothstep(0.93, 1.0, sheet)) - 6) * smoothstep(0.0, 0.12, done)
+    r.d -= (sheet * 17 * (1 - smoothstep(0.93, 1.0, sheet)) - 6) * smoothstep(0.0, 0.12, done) * smoothstep(90, 150, r.z)
     # Flutes run up the face and over the lip, as the water ran.
     flute = np.abs(r.noise.rough(r.x / 24, r.y * 0 + 3, r.z / 700, 2) - 0.5) * 2
     r.d += (0.36 - flute) * (9 + 9 * done)
@@ -47,17 +47,19 @@ def wave(w):
         high = 0.3 + 0.7 * float(smoothstep(-0.04, 0.74, (x + 330) / 660))
         back = 40 * math.sin(x / 190) + 14 * math.sin(x / 74 + 1)
         long = high * (26 + 84 * abs(math.sin(x / 41)) ** 3 + r.random.uniform(0, 22))
-        wide = 5 + long / 13
+        long = min(long, 232 * high - 20 - 105)  # a mech walks under them
+        wide = 5 + max(long, 0) / 13
         top = -203 * high + back + r.random.uniform(-7, 7), 232 * high
-        r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 20 - long * 0.55, wide * 0.55), (x + 2, top[0] - 2, top[1] - 20 - long, 1.2)], 7)
+        if long > 8:
+            r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 20 - long * 0.55, wide * 0.55), (x + 2, top[0] - 2, top[1] - 20 - long, 1.2)], 7)
         x += wide * r.random.uniform(1.7, 2.9)
     smooth = r.d.copy()
     r.wear(((60, 4.5), (18, 1.6)))
     broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
     # Closed also where the field ends.
-    ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -256 - r.y, r.y - 264])
+    ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -252 - r.y, r.y - 264])
     # Snow lies where the ice is flat enough, thick in the middle and thin at its edges.
-    snow = Rock((-330, -262, -40), (330, 270, 350), 3.0, seed=31)
+    snow = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     wide = nd.gaussian_filter(smooth, 4)
     flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
     bare = 0.62 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat
