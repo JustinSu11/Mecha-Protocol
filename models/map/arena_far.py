@@ -55,7 +55,7 @@ WIDEST = 2040
 # So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
 GROUND, BOULDER, ROCK = 12500, 70, 200
 WRECK, OTHERS = {"FallenGiant": 11000, "PlateWall": 500, "PlateWall2": 500, "GiantHand": 800, "ScrapHeap": 500, "GiantLeg": 700}, 2600
-WRECK.update(FallenPlate=300, FallenRib=300)
+WRECK.update(FallenPlate=300, FallenRib=300, **{f"LostMech{kind}": 400 for kind in range(1, 6)})
 # A boulder that is stretched less than this is too small to see from far away, and so is the scrap beside the roads.
 SEEN = 0.3
 # What ends below this height is left out, in studs of the map.
@@ -638,6 +638,10 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         always.append(landmark)
     kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
     count = collections.Counter(place["piece"] for place in fixed)
+    # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
+    # can share what they have in common.
+    wanted = sum(WRECK.get(name, 0) * number for name, number in count.items()) + (WRECK["FallenGiant"] if landmark else 0)
+    share = min(10, 10 * wrecks.MOST // wanted) / 10
     groves = sum("tint" in place and not place["piece"].startswith("Stadium") for place in fixed)
     pieces = {}
     for group, makes in kinds:
@@ -654,6 +658,8 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
                 most = WRECK["FallenGiant"] if make is landmark else WRECK.get(wreck.name, OTHERS)
+                if group == "fixed":
+                    most = int(most * share)
                 if group == "tree":
                     most = max(TREE, TREES // groves)
                 for deep in (0.6,) if group == "tree" else (INSIDE, INSIDE * 2, INSIDE * 3):
