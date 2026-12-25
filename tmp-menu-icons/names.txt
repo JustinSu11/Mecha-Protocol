@@ -1,6 +1,7 @@
 LEADERBOARD
 SETTINGS
 Scrap
+OUTFIT
 KindAll
 KindWeapons
 KindMovement

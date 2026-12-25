@@ -1,5 +1,5 @@
 --!strict
--- The plugin that pack.py writes. In the game's place it uploads each of the 20 menu pictures once, from the account that is
+-- The plugin that pack.py writes. In the game's place it uploads each of the 21 menu pictures once, from the account that is
 -- signed in, and adds nothing to the place. It prints `IMAGE <name> <asset ID>` for each and `MECHA MENU ICONS DONE` at the end.
 -- It keeps the IDs in its settings, so a run that stopped goes on where it was. Then it checks that Roblox hands each one out.
 local AssetService = game:GetService("AssetService")

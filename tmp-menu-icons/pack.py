@@ -1,10 +1,10 @@
-"""Packs the 20 menu pictures into MechaMenuIcons.rbxmx: python pack.py <docs/screens/icons>. Needs pillow, numpy, zstandard."""
+"""Packs the 21 menu pictures into MechaMenuIcons.rbxmx: python pack.py <docs/screens/icons>. Needs pillow, numpy, zstandard."""
 import base64, pathlib, sys
 import numpy as np, zstandard
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
-NAMES = {"LEADERBOARD": "leaderboard", "SETTINGS": "settings", "Scrap": "scrap"}
+NAMES = {"LEADERBOARD": "leaderboard", "SETTINGS": "settings", "Scrap": "scrap", "OUTFIT": "outfit"}
 NAMES |= {f"Kind{k}": f"kind-{k.lower()}" for k in ("All", "Weapons", "Movement", "Structure", "Utility")}
 NAMES |= {f"Border{i}": f"border-{i}" for i in range(1, 13)}
 
