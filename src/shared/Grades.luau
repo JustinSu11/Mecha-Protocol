@@ -80,7 +80,7 @@ local parts: { [string]: { string } } = {
 	},
 	ArchSpiderLeg = {
 		"Crowbar",
-		"Fire Escape",
+		"Fast Lane",
 		"Riot Hook",
 		"Field Tripod",
 		"Siege Ladder",
@@ -108,7 +108,7 @@ local parts: { [string]: { string } } = {
 		"Scaffold Leg",
 		"Fire Hydrant",
 		"Roadblock",
-		"Gun Emplacement",
+		"Blast Wall",
 		"Siege Tower",
 		"War Elephant",
 		"Hanging Mountain",

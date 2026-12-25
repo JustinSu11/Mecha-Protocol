@@ -2,6 +2,7 @@
 -- 2026-12-22: "minimal movement/animation", no part with a "cutscene", and the nine looks they approved.
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 local CalmScenes = require("../src/shared/CalmScenes")
 local Parts = require("../src/shared/Parts")
 local ShowpieceScenes = require("../src/shared/ShowpieceScenes")
@@ -21,6 +22,8 @@ local APPROVED = {
 	GodArchSpiderLeg = { grade = 11, moves = 0 },
 	ForbiddenSpiderLeg2 = { grade = 12, moves = 3 },
 }
+
+local uploaded = serde.decode("json", fs.readFile("models/assets.json"))
 
 local function count(list: { [string]: any }): number
 	local found = 0
@@ -79,12 +82,11 @@ for _, scene in CalmScenes do
 	end
 	assert(pictures <= 40, `{id} has {pictures} soft pictures in the air`)
 
-	-- Every mesh and model it moves is one that its Blender script builds.
+	-- Every mesh it moves is one that was uploaded, and every model it moves is one that its Blender script builds.
 	local script = fs.readFile(`models/parts/{id}.py`)
 	for mesh, bone in scene.meshes or {} do
-		local channel, piece = string.match(mesh, "^Body_(%a+)%.(%a+)$")
-		assert(scene.bones[bone] and channel and script:find(channel, 1, true), `{id} has no {mesh}`)
-		assert(script:find(`"{piece}"`, 1, true), `{id} has no {mesh}`)
+		local name = string.match(mesh, "^Body_(%a+%.%a+)$")
+		assert(scene.bones[bone] and name and uploaded[`{id}.{name}`], `{id} has no {mesh}`)
 	end
 	for _, prop in scene.props or {} do
 		assert(scene.bones[prop.on] and script:find(`"{prop.model}":`, 1, true), `{id} has no {prop.model}`)

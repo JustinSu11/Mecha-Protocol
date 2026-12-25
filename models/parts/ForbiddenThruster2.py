@@ -6,13 +6,15 @@ and the streams turn, the plates breathe and light runs along the spars, which s
 import math
 import random
 
+import bmesh
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from kit.bones import lighten, object_from
-from kit.kit import frame
+from kit.bones import ROOT, join, lighten, object_from
+from kit.kit import Part, _curve, _tree, box, frame
 from kit.moving import Moving
-from kit.shell import GROOVE, KEEL, shell
+from kit.shell import GROOVE
 from kit.skies import clouds
 
 GRADE = "Forbidden"
@@ -33,6 +35,9 @@ FIRST, STEP, LIGHTS = 6.3, 2.6, 3
 # Where the wires on the spars are.
 WIRE = 5.0
 GROUPS = 8
+# Where the four pipes are, each next to a spar, and how much of the gold is left on them.
+PIPES = tuple(math.radians(a) for a in (79.5, 100.5, 220.5, 319.5))
+BRONZE = (0.42, 0.3, 0.2)
 
 
 def rad(a, r, y):
@@ -212,7 +217,89 @@ def heated():
     return points, faces, fire(np.array(heat))
 
 
-class Thruster(Moving):
+def lathe(p, channel, line, sides=24):
+    """A lathed piece around the long axis, from (y, radius) points that run from the front to the back."""
+    p.turned(channel, (0, 0, 0), (0, -1, 0), [(-y, r) for y, r in line], sides)
+
+
+def outside(a, r, y):
+    """A plane on the hull at an angle: its x goes around, its y to the back and its height away from the axis."""
+    return frame(rad(a, r, y), tan(a), (0, -1, 0))
+
+
+def poly_at(z, points):
+    return [(x, y, z) for x, y in points]
+
+
+def block(p, channel, place, outline, depth, soft=0.05, low=0.0):
+    """A plate with cut edges. The light model gets it without them."""
+    if p.far:
+        p.loft(channel, place, [poly_at(z, outline) for z in (low, depth)])
+    else:
+        p.slab(channel, place @ Matrix.Translation((0, 0, low)), outline, depth - low, soft)
+
+
+def tube(p, channel, points, r, sides):
+    """A pipe through these points, with one ring at each. It stays round in its bends."""
+    line, rings, last = [Vector(q) for q in points], [], None
+    for i, q in enumerate(line):
+        t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
+        u = last or Vector((q.x, 0, q.z)).normalized()
+        u = (u - t * u.dot(t)).normalized()
+        last, v = u, t.cross(u)
+        rings.append([tuple(q + (u * math.cos(math.tau * k / sides) + v * math.sin(math.tau * k / sides)) * r) for k in range(sides)])
+    p.loft(channel, Matrix.Identity(4), rings)
+
+
+def sleeve(p, channel, a, b, r, sides):
+    """A coupling, a clamp or a nut around a pipe."""
+    a, b = Vector(a), Vector(b)
+    p.turned(channel, a, b, [(0, r), (1, r)] if p.far else [(0, r * 0.86), (0.18, r), (0.82, r), (1, r * 0.86)], sides)
+
+
+def nut(p, place, x, y, r=0.2, washer=False):
+    """A hexagon head, cheaper than the one of the kit. `washer` puts a round one under it."""
+    at = place @ Matrix.Translation((x, y, 0))
+    a, b = at @ Vector((0, 0, -0.05)), at @ Vector((0, 0, r * 1.05))
+    if washer and not p.far:
+        p.turned("Detail", a, at @ Vector((0, 0, r * 0.3)), [(0, r * 1.35), (1, r * 1.3)], 10)
+    bm = p.mesh["Detail"]
+    p.turned("Detail", a, b, [(0, r), (0.8, r), (1, r * 0.74)] if r > 0.22 and not p.far else [(0, r * 1.2), (1, r)] if p.far else [(0, r * 1.1), (1, r * 0.9)], 6)
+    # Nobody sees what it stands on.
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[-2]], context="FACES_ONLY")
+
+
+class Showpiece(Moving):
+    """A showpiece that is built twice: with bones, and `far`, the light model that every mech carries. That one gets the same pieces
+    with fewer edges. Nothing of its steel is reduced afterward, so it stays clean."""
+
+    far = False
+
+    def finish(self):
+        """Faces that nobody can see go, also where a piece in another shade covers them. What moves apart doesn't cover each other."""
+        groups = {}
+        for bone, part in [(ROOT, self), *((bone, part) for bone, _, part in self.moving)]:
+            groups.setdefault(ROOT if self.far else bone, []).append(part)
+        for parts in groups.values():
+            cover = _tree([(c, bm) for part in parts for c, bm in part.mesh.items() if c != "Detail"])
+            for part in parts:
+                part.trim_hidden = lambda part=part, cover=cover: uncover(part, cover)
+        return super().finish()
+
+
+def uncover(part, cover):
+    part.random.seed(7)
+    removed = 0
+    for bm in part.mesh.values():
+        gone = [f for f in bm.faces if f.calc_area() <= 2 and not Part._seen(part, f, cover, part.rays)]
+        removed += sum(len(f.verts) - 2 for f in gone)
+        bmesh.ops.delete(bm, geom=gone, context="FACES")
+    return removed
+
+
+class Thruster(Showpiece):
+
     def finish(self):
         names = ["Root", "Star", "Flow"]
 
@@ -220,44 +307,232 @@ class Thruster(Moving):
             n = len(made[0])
             return object_from("Glow", made[0], made[1], np.full((n, 1), bone), np.ones((n, 1)), names, made[2])
 
-        self.glass = [mesh(star(), 1), *(mesh(m, 1) for m in loops()), *(mesh(m, 2) for m in streams())]
+        def fewer(objects, most):
+            """One object with fewer triangles than these had."""
+            whole = join(objects)[0]
+            less = whole.modifiers.new("Less", "DECIMATE")
+            less.ratio = most / len(whole.data.polygons)
+            with bpy.context.temp_override(active_object=whole, object=whole):
+                bpy.ops.object.modifier_apply(modifier=less.name)
+            whole.data.validate()
+            return whole
+
+        ball, drawn = mesh(star(), 1), [mesh(m, 1) for m in loops()] + [mesh(m, 2) for m in streams()]
         # The mouth that swallows the fire, the flame inside of the bell, and the red heat on the bell around it.
-        self.glass.append(mesh(turned([(MOUTH - 0.12, 0), (MOUTH - 0.1, 1.0), (MOUTH + 0.02, 1.9), (MOUTH + 0.02, 2.35)], 24, [1.0, 0.9, 0.62, 0.45]), 0))
-        self.glass.append(mesh(turned([(-5.3, 1.3), (-6.5, 1.1), (-8.0, 0.85), (-9.4, 0.6), (-9.9, 0)], 20, [0.75, 0.92, 1, 0.95, 0.9]), 0))
-        self.glass.append(mesh(heated(), 0))
+        fires = [mesh(turned([(MOUTH - 0.12, 0), (MOUTH - 0.1, 1.0), (MOUTH + 0.02, 1.9), (MOUTH + 0.02, 2.35)], 24, [1.0, 0.9, 0.62, 0.45]), 0)]
+        fires.append(mesh(turned([(-5.3, 1.3), (-6.5, 1.1), (-8.0, 0.85), (-9.4, 0.6), (-9.9, 0)], 20, [0.75, 0.92, 1, 0.95, 0.9]), 0))
+        fires.append(mesh(heated(), 0))
+        if self.far:
+            full = shades(ball)
+            ball = fewer([ball], 1450)
+            darker(ball, full)
+            self.glass = [ball, fewer(drawn, 770), fewer(fires, 300)]
+        else:
+            self.glass = [ball, *drawn, *fires]
         return super().finish()
+
+
+def front(p):
+    """The side that joins the mech: a raised rim, a round lock in the middle, and ribs and bolts between them. All of it ends at
+    the edge of the block, and the field between them lies 0.28 studs deeper."""
+    field = 9.72
+    line = [(field, 4.3), (10, 4.42), (10, 5.02), (9.86, 5.3), (9.42, 5.3), (9.32, 5.14), (8.96, 5.14), (8.86, 5.3), (8.74, 5.3), (8.2, 4.6)]
+    lathe(p, "Hardware", [line[i] for i in (0, 1, 2, 3, 4, 6, 9)] if p.far else line, 12)
+    place = frame((0, field, 0), (0, 0, 1), (1, 0, 0))
+    n = 14 if p.far else 20
+    lock = [(9.6, 2.12), (9.9, 2.12), (9.98, 2.02), (9.98, 1.62), (9.78, 1.52), (9.78, 1.12), (9.92, 1.02), (9.92, 0.5), (9.84, 0.44)]
+    lathe(p, "Primary", [lock[i] for i in (7, 5, 4, 3, 1, 0)] if p.far else lock[::-1], n)
+    with p.on_bone(shade=BRONZE):
+        lathe(p, "Accent", [(field - 0.05, 2.42), (field + 0.16, 2.36), (field + 0.16, 2.08), (field - 0.05, 2.42)], n)
+    for i in range(6):
+        # The dogs of the lock, and the bar that turns it.
+        a = math.tau * (i + 0.5) / 6
+        block(p, "Accent", place @ Matrix.Rotation(a, 4, "Z"), box(1.14, -0.17, 1.56, 0.17), 0.2)
+    block(p, "Accent", place, box(-0.42, -0.13, 0.42, 0.13), 0.25)
+    for i in range(12):
+        spin = place @ Matrix.Rotation(math.tau * (i + 0.5) / 12, 4, "Z")
+        # Ribs from the lock to the flats of the rim.
+        block(p, "Primary", spin, [(2.36, -0.24), (4.3, -0.15), (4.3, 0.15), (2.36, 0.24)], 0.2)
+        at = place @ Matrix.Rotation(math.tau * i / 12, 4, "Z")
+        nut(p, at, 3.62, 0, 0.26, True)
+    # Clamps that hold the plate to the drum behind it, one on each flat of the rim.
+    for i in range(12):
+        a = math.tau * (i + 0.5) / 12
+        block(p, "Primary", outside(a, 5.1, 9.14), box(-0.55, -0.42, 0.55, 0.42, 0.0 if p.far else 0.12), 0.17, 0.06, -0.12)
+        if not p.far:
+            nut(p, outside(a, 5.27, 9.14), 0, 0, 0.17)
+
+
+def gold(p, y, r, wide, count, start=0.0, deep=0.4):
+    """A gold ring with two lips. Dark cleats cross the groove between them and hold it to the hull."""
+    n = 24 if p.far else 28
+    line = [(y, r - deep), (y, r - 0.08), (y - 0.08, r), (y - wide * 0.27, r), (y - wide * 0.36, r - 0.15), (y - wide * 0.64, r - 0.15)]
+    line += [(y - wide * 0.73, r), (y - wide + 0.08, r), (y - wide, r - 0.08), (y - wide, r - deep), (y, r - deep)]
+    if p.far:
+        line = [line[i] for i in (0, 2, 7, 9)]
+        p.turned("Accent", (0, 0, 0), (0, -1, 0), [(-q, s) for q, s in line], n)
+    else:
+        lathe(p, "Accent", line, n)
+    for i in range(count):
+        a = math.tau * (i + 0.5) / count + start
+        block(p, "Primary", outside(a, r - 0.2, y - wide / 2), box(-0.36, -wide / 2 - 0.07, 0.36, wide / 2 + 0.07), 0.29)
+        if not p.far:
+            nut(p, outside(a, r + 0.09, y - wide / 2), 0, 0, 0.13)
+
+
+def bell_at(y):
+    """How wide the outside of the bell is there."""
+    return float(np.interp(-(y + 4.6) / 5.32, [0, 0.12, 0.35, 0.62, 0.86, 1], [2.5, 2.6, 3.6, 4.6, 5.25, 5.5]))
+
+
+# The hoops around the bell. They stand closer together toward the throat, where the pressure is highest.
+HOOPS = (-5.42, -5.94, -6.54, -7.22, -7.98, -8.7)
+
+
+def bell(p):
+    outer = [(0, 2.5), (0.12, 2.6), (0.35, 3.6), (0.62, 4.6), (0.86, 5.25), (1, 5.5)]
+    inner = [(1, 5.05), (0.84, 4.75), (0.6, 4.05), (0.35, 3.05), (0.12, 2.0), (0, 1.8)]
+    if p.far:
+        # A little wider, because the coarse skin of fire in front of it cuts its corners.
+        outer.pop(1)
+        inner = [(t, r + 0.1) for t, r in (inner[i] for i in (0, 1, 3, 5))]
+    n = 24 if p.far else 28
+    with p.on_bone(shade=(0.62, 0.62, 0.62)):
+        p.turned("Hardware", (0, -4.6, 0), (0, -9.92, 0), [*outer, *inner, (0, 2.5)], n)
+    for i, y in enumerate(HOOPS):
+        half = 0.13 + 0.012 * i
+        a, b = bell_at(y + half), bell_at(y - half)
+        high = 0.3
+        if p.far:
+            p.turned("Secondary", (0, 0, 0), (0, -1, 0), [(-y - half - 0.04, a - 0.06), (-y, (a + b) / 2 + high + 0.04), (-y + half + 0.08, b - 0.06), (-y - half - 0.04, a - 0.06)], n)
+        else:
+            line = [(y + half + 0.05, a - 0.08), (y + half - 0.05, a + high), (y - half + 0.05, b + high), (y - half - 0.05, b - 0.08), (y + half + 0.05, a - 0.08)]
+            lathe(p, "Secondary", line, n)
+        # Where the two ends of a hoop are bolted together.
+        for k in range(2):
+            at = math.tau * (0.5 + (i % 4) * 0.25 + k * 2) / 4 + math.pi / 8 * (i % 2)
+            place = outside(at, (a + b) / 2 + high - 0.1, y)
+            block(p, "Accent", place, box(-0.3, -half - 0.09, 0.3, half + 0.09), 0.2, 0.05)
+    # Ribs along the bell, with a foot on the throat.
+    for i in range(8):
+        a = math.tau * (i + 0.5) / 8
+        rings = []
+        for y, r, w, h in ((-4.9, 2.95, 0.36, 0.3), (-5.1, 3.15, 0.5, 0.4), (-6.7, 4.1, 0.62, 0.45), (-8.8, 5.0, 0.42, 0.32), (-9.0, 5.05, 0.3, 0.2)):
+            if p.far and y in (-5.1, -8.8):
+                continue
+            ridge = [(0, y, r + h)] if p.far else [(-w * 0.12, y, r + h), (w * 0.12, y, r + h)]
+            rings.append([(-w, y, r - 0.3), (-w * 0.96, y, r), *ridge, (w * 0.96, y, r), (w, y, r - 0.3)])
+        p.loft("Primary", Matrix((tan(a), (0, 1, 0), rad(a, 1, 0))).transposed().to_4x4(), rings)
+    # The mouth: a gold ring with a step inside, and the pipe that cools it.
+    n = 24 if p.far else 32
+    if p.far:
+        lathe(p, "Accent", [(-9.5, 5.2), (-9.56, 5.8), (-10, 5.76), (-10, 5.1), (-9.5, 5.2)], n)
+    else:
+        line = [(-9.5, 5.2), (-9.5, 5.5), (-9.57, 5.74), (-9.66, 5.8), (-9.93, 5.8), (-10, 5.73), (-10, 5.56), (-9.87, 5.5), (-9.87, 5.12), (-9.5, 5.2)]
+        lathe(p, "Accent", line, n)
+        for i in range(18):
+            nut(p, frame((0, -9.87, 0), (1, 0, 0), (0, 0, 1)) @ Matrix.Rotation(math.tau * (i + 0.5) / 18, 4, "Z"), 5.31, 0, 0.12)
+    n = 24 if p.far else 32
+    with p.on_bone(shade=BRONZE):
+        sides, r = 4 if p.far else 7, 0.25
+        rings = []
+        for i in range(n):
+            a = math.tau * i / n
+            rings.append([rad(a, 5.5 + r * math.cos(math.tau * k / sides), -9.2 + r * math.sin(math.tau * k / sides)) for k in range(sides)])
+        p.loft("Accent", Matrix.Identity(4), rings, caps=False)
+    for i in range(8):
+        a = math.tau * i / 8
+        if min(abs((a - q + math.pi) % math.tau - math.pi) for q in PIPES) > 0.2:
+            block(p, "Primary", outside(a, 5.3, -9.2), box(-0.24, -0.36, 0.24, 0.36, 0.0 if p.far else 0.08), 0.46, 0.08)
+    # What holds the flame inside of the bell, as in an afterburner: a ring and eight struts, dark in front of the fire.
+    n = 12 if p.far else 24
+    with p.on_bone(shade=(0.5, 0.5, 0.5)):
+        lathe(p, "Hardware", [(-7.5, 2.3), (-7.5, 2.5), (-8.02, 2.72), (-8.02, 2.2), (-7.5, 2.3)], n)
+        for i in range(8):
+            a = math.tau * i / 8
+            rings = []
+            for r, w in ((2.45, 0.17), (4.12, 0.22)):
+                rings.append([tuple(rad(a, r, y) + tan(a) * x) for x, y in ((0, -7.45), (w, -7.98), (0, -7.86), (-w, -7.98))])
+            p.loft("Hardware", Matrix.Identity(4), rings)
+
+
+def pipes(p):
+    """Four pipes that carry what is left of the star's fuel from the front ring past the cage to the throat, and on along the bell
+    to the pipe around its mouth."""
+    sides = 4 if p.far else 7
+    for a in PIPES:
+        cage = [(6.9, 4.5), (6.55, 4.95), (6.0, 5.25), (4.3, 5.46), (2.7, 5.52), (0.6, 5.42), (-1.2, 5.18), (-2.2, 4.86), (-2.75, 4.4), (-3.2, 4.1)]
+        tail = [(-4.7, 4.1), (-5.1, 3.72), (-5.6, 3.72), (-7.0, 4.5), (-8.3, 5.2), (-8.85, 5.52), (-9.2, 5.5)]
+        near = min(range(SPARS), key=lambda i: abs((a - spar(i) + math.pi) % math.tau - math.pi))
+        with p.on_bone(shade=BRONZE):
+            tube(p, "Accent", [rad(a, r, y) for y, r in (cage if not p.far else [cage[i] for i in (0, 2, 4, 6, 7, 9)])], 0.19, sides)
+            tube(p, "Accent", [rad(a, r, y) for y, r in (tail if not p.far else [tail[i] for i in (0, 1, 2, 4, 6)])], 0.17, sides)
+        # A flange where it starts and ends, and a coupling in the middle.
+        for (y, r), (z, q) in ((cage[0], cage[1]), (cage[8], cage[9]), ((-4.75, 4.05), (-5.02, 3.8))):
+            sleeve(p, "Accent", rad(a, r, y), rad(a, q, z), 0.36, sides)
+        sleeve(p, "Accent", rad(a, 5.42, 0.55), rad(a, 5.39, -0.05), 0.31, 5 if p.far else 6)
+        # Clamps that tie it to the spar next to it.
+        for y, r in ((5.1, 5.36), (1.5, 5.46), (-0.9, 5.21)):
+            here, there = rad(a, r, y), rad(spar(near), r + 0.02, y)
+            way = (there - here).normalized()
+            m = frame(here, way, (0, -1, 0))
+            block(p, "Hardware", m @ Matrix.Translation((0, 0, -0.14)), box(-0.32, -0.24, (there - here).length, 0.24), 0.28, 0.05)
+            sleeve(p, "Hardware", rad(a, r, y + 0.27), rad(a, r, y - 0.27), 0.29, sides)
+        # Where it lies on the bell.
+        for y, r in ((-6.4, 4.17), (-7.8, 4.94)):
+            block(p, "Hardware", outside(a, bell_at(y) - 0.05, y), box(-0.3, -0.2, 0.3, 0.2), r - bell_at(y) + 0.27, 0.07)
 
 
 def steel(p):
     """The foot that bolts on, the nozzle, and the three spars between them, which leave a wide window on every side."""
-    p.turned("Hardware", (0, 10, 0), (0, 8.2, 0), [(0, 4.9), (0.12, 5.3), (0.7, 5.3), (1, 4.6)], 12)
-    p.turned("Primary", (0, 8.8, 0), (0, 6.4, 0), [(0, 4.4), (0.25, 4.7), (0.6, 4.7), (1, 4.0), (1, 3.3), (0.45, 1.2), (0.4, 0.01)], 24)
-    p.turned("Accent", (0, 7.7, 0), (0, 7.2, 0), [(0, 4.6), (0.1, 4.95), (0.9, 4.95), (1, 4.6)], 24)
-    p.ring_of_bolts(frame((0, 8.2, 0), (1, 0, 0), (0, 0, 1)), 4.98, 12, 0, 0.2)
-    p.turned("Primary", (0, -3.0, 0), (0, -5.4, 0), [(0, 2.4), (0, 3.9), (0.25, 4.5), (0.6, 4.5), (1, 3.0)], 24)
-    p.turned("Accent", (0, -3.6, 0), (0, -4.05, 0), [(0, 4.3), (0.1, 4.75), (0.9, 4.75), (1, 4.3)], 24)
-    bell = [(0, 2.5), (0.12, 2.6), (0.35, 3.6), (0.62, 4.6), (0.86, 5.25), (1, 5.5), (1, 5.05), (0.84, 4.75), (0.6, 4.05), (0.35, 3.05), (0.12, 2.0), (0, 1.8), (0, 2.5)]
-    p.turned("Hardware", (0, -4.6, 0), (0, -9.92, 0), bell, 32)
-    for t, r in ((0.30, 3.45), (0.52, 4.32), (0.74, 5.0)):
-        p.turned("Secondary", (0, -4.6 - 5.4 * t, 0), (0, -5.02 - 5.4 * t, 0), [(0, r), (0.1, r + 0.32), (0.9, r + 0.42), (1, r + 0.1), (0, r)], 32)
-    p.turned("Accent", (0, -9.55, 0), (0, -10, 0), [(0, 5.2), (0, 5.45), (0.15, 5.72), (1, 5.8), (1, 5.1), (0, 5.2)], 32)
+    front(p)
+    n = 24 if p.far else 28
+    lathe(p, "Primary", [(8.8, 4.4), (8.2, 4.7), (7.36, 4.7), (6.4, 4.0), (6.4, 3.3), (7.72, 1.2), (7.84, 0.01)], n)
+    gold(p, 7.72, 4.95, 0.56, 9)
+    if not p.far:
+        for i in range(12):
+            a = math.tau * (i + 0.5) / 12
+            nut(p, frame(rad(a, 4.8, 8.46), tan(a), rad(a, -0.7, -0.54)), 0, 0, 0.19)
+    lathe(p, "Primary", [(-3.0, 2.4), (-3.0, 3.9), (-3.6, 4.5), (-4.44, 4.5), (-5.4, 3.0)], n)
+    gold(p, -3.56, 4.75, 0.54, 9)
+    # Fins around the hole that swallows the fire, and bolted pads on the cone behind it.
+    for i in range(12):
+        a = math.tau * i / 12
+        spin = frame((0, -3.0, 0), (0, 0, 1), (1, 0, 0)) @ Matrix.Rotation(a, 4, "Z")
+        block(p, "Primary", spin, [(2.44, -0.09), (3.86, -0.2), (3.86, 0.2), (2.44, 0.09)], 0.2)
     for i in range(8):
-        a = math.tau * (i + 0.5) / 8
-        shell(p, "Primary", [rad(a, 3.1, -5.0), rad(a, 4.1, -6.7), rad(a, 5.1, -9.0)], [(0.5, 0.4), (0.62, 0.45), (0.4, 0.3)], rad(a, 1, 0), side=tan(a), section=KEEL)
+        a = math.tau * i / 8
+        m = frame(rad(a, 3.86, -4.85), tan(a), rad(a, -1.5, -0.96))
+        block(p, "Hardware", m, [(-0.75, -0.42), (0.75, -0.42), (0.58, 0.42), (-0.58, 0.42)], 0.16)
+        if not p.far:
+            for x in (-0.42, 0.42):
+                nut(p, m @ Matrix.Translation((0, 0, 0.15)), x, 0, 0.13)
+    bell(p)
+    pipes(p)
     last = FIRST - STEP * LIGHTS
     for i in range(SPARS):
         a = spar(i)
-        p.horn("Hardware", [rad(a, 4.7, 7.6), rad(a, 5.25, 6.0), rad(a, 5.5, 2.5), rad(a, 5.25, -1.2), rad(a, 4.2, -4.0)], [0.28], 8)
-        shell(p, "Primary", [rad(a, 5.4, 5.2), rad(a, 5.6, 2.5), rad(a, 5.4, -0.2)], [(0.35, 0.2), (0.7, 0.34), (0.35, 0.2)], rad(a, 1, 0), side=tan(a), section=GROOVE)
+        line = [(4.7, 7.6), (5.25, 6.0), (5.5, 2.5), (5.25, -1.2), (4.2, -4.0)]
+        # A round bar, and armor with a groove along it.
+        across = Matrix((tan(a), (0, -1, 0), rad(a, 1, 0))).transposed().to_4x4()
+        if p.far:
+            tube(p, "Hardware", [rad(a, r, y) for r, y in line], 0.28, 5)
+            sizes = ((5.2, 5.4, 0.35, 0.16), (2.5, 5.6, 0.7, 0.31), (-0.2, 5.4, 0.35, 0.16))
+            p.loft("Primary", across, [[(-w, -y, r - 0.08), (-w * 0.85, -y, r + h), (0, -y, r + h * 0.7), (w * 0.85, -y, r + h), (w, -y, r - 0.08)] for y, r, w, h in sizes])
+        else:
+            tube(p, "Hardware", _curve([rad(a, r, y) for r, y in line], 2), 0.28, 8)
+            sizes = ((5.2, 5.4, 0.2, 0.06), (4.98, 5.43, 0.38, 0.2), (3.9, 5.54, 0.56, 0.28), (2.5, 5.6, 0.7, 0.33), (1.1, 5.54, 0.56, 0.28), (0.02, 5.43, 0.38, 0.2), (-0.2, 5.4, 0.2, 0.06))
+            p.loft("Primary", across, [[(u * w, -y, r + v * h) for u, v in GROOVE] for y, r, w, h in sizes])
         # Clamps that also hide where the lights start and end.
         for y in (FIRST, last):
-            p.turned("Accent", rad(a, WIRE, y + 0.5), rad(a, WIRE, y - 0.5), [(0, 0.42), (0.1, 0.62), (0.9, 0.62), (1, 0.42)], 10)
+            p.turned("Accent", rad(a, WIRE, y + 0.5), rad(a, WIRE, y - 0.5), [(0.05, 0.6), (0.95, 0.6)] if p.far else [(0, 0.42), (0.1, 0.62), (0.9, 0.62), (1, 0.42)], 6 if p.far else 10)
         with p.on_bone("Root", (1, 0.22, 0.06)):
-            p.turned("Glow", rad(a, WIRE, FIRST), rad(a, WIRE, last), [(0, 0.11), (1, 0.11)], 6)
+            p.turned("Glow", rad(a, WIRE, FIRST), rad(a, WIRE, last), [(0, 0.11), (1, 0.11)], 4 if p.far else 6)
         with p.on_bone("Lights", (1, 0.75, 0.5)):
             for k in range(LIGHTS):
                 y = FIRST - STEP * k
-                p.turned("Glow", rad(a, WIRE, y + 0.38), rad(a, WIRE, y - 0.38), [(0, 0.12), (0.3, 0.2), (0.7, 0.2), (1, 0.12)], 6)
+                steps = [(0, 0.12), (0.5, 0.21), (1, 0.12)] if p.far else [(0, 0.12), (0.3, 0.2), (0.7, 0.2), (1, 0.12)]
+                p.turned("Glow", rad(a, WIRE, y + 0.38), rad(a, WIRE, y - 0.38), steps, 4 if p.far else 6)
 
 
 def plates():
@@ -290,20 +565,55 @@ def plates():
     return made
 
 
-def build():
+def tile(p, name, place, outline):
+    """One plate of the cage that broke off: dark armor over a gold edge, a darker layer under it that glows on its back, and what is
+    left of the pin that held it, at the corner that shows best and stays inside the block."""
+    place = place @ Matrix.Translation((0, 0, -0.2))
+    levels = lambda *steps: [[(x * k, y * k, z) for x, y in outline] for k, z in steps]
+    with p.on_bone(name):
+        if p.far:
+            p.loft("Secondary", place, levels((1, 0.42), (0.86, 0.62)))
+            p.loft("Accent", place, levels((1, 0.26), (1, 0.42)))
+            p.loft("Accent", place, levels((0.62, 0.6), (0.56, 0.72)))
+        else:
+            p.loft("Secondary", place, levels((0.95, 0.4), (0.96, 0.54), (0.88, 0.62)))
+            p.loft("Accent", place, levels((0.97, 0.26), (1, 0.33), (0.97, 0.42)))
+            p.loft("Accent", place, levels((0.62, 0.6), (0.62, 0.67), (0.57, 0.72)))
+        corners = [place @ Vector((x * 1.12, y * 1.12, 0.3)) for x, y in outline]
+        far = [math.hypot(c.x, c.z) for c in corners]
+        best = max(range(len(far)), key=lambda i: far[i] if far[i] < 5.2 else -far[i])
+        x, y = outline[best]
+        way = Vector((x, y, 0)).normalized()
+        turn = place @ frame((x * 0.86, y * 0.86, 0.33), way.cross(Vector((0, 0, 1))), (0, 0, 1))
+        # The pin is torn off at a slant.
+        n, r = (3, 0.19) if p.far else (4, 0.16)
+        long = Vector((x, y)).length * 0.14 + 0.3
+        ends = [(math.cos(math.tau * k / n + 0.4) * r, math.sin(math.tau * k / n + 0.4) * r) for k in range(n)]
+        p.loft("Detail", turn @ Matrix.Rotation(math.pi, 4, "Y") if (turn.to_3x3() @ Vector((0, 0, 1))).dot(place.to_3x3() @ way) < 0 else turn, [[(u, v, 0) for u, v in ends], [(u, v, long + u * 0.9) for u, v in ends]])
+        if not p.far:
+            lug = frame((x * 0.93, y * 0.93, 0.12), way, Vector((0, 0, 1)).cross(way))
+            p.loft("Secondary", place @ lug, [poly_at(z, box(-0.16, -0.27, 0.14, 0.27)) for z in (0, 0.44)])
+    with p.on_bone(name, (0.5, 0.5, 0.5)):
+        p.loft("Secondary", place, levels((0.82, 0.02), (0.88, 0.28)))
+        if p.far:
+            # The fire fills this side, and what is under it would only flicker through.
+            bm = p.mesh["Secondary"]
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[-2]], context="FACES_ONLY")
+    with p.on_bone(name, (0.85, 0.20, 0.04)):
+        p.loft("Glow", place, levels((0.82, 0.02), (0.5, 0.12)) if p.far else levels((0.7, -0.05), (0.76, 0.04)))
+
+
+def build(far=False):
     places = {"Star": (0, STAR, 0), "Flow": (0, 0, 0), "Lights": (0, 0, 0)}
     for i in range(GROUPS):
         a = math.tau * (i % 4 + 0.5) / 4
         places[f"Plates{i + 1}"] = tuple(rad(a, 3.2, STAR + (2.4 if i >= 4 else -2.4)))
     p = Thruster("ForbiddenThruster2", SIZE, places, seed=3)
+    p.far = far
     steel(p)
     for outline, place, group in plates():
-        name = f"Plates{group + 1}"
-        with p.on_bone(name):
-            p.slab("Secondary", place, outline, 0.24, 0.08, both=True)
-            p.slab("Accent", place @ Matrix.Translation((0, 0, 0.2)), [(x * 0.62, y * 0.62) for x, y in outline], 0.12, 0.05)
-        with p.on_bone(name, (0.85, 0.20, 0.04)):
-            p.slab("Glow", place @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation((0, 0, -0.02)), [(x * 0.84, -y * 0.84) for x, y in reversed(outline)], 0.08, 0.03)
+        tile(p, f"Plates{group + 1}", place, outline)
     return p
 
 
@@ -317,22 +627,47 @@ def shades(o):
     return found
 
 
-def light(objects):
-    """What every mech carries. It looks right on every side of a mech, so nothing turns on a wall."""
-    for o in objects:
-        o.vertex_groups.clear()
-    full = shades(next(o for o in objects if o.name == "Glow"))
-    made = lighten(objects, {"Primary": 1500, "Secondary": 1500, "Accent": 1500, "Hardware": 900, "Glow": 4200, "Detail": 200})
+def darker(o, full):
+    """Fewer triangles mix the dark red pools into the bright veins. This gives the star as much of each shade as the full one, and a
+    little more of the dark, because a big triangle blends its corners."""
+    few = shades(o)
+    order = sorted(few, key=lambda i: few[i][1])
+    colors = sorted(full.values(), key=lambda c: c[1])
+    new = {v: colors[int((rank / len(order)) ** DARKER * len(colors))] for rank, v in enumerate(order)}
+    for loop, color in zip(o.data.loops, o.data.color_attributes["Color"].data):
+        if loop.vertex_index in new:
+            color.color = new[loop.vertex_index]
+
+
+def low_model(objects, part):
+    """The light model of a showpiece, built once more with fewer edges instead of reduced, in the paint of the full one. `part` is
+    built, and what hangs on its Root stays the foot."""
+    looks = {o.name: (o.data.materials[0], o["material"]) for o in objects}
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    made, _ = part.finish()
+    for o in made:
+        o.name = o.data.name.split(".")[0]
+        paint, material = looks[o.name]
+        o.data.materials.clear()
+        o.data.materials.append(paint)
+        o["channel"], o["material"] = o.name, material
+    made = lighten(made, {o.name: 10**6 for o in made})
     for o in made:
         o.data.set_sharp_from_angle(angle=math.radians(30))
-        if o.name.startswith("Glow"):
-            # Fewer triangles mix the dark red pools into the bright veins. This gives the star as much of each shade as the full one,
-            # and a little more of the dark, because a big triangle blends its corners.
-            few = shades(o)
-            order = sorted(few, key=lambda i: few[i][1])
-            colors = sorted(full.values(), key=lambda c: c[1])
-            new = {v: colors[int((rank / len(order)) ** DARKER * len(colors))] for rank, v in enumerate(order)}
-            for loop, color in zip(o.data.loops, o.data.color_attributes["Color"].data):
-                if loop.vertex_index in new:
-                    color.color = new[loop.vertex_index]
     return made
+
+
+def light(objects):
+    """What every mech carries. It looks right on every side of a mech, so nothing turns on a wall."""
+    part = build(far=True)
+    finish = part.finish
+
+    def without_foot():
+        made, removed = finish()
+        for o in made:
+            o.vertex_groups.clear()
+        return made, removed
+
+    part.finish = without_foot
+    return low_model(objects, part)
