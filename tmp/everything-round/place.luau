@@ -69,6 +69,12 @@ patch(
 	"squad.isStrong = squad.isStrong or pick",
 	'if workspace:GetAttribute("StrongBots") == true then pick = random:NextInteger(#BotBuilds.list + 1, #builds) end\n\t\tsquad.isStrong = squad.isStrong or pick'
 )
+-- No bot carries a shield. With the attribute AllShields on the Workspace, set before Play, every mech in this copy has one.
+patch(
+	at(map, { "ReplicatedStorage", "Shared", "Damage" }),
+	"local strongest = 0",
+	'local strongest = if workspace:GetAttribute("AllShields") == true then 1200 else 0'
+)
 -- The pilot's four new sounds have no files yet. In this copy they borrow others, so that they can be counted.
 local files = at(map, { "ReplicatedStorage", "Shared", "SoundFiles" })
 patch(files, "Spotted = { { 0,", "Spotted = { { 85728580108576,")
@@ -93,6 +99,7 @@ local give = add("Script", "GiveWatch", "give.server.luau", map:GetService("Serv
 list:Clone().Parent = give
 add("Script", "PaceWatch", "pace.server.luau", map:GetService("ServerScriptService"))
 add("Script", "StormWatch", "storm.server.luau", map:GetService("ServerScriptService"))
+add("Script", "ShieldWatch", "shields.server.luau", map:GetService("ServerScriptService"))
 add("Script", "StepWatch", "steps.server.luau", map:GetService("ServerScriptService"))
 local player = at(map, { "StarterPlayer", "StarterPlayerScripts" })
 for name, file in { SoundWatch = "sounds.client.luau", FrameWatch = "frames.client.luau" } do
@@ -103,7 +110,7 @@ for name, file in { SoundWatch = "sounds.client.luau", FrameWatch = "frames.clie
 	add("LocalScript", name, file, player)
 end
 local world = map:GetService("Workspace")
-for _, name in { "BalanceTest", "MechTest", "BotTest", "BotWatch" } do
+for _, name in { "BalanceTest", "MechTest", "BotTest", "BotWatch", "AllShields", "BreakShields" } do
 	world:SetAttribute(name, nil)
 end
 fs.writeFile(outPath, roblox.serializePlace(map))

@@ -253,6 +253,23 @@ set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as
     a line under it and a tip that changes every 8 seconds, nothing over the list of pilots, nothing cut off. The way back the same. The two new pictures aren't uploaded yet, so
     both are dark behind the words. A picture of each, on both devices.
 
+## J. The last fixes and the honeycomb shield (15 minutes, one client, normal Play)
+
+Build the code again first (step 5), it needs a5c52a76 or newer in it, and use the new `place.luau`. `TesterKit` = `false` for 48 to 50, `AllShields` = `true` only for 51.
+
+48. **EXIT at the desk, on the PC.** After the first fight walk to the BUILD desk, press B, EXIT without a change, and once more with a SAVE. The camera now shows your pilot with the
+    mech behind them, both times. Once with the pilot turned away from the mech before B. A picture. Then turn the view yourself within the first 8 seconds: it stays where you turn it.
+49. **The first fight can't be lost.** Stand still in front of the red target for 60 seconds without firing. Your mech gets hurt and loses parts, but is never destroyed and never
+    sends you back to the dock: before a shot that would destroy it, it is whole again (`HEAL repair` line). Write down how often that happened and how often you got knocked over. GET UP
+    works each time. Then shoot the target: the kill and the Rustbox come as before.
+50. **Crate on the upright iPhone** (device before Play). While the crate falls, opens and shows its name, there is no thumbstick and no jump button. Once with a tap to skip. After
+    COLLECT ITEMS both are back and the pilot walks and jumps. A picture of the open crate.
+51. **Shields in a match** (PC, `workspace:SetAttribute("AllShields", true)` in Edit before Play, then FIGHT). Every other mech has a faint, clear ball with a blue rim, your own has none.
+    Shoot one: a ripple with hexagons runs out from the hit and is gone within half a second. Shoot until it breaks: the ball bursts into glass, then hits show on the armor as usual.
+    Then, with two mechs in view, `workspace:SetAttribute("BreakShields", 2)` on the server: both burst at once, without holes on the side you see. Pictures of a calm one, a hit, a break
+    and two at once. Now graphics level 1 (Studio settings, Rendering, back afterwards): do the balls of mechs about 300 studs away still show? Write down the FRAMES lines with 16
+    shields around, and every red error or `didn't load` line. Take `AllShields` out again.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
