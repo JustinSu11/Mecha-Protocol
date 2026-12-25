@@ -1,0 +1,634 @@
+Test of 2026-12-24, local copy, times in seconds since Play started. ME = the tester.
+
+== PLAY 1 (PC): match 1, match 2 ==
+1.1 PACE ready
+1.1 STORM ready
+1.1 HEAL ready
+1.7 PACE phase Break
+78.8 Tablet browse for ME failed: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+107.2 MELEE gone ME 0 kills, 0 dealt
+259.3 MELEE gone ME 0 kills, 0 dealt
+261.2 PACE phase Launch
+270.1 MELEE fights: ME (2290 Power, 10 blades or arms)
+270.1 MELEE fights: Dusty Kettle (710 Power, 2 blades or arms)
+270.1 MELEE fights: Bent Walrus (1480 Power, 8 blades or arms)
+270.1 MELEE fights: Bent Sprocket (1500 Power, 4 blades or arms)
+270.1 MELEE fights: Crooked Wrench (700 Power, 1 blades or arms)
+270.1 MELEE fights: Mad Sprocket (1500 Power, 4 blades or arms)
+270.1 MELEE fights: Rusty Gasket (1480 Power, 8 blades or arms)
+270.1 MELEE fights: Bent Pigeon (710 Power, 2 blades or arms)
+270.1 MELEE fights: Lucky Sprocket (1500 Power, 4 blades or arms)
+270.1 PACE fight starts with 24 mechs in the folder
+283.5 PACE gone Mad Sprocket 20 parts, Power 1500, lived 13 s 0 kills, 1487 dealt took 0.68 of its health
+283.5 MELEE gone Mad Sprocket 0 kills, 1487 dealt
+283.5 HEAL repair Bent Walrus +512 health now 100.0% Power now 1
+287.1 PACE gone Rusty Gasket 20 parts, Power 1480, lived 17 s 0 kills, 609 dealt took 0.33 of its health
+287.1 MELEE gone Rusty Gasket 0 kills, 609 dealt
+287.1 HEAL repair Crooked Wrench +1514 health now 100.0% Power now 1
+290.0 PACE gone Bent Pigeon 11 parts, Power 710, lived 20 s 0 kills, 4300 dealt took 0.79 of its health
+290.0 HEAL repair Dusty Kettle +828 health now 100.0% Power now 1
+293.0 PACE gone Quiet Toaster 9 parts, Power 550, lived 23 s 0 kills, 1807 dealt took 0.67 of its health
+293.0 HEAL repair Bent Sprocket +2607 health now 100.0% Power now 1
+294.2 PACE gone Lucky Sprocket 20 parts, Power 1500, lived 24 s 0 kills, 2887 dealt took 0.79 of its health
+294.2 MELEE gone Lucky Sprocket 0 kills, 2887 dealt
+294.2 HEAL repair Dusty Kettle +50 health now 100.0% Power now 1
+295.2 PACE now after 25 s: 11 left, 5 gone, most kills of those left 2
+298.1 PACE gone ME 31 parts, Power 2290, lived 28 s 0 kills, 5624 dealt took 0.68 of its health
+298.1 MELEE gone ME 0 kills, 5624 dealt
+298.1 HEAL repair Grumpy Anvil +37 health now 100.0% Power now 1
+298.2 HEAL pay out 0 kills, 5624 dealt, 0 mended, stood 28 s won false normal 1218 Scrap 152 XP shown 1218 Scrap 152 XP
+303.8 PACE gone Bent Walrus 20 parts, Power 1480, lived 34 s 1 kills, 2731 dealt took 0.48 of its health
+303.8 MELEE gone Bent Walrus 1 kills, 2731 dealt
+305.7 PACE gone Crooked Wrench 14 parts, Power 700, lived 36 s 1 kills, 1242 dealt took 0.92 of its health
+305.7 HEAL repair Scrappy Sprocket +1690 health now 100.0% Power now 1
+320.9 PACE gone Lucky Magpie 13 parts, Power 780, lived 51 s 0 kills, 2016 dealt took 0.57 of its health
+320.9 HEAL repair Lucky Pigeon +1920 health now 100.0% Power now 1
+325.2 PACE now after 55 s: 7 left, 9 gone, most kills of those left 2
+330.2 PACE gone Scrappy Sprocket 14 parts, Power 800, lived 60 s 1 kills, 5520 dealt took 0.78 of its health
+330.2 HEAL repair Grumpy Anvil +64 health now 100.0% Power now 1
+342.5 PACE gone Bent Sprocket 20 parts, Power 1500, lived 72 s 1 kills, 4107 dealt took 1.16 of its health
+342.5 MELEE gone Bent Sprocket 1 kills, 4107 dealt
+342.5 HEAL repair Grumpy Anvil +240 health now 100.0% Power now 1
+349.4 PACE gone Greasy Pigeon 13 parts, Power 780, lived 79 s 0 kills, 4288 dealt took 0.58 of its health
+349.4 HEAL repair Mad Gasket +2940 health now 100.0% Power now 1
+355.2 PACE now after 85 s: 4 left, 12 gone, most kills of those left 4
+366.7 PACE gone Dusty Kettle 11 parts, Power 710, lived 97 s 2 kills, 3556 dealt took 0.92 of its health
+366.7 HEAL repair Grumpy Anvil +96 health now 100.0% Power now 1
+372.4 PACE gone Mad Gasket 10 parts, Power 630, lived 102 s 1 kills, 3462 dealt took 1.07 of its health
+372.4 HEAL repair Grumpy Anvil +78 health now 100.0% Power now 1
+385.2 PACE now after 115 s: 2 left, 14 gone, most kills of those left 6
+390.2 PACE gone Grumpy Anvil 13 parts, Power 700, lived 120 s 6 kills, 12728 dealt took 0.59 of its health
+390.2 HEAL repair Lucky Pigeon +2161 health now 100.0% Power now 1
+390.3 HEAL pay finish 0 kills, 5624 dealt, 0 mended, stood 28 s won false normal 1218 Scrap 152 XP shown 1218 Scrap 152 XP
+390.3 PACE fight over after 120 s: 0 left, 15 gone, most kills of those left 0
+390.3 PACE middle life of those destroyed 36 s
+390.3 PACE phase End
+400.6 PACE phase Break
+427.7 PACE phase Launch
+436.9 MELEE fights: ME (2290 Power, 10 blades or arms)
+436.9 MELEE fights: Rusty Sprocket (1500 Power, 4 blades or arms)
+436.9 MELEE fights: Stubborn Bucket (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Wired Toaster (1500 Power, 4 blades or arms)
+436.9 MELEE fights: Grumpy Bucket (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Lucky Piston (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Lucky Goose (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Dusty Badger (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Wired Bucket (1500 Power, 4 blades or arms)
+436.9 MELEE fights: Grumpy Walrus (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Rusty Toaster (1500 Power, 4 blades or arms)
+436.9 MELEE fights: Quiet Kettle (1500 Power, 4 blades or arms)
+436.9 MELEE fights: Bent Wrench (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Loud Goose (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Sleepy Otter (1480 Power, 8 blades or arms)
+436.9 MELEE fights: Bent Magpie (1480 Power, 8 blades or arms)
+436.9 PACE fight starts with 24 mechs in the folder
+445.0 PACE now after 8 s: 16 left, 0 gone, most kills of those left 0
+448.1 PACE gone Lucky Piston 20 parts, Power 1480, lived 11 s 0 kills, 3687 dealt took 0.65 of its health
+448.1 MELEE gone Lucky Piston 0 kills, 3687 dealt
+448.1 HEAL repair Loud Goose +846 health now 100.0% Power now 1
+448.5 PACE gone Bent Wrench 20 parts, Power 1480, lived 12 s 0 kills, 3188 dealt took 0.60 of its health
+448.5 MELEE gone Bent Wrench 0 kills, 3188 dealt
+448.5 HEAL repair Stubborn Bucket +3594 health now 100.0% Power now 1
+450.2 PACE gone Dusty Badger 20 parts, Power 1480, lived 13 s 0 kills, 3911 dealt took 0.73 of its health
+450.2 MELEE gone Dusty Badger 0 kills, 3911 dealt
+450.2 HEAL repair Loud Goose +345 health now 100.0% Power now 1
+452.0 PACE gone Grumpy Walrus 20 parts, Power 1480, lived 15 s 0 kills, 3584 dealt took 0.59 of its health
+452.0 MELEE gone Grumpy Walrus 0 kills, 3584 dealt
+452.0 HEAL repair Lucky Goose +3952 health now 100.0% Power now 1
+454.9 PACE gone Bent Magpie 20 parts, Power 1480, lived 18 s 0 kills, 3933 dealt took 0.59 of its health
+454.9 MELEE gone Bent Magpie 0 kills, 3933 dealt
+454.9 HEAL repair ME +3933 health now 100.0% Power now 1
+458.5 PACE gone Wired Bucket 20 parts, Power 1500, lived 22 s 0 kills, 4650 dealt took 0.84 of its health
+458.5 MELEE gone Wired Bucket 0 kills, 4650 dealt
+458.5 HEAL repair Quiet Kettle +235 health now 100.0% Power now 1
+462.5 PACE gone Stubborn Bucket 20 parts, Power 1480, lived 26 s 1 kills, 6515 dealt took 1.17 of its health
+462.5 MELEE gone Stubborn Bucket 1 kills, 6515 dealt
+462.5 HEAL repair Rusty Sprocket +4122 health now 100.0% Power now 1
+462.9 PACE gone Rusty Toaster 20 parts, Power 1500, lived 26 s 0 kills, 1759 dealt took 0.77 of its health
+462.9 MELEE gone Rusty Toaster 0 kills, 1759 dealt
+462.9 HEAL repair Grumpy Bucket +1674 health now 100.0% Power now 1
+465.0 PACE gone Wired Toaster 20 parts, Power 1500, lived 28 s 0 kills, 5157 dealt took 0.79 of its health
+465.0 MELEE gone Wired Toaster 0 kills, 5157 dealt
+465.0 HEAL repair Quiet Kettle +77 health now 100.0% Power now 1
+472.7 PACE gone Lucky Goose 20 parts, Power 1480, lived 36 s 1 kills, 7218 dealt took 1.30 of its health
+472.7 MELEE gone Lucky Goose 1 kills, 7218 dealt
+472.7 HEAL repair ME +3546 health now 100.0% Power now 1
+475.0 PACE now after 38 s: 6 left, 10 gone, most kills of those left 2
+481.3 PACE gone Loud Goose 20 parts, Power 1480, lived 44 s 2 kills, 8380 dealt took 0.74 of its health
+481.3 MELEE gone Loud Goose 2 kills, 8380 dealt
+481.3 HEAL repair Grumpy Bucket +3812 health now 100.0% Power now 1
+485.8 PACE gone Sleepy Otter 20 parts, Power 1480, lived 49 s 0 kills, 5962 dealt took 0.71 of its health
+485.8 MELEE gone Sleepy Otter 0 kills, 5962 dealt
+485.8 HEAL repair Rusty Sprocket +4333 health now 100.0% Power now 1
+503.0 PACE gone Quiet Kettle 20 parts, Power 1500, lived 66 s 2 kills, 7478 dealt took 0.84 of its health
+503.0 MELEE gone Quiet Kettle 2 kills, 7478 dealt
+503.0 HEAL repair ME +512 health now 100.0% Power now 1
+505.0 PACE now after 68 s: 3 left, 13 gone, most kills of those left 3
+507.7 PACE gone Rusty Sprocket 20 parts, Power 1500, lived 71 s 2 kills, 9541 dealt took 1.79 of its health
+507.7 MELEE gone Rusty Sprocket 2 kills, 9541 dealt
+507.7 HEAL repair ME +43 health now 100.0% Power now 1
+517.8 PACE gone Grumpy Bucket 20 parts, Power 1480, lived 81 s 2 kills, 7683 dealt took 1.34 of its health
+517.8 MELEE gone Grumpy Bucket 2 kills, 7683 dealt
+517.8 HEAL repair ME +1205 health now 100.0% Power now 1
+517.9 HEAL pay finish 5 kills, 18662 dealt, 0 mended, stood 81 s won true normal 5514 Scrap 689 XP shown 5514 Scrap 689 XP
+517.9 MELEE gone ME 5 kills, 18662 dealt
+517.9 PACE fight over after 81 s: 0 left, 15 gone, most kills of those left 0
+517.9 PACE middle life of those destroyed 26 s
+517.9 PACE phase End
+528.1 PACE phase Break
+583.3 PACE phase Launch
+592.5 MELEE fights: ME (2290 Power, 10 blades or arms)
+592.5 MELEE fights: Grumpy Pigeon (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Wired Piston (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Rusty Pigeon (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Lucky Walrus (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Greasy Toaster (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Crooked Moose (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Lucky Pigeon (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Sleepy Piston (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Bent Kettle (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Rusty Kettle (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Grumpy Toaster (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Wired Ferret (1480 Power, 8 blades or arms)
+592.5 MELEE fights: Loud Bucket (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Wired Goose (1500 Power, 4 blades or arms)
+592.5 MELEE fights: Mad Goose (1480 Power, 8 blades or arms)
+592.5 PACE fight starts with 24 mechs in the folder
+594.8 PACE now after 2 s: 16 left, 0 gone, most kills of those left 0
+624.8 PACE now after 32 s: 16 left, 0 gone, most kills of those left 0
+635.3 STORM outside now: Sleepy Piston, Mad Goose
+637.0 STORM back inside Sleepy Piston (1500 Power, 3 blades or arms) after 6 s
+641.7 STORM back inside Lucky Walrus (1480 Power, 4 blades or arms) after 4 s
+645.3 STORM outside now: Greasy Toaster
+649.6 STORM back inside Bent Kettle (1500 Power, 4 blades or arms) after 3 s
+650.4 STORM back inside Sleepy Piston (1500 Power, 2 blades or arms) after 5 s
+654.8 PACE now after 62 s: 16 left, 0 gone, most kills of those left 0
+659.3 STORM back inside Rusty Pigeon (1480 Power, 1 blades or arms) after 4 s
+661.2 STORM back inside Crooked Moose (1480 Power, 5 blades or arms) after 3 s
+665.4 STORM outside now: Grumpy Pigeon
+673.5 STORM back inside Bent Kettle (1500 Power, 3 blades or arms) after 3 s
+674.5 STORM back inside Grumpy Pigeon (1480 Power, 6 blades or arms) after 12 s
+674.8 STORM back inside Rusty Kettle (1500 Power, 2 blades or arms) after 3 s
+675.0 STORM back inside Rusty Pigeon (1480 Power, 1 blades or arms) after 3 s
+675.3 STORM back inside Wired Piston (1500 Power, 3 blades or arms) after 3 s
+675.4 STORM outside now: Greasy Toaster, Grumpy Toaster
+684.7 STORM back inside Rusty Kettle (1500 Power, 1 blades or arms) after 3 s
+684.8 PACE now after 92 s: 16 left, 0 gone, most kills of those left 0
+685.4 STORM outside now: Greasy Toaster, Loud Bucket
+688.1 STORM back inside Loud Bucket (1500 Power, 1 blades or arms) after 8 s
+690.2 STORM back inside Wired Goose (1500 Power, 2 blades or arms) after 4 s
+693.1 STORM back inside Rusty Pigeon (1480 Power, 0 blades or arms) after 6 s
+695.4 STORM outside now: Sleepy Piston, Lucky Walrus, Crooked Moose, Mad Goose, Wired Goose, Rusty Kettle, Grumpy Toaster, Wired Ferret
+696.5 STORM back inside Wired Ferret (1480 Power, 0 blades or arms) after 6 s
+697.0 STORM back inside Wired Goose (1500 Power, 1 blades or arms) after 7 s
+697.5 STORM back inside Rusty Kettle (1500 Power, 0 blades or arms) after 4 s
+698.0 STORM back inside Mad Goose (1480 Power, 6 blades or arms) after 5 s
+698.3 STORM back inside Crooked Moose (1480 Power, 2 blades or arms) after 12 s
+701.4 PACE gone Lucky Walrus 20 parts, Power 1480, lived 109 s 0 kills, 2856 dealt took 0.46 of its health
+701.4 STORM gone outside Lucky Walrus (1480 Power, 0 blades or arms) after 14 s
+701.4 MELEE gone Lucky Walrus 0 kills, 2856 dealt
+705.4 STORM outside now: Greasy Toaster, Mad Goose, Grumpy Toaster, Rusty Pigeon
+707.0 PACE gone Rusty Pigeon 20 parts, Power 1480, lived 114 s 0 kills, 3115 dealt took 0.46 of its health
+707.0 STORM gone outside Rusty Pigeon (1480 Power, 0 blades or arms) after 4 s
+707.0 MELEE gone Rusty Pigeon 0 kills, 3115 dealt
+709.6 STORM back inside Grumpy Toaster (1480 Power, 0 blades or arms) after 5 s
+711.7 STORM back inside Mad Goose (1480 Power, 3 blades or arms) after 7 s
+714.8 PACE now after 122 s: 14 left, 2 gone, most kills of those left 0
+715.4 STORM outside now: Wired Piston, Wired Ferret
+719.6 PACE gone Wired Ferret 20 parts, Power 1480, lived 127 s 0 kills, 3116 dealt took 0.52 of its health
+719.6 STORM gone outside Wired Ferret (1480 Power, 0 blades or arms) after 5 s
+719.6 MELEE gone Wired Ferret 0 kills, 3116 dealt
+722.3 PACE gone Grumpy Toaster 20 parts, Power 1480, lived 130 s 0 kills, 2858 dealt took 0.52 of its health
+722.3 STORM gone outside Grumpy Toaster (1480 Power, 0 blades or arms) after 1 s
+722.3 MELEE gone Grumpy Toaster 0 kills, 2858 dealt
+722.5 STORM back inside Rusty Kettle (1500 Power, 0 blades or arms) after 3 s
+725.4 STORM outside now: Wired Piston, Crooked Moose
+728.9 PACE gone Crooked Moose 20 parts, Power 1480, lived 136 s 0 kills, 1775 dealt took 0.32 of its health
+728.9 STORM gone outside Crooked Moose (1480 Power, 0 blades or arms) after 6 s
+728.9 MELEE gone Crooked Moose 0 kills, 1775 dealt
+735.4 STORM outside now: Wired Piston, Wired Goose
+735.5 PACE gone Wired Piston 20 parts, Power 1500, lived 143 s 0 kills, 2037 dealt took 0.24 of its health
+735.5 STORM gone outside Wired Piston (1500 Power, 0 blades or arms) after 20 s
+735.5 MELEE gone Wired Piston 0 kills, 2037 dealt
+743.4 HEAL pay finish 0 kills, 818 dealt, 0 mended, stood 150 s won false normal 666 Scrap 83 XP shown 666 Scrap 83 XP
+743.4 STORM back inside Wired Goose (1500 Power, 0 blades or arms) after 11 s
+743.4 MELEE gone ME 0 kills, 818 dealt
+743.4 MELEE gone Grumpy Pigeon 0 kills, 2389 dealt
+743.4 MELEE gone Greasy Toaster 0 kills, 2831 dealt
+743.4 MELEE gone Lucky Pigeon 0 kills, 2379 dealt
+743.4 MELEE gone Sleepy Piston 0 kills, 1703 dealt
+743.4 MELEE gone Bent Kettle 0 kills, 2437 dealt
+743.4 MELEE gone Rusty Kettle 0 kills, 2641 dealt
+743.4 MELEE gone Loud Bucket 0 kills, 2362 dealt
+743.4 MELEE gone Wired Goose 0 kills, 2514 dealt
+743.4 MELEE gone Mad Goose 0 kills, 2488 dealt
+743.4 PACE fight over after 151 s: 0 left, 6 gone, most kills of those left 0
+743.4 PACE middle life of those destroyed 127 s
+743.4 PACE phase End
+818.5 CLOAK on ME energy 100
+822.6 CLOAK off ME after 4.1 s, energy 73 inside
+834.7 CLOAK on ME energy 100
+850.3 CLOAK off ME after 15.6 s, energy 0 inside
+912.0 PACE phase Launch
+921.3 MELEE fights: Dusty Magpie (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Scrappy Wrench (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Rusty Goose (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Sleepy Pigeon (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Dusty Wrench (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Grumpy Wrench (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Greasy Magpie (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Sleepy Ferret (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Lucky Otter (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Dusty Walrus (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Grumpy Kettle (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Lucky Sprocket (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Mad Ferret (1480 Power, 8 blades or arms)
+921.3 MELEE fights: Salty Anvil (1500 Power, 4 blades or arms)
+921.3 MELEE fights: Sleepy Badger (1500 Power, 4 blades or arms)
+921.3 PACE fight starts with 24 mechs in the folder
+924.5 PACE now after 3 s: 16 left, 0 gone, most kills of those left 0
+932.4 PACE gone Dusty Wrench 20 parts, Power 1480, lived 11 s 0 kills, 1412 dealt took 0.53 of its health
+932.4 MELEE gone Dusty Wrench 0 kills, 1412 dealt
+932.4 HEAL repair Rusty Goose +1412 health now 100.0% Power now 1
+933.0 PACE gone Mad Ferret 20 parts, Power 1480, lived 12 s 0 kills, 2380 dealt took 0.60 of its health
+933.0 MELEE gone Mad Ferret 0 kills, 2380 dealt
+933.0 HEAL repair Salty Anvil +2357 health now 100.0% Power now 1
+938.4 PACE gone Lucky Sprocket 20 parts, Power 1480, lived 17 s 0 kills, 3143 dealt took 0.49 of its health
+938.4 MELEE gone Lucky Sprocket 0 kills, 3143 dealt
+938.4 HEAL repair Rusty Goose +46 health now 100.0% Power now 1
+939.7 PACE gone Dusty Walrus 20 parts, Power 1480, lived 18 s 0 kills, 4051 dealt took 0.49 of its health
+939.7 MELEE gone Dusty Walrus 0 kills, 4051 dealt
+939.7 HEAL repair Sleepy Badger +4170 health now 100.0% Power now 1
+941.6 PACE gone Dusty Magpie 20 parts, Power 1480, lived 20 s 0 kills, 2677 dealt took 0.61 of its health
+941.6 MELEE gone Dusty Magpie 0 kills, 2677 dealt
+941.6 HEAL repair Grumpy Wrench +2677 health now 100.0% Power now 1
+953.5 PACE gone Grumpy Kettle 20 parts, Power 1500, lived 32 s 0 kills, 4211 dealt took 0.67 of its health
+953.5 MELEE gone Grumpy Kettle 0 kills, 4211 dealt
+953.5 HEAL repair Lucky Otter +1702 health now 100.0% Power now 1
+954.5 PACE now after 33 s: 10 left, 6 gone, most kills of those left 2
+955.3 STORM outside now: Greasy Magpie
+955.8 PACE gone Greasy Magpie 20 parts, Power 1500, lived 35 s 0 kills, 4166 dealt took 0.75 of its health
+955.8 STORM gone outside Greasy Magpie (1500 Power, 0 blades or arms) after 1 s
+955.8 MELEE gone Greasy Magpie 0 kills, 4166 dealt
+956.7 PACE gone Sleepy Ferret 20 parts, Power 1480, lived 35 s 0 kills, 3752 dealt took 0.61 of its health
+956.7 MELEE gone Sleepy Ferret 0 kills, 3752 dealt
+956.7 HEAL repair Sleepy Pigeon +3567 health now 100.0% Power now 1
+957.6 PACE gone Salty Anvil 20 parts, Power 1500, lived 36 s 1 kills, 6211 dealt took 0.99 of its health
+957.6 MELEE gone Salty Anvil 1 kills, 6211 dealt
+957.6 HEAL repair Lucky Otter +82 health now 100.0% Power now 1
+959.2 PACE gone Scrappy Wrench 20 parts, Power 1480, lived 38 s 0 kills, 1211 dealt took 0.41 of its health
+959.2 MELEE gone Scrappy Wrench 0 kills, 1211 dealt
+959.2 HEAL repair Sleepy Badger +500 health now 100.0% Power now 1
+984.5 PACE now after 63 s: 6 left, 10 gone, most kills of those left 2
+985.4 STORM outside now: ME, Sleepy Pigeon, Sleepy Badger
+987.3 PACE gone Grumpy Wrench 20 parts, Power 1500, lived 66 s 1 kills, 9742 dealt took 0.95 of its health
+987.3 MELEE gone Grumpy Wrench 1 kills, 9742 dealt
+987.3 HEAL repair Rusty Goose +2398 health now 100.0% Power now 1
+988.3 STORM back inside Sleepy Pigeon (1500 Power, 1 blades or arms) after 9 s
+992.2 PACE gone Lucky Otter 20 parts, Power 1500, lived 71 s 2 kills, 7969 dealt took 0.97 of its health
+992.2 STORM gone outside Lucky Otter (1500 Power, 0 blades or arms) after 2 s
+992.2 MELEE gone Lucky Otter 2 kills, 7969 dealt
+995.4 STORM outside now: ME
+996.2 PACE gone ME 14 parts, Power 910, lived 75 s 0 kills, 1196 dealt took 0.49 of its health
+996.2 STORM gone outside ME (910 Power, 0 blades or arms) after 19 s
+996.4 HEAL pay out 0 kills, 1196 dealt, 0 mended, stood 75 s won false normal 489 Scrap 61 XP shown 489 Scrap 61 XP
+1004.1 PACE gone Sleepy Pigeon 20 parts, Power 1500, lived 83 s 1 kills, 6640 dealt took 0.90 of its health
+1004.1 STORM gone outside Sleepy Pigeon (1500 Power, 0 blades or arms) after 8 s
+1004.1 MELEE gone Sleepy Pigeon 1 kills, 6640 dealt
+1010.3 PACE gone Sleepy Badger 20 parts, Power 1500, lived 89 s 2 kills, 10061 dealt took 1.21 of its health
+1010.3 MELEE gone Sleepy Badger 2 kills, 10061 dealt
+1010.3 HEAL repair Rusty Goose +1365 health now 100.0% Power now 1
+1010.4 HEAL pay finish 0 kills, 1196 dealt, 0 mended, stood 75 s won false normal 489 Scrap 61 XP shown 489 Scrap 61 XP
+1010.4 MELEE gone Rusty Goose 4 kills, 12273 dealt
+1010.4 PACE fight over after 89 s: 0 left, 15 gone, most kills of those left 0
+1010.4 PACE middle life of those destroyed 35 s
+1010.4 PACE phase End
+1043.2 PACE phase Launch
+1052.5 PACE fight starts with 24 mechs in the folder
+1061.0 PACE gone Dusty Moose 10 parts, Power 630, lived 8 s 0 kills, 286 dealt took 0.20 of its health
+1061.0 HEAL repair Wired Badger +286 health now 100.0% Power now 1
+1067.0 PACE gone Grumpy Moose 9 parts, Power 560, lived 14 s 0 kills, 488 dealt took 0.63 of its health
+1071.0 PACE gone Dusty Otter 13 parts, Power 700, lived 18 s 0 kills, 1836 dealt took 0.74 of its health
+1074.1 PACE now after 22 s: 13 left, 3 gone, most kills of those left 3
+1076.3 PACE gone Sleepy Kettle 9 parts, Power 550, lived 24 s 0 kills, 896 dealt took 0.37 of its health
+1078.8 PACE gone Sleepy Walrus 13 parts, Power 700, lived 26 s 0 kills, 2550 dealt took 0.32 of its health
+1097.2 PACE gone Hungry Pigeon 9 parts, Power 550, lived 45 s 0 kills, 774 dealt took 0.46 of its health
+1097.2 HEAL repair Sleepy Ferret +1159 health now 100.0% Power now 1
+1098.2 PACE gone Loud Gasket 10 parts, Power 630, lived 46 s 0 kills, 416 dealt took 0.41 of its health
+1098.2 HEAL repair Wired Badger +896 health now 100.0% Power now 1
+1100.3 CLOAK on ME energy 100
+1104.1 PACE now after 52 s: 9 left, 7 gone, most kills of those left 5
+1105.1 STORM outside now: Stubborn Badger, Loud Kettle
+1108.1 PACE gone Sleepy Ferret 9 parts, Power 560, lived 56 s 1 kills, 1480 dealt took 0.67 of its health
+1108.1 HEAL repair Wired Badger +599 health now 100.0% Power now 1
+1108.4 CLOAK off ME after 8.2 s, energy 48 outside the circle
+1110.8 PACE gone Loud Kettle 9 parts, Power 560, lived 58 s 0 kills, 896 dealt took 0.66 of its health
+1110.8 STORM gone outside Loud Kettle (560 Power, 0 blades or arms) after 8 s
+1111.2 PACE gone Rusty Moose 9 parts, Power 550, lived 59 s 0 kills, 2707 dealt took 0.49 of its health
+1111.2 HEAL repair Wired Badger +224 health now 100.0% Power now 1
+1115.1 STORM outside now: ME
+1125.0 PACE gone Sleepy Badger 10 parts, Power 630, lived 72 s 0 kills, 1024 dealt took 0.44 of its health
+1125.1 STORM outside now: ME
+1134.1 PACE now after 82 s: 5 left, 11 gone, most kills of those left 8
+1135.1 STORM outside now: ME
+1143.4 STORM back inside Scrappy Magpie (630 Power, 0 blades or arms) after 5 s
+1144.7 PACE gone ME 14 parts, Power 910, lived 92 s 0 kills, 0 dealt took 0.03 of its health
+1144.7 STORM gone outside ME (910 Power, 0 blades or arms) after 37 s
+1145.0 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 92 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+1145.2 STORM outside now: Stubborn Moose, Stubborn Badger
+1145.7 STORM back inside Stubborn Moose (630 Power, 0 blades or arms) after 3 s
+1149.2 PACE gone Stubborn Badger 9 parts, Power 550, lived 97 s 0 kills, 1832 dealt took 0.56 of its health
+1149.2 STORM gone outside Stubborn Badger (550 Power, 0 blades or arms) after 6 s
+
+== PLAY 1: SOUND lines from the console, no times (older ones were cut off by Studio) ==
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 241 (closest 0.16 s), PartLost 24 (closest 0.64 s)
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 287 (closest 0.16 s), PartLost 26 (closest 0.64 s)
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 349 (closest 0.16 s), PartLost 26 (closest 0.64 s)
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND AbilityReady number 1 in the fight
+SOUND so far: AbilityReady 1 (closest 0.00 s), BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND AbilityReady number 2 in the fight
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 413 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 485 (closest 0.16 s), PartLost 27 (closest 0.64 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 536 (closest 0.16 s), PartLost 33 (closest 0.35 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 536 (closest 0.16 s), PartLost 36 (closest 0.35 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 536 (closest 0.16 s), PartLost 36 (closest 0.35 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 536 (closest 0.16 s), PartLost 36 (closest 0.35 s)
+SOUND so far: AbilityReady 2 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 539 (closest 0.16 s), PartLost 36 (closest 0.35 s)
+SOUND AbilityReady number 3 in the fight
+SOUND so far: AbilityReady 3 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 547 (closest 0.16 s), PartLost 43 (closest 0.35 s)
+SOUND so far: AbilityReady 3 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 547 (closest 0.16 s), PartLost 45 (closest 0.35 s)
+SOUND so far: AbilityReady 3 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 547 (closest 0.16 s), PartLost 45 (closest 0.35 s)
+SOUND so far: AbilityReady 3 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 548 (closest 0.16 s), PartLost 45 (closest 0.35 s)
+SOUND so far: AbilityReady 3 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 558 (closest 0.16 s), PartLost 45 (closest 0.35 s)
+SOUND so far: AbilityReady 4 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 566 (closest 0.16 s), PartLost 50 (closest 0.35 s)
+SOUND so far: AbilityReady 4 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 566 (closest 0.16 s), PartLost 54 (closest 0.35 s)
+SOUND so far: AbilityReady 4 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 566 (closest 0.16 s), PartLost 54 (closest 0.35 s)
+SOUND so far: AbilityReady 4 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 566 (closest 0.16 s), PartLost 54 (closest 0.35 s)
+SOUND so far: AbilityReady 4 (closest 27.71 s), BoostEmpty 5 (closest 16.79 s), HitSelf 566 (closest 0.16 s), PartLost 54 (closest 0.35 s)
+
+== PLAY 1: last CLOAK lines, from the console ==
+CLOAK on ME energy 100
+CLOAK off ME after 4.1 s, energy 73 inside
+CLOAK on ME energy 100
+CLOAK off ME after 15.6 s, energy 0 inside
+CLOAK on ME energy 100
+CLOAK off ME after 8.2 s, energy 48 outside the circle
+CLOAK on ME energy 100
+CLOAK off ME after 2.9 s, energy 82 outside the circle
+CLOAK on ME energy 100
+CLOAK off ME after 3.2 s, energy 78 inside
+
+== PLAY 1: the last fight, from the console, no times ==
+PACE phase Launch
+MELEE fights: Crooked Piston (700 Power, 1 blades or arms)
+MELEE fights: Lucky Walrus (1480 Power, 8 blades or arms)
+MELEE fights: Grumpy Bucket (1480 Power, 8 blades or arms)
+MELEE fights: Hungry Kettle (1500 Power, 4 blades or arms)
+MELEE fights: Quiet Sprocket (700 Power, 1 blades or arms)
+PACE fight starts with 24 mechs in the folder
+PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+PACE gone Quiet Sprocket 14 parts, Power 700, lived 10 s 0 kills, 1291 dealt took 0.58 of its health
+HEAL repair Hungry Kettle +2223 health now 100.0% Power now 1
+PACE gone Crooked Piston 14 parts, Power 700, lived 15 s 0 kills, 547 dealt took 0.55 of its health
+HEAL repair Hungry Kettle +2949 health now 100.0% Power now 1
+PACE gone Lucky Walrus 20 parts, Power 1480, lived 17 s 0 kills, 176 dealt took 0.22 of its health
+MELEE gone Lucky Walrus 0 kills, 176 dealt
+HEAL repair Scrappy Goose +1846 health now 100.0% Power now 1
+PACE gone Greasy Gasket 12 parts, Power 730, lived 19 s 0 kills, 722 dealt took 0.52 of its health
+HEAL repair Grumpy Bucket +658 health now 100.0% Power now 1
+PACE gone Scrappy Goose 14 parts, Power 800, lived 26 s 1 kills, 1714 dealt took 0.60 of its health
+HEAL repair Stubborn Kettle +1537 health now 100.0% Power now 1
+PACE gone Salty Sprocket 9 parts, Power 550, lived 27 s 0 kills, 603 dealt took 0.56 of its health
+PACE gone Wired Badger 10 parts, Power 580, lived 30 s 0 kills, 43 dealt took 0.54 of its health
+PACE now after 31 s: 9 left, 7 gone, most kills of those left 2
+PACE gone Hungry Kettle 20 parts, Power 1500, lived 43 s 2 kills, 4339 dealt took 1.30 of its health
+MELEE gone Hungry Kettle 2 kills, 4339 dealt
+HEAL repair Grumpy Sprocket +2208 health now 100.0% Power now 1
+PACE gone Scrappy Magpie 13 parts, Power 700, lived 46 s 0 kills, 8549 dealt took 0.70 of its health
+HEAL repair Stubborn Kettle +306 health now 100.0% Power now 1
+STORM outside now: ME
+PACE gone Grumpy Bucket 20 parts, Power 1480, lived 59 s 1 kills, 2213 dealt took 0.52 of its health
+MELEE gone Grumpy Bucket 1 kills, 2213 dealt
+HEAL repair Lucky Badger +1629 health now 100.0% Power now 1
+PACE gone Sleepy Otter 10 parts, Power 630, lived 61 s 1 kills, 486 dealt took 0.53 of its health
+PACE now after 61 s: 5 left, 11 gone, most kills of those left 2
+STORM outside now: ME
+PACE gone Greasy Walrus 12 parts, Power 730, lived 63 s 1 kills, 2748 dealt took 0.46 of its health
+HEAL repair Stubborn Kettle +1479 health now 100.0% Power now 1
+STORM outside now: ME
+PACE gone ME 14 parts, Power 910, lived 77 s 0 kills, 0 dealt took 0.08 of its health
+STORM gone outside ME (910 Power, 0 blades or arms) after 35 s
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 77 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE gone Grumpy Sprocket 13 parts, Power 700, lived 81 s 2 kills, 5647 dealt took 0.78 of its health
+HEAL repair Stubborn Kettle +849 health now 100.0% Power now 1
+PACE now after 91 s: 2 left, 14 gone, most kills of those left 4
+PACE gone Lucky Badger 9 parts, Power 560, lived 92 s 1 kills, 5048 dealt took 0.87 of its health
+HEAL repair Stubborn Kettle +1456 health now 100.0% Power now 1
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 77 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 92 s: 0 left, 15 gone, most kills of those left 0
+PACE middle life of those destroyed 43 s
+PACE phase End
+PACE phase Break
+
+== SERVER ERRORS PLAY 1 (warnings) ==
+5x MessageWarning Couldn't look up #'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+1x MessageWarning Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+1x MessageWarning The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+1x MessageWarning Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+3x MessageWarning The leaderboard missed #'s score: You must publish this place to the web to access DataStore.
+1x MessageWarning Tablet browse for # failed: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+
+== ERRORS PLAY 1 (MessageError = red. Both came from my own test tool, not from the game) ==
+1x MessageError VirtualInput::SendMousePosition: position (1332.0, 216.0) [converted (1332.0, 274.0)] hits CoreGUI.
+3x MessageWarning [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.Camer
+1x MessageError Enabled is not a valid member of Folder "CoreGui.BulkPurchaseApp"
+
+== PLAY 2 (PC: hangar) ==
+28.0 STORM ready
+28.0 HEAL ready
+28.0 PACE ready
+28.0 PACE phase Break
+131.9 PACE phase Launch
+141.1 MELEE fights: Dusty Walrus (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Bent Badger (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Lucky Anvil (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Sleepy Goose (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Stubborn Moose (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Bent Piston (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Dusty Sprocket (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Bent Walrus (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Scrappy Sprocket (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Quiet Pigeon (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Dusty Kettle (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Crooked Gasket (1500 Power, 4 blades or arms)
+141.1 MELEE fights: Quiet Sprocket (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Loud Anvil (1480 Power, 8 blades or arms)
+141.1 MELEE fights: Lucky Bucket (1500 Power, 4 blades or arms)
+141.1 PACE fight starts with 24 mechs in the folder
+145.3 PACE now after 4 s: 16 left, 0 gone, most kills of those left 0
+148.3 PACE gone ME 9 parts, Power 500, lived 7 s 0 kills, 0 dealt took 0.17 of its health
+148.3 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 7 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+157.8 PACE gone Sleepy Goose 20 parts, Power 1480, lived 17 s 1 kills, 4068 dealt took 0.66 of its health
+157.8 MELEE gone Sleepy Goose 1 kills, 4068 dealt
+157.8 PACE gone Bent Piston 20 parts, Power 1480, lived 17 s 1 kills, 4068 dealt took 0.66 of its health
+157.8 MELEE gone Bent Piston 1 kills, 4068 dealt
+158.1 PACE gone Quiet Sprocket 20 parts, Power 1480, lived 17 s 0 kills, 2429 dealt took 0.64 of its health
+158.1 MELEE gone Quiet Sprocket 0 kills, 2429 dealt
+158.1 HEAL repair Dusty Kettle +2429 health now 100.0% Power now 1
+164.8 PACE gone Crooked Gasket 20 parts, Power 1500, lived 24 s 0 kills, 4388 dealt took 0.67 of its health
+164.8 MELEE gone Crooked Gasket 0 kills, 4388 dealt
+164.8 HEAL repair Scrappy Sprocket +175 health now 100.0% Power now 1
+164.9 PACE gone Quiet Pigeon 20 parts, Power 1500, lived 24 s 0 kills, 3349 dealt took 0.74 of its health
+164.9 MELEE gone Quiet Pigeon 0 kills, 3349 dealt
+164.9 HEAL repair Lucky Bucket +4953 health now 100.0% Power now 1
+166.5 PACE gone Lucky Anvil 20 parts, Power 1480, lived 26 s 0 kills, 3419 dealt took 0.57 of its health
+166.5 MELEE gone Lucky Anvil 0 kills, 3419 dealt
+166.5 HEAL repair Bent Walrus +1882 health now 100.0% Power now 1
+169.4 PACE gone Dusty Sprocket 20 parts, Power 1500, lived 28 s 0 kills, 4415 dealt took 0.70 of its health
+169.4 MELEE gone Dusty Sprocket 0 kills, 4415 dealt
+169.4 HEAL repair Stubborn Moose +6084 health now 100.0% Power now 1
+173.7 PACE gone Scrappy Sprocket 20 parts, Power 1480, lived 33 s 1 kills, 5567 dealt took 0.44 of its health
+173.7 MELEE gone Scrappy Sprocket 1 kills, 5567 dealt
+173.7 HEAL repair Lucky Bucket +371 health now 100.0% Power now 1
+175.2 PACE now after 34 s: 7 left, 9 gone, most kills of those left 2
+189.4 PACE gone Lucky Bucket 20 parts, Power 1500, lived 48 s 2 kills, 8825 dealt took 1.15 of its health
+189.4 MELEE gone Lucky Bucket 2 kills, 8825 dealt
+189.4 HEAL repair Dusty Kettle +3479 health now 100.0% Power now 1
+200.0 PACE gone Dusty Walrus 20 parts, Power 1500, lived 59 s 1 kills, 4557 dealt took 0.90 of its health
+200.0 MELEE gone Dusty Walrus 1 kills, 4557 dealt
+200.0 HEAL repair Loud Anvil +2998 health now 100.0% Power now 1
+202.8 PACE gone Bent Badger 20 parts, Power 1500, lived 62 s 0 kills, 6961 dealt took 0.79 of its health
+202.8 MELEE gone Bent Badger 0 kills, 6961 dealt
+202.8 HEAL repair Stubborn Moose +3823 health now 100.0% Power now 1
+204.4 PACE gone Bent Walrus 20 parts, Power 1480, lived 63 s 1 kills, 6367 dealt took 0.88 of its health
+204.4 MELEE gone Bent Walrus 1 kills, 6367 dealt
+204.4 HEAL repair Dusty Kettle +132 health now 100.0% Power now 1
+205.2 PACE now after 64 s: 3 left, 13 gone, most kills of those left 3
+214.4 PACE gone Loud Anvil 20 parts, Power 1480, lived 73 s 1 kills, 7736 dealt took 1.11 of its health
+214.4 MELEE gone Loud Anvil 1 kills, 7736 dealt
+214.4 HEAL repair Dusty Kettle +1693 health now 100.0% Power now 1
+SERVER ERRORS PLAY 2
+1x MessageWarning Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+1x MessageWarning Couldn't look up #'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+1x MessageWarning Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+1x MessageWarning The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+
+== PLAY 3 (small iPhone) ==
+25.9 PACE ready
+25.9 STORM ready
+25.9 HEAL ready
+25.9 PACE phase Break
+87.4 PACE phase Launch
+96.4 MELEE fights: ME (2290 Power, 10 blades or arms)
+96.4 MELEE fights: Hungry Toaster (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Grumpy Piston (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Grumpy Badger (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Sleepy Wrench (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Bent Wrench (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Hungry Gasket (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Wired Otter (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Quiet Gasket (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Loud Toaster (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Wired Gasket (1480 Power, 8 blades or arms)
+96.4 MELEE fights: Greasy Gasket (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Sleepy Gasket (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Stubborn Badger (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Loud Anvil (1500 Power, 4 blades or arms)
+96.4 MELEE fights: Wired Wrench (1500 Power, 4 blades or arms)
+96.4 PACE fight starts with 24 mechs in the folder
+111.2 PACE gone Hungry Toaster 20 parts, Power 1480, lived 15 s 0 kills, 3041 dealt took 0.53 of its health
+111.2 MELEE gone Hungry Toaster 0 kills, 3041 dealt
+111.2 HEAL repair Wired Wrench +3041 health now 100.0% Power now 1
+112.7 PACE gone Wired Gasket 20 parts, Power 1480, lived 16 s 0 kills, 3999 dealt took 0.65 of its health
+112.7 MELEE gone Wired Gasket 0 kills, 3999 dealt
+112.7 HEAL repair Sleepy Wrench +4275 health now 100.0% Power now 1
+113.6 PACE gone Loud Toaster 20 parts, Power 1480, lived 17 s 0 kills, 1399 dealt took 0.54 of its health
+113.6 MELEE gone Loud Toaster 0 kills, 1399 dealt
+113.6 HEAL repair Greasy Gasket +1399 health now 100.0% Power now 1
+116.3 PACE gone Bent Wrench 20 parts, Power 1500, lived 20 s 0 kills, 3588 dealt took 0.74 of its health
+116.3 MELEE gone Bent Wrench 0 kills, 3588 dealt
+116.3 HEAL repair Grumpy Piston +928 health now 100.0% Power now 1
+117.4 PACE now after 21 s: 12 left, 4 gone, most kills of those left 1
+118.6 PACE gone ME 31 parts, Power 2290, lived 22 s 0 kills, 197 dealt took 0.72 of its health
+118.6 MELEE gone ME 0 kills, 197 dealt
+118.6 HEAL repair Wired Otter +579 health now 99.7% Power now 1
+118.8 HEAL pay out 0 kills, 197 dealt, 0 mended, stood 22 s won false normal 114 Scrap 14 XP shown 114 Scrap 14 XP
+121.1 PACE gone Quiet Gasket 20 parts, Power 1480, lived 25 s 0 kills, 4187 dealt took 0.60 of its health
+121.1 MELEE gone Quiet Gasket 0 kills, 4187 dealt
+121.1 HEAL repair Hungry Gasket +2757 health now 100.0% Power now 1
+135.4 PACE gone Loud Anvil 20 parts, Power 1500, lived 39 s 0 kills, 6455 dealt took 0.76 of its health
+135.4 MELEE gone Loud Anvil 0 kills, 6455 dealt
+135.4 HEAL repair Grumpy Piston +1845 health now 100.0% Power now 1
+141.7 PACE gone Sleepy Gasket 20 parts, Power 1500, lived 45 s 0 kills, 5500 dealt took 0.78 of its health
+141.7 MELEE gone Sleepy Gasket 0 kills, 5500 dealt
+141.7 HEAL repair Stubborn Badger +5765 health now 100.0% Power now 1
+142.5 PACE gone Grumpy Badger 20 parts, Power 1480, lived 46 s 0 kills, 2847 dealt took 0.55 of its health
+142.5 MELEE gone Grumpy Badger 0 kills, 2847 dealt
+142.5 HEAL repair Wired Otter +2465 health now 100.0% Power now 1
+143.7 PACE gone Wired Wrench 20 parts, Power 1500, lived 47 s 1 kills, 9149 dealt took 1.24 of its health
+143.7 MELEE gone Wired Wrench 1 kills, 9149 dealt
+143.7 HEAL repair Stubborn Badger +295 health now 100.0% Power now 1
+144.1 PACE gone Hungry Gasket 20 parts, Power 1480, lived 48 s 1 kills, 8596 dealt took 1.10 of its health
+144.1 MELEE gone Hungry Gasket 1 kills, 8596 dealt
+144.1 HEAL repair Sleepy Wrench +1201 health now 100.0% Power now 1
+147.4 PACE now after 51 s: 5 left, 11 gone, most kills of those left 2
+147.5 PACE gone Greasy Gasket 20 parts, Power 1500, lived 51 s 1 kills, 6992 dealt took 1.04 of its health
+147.5 MELEE gone Greasy Gasket 1 kills, 6992 dealt
+147.5 HEAL repair Sleepy Wrench +48 health now 100.0% Power now 1
+158.2 PACE gone Sleepy Wrench 20 parts, Power 1480, lived 62 s 3 kills, 9969 dealt took 1.26 of its health
+158.2 MELEE gone Sleepy Wrench 3 kills, 9969 dealt
+158.2 HEAL repair Stubborn Badger +2705 health now 100.0% Power now 1
+177.4 PACE now after 81 s: 3 left, 13 gone, most kills of those left 3
+184.8 PACE gone Grumpy Piston 20 parts, Power 1480, lived 88 s 2 kills, 9117 dealt took 1.14 of its health
+184.8 MELEE gone Grumpy Piston 2 kills, 9117 dealt
+184.8 HEAL repair Stubborn Badger +6411 health now 100.0% Power now 1
+200.1 PACE gone Wired Otter 20 parts, Power 1500, lived 104 s 2 kills, 16739 dealt took 1.12 of its health
+200.1 MELEE gone Wired Otter 2 kills, 16739 dealt
+200.1 HEAL repair Stubborn Badger +2868 health now 100.0% Power now 1
+200.2 HEAL pay finish 0 kills, 197 dealt, 0 mended, stood 22 s won false normal 114 Scrap 14 XP shown 114 Scrap 14 XP
+200.2 MELEE gone Stubborn Badger 5 kills, 16888 dealt
+200.2 PACE fight over after 104 s: 0 left, 15 gone, most kills of those left 0
+200.2 PACE middle life of those destroyed 45 s
+200.2 PACE phase End
+203.8 PACE phase Break
+211.1 PACE phase Launch
+220.3 MELEE fights: ME (2290 Power, 10 blades or arms)
+220.3 MELEE fights: Rusty Piston (1500 Power, 4 blades or arms)
+220.3 MELEE fights: Loud Badger (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Wired Piston (1500 Power, 4 blades or arms)
+220.3 MELEE fights: Quiet Bucket (1500 Power, 4 blades or arms)
+220.3 MELEE fights: Mad Badger (1500 Power, 4 blades or arms)
+220.3 MELEE fights: Scrappy Walrus (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Rusty Gasket (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Lucky Bucket (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Hungry Gasket (1500 Power, 4 blades or arms)
+220.3 MELEE fights: Grumpy Toaster (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Lucky Goose (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Rusty Walrus (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Lucky Kettle (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Wired Anvil (1480 Power, 8 blades or arms)
+220.3 MELEE fights: Bent Ferret (1500 Power, 4 blades or arms)
+220.3 PACE fight starts with 24 mechs in the folder
+SERVER ERRORS PLAY 3
+1x MessageWarning Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+1x MessageWarning Couldn't look up #'s weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+1x MessageWarning Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+1x MessageWarning The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+
+== PLAY 3: SOUND lines, from the console ==
+SOUND ready
+SOUND HitSelf number 1 in the fight
+SOUND PartLost number 1 in the fight
+SOUND HitSelf number 2 in the fight
+SOUND HitSelf number 3 in the fight
+SOUND PartLost number 2 in the fight
+SOUND PartLost number 3 in the fight
+SOUND so far: HitSelf 16 (closest 0.19 s), PartLost 5 (closest 0.82 s)
+SOUND so far: HitSelf 17 (closest 0.19 s), PartLost 6 (closest 0.82 s)
+SOUND so far: HitSelf 17 (closest 0.19 s), PartLost 6 (closest 0.82 s)
+SOUND so far: HitSelf 17 (closest 0.19 s), PartLost 6 (closest 0.82 s)
