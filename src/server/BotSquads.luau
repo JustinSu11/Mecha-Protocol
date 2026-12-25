@@ -24,7 +24,8 @@ local BotSquads = {}
 
 export type Bot = { squad: number, name: string }
 -- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players
--- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are.
+-- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are. With `isEasy`, one of the players
+-- is still new.
 export type Hangar = {
 	airlocks: { Model },
 	claims: { [Model]: number },
@@ -32,6 +33,7 @@ export type Hangar = {
 	homes: { Vector3 },
 	size: number,
 	spacing: number,
+	isEasy: boolean,
 }
 type Member = {
 	mech: Model,
@@ -41,8 +43,9 @@ type Member = {
 	-- When it leaves its dock, or nothing once it has.
 	leaveAt: number?,
 }
--- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then.
-type Squad = { number: number, airlock: Model, exit: Model?, members: { Member } }
+-- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then. `isStrong` is whether
+-- one of them drives a ready-made mech.
+type Squad = { number: number, airlock: Model, exit: Model?, members: { Member }, isStrong: boolean }
 
 -- Squads of players count up from 1, so these never meet.
 local FIRST_SQUAD = 1000
@@ -52,7 +55,8 @@ local DOCKED_MIN, DOCKED_MAX = 2, 5
 -- The room around the way into an airlock that has to be clear, in studs.
 local LANE_MARGIN = 20
 
--- Bots also drive the melee mechs that players can copy.
+-- Bots also drive the melee mechs that players can copy. Those have up to four times the health of a new player's first
+-- mech, so they come after the easy matches.
 local builds = table.clone(BotBuilds.list)
 for _, ready in ReadyBuilds.list do
 	table.insert(builds, ready.build)
@@ -230,9 +234,11 @@ local function add(hangar: Hangar, now: number?)
 		return
 	end
 	lastNumber += 1
-	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {} }
+	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {}, isStrong = false }
 	for lane = 1, hangar.size do
-		local build = BotBuilds.varied(builds[random:NextInteger(1, #builds)], Parts.designs, function()
+		local pick = random:NextInteger(1, if hangar.isEasy then #BotBuilds.list else #builds)
+		squad.isStrong = squad.isStrong or pick > #BotBuilds.list
+		local build = BotBuilds.varied(builds[pick], Parts.designs, function()
 			return random:NextNumber()
 		end)
 		local coat = BotBuilds.COATS[random:NextInteger(1, #BotBuilds.COATS)]
@@ -347,6 +353,11 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 	end
 	makeRoom(hangar)
 	for _, squad in table.clone(squads) do
+		if squad.isStrong and hangar.isEasy then
+			-- A new player joined.
+			disband(squad)
+			continue
+		end
 		for _, member in squad.members do
 			if BotWalk.isLost(member.mech) then
 				disband(squad)

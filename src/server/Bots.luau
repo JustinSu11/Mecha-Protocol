@@ -118,6 +118,8 @@ local FAR_DOWN, FARTHEST = 4000, 1024
 local OVERHEAD = 4
 -- On wheels or tracks a melee bot drives at where its enemy will be after this many seconds.
 local LEAD = 0.25
+-- Thrusters that push a mech forward by less than this, in studs a second, aren't worth holding the key for.
+local LEAST_PUSH = 5
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -430,13 +432,18 @@ local function think(mech: Model, bot: Bot, now: number)
 	local at = goal
 	local left = if sees and isMelee and target and distance <= CLOSE then closest(target, position, false) else nil
 	if left and target then
-		-- It takes its enemy's weapons first. While it hits it, it stays on one until that breaks off.
-		if not bot.weapon or bot.weapon.Parent ~= target or not bot.onSince then
+		-- It takes its enemy's weapons first. While it hits it, it stays on one until that breaks off. An arm takes one that
+		-- it reaches, or else whatever is closest: on the way around its enemy to a weapon it would hardly punch.
+		local hasArms = range > BotBrain.TOUCHING
+		local isOut = hasArms and bot.weapon and (spotOn(bot.weapon, position) - position).Magnitude > range
+		if not bot.weapon or bot.weapon.Parent ~= target or not bot.onSince or isOut then
 			local armed = closest(target, position, true)
+			if hasArms and (not armed or (armed.spot - position).Magnitude > range) then
+				armed = left
+			end
 			bot.weapon = if armed then armed.part else nil
 		end
-		-- An arm only aims to its front, so the mech has to face that weapon. Blades have to touch, whatever it is.
-		at = if bot.weapon and range > BotBrain.TOUCHING then spotOn(bot.weapon, position) else left.spot
+		at = left.spot
 	else
 		bot.weapon = nil
 	end
@@ -544,7 +551,10 @@ local function think(mech: Model, bot: Bot, now: number)
 		and bot.gear > 0
 	local strafes = mech:GetAttribute("Steer") == "strafe"
 	local gap = if left and strafes then (left.spot - position).Magnitude else distance
-	boost(mech, bot, BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts))
+	local away = if body then body.AssemblyLinearVelocity:Dot(toward) / math.max(speed, 1) else 0
+	local push = mech:GetAttribute("Push")
+	local thrusts = typeof(push) == "Vector3" and -push.Z > LEAST_PUSH
+	boost(mech, bot, BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts, away, thrusts))
 
 	if now < bot.waitUntil and not sees then
 		bot.direction = Vector3.zero
