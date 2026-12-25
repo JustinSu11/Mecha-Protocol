@@ -293,6 +293,13 @@ function Damage.carry(state: State, index: number, amount: number, further: numb
 	return total
 end
 
+-- Whether a hit like `carry` would make the mech explode, without doing it.
+function Damage.isLethal(state: State, index: number, amount: number, further: number): boolean
+	local copy = table.clone(state)
+	copy.health, copy.attached = table.clone(state.health), table.clone(state.attached)
+	return Damage.carry(copy, index, amount, further).exploded
+end
+
 -- What a railgun shot still carries after a hit that `dealt` of its `amount`: a part that broke lets the rest go on,
 -- and a shield stops the whole shot.
 function Damage.pierces(amount: number, dealt: number, soaked: number): number
