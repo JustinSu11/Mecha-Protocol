@@ -37,13 +37,13 @@ end
 local small = { width = 211.5, top = -140, bottom = 140, jump = { x = 116.5, y = 50, size = 70 } }
 check(small, 70, "a small phone on its side")
 local spots = TouchLayout.spots(small)
-assert(spots.Ability.y == -70 and spots.Boost.y == -6)
+assert(spots.Ability.y == -70 and spots.Spot.y == -6)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Skate.y == -6)
--- Spot is right beside Boost, as in docs/screens/robocraft/tags.jpg.
-assert(spots.Spot.y == spots.Boost.y and spots.Spot.x + SIZE + 16 == spots.Boost.x)
+-- Spot is right under the ability, where Boost was until 2026-12-25.
+assert(spots.Spot.x == spots.Ability.x and not spots.Boost)
 -- The design draws Fire at 84 pixels, and Justin approved it on 2026-12-21. A playtest found it at 48, like the rest.
-assert(spots.Fire.size == 84 and spots.Boost.size == 48)
+assert(spots.Fire.size == 84 and spots.Spot.size == 48)
 for _, screen in { { 685, 280 }, { 750, 323 }, { 844, 390 }, { 390, 760 } } do
 	local width, height = screen[1], screen[2]
 	local jump = { x = width * 0.3 - 95, y = height / 2 - 90, size = 70 }
@@ -121,7 +121,7 @@ for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640
 	local left, top = width * 0.7, height / 2
 	local at = { x = width - side - left, y = height - up - top, size = jump }
 	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = at })
-	for _, name in { "Boost", "Fire", "Sink" } do
+	for _, name in { "Spot", "Fire", "Sink" } do
 		local spot = spots[name]
 		local apart = left + spot.x >= right or top + spot.y + spot.size <= bottom - BAR_HIGH
 		assert(apart, `The Power bar covers {name} on {label}`)

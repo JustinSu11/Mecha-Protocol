@@ -55,6 +55,9 @@ UiImages.icons = {
 	ArenaWatchHill = "",
 	ArenaCaldera = "",
 	ArenaSlagWorks = "",
+	-- The same for joining the game and for the way back from a match.
+	LoadingJoin = "87052544327641",
+	LoadingHome = "78316733971931",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 } :: { [string]: string }

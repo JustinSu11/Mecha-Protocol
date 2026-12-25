@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
-local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
 local Flight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Flight"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
@@ -24,6 +23,9 @@ local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Pilot = {}
+
+-- How often this device tells the server at most which thrusters light up, in seconds. The server counts them.
+local TELL_EVERY = 0.1
 
 -- A button for leaving the mech. It hides during a match, when nobody can leave, and behind an open window, such as the
 -- shop, which is see-through.
@@ -169,29 +171,26 @@ local function pilot(mech: Model)
 		bindAbility(mech)
 	end)
 
-	-- Robocraft's keys, as Justin chose on 2026-12-21: Space jumps or rises, Shift sinks, and boost is on Ctrl.
-	local boosting, jumping, sinking = false, false, false
-	local thrusting = false
-	local meter = Boost.new()
-	local lifting = false
+	-- Robocraft's keys, as Justin chose on 2026-12-21: Space jumps or rises, and Shift sinks. Thrusters have none.
+	local jumping, sinking = false, false
+	local told, toldAt = Vector3.zero, 0
 	-- Every player sees the thrusters fire, also while they lift the mech. This device shows them at once.
 	local function tellThrust()
-		local tell = ReplicatedStorage:FindFirstChild("Thrust")
-		if not tell or not tell:IsA("RemoteEvent") then
-			return
-		end
-		if boosting ~= thrusting then
-			thrusting = boosting
-			mech:SetAttribute("Thrusting", thrusting or nil)
-			tell:FireServer(thrusting, false)
-		end
 		local fly = mech:GetAttribute("Fly")
 		local lift = if typeof(fly) == "number" then fly else 0
 		local lifts = Flight.lifting(lift, jumping, sinking, MechDrive.isFlying(mech))
-		if lifts ~= lifting then
-			lifting = lifts
-			mech:SetAttribute("Lifting", lifting or nil)
-			tell:FireServer(lifting, true)
+		local burning = MechDrive.burning(mech)
+		mech:SetAttribute("Thrusting", if burning == Vector3.zero then nil else burning)
+		mech:SetAttribute("Lifting", lifts or nil)
+		local tell = ReplicatedStorage:FindFirstChild("Thrust")
+		local now = burning + (if lifts then Vector3.yAxis else Vector3.zero)
+		-- They go out at once, but light up on a side no more often than the server listens.
+		if now == told or (now ~= Vector3.zero and os.clock() - toldAt < TELL_EVERY) then
+			return
+		end
+		if tell and tell:IsA("RemoteEvent") then
+			told, toldAt = now, os.clock()
+			tell:FireServer(now)
 		end
 	end
 	-- A finger that moves a little still holds the button.
@@ -201,14 +200,6 @@ local function pilot(mech: Model)
 		end
 		return state == Enum.UserInputState.Begin
 	end
-	TouchButtons.bind("Boost", "Boost", true, function(_, state)
-		local now = held(state)
-		if now ~= nil then
-			boosting = now
-			tellThrust()
-		end
-		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonL2)
 	ContextActionService:BindAction("MechJump", function(_, state)
 		local now = held(state)
 		if now ~= nil then
@@ -352,10 +343,7 @@ local function pilot(mech: Model)
 			lookedForJump = 0
 			hookTouchJump()
 		end
-		local sprinting = Boost.step(meter, seconds, boosting, direction.Magnitude > 0.1)
-		-- Only this device reads it, for the HUD.
-		mech:SetAttribute("BoostLeft", meter.left)
-		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking, looking)
+		MechDrive.step(mech, direction, seconds, aimed, jumping, sinking, looking)
 		-- It can take off, land or lose its thrusters without a key.
 		tellThrust()
 		arrangeSink()
@@ -381,7 +369,6 @@ local function pilot(mech: Model)
 		lost:Disconnect()
 		TouchButtons.unbind("Ability")
 		MechDrive.forget(mech)
-		TouchButtons.unbind("Boost")
 		ContextActionService:UnbindAction("MechJump")
 		TouchButtons.unbind("Sink")
 		for _, connection in touchJump do

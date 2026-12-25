@@ -23,10 +23,14 @@ local facing
 local MechDrive = {
 	forget = function() end,
 	getUp = function() end,
-	step = function(mech, direction, seconds, _boosting, toward)
+	step = function(mech, direction, seconds, toward)
 		assert(direction.Magnitude < 1.01, "Faster than the mech can go")
 		facing = toward
-		local to = mech.PrimaryPart.Position + direction * TOP_SPEED * seconds
+		-- It faces the way it goes, so its thrusters come on top.
+		if direction.Magnitude > 0 then
+			mech.PrimaryPart.CFrame = CFrame.lookAt(Vector3.zero, direction)
+		end
+		local to = mech.PrimaryPart.Position + direction * (TOP_SPEED + mech:GetAttribute("PushAhead")) * seconds
 		if not blocked(to) then
 			mech.PrimaryPart.Position = to
 		end
@@ -36,7 +40,6 @@ local tick
 local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
-			Boost = require("../src/shared/Boost"),
 			MechDrive = MechDrive,
 			Pace = require("../src/shared/Pace"),
 		},
@@ -59,6 +62,7 @@ local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
 		-- These bots only step aside. tests/botDetour.luau has the ones that go along what is in their way.
 		script = {
 			Parent = {
+				BotBrain = require("../src/server/BotBrain"),
 				Detour = {
 					needed = function()
 						return false
@@ -76,10 +80,18 @@ local BotWalk = luau.load(fs.readFile("src/server/BotWalk.luau"), {
 	},
 })()
 
-local function newMech()
+local function newMech(thrust: number?)
 	return {
 		Parent = "Mechs",
-		PrimaryPart = { Position = Vector3.zero, Anchored = true, SetNetworkOwner = function() end },
+		PrimaryPart = {
+			Position = Vector3.zero,
+			CFrame = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, -1)),
+			Anchored = true,
+			SetNetworkOwner = function() end,
+		},
+		GetAttribute = function(_, name)
+			return if name == "Speed" then TOP_SPEED else thrust or 0
+		end,
 	}
 end
 
@@ -107,6 +119,12 @@ local mech = newMech()
 local took = walk(mech, goal, 20)
 assert(offBy(mech, goal) < 5 and took > 400 / SPEED, `It took {took} seconds`)
 assert((facing - goal.LookVector).Magnitude < 1e-3, "It parks facing the wrong way")
+
+-- Thrusters fire by themselves, but a bot that has some doesn't race through the hangar.
+mech = newMech(83)
+local tookWithThrusters = walk(mech, goal, 20)
+assert(offBy(mech, goal) < 5)
+assert(math.abs(tookWithThrusters - took) < 0.2, `With thrusters it took {tookWithThrusters} seconds, not {took}`)
 
 -- Something stands in the way, such as a crane or another mech.
 walls = { { Vector3.new(-40, 0, -230), Vector3.new(40, 0, -200) } }

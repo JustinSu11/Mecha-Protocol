@@ -150,6 +150,14 @@ local function run(isPhone: boolean)
 		local needs = TextPx.capitals(title.Text, levelLetters) + TextPx.number(xp.Text, small)
 		assert(words.Size.X.Offset >= needs, `"{title.Text}" and "{xp.Text}" stand on each other`)
 	end
+
+	-- With a purse of eight digits the level reaches so far in that "CLOAK READY" below FIGHT was cut to "CLOA" on a phone
+	-- on its side. The lines there stand below the level, so its width doesn't count.
+	if isPhone then
+		local text, level = TextPx.capitals("Cloak ready", 14), 340
+		assert(HangarHead.middle(thing(), 60, level) - 24 >= text, "The level cuts off the lines below FIGHT")
+		assert(HangarHead.middle(thing(), -40, level) == 844 - 2 * level, "The lines beside the level run into it")
+	end
 end
 
 run(false)

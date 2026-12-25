@@ -7,31 +7,39 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Thrust = {}
 
--- Turning thrusters on more often than this, in seconds, is ignored. Letting go always counts, so flames never stay on.
-local SHORTEST_GAP = 0.05
+-- More changes than this in a second are ignored. That they all go out always counts, so flames never stay on.
+local MOST = 20
+-- What each part of the way may be. The first goes to the mech's right, the second up and the third to its back.
+local SIDES = { [-1] = true, [0] = true, [1] = true }
 
 -- `mechOf` says which mech a player is piloting.
 function Thrust.start(mechOf: (Player) -> Model?)
 	local ask = Instance.new("RemoteEvent")
 	ask.Name = "Thrust"
 	ask.Parent = ReplicatedStorage
-	-- When each player last turned either kind on. The two can start at the same moment.
-	local last: { [boolean]: { [Player]: number } } = { [true] = {}, [false] = {} }
+	-- Since when each player's changes count toward `MOST`, and how many there were.
+	local counted: { [Player]: { since: number, changes: number } } = {}
 	Players.PlayerRemoving:Connect(function(player)
-		last[true][player], last[false][player] = nil, nil
+		counted[player] = nil
 	end)
-	ask.OnServerEvent:Connect(function(player: Player, on: unknown, lifts: unknown)
-		if typeof(on) ~= "boolean" or typeof(lifts) ~= "boolean" then
+	ask.OnServerEvent:Connect(function(player: Player, way: unknown)
+		if typeof(way) ~= "Vector3" or not SIDES[way.X] or not SIDES[way.Y] or not SIDES[way.Z] then
 			return
 		end
-		local now = os.clock()
-		if on and now - (last[lifts][player] or 0) < SHORTEST_GAP then
+		local now, count = os.clock(), counted[player]
+		if not count or now - count.since >= 1 then
+			count = { since = now, changes = 0 }
+			counted[player] = count
+		end
+		count.changes += 1
+		if count.changes > MOST and way ~= Vector3.zero then
 			return
 		end
-		last[lifts][player] = now
 		local mech = mechOf(player)
 		if mech then
-			mech:SetAttribute(if lifts then "Lifting" else "Thrusting", on or nil)
+			local along = Vector3.new(way.X, 0, way.Z)
+			mech:SetAttribute("Thrusting", if along == Vector3.zero then nil else along)
+			mech:SetAttribute("Lifting", way.Y == 1 or nil)
 		end
 	end)
 end

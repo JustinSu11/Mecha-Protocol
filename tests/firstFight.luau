@@ -11,6 +11,7 @@ local Repair = require("../src/shared/Repair")
 local FirstSteps = require("../src/shared/FirstSteps")
 local FreeRustbox = require("../src/server/FreeRustbox")
 local BotBuilds = require("../src/server/BotBuilds")
+local Paint = require("../src/shared/Paint")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -269,6 +270,11 @@ local function play(save: any, isLoading: boolean?): World
 		MechAssembly = {
 			create = function(build, ground)
 				assert(#build == #StarterKit.build)
+				-- The prompt calls it the red mech. Until 2026-12-25 its blocks were the color of bone.
+				for _, placed in build do
+					local red, green, blue = table.unpack(Paint.palette[placed.paint[1]].rgb)
+					assert(red > 2 * green and red > 2 * blue, "The target isn't red")
+				end
 				return newThing("", ground.Position)
 			end,
 		},
@@ -605,6 +611,8 @@ do
 		},
 		ReplicatedStorage = { Shared = standIns },
 	}
+	-- What the damage code does once a shot is through.
+	local later: { any } = {}
 	local health = luau.load(fs.readFile("src/server/MechHealth.luau"), {
 		environment = {
 			game = {
@@ -621,7 +629,12 @@ do
 					return {}
 				end,
 			},
-			task = { spawn = function() end },
+			task = {
+				spawn = function() end,
+				defer = function(run, ...)
+					table.insert(later, { run = run, with = { ... } })
+				end,
+			},
 		},
 	})()
 
@@ -657,6 +670,14 @@ do
 	assert(deals(mine, theirs) == 0, "A target damaged someone it doesn't belong to")
 	assert(deals(mine, owner) == 1, "The target can't shoot back")
 	assert(deals(owner, theirs) == 1 and deals(theirs, owner) == 1, "Players in a practice arena can't fight")
+	-- On 2026-12-25 a new player who read the prompt for eight seconds lost the whole mech to one shot and had to walk
+	-- back from the dock. The design doc says they can always finish the lesson. The shot repairs their mech instead.
+	assert(health.condition(owner) < 1, "Nothing to repair, so this shows nothing")
+	assert(health.hitPart(owner, 1, 1e4, mine, "Shot", nil, nil, 100) == 0, "The target's shot hurt before the repair")
+	for _, call in later do
+		call.run(table.unpack(call.with))
+	end
+	assert(health.condition(owner) == 1, "The target destroyed a new player's mech in the lesson")
 	-- Missiles, arms and abilities go by this, so they don't pick it either.
 	assert(table.find(health.enemiesOf(owner), mine) and table.find(health.enemiesOf(mine), owner))
 	assert(not table.find(health.enemiesOf(theirs), mine), "Their missiles home onto someone else's target")

@@ -150,7 +150,7 @@ function MechTest.run(yard: Model, extras: number)
 		local angle = os.clock() / 4
 		local direction = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		for _, mech in walkers do
-			MechDrive.step(mech, direction, seconds, false)
+			MechDrive.step(mech, direction, seconds)
 		end
 	end)
 end

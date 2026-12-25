@@ -322,7 +322,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 
@@ -334,7 +334,7 @@ Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the ar
 
 ## Fight HUD: who wrecked you
 
-Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
+Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. The match results, the FIGHT button and the level wait until it is gone. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
 
 | What | PC | Phone |
 | --- | --- | --- |

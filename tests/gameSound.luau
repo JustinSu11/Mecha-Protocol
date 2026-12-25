@@ -88,7 +88,22 @@ for id, part in Parts.list do
 	end
 end
 -- Those that he wants silent, because they play at the same time as something else or only annoy.
-for _, name in { "Paint", "Invite", "Announce", "AlertRare", "Emote", "Dance", "SquadUp", "HitSelf", "PartLost" } do
+for _, name in
+	{
+		"Paint",
+		"Invite",
+		"Announce",
+		"AlertRare",
+		"Emote",
+		"Dance",
+		"SquadUp",
+		"HitSelf",
+		"PartLost",
+		"DomeHit",
+		"EnergyEmpty",
+		"AbilityReady",
+	}
+do
 	assert(not list[name], `{name} is silent since 2026-12-25`)
 end
 

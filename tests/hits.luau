@@ -6,8 +6,8 @@ local roblox = require("@lune/roblox")
 local ShotFx = require("../src/shared/ShotFx")
 local Vector3 = roblox.Vector3
 
--- Every effect that showed, with the place it showed at and the block it stuck to.
-local shown: { { effect: any, at: any, on: any } } = {}
+-- Every effect that showed, with the place it showed at, the block it stuck to, and whether it shows from any distance.
+local shown: { { effect: any, at: any, on: any, always: boolean? } } = {}
 -- What the device finds where a shot ends.
 local surface: any = nil
 local fire: ((any) -> ())? = nil
@@ -33,10 +33,18 @@ local stubs: { [string]: any } = {
 			return ShotFx.of(gun.Name, nil)
 		end,
 		show = function(effect, at, _, places)
-			table.insert(shown, { effect = effect, at = at, on = places and places.on })
+			table.insert(shown, {
+				effect = effect,
+				at = at,
+				on = places and places.on,
+				always = places and places.always,
+			})
 		end,
 		facing = function(position, normal)
 			return { Position = position, LookVector = normal }
+		end,
+		isOwn = function(gun)
+			return gun.Parent.Name == "1"
 		end,
 		play = nothing,
 		floor = nothing,
@@ -49,6 +57,7 @@ local stubs: { [string]: any } = {
 		struck = function()
 			return nil, true
 		end,
+		light = nothing,
 	},
 	Walk = { rock = nothing },
 }
@@ -123,9 +132,11 @@ assert(fire, "It doesn't listen for shots")
 local FROM, TO = Vector3.zero, Vector3.new(0, 0, -100)
 -- The effects of one shot of this gun. `soaked` is there when the server says that it hit a mech, and is the share of the
 -- damage that the shield took.
-local function shoot(id: string, soaked: number?): { { effect: any, at: any, on: any } }
+local function shoot(id: string, soaked: number?, by: any): { { effect: any, at: any, on: any, always: boolean? } }
 	table.clear(shown)
-	assert(fire)({ { gun = { Name = id, Parent = mine, Position = FROM }, from = FROM, to = TO, soaked = soaked } })
+	assert(fire)({
+		{ gun = { Name = id, Parent = by or mine, Position = FROM }, from = FROM, to = TO, soaked = soaked },
+	})
 	return shown
 end
 
@@ -161,4 +172,24 @@ for id, name in guns do
 	assert(#shoot(id, 1) == 0, `{id}: the shield took all of it, but what is behind the mech shows a hit`)
 	assert(#shoot(id, 0) == 1, `{id}: a hit that does damage shows nothing in front of a wall`)
 end
-print("ok: every hit that does damage shows, and a shot into the sky doesn't")
+
+-- Guns reach up to 3,000 studs, and other effects end at 1,500. Players see what their own shots do however far away it
+-- is, on a mech, on the ground, and where the part has moved on. Those of others stay cut, or 32 mechs cost too much.
+local third = mech("3")
+for _, id in { "JunkCannon", "JunkMachineGun", "JunkScattergun", "JunkRailgun", "JunkLauncher" } do
+	local ground = { Name = "Ground", Parent = { Name = "Map" }, CFrame = roblox.CFrame.new(TO) }
+	local block = { Name = "Block", Parent = enemy, CFrame = roblox.CFrame.new(TO) }
+	for name, what in { ground = ground, block = block, moved = false } :: { [string]: any } do
+		surface = if what
+			then { Instance = what, Position = TO, Normal = Vector3.yAxis, Material = { Name = "Sand" } }
+			else nil
+		for _, by in { mine, third } do
+			local soaked = if what == ground then nil else 0
+			for _, one in shoot(id, soaked, by) do
+				assert((one.always == true) == (by == mine), `{id}, {name}: always is {one.always} for mech {by.Name}`)
+			end
+			assert(#shown > 0, `{id}, {name}: nothing shows`)
+		end
+	end
+end
+print("ok: every hit that does damage shows, a shot into the sky doesn't, and own hits show from any distance")

@@ -42,6 +42,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
+local StartView = require(script.Parent:WaitForChild("StartView"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -150,16 +151,32 @@ local function isSame(press: Press, input: InputObject): boolean
 	return press.kind == input.UserInputType and (press.kind ~= Enum.UserInputType.Touch or press.input == input)
 end
 
--- What the boost key will do, so nobody spins by accident.
+-- What its thrusters will do by themselves while it drives, so nobody spins by accident.
 local function describeThrust(stats: MechStats.Stats): string?
-	local x, z = math.round(stats.push.x), math.round(stats.push.z)
+	local push = stats.push
 	local effects: { string } = {}
-	if z ~= 0 then
-		table.insert(effects, `push {if z < 0 then "forward" else "back"} {math.abs(z)}`)
+	for _, side in
+		{
+			{ way = "forward", speed = push.ahead },
+			{ way = "back", speed = push.back },
+			{ way = "left", speed = push.left },
+			{ way = "right", speed = push.right },
+		}
+	do
+		local speed = math.round(side.speed)
+		if speed > 0 then
+			table.insert(effects, `push {side.way} {speed}`)
+		end
 	end
-	if x ~= 0 then
-		table.insert(effects, `push {if x > 0 then "right" else "left"} {math.abs(x)}`)
+	if stats.spin ~= 0 then
+		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
 	end
+	return if #effects > 0 then "Thrusters: " .. table.concat(effects, ", ") else nil
+end
+
+-- What the jump key will do.
+local function describeJump(stats: MechStats.Stats): string?
+	local effects: { string } = {}
 	if stats.jump > 0 then
 		table.insert(effects, `jump {math.round(stats.jump ^ 2 / (2 * workspace.Gravity))} studs`)
 	end
@@ -170,10 +187,7 @@ local function describeThrust(stats: MechStats.Stats): string?
 	if stats.float > 0 then
 		table.insert(effects, `hover {math.round(stats.float)} s in the air`)
 	end
-	if stats.spin ~= 0 then
-		table.insert(effects, `spin {if stats.spin < 0 then "clockwise" else "counterclockwise"}`)
-	end
-	return if #effects > 0 then "Boost: " .. table.concat(effects, ", ") else nil
+	return if #effects > 0 then "Jump key: " .. table.concat(effects, ", ") else nil
 end
 
 -- Warns about a mech that is too tall for its feet.
@@ -564,13 +578,10 @@ local function open(
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		local thrust = describeThrust(stats)
-		if thrust then
-			table.insert(notes, thrust)
-		end
-		local balance = describeBalance(stats)
-		if balance then
-			table.insert(notes, balance)
+		for _, line in { describeThrust(stats) or "", describeJump(stats) or "", describeBalance(stats) or "" } do
+			if line ~= "" then
+				table.insert(notes, line)
+			end
 		end
 		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
@@ -886,6 +897,9 @@ local function open(
 		missing.destroy()
 		GuiService.TouchControlsEnabled = true
 		closed()
+		-- The builder's camera looked any way, so back at the pilot it could face a wall instead of the mech they just
+		-- built. At the desk the pilot faces the desk, and the mech stands beside them.
+		task.spawn(StartView.clear, true)
 	end
 
 	-- Takes off the loose parts first. Returns whether the server took the build.

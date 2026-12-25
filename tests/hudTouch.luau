@@ -12,3 +12,18 @@ assert(
 	string.find(source, 'GetPropertyChangedSignal("PreferredInput")', 1, true),
 	"the HUD doesn't move when the player switches input"
 )
+
+-- New lines only know how tall they are after they were drawn. SKIP waited for the next refresh to move below them, so it
+-- covered "WALK TO THE MARKER" for a moment when a new player arrived.
+assert(
+	string.find(source, 'plate.frame:GetPropertyChangedSignal("Size"):Connect(placeSkip)', 1, true),
+	"SKIP doesn't move when the lines above it grow"
+)
+
+-- On the smallest iPhone the card after a level up stood below the goal and the tip and covered part of Jump. A phone on
+-- its side shows either those or the card.
+assert(string.find(source, "isShort and LevelCard.isShown()", 1, true), "the goal and the tip push the level card down")
+assert(
+	string.find(fs.readFile("src/client/LevelCard.luau"), "HangarHead.belowLevel(gui)", 1, true),
+	"the level card doesn't start right below the level"
+)

@@ -65,23 +65,52 @@ assert(loaded.weight > math.sqrt(10) * loaded.carry, "The load test mech is ligh
 assert(math.abs(loaded.speed - 205 * 0.1) < 1e-9, "Weight never stops a mech completely")
 
 -- Thrusters. One on the back of a frame pushes forward without turning the mech.
-assert(starter.push.x == 0 and starter.push.z == 0 and starter.spin == 0)
+local function pushes(stats: MechStats.Stats): string
+	local push = stats.push
+	return `{math.round(push.ahead)} {math.round(push.back)} {math.round(push.left)} {math.round(push.right)}`
+end
+assert(pushes(starter) == "0 0 0 0" and starter.spin == 0)
 local boosted = MechStats.of({
 	{ id = "JunkFrame" },
 	{ id = "JunkLeg", parent = 1, snap = 6 },
 	{ id = "JunkThruster", parent = 1, snap = 5 },
 })
 assert(
-	boosted.push.z < -20 and math.abs(boosted.push.x) < 1e-6 and boosted.spin == 0,
+	boosted.push.ahead > 20 and pushes(boosted) == `{math.round(boosted.push.ahead)} 0 0 0` and boosted.spin == 0,
 	"It should push straight forward"
 )
+-- DESIGN.md: one Junk-Grade thruster adds about 75 studs a second to the starter mech, on its own side only. One that pushes
+-- the other way doesn't take anything from it, since they never fire together. All on one side add at most 200.
+do
+	-- By the face it sits on: a thruster on the back pushes ahead, and so on.
+	local SIDES = { [3] = "right", [4] = "left", [5] = "back", [6] = "ahead" }
+	local function thrusters(faces: { number }): any
+		return with(function(build)
+			for _, face in faces do
+				table.insert(build, { id = "JunkThruster", parent = 1, cell = { x = 0, y = 0, z = 1 }, face = face })
+			end
+		end).push
+	end
+	for face, side in SIDES do
+		local one = thrusters({ face })
+		for _, other in SIDES do
+			local adds = one[other]
+			local isRight = if other == side then adds > 65 and adds < 85 else adds == 0
+			assert(isRight, `One thruster that pushes {side} adds {adds} {other}`)
+		end
+	end
+	local opposite = thrusters({ 5, 6 })
+	assert(opposite.ahead > 60 and opposite.back == opposite.ahead, "Two opposite thrusters cancel out")
+	local many = thrusters({ 6, 6, 6, 6, 6, 6, 5 })
+	assert(many.ahead == 200 and many.back < 85, `Six thrusters add {many.ahead}`)
+end
 
 -- Legs jump with the jump key, as Robocraft's mech legs do: a plain leg about 20 studs up.
 assert(math.abs(starter.jump - math.sqrt(2 * 196.2 * 20)) < 1e-6, "The starter mech's legs jump 20 studs")
 assert(boosted.jump > 0, "A thruster on the back doesn't stop the legs jumping")
 -- Without legs, only thrusters that push up make it jump. One on top pushes down.
 local jumper = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 6 } })
-assert(jumper.jump == 140 and math.abs(jumper.push.z) < 1e-6, "A light mech jumps at the limit")
+assert(jumper.jump == 140 and pushes(jumper) == "0 0 0 0", "A light mech jumps at the limit")
 local pressed = MechStats.of({ { id = "JunkFrame" }, { id = "JunkThruster", parent = 1, snap = 1 } })
 assert(pressed.jump == 0, "Pushing down isn't a jump")
 -- DESIGN.md: thrusters that push down do nothing. So one on top takes nothing from the one underneath.
@@ -123,12 +152,22 @@ local function spinner(movement: string, extra: string?): BuildRules.Build
 	return made
 end
 local free = MechStats.of(spinner("JunkRotor"))
-assert(free.push.z < 0 and free.spin < 0, "A forward thruster on the left spins it clockwise")
+assert(
+	free.push.ahead > 0 and free.push.back == 0 and free.spin < 0,
+	"A forward thruster on the left spins it clockwise"
+)
 local gripped = MechStats.of(spinner("JunkLeg"))
 assert(math.abs(gripped.spin) < math.abs(free.spin) / 2, "Legs resist spinning")
+-- Thrusters fire whenever a mech drives, so one that loses the thruster on its right in a fight still has to aim. Its legs
+-- steer against the one on its left.
+local twin = spinner("JunkLeg", "JunkFrame")
+table.insert(twin, { id = "JunkThruster", parent = 5, snap = 5 })
+for name, stats in { whole = MechStats.of(twin), hurt = MechStats.of(twin, { true, true, true, true, true, false }) } do
+	assert(stats.push.ahead > 0 and stats.spin == 0, `The {name} walker spins at {stats.spin} while it walks ahead`)
+end
 assert(math.abs(MechStats.of(spinner("JunkRotor", "JunkHoverStabilizer")).spin) < math.abs(free.spin) / 2)
 local without = MechStats.of(spinner("JunkRotor"), { true, true, true, false })
-assert(without.push.z == 0 and without.spin == 0, "A lost thruster stops pushing")
+assert(pushes(without) == "0 0 0 0" and without.spin == 0, "A lost thruster stops pushing")
 
 -- Floating mechs drift, and a stabilizer takes some of it away. Anything else on the ground stops the drift.
 local drifting = free.hold

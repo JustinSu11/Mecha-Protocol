@@ -1,7 +1,6 @@
 --!strict
 -- Moves an assembled mech as one object. It runs wherever the mech is simulated: on its pilot's device,
 -- or on the server for mechs without a pilot.
-local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
 local Pace = require("./Pace")
@@ -20,8 +19,7 @@ MechDrive.STEP = 14
 -- The box that looks for ground is 1 stud thick and starts just above the tallest step.
 -- It ignores anything it already touches, so starting lower would miss a step of exactly that height.
 local SWEEP_FROM = MechDrive.STEP + 1
--- How much higher than its feet another mech may reach for this one to stand on it. That is enough to land on top of one,
--- and nothing to step up onto.
+-- How much higher than its feet another mech may end for this one to lie on top of it.
 local ON_MECH = 3
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
@@ -33,6 +31,9 @@ local AIR_HOLD = 0.4
 -- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
 local LIFT_SPEED = 60 * Pace
+-- How fast a mech may still rise when its legs lose the ground they lifted it onto, which makes a hop of 9 studs. With all
+-- of LIFT_SPEED, steep rock threw mechs up to 95 studs into the air (Studio, 2026-12-25). Wheels keep what a ramp gave them.
+local HOP_SPEED = 60
 -- How quickly a mech settles at the right height. Per second.
 local LIFT_GAIN = 15 * Pace
 -- Quicker while it leans, so its low side stays on the ground when it swings from one side to the other.
@@ -72,14 +73,25 @@ local HANG_STILL = 1
 -- One that sinks at HELD_SINK already isn't held: a fast mech comes over the edge of a slope, and its legs hold on to it.
 local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 
+-- Legs that should lift a mech for PRESS_TIME seconds without lifting it are pressed down, such as by a mech that lies on
+-- it. Then they only push with PRESS_FORCE times its mass, up to PRESS_RISE studs a second, until PRESS_EASE seconds after
+-- it is free. That is three times its weight, so it still climbs along a wall.
+local PRESS_TIME, PRESS_FORCE, PRESS_RISE, PRESS_EASE = 0.1, 600, 12 * Pace, 0.3
+
 -- A flyer that aims up for this many seconds without getting any higher is under a roof.
 local ROOF_TIME = 0.25
+
+-- Thrusters fire once this share of the way the mech is steered goes the way they push, so ones on its side stay out while
+-- it only turns a little. Claude's choice.
+local FIRES_FROM = 0.1
 
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
--- Mechs that can't jump again until the boost key goes up.
+-- Which way the thrusters of each mech push it now, see `MechDrive.burning`.
+local burns: { [Model]: Vector3 } = {}
+-- Mechs that can't jump again until the jump key goes up.
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
@@ -91,6 +103,10 @@ local floated: { [Model]: number } = {}
 
 -- For how many seconds each mech has hung on something.
 local hangs: { [Model]: number } = {}
+-- For how many seconds something has pressed down each mech while its legs lift it.
+local presses: { [Model]: number } = {}
+-- How fast each mech may rise when its legs lose the ground.
+local hops: { [Model]: number } = {}
 -- For how many seconds each flyer has aimed up without rising.
 local stops: { [Model]: number } = {}
 
@@ -127,21 +143,25 @@ local function groundParams(mech: Model): RaycastParams
 	return params
 end
 
--- What `cast` finds under a mech whose feet should be `feet` high. Another mech only is ground from above: where it ends at
--- the feet, and stands lower itself. Two mechs side by side took each other's blocks for steps, and lifted each other 145
--- studs into the air (Studio, 2026-12-25).
-local function groundFrom(mech: Model, feet: number, cast: (params: RaycastParams) -> RaycastResult?): RaycastResult?
+-- What `cast` finds under a mech whose feet should be `feet` high, and whether that is only another mech. Legs never push
+-- off another mech: two of them side by side took each other's blocks for steps, and lifted each other 145 studs into the
+-- air (Studio, 2026-12-25). One that lands on top of another lies on it with its own weight, and can walk off.
+local function groundFrom(
+	mech: Model,
+	feet: number,
+	cast: (params: RaycastParams) -> RaycastResult?
+): (RaycastResult?, boolean)
 	local params = groundParams(mech)
 	local passed: { Instance } = { mech }
+	local top: RaycastResult? = nil
 	while true do
 		local hit = cast(params)
 		local other = hit and hit.Instance:FindFirstAncestorWhichIsA("Model")
 		if not hit or not other or not other:GetAttribute("FeetLow") then
-			return hit
+			return hit or top, not hit and top ~= nil
 		end
-		local root = other.PrimaryPart
-		if root and hit.Position.Y <= feet + ON_MECH and root.Position.Y - number(other, "Height") < feet then
-			return hit
+		if not top and hit.Position.Y <= feet + ON_MECH then
+			top = hit
 		end
 		table.insert(passed, other)
 		params.FilterDescendantsInstances = passed
@@ -162,7 +182,8 @@ local function isOnWheels(mech: Model): boolean
 	return steering == "car" or steering == "tank"
 end
 
--- The up of the ground under the corners of a mech on wheels or tracks. `last` is the up it lies along now. Nil in the air.
+-- The up of the ground under the corners of a mech on wheels or tracks. `last` is the up it lies along now. Nil in the air,
+-- and on another mech: leaning along its blocks pressed against them, and the mech hopped there on its own.
 local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	if not isOnWheels(mech) then
 		return Vector3.yAxis
@@ -171,14 +192,25 @@ local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
 	local bottom, count = -number(mech, "Height"), 0
+	local lowest = math.huge
+	for _, x in { low.X, high.X } do
+		for _, z in { low.Z, high.Z } do
+			lowest = math.min(lowest, (frame * Vector3.new(x, bottom, z)).Y)
+		end
+	end
 	local function corner(x: number, z: number): Vector3?
 		local spot = frame * Vector3.new(x, bottom, z)
-		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
-		local hit = groundFrom(mech, spot.Y, function(params)
+		-- The raised corners look as far down as the lowest one. Without that a long car that backed off a steep slope kept its
+		-- front wheels in the air on flat ground, for good (Studio, 2026-12-25).
+		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH + spot.Y - lowest)
+		local hit, isMech = groundFrom(mech, spot.Y, function(params)
 			return workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
 		end)
-		count += if hit then 1 else 0
-		return if hit then hit.Position else nil
+		if not hit or isMech then
+			return nil
+		end
+		count += 1
+		return hit.Position
 	end
 	local one, two = corner(low.X, low.Z), corner(high.X, low.Z)
 	local three, four = corner(low.X, high.Z), corner(high.X, high.Z)
@@ -216,8 +248,15 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 end
 
 -- How far the ground is below the root, measured at the highest point under the feet. On a slope that is the highest
--- one over ground that faces `up`. It looks `deeper` studs further down than usual.
-local function groundBelow(mech: Model, root: BasePart, height: number, up: Vector3, deeper: number?): number?
+-- one over ground that faces `up`. It looks `deeper` studs further down than usual. Also returns whether it is only another
+-- mech.
+local function groundBelow(
+	mech: Model,
+	root: BasePart,
+	height: number,
+	up: Vector3,
+	deeper: number?
+): (number?, boolean)
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local middle = (low + high) / 2
@@ -228,14 +267,14 @@ local function groundBelow(mech: Model, root: BasePart, height: number, up: Vect
 		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
 	local way = Vector3.yAxis * -(SWEEP_FROM + REACH + (deeper or 0))
-	local hit = groundFrom(mech, root.Position.Y - height, function(params)
+	local hit, isMech = groundFrom(mech, root.Position.Y - height, function(params)
 		return workspace:Blockcast(start, size, way, params)
 	end)
 	if hit and up ~= Vector3.yAxis then
 		-- Where the bottom of the box is right under the root when it touches the ground.
-		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance
+		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance, isMech
 	end
-	return if hit then root.Position.Y - hit.Position.Y else nil
+	return if hit then root.Position.Y - hit.Position.Y else nil, isMech
 end
 
 -- How much higher a mech has to ride while it leans, in studs, so it stands on its low side. It turns around its middle,
@@ -362,15 +401,9 @@ local function turnStep(heading: CFrame, toward: Vector3, most: number): CFrame
 end
 
 -- Returns true while thrusters spin the mech, when steering can't turn it.
-local function spinStep(
-	mech: Model,
-	root: BasePart,
-	face: AlignOrientation,
-	seconds: number,
-	boosting: boolean
-): boolean
+local function spinStep(mech: Model, root: BasePart, face: AlignOrientation, seconds: number): boolean
 	local spin = spins[mech] or 0
-	local goal = if boosting then number(mech, "Spin") else 0
+	local goal = if burns[mech] then number(mech, "Spin") else 0
 	local change = SPIN_UP / root.AssemblyMass * seconds
 	spin += math.clamp(goal - spin, -change, change)
 	if spin == 0 then
@@ -393,6 +426,28 @@ local function spinStep(
 	-- Enough to keep up with the spin.
 	face.MaxAngularVelocity = math.abs(spin) * 1.5 + 1
 	return true
+end
+
+-- What the thrusters add to the speed of a mech that goes `direction`. As in Robocraft, no key fires them: each one fires by
+-- itself while the mech is steered the way it pushes.
+local function thrustStep(mech: Model, root: BasePart, direction: Vector3): Vector3
+	local way = root.CFrame:VectorToObjectSpace(direction)
+	local x, z = 0, 0
+	if math.abs(way.X) >= FIRES_FROM then
+		x = way.X * number(mech, if way.X > 0 then "PushRight" else "PushLeft")
+	end
+	if math.abs(way.Z) >= FIRES_FROM then
+		z = way.Z * number(mech, if way.Z > 0 then "PushBack" else "PushAhead")
+	end
+	burns[mech] = if x == 0 and z == 0 then nil else Vector3.new(math.sign(x), 0, math.sign(z))
+	local along = root.CFrame:VectorToWorldSpace(Vector3.new(x, 0, z))
+	return along
+end
+
+-- Which way its thrusters push the mech along now, in its own directions, or zero while none do. X is 1 to its right and -1
+-- to its left, and Z is -1 ahead and 1 back.
+function MechDrive.burning(mech: Model): Vector3
+	return burns[mech] or Vector3.zero
 end
 
 -- Jumps once for each press of the jump key, and only off the ground. A press in the air doesn't jump later, when the
@@ -529,6 +584,16 @@ local function hangStep(mech: Model, root: BasePart, high: number, wants: boolea
 	return hung >= HANG_TIME
 end
 
+-- Whether something presses down a mech whose legs lift it. They could at once rise as fast as `wanted`, what they were told
+-- a frame ago, and it rises `rise` studs a second. Pushing with all their strength against a mech that lay on it threw both
+-- into the air as soon as one slipped off (Studio, 2026-12-25).
+local function pressStep(mech: Model, wanted: number, rise: number, seconds: number): boolean
+	local isStopped = wanted > HANG_STILL and rise > -HANG_STILL and rise < wanted / 2
+	local pressed = (presses[mech] or 0) + (if isStopped then seconds else -seconds)
+	presses[mech] = if pressed > 0 then math.min(pressed, PRESS_TIME + PRESS_EASE) else nil
+	return pressed > PRESS_TIME
+end
+
 -- The share of its speed a mech keeps on the ground it is climbing.
 local function climbStep(mech: Model, root: BasePart, below: number?): number
 	if not below then
@@ -553,9 +618,12 @@ function MechDrive.forget(mech: Model)
 	jumped[mech] = nil
 	rising[mech] = nil
 	flying[mech] = nil
+	burns[mech] = nil
 	jumpHeld[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
+	presses[mech] = nil
+	hops[mech] = nil
 	stops[mech] = nil
 	trails[mech] = nil
 	crouches[mech] = nil
@@ -591,18 +659,15 @@ function MechDrive.getUp(mech: Model)
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
--- `boosting` fires the thrusters that push the mech along or spin it. `jumping` makes legs jump, quadruped legs hover,
--- thrusters that push up, rotors and wings lift it, and `sinking` takes flyers down, as Robocraft's jump and crouch
--- keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
--- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
--- faster now. `look` is the way its pilot looks, one stud long, with its height, which wings fly along.
+-- `facing` is the flat way its pilot aims, which the mech turns toward while it walks any way it likes. Without it, the
+-- mech turns the way it goes. `jumping` makes legs jump, quadruped legs hover, thrusters that push up, rotors and wings
+-- lift it, and `sinking` takes flyers down, as Robocraft's jump and crouch keys do. `look` is the way its pilot looks, one
+-- stud long, with its height, which wings fly along.
 function MechDrive.step(
 	mech: Model,
 	direction: Vector3,
 	seconds: number,
-	boosting: boolean,
 	facing: Vector3?,
-	sprinting: boolean?,
 	jumping: boolean?,
 	sinking: boolean?,
 	look: Vector3?
@@ -615,6 +680,7 @@ function MechDrive.step(
 		return
 	end
 	driven[mech] = true
+	burns[mech] = nil
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
@@ -636,7 +702,7 @@ function MechDrive.step(
 		Tipping.step(tip, seconds, up)
 		if Tipping.isDown(tip) then
 			-- Lying on its side or getting up, it can't drive, turn, jump or fire thrusters.
-			direction, facing, boosting, up, down, sprinting = Vector3.zero, nil, false, false, false, false
+			direction, facing, up, down = Vector3.zero, nil, false, false
 			flying[mech] = nil
 		end
 	end
@@ -659,7 +725,7 @@ function MechDrive.step(
 		+ MechDrive.hoverGap(mech)
 		- MechDrive.crouchDepth(mech)
 		+ leanLift(mech, root, slope)
-	local ground = groundBelow(mech, root, height, slope)
+	local ground, isOnMech = groundBelow(mech, root, height, slope)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
 	local wish = direction
@@ -679,8 +745,7 @@ function MechDrive.step(
 	local airSpeed = number(mech, "AirSpeed")
 	local wings: Vector3? = nil
 	if look and airSpeed > 0 and mech:GetAttribute("Glides") == true then
-		local speed = airSpeed * (if sprinting then Boost.SPEED else 1)
-		wings = wingVelocity(direction, look, speed, up or down)
+		wings = wingVelocity(direction, look, airSpeed, up or down)
 	end
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
 	local aim = flyStep(mech, root, ground ~= nil, up, down, seconds, if wings then wings.Y else nil)
@@ -693,24 +758,17 @@ function MechDrive.step(
 		end
 	end
 	local skating = MechDrive.isSkating(mech)
-	local climbing = climbStep(mech, root, ground)
+	local climbing = climbStep(mech, root, if isOnMech then nil else ground)
 	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbing
 	if airborne then
 		velocity = direction * airSpeed
 	end
-	if sprinting then
-		velocity *= Boost.SPEED
-	end
 	if airborne and wings then
 		velocity = Vector3.new(wings.X, 0, wings.Z)
 	end
+	velocity += thrustStep(mech, root, direction)
 	if crouching and mech:GetAttribute("CanCrouch") == true then
 		velocity *= MechDrive.CROUCH_SPEED
-	end
-	if boosting then
-		local thrust = mech:GetAttribute("Push")
-		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
-		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
 	local push = root.AssemblyMass * MechDrive.braking(mech)
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first, and ones too
@@ -718,6 +776,12 @@ function MechDrive.step(
 	local isLifted = aim ~= nil and Flight.canFly(number(mech, "Fly"))
 	if not isLifted and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		aim = FLOAT_RISE
+	end
+	local hop = hops[mech]
+	hops[mech] = nil
+	if hop and (not ground or isOnMech) and not goingUp and not aim then
+		local going = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(going.X, math.min(going.Y, hop), going.Z)
 	end
 	-- A floating mech has no legs to push with, and neither has a mech that lost everything it moves with.
 	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
@@ -736,9 +800,17 @@ function MechDrive.step(
 		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
 		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
 		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
+		hops[mech] = math.max(HOP_SPEED, climb)
+		local strength = 2000
+		if isHeld or isOnMech then
+			strength = 0
+		elseif pressStep(mech, move.VectorVelocity.Y, going.Y, seconds) and lift > 0 then
+			lift, strength = math.min(lift, PRESS_RISE), PRESS_FORCE
+		end
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
-		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
+		move.MaxAxesForce = Vector3.new(push, root.AssemblyMass * strength, push)
 	else
+		presses[mech] = nil
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
 		local rise = root.AssemblyLinearVelocity.Y
@@ -750,7 +822,7 @@ function MechDrive.step(
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
 	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
-	if not spinStep(mech, root, face, seconds, boosting) then
+	if not spinStep(mech, root, face, seconds) then
 		if tip or slope ~= Vector3.yAxis then
 			-- Roblox has one speed limit for turning and leaning together. So the heading turns here at the mech's own
 			-- rate, from where the body points now, and the limit leaves room for the lean on top.

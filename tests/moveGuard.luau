@@ -6,7 +6,6 @@ local roblox = require("@lune/roblox")
 local SpeedLimit = require("../src/server/SpeedLimit")
 local DomeShape = require("../src/server/DomeShape")
 local Arenas = require("../src/shared/Arenas")
-local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
 local Parts = require("../src/shared/Parts")
@@ -55,7 +54,6 @@ local params = {
 }
 
 local driveModules: { [string]: any } = {
-	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
 	["./Pace"] = require("../src/shared/Pace"),
@@ -119,7 +117,6 @@ Dome.build(yard)
 
 local heartbeat: (number) -> ()
 local modules: { [string]: any } = {
-	Boost = Boost,
 	Flight = Flight,
 	MechDrive = MechDrive,
 	Dome = Dome,
@@ -143,7 +140,7 @@ local MoveGuard = luau.load(fs.readFile("src/server/MoveGuard.luau"), {
 						},
 					}
 				end
-				return { Shared = { Boost = "Boost", Flight = "Flight", MechDrive = "MechDrive" } }
+				return { Shared = { Flight = "Flight", MechDrive = "MechDrive" } }
 			end,
 		},
 		typeof = typeOf,
@@ -159,7 +156,7 @@ local function pilot(speed: number, hold: number?, push: number?)
 	local attributes: { [string]: any } = {
 		Speed = speed,
 		SkateSpeed = 0,
-		Push = Vector3.new(0, 0, -(push or 0)),
+		PushAhead = push or 0,
 		Hold = hold or 1,
 		SkateHold = 0,
 		Heft = 1,
@@ -226,13 +223,11 @@ end
 
 -- Wheels drive 275 studs a second. All of them are shot off at full speed, so the mech has nothing left to move with.
 for _, lag in { 0.1, 0.4 } do
-	for _, boost in { 1, Boost.SPEED } do
-		local car = pilot(275)
-		car.drive(275 * boost, 3)
-		car.attributes.Speed = 0
-		car.brake(275 * boost, 0, 1, lag)
-		assert(car.putBack == 0, `Lost wheels at {275 * boost}: put back {car.putBack} times`)
-	end
+	local car = pilot(275)
+	car.drive(275, 3)
+	car.attributes.Speed = 0
+	car.brake(275, 0, 1, lag)
+	assert(car.putBack == 0, `Lost wheels: put back {car.putBack} times`)
 end
 
 -- A floating mech brakes with 40% of the force. This one goes 238 studs a second, loses most of its parts and is slow now.
@@ -245,7 +240,7 @@ assert(hover.putBack == 0, `Lost its parts at full speed: put back {hover.putBac
 -- A thruster that pushed it along breaks off.
 local thrust = pilot(150, 1, 150)
 thrust.drive(300, 3)
-thrust.attributes.Push = Vector3.zero
+thrust.attributes.PushAhead = 0
 thrust.brake(300, 150, 1, 0.2)
 assert(thrust.putBack == 0, `Lost a thruster: put back {thrust.putBack} times`)
 
@@ -355,10 +350,22 @@ for _, high in { 1800, 1895, 1960 } do
 	end
 end
 
+-- Thrusters fire by themselves on the side the pilot steers to, so whatever the strongest side adds is fair at any time.
+for _, side in { "PushAhead", "PushBack", "PushLeft", "PushRight" } do
+	local pushed = pilot(150)
+	pushed.attributes[side] = 75
+	pushed.drive(225, 60)
+	assert(pushed.putBack == 0, `{side}: put back {pushed.putBack} times`)
+end
+
 -- Cheating. A whole mech gains nothing from any of this.
 local hack = pilot(150)
 hack.drive(300, 2)
 assert(hack.putBack > 0, "Twice the top speed is still caught")
+-- Justin on 2026-12-25: "However robocraft does it", so there is no sprint anymore. Nobody gets 40% more for long.
+local sprinter = pilot(150)
+sprinter.drive(150 * 1.4, 60)
+assert(sprinter.putBack > 0, "A mech without thrusters sprints")
 
 -- How far a device gets that goes on at full speed after its wheels are gone, on the ground and hovering.
 local function carriesOn(airborne: boolean): number
@@ -409,9 +416,9 @@ local walker = pilot(150)
 walker.drive(288, 5)
 assert(walker.putBack > 0, "A walker at 288 studs a second wasn't put back")
 
--- A mech on nothing but wings loses them high over the arena, at 288 studs a second or boosting. Nothing brakes it in the
+-- A mech on nothing but wings loses them high over the arena, at 288 studs a second. Nothing brakes it in the
 -- air, and the fall from 1,800 studs takes over 9 seconds, at gravity up to the fastest a mech falls, 200 studs a second.
-for _, boost in { 1, Boost.SPEED } do
+do
 	local glider = pilot(0)
 	glider.attributes.InMatch = true
 	glider.attributes.AirSpeed = 288
@@ -420,16 +427,16 @@ for _, boost in { 1, Boost.SPEED } do
 	MoveGuard.pause(glider.mech)
 	MoveGuard.watch(glider.mech)
 	onGround = false
-	glider.drive(288 * boost, 2)
+	glider.drive(288, 2)
 	glider.attributes.AirSpeed = 0
 	local falls = 0
 	while glider.root.Position.Y > 16 and glider.putBack == 0 do
 		falls = math.min(falls + 196.2 * FRAME, 200)
-		glider.move(288 * boost, -falls)
+		glider.move(288, -falls)
 	end
 	onGround = true
-	assert(glider.putBack == 0, `Lost its wings high up at {288 * boost}: put back {glider.putBack} times`)
-	glider.brake(288 * boost, 0, 1, 0)
+	assert(glider.putBack == 0, `Lost its wings high up: put back {glider.putBack} times`)
+	glider.brake(288, 0, 1, 0)
 	assert(glider.putBack == 0, `Landed after losing its wings: put back {glider.putBack} times`)
 end
 

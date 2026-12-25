@@ -139,7 +139,7 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 	local isClear = bottom <= crosshair - 66 or x >= width / 2 + 66 or right <= width / 2 - 66
 	return x, y, each, isClear
 end
-local USUAL, WITH_ABILITY = { "Fire", "Boost", "Spot" }, { "Fire", "Boost", "Spot", "Ability" }
+local USUAL, WITH_ABILITY = { "Fire", "Spot" }, { "Fire", "Spot", "Ability" }
 for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 }, { 932, 372 }, { 402, 720 }, { 1180, 762 } } do
 	for count = 2, most do
 		for _, names in { USUAL, WITH_ABILITY } do
@@ -401,4 +401,11 @@ for index = 2, #volleys do
 end
 now += 10
 assert(math.abs(hold(4)[1] - 2.5) < 0.11, "Letting go gives the lock up")
+-- The prompt of a new player's first fight has SKIP below it, and on phones that lay over the weapons (2026-12-25).
+local hidden = { right = 0, top = 0, bottom = 0 }
+local prompt, skip = { right = 250, top = 10, bottom = 32 }, { right = 290, top = 37, bottom = 81 }
+local both = WeaponPick.both(prompt, skip)
+assert(both.right == 290 and both.top == 10 and both.bottom == 81, "SKIP isn't part of what the weapons keep clear of")
+assert(WeaponPick.both(prompt, hidden) == prompt and WeaponPick.both(hidden, skip) == skip, "A hidden piece takes room")
+
 print("ok: a missile launcher locks on once")
