@@ -127,13 +127,14 @@ local function world(count: number, needed: number?)
 	local lifts: { any } = {}
 	-- What runs beside the match loop. Each waits on every frame, so the test can look at things meanwhile.
 	local threads: { thread } = {}
-	local made: any = { breaks = false, bots = {}, slow = {}, asked = {} }
+	local made: any = { breaks = false, bots = {}, slow = {}, asked = {}, placed = 0 }
 
 	local modules: any = {}
 	local services = {
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				Arenas = require("../src/shared/Arenas"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				DockPlan = require("../src/shared/DockPlan"),
@@ -165,7 +166,12 @@ local function world(count: number, needed: number?)
 				return services[name]
 			end,
 		},
-		workspace = object({ StreamingEnabled = true }),
+		workspace = object({
+			StreamingEnabled = true,
+			FindFirstChild = function(_, name)
+				return if name == "Mechs" then "Mechs" else nil
+			end,
+		}),
 		CFrame = CFrame,
 		Vector3 = Vector3,
 		script = { Parent = modules },
@@ -227,9 +233,15 @@ local function world(count: number, needed: number?)
 			end
 			return lifts
 		end,
-		remove = noop,
+		remove = function(lift)
+			if lift.hole then
+				lift.hole = nil
+				made.placed -= 1
+			end
+		end,
 		place = function(_, lift, site)
-			made.placed = (made.placed or 0) + 1
+			made.placed += 1
+			lift.hole = {}
 			if made.breaks and made.placed == 2 then
 				error("The second lift broke")
 			end
@@ -238,15 +250,21 @@ local function world(count: number, needed: number?)
 			lift.hatch:SetAttribute("Home", site)
 		end,
 	}
+	-- DESIGN.md: nothing flies higher than 1,800 studs over the arena.
+	modules.Dome = {
+		ceiling = function()
+			return MIDDLE.Y + 1800
+		end,
+	}
 	modules.BotSquads = setmetatable({
 		list = function()
 			return {}
 		end,
-		-- Bots wait out of sight, 300 studs under one of the places. What the test puts into `bots` goes along.
+		-- Bots wait outside of the world. What the test puts into `bots` goes along.
 		board = function()
 			local squads = {}
 			for index, mech in made.bots do
-				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300))
+				mech.frame, mech.Parent = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300)), nil
 				squads[index] = { airlock = places[1], mechs = { mech } }
 			end
 			return squads
@@ -401,18 +419,45 @@ local BIG = Vector3.new(330, 330, 330)
 -- state of the lifts: "Loading" is the loading screen.
 local function ride(w: any, riders: { any }): (number, number)
 	local covered, up = 0, 0
+	-- Each second the countdown showed on the way up.
+	local shown: { number } = {}
 	local from: { [any]: any } = {}
 	for _, mech in riders do
 		from[mech] = mech.frame
 	end
 	local lowest: { [any]: number } = {}
+	local came, dug = 0, 0
 	repeat
 		local state = w.yard:GetAttribute("LiftState")
 		if state == "Loading" then
 			covered += FRAME
 		elseif state == "Launching" then
 			up += FRAME
+			w.tick()
+			local left = w.state:GetAttribute("TimeLeft")
+			if up > 1 and shown[#shown] ~= left then
+				table.insert(shown, left)
+			end
 		end
+		-- The lifts get dug into the arena one after the other. Sixteen at once stopped the game for a second in Studio, right before
+		-- the loading screen came. Each lift brings its bots into the world.
+		assert(w.placed == 0 or covered > 1, "A lift was dug before the loading screen covered it")
+		assert(w.placed - dug <= 1, "Several lifts were dug at once")
+		dug = w.placed
+		local there = 0
+		for _, bot in w.bots do
+			there += if bot.Parent then 1 else 0
+		end
+		assert(there == 0 or covered > 1, "A bot came into the world before the loading screen covered it")
+		assert(there - came <= 1, "Several bots came into the world at once")
+		assert(there == #w.bots or state ~= "Launching", "The screen went away before all bots were there")
+		-- The pilot of a mech as high as the shaft looks out from right under the lid (Studio, 2026-12-24).
+		for index = 1, if state == "Launching" then dug else 0 do
+			local lift = w.lifts[index]
+			local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
+			assert(lid.Y < 0, "The loading screen went away while a lid was still over its lift")
+		end
+		came = there
 		for _, mech in riders do
 			local isGone = mech.frame ~= from[mech]
 			if covered <= 1 then
@@ -428,6 +473,11 @@ local function ride(w: any, riders: { any }): (number, number)
 	for _, mech in riders do
 		assert(lowest[mech] < 20, "A mech didn't come up from under the ground of the arena")
 	end
+	-- The players read "Reaching the arena in 0:05" there, so it has to be over when they are up.
+	assert(
+		shown[1] and shown[1] <= 6 and shown[#shown] <= 1,
+		`The countdown went {table.concat(shown, ", ")} on the way up`
+	)
 	return covered, up
 end
 local function standsOn(mech: any, lift: any, what: string)
@@ -462,7 +512,7 @@ local stayed = { [home] = home.frame, [pupil] = pupil.frame, [late] = late.frame
 local riders = { giant, over, mates[1], mates[2] }
 local covered, up = ride(w, riders)
 assert(covered >= 4 and covered < 5, `The loading screen stayed {covered} seconds with everything loaded`)
-assert(up >= 6 and up < 7.5, `The ride up took {up} seconds`)
+assert(up >= 4.5 and up < 6, `The ride up took {up} seconds`)
 for index, mech in riders do
 	local lift = w.lifts[if index > 3 then 3 else index].platform
 	standsOn(mech, lift, `Rider {index}`)
@@ -474,6 +524,12 @@ for index, mech in riders do
 end
 for index, bot in w.bots do
 	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
+end
+for index = 1, 5 do
+	-- The ground beside a lift is as thin as 2 studs over its open lid, and from far away the lid showed through it.
+	local lift = w.lifts[index]
+	local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
+	assert(math.abs(lid.X) < 1 and math.abs(lid.Z) < 1 and lid.Y < -DEPTH, "An open lid lies beside its lift")
 end
 assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
 for mech, frame in stayed do
@@ -491,7 +547,7 @@ for _, slow in { { 6, 7, 8 }, { 500, 9, 9.6 } } do
 	w.launch()
 	covered, up = ride(w, both)
 	assert(covered >= slow[2] - 1 and covered <= slow[3], `The loading screen stayed {covered} seconds`)
-	assert(up < 7.5 and w.yard:GetAttribute("LiftState") == "Raised")
+	assert(up < 6 and w.yard:GetAttribute("LiftState") == "Raised")
 end
 
 -- A mech that is still parked in its dock goes too. Justin's FIGHT button can be pressed anywhere.
@@ -511,6 +567,17 @@ until coroutine.status(run) == "dead"
 standsOn(parked, w.lifts[1].platform, "A mech from its dock")
 standsOn(far, w.lifts[2].platform, "A mech from the yard")
 
+-- Someone leaves the game right after the launch starts. Their mech stays gone, and the others still come up.
+w = world(2)
+local gone, stays = w.drive(1, OUT), w.drive(2, Vector3.new(0, 0, -3000))
+w.bots = { newMech(Vector3.new(100, 100, 100), Vector3.zero) }
+w.tick()
+w.launch()
+gone.Parent = nil
+ride(w, { stays })
+assert(gone.Parent == nil, "The mech of a player who left came back")
+assert(w.bots[1].Parent == "Mechs" and w.yard:GetAttribute("LiftState") == "Raised")
+
 -- Every player on a full server at once, side by side.
 w = world(32, 2)
 local all = {}
@@ -524,6 +591,17 @@ ride(w, all)
 for index, mech in all do
 	standsOn(mech, w.lifts[index].platform, `Player {index} of 32`)
 end
+
+-- After the match, the ground gets put back one lift at a time as well.
+assert(w.placed == 32)
+run = coroutine.create(w.arena.reset)
+repeat
+	local before = w.placed
+	local ok, problem = coroutine.resume(run, w.yard)
+	assert(ok, problem)
+	assert(before - w.placed <= 1, "Several lifts left the arena at once")
+until coroutine.status(run) == "dead"
+assert(w.placed == 0 and w.yard:GetAttribute("LiftState") == "Ready")
 
 -- A launch that breaks sends the mechs home, so the next break can start.
 w = world(2)

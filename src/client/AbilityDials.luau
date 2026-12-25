@@ -1,12 +1,15 @@
 --!strict
--- The keys a mech can use in a fight, as round dials at the bottom right: boost, its ability part and repair. A dial's
--- ring fills up while it recovers and is white when it is ready. From the Fight frames in docs/screens/robocraft.
+-- The keys a mech can use in a fight, as round dials at the bottom right: spotting, boost, its ability part and repair.
+-- A dial's ring fills up while it recovers, and the seconds left stand in it until it is ready. From the Fight frames of
+-- the design.
 -- Touch screens have buttons for the same things there, so they don't get the dials.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
+local Repair = require(Shared:WaitForChild("Repair"))
+local Spotting = require(Shared:WaitForChild("Spotting"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
@@ -17,11 +20,14 @@ local AbilityDials = {}
 
 local REFRESH_EVERY = 0.1
 -- In pixels: a dial, its ring, the gap between dials, how far the row sits from the corner, and the key's plate.
-local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 3, 18, 24, 30, 20
-local BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Ctrl", "Q", "R"
-local BOOST_PAD, ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
+local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 4, 18, 24, 30, 20
+-- The letters of a dial's name and of the seconds in it, and how see-through the dial and the ring's track are.
+local NAME_TEXT, SECONDS_TEXT, FADE, TRACK_FADE = 13, 22, 0.3, 0.4
+local SPOT_KEY, BOOST_KEY, ABILITY_KEY, REPAIR_KEY = "Q", "Ctrl", "E", "R"
+local SPOT_PAD, BOOST_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2
+local ABILITY_PAD, REPAIR_PAD = Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonX
 
-type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string) -> () }
+type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string, isOff: boolean?) -> () }
 
 local function circle(parent: Instance, color: Color3): UIStroke
 	local made = Instance.new("Frame")
@@ -39,11 +45,11 @@ local function dial(parent: Instance, order: number): Dial
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.fromOffset(outer, outer)
 	frame.BackgroundColor3 = Ui.colors.steel
-	frame.BackgroundTransparency = 0.4
+	frame.BackgroundTransparency = FADE
 	frame.LayoutOrder = order
 	Ui.corner(frame, 999)
 	frame.Parent = parent
-	circle(frame, Ui.colors.ink)
+	circle(frame, Color3.new()).Transparency = TRACK_FADE
 	-- Cuts the bright ring off from the top, so it seems to fill from the bottom.
 	local cut = Instance.new("Frame")
 	cut.AnchorPoint = Vector2.new(0, 1)
@@ -52,7 +58,7 @@ local function dial(parent: Instance, order: number): Dial
 	cut.ClipsDescendants = true
 	cut.Parent = frame
 	local ring = circle(cut, Ui.colors.bone)
-	local label = Ui.label(frame, "", 14, Ui.fonts.title)
+	local label = Ui.label(frame, "", NAME_TEXT, Ui.fonts.title)
 	label.Size = UDim2.fromScale(1, 1)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextWrapped = false
@@ -61,8 +67,12 @@ local function dial(parent: Instance, order: number): Dial
 	key.Position = UDim2.fromScale(0.5, 1)
 	return {
 		frame = frame,
-		show = function(text: string, share: number, color: Color3, keyText: string)
+		show = function(text: string, share: number, color: Color3, keyText: string, isOff: boolean?)
+			local isSeconds = tonumber(text) ~= nil
+			label.FontFace = if isSeconds then Ui.fonts.number else Ui.fonts.title
+			label.TextSize = Ui.text(if isSeconds then SECONDS_TEXT else NAME_TEXT)
 			label.Text = text
+			label.TextColor3 = if isOff then Ui.colors.dim else Ui.colors.bone
 			cut.Size = UDim2.fromScale(1, math.clamp(share, 0, 1))
 			ring.Color = color
 			key.Text = keyText
@@ -87,12 +97,12 @@ function AbilityDials.start()
 	-- The row of weapons finds it by this name to keep clear of it.
 	row.Name = "Dials"
 	row.AnchorPoint = Vector2.new(1, 1)
-	row.Position = UDim2.new(1, -EDGE, 1, -BOTTOM)
-	row.AutomaticSize = Enum.AutomaticSize.XY
+	-- Each dial's ring sticks out past its circle, which the design's numbers count.
+	row.Position = UDim2.new(1, -(EDGE - RING), 1, -(BOTTOM - RING))
 	row.BackgroundTransparency = 1
 	row.Parent = gui
-	Ui.list(row, GAP, true)
-	local boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3)
+	Ui.hug(row, Ui.list(row, GAP - 2 * RING, true), Enum.AutomaticSize.XY)
+	local spot, boost, ability, repair = dial(row, 1), dial(row, 2), dial(row, 3), dial(row, 4)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	while true do
@@ -101,9 +111,20 @@ function AbilityDials.start()
 		gui.Enabled = isArmed and AbilityDials.isUsed() and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if mech and gui.Enabled then
 			local onPad = KeyNames.onPad()
+			-- `label` while it is ready, or else the seconds until then. `wait` is how long it takes in all.
+			local function recover(which: Dial, label: string, readyAt: unknown, wait: number, key: string)
+				local untilTime = if typeof(readyAt) == "number" then readyAt else nil
+				local now = workspace:GetServerTimeNow()
+				local left = Ability.left(untilTime, now)
+				local done = if left == 0 or not untilTime then 1 else 1 - (untilTime - now) / wait
+				which.show(if left == 0 then label else tostring(left), done, Ui.colors.bone, key)
+			end
+			local spotKey = if onPad then KeyNames.pad(SPOT_PAD) else SPOT_KEY
+			recover(spot, "SPOT", mech:GetAttribute("SpotReadyAt"), Spotting.MISS_WAIT, spotKey)
+
 			local left = mech:GetAttribute("BoostLeft")
 			local share = if typeof(left) == "number" then left else 1
-			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.rust
+			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.filling
 			boost.show("BOOST", share, full, if onPad then KeyNames.pad(BOOST_PAD) else BOOST_KEY)
 
 			local ids: { string } = {}
@@ -113,22 +134,27 @@ function AbilityDials.start()
 			local found = Ability.of(ids)
 			ability.frame.Visible = found ~= nil
 			if found then
-				local readyAt = mech:GetAttribute("AbilityReadyAt")
-				local untilTime = if typeof(readyAt) == "number" then readyAt else nil
-				local now = workspace:GetServerTimeNow()
-				local wait = Ability.left(untilTime, now)
-				local done = if wait == 0 or not untilTime then 1 else 1 - (untilTime - now) / found.wait
-				ability.show(
-					if wait == 0 then string.upper(Ability.LABELS[found.name]) else tostring(wait),
-					done,
-					if wait == 0 then Ui.colors.bone else Ui.colors.rust,
-					if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
-				)
+				local label = string.upper(Ability.LABELS[found.name])
+				local key = if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
+				recover(ability, label, mech:GetAttribute("AbilityReadyAt"), found.wait, key)
 			end
 
 			local isRepairing = mech:GetAttribute("Repairing") == true
 			local color = if isRepairing then Ui.colors.good else Ui.colors.bone
-			repair.show("REPAIR", 1, color, if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY)
+			local scrap = mech:GetAttribute("Scrap")
+			local isOut = not isRepairing
+				and Repair.isOutOfScrap(
+					mech:GetAttribute("InMatch") == true,
+					if typeof(scrap) == "number" then scrap else 0
+				)
+			repair.show(
+				if isOut then "NO SCRAP" else "REPAIR",
+				1,
+				-- A grey ring: it can't be used.
+				if isOut then Ui.colors.line else color,
+				if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY,
+				isOut
+			)
 		end
 		task.wait(REFRESH_EVERY)
 	end

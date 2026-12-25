@@ -200,13 +200,14 @@ local parents = {}
 for _, name in { "MechHealth", "Practice", "Bounds", "ClearSpot", "Collisions", "Contact", "RamSpeed", "MoveGuard" } do
 	parents[name] = name
 end
-for _, name in { "Fights", "MechAssembly", "WreckNotice", "Funnels" } do
+for _, name in { "Fights", "KillFeed", "MechAssembly", "WreckNotice", "Funnels" } do
 	parents[name] = name
 end
 environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
 	Fights = { record = function() end },
+	KillFeed = { send = function() end },
 	WreckNotice = { send = function() end },
 	Funnels = { went = function() end },
 	MoveGuard = { pause = function() end, watch = function() end },

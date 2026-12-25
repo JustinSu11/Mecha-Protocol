@@ -14,6 +14,7 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local MatchRewardPopup = {}
 
@@ -22,6 +23,10 @@ local colors = ShopUi.colors
 local POP_TIME = 0.45
 -- The size of the card in pixels, how far down the screen its middle is, and the room it keeps to the edges.
 local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
+-- The room at the card's sides, the plate with the reward, its line on top and its picture, in pixels.
+local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 48
+-- A crate's color, and how much of the reward's color the top of its plate has.
+local CRATE_COLOR, TINT = Color3.fromHex("#c77dff"), 0.27
 
 local isOpen = false
 
@@ -48,37 +53,49 @@ function MatchRewardPopup.start()
 	local scale = Instance.new("UIScale")
 	scale.Parent = card
 
+	-- The plate with what the match gave, like the reward cards on the results.
+	local plate = Instance.new("Frame")
+	plate.Position = UDim2.fromOffset(SIDE, PLATE_AT)
+	plate.Size = UDim2.new(1, -2 * SIDE, 0, PLATE_HIGH)
+	plate.BorderSizePixel = 0
+	plate.Parent = card
+	local edge = Instance.new("Frame")
+	edge.Size = UDim2.new(1, 0, 0, EDGE)
+	edge.BorderSizePixel = 0
+	edge.Parent = plate
+	-- The gear or a crate. Until the picture is uploaded, the words below say what it is.
+	local picture = Instance.new("ImageLabel")
+	picture.BackgroundTransparency = 1
+	picture.AnchorPoint = Vector2.new(0.5, 0)
+	picture.Position = UDim2.new(0.5, 0, 0, PLATE_AT + 24)
+	picture.Size = UDim2.fromOffset(ICON, ICON)
+	picture.Parent = card
+
 	local function line(text: string, size: number, y: number, font: Font?): TextLabel
 		local label = ShopUi.label(card, text, size, font or ShopUi.fonts.title)
 		label.AnchorPoint = Vector2.new(0.5, 0)
-		label.Position = UDim2.fromScale(0.5, y)
-		label.Size = UDim2.new(1, -32, 0, size + 8)
+		label.Position = UDim2.new(0.5, 0, 0, y)
+		label.Size = UDim2.new(1, -2 * SIDE, 0, ShopUi.text(size))
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		label.RichText = true
-		ShopUi.outline(label)
 		ShopUi.fitText(label, 10)
 		return label
 	end
-	local title = line("", 24, 0.05)
-	title.TextColor3 = colors.rust
-	local coin = Instance.new("Frame")
-	coin.AnchorPoint = Vector2.new(0.5, 0)
-	coin.Position = UDim2.fromScale(0.5, 0.18)
-	coin.Size = UDim2.fromScale(0.18, 0.18)
-	coin.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	coin.Parent = card
-	ShopUi.stroke(coin)
-	local coinCorner = ShopUi.corner(coin, 999)
-	local gave = line("", 38, 0.45, ShopUi.fonts.number)
-	local bar = ShopUi.bar(card, colors.rust)
+	local title = line("", 24, 14)
+	title.TextColor3 = colors.head
+	local gave = line("", 30, PLATE_AT + 86, ShopUi.fonts.number)
+	local bar = ShopUi.bar(card, colors.meter)
 	bar.frame.AnchorPoint = Vector2.new(0.5, 0)
-	bar.frame.Position = UDim2.fromScale(0.5, 0.62)
-	bar.frame.Size = UDim2.new(1, -40, 0, 14)
-	local nextLine = line("", 15, 0.69, ShopUi.fonts.body)
+	bar.frame.Position = UDim2.new(0.5, 0, 0, PLATE_AT + PLATE_HIGH + 12)
+	bar.frame.Size = UDim2.new(1, -2 * SIDE, 0, 8)
+	local nextLine = line("", 14, PLATE_AT + PLATE_HIGH + 26, ShopUi.fonts.body)
+	nextLine.TextColor3 = colors.dim
 	local nice = ShopUi.button(card, "Nice!")
+	ShopUi.tint(nice, "Main")
+	nice.TextSize = ShopUi.text(15)
 	nice.AnchorPoint = Vector2.new(0.5, 1)
 	nice.Position = UDim2.new(0.5, 0, 1, -14)
-	nice.Size = UDim2.new(1, -32, 0, 46)
+	nice.Size = UDim2.new(1, -2 * SIDE, 0, ShopUi.tall(34))
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	-- The whole card is smaller on a phone, so it never reaches past the screen.
@@ -109,14 +126,20 @@ function MatchRewardPopup.start()
 		title.Text = `MATCH {matches} REWARD!`
 		gave.Text = if reward.scrap then `+{MatchRewards.describe(reward)}` else `+1 {MatchRewards.describe(reward)}`
 		gave.TextColor3 = if reward.scrap then colors.scrap else colors.bone
-		coin.BackgroundColor3 = if reward.scrap then colors.scrap else Color3.fromHex("#d9a066")
-		coinCorner.CornerRadius = UDim.new(if reward.scrap then 1 else 0, if reward.scrap then 0 else 2)
-		bar.set(math.min(matches, last) / last, colors.rust)
+		local color = if reward.scrap then colors.scrap else CRATE_COLOR
+		ShopUi.fade(plate, colors.steel:Lerp(color, TINT), colors.steel)
+		edge.BackgroundColor3 = color
+		local image = UiImages.icon(if reward.scrap then "Scrap" else "SHOP")
+		picture.Image = image or ""
+		picture.Visible = image ~= nil
+		-- The gear has colors of its own.
+		picture.ImageColor3 = if reward.scrap then Color3.new(1, 1, 1) else color
+		bar.set(math.min(matches, last) / last, colors.meter)
 		local nextOne = MatchRewards.nextOne(matches)
 		if nextOne then
 			local more = nextOne.matches - matches
 			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#f7941d"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
+				.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		else
 			nextLine.Text = "That's every reward today. New ones at midnight UTC."
 		end

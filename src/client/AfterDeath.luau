@@ -12,11 +12,13 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local AfterDeath = {}
 
--- Below this many pixels of width or height, everything is smaller.
-local SMALL = 600
+-- Below this many pixels of width, or of height, everything is smaller. A TV is 590 high.
+local SMALL, SHORT = 600, 500
 local WIDE, HIGH, SMALL_WIDE, SMALL_HIGH = 560, 178, 400, 118
 -- From the bottom of the screen. An upright phone has its thumbstick and jump button there.
 local BOTTOM, SMALL_BOTTOM, ABOVE_THUMBS = 30, 10, 170
+-- What a controller's button takes at the left of a choice on a small screen.
+local KEY_ROOM, WIDE_KEY_ROOM = 28, 34
 local XP_COLOR = Color3.fromHex("#4fb3ff")
 -- Each has a button of its own on a controller, which is free while the player walks around.
 -- An arrow of the D-pad is the same on every controller, so it is written here.
@@ -32,6 +34,12 @@ local wasShown = false
 -- Whether the player already saw here what their last match paid.
 function AfterDeath.wasShown(): boolean
 	return wasShown
+end
+
+-- How much of the screen's bottom the card takes up now.
+local room = 0
+function AfterDeath.room(): number
+	return room
 end
 
 type Choice = { button: TextButton, name: TextLabel, detail: TextLabel, key: TextLabel }
@@ -113,18 +121,20 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
 		wasShown = wasShown or card.Visible
 		listen(card.Visible)
+		room = 0
 		if not card.Visible or not earned then
 			return
 		end
 		local isNarrow = screen.X < SMALL
-		local isSmall = isNarrow or screen.Y < SMALL
+		local isSmall = isNarrow or screen.Y < SHORT
 		local width, height = if isSmall then SMALL_WIDE else WIDE, if isSmall then SMALL_HIGH else HIGH
 		width = math.min(width, screen.X - 20)
 		card.Size = UDim2.fromOffset(width, height)
-		card.Position =
-			UDim2.new(0.5, 0, 1, -(if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM))
+		local below = if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM
+		card.Position = UDim2.new(0.5, 0, 1, -below)
+		room = below + height
 		local side, gap = if isSmall then 10 else 16, if isSmall then 6 else 8
-		title.TextSize, isIn.TextSize = if isSmall then 16 else 24, if isSmall then 12 else 15
+		title.TextSize, isIn.TextSize = Ui.text(24, 16), Ui.text(15, 12)
 		title.Position = UDim2.fromOffset(side, if isSmall then 7 else 12)
 		title.Size = UDim2.new(0.6, -side, 0, if isSmall then 20 else 30)
 		isIn.Position = UDim2.new(1, -side, 0, if isSmall then 7 else 12)
@@ -133,7 +143,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 		pay.Text = UiText.colored(`+{UiText.number(earned.scrap)} Scrap`, Ui.colors.scrap:ToHex())
 			.. `   {UiText.colored(`+{UiText.number(earned.xp)} XP`, XP_COLOR:ToHex())}`
 			.. (if gains == "" then "" else `   {UiText.escape(gains)}`)
-		pay.TextSize = if isSmall then 14 else 20
+		pay.TextSize = Ui.text(if isSmall then 14 else 20)
 		pay.Position = UDim2.fromOffset(side, if isSmall then 29 else 48)
 		pay.Size = UDim2.new(1, -2 * side, 0, if isSmall then 24 else 36)
 		local tall = if isSmall then 46 else 64
@@ -148,10 +158,21 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			if not of.pad then
 				choice.key.Text = KeyNames.pad(of.code)
 			end
-			choice.key.Position = UDim2.new(0, if isSmall then 4 else 8, 0.5, 0)
-			choice.name.TextSize, choice.detail.TextSize = if isSmall then 15 else 20, if isSmall then 11 else 13
-			choice.name.Position, choice.name.Size = UDim2.fromScale(0, 0.1), UDim2.fromScale(1, 0.45)
-			choice.detail.Position, choice.detail.Size = UDim2.fromScale(0, 0.54), UDim2.fromScale(1, 0.34)
+			local isWide = #choice.key.Text > 3
+			choice.key.TextSize = if isSmall then 17 else 22
+			choice.key.Position = UDim2.new(0, if isWide then -6 elseif isSmall then 4 else 8, 0.5, 0)
+			-- On a small screen the words stand in the middle of what the controller's button leaves free.
+			local left = 0
+			if isSmall and choice.key.Visible then
+				left = if isWide then WIDE_KEY_ROOM else KEY_ROOM
+			end
+			choice.name.TextSize = Ui.text(20, 15)
+			choice.detail.TextSize = Ui.text(13, 11)
+			-- Beside a wide name an upright phone has no room for the second line.
+			choice.detail.Visible = not (isNarrow and left == WIDE_KEY_ROOM)
+			choice.name.Position = UDim2.new(0, left, if choice.detail.Visible then 0.1 else 0.275, 0)
+			choice.name.Size = UDim2.new(1, -left, 0.45, 0)
+			choice.detail.Position, choice.detail.Size = UDim2.new(0, left, 0.54, 0), UDim2.new(1, -left, 0.34, 0)
 		end
 	end
 end

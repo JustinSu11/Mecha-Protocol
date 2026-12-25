@@ -35,7 +35,8 @@ function PadKeys.create(name: string, keys: { [Enum.KeyCode]: () -> () }, held: 
 				run()
 			end
 		end
-		return Enum.ContextActionResult.Sink
+		-- A short press of a button that has to be held is still the game's, such as Spot on the one that skips the guide.
+		return if held then Enum.ContextActionResult.Pass else Enum.ContextActionResult.Sink
 	end
 	return function(wanted: boolean)
 		if wanted == isOn then

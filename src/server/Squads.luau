@@ -102,6 +102,12 @@ function Squads.of(player: Player): number
 	return squad
 end
 
+-- Whether two players are in the same squad. It never waits, so a player who has none yet is in nobody's.
+function Squads.together(a: Player, b: Player): boolean
+	local squad = roster.squadOf[a]
+	return a ~= b and squad ~= nil and roster.squadOf[b] == squad
+end
+
 -- The friend this player came for, by invite or through Roblox's friends list, if that friend was here.
 function Squads.cameFor(player: Player): Player?
 	return cameFor[player]

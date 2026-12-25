@@ -22,7 +22,7 @@ local PadKeys = luau.load(fs.readFile("src/client/PadKeys.luau"), {
 		},
 		Enum = {
 			UserInputState = { Begin = "Begin", End = "End" },
-			ContextActionResult = { Sink = "Sink" },
+			ContextActionResult = { Sink = "Sink", Pass = "Pass" },
 		},
 		task = {
 			delay = function(_, run)
@@ -63,6 +63,10 @@ bound.Skip("Skip", "Begin", { KeyCode = "R1" })
 bound.Skip("Skip", "End", { KeyCode = "R1" })
 wait()
 assert(skipped == 0, "A short press skipped")
+-- The controller's right bumper also spots enemies, and a new player's first fight shows the guide.
+assert(bound.Skip("Skip", "Begin", { KeyCode = "R1" }) == "Pass", "A button that has to be held is lost to the game")
+bound.Skip("Skip", "End", { KeyCode = "R1" })
+wait()
 bound.Skip("Skip", "Begin", { KeyCode = "R1" })
 wait()
 assert(skipped == 1, "Holding it has to skip")

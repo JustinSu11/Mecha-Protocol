@@ -1,6 +1,6 @@
 --!strict
 -- The prompt while the player's mech lies on its side, from the "Knocked over" frames of the game screens design: a
--- countdown until it can get up, then a gold GET UP button. Space, the gamepad's A, Roblox's Jump button or a tap on the
+-- countdown until it can get up, then a white GET UP button. Space, the gamepad's A, Roblox's Jump button or a tap on the
 -- button rights it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +15,7 @@ local TipPrompt = {}
 
 -- In pixels, as in the design, on a PC and on a phone held sideways. On a PC the panel sits below the crosshair, at 62%
 -- of the screen's height. On a phone it sits above the crosshair, clear of the FIRE button.
-local PC_SIZE, PHONE_SIZE = Vector2.new(252, 136), Vector2.new(164, 84)
+local PC_SIZE, PHONE_SIZE = Vector2.new(252, 136), Vector2.new(164, 88)
 local PC_AT, PHONE_TOP = 0.62, 76
 local PHONE_HEIGHT = 500
 -- The room it leaves to what is next to it.
@@ -56,13 +56,13 @@ function TipPrompt.start()
 	panel.BackgroundTransparency = Ui.PANEL_FADE
 	panel.Visible = false
 	panel.Parent = gui
-	Ui.corner(panel, 18)
+	Ui.corner(panel, 2)
 	Ui.stroke(panel)
 	local title = Ui.label(panel, "KNOCKED OVER", 26, Ui.fonts.title)
 	title.TextColor3 = Ui.colors.short
 	title.Size = UDim2.fromScale(1, 0.42)
 	title.TextXAlignment = Enum.TextXAlignment.Center
-	-- The seconds left in an orange box and the words beside it stand together in the middle, whatever their width.
+	-- The seconds left in a white box and the words beside it stand together in the middle, whatever their width.
 	local countdown = Instance.new("Frame")
 	countdown.BackgroundTransparency = 1
 	countdown.Position = UDim2.fromScale(0, 0.45)
@@ -83,7 +83,7 @@ function TipPrompt.start()
 	count.BackgroundTransparency = 0
 	count.BackgroundColor3 = Ui.colors.well
 	Ui.corner(count, 2)
-	Ui.stroke(count, Ui.colors.rust, 2)
+	Ui.stroke(count, Ui.colors.head, 2)
 	local up = Ui.button(panel, "GET UP")
 	up.AnchorPoint = Vector2.new(0.5, 0)
 	up.Position = UDim2.fromScale(0.5, 0.45)
@@ -130,24 +130,24 @@ function TipPrompt.start()
 		panel.Position = UDim2.fromOffset(
 			place(TvScale.size(gui), size, small, boxOf("WeaponBar", "Kinds"), boxOf("MatchHud", "MatchPlate"))
 		)
-		title.TextSize = if small then 17 else 26
+		title.TextSize = Ui.text(if small then 17 else 26)
 		local ready = left <= 0
 		local seconds = math.ceil(left)
 		waiting.Visible, count.Visible = not ready, not ready
 		waiting.Text = `Get up in {seconds}`
-		waiting.TextSize = if small then 13 else 18
+		waiting.TextSize = Ui.text(if small then 13 else 18)
 		count.Text = tostring(seconds)
-		count.TextSize = if small then 15 else 20
+		count.TextSize = Ui.text(if small then 15 else 20)
 		count.Size = UDim2.fromOffset(if small then 30 else 42, if small then 30 else 42)
 		up.Visible = ready
-		up.Size = UDim2.fromOffset(if small then 110 else 148, if small then 32 else 46)
-		up.TextSize = if small then 15 else 22
+		up.Size = UDim2.fromOffset(if small then 110 else 148, if small then Ui.tall(32) else 46)
+		up.TextSize = Ui.text(if small then 15 else 22)
 		-- On touch it names Roblox's Jump button.
 		key.Text = if KeyNames.onPad()
 			then KeyNames.pad(Enum.KeyCode.ButtonA)
 			elseif KeyNames.onKeys() then "Space"
 			else "JUMP"
-		key.TextSize = if small then 11 else 14
+		key.TextSize = Ui.text(if small then 12 else 14)
 		key.Size = UDim2.fromOffset(0, if small then 20 else 26)
 	end)
 end

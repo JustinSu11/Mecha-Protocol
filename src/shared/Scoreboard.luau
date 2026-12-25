@@ -85,14 +85,19 @@ function Scoreboard.squadOf(rows: { Row }, id: number): number?
 	return nil
 end
 
--- The best squad other than `own`: the one the player has to beat.
+-- The best squad other than `own` that is still alive: the one the player has to beat. A destroyed squad can't win,
+-- whatever its score, so the best of those shows only once no other squad is left.
 function Scoreboard.rival(rows: { Row }, own: number): Squad?
+	local out: Squad? = nil
 	for _, squad in Scoreboard.squads(rows) do
 		if squad.squad ~= own then
-			return squad
+			if squad.alive then
+				return squad
+			end
+			out = out or squad
 		end
 	end
-	return nil
+	return out
 end
 
 return Scoreboard

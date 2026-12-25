@@ -81,8 +81,17 @@ local modules: { [string]: any } = {
 			return screen
 		end,
 	},
+	UiImages = { icon = function() end },
 	ShopUi = {
-		colors = {},
+		tint = function() end,
+		fade = function() end,
+		text = function(size)
+			return size
+		end,
+		tall = function(size)
+			return size
+		end,
+		colors = { steel = roblox.Color3.new(), meter = roblox.Color3.new(), scrap = roblox.Color3.new() },
 		fonts = {},
 		panel = function()
 			card = thing("Frame")

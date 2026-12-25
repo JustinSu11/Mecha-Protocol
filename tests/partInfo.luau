@@ -59,7 +59,18 @@ has("ForbiddenCannon", "Forbidden-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 1.5 s before each shot")
 has("ForbiddenCannon", "Shoots for 223.2 damage every 2.5 s")
 
-assert(PartInfo.short("StreetHoverPad") == "Street-Grade Racer" and PartInfo.short("JunkLeg") == "Junk-Grade movement")
+-- The second line of the design's cards: only what the part is, because the strip above it already names the grade.
+for id, name in
+	{
+		SiegeMissile = "Missile",
+		MilitaryRepairBeam = "Repair beam",
+		ColossusDrone = "Drone",
+		CataclysmEmp = "EMP",
+		StreetHoverPad = "Hover pad",
+	}
+do
+	assert(PartInfo.short(id) == name, `{id} is called "{PartInfo.short(id)}" on its card, not "{name}"`)
+end
 
 -- Every part gets a short description without stray decimals.
 for id, part in Parts.list do

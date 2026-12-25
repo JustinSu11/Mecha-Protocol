@@ -3,6 +3,8 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Docks = require(script.Parent.Docks)
+local FriendsHere = require(script.Parent.FriendsHere)
+local Squads = require(script.Parent.Squads)
 local WatchList = require(script.Parent.WatchList)
 
 local Spectators = {}
@@ -16,6 +18,10 @@ local HOLD, HOME_TRIES, NEAR_HOME = 0.5, 4, 40
 local SIT_WITHIN, IN_SEAT = 1, 0.1
 -- About how far above a seat the middle of someone in it is, in studs. Roblox moves them exactly into it.
 local SITTING = 2
+-- How long a seat takes nobody after someone who walked into it got up, in seconds.
+local WALK_OFF = 6
+-- How long the ground around a watched mech may take to load, in seconds.
+local GROUND_WITHIN = 5
 
 -- The seat each spectator sits in.
 local seats: { [Player]: Seat } = {}
@@ -24,24 +30,67 @@ local visiting: { [Player]: boolean } = {}
 -- `check` looks who sits in it now.
 local allSeats: { { seat: Seat, check: () -> () } } = {}
 local headsets: { [Player]: Model } = {}
+-- The mech that each spectator's device keeps loaded.
+local kept: { [Player]: Model } = {}
+
+-- Keeps the watched mech on the spectator's device, however far away it fights, and lets the one before unload again.
+-- Moving the focus alone often never loads a mech 5,000 studs away.
+local function keep(player: Player, mech: Model?)
+	local before = kept[player]
+	if before == mech then
+		return
+	end
+	if before and before.Parent then
+		before:RemovePersistentPlayer(player)
+	end
+	kept[player] = mech
+	local root = mech and mech.PrimaryPart
+	if mech and root then
+		mech.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+		mech:AddPersistentPlayer(player)
+		-- The ground around it comes first, too. This waits until it is there.
+		task.spawn(function()
+			local ok, problem = pcall(player.RequestStreamAroundAsync, player, root.Position, GROUND_WITHIN)
+			if not ok then
+				warn(`The arena around a watched mech didn't load for {player.UserId}: {problem}`)
+			end
+		end)
+	end
+end
 
 -- Points a spectator at a mech. Their device reads the Watching attribute: the mech's name, or "" between fights.
 local function show(player: Player, step: number)
 	local fighting: { string } = {}
 	local roots: { [string]: BasePart } = {}
+	local models: { [string]: Model } = {}
+	-- Whom the spectator sees first: a squadmate, or else a friend.
+	local closeness: { [string]: number } = {}
+	local squad = Squads.of(player)
 	local mechs = workspace:FindFirstChild("Mechs")
 	for _, mech in if mechs then mechs:GetChildren() else {} do
 		local root = if mech:IsA("Model") then mech.PrimaryPart else nil
-		if root and mech:GetAttribute("InMatch") == true and mech:GetAttribute("Armed") == true then
+		if
+			root
+			and mech:IsA("Model")
+			and mech:GetAttribute("InMatch") == true
+			and mech:GetAttribute("Armed") == true
+		then
 			table.insert(fighting, mech.Name)
-			roots[mech.Name] = root
+			roots[mech.Name], models[mech.Name] = root, mech
+			local pilot = Players:GetPlayerByUserId(tonumber(mech.Name) or 0)
+			if mech:GetAttribute("Squad") == squad then
+				closeness[mech.Name] = 1
+			elseif pilot and FriendsHere.are(player, pilot) then
+				closeness[mech.Name] = 2
+			end
 		end
 	end
 	local current = player:GetAttribute("Watching")
-	local name = WatchList.pick(fighting, if typeof(current) == "string" then current else "", step)
+	local name = WatchList.pick(fighting, if typeof(current) == "string" then current else "", step, closeness)
 	player:SetAttribute("Watching", name or "")
 	-- Loads the world around the mech instead of around the seat.
 	player.ReplicationFocus = if name then roots[name] else nil
+	keep(player, if name then models[name] else nil)
 end
 
 local function anchor(player: Player, anchored: boolean)
@@ -160,6 +209,7 @@ local function watchSeat(seat: Seat)
 			seats[left] = nil
 			left:SetAttribute("Watching", nil)
 			left.ReplicationFocus = nil
+			keep(left, nil)
 			takeOffHeadset(left)
 			if visiting[left] then
 				visiting[left] = nil
@@ -167,6 +217,11 @@ local function watchSeat(seat: Seat)
 				task.defer(goHome, left)
 			else
 				anchor(left, false)
+				-- They stand in the seat, and Roblox would sit them down again before they can walk off.
+				seat.Disabled = true
+				task.delay(WALK_OFF, function()
+					seat.Disabled = false
+				end)
 			end
 		end
 		if player then
@@ -196,7 +251,7 @@ function Spectators.sit(player: Player)
 	end
 	for _, item in allSeats do
 		local seat = item.seat
-		if not seat.Occupant then
+		if not seat.Occupant and not seat.Disabled then
 			visiting[player] = true
 			-- The seat is far from their dock.
 			character:PivotTo(seat.CFrame * CFrame.new(0, seat.Size.Y / 2 + SITTING, 0))
@@ -227,7 +282,7 @@ function Spectators.start(yard: Model)
 		end
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		seats[player], visiting[player] = nil, nil
+		seats[player], visiting[player], kept[player] = nil, nil, nil
 		takeOffHeadset(player)
 	end)
 	task.spawn(function()

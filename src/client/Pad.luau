@@ -23,6 +23,7 @@ type Window = {
 	back: () -> (),
 	first: () -> GuiObject?,
 	turnTab: ((step: number) -> ())?,
+	stepBack: (() -> boolean)?,
 	openedAt: number?,
 }
 
@@ -207,6 +208,16 @@ function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	end
 end
 
+-- For a watched window with pages inside: `stepBack` leaves the page that is open and returns true, or returns false
+-- on the first page, where B closes the window.
+function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
+	for _, window in windows do
+		if window.frame == frame then
+			window.stepBack = stepBack
+		end
+	end
+end
+
 -- Adds a button to the ones that left on the D-pad reaches on foot.
 function Pad.addMenu(button: GuiButton)
 	table.insert(menu, button)
@@ -278,7 +289,10 @@ local function onPad(_: string, state: Enum.UserInputState, input: InputObject):
 	elseif window and state == Enum.UserInputState.Begin then
 		local turnTab = window.turnTab
 		if key == Enum.KeyCode.ButtonB then
-			window.back()
+			local stepBack = window.stepBack
+			if not (stepBack and stepBack()) then
+				window.back()
+			end
 		elseif turnTab and key == Enum.KeyCode.ButtonL1 then
 			turnTab(-1)
 			-- The new tab starts on its own first button.
@@ -373,16 +387,18 @@ local function step(seconds: number)
 	else
 		enter(open, last)
 	end
+	-- A list scrolls in real pixels, so a TV needs more of them for the same speed.
+	local far = SCROLL_SPEED * TvScale.now() * seconds
 	if scrolling ~= 0 then
 		local list = listOf(open, false)
 		if list then
-			list.CanvasPosition += Vector2.new(0, scrolling * SCROLL_SPEED * seconds)
+			list.CanvasPosition += Vector2.new(0, scrolling * far)
 		end
 	end
 	if sliding ~= 0 then
 		local list = listOf(open, true)
 		if list then
-			list.CanvasPosition += Vector2.new(sliding * SCROLL_SPEED * seconds, 0)
+			list.CanvasPosition += Vector2.new(sliding * far, 0)
 		end
 	end
 end
