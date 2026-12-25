@@ -158,6 +158,13 @@ assert(
 )
 local gripped = MechStats.of(spinner("JunkLeg"))
 assert(math.abs(gripped.spin) < math.abs(free.spin) / 2, "Legs resist spinning")
+-- Thrusters fire whenever a mech drives, so one that loses the thruster on its right in a fight still has to aim. Its legs
+-- steer against the one on its left.
+local twin = spinner("JunkLeg", "JunkFrame")
+table.insert(twin, { id = "JunkThruster", parent = 5, snap = 5 })
+for name, stats in { whole = MechStats.of(twin), hurt = MechStats.of(twin, { true, true, true, true, true, false }) } do
+	assert(stats.push.ahead > 0 and stats.spin == 0, `The {name} walker spins at {stats.spin} while it walks ahead`)
+end
 assert(math.abs(MechStats.of(spinner("JunkRotor", "JunkHoverStabilizer")).spin) < math.abs(free.spin) / 2)
 local without = MechStats.of(spinner("JunkRotor"), { true, true, true, false })
 assert(pushes(without) == "0 0 0 0" and without.spin == 0, "A lost thruster stops pushing")

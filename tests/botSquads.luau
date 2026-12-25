@@ -68,7 +68,12 @@ local Fights = load("src/server/Fights.luau", {}, {
 })
 
 local function newMech(at: any, speed: number, long: number): any
-	local root = { Position = at, Anchored = true, AssemblyLinearVelocity = Vector3.zero }
+	local root = {
+		Position = at,
+		CFrame = CFrame.new(at),
+		Anchored = true,
+		AssemblyLinearVelocity = Vector3.zero,
+	}
 	function root.SetNetworkOwner() end
 	local attributes: { [string]: any } = { Speed = speed, Size = long, PushAhead = 0 }
 	local mech: any = { PrimaryPart = root, Parent = "Mechs", gone = false }
@@ -182,11 +187,10 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 			end,
 		},
 		BotPlan = BotPlan,
-		BotWalk = load(
-			"src/server/BotWalk.luau",
-			{ Detour = { needed = nothing, isClear = nothing, start = nothing } },
-			services
-		),
+		BotWalk = load("src/server/BotWalk.luau", {
+			BotBrain = require("../src/server/BotBrain"),
+			Detour = { needed = nothing, isClear = nothing, start = nothing },
+		}, services),
 		Bots = {},
 		Collisions = { add = nothing },
 		Docks = {

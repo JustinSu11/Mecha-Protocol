@@ -97,7 +97,7 @@ local MAX_SPIN = 8
 local GRIP = 0.15
 -- How well a mech on nothing but rotors and wings holds its course at least, with a hover stabilizer.
 local STEADIED = 0.7
--- Slower spins than this are steered away.
+-- Slower spins than this are steered away, also by a mech that hardly turns.
 local LEAST_SPIN = 0.3
 
 -- Up to what carries it, weight costs nothing. Past it, speed falls with the square, as Robocraft's movement parts
@@ -252,7 +252,7 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			left = faster(thrust.left),
 			right = faster(thrust.right),
 		},
-		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
+		spin = math.clamp(spin, -MAX_SPIN, MAX_SPIN),
 		-- A kick off the ground first, then a steady lift.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
 		-- A rotor or a wing lifts as much as it carries: a mech just that heavy gets the least lift that flies it.
@@ -300,6 +300,11 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			stats.turnRate *= Passives.BALANCE_TURN
 		end
 		stats.heft = math.clamp(math.sqrt(weight / carry / USUAL_LOAD), LEAST_HEFT, MOST_HEFT)
+	end
+	-- Its movement parts steer against its thrusters. Only what they can't hold spins the mech, or one that loses the
+	-- thrusters on one side couldn't aim anymore while it drives.
+	if math.abs(stats.spin) < math.max(LEAST_SPIN, stats.turnRate) then
+		stats.spin = 0
 	end
 	-- A mech on nothing but rotors and wings has no jump. The jump key takes it off at once.
 	if lifted > 0 and not walks then
