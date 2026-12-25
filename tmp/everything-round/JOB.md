@@ -30,7 +30,7 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 5. In the folder of `tmp/everything-round`: `rojo build default.project.json -o ../code.rbxl`, then
    `lune run tmp/everything-round/place.luau ../everything-map.rbxl ../code.rbxl ../everything-test.rbxl`.
    In Play, Output has to show `HEAL ready`, `PACE ready`, `STORM ready`, `GIVE ready`, `STEPS ready` and `SOUND ready`. Keep every red error, and every line that
-   starts with HEAL, PACE, STORM, MELEE, CLOAK, SOUND, GIVE, FRAMES or STEPS.
+   starts with HEAL, PACE, STORM, MELEE, CLOAK, SOUND, GIVE, FRAMES, HITCH or STEPS.
 
 `workspace:SetAttribute("GiveBuild", "<name>")` on the server puts a test mech into your slot while you are docked. The names are in the line `GIVE ready`.
 
@@ -43,6 +43,9 @@ mech, which must not leave the mech.
 
 6. **Arrive.** Spawn, look around, walk to the rig, to the build desk and out to the yard. Is anything gray, floating, dark, or in the way? Do the menu
    (SHOP, MENU, SETTINGS), the boards, the big screens and the light fit? Pictures: first view, bay from the rig, yard from the gate.
+6b. **Does the far arena make the hangar jerk?** In Edit, with the whole place loaded, a camera drive through the yard hung eight times for about 0.2 seconds, and most of
+   that was gone without `SoloYard.Arena`. Nobody has looked in Play. Right after you arrived: stand still in the yard for 20 seconds, then turn the camera slowly all the
+   way round, twice. Keep the HITCH lines. The same again after step 10, when the arena has been loaded once.
 7. **Buy and read.** One free crate, one crate page with its odds, the parts window of a grade 9 and a grade 12 part. The grades are called Meltdown and
    Calamity everywhere. Is Forbidden or Cataclysm still written as a grade anywhere? Nothing may be sold as a hover pad.
 8. **Build.** Open the builder with the starter mech. Add a rotor, a wing on both sides, a cloaking part. Do they show their models, do the wings mirror?
