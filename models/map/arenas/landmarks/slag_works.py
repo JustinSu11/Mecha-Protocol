@@ -27,6 +27,7 @@ STEPS = [(192, 11, 12, 0.3), (170, 27, 10, 1.7), (143, 60, 9, 0.9), (124, 74, 8,
 DEEP = 5.0  # of a basin under its rim
 # The cones on top: x, y, how high its mouth is, how wide it is below and at the mouth.
 CONES = [(-38, 16, 292, 48, 14), (60, -26, 240, 39, 12), (-66, -38, 204, 32, 11), (34, 68, 238, 31, 11)]
+WIND = 3.6  # where it blows the water, in radians
 
 
 class Mound(Landmark):
@@ -147,22 +148,42 @@ def streams(w, r):
 
 
 def jets(w):
-    """What the cones throw up: arcs of water that break into drops."""
+    """What the cones throw up. The water goes up in a sheaf, the wind opens it into a fan to one side, and on its way
+    down it breaks into drops, as at Fly Geyser."""
     pick = w.random
     for k, (x, y, high, _, mouth) in enumerate(CONES):
-        up = (62, 40, 30, 34)[k]
-        for n in range(9 if k == 0 else 6):
-            a = n * 2.4 + pick.uniform(-0.3, 0.3)
-            out = pick.uniform(8, 30) * (up / 45) if n else 3.0
-            peak = up * (pick.uniform(0.55, 0.9) if n else 1.15)
-            path = [Vector((x + math.cos(a) * out * t, y + math.sin(a) * out * t, high - 3 + peak * (4 * t * (1 - t * 0.78)))) for t in [i / 9 * 0.98 for i in range(10)]]
-            wide = [(mouth * 0.34 if n else mouth * 0.62) * (1 - i / 11) for i in range(10)]
-            tube(w, "foam", path, wide, 6)
-            for _ in range(7):  # drops
-                p = path[pick.randrange(5, 10)] + Vector((pick.uniform(-7, 7), pick.uniform(-7, 7), pick.uniform(-12, 5)))
-                size = pick.uniform(0.9, 2.2)
-                around = [p + Vector((math.cos(i * 2.09) * size, math.sin(i * 2.09) * size, 0)) for i in range(3)]
-                mesh(w, "foam", around + [p + Vector((0, 0, size * 2.2)), p - Vector((0, 0, size))], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
+        up, reach, fall, arcs = ((112, 124, 196, 33), (62, 76, 120, 17), (42, 52, 84, 12), (50, 58, 100, 12))[k]
+        for n in range(arcs):
+            side = (n + 0.5) / arcs * 2 - 1  # from one edge of the fan to the other
+            a = WIND + side * 1.25 + pick.uniform(-0.12, 0.12)
+            strong = pick.uniform(0.5, 1)
+            peak = up * (1 - 0.45 * side * side) * (0.55 + 0.45 * strong)
+            out = reach * (0.35 + 0.65 * strong) * (1 - 0.3 * abs(side))
+            # Up to its peak at t = 1, then down as far below the mouth as `fall`.
+            end = 1 + math.sqrt((peak + fall * pick.uniform(0.55, 1)) / peak)
+            start = Vector((x + math.cos(a + 1.57) * mouth * 0.4 * side, y + math.sin(a + 1.57) * mouth * 0.4 * side, high - 3))
+
+            def at(t):
+                far = out * t / end
+                return start + Vector((math.cos(a) * far, math.sin(a) * far, peak * (2 * t - t * t)))
+
+            whole = 1.05 + 0.5 * strong  # where it stops being one jet
+            thick = mouth * 0.17
+            tube(w, "foam", [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.75 * i / 9) for i in range(10)], 4)
+            t = whole
+            while t < end:
+                size = pick.uniform(0.45, 1.05) * (1 + 0.3 * (t - 1)) * mouth / 11
+                drop(w, at(t) + Vector([pick.uniform(-1, 1) * 5 * (t - 0.8) for _ in range(3)]), at(t + 0.05) - at(t - 0.05), size)
+                t += pick.uniform(0.025, 0.07)
+
+
+def drop(w, p, way, size):
+    """A drop of water, drawn out along its way."""
+    way = way.normalized()
+    u = way.orthogonal().normalized()
+    v = way.cross(u)
+    around = [p + (u * math.cos(i * 2.09) + v * math.sin(i * 2.09)) * size for i in range(3)]
+    mesh(w, "foam", around + [p + way * size * 2.4, p - way * size * 8], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
 
 
 def tube(w, kind, path, radii, sides):

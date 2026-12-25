@@ -1,5 +1,5 @@
 """Dresses and renders the seven arenas: python3 -W ignore scene.py <map> <view,view,...> [samples] [width]  -> <map>/<view>.jpg
-Views: air, hero, play, scale. `find` lists camera candidates for hero and play without rendering."""
+Views: air, hero, loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
 import sys, os, math, json, fcntl, time, importlib, importlib.util, warnings
@@ -19,7 +19,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat
 from nature import earthen
-from looks import LOOKS, LANDMARK, HERO, usual
+from looks import LOOKS, LANDMARK, HERO, LOADING, usual
 
 L = LOOKS[MAP]
 R = 3200
@@ -1373,7 +1373,7 @@ def main():
     shots = {}
     # choose all cameras before any mech stands in the way
     for v in VIEWS:
-        if v in ("hero", "find"):
+        if v in ("hero", "loading", "find"):
             found = find_hero(deps)
             if v == "find":
                 print("hero", found)
@@ -1383,7 +1383,7 @@ def main():
                 _, x, y, up, tx, ty, tz, _ = found[0]
             else:
                 x, y, up, (tx, ty), tz = 0, -1100, 120, INFO["mid"], 150
-            shots["hero"] = (x, y, up, tx, ty, tz)
+            shots["hero"] = shots["loading"] = (x, y, up, tx, ty, tz)
         if v in ("play", "find"):
             found = find_play(deps)
             if v == "find":
@@ -1410,17 +1410,17 @@ def main():
             scene.view_settings.exposure += 0.1
             for k, (x, y) in enumerate(((-1400, -900), (900, -1500), (1500, 500), (-700, 900), (300, -600))):
                 mech(x, y, 60 * k, OTHERS[k], 1.6)
-        elif v == "hero":
-            x, y, up, tx, ty, tz = shots["hero"]
+        elif v in ("hero", "loading"):
+            x, y, up, tx, ty, tz, *tuned = LOADING.get(MAP, shots[v]) if v == "loading" else shots[v]
             z = ground(x, y) + up
             fwd = math.degrees(math.atan2(ty - y, tx - x))
             dist = math.hypot(tx - x, ty - y)
-            fov = FOV.get(MAP, 66)
+            fov = tuned[0] if tuned else FOV.get(MAP, 66)
             # keep the whole landmark in the picture: tip the camera up so its top stays inside
             half_v = math.atan(math.tan(math.radians(fov) / 2) * 9 / 16)
             top = math.atan2(INFO["top"] - z, dist * 0.9)
             pitch = max(math.atan2(tz - z, dist) * 0.5, top - half_v * 0.86)
-            pitch = min(max(pitch, math.radians(-4)), math.radians(9))
+            pitch = math.radians(tuned[1]) if tuned else min(max(pitch, math.radians(-4)), math.radians(9))
             INFO["pitch"] = pitch
             pitch = min(pitch, place_mechs_hero((x, y, z), fwd, fov))
             camera(
@@ -1432,7 +1432,7 @@ def main():
                 ),
                 fov,
             )
-            print("hero camera", shots["hero"])
+            print(v, "camera", x, y, up, tx, ty, tz, *tuned)
         elif v == "play":
             x, y, up, fwd = shots["play"]
             z = ground(x, y) + up

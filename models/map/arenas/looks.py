@@ -128,6 +128,12 @@ HERO = {
     "caldera": (-1162, -726, 48, 7, -51, 321),
     "slag_works": (-586, -1198, 48, 89, -29, 416),
 }  # (x, y, height, target x, y, z)
+# The spots for the loading screen's pictures where HERO doesn't show the landmark from its best side: the wave from its open end,
+# and the needle with its tip against the sky. Then how wide the picture is and how far it is tipped up, in degrees.
+LOADING = {
+    "glacier": (384, -484, 48, 200, -20, 300, 78, 13),
+    "caldera": (840, 705, 48, 0, 0, 330, 66, 9),
+}
 
 
 # The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures. The

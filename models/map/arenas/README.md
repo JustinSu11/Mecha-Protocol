@@ -10,7 +10,7 @@ Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each 
 | 2 | `python3 dress.py <map>` | Places the landmark, wrecks, walls, boulders and trees. After every solid piece the biggest mech must still get to every lift and every wreck, also with a wreck filling every site. Walls and boulders leave a ring around each site free that the biggest mech fits through | 1 min |
 | 3 | `python3 measure.py <map> solids` | Cover, views and drive times | 15 s |
 | 4 | `python3 mixes.py <map>` | Every wreck at every site in all four turns, 480 mixes, and 40 whole matches with ten wrecks at once | 2 min |
-| 5 | `python3 -W ignore scene.py <map> hero,play,scale,air` | Four pictures. `scale` has pilots and a mech in it | 5 min |
+| 5 | `python3 -W ignore scene.py <map> hero,play,scale,air` | Four pictures. `scale` has pilots and a mech in it. `loading` is the view of the loading screen | 5 min |
 | 6 | `python3 pack.py <map>` | The ground as modules for `arena_ground.luau` in Studio | 8 s |
 | 7 | `python3 -W ignore average.py <map>` | The usual colors of the ground in those pictures, for `GROUND` in `looks.py`: Roblox gives each kind of ground a single one. Then step 6 again | 1 min |
 | 8 | `python3 pieces.py <map>` | The landmark, trees and the map's own small things as `.glb` files for `lune run models`, and where everything stands, for `wrecks.luau`. A landmark is two models: its rock, which is solid, and what people left there, which isn't | 5 s |
