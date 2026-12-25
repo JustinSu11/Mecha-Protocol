@@ -880,8 +880,8 @@ end
 
 -- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
 -- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
--- A pilot shows their face instead: `face` points the camera at one, and only a controller, which can't drag, turns it.
-function ShopUi.stand(parent: Instance, face: ((view: ViewportFrame, turn: number) -> ())?): Stand
+-- A pilot shows their face instead: `aim` points the camera at one, and only a controller, which can't drag, turns it.
+function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number) -> ())?): Stand
 	local floor = oval(parent, "Floor")
 	floor.Position = UDim2.fromScale(0.5, 0.82)
 	floor.Size = UDim2.fromScale(0.8, 0.16)
@@ -899,7 +899,7 @@ function ShopUi.stand(parent: Instance, face: ((view: ViewportFrame, turn: numbe
 	KeyNames.follow(hint, function()
 		hint.Visible = not KeyNames.onPad()
 	end)
-	local angle = if face then 0 else PartPreview.TURN
+	local angle = if aim then 0 else PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
 	view.InputBegan:Connect(function(input)
@@ -928,11 +928,11 @@ function ShopUi.stand(parent: Instance, face: ((view: ViewportFrame, turn: numbe
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held and not GuiService.ReducedMotionEnabled and (not face or KeyNames.onPad()) then
+			if not held and not GuiService.ReducedMotionEnabled and (not aim or KeyNames.onPad()) then
 				angle += step * STAND_TURN
 			end
-			if face then
-				face(view, angle)
+			if aim then
+				aim(view, angle)
 			else
 				PartPreview.aim(view, angle)
 			end

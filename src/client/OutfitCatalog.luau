@@ -191,22 +191,21 @@ function OutfitCatalog.search(chip: Chip, text: string, sort: Sort): More
 					return {}, true
 				end
 				open:AdvanceToNextPageAsync()
-			else
-				local ask = CatalogSearchParams.new()
-				ask.SearchKeyword = text
-				ask.SortType = sort.by
-				ask.Limit = PAGE
-				if chip.assets then
-					ask.AssetTypes = chip.assets
-				end
-				if chip.bundles then
-					ask.BundleTypes = chip.bundles
-				end
-				open = AvatarEditorService:SearchCatalogAsync(ask)
-				pages = open
+				return open:GetCurrentPage(), open.IsFinished
 			end
-			assert(open)
-			return open:GetCurrentPage(), open.IsFinished
+			local ask = CatalogSearchParams.new()
+			ask.SearchKeyword = text
+			ask.SortType = sort.by
+			ask.Limit = PAGE
+			if chip.assets then
+				ask.AssetTypes = chip.assets
+			end
+			if chip.bundles then
+				ask.BundleTypes = chip.bundles
+			end
+			local new = AvatarEditorService:SearchCatalogAsync(ask)
+			pages = new
+			return new:GetCurrentPage(), new.IsFinished
 		end)
 		if not ok then
 			return nil, false

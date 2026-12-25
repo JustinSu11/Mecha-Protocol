@@ -366,8 +366,8 @@ function OutfitScreen.start()
 		tab = name
 		menu.show()
 		place()
-		for title, button in tabs do
-			ShopUi.pickTab(button, title == name)
+		for each, button in tabs do
+			ShopUi.pickTab(button, each == name)
 		end
 		browse.frame.Visible, savedPanel.frame.Visible = name ~= SAVED, name == SAVED
 		for _, group in GROUPS do
