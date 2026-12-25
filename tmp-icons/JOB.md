@@ -9,8 +9,10 @@ Output from Studio's log file in `%LOCALAPPDATA%\Roblox\logs`, and close only th
 with `CloseMainWindow()`. If it asks about saving, or doesn't close within a minute, end that process. That loses nothing.
 
 1. A fresh folder: `git fetch origin tmp/resource-upload`, `git archive origin/tmp/resource-upload tmp-icons | tar -x -C <folder>`.
-2. Check that drive C has at least 20 GB free, that at least 10 GB of memory are free, and that **at most one** other Studio window is
-   open. If two are open, wait 5 minutes and look again, for up to 40 minutes, then report. Never close a window you didn't open.
+2. Check that drive C has at least 20 GB free, that at least 12 GB of memory are free, that **at most one** other Studio window is open
+   besides Justin's own, and that mouse and keys were quiet for 3 minutes (`GetLastInputInfo`), because a new window takes the keyboard
+   for a moment even when it starts minimized. If not, wait 5 minutes and look again, for up to 40 minutes, then report. Never close a
+   window you didn't open.
 3. Write down what is in `%LOCALAPPDATA%\Roblox\Plugins`, then copy `MechaResources.rbxmx` into it. It only runs in the empty place of this job.
 4. Open `icons-upload.rbxlx` in a window of your own. Look Studio's path up instead of using an old one. The plugin starts by itself
    and prints `IMAGE <name> <asset ID>` for each picture, then `MECHA RESOURCES DONE, 0 failed`. It keeps the IDs, so if some fail, close
