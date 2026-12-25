@@ -15,8 +15,10 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
 2. **Save once: the backup.** Its version number.
 3. **Old map copies out:** `old-copies.luau` with `DELETE = true`. Nine, never `OldPartModels`. The count of ServerStorage falls by about 140,199.
 4. **Arena:** `[branch and JOB]`. ScrapyardKit with an empty Modules folder is right afterwards.
-5. **Hangar:** `tmp/hangar-place`, `[commit]`, its JOB.md. It took 43 seconds in the local copy. In this place it finds the hangar by itself, don't set `MechaHangarCopy`.
-6. **Last models:** `tmp/weak-swap-2`, c25dde98 or newer, `SWAP.md`. All four plugins have to answer before anything changes.
+5. **Hangar:** `tmp/hangar-place`, 0ac7e82b, its JOB.md. It took 43 seconds in the local copy. In this place it finds the hangar by itself, don't set `MechaHangarCopy`.
+6. **Last models:** `tmp/weak-swap-2`, c25dde98 or newer, `SWAP.md`. All four plugins have to answer before anything changes. Its local test passed on 12-25, 09:45 UTC:
+   234 old models out, 369 in, so 135 more than before, `WEAK ok: 369 of 369 models` and `PILOT done: 8 of 8 looks`. About 25 minutes, the swap itself 7.
+   check-models names a bone "Rubble" of ForbiddenRailgun: a false alarm, no mesh hangs on it.
 7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 1,713 models, every LOOK line is a finding.
 8. `strays.luau` again, the names of the children of ServerStorage and Workspace, the attributes of all jobs gone. **Save.** Its version number.
 9. Play, 15 minutes, with the test account: hangar, yard, one match with bots to its results and back, the parts window, one crate look (no purchase).
