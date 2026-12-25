@@ -1,21 +1,21 @@
 # Job 36: upload the pictures of the Kingpin film
 
 Justin's yes: 2026-12-25 04:49:59 UTC, "You can upload the Kingpin film's pieces and the 10 gate numbers for the yard". This uploads the
-film's 169 pictures (152 of the film, 17 `surface_*`) to the account that is signed in to Studio. It costs no Robux and changes nothing
-in any place: no edit, no save, no publish. The 257 meshes are done. **Step A may run any time. Step B only after I wrote "go pictures".**
+film's 225 pictures (208 of the film, 17 `surface_*`) and one small mesh, `Pane`, to the account that is signed in to Studio. It costs no Robux and changes nothing
+in any place: no edit, no save, no publish. The 257 other meshes are done. **Step A may run any time. Step B only after I wrote "go pictures".**
 Drive C has at least 20 GB free and at most one other Studio window is open, otherwise wait and report. Never close a window you
 didn't open, never touch RoomNoita. Nothing here needs Play, the front window, the mouse or the keyboard.
 
 ## A. Read only, 1 minute, uploads nothing
 1. Copy `crate-film/in/upload/pictures` into `content\crate-film` of the Studio that is installed (empty that folder first).
 2. Copy `crate-film/in/upload/KingpinPicturesUpload.rbxmx` into `%LOCALAPPDATA%\Roblox\Plugins`, open `KingpinPicturePlace-read.rbxlx`.
-   It has to print `KINGPIN PICTURES READ, 169 of 169, nothing uploaded`. If it prints `KINGPIN STOPPED`, send me the exact words.
+   It has to print `KINGPIN PICTURES READ, 225 of 225, nothing uploaded`. If it prints `KINGPIN STOPPED`, send me the exact words.
 3. Close our window without saving, take the plugin out of the folder.
 
 ## B. After "go pictures", about 5 to 15 minutes
 4. Take the pictures and the plugin from the newest commit again (some changed), then the same with `KingpinPicturePlace-upload.rbxlx`.
-   It prints `PICTURE <name> <asset ID>` for each and `KINGPIN PICTURES DONE, 169 pictures, 169 new, 0 failed`. If Roblox says it was
+   It prints `MESH Pane <asset ID>` first, then `PICTURE <name> <asset ID>` for each and `KINGPIN PICTURES DONE, 225 pictures, 225 new, 0 failed`. If Roblox says it was
    too fast, it waits by itself. At any other refusal it stops with Roblox's words: push them and tell me, don't try another way and
    don't change a setting. It keeps the IDs, so opening the place again goes on where it was.
-5. Push every `PICTURE` line as `crate-film/out/upload/ids-pictures.txt`, close our window **without saving**, take the plugin out.
+5. Push the `MESH` line and every `PICTURE` line as `crate-film/out/upload/ids-pictures.txt`, close our window **without saving**, take the plugin out.
 6. Report the counts, how long it took, and anything that went wrong.
