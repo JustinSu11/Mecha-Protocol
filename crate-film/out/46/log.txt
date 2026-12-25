@@ -1,0 +1,5 @@
+Job 46, the sixth take. Kit and 285 pictures from b36b166a, local copy film-job46.rbxl.
+
+A. print(film.still(8.6)):
+8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 452.4705810546875, 13.62969970703125, 2488.12109375, view 1920, 1080
+Red lines during all 15 stills: none.
