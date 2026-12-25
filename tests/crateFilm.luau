@@ -30,12 +30,18 @@ for name, plate in plates do
 	end
 end
 -- The film brings its own skies, so that no other sky shows: eight steps from the bright day to the eclipse, because Justin
--- wants that change to look smooth, then one for each place. Each comes in two halves.
-for _, sky in { "day1", "day2", "day3", "day4", "day5", "day6", "day7", "day8", "fall", "punch", "wide", "show" } do
+-- wants that change to look smooth, the night around the camera, and the clouds of the last picture.
+for step = 1, 8 do
 	for half = 1, 2 do
-		assert(KingpinPictures[`sky-{sky}-{half}`], `the film has no picture of the sky {sky}`)
+		assert(KingpinPictures[`sky-day{step}-{half}`], `the film has no picture of the day's sky {step}`)
 	end
 end
+for name, pieces in { ["night-ahead"] = 2, ["night-aside"] = 2, ["night-top"] = 4, show = 2 } do
+	for piece = 1, pieces do
+		assert(KingpinPictures[`sky-{name}-{piece}`], `the film has no picture of the sky {name}`)
+	end
+end
+assert(KingpinPictures["sun-1"] and KingpinPictures["sun-2"], "the falling crate has no black sun behind it")
 -- The black disc slides over the sun in 32 small pictures. Roblox draws an uploaded picture at 1024 pixels at most, so four of
 -- them fit on a sheet.
 for sheet = 1, 32 / 4 do

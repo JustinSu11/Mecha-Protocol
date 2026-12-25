@@ -52,19 +52,6 @@ local LOOKS: { [string]: Look } = {
 			{ at = Vector3.new(-6, -26, -26), color = "FF7C6F", brightness = 0.75, range = 60, follows = "fire" },
 		},
 	},
-	punch = {
-		ambient = "463C46",
-		sun = 1.35,
-		tint = "4E00FF",
-		from = Vector3.new(0.16, 0.3, 0.94),
-		specular = 1,
-		exposure = 1,
-		yard = 0,
-		lamps = {
-			{ at = Vector3.new(34, 30, -34), color = "FFCF95", brightness = 0.6, range = 60 },
-			{ at = Vector3.new(-6, -26, -26), color = "FF7C6F", brightness = 0.75, range = 60, follows = "fire" },
-		},
-	},
 	wide = {
 		ambient = "2B1F1D",
 		sun = 0.833,
@@ -251,6 +238,9 @@ local LOOKS: { [string]: Look } = {
 		},
 	},
 }
+
+-- The yard while the crate still burns its way down.
+LOOKS.punch = LOOKS.wide
 
 KingpinLooks.LOOKS = LOOKS
 -- The glow around bright things. The film's pictures have theirs in them.

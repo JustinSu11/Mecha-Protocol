@@ -1,0 +1,138 @@
+--!strict
+-- Justin asked on 2026-12-25 for a film without a single visible cut. So where one part of it ends and the next one starts,
+-- the camera, the crate and the light have to go on as they were.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local CFrame, Vector3, Color3 = roblox.CFrame, roblox.Vector3, roblox.Color3
+local stubs: { [string]: any } = {}
+local function open(path: string): any
+	local folder = {
+		WaitForChild = function(_, name: string): string
+			return name
+		end,
+	}
+	return luau.load(fs.readFile(path), {
+		environment = setmetatable({
+			CFrame = CFrame,
+			Vector3 = Vector3,
+			Color3 = Color3,
+			script = { Parent = folder },
+			require = function(name: string): any
+				return stubs[name]
+			end,
+		}, { __index = getfenv() }),
+	})()
+end
+local FilmTracks = open("src/shared/FilmTracks.luau")
+local KingpinShots = open("src/client/KingpinShots.luau")
+stubs.FilmKit = {
+	clamp = function(x: number): number
+		return math.clamp(x, 0, 1)
+	end,
+	mix = function(a: number, b: number, x: number): number
+		return a + (b - a) * x
+	end,
+	ease = function(x: number): number
+		x = math.clamp(x, 0, 1)
+		return x * x * (3 - 2 * x)
+	end,
+}
+local KingpinLooks = open("src/client/KingpinLooks.luau")
+local KingpinLamps = open("src/client/KingpinLamps.luau")
+
+local DATA = "src/shared/KingpinFilm/"
+local heads = serde.decode("json", fs.readFile(DATA .. "Heads.txt"))
+local packed = fs.readFile(DATA .. "Tracks1.txt") .. fs.readFile(DATA .. "Tracks2.txt")
+local letters: { [number]: number } = {}
+for i, letter in { string.byte("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", 1, -1) } do
+	letters[letter] = i - 1
+end
+local bytes = buffer.create(#packed // 4 * 3)
+for i = 0, #packed // 4 - 1 do
+	local a, b, c, d = string.byte(packed, i * 4 + 1, i * 4 + 4)
+	local all = letters[a] * 262144 + letters[b] * 4096 + (letters[c] or 0) * 64 + (letters[d] or 0)
+	buffer.writeu8(bytes, i * 3, all // 65536)
+	buffer.writeu8(bytes, i * 3 + 1, all // 256 % 256)
+	buffer.writeu8(bytes, i * 3 + 2, all % 256)
+end
+local _, padding = string.gsub(packed, "=", "")
+local whole = string.sub(buffer.tostring(bytes), 1, #packed // 4 * 3 - padding)
+local shots = FilmTracks.openAll(buffer.fromstring(serde.decompress("zstd", whole)), heads)
+
+type View = { place: any, tan: number }
+local function view(shot: any, x: number): View
+	local cam = shot.track.cam
+	local place = FilmTracks.pose(FilmTracks.vec(cam, x, 0), FilmTracks.turn(cam, x, 3))
+	return { place = place, tan = math.tan(math.rad(FilmTracks.at(cam, x, 7)) / 2) }
+end
+local function between(a: any, b: any): number
+	return math.deg(math.acos(math.clamp(a.LookVector:Dot(b.LookVector), -1, 1)))
+end
+-- Where the crate stands in the picture, in heights of the screen, and how large it is there.
+local function crate(shot: any, x: number, seen: View): (number, number, number)
+	local track = shot.track.crate
+	local at = seen.place:PointToObjectSpace(FilmTracks.vec(track, x, 0))
+	return at.X / -at.Z / (2 * seen.tan), at.Y / -at.Z / (2 * seen.tan), FilmTracks.at(track, x, 7) / (-at.Z * seen.tan)
+end
+
+for i, one in KingpinShots.SHOTS do
+	local shot = shots[one.name]
+	local last = shot.track.cam.moments - 1
+	-- Inside a part the camera turns by at most 5 degrees from one sixtieth of a second to the next, which is a fast swing.
+	for x = 1, last do
+		local turned = between(view(shot, x - 1).place, view(shot, x).place)
+		assert(turned < 5, `{one.name} turns by {turned} degrees at once, {x / shot.rate} s after it starts`)
+	end
+	local after = KingpinShots.SHOTS[i + 1]
+	if not after then
+		assert(math.abs(one.at + one.long - KingpinShots.LASTS) < 1e-6, "the film ends too early or too late")
+		continue
+	end
+	assert(math.abs(one.at + one.long - after.at) < 1e-6, `there is a hole between {one.name} and {after.name}`)
+	local other = shots[after.name]
+	local from, to = view(shot, last), view(other, 0)
+	if one.place == after.place then
+		local moved = (from.place.Position - to.place.Position).Magnitude
+		assert(moved < 1, `the camera jumps {moved} studs between {one.name} and {after.name}`)
+		assert(between(from.place, to.place) < 1, `the camera jumps to another way between {one.name} and {after.name}`)
+		assert(math.abs(from.tan - to.tan) < 0.01, `the picture jumps nearer between {one.name} and {after.name}`)
+	end
+	if shot.track.crate and other.track.crate then
+		local x, y, size = crate(shot, last, from)
+		local newX, newY, newSize = crate(other, 0, to)
+		local moved = math.max(math.abs(newX - x), math.abs(newY - y))
+		assert(moved < 0.02, `the crate jumps {moved} of the screen between {one.name} and {after.name}`)
+		assert(math.abs(math.log(newSize / size)) < 0.05, `the crate jumps to another size after {one.name}`)
+	end
+end
+
+-- The light. The black hole hides the way to the gun and back, and the day has a light of its own.
+local function light(seconds: number): { number }
+	local one, other, share = KingpinShots.light(seconds)
+	local from, to = KingpinLooks.LOOKS[one.name], KingpinLooks.LOOKS[other.name]
+	local function mixed(name: string): number
+		return from[name] + (to[name] - from[name]) * share
+	end
+	local all = { mixed("sun"), mixed("specular"), mixed("exposure"), mixed("yard") }
+	for i, look in { from, to } do
+		local part = if i == 1 then 1 - share else share
+		for _, lamp in look.lamps do
+			local follows = lamp.follows
+			local strength = if follows == "fire" then 1 else KingpinLamps.strength(follows, seconds)
+			all[5] = (all[5] or 0) + lamp.brightness * strength * part
+		end
+	end
+	return all
+end
+for _, join in { 5.2, 6.45, 7.9, 9.65, 12.75, 14.05, 19.85, 21.15 } do
+	local before, after = light(join - 1e-4), light(join + 1e-4)
+	for i, value in before do
+		assert(
+			math.abs(value - after[i]) < 0.05 * math.max(1, value),
+			`the light jumps at {join} s from {value} to {after[i]}`
+		)
+	end
+end
+print("ok: nobody can see where one part of the crate's film ends")

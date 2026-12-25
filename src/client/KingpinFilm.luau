@@ -29,7 +29,7 @@ export type Film = {
 }
 
 -- The name card comes in this long after the last shot starts.
-local CARD_AFTER = 0.45
+local CARD_AFTER = 0.72
 
 function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local camera = workspace.CurrentCamera
@@ -104,7 +104,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		-- The light and the sky.
 		if lastShot ~= shot then
 			lastShot = shot
-			light.enter(shot, place)
+			light.enter(shot)
 			clearing()
 			FilmKit.show(stage, crate.group, track.crate ~= nil)
 			FilmKit.show(stage, gun.group, track.gunp ~= nil)
@@ -114,9 +114,9 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if id == "day" then
 			light.day(FilmSky.dark(t))
 		else
-			light.shot(shot, track.P, x, t)
+			light.shot(track.P, x, seconds, place)
 		end
-		sky.behind(shot, t)
+		sky.behind(shot, t, if id == "fall" then FilmTracks.vec(track.sun, x, 0) else nil)
 
 		-- The things. The lamps stand around the crate or the gun.
 		local around = base
@@ -125,7 +125,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		end
 		ground.draw(shot, seconds, base)
 		if id == "rise" then
-			ground.drawRising(x, base)
+			ground.drawRising(seconds, base)
 		end
 		if track.gunp then
 			gun.draw(shot, tracks, t, x, base)
@@ -136,12 +136,12 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if id == "show" then
 			gun.drawLetters(t)
 		end
-		light.lamps(shot, around, base, t, seconds)
+		light.lamps(around, base, seconds)
 		light.finish()
 		workspace:BulkMoveTo(moveParts, moveTo, Enum.BulkMoveMode.FireCFrameChanged)
 
 		-- The pictures. The video's own light says how dark the corners are and how it flashes.
-		layers.draw(shot, seconds, camera)
+		layers.draw(shot, seconds, camera, tracks)
 		local levels = track.P
 		local flash = Color3.new(FilmTracks.at(levels, x, 1), FilmTracks.at(levels, x, 2), FilmTracks.at(levels, x, 3))
 		layers.cover(

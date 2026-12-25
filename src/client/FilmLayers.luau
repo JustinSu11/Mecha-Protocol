@@ -1,6 +1,8 @@
 --!strict
 -- The layers of pictures of a crate film, taken out of the approved film with the same camera: in front of the 3D on
 -- the screen, or behind it on a wall. Also what lies over everything: dark corners, a flash and bars at the sides.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -11,7 +13,8 @@ type Sheets = { plate: FilmKit.Plate, labels: { ImageLabel } }
 
 export type Layers = {
 	load: (number: number) -> (),
-	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera) -> (),
+	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall.
+	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera, tracks: FilmTracks.Shot) -> (),
 	-- How dark the corners are, and the color and strength of the flash.
 	cover: (corners: number, color: Color3, flash: number) -> (),
 	-- How wide each bar at the side is, for a screen in the units that offsets use.
@@ -22,8 +25,39 @@ local CENTER = UDim2.fromScale(0.5, 0.5)
 -- How far behind the camera's target the wall stands, in studs.
 local WALL_FAR = 400
 
--- Shows the picture of this moment on its sheet. `live` says the shot uses these sheets.
-local function flip(sheets: Sheets, seconds: number, live: boolean, size: UDim2)
+-- The pictures show this much more than the screen, so there is something at the edges when they move along.
+local ROOM = 1.12
+
+-- How a picture has to lie now: its middle, in heights of the screen from the screen's middle, its size and its turn.
+export type Lie = { x: number, y: number, size: number, turn: number }
+
+-- There are 12 to 30 pictures a second, and the camera moves in between. So each one moves along with what it shows, or smoke
+-- and fire would tremble against the crate. `made` and `x` are moments of the track: when the picture was made, and now. Its
+-- columns add up how far things have moved over the screen, how much they have grown and how far the camera has rolled.
+function FilmLayers.follow(track: FilmTracks.Track, made: number, x: number): Lie
+	local function since(column: number): number
+		return FilmTracks.at(track, x, column) - FilmTracks.at(track, made, column)
+	end
+	-- Never so small or so far off that the screen shows an edge of the picture.
+	local size = math.max(math.exp(since(2)), 1 / ROOM)
+	local spare = (ROOM * size - 1) / 2
+	return {
+		x = math.clamp(since(0), -spare * FilmKit.SHAPE, spare * FilmKit.SHAPE),
+		y = math.clamp(since(1), -spare, spare),
+		size = size,
+		turn = since(3),
+	}
+end
+
+-- Shows the picture of this moment on its sheet. `live` says the shot uses these sheets, and `lie` how a picture that was made
+-- at this second has to lie now. `place` turns heights of the screen into a size or a place.
+local function flip(
+	sheets: Sheets,
+	seconds: number,
+	live: boolean,
+	lie: (made: number) -> Lie,
+	place: (x: number, y: number) -> UDim2
+)
 	local plate = sheets.plate
 	local cell = -1
 	if live and seconds >= plate.t[1] - plate.step then
@@ -40,13 +74,16 @@ local function flip(sheets: Sheets, seconds: number, live: boolean, size: UDim2)
 			cell = low - 1
 		end
 	end
+	local now: Lie = if cell >= 0 then lie(plate.t[cell + 1] + plate.step / 2) else { x = 0, y = 0, size = 1, turn = 0 }
+	local size = place(FilmKit.SHAPE * ROOM * now.size, ROOM * now.size)
 	local per = plate.cols * plate.rows
 	for i, label in sheets.labels do
 		local mine = cell >= 0 and cell // per + 1 == i
 		-- A sheet that waits is one dot in the corner, so it stays loaded.
 		label.Size = if mine then size else UDim2.fromOffset(1, 1)
 		label.AnchorPoint = if mine then Vector2.new(0.5, 0.5) else Vector2.zero
-		label.Position = if mine then CENTER else UDim2.fromScale(0, 0)
+		label.Position = if mine then CENTER + place(now.x, now.y) else UDim2.fromScale(0, 0)
+		label.Rotation = if mine then math.deg(now.turn) else 0
 		if mine then
 			local own = cell % per
 			label.ImageRectOffset = Vector2.new(own % plate.cols * plate.px + 2, own // plate.cols * plate.py + 2)
@@ -168,7 +205,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	return {
 		load = load,
 		side = sideOf,
-		draw = function(shot, seconds, camera)
+		draw = function(shot, seconds, camera, tracks)
 			wall.Parent = if shot.back then stage.folder else nil
 			local screen = TvScale.at(camera.ViewportSize)
 			local high = screen.Y
@@ -176,12 +213,24 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			for _, bar in bars do
 				bar.Size = UDim2.new(0, width, 1, 0)
 			end
-			local size = UDim2.fromOffset(high * FilmKit.SHAPE, high)
+			local x = (seconds - tracks.a) * tracks.rate
+			local function lie(made: number): Lie
+				return FilmLayers.follow(tracks.track.eye, (made - tracks.a) * tracks.rate, x)
+			end
+			local function lieFar(made: number): Lie
+				return FilmLayers.follow(tracks.track.far, (made - tracks.a) * tracks.rate, x)
+			end
+			local function onScreen(wide: number, tall: number): UDim2
+				return UDim2.fromOffset(wide * high, tall * high)
+			end
+			local function onWall(wide: number, tall: number): UDim2
+				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
+			end
 			for name, sheets in front do
-				flip(sheets, seconds, shot.front ~= nil and table.find(shot.front, name) ~= nil, size)
+				flip(sheets, seconds, shot.front ~= nil and table.find(shot.front, name) ~= nil, lie, onScreen)
 			end
 			for name, sheets in back do
-				flip(sheets, seconds, shot.back ~= nil and table.find(shot.back, name) ~= nil, UDim2.fromScale(1, 1))
+				flip(sheets, seconds, shot.back ~= nil and table.find(shot.back, name) ~= nil, lieFar, onWall)
 			end
 			if shot.back then
 				local tall = 2 * WALL_FAR * math.tan(math.rad(camera.FieldOfView) / 2)

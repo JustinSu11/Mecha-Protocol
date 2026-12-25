@@ -23,7 +23,7 @@ export type Ground = {
 	group: Folder,
 	rising: Folder,
 	draw: (shot: KingpinShots.Shot, seconds: number, base: CFrame) -> (),
-	drawRising: (x: number, base: CFrame) -> (),
+	drawRising: (seconds: number, base: CFrame) -> (),
 }
 
 type Stone = { part: MeshPart, middle: Vector3, size: Vector3, was: number? }
@@ -147,8 +147,9 @@ function KingpinGround.new(
 		group = group,
 		rising = rising,
 		draw = draw,
-		drawRising = function(x, base)
-			local track = shots.s_rise.track
+		drawRising = function(seconds, base)
+			local own = shots.s_rise
+			local track, x = own.track, (seconds - own.a) * own.rate
 			scatter(risers, track.risep, track.riseq, track.rises, x, base, 0.02)
 		end,
 	}
