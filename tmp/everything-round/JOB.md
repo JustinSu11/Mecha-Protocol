@@ -234,13 +234,14 @@ bots as the game sets them. Change nothing else, give yourself nothing, and play
 
 ## I. The fixes of H (12 minutes, one client, normal Play)
 
-Build the code again first (step 5), it needs 80401887 or newer in it, and use the new `place.luau`: the old one switched the easy bots off for everybody unless `EasyBots` was
+Build the code again first (step 5), it needs fa7242f8 or newer in it, and use the new `place.luau`: the old one switched the easy bots off for everybody unless `EasyBots` was
 set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as in H.
 
 43. **PC, from the start to the first real match.** The target in the yard is really red (body red, dark and bone parts). PUT IT ON MY MECH, SAVE, EXIT: the camera shows the pilot
     with the mech behind them, not a wall. Also after a second look into the builder without a change (EXIT). While you hold Left Alt in the first fight, SKIP stays where it is.
     On foot, "PRESS FIGHT FOR A REAL MATCH" is the heading and nothing says NO MATCH STARTING YET above it. A picture of each.
 44. **Crate.** The names of the parts in the free Rustbox can be read. In a run where you skip the first fight, the results of the first match name the Rustbox.
+    Press FIGHT in that run about 10 seconds after the spawn: the match has 15 bots (it had about 7 to 10), and the STEPS line of that break shows no step over 150 ms.
 45. **Phone, upright** (smallest iPhone, device before Play): in the first fight SKIP stands above the weapons and covers none, on foot HIDE stands beside SHOP and covers none of
     it. Both can be tapped. Then the camera after EXIT once on this device.
 
