@@ -433,6 +433,10 @@ assert(not HudText.saveNotice(1, 0), "A normal load needs no words")
 local slow = HudText.saveNotice(4, 0)
 assert(slow and slow.text == "Your mech and parts are still loading.")
 assert(not HudText.saveNotice(nil, 0))
+-- Roblox stops a mech until the ground around it has loaded. A blink of that needs no words, half a second does.
+assert(not HudText.loadNotice(nil) and not HudText.loadNotice(0.3), "Every short stop gets a line")
+local still = HudText.loadNotice(0.6)
+assert(still and string.find(still.text, "loading", 1, true), "Nobody says why the mech stands still")
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
 -- The results card. Every number here comes from frames 04 and 05 or the design doc, not from the code.

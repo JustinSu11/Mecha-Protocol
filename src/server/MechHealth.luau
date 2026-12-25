@@ -526,8 +526,8 @@ local function damagePart(
 	if result.exploded then
 		-- What this blast broke, here and on other mechs, comes off before anything else happens.
 		MechHealth.settle(pending)
+		WreckNotice.send(owner, mech, attacker)
 		if attacker then
-			WreckNotice.send(owner, mech, attacker)
 			-- Everybody's practice target pays nothing, and that goes for health too.
 			if mech:GetAttribute("Target") ~= true then
 				healForKill(attacker)

@@ -21,6 +21,8 @@ local AIRLOCK_TAKEN = "Airlock taken, use another"
 local MOUSE_HINT = "Hold Left Alt to use the mouse"
 -- A save that loads or stores this badly is worth a word: seconds of loading, and failed saves in a row. Claude's choice.
 local SLOW_LOAD, FAILED_SAVES = 3, 2
+-- After this many seconds of standing still, the player hears why.
+local SLOW_WORLD = 0.5
 
 -- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
 export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
@@ -188,6 +190,14 @@ function HudText.saveNotice(loadingFor: number?, saveFails: number): Line?
 	end
 	return if saveFails >= FAILED_SAVES
 		then { text = "The game is having trouble saving. It keeps trying.", tone = "Warn" }
+		else nil
+end
+
+-- The line for someone whose device waits for the world around them, and stands still that long. `pausedFor` is how many
+-- seconds, or nothing while it doesn't wait.
+function HudText.loadNotice(pausedFor: number?): Line?
+	return if pausedFor and pausedFor >= SLOW_WORLD
+		then { text = "The ground around you is still loading.", tone = "Plain" }
 		else nil
 end
 

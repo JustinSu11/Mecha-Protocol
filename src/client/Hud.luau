@@ -1,6 +1,7 @@
 --!strict
 -- The match HUD: a steel plate at the top with the timer, what the squads are doing and how the player's mech is
 -- holding up. It only shows what the server publishes.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -574,6 +575,10 @@ end
 
 function Hud.start()
 	local player = Players.LocalPlayer
+	-- Roblox blurs the whole screen and puts a box on it while the world around the player loads, also over a wreck, the
+	-- results and a fight they only watch. Here a line says it, and only to someone who can't move because of it.
+	GuiService:SetGameplayPausedNotificationEnabled(false)
+	local pausedAt: number? = nil
 	local started = os.clock()
 	-- The server only publishes this when the map can run matches.
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
@@ -890,6 +895,10 @@ function Hud.start()
 		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
 		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil
 		local notice = HudText.saveNotice(loadingFor, number(player, "SaveFails"))
+		pausedAt = if player.GameplayPaused then pausedAt or os.clock() else nil
+		if not notice and pausedAt and not isDown and not isWatching and not hasCard then
+			notice = HudText.loadNotice(os.clock() - pausedAt)
+		end
 		if notice and not isOpening and not isInBuilder then
 			table.insert(lines, notice)
 		end
@@ -954,7 +963,7 @@ function Hud.start()
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end
 		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
-		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
+		updateAfterDeath(shown.phase, shown.earned, isCovered or WreckPlate.isUp(), screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 		-- Last, when the results and the card of a destroyed mech have decided whether they are up.
 		-- A first fight's step doesn't count here: its last one is to press FIGHT, and the button knows which.

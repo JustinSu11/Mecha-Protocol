@@ -93,6 +93,8 @@ local function loseMech()
 	end
 	isInWorld = true
 end
+-- How many places were made to keep the world loading around a wreck.
+local spots = 0
 local modules: { [string]: any } = {
 	DockPlan = require("../src/shared/DockPlan"),
 	-- The group that mechs don't collide with, as MechAssembly sets it up.
@@ -102,6 +104,22 @@ local modules: { [string]: any } = {
 			return quiet({ PrimaryPart = root, Parent = "Mechs" })
 		end,
 	},
+	WreckSpot = luau.load(fs.readFile("src/server/WreckSpot.luau"), {
+		environment = {
+			game = {
+				GetService = function()
+					return { AddItem = function() end }
+				end,
+			},
+			Instance = {
+				new = function()
+					spots += 1
+					return {}
+				end,
+			},
+			workspace = world,
+		},
+	})(),
 	PlayerData = quiet({
 		get = function()
 			return { builds = { {} }, selected = 1, extras = {} }
@@ -134,8 +152,6 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 			GetService = function(_, name: string): any
 				if name == "ReplicatedStorage" then
 					return { Shared = reach }
-				elseif name == "Debris" then
-					return { AddItem = function() end }
 				elseif name == "Players" then
 					return {
 						PlayerAdded = {
@@ -230,6 +246,10 @@ assert(wreck and wreck.Position == WRECK, "The world doesn't load around the wre
 assert(wreck.Parent == world, "Roblox can't load around a place that isn't in the world")
 assert(wreck.Anchored and not wreck.CanCollide and not wreck.CanQuery, "The place of the wreck is in the way")
 assert(loads[1] == rig.Position, "The hangar doesn't load before they wake up there")
+-- An exploding mech tells it twice, once for the mech and once for its block.
+local once = spots
+loseMech()
+assert(spots == once, "One wreck moves the player's world twice")
 
 -- Someone who quits takes their mech along. That is no death.
 humanoid.Health = 100
