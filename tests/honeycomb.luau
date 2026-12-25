@@ -285,7 +285,7 @@ for item in world do
 		table.insert(whereAt, { at = middle, side = item.Width0 / 2 * 0.84 * math.cos(math.rad(30)) })
 	end
 end
-local gaps, most = 0, 0
+local gaps, widest = 0, 0
 for _, one in whereAt do
 	local nearest, gap = math.huge, 0
 	for _, other in whereAt do
@@ -295,9 +295,12 @@ for _, one in whereAt do
 		end
 	end
 	gaps += gap / nearest / #whereAt
-	most = math.max(most, gap / nearest)
+	widest = math.max(widest, gap / nearest)
 end
-assert(#whereAt > 100 and math.abs(gaps) < 0.05 and most < 0.1, `The tiles are {gaps * 100}% apart, some {most * 100}%`)
+assert(
+	#whereAt > 100 and math.abs(gaps) < 0.05 and widest < 0.1,
+	`The tiles are {gaps * 100}% apart, some {widest * 100}%`
+)
 pass(0.1)
 assert(bubble.Anchored and count("WeldConstraint") == 0, "The bubble holds its mech")
 assert(played.ShieldBreak == 1 and count("ParticleEmitter") == 1, "It bursts without a flash or sparks")
