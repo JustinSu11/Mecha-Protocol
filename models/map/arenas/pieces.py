@@ -182,7 +182,7 @@ def main(name):
             fixed.append(place)
             if thing["piece"] == name:
                 fixed.append({**place, "piece": place["piece"] + "Camp"})
-    known = {m["name"] for m in listed} | set(names.values()) | {name for name, _ in tracks.marks()}
+    known = {m["name"] for m in listed} | set(names.values()) | {name for name, _ in tracks.marks()} | {wrecks.lift_frame().name}
     known |= {rock.name for rock in wrecks.boulders() + wrecks.scatter()}
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"

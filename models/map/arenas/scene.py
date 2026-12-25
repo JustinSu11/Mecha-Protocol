@@ -2,7 +2,7 @@
 Views: air, hero, lifts, loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
-import sys, os, math, json, fcntl, time, importlib, importlib.util, warnings
+import sys, os, re, math, json, fcntl, time, importlib, importlib.util, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
@@ -561,10 +561,10 @@ def grounded(paint, material, color):
     code = {
         "stain": own,
         "fade": mixed(own, usual(MAP)["ground"], 0.5),
-        "print": mixed(own, hole, 0.6),
-        "worn": mixed(own, hole, 0.25),
-        "deep": hole,
-        "clod": mixed(own, "#ffffff", 0.12),
+        "print": mixed(own, hole, 0.3),
+        "worn": mixed(own, hole, 0.15),
+        "deep": mixed(own, hole, 0.5),
+        "clod": mixed(own, "#ffffff", 0.04),
     }[paint]
     name = f"{paint}{code}"
     return bpy.data.materials.get(name) or flat_mat(code, 0.95, name=name, grain=0.07)
@@ -590,20 +590,20 @@ def own_material(wreck):
 
 
 def beam(at, code):
-    """The light over a place, as beam() in wrecks.luau makes it: a pale one around a bright one, gone toward the sky."""
-    for wide, clear in ((40, 0.75), (16, 0.55)):
+    """The light over a place, as beam() in wrecks.luau makes it: a dark edge around a bright middle, gone toward the sky."""
+    for wide, dark, clear in ((96, 0.45, 0.6), (46, 0, 0.25)):
         name = f"beam{code}{wide}"
         material = bpy.data.materials.get(name)
         if not material:
             k = Nodes(name)
             high = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeTexCoord").outputs["Generated"]}).outputs[2]
             side = k.math("ABSOLUTE", k.n("ShaderNodeLayerWeight", {"Blend": 0.5}).outputs["Facing"])
-            seen = k.mul(1 - clear, k.inv(k.ramp(high, 0.4, 1.0)), k.inv(side))
-            light = k.n("ShaderNodeEmission", {0: lin(code), 1: 1.4}).outputs[0]
+            seen = k.mul(1 - clear, k.inv(k.ramp(high, 0.5, 1.0)), k.inv(side))
+            light = k.n("ShaderNodeEmission", {0: lin(mixed(code, "#000000", dark)), 1: 1.0 if dark else 1.4}).outputs[0]
             both = k.n("ShaderNodeMixShader", {0: seen, 1: k.n("ShaderNodeBsdfTransparent").outputs[0], 2: light}).outputs[0]
             k.n("ShaderNodeOutputMaterial", {"Surface": both})
             material = k.m
-        turns, r, high = np.linspace(0, 2 * math.pi, 13)[:-1], wide / 2 / W.GROW, 1500 / W.GROW
+        turns, r, high = np.linspace(0, 2 * math.pi, 13)[:-1], wide / 2 / W.GROW, 4000 / W.GROW
         ring = [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + up) for up in (0, high) for a in turns]
         add_mesh("beam", ring, [(i, (i + 1) % 12, 12 + (i + 1) % 12, 12 + i) for i in range(12)], material, smooth=True)
 
@@ -662,6 +662,8 @@ def landmark_frame():
 
 PIECES = {}
 INFO = {}
+# What tracks.py makes.
+MARKS = ("Footprints", "Treads", "TreadsEnd", "Bank1", "Bank2", "Spill", "Scorch")
 
 
 def things():
@@ -685,6 +687,8 @@ def things():
             return take(W.MODULES[name])
         if name in W.FIXED:
             return take(W.FIXED[name])
+        if name == "LiftFrame":
+            return take(W.lift_frame)
         if name.startswith(("Boulder", "Rubble")):
             if boulder is None:
                 k = Nodes("rockthing")
@@ -715,7 +719,7 @@ def things():
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
-        if name in plants.PLANTS or name in ("Footprints", "Treads", "TreadsEnd"):
+        if name in plants.PLANTS or name in MARKS:
             colors = dict(zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2])))
             for group, things in plants.plants() if name in plants.PLANTS else tracks.marks():
                 PIECES[group] = []
@@ -851,17 +855,37 @@ def glass_material():
     return m
 
 
+def sector_material(own, sector):
+    """The paints of a sector of the stands: its lights and its crowd have a color of their own, as in wrecks.luau."""
+    text = (folders.HERE.parent / "wrecks.luau").read_text()
+    worn = re.findall("#[0-9A-F]{6}", re.search("local SECTIONS = {(.*?)}", text, re.S)[1])
+
+    def paint(name):
+        if name in ("crowd", "fans"):  # the blocks of the guests wear the color of the sector across the arena
+            return wreckmat.paint_material(name, lambda t, sh: hazed(t, sh), worn[(sector + (4 if name == "fans" else 0)) % 8])
+        if name == "tier":
+            code = W.SECTORS[sector]
+            return bpy.data.materials.get("tier" + code) or flat_mat(code, glow=3.0, name="tier" + code)
+        return own(name)
+
+    return paint
+
+
 def stadium():
     s = module("stadium", folders.HERE.parent / "stadium.py")
     if s:
         try:
             kinds = {}
-            places = list(s.ring())
-            for kind, M in places:
-                if kind not in kinds:
-                    w = s.KINDS[kind]()
+            places = []
+            for i, (kind, M) in enumerate(s.ring()):  # each segment has the colors of its sector, and its number
+                sector = i // (s.SEGMENTS // s.SECTORS)
+                places += [((kind, sector), M), (("number", sector), M)]
+            for key, M in places:
+                kind, sector = key
+                if key not in kinds:
+                    w = s.number(sector + 1) if kind == "number" else s.KINDS[kind]()
                     before = set(bpy.data.objects)
-                    wreckmat.place(w, Matrix(), lambda t, sh: hazed(t, sh), own_material(w))
+                    wreckmat.place(w, Matrix(), lambda t, sh: hazed(t, sh), sector_material(own_material(w), sector))
                     bpy.context.view_layer.update()
                     obs = [o for o in bpy.data.objects if o not in before]
                     glass = None
@@ -871,10 +895,10 @@ def stadium():
                                 glass = bpy.data.materials.get("glass_screen") or glass_material()
                             o.data.materials.clear()
                             o.data.materials.append(glass)
-                    kinds[kind] = [(o.data, o.matrix_world.copy()) for o in obs]
+                    kinds[key] = [(o.data, o.matrix_world.copy()) for o in obs]
                     for o in obs:
                         bpy.data.objects.remove(o)
-                put(kinds[kind], M)
+                put(kinds[key], M)
             INFO["stadium"] = len(places)
             return
         except Exception:

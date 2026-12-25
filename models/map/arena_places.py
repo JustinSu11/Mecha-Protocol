@@ -1004,7 +1004,7 @@ def look(land, fixed, goals=None):
             good += 1.4 * min(high / 0.2, 1) * np.clip(1 - (aside - 8) / 16, 0, 1)
             near |= (high >= SEEN) & (aside <= 13)
         lights = np.zeros(len(WAYS))
-        for way, seen in (view.light(*site) for site in land.sites):
+        for way, seen in (view.light(x_, y_, z) for x_, y_, z, *_ in land.sites):
             aside = np.degrees(np.abs((WAYS - way + math.pi) % (2 * math.pi) - math.pi))
             lights = np.maximum(lights, seen * np.clip(1 - (aside - ASIDE + 8) / 12, 0, 1))
         good += 1.6 * lights

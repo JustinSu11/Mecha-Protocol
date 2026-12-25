@@ -163,7 +163,7 @@ def fill(name, land, kinds):
     places, dry = Places(ground), ~disks(things, 14)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads]
-    stones = arena_places.put_stones(ground, near, dry & ~lake)
+    stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)
     for index, (x, y, z, turned, size, kind) in enumerate(stones):
         places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
         if index % 4 == 0:  # with a boulder that every mech steps over
