@@ -148,3 +148,59 @@ ARENATEST scene pad20: the mech is 92 studs tall
 ARENATEST scene pad20: the pilot is 5.2 studs tall
 ARENATEST scene pad3: the mech is 92 studs tall
 ARENATEST scene pad3: the pilot is 5.2 studs tall
+ARENATEST scene back: the mech is 92 studs tall
+ARENATEST scene back: the pilot is 5.2 studs tall
+ARENATEST scene edge: the mech is 92 studs tall
+ARENATEST scene edge: the pilot is 5.2 studs tall
+ARENATEST scene heap: the mech is 92 studs tall
+ARENATEST scene heap: the pilot is 5.2 studs tall
+ARENATEST scene antennas_up: the mech is 92 studs tall
+ARENATEST scene antennas_up: the pilot is 5.2 studs tall
+ARENATEST scene robot_wreck: the mech is 92 studs tall
+ARENATEST scene robot_wreck: the pilot is 5.2 studs tall
+ARENATEST scene air: the mech is 92 studs tall
+ARENATEST scene air: the pilot is 5.2 studs tall
+ARENATEST scene refinery_in: the mech is 92 studs tall
+ARENATEST scene refinery_in: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST scene tank_farm: the mech is 92 studs tall
+ARENATEST scene tank_farm: the pilot is 5.2 studs tall
+ARENATEST scene harbor_in: the mech is 92 studs tall
+ARENATEST scene harbor_in: the pilot is 5.2 studs tall
+ARENATEST scene building_site_up: the mech is 92 studs tall
+ARENATEST scene building_site_up: the pilot is 5.2 studs tall
+ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+ARENATEST scene container_yard_in: the mech is 92 studs tall
+ARENATEST scene container_yard_in: the pilot is 5.2 studs tall
+ARENATEST scene town_in: the mech is 92 studs tall
+ARENATEST scene town_in: the pilot is 5.2 studs tall
+ARENATEST scene quarry_in: the mech is 92 studs tall
+ARENATEST scene quarry_in: the pilot is 5.2 studs tall
+ARENATEST scene train_wreck_in: the mech is 92 studs tall
+ARENATEST scene train_wreck_in: the pilot is 5.2 studs tall
+ARENATEST scene power_plant_in: the mech is 92 studs tall
+ARENATEST scene power_plant_in: the pilot is 5.2 studs tall
+ARENATEST scene container_yard_in: the mech is 92 studs tall
+ARENATEST scene container_yard_in: the pilot is 5.2 studs tall
+ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light C
+ARENATEST scene near: the mech is 92 studs tall
+ARENATEST scene near: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST scene pad20: the mech is 92 studs tall
+ARENATEST scene pad20: the pilot is 5.2 studs tall
+ARENATEST scene edge: the mech is 92 studs tall
+ARENATEST scene edge: the pilot is 5.2 studs tall
+ARENATEST scene back: the mech is 92 studs tall
+ARENATEST scene back: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light C
+ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+ARENATEST starts
+ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 68 ms, 13 MB of scripts
+ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.0 s, the slowest step 29 ms, 18 MB of scripts
