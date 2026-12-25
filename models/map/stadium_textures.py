@@ -30,7 +30,7 @@ CLOTHES = [
     (150, 60, 50),
 ]
 # What the seats, the steps and everybody without the color of a section come close to, and how much of their own look is left.
-AWAY, OWN = np.array((74, 77, 86)), 0.34
+AWAY, OWN = np.array((104, 108, 118)), 0.42
 SKIN = [(246, 208, 176), (224, 172, 128), (172, 116, 80), (112, 76, 56)]
 rnd = random.Random(41)
 img = Image.new("RGB", (S * K, S * K), (84, 88, 112))

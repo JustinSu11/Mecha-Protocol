@@ -40,10 +40,10 @@ local POOL = 800
 local KINDS = {
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
 	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(105, 92, 77) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(87, 75, 62) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(89, 73, 57) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(112, 66, 48) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
 	-- The place of a second ground, which this arena doesn't have.
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
@@ -61,9 +61,9 @@ local ROADS = { [3] = true, [4] = true }
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
-	Rock = 190,
-	Slate = 150,
-	Basalt = 168,
+	Rock = 160,
+	Slate = 136,
+	Basalt = 144,
 	Sand = 120,
 	Ground = 100,
 	Mud = 110,
@@ -96,7 +96,16 @@ local SHOWS = {
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 -- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs.
-local LAYERS = { { 110, ROCK }, { 36, DARK }, { 84, ROCK }, { 32, LIGHT }, { 60, ROCK }, { 20, DARK } }
+local LAYERS = {
+	{ 140, ROCK },
+	{ 34, DARK },
+	{ 230, ROCK },
+	{ 22, DARK },
+	{ 200, ROCK },
+	-- High up, so only the tall rocks wear it.
+	{ 34, LIGHT },
+	{ 24, ROCK },
+}
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
 -- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
 local SKIN = 8

@@ -33,7 +33,10 @@ local DUST = Color3.fromRGB(150, 100, 62)
 -- The bottom of a footprint, where the light doesn't get.
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- What most people in a section of the stands wear. The tint of a segment says which section it's in (stadium.py).
-local SECTIONS = { "#8A4038", "#46618E", "#9A7E42", "#8F9096", "#3F7A58", "#9A6236", "#3E7C80", "#6E5284" }
+local SECTIONS = { "#B0564A", "#5D80B8", "#C4A154", "#B4B5BC", "#53A074", "#C47D46", "#529EA3", "#8E6CA9" }
+-- How high the light over a place goes, and how see-through it is for each of its widths (critique-3.md, 5).
+local BEAM_HEIGHT = 1500
+local BEAM_LAYERS = { [40] = 0.75, [16] = 0.55 }
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 
@@ -57,6 +60,8 @@ export type Item = {
 	solid: { Solid },
 	scrap: { { number } },
 	small: { Shared }?,
+	-- The light over the mast of a place.
+	beam: { at: { number }, color: string }?,
 	-- A thin tower that a mech knocks over.
 	falls: boolean?,
 	-- The ground around a wreck, for its meshes with the paint "stain".
@@ -182,12 +187,43 @@ return function(
 		local look = mesh.paint and looks[mesh.paint]
 		if look then
 			local own = look:Clone()
-			if mesh.paint == "crowd" then
-				own.Color = Color3.fromHex(SECTIONS[tint or 1])
+			if mesh.paint == "crowd" or mesh.paint == "fans" then
+				-- The blocks of the guests wear the color of the section across the arena.
+				local section = (tint or 1) + if mesh.paint == "fans" then #SECTIONS / 2 else 0
+				own.Color = Color3.fromHex(SECTIONS[(section - 1) % #SECTIONS + 1])
 			end
 			own.Parent = part
 		end
 		return part
+	end
+
+	-- The light that goes up from the mast of a place, in the place's color. Players see it over every hill. It is soft at its
+	-- sides, because a bright one stands in a wide and pale one, and it fades out toward the sky.
+	local function beam(at: Vector3, color: Color3): Part
+		local foot = Instance.new("Part")
+		foot.Name = "Beam"
+		foot.Size = Vector3.one
+		hidden(foot)
+		foot.CanCollide, foot.CanQuery = false, false
+		foot.Position = at
+		local low, high = Instance.new("Attachment"), Instance.new("Attachment")
+		high.Position = Vector3.yAxis * BEAM_HEIGHT
+		low.Parent, high.Parent = foot, foot
+		for width, clear in BEAM_LAYERS do
+			local light = Instance.new("Beam")
+			light.Attachment0, light.Attachment1 = low, high
+			light.Width0, light.Width1 = width, width
+			light.Color = ColorSequence.new(color)
+			light.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, clear),
+				NumberSequenceKeypoint.new(0.4, clear),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			light.LightEmission, light.LightInfluence = 0.6, 0
+			light.FaceCamera = true
+			light.Parent = foot
+		end
+		return foot
 	end
 
 	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
@@ -247,6 +283,9 @@ return function(
 				part.Parent = solid
 			end
 			solid.Parent = model
+		end
+		if item.beam then
+			beam(vector(item.beam.at), Color3.fromHex(item.beam.color)).Parent = model
 		end
 		local simple = backdrop(item.name, CFrame.identity)
 		if simple then

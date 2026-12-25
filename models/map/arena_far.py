@@ -42,7 +42,7 @@ import inside
 import rocks
 import stadium
 import wrecks
-from draw import STONE
+from draw import LIGHTS, STONE
 from wrecks import GROW
 
 SIZE = 2048
@@ -80,19 +80,19 @@ PIT, PIT_DEEP = 380, 480
 COLORS = [
     (137, 110, 73),  # sand
     (115, 92, 65),  # the band along the roads
-    (83, 73, 61),  # road
-    (69, 59, 49),  # tracks
+    (88, 71, 55),  # road
+    (70, 58, 45),  # tracks
     (109, 66, 47),  # rock
-    (88, 52, 38),
+    (99, 59, 43),
     (131, 102, 72),  # flat tops of rock
     (137, 110, 73),
     (131, 107, 78),  # crust
     (105, 78, 55),  # gravel
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
-LAYERS = ((110, 1), (36, 0.82), (84, 1), (32, 1.2), (60, 1), (20, 0.82))
+LAYERS = ((140, 1), (34, 0.91), (230, 1), (22, 0.91), (200, 1), (34, 1.2), (24, 1))
 # The crowd sits in the shade of the roof and of the deck above it, and the backdrop has no shadows.
-SHADE = 0.32
+CROWD, SHADE = ("crowd", "fans"), 0.32
 # The boulders take their colors from squares in the empty corner of the ground's picture, one for each layer.
 STONES, SQUARE = sorted({bright for _, bright in LAYERS}), 24
 UP = Vector((0, 0, 1))
@@ -526,7 +526,8 @@ def plain_colors(wreck, cut):
         "deep": "#1e1916",
         "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.
-        "crowd": "#74706c",
+        **dict.fromkeys(CROWD, "#908a83"),
+        **LIGHTS,
     }
 
 
@@ -539,14 +540,14 @@ def material(paint, sheets, plain):
     tree.nodes.clear()
     node, link = tree.nodes.new, tree.links.new
     picture = node("ShaderNodeTexImage")
-    if paint.startswith("#") or (paint in plain and paint != "crowd"):
+    if paint.startswith("#") or (paint in plain and paint not in CROWD):
         color = node("ShaderNodeRGB").outputs[0]
         color.default_value = [*tint_of(plain.get(paint, paint)), 1]
     elif paint == "screen":
         picture.image = bpy.data.images.load(os.path.join(sheets, "screen.png"), check_existing=True)
         color = picture.outputs["Color"]
     else:
-        sheet = "crowd" if paint == "crowd" else "wreck_color"
+        sheet = "crowd" if paint in CROWD else "wreck_color"
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{sheet}.png"), check_existing=True)
         # Its alpha says where there is paint.
         picture.image.alpha_mode = "CHANNEL_PACKED"
@@ -566,7 +567,7 @@ def material(paint, sheets, plain):
         node(f"ShaderNode{k}") for k in ("Emission", "BsdfTransparent", "NewGeometry", "MixShader", "OutputMaterial")
     )
     link(dark.outputs[2], light.inputs[0])
-    light.inputs[1].default_value = SHADE if paint == "crowd" else 1
+    light.inputs[1].default_value = SHADE if paint in CROWD else 1
     link(light.outputs[0], both.inputs[1])
     link(see.outputs[0], both.inputs[2])
     link(side.outputs["Backfacing"], both.inputs[0])

@@ -36,8 +36,10 @@ DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)
 FLOOR = 4.1
 STEPS, STANDING = 5, 4.6
 NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
-# Bright places of the live picture (its 0 to 1). The ribbon boards are part of the "screen" mesh and show a patch each.
-PATCHES = ((0.49, 0.97), (0.5, 0.8), (0.24, 0.87), (0.19, 0.33))
+# The ribbon boards along the decks: long pieces of one color each, so they read as lines of light from the other side.
+BOARDS = ("tier_blue", "tier_orange", "tier_pink")
+# Where the stairs between the blocks of the crowd are, from -1 to 1 along a segment.
+BLOCKS = (-1, -0.64, -0.3, 0.03, 0.37, 0.7, 1)
 
 
 def hw(y):
@@ -145,24 +147,23 @@ def lower_wall(w):
 def deck(w, k, y, z):
     """One tier of the stands: board, rail, seats with their crowd, tunnel mouths and the shaded walk behind."""
     dice = random.Random(100 + k)
-    for i in range(8):  # the LED ribbon board, glowing
-        t0, t1 = i / 4 - 1, (i + 1) / 4 - 1
-        u, v = PATCHES[(i // 2 + k) % 4]
-        free(
-            w,
-            "screen",
-            [(t0 * hw(y), y, z), (t1 * hw(y), y, z), (t1 * hw(y), y, z + BOARD), (t0 * hw(y), y, z + BOARD)],
-            [(u - 0.012, v - 0.004), (u + 0.012, v - 0.004), (u + 0.012, v + 0.004), (u - 0.012, v + 0.004)],
-        )
+    turn_ = 0.24 if k % 2 else -0.24  # where the ribbon board changes its color
+    for n, (t0, t1) in enumerate(((-1, turn_), (turn_, 1))):
+        quad(w, BOARDS[(k + n) % 3], "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
     shift, seen = dice.random(), k * 0.37
+    # Fans of one color sit together: a third of the blocks belongs to another team, and none of those are side by side.
+    guests = {(k * 2 + 1) % 6, (k * 2 + 4) % 6} if k % 3 else {k % 6}
+    # The stairs between two blocks run a little aside from those of the decks above and below.
+    edges = [t + (dice.uniform(-0.05, 0.05) if abs(t) < 1 else 0) for t in BLOCKS]
 
     def people(a, b):  # a band of the crowd from a = (y, z) up to b
         nonlocal seen
         high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
-        pts = [(-hw(a[0]), *a), (hw(a[0]), *a), (hw(b[0]), *b), (-hw(b[0]), *b)]
-        free(w, "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
+        for n, (t0, t1) in enumerate(zip(edges, edges[1:])):
+            pts = [(t0 * hw(a[0]), *a), (t1 * hw(a[0]), *a), (t1 * hw(b[0]), *b), (t0 * hw(b[0]), *b)]
+            free(w, "fans" if n in guests else "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
         seen += high
 
     # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
@@ -171,6 +172,9 @@ def deck(w, k, y, z):
         y0, z0 = foot[0] + run * i, foot[1] + rise * i
         people((y0, z0), (y0 + run * 0.15, z0 + rise))
         people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
+    for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
+        x, (ya, za), (yb, zb) = t * hw(y), foot, top
+        quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
     on = lambda t: (foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t)
     for x in (-145, -87, -29, 29, 87, 145):  # tunnel mouths, 3 high
         x += (k % 2) * 14 - 7
@@ -270,7 +274,7 @@ def roof(w, lift):
         bar(w, "bone", "steel", (lo, 56, 378 + up(lo)), (hi, 56, 390 + up(hi)), 0.9)
     for i in range(-12, 13):  # floodlights, 5 wide
         x = i * 16
-        rect(w, "bone", "calm", x, 54.8, 373.2 + up(x), 5.0, 3.0)
+        rect(w, "light", "calm", x, 54.8, 372.6 + up(x), 8.0, 4.2)
     for i in range(-3, 4):  # thin ribs under the canopy and struts
         x = i * 58
         bar(w, "bone", "steel", (x, 122, 390 + up(x)), (x, 57, 377 + up(x)), 1.6)
@@ -341,7 +345,7 @@ def screen():
     for i in range(-12, 13):  # seams of the frame's many plates, and small lamps over it
         face("red", i * 12.4, long / 2 + 3.2, 0.7, 6)
         face("red", i * 12.4, -long / 2 - 3.2, 0.7, 6)
-        face("bone", i * 12.4 + 6, long / 2 + 8, 4.5, 2.6, -4)
+        face("light", i * 12.4 + 6, long / 2 + 8, 6.0, 3.2, -4)
     for i in range(1, 16):
         for s in (-1, 1):
             face("red", s * (x1 + 3.2), -long / 2 + i * long / 16, 6, 0.7)
@@ -409,7 +413,7 @@ def tower():
         for k in (-14, 0, 14):
             x = i * 11.6
             w.face(
-                "bone", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-2.2, -2.6), (2.2, -2.6), (2.2, 2.6), (-2.2, 2.6))], 0.0
+                "light", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-3.6, -4.2), (3.6, -4.2), (3.6, 4.2), (-3.6, 4.2))], 0.0
             )
     return w
 

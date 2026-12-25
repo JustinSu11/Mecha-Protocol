@@ -64,6 +64,24 @@ PAINT = {
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
+    # One large thing in each place wears the color of its masts, toned down like paint in the sun.
+    "mark_orange": "#CC6A2A",
+    "mark_yellow": "#D0A62B",
+    "mark_violet": "#7D54A6",
+    "mark_white": "#DAD6CB",
+    "mark_green": "#4C9A58",
+    "mark_cyan": "#3897B4",
+    "mark_pink": "#C04F87",
+    "mark_lilac": "#766CB4",
+    "mark_lime": "#8FAE3A",
+    "mark_turquoise": "#37A590",
+}
+# What shines. Roblox shows these in Neon, so they have a color and no picture. The colors are the critic's (critique-3.md, 9).
+LIGHTS = {
+    "light": "#FFF0CD",
+    "tier_blue": "#28AAFF",
+    "tier_orange": "#FF8C28",
+    "tier_pink": "#FF4678",
 }
 # The walls of houses.
 HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
@@ -101,6 +119,7 @@ class Wreck:
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
         self.plate = "armor"  # the kind of the plates of armor()
         self.ground = None  # the material and the color of the ground around it, for what stain() draws
+        self.beam = None  # where a beam of light goes up from a mast, and its color
 
     def _mesh(self, paint, cut):
         return self.meshes.setdefault((paint, round(cut * self.trim, 2)), ([], [], [], []))
@@ -233,7 +252,7 @@ class Wreck:
             frame = along(p, q) @ move(0, 0, length / 2) @ turn(-90, "Y")
             self.box(paint, kind, (length, deep or thick, thick), frame, cut=cut)
 
-    def rod(self, paint, p, q, thick):
+    def rod(self, paint, p, q, thick, kind="calm"):
         """A thin pipe of three sides, for handrails and ladders."""
         p, q = Vector(p), Vector(q)
         if (q - p).length < 0.01:
@@ -243,7 +262,7 @@ class Wreck:
         n = len(verts)
         for z in (0, (q - p).length):
             verts.extend(frame @ Vector((math.cos(a) * thick * 0.6, math.sin(a) * thick * 0.6, z)) for a in (0.5, 2.6, 4.7))
-        a, b, c, d = self._rect("calm", 1, 0.3)
+        a, b, c, d = self._rect(kind, 1, 0.3)
         for i in range(3):
             faces.append((n + i, n + (i + 1) % 3, n + 3 + (i + 1) % 3, n + 3 + i))
             uvs.append(((a, b), (a, d), (c, d), (c, b)))

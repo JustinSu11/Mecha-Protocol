@@ -92,6 +92,8 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
     steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
     rock = without_specks(ndimage.binary_closing(steep, iterations=2), 110)
     if not plain:
+        # A lost patch looks like a tile that somebody dropped.
+        kind = np.where(without_specks(kind == PATCH, 60), PATCH, DUST).astype(np.uint8)
         # Water stood in the hollows and left a crust in patches of 150 to 500 studs of the game.
         hollow = (ndimage.gaussian_filter(height, 40) - height) / 14
         dried = noise(shape, 130, 11) + noise(shape, 26, 12) * 0.22 + np.clip(hollow, -1.2, 0.7) > 1.05
@@ -121,6 +123,7 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
         if not plain:
             # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
             half = half * np.clip(0.94 + noise(shape, 380, 15) * 0.13, 0.7, 1.12)
+            track, wide = track * 0.96, wide * np.clip(0.86 + noise(shape, 210, 31) * 0.22, 0.5, 1.3)
             # One that ends in the open gets thinner and is lost in the sand.
             left = np.ones(len(mine))
             for n in np.unique(mine[:, 2]):
@@ -142,6 +145,8 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
         on = away + bends < half
         kind[on] = ROAD
         kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
+        if not plain:  # long pieces of a road that more mechs drove on are darker as a whole
+            kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
     kind[rock] = ROCK
     return kind
 
