@@ -1,7 +1,7 @@
 --!strict
 -- Shows the hangar's prompts, such as CLIMB IN, side by side at the bottom of the screen, as in the design's hangar
 -- frames. Hides them where they are no use: another pilot's rig and build controls, which only their owner can
--- use, and every prompt behind an open window or wheel, behind the match results or while the player watches a fight.
+-- use, and every prompt behind an open window, menu or wheel, behind the match results or while the player watches a fight.
 -- PlayerMenu looks after its own.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -55,7 +55,10 @@ function HangarPrompts.start()
 	local function isCovered(): boolean
 		-- E switches to the next mech while watching.
 		local isWatching = player:GetAttribute("Watching") ~= nil
-		return isWatching or HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
+		local hasWindow = HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
+		-- On a small phone held sideways the open menu reaches down to the row.
+		local top = TvScale.size(gui).Y + row.Position.Y.Offset - PromptPanel.HEIGHT
+		return isWatching or hasWindow or HangarMenu.foldEnds() > top
 	end
 	local function hide(prompt: ProximityPrompt)
 		if not hidden[prompt] then

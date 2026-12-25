@@ -29,6 +29,8 @@ export type Alert = {
 local SHORT = 500
 -- Between two alerts, between the two buttons, and from the card to the right edge of the screen.
 local GAP, BUTTON_GAP, EDGE = 6, 4, 16
+-- What the card leaves free beside it on an upright phone: its own edge, and the menu's square buttons with a gap.
+local MENU = EDGE + 60
 -- An open wheel catches every click below it, so the card goes in front of it meanwhile.
 local ORDER, ORDER_OVER_WHEEL = 2, 6
 
@@ -98,8 +100,10 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 		card.Position = UDim2.new(1, -EDGE, 0, math.max(top, lowest + GAP))
 	end
 	local function place()
-		local isShort = TvScale.size(gui).Y < SHORT
-		local width, pad = if isShort then 230 else 280, if isShort then 8 else 12
+		local screen = TvScale.size(gui)
+		local isShort = screen.Y < SHORT
+		-- The narrowest phones have less room beside the menu's button.
+		local width, pad = if isShort then 230 else math.min(280, screen.X - MENU), if isShort then 8 else 12
 		local fromText, nameText = if isShort then 12 else 13, if isShort then 14 else 16
 		local fromHigh, nameHigh = ShopUi.text(fromText), ShopUi.text(nameText)
 		local barAt = 6 + fromHigh + nameHigh + 4

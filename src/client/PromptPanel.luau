@@ -9,7 +9,8 @@ local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local PromptPanel = {}
 
 -- In the pixels of the design's frames, on a PC and on a phone.
-local HEIGHT, KEY = ShopUi.tall(ShopUi.pick(44, 31)), ShopUi.pick(20, 16)
+PromptPanel.HEIGHT = ShopUi.tall(ShopUi.pick(44, 31))
+local KEY = ShopUi.pick(20, 16)
 local SIDES, GAP = ShopUi.pick(14, 10), 8
 
 local function keyName(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType): string
@@ -37,7 +38,7 @@ function PromptPanel.create(prompt: ProximityPrompt, input: Enum.ProximityPrompt
 	button.BorderSizePixel = 0
 	button.BackgroundColor3 = ShopUi.colors.steel
 	button.BackgroundTransparency = ShopUi.PANEL_FADE
-	button.Size = UDim2.fromOffset(0, HEIGHT)
+	button.Size = UDim2.fromOffset(0, PromptPanel.HEIGHT)
 	ShopUi.stroke(button)
 	ShopUi.pad(button, SIDES, 0)
 	local row = ShopUi.list(button, GAP, true)

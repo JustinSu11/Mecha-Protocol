@@ -58,7 +58,7 @@ local services: { [string]: any } = {
 		},
 	},
 }
-local results = false
+local results, menu = false, 0
 local modules: { [string]: any } = {
 	HangarMenu = {
 		isOpen = function()
@@ -66,6 +66,9 @@ local modules: { [string]: any } = {
 		end,
 		showsResults = function()
 			return results
+		end,
+		foldEnds = function()
+			return menu
 		end,
 	},
 	AfterDeath = {
@@ -84,6 +87,7 @@ local modules: { [string]: any } = {
 		end,
 	},
 	PromptPanel = {
+		HEIGHT = 44,
 		create = function(prompt)
 			local plate: any = { AddTag = function() end }
 			plate.Activated = {
@@ -212,6 +216,20 @@ assert(not plates[prompt], "CLIMB IN lies over the match results")
 results = false
 look()
 assert(prompt.MaxActivationDistance == 10, "After the results, the player can't get into their mech")
+
+-- On a small phone held sideways the open menu lay over half of CLIMB IN. The row is 96 up and a prompt 44 high, so on a
+-- screen 720 high it starts at 580.
+shown(prompt, nil)
+menu = 580
+look()
+assert(prompt.MaxActivationDistance == 10 and plates[prompt], "CLIMB IN goes away though the open menu ends above it")
+menu = 581
+look()
+left(prompt)
+assert(not plates[prompt], "CLIMB IN sticks out from under the open menu")
+menu = 0
+look()
+assert(prompt.MaxActivationDistance == 10, "After the menu, the player can't get into their mech")
 
 -- In Studio on 2026-12-24, BUILD was missing on an upright iPhone while the pilot stood beside the console: Roblox hides a
 -- prompt whose place is off the screen, 6 studs away here. The plate shows anyway and opens the builder.

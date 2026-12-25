@@ -146,17 +146,16 @@ do
 	assert(not covers(card, given[3]), `the invite covers the next match's lines on {name}`)
 	assert(card.y == show(given[1], given[2], nil, 0).y, `the lines beside the invite push it down on {name}`)
 end
--- The menu button and the shop's stay free on an upright phone, also without the lines of a match. In Studio on 2026-12-24
+-- The shop, the menu and the settings stay free on an upright phone, also without the lines of a match. In Studio on 2026-12-24
 -- the card covered the menu button on one 390 pixels wide.
 for _, size in { { 390, 786 }, { 360, 742 }, { 320, 568 } } do
-	local burger = EdgeColumn.burger(size[1], size[2], false)
-	local shopX, shopY, shopWide = EdgeColumn.shop(size[1], size[2], false)
-	local menu, shop =
-		{ x = burger.x, y = burger.y - 22, w = 44, h = 44 }, { x = shopX, y = shopY - 22, w = shopWide, h = 44 }
 	for _, shown in { { x = size[1] / 2 - 87, y = 110, w = 174, h = 50 }, false } :: { Box | false } do
 		local card = show(size[1], size[2], shown or nil, 0)
-		assert(not covers(card, menu), `the invite covers the menu button on a phone {size[1]} pixels wide`)
-		assert(not covers(card, shop), `the invite covers the shop's button on a phone {size[1]} pixels wide`)
+		for name, row in { shop = EdgeColumn.SHOP, menu = EdgeColumn.MENU, settings = EdgeColumn.SETTINGS } do
+			local x, y, wide = EdgeColumn.place(row, size[1], size[2], false)
+			local button = { x = x, y = y - 22, w = wide, h = 44 }
+			assert(not covers(card, button), `the invite covers the {name} button on a phone {size[1]} pixels wide`)
+		end
 		assert(card.x + card.w <= size[1] and card.w >= 240, `the invite is {card.w} pixels wide on {size[1]}`)
 	end
 end
