@@ -53,16 +53,28 @@ local Instances = {
 		end
 		bubbles += 1
 		return {
+			CFrame = roblox.CFrame.new(),
 			Destroy = function()
 				bubbles -= 1
 			end,
 		}
 	end,
 }
+local shattered: { { hit: any } }, touched: { { way: any, reach: number } } = {}, {}
+local now = 0
 local modules: { [string]: any } = {
 	Barrel = {},
 	Bubble = require("../src/shared/Bubble"),
 	EachChild = require("../src/client/EachChild"),
+	Honeycombs = {
+		shatter = function(_, bubble, hit)
+			table.insert(shattered, { hit = hit })
+			bubble:Destroy()
+		end,
+		touch = function(_, way, reach)
+			table.insert(touched, { way = way, reach = reach })
+		end,
+	},
 	Parts = {},
 	Round = { keep = function() end },
 }
@@ -105,6 +117,11 @@ local environment = {
 	Color3 = roblox.Color3,
 	Vector3 = roblox.Vector3,
 	Enum = roblox.Enum,
+	os = {
+		clock = function()
+			return now
+		end,
+	},
 }
 local Shields = luau.load(fs.readFile("src/client/Shields.luau"), {
 	environment = setmetatable(environment, { __index = getfenv() }),
@@ -114,6 +131,7 @@ Shields.start()
 assert(bubbles == 1, "A mech whose shield holds has no bubble")
 set("Shield", 0)
 assert(bubbles == 0, "The bubble outlived the shield")
+assert(#shattered == 1 and not shattered[1].hit, "A shield that broke didn't shatter")
 
 -- A broken shield that refills gets its bubble back. While it grows, the mech isn't measured again and again: with 32
 -- big mechs, that would cost frames.
@@ -124,6 +142,23 @@ for left = 15, 300, 15 do
 end
 assert(measured == 1, `The mech was measured {measured} times while its shield refilled`)
 
+-- Justin picked on 2026-12-25 that a few tiles light up around each hit, and that all of them shatter at the end. They
+-- start where the last hit was. A machine gun's small shots light up fewer than a cannon.
+local east, west = { at = nil, normal = roblox.Vector3.xAxis }, { at = nil, normal = -roblox.Vector3.xAxis }
+Shields.light(mech, east, true)
+Shields.light(mech, west, false)
+assert(#touched == 2 and touched[1].reach < touched[2].reach, "A small shot lights up as much as a big one")
+assert(touched[2].reach < 0.5, "A hit lights up the whole bubble")
+set("Shield", 0)
+assert(#shattered == 2 and (shattered[2].hit - west.normal).Magnitude < 1e-6, "It doesn't shatter from the last hit")
+Shields.light(mech, east, false)
+assert(#touched == 2, "A hit lights up a bubble that is gone")
+set("Shield", 300)
+now += 60
+set("Shield", 0)
+assert(#shattered == 3 and not shattered[3].hit, "It shatters from a hit that was a minute ago")
+set("Shield", 300)
+
 set("Cloaked", true)
 assert(bubbles == 0, "The bubble gives a cloaked mech away")
 set("Shield", 200)
@@ -132,4 +167,7 @@ set("Cloaked", nil)
 assert(bubbles == 1)
 set("Armed", false)
 assert(bubbles == 0, "The hangar shows a bubble")
-print("ok: the bubble shows while a shield holds, comes back when it refills, and is measured once")
+assert(#shattered == 3, "A shield shatters that didn't break")
+print(
+	"ok: the bubble shows while a shield holds, shatters when it breaks, comes back when it refills, and is measured once"
+)

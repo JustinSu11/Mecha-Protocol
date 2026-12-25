@@ -49,6 +49,7 @@ local stubs: { [string]: any } = {
 		struck = function()
 			return nil, true
 		end,
+		light = nothing,
 	},
 	Walk = { rock = nothing },
 }
