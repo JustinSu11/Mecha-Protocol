@@ -6,7 +6,8 @@ local Lifts = {}
 -- The terrain a lift dug out where it stands, to put back when it goes.
 type Hole = { corner: Vector3int16, ground: TerrainRegion }
 -- `pieces` is everything in the lift, measured from the middle of its raised floor. `half` is half its size. `scrap` is
--- what was strewn over its opening, with the folder it goes back to.
+-- what was strewn over its opening, with the folder it goes back to. `frame` is the steel frame of the map that lies around it,
+-- and `frameHome` is where that goes back to.
 export type Lift = {
 	model: Model,
 	platform: BasePart,
@@ -15,6 +16,8 @@ export type Lift = {
 	half: Vector3,
 	hole: Hole?,
 	scrap: { [BasePart]: Instance },
+	frame: Model?,
+	frameHome: CFrame,
 }
 
 -- A lift stands this far above the ground, so the ground doesn't flicker through its lid.
@@ -25,6 +28,9 @@ local CELL = 4
 -- Terrain rounds off the corners of a hole, and stuck through the walls of the shaft there. So this far below the ground, in
 -- studs, the hole is this much wider on each side.
 local CRUST, WIDER = 3 * CELL, 2 * CELL
+-- The new arena has a steel frame with slabs of concrete on each place it marks for a lift, a model with this name and a number
+-- (models/map/wrecks.py). Its pivot is the middle of the ground in it.
+local FRAME = "^LiftFrame%d+$"
 
 -- The small scrap that is strewn over the arena. Mechs drive through it, and lifts come up under it.
 local litter: { BasePart } = {}
@@ -112,6 +118,8 @@ function Lifts.take(yard: Model): { Lift }
 			half = half,
 			hole = nil,
 			scrap = {},
+			frame = nil,
+			frameHome = CFrame.identity,
 		})
 	end
 	local dressing = arena:FindFirstChild("Dressing")
@@ -133,6 +141,33 @@ local function clearOpening(lift: Lift, site: CFrame)
 			lift.scrap[item] = folder
 			item.Parent = nil
 		end
+	end
+end
+
+local function closestFrame(yard: Model, site: CFrame): Model?
+	local arena = yard:FindFirstChild("Arena")
+	local landmarks = arena and arena:FindFirstChild("Landmarks")
+	local closest: Model? = nil
+	local distance = math.huge
+	for _, item in if landmarks then landmarks:GetChildren() else {} do
+		if item:IsA("Model") and string.find(item.Name, FRAME) and not item:GetAttribute("Worn") then
+			local far = (item:GetPivot().Position - site.Position).Magnitude
+			if far < distance then
+				closest, distance = item, far
+			end
+		end
+	end
+	return closest
+end
+
+-- Lays the closest frame around a lift. Most lifts come up on the level ground beside a marked place, not in the middle of it, and
+-- the frame there lay across their platform.
+local function wearFrame(yard: Model, lift: Lift, site: CFrame)
+	local frame = closestFrame(yard, site)
+	if frame then
+		lift.frame, lift.frameHome = frame, frame:GetPivot()
+		frame:SetAttribute("Worn", true)
+		frame:PivotTo(site)
 	end
 end
 
@@ -169,6 +204,7 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 		Enum.Material.Air
 	)
 	clearOpening(lift, site)
+	wearFrame(yard, lift, site)
 	for piece, offset in lift.pieces do
 		piece.CFrame = site * CFrame.new(0, ABOVE, 0) * offset
 	end
@@ -188,6 +224,12 @@ function Lifts.remove(lift: Lift)
 		item.Parent = folder
 	end
 	table.clear(lift.scrap)
+	local frame = lift.frame
+	if frame then
+		frame:PivotTo(lift.frameHome)
+		frame:SetAttribute("Worn", nil)
+		lift.frame = nil
+	end
 end
 
 return Lifts
