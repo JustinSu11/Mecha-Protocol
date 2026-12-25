@@ -550,14 +550,24 @@ local function join(lines: { HudText.Line }): string
 end
 
 -- The next of the first steps, for the line in the hangar. Nothing before the save has loaded or once all are done.
-local function readNextStep(player: Player): { done: number, name: string, how: string, reward: string }?
+local function readNextStep(
+	player: Player
+): { done: number, name: string, how: string, yardHow: string?, reward: string }?
 	if player:GetAttribute("XP") == nil then
 		return nil
 	end
 	local done, step = FirstSteps.progress(function(id)
 		return player:GetAttribute(FirstSteps.key(id)) ~= nil
 	end)
-	return if step then { done = done, name = step.name, how = step.how, reward = MatchRewards.describe(step) } else nil
+	return if step
+		then {
+			done = done,
+			name = step.name,
+			how = step.how,
+			yardHow = step.yardHow,
+			reward = MatchRewards.describe(step),
+		}
+		else nil
 end
 
 function Hud.start()

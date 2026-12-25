@@ -655,6 +655,30 @@ local function tip(phase: string, step: any): (string?, string)
 		nextStep = step,
 	})
 end
+-- A hangar with a yard has no airlocks: the tip sends a new player to FIGHT.
+do
+	local FirstSteps = require("../src/shared/FirstSteps")
+	local match = assert(FirstSteps.get("Match"))
+	local step = { done = 1, name = match.name, how = match.how, yardHow = match.yardHow, reward = "500 Scrap" }
+	local _, inYard = HudText.tip({
+		phase = "Break",
+		timeLeft = 9,
+		players = 5,
+		bots = 11,
+		alive = 0,
+		isReady = false,
+		powerLimit = 0,
+		mates = "",
+		winner = "",
+		practiceShield = 0,
+		bank = 340,
+		xp = 300,
+		news = "",
+		hasYard = true,
+		nextStep = step,
+	})
+	assert(inYard == "Press FIGHT in the hangar for 500 Scrap", inYard)
+end
 local paint = { done = 2, name = "Paint your mech", how = "Paint it in the builder and save", reward = "300 Scrap" }
 local title, detail = tip("Break", paint)
 assert(title == "Paint your mech" and detail == "Paint it in the builder and save for 300 Scrap", detail)
