@@ -5,7 +5,8 @@ approved the looks on 2026-12-24 (bays 08:21 UTC, yard 11:22 UTC) and saving the
 never restore a version, no uploads.** Only the thread that has the shared place runs this.
 
 **Before it:** the new arena is in the place, 16,200 studs from the middle of the hangar, `SoloYard.Arena` has the attribute `Middle`, and
-nothing of the old arena stands inside the ring any more. The build checks the first two and stops if they aren't so. The code of PRs 1183,
+nothing of the old arena stands inside the ring any more. The arena's step (`tmp/arena-place`) does that, and has to have ended with
+`ARENA OK, done`: its undo refuses once this step is in. The build checks the first two and stops if they aren't so. The code of PRs 1183,
 1191 and 1324 has to be in the place before anyone plays, because the old code looks for airlocks. The build itself doesn't need it.
 
 1. `git archive origin/tmp/hangar-place tmp-hangar-place | tar -x -C <folder>`. Put `HangarPlace.rbxmx` into the Plugins folder. It only waits
@@ -13,8 +14,8 @@ nothing of the old arena stands inside the ring any more. The build checks the f
 2. Open the shared place. Output shows `HANGAR plugin is there and waits`. Save once: that is the backup. Write down its version number and the
    children of `ServerStorage` with their number of descendants.
 3. Edit mode: `workspace:SetAttribute("MechaHangar", "build")`. It loads every mesh, checks the place, keeps a copy of the old hangar in
-   `ServerStorage.HangarBefore`, builds, and compares what stands there with the numbers below. That took 30 seconds in a local copy, plus the
-   time for loading. Wait for one of these lines:
+   `ServerStorage.HangarBefore`, builds, and compares what stands there with the numbers below. That took 41 to 56 seconds in three local
+   copies of the place on 2026-12-25, and build, undo, check and done all passed there. Wait for one of these lines:
    - `HANGAR OK, build`: go on.
    - `HANGAR WRONG` with `nothing was changed`: report the lines and stop.
    - Any other `HANGAR WRONG`: report the lines. If the thread that has the place doesn't say otherwise, set `MechaHangar` to `undo`, wait for
