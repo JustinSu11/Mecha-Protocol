@@ -16,7 +16,7 @@ local KingpinShots = require(Client:WaitForChild("KingpinShots"))
 local make = require(script.Parent.make)
 local study = require(script.Parent.study)
 local run = {}
-local now, isPlain, tick_, curtain, arena
+local now, isPlain, tick_, curtain, arena, gui
 
 local function frame()
 	local trial = game:GetService("ReplicatedStorage"):FindFirstChild("HangarPlay")
@@ -41,7 +41,10 @@ local function stop()
 end
 function run.off()
 	stop()
-	if now then now.clear(); now.gui:Destroy(); now = nil end
+	if now then now.clear(); now = nil end
+	if gui then gui:Destroy(); gui = nil end
+	local left = workspace:FindFirstChild("CrateFilm")
+	if left then left:Destroy() end
 	if curtain then curtain:Destroy(); curtain = nil end
 	if arena then arena[1].Parent = arena[2]; arena = nil end
 end
@@ -50,7 +53,7 @@ local function film(plain)
 	if not now then
 		isPlain = plain
 		local home = if RunService:IsRunning() then Players.LocalPlayer.PlayerGui else StarterGui
-		local gui = Instance.new("ScreenGui")
+		gui = Instance.new("ScreenGui")
 		gui.Name, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ZIndexBehavior, gui.Parent = "KingpinGui", true, 1000, Enum.ZIndexBehavior.Global, home
 		local kit = make(frame(), ground(), gui, plain)
 		-- the arena is 16,000 studs away, unseen, and makes Studio hang; run.off() puts it back

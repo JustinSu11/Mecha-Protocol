@@ -26,7 +26,7 @@ local space, realSpace = fakeWorld("Folder", { CurrentCamera = view, Terrain = r
 end })
 local gui, realGui = fakeWorld("Folder", {})
 local env = { workspace = space, Vector3 = V, CFrame = roblox.CFrame, Color3 = C, Vector2 = roblox.Vector2, UDim2 = roblox.UDim2, UDim = roblox.UDim, Enum = roblox.Enum, NumberSequence = roblox.NumberSequence, NumberSequenceKeypoint = roblox.NumberSequenceKeypoint, ColorSequence = roblox.ColorSequence, Font = roblox.Font, Instance = roblox.Instance, task = require("@lune/task"), REAL = function(p) return if p == space then realSpace elseif p == lighting then realLighting elseif p == gui then realGui else p end, NOISE = function() return 0 end,
-	LOOKAT = function(at, way, up) if up then return roblox.CFrame.lookAt(at, at + way, up) end; return roblox.CFrame.lookAt(at, at + way) end }
+	LOOKAT = function(at, way, ...) local up = ...; assert(select("#", ...) == 0 or up, "lookAlong got nil"); if up then return roblox.CFrame.lookAt(at, at + way, up) end; return roblox.CFrame.lookAt(at, at + way) end }
 local storage = { WaitForChild = function(_, n) return top[n] end, FindFirstChild = function() return nil end, Shared = { Skies = "Skies" } }
 env.game = { GetService = function(_, name)
 	if name == "Lighting" then return lighting elseif name == "ReplicatedStorage" then return storage elseif name == "StarterGui" then return realGui
@@ -57,7 +57,7 @@ local function load(script)
 		if rest:find("^=") then return nil end
 		return ".Parent = REAL(" .. rest:gsub("%s*$", ""):gsub(" end$", ")~end") .. ")"
 	end):gsub("%)~end%)", ") end") end
-	source = source:gsub("math%.noise", "NOISE"):gsub("CFrame%.lookAlong", "LOOKAT"):gsub("CFrame%.identity", "CFrame.new()"):gsub("Vector3%.zero", "Vector3.new()"):gsub("Vector2%.zero", "Vector2.new()"):gsub("Vector2%.one", "Vector2.new(1, 1)"):gsub("Vector3%.one", "Vector3.new(1, 1, 1)"):gsub("[%w_%.]+%.AbsoluteSize", "Vector2.new(80, 80)")
+	source = source:gsub("math%.noise", "NOISE"):gsub("CFrame%.lookAlong", "LOOKAT"):gsub("CFrame%.identity", "CFrame.new()"):gsub("Vector3%.zero", "Vector3.new()"):gsub("Vector3%.yAxis", "Vector3.new(0, 1, 0)"):gsub("Vector2%.zero", "Vector2.new()"):gsub("Vector2%.one", "Vector2.new(1, 1)"):gsub("Vector3%.one", "Vector3.new(1, 1, 1)"):gsub("[%w_%.]+%.AbsoluteSize", "Vector2.new(80, 80)")
 	source = source:gsub("doesGlow%(surface: SurfaceAppearance%): boolean\n[^\n]+", "doesGlow(surface): boolean\n return false")
 	local own = table.clone(env); own.script, own.require = script, load
 	local ok, chunk = pcall(luau.load, source, { environment = own, debugName = script.Name, injectGlobals = true })
