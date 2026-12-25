@@ -1306,14 +1306,18 @@ def find_hero(deps, search, top=5):
     INFO["tall"] = float(tall)
     INFO["top"] = float(hi[2])
     INFO["mid"] = (float(mid[0]), float(mid[1]))
-    if not search:
-        return []
     targets = [(mid[0], mid[1], c.z + tall * f) for f in (0.55, 0.75)]
     for f in (-0.32, 0.32):
         targets += [
             (mid[0] + f * (hi[0] - lo[0]), mid[1], c.z + tall * 0.55),
             (mid[0], mid[1] + f * (hi[1] - lo[1]), c.z + tall * 0.55),
         ]
+    if not search:
+        x, y, up = HERO[MAP][:3]
+        shown = sum(sight((x, y, ground(x, y) + up), t, deps) for t in targets)
+        print("the picture's spot sees", shown, "of", len(targets), "points of the landmark")
+        assert shown >= 3, "something hides the landmark: choose another spot with the view `find`"
+        return []
     best = []
     for az in range(0, 360, 6):
         for dist in DISTS.get(MAP, (750, 900, 1050, 1200, 1350)):

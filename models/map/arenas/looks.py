@@ -125,7 +125,7 @@ LANDMARK = {
 
 # Where the picture of each map is taken from. No wall stands between this spot and the landmark.
 HERO = {
-    "dry_dock": (-659, -1515, 48, 13, -7, 262),
+    "dry_dock": (-25, -1106, 48, 13, -7, 262),
     "glacier": (-151, -1264, 48, 130, 57, 469),
     "crevasse": (648, -99, 48, -140, 40, 200),
     "fairground": (122, -1367, 48, -20, -24, 302),
