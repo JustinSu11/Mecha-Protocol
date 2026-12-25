@@ -27,3 +27,16 @@ B6. Memory of the Studio process, in MB (working set / private):
 practice run: before 8705 / 7744, right after 8815 / 7862
 recorded run: before 8815 / 7862, right after 8869 / 7928
 highest working set since the window opened: 9076
+
+B5, second recording (play2.mp4), 23:30 UTC, window in front, nobody at the PC:
+FILM 0 to 27.65: 60 pictures a second, slowest 31 ms, view 1920, 1080. Over 30 ms: 5.2 s: 31 (ours 16, the one before 2)
+MEMORY of all pictures and surfaces, in MB, of everything: -1 s: 19 of 8969, 0 s: 19 of 8969, 2 s: 19 of 8948, 4 s: 19 of 8939, 6 s: 19 of 8930, 8 s: 19 of 8932, 10 s: 19 of 8924, 12 s: 19 of 8918, 14 s: 19 of 8920, 16 s: 19 of 8955, 18 s: 19 of 8960, 20 s: 19 of 8965, 22 s: 19 of 8961, 24 s: 19 of 8981, 26 s: 19 of 8964, 29 s: 19 of 8908. Most 19
+SLOWEST by processor: 22.37 s: 0.02, 6.53 s: 0.02, 22.67 s: 0.02, 22.47 s: 0.01, 0.5 s: 0.01, 22.53 s: 0.01, 22.68 s: 0.01, 22.62 s: 0.01, 22.48 s: 0.01, 22.45 s: 0.01, 15.45 s: 0.01, 0.77 s: 0.01, 1.27 s: 0.01, 23.18 s: 0.01, 22.65 s: 0.01, 15.65 s: 0.01, 22.6 s: 0.01, 5.38 s: 0.01, 22.57 s: 0.01, 22.55 s: 0.01, 22.38 s: 0.01, 1.37 s: 0.01, 22.42 s: 0.01, 22.5 s: 0.01, 7.13 s: 0.01. In the middle 0
+SLOWEST by graphics card: 3.47 s: 0.01, 0.5 s: 0.01, 22.37 s: 0.01, 1 s: 0.01, 9.58 s: 0.01, 16.05 s: 0.01, 12.68 s: 0.01, 10 s: 0.01, 0.77 s: 0.01, 11.87 s: 0.01, 2.1 s: 0.01, 1.7 s: 0.01, 5.4 s: 0.01, 4.2 s: 0.01, 27.23 s: 0.01, 1.68 s: 0.01, 16.15 s: 0.01, 15.65 s: 0.01, 15.35 s: 0.01, 1.17 s: 0.01, 12.42 s: 0.01, 10.07 s: 0.01, 14.53 s: 0.01, 5.62 s: 0.01, 5.85 s: 0.01. In the middle 0
+SLOWEST by whole picture: 14.12 s: 0.03, 24.3 s: 0.03, 4.27 s: 0.03, 7.9 s: 0.03, 5.24 s: 0.03, 17.5 s: 0.03, 22.37 s: 0.02, 2.83 s: 0.02, 22.35 s: 0.02, 16.7 s: 0.02, 15.65 s: 0.02, 12.37 s: 0.02, 16.47 s: 0.02, 27.58 s: 0.02, 21.27 s: 0.02, 16.25 s: 0.02, 17 s: 0.02, 4.57 s: 0.02, 4.42 s: 0.02, 9.17 s: 0.02, 19.7 s: 0.02, 10.17 s: 0.02, 5.72 s: 0.02, 3.23 s: 0.02, 16.02 s: 0.02. In the middle 0.02
+new red 0
+play2.mp4: same size, length and quality as play.mp4. USE THIS ONE to judge how smooth the film is.
+Recorder: 60 new pictures in every second of the film, none dropped. Two things changed: it takes the waiting pictures one by one, oldest first,
+instead of only the newest, and it uses the graphics card's encoder (h264_nvenc, qp 10) instead of x264 ultrafast. So the takes before this one,
+play.mp4 here and the one of job 45, show repeats that were not in Studio.
+Memory (working set / private): before 8868 / 7925, right after 8905 / 7944
