@@ -1,0 +1,24 @@
+Commit 67348aa8, map alpha-test53 (2026-12-24 15:01). Every BALANCE line and red error.
+BALANCE gun starter Scattergun destroyed in 1.1 s 24 shots 768 dealt
+BALANCE gun starter Mortar destroyed in 2.9 s 4 shots 512 dealt
+BALANCE gun starter Launcher destroyed in 3.3 s 27 shots 1487 dealt
+BALANCE gun starter FlakUp destroyed in 4.2 s 33 shots 1846 dealt
+BALANCE gun starter MachineGun destroyed in 6.0 s 60 shots 1344 dealt
+BALANCE gun starter Cannon destroyed in 9.7 s 11 shots 1776 dealt
+BALANCE gun starter Railgun destroyed in 11.8 s 6 shots 1343 dealt
+BALANCE gun starter Seeker destroyed in 12.2 s 163 shots 1757 dealt
+BALANCE gun starter Flak destroyed in 12.7 s 82 shots 1650 dealt
+BALANCE gun starter Missile destroyed in 16.4 s 27 shots 1845 dealt
+BALANCE frames ten guns at starter mechs usual 16.7 ms, worst 77.9 ms
+BALANCE gun full FlakUp destroyed in 33.8 s 158 shots 10102 dealt
+BALANCE gun full MachineGun destroyed in 71.0 s 550 shots 10744 dealt
+BALANCE gun full Launcher destroyed in 70.9 s 186 shots 10634 dealt
+BALANCE gun full Mortar destroyed in 75.7 s 35 shots 10916 dealt
+BALANCE gun full Cannon destroyed in 96.9 s 60 shots 9960 dealt
+BALANCE gun full Scattergun destroyed in 105.9 s 648 shots 10834 dealt
+BALANCE gun full Seeker destroyed in 119.6 s 1079 shots 11399 dealt
+BALANCE gun full Missile destroyed in 123.1 s 150 shots 10494 dealt
+BALANCE gun full Flak destroyed in 158.4 s 608 shots 10949 dealt
+BALANCE gun full Railgun destroyed in 160.2 s 47 shots 8990 dealt
+BALANCE frames ten guns at full mechs of 400 parts usual 16.7 ms, worst 265.0 ms
+BALANCE RESULT done

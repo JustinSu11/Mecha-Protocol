@@ -1,0 +1,86 @@
+Commit 67348aa8, map yardr7 (2026-12-24 12:10, flat). Second run. Every BALANCE line and red error.
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (1 events dropped)
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (2 events dropped)
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (4 events dropped)
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (8 events dropped)
+BALANCE fell out of the map Bot6
+BALANCE fell out of the map Bot16
+BALANCE life Bot2 21.2 s dealt 264 from its first lost part to the end 15.9 s parts came off 4 times
+BALANCE life Bot12 22.4 s dealt 1344 from its first lost part to the end 6.7 s parts came off 2 times
+BALANCE life Bot7 23.4 s dealt 1254 from its first lost part to the end 18.0 s parts came off 4 times
+BALANCE fell out of the map Bot8
+BALANCE fell out of the map Bot5
+BALANCE life Bot3 28.3 s dealt 304 from its first lost part to the end 9.5 s parts came off 2 times
+BALANCE life Bot10 31.4 s dealt 1008 from its first lost part to the end 13.3 s parts came off 1 times
+BALANCE life Bot13 34.1 s dealt 2064 from its first lost part to the end 20.8 s parts came off 2 times
+BALANCE fell out of the map Bot14
+BALANCE life Bot18 39.9 s dealt 1522 from its first lost part to the end 34.6 s parts came off 6 times
+BALANCE life Bot1 44.7 s dealt 816 from its first lost part to the end 34.7 s parts came off 4 times
+BALANCE life Bot4 48.1 s dealt 420 from its first lost part to the end 17.3 s parts came off 3 times
+BALANCE fell out of the map Bot3
+BALANCE fell out of the map Bot7
+BALANCE life Bot2 33.3 s dealt 744 from its first lost part to the end 15.0 s parts came off 3 times
+BALANCE life Bot19 58.0 s dealt 2192 from its first lost part to the end 13.4 s parts came off 2 times
+BALANCE life Bot13 34.7 s dealt 2033 from its first lost part to the end 16.5 s parts came off 1 times
+BALANCE life Bot1 27.4 s dealt 600 from its first lost part to the end 14.0 s parts came off 3 times
+BALANCE life Bot20 80.3 s dealt 4130 from its first lost part to the end 10.1 s parts came off 5 times
+BALANCE life Bot2 23.2 s dealt 2758 from its first lost part to the end 13.2 s parts came off 5 times
+BALANCE life Bot9 89.3 s dealt 3039 from its first lost part to the end 55.6 s parts came off 5 times
+BALANCE life Bot11 92.2 s dealt 1680 from its first lost part to the end 18.0 s parts came off 5 times
+BALANCE life Bot13 19.3 s dealt 971 from its first lost part to the end 12.9 s parts came off 2 times
+BALANCE life Bot15 95.8 s dealt 2816 from its first lost part to the end 31.3 s parts came off 3 times
+BALANCE life Bot18 70.1 s dealt 1482 from its first lost part to the end 42.9 s parts came off 5 times
+BALANCE life Bot9 22.2 s dealt 72 from its first lost part to the end 17.0 s parts came off 4 times
+BALANCE life Bot13 24.8 s dealt 456 from its first lost part to the end 19.2 s parts came off 1 times
+BALANCE fell out of the map Bot12
+BALANCE life Bot4 73.4 s dealt 288 from its first lost part to the end 32.5 s parts came off 2 times
+BALANCE life Bot1 48.9 s dealt 384 from its first lost part to the end 23.3 s parts came off 4 times
+BALANCE life Bot2 42.5 s dealt 24 from its first lost part to the end 9.3 s parts came off 1 times
+BALANCE life Bot9 24.9 s dealt 1218 from its first lost part to the end 6.6 s parts came off 5 times
+BALANCE life Bot11 47.7 s dealt 2347 from its first lost part to the end 24.9 s parts came off 4 times
+BALANCE fell out of the map Bot4
+BALANCE life Bot10 116.3 s dealt 6391 from its first lost part to the end 6.0 s parts came off 2 times
+BALANCE life Bot13 29.9 s dealt 1757 from its first lost part to the end 22.9 s parts came off 3 times
+BALANCE life Bot18 40.9 s dealt 892 from its first lost part to the end 14.2 s parts came off 3 times
+BALANCE life Bot17 172.5 s dealt 9407 from its first lost part to the end 135.0 s parts came off 4 times
+BALANCE life Bot13 18.5 s dealt 984 from its first lost part to the end 12.0 s parts came off 1 times
+BALANCE life Bot15 82.1 s dealt 2400 from its first lost part to the end 66.1 s parts came off 3 times
+BALANCE life Bot20 98.7 s dealt 2356 from its first lost part to the end 67.2 s parts came off 6 times
+BALANCE life Bot9 48.1 s dealt 1190 from its first lost part to the end 15.0 s parts came off 4 times
+BALANCE life Bot19 136.8 s dealt 5832 from its first lost part to the end 47.9 s parts came off 3 times
+BALANCE life Bot11 63.1 s dealt 1072 from its first lost part to the end 56.8 s parts came off 6 times
+BALANCE life Bot2 85.1 s dealt 2625 from its first lost part to the end 72.2 s parts came off 2 times
+BALANCE life Bot13 42.5 s dealt 616 from its first lost part to the end 20.4 s parts came off 4 times
+BALANCE life Bot10 75.9 s dealt 1008 from its first lost part to the end 43.1 s parts came off 3 times
+BALANCE life Bot17 59.2 s dealt 3220 from its first lost part to the end 46.6 s parts came off 3 times
+BALANCE life Bot18 75.1 s dealt 1948 from its first lost part to the end 41.6 s parts came off 5 times
+BALANCE life Bot9 58.5 s dealt 1270 from its first lost part to the end 15.1 s parts came off 5 times
+BALANCE life Bot2 35.4 s dealt 1104 from its first lost part to the end 2.9 s parts came off 1 times
+BALANCE life Bot11 45.0 s dealt 2160 from its first lost part to the end 11.9 s parts came off 5 times
+BALANCE life Bot1 132.6 s dealt 3783 from its first lost part to the end 68.3 s parts came off 3 times
+BALANCE life Bot15 87.9 s dealt 3104 from its first lost part to the end 40.9 s parts came off 3 times
+BALANCE life Bot18 38.4 s dealt 110 from its first lost part to the end 15.1 s parts came off 5 times
+BALANCE fell out of the map Bot1
+BALANCE life Bot13 63.6 s dealt 3272 from its first lost part to the end 41.9 s parts came off 4 times
+BALANCE life Bot2 31.3 s dealt 2784 from its first lost part to the end 9.3 s parts came off 1 times
+BALANCE life Bot9 33.9 s dealt 1417 from its first lost part to the end 20.1 s parts came off 4 times
+BALANCE fell out of the map Bot15
+BALANCE fell out of the map Bot18
+BALANCE life Bot13 14.3 s dealt 48 from its first lost part to the end 8.8 s parts came off 1 times
+BALANCE life Bot10 92.2 s dealt 1362 from its first lost part to the end 14.3 s parts came off 4 times
+BALANCE life Bot9 31.0 s dealt 1256 from its first lost part to the end 22.8 s parts came off 4 times
+BALANCE life Bot17 98.7 s dealt 5279 from its first lost part to the end 13.6 s parts came off 3 times
+BALANCE life Bot19 136.1 s dealt 5565 from its first lost part to the end 38.2 s parts came off 4 times
+BALANCE life Bot20 163.7 s dealt 5833 from its first lost part to the end 119.0 s parts came off 5 times
+BALANCE life Bot2 57.0 s dealt 2578 from its first lost part to the end 34.6 s parts came off 1 times
+BALANCE life Bot13 45.5 s dealt 1792 from its first lost part to the end 20.5 s parts came off 2 times
+BALANCE fell out of the map Bot11
+BALANCE life Bot17 27.3 s dealt 1766 from its first lost part to the end 10.7 s parts came off 2 times
+BALANCE life Bot9 42.2 s dealt 2078 from its first lost part to the end 18.1 s parts came off 3 times
+BALANCE life Bot19 53.0 s dealt 1723 from its first lost part to the end 5.1 s parts came off 2 times
+BALANCE life Bot20 51.7 s dealt 1502 from its first lost part to the end 19.4 s parts came off 5 times
+BALANCE life Bot13 59.4 s dealt 1774 from its first lost part to the end 45.4 s parts came off 2 times
+BALANCE fell out of the map Bot19
+BALANCE frames bots in the arena usual 16.8 ms, worst 126.4 ms
+BALANCE RESULT done 64 bots destroyed and 14 fell out of the map in 420 s 10.2 alive on average one death for every 1.1 minutes a bot is alive 36.1 damage a second for each bot the nearest enemy is 764.3 studs away on average
+BALANCE fight length middle 18.1 s shortest 2.9 s under 5 s: 1 under 10 s: 9 over 60 s: 6 of 64

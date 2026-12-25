@@ -1,0 +1,36 @@
+Commit 67348aa8, map alpha-test53 (2026-12-24 15:01, with hills). Every BALANCE line and red error.
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (1 events dropped)
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (2 events dropped)
+CreatorError] Error: Remote event invocation discarded event for ReplicatedStorage.Shots; did you forget to implement OnClientEvent? (4 events dropped)
+BALANCE fell out of the map Bot17
+BALANCE fell out of the map Bot3
+BALANCE fell out of the map Bot5
+BALANCE fell out of the map Bot19
+BALANCE life Bot10 48.0 s dealt 3120 from its first lost part to the end 7.5 s parts came off 3 times
+BALANCE life Bot7 48.8 s dealt 1818 from its first lost part to the end 42.3 s parts came off 5 times
+BALANCE life Bot20 70.9 s dealt 2836 from its first lost part to the end 64.6 s parts came off 6 times
+BALANCE life Bot9 80.2 s dealt 1653 from its first lost part to the end 57.9 s parts came off 5 times
+BALANCE life Bot8 86.1 s dealt 1171 from its first lost part to the end 66.5 s parts came off 4 times
+BALANCE fell out of the map Bot9
+BALANCE life Bot13 100.5 s dealt 1296 from its first lost part to the end 89.1 s parts came off 4 times
+BALANCE life Bot18 137.6 s dealt 2130 from its first lost part to the end 72.3 s parts came off 6 times
+BALANCE life Bot16 160.7 s dealt 3093 from its first lost part to the end 119.7 s parts came off 5 times
+BALANCE life Bot8 79.5 s dealt 632 from its first lost part to the end 20.9 s parts came off 3 times
+BALANCE life Bot4 184.1 s dealt 964 from its first lost part to the end 18.2 s parts came off 3 times
+BALANCE life Bot11 184.8 s dealt 3487 from its first lost part to the end 164.7 s parts came off 5 times
+BALANCE life Bot20 121.4 s dealt 456 from its first lost part to the end 19.0 s parts came off 6 times
+BALANCE life Bot7 147.3 s dealt 339 from its first lost part to the end 24.2 s parts came off 5 times
+BALANCE life Bot2 206.1 s dealt 1717 from its first lost part to the end 0.3 s parts came off 1 times
+BALANCE fell out of the map Bot2
+BALANCE life Bot12 221.9 s dealt 3790 from its first lost part to the end 127.6 s parts came off 3 times
+BALANCE fell out of the map Bot7
+BALANCE life Bot10 183.5 s dealt 3481 from its first lost part to the end 46.3 s parts came off 4 times
+BALANCE fell out of the map Bot10
+BALANCE life Bot14 263.0 s dealt 2968 from its first lost part to the end 84.4 s parts came off 3 times
+BALANCE life Bot4 117.6 s dealt 792 from its first lost part to the end 26.6 s parts came off 2 times
+BALANCE life Bot6 325.8 s dealt 4699 from its first lost part to the end 182.6 s parts came off 4 times
+BALANCE life Bot15 334.6 s dealt 3321 from its first lost part to the end 116.7 s parts came off 2 times
+BALANCE life Bot1 367.0 s dealt 3644 from its first lost part to the end 209.0 s parts came off 2 times
+BALANCE frames bots in the arena usual 16.7 ms, worst 578.2 ms
+BALANCE RESULT done 21 bots destroyed and 8 fell out of the map in 420 s 13.6 alive on average one death for every 4.5 minutes a bot is alive 11.6 damage a second for each bot the nearest enemy is 712.3 studs away on average
+BALANCE fight length middle 64.6 s shortest 0.3 s under 5 s: 1 under 10 s: 2 over 60 s: 11 of 21
