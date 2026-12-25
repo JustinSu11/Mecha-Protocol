@@ -974,7 +974,7 @@ SOFT = ((-412, 2232), (-420, 2192), (-424, 2150))
 
 
 def put_fallen(places, most=170, apart=130):
-    """Blocks that broke off a cliff and lie at its foot, half sunk: a large one, two smaller ones beside it and loose stone.
+    """Blocks that broke off a cliff and lie at its foot, half sunk: a large one, a smaller one beside it and loose stone.
     Without them the lowest steps of a cliff look like soft lumps from up close (docs/maps/arena-critique.md, row 10). The feet of low
     steps come first, because those look softest."""
     land, random = places.land, np.random.default_rng(21)
@@ -986,9 +986,6 @@ def put_fallen(places, most=170, apart=130):
     # the cliff they would vanish in it, because its layers stand out.
     foot = (around(5, ndimage.maximum_filter) > land.height + 24) & (land.slope < 24)
     foot &= around(2, ndimage.maximum_filter) < land.height + 12
-    # The lowest step of a cliff, where it is about as steep as a roof. The softest shapes are there.
-    rises = land.height - around(6, ndimage.minimum_filter)
-    step = (rises > 20) & (rises < 75) & (land.slope > 18) & (land.slope < 48)
     across, along = np.meshgrid(AXIS, AXIS)
     foot &= (land.road > 100) & (np.hypot(across, along) < RADIUS - 100) & ~land.earth
     for x, y in land.pads:
@@ -996,11 +993,15 @@ def put_fallen(places, most=170, apart=130):
     for x, y, *_ in land.sites:
         foot &= np.hypot(across - x, along - y) > 290
 
-    def lay(x, y, radius, steepest=30):
-        """A block with that radius, set down on the lowest ground under it."""
+    def lay(x, y, radius):
+        """A block with that radius, set down on the lowest ground under it, and never over an edge."""
         i, j = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
         under = land.height[i - 1 : i + 2, j - 1 : j + 2]
-        if land.road[i, j] < 90 or land.slope[i, j] > steepest:
+        if (
+            land.road[i, j] < 90
+            or land.slope[i, j] > 30
+            or under[1, 1] - land.height[i - 4 : i + 5, j - 4 : j + 5].min() > 8
+        ):
             return False
         turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(random.uniform(-0.3, 0.3), 4, "X")
         scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
@@ -1008,7 +1009,7 @@ def put_fallen(places, most=170, apart=130):
         places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
         return True
 
-    spots, steps, found = np.argwhere(foot), np.argwhere(step), []
+    spots, found = np.argwhere(foot), []
     rise = ndimage.maximum_filter(land.height, 15) - land.height
     order = rise[foot] + random.uniform(0, 40, len(spots))
     for x, y in SOFT:
@@ -1021,13 +1022,13 @@ def put_fallen(places, most=170, apart=130):
         if not lay(x, y, random.uniform(10, 15)):
             continue
         found.append((x, y))
-        above = steps[np.hypot(steps[:, 0] - row, steps[:, 1] - column) * CELL < 44]
-        for a, b in above[random.permutation(len(above))[:1]]:
-            lay(float(AXIS[b]), float(AXIS[a]), random.uniform(7, 11), 48)
-        # Loose stone costs a fifth of a block's triangles.
         near = spots[np.hypot(spots[:, 0] - row, spots[:, 1] - column) * CELL < 34]
         near = near[np.hypot(near[:, 0] - row, near[:, 1] - column) * CELL > 9]
-        for a, b in near[random.permutation(len(near))[:2]]:
+        near = near[random.permutation(len(near))[:3]]
+        for a, b in near[:1]:
+            lay(float(AXIS[b]), float(AXIS[a]), random.uniform(6, 10))
+        # Loose stone costs a fifth of a block's triangles.
+        for a, b in near[1:]:
             size = round(float(random.uniform(0.6, 1.1)), 3)
             turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             frame = Matrix.Translation((float(AXIS[b]), float(AXIS[a]), float(land.height[a, b]) - 0.4)) @ turn
