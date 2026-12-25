@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local LegSkin = require(Shared:WaitForChild("LegSkin"))
 local LightSkin = require(Shared:WaitForChild("LightSkin"))
 local Parts = require(Shared:WaitForChild("Parts"))
 
@@ -54,6 +55,15 @@ local function skinOf(block: BasePart): (Model?, BasePart?)
 	return nil, nil
 end
 
+-- How low a piece of a foot reaches while the leg stands as its model was made, however it is bent right now.
+local function bottomOf(piece: BasePart): number?
+	local weld = piece:FindFirstChild("Hold")
+	if LegSkin.pieceOf(piece.Name) == "Foot" and weld and weld:IsA("Weld") then
+		return weld.C0.Position.Y - piece.Size.Y / 2
+	end
+	return nil
+end
+
 local function trim(block: BasePart, level: number)
 	local skin, root = skinOf(block)
 	if not skin or not root then
@@ -68,7 +78,8 @@ local function trim(block: BasePart, level: number)
 			table.insert(pieces, item)
 			local volume = item.Size.X * item.Size.Y * item.Size.Z
 			local fine = detail ~= nil and item:IsDescendantOf(detail)
-			table.insert(sizes, { volume = volume, neon = item.Material == Enum.Material.Neon, fine = fine })
+			local isNeon = item.Material == Enum.Material.Neon
+			table.insert(sizes, { volume = volume, neon = isNeon, fine = fine, bottom = bottomOf(item) })
 		end
 	end
 	local taken: { Removed } = {}
