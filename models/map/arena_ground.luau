@@ -164,9 +164,12 @@ local BED, BED_OUT = 38, 11
 local GONE, GAP = 20, 26
 -- Nothing stands further back or out than this.
 local BACK, OUT = -44, 40
--- What stands out does so at least this high over the foot of the cliff, so no mech gets stuck under it. Down there a bench stands out this
--- far, and rubble lies against the cliff in places.
-local FREE, BENCH, PILE = 80, 15, 24
+-- What stands out does so at least this high over the foot of the cliff, so no mech gets stuck under it. Down there each chip has up to two
+-- steps that stand out this far each, and blocks of RUBBLE studs that fell off lie against the cliff in places.
+local FREE, STEP, PILE, RUBBLE = 80, 13, 26, 24
+-- Down there a slope that is too steep to climb, from STEPS on, is a stair of whole beds, or it looks melted. A step is filled up to its
+-- top only where the slope behind it reaches that high within TREAD studs.
+local STEPS, TREAD = 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
@@ -571,7 +574,11 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	if slope <= 0.5 then
 		return nil
 	end
-	local steep = math.min((slope - 0.5) / 0.7, 1)
+	-- A low shelf is steep too, though the ground around it isn't.
+	local nearX = (all[spot + 2 * wide] - all[spot - 2 * wide]) / (4 * CELL)
+	local nearZ = (all[spot + 2] - all[spot - 2]) / (4 * CELL)
+	local shelf = math.sqrt(nearX * nearX + nearZ * nearZ)
+	local steep = math.min(math.max((slope - 0.5) / 0.7, (shelf - 1) / 0.6), 1)
 	local u, v = across / PIECE, along / PIECE
 	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
 	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
@@ -588,13 +595,16 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	end
 	-- Pale rock runs along a third of a cliff and gets thinner toward its ends. Elsewhere its layer is as red as the rest.
 	local bare = PALE * (1 - math.clamp(math.noise(across / 330, along / 330, 11.6) * 7, 0, 1))
-	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
-	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
-		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
+	local first = math.clamp(18 + math.noise(chipX, chipZ, 40.3) * 60, 0, 40)
+	local second = first + math.clamp(20 + math.noise(chipX, chipZ, 43.9) * 60, 0, 36)
+	local rubbleX, rubbleZ = math.floor(across / RUBBLE) * 0.73 + 0.31, math.floor(along / RUBBLE) * 0.73 + 0.17
+	local pile = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
+		* math.clamp(30 + math.noise(rubbleX, rubbleZ, 61.9) * 90, 0, 62)
 	local lift, bedLift = math.noise(x, z, 30.1), math.noise(chipX, chipZ, 20.9) * 1.6
 	local gap = if math.noise(x, z, 50.7) > 0.24 then GAP else 0
+	local chipOut = math.clamp(math.noise(chipX, chipZ, 46.1) * 2.4, -1, 1) * 9
 	-- The wind blew the color of the ground onto the foot.
-	local dust = 14 + 10 * math.noise(across / 47, along / 47, 70.3)
+	local dust = 6 + 5 * math.noise(across / 47, along / 47, 70.3)
 	-- The way out of the cliff, in cells.
 	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
 
@@ -625,9 +635,15 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
 		end
 		push = if gap > 0 then -gap elseif gone then push - GONE else push
-		push = math.clamp(push, BACK, OUT) * math.clamp((up - FREE) / 14, 0, 1)
-		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
-		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
+		local free = math.clamp((up - FREE) / 14, 0, 1)
+		push = math.clamp(push, BACK, OUT) * free
+		if free < 1 then
+			-- A bed may stand out a little here too. What hangs over by less than two cells holds no mech.
+			local low = chipOut + step * 0.7 + (if up < first then STEP else 0) + (if up < second then STEP else 0)
+			push = math.max(push, low)
+			push = math.max(push, if up < pile / 2 then PILE elseif up < pile then PILE / 2 else -math.huge)
+		end
+		return push * steep
 	end
 	local function heightAt(push)
 		local a, b = outX * push, outZ * push
@@ -645,6 +661,8 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	end
 	local soft = CELL * math.max(slope, 1)
 	least, most = least - OVER - soft - CELL, most + soft
+	-- Where the slope is only just too steep, the steps are low, or they stand in front of it as a thin wall.
+	local firm = math.clamp((math.max(slope, shelf) - STEPS) / 0.6, 0, 1)
 	-- How full a cell is and what it's made of.
 	return function(y)
 		if y > most then
@@ -654,14 +672,22 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 		end
 		local push = out(y)
 		local look = layer(y, wave)
-		if fan > 0.2 and y - foot < 46 * fan then
-			look = GRAVEL
-		elseif y - foot < dust then
+		if y - foot < dust then
 			look = GRAVEL
 		elseif look == LIGHT and layer(y - bare, wave) ~= LIGHT then
 			look = ROCK
 		end
-		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look
+		local over = heightAt(push) - OVER - y
+		if firm > 0 and y > foot and y < foot + FREE then
+			local top = (bed + 1 - bedLift) * BED - wave
+			local middle = (math.max(top - BED, foot) + top) / 2
+			local flat = over + y - middle
+			if y > middle then
+				flat = math.min(flat, heightAt(push + TREAD) - OVER - y)
+			end
+			over += (flat - over) * firm
+		end
+		return math.clamp(0.5 + over / soft, 0, 1), look
 	end
 end
 
@@ -716,6 +742,34 @@ local function clean(from, solid, hung)
 		end
 	end
 	print(`{count} of {#hung} hanging columns taken off`)
+end
+
+-- Takes off threads and crumbs of rock in the columns `cuts` of a square: cells that at most two of their six neighbors touch.
+local function trim(fill, materials, cuts, layers)
+	local loose = {}
+	for _, cut in cuts do
+		local a, b = cut[1], cut[2]
+		if a > 1 and a < SQUARE and b > 1 and b < SQUARE then
+			local own, west, east = fill[a], fill[a - 1], fill[a + 1]
+			for y = 2, layers - 1 do
+				if own[y][b] >= 0.4 then
+					local count = (if own[y - 1][b] >= 0.4 then 1 else 0)
+						+ (if own[y + 1][b] >= 0.4 then 1 else 0)
+						+ (if own[y][b - 1] >= 0.4 then 1 else 0)
+						+ (if own[y][b + 1] >= 0.4 then 1 else 0)
+						+ (if west[y][b] >= 0.4 then 1 else 0)
+						+ (if east[y][b] >= 0.4 then 1 else 0)
+					if count <= 2 then
+						table.insert(loose, { a, y, b })
+					end
+				end
+			end
+		end
+	end
+	for _, cell in loose do
+		fill[cell[1]][cell[2]][cell[3]] = 0
+		materials[cell[1]][cell[2]][cell[3]] = Enum.Material.Air
+	end
 end
 
 local function textures()
@@ -797,7 +851,7 @@ function Ground.write(yard, most)
 	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
-		local tops, looks = {}, {}
+		local tops, looks, cuts = {}, {}, {}
 		-- More on each side: the thin rock is found with the ground around it, and rock has to reach down to the ground of
 		-- the square beside this one.
 		local more = if isCliff(x, z) then REACH + 2 * THIN else 2
@@ -877,6 +931,7 @@ function Ground.write(yard, most)
 			local cut = foot and cliff(all, wide, here, foot[here], across, along, wave)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
+				table.insert(cuts, { a, b })
 				-- The cells from the ground up are one piece. What comes over the first gap hangs.
 				local isSolid, run = true, nil
 				for y = 1, layers do
@@ -913,6 +968,7 @@ function Ground.write(yard, most)
 					else KINDS[layer(bottom + y * CELL, wave)].material
 			end
 		end
+		trim(fill, materials, cuts, layers)
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)

@@ -438,6 +438,30 @@ def off(line, x, y):
     return math.hypot(a + (c - a) * share - x, b + (d - b) * share - y)
 
 
+def on_top(height, x, y, radius):
+    """The nearest place where a rock of that radius lies on the ground and hangs over no edge. The cliffs of the game break
+    a little further back than the map says, so it keeps away from an edge by more than its size. A big one doesn't lie near
+    a cliff's edge at all: round as it is, it seems to slide off."""
+    share = height.shape[0] - 1
+    reach = int(math.ceil((radius + 6) / CELL))
+    a, b = np.mgrid[-reach : reach + 1, -reach : reach + 1]
+    under, around = np.hypot(a, b) * CELL <= max(radius * 0.65, CELL), np.hypot(a, b) * CELL <= radius + 6
+    row, column = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
+    wide = int((radius + 70) / CELL)
+    near = height[max(row - wide, 0) : row + wide + 1, max(column - wide, 0) : column + wide + 1]
+    if radius > 25 and near.min() < height[row, column] - 60:
+        return None
+    for far in range(0, int(radius) + 40, 4):
+        for way in np.arange(0, 6.2, math.pi / 8) if far else (0,):
+            px, py = x + math.cos(way) * far, y + math.sin(way) * far
+            i, j = (int(np.clip((v + RADIUS) / CELL, reach, share - reach)) for v in (py, px))
+            ground = height[i - reach : i + reach + 1, j - reach : j + reach + 1]
+            low = ground[under].min()
+            if np.ptp(ground[under]) < max(9, radius * 0.6) and ground[around].min() > low - max(4, radius * 0.15):
+                return px, py, float(low)
+    return None
+
+
 def put_rocks(places, taken, lines=()):
     """Groups of three to six rocks at the foot of cliffs. `taken` is where other pieces stand, and nothing may hide what a player
     sees along the `lines`."""
@@ -477,7 +501,11 @@ def put_rocks(places, taken, lines=()):
                 i, j, k = int((py + RADIUS) / CELL), int((px + RADIUS) / CELL), max(2, int(radius * 0.65 / CELL))
                 under = land.height[i - k : i + k + 1, j - k : j + k + 1]
                 if np.ptp(under) < max(9, radius * 0.6):
-                    frame = Matrix.Translation((px, py, float(under.min()) + radius * 0.3)) @ turn
+                    spot = on_top(land.height, px, py, radius)
+                    if spot is None:
+                        break
+                    px, py, low = spot
+                    frame = Matrix.Translation((px, py, low + radius * 0.3)) @ turn
                     places.add(f"Boulder{kind}", frame, scale=scale)
                     if index < 2:
                         places.circles.append((px, py, radius * 0.8, land.at(px, py) + radius))
