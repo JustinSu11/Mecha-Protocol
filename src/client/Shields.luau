@@ -25,7 +25,8 @@ local LAST_HIT = 1
 local SMALL_REACH, REACH = 0.13, 0.23
 
 -- Where a mech's bubble is, counted from its root, and how wide it is. `brokeAt` is when its shield broke, if it did.
--- `hit` is the way from the middle of the bubble to the last hit, as the bubble sees it, and `hitAt` when that was.
+-- `hit` is the way from the middle of the bubble to the last hit, as the bubble sees it, `hitAt` when that was, and
+-- `isOwn` whether the player's own mech fired it.
 type Shape = {
 	root: BasePart,
 	offset: CFrame,
@@ -34,6 +35,7 @@ type Shape = {
 	bubble: BasePart?,
 	hit: Vector3?,
 	hitAt: number?,
+	isOwn: boolean?,
 }
 -- Where a shot went into a bubble, and which way the bubble faces there.
 export type Wave = { at: Vector3, normal: Vector3 }
@@ -71,8 +73,11 @@ local function watch(mech: Instance): () -> ()
 		local shape = shapes[mech]
 		if bubble then
 			if canShow and typeof(left) == "number" and left <= 0 then
-				local isFresh = shape and shape.hitAt and os.clock() - shape.hitAt <= LAST_HIT
-				Honeycombs.shatter(mech, bubble, if isFresh and shape then shape.hit else nil)
+				if shape and shape.hitAt and os.clock() - shape.hitAt <= LAST_HIT then
+					Honeycombs.shatter(mech, bubble, shape.hit, shape.isOwn)
+				else
+					Honeycombs.shatter(mech, bubble)
+				end
 			else
 				bubble:Destroy()
 			end
@@ -169,15 +174,16 @@ function Shields.struck(shot: Barrel.Shot, hit: RaycastResult): (Wave?, boolean)
 	return { at = at, normal = (at - middle).Unit }, reaches
 end
 
--- Lights up the honeycomb where a shot went into the bubble of a mech. A bubble that breaks starts from there.
-function Shields.light(mech: Instance?, wave: Wave, isSmall: boolean)
+-- Lights up the honeycomb where a shot went into the bubble of a mech. A bubble that breaks starts from there. The
+-- player sees what their own shots do however far away it is.
+function Shields.light(mech: Instance?, wave: Wave, isSmall: boolean, isOwn: boolean)
 	local shape = mech and shapes[mech]
 	if not shape or not shape.bubble then
 		return
 	end
 	local way = shape.bubble.CFrame:VectorToObjectSpace(wave.normal)
-	shape.hit, shape.hitAt = way, os.clock()
-	Honeycombs.touch(shape.bubble, way, if isSmall then SMALL_REACH else REACH)
+	shape.hit, shape.hitAt, shape.isOwn = way, os.clock(), isOwn
+	Honeycombs.touch(shape.bubble, way, if isSmall then SMALL_REACH else REACH, isOwn)
 end
 
 function Shields.start()

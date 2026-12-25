@@ -60,19 +60,20 @@ local Instances = {
 		}
 	end,
 }
-local shattered: { { hit: any } }, touched: { { way: any, reach: number } } = {}, {}
+local shattered: { { hit: any, always: boolean? } } = {}
+local touched: { { way: any, reach: number, always: boolean? } } = {}
 local now = 0
 local modules: { [string]: any } = {
 	Barrel = {},
 	Bubble = require("../src/shared/Bubble"),
 	EachChild = require("../src/client/EachChild"),
 	Honeycombs = {
-		shatter = function(_, bubble, hit)
-			table.insert(shattered, { hit = hit })
+		shatter = function(_, bubble, hit, always)
+			table.insert(shattered, { hit = hit, always = always })
 			bubble:Destroy()
 		end,
-		touch = function(_, way, reach)
-			table.insert(touched, { way = way, reach = reach })
+		touch = function(_, way, reach, always)
+			table.insert(touched, { way = way, reach = reach, always = always })
 		end,
 	},
 	Parts = {},
@@ -145,18 +146,22 @@ assert(measured == 1, `The mech was measured {measured} times while its shield r
 -- Justin picked on 2026-12-25 that a few tiles light up around each hit, and that all of them shatter at the end. They
 -- start where the last hit was. A machine gun's small shots light up fewer than a cannon.
 local east, west = { at = nil, normal = roblox.Vector3.xAxis }, { at = nil, normal = -roblox.Vector3.xAxis }
-Shields.light(mech, east, true)
-Shields.light(mech, west, false)
+Shields.light(mech, east, true, false)
+Shields.light(mech, west, false, true)
 assert(#touched == 2 and touched[1].reach < touched[2].reach, "A small shot lights up as much as a big one")
 assert(touched[2].reach < 0.5, "A hit lights up the whole bubble")
 set("Shield", 0)
 assert(#shattered == 2 and (shattered[2].hit - west.normal).Magnitude < 1e-6, "It doesn't shatter from the last hit")
-Shields.light(mech, east, false)
+-- Players see what their own shots do however far away it is.
+assert(touched[2].always and shattered[2].always, "The player's own hits on a shield don't show from afar")
+assert(not touched[1].always, "The hits of others on a shield show from any distance")
+Shields.light(mech, east, false, false)
 assert(#touched == 2, "A hit lights up a bubble that is gone")
 set("Shield", 300)
 now += 60
 set("Shield", 0)
 assert(#shattered == 3 and not shattered[3].hit, "It shatters from a hit that was a minute ago")
+assert(not shattered[3].always, "A shield that others broke shows from any distance")
 set("Shield", 300)
 
 set("Cloaked", true)

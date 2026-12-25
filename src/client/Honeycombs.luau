@@ -177,10 +177,10 @@ local function hasRoom(camera: Camera, bubble: BasePart, count: number): boolean
 end
 
 -- Shatters the bubble of a mech and removes it. `hit` is the way from its middle to the last hit, as the bubble sees it.
--- Without one, it breaks from the side of the camera.
-function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?)
+-- Without one, it breaks from the side of the camera. With `always`, it shows however far away it is.
+function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, always: boolean?)
 	local camera = workspace.CurrentCamera
-	local isSeen, isLight = Bursts.seen(bubble.Position)
+	local isSeen, isLight = Bursts.seen(bubble.Position, always)
 	if not camera or not isSeen then
 		bubble:Destroy()
 		return
@@ -221,7 +221,8 @@ function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?)
 			sparks(bubble, radius, isLight)
 			local way = bubble.CFrame:VectorToWorldSpace(from)
 			local floor = Bursts.floor(bubble.Position)
-			Bursts.play("ShieldBreak", Bursts.facing(bubble.Position, way), radius / USUAL, { floor = floor })
+			local places: Bursts.Places = { floor = floor, always = always }
+			Bursts.play("ShieldBreak", Bursts.facing(bubble.Position, way), radius / USUAL, places)
 		end
 		local isOver = age >= ARCS_END
 		for i, piece in pieces do
@@ -289,10 +290,10 @@ local function fade()
 end
 
 -- Lights up the tiles around a hit. `way` points from the middle of the bubble to it, as the bubble sees it, and `reach`
--- is how far the light runs: 1 is the other side of the bubble.
-function Honeycombs.touch(bubble: BasePart, way: Vector3, reach: number)
+-- is how far the light runs: 1 is the other side of the bubble. With `always`, it shows however far away it is.
+function Honeycombs.touch(bubble: BasePart, way: Vector3, reach: number, always: boolean?)
 	local camera = workspace.CurrentCamera
-	local isSeen, isLight = Bursts.seen(bubble.Position)
+	local isSeen, isLight = Bursts.seen(bubble.Position, always)
 	if not camera or not isSeen then
 		return
 	end

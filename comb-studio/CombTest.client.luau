@@ -1,14 +1,18 @@
 --!strict
 -- For a local copy only. Stops the effects of a shield at one age, for a still each. Set the attribute CombShow on
 -- Workspace (client) to "Hit 0.1" (seconds after a hit), "Break 0.4" (seconds after the shield broke), "Big Break 0.4",
--- "Bot1" (follows that bot), or "" to go on. With the attribute CombPhone = true they look as on a phone.
+-- "Bot1" (follows that bot), "Far" (own hits 2,000 studs away), "Far other", or "" to go on. With the attribute CombPhone = true they look as on a phone.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Client = script.Parent:WaitForChild("Client")
 local Bursts = require(Client:WaitForChild("Bursts")) :: any
+local Shells = require(Client:WaitForChild("Shells")) :: any
 local Shields = require(Client:WaitForChild("Shields")) :: any
+local Tracers = require(Client:WaitForChild("Tracers")) :: any
+local Parts = require(Shared:WaitForChild("Parts")) :: any
+local ShotFx = require(Shared:WaitForChild("ShotFx")) :: any
 local Skies = require(Shared:WaitForChild("Skies")) :: any
 local mechs = workspace:WaitForChild("Mechs", math.huge) :: Instance
 local shared = _G :: any
@@ -125,7 +129,7 @@ local function hit(mech: Instance, from: Vector3, isSmall: boolean)
 	local normal = (from - bubble.Position).Unit
 	local wave = { at = bubble.Position + normal * bubble.Size.X / 2, normal = normal }
 	Bursts.play("Ripple", Bursts.facing(wave.at, normal), if isSmall then 0.6 else 1)
-	Shields.light(mech, wave, isSmall)
+	Shields.light(mech, wave, isSmall, true)
 end
 
 local function freeze(stage: CFrame, reach: number)
@@ -227,6 +231,44 @@ local function still(name: string, isBreak: boolean, isBig: boolean, age: number
 	print(string.format("COMB READY %s: real age %.3f, %s", name, real, count(names)))
 end
 
+-- Shots of the player's own mech that hit the stage from 2,000 studs away, again and again: a cannon's, a railgun's, a
+-- blast and a mortar shell. The camera stands where a pilot's would. With `other`, a bot fires them, so nothing shows.
+local function far(other: boolean, mine: number)
+	local at = STAGE * CFrame.lookAt(Vector3.new(0, 130, 2000), Vector3.new(0, 60, 0))
+	look(at, 70)
+	local name = if other then "Bot1" else tostring(game:GetService("Players").LocalPlayer.UserId)
+	local mech = mechs:FindFirstChild(name)
+	local gun: BasePart? = nil
+	for _, item in if mech then mech:GetChildren() else {} do
+		if item:IsA("BasePart") and (Parts.jobs[item.Name] == "Cannon" or Parts.jobs[item.Name] == "MachineGun") then
+			gun = item
+		end
+	end
+	if not gun then
+		warn(`COMB PROBLEM: {name} has no gun`)
+		return
+	end
+	print(`COMB READY Far: hits 2,000 studs away, own: {Bursts.isOwn(gun)}`)
+	local always = Bursts.isOwn(gun)
+	while run == mine do
+		local from = (at * CFrame.new(20, -40, -40)).Position
+		for i, hit in { "Slug", "Rail", "Burst" } do
+			local spot = (STAGE * CFrame.new(-260 + i * 130, 0, 40)).Position
+			Tracers.show({ { from = from, to = spot, gun = gun } })
+			local floor = Bursts.facing(spot, Vector3.yAxis)
+			Bursts.show(ShotFx.hits[hit], floor, 1, { floor = floor, always = always })
+		end
+		local left = mechs:FindFirstChild("CombLeft")
+		local bubble = left and bubbleNear((left :: Model):GetPivot().Position)
+		if left and bubble then
+			local normal = (at.Position - bubble.Position).Unit
+			Shields.light(left, { at = bubble.Position + normal * bubble.Size.X / 2, normal = normal }, false, always)
+		end
+		Shells.show({ gun = gun, from = from, to = (STAGE * CFrame.new(240, 0, 60)).Position, lands = 3 }, 3)
+		task.wait(1.5)
+	end
+end
+
 local function follow(name: string)
 	local camera = workspace.CurrentCamera
 	table.insert(
@@ -268,6 +310,10 @@ workspace:GetAttributeChangedSignal("CombShow"):Connect(function()
 	setSky()
 	if wanted:sub(1, 3) == "Bot" then
 		follow(wanted)
+		return
+	end
+	if wanted == "Far" or wanted == "Far other" then
+		far(wanted ~= "Far", mine)
 		return
 	end
 	local age = tonumber(wanted:match("[%d%.]+$"))
