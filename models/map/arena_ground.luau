@@ -42,7 +42,7 @@ local KINDS = {
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
 	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
 	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(134, 111, 87) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(142, 117, 89) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
@@ -50,12 +50,15 @@ local KINDS = {
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
 	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(166, 136, 99) },
 	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(133, 99, 70) },
+	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
 local ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 5, 6, 7, 8, 9, 10
+-- The orange layers of the rock. A map without a color for them has its plain rock there.
+local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that isn't rock.
 local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
 local ROADS = { [3] = true, [4] = true }
@@ -71,6 +74,7 @@ local STUDS = {
 	Salt = 90,
 	Sandstone = 130,
 	Cobblestone = 84,
+	Limestone = 150,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
@@ -93,19 +97,26 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
+	-- In another map it's the salt of its flats.
+	Limestone = if WARM ~= ROCK then "Rock" else nil,
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
--- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs.
+-- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs. No two are as thick, and a quarter of a
+-- cliff is orange or pale, or it's one red wall from its foot to its top.
 local LAYERS = {
-	{ 140, ROCK },
+	{ 96, ROCK },
+	{ 40, WARM },
+	{ 26, DARK },
+	{ 110, ROCK },
+	{ 22, LIGHT },
+	{ 62, WARM },
+	{ 100, ROCK },
 	{ 34, DARK },
-	{ 230, ROCK },
-	{ 22, DARK },
-	{ 200, ROCK },
-	-- High up, so only the tall rocks wear it.
+	{ 28, WARM },
+	{ 102, ROCK },
 	{ 34, LIGHT },
-	{ 24, ROCK },
+	{ 30, ROCK },
 }
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
 -- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
@@ -122,26 +133,36 @@ local THIN = 5
 
 -- Cliffs aren't smooth curtains: hard layers stand out as ledges, soft ones are worn back, and pieces fell out of them. For each
 -- turn of the layers (LAYERS): how high it starts, how thick it is and how far it stands out, in studs. The two dark layers are
--- the soft ones, the light one is the last.
+-- the soft ones, the pale ones are the hardest. They lie 20 to 110 studs apart, or a tower looks like a stack of rings.
 local LEDGES = {
-	{ at = 62, thick = 24, out = 16 },
-	{ at = 140, thick = 34, out = -18 },
-	{ at = 174, thick = 26, out = 18 },
-	{ at = 290, thick = 30, out = 22 },
-	{ at = 404, thick = 22, out = -16 },
-	{ at = 426, thick = 30, out = 17 },
-	{ at = 540, thick = 20, out = 12 },
-	{ at = 626, thick = 34, out = 24 },
+	{ at = 40, thick = 22, out = 14 },
+	{ at = 136, thick = 26, out = -16 },
+	{ at = 162, thick = 32, out = 22 },
+	{ at = 270, thick = 26, out = 24, pale = true },
+	{ at = 456, thick = 34, out = -18 },
+	{ at = 490, thick = 26, out = 16 },
+	{ at = 616, thick = 38, out = 26, pale = true },
 }
--- A ledge is broken into pieces this wide. Where one is gone, the cliff is this many studs further back.
-local PIECE, GONE = 84, 24
+-- A ledge is broken into pieces this wide, and runs around a third to a half of a tower. Where a piece is gone, the cliff is this
+-- many studs further back. Every few pieces a gap goes from the top to the bottom, through all ledges.
+local PIECE, GONE, GAP = 84, 24, 26
 -- Ledges hang at least this high over the foot of the cliff, so no mech gets stuck under one. Down there a bench stands out this
 -- far, and rubble lies against the cliff in places.
 local FREE, BENCH, PILE = 80, 15, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
+-- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
+-- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
+local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
+local DEEP, RIM = 5, 1.8
+-- The ground in a footprint is what lies under the sand, a little darker. On a road it is pale dust, as in the ruts.
+local PRESSED = { [1] = 2, [2] = 3, [3] = 4, [CRUST] = 2, [GRAVEL] = 3 }
+-- The prints of Map are looked up in squares of this many studs, by the footprints that reach into them.
+local AREA = 128
+
 local heights, kinds, rocks, edges
+local prints = {}
 
 -- The height and the kind of ground of every cell, row by row from the south.
 local function readMap()
@@ -167,6 +188,15 @@ local function readMap()
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
 		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 1 else 0)
+	end
+	for _, step in Map.prints or {} do
+		for x = (step[1] - 26) // AREA, (step[1] + 26) // AREA do
+			for z = (step[2] - 26) // AREA, (step[2] + 26) // AREA do
+				local key = x * 1000 + z
+				prints[key] = prints[key] or {}
+				table.insert(prints[key], step)
+			end
+		end
 	end
 	-- Whether a cell or one beside it is of another kind.
 	edges = buffer.create(count)
@@ -231,6 +261,27 @@ local function broken(across, along)
 	local part = math.clamp((level - whole - 0.3) / 0.4, 0, 1)
 	local stair = (whole + part - lift) * LEDGE
 	return height + (stair - height) * 0.85 + math.noise(across / 60, along / 60, 11.5) * 7
+end
+
+-- What a footprint does to the ground at a place: how many studs higher it is, and whether a foot stood there.
+local function pressed(across, along)
+	local x, z = across - RADIUS, along - RADIUS
+	for _, step in prints[(x // AREA) * 1000 + z // AREA] or {} do
+		local dx, dz = x - step[1], z - step[2]
+		if dx * dx + dz * dz < 676 then
+			local ahead, aside = math.cos(step[3]), math.sin(step[3])
+			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
+			local out = math.huge
+			for _, part in FOOT do
+				out = math.min(out, math.max(math.abs(u - part[1]) - part[2], v - part[3]))
+			end
+			if out < 9 then
+				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)
+				return RIM * rough * math.exp(-((out - 4) / 2.6) ^ 2) - DEEP * math.clamp(0.5 - out / 4, 0, 1), out < 0
+			end
+		end
+	end
+	return 0, false
 end
 
 -- The kind of ground around the cell `at` of the map that counts most, from how much each row and column counts. So the edge of a
@@ -306,6 +357,9 @@ local function survey(x0, x1, z0, z1, take)
 				kind = if buffer.readu8(edges, at) == 1
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
 					else buffer.readu8(kinds, at) + 1
+				local up, isIn = pressed(across, along)
+				height += up
+				kind = isIn and PRESSED[kind] or kind
 			end
 			take(x, z, height, kind)
 		end
@@ -428,6 +482,14 @@ local function layer(y, wave)
 	return ROCK
 end
 
+-- The two ledges of the pale layers.
+local PALE = {}
+for index, ledge in LEDGES do
+	if ledge.pale then
+		table.insert(PALE, index)
+	end
+end
+
 -- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
 -- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby.
 local function cliff(all, wide, spot, foot, across, along, wave)
@@ -444,12 +506,19 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
 	local held = {}
 	for index in LEDGES do
-		held[index] = math.clamp(0.62 + math.noise(x, z, (index - 1) * 3.7 + 0.5) * 2.3, 0, 1.15)
+		held[index] = math.clamp(
+			0.3 + math.noise(x * 0.45, z * 0.45, (index - 1) * 3.7 + 0.5) * 2.6 + math.noise(x, z, index * 5.3) * 0.9,
+			0,
+			1.15
+		)
 	end
 	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
 	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
 		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
 	local lift = math.noise(x, z, 30.1)
+	local gap = if math.noise(x, z, 50.7) > 0.24 then GAP else 0
+	-- The wind blew the color of the ground onto the foot.
+	local dust = 14 + 10 * math.noise(across / 47, along / 47, 70.3)
 	-- The way out of the cliff, in cells.
 	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
 
@@ -471,9 +540,7 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 			band = math.floor(level / 96 + lift)
 			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
 		end
-		if gone then
-			push -= GONE
-		end
+		push = if gap > 0 then -gap elseif gone then push - GONE else push
 		push *= math.clamp((up - FREE) / 14, 0, 1)
 		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
 		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
@@ -505,8 +572,10 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 		local look = layer(y, wave)
 		if fan > 0.2 and y - foot < 46 * fan then
 			look = GRAVEL
-		elseif look == LIGHT and held[#LEDGES] <= 0.6 then
-			look = ROCK
+		elseif y - foot < dust then
+			look = GRAVEL
+		elseif look == LIGHT and held[if (y + wave) % TURN < TURN / 2 then PALE[1] else PALE[2]] < 0.35 then
+			look = WARM
 		end
 		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look
 	end

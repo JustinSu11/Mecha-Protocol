@@ -560,7 +560,7 @@ def grounded(paint, material, color):
     own, hole = shown(color, material), "#262019"
     code = {
         "stain": own,
-        "fade": mixed(own, usual(MAP)["ground"], 0.5),
+        **{paint: mixed(own, usual(MAP)["ground"], share) for paint, share in W.BORDER.items()},
         "print": mixed(own, hole, 0.6),
         "worn": mixed(own, hole, 0.25),
         "deep": hole,
@@ -574,7 +574,7 @@ def own_material(wreck):
     """What some paints of a wreck are made of instead of the wrecks' sheet."""
 
     def own(paint):
-        if paint in ("stain", "fade", "print", "worn", "deep", "clod") and wreck.ground:
+        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod") and wreck.ground:
             return grounded(paint, wreck.ground["material"], wreck.ground["color"])
         if paint in W.LIGHTS or paint == "lamp" or paint.startswith("#"):
             code = paint if paint.startswith("#") else W.LIGHTS.get(paint, "#ffa03c")
