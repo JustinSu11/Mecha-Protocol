@@ -12,3 +12,10 @@ assert(
 	string.find(source, 'GetPropertyChangedSignal("PreferredInput")', 1, true),
 	"the HUD doesn't move when the player switches input"
 )
+
+-- New lines only know how tall they are after they were drawn. SKIP waited for the next refresh to move below them, so it
+-- covered "WALK TO THE MARKER" for a moment when a new player arrived.
+assert(
+	string.find(source, 'plate.frame:GetPropertyChangedSignal("Size"):Connect(placeSkip)', 1, true),
+	"SKIP doesn't move when the lines above it grow"
+)

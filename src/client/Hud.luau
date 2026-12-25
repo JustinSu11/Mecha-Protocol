@@ -615,6 +615,14 @@ function Hud.start()
 	skip.Visible = false
 	skip.Activated:Connect(Guide.skip)
 	local listenForSkip = PadKeys.create("SkipGuide", { [Enum.KeyCode.ButtonR1] = Guide.skip }, SKIP_HOLD)
+	-- It stands below the lines, or where they start if they are somewhere else. New lines only know how tall they are
+	-- after they were drawn, so it moves with them, or it covers a step's hint until the next refresh.
+	local skipFrom, skipGap: number? = 0, nil
+	local function placeSkip()
+		local room = if skipGap then plate.frame.Size.Y.Offset + skipGap else 0
+		skip.Position = UDim2.new(0.5, 0, 0.02, skipFrom + room)
+	end
+	plate.frame:GetPropertyChangedSignal("Size"):Connect(placeSkip)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -900,10 +908,14 @@ function Hud.start()
 		-- On its own it isn't the heading of the plate.
 		local isAlone = notice ~= nil and lines[1] == notice
 		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
-		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered.
-		local beside = if showsLevel and levelRow.reach() > 0
-			then screen.X - 2 * levelRow.reach() - PLATE_LEFT - PLATE_RIGHT
-			else math.huge
+		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered. Below
+		-- FIGHT they have at least the room that their plate always takes.
+		local reach = if showsLevel then levelRow.reach() else 0
+		local beside = if reach > 0 then screen.X - 2 * reach - PLATE_LEFT - PLATE_RIGHT else math.huge
+		if reach > 0 and FightButton.ends() > 0 then
+			local middle = HangarHead.middle(gui, 0.02 * screen.Y + teamRoom, reach)
+			beside = math.max(middle - PLATE_LEFT - PLATE_RIGHT, if isShort then SMALL_WIDTH else WIDTH)
+		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else beside, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
@@ -925,7 +937,8 @@ function Hud.start()
 			below = TvScale.at(band.AbsolutePosition - alertGui.AbsolutePosition).Y + TvScale.size(band).Y + gap
 		end
 		skip.Visible = step ~= nil and #lines > 0
-		skip.Position = UDim2.new(0.5, 0, 0.02, below)
+		skipFrom, skipGap = teamRoom, if isOver then gap else nil
+		placeSkip()
 		local skipWidth = if isNarrow and not PadKeys.isUsed() then SKIP_NARROW else SKIP_WIDTH
 		skip.Size = UDim2.fromOffset(skipWidth, SKIP_HEIGHT)
 		listenForSkip(skip.Visible)
