@@ -21,3 +21,23 @@ RED LINES AFTER THE FIRST BUILD
 rbxassetid://138085518828527 (far_color) x1 and rbxassetid://93113464234097 x9 failed due to: No asset content representation found
 while do_not_fallback_to_baseline is set to true.
 rbxassethash://920b... failed due to: Request must have a PlaceId set. (x1)
+All five pictures of the two uploads load now (Success). 93113464234097 still says Failure. It is no picture of ours in assets.json, and
+nothing in Workspace, ReplicatedStorage, Lighting, StarterGui or ServerStorage carries it as a picture.
+
+STEP 5, highest level: own, hall, out, gate, outside, tall, across, targets, stage, screen, and high for step 6
+No hole, no floating piece seen. tall: the biggest mech is 304 wide and its top is at y 332. In its gate 180 studs are free to each side
+and up to y 394, so 28 studs are left at each side and 62 above. GetPartsInPart finds 0 pieces of the ring in it.
+Ground close to the camera (ground-against-walls.jpg, pixel for pixel above, walls twice as big below): not blurry in gate, outside and
+targets. The thin cracks are a little soft, the joints and paint are sharp.
+
+STEP 6, level 1 and level 3: outside, across, stage, own, high
+No hole and no sky between the pieces at both levels. The ring, the ground and the stage stand complete.
+Different from the highest level:
+1. Level 1: every bay number is blank. The signs over the gates in outside, and in own the hanging 01, 132 studs wide and about 350 studs from
+   the camera, and the numbers on the walls. Level 3 has the numbers that are close. The far ones stay blank there too.
+2. Level 1 and 3: the backdrop's bays have no numbers on their signs (across, stage, high).
+3. high at level 3: the backdrop's ground shines bright at the right, the close ground doesn't. A hard edge with steps runs between them.
+   At level 1 it is all backdrop, so there is the shine but no edge.
+4. outside at level 1: the orange pipe on the pillar at the right edge is much wider, with a blurred edge.
+5. The chimneys behind the ring are gone at level 1 and 3, and so are the mechs far away at level 1.
+6. stage at level 1: the strip under the big screen is a plain gray beam.
