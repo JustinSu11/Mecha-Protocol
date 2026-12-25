@@ -66,6 +66,9 @@ local function wallParams(): RaycastParams
 	for part in Overhead.away do
 		table.insert(ignored, part)
 	end
+	if LiftView.walls then
+		table.insert(ignored, LiftView.walls)
+	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignored

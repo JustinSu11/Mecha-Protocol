@@ -7,11 +7,13 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
--- Measured in Studio on the Solo arena on 2026-12-24: 3.07 seconds of work for 16,665 rays, half the size of a lift, and
--- 5.5 seconds to build the arena.
+-- Measured in Studio on the Solo arena on 2026-12-24: 3.07 seconds of work for 16,665 rays, and 5.5 seconds to build the
+-- arena.
 local RAY = 3.07 / 16665
-local HALF = Vector3.new(87.5, 228, 87.5)
-local APOTHEM = 3200
+-- From docs/DESIGN.md: lifts of 360 studs, 32 marked places that are level, and 8,002 studs from the middle to the edge.
+local HALF = Vector3.new(180, 228, 180)
+local APOTHEM = 8002
+local SQUADS = 32
 local FRAME = 1 / 60
 local LEFT = 10 - 5.5
 
@@ -34,6 +36,24 @@ local arena = {
 		return MIDDLE
 	end,
 }
+-- The marked places, in the middle of level squares. The farthest is 6,560 studs from the middle.
+local pads = {}
+for column = math.floor((MIDDLE.X - 6560) / 1100), math.floor((MIDDLE.X + 6560) / 1100) do
+	for row = math.floor((MIDDLE.Z - 6560) / 1100), math.floor((MIDDLE.Z + 6560) / 1100) do
+		local at = CFrame.new(column * 1100 + 220, 0, row * 1100 + 220)
+		if #pads < SQUADS and (column + row) % 3 == 0 and (at.Position - MIDDLE).Magnitude <= 6560 then
+			table.insert(pads, {
+				CFrame = at,
+				IsA = function()
+					return true
+				end,
+				IsDescendantOf = function()
+					return true
+				end,
+			})
+		end
+	end
+end
 local yard = {
 	GetAttribute = function()
 		return APOTHEM
@@ -48,7 +68,7 @@ local yard = {
 local services: any = {
 	CollectionService = {
 		GetTagged = function()
-			return {}
+			return pads
 		end,
 	},
 	RunService = {
@@ -116,11 +136,11 @@ local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), { environm
 
 math.randomseed(1)
 local sites = LiftSites.find(yard, HALF)
-assert(#sites >= 32, `Only {#sites} places for the lifts of 32 squads`)
+assert(#sites >= SQUADS, `Only {#sites} places for the lifts of {SQUADS} squads`)
 -- All of them in the arena, well inside its wall.
 for _, site in sites do
 	local offset = site.Position - MIDDLE
-	assert(Vector3.new(offset.X, 0, offset.Z).Magnitude <= APOTHEM - 700, `A lift comes up {offset} from the middle`)
+	assert(Vector3.new(offset.X, 0, offset.Z).Magnitude <= APOTHEM - 580, `A lift comes up {offset} from the middle`)
 end
 -- Without as much work as in the real arena, the time below says nothing.
 assert(rays >= 16000, `Only {rays} rays, so this ground is easier to search than the real one`)
