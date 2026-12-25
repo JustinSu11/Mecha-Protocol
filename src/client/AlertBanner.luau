@@ -165,7 +165,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 				part.name,
 				color:ToHex()
 			)}`,
-			detail = `{Grades.names[part.grade]} · {detail}`,
+			detail = `{Grades.shown[part.grade]} · {detail}`,
 			color = color,
 			part = partId,
 			mark = "",
