@@ -344,7 +344,7 @@ def ground_material():
     # rock: its colors lie in layers, as pack.py gives them to the game
     rock = k.n("ShaderNodeAttribute", attribute_name="layer").outputs["Color"]
     face, rough_rock = k.mul(small, 0.4), 0.16 if MAP == "glacier" else 0.9
-    f = k.attr("rock")
+    f = ragged("rock")
     col = k.mix(f, col, rock)
     height = k.val(f, ground_h, face)
     rough = k.val(f, ground_r, rough_rock)
