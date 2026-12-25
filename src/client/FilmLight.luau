@@ -19,8 +19,6 @@ local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
 local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
 -- The color of the yard's lamps at night, and in how many steps they get half as bright: each step touches every lamp.
 local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 4
--- A "fire" lamp turns from white to its own color this many seconds into the fall.
-local FIRE_COLD, FIRE_TURNS = Color3.fromHex("DFE8FF"), 0.56
 
 export type Light = {
 	-- Call before anything else of a frame, and `finish` at its end.
@@ -340,16 +338,14 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			expose(look.exposure + math.log(FilmTracks.at(levels, x, 5), 2))
 		end,
 		lamps = function(shot, around, base, t, seconds)
-			local isFall = shot.name == "fall"
-			local turned = if isFall then FilmKit.ease((t - FIRE_TURNS) / 0.12) else 1
-			local burst = if isFall and t > FIRE_TURNS then 0.7 * math.max(0, 1 - (t - FIRE_TURNS) / 0.5) else 0
-			local flicker = 1 + 0.18 * math.noise(seconds * 14, 3) + burst
+			local turned = if shot.name == "fall" then KingpinLamps.fireTurned(t) else 1
+			local flicker = 1 + 0.18 * math.noise(seconds * 14, 3) + 0.35 * math.sin(math.pi * turned) ^ 2
 			for _, one in held do
 				local lamp = one.lamp
 				one.holder.CFrame = (if lamp.stays then base else around) * CFrame.new(lamp.at)
 				local strength = flicker
 				if lamp.follows == "fire" then
-					one.light.Color = FIRE_COLD:Lerp(Color3.fromHex(lamp.color), turned)
+					one.light.Color = KingpinLamps.fireColor(turned, Color3.fromHex(lamp.color))
 				else
 					strength = KingpinLamps.strength(lamp.follows, shot.name, t)
 				end

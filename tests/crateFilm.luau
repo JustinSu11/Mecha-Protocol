@@ -3,6 +3,7 @@
 -- load it gets the short scene of 5 seconds.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local CrateFilms = require("../src/shared/CrateFilms")
 local Crates = require("../src/shared/Crates")
@@ -262,5 +263,51 @@ for name, result in all do
 	assert(result.isCleared, `{name}: the player doesn't get the camera and the light back`)
 	assert(not result.isHushed, `{name}: the hangar stays silent`)
 	assert(result.windows.Chat and not result.windows.PlayerList, `{name}: the chat or the list of players changed`)
+end
+-- The crate's fire turns from white to the color of the grade. Justin asked on 2026-12-25 that it does so smoothly: over a
+-- second or more, never by a visible step from one picture to the next, and never through the color of another grade.
+local clamp = function(x: number): number
+	return math.clamp(x, 0, 1)
+end
+local KingpinLamps = luau.load(fs.readFile("src/client/KingpinLamps.luau"), {
+	debugName = "KingpinLamps",
+	environment = {
+		Color3 = roblox.Color3,
+		script = { Parent = {
+			WaitForChild = function()
+				return nil
+			end,
+		} },
+		require = function()
+			return { clamp = clamp, ease = clamp, mix = clamp }
+		end,
+	},
+})()
+local FALL = 2.4 -- how long the crate falls beside us, in seconds
+for _, own in { "FF2D2D", "38D430", "3D8BFF", "B04DFF" } do
+	local color = roblox.Color3.fromHex(own)
+	local last, began, ended = nil, nil, nil
+	for picture = 0, FALL * 60 do
+		local t = picture / 60
+		local turned = KingpinLamps.fireTurned(t)
+		local now = KingpinLamps.fireColor(turned, color)
+		if last then
+			local step = math.max(math.abs(now.R - last.R), math.abs(now.G - last.G), math.abs(now.B - last.B))
+			assert(step < 0.03, `the fire jumps by {step} on the way to {own}, {t} s into the fall`)
+		end
+		if turned > 0 then
+			began = began or t
+		end
+		if turned >= 1 then
+			ended = ended or t
+		end
+		last = now
+	end
+	assert(began and ended and ended - began >= 1, `the fire has no full second to turn to {own}`)
+	local halfway = KingpinLamps.fireColor(0.5, color)
+	assert(
+		math.min(halfway.R, halfway.G, halfway.B) > 0.6,
+		`halfway to {own} the fire is a color of its own, not white heat`
+	)
 end
 print("ok: a crate's film plays, can be skipped and never holds the player")
