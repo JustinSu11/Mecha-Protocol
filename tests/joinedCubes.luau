@@ -585,6 +585,18 @@ pass(2.7)
 assert(shieldLeft() > 100 and shieldLeft() < 200, `Half full after 12.5 seconds, not {shieldLeft()} of 300`)
 MechHealth.hitPart(guarded, 1, 50, shooter, "Shot")
 local after = shieldLeft()
+-- A hit that breaks nothing, also one on the shield, still counts for the red flash, and a bigger one counts for more.
+do
+	local function taken(amount: number): number
+		local before = guarded:GetAttribute("Taken")
+		MechHealth.hitPart(guarded, 1, amount, shooter, "Shot")
+		return guarded:GetAttribute("Taken") - before
+	end
+	local small, big = taken(1), taken(3)
+	assert(small > 0 and math.abs(big - 3 * small) < 1e-9, `The hits counted {small} and {big}`)
+	assert(guarded:GetAttribute("PowerLeft") == 1, "Nothing broke off")
+	after = shieldLeft()
+end
 pass(9.8)
 assert(shieldLeft() == after, "A hit stops the refill")
 pass(5.5)
