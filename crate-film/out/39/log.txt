@@ -7,3 +7,5 @@ FILM 0 to 27.65: 60 pictures a second, slowest 44 ms, view 1920, 1080. Over 34 m
 Step 4, while recording, window in front:
 FILM 0 to 27.65: 59 pictures a second, slowest 72 ms, view 1920, 1080. Over 34 ms: 2.85 s: 36, 9.7 s: 53, 9.78 s: 37, 12.78 s: 37, 22.48 s: 36, 22.62 s: 70, 22.65 s: 36, 22.77 s: 72, 23.08 s: 40, 23.13 s: 44
 play.mp4: 1920x1080, 60 pictures a second, 29.7 s (1 s black, film, 1 s black), x264 crf 17 held under 24 Mbit/s for GitHub's 100 MB limit. The lossless take is on the PC.
+
+Steps 5 and 6, 17:19 to 17:21 UTC: 32 stills and 9 light tests, cut out of a recording of our own window in front, 1920x1080. Studio's view cube is in the upper right corner. No red line.
