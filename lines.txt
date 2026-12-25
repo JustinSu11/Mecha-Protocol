@@ -2353,3 +2353,41 @@ ok   full models without their plain one: 0
 LOOK effects that miss a piece of their model: 1 | ForbiddenRailgun:bone Rubble
 LOOK effects that wait for their full model: 18 | CataclysmCloak, CataclysmRotor, CataclysmWing, ColossusCloak, ColossusRotor, ColossusWing, ExtinctionCloak, ExtinctionRotor, ExtinctionWing, ForbiddenCloak, ForbiddenRotor, ForbiddenWing, GodCloak, GodRotor, GodWing, WarlordCloak, WarlordRotor, WarlordWing
 954 models, 265 full, 7705 meshes. Switch HoldPartsWithoutModel = nil, held parts: 0
+
+== DOCKFIX: commit 2b79eb07, all of src synced, 2026-12-25 ==
+DOCKFIX visible dock floor: 0.33 to 0.47 over the slab
+DOCKFIX dock CataclysmLeg x2: foot at 0.32, body 0.30 over the slab
+DOCKFIX dock CataclysmArchSpiderLeg x4: foot at 0.33, body 0.30
+DOCKFIX dock JunkWheel x4: lowest point at 0.80, body 0.30
+DOCKFIX dock bot Greasy Walrus, JunkWheel: lowest point at 0.80, body 0.30
+DOCKFIX dock bot Dusty Moose, JunkLeg3: body 0.30
+DOCKFIX bots waiting in an airlock: body 1.00, anchored at driving height
+DOCKFIX lift from an airlock, at the top: body 1.00 to 1.24 over the platform, feet 0.02
+DOCKFIX drive out of the dock, CataclysmLeg (W pressed at about 3 s, airlock went down at about 12.5 s):
+DOCKFIX drive t=0.00 body over slab=0.93 moved=0.0 speed=0
+DOCKFIX drive t=0.27 to 3.01 (12 lines) body over slab=1.00 moved=0.0 speed=0 tilt=0.0
+DOCKFIX drive t=4.01 body over slab=1.00 moved=132.6 speed=205 tilt=0.0
+DOCKFIX drive t=5.01 body over slab=1.00 moved=337.6 speed=205 tilt=0.0
+DOCKFIX drive t=6.01 body over slab=1.00 moved=423.2 speed=0 tilt=0.2
+DOCKFIX late lift (screen), feet above the platform, t=0.0 to 4.1 (9 lines): 0.02 and 0.02
+DOCKFIX late lift (server) nil y=66.8 stands 1.00 on Platform anchored=false
+DOCKFIX late lift (server) Loading y=66.8 stands 1.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Loading y=-286.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-286.0 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-269.7 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-234.6 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-185.9 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-128.0 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-67.4 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=-12.0 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=34.0 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) Launching y=60.2 stands 0.00 on Platform anchored=true
+DOCKFIX late lift (server) nil y=65.8 stands 0.00 on Platform anchored=false
+DOCKFIX late lift (server) nil y=66.8 stands 1.00 on Platform anchored=false
+DOCKFIX late lift (server) nil y=66.8 stands 1.00 on Platform anchored=false
+DOCKFIX late lift (server) nil y=66.8 stands 1.00 on Platform anchored=false
