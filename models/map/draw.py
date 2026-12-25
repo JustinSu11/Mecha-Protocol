@@ -73,6 +73,8 @@ PAINT = {
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
+    # The same in a hill of cars: rust.
+    "core": "#4E342A",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
@@ -126,7 +128,7 @@ class Wreck:
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
         self.plate = "armor"  # the kind of the plates of armor()
         self.ground = None  # the material and the color of the ground around it, for what stain() draws
-        self.beam = None  # where a beam of light goes up from a mast, and its color
+        self.beam = None  # where a beam of light goes up from a mast, and its look
 
     def _mesh(self, paint, cut):
         return self.meshes.setdefault((paint, round(cut * self.trim, 2)), ([], [], [], []))
@@ -552,6 +554,9 @@ class Wreck:
         if name == "truck":  # their cabs have four colors
             at = (self.base @ frame).translation
             name += ("", "_red", "_blue", "_ochre")[round(abs(at.x * 3.1 + at.y * 1.7)) % 4]
+        elif name in ("house", "cottage"):  # and houses other roofs, or a street is one house many times
+            at = (self.base @ frame).translation
+            name += ("", "2", "3")[round(abs(at.x * 2.3 + at.y * 1.9)) % 3]
         self.props.append((name, self.base @ frame, paint))
 
     def flat(self, paint, points, faces, smooth=False):
