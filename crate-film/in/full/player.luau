@@ -511,7 +511,9 @@ function Player.new(kit)
 		end
 	end
 
-	local FIRE_COLD, TOT = hex("DFE8FF"), 0.56
+	-- the fire turns to the grade's color slowly and over white heat, the same as in the film
+	local FIRE_COLD, FIRE_WARM, TURN = hex("DFE8FF"), hex("FFF6EE"), { 0.30, 1.75 }
+	local function fireAt(q, own) return FIRE_COLD:Lerp(FIRE_WARM, q):Lerp(FIRE_WARM:Lerp(own, q), q) end
 	local TUBE = hex("995A62")
 	local GEM, GEM_LIT = hex("5A0A10"), hex("FF2A2A")
 	local lastShot
@@ -709,13 +711,14 @@ function Player.new(kit)
 		end
 
 		-- lamps
-		local flicker = 1 + 0.18 * math.noise(T * 14, 3) + (if id == "fall" and t > TOT then 0.7 * math.max(0, 1 - (t - TOT) / 0.5) else 0)
+		local turned = if id == "fall" then clamp((t - TURN[1]) / (TURN[2] - TURN[1])) else 1
+		local flicker = 1 + 0.18 * math.noise(T * 14, 3) + 0.35 * math.sin(math.pi * turned) ^ 2
 		for _, lamp in lamps do
 			if type(lamp) == "table" and lamp.holder then
 				local follows = lamp.one[5]
 				lamp.holder.CFrame = (if lamp.one[6] then base else around) * CF(lamp.one[1])
 				local k = 1
-				if follows == "fire" then lamp.light.Color = FIRE_COLD:Lerp(hex(lamp.one[2]), if id == "fall" then io((t - TOT) / 0.12) else 1); k = flicker
+				if follows == "fire" then lamp.light.Color = fireAt(turned, hex(lamp.one[2])); k = flicker
 				elseif follows then k = CURVES[follows](id, t) end
 				lamp.light.Brightness = lamp.one[3] * k
 			end

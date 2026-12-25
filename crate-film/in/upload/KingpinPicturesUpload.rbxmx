@@ -1,0 +1,112 @@
+<roblox version="4"><Item class="Folder"><Properties><string name="Name">KingpinPicturesUpload</string></Properties><Item class="Script"><Properties><string name="Name">Main</string><ProtectedString name="Source"><![CDATA[--!nocheck
+-- The plugin that packpictures.py writes. In KingpinPicturePlace.rbxlx, and in no other place, it uploads each picture of the
+-- Kingpin film once, from the account that is signed in, and adds nothing to the place. The pictures are read from
+-- content\crate-film of this Studio. It prints `PICTURE <name> <asset ID>` for each and `KINGPIN PICTURES DONE` at the end. If
+-- Roblox refuses one, it prints `KINGPIN STOPPED` with Roblox's words and uploads no more. It keeps the IDs in its settings,
+-- so a run that stopped goes on where it was.
+local AssetService = game:GetService("AssetService")
+local HttpService = game:GetService("HttpService")
+local StudioService = game:GetService("StudioService")
+
+-- One key for each round: under an old key, a picture that changed keeps its old ID.
+local KEPT = "MechaKingpinPictures1"
+
+-- Every window loads this plugin. Only the empty place made for it has this mark: 1 = only read the pictures, 2 = upload them.
+local mode = workspace:GetAttribute("KingpinPictureUpload")
+if (mode ~= 1 and mode ~= 2) or game:GetService("RunService"):IsRunning() then
+	return
+end
+
+-- One try: the ID, or Roblox's refusal, or the seconds to wait because it was too fast.
+local function send(image, options): (number?, string?, number?)
+	local ok, result = pcall(function()
+		return AssetService:CreatePlatformContentAsync(image, Enum.AssetType.Image, options)
+	end)
+	if ok then
+		return tonumber(string.match(result.Uri, "rbxassetid://(%d+)")), `no ID in {result.Uri}`
+	elseif typeof(result) == "table" then
+		if result.Code == "RateLimited" then
+			return nil, nil, result.RetryAfter or 60
+		end
+		return nil, `{result.Code} {result.Reason or ""}: {result.Message}`
+	end
+	-- An error that is a text comes before anything was uploaded: this Studio doesn't have the new method yet.
+	local id
+	ok, result, id = pcall(function()
+		return AssetService:CreateAssetAsync(image, Enum.AssetType.Image, options)
+	end)
+	if ok and result == Enum.CreateAssetResult.Success then
+		return id
+	elseif
+		not ok and (string.find(tostring(result), "429") or string.find(string.lower(tostring(result)), "rate limit"))
+	then
+		return nil, nil, 60
+	end
+	return nil, `{result} {id}`
+end
+
+task.defer(function()
+	local ids = plugin:GetSetting(KEPT) or {}
+	local count, new = 0, 0
+	for _, item in HttpService:JSONDecode(require(script.Parent["0"])) do
+		if mode == 1 or not ids[item.name] then
+			local ok, image = pcall(function()
+				return AssetService:CreateEditableImageAsync(Content.fromUri(`rbxasset://crate-film/{item.name}.png`))
+			end)
+			if not ok or not image then
+				warn(`KINGPIN STOPPED at {item.name} after {count}: can't read it, {image}`)
+				return
+			end
+			-- The size and the sum of some pixels, so that no wrong or shrunken picture goes up.
+			local size = image.Size
+			local pixels = image:ReadPixelsBuffer(Vector2.zero, size)
+			local sum = 0
+			for at = 0, buffer.len(pixels) - 4, 4 * 997 do
+				sum += buffer.readu8(pixels, at + 3)
+			end
+			if size.X ~= item.w or size.Y ~= item.h or math.abs(sum - item.sum) > item.sum * 0.02 + 50 then
+				warn(`KINGPIN STOPPED at {item.name} after {count}: read as {size}, sum {sum}, expected {item.w} x {item.h}, {item.sum}`)
+				return
+			end
+			local refusal: string? = "too fast ten times in a row"
+			if mode == 1 then
+				refusal = nil
+			else
+				for _ = 1, 10 do
+					local id, words, wait = send(image, {
+						CreatorId = StudioService:GetUserId(),
+						CreatorType = Enum.AssetCreatorType.User,
+						Name = `Kingpin film {item.name}`,
+						Description = "Mecha Protocol, a picture of the Kingpin crate film.",
+					})
+					if id then
+						ids[item.name] = id
+						plugin:SetSetting(KEPT, ids)
+						refusal = nil
+						new += 1
+						break
+					elseif words then
+						refusal = words
+						break
+					end
+					print(`KINGPIN waits {wait} seconds, Roblox's limit for a minute is reached`)
+					task.wait(wait)
+				end
+			end
+			image:Destroy()
+			if refusal then
+				warn(`KINGPIN STOPPED at {item.name} after {count}: {refusal}`)
+				return
+			end
+		end
+		count += 1
+		if mode == 2 then
+			print(`PICTURE {item.name} {ids[item.name]}`)
+		end
+		if count % 10 == 0 then
+			task.wait()
+		end
+	end
+	print(if mode == 1 then `KINGPIN PICTURES READ, {count} of {count}, nothing uploaded` else `KINGPIN PICTURES DONE, {count} pictures, {new} new, 0 failed`)
+end)
+]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">0</string><ProtectedString name="Source"><![CDATA[return [==[[{"name":"surface_case_color","w":1024,"h":1024,"sum":268260},{"name":"surface_case_normal","w":1024,"h":1024,"sum":268260},{"name":"surface_case_rough","w":1024,"h":1024,"sum":268260},{"name":"surface_case_metal","w":1024,"h":1024,"sum":268260},{"name":"surface_side_color","w":1024,"h":1024,"sum":268260},{"name":"surface_side_normal","w":1024,"h":1024,"sum":268260},{"name":"surface_side_rough","w":1024,"h":1024,"sum":268260},{"name":"surface_side_metal","w":1024,"h":1024,"sum":268260},{"name":"surface_side_glow","w":1024,"h":1024,"sum":268260},{"name":"surface_steel_color","w":1024,"h":1024,"sum":43288},{"name":"surface_steel_normal","w":1024,"h":1024,"sum":268260},{"name":"surface_steel_rough","w":1024,"h":1024,"sum":268260},{"name":"surface_steel_metal","w":1024,"h":1024,"sum":268260},{"name":"surface_void_color","w":1024,"h":1024,"sum":268260},{"name":"surface_void_rough","w":1024,"h":1024,"sum":268260},{"name":"surface_void_metal","w":1024,"h":1024,"sum":268260},{"name":"surface_void_glow","w":1024,"h":1024,"sum":268260},{"name":"glint-1","w":1024,"h":1024,"sum":396},{"name":"glint-2","w":1024,"h":1024,"sum":762},{"name":"glint-3","w":1024,"h":1024,"sum":2},{"name":"fall-1","w":1024,"h":1024,"sum":113125},{"name":"fall-2","w":1024,"h":1024,"sum":112892},{"name":"fall-3","w":1024,"h":1024,"sum":85994},{"name":"fall-4","w":1024,"h":1024,"sum":94345},{"name":"fall-5","w":1024,"h":1024,"sum":100546},{"name":"fall-6","w":1024,"h":1024,"sum":93495},{"name":"fall-7","w":1024,"h":1024,"sum":104846},{"name":"fall-8","w":1024,"h":1024,"sum":107213},{"name":"fall-9","w":1024,"h":1024,"sum":198661},{"name":"punch-1","w":1024,"h":1024,"sum":125705},{"name":"punch-2","w":1024,"h":1024,"sum":145060},{"name":"punch-3","w":1024,"h":1024,"sum":132180},{"name":"punch-4","w":1024,"h":1024,"sum":130130},{"name":"punch-5","w":1024,"h":1024,"sum":70396},{"name":"wide-1","w":1024,"h":1024,"sum":34952},{"name":"wide-2","w":1024,"h":1024,"sum":34562},{"name":"wide-3","w":1024,"h":1024,"sum":34884},{"name":"wide-4","w":1024,"h":1024,"sum":66323},{"name":"wide-5","w":1024,"h":1024,"sum":95866},{"name":"wide-6","w":1024,"h":1024,"sum":94774},{"name":"land-1","w":1024,"h":1024,"sum":188550},{"name":"land-2","w":1024,"h":1024,"sum":112795},{"name":"land-3","w":1024,"h":1024,"sum":60340},{"name":"land-4","w":1024,"h":1024,"sum":31887},{"name":"land-5","w":1024,"h":1024,"sum":24621},{"name":"land-6","w":1024,"h":1024,"sum":16369},{"name":"lock-1","w":1024,"h":1024,"sum":0},{"name":"lock-2","w":1024,"h":1024,"sum":6813},{"name":"lock-3","w":1024,"h":1024,"sum":17295},{"name":"lock-4","w":1024,"h":1024,"sum":16650},{"name":"lock-5","w":1024,"h":1024,"sum":16454},{"name":"lock-6","w":1024,"h":1024,"sum":14986},{"name":"lock-7","w":1024,"h":1024,"sum":14012},{"name":"lock-8","w":1024,"h":1024,"sum":10433},{"name":"lock-9","w":1024,"h":1024,"sum":15109},{"name":"lock-10","w":1024,"h":1024,"sum":4162},{"name":"open-1","w":1024,"h":1024,"sum":32393},{"name":"open-2","w":1024,"h":1024,"sum":58023},{"name":"open-3","w":1024,"h":1024,"sum":43929},{"name":"open-4","w":1024,"h":1024,"sum":39378},{"name":"open-5","w":1024,"h":1024,"sum":29821},{"name":"rise-1","w":1024,"h":1024,"sum":36607},{"name":"rise-2","w":1024,"h":1024,"sum":22750},{"name":"rise-3","w":1024,"h":1024,"sum":28441},{"name":"rise-4","w":1024,"h":1024,"sum":40677},{"name":"rise-5","w":1024,"h":1024,"sum":48394},{"name":"rise-6","w":1024,"h":1024,"sum":26931},{"name":"rise2-1","w":1024,"h":1024,"sum":56428},{"name":"rise2-2","w":1024,"h":1024,"sum":64142},{"name":"rise2-3","w":1024,"h":1024,"sum":116568},{"name":"rise2-4","w":1024,"h":1024,"sum":202042},{"name":"rise2-5","w":1024,"h":1024,"sum":243015},{"name":"rise2-6","w":1024,"h":1024,"sum":244800},{"name":"rise2-7","w":1024,"h":1024,"sum":244800},{"name":"rise2-8","w":1024,"h":1024,"sum":244800},{"name":"rise2-9","w":1024,"h":1024,"sum":244800},{"name":"rise2-10","w":1024,"h":1024,"sum":244800},{"name":"rise2-11","w":1024,"h":1024,"sum":244800},{"name":"rise2-12","w":1024,"h":1024,"sum":244800},{"name":"build-1","w":1024,"h":1024,"sum":244800},{"name":"build-2","w":1024,"h":1024,"sum":244800},{"name":"build-3","w":1024,"h":1024,"sum":244800},{"name":"build-4","w":1024,"h":1024,"sum":244800},{"name":"build-5","w":1024,"h":1024,"sum":244800},{"name":"build-6","w":1024,"h":1024,"sum":244800},{"name":"build-7","w":1024,"h":1024,"sum":244800},{"name":"build-8","w":1024,"h":1024,"sum":244800},{"name":"build-9","w":1024,"h":1024,"sum":244800},{"name":"build-10","w":1024,"h":1024,"sum":244800},{"name":"build-11","w":1024,"h":1024,"sum":244800},{"name":"build-12","w":1024,"h":1024,"sum":244800},{"name":"build-13","w":1024,"h":1024,"sum":244800},{"name":"build-14","w":1024,"h":1024,"sum":244800},{"name":"build-15","w":1024,"h":1024,"sum":244800},{"name":"buildx-1","w":1024,"h":1024,"sum":1433},{"name":"buildx-2","w":1024,"h":1024,"sum":2261},{"name":"buildx-3","w":1024,"h":1024,"sum":3464},{"name":"buildx-4","w":1024,"h":1024,"sum":4522},{"name":"buildx-5","w":1024,"h":1024,"sum":5053},{"name":"buildx-6","w":1024,"h":1024,"sum":2103},{"name":"m1-1","w":1024,"h":1024,"sum":246840},{"name":"m1-2","w":1024,"h":1024,"sum":246840},{"name":"m1x-1","w":1024,"h":1024,"sum":27935},{"name":"m1x-2","w":1024,"h":1024,"sum":19527},{"name":"m1x-3","w":1024,"h":1024,"sum":15291},{"name":"m1x-4","w":1024,"h":1024,"sum":15144},{"name":"m2-1","w":1024,"h":1024,"sum":246840},{"name":"m2-2","w":1024,"h":1024,"sum":246840},{"name":"m2x-1","w":1024,"h":1024,"sum":45312},{"name":"m2x-2","w":1024,"h":1024,"sum":48233},{"name":"m2x-3","w":1024,"h":1024,"sum":48425},{"name":"m2x-4","w":1024,"h":1024,"sum":12346},{"name":"show-1","w":1024,"h":1024,"sum":8890},{"name":"show-2","w":1024,"h":1024,"sum":13474},{"name":"show-3","w":1024,"h":1024,"sum":18202},{"name":"show-4","w":1024,"h":1024,"sum":21488},{"name":"show-5","w":1024,"h":1024,"sum":26712},{"name":"show-6","w":1024,"h":1024,"sum":61084},{"name":"show-7","w":1024,"h":1024,"sum":33407},{"name":"show-8","w":1024,"h":1024,"sum":22900},{"name":"show-9","w":1024,"h":1024,"sum":20960},{"name":"show-10","w":1024,"h":1024,"sum":20142},{"name":"show-11","w":1024,"h":1024,"sum":20976},{"name":"vignette","w":960,"h":540,"sum":12966},{"name":"crater-heat","w":1024,"h":1024,"sum":190975},{"name":"sky-day1-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day1-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day2-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day2-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day3-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day3-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day4-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day4-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day5-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day5-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day6-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day6-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day7-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day7-2","w":1024,"h":1024,"sum":268260},{"name":"sky-day8-1","w":1024,"h":1024,"sum":268260},{"name":"sky-day8-2","w":1024,"h":1024,"sum":268260},{"name":"dusk-1","w":1024,"h":1024,"sum":164673},{"name":"dusk-2","w":1024,"h":1024,"sum":164673},{"name":"dusk-3","w":1024,"h":1024,"sum":164673},{"name":"dusk-4","w":1024,"h":1024,"sum":164673},{"name":"dusk-5","w":1024,"h":1024,"sum":164673},{"name":"dusk-6","w":1024,"h":1024,"sum":164673},{"name":"dusk-7","w":1024,"h":1024,"sum":164673},{"name":"dusk-8","w":1024,"h":1024,"sum":164673},{"name":"sky-fall-1","w":1024,"h":1024,"sum":268260},{"name":"sky-fall-2","w":1024,"h":1024,"sum":268260},{"name":"sky-punch-1","w":1024,"h":1024,"sum":268260},{"name":"sky-punch-2","w":1024,"h":1024,"sum":268260},{"name":"sky-wide-1","w":1024,"h":1024,"sum":268260},{"name":"sky-wide-2","w":1024,"h":1024,"sum":268260},{"name":"sky-show-1","w":1024,"h":1024,"sum":268260},{"name":"sky-show-2","w":1024,"h":1024,"sum":268260},{"name":"gold-Bk","w":512,"h":512,"sum":67065},{"name":"gold-Dn","w":512,"h":512,"sum":67065},{"name":"gold-Ft","w":512,"h":512,"sum":67065},{"name":"gold-Lf","w":512,"h":512,"sum":67065},{"name":"gold-Rt","w":512,"h":512,"sum":67065},{"name":"gold-Up","w":512,"h":512,"sum":67065},{"name":"gun-Bk","w":512,"h":512,"sum":67065},{"name":"gun-Dn","w":512,"h":512,"sum":67065},{"name":"gun-Ft","w":512,"h":512,"sum":67065},{"name":"gun-Lf","w":512,"h":512,"sum":67065},{"name":"gun-Rt","w":512,"h":512,"sum":67065},{"name":"gun-Up","w":512,"h":512,"sum":67065}]]==]]]></ProtectedString></Properties></Item></Item></roblox>
