@@ -27,3 +27,7 @@ assert(
 	string.find(fs.readFile("src/client/LevelCard.luau"), "HangarHead.belowLevel(gui)", 1, true),
 	"the level card doesn't start right below the level"
 )
+
+-- A line that is too long for the room beside the level wraps. AutomaticSize kept the room of one line, so an iPhone on its
+-- side showed "TAKE PARTS OFF: 2,500 POWER AT" in Studio on 2026-12-25.
+assert(not string.find(source, "AutomaticSize.Y else", 1, true), "the HUD trusts AutomaticSize with lines that wrap")

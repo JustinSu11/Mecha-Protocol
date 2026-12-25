@@ -72,10 +72,11 @@ local tips = Instance.new("RemoteEvent")
 tips.Name = "Tips"
 tips.Parent = ReplicatedStorage
 
--- Pushes the mech away from whoever hit it. `share` is how strong the hit is next to its whole health.
+-- Pushes the mech away from whoever hit it. `share` is how strong the hit is next to its whole health. The target of a new
+-- player's first fight pushes nobody: on 2026-12-25 it knocked one over seconds after they had learned to walk.
 local function push(mech: Model, target: BasePart, attacker: Model, share: number, light: boolean, owner: Player?)
 	local from = attacker.PrimaryPart
-	if not from or share <= 0 then
+	if not from or share <= 0 or attacker:GetAttribute("TargetOf") ~= nil then
 		return
 	end
 	local way = (target.Position - from.Position) * Vector3.new(1, 0, 1)
