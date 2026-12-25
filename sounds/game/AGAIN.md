@@ -27,7 +27,7 @@ He is right. None of your deliveries names a reference that you looked for yours
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
 | `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
-**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **Leave `BoostEmpty` alone:** he wants thrusters that never run out. The other 35 on his page are still waiting for him, and what he sends back comes into this table.
+**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. The other 35 on his page are still waiting for him, and what he sends back comes into this table.
 
 ## Rules for this round
 
@@ -77,7 +77,6 @@ He is right. None of your deliveries names a reference that you looked for yours
 | `Repair`, 1.2 s | "However robocraft does it" | Robocraft [beeps when a mech starts to mend](https://www.indiedb.com/games/robocraft/news/robocraft-full-spectrum-combat-now-live). We found no clean recording | Three soft, quick beeps, then a warm hum that rises while pieces lock back on |
 | `Spotted`, C 0.5 s, D 1.4 s | "However robocraft does it" | Robocraft plays ["a 'blip' on their HUD map, a sound effect, and some voice over from your robocom saying 'Enemy Spotted'"](https://store.steampowered.com/news/app/301520/view/2882822940996071156) | C: a soft radar blip of two notes. D: the same blip, then a calm machine voice says "Enemy spotted". This is the only sound that may have a voice, because he asked for Robocraft's way |
 | `EnergyEmpty`, 0.3 s, at most twice a second | "However robocraft does it" | We found nothing on what Robocraft plays here | A dull double click and a short whir that sinks. Your first two had 79% above 3 kHz, so far lower |
-| `BoostEmpty`, 0.5 s, quiet | "However robocraft does it" | Robocraft's thrusters never ran out, as far as we know | The thruster coughs twice and winds down |
 | `AbilityReady`, 0.5 s | "However robocraft does it" | We found nothing on what Robocraft plays here | One warm chime of two rising notes, quieter than any gun, with little above 3 kHz |
 
 ## Movement
