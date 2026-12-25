@@ -6,8 +6,9 @@ local Clock = {}
 export type Phase = "Break" | "Launch" | "Fight" | "End"
 -- What an admin can do to the clock from the panel.
 export type Step = "start" | "skip" | "end"
--- `counting` is whether the break has a clock, which it only has while somebody is queued.
-export type State = { phase: Phase, timeLeft: number, counting: boolean, contested: boolean }
+-- `counting` is whether the break has a clock, which it only has while somebody is queued. `decided` is how many seconds ago
+-- the last rival was destroyed.
+export type State = { phase: Phase, timeLeft: number, counting: boolean, contested: boolean, decided: number? }
 -- `all` counts the squads on the server, and `queued` those of them that wait for the next match. `bots` are the squads of bots
 -- that would join them. `boarded` counts the squads that went up, bots too, and `alive` those that still have a working mech.
 -- `again` is whether everyone of the last match who is still here is queued again.
@@ -28,6 +29,8 @@ export type Counts = {
 
 -- Seconds. A match starts this long after the first squad queued at most, and sooner once every squad is queued.
 local LONGEST_WAIT, ALL_QUEUED = 20, 5
+-- A decided fight goes on for this long, so the winner sees the last mech explode, in their own.
+local LAST_LOOK = 2.5
 local LENGTHS: { [Phase]: number } = {
 	Break = 0,
 	Launch = 15,
@@ -39,6 +42,7 @@ local function enter(state: State, phase: Phase): Phase
 	state.phase = phase
 	state.timeLeft = LENGTHS[phase]
 	state.counting = false
+	state.decided = nil
 	return phase
 end
 
@@ -100,7 +104,8 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 		state.timeLeft = left
 		-- A test match with one squad has no rival to outlive, so it runs until that squad is gone.
 		local over = counts.alive <= (if state.contested then 1 else 0)
-		if over or left <= 0 then
+		state.decided = if over and counts.alive > 0 then (state.decided or 0) + seconds else nil
+		if left <= 0 or (over and (state.decided or LAST_LOOK) >= LAST_LOOK) then
 			return enter(state, "End")
 		end
 	else

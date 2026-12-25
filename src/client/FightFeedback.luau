@@ -147,7 +147,9 @@ function FightFeedback.start()
 	RunService.PreRender:Connect(function(step)
 		local now = os.clock()
 		local mech = mechs:FindFirstChild(name)
-		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
+		-- What practice targets took counts for nothing else, but the player wants to see it.
+		local nowDealt = number(mech, "Dealt", 0) + math.floor(number(mech, "Practiced", 0))
+		local nowPower = number(mech, "PowerLeft", 1)
 		local nowTaken, nowKills = number(mech, "Taken", 0), number(mech, "Kills", 0)
 		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
 		if mech ~= watched then

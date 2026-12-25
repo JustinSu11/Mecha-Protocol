@@ -39,6 +39,8 @@ function PilotSounds.start()
 
 	local watched: Model? = nil
 	local boost, isWaiting = 1, false
+	-- Whether this press of the trigger clicked already.
+	local hasClicked = false
 	RunService.PreRender:Connect(function()
 		local mech = fighting()
 		if not mech then
@@ -59,9 +61,13 @@ function PilotSounds.start()
 			GameSounds.play("AbilityReady")
 		end
 		boost, isWaiting = nowBoost, nowWaiting
-		-- The sound's own gap makes this a click now and then, for as long as they hold it. Jammed guns say so themselves.
+		-- One click for each press: with the trigger held, the energy runs out again after every shot. Jammed guns say so
+		-- themselves.
 		local isJammed = Ability.left(number(mech, "JammedUntil", 0), now) > 0
-		if Trigger.isHeld(mech) and not isJammed and Crosshair.isShort(mech, now) then
+		if not Trigger.isHeld(mech) then
+			hasClicked = false
+		elseif not hasClicked and not isJammed and Crosshair.isShort(mech, now) then
+			hasClicked = true
 			GameSounds.play("EnergyEmpty")
 		end
 	end)
