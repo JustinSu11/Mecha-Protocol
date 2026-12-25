@@ -63,42 +63,30 @@ local function set(name: string, value: any)
 	changed[name].fire()
 end
 
-local function newBubble(): any
+local function newBubble(class: string): any
 	bubbles += 1
 	latest = {
+		class = class,
 		Destroy = function()
 			bubbles -= 1
 		end,
-		FindFirstChild = function(self)
-			return self.lines
+		IsA = function(self, name)
+			return self.class == name
 		end,
 	}
 	return latest
 end
 local Instances = {
 	new = function(class: string)
-		return if class == "Part" then newBubble() else {}
+		return if class == "Part" then newBubble(class) else {}
 	end,
 }
--- The mesh of the ball is 2 studs wide, and the one of the lines on it a tiny bit less.
 local hasMeshes, rounded = false, 0
 local loaded: any = nil
 local function copy(name: string): any
-	if not hasMeshes then
-		return nil
-	elseif name == "ShieldBall" then
-		return newBubble()
-	end
-	assert(name == "ShieldLines")
-	latest.lines = {
-		Size = roblox.Vector3.one * 1.99,
-		IsA = function()
-			return true
-		end,
-	}
-	return latest.lines
+	assert(name == "ShieldBall", "A shield that nobody hits shows more than its bubble")
+	return if hasMeshes then newBubble("MeshPart") else nil
 end
-local render = signal()
 local camera = { CFrame = roblox.CFrame.new() }
 local shattered: { { hit: any, always: boolean? } } = {}
 local touched: { { way: any, reach: number, always: boolean? } } = {}
@@ -136,7 +124,6 @@ local folder = {
 }
 local services: { [string]: any } = {
 	Players = { LocalPlayer = { UserId = 7 } },
-	RunService = { PreRender = render },
 	ReplicatedStorage = {
 		WaitForChild = function()
 			return folder
@@ -187,11 +174,13 @@ local corner = roblox.Vector3.new(50, 5, 50).Magnitude
 local radius = latest.Size.X / 2
 assert(radius > corner and radius < corner * 1.1, `A mech that reaches {corner} studs has a bubble of {radius}`)
 assert(rounded == 1, "Roblox's own ball shows its corners")
--- Once the meshes have loaded, a smooth ball with lines on it takes the place of Roblox's ball, also on a mech that was
--- there before them.
+-- "It should be more faint": the bubble is see-through from the start.
+assert(latest.Transparency >= 0.4 and latest.Transparency < 1, "The bubble isn't faint")
+-- Once the meshes have loaded, a smooth ball takes the place of Roblox's ball, also on a mech that was there before them.
 hasMeshes = true
 loaded()
-assert(bubbles == 1 and latest.lines and rounded == 1, "A bubble from before the meshes had loaded has no honeycomb")
+assert(bubbles == 1 and latest.class == "MeshPart", "A bubble from before the meshes had loaded keeps its corners")
+assert(latest.Transparency >= 0.4 and rounded == 1, "The smooth bubble isn't faint")
 set("Shield", 0)
 assert(bubbles == 0, "The bubble outlived the shield")
 assert(#shattered == 1 and not shattered[1].hit, "A shield that broke didn't shatter")
@@ -206,24 +195,14 @@ for left = 15, 300, 15 do
 	assert(bubbles == 1, "A shield that refills has no bubble")
 end
 assert(measured == 1, `The mech was measured {measured} times while its shield refilled`)
-assert(rounded == 1 and latest.lines.Parent == latest, "The bubble has no honeycomb")
-assert(math.abs(latest.lines.Size.X / latest.Size.X - 0.995) < 0.001, "The honeycomb doesn't fit its ball")
--- The lines fade out before they are so thin that they flicker.
-local function clearAt(distance: number): number
-	latest.lines.Position = roblox.Vector3.new(0, 0, distance)
-	render.fire()
-	return latest.lines.Transparency
-end
-assert(clearAt(100) == 0 and clearAt(400) == 0 and clearAt(650) == 1 and clearAt(3000) == 1)
-assert(clearAt(500) > 0 and clearAt(500) < clearAt(600), "The lines vanish at once")
-
--- Justin picked on 2026-12-25 that a few tiles light up around each hit, and that all of them shatter at the end. They
--- start where the last hit was. A machine gun's small shots light up fewer than a cannon.
+assert(rounded == 1 and latest.class == "MeshPart", "A shield that came back has corners")
+-- Justin wants a wave to pass over the honeycomb from each hit, and all of it to shatter at the end, from where the last
+-- hit was. A machine gun's small shots send a smaller wave than a cannon.
 local east, west = { at = nil, normal = roblox.Vector3.xAxis }, { at = nil, normal = -roblox.Vector3.xAxis }
 Shields.light(mech, east, true, false)
 Shields.light(mech, west, false, true)
 assert(#touched == 2 and touched[1].reach < touched[2].reach, "A small shot lights up as much as a big one")
-assert(touched[2].reach < 0.5, "A hit lights up the whole bubble")
+assert(touched[2].reach <= 0.5, "The ripple of a hit runs over more than half of the bubble")
 set("Shield", 0)
 assert(#shattered == 2 and (shattered[2].hit - west.normal).Magnitude < 1e-6, "It doesn't shatter from the last hit")
 -- Players see what their own shots do however far away it is.

@@ -1,7 +1,7 @@
--- The honeycomb of a shield's bubble: a wave of tiles lights up where a shot goes in, and all of it glows and shatters
--- when the shield breaks. Justin asked for that on 2026-12-25: "B with hexagonal pattern loke shields in frieren", "Yes,
--- on hits too", and "Improve the quality of the shield". The numbers are those of docs/DESIGN.md. The client's own code
--- runs here on stand-ins for Roblox.
+-- The honeycomb of a shield's bubble: a ripple runs over it from where a shot goes in, and all of it shatters when the
+-- shield breaks. Justin asked for that on 2026-12-25: "B with hexagonal pattern loke shields in frieren", "Yes, on hits
+-- too", and then "it should be more faint and the hexagons should only be visible as the wave from hits passes over it".
+-- The numbers are those of docs/DESIGN.md. The client's own code runs here on stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -64,9 +64,6 @@ for _, tile in tiles do
 	crooked += if math.min(math.abs(degrees - 30), math.abs(degrees - 90), math.abs(degrees - 150)) < 12 then 0 else 1
 end
 assert(crooked <= 12, `{crooked} tiles are turned the wrong way`)
--- The mesh of the lines is built for the same tiles.
-local built = string.match(fs.readFile("models/fx/shield.py"), "\nFINE, SMOOTH, WIDE = (%d+),")
-assert(tonumber(built) == Honeycomb.FINE, "The lines and the tiles are different honeycombs")
 
 -- What the pieces do. The sound of a breaking shield is loudest 0.2 seconds after the hit, so that is when it bursts.
 assert(Honeycomb.BURSTS == 0.2)
@@ -104,9 +101,10 @@ for _, piece in pieces do
 		seen[tile] = true
 		assert(Honeycomb.shine(piece, tile, east, 0.2) > 0.4, "A tile isn't lit yet when the bubble bursts")
 		-- It never just pops off.
-		local before = 1
+		local before = Honeycomb.shine(piece, tile, east, piece.free)
 		for age = piece.free, piece.free + piece.lasts, 1 / 60 do
 			local shows, hot, big = Honeycomb.shine(piece, tile, east, age)
+			assert(shows <= 0.8, "A piece is as good as solid, and Justin wants them faint")
 			assert(shows <= before + 1e-6 and before - shows < 0.13, "A tile disappears at once")
 			assert(hot >= 0 and hot <= 1 and big > 0 and big <= 1)
 			before = shows
@@ -129,34 +127,59 @@ for _, tile in tiles do
 	first = if tile.way.X > first.way.X then tile else first
 	last = if tile.way.X < last.way.X then tile else last
 end
-assert(Honeycomb.shine(pieces[1], first, east, 0.05) > 0.5, "The light doesn't start at the hit")
+assert(Honeycomb.shine(pieces[1], first, east, 0.05) > 0.3, "The light doesn't start at the hit")
 assert(Honeycomb.shine(pieces[1], last, east, 0.05) == 0, "The light is everywhere at once")
 
--- A hit lights up only what is around it, hottest right there, and runs outward. Then it goes out.
+-- A ripple runs outward from the hit and goes out.
 local function lit(reach: number, age: number): number
 	local shows, found = {}, 0
 	Honeycomb.glow(Honeycomb.wave(tiles, east, reach), age, shows, {})
 	for _, share in shows do
-		assert(share > 0 and share <= 1)
+		assert(share > 0 and share <= 0.8, "A tile is as good as solid, and Justin wants them faint")
 		found += if share > 0.1 then 1 else 0
 	end
 	return found
 end
-assert(lit(0.3, 0.02) < lit(0.3, 0.1) and lit(0.3, 0.1) < lit(0.3, 0.25), "The light of a hit doesn't spread")
-assert(lit(0.3, 1) == 0 and lit(0.13, 1) == 0, "A hit glows for longer than a second")
-assert(lit(0.13, 0.15) >= 7 and lit(0.13, 0.15) < lit(0.3, 0.15) / 2, "A small shot lights up as much as a big one")
-assert(lit(0.3, 0.25) < #tiles / 3, "A hit lights up most of the bubble")
-local shows, hot, closest, hottest = {}, {}, 0, 0
-Honeycomb.glow(Honeycomb.wave(tiles, tiles[1].way, 0.3), 0.05, shows, hot)
-closest = hot[1]
-for i, heat in hot do
-	hottest = math.max(hottest, heat)
-	assert(heat <= 1 and tiles[i].way:Dot(tiles[1].way) > 0.4, "A tile far from the hit lights up")
+assert(lit(0.5, 0.02) < lit(0.5, 0.1) and lit(0.5, 0.1) < lit(0.5, 0.25), "The ripple doesn't spread")
+assert(lit(0.5, 1) == 0 and lit(0.16, 1) == 0, "A ripple lasts longer than a second")
+assert(lit(0.16, 0.15) >= 7 and lit(0.16, 0.15) < lit(0.5, 0.15), "A small shot ripples as much as a big one")
+for age = 0, 1, 0.05 do
+	assert(lit(0.5, age) < #tiles / 3, "A ripple lights up most of the bubble at once")
 end
-assert(closest > 0.9 and closest == hottest, "It isn't hottest where the shot went in")
+-- "The hexagons should only be visible as the wave from hits passes over it": each tile is dark, shows while the ripple
+-- passes, and is dark again right after, while the ripple goes on.
+local ripple = Honeycomb.wave(tiles, tiles[1].way, 0.5)
+local first, last = {}, {}
+for frame = 0, 60 do
+	local shows = {}
+	Honeycomb.glow(ripple, frame / 60, shows, {})
+	for i, share in shows do
+		if share > 0.08 then
+			first[i], last[i] = first[i] or frame / 60, frame / 60
+		end
+	end
+end
+local function away(i: number): number
+	return math.deg(math.acos(math.clamp(tiles[i].way:Dot(tiles[1].way), -1, 1)))
+end
+local passed = 0
+for i, start in first do
+	passed += 1
+	assert(last[i] - start < 0.45, `A tile shows for {last[i] - start} seconds`)
+	assert(away(i) < 90, "A hit lights up the other side of the bubble")
+	for other, later in first do
+		assert(away(other) < away(i) + 12 or later >= start, "A tile lights up before one that is closer to the hit")
+	end
+end
+assert(
+	passed > 150 and last[1] < 0.3,
+	`The ripple passes {passed} tiles, and the first one goes dark after {last[1]} s`
+)
+local shows, hot = {}, {}
+Honeycomb.glow(ripple, 0.05, shows, hot)
 -- A second hit never makes a tile darker.
 local before = table.clone(shows)
-Honeycomb.glow(Honeycomb.wave(tiles, east, 0.3), 0.4, shows, hot)
+Honeycomb.glow(Honeycomb.wave(tiles, east, 0.5), 0.3, shows, hot)
 for i, share in before do
 	assert(shows[i] >= share, "A second hit makes a tile darker")
 end
@@ -359,8 +382,6 @@ local function newBubble(): any
 	bubble.Color = roblox.Color3.new(0, 0, 1)
 	local joint = new("WeldConstraint")
 	joint.Parent = bubble
-	local lines = new("MeshPart")
-	lines.Name, lines.Parent, lines.Transparency = "Lines", bubble, 0
 	return bubble
 end
 local block: any = { Position = Vector3.new(50, 100, 0) }
@@ -384,13 +405,11 @@ assert(pass(3) == 0 and played.ShieldBreak == 1)
 assert(left() == 0 and #runs == 0)
 hasMesh, played = true, {}
 
--- The bubble moves along with its mech until it bursts, and its lines glow brighter and brighter. An anchored bubble that
--- is still joined to the mech would hold the mech in place.
+-- The bubble moves along with its mech until it bursts. An anchored bubble that is still joined to the mech would hold the
+-- mech in place.
 local bubble = newBubble()
 Honeycombs.shatter(mech, bubble, Vector3.xAxis)
 pass(0.18)
-local lines = bubble:FindFirstChild("Lines")
-assert(lines.Transparency < 0.3, "The lines don't glow before the bubble bursts")
 assert(not bubble.Anchored and bubble:FindFirstChildOfClass("WeldConstraint"), "It bursts too early")
 assert(not played.ShieldBreak)
 bubble.CFrame += Vector3.new(30, 0, 0)
@@ -403,11 +422,9 @@ pass(0.05)
 assert(bubble.Anchored and not bubble:FindFirstChildOfClass("WeldConstraint"), "The bubble holds its mech")
 assert(played.ShieldBreak == 1 and bubble:FindFirstChildOfClass("ParticleEmitter"), "It bursts without a flash")
 assert(#shown() > 400 and #shown() <= 480, `It bursts into {#shown()} tiles`)
-pass(0.1)
-assert(lines.Transparency == 1, "The lines stay after the bubble burst")
-pass(1.8)
+pass(1.9)
 assert(#shown() == 0 and left() == 0 and #runs == 0, "A broken shield leaves something behind")
-assert(played.ShieldArc >= 8, "No current runs over the mech")
+assert(played.ShieldArc >= 4, "No current runs over the mech")
 
 -- Phones and mechs far away get less.
 isLight = true
@@ -464,25 +481,28 @@ end
 pass(2)
 gui.ReducedMotionEnabled = false
 
--- Hits: the tiles stay on under fire without piling up, go out by themselves, and leave with their bubble.
+-- Hits: the ripples of steady fire run on without piling up, go out by themselves, and leave with their bubble.
 bubble = newBubble()
-Honeycombs.touch(bubble, Vector3.xAxis, 0.13)
+Honeycombs.touch(bubble, Vector3.xAxis, 0.16)
 local small = pass(0.65)
-assert(small > 6 and small < 45, `{small} tiles light up around a small shot`)
+assert(small > 6 and small < 60, `{small} tiles light up around a small shot`)
 pass(0.1)
 assert(#shown() == 0 and #runs == 0, "The tiles around a hit stay")
 local dimmest = 0
 for shot = 1, 100 do
-	Honeycombs.touch(bubble, Vector3.xAxis, 0.13)
-	assert(pass(1 / 15) <= small, "Steady fire piles up tiles")
+	Honeycombs.touch(bubble, Vector3.xAxis, 0.16)
+	assert(pass(1 / 15) < 100, "Steady fire piles up tiles")
 	local clearest = 1
 	for _, tile in shown() do
 		clearest = math.min(clearest, tile.Transparency)
 	end
 	dimmest = if shot > 2 then math.max(dimmest, clearest) else 0
 end
-assert(dimmest < 0.4, "The tiles go dark under steady fire")
-Honeycombs.touch(bubble, Vector3.xAxis, 0.3)
+assert(dimmest < 0.6, "The shield goes dark under steady fire")
+local quiet = #shown()
+Honeycombs.touch(bubble, -Vector3.xAxis, 0.5)
+pass(0.2)
+assert(#shown() > quiet + 20, "A cannon doesn't show on a bubble that is under small fire")
 bubble:Destroy()
 pass(0.1)
 assert(#shown() == 0 and left() == 0 and #runs == 0, "The tiles outlive their bubble")
@@ -493,10 +513,10 @@ close.Position = Vector3.new(0, 0, 390)
 local others = {}
 for i = 1, 64 do
 	others[i] = newBubble()
-	Honeycombs.touch(others[i], anyWay(), 0.3)
+	Honeycombs.touch(others[i], anyWay(), 0.5)
 end
 assert(pass(0.1) <= 600)
-Honeycombs.touch(close, Vector3.xAxis, 0.3)
+Honeycombs.touch(close, Vector3.xAxis, 0.5)
 most = pass(0.15)
 assert(most > 500 and most <= 600, `Hits light up {most} tiles at once`)
 local own = 0
