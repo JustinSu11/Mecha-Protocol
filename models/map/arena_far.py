@@ -729,7 +729,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     still, wood = Far("FarLandmarks", "FarWrecks", STILL), Far("FarTrees", "FarWrecks", STILL)
     # A map with many boulders has less for each.
     lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
-    most = min(BOULDER, (wrecks.MOST - GROUND - 100) // max(1, lying))
+    most = min(BOULDER, (wrecks.MOST - len(earth.triangles)) // max(1, lying))
     boulders = {}
     for thing in wrecks.boulders():
         places, list_ = joined(thing)

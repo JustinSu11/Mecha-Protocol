@@ -85,6 +85,9 @@ class Places:
     def fits(self, circles, _):
         """Whether the biggest mech still gets everywhere, whichever wrecks a match has. If so, they count from now on."""
         circles = np.array(circles)
+        under = footing.over_sea(S.H, circles[:, 0], circles[:, 1])
+        if np.median(under) - under.min() > footing.HIGHEST:
+            return False  # it would reach out over an edge
         if not S.clear_of(circles) or S.gaps(circles) or not S.check(circles):
             return False
         S.keep(circles)
