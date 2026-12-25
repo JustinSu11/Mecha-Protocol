@@ -16,7 +16,7 @@ for row, nod in { 0, -12, 12 } do
 		local pilot = look:Clone()
 		pilot.Name = `{look.Name}{nod}`
 		pilot.HumanoidRootPart.Anchored = true
-		pilot:PivotTo(CFrame.new(-4000 + (n - 1) * 7, 900 - row * 10, 0))
+		pilot:PivotTo(CFrame.new(-4000 + (n - 1) * 7, 12900 - row * 10, 0))
 		pilot.Parent = view
 		-- The neck is an AnimationConstraint, which only moves in Play, so the head and what it wears are turned by hand.
 		local neck = pilot.UpperTorso.NeckRigAttachment.WorldCFrame

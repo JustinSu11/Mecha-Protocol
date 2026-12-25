@@ -40,7 +40,7 @@ for _, name in NAMES do
 	end
 end
 print(`WEAK moved {#old:GetChildren()} old models away, now the plugins build the new ones`)
-workspace:SetAttribute("BuildWeakModels", true)
+workspace:SetAttribute("BuildWeakParts2", true)
 task.spawn(function()
 	local wanted = 0
 	for _ in MESHES do

@@ -3,7 +3,7 @@
 Asked for by Justin: "Yes, all of them" (2026-12-24 11:01 UTC), "Start getting them in when they pass" (11:02 UTC), "yes you can upload tonights finished parts" (12:06 UTC), and for the 26 repaired parts and the pilots "Yes to all 4 of what needs me" (23:55 UTC), and again for all of it "Yes upload hangar and yard, first arena, 7 maps, icons, parts and pilots" (2026-12-25 03:15 UTC).
 
 1. The version saved before this swap is the way back. Write its number down.
-2. Put the four `WeakSwap_*.rbxmx` into the Plugins folder before you open the window. They hold asset IDs only, upload nothing, and only answer the signal `BuildWeakModels`. Make sure that the plugin of the first swap (`WeakSwap.rbxmx`) is gone.
+2. Put the four `WeakSwap_*.rbxmx` into the Plugins folder before you open the window. They hold asset IDs only, upload nothing, and only answer the signal `BuildWeakParts2`, which nothing else uses, so they can be in the folder together with the plugin of the first swap.
 3. Run `swap.luau` in Edit. It stops before it changes anything if one of the 209 parts (names in `parts.txt`) has no model yet. Wait for `WEAK ok: 369 of 369 models`. On `WEAK WRONG`: run `undo.luau`, report the line.
 4. Check, then run `done.luau`. It deletes the old models that `swap.luau` keeps in `ServerStorage.WeakOld` until then. `undo.luau` only works before this step.
 5. Run `pilots.luau`. It gives the eight pilots in `ServerStorage.PilotLooks` their new outfits and must print `PILOT done: 8 of 8 looks`. The way back is `PilotLooks-old.rbxm`.

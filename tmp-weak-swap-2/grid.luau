@@ -34,7 +34,7 @@ end
 
 for n, id in NAMES do
 	local page, k = (n - 1) // PER, (n - 1) % PER
-	local center = CFrame.new(page * 1500 + (k % 4) * STEP, 900 - (k // 4) * STEP, 0)
+	local center = CFrame.new(page * 1500 + (k % 4) * STEP, 12900 - (k // 4) * STEP, 0)
 	local cube = Instance.new("Part")
 	cube.Size, cube.CFrame, cube.Anchored = Vector3.new(10, 10, 10), center, true
 	cube.Color, cube.Material, cube.Parent = Color3.fromRGB(120, 124, 130), Enum.Material.Metal, grid
@@ -65,7 +65,7 @@ for n, id in NAMES do
 end
 -- side: "front" (default) or "back".
 _G.WeakView = function(n, side)
-	local middle = Vector3.new((n - 1) * 1500 + 1.5 * STEP, 900 - STEP, 0)
+	local middle = Vector3.new((n - 1) * 1500 + 1.5 * STEP, 12900 - STEP, 0)
 	local camera = workspace.CurrentCamera
 	camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, 50
 	camera.CFrame = CFrame.lookAt(middle + Vector3.new(-90, 70, if side == "back" then 520 else -520), middle)
