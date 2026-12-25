@@ -366,8 +366,14 @@ def put_robots(places):
     made = [wrecks.lost_mech(kind) for kind in range(1, 6)]
     listed = [game(place) for place in places.fixed]
     height = with_pieces(land, listed)
-    low, high = ndimage.minimum_filter(land.height, 21), ndimage.maximum_filter(land.height, 21)
-    level = (high - low < 7) & (land.road > 100) & (ndimage.maximum_filter(land.slope, 21) < 20)
+
+    def even(room, most, road):
+        """Where a mech can lie: how many cells are level around it, how much they may differ, and how far the road is."""
+        low, high = ndimage.minimum_filter(land.height, room), ndimage.maximum_filter(land.height, room)
+        return (high - low < most) & (land.road > road)
+
+    # Where a lift has no good place in view, a tighter one has to do.
+    tries = ((even(27, 7, 112), 190, 350, 300, (300, 660)), (even(19, 11, 90), 165, 330, 200, (230, 800)))
     views = [View(land, height, x, y) for x, y in land.pads]
     empty = [index for index, view in enumerate(views) if max(map(view.shows, goals_of(land))) < SEEN * 1.1]
     for index, (x, y) in enumerate(land.pads):
@@ -377,28 +383,29 @@ def put_robots(places):
             near = 1 - goal[3] / math.hypot(goal[0] - x, goal[1] - y)
             lines.append((x, y, x + (goal[0] - x) * near, y + (goal[1] - y) * near))
             continue
-        spots = []
-        for far in range(300, 660, 24):
-            for way in np.arange(0, 2 * math.pi, 14 / far):
-                a, b = x + far * math.cos(way), y + far * math.sin(way)
-                row, column = int(round((b + RADIUS) / CELL)), int(round((a + RADIUS) / CELL))
-                if (
-                    math.hypot(a, b) > RADIUS - 260
-                    or not level[row, column]
-                    or np.hypot(*(land.pads - (a, b)).T).min() < 190
-                ):
-                    continue
-                if np.hypot(*(land.sites[:, :2] - (a, b)).T).min() < 350 or any(
-                    math.hypot(a - c, b - d) < 300 for c, d, *_ in found
-                ):
-                    continue
-                goal = (a, b, land.at(a, b) + 70, 56)
-                if view.shows(goal) < SEEN * 1.1:
-                    continue
-                others = sum(views[other].shows(goal) >= SEEN * 1.1 for other in empty if other > index)
-                worth = view.good[int(round(math.degrees(way) / 3)) % len(WAYS)] - abs(far - 430) / 500
-                worth += others * 0.7 - max(0, land.road[row, column] - 170) / 300
-                spots.append((worth, a, b, way))
+        for level, lift_gap, site_gap, mech_gap, reach_ in tries:
+            spots = []
+            for far in range(*reach_, 24):
+                for way in np.arange(0, 2 * math.pi, 14 / far):
+                    a, b = x + far * math.cos(way), y + far * math.sin(way)
+                    if math.hypot(a, b) > RADIUS - 220:
+                        continue
+                    row, column = int(round((b + RADIUS) / CELL)), int(round((a + RADIUS) / CELL))
+                    if not level[row, column] or np.hypot(*(land.pads - (a, b)).T).min() < lift_gap:
+                        continue
+                    if np.hypot(*(land.sites[:, :2] - (a, b)).T).min() < site_gap:
+                        continue
+                    if any(math.hypot(a - c, b - d) < mech_gap for c, d, *_ in found):
+                        continue
+                    goal = (a, b, land.at(a, b) + 72, 66)
+                    if view.shows(goal) < SEEN * 1.1:
+                        continue
+                    others = sum(views[other].shows(goal) >= SEEN * 1.1 for other in empty if other > index)
+                    worth = view.good[int(round(math.degrees(way) / 3)) % len(WAYS)] - abs(far - 430) / 500
+                    worth += others * 0.7 - max(0, land.road[row, column] - 170) / 300
+                    spots.append((worth, a, b, way))
+            if spots:
+                break
         spots.sort(reverse=True)
         piece = made[len(found) % len(made)]
         for _, a, b, way in spots[::3][:40]:
@@ -408,7 +415,7 @@ def put_robots(places):
             if places.fits(circles, 1500):
                 places.circles += circles
                 places.add(piece.name, frame)
-                found.append((a, b, land.at(a, b) + 70, 56))
+                found.append((a, b, land.at(a, b) + 72, 66))
                 lines.append((x, y, a, b))
                 break
         else:
@@ -485,7 +492,6 @@ def put_stones(land, taken, free=None, most=280):
     """Groups of stones for open ground, each where the emptiest place is, until nothing is emptier than a mech crosses in two
     seconds. `taken` is where other things stand, with how far around them it isn't empty. `free` is False on ground where no
     stone lies, such as water. They lie as steep as the ground does. Every fourth one has a small boulder beside it."""
-    n = len(AXIS)
     across, along = np.meshgrid(AXIS, AXIS)
     # What gives the eye something already: cliffs and slopes, and whatever stands there.
     slope = ndimage.gaussian_filter(land.slope, 1.5)
@@ -575,13 +581,10 @@ GROUNDS = {
 }
 
 
-def put_tracks(places, turns):
-    """Rows of footprints and of drive marks: some of each along every road, and more across the open sand, the first ones where
-    players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would stick
-    through is left out."""
-    land, random = places.land, np.random.default_rng(14)
+def painted(land, turns):
+    """What the ground is made of, as Roblox gets it."""
     middles = arena_export.middles
-    kind = arena_export.paint(
+    return arena_export.paint(
         middles(land.height),
         middles(land.slope),
         land.roads,
@@ -589,6 +592,13 @@ def put_tracks(places, turns):
         earth=land.earth[:-1, :-1],
         lifts=np.c_[land.pads, turns],
     )
+
+
+def put_tracks(places, turns, kind):
+    """Rows of footprints and of drive marks: some of each along every road, and more across the open sand, the first ones where
+    players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would stick
+    through is left out."""
+    land, random = places.land, np.random.default_rng(14)
     blocked = np.zeros(kind.shape, bool)
     axis = (np.arange(len(kind)) + 0.5) * CELL - RADIUS
     across, along = np.meshgrid(axis, axis)
@@ -621,8 +631,10 @@ def put_tracks(places, turns):
             return False
         high = ndimage.map_coordinates(land.height, ((spots + RADIUS) / CELL)[:, ::-1].T, order=1)
         (rise, roll, up), *_ = np.linalg.lstsq(np.c_[u, v, np.ones(len(u))], high, rcond=None)
-        if np.abs(rise * u + roll * v + up - high).max() > 0.2 or math.hypot(rise, roll) > 0.35:
+        rest = high - (rise * u + roll * v + up)
+        if np.abs(rest).max() > 0.35 or math.hypot(rise, roll) > 0.35:
             return False
+        up += rest.max()  # nothing of the ground sticks through it
         out_x = Vector((*ahead, rise)).normalized()
         out_z = out_x.cross(Vector((*aside, roll))).normalized()
         frame = Matrix((out_x, out_z.cross(out_x), out_z)).transposed().to_4x4()
@@ -634,9 +646,9 @@ def put_tracks(places, turns):
         return cells
 
     def row(steps, walks):
-        """Lays a row along a line of places with their directions. A gap ends it, and one of fewer than three pieces is
-        taken back."""
-        start, taken = len(places.fixed), []
+        """Lays a row along a line of places with their directions. Footprints may miss one or two steps, where the ground was
+        hard. Any other gap ends the row, and one of fewer than three pieces is taken back."""
+        start, taken, missed = len(places.fixed), [], 0
         for index, (x, y, way) in enumerate(steps):
             if walks:
                 put = lay("Footprints", x, y, way, tracks.STEP * 1.6, tracks.BESIDE * 3)
@@ -644,6 +656,9 @@ def put_tracks(places, turns):
                 ends = -1 if index == 0 else 1 if index == len(steps) - 1 else 0
                 put = lay("TreadsEnd" if ends else "Treads", x, y, way, tracks.PIECE, tracks.APART * 2 + 6, ends)
             if put is False:
+                missed += 1
+                if walks and taken and missed <= 2:
+                    continue
                 if len(taken) >= 3:
                     break
                 del places.fixed[start:]
@@ -658,6 +673,23 @@ def put_tracks(places, turns):
             laid[cells[:, 1], cells[:, 0]] = True
         return True
 
+    # First what players see from their lifts: somebody walked from there to what they look at.
+    first = 0
+    for (x, y), turned in zip(land.pads, turns):
+        for tried in range(60):
+            way = math.radians(turned) + random.uniform(-0.05, 0.05) * (1 + tried * 0.25)
+            far = 124 + 26 * random.uniform(0, 1) + tried * 3
+            bend = random.normal(0, 0.025)
+            steps, a, b = [], far, 0
+            for index in range(int(random.integers(7, 10))):
+                spot = a * math.cos(way) - b * math.sin(way), a * math.sin(way) + b * math.cos(way)
+                steps.append((x + spot[0], y + spot[1], way + bend * index))
+                a += 2 * tracks.STEP * math.cos(bend * index)
+                b += 2 * tracks.STEP * math.sin(bend * index)
+            if row(steps, True):
+                first += 1
+                break
+    print(first, "lifts see footprints ahead")
     rows = 0
     for number in np.unique(land.roads[:, 2]):
         line = land.roads[land.roads[:, 2] == number, :2]
@@ -665,7 +697,7 @@ def put_tracks(places, turns):
         half = arena_export.MAIN[0] if land.roads[land.roads[:, 2] == number][0, 3] == 0 else arena_export.SIDE[0]
         for part in range(max(1, round(gone[-1] / 2600))):
             for walks in (True, False):
-                gap = 2 * tracks.STEP if walks else tracks.PIECE - 0.6
+                gap = 2 * tracks.STEP if walks else tracks.PIECE
                 for _ in range(12):
                     count = int(random.integers(6, 9) if walks else random.integers(6, 10))
                     start = gone[-1] / max(1, round(gone[-1] / 2600)) * (part + random.uniform(0, 0.8))
@@ -695,7 +727,7 @@ def put_tracks(places, turns):
         if any(math.hypot(x - a, y - b) < 420 for a, b in near):
             continue
         way, bend, walks = random.uniform(0, 6.28), random.normal(0, 0.05), len(near) % 3 != 2
-        steps, gap = [], 2 * tracks.STEP if walks else tracks.PIECE - 0.6
+        steps, gap = [], 2 * tracks.STEP if walks else tracks.PIECE
         for _ in range(int(random.integers(6, 10))):
             steps.append((x, y, way))
             x, y, way = x + gap * math.cos(way + bend / 2), y + gap * math.sin(way + bend / 2), way + bend
@@ -707,14 +739,15 @@ def put_tracks(places, turns):
     print(rows, "rows of marks on the roads and", sand, "on the sand:", counts)
 
 
-def put_plants(places, turns, most=620, scraps=40):
+def put_plants(places, turns, kind, most=620, scraps=40):
     """Dry grass, sagebrush and dead trees, in groups 150 to 250 studs of the game apart: along the edges of the roads, at the
     foot of the cliffs and a few out in the open. At least two groups stand where each lift looks, `turns` in degrees. And
     scrap that fell off along the roads."""
     land, random = places.land, np.random.default_rng(10)
     level = ndimage.maximum_filter(land.height, 5) - ndimage.minimum_filter(land.height, 5) < 2.6
     across, along = np.meshgrid(AXIS, AXIS)
-    level &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 100)
+    road = ndimage.binary_dilation((kind == arena_export.ROAD) | (kind == arena_export.RUT), iterations=2)
+    level &= ~np.pad(road, ((0, 1), (0, 1))) & (np.hypot(across, along) < RADIUS - 100)
     for x, y in land.pads:
         level &= np.maximum(np.abs(across - x), np.abs(along - y)) > 112
     for x, y, _ in land.sites:
@@ -750,9 +783,9 @@ def put_plants(places, turns, most=620, scraps=40):
     short = 0
     for (x, y), turned in zip(land.pads, turns):  # what players see first
         way = np.abs((np.arctan2(along - y, across - x) - math.radians(turned) + math.pi) % (2 * math.pi) - math.pi)
-        ahead = level & (way < math.radians(34)) & (np.hypot(across - x, along - y) < 260)
+        ahead = level & (way < math.radians(34)) & (np.hypot(across - x, along - y) < 300)
         before = len(taken)
-        spread(ahead, 4, 44, grow(brush * 2 + grass + trees))
+        spread(ahead, 7, 38, grow(brush * 2 + grass + trees))
         short += len(taken) - before < 2
     spread(level & beside, most * 9 // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
     spread(level & edge & cliff & ~beside, most * 8 // 20, 60, grow(grass + brush * 2 + trees))
@@ -811,11 +844,11 @@ TALL = {
     "GiantHand": (45, 90),
     "ScrapHeap": (60, 50),
     "GiantLeg": (60, 60),
-    "LostMech1": (34, 62),
-    "LostMech2": (40, 34),
-    "LostMech3": (30, 78),
-    "LostMech4": (32, 56),
-    "LostMech5": (32, 84),
+    "LostMech1": (50, 74),
+    "LostMech2": (28, 98),
+    "LostMech3": (48, 70),
+    "LostMech4": (26, 92),
+    "LostMech5": (52, 76),
 }
 
 
@@ -886,7 +919,7 @@ def look(land, fixed):
     its face. In degrees to the left, from the east."""
     height = with_pieces(land, fixed)
     lost = [
-        (place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW, place["at"][1] / wrecks.GROW + 70, 56)
+        (place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW, place["at"][1] / wrecks.GROW + 72, 66)
         for place in fixed
         if place["piece"].startswith("LostMech")
     ]
@@ -974,8 +1007,9 @@ def fix(land, path):
             )
     put_debris(places)
     turns = look(land, [game(place) for place in places.fixed])
-    put_tracks(places, turns)
-    put_plants(places, turns)
+    kind = painted(land, turns)
+    put_tracks(places, turns, kind)
+    put_plants(places, turns, kind)
     with open(path) as file:
         listed = json.load(file)
     listed["fixed"] = [game(place) for place in places.fixed] + list(stadium.places())
@@ -1013,9 +1047,12 @@ def check(land, path, part):
             }
             for block in listed["fillers"]
         ]
-        stuck = low_gaps.left(
-            [box for solid in standing(land, listed["fixed"]) for box in solid] + blocks, ground_of(land)
-        )
+        where = np.array([block["frame"].translation[:] for block in blocks])
+        stuck = 0
+        for solid in standing(land, listed["fixed"]):
+            spots = np.array([box["frame"].translation[:] for box in solid])
+            near = ((where > spots.min(0) - 250) & (where < spots.max(0) + 250)).all(1)
+            stuck += low_gaps.left(solid + [blocks[i] for i in np.flatnonzero(near)], ground_of(land))
         if stuck:
             sys.exit(f"a small mech gets stuck under something in {stuck} places")
     pieces = {make().name: make for name, make in wrecks.FIXED.items() if name[:4] != "road"}

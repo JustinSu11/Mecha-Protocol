@@ -1901,19 +1901,18 @@ def fallen_rib():
 
 
 def lost_mech(kind):
-    """A mech that fell on its own out on the open ground, 150 to 250 studs tall in the game when it stood. It is the first
+    """A mech that fell on its own out on the open ground, and still reaches up 185 to 250 studs in the game. It is the first
     thing that a player sees from a lift with no place in view, so each kind has a color and a pose that nobody mixes up."""
     paint, second, tall, pose, torn = (
-        ("orange", "slate", 78, "sits", 1),
-        ("bone", "red", 84, "lies", -1),
-        ("blue", "ochre", 74, "stands", 1),
-        ("teal", "bone", 70, "sits", -1),
-        ("ochre", "slate", 80, "stands", -1),
+        ("orange", "slate", 102, "sits", 1),
+        ("bone", "red", 82, "stands", -1),
+        ("blue", "ochre", 98, "sits", -1),
+        ("teal", "bone", 78, "stands", 1),
+        ("ochre", "slate", 106, "sits", -1),
     )[kind - 1]
     w = Wreck(f"LostMech{kind}", 60 + kind)
-    middle = {"sits": 0, "lies": tall * 0.1, "stands": 0}[pose]
-    dead_mech(w, paint, second, middle, 0, 0, tall, pose, torn)
-    unit = tall / 78
+    dead_mech(w, paint, second, 0, 0, 0, tall, pose, torn)
+    unit = tall / (100 if pose == "sits" else 78)
     # The wind piled sand against it, and what broke off lies around it.
     for x, y, t, long, wide, high in (
         (-16, 13, 20, 26, 13, 3.0),

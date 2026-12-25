@@ -1,6 +1,6 @@
 """What grows in the arena, and the scrap that fell off along its roads. Both are small, so a ground of sand gets a size and
-rushes by when a mech runs: a clump of grass is as high as a pilot, a bush twice as wide, and a dead tree reaches a mech to
-the shin.
+rushes by when a mech runs: a clump of grass is as high as a pilot, a bush three times as wide, and a dead tree reaches a mech
+to the knee.
 
 Looked at before drawing: the dry grass along the road and the bushes at the foot of the cliffs in Crossout, and the small trees
 on the rock in Robocraft (docs/maps/arena-critique.md has the links). Sizes are studs of the drawn map, like those in rocks.py.
@@ -15,15 +15,15 @@ from mathutils import Vector
 from rocks import finished
 
 # Dry grass is yellow, sagebrush gray green, and dead wood gray brown.
-STRAW, WOOD, SAGE = "#93834F", "#584A3E", ("#66704C", "#5E6848")
+STRAW, WOOD, SAGE = "#93834F", "#584A3E", ("#6F7048", "#646843")
 # What each group is made of: how many clumps of grass, bushes and trees, and the color of its bushes.
 PLANTS = {
-    "Grass1": (12, 0, 0, SAGE[0]),
-    "Grass2": (18, 0, 0, SAGE[0]),
-    "Brush1": (5, 6, 0, SAGE[0]),
-    "Brush2": (4, 9, 0, SAGE[1]),
-    "DeadTree1": (6, 2, 1, SAGE[1]),
-    "DeadTree2": (5, 3, 2, SAGE[0]),
+    "Grass1": (16, 0, 0, SAGE[0]),
+    "Grass2": (24, 0, 0, SAGE[0]),
+    "Brush1": (6, 8, 0, SAGE[0]),
+    "Brush2": (5, 11, 0, SAGE[1]),
+    "DeadTree1": (7, 3, 1, SAGE[1]),
+    "DeadTree2": (6, 4, 2, SAGE[0]),
 }
 
 
@@ -40,7 +40,7 @@ def blade(ball, foot, tip, wide):
 
 def clump(ball, pick, x, y, high):
     """A clump of grass: blades that lean outward, and most of them bend over."""
-    for _ in range(20):
+    for _ in range(13):
         a, lean = pick.uniform(0, 6.28), pick.uniform(0.1, 0.75)
         out = Vector((math.cos(a), math.sin(a), 0))
         foot = Vector((x, y, -0.1)) + out * pick.uniform(0, high * 0.4)
@@ -53,14 +53,14 @@ def bush(ball, pick, x, y, high):
         a, off = pick.uniform(0, 6.28), 0 if k == 0 else high * pick.uniform(0.45, 0.75)
         size = high * (1 if k == 0 else pick.uniform(0.55, 0.8))
         middle = Vector((x + math.cos(a) * off, y + math.sin(a) * off, 0))
-        heap = bmesh.ops.create_icosphere(ball, subdivisions=2, radius=1)["verts"]
+        heap = bmesh.ops.create_icosphere(ball, subdivisions=2 if k == 0 else 1, radius=1)["verts"]
         low = [v for v in heap if v.co.z < -0.3]
         heap = [v for v in heap if v.co.z >= -0.3]
         bmesh.ops.delete(ball, geom=low, context="VERTS")
         for v in heap:
             wide = size * (0.84 + pick.uniform(-0.16, 0.14))
             v.co = middle + Vector((v.co.x * wide, v.co.y * wide, max(v.co.z, -0.1) * wide * 0.86))
-        for i in range(26 if k == 0 else 15):
+        for i in range(15 if k == 0 else 8):
             up, way = pick.uniform(0.05, 1.4), i * 2.4 + pick.uniform(-0.4, 0.4)
             out = Vector((math.cos(way) * math.cos(up), math.sin(way) * math.cos(up), math.sin(up)))
             aside = Vector((pick.gauss(0, 0.5), pick.gauss(0, 0.5), pick.gauss(0.25, 0.4)))
@@ -111,7 +111,7 @@ def plants():
     for index, (name, (grass, bushes, trees, green)) in enumerate(PLANTS.items()):
         pick, spots = random.Random(300 + index), []
         kinds = ["wood"] * trees + ["sage"] * bushes + ["straw"] * grass
-        apart = {"wood": 9.0, "sage": 4.4, "straw": 1.7}
+        apart = {"wood": 9.0, "sage": 5.0, "straw": 1.7}
         while len(spots) < len(kinds):
             kind = kinds[len(spots)]
             p = Vector((pick.gauss(0, 8 if bushes else 5.5), pick.gauss(0, 5 if bushes else 3.6)))
@@ -123,12 +123,12 @@ def plants():
                 balls[kind] = bmesh.new()
             ball = balls[kind]
             if kind == "wood":
-                high = pick.uniform(3.0, 4.2)
-                branch(ball, pick, Vector((p.x, p.y, -0.6)), Vector((0.12, 0.06, 1)).normalized(), high, 0.13 * high, 4)
+                high = pick.uniform(3.8, 5.0)
+                branch(ball, pick, Vector((p.x, p.y, -0.6)), Vector((0.12, 0.06, 1)).normalized(), high, 0.12 * high, 3)
             elif kind == "sage":
-                bush(ball, pick, p.x, p.y, pick.uniform(1.5, 2.6))
+                bush(ball, pick, p.x, p.y, pick.uniform(1.9, 3.3))
             else:
-                clump(ball, pick, p.x, p.y, pick.uniform(1.2, 2.4))
+                clump(ball, pick, p.x, p.y, pick.uniform(1.5, 2.8))
         meshes = []
         for kind, ball in balls.items():
             bmesh.ops.triangulate(ball, faces=ball.faces)

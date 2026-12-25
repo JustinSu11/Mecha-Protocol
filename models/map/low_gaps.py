@@ -119,5 +119,8 @@ def fillers(solid, ground=level):
 
 
 def left(solid, ground=level):
-    """How many cells of ground lie under a low gap."""
-    return int((~np.isnan(gaps(solid, ground)[3])).sum()) if solid else 0
+    """How many cells of ground lie under a low gap that a mech three blocks wide fits into."""
+    if not solid:
+        return 0
+    open_ = ~np.isnan(gaps(solid, ground)[3])
+    return int(ndimage.binary_opening(open_, np.ones((3, 3))).sum())
