@@ -14,7 +14,7 @@ doesn't need the code.
 2. Open the shared place, with at least 17 GB of memory free. Output shows `ARENA plugin is there and waits`. Save once: that is the
    backup. Write down its version number.
 3. Edit mode: `workspace:SetAttribute("MechaArena", "build")`. It checks the place, loads all meshes and pictures and compares
-   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (about 15 minutes), builds, and
+   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (12 minutes on 2026-12-25 with everything), builds, and
    compares what stands there with the numbers below. Don't press Play and don't save meanwhile. Wait for one of these lines:
    - `ARENA OK, build`: go on.
    - `ARENA WRONG` with `nothing was changed`: report the lines and stop.
@@ -34,11 +34,11 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 
 | What | Number |
 | --- | --- |
-| Kinds of wrecks, small things | 12, 60 |
-| Wrecks on their sites, landmarks, far backdrops | 10, 3,053, 3 |
+| Kinds of wrecks, small things | 12, 65 |
+| Wrecks on their sites, landmarks, far backdrops | 10, 3,055, 3 |
 | Hidden blocks that close low gaps | 866 |
 | Lifts, lift pads, dressed lift plates | 32, 32, 64 |
-| A lift | floor 304 studs wide, shaft 360 wide and 384 deep |
+| A lift | floor 304 studs wide, shaft 350 wide and 456 deep in the real place |
 | Holes in the ground, spots with old ground around the hangar | 0, 0 |
 
 **What else changes in the place:** the terrain's colors, the pictures of eleven terrain materials (Rock, Sand, Ground, Mud, Salt, Slate,
