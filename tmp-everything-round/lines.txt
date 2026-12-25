@@ -1,0 +1,1614 @@
+Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+HANGAR plugin is there and waits
+HANGAR loading every mesh once
+HANGAR copy of the old one: 22133 descendants
+HANGAR Looks: 32
+HANGAR OuterGround: 40
+HANGAR Shells: 32
+HANGAR Yard: 543
+HANGAR YardLook: 847
+HANGAR YardTargets: 8
+HANGAR meshes of the docks: 3200
+HANGAR parts of the Looks: 1632
+HANGAR parts of the Shells: 1344
+HANGAR tag BehindMech: 288
+HANGAR tag Overhead: 1136
+HANGAR tag ServiceArm: 64
+HANGAR tag StageScreen: 4
+HANGAR tag StageStrip: 4
+HANGAR OK, build, 41 s
+HANGAR Looks: 32
+HANGAR OuterGround: 40
+HANGAR Shells: 32
+HANGAR Yard: 543
+HANGAR YardLook: 847
+HANGAR YardTargets: 8
+HANGAR meshes of the docks: 3200
+HANGAR parts of the Looks: 1632
+HANGAR parts of the Shells: 1344
+HANGAR tag BehindMech: 288
+HANGAR tag Overhead: 1136
+HANGAR tag ServiceArm: 64
+HANGAR tag StageScreen: 4
+HANGAR tag StageStrip: 4
+HANGAR OK, done, 0 s
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+Warning: ContentId: rbxassetid://ID failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+LOADS 151 of 151 load in everything-test.rbxl
+Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+HEAL ready
+GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+PACE ready
+STORM ready
+STEPS ready
+Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND ready
+FRAMES ready
+HITCH 1083 ms, nil, elsewhere, camera -190 9 3969, 14897 more things than a frame before
+HITCH 133 ms, nil, elsewhere, camera -190 8 3967, 70 more things than a frame before
+HITCH 96 ms, nil, elsewhere, camera 209 10 3946, 815 more things than a frame before
+HITCH 78 ms, nil, elsewhere, camera 208 9 3948, 485 more things than a frame before
+HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 909 more things than a frame before
+HITCH 134 ms, nil, elsewhere, camera 208 9 3948, 1427 more things than a frame before
+HITCH 74 ms, nil, elsewhere, camera 208 9 3948, 677 more things than a frame before
+HITCH 73 ms, nil, elsewhere, camera 208 9 3948, 672 more things than a frame before
+HITCH 51 ms, nil, elsewhere, camera 208 9 3948, 50 more things than a frame before
+HITCH 68 ms, nil, elsewhere, camera 208 9 3948, 518 more things than a frame before
+HITCH 60 ms, nil, elsewhere, camera 208 9 3948, 292 more things than a frame before
+HITCH 58 ms, nil, elsewhere, camera 208 9 3948, 124 more things than a frame before
+HITCH 69 ms, nil, elsewhere, camera 208 9 3948, 777 more things than a frame before
+HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+PACE phase Break
+STEPS nil took 5 s: usual step 47 ms, slowest 1% 1168 ms, longest 1168 ms, 125693 things, 16 MB of scripts
+HITCH 52 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 42 a second, slowest 1% 96 ms, longest 1083 ms, 4 mechs here, 110799 things, 9166 MB, 28 MB of scripts
+HITCH 58 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 58 a second, slowest 1% 21 ms, longest 58 ms, 4 mechs here, 110799 things, 9565 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 4 mechs here, 110799 things, 9683 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 19 ms, longest 23 ms, 5 mechs here, 110970 things, 9812 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 19 ms, longest 20 ms, 5 mechs here, 110970 things, 9940 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 24 ms, 5 mechs here, 110970 things, 10072 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 33 ms, 5 mechs here, 110970 things, 10174 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 5 mechs here, 110970 things, 10296 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 5 mechs here, 110970 things, 10410 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 27 ms, 5 mechs here, 110970 things, 10546 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 28 ms, 9 mechs here, 112073 things, 10671 MB, 24 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 50 ms, 9 mechs here, 112073 things, 10752 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 19 ms, longest 21 ms, 9 mechs here, 112073 things, 10839 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 9 mechs here, 112073 things, 10841 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 9 mechs here, 112073 things, 10851 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 9 mechs here, 112073 things, 10848 MB, 23 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 9 mechs here, 112073 things, 10840 MB, 25 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 49 ms, 9 mechs here, 112073 things, 10880 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 44 ms, 9 mechs here, 112073 things, 10878 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 9 mechs here, 112073 things, 10872 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 20 ms, 9 mechs here, 112077 things, 10888 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 38 ms, 9 mechs here, 112077 things, 10882 MB, 24 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 42 ms, 9 mechs here, 112389 things, 10922 MB, 26 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 40 ms, 9 mechs here, 112389 things, 10937 MB, 31 MB of scripts
+HITCH 54 ms, Break, elsewhere, camera -0 5 1513, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 54 ms, 9 mechs here, 113630 things, 10947 MB, 27 MB of scripts
+HITCH 57 ms, Break, elsewhere, camera -4 14 4149, 313 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 57 ms, 9 mechs here, 113777 things, 10992 MB, 29 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+HITCH 51 ms, Break, elsewhere, camera -2 9 1488, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 51 ms, 9 mechs here, 113777 things, 10997 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 9 mechs here, 113781 things, 10928 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 43 ms, 9 mechs here, 122111 things, 10982 MB, 31 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 35 ms, 9 mechs here, 123951 things, 10973 MB, 37 MB of scripts
+HITCH 50 ms, Break, elsewhere, camera -2 9 1488, 0 more things than a frame before
+HITCH 58 ms, Break, elsewhere, camera -2 9 1488, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 58 ms, 9 mechs here, 125593 things, 11018 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 24 ms, 9 mechs here, 125593 things, 10992 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 46 ms, 7 mechs here, 125246 things, 11011 MB, 39 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 7 mechs here, 125246 things, 10993 MB, 39 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 125254 things, 10991 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 7 mechs here, 125240 things, 10992 MB, 39 MB of scripts
+HITCH 54 ms, Break, elsewhere, camera 12 14 4152, 169 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 54 ms, 7 mechs here, 125243 things, 10982 MB, 27 MB of scripts
+HITCH 52 ms, Break, elsewhere, camera 210 10 3949, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 52 ms, 7 mechs here, 125243 things, 10941 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 7 mechs here, 125266 things, 10922 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 7 mechs here, 125257 things, 10909 MB, 28 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 7 mechs here, 125257 things, 10895 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 7 mechs here, 125257 things, 10879 MB, 30 MB of scripts
+HITCH 69 ms, Break, elsewhere, camera 210 10 3949, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 69 ms, 7 mechs here, 125257 things, 10899 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 125257 things, 10868 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 46 ms, 7 mechs here, 125257 things, 10814 MB, 34 MB of scripts
+HITCH 75 ms, Break, elsewhere, camera 116 9023 165, 1544 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 75 ms, 7 mechs here, 126787 things, 10779 MB, 36 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 42 ms, 7 mechs here, 134290 things, 10757 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 35 ms, 7 mechs here, 134558 things, 10738 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 36 ms, 7 mechs here, 134587 things, 10704 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 36 ms, 7 mechs here, 134587 things, 10596 MB, 42 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 34 ms, 7 mechs here, 134603 things, 10538 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 40 ms, 7 mechs here, 134660 things, 10556 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 40 ms, 7 mechs here, 135539 things, 10546 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 36 ms, 7 mechs here, 135539 things, 10503 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 30 ms, 7 mechs here, 135539 things, 10477 MB, 40 MB of scripts
+HITCH 50 ms, Break, elsewhere, camera 121 9073 172, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 50 ms, 7 mechs here, 135539 things, 10570 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 7 mechs here, 135539 things, 10487 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 7 mechs here, 135539 things, 10482 MB, 43 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 7 mechs here, 135539 things, 10480 MB, 38 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 21 ms, 7 mechs here, 135539 things, 10479 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 7 mechs here, 135539 things, 10480 MB, 39 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 31 ms, 7 mechs here, 135539 things, 10447 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 21 ms, 7 mechs here, 135539 things, 10449 MB, 36 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 135539 things, 10448 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 7 mechs here, 135539 things, 10449 MB, 43 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 135539 things, 10451 MB, 38 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 30 ms, 7 mechs here, 135539 things, 10454 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 135539 things, 10455 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 7 mechs here, 135539 things, 10456 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 7 mechs here, 135539 things, 10456 MB, 37 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 20 ms, longest 22 ms, 7 mechs here, 135539 things, 10458 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 135539 things, 10456 MB, 43 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 37 ms, 7 mechs here, 135539 things, 10466 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 40 ms, 7 mechs here, 135591 things, 10512 MB, 42 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 42 ms, 7 mechs here, 135591 things, 10512 MB, 42 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 37 ms, 7 mechs here, 136335 things, 10562 MB, 43 MB of scripts
+HITCH 60 ms, Break, elsewhere, camera 142 9043 162, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 60 ms, 7 mechs here, 136360 things, 10532 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 39 ms, 7 mechs here, 136360 things, 10543 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 38 ms, 7 mechs here, 136444 things, 10502 MB, 33 MB of scripts
+Warning: Tablet browse for ID failed: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 36 ms, 7 mechs here, 136466 things, 10446 MB, 37 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 40 ms, 7 mechs here, 136837 things, 10391 MB, 31 MB of scripts
+HITCH 57 ms, Break, elsewhere, camera 138 9060 160, -48 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 57 ms, 7 mechs here, 136789 things, 10288 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 136789 things, 10193 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 7 mechs here, 136814 things, 10094 MB, 45 MB of scripts
+HITCH 71 ms, Break, elsewhere, camera 222 8 3971, 18 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 71 ms, 7 mechs here, 125922 things, 10010 MB, 29 MB of scripts
+HITCH 89 ms, Break, in the mech, camera 0 194 4380, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 89 ms, 7 mechs here, 125922 things, 9948 MB, 37 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 49 ms, 7 mechs here, 126120 things, 9821 MB, 33 MB of scripts
+CLOAK on ID energy 100
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 23 ms, 7 mechs here, 125834 things, 9793 MB, 40 MB of scripts
+HITCH 73 ms, Break, in the mech, camera 0 194 3150, 0 more things than a frame before
+CLOAK off ID after 3.1 s, energy 89 inside
+HITCH 64 ms, Break, in the mech, camera 0 194 3150, 0 more things than a frame before
+HITCH 62 ms, Break, in the mech, camera 0 743 2821, 0 more things than a frame before
+FRAMES Break, in the mech: 59 a second, slowest 1% 23 ms, longest 73 ms, 7 mechs here, 126136 things, 9748 MB, 39 MB of scripts
+HITCH 64 ms, Break, in the mech, camera 0 785 2525, 0 more things than a frame before
+SOUND AbilityReady number 1 in the fight
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 64 ms, 7 mechs here, 126144 things, 9699 MB, 38 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 24 ms, 7 mechs here, 126144 things, 9673 MB, 37 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 24 ms, 7 mechs here, 126144 things, 9698 MB, 36 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 46 ms, 7 mechs here, 126144 things, 9698 MB, 32 MB of scripts
+HITCH 53 ms, Break, in the mech, camera 0 785 2525, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 20 ms, longest 53 ms, 7 mechs here, 126144 things, 9713 MB, 28 MB of scripts
+HITCH 73 ms, Break, in the mech, camera 0 785 2525, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 73 ms, 7 mechs here, 126180 things, 9726 MB, 39 MB of scripts
+HITCH 71 ms, Break, in the mech, camera 0 660 2279, 0 more things than a frame before
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 71 ms, 9 mechs here, 126565 things, 9741 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 43 ms, 7 mechs here, 126213 things, 9761 MB, 36 MB of scripts
+HITCH 81 ms, Break, elsewhere, camera 201 9060 293, 1936 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 81 ms, 7 mechs here, 127785 things, 9713 MB, 41 MB of scripts
+Warning: Tablet browse for ID failed: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 46 ms, 7 mechs here, 135296 things, 9728 MB, 35 MB of scripts
+HITCH 54 ms, Break, elsewhere, camera 138 9060 160, -48 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 54 ms, 7 mechs here, 135312 things, 9725 MB, 36 MB of scripts
+HITCH 82 ms, Break, elsewhere, camera 223 8 3972, -9407 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 82 ms, 7 mechs here, 125974 things, 9703 MB, 37 MB of scripts
+PACE phase Launch
+STEPS Break took 1009 s: usual step 17 ms, slowest 1% 18 ms, longest 81 ms, 126041 things, 40 MB of scripts
+HITCH 100 ms, Launch, in the match, camera 14132 -206 6546, -220 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 14132 -206 6546, -324 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 14132 -206 6546, -252 more things than a frame before
+HITCH 82 ms, Launch, in the match, camera 14132 -206 6546, -70 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 14132 -206 6546, -139 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 14132 -206 6546, 0 more things than a frame before
+HITCH 88 ms, Launch, in the match, camera 14132 -206 6546, 8 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 14132 -206 6546, 0 more things than a frame before
+HITCH 194 ms, Launch, in the match, camera 14132 -206 6546, 57 more things than a frame before
+HITCH 137 ms, Launch, in the match, camera 14132 -206 6546, 0 more things than a frame before
+HITCH 127 ms, Launch, in the match, camera 14132 -206 6546, 8 more things than a frame before
+HITCH 142 ms, Launch, in the match, camera 14132 -206 6546, 48 more things than a frame before
+HITCH 126 ms, Launch, in the match, camera 14132 -206 6546, 8 more things than a frame before
+HITCH 71 ms, Launch, in the match, camera 14132 -206 6546, 48 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 14132 -206 6546, 0 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 14132 -72 6546, 0 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 14132 -59 6546, 3 more things than a frame before
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+HITCH 126 ms, Launch, in the match, camera 14119 102 6583, 71 more things than a frame before
+FRAMES Launch, in the match: 47 a second, slowest 1% 126 ms, longest 194 ms, 2 mechs here, 121726 things, 9823 MB, 36 MB of scripts
+HITCH 132 ms, Launch, in the match, camera 14118 106 6584, 7 more things than a frame before
+HITCH 94 ms, Launch, in the match, camera 14118 114 6584, 19 more things than a frame before
+HITCH 78 ms, Launch, in the match, camera 14118 124 6584, 147 more things than a frame before
+HITCH 71 ms, Launch, in the match, camera 14118 130 6584, -16 more things than a frame before
+HITCH 72 ms, Launch, in the match, camera 14118 139 6584, 8 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 14118 144 6585, 0 more things than a frame before
+MELEE fights: ID (2290 Power, 10 blades or arms)
+MELEE fights: Crooked Pigeon (1500 Power, 4 blades or arms)
+MELEE fights: Dusty Badger (1480 Power, 8 blades or arms)
+MELEE fights: Crooked Gasket (710 Power, 2 blades or arms)
+MELEE fights: Greasy Goose (1500 Power, 4 blades or arms)
+MELEE fights: Bent Gasket (710 Power, 2 blades or arms)
+MELEE fights: Sleepy Otter (700 Power, 1 blades or arms)
+MELEE fights: Wired Walrus (700 Power, 1 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 128 ms, longest 165 ms, 131886 things, 33 MB of scripts
+HITCH 64 ms, Fight, in the match, camera 14118 153 6585, 0 more things than a frame before
+HITCH 53 ms, Fight, in the match, camera 14118 153 6585, 0 more things than a frame before
+HITCH 58 ms, Fight, in the match, camera 14118 153 6585, 0 more things than a frame before
+HITCH 61 ms, Fight, in the match, camera 14118 153 6585, 0 more things than a frame before
+FRAMES Fight, in the match: 57 a second, slowest 1% 64 ms, longest 132 ms, 4 mechs here, 121336 things, 9887 MB, 29 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 30 ms, longest 46 ms, 6 mechs here, 122020 things, 9872 MB, 31 MB of scripts
+HITCH 61 ms, Fight, in the match, camera 14400 215 5745, 2 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 14427 243 5671, 0 more things than a frame before
+PACE gone Hungry Otter 10 parts, Power 630, lived 22 s 0 kills, 1673 dealt took 0.55 of its health
+HEAL repair Bent Gasket +2814 health now 100.0% Power now 1
+PACE gone Dusty Badger 20 parts, Power 1480, lived 27 s 0 kills, 1120 dealt took 0.42 of its health
+MELEE gone Dusty Badger 0 kills, 1120 dealt
+HEAL repair Greasy Goose +1120 health now 100.0% Power now 1
+PACE now after 27 s: 14 left, 2 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+HITCH 56 ms, Fight, in the match, camera 14954 224 4827, 0 more things than a frame before
+FRAMES Fight, in the match: 55 a second, slowest 1% 41 ms, longest 61 ms, 6 mechs here, 124317 things, 9910 MB, 29 MB of scripts
+PACE gone Sleepy Otter 14 parts, Power 700, lived 30 s 0 kills, 566 dealt took 0.62 of its health
+HEAL repair Crooked Pigeon +1180 health now 100.0% Power now 1
+HITCH 62 ms, Fight, in the match, camera 15196 222 4166, 1 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 15292 216 3903, 0 more things than a frame before
+HITCH 58 ms, Fight, in the match, camera 15622 217 3001, 0 more things than a frame before
+PACE gone Rusty Kettle 9 parts, Power 560, lived 37 s 0 kills, 1342 dealt took 0.85 of its health
+HEAL repair Crooked Pigeon +1152 health now 100.0% Power now 1
+FRAMES Fight, in the match: 55 a second, slowest 1% 41 ms, longest 62 ms, 6 mechs here, 124908 things, 9988 MB, 32 MB of scripts
+PACE gone Bent Gasket 11 parts, Power 710, lived 43 s 1 kills, 3409 dealt took 1.12 of its health
+HEAL repair Bent Ferret +2207 health now 100.0% Power now 1
+PACE gone Quiet Badger 8 parts, Power 640, lived 44 s 0 kills, 1532 dealt took 0.47 of its health
+HEAL repair Crooked Pigeon +781 health now 100.0% Power now 1
+PACE gone Quiet Magpie 10 parts, Power 630, lived 47 s 0 kills, 3967 dealt took 0.71 of its health
+HEAL repair Crooked Gasket +2794 health now 100.0% Power now 1
+FRAMES Fight, in the match: 59 a second, slowest 1% 24 ms, longest 32 ms, 5 mechs here, 124519 things, 9976 MB, 33 MB of scripts
+PACE gone Wired Walrus 14 parts, Power 700, lived 52 s 0 kills, 1405 dealt took 0.73 of its health
+PACE now after 57 s: 8 left, 8 gone, most kills of those left 3
+PACE gone Quiet Walrus 10 parts, Power 580, lived 58 s 0 kills, 2330 dealt took 0.75 of its health
+HEAL repair Crooked Gasket +1098 health now 100.0% Power now 1
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 20 ms, longest 20 ms, 3 mechs here, 124169 things, 9984 MB, 30 MB of scripts
+PACE gone Wired Bucket 9 parts, Power 550, lived 62 s 0 kills, 5200 dealt took 0.63 of its health
+HEAL repair Crooked Pigeon +2405 health now 100.0% Power now 1
+PACE gone Greasy Goose 20 parts, Power 1500, lived 66 s 1 kills, 2899 dealt took 0.62 of its health
+MELEE gone Greasy Goose 1 kills, 2899 dealt
+HEAL repair Bent Ferret +300 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 25 ms, 3 mechs here, 124111 things, 9996 MB, 42 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 31 ms, 3 mechs here, 124105 things, 10003 MB, 35 MB of scripts
+HITCH 88 ms, Fight, in the match, camera 15921 363 2403, 417 more things than a frame before
+PACE gone Hungry Gasket 10 parts, Power 630, lived 83 s 1 kills, 3089 dealt took 0.49 of its health
+HEAL repair Crooked Gasket +3741 health now 100.0% Power now 1
+PACE gone Bent Ferret 13 parts, Power 700, lived 87 s 2 kills, 8700 dealt took 0.86 of its health
+HEAL repair Crooked Pigeon +1377 health now 100.0% Power now 1
+PACE now after 87 s: 3 left, 13 gone, most kills of those left 5
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 88 ms, 2 mechs here, 124439 things, 10001 MB, 30 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 39 ms, longest 47 ms, 2 mechs here, 124344 things, 9995 MB, 29 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 39 ms, longest 46 ms, 2 mechs here, 124421 things, 10010 MB, 33 MB of scripts
+HITCH 52 ms, Fight, in the match, camera 15921 363 2403, 2 more things than a frame before
+HITCH 53 ms, Fight, in the match, camera 15914 363 2469, 0 more things than a frame before
+PACE now after 117 s: 3 left, 13 gone, most kills of those left 5
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 58 a second, slowest 1% 47 ms, longest 53 ms, 3 mechs here, 124589 things, 10033 MB, 39 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 42 ms, longest 47 ms, 3 mechs here, 124546 things, 10029 MB, 43 MB of scripts
+PACE gone ID 31 parts, Power 2290, lived 132 s 0 kills, 219 dealt took 0.78 of its health
+MELEE gone ID 0 kills, 219 dealt
+HEAL repair Crooked Gasket +219 health now 100.0% Power now 1
+HEAL pay out 0 kills, 219 dealt, 0 mended, stood 132 s won false normal 341 Scrap 42 XP shown 341 Scrap 42 XP
+HEAL pay finish 0 kills, 219 dealt, 0 mended, stood 132 s won false normal 341 Scrap 42 XP shown 341 Scrap 42 XP
+PACE fight over after 132 s: 2 left, 14 gone, most kills of those left 5
+PACE middle life of those destroyed 47 s
+PACE phase End
+MELEE gone Crooked Pigeon 5 kills, 5979 dealt
+STEPS Fight took 132 s: usual step 17 ms, slowest 1% 34 ms, longest 87 ms, 127737 things, 33 MB of scripts
+HITCH 70 ms, End, elsewhere, camera 15951 363 2428, 1246 more things than a frame before
+FRAMES End, elsewhere: 58 a second, slowest 1% 38 ms, longest 70 ms, 4 mechs here, 126386 things, 10093 MB, 36 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 44 ms, longest 83 ms, 128090 things, 40 MB of scripts
+HITCH 66 ms, Break, elsewhere, camera 123 9 4018, -146 more things than a frame before
+HITCH 54 ms, Break, elsewhere, camera 122 9 4019, -8 more things than a frame before
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 57 a second, slowest 1% 37 ms, longest 66 ms, 4 mechs here, 125516 things, 10189 MB, 36 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 125639 things, 10439 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 125781 things, 10568 MB, 32 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 125918 things, 10701 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 125970 things, 10819 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 4 mechs here, 125970 things, 10957 MB, 30 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 125970 things, 11102 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 125970 things, 11264 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 125970 things, 11392 MB, 31 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 4 mechs here, 125970 things, 11396 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 125970 things, 11411 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 125970 things, 11403 MB, 34 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 125970 things, 11407 MB, 35 MB of scripts
+HITCH 84 ms, Break, in the mech, camera 0 151 4360, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 84 ms, 4 mechs here, 125980 things, 11446 MB, 42 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 125980 things, 11436 MB, 33 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 33 ms, 4 mechs here, 125980 things, 11437 MB, 28 MB of scripts
+PACE phase Launch
+STEPS Break took 159 s: usual step 17 ms, slowest 1% 19 ms, longest 81 ms, 126039 things, 36 MB of scripts
+HITCH 58 ms, Launch, in the match, camera 0 151 4360, 0 more things than a frame before
+HITCH 53 ms, Launch, in the match, camera 12600 -158 3898, -160 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 12600 -157 3898, 246 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 12600 -157 3898, -240 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 12600 -156 3898, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 12600 -156 3898, 0 more things than a frame before
+HITCH 56 ms, Launch, in the match, camera 12600 -156 3898, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 12600 -156 3898, 56 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 12600 -156 3898, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 12600 -156 3898, 56 more things than a frame before
+HITCH 86 ms, Launch, in the match, camera 12600 -156 3898, 56 more things than a frame before
+HITCH 63 ms, Launch, in the match, camera 12600 -156 3898, 0 more things than a frame before
+FRAMES Launch, in the match: 53 a second, slowest 1% 56 ms, longest 86 ms, 3 mechs here, 124079 things, 11523 MB, 37 MB of scripts
+MELEE fights: ID (2290 Power, 10 blades or arms)
+MELEE fights: Mad Moose (1480 Power, 8 blades or arms)
+MELEE fights: Loud Bucket (700 Power, 1 blades or arms)
+MELEE fights: Scrappy Wrench (700 Power, 1 blades or arms)
+MELEE fights: Lucky Magpie (1500 Power, 4 blades or arms)
+MELEE fights: Grumpy Kettle (710 Power, 2 blades or arms)
+MELEE fights: Grumpy Pigeon (1500 Power, 4 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 66 ms, longest 73 ms, 132129 things, 42 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 33 ms, longest 44 ms, 5 mechs here, 123792 things, 11527 MB, 30 MB of scripts
+PACE now after 17 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 32 ms, 6 mechs here, 124026 things, 11538 MB, 43 MB of scripts
+PACE gone Loud Bucket 14 parts, Power 700, lived 29 s 0 kills, 87 dealt took 0.57 of its health
+HEAL repair Sleepy Anvil +87 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 36 ms, 6 mechs here, 124923 things, 11526 MB, 33 MB of scripts
+HITCH 51 ms, Fight, in the match, camera 12651 206 3874, 0 more things than a frame before
+PACE gone Salty Kettle 12 parts, Power 730, lived 38 s 0 kills, 1499 dealt took 0.83 of its health
+FRAMES Fight, in the match: 60 a second, slowest 1% 31 ms, longest 51 ms, 6 mechs here, 124565 things, 11569 MB, 40 MB of scripts
+PACE gone Scrappy Magpie 10 parts, Power 630, lived 44 s 0 kills, 384 dealt took 0.49 of its health
+HEAL repair Stubborn Toaster +384 health now 100.0% Power now 1
+HITCH 51 ms, Fight, in the match, camera 13315 202 3300, -8 more things than a frame before
+PACE now after 47 s: 13 left, 3 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 59 a second, slowest 1% 31 ms, longest 51 ms, 7 mechs here, 124835 things, 11599 MB, 31 MB of scripts
+PACE gone Mad Moose 20 parts, Power 1480, lived 51 s 0 kills, 4880 dealt took 0.50 of its health
+MELEE gone Mad Moose 0 kills, 4880 dealt
+HEAL repair Grumpy Pigeon +5173 health now 100.0% Power now 1
+PACE gone Grumpy Moose 10 parts, Power 630, lived 52 s 0 kills, 2540 dealt took 0.70 of its health
+HEAL repair Lucky Magpie +2540 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 32 ms, 7 mechs here, 124393 things, 11594 MB, 29 MB of scripts
+PACE gone Hungry Goose 10 parts, Power 630, lived 59 s 0 kills, 1301 dealt took 0.81 of its health
+HEAL repair Mad Goose +2220 health now 100.0% Power now 1
+PACE gone ID 31 parts, Power 2290, lived 63 s 0 kills, 2145 dealt took 0.72 of its health
+MELEE gone ID 0 kills, 2145 dealt
+HEAL pay out 0 kills, 2145 dealt, 0 mended, stood 63 s won false normal 639 Scrap 79 XP shown 639 Scrap 79 XP
+HEAL pay finish 0 kills, 2145 dealt, 0 mended, stood 63 s won false normal 639 Scrap 79 XP shown 639 Scrap 79 XP
+PACE fight over after 63 s: 9 left, 7 gone, most kills of those left 2
+PACE middle life of those destroyed 51 s
+PACE phase End
+MELEE gone Lucky Magpie 1 kills, 2737 dealt
+MELEE gone Grumpy Pigeon 1 kills, 2310 dealt
+STEPS Fight took 63 s: usual step 17 ms, slowest 1% 27 ms, longest 51 ms, 127765 things, 39 MB of scripts
+HITCH 96 ms, End, elsewhere, camera 13308 180 3300, 262 more things than a frame before
+HITCH 61 ms, End, elsewhere, camera 13308 180 3300, 979 more things than a frame before
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+FRAMES End, elsewhere: 58 a second, slowest 1% 39 ms, longest 96 ms, 4 mechs here, 126556 things, 11635 MB, 35 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 43 ms, longest 96 ms, 128087 things, 33 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 59 a second, slowest 1% 32 ms, longest 38 ms, 4 mechs here, 125565 things, 11600 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 34 ms, 4 mechs here, 125565 things, 11551 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 32 ms, 4 mechs here, 125565 things, 11540 MB, 31 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 27 ms, longest 32 ms, 4 mechs here, 125579 things, 11536 MB, 29 MB of scripts
+HITCH 54 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+GIVE cross 50 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 54 ms, 4 mechs here, 125462 things, 11557 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 27 ms, longest 31 ms, 4 mechs here, 125462 things, 11551 MB, 29 MB of scripts
+HITCH 58 ms, Break, in the mech, camera 0 425 4475, 0 more things than a frame before
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 58 ms, 4 mechs here, 125468 things, 11589 MB, 36 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 34 ms, 5 mechs here, 125665 things, 11549 MB, 36 MB of scripts
+HITCH 69 ms, Break, in the mech, camera 0 501 3178, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 69 ms, 7 mechs here, 126399 things, 11520 MB, 35 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 32 ms, 7 mechs here, 126399 things, 11502 MB, 28 MB of scripts
+HITCH 59 ms, Break, in the mech, camera 0 506 3186, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 59 ms, 7 mechs here, 126399 things, 11515 MB, 37 MB of scripts
+PACE phase Launch
+STEPS Break took 106 s: usual step 17 ms, slowest 1% 19 ms, longest 62 ms, 125946 things, 35 MB of scripts
+HITCH 70 ms, Launch, in the match, camera 18036 205 3079, -31 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 18101 241 3238, -44 more things than a frame before
+HITCH 161 ms, Launch, in the match, camera 18129 257 3305, -33 more things than a frame before
+HITCH 108 ms, Launch, in the match, camera 18134 260 3318, -158 more things than a frame before
+HITCH 125 ms, Launch, in the match, camera 18139 262 3330, -306 more things than a frame before
+HITCH 106 ms, Launch, in the match, camera 18141 264 3336, -122 more things than a frame before
+HITCH 131 ms, Launch, in the match, camera 18143 265 3341, -166 more things than a frame before
+HITCH 108 ms, Launch, in the match, camera 18145 266 3344, -139 more things than a frame before
+HITCH 109 ms, Launch, in the match, camera 18146 266 3346, -88 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 18146 266 3347, 49 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 18147 267 3349, 0 more things than a frame before
+HITCH 56 ms, Launch, in the match, camera 18147 267 3350, 0 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 18148 267 3351, 8 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 18148 267 3351, 0 more things than a frame before
+HITCH 57 ms, Launch, in the match, camera 18148 267 3351, 56 more things than a frame before
+HITCH 63 ms, Launch, in the match, camera 18148 267 3351, 0 more things than a frame before
+HITCH 88 ms, Launch, in the match, camera 18148 268 3351, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 18141 578 3336, 2 more things than a frame before
+MELEE fights: Crooked Ferret (710 Power, 2 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 110 ms, longest 129 ms, 131524 things, 40 MB of scripts
+HITCH 104 ms, Fight, in the match, camera 18148 618 3351, 0 more things than a frame before
+HITCH 84 ms, Fight, in the match, camera 18148 618 3351, 0 more things than a frame before
+FRAMES Fight, in the match: 47 a second, slowest 1% 108 ms, longest 161 ms, 3 mechs here, 122745 things, 11521 MB, 33 MB of scripts
+HITCH 58 ms, Fight, in the match, camera 18148 618 3351, 0 more things than a frame before
+PACE now after 8 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 59 a second, slowest 1% 33 ms, longest 58 ms, 6 mechs here, 122508 things, 11512 MB, 36 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 36 ms, 8 mechs here, 122968 things, 11473 MB, 28 MB of scripts
+PACE gone Loud Goose 10 parts, Power 630, lived 28 s 0 kills, 800 dealt took 0.37 of its health
+HEAL repair Scrappy Bucket +1074 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 31 ms, 8 mechs here, 122882 things, 11435 MB, 37 MB of scripts
+HITCH 58 ms, Fight, in the match, camera 18148 618 3351, 0 more things than a frame before
+PACE now after 38 s: 15 left, 1 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 58 ms, 7 mechs here, 122732 things, 11427 MB, 30 MB of scripts
+PACE gone Rusty Sprocket 9 parts, Power 560, lived 43 s 0 kills, 1136 dealt took 0.63 of its health
+HEAL repair Greasy Sprocket +1136 health now 100.0% Power now 1
+PACE gone Crooked Ferret 11 parts, Power 710, lived 46 s 0 kills, 1248 dealt took 0.62 of its health
+HEAL repair Grumpy Walrus +96 health now 100.0% Power now 1
+PACE gone Mad Magpie 13 parts, Power 780, lived 49 s 0 kills, 1376 dealt took 0.46 of its health
+HEAL repair Salty Anvil +2080 health now 100.0% Power now 1
+PACE gone Grumpy Ferret 10 parts, Power 580, lived 49 s 0 kills, 1760 dealt took 0.76 of its health
+HEAL repair Loud Gasket +2336 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 35 ms, longest 47 ms, 5 mechs here, 122610 things, 11420 MB, 33 MB of scripts
+HITCH 64 ms, Fight, in the match, camera 17563 739 2774, -8 more things than a frame before
+PACE gone Salty Wrench 10 parts, Power 630, lived 58 s 0 kills, 1469 dealt took 0.57 of its health
+HEAL repair Grumpy Walrus +1145 health now 100.0% Power now 1
+HITCH 62 ms, Fight, in the match, camera 17506 579 2394, 2 more things than a frame before
+FRAMES Fight, in the match: 59 a second, slowest 1% 34 ms, longest 64 ms, 5 mechs here, 122947 things, 11422 MB, 36 MB of scripts
+HITCH 60 ms, Fight, in the match, camera 17314 579 1662, 0 more things than a frame before
+SOUND EnergyEmpty number 1 in the fight
+SOUND EnergyEmpty number 2 in the fight
+PACE now after 68 s: 10 left, 6 gone, most kills of those left 2
+SOUND EnergyEmpty number 3 in the fight
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.52 s)
+PACE gone Dusty Anvil 10 parts, Power 580, lived 69 s 0 kills, 608 dealt took 0.62 of its health
+HEAL repair Wired Otter +224 health now 100.0% Power now 1
+PACE gone Grumpy Walrus 12 parts, Power 730, lived 70 s 2 kills, 992 dealt took 0.53 of its health
+HEAL repair Sleepy Sprocket +78 health now 100.0% Power now 1
+HITCH 66 ms, Fight, in the match, camera 17152 574 1253, -3 more things than a frame before
+FRAMES Fight, in the match: 58 a second, slowest 1% 38 ms, longest 66 ms, 6 mechs here, 123339 things, 11411 MB, 29 MB of scripts
+HITCH 52 ms, Fight, in the match, camera 17034 568 1125, 0 more things than a frame before
+PACE gone Scrappy Bucket 12 parts, Power 730, lived 78 s 1 kills, 2018 dealt took 0.85 of its health
+HEAL repair Loud Gasket +1019 health now 100.0% Power now 1
+HITCH 80 ms, Fight, in the match, camera 17096 576 1121, 417 more things than a frame before
+FRAMES Fight, in the match: 59 a second, slowest 1% 30 ms, longest 80 ms, 6 mechs here, 122661 things, 11375 MB, 30 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 32 ms, 6 mechs here, 122686 things, 11346 MB, 32 MB of scripts
+HITCH 75 ms, Fight, in the match, camera 17150 573 985, 0 more things than a frame before
+HITCH 50 ms, Fight, in the match, camera 17313 519 596, 0 more things than a frame before
+HITCH 55 ms, Fight, in the match, camera 17359 533 485, 0 more things than a frame before
+HITCH 70 ms, Fight, in the match, camera 17365 534 470, 1 more things than a frame before
+HITCH 62 ms, Fight, in the match, camera 17399 535 390, 3 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17416 530 350, 0 more things than a frame before
+HITCH 66 ms, Fight, in the match, camera 17425 526 327, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17428 526 321, 0 more things than a frame before
+HITCH 63 ms, Fight, in the match, camera 17446 529 276, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17452 532 264, 0 more things than a frame before
+HITCH 55 ms, Fight, in the match, camera 17465 537 232, 0 more things than a frame before
+HITCH 84 ms, Fight, in the match, camera 17471 540 218, 0 more things than a frame before
+HITCH 76 ms, Fight, in the match, camera 17477 542 203, 17 more things than a frame before
+PACE now after 98 s: 7 left, 9 gone, most kills of those left 2
+HITCH 56 ms, Fight, in the match, camera 17499 552 150, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17518 560 106, 9 more things than a frame before
+HITCH 57 ms, Fight, in the match, camera 17521 560 98, 0 more things than a frame before
+HITCH 105 ms, Fight, in the match, camera 17525 562 89, 0 more things than a frame before
+HITCH 83 ms, Fight, in the match, camera 17530 564 77, -1 more things than a frame before
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 62 (closest 0.50 s)
+HITCH 56 ms, Fight, in the match, camera 17547 567 35, -15 more things than a frame before
+HITCH 63 ms, Fight, in the match, camera 17554 568 20, 0 more things than a frame before
+HITCH 59 ms, Fight, in the match, camera 17576 574 -33, 0 more things than a frame before
+HITCH 59 ms, Fight, in the match, camera 17579 575 -41, 0 more things than a frame before
+HITCH 55 ms, Fight, in the match, camera 17582 575 -48, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17605 577 -104, 0 more things than a frame before
+FRAMES Fight, in the match: 47 a second, slowest 1% 75 ms, longest 105 ms, 7 mechs here, 122975 things, 11328 MB, 29 MB of scripts
+HITCH 51 ms, Fight, in the match, camera 17628 574 -159, 0 more things than a frame before
+HITCH 88 ms, Fight, in the match, camera 17635 572 -176, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17653 573 -218, 0 more things than a frame before
+HITCH 102 ms, Fight, in the match, camera 17683 584 -290, -13 more things than a frame before
+HITCH 108 ms, Fight, in the match, camera 17713 596 -361, 0 more things than a frame before
+HITCH 60 ms, Fight, in the match, camera 17719 598 -376, 6 more things than a frame before
+HITCH 54 ms, Fight, in the match, camera 17737 603 -418, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17742 602 -431, 43 more things than a frame before
+HITCH 59 ms, Fight, in the match, camera 17744 601 -436, 0 more things than a frame before
+HITCH 50 ms, Fight, in the match, camera 17757 599 -467, 0 more things than a frame before
+HITCH 53 ms, Fight, in the match, camera 17764 599 -483, 0 more things than a frame before
+HITCH 64 ms, Fight, in the match, camera 17777 600 -514, 23 more things than a frame before
+HITCH 56 ms, Fight, in the match, camera 17790 601 -546, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17794 601 -555, 0 more things than a frame before
+HITCH 86 ms, Fight, in the match, camera 17797 602 -562, 0 more things than a frame before
+HITCH 77 ms, Fight, in the match, camera 17804 603 -579, -36 more things than a frame before
+HITCH 56 ms, Fight, in the match, camera 17817 603 -611, 34 more things than a frame before
+HITCH 60 ms, Fight, in the match, camera 17825 602 -630, 47 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17837 601 -659, 0 more things than a frame before
+HITCH 95 ms, Fight, in the match, camera 17845 599 -678, -14 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17849 598 -688, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17851 597 -693, 0 more things than a frame before
+HITCH 55 ms, Fight, in the match, camera 17858 594 -709, 0 more things than a frame before
+HITCH 54 ms, Fight, in the match, camera 17865 593 -726, 0 more things than a frame before
+PACE gone Wired Otter 12 parts, Power 730, lived 105 s 1 kills, 2432 dealt took 0.79 of its health
+HEAL repair Sleepy Bucket +3351 health now 100.0% Power now 1
+HITCH 75 ms, Fight, in the match, camera 17872 591 -743, 2 more things than a frame before
+HITCH 53 ms, Fight, in the match, camera 17879 590 -760, -10 more things than a frame before
+HITCH 78 ms, Fight, in the match, camera 17893 589 -794, 0 more things than a frame before
+HITCH 89 ms, Fight, in the match, camera 17901 588 -811, 10 more things than a frame before
+HITCH 73 ms, Fight, in the match, camera 17907 588 -825, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17915 587 -853, 0 more things than a frame before
+HITCH 72 ms, Fight, in the match, camera 17915 586 -863, 5 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17912 585 -869, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17878 584 -895, 0 more things than a frame before
+HITCH 57 ms, Fight, in the match, camera 17822 585 -933, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17817 585 -942, 11 more things than a frame before
+HITCH 62 ms, Fight, in the match, camera 17815 586 -947, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17806 587 -978, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17806 588 -995, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 17812 589 -1026, 0 more things than a frame before
+HITCH 60 ms, Fight, in the match, camera 17823 589 -1055, 0 more things than a frame before
+HITCH 83 ms, Fight, in the match, camera 17825 589 -1066, 3 more things than a frame before
+HITCH 56 ms, Fight, in the match, camera 17789 591 -1108, 1 more things than a frame before
+HITCH 58 ms, Fight, in the match, camera 17771 595 -1115, 0 more things than a frame before
+HITCH 68 ms, Fight, in the match, camera 17725 611 -1177, 0 more things than a frame before
+HITCH 89 ms, Fight, in the match, camera 17724 612 -1195, 0 more things than a frame before
+HITCH 52 ms, Fight, in the match, camera 17729 611 -1226, 0 more things than a frame before
+FRAMES Fight, in the match: 36 a second, slowest 1% 89 ms, longest 108 ms, 6 mechs here, 123009 things, 11326 MB, 39 MB of scripts
+PACE gone Greasy Sprocket 13 parts, Power 780, lived 111 s 1 kills, 5472 dealt took 0.99 of its health
+FRAMES Fight, in the match: 32 a second, slowest 1% 94 ms, longest 107 ms, 5 mechs here, 123839 things, 11346 MB, 40 MB of scripts
+PACE now after 128 s: 5 left, 11 gone, most kills of those left 2
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 119 (closest 0.50 s)
+STORM outside now: Sleepy Bucket
+FRAMES Fight, in the match: 32 a second, slowest 1% 86 ms, longest 108 ms, 5 mechs here, 123472 things, 11371 MB, 40 MB of scripts
+STORM outside now: Sleepy Bucket
+FRAMES Fight, in the match: 49 a second, slowest 1% 58 ms, longest 61 ms, 5 mechs here, 123568 things, 11316 MB, 41 MB of scripts
+STORM back inside Sleepy Bucket (630 Power, 0 blades or arms) after 8 s
+PACE gone ID 50 parts, Power 2410, lived 148 s 0 kills, 0 dealt took 0.42 of its health
+STORM gone outside ID (2410 Power, 0 blades or arms) after 4 s
+MELEE gone ID 0 kills, 0 dealt
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 148 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 148 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+STORM back inside Loud Gasket (700 Power, 0 blades or arms) after 7 s
+PACE fight over after 149 s: 4 left, 12 gone, most kills of those left 2
+PACE middle life of those destroyed 58 s
+PACE phase End
+STEPS Fight took 149 s: usual step 17 ms, slowest 1% 70 ms, longest 117 ms, 127701 things, 53 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+FRAMES End, elsewhere: 49 a second, slowest 1% 66 ms, longest 72 ms, 3 mechs here, 127865 things, 11364 MB, 33 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 43 ms, longest 70 ms, 127994 things, 34 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, elsewhere: 58 a second, slowest 1% 36 ms, longest 74 ms, 4 mechs here, 126478 things, 11343 MB, 35 MB of scripts
+GIVE bigPlane 22 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 57 a second, slowest 1% 30 ms, longest 45 ms, 4 mechs here, 125824 things, 11280 MB, 36 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 61 ms, 4 mechs here, 125503 things, 11282 MB, 38 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 32 ms, 5 mechs here, 125673 things, 11312 MB, 36 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 71 ms, 9 mechs here, 126768 things, 11382 MB, 42 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 32 ms, 9 mechs here, 130887 things, 11479 MB, 43 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 34 ms, 9 mechs here, 129813 things, 11562 MB, 38 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 39 ms, 9 mechs here, 128698 things, 11605 MB, 31 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 29 ms, 9 mechs here, 128698 things, 11596 MB, 30 MB of scripts
+PACE phase Launch
+STEPS Break took 83 s: usual step 17 ms, slowest 1% 21 ms, longest 79 ms, 125888 things, 35 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Launch, in the match: 54 a second, slowest 1% 61 ms, longest 89 ms, 1 mechs here, 123327 things, 11640 MB, 40 MB of scripts
+MELEE fights: Salty Magpie (1500 Power, 4 blades or arms)
+MELEE fights: Mad Toaster (1480 Power, 8 blades or arms)
+MELEE fights: Mad Moose (710 Power, 2 blades or arms)
+MELEE fights: Wired Goose (1480 Power, 8 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 63 ms, longest 86 ms, 131792 things, 41 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 40 ms, longest 63 ms, 2 mechs here, 122810 things, 11627 MB, 34 MB of scripts
+FRAMES Fight, in the match: 58 a second, slowest 1% 36 ms, longest 52 ms, 5 mechs here, 123922 things, 11678 MB, 29 MB of scripts
+PACE gone Mad Toaster 20 parts, Power 1480, lived 23 s 0 kills, 342 dealt took 0.37 of its health
+MELEE gone Mad Toaster 0 kills, 342 dealt
+HEAL repair Grumpy Badger +342 health now 100.0% Power now 1
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+PACE now after 27 s: 15 left, 1 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Fight, in the match: 57 a second, slowest 1% 44 ms, longest 60 ms, 6 mechs here, 124662 things, 11662 MB, 43 MB of scripts
+PACE gone Grumpy Anvil 13 parts, Power 780, lived 30 s 0 kills, 1760 dealt took 0.48 of its health
+HEAL repair Crooked Kettle +1760 health now 100.0% Power now 1
+PACE gone Rusty Badger 13 parts, Power 780, lived 33 s 0 kills, 1024 dealt took 0.54 of its health
+HEAL repair Greasy Pigeon +1704 health now 100.0% Power now 1
+PACE gone Wired Goose 20 parts, Power 1480, lived 33 s 0 kills, 2496 dealt took 0.49 of its health
+MELEE gone Wired Goose 0 kills, 2496 dealt
+HEAL repair Salty Magpie +2496 health now 100.0% Power now 1
+FRAMES Fight, in the match: 57 a second, slowest 1% 41 ms, longest 65 ms, 3 mechs here, 121846 things, 11674 MB, 39 MB of scripts
+PACE gone Mad Moose 11 parts, Power 710, lived 46 s 0 kills, 1216 dealt took 0.38 of its health
+HEAL repair Hungry Badger +1736 health now 100.0% Power now 1
+FRAMES Fight, in the match: 57 a second, slowest 1% 36 ms, longest 110 ms, 2 mechs here, 121838 things, 11673 MB, 39 MB of scripts
+PACE gone Salty Otter 12 parts, Power 730, lived 51 s 0 kills, 64 dealt took 0.38 of its health
+HEAL repair Crooked Kettle +64 health now 100.0% Power now 1
+PACE now after 57 s: 10 left, 6 gone, most kills of those left 2
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 33 ms, 5 mechs here, 122070 things, 11668 MB, 40 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 32 ms, 6 mechs here, 122009 things, 11672 MB, 41 MB of scripts
+PACE gone Crooked Wrench 10 parts, Power 630, lived 79 s 0 kills, 800 dealt took 0.46 of its health
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 35 ms, 5 mechs here, 121924 things, 11668 MB, 36 MB of scripts
+PACE gone Hungry Badger 10 parts, Power 630, lived 81 s 1 kills, 2801 dealt took 0.95 of its health
+HEAL repair Stubborn Kettle +160 health now 100.0% Power now 1
+PACE now after 87 s: 8 left, 8 gone, most kills of those left 3
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+STORM outside now: Wired Bucket
+STORM back inside Wired Bucket (580 Power, 0 blades or arms) after 4 s
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 49 ms, 5 mechs here, 122291 things, 11667 MB, 32 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 38 ms, longest 46 ms, 5 mechs here, 122319 things, 11674 MB, 41 MB of scripts
+STORM back inside Crooked Kettle (640 Power, 0 blades or arms) after 3 s
+PACE gone Bent Piston 13 parts, Power 780, lived 105 s 0 kills, 1952 dealt took 0.62 of its health
+HEAL repair Stubborn Kettle +1617 health now 100.0% Power now 1
+STORM outside now: Crooked Kettle
+FRAMES Fight, in the match: 48 a second, slowest 1% 63 ms, longest 91 ms, 5 mechs here, 123075 things, 11710 MB, 34 MB of scripts
+STORM back inside Crooked Kettle (640 Power, 0 blades or arms) after 3 s
+PACE gone Greasy Pigeon 10 parts, Power 630, lived 116 s 1 kills, 5408 dealt took 0.67 of its health
+STORM gone outside Greasy Pigeon (630 Power, 0 blades or arms) after 1 s
+HEAL repair Stubborn Kettle +512 health now 100.0% Power now 1
+PACE now after 117 s: 6 left, 10 gone, most kills of those left 3
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+STORM outside now: Crooked Kettle, Grumpy Badger, Wired Bucket
+PACE gone Crooked Kettle 8 parts, Power 640, lived 119 s 3 kills, 5044 dealt took 1.17 of its health
+STORM gone outside Crooked Kettle (640 Power, 0 blades or arms) after 8 s
+PACE gone Wired Bucket 10 parts, Power 580, lived 119 s 0 kills, 704 dealt took 0.52 of its health
+STORM gone outside Wired Bucket (580 Power, 0 blades or arms) after 5 s
+FRAMES Fight, in the match: 44 a second, slowest 1% 80 ms, longest 90 ms, 3 mechs here, 123052 things, 11729 MB, 42 MB of scripts
+STORM back inside Stubborn Kettle (730 Power, 0 blades or arms) after 4 s
+STORM back inside Grumpy Badger (550 Power, 0 blades or arms) after 9 s
+FRAMES Fight, in the match: 48 a second, slowest 1% 63 ms, longest 93 ms, 3 mechs here, 122034 things, 11757 MB, 33 MB of scripts
+STORM outside now: ID
+FRAMES Fight, in the match: 27 a second, slowest 1% 108 ms, longest 133 ms, 3 mechs here, 122231 things, 11787 MB, 31 MB of scripts
+PACE now after 147 s: 4 left, 12 gone, most kills of those left 3
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+STORM outside now: ID, Salty Magpie, Grumpy Badger
+FRAMES Fight, in the match: 40 a second, slowest 1% 74 ms, longest 140 ms, 3 mechs here, 122271 things, 11843 MB, 36 MB of scripts
+PACE gone ID 16 parts, Power 1060, lived 157 s 0 kills, 1725 dealt took 0.26 of its health
+STORM gone outside ID (1060 Power, 0 blades or arms) after 22 s
+HEAL pay out 0 kills, 1725 dealt, 0 mended, stood 157 s won false normal 659 Scrap 82 XP shown 659 Scrap 82 XP
+HEAL pay finish 0 kills, 1725 dealt, 0 mended, stood 157 s won false normal 659 Scrap 82 XP shown 659 Scrap 82 XP
+STORM back inside Grumpy Badger (550 Power, 0 blades or arms) after 17 s
+STORM back inside Salty Magpie (1500 Power, 0 blades or arms) after 17 s
+PACE fight over after 157 s: 3 left, 13 gone, most kills of those left 3
+PACE middle life of those destroyed 79 s
+PACE phase End
+MELEE gone Salty Magpie 1 kills, 3974 dealt
+STEPS Fight took 157 s: usual step 17 ms, slowest 1% 64 ms, longest 139 ms, 127895 things, 47 MB of scripts
+FRAMES End, elsewhere: 52 a second, slowest 1% 59 ms, longest 71 ms, 3 mechs here, 127391 things, 11839 MB, 28 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 31 ms, longest 63 ms, 127936 things, 29 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 33 ms, longest 47 ms, 4 mechs here, 126049 things, 11794 MB, 29 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, elsewhere: 58 a second, slowest 1% 30 ms, longest 34 ms, 4 mechs here, 126042 things, 11741 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 32 ms, 4 mechs here, 126042 things, 11737 MB, 33 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 41 ms, 4 mechs here, 126042 things, 11828 MB, 35 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 34 ms, 4 mechs here, 126042 things, 11809 MB, 37 MB of scripts
+GIVE fourRotor 24 parts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 33 ms, 5 mechs here, 126191 things, 11812 MB, 42 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 31 ms, 7 mechs here, 126297 things, 11815 MB, 42 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 33 ms, 8 mechs here, 127430 things, 11814 MB, 40 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 30 ms, 9 mechs here, 129662 things, 11819 MB, 40 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 33 ms, 9 mechs here, 131203 things, 11821 MB, 41 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
+GIVE lopsided 16 parts
+MELEE gone ID 0 kills, 0 dealt
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 30 ms, longest 74 ms, 7 mechs here, 126940 things, 11838 MB, 33 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 32 ms, 7 mechs here, 127035 things, 11846 MB, 35 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 31 ms, 7 mechs here, 127076 things, 11839 MB, 41 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 29 ms, 7 mechs here, 127179 things, 11853 MB, 39 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 27 ms, longest 51 ms, 7 mechs here, 127154 things, 11851 MB, 36 MB of scripts
+GIVE yardgiant 368 parts
+FRAMES Break, in the mech: 59 a second, slowest 1% 28 ms, longest 121 ms, 7 mechs here, 128370 things, 11856 MB, 43 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 31 ms, 7 mechs here, 128370 things, 11852 MB, 35 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 30 ms, 7 mechs here, 128370 things, 11852 MB, 32 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 111 ms, 7 mechs here, 128366 things, 11871 MB, 34 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Track
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 189 ms, 7 mechs here, 130665 things, 11838 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 36 ms, 7 mechs here, 128366 things, 11775 MB, 38 MB of scripts
+GIVE yardlopsided 89 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 79 ms, 7 mechs here, 127529 things, 11742 MB, 43 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 31 ms, 7 mechs here, 127529 things, 11739 MB, 33 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 32 ms, 7 mechs here, 127929 things, 11739 MB, 30 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 57 ms, 7 mechs here, 127929 things, 11734 MB, 40 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 32 ms, 7 mechs here, 127929 things, 11735 MB, 33 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Custom
+GIVE starter 9 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 32 ms, 7 mechs here, 127475 things, 11732 MB, 34 MB of scripts
+PACE phase Launch
+STEPS Break took 271 s: usual step 17 ms, slowest 1% 19 ms, longest 194 ms, 125797 things, 38 MB of scripts
+FRAMES Launch, in the match: 57 a second, slowest 1% 54 ms, longest 103 ms, 1 mechs here, 123455 things, 11709 MB, 40 MB of scripts
+MELEE fights: Hungry Magpie (1480 Power, 8 blades or arms)
+MELEE fights: Mad Anvil (710 Power, 2 blades or arms)
+MELEE fights: Hungry Toaster (1480 Power, 8 blades or arms)
+MELEE fights: Bent Moose (1480 Power, 8 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 76 ms, longest 80 ms, 131525 things, 33 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Fight, in the match: 54 a second, slowest 1% 67 ms, longest 99 ms, 4 mechs here, 121838 things, 11721 MB, 31 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 34 ms, longest 73 ms, 5 mechs here, 121932 things, 11695 MB, 45 MB of scripts
+PACE gone Mad Anvil 11 parts, Power 710, lived 18 s 0 kills, 576 dealt took 0.36 of its health
+HEAL repair Lucky Ferret +1312 health now 100.0% Power now 1
+PACE gone Mad Wrench 13 parts, Power 700, lived 20 s 0 kills, 204 dealt took 0.24 of its health
+HEAL repair Dusty Ferret +204 health now 100.0% Power now 1
+FRAMES Fight, in the match: 58 a second, slowest 1% 38 ms, longest 60 ms, 6 mechs here, 122341 things, 11658 MB, 34 MB of scripts
+PACE now after 30 s: 14 left, 2 gone, most kills of those left 1
+PACE gone Rusty Moose 9 parts, Power 550, lived 30 s 0 kills, 1764 dealt took 0.79 of its health
+HEAL repair Bent Moose +3456 health now 100.0% Power now 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 141 (closest 0.50 s)
+FRAMES Fight, in the match: 59 a second, slowest 1% 31 ms, longest 37 ms, 5 mechs here, 122240 things, 11652 MB, 29 MB of scripts
+FRAMES Fight, in the match: 58 a second, slowest 1% 39 ms, longest 66 ms, 3 mechs here, 121887 things, 11663 MB, 30 MB of scripts
+PACE gone Wired Magpie 10 parts, Power 580, lived 45 s 0 kills, 1275 dealt took 0.59 of its health
+HEAL repair Bent Moose +1867 health now 100.0% Power now 1
+PACE gone Lucky Ferret 13 parts, Power 700, lived 45 s 1 kills, 2640 dealt took 0.58 of its health
+HEAL repair Hungry Toaster +1848 health now 100.0% Power now 1
+PACE gone Dusty Ferret 8 parts, Power 640, lived 49 s 1 kills, 2727 dealt took 0.89 of its health
+HEAL repair Hungry Toaster +1158 health now 100.0% Power now 1
+FRAMES Fight, in the match: 59 a second, slowest 1% 36 ms, longest 46 ms, 2 mechs here, 121570 things, 11668 MB, 33 MB of scripts
+PACE gone Hungry Magpie 20 parts, Power 1480, lived 54 s 0 kills, 1828 dealt took 0.54 of its health
+MELEE gone Hungry Magpie 0 kills, 1828 dealt
+PACE gone Lucky Kettle 9 parts, Power 560, lived 56 s 0 kills, 2530 dealt took 0.75 of its health
+PACE gone Stubborn Otter 10 parts, Power 630, lived 57 s 0 kills, 1651 dealt took 0.55 of its health
+HEAL repair Bent Moose +1203 health now 100.0% Power now 1
+PACE now after 60 s: 7 left, 9 gone, most kills of those left 3
+PACE gone Hungry Toaster 20 parts, Power 1480, lived 61 s 2 kills, 734 dealt took 0.63 of its health
+MELEE gone Hungry Toaster 2 kills, 734 dealt
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 170 (closest 0.50 s)
+FRAMES Fight, in the match: 56 a second, slowest 1% 41 ms, longest 57 ms, 2 mechs here, 121094 things, 11675 MB, 33 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 41 ms, 3 mechs here, 121365 things, 11646 MB, 37 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 65 ms, 5 mechs here, 121980 things, 11653 MB, 37 MB of scripts
+PACE gone ID 9 parts, Power 500, lived 85 s 0 kills, 42 dealt took 0.60 of its health
+HEAL pay out 0 kills, 42 dealt, 0 mended, stood 85 s won false normal 294 Scrap 36 XP shown 294 Scrap 36 XP
+HEAL pay finish 0 kills, 42 dealt, 0 mended, stood 85 s won false normal 294 Scrap 36 XP shown 294 Scrap 36 XP
+PACE fight over after 86 s: 5 left, 11 gone, most kills of those left 3
+PACE middle life of those destroyed 49 s
+PACE phase End
+MELEE gone Bent Moose 3 kills, 6315 dealt
+STEPS Fight took 86 s: usual step 17 ms, slowest 1% 38 ms, longest 110 ms, 127722 things, 34 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Custom
+FRAMES End, elsewhere: 58 a second, slowest 1% 42 ms, longest 62 ms, 4 mechs here, 125870 things, 11683 MB, 41 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 40 ms, longest 72 ms, 127845 things, 40 MB of scripts
+FRAMES Break, elsewhere: 57 a second, slowest 1% 38 ms, longest 70 ms, 4 mechs here, 125422 things, 11613 MB, 40 MB of scripts
+GIVE full 400 parts
+GIVE huge 238 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 58 a second, slowest 1% 29 ms, longest 79 ms, 4 mechs here, 126082 things, 11578 MB, 39 MB of scripts
+GIVE mixed 14 parts
+MELEE gone ID 0 kills, 0 dealt
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 63 ms, 4 mechs here, 125405 things, 11595 MB, 41 MB of scripts
+GIVE bigPlane 22 parts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 35 ms, 4 mechs here, 125506 things, 11596 MB, 40 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 31 ms, 4 mechs here, 125510 things, 11626 MB, 33 MB of scripts
+PACE phase Launch
+STEPS Break took 47 s: usual step 17 ms, slowest 1% 24 ms, longest 81 ms, 125875 things, 25 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+MELEE fights: Crooked Toaster (700 Power, 1 blades or arms)
+MELEE fights: Loud Anvil (1480 Power, 8 blades or arms)
+MELEE fights: Grumpy Otter (700 Power, 1 blades or arms)
+MELEE fights: Crooked Gasket (1480 Power, 8 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 65 ms, longest 80 ms, 131524 things, 22 MB of scripts
+FRAMES Fight, in the match: 51 a second, slowest 1% 59 ms, longest 66 ms, 2 mechs here, 121748 things, 11712 MB, 41 MB of scripts
+FRAMES Fight, in the match: 58 a second, slowest 1% 33 ms, longest 48 ms, 3 mechs here, 121637 things, 11753 MB, 36 MB of scripts
+PACE gone Crooked Toaster 14 parts, Power 700, lived 15 s 0 kills, 154 dealt took 0.56 of its health
+HEAL repair Loud Anvil +154 health now 100.0% Power now 1
+FRAMES Fight, in the match: 52 a second, slowest 1% 47 ms, longest 53 ms, 4 mechs here, 121113 things, 11822 MB, 32 MB of scripts
+PACE gone Crooked Ferret 12 parts, Power 730, lived 22 s 0 kills, 785 dealt took 0.41 of its health
+HEAL repair Sleepy Moose +887 health now 100.0% Power now 1
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+PACE now after 27 s: 14 left, 2 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 58 a second, slowest 1% 39 ms, longest 83 ms, 5 mechs here, 121413 things, 11833 MB, 33 MB of scripts
+PACE gone Loud Anvil 20 parts, Power 1480, lived 39 s 1 kills, 2844 dealt took 0.25 of its health
+MELEE gone Loud Anvil 1 kills, 2844 dealt
+HEAL repair Hungry Otter +459 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 31 ms, longest 50 ms, 6 mechs here, 121568 things, 11837 MB, 34 MB of scripts
+PACE gone Crooked Piston 13 parts, Power 700, lived 44 s 0 kills, 1020 dealt took 0.57 of its health
+HEAL repair Sleepy Moose +918 health now 100.0% Power now 1
+PACE gone Crooked Gasket 20 parts, Power 1480, lived 45 s 0 kills, 1230 dealt took 0.62 of its health
+MELEE gone Crooked Gasket 0 kills, 1230 dealt
+HEAL repair Greasy Anvil +869 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 35 ms, 6 mechs here, 121664 things, 11850 MB, 36 MB of scripts
+PACE now after 57 s: 11 left, 5 gone, most kills of those left 2
+PACE gone Grumpy Otter 14 parts, Power 700, lived 58 s 0 kills, 1285 dealt took 0.72 of its health
+HEAL repair Salty Pigeon +1285 health now 100.0% Power now 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 31 ms, longest 36 ms, 6 mechs here, 121507 things, 11803 MB, 37 MB of scripts
+PACE gone Lucky Kettle 12 parts, Power 730, lived 63 s 0 kills, 3073 dealt took 0.74 of its health
+HEAL repair Greasy Anvil +333 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 32 ms, 1 mechs here, 120758 things, 11805 MB, 38 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 30 ms, longest 124 ms, 1 mechs here, 120991 things, 11805 MB, 34 MB of scripts
+PACE now after 87 s: 9 left, 7 gone, most kills of those left 2
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 32 ms, 1 mechs here, 121011 things, 11807 MB, 31 MB of scripts
+FRAMES Fight, in the match: 59 a second, slowest 1% 45 ms, longest 54 ms, 1 mechs here, 120975 things, 11812 MB, 37 MB of scripts
+STORM outside now: ID, Greasy Anvil, Bent Otter
+PACE gone Greasy Anvil 10 parts, Power 630, lived 110 s 2 kills, 4739 dealt took 0.79 of its health
+STORM gone outside Greasy Anvil (630 Power, 0 blades or arms) after 4 s
+FRAMES Fight, in the match: 58 a second, slowest 1% 49 ms, longest 54 ms, 1 mechs here, 121005 things, 11811 MB, 33 MB of scripts
+PACE gone Sleepy Moose 8 parts, Power 640, lived 117 s 2 kills, 6738 dealt took 1.28 of its health
+STORM gone outside Sleepy Moose (640 Power, 0 blades or arms) after 6 s
+STORM back inside Bent Otter (730 Power, 0 blades or arms) after 4 s
+PACE now after 117 s: 7 left, 9 gone, most kills of those left 1
+PACE gone Quiet Sprocket 9 parts, Power 560, lived 118 s 0 kills, 1575 dealt took 0.49 of its health
+STORM gone outside Quiet Sprocket (560 Power, 0 blades or arms) after 7 s
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+STORM outside now: ID, Salty Pigeon, Loud Piston, Bent Otter
+FRAMES Fight, in the match: 60 a second, slowest 1% 43 ms, longest 48 ms, 1 mechs here, 120885 things, 11792 MB, 30 MB of scripts
+PACE gone Salty Pigeon 12 parts, Power 730, lived 121 s 1 kills, 4840 dealt took 0.89 of its health
+STORM gone outside Salty Pigeon (730 Power, 0 blades or arms) after 4 s
+PACE gone Hungry Otter 9 parts, Power 550, lived 126 s 1 kills, 2174 dealt took 0.69 of its health
+STORM gone outside Hungry Otter (550 Power, 0 blades or arms) after 5 s
+STORM outside now: ID, Loud Piston, Salty Sprocket, Bent Otter
+FRAMES Fight, in the match: 60 a second, slowest 1% 37 ms, longest 48 ms, 1 mechs here, 120851 things, 11810 MB, 40 MB of scripts
+PACE gone ID 16 parts, Power 1060, lived 131 s 0 kills, 0 dealt took 0.14 of its health
+STORM gone outside ID (1060 Power, 0 blades or arms) after 26 s
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 131 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 131 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+STORM back inside Salty Sprocket (630 Power, 0 blades or arms) after 5 s
+STORM back inside Bent Otter (730 Power, 0 blades or arms) after 12 s
+STORM back inside Loud Piston (550 Power, 0 blades or arms) after 13 s
+PACE fight over after 131 s: 3 left, 13 gone, most kills of those left 0
+PACE middle life of those destroyed 63 s
+PACE phase End
+STEPS Fight took 131 s: usual step 17 ms, slowest 1% 36 ms, longest 117 ms, 127829 things, 27 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+FRAMES End, elsewhere: 58 a second, slowest 1% 43 ms, longest 80 ms, 4 mechs here, 126032 things, 11825 MB, 36 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 47 ms, longest 89 ms, 127923 things, 34 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 56 a second, slowest 1% 35 ms, longest 50 ms, 4 mechs here, 125377 things, 11774 MB, 32 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 32 ms, 4 mechs here, 125377 things, 11773 MB, 35 MB of scripts
+PACE phase Launch
+STEPS Break took 25 s: usual step 17 ms, slowest 1% 25 ms, longest 45 ms, 125736 things, 27 MB of scripts
+FRAMES Launch, in the match: 52 a second, slowest 1% 66 ms, longest 144 ms, 2 mechs here, 124063 things, 11835 MB, 34 MB of scripts
+MELEE fights: Sleepy Otter (1500 Power, 4 blades or arms)
+MELEE fights: Lucky Otter (710 Power, 2 blades or arms)
+MELEE fights: Loud Bucket (1500 Power, 4 blades or arms)
+MELEE fights: Sleepy Kettle (1480 Power, 8 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 70 ms, longest 100 ms, 131407 things, 18 MB of scripts
+PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 56 a second, slowest 1% 41 ms, longest 56 ms, 4 mechs here, 123834 things, 11929 MB, 36 MB of scripts
+PACE gone Sleepy Kettle 20 parts, Power 1480, lived 8 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone Sleepy Kettle 0 kills, 0 dealt
+PACE gone Sleepy Toaster 10 parts, Power 630, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Lucky Otter 11 parts, Power 710, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Loud Bucket 20 parts, Power 1500, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone Loud Bucket 0 kills, 0 dealt
+PACE gone Stubborn Wrench 10 parts, Power 630, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Scrappy Gasket 12 parts, Power 730, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Greasy Goose 13 parts, Power 700, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Sleepy Otter 20 parts, Power 1500, lived 9 s 0 kills, 0 dealt took 0.01 of its health
+MELEE gone Sleepy Otter 0 kills, 0 dealt
+PACE gone Lucky Moose 9 parts, Power 550, lived 9 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Hungry Magpie 9 parts, Power 560, lived 9 s 0 kills, 69 dealt took 0.00 of its health
+PACE gone Wired Walrus 10 parts, Power 630, lived 9 s 0 kills, 78 dealt took 0.01 of its health
+PACE gone Hungry Ferret 8 parts, Power 640, lived 10 s 0 kills, 315 dealt took 0.11 of its health
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 58 ms, 4 mechs here, 123721 things, 11970 MB, 32 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 35 ms, 4 mechs here, 123657 things, 11963 MB, 39 MB of scripts
+PACE gone Sleepy Sprocket 8 parts, Power 640, lived 25 s 0 kills, 630 dealt took 0.12 of its health
+PACE gone Crooked Wrench 8 parts, Power 640, lived 25 s 0 kills, 1005 dealt took 0.49 of its health
+PACE now after 31 s: 2 left, 14 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 54 ms, 2 mechs here, 123715 things, 11988 MB, 29 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 38 ms, 2 mechs here, 123742 things, 11980 MB, 34 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 34 ms, 2 mechs here, 123677 things, 11980 MB, 31 MB of scripts
+PACE now after 61 s: 2 left, 14 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 54 ms, 2 mechs here, 123457 things, 12007 MB, 42 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 64 ms, 2 mechs here, 123417 things, 12005 MB, 40 MB of scripts
+PACE gone Sleepy Bucket 8 parts, Power 640, lived 79 s 0 kills, 2640 dealt took 0.67 of its health
+HEAL repair ID +2863 health now 100.0% Power now 1
+HEAL pay finish 1 kills, 728 dealt, 0 mended, stood 79 s won true normal 1245 Scrap 155 XP shown 1245 Scrap 155 XP
+PACE fight over after 79 s: 1 left, 15 gone, most kills of those left 1
+PACE middle life of those destroyed 9 s
+PACE phase End
+STEPS Fight took 79 s: usual step 17 ms, slowest 1% 25 ms, longest 60 ms, 127805 things, 41 MB of scripts
+FRAMES End, elsewhere: 58 a second, slowest 1% 43 ms, longest 82 ms, 4 mechs here, 125763 things, 11997 MB, 32 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 46 ms, longest 83 ms, 127784 things, 31 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 47 ms, 4 mechs here, 125417 things, 11979 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 55 ms, 4 mechs here, 125275 things, 11987 MB, 37 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 42 ms, 4 mechs here, 125262 things, 12007 MB, 37 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 38 ms, 4 mechs here, 125263 things, 12024 MB, 38 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 32 ms, longest 40 ms, 4 mechs here, 125882 things, 12019 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 39 ms, 4 mechs here, 125882 things, 11963 MB, 30 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 47 ms, 4 mechs here, 125945 things, 11986 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 32 ms, 4 mechs here, 125996 things, 11975 MB, 42 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 31 ms, longest 39 ms, 4 mechs here, 125996 things, 11987 MB, 31 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 38 ms, 4 mechs here, 126300 things, 11995 MB, 37 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 44 ms, 4 mechs here, 126300 things, 11995 MB, 41 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 46 ms, 4 mechs here, 126440 things, 11969 MB, 37 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 31 ms, longest 36 ms, 4 mechs here, 126300 things, 11969 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 32 ms, longest 36 ms, 4 mechs here, 126313 things, 11893 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 33 ms, 4 mechs here, 126313 things, 11870 MB, 36 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 31 ms, longest 54 ms, 4 mechs here, 126314 things, 11873 MB, 39 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 32 ms, 4 mechs here, 126499 things, 11862 MB, 43 MB of scripts
+PACE phase Launch
+STEPS Break took 172 s: usual step 17 ms, slowest 1% 19 ms, longest 55 ms, 125892 things, 36 MB of scripts
+FRAMES Launch, in the match: 53 a second, slowest 1% 65 ms, longest 95 ms, 3 mechs here, 123250 things, 11892 MB, 33 MB of scripts
+MELEE fights: Lucky Toaster (1480 Power, 8 blades or arms)
+MELEE fights: Greasy Walrus (1480 Power, 8 blades or arms)
+MELEE fights: Quiet Bucket (1500 Power, 4 blades or arms)
+MELEE fights: Salty Walrus (1480 Power, 8 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 65 ms, longest 81 ms, 131737 things, 42 MB of scripts
+PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 58 a second, slowest 1% 36 ms, longest 60 ms, 4 mechs here, 122556 things, 11875 MB, 41 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 54 ms, 4 mechs here, 122671 things, 11867 MB, 37 MB of scripts
+PACE gone Quiet Gasket 8 parts, Power 640, lived 20 s 0 kills, 615 dealt took 0.55 of its health
+HEAL repair Sleepy Magpie +615 health now 100.0% Power now 1
+PACE gone Sleepy Pigeon 8 parts, Power 640, lived 21 s 0 kills, 600 dealt took 0.57 of its health
+HEAL repair Mad Pigeon +600 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 32 ms, 2 mechs here, 122672 things, 11847 MB, 39 MB of scripts
+PACE gone Grumpy Wrench 9 parts, Power 560, lived 26 s 0 kills, 1407 dealt took 0.46 of its health
+HEAL repair Quiet Bucket +1783 health now 100.0% Power now 1
+PACE now after 31 s: 13 left, 3 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 32 ms, 2 mechs here, 122574 things, 11834 MB, 39 MB of scripts
+PACE gone Dusty Kettle 12 parts, Power 730, lived 37 s 0 kills, 620 dealt took 0.61 of its health
+HEAL repair Greasy Walrus +62 health now 100.0% Power now 1
+PACE gone Salty Pigeon 9 parts, Power 550, lived 38 s 0 kills, 1455 dealt took 0.68 of its health
+HEAL repair Quiet Bucket +1167 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 34 ms, 2 mechs here, 122453 things, 11832 MB, 38 MB of scripts
+PACE gone Lucky Toaster 20 parts, Power 1480, lived 47 s 0 kills, 1486 dealt took 0.68 of its health
+MELEE gone Lucky Toaster 0 kills, 1486 dealt
+HEAL repair Salty Walrus +477 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 33 ms, 2 mechs here, 122333 things, 11835 MB, 36 MB of scripts
+PACE gone Salty Moose 13 parts, Power 780, lived 55 s 0 kills, 1024 dealt took 0.33 of its health
+HEAL repair Bent Pigeon +1058 health now 100.0% Power now 1
+PACE gone Greasy Walrus 20 parts, Power 1480, lived 60 s 1 kills, 4900 dealt took 0.70 of its health
+MELEE gone Greasy Walrus 1 kills, 4900 dealt
+HEAL repair Salty Walrus +2753 health now 100.0% Power now 1
+PACE now after 61 s: 8 left, 8 gone, most kills of those left 2
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 31 ms, 2 mechs here, 122324 things, 11834 MB, 33 MB of scripts
+PACE gone ID 16 parts, Power 1060, lived 69 s 0 kills, 0 dealt took 0.65 of its health
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 68 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 68 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 69 s: 7 left, 9 gone, most kills of those left 2
+PACE middle life of those destroyed 38 s
+PACE phase End
+MELEE gone Quiet Bucket 2 kills, 2990 dealt
+MELEE gone Salty Walrus 2 kills, 4680 dealt
+STEPS Fight took 69 s: usual step 17 ms, slowest 1% 33 ms, longest 68 ms, 127774 things, 42 MB of scripts
+FRAMES End, elsewhere: 58 a second, slowest 1% 38 ms, longest 65 ms, 4 mechs here, 126937 things, 11855 MB, 39 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 38 ms, longest 72 ms, 127940 things, 34 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 34 ms, longest 53 ms, 4 mechs here, 126763 things, 11818 MB, 42 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 59 a second, slowest 1% 30 ms, longest 35 ms, 4 mechs here, 126563 things, 11761 MB, 37 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 35 ms, 9 mechs here, 127721 things, 11770 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 33 ms, 9 mechs here, 127721 things, 11758 MB, 33 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 35 ms, 9 mechs here, 127721 things, 11764 MB, 36 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 33 ms, 9 mechs here, 127721 things, 11808 MB, 39 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 36 ms, 7 mechs here, 127378 things, 11901 MB, 42 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 79 ms, 7 mechs here, 127354 things, 11930 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 29 ms, longest 69 ms, 7 mechs here, 129021 things, 11933 MB, 29 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 32 ms, longest 56 ms, 9 mechs here, 128940 things, 11950 MB, 41 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 32 ms, 9 mechs here, 129032 things, 11942 MB, 40 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 30 ms, longest 64 ms, 9 mechs here, 129046 things, 11955 MB, 41 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 33 ms, 8 mechs here, 129212 things, 11955 MB, 40 MB of scripts
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 31 ms, 9 mechs here, 129146 things, 11955 MB, 39 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 30 ms, longest 35 ms, 8 mechs here, 129024 things, 11913 MB, 37 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 30 ms, longest 60 ms, 8 mechs here, 129311 things, 11927 MB, 36 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
+SOUND so far: AbilityReady 1 (closest 0.00 s), EnergyEmpty 202 (closest 0.50 s)
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 86 ms, 7 mechs here, 130217 things, 11930 MB, 40 MB of scripts
+Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+STEPS ready
+STORM ready
+GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+HEAL ready
+PACE ready
+Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES ready
+SOUND ready
+HITCH 780 ms, nil, elsewhere, camera 209 10 3946, 9452 more things than a frame before
+HITCH 73 ms, nil, elsewhere, camera 208 9 3948, 76 more things than a frame before
+HITCH 63 ms, nil, elsewhere, camera 208 9 3948, 876 more things than a frame before
+HITCH 59 ms, nil, elsewhere, camera 208 9 3948, 623 more things than a frame before
+HITCH 55 ms, nil, elsewhere, camera 208 9 3948, 269 more things than a frame before
+HITCH 93 ms, nil, elsewhere, camera 208 9 3948, 606 more things than a frame before
+HITCH 60 ms, nil, elsewhere, camera 208 9 3948, 352 more things than a frame before
+HITCH 77 ms, nil, elsewhere, camera 208 9 3948, 795 more things than a frame before
+HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 261 more things than a frame before
+HITCH 74 ms, nil, elsewhere, camera 208 9 3948, 681 more things than a frame before
+HITCH 59 ms, nil, elsewhere, camera 208 9 3948, 571 more things than a frame before
+HITCH 53 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+PACE phase Break
+STEPS nil took 5 s: usual step 43 ms, slowest 1% 1105 ms, longest 1105 ms, 125789 things, 16 MB of scripts
+HITCH 61 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 45 a second, slowest 1% 74 ms, longest 780 ms, 4 mechs here, 110772 things, 9110 MB, 28 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 23 ms, longest 26 ms, 4 mechs here, 110772 things, 9452 MB, 25 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 110772 things, 9556 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 110776 things, 9655 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 110776 things, 9758 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 27 ms, 4 mechs here, 111003 things, 9877 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 111003 things, 9968 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 111017 things, 10070 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 111017 things, 10169 MB, 24 MB of scripts
+Error: Visible is not a valid member of ScreenGui "Players.PLAYER.PlayerGui.Alerts"
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 111017 things, 10260 MB, 24 MB of scripts
+GIVE starter 9 parts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 111017 things, 10335 MB, 26 MB of scripts
+HITCH 64 ms, Break, elsewhere, camera 17 9005 18, 1544 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 64 ms, 4 mechs here, 112547 things, 10442 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 25 ms, 4 mechs here, 112547 things, 10539 MB, 30 MB of scripts
+HITCH 70 ms, Break, elsewhere, camera 222 8 3971, -8005 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 70 ms, 4 mechs here, 111204 things, 10617 MB, 35 MB of scripts
+PACE phase Launch
+STEPS Break took 138 s: usual step 17 ms, slowest 1% 19 ms, longest 66 ms, 125789 things, 34 MB of scripts
+HITCH 66 ms, Launch, in the match, camera 133 161 4051, 0 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 14285 -143 -2014, -185 more things than a frame before
+HITCH 60 ms, Launch, in the match, camera 14285 -143 -2014, -110 more things than a frame before
+HITCH 64 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 73 ms, Launch, in the match, camera 14218 -143 -1826, 56 more things than a frame before
+HITCH 73 ms, Launch, in the match, camera 14218 -143 -1826, 56 more things than a frame before
+HITCH 65 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 64 ms, Launch, in the match, camera 14218 -143 -1826, 8 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 90 ms, Launch, in the match, camera 14218 -143 -1826, 8 more things than a frame before
+HITCH 73 ms, Launch, in the match, camera 14218 -143 -1826, 0 more things than a frame before
+HITCH 65 ms, Launch, in the match, camera 14218 -143 -1826, 56 more things than a frame before
+FRAMES Launch, in the match: 54 a second, slowest 1% 65 ms, longest 90 ms, 1 mechs here, 106215 things, 10743 MB, 25 MB of scripts
+MELEE fights: Dusty Wrench (710 Power, 2 blades or arms)
+MELEE fights: Stubborn Wrench (1480 Power, 8 blades or arms)
+MELEE fights: Rusty Sprocket (710 Power, 2 blades or arms)
+MELEE fights: Sleepy Walrus (710 Power, 2 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 66 ms, longest 80 ms, 131454 things, 40 MB of scripts
+HITCH 53 ms, Fight, in the match, camera 14191 214 -1815, 0 more things than a frame before
+HITCH 82 ms, Fight, in the match, camera 14191 214 -1815, 0 more things than a frame before
+HITCH 66 ms, Fight, in the match, camera 14191 214 -1815, 0 more things than a frame before
+HITCH 65 ms, Fight, in the match, camera 14191 214 -1815, 0 more things than a frame before
+HITCH 62 ms, Fight, in the match, camera 14191 214 -1815, 0 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 14191 216 -1815, 10 more things than a frame before
+HITCH 51 ms, Fight, in the match, camera 14191 216 -1815, 0 more things than a frame before
+HITCH 61 ms, Fight, in the match, camera 14191 216 -1815, 202 more things than a frame before
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Scriptable
+FRAMES Fight, in the match: 56 a second, slowest 1% 53 ms, longest 82 ms, 5 mechs here, 106410 things, 10836 MB, 34 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 29 ms, 6 mechs here, 106711 things, 10816 MB, 30 MB of scripts
+PACE gone Hungry Magpie 12 parts, Power 730, lived 22 s 0 kills, 404 dealt took 0.70 of its health
+HEAL repair Stubborn Wrench +244 health now 100.0% Power now 1
+PACE now after 28 s: 15 left, 1 gone, most kills of those left 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 29 ms, 6 mechs here, 106650 things, 10834 MB, 26 MB of scripts
+PACE gone Dusty Wrench 11 parts, Power 710, lived 30 s 0 kills, 1510 dealt took 0.61 of its health
+PACE gone Sleepy Gasket 13 parts, Power 700, lived 31 s 0 kills, 102 dealt took 0.31 of its health
+HEAL repair Mad Gasket +166 health now 100.0% Power now 1
+PACE gone Dusty Anvil 10 parts, Power 630, lived 31 s 0 kills, 1106 dealt took 0.43 of its health
+HEAL repair Sleepy Walrus +242 health now 100.0% Power now 1
+PACE gone Mad Piston 10 parts, Power 630, lived 32 s 0 kills, 1835 dealt took 0.50 of its health
+PACE gone Rusty Sprocket 11 parts, Power 710, lived 35 s 0 kills, 1528 dealt took 0.70 of its health
+HEAL repair Sleepy Kettle +384 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 24 ms, 7 mechs here, 107471 things, 10840 MB, 28 MB of scripts
+PACE gone Stubborn Wrench 20 parts, Power 1480, lived 41 s 1 kills, 2052 dealt took 0.47 of its health
+MELEE gone Stubborn Wrench 1 kills, 2052 dealt
+HEAL repair Sleepy Kettle +670 health now 100.0% Power now 1
+PACE gone Crooked Anvil 8 parts, Power 640, lived 45 s 0 kills, 1663 dealt took 0.63 of its health
+PACE gone ID 9 parts, Power 500, lived 47 s 0 kills, 0 dealt took 0.07 of its health
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 46 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 46 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 47 s: 7 left, 9 gone, most kills of those left 3
+PACE middle life of those destroyed 32 s
+PACE phase End
+STEPS Fight took 47 s: usual step 17 ms, slowest 1% 33 ms, longest 75 ms, 127794 things, 42 MB of scripts
+HITCH 86 ms, End, elsewhere, camera 14191 216 -1815, 1164 more things than a frame before
+HITCH 60 ms, End, elsewhere, camera 14191 216 -1815, 526 more things than a frame before
+FRAMES End, elsewhere: 58 a second, slowest 1% 35 ms, longest 86 ms, 3 mechs here, 111904 things, 10887 MB, 25 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Track back to Enum.CameraType.Scriptable
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 39 ms, longest 94 ms, 127838 things, 33 MB of scripts
+HITCH 50 ms, Break, elsewhere, camera 208 9 3947, -2 more things than a frame before
+FRAMES Break, elsewhere: 59 a second, slowest 1% 32 ms, longest 50 ms, 4 mechs here, 111304 things, 10844 MB, 27 MB of scripts
+GIVE fourRotor 24 parts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 37 ms, 4 mechs here, 111309 things, 10838 MB, 30 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 111315 things, 10839 MB, 36 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 111315 things, 10844 MB, 28 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 111315 things, 10846 MB, 35 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 111315 things, 10847 MB, 29 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 111315 things, 10850 MB, 36 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 111357 things, 10850 MB, 35 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 111357 things, 10850 MB, 35 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 22 ms, 4 mechs here, 111366 things, 10852 MB, 35 MB of scripts
+PACE phase Launch
+STEPS Break took 95 s: usual step 17 ms, slowest 1% 19 ms, longest 46 ms, 125860 things, 33 MB of scripts
+HITCH 209 ms, Launch, in the match, camera 14904 -243 7416, -220 more things than a frame before
+HITCH 119 ms, Launch, in the match, camera 14904 -243 7416, -87 more things than a frame before
+HITCH 106 ms, Launch, in the match, camera 14853 -241 7273, -202 more things than a frame before
+HITCH 93 ms, Launch, in the match, camera 14848 -240 7272, -244 more things than a frame before
+HITCH 183 ms, Launch, in the match, camera 14844 -239 7270, -188 more things than a frame before
+HITCH 118 ms, Launch, in the match, camera 14842 -239 7270, -19 more things than a frame before
+HITCH 96 ms, Launch, in the match, camera 14841 -238 7270, -310 more things than a frame before
+HITCH 71 ms, Launch, in the match, camera 14840 -238 7270, -192 more things than a frame before
+HITCH 97 ms, Launch, in the match, camera 14839 -238 7270, -237 more things than a frame before
+HITCH 117 ms, Launch, in the match, camera 14839 -238 7269, -218 more things than a frame before
+HITCH 131 ms, Launch, in the match, camera 14838 -238 7269, -240 more things than a frame before
+HITCH 139 ms, Launch, in the match, camera 14838 -238 7269, 27 more things than a frame before
+HITCH 142 ms, Launch, in the match, camera 14838 -238 7269, -309 more things than a frame before
+HITCH 105 ms, Launch, in the match, camera 14837 -238 7269, -118 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 14837 -238 7269, -238 more things than a frame before
+HITCH 80 ms, Launch, in the match, camera 14837 -238 7269, -293 more things than a frame before
+HITCH 125 ms, Launch, in the match, camera 14837 -238 7269, 3 more things than a frame before
+HITCH 76 ms, Launch, in the match, camera 14837 -238 7269, -151 more things than a frame before
+HITCH 105 ms, Launch, in the match, camera 14837 -238 7269, 0 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 14837 -238 7269, 56 more things than a frame before
+HITCH 82 ms, Launch, in the match, camera 14837 -238 7269, 56 more things than a frame before
+FRAMES Launch, in the match: 46 a second, slowest 1% 131 ms, longest 209 ms, 1 mechs here, 106422 things, 10914 MB, 30 MB of scripts
+MELEE fights: Dusty Goose (1500 Power, 4 blades or arms)
+MELEE fights: Hungry Sprocket (1500 Power, 4 blades or arms)
+MELEE fights: Salty Gasket (1500 Power, 4 blades or arms)
+MELEE fights: Mad Kettle (700 Power, 1 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 128 ms, longest 148 ms, 131557 things, 38 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 32 ms, 2 mechs here, 105794 things, 10915 MB, 28 MB of scripts
+PACE now after 16 s: 16 left, 0 gone, most kills of those left 0
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 26 ms, 2 mechs here, 106107 things, 10918 MB, 29 MB of scripts
+PACE gone ID 24 parts, Power 1540, lived 23 s 0 kills, 0 dealt took 0.08 of its health
+MELEE gone ID 0 kills, 0 dealt
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 23 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 23 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 23 s: 15 left, 1 gone, most kills of those left 0
+PACE middle life of those destroyed 23 s
+PACE phase End
+MELEE gone Dusty Goose 0 kills, 0 dealt
+MELEE gone Hungry Sprocket 0 kills, 740 dealt
+MELEE gone Salty Gasket 0 kills, 0 dealt
+STEPS Fight took 23 s: usual step 17 ms, slowest 1% 26 ms, longest 42 ms, 127760 things, 33 MB of scripts
+HITCH 89 ms, End, elsewhere, camera 14815 261 7264, 1800 more things than a frame before
+HITCH 58 ms, End, elsewhere, camera 14815 261 7264, 649 more things than a frame before
+FRAMES End, elsewhere: 58 a second, slowest 1% 35 ms, longest 89 ms, 4 mechs here, 111899 things, 10952 MB, 26 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 32 ms, longest 98 ms, 127908 things, 40 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 27 ms, longest 48 ms, 4 mechs here, 111340 things, 10897 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 59 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 111340 things, 10885 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 111340 things, 10881 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 111340 things, 10884 MB, 24 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 111466 things, 10892 MB, 26 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 111480 things, 10891 MB, 28 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 112085 things, 10893 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 112085 things, 10855 MB, 25 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 26 ms, 4 mechs here, 112085 things, 10863 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 25 ms, 4 mechs here, 112106 things, 10860 MB, 25 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 112358 things, 10859 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 112358 things, 10852 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 28 ms, 4 mechs here, 112359 things, 10849 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 26 ms, 4 mechs here, 112360 things, 10838 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 112360 things, 10827 MB, 28 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 112360 things, 10819 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 112360 things, 10807 MB, 35 MB of scripts
+HITCH 51 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+HITCH 59 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 59 ms, 4 mechs here, 112087 things, 10810 MB, 27 MB of scripts
+GIVE mixed 14 parts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 112016 things, 10811 MB, 31 MB of scripts
+PACE phase Launch
+STEPS Break took 188 s: usual step 17 ms, slowest 1% 18 ms, longest 58 ms, 125764 things, 36 MB of scripts
+HITCH 51 ms, Launch, in the match, camera 22421 -240 4122, -16 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 22421 -240 4122, -289 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 22133 -240 4067, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 22132 -240 4067, 0 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 22132 -240 4067, 0 more things than a frame before
+HITCH 241 ms, Launch, in the match, camera 22132 -240 4067, 8 more things than a frame before
+HITCH 142 ms, Launch, in the match, camera 22132 -240 4067, 48 more things than a frame before
+HITCH 98 ms, Launch, in the match, camera 22132 -240 4067, 8 more things than a frame before
+HITCH 90 ms, Launch, in the match, camera 22132 -240 4067, -1 more things than a frame before
+HITCH 108 ms, Launch, in the match, camera 22132 -240 4067, 104 more things than a frame before
+HITCH 139 ms, Launch, in the match, camera 22132 -240 4067, 57 more things than a frame before
+HITCH 100 ms, Launch, in the match, camera 22132 -240 4067, 56 more things than a frame before
+HITCH 109 ms, Launch, in the match, camera 22132 -240 4067, 0 more things than a frame before
+HITCH 152 ms, Launch, in the match, camera 22132 -240 4067, 56 more things than a frame before
+HITCH 87 ms, Launch, in the match, camera 22132 -240 4067, 0 more things than a frame before
+HITCH 62 ms, Launch, in the match, camera 22132 -240 4067, 0 more things than a frame before
+FRAMES Launch, in the match: 51 a second, slowest 1% 108 ms, longest 241 ms, 2 mechs here, 107176 things, 10884 MB, 37 MB of scripts
+HITCH 50 ms, Launch, in the match, camera 22132 -98 4067, 0 more things than a frame before
+MELEE fights: Greasy Otter (1480 Power, 8 blades or arms)
+MELEE fights: Sleepy Wrench (700 Power, 1 blades or arms)
+MELEE fights: Salty Badger (710 Power, 2 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 121 ms, longest 142 ms, 131413 things, 41 MB of scripts
+FRAMES Fight, in the match: 58 a second, slowest 1% 38 ms, longest 50 ms, 2 mechs here, 106426 things, 10862 MB, 32 MB of scripts
+PACE gone Sleepy Wrench 14 parts, Power 700, lived 15 s 0 kills, 254 dealt took 0.39 of its health
+HEAL repair Greasy Otter +254 health now 100.0% Power now 1
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 27 ms, 2 mechs here, 106523 things, 10867 MB, 31 MB of scripts
+PACE now after 26 s: 15 left, 1 gone, most kills of those left 1
+PACE gone ID 9 parts, Power 640, lived 26 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Scrappy Pigeon 9 parts, Power 560, lived 26 s 0 kills, 1016 dealt took 0.73 of its health
+HEAL repair Quiet Anvil +1384 health now 100.0% Power now 1
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 26 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 26 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 26 s: 13 left, 3 gone, most kills of those left 1
+PACE middle life of those destroyed 26 s
+PACE phase End
+MELEE gone Greasy Otter 1 kills, 2343 dealt
+STEPS Fight took 26 s: usual step 17 ms, slowest 1% 26 ms, longest 43 ms, 128031 things, 34 MB of scripts
+HITCH 75 ms, End, elsewhere, camera 22132 119 4067, 920 more things than a frame before
+HITCH 51 ms, End, elsewhere, camera 22132 119 4067, 881 more things than a frame before
+FRAMES End, elsewhere: 59 a second, slowest 1% 32 ms, longest 75 ms, 3 mechs here, 112018 things, 10902 MB, 31 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 35 ms, longest 60 ms, 127812 things, 28 MB of scripts
+FRAMES Break, elsewhere: 59 a second, slowest 1% 28 ms, longest 38 ms, 4 mechs here, 111855 things, 10857 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 23 ms, longest 25 ms, 4 mechs here, 111641 things, 10837 MB, 36 MB of scripts
+HITCH 84 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, elsewhere: 59 a second, slowest 1% 27 ms, longest 84 ms, 4 mechs here, 111650 things, 10871 MB, 26 MB of scripts
+HITCH 66 ms, Break, elsewhere, camera 19 9017 27, 1533 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 66 ms, 4 mechs here, 113169 things, 10879 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 59 a second, slowest 1% 30 ms, longest 45 ms, 4 mechs here, 122693 things, 11037 MB, 33 MB of scripts
+HITCH 74 ms, Break, elsewhere, camera 223 8 3972, 18 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 74 ms, 4 mechs here, 111627 things, 10888 MB, 40 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 111627 things, 10907 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 27 ms, 4 mechs here, 111842 things, 10950 MB, 39 MB of scripts
+HITCH 51 ms, Break, elsewhere, camera 223 8 3972, 0 more things than a frame before
+HITCH 55 ms, Break, elsewhere, camera 223 8 3972, 1424 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 55 ms, 4 mechs here, 115032 things, 10955 MB, 26 MB of scripts
+GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+PACE ready
+STORM ready
+HEAL ready
+STEPS ready
+Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+SOUND ready
+FRAMES ready
+HITCH 723 ms, nil, elsewhere, camera -190 9 3969, 9513 more things than a frame before
+HITCH 67 ms, nil, elsewhere, camera -190 8 3967, 58 more things than a frame before
+HITCH 64 ms, nil, elsewhere, camera 203 9 3971, 799 more things than a frame before
+HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 564 more things than a frame before
+HITCH 63 ms, nil, elsewhere, camera 208 9 3948, 970 more things than a frame before
+HITCH 74 ms, nil, elsewhere, camera 208 9 3948, 725 more things than a frame before
+HITCH 86 ms, nil, elsewhere, camera 208 9 3948, 864 more things than a frame before
+HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 786 more things than a frame before
+HITCH 51 ms, nil, elsewhere, camera 208 9 3948, 197 more things than a frame before
+HITCH 71 ms, nil, elsewhere, camera 208 9 3948, 795 more things than a frame before
+PACE phase Break
+STEPS nil took 4 s: usual step 44 ms, slowest 1% 1047 ms, longest 1047 ms, 125786 things, 17 MB of scripts
+HITCH 60 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 46 a second, slowest 1% 71 ms, longest 723 ms, 4 mechs here, 110890 things, 9242 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 58 a second, slowest 1% 21 ms, longest 25 ms, 4 mechs here, 110890 things, 9563 MB, 31 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 44 ms, 4 mechs here, 110891 things, 9694 MB, 34 MB of scripts
+HITCH 63 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 68 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 59 a second, slowest 1% 22 ms, longest 68 ms, 4 mechs here, 110891 things, 9804 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 23 ms, 4 mechs here, 110891 things, 9908 MB, 24 MB of scripts
+HITCH 52 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 53 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 53 ms, 4 mechs here, 110891 things, 10024 MB, 24 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 46 ms, 4 mechs here, 110891 things, 10108 MB, 25 MB of scripts
+HITCH 66 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 66 ms, 4 mechs here, 110891 things, 10240 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 50 ms, 4 mechs here, 112668 things, 10358 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 112668 things, 10451 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 112668 things, 10505 MB, 31 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 43 ms, 4 mechs here, 112668 things, 10622 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 112668 things, 10691 MB, 33 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 4 mechs here, 110891 things, 10690 MB, 34 MB of scripts
+Error: Unable to assign property PreferredInput. Property is read only
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 41 ms, 4 mechs here, 112668 things, 10675 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 46 ms, 4 mechs here, 112668 things, 10668 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 40 ms, 4 mechs here, 110891 things, 10668 MB, 24 MB of scripts
+HITCH 59 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 59 ms, 4 mechs here, 112668 things, 10681 MB, 24 MB of scripts
+HITCH 152 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 80 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+FRAMES Break, elsewhere: 59 a second, slowest 1% 23 ms, longest 152 ms, 4 mechs here, 110891 things, 10722 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 110891 things, 10710 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 45 ms, 4 mechs here, 110891 things, 10699 MB, 30 MB of scripts
+PACE phase Launch
+STEPS Break took 210 s: usual step 17 ms, slowest 1% 19 ms, longest 145 ms, 125786 things, 39 MB of scripts
+HITCH 76 ms, Launch, in the match, camera 22211 -193 -4163, -179 more things than a frame before
+HITCH 81 ms, Launch, in the match, camera 22211 -193 -4163, -111 more things than a frame before
+HITCH 90 ms, Launch, in the match, camera 22211 -193 -4163, 8 more things than a frame before
+HITCH 60 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 164 ms, Launch, in the match, camera 22211 -193 -4163, 8 more things than a frame before
+HITCH 90 ms, Launch, in the match, camera 22211 -193 -4163, 48 more things than a frame before
+HITCH 165 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 106 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 139 ms, Launch, in the match, camera 22211 -193 -4163, 8 more things than a frame before
+HITCH 86 ms, Launch, in the match, camera 22211 -193 -4163, 48 more things than a frame before
+HITCH 87 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 59 ms, Launch, in the match, camera 22211 -193 -4163, 8 more things than a frame before
+HITCH 59 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 65 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 70 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 101 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 96 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 71 ms, Launch, in the match, camera 22211 -193 -4163, 1 more things than a frame before
+HITCH 96 ms, Launch, in the match, camera 22211 -193 -4163, 56 more things than a frame before
+HITCH 62 ms, Launch, in the match, camera 22211 -193 -4163, 7 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 22211 -193 -4163, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 22211 -126 -4163, 0 more things than a frame before
+HITCH 78 ms, Launch, in the match, camera 22211 -124 -4163, 1 more things than a frame before
+FRAMES Launch, in the match: 45 a second, slowest 1% 101 ms, longest 165 ms, 2 mechs here, 107038 things, 10844 MB, 34 MB of scripts
+HITCH 91 ms, Launch, in the match, camera 22211 -117 -4163, 52 more things than a frame before
+HITCH 59 ms, Launch, in the match, camera 22211 -99 -4163, 0 more things than a frame before
+HITCH 56 ms, Launch, in the match, camera 22211 -45 -4163, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 22211 -35 -4163, 0 more things than a frame before
+MELEE fights: Mad Badger (1480 Power, 8 blades or arms)
+MELEE fights: Grumpy Goose (710 Power, 2 blades or arms)
+MELEE fights: Lucky Badger (700 Power, 1 blades or arms)
+MELEE fights: Lucky Toaster (1500 Power, 4 blades or arms)
+MELEE fights: Crooked Toaster (700 Power, 1 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 121 ms, longest 170 ms, 131604 things, 33 MB of scripts
+FRAMES Fight, in the match: 58 a second, slowest 1% 39 ms, longest 91 ms, 3 mechs here, 106488 things, 10861 MB, 27 MB of scripts
+PACE now after 16 s: 16 left, 0 gone, most kills of those left 0
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 23 ms, 2 mechs here, 106391 things, 10861 MB, 24 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 22 ms, longest 39 ms, 3 mechs here, 106728 things, 10857 MB, 35 MB of scripts
+PACE gone Dusty Toaster 9 parts, Power 560, lived 30 s 0 kills, 1495 dealt took 0.90 of its health
+HEAL repair Mad Badger +2479 health now 100.0% Power now 1
+PACE gone Lucky Badger 14 parts, Power 700, lived 31 s 0 kills, 457 dealt took 0.62 of its health
+HEAL repair Quiet Kettle +489 health now 100.0% Power now 1
+HITCH 78 ms, Fight, in the match, camera 22184 165 -4136, 1 more things than a frame before
+HITCH 61 ms, Fight, in the match, camera 22166 165 -4121, 0 more things than a frame before
+HITCH 54 ms, Fight, in the match, camera 22113 166 -4073, 0 more things than a frame before
+HITCH 50 ms, Fight, in the match, camera 22009 182 -3983, 0 more things than a frame before
+FRAMES Fight, in the match: 55 a second, slowest 1% 47 ms, longest 78 ms, 3 mechs here, 106798 things, 10893 MB, 37 MB of scripts
+PACE gone Stubborn Kettle 10 parts, Power 630, lived 37 s 0 kills, 3060 dealt took 0.55 of its health
+HEAL repair Lucky Goose +553 health now 100.0% Power now 1
+PACE gone Crooked Toaster 14 parts, Power 700, lived 40 s 0 kills, 534 dealt took 0.75 of its health
+HEAL repair Lucky Goose +96 health now 100.0% Power now 1
+PACE gone Grumpy Goose 11 parts, Power 710, lived 43 s 0 kills, 1276 dealt took 0.59 of its health
+HEAL repair Lucky Ferret +672 health now 100.0% Power now 1
+PACE gone ID 9 parts, Power 500, lived 44 s 0 kills, 0 dealt took 0.01 of its health
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 43 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 43 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 44 s: 10 left, 6 gone, most kills of those left 2
+PACE middle life of those destroyed 37 s
+PACE phase End
+MELEE gone Mad Badger 1 kills, 3269 dealt
+MELEE gone Lucky Toaster 0 kills, 0 dealt
+STEPS Fight took 44 s: usual step 17 ms, slowest 1% 31 ms, longest 88 ms, 127847 things, 29 MB of scripts
+HITCH 74 ms, End, elsewhere, camera 21588 330 -3616, 1076 more things than a frame before
+FRAMES End, elsewhere: 58 a second, slowest 1% 34 ms, longest 74 ms, 3 mechs here, 111583 things, 10968 MB, 23 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 36 ms, longest 74 ms, 127835 things, 35 MB of scripts
+FRAMES Break, elsewhere: 59 a second, slowest 1% 31 ms, longest 49 ms, 4 mechs here, 111369 things, 10922 MB, 35 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 24 ms, 4 mechs here, 111251 things, 10928 MB, 26 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 22 ms, 4 mechs here, 111260 things, 10927 MB, 26 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 111251 things, 10925 MB, 29 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 24 ms, 4 mechs here, 111338 things, 10942 MB, 29 MB of scripts
+HITCH 71 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 71 ms, 4 mechs here, 112604 things, 10986 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 21 ms, longest 25 ms, 4 mechs here, 112604 things, 10926 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 49 ms, 4 mechs here, 112604 things, 10943 MB, 33 MB of scripts
+HITCH 69 ms, Break, elsewhere, camera 116 9020 166, 1586 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 69 ms, 4 mechs here, 114176 things, 10947 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 34 ms, 4 mechs here, 120933 things, 10969 MB, 27 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 27 ms, longest 35 ms, 4 mechs here, 120937 things, 10965 MB, 39 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 26 ms, longest 29 ms, 4 mechs here, 120937 things, 10969 MB, 38 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 28 ms, 4 mechs here, 120940 things, 10943 MB, 37 MB of scripts
+HITCH 53 ms, Break, elsewhere, camera 119 9039 170, 0 more things than a frame before
+FRAMES Break, elsewhere: 60 a second, slowest 1% 27 ms, longest 53 ms, 4 mechs here, 120937 things, 10901 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 26 ms, longest 30 ms, 4 mechs here, 120939 things, 10912 MB, 31 MB of scripts
+HITCH 65 ms, Break, elsewhere, camera 223 8 3972, 18 more things than a frame before
+GIVE cross 50 parts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 65 ms, 4 mechs here, 112907 things, 10852 MB, 28 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 21 ms, longest 25 ms, 4 mechs here, 112911 things, 10807 MB, 34 MB of scripts
+HITCH 77 ms, Break, in the mech, camera 0 425 4476, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 77 ms, 4 mechs here, 112911 things, 10794 MB, 29 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 33 ms, 5 mechs here, 113532 things, 10782 MB, 36 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 32 ms, 9 mechs here, 114241 things, 10771 MB, 28 MB of scripts
+HITCH 67 ms, Break, in the mech, camera 0 545 2540, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 67 ms, 9 mechs here, 114241 things, 10739 MB, 25 MB of scripts
+HITCH 61 ms, Break, in the mech, camera 0 545 2540, 0 more things than a frame before
+HITCH 73 ms, Break, in the mech, camera 0 545 2540, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 73 ms, 9 mechs here, 114241 things, 10733 MB, 34 MB of scripts
+HITCH 56 ms, Break, in the mech, camera 0 545 2540, 0 more things than a frame before
+FRAMES Break, in the mech: 60 a second, slowest 1% 30 ms, longest 56 ms, 9 mechs here, 114241 things, 10592 MB, 30 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 31 ms, 9 mechs here, 114241 things, 10566 MB, 26 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 32 ms, 9 mechs here, 114241 things, 10512 MB, 33 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 28 ms, longest 35 ms, 9 mechs here, 114241 things, 10509 MB, 25 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 31 ms, 7 mechs here, 113936 things, 10481 MB, 27 MB of scripts
+PACE phase Launch
+STEPS Break took 269 s: usual step 17 ms, slowest 1% 18 ms, longest 69 ms, 126090 things, 32 MB of scripts
+HITCH 65 ms, Launch, in the match, camera 22907 51 -3120, -133 more things than a frame before
+HITCH 68 ms, Launch, in the match, camera 22955 96 -3248, -5 more things than a frame before
+HITCH 73 ms, Launch, in the match, camera 22987 128 -3333, -226 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 23015 155 -3406, -229 more things than a frame before
+HITCH 65 ms, Launch, in the match, camera 23022 162 -3424, 56 more things than a frame before
+HITCH 53 ms, Launch, in the match, camera 23025 165 -3432, 0 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 23027 167 -3439, 8 more things than a frame before
+HITCH 64 ms, Launch, in the match, camera 23028 168 -3441, 8 more things than a frame before
+HITCH 62 ms, Launch, in the match, camera 23029 168 -3442, 0 more things than a frame before
+HITCH 59 ms, Launch, in the match, camera 23029 169 -3444, 0 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 23029 169 -3444, 8 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 23029 169 -3444, 48 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 23029 169 -3445, 56 more things than a frame before
+FRAMES Launch, in the match: 53 a second, slowest 1% 64 ms, longest 73 ms, 3 mechs here, 109525 things, 10530 MB, 36 MB of scripts
+MELEE fights: Hungry Walrus (700 Power, 1 blades or arms)
+MELEE fights: Sleepy Goose (700 Power, 1 blades or arms)
+MELEE fights: Grumpy Walrus (1480 Power, 8 blades or arms)
+MELEE fights: Hungry Badger (700 Power, 1 blades or arms)
+MELEE fights: Mad Walrus (710 Power, 2 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 9 s: usual step 17 ms, slowest 1% 66 ms, longest 75 ms, 131718 things, 38 MB of scripts
+HITCH 58 ms, Fight, in the match, camera 23054 547 -3510, 0 more things than a frame before
+FRAMES Fight, in the match: 58 a second, slowest 1% 33 ms, longest 58 ms, 3 mechs here, 108734 things, 10505 MB, 25 MB of scripts
+PACE now after 13 s: 16 left, 0 gone, most kills of those left 0
+PACE gone ID 50 parts, Power 2410, lived 14 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone ID 0 kills, 0 dealt
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 14 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 14 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 14 s: 15 left, 1 gone, most kills of those left 0
+PACE middle life of those destroyed 14 s
+PACE phase End
+MELEE gone Grumpy Walrus 0 kills, 232 dealt
+STEPS Fight took 14 s: usual step 17 ms, slowest 1% 28 ms, longest 57 ms, 127888 things, 49 MB of scripts
+HITCH 71 ms, End, elsewhere, camera 23054 548 -3510, 743 more things than a frame before
+HITCH 52 ms, End, elsewhere, camera 23054 548 -3510, 866 more things than a frame before
+FRAMES End, elsewhere: 59 a second, slowest 1% 30 ms, longest 71 ms, 0 mechs here, 111601 things, 10525 MB, 31 MB of scripts
+HITCH 50 ms, End, elsewhere, camera 23054 548 -3510, 0 more things than a frame before
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 27 ms, longest 78 ms, 128138 things, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 30 ms, longest 50 ms, 4 mechs here, 113296 things, 10507 MB, 34 MB of scripts
+FRAMES Break, elsewhere: 57 a second, slowest 1% 32 ms, longest 44 ms, 4 mechs here, 113188 things, 10482 MB, 33 MB of scripts
+HITCH 52 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+PACE phase Launch
+STEPS Break took 17 s: usual step 17 ms, slowest 1% 24 ms, longest 41 ms, 126074 things, 21 MB of scripts
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+HITCH 53 ms, Launch, in the match, camera 17831 40 -7356, -127 more things than a frame before
+HITCH 72 ms, Launch, in the match, camera 17842 59 -7419, -178 more things than a frame before
+HITCH 84 ms, Launch, in the match, camera 17851 78 -7471, -188 more things than a frame before
+HITCH 82 ms, Launch, in the match, camera 17856 89 -7501, -195 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 17860 98 -7526, 0 more things than a frame before
+HITCH 113 ms, Launch, in the match, camera 17861 101 -7533, 8 more things than a frame before
+HITCH 70 ms, Launch, in the match, camera 17862 102 -7536, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 17862 102 -7537, 57 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 17862 103 -7538, 57 more things than a frame before
+FRAMES Launch, in the match: 54 a second, slowest 1% 61 ms, longest 113 ms, 1 mechs here, 108242 things, 10534 MB, 26 MB of scripts
+HITCH 66 ms, Launch, in the match, camera 17862 103 -7539, 0 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 17862 103 -7539, 8 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 17863 103 -7539, 56 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 17863 103 -7540, 8 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 17863 103 -7540, 8 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+HITCH 126 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+HITCH 143 ms, Launch, in the match, camera 17863 103 -7540, 56 more things than a frame before
+HITCH 69 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+HITCH 105 ms, Launch, in the match, camera 17863 103 -7540, 56 more things than a frame before
+HITCH 78 ms, Launch, in the match, camera 17863 103 -7540, 0 more things than a frame before
+MELEE fights: Grumpy Badger (1500 Power, 4 blades or arms)
+MELEE fights: Hungry Badger (1480 Power, 8 blades or arms)
+MELEE fights: Dusty Wrench (710 Power, 2 blades or arms)
+PACE fight starts with 24 mechs in the folder
+STEPS Launch took 10 s: usual step 17 ms, slowest 1% 91 ms, longest 174 ms, 131742 things, 22 MB of scripts
+HITCH 108 ms, Fight, in the match, camera 17880 518 -7641, 130 more things than a frame before
+HITCH 112 ms, Fight, in the match, camera 17880 518 -7641, 0 more things than a frame before
+FRAMES Fight, in the match: 50 a second, slowest 1% 78 ms, longest 143 ms, 2 mechs here, 108835 things, 10549 MB, 25 MB of scripts
+FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 29 ms, 2 mechs here, 108225 things, 10558 MB, 33 MB of scripts
+PACE gone ID 50 parts, Power 2410, lived 15 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone ID 0 kills, 0 dealt
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 14 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 14 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 15 s: 15 left, 1 gone, most kills of those left 0
+PACE middle life of those destroyed 15 s
+PACE phase End
+MELEE gone Grumpy Badger 0 kills, 0 dealt
+MELEE gone Hungry Badger 0 kills, 0 dealt
+STEPS Fight took 15 s: usual step 17 ms, slowest 1% 33 ms, longest 93 ms, 127794 things, 18 MB of scripts
+HITCH 62 ms, End, elsewhere, camera 17880 518 -7641, 834 more things than a frame before
+FRAMES End, elsewhere: 58 a second, slowest 1% 40 ms, longest 62 ms, 4 mechs here, 113504 things, 10591 MB, 32 MB of scripts
+PACE phase Break
+STEPS End took 10 s: usual step 17 ms, slowest 1% 40 ms, longest 64 ms, 128122 things, 20 MB of scripts
+FRAMES Break, elsewhere: 55 a second, slowest 1% 35 ms, longest 50 ms, 4 mechs here, 113268 things, 10647 MB, 26 MB of scripts
+FRAMES Break, in the mech: 58 a second, slowest 1% 31 ms, longest 41 ms, 4 mechs here, 113272 things, 10685 MB, 33 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 45 ms, 4 mechs here, 113268 things, 10766 MB, 25 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 27 ms, 4 mechs here, 113268 things, 10829 MB, 26 MB of scripts
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 113268 things, 10911 MB, 27 MB of scripts
+FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 26 ms, 4 mechs here, 113272 things, 10908 MB, 36 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
+FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 113268 things, 10917 MB, 28 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 43 ms, 4 mechs here, 113268 things, 10928 MB, 30 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 25 ms, 4 mechs here, 113268 things, 10929 MB, 32 MB of scripts
+FRAMES Break, elsewhere: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 113268 things, 10929 MB, 33 MB of scripts
+MELEE gone ID 0 kills, 0 dealt
