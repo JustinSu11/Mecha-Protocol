@@ -6,3 +6,13 @@ film.still(8.6): 8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Ca
 The 20 others returned the same line with their own second and camera. Red lines: none. Missing pictures: none named.
 
 Weak devices: EditQualityLevel was Level21, set to Level01 and then Level03 for eight stills each, put back to Level21 (read back). Red lines: none.
+
+B5. film.play(0, 27.65), not recorded, window in front, nobody at the PC, 20:17 UTC:
+FILM 0 to 27.65: 60 pictures a second, slowest 32 ms, view 1920, 1080. Over 30 ms: 17.47 s: 32 (ours 18, the one before 1)
+
+B6. film.play(0, 27.65) while recording, window in front, 20:18 UTC:
+FILM 0 to 27.65: 60 pictures a second, slowest 39 ms, view 1920, 1080. Over 30 ms: 17.47 s: 39 (ours 23, the one before 1), 22.97 s: 38 (ours 4, the one before 5)
+Red lines in both runs: none. The 2 s stops of job 41 did not come back.
+play.mp4: 1920x1080, 60 pictures a second, 29.65 s (1 s black, film, about 1 s black), x264 crf 17 held under 24 Mbit/s, no sound. The lossless take is on the PC.
+The recorder caught 47 to 60 new pictures in each second of the 52 s take, so small repeats in the video can come from the recorder. The FILM line above is the film's own count.
+The small View Selector cube (upper right) is still in the picture.
