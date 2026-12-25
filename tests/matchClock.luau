@@ -98,9 +98,10 @@ assert(phase == "End" and took == 360)
 state = { phase = "Fight", timeLeft = 100, counting = false, contested = true }
 assert(Clock.step(state, 0.25, counts(0, 1)) == nil and state.decided)
 assert(Clock.step(state, 0.25, counts(0, 0)) == "End" and not state.decided)
--- The last player sees for 4 seconds who destroyed their mech, and has the results for their 10 seconds after that.
+-- The last player sees for 4 seconds who destroyed their mech, and has the results for their 10 seconds after that. The
+-- match ends up to half a second after the mech is gone, and the results must not count down from 11.
 phase, took = untilChange(state, counts(0), 60)
-assert(phase == "Break" and took == 14, `The results were over after {took} seconds`)
+assert(phase == "Break" and took >= 13.5 and took < 13.75, `The results were over after {took} seconds`)
 state = { phase = "Fight", timeLeft = 100, counting = false, contested = true }
 untilChange(state, counts(0, 1), 2)
 assert(Clock.step(state, 0.25, counts(0, 2)) == nil and not state.decided)
