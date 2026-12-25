@@ -25,7 +25,6 @@ local Bots = require(Server.Bots)
 local Collisions = require(Server.Collisions)
 local MechAssembly = require(Server.MechAssembly)
 local MechHealth = require(Server.MechHealth)
-local Scavenging = require(Server.Scavenging)
 
 local V = Vector3.new
 local round = math.round
@@ -279,24 +278,8 @@ local function addBot(index)
 	Collisions.add(mech)
 	mech.Parent = mechs
 	mech.PrimaryPart:SetNetworkOwner(nil)
-	Scavenging.add(mech, 200)
 	Bots.add(mech, BotBrain.skill((index - 1) / (BOTS - 1)), targets)
 	return mech
-end
--- What a bot that stands still is after: where the closest Scrap lies, and what its brain says.
-local function about(mech)
-	local root = mech.PrimaryPart
-	local pile, least = nil, math.huge
-	for _, item in workspace:GetChildren() do
-		if item.Name == "ScrapPile" and item:IsA("Model") then
-			local off = item:GetPivot().Position - root.Position
-			if flatOf(off).Magnitude < least then
-				pile, least = off, flatOf(off).Magnitude
-			end
-		end
-	end
-	local scrap = if pile then `Scrap at {round(pile.X)}, {round(pile.Y)}, {round(pile.Z)} from it` else "no Scrap"
-	return `{scrap}, {mech:GetAttribute("BotDebug") or "no brain"}`
 end
 local function fight()
 	local began = os.clock()
@@ -344,8 +327,8 @@ local function fight()
 					`{mech.Name} at {round(at.X - middle.X)}, {round(at.Z - middle.Z)}, nearest rival {round(near)}, touches {touched(
 						mech
 					)}, speed {round(mech:GetAttribute("Speed") or 0)}, {round(MechHealth.condition(mech) * 100)}% whole, {mech:GetAttribute(
-						"Scrap"
-					)} Scrap{if mech:GetAttribute("Repairing") then ", repairing" else ""}, {about(mech)}`
+						"BotDebug"
+					) or "no brain"}`
 				)
 			end
 			last[mech] = at

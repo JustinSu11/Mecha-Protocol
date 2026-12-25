@@ -8,7 +8,7 @@ that needs a click from Justin. One Studio window of your own. Before you open i
 memory, and at most one other Studio window. If one of them isn't so, open nothing and report the numbers. If a script fails, fix that
 line in your copy, say what you changed, and go on.
 
-**Files.** A fresh folder. `git fetch origin tmp/map-test tmp/new-arena-code-2`, `git archive` both. Build the code:
+**Files.** A fresh folder. `git fetch origin tmp/map-test tmp/everything`, `git archive` both. Build the code:
 `rojo build -o <code.rbxl>`. If `tmp-map-test/ids.json` is missing or holds only `{}`, stop and say so. For each map, in
 `tmp-map-test/common/`: `lune run next.luau <new-arena-test-10.rbxl> <code.rbxl> <map> <map-<map>-1.rbxl>`. The first file is the first
 arena's test copy. Any later one is fine, too. The maps are `fairground`, `crevasse`, `caldera`, `slag_works`, `watch_hill`,
