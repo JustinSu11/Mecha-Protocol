@@ -3,6 +3,8 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
+local BuildRules = require("../src/shared/BuildRules")
+local StarterKit = require("../src/shared/StarterKit")
 local BotPlan = require("../src/server/BotPlan")
 local Parts = require("../src/shared/Parts")
 local ReadyBuilds = require("../src/shared/ReadyBuilds")
@@ -268,30 +270,25 @@ for _, speed in { 45, 60 } do
 	world = open(speed, Vector3.new(0, 0, 2000), 790)
 	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
 end
--- While a player is new, no bot drives a ready-made mech from the archive, which has several times the health of a first
--- mech. Later they do, and one that is there when a new player joins makes way for another bot. The archive's mechs are the
--- last ones that a bot can pick.
+-- While a player is new, no bot drives a mech with more than twice the Power of a first one. Later the melee mechs with
+-- about 1,500 come too, and one that is there when a new player joins makes way for another bot. They are the last ones
+-- that a bot can pick. The archive's Buzzsaw, with over 2,000, is never one of them.
 do
-	local function isReady(mech: any): boolean
-		for _, ready in ReadyBuilds.list do
-			local same = #ready.build == #mech.build
-			for index, placed in ready.build do
-				same = same and Parts.jobs[placed.id] == Parts.jobs[mech.build[index].id]
-			end
-			if same then
-				return true
-			end
-		end
-		return false
+	local function power(mech: any): number
+		return BuildRules.power(mech.build)
 	end
 	picksLast = true
 	local start = Vector3.new(0, 0, 2000)
-	assert(not isReady(open(60, start, nil, true).bots[1]), "A new player meets a ready-made mech")
+	local first = power(open(60, start, nil, true).bots[1])
+	assert(first <= 2 * BuildRules.power(StarterKit.build), `A new player meets a mech with {first} Power`)
 	world = open(60, start)
-	assert(isReady(world.bots[1]), "No bot drives a ready-made mech")
+	assert(power(world.bots[1]) == 1500, "No bot drives the archive's Gorilla")
 	world.hangar.isEasy = true
 	world.run(30)
-	assert(world.bots[1].gone and #world.bots == 2 and not isReady(world.bots[2]), "It stayed when a new player joined")
+	assert(
+		world.bots[1].gone and #world.bots == 2 and power(world.bots[2]) == first,
+		"It stayed when a new player joined"
+	)
 end
 print(
 	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"

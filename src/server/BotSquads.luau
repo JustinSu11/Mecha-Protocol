@@ -44,7 +44,7 @@ type Member = {
 	leaveAt: number?,
 }
 -- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then. `isStrong` is whether
--- one of them drives a ready-made mech.
+-- one of them drives a mech that is too strong for the easy matches.
 type Squad = { number: number, airlock: Model, exit: Model?, members: { Member }, isStrong: boolean }
 
 -- Squads of players count up from 1, so these never meet.
@@ -55,12 +55,12 @@ local DOCKED_MIN, DOCKED_MAX = 2, 5
 -- The room around the way into an airlock that has to be clear, in studs.
 local LANE_MARGIN = 20
 
--- Bots also drive the melee mechs that players can copy. Those have up to four times the health of a new player's first
--- mech, so they come after the easy matches.
+-- After the easy matches bots also drive stronger melee mechs, one of them the Gorilla that players can copy.
 local builds = table.clone(BotBuilds.list)
-for _, ready in ReadyBuilds.list do
-	table.insert(builds, ready.build)
-end
+table.move(BotBuilds.strong, 1, #BotBuilds.strong, #builds + 1, builds)
+local gorilla = ReadyBuilds.find("ready-gorilla")
+assert(gorilla, "Missing Gorilla")
+table.insert(builds, gorilla.build)
 
 local random = Random.new()
 -- The squads in the hangar, before a match.
