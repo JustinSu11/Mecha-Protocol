@@ -178,13 +178,15 @@ def _pile(x, z):
 def _trimmed(share, steep):
     """Without threads, thin plates and crumbs of rock: cells that at most two of their six neighbors touch, and those with air on two
     opposite sides."""
-    solid = np.pad(share >= 0.4, 1, mode="edge")
-    count, thin = 0, False
-    for axis in range(3):
-        before, after = np.roll(solid, 1, axis), np.roll(solid, -1, axis)
-        count, thin = count + before.astype(np.int8) + after, thin | ~(before | after)
-    loose = (solid & (thin | (count <= 2)))[1:-1, 1:-1, 1:-1] & (steep[..., None] > 0)
-    share = np.where(loose, 0, share)
+    # What the first round leaves of a thread goes in the second.
+    for _ in range(2):
+        solid = np.pad(share >= 0.4, 1, mode="edge")
+        count, thin = 0, False
+        for axis in range(3):
+            before, after = np.roll(solid, 1, axis), np.roll(solid, -1, axis)
+            count, thin = count + before.astype(np.int8) + after, thin | ~(before | after)
+        loose = (solid & (thin | (count <= 2)))[1:-1, 1:-1, 1:-1] & (steep[..., None] > 0)
+        share = np.where(loose, 0, share)
     # What hangs in the air goes too, except at a border, where the next piece may hold it.
     label, many = nd.label(share >= 0.4)
     held = np.zeros(many + 1, bool)
@@ -237,7 +239,8 @@ def piece(high, row, column):
     slot = noise(a, b, 50.7) > 0.24
     first = np.clip(18 + noise(u, v, 40.3) * 60, 0, 40)
     second = first + np.clip(20 + noise(u, v, 43.9) * 60, 0, 36)
-    chip_out = np.clip(noise(u, v, 46.1) * 2.4, -1, 1) * 9
+    stone = np.floor(c * CELL / RUBBLE) * 0.73 + 0.31, np.floor(r * CELL / RUBBLE) * 0.73 + 0.17
+    chip_out = np.clip(noise(u, v, 46.1) * 2.4, -1, 1) * 9 + np.clip(noise(*stone, 52.3) * 2.4, -1, 1) * 7
     steep = np.clip(np.maximum((slope - 0.5) / 0.7, np.minimum((shelf - 1) / 0.6, 0.5)), 0, 1) * (slope > 0.5)
     # Where the slope is only just too steep, a step is only filled up, or it stands in front of the slope as a thin wall.
     sharp = np.maximum(slope, shelf)
