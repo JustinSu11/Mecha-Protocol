@@ -700,14 +700,8 @@ def things():
                     lin(shade(L["boulder"], 1.14)),
                 )
                 up = k.n("ShaderNodeSeparateXYZ", {0: g.outputs["True Normal"]}).outputs[2]
-                cap = {
-                    "glacier": "#eef6fc",
-                    "crevasse": "#a9dccb",
-                    "watch_hill": "#86bc4c",
-                    "fairground": "#a88cd8",
-                }.get(MAP)
-                if cap:
-                    col = k.mix(k.ramp(up, 0.62, 0.86), col, lin(cap))
+                # wrecks.luau makes their tops lighter by this much.
+                col = k.mix(k.ramp(up, 0.62, 0.86), col, lin(mixed(L["boulder"], "#ffffff", 0.15)))
                 boulder = k.finish(
                     col, 0.2 if MAP == "glacier" else 0.9, bump=k.noise(0.09, p, 5), strength=0.9, dist=3.0
                 )
@@ -1443,6 +1437,7 @@ def lift_views(count=8):
             if o is not scene.camera:
                 bpy.data.objects.remove(o)
     sheet.save(f"{OUT}/lifts.jpg", quality=90)
+    scene.render.resolution_x, scene.render.resolution_y = WIDE, WIDE * 9 // 16
 
 
 # ---------------------------------------------------------------- render
