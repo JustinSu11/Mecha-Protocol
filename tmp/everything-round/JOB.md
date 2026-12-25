@@ -95,6 +95,16 @@ mech, which must not leave the mech.
    - Win a match: the last mech explodes, and you still stand in yours for 2.5 seconds. Then VICTORY. With MATCH servers off, nothing hits you in that time.
    - Yard targets: a hit shows its mark and a number, and Scrap, XP and kills stay as they were.
    - Hold the trigger without energy: one click, then silence until you press again.
+15f. **Fixes of your finds in section C** (needs the code of 25 December, 09:30 UTC or later). A picture of each:
+    - PC at 1920 x 1080 and a TV size: the emote wheel, CHANGE EMOTES and the wheel on another player. Each wedge lies exactly under its figure and its words.
+    - Smallest iPhone (667 x 375), sideways and upright: a rare card, an announcement and a small alert, in the hangar and in the yard. The card sits at the top and
+      nothing lies on the goal card, the FIGHT plate, the tip or FIRE. Afterwards the goal and the tip come back.
+    - iPad upright, shop: the tall tiles show the whole part, also while it turns and after you turn the tablet. Crates too.
+    - AWARDS: both tabs have the same window and the X stays in the same spot.
+    - Controller in an armed mech in the yard: SHOP shows the pad's View button, View selects SHOP, A opens it, B closes it, and after that the sticks and triggers
+      work the mech again. D-pad left on the leftmost button stays there. CLIMB IN shows the pad's button, not E.
+    - The buttons at the left (SHOP, MENU, SETTINGS) go away for the last 3 seconds before a match, on purpose. If one is missing at any other time, write down
+      `Queued`, `Mustering`, `Testing` of the player and the phase.
 15e. **How far a player sees and hits.** On the server print `workspace.StreamingEnabled, StreamingMinRadius, StreamingTargetRadius, StreamOutBehavior`. Then in a
    match stand still, put a bot 2,000 studs away in the open (on the server, `PivotTo`), aim at it with a cannon and fire: is the bot there on the player's screen, does
    the hit count, and what shows? If the bot isn't there at all, say from which distance on.
