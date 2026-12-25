@@ -37,7 +37,7 @@ CELLS = {
 }
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 # Roblox's daylight makes rust look brighter and more orange than it is here.
-RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("744531", "482c21", "93644a", "3a2f27", "8d9092", "34373a"))
+RUST, DEEP, LIGHT, DIRT, STEEL, DARK = (color(c) for c in ("744531", "482c21", "93644a", "3a2f27", "8d9092", "3a3d42"))
 OLD = color("3b2e27")  # rust that turned brown
 y, x = np.mgrid[0:SIDE, 0:SIDE].astype(float)
 
@@ -122,22 +122,26 @@ class Cell:
         if own:
             self.own = np.maximum(self.own, where)
 
-    def finish(self, rust=0.5, old=0.0):
+    def finish(self, rust=0.5, old=0.0, seams=False):
         """Rust starts at edges, gaps and in blooms, and runs down from there. `old` turns it brown, because bright rust on
-        dark steel looks like a leopard's coat from a few hundred studs away."""
+        dark steel looks like a leopard's coat from a few hundred studs away. With `seams` it stays at the edges and under the bolts."""
         border = np.minimum.reduce([x, y, SIDE - 1 - x, SIDE - 1 - y])
         self.lip = np.maximum(self.lip, self.worn * (1 - step(2, 12, border)))
         blooms = self.big * 0.62 + self.mid * 0.42 + 0.07 * (1 - step(0, 90, border)) + 0.1 * self.gap
         bloom = step(0.8 - rust * 0.3, 0.92 - rust * 0.3, blooms)
         wet = np.maximum(self.gap * step(0.5, 0.62, self.mid), bloom * 0.8)
-        drip = running(wet, 90) * step(0.42, 0.66, self.streak) * (0.35 + rust * 0.7)
+        drip = running(wet, 55) * step(0.42, 0.66, self.streak) * (0.2 + rust * 0.6)
         chips = self.lip * step(0.5, 0.6, self.mid * 0.6 + self.fine * 0.4)
         rusty = mix(np.ones((SIDE, SIDE, 3)) * RUST, np.ones((SIDE, SIDE, 3)) * DEEP, step(0.42, 0.72, self.mid * 0.6 + self.fine * 0.45))
         rusty = mix(rusty, np.ones((SIDE, SIDE, 3)) * LIGHT, step(0.6, 0.85, self.fine * 0.7 + self.big * 0.35) * 0.6)
         rusty = rusty + (OLD - rusty) * old
         off = np.clip(np.maximum(bloom, drip * 0.75), 0, 1)
-        # Sun and dust fade the paint unevenly.
-        tone = 1 - 0.16 * step(0.35, 0.8, self.streak) - 0.12 * (0.5 - self.big) - 0.1 * (self.fine - 0.5)
+        if seams:
+            near = np.maximum((1 - step(2, 20, border)) * step(0.42, 0.62, self.mid), running(self.gap * step(0.45, 0.6, self.mid), 26))
+            off = 0.8 * step(0.6, 0.85, near * 0.62 + self.fine * 0.35 + self.mid * 0.25)
+        # Sun and dust fade the paint unevenly. Only a trace of it runs downward, or steel looks like planks of wood.
+        faded = 0.07 * step(0.42, 0.62, self.mid * 0.7 + self.big * 0.3)
+        tone = 1 - 0.05 * step(0.35, 0.8, self.streak) - faded - 0.12 * (0.5 - self.big) - 0.12 * (self.fine - 0.5)
         # Light and shade of the shapes, for far away and for weak phones, where the bumps don't show.
         shape = self.high - gaussian_filter(self.high, 14)
         tone = tone * (1 + np.clip(shape * 0.035, -0.34, 0.14))
@@ -193,7 +197,7 @@ def cars(seed):
     c.worn = 0.0
     r = np.random.default_rng(seed)
     # What shows around a car are parts of others, deeper in the heap.
-    c.paint = (0.24 + 0.5 * (c.mid - 0.5) + 0.2 * (c.fine - 0.5))[..., None] * np.ones(3)
+    c.paint = (0.33 + 0.4 * (c.mid - 0.5) + 0.2 * (c.fine - 0.5))[..., None] * color("ffe9da")
     c.own[:] = 0.25
     c.high -= 16
     paints = [color(h) for h in ("8e2f22", "a8a297", "3f6285", "a3792a", "7d8287", "2f3947", "4b6d58", "b0ada4")]
@@ -214,7 +218,7 @@ def cars(seed):
             cabin = (v >= belt - 0.02) & (v < roof) & (u > 0.14 + 0.1 * t) & (u < 0.76 - 0.13 * t)
             glass = cabin & (t > 0.2) & (t < 0.78) & (u > 0.2 + 0.09 * t) & (u < 0.7 - 0.12 * t) & (np.abs(u - 0.45) > 0.018)
             on = (body | cabin) & here
-            shade = (0.92 + 0.3 * (c.fine - 0.5) + 0.7 * (c.mid - 0.5)) * (0.62 + 0.5 * np.clip(v / belt, 0, 1))
+            shade = (0.92 + 0.3 * (c.fine - 0.5) + 0.28 * (c.mid - 0.5)) * (0.62 + 0.5 * np.clip(v / belt, 0, 1))
             own = r.random() < 0.34
             tone = paints[int(r.integers(len(paints)))] if own else np.ones(3) * 0.86
             c.paint = np.where(on[..., None], tone * shade[..., None], c.paint)
@@ -410,18 +414,18 @@ def rust(seed):
 def steel(seed):
     """Dark structural steel, for girders, frames and what shows between the plates."""
     c = Cell(seed, False)
-    c.paint = mix(np.ones((SIDE, SIDE, 3)) * DARK * 1.25, np.ones((SIDE, SIDE, 3)) * DARK * 0.8, step(0.35, 0.7, c.mid))
+    c.paint = np.ones((SIDE, SIDE, 3)) * DARK * 1.08
     c.rough[:], c.metal[:] = 0.55, 0.55
     c.groove(y - 256, 6)
     c.bolts(30, 226, SIDE - 30, 286, 9, 2, 7)
     c.worn = 0.1
-    return c.finish(0.3, 0.6)
+    return c.finish(0.0, 0.3, seams=True)
 
 
 def machine(seed):
     """Ribs, housings and cables, for the insides of a wreck."""
     c = Cell(seed, False)
-    c.paint = mix(np.ones((SIDE, SIDE, 3)) * DARK * 1.1, np.ones((SIDE, SIDE, 3)) * DARK * 0.7, step(0.35, 0.7, c.mid))
+    c.paint = np.ones((SIDE, SIDE, 3)) * DARK
     c.rough[:], c.metal[:] = 0.5, 0.6
     for row in range(5):
         c.raised(np.abs(y - 40 - row * 34) - 11, 11, 6)
@@ -434,15 +438,16 @@ def machine(seed):
         c.high += 14 * np.sqrt(np.clip(1 - (d + 13) ** 2 / 169, 0, 1))
         c.gap = np.maximum(c.gap, 0.8 * step(-2, 1, d) * (1 - step(1, 8, d)))
     c.worn = 0.1
-    return c.finish(0.3, 0.6)
+    return c.finish(0.0, 0.3, seams=True)
 
 
 def concrete(seed, slab=False):
-    c = Cell(seed, False)
+    """Plaster or concrete. It is pale and takes the paint, so a street has walls of several colors and dark paving."""
+    c = Cell(seed)
     patches = c.big
     c.big = c.big * 0.15 + 0.42  # a tower shows this cell a hundred times, so no place in it may be darker
-    tone = 0.52 + 0.16 * (c.big - 0.5) + 0.12 * (c.mid - 0.5) + 0.16 * (c.fine - 0.5)
-    c.paint = tone[..., None] * color("fff1df")
+    tone = 0.77 + 0.2 * (c.big - 0.5) + 0.16 * (c.mid - 0.5) + 0.2 * (c.fine - 0.5)
+    c.paint = tone[..., None] * np.ones(3)
     c.rough[:], c.metal[:] = 0.92, 0.0
     c.high *= 1.6
     for at in (170, 341):
@@ -460,6 +465,7 @@ def concrete(seed, slab=False):
         c.high -= gone * 9
         net = np.minimum(np.abs((x % 42) - 21), np.abs((y % 42) - 21))
         c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * RUST * 0.7, gone * (1 - step(3, 5, net)))
+        c.own = gone * (1 - step(3, 5, net))
         c.high += gone * 6 * (1 - step(2, 5, net))
     stain = running(0.7 * step(0.6, 0.7, c.mid) * (y < 60), 260) * step(0.4, 0.7, c.streak)
     c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * color("4d453d"), stain * 0.12)

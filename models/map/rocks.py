@@ -9,157 +9,253 @@ own: they take the rock of the cliffs.
 import math
 import random
 
-from draw import move  # it loads Blender
+from draw import move, turn  # it loads Blender
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector, noise
+from scipy import ndimage
+from scipy.spatial import cKDTree
+from skimage import measure
 
 # Along, across and up. A butte and a fin hide the biggest mech, a wall and a stack one of normal size. A mech of normal
 # size walks through the arch.
-ROCKS = {"Butte": (150, 120, 150), "Fin": (190, 52, 142), "Wall": (150, 44, 58), "Stack": (58, 50, 74), "Arch": (170, 46, 112)}
-AROUND = 64
+ROCKS = {
+    "Butte": (150, 120, 150),
+    "Fin": (190, 52, 142),
+    "Wall": (150, 44, 58),
+    "Stack": (58, 50, 74),
+    "StackFlat": (58, 50, 74),
+    "StackSplit": (58, 50, 74),
+    "StackLean": (58, 50, 74),
+    "Arch": (170, 46, 112),
+}
+# A stack stands in almost every place, so there are four of them.
+STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
+# How far apart the points are at which the shape of a rock is worked out, as a share of its longest side.
+FINE = 1 / 110
+# How many triangles one may have.
+MOST = 4200
+# What faces up by more than this is the top of a rock, which the sun bleached. It has a mesh of its own, for its color.
+UP = 0.72
 
 
-def rock(name, seed):
-    """A tower of layers. Each layer is as wide as it was hard: some stand out as a ledge, soft ones form a notch."""
-    pick = random.Random(seed)
-    long, wide, high = ROCKS[name]
-    shift = Vector((seed * 13.7, seed * 5.1, 0))
-    layers, z = [], 0.0  # where each layer starts, and how far it stands out
-    while z < 1:
-        layers.append((z, pick.choice((0.0, 0.015, 0.03, 0.05, -0.04)) + pick.uniform(-0.01, 0.01)))
-        z += pick.uniform(0.035, 0.12)
-    layers.append((1.0, 0.0))
-    rings = []  # height and how wide the rock is there: two for each layer, so its edge is sharp
-    for (low, out), (up, _) in zip(layers, layers[1:]):
-        rings += [(low + 0.004, out), (up - 0.004, out - 0.012)]
+class Field:
+    """How far each point of a box is from the surface of a shape, below 0 inside."""
+
+    def __init__(self, low, high, step, seed):
+        self.step, self.low, self.pick = step, np.array(low, float), np.random.default_rng(seed)
+        self.x, self.y, self.z = np.meshgrid(*(np.arange(a, b + step, step) for a, b in zip(low, high)), indexing="ij")
+
+    def noise(self, size, flat=1.0):
+        """Soft noise with blobs of `size` studs, and `flat` times that in height. Its spread is 1."""
+        count = [max(4, int(n * self.step / s) + 4) for n, s in zip(self.x.shape, (size, size, size * flat))]
+        coarse = self.pick.standard_normal(count)
+        at = [(np.arange(n) * self.step / s + 1) for n, s in zip(self.x.shape, (size, size, size * flat))]
+        return ndimage.map_coordinates(coarse, np.meshgrid(*at, indexing="ij"), order=3, mode="nearest", output=np.float32)
+
+    def blocks(self, size, flat=1.0):
+        """Blocks with straight borders, about `size` studs wide and `flat` times that high, each with a number from -1 to 1 for
+        how far it stands out. This is how stone breaks. Noise in steps would draw rings into it, like the lines of a map."""
+        ends = [(axis.min() - size, axis.max() + size) for axis in (self.x, self.y, self.z)]
+        steps = (size, size, size * flat)
+        grid = np.meshgrid(*(np.arange(a, b, step) for (a, b), step in zip(ends, steps)), indexing="ij")
+        middles = np.stack([g.ravel() for g in grid], 1) + self.pick.uniform(-0.42, 0.42, (grid[0].size, 3)) * steps
+        places = np.stack([self.x.ravel(), self.y.ravel(), self.z.ravel() / flat], 1)
+        which = cKDTree(middles / (1, 1, flat)).query(places, workers=-1)[1]
+        out = self.pick.uniform(-1, 1, len(middles))[which].reshape(self.x.shape)
+        return ndimage.gaussian_filter(out.astype(np.float32), 0.55)
+
+    def tower(self, x, y, long, wide, turn, high, lean=0.12, round_=5.0, bend=(0.0, 0.0)):
+        """A block of stone that gets narrower toward its top, with rounded corners. `bend` is how far it leans over for each
+        stud of its height."""
+        a = math.radians(turn)
+        dx, dy = self.x - x - bend[0] * self.z, self.y - y - bend[1] * self.z
+        u, v = dx * math.cos(a) + dy * math.sin(a), dy * math.cos(a) - dx * math.sin(a)
+        thin = lean * self.z
+        out = np.stack([np.abs(u) - long / 2 + thin + round_, np.abs(v) - wide / 2 + thin + round_, self.z - high + round_])
+        return np.linalg.norm(np.maximum(out, 0), axis=0) + np.minimum(out.max(0), 0) - round_
+
+    def stone(self, x, y, z, size):
+        """A broken piece: what is left between a few straight cuts."""
+        far = np.sqrt((self.x - x) ** 2 + (self.y - y) ** 2 + (self.z - z) ** 2) - size * 1.25
+        for _ in range(9):
+            way = self.pick.standard_normal(3)
+            way /= np.linalg.norm(way)
+            far = np.maximum(far, (self.x - x) * way[0] + (self.y - y) * way[1] + (self.z - z) * way[2] - size * self.pick.uniform(0.6, 1))
+        return far
+
+
+def layers(field, high):
+    """How far the stone stands out at each point: thick hard layers and thin soft ones, which left a notch. They wave a little,
+    and no two are alike."""
+    thick = field.pick.permutation(np.r_[3.0, 0.5, 2.0, 1.0, 3.4, 0.45, 1.5, 0.6])
+    ends = np.cumsum(thick) / thick.sum() * high
+    level = field.z + field.noise(high * 0.6, 3) * high * 0.012
+    index = np.clip(np.searchsorted(ends, level), 0, len(ends) - 1)
+    out = np.where(thick < 0.7, field.pick.uniform(-0.8, -0.35, 8), field.pick.uniform(0.0, 0.9, 8))[index]
+    return ndimage.gaussian_filter1d(out.astype(np.float32), 0.6, axis=2)
+
+
+def heap(size):
+    """How high the loose stone at the foot of a rock lies."""
+    return min(size[2], size[1] * 1.7) * 0.17
+
+
+def weathered(field, shape, high, deep, foot):
+    """What wind and frost made of a shape: layers, broken faces, and loose stone that covers its foot up to `foot`. `deep` is
+    how far a layer stands out. All in studs."""
+    shape = shape - layers(field, high) * deep - field.noise(high * 0.35) * deep * 0.9
+    # Blocks that broke off, large ones and small ones.
+    shape = shape - field.blocks(high * 0.24, 1.3) * deep * 0.95 - field.blocks(high * 0.11, 0.8) * deep * 0.4
+    around = np.clip(ndimage.gaussian_filter(np.maximum(shape[:, :, 2:3], 0), 2 / field.step), 0, None)
+    slope = field.z - (foot - around * 0.62 + field.noise(high * 0.12)[:, :, :1] * foot * 0.16)
+    shape = np.minimum(shape, slope * 0.8)
+    spots = np.argwhere((around[:, :, 0] > foot * 0.35) & (around[:, :, 0] < foot * 1.6))
+    for i, j in spots[field.pick.integers(0, len(spots), 26)]:
+        size = (2 + high * 0.02) * 2.8 ** field.pick.random()
+        ground = foot - around[i, j, 0] * 0.62
+        shape = np.minimum(shape, field.stone(field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size))
+    return shape
+
+
+def skin(name, field, shape, most=MOST):
+    """The surface of a shape as a mesh with few triangles."""
+    shape = np.pad(shape, 1, constant_values=field.step * 3)
+    # It goes on under the ground, but nobody sees that.
+    places, faces, *_ = measure.marching_cubes(shape, 0, spacing=(field.step,) * 3)
+    places += field.low - field.step
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(places.tolist(), [], faces.tolist())
+    thing = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    less = thing.modifiers.new("", "DECIMATE")
+    less.ratio = min(1, most / len(faces))
     ball = bmesh.new()
-    grid = []
-    for k, (t, out) in enumerate(rings):
-        foot = 0.26 * max(0, 1 - t / 0.2) ** 1.6  # stones that fell down lie around its foot
-        row = []
-        for i in range(AROUND):
-            a = 2 * math.pi * i / AROUND
-            way = Vector((math.cos(a), math.sin(a), 0))
-            # Between a circle and a box, so it has sides.
-            square = (abs(way.x) ** 3.2 + abs(way.y) ** 3.2) ** (-1 / 3.2)
-            broad = noise.noise(way * 1.3 + shift + Vector((0, 0, t * 0.9))) * 0.24
-            cracks = -abs(noise.noise(way * 4.2 + shift + Vector((0, 0, t * 0.35)))) * 0.24 + 0.06
-            # Each layer broke off along lines of its own, so its edge isn't the same curve as the next one's.
-            rough = noise.noise(way * 9 + shift + Vector((0, 0, k // 2 * 3.7))) * 0.07
-            lean = 1 - 0.16 * t
-            r = square * (lean + broad + cracks + rough + out + foot)
-            crumbled = noise.noise(way * 2.4 + shift * 2) * 0.07 * max(0, t - 0.8) / 0.2  # its top edge isn't level
-            row.append(ball.verts.new((way.x * r * long / 2, way.y * r * wide / 2, (t + crumbled) * high)))
-        grid.append(row)
-    for low, up in zip(grid, grid[1:]):
-        for i in range(AROUND):
-            j = (i + 1) % AROUND
-            ball.faces.new((low[i], low[j], up[j], up[i]))
-    # A top with a few steps of its own, which get rounder toward the middle.
-    last = grid[-1]
-    for share, up in ((0.86, 0.01), (0.8, 0.034), (0.55, 0.04), (0.5, 0.062), (0.2, 0.066), (0.02, 0.066)):
-        ring = []
-        for i, v in enumerate(grid[-1]):
-            a = 2 * math.pi * i / AROUND
-            even = share * (1 + noise.noise(Vector((math.cos(a) * 2, math.sin(a) * 2, share * 9))) * 0.25)
-            ring.append(ball.verts.new((v.co.x * even, v.co.y * even, v.co.z + (high * (1 + up) - v.co.z) * min(1, (1 - share) * 2.2))))
-        for i in range(AROUND):
-            j = (i + 1) % AROUND
-            ball.faces.new((last[i], last[j], ring[j], ring[i]))
-        last = ring
-    ball.faces.new(last)
+    ball.from_object(thing, bpy.context.evaluated_depsgraph_get())
+    bpy.data.objects.remove(thing)
+    bpy.data.meshes.remove(mesh)
+    # Loose crumbs are only noise, and nobody sees the underside.
+    parts = pieces(ball)
+    bmesh.ops.delete(ball, geom=[v for part in parts if len(part) < 40 for v in part], context="VERTS")
+    bmesh.ops.delete(
+        ball,
+        geom=[f for f in ball.faces if f.normal.z < -0.9 and f.calc_center_median().z < field.low[2] + field.step * 2],
+        context="FACES",
+    )
     bmesh.ops.triangulate(ball, faces=ball.faces)
     return finished(name, ball)
 
 
-def layered(seed, thin=0.035, thick=0.12):
-    """How far the stone stands out at each height from 0 to 1: a hard layer forms a ledge, a soft one a notch."""
-    pick, layers, z = random.Random(seed), [], 0.0
-    while z < 1.2:
-        layers.append((z, pick.choice((0.0, 0.05, 0.09, 0.13, -0.08)) + pick.uniform(-0.02, 0.02)))
-        z += pick.uniform(thin, thick)
+def pieces(ball):
+    """The corners of each loose bit."""
+    left, found = set(ball.verts), []
+    while left:
+        part, next_ = set(), [left.pop()]
+        while next_:
+            v = next_.pop()
+            part.add(v)
+            for edge in v.link_edges:
+                other = edge.other_vert(v)
+                if other in left:
+                    left.remove(other)
+                    next_.append(other)
+        found.append(part)
+    return found
 
-    def out(t):
-        for (_, a), (up, _) in zip(layers, layers[1:]):
-            if t < up:
-                return a
-        return 0.0
 
-    return out
+# The towers of each rock: where they stand and how long, wide and high they are, as shares of the rock, and their turn.
+TOWERS = {
+    "Butte": ((-0.2, 0.06, 0.5, 0.72, 8, 1.0), (0.17, -0.12, 0.42, 0.6, -14, 0.9), (0.24, 0.24, 0.34, 0.36, 22, 0.66), (-0.12, -0.32, 0.4, 0.28, 4, 0.5)),
+    "Fin": ((-0.3, 0.02, 0.27, 0.8, 5, 0.74), (-0.03, -0.03, 0.3, 0.92, -4, 1.0), (0.2, 0.04, 0.22, 0.78, 6, 0.86), (0.36, -0.02, 0.16, 0.62, -9, 0.52)),
+    "Wall": ((-0.32, 0.0, 0.32, 0.82, 4, 0.86), (-0.02, 0.05, 0.32, 0.9, -5, 1.0), (0.28, -0.04, 0.32, 0.8, 7, 0.72)),
+    "Stack": ((-0.12, 0.05, 0.6, 0.8, 12, 1.0), (0.22, -0.1, 0.46, 0.62, -16, 0.74), (-0.1, -0.3, 0.4, 0.34, 6, 0.42)),
+    "StackFlat": ((0.02, 0.02, 0.62, 0.66, 5, 0.84), (0.0, 0.0, 0.86, 0.88, -8, 1.0), (-0.22, -0.24, 0.42, 0.4, 20, 0.36)),
+    "StackSplit": ((-0.24, 0.04, 0.4, 0.8, 7, 1.0), (0.24, -0.04, 0.38, 0.74, -9, 0.88), (0.02, 0.3, 0.5, 0.3, 14, 0.3)),
+    "StackLean": ((-0.1, 0.0, 0.56, 0.74, -6, 1.0), (0.24, 0.12, 0.4, 0.5, 18, 0.5), (-0.26, -0.22, 0.36, 0.4, -12, 0.34)),
+}  # fmt: skip
+
+
+def rock(name, seed):
+    """Two to four towers side by side with cracks between them, as in Sand Land's canyons and Monument Valley."""
+    long, wide, high = ROCKS[name]
+    foot = heap(ROCKS[name])
+    x, y = long / 2 + foot * 1.9, wide / 2 + foot * 1.9
+    field = Field((-x, -y, -4), (x, y, high * 1.08), max(ROCKS[name]) * FINE, seed)
+    shape, apart = None, min(long, wide, high) * 0.03
+    bend = (0.17, 0.05) if name == "StackLean" else (0.0, 0.0)
+    for k, (x, y, a, b, turn, up) in enumerate(TOWERS[name]):
+        lift = field.noise(high * 0.5) * high * 0.02  # no top is level
+        lean = (0.13, -0.05)[k] if name == "StackFlat" and k < 2 else 0.07
+        tower = field.tower(x * long, y * wide, a * long, b * wide, turn, up * high, lean, 3.5, bend) + lift
+        if name == "StackFlat" and k == 1:  # its table is a hard layer, and what was softer under it is gone
+            tower = np.maximum(tower, high * 0.8 - field.z)
+        # A crack stays between two towers, and gets narrower toward the ground.
+        gap = apart * np.clip(0.4 + field.z / high, 0.4, 1.2)
+        shape = (
+            tower
+            if shape is None
+            else np.maximum(np.minimum(shape, tower), gap - np.abs(shape - tower) * 0.7 - 4 * (field.z < high * 0.12))
+        )
+    # Behind the cracks is stone again.
+    if name != "StackSplit":
+        behind = [
+            field.tower(x * long, y * wide, a * long, b * wide, turn, up * high * 0.93, 0.07, 3.5, bend)
+            for k, (x, y, a, b, turn, up) in enumerate(TOWERS[name])
+            if (name, k) != ("StackFlat", 1)
+        ]
+        shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
+    return skin(name, field, weathered(field, shape, high, high * 0.017 + 0.6, foot))
 
 
 def arch(seed=29):
-    """A bridge of stone that the wind left standing, as in Arches National Park."""
+    """A bridge of stone that the wind left standing, as in Arches National Park. A mech of normal size walks through it."""
     long, wide, high = ROCKS["Arch"]
-    shift, out = Vector((seed * 13.7, seed * 5.1, 0)), layered(seed, 0.03, 0.08)
-    ball, grid = bmesh.new(), []
-    along, around = 72, 28
-    for i in range(along + 1):
-        s = i / along
-        a = math.pi * s
-        # The path of its middle: two legs that lean toward each other and a flat back.
-        x = -math.copysign(abs(math.cos(a)) ** 0.62, math.cos(a)) * long * 0.38
-        z = abs(math.sin(a)) ** 0.62 * high * 0.8
-        a2 = min(math.pi, a + 0.02)
-        x2, z2 = -math.copysign(abs(math.cos(a2)) ** 0.62, math.cos(a2)) * long * 0.38, abs(math.sin(a2)) ** 0.62 * high * 0.8
-        if i == along:
-            tangent = Vector((0, 0, -1))
-        elif i == 0:
-            tangent = Vector((0, 0, 1))
-        else:
-            tangent = Vector((x2 - x, 0, z2 - z)).normalized()
-        normal = Vector((-tangent.z, 0, tangent.x))
-        leg = abs(math.cos(a)) ** 1.6
-        thick = high * (0.18 + 0.07 * leg) * (1 + 0.12 * math.sin(s * 9 + 1))
-        deep = wide * 0.5 * (0.78 + 0.34 * leg)
-        row = []
-        for j in range(around):
-            b = 2 * math.pi * j / around
-            c, d = math.cos(b), math.sin(b)
-            square = (abs(c) ** 3.4 + abs(d) ** 3.4) ** (-1 / 3.4)
-            p = Vector((x, 0, z)) + normal * c * square * thick + Vector((0, 1, 0)) * d * square * deep
-            level = p.z / high
-            n = noise.noise(p * 0.035 + shift) * 0.34 + noise.noise(p * 0.11 + shift) * 0.13
-            foot = 0.5 * max(0, 1 - level / 0.16) ** 1.7
-            grow = 1 + n + out(level) + foot
-            q = Vector((x + (p.x - x) * (grow if leg > 0.4 else 1 + n * 0.6), p.y * grow, z + (p.z - z) * (1 + n * 0.7)))
-            row.append(ball.verts.new((q.x, q.y, max(q.z, -2.0))))
-        grid.append(row)
-    for low, up in zip(grid, grid[1:]):
-        for j in range(around):
-            k = (j + 1) % around
-            ball.faces.new((low[j], up[j], up[k], low[k]))
-    bmesh.ops.triangulate(ball, faces=ball.faces)
-    bmesh.ops.recalc_face_normals(ball, faces=ball.faces)
-    return finished("Arch", ball)
+    foot = heap(ROCKS["Arch"])
+    field = Field(
+        (-long / 2 - foot * 2, -wide / 2 - foot * 2, -4), (long / 2 + foot * 2, wide / 2 + foot * 2, high * 1.05), long * FINE, seed
+    )
+    body = np.minimum(
+        field.tower(-long * 0.27, 0, long * 0.44, wide * 0.95, 4, high * 0.94, 0.1),
+        field.tower(long * 0.28, 0, long * 0.4, wide * 0.86, -5, high * 0.86, 0.1),
+    )
+    body = np.minimum(body, field.tower(0, 0, long * 0.62, wide * 0.72, 0, high * 0.98, 0.0))
+    # The way through is wider at the ground than under its roof.
+    room = (np.hypot(field.x / (long * 0.245), np.maximum(field.z, 0) / (high * 0.66)) - 1) * high * 0.4
+    shape = np.maximum(body, -room + field.noise(high * 0.3) * 1.5)
+    return skin("Arch", field, weathered(field, shape, high, 2.0, foot))
+
+
+# The foot of a mech as a player builds it, 20 units long: a square sole and a narrower heel, each as how far its middle is ahead,
+# half its length and half its width. Its sole has bars across, each this far ahead.
+FOOT = ((2.4, 7.2, 6.9), (-7.2, 2.8, 5.3))
+FOOT_BARS = (6.2, 2.4, -1.4, -7.4)
+
+
+def outside_foot(x, y):
+    """How far a place is outside of the foot, below 0 in it."""
+    found = []
+    for ahead, long, wide in FOOT:
+        u, v = np.abs(x - ahead) - long + 1.2, np.abs(y) - wide + 1.2
+        found.append(np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - 1.2)
+    return np.minimum(*found)
 
 
 def track():
-    """The footprint of a mech with three toes, 20 studs long: earth that was pushed up around it. It lies on the ground and
-    takes its color."""
-    toes = [(Vector((-2, 0)), 6.0, 5.2, 0.0)]
-    toes += [(Vector((math.cos(a) * 6, math.sin(a) * 6)), 4.6, 2.2, a) for a in (math.radians(b) for b in (-34, 0, 34))]
-
-    def outside(x, y):
-        """How far a place is outside of the foot, about 0 at its edge."""
-        found = 9.0
-        for middle, long, wide, a in toes:
-            q = Vector((x, y)) - middle
-            u, v = q.x * math.cos(a) + q.y * math.sin(a), q.y * math.cos(a) - q.x * math.sin(a)
-            found = min(found, (math.hypot(u / long, v / wide) - 1) * min(long, wide))
-        return found
-
-    size, count = 15.0, 38
+    """The rim around the footprint of a mech, 20 studs long: earth that was pushed up, broken open in a few places. It takes the
+    color of the ground around it, and the footprint in it is darker (stain in wrecks.py)."""
+    size, count = 13.0, 46
     ground = bmesh.new()
     grid = []
     for i in range(count + 1):
         for j in range(count + 1):
             x, y = (i / count - 0.5) * 2 * size, (j / count - 0.5) * 2 * size
-            d = outside(x, y)
+            d = float(outside_foot(x, y))
             rough = noise.noise(Vector((x * 0.7, y * 0.7, 0)))
-            rim = 1.5 * math.exp(-(((d - 1.1) / 0.9) ** 2)) * (1 + rough * 0.8)
-            z = 0.14 + rough * 0.05 if d < 0 else 0.14 + rim - max(0, d - 2) * 0.35
+            # Where the ground was soft it gave way without a rim.
+            gone = min(1.0, max(0.0, 0.75 + 2.6 * noise.noise(Vector((x * 0.16 + 5, y * 0.16, 3)))))
+            rim = 0.95 * math.exp(-(((d - 0.9) / 0.75) ** 2)) * (1 + rough * 0.8) * gone
+            z = -0.6 if d < -0.25 else -0.1 + rim - max(0, d - 2) * 0.35
             grid.append(ground.verts.new((x, y, max(z, -0.6))))
     row = count + 1
     for i in range(count):
@@ -185,6 +281,131 @@ def finished(name, shape):
     return thing
 
 
+def boulders():
+    """Six rocks that broke off a cliff, about 100 studs wide: hard breaks at the sides with worn edges and chips out of them,
+    soft on top, and flat below, where they lie in the ground."""
+    made = []
+    for k in range(6):
+        field = Field((-70, -70, -48), (70, 70, 70), 1.9, 46 + k)
+        shape = field.stone(0, 0, 0, 56)
+        shape = shape - layers(field, 100) * 2.6 - field.noise(34) * 2.2 - field.blocks(40, 0.7) * 8.5 - field.blocks(19, 0.8) * 3.2
+        worn = np.clip((field.z - 14) / 30, 0, 1) * 0.6
+        shape = shape * (1 - worn) + (ndimage.gaussian_filter(shape, 2.6) + 1.0) * worn
+        # Pieces of 3 to 8 studs broke out where it is sharp, and what is left of the edges is round.
+        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 2.2)) * -0.9 + 0.2, 0, 1)
+        shape = shape + np.clip(field.noise(9) - 0.75, 0, 1.2) * 3.4 * (0.25 + sharp)
+        shape = np.maximum(ndimage.gaussian_filter(shape, 0.5), -36 - field.z)
+        made.append(skin(f"Boulder{k + 1}", field, shape, 2000))
+    return made
+
+
+def cliff_blocks():
+    """Four blocks that broke off a cliff not long ago, about 100 studs wide: flat breaks that meet in clear edges, chips out of
+    the edges, and the layers of the cliff on their sides. They lie at its foot, and wind hasn't made them round yet."""
+    made = []
+    for k, (long, wide, high) in enumerate(((50, 34, 30), (46, 42, 26), (40, 34, 38), (52, 30, 24))):
+        field = Field((-62, -56, -44), (62, 56, 50), 1.9, 70 + k)
+        pick, shape = field.pick, np.full(field.x.shape, -99.0)
+        # Six sides that are nearly square to each other, and corners that broke off.
+        sides = [(axis, way, far) for axis, far in enumerate((long, wide, high)) for way in (-1, 1)]
+        cuts = [(np.eye(3)[axis] * way + pick.uniform(-0.2, 0.2, 3), far) for axis, way, far in sides]
+        for turned in pick.permutation(4)[:3]:
+            way = np.array([math.cos(turned * math.pi / 2 + 0.8), math.sin(turned * math.pi / 2 + 0.8), pick.uniform(0.2, 0.9)])
+            cuts.append((way, math.hypot(long, wide) * pick.uniform(0.62, 0.78)))
+        for way, far in cuts:
+            way = way / np.linalg.norm(way)
+            shape = np.maximum(shape, field.x * way[0] + field.y * way[1] + field.z * way[2] - far)
+        shape = shape - layers(field, 70) * 1.3 - field.blocks(30, 0.8) * 2.2 - field.noise(40) * 0.9
+        # What sticks out furthest broke off in chips.
+        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 3)) * -0.6, 0, 1)
+        shape = shape + np.clip(field.blocks(13) - 0.1, 0, 1) * 5 * sharp
+        made.append(skin(f"CliffBlock{k + 1}", field, ndimage.gaussian_filter(shape, 0.4), 700))
+    return made
+
+
+def scatter():
+    """Three groups of stones that lie on open ground, half sunk into it. A mech steps on them, so none is higher than its foot,
+    and nothing touches them. They keep a sheet of ground from being empty, and show how large it is."""
+    made = []
+    for k in range(3):
+        pick, ball = random.Random(90 + k), bmesh.new()
+        middles = [(pick.uniform(-16, 16), pick.uniform(-10, 10)) for _ in range(3)]
+        for i in range(24):
+            size = 5.2 * 0.87**i * pick.uniform(0.85, 1.15) + 0.35
+            x, y = middles[i % 3]
+            far, way = (0 if i < 3 else pick.uniform(3, 7 + i * 0.75)), pick.uniform(0, 6.28)
+            turned = move(x + far * math.cos(way) * 1.3, y + far * math.sin(way), size * pick.uniform(-0.05, 0.2)) @ turn(way * 57)
+            corners = []
+            for _ in range(13):
+                p = Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 1))).normalized()
+                corners.append(ball.verts.new(turned @ Vector((p.x * size, p.y * size * 0.74, p.z * size * 0.62))))
+            hull = bmesh.ops.convex_hull(ball, input=corners)
+            bmesh.ops.delete(
+                ball,
+                geom=list({v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}),
+                context="VERTS",
+            )
+        bmesh.ops.delete(ball, geom=[f for f in ball.faces if max(v.co.z for v in f.verts) < -0.4], context="FACES")
+        made.append(finished(f"Rubble{k + 1}", ball))
+    return made
+
+
+def top(thing):
+    """The parts of a rock that face up, a little above the rock itself: a mesh with a paler color, which mechs don't touch. Its
+    edge is a soft line of its own, or it would run in a zigzag along the triangles."""
+    ball = bmesh.new()
+    ball.from_mesh(thing.data)
+    bmesh.ops.remove_doubles(ball, verts=ball.verts, dist=1e-4)
+    size = max(v.co.length for v in ball.verts)
+
+    def facing():
+        """How far each corner faces up, more or less than UP."""
+        ball.normal_update()
+        ups = {v: v.normal.z for v in ball.verts}
+        for _ in range(2):
+            ups = {v: ups[v] * 0.5 + 0.5 * sum(ups[e.other_vert(v)] for e in v.link_edges) / max(1, len(v.link_edges)) for v in ball.verts}
+        return {v: up - UP + 0.09 * noise.noise(v.co * 14 / size) + 0.06 * noise.noise(v.co * 34 / size) for v, up in ups.items()}
+
+    # Smaller triangles where the edge runs.
+    on = facing()
+    mixed = {e for f in ball.faces if len({on[v] > 0 for v in f.verts}) > 1 for e in f.edges if e.calc_length() > size * 0.075}
+    bmesh.ops.subdivide_edges(ball, edges=list(mixed), cuts=1, use_grid_fill=True)
+    bmesh.ops.triangulate(ball, faces=ball.faces)
+    on = facing()
+    cut = bmesh.new()
+    made = {}
+
+    def corner(a, b=None):
+        """A corner of the pale part: one of the rock, or the place between two where the edge runs."""
+        key = (a.index,) if b is None else tuple(sorted((a.index, b.index)))
+        if key not in made:
+            at, up = a.co, a.normal
+            if b is not None:
+                share = on[a] / (on[a] - on[b])
+                at, up = a.co.lerp(b.co, share), a.normal.lerp(b.normal, share)
+            made[key] = cut.verts.new(at + up * size * (0.0012 if b is not None else 0.0035))
+        return made[key]
+
+    ball.verts.index_update()
+    for f in ball.faces:
+        ring = []
+        for a, b in zip(f.verts, [*f.verts[1:], f.verts[0]]):
+            if on[a] > 0:
+                ring.append(corner(a))
+            if (on[a] > 0) != (on[b] > 0):
+                ring.append(corner(a, b))
+        if len(ring) > 2 and len(set(ring)) == len(ring):
+            cut.faces.new(ring)
+    ball.free()
+    # A pale crumb here and there is only noise.
+    small = [
+        v for part in pieces(cut) if sum(f.calc_area() for f in {f for v in part for f in v.link_faces}) < (size * 0.12) ** 2 for v in part
+    ]
+    bmesh.ops.delete(cut, geom=small, context="VERTS")
+    bmesh.ops.triangulate(cut, faces=cut.faces)
+    return finished(f"{thing.name}Top", cut)
+
+
 def rocks():
     return [rock(name, 3 + 4 * k) for k, name in enumerate(ROCKS) if name != "Arch"] + [arch(), track()]
 
@@ -192,10 +413,11 @@ def rocks():
 def solids(name, frame, size):
     """The boxes of a rock, a little smaller than the rock, for the checks of the ways and the cover."""
     long, wide, high = (a * b for a, b in zip(ROCKS[name], size))
+    box = lambda x, y, a, b, turned, low, up: {
+        "shape": "Block",
+        "size": [a * long * 0.9, b * wide * 0.9, (up - low) * high],
+        "frame": frame @ move(x * long, y * wide, (low + up) / 2 * high) @ turn(turned),
+    }
     if name != "Arch":
-        return [{"shape": "Block", "size": [long * 0.88, wide * 0.88, high], "frame": frame @ move(0, 0, high / 2)}]
-    legs = [
-        {"shape": "Block", "size": [long * 0.26, wide * 0.88, high * 0.7], "frame": frame @ move(x * long * 0.36, 0, high * 0.35)}
-        for x in (-1, 1)
-    ]
-    return [*legs, {"shape": "Block", "size": [long * 0.8, wide * 0.8, high * 0.34], "frame": frame @ move(0, 0, high * 0.83)}]
+        return [box(x, y, a, b, turned, 0, up * 0.97) for x, y, a, b, turned, up in TOWERS[name]]
+    return [box(-0.36, 0, 0.26, 0.9, 4, 0, 0.66), box(0.36, 0, 0.26, 0.86, -5, 0, 0.66), box(0, 0, 0.86, 0.8, 0, 0.66, 0.92)]

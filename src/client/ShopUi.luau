@@ -149,6 +149,7 @@ local RAISED_LINE = Color3.fromHex(HEX.raised)
 ShopUi.gradeColor = Ui.gradeColor
 ShopUi.list = Ui.list
 ShopUi.fillRow = Ui.fillRow
+ShopUi.textRoom = Ui.textRoom
 ShopUi.textWidth = Ui.textWidth
 ShopUi.fitText = Ui.fitText
 ShopUi.hug = Ui.hug

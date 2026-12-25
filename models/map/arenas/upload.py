@@ -45,7 +45,9 @@ def main(out, pictures):
     for map_ in LOOKS:
         with open(folders.run(map_) + "pieces.json") as file:
             listed = json.load(file)
-        needed = {mesh["name"] for model in listed["models"] for mesh in model["meshes"]}
+        # The plants are the first arena's, only in other colors.
+        own = [model for model in listed["models"] if model["group"] != "plant"]
+        needed = {mesh["name"] for model in own for mesh in model["meshes"]}
         needed |= {f"{map_}.{far['name']}" for far in listed["far"]}
         assert needed <= names, f"nobody made {needed - names} for {map_}"
         for name, picture in (("FarWrecks", "far_wrecks"), ("FarGroundColor", "far_ground")):

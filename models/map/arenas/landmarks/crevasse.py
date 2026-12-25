@@ -151,7 +151,7 @@ def sprouts(w, x, y, out, count, long, kinds=LIGHT):
         px, py = x + math.cos(math.radians(a)) * far, y + math.sin(math.radians(a)) * far
         size = long * r.uniform(0.35, 1.0)
         way = leaning(a + r.uniform(-30, 30), r.uniform(12, 55))
-        crystal(w, (px, py, w.ground(px, py) + 4), way, size, size * r.uniform(0.1, 0.15), kinds, chips=0.4, solid=False)
+        crystal(w, (px, py, w.ground_at(px, py) + 4), way, size, size * r.uniform(0.1, 0.15), kinds, chips=0.4, solid=False)
 
 
 # x, y, azimuth, lean, length, half width, kinds. The first one of each group is its tallest.
@@ -171,7 +171,7 @@ BIG = [
 
 def mound(w, x, y, radius, high, feet, seed):
     """A heap of violet rock that the crystals pushed up and split: collars around their feet and deep cracks."""
-    z = w.ground(x, y)
+    z = w.ground_at(x, y)
     r = Rock((x - radius - 40, y - radius - 40, z - 30), (x + radius + 40, y + radius + 40, z + high + 90), 3.0, seed=seed)
     r.limb([(x, y, z - 70, radius), (x + 4, y, z - 18, radius * 0.68), (x, y + 6, z + high * 0.55, radius * 0.24)], 30)
     for fx, fy, azimuth, lean, long, thick, _ in feet:
@@ -190,7 +190,7 @@ def mound(w, x, y, radius, high, feet, seed):
 def slab(w, x, y, size, kind="rock", up=0.0):
     """A plate of rock that broke loose and stands on end."""
     r = w.random
-    at = Matrix.Translation((x, y, w.ground(x, y) + size * 0.14 + up)) @ turn(r.uniform(0, 360)) @ turn(r.uniform(-32, 32), "X")
+    at = Matrix.Translation((x, y, w.ground_at(x, y) + size * 0.14 + up)) @ turn(r.uniform(0, 360)) @ turn(r.uniform(-32, 32), "X")
     low = [at @ Vector((math.cos(k * 1.05) * size * r.uniform(0.6, 1.2), math.sin(k * 1.05) * size * r.uniform(0.4, 0.8), -size * 0.25)) for k in range(6)]
     top = [at @ Vector((math.cos(k * 1.05 + 0.2) * size * r.uniform(0.45, 0.85), math.sin(k * 1.05 + 0.2) * size * r.uniform(0.3, 0.55), size * r.uniform(0.2, 0.42))) for k in range(6)]
     mesh(w, kind, low + top, [t for i in range(6) for t in ((i, (i + 1) % 6, (i + 1) % 6 + 6), (i, (i + 1) % 6 + 6, i + 6))])
@@ -200,9 +200,9 @@ def slab(w, x, y, size, kind="rock", up=0.0):
 def shards(w):
     for x, y, azimuth, lean, long, thick, kinds in BIG:
         way = leaning(azimuth, lean)
-        foot = Vector((x, y, w.ground(x, y) + 12)) - way * 34
+        foot = Vector((x, y, w.ground_at(x, y) + 12)) - way * 34
         crystal(w, foot, way, long + 34, thick, kinds)
-        up = Vector((x, y, w.ground(x, y) + 40))
+        up = Vector((x, y, w.ground_at(x, y) + 40))
         sprouts(w, up.x, up.y, thick * 1.7, 5, thick * 2.6, kinds)
     mound(w, 300, 108, 158, 52, BIG[:8], 41)
     mound(w, -334, 160, 92, 36, BIG[8:], 43)
@@ -222,15 +222,15 @@ def broken(w):
     r = w.random
     for x, y, azimuth, long, thick, cap in ((-400, -232, 6, 128, 21, "broken"), (-250, -205, 196, 96, 19, "chisel")):
         way = leaning(azimuth, 89)
-        base = Vector((x, y, w.ground(x, y) + thick * 0.62))
+        base = Vector((x, y, w.ground_at(x, y) + thick * 0.62))
         if cap == "chisel":  # the tip half: its broken end looks back at the other one
             base = base + Vector((-way.x, -way.y, 0)) * 112
-        way.z = (w.ground(x + way.x * long, y + way.y * long) - w.ground(x, y)) / long
+        way.z = (w.ground_at(x + way.x * long, y + way.y * long) - w.ground_at(x, y)) / long
         crystal(w, base, way, long, thick, LIGHT, cap)
     for _ in range(30):
         x, y = -252 + r.gauss(0, 30), -220 + r.gauss(0, 22)
         size = r.uniform(7, 30)
-        crystal(w, (x, y, w.ground(x, y) + size * 0.08), leaning(r.uniform(0, 360), r.uniform(72, 92)), size, size * r.uniform(0.1, 0.2), r.choice((LIGHT, DEEP)), r.choice(("chisel", "broken")), 0.3, False)
+        crystal(w, (x, y, w.ground_at(x, y) + size * 0.08), leaning(r.uniform(0, 360), r.uniform(72, 92)), size, size * r.uniform(0.1, 0.2), r.choice((LIGHT, DEEP)), r.choice(("chisel", "broken")), 0.3, False)
     for _ in range(12):
         slab(w, -250 + r.gauss(0, 55), -222 + r.gauss(0, 32), r.uniform(3, 7))
 
@@ -315,7 +315,7 @@ def railway(w, points, train=(), derailed=()):
         spots += [p.lerp(q, i / count) for i in range(count)]
     spots.append(points[-1])
     for p in spots:
-        p.z = w.ground(p.x, p.y) + 0.5
+        p.z = w.ground_at(p.x, p.y) + 0.5
     METERS = METER.inverted()
     for i, (p, q) in enumerate(zip(spots, spots[1:])):
         way = (q - p).normalized()
@@ -380,8 +380,8 @@ def spoil(w, x, y, radius, high):
             a = 2 * math.pi * (i + j * 0.5) / around
             far = radius * share * r.uniform(0.78, 1.22)
             px, py = x + math.cos(a) * far, y + math.sin(a) * far
-            points.append(Vector((px, py, w.ground(px, py) - 1 + high * (1 - share / 1.15) ** 0.9 * r.uniform(0.7, 1.3))))
-    points.append(Vector((x, y, w.ground(x, y) + high)))
+            points.append(Vector((px, py, w.ground_at(px, py) - 1 + high * (1 - share / 1.15) ** 0.9 * r.uniform(0.7, 1.3))))
+    points.append(Vector((x, y, w.ground_at(x, y) + high)))
     triangles = []
     for j in range(len(rings) - 1):
         for i in range(around):
@@ -396,7 +396,7 @@ def spoil(w, x, y, radius, high):
         up = high * max(0, 1 - far / radius / 1.15) ** 0.9
         slab(w, px, py, r.uniform(1.4, 3.8), "spoil" if k % 3 else "rock", up)
         if k % 3 == 0:
-            splinter(w, Vector((px + 3, py, w.ground(px + 3, py))), leaning(r.uniform(0, 360), 70), r.uniform(4, 8), 0.9, "pink")
+            splinter(w, Vector((px + 3, py, w.ground_at(px + 3, py))), leaning(r.uniform(0, 360), 70), r.uniform(4, 8), 0.9, "pink")
 
 
 def crystal_truck(w, x, y, turned, paint, pressed=False):

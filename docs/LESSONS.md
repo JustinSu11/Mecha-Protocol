@@ -709,3 +709,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-25
 - **Check:** `tests/mechDrive.luau`
 - **Repeats:** 0
+
+### L81. Details get judged by someone who didn't make them
+
+- **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
+- **Sure:** my reading
+- **Do:** Before Justin sees a new map or another large piece of art, a fresh agent that never saw how it was built looks at its pictures next to real references, grades them and names each fault with its place. Fix what it finds and let it look again. `docs/maps/arena-critique.md` says how, and what it found so far.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: the table of rounds in `docs/maps/arena-critique.md` has a new row before a map goes to Justin
+- **Repeats:** 0

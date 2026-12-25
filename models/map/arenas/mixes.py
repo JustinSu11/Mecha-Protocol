@@ -2,11 +2,15 @@
 Checked one wreck at a time next to the landmark and the map's own walls and boulders, as the game mixes them for each match."""
 
 import json
+import os
 import re
 
 from standing import *
 
-fixed_ = [] if "bare" in sys.argv else json.load(open(RUN + "fixed.json"))
+fixed_ = []
+if "bare" not in sys.argv:
+    for file in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
+        fixed_ += json.load(open(RUN + file)) if os.path.exists(RUN + file) else []
 grid, fine = Now.grid, fine_raster(LC, fine_bare)
 for e in fixed_:
     if e["kind"] == "wall":
