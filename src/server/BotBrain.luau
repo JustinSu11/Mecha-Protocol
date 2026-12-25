@@ -4,14 +4,14 @@ local BotBrain = {}
 
 -- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
 -- fires. `holds` is for how many seconds a melee bot stays on its enemy before it backs out and comes again, because blades
--- can't miss.
-export type Skill = { miss: number, reaction: number, holds: number }
+-- can't miss. `lag` is how many seconds late one on wheels or tracks sees what its enemy does, as a pilot needs a moment too.
+export type Skill = { miss: number, reaction: number, holds: number, lag: number }
 -- What this needs to know about a part on a mech, from `Parts.list`.
 export type Fitted = { cut: number?, gun: { range: number, punch: boolean?, mend: boolean? }? }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
-BotBrain.EASIEST = { miss = 8, reaction = 1.5, holds = 0.3 } :: Skill
-BotBrain.HARDEST = { miss = 2, reaction = 0.4, holds = 4 } :: Skill
+BotBrain.EASIEST = { miss = 8, reaction = 1.5, holds = 0.3, lag = 0.4 } :: Skill
+BotBrain.HARDEST = { miss = 2, reaction = 0.4, holds = 4, lag = 0.22 } :: Skill
 
 -- How much of the way to the hardest an easy bot can be.
 local EASY_SHARE = 1 / 4
@@ -43,8 +43,8 @@ local DRIVES_AHEAD, WALKS_AHEAD = 0.25, 1
 -- Closer than this many studs it points more and more at one that can't step sideways.
 BotBrain.CHASES_FROM = 0.15
 local POINTS_WITHIN = 700
--- Its body follows its steering this many seconds late, so it steers that far ahead. It doesn't count on more than this many
--- radians a second.
+-- Its body follows its steering this many seconds late, so it steers that far ahead, and its own lag on top of that. It doesn't
+-- count on more than this many radians a second.
 BotBrain.LATE = 0.45
 local FASTEST_TURN = 2
 -- An enemy runs when it gets away at more than this share of the bot's own speed.
@@ -66,6 +66,7 @@ function BotBrain.skill(roll: number): Skill
 		miss = easiest.miss + (hardest.miss - easiest.miss) * roll,
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
 		holds = easiest.holds + (hardest.holds - easiest.holds) * roll,
+		lag = easiest.lag + (hardest.lag - easiest.lag) * roll,
 	}
 end
 
@@ -212,6 +213,17 @@ function BotBrain.chase(way: Vector3, going: Vector3, strafes: boolean, grip: nu
 	local closing = math.max(math.min(math.sqrt(2 * grip * far), fastest), 0)
 	local share = if strafes then 1 else math.min(far / POINTS_WITHIN, 1)
 	return ahead * (along + closing) + across * share
+end
+
+-- The course it wanted `lag` seconds ago. `courses` has them all, the newest first and one every `seconds`, and drops the ones
+-- that are older than that.
+function BotBrain.late(courses: { Vector3 }, lag: number, seconds: number): Vector3
+	local steps = lag / seconds
+	local last = math.floor(steps) + 2
+	for index = #courses, last + 1, -1 do
+		courses[index] = nil
+	end
+	return courses[math.min(last - 1, #courses)]:Lerp(courses[math.min(last, #courses)], steps % 1)
 end
 
 -- How fast the way it wants to go turns, in radians a second, from its `heading` now, the `last` one `seconds` ago, and how
