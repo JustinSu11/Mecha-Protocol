@@ -280,8 +280,7 @@ Build the code again first (step 5), it needs ac96727a or newer in it. `TesterKi
 53. **The builder's list of keys** (PC). BUILD desk, B: the list says `Q  Parts, save, exit` as its last line and nothing overlaps it. Q frees the mouse, EXIT takes a click.
 54. **Long names in a crate's results** (upright iPhone, device before Play). Open one crate with the tester kit: each part's whole name is there, smaller if it's long, never with dots.
 
-55. **New icons for Scrap and XP** (only once their commit is in; PC and upright iPhone). A gold nut stands in front of every price and beside the player's Scrap. The daily rewards, the
-    match reward card, the starter kit and the season pass show a handful under 800 Scrap and a heap from 800 on. The results show a blue double arrow for XP. Pictures.
+55. Moved to section L.
 
 56. **Thrusters fire by themselves, no sprint** (PC, tester kit on). A copy of Gorilla from the archive, then Buzzsaw:
     - Hold W on flat ground: flames only out of the thrusters on its back, about 319 studs a second (Gorilla) and 352 (Buzzsaw). For 30 seconds it is never put back. Let go: the flames
@@ -294,10 +293,25 @@ Build the code again first (step 5), it needs ac96727a or newer in it. `TesterKi
       flames burn all the time now.
     - No red errors from Pilot, MechDrive, Thrust, ThrusterFlames or BotWalk.
 57. **Silent now:** a shot into the force field, a trigger without energy, an ability that is ready again. No `didn't load` line for them.
-58. **Two small layout fixes** (needs the newest tmp/everything). iPhone held sideways, tester kit on with its 10,000,000 Scrap, a mech with a cloak in the yard: the line below FIGHT is whole
-    ("CLOAK READY"), also with a mech over the Power limit, and it doesn't touch the weapon pictures. Then a new player (`TesterKit` = `false`), PC: SKIP never stands on "WALK TO THE
-    MARKER", not even for the first frames. On the smallest iPhone held sideways, a level up in the hangar with a part to save for: the card stands right below the level, off Jump
-    and FIGHT, and the goal is back once it goes. A new player's gun shot off in the first fight: no line that flashes. Pictures.
+## L. New icons and small layout fixes (about 20 minutes, one client, normal Play)
+
+Pull, then build the code again (step 5): it needs 14ebf27d or newer in it. First `loads.luau` in Edit: the four new pictures (UiImages.Scrap, ScrapPile, ScrapHeap, Xp) load.
+
+55. **New icons for Scrap and XP** (PC, tester kit on; then the first three points again on the iPhone 7, upright). One picture of each:
+    - A shop page with prices, and the player's Scrap at the top right: a gold nut in front of each number, not squashed, not blurred, same height as the letters.
+    - MENU, Daily, the tab with the match rewards: a handful of scrap metal at 300 and 500, a heap at 800 and 1,500.
+    - The results of a match: a blue double arrow in front of the XP, a nut in front of the Scrap.
+    - The card for a match reward, once with Scrap and once with a crate (it shows the crate's 3D model, in the middle of its plate).
+    - Extras: Boosts (nut and double arrow beside "2x") and Overtime ("x2"), the starter kit, and the season pass (its Scrap levels). Open no purchase window.
+58. **Lines and cards that were in the way** (tester kit on with its 10,000,000 Scrap):
+    - iPhone 14 held sideways (the one of section K), a mech with a cloak in the yard: the line below FIGHT is whole ("CLOAK READY"), also with a mech over the Power limit, and
+      doesn't touch the weapon pictures.
+    - Smallest iPhone (iPhone 7 or SE) held sideways, on foot in the hangar, with a part to save for: give yourself a level (on the server, by raising the attribute `XP` of the
+      player far enough). The card stands right below the level, off Jump and FIGHT, and the part to save for comes back once the card goes.
+    - A new player (`TesterKit` = `false`), PC: SKIP never stands on "WALK TO THE MARKER", not even in the first frames. In their first fight, once their only gun is shot off or
+      taken off by script on the server: it is back at once and no line "NO GUNS LEFT" flashes.
+59. **A Kingpin Crate opens as before** (tester kit on, PC): the film is in the code but switched off. Open one Kingpin Crate you have, twice: the short scene plays in the dock, SKIP
+    ends it, the parts show, afterwards BUILD and CLIMB IN answer again. No line that starts with "The crate's film".
 
 ## Report
 
