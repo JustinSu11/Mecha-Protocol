@@ -817,7 +817,7 @@ Medium keeps what a cube had before. The others stand to it as they do in Robocr
 
 - **Saved mechs keep working.** A big cube goes where each plate was. Where it doesn't fit, four cubes fill the plate's place, and if those don't fit either, the plate only goes. Copied and shared builds change the same way. Nobody is paid back for plates or blocks they owned, because the game isn't open to players yet (Justin, 2026-12-22).
 - **Mechs last about as long.** In 400 simulated fights for each of the starter mech and the ten bot mechs, with 40-damage hits from all around, it takes 0.2% less damage on average to destroy one when shots land anywhere on it, and 2.7% less when they aim at the CPU. The most any of them loses is 9%, the starter mech under aimed fire. So the health of cubes and frames stays as it was.
-- **The four kinds in a fight.** The same test after body blocks lost their rarity, with 200 fights each: a mech of Junk parts with medium blocks lasts exactly as long as before. One of Military parts takes 9% less damage, because its frames no longer grow with the rarity, and one of Forbidden parts 1% more. With heavy blocks the Junk mechs last 17% longer, with light ones 19% shorter, and with compact ones 62% longer, which is what the triple Power and part count pay for.
+- **The four kinds in a fight.** The same test after body blocks lost their rarity, with 200 fights each: a mech of Junk parts with medium blocks lasts exactly as long as before. One of Military parts takes 9% less damage, because its frames no longer grow with the rarity, and one of Calamity parts 1% more. With heavy blocks the Junk mechs last 17% longer, with light ones 19% shorter, and with compact ones 62% longer, which is what the triple Power and part count pay for.
 
 **The grid** (how it works is Claude's choice):
 
@@ -1257,7 +1257,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
 Justin asked on 2026-12-21 for animation on the parts that sat still, and for hit and death reactions. Robocraft is the reference for the feel. These are looks only: aim, damage and movement don't change, and the camera never shakes for them. The numbers are Claude's choice, to tune in playtests.
 
 - **Shotguns, railguns and splash launchers stand upright on every side of a mech,** as in Robocraft (Claude's choice). Every gun is mounted by its left side, so before this they hung upside down on the left of a mech and lay on their side on the roof. Only the model turns around its barrel: the block that gets hit, the aim and the snap stay as they are. Most of these models are slimmer than their block. So on a roof, or hanging under a block, the model also moves toward the block it is on until it touches it, by up to 2.7 studs so far (Claude's choice). The game measures that on each model. Shots start at the barrel that players see, and the server counts them from the middle of the block as before.
-- **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Cataclysm and Extinction, and the repair beams of Colossus and Forbidden. The others look the same upside down. On the roof all of them stay on their foot. A gun on the left or right side that points straight up or down also gets the half turn on the left, so with the mirror on the two are mirror images however they are turned (Claude's choice).
+- **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Meltdown and Extinction, and the repair beams of Colossus and Calamity. The others look the same upside down. On the roof all of them stay on their foot. A gun on the left or right side that points straight up or down also gets the half turn on the left, so with the mirror on the two are mirror images however they are turned (Claude's choice).
 - **Wings have a mirrored model for the left of a mech too,** in all 12 grades, so both stand upright with their leading edges ahead and their thick ends at the body, and their effects mirror each other (Claude's choice). Without that model, the left wing shows the right one, upright with its leading edge ahead, so its thick end points out.
 - **A gun turns with the aim and never flips over** (Claude's choice). On the roof, a cannon and the others that stay on their foot turn around that foot, all the way to behind the mech. A gun that points straight up or down until it aims turns around the mech's own up. Only the model turns this way. Without this, a gun on the roof lay down in one frame when the aim passed the side of the mech, and stood on its head behind it.
 - **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (270 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
@@ -1522,7 +1522,7 @@ The rest:
 
 ## Parts and progression
 
-Every type of part can be earned by playing, up to Cataclysm-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate and a very long road through fusing. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
+Every type of part can be earned by playing, up to Meltdown-Grade (9). The top three grades come from Robux crates, with a tiny chance in the best free crate and a very long road through fusing. Paid-only parts are slightly better versions of normal ones. A new player starts with a kit that already passes the three checks.
 
 **Testers in Studio have everything.** Justin asked on 2026-12-21 that testers can try every part and screen. Every player in a Studio playtest gets a save with 40 of every part, 50 of every crate, every palette and finish, account level 120, the level of the last title and border, every achievement and 10 million Scrap, and goes straight to the hangar. Their real save is neither read nor written, so nothing reaches a live server. To play with a normal save, such as for the first fight or a test of real saving, set the Workspace attribute `TesterKit` to false. That goes for Justin's and Danny's accounts too: the live grant below never runs in Studio. The amounts are Claude's choice.
 
@@ -1593,7 +1593,7 @@ Justin decided on 2026-12-24 how account levels reward: "how overwatch does it w
 - **An [XP boost](#server-boosts) costs Robux,** so for players who may not buy paid random items, the XP it adds counts for the season but not for their account level (Claude's choice, to be safe).
 - **XP for each level** (starting values, Claude's choice): level 2 takes 200 XP, about one decent fight, and each level after it takes 50 more, up to 2,150 XP at level 41. Every later level takes 2,150 too, about 11 decent fights, so the next one is never out of reach. At about 2,900 XP a day, which is 90 minutes of play, that is level 10 on the second day, level 41 after 16 days and level 120 after 75.
 - **The first match always reaches level 2.** Justin chose this on 2026-12-23 as part of [the plan for a new player's first hour](#the-first-hour). A first match that would pay less than the 200 XP it takes is topped up to 200, also without damage dealt. It still pays no Scrap then. Level 2 gives a machine gun next to its Rustbox, because Justin chose that gun on 2026-12-23, so the first match changes how a new player fights. Keeping both is Claude's choice.
-- **Every 10th level gives a border for the profile.** A new one each 10 levels, named and colored after the 12 [part grades](#part-grades): level 10 is Junk and level 120 is Forbidden. From level 130, each further 10 levels add one star, as Overwatch does. `Borders.at` in `src/shared/Borders.luau` says which one a level has. The grades and stars are Claude's choice. Each border has its own outline ([pictures](screens/ten/borders.jpg)). Awards has a second tab, Borders, with all twelve, their titles, your own marked and the ones you lack dimmed. The level in its border also stands beside a pilot's name over their head in the hangar and yard, and on their stats page. Over mechs in a fight the tags stay as they were.
+- **Every 10th level gives a border for the profile.** A new one each 10 levels, named and colored after the 12 [part grades](#part-grades): level 10 is Junk and level 120 is Calamity. From level 130, each further 10 levels add one star, as Overwatch does. `Borders.at` in `src/shared/Borders.luau` says which one a level has. The grades and stars are Claude's choice. Each border has its own outline ([pictures](screens/ten/borders.jpg)). Awards has a second tab, Borders, with all twelve, their titles, your own marked and the ones you lack dimmed. The level in its border also stands beside a pilot's name over their head in the hangar and yard, and on their stats page. Over mechs in a fight the tags stay as they were.
 - **Every 10th level up to 120 gives a [title](#titles).** The names are Claude's choice.
 - **Levels already paid are never paid again.** A player who was at level 41, the last one until now, with more XP gets each further level once. Players who already passed a title's level get the title when they join. Both are Claude's choice.
 - **A new level says what it gave.** Back in the hangar, a [small card](screens/ten/level-card.jpg) at the right names the level and its crate, and at a 10th level the new border and title. Several levels at once are one card. Its button opens the crates page of the shop, never a crate by itself. It goes after 12 seconds, at its X, or when the player queues, opens a window or gets into a match. It never shows during a fight or the results (Claude's choice). The results say it under the level's bar too.
@@ -1700,100 +1700,100 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
 | Legs | Walker | Nothing special | Nothing | Even proportions | Patchwork Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
-| Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Forbidden) |
+| Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Calamity) |
 | Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
-| Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Cataclysm) |
+| Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Meltdown) |
 | Reverse-joint legs | Hopper | Nothing special | Nothing | Bare spring or piston behind the shin | Pogo Stick (Junk), Trench Hopper (Siege), Angel's Leap (God) |
-| Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Forbidden) |
+| Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Calamity) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
-| Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Cataclysm) |
-| Quadruped legs | Stander | Nothing special | Nothing | Each of the twelve has [its own design](models/quadlegs.md) | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Forbidden) |
+| Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Meltdown) |
+| Quadruped legs | Stander | Nothing special | Nothing | Each of the twelve has [its own design](models/quadlegs.md) | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Calamity) |
 | Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
 | Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
-| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Cataclysm) |
+| Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Gun Emplacement (Military), Tectonic Leg (Meltdown) |
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | The same | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
-| Spider legs | Carrier | Carries 30% more | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
-| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Hull Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Spider legs | Carrier | Carries 30% more | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Calamity) |
+| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Hull Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Meltdown) |
 | Arched spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Coat Hanger (Junk), War Spider (Warlord), First Ray (God) |
 | Arched spider legs | Skitterer | 20% faster | 25% less health | The same | Fire Escape (Street), Field Tripod (Military), Grave Strider (Extinction) |
-| Arched spider legs | Carrier | Carries 30% more | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Forbidden) |
-| Arched spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Crowbar (Salvage), Siege Ladder (Siege), Richter Stilt (Cataclysm) |
+| Arched spider legs | Carrier | Carries 30% more | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Calamity) |
+| Arched spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Crowbar (Salvage), Siege Ladder (Siege), Richter Stilt (Meltdown) |
 | Roller-skating legs | Skater | Nothing special | Nothing | Two plain wheels in a frame | Shopping Cart (Junk), Blitz Skate (Warlord), Winged Sandal (God) |
-| Roller-skating legs | Racer | Skates 20% faster | 15% less health | One slim row of tall wheels, vents on the calf | Pursuit Skate (Riot), Rapid Response (Military), Forbidden Speed (Forbidden) |
+| Roller-skating legs | Racer | Skates 20% faster | 15% less health | One slim row of tall wheels, vents on the calf | Pursuit Skate (Riot), Rapid Response (Military), Forbidden Speed (Calamity) |
 | Roller-skating legs | Hauler | Carries 30% more | 15% slower | Wide deck on four fat wheels | Longboard (Street), Boulder Runner (Colossus), Fossil Fuel (Extinction) |
-| Roller-skating legs | Carver | Drifts about half as much while skating | Carries 15% less | Edged wheels and a brake blade at the heel | Inline Skate (Salvage), Breach Runner (Siege), Fault Skater (Cataclysm) |
+| Roller-skating legs | Carver | Drifts about half as much while skating | Carries 15% less | Edged wheels and a brake blade at the heel | Inline Skate (Salvage), Breach Runner (Siege), Fault Skater (Meltdown) |
 | Wheels | Roller | Nothing special | Nothing | Plain tire and rim | Bald Tire (Junk), Convoy Wheel (Military), Sun Disc (God) |
 | Wheels | Racer | 20% faster | Carries 25% less, 10% less health | Smooth, narrow, open rim | Racing Slick (Street), War Chariot (Warlord), Comet Wheel (Extinction) |
-| Wheels | Hauler | Carries 40% more | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Cataclysm) |
-| Wheels | Off-roader | Keeps 80% of its speed on a steep slope instead of 40% | 10% slower | Deep tread, visible suspension | Patched Tire (Salvage), Millstone (Colossus), Wheel of Endings (Forbidden) |
+| Wheels | Hauler | Carries 40% more | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Meltdown) |
+| Wheels | Off-roader | Keeps 80% of its speed on a steep slope instead of 40% | 10% slower | Deep tread, visible suspension | Patched Tire (Salvage), Millstone (Colossus), Wheel of Endings (Calamity) |
 | Tracks | Anchor | **Anchor:** pushed around 30% less | Nothing | Wide plates with spikes | Dozer Tread (Junk), Tank Tread (Military), Pilgrimage (God) |
 | Tracks | Runner | 30% faster | Carries 25% less, 15% less health | Open sides, big drive wheel | Tractor Tread (Salvage), Warpath (Warlord), Extinction March (Extinction) |
-| Tracks | Fortress | 30% more health | 20% slower | Armored skirts over the wheels | Paver Tread (Street), Fortress Tread (Siege), Scorched Path (Forbidden) |
-| Tracks | Crusher | **Crush:** the mech's collisions deal 10% more damage | 15% less health | Toothed roller in front | Crowd Roller (Riot), Glacier Tread (Colossus), Earthgrinder (Cataclysm) |
+| Tracks | Fortress | 30% more health | 20% slower | Armored skirts over the wheels | Paver Tread (Street), Fortress Tread (Siege), Scorched Path (Calamity) |
+| Tracks | Crusher | **Crush:** the mech's collisions deal 10% more damage | 15% less health | Toothed roller in front | Crowd Roller (Riot), Glacier Tread (Colossus), Earthgrinder (Meltdown) |
 | Rotors | Rotor | Nothing special | Nothing | One ring of blades on a mast | Weed Whacker (Junk), Battle Standard (Warlord), Amber Gyre (Extinction) |
-| Rotors | Racer | 20% faster | 30% less health | Swept, narrow blades | Box Fan (Salvage), Atlas Rotor (Colossus), Cyclone Blades (Cataclysm) |
-| Rotors | Lifter | Carries 40% more | 20% slower | Two stacked rings of blades | Crowd Chopper (Riot), Sky Crane (Siege), Widowmaker (Forbidden) |
+| Rotors | Racer | 20% faster | 30% less health | Swept, narrow blades | Box Fan (Salvage), Atlas Rotor (Colossus), Cyclone Blades (Meltdown) |
+| Rotors | Lifter | Carries 40% more | 20% slower | Two stacked rings of blades | Crowd Chopper (Riot), Sky Crane (Siege), Widowmaker (Calamity) |
 | Rotors | Armored | 30% more health | 20% slower | A guard ring around the blades | Whirlybird (Street), Airlift (Military), Halo of Dawn (God) |
 | Wings | Wing | Nothing special | Nothing | A plain straight wing | Car Door (Junk), Stone Condor (Colossus), Cinder Wing (Extinction) |
 | Wings | Swift | 20% faster | 30% less health | A thin wing swept back | Riot Kite (Riot), Strike Wing (Military), Glory Wing (God) |
-| Wings | Lifter | Carries 40% more | 20% slower | A double deck | Cardboard Glider (Street), Siege Glider (Siege), Last Siren (Cataclysm) |
-| Wings | Sturdy | 50% more health | 20% slower | A thick, armored leading edge | Ironing Board (Salvage), Night Talon (Warlord), Impossible Angle (Forbidden) |
+| Wings | Lifter | Carries 40% more | 20% slower | A double deck | Cardboard Glider (Street), Siege Glider (Siege), Last Siren (Meltdown) |
+| Wings | Sturdy | 50% more health | 20% slower | A thick, armored leading edge | Ironing Board (Salvage), Night Talon (Warlord), Impossible Angle (Calamity) |
 
 **Weapons**
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
-| Cannons | Cannon | Nothing special | Nothing | Barrel, body, mount | Scrapshot (Junk), Groundbreaker (Colossus), Cataclysm Cannon (Cataclysm) |
+| Cannons | Cannon | Nothing special | Nothing | Barrel, body, mount | Scrapshot (Junk), Groundbreaker (Colossus), Meltdown Cannon (Meltdown) |
 | Cannons | Longshot | 40% more range. **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage | 10% less damage | Very long barrel, sight on top | Riot Act (Riot), Longbow (Military), Dinosaur Killer (Extinction) |
 | Cannons | Quickloader | Reloads 40% faster | 35% less damage | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
-| Cannons | Charger | 20% more damage | Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Forbidden) |
-| Machine guns | Gunner | Nothing special | Nothing | One barrel, belt feed | Rivet Gun (Junk), Thunderhead (Colossus), Firestorm (Cataclysm) |
+| Cannons | Charger | 20% more damage | Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Calamity) |
+| Machine guns | Gunner | Nothing special | Nothing | One barrel, belt feed | Rivet Gun (Junk), Thunderhead (Colossus), Firestorm (Meltdown) |
 | Machine guns | Long barrel | 40% more range | 15% less damage | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
-| Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several barrels that turn faster as it spins up | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Forbidden) |
+| Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several barrels that turn faster as it spins up | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Calamity) |
 | Machine guns | Slugger | Each shot deals 3 times the damage | Fires at a third of the rate, 20% less range | Thick short barrel, big shells | Nail Gun (Salvage), War Drum (Warlord), Thousand Prayers (God) |
-| Railguns | Railgun | Nothing special | Nothing | Two long rails with a gap between them | Rebar Rifle (Junk), Decree (Warlord), Null Lance (Forbidden) |
+| Railguns | Railgun | Nothing special | Nothing | Two long rails with a gap between them | Rebar Rifle (Junk), Decree (Warlord), Null Lance (Calamity) |
 | Railguns | Heavy rail | 30% more damage | Reloads 40% slower | Thick rails, big capacitor block at the back | Girder Gun (Salvage), Spine of the Mountain (Colossus), Last Light (Extinction) |
 | Railguns | Repeater | Reloads 40% faster | 35% less damage | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
-| Railguns | Long rail | 30% more range | 15% less damage | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Cataclysm) |
+| Railguns | Long rail | 30% more range | 15% less damage | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Meltdown) |
 | Scatterguns | Scattergun | Nothing special | Nothing | Wide short barrel | Bucket of Bolts (Junk), Grapeshot (Siege), Bone Rain (Extinction) |
-| Scatterguns | Choke | Half the spread, 30% more range | 15% less damage | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Forbidden) |
-| Scatterguns | Auto | Reloads 40% faster | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Cataclysm) |
+| Scatterguns | Choke | Half the spread, 30% more range | 15% less damage | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Calamity) |
+| Scatterguns | Auto | Reloads 40% faster | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Meltdown) |
 | Scatterguns | Blunderbuss | 30% more damage | 30% less range | Flared bell muzzle | Hail Mary (Salvage), Rockslide (Colossus), Thunderclap (God) |
-| Splash launchers | Launcher | Nothing special | Nothing | Fat tube, round shells in a rack | Paint Can (Junk), Warlord's Welcome (Warlord), Singularity Seed (Forbidden) |
-| Splash launchers | Wide burst | The burst reaches 66 studs instead of 44 | 20% less damage | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Cataclysm) |
+| Splash launchers | Launcher | Nothing special | Nothing | Fat tube, round shells in a rack | Paint Can (Junk), Warlord's Welcome (Warlord), Singularity Seed (Calamity) |
+| Splash launchers | Wide burst | The burst reaches 66 studs instead of 44 | 20% less damage | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Meltdown) |
 | Splash launchers | Rapid | Reloads 40% faster | 35% less damage | Revolving cylinder | Popcorn Maker (Salvage), Eruptor (Colossus), Chorus of Suns (God) |
 | Splash launchers | Long tube | 40% more range | 10% less damage | Long tube with a sight | Tear Gasser (Riot), Grenadier (Military), Ashfall (Extinction) |
 | Mortars | Mortar | Nothing special | Nothing | Short tube that points up, base plate | Stovepipe (Junk), Skyfall (Colossus), Sky Burial (Extinction) |
 | Mortars | Siege mortar | 30% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
-| Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Cataclysm) |
-| Mortars | Carpet | The burst reaches 120 studs instead of 80 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Forbidden) |
+| Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Meltdown) |
+| Mortars | Carpet | The burst reaches 120 studs instead of 80 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Calamity) |
 | Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Lightkeeper (God) |
-| Flak | Airburst | The burst reaches 128 studs instead of 85 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Forbidden) |
-| Flak | Pom-pom | Reloads 35% faster | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Cataclysm) |
+| Flak | Airburst | The burst reaches 128 studs instead of 85 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Calamity) |
+| Flak | Pom-pom | Reloads 35% faster | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Meltdown) |
 | Flak | High angle | 30% more range | 10% less damage | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
-| Missiles | Missile | Nothing special | Nothing | Box of launch tubes | Roman Candle (Junk), Ballista (Siege), Inevitable (Forbidden) |
+| Missiles | Missile | Nothing special | Nothing | Box of launch tubes | Roman Candle (Junk), Ballista (Siege), Inevitable (Calamity) |
 | Missiles | Wide lock | Turns onto a mech up to 20 degrees off the aim instead of 12 | 15% less damage | Wide sensor dish on top | Kettle (Riot), Bloodhound (Military), No Escape (Extinction) |
 | Missiles | Fast lock | Locks in 1.3 seconds instead of 2.5 | 15% less damage | Small tubes, a row of sensor eyes | Jumper Cable (Salvage), Stormchaser (Colossus), Seraph's Arrow (God) |
-| Missiles | Warhead | 30% more damage | Reloads 25% slower | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Cataclysm) |
-| Seekers | Seeker | Nothing special | Nothing | Small gun with one sensor eye beside the barrel | Mosquito (Junk), Bounty Hunter (Warlord), Fate (Forbidden) |
-| Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Cataclysm) |
+| Missiles | Warhead | 30% more damage | Reloads 25% slower | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Meltdown) |
+| Seekers | Seeker | Nothing special | Nothing | Small gun with one sensor eye beside the barrel | Mosquito (Junk), Bounty Hunter (Warlord), Fate (Calamity) |
+| Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Meltdown) |
 | Seekers | Swarm | Fires twice as often | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
 | Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), Fathom (God) |
-| Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Forbidden) |
+| Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Calamity) |
 | Drones | Gunship | 35% more damage | 30% less health | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
-| Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Cataclysm) |
+| Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Meltdown) |
 | Drones | Buzzer | Fires twice as often, for 20% more damage over time | Each hit is 40% weaker, 20% less health | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
 | Repair beams | Repair beam | Nothing special | Nothing | Emitter with a coil and a nozzle, no barrel | Duct Tape (Junk), Heart of the Mountain (Colossus), Last Rites (Extinction) |
-| Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Cataclysm) |
-| Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Forbidden) |
+| Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Meltdown) |
+| Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Calamity) |
 | Repair beams | Pulse | Repairs 10% more | In one pulse a second, so it misses a squadmate who moves out of the aim | Round tank that fills and empties | First Responder (Riot), Field Medic (Military), Aqua Vitae (God) |
-| Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Forbidden) |
+| Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Calamity) |
 | Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
 | Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
-| Blades | Shredder | **Shred:** a part it hits takes 10% more damage from everything for 3 seconds | 15% less damage | Teeth or a saw chain | Table Saw (Salvage), Gate Cutter (Siege), Faultcutter (Cataclysm) |
-| Fists | Fist | Nothing special | Nothing | An arm with a broad fist | Engine Block (Junk), Titan Fist (Colossus), Final Blow (Forbidden) |
-| Fists | Hammer | 70% more damage | Punches every 1.8 seconds instead of every second | Huge striking face | Cinder Block (Salvage), Demolition Ball (Siege), Earthshaker (Cataclysm) |
+| Blades | Shredder | **Shred:** a part it hits takes 10% more damage from everything for 3 seconds | 15% less damage | Teeth or a saw chain | Table Saw (Salvage), Gate Cutter (Siege), Faultcutter (Meltdown) |
+| Fists | Fist | Nothing special | Nothing | An arm with a broad fist | Engine Block (Junk), Titan Fist (Colossus), Final Blow (Calamity) |
+| Fists | Hammer | 70% more damage | Punches every 1.8 seconds instead of every second | Huge striking face | Cinder Block (Salvage), Demolition Ball (Siege), Earthshaker (Meltdown) |
 | Fists | Jab | Punches every 0.6 seconds | 35% less damage | Slim, with a fast piston | Knuckle Duster (Street), Warlord's Fist (Warlord), Smite (God) |
 | Fists | Long reach | Reaches 100 studs instead of 70 | 25% less damage | The hand slides out on a rod | Hard Hat (Riot), Battering Fist (Military), Impact Event (Extinction) |
 
@@ -1825,36 +1825,36 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Frames | Frame | Nothing special | Nothing | Plain machine block, two cells each way | Big Cube (Junk) |
 | Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
 | Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
-| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Cataclysm) |
-| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Forbidden) |
+| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Meltdown) |
+| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Calamity) |
 
 **Utility**
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
 | Blinks | Blink | Nothing special | Nothing | Ring of coils around an empty middle | Fuse Box (Junk), Ambush (Warlord), Vanishing Point (Extinction) |
-| Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Cataclysm) |
-| Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Forbidden) |
+| Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Meltdown) |
+| Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Calamity) |
 | Blinks | Cloaked | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds | 50% heavier | Coils inside a thick cage | Breach Step (Riot), Sally Port (Siege), Pillar of Light (God) |
 | EMPs | EMP | Nothing special | Nothing | Dome with a spike on top | Car Battery (Junk), Thunderstone (Colossus), Hush (God) |
 | EMPs | Wide pulse | Reaches 40% further | Jams for 25% less time | Wide flat dish | Blackout (Street), Jammer (Military), Dead Air (Extinction) |
-| EMPs | Long jam | Jams for 40% longer | Takes 30% longer to work again | Tall coil tower | Fridge Magnet (Salvage), Silencer (Warlord), Heat Death (Forbidden) |
-| EMPs | Fast cycle | Works again 20% sooner | Reaches 20% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Cataclysm) |
-| Cloaks | Cloak | Nothing special | Nothing | A folded shroud over a round projector | Shower Curtain (Junk), Fog of War (Siege), Never Was (Forbidden) |
+| EMPs | Long jam | Jams for 40% longer | Takes 30% longer to work again | Tall coil tower | Fridge Magnet (Salvage), Silencer (Warlord), Heat Death (Calamity) |
+| EMPs | Fast cycle | Works again 20% sooner | Reaches 20% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Meltdown) |
+| Cloaks | Cloak | Nothing special | Nothing | A folded shroud over a round projector | Shower Curtain (Junk), Fog of War (Siege), Never Was (Calamity) |
 | Cloaks | Long cloak | Hides the mech for 30% longer | Takes 50% longer to work again | Tall rolls of fabric | Dust Sheet (Salvage), Whiteout (Colossus), Hollow Shroud (Extinction) |
-| Cloaks | Quick cloak | Works again 40% sooner | Hides the mech for 20% less time | Small projector, cooling fins | Tinted Glass (Street), Cloak and Dagger (Warlord), Fata Morgana (Cataclysm) |
+| Cloaks | Quick cloak | Works again 40% sooner | Hides the mech for 20% less time | Small projector, cooling fins | Tinted Glass (Street), Cloak and Dagger (Warlord), Fata Morgana (Meltdown) |
 | Cloaks | Deep cloak | Shimmers only within half the distance | 50% heavier | Projector inside closed shutters | Smoke Screen (Riot), Camo Net (Military), Total Eclipse (God) |
-| Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Forbidden) |
-| Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Cataclysm) |
+| Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Calamity) |
+| Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Meltdown) |
 | Thrusters | Rocket fist | **Follow-through:** all punches deal 10% more damage | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
 | Thrusters | Ramjet | **Ramjet:** collisions deal 10% more damage while boosting | 15% less thrust | Intake in front, long body | Sprint Burner (Riot), Siege Rocket (Siege), Falling Star (Extinction) |
 | Hover stabilizers | Stabilizer | Leaves 25% of a spin | Nothing | One spinning drum | Washing Drum (Junk), Counterweight (Siege), Divine Balance (God) |
 | Hover stabilizers | Strong | Leaves 10% of a spin | 60% heavier | Two heavy rings | Disc Brake (Street), Gyroscope (Military), Still Point (Extinction) |
-| Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Forbidden) |
-| Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | Leaves half of a spin | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Cataclysm) |
+| Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Calamity) |
+| Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | Leaves half of a spin | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Meltdown) |
 | Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
-| Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Cataclysm) |
-| Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Forbidden) |
+| Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Meltdown) |
+| Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Calamity) |
 | Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
 
 ### Part grades
@@ -1869,10 +1869,12 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | 6 | Siege-Grade | Heavy steel, oversized shapes | None |
 | 7 | Warlord-Grade | Bold shapes and moving pieces | One living detail |
 | 8 | Colossus-Grade | Huge shapes, exposed cores | A whole piece taken over by the theme |
-| 9 | Cataclysm-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
+| 9 | Meltdown-Grade | Exposed cores, barely contained | Loose pieces that move around the part |
 | 10 | Extinction-Grade | Shapes that don't look human-made | Its own armor floats on a core, its own sounds and hit effects |
 | 11 | God-Grade | Shapes that don't look human-made, floating pieces | Light and floating pieces change its outline, its own sounds and hit effects |
-| 12 | Forbidden-Grade | Looks like it could end the world | A small world of its own, its own sounds and hit effects |
+| 12 | Calamity-Grade | Looks like it could end the world | A small world of its own, its own sounds and hit effects |
+
+**Grade 12 is called Calamity and grade 9 Meltdown since 2026-12-25.** Before, they were Forbidden and Cataclysm. Justin wanted a new name for the highest grade and picked Calamity. Cataclysm means nearly the same, so grade 9 got a new name with it (Claude's suggestion). Only what players read changed, in `Grades.shown`. Part IDs such as `ForbiddenCannon`, the models and older pages keep the old words, because saves use the IDs.
 
 The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-parts-from-scratch). Parts from before keep their aura until they are replaced.
 
@@ -1886,7 +1888,7 @@ The effects of grades 7 to 12 are the goal for [new parts from scratch](#new-par
 - **One grade per part.** A part never comes in a second grade. A Junk cannon and a God cannon are different cannons with their own names, models and stats. No part is a recolor of another.
 - **Higher grades look cooler.** Low grades look like everyday mech parts. Lights, effects and auras get more impressive with each step up.
 - **A part's job is clear at a glance, at every grade.** A cannon always has a barrel, a body and a mount. A Junk cannon is a real cannon pieced together from scrap, not a pipe.
-- **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Forbidden one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
+- **Higher grades are stronger and worth a little more Power.** Power rises by about 5% of the Junk value per grade, and strength rises to match. If a Junk cannon is 100, a Military one is about 120 and a Calamity one about 160. Strength means health, damage, push and how much a movement part carries. A higher grade doesn't change size, weight or speed. Weight and speed depend on the part's [style](#the-part-roster).
 - **Every kind of part has all 12 grades at launch.** A kind is a job, such as cannon, blade or leg. Each kind starts with 12 parts, one for each grade, in four [styles](#the-part-roster). More designs of each follow.
 - **The game grows sideways.** Depth is the 12 grades. Width is how many designs each grade has, see below. Updates add more of those, not more grades.
 
@@ -1906,11 +1908,11 @@ The words are Claude's reading of Justin's verdicts. Use them in feedback, criti
 | Grandeur | Plain | Worth its rarity | Overloaded |
 | Any spot | Hat piece | Fits anywhere | Shapeless |
 
-**The quality bar for each rarity.** Justin named two on 2026-12-22. The Event Horizon railgun is "the perfect representation of quality" for 12 Forbidden, and the Thunderhead flak gun is "a perfect representation of the quality" for 8 Colossus. The other rarities have no confirmed bar yet.
+**The quality bar for each rarity.** Justin named two on 2026-12-22. The Event Horizon railgun is "the perfect representation of quality" for 12 Calamity, and the Thunderhead flak gun is "a perfect representation of the quality" for 8 Colossus. The other rarities have no confirmed bar yet.
 
-#### Forbidden quality
+#### Calamity quality
 
-Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Forbidden part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
+Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So these are the quality of forbidden parts, we'd want to keep this quality for future forbidden parts so document this for the project". This applies to everyone who makes a Calamity part. Compare each new one side by side with [the benchmark parts](references/forbidden-quality/README.md) before you show it.
 
 **What Justin asked for:**
 
@@ -1919,7 +1921,7 @@ Justin on 2026-12-22, about the lightning dragon EMP and six showpieces: "So the
 3. **Little movement:** a living core, slow breathing, slight floating, small lightning. Never "cutscene quality". A big moment only plays where it means something, such as the mirror that breaks when its shield goes down.
 4. **No "hat pieces".** A part looks right at every spot on a mech where it can be placed.
 5. **The core is never dull,** and the effects show what the part does. The dying star thruster draws its energy off a star.
-6. **It is worth its price.** In our simulation a Forbidden part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
+6. **It is worth its price.** In our simulation a Calamity part costs 13,500 to 17,900 Robux in crates, so it has to look grand. The first Event Horizon railgun was not grand enough. The second one is a benchmark now.
 7. **The game version looks as good as the approved preview.**
 
 **Our own checks, not Justin's words:**
@@ -1938,8 +1940,8 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 
 - **Little movement.** One calm loop, such as breathing, slow turning or slight floating. No build-up and burst.
 - **No "hat pieces".** A part has no obvious top. It looks right on the front, the side, the back, the top and underneath, wherever it can be placed. Show each new part in at least two spots.
-- **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Forbidden follows [its own quality bar](#forbidden-quality).
-- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Forbidden (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. The Final Judgment cannon with its three bells gets a new design: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". The state of every part is in [the list](references/new-parts/README.md).
+- **Rarity shows in how far the effect goes.** The first samples were right for grade 7, and each grade above needs more. Extinction is a slight step up from what was shown for it, and Calamity follows [its own quality bar](#calamity-quality).
+- **Verdicts on single parts.** The repair beam with the phoenix egg moves from grade 9 to Calamity (12), and the owl drone from grade 7 to Extinction (10). Both keep their idea and get what the higher grade needs. The Final Judgment cannon with its three bells gets a new design: "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". The state of every part is in [the list](references/new-parts/README.md).
 
 **A part reads as its type first, and its theme second** (Claude's reading). Justin turned down shotguns that "look more like cannons". A cannon has to look like a heavy cannon in black outline, before any effect is added. What it is made of also has to make sense as a gun: one object repeated and stuck together doesn't.
 
@@ -1949,10 +1951,10 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 | --- | --- |
 | 7 Warlord | One detail is alive, such as blood that runs through a hose |
 | 8 Colossus | The theme has taken over a whole piece, such as a frozen calf or a storm in a glass ball |
-| 9 Cataclysm | Loose pieces move around the part |
+| 9 Meltdown | Loose pieces move around the part |
 | 10 Extinction | The part's own armor floats on its core |
 | 11 God | Floating pieces and light change its outline |
-| 12 Forbidden | A small world of its own |
+| 12 Calamity | A small world of its own |
 
 **Rules for building them** (Claude's choice):
 
@@ -1979,15 +1981,15 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
 
 #### Showpieces
 
-A few Forbidden parts are a scene of their own instead of a machine with an aura. Justin asked for more like the first one on 2026-12-22, each with a different theme, such as ice spikes.
+A few Calamity parts are a scene of their own instead of a machine with an aura. Justin asked for more like the first one on 2026-12-22, each with a different theme, such as ice spikes.
 
-- **The first is [Dragonstorm](models/lightning-dragon.md),** the second Forbidden EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
-- **The second is [Absolute Zero](models/ice-wolf.md),** the second Forbidden blink: a wolf of ice that breaks out of the ring, with spikes around it and a blizzard behind it. Justin approved its [film](references/ice-wolf/README.md).
-- **The third is [Dead Stop](models/ram-clock.md),** the second Forbidden ram plate: gears that tick around a dial, behind a toothed jaw. Justin approved its preview.
-- **The fourth is [The Other Side](models/other-mirror.md),** the second Forbidden shield: a cracked mirror with a moon in it, which breaks apart when the shield goes down. Justin approved its preview.
-- **The fifth is [Slow Burn](models/volcano-wheel.md),** the second Forbidden wheel: a tire of broken volcanic rock over molten lava, with a whirlpool of lava behind its spokes. Justin approved its preview. The arm that holds it doesn't roll.
-- **The sixth is [Dead Star](models/star-thruster.md),** the second Forbidden thruster: a dying star in a cage of plates, whose fire is drawn off into the nozzle. Justin approved its preview. It burns calmly all the time, and the flame of every thruster comes on top while its pilot boosts.
-- **The seventh is [the black hole railgun](models/black-hole-gun.md),** the Forbidden railgun of Event Horizon: a black hole in a broken ring of armor, with windows full of stars. Justin approved its preview. It replaces the older model of that part.
+- **The first is [Dragonstorm](models/lightning-dragon.md),** the second Calamity EMP: a lightning dragon coiled through floating boulders, with static between them. Justin approved its [film](references/lightning-dragon/README.md).
+- **The second is [Absolute Zero](models/ice-wolf.md),** the second Calamity blink: a wolf of ice that breaks out of the ring, with spikes around it and a blizzard behind it. Justin approved its [film](references/ice-wolf/README.md).
+- **The third is [Dead Stop](models/ram-clock.md),** the second Calamity ram plate: gears that tick around a dial, behind a toothed jaw. Justin approved its preview.
+- **The fourth is [The Other Side](models/other-mirror.md),** the second Calamity shield: a cracked mirror with a moon in it, which breaks apart when the shield goes down. Justin approved its preview.
+- **The fifth is [Slow Burn](models/volcano-wheel.md),** the second Calamity wheel: a tire of broken volcanic rock over molten lava, with a whirlpool of lava behind its spokes. Justin approved its preview. The arm that holds it doesn't roll.
+- **The sixth is [Dead Star](models/star-thruster.md),** the second Calamity thruster: a dying star in a cage of plates, whose fire is drawn off into the nozzle. Justin approved its preview. It burns calmly all the time, and the flame of every thruster comes on top while its pilot boosts.
+- **The seventh is [the black hole railgun](models/black-hole-gun.md),** the Calamity railgun of Event Horizon: a black hole in a broken ring of armor, with windows full of stars. Justin approved its preview. It replaces the older model of that part.
 - **A showpiece moves little, all the time.** Justin's words, 2026-12-22: the first films of the next ones were "cutscene quality", and they want "minimal movement/animation", like the dragon's breathing, the static and the slight floating of the boulders. So no story, no build-up and no burst (Claude's reading: this counts for every showpiece). The one exception is Justin's: a mirror shield that breaks apart when the shield breaks or goes down. Loose pieces, such as ice shards, stay in place and only float: Justin wants no swirling.
 - **It doesn't have to be a creature.** Justin said so on 2026-12-22.
 - **A showpiece may have bones,** so that it can move like something alive. Justin allowed it on 2026-12-22, only for showpieces that `.lune/meshBudget.luau` names. They still have at most 6 meshes.
@@ -1997,7 +1999,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 - **It plays its own effect instead of its set's** (Claude's choice). Only the 3 closest move, counted over all showpieces together, and all others rest in the same pose.
 - **All colors of its effect are in one table,** and the color a player picks for the effects of the part changes all of them.
 - **The center is the most exciting place.** Justin called the first plain black core "very dull looking". It is now a black hole with a hot disk of gas that spins into it.
-- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Forbidden blink, Dead Stop those of the first Forbidden ram plate, The Other Side those of the first Forbidden shield, Slow Burn those of the first Forbidden wheel, and Dead Star those of the first Forbidden thruster.
+- **Only the look differs,** like with every other design: Dragonstorm has the stats of Heat Death, Absolute Zero those of the first Calamity blink, Dead Stop those of the first Calamity ram plate, The Other Side those of the first Calamity shield, Slow Burn those of the first Calamity wheel, and Dead Star those of the first Calamity thruster.
 
 **Example: cannons**
 
@@ -2006,7 +2008,7 @@ A few Forbidden parts are a scene of their own instead of a machine with an aura
 | Junk | Scrapshot | Scrap plates, mismatched bolts and an old engine block |
 | Military | Longbow | A clean steel tank cannon with a recoil system |
 | Colossus | Groundbreaker | A huge double barrel with glowing heat vents |
-| Forbidden | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
+| Calamity | World-Breaker | A barrel of floating segments around a cracked, burning core. While it charges, loose scrap lifts. The shot leaves a shockwave and glowing cracks that fade and are only visual. The long charge is its weakness |
 
 **The charge of the World-Breaker and the two cheaper Charger cannons:** the trigger has to stay held on a target in reach for 1.5 seconds before each shot, and letting go starts over. Meanwhile the gun is heard locking on, and the ground effect below it shows. The view never shakes (Justin, see [What a fight shows](#what-a-fight-shows)). Its reload is 1.5 seconds shorter than other cannons' to make up for it, so it fires just as often. These are starting values.
 
@@ -2054,18 +2056,18 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - **Spend triangles where players look:** first the outline that shows a part's job, then joints and open machinery. Leave out surfaces that are always hidden inside.
 - **The test that counts:** 32 moving mechs of 400 parts in different grades and colors, once in a normal big fight and once all close together. The fight has to hold 60 frames per second on a desktop and 30 on a mid-range phone. If it doesn't, small detail goes first and the outline last.
 
-**Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Forbidden-Grade part.
+**Fusing:** 10 parts of one grade turn into one part of the next grade, all the way up. Ten God-Grade parts make one Calamity-Grade part.
 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
 - **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A third tab, MECHS, [switches between saved mechs](#small-items). A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. The PARTS tab follows its [Robocraft-look frame](screens/README.md#the-other-screens-robocraft-look) since 2026-12-21: the kinds in a column at the left, cards filled with the grade's color and how many the player owns, and the picked part at the right with its numbers. Its panel can also sell a spare one, for the same Scrap as the shop. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
-- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Forbidden part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
+- It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Calamity part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Forbidden) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Calamity) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
@@ -2087,10 +2089,10 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | 6 Siege | | 9.5% | 27% | 53% |
 | 7 Warlord | | 0.5% | 2.5% | 7% |
 | 8 Colossus | | | 0.5% | 3% |
-| 9 Cataclysm | | | | 1.4% |
+| 9 Meltdown | | | | 1.4% |
 | 10 Extinction | | | | 0.4% |
 | 11 God | | | | 0.15% |
-| 12 Forbidden | | | | 0.05% |
+| 12 Calamity | | | | 0.05% |
 
 **Grade 7 and up is very rare in free crates,** because that is where parts start to look transcendent. Seeing one in the arena should turn heads. Only about 1 in 100 free crates holds one.
 
@@ -2134,7 +2136,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 
-| Fights a day | First part of grade 7 or higher (half of players) | Got a Robux-grade part within a year | Got a Forbidden part within a year |
+| Fights a day | First part of grade 7 or higher (half of players) | Got a Robux-grade part within a year | Got a Calamity part within a year |
 | --- | --- | --- | --- |
 | 3 | Day 49 | 7% | 0.6% |
 | 5 | Day 36 | 12% | 1% |
@@ -2145,16 +2147,16 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 | Grade | Contraband Crate | Kingpin Crate |
 | --- | --- | --- |
 | 8 Colossus | 62% | |
-| 9 Cataclysm | 28% | 65.75% |
+| 9 Meltdown | 28% | 65.75% |
 | 10 Extinction | 8.5% | 30% |
 | 11 God | 1.4% | 4% |
-| 12 Forbidden | 0.1% | 0.25% |
+| 12 Calamity | 0.1% | 0.25% |
 
 - The Contraband Crate is the cheaper one. The Kingpin Crate costs more. See [Crate prices in Robux](#crate-prices-in-robux).
 - When the rolled part has a paid-only version, there is a 50% chance to get that version.
-- **Guarantee:** at least every 300th Kingpin Crate holds a Forbidden part. Crates are counted since the player's last Forbidden part, and any Forbidden part starts the count again. The crate screen shows the counter and the rule before purchase.
-- **The chance climbs near the end.** Justin approved it on 2026-12-23. Kingpin Crates 1 to 280 give a Forbidden part 0.25% of the time. From crate 281 on, the chance rises by 2 points with each crate: 2.25% for crate 281, 4.25% for crate 282, up to 38.25% for crate 299, and crate 300 is certain. What the climb adds comes off Cataclysm, so Extinction stays at 30% and God at 4%. A chase takes 205.7 crates on average, and 0.56% of chases reach crate 300. Without the climb it was 211.2 crates and 47.3%. That the climb starts from crate 280, with 2 points a crate, is Claude's choice.
-- **Players mark the Forbidden part they chase.** Justin approved it on 2026-12-23. Each player has one mark, which is saved, and can change or clear it at any time, also after winning the part. Any Forbidden part a Kingpin Crate can hold can be marked. From crate 281 on, a Forbidden part from a Kingpin Crate is always the marked one, whatever kind of part the player picked. Before that the mark changes nothing, and without a mark any Forbidden part of the picked kind can come. A marked part that is held back counts as no mark. That the mark counts from crate 281 is Claude's choice.
+- **Guarantee:** at least every 300th Kingpin Crate holds a Calamity part. Crates are counted since the player's last Calamity part, and any Calamity part starts the count again. The crate screen shows the counter and the rule before purchase.
+- **The chance climbs near the end.** Justin approved it on 2026-12-23. Kingpin Crates 1 to 280 give a Calamity part 0.25% of the time. From crate 281 on, the chance rises by 2 points with each crate: 2.25% for crate 281, 4.25% for crate 282, up to 38.25% for crate 299, and crate 300 is certain. What the climb adds comes off Meltdown, so Extinction stays at 30% and God at 4%. A chase takes 205.7 crates on average, and 0.56% of chases reach crate 300. Without the climb it was 211.2 crates and 47.3%. That the climb starts from crate 280, with 2 points a crate, is Claude's choice.
+- **Players mark the Calamity part they chase.** Justin approved it on 2026-12-23. Each player has one mark, which is saved, and can change or clear it at any time, also after winning the part. Any Calamity part a Kingpin Crate can hold can be marked. From crate 281 on, a Calamity part from a Kingpin Crate is always the marked one, whatever kind of part the player picked. Before that the mark changes nothing, and without a mark any Calamity part of the picked kind can come. A marked part that is held back counts as no mark. That the mark counts from crate 281 is Claude's choice.
 - **The odds on the screen are those of the player's next crate,** with their counter and mark, and it says how many crates are left until the chance rises and until one is certain. Crates opened at once count one by one.
 - The odds screen lists every item with its exact odds, including the three smaller parts.
 - **Parts without a model can be kept out of crates and the Black Market.** Claude's choice, 2026-12-22, off by default. With the attribute `HoldPartsWithoutModel` on Workspace, both skip parts that would show as a plain block. The chance of each grade stays, and the other parts of that grade share theirs. The odds screen shows the new exact odds.
@@ -2180,8 +2182,8 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 - **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
   - Junk to Street: dust and a few sparks.
   - Riot to Siege: a short beam, more sparks and flying scrap.
-  - Warlord to Cataclysm: a tall beam, two shockwaves and embers.
-  - Extinction to Forbidden: a beam to the roof, lightning and three shockwaves.
+  - Warlord to Meltdown: a tall beam, two shockwaves and embers.
+  - Extinction to Calamity: a beam to the roof, lightning and three shockwaves.
 - The short opening takes 5 seconds, and the crate bursts after 2.
 - **A top part from a Kingpin Crate gets a film of its own.** Justin asked for crate cutscenes like the ones of Genshin Impact, Wuthering Waves, Zenless Zone Zero and Where Winds Meet on 2026-12-23, and approved the first one, for the railgun, on 2026-12-25. It fills the screen, so for these openings it replaces "the hangar stays visible".
   - It starts on a bright day in our yard that turns smoothly into a dark sky while the crate falls, and the crate falls in a straight line. Justin decided this on 2026-12-24 and 2026-12-25.
@@ -2194,7 +2196,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Server alerts**
 
-When a player gets something good, a small alert slides into the top right corner for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Forbidden Railgun from a Doomsday Crate!"
+When a player gets something good, a small alert slides into the top right corner for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Calamity Railgun from a Doomsday Crate!"
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -2204,16 +2206,16 @@ When a player gets something good, a small alert slides into the top right corne
 
 - Paid crates need a higher grade, because every one holds at least grade 8 and alerts for all of them would become noise.
 - Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
-- The alert uses the grade's color and shows a small picture of the part. Forbidden stays 10 seconds and the others 6. Two show at once, and the rest wait.
+- The alert uses the grade's color and shows a small picture of the part. Calamity stays 10 seconds and the others 6. Two show at once, and the rest wait.
 - **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The sizes and times are Claude's choices, after the small message lines of Sol's RNG.
-- Alerts have a short sound of their own. A God-Grade or Forbidden-Grade part that someone got sounds bigger. Justin asked for sound on everything on 2026-12-23, so this replaces "visual only".
+- Alerts have a short sound of their own. A God-Grade or Calamity-Grade part that someone got sounds bigger. Justin asked for sound on everything on 2026-12-23, so this replaces "visual only".
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
 - Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
-- **It shows the odds** of the grade from that crate, such as "0.25% chance". For a Forbidden part from a Kingpin Crate it is the chance that this crate had, after the climb. Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
-- **A Forbidden part from a crate goes to every server,** through MessagingService, and says so. Lower grades stay in their own server. Claude's choice: one Forbidden pull is rare enough that every player hears of it.
+- **It shows the odds** of the grade from that crate, such as "0.25% chance". For a Calamity part from a Kingpin Crate it is the chance that this crate had, after the climb. Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
+- **A Calamity part from a crate goes to every server,** through MessagingService, and says so. Lower grades stay in their own server. Claude's choice: one Calamity pull is rare enough that every player hears of it.
 
 The grades in the table are a proposal.
 
@@ -2234,10 +2236,10 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | Contraband Crate | 39 | 99 | 299 |
 | Kingpin Crate | 59 | 149 | 449 |
 
-- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Forbidden part takes 205.7 crates on average: about 9,240 Robux in bundles of 10 and about 12,140 one crate at a time. The guarantee caps it at 13,470 in bundles of 10 and 17,700 one at a time. A God part costs about 1,100 in bundles of 10. These are for any Forbidden or God part of the chosen type. A marked part is only certain from crate 281.
+- **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Calamity part takes 205.7 crates on average: about 9,240 Robux in bundles of 10 and about 12,140 one crate at a time. The guarantee caps it at 13,470 in bundles of 10 and 17,700 one at a time. A God part costs about 1,100 in bundles of 10. These are for any Calamity or God part of the chosen type. A marked part is only certain from crate 281.
 - **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly bought only with keys costs 31,000 to 50,000 Robux. The same box also opens for coins earned in play. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact raises the odds after a long unlucky streak ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)). That such a guarantee keeps players from quitting is Claude's assumption.
 - **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
-- Contraband is the worse way to chase the top grades (a Forbidden part costs about 30,000 Robux), so players who chase them move up to Kingpin.
+- Contraband is the worse way to chase the top grades (a Calamity part costs about 30,000 Robux), so players who chase them move up to Kingpin.
 - The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
 - Every crate and bundle also has a gift version at the same price.
 
@@ -2257,7 +2259,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
 - **BUY and SELL always stay in sight** on the page of a part, and BUY on the page of a mech look. Where a phone or a TV has too little room, the text above them scrolls ([TV, phone on its side, upright phone](screens/shop-robocraft/page-buttons.jpg)). A buy button that stayed at the bottom of a phone's screen [sold 25% more in one test](https://conversion-rate-experts.com/sticky-cta-win-report/). A crate's page is the exception: it shows all its odds before it sells (Claude's choices).
 - **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
-- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Forbidden. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
+- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Calamity. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
 - **Parts of grade 7 and up:** the Parts tab lists them like the others. Grades 7 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
 - **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 - **Comparing:** under the bars, the page compares the part with the same kind of part on the mech in the player's dock, such as railgun with railgun, under "Better" and "Worse", as in the [approved picture](screens/shop-robocraft/part-page.jpg). Guns compare by damage a second, more Power and more weight count as worse, and a mech without that kind of part shows nothing (Claude's choices).
@@ -2269,9 +2271,9 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 **Scrap buys grades 1 to 6. Grades 7 to 10 cost Robux.** A player who wants one specific part of grade 7 to 10 pays Robux for it. For grades 8 to 10 the price follows the crate odds, so a part with a 16% chance costs about 6 crates.
 
-**A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Forbidden part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
+**A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Calamity part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
 
-- A Forbidden part costs about 9,240 Robux from Kingpin Crates in bundles of 10 and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
+- A Calamity part costs about 9,240 Robux from Kingpin Crates in bundles of 10 and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 
@@ -2347,7 +2349,7 @@ Built in this order. "State" is how far each one is:
 | Wins celebrated by how rare they really are | "Buy another" after a bad crate |
 | | Slots, roulette or betting. Roblox [bans them](https://create.roblox.com/docs/production/promotion/content-ratings) |
 
-**The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Forbidden part.
+**The shop doesn't show what a whole Kingpin chase costs in Robux.** Justin decided that on 2026-12-22, because Roblox doesn't require it. What Roblox [does require](https://create.roblox.com/docs/production/monetization/paid-random-items) stays on the crate's page before the purchase: every outcome with its odds, and how many crates are left until the guaranteed Calamity part.
 
 ### Mech looks
 
@@ -2411,7 +2413,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
-- Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Cataclysm Survivor (90), Extinction Proof (100), Scrap God (110) and The Forbidden (120). The one shown by default follows how long each takes (Claude's choice).
+- Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Meltdown Survivor (90), Extinction Proof (100), Scrap God (110) and Walking Calamity (120). The one shown by default follows how long each takes (Claude's choice).
 - Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
@@ -2513,7 +2515,7 @@ Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift.
 
 - The buyer picks a Roblox friend and pays. The gift goes into the friend's save, not their own. A friend who is offline gets it when they next join, and one on another server within about two minutes.
 - Each gift is a product of its own on Roblox, so the purchase window says that it is one.
-- **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Riot-Grade for a Lockbox, Military-Grade for a Warden Crate, Siege-Grade for a Doomsday Crate, Colossus-Grade for a Contraband Crate and Cataclysm-Grade for a Kingpin Crate. The Lockbox, Warden and Doomsday grades are Claude's choice, one step up each.
+- **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Riot-Grade for a Lockbox, Military-Grade for a Warden Crate, Siege-Grade for a Doomsday Crate, Colossus-Grade for a Contraband Crate and Meltdown-Grade for a Kingpin Crate. The Lockbox, Warden and Doomsday grades are Claude's choice, one step up each.
 - A gift of something the friend already has turns into 1,600 Scrap.
 - Black Market deals can't be gifted, because each player can buy one only once a day. Things sold for Scrap can't be gifted either.
 
@@ -2871,8 +2873,8 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 5 | Is there a build budget? | No. Power measures a mech and sorts it into a bracket. Only size and part limits stop a build. | Justin wants players to build with whatever parts they own. Brackets keep new players away from mega mechs. The risk is splitting the players too thin. | Decided 2026-12-18: no cap, Power brackets instead. Destroying a weaker mech pays less and a stronger one pays more |
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Each player's own match score, on one board for all levels, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score on one board for everyone, with rewards for the top players |
-| 8 | How do part grades work? | 12 grades from Junk to Forbidden, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. Since 2026-12-23 the Kingpin Crate's Forbidden chance climbs from crate 281, players mark the Forbidden part they chase, and ten Warden Crates at once hold a Siege part or better, all approved by Justin. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
+| 8 | How do part grades work? | 12 grades from Junk to Calamity, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. Since 2026-12-23 the Kingpin Crate's Calamity chance climbs from crate 281, players mark the Calamity part they chase, and ten Warden Crates at once hold a Siege part or better, all approved by Justin. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random place in the arena, evenly spaced from the others. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random places all over the arena, evenly spaced, squads together |
 | 11 | Which way does a mech face? | Where the player aims, as Robocraft's legs do by default. The mech then walks sideways and backward without turning away. | A gun fixed to the body only reaches 45 degrees from straight ahead. Today the body turns to where it walks, so such a gun can't shoot at something the mech backs away from. The risk is that every mech can then strafe, which makes joints matter less. | Decided 2026-12-18: where the player aims. Since 2026-12-22 every gun aims all the way around, so only fists still depend on it |
 | 12 | How do parts of one type differ? | Each type comes in four styles with their own passive or stat trade-off, spread over its 12 parts. | Swapping a part becomes a real choice and not only a step up, as in Robocraft. It also keeps the 252 models that are already planned. | Decided 2026-12-18: every type has several different models that each offer something different. Four styles, and which part has which, are Claude's choice |

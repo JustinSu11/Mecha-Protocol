@@ -127,7 +127,7 @@ function PartSheet.head(parent: Instance, order: number): Head
 				return
 			end
 			strip.BackgroundColor3 = Ui.gradeColor(part.grade)
-			strip.Text = string.upper(`{Grades.names[part.grade]} · {PartInfo.short(id)}`)
+			strip.Text = string.upper(`{Grades.shown[part.grade]} · {PartInfo.short(id)}`)
 			name.Text = string.upper(part.name)
 			local said = blurb(id)
 			about.Text = said or ""

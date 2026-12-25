@@ -253,7 +253,7 @@ function CrateScene.play(id: string, best: string)
 			grade = part.grade,
 			color = Ui.gradeColor(part.grade),
 			heading = crate.name,
-			big = Grades.names[part.grade],
+			big = Grades.shown[part.grade],
 			small = part.name,
 			from = 0,
 			ends = Crates.OPENING_TIME,

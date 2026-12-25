@@ -54,7 +54,7 @@ function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
 	local block = Parts.block[id]
-	local title = if block then `{block} body block` else `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	local title = if block then `{block} body block` else `{Grades.shown[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
 	local set = Sets.of[id]

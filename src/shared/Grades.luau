@@ -2,7 +2,7 @@
 -- The part grades above Junk: their names, and the name of each grade's version of every part.
 local Grades = {}
 
--- Grade 1 is Junk. A part's ID is its grade's name and then its job, such as MilitaryCannon.
+-- Grade 1 is Junk. A part's ID is its name here and then its job, such as MilitaryCannon. Players read `Grades.shown`.
 Grades.names = {
 	"Junk",
 	"Salvage",
@@ -18,7 +18,19 @@ Grades.names = {
 	"Forbidden",
 }
 
--- Light enough to read on a dark background. They run from dull metal to bright, then red for Forbidden.
+-- What players read for each grade. Only this list changes when a grade gets a new name: `names` has to stay, because saves,
+-- the models and the shared place all use the part IDs that are made from it.
+Grades.shown = table.clone(Grades.names)
+Grades.shown[9] = "Meltdown"
+Grades.shown[12] = "Calamity"
+
+-- The shown name with its article, such as "an Extinction".
+function Grades.one(grade: number): string
+	local name = Grades.shown[grade]
+	return `{if string.find(name, "^[AEIOU]") then "an" else "a"} {name}`
+end
+
+-- Light enough to read on a dark background. They run from dull metal to bright, then red for the highest.
 Grades.colors = {
 	"9A9A9A",
 	"B88A5B",
@@ -190,7 +202,7 @@ local parts: { [string]: { string } } = {
 		"Wallbreaker",
 		"Warcry",
 		"Groundbreaker",
-		"Cataclysm Cannon",
+		"Meltdown Cannon",
 		"Dinosaur Killer",
 		"Wrath",
 		"World-Breaker",

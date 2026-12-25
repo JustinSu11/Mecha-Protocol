@@ -61,7 +61,7 @@ has("MilitaryLeg", "Military-Grade movement part")
 has("StreetLeg", "Street-Grade movement part, Springer style")
 has("StreetLeg", "- 15% less health")
 -- The World-Breaker's reload includes its charge.
-has("ForbiddenCannon", "Forbidden-Grade weapon, Charger style")
+has("ForbiddenCannon", "Calamity-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 0.9 s before each shot")
 has("ForbiddenCannon", "Shoots for 416.6 damage every 1.5 s")
 
@@ -81,7 +81,7 @@ end
 -- Every part gets a short description without stray decimals.
 for id, part in Parts.list do
 	-- A phone's inventory row has room for this much.
-	local longest = `{Grades.names[part.grade]}-Grade movement part`
+	local longest = `{Grades.shown[part.grade]}-Grade movement part`
 	assert(#PartInfo.short(id) <= #longest, `{PartInfo.short(id)} is too long for a row`)
 	local lines = PartInfo.lines(id)
 	assert(#lines >= 3, `{id} needs a description`)

@@ -337,7 +337,7 @@ function CrateScreen.start()
 			if chance and chance > 0 then
 				order += 1
 				local stat = Ui.stat(panel, order)
-				stat.name.Text = string.upper(Grades.names[grade])
+				stat.name.Text = string.upper(Grades.shown[grade])
 				stat.name.TextColor3 = Ui.gradeText(grade)
 				stat.value.Text = percent(chance)
 				stat.bar.set(chance / likeliest, Ui.gradeColor(grade))
@@ -358,7 +358,7 @@ function CrateScreen.start()
 				row.stripe.BackgroundColor3 = Ui.gradeColor(part.grade)
 				row.value.TextColor3 = Ui.colors.bone
 				-- On a small phone the grade is only in the color, because the name matters more.
-				local text = if isNarrow then part.name else `{part.name} ({Grades.names[part.grade]})`
+				local text = if isNarrow then part.name else `{part.name} ({Grades.shown[part.grade]})`
 				Ui.fillRow(row, text, "", percent(chance.percent))
 				table.insert(oddsItems, row.button)
 			end
@@ -380,33 +380,33 @@ function CrateScreen.start()
 			end
 			markName.Text = string.upper(chased.name)
 			markName.TextColor3 = Ui.gradeText(top)
-			markLine.Text = `{Grades.names[top]} part you marked`
+			markLine.Text = `{Grades.shown[top]} part you marked`
 		else
 			PartPreview.clear(markView)
 			markName.Text = "NO PART MARKED"
 			markName.TextColor3 = Ui.colors.bone
-			markLine.Text = `Any {Grades.names[top]} part`
+			markLine.Text = `Any {Grades.shown[top]} part`
 		end
 		chooseButton.Text = if chased then "CHANGE" else "CHOOSE"
 		Ui.tint(chooseButton, if chased then "Plain" else "Main")
 		chaseBar.set(dry / guarantee)
-		chaseSince.Text = `{dry} crates since your last {Grades.names[top]} part`
+		chaseSince.Text = `{dry} crates since your last {Grades.shown[top]} part`
 
 		local number, from, step = dry + 1, climb.from, climb.step
 		local isUsable = mark ~= nil and Crates.canMark(mark, held)
 		local target = if not chased
-			then `Mark a part, and from crate {from} a {Grades.names[top]} part is always that one.`
-			elseif not isUsable then `{chased.name} is held back right now, so any {Grades.names[top]} part can come.`
-			elseif number >= from then `A {Grades.names[top]} part is now always {chased.name}, whatever kind you pick.`
-			else `From crate {from} a {Grades.names[top]} part is always {chased.name}.`
+			then `Mark a part, and from crate {from} {Grades.one(top)} part is always that one.`
+			elseif not isUsable then `{chased.name} is held back right now, so any {Grades.shown[top]} part can come.`
+			elseif number >= from then `Every {Grades.shown[top]} part is now {chased.name}, whatever kind you pick.`
+			else `From crate {from} {Grades.one(top)} part is always {chased.name}.`
 		local now = percent(Crates.odds(crate, dry)[top])
 		local within = guarantee - dry
 		chaseText.Text = (
 			if number >= guarantee
-				then `<b>Your next crate is certain to hold a {Grades.names[top]} part.</b> `
+				then `<b>Your next crate is certain to hold {Grades.one(top)} part.</b> `
 				elseif number >= from then `<b>Rising now: {now} on your next crate</b>, {step}% more with each crate. `
 					.. `One is certain within {within} crates. `
-				else `A {Grades.names[top]} part: {percent(crate.odds[top])} until crate {from - 1}. From crate {from} it rises {step}% a crate: `
+				else `{Grades.shown[top]} part: {percent(crate.odds[top])} until crate {from - 1}. From crate {from} it rises {step}% a crate: `
 					.. `{from} is {percent(Crates.odds(crate, from - 1)[top])}, `
 					.. `{from + 1} is {percent(Crates.odds(crate, from)[top])}. `
 					.. `Crate {guarantee} always holds one. <b>Rises in {from - dry} crates, certain in {within}.</b> `
@@ -475,7 +475,7 @@ function CrateScreen.start()
 			Ui.grade(card, Crates.usualGrade(crate), not hasPage(crateId))
 			card.name.Text = crate.name
 			card.button.AutoButtonColor = hasPage(crateId)
-			card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
+			card.detail.Text = `Usually {Grades.shown[Crates.usualGrade(crate)]}`
 			card.tag.Visible = have > 0
 			card.tag.Text = `x{have}`
 			Ui.countTag(card.tag)
@@ -524,7 +524,7 @@ function CrateScreen.start()
 		local promise = if id and isPage then Crates.list[id].promise else nil
 		promiseBox.Visible = promise ~= nil
 		if promise then
-			local grade = Grades.names[promise.grade]
+			local grade = Grades.shown[promise.grade]
 			local others, last = promise.count - 1, `{promise.count}th`
 			promiseText.Text = `<b>{promise.count} opened at once</b> always hold a main part of {grade}-Grade or better: `
 				.. `if the other {others} have none and the {last} rolls lower, the {last} is upgraded to {grade}.`
@@ -541,7 +541,7 @@ function CrateScreen.start()
 		if picking then
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
 			info.Text = `{Ui.headline("Choose the part you chase")}\n`
-				.. `From crate {climb.from} a {Grades.names[#Grades.names]} part from the Kingpin Crate is always this one. `
+				.. `From crate {climb.from} {Grades.one(#Grades.names)} part from the Kingpin Crate is always this one. `
 				.. "You can change it at any time."
 			showPicks()
 		elseif id then

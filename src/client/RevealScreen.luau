@@ -263,7 +263,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	screen = shown
 	local best = Parts.list[kinds[1]]
 	local color = Ui.gradeColor(best.grade)
-	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
+	shown.banner.Text = string.upper(`{Grades.shown[best.grade]} {if from then "drop" else "part"}!`)
 	shown.banner.BackgroundColor3 = color
 	if ProximityPromptService.Enabled and not HangarMenu.isOpen() then
 		hasTurnedOff = true

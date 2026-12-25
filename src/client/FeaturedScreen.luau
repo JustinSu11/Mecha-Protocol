@@ -263,7 +263,7 @@ function FeaturedScreen.start()
 			Ui.dealPlate(heroTag)
 			heroTag.Text = `TODAY'S BEST DEAL  -{off(deal)}%`
 			heroName.Text = string.upper(part.name)
-			heroLine.Text = `{Grades.names[part.grade]} · {PartInfo.short(deal.id)}`
+			heroLine.Text = `{Grades.shown[part.grade]} · {PartInfo.short(deal.id)}`
 			Ui.writePrice(heroPrice, `{UiText.number(deal.price)} SCRAP`, Ui.scrap() >= deal.price, deal.normal)
 			setHero("Buy", BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
@@ -328,7 +328,7 @@ function FeaturedScreen.start()
 					card.tag.Text = `{crates} TO OPEN`
 					Ui.countTag(card.tag)
 					card.name.Text = if crates > 0 then "Open your crates" else crate.name
-					card.detail.Text = `Usually {Grades.names[Crates.usualGrade(crate)]}`
+					card.detail.Text = `Usually {Grades.shown[Crates.usualGrade(crate)]}`
 					local canBuy = player:GetAttribute("CanBuyCrates") == true and crate.price ~= nil
 					Ui.setPrice(
 						card,
