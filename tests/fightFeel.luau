@@ -87,12 +87,14 @@ local before = WeaponPick.guns({ "JunkCannon", "JunkMachineGun", "JunkMachineGun
 assert(#before == 3, "A repair beam harms nothing, so it isn't a gun")
 local after = WeaponPick.guns({ "JunkMachineGun", "JunkRepairBeam" })
 local gone = WeaponPick.lost(before, after)
-assert(FightFeel.lostGuns(gone, #after, true) == "2 GUNS LOST", "Many at once are one line")
-assert(FightFeel.lostGuns({ "Cannon" }, 1, true) == "CANNON LOST")
-assert(FightFeel.lostGuns({}, 0, true) == nil, "Nothing broke off")
+assert(FightFeel.lostGuns(gone, #after, true, 1) == "2 GUNS LOST", "Many at once are one line")
+assert(FightFeel.lostGuns({ "Cannon" }, 1, true, 1) == "CANNON LOST")
+assert(FightFeel.lostGuns({}, 0, true, 1) == nil, "Nothing broke off")
 local last = "CANNON LOST: NO GUNS LEFT\nRam them"
-assert(FightFeel.lostGuns({ "Cannon" }, 0, true) == last .. ", a kill repairs you")
-assert(FightFeel.lostGuns({ "Cannon" }, 0, false) == last .. ", or leave the arena to repair", "Practice arenas")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 1) == last .. ", a kill repairs you")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 1) == last .. ", or leave the arena to repair", "Practice arenas")
+-- The first fight gives a new player's guns back within 0.2 seconds. The line only flashed (Studio, 2026-12-25).
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 0.2) == nil, "It waits for a repair")
 -- A kill that repaired something says how much, for a moment.
 assert(FightFeel.healed(2400.6, 0) == "Kill repair +2,400" and FightFeel.healed(2400, 10) == nil)
 assert(FightFeel.healed(0, 0) == nil, "A whole mech has nothing to say")

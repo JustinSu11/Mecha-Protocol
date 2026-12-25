@@ -139,7 +139,7 @@ function FightFeedback.start()
 	local gunsOf: Instance? = nil
 	local guns: { string } = {}
 	local lost: { string } = {}
-	local lostUntil = 0
+	local lostAt, lostUntil = 0, 0
 
 	local watched: Instance? = nil
 	local dealt, power, taken, kills = 0, 1, 0, 0
@@ -185,6 +185,7 @@ function FightFeedback.start()
 				table.clear(lost)
 			end
 			if #gone > 0 then
+				lostAt = if #lost == 0 then now else lostAt
 				table.move(gone, 1, #gone, #lost + 1, lost)
 				lostUntil = now + if #nowGuns == 0 then LAST_LOST_FOR else LOST_FOR
 			end
@@ -244,7 +245,8 @@ function FightFeedback.start()
 				elseif squadmate then "Repairing"
 				else `Nobody spotted, {missed} s`
 		end
-		local words = FightFeel.lostGuns(lost, #guns, mech ~= nil and mech:GetAttribute("InMatch") == true)
+		local isInMatch = mech ~= nil and mech:GetAttribute("InMatch") == true
+		local words = FightFeel.lostGuns(lost, #guns, isInMatch, now - lostAt)
 		notice.Visible = spot ~= nil and words ~= nil
 		if spot then
 			local above = spot.Y - LOST_ABOVE

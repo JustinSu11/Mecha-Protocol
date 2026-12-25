@@ -426,7 +426,8 @@ function HangarHead.below(gui: ScreenGui): number
 end
 
 -- How wide something in the middle of the screen can be if it starts `top` pixels from the top of `gui`: beside the level,
--- which reaches in by `level`, or below it beside the cards. On a phone the weapons take the cards' place over a mech.
+-- which reaches in by `level`, or below it beside the cards. On a phone the weapons take the cards' place over a mech,
+-- and at the left the buttons take less.
 function HangarHead.middle(gui: ScreenGui, top: number, level: number): number
 	local reach = if top >= HangarHead.belowLevel(gui) then HangarHead.CARDS else level
 	return TvScale.size(gui).X - 2 * reach
