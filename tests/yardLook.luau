@@ -134,6 +134,7 @@ for _, part in look:GetChildren() do
 		end
 	end
 	assert(not part.CastShadow, `{part.Name} throws a shadow over the hangar`)
+	assert(part.Material ~= roblox.Enum.Material.SmoothPlastic, `{part.Name} mirrors the sun`)
 	-- One piece stands for two bays.
 	local way = middle.LookVector * -1
 	slots[math.round(math.deg(math.atan2(way.X, way.Z)) / 11.25) % 32 + 1] = true
