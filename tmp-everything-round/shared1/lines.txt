@@ -1,0 +1,11 @@
+SHARED1: new part models into the shared place, 25 December 2026 (UTC)
+Backup 446, saved as 449, nothing published.
+Before: 815 models, 6053 meshes, 18492 descendants
+Guns and legs: 104 of 104 ok, 282 s -> 819 models, 6116 meshes, 18622 descendants (100 replaced, 4 more)
+Rotors and wings: 54 built, 0 failed, 95 s -> 873 models, 6420 meshes, 19578 descendants
+Cloaks: 18 of 18 ok, 30 s -> 891 models, 6522 meshes, 19906 descendants
+Mesh IDs against the code's list: 887 same, 0 different. Not in the list: CataclysmPlate, ColossusPlate, ExtinctionPlate, WarlordPlate (0 meshes each)
+Workspace, ServerStorage (18 folders) and ReplicatedStorage: same item counts as before, apart from PartModels. No job attributes left. No double names.
+base.rbxl: 114 models read out (50 new, 64 replaced), 14 CPUs and beams taken out, 819 part models.
+Compared with the shared place: 0 differ, 72 rotors, wings and cloaks left out on purpose, 0 only in the file.
+Skipped: Play (step 10) and so the pictures and the comparison after Play (step 11).
