@@ -367,6 +367,25 @@ local function middles(
 	return found
 end
 
+-- Whether something in the mech holds a part that sits there.
+local function isHeld(
+	build: BuildRules.Build,
+	taken: { [string]: number },
+	id: string,
+	spot: MechLayout.Spot,
+	cells: { MechLayout.Cell },
+	face: number
+): boolean
+	local out = MechLayout.faceOut(face)
+	for _, c in MechLayout.under(id, spot, cells, face) do
+		local below = taken[MechLayout.cellKey(c)]
+		if below and MechLayout.holdsToward(build, below, out) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Where a part goes when the player points at `aim`: with the middle of its mount where they point, as near as `middles`
 -- allows. Justin asked on 2026-12-24 for parts to end up centered where they are placed. If another part is in the way
 -- there, the nearest other place wins, first of those and then of all that still cover that cell. With `on`, only places
@@ -412,8 +431,8 @@ local function settle(
 			end
 			local cell, half = MechLayout.startAt(id, aim.cell, aim.face, turn, option.goal)
 			local at: Snap = { cell = cell, face = aim.face, half = half }
-			local _, cells = MechLayout.gridSpot(id, cell, aim.face, turn, nil, half)
-			if MechLayout.isFree(room, cells) then
+			local spot, cells = MechLayout.gridSpot(id, cell, aim.face, turn, nil, half)
+			if MechLayout.isFree(room, cells) and isHeld(build, taken, id, spot, cells, aim.face) then
 				return at
 			end
 			best = best or at
@@ -534,21 +553,18 @@ local function blocked(
 		if part.kind ~= "Movement" then
 			return "Arms go on the left or right side of a mech"
 		end
+		if part.lifts then
+			return if part.mount == "Bottom"
+				then "Rotors only go on top of a block"
+				else "Wings only go on the left or right side of a block"
+		end
 		return `It has to reach the ground. Put it {if part.mount == "Top" then "under" else "on the side of"} a block`
 	end
 	local spot, cells = MechLayout.gridSpot(id, at.cell, at.face, turn, nil, at.half)
 	if not MechLayout.isFree(room, cells) then
 		return IN_THE_WAY
 	end
-	local out = MechLayout.faceOut(at.face)
-	local held = false
-	for _, c in cells do
-		for _, whole in MechLayout.reached(c) do
-			local below = taken[MechLayout.cellKey({ x = whole.x - out.x, y = whole.y - out.y, z = whole.z - out.z })]
-			held = held or (below ~= nil and MechLayout.holdsToward(build, below, out))
-		end
-	end
-	if not held then
+	if not isHeld(build, taken, id, spot, cells, at.face) then
 		return "Nothing holds it there. Put it on a square side of a cube or a frame"
 	end
 	local bigger, biggerSpots = table.clone(build), table.clone(spots)

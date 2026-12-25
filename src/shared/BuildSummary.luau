@@ -130,7 +130,7 @@ function BuildSummary.of(
 			name = "Movement",
 			ok = moves and grounded,
 			text = if not moves
-				then "Add legs, wheels, treads or a hover pad"
+				then "Add legs, wheels, treads, rotors or wings"
 				elseif grounded then "Reaches the ground"
 				else "No movement part reaches the ground",
 		},

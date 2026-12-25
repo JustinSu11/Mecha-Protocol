@@ -506,7 +506,7 @@ function InventoryScreen.start()
 		local part = Parts.list[id]
 		local color = Ui.gradeColor(part.grade)
 		strip.BackgroundColor3 = color
-		-- "HoverPad" reads as two words.
+		-- "SpiderLeg" reads as two words.
 		local job = string.gsub(Parts.jobs[id], "(%l)(%u)", "%1 %2")
 		strip.Text = string.upper(`{Grades.names[part.grade]} · {job}`)
 		PartCard.paint(stage, color)

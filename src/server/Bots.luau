@@ -292,6 +292,18 @@ local function shoot(mech: Model, bot: Bot, target: Model, distance: number, now
 	Fire.show(Weapons.fire(mech, part.Position + bot.aimOff, bot.press))
 end
 
+-- How much of a mech's Power is left, from 0 to 1.
+local function powerLeft(mech: Model): number
+	local left = mech:GetAttribute("PowerLeft")
+	return if typeof(left) == "number" then left else 1
+end
+
+-- It has a reason to be where it is, so it isn't stuck.
+local function standsWell(bot: Bot, position: Vector3, now: number)
+	bot.movedFrom, bot.movedAt = position, now
+	bot.cagedFrom, bot.cagedAt = position, now
+end
+
 -- The height of the highest ground or wall under a mech and ahead of it, the way it goes. Other mechs don't count.
 local function groundHeight(mech: Model, root: BasePart, direction: Vector3): number?
 	local skip: { Instance } = { mech }
@@ -349,18 +361,6 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	local speed = mech:GetAttribute("Speed")
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
-end
-
--- How much of a mech's Power is left, from 0 to 1.
-local function powerLeft(mech: Model): number
-	local left = mech:GetAttribute("PowerLeft")
-	return if typeof(left) == "number" then left else 1
-end
-
--- It has a reason to be where it is, so it isn't stuck.
-local function standsWell(bot: Bot, position: Vector3, now: number)
-	bot.movedFrom, bot.movedAt = position, now
-	bot.cagedFrom, bot.cagedAt = position, now
 end
 
 local function isTurning(detour: Detour.Detour?, now: number): boolean

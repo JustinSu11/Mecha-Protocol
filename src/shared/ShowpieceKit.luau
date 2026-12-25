@@ -122,9 +122,6 @@ export type Line = {
 	picture: string?,
 	light: boolean?,
 }
--- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
--- radians a second. Its Glow has the color `core`.
-export type Ground = { model: string, reach: number, spin: number, falls: string? }
 -- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
 export type Prop = { model: string, at: { number }, lean: { number }, on: string }
 -- A ball of clear glass around a spot.
@@ -153,7 +150,6 @@ export type Scene = {
 	lamps: { Lamp },
 	rings: { Ring }?,
 	lines: { Line }?,
-	ground: Ground?,
 	-- Every mech carries the whole model already, so no full one with bones goes over it. Such a scene costs much less.
 	plain: boolean?,
 	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.

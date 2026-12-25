@@ -10,14 +10,17 @@ local MOST_ALIKE = 0.5
 
 local names: { [string]: boolean } = {}
 local shooters: { [string]: boolean } = {}
--- Second and third designs take the effect of their set, see tests/designs.luau. The arched spider legs and the cloaking
--- parts came after the sets, so they only have the effect of their set.
+-- Second and third designs take the effect of their set, see tests/designs.luau. The arched spider legs, the cloaking
+-- parts, rotors and wings came after the sets, so they only have the effect of their set.
 for id, part in Parts.list do
+	local job = Parts.jobs[id]
 	if
 		part.grade >= 7
 		and Parts.first[id] == id
-		and Parts.jobs[id] ~= "ArchSpiderLeg"
-		and Parts.jobs[id] ~= "Cloak"
+		and job ~= "ArchSpiderLeg"
+		and job ~= "Cloak"
+		and job ~= "Rotor"
+		and job ~= "Wing"
 	then
 		names[part.name] = true
 		shooters[part.name] = if part.grade >= 10 and part.gun then true else nil

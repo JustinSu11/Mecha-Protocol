@@ -14,8 +14,8 @@ local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
--- DESIGN.md: hover pads brake with 40% of the usual force, so from 238 studs a second they slide about 190 studs. That
--- makes the usual force 238^2 / (2 * 190) / 0.4, about 375 studs a second each second.
+-- DESIGN.md: a mech with little grip brakes with 40% of the usual force, so from 238 studs a second it slides about 190
+-- studs. That makes the usual force 238^2 / (2 * 190) / 0.4, about 375 studs a second each second.
 local USUAL_BRAKING = 375
 
 -- Whether there is ground under every mech, and the other mechs near the one that asks.
@@ -159,6 +159,7 @@ local function pilot(speed: number, hold: number?, push: number?)
 		Heft = 1,
 		Height = 15,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -15, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 	}
@@ -228,12 +229,12 @@ for _, lag in { 0.1, 0.4 } do
 	end
 end
 
--- DESIGN.md: hover pads go 238 studs a second and brake with 40% of the force. It loses most of them and is slow now.
+-- A floating mech brakes with 40% of the force. This one goes 238 studs a second, loses most of its parts and is slow now.
 local hover = pilot(238, 0.4)
 hover.drive(238, 3)
 hover.attributes.Speed = 24
 hover.brake(238, 24, 0.4, 0.2)
-assert(hover.putBack == 0, `Lost hover pads at full speed: put back {hover.putBack} times`)
+assert(hover.putBack == 0, `Lost its parts at full speed: put back {hover.putBack} times`)
 
 -- A thruster that pushed it along breaks off.
 local thrust = pilot(150, 1, 150)
@@ -392,6 +393,16 @@ for _ = 1, 30 do
 	crawler.drive(275, 1, -50)
 end
 assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
+-- A mech on wings goes 288 studs a second in the air while its legs only walk at 150 (Justin, 2026-12-24: rotors and
+-- wings come in). The server lets it, and puts back one that goes that fast with nothing that flies.
+local winged = pilot(150)
+winged.attributes.AirSpeed = 288
+winged.drive(288, 5)
+assert(winged.putBack == 0, `Flying at 288 studs a second: put back {winged.putBack} times`)
+local walker = pilot(150)
+walker.drive(288, 5)
+assert(walker.putBack > 0, "A walker at 288 studs a second wasn't put back")
+
 print(
 	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
 		air

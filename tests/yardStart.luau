@@ -749,6 +749,7 @@ for index, mech in riders do
 	local lift = w.lifts[if index > 3 then 3 else index].platform
 	standsOn(mech, lift, `Rider {index}`)
 	assert(mech:GetAttribute("InMatch") == true)
+	assert(mech:GetAttribute("Ceiling") == MIDDLE.Y + 1800, "A mech doesn't know how high it can fly")
 	assert(
 		(w.asked[index + (if index > 2 then 1 else 0)] - lift.CFrame.Position).Magnitude < 1,
 		"The wrong place loads"

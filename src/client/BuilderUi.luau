@@ -1191,7 +1191,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local part = Parts.list[picked]
 			local grade = Ui.gradeColor(part.grade)
 			local left = view.left[picked] or 0
-			-- "HoverPad" reads as two words.
+			-- "SpiderLeg" reads as two words.
 			local job = string.gsub(Parts.jobs[picked], "(%l)(%u)", "%1 %2")
 			-- A body block has a kind instead of a grade.
 			local block = Parts.block[picked]

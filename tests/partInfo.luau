@@ -47,7 +47,7 @@ has("JunkSkateLeg", "Can switch to skating: speed 250, 50% of the grip")
 has("JunkFrame", "5 attachment points")
 has("JunkShield", "Soaks up 300 damage for the whole mech")
 has("JunkShield", "Refills after 10 s without damage")
-has("JunkHoverStabilizer", "Cuts the spin of a hovering mech by 75%")
+has("JunkHoverStabilizer", "Cuts the spin of a floating or flying mech by 75%")
 has("JunkThruster", "Pushes the mech the way it points with 5000 thrust")
 has("JunkBlade", "Cuts for 24 damage 4.5 times a second while it touches an enemy")
 has("JunkTrack", "Anchor: pushed around 30% less")
@@ -72,7 +72,7 @@ for id, name in
 		MilitaryRepairBeam = "Repair beam",
 		ColossusDrone = "Drone",
 		CataclysmEmp = "EMP",
-		StreetHoverPad = "Hover pad",
+		SalvageRotor = "Rotor",
 	}
 do
 	assert(PartInfo.short(id) == name, `{id} is called "{PartInfo.short(id)}" on its card, not "{name}"`)

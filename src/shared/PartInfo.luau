@@ -105,8 +105,11 @@ function PartInfo.lines(id: string): { string }
 	if part.shares then
 		table.insert(lines, "Keeps the mech at full speed until more than half of these legs are lost")
 	end
-	if part.hover then
-		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
+	if part.lifts and part.carry then
+		table.insert(lines, `Lifts {show(part.carry)} weight. Hold jump to fly, at {show(part.speed or 0)} speed`)
+		if Parts.jobs[id] == "Wing" then
+			table.insert(lines, "Flies where you look, if wings do half the lifting or more")
+		end
 	end
 	local ability = part.ability
 	if ability then
@@ -174,7 +177,7 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)
 	end
 	if part.steady then
-		table.insert(lines, `Cuts the spin of a hovering mech by {show(100 - part.steady * 100)}%`)
+		table.insert(lines, `Cuts the spin of a floating or flying mech by {show(100 - part.steady * 100)}%`)
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)

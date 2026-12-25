@@ -2,6 +2,7 @@
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local OldPads = require("./OldPads")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
 local Outfit = require("./Outfit")
@@ -278,16 +279,9 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	-- Only a wish, so a bad one is dropped and the save still opens. Older saves have none.
-	local mark = data.kingpinMark
-	local kingpinMark = if type(mark) == "string" and Crates.canMark(mark) then mark else nil
-	-- Only a wish too. A bad count starts over at what they own now.
-	local wish = data.goal
-	local goal = if type(wish) == "string" and PartGoal.canPick(wish) then wish else nil
-	local had = data.goalHad
-	local goalHad = if not goal
-		then nil
-		elseif type(had) == "number" and isCount(had) then had
-		else owned and owned[goal] or 0
+	local marked = data.kingpinMark
+	local mark = if type(marked) == "string" then OldPads.rotor(marked) or marked else nil
+	local kingpinMark = if mark and Crates.canMark(mark) then mark else nil
 	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
 	if not daily then
 		return nil
@@ -324,7 +318,24 @@ local function readSave(raw: unknown): Save?
 		if BuildRules.FREE[id] or OldPlates.frame(id) or OldPlates.bigBlock(id) or OldParts.has(id) then
 			owned[id] = nil
 		end
+		-- Hover pads are rotors now. With the pads gone from the save, opening it again adds nothing.
+		local rotor = OldPads.rotor(id)
+		if rotor then
+			owned[rotor] = (owned[rotor] or 0) + (owned[id] or 0)
+			owned[id] = nil
+		end
 	end
+	-- Only a wish too. A wish for a pad is one for its rotor, counted from the rotors they have now, or the pads that
+	-- became rotors would end it. A bad count starts over at what they own now too.
+	local wish = data.goal
+	local rotorWish = if type(wish) == "string" then OldPads.rotor(wish) else nil
+	local picked = rotorWish or wish
+	local goal = if type(picked) == "string" and PartGoal.canPick(picked) then picked else nil
+	local had = data.goalHad
+	local goalHad = if not goal
+		then nil
+		elseif not rotorWish and type(had) == "number" and isCount(had) then had
+		else owned[goal] or 0
 	local save: Save = {
 		version = VERSION,
 		owned = owned,

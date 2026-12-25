@@ -147,6 +147,13 @@ local function open(): any
 			half = Vector3.new(70, 1, 70),
 		}
 	end
+	-- This map has no walls to put around a lift.
+	modules.BlastWalls = {
+		build = function() end,
+		move = function() end,
+		clear = function() end,
+		drop = function() end,
+	}
 	modules.Lifts = {
 		take = function()
 			return lifts

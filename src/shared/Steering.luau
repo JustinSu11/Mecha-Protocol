@@ -2,7 +2,7 @@
 -- How wheels and tracks steer, as in Robocraft with its default mouse steering: the mech turns toward where its pilot
 -- aims, but a car or a tank only drives along the way its body points. It can't slide sideways. Wheels need speed to
 -- turn, and tracks turn fastest standing still ("can turn on the spot but have difficulties turning while moving",
--- Robocraft's manual on Steam). Legs and hover pads still walk any way, as Robocraft's legs and hovers strafe.
+-- Robocraft's manual on Steam). Legs, rotors and wings still go any way, as Robocraft's legs and fliers strafe.
 local Pace = require("./Pace")
 
 local Steering = {}
