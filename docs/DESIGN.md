@@ -135,6 +135,7 @@ It is one shared, round place in the middle of the hangar, where everyone waits 
 - A target pays nothing: no Scrap, XP, kills or anything else that counts, and destroying it repairs nothing.
 - Shots stop at the yard's edge. A mech that leaves is disarmed and back at full health.
 - **Nobody flies out.** Justin asked twice on 2026-12-24 how flying mechs are kept in. The same see-through forcefield as over the arena closes the yard about 1,600 studs up. Mechs, blinks and shots stop at it, and the server puts a mech back that gets past it (Claude's answer to him, with Claude's numbers).
+- **The big screens on the stage show the lobby's top performers.** Justin decided on 2026-12-24 that mechs show there between fights and live scores during one, and that not every mech gets up there: "top performers in the lobby based off of their stats". Three pilots take turns, ranked by [K/D](#player-statistics) (Claude's choice). The live scores are those of the fight on this server. Matches on their own servers don't send theirs yet. The rest is in [yard-look.md](maps/yard-look.md).
 - The map turns the yard on with the number attributes `YardRadius` and `YardHeight` on `SoloYard.HangarRing`. Its middle is the Vector3 attribute `HangarMiddle` on `SoloYard`, a point on the floor, or else the model's pivot. Without the two numbers there is no yard. Each target is marked by one anchored, invisible part in `SoloYard.HangarRing.YardTargets`: the target stands on the floor below the part's middle, facing the way the part looks. Without the folder there are no targets.
 
 #### Test drive and trying a part
@@ -456,7 +457,7 @@ Justin decided this on 2026-12-18. The map gets the same level of detail as the 
 | Medium pieces, such as a car wreck, container or lamp mast | At most 4 meshes |
 | Large pieces, such as a crane or a wrecked robot | At most 12 meshes |
 | Triangles | No limit. Report the count of each piece, and of the whole map in one view |
-| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has three of its own: floor, wall and steel (Claude's choice, 2026-12-21). Never one for a single piece. Part models still have none |
+| Custom textures | A few shared ones for the whole map: one sheet of metal strips and at most three ground materials. The hangar has four of its own: a trim sheet, the floor, painted marks and displays (Claude's choice, 2026-12-24, see [How the hangar looks](maps/hangar-look.md)). Never one for a single piece. Part models still have none |
 
 Like the limits for parts, these are our own starting numbers, to adjust after the load test.
 

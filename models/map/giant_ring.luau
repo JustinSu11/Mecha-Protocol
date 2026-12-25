@@ -4,7 +4,8 @@
 --
 -- Run it in Studio: `require(giant_ring)(workspace.SoloYard, tools)`. `tools` has the other scripts of this folder and what they
 -- need: `bay` is giant_bay.luau, `yard` is giant_yard.luau, `dock` is dock.luau, `station` is station.luau, and `meshes`, `ids` and
--- `plan` are what dock.luau wants. `dress`, if there is one, gets (yard, slot) once each bay stands, for the modeled pieces in front of the plain ones.
+-- `plan` are what dock.luau wants. `dress`, if there is one, gets (yard, slot) once each bay stands, for the modeled pieces in front of
+-- the plain ones, and `dressYard` gets (yard) once the yard does.
 -- Running it again replaces only what it made.
 
 local Plan = require(script.Parent.giant_plan)
@@ -59,6 +60,9 @@ return function(yard, tools)
 		end
 	end
 	table.insert(said, tools.yard(yard))
+	if tools.dressYard then
+		table.insert(said, tools.dressYard(yard))
+	end
 	table.insert(said, groundBehind(yard, ring))
 	return table.concat(said, "\n")
 end
