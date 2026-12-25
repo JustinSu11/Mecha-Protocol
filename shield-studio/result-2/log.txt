@@ -1,0 +1,51 @@
+Second round, 2026-12-25, about 15:38 to 15:50 UTC. Local copy only, nothing uploaded, nothing saved.
+
+CLIENT
+COMB ready
+COMBSPEED ready
+COMB mesh ShieldTile: made from its id, 1.7320507764816284, 2, 0.10000000149011612
+COMB mesh ShieldBall: made from its id, 2, 2, 2
+COMB mesh ShieldLines: made from its id, 1.9935144186019897, 1.9935144186019897, 1.9935144186019897
+COMB READY Tiles
+COMB READY Calm 1: real age 1.002, CombLeft 0 tiles, bubble 116 studs, CombRight 0 tiles, bubble 103 studs
+COMB READY Hit 0.04: real age 0.049, 50 tiles each
+COMB READY Hit 0.12: real age 0.134, 127 tiles each
+COMB READY Hit 0.3: real age 0.317, 180 tiles each
+COMB READY Break 0.1: real age 0.101, 377 tiles each
+COMB READY Break 0.19: real age 0.201, 600 tiles each
+COMB READY Break 0.23: real age 0.234, 600 tiles each
+COMB READY Break 0.3: real age 0.301, 600 tiles each
+COMB READY Break 0.45: real age 0.451, 595 tiles each
+COMB READY Break 0.7: real age 0.701, 525 tiles each
+COMB READY Break 1.1: real age 1.103, 432 tiles each
+COMB READY Break 1.5: real age 1.518, 109 tiles each
+COMB READY Big Calm 1: real age 1.018, 0 tiles, bubble 427 studs
+COMB READY Big Hit 0.12: real age 0.133, 99 tiles
+COMB READY Big Break 0.19: real age 0.202, 100 tiles
+COMB READY Big Break 0.35: real age 0.370, 100 tiles
+COMB tiles are TileSolid now, 600 changed
+COMB READY Hit 0.12: real age 0.124, 120 tiles each
+COMB READY Break 0.35: real age 0.351, 600 tiles each
+COMB tiles are TileEdge now, 600 changed
+COMB READY Hit 0.12: real age 0.132, 127 tiles each
+COMB READY Break 0.35: real age 0.351, 600 tiles each
+COMB tiles are ShieldTile now, 600 changed
+(CombPhone = true)
+COMB READY Hit 0.12: real age 0.133, 127 tiles each
+COMB READY Break 0.35: real age 0.351, 200 tiles each
+COMB READY Bot1, Bot6, Bot7, Bot8, Bot3: follows it until CombShow changes
+Warning: Infinite yield possible on 'ReplicatedStorage:WaitForChild("MatchState")'
+Warning: (Studio Assistant) The execute_luau changed camera type.
+Errors: none.
+
+SERVER
+COMB stage ready
+SHIELDS ready
+54 lines "SHIELDS 11 or 12 armed mechs, N shields broke and M times one got weaker in 10 seconds": N from 1 to 9, M from 2 to 64
+Warnings: only about data stores (local file) and the Studio tester kit.
+Errors: none. Nothing names Honeycombs, Honeycomb, Shields, EffectMeshes, FxMeshes, Bursts, Hits or Vfx.
+
+NOTES
+- "tiles each" shortens the lines: CombLeft (116 studs) and CombRight (103 studs) always had the same count. The counts were shown by the test script.
+- Bot1 was not near the pilot, so its mech was not on the client. For the bot stills the server's ReplicationFocus of the test player was set to a bot under fire, in the running test only.
+- bot-far-break-1 and -2: the breaking shield is the small one in the distance. bot-hit-light: hit of a small weapon, 8 tiles counted, barely visible. No still shows a strong hit up close in a bot fight.
