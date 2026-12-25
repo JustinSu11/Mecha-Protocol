@@ -8,3 +8,10 @@ film.off() leaves StarterGui.KingpinGui behind, because `now` is only set once K
 
 Second try, 13:22-13:26 UTC, KingpinTest.rbxm from 9e8b0a3e: solid(8.6) stands after 13 s, no red line in the 20 stills.
 Stills: Studio's own capture with the window minimized, 1920x1080 JPEG. After every call the Studio tool sets the camera back to Fixed, which loses the tilt. A helper outside the film held the film's own camera each frame, so the tilt is right (checked for every still, e.g. 22.9 s: -17.05 degrees). 2.6 s has no tilt and was taken without the helper.
+
+Seen in the stills:
+1. 26 s (also 24.2 s): a dark box stands behind the letters A and L. It is in the place of SoloYard.HangarRing.YardLook.CoverWall at 416, 71, 1478, about 720 studs from the camera. The dark blocks and round shapes at 22.9 s look like the other hidden yard pieces (not checked one by one).
+   The film does hide the wall: its LocalTransparencyModifier is 1. The box stayed the same in the capture after Transparency 1, after taking the wall out of the world, after LevelOfDetail Disabled on the 3 models above it and after moving the wall 150 studs up. A new green cube did show at once.
+   So the capture of the minimized window probably keeps an old picture of the wall. Not proven. Whether the film really shows the box can only be seen with the window in front (step 3).
+2. 16.4 s: a row of dark stones hangs in the sky above gate 02. These are the film's own rising stones, CrateFilm.Rising.Rock2, 2 studs big, about 121 to 125 studs from the camera.
+All tests were undone. While the film is on, SoloYard has 24912 descendants, because the film takes the arena out. After off() it was 50002 again in the first try.
