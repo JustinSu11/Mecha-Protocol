@@ -1004,7 +1004,7 @@ def put_fallen(places, most=170, apart=130):
             return False
         turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(random.uniform(-0.3, 0.3), 4, "X")
         scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
-        frame = Matrix.Translation((x, y, float(under.min()) + radius * 0.25)) @ turn
+        frame = Matrix.Translation((x, y, float(under.min()))) @ turn
         places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
         return True
 

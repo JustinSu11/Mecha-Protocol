@@ -604,7 +604,8 @@ local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 	end
 	local shelf = math.sqrt(nearX * nearX + nearZ * nearZ)
 	local sharp = math.max(slope, shelf)
-	if not isRock and sharp < CLIMB then
+	-- Smooth sand keeps its color up to 45 degrees. Rock color on it looks painted.
+	if not isRock and sharp < 1 then
 		return nil
 	end
 	local steep = math.min(math.max((slope - 0.5) / 0.7, math.min((shelf - 1) / 0.6, 0.5)), 1)
@@ -961,8 +962,10 @@ function Ground.write(yard, most)
 			if steep > most then
 				look = ROCK
 			end
-			-- The sun bleached what lies flat on top of a cliff.
-			local pale = if look == ROCK and steep < CELL * 0.35 then full - 1 else math.huge
+			-- The sun bleached what lies flat on top of a cliff, but not the lowest steps at its foot, or they look patched.
+			local over = if foot then height - foot[here] else 0
+			local isStep = over > 20 and over < 80
+			local pale = if look == ROCK and steep < CELL * 0.35 and not isStep then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
