@@ -1,0 +1,281 @@
+04:35:14 ARENA plugin is there and waits
+04:35:15 HANGAR plugin is there and waits
+04:35:57 ARENA loading every mesh and picture
+04:38:28 ARENA 295 meshes loaded
+04:38:30 ARENA all pictures loaded
+04:38:34 ARENA the old one is kept
+04:38:36 ARENA writing the ground, about 6 minutes
+04:41:03 ARENA building the wrecks
+04:41:03 ARENA apothem: 8002
+04:41:03 ARENA map: Mechyard
+04:41:03 ARENA groups: Landmarks Layout LiftPads ModuleSlots Shafts
+04:41:03 ARENA modules: 12
+04:41:03 ARENA start wall: true
+04:41:03 ARENA small things: 46
+04:41:03 ARENA landmarks: 132
+04:41:03 ARENA backdrops: 3
+04:41:03 ARENA sky: Clear
+04:41:03 ARENA wrecks on their sites: 10
+04:41:03 ARENA sites: 10
+04:41:07 ARENA holes in the ground at 4765 spots: 0
+04:41:11 ARENA lift pads: 32
+04:41:11 ARENA lifts: 32
+04:41:11 ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
+04:41:12 ARENA spots with old ground: 0
+04:41:12 ARENA OK, build, 315 s
+04:41:32 ARENA apothem: 8002
+04:41:32 ARENA map: Mechyard
+04:41:32 ARENA groups: Landmarks Layout LiftPads ModuleSlots Shafts
+04:41:32 ARENA modules: 12
+04:41:32 ARENA start wall: true
+04:41:32 ARENA small things: 46
+04:41:32 ARENA landmarks: 132
+04:41:32 ARENA backdrops: 3
+04:41:32 ARENA sky: Clear
+04:41:32 ARENA wrecks on their sites: 10
+04:41:32 ARENA sites: 10
+04:41:32 ARENA holes in the ground at 4765 spots: 0
+04:41:32 ARENA lift pads: 32
+04:41:32 ARENA lifts: 32
+04:41:32 ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
+04:41:32 ARENA spots with old ground: 0
+04:41:32 ARENA OK, done, 1 s
+04:42:24 HANGAR loading every mesh once
+04:43:05 HANGAR copy of the old one: 22133 descendants
+04:43:07 HANGAR Looks: 32
+04:43:07 HANGAR OuterGround: 40
+04:43:07 HANGAR Shells: 32
+04:43:07 HANGAR Yard: 543
+04:43:07 HANGAR YardLook: 847
+04:43:07 HANGAR YardTargets: 8
+04:43:07 HANGAR meshes of the docks: 3200
+04:43:07 HANGAR parts of the Looks: 1632
+04:43:07 HANGAR parts of the Shells: 1344
+04:43:07 HANGAR tag BehindMech: 288
+04:43:07 HANGAR tag Overhead: 1136
+04:43:07 HANGAR tag ServiceArm: 64
+04:43:07 HANGAR tag StageScreen: 4
+04:43:07 HANGAR tag StageStrip: 4
+04:43:08 HANGAR OK, build, 43 s
+04:43:17 HANGAR Looks: 32
+04:43:17 HANGAR OuterGround: 40
+04:43:17 HANGAR Shells: 32
+04:43:17 HANGAR Yard: 543
+04:43:17 HANGAR YardLook: 847
+04:43:17 HANGAR YardTargets: 8
+04:43:17 HANGAR meshes of the docks: 3200
+04:43:17 HANGAR parts of the Looks: 1632
+04:43:17 HANGAR parts of the Shells: 1344
+04:43:17 HANGAR tag BehindMech: 288
+04:43:17 HANGAR tag Overhead: 1136
+04:43:17 HANGAR tag ServiceArm: 64
+04:43:17 HANGAR tag StageScreen: 4
+04:43:17 HANGAR tag StageStrip: 4
+04:43:17 HANGAR OK, done, 0 s
+04:47:54 ARENATEST the ground stands under 32 of 32 lift places 0.0 s after the server started
+04:47:59 ARENATEST starts
+04:48:00 ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 52 ms, 13 MB of scripts
+04:48:01 ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 1.0 s, the slowest step 23 ms, 17 MB of scripts
+04:48:03 ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.4 s, the slowest step 39 ms, 20 MB of scripts
+04:48:18 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+04:48:18 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+04:48:18 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+04:48:18 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+04:48:19 ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+04:48:19 ARENATEST small: 15 of 15 still drive after 1 s
+04:48:39 ARENATEST small: 11 of 15 still drive after 21 s
+04:48:56 ARENATEST STUCK small tour 2 at -4640, 550, 2285, step 35 of 58, leans 0, touches: TankFarm
+04:49:00 ARENATEST small: 10 of 15 still drive after 41 s
+04:49:20 ARENATEST small: 10 of 15 still drive after 61 s
+04:49:22 ARENATEST STUCK small tour 2 at -3193, 425, -136, step 57 of 58, leans 0, touches: PowerPlant
+04:49:40 ARENATEST small: 8 of 15 still drive after 82 s
+04:49:49 ARENATEST PASS small tour 1: 12556 studs in 85 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 1: 2973 studs in 22 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 2: 12504 studs in 86 s, stuck 0, fell 0, leans 4 at most, middle at least 51 over the ground
+04:49:49 ARENATEST FAIL small tour 2: 8009 studs in 61 s, stuck 2, fell 0, leans 4 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 3: 12621 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+04:49:49 ARENATEST PASS small tour 3: 745 studs in 5 s, stuck 0, fell 0, leans 2 at most, middle at least 50 over the ground
+04:49:49 ARENATEST PASS small tour 4: 12558 studs in 84 s, stuck 0, fell 0, leans 3 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 4: 2808 studs in 20 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 5: 12553 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 5: 10260 studs in 72 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 6: 12513 studs in 86 s, stuck 0, fell 0, leans 0 at most, middle at least 49 over the ground
+04:49:49 ARENATEST PASS small tour 6: 2084 studs in 14 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 7: 11306 studs in 81 s, stuck 0, fell 0, leans 5 at most, middle at least 49 over the ground
+04:49:49 ARENATEST PASS small tour 8: 12549 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:49:49 ARENATEST PASS small tour 8: 1357 studs in 10 s, stuck 0, fell 0, leans 3 at most, middle at least 51 over the ground
+04:49:50 ARENATEST 15 giant mechs start, speed 22, size 304 x 330 x 80
+04:49:51 ARENATEST giant: 15 of 15 still drive after 1 s
+04:50:11 ARENATEST giant: 15 of 15 still drive after 21 s
+04:50:32 ARENATEST giant: 15 of 15 still drive after 41 s
+04:50:52 ARENATEST giant: 15 of 15 still drive after 62 s
+04:51:12 ARENATEST giant: 15 of 15 still drive after 82 s
+04:51:33 ARENATEST giant: 15 of 15 still drive after 102 s
+04:51:53 ARENATEST giant: 14 of 15 still drive after 123 s
+04:52:14 ARENATEST giant: 13 of 15 still drive after 143 s
+04:52:26 ARENATEST MET another giant tour 9 at -92, 113, 4255, step 24 of 35, leans 1, touches: Testgiant
+04:52:34 ARENATEST giant: 12 of 15 still drive after 163 s
+04:52:54 ARENATEST giant: 12 of 15 still drive after 184 s
+04:53:01 ARENATEST MET another giant tour 14 at 5760, 137, -132, step 32 of 91, leans 1, touches: Testgiant
+04:53:01 ARENATEST MET another giant tour 13 at 5707, 185, 140, step 31 of 93, leans 0, touches: only ground
+04:53:15 ARENATEST giant: 12 of 15 still drive after 204 s
+04:53:35 ARENATEST giant: 11 of 15 still drive after 224 s
+04:53:55 ARENATEST giant: 11 of 15 still drive after 245 s
+04:54:15 ARENATEST giant: 10 of 15 still drive after 265 s
+04:54:36 ARENATEST giant: 10 of 15 still drive after 285 s
+04:54:56 ARENATEST giant: 10 of 15 still drive after 306 s
+04:55:16 ARENATEST giant: 10 of 15 still drive after 326 s
+04:55:37 ARENATEST giant: 10 of 15 still drive after 346 s
+04:55:57 ARENATEST giant: 10 of 15 still drive after 367 s
+04:56:18 ARENATEST giant: 10 of 15 still drive after 387 s
+04:56:23 ARENATEST scene town: the mech is 92 studs tall
+04:56:23 ARENATEST scene town: the pilot is 5.2 studs tall
+04:56:35 ARENATEST scene containers: the mech is 92 studs tall
+04:56:35 ARENATEST scene containers: the pilot is 5.2 studs tall
+04:56:38 ARENATEST giant: 10 of 15 still drive after 407 s
+04:56:47 ARENATEST scene powerplant: the mech is 92 studs tall
+04:56:47 ARENATEST scene powerplant: the pilot is 5.2 studs tall
+04:56:58 ARENATEST giant: 10 of 15 still drive after 427 s
+04:56:59 ARENATEST scene tankfarm: the mech is 92 studs tall
+04:56:59 ARENATEST scene tankfarm: the pilot is 5.2 studs tall
+04:57:18 ARENATEST giant: 10 of 15 still drive after 448 s
+04:57:27 ARENATEST scene crushedcars: the mech is 92 studs tall
+04:57:27 ARENATEST scene crushedcars: the pilot is 5.2 studs tall
+04:57:39 ARENATEST giant: 10 of 15 still drive after 468 s
+04:57:39 ARENATEST scene quarry: the mech is 92 studs tall
+04:57:39 ARENATEST scene quarry: the pilot is 5.2 studs tall
+04:57:51 ARENATEST scene harbor: the mech is 92 studs tall
+04:57:51 ARENATEST scene harbor: the pilot is 5.2 studs tall
+04:57:59 ARENATEST giant: 10 of 15 still drive after 489 s
+04:58:04 ARENATEST scene buildingsite: the mech is 92 studs tall
+04:58:04 ARENATEST scene buildingsite: the pilot is 5.2 studs tall
+04:58:17 ARENATEST scene refinery: the mech is 92 studs tall
+04:58:17 ARENATEST scene refinery: the pilot is 5.2 studs tall
+04:58:20 ARENATEST giant: 9 of 15 still drive after 509 s
+04:58:40 ARENATEST giant: 9 of 15 still drive after 529 s
+04:58:48 ARENATEST scene antennas: the mech is 92 studs tall
+04:58:48 ARENATEST scene antennas: the pilot is 5.2 studs tall
+04:59:00 ARENATEST giant: 8 of 15 still drive after 549 s
+04:59:00 ARENATEST scene robotwreck: the mech is 92 studs tall
+04:59:00 ARENATEST scene robotwreck: the pilot is 5.2 studs tall
+04:59:12 ARENATEST scene trainwreck: the mech is 92 studs tall
+04:59:12 ARENATEST scene trainwreck: the pilot is 5.2 studs tall
+04:59:20 ARENATEST giant: 1 of 15 still drive after 570 s
+04:59:21 ARENATEST PASS giant tour 9: 12583 studs in 552 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 9: 4918 studs in 213 s, stuck 0, fell 0, leans 12 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 10: 12564 studs in 555 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 10: 12189 studs in 556 s, stuck 0, fell 0, leans 4 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 11: 12522 studs in 557 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 11: 3388 studs in 159 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 12: 12519 studs in 560 s, stuck 0, fell 0, leans 2 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 12: 2704 studs in 120 s, stuck 0, fell 0, leans 20 at most, middle at least 49 over the ground
+04:59:21 ARENATEST PASS giant tour 13: 12614 studs in 540 s, stuck 0, fell 0, leans 7 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 13: 10894 studs in 496 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 14: 12585 studs in 545 s, stuck 0, fell 0, leans 2 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 14: 3232 studs in 141 s, stuck 0, fell 0, leans 4 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 15: 12194 studs in 558 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 16: 12584 studs in 562 s, stuck 0, fell 0, leans 1 at most, middle at least 51 over the ground
+04:59:21 ARENATEST PASS giant tour 16: 5281 studs in 246 s, stuck 0, fell 0, leans 0 at most, middle at least 51 over the ground
+04:59:22 ARENATEST scene gianthand: the mech is 92 studs tall
+04:59:22 ARENATEST scene gianthand: the pilot is 5.2 studs tall
+04:59:33 ARENATEST fight 10 s: 33 bots, nearest rival 605 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+04:59:33 ARENATEST   still: Bot24 at -796, -4, 7201, UNDER the ground at 2
+04:59:34 ARENATEST scene giantleg: the mech is 92 studs tall
+04:59:34 ARENATEST scene giantleg: the pilot is 5.2 studs tall
+04:59:44 ARENATEST fight 20 s: 31 bots, nearest rival 696 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 1 lie, 1 under the ground
+04:59:44 ARENATEST   still: Bot4 at -661, 5, 7339, UNDER the ground at 8
+04:59:54 ARENATEST fight 30 s: 33 bots, nearest rival 492 studs off on average, 8 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 2 under the ground
+04:59:54 ARENATEST   still: Bot2 at -2754, 49, -1653, UNDER the ground at 58
+04:59:54 ARENATEST   still: SceneMech1 at 2140, 1349, nearest rival 264, touches only ground, speed 205, 0% whole
+04:59:54 ARENATEST   still: Bot26 at 1732, 62, 3357, UNDER the ground at 69
+05:00:01 ARENATEST scene platewall: the mech is 92 studs tall
+05:00:01 ARENATEST scene platewall: the pilot is 5.2 studs tall
+05:00:04 ARENATEST fight 40 s: 33 bots, nearest rival 569 studs off on average, 15 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+05:00:04 ARENATEST   still: Bot1 at 4173, 413, 1831, UNDER the ground at 739
+05:00:13 ARENATEST scene scrapheap: the mech is 92 studs tall
+05:00:13 ARENATEST scene scrapheap: the pilot is 5.2 studs tall
+05:00:14 ARENATEST fight 50 s: 32 bots, nearest rival 521 studs off on average, 19 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:00:24 ARENATEST fight 60 s: 30 bots, nearest rival 661 studs off on average, 25 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:00:24 ARENATEST   still: SceneMech1 at 2858, 976, nearest rival 506, touches only ground, speed 205, 0% whole
+05:00:26 ARENATEST scene fallengiant: the mech is 92 studs tall
+05:00:26 ARENATEST scene fallengiant: the pilot is 5.2 studs tall
+05:00:34 ARENATEST fight 70 s: 33 bots, nearest rival 611 studs off on average, 28 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:00:44 ARENATEST fight 80 s: 31 bots, nearest rival 513 studs off on average, 35 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:00:44 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 654, touches only ground, speed 205, 0% whole
+05:00:54 ARENATEST fight 90 s: 32 bots, nearest rival 548 studs off on average, 38 wrecked, 2 moved under 40 studs in 10 s, 1 lie, 1 under the ground
+05:00:54 ARENATEST   still: Bot4 at -992, -8, 6211, UNDER the ground at 1
+05:00:54 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 685, touches only ground, speed 205, 0% whole
+05:00:54 ARENATEST   still: Bot25 at 2974, 1071, nearest rival 731, touches ScrapHeap, speed 275, 96% whole
+05:01:05 ARENATEST fight 100 s: 31 bots, nearest rival 754 studs off on average, 45 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:01:05 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 252, touches only ground, speed 205, 0% whole
+05:01:15 ARENATEST fight 110 s: 32 bots, nearest rival 565 studs off on average, 50 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:01:15 ARENATEST   still: Bot7 at 1119, -2975, nearest rival 509, touches only ground, speed 0, 28% whole
+05:01:15 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 256, touches only ground, speed 205, 0% whole
+05:01:25 ARENATEST fight 120 s: 31 bots, nearest rival 631 studs off on average, 55 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:01:25 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 649, touches only ground, speed 205, 0% whole
+05:01:35 ARENATEST fight 130 s: 33 bots, nearest rival 545 studs off on average, 60 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:01:35 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 673, touches only ground, speed 205, 0% whole
+05:01:45 ARENATEST fight 140 s: 28 bots, nearest rival 546 studs off on average, 67 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+05:01:45 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 657, touches only ground, speed 205, 0% whole
+05:01:55 ARENATEST fight 150 s: 32 bots, nearest rival 536 studs off on average, 71 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+05:01:55 ARENATEST   still: Bot4 at -1305, -6, 6650, UNDER the ground at 1
+05:01:55 ARENATEST   still: SceneMech1 at -538, 1075, nearest rival 705, touches only ground, speed 205, 0% whole
+05:01:55 ARENATEST the fight ran 154 s, 71 wrecked, the worst bot stood still 10 of 15 times
+05:01:55 ARENATEST RESULT done, the bots fight on
+05:02:29 ARENATEST STUCK the crusher, 1103 studs before its goal, touches: Town
+05:02:29 ARENATEST the crusher walked for 5 s
+05:02:31 ARENATEST crushed: 7 parts are flat, 0 fell over: 2 sedan, 5 house
+05:03:32 ARENATEST the crusher walked for 4 s
+05:03:34 ARENATEST crushed: 82 parts are flat, 30 fell over: 3 cooler, 30 column, 4 tall_tank, 75 pipes
+05:04:01 ARENATEST the crusher walked for 2 s
+05:04:03 ARENATEST crushed: 0 parts are flat, 0 fell over: 
+05:04:20 ARENATEST STUCK the crusher, 1102 studs before its goal, touches: Town
+05:04:20 ARENATEST the crusher walked for 5 s
+05:04:22 ARENATEST crushed: 7 parts are flat, 0 fell over: 2 sedan, 5 house
+05:04:35 ARENATEST the crusher walked for 3 s
+05:04:37 ARENATEST crushed: 45 parts are flat, 12 fell over: 10 cottage, 12 pole, 15 house, 2 van, 3 bus, 6 sedan, 9 barn
+05:07:21 ARENATEST walls 1: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+05:07:21 ARENATEST walls 2: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+05:07:21 ARENATEST walls 3: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, -0 studs off the lift's
+05:07:22 ARENATEST walls 4: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, -0, 0 studs off the lift's
+05:07:22 ARENATEST walls 5: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+05:07:22 ARENATEST walls 6: 125 studs high, the mech is 110, the ground under the four sides is -0, -0, -0, -0 studs off the lift's
+05:07:22 ARENATEST walls 7: 125 studs high, the mech is 110, the ground under the four sides is 0, 0, 0, 0 studs off the lift's
+05:07:22 ARENATEST walls 8: 125 studs high, the mech is 110, the ground under the four sides is -0, -0, -0, -0 studs off the lift's
+05:07:41 ARENATEST walls after 0.5 s: 0 studs below their full height
+05:07:41 ARENATEST walls after 1.0 s: 0 studs below their full height
+05:07:42 ARENATEST walls after 1.5 s: 0 studs below their full height
+05:07:42 ARENATEST walls after 2.0 s: 0 studs below their full height
+05:07:43 ARENATEST walls after 2.6 s: 0 studs below their full height
+05:07:43 ARENATEST walls after 3.1 s: -0 studs below their full height
+05:07:44 ARENATEST walls after 3.6 s: -41 studs below their full height
+05:07:44 ARENATEST walls after 4.1 s: -104 studs below their full height
+05:07:45 ARENATEST walls after 4.6 s: -128 studs below their full height
+05:08:23 ARENATEST scene town: the mech is 92 studs tall
+05:08:23 ARENATEST scene town: the pilot is 5.2 studs tall
+05:08:37 ARENATEST scene containers: the mech is 92 studs tall
+05:08:37 ARENATEST scene containers: the pilot is 5.2 studs tall
+05:08:50 ARENATEST scene refinery: the mech is 92 studs tall
+05:08:50 ARENATEST scene refinery: the pilot is 5.2 studs tall
+05:10:08 ARENATEST scene scrapheap: the mech is 92 studs tall
+05:10:08 ARENATEST scene scrapheap: the pilot is 5.2 studs tall
+05:10:22 ARENATEST scene fallengiant: the mech is 92 studs tall
+05:10:22 ARENATEST scene fallengiant: the pilot is 5.2 studs tall
+05:10:36 ARENATEST scene trainwreck: the mech is 92 studs tall
+05:10:36 ARENATEST scene trainwreck: the pilot is 5.2 studs tall
+05:10:50 ARENATEST scene containers: the mech is 92 studs tall
+05:10:50 ARENATEST scene containers: the pilot is 5.2 studs tall
+05:11:27 ARENATEST scene refinery: the mech is 92 studs tall
+05:11:27 ARENATEST scene refinery: the pilot is 5.2 studs tall
+05:11:41 ARENATEST scene trainwreck: the mech is 92 studs tall
+05:11:41 ARENATEST scene trainwreck: the pilot is 5.2 studs tall
+05:11:56 ARENATEST scene containers: the mech is 92 studs tall
+05:11:56 ARENATEST scene containers: the pilot is 5.2 studs tall
+05:12:02 ARENATEST scene fallengiant: the mech is 92 studs tall
+05:12:02 ARENATEST scene fallengiant: the pilot is 5.2 studs tall
+05:12:21 ARENATEST scene antennas: the mech is 92 studs tall
+05:12:21 ARENATEST scene antennas: the pilot is 5.2 studs tall
+05:12:31 ARENATEST scene robotwreck: the mech is 92 studs tall
+05:12:31 ARENATEST scene robotwreck: the pilot is 5.2 studs tall
+05:12:58 ARENATEST scene trainwreck: the mech is 92 studs tall
+05:12:58 ARENATEST scene trainwreck: the pilot is 5.2 studs tall
