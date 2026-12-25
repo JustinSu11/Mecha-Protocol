@@ -24,7 +24,7 @@ end
 -- place: "yard" = around the spot where the crate lands, "sky" = high above it, "void" = far above that, where nothing else is
 local LIFT = 2.6 -- the broken ground stands this much higher than the yard's floor, so the floor needs no hole
 Player.SHOTS = {
-	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold" },
+	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold", front = { "glint" } },
 	{ name = "fall", at = 2.8, long = 2.4, place = "sky", pane = "fall", mirror = "gold", front = { "fall" } },
 	{ name = "punch", at = 5.2, long = 1.25, place = "sky", pane = "punch", mirror = "gold", front = { "punch" } },
 	{ name = "wide", at = 6.45, long = 1.45, place = "yard", pane = "wide", mirror = "gold", front = { "wide" } },
@@ -39,14 +39,17 @@ Player.SHOTS = {
 }
 -- The skies of the film as flat pictures far behind everything. f = the way it faces, l r b t = its edges one step away
 local PANES = {
-	day = { f = V(0.1475, 0.4733, 0.8684), l = -1.1669, r = 1.1907, b = -0.3692, t = 0.5691, steps = { 0, 0.5, 1.3, 2.05, 2.6 } },
+	day = { f = V(0.1475, 0.4733, 0.8684), l = -1.1669, r = 1.1907, b = -0.3692, t = 0.5691, steps = 8 },
 	fall = { f = V(-0.23, 0.134, 0.9639), l = -1.2643, r = 1.1977, b = -0.6150, t = 0.6113 },
 	punch = { f = V(0.0735, 0.9344, 0.3486), l = -1.4095, r = 1.2514, b = -0.6496, t = 0.6983 },
 	wide = { f = V(0.1058, 0.5468, 0.8305), l = -1.2077, r = 1.2098, b = -0.4663, t = 0.5657 },
 	show = { f = V(-0.0033, 0.2105, 0.9776), l = -0.7810, r = 0.7827, b = -0.1811, t = 0.2891 },
 }
+-- where the sun was cut out of the day's sky, in pixels, and the step of the sky at every 0.09 s
+local SUN_CUT = Vector2.new(787, 197)
+local SKY_STEPS = { 0, 0, 0, 0, 0.3, 0.83, 1.13, 1.41, 1.67, 1.86, 2, 2.29, 2.53, 2.75, 2.93, 3.13, 3.37, 3.59, 3.82, 4.04, 4.41, 4.68, 4.89, 5.1, 5.5, 5.84, 6.18, 6.46, 6.64, 6.85, 6.98, 7 }
 -- the pictures on cards are drawn for this brightness at exposure 0, so that Roblox's tone curve gives back the film's colors
-local CARD = 4
+local CARD = 3
 -- how the metal's surroundings turn in the shots of the gun, as the film turns them
 local MIRROR_TURN = { build = -0.25, m1 = 0, m2 = 0.7 }
 -- the giant letters stand this much farther from the gate than the crate, so that the sky is open over them
@@ -320,7 +323,7 @@ function Player.new(kit)
 	OSWALD.Weight = Enum.FontWeight.SemiBold
 	local grade, kind, title = text(OSWALD, kit.color, kit.label.grade:upper()), text(PLAIN, hex("C9D2DE"), kit.label.type), text(OSWALD, Color3.new(1, 1, 1), kit.label.name:upper())
 	local pips = {}
-	for i = 1, 12 do pips[i] = make("Frame", { BorderSizePixel = 0, BackgroundColor3 = hex("4A4F5A"), ZIndex = 9 }, name) end
+	for i = 1, 12 do pips[i] = make("Frame", { BorderSizePixel = 0, BackgroundColor3 = hex("4A4F5A"), ZIndex = 9 }, name); local K = NumberSequenceKeypoint.new; make("UIGradient", { Rotation = 16.7, Transparency = NumberSequence.new({ K(0, 1), K(0.12, 1), K(0.15, 0), K(0.85, 0), K(0.88, 1), K(1, 1) }) }, pips[i]) end
 	local function nameCard(t, high, left)
 		name.Visible = t > 0
 		if t <= 0 then return end
@@ -329,15 +332,15 @@ function Player.new(kit)
 		local slide = (1 - q) * -40 * u
 		shade.Position, shade.Size, shade.BackgroundTransparency = UDim2.fromOffset(left, y - 34 * u), UDim2.fromOffset(high * 16 / 9 * 0.46 * q, 168 * u), 1 - a
 		stripe.Position, stripe.Size, stripe.BackgroundTransparency = UDim2.fromOffset(x - 24 * u, y - 34 * u), UDim2.fromOffset(6 * u, 168 * u * q), 1 - a
-		for label, spec in { [grade] = { 0, -4, 24, 1 }, [title] = { 0, 42, 56, 1.6 } } do
+		for label, spec in { [grade] = { 0, -7, 28, 1 }, [title] = { 0, 37, 70, 1.6 } } do
 			label.TextSize, label.TextTransparency = spec[3] * u * 1.25, 1 - a
 			label.Size, label.Position = UDim2.fromOffset(0, spec[3] * u * 1.3), UDim2.fromOffset(x + slide * spec[4], y + (spec[2] - spec[3] * 0.65) * u)
 		end
-		kind.TextSize, kind.TextTransparency, kind.Size = 21 * u * 1.15, 1 - a, UDim2.fromOffset(0, 24 * u * 1.3)
-		kind.Position = UDim2.fromOffset(x + slide + grade.AbsoluteSize.X + 14 * u, y + (-4 - 24 * 0.65) * u)
+		kind.TextSize, kind.TextTransparency, kind.Size = 29 * u, 1 - a, UDim2.fromOffset(0, 24 * u * 1.3)
+		kind.Position = UDim2.fromOffset(x + slide + grade.AbsoluteSize.X + 14 * u, y + (-7 - 24 * 0.65) * u)
 		for i, pip in pips do
 			local on = clamp((t - 0.3 - i * 0.06) / 0.08)
-			pip.Position, pip.Size = UDim2.fromOffset(x + (i - 1) * 31 * u, y + 88 * u), UDim2.fromOffset(25 * u, 15 * u)
+			pip.Position, pip.Size = UDim2.fromOffset(x + (i - 1) * 31 * u, y + 88 * u), UDim2.fromOffset(29.5 * u, 15 * u)
 			pip.BackgroundColor3 = hex("4A4F5A"):Lerp(kit.color, on)
 			pip.BackgroundTransparency = mix(1, mix(0.45, 0, on), a)
 		end
@@ -351,7 +354,8 @@ function Player.new(kit)
 	table.insert(undo, function() for _, item in parked do item.Parent = Lighting end end)
 	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
 	if clouds then set(clouds, "Enabled", clouds.Enabled) end
-	for _, key in { "ClockTime", "GeographicLatitude", "Brightness", "Ambient", "OutdoorAmbient", "ColorShift_Top", "EnvironmentSpecularScale", "EnvironmentDiffuseScale", "ExposureCompensation", "GlobalShadows", "ShadowSoftness", "FogEnd" } do set(Lighting, key, Lighting[key]) end
+	for _, key in { "ClockTime", "GeographicLatitude", "Brightness", "Ambient", "OutdoorAmbient", "ColorShift_Top", "EnvironmentSpecularScale", "EnvironmentDiffuseScale", "ExposureCompensation", "GlobalShadows", "ShadowSoftness", "FogColor", "FogStart", "FogEnd" } do set(Lighting, key, Lighting[key]) end
+	Lighting.FogColor, Lighting.FogStart, Lighting.FogEnd = Color3.new(), 99000, 100000 -- without an Atmosphere the old fog works, and it would cover the skies
 	set(camera, "CameraType", Enum.CameraType.Scriptable)
 	set(camera, "FieldOfView", camera.FieldOfView)
 	set(camera, "CFrame", camera.CFrame)
@@ -386,10 +390,10 @@ function Player.new(kit)
 	local panes = {}
 	for key, pane in PANES do
 		local out = { group = group("Sky-" .. key), cards = {}, faces = {}, pictures = {} }
-		local steps = if pane.steps then #pane.steps else 1
+		local steps = pane.steps or 1
 		for i = 1, steps do out.pictures[i] = {} end
-		local w, h = (pane.r - pane.l) * FAR / 6, (pane.t - pane.b) * FAR / 2
-		for i = 0, 5 do for j = 0, 1 do
+		local w, h = (pane.r - pane.l) * FAR / 6, (pane.t - pane.b) * FAR / 3
+		for i = 0, 5 do for j = 0, 2 do
 			local part = make("Part", { CastShadow = false, Transparency = 1, Size = V(w, h, 0.2), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Locked = true }, out.group)
 			local face = make("SurfaceGui", { Face = Enum.NormalId.Back, LightInfluence = 0, MaxDistance = 1e6, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(512, 512), ZOffset = -1, ZIndexBehavior = Enum.ZIndexBehavior.Global }, part)
 			table.insert(out.faces, face)
@@ -397,17 +401,29 @@ function Player.new(kit)
 			table.insert(out.cards, { part, place })
 			for step = 1, steps do
 				local name = if pane.steps then `sky-{key}{step}-{i // 3 + 1}` else `sky-{key}-{i // 3 + 1}`
-				table.insert(out.pictures[step], make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(name), ImageRectOffset = Vector2.new(i % 3 * 1024 / 3, j * 512), ImageRectSize = Vector2.new(1024 / 3, 512), ZIndex = step }, face))
+				table.insert(out.pictures[step], make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(name), ImageRectOffset = Vector2.new(i % 3, j) * 1024 / 3, ImageRectSize = Vector2.new(1024, 1024) / 3, ZIndex = step }, face))
 			end
 		end end
 		panes[key] = out
 	end
 	-- the yard's own lamps: they go dim and warm with the dark
-	local yardGlow, yardNeon = {}, {}
+	local yardGlow, yardNeon, yardSigns = {}, {}, {}
 	if kit.yard then
 		for _, item in kit.yard:GetDescendants() do
 			if item:IsA("SurfaceAppearance") and item.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None then table.insert(yardGlow, { item, item.EmissiveStrength, item.EmissiveTint })
-			elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then table.insert(yardNeon, { item, item.Color }) end
+			elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then table.insert(yardNeon, { item, item.Color })
+			elseif item:IsA("SurfaceGui") then table.insert(yardSigns, { item, item.Brightness, item.LightInfluence }) end
+		end
+	end
+	-- what stands where the letters stand, or where the crate lands, is unseen while the film is there
+	if kit.yard then
+		for _, item in kit.yard:GetDescendants() do
+			if item:IsA("BasePart") and item.Transparency < 1 and item.Position.Y + item.ExtentsSize.Y / 2 > F.Y + 12 then
+				for _, spot in { { F, -300, 300, -330, 300 }, { SHOW, -1100, 1100, -380, 900 } } do
+					local own = spot[1]:PointToObjectSpace(item.Position)
+					if own.X > spot[2] and own.X < spot[3] and own.Z > spot[4] and own.Z < spot[5] and own.Y > 0 and own.Y < 400 then set(item, "Transparency", 1); break end
+				end
+			end
 		end
 	end
 	local glowIs = -1
@@ -417,24 +433,34 @@ function Player.new(kit)
 		glowIs = key
 		local tint = Color3.new(1, 1, 1):Lerp(hex("FFB46A"), warm)
 		for _, one in yardGlow do one[1].EmissiveStrength = one[2] * key; one[1].EmissiveTint = if key == 1 then one[3] else tint end
+		for _, one in yardSigns do one[1].Brightness = one[2] * key end
 		for _, one in yardNeon do local c = one[2]; one[1].Color = if key == 1 then c else Color3.new(c.R * tint.R * math.min(key, 1), c.G * tint.G * math.min(key, 1), c.B * tint.B * math.min(key, 1)) end
 	end
 	table.insert(undo, function() yardLamps(1, 0) end)
-	-- the sun, the black disc and its rays
-	local sunGroup = group("Suns")
-	local sunFaces = {}
-	local function sunCard(image)
-		local part = make("Part", { CastShadow = false, Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Locked = true }, sunGroup)
-		local face = make("SurfaceGui", { Face = Enum.NormalId.Back, LightInfluence = 0, MaxDistance = 1e6, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(1024, 1024) }, part)
-		table.insert(sunFaces, face)
-		return { part, make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(image) }, face) }
+	-- the sun on the day's sky: 32 small pictures of how the black disc slides over it, each fading into the next
+	local dusk = {}
+	do
+		local pane, own = PANES.day, SUN_CUT
+		local w, h = (pane.r - pane.l) * FAR / 2048 * 508, (pane.t - pane.b) * FAR / 1024 * 508
+		local part = make("Part", { CastShadow = false, Transparency = 1, Size = V(w, h, 0.2), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Locked = true }, panes.day.group)
+		local face = make("SurfaceGui", { Face = Enum.NormalId.Back, LightInfluence = 0, MaxDistance = 1e6, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(512, 512), ZOffset = -1, ZIndexBehavior = Enum.ZIndexBehavior.Global }, part)
+		table.insert(panes.day.faces, face)
+		table.insert(panes.day.cards, { part, CFrame.lookAlong(Vector3.zero, pane.f) * CF(pane.l * FAR + (own.X + 256) * (pane.r - pane.l) * FAR / 2048, pane.t * FAR - (own.Y + 256) * (pane.t - pane.b) * FAR / 1024, 4 - FAR) })
+		for layer = 1, 2 do
+			dusk[layer] = {}
+			for sheet = 1, 2 do dusk[layer][sheet] = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(`dusk-{sheet}`), ImageRectSize = Vector2.new(508, 508) * kit.half, ZIndex = layer }, face) end
+		end
 	end
-	local sunC, discC, coronaA, coronaB = sunCard("sun"), sunCard("disc"), sunCard("corona-1"), sunCard("corona-2")
-	local function putSun(card, way, far, radius, clear, side, turn)
-		local eye = camera.CFrame.Position
-		card[1].Size = V(radius * far * 2, radius * far * 2, 0.2)
-		card[1].CFrame = CFrame.lookAt(eye + way * far, eye) * A(0, math.pi, 0) * CF(side or 0, 0, 0) * A(0, 0, turn or 0)
-		card[2].ImageTransparency = clear
+	local function drawSun(t) -- t = seconds of the day shot
+		local x = math.clamp(t / 0.09, 0, 31)
+		for layer = 1, 2 do
+			local cell = math.min(x // 1 + layer - 1, 31)
+			for sheet = 1, 2 do
+				local label, mine = dusk[layer][sheet], cell // 16 + 1 == sheet
+				label.ImageTransparency = if not mine then 1 elseif layer == 1 then 0 else 1 - x % 1
+				if mine then label.ImageRectOffset = Vector2.new(cell % 4 * 512 + 2, cell % 16 // 4 * 512 + 2) * kit.half end
+			end
+		end
 	end
 
 	local FIRE_COLD, FIRE_HOT, TOT = hex("DFE8FF"), hex("FF2D2D"), 0.56
@@ -471,7 +497,7 @@ function Player.new(kit)
 			if look.from then sunFrom(place:VectorToWorldSpace(look.from.Unit)) else sunFrom(F:VectorToWorldSpace(V(0.50, 0.66, -0.56).Unit)) end
 			Lighting.GlobalShadows, Lighting.ShadowSoftness = true, 0.2
 			show(crateGroup, tr.crate ~= nil); show(gunGroup, tr.gunp ~= nil); show(words, id == "show")
-			show(riseGroup, id == "rise"); show(sunGroup, id == "day" or shot.place == "sky")
+			show(riseGroup, id == "rise")
 			wall.Parent = if shot.back then folder else nil
 		end
 		show(ground, T >= HIT and T < 17.45)
@@ -492,19 +518,13 @@ function Player.new(kit)
 			Lighting.ExposureCompensation = look.exposure + math.log(P:at(x, 5), 2)
 		end
 		if id == "day" then
-			local steps, pictures = PANES.day.steps, panes.day.pictures
-			for i, at in steps do
-				local clear = if i == 1 then 0 else 1 - clamp((t - steps[i - 1]) / (at - steps[i - 1]))
-				for _, picture in pictures[i] do picture.ImageTransparency = clear end
+			-- how far each step of the sky has come over the one before it
+			local at = math.clamp(t / 0.09, 0, #SKY_STEPS - 1.001)
+			local step = mix(SKY_STEPS[at // 1 + 1], SKY_STEPS[at // 1 + 2], at % 1)
+			for i, pictures in panes.day.pictures do
+				for _, picture in pictures do picture.ImageTransparency = 1 - clamp(step - i + 2) end
 			end
-			local way, R = F:VectorToWorldSpace(V(0.10, 0.60, 0.79).Unit), 0.038
-			putSun(sunC, way, 2030, 9 * R, ss(0.55, 0.9, dark)); putSun(discC, way, 2010, 1.035 * R, 0, prog * R * 2010)
-			putSun(coronaA, way, 2000, 9 * R, 1 - rays); putSun(coronaB, way, 1999, 9 * R, 1)
-		elseif shot.place == "sky" then
-			local way = place:VectorToWorldSpace(if id == "fall" then V(0.16, 0.30, 0.94).Unit else V(0.1, 0.9, 0.32).Unit)
-			local R = if id == "fall" then 0.040 else 0.055
-			putSun(sunC, way, 3000, 0.0001, 1); putSun(discC, way, 3000, 0.0001, 1)
-			putSun(coronaA, way, 3001, 9 * R, 0, 0, -0.012 * T); putSun(coronaB, way, 3002, 9 * R, 0.5 - 0.5 * math.sin(T * 2.1), 0, 0.012 * T)
+			drawSun(t)
 		end
 
 		local bright = CARD / 2 ^ Lighting.ExposureCompensation
@@ -512,7 +532,6 @@ function Player.new(kit)
 			for _, one in panes[shot.pane].cards do one[1].CFrame = CF(eye) * F.Rotation * one[2] end
 			for _, face in panes[shot.pane].faces do face.Brightness = bright end
 		end
-		for _, face in sunFaces do face.Brightness = bright end
 		wallFace.Brightness = bright
 		yardLamps(if id == "day" then mix(1, LOOKS.yard.glow, dark) else look.glow or LOOKS.yard.glow, if id == "day" then dark else 1)
 
@@ -682,7 +701,12 @@ function Player.new(kit)
 		if tr.crate then return CF((base * pose(tr.crate:vec(x, 0), tr.crate:turn(x, 3))).Position) * base.Rotation end
 		return base
 	end
-	function film.glowSet(strength) for _, one in yardGlow do one[1].EmissiveStrength = one[2] * strength end; glowIs = -1 end
+	function film.glowSet(strength)
+		for _, one in yardGlow do one[1].EmissiveStrength = one[2] * strength end
+		for _, one in yardSigns do one[1].Brightness = one[2] * strength end
+		for _, one in yardNeon do local c = one[2]; one[1].Color = Color3.new(c.R * strength, c.G * strength, c.B * strength) end
+		glowIs = -1
+	end
 	function film.relight() lastShot = nil end
 	function film.clear()
 		for i = #undo, 1, -1 do pcall(undo[i]) end

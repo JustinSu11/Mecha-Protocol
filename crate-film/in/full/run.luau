@@ -20,7 +20,7 @@ local function frame()
 	local yard = workspace:FindFirstChild("SoloYard")
 	if trial and yard and yard:GetAttribute("HangarMiddle") then
 		local Plan = require(trial.giant_plan)
-		return Plan.axes(yard, 1) * CFrame.new(0, 0, Plan.ARENA - 560)
+		return Plan.axes(yard, 2) * CFrame.new(0, 0, Plan.ARENA - 560)
 	end
 	return CFrame.new(0, 0, 0)
 end
