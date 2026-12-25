@@ -972,6 +972,75 @@ def put_debris(places, count=80):
     print(len(found), "pieces in the earth around the giant")
 
 
+# Feet of cliffs that looked soft to the critic. The first blocks lie there.
+SOFT = ((-412, 2232), (-420, 2192), (-424, 2150))
+
+
+def put_fallen(places, most=170, apart=130):
+    """Blocks that broke off a cliff and lie at its foot, half sunk: a large one, a smaller one beside it and loose stone.
+    Without them the lowest steps of a cliff look like soft lumps from up close (docs/maps/arena-critique.md, row 10). The feet of low
+    steps come first, because those look softest."""
+    land, random = places.land, np.random.default_rng(21)
+
+    def around(cells, look):
+        return look(land.height, footprint=np.hypot(*np.mgrid[-cells : cells + 1, -cells : cells + 1]) <= cells)
+
+    # 24 studs of the map are 60 in the game: no mech climbs what rises that much within 20 studs, so nobody drives there. Right at
+    # the cliff they would vanish in it, because its layers stand out.
+    foot = (around(5, ndimage.maximum_filter) > land.height + 24) & (land.slope < 24)
+    foot &= around(2, ndimage.maximum_filter) < land.height + 12
+    across, along = np.meshgrid(AXIS, AXIS)
+    foot &= (land.road > 100) & (np.hypot(across, along) < RADIUS - 100) & ~land.earth
+    for x, y in land.pads:
+        foot &= np.maximum(np.abs(across - x), np.abs(along - y)) > 130
+    for x, y, *_ in land.sites:
+        foot &= np.hypot(across - x, along - y) > 290
+
+    def lay(x, y, radius):
+        """A block with that radius, set down on the lowest ground under it, and never over an edge."""
+        i, j = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
+        under = land.height[i - 1 : i + 2, j - 1 : j + 2]
+        if (
+            land.road[i, j] < 90
+            or land.slope[i, j] > 30
+            or under[1, 1] - land.height[i - 4 : i + 5, j - 4 : j + 5].min() > 8
+        ):
+            return False
+        turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(random.uniform(-0.3, 0.3), 4, "X")
+        scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
+        frame = Matrix.Translation((x, y, float(under.min()))) @ turn
+        places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
+        return True
+
+    spots, found = np.argwhere(foot), []
+    rise = ndimage.maximum_filter(land.height, 15) - land.height
+    order = rise[foot] + random.uniform(0, 40, len(spots))
+    for x, y in SOFT:
+        order[np.hypot(AXIS[spots[:, 1]] - x, AXIS[spots[:, 0]] - y).argmin()] = -1
+    for index in np.argsort(order):
+        row, column = spots[index]
+        x, y = float(AXIS[column]), float(AXIS[row])
+        if order[index] >= 0 and any(math.hypot(x - a, y - b) < apart for a, b in found):
+            continue
+        if not lay(x, y, random.uniform(10, 15)):
+            continue
+        found.append((x, y))
+        near = spots[np.hypot(spots[:, 0] - row, spots[:, 1] - column) * CELL < 34]
+        near = near[np.hypot(near[:, 0] - row, near[:, 1] - column) * CELL > 9]
+        near = near[random.permutation(len(near))[:3]]
+        for a, b in near[:1]:
+            lay(float(AXIS[b]), float(AXIS[a]), random.uniform(6, 10))
+        # Loose stone costs a fifth of a block's triangles.
+        for a, b in near[1:]:
+            size = round(float(random.uniform(0.6, 1.1)), 3)
+            turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            frame = Matrix.Translation((float(AXIS[b]), float(AXIS[a]), float(land.height[a, b]) - 0.4)) @ turn
+            places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
+        if len(found) == most:
+            break
+    print(len(found), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
+
+
 WAYS = np.radians(np.arange(0, 360, 3))
 FAR = np.arange(24, 2400, 8.0)
 # A player looks from this high over a lift. What they go to is at most this far away, and stands this high over what is in
@@ -1216,6 +1285,7 @@ def fix(land, path):
     put_tracks(places, turns, kind)
     put_road_stones(places, turns, kind)
     put_plants(places, turns, kind)
+    put_fallen(places)
     with open(path) as file:
         listed = json.load(file)
     fixed, listed["prints"] = prints_of([game(place) for place in places.fixed])
