@@ -16,6 +16,7 @@ from scipy import ndimage as nd
 from scipy.interpolate import CubicSpline, splev, splprep
 from scipy.spatial import cKDTree
 
+import arena_export
 import arena_sight
 
 R = 3200  # from the middle to the edge
@@ -747,6 +748,8 @@ def main(giant, out):
     # Rock that is thinner than 40 studs in the game stands up like a blade.
     disc = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
     h = np.minimum(h, nd.grey_opening(h, footprint=disc) + 1.5)
+    marks = np.concatenate([np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)])
+    h = arena_export.rutted(h, marks, pads, sites)
     gy, gx = np.gradient(h, CELL)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     np.savez_compressed(
@@ -754,7 +757,7 @@ def main(giant, out):
         h=h.astype(np.float32),
         slope=slope.astype(np.float32),
         road=road.astype(np.float32),
-        roads=np.concatenate([np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)]),
+        roads=marks,
         pads=pads,
         sites=sites,
         earth=earth,
