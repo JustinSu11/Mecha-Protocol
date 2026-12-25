@@ -75,3 +75,8 @@ digits text: nothing at level 1. Highest level: on all visible gates, right way 
 ground, view high at level 3, brightness of the shiny corner and distance to the picture at the highest level:
 highest level 186 | SmoothPlastic 205, off by 20.8 | Plaster 183, 4.0 | Fabric 184, 3.6 | Sand 192, 7.8, a faint edge stays | Concrete 186, 3.0 | Cardboard 187, 3.5
 None of them shows a pattern of its own. The level 1 pictures are made with Plaster: no shine, nothing else changed.
+
+SHORT START WITH tmp/hangar-play-2 (5fd54529), highest level, package cf212736: build HANGAR OK 41 s, done HANGAR OK
+No red line. PLAYTEST DONE came. Warning: picture 138085518828527 has no content.
+bay: ambient 168/161/151, sun 2.30, exposure 0.50. yard: ambient 188/176/168, sun 3.70. Biggest change of light in one frame 1 %, in front of a screen 4 %
+screens: own mech 9 parts, small 12 (45 ms), giant 368 (23 ms). LIVE and FINAL with five squads, strips right.
