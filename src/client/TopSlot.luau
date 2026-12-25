@@ -22,6 +22,13 @@ local INVITE_WIDTH = 300
 
 -- The announcement while it is up. It has the top slot, so the card goes below it.
 TopSlot.banner = nil :: NoticeLayout.Rect?
+-- Whether a card for a rare part is up, or waits for its turn.
+TopSlot.hasCard = false
+
+-- A phone has no room for these and for the tip, the goal and the lines in the middle, so those make way for a moment.
+function TopSlot.takesRoom(screen: Vector2): boolean
+	return (TopSlot.banner ~= nil or TopSlot.hasCard) and EdgeColumn.isSmall(screen.X, screen.Y)
+end
 
 local function isShown(item: GuiObject): boolean
 	local at: Instance? = item

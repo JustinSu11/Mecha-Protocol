@@ -412,6 +412,9 @@ function HangarHead.onFoot(gui: ScreenGui, isOnFoot: boolean)
 	setEnd("menu", if isOnFoot and row > 0 then row else nil)
 end
 
+-- How far the goal and the tip reach from the screen's right edge.
+HangarHead.CARDS = SIDE + math.max(GOAL_WIDTH, TIP_WIDTH)
+
 -- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.
 function HangarHead.below(gui: ScreenGui): number
 	return under(gui, { "level", "goal", "tip" })

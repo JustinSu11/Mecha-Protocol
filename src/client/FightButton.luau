@@ -60,7 +60,7 @@ export type FightButton = {
 	ask: (join: boolean | "home") -> (),
 }
 
-local shown, room, ends = false, 0, 0
+local shown, room, ends, reach = false, 0, 0, 0
 
 -- Whether it is on the screen, so that nothing else says what it says.
 function FightButton.isShown(): boolean
@@ -73,6 +73,10 @@ function FightButton.room(): number
 end
 function FightButton.ends(): number
 	return ends
+end
+-- How far it reaches to each side of the screen's middle over a mech.
+function FightButton.reach(): number
+	return reach
 end
 
 function FightButton.create(gui: ScreenGui): FightButton
@@ -220,7 +224,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 		})
 		column.Visible = shown
 		listen(shown)
-		room, ends = 0, 0
+		room, ends, reach = 0, 0, 0
 		if not shown then
 			return
 		end
@@ -307,6 +311,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 			column.AnchorPoint = Vector2.new(0.5, 0)
 			column.Position = UDim2.new(0.5, 0, 0, y)
 			ends = y + tall
+			reach = (if waiting then queued.Size.X.Offset else fit.wide) / 2
 		else
 			local below = if screen.X < NARROW then ABOVE_THUMBS else BOTTOM
 			column.AnchorPoint = Vector2.new(0.5, 1)

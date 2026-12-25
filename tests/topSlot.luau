@@ -113,4 +113,30 @@ for name, size in { small = { 715, 322 }, SE = { 667, 375 }, iPhone = { 874, 402
 	end
 	assert(#TopSlot.blockers(over) == 0, `{name}: a hidden button takes room`)
 end
+
+-- The tip, the goal and the lines took all the room on the smallest iPhone, so the card for a rare part never came, and
+-- the announcement lay over the goal (Studio's device emulator, 2026-12-25). They make way there, and the card fits.
+local phones = { ["on its side"] = { 667, 375 }, upright = { 375, 667 } }
+for name, size in phones do
+	local screen = Vector2.new(size[1], size[2] - BAR)
+	assert(not TopSlot.takesRoom(screen), `{name}: the tip hides for nothing`)
+	TopSlot.hasCard = true
+	assert(TopSlot.takesRoom(screen), `{name}: the tip stays in the way of the card`)
+	TopSlot.hasCard, TopSlot.banner = false, { left = 100, right = 500, top = 2, bottom = 40 }
+	assert(TopSlot.takesRoom(screen), `{name}: the goal stays under the announcement`)
+	TopSlot.banner = nil
+	column = {}
+	for _, row in { EdgeColumn.SHOP, EdgeColumn.MENU, EdgeColumn.SETTINGS } do
+		local left, middle, wide = EdgeColumn.place(row, screen.X, screen.Y, false)
+		table.insert(column, button(left, middle, wide, true))
+	end
+	local blockers = TopSlot.blockers({ AbsolutePosition = Vector2.zero, AbsoluteSize = screen })
+	local card = NoticeLayout.placeCard(screen.X, screen.Y, BAR, 8, blockers, "Dana made it from 10 parts", "")
+	assert(card.fits, `{name}: no room for a rare part's card in the hangar`)
+end
+for name, size in { iPad = { 820, 1180 }, PC = { 1280, 720 } } do
+	TopSlot.hasCard = true
+	assert(not TopSlot.takesRoom(Vector2.new(size[1], size[2] - BAR)), `{name}: there is room for both`)
+end
+
 print("An announcement leaves the shop, the menu and the settings free on a phone")
