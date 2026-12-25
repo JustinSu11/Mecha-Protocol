@@ -193,6 +193,13 @@ local function still(name: string, isBreak: boolean, isBig: boolean, isCalm: boo
 	if isBig then
 		stage, names = BIG, { "CombBig" }
 		look(stage * CFrame.lookAt(Vector3.new(60, 190, 560), Vector3.new(0, 130, 0)), 60)
+	elseif name:sub(1, 3) == "At " then
+		-- The two mechs from that many studs away, always as big in the picture, to see what a weak device leaves out.
+		local away = tonumber(name:match("%d+")) or 260
+		look(
+			stage * CFrame.lookAt(Vector3.new(0, 44 + away * 0.07, away), Vector3.new(0, 44, 0)),
+			math.deg(2 * math.atan(121 / away))
+		)
 	else
 		look(stage * CFrame.lookAt(Vector3.new(0, 62, 260), Vector3.new(0, 44, 0)), 50)
 	end
@@ -329,6 +336,6 @@ workspace:GetAttributeChangedSignal("CombShow"):Connect(function()
 		warn(`COMB PROBLEM: no age in {wanted}`)
 		return
 	end
-	still(wanted, wanted:find("Break") ~= nil, wanted:sub(1, 3) == "Big", wanted:find("Calm") ~= nil, age, mine)
+	still(wanted, wanted:find("Break") ~= nil, wanted:sub(1, 3) == "Big", wanted:find("Calm") ~= nil or wanted:sub(1, 3) == "At ", age, mine)
 end)
 print("COMB ready")
