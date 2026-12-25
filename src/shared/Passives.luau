@@ -52,7 +52,7 @@ Passives.list = {
 		name = "Second wind",
 		text = "a broken shield comes back at 25% strength after 10 seconds, even under fire, once per match",
 	},
-	{ name = "Spring", text = "boosting makes the mech hop about 15 studs, even without thrusters" },
+	{ name = "Spring", text = "the jump key makes the mech hop about 15 studs, even without thrusters" },
 	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
 	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
 	{ name = "Balance", text = "the mech turns 10% faster" },
@@ -100,7 +100,7 @@ function Passives.brace(forward: number): number
 end
 
 -- The share of collision damage a mech with Ramjet deals. Both are flat speeds: how fast it moves, and how fast its
--- movement parts can carry it. The server can't see the boost key, but only thrusters get a mech past its own speed.
+-- movement parts can carry it. Only thrusters get a mech past its own speed.
 function Passives.ramjet(speed: number, own: number): number
 	return if speed > own + RAMJET_MARGIN then RAMJET_SHARE else 1
 end

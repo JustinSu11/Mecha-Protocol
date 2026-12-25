@@ -62,10 +62,9 @@ return {
 	Repair = { { 89048387694715, 0.09 } },
 	LowPower = { { 107144626284060, 0.09 } },
 	HitMark = { { 85728580108576, 0.12 } },
-	-- These four wait for their files, and for Justin's pick between two versions. The volumes fit the first.
+	-- These three wait for their files, and for Justin's pick between two versions. The volumes fit the first.
 	Spotted = { { 0, 0.09 } },
 	EnergyEmpty = { { 0, 0.32 } },
-	BoostEmpty = { { 0, 0.14 } },
 	AbilityReady = { { 0, 0.09 } },
 	Wheels = { { 78097777262536, 0.12 } },
 	Skate = { { 130061632530434, 0.13 } },

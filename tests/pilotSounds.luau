@@ -195,14 +195,12 @@ end
 -- Nothing is heard before the fight, or from what already was when the mech joins it.
 local own = newMech("7", { "JunkCannon", "JunkMachineGun", "JunkBlink", "JunkFrame", "JunkFrame", "JunkFrame" }, {
 	Hits = 3,
-	BoostLeft = 0,
 	AbilityReadyAt = now - 1,
 })
 expect("", "A mech in the hangar")
 own.values.Hits = 4
 own.values.Armed = true
 expect("", "A mech that joins the fight", 5)
-own.values.BoostLeft = 1
 
 -- Justin on 2026-12-25: "When the player gets hit it should sound the same as when other mechs get hit", and so should a
 -- part that breaks off. Both are heard where they happen, so nothing comes on top.
@@ -216,19 +214,6 @@ hear()
 other.values.Hits = 1
 takeOff(other, "JunkFrame", workspace)
 expect("", "Another mech")
-
--- The boost runs out once, however long the key is held after that. Then it fills and can run out again.
-for _, left in { 0.5, 0.01 } do
-	own.values.BoostLeft = left
-	expect("", "Some boost is left")
-end
-own.values.BoostLeft = 0
-expect("BoostEmpty", "The boost ran out", 60)
-own.values.BoostLeft = 0.2
-expect("", "The boost fills")
-own.values.BoostLeft = 0
-expect("BoostEmpty", "The boost ran out again")
-own.values.BoostLeft = 1
 
 -- The ability is ready again once its time is over.
 own.values.AbilityReadyAt = now + 2
@@ -296,7 +281,7 @@ tell({ Foe = false })
 expect("Spotted", "An enemy that is spotted again")
 
 -- The end of the mech has sounds of its own, so what happened to it last isn't heard on top.
-own.values.AbilityReadyAt, own.values.BoostLeft = now + 1, 0.5
+own.values.AbilityReadyAt = now + 1
 hear()
 own.values.Hits += 1
 takeOff(own, "JunkFrame", workspace)

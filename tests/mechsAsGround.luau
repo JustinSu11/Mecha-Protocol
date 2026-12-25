@@ -117,7 +117,10 @@ local function newMech(x: number, y: number, height: number, wide: number, boxes
 		BodyHigh = corner + Vector3.yAxis * height,
 		Speed = 150,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = 1,
 		Heft = 1,
 		Stance = 1,
@@ -154,7 +157,7 @@ local function run(seconds: number, watched: any, way: any): number
 	for _ = 1, seconds / FRAME do
 		for _, mech in mechs do
 			local root = mech.PrimaryPart
-			MechDrive.step(mech, if mech == watched then way else Vector3.zero, FRAME, false)
+			MechDrive.step(mech, if mech == watched then way else Vector3.zero, FRAME)
 			local now, goal = root.AssemblyLinearVelocity, mech.move.VectorVelocity
 			local push = mech.move.MaxAxesForce / root.AssemblyMass * FRAME
 			local fallen = now.Y - GRAVITY * FRAME

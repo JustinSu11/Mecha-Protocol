@@ -116,7 +116,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 		if now - since >= TURN_TIME then
 			BotWalk.stop(mech)
 		else
-			MechDrive.step(mech, Vector3.zero, seconds, false, walk.goal.LookVector)
+			MechDrive.step(mech, Vector3.zero, seconds, walk.goal.LookVector)
 		end
 		return
 	end
@@ -138,7 +138,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	if detour then
 		local along, facing = Detour.step(detour, mech, root, toward, distance, now)
 		if along and facing then
-			MechDrive.step(mech, along * BotWalk.SHARE, seconds, false, facing)
+			MechDrive.step(mech, along * BotWalk.SHARE, seconds, facing)
 			return
 		end
 		walk.detour = nil
@@ -147,7 +147,7 @@ local function step(mech: Model, walk: Walk, seconds: number)
 	if now < walk.aroundUntil then
 		direction = Vector3.new(-toward.Z, 0, toward.X) * walk.side * 0.9 - toward * 0.3
 	end
-	MechDrive.step(mech, direction * BotWalk.SHARE, seconds, false, toward)
+	MechDrive.step(mech, direction * BotWalk.SHARE, seconds, toward)
 end
 
 RunService.PreSimulation:Connect(function(seconds)

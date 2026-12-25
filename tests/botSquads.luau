@@ -70,7 +70,7 @@ local Fights = load("src/server/Fights.luau", {}, {
 local function newMech(at: any, speed: number, long: number): any
 	local root = { Position = at, Anchored = true, AssemblyLinearVelocity = Vector3.zero }
 	function root.SetNetworkOwner() end
-	local attributes: { [string]: any } = { Speed = speed, Size = long }
+	local attributes: { [string]: any } = { Speed = speed, Size = long, PushAhead = 0 }
 	local mech: any = { PrimaryPart = root, Parent = "Mechs", gone = false }
 	function mech.GetPivot()
 		return CFrame.new(root.Position)
@@ -140,7 +140,6 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 	local services: { [string]: any } = {
 		ReplicatedStorage = {
 			Shared = {
-				Boost = require("../src/shared/Boost"),
 				MechDrive = MechDrive,
 				MechSize = MechSize,
 				Pace = require("../src/shared/Pace"),

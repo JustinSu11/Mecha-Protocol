@@ -322,7 +322,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 

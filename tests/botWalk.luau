@@ -23,7 +23,7 @@ local facing
 local MechDrive = {
 	forget = function() end,
 	getUp = function() end,
-	step = function(mech, direction, seconds, _boosting, toward)
+	step = function(mech, direction, seconds, toward)
 		assert(direction.Magnitude < 1.01, "Faster than the mech can go")
 		facing = toward
 		local to = mech.PrimaryPart.Position + direction * TOP_SPEED * seconds
@@ -36,7 +36,6 @@ local tick
 local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
-			Boost = require("../src/shared/Boost"),
 			MechDrive = MechDrive,
 			Pace = require("../src/shared/Pace"),
 		},

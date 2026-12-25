@@ -51,11 +51,11 @@ end
 assert(canLeave(0, 0, 60, true, 700, 60) and not canLeave(0, 0, 60, true, 371, 60))
 assert(not canLeave(0, 0, 45, true, 600, 60), "A slow bot needs longer")
 assert(canLeave(110, 168, 45, false, 260, 60) and canLeave(0, 100, 45, false, 60, 60))
--- A pilot who walks at 45 but skates in on a boost at 140 closes in at 140. A bot of 110 that leaves now would still be in
+-- A pilot who walks at 45 but skates in with thrusters at 140 closes in at 140. A bot of 110 that leaves now would still be in
 -- the way when they get there, as it is when the pilot walks in at 140.
 local closing = BotPlan.closing(45, -140)
-assert(closing == 140, "A boosted skater counts at its walking speed")
-assert(not canLeave(0, 0, 110, true, 400, closing), "A bot leaves in front of a boosted skater")
+assert(closing == 140, "A skater counts at its walking speed")
+assert(not canLeave(0, 0, 110, true, 400, closing), "A bot leaves in front of a skater")
 local slow = BotPlan.closing(45, -30)
 assert(canLeave(0, 0, 110, true, 400, slow), "A slow pilot counts faster than they walk")
 assert(BotPlan.closing(45, 20) == 45, "A pilot driving away counts slower than they walk")

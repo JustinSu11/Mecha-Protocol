@@ -690,7 +690,7 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
-- **Repeats:** 1
+- **Repeats:** 0
 
 ### L78. A reward has to look like a prize, not like a shape
 
@@ -699,4 +699,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
+- **Repeats:** 0
+
+### L80. "However Robocraft does it" is the whole answer
+
+- **Meant:** Justin read that a sound was for boost that runs out, and wrote that our thrusters shouldn't run out if Robocraft's never did. On a card with three ways to do that he picked none and typed "However robocraft does it", the same words as a day before about health for kills. Our sprint with a meter was an idea of our own that Robocraft doesn't have.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft did it, all of it: also which key it had and who could do it. Build that, link the sources, and take out what we added on top. A card is only for a choice that Robocraft doesn't answer, or where its answer can't work with ours.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/mechDrive.luau`
 - **Repeats:** 0

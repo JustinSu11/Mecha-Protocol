@@ -52,7 +52,6 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `Repair`, 1.2 s | "However robocraft does it" | Robocraft [beeps when a mech starts to mend](https://www.indiedb.com/games/robocraft/news/robocraft-full-spectrum-combat-now-live). We found no clean recording | Three soft, quick beeps, then a warm hum that rises while pieces lock back on |
 | `Spotted`, C 0.5 s, D 1.4 s | "However robocraft does it" | Robocraft plays ["a 'blip' on their HUD map, a sound effect, and some voice over from your robocom saying 'Enemy Spotted'"](https://store.steampowered.com/news/app/301520/view/2882822940996071156) | C: a soft radar blip of two notes. D: the same blip, then a calm machine voice says "Enemy spotted". This is the only sound that may have a voice, because he asked for Robocraft's way |
 | `EnergyEmpty`, 0.3 s, at most twice a second | "However robocraft does it" | We found nothing on what Robocraft plays here | A dull double click and a short whir that sinks. Your first two had 79% above 3 kHz, so far lower |
-| `BoostEmpty`, 0.5 s, quiet | "However robocraft does it" | Robocraft's thrusters never ran out, as far as we know | The thruster coughs twice and winds down |
 | `AbilityReady`, 0.5 s | "However robocraft does it" | We found nothing on what Robocraft plays here | One warm chime of two rising notes, quieter than any gun, with little above 3 kHz |
 
 ## Movement

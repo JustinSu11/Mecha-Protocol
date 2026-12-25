@@ -37,7 +37,7 @@ local function flame(
 end
 
 -- Water Heater: its burner roars softly out of the back in one long tongue of flame, violet-blue at the root and orange at the end,
--- with thin sparks in it, and the relief valve steams. Boosting adds the big flame of `src/client/ThrusterFlames.luau`.
+-- with thin sparks in it, and the relief valve steams. Pushing adds the big flame of `src/client/ThrusterFlames.luau`.
 local heater = scene(
 	"JunkThruster",
 	{

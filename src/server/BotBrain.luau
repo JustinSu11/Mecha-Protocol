@@ -34,9 +34,9 @@ local HURT = 0.6
 BotBrain.TOUCHING = 10
 -- A bot against its enemy that last used a weapon within this many seconds is fighting, and isn't stuck.
 local HIT_LATELY = 2
--- A melee bot boosts until the closest part of its enemy is this many studs away, or on wheels or tracks, which take longer
--- to turn back, until its middle is this many. It starts with at least this share of its meter.
-local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 375, 0.5
+-- A melee bot goes as fast as its thrusters let it until the closest part of its enemy is this many studs away, or on wheels
+-- or tracks, which take longer to turn back, until its middle is this many.
+local RUSHES_BEYOND, DRIVES_BEYOND = 60, 375
 -- How many seconds ahead a melee bot reckons with the way of its enemy: on wheels or tracks, and the most for any other.
 local DRIVES_AHEAD, WALKS_AHEAD = 0.25, 1
 -- On wheels or tracks it chases an enemy that goes faster than this share of its own speed, and lines up with any other.
@@ -167,34 +167,23 @@ function BotBrain.walk(distance: number, range: number, side: number, isMelee: b
 	return 0, side
 end
 
--- Whether holding the boost key does anything, see below. It starts with enough left in the meter to be worth it.
-function BotBrain.canBoost(meter: number, isOn: boolean, thrusts: boolean): boolean
-	return thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
+-- Whether a melee bot on its way in goes as fast as its thrusters let it, as a player would. `far` is how many studs are left.
+-- Close to its enemy it slows down to its own speed, or it shoots past, unless that one runs: `away` is how fast it gets
+-- away, as a share of the bot's own speed. `strafes` is whether it walks any way it likes.
+function BotBrain.rushes(far: number, strafes: boolean, away: number): boolean
+	return far > (if strafes then RUSHES_BEYOND else DRIVES_BEYOND) or away > RUNS
 end
 
--- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left.
--- Close to its enemy it lets go, or it shoots past, unless that one runs: `away` is how fast it gets away, as a share of the
--- bot's own speed. Once `meter` is empty it lets go too, or it never fills again. Not with thrusters, though: `thrusts` says
--- that it has some, and they push for as long as the key is held. `strafes` is whether it walks any way it likes, and `isOn`
--- whether it holds the key now.
-function BotBrain.boosts(
-	isClosingIn: boolean,
-	far: number,
-	strafes: boolean,
-	meter: number,
-	isOn: boolean,
-	away: number,
-	thrusts: boolean
-): boolean
-	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND
-	return isClosingIn and (far > closest or away > RUNS) and BotBrain.canBoost(meter, isOn, thrusts)
+-- The share of the way its stick goes for its own `speed`, while its thrusters add up to `thrust` on the way it goes.
+function BotBrain.ease(speed: number, thrust: number): number
+	return if speed > 0 then speed / (speed + thrust) else 1
 end
 
 -- A melee bot goes for where its enemy will be after this many seconds, or it only ever gets to where that one was. A walker
--- counts until it is there: `far` is how many studs away the middle of its enemy is and `speed` how fast it goes with the
--- boost. A car or a tank can't step sideways, so when it counts too far ahead and its enemy turns, it shoots past.
+-- counts until it is there: `far` is how many studs away the middle of its enemy is and `speed` how fast it goes with its
+-- thrusters. A car or a tank can't step sideways, so when it counts too far ahead and its enemy turns, it shoots past.
 function BotBrain.lead(far: number, speed: number, strafes: boolean): number
-	return if strafes then math.clamp((far - BOOSTS_BEYOND) / speed, 0, WALKS_AHEAD) else DRIVES_AHEAD
+	return if strafes then math.clamp((far - RUSHES_BEYOND) / speed, 0, WALKS_AHEAD) else DRIVES_AHEAD
 end
 
 -- How a melee bot on wheels or tracks wants to go to catch an enemy, in studs a second. `way` is the way to it and `going`

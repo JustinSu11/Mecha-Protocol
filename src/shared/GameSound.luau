@@ -83,7 +83,6 @@ local REACH: { [string]: Reach } = {
 	HitMark = { most = 2, gap = 0.08 },
 	Spotted = { most = 1 },
 	EnergyEmpty = { most = 1, gap = 0.5 },
-	BoostEmpty = { most = 1 },
 	AbilityReady = { most = 1 },
 	DomeHit = { farthest = 1500, most = 3, gap = 0.1 },
 	-- Movement. A step is loud next to the mech and not across the arena.

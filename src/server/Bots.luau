@@ -5,10 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
-local Boost = require(ReplicatedStorage.Shared.Boost)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
-local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local Saw = require(ReplicatedStorage.Shared.Saw)
@@ -67,9 +65,6 @@ type Bot = {
 	courses: { Vector3 },
 	heading: number?,
 	turning: number,
-	-- Whether it holds the boost key, and its boost meter.
-	boosts: boolean,
-	meter: Boost.Meter,
 	-- Until when it waits for its target to come out from behind a wreck.
 	waitUntil: number,
 	-- How it gets around what is in its way, and the last try if that one gave up.
@@ -86,6 +81,8 @@ type Bot = {
 	sinking: boolean,
 	rises: boolean,
 	lifting: boolean,
+	-- Which way its thrusters push it along now.
+	burning: Vector3,
 }
 
 -- Seconds between decisions, the same as a player holding the trigger.
@@ -124,8 +121,6 @@ local FAR_DOWN, FARTHEST = 4000, 1024
 local OVERHEAD = 4
 -- It drives at full speed once it points this close at its enemy: the cosine of 30 degrees.
 local AHEAD = math.cos(math.rad(30))
--- Thrusters that push a mech forward by less than this, in studs a second, aren't worth holding the key for.
-local LEAST_PUSH = 5 * Pace
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -230,14 +225,6 @@ local function holdFire(mech: Model, bot: Bot)
 	if bot.firing then
 		bot.firing = false
 		Weapons.release(mech)
-	end
-end
-
--- Holds the boost key or lets go of it. Everyone sees its thrusters burn, as they do for a player.
-local function boost(mech: Model, bot: Bot, on: boolean)
-	if bot.boosts ~= on then
-		bot.boosts = on
-		mech:SetAttribute("Thrusting", on or nil)
 	end
 end
 
@@ -366,21 +353,13 @@ local function fly(mech: Model, bot: Bot, root: BasePart)
 	bot.rises = bot.jumping and BotBrain.risesFirst(feet - ground, lift, speed, FLY_LOOK / 2)
 end
 
--- Steers a melee bot on wheels or tracks after an enemy that moves. `way` is the way to that one. Returns whether it needs
--- the boost.
-local function chase(
-	mech: Model,
-	bot: Bot,
-	root: BasePart,
-	target: Model,
-	way: Vector3,
-	speed: number,
-	push: number
-): boolean
+-- Steers a melee bot on wheels or tracks after an enemy that moves. `way` is the way to that one, and `push` what its
+-- thrusters add ahead.
+local function chase(mech: Model, bot: Bot, root: BasePart, target: Model, way: Vector3, speed: number, push: number)
 	local body = target.PrimaryPart
 	local going = if body then body.AssemblyLinearVelocity else Vector3.zero
 	local flat = Vector3.new(1, 0, 1)
-	local top = speed * (if BotBrain.canBoost(bot.meter.left, bot.boosts, false) then Boost.SPEED else 1) + push
+	local top = speed + push
 	local strafes = target:GetAttribute("Steer") == "strafe"
 	table.insert(bot.courses, 1, BotBrain.chase(way * flat, going * flat, strafes, MechDrive.braking(mech), top))
 	local wanted = BotBrain.late(bot.courses, bot.skill.lag, THINK_EVERY)
@@ -390,8 +369,7 @@ local function chase(
 	local aim = heading + bot.turning * (BotBrain.LATE + bot.skill.lag)
 	local facing = Vector3.new(-math.sin(aim), 0, -math.cos(aim))
 	local fast = wanted:Dot(root.CFrame.LookVector)
-	bot.direction, bot.facing = facing * math.clamp(fast / speed, 0, 1), facing
-	return fast > speed
+	bot.direction, bot.facing = facing * math.clamp(fast / top, 0, 1), facing
 end
 
 local function isTurning(detour: Detour.Detour?, now: number): boolean
@@ -446,7 +424,6 @@ local function think(mech: Model, bot: Bot, now: number)
 	local isHunting = body ~= nil and not sees and goal == body.Position
 	if not goal then
 		bot.direction, bot.facing = Vector3.zero, nil
-		boost(mech, bot, false)
 		standsWell(bot, position, now)
 		holdFire(mech, bot)
 		return
@@ -454,8 +431,8 @@ local function think(mech: Model, bot: Bot, now: number)
 
 	local distance = (goal - position).Magnitude
 	local at = goal
-	local push = mech:GetAttribute("Push")
-	local thrust = if typeof(push) == "Vector3" then -push.Z else 0
+	local thrust = mech:GetAttribute("PushAhead")
+	assert(typeof(thrust) == "number", "Missing mech attribute PushAhead")
 	local left = if sees and isMelee and target and distance <= CLOSE then closest(target, position, false) else nil
 	if left and target then
 		-- It takes its enemy's weapons first. While it hits it, it stays on one until that breaks off. An arm takes one that
@@ -478,7 +455,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	if sees and isMelee and body then
 		-- It cuts off the way of an enemy that moves.
-		local lead = BotBrain.lead(distance, speed * Boost.SPEED, not Detour.needed(mech))
+		local lead = BotBrain.lead(distance, speed + thrust, not Detour.needed(mech))
 		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * lead
 	end
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
@@ -511,7 +488,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
 	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
 	bot.onSince = if isOn then bot.onSince or now else nil
-	local isChasing, isShort = false, false
+	local isChasing = false
 	if isMelee then
 		local steer, turnRate = mech:GetAttribute("Steer"), mech:GetAttribute("TurnRate")
 		local isFree = sees and spot == at and Detour.needed(mech) and not isFreeing
@@ -519,7 +496,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		isChasing = isFree and going.Magnitude > speed * BotBrain.CHASES_FROM
 		if isChasing and target then
 			bot.gear = 1
-			isShort = chase(mech, bot, root, target, way, speed, thrust)
+			chase(mech, bot, root, target, way, speed, thrust)
 		elseif isFree and not isOn and typeof(steer) == "string" and typeof(turnRate) == "number" then
 			local forward = root.CFrame.LookVector
 			local flat = Vector3.new(forward.X, 0, forward.Z)
@@ -595,14 +572,9 @@ local function think(mech: Model, bot: Bot, now: number)
 	local strafes = mech:GetAttribute("Steer") == "strafe"
 	local gap = if left and strafes then (left.spot - position).Magnitude else distance
 	local away = if body then body.AssemblyLinearVelocity:Dot(toward) / math.max(speed, 1) else 0
-	local thrusts = thrust > LEAST_PUSH
-	boost(
-		mech,
-		bot,
-		if isChasing
-			then isClosingIn and isShort and BotBrain.canBoost(bot.meter.left, bot.boosts, thrusts)
-			else BotBrain.boosts(isClosingIn, gap, strafes, bot.meter.left, bot.boosts, away, thrusts)
-	)
+	if not (isClosingIn and (isChasing or BotBrain.rushes(gap, strafes, away))) then
+		bot.direction *= BotBrain.ease(speed, thrust * math.max(bot.direction:Dot(root.CFrame.LookVector), 0))
+	end
 
 	if now < bot.waitUntil and not sees and not back then
 		bot.direction = Vector3.zero
@@ -653,8 +625,6 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		courses = {},
 		heading = nil,
 		turning = 0,
-		boosts = false,
-		meter = Boost.new(),
 		detour = nil,
 		failed = nil,
 		stays = stays == true,
@@ -664,6 +634,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		sinking = false,
 		rises = false,
 		lifting = false,
+		burning = Vector3.zero,
 	}
 	mech.Destroying:Once(function()
 		bots[mech] = nil
@@ -685,10 +656,14 @@ RunService.PreSimulation:Connect(function(seconds)
 		end
 	end
 	for mech, bot in bots do
-		local sprints = Boost.step(bot.meter, seconds, bot.boosts, bot.direction.Magnitude > 0.1)
 		local direction = if bot.rises then Vector3.zero else bot.direction
-		MechDrive.step(mech, direction, seconds, bot.boosts, bot.facing, sprints, bot.jumping, bot.sinking)
-		-- Players see the flames, as under a player's flyer.
+		MechDrive.step(mech, direction, seconds, bot.facing, bot.jumping, bot.sinking)
+		-- Players see the flames, as on a player's mech.
+		local burning = MechDrive.burning(mech)
+		if burning ~= bot.burning then
+			bot.burning = burning
+			mech:SetAttribute("Thrusting", if burning == Vector3.zero then nil else burning)
+		end
 		local lifting = MechDrive.isFlying(mech)
 		if lifting ~= bot.lifting then
 			bot.lifting = lifting
