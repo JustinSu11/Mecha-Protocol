@@ -9,23 +9,39 @@ local PlayerData = require(Server.PlayerData) :: any
 local MechLayout = require(game:GetService("ReplicatedStorage").Shared.MechLayout) :: any
 local builds = HttpService:JSONDecode((script:WaitForChild("Builds") :: StringValue).Value)
 
-workspace:GetAttributeChangedSignal("GiveBuild"):Connect(function()
-	local name = workspace:GetAttribute("GiveBuild")
-	local player = Players:GetPlayers()[1]
-	if not name or not player then
-		return
-	end
-	workspace:SetAttribute("GiveBuild", nil)
+local function give(player: Player, name: any)
 	local data = PlayerData.get(player)
 	local build = builds[name] and MechLayout.read(builds[name])
 	if not data or not build or not Docks.isDocked(player) then
-		print("GIVE not possible:", name, `build {build ~= nil}, in the dock {Docks.isDocked(player)}`)
+		print("GIVE not possible:", player.Name, name, `build {build ~= nil}, in the dock {Docks.isDocked(player)}`)
 		return
 	end
 	data.builds[data.selected] = build
 	Docks.dock(player)
-	print("GIVE", name, #build, "parts")
+	print("GIVE", player.Name, name, #build, "parts")
+end
+-- With two players in the test, set the attribute on the player instead.
+local function watch(on: Instance, who: () -> Player?)
+	on:GetAttributeChangedSignal("GiveBuild"):Connect(function()
+		local name, player = on:GetAttribute("GiveBuild"), who()
+		if name and player then
+			on:SetAttribute("GiveBuild", nil)
+			give(player, name)
+		end
+	end)
+end
+watch(workspace, function()
+	return Players:GetPlayers()[1]
 end)
+local function join(player: Player)
+	watch(player, function()
+		return player
+	end)
+end
+Players.PlayerAdded:Connect(join)
+for _, player in Players:GetPlayers() do
+	join(player)
+end
 local names = {}
 for name in builds do
 	table.insert(names, name)

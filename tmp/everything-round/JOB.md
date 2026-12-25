@@ -152,6 +152,37 @@ Every 10 seconds there are new lines now, `FRAMES cost` (what takes the time in 
     it prints 120 lines with `BOUNCE`. I need two of those blocks whole, the picture, and which parts of the mech touch the ledge.
     Then the same with a two-legged mech and wheels at the same spot, 1 minute each: only whether they jump too.
 
+## E. Two players at once (about 40 minutes)
+
+Justin and Danny play this together, and nobody has ever tried the game with two players. Studio can do it on one PC: "Server & Clients" with 2 clients
+([testing modes](https://create.roblox.com/docs/en-us/studio/testing-modes.md)), or `StudioTestService` from a script. Build the code again first (step 5), it needs
+3847b399 or newer in it.
+
+**Memory:** this opens three more Studio processes. Before: 17 GB free, no other window of ours, nobody else in Play. Look at the free memory after the start and in
+the fight. Below 5 GB: End Session, and tell me what the server and each client took. Then try with a smaller window and the lowest graphics for client 2, and if that
+isn't enough either, skip to step 28 and say so.
+
+Client 1 is "One", client 2 is "Two". On the server `player:SetAttribute("GiveBuild", "<name>")` gives a test mech to that player, `workspace.FightSeconds = 240`.
+Always look at both screens: what does the other one see?
+
+23. **Hangar.** Both arrive. Each has a dock of their own, sees the other's pilot, name, badge and mech, and hears no doubled sounds. One presses the interact key at
+    Two: the wheel, their stats, an emote that Two sees. Squad up is gray here, on purpose. Both buy and open a free crate at the same moment. Both save a build.
+24. **Yard, both in mechs.** One `cross` (33 cubes), Two a spider. Seen from the other screen: does the mech move smoothly, do the legs step at a normal speed, do
+    the guns turn, do shots leave the muzzle? Drive into each other, push, one parks on the other's foot: nobody flies off. Shots do no damage there.
+25. **Match, both press FIGHT** within a few seconds. Both get into the same match with bots, on lifts of their own. Before they meet: does each see the other at 1,500
+    studs? Then One shoots Two:
+    - Two's screen: hit flash, which side it comes from, blocks fall off where One aimed. One's screen: hit marks, damage count, the same blocks gone.
+    - Two moves while being shot at: no jerk back, the mech stays in Two's hands (`PACE`, `OWNER` and `KEEP` lines, or `GetNetworkOwner` on the server: Two, not the server
+      and not One). The same right after a kill repair.
+    - Two cloaks: gone on One's screen, still a shape on Two's own. One uses an EMP: Two can't fire. Two's shield breaks and comes back on both screens.
+26. **One destroys Two** while One is still in the fight. Two sees WRECKED BY for 4 seconds, then the card MECH DESTROYED with the pay, FIGHT AGAIN, WATCH and HANGAR. Two
+    watches One for 30 seconds: smooth, the camera outside the mech, no FIGHT plate in the way. Then FIGHT AGAIN: Two waits for the next match and can walk around. One
+    wins or dies: both get results at the same moment, with both names in the table. The next match takes both.
+27. **Somebody leaves.** In a second match close client 2 in the middle of the fight: One plays on, Two's mech is gone or explodes, no red error. If `StudioTestService` can add
+    a player: one who joins during a fight waits in the hangar and gets into the next match.
+28. **Alone against bots, one client, normal Play.** Get destroyed: WRECKED BY stands alone for 4 seconds, without FIGHT button and level row, then the results come and count down
+    from 10. Once on the PC, once on an upright Galaxy or iPhone: there the damage count and the energy stand at the left of the crosshair, clear of BLINK.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
