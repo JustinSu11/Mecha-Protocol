@@ -89,6 +89,11 @@ shade.Parent = veil
 glass.Parent = playerGui
 content.Parent = playerGui
 ReplicatedFirst:RemoveDefaultLoadingScreen()
+-- It covers everything, so it also goes when something below breaks.
+task.delay(Loading.MOVE_MOST + Loading.FADE, function()
+	content:Destroy()
+	glass:Destroy()
+end)
 
 -- Until Roblox knows how big the screen is, it says one pixel. The words wait for that, and not for ever.
 local startedAt = os.clock()

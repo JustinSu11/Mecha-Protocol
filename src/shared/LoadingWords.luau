@@ -59,7 +59,7 @@ local HANGAR = {
 	"Three contracts a day, one crate each. New ones come every day.",
 	"Each friend on your server adds 10% to your Scrap, up to 30%.",
 	"Paint one part or all at once. Reset brings the old colors back.",
-	"The build archive is full of other players' mechs. Copy one and change it.",
+	"The build archive has mechs of other players. Copy one and change it.",
 	"TRY IT in the shop puts a part on your mech for 60 seconds.",
 }
 
