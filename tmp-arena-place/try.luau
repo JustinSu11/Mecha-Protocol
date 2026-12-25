@@ -358,7 +358,7 @@ local function place()
 	oldGround()
 	isWritten = false
 	table.clear(overrides)
-	for _, name in { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Limestone" } do
+	for _, name in { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Limestone", "Asphalt" } do
 		colors[name] = roblox.Color3.new(1, 0, 0)
 	end
 	overrides.Rock = "YardTerrainRock"

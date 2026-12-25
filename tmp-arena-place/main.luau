@@ -517,7 +517,7 @@ local function region(from, size)
 end
 
 -- The colors and textures that arena_ground.luau gives to the ground.
-local GROUND = { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone", "Limestone" }
+local GROUND = { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone", "Limestone", "Asphalt" }
 
 -- Keeps everything that the build changes. Nothing is changed before all of it is kept.
 local function keep(yard)

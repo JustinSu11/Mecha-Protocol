@@ -41,8 +41,8 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 | A lift | floor 304 studs wide, shaft 360 wide and 384 deep |
 | Holes in the ground, spots with old ground around the hangar | 0, 0 |
 
-**What else changes in the place:** the terrain's colors, the pictures of ten terrain materials (Rock, Sand, Ground, Mud, Salt, Slate,
-Basalt, Sandstone, Cobblestone, Limestone) and their size. Parts anywhere in the place that are made of one of these materials show the new pictures too.
+**What else changes in the place:** the terrain's colors, the pictures of eleven terrain materials (Rock, Sand, Ground, Mud, Salt, Slate,
+Basalt, Sandstone, Cobblestone, Limestone, Asphalt) and their size. Parts anywhere in the place that are made of one of these materials show the new pictures too.
 
 ## Pack it again
 
