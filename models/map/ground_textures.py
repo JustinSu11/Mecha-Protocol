@@ -151,7 +151,7 @@ def broken(count, squash, seed, bend=0.006):
 
 def road():
     """Earth that heavy machines pressed flat: trodden clods, dust and small stones in it. It has no direction, because the same
-    picture lies under roads that run every way. The tracks on it are pieces of their own (`steps` in rocks.py)."""
+    picture lies under roads that run every way. The tracks on it are pieces of their own (tracks.py)."""
     clods = np.abs(rough(0.03, 46, octaves=4))
     pressed = smooth(-0.8, 1.0, soft(0.07, 43) + soft(0.02, 44) * 0.35)
     height = rough(0.06, 47) * 0.0016 + clods * (0.0012 - 0.0007 * pressed) + rough(0.006, 50, octaves=3) * 0.0001

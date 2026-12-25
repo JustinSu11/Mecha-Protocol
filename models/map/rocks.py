@@ -279,17 +279,20 @@ def finished(name, shape):
 
 
 def boulders():
-    """Six rocks that broke off a cliff, about 100 studs wide: hard breaks at the sides, worn soft on top, and flat below, where
-    they lie in the ground."""
+    """Six rocks that broke off a cliff, about 100 studs wide: hard breaks at the sides with worn edges and chips out of them,
+    soft on top, and flat below, where they lie in the ground."""
     made = []
     for k in range(6):
         field = Field((-70, -70, -48), (70, 70, 70), 1.9, 46 + k)
         shape = field.stone(0, 0, 0, 56)
-        shape = shape - layers(field, 100) * 2.6 - field.noise(34) * 2.2 - field.blocks(38, 0.7) * 5.5 - field.blocks(17, 0.8) * 1.6
-        worn = np.clip((field.z - 8) / 30, 0, 1) * 0.8
+        shape = shape - layers(field, 100) * 2.6 - field.noise(34) * 2.2 - field.blocks(40, 0.7) * 8.5 - field.blocks(19, 0.8) * 3.2
+        worn = np.clip((field.z - 14) / 30, 0, 1) * 0.6
         shape = shape * (1 - worn) + (ndimage.gaussian_filter(shape, 2.6) + 1.0) * worn
-        shape = np.maximum(shape, -36 - field.z)
-        made.append(skin(f"Boulder{k + 1}", field, shape, 1000))
+        # Pieces of 3 to 8 studs broke out where it is sharp, and what is left of the edges is round.
+        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 2.2)) * -0.9 + 0.2, 0, 1)
+        shape = shape + np.clip(field.noise(9) - 0.75, 0, 1.2) * 3.4 * (0.25 + sharp)
+        shape = np.maximum(ndimage.gaussian_filter(shape, 0.5), -36 - field.z)
+        made.append(skin(f"Boulder{k + 1}", field, shape, 2000))
     return made
 
 

@@ -8,6 +8,7 @@ the place of each fault. The bar is 8 on every point.
 |---|---|---|---|
 | 1 | 4 to 6 | empty ground, sand, road and rock in one color, walls of equal bricks, things that look set down, houses all alike | ground pictures of our own, stone groups and dunes, rounded rock with deep cracks, earth against every wreck, a wound for the giant, one ground and light color for each place |
 | 2 | 5 to 7 | two lifts in front of a bare cliff, ground patterns so large that a mech looks like a person, floors cut like carpet, a giant without a face, one rock head everywhere | a view for every lift, patterns three to six times finer, mixed borders, a face, a neck and fingers, four kinds of rock heads, folded cars, sawn stone, dry plants and scrap along the roads |
+| 3 | 6 to 7 | eleven lifts with nothing to go to in view, a giant like a warehouse wall, car stacks like printed boxes, a desert without plants or tracks, dead stadium lamps, four places on the same dark ground | a lost mech where a lift had no goal, openings with pistons and hoses in the giant, real pressed cars, sagebrush and dead trees, rows of footprints and drive marks, lamps and light lines that glow, a beam of light over each place in its color, chipped boulders |
 
 ## The references
 
@@ -20,7 +21,13 @@ the place of each fault. The bar is 8 on every point.
 
 ## Rules for the next arena
 
-- Look at the view from every lift, from the height of a cockpit. `arena_places.py faces` picks the direction.
+- Look at the view from every lift, from the height of a cockpit. The giant, a wreck or a lost mech stands within 13 degrees of its
+  middle, at most 3,000 studs away and large enough to go to. `arena_places.py` puts one there and picks the direction.
+- What people walk and drive past from a cockpit is modeled, never printed: a flat picture of a car on a box is seen at once.
+- Lamps glow, and each place has a light in its own color that stands over the hills.
+- A mech leaves footprints, 34 studs long and 60 apart, on roads and sand, not only inside the places.
+- No solid box leaves a gap of 5 to 80 studs over the ground, or a small flying mech gets stuck in it. `low_gaps.py` closes them, and
+  the build stops where one is left.
 - People know how large dried mud, gravel and ripples are. Mud plates stay under 5 studs and gravel under 2.
 - Sand, road and rock each have a color of their own, and a wreck in front of rock a contrast of at least 1.7 to 1.
 - No open ground wider than about 500 studs without something small on it.

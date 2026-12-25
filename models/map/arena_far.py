@@ -474,7 +474,10 @@ def ground_picture(source, colors):
     middles = land.middles(source["h"])
     second = land.middles(source["second"].astype(float)) >= 0.5 if "second" in source else None
     slope = land.middles(source["slope"])
-    kind = land.paint(middles, slope, source["roads"], second, plain=len(colors) < 10)
+    plain = len(colors) < 10
+    earth = source["earth"][:-1, :-1] if "earth" in source else None
+    lifts = np.c_[source["pads"], source["faces"]] if "faces" in source and not plain else ()
+    kind = land.paint(middles, slope, source["roads"], second, plain=plain, earth=earth, lifts=lifts)
     if len(colors) > 6:
         kind[(kind == 4) & (slope < 9)] = 6
     color = np.array(colors, np.float32)[kind]

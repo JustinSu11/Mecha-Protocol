@@ -68,10 +68,19 @@ export type Item = {
 	ground: { material: string, color: string }?,
 	rocks: { Shared }?,
 }
-export type Place = { piece: string, at: { number }, scale: { number }?, tint: number? }
+export type Place = {
+	piece: string,
+	at: { number },
+	scale: { number }?,
+	tint: number?,
+	-- The ground that a footprint lies on.
+	ground: { material: string, color: string }?,
+}
 export type List = {
 	models: { Item },
 	fixed: { Place },
+	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
+	fillers: { { size: { number }, at: { number } } }?,
 	colors: { rock: string, dust: string, stone: string }?,
 }
 
@@ -134,6 +143,8 @@ return function(
 			return own:Lerp(if list.colors then dustColor else SAND, 0.5)
 		elseif paint == "print" then
 			return own:Lerp(HOLE, 0.6)
+		elseif paint == "worn" then
+			return own:Lerp(HOLE, 0.25)
 		elseif paint == "deep" then
 			return HOLE
 		elseif paint == "clod" then
@@ -232,7 +243,9 @@ return function(
 		local model = Instance.new("Model")
 		model.Name = item.name
 		-- Every player's device keeps all of them, or the far ones would be missing on the horizon.
-		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		model.ModelStreamingMode = if item.group == "plant" or item.group == "mark"
+			then Enum.ModelStreamingMode.Default
+			else Enum.ModelStreamingMode.Persistent
 		local root = Instance.new("Part")
 		root.Name = "Root"
 		root.Size = Vector3.one
@@ -412,8 +425,12 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			local key = `{place.piece} {place.tint}`
-			made[key] = made[key] or build(items[place.piece], place.tint)
+			local key = `{place.piece} {place.tint} {if place.ground then place.ground.color else ""}`
+			if not made[key] then
+				local item = table.clone(items[place.piece])
+				item.ground = place.ground or item.ground
+				made[key] = build(item, place.tint)
+			end
 			local model = made[key]:Clone()
 			if place.scale then
 				for _, part in model:GetChildren() do
@@ -431,6 +448,19 @@ return function(
 			model:PivotTo(at)
 			settle(model)
 			model.Parent = folder
+		end
+		if list.fillers then
+			local fillers = Instance.new("Model")
+			fillers.Name = "Fillers"
+			for _, block in list.fillers do
+				local part = Instance.new("Part")
+				hidden(part)
+				part.Material = Enum.Material.Metal
+				part.Size = vector(block.size)
+				part.Position = vector(block.at) + middle
+				part.Parent = fillers
+			end
+			fillers.Parent = folder
 		end
 		-- What always stands in the arena has one backdrop for all of it, which has to reach players wherever they are.
 		local always = Instance.new("Model")

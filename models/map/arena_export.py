@@ -43,6 +43,8 @@ CRUST, GRAVEL = 8, 9
 MAIN, SIDE = (92, 46, 11), (44, 22, 7)
 # Earth between the sand and the road runs along both sides of it, this wide, so the road doesn't end in a hard line.
 SHOULDER = 14
+# Half of a lift, how wide the worn ground around it is, and half of the way from it to the road.
+LIFT, RING, SPUR = 72, 12, 10
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -69,9 +71,9 @@ def without_specks(mask, smallest):
     return mask
 
 
-def paint(height, slope, roads, second=None, plain=True, earth=None):
-    """What each cell of the ground is made of. `plain` is for maps without crust and gravel, and
-    `earth` is where something pushed loose earth together."""
+def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
+    """What each cell of the ground is made of. `plain` is for maps without crust and gravel, `earth` is where something pushed
+    loose earth together, and `lifts` are the places of the lifts with the way each of them looks, in degrees."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -147,6 +149,24 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
         kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
         if not plain:  # long pieces of a road that more mechs drove on are darker as a whole
             kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
+    # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
+    rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
+    for x, y, turned in lifts:
+        a = np.radians(turned)
+        u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
+        out = np.maximum(np.abs(u), np.abs(v)) - LIFT + rough
+        worn = out < RING
+        far = np.hypot(roads[:, 0] - x, roads[:, 1] - y)
+        if far.min() > LIFT + 20:
+            goal = roads[far.argmin(), :2] - (x, y)
+            sides = [np.array((np.cos(a + k * np.pi / 2), np.sin(a + k * np.pi / 2))) for k in range(4)]
+            side = max(sides, key=lambda s: s @ goal)
+            bend = side * (LIFT + far.min()) * 0.55  # it leaves the lift straight and turns to the road
+            share = np.linspace(0, 1, 80)[:, None]
+            way = 2 * share * (1 - share) * bend + share**2 * goal
+            worn |= nearest(way + (x, y))[0] + rough < SPUR
+        kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
+        kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
     kind[rock] = ROCK
     return kind
 
@@ -193,7 +213,8 @@ def main(source, folder, looks=None):
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
     earth = land["earth"][:-1, :-1] if "earth" in land else None
-    kind = paint(height, slope, land["roads"], second, plain=looks is not None, earth=earth)
+    lifts = np.c_[land["pads"], land["faces"]] if "faces" in land and looks is None else ()
+    kind = paint(height, slope, land["roads"], second, plain=looks is not None, earth=earth, lifts=lifts)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

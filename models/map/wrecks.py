@@ -39,9 +39,11 @@ from draw import (
     wheels,
 )  # noqa: F401  other scripts take them from here
 from hanging import hanging
+import low_gaps
 import plants as grown
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
 from rocks import ROCKS, STACKS, boulders, rocks, scatter, solids, top
+import tracks
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -1898,6 +1900,35 @@ def fallen_rib():
     return w
 
 
+def lost_mech(kind):
+    """A mech that fell on its own out on the open ground, 150 to 250 studs tall in the game when it stood. It is the first
+    thing that a player sees from a lift with no place in view, so each kind has a color and a pose that nobody mixes up."""
+    paint, second, tall, pose, torn = (
+        ("orange", "slate", 78, "sits", 1),
+        ("bone", "red", 84, "lies", -1),
+        ("blue", "ochre", 74, "stands", 1),
+        ("teal", "bone", 70, "sits", -1),
+        ("ochre", "slate", 80, "stands", -1),
+    )[kind - 1]
+    w = Wreck(f"LostMech{kind}", 60 + kind)
+    middle = {"sits": 0, "lies": tall * 0.1, "stands": 0}[pose]
+    dead_mech(w, paint, second, middle, 0, 0, tall, pose, torn)
+    unit = tall / 78
+    # The wind piled sand against it, and what broke off lies around it.
+    for x, y, t, long, wide, high in (
+        (-16, 13, 20, 26, 13, 3.0),
+        (-14, -15, -30, 24, 12, 2.6),
+        (15, 3, 80, 22, 11, 2.0),
+        (2, 20, 10, 18, 9, 1.6),
+    ):
+        mound(w, "sand", x * unit, y * unit, t, long * unit, wide * unit, high * unit, -0.6)
+    for i in range(7):
+        a, far, long = i * 2.4 + 0.5, w.random.uniform(26, 38) * unit, w.random.uniform(3, 7)
+        lies = move(math.cos(a) * far, math.sin(a) * far, 0.2) @ turn(w.random.uniform(0, 180)) @ turn(w.random.uniform(-14, 14), "X")
+        w.box(paint if i % 2 else second, "patched", (long, long * 0.7, 0.9), lies, (0.86, 0.8), cut=0.25)
+    return w
+
+
 def prop(w, p, q, thick):
     """A raking prop from the ground at p up to q, as builders lean against a wall that would fall: a painted I-beam on a sole
     plate that is bolted down. Drawn in studs."""
@@ -2197,6 +2228,7 @@ MODULES = {
     )
 }
 FIXED = {f.__name__: f for f in (fallen_giant, plate_wall, giant_hand, scrap_heap, giant_leg, plate_wall_2, fallen_plate, fallen_rib)}
+FIXED.update({f"lost_mech_{kind}": functools.partial(lost_mech, kind) for kind in range(1, 6)})
 FIXED.update({f"road_scrap_{kind}": functools.partial(grown.scrap, kind) for kind in (1, 2, 3)})
 WALL = {blast_wall.__name__: blast_wall}
 
@@ -2315,6 +2347,13 @@ def frame(matrix):
 CONCRETE = {"Quarry"}
 
 
+def filler(block):
+    """A block that closes a low gap under what always stands in the arena, as wrecks.luau takes it."""
+    x, y, z = (side * GROW for side in block["size"])
+    at = frame(block["frame"])
+    return {"size": [round(x, 2), round(z, 2), round(y, 2)], "at": [round(v * GROW, 2) for v in at[:3]]}
+
+
 def describe(wreck, grow):
     """What Roblox has to know besides the meshes: the solid shapes, the places for Scrap, and where the small things and the
     rocks stand. Those have meshes of their own, which every wreck shares."""
@@ -2375,15 +2414,28 @@ def build():
                 raise ValueError(f"{wreck.name} reaches {reach(wreck):.0f} studs from its middle, over the edge of the level ground")
             if group == "module" and hanging(wreck):
                 raise ValueError(f"{wreck.name} has something that hangs in the air: {hanging(wreck)}")
+            if group == "module":  # what always stands is on open ground, and arena_places.py closes its gaps
+                wreck.solid += low_gaps.fillers(shapes(wreck))
+                if low_gaps.left(shapes(wreck)):
+                    raise ValueError(f"{wreck.name} has a gap that a small mech gets stuck in")
             # The walls come up around a lift, and the lifts keep their size.
             grow = 1 if group == "wall" else GROW
             yield {"group": group, **describe(wreck, grow)}, list(pieces(wreck, grow))
     for rock in boulders() + scatter():
         yield stone(rock)
-    for plant in grown.plants():
-        places, *rest = triangles(plant)
-        about = {"group": "plant", "name": plant.name, "material": "Grass", "solid": [], "scrap": []}
-        yield about, [(plant.name, None, [tuple(v * GROW for v in p) for p in places], *rest)]
+    for name, things in grown.plants():
+        meshes = []
+        for thing, _ in things:
+            places, *rest = triangles(thing)
+            meshes.append((thing.name, None, [tuple(v * GROW for v in p) for p in places], *rest))
+        colors = [color for _, color in things]
+        yield {"group": "plant", "name": name, "material": "Grass", "solid": [], "scrap": [], "colors": colors}, meshes
+    for name, things in tracks.marks():
+        meshes = []
+        for thing, paint in things:
+            places, *rest = triangles(thing)
+            meshes.append((thing.name, paint, [tuple(v * GROW for v in p) for p in places], *rest))
+        yield {"group": "mark", "name": name, "material": "Ground", "solid": [], "scrap": []}, meshes
 
 
 def save(path, meshes):
@@ -2417,8 +2469,8 @@ def main(folder):
         size = "small" if about["group"] == "rock" else "large"
         save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
         about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]
-        if about["group"] == "plant":
-            about["meshes"][0].update(material="Fabric", color=grown.PLANTS[about["name"]])
+        for mesh, color in zip(about["meshes"], about.pop("colors", ())):
+            mesh.update(material="Fabric", color=color)
         for mesh in about["meshes"]:
             if mesh["paint"] in LIGHTS:
                 mesh.update(material="Neon", color=LIGHTS[mesh["paint"]])
