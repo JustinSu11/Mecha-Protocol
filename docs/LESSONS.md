@@ -673,3 +673,21 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/textPx.luau`
 - **Repeats:** 0
+
+### L76. An opening is music, not only noises
+
+- **Meant:** Justin turned down both sounds of the first crate film and all crate openings, and wants them to sound like gacha pulls and crates in real games. We had asked for steel, fire and impacts, and nothing else. In those games the noise turns into a clear chord when the prize shows up.
+- **Sure:** my reading
+- **Do:** Before asking for a sound, measure what the games Justin names do at each moment, and put it into the request. An opening gets real instruments in one key, a climb, a short gap, and a chord that rings out.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
+- **Repeats:** 0
+
+### L77. In a film nothing jumps, not the sound and not the color
+
+- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next.
+- **Sure:** my reading
+- **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
+- **Repeats:** 0

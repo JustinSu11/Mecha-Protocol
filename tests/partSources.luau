@@ -29,7 +29,7 @@ assert(#PartSources.missing(StarterKit.build, StarterKit.owned, 1) == 0)
 local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
 local lines = PartSources.missing(StarterKit.build, oneLeg, 99)
-assert(#lines == 1 and lines[1] == "1 x Crane Leg: 320 Scrap in the shop", lines[1])
+assert(#lines == 1 and lines[1] == "1 x Patchwork Leg: 320 Scrap in the shop", lines[1])
 -- Justin asked for a button that gets each missing part: Scrap where it is sold, else Robux, else its best crate.
 local function never(_: number): boolean
 	return false
@@ -48,4 +48,7 @@ assert(sold.kind == "Robux" and sold.product == 901)
 Products.list[901] = nil
 local shorts = PartSources.short(StarterKit.build, oneLeg)
 assert(#shorts == 1 and shorts[1].id == "JunkLeg" and shorts[1].count == 1)
+-- A copied build only speaks of gray parts when some are missing.
+assert(not string.find(PartSources.copied(StarterKit.build, StarterKit.owned), "gray"), "No part of it is missing")
+assert(string.find(PartSources.copied(StarterKit.build, oneLeg), "gray parts"), "A missing leg shows gray")
 print("ok: buttons, levels, shop, crates and missing copies")
