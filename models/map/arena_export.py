@@ -150,9 +150,9 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def paint(height, slope, roads, second=None, earth=None, lifts=()):
+def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
-    places of the lifts with the way each of them looks, in degrees."""
+    places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -180,6 +180,8 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
     below = height < ndimage.maximum_filter(height, 41) - 20
     fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
     kind[without_specks(fell & below, 30)] = GRAVEL
+    if shore is not None:
+        kind[shore] = GRAVEL
     if second is not None:
         kind[second] = SECOND
     if earth is not None:
@@ -213,6 +215,13 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
             worn |= nearest(way + (x, y))[0] + rough < SPUR
         kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
         kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
+    # A patch has no square corners: each soft cell becomes what most of the ground around it is.
+    soft = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
+    shares = [
+        ndimage.gaussian_filter((kind == k).astype(np.float32), 1.6) + noise(shape, 16, 50 + k) * 0.05
+        for k in (DUST, PATCH, CRUST, GRAVEL)
+    ]
+    kind = np.where(soft, np.array((DUST, PATCH, CRUST, GRAVEL), np.uint8)[np.argmax(shares, 0)], kind)
     kind[rock] = ROCK
     return kind
 
@@ -260,7 +269,8 @@ def main(source, folder, looks=None, listed=None):
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
     earth = land["earth"][:-1, :-1] if "earth" in land else None
     lifts = np.c_[land["pads"], land["faces"]] if "faces" in land else ()
-    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts)
+    shore = land["shore"] if "shore" in land else None
+    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

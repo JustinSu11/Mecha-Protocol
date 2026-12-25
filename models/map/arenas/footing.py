@@ -2,6 +2,8 @@
 
 import functools
 
+import folders  # noqa: F401  it says where the first arena's scripts are
+
 import bpy  # noqa: F401  before the first arena's scripts, which take mathutils from it
 import numpy as np
 from mathutils import Matrix

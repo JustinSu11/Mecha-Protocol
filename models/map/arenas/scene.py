@@ -3,7 +3,7 @@ The ground is the one that Roblox builds: its colors, its pictures in the folder
 Views: air, hero, lifts (or lift3-17 for two of the 32), loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
-import sys, os, re, math, json, fcntl, time, importlib, importlib.util, multiprocessing, warnings
+import sys, os, re, copy, math, json, fcntl, time, importlib, importlib.util, multiprocessing, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
@@ -21,7 +21,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat, plants, tracks
 import cliffs
+import camps
 import arena_export
+import arena_places
 from nature import earthen
 from looks import LOOKS, LANDMARK, HERO, LOADING, PLANTS, mixed, shaded, shown, usual
 
@@ -60,7 +62,13 @@ def painted():
     second = middles(LAND["second"].astype(float)) >= 0.5 if "second" in LAND else None
     lifts = np.c_[LAND["pads"], LAND["faces"]]
     return arena_export.paint(
-        middles(LAND["h"]), middles(LAND["slope"]), LAND["roads"], second, LAND["earth"][:-1, :-1], lifts
+        middles(LAND["h"]),
+        middles(LAND["slope"]),
+        LAND["roads"],
+        second,
+        LAND["earth"][:-1, :-1],
+        lifts,
+        LAND["shore"] if "shore" in LAND else None,
     )
 
 
@@ -534,8 +542,8 @@ def terrain(eyes):
     grounds = [(np.c_[X.ravel()[used], Y.ravel()[used], plain.ravel()[used]], new[q])]
     if corners:
         grounds.append((np.concatenate(corners), np.concatenate(triangles)))
-    for points, faces in grounds:
-        o = add_mesh("ground", points, faces, material, smooth=True)
+    for index, (points, faces) in enumerate(grounds):
+        o = add_mesh("ground", points, faces, material, smooth=index == 0)
         at = (points[:, 1] + R) / CELL, (points[:, 0] + R) / CELL
         for name, a in given.items():
             values = nd.map_coordinates(np.asarray(a, np.float32), at, order=1, mode="nearest")
@@ -636,20 +644,20 @@ def module(name, path):
 STONES = {}
 
 
-def loose_rock():
+def loose_rock(name="loose"):
     """What boulders and the rock of a landmark are made of. Their tops are lighter by what wrecks.luau has."""
-    if "loose rock" not in bpy.data.materials:
-        k, code = Nodes("loose rock"), usual(MAP)["rock"]
+    if name not in bpy.data.materials:
+        k, code = Nodes(name), usual(MAP)[name]
         up = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
         col = k.mix(k.ramp(up, 0.62, 0.86), lin(code), lin(mixed(code, "#ffffff", 0.15)))
         k.finish(k.mix(1.0, col, picture(k, "Rock", 160), "MULTIPLY"), 0.2 if MAP == "glacier" else 0.9)
-    return bpy.data.materials["loose rock"]
+    return bpy.data.materials[name]
 
 
 def stone_material(kind):
     """What a landmark's own rock is made of: the same as the ground and the cliffs."""
     if kind == "rock":
-        return loose_rock()
+        return loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
         return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.6, name="second")
@@ -693,7 +701,10 @@ def own_material(wreck):
                 k.finish(k.mix(1.0, lin(code), picture(k, "Stone", 60), "MULTIPLY"), 0.95)
             return bpy.data.materials[paint]
         if paint == "sand":
-            return bpy.data.materials.get("sand") or flat_mat(usual(MAP)["dust"], 0.95, name="sand", grain=0.07)
+            if paint not in bpy.data.materials:
+                k = Nodes(paint)
+                k.finish(k.mix(1.0, lin(usual(MAP)["dust"]), picture(k, "Sand", 120), "MULTIPLY"), 0.95)
+            return bpy.data.materials[paint]
         return stone_material(paint)
 
     return own
@@ -784,12 +795,12 @@ def landmark_frame():
 PIECES = {}
 INFO = {}
 # What tracks.py makes.
-MARKS = ("Treads", "TreadsEnd", "Bank1", "Bank2", "Spill", "Scorch")
+MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 
 
 def things():
     flora = module("flora", folders.HERE / "flora.py")
-    lm = module("landmark_" + MAP, folders.HERE / f"landmarks/{MAP}.py")
+    lm = importlib.import_module(MAP)  # in landmarks/
     listed = []
     for path in (f"{OUT}/fixed.json", f"{OUT}/open.json"):
         if os.path.exists(path):
@@ -863,9 +874,23 @@ def things():
         return None
 
     missing = set()
+    stops = camps.stops(MAP)
     for it in listed:
         name = it["piece"]
         a = it["at"]
+        if name in stops:
+            M = Matrix((a[3:6], a[6:9], a[9:12])).to_4x4()
+            M.translation = Vector(a[:3])
+            here = copy.copy(stops[name])
+            # Each thing stands on the ground under it, as settle in wrecks.luau sees to.
+            under = [(M @ frame).translation for _, frame, _ in here.props]
+            here.props = [
+                (thing, Matrix.Translation((0, 0, ground(at.x, at.y) - at.z)) @ frame, paint)
+                for (thing, frame, paint), at in zip(here.props, under)
+            ]
+            here.meshes = {}
+            put(take(lambda: here), M)
+            continue
         if name.startswith("Tree:"):  # groves share their leaves' color
             name = f"{name}:{flora.grove(a[0], a[1])}"
         if name not in PIECES:
@@ -1541,20 +1566,25 @@ def lift_views(lifts):
     faces, wide, high = LAND["faces"], WIDE // 2, WIDE * 9 // 32
     sheet = Image.new("RGB", (wide * min(len(lifts), 4), high * math.ceil(len(lifts) / 4)))
     scene.render.resolution_x, scene.render.resolution_y = wide, high
+    before = set(scene.collection.objects)
+    # All mechs stand there from the start: Blender takes a minute to take in a scene that changed.
     for index, lift in enumerate(lifts):
-        (x, y), fwd = LAND["pads"][lift], float(faces[lift])
-        before = set(scene.collection.objects)
-        mech(x, y, fwd, OTHERS[index % len(OTHERS)])
-        fx, fy = math.cos(math.radians(fwd)), math.sin(math.radians(fwd))
-        z = ground(x, y) + 66
-        camera((x - fx * 92, y - fy * 92, z), (x + fx * 500, y + fy * 500, z - 25), 84)
+        mech(*LAND["pads"][lift], float(faces[lift]), OTHERS[index % len(OTHERS)])
+    for index, lift in enumerate(lifts):
+        (x, y), fwd = LAND["pads"][lift], math.radians(float(faces[lift]))
+        fx, fy = math.cos(fwd), math.sin(fwd)
+        # The camera that a match starts with.
+        back, z = arena_places.CAMERA_BACK, ground(x, y) + arena_places.CAMERA_UP
+        down = math.tan(math.radians(12)) * 500
+        wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
+        camera((x - fx * back, y - fy * back, z), (x + fx * (500 - back), y + fy * (500 - back), z - down), wide_open)
         scene.render.filepath = f"{OUT}/lift.jpg"
         bpy.ops.render.render(write_still=True)
         with Image.open(scene.render.filepath) as picture:
             sheet.paste(picture, (index % 4 * wide, index // 4 * high))
-        for o in set(scene.collection.objects) - before:
-            if o is not scene.camera:
-                bpy.data.objects.remove(o)
+    for o in set(scene.collection.objects) - before:
+        if o is not scene.camera:
+            bpy.data.objects.remove(o)
     sheet.save(f"{OUT}/lifts.jpg", quality=90)
     scene.render.resolution_x, scene.render.resolution_y = WIDE, WIDE * 9 // 16
 

@@ -1,5 +1,6 @@
 """Fills the open ground of a map between its wrecks, so nobody crosses an empty stretch: low dunes, groups of stones, footprints
-and drive marks, plants, and scrap along the roads. The first arena's scripts make all of it, and pack.py calls this.
+and drive marks, plants, and scrap along the roads. The first arena's scripts make all of that. In front of the lifts stand the
+stops of the show (camps.py), and plants grow along the edges of the ground. pack.py calls this.
 
 It also turns each lift, so the mech on it looks at the landmark, a wreck or a dead mech when it comes up.
 """
@@ -17,6 +18,7 @@ from scipy import ndimage
 import arena_export
 import arena_land
 import arena_places
+import camps
 import footing
 import standing as S
 import wrecks
@@ -31,6 +33,13 @@ PLANTS = {"glacier": 260, "fairground": 380, "watch_hill": 420, "caldera": 90, "
 LONGER = 1.3
 # How far from its lift somebody walked before their footprints end.
 PATH = 540
+# How far from the middle of its lift a stop of the show stands, how far beside the way that the lift looks (in degrees), how much
+# higher one end of its ground may be than the other, and how far apart two stops are.
+STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 300), 30, 14, 210
+# What `road` of the land is at the edge of the painted road.
+ROAD_EDGE = 100
+# How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
+EDGES, EDGE_SEEN = 20, 330
 # These have trees of their own.
 NO_DEAD_TREES = ("glacier", "fairground", "watch_hill")
 
@@ -50,7 +59,9 @@ def disks(places, grown=0.0):
     axis, inside = arena_places.AXIS, np.zeros((len(arena_places.AXIS),) * 2, bool)
     for x, y, far in places:
         far += grown
-        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
         inside[rows, columns] |= np.hypot(axis[columns][None] - x, axis[rows][:, None] - y) < far
     return inside
 
@@ -59,7 +70,9 @@ def raised(height, solids):
     """The ground with everything solid on it, as it hides the view."""
     height = height.copy()
     for x, y, far, top in solids:
-        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
         height[rows, columns] = np.maximum(height[rows, columns], top)
     return height
 
@@ -123,6 +136,94 @@ class Places:
         S.hard.append(circles)
         self.grid = S.raster(circles, self.grid)
         return True
+
+
+def put_stops(name, land, faces, solids, free):
+    """Up to two stops of the show in front of each lift (camps.py), beside the road and never behind a rock. `free` is where nothing
+    else stands. Mechs crush them, so they close no way."""
+    made = camps.stops(name)
+    names, random = list(made), np.random.default_rng(21)
+    axis = arena_places.AXIS
+    across, along = np.meshgrid(axis, axis)
+    wide = max(camps.reach(stop) for stop in made.values()) + 5
+    round_ = np.hypot(*np.mgrid[-wide : wide + 1 : CELL, -wide : wide + 1 : CELL]) < wide
+    level = (
+        ndimage.maximum_filter(land.height, footprint=round_) - ndimage.minimum_filter(land.height, footprint=round_)
+        < STOP_LEVEL
+    )
+    # The road stays free, but what stands right beside it is seen first.
+    room = level & (ndimage.distance_transform_edt(free) * CELL > wide) & (land.road > ROAD_EDGE + wide * 0.9)
+    beside = np.clip(1 - np.abs(land.road - ROAD_EDGE - wide) / 120, 0, 1)
+    height, placed = raised(land.height, solids), []
+    for (x, y), turned in zip(land.pads, faces):
+        far = np.hypot(across - x, along - y)
+        way = np.degrees(np.arctan2(along - y, across - x)) - turned
+        aside = np.abs((way + 180) % 360 - 180)
+        good = room & (far > STOP_AT[0]) & (far < STOP_AT[1]) & (aside < STOP_ASIDE)
+        for _ in range(2):
+            spots = np.argwhere(good)
+            spots = spots[random.permutation(len(spots))[:300]]
+            best = None
+            for row, column in spots:
+                a, b = axis[column], axis[row]
+                share = np.linspace(0.15, 0.9, 24)
+                rows, columns = (((v0 + (v1 - v0) * share + RADIUS) / CELL).astype(int) for v0, v1 in ((y, b), (x, a)))
+                eye, top = land.at(x, y) + arena_places.EYE, land.at(a, b) + 8
+                if (height[rows, columns] > eye + (top - eye) * share).any():
+                    continue
+                score = beside[row, column] - far[row, column] / 400 + random.uniform(0, 0.2)
+                if best is None or score > best[0]:
+                    best = score, a, b
+            if best is None:
+                break
+            _, a, b = best
+            # Its front, where the counters and doors are, looks at the lift.
+            front = math.atan2(y - b, x - a) + math.pi / 2 + random.uniform(-0.5, 0.5)
+            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(front, 4, "Z")
+            placed.append((names[len(placed) % len(names)], frame))
+            near = np.hypot(across - a, along - b)
+            room &= near > STOP_APART
+            good &= near > STOP_APART
+    print(name, len(placed), "stops of the show in front of the lifts")
+    return placed, wide
+
+
+def put_edges(name, places, faces, kind, free):
+    """Bushes, grass and stones along the edges between two grounds where a lift looks. A bare edge looks painted."""
+    land, random = places.land, np.random.default_rng(22)
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    across, along = np.meshgrid(axis, axis)
+    grounds = np.where(kind == arena_export.RUT, arena_export.ROAD, kind)
+    edge = ndimage.maximum_filter(grounds, 3) != ndimage.minimum_filter(grounds, 3)
+    edge &= free[:-1, :-1] & (land.slope[:-1, :-1] < 24) & (kind != arena_export.ROCK)
+    for x, y in land.pads:
+        edge &= np.maximum(np.abs(across - x), np.abs(along - y)) > 84
+    # On snow and lava hardly anything grows, so stones lie there.
+    share = 0.45 if name in ("glacier", "caldera") else 0.75
+    count = 0
+    for (x, y), turned in zip(land.pads, faces):
+        far = np.hypot(across - x, along - y)
+        way = np.degrees(np.arctan2(along - y, across - x)) - turned
+        spots = np.argwhere(edge & (far < EDGE_SEEN) & (np.abs((way + 180) % 360 - 180) < 40))
+        taken = np.empty((0, 2))
+        for row, column in spots[random.permutation(len(spots))]:
+            if len(taken) == EDGES:
+                break
+            a, b = axis[column] + random.uniform(-4, 4), axis[row] + random.uniform(-4, 4)
+            if len(taken) and np.hypot(*(taken - (a, b)).T).min() < 11:
+                continue
+            taken = np.r_[taken, [(a, b)]]
+            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            if random.random() < share:
+                piece, size = (
+                    random.choice(["Brush1", "Brush2", "Brush1", "Brush2", "Grass2"]),
+                    random.uniform(1.2, 2.2),
+                )
+            else:
+                piece, size = f"Rubble{random.integers(1, 4)}", random.uniform(0.3, 0.65)
+            places.add(str(piece), frame, scale=[round(float(size), 3)] * 3)
+        count += len(taken)
+    print(count, "plants and stones along the edges of the ground")
 
 
 # What wrecks.py calls the pieces that every map shares, by the names they have in Roblox.
@@ -189,13 +290,24 @@ def fill(name, land, kinds):
     robots = Places(seen, grid)
     arena_places.put_robots(robots, goals)
     things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
-    land["faces"] = np.array(arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float)
+    land["faces"] = np.array(
+        arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
+    )
     land["h"], land["slope"] = ruts(land, disks(things) | lake)
-    stand = [(thing["piece"], frame_of(thing)) for thing in fixed + [upright(place) for place in robots.fixed] if thing["kind"] == "wall"]
+    stand = [
+        (thing["piece"], frame_of(thing))
+        for thing in fixed + [upright(place) for place in robots.fixed]
+        if thing["kind"] == "wall"
+    ]
     land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
     np.savez(run + "land.npz", **land)
     ground = arena_places.Land(run + "land.npz")
 
+    # What stands in a stop of the show gets no stones, plants or footprints under it.
+    around_lifts = [(x, y, 74 * 1.42) for x, y in ground.pads] + [(x, y, 292) for x, y, *_ in ground.sites]
+    placed, wide = put_stops(name, ground, land["faces"], solids, ~(disks(things, 8) | disks(around_lifts) | wet))
+    if placed:
+        things = np.concatenate([things, [(*frame.translation.xy, wide - 6) for _, frame in placed]])
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
     kind = arena_export.paint(
@@ -204,6 +316,7 @@ def fill(name, land, kinds):
         ground.roads,
         middles(second.astype(float)) >= 0.5 if second.any() else None,
         lifts=np.c_[ground.pads, land["faces"]],
+        shore=land.get("shore"),
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
@@ -224,11 +337,13 @@ def fill(name, land, kinds):
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
+    put_edges(name, places, land["faces"], kind, dry & ~wet)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
     with open(run + "prints.json", "w") as file:
         json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
+    listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed]
     with open(run + "open.json", "w") as file:
-        json.dump([upright(place) for place in stands], file, separators=(",", ":"))
+        json.dump(listed, file, separators=(",", ":"))
     print(name, len(robots.fixed), "dead mechs and", len(places.fixed), "things on the open ground")
     return land

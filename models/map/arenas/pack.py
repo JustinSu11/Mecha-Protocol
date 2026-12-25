@@ -9,11 +9,12 @@ import sys
 
 import folders
 import numpy as np
+from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import arena_export
 import open_ground
-from looks import BANDS, CRUST, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
+from looks import CRUST, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
@@ -41,6 +42,14 @@ def cracked(ice):
     return ice & ~lines & ~drifts
 
 
+def bank(pool):
+    """The cells around a lake of water, acid or lava where no plant grows: gravel in a strip of 30 to 90 studs of the game."""
+    cells = arena_export.middles(pool.astype(float)) >= 0.5
+    noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
+    away = ndimage.distance_transform_edt(~cells) * arena_export.CELL
+    return (away < 24 + noise(130, 35) * 14 + noise(24, 36) * 6) & ~cells
+
+
 def looks(name):
     look, found = LOOKS[name], usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
@@ -51,7 +60,7 @@ def looks(name):
         ("Ground", mixed(ground, road, 0.45)),
         ("Mud", road),
         # What many mechs drove on is paler.
-        ("Salt", shaded(road, 1.18)),
+        ("Salt", shaded(road, 1.12)),
         ("Rock", rock),
         ("Slate", shaded(rock, 0.78)),
         ("Basalt", shaded(rock, 1.2)),
@@ -59,8 +68,8 @@ def looks(name):
         ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
         ("Cobblestone", mixed(ground, rock, 0.55)),
     ]
-    if name in BANDS:
-        kinds.append(("Limestone", BANDS[name]))
+    if "band" in found:
+        kinds.append(("Limestone", found["band"]))
     # The id in src/shared/Maps.luau, such as DryDock.
     out = {"id": name.title().replace("_", "")}
     if look["second"]:
@@ -69,7 +78,9 @@ def looks(name):
         if name in POOL:
             out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
     right = MEASURED.get(name, {})
-    out["kinds"] = [(material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds]
+    out["kinds"] = [
+        (material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds
+    ]
     return out
 
 
@@ -101,6 +112,7 @@ def main(name):
         pads=np.load(run + "pads.npy"),
         sites=ground["sites"],
         **({"second": second} if second.any() else {}),
+        **({"shore": bank(second)} if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava") else {}),
     )
     open_ground.fill(name, land, look["kinds"])
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "prints.json")

@@ -14,11 +14,12 @@ ROCK, DARK, LIGHT, WARM, GRAVEL = range(5)
 PIECE = 40
 # The numbers of arena_ground.luau: how thick a turn of the layers is, and where each part of the wall starts in it and how far that
 # stands out. The two caps break at the same cracks as the part under them.
-THICK, BLOCK, CHIP = 684, 84, 34
+THICK, BLOCK, CHIP = 684, 84, 42
 WALL = ((0, 6), (136, -15), (162, 13), (272, 16), (296, -5), (456, -17), (490, 9), (616, 12), (650, -6))
 CAPS = (3, 7)
-BLOCK_OUT, CHIP_OUT, SHIFT = 13, 5, 16
-GAP, FELL, BACK, FREE, BENCH, PILE = 26, 24, -44, 80, 15, 24
+BLOCK_OUT, CHIP_OUT, SHIFT, FLUSH = 13, 7, 16, 4
+BED, BED_OUT, PALE = 38, 11, 34
+GAP, FELL, BACK, OUT, FREE, BENCH, PILE = 26, 20, -44, 40, 80, 15, 24
 
 _random = np.random.default_rng(1)
 _order = np.tile(_random.permutation(256), 3)
@@ -122,8 +123,12 @@ def from_foot(east, south, turn):
     """How far a spot is outside of a foot, whose heel and sole are two boxes."""
     ahead = east * np.cos(turn) + south * np.sin(turn)
     aside = np.abs(south * np.cos(turn) - east * np.sin(turn))
-    sole = np.maximum(np.abs(ahead - 3.8) - 11.5, aside - 11)
-    return np.minimum(sole, np.maximum(np.abs(ahead + 11.5) - 4.5, aside - 8.5))
+
+    def part(middle, long, wide, round_=5):
+        past, over = np.abs(ahead - middle) - long + round_, aside - wide + round_
+        return np.hypot(np.maximum(past, 0), np.maximum(over, 0)) + np.minimum(np.maximum(past, over), 0) - round_
+
+    return np.minimum(part(3.8, 11.5, 11), part(-11.5, 4.5, 8.5))
 
 
 def _block(x, z):
@@ -133,13 +138,17 @@ def _block(x, z):
     return a * 0.73 + 0.31, b * 0.73 + 0.17
 
 
-def _parts(a, b, x, z):
-    """Where each part of the wall starts at a place, and how far it stands out."""
+def _chip(x, z):
     u, v = x / CHIP, z / CHIP
     c = np.floor(u + noise(u * 0.5, v * 0.5, 14.2) * 0.8) * 0.73 + 0.31
-    d = np.floor(v + noise(u * 0.5, v * 0.5, 17.4) * 0.8) * 0.73 + 0.17
+    return c, np.floor(v + noise(u * 0.5, v * 0.5, 17.4) * 0.8) * 0.73 + 0.17
+
+
+def _parts(a, b, c, d):
+    """Where each part of the wall starts at a place, and how far it stands out."""
     for part, (start, out) in enumerate(WALL):
         own = part - (part in CAPS)
+        out = np.where(noise(a, b, own * 2.3 + 80.6) > -0.06, out, FLUSH)
         block = np.clip(noise(a, b, own * 3.7 + 0.5) * 2.2, -1, 1) * BLOCK_OUT
         chip = np.clip(noise(c, d, own * 4.1 + 0.7) * 2.2, -1, 1) * CHIP_OUT
         yield start + noise(a, b, part * 2.9 + 41.3) * SHIFT, out + block + chip
@@ -173,7 +182,8 @@ def piece(high, row, column):
     wave, fan = _wave(c * CELL, r * CELL), _pile(c * CELL, r * CELL)
     low = np.floor(own.min() / CELL) * CELL - 2 * CELL
     levels = np.arange(low, max(own.max(), around.max()) + 3 * CELL, CELL) + CELL / 2
-    parts = list(_parts(a, b, c * CELL, r * CELL))
+    u, v = _chip(c * CELL, r * CELL)
+    parts, bed_lift = list(_parts(a, b, u, v)), noise(u, v, 20.9) * 1.6
     slot = noise(a, b, 50.7) > 0.24
     bench = np.clip(34 + noise(a, b, 40.3) * 90, 0, 70)
     steep = np.clip((slope - 0.5) / 0.7, 0, 1)
@@ -184,10 +194,11 @@ def piece(high, row, column):
         push = parts[-1][1]
         for start, out in parts:
             push = np.where(turn >= start, out, push)
+        loose = noise(u, np.floor((y + wave) / BED + bed_lift) * 0.73 + 0.17, v + 0.06)
+        push = push + np.where(loose > 0.2, BED_OUT, np.where(loose < -0.2, -BED_OUT, 0))
         gone = noise(a, np.floor((y + wave) / 96 + noise(a, b, 30.1)) * 0.73 + 0.17, b + 0.06) > 0.34
-        push = np.maximum(np.where(slot, -GAP, np.where(gone, push - FELL, push)), BACK) * np.clip(
-            (up - FREE) / 14, 0, 1
-        )
+        push = np.where(slot, -GAP, np.where(gone, push - FELL, push))
+        push = np.clip(push, BACK, OUT) * np.clip((up - FREE) / 14, 0, 1)
         push = np.maximum(push, BENCH * np.clip((bench - up) / 8, 0, 1))
         push = np.maximum(push, PILE * fan * np.clip(1 - up / (46 * fan + 1), 0, 1)) * steep
         moved = [r - rows[0] + north[inner] * push / CELL, c - columns[0] + east[inner] * push / CELL]
@@ -197,19 +208,26 @@ def piece(high, row, column):
     share = np.pad(share, ((0, 0), (0, 0), (1, 1)), constant_values=((0, 0), (0, 0), (1, 0)))
     corners, triangles, *_ = measure.marching_cubes(share, 0.5)
     corners = corners * CELL + (row * CELL, column * CELL, low - CELL / 2)
+    # Roblox gives every face of its ground its own light and bends the corners a little, so rock looks broken and not like wax.
+    y, x = (np.clip((corners[:, k] / CELL).astype(int), 4, SIDE - 5) for k in (0, 1))
+    steep = np.hypot(high[y + 4, x] - high[y - 4, x], high[y, x + 4] - high[y, x - 4]) / (8 * CELL)
+    spot = corners / 7.3
+    bent = np.stack([noise(spot[:, 1], spot[:, 0], spot[:, 2] + way) for way in (90.5, 30.5, 60.5)], 1)
+    corners += bent * 3.2 * np.clip((steep - 0.5) * 2, 0, 1)[:, None]
     return corners[:, [1, 0, 2]].astype(np.float32), triangles[:, ::-1].astype(np.int32)
 
 
 def color(x, z, y, foot):
     """Which of the colors the rock has at a place. `foot` is how high the lowest ground around it is."""
     turn = (y + _wave(x, z)) % THICK
-    a, b = _block(x, z)
     out = np.full(len(x), ROCK)
     on = lambda first, last: (turn >= first) & (turn < last)
     out[on(96, 136) | on(294, 356) | on(490, 518)] = WARM
     out[on(136, 162) | on(456, 490)] = DARK
-    # Pale rock runs along a third of a cliff.
-    out[(on(272, 294) | on(620, 654)) & (noise(a * 0.45, b * 0.45, 11.6) > 0.08)] = LIGHT
+    # Pale rock runs along a third of a cliff and gets thinner toward its ends.
+    under = (turn - PALE * (1 - np.clip(noise(x / 330, z / 330, 11.6) * 7, 0, 1))) % THICK
+    for first, last in ((272, 294), (620, 654)):
+        out[on(first, last) & (under >= first) & (under < last)] = LIGHT
     fan = _pile(x, z)
     dust = 14 + 10 * noise(x / 47, z / 47, 70.3)
     out[(y - foot < dust) | ((fan > 0.2) & (y - foot < 46 * fan))] = GRAVEL

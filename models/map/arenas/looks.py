@@ -101,7 +101,7 @@ LOOKS = {
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#b17a79"),
     "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#8ca7bb"),
-    "crevasse": dict(ground="#54a18d", road="#627d74", rock="#8573a4"),
+    "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
     "fairground": dict(ground="#896faa", road="#b39b8a", rock="#afa1a5"),
     "watch_hill": dict(ground="#67a636", road="#bbae77", rock="#b4bd99"),
     "caldera": dict(ground="#575154", road="#986958", rock="#726162"),
@@ -189,7 +189,9 @@ def seen(material, color):
 
 def shown(code, material=None):
     """How a color that Roblox gets looks in the pictures: the other way around from rgb()."""
-    return "#" + "".join(f"{round(coded(linear(int(code[i : i + 2], 16)) * LEFT.get(material, 1) / DARKER)):02x}" for i in (1, 3, 5))
+    return "#" + "".join(
+        f"{round(coded(linear(int(code[i : i + 2], 16)) * LEFT.get(material, 1) / DARKER)):02x}" for i in (1, 3, 5)
+    )
 
 
 def rgb(code, material=None):
@@ -213,7 +215,8 @@ def mixed(a, b, share):
 
 
 # The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
-# The Dry Dock has none: its salt already is of the material that they use (Limestone).
+# The Dry Dock has none: its salt already is of the material that they use (Limestone). usual() brings them half way to the rock, or
+# every cliff looks like a cake with the same two layers.
 BANDS = {
     "glacier": "#4a8fbe",
     "crevasse": "#a9715d",
@@ -234,7 +237,10 @@ def usual(name):
     found = GROUND.get(name, dict(ground=look["ground"][0], road=look["road"][0], rock=bare))
     # Half way to the palette, so cliffs stand out from the ground.
     rock = mixed(found["rock"], bare, 0.5)
-    # Where a quarry was cut into that rock, it's fresh and pale.
-    # Wind blows the bare earth of the roads around where grass grows, and otherwise the ground itself.
-    dust = found["road"] if name in MEADOW else found["ground"]
-    return found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4), "dust": dust}
+    # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks are darker, because their tops lie in the sun.
+    # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
+    dust = found["ground"] if name in ("glacier", "dry_dock") else found["road"]
+    more = {"band": mixed(rock, BANDS[name], 0.5)} if name in BANDS else {}
+    return (
+        found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4), "loose": shaded(rock, 0.86), "dust": dust} | more
+    )

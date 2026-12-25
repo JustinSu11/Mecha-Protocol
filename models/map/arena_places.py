@@ -553,9 +553,7 @@ def put_lost(places, walls):
     land, count = places.land, 0
     for make, x0, y0, turned, tilt, deep in LOST:
         piece = make()
-        for far, way in [(0, 0)] + [
-            (far, way) for far in range(50, 401, 50) for way in np.arange(0, 6.2, math.pi / 8)
-        ]:
+        for far, way in [(0, 0)] + [(far, way) for far in range(50, 401, 50) for way in np.arange(0, 6.2, math.pi / 8)]:
             x, y = x0 + far * math.cos(way), y0 + far * math.sin(way)
             row, column = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
             free = (
@@ -657,10 +655,10 @@ def prints_of(fixed):
 
 
 def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
-    """Rows of footprints along every road, whose ruts are part of the ground (arena_export.rutted), and rows of footprints and of
-    drive marks across the open sand, the first ones where players see them from their lifts. Each piece lies in the slope of the
-    ground, and one that the ground would stick through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is
-    False. `pure` is the share of a piece that has to lie on one kind of ground, whose color it gets."""
+    """Rows of footprints along every road, whose ruts are part of the ground (arena_export.rutted), and across the open sand, the
+    first ones where players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would
+    stick through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is False. `pure` is the share of a piece
+    that has to lie on one kind of ground, whose color it gets."""
     land, random = places.land, np.random.default_rng(14)
     blocked = np.zeros(kind.shape, bool)
     axis = (np.arange(len(kind)) + 0.5) * CELL - RADIUS
@@ -679,7 +677,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
     laid = np.zeros(kind.shape, bool)
     counts = {}
 
-    def lay(piece, x, y, way, long, wide, ends=0, rough=0.35, mixed=False):
+    def lay(piece, x, y, way, long, wide, rough=0.35, mixed=False):
         """Puts down a piece, if the ground is of one kind, or `mixed`, and no more than this `rough` there. Whether it did.
         The road and its paler ruts count as one kind."""
         ahead = np.array((math.cos(way), math.sin(way)))
@@ -706,26 +704,20 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
         out_x = Vector((*ahead, rise)).normalized()
         out_z = out_x.cross(Vector((*aside, roll))).normalized()
         frame = Matrix((out_x, out_z.cross(out_x), out_z)).transposed().to_4x4()
-        if ends < 0:  # the first piece of a row is its last one, turned around
-            frame = frame @ Matrix.Rotation(math.pi, 4, "Z")
         material, color = grounds[ground]
         places.add(piece, Matrix.Translation((x, y, up)) @ frame, ground={"material": material, "color": color})
         counts[piece] = counts.get(piece, 0) + 1
         return cells
 
-    def row(steps, walks):
-        """Lays a row along a line of places with their directions. Footprints may miss one or two steps, where the ground was
-        hard. Any other gap ends the row, and one of fewer than eight prints or three pieces of a drive is taken back."""
-        start, taken, missed, least = len(places.fixed), [], 0, 4 if walks else 3
-        for index, (x, y, way) in enumerate(steps):
-            if walks:
-                put = lay("Footprints", x, y, way, tracks.STEP * 1.6, tracks.BESIDE * 3)
-            else:
-                ends = -1 if index == 0 else 1 if index == len(steps) - 1 else 0
-                put = lay("TreadsEnd" if ends else "Treads", x, y, way, tracks.PIECE, tracks.APART * 2 + 6, ends)
+    def row(steps):
+        """Lays footprints along a line of places with their directions. One or two steps may be missing, where the ground was hard.
+        Any other gap ends the row, and one of fewer than eight prints is taken back."""
+        start, taken, missed, least = len(places.fixed), [], 0, 4
+        for x, y, way in steps:
+            put = lay("Footprints", x, y, way, tracks.STEP * 1.6, tracks.BESIDE * 3)
             if put is False:
                 missed += 1
-                if walks and taken and missed <= 2:
+                if taken and missed <= 2:
                     continue
                 if len(taken) >= least:
                     break
@@ -762,7 +754,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
                 steps.append((x + spot[0], y + spot[1], way + bend * index))
                 a += 2 * tracks.STEP * math.cos(bend * index)
                 b += 2 * tracks.STEP * math.sin(bend * index)
-            if row(steps, True):
+            if row(steps):
                 first += 1
                 break
     print(first, "lifts see footprints ahead")
@@ -785,7 +777,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
                 ways_ = np.arctan2(*(there - here).T[::-1])
                 sway = side + np.cumsum(random.normal(0, 0.8, count))
                 spots = (here + there) / 2 + np.c_[-np.sin(ways_), np.cos(ways_)] * sway[:, None]
-                if row([(*p, w) for p, w in zip(spots, ways_)], True):
+                if row([(*p, w) for p, w in zip(spots, ways_)]):
                     rows += 1
                     break
     # What is on and beside the roads: earth that was pushed to their sides with gaps in between, a few stones on it, and every 400
@@ -846,12 +838,11 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
     for x, y in starts:
         if any(math.hypot(x - a, y - b) < 420 for a, b in near):
             continue
-        way, bend, walks = random.uniform(0, 6.28), random.normal(0, 0.05), len(near) % 3 != 2
-        steps, gap = [], 2 * tracks.STEP if walks else tracks.PIECE
+        way, bend, steps, gap = random.uniform(0, 6.28), random.normal(0, 0.05), [], 2 * tracks.STEP
         for _ in range(int(random.integers(6, 10))):
             steps.append((x, y, way))
             x, y, way = x + gap * math.cos(way + bend / 2), y + gap * math.sin(way + bend / 2), way + bend
-        if row(steps, walks):
+        if row(steps):
             sand += 1
             near.append(steps[0][:2])
         if sand == 26:
@@ -875,7 +866,7 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
     for x, y, *_ in land.sites:
         level &= np.hypot(across - x, along - y) > 282
     for place in places.fixed:
-        if place["piece"][:4] in ("Foot", "Trea"):
+        if place["piece"] == "Footprints":
             level &= np.hypot(across - place["at"][0], along + place["at"][2]) > 34
     cliff = ndimage.maximum_filter(land.height, 15) - land.height > 34
     edge = land.road > 100
@@ -972,8 +963,14 @@ TALL = {
     "LostMech4": (40, 84),
     "LostMech5": (42, 92),
 }
-# How high the light of a place goes (BEAM_HEIGHT in wrecks.luau), and how far to the side of its view a player still sees it.
-BEAM, ASIDE = 1600, 21
+# How high the light of a place goes (BEAM_HEIGHT in wrecks.luau), and how far from the middle of its place it stands at most.
+BEAM, MAST = 1600, 171
+# Where the game's camera is when a match starts, for a mech of 100 studs (src/shared/CameraFrame.luau): 200 studs behind it and
+# 175 over its feet, tilted 12 degrees down. Roblox shows 70 degrees from top to bottom, so the upper edge of the picture rises by
+# CAMERA_TOP for each stud, and the middle half of a 16:9 picture reaches MIDDLE to both sides.
+CAMERA_BACK, CAMERA_UP, CAMERA_TOP, MIDDLE = 80, 70, math.tan(math.radians(35 - 12)), math.radians(31.7)
+# The critic asked for 60 lines of light over the rocks, in a picture with 720.
+SHOWN = 60 / 720 * 2 * math.tan(math.radians(35))
 
 
 def with_pieces(land, fixed):
@@ -1057,16 +1054,23 @@ class View:
         return max(0.0, (top - self.eye) / gap - max(hidden, (top - 92 - self.eye) / gap if wide < 330 else -0.1))
 
     def light(self, x, y, z):
-        """Which way the light of a place stands, and how much of it is seen over the rocks: 1 if it is a quarter of the view."""
-        gap, way = math.hypot(x - self.at[0], y - self.at[1]), self.way((x, y))
-        far = np.arange(24, gap - 150, 8.0)
-        hidden = 0
-        for turn in (way - 0.03, way, way + 0.03) if len(far) else ():  # rock stands out further than the map says
-            column = ((self.at[0] + math.cos(turn) * far + RADIUS) / CELL).astype(int)
-            row = ((self.at[1] + math.sin(turn) * far + RADIUS) / CELL).astype(int)
-            hidden = max(hidden, ((self.height[row, column] - self.eye) / far).max())
-        # The upper edge of the view is about a third as high as it is far away.
-        return way, float(np.clip((min((z + BEAM - self.eye) / gap, 0.36) - hidden) / 0.17, 0, 1))
+        """For each way to look, how sure it is that the light of a place stands in the middle half of the view, high enough over the
+        rocks. The light stands beside the middle of the place, on another side in each match, so this is the share of the sides."""
+        seen, eye = np.zeros(len(WAYS)), self.eye - EYE + CAMERA_UP
+        for index, face in enumerate(WAYS):
+            # The game's camera stands behind the mech and over its head.
+            a, b = self.at[0] - CAMERA_BACK * math.cos(face), self.at[1] - CAMERA_BACK * math.sin(face)
+            for side in np.linspace(0, 2 * math.pi, 16, endpoint=False):
+                across, along = x + MAST * math.cos(side) - a, y + MAST * math.sin(side) - b
+                gap, way = math.hypot(across, along), math.atan2(along, across)
+                if abs((face - way + math.pi) % (2 * math.pi) - math.pi) > MIDDLE:
+                    continue
+                far = np.arange(24, max(gap - 20, 32), 8.0)
+                column = ((a + math.cos(way) * far + RADIUS) / CELL).astype(int)
+                row = ((b + math.sin(way) * far + RADIUS) / CELL).astype(int)
+                hidden = max(((self.height[row, column] - eye) / far).max(), -0.3)
+                seen[index] += min((z + BEAM - eye) / gap, CAMERA_TOP) - hidden >= SHOWN
+        return seen / 16
 
 
 def look(land, fixed, goals=None):
@@ -1074,7 +1078,13 @@ def look(land, fixed, goals=None):
     degrees to the left, from the east. `goals` are those of goals_of, unless the map has others."""
     height = with_pieces(land, fixed)
     lost = [
-        (place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW, place["at"][1] / wrecks.GROW + 72, 66, NEAR_ENOUGH)
+        (
+            place["at"][0] / wrecks.GROW,
+            -place["at"][2] / wrecks.GROW,
+            place["at"][1] / wrecks.GROW + 72,
+            66,
+            NEAR_ENOUGH,
+        )
         for place in fixed
         if place["piece"].startswith("LostMech")
     ]
@@ -1089,16 +1099,15 @@ def look(land, fixed, goals=None):
             # The giant right in front of a lift is a wall that hides where to go.
             good += 1.4 * min(high / 0.2, 1) * np.clip(1.6 - high / 0.4, 0.4, 1) * np.clip(1 - (aside - 8) / 16, 0, 1)
             near |= (high >= SEEN) & (aside <= 13)
-        lights = np.zeros(len(WAYS))
-        for way, seen in (view.light(x_, y_, z) for x_, y_, z, *_ in land.sites):
-            aside = np.degrees(np.abs((WAYS - way + math.pi) % (2 * math.pi) - math.pi))
-            lights = np.maximum(lights, seen * np.clip(1 - (aside - ASIDE + 8) / 12, 0, 1))
+        lights = np.max([view.light(*site[:3]) for site in land.sites], axis=0)
         good += 2 * lights
-        lit, faint, near = (ways & ~view.wall for ways in (lights > 0.6, lights > 0.2, near))
+        lit, faint, near = (ways & ~view.wall for ways in (lights > 0.95, lights > 0.6, near))
         if land.faces is not None:  # it keeps looking where it did, unless another way is clearly better
-            good[int(land.faces[index] // 3) % len(WAYS)] += 0.6
-        # A light to go to with a road that leads there comes first, then a light alone, then anything else that stands out.
-        wanted = next((ways for ways in (lit & view.road, lit, faint, near) if ways.any()), np.ones(len(WAYS), bool))
+            good[int(land.faces[index] // 3) % len(WAYS)] += 1.2
+        # A light to go to with a road that leads there comes first, then a light alone, then anything else that stands out, and
+        # last a light that most matches hide.
+        order = (lit & view.road, lit, near & view.road, near, faint)
+        wanted = next((ways for ways in order if ways.any()), np.ones(len(WAYS), bool))
         best = int(np.where(wanted, good, -9).argmax())
         turns.append(best * 3)
         about = ("" if near.any() else " NOTHING") + ("" if view.road[best] else " NO ROAD")

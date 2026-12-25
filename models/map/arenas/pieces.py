@@ -19,6 +19,7 @@ from mathutils import Matrix
 
 import arena_far
 import arena_places
+import camps
 import flora
 import low_gaps
 import plants
@@ -90,12 +91,20 @@ def trees(name):
     return {f"Tree:{kind}:{index}": Tree(kind, index) for index in range(len(flora.KINDS[kind]) if kind else 0)}
 
 
+def settled(small, at, land):
+    """The same small things, but as high over the ground under each of them as they were drawn. wrecks.luau adds the height of the
+    ground when it builds them, and a landmark is drawn on its ground already."""
+    middle, turn = np.array(at[:3]), np.array(at[3:]).reshape(3, 3)
+    x, y, z = turn @ np.array([thing["at"][:3] for thing in small]).T + middle[:, None]
+    for thing, over in zip(small, y - arena_places.ground_of(land)(x / GROW, -z / GROW) * GROW):
+        thing["at"][1] = round(float(over), 4)
+
+
 def main(name):
     run, look, stone = folders.run(name), usual(name), stones(name)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count, kept = [], {}, {}
-    own = []
 
     def painted(meshes):
         unknown = {m[1] for m in meshes} - {*wrecks.PAINT, "stone", "any"}
@@ -128,22 +137,36 @@ def main(name):
         nature, built = [m for m in meshes if m[1] in stone], [m for m in meshes if m[1] not in stone]
         about = {"group": group, **wrecks.describe(thing, GROW), "material": "Concrete"}
         about["meshes"] = [
-            {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]])) for m in nature
+            {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]]))
+            for m in nature
         ]
         add(about, nature, "large")
         about = {"group": group, "name": thing.name + "Camp", "material": "Metal", "solid": [], "scrap": []}
         about["meshes"] = painted(built)
         add(about, built, "large")
-        own = sorted({name for name, *_ in thing.props if name in small.OWN})
-    # The small things around the landmark that no other place has. The rest are in wrecks.json.
-    for small_ in own:
+        own = {name for name, *_ in thing.props if name in small.OWN}
+    for stop in camps.stops(name).values():
+        listed.append({"group": "stop", **wrecks.describe(stop, GROW), "meshes": []})
+        names[stop.name] = stop.name
+        own |= {name for name, *_ in stop.props if name in small.OWN}
+    # The small things that no other map has. The rest are in wrecks.json.
+    for small_ in sorted(own):
         meshes = list(wrecks.pieces(made(small_), GROW))
-        about = {"group": "small", "name": small_, "material": "Metal", "solid": [], "scrap": [], "falls": small_ in FALLS}
+        about = {
+            "group": "small",
+            "name": small_,
+            "material": "Metal",
+            "solid": [],
+            "scrap": [],
+            "falls": small_ in FALLS,
+        }
         about["meshes"] = painted(meshes)
         add(about, meshes, "large")
     np.savez_compressed(run + "meshes.npz", **kept)
     # The plants that all maps share, in this map's colors. They come after those of wrecks.json, so these count.
-    colors = dict(zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[name][0], *[PLANTS[name][1]] * 2, PLANTS[name][2])))
+    colors = dict(
+        zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[name][0], *[PLANTS[name][1]] * 2, PLANTS[name][2]))
+    )
     for group, things in plants.plants():
         meshes = [
             {
@@ -154,7 +177,9 @@ def main(name):
             }
             for thing, color in things
         ]
-        listed.append({"group": "plant", "name": group, "material": "Grass", "solid": [], "scrap": [], "meshes": meshes})
+        listed.append(
+            {"group": "plant", "name": group, "material": "Grass", "solid": [], "scrap": [], "meshes": meshes}
+        )
     fixed = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
@@ -182,12 +207,19 @@ def main(name):
             fixed.append(place)
             if thing["piece"] == name:
                 fixed.append({**place, "piece": place["piece"] + "Camp"})
-    known = {m["name"] for m in listed} | set(names.values()) | {name for name, _ in tracks.marks()} | {wrecks.lift_frame(kind).name for kind in (1, 2, 3)}
+    known = (
+        {m["name"] for m in listed}
+        | set(names.values())
+        | {name for name, _ in tracks.marks()}
+        | {wrecks.lift_frame(kind).name for kind in (1, 2, 3)}
+    )
     known |= {rock.name for rock in wrecks.boulders() + wrecks.scatter()}
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
     ground = arena_places.Land(run + "land.npz")
+    here = next(place["at"] for place in fixed if place["piece"] == names[name])
+    settled(next(item["small"] for item in listed if item["name"] == names[name]), here, ground)
     always, high = [solid, *arena_places.standing(ground, fixed)], arena_places.ground_of(ground)
     blocks, stuck = [], 0
     for boxes in always:
@@ -200,7 +232,7 @@ def main(name):
         json.dump(
             {
                 "colors": {
-                    "rock": hexed(look["rock"], "Rock"),
+                    "rock": hexed(look["loose"], "Rock"),
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
                 },
