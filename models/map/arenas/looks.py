@@ -128,16 +128,17 @@ LANDMARK = {
 # Where the picture of each map is taken from. No wall stands between this spot and the landmark.
 HERO = {
     "dry_dock": (-25, -1106, 48, 13, -7, 262),
-    "glacier": (815, -89, 48, 130, 57, 469),
+    "glacier": (558, -1118, 48, 130, 57, 469),
     "crevasse": (648, -99, 48, -140, 40, 200),
     "fairground": (122, -1367, 48, -20, -24, 302),
     "watch_hill": (621, -1227, 48, 71, 7, 615),
     "caldera": (-1162, -726, 48, 7, -51, 321),
     "slag_works": (-586, -1198, 48, 89, -29, 416),
 }  # (x, y, height, target x, y, z)
-# The spots for the loading screen's pictures where HERO doesn't show the landmark from its best side: the needle with its tip
-# against the sky. Then how wide the picture is and how far it is tipped up, in degrees.
+# The spots for the loading screen's pictures where HERO doesn't show the landmark from its best side: the wave from its open
+# end, and the needle with its tip against the sky. Then how wide the picture is and how far it is tipped up, in degrees.
 LOADING = {
+    "glacier": (686, -168, 48, 130, 57, 380, 80, 14),
     "caldera": (840, 705, 48, 0, 0, 330, 66, 9),
 }
 
