@@ -51,10 +51,10 @@ function SquadAlert.start()
 			gui:SetAttribute("Bottom", 0)
 			return
 		end
-		-- Below a clan invite, if one is up.
+		-- Below a clan invite, if one is up. On a screen with room for one card, that one makes way. See ClanAlert.
 		local clan = player:WaitForChild("PlayerGui"):FindFirstChild("ClanAlert")
 		local reach = clan and clan:GetAttribute("Bottom")
-		alert.place(if typeof(reach) == "number" then reach else 0)
+		alert.place(if typeof(reach) == "number" and not alert.isAlone() then reach else 0)
 		gui:SetAttribute("Bottom", card.Position.Y.Offset + card.Size.Y.Offset)
 		if not card.Visible then
 			card.Visible = true
