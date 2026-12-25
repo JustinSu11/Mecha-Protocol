@@ -172,7 +172,7 @@ function Rotation.prepareBreak(yard: Model)
 		slot:Destroy()
 	end
 	-- The banks of the last modules were turned into terrain. Put the ground back the way the map has it.
-	Ground.restore(yard, places, slotSize)
+	Ground.restore(yard, places, slotSize, modules)
 	for index, choice in plan.slots do
 		RunService.Heartbeat:Wait()
 		local slot = templates[index]:Clone()
