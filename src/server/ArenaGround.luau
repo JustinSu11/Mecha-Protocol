@@ -22,8 +22,16 @@ local function cell(v: number): number
 	return math.floor(v / CELL)
 end
 
--- Keeps the ground of every slot the first time, while no module has changed it yet.
-function Ground.restore(yard: Model, places: { ArenaPlan.Place }, slotSize: number)
+-- Keeps the ground of every slot the first time, while no module has changed it yet. Without banks in any of the kit's
+-- `modules` nothing changes the ground, and copying it would be 7 million cells for each slot.
+function Ground.restore(yard: Model, places: { ArenaPlan.Place }, slotSize: number, modules: Instance)
+	local hasBanks = false
+	for _, module in modules:GetChildren() do
+		hasBanks = hasBanks or module:FindFirstChild("ScrapBanks") ~= nil
+	end
+	if not hasBanks then
+		return
+	end
 	local terrain = workspace.Terrain
 	if not saved then
 		local list: { Saved } = {}

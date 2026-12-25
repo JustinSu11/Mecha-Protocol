@@ -25,22 +25,21 @@ function state:GetAttribute(name: string)
 	return attributes[name]
 end
 local camera = { CFrame = CFrame.new(1500, 100, 0) }
--- How high the ground is at a place, or nothing where there is none.
-local groundAt: (number, number) -> number? = function()
-	return nil
-end
+-- The height of the ground at a place, or nothing where there is no terrain.
+local hills: ((x: number, z: number) -> number)? = nil
 local workspace = {
 	CurrentCamera = camera,
 	Terrain = {},
 	WaitForChild = function()
 		return mechs
 	end,
-	Raycast = function(_, from: any, way: any)
-		local height = groundAt(from.X, from.Z)
-		if height and height <= from.Y and height >= from.Y + way.Y then
-			return { Position = Vector3.new(from.X, height, from.Z) }
+	Raycast = function(_, from, way)
+		if not hills then
+			return nil
 		end
-		return nil
+		local height = hills(from.X, from.Z)
+		local isHit = height <= from.Y and height >= from.Y + way.Y
+		return if isHit then { Position = Vector3.new(from.X, height, from.Z) } else nil
 	end,
 	GetServerTimeNow = function()
 		return now
@@ -172,46 +171,6 @@ tick()
 check(700)
 assert(#made == count, "parts are moved, never made again")
 
--- The arena has ridges up to 1,480 studs high and a pit 450 deep. The wall stands on the ground wherever it is and rises
--- 600 studs over it, and the line lies on it.
-groundAt = function(x, z)
-	return if x > 300 then 1480 elseif z > 300 then -450 else 0
-end
-attributes.CloseMiddle = Vector3.new(0, 0, 0.001)
-tick()
-local function reaches(x: number, z: number): (number, number, number)
-	local low, high, line = math.huge, -math.huge, math.huge
-	for _, part in made do
-		local size, from = part.Size, part.CFrame:PointToObjectSpace(Vector3.new(x, part.CFrame.Position.Y, z))
-		if size.Y >= 330 and size.X > 20 and math.abs(from.X) <= size.X / 2 and math.abs(from.Z) < 5 then
-			low = math.min(low, part.CFrame.Position.Y - size.Y / 2)
-			high = math.max(high, part.CFrame.Position.Y + size.Y / 2)
-		elseif
-			size.Y < 10
-			and size.Z > 20
-			and (part.CFrame.Position * Vector3.new(1, 0, 1) - Vector3.new(x, 0, z)).Magnitude < 40
-		then
-			line = math.min(line, math.abs(part.CFrame.Position.Y - (groundAt(x, z) :: number)))
-		end
-	end
-	return low, high, line
-end
-for _, place in { Vector3.new(700, 0, 20), Vector3.new(20, 0, 700), Vector3.new(-700, 0, 20) } do
-	local height = groundAt(place.X, place.Z) :: number
-	local low, high, line = reaches(place.X, place.Z)
-	assert(low < height, `the wall floats: it ends at {low}, the ground is at {height}`)
-	assert(high >= height + 600, `the wall is buried: its top is at {high}, the ground at {height}`)
-	assert(line < 10, `the line is {line} studs off the ground`)
-end
-for _, part in made do
-	assert(math.max(part.Size.X, part.Size.Y, part.Size.Z) <= 2048, "Roblox makes no part this long")
-end
-groundAt = function()
-	return nil
-end
-attributes.CloseMiddle = Vector3.zero
-tick()
-
 -- In the running game on 2026-12-24 the wall turned the whole view yellow once it was near, or between the camera and
 -- the player's mech, which can be 320 studs apart. Up close it is almost clear, and its posts too, because one of them
 -- stood right in the crosshair. From the middle of the smallest circle it is all around the view, 700 studs away, and
@@ -255,6 +214,41 @@ for _, part in made do
 	end
 end
 camera.CFrame = CFrame.new(1500, 100, 0)
+
+-- The new arena's ground goes from 450 studs under its floor to 750 above it, with slopes of 30 degrees that mechs climb.
+-- There the wall is still taller than the biggest mech (330 studs) wherever that stands, reaches into the ground, and the
+-- line by the camera lies on the ground instead of in the air or inside a hill.
+local function height(x: number, z: number): number
+	return 150 + 300 * math.sin(x / 520) + 300 * math.cos(z / 520)
+end
+hills = height
+attributes.CloseMiddle = Vector3.new(16200, 0, 0)
+attributes.CloseStart, attributes.CloseMovesAt = 6000, now + 100
+for _, turn in { 0, 1.7, 3.1, 4.4 } do
+	local x, z = 16200 + 5900 * math.cos(turn), 5900 * math.sin(turn)
+	camera.CFrame = CFrame.new(x, height(x, z) + 100, z)
+	tick()
+	local near = 0
+	for _, part in made do
+		local at = part.CFrame.Position
+		local out = math.sqrt((at.X - 16200) ^ 2 + at.Z ^ 2)
+		assert(out <= 6001 and out >= 5940, `a part is {out} out, not at 6000`)
+		if part.Size.Y >= 330 and part.Size.X > 20 then
+			for _, side in { -0.5, 0, 0.5 } do
+				local spot = part.CFrame:PointToWorldSpace(Vector3.new(part.Size.X * side, 0, 0))
+				local floor = height(spot.X, spot.Z)
+				assert(spot.Y + part.Size.Y / 2 >= floor + 330, "a mech looks over the wall")
+				assert(spot.Y - part.Size.Y / 2 <= floor, "a gap under the wall")
+			end
+		elseif part.Size.Y < 6 then
+			local above = at.Y - height(at.X, at.Z)
+			assert(math.abs(above) <= 8, `the line is {above} studs off the ground`)
+			near += if (at - camera.CFrame.Position).Magnitude < 1000 then 1 else 0
+		end
+	end
+	assert(near >= 30, `only {near} pieces of the line are near the camera`)
+end
+assert(#made == count, "parts are moved, never made again")
 
 -- Whoever stays in the hangar doesn't get it, and it goes with the circle.
 mech.inMatch = false
