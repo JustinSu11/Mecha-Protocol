@@ -85,7 +85,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		end
 		local across, down = 2 * CARDS, pane.rows * CARDS
 		local wide, high = (pane.right - pane.left) * away / across, (pane.high - pane.low) * away / down
-		local toward = CFrame.lookAlong(Vector3.zero, pane.facing, pane.up)
+		local toward = CFrame.lookAlong(Vector3.zero, pane.facing, pane.up or Vector3.yAxis)
 		for i = 0, across - 1 do
 			for j = 0, down - 1 do
 				local spot =
