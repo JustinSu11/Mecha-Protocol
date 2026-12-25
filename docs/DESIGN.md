@@ -508,7 +508,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 **Roblox's rules.** Roblox's [Community Standards](https://about.roblox.com/community-standards) have no rule about computer-driven characters that look like players (checked 2026-12-19). The nearest rules forbid "misleading content" and "impersonating individuals". To stay clear of both:
 
 - A bot's name is made up from our own word list. It is never the name of a real Roblox account, and a name that turns out to belong to one is removed from the list.
-- A bot's pilot uses our own pilot looks, never a copy of a real player's avatar.
+- A bot's pilot uses our own pilot looks, never a copy of a real player's avatar. All eight wear the same prison outfit with a number of their own, and each has one headpiece. `models/pilots/` builds them. Justin saw them next to the first ones on 2026-12-24 and said yes.
 - The game's page and ads never count bots as players or promise matches against 32 people.
 - If someone asks, we say the game has bots, as Epic does.
 
