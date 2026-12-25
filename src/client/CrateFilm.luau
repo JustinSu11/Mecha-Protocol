@@ -33,11 +33,14 @@ local function newGui(name: string, order: number): ScreenGui
 end
 
 -- Plays the film where a crate lands at `place`. Returns when it is over, skipped or `isOver` says so. Returns false if
--- it didn't load in time.
+-- it didn't load in time, or if something of it is missing.
 function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> boolean): boolean
 	local pictures = newGui("CrateFilm", 9)
-	local kit = KingpinKit.open(place, pictures)
-	if not kit then
+	local isOpen, kit = pcall(KingpinKit.open, place, pictures)
+	if not isOpen or not kit then
+		if not isOpen then
+			warn(`The crate's film can't be opened: {kit}`)
+		end
 		pictures:Destroy()
 		return false
 	end

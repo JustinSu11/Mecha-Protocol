@@ -78,6 +78,7 @@ type Case = {
 	skips: number?,
 	called: number?,
 	hasNone: boolean?,
+	isUnreadable: boolean?,
 	isTorn: boolean?,
 }
 type Result = {
@@ -167,6 +168,7 @@ local function try(case: Case): Result
 		},
 		KingpinKit = {
 			open = function()
+				assert(not case.isUnreadable, "a text is missing")
 				return if case.hasNone then nil else {}
 			end,
 			load = function(_, ready: () -> ())
@@ -246,7 +248,7 @@ local function try(case: Case): Result
 		took = now,
 		apart = apart,
 		-- The black goes with the screen it is in.
-		left = if case.hasNone then left else left - 1,
+		left = if case.hasNone or case.isUnreadable then left else left - 1,
 		last = last,
 		isHushed = isHushed,
 		wasHushed = wasHushed,
@@ -274,6 +276,11 @@ local hidden = try({ loads = 1, shows = math.huge })
 assert(not hidden.played and hidden.took < 5, "a film whose pictures never show doesn't make way for the short scene")
 local absent = try({ loads = 1, hasNone = true })
 assert(not absent.played and absent.took == 0, "a place without the film's models doesn't show the short scene at once")
+local unreadable = try({ loads = 1, isUnreadable = true })
+assert(
+	not unreadable.played and unreadable.took == 0,
+	"a place without one of the film's texts doesn't show the short scene at once"
+)
 local skipped = try({ loads = 1, skips = 3 })
 assert(skipped.played and isNear(skipped.took, 3), "a press doesn't skip it")
 local impatient = try({ loads = math.huge, skips = 2 })
@@ -291,6 +298,7 @@ local all = {
 	slow = slow,
 	hidden = hidden,
 	absent = absent,
+	unreadable = unreadable,
 	skipped = skipped,
 	called = called,
 	broken = broken,
