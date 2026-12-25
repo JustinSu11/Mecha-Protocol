@@ -7,6 +7,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local FightButton = require(script.Parent:WaitForChild("FightButton"))
+local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -57,10 +58,10 @@ local function isOnFoot(player: Player): boolean
 end
 
 -- Returns a function to call often. It takes the phase of the match, what the player's last match paid, whether
--- something else needs the screen, and the size of the screen. `fight` queues the player.
+-- something else needs the screen, and the size of the screen. `fight` asks the server through FightQueue.
 function AfterDeath.create(
 	parent: Instance,
-	fight: (join: boolean) -> ()
+	fight: (join: boolean | "home") -> ()
 ): (string, HudText.Earned?, boolean, Vector2) -> ()
 	local player = Players.LocalPlayer
 	local card = Ui.panel(parent)
@@ -103,11 +104,16 @@ function AfterDeath.create(
 			isDone = true
 			card.Visible = false
 			local ask = ReplicatedStorage:FindFirstChild("Downtime")
-			-- Hangar changes nothing on the server, which only counts it.
+			-- Hangar changes nothing on the server, which only counts it. On a match's server it also goes to a hangar.
 			if choice.name == AGAIN then
 				fight(true)
-			elseif ask and ask:IsA("RemoteEvent") then
+				return
+			end
+			if ask and ask:IsA("RemoteEvent") then
 				ask:FireServer(choice.name)
+			end
+			if choice.name == "Hangar" and FightQueue.isMatchServer() then
+				fight("home")
 			end
 		end
 		button.Activated:Connect(choose)

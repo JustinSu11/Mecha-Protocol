@@ -259,6 +259,59 @@ Claude chose these details, so they can change:
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
+#### Matches on their own servers
+
+Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It is switched off** until we measured in the published game how long the move takes: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. The attribute `MatchServers` = true on Workspace switches it on. The place of an arena map needs no attribute, because it is only for matches. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above. `tests/matchServer.luau` plays whole matches across several servers.
+
+What that page promises:
+
+- **FIGHT waits up to 20 seconds,** or gets into a match that started less than 45 seconds ago. Whoever comes late takes a bot's place.
+- **The loading screen lasts as long as the move** ([on the way back](screens/ten/loading-back.jpg)). It shows our own picture instead of Roblox's. Then the lift goes up as always.
+- **Whoever is out** goes back to a hangar server, or presses FIGHT AGAIN at once. FIGHT AGAIN goes straight from one match into the next, with one loading screen.
+- **Squads always travel together.**
+- **If the move fails 5 times,** the match runs on the hangar server, the way FIGHT works without match servers.
+
+The rest is Claude's choice:
+
+*The shared queue*
+
+- Each level and bracket has its own queue. A squad is queued, matched and moved as one. If somebody joins or leaves a queued squad, it keeps the time it has waited.
+- Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise up to 4 seconds before its oldest squad has waited 20 seconds, because the servers look only every 2 seconds. So nobody waits longer than 20. Bots fill the empty places.
+- A match that already started comes first. If several have room, the one with the most players gets the next squad.
+- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
+- One server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
+- A squad can leave the queue until it has a match.
+- If the shared queue can't be reached for as long as a player waits, 20 seconds, they are queued on their own server instead, and told so. Its bots are only built then.
+
+*The map*
+
+- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
+- The game remembers each player's last 7 maps for a day after their last match, outside their save.
+- Whoever comes late gets the map of the match they join, so for them a map can come back earlier. Getting into a fight fast counts more.
+- While no map has a place yet, all matches run in the arena of the hangar's place. Once some have one, only those are played. If a map's place can't be reached, the match runs on the hangar server, as with every move that fails.
+- A match runs by the level and bracket of the hangar it was filled from, whatever is set in the map's place. The way back leads to that level's hangar, and FIGHT AGAIN straight to the next map.
+- The loading screen shows the map's name and picture from the moment the squad starts to move.
+
+*Getting there*
+
+- The builder saves and closes first, as before a launch on the hangar server. Then the server stores the player's save and gives it up, and only after that they move. From that moment on nothing they have can change on the old server, so nothing is lost or handed out twice. A purchase that arrives just then is handed out on the next server.
+- The match's server gets each player into their mech as soon as their save is there. It goes as soon as everyone it expects is ready, and at most 8 seconds after the first one is. Whoever comes after that is late and joins like someone who pressed FIGHT late.
+- Someone who can't be put into a mech within 30 seconds, who has no place in this match or who already fought in it goes to a hangar server.
+- **One life per match** holds here too: neither FIGHT AGAIN nor FIGHT in the hangar leads back into the match they come from, and joining again doesn't either.
+- A server boost was bought for everyone on the server. So each of them keeps the time that was left when they move to another server. Buying a second one there adds to the buyer's own time.
+
+*Late players*
+
+- They come up on a lift of their own, behind the same loading screen: of the lifts that stand in the arena, the free one that is farthest from every other mech. A squad of bots leaves the match at that moment: the one that has dealt the least damage. If there are no bots left, nobody leaves. The lid only opens while nobody stands on it. If someone does, the squad waits for another match, with the time it already waited.
+- They get paid as everyone, and how long they survived counts from when they came up.
+- A match that is over, or that is older than 90 seconds, takes nobody anymore. Whoever arrives then is queued again, with the time they already waited.
+
+*After the match*
+
+- HANGAR on the card of a destroyed mech, and BACK on the results, move the player's squad to a hangar server at once. Everyone who hasn't pressed anything goes when the results close. Roblox picks the hangar server, and prefers those with friends and many players. If the move fails, it is tried again every 30 seconds.
+- In a squad nobody can press FIGHT AGAIN while a squadmate they came with still fights, because the squad travels together. HANGAR lets them wait in the hangar of the match's server until then.
+- Players whom the server put into one squad only for this match go their own ways, so FIGHT AGAIN takes no stranger along. Those who invited or followed each other stay together. If one of them comes late and is about to fight, the other waits for them.
+
 ### The arena closes in
 
 Justin approved this on 2026-12-24: "In the last two minutes the safe ground shrinks, so the last squads meet". The model is [Fortnite's storm](https://www.hotspawn.com/fortnite/guide/fortnite-storm-mechanics): players first see where it will end, then it moves. The numbers and details here are Claude's choices, to tune in playtests.
@@ -2464,9 +2517,9 @@ Players can turn these down or up. The server keeps them in the save, so they fo
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 29, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 32, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
 
-- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 3,900. `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 4,200. `tests/tracking.luau` adds them up, so a new event with many details fails there.
 - **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, and screens at most 20 times a minute.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
@@ -2529,6 +2582,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
   - **First steps:** each of the six starter jobs, when a player finishes it.
   - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
   - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
+  - **[Match servers](#matches-on-their-own-servers):** each move to a match's server or back to a hangar server that was sent, arrived or failed (`ServerMove`), and the seconds from leaving for a match until the lift is up in the arena (`SecondsToArena`).
 - **Levels:** each account level reached.
 - **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Coming back to their dock after a match or a death counts as the hangar. Roblox draws it as a flow chart.
 - Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.

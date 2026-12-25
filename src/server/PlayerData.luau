@@ -49,6 +49,11 @@ local TRY_AGAIN_AFTER = 4
 -- A server that shuts down only gets 30 seconds for all of it.
 local RELEASE_TRIES = 4
 local RELEASE_AGAIN_AFTER = 3
+-- Someone about to move to another server waits for this.
+local HAND_OVER_TRIES = 3
+local HAND_OVER_AGAIN_AFTER = 1
+-- A server that crashed holds the save for up to five minutes.
+local NOT_LOADED = "Your save couldn't be loaded, so nothing was changed. Please join again in five minutes."
 
 local random = Random.new()
 local saves: { [Player]: SaveRecord.Save } = {}
@@ -61,6 +66,11 @@ local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
 -- Until then this server tries to store them again.
 local unstored: { [number]: SaveRecord.Save } = {}
+-- Players on their way to another server, whose save isn't theirs to change here: true once it is stored for that
+-- server, false while it is on its way there or back.
+local handed: { [Player]: boolean } = {}
+-- Saves being handed over right now.
+local handing: { [SaveRecord.Save]: boolean } = {}
 -- The visit that joined last, by user id, until its save is handed back.
 local newest: { [number]: Player } = {}
 -- JobId is empty in Studio.
@@ -150,6 +160,10 @@ end
 -- Names the level this server runs, such as Solo, for the tracked events.
 function PlayerData.setPlace(name: string)
 	place = name
+	-- A match's server only knows it once it has read who is coming, and a save can be there before.
+	for player, save in saves do
+		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
+	end
 end
 
 local function keyFor(userId: number): string
@@ -262,7 +276,8 @@ end
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
 	-- A newer visit already read the store, so this one must not be kept to write later.
-	if writable[player] and newest[player.UserId] == player then
+	-- A save that is being handed over is kept there already, and there is none here to put over it.
+	if saves[player] and writable[player] and newest[player.UserId] == player then
 		unstored[player.UserId] = saves[player]
 	end
 	for try = 1, RELEASE_TRIES do
@@ -299,7 +314,10 @@ local function writeLeft(store: DataStore, userId: number): boolean
 			if not SaveRecord.isMine(raw, server) then
 				return nil
 			end
-			local record: SaveRecord.Record = { save = save }
+			-- A lock that ran out long ago is free for every other server. It still counts as this server's own, so if the
+			-- answer to a hand-over gets lost and the player stays, their saves go on landing.
+			local lock = if handing[save] then { server = server, time = 0 } else nil
+			local record: SaveRecord.Record = { save = save, lock = lock }
 			return record
 		end)
 	end)
@@ -966,6 +984,93 @@ function PlayerData.earn(player: Player, scrap: number, xp: number, seasonOnly: 
 	end
 end
 
+-- Stores the save for the next server and takes it away from this one. Call before moving a player to another server
+-- of the game. Returns false, and leaves them playing on as before, if it wasn't surely stored.
+function PlayerData.handOver(player: Player): boolean
+	while handed[player] == false do
+		task.wait(0.1)
+	end
+	if handed[player] then
+		return true
+	end
+	local save, store = saves[player], playerStore
+	-- A save that is marked for a visit as a new player is on its way out already.
+	if
+		not save
+		or not store
+		or not writable[player]
+		or visiting[player]
+		or save.extras[NEW_PLAYER]
+		or not player.Parent
+	then
+		return false
+	end
+	local userId = player.UserId
+	SaveRecord.clamp(save)
+	-- From here on nothing can be earned or bought that the next server wouldn't know of, and no autosave that is still
+	-- under way puts the lock back. Should they leave meanwhile, it is stored like the save of anyone who left.
+	saves[player] = nil
+	handed[player] = false
+	unstored[userId] = save
+	handing[save] = true
+	for try = 1, HAND_OVER_TRIES do
+		writeLeft(store, userId)
+		if unstored[userId] ~= save or try == HAND_OVER_TRIES then
+			break
+		end
+		task.wait(HAND_OVER_AGAIN_AFTER)
+		if isBack(player) then
+			break
+		end
+	end
+	handing[save] = nil
+	local stored = unstored[userId] ~= save
+	if not player.Parent then
+		handed[player] = nil
+		forget(player)
+	elseif stored then
+		handed[player] = true
+		writable[player] = nil
+		player:SetAttribute("SaveFails", nil)
+	else
+		handed[player] = nil
+		unstored[userId] = nil
+		saves[player] = save
+	end
+	return stored
+end
+
+-- For a player whose move failed after their save was handed over: loads it again, so they play on here. Returns
+-- whether they have their save.
+function PlayerData.takeBack(player: Player): boolean
+	while handed[player] == false do
+		task.wait(0.1)
+	end
+	local store = playerStore
+	if not handed[player] or not store then
+		return saves[player] ~= nil
+	end
+	handed[player] = false
+	local save = load(store, player)
+	handed[player] = nil
+	saves[player] = save
+	if not player.Parent then
+		-- As on joining: they left while it was loading, so hand it back.
+		release(store, player)
+		forget(player)
+		saves[player] = nil
+		writable[player] = nil
+		return false
+	end
+	if not save then
+		forget(player)
+		player:Kick(NOT_LOADED)
+		return false
+	end
+	publish(player, save)
+	return true
+end
+
 -- Waits for the save. Returns nothing if the player left first.
 function PlayerData.wait(player: Player): SaveRecord.Save?
 	while not saves[player] and player.Parent do
@@ -999,8 +1104,7 @@ function PlayerData.start()
 			warn("Studio can't reach saves, so this is a temporary new one")
 		end
 		if not save then
-			-- A server that crashed holds the save for up to five minutes.
-			player:Kick("Your save couldn't be loaded, so nothing was changed. Please join again in five minutes.")
+			player:Kick(NOT_LOADED)
 			return
 		end
 		if not visiting[player] and not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
@@ -1037,7 +1141,10 @@ function PlayerData.start()
 		task.spawn(join, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		local hadSave = saves[player] ~= nil
+		local hadSave = saves[player] ~= nil or handed[player] == true
+		if handed[player] then
+			handed[player] = nil
+		end
 		release(store, player)
 		-- Someone who left while their save loaded still needs their place for when it arrives.
 		if hadSave then

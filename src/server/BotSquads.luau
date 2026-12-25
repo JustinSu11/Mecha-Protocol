@@ -21,6 +21,7 @@ local Fights = require(script.Parent.Fights)
 local Leaving = require(script.Parent.Leaving)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
+local Scavenging = require(script.Parent.Scavenging)
 
 local BotSquads = {}
 
@@ -369,8 +370,9 @@ local function makeRoom(hangar: Hangar)
 	end
 end
 
--- Keeps about `wanted` squads of bots around. Call it every moment of the break.
-function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
+-- Keeps about `wanted` squads of bots around. Call it every moment of the break. `every` is how many seconds go by
+-- between two new squads, for a server that builds them behind the loading screen.
+function BotSquads.gather(wanted: number, hangar: Hangar, now: number, every: number?)
 	while #squads > wanted do
 		disband(squads[#squads])
 	end
@@ -384,7 +386,7 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 		end
 	end
 	if #squads < wanted and now >= nextAt then
-		nextAt = now + random:NextNumber(COME_AFTER_MIN, COME_AFTER_MAX)
+		nextAt = now + (every or random:NextNumber(COME_AFTER_MIN, COME_AFTER_MAX))
 		add(hangar, now)
 	end
 	for _, squad in squads do
@@ -462,6 +464,43 @@ function BotSquads.start(targets: (squad: number) -> { Model }, isEasy: boolean)
 			end, false, isEasy)
 		end
 	end
+end
+
+-- Takes a squad of bots out of the running match, to make room for players who come late: the one that has dealt the
+-- least damage of those that still have a working mech. `dealt` is what one mech has dealt. Returns whether there was
+-- one.
+function BotSquads.sendOff(dealt: (mech: Model) -> number): boolean
+	local totals: { [number]: number } = {}
+	local working: { [number]: boolean } = {}
+	for mech, bot in fighting do
+		totals[bot.squad] = (totals[bot.squad] or 0) + dealt(mech)
+		if mech.Parent then
+			working[bot.squad] = true
+		end
+	end
+	local least: number? = nil
+	for squad in working do
+		-- Of two that dealt the same, the one with the lower number goes.
+		if not least or totals[squad] < totals[least] or (totals[squad] == totals[least] and squad < least) then
+			least = squad
+		end
+	end
+	if not least then
+		return false
+	end
+	for mech, bot in table.clone(fighting) do
+		if bot.squad == least then
+			fighting[mech] = nil
+			Fights.forget(mech)
+			if mech.Parent then
+				-- It leaves no Scrap behind: what a mech holds drops when it is gone.
+				Scavenging.add(mech, 0)
+				Leaving.remove(mech)
+			end
+			BotPilots.remove(mech)
+		end
+	end
+	return true
 end
 
 -- Takes the bots of the match out of the world.

@@ -118,6 +118,7 @@ local world = StandIns.server({
 			return {}
 		end,
 	}),
+	["server/MatchFinder"] = watched("MatchFinder", {}, { home = { true }, leave = { true } }),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
 	["server/Queue"] = watched("Queue", {}, { join = { true } }),

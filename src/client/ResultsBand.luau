@@ -47,7 +47,7 @@ local BIG, LEAST_BIG, DIGIT = pick(150, 86), 40, 0.56
 local MOST_TEXT = 100
 -- The buttons' widths: EVERYONE'S SCORES, BACK TO HANGAR and FIGHT AGAIN. Then the plate that says queued.
 local SCORES_WIDE, BACK_WIDE, FIGHT_WIDE = pick(200, 137), pick(182, 124), pick(184, 125)
-local QUEUED_WIDE, CANCEL_WIDE = pick(340, 250), pick(112, 78)
+local QUEUED_WIDE, CANCEL_WIDE = pick(352, 258), pick(112, 78)
 -- The room the line with the time needs beside the buttons.
 local TIME_ROOM = pick(230, 180)
 -- The table: how many fighters it lists at most, its rows, its letters and the columns.
@@ -497,8 +497,10 @@ function ResultsBand.create(parent: Instance): Band
 		local isFighter = not results.watched
 		showScores.Visible, back.Visible = isFighter, isFighter
 		showScores.Text = if isScores then "MY REWARDS" else "EVERYONE'S SCORES"
-		fight.Visible = isFighter and again.clock == nil
-		queued.Visible = isFighter and again.clock ~= nil
+		-- Queued, it has a title. The clock is gone while the shared queue still looks.
+		local isAgain = again.title ~= ""
+		fight.Visible = isFighter and not isAgain
+		queued.Visible = isFighter and isAgain
 		local gap = pick(12, 8)
 		local rightWide = if queued.Visible then math.min(QUEUED_WIDE, width) else FIGHT_WIDE
 		-- While scores stay open into the break, nothing counts down.
@@ -507,8 +509,10 @@ function ResultsBand.create(parent: Instance): Band
 			then ""
 			elseif isFighter then `Back in the hangar by itself in {seconds}`
 			else `Closes in {seconds}`
-		local isProblem = again.problem ~= nil and isFighter
-		time.Text = if isProblem then again.problem or "" else says
+		-- A "no" to going home shows also while they are queued.
+		local problem = refusal or again.problem
+		local isProblem = problem ~= nil and isFighter
+		time.Text = if isProblem then problem or "" else says
 		time.TextColor3 = if isProblem then colors.warn else colors.dim
 
 		local height: number
@@ -543,7 +547,8 @@ function ResultsBand.create(parent: Instance): Band
 			waited.Text = again.clock or ""
 			queueTitle.Text = string.upper(again.title)
 			queueSub.Text = again.sub
-			local left = pick(16, 10) + pick(80, 54)
+			waited.Visible = again.clock ~= nil
+			local left = pick(16, 10) + if again.clock then pick(80, 54) else 0
 			place(waited, pick(16, 10), 0, pick(80, 54), high)
 			place(queueTitle, left, high / 2 - pick(21, 16), wide - left - CANCEL_WIDE, pick(21, 16))
 			place(queueSub, left, high / 2, wide - left - CANCEL_WIDE, pick(19, 15))
@@ -623,7 +628,7 @@ function ResultsBand.create(parent: Instance): Band
 		end
 	end
 
-	local function ask(join: boolean)
+	local function ask(join: boolean | "home", done: (() -> ())?)
 		if isAsking then
 			return
 		end
@@ -632,6 +637,9 @@ function ResultsBand.create(parent: Instance): Band
 			local worked, why = FightQueue.ask(join)
 			isAsking = false
 			refusal = if worked then nil else why
+			if worked and done then
+				done()
+			end
 			render()
 		end)
 	end
@@ -639,13 +647,21 @@ function ResultsBand.create(parent: Instance): Band
 		isClosed = true
 		render()
 	end
+	-- BACK TO HANGAR. On a match's server it moves them too, and the results stay if the server says no.
+	local function leave()
+		if FightQueue.isMatchServer() and not (last and last.watched) then
+			ask("home", close)
+		else
+			close()
+		end
+	end
 	-- B leaves the scores first, and the results after that.
 	local function stepBack()
 		if isScores then
 			isScores = false
 			render()
 		else
-			close()
+			leave()
 		end
 	end
 	fight.Activated:Connect(function()
@@ -658,7 +674,7 @@ function ResultsBand.create(parent: Instance): Band
 		isScores = not isScores
 		render()
 	end)
-	Pad.onBack(back, close)
+	Pad.onBack(back, leave)
 	Pad.panel(
 		band,
 		-- A window of the hangar or the tablet lies over the band, and a controller stays in there.

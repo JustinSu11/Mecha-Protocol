@@ -392,3 +392,34 @@ do
 	assert(theirs[1].survived < winner.survived, "The last one standing only tied for living longest")
 end
 print("ok: the best stat follows the match to its end")
+
+-- Someone who comes late doesn't see their last match's card, and nobody else loses anything.
+do
+	Fights.clear()
+	MatchPay.clear()
+	local early, late = newPlayer("Early"), newPlayer("Joiner")
+	local wreck, own = newMech(), newMech()
+	Fights.begin(wreck)
+	wreck.Parent = nil
+	MatchPay.out(early, wreck, nil, true)
+	-- The one who comes late still has the card of their last match.
+	Fights.begin(own)
+	MatchPay.finish(late, own, nil, true, true)
+	local scrap, paidSoFar = early:GetAttribute("EarnedScrap"), finished
+	MatchPay.join(late)
+	for _, name in { "EarnedScrap", "EarnedXP", "Won", "EarnedBest", "EarnedStats" } do
+		assert(late:GetAttribute(name) == nil, `{name} of the last match stayed`)
+	end
+	assert(
+		early:GetAttribute("EarnedScrap") == scrap and early:GetAttribute("EarnedStats") ~= nil,
+		"Another lost theirs"
+	)
+	-- Who is out already isn't paid a second time, and who comes late gets paid as everyone.
+	MatchPay.out(early, wreck, nil, true)
+	assert(finished == paidSoFar, "Paid twice")
+	local mech = newMech()
+	Fights.begin(mech, true)
+	MatchPay.finish(late, mech, nil, false, true)
+	assert(finished == paidSoFar + 1 and late:GetAttribute("EarnedScrap") ~= nil, "A late player wasn't paid")
+end
+print("ok: a late player starts with an empty card")

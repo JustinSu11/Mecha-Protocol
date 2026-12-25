@@ -56,6 +56,7 @@ local holdsPad: () -> boolean = function()
 	return false
 end
 local isWindowOpen = false
+local isMatchServer = false
 local stepBack: () -> () = nothing
 local isPhone = false
 local firstSelected: () -> any = function()
@@ -67,7 +68,10 @@ local modules: { [string]: any } = {
 	Scoreboard = Scoreboard,
 	UiText = require("../src/shared/UiText"),
 	FightQueue = {
-		ask = function(join: boolean): (boolean, string?)
+		isMatchServer = function()
+			return isMatchServer
+		end,
+		ask = function(join: any): (boolean, string?)
 			table.insert(asked, join)
 			if refusal then
 				return false, refusal
@@ -272,6 +276,29 @@ nextResults()
 assert(band.frame.Visible, "The next results don't come")
 back()
 assert(not band.frame.Visible, "BACK TO HANGAR doesn't close")
+
+-- On a match's own server BACK TO HANGAR also moves them, and the results stay with the reason if it can't.
+isMatchServer = true
+nextResults()
+table.clear(asked)
+refusal = "Your squad is still fighting"
+back()
+assert(asked[1] == "home" and #asked == 1, "BACK TO HANGAR doesn't ask to go home")
+assert(band.frame.Visible and find("Your squad is still fighting"), "The reason doesn't show")
+-- Also while they wait for the next match.
+attributes.Queued = true
+show()
+back()
+assert(find("Your squad is still fighting"), "A queued player doesn't read why they can't go")
+attributes.Queued, refusal = nil, nil
+table.clear(asked)
+stepBack()
+assert(asked[1] == "home" and not band.frame.Visible, "B doesn't go home like BACK TO HANGAR")
+isMatchServer = false
+nextResults()
+table.clear(asked)
+back()
+assert(#asked == 0 and not band.frame.Visible, "BACK TO HANGAR asks the server in a hangar")
 
 -- Scores that are being read stay open after the server's results end, until the next match starts.
 state.board, state.squad = { { squad = 1, id = 7, score = 90, dealt = 40, alive = true, name = "Pat" } }, 1

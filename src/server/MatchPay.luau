@@ -88,7 +88,7 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local normal = Fights.payout(mech, isWin)
 	paid[player] = normal
 	-- Server boosts, Overtime and friends on the server add to the normal pay, never to the Scrap still held from the arena.
-	local payout = ServerBoosts.apply(normal)
+	local payout = ServerBoosts.apply(normal, player)
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
@@ -144,7 +144,7 @@ end
 local function payRest(player: Player, mech: Model, before: Rewards.Payout, won: boolean)
 	local normal = Rewards.rest(Fights.payout(mech, won), before)
 	if normal.scrap > 0 or normal.xp > 0 then
-		local rest = ServerBoosts.apply(normal)
+		local rest = ServerBoosts.apply(normal, player)
 		local overtime = if earned(player, "EarnedOvertime") > 0 then normal.scrap else 0
 		local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 		local scrap = rest.scrap + overtime + friends
@@ -202,6 +202,12 @@ function MatchPay.begin(players: { Player })
 	for _, player in players do
 		forget(player)
 	end
+end
+
+-- `begin` for one player who comes late. What everyone else got stays.
+function MatchPay.join(player: Player)
+	paid[player], bests[player] = nil, nil
+	forget(player)
 end
 
 return MatchPay

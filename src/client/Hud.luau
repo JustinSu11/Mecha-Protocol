@@ -675,6 +675,7 @@ function Hud.start()
 		local step, prompt = Guide.read()
 		local mates, shownNews = player:GetAttribute("Squadmates"), if isTight then "" else readNews()
 		local queueProblem = player:GetAttribute("QueueProblem")
+		local searchEnds = player:GetAttribute("SearchEnds")
 		local winners = if typeof(winner) == "string" then winner else ""
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
@@ -699,6 +700,7 @@ function Hud.start()
 			isReady = player:GetAttribute("Ready") == true,
 			airlockTaken = player:GetAttribute("AirlockTaken") == true,
 			problem = if typeof(queueProblem) == "string" then queueProblem else nil,
+			searchLeft = if typeof(searchEnds) == "number" then searchEnds - workspace:GetServerTimeNow() else nil,
 			hasYard = state:GetAttribute("HasYard") == true,
 			testing = player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil,
 			powerLimit = if isTight then 0 else number(player, "PowerLimit"),
