@@ -41,7 +41,7 @@ for name, pieces in { ["night-ahead"] = 2, ["night-aside"] = 2, ["night-top"] = 
 		assert(KingpinPictures[`sky-{name}-{piece}`], `the film has no picture of the sky {name}`)
 	end
 end
-assert(KingpinPictures["sun-1"] and KingpinPictures["sun-2"], "the falling crate has no black sun behind it")
+assert(KingpinPictures.sun, "the falling crate has no black sun behind it")
 -- The black disc slides over the sun in 32 small pictures. Roblox draws an uploaded picture at 1024 pixels at most, so four of
 -- them fit on a sheet.
 for sheet = 1, 32 / 4 do

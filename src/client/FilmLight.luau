@@ -19,10 +19,16 @@ local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
 local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
 -- The color of the yard's lamps at night, and in how many steps they get half as bright: each step touches every lamp.
 local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 4
+-- There are so many of them that a change of all at once takes as long as three frames. So it is spread over this many
+-- frames. And below this step they count as dark.
+local LAMP_FRAMES, LAMPS_DARK = 12, -7 * LAMP_STEPS
 
 -- When the crate starts to fall beside us, when the floodlights of the yard come on, and when the hole takes its light, in
 -- seconds of the film.
 local FALL, LIT, DARKENS = 2.8, { 6.35, 7.25 }, { 14.95, 16.65 }
+-- When they come on again as the camera flies out of the hole. Roblox loads the yard's surfaces anew by then, and until they
+-- are sharp, whole walls would glow.
+local BACK = { 22.6, 22.95 }
 
 export type Light = {
 	-- Call before anything else of a frame, and `finish` at its end.
@@ -184,9 +190,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 	end
 
 	-- The yard's own lamps go dim and warm with the dark: its glowing surfaces, its signs and its pieces of neon.
-	type Glow = { surface: SurfaceAppearance, strength: number, tint: Color3 }
-	local glows: { Glow }, neons: { { part: BasePart, color: Color3 } } = {}, {}
-	local signs: { { face: SurfaceGui, brightness: number } } = {}
+	-- Each of them takes how bright it is now and the lamps' color, or none for its own one.
+	local yardLights: { (share: number, tint: Color3?) -> () } = {}
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
 	local function doesGlow(surface: SurfaceAppearance): boolean
@@ -195,41 +200,47 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 	for _, item in if ring then ring:GetDescendants() else {} do
 		if item:IsA("SurfaceAppearance") then
 			if doesGlow(item) then
-				table.insert(glows, { surface = item, strength = item.EmissiveStrength, tint = item.EmissiveTint })
+				local strength, own = item.EmissiveStrength, item.EmissiveTint
+				table.insert(yardLights, function(share: number, tint: Color3?)
+					item.EmissiveStrength = strength * share
+					item.EmissiveTint = tint or own
+				end)
 			end
 		elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then
-			table.insert(neons, { part = item, color = item.Color })
+			local own = item.Color
+			table.insert(yardLights, function(share: number, tint: Color3?)
+				-- Neon shines with the square of its color's light.
+				local k = share ^ (1 / 4.4)
+				item.Color = if tint
+					then Color3.new(own.R * tint.R * k, own.G * tint.G * k, own.B * tint.B * k)
+					else own
+			end)
 		elseif item:IsA("SurfaceGui") then
-			table.insert(signs, { face = item, brightness = item.Brightness })
+			local brightness = item.Brightness
+			table.insert(yardLights, function(share: number)
+				item.Brightness = brightness * share
+			end)
 		end
 	end
-	local lampStep = 0
+	-- The newest step and its color, how many lamps don't have them yet, and which one had its turn last.
+	local lampStep, lampTint, waiting, turn = 0, nil :: Color3?, 0, 0
 	local function yardLamps(strength: number, dark: number)
-		local step = math.round(math.log(strength, 2) * LAMP_STEPS)
-		if step == lampStep then
-			return
+		local step = math.max(math.round(math.log(strength, 2) * LAMP_STEPS), LAMPS_DARK)
+		if step ~= lampStep then
+			lampStep = step
+			lampTint = if step == 0 then nil else Color3.new(1, 1, 1):Lerp(NIGHT_LAMPS, dark)
+			waiting = #yardLights
 		end
-		lampStep = step
-		local isOwn, share = step == 0, 2 ^ (step / LAMP_STEPS)
-		-- Neon shines with the square of its color's light.
-		local neonShare = share ^ (1 / 4.4)
-		local tint = Color3.new(1, 1, 1):Lerp(NIGHT_LAMPS, dark)
-		for _, one in glows do
-			one.surface.EmissiveStrength = one.strength * share
-			one.surface.EmissiveTint = if isOwn then one.tint else tint
-		end
-		for _, one in signs do
-			one.face.Brightness = one.brightness * share
-		end
-		for _, one in neons do
-			local own = one.color
-			one.part.Color = if isOwn
-				then own
-				else Color3.new(own.R * tint.R * neonShare, own.G * tint.G * neonShare, own.B * tint.B * neonShare)
+		for _ = 1, math.min(waiting, math.ceil(#yardLights / LAMP_FRAMES)) do
+			turn = turn % #yardLights + 1
+			yardLights[turn](2 ^ (lampStep / LAMP_STEPS), lampTint)
+			waiting -= 1
 		end
 	end
 	table.insert(stage.undo, function()
-		yardLamps(1, 0)
+		for _, one in yardLights do
+			one(1, nil)
+		end
 	end)
 
 	-- What glows on the film's own pieces was made for no exposure.
@@ -329,10 +340,15 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local one, other, share = KingpinShots.light(seconds)
 			local from, to = LOOKS[one.name], LOOKS[other.name]
 			hang(from, to)
-			sunFrom(place:VectorToWorldSpace(from.from.Unit:Lerp(to.from.Unit, share)))
+			-- A sun that moves makes every shadow of the yard anew, so there it jumps while only the burning crate is in sight.
+			local moved = if one.place == "void" then share else math.round(share)
+			sunFrom(place:VectorToWorldSpace(from.from.Unit:Lerp(to.from.Unit, moved)))
 			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
 			local taken = FilmKit.clamp((seconds - DARKENS[1]) / (DARKENS[2] - DARKENS[1]))
 			local lit = mix(0.4, 1, FilmKit.clamp((seconds - LIT[1]) / (LIT[2] - LIT[1])))
+			if one.place == "out" then
+				lit = mix(0.02, 1, FilmKit.clamp((seconds - BACK[1]) / (BACK[2] - BACK[1])))
+			end
 			local yardShare = mix(from.yard, to.yard, share)
 			if yardShare > 0 then
 				yardLamps(yardShare * lit * (if one.place == "yard" then 1 - 0.95 * taken else 1), 1)

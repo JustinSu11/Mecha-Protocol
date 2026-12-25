@@ -13,7 +13,7 @@ type Sheets = { plate: FilmKit.Plate, labels: { ImageLabel } }
 
 export type Layers = {
 	load: (number: number) -> (),
-	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall.
+	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall and in the sky.
 	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera, tracks: FilmTracks.Shot) -> (),
 	-- How dark the corners are, and the color and strength of the flash.
 	cover: (corners: number, color: Color3, flash: number) -> (),
@@ -24,6 +24,9 @@ export type Layers = {
 local CENTER = UDim2.fromScale(0.5, 0.5)
 -- How far behind the camera's target the wall stands, in studs.
 local WALL_FAR = 400
+-- A wall that has just come into the world stays black for a tenth of a second. So it comes this many seconds before its
+-- shot, while the picture on the screen covers everything.
+local WALL_EARLY = 0.2
 
 -- The pictures show this much more than the screen, so there is something at the edges when they move along.
 local ROOM = 1.12
@@ -96,6 +99,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	local gui = kit.gui
 	local front: { [string]: Sheets } = {}
 	local back: { [string]: Sheets } = {}
+	local early: { [string]: Sheets } = {}
 
 	-- The picture behind the gun: a wall that fills the view, far behind it.
 	local wall = FilmKit.part()
@@ -144,9 +148,11 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		for _, bar in bars do
 			bar:Destroy()
 		end
-		for _, sheets in front do
-			for _, label in sheets.labels do
-				label:Destroy()
+		for _, held in { front, early } do
+			for _, sheets in held do
+				for _, label in sheets.labels do
+					label:Destroy()
+				end
 			end
 		end
 	end)
@@ -179,14 +185,17 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			local shot = KingpinShots.SHOTS[i]
 			for _, name in shot.front or {} do
 				wanted[name] = true
-				front[name] = front[name] or open(name, gui, 2)
+				front[name] = front[name] or open(name, gui, if kit.plates[name].far then 1 else 2)
 			end
 			for _, name in shot.back or {} do
 				wanted[name] = true
 				back[name] = back[name] or open(name, wallFace, 1)
+				-- The wall isn't in the world before its shot, and its pictures would load too late. So each is on the screen
+				-- as a dot meanwhile.
+				early[name] = early[name] or open(name, gui, 1)
 			end
 		end
-		for _, held in { front, back } do
+		for _, held in { front, back, early } do
 			for name, sheets in held do
 				if not wanted[name] then
 					for _, label in sheets.labels do
@@ -206,7 +215,10 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		load = load,
 		side = sideOf,
 		draw = function(shot, seconds, camera, tracks)
-			wall.Parent = if shot.back then stage.folder else nil
+			local coming = KingpinShots.SHOTS[loaded + 1]
+			local hasWall = shot.back ~= nil
+				or (coming ~= nil and coming.back ~= nil and seconds > coming.at - WALL_EARLY)
+			wall.Parent = if hasWall then stage.folder else nil
 			local screen = TvScale.at(camera.ViewportSize)
 			local high = screen.Y
 			local width = math.ceil(sideOf(screen))
@@ -227,12 +239,13 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
 			for name, sheets in front do
-				flip(sheets, seconds, shot.front ~= nil and table.find(shot.front, name) ~= nil, lie, onScreen)
+				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
+				flip(sheets, seconds, isLive, if sheets.plate.far then lieFar else lie, onScreen)
 			end
 			for name, sheets in back do
 				flip(sheets, seconds, shot.back ~= nil and table.find(shot.back, name) ~= nil, lieFar, onWall)
 			end
-			if shot.back then
+			if hasWall then
 				local tall = 2 * WALL_FAR * math.tan(math.rad(camera.FieldOfView) / 2)
 				wall.Size = Vector3.new(tall * FilmKit.SHAPE, tall, 0.2)
 				wall.CFrame = camera.CFrame * CFrame.new(0, 0, -WALL_FAR)

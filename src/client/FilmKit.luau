@@ -44,6 +44,8 @@ export type Plate = {
 	py: number,
 	t: { number },
 	step: number,
+	-- Set for what is far away, such as clouds: it lies behind the other pictures and moves along with the sky.
+	far: boolean?,
 }
 export type Plates = { [string]: Plate }
 -- The light of the bright day.

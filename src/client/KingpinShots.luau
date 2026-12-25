@@ -21,7 +21,7 @@ export type Shot = {
 
 local SHOTS: { Shot } = {
 	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold", front = { "veil" } },
-	{ name = "fall", at = 2.8, long = 2.4, place = "sky", mirror = "gold", front = { "fall" } },
+	{ name = "fall", at = 2.8, long = 2.4, place = "sky", mirror = "gold", front = { "sea", "fall" } },
 	{ name = "punch", at = 5.2, long = 1.25, place = "yard", mirror = "gold", lifted = true, front = { "punch" } },
 	{ name = "wide", at = 6.45, long = 1.45, place = "yard", mirror = "gold", lifted = true, front = { "wide" } },
 	{ name = "land", at = 7.9, long = 1.75, place = "yard", mirror = "gold", lifted = true, front = { "land" } },

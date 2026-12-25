@@ -12,23 +12,18 @@ export type Sky = {
 	behind: (shot: KingpinShots.Shot, t: number, sun: Vector3?) -> (),
 }
 
--- The eclipse's clock of the film, one value every 0.05 s.
+-- How dark the yard is in the film while the black disc slides over the sun, one value every 0.2 s.
 -- stylua: ignore
-local DUSK = {
-	0.140, 0.147, 0.167, 0.199, 0.241, 0.288, 0.334, 0.375, 0.406, 0.426, 0.440, 0.454, 0.466, 0.478, 0.489, 0.500,
-	0.509, 0.518, 0.526, 0.533, 0.540, 0.547, 0.553, 0.560, 0.566, 0.573, 0.579, 0.585, 0.591, 0.598, 0.605, 0.613,
-	0.622, 0.633, 0.643, 0.654, 0.665, 0.675, 0.685, 0.696, 0.705, 0.715, 0.725, 0.735, 0.747, 0.759, 0.774, 0.792,
-	0.813, 0.838, 0.864, 0.891, 0.918, 0.944, 0.966, 0.983, 1.000,
-}
+local DUSK = { 0, 0.05, 0.14, 0.24, 0.38, 0.56, 0.68, 0.76, 0.8, 0.825, 0.85, 0.875, 0.91, 0.96, 1 }
 -- How far away the skies stand, in studs, and how many cards make up one uploaded picture: a part can't be larger than
 -- 2,048 studs. A sky is two pictures wide, each this many pixels wide and high.
 local FAR, CARDS, PIXELS = 4096, 3, 1024
 -- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned a
 -- little, so that the black sun and the stars stay where they were.
 local DAY_GOES, DAY_TURNED = 0.12, CFrame.Angles(0, 0.0427, 0)
--- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away. Its
--- second picture was made for a lower sun, and takes over between these seconds of the fall.
-local SUN_FAR, SUN_EDGE, SUN_SINKS = 2000, 0.4, { 0.07, 0.82 }
+-- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away.
+-- Only the disc and its rays are on it.
+local SUN_FAR, SUN_EDGE = 2000, 0.4
 -- The sun with the black disc moves too much for that: it has a small picture for every 0.09 s of the day shot, cut out of
 -- the sky at this pixel. Each picture is this wide and high, and a border of 2 pixels isn't shown. Roblox
 -- draws an uploaded picture at 1024 pixels at most, so a sheet holds four.
@@ -43,9 +38,8 @@ local STEPS = {
 
 -- How dark it is at this time of the day shot, from the bright day (0) to the night of the eclipse (1).
 function FilmSky.dark(t: number): number
-	local x = math.clamp(t / 0.05, 0, #DUSK - 1.001)
-	local u = FilmKit.mix(DUSK[x // 1 + 1], DUSK[x // 1 + 2], x % 1)
-	return FilmKit.clamp((u - 0.12) / 0.74) ^ 1.5
+	local x = math.clamp(t / 0.2, 0, #DUSK - 1.001)
+	return FilmKit.mix(DUSK[x // 1 + 1], DUSK[x // 1 + 2], x % 1)
 end
 
 function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
@@ -116,11 +110,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	-- The black sun of the fall, with its rays.
 	local black = empty("sun")
 	local blackFace = card(black, Vector2.one * 2 * SUN_EDGE * SUN_FAR, CFrame.identity, PIXELS)
-	local blackSuns: { ImageLabel } = {}
-	for i = 1, 2 do
-		blackSuns[i] = FilmKit.image(kit.picture(`sun-{i}`), blackFace)
-		blackSuns[i].ZIndex = i
-	end
+	FilmKit.image(kit.picture("sun"), blackFace)
 
 	-- The sun and what is around it, as small pictures that fade into each other: see SUN_EVERY.
 	local dusk: { { ImageLabel } } = { {}, {} }
@@ -184,8 +174,6 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 			place(night, isNight, KingpinShots.skyTurned(shot.at + t), brightness)
 			if sun then
 				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -SUN_FAR)
-				local sinks = (t - SUN_SINKS[1]) / (SUN_SINKS[2] - SUN_SINKS[1])
-				blackSuns[2].ImageTransparency = 1 - FilmKit.ease(sinks)
 			end
 			place(black, sun ~= nil, CFrame.identity, brightness)
 			if shot.pane == "day" or (isFall and t < DAY_GOES) then
