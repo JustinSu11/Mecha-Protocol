@@ -971,6 +971,8 @@ TALL = {
 }
 # How high the light of a place goes (BEAM_HEIGHT in wrecks.luau), and how far to the side of its view a player still sees it.
 BEAM, ASIDE = 1600, 21
+# How far from the middle of its place it stands at most.
+MAST = 171
 
 
 def with_pieces(land, fixed):
@@ -1048,16 +1050,19 @@ class View:
         return max(0.0, (top - self.eye) / gap - max(hidden, (top - 92 - self.eye) / gap if wide < 330 else -0.1))
 
     def light(self, x, y, z):
-        """Which way the light of a place stands, and how much of it is seen over the rocks: 1 if it is a quarter of the view."""
+        """Which way the light of a place stands, and how much of it is seen over the rocks: 1 if it is a quarter of the view. The
+        light stands beside the middle of the place, on another side in each match, so this is the average of all sides."""
         gap, way = math.hypot(x - self.at[0], y - self.at[1]), self.way((x, y))
-        far = np.arange(24, gap - 150, 8.0)
-        hidden = 0
-        for turn in (way - 0.03, way, way + 0.03) if len(far) else ():  # rock stands out further than the map says
-            column = ((self.at[0] + math.cos(turn) * far + RADIUS) / CELL).astype(int)
-            row = ((self.at[1] + math.sin(turn) * far + RADIUS) / CELL).astype(int)
-            hidden = max(hidden, ((self.height[row, column] - self.eye) / far).max())
-        # The upper edge of the view is about a third as high as it is far away.
-        return way, float(np.clip((min((z + BEAM - self.eye) / gap, 0.36) - hidden) / 0.17, 0, 1))
+        far, seen = np.arange(24, max(gap - MAST, 32), 8.0), []
+        for side in np.linspace(-1, 1, 9) * math.asin(min(MAST / gap, 1)):
+            hidden = 0
+            for turn in (way + side - 0.02, way + side, way + side + 0.02):  # rock stands out further than the map says
+                column = ((self.at[0] + math.cos(turn) * far + RADIUS) / CELL).astype(int)
+                row = ((self.at[1] + math.sin(turn) * far + RADIUS) / CELL).astype(int)
+                hidden = max(hidden, ((self.height[row, column] - self.eye) / far).max())
+            # The upper edge of the view is about a third as high as it is far away.
+            seen.append(np.clip((min((z + BEAM - self.eye) / gap, 0.36) - hidden) / 0.17, 0, 1))
+        return way, float(np.mean(seen))
 
 
 def look(land, fixed, goals=None):
