@@ -7,7 +7,8 @@ import math
 from nature import Landmark, Rock, smoothstep
 from small import *
 
-KINDS = {"lava": None}
+# Fresh rock is nearly black, so it stands out from the old gray cliffs around the crater.
+KINDS = {"lava": None, "rock": dict(code="#443a3c")}
 
 
 def spine(w):

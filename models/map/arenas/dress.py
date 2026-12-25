@@ -373,17 +373,21 @@ if TREES:
     want_ = 0.12 + 1.0 * ((rise > 40) & (cliff_far < 90)) + 0.9 * ((drop > 40) & (cliff_far < 100))
     if NAME not in ("caldera",):
         want_ = want_ + 1.0 * (water_far < 140)
-    if TREES == "burnt":
+    if NAME == "caldera":  # only above the lava
         level = np.percentile(H[RAD < 2900], 55)
         want_ = want_ * np.where(H > level, 1.0, 0.04)
+    # What grows here says which map this is, so it has to be in the first view: most of it around the lifts, at about their height.
+    lift_far, near = cKDTree(pads).query(np.stack([X, Y], -1))
+    seen = (lift_far > 130) & (lift_far < 430) & (np.abs(H - at(H, *np.array(pads).T)[near]) < 40)
+    want_ = want_ * np.where(seen, 4.0, 0.25) * np.where(RAD < 2900, 1.0, 0.1)
     ij = np.argwhere(free[::4, ::4]) * 4
     p = want_[ij[:, 0], ij[:, 1]]
     p = p / p.sum()
-    total = 240 if TREES == "burnt" else int(rnd.integers(660, 740))
+    total = {"burnt": 240, "crystal": 420, "coral": 380}.get(TREES) or int(rnd.integers(660, 740))
     loners = total // 12
     top = 1 if TREES in ("snow", "burnt") else 2
     bins = {}
-    TALL = 0.2
+    TALL = {"crystal": 0.32, "coral": 0.26}.get(TREES, 0.2)
 
     def clear(x, y, d):
         k = (int(x // 60), int(y // 60))
@@ -401,16 +405,17 @@ if TREES:
             entry(f"Tree:{TREES}:{index}", place(x, y, ground(x, y) - 2, rnd.uniform(0, 6.28)), "tree", (scale,) * 3)
         )
 
-    # a big tree is 12 to 14 meters high, so it reaches a mech's knee; the models are drawn 5 times as large
+    # a big tree is 12 to 14 meters high, so it reaches a mech's knee; the models are drawn 5 times as large. Crystals and
+    # coral get a little higher, since they say which map this is in the first view.
     centres = []
     tries = 0
     while len(trees) < total - loners and tries < 6000:
         tries += 1
         i, j = ij[rnd.choice(len(ij), p=p)]
         x, y = AX[j], AX[i]
-        if any((x - a) ** 2 + (y - b) ** 2 < 230**2 for a, b in centres) and tries < 2500:
+        if any((x - a) ** 2 + (y - b) ** 2 < 150**2 for a, b in centres) and tries < 2500:
             continue
-        size = int(min(rnd.integers(9, 27), total - loners - len(trees)))
+        size = int(min(rnd.integers(6, 15), total - loners - len(trees)))
         main = int(rnd.integers(top + 1))
         grove = [(x, y)]
         for _ in range(size * 14):
@@ -520,7 +525,9 @@ for e in trees:
         x,
         y,
         17 * e["scale"][0],
-        fill={"autumn": (200, 80, 20), "green": (25, 95, 30), "snow": (30, 90, 80), "burnt": (10, 10, 10)}[TREES],
+        fill=dict(
+            autumn=(200, 80, 20), green=(25, 95, 30), snow=(30, 90, 80), burnt=(10, 10, 10), crystal=(200, 90, 230), coral=(240, 140, 60)
+        )[TREES],
         outline=(20, 20, 20),
     )
 colors = dict(landmark=(150, 0, 170), wreck=(90, 90, 100), wall=(220, 30, 30), boulder=(120, 70, 40))

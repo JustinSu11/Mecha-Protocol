@@ -40,8 +40,8 @@ STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 34, 210
 ROAD_EDGE = 70
 # How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
 EDGES, EDGE_SEEN = 20, 330
-# These have trees of their own.
-NO_DEAD_TREES = ("glacier", "fairground", "watch_hill")
+# These have trees, crystals or coral of their own.
+NO_DEAD_TREES = ("glacier", "fairground", "watch_hill", "crevasse", "dry_dock")
 
 
 def around(fixed, solids):

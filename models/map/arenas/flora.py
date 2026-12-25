@@ -1,9 +1,11 @@
-"""Trees for the arena maps, real geometry only (they ship as Roblox meshes).
+"""Trees for the arena maps, and what grows on a map without any: crystals and coral. Real geometry only (they ship as Roblox meshes).
 
 How they are built follows the usual stylized low-poly game tree: a tapered trunk with a flared, lobed root, a few big
 limbs, and the crown as several noisy clumps of different size with leaf tufts that break the outline, never balls.
 Searched 2026-12-24: https://blenderartists.org/t/improving-the-structure-of-my-low-poly-trees/1653723.md (thread on
 trunk and crown structure), https://devforum.roblox.com/t/feedback-for-stylised-trees-2/2781952 (Roblox feedback).
+The coral on the dried-out sea follows staghorn coral, whose branches fork again and again and have pale tips
+(https://www.nationalgeographic.com/animals/invertebrates/facts/staghorn-coral), and the tables of its relatives.
 
 KINDS[kind] = [fn, ...]; fn() -> [(role, bpy mesh)], one mesh per role ("wood", "leaf", "leaf2", "snow"), base at z = 0,
 trunk sunk to z = -4, design studs, smooth with sharp creases, at most 1000 triangles together.
@@ -321,20 +323,120 @@ def burnt(seed, height, kind):
     return make
 
 
+def crystals(seed, height, count):
+    """A cluster like the ones at the foot of The Crevasse's landmark: one tall crystal, the others lean away from it."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        t.clump("wood", (0, 0, 0), (H * 0.3, H * 0.27, H * 0.1), tufts=0)
+        for i in range(count):
+            around = TAU * i / (count - 1) + r.uniform(-0.3, 0.3)
+            out = Vector((math.cos(around), math.sin(around), 0))
+            lean = math.radians(r.uniform(4, 9) if i == 0 else r.uniform(18, 58))
+            way = (out * math.sin(lean) + Vector((0, 0, math.cos(lean)))).normalized()
+            long = H * (1.0 if i == 0 else r.uniform(0.32, 0.72))
+            thick = long * r.uniform(0.1, 0.15)
+            foot = out * (0 if i == 0 else H * r.uniform(0.08, 0.2)) - way * 4
+            u = way.orthogonal().normalized()
+            v = way.cross(u)
+            ring = [u * math.cos(TAU * k / 6) * thick * 1.15 + v * math.sin(TAU * k / 6) * thick * 0.85 for k in range(6)]
+            # A ledge where it grew thinner, a slanted shoulder, and a blade on top.
+            ledge, slant = r.uniform(0.3, 0.6), r.uniform(-0.05, 0.05)
+            rows = [[foot + p * wide + way * long * up for p in ring] for up, wide in ((0, 0.9), (ledge, 1.04), (ledge + 0.02, 0.86))]
+            rows.append([foot + p * 0.82 + way * long * (0.84 + slant * p.dot(u) / thick) for p in ring])
+            rows.append([foot + u * p.dot(u) * 0.5 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
+            for j in range(4):
+                for k in range(6):
+                    a, b = k, (k + 1) % 6
+                    # Three sides in the light color, three in the deep one, and the edge of the ledge is pale.
+                    role = "snow" if j == 1 else "leaf" if (k + j // 2) % 2 == 0 or k == 0 else "leaf2"
+                    t.add(role, [rows[j][a], rows[j][b], rows[j + 1][b], rows[j + 1][a]], [[0, 1, 2], [0, 2, 3]])
+        return t.meshes()
+
+    return make
+
+
+def staghorn(seed, height, stems):
+    """Coral that forks again and again, with pale tips."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        t.clump("wood", (0, 0, 0), (H * 0.2, H * 0.18, H * 0.09), tufts=0)
+
+        def grow(start, way, long, thick, left):
+            bend = Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.35))
+            elbow = start + way * long * 0.55
+            end = elbow + (way + bend).normalized() * long * 0.5
+            t.tube([start, elbow, end], [thick, thick * 0.86, thick * 0.74], 5, role="leaf2", tip=False)
+            if not left:
+                t.tube([end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 5, role="leaf")
+                return
+            side = way.orthogonal().normalized()
+            side = Matrix.Rotation(r.uniform(0, TAU), 3, way) @ side
+            for s in (-1, 1):
+                grow(end, (way + bend * 0.5 + side * s * r.uniform(0.5, 0.8)).normalized(), long * r.uniform(0.62, 0.8), thick * 0.72, left - 1)
+
+        for i in range(stems):
+            around = TAU * i / stems + r.uniform(-0.3, 0.3)
+            way = Vector((math.cos(around) * 0.75, math.sin(around) * 0.75, r.uniform(0.7, 1.2))).normalized()
+            grow(way * H * 0.04, way, H * r.uniform(0.36, 0.48), H * 0.042, 2)
+        return t.meshes()
+
+    return make
+
+
+def tables(seed, height, plates):
+    """Coral that grows in flat tables, one over the other, with a pale rim."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        t.clump("wood", (0, 0, 0), (H * 0.22, H * 0.2, H * 0.1), tufts=0)
+        for i in range(plates):
+            around, up = r.uniform(0, TAU), H * (0.42 + 0.52 * i / max(plates - 1, 1))
+            wide = H * r.uniform(0.34, 0.5) * (1.1 - 0.35 * i / plates)
+            middle = Vector((math.cos(around), math.sin(around), 0)) * H * r.uniform(0.05, 0.24) + Vector((0, 0, up))
+            t.tube([(middle.x * 0.2, middle.y * 0.2, 0), middle * 0.6, middle - Vector((0, 0, H * 0.03))], [H * 0.07, H * 0.045, H * 0.06], 6)
+            ways, tilt = 16, Vector((r.uniform(-0.16, 0.16), r.uniform(-0.16, 0.16), 0))
+            spread = [wide * r.uniform(0.82, 1.14) for _ in range(ways)]
+
+            def row(share, lift):
+                around = [(math.cos(TAU * k / ways) * s * share, math.sin(TAU * k / ways) * s * share) for k, s in enumerate(spread)]
+                return [middle + Vector((x, y, lift * H + x * tilt.x + y * tilt.y + r.uniform(-0.006, 0.006) * H)) for x, y in around]
+
+            under, rim, inner = row(0.9, 0.0), row(1.0, 0.045), row(0.86, 0.04)
+            next_to = lambda n: [[k, (k + 1) % ways, (k + 1) % ways + n, k + n] for k in range(ways)]
+            t.add("wood", [*under, *rim], next_to(ways))
+            t.add("wood", [*under, middle - Vector((0, 0, H * 0.04))], [[(k + 1) % ways, k, ways] for k in range(ways)])
+            t.add("leaf", [*rim, *inner], next_to(ways))
+            t.add("leaf2", [*inner, middle + Vector((0, 0, H * 0.012))], [[k, (k + 1) % ways, ways] for k in range(ways)])
+        return t.meshes()
+
+    return make
+
+
 KINDS = {
     "autumn": [A, B, C],
     "green": [A, B, C],
     "snow": [pine(5, 86, 0.25, 6, 0.015), pine(9, 64, 0.27, 5, -0.02)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
+    "crystal": [crystals(3, 88, 7), crystals(8, 64, 9), crystals(21, 74, 6)],
+    "coral": [staghorn(5, 66, 4), tables(9, 60, 4), staghorn(14, 48, 5)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
+_crystal = [("#d79af0", "#8f5cd6"), ("#f0a8dc", "#b45fc4"), ("#a9a4ff", "#5b55d6")]
+_coral = [("#ffd9a8", "#f08a4c"), ("#d8f2e2", "#3fb0a0"), ("#ffe9b8", "#e6b13c")]
 _green = [("#4f9e32", "#76bd3a"), ("#2f8550", "#48a45c")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
+    "crystal": {"wood": "#5a4668", "snow": "#fbe6ff", "leaves": _crystal},
+    "coral": {"wood": "#e2c4a6", "leaves": _coral},
 }
 
 

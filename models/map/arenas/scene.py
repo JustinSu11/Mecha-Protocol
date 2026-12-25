@@ -631,10 +631,10 @@ def module(name, path):
 STONES = {}
 
 
-def loose_rock(name="loose"):
+def loose_rock(name="loose", code=None):
     """What boulders and the rock of a landmark are made of. Their tops are lighter by what wrecks.luau has."""
     if name not in bpy.data.materials:
-        k, code = Nodes(name), usual(MAP)[name]
+        k, code = Nodes(name), code or usual(MAP)[name]
         up = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
         col = k.mix(k.ramp(up, 0.62, 0.86), lin(code), lin(mixed(code, "#ffffff", 0.15)))
         k.finish(k.mix(1.0, col, picture(k, "Rock", 160), "MULTIPLY"), 0.2 if MAP == "glacier" else 0.9)
@@ -644,7 +644,7 @@ def loose_rock(name="loose"):
 def stone_material(kind):
     """What a landmark's own rock is made of: the same as the ground and the cliffs."""
     if kind == "rock":
-        return loose_rock("rock")
+        return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
         return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.6, name="second")
@@ -727,16 +727,32 @@ def beam(at, look):
         add_mesh("beam", ring, sides, material, smooth=True)
 
 
+def kept(name, make, source):
+    """The meshes that make() builds, by name. They take minutes, so they stay in a file until their script changes."""
+    file = folders.OUT / f"{name}.blend"
+    if not file.exists() or file.stat().st_mtime < os.path.getmtime(source):
+        things = make()
+        found = {thing.name: thing.data for thing in things}
+        for key, mesh in found.items():
+            mesh.name = f"{name}:{key}"
+        bpy.data.libraries.write(str(file), set(found.values()))
+        for thing in things:
+            bpy.data.objects.remove(thing)
+        return found
+    with bpy.data.libraries.load(str(file)) as (there, here):
+        here.meshes = names = list(there.meshes)
+    return {key.split(":")[1]: mesh for key, mesh in zip(names, here.meshes)}
+
+
 def rocks(wreck):
     """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
     if wreck.rocks and "Butte" not in PIECES:
-        for thing in W.rocks():
-            high = np.array([v.co.z for v in thing.data.vertices])
-            deep = 1 - 0.45 * smooth01(1 - high / 22) if thing.name != "Track" else np.where(high < 0.4, 0.55, 1)
-            earthen(thing.data, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if thing.name != "Track" else 0)
-            thing.data.materials.append(stone_material("rock"))
-            PIECES[thing.name] = thing.data
-            bpy.data.objects.remove(thing)
+        for name, mesh in kept("rocks", W.rocks, W.rocks.__code__.co_filename).items():
+            high = np.array([v.co.z for v in mesh.vertices])
+            deep = 1 - 0.45 * smooth01(1 - high / 22) if name != "Track" else np.where(high < 0.4, 0.55, 1)
+            earthen(mesh, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if name != "Track" else 0)
+            mesh.materials.append(loose_rock("rock"))
+            PIECES[name] = mesh
     for name, at, size in wreck.rocks:
         thing = bpy.data.objects.new(name, PIECES[name])
         thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
@@ -860,7 +876,6 @@ def things():
             return out
         return None
 
-    missing = set()
     stops = camps.stops(MAP)
     for it in listed:
         name = it["piece"]
@@ -881,14 +896,8 @@ def things():
         if name.startswith("Tree:"):  # groves share their leaves' color
             name = f"{name}:{flora.grove(a[0], a[1])}"
         if name not in PIECES:
-            try:
-                PIECES[name] = make(name)
-            except Exception as e:
-                print("piece failed", name, repr(e))
-                PIECES[name] = None
-        if not PIECES.get(name):
-            missing.add(name)
-            continue
+            PIECES[name] = make(name)
+            assert PIECES[name], f"nothing to draw for {name}"
         M = Matrix((a[3:6], a[6:9], a[9:12])).to_4x4()
         M.translation = Vector(a[:3])
         if "scale" in it:
@@ -909,8 +918,6 @@ def things():
     if "landmark" not in INFO and lm:
         put(PIECES[MAP], landmark_frame())
         INFO["landmark"] = landmark_frame()
-    if missing:
-        print("missing pieces", sorted(missing))
     INFO["count"] = len(listed)
 
 

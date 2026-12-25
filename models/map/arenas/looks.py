@@ -20,7 +20,7 @@ LOOKS = {
         second=("salt", "#e4ded2", "#cfc6ba", None),
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
-        trees=None,
+        trees="coral",
         boulder="#b06a72",
     ),
     "glacier": dict(
@@ -44,7 +44,7 @@ LOOKS = {
         second=None,
         haze="#b4dcea",
         sun=("#fff2de", 250, 50),
-        trees=None,
+        trees="crystal",
         boulder="#74599a",
     ),
     "fairground": dict(
@@ -92,7 +92,7 @@ LOOKS = {
         second=("acid", "#a6d62a", "#7fb51e", "#9be01e"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
-        trees=None,
+        trees="burnt",
         boulder="#6d7a86",
     ),
 }
@@ -158,7 +158,7 @@ CRUST = {
 PLANTS = {
     "dry_dock": ("#d9bd86", "#8f3344", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
-    "crevasse": ("#c9b35c", "#7a4a86", "#d0c4b4"),
+    "crevasse": ("#e3c45e", "#dc8f3e", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#a8a58c", "#8b8f6c", "#2c2829"),
