@@ -18,7 +18,7 @@ assert(near(struck, 80) and near(striker, 24), "A kick with a plain foot")
 struck, striker = Damage.collision(Parts.list.JunkRamPlate, 60)
 assert(near(struck, 120) and near(striker, 12), "A charge with a ram plate")
 struck, striker = Damage.collision(Parts.list.JunkBlade, 60)
-assert(struck > 120 and near(striker, struck * 0.1), "A blade hits hardest and takes 10% back")
+assert(near(struck, 80) and near(striker, 8), "A charge with a blade: blades are for cutting, ram plates for ramming")
 
 -- Only a part that moves in counts as striking. When both charge, both do.
 local leg, ram = Parts.list.JunkLeg, Parts.list.JunkRamPlate
@@ -257,10 +257,10 @@ for id, part in Parts.list do
 	end
 end
 
--- What is left of a hit when a part breaks goes on into the parts joined to it. By the design doc a Junk punch deals 107
+-- What is left of a hit when a part breaks goes on into the parts joined to it. By the design doc a Junk punch deals 128
 -- damage, into at most four more parts, guns go on until nothing is left, and a medium cube has 32 health.
 local fist = Parts.list.JunkFist.gun
-assert(fist and fist.damage == 107 and fist.carries == 4, "A Junk punch goes into up to four more parts")
+assert(fist and fist.damage == 128 and fist.carries == 4, "A Junk punch goes into up to four more parts")
 for id, part in Parts.list do
 	local gun = part.gun
 	local wanted = if not gun or gun.mend then nil elseif gun.punch then 4 else math.huge
@@ -285,9 +285,9 @@ assert(loose == 0 and #tidied == 76, "The block of cubes has loose parts")
 solid = tidied
 state = Damage.new(solid)
 local middle = at(solid, "JunkCube", 3, 0, 0)
-result = Damage.carry(state, middle, 107, 4)
-assert(#result.lost == 3 and result.lost[1] == middle, `A punch broke {#result.lost} cubes`)
-assert(near(result.dealt, 107), `Only {result.dealt} of a punch counted`)
+result = Damage.carry(state, middle, 128, 4)
+assert(#result.lost == 4 and result.lost[1] == middle, `A punch broke {#result.lost} cubes`)
+assert(near(result.dealt, 128), `Only {result.dealt} of a punch counted`)
 local hurt = 0
 for index, health in state.health do
 	if health < Parts.list[solid[index].id].health then
@@ -296,7 +296,7 @@ for index, health in state.health do
 		assert(math.abs(cell.x - 3) + math.abs(cell.y) + math.abs(cell.z) <= 1, "The hole isn't around the hit")
 	end
 end
-assert(hurt == 4, "The fourth cube takes the last 11")
+assert(hurt == 4, "Four cubes take all of it")
 result = Damage.carry(Damage.new(solid), middle, 5000, 4)
 assert(#result.lost == 5 and near(result.dealt, 5 * 32), "One hit went into more than four more parts")
 -- A Junk cannon's 224 damage breaks exactly seven cubes.
