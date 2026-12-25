@@ -10,6 +10,12 @@ function UiText.number(value: number): string
 	return if value <= -1 then "-" .. grouped else grouped
 end
 
+-- A number of a mech: 48.5, but 1,044 from a thousand up, where the rest says nothing.
+function UiText.stat(value: number): string
+	local short = math.round(value * 10) / 10
+	return if math.abs(short) < 1000 then string.format("%g", short) else UiText.number(math.round(value))
+end
+
 -- Time left as 1:05, or 2:01:05 from an hour up. Never below zero.
 function UiText.clock(seconds: number): string
 	local left = math.max(0, math.ceil(seconds))

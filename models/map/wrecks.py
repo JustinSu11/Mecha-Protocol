@@ -35,6 +35,7 @@ from draw import (
     rail,
     turn,
 )  # noqa: F401  other scripts take them from here
+from hanging import hanging
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
 from rocks import ROCKS, rocks, solids
 import bmesh
@@ -631,7 +632,7 @@ def harbor():
 
     coaster(-60, -62, 4, "teal", ((-20, -0.4, 6, 0), (0, -0.4, 6, 0), (20, -0.4, 6, 0)))  # as it ran dry
     coaster(74, -52, -14, "ochre", ((-21, 0.4, 7, 14), (1, 0, None, 0), (23, 0.6, -5, -15)))  # a foot came down on its middle
-    coaster(36, 26, 66, "slate", ((-19, 13.5, -4, -48), (0, 19.6, 4, 3), (20.5, 15.5, -3, 30)))  # thrown over a rock
+    coaster(36, 26, 66, "slate", ((-17.5, 13.5, -4, -48), (0, 19.6, 4, 3), (20.5, 15.5, -3, 30)))  # thrown over a rock
     coaster(-116, 78, 24, "orange", ((-24, 1, 90, 0), (0, 5, 60, 6), (26, 0, -84, 4)))
     for name, x, y, t, roll in (
         ("tug", -10, -34, 40, 9), ("tug", 104, 8, 150, 76), ("tug", -70, 26, 200, -8), ("boat", 20, -66, 20, 12), ("boat", -92, -34, 70, 70),
@@ -1128,14 +1129,14 @@ def train_wreck():
     train(
         w,
         [
-            ("engine" if i == 0 else kinds[i % 7], x, y, t, 11 + 3 * math.sin(i * 0.9), 4 * math.cos(i * 0.9), -16)
-            for i, (x, y, t) in enumerate(around)
+            ("engine" if i == 0 else kinds[i % 7], x, y, t + 5 * math.sin(i * 2.3), *((1.3, 0, 87) if i in (3, 7, 8) else (0, 0, 0)))
+            for i, (x, y, t) in enumerate(around)  # three of its wagons fell over
         ],
     )
     for i in range(9):  # folded up as when a toy train hits a wall
         w.put(
             kinds[(i * 3) % 7],
-            move(-34 + i * 8.6, 16 + (i % 2) * 7, 0.3 + (i % 3 == 1) * 2.4)
+            move(-34 + i * 8.6, 16 + (i % 2) * 7, 0.3)
             @ turn(74 if i % 2 else 112)
             @ turn((i % 3 - 1) * 9, "Y")
             @ turn((i * 37 % 50) - 25, "X"),
@@ -1682,6 +1683,8 @@ def build():
             wreck = make()
             if group == "module" and reach(wreck) > LEVEL:
                 raise ValueError(f"{wreck.name} reaches {reach(wreck):.0f} studs from its middle, over the edge of the level ground")
+            if group == "module" and hanging(wreck):
+                raise ValueError(f"{wreck.name} has something that hangs in the air: {hanging(wreck)}")
             # The walls come up around a lift, and the lifts keep their size.
             grow = 1 if group == "wall" else GROW
             yield {"group": group, **describe(wreck, grow)}, list(pieces(wreck, grow))

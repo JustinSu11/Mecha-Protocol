@@ -17,18 +17,36 @@ type List = {
 
 return function(list: List, ids: { [string]: number }, map: string?)
 	local function id(name: string): number
-		return assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`)
+		-- In brackets, because assert also returns its message, and Content.fromAssetId doesn't take a second value.
+		return (assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`))
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))
 	end
+	-- Roblox sometimes doesn't answer for one of the many meshes. A second try gets it.
+	local function patient<T>(name: string, load: () -> T): T
+		local problem: unknown = nil
+		for attempt = 1, 5 do
+			local ok, result = pcall(load)
+			if ok then
+				return result
+			end
+			problem = result
+			task.wait(attempt)
+		end
+		error(`{name} ({id(name)}) doesn't load: {problem}`)
+	end
 
-	local base = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = content("WreckColor"),
-		NormalMap = content("WreckNormal"),
-		RoughnessMap = content("WreckRough"),
-		MetalnessMap = content("WreckMetal"),
-	})
+	-- AssetService:CreateSurfaceAppearanceAsync only takes pictures made in memory. Uploaded ones are set like this, which a plugin
+	-- and Studio's command bar may do.
+	local function picture(name: string): string
+		return `rbxassetid://{id(name)}`
+	end
+	local base = Instance.new("SurfaceAppearance")
+	base.ColorMap = picture("WreckColor")
+	base.NormalMap = picture("WreckNormal")
+	base.RoughnessMap = picture("WreckRough")
+	base.MetalnessMap = picture("WreckMetal")
 	-- The picture's alpha says where there is paint. Only that takes the color.
 	base.AlphaMode = Enum.AlphaMode.TintMask
 	local looks: { [string]: SurfaceAppearance } = {}
@@ -38,8 +56,11 @@ return function(list: List, ids: { [string]: number }, map: string?)
 		looks[paint] = look
 	end
 	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
-	looks.crowd = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumCrowd") })
-	looks.screen = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumScreen") })
+	for paint, name in { crowd = "StadiumCrowd", screen = "StadiumScreen" } do
+		local look = Instance.new("SurfaceAppearance")
+		look.ColorMap = picture(name)
+		looks[paint] = look
+	end
 
 	local meshes: { [string]: MeshPart } = {}
 	for _, model in list.models do
@@ -52,11 +73,13 @@ return function(list: List, ids: { [string]: number }, map: string?)
 			collision = Enum.CollisionFidelity.Hull
 		end
 		for _, mesh in model.meshes do
-			meshes[mesh.name] = AssetService:CreateMeshPartAsync(content(mesh.name), {
-				CollisionFidelity = collision,
-				-- Far away, a player's device draws the mesh with fewer triangles.
-				RenderFidelity = Enum.RenderFidelity.Automatic,
-			})
+			meshes[mesh.name] = patient(mesh.name, function(): MeshPart
+				return AssetService:CreateMeshPartAsync(content(mesh.name), {
+					CollisionFidelity = collision,
+					-- Far away, a player's device draws the mesh with fewer triangles.
+					RenderFidelity = Enum.RenderFidelity.Automatic,
+				})
+			end)
 		end
 	end
 

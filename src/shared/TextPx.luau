@@ -28,6 +28,11 @@ function TextPx.capitals(text: string, design: number): number
 	return math.ceil((utf8.len(text) or #text) * design * 0.54)
 end
 
+-- The same in bold Titillium Web, never less than they are.
+function TextPx.boldCapitals(text: string, design: number): number
+	return math.ceil((utf8.len(text) or #text) * design * 0.6)
+end
+
 -- How wide a number such as "24,000" is in Titillium Web, whose digits are all as wide.
 function TextPx.number(text: string, design: number): number
 	local digits = select(2, string.gsub(text, "%d", ""))
