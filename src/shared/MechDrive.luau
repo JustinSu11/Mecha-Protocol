@@ -1,7 +1,6 @@
 --!strict
 -- Moves an assembled mech as one object. It runs wherever the mech is simulated: on its pilot's device,
 -- or on the server for mechs without a pilot.
-local Boost = require("./Boost")
 local Climb = require("./Climb")
 local Flight = require("./Flight")
 local Pace = require("./Pace")
@@ -82,11 +81,17 @@ local PRESS_TIME, PRESS_FORCE, PRESS_RISE, PRESS_EASE = 0.1, 600, 12 * Pace, 0.3
 -- A flyer that aims up for this many seconds without getting any higher is under a roof.
 local ROOF_TIME = 0.25
 
+-- Thrusters fire once this share of the way the mech is steered goes the way they push, so ones on its side stay out while
+-- it only turns a little. Claude's choice.
+local FIRES_FROM = 0.1
+
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
 -- How fast each mech is spinning from its thrusters, in radians per second.
 local spins: { [Model]: number } = {}
--- Mechs that can't jump again until the boost key goes up.
+-- Which way the thrusters of each mech push it now, see `MechDrive.burning`.
+local burns: { [Model]: Vector3 } = {}
+-- Mechs that can't jump again until the jump key goes up.
 local jumped: { [Model]: boolean } = {}
 -- Mechs on the way up from a jump.
 local rising: { [Model]: boolean } = {}
@@ -396,15 +401,9 @@ local function turnStep(heading: CFrame, toward: Vector3, most: number): CFrame
 end
 
 -- Returns true while thrusters spin the mech, when steering can't turn it.
-local function spinStep(
-	mech: Model,
-	root: BasePart,
-	face: AlignOrientation,
-	seconds: number,
-	boosting: boolean
-): boolean
+local function spinStep(mech: Model, root: BasePart, face: AlignOrientation, seconds: number): boolean
 	local spin = spins[mech] or 0
-	local goal = if boosting then number(mech, "Spin") else 0
+	local goal = if burns[mech] then number(mech, "Spin") else 0
 	local change = SPIN_UP / root.AssemblyMass * seconds
 	spin += math.clamp(goal - spin, -change, change)
 	if spin == 0 then
@@ -427,6 +426,28 @@ local function spinStep(
 	-- Enough to keep up with the spin.
 	face.MaxAngularVelocity = math.abs(spin) * 1.5 + 1
 	return true
+end
+
+-- What the thrusters add to the speed of a mech that goes `direction`. As in Robocraft, no key fires them: each one fires by
+-- itself while the mech is steered the way it pushes.
+local function thrustStep(mech: Model, root: BasePart, direction: Vector3): Vector3
+	local way = root.CFrame:VectorToObjectSpace(direction)
+	local x, z = 0, 0
+	if math.abs(way.X) >= FIRES_FROM then
+		x = way.X * number(mech, if way.X > 0 then "PushRight" else "PushLeft")
+	end
+	if math.abs(way.Z) >= FIRES_FROM then
+		z = way.Z * number(mech, if way.Z > 0 then "PushBack" else "PushAhead")
+	end
+	burns[mech] = if x == 0 and z == 0 then nil else Vector3.new(math.sign(x), 0, math.sign(z))
+	local along = root.CFrame:VectorToWorldSpace(Vector3.new(x, 0, z))
+	return along
+end
+
+-- Which way its thrusters push the mech along now, in its own directions, or zero while none do. X is 1 to its right and -1
+-- to its left, and Z is -1 ahead and 1 back.
+function MechDrive.burning(mech: Model): Vector3
+	return burns[mech] or Vector3.zero
 end
 
 -- Jumps once for each press of the jump key, and only off the ground. A press in the air doesn't jump later, when the
@@ -597,6 +618,7 @@ function MechDrive.forget(mech: Model)
 	jumped[mech] = nil
 	rising[mech] = nil
 	flying[mech] = nil
+	burns[mech] = nil
 	jumpHeld[mech] = nil
 	floated[mech] = nil
 	hangs[mech] = nil
@@ -637,18 +659,15 @@ function MechDrive.getUp(mech: Model)
 end
 
 -- Call once per physics step. `direction` is where to go, flat and at most 1 long.
--- `boosting` fires the thrusters that push the mech along or spin it. `jumping` makes legs jump, quadruped legs hover,
--- thrusters that push up, rotors and wings lift it, and `sinking` takes flyers down, as Robocraft's jump and crouch
--- keys do. `facing` is the flat way its pilot aims, which the mech turns toward while it
--- walks any way it likes. Without it, the mech turns the way it goes. `sprinting` is whether its boost meter makes it
--- faster now. `look` is the way its pilot looks, one stud long, with its height, which wings fly along.
+-- `facing` is the flat way its pilot aims, which the mech turns toward while it walks any way it likes. Without it, the
+-- mech turns the way it goes. `jumping` makes legs jump, quadruped legs hover, thrusters that push up, rotors and wings
+-- lift it, and `sinking` takes flyers down, as Robocraft's jump and crouch keys do. `look` is the way its pilot looks, one
+-- stud long, with its height, which wings fly along.
 function MechDrive.step(
 	mech: Model,
 	direction: Vector3,
 	seconds: number,
-	boosting: boolean,
 	facing: Vector3?,
-	sprinting: boolean?,
 	jumping: boolean?,
 	sinking: boolean?,
 	look: Vector3?
@@ -661,6 +680,7 @@ function MechDrive.step(
 		return
 	end
 	driven[mech] = true
+	burns[mech] = nil
 	if root.Anchored then
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
@@ -682,7 +702,7 @@ function MechDrive.step(
 		Tipping.step(tip, seconds, up)
 		if Tipping.isDown(tip) then
 			-- Lying on its side or getting up, it can't drive, turn, jump or fire thrusters.
-			direction, facing, boosting, up, down, sprinting = Vector3.zero, nil, false, false, false, false
+			direction, facing, up, down = Vector3.zero, nil, false, false
 			flying[mech] = nil
 		end
 	end
@@ -725,8 +745,7 @@ function MechDrive.step(
 	local airSpeed = number(mech, "AirSpeed")
 	local wings: Vector3? = nil
 	if look and airSpeed > 0 and mech:GetAttribute("Glides") == true then
-		local speed = airSpeed * (if sprinting then Boost.SPEED else 1)
-		wings = wingVelocity(direction, look, speed, up or down)
+		wings = wingVelocity(direction, look, airSpeed, up or down)
 	end
 	local goingUp = jumpStep(mech, root, ground ~= nil, up)
 	local aim = flyStep(mech, root, ground ~= nil, up, down, seconds, if wings then wings.Y else nil)
@@ -744,19 +763,12 @@ function MechDrive.step(
 	if airborne then
 		velocity = direction * airSpeed
 	end
-	if sprinting then
-		velocity *= Boost.SPEED
-	end
 	if airborne and wings then
 		velocity = Vector3.new(wings.X, 0, wings.Z)
 	end
+	velocity += thrustStep(mech, root, direction)
 	if crouching and mech:GetAttribute("CanCrouch") == true then
 		velocity *= MechDrive.CROUCH_SPEED
-	end
-	if boosting then
-		local thrust = mech:GetAttribute("Push")
-		assert(typeof(thrust) == "Vector3", "Missing mech attribute Push")
-		velocity += root.CFrame:VectorToWorldSpace(thrust)
 	end
 	local push = root.AssemblyMass * MechDrive.braking(mech)
 	-- The way up from a jump doesn't count against the time it can hover. Thrusters that lift it go first, and ones too
@@ -810,7 +822,7 @@ function MechDrive.step(
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
 	end
 	local toward = facing or (if wish.Magnitude > 0.1 then wish else nil)
-	if not spinStep(mech, root, face, seconds, boosting) then
+	if not spinStep(mech, root, face, seconds) then
 		if tip or slope ~= Vector3.yAxis then
 			-- Roblox has one speed limit for turning and leaning together. So the heading turns here at the mech's own
 			-- rate, from where the body points now, and the limit leaves room for the lean on top.

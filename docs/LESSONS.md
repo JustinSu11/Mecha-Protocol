@@ -427,12 +427,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them. Then 15 deliveries of new sounds came without one reference that their maker had looked for, and Justin could hear it: "I can tell its not doing that".
 - **Sure:** yes
-- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-24
-- **Check:** by eye: Justin listens to ours beside a real game on one page
-- **Repeats:** 1
+- **Do:** Before making a sound, search for at least three references yourself, measure at least one, and write them into [REFERENCES.md](../sounds/game/REFERENCES.md). Links that somebody else gave you are where the search starts. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/soundReferences.luau`
+- **Repeats:** 2
 
 ### L67. A weapon sounds like its type
 
@@ -699,4 +699,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
+- **Repeats:** 0
+
+### L80. "However Robocraft does it" is the whole answer
+
+- **Meant:** Justin read that a sound was for boost that runs out, and wrote that our thrusters shouldn't run out if Robocraft's never did. On a card with three ways to do that he picked none and typed "However robocraft does it", the same words as a day before about health for kills. Our sprint with a meter was an idea of our own that Robocraft doesn't have.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft did it, all of it: also which key it had and who could do it. Build that, link the sources, and take out what we added on top. A card is only for a choice that Robocraft doesn't answer, or where its answer can't work with ours.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/mechDrive.luau`
 - **Repeats:** 0

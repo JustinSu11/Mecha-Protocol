@@ -90,10 +90,10 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Can switch to skating: speed {show(skate.speed)}, {show(skate.hold * 100)}% of the grip`)
 	end
 	if part.jump then
-		table.insert(lines, `Boost jumps up to {show(part.jump)} studs high`)
+		table.insert(lines, `Jumps up to {show(part.jump)} studs high`)
 	end
 	if part.float then
-		table.insert(lines, `Hold boost in the air to hover for {show(part.float)} s`)
+		table.insert(lines, `Hold jump in the air to hover for {show(part.float)} s`)
 	end
 	if part.firm then
 		table.insert(lines, `Pushed around {show(100 - 100 / part.firm)}% less`)

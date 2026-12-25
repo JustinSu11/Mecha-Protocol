@@ -53,11 +53,14 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
-			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = {
-				step = function(mech, to, _, boosting, facing, sprinting)
-					mech.direction, mech.boosting, mech.facing, mech.sprinting = to, boosting, facing, sprinting
+				step = function(mech, to, _, facing)
+					mech.direction, mech.facing = to, facing
+				end,
+				burning = function(mech)
+					local isAhead = mech.direction.Z < -0.1 and mech:GetAttribute("PushAhead") > 0
+					return if isAhead then Vector3.new(0, 0, -1) else Vector3.zero
 				end,
 				tipWait = function() end,
 				-- As Buzzsaw brakes, in studs a second each second.
@@ -193,7 +196,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 })()
 
 local function newMech(ids: { string }, at): any
-	local attributes: { [string]: any } = { Speed = 100 }
+	local attributes: { [string]: any } = { Speed = 100, PushAhead = 0 }
 	local root = {
 		Position = at,
 		CFrame = CFrame.new(at),
@@ -424,7 +427,8 @@ end
 -- on legs circles it as bots do, and a car drives away in a wavy line. Without a lag it gets its blades to each within 25
 -- seconds. The best bot has one, as a pilot does, so it misses more often, and still gets there within a minute 9 times in 10.
 for _, lag in { 0, BotBrain.HARDEST.lag } do
-	local speed, turnRate, tick, late = 275, 2, 1 / 30, 0.35
+	-- Its two thrusters add 77 studs a second while it drives ahead.
+	local speed, push, turnRate, tick, late = 275, 77, 2, 1 / 30, 0.35
 	local most, tries, missed = if lag == 0 then 25 else 60, 0, 0
 	for steer, theirs in { strafe = 205, car = 200 } do
 		for _, distance in { 350, 700, 1500 } do
@@ -433,6 +437,7 @@ for _, lag in { 0, BotBrain.HARDEST.lag } do
 				mech:SetAttribute("Steer", "car")
 				mech:SetAttribute("Speed", speed)
 				mech:SetAttribute("TurnRate", turnRate)
+				mech:SetAttribute("PushAhead", push)
 				tries += 1
 				enemy:SetAttribute("Steer", steer)
 				driving = true
@@ -468,8 +473,8 @@ for _, lag in { 0, BotBrain.HARDEST.lag } do
 					local turn = turnRate * Steering.turn("car", going.Magnitude / speed) * tick
 					steered += math.clamp(off, -turn, turn)
 					heading += (steered - heading) * tick / late
-					local fast = speed * (if mech.sprinting then 1.4 else 1)
-					local wanted = Steering.drive("car", mech.direction, ahead, facing) * fast
+					local drives = Steering.drive("car", mech.direction, ahead, facing)
+					local wanted = drives * speed + ahead * math.max(drives:Dot(ahead), 0) * push
 					local change = wanted - going
 					going += if change.Magnitude > 287 * tick then change.Unit * 287 * tick else change
 					root.Position += going * tick
@@ -481,7 +486,7 @@ for _, lag in { 0, BotBrain.HARDEST.lag } do
 	assert(missed <= (if lag == 0 then 0 else tries / 10), `With a lag of {lag} it missed {missed} of {tries}`)
 end
 -- One on legs also cuts off the way of an enemy that moves, for as long as it takes to get within 60 studs, up to a second.
--- This one walks 100 studs a second and boosts to 140.
+-- This one walks 100 studs a second, and its thrusters add 40.
 for _, case in
 	{
 		{ steer = "strafe", far = 900, ahead = 1 },
@@ -494,6 +499,7 @@ do
 	local mech, enemy = meet(blades, far)
 	mech:SetAttribute("Steer", steer)
 	mech:SetAttribute("TurnRate", 2)
+	mech:SetAttribute("PushAhead", 40)
 	driving = steer ~= "strafe"
 	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(80, 30, 0)
 	clock += THINK
@@ -595,70 +601,60 @@ do
 		leave(mech)
 	end
 end
--- On its way in it holds the boost key, and its thrusters burn on every screen. An empty meter lasts 5 seconds and needs the
--- key let go to fill, 1 second and then 2.5 for half of it.
+-- How fast it goes toward its enemy, which is toward -z: 100 studs a second on its own, and 40 more from its thrusters, which
+-- fire by themselves.
+local function speedOf(mech: any): number
+	return -mech.direction.Z * (100 + mech:GetAttribute("PushAhead"))
+end
+-- On its way in it goes as fast as its thrusters let it, for as long as that takes, and they burn on every screen. They never
+-- run out (Justin, 2026-12-25: "However robocraft does it").
 do
 	local mech = meet(fists, 900)
+	mech:SetAttribute("PushAhead", 40)
 	-- It doesn't move here, and this way it doesn't count as stuck.
 	against = true
-	pushes(mech, 1, true)
-	assert(mech.boosting and mech.sprinting and mech:GetAttribute("Thrusting") == true, "It didn't boost on its way in")
-	pushes(mech, 3.5, true)
-	assert(mech.boosting and mech.sprinting, "It stopped boosting with some left")
-	pushes(mech, 1.5, true)
-	assert(not mech.boosting and not mech:GetAttribute("Thrusting"), "It held the key with an empty meter")
-	pushes(mech, 2, true)
-	assert(not mech.boosting, "It didn't let the meter fill")
-	pushes(mech, 2, true)
-	assert(mech.boosting and mech.sprinting, "It never boosted again")
+	for second = 1, 20 do
+		pushes(mech, 1, true)
+		assert(math.abs(speedOf(mech) - 140) < 0.1, `After {second} s on its way in it goes {speedOf(mech)}`)
+		assert(mech:GetAttribute("Thrusting") == Vector3.new(0, 0, -1), "Nobody sees its thrusters burn")
+	end
 	leave(mech)
 end
--- Not close to its enemy, where a car lets go sooner than a walker, nor while it backs out, and never with guns only.
+-- Close to its enemy it slows down to its own speed, a car sooner than a walker, and it backs out without them.
 do
 	for steer, distances in { car = { 370, 380 }, strafe = { 60, 70 } } do
 		for index, distance in distances do
 			local mech = meet(blades, distance)
 			mech:SetAttribute("Steer", steer)
+			mech:SetAttribute("PushAhead", 40)
 			pushes(mech, 1)
-			assert(mech.boosting == (index == 2), `A {steer} at {distance} studs boosts: {mech.boosting}`)
+			local wanted = if index == 2 then 140 else 100
+			assert(math.abs(speedOf(mech) - wanted) < 0.1, `A {steer} at {distance} studs goes {speedOf(mech)}`)
 			leave(mech)
 		end
 	end
 	local mech = meet(blades, 300, 1)
+	mech:SetAttribute("PushAhead", 40)
 	against = true
 	pushes(mech, 1.5, true)
-	assert(mech.direction.Z > 0 and not mech.boosting, "It boosted while it backed out")
-	leave(mech)
-	mech = meet(guns, 900)
-	pushes(mech, 1)
-	assert(not mech.boosting, "A gun bot boosted")
+	assert(mech.direction.Z > 0 and not mech:GetAttribute("Thrusting"), "Its thrusters burn while it backs out")
 	leave(mech)
 end
--- An enemy that runs gets no breather: it boosts on at any distance, also while it cuts. In a test in Studio on 2026-12-24
+-- An enemy that runs gets no breather: it goes flat out at any distance, also while it cuts. In a test in Studio on 2026-12-24
 -- mechs with guns backed away at the same speed and kept firing, and Buzzsaw's blades barely touched them.
 do
-	for _, case in { { away = 100, boosts = true }, { away = 10, boosts = false }, { away = -100, boosts = false } } do
+	for _, case in { { away = 100, wanted = 140 }, { away = 10, wanted = 100 }, { away = -100, wanted = 100 } } do
 		for _, steer in { "car", "strafe" } do
 			local mech, enemy = meet(blades, 30)
 			mech:SetAttribute("Steer", steer)
+			mech:SetAttribute("PushAhead", 40)
 			against = true
 			enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 0, -case.away)
 			pushes(mech, 1, true)
-			assert(mech.boosting == case.boosts, `A {steer} whose enemy leaves at {case.away} boosts: {mech.boosting}`)
+			local speed = speedOf(mech)
+			assert(math.abs(speed - case.wanted) < 0.1, `A {steer} whose enemy leaves at {case.away} goes {speed}`)
 			leave(mech)
 		end
-	end
-end
--- Thrusters push for as long as the key is held, so with some it never lets go to fill the meter. Ones that push it back
--- or up don't help.
-do
-	for _, case in { { push = Vector3.new(0, 0, -40), holds = true }, { push = Vector3.new(0, 40, 40), holds = false } } do
-		local mech = meet(blades, 900)
-		mech:SetAttribute("Push", case.push)
-		against = true
-		pushes(mech, 6.5, true)
-		assert(mech.boosting == case.holds, `With thrusters that push {case.push}, it holds the key: {mech.boosting}`)
-		leave(mech)
 	end
 end
 -- "The arena closes in" (DESIGN): outside the circle it walks back in first, also a melee bot that is right against its enemy
@@ -683,4 +679,4 @@ for _, ids in { blades, fists } do
 	end
 end
 
-print("ok: melee bots boost in, stay on the enemy they hit, and go back to keeping their distance")
+print("ok: melee bots rush in, stay on the enemy they hit, and go back to keeping their distance")

@@ -4,6 +4,31 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 
 **He said about all of them:** "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
+## Round 3: search for references first
+
+Justin is listening to round 2 now, and so far he has sent 14 sounds back. He wrote on 2026-12-25: "tell dannys agents to search for references for the sounds that its making. I can tell its not doing that", and next to `Jammed`: "Nope these suck you need to find references for your work".
+
+He is right. None of your deliveries names a reference that you looked for yourself, and you wrote that you couldn't open our links and used our lines instead. Our lines were never meant to replace the search. So this round starts differently:
+
+- **Search before you make anything,** at least three references for each sound, and put them into [REFERENCES.md](REFERENCES.md). That page says how to search, how to measure a clip and how to write it down. `lune run check` fails for a sound without them.
+- **[measure.js](measure.js) stands in for ears.** It plays a moment of any clip in a browser and answers with numbers, and it does the same with your own file. Claude tried it on YouTube with the clips marked "measured" below.
+- **Two versions, `-e` and `-f`,** each close to another one of your references. Say in the pull request which is close to what.
+- **The rules below still count,** and so do the lengths. For these 14, this table replaces the reference and the suggestion further down.
+
+| Sound | Justin on round 2 | Where your search can start |
+| --- | --- | --- |
+| `MissileLock`, exactly 1.5 s | "C is better but it needs more a javelin sound, use javelin lock on sound as reference" | Measured, [the Javelin in Modern Warfare 2](https://www.youtube.com/watch?v=Y-n6rx612hA): three short, quiet beeps 0.6 s apart, then one tone, 11 dB louder and held for 0.8 s. That tone is three pitches at once (2,790, 3,020 and 3,260 Hz), so it buzzes. [Call of Duty 4](https://www.youtube.com/watch?v=6IL-tOXLj38) does the same. Watch out: in round 1 a plain held tone was a "deadtone" to him, and loud sounds above 3 kHz hurt his ears. So it has to buzz, and one version may sit an octave lower |
+| `LowPower`, 0.6 s, once a second | "No, neither of these are good use like low health sounds in other games as reference" | Measured, [low health in Halo](https://www.youtube.com/watch?v=Dluhm2g5OOU): the same beep five times a second, 0/82/18/0, strongest at 703 and 1,172 Hz. Not measured: [the alarm of a doomed titan](https://www.youtube.com/watch?v=Vdu7C8K_DGk) in Titanfall |
+| `Hit`, 3 takes, 0.9 s, and `HeavyHit`, 2.2 s | "Neither, use war thunder and world of tanks hits on metal sound" | Measured, [hits and ricochets on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), the one at 0:05: a blow at 94 Hz, then after 0.05 s steel at 870 and 910 Hz, with 35% between 800 and 3,150 Hz. Not measured: [gun, ding and penetration in World of Tanks](https://www.youtube.com/watch?v=RReTMVqeA2Y) and [its bounced shells](https://www.youtube.com/watch?v=Pbq_KTzKqxY) |
+| `Spotted`, 0.5 s | "More like a ping use rainbow six siege as reference" | Not measured: [a yellow ping in Siege](https://www.youtube.com/watch?v=R2DkeIMr5j8). No voice |
+| `HitMark`, `Kill`, `Ram`, `PartBreak`, `ShieldHit` | "However robocraft does it", for each of them | Not measured: matches without a commentator ([one](https://www.youtube.com/watch?v=jIyaXoNEVT4), [another](https://www.youtube.com/watch?v=fmXliRr5a8c)). Stop where a shot lands, a cube breaks off, a robot dies or two robots collide, and measure there. [Two hours of the game's own sounds](https://www.youtube.com/watch?v=tHpIAI5QY4w) have no names, so use them to check what you found. Its makers on [how their weapons talk to the player](https://robocraftgame.com/devblog/dev-jam-designing-weapon-feedback) |
+| `Jammed`, 2 takes, 0.35 s | "Nope these suck you need to find references for your work" | Start over: guns that jam and machines that short out in other games, and recordings of real arcs |
+| `Blink`, 1 s | "Neither" | Start over, with other games than the two further down |
+| `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
+| `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
+
+**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **Leave `BoostEmpty` alone:** he wants thrusters that never run out. The other 35 on his page are still waiting for him, and what he sends back comes into this table.
+
 ## Rules for this round
 
 - **Not squashed.** The highest peak is at -3 dBFS, and nothing on the way there bends the wave: no limiter, no clipper, no saturation, no overdrive. Your files pushed every peak to about -0.6 dBFS, but none was clipped. Part of what he heard may be our fault: our page played most sounds through a limiter that took off up to 3.5 dB. The next page has none.
@@ -12,7 +37,7 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 - **Easy on the ears.** At most about 10% above 3 kHz, except where a line below says otherwise. Many play on a phone, which has little below 350 Hz, so each sound needs something between 350 Hz and 3 kHz.
 - **Two versions, `-c` and `-d`,** that differ in the idea and not only in the pitch. `Ram-c.ogg`, `Seeker-c-1.ogg`.
 - **Watch the length.** Lengths here replace those in the list.
-- **References are for the feel, never for their audio.** You couldn't open videos last time, so what we measured in them is written down here. The four numbers are the share of the energy in %: 30 to 200, 200 to 800, 800 to 3,150 and above 3,150 Hz. Claude can't hear, so "we suggest" is a suggestion and you decide.
+- **References are for the feel, never for their audio.** What we measured in ours is written down here, and since round 3 you search for your own. The four numbers are the share of the energy in %: 30 to 200, 200 to 800, 800 to 3,150 and above 3,150 Hz. Claude can't hear, so "we suggest" is a suggestion and you decide.
 
 ## Weapons
 
@@ -36,7 +61,6 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `MortarBurst`, 4 s | "A is closer" | Your `Explode-b`, which he picked: 30 dB down only after 3 s | `MortarBurst-a`, heavier, with earth and stones that rain down and a rumble of 2.5 s |
 | `PartBreak`, 2.2 s | "A sounds more like the part hitting the ground, B is closer to what we want, a part breaking off should sound violent usually accompanied with an explosion not too loud though." | None found | Steel shrieks and snaps in 0.15 s, a middle-sized explosion right behind it, pieces clank away. Nothing lands on the ground. It also plays for the player's own mech now |
 | `ShieldHit`, 0.9 s | "Neither, it should sound like kinetic energy dissipated through electric dispersion" | [Shield under fire](https://www.youtube.com/watch?v=YGRSRkLeDdM): 97/2/1/0, a deep blow that rolls off for 2.8 s | A dull, soft blow that stops dead, then electricity runs outward over the shield and gets thinner, while a hum sinks |
-| `DomeHit`, 2 s | "Neither, use katniss shooting the shield in the hunger games arena as a reference" | [That scene](https://www.youtube.com/watch?v=oTGo7vd2cNc) and [Peeta touching the shield](https://www.youtube.com/watch?v=917GQNCx1Y0): a bright electric zap, half to three quarters of it above 3 kHz, with bursts of thunder below 80 Hz behind it | A big zap at the point of contact, then thunder that runs around the whole sky. Keep the order, but make the zap lower than in the film (at most 20% above 3 kHz), because that range made him cringe before |
 | `Blink`, 1 s | "Neither, these sound like whips. Use sounds from other games or references with a blinking ability." | [Blink dagger of Dota 2](https://www.youtube.com/watch?v=iE_II-xfBlk): a burst of 0.74 s, 40/20/26/13, then a shimmer from 300 to 800 Hz for 1.6 s. [Blink in Dishonored](https://www.youtube.com/watch?v=Cn7mq0_7-pk): 0.5 to 0.8 s, 95% below 200 Hz | C: air is sucked in and the mech arrives with a soft, deep "vwoomp". D: like Dota's, an airy burst that leaves a shimmer. Nothing sharp and nothing that snaps |
 | `Emp`, 2.5 s | "B is closer but sounds too much like an explosion. It should sound like an electric field spreading" | [EMP of Modern Warfare 2](https://www.youtube.com/watch?v=eUlHPge0-yM): 3.5 s, 91/2/4/2 | No boom at the start. A hum swells and gets wider, sparks jump further and further out, then everything around powers down |
 | `Jammed`, 2 takes, 0.35 s, every 0.4 s | "Neither they should sound short circuited" | Short circuits ([one](https://www.youtube.com/watch?v=TE5U7X4lcks), [another](https://www.youtube.com/watch?v=L2GRCLohdD4)): bursts of 0.2 to 0.5 s, 1/2/45/52 | Uneven sparks that stutter over a buzz that keeps dying. A real short is far brighter than he likes, so stay below 3 kHz with most of it |
@@ -51,9 +75,6 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `Kill`, 1.6 s | "Dont like either, find references from like titanfall, how do they do it. Or just use how robocraft did it" | Kill in Titanfall 2 ([one clip](https://www.youtube.com/watch?v=BPlXiPgiQKw), [another](https://www.youtube.com/watch?v=lLabPmoWMCM)): two quick knocks 0.2 s apart, then a tail of 1 to 2 s, 73/15/9/4 | Two heavy steel knocks, 0.2 s apart, the second one lower and longer. It plays together with `Explode-b` and must be heard over it |
 | `Repair`, 1.2 s | "However robocraft does it" | Robocraft [beeps when a mech starts to mend](https://www.indiedb.com/games/robocraft/news/robocraft-full-spectrum-combat-now-live). We found no clean recording | Three soft, quick beeps, then a warm hum that rises while pieces lock back on |
 | `Spotted`, C 0.5 s, D 1.4 s | "However robocraft does it" | Robocraft plays ["a 'blip' on their HUD map, a sound effect, and some voice over from your robocom saying 'Enemy Spotted'"](https://store.steampowered.com/news/app/301520/view/2882822940996071156) | C: a soft radar blip of two notes. D: the same blip, then a calm machine voice says "Enemy spotted". This is the only sound that may have a voice, because he asked for Robocraft's way |
-| `EnergyEmpty`, 0.3 s, at most twice a second | "However robocraft does it" | We found nothing on what Robocraft plays here | A dull double click and a short whir that sinks. Your first two had 79% above 3 kHz, so far lower |
-| `BoostEmpty`, 0.5 s, quiet | "However robocraft does it" | Robocraft's thrusters never ran out, as far as we know | The thruster coughs twice and winds down |
-| `AbilityReady`, 0.5 s | "However robocraft does it" | We found nothing on what Robocraft plays here | One warm chime of two rising notes, quieter than any gun, with little above 3 kHz |
 
 ## Movement
 

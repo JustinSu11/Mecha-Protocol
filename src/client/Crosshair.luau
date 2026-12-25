@@ -127,7 +127,7 @@ local function cheapest(mech: Model): number?
 end
 
 -- Whether the mech has a gun that fires now and too little weapon energy left for even one shot.
-function Crosshair.isShort(mech: Model, now: number): boolean
+local function isShort(mech: Model, now: number): boolean
 	local least = cheapest(mech)
 	return least ~= nil and Energy.of(mech, now) < least
 end
@@ -245,9 +245,7 @@ function Crosshair.start()
 		end
 		radius = math.max(radius, GAP + spread + TICK + 6)
 		local energy = Energy.of(mech, now)
-		local color = if Crosshair.isShort(mech, now) and os.clock() % (BLINK * 2) < BLINK
-			then Ui.colors.bad
-			else ENERGY_COLOR
+		local color = if isShort(mech, now) and os.clock() % (BLINK * 2) < BLINK then Ui.colors.bad else ENERGY_COLOR
 		for _, made in meters do
 			made.set(radius, energy / Energy.FULL, color)
 		end

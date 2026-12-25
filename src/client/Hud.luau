@@ -128,13 +128,6 @@ local function readFighter(player: Player): HudText.Fighter?
 	}
 end
 
--- How full the boost meter of the mech the player pilots is, from 0 to 1. The pilot's own device keeps it.
-local function readBoost(player: Player): number?
-	local mech = ownMech(player)
-	local left = mech and mech:GetAttribute("BoostLeft")
-	return if typeof(left) == "number" then left else nil
-end
-
 local function isPracticing(player: Player): boolean
 	local mech = ownMech(player)
 	return mech ~= nil and mech:GetAttribute("Practice") ~= nil
@@ -703,7 +696,7 @@ function Hud.start()
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
 		local goal = player:GetAttribute("PartGoal")
-		-- With keys, the dials show the ability and the boost.
+		-- With keys, the dials show the ability.
 		local hasDials = AbilityDials.isUsed()
 		-- The level and the Scrap have a place of their own in the hangar.
 		local isWatching = player:GetAttribute("Watching") ~= nil
@@ -737,7 +730,6 @@ function Hud.start()
 			holdsMouse = MouseLock.steers(),
 			xp = number(player, "XP"),
 			news = shownNews,
-			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
 			showsLevel = showsLevel,
 			showsTip = showsLevel,

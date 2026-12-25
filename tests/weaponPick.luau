@@ -139,7 +139,7 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 	local isClear = bottom <= crosshair - 66 or x >= width / 2 + 66 or right <= width / 2 - 66
 	return x, y, each, isClear
 end
-local USUAL, WITH_ABILITY = { "Fire", "Boost", "Spot" }, { "Fire", "Boost", "Spot", "Ability" }
+local USUAL, WITH_ABILITY = { "Fire", "Spot" }, { "Fire", "Spot", "Ability" }
 for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 }, { 932, 372 }, { 402, 720 }, { 1180, 762 } } do
 	for count = 2, most do
 		for _, names in { USUAL, WITH_ABILITY } do

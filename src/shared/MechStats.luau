@@ -12,8 +12,8 @@ local Passives = require("./Passives")
 local MechStats = {}
 
 -- Speed is in studs per second and turnRate in radians per second.
--- Push is the extra speed from firing every thruster, in the mech's own directions. Spin is how fast they turn it,
--- in radians per second, and negative is clockwise seen from above.
+-- Push is the extra speed from its thrusters on each side it can be steered to. Spin is how fast they turn it, in radians
+-- per second, and negative is clockwise seen from above.
 -- Jump is how fast its legs, a Spring or thrusters that push up throw the mech off the ground, in studs per second.
 -- Skate is how it moves while it skates, or nothing if it can't.
 -- Float is for how many seconds its legs let it hover after that, before it has to land again.
@@ -30,13 +30,16 @@ local MechStats = {}
 -- The feet are the box around everything that stands on the ground, from its lowest to its highest corner.
 export type Steer = "car" | "tank" | "strafe"
 
+-- The mech's own sides, so `ahead` is what the thrusters add while it is steered the way it faces.
+export type Push = { ahead: number, back: number, left: number, right: number }
+
 export type Stats = {
 	speed: number,
 	turnRate: number,
 	weight: number,
 	-- How much its movement parts carry at full speed.
 	carry: number,
-	push: MechLayout.Vec,
+	push: Push,
 	spin: number,
 	jump: number,
 	fly: number,
@@ -94,7 +97,7 @@ local MAX_SPIN = 8
 local GRIP = 0.15
 -- How well a mech on nothing but rotors and wings holds its course at least, with a hover stabilizer.
 local STEADIED = 0.7
--- Slower spins than this are steered away.
+-- Slower spins than this are steered away, also by a mech that hardly turns.
 local LEAST_SPIN = 0.3
 
 -- Up to what carries it, weight costs nothing. Past it, speed falls with the square, as Robocraft's movement parts
@@ -112,7 +115,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	local body: BuildRules.Build, bodySpots: { MechLayout.Spot } = {}, {}
 	local weight, carry, spread = 0, 0, 1
 	local speed = math.huge
-	local pushX, pushY, pushZ, turn = 0, 0, 0, 0
+	local thrust: Push = { ahead = 0, back = 0, left = 0, right = 0 }
+	local pushY, turn = 0, 0
 	local moving, hovering, steady = 0, 0, 1
 	local wheels, tracks, legs = 0, 0, 0
 	-- What all rotors and wings hold together.
@@ -160,10 +164,13 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		if part.thrust then
 			local back, position = spots[index].back, spots[index].position
 			local x, z = -back.x * part.thrust, -back.z * part.thrust
-			pushX += x
+			-- Each one only fires for its own side, so two that point opposite ways don't cancel out.
+			thrust.right += math.max(0, x)
+			thrust.left += math.max(0, -x)
+			thrust.back += math.max(0, z)
+			thrust.ahead += math.max(0, -z)
 			-- Thrusters that push down do nothing, so they take no lift from the others either.
 			pushY += math.max(0, -back.y * part.thrust)
-			pushZ += z
 			turn += position.z * x - position.x * z
 		end
 		steady = math.min(steady, part.steady or 1)
@@ -211,8 +218,9 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	if #body > 0 then
 		bodyLow, bodyHigh = MechLayout.bounds(body, bodySpots)
 	end
-	local push = math.sqrt(pushX ^ 2 + pushZ ^ 2) / weight * Pace
-	local limit = if push > MAX_PUSH then MAX_PUSH / push else 1
+	local function faster(thrust: number): number
+		return math.min(thrust / weight * Pace, MAX_PUSH)
+	end
 	local spin = turn / weight * SPIN_SCALE * steady
 	if moving == 0 or hovering < moving then
 		spin *= GRIP
@@ -238,8 +246,13 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 		turnRate = 0,
 		weight = weight,
 		carry = carry,
-		push = { x = pushX / weight * Pace * limit, y = 0, z = pushZ / weight * Pace * limit },
-		spin = if math.abs(spin) < LEAST_SPIN then 0 else math.clamp(spin, -MAX_SPIN, MAX_SPIN),
+		push = {
+			ahead = faster(thrust.ahead),
+			back = faster(thrust.back),
+			left = faster(thrust.left),
+			right = faster(thrust.right),
+		},
+		spin = math.clamp(spin, -MAX_SPIN, MAX_SPIN),
 		-- A kick off the ground first, then a steady lift.
 		jump = math.clamp(pushY / weight * JUMP_SCALE, 0, MAX_JUMP),
 		-- A rotor or a wing lifts as much as it carries: a mech just that heavy gets the least lift that flies it.
@@ -287,6 +300,11 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 			stats.turnRate *= Passives.BALANCE_TURN
 		end
 		stats.heft = math.clamp(math.sqrt(weight / carry / USUAL_LOAD), LEAST_HEFT, MOST_HEFT)
+	end
+	-- Its movement parts steer against its thrusters. Only what they can't hold spins the mech, or one that loses the
+	-- thrusters on one side couldn't aim anymore while it drives.
+	if math.abs(stats.spin) < math.max(LEAST_SPIN, stats.turnRate) then
+		stats.spin = 0
 	end
 	-- A mech on nothing but rotors and wings has no jump. The jump key takes it off at once.
 	if lifted > 0 and not walks then

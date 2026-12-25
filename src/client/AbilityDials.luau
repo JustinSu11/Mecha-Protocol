@@ -1,5 +1,5 @@
 --!strict
--- The keys a mech can use in a fight, as round dials at the bottom right: spotting, boost and its ability part.
+-- The keys a mech can use in a fight, as round dials at the bottom right: spotting and its ability part.
 -- A dial's ring fills up while it recovers, and the seconds left stand in it until it is ready. From the Fight frames of
 -- the design.
 -- Touch screens have buttons for the same things there, so they don't get the dials.
@@ -22,8 +22,8 @@ local REFRESH_EVERY = 0.1
 local SIZE, RING, GAP, EDGE, BOTTOM, KEY_HEIGHT = 60, 4, 18, 24, 30, 20
 -- The letters of a dial's name and of the seconds in it, and how see-through the dial and the ring's track are.
 local NAME_TEXT, SECONDS_TEXT, FADE, TRACK_FADE = 13, 22, 0.3, 0.4
-local SPOT_KEY, BOOST_KEY, ABILITY_KEY = "Q", "Ctrl", "E"
-local SPOT_PAD, BOOST_PAD, ABILITY_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL2, Enum.KeyCode.ButtonL1
+local SPOT_KEY, ABILITY_KEY = "Q", "E"
+local SPOT_PAD, ABILITY_PAD = Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL1
 
 type Dial = { frame: Frame, show: (text: string, share: number, color: Color3, key: string, isOff: boolean?) -> () }
 
@@ -78,7 +78,7 @@ local function dial(parent: Instance, order: number): Dial
 	}
 end
 
--- Whether the dials take the place of the HUD's lines about the ability and the boost.
+-- Whether the dials take the place of the HUD's line about the ability.
 function AbilityDials.isUsed(): boolean
 	return UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
 end
@@ -100,7 +100,7 @@ function AbilityDials.start()
 	row.BackgroundTransparency = 1
 	row.Parent = gui
 	Ui.hug(row, Ui.list(row, GAP - 2 * RING, true), Enum.AutomaticSize.XY)
-	local spot, boost, ability = dial(row, 1), dial(row, 2), dial(row, 3)
+	local spot, ability = dial(row, 1), dial(row, 2)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	while true do
@@ -119,11 +119,6 @@ function AbilityDials.start()
 			end
 			local spotKey = if onPad then KeyNames.pad(SPOT_PAD) else SPOT_KEY
 			recover(spot, "SPOT", mech:GetAttribute("SpotReadyAt"), Spotting.MISS_WAIT, spotKey)
-
-			local left = mech:GetAttribute("BoostLeft")
-			local share = if typeof(left) == "number" then left else 1
-			local full = if share > 0.999 then Ui.colors.bone else Ui.colors.filling
-			boost.show("BOOST", share, full, if onPad then KeyNames.pad(BOOST_PAD) else BOOST_KEY)
 
 			local ids: { string } = {}
 			for _, block in mech:GetChildren() do

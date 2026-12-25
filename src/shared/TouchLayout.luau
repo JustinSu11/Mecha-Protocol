@@ -18,7 +18,7 @@ export type Spot = { x: number, y: number, size: number }
 export type Jump = { x: number, y: number, size: number }
 export type Room = { width: number, top: number, bottom: number, jump: Jump? }
 
--- The ability and Boost are on the left, with Spot beside Boost, and Fire and Skate or Sink on the right, above Jump.
+-- The ability and Spot are on the left, and Fire and Skate or Sink on the right, above Jump.
 function TouchLayout.spots(room: Room): { [string]: Spot }
 	local size, jump = TouchLayout.SIZE, room.jump
 	local right = math.min(114, room.width - size - 8)
@@ -51,8 +51,7 @@ function TouchLayout.spots(room: Room): { [string]: Spot }
 	return {
 		-- Only a mech with an ability part has this one.
 		Ability = { x = left, y = middle - ROW, size = size },
-		Boost = { x = left, y = middle, size = size },
-		Spot = { x = left - ROW, y = middle, size = size },
+		Spot = { x = left, y = middle, size = size },
 		Fire = { x = fireLeft, y = fireTop, size = fire },
 		-- Only a mech with skating legs has this one.
 		Skate = { x = right, y = middle, size = size },

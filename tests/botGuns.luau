@@ -22,10 +22,12 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
-			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = {
 				step = function() end,
+				burning = function()
+					return Vector3.zero
+				end,
 				tipWait = function() end,
 				forget = function() end,
 				isFlying = function()
@@ -155,7 +157,7 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 
 local function newMech(ids: { string }, at): any
 	-- The game gives every mech its speed when it builds it.
-	local attributes: { [string]: any } = { Speed = 100 }
+	local attributes: { [string]: any } = { Speed = 100, PushAhead = 0 }
 	local root = {
 		Position = at,
 		CFrame = CFrame.new(at),

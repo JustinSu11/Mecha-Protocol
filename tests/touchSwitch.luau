@@ -193,7 +193,7 @@ local function expect(...: string)
 	assert(table.concat(heard, ", ") == wanted, `heard "{table.concat(heard, ", ")}" instead of "{wanted}"`)
 	table.clear(heard)
 end
-local PILOT = { "Ability", "Boost", "Sink", "Fire" }
+local PILOT = { "Ability", "Spot", "Sink", "Fire" }
 for _, name in PILOT do
 	TouchButtons.bind(name, name, true, listen, "key")
 end
@@ -303,7 +303,7 @@ local sources = ""
 for _, name in { "Pilot", "Trigger", "Emotes" } do
 	sources ..= fs.readFile(`src/client/{name}.luau`)
 end
-for _, name in { '"Skate"', '"Ability"', '"Boost"', '"Sink"', '"Fire"', "ACTION" } do
+for _, name in { '"Skate"', '"Ability"', '"Spot"', '"Sink"', '"Fire"', "ACTION" } do
 	assert(string.find(sources, `TouchButtons.bind({name}`, 1, true), `{name} has no touch button of ours`)
 	assert(not string.find(sources, `ContextActionService:UnbindAction({name}`, 1, true), `{name} leaves its button`)
 end

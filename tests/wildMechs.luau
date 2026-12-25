@@ -4,7 +4,6 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
-local Boost = require("../src/shared/Boost")
 local Brackets = require("../src/shared/Brackets")
 local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
@@ -384,7 +383,6 @@ local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
 	},
 })()
 local modules: { [string]: any } = {
-	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
 	["./Pace"] = Pace,
@@ -447,8 +445,9 @@ local function driven(stats: MechStats.Stats): (any, any, any, { [string]: any }
 			attributes[string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)] = value
 		end
 		attributes.CanCrouch = new.crouch
-		attributes.Push, attributes.FeetLow, attributes.FeetHigh =
-			vector(new.push), vector(new.feetLow), vector(new.feetHigh)
+		attributes.FeetLow, attributes.FeetHigh = vector(new.feetLow), vector(new.feetHigh)
+		attributes.PushAhead, attributes.PushBack = new.push.ahead, new.push.back
+		attributes.PushLeft, attributes.PushRight = new.push.left, new.push.right
 		attributes.SkateSpeed = if new.skate then new.skate.speed else 0
 		attributes.SkateHold = if new.skate then new.skate.hold else 0
 		attributes.SkateClimb = if new.skate then new.skate.climb else 0
@@ -494,7 +493,7 @@ for number = 1, #mechs, 3 do
 	local direction = Vector3.new(random() - 0.5, 0, random() - 0.5)
 	local function drive(sinking: boolean)
 		for step = 1, 10 do
-			MechDrive.step(mech, direction, 0.05, step % 2 == 0, Vector3.zAxis, true, step % 3 == 0, sinking)
+			MechDrive.step(mech, direction, 0.05, Vector3.zAxis, step % 3 == 0, sinking)
 			steady(move.VectorVelocity, "Its velocity")
 			steady(move.MaxAxesForce, "Its force")
 			steady(face.CFrame, "Its facing")

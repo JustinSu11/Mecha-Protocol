@@ -4,7 +4,6 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
-local Boost = require("../src/shared/Boost")
 local TextPx = require("../src/shared/TextPx")
 
 local Enum, CFrame, Vector3 = roblox.Enum, roblox.CFrame, roblox.Vector3
@@ -76,7 +75,7 @@ local function plugIn(device: string)
 	local nothing = function() end
 	local modules: { [string]: any } = {
 		Ability = { of = nothing, LABELS = {} },
-		Boost = Boost,
+		Flight = require("../src/shared/Flight"),
 		KeyNames = { follow = function() end },
 		EdgeColumn = require("../src/shared/EdgeColumn"),
 		Parts = { list = {} },
@@ -117,8 +116,11 @@ local function plugIn(device: string)
 			end,
 		},
 		MechDrive = {
-			step = function(_, _, _, _, facing)
+			step = function(_, _, _, facing)
 				faced = facing
+			end,
+			burning = function()
+				return Vector3.zero
 			end,
 			tipWait = nothing,
 			isFlying = function()

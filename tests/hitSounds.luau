@@ -155,7 +155,7 @@ assert(shoot("JunkCannon", block(map, "Rock")) == "CannonGround", "A slope of ro
 assert(shoot("JunkCannon", block(map, "CorrodedMetal")) == "CannonHit")
 assert(shoot("JunkCannon", block(enemy, "Metal"), 0) == "JunkCannon on 2")
 assert(shoot("JunkMachineGun", block(map, "Ground")) == "" and shoot("JunkRailgun", block(map, "Metal")) == "")
-assert(shoot("JunkCannon", block({ Name = "Dome" }, "ForceField")) == "DomeHit")
+assert(shoot("JunkCannon", block({ Name = "Dome" }, "ForceField")) == "", "The force field is heard")
 assert(shoot("JunkCannon", nil) == "", "A shot into the sky is heard")
 -- The server counted damage, but the part has moved on or broken off here. In Studio, 2 of 8 such hits were silent.
 assert(shoot("JunkCannon", nil, 0) == "JunkCannon on JunkCannon", "A hit that does damage is silent")

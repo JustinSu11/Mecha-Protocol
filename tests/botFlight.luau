@@ -117,7 +117,6 @@ end
 
 local Flight = require("../src/shared/Flight")
 local modules: { [string]: any } = {
-	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = Flight,
 	["./Pace"] = require("../src/shared/Pace"),
@@ -138,7 +137,6 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
-			Boost = require("../src/shared/Boost"),
 			Flight = Flight,
 			MechDrive = MechDrive,
 			Pace = require("../src/shared/Pace"),
@@ -252,7 +250,10 @@ local function newMech(): any
 		Steer = stats.steer,
 		Balance = 1,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = stats.hold,
 		Heft = stats.heft,
 		Fly = stats.fly,
@@ -455,7 +456,7 @@ for _, lift in { 0, 25, 49 } do
 	local start = feet(hovering)
 	local function hold(seconds: number)
 		for _ = 1, math.round(seconds / FRAME) do
-			MechDrive.step(hovering, Vector3.zero, FRAME, false, nil, false, true, false)
+			MechDrive.step(hovering, Vector3.zero, FRAME, nil, true, false)
 			physics(hovering)
 		end
 	end
