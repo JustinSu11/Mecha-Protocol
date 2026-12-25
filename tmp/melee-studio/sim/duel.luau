@@ -296,10 +296,7 @@ local function thinkMelee(me, it, o, t, rnd)
 		if o.react then
 			me.courses = me.courses or {}
 			table.insert(me.courses, 1, want)
-			local steps = o.react / 0.1
-			local a, b = me.courses[math.min(math.floor(steps) + 1, #me.courses)], me.courses[math.min(math.floor(steps) + 2, #me.courses)]
-			want = a:Lerp(b, steps % 1)
-			me.courses[math.floor(steps) + 3] = nil
+			want = BotBrain.late(me.courses, o.react, 0.1)
 		end
 		local heading = math.atan2(-want.X, -want.Z)
 		me.turning = if me.heading then BotBrain.turning(heading, me.heading, me.turning, 0.1) else 0

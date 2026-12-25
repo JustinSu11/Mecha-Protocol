@@ -104,7 +104,7 @@ local tally: { [string]: { number } } = {}
 local function keyOf(melee: string): string
 	return `{melee} with {if melee == "gorilla" then Parts.list.JunkFist.gun.damage else Parts.list.JunkBlade.cut}`
 end
-type Arm = { name: string, good: boolean?, apart: number? }
+type Arm = { name: string, good: boolean?, apart: number?, lag: number? }
 local function duel(index: number, melee: string, other: string, round_: number, arm: Arm?)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
 	local middle = Vector3.new(20000 + index * (2 * HALF + 400), FLOOR, 0)
@@ -130,6 +130,7 @@ local function duel(index: number, melee: string, other: string, round_: number,
 		if arm and arm.good then
 			skill.holds = math.huge
 		end
+		skill.lag = if arm and arm.lag then arm.lag else skill.lag
 		Bots.add(fighter.mech, skill, function()
 			return { one.mech, two.mech }
 		end)
@@ -264,7 +265,7 @@ local function duel(index: number, melee: string, other: string, round_: number,
 		`| left: itself {round(powerLeft(one) * 100)}%, the other {round(powerLeft(two) * 100)}%`
 	)
 	if arm and arm.good and arm.apart ~= nil and other ~= "guns" then
-		local key = keyOf((string.gsub(melee, "Cloak", "")))
+		local key = if arm.lag then `lag {arm.lag}` else keyOf((string.gsub(melee, "Cloak", "")))
 		local now = tally[key] or { 0, 0 }
 		tally[key] = { now[1] + (if two.goneAt and not one.goneAt then 1 else 0), now[2] + 1 }
 	end
@@ -290,7 +291,7 @@ end
 
 local function runJobs(jobs: { { any } })
 	say(
-		`{#jobs} duels, {AT_ONCE} at a time, a blade cuts for {Parts.list.JunkBlade.cut}, a blade reaches {Saw.REACH}, a punch deals {Parts.list.JunkFist.gun.damage}, a wheel drives {Parts.list.JunkWheel.speed}`
+		`{#jobs} duels, {AT_ONCE} at a time, a blade cuts for {Parts.list.JunkBlade.cut}, a blade reaches {Saw.REACH}, a punch deals {Parts.list.JunkFist.gun.damage}, a wheel drives {Parts.list.JunkWheel.speed}, the best bot steers {BotBrain.HARDEST.lag} s late`
 	)
 	local nextJob, busy = 1, 0
 	for lane = 1, AT_ONCE do
@@ -310,59 +311,66 @@ local function runJobs(jobs: { { any } })
 	end
 end
 
--- Buzzsaw and Gorilla against mechs with guns and as much Power, from three distances and cloaked. "medium": both sides are
--- bots of medium skill. "good": both are the best bots, and the melee mech never lets go, as a player wouldn't.
--- Only Buzzsaw this time: nothing changed for mechs on legs.
-local ENEMIES = { buzzsaw = { "gunCarBig", "gunWalkerBig" } }
+-- Buzzsaw against mechs with guns and as much Power, with a pilot who steers 0.16, 0.22 or 0.28 seconds late. "good" are the
+-- best bots, and the melee mech never lets go. "medium" are bots of medium skill, with their own lag. "match" is the car that
+-- bots drive in matches, against mechs as new players and the other bots have them, all of medium skill.
+local LAGS = { 0.16, 0.22, 0.28 }
+local function against(lag: number, run: number, jobs: { { any } })
+	for _, other in { "gunCarBig", "gunWalkerBig" } do
+		for _, apart in { 3000, 1500, 700, 350, 0 } do
+			local name = `good-{lag}-{if apart == 0 then "cloaked" else apart}`
+			local arm = { name = name, good = true, apart = if apart == 0 then 1500 else apart, lag = lag }
+			table.insert(jobs, { if apart == 0 then "buzzsawCloak" else "buzzsaw", other, run, arm })
+		end
+	end
+end
 local function runEqual()
 	watchFrom(Vector3.new(26400, FLOOR + 60, 0))
+	local start = os.clock()
 	local jobs: { { any } } = {}
-	for run = 1, 4 do
-		for _, level in { "good", "medium" } do
-			for melee, others in ENEMIES do
-				for _, other in others do
-					for _, apart in { 3000, 1500, 700, 350, 0 } do
-						if level == "good" or (run <= 2 and apart < 3000) then
-							local arm =
-								{ name = `{level}-{if apart == 0 then "cloaked" else apart}`, good = level == "good" }
-							arm.apart = if apart == 0 then 1500 else apart
-							table.insert(jobs, { if apart == 0 then `{melee}Cloak` else melee, other, run, arm })
-						end
-					end
-				end
+	for run = 1, 2 do
+		for _, lag in LAGS do
+			against(lag, run, jobs)
+		end
+		for _, apart in { 1500, 700 } do
+			for _, other in { "starter", "guns", "botOne", "botTwo" } do
+				table.insert(
+					jobs,
+					{ "matchBuzzsaw", other, run, { name = `match-{apart}`, good = false, apart = apart } }
+				)
 			end
 		end
-		if run <= 3 then
-			for melee in ENEMIES do
-				table.insert(jobs, { melee, "guns", run, { name = "small-700", good = true, apart = 700 } })
+		for _, other in { "gunCarBig", "gunWalkerBig" } do
+			for _, apart in { 1500, 700, 350, 0 } do
+				local name = `medium-{if apart == 0 then "cloaked" else apart}`
+				local arm = { name = name, good = false, apart = if apart == 0 then 1500 else apart }
+				table.insert(jobs, { if apart == 0 then "buzzsawCloak" else "buzzsaw", other, run, arm })
 			end
 		end
 	end
 	runJobs(jobs)
-	-- A mech that wins far too often or too rarely fights again with another damage, to pick a number from.
-	local again: { { any } } = {}
-	for melee in ENEMIES do
-		local first = tally[keyOf(melee)] or { 0, 1 }
-		local share = first[1] / first[2]
-		if share > 0.4 and share < 0.62 then
-			continue
-		end
-		if melee == "gorilla" then
-			Parts.list.JunkFist.gun.damage = if share > 0.5 then 128 else 180
-		else
-			Parts.list.JunkBlade.cut = if share > 0.5 then 25 else 36
-		end
-		for _, job in jobs do
-			if string.find(job[1], melee) and job[4].good and job[2] ~= "guns" then
-				table.insert(again, { job[1], job[2], job[3] + 10, job[4] })
-			end
-		end
-	end
-	if #again > 0 then
-		runJobs(again)
-	end
 	for key, now in tally do
 		say(`tally {key}: {now[1]} of {now[2]}`)
+	end
+	say(`RESULT first round done after {round(os.clock() - start)} s`)
+	-- With time left, twenty more with the lag that came closest to half.
+	if os.clock() - start < 570 then
+		local best, off = LAGS[2], math.huge
+		for _, lag in LAGS do
+			local now = tally[`lag {lag}`] or { 0, 1 }
+			local far = math.abs(now[1] / now[2] - 0.5)
+			if far < off then
+				best, off = lag, far
+			end
+		end
+		local again: { { any } } = {}
+		for run = 3, 4 do
+			against(best, run, again)
+		end
+		runJobs(again)
+		for key, now in tally do
+			say(`tally {key}: {now[1]} of {now[2]}`)
+		end
 	end
 	say("RESULT equal done")
 end

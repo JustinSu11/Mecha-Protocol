@@ -2,6 +2,7 @@
 -- Every mech of the melee test, as plain tables. Runs in Lune.
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
+local BotBuilds = require("../../src/server/BotBuilds")
 local LoadTestBuild = require("../../src/shared/LoadTestBuild")
 local MechLayout = require("../../src/shared/MechLayout")
 local ReadyBuilds = require("../../src/shared/ReadyBuilds")
@@ -116,6 +117,9 @@ end
 local builds: { [string]: any } = {
 	starter = StarterKit.build,
 	guns = guns(),
+	matchBuzzsaw = BotBuilds.strong[1],
+	botOne = BotBuilds.list[2],
+	botTwo = BotBuilds.list[3],
 	full = LoadTestBuild(),
 	lopsided = lopsided(),
 	buzzsaw = ready.buzzsaw,
