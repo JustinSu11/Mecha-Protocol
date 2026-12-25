@@ -413,7 +413,7 @@ DESIGNS = [
     (sleeves, mast, spike),  # Salvage, Scaffold Leg
     (barrel, hydrant, spiderleg.needle),  # Street, Fire Hydrant
     (slab, barrier, spear),  # Riot, Roadblock
-    (steps, bunker, spiderleg.fork),  # Military, Gun Emplacement
+    (steps, bunker, spiderleg.fork),  # Military, Blast Wall
     (ram, tower, spike),  # Siege, Siege Tower
     (haunch, elephant, spiderleg.claw),  # Warlord, War Elephant
     (slim, peak, spike),  # Colossus, Hanging Mountain
