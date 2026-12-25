@@ -446,7 +446,7 @@ def foot_hoof(p, grade):
 
 # Which ones each grade has. The style says how heavy a leg is, see the part roster in docs/DESIGN.md.
 DESIGNS = [
-    (thigh_plate, shin_flared, foot_two),  # Crane Leg, Walker
+    (thigh_plate, shin_flared, foot_two),  # Patchwork Leg, Walker
     (thigh_box, shin_jack, foot_pad),  # Jack Stand, Hauler
     (thigh_stack, shin_twin, foot_boot),  # Lift Leg, Springer
     (thigh_slim, shin_keel, foot_runner),  # Stomper, Sprinter
