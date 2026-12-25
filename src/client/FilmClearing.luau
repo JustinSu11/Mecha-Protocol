@@ -48,6 +48,12 @@ function FilmClearing.new(stage: FilmKit.Stage, spots: { Spot }): () -> ()
 			end
 		end
 	end
+	-- The far backdrop for weak phones holds a plain copy of the stage and the targets, all in one piece.
+	local look = ring and ring:FindFirstChild("YardLook")
+	local copy = look and look:FindFirstChild("YardFarStage")
+	if copy and copy:IsA("BasePart") then
+		hide(copy)
+	end
 	return function()
 		local mechs = workspace:FindFirstChild("Mechs")
 		for _, mech in if mechs then mechs:GetChildren() else {} do
