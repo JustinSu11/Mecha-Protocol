@@ -188,15 +188,13 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
         low = ndimage.minimum_filter(height, 27)
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
-    for away, half, rut, clear in roads_on(east, north, shape, roads):
+    for away, half, _, _ in roads_on(east, north, shape, roads):
         band = SHOULDER + noise(shape, 60, 8) * 6
         kind[(away < half + band) & (half > 6) & (kind != ROAD) & (kind != RUT) & (kind != SECOND)] = PATCH
         on = away < half
         kind[on] = ROAD
         # Long pieces of a road that more mechs drove on are paler as a whole.
         kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
-        # The dust in a rut is dry and pale.
-        kind[on & (rut < RUT_WIDE) & (clear > 0.4)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
     for x, y, turned in lifts:
@@ -215,6 +213,13 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
             worn |= nearest(way + (x, y))[0] + rough < SPUR
         kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
         kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
+    # A patch has no square corners: each soft cell becomes what most of the ground around it is.
+    soft = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
+    shares = [
+        ndimage.gaussian_filter((kind == k).astype(np.float32), 1.6) + noise(shape, 16, 50 + k) * 0.05
+        for k in (DUST, PATCH, CRUST, GRAVEL)
+    ]
+    kind = np.where(soft, np.array((DUST, PATCH, CRUST, GRAVEL), np.uint8)[np.argmax(shares, 0)], kind)
     kind[rock] = ROCK
     return kind
 

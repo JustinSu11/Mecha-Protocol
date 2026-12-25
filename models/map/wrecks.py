@@ -20,7 +20,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw import (
     CARS,
-    CELLS,
     FREIGHT,
     LIGHTS,
     METER,
@@ -55,13 +54,15 @@ from skimage import measure
 # --- what hides a mech ------------------------------------------------------------------------------------------------
 
 
-# How high a mech looks around. Up to here, in meters, every pressed car has a shape of its own.
+# How high a mech looks around, in meters. Whole cars stick out of a heap up to here.
 EYES = 36
+# How high the pressed cars have all their details. What is higher is never closer than a mech is tall.
+NEAR = 28
 
 
-def flat_car(w, at, wide, tall):
-    """One pressed car in the side of a heap, about 40 triangles: bent ends, open wheel arches, and a cabin with holes for its
-    windows and a roof that caved in. Behind it the heap is dark. `at` is its lower left corner on the heap, in the frame of `pressed`."""
+def flat_car(w, at, wide, tall, near):
+    """One pressed car in the side of a heap: bent ends, open wheel arches, and a cabin with dark windows and a roof that caved in.
+    `at` is its lower left corner on the heap, in the frame of `pressed`. A `near` one has about 50 triangles, the others half of them."""
     dice = w.random
     # Its roof reaches behind the body of the one that lies on it.
     wide_, high = wide * dice.uniform(0.95, 1.02), tall * dice.uniform(1.24, 1.36)
@@ -86,17 +87,22 @@ def flat_car(w, at, wide, tall):
         w.piece(paint, tuple(p(*c) for c in corners), tuple(spot(u, v) for u, v, _ in corners))
 
     # Its body: a strip whose lower edge goes around the two wheel arches.
-    foot = ((0, 0.1), (0.13, 0.06), (0.16, 0.31), (0.27, 0.06), (0.74, 0.06), (0.77, 0.31), (0.86, 0.31), (1, 0.1))
-    waist = [0.54 + dice.uniform(-0.05, 0.04) - (0.08 if i in (0, 7) else 0) for i in range(8)]
+    arches = (
+        ((0.13, 0.06), (0.16, 0.31), (0.27, 0.06), (0.74, 0.06), (0.77, 0.31), (0.86, 0.31))
+        if near
+        else ((0.18, 0.26), (0.32, 0.04), (0.68, 0.04), (0.82, 0.26))
+    )
+    foot = ((0, 0.1), *arches, (1, 0.1))
+    waist = [0.54 + dice.uniform(-0.05, 0.04) - (0.08 if i in (0, len(foot) - 1) else 0) for i in range(len(foot))]
     for i, ((u0, v0), (u1, v1)) in enumerate(itertools.pairwise(foot)):
         side((u0, v0, 0.08), (u1, v1, 0.08), (u1, waist[i + 1], 0), (u0, waist[i], 0))
-    for u in (0.2, 0.8):
+    for u in (0.2, 0.8) if near else ():
         if dice.random() < 0.22:  # a wheel that is still on it
             turn_ = dice.uniform(0, 1)
             ring = [(u + 0.062 * math.cos(turn_ + k * math.pi / 3), 0.14 + 0.18 * math.sin(turn_ + k * math.pi / 3), 0.2) for k in range(6)]
             for k in (0, 2):
                 w.piece("slate", tuple(p(*ring[(j + k + (k > 0)) % 6]) for j in range(4)), dark)
-    for u0, u1, a, b in ((0, 0.26, waist[0], waist[3]), (0.68, 1, waist[4], waist[7])):  # its lids
+    for u0, u1, a, b in ((0, 0.26, waist[0], waist[1]), (0.68, 1, waist[-2], waist[-1])):  # its lids
         w.piece(paint, (p(u0, a, 0), p(u1, b, 0), p(u1, b, deep), p(u0, a, deep)), (left, low, right, up))
     # Its cabin: three posts with a dark hole between them, and a roof that sank in the middle.
     (l0, l1), (r0, r1) = ((0.2, 0.36), (0.88, 0.74)) if mirrored else ((0.12, 0.26), (0.8, 0.64))
@@ -104,50 +110,44 @@ def flat_car(w, at, wide, tall):
     roofs[1] -= dice.uniform(0, 0.2)
     belt, tops = 0.5, [(l1, roofs[0]), ((l1 + r1) / 2 + dice.uniform(-0.06, 0.06), roofs[1]), (r1, roofs[2])]
     feet = [l0, (l0 + r0) / 2, r0]
-    w.piece("core", (p(l0, belt, 0.5), p(r0, belt, 0.5), p(r1, roofs[2], 0.5), p(l1, roofs[0], 0.5)), (left, low, right, up))
+    # Dark glass, right behind the posts, or one looks through the car.
+    w.piece("slate", (p(l0, belt, 0.24), p(r0, belt, 0.24), p(r1, roofs[2], 0.46), p(l1, roofs[0], 0.46)), dark)
     for f, (t, v) in zip(feet, tops):
         side((f - 0.028, belt, 0.14), (f + 0.028, belt, 0.14), (t + 0.024, v, 0.4), (t - 0.024, v, 0.4))
     for (ta, va), (tb, vb) in itertools.pairwise(tops):
-        side((ta, va - 0.09, 0.38), (tb, vb - 0.09, 0.38), (tb, vb, 0.4), (ta, va, 0.4))
+        if near:
+            side((ta, va - 0.09, 0.38), (tb, vb - 0.09, 0.38), (tb, vb, 0.4), (ta, va, 0.4))
         w.piece(paint, (p(ta, va, 0.4), p(tb, vb, 0.4), p(tb, vb, deep), p(ta, va, deep)), (left, low, right, up))
+    if near:  # the windows at the front and the back of the cabin, and its underside, or the car is an empty shell
+        w.piece("slate", (p(l0, belt, 0.24), p(l1, roofs[0], 0.46), p(l1, roofs[0], deep), p(l0, belt, deep)), dark)
+        w.piece("slate", (p(r1, roofs[2], 0.46), p(r0, belt, 0.24), p(r0, belt, deep), p(r1, roofs[2], deep)), dark)
+        w.piece("rusted", (p(0, 0.1, deep), p(1, 0.1, deep), p(1, 0.1, 0.08), p(0, 0.1, 0.08)), dark)
     # Its two ends.
     w.piece(paint, (p(0, 0.12, deep), p(0, 0.12, 0.08), p(0, waist[0], 0), p(0, waist[0], deep)), (left, low, right, up))
-    w.piece(paint, (p(1, 0.12, 0.08), p(1, 0.12, deep), p(1, waist[7], deep), p(1, waist[7], 0)), (left, low, right, up))
+    w.piece(paint, (p(1, 0.12, 0.08), p(1, 0.12, deep), p(1, waist[-1], deep), p(1, waist[-1], 0)), (left, low, right, up))
 
 
-def pressed(w, frame, wide, tall, foot=EYES):
-    """Pressed cars on the outside of a heap: its foot is along X, and it is seen from -Y. A few cars make a piece that sticks
-    out more or less than the others, so the heap has no flat side. `foot` is how high this piece starts: below the eyes of a
-    mech every car is one of its own."""
+def pressed(w, frame, wide, tall, foot):
+    """Pressed cars on the outside of a heap: its foot is along X, and it is seen from -Y. Every car is one of its own and stands out
+    more or less than the others, and every row is shifted, so the heap has no flat side and no grid. `foot` is how high this
+    piece starts."""
     rows, places = max(1, round(tall / 1.5)), max(1, round(wide / 4.4))
-    column, row = CELLS["cars"]
-    at = lambda *points: [frame @ Vector(p) for p in points]
-    near = min(rows, max(0, math.ceil((EYES - foot) / tall * rows)))
-    for i in range(places):
-        for k in range(near):
-            corner = Vector((((i / places) - 0.5) * wide, 0, tall * k / rows))
-            flat_car(w, lambda x, y, z, corner=corner: frame @ (corner + Vector((x, y, z))), wide / places, tall / rows)
-    filled = [near] * places  # how many rows of each place are done
-    while min(filled) < rows:
-        k = min(filled)
-        first = filled.index(k)
-        room = next((i for i in range(first, places) if filled[i] != k), places) - first
-        count, high = min(room, w.random.choice((1, 2, 3, 3, 3, 3))), min(rows - k, w.random.choice((1, 2, 2)))
-        filled[first : first + count] = [k + high] * count
-        x0, x1 = ((i / places - 0.5) * wide for i in (first, first + count))
-        z0, z1 = tall * k / rows, tall * (k + high) / rows + 0.05
-        y0 = -w.random.uniform(0.25, 1.8)
-        y1, lean = min(y0 + w.random.uniform(-0.45, 0.45), -0.1), w.random.uniform(0.0, 0.35)
-        a, b = w.random.randint(0, 3 - count), w.random.randint(0, 6 - high)
-        u0, u1 = (column + a / 3 + 0.004) / 4, (column + (a + count) / 3 - 0.004) / 4
-        if w.random.random() < 0.5:
-            u0, u1 = u1, u0
-        low, up = (3 - row + b / 6 + 0.004) / 4, (3 - row + (b + high) / 6 - 0.004) / 4
-        paint, roof, end = w.random.choice(CARS), w._rect("calm", 4.4 * count, 1.5), w._rect("machine", 1.8, 1.5 * high)
-        w.piece(paint, at((x0, y0, z0), (x1, y1, z0), (x1, y1 + lean, z1), (x0, y0 + lean, z1)), (u0, low, u1, up))
-        w.piece(paint, at((x0, y0 + lean, z1), (x1, y1 + lean, z1), (x1, 0.2, z1), (x0, 0.2, z1)), roof)
-        w.piece("slate", at((x0, 0.2, z0), (x0, y0, z0), (x0, y0 + lean, z1), (x0, 0.2, z1)), end)
-        w.piece("slate", at((x1, y1, z0), (x1, 0.2, z0), (x1, 0.2, z1), (x1, y1 + lean, z1)), end)
+    for k in range(rows):
+        slid = w.random.uniform(-0.45, 0.45) * wide / places
+        for i in range(places):
+            corner = Vector(((i / places - 0.5) * wide + slid, 0, tall * k / rows))
+            at = lambda x, y, z, corner=corner: frame @ (corner + Vector((x, y, z)))
+            flat_car(w, at, wide / places, tall / rows, foot + corner.z < NEAR)
+
+
+def cornered(w, frame, tall, foot):
+    """Cars that lie across the corner of a pressed block, or it's a straight post from the bottom to the top."""
+    rows = max(1, round(tall / 1.5))
+    for k in range(rows):
+        if w.random.random() < 0.55:
+            wide, aside = w.random.uniform(3.6, 4.6), w.random.uniform(-0.8, 0.8)
+            turned = frame @ turn(w.random.uniform(-24, 24)) @ move(aside - wide / 2, w.random.uniform(0.2, 0.7), tall * k / rows)
+            flat_car(w, lambda x, y, z, turned=turned: turned @ Vector((x, y, z)), wide, tall / rows, foot + tall * k / rows < NEAR)
 
 
 def car_wall(w, x, y, turned, long, high, deep, slid=False):
@@ -174,9 +174,18 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
                 w.box("core", "rust", size, block, bare="b")
                 foot = share * tall - 0.4 - size[2] / 2
                 pressed(w, block @ turn(180 if side > 0 else 0) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot)
-                for end, beside in ((90, i + 1), (270, i - 1)):  # the ends of the heap, and what stands higher than its neighbors
+                for end, beside in ((90, i + 1), (270, i - 1)):
+                    # The ends of the heap, what stands higher than its neighbor, and what is thicker: every stack gets narrower
+                    # toward its own top, so a low one leaves an edge of a high one bare.
                     if not 0 <= beside < count or foot + size[2] > talls[beside] - 1:
                         pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2], foot)
+                        out = 1 if end == 90 else -1
+                        corner = block @ move(out * size[0] / 2, side * size[1] / 2, -size[2] / 2)
+                        cornered(w, corner @ turn(math.degrees(math.atan2(out, -side))), size[2], foot)
+                    elif deep / 4 * (foot + size[2]) * (1 / talls[beside] - 1 / tall) > 0.3:
+                        strip = min(4.4, size[1])
+                        out = side * (1 if end == 90 else -1) * (size[1] - strip) / 2
+                        pressed(w, block @ turn(end) @ move(out, -size[0] / 2, -size[2] / 2), strip, size[2], foot)
         for _ in range(2):
             z = w.random.uniform(EYES * 0.9, tall) if tall > EYES else w.random.uniform(0.5, tall)
             out = deep / 2 * (1 - 0.5 * z / tall)
@@ -657,7 +666,11 @@ def rims(w, prints, paved_=()):
 
 
 # How much sand each strip around a place has in its color, from the place outward. wrecks.luau has the same numbers.
-BORDER = {"fade": 0.28, "faint": 0.52, "trace": 0.76}
+BORDER = {"edge1": 0.14, "edge2": 0.28, "edge3": 0.42, "edge4": 0.56, "edge5": 0.7, "edge6": 0.84}
+
+
+# The least area of a spot of such a sheet.
+SPOT = 110
 
 
 def stain(w, material, color, seed=1, wide=250, prints=()):
@@ -687,16 +700,28 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     # Its edge is a strip as wide as a mech, where islands of both grounds lie between each other.
     crumbs = soft(4.4) * 0.03 + soft(2.4) * 0.012
     # It gets thinner toward the border of the level ground. Cutting it off there leaves a round edge with teeth.
-    shape -= np.clip((far - wide + 25) / 45, 0, None) * 0.5
+    shape -= np.clip((far - wide + 50) / 45, 0, None) * 0.5
     ragged = foot + soft(2.6) * 0.35
+
+    def tidy(field):
+        """Without its small spots and holes: sheet leaves those out, and what lies under one would have a hole there."""
+        for side in (1, -1):
+            parts, count = ndimage.label(field * side > 0)
+            small = np.flatnonzero(np.bincount(parts.ravel(), minlength=count + 1) < SPOT / step**2)
+            field = np.where(np.isin(parts, small[small > 0]), -0.001 * side, field)
+        return field
+
+    # Where the place and each strip of its border end, 11 to 25 studs in the game further out than the one before, or one sees
+    # a line. Each has a ragged edge of its own.
+    place_ = tidy(shape + crumbs)
+    out = ndimage.distance_transform_edt(place_ <= 0) * step
+    strip = 7 * np.clip(1 + soft(16) * 0.3, 0.6, 1.4)
+    edges = [place_, *(tidy((strip * i + soft(3) * 1.6 - out) / 60) for i in range(1, len(BORDER) + 1))]
     for paint, field, up in (
-        ("stain", np.minimum(shape + crumbs, foot / 60), 0.3),
-        # Three strips of about 30 studs in the game each, every one closer to the color of the sand than the last. A single
-        # strip looks cut out. Each lies under the one before it and has a ragged edge of its own.
-        *(
-            (paint, np.minimum.reduce((shape + out + soft(4.4) * 0.03 + soft(2.4) * 0.012, foot / 60, 0.13 - out - shape)), up)
-            for paint, out, up in zip(BORDER, (0.05, 0.1, 0.155), (0.26, 0.22, 0.18))
-        ),
+        ("stain", np.minimum(edges[0], foot / 60), 0.3),
+        # Every strip is closer to the color of the sand than the last. With only three, one still saw where the place ends. Each
+        # reaches a little under the one before it.
+        *((paint, np.minimum.reduce((edges[i], foot / 60, 0.05 - edges[i - 1])), 0.3 - 0.02 * i) for i, paint in enumerate(BORDER, 1)),
         ("print", (0.5 - ragged) / 60, 0.25),
     ):
         sheet(w, paint, np.pad(field, 1, constant_values=-1), axis[0] - step, step, up)
@@ -708,8 +733,11 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
         at = Vector((axis[columns[k]] + pick.uniform(-1, 1), axis[rows[k]] + pick.uniform(-1, 1), 0.1))
         ring = [turned + a * 1.257 + pick.uniform(-0.3, 0.3) for a in range(5)]
         points = [at + Vector((math.cos(a), math.sin(a), 0)) * size * pick.uniform(0.75, 1.25) for a in ring]
-        points.append(at + Vector((pick.uniform(-0.3, 0.3), pick.uniform(-0.3, 0.3), pick.uniform(0.6, 1))) * size)
-        w.flat("clod", points, [(a, (a + 1) % 5, 5) for a in range(5)])
+        # Broken off flat on top, and every corner at another height, or it's a pyramid.
+        high, aside = pick.uniform(0.35, 0.6), Vector((pick.uniform(-0.25, 0.25), pick.uniform(-0.25, 0.25), 0))
+        top = [(p - at) * pick.uniform(0.55, 0.85) + aside * size + Vector((0, 0, size * (high + pick.uniform(-0.2, 0.2)))) for p in points]
+        points += [at + p for p in top]
+        w.flat("clod", points, [(a, (a + 1) % 5, (a + 1) % 5 + 5, a + 5) for a in range(5)] + [(5, 6, 7), (5, 7, 8), (5, 8, 9)])
     for x, y, turned, size in prints:  # what the bars of the soles pressed in
         here = METER @ move(x, y) @ turn(turned)
         for ahead in FOOT_BARS:
@@ -729,7 +757,7 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
 def sheet(w, paint, field, start, step, up):
     """A flat sheet wherever `field` is above 0, `up` studs over the ground. Spots of less than about 30 studs in the game are left
     out, because they look like litter. A footprint has smaller parts, and holes may be as small as one."""
-    least = 7 if paint == "print" else 110
+    least = 7 if paint == "print" else SPOT
     outer, holes = [], []
     for line in measure.find_contours(field, 0):
         line = measure.approximate_polygon(line, 0.3)[:-1]
@@ -1085,7 +1113,7 @@ def lived_in(w, prints):
     stood = []
 
     def patch(points):
-        w.flat("faint", [(p.x, p.y, up) for p in points], [tuple(range(len(points)))])
+        w.flat("edge4", [(p.x, p.y, up) for p in points], [tuple(range(len(points)))])
 
     for name, frame, paint in list(w.props):
         name = name.rstrip("23")
