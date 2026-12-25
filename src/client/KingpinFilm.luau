@@ -134,7 +134,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			end
 		end
 		if id == "show" then
-			gun.drawLetters(t)
+			gun.drawLetters(seconds - KingpinShots.LETTERS)
 		end
 		light.lamps(around, base, seconds)
 		light.finish()
@@ -150,7 +150,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			FilmKit.clamp(FilmTracks.at(levels, x, 0))
 		)
 		local screen = TvScale.at(camera.ViewportSize)
-		card.draw(if id == "show" then t - CARD_AFTER else 0, screen.Y, layers.side(screen))
+		card.draw(seconds - KingpinShots.LETTERS - CARD_AFTER, screen.Y, layers.side(screen))
 	end
 
 	local function clear()

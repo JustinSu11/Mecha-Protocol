@@ -46,11 +46,11 @@ local SHOTS: { Shot } = {
 		back = { "build" },
 	},
 	{ name = "m1", at = 19.85, long = 1.3, place = "void", mirror = "gun", front = { "m1x" }, back = { "m1" } },
-	{ name = "m2", at = 21.15, long = 1.3, place = "void", mirror = "gun", front = { "m2x", "dive" }, back = { "m2" } },
+	{ name = "m2", at = 21.15, long = 1.15, place = "void", mirror = "gun", front = { "m2x", "dive" }, back = { "m2" } },
 	{
 		name = "show",
-		at = 22.45,
-		long = 5.2,
+		at = 22.3,
+		long = 5.35,
 		place = "out",
 		pane = "show",
 		mirror = "gold",
@@ -139,6 +139,8 @@ KingpinShots.NIGHT = NIGHT
 KingpinShots.OUT = 1500
 -- The moment the crate strikes the ground.
 KingpinShots.HIT = 6.45 + 1.05
+-- The letters light up and the name comes on this clock. The camera is still in the hole when it starts.
+KingpinShots.LETTERS = 22.45
 -- How long the film is, in seconds.
 KingpinShots.LASTS = 27.65
 -- The broken ground stands this much higher than the yard's floor, so the floor needs no hole.

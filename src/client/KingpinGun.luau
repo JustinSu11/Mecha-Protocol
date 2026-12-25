@@ -31,7 +31,7 @@ export type Gun = {
 	group: Folder,
 	words: Folder,
 	draw: (shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame) -> (),
-	-- Lights the letters one after the other. `t` is the time in the last shot.
+	-- Lights the letters one after the other. `t` runs from KingpinShots.LETTERS on.
 	drawLetters: (t: number) -> (),
 }
 
