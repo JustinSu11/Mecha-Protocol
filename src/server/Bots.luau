@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
@@ -82,6 +83,9 @@ local SWITCH_AFTER = 5
 -- this share of its speed ahead, because it slides along a wreck.
 local STUCK_STUDS, STUCK_AFTER, SLIDING = 8, 2, 0.25
 local BACK_OUT_FOR = 1.5
+-- Wheels and tracks get this many seconds to turn along an obstacle before they can count as stuck there. The faster a mech
+-- is, the more studs it has to get in the time above, and turning takes up most of that.
+local TURN_FOR = 4
 -- One that moves back and forth between wrecks isn't stuck by that. So when it sees its target and doesn't get this many
 -- studs away in this many seconds, it goes straight toward it for a while.
 local CAGE, CAGED_AFTER, LEAVE_FOR = 40, 6, 3
@@ -91,7 +95,7 @@ local WAITS, WAIT_FOR, WAIT_AGAIN = 0.5, 4, 10
 -- How close a mech without guns gets, so its blades touch.
 local TOUCHING = 10
 -- How far a bot walks for Scrap, in studs, and for how long it gives up on Scrap it couldn't get to.
-local LOOT_REACH, NO_LOOT_FOR = 500, 10
+local LOOT_REACH, NO_LOOT_FOR = 500 * Pace, 10
 -- How many parts of a target it looks for at a time when its middle is hidden.
 local GLANCES = 4
 -- A target that was hidden for at most this many seconds doesn't surprise it.
@@ -99,8 +103,8 @@ local FORGET_AFTER = 2
 -- A repair only starts this long after the last hit, and while the mech stands still, in studs per second.
 local CALM_AFTER, STILL = 3, 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
--- this far above its middle, in studs.
-local FLY_LOOK, LOOK_FROM = 300, 300
+-- this far above its middle, in studs. Roblox casts no block longer than 512.
+local FLY_LOOK, LOOK_FROM = 500, 300
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
 local FAR_DOWN, FARTHEST = 4000, 1024
 
@@ -311,6 +315,10 @@ local function standsWell(bot: Bot, position: Vector3, now: number)
 	bot.cagedFrom, bot.cagedAt = position, now
 end
 
+local function isTurning(detour: Detour.Detour?, now: number): boolean
+	return detour ~= nil and not detour.turned and now < detour.endsAt - detour.lasts + TURN_FOR
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -401,7 +409,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif (position - bot.movedFrom).Magnitude > least then
+	elseif (position - bot.movedFrom).Magnitude > least or isTurning(bot.detour, now) then
 		bot.movedFrom, bot.movedAt = position, now
 	elseif now - bot.movedAt > STUCK_AFTER then
 		local failed = bot.detour or bot.failed

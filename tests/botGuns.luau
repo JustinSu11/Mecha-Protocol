@@ -31,6 +31,7 @@ local services: { [string]: any } = {
 					return false
 				end,
 			},
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			PunchReach = PunchReach,
 			WeaponPick = require("../src/shared/WeaponPick"),

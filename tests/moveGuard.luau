@@ -13,9 +13,9 @@ local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
--- DESIGN.md: hover pads brake with 40% of the usual force, so from 95 studs a second they slide about 75 studs. That
--- makes the usual force 95^2 / (2 * 75) / 0.4, about 150 studs a second each second.
-local USUAL_BRAKING = 150
+-- DESIGN.md: hover pads brake with 40% of the usual force, so from 238 studs a second they slide about 190 studs. That
+-- makes the usual force 238^2 / (2 * 190) / 0.4, about 375 studs a second each second.
+local USUAL_BRAKING = 375
 
 -- The dome can be taken away, to see what the highest place to fly does by itself.
 local noDome = false
@@ -53,12 +53,18 @@ local driveModules: { [string]: any } = {
 	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
+	["./Pace"] = require("../src/shared/Pace"),
 	["./Parts"] = Parts,
 	["./Steering"] = Steering,
-	["./Tipping"] = luau.load(
-		fs.readFile("src/shared/Tipping.luau"),
-		{ environment = { Vector3 = Vector3, CFrame = CFrame } }
-	)(),
+	["./Tipping"] = luau.load(fs.readFile("src/shared/Tipping.luau"), {
+		environment = {
+			Vector3 = Vector3,
+			CFrame = CFrame,
+			require = function()
+				return require("../src/shared/Pace")
+			end,
+		},
+	})(),
 }
 local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 	environment = {
@@ -191,53 +197,53 @@ local function pilot(speed: number, hold: number?, push: number?)
 	return self
 end
 
--- Wheels drive 110 studs a second. All of them are shot off at full speed, so the mech has nothing left to move with.
+-- Wheels drive 275 studs a second. All of them are shot off at full speed, so the mech has nothing left to move with.
 for _, lag in { 0.1, 0.4 } do
 	for _, boost in { 1, Boost.SPEED } do
-		local car = pilot(110)
-		car.drive(110 * boost, 3)
+		local car = pilot(275)
+		car.drive(275 * boost, 3)
 		car.attributes.Speed = 0
-		car.brake(110 * boost, 0, 1, lag)
-		assert(car.putBack == 0, `Lost wheels at {110 * boost}: put back {car.putBack} times`)
+		car.brake(275 * boost, 0, 1, lag)
+		assert(car.putBack == 0, `Lost wheels at {275 * boost}: put back {car.putBack} times`)
 	end
 end
 
--- DESIGN.md: hover pads go 95 studs a second and brake with 40% of the force. It loses most of them and is slow now.
-local hover = pilot(95, 0.4)
-hover.drive(95, 3)
-hover.attributes.Speed = 9.5
-hover.brake(95, 9.5, 0.4, 0.2)
+-- DESIGN.md: hover pads go 238 studs a second and brake with 40% of the force. It loses most of them and is slow now.
+local hover = pilot(238, 0.4)
+hover.drive(238, 3)
+hover.attributes.Speed = 24
+hover.brake(238, 24, 0.4, 0.2)
 assert(hover.putBack == 0, `Lost hover pads at full speed: put back {hover.putBack} times`)
 
 -- A thruster that pushed it along breaks off.
-local thrust = pilot(60, 1, 60)
-thrust.drive(120, 3)
+local thrust = pilot(150, 1, 150)
+thrust.drive(300, 3)
 thrust.attributes.Push = Vector3.zero
-thrust.brake(120, 60, 1, 0.2)
+thrust.brake(300, 150, 1, 0.2)
 assert(thrust.putBack == 0, `Lost a thruster: put back {thrust.putBack} times`)
 
 -- In the air nothing brakes. It keeps its speed until it lands.
-local jumper = pilot(110)
-jumper.drive(110, 3)
+local jumper = pilot(275)
+jumper.drive(275, 3)
 onGround = false
 jumper.attributes.Speed = 0
-jumper.drive(110, 1, 20)
-jumper.drive(110, 1.5, -40)
+jumper.drive(275, 1, 20)
+jumper.drive(275, 1.5, -40)
 onGround = true
-jumper.brake(110, 0, 1, 0)
+jumper.brake(275, 0, 1, 0)
 assert(jumper.putBack == 0, `Lost wheels in the air: put back {jumper.putBack} times`)
 
 -- DESIGN.md: a mech that lost every movement part is stuck but still able to shoot. Another one rams it, again and again,
 -- and then a heavy one pushes it along for a while. None of that is cheating.
 local stuck = pilot(0)
 stuck.drive(0, 3)
-local rammer = pilot(60)
+local rammer = pilot(150)
 nearby = { rammer.mech }
 for _ = 1, 16 do
-	stuck.drive(60, 0.1)
+	stuck.drive(150, 0.1)
 	stuck.drive(0, 0.4)
 end
-stuck.drive(40, 5)
+stuck.drive(100, 5)
 assert(stuck.putBack == 0, `Shoved while stuck: put back {stuck.putBack} times`)
 nearby = {}
 
@@ -303,47 +309,47 @@ end
 noDome = false
 
 -- Cheating. A whole mech gains nothing from any of this.
-local hack = pilot(60)
-hack.drive(120, 2)
+local hack = pilot(150)
+hack.drive(300, 2)
 assert(hack.putBack > 0, "Twice the top speed is still caught")
 
 -- How far a device gets that goes on at full speed after its wheels are gone, on the ground and hovering.
 local function carriesOn(airborne: boolean): number
-	local cheat = pilot(110)
-	cheat.drive(110, 3)
+	local cheat = pilot(275)
+	cheat.drive(275, 3)
 	local from = cheat.x()
 	cheat.attributes.Speed = 0
 	onGround = not airborne
-	cheat.drive(110, 60)
+	cheat.drive(275, 60)
 	onGround = true
 	return cheat.x() - from
 end
 local ground, air = carriesOn(false), carriesOn(true)
 -- Under 3 seconds of driving on the ground, and under 8 in the air, in a whole minute.
-assert(ground < 3 * 110, `A cheater drove {ground} studs on without wheels`)
-assert(air < 8 * 110, `A cheater flew {air} studs on without wheels`)
+assert(ground < 3 * 275, `A cheater drove {ground} studs on without wheels`)
+assert(air < 8 * 275, `A cheater flew {air} studs on without wheels`)
 
--- Losing a pad every half second, on the way to 9.5 studs a second, gives no more than losing them all at once.
-local shedding = pilot(95, 0.4)
-shedding.drive(95, 3)
+-- Losing a pad every half second, on the way to 24 studs a second, gives no more than losing them all at once.
+local shedding = pilot(238, 0.4)
+shedding.drive(238, 3)
 local from = shedding.x()
 onGround = false
-for _, speed in { 80, 65, 50, 35, 20, 9.5 } do
+for _, speed in { 200, 163, 125, 88, 50, 24 } do
 	shedding.attributes.Speed = speed
-	shedding.drive(95, 0.5)
+	shedding.drive(238, 0.5)
 end
-shedding.drive(95, 30)
+shedding.drive(238, 30)
 onGround = true
 local shed = shedding.x() - from
-assert(shed < 9.5 * 33 * 1.5 + 8 * 95, `A cheater who kept losing parts got {shed} studs`)
+assert(shed < 24 * 33 * 1.5 + 8 * 238, `A cheater who kept losing parts got {shed} studs`)
 
 -- A stuck mech alone only crawls, also while its device bobs it up and down as if it were sliding.
 local crawler = pilot(0)
 crawler.drive(0, 3)
 from = crawler.x()
 for _ = 1, 30 do
-	crawler.drive(110, 1, 50)
-	crawler.drive(110, 1, -50)
+	crawler.drive(275, 1, 50)
+	crawler.drive(275, 1, -50)
 end
 assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
 print(

@@ -34,7 +34,7 @@ assert(junk.gun and better.gun and math.abs(better.gun.damage - 162) < 1e-6)
 assert(better.gun.cooldown == junk.gun.cooldown and better.gun.range == junk.gun.range)
 assert(junk.gun.damage == 120)
 local leg = Parts.list.MilitaryLeg
-assert(leg.speed == 60 and leg.carry == 144 and leg.power == 96, "A higher grade carries more but isn't faster")
+assert(leg.speed == 150 and leg.carry == 144 and leg.power == 96, "A higher grade carries more but isn't faster")
 assert(Parts.list.SalvageSpiderLeg.power % 1 == 0, "Power stays a whole number")
 
 local forbidden = Parts.list.ForbiddenCannon

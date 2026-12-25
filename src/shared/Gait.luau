@@ -1,5 +1,7 @@
 --!strict
 -- How legs step and wheels turn as a mech moves. Looks only: it never changes speed, hits or balance.
+local Pace = require("./Pace")
+
 local Gait = {}
 
 -- How far a foot lands in front of its hip, how high it lifts, and how far it tucks up in the air.
@@ -13,14 +15,18 @@ Gait.DIP = 0.07
 Gait.LEAN = math.rad(2)
 -- The body also lags behind when its mech speeds up, stops or gets shoved, like a load on springs. This is how far it
 -- would lean, in radians, if the mech changed its speed by 1 stud a second all at once, and the most it ever leans.
-Gait.SWAY = math.rad(9) / 60
+Gait.SWAY = math.rad(9) / 60 / Pace
 Gait.MOST_LEAN = math.rad(8)
 -- The body bounces like a weight on a spring: how fast it swings, in radians per second, and how quickly that dies
 -- down, where 1 would stop it without a single swing back. A mech with a `heft` over 1 swings slower, as a heavier
 -- weight on the same spring would.
 local BOUNCE, DAMPING = 12, 0.5
--- The share of a step that a foot spends on the ground. Over half, so a mech always has a foot down.
-local DUTY = 0.6
+-- The share of a step that a foot spends on the ground. Over half, so a walking mech always has a foot down.
+Gait.DUTY = 0.6
+-- A mech that would take more full cycles than this in a second breaks into a run, as animals do: its feet spend less of
+-- each step on the ground, so it goes further with every step instead of stepping faster. This is the least they do.
+Gait.BRISK = 1.25
+local LEAST_DUTY = 1 / 4
 -- Legs that go out to the side, such as spider legs, move like the ones in Mech Revolution, traced from video, but reach
 -- less far. Lengths are shares of how high the hip is above the ground. `reach` is the furthest a foot gets from its hip,
 -- and each leg takes a stroke as long as that allows. `stand` and `standAside` are how far out the feet stand in the
@@ -51,11 +57,17 @@ local SPARE, SHORTEST = 1, 0.4
 -- The furthest a pilot's leg swings from straight down, in radians.
 local SWING = math.rad(24)
 -- Below this speed a pilot's leg swings less, so they come to rest with their feet together.
-local FULL_SWING_SPEED = 20
+local FULL_SWING_SPEED = 20 * Pace
 
 -- How far a mech walks in one full cycle. Its feet stand still on the ground while they carry it.
 function Gait.stride(legLength: number, duty: number?): number
-	return 2 * Gait.STEP * legLength / (duty or DUTY)
+	return 2 * Gait.STEP * legLength / (duty or Gait.DUTY)
+end
+
+-- The share of a step that feet spend on the ground at a speed at which the mech would walk this many `cycles` a second.
+-- `duty` is that share while it walks, and `most` how many cycles it takes before it runs.
+function Gait.hurry(cycles: number, duty: number, most: number): number
+	return duty * math.clamp(most / cycles, LEAST_DUTY / duty, 1)
 end
 
 -- The angle of a pilot's leg after their mech has walked `distance`. `order` is 1 for the first leg, 2 for the next
@@ -91,7 +103,7 @@ end
 -- A step starts when the heel lands. The foot stays on the ground and carries the mech, rolls onto its toes, lifts off
 -- slowly, swings forward and comes down fast.
 function Gait.step(phase: number, onGround: number?): (number, number, number)
-	local duty = onGround or DUTY
+	local duty = onGround or Gait.DUTY
 	if phase < duty then
 		local done = phase / duty
 		local roll = 0
@@ -113,14 +125,14 @@ end
 -- Where the foot of a leg that goes out to the side is while it is in the air, besides what `step` says. `folds` is how
 -- much shorter the leg is when it lands than when it lifts, below 0 when it is longer. Returns how high the foot is and
 -- how much further from the hip the leg stretches, in the same unit as `folds` and `hip`, how high the hip is. Last is
--- how far it swings aside, around the way it steps.
+-- how far it swings aside, around the way it steps. `duty` is the share of a step that the foot is on the ground.
 -- A back leg lifts stretched out, swings wide and folds in. A front leg lifts folded, tucks in and kicks out.
-function Gait.sprawl(phase: number, folds: number, hip: number): (number, number, number)
+function Gait.sprawl(phase: number, folds: number, hip: number, duty: number): (number, number, number)
 	local sprawl = Gait.SPRAWL
-	if phase < sprawl.duty then
+	if phase < duty then
 		return 0, 0, 0
 	end
-	local done = (phase - sprawl.duty) / (1 - sprawl.duty)
+	local done = (phase - duty) / (1 - duty)
 	-- A mech that walks to the side folds and stretches its legs so far that they would snap. So that is spread over the whole
 	-- step, and the foot goes up and down slower where it is close to the hip, and a little less high.
 	local far = math.clamp(math.abs(folds) / hip - 0.5, 0, 0.7) * math.sign(folds)
