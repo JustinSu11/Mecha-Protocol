@@ -69,16 +69,18 @@ def main(path):
     for turned in range(45, 360, 90):
         a = np.radians(turned)
         along, across = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
-        spoke = np.maximum(np.abs(along - 140) - 54, np.abs(across) - 7)
+        spoke = np.maximum(np.abs(along - 140) - 54, np.abs(across) - 11)
         paint(edge(spoke) * (square < 158), STEEL * 0.72)
         high += edge(spoke, 1.2) * 1.6 * (square < 158)
-        arrow = np.abs(across) * 0.9 + np.abs(((along - 95) % 16) - 8) * 1.0
-        paint(edge(arrow - 4.4) * (np.abs(along - 135) < 40) * (((along - 95) % 16) > 8), YELLOW)
+        # Three bold arrowheads, each line 6 studs wide, so they are still sharp from a cockpit.
+        for middle in (108, 131, 154):
+            arrow = np.maximum(np.abs(along - middle + np.abs(across) * 0.8) - 3.6, np.abs(across) - 9)
+            paint(edge(arrow), YELLOW)
 
     # The two doors meet in teeth.
     tooth = 9 * np.clip(np.abs((y / 30) % 2 - 1) * 3 - 1, 0, 1) - 4.5
     split = np.abs(x - tooth) * (around > 71) + 99 * (around <= 71)
-    for where, tone in ((edge(split - 9) * (((x + y) / 14 % 1) > 0.5), YELLOW * 0.85), (edge(split - 1.3), BLACK * 0.4)):
+    for where, tone in ((edge(split - 13) * (((x + y) / 24 % 1) > 0.5), YELLOW), (edge(split - 1.3), BLACK * 0.4)):
         paint(where * (square < 158), tone)
     high -= edge(split - 1.3, 1.0) * 4 * (square < 158)
 
