@@ -1,0 +1,21 @@
+# Upload two meshes of the Extinction cloaking part
+
+**Approved by Justin:** the look by a tap on 2026-12-24 at 11:51 UTC ("Yes, use all 12"). The upload in his own words at 12:06 UTC: "yes you can
+upload tonights finished parts and my pc will be on all night" (cmsg_013YcjdT15FMYMxk1Hmrfr8tVnAyhmk7BBKgVJ4Be1KRqy), the answer to a post that
+names "the 12 cloaking parts". 102 of their meshes were uploaded that day. These two are corrected copies of two of them. **Without his message, upload
+nothing and say so.**
+
+It takes about 5 minutes. **It changes nothing in any place: no edit, no save, no publish.** The branch is never merged.
+
+1. A fresh folder: `git fetch origin tmp/cloaks-upload-2`, `git archive origin/tmp/cloaks-upload-2 tmp-cloaks-upload | tar -x -C <folder>`.
+2. Check that drive C has at least 20 GB free, that at least 14 GB of memory are free, and that at most one other Studio window is open. **If the shared
+   place (125952188173765) is open in any window, Justin's included, stop and report:** a second window would close the first one. Never close a window
+   you didn't open.
+3. Take other upload plugins of ours out of `%LOCALAPPDATA%\Roblox\Plugins` (move them to a folder beside it, delete nothing), and put
+   `MechaCloaks2.rbxmx` in. Look up Studio's path fresh, it was updated on 2026-12-24.
+4. Open the shared place in a window of your own and write down its version number. The plugin starts by itself. In Output come two lines,
+   `MESH ExtinctionCloak.Glow <id>` and `MESH ExtinctionCloakFull.Glow <id>`, then `Built 2, failed 0` and "every mesh is uploaded". If a prompt appears
+   or Roblox refuses, stop and report the exact words.
+5. Both IDs have to be new: not 99880305816300 and not 85272719530943.
+6. Close your window **without saving**, take the plugin out of the folder, and write down the version number again.
+7. Report both `MESH` lines, both version numbers and anything that went wrong. No commit is needed.
