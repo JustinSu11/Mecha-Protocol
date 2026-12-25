@@ -18,6 +18,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
+local OwnPilot = require(script.Parent:WaitForChild("OwnPilot"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -118,21 +119,6 @@ local function addBars(button: TextButton)
 		bar.BackgroundColor3 = colors.bone
 		bar.BorderSizePixel = 0
 		bar.Parent = button
-	end
-end
-
--- Everything that hides the player's own pilot, so it doesn't stand inside the mech. Only they see that.
-local function hidePilot(hidden: boolean)
-	local character = Players.LocalPlayer.Character
-	if not character then
-		return
-	end
-	for _, item in character:GetDescendants() do
-		if item:IsA("BasePart") or item:IsA("Decal") then
-			item.LocalTransparencyModifier = if hidden then 1 else 0
-		elseif item.Name == "PilotTag" and item:IsA("BillboardGui") then
-			item.Enabled = not hidden
-		end
 	end
 end
 
@@ -784,7 +770,7 @@ function StatsScreen.start()
 	RunService:BindToRenderStep("StatsView", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local isShown = menu.isShown()
 		if isShown or wasShown then
-			hidePilot(isShown)
+			OwnPilot.hide(isShown)
 			wasShown = isShown
 		end
 		if isShown and stage.Visible then

@@ -4,6 +4,7 @@ local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
+local Outfit = require("./Outfit")
 local PartGoal = require("./PartGoal")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
@@ -63,6 +64,9 @@ export type Save = {
 	emotes: { string },
 	-- What they changed in the settings. See Settings.
 	settings: Settings.Values,
+	-- What their pilot wears instead of their Roblox avatar, and the outfits they saved, as text. See Outfit.
+	outfit: string?,
+	outfits: { string },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -82,7 +86,7 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
 -- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
 -- number would make them refuse the save, so nobody could go back to an older version of the game.
--- goal, goalHad and settings are optional in the same way.
+-- goal, goalHad, settings, outfit and outfits are optional in the same way.
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
@@ -121,6 +125,7 @@ local function fresh(): Save
 		gifting = {},
 		emotes = {},
 		settings = {},
+		outfits = {},
 	}
 end
 
@@ -349,6 +354,8 @@ local function readSave(raw: unknown): Save?
 		emotes = emotes,
 		-- Only comfort, so what is bad or missing is left out and the save still opens.
 		settings = Settings.read(data.settings),
+		outfit = if Outfit.read(data.outfit) then data.outfit :: string else nil,
+		outfits = Outfit.readSaved(data.outfits),
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = MechLayout.read(stored)

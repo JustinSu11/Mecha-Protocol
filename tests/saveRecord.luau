@@ -162,12 +162,39 @@ for name, bad in { text = "loud", number = 7, list = { LookSpeed = 1000 } } :: {
 	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
 	assert(result == "ok" and opened and next(opened.save.settings) == nil, `Settings that are a {name} did harm`)
 end
+-- So did the outfits. What is bad is dropped, and the save still opens.
+assert(tuned.save.outfit == nil and #tuned.save.outfits == 0, "Nobody has put on an outfit yet")
+record.save.outfit = "Hat:607702162;Skin:a3a2a5"
+record.save.outfits = { "Shirt:123456789012345", "Torso:37754607:279" }
+local _, dressed = SaveRecord.open(stored(record), "A", 1000)
+assert(dressed and dressed.save.outfit == "Hat:607702162;Skin:a3a2a5", "What the pilot wears got lost")
+assert(table.concat(dressed.save.outfits, " ") == "Shirt:123456789012345 Torso:37754607:279", "Saved outfits got lost")
+for name, bad in { number = 7, text = "a hat", list = { "Hat:1" } } :: { [string]: unknown } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.outfit = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and opened.save.outfit == nil, `An outfit that is a {name} did harm`)
+	assert(#opened.save.outfits == 2 and opened.save.version == 19, `An outfit that is a {name} lost the saved ones`)
+end
+for name, bad in { number = 7, text = "Hat:1" } :: { [string]: unknown } do
+	local data = stored(record.save) :: { [string]: unknown }
+	data.outfits = bad
+	local result, opened = SaveRecord.open({ save = data }, "A", 1000)
+	assert(result == "ok" and opened and #opened.save.outfits == 0, `Saved outfits that are a {name} did harm`)
+end
+local junk = stored(record.save) :: { [string]: unknown }
+junk.outfits = { "Hat:1", 7, "Banana:1", false, "Hat:2" } :: { unknown }
+local junkStatus, cleaned = SaveRecord.open({ save = junk }, "A", 1000)
+assert(junkStatus == "ok" and cleaned, "Junk among the saved outfits locked the save")
+assert(table.concat(cleaned.save.outfits, " ") == "Hat:1 Hat:2", "The good outfits next to junk got lost")
+assert(cleaned.save.version == 19, "Outfits are optional, so older servers must still open the save")
 local old = stored(record.save) :: { [string]: unknown }
 old.version, old.scrap, old.xp, old.level = 1, nil, nil, nil
 old.crates, old.drops = nil, nil
 old.feats, old.achieved, old.market, old.paidWeek = nil, nil, nil, nil
 old.schemes, old.deaths, old.receipts, old.kingpinDry, old.daily = nil, nil, nil, nil, nil
 old.firstFightDone, old.extras, old.season, old.gifting, old.emotes = nil, nil, nil, nil, nil
+old.outfit, old.outfits = nil, nil
 local oldStatus, upgraded = SaveRecord.open({ save = old }, "A", 1000)
 assert(oldStatus == "ok" and upgraded and upgraded.save.version == 19 and upgraded.save.owned.JunkLeg == 50)
 assert(upgraded.save.scrap == 0 and upgraded.save.xp == 0 and upgraded.save.level == 1)
@@ -179,6 +206,7 @@ assert(#upgraded.save.receipts == 0 and upgraded.save.kingpinDry == 0)
 assert(upgraded.save.daily.day == 0 and next(upgraded.save.daily.progress) == nil)
 assert(upgraded.save.season.number == 0 and next(upgraded.save.gifting) == nil)
 assert(#upgraded.save.emotes == 0, "An old save starts with the standard wheel")
+assert(upgraded.save.outfit == nil and #upgraded.save.outfits == 0, "An old save starts without outfits")
 assert(not upgraded.save.firstFightDone, "Someone who never fought still gets a first fight")
 
 old.version, old.scrap, old.xp = 2, 120, 240

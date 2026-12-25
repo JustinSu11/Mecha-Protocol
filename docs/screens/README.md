@@ -292,9 +292,21 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 | Pilot wheel, from [the emote design](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), approved by Justin on 2026-12-21 | [interact-wheel](emotes/interact-wheel.jpg), its icons are `icons/wheel-*.png`. Its Report slice was dropped |
 | Squad invite | [squad-invite](stats/squad-invite.jpg) |
 
+## Pilot outfits
+
+Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Searching the Marketplace, with what the pilot wears at the left | [search](outfit/search.jpg) |
+| Skin colors | [skin](outfit/skin.jpg) |
+| Saved outfits and codes, with one X pressed once | [saved](outfit/saved.jpg) |
+
+On an upright phone the five tabs get a line of their own, and the search moves below the pilot.
+
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
 
 ## Fight HUD: weapon energy
 

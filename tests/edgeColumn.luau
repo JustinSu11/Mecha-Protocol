@@ -52,19 +52,19 @@ local function checkFolded(count: number, width: number, height: number, isPilot
 end
 
 -- Justin asked on 2026-12-21 for the menu buttons to fold into a hamburger menu on phones, and on 2026-12-24 for the shop
--- to keep a button of its own beside it. That leaves nine to fold on foot, and Invite in a mech. 280 is the Galaxy A06 on
+-- to keep a button of its own beside it. That leaves ten to fold on foot, and Invite in a mech. 280 is the Galaxy A06 on
 -- its side, the smallest screen measured in Studio.
 for height = 280, 480, 2 do
 	for width = 600, 1000, 20 do
 		assert(EdgeColumn.folds(width, height, TOUCH), `A phone on its side, {width} by {height}, doesn't fold`)
-		checkFolded(9, width, height, false)
+		checkFolded(10, width, height, false)
 		checkFolded(1, width, height, true)
 	end
 end
 for width = 320, 480, 10 do
 	for height = 560, 960, 10 do
 		assert(EdgeColumn.folds(width, height, TOUCH), `An upright phone, {width} by {height}, doesn't fold`)
-		checkFolded(9, width, height, false)
+		checkFolded(10, width, height, false)
 		checkFolded(1, width, height, true)
 	end
 end
@@ -93,11 +93,11 @@ for _, screen in { { 768, 1024 }, { 1024, 768 }, { 1280, 720 }, { 1920, 1080 } }
 		assert(not EdgeColumn.folds(screen[1], screen[2], tall), "A tablet or a PC folds its menu")
 	end
 end
--- Where they don't fold, all ten rows fit.
+-- Where they don't fold, all eleven rows fit.
 for _, tall in { TOUCH, MOUSE } do
 	for height = 280, 1400, 2 do
 		if not EdgeColumn.folds(1280, height, tall) then
-			checkColumn({ -3, -2, -1, 0, 1, 2, 3, 4, 5, 6 }, height, false, tall)
+			checkColumn({ -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6 }, height, false, tall)
 		end
 		checkColumn({ 0, EdgeColumn.pilotRow(0), EdgeColumn.pilotRow(2) }, height, true, tall)
 	end
