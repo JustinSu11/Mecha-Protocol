@@ -37,6 +37,10 @@ local modules: { [string]: any } = {
 local slopeX, slopeZ = 0, 0
 -- How high the ground is at a spot. Without it, a box finds level ground at 0.
 local land: ((x: number, z: number) -> number)? = nil
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -59,18 +63,24 @@ local environment = {
 				-- What it already touches doesn't count.
 				return if least < 0 or least > -way.Y
 					then nil
-					else { Position = start.Position - Vector3.yAxis * (least + 0.5), Distance = least }
+					else {
+						Position = start.Position - Vector3.yAxis * (least + 0.5),
+						Distance = least,
+						Instance = GROUND,
+					}
 			end
 			return if start.Position.Y + way.Y <= 0
-				then { Position = Vector3.zero, Distance = start.Position.Y - 0.5 }
+				then { Position = Vector3.zero, Distance = start.Position.Y - 0.5, Instance = GROUND }
 				else nil
 		end,
 		Raycast = function(_, from, way)
 			if land then
 				local y = land(from.X, from.Z)
-				return if from.Y + way.Y <= y then { Position = Vector3.new(from.X, y, from.Z) } else nil
+				return if from.Y + way.Y <= y
+					then { Position = Vector3.new(from.X, y, from.Z), Instance = GROUND }
+					else nil
 			end
-			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z) }
+			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z), Instance = GROUND }
 		end,
 	},
 	RaycastParams = {
@@ -221,7 +231,9 @@ do
 		local bottom, z = start.Position.Y - 0.5, start.Position.Z
 		local isOver = math.abs(z) < size.Z / 2 + 3 and bottom >= GIRDER
 		local top = if isOver then GIRDER else 0
-		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+		return if bottom + way.Y <= top
+			then { Position = Vector3.new(0, top, 0), Distance = bottom - top, Instance = GROUND }
+			else nil
 	end
 	-- Walks for `seconds` and returns how high its feet got.
 	local function walk(it, itsRoot, itsMove, way: Vector3, seconds: number): number
@@ -303,7 +315,9 @@ do
 		local bottom = start.Position.Y - 0.5
 		local isOver = start.Position.Z + size.Z / 2 >= 0 and bottom >= ledge
 		local top = if isOver then ledge else 0
-		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+		return if bottom + way.Y <= top
+			then { Position = Vector3.new(0, top, 0), Distance = bottom - top, Instance = GROUND }
+			else nil
 	end
 	local function toVector(vec): any
 		return Vector3.new(vec.x, vec.y, vec.z)

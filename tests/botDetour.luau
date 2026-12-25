@@ -28,6 +28,7 @@ local ground = {
 	IsDescendantOf = function()
 		return false
 	end,
+	FindFirstAncestorWhichIsA = function() end,
 }
 local ticks: { (number) -> () } = {}
 local function none() end
@@ -305,11 +306,7 @@ environment.workspace.Raycast = function(_, from, way)
 	local down = way.X == 0 and way.Z == 0
 	return {
 		Position = if down then from * Vector3.new(1, 0, 1) else from,
-		Instance = {
-			IsDescendantOf = function()
-				return false
-			end,
-		},
+		Instance = ground,
 	}
 end
 local function chase(steer: string, from, enemyAt, what: string)
@@ -454,7 +451,7 @@ mech.Parent, mech.PrimaryPart = nil, nil
 -- up and stopped again.
 environment.workspace.Raycast = function(_, from, way)
 	if way.X == 0 and way.Z == 0 then
-		return { Position = from * Vector3.new(1, 0, 1) }
+		return { Position = from * Vector3.new(1, 0, 1), Instance = ground }
 	end
 	for ahead = 0, way.Magnitude, 5 do
 		if blocked(from + way.Unit * ahead, 0) then

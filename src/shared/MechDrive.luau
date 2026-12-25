@@ -20,6 +20,9 @@ MechDrive.STEP = 14
 -- The box that looks for ground is 1 stud thick and starts just above the tallest step.
 -- It ignores anything it already touches, so starting lower would miss a step of exactly that height.
 local SWEEP_FROM = MechDrive.STEP + 1
+-- How much higher than its feet another mech may reach for this one to stand on it. That is enough to land on top of one,
+-- and nothing to step up onto.
+local ON_MECH = 3
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
 -- For the starter mech, which gets to full speed in 0.4 seconds. The same force resists being pushed.
@@ -124,6 +127,27 @@ local function groundParams(mech: Model): RaycastParams
 	return params
 end
 
+-- What `cast` finds under a mech whose feet should be `feet` high. Another mech only is ground from above: where it ends at
+-- the feet, and stands lower itself. Two mechs side by side took each other's blocks for steps, and lifted each other 145
+-- studs into the air (Studio, 2026-12-25).
+local function groundFrom(mech: Model, feet: number, cast: (params: RaycastParams) -> RaycastResult?): RaycastResult?
+	local params = groundParams(mech)
+	local passed: { Instance } = { mech }
+	while true do
+		local hit = cast(params)
+		local other = hit and hit.Instance:FindFirstAncestorWhichIsA("Model")
+		if not hit or not other or not other:GetAttribute("FeetLow") then
+			return hit
+		end
+		local root = other.PrimaryPart
+		if root and hit.Position.Y <= feet + ON_MECH and root.Position.Y - number(other, "Height") < feet then
+			return hit
+		end
+		table.insert(passed, other)
+		params.FilterDescendantsInstances = passed
+	end
+end
+
 -- Turns a level mech so its up points along `up`.
 local function slopeTurn(up: Vector3): CFrame
 	local flat = up * Vector3.new(1, 0, 1)
@@ -145,13 +169,14 @@ local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	end
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
-	local params = groundParams(mech)
 	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
 	local bottom, count = -number(mech, "Height"), 0
 	local function corner(x: number, z: number): Vector3?
 		local spot = frame * Vector3.new(x, bottom, z)
 		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
-		local hit = workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
+		local hit = groundFrom(mech, spot.Y, function(params)
+			return workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
+		end)
 		count += if hit then 1 else 0
 		return if hit then hit.Position else nil
 	end
@@ -202,8 +227,10 @@ local function groundBelow(mech: Model, root: BasePart, height: number, up: Vect
 		* flatFacing(root)
 		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
-	local hit =
-		workspace:Blockcast(start, size, Vector3.yAxis * -(SWEEP_FROM + REACH + (deeper or 0)), groundParams(mech))
+	local way = Vector3.yAxis * -(SWEEP_FROM + REACH + (deeper or 0))
+	local hit = groundFrom(mech, root.Position.Y - height, function(params)
+		return workspace:Blockcast(start, size, way, params)
+	end)
 	if hit and up ~= Vector3.yAxis then
 		-- Where the bottom of the box is right under the root when it touches the ground.
 		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance
