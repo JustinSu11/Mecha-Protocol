@@ -110,7 +110,6 @@ TrackingPlan.events = {
 	PartsFused = "counted, with the grade made",
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
-	OutfitBought = "Robux paid for things from Roblox's Marketplace that a pilot tried on",
 } :: { [string]: string }
 
 -- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000

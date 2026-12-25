@@ -9,7 +9,6 @@ local Outfit = require(ReplicatedStorage.Shared.Outfit)
 local OutfitBody = require(ReplicatedStorage.Shared.OutfitBody)
 local Docks = require(script.Parent.Docks)
 local PlayerData = require(script.Parent.PlayerData)
-local Tracking = require(script.Parent.Tracking)
 
 local Outfits = {}
 
@@ -143,17 +142,6 @@ function Outfits.start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		own[player], changing[player] = nil, nil
-	end)
-	MarketplaceService.PromptBulkPurchaseFinished:Connect(function(player, status, results)
-		local spent: unknown = results.RobuxSpent
-		if
-			player:IsA("Player")
-			and status == Enum.MarketplaceBulkPurchasePromptStatus.Completed
-			and type(spent) == "number"
-			and spent > 0
-		then
-			Tracking.event(player, "OutfitBought", spent)
-		end
 	end)
 end
 

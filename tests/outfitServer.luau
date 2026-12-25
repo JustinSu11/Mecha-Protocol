@@ -103,7 +103,6 @@ local world = StandIns.server({
 		piloted = function() end,
 		setInRig = function() end,
 	},
-	["server/Tracking"] = StandIns.silent(),
 	["server/Admins"] = {
 		isAdmin = function()
 			return false
@@ -113,7 +112,12 @@ local world = StandIns.server({
 
 local purchases: { any } = {}
 local marketplace = world.services.MarketplaceService
-marketplace.PromptBulkPurchaseFinished = { Connect = function() end }
+-- Roblox gives this event only to local scripts, and stops a server script that asks for it.
+marketplace.PromptBulkPurchaseFinished = {
+	Connect = function()
+		error("MarketplaceService.PromptBulkPurchaseFinished can only be subscribed to from a local script")
+	end,
+}
 function marketplace:PromptBulkPurchase(player: any, lines: any)
 	table.insert(purchases, { player = player, lines = lines })
 end
