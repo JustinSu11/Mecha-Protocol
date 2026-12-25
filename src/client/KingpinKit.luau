@@ -23,8 +23,10 @@ local PART = "ForbiddenRailgun"
 local GROUND = Color3.fromHex("827D74")
 
 local function text(name: string): string
-	local value = Shared:WaitForChild("KingpinFilm"):WaitForChild(name)
-	assert(value:IsA("StringValue"), `{name} isn't a text`)
+	-- No waiting: a text that isn't there by now never comes, and the player would be stuck in the opening.
+	local texts = Shared:FindFirstChild("KingpinFilm")
+	local value = texts and texts:FindFirstChild(name)
+	assert(value and value:IsA("StringValue"), `the film has no text {name}`)
 	return value.Value
 end
 
@@ -32,7 +34,8 @@ local function picture(name: string): string
 	return `rbxassetid://{KingpinPictures[name]}`
 end
 
--- Everything for a film that plays at `frame`, with its pictures in `gui`. Nil if this place doesn't have the models.
+-- Everything for a film that plays at `frame`, with its pictures in `gui`. Nil if this place doesn't have the models. Raises an
+-- error if something else is missing or can't be read.
 function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	local films = ReplicatedStorage:FindFirstChild("CrateFilms")
 	local models = films and films:FindFirstChild("Kingpin")

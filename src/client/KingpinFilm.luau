@@ -42,16 +42,15 @@ local GLANCES, GLANCE = { 10.5, 8.6, 19.6, 25 }, 10
 -- The name card comes in this long after the last shot starts.
 local CARD_AFTER = 0.72
 
-function KingpinFilm.new(kit: FilmKit.Kit): Film
-	local camera = workspace.CurrentCamera
-	local folder = Instance.new("Folder")
-	-- HangarLight leaves the light alone while this is there.
-	folder.Name = "CrateFilm"
-	folder.Parent = workspace
-	local stage: FilmKit.Stage = { kit = kit, folder = folder, undo = {} }
-	table.insert(stage.undo, function()
-		folder:Destroy()
-	end)
+local function clear(stage: FilmKit.Stage)
+	for i = #stage.undo, 1, -1 do
+		pcall(stage.undo[i])
+	end
+	table.clear(stage.undo)
+end
+
+local function build(stage: FilmKit.Stage): Film
+	local kit, camera = stage.kit, workspace.CurrentCamera
 
 	-- Where the shots play.
 	local frame = kit.frame
@@ -177,21 +176,34 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		return layers.isLoaded(first) and sky.isLoaded(first)
 	end
 
-	local function clear()
-		for i = #stage.undo, 1, -1 do
-			pcall(stage.undo[i])
-		end
-		table.clear(stage.undo)
-	end
-
 	return {
 		draw = draw,
 		load = layers.load,
 		warm = warm,
 		isReady = isReady,
-		clear = clear,
+		clear = function()
+			clear(stage)
+		end,
 		lasts = KingpinShots.LASTS,
 	}
+end
+
+-- Raises an error if something is missing in the place, after it put everything back.
+function KingpinFilm.new(kit: FilmKit.Kit): Film
+	local folder = Instance.new("Folder")
+	-- HangarLight leaves the light alone while this is there.
+	folder.Name = "CrateFilm"
+	folder.Parent = workspace
+	local stage: FilmKit.Stage = { kit = kit, folder = folder, undo = {} }
+	table.insert(stage.undo, function()
+		folder:Destroy()
+	end)
+	local worked, made = pcall(build, stage)
+	if not worked then
+		clear(stage)
+		error(made, 0)
+	end
+	return made
 end
 
 return KingpinFilm
