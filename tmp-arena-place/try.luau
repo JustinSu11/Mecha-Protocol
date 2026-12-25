@@ -340,8 +340,8 @@ local offBy = 0.2
 local ground = load(plugin.arena_ground)
 ground.write = function(yard, most)
 	assert(yard.Arena:GetAttribute("Middle") == V(AWAY, 0, 0) and not most, "the ground goes somewhere else")
-	overrides.Salt, overrides.Rock = "YardTerrainSalt", "YardTerrainRock"
-	colors.Rock = roblox.Color3.new(0, 1, 0)
+	overrides.Salt, overrides.Rock, overrides.Limestone = "YardTerrainSalt", "YardTerrainRock", "YardTerrainLimestone"
+	colors.Rock, colors.Limestone = roblox.Color3.new(0, 1, 0), roblox.Color3.new(0, 1, 0)
 	materials.YardTerrainRock.StudsPerTile = 190
 	make("MaterialVariant", "YardTerrainSalt", materials)
 	make("MaterialVariant", "ArenaStone", materials)
@@ -358,7 +358,7 @@ local function place()
 	oldGround()
 	isWritten = false
 	table.clear(overrides)
-	for _, name in { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt" } do
+	for _, name in { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Limestone" } do
 		colors[name] = roblox.Color3.new(1, 0, 0)
 	end
 	overrides.Rock = "YardTerrainRock"
