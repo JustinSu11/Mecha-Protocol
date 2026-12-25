@@ -1,0 +1,287 @@
+Warning: Failed to apply StyleRule property 'CornerRadius' from '>> .RoundedCorner8 ::UICorner': Unable to cast string to UDim
+Warning: The archive can't reach its data stores: You must publish this place to the web to access DataStore.
+Warning: Clans can't reach their data stores: You must publish this place to the web to access DataStore.
+HEAL ready
+GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+PACE ready
+STORM ready
+Warning: Studio tester kit: every part, crate and color. It is never saved. Set Workspace TesterKit to false to stop
+Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+PACE phase Break
+HITCH 791 ms, Break, elsewhere, camera -190 9 3969, 8659 more things than a frame before
+HITCH 96 ms, Break, elsewhere, camera -190 8 3967, 79 more things than a frame before
+HITCH 95 ms, Break, elsewhere, camera 209 10 3946, 836 more things than a frame before
+HITCH 87 ms, Break, elsewhere, camera 208 9 3948, 872 more things than a frame before
+HITCH 94 ms, Break, elsewhere, camera 208 9 3948, 1021 more things than a frame before
+HITCH 72 ms, Break, elsewhere, camera 208 9 3948, 613 more things than a frame before
+HITCH 83 ms, Break, elsewhere, camera 208 9 3948, 595 more things than a frame before
+HITCH 54 ms, Break, elsewhere, camera 208 9 3948, 557 more things than a frame before
+HITCH 106 ms, Break, elsewhere, camera 208 9 3948, 575 more things than a frame before
+HITCH 99 ms, Break, elsewhere, camera 208 9 3948, 519 more things than a frame before
+HITCH 63 ms, Break, elsewhere, camera 208 9 3948, 279 more things than a frame before
+HITCH 54 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 52 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 56 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 55 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 208 ms, Break, elsewhere, camera 208 9 3948, -4 more things than a frame before
+HITCH 81 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 111 ms, Break, elsewhere, camera 208 9 3948, 345 more things than a frame before
+HITCH 67 ms, Break, elsewhere, camera 116 9023 165, 1544 more things than a frame before
+HITCH 65 ms, Break, elsewhere, camera 219 8 3973, 28 more things than a frame before
+HITCH 82 ms, Break, in the mech, camera 0 161 4348, 0 more things than a frame before
+HITCH 78 ms, Break, in the mech, camera 0 161 4348, 0 more things than a frame before
+HITCH 60 ms, Break, in the mech, camera 359 163 2001, 0 more things than a frame before
+HITCH 62 ms, Break, in the mech, camera 515 162 1920, 0 more things than a frame before
+HITCH 61 ms, Break, in the mech, camera 515 162 1920, 0 more things than a frame before
+SEEN empty click 1 368.8
+SEEN empty click 2 375.8
+HITCH 52 ms, Break, in the mech, camera 515 162 1920, 0 more things than a frame before
+PACE phase Launch
+HITCH 139 ms, Launch, in the match, camera 13404 -193 6881, 18 more things than a frame before
+HITCH 57 ms, Launch, in the match, camera 13404 -193 6881, -237 more things than a frame before
+HITCH 65 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 13404 -193 6881, 56 more things than a frame before
+HITCH 67 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 58 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 56 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 51 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 13404 -193 6881, 56 more things than a frame before
+HITCH 78 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 60 ms, Launch, in the match, camera 13404 -193 6881, 56 more things than a frame before
+HITCH 82 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 53 ms, Launch, in the match, camera 13404 -193 6881, 56 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 13404 -193 6881, 0 more things than a frame before
+HITCH 55 ms, Launch, in the match, camera 13404 -44 6881, 10 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 13404 -33 6881, 135 more things than a frame before
+MELEE fights: Loud Moose (1500 Power, 4 blades or arms)
+MELEE fights: Mad Goose (1480 Power, 8 blades or arms)
+MELEE fights: Mad Anvil (1480 Power, 8 blades or arms)
+MELEE fights: Wired Walrus (1500 Power, 4 blades or arms)
+PACE fight starts with 24 mechs in the folder
+HITCH 58 ms, Fight, in the match, camera 13404 165 6909, 0 more things than a frame before
+PACE gone Mad Goose 20 parts, Power 1480, lived 17 s 0 kills, 1447 dealt took 0.55 of its health
+MELEE gone Mad Goose 0 kills, 1447 dealt
+HEAL repair Loud Moose +1447 health now 100.0% Power now 1
+EDGE nothing: 60 a second, slowest 5% 18 ms, script 0 ms each time
+PACE gone Greasy Otter 9 parts, Power 560, lived 24 s 0 kills, 416 dealt took 0.68 of its health
+HEAL repair Grumpy Moose +416 health now 100.0% Power now 1
+EDGE 320 casts of 3000 studs: 60 a second, slowest 5% 18 ms, script 1.1 ms each time
+PACE now after 30 s: 14 left, 2 gone, most kills of those left 1
+EDGE 320 casts of 600 studs: 60 a second, slowest 5% 18 ms, script 0.5 ms each time
+PACE gone Mad Anvil 20 parts, Power 1480, lived 40 s 0 kills, 0 dealt took 0.54 of its health
+MELEE gone Mad Anvil 0 kills, 0 dealt
+HEAL repair Wired Goose +192 health now 100.0% Power now 1
+PACE gone Loud Moose 20 parts, Power 1500, lived 40 s 1 kills, 4919 dealt took 0.86 of its health
+MELEE gone Loud Moose 1 kills, 4919 dealt
+HEAL repair Wired Walrus +2730 health now 100.0% Power now 1
+EDGE 64 walls, moved: 60 a second, slowest 5% 18 ms, script 0.6 ms each time
+PACE gone Grumpy Moose 8 parts, Power 640, lived 44 s 1 kills, 2583 dealt took 0.83 of its health
+HEAL repair Greasy Walrus +1855 health now 100.0% Power now 1
+EDGE 64 walls, resized: 60 a second, slowest 5% 18 ms, script 0.3 ms each time
+PACE gone Hungry Otter 10 parts, Power 580, lived 52 s 0 kills, 2596 dealt took 0.41 of its health
+HEAL repair Wired Walrus +1476 health now 100.0% Power now 1
+PACE gone Grumpy Magpie 9 parts, Power 560, lived 53 s 0 kills, 128 dealt took 0.37 of its health
+HEAL repair Greasy Walrus +128 health now 100.0% Power now 1
+EDGE 64 walls, both: 60 a second, slowest 5% 18 ms, script 0.7 ms each time
+EDGE 184 lines, moved: 60 a second, slowest 5% 18 ms, script 1.2 ms each time
+PACE now after 60 s: 9 left, 7 gone, most kills of those left 2
+PACE gone Sleepy Piston 10 parts, Power 630, lived 60 s 0 kills, 832 dealt took 0.51 of its health
+HEAL repair Bent Goose +832 health now 100.0% Power now 1
+EDGE 184 lines, resized: 60 a second, slowest 5% 18 ms, script 1.2 ms each time
+PACE gone Wired Kettle 10 parts, Power 580, lived 70 s 0 kills, 1792 dealt took 0.60 of its health
+HEAL repair Wired Goose +896 health now 100.0% Power now 1
+EDGE 184 lines, both: 60 a second, slowest 5% 18 ms, script 2.9 ms each time
+EDGE the real edge from 3000 studs, still: 60 a second, slowest 5% 18 ms, script 0 ms each time
+PACE gone Loud Anvil 10 parts, Power 630, lived 83 s 0 kills, 3195 dealt took 0.78 of its health
+HEAL repair Wired Walrus +2649 health now 100.0% Power now 1
+EDGE the real edge from 3000 studs, closing: 60 a second, slowest 5% 18 ms, script 0 ms each time
+PACE now after 90 s: 6 left, 10 gone, most kills of those left 3
+PACE gone Wired Goose 10 parts, Power 630, lived 93 s 2 kills, 5239 dealt took 0.67 of its health
+HEAL repair Greasy Walrus +1105 health now 100.0% Power now 1
+EDGE the real edge from 1200 studs, still: 60 a second, slowest 5% 18 ms, script 0 ms each time
+EDGE the real edge from 1200 studs, closing: 60 a second, slowest 5% 18 ms, script 0 ms each time
+EDGE done
+PACE now after 120 s: 5 left, 11 gone, most kills of those left 3
+PACE gone Wired Walrus 20 parts, Power 1500, lived 121 s 3 kills, 7682 dealt took 1.39 of its health
+MELEE gone Wired Walrus 3 kills, 7682 dealt
+HEAL repair Salty Gasket +769 health now 100.0% Power now 1
+PACE gone ID 9 parts, Power 500, lived 129 s 0 kills, 0 dealt took 0.82 of its health
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 129 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 129 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 129 s: 3 left, 13 gone, most kills of those left 4
+PACE middle life of those destroyed 53 s
+PACE phase End
+HITCH 73 ms, End, elsewhere, camera 13404 146 6909, 1194 more things than a frame before
+Error: AssistantCommand:2: attempt to index nil with 'GetPivot'
+HITCH 53 ms, End, elsewhere, camera 13404 146 6909, 744 more things than a frame before
+HITCH 87 ms, Break, in the mech, camera 0 159 4343, 0 more things than a frame before
+HITCH 92 ms, Break, in the mech, camera 0 161 4348, 0 more things than a frame before
+HITCH 74 ms, Launch, in the match, camera 11641 -143 -1060, -87 more things than a frame before
+HITCH 57 ms, Launch, in the match, camera 11641 -143 -1060, -323 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 11641 -142 -1060, -306 more things than a frame before
+HITCH 103 ms, Launch, in the match, camera 11641 -142 -1060, -119 more things than a frame before
+HITCH 66 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 64 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 123 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 113 ms, Launch, in the match, camera 11641 -142 -1060, 56 more things than a frame before
+HITCH 63 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 88 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 124 ms, Launch, in the match, camera 11641 -142 -1060, 9 more things than a frame before
+HITCH 109 ms, Launch, in the match, camera 11641 -142 -1060, 48 more things than a frame before
+HITCH 81 ms, Launch, in the match, camera 11641 -142 -1060, 56 more things than a frame before
+HITCH 91 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 11641 -142 -1060, 56 more things than a frame before
+HITCH 61 ms, Launch, in the match, camera 11641 -142 -1060, 0 more things than a frame before
+HITCH 74 ms, Launch, in the match, camera 11641 -142 -1060, 56 more things than a frame before
+HITCH 71 ms, Launch, in the match, camera 11617 202 -1078, 5 more things than a frame before
+HITCH 103 ms, Launch, in the match, camera 11617 207 -1078, 0 more things than a frame before
+MELEE fights: Scrappy Gasket (1480 Power, 8 blades or arms)
+MELEE fights: Dusty Gasket (1480 Power, 8 blades or arms)
+MELEE fights: Grumpy Toaster (1480 Power, 8 blades or arms)
+MELEE fights: Dusty Magpie (1500 Power, 4 blades or arms)
+HITCH 65 ms, Fight, in the match, camera 11617 215 -1078, 0 more things than a frame before
+HITCH 55 ms, Fight, in the match, camera 11617 215 -1078, 0 more things than a frame before
+HITCH 56 ms, Fight, in the match, camera 11617 215 -1078, 0 more things than a frame before
+HITCH 180 ms, Fight, in the match, camera 11617 218 -1078, 0 more things than a frame before
+PACE now after 14 s: 16 left, 0 gone, most kills of those left 0
+HITCH 58 ms, Fight, in the match, camera 11906 183 -1077, 0 more things than a frame before
+HITCH 61 ms, Fight, in the match, camera 11906 183 -1077, 0 more things than a frame before
+HITCH 56 ms, Fight, in the match, camera 11906 183 -1077, 0 more things than a frame before
+PACE now after 44 s: 16 left, 0 gone, most kills of those left 0
+HITCH 75 ms, Fight, in the match, camera 11906 183 -1077, 0 more things than a frame before
+PACE gone Salty Pigeon 9 parts, Power 560, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Mad Pigeon 9 parts, Power 560, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Sleepy Moose 10 parts, Power 630, lived 64 s 0 kills, 1472 dealt took 0.00 of its health
+PACE gone Bent Ferret 10 parts, Power 630, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Bent Bucket 10 parts, Power 630, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Mad Walrus 8 parts, Power 640, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Greasy Sprocket 8 parts, Power 640, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Crooked Moose 13 parts, Power 700, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Rusty Kettle 13 parts, Power 780, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Lucky Moose 13 parts, Power 780, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+PACE gone Dusty Magpie 20 parts, Power 1500, lived 64 s 0 kills, 0 dealt took 0.30 of its health
+MELEE gone Dusty Magpie 0 kills, 0 dealt
+PACE gone Grumpy Toaster 20 parts, Power 1480, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone Grumpy Toaster 0 kills, 0 dealt
+PACE gone Dusty Gasket 20 parts, Power 1480, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone Dusty Gasket 0 kills, 0 dealt
+PACE gone Scrappy Gasket 20 parts, Power 1480, lived 64 s 0 kills, 0 dealt took 0.00 of its health
+MELEE gone Scrappy Gasket 0 kills, 0 dealt
+PACE now after 74 s: 2 left, 14 gone, most kills of those left 0
+HITCH 55 ms, Fight, in the match, camera 11906 194 -1077, 0 more things than a frame before
+PACE now after 104 s: 2 left, 14 gone, most kills of those left 0
+SEEN empty click 3 679.8
+PACE now after 134 s: 2 left, 14 gone, most kills of those left 0
+HITCH 57 ms, Fight, in the match, camera 11906 176 -1077, 0 more things than a frame before
+PACE now after 164 s: 2 left, 14 gone, most kills of those left 0
+PACE gone Scrappy Pigeon 9 parts, Power 550, lived 169 s 0 kills, 0 dealt took 0.34 of its health
+SEEN last rival gone, phase Fight mine true
+HITCH 64 ms, Fight, in the match, camera 11906 176 -1077, 0 more things than a frame before
+HEAL pay finish 1 kills, 1938 dealt, 0 mended, stood 171 s won true normal 1697 Scrap 212 XP shown 1697 Scrap 212 XP
+PACE fight over after 171 s: 1 left, 15 gone, most kills of those left 1
+PACE middle life of those destroyed 64 s
+SEEN after 2.57 s: mine false phase End taken 0
+HITCH 101 ms, End, elsewhere, camera 208 9 3947, 1094 more things than a frame before
+HITCH 70 ms, End, elsewhere, camera 208 9 3947, 878 more things than a frame before
+HITCH 59 ms, End, elsewhere, camera 208 9 3947, 492 more things than a frame before
+HITCH 56 ms, End, elsewhere, camera 208 9 3947, 418 more things than a frame before
+HITCH 56 ms, End, elsewhere, camera 208 9 3947, 726 more things than a frame before
+HITCH 752 ms, Break, elsewhere, camera -190 9 3969, 10065 more things than a frame before
+HITCH 97 ms, Break, elsewhere, camera -190 8 3967, 77 more things than a frame before
+HITCH 87 ms, Break, elsewhere, camera 209 10 3946, 931 more things than a frame before
+HITCH 65 ms, Break, elsewhere, camera 208 9 3948, 632 more things than a frame before
+HITCH 97 ms, Break, elsewhere, camera 208 9 3948, 956 more things than a frame before
+HITCH 55 ms, Break, elsewhere, camera 208 9 3948, 233 more things than a frame before
+HITCH 78 ms, Break, elsewhere, camera 208 9 3948, 611 more things than a frame before
+HITCH 72 ms, Break, elsewhere, camera 208 9 3948, 574 more things than a frame before
+HITCH 53 ms, Break, elsewhere, camera 208 9 3948, 252 more things than a frame before
+HITCH 87 ms, Break, elsewhere, camera 208 9 3948, 454 more things than a frame before
+HITCH 52 ms, Break, elsewhere, camera 208 9 3948, 197 more things than a frame before
+HITCH 117 ms, Break, elsewhere, camera 208 9 3948, 438 more things than a frame before
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Custom back to Enum.CameraType.Track
+HITCH 1130 ms, Break, elsewhere, camera 209 10 3946, 9582 more things than a frame before
+HITCH 88 ms, Break, elsewhere, camera 208 9 3948, 36 more things than a frame before
+HITCH 62 ms, Break, elsewhere, camera 208 9 3948, 721 more things than a frame before
+HITCH 79 ms, Break, elsewhere, camera 208 9 3948, 840 more things than a frame before
+HITCH 61 ms, Break, elsewhere, camera 208 9 3948, 454 more things than a frame before
+HITCH 75 ms, Break, elsewhere, camera 208 9 3948, 600 more things than a frame before
+HITCH 128 ms, Break, elsewhere, camera 208 9 3948, 780 more things than a frame before
+HITCH 87 ms, Break, elsewhere, camera 208 9 3948, 599 more things than a frame before
+HITCH 60 ms, Break, elsewhere, camera 208 9 3948, 146 more things than a frame before
+HITCH 77 ms, Break, elsewhere, camera 208 9 3948, 634 more things than a frame before
+HITCH 58 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 51 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 63 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 861 ms, Break, elsewhere, camera 209 10 3946, 10337 more things than a frame before
+HITCH 102 ms, Break, elsewhere, camera 208 9 3948, 62 more things than a frame before
+HITCH 66 ms, Break, elsewhere, camera 208 9 3948, 786 more things than a frame before
+HITCH 76 ms, Break, elsewhere, camera 208 9 3948, 927 more things than a frame before
+HITCH 56 ms, Break, elsewhere, camera 208 9 3948, 259 more things than a frame before
+HITCH 82 ms, Break, elsewhere, camera 208 9 3948, 616 more things than a frame before
+HITCH 63 ms, Break, elsewhere, camera 208 9 3948, 536 more things than a frame before
+HITCH 91 ms, Break, elsewhere, camera 208 9 3948, 599 more things than a frame before
+HITCH 58 ms, Break, elsewhere, camera 208 9 3948, 146 more things than a frame before
+HITCH 79 ms, Break, elsewhere, camera 208 9 3948, 634 more things than a frame before
+HITCH 60 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 62 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+HITCH 55 ms, Break, in the mech, camera 0 163 2396, 0 more things than a frame before
+HITCH 54 ms, Break, in the mech, camera 0 163 2705, 0 more things than a frame before
+HITCH 54 ms, Launch, in the match, camera 0 161 4348, 0 more things than a frame before
+HITCH 92 ms, Launch, in the match, camera 17262 -194 6675, 29 more things than a frame before
+HITCH 62 ms, Launch, in the match, camera 17262 -194 6675, 0 more things than a frame before
+HITCH 150 ms, Launch, in the match, camera 17262 -194 6675, 8 more things than a frame before
+HITCH 88 ms, Launch, in the match, camera 17262 -194 6675, 0 more things than a frame before
+HITCH 157 ms, Launch, in the match, camera 17262 -194 6675, 56 more things than a frame before
+HITCH 102 ms, Launch, in the match, camera 17262 -194 6675, -2 more things than a frame before
+HITCH 117 ms, Launch, in the match, camera 17262 -194 6675, 9 more things than a frame before
+HITCH 80 ms, Launch, in the match, camera 17262 -194 6675, -1 more things than a frame before
+HITCH 79 ms, Launch, in the match, camera 17262 -194 6675, 104 more things than a frame before
+HITCH 86 ms, Launch, in the match, camera 17262 -194 6675, 56 more things than a frame before
+HITCH 52 ms, Launch, in the match, camera 17262 -194 6675, 0 more things than a frame before
+HITCH 53 ms, Launch, in the match, camera 17262 -194 6675, 56 more things than a frame before
+HITCH 57 ms, Launch, in the match, camera 17262 -194 6675, 0 more things than a frame before
+HITCH 62 ms, Launch, in the match, camera 17276 150 6701, 81 more things than a frame before
+HITCH 80 ms, Launch, in the match, camera 17276 155 6701, 10 more things than a frame before
+MELEE fights: Dusty Sprocket (710 Power, 2 blades or arms)
+MELEE fights: Loud Gasket (700 Power, 1 blades or arms)
+MELEE fights: Rusty Badger (1500 Power, 4 blades or arms)
+MELEE fights: Mad Pigeon (700 Power, 1 blades or arms)
+MELEE fights: Crooked Bucket (700 Power, 1 blades or arms)
+PACE now after 5 s: 16 left, 0 gone, most kills of those left 0
+STORM outside now: ID, Crooked Bucket, Scrappy Ferret, Mad Pigeon, Sleepy Goose, Scrappy Anvil, Loud Gasket, Hungry Otter, Dusty Sprocket, Salty Sprocket, Lucky Walrus, Quiet Anvil, Quiet Bucket, Dusty Pigeon, Rusty Badger, Greasy Otter
+STORM back inside Sleepy Goose (730 Power, 0 blades or arms) after 9 s
+STORM outside now: ID, Crooked Bucket, Scrappy Ferret, Mad Pigeon, Scrappy Anvil, Loud Gasket, Hungry Otter, Dusty Sprocket, Salty Sprocket, Lucky Walrus, Quiet Anvil, Quiet Bucket, Dusty Pigeon, Rusty Badger, Greasy Otter
+STORM back inside Salty Sprocket (780 Power, 0 blades or arms) after 17 s
+STORM back inside Hungry Otter (780 Power, 0 blades or arms) after 6 s
+PACE gone Hungry Otter 13 parts, Power 780, lived 30 s 0 kills, 1114 dealt took 0.20 of its health
+HEAL repair Salty Sprocket +2510 health now 100.0% Power now 1
+PACE now after 35 s: 15 left, 1 gone, most kills of those left 1
+STORM outside now: ID, Crooked Bucket, Scrappy Ferret, Mad Pigeon, Scrappy Anvil, Loud Gasket, Greasy Otter, Dusty Sprocket, Lucky Walrus, Quiet Anvil, Quiet Bucket, Dusty Pigeon, Rusty Badger
+PACE gone Dusty Pigeon 9 parts, Power 560, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside Dusty Pigeon (560 Power, 0 blades or arms) after 36 s
+PACE gone Scrappy Ferret 8 parts, Power 640, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside Scrappy Ferret (640 Power, 0 blades or arms) after 36 s
+PACE gone Crooked Bucket 14 parts, Power 700, lived 36 s 0 kills, 0 dealt took 0.10 of its health
+STORM gone outside Crooked Bucket (700 Power, 0 blades or arms) after 36 s
+PACE gone Scrappy Anvil 9 parts, Power 560, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside Scrappy Anvil (560 Power, 0 blades or arms) after 36 s
+PACE gone ID 9 parts, Power 500, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside ID (500 Power, 0 blades or arms) after 38 s
+PACE gone Dusty Sprocket 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside Dusty Sprocket (710 Power, 0 blades or arms) after 38 s
+PACE gone Greasy Otter 9 parts, Power 550, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+STORM gone outside Greasy Otter (550 Power, 0 blades or arms) after 38 s
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+STORM back inside Quiet Anvil (700 Power, 0 blades or arms) after 38 s
+STORM back inside Rusty Badger (1500 Power, 0 blades or arms) after 38 s
+STORM back inside Loud Gasket (700 Power, 0 blades or arms) after 38 s
+STORM back inside Lucky Walrus (580 Power, 0 blades or arms) after 38 s
+STORM back inside Quiet Bucket (580 Power, 0 blades or arms) after 38 s
+STORM back inside Mad Pigeon (700 Power, 0 blades or arms) after 38 s
+PACE fight over after 38 s: 8 left, 8 gone, most kills of those left 1
+PACE middle life of those destroyed 36 s
+MELEE gone Rusty Badger 0 kills, 0 dealt
+HITCH 56 ms, End, elsewhere, camera 17276 92 6701, 1094 more things than a frame before
+HITCH 55 ms, End, elsewhere, camera 17276 92 6701, 681 more things than a frame before
+Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. Resetting from Enum.CameraType.Scriptable back to Enum.CameraType.Custom
