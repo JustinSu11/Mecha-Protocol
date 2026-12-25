@@ -257,10 +257,10 @@ for id, part in Parts.list do
 	end
 end
 
--- What is left of a hit when a part breaks goes on into the parts joined to it. By the design doc a Junk punch deals 80
+-- What is left of a hit when a part breaks goes on into the parts joined to it. By the design doc a Junk punch deals 128
 -- damage, into at most four more parts, guns go on until nothing is left, and a medium cube has 32 health.
 local fist = Parts.list.JunkFist.gun
-assert(fist and fist.damage == 80 and fist.carries == 4, "A Junk punch goes into up to four more parts")
+assert(fist and fist.damage == 128 and fist.carries == 4, "A Junk punch goes into up to four more parts")
 for id, part in Parts.list do
 	local gun = part.gun
 	local wanted = if not gun or gun.mend then nil elseif gun.punch then 4 else math.huge
@@ -285,9 +285,9 @@ assert(loose == 0 and #tidied == 76, "The block of cubes has loose parts")
 solid = tidied
 state = Damage.new(solid)
 local middle = at(solid, "JunkCube", 3, 0, 0)
-result = Damage.carry(state, middle, 80, 4)
-assert(#result.lost == 2 and result.lost[1] == middle, `A punch broke {#result.lost} cubes`)
-assert(near(result.dealt, 80), `Only {result.dealt} of a punch counted`)
+result = Damage.carry(state, middle, 128, 4)
+assert(#result.lost == 4 and result.lost[1] == middle, `A punch broke {#result.lost} cubes`)
+assert(near(result.dealt, 128), `Only {result.dealt} of a punch counted`)
 local hurt = 0
 for index, health in state.health do
 	if health < Parts.list[solid[index].id].health then
@@ -296,12 +296,12 @@ for index, health in state.health do
 		assert(math.abs(cell.x - 3) + math.abs(cell.y) + math.abs(cell.z) <= 1, "The hole isn't around the hit")
 	end
 end
-assert(hurt == 3, "The third cube takes the last 16")
+assert(hurt == 4, "Four cubes take all of it")
 result = Damage.carry(Damage.new(solid), middle, 5000, 4)
 assert(#result.lost == 5 and near(result.dealt, 5 * 32), "One hit went into more than four more parts")
--- A Junk cannon's 168 damage breaks five cubes and hurts a sixth.
-result = Damage.carry(Damage.new(solid), middle, 168, math.huge)
-assert(#result.lost == 5 and near(result.dealt, 168), `A cannon shot broke {#result.lost} cubes`)
+-- A Junk cannon's 224 damage breaks exactly seven cubes.
+result = Damage.carry(Damage.new(solid), middle, 224, math.huge)
+assert(#result.lost == 7 and near(result.dealt, 224), `A cannon shot broke {#result.lost} cubes`)
 
 -- It never jumps a gap: of a string of cubes, the end that falls off takes nothing, and the rest goes toward the body.
 local string4: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
