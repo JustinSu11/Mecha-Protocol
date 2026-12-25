@@ -39,7 +39,9 @@ local workspace = {
 		end
 		local height = hills(from.X, from.Z)
 		local isHit = height <= from.Y and height >= from.Y + way.Y
-		return if isHit then { Position = Vector3.new(from.X, height, from.Z) } else nil
+		local east, south = hills(from.X + 0.5, from.Z) - height, hills(from.X, from.Z + 0.5) - height
+		local normal = Vector3.new(-2 * east, 1, -2 * south).Unit
+		return if isHit then { Position = Vector3.new(from.X, height, from.Z), Normal = normal } else nil
 	end,
 	GetServerTimeNow = function()
 		return now
@@ -248,6 +250,45 @@ for _, turn in { 0, 1.7, 3.1, 4.4 } do
 	end
 	assert(near >= 30, `only {near} pieces of the line are near the camera`)
 end
+assert(#made == count, "parts are moved, never made again")
+
+-- In the new arena on 2026-12-25 the line broke up on cliffs: its pieces went straight from the foot to the top, up to 195
+-- studs over the ground or 55 inside it. By the camera it has to lie on the ground there too, and on a slope that faces the
+-- arena's middle neither half of its width may sink into the hill.
+local function cliffs(x: number, z: number): number
+	local along = 6000 * math.atan2(z, x - 16200)
+	local out = math.sqrt((x - 16200) ^ 2 + z ^ 2) - 6000
+	return 200 * math.clamp((along % 700 - 300) / 20, 0, 1) - 200 * math.clamp((along % 700 - 610) / 20, 0, 1) + out
+end
+hills = cliffs
+camera.CFrame = CFrame.new(16200 + 5900, 100, 0)
+attributes.CloseMovesAt = now + 200
+attributes.CloseStart = 6000.6
+tick()
+local seen = 0
+for _, part in made do
+	local size, frame = part.Size, part.CFrame
+	if size.Y < 6 and size.X < 8 and (frame.Position - camera.CFrame.Position).Magnitude < 1200 then
+		for _, share in { -0.45, 0, 0.45 } do
+			local spot = frame:PointToWorldSpace(Vector3.new(0, -size.Y / 2, size.Z * share))
+			local turn, away = math.atan2(spot.Z, spot.X - 16200), math.huge
+			for step = -30, 30 do
+				local by = turn + step * 0.5 / 6000
+				local x, z = 16200 + 6000.6 * math.cos(by), 6000.6 * math.sin(by)
+				away = math.min(away, (Vector3.new(x, cliffs(x, z), z) - spot).Magnitude)
+			end
+			assert(away <= 8, `the line is {away} studs off the ground at a cliff`)
+		end
+		if math.abs(frame.LookVector.Y) < 0.1 then
+			for _, side in { -0.5, 0.5 } do
+				local edge = frame:PointToWorldSpace(Vector3.new(size.X * side, size.Y / 2, 0))
+				assert(edge.Y > cliffs(edge.X, edge.Z) + 1, "half of the line is inside the hillside")
+			end
+		end
+		seen += 1
+	end
+end
+assert(seen >= 60, `only {seen} pieces of the line are near the camera at the cliffs`)
 assert(#made == count, "parts are moved, never made again")
 
 -- Whoever stays in the hangar doesn't get it, and it goes with the circle.
