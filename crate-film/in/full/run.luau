@@ -145,11 +145,11 @@ function run.play(from, to, other)
 	return `FILM {from} to {to}: {math.round(count / (to - from))} pictures a second, slowest {math.round(worst * 1000)} ms, view {workspace.CurrentCamera.ViewportSize}`
 end
 -- every light alone, one after another, to work out the mix. Takes about 100 seconds, prints a line for each
-function run.study()
+function run.study(kind) -- kind "colors": the short one
 	run.off()
 	local it = film()
 	if tick_ then tick_:Disconnect(); tick_ = nil end
-	for index, one in study.list() do
+	for index, one in (if kind == "colors" then study.colors() else study.list()) do
 		local ok, said = pcall(study.show, it, one, index)
 		print(if ok then said else `STUDY {index} failed: {said}`)
 		task.wait(one.hold)

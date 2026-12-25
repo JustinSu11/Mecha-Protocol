@@ -85,6 +85,39 @@ function study.list()
 	return all
 end
 
+-- how Roblox turns the values of colors into light: the same light in white, gray and orange
+function study.colors()
+	local all = {}
+	local gray_, orange = { 0.5, 0.5, 0.5 }, { 1, 0.5, 0.25 }
+	local function add(name, values)
+		local one = { T = 13.2, name = name, glow = 0, amb = 0, out = 0, spec = 0, diff = 0, sunB = 0, exp = 0, hold = 0.8 }
+		for key, value in values do one[key] = value end
+		table.insert(all, one)
+	end
+	local sun = { 120, 722, 951 }
+	add("base", { hold = 1.5 })
+	add("amb1", { amb = 0.8 })
+	add("amb2", { amb = 0.4 })
+	add("ambC", { ambC = orange })
+	add("out1", { out = 0.8 })
+	add("out2", { out = 0.4 })
+	add("both", { amb = 0.4, out = 0.4 })
+	add("lamp1", { lamps = { { 7, 34, -38, 2, 60 } } })
+	add("lamp2", { lamps = { { 7, 34, -38, 4, 60 } } })
+	add("lampG", { lamps = { { 7, 34, -38, 2, 60, gray_ } } })
+	add("lampC", { lamps = { { 7, 34, -38, 2, 60, orange } } })
+	add("sun1", { sun = sun, sunB = 1 })
+	add("sun2", { sun = sun, sunB = 2 })
+	add("sunG", { sun = sun, sunB = 1, shift = gray_ })
+	add("sunC", { sun = sun, sunB = 1, shift = orange })
+	add("sunC2", { sun = sun, sunB = 2, shift = orange })
+	add("spec1", { spec = 1, hold = 1.2 })
+	add("spec05", { spec = 0.5, hold = 1.2 })
+	add("specAmb", { spec = 1, amb = 0.4, hold = 1.2 })
+	add("glowC", { glow = 0.1 })
+	return all
+end
+
 local marks, held = nil, {}
 local V = Vector3 and Vector3.new
 local function gray(x) return Color3.new(x, x, x) end
@@ -115,7 +148,8 @@ function study.show(film, one, index)
 	for _, tube in film.tubeLamps do tube.Brightness = one.tubes or 0 end
 	Lighting.Ambient, Lighting.OutdoorAmbient = gray(one.amb), gray(one.out)
 	Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale = one.spec, one.diff
-	Lighting.Brightness, Lighting.ColorShift_Top, Lighting.ExposureCompensation = one.sunB, Color3.new(), one.exp
+	if one.ambC then Lighting.Ambient = Color3.new(table.unpack(one.ambC)) end
+	Lighting.Brightness, Lighting.ColorShift_Top, Lighting.ExposureCompensation = one.sunB, if one.shift then Color3.new(table.unpack(one.shift)) else Color3.new(), one.exp
 	local around = film.center(one.T)
 	if one.sun then film.sunFrom(around:VectorToWorldSpace(V(table.unpack(one.sun)).Unit)) end
 	if one.from == "show" then around = film.show_ end
@@ -125,7 +159,7 @@ function study.show(film, one, index)
 		holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CanTouch, holder.Locked, holder.Transparency, holder.Size = true, false, false, false, true, 1, V(1, 1, 1)
 		holder.CFrame = around * CFrame.new(lamp[1], lamp[2], lamp[3])
 		local light = Instance.new("PointLight")
-		light.Brightness, light.Range, light.Color, light.Parent = lamp[4], lamp[5], Color3.new(1, 1, 1), holder
+		light.Brightness, light.Range, light.Color, light.Parent = lamp[4], lamp[5], if lamp[6] then Color3.new(table.unpack(lamp[6])) else Color3.new(1, 1, 1), holder
 		holder.Parent = film.folder
 		held[i], ranges[i] = holder, `{light.Range} at {light.Brightness}`
 	end
