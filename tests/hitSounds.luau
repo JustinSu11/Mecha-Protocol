@@ -43,6 +43,7 @@ local stubs: { [string]: any } = {
 		end,
 		show = function() end,
 		facing = function() end,
+		isOwn = function() end,
 		play = function() end,
 		floor = function() end,
 	},
