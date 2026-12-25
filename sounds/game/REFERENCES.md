@@ -99,7 +99,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [Resonant Metal](https://www.asoundeffect.com/sound-library/resonant-metal/). Heavy impacts sustain while smaller pieces give a higher tone.
 - **Reference:** measured, [a big metal clang](https://www.youtube.com/watch?v=0uSj7Qaw8-Y), 0:01: at 1.89 s 35/16/31/19, strongest at 47, 234 and 164 Hz, then 74/11/11/4 for 1.5 s with a thin ring at 2,600 Hz
 - **Reference:** measured, [the first shot in World of Tanks](https://www.youtube.com/watch?v=RReTMVqeA2Y), 0:00: 85/14/1/0 at 117 to 141 and 422 Hz, rings for 0.84 s. This is the gun. Which of the later sounds is the hit isn't clear from the picture
-- **Idea:** Make the larger plate audible over 2.2 s. Compare a deep enclosed crash with an open ringing strike that carries a thin overtone.
+- **Built on:** [a big metal clang](https://www.youtube.com/watch?v=0uSj7Qaw8-Y), 2.0 s
+- **Idea:** Let the metal plate vibrate audibly after the initial strike, keeping the high ring over a long low tail.
+- **Prompt:** A single huge suspended steel hull panel is struck once with a massive iron sledge. Bright metallic impact with a long booming low ringing sustain, the entire steel chamber vibrates like a giant industrial gong. The bass rumble and metal groan remain strong and clear for two full seconds, slowly diminishing, with fine shimmering treble in the ringing tail. Close perspective. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/HeavyHit-g.wav). I folded to mono, cut at 0.090 s, raised the bands below 79 Hz and from 203 to 300 Hz by 6 dB each and reduced 150 to 200 Hz by 4 dB, faded the edges and set linear gain before the 2.2 s Vorbis export.
+- **Ours:** `HeavyHit-g.ogg` One strike at 0.02 s, down 20 dB after 2.12 s. Whole 55/13/23/9, treble -14 dB, strongest at 70, 1617 and 211 Hz.
+- **Critic:** passed on try 2. The first strike fell by 20 dB in 0.71 s against the reference at 2.3 s. The replacement sustains the ring.
 
 ### MortarBurst
 
@@ -153,7 +158,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [RoboCo collision design](https://www.roboco.co/devblog/crashes-thuds-and-squeaks-oh-my/). The system considers both objects, their speed and direction.
 - **Reference:** measured, [a robot with a ram in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:57: the two robots touch at 117.9 s and push until 119.4 s. In the first 0.2 s nothing gets louder. What rises after 0.4 s comes with the next shots. So here the collision has almost no sound of its own. It is one collision, we found no second one
 - **Reference:** measured, [metal in a car crash](https://www.youtube.com/watch?v=JbbpI4nh8kE), 0:00: one slam at 0.67 s, 65/12/12/12 at 47, 188 and 563 Hz, then crushed metal, 48/17/22/13. It runs for 2.7 s, so ours takes only the start
-- **Idea:** Try a full frontal slam and a glancing crunch with a short scrape. Both should finish inside 0.6 s.
+- **Built on:** [crushed steel in a car crash](https://www.youtube.com/watch?v=JbbpI4nh8kE), 0.7 s
+- **Idea:** Take only the first slam. The Robocraft contact was masked, so use the measured vehicle collision for the crunch.
+- **Prompt:** One close, hard collision between two heavy steel vehicles. Immediate deep chassis slam around 50 Hz fused with a bright crunch of buckling sheet metal. Brief frame vibrations around 165 and 235 Hz carry a crisp metallic rattle as the steel folds. Lose 20 dB by half a second and fade cleanly by 0.6 seconds. No second impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Ram-g.wav). I folded to mono, cut at 0.376 s, reduced the low band below 146 Hz by 2 dB and raised 960 to 18000 Hz by 4 dB, faded the edges and set linear gain before the 0.6 s Vorbis export.
+- **Ours:** `Ram-g.ogg` One collision at 0.02 s, down 20 dB after 0.52 s. Whole 65/26/7/2, treble -21 dB, strongest at 94, 281 and 539 Hz.
+- **Critic:** passed on try 1. The reference decays in 0.50 s. The 539 Hz peak is within 12% of 609 Hz.
 
 ### PartBreak
 
