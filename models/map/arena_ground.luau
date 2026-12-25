@@ -78,6 +78,7 @@ local STUDS = {
 	Sandstone = 130,
 	Cobblestone = 84,
 	Limestone = 150,
+	Concrete = 180,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
@@ -101,8 +102,9 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
-	-- In another map it's the salt of its flats.
-	Limestone = if WARM ~= ROCK then "Rock" else nil,
+	Limestone = "Rock",
+	-- The dried salt of another map.
+	Concrete = "Crust",
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }

@@ -18,6 +18,17 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 SLOPE, HIGHEST = 0.4, 10
 
 
+def raised(height, solids):
+    """The ground with everything solid on it, as it hides the view."""
+    height = height.copy()
+    for x, y, far, top in solids:
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
+        height[rows, columns] = np.maximum(height[rows, columns], top)
+    return height
+
+
 @functools.cache
 def feet(piece):
     """Where a wreck of wrecks.FIXED touches level ground, as x and y: its lowest point in each square of 6 studs."""

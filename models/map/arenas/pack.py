@@ -18,7 +18,7 @@ from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, 
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
-SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+SECOND = {"salt": "Concrete", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
 
 
 def cracked(ice):
@@ -65,23 +65,25 @@ def looks(name):
     look, found = LOOKS[name], usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
     main = MAIN.get(name, "Sand"), ground
+    # From loose ground over trodden earth to the road in small, even steps, because Roblox draws a hard border between two kinds.
+    # On the grass the earth begins at once.
+    step = lambda share: mixed(ground, road, share)
     # In the order of arena_ground.luau.
     kinds = [
         main,
-        ("Ground", mixed(ground, road, 0.45)),
+        ("Ground", step(0.6 if name in MEADOW else 0.35)),
         ("Mud", road),
         # What many mechs drove on is paler.
-        ("Salt", shaded(road, 1.12)),
+        ("Salt", step(0.8 if name in MEADOW else 0.7)),
         ("Rock", rock),
         ("Slate", shaded(rock, 0.86)),
-        # What the wind leaves on a ledge makes it paler, a little in the color of the ground.
-        ("Basalt", LEDGES.get(name) or mixed(shaded(rock, 1.4), ground, 0.25)),
+        # What the wind leaves on a ledge makes it a little paler. It lies in layers in the wall, too, where a pale one looks like paint.
+        ("Basalt", mixed(rock, LEDGES[name], 0.55) if name in LEDGES else mixed(shaded(rock, 1.22), ground, 0.15)),
         main,
-        ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
+        ("Grass" if name in MEADOW else "Sandstone", mixed(shaded(ground, 1.06), *CRUST[name])),
         ("Cobblestone", mixed(ground, rock, 0.55)),
     ]
-    if "band" in found:
-        kinds.append(("Limestone", found["band"]))
+    kinds.append(("Limestone", found["band"]))
     # The id in src/shared/Maps.luau, such as DryDock.
     out = {"id": name.title().replace("_", "")}
     if look["second"]:

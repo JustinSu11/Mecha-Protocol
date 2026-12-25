@@ -12,6 +12,7 @@ import numpy as np
 from scipy import ndimage
 
 import arena_places
+import footing
 import open_ground
 import standing as S
 from land import PAD, SITE, smooth
@@ -33,7 +34,7 @@ def main(name):
     solids = np.load(run + "solids.npy")
     with open(run + "fixed.json") as file:
         things = open_ground.around(json.load(file), solids)
-    hides = open_ground.raised(S.H.astype(float), solids)
+    hides = footing.raised(S.H.astype(float), solids)
     land = type("Land", (), dict(road=S.road, inward=0.0, aside=70, at=staticmethod(S.ground)))()
 
     def openness(x, y):

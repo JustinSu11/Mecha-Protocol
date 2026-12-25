@@ -69,17 +69,6 @@ def disks(places, grown=0.0):
     return inside
 
 
-def raised(height, solids):
-    """The ground with everything solid on it, as it hides the view."""
-    height = height.copy()
-    for x, y, far, top in solids:
-        rows, columns = (
-            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
-        )
-        height[rows, columns] = np.maximum(height[rows, columns], top)
-    return height
-
-
 def dunes(land, taken, wet):
     """Low dunes where nothing stands, so everything keeps its height."""
     added = arena_land.drifts(land["h"], land["road"], land["pads"], land["sites"][:, :3]) - land["h"]
@@ -173,7 +162,7 @@ def put_groves(name, land, faces, solids, free, trees):
     """More of what grows on this map, where the first view from a lift shows too little of it. `trees` are the places of the others,
     and `free` is where nothing else stands."""
     kind, random = LOOKS[name]["trees"], np.random.default_rng(22)
-    axis, height, placed = arena_places.AXIS, raised(land.height, solids), []
+    axis, height, placed = arena_places.AXIS, footing.raised(land.height, solids), []
     across, along = np.meshgrid(axis, axis)
     # Right at an edge the ground in Roblox can lie much lower than here, and it would stand in the air.
     edge = ndimage.maximum_filter(land.height, 7) - ndimage.minimum_filter(land.height, 7) > 14
@@ -244,7 +233,7 @@ def put_stops(name, land, faces, solids, free):
     # The road stays free, but what stands right beside it is seen first.
     room = level & (ndimage.distance_transform_edt(free) * CELL > wide) & (land.road > ROAD_EDGE + wide * 0.9)
     beside = np.clip(1 - np.abs(land.road - ROAD_EDGE - wide) / 120, 0, 1)
-    height, placed = raised(land.height, solids), []
+    height, placed = footing.raised(land.height, solids), []
     for (x, y), turned in zip(land.pads, faces):
         far = np.hypot(across - x, along - y)
         way = np.degrees(np.arctan2(along - y, across - x)) - turned
@@ -372,7 +361,7 @@ def fill(name, land, kinds):
     seen = copy.copy(ground)
     # Many lifts of these maps stand behind rocks, and along the stands is where they see farthest.
     seen.inward, seen.aside = 2.0, 70
-    seen.height = raised(ground.height, solids)
+    seen.height = footing.raised(ground.height, solids)
     # What a dead mech blocks is measured as mixes.py does it.
     sides = lambda box: (box[4] - box[0], box[2] - box[0], box[1] - box[0])
     seen.circles = lambda boxes: S.covering((box[0], sides(box), False) for box in boxes).tolist()

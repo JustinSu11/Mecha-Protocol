@@ -10,6 +10,7 @@ import numpy as np, bpy
 from PIL import Image
 from scipy import ndimage as nd
 from mathutils import Vector, Matrix
+from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 T0 = time.time()
@@ -22,6 +23,7 @@ scene = bpy.context.scene
 import wrecks as W, wreckmat, plants, tracks
 import cliffs
 import camps
+import footing
 import arena_export
 import arena_places
 import ground_textures
@@ -34,6 +36,12 @@ R = 3200
 HAZE = L["haze"]
 LEVEL = looks.LEVEL.get(MAP)
 KIND = L["second"][0] if L["second"] else None
+
+
+# How many stops brighter than white the pictures are taken, the same on every map: a color of the ground then looks as light as in
+# Roblox (measured on the first arena's pictures of 2026-12-25). What shines by itself, such as the sky, gets that much less.
+BRIGHT = 0.6
+SHINE = 2**-BRIGHT
 
 
 def lin(code):
@@ -230,7 +238,7 @@ def hazed(t, shader):
     t.links.new(lp.outputs["Is Camera Ray"], mul.inputs[1])
     e, mx = n("ShaderNodeEmission"), n("ShaderNodeMixShader")
     e.inputs[0].default_value = lin(HAZE)
-    e.inputs[1].default_value = 0.9
+    e.inputs[1].default_value = 0.9 * SHINE
     t.links.new(mul.outputs[0], mx.inputs[0])
     t.links.new(shader, mx.inputs[1])
     t.links.new(e.outputs[0], mx.inputs[2])
@@ -239,7 +247,12 @@ def hazed(t, shader):
 
 # The picture of each kind of ground, and how many studs it covers in the game. Grass and snow are Roblox's own.
 GROUNDS = dict(
-    Sand=("Sand", 120), Ground=("Gravel", 100), Mud=("Road", 110), Salt=("Road", 90), Sandstone=("Crust", 130)
+    Sand=("Sand", 120),
+    Ground=("Gravel", 100),
+    Mud=("Road", 110),
+    Salt=("Road", 90),
+    Sandstone=("Crust", 130),
+    Concrete=("Crust", 180),
 )
 GROUNDS |= dict(Cobblestone=("Gravel", 84), Rock=("Rock", 160), Snow=("Sand", 120))
 
@@ -328,7 +341,8 @@ def ground_material():
     kinds = [lin(code) for code in codes]
     e = arena_export
     jag = k.mul(k.math("SUBTRACT", small, 0.5), 0.5)
-    ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.35, 0.65)
+    # Roblox draws a hard border between two kinds of ground.
+    ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.46, 0.54)
     onroad, (rut, foot, _) = ragged("way"), marks(k, p)
     col = k.mix(ragged("band"), kinds[e.DUST], kinds[e.PATCH])
     col = k.mix(ragged("dried"), col, kinds[e.CRUST])
@@ -361,23 +375,14 @@ def ground_material():
     if KIND:
         kind, ca, cb, cg = L["second"]
         jag = k.mul(k.math("SUBTRACT", k.noise(0.02, p, 5, 0.65), 0.5), 1.1)
-        m = k.ramp(k.add(sec, jag if kind in ("salt", "ice") else k.mul(jag, 0.3)), 0.40, 0.60)
+        m = k.ramp(k.add(sec, jag if kind in ("salt", "ice") else k.mul(jag, 0.3)), 0.46, 0.54)
         m = k.mul(m, k.ramp(sec, 0.02, 0.15))
         warp = k.n(
             "ShaderNodeVectorMath", {0: p, 1: k.xyz(k.mul(mid, 46.0), k.mul(small, 14.0), 0.0)}, operation="ADD"
         ).outputs[0]
         if kind == "salt":
-            e1 = k.cells(1 / 58.0, warp)
-            e2 = k.cells(1 / 19.0, warp)
-            c1 = k.inv(k.ramp(e1, 0.015, 0.055))
-            c2 = k.mul(k.inv(k.ramp(e2, 0.02, 0.07)), k.ramp(mid, 0.48, 0.62))
-            sc = k.mix(k.ramp(big, 0.4, 0.62), lin(ca), lin(cb))
-            sc = k.mix(k.mul(k.ramp(mid, 0.55, 0.72), 0.55), sc, lin("#e9b9b0"))
-            sc = k.mix(k.mul(k.inv(k.ramp(e1, 0.05, 0.22)), 0.5), sc, lin("#f8f4ee"))
-            crack = k.math("MAXIMUM", c1, k.mul(c2, 0.7))
-            sc = k.mix(crack, sc, lin("#d78580"))
-            sh = k.add(k.mul(k.inv(k.ramp(e1, 0.0, 0.2)), 3.0), k.mul(crack, -1.2), k.mul(grain, 0.5))
-            sr = 0.75
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
+            sh, sr = relief(k, materials[e.SECOND]), 0.9
         elif kind == "ice":
             e1 = k.cells(1 / 150.0, warp)
             e2 = k.cells(1 / 55.0, warp)
@@ -493,7 +498,7 @@ def layers(points):
 
 
 FOOT = nd.minimum_filter(HIGH, 17)
-# How far from a camera the cliffs are drawn with their ledges, and how many degrees from its middle. Nobody sees the others.
+# How far from a camera the cliffs are drawn with their ledges, and how many degrees from its middle. The others are coarser.
 REACH, ASIDE = 1000, 53
 
 
@@ -538,7 +543,14 @@ def terrain(eyes):
     used[q.ravel()] = True
     new = np.cumsum(used) - 1
     material, given = ground_material(), attributes()
-    grounds = [(np.c_[X.ravel()[used], Y.ravel()[used], plain.ravel()[used]], new[q])]
+    # From far away Roblox draws a cliff from large, rough facets, not as a curtain.
+    bent = [X.ravel()[used], Y.ravel()[used]]
+    rough = given["rock"].ravel()[used]
+    for axis, seed in ((0, 3.3), (1, 7.7)):
+        bent[axis] = bent[axis] + rough * 13 * cliffs.noise(
+            X.ravel()[used] / 19, Y.ravel()[used] / 19, plain.ravel()[used] / 26 + seed
+        )
+    grounds = [(np.c_[bent[0], bent[1], plain.ravel()[used]], new[q])]
     if corners:
         grounds.append((np.concatenate(corners), np.concatenate(triangles)))
     for index, (points, faces) in enumerate(grounds):
@@ -549,26 +561,11 @@ def terrain(eyes):
             if name == "sec" and index and KIND in ("water", "acid"):
                 values *= points[:, 2] < LEVEL + 1  # no water runs up a cliff
             o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
-            if name == "rock" and index:  # Roblox draws only rock with flat faces
+            if name == "rock":  # Roblox draws only rock with flat faces
                 o.data.polygons.foreach_set("use_smooth", values[faces].mean(1) < 0.5)
         o.data.attributes.new("layer", "FLOAT_COLOR", "POINT").data.foreach_set(
             "color", layers(points).astype(np.float32).ravel()
         )
-
-
-def ring_band(r0, r1, z0, z1, mat, n=192):
-    a = np.linspace(0, 2 * math.pi, n, endpoint=False)
-    v = np.r_[
-        np.c_[r0 * np.cos(a), r0 * np.sin(a), np.full(n, z0)], np.c_[r1 * np.cos(a), r1 * np.sin(a), np.full(n, z1)]
-    ]
-    q = [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]
-    return add_mesh("band", v, q, mat)
-
-
-def outside():
-    """Land beyond the wall, so no corner of a picture is empty."""
-    mat = flat_mat(shade(L["ground"][1], 0.62), 0.95, grain=0.12, name="outland")
-    ring_band(3100, 24000, -6, -6, mat)
 
 
 # ---------------------------------------------------------------- sky and light
@@ -617,7 +614,7 @@ def sky():
     lp, st = n("ShaderNodeLightPath"), n("ShaderNodeMapRange")
     t.links.new(lp.outputs["Is Camera Ray"], st.inputs[0])
     st.inputs[3].default_value = 0.95
-    st.inputs[4].default_value = 1.08
+    st.inputs[4].default_value = 1.08 * SHINE
     t.links.new(st.outputs[0], bg.inputs[1])
     d = bpy.data.lights.new("sun", "SUN")
     d.energy, d.angle, d.color = 4.4, 0.012, lin(col)[:3]
@@ -740,9 +737,9 @@ def beam(at, look):
             high = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeTexCoord").outputs["Generated"]}).outputs[2]
             side = k.math("ABSOLUTE", k.n("ShaderNodeLayerWeight", {"Blend": 0.5}).outputs["Facing"])
             seen = k.mul(1 - clear, k.inv(k.ramp(high, 0.5, 1.0)), k.inv(side))
-            light = k.n("ShaderNodeEmission", {0: lin(mixed(code, "#000000", dark)), 1: 1.0 if dark else 1.4}).outputs[
-                0
-            ]
+            light = k.n(
+                "ShaderNodeEmission", {0: lin(mixed(code, "#000000", dark)), 1: (1.0 if dark else 1.4) * SHINE}
+            ).outputs[0]
             both = k.n(
                 "ShaderNodeMixShader", {0: seen, 1: k.n("ShaderNodeBsdfTransparent").outputs[0], 2: light}
             ).outputs[0]
@@ -755,7 +752,7 @@ def beam(at, look):
             for up in (low, low + 420 if look.get("dashed") else 4000):
                 ring += [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + up / W.GROW) for a in turns]
             sides += [[first + n for n in (i, (i + 1) % 12, 12 + (i + 1) % 12, 12 + i)] for i in range(12)]
-        add_mesh("beam", ring, sides, material, smooth=True)
+        add_mesh("beam", ring, sides, material, smooth=True).visible_shadow = False
 
 
 def kept(name, make, source):
@@ -1007,7 +1004,7 @@ def glass_material():
     tx.extension = "EXTEND"
     t.links.new(tc.outputs["UV"], tx.inputs[0])
     t.links.new(tx.outputs[0], e.inputs[0])
-    e.inputs[1].default_value = 1.05
+    e.inputs[1].default_value = 1.05 * SHINE
     t.links.new(hazed(t, e.outputs[0]), o.inputs[0])
     return m
 
@@ -1017,7 +1014,7 @@ def in_sector(data, sector):
     paint = data.materials[0].name.removeprefix("paint_")
     if paint == "tier":
         code = W.SECTORS[sector]
-        material = bpy.data.materials.get("tier" + code) or flat_mat(code, glow=3.0, name="tier" + code)
+        material = bpy.data.materials.get("tier" + code) or flat_mat(code, glow=1.2, name="tier" + code)
     elif paint in ("crowd", "fans"):  # the blocks of the guests wear the color of the sector across the arena
         text = (folders.HERE.parent / "wrecks.luau").read_text()
         worn = re.findall("#[0-9A-F]{6}", re.search("local SECTIONS = {(.*?)}", text, re.S)[1])
@@ -1412,66 +1409,47 @@ def find_hero(deps, search, top=5):
     return keep
 
 
-# a typical fighting place of each map: where, and which way it is looked at (degrees from +x)
-PLAY = {
-    "dry_dock": (-1150, -150, 40),  # out on the salt, between the sand bars
-    "glacier": (1010, 1500, -95),  # down a meltwater canyon
-    "crevasse": (1470, 900, -100),  # a canyon that opens into a room
-    "fairground": (-1500, 800, -35),  # the river bend
-    "watch_hill": (-1400, 300, -40),  # the moat under the hill
-    "caldera": (None, None, None),  # a breach in the crater's rim
-    "slag_works": (-545, -1700, 90),  # a canal between two blocks
-}
+# How far from the middle of a place its picture is taken: the mech in it stands where a player gets the first shot at it.
+PLACE_FROM = 300
 
 
-def play_at():
-    if MAP == "caldera":
-        a = math.radians(214)
-        return (1650 * math.cos(a), 1650 * math.sin(a), 34)
-    if MAP == "slag_works":
-        t = math.radians(17)
-        u, v = -545, -1750
-        return (u * math.cos(t) - v * math.sin(t), u * math.sin(t) + v * math.cos(t), 107)
-    return PLAY[MAP]
-
-
-def find_play(deps, top=3):
-    x0, y0, f0 = play_at()
-    best = []
-    for dx in range(-240, 241, 60):
-        for dy in range(-240, 241, 60):
-            for da in (-24, -12, 0, 12, 24):
-                for up in (36, 52):
-                    x, y, fwd = x0 + dx, y0 + dy, f0 + da
-                    z = ground(x, y) + up
-                    ahead = all(
-                        sight(
-                            (x, y, z),
-                            (
-                                x + d * math.cos(math.radians(fwd)),
-                                y + d * math.sin(math.radians(fwd)),
-                                ground(x + d * math.cos(math.radians(fwd)), y + d * math.sin(math.radians(fwd))) + 30,
-                            ),
-                            deps,
-                            0,
-                        )
-                        for d in (200, 330, 480)
-                    )
-                    if not ahead:
-                        continue
-                    r = room(x, y, z, deps, fwd, 30)
-                    if not r:
-                        continue
-                    score = (
-                        r * 2
-                        + shapes(x, y, fwd, 70) * 1.3
-                        + sun_side(fwd) * 1.1
-                        - math.hypot(dx, dy) / 900
-                        - abs(da) / 80
-                    )
-                    best.append((score, round(x), round(y), up, round(fwd)))
-    best.sort(reverse=True)
-    return best[:top]
+def place_view():
+    """A camera spot like the game's own, behind a mech that comes to a wreck, with the landmark behind it and the sun from the side:
+    x, y, height and heading. Nothing on the way hides the wreck."""
+    land, solids = SimpleNamespace(at=ground), np.load(f"{OUT}/solids.npy")
+    height = footing.raised(H, solids)
+    at = lambda a, x, y: a[
+        ((np.asarray(y) + R) / CELL + 0.5).astype(int), ((np.asarray(x) + R) / CELL + 0.5).astype(int)
+    ]
+    rock = np.pad(PAINT == arena_export.ROCK, ((0, 1), (0, 1)), mode="edge")
+    second = np.pad(PAINT == arena_export.SECOND, ((0, 1), (0, 1)), mode="edge")
+    best = None
+    mx, my = (LANDMARK[MAP] or (0, 0))[:2]
+    for x, y, *_ in LAND["sites"]:
+        for turned in range(0, 360, 10):
+            east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+            ex, ey = x - PLACE_FROM * east, y - PLACE_FROM * north
+            if math.hypot(ex, ey) > 2850:
+                continue
+            eye = land.at(ex, ey) + arena_places.CAMERA_UP
+            share = np.linspace(0, 0.8, 60)
+            way = at(height, ex + PLACE_FROM * share * east, ey + PLACE_FROM * share * north)
+            if (way > eye - (eye - land.at(x, y) - 30) * share).any():
+                continue
+            back = np.linspace(0, 160, 20)  # where the mech stands and what it walks on
+            if at(rock | second, ex + back * east, ey + back * north).any():
+                continue
+            near = [
+                at(height, ex + r * math.cos(a), ey + r * math.sin(a)) for r in (25, 60) for a in np.arange(0, 6.2, 0.6)
+            ]
+            if max(near) > eye - 8:
+                continue
+            aside = abs((math.degrees(math.atan2(my - ey, mx - ex)) - turned + 180) % 360 - 180)
+            far = math.hypot(mx - ex, my - ey)
+            score = max(0, 1 - aside / 45) * (far > 700) + sun_side(turned) * 0.8 + shapes(ex, ey, turned, 70) * 0.3
+            if best is None or score > best[0]:
+                best = score, ex, ey, arena_places.CAMERA_UP, turned
+    return best[1:]
 
 
 def camera(at, to, fov):
@@ -1488,27 +1466,10 @@ def camera(at, to, fov):
 
 
 def air_view():
-    eye = Vector((0, -4550, 2650))
-    a = np.linspace(0, 2 * math.pi, 181)
-    far = [(3104 * math.cos(t), 3104 * math.sin(t), 420 if math.sin(t) > 0.2 else 40) for t in a]
-    near = [(3104 * math.cos(t) * 0.96, max(3104 * math.sin(t), -2850), 0) for t in a]
-    pts = np.array(far + near)
-    best = None
-    for pitch in np.linspace(20, 45, 101):
-        t = math.radians(pitch)
-        fw = np.array((0, math.cos(t), -math.sin(t)))
-        up = np.array((0, math.sin(t), math.cos(t)))
-        d = pts - np.array(eye)
-        z = d @ fw
-        u = d[:, 0] / z
-        v = d @ up / z
-        half = max((v.max() - v.min()) / 2 * 16 / 9 * 1.03, np.abs(u[np.abs(pts[:, 1]) < 700]).max() * 1.01)
-        off = abs((v.max() + v.min()) / 2)
-        if best is None or off < best[0]:
-            best = (off, pitch, half)
-    _, pitch, half = best
-    t = math.radians(pitch)
-    camera(eye, eye + Vector((0, math.cos(t), -math.sin(t))) * 1000, 2 * math.degrees(math.atan(half)))
+    """From over the stands across the whole arena to the other side, 40 degrees down."""
+    down = math.radians(40)
+    eye = Vector((0, -2750, 2100))
+    camera(eye, eye + Vector((0, math.cos(down), -math.sin(down))) * 1000, 91.5)
 
 
 FOV = {"watch_hill": 76}
@@ -1522,7 +1483,6 @@ SCALE = {
     "caldera": (-190, -300, 62),
     "slag_works": (-87, -395, 69),
 }  # (x, y, heading)
-PLAYC = {"watch_hill": (-1340, 300, 52, -16)}  # (x, y, height over ground, heading)
 
 
 def place_mechs_hero(eye, fwd, fov):
@@ -1577,18 +1537,21 @@ def place_mechs_hero(eye, fwd, fov):
 
 
 def place_mechs_play(x, y, fwd):
+    """The player's mech in front of the camera, and others that fight at the place."""
     f = math.radians(fwd)
     fx, fy = math.cos(f), math.sin(f)
-    rx, ry = fy, -fx
-
-    def at(d, u):
-        return x + fx * d + rx * u, y + fy * d + ry * u
-
-    mech(*at(175, -62), fwd + 14)
-    for k, (d, u, h) in enumerate(((330, 55, 180), (520, -40, 190), (700, 90, 160), (290, -140, 40))):
-        px, py = at(d, u)
+    mech(x + fx * arena_places.CAMERA_BACK, y + fy * arena_places.CAMERA_BACK, fwd)
+    for k, (d, u, h) in enumerate(((210, -70, 30), (260, 90, 200), (400, -120, 170))):
+        px, py = x + fx * d + fy * u, y + fy * d - fx * u
         if abs(ground(px, py) - ground(x, y)) < 90:
             mech(px, py, fwd + h, OTHERS[(k + 1) % len(OTHERS)])
+
+
+def game_camera(x, y, z, turned):
+    """The camera that a match starts with, at this spot: it looks 12 degrees down and shows 70 degrees from top to bottom."""
+    fx, fy, down = math.cos(math.radians(turned)), math.sin(math.radians(turned)), math.tan(math.radians(12))
+    wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
+    camera((x, y, z), (x + fx * 500, y + fy * 500, z - down * 500), wide_open)
 
 
 def lifts_in(views):
@@ -1609,10 +1572,8 @@ def lift_views(lifts):
         mech(x, y, turned, OTHERS[index % len(OTHERS)])
         fx, fy = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         # The camera that a match starts with.
-        back, z = arena_places.CAMERA_BACK, ground(x, y) + arena_places.CAMERA_UP
-        down = math.tan(math.radians(12)) * 500
-        wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
-        camera((x - fx * back, y - fy * back, z), (x + fx * (500 - back), y + fy * (500 - back), z - down), wide_open)
+        back = arena_places.CAMERA_BACK
+        game_camera(x - fx * back, y - fy * back, ground(x, y) + arena_places.CAMERA_UP, turned)
         scene.camera.keyframe_insert("location", frame=index)
         scene.camera.keyframe_insert("rotation_euler", frame=index)
     scene.frame_start, scene.frame_end, scene.render.filepath = 0, len(lifts) - 1, f"{OUT}/lift"
@@ -1646,11 +1607,6 @@ def set_haze(far):
                 nd_.inputs[1].default_value = -far
 
 
-# How much brighter or darker the pictures of a map are taken, and those of the others.
-EXPOSURE = {"caldera": 0.42, "crevasse": 0.1, "glacier": -0.48, "dry_dock": -0.1, "slag_works": -0.22}
-PLAIN = 0.02
-
-
 def main():
     lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -1658,19 +1614,18 @@ def main():
     # Blender updates the whole scene after each step of a mech, which takes minutes once the ground is there.
     for paint in (PAINTS[MAP], *OTHERS):
         mech_in(paint)
-    eyes, back = [], arena_places.CAMERA_BACK
+    eyes, back, shots = [], arena_places.CAMERA_BACK, {}
     for lift in lifts_in(VIEWS):
         (x, y), turned = LAND["pads"][lift][:2], float(LAND["faces"][lift])
         eyes.append((x - back * math.cos(math.radians(turned)), y - back * math.sin(math.radians(turned)), turned))
     if {"hero", "loading"} & set(VIEWS):
         for x, y, _, to_x, to_y, *_ in filter(None, (HERO.get(MAP), "loading" in VIEWS and LOADING.get(MAP))):
             eyes.append((x, y, math.degrees(math.atan2(to_y - y, to_x - x))))
-    if "play" in VIEWS and PLAYC.get(MAP):
-        x, y, _, turned = PLAYC[MAP]
+    if "play" in VIEWS:
+        shots["play"] = x, y, _, turned = place_view()
         eyes.append((x, y, turned))
     terrain(eyes)
     lift_plates()
-    outside()
     sky()
     things()
     stadium()
@@ -1686,7 +1641,7 @@ def main():
     scene.render.threads = 4
     scene.render.use_persistent_data = True
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
+    scene.view_settings.exposure = BRIGHT
     scene.render.resolution_x = WIDE
     scene.render.resolution_y = int(WIDE * 9 / 16)
     scene.render.image_settings.file_format = "JPEG"
@@ -1696,7 +1651,6 @@ def main():
     print(
         f"{MAP}: built in {time.time() - t0:.0f} s, {INFO.get('count', 0)} things, stadium {INFO.get('stadium', 'stand-in')}"
     )
-    shots = {}
     # choose all cameras before any mech stands in the way
     for v in VIEWS:
         if v in ("hero", "loading", "find"):
@@ -1710,17 +1664,6 @@ def main():
             else:
                 x, y, up, (tx, ty), tz = 0, -1100, 120, INFO["mid"], 150
             shots["hero"] = shots["loading"] = (x, y, up, tx, ty, tz)
-        if v in ("play", "find"):
-            found = find_play(deps) if v == "find" or not PLAYC.get(MAP) else None
-            if v == "find":
-                print("play", found)
-            if PLAYC.get(MAP):
-                shots["play"] = PLAYC[MAP]
-            elif found:
-                shots["play"] = found[0][1:]
-            else:
-                px, py, pf = play_at()
-                shots["play"] = (px, py, 120, pf)
         if v in ("scale", "find"):
             found = find_scale(deps)
             if v == "find":
@@ -1737,9 +1680,8 @@ def main():
         set_haze(110000.0 if v == "air" else 46000.0)
         if v == "air":
             air_view()
-            scene.view_settings.exposure += 0.1
             for k, (x, y) in enumerate(((-1400, -900), (900, -1500), (1500, 500), (-700, 900), (300, -600))):
-                mech(x, y, 60 * k, OTHERS[k], 1.6)
+                mech(x, y, 60 * k, OTHERS[k])
         elif v in ("hero", "loading"):
             x, y, up, tx, ty, tz, *tuned = LOADING.get(MAP, shots[v]) if v == "loading" else shots[v]
             z = ground(x, y) + up
@@ -1766,7 +1708,7 @@ def main():
         elif v == "play":
             x, y, up, fwd = shots["play"]
             z = ground(x, y) + up
-            camera((x, y, z), (x + math.cos(math.radians(fwd)) * 500, y + math.sin(math.radians(fwd)) * 500, z - 6), 68)
+            game_camera(x, y, z, fwd)
             place_mechs_play(x, y, fwd)
             print("play camera", shots["play"])
         elif v == "scale":
@@ -1779,8 +1721,6 @@ def main():
             scene.camera.data.clip_start = 0.5
             print("scale camera", shots["scale"])
         t = time.time()
-        if v != "air":
-            scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
         scene.render.filepath = f"{OUT}/{v}.jpg"
         bpy.ops.render.render(write_still=True)
         mean = np.asarray(Image.open(scene.render.filepath).convert("RGB"), float).mean()

@@ -100,7 +100,7 @@ LOOKS = {
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
-    "glacier": dict(ground="#afbec9", road="#8b8479", rock="#4a8ab8"),
+    "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#4a8ab8"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
     "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
     "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
@@ -143,15 +143,15 @@ LOADING = {
 }
 
 
-# What dried up on the ground of each map lies in patches: the map's own color with so much of another one in it.
+# What dried up on the ground of each map lies in patches: the map's own color, a little lighter, with so much of another one in it.
 CRUST = {
-    "dry_dock": ("#f6cdd0", 0.7),
-    "glacier": ("#a5c2da", 0.6),
-    "crevasse": ("#2c7268", 0.5),
-    "fairground": ("#6d8446", 0.8),
-    "watch_hill": ("#c3bd62", 0.5),
-    "caldera": ("#7d767f", 0.45),
-    "slag_works": ("#cdbd4c", 0.5),
+    "dry_dock": ("#f6cdd0", 0.25),
+    "glacier": ("#a5c2da", 0.3),
+    "crevasse": ("#8fd3ba", 0.25),
+    "fairground": ("#6d8446", 0.35),
+    "watch_hill": ("#c3bd62", 0.35),
+    "caldera": ("#7d767f", 0.25),
+    "slag_works": ("#cdbd4c", 0.22),
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
 LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
@@ -179,7 +179,7 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone"), 0.6) | {"Snow": 0.8}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Concrete"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
 # snow (221, 227, 233), ice (116, 199, 218).
 MEASURED = {"glacier": {"Snow": [155, 171, 191], "Ice": [53, 109, 132]}}
@@ -227,14 +227,14 @@ def mixed(a, b, share):
 
 
 # The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
-# The Dry Dock has none: its salt already is of the material that they use (Limestone). usual() brings them half way to the rock, or
-# every cliff looks like a cake with the same two layers.
+# usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
+    "dry_dock": "#d98f68",
     "glacier": "#2c6696",
     "crevasse": "#a9715d",
-    "fairground": "#a4766a",
-    "watch_hill": "#c4a26c",
-    "caldera": "#84493a",
+    "fairground": "#d8b083",
+    "watch_hill": "#d2a765",
+    "caldera": "#94452f",
     "slag_works": "#9a6139",
 }
 
@@ -249,10 +249,13 @@ def usual(name):
     found = GROUND.get(name, dict(ground=look["ground"][0], road=look["road"][0], rock=bare))
     # Half way to the palette, so cliffs stand out from the ground.
     rock = mixed(found["rock"], bare, 0.5)
+    # A road has the color of the ground, a good fifth darker, with a third of its own: Roblox draws a hard border between the two.
+    # On black lava it's lighter, and through grass goes bare earth.
+    road = mixed(
+        shaded(found["ground"], 1.3 if name == "caldera" else 0.78), found["road"], 0.85 if name in MEADOW else 0.35
+    )
     # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks are darker, because their tops lie in the sun.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
-    dust = found["ground"] if name in ("glacier", "dry_dock") else found["road"]
-    more = {"band": mixed(rock, BANDS[name], 0.5)} if name in BANDS else {}
-    return (
-        found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4), "loose": shaded(rock, 0.86), "dust": dust} | more
-    )
+    dust = found["ground"] if name in ("glacier", "dry_dock") else road
+    more = {"band": mixed(rock, BANDS[name], 0.5), "stone": mixed(rock, "#ffffff", 0.4), "loose": shaded(rock, 0.86)}
+    return found | more | {"rock": rock, "road": road, "dust": dust}
