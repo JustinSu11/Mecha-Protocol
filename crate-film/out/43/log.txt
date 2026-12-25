@@ -4,3 +4,5 @@ Job 43, 25 December, commit f6e50c39, film-job43.rbxl (a copy of film-job41.rbxl
 A. Stills (20:13 to 20:15 UTC, minimized window, Studio's own capture, 1920x1080)
 film.still(8.6): 8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 452.47, 13.63, 2488.12, view 1920, 1080
 The 20 others returned the same line with their own second and camera. Red lines: none. Missing pictures: none named.
+
+Weak devices: EditQualityLevel was Level21, set to Level01 and then Level03 for eight stills each, put back to Level21 (read back). Red lines: none.
