@@ -75,12 +75,12 @@ assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, 
 
 -- Too tall: the size check fails and names the limit.
 local tower: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
-for height = 1, 6 do
+for height = 1, 16 do
 	-- Each frame is two cells tall and sits right over the first.
 	table.insert(tower, { id = "JunkFrame", cell = { x = -1, y = 2 * height - 1, z = 0 }, face = 1 })
 end
 local tall = BuildSummary.of(tower, {})
-assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 140 x 20 studs, the limit is 120")
+assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 340 x 20 studs, the limit is 330")
 
 -- Whatever a player builds, the checks agree with the rules the server uses.
 local plenty: { [string]: number } = {}

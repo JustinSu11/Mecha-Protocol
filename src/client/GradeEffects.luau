@@ -35,7 +35,8 @@ local LIGHT_STEP: { [string]: boolean } = { Print = true }
 local LIGHT_CHARGE: { [string]: boolean } = { Scrap = true, Pulse = true }
 -- A charging gun needs this much room below it, and the effect sits a little above the ground. Both in studs.
 local CHARGE_ROOM, CHARGE_LIFT = 8, 0.2
-local FARTHEST_GROUND = 300
+-- From the highest gun of the biggest mech, on a slope.
+local FARTHEST_GROUND = 400
 -- Where the ground next to it is this much higher or lower, in studs, that part of the effect doesn't show.
 local MOST_STEP = 6
 local IMPACT_TIME = 0.8
