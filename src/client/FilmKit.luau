@@ -1,0 +1,188 @@
+--!strict
+-- What a crate film gets from its caller, and the small things its parts share.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
+
+local FilmKit = {}
+
+-- A mesh as the list of pieces names it: its name, then where its middle is and how big it is.
+export type Mesh = { string | { number } }
+-- A joint of the crate by name, and a spot on it.
+export type Spot = { string | { number } }
+export type Piston = { o0: string, p0: { number }, o1: string, p1: { number }, m: { Mesh } }
+export type Cable = { a: Spot, c1: Spot, c2: Spot, b: Spot }
+export type Pieces = {
+	rig: { { at: string, look: string, m: Mesh } },
+	hard: {
+		pist: { Piston },
+		cables: { Cable },
+		ferrule: Mesh,
+		eye: Mesh,
+		-- The three pieces of a gas strut.
+		st: { Mesh },
+		gas: { P: { { number } }, Q: { { number } }, LP: number },
+	},
+	slabs: { { top: Mesh, side: Mesh } },
+	rim: { Mesh },
+	rocks: { Mesh },
+	loose: { Mesh },
+	gun: { { look: string, at: number, m: Mesh, lit: number } },
+	letters: { { ch: string, x: number, cx: number } },
+	-- For each letter, its meshes by kind.
+	glyphs: { [string]: { [string]: { Mesh } } },
+	-- How bright the tubes of the letters are, one row for each thirtieth of a second.
+	tubes: { v: { { number } } },
+}
+-- One set of sheets of pictures. `t` says when each picture shows.
+export type Plate = {
+	w: number,
+	h: number,
+	cols: number,
+	rows: number,
+	px: number,
+	py: number,
+	t: { number },
+	step: number,
+}
+export type Plates = { [string]: Plate }
+-- The light of the bright day.
+export type Day = {
+	air: { density: number, haze: number, color: Color3, decay: Color3 },
+	grade: { contrast: number, saturation: number, tint: Color3 },
+	ambient: Color3,
+	outdoors: Color3,
+	sun: number,
+	specular: number,
+	diffuse: number,
+	exposure: number,
+}
+export type Kit = {
+	mesh: (name: string) -> MeshPart, -- a fresh copy, ready to change
+	surface: (name: string) -> SurfaceAppearance, -- a fresh copy
+	picture: (name: string) -> string, -- the address of a picture
+	pieces: Pieces,
+	plates: Plates,
+	heads: FilmTracks.Heads,
+	tracks: buffer,
+	day: Day,
+	frame: CFrame, -- where the crate lands, z toward the gate
+	gui: ScreenGui, -- the pictures go in here. The caller makes and destroys it: IgnoreGuiInset, ZIndexBehavior Global
+	color: Color3, -- of the grade
+	groundColor: Color3,
+	label: { grade: string, type: string, name: string },
+}
+-- What every part of a film is built on. `undo` runs from last to first when the film is cleared.
+export type Stage = {
+	kit: Kit,
+	folder: Folder,
+	undo: { () -> () },
+}
+-- Puts a part somewhere at the end of this frame.
+export type Move = (part: BasePart, place: CFrame) -> ()
+
+-- How wide the pictures of the film are for their height.
+FilmKit.SHAPE = 678 / 308
+
+function FilmKit.mix(a: number, b: number, t: number): number
+	return a + (b - a) * t
+end
+
+function FilmKit.clamp(x: number): number
+	return math.clamp(x, 0, 1)
+end
+
+-- Eases in and out between 0 and 1.
+function FilmKit.ease(x: number): number
+	x = FilmKit.clamp(x)
+	return x * x * (3 - 2 * x)
+end
+
+-- 0 up to `a`, 1 from `b`, eased in between.
+function FilmKit.smoothstep(a: number, b: number, x: number): number
+	return FilmKit.ease((x - a) / (b - a))
+end
+
+function FilmKit.vector(value: string | { number }): Vector3
+	assert(type(value) == "table", "not three numbers")
+	return Vector3.new(value[1], value[2], value[3])
+end
+
+function FilmKit.name(value: string | { number }): string
+	assert(type(value) == "string", "not a name")
+	return value
+end
+
+-- A folder for things that show and hide together. It starts out of the world.
+function FilmKit.group(stage: Stage, name: string): Folder
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	table.insert(stage.undo, function()
+		folder:Destroy()
+	end)
+	return folder
+end
+
+-- Hidden groups leave the world, so they cost nothing.
+function FilmKit.show(stage: Stage, group: Folder, isShown: boolean)
+	local parent = if isShown then stage.folder else nil
+	if group.Parent ~= parent then
+		group.Parent = parent
+	end
+end
+
+-- Nothing of a film falls or gets in anyone's way.
+local function still(part: BasePart)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+end
+
+function FilmKit.part(): Part
+	local part = Instance.new("Part")
+	still(part)
+	return part
+end
+
+-- A piece of the film. `look` is "neon", "metal" or the name of a surface.
+function FilmKit.piece(kit: Kit, name: string, look: string, color: Color3?, parent: Instance): MeshPart
+	local part = kit.mesh(name)
+	still(part)
+	part.Name = name
+	part.Color = color or Color3.new(1, 1, 1)
+	if look == "neon" then
+		part.Material = Enum.Material.Neon
+		part.CastShadow = false
+	elseif look == "metal" then
+		part.Material = Enum.Material.Metal
+		part.Reflectance = 0.12
+	else
+		part.Material = Enum.Material.Metal
+		kit.surface(look).Parent = part
+	end
+	part.Parent = parent
+	return part
+end
+
+-- A picture drawn on a side of a part, which the world's light doesn't touch.
+function FilmKit.face(part: BasePart, side: Enum.NormalId, width: number, height: number): SurfaceGui
+	local face = Instance.new("SurfaceGui")
+	face.Face = side
+	face.LightInfluence = 0
+	face.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	face.CanvasSize = Vector2.new(width, height)
+	face.Parent = part
+	return face
+end
+
+-- A picture that fills what it is in.
+function FilmKit.image(image: string, parent: Instance): ImageLabel
+	local label = Instance.new("ImageLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Image = image
+	label.Parent = parent
+	return label
+end
+
+return FilmKit

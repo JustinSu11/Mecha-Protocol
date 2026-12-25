@@ -1,13 +1,13 @@
 --!strict
 -- The crate openings that are a film: one for a part of the highest grade from a certain crate. Every other opening is
--- the short scene in the dock. Uploading a video costs Robux, so replace one only when the film itself changes.
+-- the short scene in the dock. src/client/KingpinFilm.luau builds the film.
 local Crates = require("./Crates")
 
 local CrateFilms = {}
 
--- `video` and `sound` are IDs on Roblox, and 0 until they are uploaded. The video itself is silent, so the sound can
--- change without paying for the video again. `length` is in seconds.
-export type Film = { video: number, sound: number, volume: number, length: number }
+-- `isUploaded` turns true once its models and pictures are on Roblox. `sound` is an ID, and 0 while there is none.
+-- `length` is in seconds.
+export type Film = { isUploaded: boolean, sound: number, volume: number, length: number }
 
 -- Seconds a player waits for a film to load at the most. After that the short scene plays instead.
 CrateFilms.LONGEST_WAIT = 4
@@ -15,7 +15,7 @@ CrateFilms.LONGEST_WAIT = 4
 -- By crate, and then by the best part inside.
 CrateFilms.list = {
 	Kingpin = {
-		ForbiddenRailgun = { video = 0, sound = 0, volume = 0.6, length = 27.65 },
+		ForbiddenRailgun = { isUploaded = false, sound = 0, volume = 0.6, length = 27.65 },
 	},
 } :: { [string]: { [string]: Film } }
 
@@ -23,7 +23,7 @@ CrateFilms.list = {
 function CrateFilms.find(crate: string, best: string): Film?
 	local films = CrateFilms.list[crate]
 	local film = films and films[best]
-	return if film and film.video ~= 0 then film else nil
+	return if film and film.isUploaded then film else nil
 end
 
 -- Seconds until an opening is over for sure. Server alerts wait for it, so they never spoil the result.

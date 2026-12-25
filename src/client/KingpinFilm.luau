@@ -1,0 +1,162 @@
+--!strict
+-- The film of a Kingpin crate, played in the world. Every camera, crate, stone and gun piece moves as in the film that
+-- was approved, copied from it moment by moment. Crate, broken ground, gun, letters and yard are real 3D. Fire, smoke,
+-- dust and the black hole are pictures, in front of the 3D or behind it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
+local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
+local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
+local FilmNameCard = require(script.Parent:WaitForChild("FilmNameCard"))
+local FilmSky = require(script.Parent:WaitForChild("FilmSky"))
+local KingpinCrate = require(script.Parent:WaitForChild("KingpinCrate"))
+local KingpinGround = require(script.Parent:WaitForChild("KingpinGround"))
+local KingpinGun = require(script.Parent:WaitForChild("KingpinGun"))
+local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
+local TvScale = require(script.Parent:WaitForChild("TvScale"))
+
+local KingpinFilm = {}
+
+export type Film = {
+	-- Shows the film as it is this many seconds in. Any moment can follow any other.
+	draw: (seconds: number) -> (),
+	-- Loads the pictures of this shot and the next two ahead of time.
+	load: (shotNumber: number) -> (),
+	-- Removes everything and puts the light and the camera back.
+	clear: () -> (),
+	lasts: number,
+}
+
+-- The name card comes in this long after the last shot starts.
+local CARD_AFTER = 0.45
+
+function KingpinFilm.new(kit: FilmKit.Kit): Film
+	local camera = workspace.CurrentCamera
+	local folder = Instance.new("Folder")
+	-- HangarLight leaves the light alone while this is there.
+	folder.Name = "CrateFilm"
+	folder.Parent = workspace
+	local stage: FilmKit.Stage = { kit = kit, folder = folder, undo = {} }
+	table.insert(stage.undo, function()
+		folder:Destroy()
+	end)
+
+	-- Where the shots play.
+	local frame = kit.frame
+	local places = {
+		yard = frame,
+		sky = CFrame.new(frame.Position + Vector3.new(0, 8000, 0)) * frame.Rotation,
+		void = CFrame.new(frame.Position + Vector3.new(0, 14000, 0)),
+	}
+	local shots = FilmTracks.openAll(kit.tracks, kit.heads)
+
+	-- All that moves in a frame is moved at once, at its end.
+	local moveParts: { BasePart } = {}
+	local moveTo: { CFrame } = {}
+	local function move(part: BasePart, place: CFrame)
+		table.insert(moveParts, part)
+		table.insert(moveTo, place)
+	end
+	-- Where pieces wait that are too small to see.
+	local away = CFrame.new(0, -5000, 0) + frame.Position
+
+	local crate = KingpinCrate.new(stage, move, shots)
+	local ground = KingpinGround.new(stage, move, away, shots)
+	local gun = KingpinGun.new(stage, move, away)
+	local layers = FilmLayers.new(stage)
+	local card = FilmNameCard.new(stage)
+	local light = FilmLight.new(stage, camera)
+	local sky = FilmSky.new(stage, camera)
+
+	local lastShot: KingpinShots.Shot? = nil
+	local function draw(seconds: number)
+		seconds = math.clamp(seconds, 0, KingpinShots.LASTS - 1e-3)
+		local shot, number = KingpinShots.SHOTS[1], 1
+		for i, one in KingpinShots.SHOTS do
+			if seconds >= one.at then
+				shot, number = one, i
+			end
+		end
+		layers.load(number)
+		light.begin()
+		local t, id, place = seconds - shot.at, shot.name, places[shot.place]
+		local tracks = shots[id]
+		local track = tracks.track
+		local x = t * tracks.rate
+		local base = if shot.lifted then place * CFrame.new(0, KingpinShots.LIFT, 0) else place
+		table.clear(moveParts)
+		table.clear(moveTo)
+
+		-- The camera.
+		camera.FieldOfView = FilmTracks.at(track.cam, x, 7)
+		camera.CFrame = base * FilmTracks.pose(FilmTracks.vec(track.cam, x, 0), FilmTracks.turn(track.cam, x, 3))
+		camera.Focus = camera.CFrame * CFrame.new(0, 0, -60)
+
+		-- The light and the sky.
+		if lastShot ~= shot then
+			lastShot = shot
+			light.enter(shot, place)
+			FilmKit.show(stage, crate.group, track.crate ~= nil)
+			FilmKit.show(stage, gun.group, track.gunp ~= nil)
+			FilmKit.show(stage, gun.words, id == "show")
+			FilmKit.show(stage, ground.rising, id == "rise")
+			FilmKit.show(stage, sky.night, id == "day")
+			FilmKit.show(stage, sky.suns, id == "day" or shot.place == "sky")
+		end
+		if id == "day" then
+			local covered, dark, rays = FilmSky.clock(t)
+			light.day(dark)
+			sky.eclipse(covered, dark, rays)
+		else
+			light.shot(shot, track.P, x)
+			if shot.place == "sky" then
+				sky.high(shot, place, seconds)
+			end
+		end
+
+		-- The things. The lamps stand around the crate or the gun.
+		local around = base
+		if track.crate then
+			around = crate.draw(shot, tracks, x, base)
+		end
+		local heat = ground.draw(shot, seconds, base)
+		if id == "rise" then
+			ground.drawRising(x, base)
+		end
+		if track.gunp then
+			gun.draw(shot, tracks, t, x, base)
+			if id == "show" then
+				around = base * CFrame.new(FilmTracks.vec(track.gunp, x, 0))
+			end
+		end
+		if id == "show" then
+			gun.drawLetters(t)
+		end
+		light.lamps(shot, around, t, seconds, heat)
+		light.finish()
+		workspace:BulkMoveTo(moveParts, moveTo, Enum.BulkMoveMode.FireCFrameChanged)
+
+		-- The pictures. The video's own light says how dark the corners are and how it flashes.
+		layers.draw(shot, seconds, camera)
+		local levels = track.P
+		local flash = Color3.new(FilmTracks.at(levels, x, 1), FilmTracks.at(levels, x, 2), FilmTracks.at(levels, x, 3))
+		layers.cover(
+			FilmKit.clamp(FilmTracks.at(levels, x, 6) / 0.45),
+			flash,
+			FilmKit.clamp(FilmTracks.at(levels, x, 0))
+		)
+		local screen = TvScale.at(camera.ViewportSize)
+		card.draw(if id == "show" then t - CARD_AFTER else 0, screen.Y, layers.side(screen))
+	end
+
+	local function clear()
+		for i = #stage.undo, 1, -1 do
+			pcall(stage.undo[i])
+		end
+		table.clear(stage.undo)
+	end
+
+	return { draw = draw, load = layers.load, clear = clear, lasts = KingpinShots.LASTS }
+end
+
+return KingpinFilm
