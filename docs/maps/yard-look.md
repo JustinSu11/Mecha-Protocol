@@ -25,12 +25,14 @@ In the picture the screens show a painted fight and sample text. In the game the
 6. **The stage is the middle.** It has eight sides and four screens of 520 by 292 studs, which look at bays 1, 9, 17 and 25. Below each one is a strip for text of 460 by 34 studs, named `StageStrip`.
 7. **Real mechs are the targets.** The game builds them in the painted rings beside the round targets.
 8. **Shadows only out in the yard.** The sun has to shine over the gates into the bays, so nothing on them throws a shadow.
+9. **The screens show the lobby's top performers.** Justin decided on 2026-12-24 that not every mech gets up there, only "top performers in the lobby based off of their stats". Three pilots who aren't in a match take turns of 12 seconds, the best K/D first. Whoever has fewer than 5 fights comes after the others, and nobody gets there without having destroyed a mech. The mech turns around once, with its pilot's name and stats beside it ([mechs.jpg](../screens/yard/mechs.jpg)). The strips say when the next match starts and how many pilots are in ([strip.jpg](../screens/yard/strip.jpg)). While a fight is on, the screens show its scores instead ([scores.jpg](../screens/yard/scores.jpg)): the five best squads, each with a line as long as its score, and a destroyed squad crossed out. The strips then say how long the fight still lasts and how many mechs are left. The final scores stay until the results close. That K/D decides, the three, the 5 fights, the 12 seconds, the five squads and the strips are Claude's choices. Once matches run on their own servers, the hangar's server doesn't know their scores, so the top performers stay on the screens until those servers send them.
 
 ## Files
 
 - [yard_kit.py](../../models/map/yard_kit.py) models the pieces, and its `layout()` says where each one goes. `python yard_kit.py -- <folder>` writes a `.glb` for each piece, and `yard_pieces.luau`.
 - [yard_look.luau](../../models/map/yard_look.luau) puts them in front of the plain parts in Studio. `giant_ring.luau` calls it once the yard stands. [look_kit.luau](../../models/map/look_kit.luau) has what it shares with the bays.
 - [bay_textures.py](../../models/map/bay_textures.py) draws the ground (`yard`). All other pictures are those of the bays.
+- [YardShow.luau](../../src/server/YardShow.luau) picks the top performers, and [YardScreens.luau](../../src/client/YardScreens.luau) draws them on each device. A screen only gets a `Turn` from [the shared module](../../src/shared/YardShow.luau), so its source can change.
 - [yard_far.py](../../models/map/yard_far.py) makes the backdrop for weak phones and takes its picture.
 - [bay_upload.py](../../models/map/bay_upload.py) packs the meshes together with those of the bays.
 

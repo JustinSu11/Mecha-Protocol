@@ -57,7 +57,7 @@ function PartPreview.clear(view: ViewportFrame)
 end
 
 -- `shows` is remembered, so asking for the same thing again costs nothing.
-local function fill(view: ViewportFrame, shows: string, model: Model)
+function PartPreview.put(view: ViewportFrame, shows: string, model: Model)
 	PartPreview.clear(view)
 	view:SetAttribute("Shows", shows)
 	model.Parent = view
@@ -77,26 +77,37 @@ function PartPreview.part(view: ViewportFrame, id: string)
 	local block = PartBlock.create(id, 1, CFrame.identity)
 	block.Anchored = true
 	block.Parent = model
-	fill(view, id, model)
+	PartPreview.put(view, id, model)
 end
 
--- Shows a whole mech. Only call it with a build that has no MechLayout.problems. `shows` names it, so the same mech isn't
--- built twice.
-function PartPreview.build(view: ViewportFrame, shows: string, build: BuildRules.Build)
-	if view:GetAttribute("Shows") == shows then
-		return
-	end
+-- A whole mech to put into a window. Only call it with a build that has no MechLayout.problems. With `atOnce`, it makes
+-- that many parts and waits for the next frame, so a big mech doesn't stop the game for a moment.
+function PartPreview.mech(build: BuildRules.Build, atOnce: number?): Model
 	local model = Instance.new("Model")
 	for index, spot in MechLayout.place(build) do
 		local placed = build[index]
 		local block = PartBlock.create(placed.id, index, PartBlock.frame(spot), placed.paint, placed.finish)
 		block.Anchored = true
 		block.Parent = model
+		if atOnce and index % atOnce == 0 then
+			task.wait()
+		end
 	end
-	fill(view, shows, model)
-	-- Its room can be much narrower than a part's, between two panels.
+	return model
+end
+
+-- Puts a whole mech into the window. Its room can be much narrower than a part's, between two panels.
+function PartPreview.putMech(view: ViewportFrame, shows: string, model: Model)
+	PartPreview.put(view, shows, model)
 	view:SetAttribute("IsMech", true)
 	PartPreview.aim(view, PartPreview.TURN)
+end
+
+-- Shows a whole mech. `shows` names it, so the same mech isn't built twice.
+function PartPreview.build(view: ViewportFrame, shows: string, build: BuildRules.Build)
+	if view:GetAttribute("Shows") ~= shows then
+		PartPreview.putMech(view, shows, PartPreview.mech(build))
+	end
 end
 
 -- Puts a lit hexagon in `color` under the part the window shows. Three bars across each other make the hexagon.
@@ -157,7 +168,7 @@ function PartPreview.crates(view: ViewportFrame, id: string, count: number)
 		left -= inRow
 		height += 1
 	end
-	fill(view, shows, pile)
+	PartPreview.put(view, shows, pile)
 end
 
 function PartPreview.crate(view: ViewportFrame, id: string)
@@ -165,7 +176,7 @@ function PartPreview.crate(view: ViewportFrame, id: string)
 		return
 	end
 	local model = Cases.create(id)
-	fill(view, id, model)
+	PartPreview.put(view, id, model)
 	Aura.preview(view, id)
 end
 return PartPreview
