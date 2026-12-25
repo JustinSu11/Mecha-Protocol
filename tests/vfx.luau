@@ -88,7 +88,7 @@ for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
 		check(name, effect)
 	end
 end
-assert(count == 23, "An effect was added or removed: update this test and docs/DESIGN.md")
+assert(count == 25, "An effect was added or removed: update this test and docs/DESIGN.md")
 
 -- Justin wants bright skies (2026-12-24). A picture that only adds light turns white in front of a cloud, so every one
 -- mostly covers what is behind it.
@@ -144,6 +144,19 @@ for _, layer in Vfx.effects.BlinkOut.layers do
 		assert(layer.halo and apart(layer.halo, layer.color) > 100, "The line of a blink has no violet glow around it")
 	end
 end
+
+-- A cloak going on gives the mech away for no longer than half a second: a skin that closes in, with nothing on the
+-- ground. Going off it opens outward, and is brighter.
+local on, off = Vfx.effects.CloakOn, Vfx.effects.CloakOff
+assert(Vfx.length(on) <= 0.5 + 1e-9, "A cloak that goes on shows too long")
+for _, each in { { on, false }, { off, true } } do
+	local skin = each[1].layers[2]
+	assert(skin.layer == 2 and skin.look == "ForceField" and (skin.to > skin.from) == each[2], "The skin goes wrong")
+	for _, layer in each[1].layers do
+		assert(layer.kind ~= "Ring", "A ring on the ground shows where a cloaking mech stands")
+	end
+end
+assert(off.layers[1].to > on.layers[1].from and off.layers[1].to > on.layers[1].to, "Going off isn't brighter")
 
 -- Every gun in the game fires, flies and hits in a way that fits what it does.
 local function has(effect: Vfx.Effect, puff: string): boolean

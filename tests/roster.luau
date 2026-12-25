@@ -125,6 +125,8 @@ local function read(text: string, plain: Stats): { Claim }?
 		{ any = "^jumps (%d+)%% less far$", stat = "far", isUp = false },
 		{ any = "^reaches (%d+)%% further$", stat = "far", isUp = true },
 		{ any = "^reaches (%d+)%% less far$", stat = "far", isUp = false },
+		{ any = "^hides the mech for (%d+)%% longer$", stat = "lasts", isUp = true },
+		{ any = "^hides the mech for (%d+)%% less time$", stat = "lasts", isUp = false },
 		{ any = "^jams for (%d+)%% longer$", stat = "lasts", isUp = true },
 		{ any = "^jams for (%d+)%% less time$", stat = "lasts", isUp = false },
 		{ any = "^takes (%d+)%% longer to work again$", stat = "wait", isUp = true },
@@ -193,6 +195,7 @@ local function read(text: string, plain: Stats): { Claim }?
 	local fixed: { [string]: { Claim } } = {
 		["nothing"] = {},
 		["nothing special"] = {},
+		["shimmers only within half the distance"] = { { stat = "far", times = 0.5 } },
 		["hovers twice as long"] = { { stat = "float", times = 2 } },
 		["half the spread"] = { { stat = "spread", times = 0.5 } },
 		["each shot deals 3 times the damage"] = { { stat = "damage", times = 3 } },
@@ -251,10 +254,15 @@ local function check(isRight: boolean, message: string)
 end
 
 -- The numbers a part of `grade` should have if its row says `claims`.
-local function expect(claims: { Claim }, junk: Stats, grade: number): (Stats, Stats)
+local function expect(claims: { Claim }, junk: Stats, grade: number, isCloak: boolean): (Stats, Stats)
 	local wanted: Stats, within: Stats = {}, {}
 	for stat, value in junk do
-		wanted[stat] = if GROWS[stat] then value * (1 + 0.05 * (grade - 1)) else value
+		local grows = GROWS[stat]
+		-- A higher grade hides a mech for longer, and isn't seen from further.
+		if isCloak and (stat == "far" or stat == "lasts") then
+			grows = stat == "lasts"
+		end
+		wanted[stat] = if grows then value * (1 + 0.05 * (grade - 1)) else value
 	end
 	local rate: number? = nil
 	for _, claim in claims do
@@ -314,7 +322,7 @@ for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
 				end
 			end
 		end
-		local wanted, within = expect(claims, junk, part.grade)
+		local wanted, within = expect(claims, junk, part.grade, job == "Cloak")
 		local has = statsOf(part)
 		for stat, value in wanted do
 			local real = has[stat]

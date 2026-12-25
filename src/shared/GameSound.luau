@@ -73,6 +73,9 @@ local REACH: { [string]: Reach } = {
 	Explode = { farthest = 3500, most = 4 },
 	Blink = { farthest = 1200, most = 3 },
 	Emp = { farthest = 1500, most = 3 },
+	-- Heard from closer than a blink, or the sound would give the mech away from as far.
+	CloakOn = { farthest = 500, near = 150, most = 3 },
+	CloakOff = { farthest = 500, near = 150, most = 3 },
 	Jammed = { farthest = 500, most = 4 },
 	Repair = { farthest = 400, most = 2, loops = true },
 	Scrap = { most = 1 },

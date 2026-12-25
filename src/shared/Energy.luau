@@ -26,9 +26,13 @@ function Energy.left(left: number?, spentAt: number?, now: number): number
 	return math.min(Energy.FULL, left + Energy.FULL / Energy.REFILL * math.max(now - spentAt, 0))
 end
 
--- Reads the pool from the attributes the server sets on a mech.
+-- Reads the pool from the attributes the server sets on a mech. Nothing comes back while a cloaking part is on, which is
+-- when `CloakSeen` is set.
 function Energy.of(mech: Instance, now: number): number
 	local left, spentAt = mech:GetAttribute("EnergyLeft"), mech:GetAttribute("EnergySpentAt")
+	if typeof(left) == "number" and mech:GetAttribute("CloakSeen") ~= nil then
+		return left
+	end
 	return Energy.left(
 		if typeof(left) == "number" then left else nil,
 		if typeof(spentAt) == "number" then spentAt else nil,

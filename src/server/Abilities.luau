@@ -1,8 +1,9 @@
 --!strict
--- What happens when a pilot presses the ability key: a blink or an EMP, whichever part the mech carries.
+-- What happens when a pilot presses the ability key: a blink, an EMP or a cloak, whichever part the mech carries.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ability = require(ReplicatedStorage.Shared.Ability)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local Cloaking = require(script.Parent.Cloaking)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local Practice = require(script.Parent.Practice)
@@ -17,13 +18,15 @@ local SLOPE = 0.7
 -- How many times a blink may turn up a steeper slope.
 local TURNS = 3
 
--- The ability part that is still on the mech. One that broke off doesn't work until it is repaired.
-local function carried(mech: Model): Parts.Ability?
-	local ids = {}
+-- The ability part that is still on the mech, and what it does. One that broke off doesn't work until it is repaired.
+local function carried(mech: Model): (Parts.Ability?, Instance?)
 	for _, block in mech:GetChildren() do
-		table.insert(ids, block.Name)
+		local ability = Ability.of({ block.Name })
+		if ability then
+			return ability, block
+		end
 	end
-	return Ability.of(ids)
+	return nil, nil
 end
 
 -- Where a jump the way the mech faces would take it, short of anything in the way of its body. Nothing if it has no
@@ -100,10 +103,20 @@ function Abilities.use(mech: Model)
 	if mech:GetAttribute("Armed") ~= true then
 		return
 	end
-	local ability = carried(mech)
+	-- The same key switches a cloak off again.
+	if Cloaking.isOn(mech) then
+		Cloaking.stop(mech)
+		return
+	end
+	local ability, block = carried(mech)
 	local now = workspace:GetServerTimeNow()
 	local readyAt = mech:GetAttribute("AbilityReadyAt")
-	if not ability or not Ability.isOver(if typeof(readyAt) == "number" then readyAt else nil, now) then
+	if not ability or not block or not Ability.isOver(if typeof(readyAt) == "number" then readyAt else nil, now) then
+		return
+	end
+	if ability.name == "Cloak" then
+		-- It counts the wait itself, from when the mech can be seen again.
+		Cloaking.start(mech, block, ability)
 		return
 	end
 	local way = if ability.name == "Blink" then blinkWay(mech, ability.far) else nil

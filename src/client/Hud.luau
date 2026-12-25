@@ -139,7 +139,7 @@ local function readPracticeShield(player: Player): number
 end
 
 -- The ability part of the player's mech, while it may use it.
-local function readAbility(player: Player): { label: string, wait: number }?
+local function readAbility(player: Player): { label: string, wait: number, on: number? }?
 	local mech = ownMech(player)
 	if not mech or mech:GetAttribute("Armed") ~= true then
 		return nil
@@ -153,7 +153,12 @@ local function readAbility(player: Player): { label: string, wait: number }?
 		return nil
 	end
 	local wait = Ability.left(number(mech, "AbilityReadyAt"), workspace:GetServerTimeNow())
-	return { label = Ability.LABELS[ability.name], wait = wait }
+	local on: number? = nil
+	-- A cloak that is on. The old passive sets no `CloakSeen`, and no mech has both.
+	if ability.name == "Cloak" and ability.lasts and mech:GetAttribute("CloakSeen") ~= nil then
+		on = (Ability.cloakLeft(number(mech, "EnergyLeft"), ability.lasts))
+	end
+	return { label = Ability.LABELS[ability.name], wait = wait, on = on }
 end
 
 -- Whether the pilot is alive. After their mech is destroyed they are not, until they wake up as a new clone.

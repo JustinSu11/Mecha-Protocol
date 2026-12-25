@@ -136,7 +136,15 @@ function AbilityDials.start()
 			if found then
 				local label = string.upper(Ability.LABELS[found.name])
 				local key = if onPad then KeyNames.pad(ABILITY_PAD) else ABILITY_KEY
-				recover(ability, label, mech:GetAttribute("AbilityReadyAt"), found.wait, key)
+				local energy = mech:GetAttribute("EnergyLeft")
+				if found.name == "Cloak" and found.lasts and mech:GetAttribute("CloakSeen") ~= nil then
+					-- A cloak that is on counts down what is left of it instead.
+					local seconds, part =
+						Ability.cloakLeft(if typeof(energy) == "number" then energy else 0, found.lasts)
+					ability.show(tostring(seconds), part, Ui.colors.good, key)
+				else
+					recover(ability, label, mech:GetAttribute("AbilityReadyAt"), found.wait, key)
+				end
 			end
 
 			local isRepairing = mech:GetAttribute("Repairing") == true

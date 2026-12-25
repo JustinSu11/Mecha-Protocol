@@ -109,14 +109,20 @@ function PartInfo.lines(id: string): { string }
 	end
 	local ability = part.ability
 	if ability then
-		table.insert(
-			lines,
-			if ability.name == "Blink"
-				then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
-				else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
-					ability.lasts or 0
-				)} s`
-		)
+		if ability.name == "Cloak" then
+			table.insert(lines, `Hides the mech for {show(ability.lasts or 0)} s with full weapon energy`)
+			table.insert(lines, "Ends when it attacks or takes damage")
+			table.insert(lines, `Others see it shimmer within {show(ability.far)} studs`)
+		else
+			table.insert(
+				lines,
+				if ability.name == "Blink"
+					then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
+					else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
+						ability.lasts or 0
+					)} s`
+			)
+		end
 		table.insert(lines, `Works again after {show(ability.wait)} s. A mech can carry one ability part`)
 	end
 	local gun = part.gun
