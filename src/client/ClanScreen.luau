@@ -876,8 +876,9 @@ function ClanScreen.start()
 			detail.Size = UDim2.new(1, -pad - right, 0, pick(20, 15))
 			clocks[detail] = function()
 				local clock = UiText.clock(invite.expires - now())
-				return `{UiText.escape(invite.from)} invited you · {invite.size}/{Clans.MAX_MEMBERS} pilots · `
-					.. `<font color="#ffffff">{clock}</font> left`
+				-- The time comes first, because a long name of a pilot takes the whole line on a phone.
+				return `<font color="#ffffff">{clock}</font> left · {UiText.escape(invite.from)} invited you · `
+					.. `{invite.size}/{Clans.MAX_MEMBERS} pilots`
 			end
 			local function answer(accept: boolean)
 				if isBusy then

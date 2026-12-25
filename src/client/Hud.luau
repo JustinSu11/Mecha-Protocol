@@ -17,6 +17,7 @@ local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local LevelCard = require(script.Parent:WaitForChild("LevelCard"))
 local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
@@ -825,7 +826,10 @@ function Hud.start()
 			local isBeside = EdgeColumn.hasLevel(screen.X, screen.Y)
 				and FightButton.ends() > 0
 				and screen.X / 2 + FightButton.reach() > screen.X - HangarHead.CARDS
-			local isCovered = isBeside or HangarMenu.coversTop() or TopSlot.takesRoom(screen)
+			local isCovered = isBeside
+				or HangarMenu.coversTop()
+				or TopSlot.takesRoom(screen)
+				or (isShort and LevelCard.isShown())
 			goalCard.show(if (isArmed and onTouch) or isCovered then nil else shown.goal, shown.bank)
 			if isArmed or isCovered then
 				tip.show(nil, "")
@@ -908,13 +912,14 @@ function Hud.start()
 		-- On its own it isn't the heading of the plate.
 		local isAlone = notice ~= nil and lines[1] == notice
 		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
-		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered. Below
-		-- FIGHT they have at least the room that their plate always takes.
+		-- Beside the level or the cards below it, the lines keep as much room on the other side, to stay centered. A plate
+		-- with a heading always takes some room, so its lines get at least that.
 		local reach = if showsLevel then levelRow.reach() else 0
-		local beside = if reach > 0 then screen.X - 2 * reach - PLATE_LEFT - PLATE_RIGHT else math.huge
-		if reach > 0 and FightButton.ends() > 0 then
-			local middle = HangarHead.middle(gui, 0.02 * screen.Y + teamRoom, reach)
-			beside = math.max(middle - PLATE_LEFT - PLATE_RIGHT, if isShort then SMALL_WIDTH else WIDTH)
+		local beside = if reach > 0
+			then HangarHead.middle(gui, 0.02 * screen.Y + teamRoom, reach) - PLATE_LEFT - PLATE_RIGHT
+			else math.huge
+		if look == "Full" then
+			beside = math.max(beside, if isShort then SMALL_WIDTH else WIDTH)
 		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else beside, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.

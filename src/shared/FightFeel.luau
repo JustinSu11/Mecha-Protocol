@@ -16,6 +16,8 @@ local STATUS_AT = 34
 local HEALED_FOR = 2.5
 -- Pixels between the line about lost guns and the weapon buttons beside it.
 local LOST_BESIDE = 6
+-- How many seconds the line about a lost gun waits for a repair.
+local LOST_WAITS = 0.3
 
 -- The pulse starts when this share of the mech's Power is left.
 FightFeel.DANGER = 0.4
@@ -61,9 +63,10 @@ end
 
 -- What a pilot reads when guns broke off their mech. `lost` has the kind of each, and `left` is how many guns remain.
 -- Without any left it says what they can still do: in a match only a kill or a squadmate repairs them, and out of a
--- practice arena they just drive. Many guns lost at once make one line, not one each.
-function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean): string?
-	if #lost == 0 then
+-- practice arena they just drive. Many guns lost at once make one line, not one each. The first of them broke off `age`
+-- seconds ago: a new player's first fight gives them back at once, and then the line would only flash.
+function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, age: number): string?
+	if #lost == 0 or age < LOST_WAITS then
 		return nil
 	end
 	local what = if #lost == 1 then `{string.upper(WeaponPick.label(lost[1]))} LOST` else `{#lost} GUNS LOST`
