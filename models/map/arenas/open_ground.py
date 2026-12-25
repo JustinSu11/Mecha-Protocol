@@ -175,7 +175,7 @@ def fill(name, land, kinds):
     ground = arena_places.Land(run + "land.npz")
     seen = copy.copy(ground)
     # Many lifts of these maps stand behind rocks, and along the stands is where they see farthest.
-    seen.inward = 2.0
+    seen.inward, seen.aside = 2.0, 70
     seen.height = raised(ground.height, solids)
     # What a dead mech blocks is measured as mixes.py does it.
     sides = lambda box: (box[4] - box[0], box[2] - box[0], box[1] - box[0])

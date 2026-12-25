@@ -13,13 +13,11 @@ from scipy.spatial import cKDTree
 
 import arena_export
 import open_ground
-from looks import CRUST, LOOKS, MEASURED, mixed, rgb, shaded, usual
+from looks import BANDS, CRUST, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
-# What the patches are made of where it isn't a cracked crust.
-MEADOW = ("fairground", "watch_hill")
 # How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
 POOL = {"fairground": -8, "slag_works": -11}
 LAVA, CRATER = -70, 700
@@ -55,12 +53,14 @@ def looks(name):
         # What many mechs drove on is paler.
         ("Salt", shaded(road, 1.18)),
         ("Rock", rock),
-        ("Slate", shaded(rock, 0.86)),
+        ("Slate", shaded(rock, 0.78)),
         ("Basalt", shaded(rock, 1.2)),
         main,
         ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
         ("Cobblestone", mixed(ground, rock, 0.55)),
     ]
+    if name in BANDS:
+        kinds.append(("Limestone", BANDS[name]))
     # The id in src/shared/Maps.luau, such as DryDock.
     out = {"id": name.title().replace("_", "")}
     if look["second"]:

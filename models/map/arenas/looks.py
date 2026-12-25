@@ -96,8 +96,8 @@ LOOKS = {
         boulder="#6d7a86",
     ),
 }
-# The usual color of the ground, the roads and the bare cliffs in the pictures, where noise mixes the colors above. average.py
-# measures them. They are what Roblox shows.
+# The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
+# own takes them from the palette above.
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#b17a79"),
     "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#8ca7bb"),
@@ -212,12 +212,29 @@ def mixed(a, b, share):
     )
 
 
+# The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
+# The Dry Dock has none: its salt already is of the material that they use (Limestone).
+BANDS = {
+    "glacier": "#4a8fbe",
+    "crevasse": "#a9715d",
+    "fairground": "#a4766a",
+    "watch_hill": "#c4a26c",
+    "caldera": "#84493a",
+    "slag_works": "#9a6139",
+}
+
+# The maps whose ground is grass.
+MEADOW = ("fairground", "watch_hill")
+
+
 def usual(name):
-    """The colors that average.py found, or those of the palette for a map that has no pictures yet."""
+    """The colors of the ground, the roads, the rock, cut stone and blown dust of a map."""
     look = LOOKS[name]
     bare = mixed(*look["rock"][:2], 0.7)
     found = GROUND.get(name, dict(ground=look["ground"][0], road=look["road"][0], rock=bare))
     # Half way to the palette, so cliffs stand out from the ground.
     rock = mixed(found["rock"], bare, 0.5)
     # Where a quarry was cut into that rock, it's fresh and pale.
-    return found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4)}
+    # Wind blows the bare earth of the roads around where grass grows, and otherwise the ground itself.
+    dust = found["road"] if name in MEADOW else found["ground"]
+    return found | {"rock": rock, "stone": mixed(rock, "#ffffff", 0.4), "dust": dust}

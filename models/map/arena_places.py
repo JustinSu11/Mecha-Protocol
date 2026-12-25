@@ -80,6 +80,8 @@ def boxes(wreck, frame):
 class Land:
     # How much a lift likes to look toward the middle of the arena.
     inward = 0.25
+    # A lift near the stands turns no further from the middle than this, in degrees.
+    aside = 180
 
     def __init__(self, path):
         with np.load(path) as land:
@@ -1029,7 +1031,11 @@ class View:
         around = lambda v: ndimage.convolve1d(v, fan / fan.sum(), mode="wrap")
         self.good = around(np.minimum(self.seen, 1500) / 1500) * 2.2 - around(self.close) * 3
         self.good += around((land.road[rows, columns] < 60)[:, FAR < 420].any(1).astype(float)) * 0.5
-        self.good += land.inward * np.cos(WAYS - math.atan2(-y, -x))
+        middle = math.atan2(-y, -x)
+        self.good += land.inward * np.cos(WAYS - middle)
+        # Whoever looks along the stands has half of the view full of wall.
+        self.wall = (math.hypot(x, y) > RADIUS - 900) & (np.cos(WAYS - middle) < math.cos(math.radians(land.aside)))
+        self.good -= self.wall * 9
 
     def way(self, goal):
         return math.atan2(goal[1] - self.at[1], goal[0] - self.at[0])
@@ -1041,6 +1047,8 @@ class View:
         if gap > far:
             return 0.0
         index = int(round(math.degrees(self.way(goal)) / 3)) % len(WAYS)
+        if self.wall[index]:
+            return 0.0
         line = FAR < gap - wide * 0.8
         hidden = np.median([self.up[(index + k) % len(WAYS)][line].max() if line.any() else -1 for k in (-1, 0, 1)])
         return max(0.0, (top - self.eye) / gap - max(hidden, (top - 92 - self.eye) / gap if wide < 330 else -0.1))
@@ -1082,6 +1090,7 @@ def look(land, fixed, goals=None):
             lights = np.maximum(lights, seen * np.clip(1 - (aside - ASIDE + 8) / 12, 0, 1))
         good += 2 * lights
         near |= lights > 0.6
+        near &= ~view.wall
         if land.faces is not None:  # it keeps looking where it did, unless another way is clearly better
             good[int(land.faces[index] // 3) % len(WAYS)] += 0.6
         best = int(np.where(near, good, -9).argmax()) if near.any() else int(good.argmax())

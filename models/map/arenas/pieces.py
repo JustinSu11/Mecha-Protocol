@@ -201,7 +201,7 @@ def main(name):
             {
                 "colors": {
                     "rock": hexed(look["rock"], "Rock"),
-                    "dust": hexed(look["ground"], "Sand"),
+                    "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
                 },
                 "models": listed,
