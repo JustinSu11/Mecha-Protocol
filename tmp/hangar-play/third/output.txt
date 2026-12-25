@@ -1,0 +1,23 @@
+Third look, local copy. hangar-play f36f41a3, hangar-place 551975c4. Edit, map copy from 2026-12-24 06:54 UTC.
+
+STEP 3 WITH THE PACKAGE AS IT IS
+HANGAR WRONG, build, 0 s:
+dock 03 / 08 / 11 / 15 / 20 / 25 / 28 / 31 is 210 studs from where the scripts expect it
+nothing was changed
+Cause: these 8 docks have the attribute Aside and stand at x -210 of their bay. ready() expects x 0 for all.
+
+STEP 3 WITH ONE LINE CHANGED IN THE LOCAL PLUGIN
+in ready(): CFrame.new(if dock:GetAttribute("Aside") then -210 else 0, 0, OLD_DOCK)
+Ring before: 19433 descendants. ServerStorage before: 17 children.
+HANGAR OK, build, 56 s   ring 22251, HangarBefore 22108, HangarLeftovers 19255, the older one kept as "HangarLeftovers earlier" 558
+HANGAR OK, undo, 1 s     ring 19433 again, ServerStorage as before
+HANGAR OK, build, 8 s    ring 22251
+HANGAR OK, check, 0 s
+HANGAR OK, done, 0 s     ServerStorage as before, 17 children with the same numbers
+Counts, the same in every run: Looks 32, OuterGround 40, Shells 32, Yard 543, YardLook 847, YardTargets 8, meshes of the docks 3200,
+parts of the Looks 1632, parts of the Shells 1344, tags BehindMech 288, Overhead 1136, ServiceArm 64, StageScreen 4, StageStrip 4
+
+RED LINES AFTER THE FIRST BUILD
+rbxassetid://138085518828527 (far_color) x1 and rbxassetid://93113464234097 x9 failed due to: No asset content representation found
+while do_not_fallback_to_baseline is set to true.
+rbxassethash://920b... failed due to: Request must have a PlaceId set. (x1)
