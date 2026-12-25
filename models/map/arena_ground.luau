@@ -962,7 +962,7 @@ function Ground.write(yard, most)
 				look = ROCK
 			end
 			-- The sun bleached what lies flat on top of a cliff.
-			local pale = if look == ROCK and steep < CELL * 0.6 then full - 1 else math.huge
+			local pale = if look == ROCK and steep < CELL * 0.35 then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
