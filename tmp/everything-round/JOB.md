@@ -313,6 +313,17 @@ Pull, then build the code again (step 5): it needs 14ebf27d or newer in it. Firs
 59. **A Kingpin Crate opens as before** (tester kit on, PC): the film is in the code but switched off. Open one Kingpin Crate you have, twice: the short scene plays in the dock, SKIP
     ends it, the parts show, afterwards BUILD and CLIMB IN answer again. No line that starts with "The crate's film".
 
+## M. With the new arena (one client, normal Play; not before the arena thread and the film are done)
+
+Pull, build the code again (step 5). Start from the copy with the new arena, `everything-arena-2.rbxl`, that the arena thread made, not from the old map file.
+
+60. **A long line below FIGHT** (iPhone 7 and iPhone 14 sideways, tester kit on): `PowerLimit` = 2500 on the player, on the client, in the mech in the hangar. The line stands there in two
+    lines, whole: "TAKE PARTS OFF: 2,500 POWER AT MOST". It covers no button. Then without the limit: "CLOAK READY" is one line again.
+61. **The closing arena on an upright iPhone 7:** in a match with bots, once inside and once outside the closing circle. Both lines of the warning are whole, also when they break, and
+    the plate is as high as its words.
+62. **A new player's first fight** (`TesterKit` = `false`, PC): walk to the marker, then stand still for 60 seconds while the target shoots. The mech rocks at no hit, never lies on its
+    side, and after a lost leg it still walks. Then win the fight.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
