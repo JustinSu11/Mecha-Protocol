@@ -22,6 +22,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
    On a WRONG line: write me the lines at once and go on with the next one.
    **Write down the seconds of each. The same steps run in the shared place later, so say what was awkward.**
 4. Take the attributes of these steps away, save the file, close the window.
+   **Known, no find:** 209 more rebuilt guns, legs and other parts and the looks of the 8 bot pilots are in the code already, but their models come with a second swap that
+   gets its own test. Until then these parts show their older model, and their lines in the blueprint look don't fit it.
    **The arena's far backdrop** in this file is up to 60 studs too fat and shows over the real wrecks. It gets new models, so it's no find. For A to C hide it: in
    Edit, `for _, m in workspace.SoloYard.Arena:GetDescendants() do if m:IsA("SpecialMesh") and m.Parent:IsA("BasePart") then m.Parent.Transparency = 1 end end`, only
    in `everything-test.rbxl` after step 5. For D leave it visible.
