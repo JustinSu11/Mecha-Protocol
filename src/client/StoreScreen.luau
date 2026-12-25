@@ -188,7 +188,7 @@ function StoreScreen.start()
 			if bar and part then
 				stat.name.Text = string.upper(bar.name)
 				-- "2,200" reads faster than "2200".
-				stat.value.Text = if bar.value >= 1000 then UiText.number(bar.value) else PartInfo.number(bar.value)
+				stat.value.Text = PartInfo.number(bar.value)
 				stat.bar.set(bar.share, Ui.colors.bone)
 				stat.frame.LayoutOrder = BAR_ORDER[bar.name] or 4 + at
 			end
