@@ -79,6 +79,7 @@ def painted():
         lifts,
         LAND["shore"] if "shore" in LAND else None,
         LAND["blown"],
+        LAND["yards"],
     )
 
 

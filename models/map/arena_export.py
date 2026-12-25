@@ -12,6 +12,7 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     sites   x, y and height of each wreck site, and optionally how far it is turned, in degrees to the left
     faces   which way the mech on each lift looks, in degrees to the left from the east (optional, arena_places.py)
     blown   optional: what the wind left against the lifts, DUST or ROAD
+    yards   optional: trodden ground: x, y, turn in radians to the left, and how far it reaches left, front, right and back of there
     second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
 
 looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
@@ -53,6 +54,8 @@ LIFT, RING, SPUR = 72, 12, 10
 # Around that lies the sand that the wind left against the lift, at least this far out and in tongues much further. The drifts of
 # LiftFrame (wrecks.py) lie on it: on the brown earth of a road they look cut out.
 DRIFT = 40
+# How round the corners of a yard are.
+CORNER = 16
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -154,10 +157,10 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST):
+def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=()):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
-    against the lifts: sand, or the earth of the roads."""
+    against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -225,6 +228,17 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
             worn |= nearest(way + (x, y))[0] + rough < SPUR
         kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
         kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
+    rough = noise(shape, 30, 61) * 4 + noise(shape, 12, 62) * 1.6
+    for x, y, turned, left, front, right, back in yards:
+        u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
+        v = (north - y) * np.cos(turned) - (east - x) * np.sin(turned)
+        # Its corners are round, and its rim runs out in patches.
+        half, deep = (right - left) / 2, (back - front) / 2
+        aside, along = np.abs(u - (left + right) / 2) - half + CORNER, np.abs(v - (front + back) / 2) - deep + CORNER
+        out = np.hypot(np.maximum(aside, 0), np.maximum(along, 0)) + np.minimum(np.maximum(aside, along), 0) - CORNER + rough
+        free = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
+        kind[free & (out < SHOULDER * 0.6)] = PATCH
+        kind[free & (out < 0)] = RUT
     # A patch has no square corners: each soft cell becomes what most of the ground around it is.
     soft = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
     shares = [
@@ -281,7 +295,8 @@ def main(source, folder, looks=None, listed=None):
     lifts = np.c_[land["pads"], land["faces"]] if "faces" in land else ()
     shore = land["shore"] if "shore" in land else None
     blown = land["blown"] if "blown" in land else DUST
-    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown)
+    yards = land["yards"] if "yards" in land else ()
+    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown, yards=yards)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

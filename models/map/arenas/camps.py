@@ -7,116 +7,167 @@ yard of stacked cars in Wreckfest 2 do. Their pictures are linked in docs/maps/a
 
 import math
 from importlib import import_module
+from random import Random
 
 import folders  # noqa: F401  so the landmarks are found
-from draw import Wreck, move, turn
-from props import FLAT
+import numpy as np
 
-# For each map its stops, and for each stop what stands there: its name, where it is in meters, which way it is turned, its paint, and
-# "flat" if a mech stepped on it or how many times as large it is. The first thing stands in the middle, and the others face it.
+from draw import Wreck, move, turn
+from props import FLAT, MADE, made
+
+# For each map its stops, and each stop is a street that looks at the lift: what is tall stands behind, the houses stand wall to wall
+# with their doors to the road, and in front of them is parked what is low. For each thing its name, its paint, and "flat" if a mech
+# stepped on it or how many times as large it is.
 STOPS = {
     "dry_dock": (
         (
-            ("quay_crane", 0, 0, 20, "ochre"), ("tug", -17, -9, 65, "red"), ("boat", -9, -21, 110, "teal"), ("boat", 9, -18, 20, "bone", "flat"),
-            ("box", 15, 7, 8, "red"), ("box", 22, 5, 12, "teal"), ("box", 17, 15, 96, "ochre"), ("truck", -4, 17, -70, "red"),
-            ("shop", -23, 13, 120, "teal"), ("cottage", -31, 0, 80, "red", "flat"), ("street_lamp", 7, 11, 0, "slate"),
+            (("quay_crane", "ochre"), ("tug", "red")),
+            (("cottage", "bone"), ("shop", "teal"), ("cottage2", "ochre"), ("cottage3", "bone")),
+            (("boat", "teal"), ("boat", "red", "flat"), ("truck", "bone")),
         ),
         (
-            ("tug", 0, 0, 24, "teal"), ("tug", 20, 13, -48, "ochre"), ("boat", -17, 9, 74, "red"), ("boat", -21, -7, 95, "teal", "flat"),
-            ("pier", 2, -11, 0, "bone"), ("pier", 10, -11, 0, "bone"), ("pier", 18, -12, -8, "bone", "flat"),
-            ("box", -8, 21, 4, "ochre"), ("box", -1, 23, 91, "red"), ("van", 11, 25, 30, "bone"), ("mast", -28, 16, 0, "red"),
+            (("mast", "red"), ("hold", "red")),
+            (("tug", "teal"), ("tug", "ochre"), ("boat", "red")),
+            (("pier", "bone"), ("pier", "bone"), ("pier", "bone", "flat"), ("box", "teal"), ("box", "ochre")),
         ),
     ),
     "glacier": (
         (
-            ("snow_dish", 0, 0, 40, "bone"), ("snow_cabin", -15, -7, 80, "red"), ("snow_cabin", -14, 9, 100, "orange"),
-            ("snow_cabin", 14, 11, -60, "red", "flat"), ("snow_cat", 11, -11, 140, "orange"), ("snow_cat", 20, -4, 20, "ochre", "flat"),
-            ("tall_tank", 3, 19, 0, "bone"), ("tall_tank", 11, 21, 0, "teal"), ("box", -3, -19, 8, "ochre"), ("box", 5, -21, 94, "red"),
+            (("snow_dish", "bone", 1.6), ("tall_tank", "ochre"), ("tall_tank", "teal")),
+            (("snow_cabin", "red"), ("snow_cabin", "orange"), ("snow_cabin", "teal")),
+            (("snow_cat", "orange"), ("snow_cat", "ochre"), ("snow_cat", "red", "flat"), ("box", "red")),
         ),
         (
-            ("mast", 0, 0, 0, "red"), ("snow_cabin", -11, 5, 90, "teal"), ("snow_cabin", 10, 8, -85, "red"), ("snow_cat", -7, -12, 30, "red"),
-            ("snow_cat", 6, -14, 5, "orange"), ("tall_tank", 19, -5, 0, "ochre"), ("tall_tank", 24, 3, 80, "bone", "flat"),
-            ("box", -20, -4, 2, "teal"), ("box", -21, 5, 88, "ochre"), ("truck", 0, 19, 76, "red"),
+            (("mast", "red"), ("snow_dish", "orange")),
+            (("snow_cabin", "teal"), ("snow_cabin", "red"), ("snow_cabin", "ochre", "flat")),
+            (("snow_cat", "red"), ("snow_cat", "orange"), ("truck", "teal")),
         ),
     ),
     "crevasse": (
         (
-            ("head_frame", 0, 0, 0, "ochre"), ("conveyor", 17, -11, 30, "teal"), ("wagon", -13, -11, 14, "orange"), ("wagon", -6, -10, 14, "red"),
-            ("wagon", 2, -13, 40, "teal", "flat"), ("dumper", -17, 5, 100, "ochre"), ("cabin", -9, 17, 160, "bone"),
-            ("cabin", 5, 19, 190, "orange"), ("cottage", 20, 13, -120, "red", "flat"), ("street_lamp", -21, -3, 0, "slate"),
+            (("head_frame", "ochre"), ("conveyor", "teal")),
+            (("cottage", "bone"), ("cottage2", "orange"), ("cabin", "teal"), ("cottage3", "red")),
+            (("loco", "ochre"), ("wagon", "teal"), ("wagon", "orange"), ("wagon", "red"), ("wagon", "teal", "flat"), ("dumper", "ochre")),
         ),
         (
-            ("bent_head_frame", 0, 0, 30, "red"), ("loco", -12, -13, 20, "ochre"), ("wagon", -5, -10, 20, "teal"), ("wagon", 3, -8, 28, "orange"),
-            ("dumper", 17, 1, 200, "ochre"), ("dumper", 21, 11, 170, "red", "flat"), ("tall_tank", -19, 6, 0, "sage"),
-            ("cabin", 4, 19, 175, "orange"), ("sedan", -7, 15, 60, "bone"), ("mast", -23, 17, 0, "red"),
+            (("bent_head_frame", "red"), ("tall_tank", "bone"), ("tall_tank", "sage")),
+            (("cabin", "orange"), ("cottage", "teal"), ("cottage3", "bone"), ("cabin", "red")),
+            (("dumper", "ochre"), ("dumper", "red", "flat"), ("wagon", "orange"), ("wagon", "teal"), ("wagon", "ochre")),
         ),
     ),
     "fairground": (
         (
-            ("ferris_wheel", 0, 0, 12, "teal"), ("stall", -15, -11, 180, "red"), ("stall", -9, -12, 180, "ochre"), ("stall", -3, -12, 184, "teal"),
-            ("stall", 4, -12, 178, "red", "flat"), ("tent", 17, 3, 0, "red", 1.5), ("tent", -19, 5, 0, "teal"), ("carousel", 15, -13, 0, "red"),
-            ("caravan", -9, 15, 70, "ochre"), ("truck", 6, 17, 100, "teal"),
+            (("ferris_wheel", "teal"), ("tent", "red", 1.4)),
+            (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
+            (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
         (
-            ("tent", 0, 0, 0, "red", 2.1), ("carousel", -17, -9, 0, "teal"), ("helter_skelter", 15, -11, 200, "ochre"),
-            ("trodden_tent", 18, 7, 0, "ochre"), ("stall", -8, -16, 180, "teal"), ("stall", -2, -17, 176, "red"), ("stall", 5, -16, 182, "ochre"),
-            ("caravan", -16, 11, 30, "red"), ("caravan", -7, 18, 100, "teal", "flat"), ("truck", 9, 19, 80, "red"),
+            (("helter_skelter", "ochre"), ("tent", "red", 2.0)),
+            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("stall", "red")),
+            (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            ("coaster_ride", 0, 0, 8, "red"), ("stall", -22, -17, 170, "ochre"), ("stall", -16, -19, 176, "teal"), ("tent", 23, -16, 0, "teal", 1.3),
-            ("caravan", 27, 5, 110, "ochre"), ("trodden_tent", -28, 3, 0, "red"),
+            (("coaster_ride", "red"), ("tent", "teal", 1.3)),
+            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red")),
+            (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
     ),
     "watch_hill": (
         (
-            ("windmill", 0, 0, 200, "red"), ("cottage", -17, -7, 70, "red"), ("cottage", 16, -9, -60, "slate"), ("house", -15, 12, 120, "ochre"),
-            ("tractor", 7, -13, 160, "red"), ("bale", 1, -17, 20, "ochre"), ("bale", 5, -19, 70, "ochre"), ("bale", -4, -19, 120, "ochre"),
-            ("bale", 13, 5, 40, "ochre"), ("cottage", 13, 16, 200, "teal", "flat"),
+            (("windmill", "red"), ("barn", "red")),
+            (("cottage", "bone"), ("house", "ochre"), ("cottage2", "red"), ("cottage3", "teal", "flat")),
+            (("tractor", "red"), ("bale", "ochre"), ("bale", "ochre"), ("bale", "ochre"), ("fence", "bone")),
         ),
         (
-            ("observatory", 0, 0, 180, "sage"), ("mast", 13, 7, 0, "red"), ("cottage", -18, 5, 100, "slate"), ("house", 17, -10, -40, "red"),
-            ("tractor", -11, -13, 30, "ochre"), ("tractor", 8, 17, 100, "red", "flat"), ("bale", -17, -13, 10, "ochre"), ("bale", -20, -9, 60, "ochre"),
-            ("bale", -16, -18, 100, "ochre"), ("dumper", 2, -17, 80, "ochre"),
+            (("observatory", "bone", 1.6), ("mast", "red")),
+            (("house", "red"), ("cottage", "slate"), ("house2", "bone")),
+            (("bale", "ochre"), ("bale", "ochre"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("dumper", "ochre")),
         ),
     ),
     "caldera": (
         (
-            ("derrick", 0, 0, 180, "red"), ("tall_tank", -15, 5, 0, "bone"), ("tall_tank", -15, -5, 0, "sage"), ("tall_tank", -25, 1, 70, "teal", "flat"),
-            ("cabin", 13, 11, 215, "bone"), ("dumper", 10, -15, 100, "ochre"), ("truck", -5, -17, 85, "red"), ("cabin", 20, -3, 270, "sage", "flat"),
-            ("street_lamp", 5, 14, 0, "slate"),
+            (("derrick", "red"), ("tall_tank", "bone"), ("tall_tank", "sage")),
+            (("shop", "bone"), ("cabin", "ochre"), ("cabin", "teal"), ("cottage3", "bone")),
+            (("truck", "red"), ("dumper", "ochre"), ("dumper", "teal", "flat")),
         ),
         (
-            ("bent_derrick", 0, 0, 150, "ochre"), ("derrick", 22, 9, 200, "orange"), ("tall_tank", -13, 11, 0, "bone"), ("tall_tank", -5, 17, 0, "teal"),
-            ("truck", 13, -13, 40, "ochre"), ("dumper", -14, -11, 160, "teal", "flat"), ("cabin", 5, 21, 180, "bone"), ("mast", -22, 0, 0, "red"),
+            (("bent_derrick", "ochre"), ("derrick", "orange")),
+            (("tall_tank", "bone"), ("tall_tank", "teal"), ("cabin", "bone"), ("cabin", "ochre"), ("tall_tank", "sage", "flat")),
+            (("truck", "ochre"), ("dumper", "red"), ("box", "bone")),
         ),
     ),
     "slag_works": (
         (
-            ("pump_house", 0, 0, 0, "teal"), ("acid_pump", 0, -9, 0, "ochre"), ("acid_pump", -12, -3, 90, "red"), ("pipe_rack", 14, 3, 80, "teal"),
-            ("pipe_rack", 14, 11, 80, "teal"), ("pipe_stack", 7, -15, 30, "red"), ("tall_tank", -13, 11, 0, "bone"), ("tall_tank", -4, 14, 0, "sage"),
-            ("truck", -10, -17, 60, "red"), ("cabin", 22, -7, 280, "ochre", "flat"),
+            (("tall_tank", "bone"), ("tall_tank", "sage"), ("pipe_rack", "teal", 1.4)),
+            (("pump_house", "teal"), ("acid_pump", "ochre"), ("acid_pump", "red"), ("pump_house", "bone"), ("cabin", "ochre", "flat")),
+            (("pipe_stack", "red"), ("truck", "bone"), ("pipe_stack", "teal")),
         ),
         (
-            ("derrick", 0, 0, 200, "ochre"), ("acid_pump", -14, -7, 40, "red"), ("acid_pump", -20, 3, 80, "ochre", "flat"), ("pipe_stack", 9, -13, 100, "red"),
-            ("pipe_stack", 15, -9, 70, "red"), ("tall_tank", 16, 7, 0, "teal"), ("tall_tank", 24, 1, 0, "bone"), ("house", -9, 17, 170, "slate"),
-            ("truck", 6, 18, 100, "teal", "flat"), ("box", -21, -14, 20, "red"),
+            (("derrick", "ochre"), ("tall_tank", "teal")),
+            (("house", "bone"), ("acid_pump", "red"), ("acid_pump", "ochre", "flat"), ("cottage2", "teal")),
+            (("truck", "teal"), ("pipe_stack", "red"), ("box", "bone")),
         ),
     ),
 }  # fmt: skip
+# In meters: between two things of a row, how wide the road between the houses and what is parked is, and how far its trodden ground
+# reaches past everything.
+GAP, STREET, YARD = 2.2, 9, 5
+
+
+def extent(name):
+    """From where to where a small thing reaches: left, front, right and back of its middle, in meters."""
+    thing = MADE.setdefault(name, made(name))
+    points = np.array([vertex for vertices, *_ in thing.meshes.values() for vertex in vertices]) / thing.base[0][0]
+    return (*points[:, :2].min(0), *points[:, :2].max(0))
+
+
+def street(rows, random):
+    """Where everything of a stop stands: its name, its frame in meters and its paint."""
+    behind, houses, parked = rows
+    placed, deep = [], 0
+    for things, line in ((parked, -STREET), (houses, 0), (behind, None)):
+        sizes = [more[0] if more and more[0] != "flat" else 1 for _, _, *more in things]
+        ends = [[v * size for v in extent(name)] for (name, *_), size in zip(things, sizes)]
+        long = sum(right - left for left, _, right, _ in ends) + GAP * (len(things) - 1)
+        x = -long / 2
+        for (name, paint, *more), size, (left, front, right, back) in zip(things, sizes, ends):
+            # What is parked ends at the road, the houses begin there, and what is tall stands behind the deepest one.
+            y = line - back if things is parked else (deep + GAP if line is None else line) - front
+            frame = move(x - left, y) @ turn(random.uniform(-4, 4))
+            placed.append((name, frame @ FLAT if more == ["flat"] else frame @ turn(0).Scale(size, 4), paint))
+            x += right - left + GAP
+            if things is houses:
+                deep = max(deep, back - front)
+    return placed
 
 
 def stops(name):
-    """The stops of a map by their names, as wrecks without meshes or anything solid of their own."""
+    """The stops of a map by their names, as wrecks without meshes or anything solid of their own. Their front looks along -Y."""
     import_module(name)  # it has the small things that no other map has
-    made = {}
-    for index, things in enumerate(STOPS[name], 1):
-        stop = Wreck(f"Stop{index}", index)
-        for thing, x, y, turned, paint, *more in things:
-            how = more[0] if more else 1
-            frame = move(x, y) @ turn(turned)
-            stop.put(thing, frame @ FLAT if how == "flat" else frame @ turn(0).Scale(how, 4), paint)
-        made[stop.name] = stop
-    return made
+    stops = {}
+    for index, rows in enumerate(STOPS[name], 1):
+        stop, random = Wreck(f"Stop{index}", index), Random(index)
+        for thing, frame, paint in street(rows, random):
+            stop.props.append((thing, stop.base @ frame, paint))
+        reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
+        ends = max(abs(at.x) for at in reach_) + 7
+        for x in (-ends, ends):
+            stop.props.append(("street_lamp", stop.base @ move(x, -1) @ turn(90), "slate"))
+        stops[stop.name] = stop
+    return stops
+
+
+def yard(stop):
+    """The trodden ground of a stop, in studs of the map: from where to where it reaches, left, front, right and back of its middle."""
+    ends = []
+    for name, frame, _ in stop.props:
+        left, front, right, back = extent(name)
+        at = frame.translation
+        size = max(abs(v) for v in frame.to_scale()[:2])
+        half = max(-left, -front, right, back) * size * 0.6
+        ends.append((at.x - half, at.y - half, at.x + half, at.y + half))
+    ends, more = np.array(ends), YARD * stop.base[0][0]
+    return (*(ends[:, :2].min(0) - more), *(ends[:, 2:].max(0) + more))
 
 
 def reach(stop):

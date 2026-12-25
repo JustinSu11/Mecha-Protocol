@@ -35,7 +35,7 @@ LONGER = 1.3
 PATH = 540
 # How far from the middle of its lift a stop of the show stands, how far beside the way that the lift looks (in degrees), how much
 # higher one end of its ground may be than the other, and how far apart two stops are.
-STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 34, 210
+STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 20, 210
 # What `road` of the land is where most of what drives there already passes by. The road itself reaches to 100.
 ROAD_EDGE = 70
 # How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
@@ -226,14 +226,17 @@ def put_stops(name, land, faces, solids, free):
     across, along = np.meshgrid(axis, axis)
     wide = max(camps.reach(stop) for stop in made.values()) + 5
     round_ = np.hypot(*np.mgrid[-wide : wide + 1 : CELL, -wide : wide + 1 : CELL]) < wide
-    level = (
-        ndimage.maximum_filter(land.height, footprint=round_) - ndimage.minimum_filter(land.height, footprint=round_)
-        < STOP_LEVEL
+    uneven = ndimage.maximum_filter(land.height, footprint=round_) - ndimage.minimum_filter(
+        land.height, footprint=round_
     )
     # The road stays free, but what stands right beside it is seen first.
-    room = level & (ndimage.distance_transform_edt(free) * CELL > wide) & (land.road > ROAD_EDGE + wide * 0.9)
-    beside = np.clip(1 - np.abs(land.road - ROAD_EDGE - wide) / 120, 0, 1)
-    height, placed = footing.raised(land.height, solids), []
+    room = (
+        (uneven < STOP_LEVEL)
+        & (ndimage.distance_transform_edt(free) * CELL > wide)
+        & (land.road > ROAD_EDGE + wide * 0.9)
+    )
+    beside = np.clip(1 - np.abs(land.road - ROAD_EDGE - wide) / 120, 0, 1) - uneven / STOP_LEVEL
+    height, placed, yards = footing.raised(land.height, solids), [], []
     for (x, y), turned in zip(land.pads, faces):
         far = np.hypot(across - x, along - y)
         way = np.degrees(np.arctan2(along - y, across - x)) - turned
@@ -263,13 +266,15 @@ def put_stops(name, land, faces, solids, free):
                 pair.append((axis[column], axis[row]))
             for a, b in pair:
                 # Its front, where the counters and doors are, looks at the lift.
-                front = math.atan2(y - b, x - a) + math.pi / 2 + random.uniform(-0.5, 0.5)
+                front = math.atan2(y - b, x - a) + math.pi / 2 + random.uniform(-0.35, 0.35)
                 frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(front, 4, "Z")
-                placed.append((names[len(placed) % len(names)], frame))
+                stop = names[len(placed) % len(names)]
+                placed.append((stop, frame))
+                yards.append((a, b, front, *camps.yard(made[stop])))
             room &= near > STOP_APART
             good &= near > STOP_APART
     print(name, len(placed), "stops of the show in front of the lifts")
-    return placed, wide
+    return placed, wide, np.array(yards).reshape(-1, 7)
 
 
 def put_edges(name, places, faces, kind, free):
@@ -402,7 +407,10 @@ def fill(name, land, kinds):
 
     # What stands in a stop of the show gets no stones, plants or footprints under it.
     around_lifts = [(x, y, 74 * 1.42) for x, y in ground.pads] + [(x, y, 292) for x, y, *_ in ground.sites]
-    placed, wide = put_stops(name, ground, land["faces"], solids, ~(disks(things, 8) | disks(around_lifts) | wet))
+    placed, wide, land["yards"] = put_stops(
+        name, ground, land["faces"], solids, ~(disks(things, 8) | disks(around_lifts) | wet)
+    )
+    np.savez(run + "land.npz", **land)
     if placed:
         things = np.concatenate([things, [(*frame.translation.xy, wide - 6) for _, frame in placed]])
     trees = [thing["at"][:2] for thing in fixed if thing["kind"] == "tree"]
@@ -419,6 +427,7 @@ def fill(name, land, kinds):
         lifts=np.c_[ground.pads, land["faces"]],
         shore=land.get("shore"),
         blown=land["blown"],
+        yards=land["yards"],
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
