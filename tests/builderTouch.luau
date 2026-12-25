@@ -99,17 +99,24 @@ local screen = thing({
 	asking = function()
 		return false
 	end,
-	confirm = function(text: string, choices: { { text: string } })
+	confirm = function(text: string, choices: { { text: string, run: () -> () } })
 		question, answers = text, {}
 		for _, choice in choices do
-			answers[choice.text] = true
+			answers[choice.text] = choice.run
 		end
 	end,
 })
 -- What the server was asked for, in order: saves and presses of FIGHT.
 local asked: { string } = {}
 local refusal: string? = nil
+-- How often the camera was turned to the pilot and their mech.
+local turned = 0
 local clientModules: { [string]: any } = {
+	StartView = {
+		clear = function()
+			turned += 1
+		end,
+	},
 	FightQueue = {
 		ask = function(join: boolean): (boolean, string?)
 			table.insert(asked, if join then "queue" else "leave")
@@ -323,4 +330,10 @@ calls.exit()
 assert(string.find(question, "movement part", 1, true), "nobody hears why the mech can't be saved: " .. question)
 assert(not answers["SAVE AND LEAVE"], "saving is offered for a mech that can't be saved")
 assert(answers["KEEP BUILDING"] and answers["LEAVE WITHOUT SAVING"], "a player can't stay or leave")
+
+-- Back in the hangar the view kept the builder's direction, and a new player saw a wall instead of their first new gun (in
+-- Studio on 2026-12-25).
+isSpawning = true
+answers["LEAVE WITHOUT SAVING"]()
+assert(turned == 1, "the camera isn't turned to the pilot and the mech after the builder")
 print("ok: taps work after every drag, FIGHT queues from the builder, and an unfinished mech says so on the way out")
