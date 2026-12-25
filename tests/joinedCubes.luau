@@ -584,7 +584,8 @@ do
 	end
 	assert(math.abs(high.X - low.X - 120) < 0.1 and math.abs(high.Z - low.Z - 120) < 0.1, "It is as wide as can be")
 	assert(high.X < 64 and low.X > -64 and high.Z < 64, `It stands {high.X} right, {-low.X} left, {high.Z} behind`)
-	assert(low.Y > 0 and low.Y < 5, `Its feet are {low.Y} studs over the ground`)
+	-- In a dock and on a lift nothing lets it drop. Until 2026-12-25 every mech there hung 2 studs over the floor.
+	assert(math.abs(low.Y) < 0.01, `Its feet are {low.Y} studs over the ground`)
 end
 
 -- In a fight a shield refills 10 seconds after the last hit and is full 5 seconds later. Another hit starts the wait

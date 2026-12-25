@@ -332,7 +332,7 @@ local function world(count: number, needed: number?)
 			end
 			if not mechs[player] then
 				local mech = newMech(Vector3.new(100, 100, 100), Vector3.zero)
-				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, mech:GetAttribute("Height") + 2, 4170))
+				mech.frame = CFrame.new(MIDDLE + Vector3.new(0, mech:GetAttribute("Height"), 4170))
 				mechs[player] = mech
 			end
 			return true
@@ -422,7 +422,7 @@ local function world(count: number, needed: number?)
 	function made.drive(player: number, at: any, size: any?, off: any?): any
 		local mech = mechs[players[player]] or newMech(size or Vector3.new(100, 100, 100), off or Vector3.zero)
 		mechs[players[player]] = mech
-		local height = mech:GetAttribute("Height") + 2
+		local height = mech:GetAttribute("Height")
 		mech.frame = CFrame.new(MIDDLE + at + Vector3.yAxis * height)
 		mech:SetAttribute("Practice", if Vector3.new(at.X, 0, at.Z).Magnitude < YARD then "Yard" else nil)
 		return mech
@@ -704,7 +704,7 @@ local function ride(w: any, riders: { any }): (number, number)
 end
 local function standsOn(mech: any, lift: any, what: string)
 	local _, low = ends(mech)
-	assert(math.abs(low - (lift.CFrame.Position.Y + 3 + 2)) < 0.01, `{what} doesn't stand on its lift`)
+	assert(math.abs(low - (lift.CFrame.Position.Y + 3)) < 0.01, `{what} doesn't stand on its lift`)
 	assert(mech.frame.UpVector.Y > 0.9999, `{what} leans on its lift`)
 	local at = lift.CFrame:PointToObjectSpace((mech.frame * CFrame.new(mech.off)).Position)
 	assert(

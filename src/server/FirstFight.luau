@@ -44,7 +44,9 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 	local zone, arena = Practice.nearest(home)
 	local spot = ClearSpot.find(zone, 0)
 	local build = BotBuilds.painted(StarterKit.build, BotBuilds.COATS[1])
-	local mech = MechAssembly.create(build, CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)))
+	-- It drops the last bit, because the ground there can be uneven.
+	local ground = CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)) + Vector3.yAxis * 2
+	local mech = MechAssembly.create(build, ground)
 	mech.Name = `Target{player.UserId}`
 	PracticeTarget.add(mech, build, arena, player.UserId, function()
 		visit.isDestroyed = true
