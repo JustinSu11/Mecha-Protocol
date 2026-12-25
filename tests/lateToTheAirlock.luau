@@ -110,6 +110,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			Arenas = require("../src/shared/Arenas"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			DockPlan = require("../src/shared/DockPlan"),
@@ -243,6 +244,11 @@ modules.ArenaRotation = nothing
 modules.Funnels = nothing
 modules.MechHealth = nothing
 modules.MoveGuard = nothing
+modules.Dome = {
+	ceiling = function()
+		return 1800
+	end,
+}
 modules.ClanHall = nothing
 modules.Showcase = nothing
 modules.Scavenging = nothing

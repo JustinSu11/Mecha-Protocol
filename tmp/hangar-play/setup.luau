@@ -7,7 +7,7 @@ local Trial = script.Parent
 local AWAY = Vector3.new(16200, 0, 0)
 local STAYS = { HangarRing = true, Perimeter = true, ["Distant foundry"] = true, Elevator = true }
 
-return function()
+return function(withPlugin)
 	local began = os.clock()
 	local yard = workspace.SoloYard
 	assert(not yard:GetAttribute("HangarPlay"), "This copy is already built")
@@ -47,6 +47,13 @@ return function()
 		end
 	end
 	table.insert(said, `moved {moved} parts of the arena, the middle is at {yard:GetPivot().Position}`)
+
+	-- For the rehearsal with the package of tmp/hangar-place, which builds everything else and has every piece by its ID.
+	if withPlugin then
+		yard.Arena:SetAttribute("Middle", pivot.Position + AWAY)
+		workspace:SetAttribute("MechaHangarCopy", true)
+		return table.concat(said, "\n")
+	end
 
 	local ids, pieces = require(Trial.make)()
 	table.insert(said, pieces)

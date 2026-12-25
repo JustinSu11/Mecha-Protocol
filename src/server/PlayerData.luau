@@ -246,6 +246,13 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	if not ok then
 		warn(`Saving {player.UserId} failed: {problem}`)
 	end
+	-- How many saves in a row have failed. The player's screen says so once saving keeps failing.
+	local fails = player:GetAttribute("SaveFails")
+	if not ok then
+		player:SetAttribute("SaveFails", (if type(fails) == "number" then fails else 0) + 1)
+	elseif stored then
+		player:SetAttribute("SaveFails", nil)
+	end
 	return ok and stored, not ok
 end
 

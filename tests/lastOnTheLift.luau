@@ -101,6 +101,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		isSearching = function()
 			return false
 		end,
+		timeLeft = function()
+			return nil
+		end,
 		-- The ride goes on until the test says the lifts are up.
 		launch = function()
 			coroutine.yield()
@@ -174,6 +177,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	modules.Funnels = nothing
 	modules.MechHealth = nothing
 	modules.MoveGuard = nothing
+	modules.Dome = {
+		ceiling = function()
+			return 1800
+		end,
+	}
 	modules.ClanHall = nothing
 	modules.Showcase = nothing
 	modules.Scavenging = {

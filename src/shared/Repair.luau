@@ -10,6 +10,17 @@ local HEALTH_PER_SECOND = 40
 local SCRAP_PER_HEALTH = 0.4
 local BROKEN_COST = 2
 local TINY = 1e-6
+-- Seconds the line saying why a repair stopped stays on the screen.
+local SAYS_FOR = 2.5
+
+export type Stop = "Moving" | "Hit" | "NoScrap" | "Whole"
+
+local STOPS: { [string]: string } = {
+	Moving = "Stand still to repair",
+	Hit = "Hit! Repair stopped",
+	NoScrap = "Out of Scrap",
+	Whole = "Fully repaired",
+}
 
 local function full(state: Damage.State, index: number): number
 	return Parts.list[state.build[index].id].health
@@ -76,6 +87,32 @@ function Repair.step(state: Damage.State, seconds: number, scrap: number): (numb
 		end
 	end
 	return math.min(spent, scrap), joined
+end
+
+-- Why a repair stopped by itself. `condition` is how much of its health the mech has, from 0 to 1. Being hit comes
+-- first, because a hit can also shove a mech that stood still.
+function Repair.whyStopped(isMoving: boolean, wasHit: boolean, condition: number): Stop
+	if wasHit then
+		return "Hit"
+	elseif isMoving then
+		return "Moving"
+	end
+	return if condition >= 1 then "Whole" else "NoScrap"
+end
+
+-- What a pilot reads about their own repair, and whether it is good news. `stopped` is why the last one stopped by
+-- itself and `age` the seconds since then. Nothing when there is nothing to say.
+function Repair.says(isRepairing: boolean, stopped: unknown, age: number): (string?, boolean)
+	if isRepairing then
+		return "Repairing, stay still", true
+	end
+	local text = if type(stopped) == "string" and age < SAYS_FOR then STOPS[stopped] else nil
+	return text, stopped == "Whole"
+end
+
+-- Whether a repair can't start for lack of Scrap. Only a match costs looted Scrap: elsewhere repairs are free.
+function Repair.isOutOfScrap(isInMatch: boolean, scrap: number): boolean
+	return isInMatch and scrap < 1
 end
 
 -- Gives back `health` for free, as a squadmate's repair beam does. Returns the parts that joined the mech again, and

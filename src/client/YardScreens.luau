@@ -1,7 +1,8 @@
 --!strict
--- Draws the big screens on the yard's stage: the mechs of the lobby's top performers, one at a time, turning, with a name beside it, and below it
--- when the next match starts. The frames are mechs.jpg and strip.jpg in docs/screens/yard, and their sizes are twice the ones
--- here. Each device builds the mech itself, and only for screens that it can see. src/server/YardShow.luau says whose turn it is.
+-- Draws the big screens on the yard's stage: the mechs of the lobby's top performers, one at a time, turning, with a name
+-- beside it, or the scores while a fight is on. The strip below says when the next match starts or how the fight stands. The
+-- frames are mechs.jpg, scores.jpg and strip.jpg in docs/screens/yard, and their sizes are twice the ones here. Each device
+-- builds the mech itself, and only for screens that it can see. src/server/YardShow.luau says whose turn it is.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
@@ -11,7 +12,10 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local YardShow = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("YardShow"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
+local UiText = require(Shared:WaitForChild("UiText"))
+local YardShow = require(Shared:WaitForChild("YardShow"))
 
 local YardScreens = {}
 
@@ -25,17 +29,27 @@ local REACH, FLATTEST = 3200, 0.2
 local AT_ONCE, STEPS, FADE = 8, 30, 0.3
 -- The text's column, and the dashes that count the turns.
 local COLUMN, DASH, DASH_GAP = 318, 22, 7
+-- The table of scores: where its first row starts, how high a row is and how far apart they are, and how much of a row the
+-- line below the best squad fills.
+local ROWS_TOP, ROW, ROW_STEP, LONGEST = 82, 62, 68, 0.92
 
 local WHITE, SOFT, DIM = Color3.fromHex("#f4f6f8"), Color3.fromHex("#c9d0d8"), Color3.fromHex("#6d747e")
 local INK, PLATE, STRIP_COLOR = Color3.fromHex("#10141a"), Color3.fromHex("#1b1e22"), Color3.fromHex("#101214")
 local WALL, WALL_LIT, FLOOR = Color3.fromHex("#2b3036"), Color3.fromHex("#59626b"), Color3.fromHex("#33393f")
+local PLACE, OUT, ROW_COLOR = Color3.fromHex("#b4bdc7"), Color3.fromHex("#8d959f"), Color3.fromHex("#24272c")
 local BOLD = Font.new(Ui.fonts.title.Family, Enum.FontWeight.Bold)
+
+-- The scores of the fight that is on, or of the one that just ended.
+type Fight = { text: string, isOver: boolean, alive: number, scores: { YardShow.Score } }
 
 type Screen = {
 	part: BasePart,
 	gui: SurfaceGui,
 	view: ViewportFrame,
 	write: (YardShow.Turn?) -> (),
+	-- Shows the table of scores over everything else, or takes it away.
+	list: (Fight?) -> (),
+	listed: Fight?,
 	-- The turn that the text is about, the one whose mech stands in the window since `from`, and the one being built.
 	written: YardShow.Turn?,
 	shown: YardShow.Turn?,
@@ -46,6 +60,7 @@ type Screen = {
 
 local screens: { [Instance]: Screen } = {}
 local turn: YardShow.Turn? = nil
+local fight: Fight? = nil
 
 local function box(parent: Instance, x: number, y: number, width: number, height: number, color: Color3): Frame
 	local frame = Instance.new("Frame")
@@ -113,6 +128,73 @@ local function surface(part: BasePart, canvas: Vector2, color: Color3): (Surface
 	return gui, wall
 end
 
+-- A white tag in the top left corner. Its text is as wide as `width`.
+local function tagOn(parent: Instance, text: string, width: number): (Frame, TextLabel)
+	local tag = box(parent, 32, 31, width, 40, WHITE)
+	local words = Ui.label(tag, text, 23, Ui.fonts.title)
+	words.Size, words.TextColor3 = UDim2.fromScale(1, 1), INK
+	words.TextXAlignment = Enum.TextXAlignment.Center
+	return tag, words
+end
+
+-- The table of scores. Returns the plate it stands on and what fills it.
+local function drawScores(wall: Frame): (Frame, (Fight) -> ())
+	local plate = box(wall, 0, 0, CANVAS.X, CANVAS.Y, Color3.new(1, 1, 1))
+	plate.Visible = false
+	plate.ZIndex = 2
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 30
+	shade.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromHex("#3b434b")),
+		ColorSequenceKeypoint.new(0.7, ROW_COLOR),
+		ColorSequenceKeypoint.new(1, ROW_COLOR),
+	})
+	shade.Parent = plate
+	local tag, words = tagOn(plate, "", 65)
+
+	type Row = { frame: Frame, place: TextLabel, names: TextLabel, score: TextLabel, line: Frame }
+	local rows: { Row } = {}
+	local wide = CANVAS.X - 64
+	for index = 1, YardShow.ROWS do
+		local frame = box(plate, 32, ROWS_TOP + (index - 1) * ROW_STEP, wide, ROW, ROW_COLOR)
+		local function text(x: number, width: number, font: Font): TextLabel
+			local new = Ui.label(frame, "", 32, font)
+			new.Position, new.Size = UDim2.fromOffset(x, 0), UDim2.fromOffset(width, ROW - 4)
+			return new
+		end
+		local place, names = text(17, 35, Ui.fonts.title), text(67, 500, Ui.fonts.title)
+		place.TextColor3 = PLACE
+		-- As tall as letters of 32 pixels, which only the names of a big squad get smaller than.
+		names.Position, names.Size = UDim2.fromOffset(67, (ROW - 4 - 47) / 2), UDim2.fromOffset(500, 47)
+		names.TextScaled, names.RichText = true, true
+		local score = text(wide - 17 - 124, 124, BOLD)
+		score.TextXAlignment = Enum.TextXAlignment.Right
+		rows[index] =
+			{ frame = frame, place = place, names = names, score = score, line = box(frame, 0, ROW - 4, 0, 4, WHITE) }
+	end
+
+	return plate,
+		function(now)
+			words.Text = if now.isOver then "FINAL" else "LIVE"
+			tag.Size = UDim2.fromOffset(if now.isOver then 80 else 65, 40)
+			for index, row in rows do
+				local entry = now.scores[index]
+				row.frame.Visible = entry ~= nil
+				if entry then
+					local names = UiText.escape(string.upper(entry.names))
+					row.place.Text, row.score.Text = tostring(entry.place), UiText.number(entry.score)
+					row.names.Text = if entry.alive then names else `<s>{names}</s>`
+					row.names.TextColor3 = if entry.alive then WHITE else OUT
+					row.score.TextColor3 = if entry.alive then WHITE else OUT
+					row.frame.BackgroundTransparency = if entry.alive then 0.12 else 0.4
+					-- A destroyed squad can't win anymore, so nothing measures it.
+					row.line.Visible = entry.alive
+					row.line.Size = UDim2.new(entry.share * LONGEST, 0, 0, 4)
+				end
+			end
+		end
+end
+
 local function draw(part: BasePart): Screen
 	local gui, wall = surface(part, CANVAS, Color3.new(1, 1, 1))
 	local shade = Instance.new("UIGradient")
@@ -147,10 +229,7 @@ local function draw(part: BasePart): Screen
 	})
 	fade.Parent = plate
 
-	local tag = box(wall, 32, 31, 126, 40, WHITE)
-	local tagText = Ui.label(tag, "TOP PILOTS", 23, Ui.fonts.title)
-	tagText.Size, tagText.TextColor3 = UDim2.fromScale(1, 1), INK
-	tagText.TextXAlignment = Enum.TextXAlignment.Center
+	tagOn(wall, "TOP PILOTS", 126)
 
 	-- As tall as letters of 66 pixels, which only a long name gets smaller than.
 	local name = label(wall, 150, 98, 66, BOLD, WHITE)
@@ -158,6 +237,7 @@ local function draw(part: BasePart): Screen
 	local notes = { label(wall, 248, 40, 31, Ui.fonts.title, SOFT), label(wall, 290, 40, 31, Ui.fonts.title, SOFT) }
 	local dashes = box(wall, 32, 404, COLUMN, 5, WHITE)
 	dashes.BackgroundTransparency = 1
+	local scores, fill = drawScores(wall)
 
 	return {
 		part = part,
@@ -165,6 +245,14 @@ local function draw(part: BasePart): Screen
 		view = view,
 		from = 0,
 		seen = false,
+		list = function(now)
+			scores.Visible = now ~= nil
+			-- A mech that nobody sees costs nothing.
+			view.Visible = now == nil
+			if now then
+				fill(now)
+			end
+		end,
 		write = function(now)
 			number.Text = if now then tostring(now.place) else ""
 			name.Text = if now then string.upper(now.name) else "NOBODY YET"
@@ -232,6 +320,14 @@ end
 local function check(screen: Screen)
 	local now = turn
 	screen.seen = canSee(screen)
+	-- The scores change all the time, so a screen that nobody sees only gets them once somebody looks.
+	if screen.listed ~= fight and (screen.seen or not fight) then
+		screen.listed = fight
+		screen.list(fight)
+	end
+	if fight then
+		return
+	end
 	if not now or screen.shown == now or screen.building == now then
 		return
 	end
@@ -290,15 +386,36 @@ local function follow(tag: string, add: (BasePart) -> (), remove: (Instance) -> 
 	end
 end
 
--- What the server publishes about the next match. `Players` is how many are queued for it.
-local function nextMatch(): { string }
-	local state = ReplicatedStorage:FindFirstChild("MatchState")
+-- The scores the server publishes during a fight, and until the results close.
+local function readFight(state: Instance?): Fight?
+	local phase = state and state:GetAttribute("Phase")
+	local text = state and state:GetAttribute("Scoreboard")
+	if (phase ~= "Fight" and phase ~= "End") or typeof(text) ~= "string" or text == "" then
+		return nil
+	end
+	local isOver = phase == "End"
+	if fight and fight.text == text and fight.isOver == isOver then
+		return fight
+	end
+	local rows = Scoreboard.decode(text)
+	local alive = 0
+	for _, row in rows do
+		alive += if row.alive then 1 else 0
+	end
+	return { text = text, isOver = isOver, alive = alive, scores = YardShow.scores(rows) }
+end
+
+-- What the server publishes about the fight that is on, or about the next one. `Players` is how many are queued for it.
+local function news(state: Instance?): { string }
+	local left = state and state:GetAttribute("TimeLeft")
+	if fight and not fight.isOver and typeof(left) == "number" then
+		return YardShow.fightStrip(left, fight.alive)
+	end
 	local queued = state and state:GetAttribute("Players")
-	local timeLeft = state and state:GetAttribute("TimeLeft")
 	local isWaiting = state ~= nil and state:GetAttribute("Phase") == "Break"
 	return YardShow.strip(
 		if typeof(queued) == "number" then queued else 0,
-		if isWaiting and typeof(timeLeft) == "number" then timeLeft else nil
+		if isWaiting and typeof(left) == "number" then left else nil
 	)
 end
 
@@ -321,7 +438,7 @@ function YardScreens.start()
 		if not strips[part] then
 			local gui, say = drawStrip(part)
 			strips[part] = { gui = gui, say = say }
-			say(nextMatch())
+			say(news(ReplicatedStorage:FindFirstChild("MatchState")))
 		end
 	end, function(part)
 		local strip = strips[part]
@@ -336,8 +453,10 @@ function YardScreens.start()
 		waited, checked = waited + passed, checked + passed
 		if checked > 0.25 then
 			checked = 0
+			local state = ReplicatedStorage:FindFirstChild("MatchState")
+			fight = readFight(state)
 			checkAll()
-			local says = nextMatch()
+			local says = news(state)
 			for _, strip in strips do
 				strip.say(says)
 			end
@@ -347,7 +466,7 @@ function YardScreens.start()
 		end
 		waited = 0
 		for _, screen in screens do
-			if screen.seen and screen.shown then
+			if screen.seen and screen.shown and not fight then
 				local round = (os.clock() - screen.from) / YardShow.SECONDS
 				PartPreview.aim(screen.view, PartPreview.TURN + round * 2 * math.pi)
 			end

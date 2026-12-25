@@ -2,6 +2,46 @@
 
 Every screen is designed before it is built. See [Screens](../../AGENTS.md#screens). This folder holds a picture of each designed frame, so both agents can see it without opening the design itself.
 
+## The colors
+
+Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. The same day he asked for the screens to look like these pictures "with colors and design", so their layout counts too. Everywhere else in this folder only what is on a screen still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../DESIGN.md#look-of-the-screens).
+
+- **From [War Robots](https://store.steampowered.com/app/767560/War_Robots/):** one bright button against quiet panels.
+- **From [The Crew Motorfest](https://store.steampowered.com/app/2698940/The_Crew_Motorfest/):** few colors, so the menu stays out of the way.
+- **From [Metaphor: ReFantazio](https://store.steampowered.com/app/2679460/Metaphor_ReFantazio/):** only how the colors of a button switch under the pointer.
+- **Readable for everyone:** a contrast of 4.5 to 1 for small text and 3 to 1 for big text, and never a color alone, after the Xbox guidelines [102](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/102) and [103](https://learn.microsoft.com/gaming/accessibility/xbox-accessibility-guidelines/103).
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hangar | [hangar](colors/hangar.jpg) |
+| Featured | [shop](colors/shop.jpg) |
+| Builder | [builder](colors/builder.jpg) |
+| Fight | [fight](colors/fight.jpg) |
+| Parts tab of the shop, in the same colors. Justin hasn't seen this one yet | [parts](colors/parts.jpg) |
+| End of a match, in the same colors. Justin hasn't seen this one yet | [results](colors/results.jpg) |
+
+## The game in this design
+
+What the game's own code draws since 2026-12-24, next to the pictures above. Drawn without Roblox by a stand-in, so the letters and shadows can differ a little in the game, and the models on the cards are samples. Justin asked for this look and hasn't seen these pictures yet.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hangar | [hangar](game/hangar.jpg) |
+| Featured | [featured](game/featured.jpg) |
+| Parts tab of the shop | [parts](game/parts.jpg) |
+| Builder | [builder](game/builder.jpg) |
+| Builder with the parts out | [builder-parts](game/builder-parts.jpg) |
+| Fight | [fight](game/fight.jpg) |
+| End of a match | [results](game/results.jpg) |
+
+Claude's choices, not Justin's:
+
+- On a phone the hangar's buttons stay folded into one hamburger button, as Justin asked on 2026-12-21. The design shows them open.
+- FIRE and the other touch buttons keep their places, where a thumb already knows them.
+- The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
+- The timers of offers sit on a dark plate, so they can be read on any picture.
+- The lines of who destroyed whom, and those above and below the crosshair, sit on dark plates too. On orange sand the red names couldn't be read.
+
 ## Shop, Robocraft look
 
 Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocraft's that still sell like the top Roblox games. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/WSzwGWp2JAQuozyn6vQKUw), which only Justin can open. The line icons stand where the game shows its own models. Prices in [PRICE] are not set in the design, and the other numbers are sample data.
@@ -27,6 +67,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | Colors, type and buttons | [style](shop-robocraft/style.jpg) |
 | Buy buttons and offers | [buy-buttons](shop-robocraft/buy-buttons.jpg) |
 | Pages on an upright phone | [pages-upright](shop-robocraft/pages-upright.jpg): a part, a crate and a mech look |
+| BUY stays in sight on a part's page | [page-buttons](shop-robocraft/page-buttons.jpg): a TV, a phone on its side and an upright phone, drawn from the game's code |
 
 The upright phone was drawn by Claude on 2026-12-23 ([canvas](https://claude.ai/artifact/AqyRmg6pgsxPXodzERnnef), which only Justin can open), because a page squeezed its text into the right 40% of the screen there and broke words in the middle. The 3D view goes on top and the panel below it over the full width, as [Android's layout guide](https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts) says for narrow screens: "place the supporting content below the main content". BACK, "Drag to turn" and the buttons of a mech look stay inside the view, so they never cover the panel. On every other screen a page stays as it was. That is Claude's choice, not approved by Justin yet. In the game the panel has no colored strip on top yet, as on the other screens.
 
@@ -139,6 +180,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | --- | --- | --- |
 | Hangar, on foot | [hangar](robocraft/hangar.jpg) | yes |
 | Fight | [fight](robocraft/fight.jpg) | yes |
+| Tags over squadmates and spotted enemies, and the Spot button | [tags](robocraft/tags.jpg), [upright phone](robocraft/tags-upright.jpg) | yes, tried in Studio on 2026-12-24 with emulated phones and a match set up by hand |
 | End of a match | [results](robocraft/results.jpg) | yes |
 | Your parts | [parts](robocraft/parts.jpg) | yes |
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
@@ -153,11 +195,13 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 
 The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint. On a phone on its side that is too low for two lines of blocks as well, the search box is left out (Claude's choice).
 
+The tags were drawn by Claude on 2026-12-24, after Justin said yes to blue tags on squadmates and red ones on spotted enemies. They haven't seen the frames yet. The name with a bar under it comes from [Robocraft's spotting](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and the bars over allies and detected enemies are like [World of Tanks'](https://modernarmor.worldoftanks.com/cms/guides/game-hud). The rules are in [Friendly and hostile mechs](../DESIGN.md#friendly-and-hostile-mechs).
+
 In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
 
 What the game does differently in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE have buttons of their own, so phones can reach them. The time left in the match sits on the bar. The kinds use the same small part pictures as the parts window, and there is no red dot. An upright phone has no quick slots.
 
-What the game does differently in a fight: there is no list of who destroyed whom yet, and the score and the damage sit in the top left corner with the other lines.
+What the game does differently in a fight: the score and the damage sit in the top left corner with the other lines. The list of who destroyed whom is at the top right as in the picture, with the newest line at the bottom (Claude's choice). It moves below whatever else is up there, such as the weapons on an upright phone.
 
 ## Shop
 
@@ -249,7 +293,7 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
 
 ## Fight HUD: weapon energy
 
@@ -282,4 +326,4 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 
 ## The yard: the big screens
 
-Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.
+Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. While a fight is on, the screens show the [scores](yard/scores.jpg) of the best five squads, and the strips the time and the mechs that are left. Until the results close, LIVE says FINAL. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.

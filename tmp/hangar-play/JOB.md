@@ -60,6 +60,27 @@ The colors, the lettering, the lamps and the bay numbers changed, and there is t
 5. In Play at level 1: `out` and `stage`.
 6. Stop Play, close your window without saving, push, report.
 
-## Again, once the pieces are uploaded
+## Third look: everything uploaded, built by the package for the shared place (about 40 minutes)
 
-The same without the fourth file in step 2: then nothing is made in memory, and Play shows everything. Folder `tmp/hangar-play/third`.
+This is also the rehearsal of `tmp-hangar-place/JOB.md`, which later runs in the shared place. Only the local copy, nothing uploaded, nothing
+published. No other window may measure frame rates meanwhile. Pictures to the branch `tmp/hangar-play-pictures`, folder `tmp/hangar-play/third`, all
+lines in `output.txt`.
+
+1. A fresh folder with the newest `tmp/hangar-play`, as in steps 1 and 2 at the top but **without** the fourth file, and `tmp-hangar-place` from
+   the newest `tmp/hangar-place`. Put its `HangarPlace.rbxmx` into the Plugins folder, then open `play.rbxl`.
+2. Edit: `return require(game.ReplicatedStorage.HangarPlay.setup)(true)`. It only takes the old arena away.
+3. `workspace:SetAttribute("MechaHangar", "build")`. Wait for the line with `HANGAR OK` or `HANGAR WRONG`, and write down the seconds. Then `undo`,
+   then `build` again, then `check`, then `done`, each with its line. Every one has to say OK. If one says WRONG, push its lines and tell me.
+   Take the plugin out of the folder afterwards.
+4. `return require(game.ReplicatedStorage.HangarPlay.edit).mechs()`.
+5. Highest quality level: `own`, `hall`, `out`, `gate`, `outside`, `tall`, `across`, `targets`, `stage`, `screen`. In `tall`, does the biggest mech touch
+   the gate anywhere?
+6. Quality level 1 and level 3: `outside`, `across`, `stage`, `own`, `high`. At level 1 the far side of the yard and the stage now come from the
+   backdrop. Is there a hole, a doubled edge or a color that doesn't fit? Compare each with the same view at the highest level.
+7. Play, highest level, hands off until `PLAYTEST DONE`. Keep every `PLAYTEST` line and every red line. The lines `Fight` and `End` have to show
+   five squads with their scores, LIVE and then FINAL, and nothing cut off.
+8. In Play, `workspace:SetAttribute("PlayFight", "Fight")` on the client, then `PlayView` = `screen`, `strip` and `stage`. The same with `End`. Compare
+   with `docs/screens/yard/scores.jpg`. Then `PlayFight` = nil, and `screen` once more.
+9. In Play at level 1 and level 3: `out`, `stage`, `outside`.
+10. `PlayView` = `free`. Walk to the lift, ride it up and down, plug in, drive out through the gate. The arms at the sides come up to the mech. Stop
+    Play, close your window without saving, push, report.

@@ -2,6 +2,7 @@
 -- The match controller owns readiness and calls launch once with the locked-in roster.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
@@ -10,6 +11,9 @@ local SpawnPlan = require(script.Parent.SpawnPlan)
 
 -- How high above the platform a mech's pivot can be while it stands on it, in studs. A bigger mech's can be higher.
 local HIGHEST = 147
+-- Seconds the lid over a lift takes to slide open, and how far under the lowered platform it then waits, in studs. The floor of the
+-- shaft is a little deeper.
+local OPEN, LID_UNDER = 1.5, 15
 -- Seconds the last part of the ride takes, up into the arena. The arrivals in src/client/LookShows.luau end within it.
 local RISE = 4.5
 -- Seconds the doors of the airlocks take to shut, and the platforms to go down.
@@ -17,6 +21,9 @@ local SHUT, SINK = 2, 5
 -- Seconds the loading screen gets to cover the view before the mechs move to their lifts, and how long it then stays: until the
 -- arena is there on every player's device, but never so short that it only flashes or so long that one slow device holds up all.
 local COVER, LOAD_LEAST, LOAD_MOST = 1, 3, 8
+-- Seconds over which the lifts of a map with a yard get dug into the arena, behind the loading screen, each with its mechs. Digging
+-- one takes about 60 ms with the shafts for the biggest mechs, so all 16 at once stopped the game for a second.
+local ARRIVE = 2
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
@@ -27,6 +34,8 @@ type Passenger = {
 	anchored: boolean,
 	offset: CFrame,
 	start: CFrame,
+	-- Whether it isn't in the world yet when the launch starts. A mech that left the world since then stays out.
+	isNew: boolean,
 }
 type Trip = {
 	airlock: Model,
@@ -40,6 +49,8 @@ local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
 local surveys = 0
+-- Seconds until the lifts are up, once a loading screen has gone away. Otherwise nothing.
+local ride: number? = nil
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -137,6 +148,12 @@ function Launch.isRunning(yard: Model): boolean
 	return state == "Loading" or state == "Launching"
 end
 
+-- Seconds until the lifts are up. Nothing while a loading screen covers the way to them, because nobody knows then how long the
+-- slowest device takes, and nothing in a hangar whose platforms go down, where the ride always takes as long as the match clock says.
+function Launch.timeLeft(): number?
+	return ride
+end
+
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(not Launch.isRunning(yard), "Launch in progress")
@@ -145,6 +162,10 @@ function Launch.reset(yard: Model)
 		lifts = Lifts.take(yard)
 	end
 	for _, lift in lifts do
+		if lift.hole then
+			-- Putting the ground back takes a moment too, so each lift gets its own frame.
+			task.wait()
+		end
 		Lifts.remove(lift)
 	end
 	for _, lock in group(group(yard, "HangarRing"), "Airlocks"):GetChildren() do
@@ -182,7 +203,7 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 	local found = sites
 	assert(found, "Still looking for places for the lifts")
 	assert(#found >= count, `Found only {#found} places for {count} lifts`)
-	local middle = yard:GetPivot()
+	local middle = Arenas.frame(yard)
 	local spots: { SpawnPlan.Spot } = {}
 	for index, site in found do
 		local offset = middle:PointToObjectSpace(site.Position)
@@ -199,7 +220,10 @@ local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> 
 	-- One clock and one final update for the whole roster, even on slow frames.
 	local elapsed = 0
 	repeat
-		elapsed += RunService.Heartbeat:Wait()
+		local passed = RunService.Heartbeat:Wait()
+		elapsed += passed
+		local left = ride
+		ride = if left then math.max(left - passed, 0) else nil
 		local t = math.min(1, elapsed / seconds)
 		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
@@ -223,6 +247,7 @@ local function carry(trip: Trip, frame: CFrame)
 	end)
 end
 
+-- Bots of a map with a yard aren't in the world yet. They come in on their lifts, behind the loading screen.
 -- `sweep` takes out whoever got into an airlock too late. It runs when the doors have shut, and once more when the
 -- platforms are down, because a player's own device hears of the door a moment later.
 function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
@@ -276,6 +301,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				anchored = root.Anchored,
 				offset = offset,
 				start = start,
+				isNew = model.Parent == nil,
 			})
 		end
 		trips[i] = {
@@ -290,12 +316,22 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	local isInYard = Launch.isInYard(squads[1].airlock)
 	yard:SetAttribute("LiftState", if isInYard then "Loading" else "Launching")
 	local ok, problem = pcall(function()
-		-- How many players' devices still load the ground around their lift.
-		local loading = 0
-		for index, trip in trips do
+		local function dig(index: number, trip: Trip)
 			Lifts.place(yard, lifts[index], places[index])
 			trip.platform.CFrame = home(trip.platform) - down
 		end
+		-- An open lid waits here. Beside its shaft, it is only just under the ground. Devices draw far ground coarser, and it showed
+		-- through.
+		local function stow(trip: Trip)
+			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
+		end
+		if not isInYard then
+			for index, trip in trips do
+				dig(index, trip)
+			end
+		end
+		-- How many players' devices still load the ground around their lift.
+		local loading = 0
 		for index, trip in trips do
 			for j, passenger in trip.passengers do
 				passenger.root.Anchored = true
@@ -304,7 +340,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 					loading += 1
 					task.spawn(function()
 						local loaded, message = pcall(function()
-							player:RequestStreamAroundAsync(home(trip.platform).Position, LOAD_MOST)
+							player:RequestStreamAroundAsync(places[index].Position, LOAD_MOST)
 						end)
 						loading -= 1
 						if not loaded then
@@ -318,13 +354,26 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			-- Justin chose this on 2026-12-24: nothing opens in the hangar. The players get a loading screen, and when it goes
 			-- away they are on the lift that brings them up. Each device shows it while the state is "Loading".
 			task.wait(COVER)
-			for _, trip in trips do
-				carry(trip, trip.platform.CFrame)
-			end
+			local mechs = workspace:FindFirstChild("Mechs")
+			assert(mechs, "Missing the Mechs folder")
 			local waited = 0
+			for index, trip in trips do
+				dig(index, trip)
+				-- The pilot of a mech as high as the shaft has their camera right under the lid, so it is open before anyone looks.
+				stow(trip)
+				carry(trip, trip.platform.CFrame)
+				for _, passenger in trip.passengers do
+					if passenger.isNew then
+						passenger.model:PivotTo(trip.platform.CFrame * passenger.offset)
+						passenger.model.Parent = mechs
+					end
+				end
+				waited += task.wait(ARRIVE / #trips)
+			end
 			while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
 				waited += task.wait()
 			end
+			ride = RISE
 			yard:SetAttribute("LiftState", "Launching")
 		else
 			travel(trips, SHUT, function(trip, t)
@@ -341,10 +390,14 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			for _, trip in trips do
 				carry(trip, home(trip.platform) - down)
 			end
+			travel(trips, OPEN, function(trip, t)
+				trip.hatch.CFrame = home(trip.hatch)
+					* CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
+			end)
+			for _, trip in trips do
+				stow(trip)
+			end
 		end
-		travel(trips, 1.5, function(trip, t)
-			trip.hatch.CFrame = home(trip.hatch) * CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
-		end)
 		for _, trip in trips do
 			for _, passenger in trip.passengers do
 				-- Mech looks have an arrival of their own while the lift comes up.
@@ -376,6 +429,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 		end
 	end
+	ride = nil
 	if not ok then
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)

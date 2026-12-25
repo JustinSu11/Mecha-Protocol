@@ -10,6 +10,7 @@ local ArenaRotation = require(script.Parent.ArenaRotation)
 local BotPlan = require(script.Parent.BotPlan)
 local BotSquads = require(script.Parent.BotSquads)
 local Docks = require(script.Parent.Docks)
+local Dome = require(script.Parent.Dome)
 local Fights = require(script.Parent.Fights)
 local Funnels = require(script.Parent.Funnels)
 local MatchClock = require(script.Parent.MatchClock)
@@ -196,6 +197,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		failed = false
 		local squads: { ArenaLaunch.Squad } = {}
 		local riders: { [number]: { ArenaLaunch.Rider } } = {}
+<<<<<<< HEAD
 		local function ride(player: Player, mech: Model, squad: number, airlock: Model)
 			fighters[player], squadOf[player] = mech, squad
 			local save = PlayerData.get(player)
@@ -207,6 +209,36 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				together = {}
 				riders[squad] = together
 				table.insert(squads, { airlock = airlock, riders = together })
+=======
+		for _, entry in findWaiting() do
+			local player, mech = entry.player, entry.mech
+			local isIn = guard(`Boarding {player.UserId}`, function()
+				if not hasYard and (claims[entry.airlock] ~= entry.squad or isTooStrong(mech, limit)) then
+					-- It can't come along, and the floor is about to drop.
+					Docks.dock(player)
+					return
+				end
+				fighters[player], squadOf[player] = mech, entry.squad
+				local save = PlayerData.get(player)
+				launchedWith[player] = if save then save.builds[save.selected] else nil
+				mech:SetAttribute("InMatch", true)
+				mech:SetAttribute("Ceiling", Dome.ceiling())
+				MoveGuard.pause(mech)
+				local together = riders[entry.squad]
+				if not together then
+					together = {}
+					riders[entry.squad] = together
+					table.insert(squads, { airlock = entry.airlock, riders = together })
+				end
+				table.insert(together, { model = mech, player = player })
+			end)
+			if not isIn then
+				-- Whoever didn't make it sits this match out, away from the floor that drops.
+				fighters[player], squadOf[player] = nil, nil
+				guard(`Docking {player.UserId}`, function()
+					Docks.dock(player)
+				end)
+>>>>>>> feat/yard-screens
 			end
 			table.insert(together, { model = mech, player = player })
 		end
@@ -630,12 +662,28 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 
+		-- What the HUD needs to tell a squad that isn't ready how long it would take.
+		local function squadsWith(squads: number, filled: number): MatchClock.Counts
+			return { all = Squads.count(), ready = squads, bots = filled, needed = needed, alive = 0, launched = false }
+		end
+		local wait =
+			MatchClock.waitIfReady(clock, squadsWith(ready + 1, countBots(waiting, ready + 1, #airlocks, needed)))
+		published:SetAttribute("WaitIfReady", if wait then math.ceil(wait) else nil)
+		-- Whether the time left ends in a launch. With nobody ready it runs out and nothing happens.
+		published:SetAttribute("Starting", MatchClock.hasEnough(squadsWith(ready, bots)))
+
 		published:SetAttribute("Phase", clock.phase)
+<<<<<<< HEAD
 		published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 		-- The players who wait and the mechs of the bots that would join them now, such as "4 players and 12 bots".
 		published:SetAttribute("Players", mechs)
 		local joining = if adminBots then bots else BotPlan.boarding(bots, stock, needed - queued)
 		published:SetAttribute("Bots", joining * squadSize)
+=======
+		published:SetAttribute("TimeLeft", math.ceil(ArenaLaunch.timeLeft() or clock.timeLeft))
+		published:SetAttribute("Ready", shown)
+		published:SetAttribute("Needed", needed)
+>>>>>>> feat/yard-screens
 		published:SetAttribute("Alive", alive)
 		published:SetAttribute("AdminBots", adminBots)
 		for _, player in Players:GetPlayers() do

@@ -3,14 +3,14 @@
 local OfferFit = {}
 
 -- How high a card is for its width where there is room. The lowest and the widest it gets, in pixels.
-local HIGH, LOWEST, WIDEST = 0.42, 150, 900
+local HIGH, LOWEST, WIDEST = 0.42, 150, 1300
 -- The heading above the cards and the gaps around both, in pixels. The wide card has a thick edge below it as well.
 local HEADING, WIDE_HEADING = 52, 60
 -- What the gaps and the edge take when there is no heading.
 local GAPS = 24
 -- In a list lower than this, as on a phone on its side, a second row is out of sight, so cards stand closer and get
 -- narrower instead, and the starter pack has no heading above it.
-local LOW_ROOM, LOW_GAP, LOW_NARROW = 300, 12, 100
+local LOW_ROOM, LOW_GAP, LOW_NARROW = 300, 5, 100
 
 function OfferFit.isLow(height: number): boolean
 	return height < LOW_ROOM
@@ -26,11 +26,11 @@ end
 
 -- Upright cards beside each other: how high one is for its width, the widest and the narrowest it gets before the row
 -- breaks into two, the gaps between them, and the lowest one, in pixels.
-OfferFit.GAP = 22
+OfferFit.GAP = 10
 local TALL, WIDE_CARD, NARROW_CARD, LOW_CARD = 1.42, 230, 130, 130
 
--- How many of `count` cards stand beside each other, how wide and high each one is, and the gap between them. The star at a card's corner may
--- stick out, so the row keeps a gap at both ends. On a phone on its side a card gets wider for its height, up to a square.
+-- How many of `count` cards stand beside each other, how wide and high each one is, and the gap between them. The card
+-- under the pointer grows, so the row keeps a gap's room at both ends. On a phone on its side a card gets wider for its height, up to a square.
 -- `hasHeading` says whether a heading stands above the row.
 function OfferFit.cards(
 	room: { width: number, height: number },

@@ -259,6 +259,27 @@ assert(said() == "" and next(kept) == nil)
 walker.set("Thrusting", nil)
 body.Anchored = false
 
+-- Thrusters that only lift it are heard too: as it takes off, while it holds its height in the air and on the way down.
+walker.set("Lifting", true)
+grounded, body.AssemblyLinearVelocity = false, Vector3.new(0, 30, 0)
+look(walker)
+assert(said() == "ThrustStart" and kept.Thrust == 1, "Thrusters that lift a mech are silent")
+for _, speed in { 0, -60 } do
+	body.AssemblyLinearVelocity = Vector3.new(0, speed, 0)
+	look(walker)
+	assert(said() == "" and kept.Thrust == 1, `The thrusters were cut off while it flew at {speed}`)
+end
+-- Boosting on top of that doesn't light them a second time, and letting go of it leaves them lifting.
+walker.set("Thrusting", true)
+look(walker)
+walker.set("Thrusting", nil)
+look(walker)
+assert(said() == "" and kept.Thrust == 1)
+walker.set("Lifting", nil)
+grounded, body.AssemblyLinearVelocity = true, Vector3.zero
+look(walker)
+assert(said() == "" and kept.Thrust == nil, "The thrusters still sound after it landed")
+
 -- A missile locks on once.
 walker.children.JunkMissile.set("Charging", true)
 look(walker)

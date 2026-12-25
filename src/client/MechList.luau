@@ -16,6 +16,7 @@ local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local PartCard = require(script.Parent:WaitForChild("PartCard"))
 
 local MechList = {}
 
@@ -66,7 +67,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	frame.Parent = parent
 	local help = Ui.label(frame, HELP, 15)
 	help.TextXAlignment = Enum.TextXAlignment.Center
-	Ui.outline(help)
+	Ui.plate(help)
 	local shelf = Instance.new("ScrollingFrame")
 	shelf.Selectable = false
 	shelf.BackgroundTransparency = 1
@@ -139,8 +140,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		local edge = panel:FindFirstChildOfClass("UIStroke") or Ui.stroke(panel)
 		local art = Instance.new("Frame")
 		art.BorderSizePixel = 0
-		Ui.art(art)
-		Ui.paintArt(art, Ui.colors.line, 0)
+		PartCard.paint(art, Ui.colors.line)
 		art.Parent = panel
 		local view = Ui.view(art)
 		view.Size = UDim2.fromScale(1, 1)
@@ -149,12 +149,12 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		view:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 			PartPreview.aim(view, PartPreview.TURN)
 		end)
-		local name = Ui.label(panel, `MECH {index}`, 24, Ui.fonts.title)
+		local name = Ui.label(panel, `MECH {index}`, 16, Ui.fonts.title)
 		name.TextWrapped = false
 		local power = Ui.label(panel, "", 15, Ui.fonts.number)
 		power.TextXAlignment = Enum.TextXAlignment.Right
 		power.TextWrapped = false
-		power.TextColor3 = Ui.colors.rust
+		power.TextColor3 = Ui.colors.head
 		local parts = Ui.label(panel, "", 15)
 		parts.TextColor3 = Ui.colors.dim
 		parts.TextYAlignment = Enum.TextYAlignment.Top
@@ -183,25 +183,25 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	local function placeCard(card: Card, height: number)
 		local pad = if isSmall then 6 else 10
 		local nameTall, partsTall = if isSmall then 24 else 34, if isSmall then 34 else 40
-		local stateTall, buttonTall = if isSmall then 32 else 38, if isSmall then 34 else 44
+		local stateTall, buttonTall = if isSmall then 32 else 38, Ui.tall(34)
 		local artTall = height - 2 * pad - nameTall - partsTall - stateTall - buttonTall - 8
 		card.art.Position = UDim2.fromOffset(pad, pad)
 		card.art.Size = UDim2.new(1, -2 * pad, 0, artTall)
 		local top = pad + artTall + 4
 		card.name.Position = UDim2.fromOffset(pad, top)
 		card.name.Size = UDim2.new(0.5, 0, 0, nameTall)
-		card.name.TextSize = if isSmall then 18 else 24
+		card.name.TextSize = Ui.text(if isSmall then 14 else 16)
 		card.power.Position = UDim2.new(0.5, 0, 0, top)
 		card.power.Size = UDim2.new(0.5, -pad, 0, nameTall)
 		card.parts.Position = UDim2.fromOffset(pad, top + nameTall)
 		card.parts.Size = UDim2.new(1, -2 * pad, 0, partsTall)
 		card.state.Position = UDim2.fromOffset(pad, top + nameTall + partsTall)
 		card.state.Size = UDim2.new(1, -2 * pad, 0, stateTall)
-		local text = if isSmall then 13 else 15
+		local text = Ui.text(if isSmall then 12 else 13)
 		card.power.TextSize, card.parts.TextSize, card.state.TextSize = text, text, text
 		card.button.Position = UDim2.new(0, pad, 1, -pad)
 		card.button.Size = UDim2.new(1, -2 * pad, 0, buttonTall)
-		card.button.TextSize = if isSmall then 16 else 18
+		card.button.TextSize = Ui.text(if isSmall then 13 else 15)
 	end
 
 	function refresh()
@@ -213,7 +213,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		isSmall = fit.small
 		help.Position = UDim2.fromOffset(fit.edge, fit.edge / 2)
 		help.Size = UDim2.new(1, -2 * fit.edge, 0, fit.line)
-		help.TextSize = if isSmall then 13 else 16
+		help.TextSize = Ui.text(if isSmall then 12 else 14)
 		help.Text = if note
 			then UiText.escape(note)
 			elseif total == 0 then "Loading your mechs..."
@@ -223,7 +223,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 		local top = fit.edge + fit.line
 		shelf.Position = UDim2.fromOffset(fit.edge - 2, top - 2)
 		shelf.Size = UDim2.new(1, -2 * fit.edge + 4, 1, -top - fit.edge + 4)
-		grid.CellSize = UDim2.fromOffset(fit.card.w, fit.card.h)
+		grid.CellSize = TvScale.cell(fit.card.w, fit.card.h)
 		grid.CellPadding = UDim2.fromOffset(fit.gap, fit.gap)
 
 		for index = 1, total do

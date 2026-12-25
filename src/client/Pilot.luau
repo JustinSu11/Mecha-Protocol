@@ -13,6 +13,7 @@ local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MechCamera = require(script.Parent:WaitForChild("MechCamera"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
@@ -32,6 +33,8 @@ local function addLeaveButton(mech: Model): ScreenGui
 	gui.ResetOnSpawn = false
 	-- The first of the buttons at the left edge. The hangar's own make room while this one shows.
 	local button = HangarMenu.edgeButton(gui, "LEAVE MECH (X)")
+	-- The row of weapons finds it by this name to keep clear of it.
+	button.Name = "Leave"
 	KeyNames.follow(button, function()
 		local key = if KeyNames.onPad()
 			then KeyNames.pad(Enum.KeyCode.ButtonY)
@@ -39,10 +42,11 @@ local function addLeaveButton(mech: Model): ScreenGui
 			else nil
 		button.Text = if key then `Leave ({key})` else "Leave"
 		-- A PlayStation's "Triangle" needs smaller letters to fit.
-		button.TextSize = if key and #key > 5 then 13 else 18
+		button.TextSize = ShopUi.text(if key and #key > 5 then 13 else 16)
 	end)
 	local function place()
-		button.Position = UDim2.fromOffset(10, EdgeColumn.middle(0, TvScale.size(gui).Y, true))
+		button.Position =
+			UDim2.fromOffset(EdgeColumn.LEFT, EdgeColumn.middle(0, TvScale.size(gui).Y, true, HangarMenu.tall()))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()
@@ -124,7 +128,20 @@ local function bindAbility(mech: Model)
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonL1)
+	end, Enum.KeyCode.E, Enum.KeyCode.ButtonL1)
+end
+
+-- One key spots the enemy under the crosshair for the whole squad. Q as in Robocraft. Phones get a button for it.
+local function bindSpot()
+	TouchButtons.bind("Spot", "Spot", true, function(_, state)
+		local ask, camera = ReplicatedStorage:FindFirstChild("Spot"), workspace.CurrentCamera
+		if state == Enum.UserInputState.Begin and camera and ask and ask:IsA("RemoteEvent") then
+			-- The crosshair is always in the middle of the screen.
+			ask:FireServer(camera.CFrame.Position, camera.CFrame.LookVector)
+		end
+		-- Held, the same controller button skips the guide of a first fight.
+		return Enum.ContextActionResult.Pass
+	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonR1)
 end
 
 local function pilot(mech: Model)
@@ -137,6 +154,7 @@ local function pilot(mech: Model)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
 	bindRepair()
+	bindSpot()
 	bindSkate(mech)
 	-- Lost and repaired legs change whether it can skate.
 	local skates = mech:GetAttributeChangedSignal("SkateSpeed"):Connect(function()
@@ -155,15 +173,25 @@ local function pilot(mech: Model)
 	local boosting, jumping, sinking = false, false, false
 	local thrusting = false
 	local meter = Boost.new()
+	local lifting = false
 	-- Every player sees the thrusters fire, also while they lift the mech. This device shows them at once.
 	local function tellThrust()
-		local fly = mech:GetAttribute("Fly")
-		local now = boosting or (jumping and not sinking and typeof(fly) == "number" and fly > 0)
 		local tell = ReplicatedStorage:FindFirstChild("Thrust")
-		if now ~= thrusting and tell and tell:IsA("RemoteEvent") then
-			thrusting = now
-			mech:SetAttribute("Thrusting", now or nil)
-			tell:FireServer(now)
+		if not tell or not tell:IsA("RemoteEvent") then
+			return
+		end
+		if boosting ~= thrusting then
+			thrusting = boosting
+			mech:SetAttribute("Thrusting", thrusting or nil)
+			tell:FireServer(thrusting, false)
+		end
+		local fly = mech:GetAttribute("Fly")
+		local starts = jumping and not sinking and typeof(fly) == "number" and fly > 0
+		local lifts = starts or MechDrive.isFlying(mech)
+		if lifts ~= lifting then
+			lifting = lifts
+			mech:SetAttribute("Lifting", lifting or nil)
+			tell:FireServer(lifting, true)
 		end
 	end
 	-- A finger that moves a little still holds the button.
@@ -189,11 +217,17 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-	-- A mech on nothing but hover pads, or on legs without skates, gets a Sink button on a touch screen, in the Skate
-	-- button's place. A flyer sinks by letting go of Jump.
-	local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
-	local floats = typeof(gap) == "number" and gap > 0
-	local kneels = mech:GetAttribute("CanCrouch") == true and not (typeof(skate) == "number" and skate > 0)
+	-- A mech on nothing but hover pads, on legs without skates or in the air gets a Sink button on a touch screen, in the
+	-- Skate button's place.
+	local function arrangeSink()
+		local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
+		local floats = typeof(gap) == "number" and gap > 0
+		local canSkate = typeof(skate) == "number" and skate > 0
+		local kneels = mech:GetAttribute("CanCrouch") == true and not canSkate
+		local flies = MechDrive.isFlying(mech)
+		TouchButtons.show("Skate", not flies)
+		TouchButtons.show("Sink", flies or floats or kneels)
+	end
 	-- Legs crouch with the same key. Every player sees it.
 	local crouching = false
 	local function tellCrouch()
@@ -205,7 +239,7 @@ local function pilot(mech: Model)
 			tell:FireServer(now)
 		end
 	end
-	TouchButtons.bind("Sink", "Sink", floats or kneels, function(_, state)
+	TouchButtons.bind("Sink", "Sink", true, function(_, state)
 		local now = held(state)
 		if now ~= nil then
 			sinking = now
@@ -214,6 +248,7 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	arrangeSink()
 	-- While it crouches its legs reach below the ground, so they stop colliding until it stands up again.
 	local legsCollide = true
 	local function setLegsCollide(on: boolean)
@@ -319,6 +354,9 @@ local function pilot(mech: Model)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
 		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
+		-- It can take off, land or lose its thrusters without a key.
+		tellThrust()
+		arrangeSink()
 		-- Only this device reads it, for the prompt to get up.
 		mech:SetAttribute("TipWait", MechDrive.tipWait(mech))
 		local standing = MechDrive.crouchDepth(mech) < 1
@@ -350,6 +388,7 @@ local function pilot(mech: Model)
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
 		TouchButtons.unbind("Repair")
+		TouchButtons.unbind("Spot")
 		TouchButtons.unbind("Skate")
 		MechCamera.leave()
 		StartView.clear()

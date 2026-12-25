@@ -67,8 +67,27 @@ function Clock.finish(state: State): boolean
 	return false
 end
 
+<<<<<<< HEAD
 -- Moves the clock on and returns the new phase if it changed.
 function Clock.step(state: State, seconds: number, counts: Counts): Phase?
+=======
+-- 10 seconds when every squad is ready, 5 minutes when none are.
+function Clock.breakLength(ready: number, all: number): number
+	if all <= 0 then
+		return LONGEST_BREAK
+	end
+	return SHORTEST_BREAK + (LONGEST_BREAK - SHORTEST_BREAK) * (all - ready) / all
+end
+
+-- Whether there are enough squads for a match, counting the bots that would join.
+function Clock.hasEnough(counts: Counts): boolean
+	return counts.ready + (counts.bots or 0) >= counts.needed
+end
+
+-- Moves the clock on and returns the new phase if it changed.
+function Clock.step(state: State, seconds: number, counts: Counts): Phase?
+	local enough = Clock.hasEnough(counts)
+>>>>>>> feat/yard-screens
 	local left = state.timeLeft - seconds
 	if state.phase == "Break" then
 		if counts.queued <= 0 then
@@ -105,6 +124,24 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 		end
 	end
 	return nil
+end
+
+-- How many seconds until the launch if one more squad got ready now. `counts` has that squad and its bots already.
+-- Nothing if the match couldn't start even then, or if the clock isn't collecting squads.
+function Clock.waitIfReady(state: State, counts: Counts): number?
+	local phase = state.phase
+	if not Clock.hasEnough(counts) or (phase ~= "Break" and phase ~= "Waiting" and phase ~= "Countdown") then
+		return nil
+	end
+	-- Asks the clock's own rules, on a copy.
+	local after = table.clone(state)
+	if Clock.step(after, 0, counts) == "Launch" then
+		return 0
+	end
+	if after.phase == "Waiting" then
+		Clock.step(after, 0, counts)
+	end
+	return after.timeLeft
 end
 
 return Clock

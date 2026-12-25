@@ -129,8 +129,40 @@ for _, kind in { "small", "giant" } do
 	screens(kind)
 	say(string.format("%s: the longest frame while it was built took %.0f ms", kind, frames.longest * 1000))
 end
+
+-- A fight that isn't there, only on this device: 14 squads, two with long names, four of them out.
+local Scoreboard = require(ReplicatedStorage.Shared.Scoreboard)
+local NAMES = { "Rust & <b>Bolt</b>", "Captain_Overkill_2031", "NovaSpark", "IronMaiden88", "Zed" }
+local function fight(phase)
+	local state = ReplicatedStorage:WaitForChild("MatchState")
+	local rows = {}
+	for index = 1, 14 do
+		table.insert(rows, {
+			id = index,
+			name = NAMES[index] or `Pilot {index}`,
+			score = 2400 - 150 * index,
+			dealt = 9000 - 500 * index,
+			squad = index,
+			alive = index <= 10,
+		})
+	end
+	state:SetAttribute("Scoreboard", if phase then Scoreboard.encode(rows) else "")
+	state:SetAttribute("TimeLeft", 192)
+	state:SetAttribute("Phase", phase or "Break")
+end
+for _, phase in { "Fight", "End" } do
+	fight(phase)
+	task.wait(3)
+	screens(phase)
+end
+fight(nil)
+task.wait(3)
+screens("after the fight")
+workspace:GetAttributeChangedSignal("PlayFight"):Connect(function()
+	fight(workspace:GetAttribute("PlayFight"))
+end)
 say(
-	"DONE. Set workspace's attribute PlayView to a name: own, lift, hall, out, gate, outside, fronts, targets, across, high, stage, screen, strip, free"
+	"DONE. Set workspace's attribute PlayView to a name: own, lift, hall, out, gate, outside, tall, fronts, targets, across, high, stage, screen, strip, free"
 )
 workspace:GetAttributeChangedSignal("PlayView"):Connect(function()
 	local name = workspace:GetAttribute("PlayView")

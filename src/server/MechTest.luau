@@ -18,6 +18,7 @@ local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local Scavenging = require(script.Parent.Scavenging)
 local Skate = require(script.Parent.Remotes.Skate)
+local Spot = require(script.Parent.Remotes.Spot)
 
 local MechTest = {}
 
@@ -101,6 +102,7 @@ function MechTest.run(yard: Model, extras: number)
 	end
 	Fire.start(mechOf)
 	Ability.start(mechOf)
+	Spot.start(mechOf)
 	Skate.start(mechOf)
 
 	local function mechs(): { Model }

@@ -1,8 +1,10 @@
 --!strict
 -- What the big screens on the yard's stage show, as docs/maps/yard-look.md says: the mechs of the best
--- pilots, one at a time.
+-- pilots, one at a time, and the scores while a fight is on.
 local BuildRules = require("./BuildRules")
 local PilotStats = require("./PilotStats")
+local Scoreboard = require("./Scoreboard")
+local UiText = require("./UiText")
 
 local YardShow = {}
 
@@ -12,6 +14,8 @@ YardShow.SCREEN, YardShow.STRIP = "StageScreen", "StageStrip"
 YardShow.SECONDS, YardShow.MOST = 12, 3
 -- One lucky fight doesn't make a top performer: whoever has fewer than this many comes after the others.
 YardShow.FIGHTS = 5
+-- How many squads the table of scores has room for.
+YardShow.ROWS = 5
 
 -- One turn: the pilot's place among the `count` that are shown, and their stats in two lines.
 export type Turn = {
@@ -22,6 +26,9 @@ export type Turn = {
 	notes: { string },
 	build: BuildRules.Build,
 }
+
+-- One row of the table of scores. `share` is the squad's score as a part of the best one, for the line below it.
+export type Score = { place: number, names: string, score: number, share: number, alive: boolean }
 
 -- These pilots with the best performer first: by K/D, as the Stats window shows it, and then by mechs destroyed. Without
 -- those who never destroyed a mech in a match.
@@ -57,16 +64,43 @@ function YardShow.notes(sheet: PilotStats.Sheet): { string }
 	}
 end
 
+-- The best squads of a fight, the highest score first.
+function YardShow.scores(rows: { Scoreboard.Row }): { Score }
+	local names: { [number]: { string } } = {}
+	for _, row in rows do
+		names[row.squad] = names[row.squad] or {}
+		table.insert(names[row.squad], row.name)
+	end
+	local found: { Score } = {}
+	local best = 0
+	for place, squad in Scoreboard.squads(rows) do
+		if place > YardShow.ROWS then
+			break
+		end
+		best = math.max(best, squad.score)
+		table.insert(found, {
+			place = place,
+			names = table.concat(names[squad.squad], " + "),
+			score = squad.score,
+			share = if best > 0 then squad.score / best else 0,
+			alive = squad.alive,
+		})
+	end
+	return found
+end
+
+-- What the strips say while a fight is on, with the seconds until it ends and how many mechs still work.
+function YardShow.fightStrip(timeLeft: number, alive: number): { string }
+	return { "FIGHT ON", UiText.clock(timeLeft), if alive == 1 then "1 MECH LEFT" else `{alive} MECHS LEFT` }
+end
+
 -- What the strips say about the next match, from left to right: one text if nobody waits for it, and three otherwise.
 -- `timeLeft` is in seconds, and nothing while another match still runs.
 function YardShow.strip(queued: number, timeLeft: number?): { string }
 	if queued == 0 then
 		return { "PRESS FIGHT TO PLAY" }
 	end
-	local starts = if not timeLeft
-		then "SOON"
-		elseif timeLeft <= 0 then "NOW"
-		else string.format("%d:%02d", timeLeft // 60, timeLeft % 60)
+	local starts = if not timeLeft then "SOON" elseif timeLeft <= 0 then "NOW" else UiText.clock(timeLeft)
 	return { "NEXT FIGHT", starts, if queued == 1 then "1 PILOT IN" else `{queued} PILOTS IN` }
 end
 

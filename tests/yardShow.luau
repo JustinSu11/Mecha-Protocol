@@ -1,9 +1,10 @@
 -- The big screens in the yard, as docs/maps/yard-look.md says: the three top performers of the lobby take turns of 12 seconds,
--- by their stats, and players in a match neither get turns nor are told about them. The server's real code runs, Roblox is a
--- stand-in.
+-- by their stats, and players in a match neither get turns nor are told about them. While a fight is on, they show its scores.
+-- The server's real code runs, Roblox is a stand-in.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local PilotStats = require("../src/shared/PilotStats")
+local Scoreboard = require("../src/shared/Scoreboard")
 local YardShow = require("../src/shared/YardShow")
 
 -- The strips below the screens, as on docs/screens/yard/strip.jpg.
@@ -15,6 +16,35 @@ assert(says(1, 65) == "NEXT FIGHT | 1:05 | 1 PILOT IN")
 assert(says(3, 0) == "NEXT FIGHT | NOW | 3 PILOTS IN")
 assert(says(3, nil) == "NEXT FIGHT | SOON | 3 PILOTS IN", "The clock of a running match isn't the one of the next")
 assert(says(0, 42) == "PRESS FIGHT TO PLAY")
+assert(table.concat(YardShow.fightStrip(192, 14), " | ") == "FIGHT ON | 3:12 | 14 MECHS LEFT")
+assert(table.concat(YardShow.fightStrip(5, 1), " | ") == "FIGHT ON | 0:05 | 1 MECH LEFT")
+
+-- The live scores, as on docs/screens/yard/scores.jpg: five squads, the best first, and a destroyed squad keeps its place.
+local function row(squad: number, name: string, score: number, alive: boolean): Scoreboard.Row
+	return { squad = squad, id = 0, score = score, dealt = 0, alive = alive, name = name }
+end
+local scores = YardShow.scores({
+	row(4, "Old Harrow", 390, false),
+	row(6, "Last", 20, true),
+	row(1, "RustyKate", 400, false),
+	row(3, "Tin Saint", 200, true),
+	row(2, "Gridlock", 515, true),
+	row(1, "Bolt", 240, true),
+	row(5, "Nine Volt", 275, true),
+	row(3, "Moth", 230, true),
+})
+local listed = {}
+for _, score in scores do
+	table.insert(listed, `{score.place} {score.names} {score.score} {score.alive}`)
+end
+assert(
+	table.concat(listed, ", ")
+		== "1 RustyKate + Bolt 640 true, 2 Gridlock 515 true, 3 Tin Saint + Moth 430 true, 4 Old Harrow 390 false, 5 Nine Volt 275 true",
+	table.concat(listed, ", ")
+)
+assert(scores[1].share == 1 and math.abs(scores[5].share - 275 / 640) < 1e-9, "The lines don't fit the scores")
+assert(YardShow.scores({ row(1, "RustyKate", 0, true) })[1].share == 0, "A line before anybody has scored")
+assert(#YardShow.scores({}) == 0)
 
 local function line(id: number, fights: number, kills: number, deaths: number): PilotStats.Line
 	local sheet: PilotStats.Sheet = {

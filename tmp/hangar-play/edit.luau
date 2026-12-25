@@ -85,6 +85,8 @@ function edit.mechs()
 			{ "giant", 1, 250, 2300, 160 },
 			{ "small", 1, -260, 1900, 200 },
 			{ "small", 2, 0, 600, 20 },
+			-- In its gate, where the biggest mech has the least room.
+			{ "giant", 3, 0, Plan.ARENA + 190, 180 },
 		}
 	do
 		local ok, problem = pcall(function()

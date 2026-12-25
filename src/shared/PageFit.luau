@@ -19,4 +19,10 @@ function PageFit.top(width: number, height: number, panel: number): number?
 	return math.floor(math.min(math.max(height * VIEW_SHARE, LEAST_VIEW), height / 2))
 end
 
+-- How tall the list of a page is. `most` is the room for it and the `buttons` below it, and `whole` is what is in the
+-- list. The list scrolls where it gets less than that, and the buttons, such as BUY, always stay in sight.
+function PageFit.list(most: number, whole: number, buttons: number): number
+	return math.max(math.min(whole, most - buttons), 0)
+end
+
 return PageFit

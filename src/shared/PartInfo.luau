@@ -17,6 +17,14 @@ local KINDS: { [Parts.Kind]: string } = {
 	Utility = "utility part",
 }
 
+-- The jobs whose name isn't just their words.
+local JOB_NAMES: { [string]: string } = {
+	Emp = "EMP",
+	ArchSpiderLeg = "Spider leg",
+	QuadLeg = "Four-legged leg",
+	Fist = "Punching arm",
+}
+
 -- Shows at most one decimal, and none on a whole number.
 function PartInfo.number(value: number): string
 	return string.format("%g", math.round(value * 10) / 10)
@@ -24,15 +32,19 @@ end
 
 local show = PartInfo.number
 
--- One short line for a list or a card: the grade, and the style or the kind of part.
+-- What the part is, in a word or two for a card, such as "Missile" or "Repair beam". The card's strip has the grade.
 function PartInfo.short(id: string): string
-	local part = Parts.list[id]
-	local style = Styles.of(Parts.jobs[id], part.grade)
 	local block = Parts.block[id]
 	if block then
 		return `{block} block`
 	end
-	return `{Grades.names[part.grade]}-Grade {if style.pays then style.name else string.lower(part.kind)}`
+	local job = Parts.jobs[id]
+	-- "RepairBeam" becomes "Repair beam".
+	return JOB_NAMES[job]
+		or string.sub(job, 1, 1)
+			.. string.gsub(string.sub(job, 2), "%u", function(letter)
+				return " " .. string.lower(letter)
+			end)
 end
 
 function PartInfo.lines(id: string): { string }
