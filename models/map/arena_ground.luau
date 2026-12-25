@@ -167,9 +167,9 @@ local BACK, OUT = -44, 40
 -- What stands out does so at least this high over the foot of the cliff, so no mech gets stuck under it. Down there each chip has up to two
 -- steps that stand out this far each, and blocks of RUBBLE studs that fell off lie against the cliff in places.
 local FREE, STEP, PILE, RUBBLE = 80, 13, 26, 24
--- Down there a slope that is too steep to climb, from STEPS on, is a stair of whole beds, or it looks melted. A step is filled up to its
--- top only where the slope behind it reaches that high within TREAD studs.
-local STEPS, TREAD = 1.1, 24
+-- Down there a slope that is too steep to climb is a stair of whole beds, or it looks melted: filled up from CLIMB on, and cut back too
+-- from STEPS on. A step is filled up to its top only where the slope behind it reaches that high within TREAD studs.
+local CLIMB, STEPS, TREAD = 0.8, 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
@@ -187,6 +187,8 @@ local AREA = 128
 
 local heights, kinds, rocks, edges
 local prints = {}
+-- The way to the eight cells of the map around one.
+local AROUND = { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 }
 
 -- The height and the kind of ground of every cell, row by row from the south.
 local function readMap()
@@ -209,9 +211,21 @@ local function readMap()
 		buffer.writef32(heights, i * 4, height / Map.unit)
 	end
 	buffer.copy(kinds, 0, raw, count * 2, count)
+	-- 0 is no rock, and rock is worth more the more rock lies around it: 0.5, 0.75 and 1 for the first, second and third cell.
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
-		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 1 else 0)
+		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 0.5 else 0)
+	end
+	for _, least in { 0.5, 0.75 } do
+		for i = Map.side + 1, count - Map.side - 2 do
+			local isInside = buffer.readf32(rocks, i * 4) == least
+			for _, step in if isInside then AROUND else {} do
+				isInside = isInside and buffer.readf32(rocks, (i + step) * 4) >= least
+			end
+			if isInside then
+				buffer.writef32(rocks, i * 4, least + 0.25)
+			end
+		end
 	end
 	for _, step in Map.prints or {} do
 		for x = (step[1] - 26) // AREA, (step[1] + 26) // AREA do
@@ -226,7 +240,7 @@ local function readMap()
 	edges = buffer.create(count)
 	for i = Map.side + 1, count - Map.side - 2 do
 		local kind = buffer.readu8(kinds, i)
-		for _, step in { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 } do
+		for _, step in AROUND do
 			if buffer.readu8(kinds, i + step) ~= kind then
 				buffer.writeu8(edges, i, 1)
 				break
@@ -263,7 +277,8 @@ local function sample(across, along)
 			* j2
 end
 
--- Which way the ground falls the most in a block of the rock, turned a little, or false where it's nearly level.
+-- Which way the ground falls the most in a block of the rock, turned a little, and from 0 to 1 how much of a cliff it is, or false
+-- where it's nearly level.
 local ways = {}
 local function wayOf(middleX, middleZ)
 	local key = middleX * RADIUS * 4 + middleZ
@@ -283,12 +298,13 @@ local function wayOf(middleX, middleZ)
 			and {
 				wayX * math.cos(turned) - wayZ * math.sin(turned),
 				wayX * math.sin(turned) + wayZ * math.cos(turned),
+				math.clamp((most - 0.7) / 0.5, 0, 1),
 			}
 	end
 	return ways[key]
 end
 
--- Rock at a place: blocks that stand out or back, with flat sides and level tops.
+-- Rock at a place: blocks that stand out or back, with flat sides and level tops. Tells its height and how much of a cliff it is.
 local function broken(across, along)
 	local u, v, lift = 0, 0, 0
 	local atX, atZ = across, along
@@ -326,7 +342,8 @@ local function broken(across, along)
 		sample(across, along - NEAR),
 		sample(across, along + NEAR)
 	)
-	return math.max(height + (stair - height) * 0.85, least) + math.noise(across / 60, along / 60, 11.5) * 7
+	return math.max(height + (stair - height) * 0.85, least) + math.noise(across / 60, along / 60, 11.5) * 7,
+		if way then way[3] else 0
 end
 
 -- Whether a place on a road lies in a rut.
@@ -428,10 +445,14 @@ local function survey(x0, x1, z0, z1, take)
 			local height = tall[r0][i] * back + tall[r1][i] * here + tall[r2][i] * ahead
 			local rock = bare[r0][i] * back + bare[r1][i] * here + bare[r2][i] * ahead
 			if rock > 0.02 then
-				height += (broken(across, along) - height) * math.min(rock * 1.5, 1)
+				-- A cliff starts at once. Where the land is gentle, the rock gets more broken cell by cell, or the ground beside it
+				-- ends in a ridge.
+				local high, steep = broken(across, along)
+				local gentle = math.clamp((rock - 0.2) / 0.7, 0, 1)
+				height += (high - height) * (gentle + (math.min(rock * 3, 1) - gentle) * steep)
 			end
 			local kind = ROCK
-			if rock <= 0.3 then
+			if rock <= 0.15 then
 				local at = (last - r1) * Map.side + math.clamp(ups[i], 0, last)
 				kind = if buffer.readu8(edges, at) == 1
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
@@ -574,11 +595,14 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	if slope <= 0.5 then
 		return nil
 	end
-	-- A low shelf is steep too, though the ground around it isn't.
-	local nearX = (all[spot + 2 * wide] - all[spot - 2 * wide]) / (4 * CELL)
-	local nearZ = (all[spot + 2] - all[spot - 2]) / (4 * CELL)
+	-- A low shelf is steep too, though the ground around it isn't: the steepest of three pieces of the way across.
+	local nearX, nearZ = 0, 0
+	for from = -6, 2, 4 do
+		nearX = math.max(nearX, math.abs(all[spot + (from + 4) * wide] - all[spot + from * wide]) / (4 * CELL))
+		nearZ = math.max(nearZ, math.abs(all[spot + from + 4] - all[spot + from]) / (4 * CELL))
+	end
 	local shelf = math.sqrt(nearX * nearX + nearZ * nearZ)
-	local steep = math.min(math.max((slope - 0.5) / 0.7, (shelf - 1) / 0.6), 1)
+	local steep = math.min(math.max((slope - 0.5) / 0.7, math.min((shelf - 1) / 0.6, 0.5)), 1)
 	local u, v = across / PIECE, along / PIECE
 	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
 	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
@@ -661,8 +685,10 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	end
 	local soft = CELL * math.max(slope, 1)
 	least, most = least - OVER - soft - CELL, most + soft
-	-- Where the slope is only just too steep, the steps are low, or they stand in front of it as a thin wall.
-	local firm = math.clamp((math.max(slope, shelf) - STEPS) / 0.6, 0, 1)
+	-- Where the slope is only just too steep, a step is only filled up. If the slope were cut as well, the step would stand in front of
+	-- it as a thin wall.
+	local sharp = math.max(slope, shelf)
+	local soon, firm = math.clamp((sharp - CLIMB) / 0.2, 0, 1), math.clamp((sharp - STEPS) / 0.6, 0, 1)
 	-- How full a cell is and what it's made of.
 	return function(y)
 		if y > most then
@@ -678,14 +704,15 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 			look = ROCK
 		end
 		local over = heightAt(push) - OVER - y
-		if firm > 0 and y > foot and y < foot + FREE then
+		if soon > 0 and y > foot and y < foot + FREE then
 			local top = (bed + 1 - bedLift) * BED - wave
 			local middle = (math.max(top - BED, foot) + top) / 2
 			local flat = over + y - middle
 			if y > middle then
 				flat = math.min(flat, heightAt(push + TREAD) - OVER - y)
 			end
-			over += (flat - over) * firm
+			local full = over + math.max(flat - over, 0) * soon
+			over = full + (flat - full) * firm
 		end
 		return math.clamp(0.5 + over / soft, 0, 1), look
 	end
@@ -744,7 +771,8 @@ local function clean(from, solid, hung)
 	print(`{count} of {#hung} hanging columns taken off`)
 end
 
--- Takes off threads and crumbs of rock in the columns `cuts` of a square: cells that at most two of their six neighbors touch.
+-- Takes off threads, thin plates and crumbs of rock in the columns `cuts` of a square: cells that at most two of their six neighbors
+-- touch, and those with air on two opposite sides.
 local function trim(fill, materials, cuts, layers)
 	local loose = {}
 	for _, cut in cuts do
@@ -753,13 +781,16 @@ local function trim(fill, materials, cuts, layers)
 			local own, west, east = fill[a], fill[a - 1], fill[a + 1]
 			for y = 2, layers - 1 do
 				if own[y][b] >= 0.4 then
-					local count = (if own[y - 1][b] >= 0.4 then 1 else 0)
-						+ (if own[y + 1][b] >= 0.4 then 1 else 0)
-						+ (if own[y][b - 1] >= 0.4 then 1 else 0)
-						+ (if own[y][b + 1] >= 0.4 then 1 else 0)
-						+ (if west[y][b] >= 0.4 then 1 else 0)
-						+ (if east[y][b] >= 0.4 then 1 else 0)
-					if count <= 2 then
+					local down, up = own[y - 1][b] >= 0.4, own[y + 1][b] >= 0.4
+					local north, south = own[y][b - 1] >= 0.4, own[y][b + 1] >= 0.4
+					local left, right = west[y][b] >= 0.4, east[y][b] >= 0.4
+					local count = (if down then 1 else 0)
+						+ (if up then 1 else 0)
+						+ (if north then 1 else 0)
+						+ (if south then 1 else 0)
+						+ (if left then 1 else 0)
+						+ (if right then 1 else 0)
+					if count <= 2 or not (down or up) or not (north or south) or not (left or right) then
 						table.insert(loose, { a, y, b })
 					end
 				end
