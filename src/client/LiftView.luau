@@ -4,7 +4,9 @@
 -- The walls around their own lift (src/server/BlastWalls.luau) turn see-through for them, or the camera would only show
 -- the back of a wall.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Loading = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loading"))
 
 local LiftView = {}
 
@@ -84,10 +86,11 @@ end
 function LiftView.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge))
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	local own = tostring(Players.LocalPlayer.UserId)
+	local player = Players.LocalPlayer
+	local own = tostring(player.UserId)
 	local nextLook = 0
 	RunService.PreRender:Connect(function()
-		local state = yard:GetAttribute("LiftState")
+		local state = Loading.lift(player:GetAttribute("Lift"), yard:GetAttribute("LiftState"))
 		-- The walls stay up for a moment after the lift has arrived.
 		local mech = mechs:FindFirstChild(own)
 		local root = mech and mech:IsA("Model") and mech.PrimaryPart

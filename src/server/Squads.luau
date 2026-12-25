@@ -76,6 +76,40 @@ local function partyOf(player: Player): (number, { Player }, Player?)
 	return count, here, host
 end
 
+-- A list of two user ids for each pair that fights together by choice. It comes through the players' devices, so it only
+-- counts if both of a pair bring it.
+local function bringsBond(player: Player, a: number, b: number): boolean
+	local data: unknown = player:GetJoinData().TeleportData
+	local bonds: unknown = if type(data) == "table" then (data :: { [string]: unknown }).bonds else nil
+	if type(bonds) ~= "table" then
+		return false
+	end
+	for _, bond in bonds :: { [unknown]: unknown } do
+		if type(bond) == "table" then
+			local pair = bond :: { [unknown]: unknown }
+			if pair[1] == a and pair[2] == b then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Friends who teamed up on another server and came here together still fight together by choice.
+local function rebond(player: Player)
+	for other in roster.squadOf do
+		if other == player or roster.squadOf[other] ~= roster.squadOf[player] then
+			continue
+		end
+		for _, pair in { { player, other }, { other, player } } do
+			local a, b = pair[1].UserId, pair[2].UserId
+			if bringsBond(player, a, b) and bringsBond(other, a, b) then
+				teamedWith[pair[1]] = pair[2]
+			end
+		end
+	end
+end
+
 -- Someone who just left is in no squad, which is 0.
 function Squads.of(player: Player): number
 	if not player.Parent then
@@ -99,6 +133,7 @@ function Squads.of(player: Player): number
 	if host and roster.size > 1 and roster.squadOf[host] ~= squad then
 		apart[player] = host
 	end
+	rebond(player)
 	return squad
 end
 
@@ -136,6 +171,29 @@ local function companyOf(player: Player): { Player }
 	end
 	table.remove(group, 1)
 	return group
+end
+
+-- Those who fight together with this player by choice. They go to another server together.
+function Squads.company(player: Player): { Player }
+	return companyOf(player)
+end
+
+-- The pairs among these players that fight together by choice, for the server they move to, see `rebond`.
+function Squads.bonds(players: { Player }): { { number } }
+	local bonds: { { number } } = {}
+	for index, a in players do
+		for other = index + 1, #players do
+			if chose(a, players[other]) then
+				table.insert(bonds, { a.UserId, players[other].UserId })
+			end
+		end
+	end
+	return bonds
+end
+
+-- Call when the match of a match's own server starts: late players come as squads of their own.
+function Squads.close()
+	SquadRoster.close(roster)
 end
 
 -- How many fight together with this player by choice, counting the player.

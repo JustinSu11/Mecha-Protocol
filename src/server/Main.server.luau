@@ -10,6 +10,8 @@ if workspace:GetAttribute("HoldPartsWithoutModel") == true then
 	workspace:SetAttribute("HeldParts", HeldParts.write(PartBlock.hasModel))
 end
 
+local MatchServers = require(script.Parent.MatchServers)
+MatchServers.start()
 require(script.Parent.PlayerData).start()
 -- In every place and before anything else, because Roblox counts purchases that nothing answers as handed out.
 require(script.Parent.LimitedShop).start()
@@ -42,6 +44,8 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		Dome.build(yard)
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
+		-- Until then nobody knows which level and bracket this server is for.
+		MatchServers.match()
 		local LevelMap = require(script.Parent.LevelMap)
 		local name = LevelMap.level()
 		LevelMap.load(yard, name)
@@ -51,6 +55,10 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		require(script.Parent.Funnels).start(name)
+		local TicketStore = require(script.Parent.TicketStore)
+		local bracket = workspace:GetAttribute("Bracket")
+		TicketStore.setup(name, if type(bracket) == "string" then bracket else TicketStore.EVERYONE)
+		require(script.Parent.MatchTravel).start()
 		require(script.Parent.Remotes.Track).start()
 		local Docks = require(script.Parent.Docks)
 		Docks.start(yard)

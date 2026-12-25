@@ -4,6 +4,7 @@
 -- from the hangar's middle, the lifts go 352 deep, and the biggest mech is 330 studs in every direction.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local StarterKit = require("../src/shared/StarterKit")
@@ -378,6 +379,7 @@ local function world(count: number, needed: number?)
 	end
 	modules.FriendsHere = nothing
 	modules.Spectators = nothing
+	localMatches(modules)
 	for _, name in
 		{ "Muster", "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "Queue" }
 	do

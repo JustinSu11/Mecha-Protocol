@@ -275,6 +275,9 @@ local data = {
 	receiverOf = function()
 		return friend
 	end,
+	get = function(player)
+		return player.Parent and {} or nil
+	end,
 	hasPurchase = function(_, purchase: string)
 		return table.find(given, purchase) ~= nil
 	end,
