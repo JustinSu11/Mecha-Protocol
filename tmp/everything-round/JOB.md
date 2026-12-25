@@ -12,7 +12,7 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test tmp/arena-look`, `git archive` each.
    `tmp/hangar-place` has to be at 0ccc082a or newer, `tmp/yard-test` at 13c18a81 or newer.
-2. Copy `everything-arena.rbxl` (path in the message) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
+2. Copy `D:\projects\mp-alpha-copies-20261224\everything-arena.rbxl` (48,738,046 bytes, the new arena is in it) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
    `CloakSwap.rbxmx`. Open the copy.
 3. In Edit, one after the other, and keep all lines:
    - `workspace:SetAttribute("MechaHangarCopy", true)`, then `workspace:SetAttribute("MechaHangar", "build")`. Wait for `HANGAR OK, build`, then `"done"`.
