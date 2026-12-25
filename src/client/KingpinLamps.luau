@@ -61,7 +61,7 @@ local CURVES: { [string]: (at: number) -> number } = {
 		return all
 	end,
 	inside = function(at)
-		return rise(OPEN + 0.14, OPEN + 0.22, at) * (0.8 + 1.1 * flash(at, OPEN + 0.15, 0.5))
+		return rise(OPEN + 0.14, OPEN + 0.27, at) * (0.8 + 1.1 * flash(at, OPEN + 0.15, 0.5))
 	end,
 	hole = function(at)
 		return 2.4 * rise(RISE + 0.8, RISE + 2, at) * (1 - 0.5 * rise(RISE + 2.35, RISE + 3.15, at))
