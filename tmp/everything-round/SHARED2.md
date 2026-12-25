@@ -1,0 +1,23 @@
+# The last save turn: hangar, arena, last models (one window, about 2 hours)
+
+DRAFT, not started. Waits for: the joint PR in dev, Danny's agent's sync of that commit, the passed tests of the arena and of the second model swap, and for the arena
+Justin's word after they have seen its Roblox pictures. I fill in the numbers in brackets then.
+
+The rules of SHARED1.md hold: backup first, never publish, never restore a version, no live setting, no MAKE ME A NEW PLAYER, no SHUT DOWN, no purchase window. Nobody
+else has the shared place open. 20 GB free on C, 17 GB of memory free.
+
+1. Open it. **Look first, change nothing:**
+   - Scripts: dev `[commit]`, `[count]` of them, the text of each one.
+   - `strays.luau`: scripts that aren't from the repo. The local map file had two called `SoundLog`, marked TEST ONLY. If one is in here, stop and write me its lines.
+   - `loads.luau`: every LOADS line that isn't fine, and by name the 17 pictures of FxImages (Blaze2 above all).
+   - `old-copies.luau` as it is: the nine copies, BeforeDock01 first, because it wasn't in the local file.
+   - The counts of SHARED1.md step 2.
+2. **Save once: the backup.** Its version number.
+3. **Old map copies out:** `old-copies.luau` with `DELETE = true`. Nine, never `OldPartModels`. The count of ServerStorage falls by about 140,199.
+4. **Arena:** `[branch and JOB]`. ScrapyardKit with an empty Modules folder is right afterwards.
+5. **Hangar:** `tmp/hangar-place`, `[commit]`, its JOB.md. It took 43 seconds in the local copy. In this place it finds the hangar by itself, don't set `MechaHangarCopy`.
+6. **Last models:** `tmp/weak-swap-2`, c25dde98 or newer, `SWAP.md`. All four plugins have to answer before anything changes.
+7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 1,713 models, every LOOK line is a finding.
+8. `strays.luau` again, the names of the children of ServerStorage and Workspace, the attributes of all jobs gone. **Save.** Its version number.
+9. Play, 15 minutes, with the test account: hangar, yard, one match with bots to its results and back, the parts window, one crate look (no purchase).
+10. Stop, compare the counts with step 8. Close. Report as in SHARED1.md, step 12.
