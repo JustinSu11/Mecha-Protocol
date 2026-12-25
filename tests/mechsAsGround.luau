@@ -16,6 +16,8 @@ local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
 })()
 
 local FRAME, GRAVITY = 1 / 60, 196.2
+-- How high the ground is.
+local floor = 0
 -- A box of the world: the ground, or a block of a mech in the mech's own axes.
 type Box = { low: any, high: any }
 local mechs: { any } = {}
@@ -30,7 +32,7 @@ environment = {
 	end,
 	workspace = {
 		Gravity = GRAVITY,
-		-- Straight down. The ground is at 0. What the box already touches doesn't count, as in Roblox.
+		-- Straight down. What the box already touches doesn't count, as in Roblox.
 		Blockcast = function(_, start, size, way, params)
 			local at = start.Position
 			local bottom, best, item = at.Y - 0.5, -math.huge, nil
@@ -41,7 +43,7 @@ environment = {
 					best, item = high.Y, owner
 				end
 			end
-			try(Vector3.new(-1e4, -10, -1e4), Vector3.new(1e4, 0, 1e4), nil)
+			try(Vector3.new(-1e4, -100, -1e4), Vector3.new(1e4, floor, 1e4), nil)
 			for _, mech in mechs do
 				if not table.find(params.FilterDescendantsInstances, mech) then
 					for _, box: Box in mech.boxes do
@@ -85,6 +87,7 @@ local function newMech(x: number, y: number, height: number, wide: number, boxes
 		}
 	end
 	local move, face = part("LinearVelocity"), part("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	local root = {
 		Anchored = false,
 		AssemblyMass = 1000,
@@ -196,4 +199,32 @@ assert(math.abs(feetOf(giant) - 1) < 0.5, "The one below stays on the ground")
 run(3, rider, Vector3.xAxis)
 assert(rider.PrimaryPart.Position.X > 100, "It can't walk off the other mech")
 assert(math.abs(feetOf(rider) - 1) < 0.5, `Beside the other mech its feet are {feetOf(rider)} high`)
-print("ok: legs never push off another mech, and one that lands on top of another can walk off")
+
+-- A bot walks up a hill under a spider that holds its body where it is. Its legs once pushed with ten times its weight, and
+-- both flew off at 100 studs a second when it slipped free (Studio, 2026-12-25). Now they push with a few times its weight,
+-- and bring it up to the ground calmly.
+table.clear(mechs)
+local climber = newMech(0, 1, 20, 10, { { low = Vector3.new(-5, -20, -5), high = Vector3.new(5, 0, 5) } })
+run(1, climber, Vector3.zero)
+local root = climber.PrimaryPart
+local under = root.Position
+for _ = 1, 60 do
+	floor += 7 / 60
+	run(FRAME, climber, Vector3.zero)
+	root.Position, root.AssemblyLinearVelocity = under, Vector3.zero
+end
+local pushed = climber.move.MaxAxesForce.Y / root.AssemblyMass / GRAVITY
+assert(pushed > 1 and pushed < 4, `Its legs push with {pushed} times its weight`)
+local fastest, highest = 0, 0
+for _ = 1, 60 do
+	highest = math.max(highest, run(FRAME, climber, Vector3.zero))
+	fastest = math.max(fastest, root.AssemblyLinearVelocity.Y)
+end
+assert(fastest < 40, `It shoots up at {fastest} studs a second`)
+assert(math.abs(highest - 8) < 0.5 and math.abs(feetOf(climber) - 8) < 0.5, `Its feet end up {feetOf(climber)} high`)
+
+-- With nothing on it, it takes a step of 14 studs as quickly as before.
+floor += 14
+run(0.25, climber, Vector3.zero)
+assert(math.abs(feetOf(climber) - 22) < 1, `After a quarter of a second on a step its feet are {feetOf(climber)} high`)
+print("ok: legs never push off another mech, one on top of another can walk off, and one under another isn't thrown")

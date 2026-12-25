@@ -111,6 +111,7 @@ end
 
 local function mechWith(jump: number, float: number)
 	local move: any, face: any = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.new()
 	local root = {
 		Anchored = false,

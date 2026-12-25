@@ -223,6 +223,7 @@ end
 -- server changed whether it shows flames.
 local function newMech(): any
 	local move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.lookAlong(Vector3.zero, -Vector3.zAxis)
 	face.MaxAngularVelocity = 0
 	local position = Vector3.new(0, stats.height + 1, 0)
