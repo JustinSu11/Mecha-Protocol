@@ -88,3 +88,63 @@ ARENATEST ground C, light C
 ARENATEST the grade is YardGrade
 ARENATEST ground B, light B
 ARENATEST giant: 10 of 17 still drive after 530 s
+ARENATEST giant: 5 of 17 still drive after 550 s
+ARENATEST PASS giant tour 9: 12546 studs in 561 s, stuck 0, fell 0, leans 10 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 9: 5024 studs in 230 s, stuck 0, fell 0, leans 2 at most, middle at least 48 over the ground
+ARENATEST PASS giant tour 10: 12570 studs in 554 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 10: 12617 studs in 564 s, stuck 0, fell 0, leans 14 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 10: 392 studs in 17 s, stuck 0, fell 0, leans 11 at most, middle at least 51 over the ground
+ARENATEST PASS giant tour 11: 12570 studs in 540 s, stuck 0, fell 0, leans 9 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 11: 3291 studs in 154 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 12: 12607 studs in 548 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 12: 11009 studs in 510 s, stuck 0, fell 0, leans 31 at most, middle at least 51 over the ground
+ARENATEST FAIL giant tour 13: 12645 studs in 543 s, stuck 1, fell 0, leans 8 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 13: 12516 studs in 534 s, stuck 1, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST FAIL giant tour 13: 6912 studs in 298 s, stuck 1, fell 0, leans 9 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 14: 12507 studs in 530 s, stuck 0, fell 0, leans 6 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 14: 3655 studs in 161 s, stuck 0, fell 0, leans 9 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 15: 11973 studs in 534 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 16: 12552 studs in 562 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS giant tour 16: 5758 studs in 267 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST fight 10 s: 16 bots, nearest rival 1047 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 20 s: 15 bots, nearest rival 1039 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 30 s: 16 bots, nearest rival 741 studs off on average, 3 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 40 s: 15 bots, nearest rival 586 studs off on average, 7 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot2 at -2989, 66, -1407, UNDER the ground at 67
+ARENATEST   still: Bot2 at -2989, -1407, nearest rival 107, touches only ground, speed 0, 15% whole
+ARENATEST fight 50 s: 16 bots, nearest rival 519 studs off on average, 9 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 60 s: 15 bots, nearest rival 902 studs off on average, 12 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 70 s: 14 bots, nearest rival 780 studs off on average, 14 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot4 at 625, -2, 7337, UNDER the ground at 6
+ARENATEST fight 80 s: 14 bots, nearest rival 617 studs off on average, 18 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 90 s: 13 bots, nearest rival 785 studs off on average, 21 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 100 s: 15 bots, nearest rival 966 studs off on average, 23 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 110 s: 14 bots, nearest rival 796 studs off on average, 25 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 120 s: 15 bots, nearest rival 586 studs off on average, 28 wrecked, 0 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST fight 130 s: 16 bots, nearest rival 1180 studs off on average, 31 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 140 s: 15 bots, nearest rival 969 studs off on average, 32 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 150 s: 16 bots, nearest rival 613 studs off on average, 33 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST the fight ran 152 s, 33 wrecked, the worst bot stood still 1 of 15 times
+ARENATEST RESULT done, the bots fight on
+ARENATEST scene near: the mech is 92 studs tall
+ARENATEST scene near: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST scene pad27: the mech is 92 studs tall
+ARENATEST scene pad27: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST scene pad12: the mech is 92 studs tall
+ARENATEST scene pad12: the pilot is 5.2 studs tall
+ARENATEST scene pad27: the mech is 92 studs tall
+ARENATEST scene pad27: the pilot is 5.2 studs tall
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST scene pad12: the mech is 92 studs tall
+ARENATEST scene pad12: the pilot is 5.2 studs tall
+ARENATEST scene pad7: the mech is 92 studs tall
+ARENATEST scene pad7: the pilot is 5.2 studs tall
+ARENATEST scene pad20: the mech is 92 studs tall
+ARENATEST scene pad20: the pilot is 5.2 studs tall
+ARENATEST scene pad3: the mech is 92 studs tall
+ARENATEST scene pad3: the pilot is 5.2 studs tall
