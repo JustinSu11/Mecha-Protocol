@@ -577,8 +577,17 @@ looking.CameraSubject = root
 table.clear(heard)
 sounds.play("Step", root.Position - Vector3.new(0, 165, 0))
 assert(#heard == 1, "A giant mech's own steps are silent")
-sounds.play("Step", Vector3.new(900, 0, 0))
+sounds.play("Step", Vector3.new(1400, 0, 0))
 assert(#heard == 1, "Another mech's steps carry farther than before")
+-- The camera of a mech of 120 studs hangs 320 studs back, one of 330 studs 880. A gun that hits from the far side is
+-- heard as from 320 studs behind the mech, see "You hear any gun that could hit you" in docs/DESIGN.md.
+local reach = list.Cannon.farthest
+looking.CFrame = { Position = Vector3.zero }
+root.Position = Vector3.new(0, 0, -880)
+sounds.play("Cannon", Vector3.new(0, 0, -880 - (reach - 320) + 1))
+assert(#heard == 2, "A giant mech gets hit by a gun that its pilot doesn't hear")
+sounds.play("Cannon", Vector3.new(0, 0, -880 - (reach - 320) - 1))
+assert(#heard == 2, "A gun carries farther for the pilot of a giant mech than for others")
 looking.CameraSubject = nil
 
 -- The player's own warning is heard over the fight: the rest drops by 6 dB under it.
