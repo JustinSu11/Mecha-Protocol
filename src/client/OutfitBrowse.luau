@@ -169,7 +169,7 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 		local from = top + SEARCH + GAP
 		list.Position, list.Size = UDim2.fromOffset(PAD - 2, from), UDim2.new(1, -PAD, 1, -from - pick(4, 2))
 		paints.Position, paints.Size = UDim2.fromOffset(PAD - 2, top), UDim2.new(1, -PAD, 1, -top - pick(4, 2))
-		note.Position, note.Size = UDim2.new(0, PAD, 0, from + GAP), UDim2.new(1, -2 * PAD, 0, pick(60, 44))
+		note.Position, note.Size = UDim2.fromOffset(PAD, from + GAP), UDim2.new(1, -2 * PAD, 0, pick(60, 44))
 	end
 	local function fit()
 		local width = TvScale.size(list).X
