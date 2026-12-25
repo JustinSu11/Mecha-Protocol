@@ -59,6 +59,12 @@ for _, list in
 		require("./RemakeVoid"),
 		require("./RemakeWings"),
 		require("./RemakeStarburner"),
+		require("./RemakeCloakWarlord"),
+		require("./RemakeCloakColossus"),
+		require("./RemakeCloakCataclysm"),
+		require("./RemakeCloakExtinction"),
+		require("./RemakeCloakGod"),
+		require("./RemakeCloakForbidden"),
 	}
 do
 	for _, scene in list :: { ShowpieceKit.Scene } do

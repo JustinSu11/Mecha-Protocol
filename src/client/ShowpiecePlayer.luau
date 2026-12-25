@@ -157,7 +157,9 @@ local function facing(at: { number }, way: { number }): CFrame
 end
 
 local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, holder: Part): Band
-	local rests = { facing(look.from, look.out), facing(look.to, look.into) }
+	-- A beam that doesn't face the camera is as wide as the y axis of its attachments, seen in Studio on 2026-12-24.
+	local lies = if look.flat then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.identity
+	local rests = { facing(look.from, look.out) * lies, facing(look.to, look.into) * lies }
 	local ends = {}
 	for i, rest in rests do
 		local spot = Instance.new("Attachment")
@@ -172,11 +174,12 @@ local function bandOf(look: ShowpieceKit.Band, colors: ShowpieceKit.Colors, hold
 	made.Width0, made.Width1 = look.wide[1], look.wide[2]
 	made.Color = ColorSequence.new(rgb(colors[look.color]))
 	made.Transparency = NumberSequence.new(look.clear[1], look.clear[2])
-	made.Texture, made.TextureMode = if look.solid then "" else PICTURES.Dot, Enum.TextureMode.Stretch
+	made.Texture = if look.solid then "" elseif look.soft then PICTURES.Puff else PICTURES.Dot
+	made.TextureMode = Enum.TextureMode.Stretch
 	made.TextureLength, made.TextureSpeed = look.dots, look.runs
 	made.Brightness, made.LightEmission, made.LightInfluence = look.bright, look.shines, 0
 	made.Segments = 12
-	made.FaceCamera = true
+	made.FaceCamera = not look.flat
 	made.Enabled = look.isOut == nil
 	made.Parent = holder
 	return { look = look, made = made, ends = ends, rests = rests }
@@ -217,10 +220,9 @@ end
 local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, holder: Part, beams: { Beam })
 	local middle = CFrame.new(vector(look.at)) * CFrame.Angles(look.lean[1], 0, look.lean[2])
 	local right, up = Vector3.xAxis, Vector3.zAxis
-	-- A beam that doesn't face the camera is as wide as the z axis of its attachments, so that one points away from the middle.
-	local across = if look.flat then Vector3.yAxis else right
-	local left = middle * CFrame.fromMatrix(right * -look.radius, up, across)
-	local other = middle * CFrame.fromMatrix(right * look.radius, -up, if look.flat then across else -right)
+	-- Their y axis points to the middle, so a ring that doesn't face the camera lies flat.
+	local left = middle * CFrame.fromMatrix(right * -look.radius, up, right)
+	local other = middle * CFrame.fromMatrix(right * look.radius, -up, -right)
 	for half = 1, 2 do
 		local from, to = if half == 1 then left else other, if half == 1 then other else left
 		local made = beamOf(from, to, colors[look.color], look.wide, look.bright, holder)
@@ -229,9 +231,13 @@ local function addRing(look: ShowpieceKit.Ring, colors: ShowpieceKit.Colors, hol
 		made.CurveSize0, made.CurveSize1 = look.radius * HALF_CIRCLE, look.radius * HALF_CIRCLE
 		made.Segments = 16
 		made.Transparency = NumberSequence.new(look.clear)
+		made.Texture = if look.soft then PICTURES.Puff else PICTURES.Dot
 		made.TextureMode = Enum.TextureMode.Wrap
 		made.TextureLength = 2 * math.pi * look.radius / look.streaks
 		made.TextureSpeed = look.turns * look.streaks
+		if look.phase then
+			made:SetTextureOffset(look.phase)
+		end
 		table.insert(beams, made)
 	end
 end

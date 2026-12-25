@@ -55,6 +55,11 @@ export type Band = {
 	runs: number,
 	-- One clean line without the dots, such as lightning or a thin outline.
 	solid: boolean?,
+	-- Soft like smoke, instead of the dot with its rays.
+	soft: boolean?,
+	-- Lies flat, instead of facing the camera. A wide one that bends around something ends in a straight edge at its sides if
+	-- it faces the camera.
+	flat: boolean?,
 	bright: number,
 	shines: number,
 	on: string?,
@@ -92,6 +97,11 @@ export type Ring = {
 	clear: number,
 	-- Lies in its own plane like a disc, instead of facing the camera.
 	flat: boolean?,
+	-- Made of smoke, instead of the dot with its rays.
+	soft: boolean?,
+	-- How far along the ring its streaks start, as a share of one. A streak fades at both ends, so two rings that are half a
+	-- streak apart close each other's gaps.
+	phase: number?,
 	light: boolean?,
 }
 -- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
