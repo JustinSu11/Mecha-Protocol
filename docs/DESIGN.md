@@ -964,6 +964,8 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Left stick, A for up, B for down | Drag and pinch only |
 | Center the camera on the mech | H | Press the right stick | CENTER |
 
+On a computer the mouse steers the camera while no list is out, so SAVE and EXIT can only be clicked after Q. The list of keys at the left says so: "Parts, save, exit", as it does for a controller (Claude's choice, after a try in Studio on 2026-12-25).
+
 **The screen**
 
 - It follows [its frames](screens/README.md#the-other-screens-robocraft-look), in Robocraft's look.

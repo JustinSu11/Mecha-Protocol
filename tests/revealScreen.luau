@@ -100,6 +100,7 @@ local stubs: { [string]: any } = {
 		size = function()
 			return { X = 1280, Y = 720 }
 		end,
+		limit = nothing,
 	},
 }
 local function named()
@@ -184,6 +185,8 @@ for _, label in labels do
 	then
 		names += 1
 		assert(label.TextColor3 == "readable", `{label.Text} can't be read`)
+		-- An upright iPhone showed "WASHING..." (in Studio on 2026-12-25).
+		assert(label.TextScaled and not label.TextTruncate, `{label.Text} is cut off where it doesn't fit`)
 	end
 end
 assert(names == 2, "The names of the parts aren't on the screen")
