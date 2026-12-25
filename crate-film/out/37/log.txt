@@ -5,3 +5,6 @@ Line 88: local toward = CFrame.lookAlong(Vector3.zero, pane.facing, pane.up)
 Tested alone: CFrame.lookAlong(at, facing, nil) fails with the same words, CFrame.lookAlong(at, facing) works.
 No other red line or warning. SoloYard descendants: 50002 before, 50002 after film.off(), the arena is back.
 film.off() leaves StarterGui.KingpinGui behind, because `now` is only set once KingpinFilm.new has finished.
+
+Second try, 13:22-13:26 UTC, KingpinTest.rbxm from 9e8b0a3e: solid(8.6) stands after 13 s, no red line in the 20 stills.
+Stills: Studio's own capture with the window minimized, 1920x1080 JPEG. After every call the Studio tool sets the camera back to Fixed, which loses the tilt. A helper outside the film held the film's own camera each frame, so the tilt is right (checked for every still, e.g. 22.9 s: -17.05 degrees). 2.6 s has no tilt and was taken without the helper.
