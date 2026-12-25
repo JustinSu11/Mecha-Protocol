@@ -25,8 +25,10 @@ import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 import bpy
 import numpy as np
@@ -52,6 +54,8 @@ STILL, MOVED = 8400, 13300
 LOW, HIGH = -1200, 5500
 # Roblox takes no mesh wider than this.
 WIDEST = 2040
+# The cells of Roblox's terrain along one side of the arena, and how many of its columns real_ground.luau measures at once.
+CELLS, COLUMNS = 4000, 125
 # So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
 GROUND, BOULDER, ROCK = 12500, 70, 200
 WRECK, OTHERS = {"FallenGiant": 11000, "PlateWall": 500, "PlateWall2": 500, "GiantHand": 800, "ScrapHeap": 500, "GiantLeg": 700}, 2600
@@ -70,8 +74,6 @@ STANDS = 377
 SHOWS = 0.03
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
 UNDER, INSIDE = 8, 2.5
-# Where a block fell out of a cliff, the real one is this much further back (GONE and LEDGES in arena_ground.luau).
-BACK = 45
 # Notches narrower than twice this are full in the backdrop, in studs of the game. The crown of a tree is full of holes, and
 # nothing would be left of it, so there they may be wider, and it shows a little between the leaves.
 NOTCH, CROWN = 7, 40
@@ -356,66 +358,86 @@ def heights(source):
     return np.minimum(land.grown(source["h"].astype(np.float64)), land.EDGE_TOP + land.EDGE_RISE * inward * GROW)
 
 
-def ground(high):
-    """The ground with few triangles, and nowhere above the real one, not even right behind the edge of a cliff."""
-    row, column = np.gradient(high, land.CELL * GROW)
-    cliffs = ndimage.maximum_filter(np.hypot(row, column) > 0.4, 3)
-    high = np.where(cliffs, ndimage.minimum_filter(high, 2 * math.ceil(BACK / land.CELL / GROW) + 1), ndimage.minimum_filter(high, 3))
-    every = 4
-    coarse = high[::every, ::every]
-    side = coarse.shape[0]
-    axis = (np.arange(side) * every * land.CELL - land.RADIUS) * GROW
+def real(source, high):
+    """How high the ground goes without a gap where Roblox builds it, for each cell of its terrain from west to east and from north
+    to south, in studs of the game. arena_ground.luau carves ledges and gaps into the cliffs, so it runs here, which takes 20
+    minutes shared by all cores. The result is kept."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "land.npz")
+        np.savez(path, **source)
+        land.main(path, folder)
+        os.remove(path)
+        here = os.path.dirname(os.path.abspath(__file__))
+        scripts = [os.path.join(here, f"{name}_ground.luau") for name in ("arena", "real")]
+        key = hashlib.sha1()
+        for name in scripts + sorted(os.path.join(folder, name) for name in os.listdir(folder)):
+            with open(name, "rb") as file:
+                key.update(file.read())
+        kept = os.path.join(tempfile.gettempdir(), "arena-far", f"real-{key.hexdigest()}.npy")
+        if not os.path.exists(kept):
+            print("measuring the ground as Roblox builds it, about 20 minutes shared by all cores", flush=True)
+            parts = [os.path.join(folder, f"{first}.bin") for first in range(0, COLUMNS, 5)]
+            run = lambda k: subprocess.run(
+                ["lune", "run", scripts[1], folder, parts[k], str(k * 5), "5"], check=True, stdout=subprocess.DEVNULL
+            )
+            with ThreadPoolExecutor(os.cpu_count()) as pool:
+                list(pool.map(run, range(len(parts))))
+            os.makedirs(os.path.dirname(kept), exist_ok=True)
+            np.save(kept, np.concatenate([np.fromfile(part, np.float32) for part in parts]).reshape(CELLS, CELLS))
+    lowest = np.load(kept)
+    # Around the arena there is only the height map.
+    middle = (np.arange(CELLS) + 0.5) * high.shape[0] / CELLS - 0.5
+    rows, columns = np.meshgrid(middle[::-1], middle)
+    around = ndimage.map_coordinates(high, [rows, columns], order=1, mode="nearest", output=np.float32)
+    return np.where(lowest > 1e8, around, lowest)
+
+
+def ground(lowest):
+    """The ground with few triangles, nowhere above or in front of the real one, which `real` gives."""
+    cell = 2 * land.RADIUS * GROW / CELLS
+    every = 10
+    # Corners in the middle of what they stand for, and as low as the lowest place around them.
+    side = CELLS // every + 1
+    axis = np.arange(side) * every * cell - land.RADIUS * GROW
+    at_ = np.clip(np.arange(side) * every, 0, CELLS - 1)
+    coarse = ndimage.minimum_filter(lowest, 5)[at_][:, at_]
     away = np.hypot(axis[None, :], axis[:, None])
-    inside = away < land.RADIUS * GROW + 2.5 * every * land.CELL * GROW
-    places = [(axis[i], axis[k], coarse[k, i]) for k in range(side) for i in range(side)]
-    at = lambda k, i: k * side + i
-    squares = [(k, i) for k in range(side - 1) for i in range(side - 1) if inside[k, i] and inside[k + 1, i + 1]]
-    list_ = [t for k, i in squares for t in ((at(k, i), at(k, i + 1), at(k + 1, i + 1)), (at(k, i), at(k + 1, i + 1), at(k + 1, i)))]
+    inside = away < land.RADIUS * GROW + 2.5 * every * cell
+    places = [(axis[i], -axis[k], coarse[i, k]) for i in range(side) for k in range(side)]
+    at = lambda i, k: i * side + k
+    squares = [(i, k) for i in range(side - 1) for k in range(side - 1) if inside[i, k] and inside[i + 1, k + 1]]
+    list_ = [t for i, k in squares for t in ((at(i, k), at(i + 1, k + 1), at(i + 1, k)), (at(i, k), at(i, k + 1), at(i + 1, k + 1)))]
     places, list_ = fewer(places, list_, GROUND)
-    # Wherever it is higher than the real ground, its corners there go down until it isn't.
-    axis = (np.arange(high.shape[0]) * land.CELL - land.RADIUS) * GROW
-    down = Vector((0, 0, -1))
-    for _ in range(12):
-        tree = BVHTree.FromPolygons(places, list_)
-        lower, worst = {}, 0
-        for k, y in enumerate(axis):
-            for i, x in enumerate(axis):
-                hit = tree.ray_cast(Vector((x, y, 9000)), down)
-                if hit[0] is None:
-                    continue
-                over = hit[0].z - high[k, i] + UNDER
-                if over > 0.5:
-                    worst = max(worst, over)
-                    for corner in list_[hit[2]]:
-                        lower[corner] = max(lower.get(corner, 0), over)
+    # Wherever it is higher than the real ground, the corners there go down until it isn't, the nearest ones the most.
+    for _ in range(40):
+        lower = {}
+        for three in list_:
+            over, shares = above([places[i] for i in three], lowest, cell)
+            if over + UNDER > 0.5:
+                for corner, share in zip(three, shares):
+                    lower[corner] = max(lower.get(corner, 0), (over + UNDER) * share / (shares @ shares))
         if not lower:
-            break
-        print(f"ground: {len(lower)} corners too high, by up to {worst:.0f} studs", flush=True)
+            return places, list_
         for corner, by in lower.items():
             places[corner].z -= by
-    return places, list_
+    raise ValueError("The ground of the backdrop doesn't get below the real one")
 
 
-def outside(corners, square):
-    """What is left of a triangle outside of a square, as (the corners of a piece, which side of the square it lies at)."""
-    pieces = []
-    for side, (axis, end, way) in enumerate(square):
-        within = []
-        out = []
-        for a, b in zip(corners, corners[1:] + corners[:1]):
-            far, next_ = ((p[axis] - end) * way for p in (a, b))
-            (out if far > 0 else within).append(a)
-            if far * next_ < 0:
-                cut = a.lerp(b, far / (far - next_))
-                cut[axis] = end
-                out.append(cut)
-                within.append(cut)
-        if len(out) > 2:
-            pieces.append((out, side))
-        corners = within
-        if len(corners) < 3:
-            return pieces, []
-    return pieces, corners
+def above(corners, lowest, cell):
+    """How far a triangle comes above the real ground at the most, and how near that place is to each of its corners."""
+    x, y, z = np.array(corners).T
+    x, y = (x + land.RADIUS * GROW) / cell - 0.5, (land.RADIUS * GROW - y) / cell - 0.5
+    (x0, x1), (y0, y1) = ((max(math.ceil(v.min()), 0), min(math.floor(v.max()), CELLS - 1) + 1) for v in (x, y))
+    size = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0])
+    if x0 >= x1 or y0 >= y1 or abs(size) < 1e-9:
+        return -math.inf, None
+    a, b = np.arange(x0, x1)[:, None] - x[0], np.arange(y0, y1)[None] - y[0]
+    s = (a * (y[2] - y[0]) - b * (x[2] - x[0])) / size
+    t = (b * (x[1] - x[0]) - a * (y[1] - y[0])) / size
+    over = z[0] + s * (z[1] - z[0]) + t * (z[2] - z[0]) - lowest[x0:x1, y0:y1]
+    over[(s < 0) | (t < 0) | (s + t > 1)] = -math.inf
+    worst = np.unravel_index(over.argmax(), over.shape)
+    return float(over[worst]), np.array([1 - s[worst] - t[worst], s[worst], t[worst]])
 
 
 def pits(places, list_, pads, high):
@@ -717,7 +739,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
             result.append(far.finish())
 
     earth = Far("FarGround", "FarGroundColor", STILL)
-    places, list_ = ground(high)
+    places, list_ = ground(real(source, high))
     print(f"{len(list_)} triangles of ground")
     places, list_ = pits(places, list_, source["pads"] * GROW, high)
     normals = smooth(places, list_)

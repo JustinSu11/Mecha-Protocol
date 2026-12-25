@@ -24,6 +24,8 @@ the place of each fault. The bar is 8 on every point.
 
 - Look at the view from every lift, from the height of a cockpit. The giant, a wreck or a lost mech stands within 13 degrees of its
   middle, at most 3,000 studs away and large enough to go to. `arena_places.py` puts one there and picks the direction.
+- The simple copy for weak phones stays under the ground as Roblox builds it, not under the height map. It stuck out of the cliffs
+  as smooth wedges in 8 of 22 pictures from a playtest. `real_ground.luau` measures that ground without Studio.
 - What people walk and drive past from a cockpit is modeled, never printed: a flat picture of a car on a box is seen at once.
 - A dead mech never stands on its feet with a whole body and clean paint, or players shoot at it.
 - A cliff has ledges at uneven heights that stand out 12 to 24 studs and throw a shadow, and pieces that fell out of it. A layer in
