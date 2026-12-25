@@ -244,6 +244,9 @@ set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as
     Press FIGHT in that run about 10 seconds after the spawn: the match has 15 bots (it had about 7 to 10), and the STEPS line of that break shows no step over 150 ms.
 45. **Phone, upright** (smallest iPhone, device before Play): in the first fight SKIP stands above the weapons and covers none, on foot HIDE stands beside SHOP and covers none of
     it. Both can be tapped. Then the camera after EXIT once on this device.
+46. **OUTFIT** (steps 15 and 16, there is no line or picture of them so far). PC: two things on, save, wear, one match and back: still on. Upright phone: all five tabs, save
+    one, delete it again under Saved, and the shirt icon in the hangar's MENU, sharp and in line with the others. Two pictures: OUTFIT upright, and MENU with the icon.
+    If you did do them in B or C, say what you saw then. The upright phone is needed either way.
 
 ## Report
 
