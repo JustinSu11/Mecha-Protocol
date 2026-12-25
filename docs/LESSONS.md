@@ -692,7 +692,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
 - **Repeats:** 1
 
-### L80. Details get judged by someone who didn't make them
+### L81. Details get judged by someone who didn't make them
 
 - **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
 - **Sure:** my reading
