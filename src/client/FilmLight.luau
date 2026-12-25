@@ -21,8 +21,10 @@ local LIT: { [string]: KingpinLooks.Look } = {
 	void = LOOKS.void,
 	show = LOOKS.show,
 }
--- The night air, and the air's color behind the sun.
-local NIGHT_AIR, NIGHT_DECAY = Color3.fromHex("1C2A52"), Color3.fromHex("3A2A30")
+-- How far around a shot of the gun its reflections are turned, in degrees.
+local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
+-- The color of the yard's lamps at night, and in how many steps they dim: each step touches every lamp.
+local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 12
 -- A "fire" lamp turns from white to red this many seconds into the fall.
 local FIRE_COLD, FIRE_HOT, FIRE_TURNS = Color3.fromHex("DFE8FF"), Color3.fromHex("FF2D2D"), 0.56
 
@@ -142,14 +144,14 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 
 	local _, yaw = frame:ToOrientation()
 	local skies: { [string]: Sky } = {}
-	for _, key in { "day", "side", "torn" } do
+	-- What metal reflects. The sky behind a shot is a wall of its own: see FilmSky.
+	for _, key in { "gold", "gun" } do
 		local sky = Instance.new("Sky")
 		sky.Name = "Film-" .. key
 		sky.CelestialBodiesShown = false
 		sky.StarCount = 0
-		-- The day's sky is left empty.
 		local function face(side: string): string
-			return if key == "day" then "" else kit.picture(`{key}-{side}`)
+			return kit.picture(`{key}-{side}`)
 		end
 		sky.SkyboxBk = face("Bk")
 		sky.SkyboxDn = face("Dn")
@@ -157,18 +159,15 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		sky.SkyboxLf = face("Lf")
 		sky.SkyboxRt = face("Rt")
 		sky.SkyboxUp = face("Up")
-		sky.SkyboxOrientation = Vector3.new(0, math.deg(yaw), 0)
 		skies[key] = sky
 		borrowed.own[sky] = true
 		table.insert(stage.undo, function()
 			sky:Destroy()
 		end)
 	end
-	local air = Instance.new("Atmosphere")
-	air.Density = 0
 	local paint = Instance.new("ColorCorrectionEffect")
 	local bloom = Instance.new("BloomEffect")
-	local effects: { Instance } = { air, paint, bloom }
+	local effects: { Instance } = { paint, bloom }
 	for _, effect in effects do
 		borrowed.own[effect] = true
 		effect.Parent = Lighting
@@ -176,6 +175,44 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 			effect:Destroy()
 		end)
 	end
+
+	-- The yard's own lamps go dim and warm with the dark: its glowing surfaces, and its pieces of neon.
+	type Glow = { surface: SurfaceAppearance, strength: number, tint: Color3 }
+	local glows: { Glow }, neons: { { part: BasePart, color: Color3 } } = {}, {}
+	local yard = workspace:FindFirstChild("SoloYard")
+	local ring = yard and yard:FindFirstChild("HangarRing")
+	for _, item in if ring then ring:GetDescendants() else {} do
+		if item:IsA("SurfaceAppearance") then
+			if item.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None then
+				table.insert(glows, { surface = item, strength = item.EmissiveStrength, tint = item.EmissiveTint })
+			end
+		elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then
+			table.insert(neons, { part = item, color = item.Color })
+		end
+	end
+	local lampStep = LAMP_STEPS
+	local function yardLamps(strength: number, dark: number)
+		local step = math.round(strength * LAMP_STEPS)
+		if step == lampStep then
+			return
+		end
+		lampStep = step
+		local isOwn, share = step == LAMP_STEPS, step / LAMP_STEPS
+		local tint = Color3.new(1, 1, 1):Lerp(NIGHT_LAMPS, dark)
+		for _, one in glows do
+			one.surface.EmissiveStrength = one.strength * share
+			one.surface.EmissiveTint = if isOwn then one.tint else tint
+		end
+		for _, one in neons do
+			local own = one.color
+			one.part.Color = if isOwn
+				then own
+				else Color3.new(own.R * tint.R * share, own.G * tint.G * share, own.B * tint.B * share)
+		end
+	end
+	table.insert(stage.undo, function()
+		yardLamps(1, 0)
+	end)
 
 	-- Lets the sun's light come from `way`.
 	local function sunFrom(way: Vector3)
@@ -216,10 +253,11 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		finish = borrowed.note,
 		enter = function(shot, place)
 			for key, sky in skies do
-				sky.Parent = if key == shot.sky then Lighting else nil
+				sky.Parent = if key == shot.mirror then Lighting else nil
 			end
+			skies[shot.mirror].SkyboxOrientation = Vector3.new(0, TURNED[shot.name] or math.deg(yaw), 0)
 			if clouds then
-				clouds.Enabled = shot.name == "day"
+				clouds.Enabled = false
 			end
 			local look = LIT[KingpinLooks.LOOK_OF[shot.name]]
 			hang(look)
@@ -233,13 +271,9 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		end,
 		day = function(dark)
 			local night = LOOKS.yard
-			air.Density = mix(day.air.density, 0.12, dark)
-			air.Haze = mix(day.air.haze, 0, dark)
-			air.Glare = 0
-			air.Color = day.air.color:Lerp(NIGHT_AIR, dark)
-			air.Decay = day.air.decay:Lerp(NIGHT_DECAY, dark)
-			paint.Contrast = mix(day.grade.contrast, 0.05, dark)
-			paint.Saturation = day.grade.saturation
+			yardLamps(mix(1, night.glow, dark), dark)
+			paint.Contrast = mix(day.grade.contrast, 0, dark)
+			paint.Saturation = mix(day.grade.saturation, 0, dark)
 			paint.TintColor = day.grade.tint:Lerp(Color3.new(1, 1, 1), dark)
 			bloom.Intensity = mix(0.3, night.bloom.intensity, dark)
 			bloom.Size = 30
@@ -255,13 +289,9 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		shot = function(shot, levels, x)
 			local look = LIT[KingpinLooks.LOOK_OF[shot.name]]
 			assert(look, shot.name)
-			air.Density = if shot.place == "yard" then 0.12 else 0
-			air.Haze = 0
-			air.Glare = 0
-			air.Color = NIGHT_AIR
-			air.Decay = NIGHT_DECAY
-			paint.Contrast = 0.05
-			paint.Saturation = day.grade.saturation
+			yardLamps(look.glow, 1)
+			paint.Contrast = 0
+			paint.Saturation = 0
 			paint.TintColor = Color3.new(1, 1, 1)
 			bloom.Intensity = look.bloom.intensity * FilmTracks.at(levels, x, 4) / 0.45
 			bloom.Size = look.bloom.size

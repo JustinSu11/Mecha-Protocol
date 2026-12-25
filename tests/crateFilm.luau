@@ -28,6 +28,13 @@ for name, plate in plates do
 		assert(KingpinPictures[`{name}-{sheet}`], `the film turns over {name}-{sheet}, which has no picture`)
 	end
 end
+-- The film brings its own skies, so that no other sky shows: five steps from the bright day to the eclipse, then one for each
+-- place. Each comes in two halves.
+for _, sky in { "day1", "day2", "day3", "day4", "day5", "fall", "punch", "wide", "show" } do
+	for half = 1, 2 do
+		assert(KingpinPictures[`sky-{sky}-{half}`], `the film has no picture of the sky {sky}`)
+	end
+end
 for name, picture in KingpinPictures do
 	assert(not isUploaded or picture ~= 0, `{name} isn't uploaded, but the film is on`)
 end

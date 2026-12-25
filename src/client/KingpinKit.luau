@@ -63,7 +63,6 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 		heads = heads,
 		tracks = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd),
 		day = {
-			air = sky.air,
 			grade = sky.grade,
 			ambient = sky.ambient,
 			outdoors = sky.outdoors,
@@ -99,8 +98,15 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 				end
 			end
 		end
+		-- Its sky, and what metal reflects in it.
+		for name in KingpinPictures do
+			local isSky = shot.pane and string.find(name, `^sky%-{shot.pane}`)
+			if not sorted[name] and (isSky or string.find(name, `^{shot.mirror}%-`)) then
+				sort(name, number <= FIRST_SHOTS)
+			end
+		end
 	end
-	-- What is left are the skies and the sun, which the first shots need.
+	-- What is left are the sun and the dark corners, which the first shots need.
 	for name in KingpinPictures do
 		if not sorted[name] then
 			sort(name, true)

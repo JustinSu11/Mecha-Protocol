@@ -71,6 +71,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 
 	local words = FilmKit.group(stage, "Letters")
+	local out = kit.frame * CFrame.new(0, 0, -KingpinShots.OUT)
 	local tubes: { { MeshPart } } = {}
 	local tubeLamps: { PointLight } = {}
 	for i, letter in kit.pieces.letters do
@@ -80,7 +81,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 				local look = if kind == "Tube" then "neon" elseif kind == "Bolt" then "metal" else "steel"
 				local part = FilmKit.piece(kit, FilmKit.name(mesh[1]), look, LETTER_COLORS[kind], words)
 				local spot = vector(mesh[2]) + Vector3.new(letter.x, 4, 0)
-				part.CFrame = kit.frame * CFrame.Angles(0, math.pi, 0) * CFrame.new(spot)
+				part.CFrame = out * CFrame.Angles(0, math.pi, 0) * CFrame.new(spot)
 				if kind == "Tube" then
 					table.insert(tubes[i], part)
 				end
@@ -89,7 +90,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		local holder = FilmKit.part()
 		holder.Transparency = 1
 		holder.Size = Vector3.new(1, 1, 1)
-		holder.CFrame = kit.frame * CFrame.new(-letter.cx, 8, -26)
+		holder.CFrame = out * CFrame.new(-letter.cx, 8, -26)
 		holder.Parent = words
 		local lamp = Instance.new("PointLight")
 		lamp.Color = kit.color

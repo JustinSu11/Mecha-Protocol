@@ -1,14 +1,15 @@
 --!strict
--- What a crate film hangs in the sky: the night that comes in as walls far behind everything, and the sun with the
--- black disc and its rays. Also the eclipse's clock.
+-- What a crate film hangs in the sky: the film's own skies as walls far behind everything, and the sun with the black disc
+-- and its rays. Also the eclipse's clock.
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 
 local FilmSky = {}
 
 export type Sky = {
-	night: Folder,
 	suns: Folder,
+	-- Shows the sky of a shot around the camera. `t` is the time in the shot.
+	behind: (shot: KingpinShots.Shot, t: number) -> (),
 	-- The day shot. `covered` is where the disc stands, in sun radii.
 	eclipse: (covered: number, dark: number, rays: number) -> (),
 	-- The shots high above the yard.
@@ -23,15 +24,10 @@ local DUSK = {
 	0.622, 0.633, 0.643, 0.654, 0.665, 0.675, 0.685, 0.696, 0.705, 0.715, 0.725, 0.735, 0.747, 0.759, 0.774, 0.792,
 	0.813, 0.838, 0.864, 0.891, 0.918, 0.944, 0.966, 0.983, 1.000,
 }
--- How far away the night's walls stand, in studs.
-local NIGHT_FAR = 4096
-local NIGHT_SIDES: { [string]: CFrame } = {
-	Ft = CFrame.Angles(0, 0, 0),
-	Bk = CFrame.Angles(0, math.pi, 0),
-	Rt = CFrame.Angles(0, -math.pi / 2, 0),
-	Lf = CFrame.Angles(0, math.pi / 2, 0),
-	Up = CFrame.Angles(math.pi / 2, 0, 0),
-}
+-- How far away the skies stand, in studs, and how many cards make up one: a part can't be larger than 2,048 studs.
+local FAR, ACROSS, DOWN = 4096, 6, 2
+-- The left half of a sky is one picture and the right half another, each this many pixels wide and high.
+local PIXELS = 1024
 
 -- From the time in the day shot: where the black disc stands (in sun radii), how dark it is, and the rays.
 function FilmSky.clock(t: number): (number, number, number)
@@ -44,47 +40,63 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	local kit = stage.kit
 	local frame = kit.frame
 
-	local night = FilmKit.group(stage, "Night")
-	local walls: { { part: Part, own: CFrame, picture: ImageLabel } } = {}
-	-- The day's camera looks between the gate and the sky over it, so only the walls over there are needed.
-	local seen = frame:VectorToWorldSpace(Vector3.new(0.15, 0.55, 0.8).Unit)
-	for side, turn in NIGHT_SIDES do
-		for i = 0, 3 do
-			for j = 0, 3 do
-				local across, up = (i - 1.5) * NIGHT_FAR / 2, (1.5 - j) * NIGHT_FAR / 2
-				local own = frame.Rotation * turn * CFrame.new(across, up, -NIGHT_FAR)
-				if own.Position.Unit:Dot(seen) > 0.35 then
-					local part = FilmKit.part()
-					part.CastShadow = false
-					part.Transparency = 1
-					part.Size = Vector3.new(NIGHT_FAR / 2, NIGHT_FAR / 2, 0.2)
-					part.Parent = night
-					local face = FilmKit.face(part, Enum.NormalId.Back, 512, 512)
-					face.MaxDistance = 1e6
-					face.ZOffset = -1
-					local picture = FilmKit.image(kit.picture(`torn-{side}`), face)
-					picture.ImageRectOffset = Vector2.new(i, j) * 512
-					picture.ImageRectSize = Vector2.new(512, 512)
-					table.insert(walls, { part = part, own = own, picture = picture })
+	type Pane = {
+		group: Folder,
+		cards: { { part: Part, own: CFrame } },
+		faces: { SurfaceGui },
+		-- For each step, its pieces on all cards.
+		pictures: { { ImageLabel } },
+	}
+	local panes: { [string]: Pane } = {}
+	for key, pane in KingpinShots.PANES do
+		local steps = if pane.steps then #pane.steps else 1
+		local out: Pane = { group = FilmKit.group(stage, `Sky-{key}`), cards = {}, faces = {}, pictures = {} }
+		for step = 1, steps do
+			out.pictures[step] = {}
+		end
+		local wide, high = (pane.right - pane.left) * FAR / ACROSS, (pane.high - pane.low) * FAR / DOWN
+		local half = ACROSS / 2
+		for i = 0, ACROSS - 1 do
+			for j = 0, DOWN - 1 do
+				local part = FilmKit.part()
+				part.CastShadow = false
+				part.Transparency = 1
+				part.Size = Vector3.new(wide, high, 0.2)
+				part.Parent = out.group
+				local spot = Vector3.new(pane.left * FAR + (i + 0.5) * wide, pane.high * FAR - (j + 0.5) * high, -FAR)
+				local own = CFrame.lookAlong(Vector3.zero, pane.facing) * CFrame.new(spot)
+				table.insert(out.cards, { part = part, own = own })
+				local face = FilmKit.face(part, Enum.NormalId.Back, 512, 512)
+				face.MaxDistance = 1e6
+				face.ZOffset = -1
+				face.ZIndexBehavior = Enum.ZIndexBehavior.Global
+				table.insert(out.faces, face)
+				for step = 1, steps do
+					local name = if pane.steps then `{key}{step}` else key
+					local picture = FilmKit.image(kit.picture(`sky-{name}-{i // half + 1}`), face)
+					picture.ImageRectOffset = Vector2.new(i % half * PIXELS / half, j * PIXELS / DOWN)
+					picture.ImageRectSize = Vector2.new(PIXELS / half, PIXELS / DOWN)
+					picture.ZIndex = step
+					table.insert(out.pictures[step], picture)
 				end
 			end
 		end
+		panes[key] = out
 	end
 
 	local suns = FilmKit.group(stage, "Suns")
-	type Card = { part: Part, picture: ImageLabel }
-	local function card(image: string, brightness: number): Card
+	type Card = { part: Part, face: SurfaceGui, picture: ImageLabel }
+	local function card(image: string): Card
 		local part = FilmKit.part()
 		part.CastShadow = false
 		part.Transparency = 1
 		part.Parent = suns
 		local face = FilmKit.face(part, Enum.NormalId.Back, 1024, 1024)
-		face.Brightness = brightness
 		face.MaxDistance = 1e6
-		return { part = part, picture = FilmKit.image(kit.picture(image), face) }
+		return { part = part, face = face, picture = FilmKit.image(kit.picture(image), face) }
 	end
-	local sun, disc = card("sun", 3), card("disc", 1)
-	local raysA, raysB = card("corona-1", 1), card("corona-2", 1)
+	local sun, disc = card("sun"), card("disc")
+	local raysA, raysB = card("corona-1"), card("corona-2")
 
 	-- Hangs a card `far` away toward `way`. `radius` is how big it looks, `side` moves it and `turn` rolls it.
 	local function hang(one: Card, way: Vector3, far: number, radius: number, clear: number, side: number, turn: number)
@@ -95,17 +107,39 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 			* CFrame.new(side, 0, 0)
 			* CFrame.Angles(0, 0, turn)
 		one.picture.ImageTransparency = clear
+		one.face.Brightness = FilmKit.cardBrightness()
 	end
 
 	return {
-		night = night,
 		suns = suns,
-		eclipse = function(covered, dark, rays)
-			local eye = camera.CFrame.Position
-			for _, wall in walls do
-				wall.part.CFrame = CFrame.new(eye) * wall.own
-				wall.picture.ImageTransparency = 1 - FilmKit.smoothstep(0.35, 1, dark)
+		behind = function(shot, t)
+			for key, pane in panes do
+				FilmKit.show(stage, pane.group, key == shot.pane)
 			end
+			if not shot.pane then
+				return
+			end
+			local pane = panes[shot.pane]
+			local place = CFrame.new(camera.CFrame.Position) * frame.Rotation
+			for _, one in pane.cards do
+				one.part.CFrame = place * one.own
+			end
+			local brightness = FilmKit.cardBrightness()
+			for _, face in pane.faces do
+				face.Brightness = brightness
+			end
+			-- Each picture comes in over the one before it.
+			local steps = KingpinShots.PANES[shot.pane].steps
+			if steps then
+				for i = 2, #steps do
+					local clear = 1 - FilmKit.clamp((t - steps[i - 1]) / (steps[i] - steps[i - 1]))
+					for _, picture in pane.pictures[i] do
+						picture.ImageTransparency = clear
+					end
+				end
+			end
+		end,
+		eclipse = function(covered, dark, rays)
 			local way, radius = frame:VectorToWorldSpace(Vector3.new(0.10, 0.60, 0.79).Unit), 0.038
 			hang(sun, way, 2030, 9 * radius, FilmKit.smoothstep(0.55, 0.9, dark), 0, 0)
 			hang(disc, way, 2010, 1.035 * radius, 0, covered * radius * 2010, 0)

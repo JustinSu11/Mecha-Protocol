@@ -1,5 +1,6 @@
 --!strict
 -- What a crate film gets from its caller, and the small things its parts share.
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 
@@ -47,7 +48,6 @@ export type Plate = {
 export type Plates = { [string]: Plate }
 -- The light of the bright day.
 export type Day = {
-	air: { density: number, haze: number, color: Color3, decay: Color3 },
 	grade: { contrast: number, saturation: number, tint: Color3 },
 	ambient: Color3,
 	outdoors: Color3,
@@ -173,6 +173,14 @@ function FilmKit.face(part: BasePart, side: Enum.NormalId, width: number, height
 	face.CanvasSize = Vector2.new(width, height)
 	face.Parent = part
 	return face
+end
+
+-- Pictures on cards in the world are drawn for this brightness and no exposure. Roblox's tone curve then gives back the
+-- film's colors. It was measured with a color chart in Studio.
+local CARD_BRIGHTNESS = 4
+
+function FilmKit.cardBrightness(): number
+	return CARD_BRIGHTNESS / 2 ^ Lighting.ExposureCompensation
 end
 
 -- A picture that fills what it is in.

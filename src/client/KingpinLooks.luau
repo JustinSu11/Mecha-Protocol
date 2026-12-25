@@ -21,6 +21,8 @@ export type Look = {
 	spec: number,
 	diffuse: number,
 	exposure: number,
+	-- How bright the yard's own lamps are, 1 = as by day.
+	glow: number,
 	bloom: Bloom,
 	lamps: { Lamp },
 }
@@ -40,6 +42,7 @@ local LOOKS: Looks = {
 		spec = 1,
 		diffuse = 0.8,
 		exposure = 0.2,
+		glow = 0.4,
 		bloom = { intensity = 0.6, size = 32, threshold = 1 },
 		lamps = {
 			{ at = Vector3.new(-6, -26, -26), color = "fire", brightness = 14, range = 60, follows = "fire" },
@@ -56,6 +59,7 @@ local LOOKS: Looks = {
 		spec = 0.6,
 		diffuse = 0.4,
 		exposure = 0.2,
+		glow = 0.4,
 		bloom = { intensity = 0.8, size = 36, threshold = 1 },
 		lamps = {
 			{ at = Vector3.new(-26, 34, -30), color = "FFE2B8", brightness = 7, range = 60 },
@@ -74,6 +78,7 @@ local LOOKS: Looks = {
 		spec = 1,
 		diffuse = 0.3,
 		exposure = 0.25,
+		glow = 0.4,
 		bloom = { intensity = 0.8, size = 30, threshold = 0.95 },
 		lamps = {
 			{ at = Vector3.new(6, 9, 14), color = "7A3CFF", brightness = 8, range = 60 },
@@ -90,6 +95,7 @@ local LOOKS: Looks = {
 		spec = 0.7,
 		diffuse = 0.4,
 		exposure = 0.2,
+		glow = 0.4,
 		bloom = { intensity = 0.8, size = 36, threshold = 1 },
 		lamps = {},
 	},

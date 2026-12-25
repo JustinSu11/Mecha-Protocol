@@ -81,6 +81,18 @@ function FilmNameCard.new(stage: FilmKit.Stage): NameCard
 		pip.BorderSizePixel = 0
 		pip.BackgroundColor3 = DARK_PIP
 		pip.ZIndex = 9
+		-- Slants its left and right edge.
+		local slant = Instance.new("UIGradient")
+		slant.Rotation = 16.7
+		slant.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.12, 1),
+			NumberSequenceKeypoint.new(0.15, 0),
+			NumberSequenceKeypoint.new(0.85, 0),
+			NumberSequenceKeypoint.new(0.88, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		slant.Parent = pip
 		pip.Parent = card
 		pips[i] = pip
 	end
@@ -104,17 +116,17 @@ function FilmNameCard.new(stage: FilmKit.Stage): NameCard
 			stripe.Position = UDim2.fromOffset(x - 24, y - 34)
 			stripe.Size = UDim2.fromOffset(6, 168 * came)
 			stripe.BackgroundTransparency = 1 - fade
-			lay(grade, -4, 24, x + slide, y, fade)
-			lay(title, 42, 56, x + slide * 1.6, y, fade)
-			kind.TextSize = 21 * 1.15
+			lay(grade, -7, 28, x + slide, y, fade)
+			lay(title, 37, 70, x + slide * 1.6, y, fade)
+			kind.TextSize = 29
 			kind.TextTransparency = 1 - fade
 			kind.Size = UDim2.fromOffset(0, 24 * 1.3)
 			kind.Position =
-				UDim2.fromOffset(x + slide + grade.AbsoluteSize.X / TvScale.of(grade) + 14, y - 4 - 24 * 0.65)
+				UDim2.fromOffset(x + slide + grade.AbsoluteSize.X / TvScale.of(grade) + 14, y - 7 - 24 * 0.65)
 			for i, pip in pips do
 				local on = FilmKit.clamp((seconds - 0.3 - i * 0.06) / 0.08)
 				pip.Position = UDim2.fromOffset(x + (i - 1) * 31, y + 88)
-				pip.Size = UDim2.fromOffset(25, 15)
+				pip.Size = UDim2.fromOffset(29.5, 15)
 				pip.BackgroundColor3 = DARK_PIP:Lerp(kit.color, on)
 				pip.BackgroundTransparency = FilmKit.mix(1, FilmKit.mix(0.45, 0, on), fade)
 			end

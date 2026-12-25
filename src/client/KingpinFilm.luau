@@ -45,6 +45,8 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local frame = kit.frame
 	local places = {
 		yard = frame,
+		-- Farther from the gate, so that the sky is open over the letters.
+		out = frame * CFrame.new(0, 0, -KingpinShots.OUT),
 		sky = CFrame.new(frame.Position + Vector3.new(0, 8000, 0)) * frame.Rotation,
 		void = CFrame.new(frame.Position + Vector3.new(0, 14000, 0)),
 	}
@@ -87,7 +89,8 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		table.clear(moveParts)
 		table.clear(moveTo)
 
-		-- The camera.
+		-- The camera. Studio takes it back while nothing plays, and drops its roll.
+		camera.CameraType = Enum.CameraType.Scriptable
 		camera.FieldOfView = FilmTracks.at(track.cam, x, 7)
 		camera.CFrame = base * FilmTracks.pose(FilmTracks.vec(track.cam, x, 0), FilmTracks.turn(track.cam, x, 3))
 		camera.Focus = camera.CFrame * CFrame.new(0, 0, -60)
@@ -100,7 +103,6 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			FilmKit.show(stage, gun.group, track.gunp ~= nil)
 			FilmKit.show(stage, gun.words, id == "show")
 			FilmKit.show(stage, ground.rising, id == "rise")
-			FilmKit.show(stage, sky.night, id == "day")
 			FilmKit.show(stage, sky.suns, id == "day" or shot.place == "sky")
 		end
 		if id == "day" then
@@ -113,6 +115,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 				sky.high(shot, place, seconds)
 			end
 		end
+		sky.behind(shot, t)
 
 		-- The things. The lamps stand around the crate or the gun.
 		local around = base

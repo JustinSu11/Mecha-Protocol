@@ -69,8 +69,14 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		wall:Destroy()
 	end)
 	local wallFace = FilmKit.face(wall, Enum.NormalId.Back, 1020, 463)
-	wallFace.Brightness = 1
 	wallFace.MaxDistance = 1e6
+	-- Black behind the picture, so that no sky shines through.
+	local ground = Instance.new("Frame")
+	ground.Size = UDim2.fromScale(1, 1)
+	ground.BackgroundColor3 = Color3.new()
+	ground.BorderSizePixel = 0
+	ground.ZIndex = 0
+	ground.Parent = wallFace
 
 	-- Over everything.
 	local corners = FilmKit.image(kit.picture("vignette"), gui)
@@ -181,6 +187,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				local tall = 2 * WALL_FAR * math.tan(math.rad(camera.FieldOfView) / 2)
 				wall.Size = Vector3.new(tall * FilmKit.SHAPE, tall, 0.2)
 				wall.CFrame = camera.CFrame * CFrame.new(0, 0, -WALL_FAR)
+				wallFace.Brightness = FilmKit.cardBrightness()
 			end
 		end,
 		cover = function(dim, color, strength)
