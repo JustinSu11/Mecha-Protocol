@@ -231,7 +231,7 @@ Justin's words, 2026-12-18: "The lifts should take them up at a random place in 
 
 Claude chose these details, so they can change:
 
-- A lift stays at least 580 studs from the arena's edge, and faces roughly toward the middle.
+- A lift stays at least 580 studs from the arena's edge, and faces roughly toward the middle. A place that the map marks for a lift can say itself which way it faces, with the attribute `Faces`. In the new arena each lift faces where a player sees farthest, with a wreck or the fallen giant in view, because two of them came up in front of a bare cliff (Claude's choice).
 - It stands 1 stud above the ground. The ground under it is dug out for the shaft, and small scrap that was strewn there is gone until the next match. Once the lid has slid away, everyone can look down the dark shaft and see the mech come up on its floor, and the rider sees the sky. The pilot of a 330-stud mech needs that, because their camera is above the ground from the start.
 - **Walls protect the start.** With 32 mechs at once, nine of ten lifts have a rival in sight. So four steel walls stand around each lift before anyone comes up. They stand 15 studs higher than the tallest mech on it, at least 90, and sink three seconds after everyone is up. They work like the [jet blast deflectors](https://en.wikipedia.org/wiki/Jet_blast_deflector) on an aircraft carrier. The pilot inside sees through their own walls. Justin approved the idea with the arena on 2026-12-24. The heights and seconds are Claude's choice.
 - Places aren't checked for a clear view to other squads. With up to 8 squads they almost never see each other at the start. In a full Solo match many can.

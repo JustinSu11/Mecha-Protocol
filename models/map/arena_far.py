@@ -55,6 +55,9 @@ WIDEST = 2040
 # So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
 GROUND, BOULDER, ROCK = 12500, 70, 200
 WRECK, OTHERS = {"FallenGiant": 11000, "PlateWall": 500, "PlateWall2": 500, "GiantHand": 800, "ScrapHeap": 500, "GiantLeg": 700}, 2600
+WRECK.update(FallenPlate=300, FallenRib=300)
+# A boulder that is stretched less than this is too small to see from far away, and so is the scrap beside the roads.
+SEEN = 0.3
 # What ends below this height is left out, in studs of the map.
 LOWEST = 1.5
 # A loose bit whose share is smaller than this is left out, unless it is the largest one.
@@ -509,12 +512,19 @@ def plain_colors(wreck, cut):
     darker = lambda code: "#" + "".join(f"{int(int(code[i : i + 2], 16) * 0.79):02x}" for i in (1, 3, 5))
     brighter = lambda bright: "#" + "".join(f"{min(int(int(cut[i : i + 2], 16) * bright), 255):02x}" for i in (1, 3, 5))
     ground = getattr(wreck, "ground", None)
+    own = darker(ground["color"]) if ground else cut
     return {
         "stone": cut,
         "stone_top": brighter(1.14),
         "stone_low": brighter(0.82),
         "sand": "#%02x%02x%02x" % COLORS[0],
-        "stain": darker(ground["color"]) if ground else cut,
+        "stain": own,
+        "fade": own,
+        "clod": own,
+        # The bottom of a footprint, and the eye that still burns.
+        "print": "#352c27",
+        "deep": "#1e1916",
+        "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.
         "crowd": "#74706c",
     }
@@ -613,7 +623,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     result = []
     album = Image.new("RGB", (SIZE, SIZE), "#5a4a3c")
     fronts = stadium.fronts()
-    always = [make for make in wrecks.FIXED.values() if make is not wrecks.fallen_giant or not landmark]
+    always = [make for name, make in wrecks.FIXED.items() if name[:4] != "road" and not (landmark and name == "fallen_giant")]
     if landmark:
         always.append(landmark)
     kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
@@ -708,7 +718,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
 
     still, wood = Far("FarLandmarks", "FarWrecks", STILL), Far("FarTrees", "FarWrecks", STILL)
     # A map with many boulders has less for each.
-    lying = sum(1 for place in fixed if place["piece"].startswith("Boulder"))
+    lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
     most = min(BOULDER, (wrecks.MOST - GROUND - 100) // max(1, lying))
     boulders = {}
     for thing in wrecks.boulders():
@@ -725,13 +735,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         if place["piece"] in boulders:
             places, list_ = boulders[place["piece"]]
             size = place.get("scale", [1, 1, 1])
+            if size[0] < SEEN:
+                continue
             places = [Vector((p.x * size[0], p.y * size[2], p.z * size[1])) for p in places]
             spots = np.array(places)
             wide = np.ptp(spots, axis=0)
             # As wrecks.luau seats it.
-            around = [
-                height_at(high, x + a * wide[0] * 0.35, -z + b * wide[1] * 0.35) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
-            ]
+            sides = [(0, 0), *((math.sin(k * math.pi / 4), math.cos(k * math.pi / 4)) for k in range(8))]
+            around = [height_at(high, x + a * wide[0] * 0.35, -z + b * wide[1] * 0.35) for a, b in sides]
             # A little lower, like the ground of the backdrop.
             frame.translation = Vector((x, -z, min(around) + wide[2] / 6 - UNDER))
             for three in list_:

@@ -733,10 +733,11 @@ def blocked(w, x, y, room=9.0):
 
 
 def cliff(w, name, x, y, turned=0.0, size=1.0, tall=None):
-    """A rock to hide behind, with its foot in the ground. No two stacks side by side are the same one or as high."""
-    if name == "Stack":
+    """A rock to hide behind, with its foot in the ground. No two stacks side by side are the same one or as high,
+    unless something leans on one and `tall` says how high it has to be."""
+    if name == "Stack" and not tall:
         luck = random.Random(f"{w.name} {x} {y}")
-        name, tall = STACKS[(len(w.rocks) + ord(w.name[0])) % 4], (tall or size) * luck.uniform(0.86, 1.28)
+        name, tall = STACKS[(len(w.rocks) + ord(w.name[0])) % 4], size * luck.uniform(0.86, 1.28)
     high = ROCKS[name][2] * (tall or size)
     at = w.base @ move(x, y) @ turn(turned)
     w.rocks.append((name, move(*at.translation) @ turn(turned) @ move(0, 0, -high * 0.05), (size, size, tall or size)))
