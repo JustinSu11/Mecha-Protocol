@@ -277,6 +277,14 @@ def rock(x, y, r):
     ), (x, y, r * 0.85, z + r * tall)
 
 
+def over_edge(E, r):
+    """Whether a boulder reaches out over an edge, with air under a fifth of it."""
+    x, y, z = E["at"][:3]
+    a, b = np.mgrid[-0.8:0.81:0.2, -0.8:0.81:0.2].reshape(2, -1) * r
+    inside = np.hypot(a, b) < 0.8 * r
+    return np.mean(z - 45 * E["scale"][2] * 0.9 - at(H, x + a[inside], y + b[inside]) > 3) > 0.2
+
+
 WANT_GROUPS = 40
 groups = []
 for i, j in cand[rnd.permutation(len(cand))]:
@@ -298,7 +306,7 @@ for i, j in cand[rnd.permutation(len(cand))]:
         continue
     E, c = rock(x, y, big_r)
     C = np.array([c])
-    if not clear_of(C) or gaps(C) or not check(C):
+    if over_edge(E, big_r) or not clear_of(C) or gaps(C) or not check(C):
         continue
     mine = [(E, c)]
     along = np.array([-up[1], up[0]])
@@ -323,7 +331,7 @@ for i, j in cand[rnd.permutation(len(cand))]:
         ):
             continue
         E2, c2 = rock(px, py, r)
-        if not clear_of(np.array([c2])):
+        if over_edge(E2, r) or not clear_of(np.array([c2])):
             continue
         if r >= 16:
             C2 = np.array([c2])

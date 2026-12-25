@@ -107,6 +107,11 @@ GROUND = {
     "caldera": dict(ground="#575154", road="#986958", rock="#726162"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#888243"),
 }
+# How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
+# and ice lie in hollows below it.
+LEVEL = {"dry_dock": 15, "glacier": 9, "fairground": -8, "caldera": -70, "slag_works": -11}
+# The lava fills the crater up to this far from the middle. Further out it runs over the ground in streams.
+CRATER = 700
 # where the landmark stands: x, y, turn in degrees, height (None = the ground there)
 LANDMARK = {
     "dry_dock": (0, 0, -21.7, None),

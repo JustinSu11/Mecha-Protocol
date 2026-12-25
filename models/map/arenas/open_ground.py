@@ -35,9 +35,9 @@ LONGER = 1.3
 PATH = 540
 # How far from the middle of its lift a stop of the show stands, how far beside the way that the lift looks (in degrees), how much
 # higher one end of its ground may be than the other, and how far apart two stops are.
-STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 300), 30, 14, 210
-# What `road` of the land is at the edge of the painted road.
-ROAD_EDGE = 100
+STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 34, 210
+# What `road` of the land is where most of what drives there already passes by. The road itself reaches to 100.
+ROAD_EDGE = 70
 # How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
 EDGES, EDGE_SEEN = 20, 330
 # These have trees of their own.

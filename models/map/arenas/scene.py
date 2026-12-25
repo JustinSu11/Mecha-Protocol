@@ -25,13 +25,13 @@ import camps
 import arena_export
 import arena_places
 from nature import earthen
+import looks
 from looks import LOOKS, LANDMARK, HERO, LOADING, PLANTS, mixed, shaded, shown, usual
 
 L = LOOKS[MAP]
 R = 3200
 HAZE = L["haze"]
-# fill height of the second ground: flat below it (liquids), or covers ground up to it (salt, ice)
-LEVEL = {"dry_dock": 15, "glacier": 9, "fairground": -8, "caldera": -70, "slag_works": -11}.get(MAP)
+LEVEL = looks.LEVEL.get(MAP)
 KIND = L["second"][0] if L["second"] else None
 
 
@@ -45,7 +45,6 @@ def shade(code, k):
 
 
 # ---------------------------------------------------------------- height map
-F = np.load(f"{OUT}/ground.npz")
 LAND = np.load(f"{OUT}/land.npz")
 H0 = LAND["h"].astype(np.float32)
 N = H0.shape[0]
@@ -53,7 +52,8 @@ CELL = 2 * R / (N - 1)
 AX = np.linspace(-R, R, N).astype(np.float32)
 X, Y = np.meshgrid(AX, AX)
 RAD = np.hypot(X, Y)
-LOOK = F["look"] > 0
+# Where the map's second ground lies, with a rim for the drawing of its water.
+LOOK = nd.binary_dilation(LAND["second"], iterations=3) if "second" in LAND else np.zeros_like(H0, bool)
 
 
 def painted():
@@ -79,10 +79,7 @@ Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png"
 # The ground as Roblox builds it, in points of 2 studs, and every second one of them.
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
 if KIND in ("water", "lava", "acid"):
-    pool = nd.binary_dilation(LOOK, iterations=6)
-    if KIND == "lava":
-        pool &= RAD < 700
-    pool &= H0 < LEVEL
+    pool = LOOK & (H0 < LEVEL)
     H0 = np.where(pool, H0, FINE[::2, ::2]).astype(np.float32)
     FINE = np.where(np.pad(np.repeat(np.repeat(pool[:-1, :-1], 2, 0), 2, 1), ((0, 1), (0, 1))), LEVEL, FINE)
 H = FINE[::2, ::2].astype(np.float32)
@@ -106,23 +103,11 @@ def smooth01(a):
 
 
 def attributes():
-    steep = slope_of(H, 1.4)
     out = {}
-    soft = nd.gaussian_filter(LOOK.astype(np.float32), 9)
-    if KIND in ("salt", "ice"):
-        sec = smooth01(soft * 1.6 - 0.3) * smooth01((LEVEL + 7 - H) / 10) * smooth01((34 - steep) / 12)
-    elif KIND == "water":
-        sec = smooth01((LEVEL + 2 - H0) / 4) * (nd.binary_dilation(LOOK, iterations=8))
-    elif KIND == "acid":
-        sec = smooth01((LEVEL + 3.5 - H0) / 4) * (nd.binary_dilation(LOOK, iterations=5))
-    elif KIND == "lava":
-        flat = smooth01((30 - steep) / 10)
-        sec = np.maximum(
-            smooth01((LEVEL + 9 - H0) / 8) * (RAD < 700),
-            nd.gaussian_filter((LOOK & (RAD > 1000)).astype(np.float32), 4) * flat,
-        )
-    else:
-        sec = np.zeros_like(H)
+    kind = np.pad(PAINT, ((0, 1), (0, 1)), mode="edge")
+    soft = lambda *of: nd.gaussian_filter(np.isin(kind, of).astype(np.float32), 0.8)
+    # Water and acid are flat tiles, hidden where the ground is higher.
+    sec = smooth01((LEVEL + 2 - H0) / 4) * LOOK if KIND in ("water", "acid") else soft(arena_export.SECOND)
     out["sec"] = sec.astype(np.float32)
     out["depth"] = np.clip((LEVEL - H0) / 34, 0, 1) if KIND in ("water", "acid", "lava") else np.zeros_like(H)
     # how close a shore is: foam on water and acid
@@ -139,8 +124,6 @@ def attributes():
             * smooth01((140 - H) / 160)
         )
     out["glow"] = glow.astype(np.float32)
-    kind = np.pad(PAINT, ((0, 1), (0, 1)), mode="edge")
-    soft = lambda *of: nd.gaussian_filter(np.isin(kind, of).astype(np.float32), 0.8)
     e = arena_export
     out |= dict(
         band=soft(e.PATCH), way=soft(e.ROAD, e.RUT), worn=soft(e.RUT), dried=soft(e.CRUST), gravel=soft(e.GRAVEL)
@@ -1567,21 +1550,25 @@ def lift_views(lifts):
     sheet = Image.new("RGB", (wide * min(len(lifts), 4), high * math.ceil(len(lifts) / 4)))
     scene.render.resolution_x, scene.render.resolution_y = wide, high
     before = set(scene.collection.objects)
-    # All mechs stand there from the start: Blender takes a minute to take in a scene that changed.
+    # One film with a picture for each lift: Blender takes in the scene only once for it, which takes it longer than a picture.
     for index, lift in enumerate(lifts):
-        mech(*LAND["pads"][lift], float(faces[lift]), OTHERS[index % len(OTHERS)])
-    for index, lift in enumerate(lifts):
-        (x, y), fwd = LAND["pads"][lift], math.radians(float(faces[lift]))
-        fx, fy = math.cos(fwd), math.sin(fwd)
+        (x, y), turned = LAND["pads"][lift], float(faces[lift])
+        mech(x, y, turned, OTHERS[index % len(OTHERS)])
+        fx, fy = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         # The camera that a match starts with.
         back, z = arena_places.CAMERA_BACK, ground(x, y) + arena_places.CAMERA_UP
         down = math.tan(math.radians(12)) * 500
         wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
         camera((x - fx * back, y - fy * back, z), (x + fx * (500 - back), y + fy * (500 - back), z - down), wide_open)
-        scene.render.filepath = f"{OUT}/lift.jpg"
-        bpy.ops.render.render(write_still=True)
-        with Image.open(scene.render.filepath) as picture:
+        scene.camera.keyframe_insert("location", frame=index)
+        scene.camera.keyframe_insert("rotation_euler", frame=index)
+    scene.frame_start, scene.frame_end, scene.render.filepath = 0, len(lifts) - 1, f"{OUT}/lift"
+    bpy.ops.render.render(animation=True)
+    scene.camera.animation_data_clear()
+    for index in range(len(lifts)):
+        with Image.open(f"{OUT}/lift{index:04d}.jpg") as picture:
             sheet.paste(picture, (index % 4 * wide, index // 4 * high))
+        os.remove(f"{OUT}/lift{index:04d}.jpg")
     for o in set(scene.collection.objects) - before:
         if o is not scene.camera:
             bpy.data.objects.remove(o)

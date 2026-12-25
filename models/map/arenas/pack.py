@@ -14,14 +14,11 @@ from scipy.spatial import cKDTree
 
 import arena_export
 import open_ground
-from looks import CRUST, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
+from looks import CRATER, CRUST, LEVEL, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
-# How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
-POOL = {"fairground": -8, "slag_works": -11}
-LAVA, CRATER = -70, 700
 
 
 def cracked(ice):
@@ -40,6 +37,20 @@ def cracked(ice):
         lines |= (near[..., 1] - near[..., 0] < wide) & (noise(240, plate) > some)
     drifts = noise(330, 33) + noise(80, 34) * 0.4 > 0.62
     return ice & ~lines & ~drifts
+
+
+def lying(name, look, height, slope):
+    """Where the second ground of a map lies: only as high as it reaches, so no hill is made of water."""
+    kind = (LOOKS[name]["second"] or [None])[0]
+    if not kind:
+        return look
+    if kind in ("water", "acid"):
+        return ndimage.binary_dilation(look, iterations=8) & (height < LEVEL[name] + 1)
+    if kind == "lava":
+        axis = np.linspace(-3200, 3200, len(height))
+        crater = np.hypot(axis[None, :], axis[:, None]) < CRATER
+        return look & np.where(crater, height < LEVEL[name] + 4, slope < 25)
+    return look & (height < LEVEL[name] + 3) & (slope < 28)
 
 
 def bank(pool):
@@ -75,8 +86,8 @@ def looks(name):
     if look["second"]:
         kind, color, _, glow = look["second"]
         kinds[arena_export.SECOND] = SECOND[kind], glow or color
-        if name in POOL:
-            out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
+        if kind in ("water", "acid"):
+            out["pool"] = {"height": LEVEL[name], "color": [round(v) for v in rgb(color)]}
     right = MEASURED.get(name, {})
     out["kinds"] = [
         (material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds
@@ -88,10 +99,9 @@ def main(name):
     run = folders.run(name)
     ground = np.load(run + "ground.npz")
     height, second = ground["h"].astype(float), ground["look"] > 0
+    second = lying(name, second, height, ground["slope"])
     if name == "caldera":
-        axis = np.linspace(-3200, 3200, len(height))
-        crater = np.hypot(axis[None, :], axis[:, None]) < CRATER
-        height = np.where(second & crater, np.maximum(height, LAVA), height)
+        height = np.where(second, np.maximum(height, LEVEL[name]), height)
     if name == "glacier":
         second = cracked(second)
     from land import SIDE
