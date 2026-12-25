@@ -182,8 +182,8 @@ function AfterDeath.create(
 			if isSmall and choice.key.Visible then
 				left = if isWide then WIDE_KEY_ROOM else KEY_ROOM
 			end
-			-- "FIGHT AGAIN" needs smaller letters to fit an upright phone's third of a card.
-			choice.name.TextSize = if isNarrow then Ui.text(17, 13) else Ui.text(20, 15)
+			-- "FIGHT AGAIN" needs smaller letters to fit a third of a narrow card.
+			choice.name.TextSize = if isTight then Ui.text(17, 13) else Ui.text(20, 15)
 			choice.detail.TextSize = Ui.text(13, 11)
 			-- Beside a wide name a narrow card has no room for the second line.
 			choice.detail.Visible = not (isTight and left == WIDE_KEY_ROOM)
