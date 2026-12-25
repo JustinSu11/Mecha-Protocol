@@ -25,6 +25,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TipEdge = require(script.Parent:WaitForChild("TipEdge"))
 local TopSlot = require(script.Parent:WaitForChild("TopSlot"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 
 local AlertBanner = {}
 
@@ -233,6 +234,9 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		local passed = now - lastCall
 		lastCall = now
 		corner.Visible = not inMatch and not mustWait
+		-- On a phone the tip and the lines make room for a card first, so it comes one call after its part.
+		local hasRoom = TopSlot.hasCard
+		TopSlot.hasCard = false
 		if inMatch then
 			-- Missed alerts aren't shown later.
 			table.clear(waiting)
@@ -257,6 +261,53 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			end
 			return
 		end
+		-- The card for a rare part, below the banner and everything else at the top.
+		local blockers = TopSlot.blockers(parent :: any)
+		if TopSlot.banner then
+			table.insert(blockers, TopSlot.banner)
+		end
+		if card and now >= card.hideAt then
+			card.view.leave()
+			card = nil
+		elseif not card and hasRoom and #rareWaiting > 0 then
+			local rare = table.remove(rareWaiting, 1) :: Rare
+			card = { view = RareCard.create(parent, rare.part, rare.who, rare.facts), hideAt = now + rare.lasts }
+		end
+		local slot: NoticeLayout.Rect? = nil
+		if card then
+			slot = card.view.place(screen, TopStrip.height(), EdgeColumn.topRight(screen.X, screen.Y), blockers)
+			-- Without room above the crosshair it waits, and its time stands still.
+			if not slot then
+				card.hideAt += passed
+			end
+		end
+		TopSlot.hasCard = card ~= nil or #rareWaiting > 0
+		local layout = AlertLayout.of(screen.X, screen.Y)
+		local tipEnds = if parent:IsA("GuiBase2d") then TipEdge.of(parent) else 0
+		-- An upright phone has no room for them beside the menu either.
+		local menuEnds = if screen.X < screen.Y
+			then math.max(EdgeColumn.rowEnds(screen.X, screen.Y), HangarMenu.foldEnds())
+			else 0
+		local above = math.max(tipEnds, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
+		local top = math.max(EdgeColumn.topRight(screen.X, screen.Y), above + GAP)
+		-- The small ones move down where the banner or the card reaches into their corner.
+		for _, one in { TopSlot.banner, slot } do
+			if one and one.right > screen.X - layout.right - layout.width and one.bottom + GAP > top then
+				top = one.bottom + GAP
+			end
+		end
+		-- In a mech on a phone the thumb buttons can be right there. Then the small ones wait, and their time stands still.
+		local from = screen.X - layout.right - layout.width
+		local ends = top + math.max(#shown, 1) * (layout.height + GAP) + if chips.Visible then CHIP_HEIGHT else 0
+		for _, box in if parent:IsA("GuiBase2d") then TouchButtons.boxes(parent.AbsolutePosition) else {} do
+			if box.right > from and box.top < ends and box.bottom > top then
+				corner.Visible = false
+				for _, one in shown do
+					one.hideAt += passed
+				end
+				return
+			end
+		end
 		for _, reward in timeRewards do
 			add({
 				text = `{reward.minutes} minutes played`,
@@ -279,40 +330,6 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			})
 		end
 		table.clear(firstSteps)
-		-- The card for a rare part, below the banner and everything else at the top.
-		local blockers = TopSlot.blockers(parent :: any)
-		if TopSlot.banner then
-			table.insert(blockers, TopSlot.banner)
-		end
-		if card and now >= card.hideAt then
-			card.view.leave()
-			card = nil
-		elseif not card and #rareWaiting > 0 then
-			local rare = table.remove(rareWaiting, 1) :: Rare
-			card = { view = RareCard.create(parent, rare.part, rare.who, rare.facts), hideAt = now + rare.lasts }
-		end
-		local slot: NoticeLayout.Rect? = nil
-		if card then
-			slot = card.view.place(screen, TopStrip.height(), EdgeColumn.topRight(screen.X, screen.Y), blockers)
-			-- Without room above the crosshair it waits, and its time stands still.
-			if not slot then
-				card.hideAt += passed
-			end
-		end
-		local layout = AlertLayout.of(screen.X, screen.Y)
-		local tipEnds = if parent:IsA("GuiBase2d") then TipEdge.of(parent) else 0
-		-- An upright phone has no room for them beside the menu either.
-		local menuEnds = if screen.X < screen.Y
-			then math.max(EdgeColumn.rowEnds(screen.X, screen.Y), HangarMenu.foldEnds())
-			else 0
-		local above = math.max(tipEnds, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
-		local top = math.max(EdgeColumn.topRight(screen.X, screen.Y), above + GAP)
-		-- The small ones move down where the banner or the card reaches into their corner.
-		for _, one in { TopSlot.banner, slot } do
-			if one and one.right > screen.X - layout.right - layout.width and one.bottom + GAP > top then
-				top = one.bottom + GAP
-			end
-		end
 		corner.Position = UDim2.new(1, -layout.right, 0, top)
 		corner.Size = UDim2.fromOffset(layout.width, 0)
 		local isAnyOn = false

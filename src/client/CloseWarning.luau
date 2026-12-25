@@ -43,7 +43,8 @@ local function drawing(parent: Instance, size: number, strokes: number): (Frame,
 	local made: { Path2D } = {}
 	for at = 1, strokes do
 		local path = Instance.new("Path2D")
-		path.Thickness = math.max(2, math.round(size * 0.11))
+		-- In real pixels, because the UIScale of a big screen leaves it alone.
+		path.Thickness = math.max(2, math.round(size * 0.11)) * TvScale.now()
 		path.Parent = holder
 		made[at] = path
 	end
@@ -153,7 +154,7 @@ function CloseWarning.start()
 	local arrow, arrowLines = drawing(row, ARROW, 1)
 	arrow.LayoutOrder = 3
 	arrowLines[1].Color3 = Ui.colors.head
-	arrowLines[1].Thickness = math.round(ARROW * 0.16)
+	arrowLines[1].Thickness = math.round(ARROW * 0.16) * TvScale.now()
 
 	for at, points in { TRIANGLE, MARK, DOT } do
 		trace(iconLines[at], points, 0)

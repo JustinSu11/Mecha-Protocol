@@ -92,7 +92,9 @@ function Wheel.isOpen(): boolean
 	return openCount > 0
 end
 
--- An arc around the middle of `parent`, which is `outer` away from its corner.
+-- An arc around the middle of `parent`, which is `outer` away from its corner. All in real pixels: Roblox draws a Path2D
+-- without the UIScale of a big screen. In Studio the wedges were two thirds of the wheel there and lay beside the figures
+-- (2026-12-25).
 local function arc(parent: Instance, outer: number, radius: number, from: number, to: number, thickness: number): Path2D
 	local points: { Path2DControlPoint } = {}
 	local step = (to - from) / (ARC_POINTS - 1)
@@ -122,24 +124,27 @@ function Wheel.wedge(
 	isPhone: boolean
 ): Wedge
 	local fills: { Path2D } = {}
-	local strip = math.max(STRIP, (outer - inner) * STRIP_SHARE)
-	for _, layer in WheelShape.rings(inner, outer, OVERLAP) do
+	-- The paths are in real pixels, see `arc`.
+	local scale = TvScale.now()
+	local far, near, gap = outer * scale, inner * scale, GAP * scale
+	local strip = math.max(STRIP * scale, (far - near) * STRIP_SHARE)
+	for _, layer in WheelShape.rings(near, far, OVERLAP) do
 		-- Ends under the middle of the strips, which hide its slanted ends.
-		local from, to = WheelShape.span(index, count, layer.radius, GAP + strip)
-		table.insert(fills, arc(ring, outer, layer.radius, from, to, layer.thickness))
+		local from, to = WheelShape.span(index, count, layer.radius, gap + strip)
+		table.insert(fills, arc(ring, far, layer.radius, from, to, layer.thickness))
 	end
-	for _, side in WheelShape.sides(index, count, inner, outer, GAP, strip) do
+	for _, side in WheelShape.sides(index, count, near, far, gap, strip) do
 		local path = Instance.new("Path2D")
 		path.Thickness = strip
 		path:SetControlPoints({
-			Path2DControlPoint.new(UDim2.fromOffset(outer + side.fromX, outer + side.fromY)),
-			Path2DControlPoint.new(UDim2.fromOffset(outer + side.toX, outer + side.toY)),
+			Path2DControlPoint.new(UDim2.fromOffset(far + side.fromX, far + side.fromY)),
+			Path2DControlPoint.new(UDim2.fromOffset(far + side.toX, far + side.toY)),
 		})
 		path.Parent = ring
 		table.insert(fills, path)
 	end
-	local from, to = WheelShape.span(index, count, outer, GAP)
-	local edge = arc(ring, outer, outer, from, to, EDGE_LINE)
+	local from, to = WheelShape.span(index, count, far, gap)
+	local edge = arc(ring, far, far, from, to, EDGE_LINE * scale)
 	edge.ZIndex = 2
 
 	local x, y = WheelShape.middle(index, count, (outer + inner) / 2)
