@@ -10,15 +10,15 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 ## A. Make the file (25 minutes)
 
-1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test tmp/arena-look`, `git archive` each.
+1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/yard-test tmp/arena-look`, `git archive` each.
    `tmp/hangar-place` has to be at 0ac7e82b or newer, `tmp/yard-test` at 13c18a81 or newer.
-2. Copy `D:\projects\mp-alpha-copies-20261224\everything-arena.rbxl` (48,738,046 bytes, the new arena is in it) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
-   `CloakSwap.rbxmx`. Open the copy.
-3. In Edit, one after the other, and keep all lines:
-   - `workspace:SetAttribute("MechaHangarCopy", true)`, then `workspace:SetAttribute("MechaHangar", "build")`. Wait for `HANGAR OK, build`, then `"done"`.
-   - `tmp-weak-swap/swap.luau`, wait for `WEAK ok: 104 of 104 models`, then `done.luau`.
-   - `workspace:SetAttribute("BuildFlyingModels", true)`: 54 models, no `KEPT`, no `FAILED`.
-   - `tmp-cloaks-swap/swap.luau`: `CLOAK ok: 18 of 18 models`.
+2. The map file. `everything-arena.rbxl` (48,738,046 bytes in `D:\projects\mp-alpha-copies-20261224\`) has the new arena, but older models (783). The copy of the shared
+   place from SHARED1.md, `D:\projects\mp-weak-swap-2\base.rbxl`, has today's 891. In the folder of `tmp/everything-round`:
+   `lune run tmp/everything-round/models_into.luau <base.rbxl> <everything-arena.rbxl> <everything-map.rbxl>`. Delete the `everything-map.rbxl` you copied earlier. Keep all
+   its lines: `PartModels` has to say 891, and what is KEPT or ONLY IN THE MAP tells which pieces of map and hangar differ.
+   Plugins folder: only `HangarPlace.rbxmx`. Open `everything-map.rbxl`.
+3. In Edit, and keep all lines: `workspace:SetAttribute("MechaHangarCopy", true)`, then `workspace:SetAttribute("MechaHangar", "build")`. Wait for `HANGAR OK, build`,
+   then `"done"`. Then `tmp/everything-round/check-ids.luau`: a LOOK line about a part is a finding.
    On a WRONG line: write me the lines at once and go on with the next one.
    **Write down the seconds of each. The same steps run in the shared place later, so say what was awkward.**
 4. Take the attributes of these steps away, save the file, close the window.

@@ -3,9 +3,8 @@
 What: 104 rebuilt guns and legs, 54 rotors and wings, 18 cloaking parts. All meshes are uploaded already, nothing gets uploaded here. The arena and the
 hangar come in a later step, **don't touch them here**.
 
-Justin typed: "yes you can upload tonights finished parts and my pc will be on all night" (24 December 12:06 UTC, his answer to the question that also
-names saving them in the shared place with a backup first) and "Yes upload hangar and yard, first arena, 7 maps, icons, parts and pilots" (25 December
-03:15 UTC). Never publish, never restore a version, change no live setting, never press MAKE ME A NEW PLAYER or SHUT DOWN, no purchase window.
+Justin typed on 25 December 05:13 UTC: "Yes you can save the finished models in the shared place", the answer to a question that lists these three groups and a
+backup first. Never publish, never restore a version, change no live setting, never press MAKE ME A NEW PLAYER or SHUT DOWN, no purchase window.
 
 Before: 20 GB free on C, 12 GB of memory free. Nobody else has the shared place open, Justin neither: look for a second editor in the window's title and
 in the team list. If somebody is in there, wait and write me.
@@ -26,6 +25,8 @@ in the team list. If somebody is in there, wait and write me.
    look pieces are expected, those aren't in the place yet. A LOOK line about a gun, a leg, a rotor, a wing or a cloak is a real one: then don't save, write me.
 8. `tmp-weak-swap/done.luau`. The children of `ServerStorage` are the same as in step 2. The attributes of the three jobs are gone from Workspace.
 9. **Save.** Write down the version number.
+   **Then a local copy:** File > "Download a Copy" (not "Save to File As", which would tie the window to the file) to `D:\projects\mp-weak-swap-2\base.rbxl`. Check that the
+   file is there, its size, and that the window still shows the shared place. Two jobs need this file. If the dialog can't be used, say so and go on.
 10. Play, about 10 minutes, with the test account you always use:
     - Blueprint look on a Leaf Spring (SalvageLeg2) and a Lamp Post: the white lines sit on the new model, none floats beside it. Picture.
     - Look at ten of the new guns and legs in the parts window: a model, not a block, right side up.
