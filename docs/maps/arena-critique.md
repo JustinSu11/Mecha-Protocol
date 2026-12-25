@@ -9,7 +9,7 @@ the place of each fault. The bar is 8 on every point.
 | 1 | 4 to 6 | empty ground, sand, road and rock in one color, walls of equal bricks, things that look set down, houses all alike | ground pictures of our own, stone groups and dunes, rounded rock with deep cracks, earth against every wreck, a wound for the giant, one ground and light color for each place |
 | 2 | 5 to 7 | two lifts in front of a bare cliff, ground patterns so large that a mech looks like a person, floors cut like carpet, a giant without a face, one rock head everywhere | a view for every lift, patterns three to six times finer, mixed borders, a face, a neck and fingers, four kinds of rock heads, folded cars, sawn stone, dry plants and scrap along the roads |
 | 3 | 6 to 7 | eleven lifts with nothing to go to in view, a giant like a warehouse wall, car stacks like printed boxes, a desert without plants or tracks, dead stadium lamps, four places on the same dark ground | a lost mech where a lift had no goal, openings with pistons and hoses in the giant, real pressed cars, sagebrush and dead trees, rows of footprints and drive marks, lamps and light lines that glow, a beam of light over each place in its color, chipped boulders |
-| 4 | 6 to 8 | dead mechs on their feet that look like enemies, no beam of light in half of the first views, a stadium that is the same on every side, empty roads, cliffs like a curtain with a painted stripe, printed car walls, a town no mech ever walked through, flat lifts, borders cut with scissors | dead mechs kneel, lie or stick in the sand, wider beams in 29 of 32 first views, eight sectors with a color and a number, stands with groups of people, four pictures on the screens, banks, stones and oil on the roads, ledges, fallen blocks and rubble on the cliffs, pressed cars, a trail through the town, a steel frame around every lift, crumbled borders, mud plates of 2 to 3 studs |
+| 4 | 6 to 8 | dead mechs on their feet that look like enemies, no beam of light in half of the first views, a stadium that is the same on every side, empty roads, cliffs like a curtain with a painted stripe, printed car walls, a town no mech ever walked through, flat lifts, borders cut with scissors | dead mechs kneel, lie or stick in the sand, wider beams in 29 of 32 first views, eight sectors with a color and a number, stands with groups of people, four pictures on the screens, ruts, banks of earth, stones and oil on the roads, ledges, fallen blocks and rubble on the cliffs, pressed cars, a trail through the town, a steel frame around every lift, crumbled borders, mud plates of 2 to 3 studs |
 
 ## The references
 
@@ -32,6 +32,8 @@ the place of each fault. The bar is 8 on every point.
   another color is a ledge too, never only a stripe. Ledges hang at least 80 studs over the ground.
 - Players can tell from every spot which side of the arena they are on: each eighth of the wall has its own light and number.
 - Lamps glow, and each place has a light in its own color that stands over the hills.
+- A road is part of the ground: ruts up to 4 studs deep with dry ridges between them, and pushed-up earth at its sides
+  (`rutted` in `arena_export.py`). Drive marks laid on top look like boards.
 - A mech leaves footprints, 34 studs long and 60 apart, on roads and sand, not only inside the places.
 - No solid box leaves a gap of 5 to 80 studs over the ground, or a small flying mech gets stuck in it. `low_gaps.py` closes them, and
   the build stops where one is left.

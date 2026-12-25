@@ -583,6 +583,7 @@ GROUNDS = {
     3: ("Salt", "#866F57"),
     8: ("Sandstone", "#A68863"),
 }
+ROADS = (arena_export.ROAD, arena_export.RUT)
 
 
 def painted(land, turns):
@@ -597,9 +598,47 @@ def painted(land, turns):
     )
 
 
+def put_road_stones(places, turns, kind):
+    """Groups of stones at the edges of the road that a player sees from their lift. It fills the lower half of the picture."""
+    land, random = places.land, np.random.default_rng(15)
+    count = 0
+    for (x, y), turned in zip(land.pads, turns):
+        off = land.roads[:, :2] - (x, y)
+        way = np.arctan2(off[:, 1], off[:, 0]) - math.radians(turned)
+        ahead = (np.abs((way + math.pi) % (2 * math.pi) - math.pi) < math.radians(30)) & (np.hypot(*off.T) < 440)
+        for number in np.unique(land.roads[ahead, 2]):
+            mine = land.roads[:, 2] == number
+            line = land.roads[mine]
+            half = arena_export.MAIN[0] if line[0, 3] == 0 else arena_export.SIDE[0]
+            gone = np.r_[0, np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))]
+            seen = gone[ahead[mine]]
+            others = land.roads[~mine]
+            middle = np.where(others[:, 3] == 0, arena_export.MAIN[0], arena_export.SIDE[0]) * 0.75
+            for side in (-1, 1):
+                # Two or three groups together and then none for a while, or they look like beads on a string.
+                for at in np.arange(seen.min(), seen.max(), 64).repeat(random.integers(1, 5)):
+                    at += random.uniform(-30, 30)
+                    a, b = (np.interp([at - 9, at + 9], gone, line[:, k]) for k in (0, 1))
+                    way = math.atan2(b[1] - b[0], a[1] - a[0])
+                    far = side * half * random.uniform(0.74, 1.2)
+                    a, b = a.mean() - math.sin(way) * far, b.mean() + math.cos(way) * far
+                    row, column = int((b + RADIUS) / CELL), int((a + RADIUS) / CELL)
+                    if math.hypot(a, b) > RADIUS - 100 or np.abs(land.pads - (a, b)).max(1).min() < 112:
+                        continue
+                    if land.slope[row, column] > 20 or kind[row, column] not in (*ROADS, arena_export.PATCH):
+                        continue
+                    if (np.hypot(others[:, 0] - a, others[:, 1] - b) < middle).any():  # another road crosses here
+                        continue
+                    frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6), 4, "Z")
+                    size = round(float(0.16 + 0.5 * random.uniform(0, 1) ** 2), 3)
+                    places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
+                    count += 1
+    print(count, "groups of stones on the roads ahead of the lifts")
+
+
 def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
-    """Rows of footprints and of drive marks: some of each along every road, and more across the open sand, the first ones where
-    players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would stick
+    """Rows of footprints along every road, whose ruts are part of the ground (arena_export.rutted), and rows of footprints and of
+    drive marks across the open sand, the first ones where players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would stick
     through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is False."""
     land, random = places.land, np.random.default_rng(14)
     blocked = np.zeros(kind.shape, bool)
@@ -620,7 +659,8 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
     counts = {}
 
     def lay(piece, x, y, way, long, wide, ends=0, rough=0.35, mixed=False):
-        """Puts down a piece, if the ground is of one kind, or `mixed`, and no more than this `rough` there. Whether it did."""
+        """Puts down a piece, if the ground is of one kind, or `mixed`, and no more than this `rough` there. Whether it did.
+        The road and its paler ruts count as one kind."""
         ahead = np.array((math.cos(way), math.sin(way)))
         aside = np.array((-ahead[1], ahead[0]))
         u, v = (
@@ -630,10 +670,11 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
         cells = ((spots + RADIUS) / CELL).astype(int)
         if cells.min() < 0 or cells.max() >= len(kind) or blocked[cells[:, 1], cells[:, 0]].any():
             return False
-        kinds, shares = np.unique(kind[cells[:, 1], cells[:, 0]], return_counts=True)
+        under = kind[cells[:, 1], cells[:, 0]]
+        kinds, shares = np.unique(under, return_counts=True)
         ground = int(kinds[shares.argmax()])
-        pure = 0.4 if mixed else 0.8
-        if ground not in grounds or shares.max() < pure * len(cells) or laid[cells[:, 1], cells[:, 0]].any():
+        same = np.isin(under, ROADS if ground in ROADS else (ground,)).mean()
+        if ground not in grounds or same < (0.4 if mixed else 0.8) or laid[cells[:, 1], cells[:, 0]].any():
             return False
         high = ndimage.map_coordinates(land.height, ((spots + RADIUS) / CELL)[:, ::-1].T, order=1)
         (rise, roll, up), *_ = np.linalg.lstsq(np.c_[u, v, np.ones(len(u))], high, rcond=None)
@@ -706,24 +747,22 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
         gone = np.r_[0, np.cumsum(np.hypot(*np.diff(line, axis=0).T))]
         half = arena_export.MAIN[0] if land.roads[land.roads[:, 2] == number][0, 3] == 0 else arena_export.SIDE[0]
         for part in range(max(1, round(gone[-1] / 2600))):
-            for walks in (True, False):
-                gap = 2 * tracks.STEP if walks else tracks.PIECE
-                for _ in range(12):
-                    count = int(random.integers(6, 9) if walks else random.integers(6, 10))
-                    start = gone[-1] / max(1, round(gone[-1] / 2600)) * (part + random.uniform(0, 0.8))
-                    side = random.uniform(-0.55, 0.55) * half
-                    at = start + np.arange(count) * gap
-                    if at[-1] + 20 > gone[-1]:
-                        continue
-                    here, there = (
-                        np.c_[np.interp(at + d, gone, line[:, 0]), np.interp(at + d, gone, line[:, 1])] for d in (-9, 9)
-                    )
-                    ways_ = np.arctan2(*(there - here).T[::-1])
-                    sway = side + np.cumsum(random.normal(0, 0.8, count))
-                    spots = (here + there) / 2 + np.c_[-np.sin(ways_), np.cos(ways_)] * sway[:, None]
-                    if row([(*p, w) for p, w in zip(spots, ways_)], walks):
-                        rows += 1
-                        break
+            for _ in range(12):
+                count = int(random.integers(6, 9))
+                start = gone[-1] / max(1, round(gone[-1] / 2600)) * (part + random.uniform(0, 0.8))
+                side = random.uniform(-0.55, 0.55) * half
+                at = start + np.arange(count) * 2 * tracks.STEP
+                if at[-1] + 20 > gone[-1]:
+                    continue
+                here, there = (
+                    np.c_[np.interp(at + d, gone, line[:, 0]), np.interp(at + d, gone, line[:, 1])] for d in (-9, 9)
+                )
+                ways_ = np.arctan2(*(there - here).T[::-1])
+                sway = side + np.cumsum(random.normal(0, 0.8, count))
+                spots = (here + there) / 2 + np.c_[-np.sin(ways_), np.cos(ways_)] * sway[:, None]
+                if row([(*p, w) for p, w in zip(spots, ways_)], True):
+                    rows += 1
+                    break
     # What is on and beside the roads: earth that was pushed to their sides with gaps in between, a few stones on it, and every 400
     # studs of the game a puddle of oil or a burnt spot. A road is 460 studs wide and would be an empty strip without them.
     for number in np.unique(land.roads[:, 2]):
@@ -792,7 +831,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
             near.append(steps[0][:2])
         if sand == 26:
             break
-    print(rows, "rows of marks on the roads and", sand, "on the sand:", counts)
+    print(rows, "rows of footprints on the roads and", sand, "on the sand:", counts)
 
 
 def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "DeadTree2"), free=None):
@@ -1086,6 +1125,7 @@ def fix(land, path):
     turns = look(land, [game(place) for place in places.fixed])
     kind = painted(land, turns)
     put_tracks(places, turns, kind)
+    put_road_stones(places, turns, kind)
     put_plants(places, turns, kind)
     with open(path) as file:
         listed = json.load(file)
