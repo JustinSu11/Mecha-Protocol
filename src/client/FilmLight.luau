@@ -28,9 +28,8 @@ local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 4
 -- frames. And below this step they count as dark.
 local LAMP_FRAMES, LAMPS_DARK = 12, -7 * LAMP_STEPS
 
--- When the crate starts to fall beside us, when the floodlights of the yard come on, and when the hole takes its light, in
--- seconds of the film.
-local FALL, LIT, DARKENS = 2.8, { 6.35, 7.25 }, { 14.95, 16.65 }
+-- When the crate starts to fall beside us, and when the floodlights of the yard come on, in seconds of the film.
+local FALL, LIT = 2.8, { 6.35, 7.25 }
 -- When they get ready for the last picture: while the gun hides the yard, because that takes a few frames.
 local READY = 20
 -- When metal reflects the sky again as the camera flies out of the hole. The gates are so far away until then that Roblox
@@ -351,7 +350,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local moved = if one.place == "void" then share else math.round(share)
 			sunFrom(place:VectorToWorldSpace(from.from.Unit:Lerp(to.from.Unit, moved)))
 			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
-			local taken = FilmKit.clamp((seconds - DARKENS[1]) / (DARKENS[2] - DARKENS[1]))
+			local taken = KingpinShots.taken(seconds)
 			local lit = mix(0.4, 1, FilmKit.clamp((seconds - LIT[1]) / (LIT[2] - LIT[1])))
 			local yardShare = mix(from.yard, to.yard, share)
 			if one.place == "void" and seconds > READY then

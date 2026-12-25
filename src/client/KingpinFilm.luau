@@ -71,7 +71,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.group })
 	local sky = FilmSky.new(stage, camera)
-	local haze = FilmHaze.new(stage)
+	local haze = FilmHaze.new(stage, places.yard)
 	local spots: { FilmClearing.Spot } = {}
 	for i, box in KingpinShots.CLEAR do
 		spots[i] = { place = places[box.place], low = box.low, high = box.high }
@@ -119,7 +119,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			light.shot(track.P, x, seconds, place)
 		end
 		sky.behind(shot, t, if id == "fall" then FilmTracks.vec(track.sun, x, 0) else nil)
-		haze.draw(shot, camera, places.out)
+		haze.draw(shot, seconds, if id == "day" then FilmSky.dark(t) else 1, camera)
 
 		-- The things. The lamps stand around the crate or the gun.
 		local around = base

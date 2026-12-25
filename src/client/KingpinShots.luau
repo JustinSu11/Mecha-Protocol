@@ -140,6 +140,12 @@ function KingpinShots.skyTurned(seconds: number): CFrame
 	return if seconds >= COMES_DOWN and seconds < FIRE_HIDES then TURNED else CFrame.new()
 end
 
+-- How much of the yard's light the black hole has taken at this second, from none (0) to all of it (1).
+local DARKENS = { 14.95, 16.65 }
+function KingpinShots.taken(seconds: number): number
+	return math.clamp((seconds - DARKENS[1]) / (DARKENS[2] - DARKENS[1]), 0, 1)
+end
+
 KingpinShots.SHOTS = SHOTS
 KingpinShots.PANES = PANES
 KingpinShots.NIGHT = NIGHT
