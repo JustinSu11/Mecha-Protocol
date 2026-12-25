@@ -54,7 +54,7 @@ local NOTE_FOR = 4
 export type FightButton = {
 	-- Call often. `hasYard` is whether the map queues players, `covered` whether something else has the screen, and
 	-- `state` what the match is doing. `head` is the match plate at the top, to stay below it, and `cards` where the
-	-- level row ends, where that stands under the strip.
+	-- level row ends, where that is in its way.
 	update: (hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject, cards: number) -> (),
 	-- Asks to queue, to leave the queue or to go home, see FightQueue. A "no" shows its reason under the plate.
 	ask: (join: boolean | "home") -> (),

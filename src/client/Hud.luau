@@ -962,6 +962,10 @@ function Hud.start()
 			or AfterDeath.room() > 0
 		local isUnderStrip = showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y)
 		local cards = if isUnderStrip then HangarHead.below(gui) else 0
+		-- On a TV the row of a high level reaches the plate that says they wait for a match, and covered its CANCEL.
+		if not isUnderStrip and FightButton.reach() + levelRow.reach() > screen.X / 2 then
+			cards = HangarHead.belowLevel(gui)
+		end
 		fightButton.update(shown.hasYard == true, isHidden, table.clone(shown), nextMatch.frame, cards)
 	end
 	gui.Parent = playerGui
