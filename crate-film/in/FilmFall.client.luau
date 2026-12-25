@@ -3,7 +3,7 @@
 -- "FilmTest" on workspace. It answers with "FilmReady" = the same words once the picture stands.
 --   chart-sky, chart-card, chart-gui   a color chart, to measure how Roblox changes the colors of the sky and of cards
 --   still <look> <seconds>             one frozen moment, such as "still A 1.2"
---   play <look>                        1 second black, the shot in 2.4 seconds, 1 second black. Prints the frame rate
+--   play <look>                        1 second black, two shots in 3.65 seconds, 1 second black. Prints the frame rate
 --   off                                gives everything back
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -14,9 +14,13 @@ local camera = workspace.CurrentCamera
 local V, CF, A, hex = Vector3.new, CFrame.new, CFrame.Angles, Color3.fromHex
 local TEST = "rbxasset://crate-film/"
 local BASE = V(0, 8000, 0)
-local SHEETS, CELLS, ACROSS, DOWN, FPS = 4, 72, 3, 6, 30
-local LASTS, TOT = 2.4, 0.56
-local SUN = V(0.16, 0.30, 0.94).Unit
+local ACROSS, DOWN = 3, 6
+-- The shots: how long, how many pictures of fire and clouds, where the black sun stands and how large it is
+local SHOTS = {
+	{ name = "fall", at = 0, lasts = 2.4, cells = 72, sun = V(0.16, 0.30, 0.94).Unit, radius = 0.040 },
+	{ name = "punch", at = 2.4, lasts = 1.25, cells = 36, sun = V(0.1, 0.9, 0.32).Unit, radius = 0.055 },
+}
+local LASTS, TOT = 3.65, 0.56
 
 -- the lamps. Each is: where (seen from the crate's foot), color, brightness, range. "fire" takes the color of the fire
 local LOOKS = {
@@ -114,7 +118,9 @@ local FIRE_COLD, FIRE_HOT = hex("DFE8FF"), hex("FF2D2D")
 local function fall(name)
 	local look = LOOKS[name]
 	local folder, gui = stage(function(side) return TEST .. "side-" .. side .. ".png" end)
-	local hour, tilt = hourOf(SUN)
+	local hours = {}
+	for i, shot in SHOTS do hours[i] = { hourOf(shot.sun) } end
+	local hour, tilt = hours[1][1], hours[1][2]
 	for key, value in { ClockTime = hour, GeographicLatitude = tilt, Brightness = look.sun, Ambient = hex(look.ambient), OutdoorAmbient = hex(look.outdoor), ColorShift_Top = hex(look.shift), EnvironmentSpecularScale = look.spec, EnvironmentDiffuseScale = look.diff, ExposureCompensation = look.exposure } do set(Lighting, key, value) end
 	local bloom = make("BloomEffect", { Intensity = look.bloom[1], Size = look.bloom[2], Threshold = look.bloom[3] }, Lighting)
 	table.insert(undo, function() bloom:Destroy() end)
@@ -132,54 +138,82 @@ local function fall(name)
 	local suns = {}
 	for i = 1, 2 do
 		local wall, picture = card(folder, TEST .. `corona-{i}.png`, 1)
-		wall.Size = V(1, 1, 0.0002) * (2 * 9 * 0.040 * 1200)
 		suns[i] = { wall, picture }
 	end
 	-- fire and clouds, 30 pictures a second, in front of the crate. Its outline is cut out where it covers them
 	local high = camera.ViewportSize.Y
 	local wide = math.max(high * 678 / 308, camera.ViewportSize.X)
 	local plates = {}
-	for i = 1, SHEETS do
-		plates[i] = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Image = TEST .. `fall-{i}.png`, ImageRectSize = Vector2.new(678, 308), ZIndex = 2 }, gui)
+	for number, shot in SHOTS do
+		for i = 1, math.ceil(shot.cells / ACROSS / DOWN) do
+			table.insert(plates, { number, i, make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Image = TEST .. `{shot.name}-{i}.png`, ImageRectSize = Vector2.new(678, 308), ZIndex = 2 }, gui) })
+		end
 	end
 	make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = TEST .. "vignette.png", ZIndex = 5 }, gui)
 	local white = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6 }, gui)
 	local black = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 9 }, gui)
-	local WAY = V(0.42, 0.90, 0.34).Unit
-	local lean = CFrame.fromAxisAngle(V(0, 1, 0):Cross(WAY).Unit, math.acos(WAY.Y))
-	local function draw(t)
-		black.BackgroundTransparency = if t < 0 or t >= LASTS then 0 else 1
-		t = math.clamp(t, 0, LASTS - 1e-3)
-		local u = eo(t / LASTS, 1.4)
-		local eye, to = BASE + V(mix(34, 66, u), mix(-2, -26, u), mix(-128, -150, u)), BASE + V(mix(16, 20, u), 12, 0)
-		camera.FieldOfView = mix(50, 48, u)
-		camera.CFrame = CFrame.lookAt(eye, to) * A(0, 0, mix(0.05, -0.03, io(t / LASTS)))
-		crate:PivotTo(CF(BASE) * lean * A(0, 0.5 + t * 0.16, 0))
-		local hot = step01(t, TOT, 0.12)
+	-- how the crate stands when it falls along `way`: its trail runs away from it
+	local function lean(way, turn)
+		way = way.Unit
+		return CFrame.fromAxisAngle(V(0, 1, 0):Cross(way).Unit, math.acos(way.Y)) * A(0, turn, 0)
+	end
+	local function look(ex, ey, ez, tx, ty, tz, field, roll)
+		camera.FieldOfView = field
+		camera.CFrame = CFrame.lookAt(BASE + V(ex, ey, ez), BASE + V(tx, ty, tz)) * A(0, 0, roll)
+	end
+	local pose = {
+		fall = function(t, l)
+			local u = eo(t / l, 1.4)
+			look(mix(34, 66, u), mix(-2, -26, u), mix(-128, -150, u), mix(16, 20, u), 12, 0, mix(50, 48, u), mix(0.05, -0.03, io(t / l)))
+			crate:PivotTo(CF(BASE) * lean(V(0.42, 0.90, 0.34), 0.5 + t * 0.16))
+			return step01(t, TOT, 0.12), 0.7 * math.max(0, 1 - math.max(t - TOT, 0) / 0.5)
+		end,
+		punch = function(t, l)
+			local k = t / l
+			look(0, 0, 0, mix(100, 88, k), 900, 330, 60, mix(0.02, 0.07, k))
+			crate:PivotTo(CF(BASE + V(130, 1750, 560):Lerp(V(34, 40, 60), k ^ 1.25)) * lean(V(96, 1710, 500), 0.8 + t * 0.3))
+			return 1, 0.4
+		end,
+	}
+	local last
+	local function draw(now)
+		black.BackgroundTransparency = if now < 0 or now >= LASTS then 0 else 1
+		now = math.clamp(now, 0, LASTS - 1e-3)
+		local number = if now >= SHOTS[2].at then 2 else 1
+		local shot = SHOTS[number]
+		local t = now - shot.at
+		if last ~= number then
+			last = number
+			Lighting.ClockTime, Lighting.GeographicLatitude = hours[number][1], hours[number][2]
+		end
+		local hot, burst = pose[shot.name](t, shot.lasts)
 		local fire = FIRE_COLD:Lerp(FIRE_HOT, hot)
-		local flicker = 1 + 0.18 * math.noise(t * 14, 3) + 0.7 * math.max(0, 1 - math.max(t - TOT, 0) / 0.5) * hot
+		local flicker = 1 + 0.18 * math.noise(t * 14, 3) + burst * hot
+		local foot = crate:GetPivot().Position
 		for _, lamp in lamps do
-			lamp[1].Position = BASE + lamp[3][1]
+			lamp[1].Position = foot + lamp[3][1]
 			if lamp[3][2] == "fire" then lamp[2].Color = fire; lamp[2].Brightness = lamp[3][3] * flicker end
 		end
+		local eye = camera.CFrame.Position
 		for i, sun in suns do
-			local at = eye + SUN * (1200 + i)
-			sun[1].CFrame = CFrame.lookAt(at, eye) * A(0, math.pi, 0) * A(0, 0, (i * 2 - 3) * 0.012 * t)
-			local breath = 0.5 + 0.5 * math.sin(t * 2.1)
-			sun[2].ImageTransparency = if i == 1 then 0 else 1 - breath
+			local at = eye + shot.sun * (3000 + i)
+			sun[1].Size = V(1, 1, 0.0001) * (2 * 9 * shot.radius * 3000)
+			sun[1].CFrame = CFrame.lookAt(at, eye) * A(0, math.pi, 0) * A(0, 0, (i * 2 - 3) * 0.012 * now)
+			sun[2].ImageTransparency = if i == 1 then 0 else 0.5 - 0.5 * math.sin(now * 2.1)
 		end
-		local now = math.clamp(t * FPS // 1, 0, CELLS - 1)
-		for i, plate in plates do
-			local mine = now // (ACROSS * DOWN) + 1 == i
+		local cell = math.clamp(t / shot.lasts * shot.cells // 1, 0, shot.cells - 1)
+		for _, one in plates do
+			local plate = one[3]
+			local mine = one[1] == number and cell // (ACROSS * DOWN) + 1 == one[2]
 			-- a sheet that waits is one dot in the corner, so it stays loaded
 			plate.Size = if mine then UDim2.fromOffset(wide, wide * 308 / 678) else UDim2.fromOffset(1, 1)
 			plate.Position = if mine then UDim2.fromScale(0.5, 0.5) else UDim2.fromScale(0, 0)
 			if mine then
-				local cell = now % (ACROSS * DOWN)
-				plate.ImageRectOffset = Vector2.new(cell % ACROSS * 682 + 2, cell // ACROSS * 341 + 2)
+				local own = cell % (ACROSS * DOWN)
+				plate.ImageRectOffset = Vector2.new(own % ACROSS * 682 + 2, own // ACROSS * 341 + 2)
 			end
 		end
-		white.BackgroundTransparency = 1 - 0.10 * (if t < TOT then 0 else math.max(0, 1 - (t - TOT) / 0.12) ^ 2)
+		white.BackgroundTransparency = 1 - 0.10 * (if number > 1 or t < TOT then 0 else math.max(0, 1 - (t - TOT) / 0.12) ^ 2)
 	end
 	return draw
 end
