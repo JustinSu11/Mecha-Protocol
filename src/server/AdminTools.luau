@@ -156,6 +156,11 @@ function AdminTools.freeze(userId: number, on: boolean): Result
 	end
 	frozen[player] = if on then true else nil
 	root.Anchored = on
+	local mech = Docks.piloted(player)
+	if mech and not on then
+		-- Roblox forgets whose device moves something that was anchored.
+		Docks.handOver(player, mech)
+	end
 	return result(true, `{if on then "Froze" else "Unfroze"} {player.Name}`)
 end
 

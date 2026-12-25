@@ -191,6 +191,18 @@ local function breakOff(block: BasePart)
 	Debris:AddItem(block, WRECK_TIME)
 end
 
+-- Runs `change`, which takes blocks off a mech or puts some on. Roblox forgets whose device moves a mech when a block is
+-- welded onto it, and hands it to whoever is near, which can be the enemy (Studio, 2026-12-25). So it gets that back.
+local function keepingOwner(mech: Model, change: () -> ())
+	local root = mech.PrimaryPart
+	local isOwned = root and root:CanSetNetworkOwnership() and not root:GetNetworkOwnershipAuto()
+	local owner = if root and isOwned then root:GetNetworkOwner() else nil
+	change()
+	if root and isOwned then
+		root:SetNetworkOwner(owner)
+	end
+end
+
 -- Breaks parts off. A cube that shares its block with others gets one of its own first.
 local function breakParts(mech: Model, entry: Entry, lost: { number })
 	local shared: { [BasePart]: { number } } = {}
@@ -305,7 +317,9 @@ function MechHealth.repair(mech: Model, health: number?): number
 	local state = entry.state
 	local joined, restored = Repair.mend(state, health or math.huge)
 	if #joined > 0 then
-		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		keepingOwner(mech, function()
+			MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		end)
 		moveAgain(mech, entry)
 	end
 	refresh(mech, state)
@@ -393,7 +407,9 @@ function MechHealth.settle(blast: Blast)
 		local entry = struck.entry
 		showShield(mech, entry.state)
 		if #struck.lost > 0 then
-			breakParts(mech, entry, struck.lost)
+			keepingOwner(mech, function()
+				breakParts(mech, entry, struck.lost)
+			end)
 			if struck.stale then
 				refresh(mech, entry.state)
 			end
