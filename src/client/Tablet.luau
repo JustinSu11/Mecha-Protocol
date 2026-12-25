@@ -242,8 +242,9 @@ function Tablet.start()
 	Ui.stroke(view)
 	view.Parent = side
 	-- What the tablet says about the picked build. It reads tags, so players' own words are made safe first.
-	local status = Ui.card(side, 2)
-	local action = Ui.button(side, "", 3)
+	local status = Ui.card(side, 3)
+	-- Right below the picture, because the list of a big mech's parts would push it out of the window.
+	local action = Ui.button(side, "", 2)
 	Ui.tint(action, "Main")
 	local statsButton = Ui.button(side, "SEE STATS", 4)
 	local reportButton = Ui.button(side, "", 6)
@@ -275,6 +276,12 @@ function Tablet.start()
 	Ui.stroke(nameBox, Ui.colors.raised)
 	nameBox.Parent = side
 	local uploadButton = Ui.button(side, "UPLOAD MY SAVED BUILD", 5)
+
+	-- What a press led to. A short phone scrolls to it, because the picture and the button fill its window.
+	local function say(words: string)
+		status.Text = words
+		side.CanvasPosition = Vector2.new(0, view.Size.Y.Offset)
+	end
 
 	local tab = "board"
 	local items: { Item } = {}
@@ -320,6 +327,7 @@ function Tablet.start()
 	local function pick(item: Item?)
 		picked = item
 		model = show(view, item and item.build)
+		side.CanvasPosition = Vector2.zero
 		action.Visible = false
 		-- The Stats window belongs to the hangar, so not while the builder is behind this.
 		statsButton.Visible = item ~= nil and item.fromBoard and giveBuilder == nil
@@ -429,7 +437,7 @@ function Tablet.start()
 		busy = false
 		UiSounds.result(worked)
 		if not worked then
-			status.Text = if type(answer) == "string" then UiText.escape(answer) else failed
+			say(if type(answer) == "string" then UiText.escape(answer) else failed)
 		elseif tab == "mine" then
 			fill(readItems(answer, false))
 		end
@@ -511,10 +519,9 @@ function Tablet.start()
 				give(build)
 			elseif build then
 				Draft.set(build)
-				status.Text = "Copied. Open the builder at your dock to finish it. "
-					.. "Gray parts are ones you don't own yet."
+				say("Copied. Open the builder at your dock to finish it. Gray parts are ones you don't own yet.")
 			else
-				status.Text = if type(answer) == "string" then UiText.escape(answer) else "Couldn't copy it."
+				say(if type(answer) == "string" then UiText.escape(answer) else "Couldn't copy it.")
 			end
 		elseif item.fromBoard then
 			tab, theirs = "theirs", item.owner
@@ -549,16 +556,16 @@ function Tablet.start()
 		UiSounds.result(worked)
 		if worked then
 			drop(item)
-			status.Text = "Thanks, your report was sent."
+			say("Thanks, your report was sent.")
 		else
-			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Couldn't send the report."
+			say(if type(answer) == "string" then UiText.escape(answer) else "Couldn't send the report.")
 		end
 	end)
 	uploadButton.Activated:Connect(function()
 		local name = Archive.readName(nameBox.Text)
 		if not name then
 			UiSounds.play("Failure")
-			status.Text = `Give it a name of 1 to {Archive.NAME_LENGTH} letters first.`
+			say(`Give it a name of 1 to {Archive.NAME_LENGTH} letters first.`)
 			return
 		end
 		if not busy and change("Couldn't upload it.", "upload", name) then
