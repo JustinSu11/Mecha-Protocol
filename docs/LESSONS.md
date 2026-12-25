@@ -427,12 +427,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them.
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them. Then 15 deliveries of new sounds came without one reference that their maker had looked for, and Justin could hear it: "I can tell its not doing that".
 - **Sure:** yes
-- **Do:** Before making a sound, listen to shipped games like ours. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
-- **From:** Justin, 2026-12-24
-- **Check:** by eye: Justin listens to ours beside a real game on one page
-- **Repeats:** 1
+- **Do:** Before making a sound, search for at least three references yourself, measure at least one, and write them into [REFERENCES.md](../sounds/game/REFERENCES.md). Links that somebody else gave you are where the search starts. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/soundReferences.luau`
+- **Repeats:** 2
 
 ### L67. A weapon sounds like its type
 
