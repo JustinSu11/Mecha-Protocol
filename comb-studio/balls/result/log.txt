@@ -1,0 +1,46 @@
+Ball test, 2026-12-25, Studio version-f5b76192db064e09, Play with one player
+
+== Edit, before Play ==
+PreloadAsync: all pictures Success; all five .mesh files Failure, but every mesh is drawn (see the stills)
+[Warning] Skin.ColorMapContent has local asset 'rbxasset://textures/mecha-ball-test/linesA.png'. Local asset is not supported in client.
+  (same warning for EmissiveMaskContent, and for cells.png, lines.png, tileA.png, tile.png)
+[Error] Invalid TexturePack source textures. PBR textures may not be visible in game. Change a TextureId property to retry.   (3x)
+[Error] Unable to load Workspace.Try8.ball.Skin - ColorMap '...linesA.png' (Error: Temp read failed.).
+[Error] Unable to load Workspace.Try8.ball.Skin - EmissiveMap '...lines.png' (same reason)
+  (likewise Try9.ball.Skin with cells.png for both, and Tiles.Plate.Skin with tileA.png and tile.png)
+[Error] Unable to generate 'Workspace.Try8.ball.Skin' due to some of the textures being unavailable. Change a TextureId property to retry.
+  (likewise Try9.ball.Skin and Tiles.Plate.Skin)
+
+== Play, client ==
+[Warning] SurfaceAppearance.ColorMapContent has local asset 'rbxasset://textures/mecha-ball-test/cells.png'. Local asset is not supported in client.
+[Warning] SurfaceAppearance.EmissiveMaskContent has local asset 'rbxasset://textures/mecha-ball-test/cells.png'. Local asset is not supported in client.
+[Warning] SurfaceAppearance.ColorMapContent has local asset 'rbxasset://textures/mecha-ball-test/tileA.png'. Local asset is not supported in client.
+[Warning] SurfaceAppearance.EmissiveMaskContent has local asset 'rbxasset://textures/mecha-ball-test/tile.png'. Local asset is not supported in client.
+[Warning] SurfaceAppearance.ColorMapContent has local asset 'rbxasset://textures/mecha-ball-test/linesA.png'. Local asset is not supported in client.
+[Warning] SurfaceAppearance.EmissiveMaskContent has local asset 'rbxasset://textures/mecha-ball-test/lines.png'. Local asset is not supported in client.
+BALLS ready
+[Error] Invalid TexturePack source textures. PBR textures may not be visible in game. Change a TextureId property to retry.   (3x)
+BALLS 1 ForceField ball, no picture near=false shine=false
+BALLS 2 ForceField ball, lines near=false shine=false
+BALLS 3 ForceField ball, uneven tiles near=false shine=false
+BALLS 4 ForceField ball, lines, corner alpha 0 near=false shine=false
+BALLS 5 ForceField cage, no picture near=false shine=false
+BALLS 6 Neon cage 0.4 near=false shine=false
+BALLS 7 Neon cage 0.6 + ForceField ball near=false shine=false
+BALLS 8 Skin with clear parts + own light 4 near=false shine=false
+BALLS 9 Skin with uneven tiles + own light 2 near=false shine=false
+BALLS 10 Glass ball 0.9 + ForceField cage near=false shine=false
+BALLS 2 ForceField ball, lines near=true shine=false
+BALLS 3 ForceField ball, uneven tiles near=true shine=false
+BALLS 5 ForceField cage, no picture near=true shine=false
+BALLS 6 Neon cage 0.4 near=true shine=false
+BALLS 8 Skin with clear parts + own light 4 near=true shine=false
+BALLS 9 Skin with uneven tiles + own light 2 near=true shine=false
+BALLS 11 Tiles near=false shine=false
+BALLS 11 Tiles near=false shine=true
+BALLS 2 ForceField ball, lines near=false shine=true
+BALLS 6 Neon cage 0.4 near=false shine=true
+BALLS 7 Neon cage 0.6 + ForceField ball near=false shine=true
+BALLS 8 Skin with clear parts + own light 4 near=false shine=true
+
+Step 8 (graphics level 3) skipped: no way known to me to do it from a script without changing a saved Studio setting.
