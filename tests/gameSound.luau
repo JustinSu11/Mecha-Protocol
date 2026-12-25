@@ -6,7 +6,6 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
-local Sets = require("../src/shared/Sets")
 local SoundFiles = require("../src/shared/SoundFiles")
 local UiSound = require("../src/shared/UiSound")
 local Vector3 = roblox.Vector3
@@ -76,31 +75,38 @@ assert(GameSound.crate(1) == "CrateOpen1" and GameSound.crate(3) == "CrateOpen1"
 assert(
 	GameSound.crate(4) == "CrateOpen2" and GameSound.crate(7) == "CrateOpen3" and GameSound.crate(12) == "CrateOpen4"
 )
-assert(GameSound.alert(10) == "Alert" and GameSound.alert(11) == "AlertRare" and GameSound.alert(12) == "AlertRare")
 
--- Every set from Extinction Grade on has a voice, and nothing below has one.
-local withVoice = 0
-for _, set in Sets.list do
-	if set.grade >= 10 then
-		withVoice += 1
-	end
-end
-assert(withVoice == 15, "A set has no voice yet: mix one, or this list is wrong")
+-- Justin on 2026-12-25, on the sets and on three Forbidden parts: they "should just use the same sounds as the part it
+-- belongs to, i.e., if it is a cannon it makes cannon sounds".
+local plain: { [string]: string } = {}
 for id, part in Parts.list do
-	for _, isHit in { true, false } do
-		local voice = GameSound.voice(id, isHit)
-		assert(not voice or (part.grade >= 10 and list[voice]), `{id} has the voice {voice}`)
-		assert(voice or part.grade < 10 or not Sets.of[id], `{id} has no voice`)
+	local job = Parts.jobs[id]
+	if part.gun then
+		local sound = `{GameSound.fire(id)} {GameSound.armor(id)} {GameSound.burst(id, false)}`
+		plain[job] = plain[job] or sound
+		assert(plain[job] == sound, `{id} doesn't sound like every other {job}`)
 	end
 end
-assert(Parts.list[GameSound.MIRROR], "The mirror shield has another ID now")
-assert(
-	GameSound.voice("ForbiddenEmp2", false) == "DragonEmp" and GameSound.voice("ForbiddenBlink2", false) == "WolfBlink"
-)
--- A strong part isn't louder than a weak one: with its voice, a sound has the power it has alone.
-for _, name in { "Railgun", "MachineGun", "Emp", "Hit", "Blade", "Drone" } do
-	local down, over = GameSound.shares(name)
-	assert(down < 1 and down > 0.5 and over > 0 and over <= 1, `{name} drowns in its voice`)
+-- Those that he wants silent, because they play at the same time as something else or only annoy.
+for _, name in { "Paint", "Invite", "Announce", "AlertRare", "Emote", "Dance", "SquadUp", "HitSelf", "PartLost" } do
+	assert(not list[name], `{name} is silent since 2026-12-25`)
+end
+
+-- Rotors on the spot sound like one thing and at full speed like another, and in between nobody hears a step: the two
+-- together only get louder with speed, and slowly.
+local still, fast = GameSound.hover(0)
+assert(still > 0.4 and still < 1 and fast == 0)
+still, fast = GameSound.hover(9999)
+assert(still < 1e-6 and math.abs(fast - 1) < 1e-6)
+local before = 0
+for speed = 0, 200 do
+	still, fast = GameSound.hover(speed)
+	local power = math.sqrt(still ^ 2 + fast ^ 2)
+	assert(
+		power >= before - 1e-6 and (speed == 0 or power < before * 1.05),
+		`The rotors jump at {speed} studs a second`
+	)
+	before = power
 end
 
 -- Justin on 2026-12-24, on a cannon's shell: "if it hits metal than B if it hits terrain then A".
@@ -125,9 +131,7 @@ for _, file in fs.readDir("src/client") do
 	end
 end
 for name in list do
-	if not GameSound.isVoice(name) then
-		assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
-	end
+	assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
 end
 
 -- Whoever makes the sounds works from this list, so none is missing there.
@@ -385,38 +389,6 @@ for _ = 1, 6 do
 end
 wait(1)
 
--- A gun of a high set has its voice on top, and a fast one only now and then.
-local special: string? = nil
-for id in Sets.of do
-	if GameSound.fire(id) == "MachineGun" and GameSound.voice(id, false) then
-		special = id
-	end
-end
-assert(special, "No set has a machine gun")
-local loudest = gun(special)
-assert(fire({ gun = loudest }) == 2 and heard[1].volume < list.MachineGun.takes[1].volume)
-wait(0.15)
-assert(
-	fire({ gun = loudest }) == 1 and heard[1].volume == list.MachineGun.takes[1].volume,
-	"It is quieter without its voice"
-)
-wait(GameSound.VOICE_GAP)
-assert(fire({ gun = loudest }) == 2)
--- Its hit has a voice too, also right after the shot.
-table.clear(heard)
-sounds.voiced("Burst", special, loudest, true, near)
-assert(#heard == 2 and heard[2].name == GameSound.voice(special, true), "The blast has no voice after the shot")
--- So does the hit of every gun of a high set.
-for id in Sets.of do
-	local voice = GameSound.voice(id, true)
-	if voice and GameSound.fire(id) and GameSound.isVoice(voice) then
-		wait(1)
-		table.clear(heard)
-		sounds.hit({}, near, 50, id)
-		assert(heard[2] and heard[2].name == voice, `The hit of {id} has no voice`)
-	end
-end
-
 -- Four machine guns on one mech are heard as separate hits, and a harder hit always gets through.
 local target, other = {}, {}
 table.clear(heard)
@@ -472,11 +444,16 @@ frames(1 / 30, thrust)
 local full_volume = list.Thrust.takes[1].volume
 local thrusts = playing("Thrust")
 assert(#thrusts == 1 and thrusts[1].Looped and thrusts[1].Volume < full_volume / 2, "The loop starts with a click")
+-- Justin on 2026-12-25: "make sure the transition between the burn and light is smooth". `ThrustStart` is 0.8 seconds
+-- long and dies away from its middle on, so the burn has to rise under it all that time.
+frames(0.3, thrust)
+local rising = thrusts[1].Volume / full_volume
+assert(rising > 0.3 and rising < 0.8, `The burn is at {rising} while the light dies away`)
 spot = Vector3.new(50, 0, 0)
 frames(2, thrust)
 assert(#heard == 1, "A loop starts again and again")
 assert(math.abs(thrusts[1].Volume - full_volume) < 1e-6 and thrusts[1].Parent.WorldPosition == spot)
-frames(0.6)
+frames(1)
 assert(#playing("Thrust") == 0, "The loop goes on after its mech is gone")
 -- The next one uses the same voice, so a match doesn't fill up with sounds.
 local count = #made

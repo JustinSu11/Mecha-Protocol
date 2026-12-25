@@ -710,7 +710,6 @@ local function open(
 		local painted = painter.apply(build, index)
 		local twin = if mirror then BuildEdit.twin(build, spots, index, mirrorLine) else nil
 		change(if twin then painter.apply(painted, twin) else painted)
-		GameSounds.play("Paint")
 	end
 
 	local function sweep()
@@ -797,7 +796,6 @@ local function open(
 		if tool == "Paint" then
 			-- Robocraft's paint tool colored the whole robot with the other button.
 			change(painter.applyAll(build))
-			GameSounds.play("Paint")
 		elseif index then
 			removeAt(index)
 		end
@@ -1128,11 +1126,9 @@ local function open(
 		end,
 		all = function()
 			change(painter.applyAll(build))
-			GameSounds.play("Paint")
 		end,
 		resetAll = function()
 			change(BuildEdit.resetAll(build))
-			GameSounds.play("Paint")
 			say("Every part has its own colors back. Undo brings the paint back.")
 		end,
 		say = say,

@@ -204,19 +204,12 @@ own.values.Armed = true
 expect("", "A mech that joins the fight", 5)
 own.values.BoostLeft = 1
 
--- Every hit counts, also one that breaks nothing or that the shield takes. The gap in GameSound keeps it at 6 a second.
+-- Justin on 2026-12-25: "When the player gets hit it should sound the same as when other mechs get hit", and so should a
+-- part that breaks off. Both are heard where they happen, so nothing comes on top.
 own.values.Hits += 1
-expect("HitSelf", "A hit", 3)
-own.values.Hits += 5
-expect("HitSelf", "Five hits in one picture", 3)
-local gap = GameSound.list.HitSelf.gap
-assert(gap and gap > 0.15 and 1 / gap < 6.5, "The hits on the own mech are heard more than 6 times a second")
-
--- A part that breaks off is heard once, and one that went with its mech isn't.
+expect("", "A hit", 3)
 takeOff(own, "JunkFrame", workspace)
-expect("PartLost", "A part that broke off", 3)
-takeOff(own, "JunkFrame", nil)
-expect("", "A part that is gone")
+expect("", "A part that broke off", 3)
 -- Someone else's mech is their own business.
 local other = newMech("8", { "JunkFrame" }, { Armed = true, Hits = 0 })
 hear()
@@ -308,5 +301,5 @@ expect("", "Whoever watches the fight from a seat")
 own = newMech("7", { "JunkCannon", "JunkBlink" }, { Armed = true, AbilityReadyAt = now + 1 })
 expect("", "The next mech")
 takeOff(own, "JunkBlink", workspace)
-expect("PartLost", "It lost its blink", 90)
-print("ok: the pilot hears hits, lost parts, empty pools, a ready ability and spotted enemies, each once")
+expect("", "It lost its blink", 90)
+print("ok: the pilot hears empty pools, a ready ability and spotted enemies, each once")

@@ -158,7 +158,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	local effect = look.hits[name]
 	if name == "Burst" or name == "AirBurst" then
 		local inAir = shot.bursts == true
-		GameSounds.voiced(GameSound.burst(gun.Name, inAir), gun.Name, gun, true, shot.to)
+		GameSounds.play(GameSound.burst(gun.Name, inAir), shot.to)
 	end
 	if not struck or shot.bursts then
 		Bursts.show(effect, CFrame.lookAlong(shot.to, way), scale)
@@ -214,7 +214,7 @@ function Hits.start()
 			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number, blade: string?)
 				Bursts.show(ShotFx.hits.Grind, Bursts.facing(at, Vector3.yAxis), ShotFx.clash(damage))
 				if blade then
-					GameSounds.voiced("Blade", blade, blade, true, at)
+					GameSounds.play("Blade", at)
 				else
 					GameSounds.play("Ram", at, GameSound.clash(damage))
 				end

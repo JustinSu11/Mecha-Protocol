@@ -3,10 +3,8 @@
 -- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. The sounds of buttons and windows are
 -- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
 -- Justin picks the sounds by ear. Every number is Claude's choice.
-local Grades = require("./Grades")
 local Pace = require("./Pace")
 local Parts = require("./Parts")
-local Sets = require("./Sets")
 local SoundFiles = require("./SoundFiles")
 
 local GameSound = {}
@@ -26,8 +24,8 @@ type Reach = {
 	-- The least seconds between two of them, so that ten parts that break at once aren't ten times as loud.
 	gap: number?,
 	loops: boolean?,
-	-- For a loop in the background of a whole place, which comes and goes slowly.
-	slow: boolean?,
+	-- For a loop: how many seconds it takes to come and go. Without it, a moment.
+	fade: number?,
 	-- A warning to this player. Everything else is quieter while it plays.
 	warns: boolean?,
 }
@@ -82,8 +80,6 @@ local REACH: { [string]: Reach } = {
 	LowPower = { most = 1, warns = true },
 	HitMark = { most = 2, gap = 0.08 },
 	Spotted = { most = 1 },
-	HitSelf = { most = 3, gap = 0.16 },
-	PartLost = { most = 1, gap = 0.3 },
 	EnergyEmpty = { most = 1, gap = 0.5 },
 	BoostEmpty = { most = 1 },
 	AbilityReady = { most = 1 },
@@ -93,8 +89,11 @@ local REACH: { [string]: Reach } = {
 	Land = { farthest = 900, near = 200, most = 4, gap = 0.1 },
 	Jump = { farthest = 600, near = 200, most = 4 },
 	ThrustStart = { farthest = 900, near = 200, most = 4 },
-	Thrust = { farthest = 900, near = 200, most = 4, loops = true },
-	Hover = { farthest = 400, near = 150, most = 3, loops = true },
+	-- It rises while `ThrustStart` dies away, so nobody hears where the one ends and the other begins.
+	Thrust = { farthest = 900, near = 200, most = 4, loops = true, fade = 0.6 },
+	-- Rotors on the spot, and at full speed. In between, both are heard (see `GameSound.hover`).
+	Hover = { farthest = 400, near = 150, most = 3, loops = true, fade = 0.4 },
+	HoverFast = { farthest = 400, near = 150, most = 3, loops = true, fade = 0.4 },
 	Wheels = { farthest = 400, near = 150, most = 3, loops = true },
 	Tracks = { farthest = 500, near = 150, most = 3, loops = true },
 	Skate = { farthest = 500, near = 150, most = 3, loops = true },
@@ -107,17 +106,16 @@ local REACH: { [string]: Reach } = {
 	Wrecked = { most = 1 },
 	Win = { most = 1 },
 	Lose = { most = 1 },
-	Arena = { most = 1, loops = true, slow = true },
+	Arena = { most = 1, loops = true, fade = 1.5 },
 	Creak = { farthest = 1500, most = 1 },
 	-- The hangar and the builder
-	Hangar = { most = 1, loops = true, slow = true },
+	Hangar = { most = 1, loops = true, fade = 1.5 },
 	PlugIn = { farthest = 300, near = 120, most = 3 },
 	Unplug = { farthest = 300, near = 120, most = 3 },
 	Travel = { most = 1 },
 	Place = { most = 3, gap = 0.03 },
 	Remove = { most = 2, gap = 0.03 },
 	Turn = { most = 2, gap = 0.03 },
-	Paint = { most = 1 },
 	-- Crates and rewards
 	CrateLand = { most = 1 },
 	CrateRattle = { most = 1 },
@@ -129,37 +127,9 @@ local REACH: { [string]: Reach } = {
 	Fuse = { most = 1 },
 	Reward = { most = 1, gap = 0.5 },
 	LevelUp = { most = 1 },
-	-- Alerts and emotes
+	-- News for the whole server
 	Alert = { most = 1, gap = 0.5 },
-	AlertRare = { most = 1 },
-	Invite = { most = 1, gap = 0.5 },
-	Announce = { most = 1 },
-	Emote = { most = 1 },
-	SquadUp = { farthest = 120, near = 15, most = 2 },
-	Dance = { most = 1, loops = true },
-	-- Three moments of Forbidden-Grade parts. The first two play on top of the normal sound.
-	DragonEmp = { farthest = 1500, most = 2 },
-	WolfBlink = { farthest = 1200, most = 2 },
-	MirrorBreak = { farthest = 1500, most = 2 },
 }
-
--- The sets of Extinction-Grade and above have a voice of their own: "IceAgeFire" and "IceAgeHit" for Ice Age. The weapons
--- of a set share it, and it plays on top of the normal sound.
-GameSound.VOICES_FROM = 10
-local VOICE_FIRE: Reach = { farthest = 1500, most = 3 }
-local VOICE_HIT: Reach = { farthest = 1000, most = 3 }
--- By the name of the set.
-local voices: { [string]: string } = {}
--- The EMP and the blink with a scene of their own have a sound of their own instead, and so does the mirror shield.
-local OWN: { [string]: string } = { ForbiddenEmp2 = "DragonEmp", ForbiddenBlink2 = "WolfBlink" }
-GameSound.MIRROR = "ForbiddenShield2"
-for _, set in Sets.list do
-	if set.grade >= GameSound.VOICES_FROM then
-		local voice = string.gsub(set.name, "%W", "")
-		voices[set.name] = voice
-		REACH[`{voice}Fire`], REACH[`{voice}Hit`] = VOICE_FIRE, VOICE_HIT
-	end
-end
 
 local FIRES: { [string]: string } = {
 	Railgun = "Railgun",
@@ -205,7 +175,7 @@ for name, reach in REACH do
 		most = reach.most,
 		gap = reach.gap,
 		loops = reach.loops,
-		slow = reach.slow,
+		fade = reach.fade,
 		warns = reach.warns,
 	}
 end
@@ -278,56 +248,6 @@ function GameSound.burst(id: string, inAir: boolean): string
 	return if inAir then "FlakBurst" elseif Parts.jobs[id] == "Mortar" then "MortarBurst" else "Burst"
 end
 
--- A voice is this much louder than the sound it plays on, in decibels. The four that aren't quieter play on something long
--- or bright, which would cover them.
-local OVER: { [string]: number } = { Emp = 1, Missile = 1, Blade = 1, Blink = 0 }
-local USUALLY_OVER = -3
--- How loud those sounds are next to the cannon, in decibels, as `SoundFiles` has them.
-local LOUD: { [string]: number } = {
-	Railgun = -1,
-	MachineGun = -13,
-	Scattergun = -2,
-	Flak = -5,
-	Launcher = -4,
-	Mortar = -3,
-	Missile = -3,
-	Seeker = -11,
-	Drone = -14,
-	Punch = -8,
-	Emp = 0,
-	Blink = -5,
-	Hit = 0,
-	HeavyHit = -2,
-	CannonHit = -2,
-	RailgunHit = -2,
-	Blade = -5,
-	Burst = -1,
-	MortarBurst = 1,
-	FlakBurst = -4,
-}
--- A fast gun's voice comes at most this often, in seconds.
-GameSound.VOICE_GAP = 0.5
-
--- How loud `sound` and the voice on it play, so that both together are no louder than the sound alone.
-function GameSound.shares(sound: string): (number, number)
-	local over = 10 ^ ((OVER[sound] or USUALLY_OVER) / 20)
-	-- Two sounds that have nothing to do with each other add up by their power.
-	local down = 1 / math.sqrt(1 + over ^ 2)
-	return down, down * over * 10 ^ ((LOUD[sound] or 0) / 20)
-end
-
--- The voice of a part's set, or nil for a part below Extinction Grade or without a set.
-function GameSound.voice(id: string, isHit: boolean): string?
-	local set = Sets.of[id]
-	local voice = set and voices[set.name]
-	return if OWN[id] then OWN[id] elseif voice then `{voice}{if isHit then "Hit" else "Fire"}` else nil
-end
-
--- Whether a sound is one of those voices.
-function GameSound.isVoice(name: string): boolean
-	return REACH[name] == VOICE_FIRE or REACH[name] == VOICE_HIT
-end
-
 -- The sound a crate opens with, by the grade of the best part inside.
 function GameSound.crate(grade: number): string
 	return if grade >= 10
@@ -337,16 +257,21 @@ function GameSound.crate(grade: number): string
 		else "CrateOpen1"
 end
 
--- The news that someone got a part of this grade.
-function GameSound.alert(grade: number): string
-	return if grade >= #Grades.names - 1 then "AlertRare" else "Alert"
-end
-
 -- How loud something that rolls or skates is at `speed`, in studs per second. Below 0.05 it is silent.
 local FULL_ROLL = 60 * Pace
 function GameSound.roll(speed: number): number
 	local share = math.clamp(speed / FULL_ROLL, 0, 1)
 	return if share < 0.05 then 0 else 0.25 + 0.75 * share
+end
+
+-- How loud rotors and wings are at `speed`: the sound of a mech that floats on the spot, and that of one that speeds up.
+-- One rises as the other falls, by their power, so that the two together don't dip or swell on the way. On the spot, a
+-- mech is quieter than at full speed.
+local ON_THE_SPOT = 0.6
+function GameSound.hover(speed: number): (number, number)
+	local share = math.clamp(speed / FULL_ROLL, 0, 1)
+	local turn, loud = share * math.pi / 2, ON_THE_SPOT + (1 - ON_THE_SPOT) * share
+	return loud * math.cos(turn), loud * math.sin(turn)
 end
 
 -- How loud a mech lands that fell at `speed`, in studs per second. A small hop is 0: its feet are heard as steps.
