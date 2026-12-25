@@ -1,0 +1,150 @@
+STUDY 1 8.6 base 
+STUDY 2 8.6 glow 
+STUDY 3 8.6 amb 
+STUDY 4 8.6 out 
+STUDY 5 8.6 sunCold 
+STUDY 6 8.6 sunKey 
+STUDY 7 8.6 sunBack 
+STUDY 8 8.6 spec 
+STUDY 9 8.6 diff 
+STUDY 10 8.6 warm 60 at 4
+STUDY 11 8.6 warmFar 120 at 8
+STUDY 12 8.6 front 60 at 3
+STUDY 13 8.6 frontFar 120 at 8
+STUDY 14 8.6 cold 60 at 5
+STUDY 15 8.6 coldFar 120 at 10
+STUDY 16 8.6 red3 60 at 1, 60 at 1, 60 at 1
+STUDY 17 8.6 gems 40 at 1.2000000476837158
+STUDY 18 8.6 inside 60 at 1.5
+STUDY 19 8.6 high 60 at 3
+STUDY 20 10.6 base 
+STUDY 21 10.6 glow 
+STUDY 22 10.6 amb 
+STUDY 23 10.6 out 
+STUDY 24 10.6 sunCold 
+STUDY 25 10.6 sunKey 
+STUDY 26 10.6 sunBack 
+STUDY 27 10.6 spec 
+STUDY 28 10.6 diff 
+STUDY 29 10.6 warm 60 at 4
+STUDY 30 10.6 warmFar 120 at 8
+STUDY 31 10.6 front 60 at 3
+STUDY 32 10.6 frontFar 120 at 8
+STUDY 33 10.6 cold 60 at 5
+STUDY 34 10.6 coldFar 120 at 10
+STUDY 35 10.6 red3 60 at 1, 60 at 1, 60 at 1
+STUDY 36 10.6 gems 40 at 1.2000000476837158
+STUDY 37 10.6 inside 60 at 1.5
+STUDY 38 10.6 high 60 at 3
+STUDY 39 13.2 base 
+STUDY 40 13.2 glow 
+STUDY 41 13.2 amb 
+STUDY 42 13.2 out 
+STUDY 43 13.2 sunCold 
+STUDY 44 13.2 sunKey 
+STUDY 45 13.2 sunBack 
+STUDY 46 13.2 spec 
+STUDY 47 13.2 diff 
+STUDY 48 13.2 warm 60 at 4
+STUDY 49 13.2 warmFar 120 at 8
+STUDY 50 13.2 front 60 at 3
+STUDY 51 13.2 frontFar 120 at 8
+STUDY 52 13.2 cold 60 at 5
+STUDY 53 13.2 coldFar 120 at 10
+STUDY 54 13.2 red3 60 at 1, 60 at 1, 60 at 1
+STUDY 55 13.2 gems 40 at 1.2000000476837158
+STUDY 56 13.2 inside 60 at 1.5
+STUDY 57 13.2 high 60 at 3
+STUDY 58 15.4 base 
+STUDY 59 15.4 glow 
+STUDY 60 15.4 amb 
+STUDY 61 15.4 out 
+STUDY 62 15.4 sunCold 
+STUDY 63 15.4 sunKey 
+STUDY 64 15.4 sunBack 
+STUDY 65 15.4 spec 
+STUDY 66 15.4 diff 
+STUDY 67 15.4 warm 60 at 4
+STUDY 68 15.4 warmFar 120 at 8
+STUDY 69 15.4 front 60 at 3
+STUDY 70 15.4 frontFar 120 at 8
+STUDY 71 15.4 cold 60 at 5
+STUDY 72 15.4 coldFar 120 at 10
+STUDY 73 15.4 red3 60 at 1, 60 at 1, 60 at 1
+STUDY 74 15.4 gems 40 at 1.2000000476837158
+STUDY 75 15.4 inside 60 at 1.5
+STUDY 76 15.4 high 60 at 3
+STUDY 77 19 base 
+STUDY 78 19 amb 
+STUDY 79 19 sunKey 
+STUDY 80 19 sunRim 
+STUDY 81 19 sunLow 
+STUDY 82 19 spec 
+STUDY 83 19 diff 
+STUDY 84 19 key 60 at 3
+STUDY 85 19 rim 60 at 3
+STUDY 86 19 low 60 at 5
+STUDY 87 19 keyFar 120 at 8
+STUDY 88 19 rimFar 120 at 8
+STUDY 89 19 lowFar 120 at 8
+STUDY 90 19 vio 60 at 1.5
+STUDY 91 20.4 base 
+STUDY 92 20.4 amb 
+STUDY 93 20.4 sunKey 
+STUDY 94 20.4 sunRim 
+STUDY 95 20.4 sunLow 
+STUDY 96 20.4 spec 
+STUDY 97 20.4 diff 
+STUDY 98 20.4 key 60 at 3
+STUDY 99 20.4 rim 60 at 3
+STUDY 100 20.4 low 60 at 5
+STUDY 101 20.4 keyFar 120 at 8
+STUDY 102 20.4 rimFar 120 at 8
+STUDY 103 20.4 lowFar 120 at 8
+STUDY 104 20.4 vio 60 at 1.5
+STUDY 105 21.8 base 
+STUDY 106 21.8 amb 
+STUDY 107 21.8 sunKey 
+STUDY 108 21.8 sunRim 
+STUDY 109 21.8 sunLow 
+STUDY 110 21.8 spec 
+STUDY 111 21.8 diff 
+STUDY 112 21.8 key 60 at 3
+STUDY 113 21.8 rim 60 at 3
+STUDY 114 21.8 low 60 at 5
+STUDY 115 21.8 keyFar 120 at 8
+STUDY 116 21.8 rimFar 120 at 8
+STUDY 117 21.8 lowFar 120 at 8
+STUDY 118 21.8 vio 60 at 1.5
+STUDY 119 24.1 base 
+STUDY 120 24.1 glow 
+STUDY 121 24.1 amb 
+STUDY 122 24.1 out 
+STUDY 123 24.1 sunBack 
+STUDY 124 24.1 sunKey 
+STUDY 125 24.1 sunFront 
+STUDY 126 24.1 spec 
+STUDY 127 24.1 diff 
+STUDY 128 24.1 gunVio 120 at 5, 120 at 5
+STUDY 129 24.1 gunRim 120 at 5
+STUDY 130 24.1 gunFront 120 at 8
+STUDY 131 24.1 gunNear 120 at 4
+STUDY 132 24.1 red 120 at 1.5, 120 at 1.5, 120 at 1.5
+STUDY 133 24.1 tubes 
+STUDY 134 2.6 base 
+STUDY 135 2.6 glow 
+STUDY 136 2.6 amb 
+STUDY 137 2.6 out 
+STUDY 138 2.6 sunBack 
+STUDY 139 2.6 sunDay 
+STUDY 140 2.6 spec 
+STUDY 141 2.6 diff 
+STUDY 142 4.4 base 
+STUDY 143 4.4 amb 
+STUDY 144 4.4 sunRim 
+STUDY 145 4.4 spec 
+STUDY 146 4.4 diff 
+STUDY 147 4.4 fire 60 at 3
+STUDY 148 4.4 warm 60 at 3
+STUDY 149 4.4 cold 60 at 3
+STUDY over

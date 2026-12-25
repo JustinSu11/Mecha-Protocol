@@ -1,0 +1,3 @@
+JOB-32, Edit, view 1920x1080, fresh Studio, film-job32.rbxl from 60e8b23e. No red lines during the stills or the recordings.
+study.mp4: 149 setups, every number read back from the squares in the file. study.txt is printed by the first run, whose take was thrown out because another window came to the front; the recorded second run also printed 150 lines without a failure, with the run and study scripts of cd7cefb3 (same list).
+Both recordings: 30 pictures a second, yuv444p bt709 limited range, crf 6, from a lossless RGB recording, default glow off.

@@ -1,0 +1,21 @@
+STUDY 1 13.2 base 
+STUDY 2 13.2 amb1 
+STUDY 3 13.2 amb2 
+STUDY 4 13.2 ambC 
+STUDY 5 13.2 out1 
+STUDY 6 13.2 out2 
+STUDY 7 13.2 both 
+STUDY 8 13.2 lamp1 60 at 2
+STUDY 9 13.2 lamp2 60 at 4
+STUDY 10 13.2 lampG 60 at 2
+STUDY 11 13.2 lampC 60 at 2
+STUDY 12 13.2 sun1 
+STUDY 13 13.2 sun2 
+STUDY 14 13.2 sunG 
+STUDY 15 13.2 sunC 
+STUDY 16 13.2 sunC2 
+STUDY 17 13.2 spec1 
+STUDY 18 13.2 spec05 
+STUDY 19 13.2 specAmb 
+STUDY 20 13.2 glowC 
+STUDY over
