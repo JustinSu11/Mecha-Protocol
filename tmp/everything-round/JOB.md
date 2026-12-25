@@ -81,6 +81,8 @@ mech, which must not leave the mech.
 
 16. Smallest iPhone, sideways: hangar with the menu open and shut, builder, a fight with the starter mech and with the flyer (are up and down reachable?),
     results. The same phone upright: hangar, shop page, fight. iPad upright: shop and builder. Pictures of all.
+    **OUTFIT on the upright phone** (for the outfit thread, so it needs no window of its own): open it, all five tabs, save one, delete it again under Saved. Is the shirt
+    icon in the hangar's MENU sharp and in line with the others?
 17. Controller (Studio's controller emulator): from spawn through MENU, build desk, FIGHT, a shot, the results and back, without a mouse. In an armed mech in the
     yard with two kinds of guns: can you still get to SHOP and MENU? With the shop open: does the D-pad move between its buttons, and does the weapon stay the same?
 
