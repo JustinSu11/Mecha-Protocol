@@ -467,7 +467,7 @@ local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face 
 local links = MechLayout.links(touching)
 assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
 
--- A click that can't add anything is refused with the reason, so the builder can say it and make the Failure sound.
+-- A click that can't add anything is refused with the reason, so the builder can say it.
 local overlap = BuildEdit.plan(core, coreSpots, "JunkCube", { cell = cell(0, 0, 0), face = 4 }, 0, false, plenty)
 assert(BuildEdit.refusal(overlap) == "Another part is in the way")
 local none = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, {})

@@ -10,7 +10,6 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 
@@ -185,7 +184,6 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 			note = if sent and type(why) == "string" then why else OFFLINE
 			isBad = true
 		end
-		UiSounds.result(sent and worked == true)
 		refresh()
 	end
 

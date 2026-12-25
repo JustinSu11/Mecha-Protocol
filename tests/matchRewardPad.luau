@@ -118,7 +118,6 @@ local modules: { [string]: any } = {
 			return true
 		end,
 	},
-	UiSounds = { play = function() end },
 	TvScale = {
 		fit = function() end,
 		size = function()

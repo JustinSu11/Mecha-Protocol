@@ -1,7 +1,7 @@
 --!strict
--- What only the pilot hears about their own mech in a fight: it is hit, it loses a part, its weapon energy or its boost
--- runs out, its ability is ready again, and the squad spotted an enemy. When it hits something, wins a kill or is close
--- to exploding is in `FightFeedback`.
+-- What only the pilot hears about their own mech in a fight: its weapon energy or its boost runs out, its ability is
+-- ready again, and the squad spotted an enemy. When it hits something, wins a kill or is close to exploding is in
+-- `FightFeedback`. A hit on it and a lost part sound the same as on any other mech.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -38,9 +38,7 @@ function PilotSounds.start()
 	end
 
 	local watched: Model? = nil
-	local losing: RBXScriptConnection? = nil
-	local hits, boost = 0, 1
-	local hasLost, isWaiting = false, false
+	local boost, isWaiting = 1, false
 	RunService.PreRender:Connect(function()
 		local mech = fighting()
 		if not mech then
@@ -49,25 +47,10 @@ function PilotSounds.start()
 			return
 		end
 		local now = workspace:GetServerTimeNow()
-		local nowHits, nowBoost = number(mech, "Hits", 0), number(mech, "BoostLeft", 1)
+		local nowBoost = number(mech, "BoostLeft", 1)
 		local nowWaiting = Ability.left(number(mech, "AbilityReadyAt", 0), now) > 0
 		if mech ~= watched then
-			if losing then
-				losing:Disconnect()
-			end
-			losing = mech.ChildRemoved:Connect(function(block)
-				-- A part that broke off lies loose in the world.
-				if block:IsA("BasePart") and block.Parent == workspace then
-					hasLost = true
-				end
-			end)
-			watched, hits, boost, isWaiting, hasLost = mech, nowHits, nowBoost, nowWaiting, false
-		end
-		if nowHits > hits then
-			GameSounds.play("HitSelf")
-		end
-		if hasLost then
-			GameSounds.play("PartLost")
+			watched, boost, isWaiting = mech, nowBoost, nowWaiting
 		end
 		if nowBoost == 0 and boost > 0 then
 			GameSounds.play("BoostEmpty")
@@ -75,7 +58,7 @@ function PilotSounds.start()
 		if isWaiting and not nowWaiting and hasAbility(mech) then
 			GameSounds.play("AbilityReady")
 		end
-		hits, boost, isWaiting, hasLost = nowHits, nowBoost, nowWaiting, false
+		boost, isWaiting = nowBoost, nowWaiting
 		-- The sound's own gap makes this a click now and then, for as long as they hold it. Jammed guns say so themselves.
 		local isJammed = Ability.left(number(mech, "JammedUntil", 0), now) > 0
 		if Trigger.isHeld(mech) and not isJammed and Crosshair.isShort(mech, now) then

@@ -11,7 +11,6 @@ local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuilderPaint = {}
@@ -305,7 +304,6 @@ function BuilderPaint.new(
 			return
 		end
 		if sent and worked == true then
-			UiSounds.play("Success")
 			schemes = changed
 			dropBrush()
 			if pick then

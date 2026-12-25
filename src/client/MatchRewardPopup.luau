@@ -9,7 +9,6 @@ local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
@@ -113,9 +112,6 @@ function MatchRewardPopup.start()
 	end)
 
 	local function hide()
-		if isOpen then
-			UiSounds.play("Close")
-		end
 		isOpen = false
 		card.Visible = false
 	end
@@ -143,9 +139,7 @@ function MatchRewardPopup.start()
 			.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		isOpen = true
 		card.Visible = true
-		if not GameSounds.play("Reward") then
-			UiSounds.play("Success")
-		end
+		GameSounds.play("Reward")
 		scale.Scale = 0.4
 		TweenService
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit() })

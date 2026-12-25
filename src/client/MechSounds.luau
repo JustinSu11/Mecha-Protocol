@@ -17,8 +17,6 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- How loud rotors and wings are while the mech floats on the spot. They reach full volume at full speed.
-local HUM = 0.6
 -- For how many seconds a mech is heard being repaired after a kill.
 local HEALS_FOR = 1.2
 
@@ -92,7 +90,12 @@ local function move(mech: Model, root: BasePart, before: Before)
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local roll = GameSound.roll(speed)
 	if has.rotors then
-		GameSounds.keep("Hover", mech, at, HUM + (1 - HUM) * roll)
+		local still, fast = GameSound.hover(speed)
+		if not GameSounds.has("HoverFast") then
+			still = math.sqrt(still ^ 2 + fast ^ 2)
+		end
+		GameSounds.keep("Hover", mech, at, still)
+		GameSounds.keep("HoverFast", mech, at, fast)
 	end
 	if stands and roll > 0 then
 		if has.wheels then
@@ -168,10 +171,7 @@ local function watch(mech: Instance)
 				return
 			end
 			if was > 0 and now <= 0 then
-				local mirror = mech:FindFirstChild(GameSound.MIRROR) and GameSounds.play("MirrorBreak", root.Position)
-				if not mirror then
-					GameSounds.play("ShieldBreak", root.Position)
-				end
+				GameSounds.play("ShieldBreak", root.Position)
 			elseif was <= 0 and now > 0 then
 				GameSounds.play("ShieldUp", root.Position)
 			end

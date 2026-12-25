@@ -11,6 +11,8 @@ local Vector3 = roblox.Vector3
 
 -- The time that the server gives everybody.
 local serverNow = 100
+-- A sound without a file yet.
+local missing: string? = nil
 
 local environment = setmetatable({ Color3 = roblox.Color3, Vector3 = Vector3 }, { __index = getfenv() })
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
@@ -111,6 +113,9 @@ local modules: { [string]: any } = {
 		end,
 	},
 	GameSounds = {
+		has = function(name)
+			return name ~= missing
+		end,
 		play = function(name)
 			assert(GameSound.list[name], name)
 			table.insert(heard, name)
@@ -319,6 +324,26 @@ assert(kept.Skate)
 skating = false
 said()
 
+-- Rotors: Justin on 2026-12-25 said that A "sounds like in-place hovering whereas B sounds like accelerating". So a mech
+-- that floats on the spot sounds like the one, a fast one like the other, and one in between like both.
+local copter, hull = mech("9", { id("Rotor") }, { Shield = 0 })
+grounded = false
+look(copter)
+assert(kept.Hover > 0.4 and kept.HoverFast == 0)
+hull.AssemblyLinearVelocity = Vector3.new(30, 0, 0)
+look(copter)
+assert(kept.Hover > 0.2 and kept.HoverFast > 0.2)
+hull.AssemblyLinearVelocity = Vector3.new(500, 0, 0)
+look(copter)
+assert(kept.Hover < 0.01 and kept.HoverFast > 0.99)
+-- Until the second one has its file, the first one plays alone and gets louder with speed.
+missing = "HoverFast"
+look(copter)
+assert(kept.Hover > 0.99)
+missing = nil
+grounded = true
+said()
+
 -- A shield breaks and comes back, but only in a fight. A cloaked enemy gives nothing away.
 car.set("Shield", 50)
 car.set("Shield", 0)
@@ -328,10 +353,11 @@ car.set("Shield", 50)
 car.set("Shield", 20)
 car.set("Shield", 0)
 assert(said() == "ShieldUp ShieldBreak")
-car.children[GameSound.MIRROR] = object(GameSound.MIRROR, "BasePart")
+-- The mirror shield breaks like any other.
+car.children.ForbiddenShield2 = object("ForbiddenShield2", "BasePart")
 car.set("Shield", 50)
 car.set("Shield", 0)
-assert(said() == "ShieldUp MirrorBreak")
+assert(said() == "ShieldUp ShieldBreak")
 car.set("Cloaked", true)
 car.set("Shield", 50)
 look(car)

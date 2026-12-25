@@ -16,7 +16,6 @@ local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local MarketScreen = {}
 
@@ -207,8 +206,6 @@ function MarketScreen.start()
 				else "\n<b>That didn't work. Check your Scrap and try again.</b>"
 			if sent and worked == true then
 				RevealScreen.show({ offer.id })
-			else
-				UiSounds.play("Failure")
 			end
 		end
 		if wanted then
