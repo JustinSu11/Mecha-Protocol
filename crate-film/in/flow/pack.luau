@@ -25,14 +25,14 @@ for _, file in fs.readDir(old) do
 	if name == "meshes" or name == "list" or name:find("_") then text(name, fs.readFile(`{old}/{file}`)) end
 end
 local texts = repo .. "/src/shared/KingpinFilm/"
-for _, name in { "Pieces", "Plates", "Heads" } do text(name, fs.readFile(`{texts}{name}.txt`)) end
+for _, name in { "Pieces", "Plates", "Heads", "Digits" } do text(name, fs.readFile(`{texts}{name}.txt`)) end
 text("Tracks", fs.readFile(texts .. "Tracks1.txt") .. fs.readFile(texts .. "Tracks2.txt"))
 local function module(name, parent, source)
 	local it = roblox.Instance.new("ModuleScript")
 	it.Name, it.Source, it.Parent = name, source, parent
 end
 local shared, client = folder("Shared", top), folder("Client", top)
-for _, name in { "FilmTracks", "IndoorLight", "TextPx", "TvFit" } do module(name, shared, fs.readFile(`{repo}/src/shared/{name}.luau`)) end
+for _, name in { "FilmTracks", "FilmPlace", "IndoorLight", "TextPx", "TvFit" } do module(name, shared, fs.readFile(`{repo}/src/shared/{name}.luau`)) end
 local count = 0
 for _, file in fs.readDir(repo .. "/src/client") do
 	local name = file:match("^(Film%w+)%.luau$") or file:match("^(Kingpin%w+)%.luau$") or file:match("^(TvScale)%.luau$")

@@ -17,7 +17,7 @@ local function fakeWorld(class, extra)
 	end, __newindex = function(_, key, value) if extra[key] ~= nil then extra[key] = value else real[key] = value end end }), real
 end
 local C = roblox.Color3
-local lighting, realLighting = fakeWorld("Folder", { ClockTime = 12, GeographicLatitude = 0, Brightness = 1, Ambient = C.new(), OutdoorAmbient = C.new(), ColorShift_Top = C.new(), EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 1, ExposureCompensation = 0, GlobalShadows = true, ShadowSoftness = 0.2, FogEnd = 1e5, FogStart = 0, FogColor = C.new() })
+local lighting, realLighting = fakeWorld("Folder", { GetSunDirection = function() return V.new(0.34, 0.3, 0.891) end, ClockTime = 12, GeographicLatitude = 0, Brightness = 1, Ambient = C.new(), OutdoorAmbient = C.new(), ColorShift_Top = C.new(), EnvironmentSpecularScale = 1, EnvironmentDiffuseScale = 1, ExposureCompensation = 0, GlobalShadows = true, ShadowSoftness = 0.2, FogEnd = 1e5, FogStart = 0, FogColor = C.new() })
 local view = { ViewportSize = roblox.Vector2.new(1280, 720), CFrame = roblox.CFrame.new(), Focus = roblox.CFrame.new(), FieldOfView = 70, CameraType = roblox.Enum.CameraType.Fixed }
 local moves = 0
 local space, realSpace = fakeWorld("Folder", { CurrentCamera = view, Terrain = roblox.Instance.new("Folder"), BulkMoveTo = function(_, parts, cfs)
@@ -25,7 +25,7 @@ local space, realSpace = fakeWorld("Folder", { CurrentCamera = view, Terrain = r
 	for i, cf in cfs do assert(cf.Position.X == cf.Position.X and cf.Position.Magnitude < 1e6, "bad place " .. parts[i].Name) end
 end })
 local gui, realGui = fakeWorld("Folder", {})
-local env = { workspace = space, Vector3 = V, CFrame = roblox.CFrame, Color3 = C, Vector2 = roblox.Vector2, UDim2 = roblox.UDim2, UDim = roblox.UDim, Enum = roblox.Enum, NumberSequence = roblox.NumberSequence, NumberSequenceKeypoint = roblox.NumberSequenceKeypoint, ColorSequence = roblox.ColorSequence, Font = roblox.Font, Instance = roblox.Instance, task = require("@lune/task"), REAL = function(p) return if p == space then realSpace elseif p == lighting then realLighting elseif p == gui then realGui else p end, NOISE = function() return 0 end,
+local env = { workspace = space, Vector3 = V, CFrame = roblox.CFrame, Color3 = C, Vector2 = roblox.Vector2, UDim2 = roblox.UDim2, UDim = roblox.UDim, Enum = roblox.Enum, NumberSequence = roblox.NumberSequence, NumberSequenceKeypoint = roblox.NumberSequenceKeypoint, ColorSequence = roblox.ColorSequence, ColorSequenceKeypoint = roblox.ColorSequenceKeypoint, Font = roblox.Font, Instance = roblox.Instance, task = require("@lune/task"), REAL = function(p) return if p == space then realSpace elseif p == lighting then realLighting elseif p == gui then realGui else p end, NOISE = function() return 0 end,
 	LOOKAT = function(at, way, ...) local up = ...; assert(select("#", ...) == 0 or up, "lookAlong got nil"); if up then return roblox.CFrame.lookAt(at, at + way, up) end; return roblox.CFrame.lookAt(at, at + way) end }
 local storage = { WaitForChild = function(_, n) return top[n] end, FindFirstChild = function() return nil end, Shared = { Skies = "Skies" } }
 env.game = { GetService = function(_, name)
@@ -44,7 +44,7 @@ local mesh = roblox.Instance.new("MeshPart")
 local asked = {}
 local function makeKit(frame, _, home, plain)
 	return { said = "mock", mesh = function(n) assert(known[n], n); local m = mesh:Clone(); m.Size = V.new(table.unpack(sizes[n] or { 1, 1, 1 })); return m end, surface = function() return roblox.Instance.new("SurfaceAppearance") end,
-		picture = function(n) asked[n] = true; return if plain then "" else n end, pieces = pieces, plates = serde.decode("json", text("Plates")), heads = serde.decode("json", text("Heads")),
+		picture = function(n) asked[n] = true; return if plain then "" else n end, pieces = pieces, plates = serde.decode("json", text("Plates")), digits = serde.decode("json", text("Digits")), number = 14, pane = function() return roblox.Instance.new('SpecialMesh') end, heads = serde.decode("json", text("Heads")),
 		tracks = buffer.fromstring(serde.decompress("zstd", serde.decode and fs.readFile("/tmp/w/flowkit/tracks.zst"))), day = day, frame = roblox.CFrame.new(100, 5, 2642), gui = home, color = C.fromRGB(255, 59, 59), groundColor = C.fromRGB(130, 125, 116), label = { grade = "Calamity", type = "Weapon", name = "Null Lance" } }
 end
 local function load(script)

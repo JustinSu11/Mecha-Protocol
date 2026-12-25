@@ -114,6 +114,15 @@ function run.tune(T, glow, key)
 	end
 	return `{said}. Glow {glow}, lamp {key}`
 end
+-- The last picture with other strengths of the lamp at the gun and of the two in front of the letters, to find the right ones
+function run.lamps(T, gun, fill)
+	local lamps = KingpinLooks.LOOKS.show.lamps
+	local own = { lamps[1].brightness, lamps[2].brightness, lamps[3].brightness }
+	lamps[1].brightness, lamps[2].brightness, lamps[3].brightness = gun, fill, fill
+	local said = still(T, false)
+	lamps[1].brightness, lamps[2].brightness, lamps[3].brightness = own[1], own[2], own[3]
+	return `{said}. Gun's lamp {gun}, the letters' lamps {fill}`
+end
 -- What makes a thing look as it does: changes one thing of the moment that stands, and gives it back at the next call
 local undo = {}
 local function set(item, key, value)
@@ -144,6 +153,9 @@ function PROBES.precise(ring)
 end
 function PROBES.lampshadows()
 	for _, item in workspace.CrateFilm:GetDescendants() do if item:IsA("Light") then set(item, "Shadows", false) end end
+end
+function PROBES.noair()
+	for _, item in workspace.CrateFilm:GetDescendants() do if item:IsA("SurfaceGui") and item.Parent.Parent.Name:find("^Haze") then set(item, "Enabled", false) end end
 end
 function run.probe(name)
 	for i = #undo, 1, -1 do pcall(undo[i]) end
@@ -179,27 +191,39 @@ function run.play(from, to)
 	-- every shot once, unseen, so that its pictures are loaded
 	for i, shot in KingpinShots.SHOTS do if shot.at + shot.long > from and shot.at < to then it.load(i); it.draw(math.max(from, shot.at) + 0.01); task.wait(0.5) end end
 	settle(it, from); task.wait(1.5)
-	local start, count, worst, last, slow = os.clock(), 0, 0, os.clock(), {}
+	local start, count, worst, last, slow, earlier = os.clock(), 0, 0, os.clock(), {}, 0
+	-- What Roblox itself says each picture took on the processor and on the graphics card
+	local Stats, drawn = game:GetService("Stats"), {}
 	curtain.Enabled = false
 	local done = false
 	tick_ = RunService.Heartbeat:Connect(function()
 		local T = from + os.clock() - start
 		if T >= to then done = true; return end
+		local before = os.clock()
 		it.draw(T)
+		local own = os.clock() - before
 		local gap = os.clock() - last
 		last = os.clock()
 		count += 1
 		if count > 3 then
 			worst = math.max(worst, gap)
-			if gap > 0.034 then table.insert(slow, `{math.round(T * 100) / 100} s: {math.round(gap * 1000)}`) end
+			if gap > 0.03 then table.insert(slow, `{math.round(T * 100) / 100} s: {math.round(gap * 1000)} (ours {math.round(own * 1000)}, the one before {math.round(earlier * 1000)})`) end
 		end
+		earlier = own
+		table.insert(drawn, { T, Stats.RenderCPUFrameTime or 0, Stats.RenderGPUFrameTime or 0, Stats.FrameTime or 0 })
 	end)
 	while not done do task.wait(0.1) end
 	stop()
 	curtain.Enabled = true
 	task.wait(1)
 	curtain.Enabled = false
-	return `FILM {from} to {to}: {math.round(count / (to - from))} pictures a second, slowest {math.round(worst * 1000)} ms, view {workspace.CurrentCamera.ViewportSize}. Over 34 ms: {table.concat(slow, ", ")}`
+	for column, name in { "processor", "graphics card", "whole picture" } do
+		table.sort(drawn, function(a, b) return a[column + 1] > b[column + 1] end)
+		local most = {}
+		for i = 1, math.min(25, #drawn) do most[i] = `{math.round(drawn[i][1] * 100) / 100} s: {math.round(drawn[i][column + 1] * 100) / 100}` end
+		print(`SLOWEST by {name}: {table.concat(most, ", ")}. In the middle {math.round(drawn[math.max(1, #drawn // 2)][column + 1] * 100) / 100}`)
+	end
+	return `FILM {from} to {to}: {math.round(count / (to - from))} pictures a second, slowest {math.round(worst * 1000)} ms, view {workspace.CurrentCamera.ViewportSize}. Over 30 ms: {table.concat(slow, ", ")}`
 end
 function run.study()
 	local it = film(true)
