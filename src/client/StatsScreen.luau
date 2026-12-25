@@ -285,7 +285,7 @@ function StatsScreen.start()
 
 	-- A pilot's picture, over their first letter until it has loaded.
 	local function face(parent: Instance, id: number, name: string, x: number, y: UDim, size: number)
-		local square = text(parent, string.upper(string.sub(name, 1, 1)), size * 0.46, fonts.title)
+		local square = text(parent, UiText.initial(name), size * 0.46, fonts.title)
 		square.RichText = false
 		square.AnchorPoint = Vector2.new(0, 0.5)
 		square.Position = UDim2.new(UDim.new(0, x), y)
