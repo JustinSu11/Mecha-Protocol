@@ -148,6 +148,13 @@ for name, dome in domes do
 	assert(not DomeShape.holds(radius, height, 3000, -500), "A mech under the outer ground counts as inside")
 	assert(not DomeShape.holds(radius, height, 0, 0 / 0), "A broken height has to fail")
 end
+-- Flames and sounds while something carries it (jump, sink, flying). A mech too heavy to fly, with a lift under 20,
+-- shows none while it holds jump, also while that counts as flying.
+assert(Flight.lifting(40, true, false, false) and Flight.lifting(20, false, false, true))
+assert(not Flight.lifting(40, false, false, false) and not Flight.lifting(40, true, true, false))
+assert(not Flight.lifting(19, true, false, false) and not Flight.lifting(19, true, false, true))
+assert(not Flight.lifting(0, true, false, false))
+
 print(
-	"ok: climbing, holding a height, sinking, too much weight, the highest place to fly, falls, jumps, and both domes"
+	"ok: climbing, holding a height, sinking, too much weight, the highest place to fly, falls, jumps, and domes without gaps"
 )

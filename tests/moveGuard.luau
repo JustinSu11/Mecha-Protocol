@@ -14,7 +14,7 @@ local Steering = require("../src/shared/Steering")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
--- DESIGN.md: hover pads brake with 40% of the usual force, so from 95 studs a second they slide about 75 studs. That
+-- A mech that grips with 40% of the usual force, from 95 studs a second, slides about 75 studs. That
 -- makes the usual force 95^2 / (2 * 75) / 0.4, about 150 studs a second each second.
 local USUAL_BRAKING = 150
 
@@ -153,6 +153,7 @@ local function pilot(speed: number, hold: number?, push: number?)
 		Heft = 1,
 		Height = 15,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -15, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 	}
@@ -222,12 +223,12 @@ for _, lag in { 0.1, 0.4 } do
 	end
 end
 
--- DESIGN.md: hover pads go 95 studs a second and brake with 40% of the force. It loses most of them and is slow now.
+-- A floating mech brakes with 40% of the force. This one goes 95 studs a second, loses most of its parts and is slow now.
 local hover = pilot(95, 0.4)
 hover.drive(95, 3)
 hover.attributes.Speed = 9.5
 hover.brake(95, 9.5, 0.4, 0.2)
-assert(hover.putBack == 0, `Lost hover pads at full speed: put back {hover.putBack} times`)
+assert(hover.putBack == 0, `Lost its parts at full speed: put back {hover.putBack} times`)
 
 -- A thruster that pushed it along breaks off.
 local thrust = pilot(60, 1, 60)
@@ -386,6 +387,16 @@ for _ = 1, 30 do
 	crawler.drive(110, 1, -50)
 end
 assert(crawler.x() - from < 500, `A stuck cheater got {crawler.x() - from} studs in a minute`)
+-- A mech on wings goes 115 studs a second in the air while its legs only walk at 60 (Justin, 2026-12-24: rotors and
+-- wings come in). The server lets it, and puts back one that goes that fast with nothing that flies.
+local winged = pilot(60)
+winged.attributes.AirSpeed = 115
+winged.drive(115, 5)
+assert(winged.putBack == 0, `Flying at 115 studs a second: put back {winged.putBack} times`)
+local walker = pilot(60)
+walker.drive(115, 5)
+assert(walker.putBack > 0, "A walker at 115 studs a second wasn't put back")
+
 print(
 	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
 		air

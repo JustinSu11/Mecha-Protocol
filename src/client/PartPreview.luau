@@ -17,8 +17,9 @@ local FIELD = 30
 local TILT = math.rad(-18)
 -- The hexagon under a part: how wide and how thick it is for the part's own width.
 local PAD_WIDE, PAD_THICK = 1.3, 0.05
--- Hover pads are flat, and their blades only show from higher up.
+-- Rotors and wings are flat, and only show their shape from higher up.
 local PAD_TILT = math.rad(-50)
+local FLAT: { [string]: boolean } = { Rotor = true, Wing = true }
 -- Where a still preview looks from, in radians around the thing.
 PartPreview.TURN = math.rad(35)
 
@@ -36,7 +37,7 @@ function PartPreview.aim(view: ViewportFrame, turn: number)
 		then ViewFit.distance(size, TILT, math.rad(FIELD), room.X / room.Y)
 		else ViewFit.around(size, math.rad(FIELD))
 	local shows = view:GetAttribute("Shows")
-	local isPad = typeof(shows) == "string" and Parts.jobs[shows] == "HoverPad"
+	local isPad = typeof(shows) == "string" and FLAT[Parts.jobs[shows]] == true
 	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(if isPad then PAD_TILT else TILT, 0, 0)
 	camera.CFrame = CFrame.new(frame.Position) * around * CFrame.new(0, 0, distance)
 end

@@ -87,7 +87,6 @@ local HEALTH: { [string]: number } = {
 	ReverseLeg = 70000 / 50,
 	SpiderLeg = 91800 / 34,
 	ArchSpiderLeg = 91800 / 34,
-	HoverPad = 27600 / 24,
 }
 for job, health in HEALTH do
 	local part = Parts.list[`Junk{job}`]
@@ -99,7 +98,6 @@ local SPEED: { [string]: number } = {
 	Wheel = 200,
 	SpiderLeg = 180,
 	ArchSpiderLeg = 180,
-	HoverPad = 170,
 	Track = 160,
 	ReverseLeg = 160,
 	Leg = 150,

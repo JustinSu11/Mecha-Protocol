@@ -338,7 +338,7 @@ for _, id in sorted do
 	local part = Parts.list[id]
 	local punches = part.gun ~= nil and part.gun.punch == true
 	local shape =
-		`{table.concat(part.size, " ")} {part.mount} {part.mountHeight} {part.gap} {part.kind} {part.hover} {punches}`
+		`{table.concat(part.size, " ")} {part.mount} {part.mountHeight} {part.gap} {part.kind} {part.lifts} {punches}`
 	if not shapes[shape] then
 		shapes[shape] = true
 		table.insert(ids, id)

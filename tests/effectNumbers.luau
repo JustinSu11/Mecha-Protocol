@@ -82,7 +82,7 @@ local function collect(value: any)
 		end
 	end
 end
-local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock", "Spellbook" }
+local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock" }
 for _, file in fs.readDir("src/shared") do
 	local name = string.match(file, "^(Remake%a+)%.luau$") or string.match(file, "^(%a*Scenes)%.luau$")
 	if name then

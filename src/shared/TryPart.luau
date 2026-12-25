@@ -173,7 +173,11 @@ local function stand(build: BuildRules.Build, id: string): BuildRules.Build?
 			table.insert(goals, at)
 		end
 	end
-	if #goals == 1 and Parts.list[id].mount == "Left" then
+	if Parts.list[id].lifts and Parts.list[id].mount == "Bottom" then
+		-- A rotor goes on top of the mech, not where its legs were.
+		local low, high = MechLayout.bounds(tried, bare)
+		goals = { { x = (low.x + high.x) / 2, y = high.y, z = (low.z + high.z) / 2 } }
+	elseif #goals == 1 and Parts.list[id].mount == "Left" then
 		local low, high = MechLayout.bounds(tried, bare)
 		goals = { MechLayout.with(goals[1], "z", low.z), MechLayout.with(goals[1], "z", high.z) }
 	end

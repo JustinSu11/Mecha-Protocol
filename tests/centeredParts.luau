@@ -235,16 +235,16 @@ for _, line in { 0, 1 } do
 	end
 end
 
--- A hover pad is 20 studs wide. Pointing under the right half of a lone big cube, with the mirror on, puts two of them side
+-- A mortar fills 20 studs across. Pointing under the right half of a lone big cube, with the mirror on, puts two of them side
 -- by side: in the middle of that half they would reach into each other, so they move apart.
 for _, x in { 5, 7, 9.5 } do
-	local steps = pointAt(wide, "JunkHoverPad", 1, UNDER, { x = x, y = frameMiddle.y - 10, z = 0 }, 0, true)
-	assert(#steps == 2 and not steps[1].blocked and not steps[2].blocked, `{x}: only one pad goes on`)
+	local steps = pointAt(wide, "JunkMortar", 1, UNDER, { x = x, y = frameMiddle.y - 10, z = 0 }, 0, true)
+	assert(#steps == 2 and not steps[1].blocked and not steps[2].blocked, `{x}: only one mortar goes on`)
 	assert(
 		near(steps[1].spot.position.x, 10) and near(steps[2].spot.position.x, -10),
-		`{x}: the pads aren't side by side`
+		`{x}: the mortars aren't side by side`
 	)
-	assert(#BuildEdit.commit(wide, "JunkHoverPad", steps) == 3)
+	assert(#BuildEdit.commit(wide, "JunkMortar", steps) == 3)
 end
 -- With room for only one between two cubes, it goes right in the middle.
 local narrow =
@@ -254,8 +254,11 @@ narrow = BuildEdit.commit(narrow, "JunkCube", {
 	pointAt(narrow, "JunkCube", 3, UNDER, onSide(narrow, 3, UNDER))[1],
 })
 assert(#narrow == 5, "This test needs a cube on both sides under the frame")
-local between = pointAt(narrow, "JunkHoverPad", 1, UNDER, { x = 5, y = frameMiddle.y - 10, z = 0 }, 0, true)
-assert(#between == 1 and not between[1].blocked and near(between[1].spot.position.x, 0), "One pad fits in the middle")
+local between = pointAt(narrow, "JunkMortar", 1, UNDER, { x = 5, y = frameMiddle.y - 10, z = 0 }, 0, true)
+assert(
+	#between == 1 and not between[1].blocked and near(between[1].spot.position.x, 0),
+	"One mortar fits in the middle"
+)
 -- However near the mirror, no part is ever in the way of its own twin on a big cube.
 for _, id in ids do
 	for _, face in { TOP, UNDER, FRONT, 6 } do
@@ -277,11 +280,11 @@ local wall: BuildRules.Build = {
 	{ id = "JunkCube", cell = cell(1, 0, 0), face = RIGHT },
 	{ id = "JunkCube", cell = cell(0, 1, 0), face = TOP },
 }
-local hugging = pointAt(wall, "JunkHoverPad", 2, TOP, { x = 15, y = 10, z = 5 })[1]
-assert(not hugging.blocked, `The pad fits beside the wall: {hugging.blocked}`)
+local hugging = pointAt(wall, "JunkMortar", 2, TOP, { x = 15, y = 10, z = 5 })[1]
+assert(not hugging.blocked, `The mortar fits beside the wall: {hugging.blocked}`)
 assert(
 	near(hugging.spot.position.x, 20) and near(hugging.spot.position.z, 5),
-	"The pad is further off than it has to be"
+	"The mortar is further off than it has to be"
 )
 
 -- What half a cell means has to survive saving, and nobody can send one that makes no sense.

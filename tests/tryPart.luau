@@ -128,9 +128,11 @@ for _, id in sold do
 	end
 	assert(count(tried, "JunkFrame") == 6, `Trying {id} took a frame off`)
 	if kindOf(id) == "Movement" then
-		-- Theirs are gone, and the new ones stand in pairs, left and right of the middle at the same height.
-		assert(legs == added and added % 2 == 0, `{legs} movement parts, {added} of them {id}`)
-		assert(added == if Parts.list[id].mount == "Left" then 4 else 2, `{added} of {id}`)
+		-- Theirs are gone, and the new ones stand in pairs, left and right of the middle at the same height. A rotor is
+		-- wider than the starter mech, so only one has room, in the middle.
+		local isRotor = Parts.jobs[id] == "Rotor"
+		assert(legs == added and (isRotor or added % 2 == 0), `{legs} movement parts, {added} of them {id}`)
+		assert(added == if isRotor then 1 elseif Parts.list[id].mount == "Left" then 4 else 2, `{added} of {id}`)
 		assert(guns == 1 and not MechLayout.hanging(tried, spots), `The mech doesn't stand well on {id}`)
 		local balance = 0
 		for index, placed in tried do

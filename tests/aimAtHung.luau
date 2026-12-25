@@ -71,7 +71,7 @@ for _, case in
 		{ "JunkLeg", FRONT },
 		{ "JunkSpiderLeg", LEFT },
 		{ "JunkQuadLeg", RIGHT },
-		{ "JunkHoverPad", LEFT },
+		{ "JunkWing", LEFT },
 	}
 do
 	local id, face = case[1] :: string, case[2] :: number

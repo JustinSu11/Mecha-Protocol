@@ -38,7 +38,7 @@ end
 
 local function goesOnlyUnder(id: string): boolean
 	local part = Parts.list[id]
-	return part.kind == "Movement" and part.mount == "Top" and not part.hover
+	return part.kind == "Movement" and part.mount == "Top"
 end
 
 -- The T: three blocks in a row and two on top of the middle one.

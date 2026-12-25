@@ -172,6 +172,11 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 			end,
 			takeBack = nothing,
 		},
+		Dome = {
+			ceiling = function()
+				return 1820
+			end,
+		},
 		Fights = { unrank = nothing },
 		Leaving = {
 			remove = function(mech)
@@ -359,6 +364,7 @@ for _, squad in boarded do
 	for _, bot in squad.mechs do
 		assert(bot.Parent == nil, "A bot came into the world before the loading screen covers it")
 		assert(not bot.gone and bot:GetAttribute("InMatch") == true)
+		assert(bot:GetAttribute("Ceiling") == 1820, "A bot doesn't know how high it can fly")
 	end
 end
 print(

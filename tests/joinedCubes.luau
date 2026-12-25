@@ -281,15 +281,15 @@ local function oneBody(mech: any): number
 	return onBody
 end
 assert(oneBody(mech) > 10)
--- Hover pads float with the body, alone or next to legs. When they stayed behind, they came loose from the cubes over them.
-for _, other in { "JunkHoverPad", "JunkLeg", "JunkWheel", "JunkTrack" } do
+-- Rotors float with the body, alone or next to legs. When they stayed behind, they came loose from the cubes over them.
+for _, other in { "JunkRotor", "JunkLeg", "JunkWheel", "JunkTrack" } do
 	local hovering = MechAssembly.create({
 		{ id = "JunkFrame" },
-		{ id = "JunkHoverPad", parent = 1, snap = 6 },
+		{ id = "JunkRotor", parent = 1, snap = 6 },
 		{ id = other, parent = 1, snap = 2 },
 		{ id = "JunkCannon", parent = 1, snap = 1 },
 	}, CFrame.new(0, 100, 0))
-	assert(oneBody(hovering) == if other == "JunkHoverPad" then 4 else 3, `A pad next to a {other}`)
+	assert(oneBody(hovering) == if other == "JunkRotor" then 4 else 3, `A rotor next to a {other}`)
 	hovering:Destroy()
 end
 
