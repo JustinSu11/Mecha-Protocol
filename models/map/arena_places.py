@@ -682,11 +682,12 @@ def prints_of(fixed):
     return [place for place in fixed if place["piece"] != "Footprints"], feet
 
 
-def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
+def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven=0.5):
     """Rows of footprints along every road, whose ruts are part of the ground (arena_export.rutted), and across the open sand, the
     first ones where players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would
     stick through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is False. `pure` is the share of a piece
-    that has to lie on one kind of ground, whose color it gets."""
+    that has to lie on one kind of ground, whose color it gets, and `uneven` is how far the ground under oil and burnt spots may
+    rise over their plane, or they hover over the rest of it."""
     land, random = places.land, np.random.default_rng(14)
     blocked = np.zeros(kind.shape, bool)
     axis = (np.arange(len(kind)) + 0.5) * CELL - RADIUS
@@ -849,7 +850,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
             piece, size = ("Spill", 24) if random.random() < 0.6 else ("Scorch", 20)
             x, y = x - math.sin(way) * aside, y + math.cos(way) * aside
             turned = way + (0 if random.random() < 0.5 else math.pi) if piece == "Spill" else random.uniform(0, 6.28)
-            cells = lay(piece, x, y, turned, size, size, rough=0.5)
+            cells = lay(piece, x, y, turned, size, size, rough=uneven)
             if cells is not False:
                 laid[cells[:, 1], cells[:, 0]] = True
             at += random.uniform(110, 210) if cells is not False else 30

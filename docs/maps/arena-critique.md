@@ -94,5 +94,7 @@ What they taught, on top of the rules above:
 - What says which map this is stands around the lifts, 330 to 1,100 studs away and at about their height. Spread evenly, 660 trees
   were in view of only 6 to 8 of the 32 lifts (`put_groves` in `open_ground.py`).
 - Rock and ground differ by at least 15 (CIEDE2000), or a cliff has no foot.
+- Put a cliff of our drawing next to one from Roblox before a critic sees it. Blender takes a mesh made from arrays for smooth until told
+  otherwise, so for three rounds all cliffs were wax in our pictures and not in the game (`add_mesh` in `scene.py`).
 - Compare a drawing with the data of the game before a critic sees it. The ground's color that ran up the cliffs in round 2 was only in
   our drawing.

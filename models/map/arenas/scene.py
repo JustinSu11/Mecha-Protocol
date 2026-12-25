@@ -493,8 +493,8 @@ def layers(points):
 
 
 FOOT = nd.minimum_filter(HIGH, 17)
-# How far from a camera the cliffs are drawn with their ledges. Further away nobody sees them.
-REACH = 1000
+# How far from a camera the cliffs are drawn with their ledges, and how many degrees from its middle. Nobody sees the others.
+REACH, ASIDE = 1000, 58
 
 
 def cliff(corner):
@@ -502,7 +502,7 @@ def cliff(corner):
 
 
 def terrain(eyes):
-    """The ground, and the cliffs near these places with their ledges."""
+    """The ground, and the cliffs with their ledges that a camera at one of these places sees, turned this many degrees."""
     wide = cliffs.PIECE
     north, east = np.gradient(HIGH, cliffs.CELL)
     steep = nd.maximum_filter(np.hypot(north, east) > 0.6, 17)
@@ -510,8 +510,11 @@ def terrain(eyes):
         np.add.reduceat(steep[:-1, :-1], np.arange(0, 3200, wide), 0, int), np.arange(0, 3200, wide), 1
     )
     middle = (np.arange(len(cut)) + 0.5) * wide * 2 - R
-    far = np.min([np.hypot(middle - x, middle[:, None] - y) for x, y in eyes], 0)
-    cut = (cut > 40) & (far < REACH) & (np.hypot(middle, middle[:, None]) < 3090)
+    seen = np.zeros(cut.shape, bool)
+    for x, y, turned in eyes:
+        far, way = np.hypot(middle - x, middle[:, None] - y), np.degrees(np.arctan2(middle[:, None] - y, middle - x))
+        seen |= (far < 240) | (far < REACH) & (np.abs((way - turned + 180) % 360 - 180) < ASIDE)
+    cut = (cut > 40) & seen & (np.hypot(middle, middle[:, None]) < 3090)
     print(f"{MAP}: {cut.sum()} pieces of cliff", flush=True)
     first = 0
     with multiprocessing.get_context("fork").Pool(3) as pool:
@@ -1643,13 +1646,14 @@ def main():
     lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     t0 = time.time()
-    terrain(
-        [
-            *(LAND["pads"][lift] for lift in lifts_in(VIEWS)),
-            HERO[MAP][:2],
-            *([PLAYC[MAP][:2]] if PLAYC.get(MAP) else []),
-        ]
-    )
+    eyes = [(*LAND["pads"][lift][:2], LAND["faces"][lift]) for lift in lifts_in(VIEWS)]
+    if {"hero", "loading"} & set(VIEWS):
+        for x, y, _, to_x, to_y, *_ in filter(None, (HERO.get(MAP), "loading" in VIEWS and LOADING.get(MAP))):
+            eyes.append((x, y, math.degrees(math.atan2(to_y - y, to_x - x))))
+    if "play" in VIEWS and PLAYC.get(MAP):
+        x, y, _, turned = PLAYC[MAP]
+        eyes.append((x, y, turned))
+    terrain(eyes)
     lift_plates()
     outside()
     sky()
