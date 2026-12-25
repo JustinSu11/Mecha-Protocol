@@ -46,7 +46,15 @@ local SHOTS: { Shot } = {
 		back = { "build" },
 	},
 	{ name = "m1", at = 19.85, long = 1.3, place = "void", mirror = "gun", front = { "m1x" }, back = { "m1" } },
-	{ name = "m2", at = 21.15, long = 1.15, place = "void", mirror = "gun", front = { "m2x", "dive" }, back = { "m2" } },
+	{
+		name = "m2",
+		at = 21.15,
+		long = 1.15,
+		place = "void",
+		mirror = "gun",
+		front = { "m2x", "dive" },
+		back = { "m2" },
+	},
 	{
 		name = "show",
 		at = 22.3,
