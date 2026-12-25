@@ -15,3 +15,6 @@ Seen in the stills:
    So the capture of the minimized window probably keeps an old picture of the wall. Not proven. Whether the film really shows the box can only be seen with the window in front (step 3).
 2. 16.4 s: a row of dark stones hangs in the sky above gate 02. These are the film's own rising stones, CrateFilm.Rising.Rock2, 2 studs big, about 121 to 125 studs from the camera.
 All tests were undone. While the film is on, SoloYard has 24912 descendants, because the film takes the arena out. After off() it was 50002 again in the first try.
+
+Step 3, 13:40 UTC: study.mp4, 1920x1080, 60 pictures a second, crf 8, 138 s, only our own window. All 213 setups read back from the squares, at least 14 pictures each, no red line. study.txt = the printed lines.
+This is the second take. In the first one Studio drew its blue mouse outlines around some of the film's new parts. For the second one every new part was locked, and no outline shows in 108 pictures looked at. Studio's small view cube is in the upper right corner, as in the earlier recordings.
