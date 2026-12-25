@@ -201,11 +201,7 @@ Justin on 2026-12-24: "Actually tell dannys agent to do all the sounds, dont giv
 
 **Justin has heard them all, 2026-12-25 at 04:43 UTC.** Thank you for 273 files, all of which passed our check. Of the 107 sounds on his page he picked 25, sent 51 back and took 31 out of the game. About all of them he said: "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
-**All 128 files of [#1415](https://github.com/JustinSu11/Mecha-Protocol/pull/1415) are checked, 2026-12-25.** Thank you, that was fast. Lengths, starts, endings, peaks and loops are right, and the explosions carry. The C chords are where they should be: 47 to 88% notes. Justin gets a page with all of them, without a limiter. **Three things to fix first, in a new commit on that pull request, same names:**
-
-1. **The D chords are two octaves too low.** In `CrateOpen1-d` to `CrateOpen4-d`, `Fuse-d`, `Reward-d`, `Win-d`, `Lose-d`, `LevelUp-d` and `CrateFilmRailgun-d`, the notes lie at 73 to 150 Hz, and only 0 to 2% of the energy (up to 10% in the film) lies between 350 and 1,200 Hz. C has 24 to 53% there. On a phone only the noise is left, and even on headphones we measure 6 to 16% notes instead of 45% in the nine short ones, and 6% from the shot on in the film. Keep the deep chord and the steel, and play the same chord two octaves higher on top of it, on the same dark synth, F4 to D6. It has to be as loud as the deep one.
-2. **The repair beam can't be heard on a phone.** 94 and 96% of `RepairBeam-c` and `-d` lie below 200 Hz. Give the hum its overtones, so that a fifth of it lies between 350 and 1,200 Hz. No crackle: "Lose the taser sound".
-3. **`PlugIn` and `Unplug` are stereo.** They have a place in the world, so please export all four in mono.
+**All 128 files of [#1415](https://github.com/JustinSu11/Mecha-Protocol/pull/1415) are checked, 2026-12-25, with your three fixes of commit d190136e.** Thank you, that was fast. Lengths, starts, endings, peaks and loops are right, and the explosions carry. Our note check gives the nine short D cues 87 to 97% notes and 39 to 58% of their energy between 350 and 1,200 Hz, the film's D 80 to 93% and 38 to 48%. Both repair beams have 22% there, and `PlugIn` and `Unplug` are mono. All of it is on Justin's page, without a limiter. **There is nothing to do here until he has picked.** The 25 sounds he picked on 2026-12-25 are uploaded and in the code of the big version.
 
 `Spotted-d` with a voice stays a test. If Justin wants speech, we ask you for a new voice here.
 
