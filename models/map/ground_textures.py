@@ -197,7 +197,7 @@ def rock():
     holes = smooth(1.7, 2.1, soft(0.0024, 102, (1.4, 1)) + soft(0.02, 103) * 0.5)
     # Thin sheets that flaked off: each is a step of a few hands, with a sharp ragged edge.
     flakes = np.floor(soft(0.011, 104, (2.6, 1)) * 1.3 + soft(0.0035, 105, (1.6, 1)) * 0.25)
-    height += grain * 0.00012 - lines * 0.0006 - holes * 0.0008 + ndimage.gaussian_filter(flakes, 0.8, mode="wrap") * 0.0008
+    height += grain * 0.00017 - lines * 0.0007 - holes * 0.0008 + ndimage.gaussian_filter(flakes, 0.8, mode="wrap") * 0.001
     # A few cracks between the big pieces, from a hair to half a stud wide, and closed over most of their length. A pilot stands right
     # beside this rock, and there a wider crack is a black brush stroke.
     open_ = smooth(1.1, 2.4, soft(0.06, 94, (1, 0.5)))
