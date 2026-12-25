@@ -135,6 +135,17 @@ local function run()
 	local text = Outfit.write(all)
 	local good, problem = Link.ask("wear", text)
 	check(good and wearsSoon(all.pieces), "wears many things together", `{#all.pieces} pieces, {#text} letters {if good then "" else tostring(problem)}`)
+	task.wait(1)
+	local limbs, lost = 0, {}
+	for _, item in player.Character:GetDescendants() do
+		if item:IsA("IKControl") then
+			limbs += 1
+			if not item.EndEffector or not item.EndEffector:IsDescendantOf(player.Character) then
+				table.insert(lost, item.Name)
+			end
+		end
+	end
+	check(limbs == 4 and #lost == 0, "feet, head and hand still react", `{limbs} controls, lost: {table.concat(lost, " ")}`)
 	local rows = Outfit.rows(Catalog.complete(all, own))
 	say("lines in the list of what they wear:", #rows)
 
