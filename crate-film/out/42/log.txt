@@ -1,0 +1,48 @@
+Job 42, 25 December, 19:58 UTC. Commit 5ea49939. Taken from the minimized window with Studio's own screen capture (1920x1080 jpg, saved as png). No red line.
+TEST 1: Neon, VertexColor 1, Transparency 0, Color #ffffff | 2: Neon, VertexColor 2, Transparency 0, Color #ffffff | 3: Neon, VertexColor 1, Transparency 0.5, Color #ffffff | 4: SmoothPlastic, VertexColor 1, Transparency 0, Color #ffffff | 5: Neon, VertexColor 1, Transparency 0, Color #404040 | 6: SurfaceGui 1900 studs away
+Level 21: squares 1 to 6 show the chart. Level 3 and level 1: 1 to 5 show it, 6 is missing.
+
+Measured colors (rgb):
+chart itself: {'white': (255, 255, 255), 'grey8': (136, 136, 136), 'red': (255, 0, 0), 'green': (0, 255, 0), 'salmon': (255, 90, 64), 'sky blue': (120, 160, 220), 'gold': (200, 120, 60)}
+21_0_0
+  square 1 {'white': (136, 159, 173), 'grey8': (56, 70, 81), 'red': (136, 0, 0), 'green': (0, 159, 0), 'salmon': (137, 35, 21), 'sky blue': (45, 89, 150), 'gold': (101, 57, 20)}
+  square 2 {'white': (228, 237, 242), 'grey8': (147, 169, 183), 'red': (226, 0, 1), 'green': (0, 237, 0), 'salmon': (227, 106, 75), 'sky blue': (127, 192, 234), 'gold': (201, 149, 66)}
+  square 3 {'white': (121, 171, 194), 'grey8': (71, 130, 162), 'red': (118, 85, 114), 'green': (32, 175, 113), 'salmon': (129, 123, 135), 'sky blue': (85, 151, 186), 'gold': (133, 138, 131)}
+  square 4 {'white': (136, 159, 173), 'grey8': (56, 70, 81), 'red': (136, 0, 0), 'green': (0, 159, 0), 'salmon': (137, 35, 21), 'sky blue': (45, 89, 150), 'gold': (102, 58, 21)}
+  square 5 {'white': (136, 159, 173), 'grey8': (56, 70, 81), 'red': (136, 0, 0), 'green': (0, 159, 0), 'salmon': (137, 35, 21), 'sky blue': (45, 89, 150), 'gold': (101, 57, 20)}
+  square 6 {'white': (223, 223, 223), 'grey8': (140, 140, 140), 'red': (223, 1, 0), 'green': (1, 223, 0), 'salmon': (223, 80, 46), 'sky blue': (122, 165, 208), 'gold': (196, 121, 40)}
+21_0_3
+  square 1 {'white': (171, 185, 194), 'grey8': (84, 97, 106), 'red': (170, 6, 5), 'green': (6, 185, 6), 'salmon': (171, 51, 34), 'sky blue': (66, 115, 173), 'gold': (133, 77, 30)}
+  square 2 {'white': (250, 251, 253), 'grey8': (179, 192, 201), 'red': (241, 3, 3), 'green': (2, 247, 6), 'salmon': (241, 131, 94), 'sky blue': (161, 212, 243), 'gold': (224, 175, 83)}
+  square 3 {'white': (140, 183, 202), 'grey8': (84, 139, 169), 'red': (135, 89, 117), 'green': (36, 185, 117), 'salmon': (148, 128, 139), 'sky blue': (95, 159, 195), 'gold': (148, 146, 134)}
+  square 4 {'white': (170, 184, 193), 'grey8': (78, 91, 100), 'red': (169, 1, 0), 'green': (0, 184, 0), 'salmon': (168, 47, 28), 'sky blue': (65, 114, 173), 'gold': (131, 75, 26)}
+  square 5 {'white': (170, 184, 193), 'grey8': (78, 91, 100), 'red': (169, 1, 1), 'green': (0, 184, 0), 'salmon': (168, 47, 28), 'sky blue': (65, 114, 173), 'gold': (131, 75, 26)}
+  square 6 {'white': (223, 223, 223), 'grey8': (140, 140, 140), 'red': (223, 1, 0), 'green': (1, 223, 0), 'salmon': (223, 80, 46), 'sky blue': (122, 165, 208), 'gold': (196, 121, 40)}
+21_-1_3
+  square 1 {'white': (118, 132, 143), 'grey8': (49, 56, 64), 'red': (117, 3, 3), 'green': (3, 132, 3), 'salmon': (116, 28, 18), 'sky blue': (37, 70, 121), 'gold': (84, 45, 16)}
+  square 2 {'white': (215, 224, 231), 'grey8': (127, 141, 152), 'red': (215, 1, 1), 'green': (2, 224, 1), 'salmon': (213, 82, 54), 'sky blue': (108, 166, 216), 'gold': (184, 122, 49)}
+  square 3 {'white': (89, 131, 155), 'grey8': (48, 90, 115), 'red': (86, 53, 72), 'green': (19, 133, 71), 'salmon': (96, 80, 90), 'sky blue': (54, 106, 143), 'gold': (97, 94, 85)}
+  square 4 {'white': (117, 131, 142), 'grey8': (43, 52, 59), 'red': (116, 0, 0), 'green': (0, 131, 1), 'salmon': (115, 25, 16), 'sky blue': (35, 68, 119), 'gold': (83, 42, 14)}
+  square 5 {'white': (117, 131, 142), 'grey8': (43, 52, 59), 'red': (116, 0, 0), 'green': (0, 131, 1), 'salmon': (115, 25, 16), 'sky blue': (36, 69, 120), 'gold': (83, 42, 14)}
+  square 6 {'white': (182, 182, 182), 'grey8': (89, 89, 89), 'red': (182, 0, 0), 'green': (0, 182, 1), 'salmon': (182, 45, 26), 'sky blue': (74, 112, 159), 'gold': (146, 75, 23)}
+21_1_3
+  square 1 {'white': (216, 225, 230), 'grey8': (135, 149, 158), 'red': (215, 13, 13), 'green': (12, 225, 11), 'salmon': (215, 90, 62), 'sky blue': (112, 168, 217), 'gold': (185, 125, 53)}
+  square 2 {'white': (255, 255, 255), 'grey8': (221, 230, 235), 'red': (255, 40, 12), 'green': (43, 255, 30), 'salmon': (255, 233, 210), 'sky blue': (244, 254, 255), 'gold': (247, 224, 146)}
+  square 3 {'white': (192, 224, 237), 'grey8': (134, 190, 213), 'red': (189, 140, 170), 'green': (64, 226, 169), 'salmon': (198, 181, 191), 'sky blue': (146, 206, 230), 'gold': (199, 196, 187)}
+  square 4 {'white': (215, 224, 231), 'grey8': (127, 141, 152), 'red': (214, 0, 0), 'green': (0, 224, 0), 'salmon': (213, 82, 52), 'sky blue': (106, 166, 216), 'gold': (184, 122, 47)}
+  square 5 {'white': (215, 224, 231), 'grey8': (128, 142, 153), 'red': (215, 1, 1), 'green': (2, 224, 1), 'salmon': (213, 82, 54), 'sky blue': (108, 166, 216), 'gold': (185, 123, 50)}
+  square 6 {'white': (245, 245, 245), 'grey8': (191, 191, 191), 'red': (244, 0, 0), 'green': (0, 245, 0), 'salmon': (245, 129, 82), 'sky blue': (174, 211, 238), 'gold': (232, 172, 74)}
+3_0_3
+  square 1 {'white': (169, 183, 194), 'grey8': (80, 93, 102), 'red': (168, 6, 4), 'green': (4, 183, 4), 'salmon': (169, 49, 32), 'sky blue': (65, 114, 172), 'gold': (130, 76, 29)}
+  square 2 {'white': (240, 245, 248), 'grey8': (177, 191, 200), 'red': (240, 4, 4), 'green': (3, 245, 3), 'salmon': (242, 130, 92), 'sky blue': (158, 211, 242), 'gold': (223, 174, 82)}
+  square 3 {'white': (138, 183, 204), 'grey8': (83, 138, 168), 'red': (135, 91, 118), 'green': (36, 185, 117), 'salmon': (146, 129, 139), 'sky blue': (94, 158, 194), 'gold': (146, 146, 134)}
+  square 4 {'white': (168, 182, 193), 'grey8': (76, 89, 98), 'red': (166, 0, 0), 'green': (0, 182, 1), 'salmon': (167, 46, 29), 'sky blue': (63, 112, 171), 'gold': (130, 74, 25)}
+  square 5 {'white': (168, 182, 193), 'grey8': (77, 90, 99), 'red': (166, 2, 1), 'green': (0, 182, 1), 'salmon': (167, 46, 29), 'sky blue': (63, 112, 171), 'gold': (130, 74, 25)}
+  square 6 {'white': (176, 205, 213), 'grey8': (164, 202, 213), 'red': (104, 194, 220), 'green': (104, 194, 218), 'salmon': (121, 198, 216), 'sky blue': (132, 200, 219), 'gold': (135, 200, 218)}
+1_0_3
+  square 1 {'white': (169, 183, 194), 'grey8': (80, 93, 102), 'red': (168, 6, 4), 'green': (4, 183, 4), 'salmon': (169, 49, 32), 'sky blue': (65, 114, 172), 'gold': (130, 76, 29)}
+  square 2 {'white': (240, 245, 248), 'grey8': (177, 191, 200), 'red': (240, 4, 4), 'green': (3, 245, 3), 'salmon': (242, 130, 92), 'sky blue': (158, 211, 242), 'gold': (223, 174, 82)}
+  square 3 {'white': (138, 183, 204), 'grey8': (83, 138, 168), 'red': (135, 91, 118), 'green': (36, 185, 117), 'salmon': (146, 129, 139), 'sky blue': (94, 158, 194), 'gold': (146, 146, 134)}
+  square 4 {'white': (168, 182, 193), 'grey8': (76, 89, 98), 'red': (166, 0, 0), 'green': (0, 182, 1), 'salmon': (167, 46, 29), 'sky blue': (63, 112, 171), 'gold': (130, 74, 25)}
+  square 5 {'white': (168, 182, 193), 'grey8': (77, 90, 99), 'red': (166, 2, 1), 'green': (0, 182, 1), 'salmon': (167, 46, 29), 'sky blue': (63, 112, 171), 'gold': (130, 74, 25)}
+  square 6 {'white': (176, 205, 213), 'grey8': (164, 202, 213), 'red': (104, 194, 220), 'green': (104, 194, 218), 'salmon': (121, 198, 216), 'sky blue': (132, 200, 219), 'gold': (135, 200, 218)}
