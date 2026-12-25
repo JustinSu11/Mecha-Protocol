@@ -125,8 +125,8 @@ def roads_on(east, north, shape, roads):
 
 def rutted(height, roads, pads, sites):
     """The land with what drives on its roads: ruts up to 6 studs of the game deep with a lip of earth on both sides, and earth
-    that was pushed to the sides of the road, with gaps in it. `height` is that of the corners. The ground under lifts and wrecks
-    stays level."""
+    that was pushed to the sides of the road, with gaps in it. `height` is that of the corners. The ground under wrecks and under
+    lifts with the slabs around them stays level, or there is a dark gap below a slab."""
     axis = np.arange(len(height)) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
     shape = (len(height) - 1, len(height) - 1)
@@ -144,7 +144,7 @@ def rutted(height, roads, pads, sites):
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
-        added *= np.clip((np.maximum(np.abs(east - x), np.abs(north - y)) - LIFT - 14) / 20, 0, 1)
+        added *= np.clip((np.maximum(np.abs(east - x), np.abs(north - y)) - LIFT - 30) / 20, 0, 1)
     for x, y, *_ in sites:
         added *= np.clip((np.hypot(east - x, north - y) - 270) / 24, 0, 1)
     return height + added * (np.hypot(east, north) < RADIUS - 60)
