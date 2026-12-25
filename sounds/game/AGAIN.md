@@ -4,16 +4,25 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 
 **He said about all of them:** "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
-## Round 3: search for references first
+## Round 4: one reference, the sound generator and a critic
 
-Justin is listening to round 2 now, and so far he has sent 14 sounds back. He wrote on 2026-12-25: "tell dannys agents to search for references for the sounds that its making. I can tell its not doing that", and next to `Jammed`: "Nope these suck you need to find references for your work".
+**This part comes first, and it counts for every sound without a pick: 47 of them.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
 
-He is right. None of your deliveries names a reference that you looked for yourself, and you wrote that you couldn't open our links and used our lines instead. Our lines were never meant to replace the search. So this round starts differently:
+- **One reference for each sound,** the closest one, and measured. [REFERENCES.md](REFERENCES.md) says how to pick it.
+- **Made with Codex's own sound generator,** from a text prompt. Not computed in code.
+- **Judged by a subagent that didn't make it,** with [the critic's page](CRITIC.md), again and again until it passes.
+- **One version, `-g`, for all of them,** also for those that stopped at `-d`. Several takes keep their numbers: `Hit-g-1.ogg`. The generator's own file goes next to it, untouched: `raw/Hit-g-1.ogg`, or whatever format it comes in.
 
-- **Search before you make anything,** at least three references for each sound, and put them into [REFERENCES.md](REFERENCES.md). That page says how to search, how to measure a clip and how to write it down. `lune run check` fails for a sound without them.
-- **[measure.js](measure.js) stands in for ears.** It plays a moment of any clip in a browser and answers with numbers, and it does the same with your own file. Claude tried it on YouTube with the clips marked "measured" below.
-- **Two versions, `-e` and `-f`,** each close to another one of your references. Say in the pull request which is close to what.
-- **The rules below still count,** and so do the lengths. For these 14, this table replaces the reference and the suggestion further down.
+**The 47:**
+
+1. **The 14 in the table below.** Justin sent them back in round 2. Versions `-e` and `-f` are computed, so these come new too.
+2. **33 from the tables further down,** whose `-c` and `-d` he hasn't picked from: `Scattergun`, `Flak`, `Seeker`, `Drone`, `Blade`, `RepairBeam`, `Wheels`, `Skate`, `CloakOn`, `CloakOff`, `Countdown`, `DoorShut`, `FightStart`, `Arena`, `PlugIn`, `Unplug`, `Place`, `Remove`, `Turn`, `UiHover`, `UiPress`, `Alert`, `CrateRattle`, `CrateOpen1` to `CrateOpen4`, `Reveal`, `Fuse`, `Reward`, `Win`, `Lose` and `LevelUp`.
+
+**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, which only give two picked explosions a longer ending.
+
+### The 14 he sent back in round 2
+
+About them he wrote: "I can tell its not doing that" (searching for references), and next to `Jammed`: "Nope these suck you need to find references for your work". The rules below still count, and so do the lengths. For these 14, this table replaces the reference and the suggestion further down. All 14 are measured in [REFERENCES.md](REFERENCES.md).
 
 | Sound | Justin on round 2 | Where your search can start |
 | --- | --- | --- |
@@ -27,15 +36,15 @@ He is right. None of your deliveries names a reference that you looked for yours
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
 | `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
-**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. The other 35 on his page are still waiting for him, and what he sends back comes into this table.
+**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. Versions `-e` and `-f` of the 14 stay on his page to compare with. What he sends back comes into this table.
 
-## Rules for this round
+## Rules for every round
 
 - **Not squashed.** The highest peak is at -3 dBFS, and nothing on the way there bends the wave: no limiter, no clipper, no saturation, no overdrive. Your files pushed every peak to about -0.6 dBFS, but none was clipped. Part of what he heard may be our fault: our page played most sounds through a limiter that took off up to 3.5 dB. The next page has none.
 - **Explosions carry.** After the blow, a low rumble rolls away for 2 to 4 seconds and gets quieter all the way, without a second swell and without stopping short. Single pieces of steel may fall into it. No wash of noise: he heard that as water.
 - **Every ending fades.** `MortarFall-b` gets 10 dB louder in its last 0.4 seconds and then stops within 0.08. That is the "distorted" ending.
 - **Easy on the ears.** At most about 10% above 3 kHz, except where a line below says otherwise. Many play on a phone, which has little below 350 Hz, so each sound needs something between 350 Hz and 3 kHz.
-- **Two versions, `-c` and `-d`,** that differ in the idea and not only in the pitch. `Ram-c.ogg`, `Seeker-c-1.ogg`.
+- **In round 2 there were two versions, `-c` and `-d`,** that differ in the idea and not only in the pitch. `Ram-c.ogg`, `Seeker-c-1.ogg`.
 - **Watch the length.** Lengths here replace those in the list.
 - **References are for the feel, never for their audio.** What we measured in ours is written down here, and since round 3 you search for your own. The four numbers are the share of the energy in %: 30 to 200, 200 to 800, 800 to 3,150 and above 3,150 Hz. Claude can't hear, so "we suggest" is a suggestion and you decide.
 
