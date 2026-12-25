@@ -11,6 +11,8 @@ local FightFeel = {}
 FightFeel.STATUS = { width = 180, height = 20 }
 -- From the aim spot to that line.
 local STATUS_AT = 34
+-- Pixels between the line about lost guns and the weapon buttons beside it.
+local LOST_BESIDE = 6
 
 -- The pulse starts when this share of the mech's Power is left.
 FightFeel.DANGER = 0.4
@@ -86,6 +88,22 @@ function FightFeel.statusSpot(
 		blocked = blocked or not (beside or box.bottom <= below or box.top >= below + tall)
 	end
 	return middle, if blocked and above >= 0 then above else math.max(0, math.min(below, height - tall))
+end
+
+-- The middle of the line above the crosshair about lost guns, `width` by `height` pixels with its lower edge at `bottom`.
+-- On a short phone the weapon buttons in `box` reach down to it, so it goes left of them.
+function FightFeel.lostSpot(x: number, bottom: number, width: number, height: number, box: FirstFight.Box?): number
+	local half = width / 2
+	if
+		not box
+		or box.bottom <= bottom - height
+		or box.top >= bottom
+		or box.left >= x + half
+		or box.right <= x - half
+	then
+		return x
+	end
+	return math.max(half, box.left - LOST_BESIDE - half)
 end
 
 return FightFeel

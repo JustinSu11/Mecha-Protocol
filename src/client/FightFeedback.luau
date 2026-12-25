@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
+local FirstFight = require(Shared:WaitForChild("FirstFight"))
 local Repair = require(Shared:WaitForChild("Repair"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
@@ -118,8 +119,19 @@ function FightFeedback.start()
 	notice.Size = UDim2.new()
 	notice.AutomaticSize = Enum.AutomaticSize.XY
 	notice.Visible = false
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	glass.Parent = gui.Parent
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent, glass.Parent = playerGui, playerGui
+
+	-- Where the buttons that pick a weapon are now.
+	local function kindsBox(): FirstFight.Box?
+		local bar = playerGui:FindFirstChild("WeaponBar")
+		local kinds = bar and bar:FindFirstChild("Kinds", true)
+		if not kinds or not kinds:IsA("GuiObject") or not kinds.Visible or kinds.AbsoluteSize.Y <= 0 then
+			return nil
+		end
+		local at, size = TvScale.at(kinds.AbsolutePosition - gui.AbsolutePosition), TvScale.size(kinds)
+		return { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
+	end
 
 	-- The armed mech's guns a moment ago, and those that broke off while the line about them shows.
 	local gunsOf: Instance? = nil
@@ -236,7 +248,8 @@ function FightFeedback.start()
 				above = if y < spot.Y then math.min(above, y - LOST_GAP) else above
 			end
 			notice.Text = words or ""
-			notice.Position = UDim2.fromOffset(spot.X, above)
+			local size = TvScale.size(notice)
+			notice.Position = UDim2.fromOffset(FightFeel.lostSpot(spot.X, above, size.X, size.Y, kindsBox()), above)
 		end
 	end)
 end

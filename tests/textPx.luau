@@ -26,6 +26,14 @@ end
 -- A size that the phone frame gives itself wins.
 assert(TextPx.size(24, true, 16) == 24 and TextPx.size(24, false, 16) == 36)
 
+-- The names of a mech's numbers in build mode, with their width in bold Titillium Web of 100 pixels, measured in
+-- Chromium. None is wider than the room it gets, or the number beside it would touch it.
+local NAMES = { HEALTH = 344, SHIELD = 318, WEIGHT = 359, CARRIES = 377, SPEED = 288, TURNING = 409, FIREPOWER = 534 }
+for name, width in NAMES do
+	local room = TextPx.boldCapitals(name, 12)
+	assert(room >= width * 0.12 and room <= width * 0.12 + 8, `{name} gets {room} pixels`)
+end
+
 -- A phone in either direction, but no tablet and no window on a computer.
 assert(TextPx.isPhone(844, 390) and TextPx.isPhone(390, 844) and TextPx.isPhone(360, 640))
 assert(not TextPx.isPhone(1024, 768) and not TextPx.isPhone(820, 1180) and not TextPx.isPhone(1280, 720))
