@@ -1,0 +1,94 @@
+-- Builds a local test place: an older saved map with these scripts in it.
+-- lune run tmp/after-round/place.luau <map.rbxl> <code.rbxl from "rojo build"> <new file.rbxl>
+-- Run it in the folder of the repo.
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+
+local mapPath, codePath, outPath = table.unpack(process.args)
+assert(mapPath and codePath and outPath, "needed: map, code and new file")
+assert(not fs.isFile(outPath), "the new file already exists: " .. outPath)
+local map = roblox.deserializePlace(fs.readFile(mapPath))
+local code = roblox.deserializePlace(fs.readFile(codePath))
+
+local function at(place, path: { string })
+	local spot = place:GetService(path[1])
+	for index = 2, #path do
+		spot = spot and spot:FindFirstChild(path[index])
+	end
+	return spot
+end
+for _, path in
+	{
+		{ "ReplicatedStorage", "Shared" },
+		{ "ServerScriptService", "Server" },
+		{ "StarterPlayer", "StarterPlayerScripts", "Client" },
+	}
+do
+	local name = table.concat(path, ".")
+	local new = assert(at(code, path), name .. " is missing in the code file")
+	local old = at(map, path)
+	if old then
+		old:Destroy()
+	end
+	local copy = new:Clone()
+	copy.Parent = assert(at(map, { table.unpack(path, 1, #path - 1) }), name .. " has no parent in the map")
+	assert(#copy:GetDescendants() == #new:GetDescendants(), name .. " was not copied whole")
+end
+-- Whatever an earlier test left in the map.
+for _, thing in map:GetService("ServerScriptService"):GetChildren() do
+	if thing.Name ~= "Server" then
+		print("leftover in ServerScriptService, taken out:", thing.Name)
+		thing:Destroy()
+	end
+end
+
+-- Changes one line of a script in the test place.
+local function patch(item, from: string, to: string)
+	local source = item.Source
+	local first, last = string.find(source, from, 1, true)
+	assert(first and not string.find(source, from, last + 1, true), `{item.Name} doesn't have this once: {from}`)
+	item.Source = string.sub(source, 1, first - 1) .. to .. string.sub(source, last + 1)
+end
+-- A shorter fight, to see the arena close.
+patch(
+	at(map, { "ServerScriptService", "Server", "MatchClock" }),
+	"state.timeLeft = LENGTHS[phase]",
+	'state.timeLeft = if phase == "Fight" then workspace:GetAttribute("FightSeconds") or LENGTHS[phase] else LENGTHS[phase]'
+)
+-- The pilot's six new sounds have no files yet. In this copy they borrow others, so that they can be counted.
+local files = at(map, { "ReplicatedStorage", "Shared", "SoundFiles" })
+patch(files, "Spotted = { { 0,", "Spotted = { { 85728580108576,")
+patch(files, "HitSelf = { { 0, 0.33 }, { 0, 0.28 }, { 0, 0.25 } }", "HitSelf = { { 128870595685097, 0.33 } }")
+patch(files, "PartLost = { { 0,", "PartLost = { { 128870595685097,")
+patch(files, "EnergyEmpty = { { 0,", "EnergyEmpty = { { 79338500359059,")
+patch(files, "BoostEmpty = { { 0,", "BoostEmpty = { { 79338500359059,")
+patch(files, "AbilityReady = { { 0,", "AbilityReady = { { 85728580108576,")
+
+local builds = require("./builds")
+local function add(class: string, name: string, file: string, parent)
+	local made = roblox.Instance.new(class)
+	made.Name = name
+	made.Source = fs.readFile("tmp/after-round/" .. file)
+	made.Parent = parent
+	return made
+end
+local test = add("Script", "HealWatch", "heal.server.luau", map:GetService("ServerScriptService"))
+local list = roblox.Instance.new("StringValue")
+list.Name = "Builds"
+list.Value = serde.encode("json", builds)
+list.Parent = test
+add("Script", "PaceWatch", "pace.server.luau", map:GetService("ServerScriptService"))
+local player = at(map, { "StarterPlayer", "StarterPlayerScripts" })
+local before = player:FindFirstChild("SoundWatch")
+if before then
+	before:Destroy()
+end
+add("LocalScript", "SoundWatch", "sounds.client.luau", player)
+local world = map:GetService("Workspace")
+for _, name in { "BalanceTest", "MechTest", "BotTest", "BotWatch" } do
+	world:SetAttribute(name, nil)
+end
+fs.writeFile(outPath, roblox.serializePlace(map))
+print("wrote", outPath)
