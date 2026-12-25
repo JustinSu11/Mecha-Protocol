@@ -1,5 +1,6 @@
 -- Plugs a player into the rig and out again with the real code. A wide, low mech stood on its pilot's head in the rig
 -- while it turned, and jumped. Mechs go through a plugged in pilot, and a pilot on foot is as solid to them as ever.
+-- A pilot whose mech falls out of the world wakes up in the hangar, like one whose mech was destroyed.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -60,6 +61,25 @@ local root = {
 	end,
 	SetNetworkOwner = function() end,
 }
+-- What Roblox tells when a mech's blocks leave the world.
+local world: any = {}
+local isInWorld = true
+local left: { () -> () } = {}
+root.IsDescendantOf = function(_, other: any)
+	return isInWorld and other == world
+end
+root.AncestryChanged = {
+	Connect = function(_, run: () -> ())
+		table.insert(left, run)
+	end,
+}
+local function loseMech()
+	isInWorld = false
+	for _, run in left do
+		run()
+	end
+	isInWorld = true
+end
 local modules: { [string]: any } = {
 	DockPlan = require("../src/shared/DockPlan"),
 	-- The group that mechs don't collide with, as MechAssembly sets it up.
@@ -81,6 +101,7 @@ local reach = setmetatable({}, {
 	end,
 })
 local join: (any) -> () = function() end
+local leave: (any) -> () = function() end
 local function holds(children: { [string]: any }, all: { any }?): any
 	return {
 		FindFirstChild = function(_, name: string)
@@ -107,7 +128,11 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 								join = run
 							end,
 						},
-						PlayerRemoving = event,
+						PlayerRemoving = {
+							Connect = function(_, run)
+								leave = run
+							end,
+						},
 						GetPlayers = function()
 							return {}
 						end,
@@ -125,6 +150,7 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 				return {
 					SetAttribute = function() end,
 					AddTag = function() end,
+					Destroy = function() end,
 					GetChildren = function()
 						return {}
 					end,
@@ -134,7 +160,7 @@ local Docks = luau.load(fs.readFile("src/server/Docks.luau"), {
 		Enum = { KeyCode = {}, ProximityPromptExclusivity = {}, ProximityPromptStyle = {}, ModelStreamingMode = {} },
 		CFrame = roblox.CFrame,
 		Vector3 = roblox.Vector3,
-		workspace = {},
+		workspace = world,
 	},
 })()
 
@@ -169,4 +195,19 @@ assert(Docks.board(player), "The player didn't get into the rig")
 assert(passed(), "A mech can stand on the head of a pilot in the rig")
 Docks.unplug(player)
 assert(solid(), "A pilot who left the rig stayed a ghost to mechs")
-print("ok: mechs go through a pilot who is plugged into a rig")
+
+-- A mech that goes back to the dock gets new blocks, and nobody is in it.
+loseMech()
+assert(humanoid.Health == 100, "A pilot on foot died with the mech in their dock")
+assert(Docks.board(player), "The player didn't get into the rig again")
+loseMech()
+assert(humanoid.Health == 0, "A pilot whose mech fell out of the world stays plugged in to nothing")
+
+-- Someone who quits takes their mech along. That is no death.
+humanoid.Health = 100
+Docks.dock(player)
+assert(Docks.board(player), "The player didn't get into the rig after waking up")
+leave(player)
+loseMech()
+assert(humanoid.Health == 100, "A pilot who quit died on the way out")
+print("ok: mechs go through a pilot who is plugged into a rig, and a mech that is lost takes its pilot along")
