@@ -177,7 +177,8 @@ local function isOnWheels(mech: Model): boolean
 	return steering == "car" or steering == "tank"
 end
 
--- The up of the ground under the corners of a mech on wheels or tracks. `last` is the up it lies along now. Nil in the air.
+-- The up of the ground under the corners of a mech on wheels or tracks. `last` is the up it lies along now. Nil in the air,
+-- and on another mech: leaning along its blocks pressed against them, and the mech hopped there on its own.
 local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	if not isOnWheels(mech) then
 		return Vector3.yAxis
@@ -189,11 +190,14 @@ local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	local function corner(x: number, z: number): Vector3?
 		local spot = frame * Vector3.new(x, bottom, z)
 		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
-		local hit = groundFrom(mech, spot.Y, function(params)
+		local hit, isMech = groundFrom(mech, spot.Y, function(params)
 			return workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
 		end)
-		count += if hit then 1 else 0
-		return if hit then hit.Position else nil
+		if not hit or isMech then
+			return nil
+		end
+		count += 1
+		return hit.Position
 	end
 	local one, two = corner(low.X, low.Z), corner(high.X, low.Z)
 	local three, four = corner(low.X, high.Z), corner(high.X, high.Z)
