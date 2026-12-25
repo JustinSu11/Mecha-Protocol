@@ -13,7 +13,6 @@ local Brackets = require(Shared:WaitForChild("Brackets"))
 local ColumnFit = require(Shared:WaitForChild("ColumnFit"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
-local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local PilotStats = require(Shared:WaitForChild("PilotStats"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
@@ -357,8 +356,8 @@ function StatsScreen.start()
 			for _, line in
 				{
 					{ "Health", UiText.number(summary.health) },
-					{ "Damage a second", PartInfo.number(summary.firepower) },
-					{ "Speed", PartInfo.number(summary.speed) },
+					{ "Damage a second", UiText.stat(summary.firepower) },
+					{ "Speed", UiText.stat(summary.speed) },
 				}
 			do
 				pair(mechBox, y, pick(26, 16), pad, line[1], line[2]).TextColor3 = colors.dim
