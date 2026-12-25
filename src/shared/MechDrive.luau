@@ -187,9 +187,17 @@ local function slopeUnder(mech: Model, root: BasePart, last: Vector3): Vector3?
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local frame = CFrame.new(root.Position) * slopeTurn(last) * flatFacing(root)
 	local bottom, count = -number(mech, "Height"), 0
+	local lowest = math.huge
+	for _, x in { low.X, high.X } do
+		for _, z in { low.Z, high.Z } do
+			lowest = math.min(lowest, (frame * Vector3.new(x, bottom, z)).Y)
+		end
+	end
 	local function corner(x: number, z: number): Vector3?
 		local spot = frame * Vector3.new(x, bottom, z)
-		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH)
+		-- The raised corners look as far down as the lowest one. Without that a long car that backed off a steep slope kept its
+		-- front wheels in the air on flat ground, for good (Studio, 2026-12-25).
+		local down = Vector3.yAxis * -(SWEEP_FROM + SLOPE_REACH + spot.Y - lowest)
 		local hit, isMech = groundFrom(mech, spot.Y, function(params)
 			return workspace:Raycast(spot + Vector3.yAxis * SWEEP_FROM, down, params)
 		end)

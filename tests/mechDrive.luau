@@ -813,6 +813,34 @@ do
 		assert(seen == isOn, `Others see a car {lift} studs over a narrow bridge as on the ground: {seen}`)
 	end
 end
+-- A car or a tank that backs off a steep slope onto flat ground lies flat again. Its front wheels stayed in the air for good,
+-- because the ground under them was out of reach (Studio, 2026-12-25). The slope of 50 degrees ends at 0.
+land = function(_, z)
+	return math.max(-z, 0) * math.tan(math.rad(50))
+end
+for index, kind in { [3] = "car", [4] = "tank" } do
+	for _, half in { 30, 80 } do
+		local numbers = MechStats.of(BotBuilds.list[index])
+		local low, high = numbers.feetLow, numbers.feetHigh
+		local backer: any, backerRoot: any, backerMove, backerStats = mechWith(0, 0)
+		backerStats.Steer, backerStats.Height = numbers.steer, numbers.height
+		backerStats.FeetLow, backerStats.FeetHigh = Vector3.new(low.x, low.y, -half), Vector3.new(high.x, high.y, half)
+		backerRoot.Position = Vector3.new(0, numbers.height + 1, half + 40)
+		local least = 1
+		for frame = 1, 300 do
+			MechDrive.step(backer, Vector3.zero, FRAME, false, north)
+			local along = if frame <= 40 + 1.3 * half then -1 else 4
+			backerRoot.Position += Vector3.new(0, backerMove.VectorVelocity.Y * FRAME, along)
+			backerRoot.CFrame = CFrame.new(backerRoot.Position) * fallFace(backer).Rotation
+			least = math.min(least, fallFace(backer).UpVector.Y)
+		end
+		local lean = math.deg(math.acos(math.min(fallFace(backer).UpVector.Y, 1)))
+		assert(least < math.cos(math.rad(30)), `The {kind} never leaned along the slope`)
+		assert(lean < 0.5, `On flat ground a {kind} {2 * half} studs long still leans {lean} degrees`)
+	end
+end
+land = nil
+
 -- A car that drives off the end of a ramp keeps rising as fast as the ramp took it up, so it jumps. Legs only make a hop.
 do
 	local numbers = MechStats.of(BotBuilds.list[3])
