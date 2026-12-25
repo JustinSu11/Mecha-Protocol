@@ -186,8 +186,8 @@ def loaded(wreck):
     """All triangles of a piece as one: the places of its corners and the three corners of each. Pavement and rails are too low to
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
-    for things in wreck.objects().values():
-        for thing in things:
+    for paint, things in wreck.objects().items():
+        for thing in things if paint not in ("stain", "fade", "print", "deep") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]

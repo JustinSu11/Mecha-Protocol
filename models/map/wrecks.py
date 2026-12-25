@@ -525,8 +525,9 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
         ("stain", np.minimum(shape + crumbs, foot / 60), 0.3),
         # A strip of 20 to 40 studs in the game, with crumbs of its own.
         ("fade", np.minimum.reduce((shape + 0.05 + soft(3.6) * 0.026, 0.03 - shape, foot / 60)), 0.25),
-        ("print", np.minimum(-ragged, ragged + 1.7) / 60, 0.28),
-        ("deep", (-1.7 - ragged) / 60, 0.28),
+        # The whole foot, and its middle on top of it: a ring between two edges would be thinner than a step.
+        ("print", (0.5 - ragged) / 60, 0.25),
+        ("deep", (-1.7 - ragged) / 60, 0.32),
     ):
         sheet(w, paint, np.pad(field, 1, constant_values=-1), axis[0] - step, step, up)
 
