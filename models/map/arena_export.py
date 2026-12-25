@@ -10,6 +10,7 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     roads   points along the middle of all roads: x, y, the number of the road, and 1 if it is a narrow side road
     pads    x and y of the middle of each lift place
     sites   x, y and height of each wreck site, and optionally how far it is turned, in degrees to the left
+    faces   which way the mech on each lift looks, in degrees to the left from the east (optional, arena_places.py)
     second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
 
 looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
@@ -103,7 +104,10 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
         kind[second] = SECOND
     if earth is not None:
         rock &= ~(earth & (slope < 40))
-        kind[earth & (noise(shape, 40, 15) + slope / 24 > 1)] = GRAVEL
+        # Only the top of a bank is fresh earth. Below, the sand of the ground slid over it again.
+        low = ndimage.minimum_filter(height, 27)
+        share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
+        kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
     bends = noise(shape, 110, 1) * 5 + noise(shape, 34, 2) * 1.2
     soft = noise(shape, 110, 6) * 4
@@ -197,10 +201,12 @@ def main(source, folder, looks=None):
     lifts = [(x, y, height[cell(y), cell(x)]) for x, y in land["pads"]]
     sites = [(x, y, grown(z)) for x, y, z in land["sites"][:, :3]]
     turns = ", ".join(f"{v:g}" for v in land["sites"][:, 3:].ravel())
+    faces = ", ".join(f"{v:g}" for v in land["faces"]) if "faces" in land else None
     (out / "Map.luau").write_text(
         f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"
         f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n"
         + (f"\tturns = {{ {turns} }},\n" if turns else "")
+        + (f"\tfaces = {{ {faces} }},\n" if faces else "")
         + f"{colors(looks)}}}\n"
     )
     print(f"{len(parts)} modules, {len(text)} characters, heights {height.min():.0f} to {height.max():.0f}")

@@ -2022,7 +2022,7 @@ PLACES = {
     "power_plant": ("Cobblestone", "#49433D", "#FFD21A"),
     "tank_farm": ("Mud", "#372E26", "#FF3030"),
     "crushed_cars": ("Cobblestone", "#824B29", "#B45CFF"),
-    "quarry": ("Sand", "#BBAF92", "#FFFFFF"),
+    "quarry": ("Cobblestone", "#B3A78C", "#FFFFFF"),
     "town": ("Mud", "#6A6040", "#4CFF5E"),
     "harbor": ("Sandstone", "#B6AA8C", "#22C8FF"),
     "building_site": ("Sandstone", "#8C623F", "#FF4FA8"),
@@ -2218,7 +2218,7 @@ BASE = METER.inverted()
 
 def stone(rock):
     """What Roblox has to know about a rock, a group of stones or a footprint, and its meshes: all of it, and the pale parts that face up."""
-    group = "track" if rock.name == "Track" else "rubble" if rock.name.startswith("Rubble") else "rock"
+    group = {"Tra": "track", "Rub": "rubble"}.get(rock.name[:3], "rock")
     things = [(rock, None), (top(rock), "top")] if group == "rock" else [(rock, None)]
     meshes = []
     for thing, paint in things:

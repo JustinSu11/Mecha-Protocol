@@ -278,7 +278,8 @@ return function(
 	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
 		local size = if isTree then Vector3.zero else model:GetExtentsSize()
 		local lowest = math.huge
-		for _, side in { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+		for step = 0, 8 do
+			local side = if step == 0 then Vector3.zero else CFrame.Angles(0, step * math.pi / 4, 0).LookVector
 			local over = at.Position + side * size * 0.35 + Vector3.yAxis * 500
 			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
 			if hit then
@@ -385,8 +386,8 @@ return function(
 			end
 			local at = CFrame.new(table.unpack(place.at)) + middle
 			local group = items[place.piece].group
-			if group == "rock" or group == "tree" then
-				at = seated(at, model, group == "tree")
+			if group == "rock" or group == "tree" or group == "plant" then
+				at = seated(at, model, group ~= "rock")
 			end
 			model:PivotTo(at)
 			settle(model)

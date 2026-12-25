@@ -93,7 +93,7 @@ def shade(height, strength):
 def sand():
     """Drifted sand: ripples where the wind reached it, smooth where it didn't, and small stones that it left behind."""
     y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
-    bend = soft(0.16, 1) * 0.035 + soft(0.05, 2) * 0.006
+    bend = soft(0.16, 1) * 0.02 + soft(0.05, 2) * 0.004
     wave = (x + y * 3 + bend * 3) * 10  # whole numbers, so it repeats
     ripple = np.abs(((wave % 1) - 0.72) / np.where(wave % 1 < 0.72, 0.72, 0.28))
     ripple = 1 - ripple  # a long side to the wind and a short one behind

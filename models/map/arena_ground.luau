@@ -80,6 +80,7 @@ local PICTURES = {
 	Crust = { 0, 0 },
 	Road = { 0, 0 },
 	Rock = { 0, 0 },
+	Stone = { 0, 0 },
 }
 local SHOWS = {
 	Rock = "Rock",
@@ -381,6 +382,15 @@ local function layer(y, wave)
 end
 
 local function textures()
+	-- The stone that a quarry sawed. Only pieces of the wrecks use it (wrecks.luau), so it stays plain limestone until its
+	-- picture is uploaded.
+	if PICTURES.Stone[1] ~= 0 then
+		local stone = MaterialService:FindFirstChild("ArenaStone") or Instance.new("MaterialVariant")
+		stone.Name, stone.BaseMaterial, stone.StudsPerTile = "ArenaStone", Enum.Material.Limestone, 60
+		stone.ColorMap = `rbxassetid://{PICTURES.Stone[1]}`
+		stone.NormalMap = `rbxassetid://{PICTURES.Stone[2]}`
+		stone.Parent = MaterialService
+	end
 	-- What only another map has, such as snow, keeps Roblox's own look.
 	for name, shows in SHOWS do
 		local material = (Enum.Material :: any)[name]
@@ -609,8 +619,14 @@ function Ground.marks(yard)
 	local middle = middleOf(yard)
 	local pads, slots = Instance.new("Folder"), Instance.new("Folder")
 	pads.Name, slots.Name = "LiftPads", "ModuleSlots"
-	for _, at in Map.lifts do
-		mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads):AddTag("LiftPad")
+	for index, at in Map.lifts do
+		local pad = mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads)
+		if Map.faces then
+			-- From the east to the left, and a lift looks along -Z, which is north.
+			pad.CFrame *= CFrame.Angles(0, math.rad(Map.faces[index] - 90), 0)
+			pad:SetAttribute("Faces", true)
+		end
+		pad:AddTag("LiftPad")
 	end
 	for index, at in Map.sites do
 		local slot = mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)

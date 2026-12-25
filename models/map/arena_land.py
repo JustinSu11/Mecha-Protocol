@@ -581,7 +581,12 @@ def crashed(h, road, giant):
     under = nd.gaussian_filter(near.astype(np.float32), 9)
     ahead = nd.shift(under, (8, 8), order=1) - nd.shift(under, (-8, -8), order=1)
     tall = (7.5 + 9 * np.clip(ahead, -0.5, 0.5)) * (1 + 0.28 * np.clip(noise(70, 31, 2), -1.5, 1.5))
-    h = h + nd.gaussian_filter(tall * smooth(1 - (away - 6) / (12 + tall * 3.2)), 2) * keep
+    bank = smooth(1 - (away - 6) / (12 + tall * 3.2))
+    # The sand flew away from the giant, so its ridges run outward: what is right at the giant goes on in a straight line.
+    row, column = nd.distance_transform_edt(~near, return_indices=True)[1]
+    ridges = nd.gaussian_filter(np.clip(noise(17, 38)[row, column], -1.4, 1.4), 0.8)
+    h = h + nd.gaussian_filter(tall * bank, 2) * keep
+    h = h + (1.2 - np.abs(ridges)) * 3.4 * bank * np.clip(away / 20, 0, 1) * keep
     feet = np.argwhere(near)
     for side in (-1, 1):
         mine = feet[(X[feet[:, 0], feet[:, 1]] * side > 60)]
@@ -739,6 +744,9 @@ def main(giant, out):
     h, earth = crashed(fill_under(h, np.load(giant)), road, np.load(giant))
     sites = np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float)
     h = drifts(h, road, pads, sites)
+    # Rock that is thinner than 40 studs in the game stands up like a blade.
+    disc = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
+    h = np.minimum(h, nd.grey_opening(h, footprint=disc) + 1.5)
     gy, gx = np.gradient(h, CELL)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     np.savez_compressed(
