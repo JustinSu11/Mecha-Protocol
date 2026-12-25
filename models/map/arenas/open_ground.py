@@ -99,6 +99,34 @@ def ruts(land, taken):
     return raise_to(land, land["h"] + added)
 
 
+# Half of the level ground under a lift. The game feels 190 of its studs far from the middle.
+LIFT = 82
+# LiftSites.luau takes no place where the ground rises and falls by more than 4 studs of the game.
+UNEVEN = 4
+
+
+def under_lifts(land):
+    """For each lift the ground around it, and how far each spot is from the middle of the lift, the way the lift is turned."""
+    axis = np.arange(len(land["h"])) * CELL - RADIUS
+    for (x, y), turned in zip(land["pads"], np.radians(land["faces"])):
+        rows, columns = (slice(*np.searchsorted(axis, (at - 200, at + 200))) for at in (y, x))
+        across, along = np.meshgrid(axis[columns] - x, axis[rows] - y)
+        ahead = np.abs(across * math.cos(turned) + along * math.sin(turned))
+        aside = np.abs(along * math.cos(turned) - across * math.sin(turned))
+        yield (rows, columns), np.maximum(ahead, aside)
+
+
+def level(land):
+    """Level ground under every lift. land.py leveled it for lifts that look straight north, east, south or west."""
+    height = land["h"].copy()
+    for place, away in under_lifts(land):
+        share = np.clip((away - LIFT) / 40, 0, 1)
+        share = share * share * (3 - 2 * share)
+        height[place] = height[place] * share + np.median(height[place][away < 50]) * (1 - share)
+    slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, CELL))))
+    return height, np.where(height != land["h"], slope, land["slope"])
+
+
 def raise_to(land, height):
     """The new ground, and how steep it is where it changed."""
     slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, CELL))))
@@ -293,6 +321,12 @@ def fill(name, land, kinds):
     land["faces"] = np.array(
         arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
     )
+    land["h"], land["slope"] = level(land)
+    for thing in fixed:
+        if thing["kind"] == "tree":
+            thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
+    with open(run + "fixed.json", "w") as file:
+        json.dump(fixed, file, separators=(",", ":"))
     land["h"], land["slope"] = ruts(land, disks(things) | lake)
     stand = [
         (thing["piece"], frame_of(thing))
@@ -300,6 +334,8 @@ def fill(name, land, kinds):
         if thing["kind"] == "wall"
     ]
     land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
+    uneven = [np.ptp(land["h"][place][away < 76]) * arena_export.GROW for place, away in under_lifts(land)]
+    assert max(uneven) < UNEVEN, f"no level ground under the lifts {np.flatnonzero(np.array(uneven) >= UNEVEN)}"
     np.savez(run + "land.npz", **land)
     ground = arena_places.Land(run + "land.npz")
 

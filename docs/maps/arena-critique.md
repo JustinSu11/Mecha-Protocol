@@ -67,3 +67,24 @@ the place of each fault. The bar is 8 on every point.
 - Noise in steps draws rings into rock like the lines of a map. Break it into blocks instead (`Field.blocks` in `rocks.py`).
 - Draw the land the way `arena_ground.luau` builds it, with its blocks, steps and layers. Without them the cliffs look like
   smooth walls, and one round went into a fault that Roblox doesn't have.
+
+## The seven other maps
+
+They are built from the first arena's pieces with scripts of their own ([guide](../../models/map/arenas/README.md)). Fresh critics judged
+three or four of them at a time. From round 2 on they got the first arena's pictures too, as one of the arenas.
+
+| Round | Average grade of a map | What was worst | What changed |
+|---|---|---|---|
+| 1 | 3.9 to 5.0 | flat single-color ground, smooth walls for cliffs, nothing to go to in many first views | open ground filled, plants of each map's own kind, a goal in view of the lifts, the cliffs drawn as Roblox builds them |
+| 2 | 3.5 to 4.6, the first arena 4.8 | no fair at the fairground, crates for dead mechs, smeared cliff edges, ball-shaped trees, water like a sticker | stops of each map's show in front of the lifts, wrecks and cliffs of the first arena's seventh round, new tree crowns, gravel shores |
+
+What they taught, on top of the rules above:
+
+- The ground under a lift is level in the direction the lift faces, to within 4 studs over its whole length. `LiftSites.luau` puts the
+  lift somewhere else if it isn't, and its view with it. 86 of the 224 lifts had only been leveled along the grid.
+- Water, ice, salt and lava lie at one height (`LEVEL` in `looks.py`). Painted by a noise alone they climb up the hills.
+- Whatever `wrecks.luau` places on the ground gets the height of the ground added. Give it a height over the ground, never over zero, or a
+  camp stands 60 studs under a hill.
+- Rock and ground differ by at least 15 (CIEDE2000), or a cliff has no foot.
+- Compare a drawing with the data of the game before a critic sees it. The ground's color that ran up the cliffs in round 2 was only in
+  our drawing.
