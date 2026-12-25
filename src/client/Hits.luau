@@ -31,7 +31,7 @@ local NEAR = 5
 -- A shot that is shorter than this points nowhere.
 local SHORTEST = 0.05
 -- How big the flash on a shield is for a small shot, and at most for a big blast.
-local SMALL_RIPPLE, MOST_RIPPLE = 0.4, 1.5
+local SMALL_RIPPLE, MOST_RIPPLE = 0.55, 1.5
 -- How far from a surface the floor below a blast is looked for, in studs, and how much a surface has to face up to count
 -- as ground and not as a wall.
 local OFF_SURFACE, GROUND = 2, 0.5
