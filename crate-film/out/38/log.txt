@@ -5,3 +5,7 @@ Fault in run.luau (test script): it makes KingpinGui without TvScale.fit(gui). T
 
 Stills: cut out of a recording of our own window in front, 1920x1080. Studio's view cube is in the upper right corner.
 Run without recording, window minimized: FILM 0 to 27.65: 58 pictures a second, slowest 51 ms. Over 34 ms: 0.62 s: 38, 2.52 s: 38, 4.87 to 5.43 s: 35 to 51, 6.96 s: 35, 15.63 s: 39, 16.38 to 16.65 s: 35 to 50, 22.37 s: 44, 22.98 s: 48
+
+Recording, 16:18 UTC: play.mp4, 1920x1080, 60 pictures a second, 29.7 s (1 s black, film, 1 s black), only our own window in front. x264 crf 17, held under 24 Mbit/s to stay under GitHub's 100 MB, so the busiest seconds can be a little below crf 17. The lossless take is on the PC. No red line.
+Returned line (while recording):
+FILM 0 to 27.65: 57 pictures a second, slowest 72 ms, view 1920, 1080. Over 34 ms: 0.32 s: 37, 0.63 s: 44, 1.27 s: 37, 1.78 s: 35, 2.13 s: 50, 2.34 s: 37, 2.46 s: 40, 2.52 s: 34, 4.86 s: 50, 4.9 s: 48, 4.95 s: 49, 5 s: 53, 5.05 s: 49, 5.1 s: 44, 5.15 s: 54, 5.2 s: 59, 5.26 s: 50, 5.32 s: 55, 5.36 s: 37, 5.43 s: 37, 5.57 s: 47, 6.5 s: 36, 6.63 s: 38, 6.78 s: 39, 6.96 s: 38, 7.19 s: 40, 15.17 s: 50, 15.42 s: 43, 15.64 s: 41, 15.82 s: 37, 15.99 s: 41, 16.1 s: 37, 16.22 s: 43, 16.32 s: 44, 16.39 s: 43, 16.45 s: 51, 16.5 s: 49, 16.54 s: 42, 16.59 s: 53, 16.65 s: 57, 16.71 s: 48, 17.47 s: 38, 17.53 s: 42, 22.32 s: 43, 22.39 s: 51, 22.65 s: 57, 23.02 s: 72, 23.12 s: 37, 23.17 s: 54
