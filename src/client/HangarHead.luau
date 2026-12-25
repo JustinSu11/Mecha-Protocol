@@ -32,7 +32,7 @@ local LEAST_TEXT = 11
 -- bar, and the room around them.
 local TOP, SIDE, BADGE = pick(10, 6), pick(16, 8), pick(50, 34)
 local LEVEL_WIDTH, BAR, BAR_GAP = pick(172, 126), pick(6, 5), pick(4, 2)
-local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(10, 6), pick(14, 8)
+local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(14, 10), pick(14, 8)
 local LEVEL_TEXT, XP_TEXT, SCRAP_TEXT = pick(15, 11), pick(13, 11), pick(18, 13)
 local ROW_HEIGHT = BADGE + 2 * LEVEL_ENDS
 -- The least room between two texts that share a line.

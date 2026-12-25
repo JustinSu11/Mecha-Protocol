@@ -682,3 +682,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
 - **Repeats:** 0
+
+### L78. A reward has to look like a prize, not like a shape
+
+- **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
+- **Sure:** my reading
+- **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
+- **Repeats:** 0
