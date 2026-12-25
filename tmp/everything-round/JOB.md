@@ -280,6 +280,9 @@ Build the code again first (step 5), it needs 5b3f42eb or newer in it. `TesterKi
 53. **The builder's list of keys** (PC). BUILD desk, B: the list says `Q  Parts, save, exit` as its last line and nothing overlaps it. Q frees the mouse, EXIT takes a click.
 54. **Long names in a crate's results** (upright iPhone, device before Play). Open one crate with the tester kit: each part's whole name is there, smaller if it's long, never with dots.
 
+55. **New icons for Scrap and XP** (only once their commit is in; PC and upright iPhone). A gold nut stands in front of every price and beside the player's Scrap. The daily rewards, the
+    match reward card, the starter kit and the season pass show a handful under 800 Scrap and a heap from 800 on. The results show a blue double arrow for XP. Pictures.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
