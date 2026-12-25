@@ -24,7 +24,7 @@ local RADIUS = 8000
 -- Everything from FLOOR to SKY is cleared first. The ground itself is a crust, and solid down to FLOOR only around the
 -- lifts, or the map would hold over a billion filled cells.
 -- The deepest place of the new arena is 450 studs down, and a lift for the biggest mech needs a shaft of 352.
-local FLOOR, SKY = -824, 1608
+local FLOOR, SKY = -824, 1800
 -- Cells along one side of the squares that are written at once.
 local SQUARE = 32
 -- Cells along one side of the arena.
@@ -36,20 +36,22 @@ local SHELL = 32
 local POOL = 800
 
 -- What each part of the ground is made of, in the order of arena_export.py. The pictures are nearly gray, so the color decides.
--- Roblox's sun makes a picture about 2.8 times lighter than it is (measured on 2026-12-25), so these are darker than the ground
--- gets: sand 216, 176, 126, road 132, 118, 106, cliff 150, 86, 62 and the tops of the rocks 206, 164, 124.
+-- Roblox makes it about 1.3 times lighter (measured on 2026-12-25). From Sandstone over Sand, Ground and Salt to Mud each kind
+-- was driven on more, and is only a little darker than the one before: Roblox draws a hard border between two materials, and with
+-- colors that are further apart the ground looked like camouflage.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(142, 117, 89) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(175, 137, 92) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(163, 126, 84) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(137, 104, 71) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(150, 115, 77) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
+	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(168, 119, 80) },
 	-- The place of a second ground, which this arena doesn't have.
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
-	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(166, 136, 99) },
-	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(133, 99, 70) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(175, 137, 92) },
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(179, 142, 96) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(160, 114, 76) },
 	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then

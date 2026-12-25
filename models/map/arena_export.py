@@ -33,22 +33,26 @@ CELL, RADIUS = 4, 3200
 GROW = 2.5
 # Heights are stored in whole eighths of a stud.
 UNIT = 8
+# arena_ground.luau writes no ground above its SKY, and this stays a little under it.
+HIGHEST = 1780
 # The ground stays this low at the edge and may rise this much for each stud further in.
 EDGE_TOP, EDGE_RISE = 380, 1.5
 # What the ground is made of, in the order that arena_ground.luau lists it.
 DUST, PATCH, ROAD, RUT, ROCK = range(5)
 # A second ground such as ice. 5 and 6 are the darker and the lighter layer of the rock, which arena_ground.luau adds.
 SECOND = 7
-# Dry earth with cracks in the hollows, and gravel at the feet of the cliffs. Only the first arena has these.
+# The loosest sand, and gravel at the feet of the cliffs.
 CRUST, GRAVEL = 8, 9
+# From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
+WORN = ((CRUST, 0), (DUST, 0.2), (PATCH, 0.43), (RUT, 0.6), (ROAD, 0.78))
 # Half of a road's painted width, and how far a lane is from its middle. What drives left two ruts in each lane, this far from the
 # middle of the lane. A side road has one lane.
 MAIN, SIDE = (92, 46), (44, 0)
 RUT_AT, RUT_WIDE = 10, 3.4
 # How deep the ruts are, and how high the earth beside them and beside the road is at most.
-DEEP, LIP, BANK = 2.2, 0.8, 1.8
-# Earth between the sand and the road runs along both sides of it, this wide, so the road doesn't end in a hard line.
-SHOULDER = 14
+DEEP, LIP, BANK = 2.2, 0.8, 3.2
+# A road fades into the sand over this many studs on both sides, so it doesn't end in a hard line.
+SHOULDER = 70
 # Half of a lift, how wide the worn ground around it is, and half of the way from it to the road.
 LIFT, RING, SPUR = 72, 12, 10
 # Around that lies the sand that the wind left against the lift, at least this far out and in tongues much further. The drifts of
@@ -145,9 +149,7 @@ def rutted(height, roads, pads, sites):
         lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
         cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
         ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
-        banks = np.maximum(
-            banks, BANK * broken * np.exp(-(((away - half - 2) / 5) ** 2)) * np.clip((half - 14) / 12, 0, 1)
-        )
+        banks = np.maximum(banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1))
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
@@ -171,19 +173,57 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
         far, which = cKDTree(points).query(cells, workers=-1)
         return far.reshape(shape), which.reshape(shape)
 
-    patchy = noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > 1.1
     # Rock starts where a mech slows down. It reaches a cell further than the steep ground, so no sand hangs over an
     # edge. A low ledge stays sand: a thin line of rock in it looks like a crack.
     relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
     rough = noise(shape, 26, 1) * 5 + noise(shape, 11, 2) * 3
     steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
     rock = without_specks(ndimage.binary_closing(steep, iterations=2), 110)
-    # A lost patch looks like a tile that somebody dropped.
-    kind = np.where(without_specks(patchy, 60), PATCH, DUST).astype(np.uint8)
-    # Water stood in the hollows and left a crust in patches of 150 to 500 studs of the game.
-    hollow = (ndimage.gaussian_filter(height, 40) - height) / 14
-    dried = noise(shape, 130, 11) + noise(shape, 26, 12) * 0.22 + np.clip(hollow, -1.2, 0.7) > 1.05
-    kind[without_specks(dried, 60)] = CRUST
+    # How much the ground was driven on, from 0 for loose sand to 1 for the middle of a road. It only changes slowly, and each step
+    # of WORN has nearly the color of the next, so no border shows. Roblox draws a hard edge between two materials: patches of
+    # other colors on open sand looked like camouflage in the first pictures from the game.
+    fine = noise(shape, 26, 12) * 0.035 + noise(shape, 9, 19) * 0.03
+    hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 14, -1, 1)
+    worn = 0.3 + noise(shape, 420, 3) * 0.05 + noise(shape, 110, 4) * 0.045 - hollow * 0.09
+    for away, half, rut, clear in roads_on(east, north, shape, roads):
+        # A narrow road is never as dark as a wide one, and one that ends in the open fades into the sand. Only the ruts are as
+        # dark as it gets, so one sees where machines drove.
+        middle = 0.42 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
+        middle = middle + 0.26 * clear * np.clip(1.6 - rut / RUT_WIDE, 0, 1)
+        worn = np.maximum(worn, 0.3 + middle * np.clip(1 - (away - half) / SHOULDER, 0, 1) ** 1.5)
+    # The wind left sand against a lift, or the earth of the roads. What drives onto it wore the ground around it down, and a way of
+    # its own leads from one of its sides to the road.
+    rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
+    tongue = np.maximum(noise(shape, 110, 43) * 34 + 6, 0) + noise(shape, 26, 44) * 3
+    for x, y, turned in lifts:
+        a = np.radians(turned)
+        u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
+        round_ = np.hypot(np.maximum(np.abs(u) - LIFT, 0), np.maximum(np.abs(v) - LIFT, 0))
+        drift = np.clip(1 - (round_ - tongue - DRIFT) / SHOULDER, 0, 1)
+        worn += ((0.3 if blown == DUST else 0.96) - worn) * drift
+        beside = np.maximum(np.abs(u), np.abs(v)) - LIFT - RING + rough
+        far = np.hypot(roads[:, 0] - x, roads[:, 1] - y)
+        if far.min() > LIFT + 20:
+            goal = roads[far.argmin(), :2] - (x, y)
+            sides = [np.array((np.cos(a + k * np.pi / 2), np.sin(a + k * np.pi / 2))) for k in range(4)]
+            side = max(sides, key=lambda s: s @ goal)
+            bend = side * (LIFT + far.min()) * 0.55  # it leaves the lift straight and turns to the road
+            share = np.linspace(0, 1, 80)[:, None]
+            way = 2 * share * (1 - share) * bend + share**2 * goal
+            beside = np.minimum(beside, nearest(way + (x, y))[0] + rough - SPUR)
+        worn = np.maximum(worn, 0.3 + 0.4 * np.clip(1 - beside / (SHOULDER / 2), 0, 1) ** 1.5)
+    rough = noise(shape, 30, 61) * 4 + noise(shape, 12, 62) * 1.6
+    for x, y, turned, left, front, right, back in yards:
+        u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
+        v = (north - y) * np.cos(turned) - (east - x) * np.sin(turned)
+        # Its corners are round, and its rim runs out in patches.
+        aside = np.abs(u - (left + right) / 2) - (right - left) / 2 + CORNER
+        along = np.abs(v - (front + back) / 2) - (back - front) / 2 + CORNER
+        out = np.hypot(np.maximum(aside, 0), np.maximum(along, 0)) + np.minimum(np.maximum(aside, along), 0) - CORNER
+        worn = np.maximum(worn, 0.3 + 0.38 * np.clip(1 - (out + rough) / (SHOULDER / 2), 0, 1) ** 1.5)
+    kind = np.zeros(shape, np.uint8)
+    for ground, least in WORN:
+        kind[worn + fine >= (least or -9)] = ground
     # What fell off a cliff lies at its foot, further out in some places than in others.
     below = height < ndimage.maximum_filter(height, 41) - 20
     fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
@@ -198,54 +238,6 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
         low = ndimage.minimum_filter(height, 27)
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
-    for away, half, _, _ in roads_on(east, north, shape, roads):
-        band = SHOULDER + noise(shape, 60, 8) * 6
-        kind[(away < half + band) & (half > 6) & (kind != ROAD) & (kind != RUT) & (kind != SECOND)] = PATCH
-        on = away < half
-        kind[on] = ROAD
-        # Long pieces of a road that more mechs drove on are paler as a whole.
-        kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
-    # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
-    rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
-    tongue = np.maximum(noise(shape, 110, 43) * 34 + 6, 0) + noise(shape, 26, 44) * 3
-    for x, y, turned in lifts:
-        a = np.radians(turned)
-        u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
-        out = np.maximum(np.abs(u), np.abs(v)) - LIFT + rough
-        round_ = np.hypot(np.maximum(np.abs(u) - LIFT, 0), np.maximum(np.abs(v) - LIFT, 0))
-        other = (ROAD, RUT) if blown == DUST else (DUST, CRUST)
-        kind[(round_ - tongue < DRIFT + SHOULDER * 0.7) & np.isin(kind, other)] = PATCH
-        kind[(round_ - tongue < DRIFT) & (kind != SECOND)] = blown
-        worn = out < RING
-        far = np.hypot(roads[:, 0] - x, roads[:, 1] - y)
-        if far.min() > LIFT + 20:
-            goal = roads[far.argmin(), :2] - (x, y)
-            sides = [np.array((np.cos(a + k * np.pi / 2), np.sin(a + k * np.pi / 2))) for k in range(4)]
-            side = max(sides, key=lambda s: s @ goal)
-            bend = side * (LIFT + far.min()) * 0.55  # it leaves the lift straight and turns to the road
-            share = np.linspace(0, 1, 80)[:, None]
-            way = 2 * share * (1 - share) * bend + share**2 * goal
-            worn |= nearest(way + (x, y))[0] + rough < SPUR
-        kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
-        kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
-    rough = noise(shape, 30, 61) * 4 + noise(shape, 12, 62) * 1.6
-    for x, y, turned, left, front, right, back in yards:
-        u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
-        v = (north - y) * np.cos(turned) - (east - x) * np.sin(turned)
-        # Its corners are round, and its rim runs out in patches.
-        half, deep = (right - left) / 2, (back - front) / 2
-        aside, along = np.abs(u - (left + right) / 2) - half + CORNER, np.abs(v - (front + back) / 2) - deep + CORNER
-        out = np.hypot(np.maximum(aside, 0), np.maximum(along, 0)) + np.minimum(np.maximum(aside, along), 0) - CORNER + rough
-        free = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
-        kind[free & (out < SHOULDER * 0.6)] = PATCH
-        kind[free & (out < 0)] = RUT
-    # A patch has no square corners: each soft cell becomes what most of the ground around it is.
-    soft = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
-    shares = [
-        ndimage.gaussian_filter((kind == k).astype(np.float32), 1.6) + noise(shape, 16, 50 + k) * 0.05
-        for k in (DUST, PATCH, CRUST, GRAVEL)
-    ]
-    kind = np.where(soft, np.array((DUST, PATCH, CRUST, GRAVEL), np.uint8)[np.argmax(shares, 0)], kind)
     kind[rock] = ROCK
     return kind
 
@@ -298,6 +290,7 @@ def main(source, folder, looks=None, listed=None):
     yards = land["yards"] if "yards" in land else ()
     kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown, yards=yards)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
+    assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 
     out = pathlib.Path(folder)
     out.mkdir(parents=True, exist_ok=True)

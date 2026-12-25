@@ -78,12 +78,15 @@ return function(list: List, ids: { [string]: number }, map: string?)
 		elseif model.group == "rock" then
 			collision = Enum.CollisionFidelity.Hull
 		end
+		-- The simplest version of a mesh is a crumpled one. On the lowest graphics that is what a player saw of the steel walls and the
+		-- giant, even right in front of them. These are few, so they always keep their shape. The heaps of cars are too heavy for that.
+		local isKept = model.group == "wall" or model.group == "fixed" and model.name ~= "ScrapHeap"
 		for _, mesh in model.meshes do
 			meshes[mesh.name] = patient(mesh.name, function(): MeshPart
 				return AssetService:CreateMeshPartAsync(content(mesh.name), {
 					CollisionFidelity = collision,
 					-- Far away, a player's device draws the mesh with fewer triangles.
-					RenderFidelity = Enum.RenderFidelity.Automatic,
+					RenderFidelity = if isKept then Enum.RenderFidelity.Precise else Enum.RenderFidelity.Automatic,
 				})
 			end)
 		end

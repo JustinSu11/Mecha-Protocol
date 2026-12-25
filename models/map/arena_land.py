@@ -178,7 +178,30 @@ NECKS = [
     (1950, -930, 760, -2030, 300, 200),
     (-1140, -30, -2060, -760, 300, 170),
 ]
-WALL_TURN = np.pi / 32  # 32 rocks stand along the edge, with level ground between them
+WALL_TURN = np.pi / 32  # 32 rocks stood along the edge, with level ground between them (see edge)
+# The rock that comes out of the edge of the map: its direction in degrees to the left from the east, half its length along the
+# edge, how far it reaches in, and its height. Different sizes and long gaps: a row of equal rocks along the wall looked put up by
+# hand, all three critics said on 2026-12-25.
+OUTCROPS = [
+    (14, 520, 320, 400),
+    (31, 90, 200, 210),
+    (52, 260, 230, 270),
+    (61, 60, 120, 120),
+    (83, 600, 290, 330),
+    (107, 110, 280, 300),
+    (113, 55, 150, 140),
+    (136, 420, 330, 430),
+    (158, 80, 170, 170),
+    (171, 210, 200, 240),
+    (203, 620, 270, 360),
+    (222, 100, 250, 260),
+    (249, 330, 320, 300),
+    (265, 65, 180, 150),
+    (281, 200, 210, 250),
+    (300, 90, 290, 320),
+    (322, 560, 300, 410),
+    (346, 75, 160, 160),
+]
 # x, y, radius, height: the wide ones hide the biggest mech, the thin ones a normal one.
 BUTTES = [
     (-330, 1420, 190, 380),
@@ -314,7 +337,8 @@ def front():
 
 
 def buttes(h, road, extra):
-    """Single rocks inside the arena, and 32 along its edge."""
+    """Single rocks inside the arena, and 32 along its edge. The ridges inside were chosen with those 32 in view, so they still go in
+    here, and edge() puts others in their place."""
     clear = smooth((front() - 3) / 16)
     for x, y, r, z in BUTTES:
         d = np.hypot(X + extra["warp1"] * 0.35 - x, Y + extra["warp2"] * 0.35 - y) + extra["flute"] * 1.1
@@ -733,6 +757,28 @@ def drifts(h, road, pads, sites, count=900, seed=8):
     return h + added
 
 
+def edge(h, road, extra):
+    """Level ground outside the ring road, and the OUTCROPS on it. They get lower toward their ends, with gullies in between, and
+    what fell off them lies in a slope around them."""
+    level = 1 + np.clip(extra["fine"] + extra["roll"] * 0.12, 0, 6)
+    # The wind piled sand against the wall of the stands, in long banks.
+    bank = np.clip(noise(420, 63) * 0.6 + noise(130, 64) * 0.4 + 0.35, 0, 1.6)
+    level = level + 24 * bank * smooth((RAD - (R - 60 - 90 * bank)) / 130)
+    crest, gully = noise(300, 61), noise(150, 62)
+    rock, foot = np.zeros_like(h), np.zeros_like(h)
+    for turned, long, deep, high in OUTCROPS:
+        along = ((np.arctan2(Y, X) - np.radians(turned) + np.pi) % (2 * np.pi) - np.pi) * R
+        share = np.clip(1 - (along / long) ** 2, 0, 1)
+        reach = deep * share**0.45 * (0.86 + 0.2 * crest) + extra["flute"] * 1.2 - 26 * np.clip(gully - 0.7, 0, 1.2)
+        inside = np.where(share > 0, reach - (R - RAD), -R)
+        steps = 0.55 * smooth(inside / 34) + 0.45 * smooth((inside - 62) / 40)
+        top = high * (0.5 + 0.5 * share) * (0.86 + 0.16 * crest) * (1 - 0.4 * smooth((gully - 0.7) / 0.5))
+        rock, foot = np.maximum(rock, top * steps), np.maximum(foot, 14 * smooth((inside + 70) / 70))
+    made = break_rock(level + (rock + foot) * smooth((road - WIDTH - 20) / 50))
+    k = smooth((RAD - 2800) / 50)
+    return h * (1 - k) + made * k
+
+
 def main(giant, out):
     h, extra = build()
     lines = roads(extra["lowland"])
@@ -744,7 +790,7 @@ def main(giant, out):
     h = soften(level_wrecks(level_sites(break_rock(h))), pads)
     h, earth = crashed(fill_under(h, np.load(giant)), road, np.load(giant))
     sites = np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float)
-    h = drifts(h, road, pads, sites)
+    h = edge(drifts(h, road, pads, sites), road, extra)
     # Rock that is thinner than 40 studs in the game stands up like a blade.
     disc = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
     h = np.minimum(h, nd.grey_opening(h, footprint=disc) + 1.5)
