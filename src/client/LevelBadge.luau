@@ -11,15 +11,20 @@ local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local LevelBadge = {}
 
+-- The pictures reach this much past the square, with the opening for the number in its middle. See docs/screens/icons.
+LevelBadge.PICTURE = 1.4
+
 -- With `isDimmed` it is a border the player doesn't have yet. `stars` overrides how many the level itself has.
 export type Badge = { frame: Frame, show: (level: number, isDimmed: boolean?, stars: number?) -> () }
 
 -- The letters and the stars below them, as shares of the badge's size. Three digits are smaller.
-local LETTERS, LONG_LETTERS, STAR = 0.25, 0.2, 0.13
+local LETTERS, LONG_LETTERS, STAR = 0.29, 0.23, 0.13
 local LEAST, MOST_LARGER = 11, 1.6
 local MOST_STARS = 5
--- The pictures have this much room around the square for their glow. See docs/screens/icons.
-local PICTURE = 1.125
+-- The stars hang in an arc below the number, the middle one the biggest: how far from the middle and how far apart in
+-- degrees, and each one's size by how many steps it is from the middle, as shares of the badge's size.
+local ARC, ARC_STEP = 0.54, 28
+local STAR_SIZES = { 0.3, 0.26, 0.22 }
 -- How far a border the player lacks fades into the panel behind it.
 local DIM = 0.62
 local MIDDLE_COLOR = Color3.fromHex("#14161a")
@@ -68,7 +73,7 @@ function LevelBadge.create(parent: Instance, size: number): Badge
 	picture.BackgroundTransparency = 1
 	picture.AnchorPoint = Vector2.new(0.5, 0.5)
 	picture.Position = UDim2.fromScale(0.5, 0.5)
-	picture.Size = UDim2.fromScale(PICTURE, PICTURE)
+	picture.Size = UDim2.fromScale(LevelBadge.PICTURE, LevelBadge.PICTURE)
 	picture.ZIndex = 4
 	picture.Parent = frame
 	local number = Ui.label(frame, "", size * LETTERS, Ui.fonts.number)
@@ -84,6 +89,16 @@ function LevelBadge.create(parent: Instance, size: number): Badge
 	stars.TextWrapped = false
 	stars.ZIndex = 5
 	Ui.outline(stars)
+	local starPictures: { ImageLabel } = {}
+	for i = 1, MOST_STARS do
+		local star = Instance.new("ImageLabel")
+		star.Name = `Star{i}`
+		star.BackgroundTransparency = 1
+		star.AnchorPoint = Vector2.new(0.5, 0.5)
+		star.Visible = false
+		star.Parent = frame
+		starPictures[i] = star
+	end
 	-- The strips are only made again for another border.
 	local drawn: string? = nil
 	return {
@@ -113,8 +128,22 @@ function LevelBadge.create(parent: Instance, size: number): Badge
 			-- A small badge can't have the design's small number, which nobody could read.
 			local letters = size * if level < 100 then LETTERS else LONG_LETTERS
 			number.TextSize = math.round(math.max(letters, math.min(LEAST, letters * MOST_LARGER)))
-			local count = starCount or if border then border.stars else 0
-			stars.Text = string.rep("★", math.min(count, MOST_STARS))
+			local count = math.min(starCount or if border then border.stars else 0, MOST_STARS)
+			local starImage = UiImages.icon("Star")
+			stars.Text = if starImage then "" else string.rep("★", count)
+			for i, star in starPictures do
+				star.Visible = starImage ~= nil and i <= count
+				if starImage and i <= count then
+					local steps = i - (count + 1) / 2
+					local angle = math.rad(steps * ARC_STEP)
+					local wide = STAR_SIZES[math.min(math.floor(math.abs(steps)) + 1, #STAR_SIZES)]
+					star.Position = UDim2.fromScale(0.5 + ARC * math.sin(angle), 0.5 + ARC * math.cos(angle))
+					star.Size = UDim2.fromScale(wide, wide)
+					star.ZIndex = 7 - math.floor(math.abs(steps))
+					star.Image = starImage
+					star.ImageTransparency = if isDimmed then DIM else 0
+				end
+			end
 		end,
 	}
 end

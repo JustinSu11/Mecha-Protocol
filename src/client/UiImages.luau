@@ -44,6 +44,8 @@ UiImages.icons = {
 	Border10 = "85164087725478",
 	Border11 = "81420733510016",
 	Border12 = "116737192782289",
+	-- One star for each ten levels after 120.
+	Star = "",
 	-- The loading screen's picture of each arena map, by its id in Maps.luau.
 	ArenaMechyard = "",
 	ArenaDryDock = "",
