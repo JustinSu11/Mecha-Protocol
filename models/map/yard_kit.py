@@ -554,7 +554,6 @@ def layout():
     at("YardRoof", 0, 0, YARD, over=True)
     for k in (1, 2):
         s = 3 - 2 * k
-        at(f"Mark#{k}", s * 33, 412, YARD - 59.6, 180, scale=0.82, over=True)
         at(f"Mark#{k}", s * 62, MARK, YARD - 420, 180, scale=2.2, flat=True)
     for name, first in (("YardTower", 1), ("YardTowerGlass", 1), ("YardMast", 2)):
         at(name, 0, 0, YARD, 180, first, 2, seam=True)
