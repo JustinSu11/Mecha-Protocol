@@ -138,6 +138,7 @@ local function open(name: string, privateId: string, place: number?): any
 		joinBreaks = false,
 		launches = 0,
 		cantSeat = {},
+		triesPart = {},
 		events = {},
 		-- The level that everything tracked about a player carries.
 		tracked = {},
@@ -279,15 +280,27 @@ local function open(name: string, privateId: string, place: number?): any
 					return false
 				end
 				mechs[player] = mechs[player] or newMech()
+				-- They press TRY while they get out of their seat, so a mech with a part for sale stands there now.
+				if made.triesPart[player.UserId] then
+					made.triesPart[player.UserId] = nil
+					mechs[player] = newMech()
+					mechs[player].tried = true
+					player:SetAttribute("Trying", "a part for sale")
+				end
 				return true
 			end,
 		},
 		["server/TryDrive"] = {
-			isOn = function()
-				return false
+			isOn = function(player: any)
+				return player:GetAttribute("Trying") ~= nil
 			end,
-			stop = function()
-				return false
+			stop = function(player: any): boolean
+				if player:GetAttribute("Trying") == nil then
+					return false
+				end
+				player:SetAttribute("Trying", nil)
+				free(player)
+				return true
 			end,
 		},
 		["server/Dome"] = {
@@ -1054,6 +1067,31 @@ do
 		return isArmed(76)
 	end)
 	assert(not isIn(76, server) and isArmed(75))
+end
+
+-- A part that a late player only tries never goes into the match, also when they try it while they are being seated.
+do
+	local hangar = start(1)[1]
+	arrive(hangar, 77)
+	assert(press(77))
+	passUntil("the fight", 60, function()
+		return isArmed(77)
+	end)
+	local server = (where(77))
+	arrive(hangar, 78)
+	assert(press(78))
+	passUntil("their arrival", 40, function()
+		return (where(78)) == server
+	end)
+	-- Past the seating on arrival, so this is the one for the late lift.
+	passUntil("their mech", 10, function()
+		return mechOf(78) ~= nil
+	end)
+	server.triesPart[78] = true
+	passUntil("the late player in the match", 60, function()
+		return isArmed(78)
+	end)
+	assert(not mechOf(78).tried, "A part that is only tried went into the match")
 end
 
 -- Someone who closes the game in the middle of a fight has what they earned until then in their save: 100 Scrap for 500
