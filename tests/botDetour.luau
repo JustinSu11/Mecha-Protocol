@@ -100,9 +100,14 @@ local modules: { [string]: any } = {
 	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = require("../src/shared/Flight"),
+	["./Pace"] = require("../src/shared/Pace"),
 	["./Parts"] = require("../src/shared/Parts"),
 	["./Steering"] = require("../src/shared/Steering"),
-	["./Tipping"] = load("src/shared/Tipping.luau", {}),
+	["./Tipping"] = load("src/shared/Tipping.luau", {
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	}),
 }
 local MechDrive = load("src/shared/MechDrive.luau", {
 	require = function(name)
@@ -116,6 +121,7 @@ local services: { [string]: any } = {
 			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
 		},

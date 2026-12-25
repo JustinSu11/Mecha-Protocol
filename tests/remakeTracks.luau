@@ -130,6 +130,7 @@ local modules: { [string]: any } = {
 	Fork = Fork,
 	Gait = Gait,
 	LegSkin = LegSkin,
+	Pace = require("../src/shared/Pace"),
 	Parts = Parts,
 	Recoil = Recoil,
 	Suspension = {},

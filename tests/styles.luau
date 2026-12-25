@@ -56,7 +56,7 @@ end
 
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel
 assert(
-	racer.speed == 132
+	racer.speed == 330
 		and racer.carry
 		and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6
 		and racer.health == math.round(368 * 1.1 * 0.9)

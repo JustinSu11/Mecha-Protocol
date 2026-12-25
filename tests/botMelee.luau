@@ -67,6 +67,7 @@ local services: { [string]: any } = {
 			},
 			Parts = Parts,
 			-- Every punch gets there.
+			Pace = require("../src/shared/Pace"),
 			PunchReach = {
 				find = function(_, _, at)
 					return at
@@ -355,11 +356,29 @@ for _, ids in { blades, fists } do
 		leave(mech)
 	end
 end
+-- A car or a tank that points away from its enemy slows down until it can turn in as little room as possible, or it would
+-- circle around it. Legs turn on the spot anyway.
+for steer, share in { car = 0.4, tank = 0, strafe = 1 } do
+	for _, side in { 0, 20, 40, 90, 180 } do
+		local mech = meet(blades, 200)
+		mech:SetAttribute("Steer", steer)
+		mech:SetAttribute("TurnRate", 2)
+		driving = steer ~= "strafe"
+		mech.PrimaryPart.CFrame = CFrame.Angles(0, math.rad(side), 0)
+		think(THINK)
+		local wanted = if side > 30 then share else 1
+		assert(
+			math.abs(mech.direction.Magnitude - wanted) < 1e-3,
+			`{steer}, {side} degrees: {mech.direction.Magnitude}`
+		)
+		leave(mech)
+	end
+end
 -- On wheels it can't turn to an enemy that is inside its turning circle, and circled some for more than a minute in a
 -- Studio test on 2026-12-24. Buzzsaw is as fast and turns as fast as this one, and reaches 45 to 60 studs ahead with its
 -- blades. Wherever the enemy is, it has to get its blades to it within 8 seconds.
 do
-	local speed, turnRate, tick = 110, 2, 1 / 30
+	local speed, turnRate, tick = 275, 2, 1 / 30
 	for _, distance in { 30, 50, 70, 100, 150 } do
 		for side = -180, 170, 10 do
 			local mech = meet(blades, 0)
@@ -389,7 +408,7 @@ do
 				local turn = turnRate * Steering.turn("car", math.abs(going) / speed) * tick
 				heading += math.clamp(off, -turn, turn)
 				local push = Steering.drive("car", mech.direction, ahead, facing):Dot(ahead) * speed
-				going += math.clamp(push - going, -150 * tick, 150 * tick)
+				going += math.clamp(push - going, -375 * tick, 375 * tick)
 				root.Position += ahead * going * tick
 			end
 			leave(mech)
@@ -522,7 +541,7 @@ do
 end
 -- Not close to its enemy, where a car lets go sooner than a walker, nor while it backs out, and never with guns only.
 do
-	for steer, distances in { car = { 140, 160 }, strafe = { 60, 70 } } do
+	for steer, distances in { car = { 370, 380 }, strafe = { 60, 70 } } do
 		for index, distance in distances do
 			local mech = meet(blades, distance)
 			mech:SetAttribute("Steer", steer)

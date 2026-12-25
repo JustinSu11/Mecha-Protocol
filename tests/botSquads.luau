@@ -129,6 +129,7 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 				Boost = require("../src/shared/Boost"),
 				MechDrive = MechDrive,
 				MechSize = MechSize,
+				Pace = require("../src/shared/Pace"),
 				Parts = Parts,
 				ReadyBuilds = ReadyBuilds,
 			},
@@ -162,7 +163,11 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 		BotBuilds = BotBuilds,
 		BotPilots = { seat = nothing, die = nothing, remove = nothing },
 		BotPlan = BotPlan,
-		BotWalk = load("src/server/BotWalk.luau", { Detour = { needed = nothing } }, services),
+		BotWalk = load(
+			"src/server/BotWalk.luau",
+			{ Detour = { needed = nothing, isClear = nothing, start = nothing } },
+			services
+		),
 		Bots = {},
 		Collisions = { add = nothing },
 		Docks = {
@@ -190,7 +195,7 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 		MechHealth = { add = nothing },
 	}, services)
 
-	local player = newMech(start, 60, LONG)
+	local player = newMech(start, 150, LONG)
 	local now = 0
 	world.bots, world.closest = bots, math.huge
 	world.hangar = {
@@ -246,11 +251,11 @@ end
 
 local function makesRoom()
 	-- From the dock in front of it, the player is there before any bot can be out of the door.
-	for _, speed in { 45, 60 } do
+	for _, speed in { 113, 150 } do
 		local world = open(speed, Vector3.new(1000, 0, DOCK + 200))
 		world.run(0.5, Vector3.new(0, 0, 0))
 		world.hangar.piloted[1].PrimaryPart.Position = Vector3.new(1000, 0, DOCK)
-		world.run(DOCK / 60, Vector3.new(0, 0, -60))
+		world.run(DOCK / 150, Vector3.new(0, 0, -150))
 		assert(world.bots[1].gone, "The bot stays in the way")
 		assert(world.closest > TOUCHING, `They came within {world.closest} studs`)
 		world.hangar.claims = { [airlocks[2]] = 1 }
@@ -260,9 +265,9 @@ local function makesRoom()
 	end
 
 	-- From farther away, it makes room and goes to another airlock.
-	local far = DOCK + 530
-	local world = open(60, Vector3.new(1000, 0, far))
-	world.run(far / 60, Vector3.new(0, 0, -60))
+	local far = (DOCK + 530) * 2.5
+	local world = open(150, Vector3.new(1000, 0, far))
+	world.run(far / 150, Vector3.new(0, 0, -150))
 	assert(not world.bots[1].gone and world.closest > TOUCHING, `They came within {world.closest} studs`)
 	world.hangar.claims = { [airlocks[2]] = 1 }
 	world.run(30)
@@ -271,15 +276,15 @@ end
 makesRoom()
 
 -- Driving past doesn't chase it away, straight or at a slant.
-local world = open(60, Vector3.new(400, 0, 218))
-world.run(20, Vector3.new(60, 0, 0))
+local world = open(150, Vector3.new(400, 0, 218))
+world.run(8, Vector3.new(150, 0, 0))
 assert(not world.bots[1].gone and math.abs(at(world, 1)) < 6)
-world = open(60, Vector3.new(875, 0, 210))
-world.run(4, Vector3.new(57, 0, -19))
+world = open(150, Vector3.new(875, 0, 210))
+world.run(1.6, Vector3.new(143, 0, -47))
 assert(not world.bots[1].gone and math.abs(at(world, 1)) < 6, "A slanted pass chased the bot away")
 
 -- Bots leave the airlock in front of a player's dock to them.
-world = open(60, Vector3.new(0, 0, 2000))
+world = open(150, Vector3.new(0, 0, 2000))
 world.hangar.homes, world.dockX = { Vector3.new(1000, 0, DOCK) }, 1000
 world.hangar.claims = { [airlocks[2]] = 1 }
 world.run(1)
@@ -289,7 +294,7 @@ local last = world.bots[#world.bots]
 assert(not last.gone and math.abs(at(world, #world.bots)) > 400, "The new bot took the airlock at a player's dock")
 -- The docks beside a practice arena stand 210 studs to the side of their airlock. A bot from there still goes straight
 -- through the door, or it gets stuck on the frame.
-for _, speed in { 45, 60 } do
+for _, speed in { 113, 150 } do
 	world = open(speed, Vector3.new(0, 0, 2000), 790)
 	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
 end

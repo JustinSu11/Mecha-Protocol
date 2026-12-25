@@ -8,6 +8,7 @@ local Aim = require(ReplicatedStorage.Shared.Aim)
 local Boost = require(ReplicatedStorage.Shared.Boost)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local Saw = require(ReplicatedStorage.Shared.Saw)
@@ -91,6 +92,9 @@ local SWITCH_AFTER = 5
 -- this share of its speed ahead, because it slides along a wreck.
 local STUCK_STUDS, STUCK_AFTER, SLIDING = 8, 2, 0.25
 local BACK_OUT_FOR = 1.5
+-- Wheels and tracks get this many seconds to turn along an obstacle before they can count as stuck there. The faster a mech
+-- is, the more studs it has to get in the time above, and turning takes up most of that.
+local TURN_FOR = 4
 -- One that moves back and forth between wrecks isn't stuck by that. So when it sees its target and doesn't get this many
 -- studs away in this many seconds, it goes straight toward it for a while.
 local CAGE, CAGED_AFTER, LEAVE_FOR = 40, 6, 3
@@ -104,8 +108,8 @@ local FORGET_AFTER = 2
 -- Slower than this counts as standing still, in studs per second.
 local STILL = 3
 -- A flying bot looks for higher ground and walls this far ahead, so it has time to get over them. It looks down from
--- this far above its middle, in studs.
-local FLY_LOOK, LOOK_FROM = 300, 300
+-- this far above its middle, in studs. Roblox casts no block longer than 512.
+local FLY_LOOK, LOOK_FROM = 500, 300
 -- A melee bot this many studs from the middle of its enemy goes for what is left of it.
 local CLOSE = 400
 -- The longest ray down to the ground, and the longest shape cast that Roblox allows.
@@ -115,8 +119,10 @@ local FAR_DOWN, FARTHEST = 4000, 1024
 local OVERHEAD = 4
 -- On wheels or tracks a melee bot drives at where its enemy will be after this many seconds.
 local LEAD = 0.25
+-- It drives at full speed once it points this close at its enemy: the cosine of 30 degrees.
+local AHEAD = math.cos(math.rad(30))
 -- Thrusters that push a mech forward by less than this, in studs a second, aren't worth holding the key for.
-local LEAST_PUSH = 5
+local LEAST_PUSH = 5 * Pace
 
 local bots: { [Model]: Bot } = {}
 local random = Random.new()
@@ -357,6 +363,10 @@ local function standsWell(bot: Bot, position: Vector3, now: number)
 	bot.cagedFrom, bot.cagedAt = position, now
 end
 
+local function isTurning(detour: Detour.Detour?, now: number): boolean
+	return detour ~= nil and not detour.turned and now < detour.endsAt - detour.lasts + TURN_FOR
+end
+
 local function think(mech: Model, bot: Bot, now: number)
 	local root = mech.PrimaryPart
 	if not root then
@@ -474,8 +484,10 @@ local function think(mech: Model, bot: Bot, now: number)
 			local flat = Vector3.new(forward.X, 0, forward.Z)
 			local off = if flat.Magnitude > 0.1 then math.acos(math.clamp(flat.Unit:Dot(toward), -1, 1)) else 0
 			local flatFar = ((spot - position) * Vector3.new(1, 0, 1)).Magnitude
-			bot.gear = BotBrain.lineUp(flatFar, off, speed / (turnRate * Steering.turn(steer, 1)), bot.gear)
-			bot.direction *= bot.gear
+			-- The slowest way to turn as fast as it can takes the least room. Until it points at its enemy it drives like that.
+			local easy = Steering.easy(steer)
+			bot.gear = BotBrain.lineUp(flatFar, off, speed * easy / (turnRate * Steering.turn(steer, easy)), bot.gear)
+			bot.direction *= bot.gear * (if bot.gear < 0 or math.cos(off) < AHEAD then easy else 1)
 		else
 			bot.gear = 1
 		end
@@ -491,7 +503,11 @@ local function think(mech: Model, bot: Bot, now: number)
 	local least = if sees then STUCK_STUDS else math.max(STUCK_STUDS, speed * STUCK_AFTER * SLIDING)
 	if bot.stays then
 		bot.direction = Vector3.zero
-	elseif isOn or ((not touches or bot.gear < 0) and (position - bot.movedFrom).Magnitude > least) then
+	elseif
+		isOn
+		or ((not touches or bot.gear < 0) and (position - bot.movedFrom).Magnitude > least)
+		or isTurning(bot.detour, now)
+	then
 		bot.movedFrom, bot.movedAt = position, now
 		if bot.onSince and now - bot.onSince > bot.skill.holds and now >= bot.backOutUntil then
 			bot.backOutUntil, bot.onSince = now + BACK_OUT_FOR, nil

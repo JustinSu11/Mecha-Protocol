@@ -94,7 +94,8 @@ for job, health in HEALTH do
 	close(`{job}: health`, part.health, part.power / 5 * health * 32 / 2100, 0.01)
 end
 
--- Top speeds, with wheels at 110 studs a second.
+-- Top speeds, with wheels at 110 studs a second, 2.5 times as fast for the arena that is 2.5 times as wide. They are
+-- whole numbers.
 local SPEED: { [string]: number } = {
 	Wheel = 200,
 	SpiderLeg = 180,
@@ -105,6 +106,6 @@ local SPEED: { [string]: number } = {
 	Leg = 150,
 }
 for job, speed in SPEED do
-	close(`{job}: speed`, Parts.list[`Junk{job}`].speed or 0, speed / 200 * 110, 0.01)
+	close(`{job}: speed`, Parts.list[`Junk{job}`].speed or 0, speed / 200 * 110 * 2.5, 0.01)
 end
 print("ok: guns, health and speeds stand to each other as in Robocraft's last version")
