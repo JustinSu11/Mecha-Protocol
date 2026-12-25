@@ -336,6 +336,14 @@ workspace:GetAttributeChangedSignal("CombShow"):Connect(function()
 		warn(`COMB PROBLEM: no age in {wanted}`)
 		return
 	end
-	still(wanted, wanted:find("Break") ~= nil, wanted:sub(1, 3) == "Big", wanted:find("Calm") ~= nil or wanted:sub(1, 3) == "At ", age, mine)
+	local isFar = wanted:sub(1, 3) == "At "
+	still(
+		wanted,
+		wanted:find("Break") ~= nil,
+		wanted:sub(1, 3) == "Big",
+		isFar or wanted:find("Calm") ~= nil,
+		if isFar then 1 else age,
+		mine
+	)
 end)
 print("COMB ready")
