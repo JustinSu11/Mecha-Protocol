@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
@@ -145,7 +146,12 @@ local function strengthOf(mech: Model): string?
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local distance = (root.Position - camera.CFrame.Position).Magnitude
 	local wake = wakes[mech]
-	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, wake and wake.strength)
+	return Detail.wake(
+		MechSize.looksAway(mech, distance),
+		isPhone,
+		GuiService.ReducedMotionEnabled,
+		wake and wake.strength
+	)
 end
 
 -- What a wake hangs on. The block that gets hit stays put while the model on it walks, aims and rolls, and the effect
