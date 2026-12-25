@@ -112,7 +112,9 @@ class Places:
         if self.detour(circles) > max(self.detour([]), LONGER):
             return False
         circles = np.array(circles)
-        under = footing.over_sea(S.H, circles[:, 0], circles[:, 1])
+        ways = np.linspace(0, 2 * np.pi, 9)[:, None]
+        around = circles[:, 2] * np.r_[0, np.ones(8)][:, None]
+        under = footing.over_sea(S.H, circles[:, 0] + around * np.cos(ways), circles[:, 1] + around * np.sin(ways))
         if np.median(under) - under.min() > footing.HIGHEST:
             return False  # it would reach out over an edge
         if not S.clear_of(circles) or S.gaps(circles) or not S.check(circles):
