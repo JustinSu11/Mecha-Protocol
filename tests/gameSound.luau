@@ -64,7 +64,7 @@ end
 
 -- A harder hit is louder, and one bullet is still heard.
 local hit = GameSound.hit
-assert(hit(270) > hit(168) and hit(168) == 1 and hit(168) > hit(24) and hit(0) > 0 and hit(100000) <= 1.5)
+assert(hit(360) > hit(224) and hit(224) == 1 and hit(224) > hit(32) and hit(0) > 0 and hit(100000) <= 1.5)
 assert(GameSound.clash(200) == 1 and GameSound.clash(20) < 1 and GameSound.clash(1) > 0 and GameSound.clash(9999) == 1)
 -- A small hop is only heard as steps, and a deep fall is louder than a short one.
 assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(120) > GameSound.land(70))

@@ -207,7 +207,7 @@ end
 -- The least time between two hits on one mech, in seconds, so that four machine guns don't become one long rattle.
 GameSound.HIT_GAP = 0.08
 -- A hit as hard as a Junk-Grade cannon's plays at full volume. The quietest and the loudest hit, next to that one.
-local FULL_HIT, QUIETEST, LOUDEST = 168, 0.25, 1.25
+local FULL_HIT, QUIETEST, LOUDEST = 224, 0.25, 1.25
 
 -- How loud a hit of `damage` is.
 function GameSound.hit(damage: number): number
