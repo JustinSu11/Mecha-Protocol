@@ -3,7 +3,7 @@
 import re, sys, pathlib
 repo, out = pathlib.Path(sys.argv[1]), sys.argv[2]
 SOUNDS = {"SoundFiles.luau", "UiSound.luau"}
-USED = SOUNDS | {"FxImages.luau", "UiImages.luau", "PartAuras.luau", "Emotes.luau"}
+USED = SOUNDS | {"FxImages.luau", "UiImages.luau", "PartAuras.luau", "Emotes.luau", "FxMeshes.luau"}
 rows, seen = [], set()
 for path in sorted((repo / "src").rglob("*.luau")):
     key = ""
@@ -16,7 +16,7 @@ for path in sorted((repo / "src").rglob("*.luau")):
             if asset in seen or path.name not in USED:
                 continue
             seen.add(asset)
-            kind = "Animation" if path.name == "Emotes.luau" else "Sound" if path.name in SOUNDS else "Image"
+            kind = "Mesh" if path.name == "FxMeshes.luau" else "Animation" if path.name == "Emotes.luau" else "Sound" if path.name in SOUNDS else "Image"
             rows.append((kind, f"{path.stem}.{key}", asset))
 body = "\n".join(f'\t{{ "{k}", "{n}", "{a}" }},' for k, n, a in rows)
 pathlib.Path(out).write_text(f'''-- Made by make-loads.py. Asks Roblox for every picture, sound and animation that the code names and prints LOADS lines.
@@ -38,13 +38,29 @@ for _, one in LIST do
 		local animation = Instance.new("Animation")
 		animation.AnimationId = id
 		table.insert(items, animation)
-	else
+	elseif one[1] == "Image" then
 		local decal = Instance.new("Decal")
 		decal.Texture = id
 		table.insert(items, decal)
 	end
 end
 local good, heard = 0, {{}}
+-- An effect's mesh becomes a part the way the game does it.
+for _, one in LIST do
+	if one[1] == "Mesh" then
+		local id = "rbxassetid://" .. one[3]
+		heard[id] = true
+		local isThere, made = pcall(function()
+			return game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri(id))
+		end)
+		if isThere then
+			good += 1
+			made:Destroy()
+		else
+			warn("LOADS NOT", names[id], id, made)
+		end
+	end
+end
 ContentProvider:PreloadAsync(items, function(id: string, status: Enum.AssetFetchStatus)
 	heard[id] = true
 	if status == Enum.AssetFetchStatus.Success then
@@ -63,4 +79,4 @@ for _, item in items do
 	item:Destroy()
 end
 ''')
-print(len(rows), {k: sum(r[0] == k for r in rows) for k in ("Image", "Sound", "Animation")})
+print(len(rows), {k: sum(r[0] == k for r in rows) for k in ("Image", "Sound", "Animation", "Mesh")})

@@ -38,6 +38,8 @@ local LIST = {
 	{ "Image", "UiImages.Border11", "73951601766585" },
 	{ "Image", "UiImages.Border12", "85108859467254" },
 	{ "Image", "UiImages.Star", "94369511766202" },
+	{ "Image", "UiImages.LoadingJoin", "87052544327641" },
+	{ "Image", "UiImages.LoadingHome", "78316733971931" },
 	{ "Image", "UiImages.BuyPlate", "113476064234255" },
 	{ "Animation", "Emotes.", "507770239" },
 	{ "Animation", "Emotes.", "507770453" },
@@ -63,6 +65,8 @@ local LIST = {
 	{ "Image", "FxImages.Ring", "124147885145102" },
 	{ "Image", "FxImages.Shard", "75355545018276" },
 	{ "Image", "FxImages.Star", "100486839126555" },
+	{ "Mesh", "FxMeshes.ShieldBall", "86791219605287" },
+	{ "Mesh", "FxMeshes.ShieldTile", "129212034074620" },
 	{ "Sound", "SoundFiles.Cannon", "75790607242698" },
 	{ "Sound", "SoundFiles.CannonHit", "134366468414228" },
 	{ "Sound", "SoundFiles.CannonGround", "130683041367337" },
@@ -167,13 +171,29 @@ for _, one in LIST do
 		local animation = Instance.new("Animation")
 		animation.AnimationId = id
 		table.insert(items, animation)
-	else
+	elseif one[1] == "Image" then
 		local decal = Instance.new("Decal")
 		decal.Texture = id
 		table.insert(items, decal)
 	end
 end
 local good, heard = 0, {}
+-- An effect's mesh becomes a part the way the game does it.
+for _, one in LIST do
+	if one[1] == "Mesh" then
+		local id = "rbxassetid://" .. one[3]
+		heard[id] = true
+		local isThere, made = pcall(function()
+			return game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri(id))
+		end)
+		if isThere then
+			good += 1
+			made:Destroy()
+		else
+			warn("LOADS NOT", names[id], id, made)
+		end
+	end
+end
 ContentProvider:PreloadAsync(items, function(id: string, status: Enum.AssetFetchStatus)
 	heard[id] = true
 	if status == Enum.AssetFetchStatus.Success then
