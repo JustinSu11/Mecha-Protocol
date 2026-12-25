@@ -310,8 +310,8 @@ Geyser_teal
 Geyser_slate
 Geyser_bone
 Geyser_red
-Geyser_ochre
 Geyser_sage
+Geyser_ochre
 pipe_rack_slate
 pipe_rack_any
 pipe_rack_bone
