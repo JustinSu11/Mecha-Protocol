@@ -2,7 +2,7 @@
 -- Test only, in the Edit session of the hangar's local copy, after its setup.
 --   local film = require(game.ReplicatedStorage.KingpinTest.run)
 --   film.still(8.6)            one frozen moment (seconds of the film)
---   film.still(8.6, { yard = { sun = 3, exposure = 0.4 } })       the same with other light, for this call
+--   film.still(8.6, { land = { sun = 3 } })       the same with other light, for this call
 --   film.play(0, 27.65)        plays that part: 1 second black, the film, 1 second black. Returns the frame rate when it's over
 --   film.chart("sky" / "card" / "gui"), then film.unchart()
 --   film.off()                 gives everything back
@@ -42,7 +42,6 @@ local function film()
 		local arena = yard and yard:FindFirstChild("Arena")
 		if arena then arena.Parent = nil; run.arena = { arena, yard } end
 		kit.yard = yard
-		kit.half = 0.5 -- Studio draws a local picture of 2048 at 1024
 		now = Player.new(kit)
 		now.said = kit.said
 		curtain = Instance.new("ScreenGui")
@@ -59,11 +58,6 @@ function run.off()
 	if curtain then curtain:Destroy(); curtain = nil end
 	if run.arena then run.arena[1].Parent = run.arena[2]; run.arena = nil end
 end
--- other light to choose from
-local OTHER = {
-	B = { fall = { sun = 5, exposure = 0.6 }, yard = { sun = 3.5, exposure = 0.5, ambient = "2C3660", outdoor = "3A4A88" }, void = { sun = 4, exposure = 0.7, ambient = "2A2240", outdoor = "2A2240" }, show = { sun = 3, exposure = 0.5, ambient = "2C3660", outdoor = "3A4A88" } },
-	C = { fall = { sun = 8, exposure = 1, ambient = "4A4A78", outdoor = "4A4A78" }, yard = { sun = 6, exposure = 0.9, spec = 1 }, void = { sun = 8, exposure = 1.2, ambient = "4A3A70", outdoor = "4A3A70" }, show = { sun = 6, exposure = 0.9, spec = 1 } },
-}
 -- a color chart as sky, as a card in the world and as a picture on the screen, to measure how Roblox changes the colors
 function run.chart(kind)
 	run.off()
@@ -105,7 +99,6 @@ function run.chart(kind)
 	return `chart {kind} stands, call run.unchart() after the picture`
 end
 function run.still(T, other)
-	if type(other) == "string" then other = OTHER[other] end
 	local it = film()
 	if tick_ then tick_:Disconnect(); tick_ = nil end
 	local was = {}
@@ -115,9 +108,8 @@ function run.still(T, other)
 	for at, value in was do it.looks[at[1]][at[2]] = value end
 	return `{T} s stands. {it.said}. Camera {workspace.CurrentCamera.CFrame.Position}, view {workspace.CurrentCamera.ViewportSize}`
 end
-function run.play(from, to, other)
+function run.play(from, to)
 	local it = film()
-	for name, values in OTHER[other] or {} do for key, value in values do it.looks[name][key] = value end end
 	it.relight()
 	-- every shot once, unseen, so that its pictures are loaded and stay
 	Player.KEEP = true

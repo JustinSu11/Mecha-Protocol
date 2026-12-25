@@ -12,6 +12,10 @@ local function mix(a, b, t) return a + (b - a) * t end
 local function clamp(x) return math.clamp(x, 0, 1) end
 local function io(x) x = clamp(x); return x * x * (3 - 2 * x) end
 local function ss(a, b, x) return io((x - a) / (b - a)) end
+local function shine(color, exposure) -- a neon color that looks at this exposure as `color` does at 0
+	local k = 2 ^ (-exposure / 4.4)
+	return Color3.new(color.R * k, color.G * k, color.B * k)
+end
 local function pulse(t, at, long) return if t < at then 0 else math.max(0, 1 - (t - at) / long) ^ 2 end
 local function make(class, props, parent)
 	local it = Instance.new(class)
@@ -57,16 +61,24 @@ local OUT = 1500
 local HIT = 6.45 + 1.05 -- the crate strikes the ground
 local LASTS = 27.65
 
--- The light of each shot. sun = where it comes from in the shot's own axes. lamps = { where, color, brightness, reach, follows }, seen
--- from the crate or the gun. `follows` = what it rises and falls with: a lamp of the film ("warm", "gem1", "inside" ...) or "fire"
+-- The light of each shot, measured in Studio lamp by lamp and mixed so that it comes closest to the film. sun = where it comes from in the
+-- shot's own axes. lamps = { where, color, brightness, reach, what it rises and falls with, stands still }, seen from the crate or the gun.
+-- `exposure` leaves room for the reflections on the gold, which can't go over 1.
 local LOOKS = {
-	day = { bloom = { 0.3, 30, 1.6 } },
-	fall = { ambient = "2A2A48", outdoor = "343A6A", sun = 3, tint = "8F7CFF", from = V(0.16, 0.30, 0.94), spec = 1, diffuse = 0.8, exposure = 0.2, bloom = { 0.6, 32, 1 }, lamps = { { V(-6, -26, -26), "fire", 14, 60, "fire" }, { V(34, 30, -34), "FFD9A0", 6, 60 }, { V(-34, 20, -30), "9FA8FF", 5, 60 } } },
-	yard = { ambient = "20294C", outdoor = "2C3A70", sun = 2, tint = "C8D6FF", from = V(28, 24, 17), spec = 0.6, diffuse = 0.4, exposure = 0.2, glow = 0.4, bloom = { 0.8, 36, 1 }, lamps = { { V(-26, 34, -30), "FFE2B8", 7, 60 }, { V(34, 26, -26), "8F9CFF", 5, 60 }, { V(0, 6, -28), "FF3B3B", 7, 60, "heat" }, { V(-30, 6, 6), "FF3B3B", 6, 60, "heat" }, { V(30, 6, 6), "FF3B3B", 6, 60, "heat" } } },
-	void = { ambient = "14101F", outdoor = "14101F", sun = 2.2, tint = "9FC4FF", from = V(0.5, 0.75, 0.45), spec = 1, diffuse = 0.3, exposure = 0.25, bloom = { 0.8, 30, 0.95 }, lamps = { { V(6, 9, 14), "7A3CFF", 8, 60 }, { V(10, 6, -8), "FFE6D0", 3, 60 }, { V(14, -8, -4), "9F7CFF", 4, 60 } } },
-	show = { ambient = "20294C", outdoor = "2C3A70", sun = 1.6, tint = "C8D6FF", from = V(0.55, 0.7, 0.45), spec = 0.7, diffuse = 0.4, exposure = 0.2, bloom = { 0.8, 36, 1 }, lamps = {} },
+	day = { ambient = "4C3A38", sun = 0, tint = "FFFFFF", from = V(0.5, 0.66, -0.56), spec = 0.079, exposure = 1, glow = 0.25, lamps = {} },
+	fall = { ambient = "463C46", sun = 1.35, tint = "4E00FF", from = V(0.16, 0.3, 0.94), spec = 1, exposure = 1, glow = 0, lamps = { { V(34, 30, -34), "FFCF95", 0.6, 60 }, { V(-6, -26, -26), "FF7C6F", 0.75, 60, "fire" } } },
+	punch = { ambient = "463C46", sun = 1.35, tint = "4E00FF", from = V(0.16, 0.3, 0.94), spec = 1, exposure = 1, glow = 0, lamps = { { V(34, 30, -34), "FFCF95", 0.6, 60 }, { V(-6, -26, -26), "FF7C6F", 0.75, 60, "fire" } } },
+	wide = { ambient = "2B1F1D", sun = 0.833, tint = "C7C7FF", from = V(0.1, 0.602, 0.792), spec = 0.912, exposure = 2, glow = 0.125, lamps = { { V(18, 66, -80), "FFC8E3", 0.26, 120 }, { V(70, 56, 37), "EBB4FF", 0.6, 120 }, { V(-42, 16, -17), "FF8686", 0.25, 60, "red" }, { V(0, 5, -20), "FF616F", 0.125, 60, "red" }, { V(-20, 5, 10), "FF616F", 0.125, 60, "red" }, { V(20, 5, 10), "FF616F", 0.125, 60, "red" } } },
+	land = { ambient = "2B1F1D", sun = 0.833, tint = "C7C7FF", from = V(0.1, 0.602, 0.792), spec = 0.912, exposure = 2, glow = 0.125, lamps = { { V(18, 66, -80), "FFC8E3", 0.26, 120 }, { V(70, 56, 37), "EBB4FF", 0.6, 120 }, { V(-42, 16, -17), "FF8686", 0.25, 60, "red" }, { V(0, 5, -20), "FF616F", 0.125, 60, "red" }, { V(-20, 5, 10), "FF616F", 0.125, 60, "red" }, { V(20, 5, 10), "FF616F", 0.125, 60, "red" } } },
+	lock = { ambient = "222024", sun = 0.625, tint = "C1CCFF", from = V(0.1, 0.602, 0.792), spec = 1, exposure = 2, glow = 0.125, lamps = { { V(7, 34, -38), "FFD5C5", 0.135, 60 }, { V(70, 56, 37), "DCC7FF", 0.7, 120 }, { V(-80, 31, -42), "FFAA7C", 0.2, 120 }, { V(0, 5, -20), "FF5966", 0.075, 60 }, { V(-20, 5, 10), "FF5966", 0.075, 60 }, { V(20, 5, 10), "FF5966", 0.075, 60 }, { V(0, 20, -24), "FF3F3F", 0.9, 40, "gems" } } },
+	open = { ambient = "241F21", sun = 0.883, tint = "B0C0FF", from = V(0.1, 0.602, 0.792), spec = 0.912, exposure = 2, glow = 0.125, lamps = { { V(70, 56, 37), "FFADEB", 0.6, 120 }, { V(0, 40, 0), "FF6371", 0.9, 60, "red" }, { V(0, 20, -1), "FF5E66", 0.675, 60, "inside" }, { V(0, 5, -20), "FF5260", 0.15, 60 }, { V(-20, 5, 10), "FF5260", 0.15, 60 }, { V(20, 5, 10), "FF5260", 0.15, 60 } } },
+	rise = { ambient = "261E1D", sun = 0.667, tint = "B1BCFF", from = V(0.1, 0.602, 0.792), spec = 0.82, exposure = 2, glow = 0.125, lamps = { { V(70, 56, 37), "868BFF", 1.25, 120, "hole" }, { V(-80, 31, -42), "9082FF", 0.36, 120 }, { V(18, 66, -80), "CFC6FF", 0.16, 120 }, { V(0, 20, -1), "AA45FF", 0.375, 60, "hole" }, { V(0, 5, -20), "FF5966", 0.075, 60 }, { V(-20, 5, 10), "FF5966", 0.075, 60 }, { V(20, 5, 10), "FF5966", 0.075, 60 } } },
+	build = { ambient = "35313C", sun = 0.667, tint = "C9D3FF", from = V(-0.331, 0.331, -0.883), spec = 0.894, exposure = 1, glow = 0, lamps = { { V(10, -60, 40), "893FFF", 0.8, 120 }, { V(-30, 30, -80), "ADBCFF", 0.48, 120 }, { V(60, 70, 20), "D5D5FF", 0.48, 120 } } },
+	m1 = { ambient = "35313C", sun = 0.667, tint = "C9D3FF", from = V(-0.331, 0.331, -0.883), spec = 0.894, exposure = 1, glow = 0, lamps = { { V(10, -60, 40), "893FFF", 0.8, 120 }, { V(-30, 30, -80), "ADBCFF", 0.48, 120 }, { V(60, 70, 20), "D5D5FF", 0.48, 120 } } },
+	m2 = { ambient = "2F2522", sun = 0.243, tint = "FFB3F1", from = V(0.137, -0.824, 0.549), spec = 0.82, exposure = 1, glow = 0, lamps = { { V(30, 36, 10), "D3E1FF", 0.9, 60 }, { V(0, 0, 9), "96A4FF", 0.788, 60 }, { V(-30, 30, -80), "AAAAFF", 1, 120 } } },
+	show = { ambient = "31233C", sun = 0.957, tint = "BFB3FF", from = V(0.1, 0.602, 0.792), spec = 1, exposure = 1, glow = 0.25, lamps = { { V(-125, 26, -34), "9F98FF", 0.862, 120, "blast", true }, { V(0, 26, -34), "9F98FF", 0.862, 120, "blast", true }, { V(125, 26, -34), "9F98FF", 0.862, 120, "blast", true }, { V(-19.689, -9.012, -7.348), "92A8FF", 2.8, 120, "blast" }, { V(64.311, 9.988, -28.348), "FFBFFD", 1.575, 120, "vio" }, { V(164.311, 24.988, -72.348), "FFBFFD", 1.575, 120, "vio" } } },
 }
-local LOOK_OF = { day = "day", fall = "fall", punch = "fall", wide = "yard", land = "yard", lock = "yard", open = "yard", rise = "yard", build = "void", m1 = "void", m2 = "void", show = "show" }
+local BLOOM = { intensity = 0.3, size = 24, threshold = 2 }
 Player.LOOKS = LOOKS
 
 -- the eclipse's clock of the film, one value every 0.05 s, and from it: where the black disc stands (in sun radii), how dark it is, the rays
@@ -76,6 +88,27 @@ local function eclipse(t)
 	local u = mix(DUSK[x // 1 + 1], DUSK[x // 1 + 2], x % 1)
 	return 2.3 * (1 - io(u / 0.80)), clamp((u - 0.12) / 0.74) ^ 1.5, ss(0.72, 0.90, u)
 end
+
+-- What the film's lamps do in each shot, t = its seconds. 1 = as bright as in LOOKS
+local CURVES = {
+	red = function(id, t)
+		if id == "wide" then
+			local a = t - 1.05
+			return (if a < 0 then 0.5 * (t / 1.05) ^ 3 else mix(2.6, 0.7, 1 - (1 - clamp(a / 0.6)) ^ 1.6)) / 0.34
+		elseif id == "land" then return (0.34 + 0.5 * pulse(0.2 + t * 0.87, 0, 0.5)) / 0.34 end
+		return (0.26 + 0.5 * ss(0.1, 0.3, t)) / 0.76
+	end,
+	gems = function(_, t) -- one stone after the other
+		local all = 0
+		for _, at in { 0.15, 0.6, 1.05, 1.5 } do all += ss(at, at + 0.05, t) * (1 + 1.8 * pulse(t, at, 0.45)) end
+		return all / 2.1 + 1.5 * ss(2.56, 2.7, t)
+	end,
+	inside = function(_, t) return ss(0.14, 0.22, t) * (1 + 1.35 * pulse(t, 0.15, 0.5)) / 1.22 end,
+	leaving = function(_, t) return 1 - ss(0.35, 1.25, t) end,
+	hole = function(_, t) return ss(0.8, 2, t) / 0.42 * (1 - 0.5 * ss(2.35, 3.15, t)) end,
+	blast = function(_, t) local a = t - 1.6; return if a < 0 then 0 else ((1 - ss(0.45, 0.9, a)) * ss(0, 0.03, a) + math.exp(-a * 5)) / 1.78 end,
+	vio = function(_, t) return (200 + 500 * pulse(t, 1.6, 0.9) + 120 * ss(0.5, 1.5, t) * (1 - ss(1.6, 1.8, t))) / 733 end,
+}
 
 -- ---- the copied movements. tracks.json says what lies where in the buffer; whole numbers are stored as steps from one moment to the next
 local Track = {}
@@ -228,7 +261,7 @@ function Player.new(kit)
 	local GUN = { Accent = hex("C9A76A"), Primary = hex("55527A"), Hardware = hex("2A2C3A") }
 	for _, one in table_.gun do
 		local look = one.look
-		local part = piece(one.m[1], if look == "Glow" then "neon" elseif look == "Void" then "void" else "steel", if look == "Glow" then hex("9A6BFF") else GUN[look], gunGroup)
+		local part = piece(one.m[1], if look == "Glow" then "neon" elseif look == "Void" then "void" else "steel", if look == "Glow" then hex("5C4D95") else GUN[look], gunGroup)
 		table.insert(gun, { part = part, i = one.at - 1, mid = at3(one.m[2]), size = at3(one.m[3]), lit = one.lit, look = look, skin = part:FindFirstChildOfClass("SurfaceAppearance"), color = part.Color, on = true })
 	end
 
@@ -254,7 +287,7 @@ function Player.new(kit)
 		lamps = { of = look }
 		for i, one in look.lamps or {} do
 			local holder = make("Part", { Transparency = 1, Size = V(1, 1, 1), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Locked = true }, folder)
-			lamps[i] = { holder = holder, light = make("PointLight", { Color = if one[2] == "fire" then Color3.new(1, 1, 1) else hex(one[2]), Brightness = one[3], Range = one[4] }, holder), one = one }
+			lamps[i] = { holder = holder, light = make("PointLight", { Color = hex(one[2]), Brightness = one[3], Range = one[4] }, holder), one = one }
 		end
 	end
 
@@ -263,7 +296,7 @@ function Player.new(kit)
 		local p = plates[name]
 		local out = { p = p, labels = {}, name = name }
 		for i = 1, math.ceil(#p.t / (p.cols * p.rows)) do
-			out.labels[i] = make("ImageLabel", { BackgroundTransparency = 1, Image = kit.picture(`{name}-{i}`), ImageRectSize = Vector2.new(p.w, p.h) * kit.half, ZIndex = z, Size = UDim2.fromOffset(1, 1) }, parent)
+			out.labels[i] = make("ImageLabel", { BackgroundTransparency = 1, Image = kit.picture(`{name}-{i}`), ImageRectSize = Vector2.new(p.w, p.h), ZIndex = z, Size = UDim2.fromOffset(1, 1) }, parent)
 		end
 		return out
 	end
@@ -304,7 +337,7 @@ function Player.new(kit)
 			label.Size = if mine then size else UDim2.fromOffset(1, 1)
 			label.AnchorPoint = if mine then Vector2.new(0.5, 0.5) else Vector2.zero
 			label.Position = if mine then middle else UDim2.fromScale(0, 0)
-			if mine then local own = cell % per; label.ImageRectOffset = Vector2.new(own % p.cols * p.px + 2, own // p.cols * p.py + 2) * kit.half end
+			if mine then local own = cell % per; label.ImageRectOffset = Vector2.new(own % p.cols * p.px + 2, own // p.cols * p.py + 2) end
 		end
 	end
 
@@ -415,26 +448,41 @@ function Player.new(kit)
 			elseif item:IsA("SurfaceGui") then table.insert(yardSigns, { item, item.Brightness, item.LightInfluence }) end
 		end
 	end
-	-- what stands where the letters stand, or where the crate lands, is unseen while the film is there
+	-- what stands where the letters stand, or where the crate lands, leaves the world while the film is there
 	if kit.yard then
+		local away = make("Folder", { Name = "Away" }, nil)
+		local list = {}
 		for _, item in kit.yard:GetDescendants() do
 			if item:IsA("BasePart") and item.Transparency < 1 and item.Position.Y + item.ExtentsSize.Y / 2 > F.Y + 12 then
 				for _, spot in { { F, -300, 300, -330, 300 }, { SHOW, -1100, 1100, -380, 900 } } do
 					local own = spot[1]:PointToObjectSpace(item.Position)
-					if own.X > spot[2] and own.X < spot[3] and own.Z > spot[4] and own.Z < spot[5] and own.Y > 0 and own.Y < 400 then set(item, "Transparency", 1); break end
+					if own.X > spot[2] and own.X < spot[3] and own.Z > spot[4] and own.Z < spot[5] and own.Y > 0 and own.Y < 400 then table.insert(list, { item, item.Parent }); break end
 				end
 			end
 		end
+		for _, one in list do one[1].Parent = away end
+		table.insert(undo, function() for _, one in list do one[1].Parent = one[2] end; away:Destroy() end)
 	end
 	local glowIs = -1
 	local function yardLamps(strength, warm) -- in steps, because it touches thousands of pieces
-		local key = math.round(strength * 12) / 12
+		local key = 2 ^ (math.round(math.log(strength, 2) * 4) / 4)
 		if key == glowIs then return end
 		glowIs = key
 		local tint = Color3.new(1, 1, 1):Lerp(hex("FFB46A"), warm)
+		local neon = key ^ (1 / 4.4)
 		for _, one in yardGlow do one[1].EmissiveStrength = one[2] * key; one[1].EmissiveTint = if key == 1 then one[3] else tint end
 		for _, one in yardSigns do one[1].Brightness = one[2] * key end
-		for _, one in yardNeon do local c = one[2]; one[1].Color = if key == 1 then c else Color3.new(c.R * tint.R * math.min(key, 1), c.G * tint.G * math.min(key, 1), c.B * tint.B * math.min(key, 1)) end
+		for _, one in yardNeon do local c = one[2]; one[1].Color = if key == 1 then c else Color3.new(c.R * tint.R * neon, c.G * tint.G * neon, c.B * tint.B * neon) end
+	end
+	-- what glows on the film's own pieces is worked out for exposure 0
+	local filmGlows, filmGlowIs = {}, -1
+	for _, all in { crateGroup, ground, gunGroup } do for _, item in all:GetDescendants() do
+		if item:IsA("SurfaceAppearance") and item.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None then table.insert(filmGlows, { item, item.EmissiveStrength }) end
+	end end
+	local function filmGlow(share)
+		if math.abs(share - filmGlowIs) < 0.03 then return end
+		filmGlowIs = share
+		for _, one in filmGlows do one[1].EmissiveStrength = one[2] * share end
 	end
 	table.insert(undo, function() yardLamps(1, 0) end)
 	-- the sun on the day's sky: 32 small pictures of how the black disc slides over it, each fading into the next
@@ -448,22 +496,24 @@ function Player.new(kit)
 		table.insert(panes.day.cards, { part, CFrame.lookAlong(Vector3.zero, pane.f) * CF(pane.l * FAR + (own.X + 256) * (pane.r - pane.l) * FAR / 2048, pane.t * FAR - (own.Y + 256) * (pane.t - pane.b) * FAR / 1024, 4 - FAR) })
 		for layer = 1, 2 do
 			dusk[layer] = {}
-			for sheet = 1, 2 do dusk[layer][sheet] = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(`dusk-{sheet}`), ImageRectSize = Vector2.new(508, 508) * kit.half, ZIndex = layer }, face) end
+			for sheet = 1, 8 do dusk[layer][sheet] = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kit.picture(`dusk-{sheet}`), ImageRectSize = Vector2.new(508, 508), ZIndex = layer }, face) end
 		end
 	end
 	local function drawSun(t) -- t = seconds of the day shot
 		local x = math.clamp(t / 0.09, 0, 31)
 		for layer = 1, 2 do
 			local cell = math.min(x // 1 + layer - 1, 31)
-			for sheet = 1, 2 do
-				local label, mine = dusk[layer][sheet], cell // 16 + 1 == sheet
+			for sheet = 1, 8 do
+				local label, mine = dusk[layer][sheet], cell // 4 + 1 == sheet
 				label.ImageTransparency = if not mine then 1 elseif layer == 1 then 0 else 1 - x % 1
-				if mine then label.ImageRectOffset = Vector2.new(cell % 4 * 512 + 2, cell % 16 // 4 * 512 + 2) * kit.half end
+				if mine then label.ImageRectOffset = Vector2.new(cell % 2 * 512 + 2, cell % 4 // 2 * 512 + 2) end
 			end
 		end
 	end
 
-	local FIRE_COLD, FIRE_HOT, TOT = hex("DFE8FF"), hex("FF2D2D"), 0.56
+	local FIRE_COLD, TOT = hex("DFE8FF"), 0.56
+	local TUBE = hex("995A62")
+	local GEM, GEM_LIT = hex("5A0A10"), hex("FF2A2A")
 	local lastShot
 	local function draw(T)
 		T = math.clamp(T, 0, LASTS - 1e-3)
@@ -484,7 +534,7 @@ function Player.new(kit)
 		local eye = camera.CFrame.Position
 
 		-- light
-		local look = LOOKS[id] or LOOKS[LOOK_OF[id]]
+		local look = LOOKS[id]
 		local day, prog, dark, rays = kit.day, 0, 1, 0
 		if id == "day" then prog, dark, rays = eclipse(t) end
 		if lastShot ~= id then
@@ -502,19 +552,20 @@ function Player.new(kit)
 		end
 		show(ground, T >= HIT and T < 17.45)
 		local P = tr.P
+		local leave = if id == "rise" then clamp((t - 0.9) / 1.7) else 0 -- the hole takes the light of the yard
 		if id == "day" then
-			local n = LOOKS.yard
+			local n = LOOKS.day
 			paint.Contrast, paint.Saturation, paint.TintColor = mix(day.grade.contrast, 0, dark), mix(day.grade.saturation, 0, dark), day.grade.tint:Lerp(Color3.new(1, 1, 1), dark)
-			bloom.Intensity, bloom.Size, bloom.Threshold = mix(0.3, n.bloom[1], dark), 30, mix(1.6, n.bloom[3], dark)
-			Lighting.Ambient, Lighting.OutdoorAmbient = day.ambient:Lerp(hex(n.ambient), dark), day.outdoors:Lerp(hex(n.outdoor), dark)
-			Lighting.Brightness, Lighting.ColorShift_Top = mix(day.sun, 0.25, dark), Color3.new():Lerp(hex(n.tint), dark)
-			Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale = mix(day.specular, n.spec, dark), mix(day.diffuse, n.diffuse, dark)
+			bloom.Intensity, bloom.Size, bloom.Threshold = BLOOM.intensity, mix(30, BLOOM.size, dark), mix(1.6, BLOOM.threshold, dark)
+			Lighting.Ambient, Lighting.OutdoorAmbient = day.ambient:Lerp(hex(n.ambient), dark), day.outdoors:Lerp(hex(n.ambient), dark)
+			Lighting.Brightness, Lighting.ColorShift_Top = mix(day.sun, n.sun, dark), Color3.new():Lerp(hex(n.tint), dark)
+			Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale = mix(day.specular, n.spec, dark), mix(day.diffuse, 0, dark)
 			Lighting.ExposureCompensation = mix(day.exposure, n.exposure, dark)
 		else
 			paint.Contrast, paint.Saturation, paint.TintColor = 0, 0, Color3.new(1, 1, 1)
-			bloom.Intensity, bloom.Size, bloom.Threshold = look.bloom[1] * P:at(x, 4) / 0.45, look.bloom[2], look.bloom[3]
-			Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.Brightness, Lighting.ColorShift_Top = hex(look.ambient), hex(look.outdoor), look.sun, hex(look.tint)
-			Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale = look.spec, look.diffuse
+			bloom.Intensity, bloom.Size, bloom.Threshold = BLOOM.intensity * P:at(x, 4) / 0.45, BLOOM.size, BLOOM.threshold
+			Lighting.Ambient, Lighting.OutdoorAmbient, Lighting.Brightness, Lighting.ColorShift_Top = hex(look.ambient), hex(look.ambient), look.sun * (if id == "rise" then 1 - 0.4 * leave else 1), hex(look.tint)
+			Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale = look.spec, 0
 			Lighting.ExposureCompensation = look.exposure + math.log(P:at(x, 5), 2)
 		end
 		if id == "day" then
@@ -527,13 +578,15 @@ function Player.new(kit)
 			drawSun(t)
 		end
 
-		local bright = CARD / 2 ^ Lighting.ExposureCompensation
+		local exposure = Lighting.ExposureCompensation
+		local bright = CARD / 2 ^ exposure
+		filmGlow(2 ^ -exposure)
 		if shot.pane then
 			for _, one in panes[shot.pane].cards do one[1].CFrame = CF(eye) * F.Rotation * one[2] end
 			for _, face in panes[shot.pane].faces do face.Brightness = bright end
 		end
 		wallFace.Brightness = bright
-		yardLamps(if id == "day" then mix(1, LOOKS.yard.glow, dark) else look.glow or LOOKS.yard.glow, if id == "day" then dark else 1)
+		if shot.pane == "day" then yardLamps(mix(1, look.glow, dark), dark) elseif shot.place == "yard" then yardLamps(look.glow * (1 - 0.8 * leave) * (if id == "wide" then 0.4 + 0.6 * clamp(t / 0.85) else 1), 1) end
 
 		-- the crate
 		local around = base
@@ -582,8 +635,8 @@ function Player.new(kit)
 			for _, one in glows do
 				local c = if one.gem then order[one.at:sub(1, 7)] or 2 else (if one.at == "lid" then 1 else 0)
 				local on = clamp(tr.glow:at(x, c))
-				one.part.Color = hex("2A0608"):Lerp(if shot.place == "sky" then hex("FFC460") else hex("FF2A2A"), on)
-				one.part.Material = if on > 0.12 then Enum.Material.Neon else Enum.Material.Glass
+				if one.gem then one.part.Color = GEM:Lerp(GEM_LIT, on); one.part.Material = Enum.Material.Glass
+				else one.part.Color = shine(hex("2A0608"):Lerp(if shot.place == "sky" then hex("9A7038") else hex("924E4F"), on), exposure); one.part.Material = if on > 0.12 then Enum.Material.Neon else Enum.Material.Glass end
 			end
 		end
 
@@ -637,7 +690,7 @@ function Player.new(kit)
 				if one.on ~= on then
 					one.on = on
 					if one.skin then one.skin.Parent = if on then one.part else nil end
-					one.part.Color = if on then one.color else hex("020204")
+					one.part.Color = if on then shine(one.color, if one.look == "Glow" then exposure else 0) else hex("020204")
 					one.part.Material = if not on then Enum.Material.SmoothPlastic elseif one.look == "Glow" then Enum.Material.Neon else Enum.Material.Metal
 				end
 			end
@@ -650,20 +703,20 @@ function Player.new(kit)
 			local row = rows[math.clamp(math.floor(t * 30) + 1, 1, #rows)]
 			for i, one in tubes do
 				local k = clamp((row[i] - 0.1) / 2)
-				for _, part in one do part.Color = hex("2A0A0C"):Lerp(kit.color, clamp(k * 1.2)); part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass end
-				tubeLamps[i].Brightness = 5 * k
+				for _, part in one do part.Color = shine(hex("2A0A0C"):Lerp(TUBE, clamp(k * 1.2)), exposure); part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass end
+				tubeLamps[i].Brightness = 0.5 * k
 			end
 		end
 
 		-- lamps
-		local fire = FIRE_COLD:Lerp(FIRE_HOT, if id == "fall" then io((t - TOT) / 0.12) else 1)
 		local flicker = 1 + 0.18 * math.noise(T * 14, 3) + (if id == "fall" and t > TOT then 0.7 * math.max(0, 1 - (t - TOT) / 0.5) else 0)
 		for _, lamp in lamps do
 			if type(lamp) == "table" and lamp.holder then
 				local follows = lamp.one[5]
-				lamp.holder.CFrame = around * CF(lamp.one[1])
+				lamp.holder.CFrame = (if lamp.one[6] then base else around) * CF(lamp.one[1])
 				local k = 1
-				if follows == "fire" then lamp.light.Color = fire; k = flicker elseif follows == "heat" then k = 0.35 + 0.9 * heat end
+				if follows == "fire" then lamp.light.Color = FIRE_COLD:Lerp(hex(lamp.one[2]), if id == "fall" then io((t - TOT) / 0.12) else 1); k = flicker
+				elseif follows then k = CURVES[follows](id, t) end
 				lamp.light.Brightness = lamp.one[3] * k
 			end
 		end
