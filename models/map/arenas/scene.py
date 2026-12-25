@@ -494,7 +494,7 @@ def layers(points):
 
 FOOT = nd.minimum_filter(HIGH, 17)
 # How far from a camera the cliffs are drawn with their ledges, and how many degrees from its middle. Nobody sees the others.
-REACH, ASIDE = 1000, 58
+REACH, ASIDE = 1000, 53
 
 
 def cliff(corner):
@@ -513,7 +513,9 @@ def terrain(eyes):
     seen = np.zeros(cut.shape, bool)
     for x, y, turned in eyes:
         far, way = np.hypot(middle - x, middle[:, None] - y), np.degrees(np.arctan2(middle[:, None] - y, middle - x))
-        seen |= (far < 240) | (far < REACH) & (np.abs((way - turned + 180) % 360 - 180) < ASIDE)
+        # A piece reaches 60 from its middle.
+        aside = np.abs((way - turned + 180) % 360 - 180) - np.degrees(np.arctan2(60, far))
+        seen |= (far < 240) | (far < REACH) & (aside < ASIDE)
     cut = (cut > 40) & seen & (np.hypot(middle, middle[:, None]) < 3090)
     print(f"{MAP}: {cut.sum()} pieces of cliff", flush=True)
     first = 0
@@ -1120,9 +1122,8 @@ def stand_in(p1, p2):
 MECHS = {}
 
 
-def mech(x, y, heading, paint=None, scale=1.0):
-    """heading: where it faces, in degrees from +x."""
-    paint = paint or PAINTS[MAP]
+def mech_in(paint):
+    """The pieces of a mech in these two colors."""
     if paint not in MECHS:
         m = module("mech", folders.HERE / "mech.py")
 
@@ -1141,9 +1142,14 @@ def mech(x, y, heading, paint=None, scale=1.0):
             stand_in(*paint)
 
         MECHS[paint] = take(build)
+    return MECHS[paint]
+
+
+def mech(x, y, heading, paint=None, scale=1.0):
+    """heading: where it faces, in degrees from +x."""
     z = min(ground(x + dx, y + dy) for dx in (-6, 0, 6) for dy in (-6, 0, 6))
     put(
-        MECHS[paint],
+        mech_in(paint or PAINTS[MAP]),
         Matrix.Translation((x, y, max(z, ground(x, y) - 2)))
         @ Matrix.Rotation(math.radians(heading - 90), 4, "Z")
         @ Matrix.Scale(scale, 4),
@@ -1646,7 +1652,13 @@ def main():
     lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     t0 = time.time()
-    eyes = [(*LAND["pads"][lift][:2], LAND["faces"][lift]) for lift in lifts_in(VIEWS)]
+    # Blender updates the whole scene after each step of a mech, which takes minutes once the ground is there.
+    for paint in (PAINTS[MAP], *OTHERS):
+        mech_in(paint)
+    eyes, back = [], arena_places.CAMERA_BACK
+    for lift in lifts_in(VIEWS):
+        (x, y), turned = LAND["pads"][lift][:2], float(LAND["faces"][lift])
+        eyes.append((x - back * math.cos(math.radians(turned)), y - back * math.sin(math.radians(turned)), turned))
     if {"hero", "loading"} & set(VIEWS):
         for x, y, _, to_x, to_y, *_ in filter(None, (HERO.get(MAP), "loading" in VIEWS and LOADING.get(MAP))):
             eyes.append((x, y, math.degrees(math.atan2(to_y - y, to_x - x))))
