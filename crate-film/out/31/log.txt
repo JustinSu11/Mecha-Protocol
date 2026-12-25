@@ -4,3 +4,4 @@ Red lines: none during the stills.
 fixed-*.png: the same with FogEnd 1e6 and three rows of sky cards. No red lines during the stills.
 C, run.turn(): still: 61 frames a second, longest 19 ms; turning: 60 frames a second, longest 18 ms; changing twice: 61 frames a second, longest 18 ms. Yard: 4713 glowing looks, 750 neon parts
 study.mp4: 30 pictures a second, 1920x1080, yuv444p bt709 limited range, crf 6, made from a lossless RGB recording. No red lines.
+study.mp4 is the second recording: bloom Enabled = true with Intensity 0. With Enabled = false Roblox adds a default glow.
