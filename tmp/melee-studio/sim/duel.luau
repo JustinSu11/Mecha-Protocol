@@ -564,7 +564,7 @@ function Duel.run(melee, guns, o, seed)
 	a.x = if o.follow then 0 else rnd:NextNumber(-30, 30)
 	a.room, b.room = o.room, o.room
 	a.sinks = o.sinks
-	a.delay, b.delay, a.tau, b.tau = o.delay or 3, o.delay or 3, o.tau or 0.1, o.tau or 0.1
+	a.delay, b.delay, a.tau, b.tau = o.late or o.delay or 3, o.delay or 3, o.tau or 0.1, o.tau or 0.1
 	a.waiting, a.nextPunch, a.thrown, a.hits = {}, 0, 0, 0
 	b.nextShot, b.aimAt, b.shots, b.hits = o.reaction, 0, 0, 0
 	function a.reachOf(i, it)
