@@ -252,6 +252,14 @@ own.values.Weapon = "Cannon"
 own.values.JammedUntil = now + 1
 expect("", "Jammed guns don't fire for another reason", 10)
 own.values.JammedUntil = nil
+-- One click for each press. In Studio on 2026-12-25 it clicked 202 times in eight fights.
+for _ = 1, 6 do
+	own.values.EnergyLeft, own.values.EnergySpentAt = 5, now
+	expect("", "The trigger is still held")
+end
+hold(false)
+expect("", "The trigger was let go", 1)
+hold(true)
 press("Fire", roblox.Enum.UserInputState.Change)
 assert(string.find(hear(), "EnergyEmpty"), "A finger that moves a little still holds the button")
 hold(false)
@@ -265,7 +273,7 @@ takeOff(own, "JunkMachineGun", nil)
 expect("", "A mech without a gun")
 hold(false)
 local click = GameSound.list.EnergyEmpty
-assert(click.gap == 0.5 and click.most == 1, "The click comes at most twice a second")
+assert(click.gap == 0.5 and click.most == 1, "Whoever hammers the trigger hears the click at most twice a second")
 
 -- The squad spotted an enemy: once, until it was forgotten. Friends always have a tag.
 local function tell(ids: { [string]: boolean })

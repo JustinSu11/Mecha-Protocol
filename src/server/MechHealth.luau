@@ -489,8 +489,12 @@ local function damagePart(
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	-- Everybody's practice target pays nothing: no score, kill or anything that comes from them.
-	if attacker and means and mech:GetAttribute("Target") ~= true then
+	-- Everybody's practice target pays nothing: no score, kill or anything that comes from them. Its pilot still sees what
+	-- their guns do to it.
+	if attacker and mech:GetAttribute("Target") == true then
+		local practiced = attacker:GetAttribute("Practiced")
+		attacker:SetAttribute("Practiced", (if typeof(practiced) == "number" then practiced else 0) + result.dealt)
+	elseif attacker and means then
 		local from = attacker.PrimaryPart
 		Fights.record(
 			attacker,
