@@ -100,11 +100,11 @@ LOOKS = {
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
-    "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#4a8ab8"),
+    "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
     "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
     "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
-    "caldera": dict(ground="#4b464b", road="#986958", rock="#a08684"),
+    "caldera": dict(ground="#4b464b", road="#7a6358", rock="#a08684"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt

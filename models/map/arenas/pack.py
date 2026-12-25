@@ -107,6 +107,12 @@ def main(name):
         height = np.where(second, np.maximum(height, LEVEL[name]), height)
     if name == "glacier":
         second = cracked(second)
+    pads = np.load(run + "pads.npy")
+    if name == "caldera":
+        with open(run + "fixed.json") as file:
+            things = open_ground.around(json.load(file), np.load(run + "solids.npy"))
+        about = dict(h=height, slope=ground["slope"], road=ground["road"], pads=pads, sites=ground["sites"])
+        second |= open_ground.fissures(about, things)
     from land import SIDE
     from importlib import import_module
 
@@ -122,7 +128,7 @@ def main(name):
         slope=ground["slope"],
         road=ground["road"],
         roads=np.concatenate(roads).astype(float),
-        pads=np.load(run + "pads.npy"),
+        pads=pads,
         sites=ground["sites"],
         # What the wind left against the lifts has the color of the drifts there (usual() in looks.py).
         blown=arena_export.ROAD if usual(name)["dust"] == usual(name)["road"] else arena_export.DUST,

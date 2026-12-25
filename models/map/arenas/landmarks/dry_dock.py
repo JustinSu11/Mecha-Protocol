@@ -7,6 +7,9 @@ import math
 from nature import Landmark, Rock
 from small import *
 
+# Pale chalk like at Etretat, so the arch is the only light rock on the map.
+KINDS = {"rock": dict(code="#e0bf9f")}
+
 
 def arch(w):
     r = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=11)

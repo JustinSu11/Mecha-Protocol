@@ -22,7 +22,7 @@ import camps
 import footing
 import standing as S
 import wrecks
-from looks import DRY, GROWN, LOOKS
+from looks import CRATER, DRY, GROWN, LOOKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
@@ -67,6 +67,32 @@ def disks(places, grown=0.0):
         )
         inside[rows, columns] |= np.hypot(axis[columns][None] - x, axis[rows][:, None] - y) < far
     return inside
+
+
+def fissures(land, things):
+    """Where lava comes out of cracks in the ground, at least one in front of each lift, so the first look says which map this is.
+    They lie side by side in one direction, as at a fissure vent (https://en.wikipedia.org/wiki/Fissure_vent)."""
+    side = np.arange(land["h"].shape[0]) * CELL - RADIUS
+    across, along = np.meshgrid(side, side)
+    noise = lambda size, seed: arena_export.noise(land["h"].shape, size, seed)
+    bend, wide = noise(46, 71) * 9 + noise(15, 72) * 4, np.clip(noise(34, 73) + 1.05, 0, 1.9) * 10
+    around_lifts = [(x, y, 120) for x, y in land["pads"]] + [(x, y, 300) for x, y, *_ in land["sites"]]
+    free = ~(disks(things, 14) | disks(around_lifts)) & (land["slope"] < 18) & (land["road"] > 106)
+    free &= np.hypot(across, along) > CRATER
+    room = ndimage.distance_transform_edt(free) * CELL
+    lava, random = np.zeros(free.shape, bool), np.random.default_rng(5)
+    for x, y in land["pads"]:
+        far = np.hypot(across - x, along - y)
+        aside = np.degrees(np.arctan2(along - y, across - x) - math.atan2(-y, -x))
+        good = np.argwhere((room > 30) & (far > 170) & (far < 430) & (np.abs((aside + 180) % 360 - 180) < 38))
+        if not len(good):
+            continue
+        row, column = good[random.integers(len(good))]
+        turned, half = math.radians(28 + random.uniform(-25, 25)), random.uniform(110, 210)
+        u = (across - side[column]) * math.cos(turned) + (along - side[row]) * math.sin(turned)
+        v = (along - side[row]) * math.cos(turned) - (across - side[column]) * math.sin(turned)
+        lava |= (np.abs(v - bend) < wide * np.clip(1 - np.abs(u / half) ** 3, 0, 1)) & free
+    return lava
 
 
 def dunes(land, taken, wet):

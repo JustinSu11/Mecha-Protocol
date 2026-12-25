@@ -16,7 +16,8 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 
 
 # Snow that the wind left on its back and its crest.
-KINDS = {"snow": dict(code="#eaf2f8", rough=0.8, grain=0.1)}
+# The wave is old, clear ice, deeper than the pale cliffs around it, so it's found from everywhere.
+KINDS = {"snow": dict(code="#eaf2f8", rough=0.8, grain=0.1), "rock": dict(code="#1d8fb5")}
 
 
 def wave(w):
