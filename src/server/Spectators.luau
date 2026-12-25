@@ -37,6 +37,8 @@ local kept: { [Player]: Model } = {}
 local hasGround: { [Player]: boolean } = {}
 -- Where the mech they watch was at the last check.
 local seenAt: { [Player]: Vector3 } = {}
+-- Tells when it is destroyed.
+local gone: { [Player]: RBXScriptConnection } = {}
 
 -- Keeps the watched mech on the spectator's device, however far away it fights, and lets the one before unload again.
 -- Moving the focus alone often never loads a mech 5,000 studs away. Returns whether it is another mech than before.
@@ -50,6 +52,10 @@ local function keep(player: Player, mech: Model?): boolean
 	end
 	kept[player] = mech
 	hasGround[player] = false
+	if gone[player] then
+		gone[player]:Disconnect()
+		gone[player] = nil
+	end
 	local root = mech and mech.PrimaryPart
 	if mech and root then
 		mech.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
@@ -98,7 +104,17 @@ local function show(player: Player, step: number)
 	local current = player:GetAttribute("Watching")
 	local watched = if typeof(current) == "string" then current else ""
 	local name = WatchList.pick(fighting, watched, step, closeness)
-	local isNew = keep(player, if name then models[name] else nil)
+	local mech = if name then models[name] else nil
+	local isNew = keep(player, mech)
+	if isNew and mech then
+		-- Right away, not at the next check: without the mech that the world loads around, Roblox stops the device. That took up
+		-- to 1.1 seconds, in Studio on 2026-12-25.
+		gone[player] = mech.AncestryChanged:Connect(function()
+			if seats[player] then
+				show(player, 0)
+			end
+		end)
+	end
 	-- The mech they watch was destroyed. Their view stays at its wreck until the ground around the next one is there. Moving
 	-- right away showed that mech on nothing, and Roblox stopped the device for up to 3.5 seconds, in Studio on 2026-12-25.
 	-- Someone who presses a button gets there at once.
@@ -307,6 +323,10 @@ function Spectators.start(yard: Model)
 	Players.PlayerRemoving:Connect(function(player)
 		seats[player], visiting[player], kept[player] = nil, nil, nil
 		hasGround[player], seenAt[player] = nil, nil
+		if gone[player] then
+			gone[player]:Disconnect()
+			gone[player] = nil
+		end
 		takeOffHeadset(player)
 	end)
 	task.spawn(function()
