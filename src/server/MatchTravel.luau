@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
+local Maps = require(ReplicatedStorage.Shared.Maps)
 local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
 local MatchServers = require(script.Parent.MatchServers)
 local PlayerData = require(script.Parent.PlayerData)
@@ -37,6 +38,8 @@ local HOPELESS: { [Enum.TeleportResult]: boolean } = {
 
 type Trip = {
 	match: string?,
+	-- The Roblox place it leads to.
+	place: number,
 	since: number?,
 	way: "Match" | "Hangar",
 	-- The user ids of everyone who moves together, and who of them teamed up.
@@ -104,7 +107,7 @@ local function teleport(players: { Player }, trip: Trip)
 	local again = trip.again
 	trip.again = nil
 	if again then
-		TeleportService:TeleportAsync(game.PlaceId, players, again)
+		TeleportService:TeleportAsync(trip.place, players, again)
 		return
 	end
 	local options = Instance.new("TeleportOptions")
@@ -120,7 +123,7 @@ local function teleport(players: { Player }, trip: Trip)
 		since = trip.since,
 		sentAt = os.time(),
 	})
-	TeleportService:TeleportAsync(game.PlaceId, players, options)
+	TeleportService:TeleportAsync(trip.place, players, options)
 end
 
 -- Sends the squad, and again whoever it didn't work for, until all of them are gone or it gives up.
@@ -181,9 +184,10 @@ local function travel(group: { Player }, trip: Trip)
 	end
 end
 
-function MatchTravel.send(players: { Player }, match: string?, since: number?): { Player }
+function MatchTravel.send(players: { Player }, match: string?, since: number?, place: number?): { Player }
 	local trip: Trip = {
 		match = match,
+		place = place or MatchServers.home(),
 		since = since,
 		way = if match then "Match" else "Hangar",
 		party = {},
@@ -196,6 +200,7 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?): 
 		if player.Parent and not moving[player] then
 			moving[player] = trip
 			table.insert(group, player)
+			player:SetAttribute("MovingTo", trip.place)
 			player:SetAttribute("Moving", trip.way)
 			player:SetAttribute("Mustering", true)
 		end
@@ -242,6 +247,7 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?): 
 	for _, player in here do
 		moving[player] = nil
 		player:SetAttribute("Moving", nil)
+		player:SetAttribute("MovingTo", nil)
 		player:SetAttribute("Mustering", nil)
 	end
 	return here
@@ -254,7 +260,12 @@ function MatchTravel.cameFrom(player: Player): string?
 	return if TicketStore.isId(from) then from :: string else nil
 end
 
+-- For someone whose lift is up in the arena.
 function MatchTravel.landed(player: Player)
+	local map = Maps.at(game.PlaceId)
+	if map then
+		task.spawn(TicketStore.saw, player.UserId, map.id)
+	end
 	local sentAt = arrived[player]
 	if sentAt then
 		arrived[player] = nil
@@ -266,7 +277,7 @@ end
 -- faked: it is only counted, never trusted.
 local function arrive(player: Player)
 	local join = player:GetJoinData()
-	if join.SourcePlaceId ~= game.PlaceId then
+	if join.SourceGameId ~= game.GameId then
 		return
 	end
 	local data: unknown = join.TeleportData

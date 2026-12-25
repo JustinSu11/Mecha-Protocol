@@ -261,7 +261,7 @@ Claude chose these details, so they can change:
 
 #### Matches on their own servers
 
-Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It is switched off** until we measured in the published game how long the move takes: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. The attribute `MatchServers` = true on Workspace switches it on. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above. `tests/matchServer.luau` plays whole matches across several servers.
+Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It is switched off** until we measured in the published game how long the move takes: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. The attribute `MatchServers` = true on Workspace switches it on. The place of an arena map needs no attribute, because it is only for matches. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above. `tests/matchServer.luau` plays whole matches across several servers.
 
 What that page promises:
 
@@ -282,6 +282,15 @@ The rest is Claude's choice:
 - One server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
 - A squad can leave the queue until it has a match.
 - If the shared queue can't be reached for as long as a player waits, 20 seconds, they are queued on their own server instead, and told so. Its bots are only built then.
+
+*The map*
+
+- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
+- The game remembers each player's last 7 maps for a day after their last match, outside their save.
+- Whoever comes late gets the map of the match they join, so for them a map can come back earlier. Getting into a fight fast counts more.
+- While no map has a place yet, all matches run in the arena of the hangar's place. Once some have one, only those are played. If a map's place can't be reached, the match runs on the hangar server, as with every move that fails.
+- A match runs by the level and bracket of the hangar it was filled from, whatever is set in the map's place. The way back leads to that level's hangar, and FIGHT AGAIN straight to the next map.
+- The loading screen shows the map's name and picture from the moment the squad starts to move.
 
 *Getting there*
 

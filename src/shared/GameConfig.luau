@@ -3,7 +3,7 @@
 type Level = { squadSize: number, minReadySquads: number, placeId: number? }
 
 local levels: { [string]: Level } = {
-	Solo = { squadSize = 1, minReadySquads = 4 },
+	Solo = { squadSize = 1, minReadySquads = 4, placeId = 125952188173765 },
 	Duo = { squadSize = 2, minReadySquads = 2 },
 	Trio = { squadSize = 3, minReadySquads = 2 },
 }

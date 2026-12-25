@@ -7,6 +7,9 @@ local serde = require("@lune/serde")
 
 local MatchMaker = require("../src/server/MatchMaker")
 
+-- The Roblox place that the matches here run in.
+local PLACE = 100
+
 local now = 0
 -- Request units used, counted as Roblox does: a read of a range costs one per item, and UpdateAsync is counted as two.
 local units = 0
@@ -238,7 +241,7 @@ local function leads(store: any, name: string): number
 	end
 	local made = MatchMaker.make(tickets, now, 1)
 	for _, match in made do
-		store.start(match)
+		store.start(match, PLACE)
 	end
 	return #made
 end
@@ -276,7 +279,7 @@ assert(a.takeLead("a") and b.takeLead("b"), "One queue's leader kept another que
 reset()
 a = server()
 a.refresh(ticket("anna", { 1 }))
-assert(a.start({ tickets = a.open() }), "A match didn't start")
+assert(a.start({ tickets = a.open() }, PLACE), "A match didn't start")
 local kept = `match-{guids}`
 now += 599
 assert(a.plan(kept), "The plan was gone before 10 minutes")
@@ -328,7 +331,7 @@ local answer: string? = "not asked"
 between = function()
 	answer = b.cancel("goes")
 end
-assert(a.start({ tickets = both }), "The match didn't start for the one who stayed")
+assert(a.start({ tickets = both }, PLACE), "The match didn't start for the one who stayed")
 assert(answer == nil, "A player who left in time was told they have a match")
 match = a.refresh(stays)
 assert(planOf(a, match).stays and not planOf(a, match).goes, "A player who left is still expected")
@@ -341,7 +344,7 @@ a = server()
 a.refresh(ticket("gone", { 1 }))
 local gone = a.open()
 a.cancel("gone")
-assert(not a.start({ tickets = gone }), "A match of nobody started")
+assert(not a.start({ tickets = gone }, PLACE), "A match of nobody started")
 assert(a.plan(`match-{guids}`) == nil, "A match of nobody left a plan")
 
 -- Two servers that both think they lead never put a squad into two matches, in whatever order their calls run.
@@ -359,10 +362,10 @@ for _ = 1, 300 do
 	stepping = true
 	local running = {
 		coroutine.create(function()
-			a.start({ tickets = seen[1] })
+			a.start({ tickets = seen[1] }, PLACE)
 		end),
 		coroutine.create(function()
-			b.start({ tickets = seen[2] })
+			b.start({ tickets = seen[2] }, PLACE)
 		end),
 	}
 	while #running > 0 do
@@ -401,7 +404,7 @@ for stop = 0, 40 do
 	local tickets = a.open()
 	stepping = true
 	local dying = coroutine.create(function()
-		a.start({ tickets = tickets })
+		a.start({ tickets = tickets }, PLACE)
 	end)
 	for _ = 0, stop do
 		if coroutine.status(dying) ~= "dead" then
@@ -431,7 +434,7 @@ local unlucky = ticket("unlucky", { 1 })
 a.refresh(unlucky)
 local open = a.open()
 loseAnswer = true
-a.start({ tickets = open })
+a.start({ tickets = open }, PLACE)
 match = a.refresh(unlucky)
 assert(match and planOf(a, match).unlucky, "A squad whose mark lost its answer isn't expected")
 
@@ -447,7 +450,7 @@ assert(a.cancel("patient") == nil and a.takeLead("a") == false, "A failed call c
 assert(a.open() == nil and a.plan("match-1") == nil, "A failed read gave data")
 local _, readable = a.plan("match-1")
 assert(not readable, "A failed read looked like there was no such plan")
-assert(a.start({ tickets = { patient } }) == false, "A match started while nothing could be stored")
+assert(a.start({ tickets = { patient } }, PLACE) == false, "A match started while nothing could be stored")
 a.finish("match-1")
 down = false
 for _ = 1, 11 do
@@ -471,6 +474,12 @@ local bad = {
 	{ id = "bad", users = { 1 }, since = -1, avoid = {} },
 	{ id = "bad", users = { 1 }, since = 1, avoid = { string.rep("a", 100) } },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = 5 },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = "m" },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = "m", place = "100" },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { "Glacier" } },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { { 5 } } },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { {}, {} } },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { { "1", "2", "3", "4", "5", "6", "7", "8" } } },
 	{ id = "bad", users = { 1 }, since = 1 },
 	{ id = "bad", users = { 1 }, since = 1, avoid = { 5 } },
 	{ id = "bad", users = { 1 }, since = 1, avoid = { "a", "b", "c", "d", "e" } },
@@ -510,7 +519,7 @@ local function started(store: any, count: number): string
 		list[at] = ticket(`early{early}`, { 100 + early })
 		store.refresh(list[at])
 	end
-	assert(store.start({ tickets = list }), "The match didn't start")
+	assert(store.start({ tickets = list }, PLACE), "The match didn't start")
 	return `match-{guids}`
 end
 
@@ -605,11 +614,14 @@ local squads = {}
 for at = 1, 10 do
 	squads[at] = trio(at)
 end
-a.start({ tickets = squads })
+a.start({ tickets = squads }, PLACE)
 assert(#a.openMatches() == 0, "A full match is open")
 a.keepOpen(`match-{guids}`, 45)
 assert(#a.openMatches() == 0, "A full match opened")
-a.start({ tickets = { trio(11), trio(12), trio(13), trio(14), trio(15), trio(16), trio(17), trio(18), trio(19) } })
+a.start(
+	{ tickets = { trio(11), trio(12), trio(13), trio(14), trio(15), trio(16), trio(17), trio(18), trio(19) } },
+	PLACE
+)
 first = `match-{guids}`
 assert(roomIn(a, first) == 1, "A Trio match of 9 squads has room for one more")
 b = server("Trio")
@@ -646,7 +658,7 @@ a.refresh(here)
 a.refresh(away)
 local seenBoth = a.open()
 a.cancel("away")
-a.start({ tickets = seenBoth })
+a.start({ tickets = seenBoth }, PLACE)
 assert(roomIn(a, `match-{guids}`) == 31, "The place of a squad that never came isn't open")
 
 -- A match of which nobody comes is never open, and one that only may have started is.
@@ -655,12 +667,12 @@ a = server()
 a.refresh(ticket("gone", { 1 }))
 local nobody = a.open()
 a.cancel("gone")
-a.start({ tickets = nobody })
+a.start({ tickets = nobody }, PLACE)
 assert(#a.openMatches() == 0, "A match of nobody is open")
 a.refresh(ticket("unsure", { 2 }))
 local unsure = a.open()
 loseAnswer = true
-a.start({ tickets = unsure })
+a.start({ tickets = unsure }, PLACE)
 assert(roomIn(a, `match-{guids}`) == 31, "A match that may have started isn't open")
 
 -- Failing to list a match doesn't stop it, and a failed call claims nothing.
@@ -669,7 +681,7 @@ a = server()
 broken = "Open/"
 one = ticket("one", { 1 })
 a.refresh(one)
-assert(a.start({ tickets = { one } }), "A match didn't start because it couldn't be listed")
+assert(a.start({ tickets = { one } }, PLACE), "A match didn't start because it couldn't be listed")
 assert(a.refresh(one), "The squad didn't get its match")
 assert(a.openMatches() == nil, "A failed read gave open matches")
 local two = ticket("two", { 2 })
@@ -684,7 +696,7 @@ reset()
 a = server()
 one = ticket("one", { 1 })
 a.refresh(one)
-a.start({ tickets = a.open() })
+a.start({ tickets = a.open() }, PLACE)
 now += 60
 assert(a.refresh(one) == `match-{guids}` and #a.open() == 0, "A matched squad was queued again")
 
@@ -791,5 +803,50 @@ down, upAt = true, now + 2
 a.leaveNote(8, { Scrap = now + 900 })
 down, upAt = true, now + 2
 assert(b.takeNote(8), "A boost got lost because a call failed for 2 seconds")
+
+-- Everyone learns in which Roblox place their match runs: those it was made for, those who come late, and whoever finds
+-- out when they want to leave.
+reset()
+a, b = server(), server()
+do
+	local first, late, leaving = ticket("first", { 1 }), ticket("late", { 2 }), ticket("leaving", { 3 })
+	a.refresh(first)
+	b.refresh(leaving)
+	a.start({ tickets = a.open() }, 555)
+	local id, _, place = a.refresh(first)
+	assert(id and place == 555, "They don't know where their match runs")
+	local again, where = b.cancel("leaving")
+	assert(again == id and where == 555, "Someone who left too late doesn't know where their match runs")
+	a.keepOpen(id, 45)
+	b.refresh(late)
+	assert(b.join(late, id))
+	local joined, _, there = b.refresh(late)
+	assert(joined == id and there == 555, "A late player doesn't know where the match runs")
+end
+
+-- The last 7 maps of a player are remembered for a day, on whichever server they are.
+reset()
+a, b = server(), server()
+assert(#a.seen(1) == 0)
+for _, map in { "A", "B", "C", "D", "E", "F", "G", "H" } do
+	a.saw(1, map)
+end
+assert(table.concat(b.seen(1)) == "BCDEFGH", `It remembers {table.concat(b.seen(1))}`)
+assert(#b.seen(2) == 0, "Two players share their maps")
+now += 23 * 60 * 60
+assert(#b.seen(1) == 7)
+now += 2 * 60 * 60
+assert(#b.seen(1) == 0, "The maps are remembered for longer than a day")
+-- Without an answer, or with nonsense, it just knows none.
+a.saw(1, "A")
+down = true
+a.saw(1, "B")
+assert(#a.seen(1) == 0)
+down = false
+assert(table.concat(a.seen(1)) == "A")
+services.MemoryStoreService:GetHashMap("Maps"):SetAsync("1", { 5, "A" }, 60)
+assert(#a.seen(1) == 0)
+a.saw(1, "B")
+assert(table.concat(a.seen(1)) == "B")
 
 print("ticketStore: ok")

@@ -329,13 +329,23 @@ function LoadingScreen.start()
 		tip.Text = `{heavy}   {UiText.escape(tipText)}`
 	end
 
-	-- Puts the words and the picture of where it goes on. The arena is only known on the server that has it.
-	local written = ""
-	local function write(force: boolean)
+	-- The arena map of the match it leads to, if that one has a place of its own or the arena here says which it is.
+	local function mapAhead(): Maps.Map?
+		if way ~= "Match" then
+			return nil
+		elseif isMoving then
+			local place = player:GetAttribute("MovingTo")
+			return if type(place) == "number" then Maps.at(place) else nil
+		end
 		local arena = yard:FindFirstChild("Arena")
 		local id = arena and arena:GetAttribute("Map")
-		local isHere = way == "Match" and not isMoving
-		local map = if isHere and type(id) == "string" then Maps.get(id) else nil
+		return if type(id) == "string" then Maps.get(id) else Maps.at(game.PlaceId)
+	end
+
+	-- Puts the words and the picture of where it goes on.
+	local written = ""
+	local function write(force: boolean)
+		local map = mapAhead()
 		-- Right after joining, the screen has no size yet.
 		local room = TvScale.size(content).X - 2 * SIDE
 		local key = `{way} {if map then map.id else ""} {room}`

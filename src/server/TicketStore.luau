@@ -30,6 +30,9 @@ local PLAN_LIFE = 600
 local NOTE_LIFE = 600
 -- Somebody paid for these boosts, so one failed call must not lose them.
 local NOTE_TRIES, NOTE_AGAIN_AFTER = 3, 1
+-- How many of their last maps the game remembers for each player, so that someone who plays alone gets all 8 before one
+-- comes back, and for how long after their last match.
+local MAPS_KEPT, MAPS_LIFE = 7, 24 * 60 * 60
 -- Buying a boost again adds to it, but a day of it left can't be real.
 local MOST_AHEAD = 24 * 60 * 60
 local MOST_READ = 100
@@ -39,6 +42,9 @@ local LONGEST_ID = 64
 local SPENT = 1e12
 
 local level, bracket = "", ""
+
+-- The bracket of a server without one, where everyone of the level is in one queue.
+TicketStore.EVERYONE = "Any"
 
 -- Call once before anything else but `plan` and `finish`: which queue this hangar server is in, or a match's server
 -- was filled from.
@@ -80,13 +86,28 @@ local function isCount(value: unknown): boolean
 	return type(value) == "number" and value >= 0 and value < SPENT and value % 1 == 0
 end
 
+-- The last maps of one player, or nothing if this isn't such a list.
+local function readMaps(raw: unknown): { string }?
+	if type(raw) ~= "table" then
+		return nil
+	end
+	local maps: { string } = {}
+	for _, map in raw :: { unknown } do
+		if #maps >= MAPS_KEPT or not isId(map) then
+			return nil
+		end
+		table.insert(maps, map :: string)
+	end
+	return maps
+end
+
 local function readTicket(raw: unknown, squadSize: number): Ticket?
 	if type(raw) ~= "table" then
 		return nil
 	end
 	local data = raw :: { [string]: unknown }
-	local id, users, since, avoid, match = data.id, data.users, data.since, data.avoid, data.match
-	if not isId(id) or not isCount(since) or (match ~= nil and not isId(match)) then
+	local id, users, since, avoid, match, place = data.id, data.users, data.since, data.avoid, data.match, data.place
+	if not isId(id) or not isCount(since) or (match ~= nil and not (isId(match) and isCount(place))) then
 		return nil
 	end
 	if type(users) ~= "table" or type(avoid) ~= "table" then
@@ -110,12 +131,24 @@ local function readTicket(raw: unknown, squadSize: number): Ticket?
 	if #list == 0 then
 		return nil
 	end
+	local seen: { { string } } = {}
+	if type(data.seen) == "table" then
+		for _, one in data.seen :: { unknown } do
+			local maps = readMaps(one)
+			if #seen >= squadSize or not maps then
+				return nil
+			end
+			table.insert(seen, maps)
+		end
+	end
 	return {
 		id = id :: string,
 		users = list,
 		since = since :: number,
 		avoid = matches,
+		seen = seen,
 		match = match :: string?,
+		place = place :: number?,
 	}
 end
 
@@ -123,26 +156,28 @@ local function squadSize(): number
 	return GameConfig.Levels[level].squadSize
 end
 
--- The room in squads and the end time of a listing.
-local function readListing(raw: unknown): (number?, number)
+-- The room in squads of a listing, its end time and the Roblox place of its match.
+local function readListing(raw: unknown): (number?, number, number)
 	if type(raw) ~= "table" then
-		return nil, 0
+		return nil, 0, 0
 	end
 	local data = raw :: { [string]: unknown }
-	local room, till = data.room, data.till
-	if not isCount(room) or (room :: number) > MatchMaker.MOST // squadSize() or not isCount(till) then
-		return nil, 0
+	local room, till, place = data.room, data.till, data.place
+	if not isCount(room) or (room :: number) > MatchMaker.MOST // squadSize() then
+		return nil, 0, 0
+	elseif not isCount(till) or not isCount(place) then
+		return nil, 0, 0
 	end
-	return room :: number, till :: number
+	return room :: number, till :: number, place :: number
 end
 
-local function listing(room: number, till: number): ({ room: number, till: number }, number)
-	return { room = room, till = till }, if room > 0 then till else 0
+local function listing(room: number, till: number, place: number): ({ [string]: number }, number)
+	return { room = room, till = till, place = place }, if room > 0 then till else 0
 end
 
 -- Writes the match into the ticket, unless it was cancelled, expired or has another one. Returns the ticket if it
 -- surely has the match now, and whether the call worked.
-local function mark(ticketId: string, match: string): (Ticket?, boolean)
+local function mark(ticketId: string, match: string, place: number): (Ticket?, boolean)
 	local taken: Ticket? = nil
 	local ok = pcall(function()
 		queue():UpdateAsync(ticketId, function(raw: unknown): (any, any)
@@ -151,7 +186,7 @@ local function mark(ticketId: string, match: string): (Ticket?, boolean)
 			if not stored or (stored.match and stored.match ~= match) then
 				return nil
 			end
-			stored.match = match
+			stored.match, stored.place = match, place
 			taken = stored
 			return stored, SPENT
 		end, MARK_LIFE)
@@ -159,44 +194,51 @@ local function mark(ticketId: string, match: string): (Ticket?, boolean)
 	return if ok then taken else nil, ok
 end
 
--- Puts the squad in the queue, or keeps it there. Returns the match it has by now, and whether the call worked. A
--- cancelled ticket stays cancelled, so a squad that queues again needs a new id.
-function TicketStore.refresh(ticket: Ticket): (string?, boolean)
-	local match: string? = nil
+-- Puts the squad in the queue, or keeps it there. Returns the match it has by now, whether the call worked, and the
+-- match's Roblox place. A cancelled ticket stays cancelled, so a squad that queues again needs a new id.
+function TicketStore.refresh(ticket: Ticket): (string?, boolean, number?)
+	local match: string?, place: number? = nil, nil
 	local ok = pcall(function()
 		queue():UpdateAsync(ticket.id, function(raw: unknown): (any, any)
 			-- Roblox runs this again when another server wrote first, so nothing may stay from the earlier try.
-			match = nil
+			match, place = nil, nil
 			if type(raw) == "table" and (raw :: { [string]: unknown }).cancelled then
 				return nil
 			end
 			local stored = readTicket(raw, squadSize())
 			if stored and stored.match then
-				match = stored.match
+				match, place = stored.match, stored.place
 				return nil
 			end
 			return ticket, ticket.since
 		end, TICKET_LIFE)
 	end)
-	return if ok then match else nil, ok
+	if not ok then
+		return nil, false, nil
+	end
+	return match, true, place
 end
 
--- Takes the ticket out of the queue. Returns its match instead if it has one by now, so it is too late to leave. It
--- stays behind marked as cancelled until it expires, so a refresh that was already on its way can't bring it back.
-function TicketStore.cancel(id: string): string?
-	local match: string? = nil
+-- Takes the ticket out of the queue. Returns its match and that one's place instead if it has one by now, so it is too
+-- late to leave. It stays behind marked as cancelled until it expires, so a refresh that was already on its way can't
+-- bring it back.
+function TicketStore.cancel(id: string): (string?, number?)
+	local match: string?, place: number? = nil, nil
 	local ok = pcall(function()
 		queue():UpdateAsync(id, function(raw: unknown): (any, any)
-			match = nil
+			match, place = nil, nil
 			local stored = readTicket(raw, squadSize())
 			if stored and stored.match then
-				match = stored.match
+				match, place = stored.match, stored.place
 				return nil
 			end
 			return { cancelled = true }, SPENT
 		end, TICKET_LIFE)
 	end)
-	return if ok then match else nil
+	if not ok then
+		return nil, nil
+	end
+	return match, place
 end
 
 -- Whether this server makes the matches of its queue for now. Call again within a few seconds to keep the job.
@@ -229,10 +271,10 @@ function TicketStore.open(): { Ticket }?
 	return tickets
 end
 
--- Gives these squads their match. Returns whether any of them surely got it.
+-- Gives these squads their match, which runs in this Roblox place. Returns whether any of them surely got it.
 -- The plan is written before any ticket is marked, so whoever sees their mark finds it, also if this server dies halfway.
 -- The match's server must therefore not count on everyone in it to come.
-function TicketStore.start(match: MatchMaker.Match): boolean
+function TicketStore.start(match: MatchMaker.Match, place: number): boolean
 	local id = TicketStore.newId()
 	local function write(tickets: { Ticket }): boolean
 		return (
@@ -247,7 +289,7 @@ function TicketStore.start(match: MatchMaker.Match): boolean
 	local coming: { Ticket } = {}
 	local marked = false
 	for _, ticket in match.tickets do
-		local taken, ok = mark(ticket.id, id)
+		local taken, ok = mark(ticket.id, id, place)
 		if not ok then
 			-- The mark may be stored with only the answer lost. Expecting someone who never comes does less harm than
 			-- turning away someone who does.
@@ -265,7 +307,7 @@ function TicketStore.start(match: MatchMaker.Match): boolean
 		if room > 0 then
 			-- Without the listing the match only gets no late players.
 			pcall(function()
-				local value, sortKey = listing(room, os.time() + OPEN_LIFE)
+				local value, sortKey = listing(room, os.time() + OPEN_LIFE, place)
 				listings():SetAsync(id, value, LISTING_LIFE, sortKey)
 			end)
 		end
@@ -294,33 +336,33 @@ end
 -- Takes one place in an open match for this squad. Returns whether the squad surely has that match now. A place taken
 -- for a squad that left meanwhile stays empty, which only means a bot stays.
 function TicketStore.join(ticket: Ticket, id: string): boolean
-	local placed = false
+	local placed: number? = nil
 	local ok = pcall(function()
 		listings():UpdateAsync(id, function(raw: unknown): (any, any)
-			placed = false
-			local room, till = readListing(raw)
+			placed = nil
+			local room, till, place = readListing(raw)
 			if not room or room == 0 or till <= os.time() then
 				return nil
 			end
-			placed = true
-			return listing(room - 1, till)
+			placed = place
+			return listing(room - 1, till, place)
 		end, LISTING_LIFE)
 	end)
 	if not ok or not placed then
 		return false
 	end
-	return mark(ticket.id, id) ~= nil
+	return mark(ticket.id, id, placed) ~= nil
 end
 
 -- For the match's own server when the fight starts: the match stays open this many more seconds.
 function TicketStore.keepOpen(id: string, seconds: number)
 	pcall(function()
 		listings():UpdateAsync(id, function(raw: unknown): (any, any)
-			local room, till = readListing(raw)
+			local room, till, place = readListing(raw)
 			if not room or room == 0 or till <= os.time() then
 				return nil
 			end
-			return listing(room, os.time() + seconds)
+			return listing(room, os.time() + seconds, place)
 		end, LISTING_LIFE)
 	end)
 end
@@ -329,7 +371,7 @@ end
 -- when another server wrote meanwhile, but not that it is after a removal.
 function TicketStore.close(id: string)
 	pcall(function()
-		local value, sortKey = listing(0, 0)
+		local value, sortKey = listing(0, 0, 0)
 		listings():SetAsync(id, value, LISTING_LIFE, sortKey)
 	end)
 end
@@ -415,6 +457,32 @@ function TicketStore.takeNote(userId: number): { [string]: number }?
 		end
 	end
 	return if next(boosts) then boosts else nil
+end
+
+local function histories(): MemoryStoreHashMap
+	return MemoryStoreService:GetHashMap("Maps")
+end
+
+-- The maps this player was on, the latest one last. Not knowing them only means that one can come back early.
+function TicketStore.seen(userId: number): { string }
+	local ok, raw = pcall(function(): unknown
+		return histories():GetAsync(tostring(userId))
+	end)
+	return if ok then readMaps(raw) or {} else {}
+end
+
+-- Remembers that this player is on `map` now.
+function TicketStore.saw(userId: number, map: string)
+	pcall(function()
+		histories():UpdateAsync(tostring(userId), function(raw: unknown): any
+			local maps = readMaps(raw) or {}
+			table.insert(maps, map)
+			if #maps > MAPS_KEPT then
+				table.remove(maps, 1)
+			end
+			return maps
+		end, MAPS_LIFE)
+	end)
 end
 
 function TicketStore.finish(id: string)

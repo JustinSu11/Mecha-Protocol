@@ -4,7 +4,8 @@
 local Loading = require("../src/shared/Loading")
 local StandIns = require("./lib/standIns")
 
-local PLACE = 100
+-- The place with the hangar, and the experience that all places belong to.
+local PLACE, GAME = 100, 9
 -- Seconds between two looks at the servers, how long a trip between two takes, and how long a save takes to load.
 local STEP, TRIP = 0.25, 6
 -- The stand-in for a lift: its loading screen, and its ride. How long a bot takes to build, in one server's hurry or not.
@@ -32,6 +33,9 @@ local dataStores: any = nil
 local areStoresDown = false
 -- The attribute MatchServers on Workspace.
 local isSwitchedOn = true
+-- The places of the arena maps that have one, and the attribute Bracket in the hangar's place.
+local places: { [string]: number } = {}
+local bracket: string? = nil
 local servers: { [string]: any } = {}
 local travellers: { any } = {}
 -- What teleports do: go through, throw at once, or never arrive.
@@ -105,8 +109,18 @@ end
 
 local level, squadSize, needed = "Solo", 1, 4
 
--- A server like the real one from the start of Main on. `privateId` is empty for a public hangar server.
-local function open(name: string, privateId: string): any
+local function mapOf(place: number): string?
+	for map, its in places do
+		if its == place then
+			return map
+		end
+	end
+	return nil
+end
+
+-- A server like the real one from the start of Main on. `privateId` is empty for a public hangar server, and `place` is the
+-- hangar's without one.
+local function open(name: string, privateId: string, place: number?): any
 	local mechs: { [any]: any } = {}
 	local fighting: { [any]: any } = {}
 	local yard: any
@@ -114,6 +128,7 @@ local function open(name: string, privateId: string): any
 	local built, buildAt, bots = 0, 0, 0
 	local made: any = {
 		name = name,
+		place = place or PLACE,
 		mechs = mechs,
 		fighting = fighting,
 		players = {},
@@ -315,11 +330,31 @@ local function open(name: string, privateId: string): any
 	made.world = world
 	-- Time is the same everywhere.
 	world.now = clock
-	world.game.PlaceId, world.game.JobId = PLACE, name
+	world.game.PlaceId, world.game.JobId, world.game.GameId = made.place, name, GAME
 	world.game.PrivateServerId, world.game.PrivateServerOwnerId = privateId, 0
-	world.workspace.GetAttribute = function(_, asked: string): any
-		return if asked == "MatchServers" then isSwitchedOn else nil
+	-- What somebody set on Workspace in Studio. Nobody did in the place of an arena map.
+	local set: { [string]: any } = {}
+	if made.place == PLACE then
+		set.MatchServers, set.Bracket = isSwitchedOn, bracket
+		set.Level = if level == "Solo" then nil else level
 	end
+	made.set = set
+	world.workspace.GetAttribute = function(_, asked: string): any
+		return set[asked]
+	end
+	world.workspace.SetAttribute = function(_, asked: string, value: any)
+		set[asked] = value
+	end
+	world.services.ServerStorage = {}
+	world.load("shared/GameConfig").Levels[level].placeId = PLACE
+	local Maps = world.load("shared/Maps")
+	local list = {}
+	for _, map in Maps.list do
+		map = table.clone(map)
+		map.place = places[map.id] or 0
+		table.insert(list, map)
+	end
+	Maps.list = list
 	dataStores = dataStores or world.services.DataStoreService
 	world.services.DataStoreService = dataStores
 	world.services.MemoryStoreService = {
@@ -343,8 +378,8 @@ local function open(name: string, privateId: string): any
 				table.insert(failed, handler)
 			end,
 		},
-		TeleportAsync = function(_, place: number, group: { any }, options: any)
-			assert(place == PLACE, "Sent to another place")
+		TeleportAsync = function(_, target: number, group: { any }, options: any)
+			assert(target == PLACE or (mapOf(target) and options.ReservedServerId), "Sent to a place without a server")
 			table.insert(teleportCalls, { from = name, to = options.ReservedServerId, count = #group })
 			if teleports == "throw" then
 				error("Teleports are down")
@@ -357,6 +392,7 @@ local function open(name: string, privateId: string): any
 					leaves = clock + 1,
 					lands = clock + 1 + TRIP,
 					to = options.ReservedServerId,
+					place = target,
 					data = options.teleportData,
 				})
 			end
@@ -389,24 +425,31 @@ local function open(name: string, privateId: string): any
 	-- The order of Main.
 	world.load("server/MatchServers").start()
 	world.load("server/PlayerData").start()
-	world.load("server/Squads").start(squadSize)
-	world.load("server/Funnels").start(level)
-	world.load("server/TicketStore").setup(level, "Any")
-	world.load("server/MatchTravel").start()
-	world.load("server/Remotes/Fight").start()
+	-- Reading a file would end the coroutine below early, so everything is read before.
 	made.data = world.load("server/PlayerData")
 	made.fights = world.load("server/Fights")
-	made.squads = nil
 	made.teams = world.load("server/Squads")
 	made.boosts = world.load("server/ServerBoosts")
 	made.match = world.load("server/Match")
+	for _, module in { "LevelMap", "Funnels", "TicketStore", "MatchTravel", "Remotes/Fight" } do
+		world.load(`server/{module}`)
+	end
 	local loop = coroutine.create(function()
+		world.load("server/MatchServers").match()
+		local ownLevel = world.load("server/LevelMap").level()
+		assert(ownLevel == level, `This server is for {ownLevel}`)
+		world.load("server/Squads").start(squadSize)
+		world.load("server/Funnels").start(ownLevel)
+		world.load("server/TicketStore").setup(ownLevel, set.Bracket or "Any")
+		world.load("server/MatchTravel").start()
+		world.load("server/Remotes/Fight").start()
 		made.match.run(yard, needed, squadSize)
 	end)
 	local ok, problem = coroutine.resume(loop)
 	assert(ok, problem)
 	function made.state(attribute: string): any
-		return world.made.MatchState:GetAttribute(attribute)
+		local state = world.made.MatchState
+		return state and state:GetAttribute(attribute)
 	end
 	servers[if privateId == "" then name else privateId] = made
 	return made
@@ -461,11 +504,14 @@ local function pass(seconds: number)
 			end
 			if clock >= traveller.lands then
 				table.remove(travellers, table.find(travellers, traveller) :: number)
-				local to = if traveller.to then servers[traveller.to] or open(traveller.to, traveller.to) else home
+				local to = if traveller.to
+					then servers[traveller.to] or open(traveller.to, traveller.to, traveller.place)
+					else home
+				assert(to.place == traveller.place, "Sent to the same match in another place")
 				enter(
 					to,
 					traveller.player.UserId,
-					{ SourcePlaceId = PLACE, TeleportData = StandIns.copy(traveller.data) }
+					{ SourceGameId = GAME, TeleportData = StandIns.copy(traveller.data) }
 				)
 			end
 		end
@@ -922,7 +968,7 @@ do
 	hangar.players[52] = nil
 	local data =
 		{ match = server.name, since = math.floor(pressed), sentAt = math.floor(clock), party = { 52 }, bonds = {} }
-	local player = enter(server, 52, { SourcePlaceId = PLACE, TeleportData = data })
+	local player = enter(server, 52, { SourceGameId = GAME, TeleportData = data })
 	passUntil("them in the queue", 5, function()
 		return player:GetAttribute("SearchEnds") ~= nil
 	end)
@@ -1061,7 +1107,7 @@ end
 do
 	start(1)
 	local server = open("test", "test")
-	local player = enter(server, 101, { SourcePlaceId = PLACE, TeleportData = { sentAt = clock } })
+	local player = enter(server, 101, { SourceGameId = GAME, TeleportData = { sentAt = clock } })
 	pass(3)
 	assert(player:GetAttribute("Arriving") == nil and server.state("MatchServer") == nil)
 	server.data.finishFirstFight(player, true)
@@ -1104,6 +1150,129 @@ do
 		return isArmed(121)
 	end)
 	assert(not isIn(121, hangar))
+end
+
+-- The arena maps, once they have places. Justin was promised all 8 before one comes back.
+local function giveEach(count: number)
+	table.clear(places)
+	for index, id in { "Mechyard", "DryDock", "Glacier", "Crevasse", "Fairground", "WatchHill", "Caldera", "SlagWorks" } do
+		if index <= count then
+			places[id] = 200 + index
+		end
+	end
+end
+
+-- With all 8, someone alone gets each of them once before one comes back, whether they press FIGHT AGAIN or go over the
+-- hangar. The way back always leads to the hangar's place.
+do
+	giveEach(8)
+	local hangar = start(1)[1]
+	arrive(hangar, 141)
+	assert(press(141))
+	local played: { string } = {}
+	for index = 1, 10 do
+		passUntil("the next fight", 60, function()
+			return isArmed(141)
+		end)
+		local server = (where(141))
+		local map = assert(mapOf(server.place), "The match isn't in the place of a map")
+		for ago = 1, math.min(7, #played) do
+			assert(played[#played + 1 - ago] ~= map, `{map} came back after {ago} matches`)
+		end
+		table.insert(played, map)
+		assert(server.state("MatchServer") == true and countBots(server) == 15)
+		destroy(141)
+		pass(1)
+		if index % 3 == 0 then
+			assert(press(141, "home"))
+			passUntil("the hangar", 15, function()
+				local at, player = where(141)
+				return at == hangar and at.data.get(player) ~= nil
+			end)
+			pass(1)
+		end
+		assert(press(141))
+	end
+	print(`Maps: {table.concat(played, " ")}`)
+end
+
+-- Whoever comes late gets into the same match, in its map's place. A Duo match of beginners runs by their rules there,
+-- though that place itself says nothing about it.
+do
+	bracket = "Rookie"
+	local hangars = start(2, "Duo")
+	arrive(hangars[1], 151)
+	arrive(hangars[1], 152, 151)
+	assert(press(151))
+	passUntil("the fight", 60, function()
+		return isArmed(151) and isArmed(152)
+	end)
+	local server, one = where(151)
+	assert(mapOf(server.place), "The match isn't in the place of a map")
+	assert(server.set.Bracket == "Rookie" and server.set.Level == "Duo", "The match has other rules than its hangar")
+	assert(server.teams.together(one, server.players[152]))
+	arrive(hangars[2], 153)
+	assert(press(153))
+	passUntil("the late player in the match", 60, function()
+		return isArmed(153)
+	end)
+	assert(isIn(153, server) and server.joins == 1)
+	server.match.command("end")
+	passUntil("everyone home", 30, function()
+		return isIn(151, hangars[1]) and isIn(152, hangars[1]) and isIn(153, hangars[1])
+	end)
+	bracket = nil
+end
+
+-- If the match's server can't read what it is for, the match still runs, and the way back still leads to the hangar.
+do
+	local hangar = start(1)[1]
+	arrive(hangar, 161)
+	assert(press(161))
+	passUntil("them on their way", 26, function()
+		return not where(161)
+	end)
+	areStoresDown = true
+	passUntil("the fight", 60, function()
+		return isArmed(161)
+	end)
+	assert(mapOf((where(161)).place))
+	destroy(161)
+	pass(1)
+	assert(press(161, "home"))
+	passUntil("the hangar", 20, function()
+		return isIn(161, hangar)
+	end)
+end
+
+-- With a single map that has a place, every match is there. If that place can't be reached, the match runs beside the
+-- hangar, as without match servers.
+do
+	giveEach(1)
+	local hangar = start(1)[1]
+	arrive(hangar, 171)
+	for _ = 1, 2 do
+		assert(press(171))
+		passUntil("the fight", 60, function()
+			return isArmed(171)
+		end)
+		assert(mapOf((where(171)).place) == "Mechyard")
+		destroy(171)
+		pass(1)
+	end
+	assert(press(171, "home"))
+	passUntil("the hangar", 15, function()
+		local at, player = where(171)
+		return at == hangar and at.data.get(player) ~= nil
+	end)
+	pass(1)
+	teleports = "throw"
+	assert(press(171))
+	passUntil("a match on the hangar server", 90, function()
+		return isArmed(171)
+	end)
+	assert(isIn(171, hangar))
+	table.clear(places)
 end
 
 -- Switched off, FIGHT works on the hangar server as it always did.

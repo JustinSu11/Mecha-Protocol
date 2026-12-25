@@ -1,8 +1,12 @@
 --!strict
 -- Whether matches get servers of their own, and whether this is one of them. See "Matches on their own servers" in
--- docs/DESIGN.md. The attribute MatchServers on Workspace switches them on.
+-- docs/DESIGN.md. The attribute MatchServers on Workspace switches them on. The place of an arena map is only for them.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
+local Maps = require(ReplicatedStorage.Shared.Maps)
+local LevelMap = require(script.Parent.LevelMap)
 local TicketStore = require(script.Parent.TicketStore)
 
 local MatchServers = {}
@@ -29,7 +33,11 @@ local function read(id: string)
 		local found, couldRead = TicketStore.plan(id)
 		if couldRead then
 			plan = found
-			if not found then
+			if found then
+				-- The match runs by the rules of the hangar it was filled from, whatever its own place says.
+				workspace:SetAttribute("Level", found.level)
+				workspace:SetAttribute("Bracket", if found.bracket ~= TicketStore.EVERYONE then found.bracket else nil)
+			else
 				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other.
 				match = nil
 				for _, player in Players:GetPlayers() do
@@ -47,7 +55,7 @@ end
 -- Call before anything loads a save: a player whose save is there without `Arriving` stays in the hangar.
 function MatchServers.start()
 	-- Studio has no other servers, and a private server is only for those its owner lets in.
-	isOn = workspace:GetAttribute("MatchServers") == true
+	isOn = (workspace:GetAttribute("MatchServers") == true or Maps.at(game.PlaceId) ~= nil)
 		and not RunService:IsStudio()
 		and game.PrivateServerOwnerId == 0
 	local id = game.PrivateServerId
@@ -80,6 +88,14 @@ function MatchServers.match(): string?
 		task.wait()
 	end
 	return match
+end
+
+-- The Roblox place with the hangar of this level, where everyone goes after a match.
+function MatchServers.home(): number
+	if not Maps.at(game.PlaceId) then
+		return game.PlaceId
+	end
+	return GameConfig.Levels[LevelMap.level()].placeId or game.PlaceId
 end
 
 -- The squads that were sent here when the match was made, without those who came later.

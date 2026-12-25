@@ -3,7 +3,11 @@
 -- "Matches on their own servers" in docs/DESIGN.md. TicketStore holds the shared queue, MatchMaker has its rules, and
 -- MatchTravel moves the players.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Maps = require(ReplicatedStorage.Shared.Maps)
+local Season = require(ReplicatedStorage.Shared.Season)
 local Docks = require(script.Parent.Docks)
+local MapRotation = require(script.Parent.MapRotation)
 local MatchMaker = require(script.Parent.MatchMaker)
 local MatchServers = require(script.Parent.MatchServers)
 local MatchTravel = require(script.Parent.MatchTravel)
@@ -45,7 +49,7 @@ local function stayHere(players: { Player }, why: string)
 end
 
 -- Moves a squad to its match. Those who can't go along right now leave the queue.
-local function go(squad: number, search: Search, match: string)
+local function go(squad: number, search: Search, match: string, place: number?)
 	-- Whoever can't come may press FIGHT again while the others are still on their way.
 	if searches[squad] == search then
 		searches[squad] = nil
@@ -61,7 +65,7 @@ local function go(squad: number, search: Search, match: string)
 			end
 		end
 	end
-	stayHere(MatchTravel.send(going, match, search.ticket.since), "The match couldn't be reached")
+	stayHere(MatchTravel.send(going, match, search.ticket.since, place), "The match couldn't be reached")
 end
 
 -- One question to the shared queue at a time for each squad. If it breaks, the squad must not hang on forever.
@@ -79,11 +83,24 @@ local function work(squad: number, search: Search, run: () -> ())
 	end)
 end
 
+-- The maps a new match can be on. The ones of season 1 are there before it starts.
+local function playable(): { string }
+	return Maps.playable(Season.on(os.time() // 86400) or 1)
+end
+
 -- Keeps the squad in the queue, and goes once it has a match.
 local function refresh(squad: number, search: Search)
-	local match, isReached = TicketStore.refresh(search.ticket)
+	local ticket = search.ticket
+	if not ticket.seen and #playable() > 0 then
+		local seen: { { string } } = {}
+		for index, user in ticket.users do
+			seen[index] = TicketStore.seen(user)
+		end
+		ticket.seen = seen
+	end
+	local match, isReached, place = TicketStore.refresh(ticket)
 	if match then
-		go(squad, search, match)
+		go(squad, search, match, place)
 	elseif isReached then
 		search.reachedAt = os.clock()
 	elseif os.clock() - search.reachedAt >= GIVE_UP_AFTER then
@@ -133,6 +150,25 @@ local function search(players: { Player }): Search
 	}
 end
 
+-- The Roblox place of a new match: that of the map its players haven't been on for the longest time. Without a map that
+-- has a place, the arena beside the hangar.
+local function placeFor(match: MatchMaker.Match): number
+	local ids = playable()
+	if #ids == 0 then
+		return MatchServers.home()
+	end
+	local histories: { { string } } = {}
+	for _, ticket in match.tickets do
+		for _, history in ticket.seen or {} do
+			table.insert(histories, history)
+		end
+	end
+	local map = Maps.get(MapRotation.forMatch(ids, histories, function(count)
+		return math.random(count)
+	end))
+	return if map then map.place else MatchServers.home()
+end
+
 -- Makes the matches of all servers, if no other server does.
 local function lead()
 	if not TicketStore.takeLead(game.JobId) then
@@ -149,7 +185,7 @@ local function lead()
 	end
 	-- A match can be made one look late, and the squad hears of it at their next one. Nobody waits longer than promised.
 	for _, match in MatchMaker.make(rest, os.time() + 2 * LOOK_EVERY, squadSize) do
-		TicketStore.start(match)
+		TicketStore.start(match, placeFor(match))
 	end
 end
 
@@ -186,9 +222,9 @@ local function look()
 		if not current.isBusy and not isSame(groups[squad] or {}, current.players) then
 			-- Somebody came or went, so the squad needs a new ticket. The next look makes it.
 			work(squad, current, function()
-				local match = TicketStore.cancel(current.ticket.id)
+				local match, place = TicketStore.cancel(current.ticket.id)
 				if match then
-					go(squad, current, match)
+					go(squad, current, match, place)
 				else
 					searches[squad] = nil
 				end
@@ -233,13 +269,12 @@ function MatchFinder.leave(player: Player): (boolean, string?)
 			task.wait(0.1)
 		end
 		if searches[squad] == current and not MatchTravel.isMoving(player) then
-			local match: string? = nil
 			local isAsked = false
 			work(squad, current, function()
-				match = TicketStore.cancel(current.ticket.id)
+				local match, place = TicketStore.cancel(current.ticket.id)
 				isAsked = true
 				if match then
-					go(squad, current, match)
+					go(squad, current, match, place)
 				else
 					searches[squad] = nil
 				end

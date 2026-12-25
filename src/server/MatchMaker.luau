@@ -3,9 +3,17 @@
 -- its own server, filled from all of them. No Roblox objects, so Lune can test it.
 local MatchMaker = {}
 
--- One queued squad. `since` is os.time() of the press on FIGHT, `avoid` are the matches they come from, and `match` is set
--- once they have one.
-export type Ticket = { id: string, users: { number }, since: number, avoid: { string }, match: string? }
+-- One queued squad. `since` is os.time() of the press on FIGHT and `avoid` are the matches they come from. `seen` has the
+-- last maps of each of them, the latest one last. `match` and its Roblox place are set once they have one.
+export type Ticket = {
+	id: string,
+	users: { number },
+	since: number,
+	avoid: { string },
+	seen: { { string } }?,
+	match: string?,
+	place: number?,
+}
 export type Match = { tickets: { Ticket } }
 -- A match that already started and still takes squads. `room` is how many.
 export type Open = { id: string, room: number }

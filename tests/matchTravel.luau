@@ -6,7 +6,8 @@ local luau = require("@lune/luau")
 
 local ServerBoost = require("../src/shared/ServerBoost")
 
-local PLACE = 100
+-- The place with the hangar, and the experience it belongs to.
+local PLACE, GAME = 100, 9
 local START = 1800000000
 
 local function signal(): any
@@ -19,8 +20,9 @@ local function signal(): any
 	}
 end
 
--- One server: what MatchTravel did there, and the knobs that make things fail.
-local function server(): any
+-- One server: what MatchTravel did there, and the knobs that make things fail. `ownMap` is for a server in the place of an
+-- arena map.
+local function server(ownMap: any?): any
 	local world: any = {
 		now = 0,
 		calls = {},
@@ -29,6 +31,7 @@ local function server(): any
 		carried = {},
 		boosts = {},
 		tookBack = {},
+		saw = {},
 		stoppedDrives = {},
 		-- What the next tries of TeleportAsync throw, in order.
 		throws = {},
@@ -133,18 +136,26 @@ local function server(): any
 				return table.clone(here)
 			end,
 		},
-		ReplicatedStorage = { Shared = { ServerBoost = ServerBoost } },
+		ReplicatedStorage = {
+			Shared = {
+				ServerBoost = ServerBoost,
+				Maps = {
+					at = function(place: number)
+						return if ownMap and place == ownMap.place then ownMap else nil
+					end,
+				},
+			},
+		},
 		TeleportService = {
 			TeleportInitFailed = failed,
 			TeleportAsync = function(_, place: number, players: { any }, options: any)
-				assert(place == PLACE, "Sent to another place")
 				local ids = {}
 				for _, player in players do
 					assert(player.Parent, "Tried to move someone who had left")
 					table.insert(ids, player.UserId)
 				end
 				table.sort(ids)
-				table.insert(world.calls, { at = world.now, ids = ids, options = options })
+				table.insert(world.calls, { at = world.now, ids = ids, options = options, place = place })
 				local problem = table.remove(world.throws, 1)
 				if problem then
 					error(problem)
@@ -161,6 +172,9 @@ local function server(): any
 		MatchServers = {
 			match = function()
 				return world.ownMatch
+			end,
+			home = function()
+				return PLACE
 			end,
 		},
 		PlayerData = {
@@ -201,6 +215,9 @@ local function server(): any
 			takeNote = function(id: number)
 				return world.notes[id]
 			end,
+			saw = function(id: number, map: string)
+				table.insert(world.saw, `{id} {map}`)
+			end,
 		},
 		Tracking = {
 			event = function(player: any, name: string, value: number, detail: string?)
@@ -217,7 +234,8 @@ local function server(): any
 	local travel = luau.load(fs.readFile("src/server/MatchTravel.luau"), {
 		environment = {
 			game = {
-				PlaceId = PLACE,
+				PlaceId = if ownMap then ownMap.place else PLACE,
+				GameId = GAME,
 				GetService = function(_, name: string)
 					return assert(services[name], name)
 				end,
@@ -253,10 +271,10 @@ local function server(): any
 	travel.start()
 
 	-- Sends in a thread of its own, as the match loop does. `world.stayed` is set once it returns.
-	function world.send(players: { any }, match: string?, since: number?)
+	function world.send(players: { any }, match: string?, since: number?, place: number?)
 		world.stayed = nil
 		spawn(function()
-			world.stayed = travel.send(players, match, since)
+			world.stayed = travel.send(players, match, since, place)
 		end)
 	end
 	function world.count(name: string, detail: string?): number
@@ -326,6 +344,36 @@ for _, wrong in { 5, "text", {}, { from = 5 }, { from = "" }, { from = string.re
 end
 assert(from(nil) == nil)
 
+-- A match on another arena map runs in that map's place, and every try leads there. The way back leads to the hangar's.
+for problem, isThrown in { no = true, Failure = false } do
+	world = server()
+	anna = world.player(1)
+	world.isLeaving = isThrown
+	world.throws = if isThrown then { problem } else {}
+	world.send({ anna }, "match-1", START, 200)
+	assert(anna.attributes.MovingTo == 200, "The loading screen doesn't know the map")
+	world.pass(2.5)
+	if not isThrown then
+		world.isLeaving = true
+		world.refuse(anna, problem)
+	end
+	world.pass(4)
+	assert(#world.calls == 2 and world.calls[1].place == 200 and world.calls[2].place == 200, "Sent to another place")
+end
+world = server({ id = "Glacier", place = 200 })
+world.ownMatch = "match-1"
+anna = world.player(1, { SourceGameId = GAME, TeleportData = { match = "match-1", sentAt = START } })
+world.join(anna)
+assert(
+	world.count("ServerMove", "Arrived Match") == 1,
+	"Someone from the hangar's place isn't counted in a map's place"
+)
+world.travel.landed(anna)
+assert(#world.saw == 1 and world.saw[1] == "1 Glacier", "Nobody remembers that they were on this map")
+world.send({ anna })
+world.pass(3)
+assert(world.calls[1].place == PLACE, "The way back doesn't lead to the hangar")
+
 -- One save that can't be stored keeps the whole squad, and everyone gets their save back.
 world = server()
 anna, ben = world.player(1), world.player(2)
@@ -333,6 +381,7 @@ world.cantStore[2] = true
 world.send({ anna, ben }, "match-1")
 world.pass(5)
 assert(#world.calls == 0, "Someone moved without their squad")
+assert(anna.attributes.MovingTo == nil)
 assert(#world.stayed == 2 and #world.tookBack == 2, "Someone didn't get their save back")
 assert(anna.attributes.Moving == nil and anna.attributes.Mustering == nil and not world.travel.isMoving(anna))
 assert(world.count("ServerMove", "Failed Match") == 2 and world.count("ServerMove", "Sent Match") == 0)
@@ -436,7 +485,7 @@ assert(world.notes[2] == nil, "A note without a boost")
 -- On the other side the boost is picked up, the arrival is counted, and the seconds until the lift is up, once.
 world = server()
 world.notes[1] = { Scrap = START + 600 }
-local from = { SourcePlaceId = PLACE, TeleportData = { match = "match-1", sentAt = START - 3 } }
+local from = { SourceGameId = GAME, TeleportData = { match = "match-1", sentAt = START - 3 } }
 anna = world.player(1, from)
 world.join(anna)
 assert(world.carried[1].Scrap == START + 600, "The boost didn't arrive")
@@ -456,8 +505,8 @@ world = server()
 world.notes[1], world.notes[2] = { Scrap = START + 600 }, { Scrap = START + 600 }
 for id, join in
 	{
-		{ SourcePlaceId = PLACE, TeleportData = { match = "match-1", sentAt = "now" } },
-		{ SourcePlaceId = PLACE + 1, TeleportData = { match = "match-1", sentAt = START } },
+		{ SourceGameId = GAME, TeleportData = { match = "match-1", sentAt = "now" } },
+		{ SourceGameId = GAME + 1, TeleportData = { match = "match-1", sentAt = START } },
 	}
 do
 	local player = world.player(id, join)
@@ -465,11 +514,11 @@ do
 	world.travel.landed(player)
 end
 for _, old in { START - 301, START + 3600 } do
-	local player = world.player(3, { SourcePlaceId = PLACE, TeleportData = { sentAt = old } })
+	local player = world.player(3, { SourceGameId = GAME, TeleportData = { sentAt = old } })
 	world.join(player)
 end
 assert(#world.events == 0, "Faked or stale data was counted")
-assert(world.carried[2] == nil, "Someone from another place got a boost")
+assert(world.carried[2] == nil, "Someone from another game got a boost")
 world.travel.landed(world.player(4))
 assert(#world.events == 0, "Someone who never moved was counted")
 

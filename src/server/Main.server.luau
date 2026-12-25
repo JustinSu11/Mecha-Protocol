@@ -44,6 +44,8 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		Dome.build(yard)
 		require(script.Parent.MechTest).run(yard, mechTest)
 	else
+		-- Until then nobody knows which level and bracket this server is for.
+		MatchServers.match()
 		local LevelMap = require(script.Parent.LevelMap)
 		local name = LevelMap.level()
 		LevelMap.load(yard, name)
@@ -53,9 +55,9 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		local level = GameConfig.Levels[name]
 		require(script.Parent.Squads).start(level.squadSize)
 		require(script.Parent.Funnels).start(name)
-		-- Without a bracket, everyone of the level is in one queue.
+		local TicketStore = require(script.Parent.TicketStore)
 		local bracket = workspace:GetAttribute("Bracket")
-		require(script.Parent.TicketStore).setup(name, if type(bracket) == "string" then bracket else "Any")
+		TicketStore.setup(name, if type(bracket) == "string" then bracket else TicketStore.EVERYONE)
 		require(script.Parent.MatchTravel).start()
 		require(script.Parent.Remotes.Track).start()
 		local Docks = require(script.Parent.Docks)
