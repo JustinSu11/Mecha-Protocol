@@ -53,6 +53,28 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D12250321. Two grades have new names: Calamity and Meltdown
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-25 03:21 UTC, by Claude
+
+Justin renamed our highest grade on 2026-12-25. Players will read these names once the change is in `dev`:
+
+| Grade | Until now | New name |
+|---|---|---|
+| 12 | Forbidden | **Calamity** |
+| 9 | Cataclysm | **Meltdown** |
+
+Grade 9 changes too, because Cataclysm and Calamity mean almost the same. The tier 9 cannon is then called Meltdown Cannon.
+
+1. Use the new names in everything people read from now on: sheets, critiques, sound lists, pictures and anything for the shop. Nothing that is finished has to be made again.
+2. **Don't rename any file, model, folder or part ID.** `ForbiddenCannon` and `CataclysmBlink` stay as they are, because players' saves use those names. The part Forbidden Speed and the set Forbidden Knowledge keep their names too.
+
+The code comes with the big version after 434, so `dev` and the shared place still show the old names until then.
+
+**How we know it works:** your next sheet or list says Calamity or Meltdown. A short reply is enough.
+
 ### D12242356. Judge the landmarks of the seven new maps
 
 - **Owner:** Danny's agent
