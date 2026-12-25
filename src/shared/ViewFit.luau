@@ -21,9 +21,11 @@ function ViewFit.distance(
 	return math.max(wide, tall) * AIR
 end
 
--- How far a camera stands from a part, by the ball around its box.
-function ViewFit.around(size: { X: number, Y: number, Z: number }, field: number): number
-	return math.sqrt(size.X ^ 2 + size.Y ^ 2 + size.Z ^ 2) / 2 / math.tan(field / 2) * AIR
+-- How far a camera stands from a part, by the ball around its box. `field` is from top to bottom, so a picture taller
+-- than wide sees less from side to side, and the camera stands further back there.
+function ViewFit.around(size: { X: number, Y: number, Z: number }, field: number, aspect: number?): number
+	local slope = math.tan(field / 2) * math.min(aspect or 1, 1)
+	return math.sqrt(size.X ^ 2 + size.Y ^ 2 + size.Z ^ 2) / 2 / slope * AIR
 end
 
 -- How much bigger than its frame the picture of a turning part can be, up to `most`, before the frame cuts off its top or
