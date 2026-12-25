@@ -304,7 +304,7 @@ local function thinkMelee(me, it, o, t, rnd)
 		local heading = math.atan2(-want.X, -want.Z)
 		me.turning = if me.heading then BotBrain.turning(heading, me.heading, me.turning, 0.1) else 0
 		me.heading = heading
-		me.toward = heading + me.turning * BotBrain.LATE
+		me.toward = heading + me.turning * (BotBrain.LATE + (o.react or 0))
 		me.face = me.toward
 		local fast = want.X * -math.sin(me.h) + want.Z * -math.cos(me.h)
 		me.gear, me.throttle = 1, math.clamp(fast / speed, 0, 1)

@@ -4,6 +4,7 @@ local fs, serde = require("@lune/fs"), require("@lune/serde")
 local A = require("@lune/process").args
 local Parts = require("../../../src/shared/Parts")
 local Saw = require("../../../src/shared/Saw")
+local BotBrain = require("../../../src/server/BotBrain")
 local Duel = require("./duel")
 local find = require("../../../src/shared/ReadyBuilds").find
 local enemies = serde.decode("json", fs.readFile("/tmp/enemies.json"))
@@ -11,6 +12,7 @@ for k = 2, #A do
 	local n = { reach = Saw.REACH, delay = 2, tau = 0.35, cut = Parts.list.JunkBlade.cut }
 	for _, pair in string.split(A[k], ",") do local a, v = table.unpack(string.split(pair, "=")); n[a] = tonumber(v) end
 	Saw.REACH = n.reach
+	BotBrain.LATE = 0.45 + (n.comp or 0)
 	for _, e in { "gunCarBig", "gunWalkerBig" } do
 		local s, c = {}, {}
 		local function add(key, v) if v then s[key] = (s[key] or 0) + v; c[key] = (c[key] or 0) + 1 end end
