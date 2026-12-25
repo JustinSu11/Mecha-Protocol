@@ -218,8 +218,8 @@ function MechStats.of(build: BuildRules.Build, attached: { boolean }?, known: { 
 	if #body > 0 then
 		bodyLow, bodyHigh = MechLayout.bounds(body, bodySpots)
 	end
-	local function faster(thrust: number): number
-		return math.min(thrust / weight * Pace, MAX_PUSH)
+	local function faster(pushes: number): number
+		return math.min(pushes / weight * Pace, MAX_PUSH)
 	end
 	local spin = turn / weight * SPIN_SCALE * steady
 	if moving == 0 or hovering < moving then
