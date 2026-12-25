@@ -317,7 +317,7 @@ end
 local function healForKill(killer: Model)
 	task.defer(function()
 		-- It may be gone itself by now, and nothing repairs outside the closing circle.
-		if not entries[killer] or killer:GetAttribute("Outside") == true then
+		if not entries[killer] or not killer.PrimaryPart or killer:GetAttribute("Outside") == true then
 			return
 		end
 		local given = MechHealth.repair(killer)
