@@ -117,8 +117,6 @@ local FAR_DOWN, FARTHEST = 4000, 1024
 -- Blades and fists don't reach up to a mech that flies, so for a melee bot on the ground it counts as this many times as
 -- far away.
 local OVERHEAD = 4
--- On wheels or tracks a melee bot drives at where its enemy will be after this many seconds.
-local LEAD = 0.25
 -- It drives at full speed once it points this close at its enemy: the cosine of 30 degrees.
 local AHEAD = math.cos(math.rad(30))
 -- Thrusters that push a mech forward by less than this, in studs a second, aren't worth holding the key for.
@@ -440,9 +438,12 @@ local function think(mech: Model, bot: Bot, now: number)
 	else
 		bot.weapon = nil
 	end
-	if sees and isMelee and body and Detour.needed(mech) then
-		-- It can only drive in curves, so it cuts off the way of an enemy that moves.
-		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * LEAD
+	local speed = mech:GetAttribute("Speed")
+	assert(typeof(speed) == "number", "Missing mech attribute Speed")
+	if sees and isMelee and body then
+		-- It cuts off the way of an enemy that moves.
+		local lead = BotBrain.lead(distance, speed * Boost.SPEED, not Detour.needed(mech))
+		at += body.AssemblyLinearVelocity * Vector3.new(1, 0, 1) * lead
 	end
 	-- Rock and wrecks can stand between it and its goal, so it goes from one free spot to the next. In a fight it faces its
 	-- target. One in the air flies over all of it.
@@ -474,8 +475,6 @@ local function think(mech: Model, bot: Bot, now: number)
 	-- Where a melee bot wants to stand. One that slides along its enemy without hitting it is stuck.
 	local isOn = touches and BotBrain.isHitting(isMelee, sinceHit)
 	bot.onSince = if isOn then bot.onSince or now else nil
-	local speed = mech:GetAttribute("Speed")
-	assert(typeof(speed) == "number", "Missing mech attribute Speed")
 	if isMelee then
 		local steer, turnRate = mech:GetAttribute("Steer"), mech:GetAttribute("TurnRate")
 		local isFree = sees and spot == at and not isOn and now >= math.max(bot.backOutUntil, bot.aheadUntil)

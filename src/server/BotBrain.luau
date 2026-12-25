@@ -37,6 +37,8 @@ local HIT_LATELY = 2
 -- A melee bot boosts until the closest part of its enemy is this many studs away, or on wheels or tracks, which take longer
 -- to turn back, until its middle is this many. It starts with at least this share of its meter.
 local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 375, 0.5
+-- How many seconds ahead a melee bot reckons with the way of its enemy: on wheels or tracks, and the most for any other.
+local DRIVES_AHEAD, WALKS_AHEAD = 0.25, 1
 -- An enemy runs when it gets away at more than this share of the bot's own speed.
 local RUNS = 0.3
 -- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
@@ -173,6 +175,13 @@ function BotBrain.boosts(
 	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND
 	local hasBoost = thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
 	return isClosingIn and (far > closest or away > RUNS) and hasBoost
+end
+
+-- A melee bot goes for where its enemy will be after this many seconds, or it only ever gets to where that one was. A walker
+-- counts until it is there: `far` is how many studs away the middle of its enemy is and `speed` how fast it goes with the
+-- boost. A car or a tank can't step sideways, so when it counts too far ahead and its enemy turns, it shoots past.
+function BotBrain.lead(far: number, speed: number, strafes: boolean): number
+	return if strafes then math.clamp((far - BOOSTS_BEYOND) / speed, 0, WALKS_AHEAD) else DRIVES_AHEAD
 end
 
 -- Wheels and tracks can't step sideways, so in range they weave: they point off their target and drive ahead up to the
