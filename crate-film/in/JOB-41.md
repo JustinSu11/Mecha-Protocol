@@ -17,6 +17,8 @@ push after each step. Part A works from a minimized window, only part B needs ou
    Tell me in one line: do the walls inside the bays 32, 01 and 02 still glow red between 22.4 and 22.8?
 4. Lamps of the last picture: stills as png `crate-film/out/41/lamps-<gun>-<fill>.png`, each after `print(film.lamps(26, gun, fill))`:
    (4.5, 2) (4.5, 4) (4.5, 8) (3, 4) (7, 4) (4.5, 0). Push.
+   Then the air of the yard, with and without: for 8.6, 14.8 and 26 each `print(film.still(seconds))`, `print(film.probe("noair"))`, wait 1 second, still as
+   `noair-<seconds>.jpg`, `film.probe("plain")`. Push.
 5. Weak devices: `settings().Rendering.EditQualityLevel` to `Enum.QualityLevel.Level01`, then stills `weak1-<seconds>.jpg` for 2.0, 3.3, 8.6, 16.1, 22.7, 26. The
    same with `Level03` as `weak3-<seconds>.jpg`. Then put the setting back to what it was. Push.
 
