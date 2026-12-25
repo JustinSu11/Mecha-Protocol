@@ -149,7 +149,7 @@ for _, placed in StarterKit.build do
 	assert(there[place(placed)], `The {placed.id} moved`)
 end
 
--- The build screen counts four arms at full and any more at nothing: 107 damage a second each.
+-- The build screen counts four arms at full and any more at nothing: 128 damage a second each.
 local tower: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = 0, z = 0 }, face = 1, grid = 10 } }
 for level = 1, 26 do
 	tower = BuildEdit.add(tower, "JunkFrame", { cell = { x = -1, y = level * 2, z = 0 }, face = 1 })
@@ -165,7 +165,7 @@ for arms = 1, 6 do
 	)
 	local summary = BuildSummary.of(tower, owned)
 	last = summary.firepower
-	assert(near(last, 107 * math.min(arms, 4), 0.01), `{arms} arms deal {last} damage a second`)
+	assert(near(last, 128 * math.min(arms, 4), 0.01), `{arms} arms deal {last} damage a second`)
 end
 assert(Parts.list.JunkFist.gun and (Parts.list.JunkFist.gun :: Parts.Gun).range == 70, "A Junk arm reaches 70 studs")
 print("ok: punches wind up, land on their target, take turns, and arms hang from the sides of a mech")

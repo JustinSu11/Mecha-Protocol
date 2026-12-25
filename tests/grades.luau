@@ -49,7 +49,7 @@ assert(#Grades.colors == #Grades.names, "Every grade needs a color")
 
 -- Every weapon is better at dealing damage than an ordinary part, which can only bump into things.
 for id, part in Parts.list do
-	assert(part.kind ~= "Weapon" or part.gun or (part.impact or 0) > 2, `{id} counts as a weapon but isn't one`)
+	assert(part.kind ~= "Weapon" or part.gun or part.cut, `{id} counts as a weapon but isn't one`)
 end
 local fist = Parts.list.ForbiddenFist.gun
 assert(fist and fist.punch and fist.range == 70, "A higher grade fist doesn't punch")

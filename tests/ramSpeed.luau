@@ -27,6 +27,8 @@ local modules: { [string]: any } = {
 		end,
 		shred = nothing,
 	},
+	-- Its cutting has a test of its own.
+	Blades = { add = nothing },
 	MechDrive = {
 		isSkating = function()
 			return false
