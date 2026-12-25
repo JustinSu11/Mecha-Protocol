@@ -6,7 +6,8 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
-local card, prompts, fight, results = 0, 0, 0, false
+local card, prompts, fight = 0, 0, 0
+local now = 0
 local fire: ((string, string?) -> ())? = nil
 local gui: any = nil
 local HEIGHT = 720
@@ -55,9 +56,6 @@ local modules: { [string]: any } = {
 		isOpen = function()
 			return false
 		end,
-		showsResults = function()
-			return results
-		end,
 	},
 	ShopUi = {
 		PANEL_FADE = 0.1,
@@ -99,6 +97,11 @@ local WreckPlate = luau.load(luau.compile(fs.readFile("src/client/WreckPlate.lua
 					return name
 				end,
 			},
+		},
+		os = {
+			clock = function()
+				return now
+			end,
 		},
 		require = function(name)
 			return modules[name]
@@ -152,10 +155,21 @@ assert(bottom() == alone, "The plate doesn't come back down")
 fight = 300
 look()
 assert(bottom() > 300, "The plate covers the FIGHT button")
-results = true
+-- The match results wait for it. See tests/resultsBand.luau.
+assert(WreckPlate.isUp(), "The results don't know that the plate is up")
+fight = 0
+now += 3.9
 look()
-assert(not gui:FindFirstChildOfClass("Frame").Visible, "The plate sticks out below the match results")
-fight, results = 0, false
+assert(
+	gui:FindFirstChildOfClass("Frame").Visible and WreckPlate.isUp(),
+	"The plate is gone before its 4 seconds are over"
+)
+now += 0.2
+look()
+assert(
+	not gui:FindFirstChildOfClass("Frame") and not WreckPlate.isUp(),
+	"The plate stays, and the results wait for ever"
+)
 
 assert(gui:FindFirstChildOfClass("UIScale"), "On a TV, the plate is as small as on a PC")
 showing = coroutine.create(destroyed)

@@ -26,6 +26,7 @@ local TopSlot = require(script.Parent:WaitForChild("TopSlot"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local WreckPlate = require(script.Parent:WaitForChild("WreckPlate"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
@@ -739,7 +740,7 @@ function Hud.start()
 			goal = if typeof(goal) == "string" then goal else nil,
 		}
 		local rings
-		rings, heard = HudText.chime(shown.earned, heard, isOpening)
+		rings, heard = HudText.chime(shown.earned, heard, isOpening or WreckPlate.isUp())
 		if rings then
 			GameSounds.play("Reward")
 		end
@@ -793,8 +794,9 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines, and of the plates below.
 		local results = HudText.results(shown)
-		resultsBand.show(results, shown, screen, coversResults)
-		local hasCard = resultsBand.frame.Visible
+		resultsBand.show(results, shown, screen, coversResults, WreckPlate.isUp())
+		-- Also while they wait for that plate.
+		local hasCard = HangarMenu.showsResults()
 		local isFree = not hasCard
 			and ProximityPromptService.Enabled
 			and not HangarMenu.isOpen()
@@ -958,7 +960,6 @@ function Hud.start()
 			or not ProximityPromptService.Enabled
 			or hasReward == true
 			or isWatching
-			or resultsBand.frame.Visible
 			or AfterDeath.room() > 0
 		local isUnderStrip = showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y)
 		local cards = if isUnderStrip then HangarHead.below(gui) else 0
