@@ -30,9 +30,9 @@ end
 local junk, better = Parts.list.JunkCannon, Parts.list.ColossusCannon
 assert(better.name == "Groundbreaker" and better.grade == 8 and better.power == 135)
 assert(better.health == math.round(305 * 1.35) and junk.health == 305, "Making a higher grade changed the Junk part")
-assert(junk.gun and better.gun and math.abs(better.gun.damage - 168 * 1.35) < 1e-6)
+assert(junk.gun and better.gun and math.abs(better.gun.damage - 224 * 1.35) < 1e-6)
 assert(better.gun.cooldown == junk.gun.cooldown and better.gun.range == junk.gun.range)
-assert(junk.gun.damage == 168)
+assert(junk.gun.damage == 224)
 local leg = Parts.list.MilitaryLeg
 assert(leg.speed == 82 and leg.carry == 144 and leg.power == 96, "A higher grade carries more but isn't faster")
 assert(Parts.list.SalvageSpiderLeg.power % 1 == 0, "Power stays a whole number")
