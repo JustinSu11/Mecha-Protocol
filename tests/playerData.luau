@@ -1008,4 +1008,314 @@ do
 	assert(again:GetAttribute("SettingGameVolume") == 100, "An untouched one moved")
 end
 
+-- Players are moved to another server of the game in the middle of a visit. The save is stored and given up before they
+-- go, so the next server has all of it at once, and nothing changes here after that.
+do
+	-- Starts a hand-over or a take-back, and says what it answered once it did.
+	local function start(run: (any) -> boolean, player: any): () -> boolean?
+		local answer: boolean? = nil
+		spawn(function()
+			answer = run(player)
+		end)
+		return function()
+			return answer
+		end
+	end
+	-- Whether another server could load the save right away, without waiting for it.
+	local SaveRecord = require("../src/shared/SaveRecord")
+	local function isFree(id: number): boolean
+		return SaveRecord.open(copy(stored[`player_{id}`]), "Elsewhere", math.floor(now)) == "ok"
+	end
+
+	local here, there = newServer("From"), newServer("To")
+	local player = here.join(200)
+	pass(5)
+	here.data.earn(player, 500, 100)
+	assert(here.data.addPurchase(player, "before-move", Products.list[CRATE], false) == nil)
+	local mine = here.data.get(player)
+	local scrap, crates = mine.scrap, mine.crates.Rustbox
+	local whole = copy(mine)
+	assert(not isFree(200), "The save of someone playing here is free for others")
+	lag = 2
+	local answer = start(here.data.handOver, player)
+	assert(answer() == nil, "It said the save was stored before it was")
+	assert(here.data.get(player) == nil, "The save can still be changed while it is handed over")
+	-- A second call at the same time waits for the same thing.
+	local again = start(here.data.handOver, player)
+	assert(again() == nil, "The second call answered before the save was stored")
+	here.data.earn(player, 1000, 0)
+	here.data.addPurchase(player, "mid-move", Products.list[CRATE], false)
+	assert(not here.data.give(player, "Scrap", "", 1000) and not here.data.store(player))
+	assert(here.buy(player, CRATE, "mid-move") ~= "granted", "A purchase was confirmed while the save was moving")
+	pass(5)
+	assert(answer() == true and again() == true, "The save wasn't handed over")
+	assert(here.data.handOver(player), "Asking again says it isn't stored")
+	assert(here.data.get(player) == nil, "The save is still here after the hand-over")
+	here.data.earn(player, 1000, 0)
+	pass(200)
+	assert(same(stored.player_200.save, whole), "The stored save isn't what they had")
+	local guest = there.join(200)
+	assert(there.data.get(guest), "The next server has to wait for the save")
+	assert(there.buy(guest, CRATE, "mid-move") == "granted", "The purchase never arrived")
+	assert(there.buy(guest, CRATE, "mid-move") == "granted")
+	assert(there.data.get(guest).crates.Rustbox == crates + 1, "The purchase was lost or doubled")
+	assert(there.data.get(guest).scrap == scrap)
+	there.data.earn(guest, 30, 0)
+	assert(there.data.store(guest))
+	-- They leave the first server, which writes nothing anymore, not even when it shuts down.
+	there.leave(guest)
+	pass(5)
+	local written = calls.player_200
+	here.leave(player)
+	pass(200)
+	assert(calls.player_200 == written, "The old server wrote a save it had handed over")
+	assert(stored.player_200.lock == nil and stored.player_200.save.scrap == scrap + 30)
+	-- Later they come back to the first server and have what they did elsewhere.
+	local back = here.join(200)
+	pass(5)
+	assert(here.data.get(back).scrap == scrap + 30, "Coming back gave them an old save")
+	here.data.earn(back, 5, 0)
+	here.leave(back)
+	pass(5)
+	assert(stored.player_200.save.scrap == scrap + 35 and stored.player_200.lock == nil)
+
+	-- A server that shuts down before someone it handed over is gone leaves their save alone.
+	player = here.join(214)
+	pass(5)
+	assert(here.data.handOver(player))
+	written = calls.player_214
+	here.close()
+	pass(20)
+	assert(calls.player_214 == written, "The shutdown wrote a save that was handed over")
+
+	-- Roblox fails for a moment: it tries again.
+	here = newServer("Flaky")
+	player = here.join(201)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	failures = 2
+	answer = start(here.data.handOver, player)
+	pass(10)
+	assert(answer() == true and stored.player_201.save.scrap == 100, "Two failures stopped the hand-over")
+
+	-- Roblox fails every time: they play on here as before.
+	player = here.join(202)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	failures = 3
+	answer = start(here.data.handOver, player)
+	pass(10)
+	assert(failures == 0, "It didn't try three times")
+	assert(answer() == false, "It said a save was stored that wasn't")
+	assert(here.data.get(player) and here.data.get(player).scrap == 100, "A failed hand-over took the save away")
+	assert(not isFree(202), "A failed hand-over gave up the lock")
+	here.data.earn(player, 30, 0)
+	assert(here.data.store(player))
+	assert(stored.player_202.save.scrap == 130, "Saves stopped landing after a failed hand-over")
+	here.data.earn(player, 5, 0)
+	here.leave(player)
+	pass(20)
+	assert(stored.player_202.save.scrap == 135 and stored.player_202.lock == nil)
+
+	-- It was stored and only the answer got lost.
+	player = here.join(203)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	lostAnswers = 1
+	answer = start(here.data.handOver, player)
+	pass(10)
+	assert(lostAnswers == 0 and answer() == true, "A lost answer failed the hand-over")
+	assert(isFree(203) and stored.player_203.save.scrap == 100)
+
+	-- The same, and Roblox is down right after, so this server can't know it was stored. They stay, and what they do
+	-- from now on must still be saved.
+	for id, lost in { [204] = 3, [205] = 1 } do
+		player = here.join(id)
+		pass(5)
+		here.data.earn(player, 100, 0)
+		lostAnswers = lost
+		answer = start(here.data.handOver, player)
+		down.Flaky = lost == 1
+		pass(10)
+		down.Flaky = false
+		assert(lostAnswers == 0 and answer() == false)
+		here.data.earn(player, 30, 0)
+		assert(here.data.store(player), "They play on, but nothing is saved anymore")
+		assert(stored[`player_{id}`].save.scrap == 130, "What they did after the failed hand-over is lost")
+		assert(not isFree(id), "The lock never came back")
+	end
+
+	-- A save that is under way, as the autosave's can be, must not lock it again after the hand-over.
+	here = newServer("Auto")
+	player = here.join(206)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	lag = 10
+	spawn(function()
+		here.data.store(player)
+	end)
+	assert(lag == 0, "No save was under way")
+	answer = start(here.data.handOver, player)
+	assert(answer() == true)
+	pass(20)
+	assert(isFree(206) and stored.player_206.save.scrap == 100, "A late save locked it again")
+
+	-- Whatever they piled up, the next server can still read it.
+	player = here.join(215)
+	pass(5)
+	for _ = 1, 110 do
+		assert(here.data.give(player, "Scrap", "", 10000000))
+	end
+	assert(here.data.handOver(player))
+	local rich = newServer("RichMove")
+	local moved = rich.join(215)
+	pass(5)
+	assert(not moved.kicked and rich.data.get(moved), "The next server can't read the save")
+
+	-- They leave during a hand-over that fails and come right back to this server: they have what they had.
+	player = here.join(216)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	down.Auto = true
+	answer = start(here.data.handOver, player)
+	here.leave(player)
+	local returned = here.join(216)
+	pass(20)
+	down.Auto = false
+	pass(30)
+	assert(here.data.get(returned) and here.data.get(returned).scrap == 100, "Coming right back lost what they had")
+
+	-- The move fails: they get the same save back and play on.
+	here = newServer("Stay")
+	player = here.join(207)
+	pass(5)
+	here.data.earn(player, 100, 50)
+	assert(here.data.takeBack(player), "Someone who was never handed over has no save")
+	whole = copy(here.data.get(player))
+	assert(here.data.handOver(player))
+	lag = 2
+	answer = start(here.data.takeBack, player)
+	again = start(here.data.takeBack, player)
+	assert(answer() == nil and again() == nil and here.data.get(player) == nil)
+	pass(5)
+	assert(answer() == true and again() == true, "They didn't get their save back")
+	assert(same(copy(here.data.get(player)), whole), "It isn't the save they had")
+	assert(not isFree(207), "They play on without the lock")
+	here.data.earn(player, 30, 0)
+	assert(here.data.store(player) and stored.player_207.save.scrap == whole.scrap + 30)
+	here.data.earn(player, 5, 0)
+	here.leave(player)
+	pass(20)
+	assert(stored.player_207.save.scrap == whole.scrap + 35 and stored.player_207.lock == nil)
+
+	-- The save can't be loaded again: as on joining, they are sent out and nothing is changed.
+	player = here.join(208)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	assert(here.data.handOver(player))
+	whole = copy(stored.player_208)
+	down.Stay = true
+	answer = start(here.data.takeBack, player)
+	pass(60)
+	down.Stay = false
+	assert(answer() == false and here.data.get(player) == nil)
+	assert(player.kicked and string.find(player.kicked, "couldn't be loaded"), "They weren't told")
+	here.leave(player)
+	pass(200)
+	assert(same(stored.player_208, whole), "A save that couldn't be loaded was written")
+
+	-- They leave while it is being taken back: the next server doesn't have to wait.
+	player = here.join(209)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	assert(here.data.handOver(player))
+	slowAnswer = 3
+	answer = start(here.data.takeBack, player)
+	here.leave(player)
+	pass(10)
+	assert(answer() == false)
+	assert(isFree(209) and stored.player_209.save.scrap == 100, "Leaving during a take-back left the save locked")
+
+	-- They leave while it is being handed over and Roblox is down. It is stored once it can be.
+	player = here.join(210)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	down.Stay = true
+	answer = start(here.data.handOver, player)
+	here.leave(player)
+	pass(20)
+	down.Stay = false
+	assert(answer() == false)
+	pass(200)
+	assert(stored.player_210.save.scrap == 100 and isFree(210), "Leaving during a hand-over lost the save")
+
+	-- They leave while a slow hand-over is under way: stored, free, and nothing more is written.
+	player = here.join(211)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	lag = 3
+	answer = start(here.data.handOver, player)
+	here.leave(player)
+	pass(10)
+	assert(answer() == true and isFree(211) and stored.player_211.save.scrap == 100)
+	written = calls.player_211
+	pass(200)
+	assert(calls.player_211 == written)
+
+	-- The server shuts down in the middle of a hand-over.
+	here = newServer("Shut")
+	player = here.join(212)
+	pass(5)
+	here.data.earn(player, 100, 0)
+	failures = 1
+	answer = start(here.data.handOver, player)
+	here.close()
+	pass(10)
+	assert(stored.player_212.save.scrap == 100 and isFree(212), "The shutdown lost a save on its way")
+
+	-- An admin's visit as a new player has nothing to hand over, and neither has a save that is being wiped.
+	admins[213] = true
+	here = newServer("AdminMove")
+	player = here.join(213)
+	pass(5)
+	assert(here.data.visitAsNew(player, "bye"))
+	here.leave(player)
+	pass(5)
+	player = here.join(213)
+	pass(5)
+	written = calls.player_213
+	assert(not here.data.handOver(player), "A new player's visit was handed over")
+	assert(here.data.get(player) and calls.player_213 == written, "The visit was stored or taken away")
+	here.leave(player)
+	pass(5)
+	-- Nor one whose admin just asked to be new on their next visit.
+	player = here.join(213)
+	pass(5)
+	lag = 3
+	local pressed = false
+	spawn(function()
+		pressed = here.data.visitAsNew(player, "bye")
+	end)
+	assert(not here.data.handOver(player), "A save was handed over in the middle of the press")
+	pass(10)
+	assert(pressed, "The press didn't work")
+	here.leave(player)
+	pass(5)
+	-- That visit, and the next one is their own again.
+	for _ = 1, 2 do
+		player = here.join(213)
+		pass(5)
+		here.leave(player)
+		pass(5)
+	end
+	player = here.join(213)
+	pass(5)
+	lag = 3
+	spawn(function()
+		assert(here.data.wipe(player, "wiped"))
+	end)
+	assert(not here.data.handOver(player), "A save that is being wiped was handed over")
+	pass(10)
+end
+
 print("ok: saves survive leaving, moving on, shutting down and an admin's visit as a new player")

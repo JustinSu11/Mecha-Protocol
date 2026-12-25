@@ -1030,7 +1030,7 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	local strip = item.button:FindFirstChild("Grade")
 	if strip and strip:IsA("TextLabel") then
 		strip.BackgroundColor3 = color
-		strip.Text = Grades.names[grade] or ""
+		strip.Text = Grades.shown[grade] or ""
 	end
 	-- From grade 10, a band of light sweeps across the picture.
 	local shine = art:FindFirstChild("Shine")

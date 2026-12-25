@@ -209,6 +209,7 @@ local function newMech(steer: string, at, look): any
 	local attributes: { [string]: any } = {
 		Height = stats.height,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -stats.height, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 		Speed = stats.speed,

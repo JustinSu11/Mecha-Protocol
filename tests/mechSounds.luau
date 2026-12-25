@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Levels = require("../src/shared/Levels")
+local Loading = require("../src/shared/Loading")
 local Parts = require("../src/shared/Parts")
 local Vector3 = roblox.Vector3
 
@@ -87,6 +88,7 @@ local modules: { [string]: any } = {
 	GameSound = GameSound,
 	IndoorLight = IndoorLight,
 	Levels = Levels,
+	Loading = Loading,
 	Parts = Parts,
 	MechDrive = {
 		isSkating = function()
@@ -401,6 +403,16 @@ pass(1)
 assert(kept.Lift and not kept.Hangar and not kept.Arena, "The lift is all there is to hear")
 yard.set("LiftState", "Raised")
 assert(said() == "FightStart")
+pass(0.1)
+assert(not kept.Lift)
+-- Someone who joins a running match late has a lift of their own, and hears it and the start of the fight like
+-- everyone else. The yard's lifts stay up all along.
+player.set("Lift", "Loading")
+player.set("Lift", "Launching")
+pass(2.8)
+assert(kept.Lift and said() == "DoorShut", "A late player doesn't hear their lift")
+player.set("Lift", nil)
+assert(said() == "FightStart", "A late player doesn't hear the fight start")
 pass(0.1)
 assert(not kept.Lift)
 -- The ride is longer than the wait for a creak, which only starts in the arena.

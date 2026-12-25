@@ -14,9 +14,9 @@ DomeShape.ARENA = 3175
 local RINGS = { 0, 12, 26, 42, 58, 72, 83 }
 -- A mech may be this far past the dome before it counts as outside.
 local MARGIN = 60
--- Nobody honest is this far under the arena's floor. Its lowest ground is 82 studs down (measured in Studio on
--- 2026-12-24) and the bottoms of the lifts' shafts 227. The new arena for bigger mechs goes 180 and 352 down.
-DomeShape.DEEPEST = 420
+-- Nobody honest is this far under the arena's floor. The pit of the 16,000-stud arena goes 450 down (docs/DESIGN.md,
+-- "The arena").
+DomeShape.DEEPEST = 480
 
 -- `out` is how far the middle of a panel is from the middle of the arena, and `tilt` how far its top leans inward,
 -- in radians.

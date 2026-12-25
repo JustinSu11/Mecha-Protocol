@@ -105,6 +105,9 @@ type World = {
 	closest: number,
 	-- How far from the middle of its airlock's door a bot ever went through it.
 	aside: number,
+	-- The mechs that were forgotten in the scores and lost their pilot.
+	forgotten: { any },
+	unseated: { any },
 	-- The module itself, how many docks it asked for, and how many mechs were seen fading away.
 	squads: any,
 	lent: number,
@@ -161,7 +164,13 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 		},
 		BotBrain = {},
 		BotBuilds = BotBuilds,
-		BotPilots = { seat = nothing, die = nothing, remove = nothing },
+		BotPilots = {
+			seat = nothing,
+			die = nothing,
+			remove = function(mech)
+				table.insert(world.unseated, mech)
+			end,
+		},
 		BotPlan = BotPlan,
 		BotWalk = load(
 			"src/server/BotWalk.luau",
@@ -177,7 +186,17 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 			end,
 			takeBack = nothing,
 		},
-		Fights = { unrank = nothing },
+		Dome = {
+			ceiling = function()
+				return 1820
+			end,
+		},
+		Fights = {
+			unrank = nothing,
+			forget = function(mech)
+				table.insert(world.forgotten, mech)
+			end,
+		},
 		Leaving = {
 			remove = function(mech)
 				world.faded += 1
@@ -211,6 +230,7 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 	world.dockX = dockX or 1000
 	world.aside = 0
 	world.squads, world.lent, world.faded = BotSquads, 0, 0
+	world.forgotten, world.unseated = {}, {}
 	function world.run(seconds: number, velocity: any?)
 		local speedNow = velocity or Vector3.zero
 		player.PrimaryPart.AssemblyLinearVelocity = speedNow
@@ -364,8 +384,61 @@ for _, squad in boarded do
 	for _, bot in squad.mechs do
 		assert(bot.Parent == nil, "A bot came into the world before the loading screen covers it")
 		assert(not bot.gone and bot:GetAttribute("InMatch") == true)
+		assert(bot:GetAttribute("Ceiling") == 1820, "A bot doesn't know how high it can fly")
 	end
 end
 print(
 	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by. In a hangar with a yard nobody sees them before the match"
 )
+
+-- A server that builds bots behind the loading screen asks for them faster than one every 1 to 4 seconds.
+world = open(150, Vector3.new(0, 0, 2300))
+for moment = 0, 8 do
+	world.squads.gather(4, world.hangar, moment * 0.25, 0.25)
+end
+assert(world.squads.ready() == 4, `{world.squads.ready()} squads after 2 seconds`)
+
+-- Players who come late take the place of the squad that has dealt the least damage.
+world = open(150, Vector3.new(0, 0, 2300))
+world.hangar.size, world.hangar.spacing = 2, 180
+local boardedLate = world.squads.board(3, world.hangar)
+local dealt: { [any]: number } = {}
+for index, squad in boardedLate do
+	for lane, bot in squad.mechs do
+		bot.Parent = "Mechs"
+		-- The first squad dealt the least, but has nobody left. The second dealt the most with its destroyed mech.
+		dealt[bot] = ({ { 0, 0 }, { 900, 10 }, { 200, 200 } })[index][lane]
+	end
+end
+for _, bot in boardedLate[1].mechs do
+	bot.Parent = nil
+end
+boardedLate[2].mechs[1].Parent = nil
+local function damageOf(bot: any): number
+	return dealt[bot]
+end
+local function listed(squad: any): number
+	local count = 0
+	for _, bot in squad.mechs do
+		if world.squads.list()[bot] then
+			count += 1
+		end
+	end
+	return count
+end
+world.faded = 0
+assert(world.squads.sendOff(damageOf), "No squad left")
+assert(listed(boardedLate[3]) == 0 and listed(boardedLate[2]) == 2 and listed(boardedLate[1]) == 2)
+assert(world.faded == 2, "Its mechs didn't fade away")
+for _, bot in boardedLate[3].mechs do
+	assert(table.find(world.unseated, bot), "A pilot stayed")
+	assert(table.find(world.forgotten, bot), "Its numbers stayed")
+end
+-- A squad with one working mech goes too, with its destroyed one.
+assert(world.squads.sendOff(damageOf))
+assert(listed(boardedLate[2]) == 0 and world.faded == 3, "The destroyed mech stayed listed, or faded again")
+assert(table.find(world.forgotten, boardedLate[2].mechs[1]) and table.find(world.unseated, boardedLate[2].mechs[1]))
+-- Squads with nobody left stay, for the results.
+assert(not world.squads.sendOff(damageOf), "A squad without a working mech left")
+assert(listed(boardedLate[1]) == 2)
+print("ok: bots make room for late players, and are built as fast as asked")

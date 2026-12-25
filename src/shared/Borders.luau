@@ -5,7 +5,7 @@ local Grades = require("./Grades")
 
 local Borders = {}
 
--- `grade` picks the name and color from `Grades.names` and `Grades.colors`.
+-- `grade` picks the name and color from `Grades.shown` and `Grades.colors`.
 export type Border = { grade: number, stars: number }
 
 local EVERY = 10

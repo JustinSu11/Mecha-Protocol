@@ -3,7 +3,8 @@
 --   local meshes, looks, far = require(folder.wreck_assets)(list, ids)
 --   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --
--- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks.
+-- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks. A map after the first
+-- also hands over its name, such as "glacier": what every map has in its own shape is in ids as "glacier.FarGround".
 local AssetService = game:GetService("AssetService")
 
 type Mesh = { name: string, paint: string? }
@@ -14,9 +15,9 @@ type List = {
 	far: { Far },
 }
 
-return function(list: List, ids: { [string]: number })
+return function(list: List, ids: { [string]: number }, map: string?)
 	local function id(name: string): number
-		return assert(ids[name], `models/assets.json has no ID for {name}`)
+		return assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`)
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))

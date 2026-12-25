@@ -1,5 +1,5 @@
 --!strict
--- Hover pads blow the dust under them away over the ground, in the color of that ground. Looks only, on every screen.
+-- Rotors blow the dust under them away over the ground, in the color of that ground. Looks only, on every screen.
 -- It looks like the dust of a mech's steps in Stomp, but it keeps coming and hugs the ground.
 -- Of the eight layers in AGENTS.md this has the body, motion, contact, debris and tail. Moving air has no bright core and
 -- no light, and thin dust with a dark copy behind it looks like smoke.
@@ -16,7 +16,7 @@ local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
 
 local HoverDust = {}
 
--- Puffs a second for a whole mech, however many pads it has, so 32 mechs stay smooth. Phones and distant mechs get fewer.
+-- Puffs a second for a whole mech, however many rotors it has, so 32 mechs stay smooth. Phones and distant mechs get fewer.
 local PUFFS: { [string]: number } = { Full = 55, Light = 24 }
 -- Bits of dirt that fly out with each puff. Only up close, never on phones.
 local BITS = 1
@@ -63,7 +63,7 @@ local function cloudOf(mech: Model, root: BasePart): Cloud
 	end
 	local spot = Instance.new("Attachment")
 	spot.Name = "HoverDust"
-	-- Fast at the pad, then slower and wider until it is gone.
+	-- Fast at the rotor, then slower and wider until it is gone.
 	-- Thin on purpose: Justin saw bigger, thicker puffs on 2026-12-22 and asked for lighter dust.
 	local puffs = emitter("Puffs", "rbxasset://textures/particles/smoke_main.dds")
 	puffs.Transparency = NumberSequence.new({ point(0, 0.8), point(0.1, 0.4), point(0.5, 0.75), point(1, 1) })
@@ -103,13 +103,13 @@ local function colorOf(hit: RaycastResult): Color3
 	return ground:Lerp(DUST, MIXED):Lerp(Color3.new(1, 1, 1), PALER)
 end
 
--- One puff from the ground at the edge of a pad, out along the ground.
+-- One puff from the ground at the edge of a rotor, out along the ground.
 local function blow(mech: Model, root: BasePart, cloud: Cloud, block: BasePart, params: RaycastParams, isFull: boolean)
 	local x, z = HoverAir.spot(cloud.index, math.max(block.Size.X, block.Size.Z))
 	local out = Vector3.new(x, 0, z)
 	local from = block.Position + out
 	local height, floats = mech:GetAttribute("Height"), mech:GetAttribute("HoverGap")
-	-- A mech on nothing but pads floats on the air under its lowest block, wherever its pads sit.
+	-- A mech on nothing but rotors and wings floats on the air under its lowest block, wherever its rotors sit.
 	local lowest = block.Position.Y - block.Size.Y / 2
 	if typeof(height) == "number" and typeof(floats) == "number" and floats > 0 then
 		lowest = math.min(lowest, root.Position.Y - height)
@@ -147,21 +147,20 @@ function HoverDust.start()
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { assert(workspace:WaitForChild("Mechs", math.huge)) }
 	params.RespectCanCollide = true
-	local pads: { BasePart } = {}
+	local rotors: { BasePart } = {}
 	Nearby.animate(function(mech, root, seconds)
 		local camera = workspace.CurrentCamera
 		-- On a lift it doesn't fly by itself. Dust would give a cloaked mech away to other players.
 		if not camera or root.Anchored or mech:GetAttribute("Cloaked") == true and mech.Name ~= own then
 			return
 		end
-		table.clear(pads)
+		table.clear(rotors)
 		for _, block in WorkingParts.of(mech) do
-			local part = Parts.list[block.Name]
-			if part and part.hover then
-				table.insert(pads, block)
+			if Parts.jobs[block.Name] == "Rotor" then
+				table.insert(rotors, block)
 			end
 		end
-		if #pads == 0 then
+		if #rotors == 0 then
 			return
 		end
 		local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -176,7 +175,7 @@ function HoverDust.start()
 		if cloud.due >= 1 then
 			cloud.due -= 1
 			cloud.index += 1
-			blow(mech, root, cloud, pads[cloud.index % #pads + 1], params, detail == "Full")
+			blow(mech, root, cloud, rotors[cloud.index % #rotors + 1], params, detail == "Full")
 		end
 	end)
 end

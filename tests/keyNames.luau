@@ -92,10 +92,10 @@ assert(shown == "neither", "a destroyed text still listens")
 local SCREENS = {
 	"AbilityDials",
 	"ClanScreen",
-	"CrateScene",
 	"CrateScreen",
 	"Pilot",
 	"ShopUi",
+	"SkipCover",
 	"StatsScreen",
 	"Tablet",
 	"TipPrompt",

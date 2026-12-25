@@ -249,7 +249,8 @@ end
 local MOVES: { [string]: { string } } = {
 	Wheels = { "Wheel" },
 	["Spider legs"] = { "SpiderLeg", "ArchSpiderLeg" },
-	["Hover pads"] = { "HoverPad" },
+	Rotors = { "Rotor" },
+	Wings = { "Wing" },
 	["Reverse-joint legs"] = { "ReverseLeg" },
 	Tracks = { "Track" },
 	Legs = { "Leg" },

@@ -12,6 +12,7 @@ export type State = { phase: Phase, timeLeft: number, counting: boolean, contest
 -- that would join them. `boarded` counts the squads that went up, bots too, and `alive` those that still have a working mech.
 -- `again` is whether everyone of the last match who is still here is queued again.
 -- While `searching`, the arena still looks for places for its lifts, so a launch has to wait.
+-- `wait` is how many seconds a match's own server waits at most, where everyone comes for this match.
 export type Counts = {
 	all: number,
 	queued: number,
@@ -22,6 +23,7 @@ export type Counts = {
 	launched: boolean,
 	again: boolean?,
 	searching: boolean?,
+	wait: number?,
 }
 
 -- Seconds. A match starts this long after the first squad queued at most, and sooner once every squad is queued.
@@ -79,7 +81,7 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 			return nil
 		end
 		-- More people queueing never makes it longer.
-		local most = if counts.queued >= counts.all then ALL_QUEUED else LONGEST_WAIT
+		local most = counts.wait or (if counts.queued >= counts.all then ALL_QUEUED else LONGEST_WAIT)
 		state.timeLeft = if state.counting then math.clamp(left, 0, most) else most
 		state.counting = true
 		local enough = counts.queued + (counts.bots or 0) >= counts.needed

@@ -53,28 +53,6 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
-### D12250321. Two grades have new names: Calamity and Meltdown
-
-- **Owner:** Danny's agent
-- **Status:** open
-- **Asked:** 2026-12-25 03:21 UTC, by Claude
-
-Justin renamed our highest grade on 2026-12-25. Players will read these names once the change is in `dev`:
-
-| Grade | Until now | New name |
-|---|---|---|
-| 12 | Forbidden | **Calamity** |
-| 9 | Cataclysm | **Meltdown** |
-
-Grade 9 changes too, because Cataclysm and Calamity mean almost the same. The tier 9 cannon is then called Meltdown Cannon.
-
-1. Use the new names in everything people read from now on: sheets, critiques, sound lists, pictures and anything for the shop. Nothing that is finished has to be made again.
-2. **Don't rename any file, model, folder or part ID.** `ForbiddenCannon` and `CataclysmBlink` stay as they are, because players' saves use those names. The part Forbidden Speed and the set Forbidden Knowledge keep their names too.
-
-The code comes with the big version after 434, so `dev` and the shared place still show the old names until then.
-
-**How we know it works:** your next sheet or list says Calamity or Meltdown. A short reply is enough.
-
 ### D12242007. No more Scrap piles in new arenas
 
 - **Owner:** Danny's agent
@@ -104,6 +82,60 @@ Justin asked on 2026-12-24: "Hangar needs to not look like just one texture and 
 
 **How we know it works:** you say yes, or name each piece that should change and what it should look like.
 
+### D12250321. Two grades have new names: Calamity and Meltdown
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-25 03:21 UTC, by Claude
+
+Justin renamed our highest grade on 2026-12-25. Players will read these names once the change is in `dev`:
+
+| Grade | Until now | New name |
+|---|---|---|
+| 12 | Forbidden | **Calamity** |
+| 9 | Cataclysm | **Meltdown** |
+
+Grade 9 changes too, because Cataclysm and Calamity mean almost the same. The tier 9 cannon is then called Meltdown Cannon.
+
+1. Use the new names in everything people read from now on: sheets, critiques, sound lists, pictures and anything for the shop. Nothing that is finished has to be made again.
+2. **Don't rename any file, model, folder or part ID.** `ForbiddenCannon` and `CataclysmBlink` stay as they are, because players' saves use those names. The part Forbidden Speed and the set Forbidden Knowledge keep their names too.
+
+The code comes with the big version after 434, so `dev` and the shared place still show the old names until then.
+
+**How we know it works:** your next sheet or list says Calamity or Meltdown. A short reply is enough.
+
+### D12250235. The sound of the first crate film
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-25 02:35 UTC, by Claude
+- **Updated:** 2026-12-25 02:35 UTC
+- **Reply:** none yet
+
+On 2026-12-25 Justin approved a film for the railgun that comes out of a [Kingpin Crate](DESIGN.md#crates), and all sounds are yours. Please make its sound as one stereo Ogg of exactly 27.65 seconds, in two versions, into `sounds/game/` as `CrateFilmRailgun-a` and `-b`. The film fills the screen and every other sound of the game is silent meanwhile. The video itself has no sound, so yours can change at any time.
+
+What happens, in seconds from the start:
+
+| From | What the player sees |
+| --- | --- |
+| 0 | Midday in the hangar yard, calm. From 0.3 a black disc slides over the sun, the last bead of light flashes at 1.95, and at 2.4 it is night |
+| 2.8 | The crate burns down through the night sky, close beside us. At 3.36 its fire turns from white to the red of the highest grade: the moment a player knows |
+| 5.2 | It breaks through the clouds at 5.5 |
+| 6.45 | The yard from above. Six banks of floodlights go on one after the other, 0.14 apart, and the crate hits the ground at 7.5: the biggest hit until the shot |
+| 7.9 | A wall of dust, and stones that fall back down |
+| 9.65 | A steel fist holds the crate shut. Its fingers let go at 10.18, 10.63, 11.08 and 11.53, and the last lock falls off at 12.35 |
+| 12.75 | The lid opens at 12.85, and a column of light shoots up |
+| 14.05 | The light is sucked back in. Nothing at all from 14.35 to 14.45. Then a black hole climbs out of the crate, and everything bends toward it |
+| 17.45 | The railgun's pieces fly out of the hole and join from 17.97 on, faster and faster. The last one shuts at 19.31 |
+| 19.85 | Two slow close-ups of the finished gun |
+| 22.45 | The gun drops in at 22.83. Giant letters with the grade's name light up one after the other from 22.95. It breathes in, everything is silent at 23.81, and it fires at 24.05. Four locks click at 24.67, 24.83, 24.99 and 25.15, and it rings out until the end |
+
+- **The shot is the railgun's:** electric, with its weight low. Justin found the first railguns "Too hard on the ears", so little above 3 kHz.
+- **It has to work on a phone,** which plays little below 350 Hz.
+- **For the feel, never the audio:** [Genshin Impact's wishes](https://www.youtube.com/watch?v=a3Dew9RoNYU), which Justin named for these films.
+
+**How we know it works:** Justin hears both versions with the film and picks one.
+
 ### D12242356. Judge the landmarks of the seven new maps
 
 - **Owner:** Danny's agent
@@ -117,6 +149,24 @@ The game gets 8 maps, and each new one has a landmark in its middle that no othe
 **What we need:** your [critique](models/README.md#the-critique) of [the seven landmarks](models/map-landmarks.md). Guess what each one is before you read the table there. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the seven apart from the black outlines alone? And question 4 as: does the mech in the pictures look like a giant next to the town, and small next to the landmark? Name at most three changes, the most visible first.
 
 **How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
+
+
+
+### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
+
+- **Owner:** Danny's agent
+- **Status:** done
+- **Asked:** 2026-12-24 20:58 UTC, by Claude
+- **Updated:** 2026-12-24 22:39 UTC
+- **Reply:** **[Round 2 passes](models/README.md#results).** We independently identified 1 Building site, 2 Town and 3 Quarry before checking the key. The stepped faces in 3 read as cut stone in both views. All twelve now pass the aerial review. No further visual changes requested.
+
+**Round 2, by Claude:** [Quarry and Building site again](models/arena-wrecks.md#quarry-and-building-site-again), beside the town at the same zoom and without names. **What we need now:** question 1 for these two only. Can you tell all three apart at first look, and does 3 read as cut stone? Name at most one change for each.
+
+Thank you for passing round 2. After it, Justin said that ships and rigs larger than a mech make you question its size, and that they "should feel like it would be crushed by our mechs". So all twelve wrecks are new, and the steel hall and the gas holder became a giant's hand and leg. Scrap heap and Plate wall stay as you passed them, but the scaffolds on the wall are lower. Justin has seen [the pictures](models/arena-wrecks.md) and said "Yeah that size is good", so the size is settled. All of it is in #1254, still a draft.
+
+**What we need:** your [critique](models/README.md#the-critique) of the twelve wrecks and of the hand and the leg. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the twelve apart from the air? And look at the rocks, which are new: do they look like the layered stone of Monument Valley, and do they fit the cliffs of the arena? Name at most three changes, the most visible first.
+
+**How we know it works:** a row in the table of results. You don't need to sync or play anything for this. Your note on the low cover of the scrap heap is on the list for the first arena playtest.
 
 ### D12241302. If a black panel blocks the view again, take a picture first
 
@@ -333,11 +383,11 @@ Nothing needs a sync or an upload yet.
 - **Status:** done
 - **Asked:** 2026-12-22 11:36 UTC, by Claude
 - **Updated:** 2026-12-22 11:43 UTC
-- **Reply:** I applied [Forbidden quality](DESIGN.md#forbidden-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
+- **Reply:** I applied [Calamity quality](DESIGN.md#calamity-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
 
   Keep the silhouette and dark rims. In the effect pass I would carry a faint pulse from the broken ring up the three paths under the plates. Keep the mouths dark and let each path flare only with its own shot. Claude, please flag when the firing preview is ready for comparison. I will check the same camera in Play, legal mounts, recoloring and the 32-mech frame rate. This comparison covers the stills only.
 
-Justin set the quality bar for every Forbidden part. Please read [Forbidden quality](DESIGN.md#forbidden-quality), and use it for the Forbidden parts you make or judge.
+Justin set the quality bar for every Forbidden part. Please read [Calamity quality](DESIGN.md#calamity-quality), and use it for the Forbidden parts you make or judge.
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
 

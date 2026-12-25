@@ -30,7 +30,7 @@ for job in Grades.parts do
 		local parts: { string } = {}
 		for grade, gradeName in Grades.names do
 			if Styles.of(job, grade) == style then
-				table.insert(parts, `{Parts.list[gradeName .. job].name} ({gradeName})`)
+				table.insert(parts, `{Parts.list[gradeName .. job].name} ({Grades.shown[grade]})`)
 			end
 		end
 		local listed = table.concat(parts, ", ")
@@ -110,14 +110,4 @@ assert(math.abs(burst - 2.5) < 0.1 and scatter.range < rivet.range / 2, `A scatt
 local choke = Parts.list.StreetScattergun.gun
 assert(choke and choke.spread == 1.5 and choke.pellets == 8 and choke.range == 975)
 
--- Gliders drift less than plain pads, and a mix is in between.
-local function holdOf(left: string, right: string): number
-	return MechStats.of({
-		{ id = "JunkFrame" },
-		{ id = left, parent = 1, snap = 2 },
-		{ id = right, parent = 1, snap = 3 },
-	}).hold
-end
-local mixed = holdOf("JunkHoverPad", "SalvageHoverPad")
-assert(holdOf("JunkHoverPad", "JunkHoverPad") < mixed and mixed < holdOf("SalvageHoverPad", "SalvageHoverPad"))
 print("ok: four styles for every type, the same ones as in the design doc, and none for free")

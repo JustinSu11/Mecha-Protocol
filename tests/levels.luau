@@ -94,10 +94,10 @@ local names = {
 	"Siege Breaker",
 	"Warlord",
 	"Colossus Rider",
-	"Cataclysm Survivor",
+	"Meltdown Survivor",
 	"Extinction Proof",
 	"Scrap God",
-	"The Forbidden",
+	"Walking Calamity",
 }
 for at, name in names do
 	local title = assert(Titles.forLevel(at * 10), `Level {at * 10} gives no title`)

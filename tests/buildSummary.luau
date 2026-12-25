@@ -44,7 +44,7 @@ local function without(id: string): BuildRules.Build
 end
 local legless = BuildSummary.of(without("JunkLeg"), StarterKit.owned)
 assert(not legless.ready and not check(legless, "Movement").ok and check(legless, "Weapon").ok)
-assert(check(legless, "Movement").text == "Add legs, wheels, treads or a hover pad")
+assert(check(legless, "Movement").text == "Add legs, wheels, treads, rotors or wings")
 assert(legless.speed == 0)
 
 -- A leg on top of a tower of frames doesn't touch the ground: the bottom frame is lower than the leg.

@@ -2,6 +2,7 @@
 -- The last squad with a working mech wins, so it must not be locked in the arena. Roblox and the world are stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 
 local function noop() end
 local nothing = setmetatable({}, {
@@ -209,6 +210,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			return 0
 		end,
 	}
+	localMatches(modules)
 	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay", "Queue" } do
 		modules[name] = load(name)
 	end

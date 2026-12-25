@@ -16,8 +16,11 @@ FarWrecks holds photos of every piece from four sides and from above, and the co
 land.npz is what arena_export.py takes, and wrecks.json has the arena's `fixed` pieces, as arena_places.py writes them. The list of
 the meshes goes into it as `far`, and the meshes into far.npz in the out folder, where wreck_upload.py takes them from. The map is
 drawn with x east, y north and z up, like the wrecks. The meshes come out in studs of the game, divided by their `scale`.
+
+The other maps have colors, a landmark and trees of their own: arenas/far.py hands them over.
 """
 
+import collections
 import json
 import math
 import os
@@ -54,6 +57,8 @@ WRECK, OTHERS = {"FallenGiant": 5600, "PlateWall": 260, "GiantHand": 420, "Scrap
 LOWEST = 1.5
 # A loose bit whose share is smaller than this is left out, unless it is the largest one.
 LEAST = 8
+# All trees of a map together get so many, and each at least so few.
+TREES, TREE = 9000, 10
 # The stands go up to here, right under the roof. Of the roof one sees only thin girders from far away.
 STANDS = 377
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
@@ -62,7 +67,7 @@ UNDER, INSIDE = 5, 1.2
 FINE, SHARE = 2.0, 1 / 270
 # How dust, patches, roads, ruts and rock look in Roblox. The terrain draws the colors of arena_ground.luau over its own
 # textures, which makes them darker, so these are measured in pictures of the arena from 2026-12-24.
-COLORS = np.array([(99, 68, 43), (87, 60, 36), (64, 48, 33), (56, 42, 28), (73, 52, 32)], np.float32)
+COLORS = [(99, 68, 43), (87, 60, 36), (64, 48, 33), (56, 42, 28), (73, 52, 32)]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((110, 1), (36, 0.82), (84, 1), (32, 1.2), (60, 1), (20, 0.82))
 # The crowd sits in the shade of the roof and of the deck above it, and the backdrop has no shadows.
@@ -397,15 +402,16 @@ def layered(heights):
     return np.array([bright for _, bright in LAYERS])[np.searchsorted(ends, np.mod(heights, ends[-1]), side="right")]
 
 
-def stone(bright):
-    return tuple(int(v) for v in np.clip(COLORS[4] * bright, 0, 255))
+def stone(bright, color):
+    return tuple(int(v) for v in np.clip(np.array(color) * bright, 0, 255))
 
 
-def ground_picture(source):
+def ground_picture(source, colors):
     """The ground from above, a little darker on slopes and in hollows, as the real one looks from far away."""
     middles = land.middles(source["h"])
-    kind = land.paint(middles, land.middles(source["slope"]), source["roads"])
-    color = COLORS[kind]
+    second = land.middles(source["second"].astype(float)) >= 0.5 if "second" in source else None
+    kind = land.paint(middles, land.middles(source["slope"]), source["roads"], second)
+    color = np.array(colors, np.float32)[kind]
     spots = land.noise(kind.shape, 90, 21) * 0.05 + land.noise(kind.shape, 18, 22) * 0.05
     hollow = np.clip((ndimage.gaussian_filter(middles, 14) - middles) / 60, -0.12, 0.22)
     # A cell of a cliff covers several layers.
@@ -417,7 +423,7 @@ def ground_picture(source):
     # Row by row from the south, but a picture starts in the north.
     picture = Image.fromarray(color[::-1].astype(np.uint8)).resize((SIZE, SIZE), Image.LANCZOS)
     for index, bright in enumerate(STONES):
-        picture.paste(stone(bright), (index * SQUARE, 0, (index + 1) * SQUARE, SQUARE))
+        picture.paste(stone(bright, colors[4]), (index * SQUARE, 0, (index + 1) * SQUARE, SQUARE))
     return picture
 
 
@@ -435,20 +441,21 @@ def tint_of(code):
     return [linear(int(code[i : i + 2], 16) / 255) for i in (1, 3, 5)]
 
 
-def material(paint, sheets):
-    """The colors of the wrecks' sheet without any light, only darker in corners."""
+def material(paint, sheets, cut):
+    """The colors of the wrecks' sheet without any light, only darker in corners. A tree has a color instead of a paint, and
+    freshly cut stone has the color `cut`."""
     made = bpy.data.materials.new(paint)
     made.use_nodes = True
     tree = made.node_tree
     tree.nodes.clear()
     node, link = tree.nodes.new, tree.links.new
     picture = node("ShaderNodeTexImage")
-    if paint in ("crowd", "screen"):
+    if paint == "stone" or paint.startswith("#"):
+        color = node("ShaderNodeRGB").outputs[0]
+        color.default_value = [*tint_of(cut if paint == "stone" else paint), 1]
+    elif paint in ("crowd", "screen"):
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{paint}.png"), check_existing=True)
         color = picture.outputs["Color"]
-    elif paint == "stone":
-        color = node("ShaderNodeRGB").outputs[0]
-        color.default_value = [*tint_of(STONE), 1]
     else:
         picture.image = bpy.data.images.load(os.path.join(sheets, "wreck_color.png"), check_existing=True)
         # Its alpha says where there is paint.
@@ -514,13 +521,24 @@ def spread(picture):
 # ---- all of it
 
 
-def build(source, fixed, sheets, out):
-    """Every mesh of the backdrop as (what wrecks.luau has to know, the mesh), and its two pictures into the folder `out`."""
+def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, cut=STONE):
+    """Every mesh of the backdrop as (what wrecks.luau has to know, the mesh), and its two pictures into the folder `out`.
+
+    `colors` are those of the ground. `landmark` makes the one that stands in the place of the giant, and `trees` has what makes
+    each tree, by its name and the number of its tint. `cut` is the color of the stone in the quarries.
+    """
+    os.makedirs(out, exist_ok=True)
+    trees = trees or {}
     high = heights(source)
     result = []
     album = Image.new("RGB", (SIZE, SIZE), "#5a4a3c")
     fronts = stadium.fronts()
-    kinds = [("module", wrecks.MODULES), ("fixed", wrecks.FIXED), ("edge", stadium.KINDS)]
+    always = [make for make in wrecks.FIXED.values() if make is not wrecks.fallen_giant or not landmark]
+    if landmark:
+        always.append(landmark)
+    kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
+    count = collections.Counter(place["piece"] for place in fixed)
+    groves = sum("tint" in place for place in fixed)
     pieces = {}
     for group, makes in kinds:
         for key, make in makes.items():
@@ -535,7 +553,9 @@ def build(source, fixed, sheets, out):
             else:
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
-                most = WRECK.get(wreck.name, OTHERS)
+                most = WRECK["FallenGiant"] if make is landmark else WRECK.get(wreck.name, OTHERS)
+                if group == "tree":
+                    most = max(TREE, TREES // groves)
                 # Every small hole keeps triangles, so a piece with too many of them gets its larger gaps closed, too.
                 for gaps in (2, 4, 6):
                     few = fewer(*whole(places, list_, gaps), most)
@@ -544,7 +564,7 @@ def build(source, fixed, sheets, out):
                 # Nobody sees what is under the ground.
                 kept = [three for three in few[1] if max(few[0][i].z for i in three) > 1]
                 few = sunk(few[0], few[1], tree), kept
-            pieces[key if group == "edge" else wreck.name] = (group, make, photos, few, tree)
+            pieces[wreck.name if group in ("module", "fixed") else key] = (group, make, photos, few, tree)
             print(f"{wreck.name}: {len(list_)} triangles, {len(few[1])} in the backdrop", flush=True)
     # The brightness of the rock's layers side by side, as one more photo.
     strip = Photo("south", (0, 0, 0), (len(STONES) * 8, 0, 8))
@@ -554,7 +574,7 @@ def build(source, fixed, sheets, out):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         looks = {}
         for paint, things in make().objects().items():
-            looks[paint] = material(paint, sheets)
+            looks[paint] = material(paint, sheets, cut)
             for thing in things:
                 thing.data.materials.clear()
                 thing.data.materials.append(looks[paint])
@@ -563,9 +583,9 @@ def build(source, fixed, sheets, out):
     (x, y), (wide, tall) = strip.at, strip.pixels
     for k, bright in enumerate(STONES):
         left, right = (x + wide * i // len(STONES) for i in (k, k + 1))
-        album.paste(stone(bright), (left - 2 * (k == 0), y - 2, right + 2 * (k == len(STONES) - 1), y + tall + 2))
+        album.paste(stone(bright, colors[4]), (left - 2 * (k == 0), y - 2, right + 2 * (k == len(STONES) - 1), y + tall + 2))
     album.save(os.path.join(out, "far_wrecks.png"))
-    ground_picture(source).save(os.path.join(out, "far_ground.png"))
+    ground_picture(source, colors).save(os.path.join(out, "far_ground.png"))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     cliffs = {}
@@ -596,11 +616,14 @@ def build(source, fixed, sheets, out):
     for three in list_:
         earth.add([places[i] for i in three], [normals[i] for i in three], [ground_uv(places[i]) for i in three])
 
-    still = Far("FarLandmarks", "FarWrecks", STILL)
+    still, wood = Far("FarLandmarks", "FarWrecks", STILL), Far("FarTrees", "FarWrecks", STILL)
+    # A map with many boulders has less for each.
+    lying = sum(1 for place in fixed if place["piece"].startswith("Boulder"))
+    most = min(BOULDER, (wrecks.MOST - GROUND - 100) // max(1, lying))
     boulders = {}
     for thing in wrecks.boulders():
         places, list_ = joined(thing)
-        boulders[thing.name] = fewer([Vector(p) * GROW for p in places], list_, BOULDER)
+        boulders[thing.name] = fewer([Vector(p) * GROW for p in places], list_, most)
     for place in fixed:
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
@@ -622,10 +645,17 @@ def build(source, fixed, sheets, out):
                 corners = [frame @ (places[i] * 0.96) for i in three]
                 layer = STONES.index(layered(sum(p.z for p in corners) / 3))
                 earth.add(corners, [upright(corners)] * 3, [((layer + 0.5) * SQUARE / SIZE, 1 - 0.5 * SQUARE / SIZE)] * 3)
-        elif place["piece"] in pieces:
-            _, _, photos, few, tree = pieces[place["piece"]]
-            shown(still, photos, *few, tree, Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4())
-    result += [earth.finish(), still.finish()]
+            continue
+        if place["piece"].startswith("Stadium"):
+            continue  # The wall has a mesh of its own.
+        key = (place["piece"], place["tint"]) if "tint" in place else place["piece"]
+        if key not in pieces:
+            continue
+        group, _, photos, few, tree = pieces[key]
+        wide, high_, deep = place.get("scale", [1, 1, 1])
+        frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
+        shown(wood if group == "tree" else still, photos, *few, tree, frame)
+    result += [far.finish() for far in (earth, still, wood) if far.triangles]
 
     edge = Far("FarEdge", "FarWrecks", STILL)
     for kind, frame in stadium.ring():
@@ -642,16 +672,19 @@ def build(source, fixed, sheets, out):
     return result
 
 
-def main(source, path, sheets, out):
-    os.makedirs(out, exist_ok=True)
-    with open(path) as file:
-        listed = json.load(file)
-    made = build(np.load(source), listed["fixed"], sheets, out)
+def save(made, listed, path, out):
+    """Adds the meshes to the list in the file at `path`, and puts them into far.npz in the folder `out`."""
     listed["far"] = [about for about, _ in made]
     with open(path, "w") as file:
         json.dump(listed, file, separators=(",", ":"))
     kept = {f"{mesh[0]}.{key}": np.array(values) for _, mesh in made for key, values in zip(SHAPE, mesh[2:])}
     np.savez_compressed(os.path.join(out, "far.npz"), **kept)
+
+
+def main(source, path, sheets, out):
+    with open(path) as file:
+        listed = json.load(file)
+    save(build(np.load(source), listed["fixed"], sheets, out), listed, path, out)
 
 
 if __name__ == "__main__":

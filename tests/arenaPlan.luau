@@ -87,12 +87,14 @@ for _ = 1, 500 do
 	end
 end
 -- The arena has hills, so each slot stands at the height of its own level ground. A slot the map gives no height
--- stands level with the middle.
-local hills: { Plan.Place } = { { x = -1700, z = -2000, y = 100 }, { x = 450, z = 1350, y = -35 }, { x = 0, z = 0 } }
+-- stands level with the middle. A slot can be turned to fit the roads and rocks around it, and keeps that turn.
+local hills: { Plan.Place } =
+	{ { x = -1700, z = -2000, y = 100, turn = 0.6 }, { x = 450, z = 1350, y = -35 }, { x = 0, z = 0 } }
 for index, slot in Plan.nextLayout(expanded, { "Day", "Night" }, {}, nil, 800, hills).slots do
 	local place = hills[index]
 	assert(slot.x == place.x and slot.z == place.z, "A slot moved")
 	assert(slot.y == (place.y or 0), `A slot stands at {slot.y} instead of {place.y or 0}`)
+	assert(slot.turn == (place.turn or 0), `A slot is turned by {slot.turn} instead of {place.turn or 0}`)
 end
 
 print(

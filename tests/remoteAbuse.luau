@@ -123,6 +123,7 @@ local world = StandIns.server({
 		{ start = function() end },
 		{ of = { "", nil, {} }, wear = { true }, offer = { true }, share = { "ABCDEFGH" } }
 	),
+	["server/MatchFinder"] = watched("MatchFinder", {}, { home = { true }, leave = { true } }),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
 	["server/Queue"] = watched("Queue", {}, { join = { true } }),

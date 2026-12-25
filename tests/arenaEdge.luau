@@ -25,14 +25,21 @@ function state:GetAttribute(name: string)
 	return attributes[name]
 end
 local camera = { CFrame = CFrame.new(1500, 100, 0) }
+-- The height of the ground at a place, or nothing where there is no terrain.
+local hills: ((x: number, z: number) -> number)? = nil
 local workspace = {
 	CurrentCamera = camera,
 	Terrain = {},
 	WaitForChild = function()
 		return mechs
 	end,
-	Raycast = function()
-		return nil
+	Raycast = function(_, from, way)
+		if not hills then
+			return nil
+		end
+		local height = hills(from.X, from.Z)
+		local isHit = height <= from.Y and height >= from.Y + way.Y
+		return if isHit then { Position = Vector3.new(from.X, height, from.Z) } else nil
 	end,
 	GetServerTimeNow = function()
 		return now
@@ -207,6 +214,41 @@ for _, part in made do
 	end
 end
 camera.CFrame = CFrame.new(1500, 100, 0)
+
+-- The new arena's ground goes from 450 studs under its floor to 750 above it, with slopes of 30 degrees that mechs climb.
+-- There the wall is still taller than the biggest mech (330 studs) wherever that stands, reaches into the ground, and the
+-- line by the camera lies on the ground instead of in the air or inside a hill.
+local function height(x: number, z: number): number
+	return 150 + 300 * math.sin(x / 520) + 300 * math.cos(z / 520)
+end
+hills = height
+attributes.CloseMiddle = Vector3.new(16200, 0, 0)
+attributes.CloseStart, attributes.CloseMovesAt = 6000, now + 100
+for _, turn in { 0, 1.7, 3.1, 4.4 } do
+	local x, z = 16200 + 5900 * math.cos(turn), 5900 * math.sin(turn)
+	camera.CFrame = CFrame.new(x, height(x, z) + 100, z)
+	tick()
+	local near = 0
+	for _, part in made do
+		local at = part.CFrame.Position
+		local out = math.sqrt((at.X - 16200) ^ 2 + at.Z ^ 2)
+		assert(out <= 6001 and out >= 5940, `a part is {out} out, not at 6000`)
+		if part.Size.Y >= 330 and part.Size.X > 20 then
+			for _, side in { -0.5, 0, 0.5 } do
+				local spot = part.CFrame:PointToWorldSpace(Vector3.new(part.Size.X * side, 0, 0))
+				local floor = height(spot.X, spot.Z)
+				assert(spot.Y + part.Size.Y / 2 >= floor + 330, "a mech looks over the wall")
+				assert(spot.Y - part.Size.Y / 2 <= floor, "a gap under the wall")
+			end
+		elseif part.Size.Y < 6 then
+			local above = at.Y - height(at.X, at.Z)
+			assert(math.abs(above) <= 8, `the line is {above} studs off the ground`)
+			near += if (at - camera.CFrame.Position).Magnitude < 1000 then 1 else 0
+		end
+	end
+	assert(near >= 30, `only {near} pieces of the line are near the camera`)
+end
+assert(#made == count, "parts are moved, never made again")
 
 -- Whoever stays in the hangar doesn't get it, and it goes with the circle.
 mech.inMatch = false

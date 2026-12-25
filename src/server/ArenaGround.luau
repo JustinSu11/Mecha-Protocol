@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Arenas = require(ReplicatedStorage.Shared.Arenas)
 
+local ArenaPlan = require(script.Parent.ArenaPlan)
+
 local Ground = {}
 
 -- Terrain is made of cells this many studs wide.
@@ -20,8 +22,16 @@ local function cell(v: number): number
 	return math.floor(v / CELL)
 end
 
--- Keeps the ground of every slot the first time, while no module has changed it yet.
-function Ground.restore(yard: Model, places: { { x: number, z: number, y: number? } }, slotSize: number)
+-- Keeps the ground of every slot the first time, while no module has changed it yet. Without banks in any of the kit's
+-- `modules` nothing changes the ground, and copying it would be 7 million cells for each slot.
+function Ground.restore(yard: Model, places: { ArenaPlan.Place }, slotSize: number, modules: Instance)
+	local hasBanks = false
+	for _, module in modules:GetChildren() do
+		hasBanks = hasBanks or module:FindFirstChild("ScrapBanks") ~= nil
+	end
+	if not hasBanks then
+		return
+	end
 	local terrain = workspace.Terrain
 	if not saved then
 		local list: { Saved } = {}

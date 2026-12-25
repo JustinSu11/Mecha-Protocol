@@ -20,7 +20,7 @@ local function matches(id: string, search: string): boolean
 	local part = Parts.list[id]
 	local set = Sets.of[id]
 	local text = string.lower(
-		`{part.name} {Parts.jobs[id]} {Grades.names[part.grade]} {part.kind} {if set then set.name else ""}`
+		`{part.name} {Parts.jobs[id]} {Grades.shown[part.grade]} {part.kind} {if set then set.name else ""}`
 	)
 	return string.find(text, string.lower(search), 1, true) ~= nil
 end

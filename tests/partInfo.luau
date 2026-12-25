@@ -47,7 +47,7 @@ has("JunkSkateLeg", "Can switch to skating: speed 250, 50% of the grip")
 has("JunkFrame", "5 attachment points")
 has("JunkShield", "Soaks up 300 damage for the whole mech")
 has("JunkShield", "Refills after 10 s without damage")
-has("JunkHoverStabilizer", "Cuts the spin of a hovering mech by 75%")
+has("JunkHoverStabilizer", "Cuts the spin of a floating or flying mech by 75%")
 has("JunkThruster", "Pushes the mech the way it points with 5000 thrust")
 has("JunkBlade", "Cuts for 30 damage 4.5 times a second while it touches an enemy")
 has("JunkTrack", "Anchor: pushed around 30% less")
@@ -61,7 +61,7 @@ has("MilitaryLeg", "Military-Grade movement part")
 has("StreetLeg", "Street-Grade movement part, Springer style")
 has("StreetLeg", "- 15% less health")
 -- The World-Breaker's reload includes its charge.
-has("ForbiddenCannon", "Forbidden-Grade weapon, Charger style")
+has("ForbiddenCannon", "Calamity-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 0.9 s before each shot")
 has("ForbiddenCannon", "Shoots for 416.6 damage every 1.5 s")
 
@@ -72,7 +72,7 @@ for id, name in
 		MilitaryRepairBeam = "Repair beam",
 		ColossusDrone = "Drone",
 		CataclysmEmp = "EMP",
-		StreetHoverPad = "Hover pad",
+		SalvageRotor = "Rotor",
 	}
 do
 	assert(PartInfo.short(id) == name, `{id} is called "{PartInfo.short(id)}" on its card, not "{name}"`)
@@ -81,7 +81,7 @@ end
 -- Every part gets a short description without stray decimals.
 for id, part in Parts.list do
 	-- A phone's inventory row has room for this much.
-	local longest = `{Grades.names[part.grade]}-Grade movement part`
+	local longest = `{Grades.shown[part.grade]}-Grade movement part`
 	assert(#PartInfo.short(id) <= #longest, `{PartInfo.short(id)} is too long for a row`)
 	local lines = PartInfo.lines(id)
 	assert(#lines >= 3, `{id} needs a description`)

@@ -12,11 +12,15 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local ArenaEdge = {}
 
--- The wall is this many flat pieces, and the line on the ground has two to each, so it can follow the ground.
+-- The wall is this many flat pieces. Each stands on its own stretch of ground, like a fence on a hillside.
 local PIECES = 64
-local STEPS = 2 * PIECES
--- How far the wall stands above the arena's floor, far over the tallest mech, and how far it reaches into the ground.
+-- The line on the ground has this many pieces, none longer than this, so it follows the hills. They go all the way
+-- round a small circle, and lie on the stretch by the camera of a large one, where the wall shows the rest.
+local STEPS, STEP = 128, 60
+-- How far the wall stands above its ground, far over the tallest mech, and how far it reaches into it.
 local HIGH, DEEP = 600, 100
+-- The ground is looked for this far above and below the arena's floor. Hills and pits lie well within it.
+local ABOVE, BELOW = 2000, 1000
 -- The black stripes are only on the stretch of the line by the camera: how many there are, their length and the room
 -- from one to the next, in studs.
 local STRIPES, STRIPE, STRIPE_EVERY = 40, 12, 24
@@ -82,64 +86,80 @@ function ArenaEdge.start()
 	onGround.FilterType = Enum.RaycastFilterType.Include
 	onGround.FilterDescendantsInstances = { workspace.Terrain }
 
-	local ground: { Vector3 } = {}
 	local drawn, middle = 0, Vector3.zero
+	-- The line's piece `at` goes from ground[at] to ground[at + 1]. Its ends are always at the same places of the circle,
+	-- `every` apart as an angle, and `first` is the one that the line starts from.
+	local ground: { Vector3 } = {}
+	local first, every = 0, 0
 
-	-- Puts the wall and the line on the circle of `radius` around `at`.
-	local function draw(at: Vector3, radius: number)
-		for step = 1, STEPS do
-			local turn = (step - 1) / STEPS * 2 * math.pi
-			local spot = at + Vector3.new(math.cos(turn) * radius, 0, math.sin(turn) * radius)
-			local hit = workspace:Raycast(spot + Vector3.yAxis * HIGH, Vector3.yAxis * -(HIGH + DEEP), onGround)
-			-- The line stands on it, so these are the middles of the line's pieces.
-			ground[step] = Vector3.new(spot.X, (if hit then hit.Position.Y else at.Y) + LINE_HIGH / 2, spot.Z)
-		end
+	-- The ground below or above the place on the circle at this angle.
+	local function groundAt(turn: number, radius: number): Vector3
+		local spot = middle + Vector3.new(math.cos(turn), 0, math.sin(turn)) * radius
+		local hit = workspace:Raycast(spot + Vector3.yAxis * ABOVE, Vector3.yAxis * -(ABOVE + BELOW), onGround)
+		return if hit then hit.Position else spot
+	end
+
+	-- Puts the wall on the circle.
+	local function drawWall(radius: number)
 		local moved: { BasePart } = {}
 		local frames: { CFrame } = {}
 		local function put(item: Part, frame: CFrame)
 			table.insert(moved, item)
 			table.insert(frames, frame)
 		end
+		local a = groundAt(0, radius)
 		for piece = 1, PIECES do
-			local from = (piece - 1) / PIECES * 2 * math.pi
-			local to = piece / PIECES * 2 * math.pi
-			local a = at + Vector3.new(math.cos(from) * radius, 0, math.sin(from) * radius)
-			local b = at + Vector3.new(math.cos(to) * radius, 0, math.sin(to) * radius)
+			local b = groundAt(piece / PIECES * 2 * math.pi, radius)
+			local foot, top = math.min(a.Y, b.Y) - DEEP, math.max(a.Y, b.Y) + HIGH
 			local center = (a + b) / 2
-			local height = Vector3.yAxis * ((HIGH - DEEP) / 2)
+			local height = (foot + top) / 2
 			-- Facing the middle, so its width runs along the circle.
-			local facing = CFrame.lookAt(center + height, at + height)
-			local wide = (b - a).Magnitude
-			resize(walls[piece], Vector3.new(wide, HIGH + DEEP, 1))
+			local facing =
+				CFrame.lookAt(Vector3.new(center.X, height, center.Z), Vector3.new(middle.X, height, middle.Z))
+			local wide = ((b - a) * Vector3.new(1, 0, 1)).Magnitude
+			resize(walls[piece], Vector3.new(wide, top - foot, 1))
 			put(walls[piece], facing)
 			resize(rims[piece], Vector3.new(wide + 2, 8, 3))
-			put(rims[piece], facing + Vector3.yAxis * ((HIGH + DEEP) / 2))
-			resize(posts[piece], Vector3.new(4, HIGH + DEEP, 3))
-			put(posts[piece], CFrame.lookAt(a + height, at + height))
-		end
-		for step = 1, STEPS do
-			local a, b = ground[step], ground[step % STEPS + 1]
-			resize(lines[step], Vector3.new(LINE_WIDE, LINE_HIGH, (b - a).Magnitude + 2))
-			put(lines[step], CFrame.lookAt((a + b) / 2, b))
+			put(rims[piece], facing + Vector3.yAxis * ((top - foot) / 2))
+			resize(posts[piece], Vector3.new(4, top - foot, 3))
+			put(posts[piece], facing.Rotation + Vector3.new(a.X, height, a.Z))
+			a = b
 		end
 		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 
+	-- Puts the line on the ground.
+	local function drawLine(radius: number)
+		for at = 1, STEPS + 1 do
+			-- The line stands on the ground, so these are the middles of its pieces' ends.
+			ground[at] = groundAt((first + at - 1) * every, radius) + Vector3.yAxis * (LINE_HIGH / 2)
+		end
+		local moved: { BasePart } = {}
+		local frames: { CFrame } = {}
+		for at, line in lines do
+			local a, b = ground[at], ground[at + 1]
+			resize(line, Vector3.new(LINE_WIDE, LINE_HIGH, (b - a).Magnitude + 2))
+			moved[at], frames[at] = line, CFrame.lookAt((a + b) / 2, b)
+		end
+		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+
+	-- Where the camera is around the circle, as an angle.
+	local function turnOfCamera(): number
+		local camera = workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else middle
+		return math.atan2(eye.Z - middle.Z, eye.X - middle.X)
+	end
+
 	-- The black stripes stay at the same places of the circle, and the ones by the camera are the ones drawn.
 	local function stripe(radius: number)
-		local camera = workspace.CurrentCamera
-		if not camera then
-			return
-		end
-		local eye = camera.CFrame.Position
-		local turn = math.atan2(eye.Z - middle.Z, eye.X - middle.X)
-		local every = STRIPE_EVERY / radius
-		local first = math.floor(turn / every) - STRIPES // 2
+		local apart = STRIPE_EVERY / radius
+		local from = math.floor(turnOfCamera() / apart) - STRIPES // 2
 		for at, item in stripes do
-			local place = ((first + at) * every / (2 * math.pi)) % 1 * STEPS
-			local step = math.floor(place) % STEPS + 1
-			local a, b = ground[step], ground[step % STEPS + 1]
-			local spot = a:Lerp(b, place % 1)
+			local place = (from + at) * apart / every - first
+			local step = math.clamp(math.floor(place) + 1, 1, STEPS)
+			local a, b = ground[step], ground[step + 1]
+			local spot = a:Lerp(b, math.clamp(place - step + 1, 0, 1))
 			resize(item, Vector3.new(LINE_WIDE + 0.4, LINE_HIGH + 0.4, STRIPE))
 			item.CFrame = CFrame.lookAt(spot, spot + (b - a))
 		end
@@ -199,10 +219,17 @@ function ArenaEdge.start()
 		end
 		local plan = { middle = { x = at.X, z = at.Z }, start = start, final = final }
 		local radius = ArenaClose.radiusAt(plan, movesAt, workspace:GetServerTimeNow())
-		-- While it stands still, only the stripes and what is see-through follow the camera.
-		if math.abs(radius - drawn) > 0.5 or at ~= middle then
+		local isMoved = math.abs(radius - drawn) > 0.5 or at ~= middle
+		if isMoved then
 			drawn, middle = radius, at
-			draw(at, radius)
+			drawWall(radius)
+		end
+		-- While it stands still, only the line, its stripes and what is see-through follow the camera.
+		every = math.min(2 * math.pi / STEPS, STEP / radius)
+		local from = math.floor(turnOfCamera() / every) - STEPS // 2
+		if isMoved or from ~= first then
+			first = from
+			drawLine(radius)
 		end
 		stripe(radius)
 		clear(radius)

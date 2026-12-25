@@ -2,6 +2,7 @@
 -- so they must not be left in the pit under it. Roblox and the world are stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -266,6 +267,7 @@ modules.ClanHall = nothing
 modules.Showcase = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
+localMatches(modules)
 for _, name in
 	{
 		"ReadyCheck",
