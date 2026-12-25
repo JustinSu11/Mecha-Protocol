@@ -24,15 +24,22 @@ def paint_material(name, finish=None):
     t = m.node_tree
     n, l = t.nodes, t.links
     n.clear()
-    if name in ("crowd", "screen"):  # pictures of their own: the crowd repeats, untinted and rough; the screen glows
+    if name in ("crowd", "fans", "screen"):  # pictures of their own: the crowd repeats and is rough; the screen glows
         b = n.new("ShaderNodeBsdfPrincipled")
         b.inputs["Roughness"].default_value = 1
         b.inputs["Specular IOR Level"].default_value = 0
-        if name == "crowd":
+        if name != "screen":
             x = n.new("ShaderNodeTexImage")
             x.image = bpy.data.images.load(str(folders.OUT / "tex/crowd.png"), check_existing=True)
+            x.image.alpha_mode = "CHANNEL_PACKED"
             x.extension = "REPEAT"
-            l.new(x.outputs[0], b.inputs["Base Color"])
+            # Most people wear the color of their section, and its alpha says who.
+            tint = n.new("ShaderNodeMix")
+            tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
+            tint.inputs[7].default_value = lin("#5D80B8" if name == "crowd" else "#C47D46")
+            l.new(x.outputs[1], tint.inputs[0])
+            l.new(x.outputs[0], tint.inputs[6])
+            l.new(tint.outputs[2], b.inputs["Base Color"])
         else:  # a stand-in for the live picture: bright patches over the glass's own 0 to 1
             uv = n.new("ShaderNodeTexCoord")
             x = n.new("ShaderNodeTexNoise")

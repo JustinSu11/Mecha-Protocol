@@ -1,0 +1,174 @@
+"""Fills the open ground of a map between its wrecks, so nobody crosses an empty stretch: low dunes, groups of stones, footprints
+and drive marks, plants, and scrap along the roads. The first arena's scripts make all of it, and pack.py calls this.
+
+It also turns each lift, so the mech on it looks at the landmark, a wreck or a dead mech when it comes up.
+"""
+
+import copy
+import json
+import math
+
+import folders
+import bpy  # noqa: F401  before the first arena's scripts, which take mathutils from it
+import numpy as np
+from mathutils import Matrix
+from scipy import ndimage
+
+import arena_export
+import arena_land
+import arena_places
+import standing as S
+import wrecks
+from looks import LOOKS
+
+CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
+# The landmark reaches into the sky, so a player on a lift looks at it from this far away.
+LANDMARK_SEEN = 2600
+# How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
+PLANTS = {"glacier": 260, "fairground": 380, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+# These have trees of their own.
+NO_DEAD_TREES = ("glacier", "fairground", "watch_hill")
+
+
+def around(fixed, solids):
+    """What dress.py put on the map, as x, y and a radius: what is solid, boulders and trees, and what people left around the
+    landmark."""
+    found = [solids[:, :3], np.c_[S.TOWN.data, np.full(len(S.TOWN.data), 9.0)]]
+    for thing in fixed:
+        if thing["kind"] in ("boulder", "tree"):
+            found.append([(*thing["at"][:2], 48 * thing["scale"][0] if thing["kind"] == "boulder" else 9)])
+    return np.concatenate(found)
+
+
+def disks(places, grown=0.0):
+    """Which cells of the map lie in these circles."""
+    axis, inside = arena_places.AXIS, np.zeros((len(arena_places.AXIS),) * 2, bool)
+    for x, y, far in places:
+        far += grown
+        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        inside[rows, columns] |= np.hypot(axis[columns][None] - x, axis[rows][:, None] - y) < far
+    return inside
+
+
+def raised(height, solids):
+    """The ground with everything solid on it, as it hides the view."""
+    height = height.copy()
+    for x, y, far, top in solids:
+        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        height[rows, columns] = np.maximum(height[rows, columns], top)
+    return height
+
+
+def dunes(land, taken, wet):
+    """Low dunes where nothing stands, so everything keeps its height."""
+    added = arena_land.drifts(land["h"], land["road"], land["pads"], land["sites"][:, :3]) - land["h"]
+    far = ndimage.distance_transform_edt(~(taken | wet)) * CELL
+    added *= np.clip((far - 10) / 30, 0, 1)
+    height = land["h"] + added
+    slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, CELL))))
+    return height, np.where(added > 0, slope, land["slope"])
+
+
+class Places:
+    """Takes what the first arena's scripts put down."""
+
+    def __init__(self, land):
+        self.land, self.fixed, self.circles = land, [], []
+
+    add = arena_places.Places.add
+
+    def fits(self, circles, _):
+        """Whether the biggest mech still gets everywhere, whichever wrecks a match has. If so, they count from now on."""
+        circles = np.array(circles)
+        if not S.clear_of(circles) or S.gaps(circles) or not S.check(circles):
+            return False
+        S.keep(circles)
+        S.hard.append(circles)
+        return True
+
+
+# What wrecks.py calls the pieces that every map shares, by the names they have in Roblox.
+SHARED = {make().name: key for key, make in wrecks.FIXED.items()}
+
+
+def upright(place):
+    """A place as fixed.json has it: z up, and stretched along x, y and z. What is as large as a wall counts as one."""
+    x, high, z, *turn = place["at"]
+    flip = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)])
+    more = {key: place[key] for key in ("ground",) if key in place}
+    if "scale" in place:
+        wide, tall, deep = place["scale"]
+        more["scale"] = [wide, deep, tall]
+    turned = (flip.T @ np.array(turn).reshape(3, 3) @ flip).ravel()
+    at = [round(float(v), 4) for v in (x, -z, high, *turned)]
+    kind = "wall" if place["piece"].startswith("LostMech") else "open"
+    return {"piece": SHARED.get(place["piece"], place["piece"]), "at": at, "kind": kind, **more}
+
+
+def fill(name, land, kinds):
+    """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
+    materials and colors of the ground. Everything else goes into <map>/open.json."""
+    run = folders.run(name)
+    with open(run + "fixed.json") as file:
+        fixed = json.load(file)
+    solids = np.load(run + "solids.npy")
+    things = around(fixed, solids)
+    rest = solids[len(S.LC) :]
+    S.add(rest)
+    S.keep(rest)
+    S.hard.append(rest)
+    second = land.get("second", np.zeros(land["h"].shape, bool))
+    liquid = (LOOKS[name]["second"] or [None])[0] in ("water", "lava", "acid")
+    wet = ndimage.binary_dilation(second, iterations=5)
+    lake = wet & liquid
+    land["h"], land["slope"] = dunes(land, disks(things), wet)
+    land["earth"] = np.zeros(land["h"].shape, bool)
+    np.savez(run + "land.npz", **land)
+
+    ground = arena_places.Land(run + "land.npz")
+    seen = copy.copy(ground)
+    seen.height = raised(ground.height, solids)
+    middle = arena_places.boxes(S.lm, S.LM).reshape(-1, 3)
+    x, y = (middle[:, :2].min(0) + middle[:, :2].max(0)) / 2
+    wide = max(330, np.percentile(np.hypot(middle[:, 0] - x, middle[:, 1] - y), 90))
+    goals = [(x, y, middle[:, 2].max(), wide, LANDMARK_SEEN)]
+    goals += [(x, y, z + 92, 170, arena_places.NEAR_ENOUGH) for x, y, z, *_ in ground.sites]
+    # A lift that shows neither a wreck nor the landmark gets a dead mech to look at.
+    robots = Places(seen)
+    arena_places.put_robots(robots, goals)
+    things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
+    land["faces"] = np.array(arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float)
+    np.savez(run + "land.npz", **land)
+
+    places, dry = Places(ground), ~disks(things, 14)
+    near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
+    near += [(x, y, 80) for x, y in ground.pads]
+    stones = arena_places.put_stones(ground, near, dry & ~lake)
+    for index, (x, y, z, turned, size, kind) in enumerate(stones):
+        places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
+        if index % 4 == 0:  # with a boulder that every mech steps over
+            way, radius = index * 2.4, 7 + index % 6
+            px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
+            frame = Matrix.Translation((px, py, ground.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
+            scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
+            places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
+    middles = arena_export.middles
+    kind = arena_export.paint(
+        middles(ground.height),
+        middles(ground.slope),
+        ground.roads,
+        middles(second.astype(float)) >= 0.5 if second.any() else None,
+        plain=False,
+        lifts=np.c_[ground.pads, land["faces"]],
+    )
+    code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
+    grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
+    if not liquid and name != "glacier":  # nobody leaves footprints in ice
+        grounds[arena_export.SECOND] = (kinds[7][0], code(kinds[7][1]))
+    arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake)
+    trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
+    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
+    with open(run + "open.json", "w") as file:
+        json.dump([upright(place) for place in robots.fixed + places.fixed], file, separators=(",", ":"))
+    print(name, len(robots.fixed), "dead mechs and", len(places.fixed), "things on the open ground")
+    return land

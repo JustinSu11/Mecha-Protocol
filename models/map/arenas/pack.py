@@ -1,6 +1,7 @@
 """Hands a map's ground to arena_export.py: python3 pack.py <map>
 
-Reads what land.py wrote and writes <map>/land.npz and <map>/looks.json, then the modules for Studio into <map>/studio/.
+Reads what land.py and dress.py wrote. Fills the open ground (open_ground.py), and writes <map>/land.npz and <map>/looks.json, then
+the modules for Studio into <map>/studio/.
 """
 
 import json
@@ -11,14 +12,14 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import arena_export
-from looks import LOOKS, mixed, rgb, shaded, usual, MEASURED
+import open_ground
+from looks import CRUST, LOOKS, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
-# How much of the patches' color is in them. They are larger in the game than in the pictures, so at full strength the ground
-# would be blotchy. In the Old Fairground they are grass between the lavender, which has to stay green.
-PATCH = {"fairground": 0.75}
+# What the patches are made of where it isn't a cracked crust.
+MEADOW = ("fairground", "watch_hill")
 # How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
 POOL = {"fairground": -8, "slag_works": -11}
 LAVA, CRATER = -70, 700
@@ -44,21 +45,27 @@ def cracked(ice):
 
 def looks(name):
     look, found = LOOKS[name], usual(name)
+    ground, road, rock = found["ground"], found["road"], found["rock"]
+    main = MAIN.get(name, "Sand"), ground
+    # In the order of arena_ground.luau.
     kinds = [
-        (MAIN.get(name, "Sand"), found["ground"]),
-        ("Ground", mixed(found["ground"], look["patch"], PATCH.get(name, 0.45))),
-        ("Mud", found["road"]),
-        ("Salt", shaded(found["road"], 0.87)),
-        ("Rock", found["rock"]),
-        # The darker and the lighter layers of rock, as in arena_far.py.
-        ("Slate", shaded(found["rock"], 0.82)),
-        ("Basalt", shaded(found["rock"], 1.2)),
+        main,
+        ("Ground", mixed(ground, road, 0.45)),
+        ("Mud", road),
+        # What many mechs drove on is paler.
+        ("Salt", shaded(road, 1.18)),
+        ("Rock", rock),
+        ("Slate", shaded(rock, 0.86)),
+        ("Basalt", shaded(rock, 1.2)),
+        main,
+        ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
+        ("Cobblestone", mixed(ground, rock, 0.55)),
     ]
     # The id in src/shared/Maps.luau, such as DryDock.
     out = {"id": name.title().replace("_", "")}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        kinds.append((SECOND[kind], glow or color))
+        kinds[arena_export.SECOND] = SECOND[kind], glow or color
         if name in POOL:
             out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
     right = MEASURED.get(name, {})
@@ -83,17 +90,19 @@ def main(name):
     lines = np.load(run + "lines.npy", allow_pickle=True)
     for number, ((half, _), line) in enumerate(zip(import_module(f"specs.{name}").ROADS, lines)):
         roads.append(np.c_[line[:, :2], np.full(len(line), number), np.full(len(line), half <= SIDE)])
-    np.savez(
-        run + "land.npz",
+    look = looks(name)
+    with open(run + "looks.json", "w") as file:
+        json.dump(look, file, indent=1)
+    land = dict(
         h=height,
         slope=ground["slope"],
+        road=ground["road"],
         roads=np.concatenate(roads).astype(float),
         pads=np.load(run + "pads.npy"),
         sites=ground["sites"],
         **({"second": second} if second.any() else {}),
     )
-    with open(run + "looks.json", "w") as file:
-        json.dump(looks(name), file, indent=1)
+    open_ground.fill(name, land, look["kinds"])
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json")
 
 

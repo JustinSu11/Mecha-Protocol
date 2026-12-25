@@ -121,6 +121,8 @@ def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
     thin = np.clip((nearest(ends)[0] - 130) / 160, 0, 1) * (np.clip(1.6 + noise(shape, 300, 5), 0, 1) if plain else 1)
     for is_side, (half, track, wide) in ((0, MAIN), (1, SIDE)):
         mine = roads[roads[:, 3] == is_side]
+        if not len(mine):
+            continue
         away, which = nearest(mine[:, :2])
         if not plain:
             # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
@@ -215,8 +217,8 @@ def main(source, folder, looks=None):
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
     earth = land["earth"][:-1, :-1] if "earth" in land else None
-    lifts = np.c_[land["pads"], land["faces"]] if "faces" in land and looks is None else ()
-    kind = paint(height, slope, land["roads"], second, plain=looks is not None, earth=earth, lifts=lifts)
+    lifts = np.c_[land["pads"], land["faces"]] if "faces" in land else ()
+    kind = paint(height, slope, land["roads"], second, plain=False, earth=earth, lifts=lifts)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

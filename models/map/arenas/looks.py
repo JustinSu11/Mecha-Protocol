@@ -136,26 +136,41 @@ LOADING = {
 }
 
 
-# The bright skies in Roblox make every color a good deal lighter, so a color is this much darker there than in the pictures. The
-# first arena's sand gets about (100, 67, 40) after its texture, and shows as (198, 150, 102).
-DARKER = 0.55
-# The yard's own textures (arena_materials.luau) darken the color that the ground gets, and turn it brown: so much of red, green
-# and blue is left in linear light, measured by the first arena's thread in pictures from Roblox (arena_far.py). To see a violet
-# rock, it has to get more blue than that. Roblox's own textures, such as snow, aren't measured yet and count as 1.
-DIRT, STONE = (0.66, 0.61, 0.56), (0.36, 0.31, 0.23)
-LEFT = {"Sand": DIRT, "Ground": DIRT, "Mud": DIRT, "Salt": DIRT, "Rock": STONE, "Slate": STONE, "Basalt": STONE}
-# Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
-# snow (221, 227, 233), ground (205, 215, 220), ice (116, 199, 218). The roads, mud and salt, were (174, 193, 209) and
-# (155, 178, 201), too close to the snow, so they are a fifth darker since.
-MEASURED = {
-    "glacier": {
-        "Snow": [155, 171, 191],
-        "Ground": [144, 174, 227],
-        "Mud": [92, 107, 126],
-        "Salt": [72, 86, 107],
-        "Glacier": [53, 109, 132],
-    }
+# What dried up on the ground of each map lies in patches: the map's own color with so much of another one in it.
+CRUST = {
+    "dry_dock": ("#f6cdd0", 0.7),
+    "glacier": ("#a5c2da", 0.6),
+    "crevasse": ("#2c7268", 0.5),
+    "fairground": ("#6d8446", 0.8),
+    "watch_hill": ("#c3bd62", 0.5),
+    "caldera": ("#7d767f", 0.45),
+    "slag_works": ("#cdbd4c", 0.5),
 }
+# What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are red samphire on the salt
+# (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
+# lavender in its fields. On the lava grow only lichens, as in Timanfaya
+# (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
+PLANTS = {
+    "dry_dock": ("#d9bd86", "#8f3344", "#b9a79a"),
+    "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
+    "crevasse": ("#c9b35c", "#7a4a86", "#d0c4b4"),
+    "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
+    "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
+    "caldera": ("#a8a58c", "#8b8f6c", "#2c2829"),
+    "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
+}
+
+
+# Roblox's sun makes the ground this much lighter than its color (measured on the first arena on 2026-12-25), so a color has to
+# be that much darker than in the pictures.
+DARKER = 1 / 2.8
+# How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
+# draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
+PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone"), 0.6) | {"Snow": 0.8}
+# Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
+# snow (221, 227, 233), ice (116, 199, 218).
+MEASURED = {"glacier": {"Snow": [155, 171, 191], "Ice": [53, 109, 132]}}
 
 
 def linear(v):
@@ -169,15 +184,17 @@ def coded(v):
 
 def seen(material, color):
     """How a color from 0 to 255 looks on this material in Roblox, as the color of plain plastic."""
-    return [coded(linear(v) * left) for v, left in zip(color, LEFT.get(material, (1, 1, 1)))]
+    return [coded(linear(v) * LEFT.get(material, 1)) for v in color]
+
+
+def shown(code, material=None):
+    """How a color that Roblox gets looks in the pictures: the other way around from rgb()."""
+    return "#" + "".join(f"{round(coded(linear(int(code[i : i + 2], 16)) * LEFT.get(material, 1) / DARKER)):02x}" for i in (1, 3, 5))
 
 
 def rgb(code, material=None):
     """The color from 0 to 255 to give this material in Roblox, so it looks there as the code does in the pictures."""
-    return [
-        coded(linear(int(code[i : i + 2], 16) * DARKER) / left)
-        for i, left in zip((1, 3, 5), LEFT.get(material, (1, 1, 1)))
-    ]
+    return [coded(linear(int(code[i : i + 2], 16)) * DARKER / LEFT.get(material, 1)) for i in (1, 3, 5)]
 
 
 def hexed(code, material=None):
