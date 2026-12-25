@@ -27,6 +27,19 @@ local fighters: { any } = {}
 local function newMech(name: string): any
 	local mech: any = { Name = name, Parent = true, viewers = {}, ModelStreamingMode = "Atomic" }
 	mech.PrimaryPart = { Position = name }
+	-- Who gets told when it leaves the world.
+	mech.watchers = {}
+	mech.AncestryChanged = {
+		Connect = function(_, run)
+			local connection = {
+				Disconnect = function()
+					mech.watchers[run] = nil
+				end,
+			}
+			mech.watchers[run] = true
+			return connection
+		end,
+	}
 	mech.IsA = function(_, class: string)
 		return class == "Model"
 	end
@@ -47,6 +60,9 @@ end
 local function destroy(mech: any)
 	mech.Parent = nil
 	table.remove(fighters, assert(table.find(fighters, mech)))
+	for run in table.clone(mech.watchers) do
+		run()
+	end
 end
 
 local character: any = {
@@ -222,6 +238,8 @@ assert(attributes.Watching == "B" and onDevice() == "B", `A exploded, but {onDev
 -- 3.5 seconds until the ground there had loaded. It stays at the wreck that long.
 isSlow = true
 destroy(b)
+-- At once: a quarter of a second without the mech was enough to stop the device for up to 1.1 seconds.
+assert(#held == 1 and player.ReplicationFocus == "wreck", "The world stops loading at the wreck until the next check")
 tick()
 tick()
 assert(attributes.Watching == "B", "The view jumps to a mech whose ground isn't there yet")
@@ -245,6 +263,7 @@ seat.Occupant = nil
 changed()
 assert(attributes.Watching == nil and onDevice() == "", `{onDevice()} stays loaded after they stood up`)
 assert(d.Parent, "Standing up destroyed a mech")
+assert(next(d.watchers) == nil, "Someone who stood up still waits for the end of the mech they watched")
 -- They walked into the seat, so they still stand in it. Roblox sits them down again after about 3 seconds.
 assert(seat.Disabled == true and later[1].seconds > 3, "The seat takes them again before they can walk off")
 later[1].run()
