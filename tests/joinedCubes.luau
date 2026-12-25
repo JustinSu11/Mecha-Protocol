@@ -7,8 +7,19 @@ local roblox = require("@lune/roblox")
 local CFrame, Instance, Vector3 = roblox.CFrame, roblox.Instance, roblox.Vector3
 local function nothing() end
 
--- Lune has no physics, so blocks never move here.
-roblox.implementMethod("BasePart", "SetNetworkOwner", nothing)
+-- Lune has no physics, so blocks never move here. Whose device moves a mech holds until its blocks change, as in Roblox.
+type Owner = { device: string?, blocks: number }
+local owners: { [any]: Owner } = {}
+roblox.implementMethod("BasePart", "SetNetworkOwner", function(part, device: string?)
+	owners[part] = { device = device, blocks = #part.Parent:GetChildren() }
+end)
+roblox.implementMethod("BasePart", "GetNetworkOwnershipAuto", function(part): boolean
+	local owner = owners[part]
+	return not owner or owner.blocks ~= #part.Parent:GetChildren()
+end)
+roblox.implementMethod("BasePart", "GetNetworkOwner", function(part): string?
+	return owners[part].device
+end)
 roblox.implementMethod("BasePart", "GetVelocityAtPosition", function()
 	return Vector3.zero
 end)
@@ -769,6 +780,23 @@ do
 	taken.PrimaryPart = nil
 	finishMoment()
 	assert(taken:GetAttribute("KillHealed") == nil, "A mech that was taken away was repaired")
+end
+
+-- Roblox hands a mech to whoever is near once a block is welded onto it. Whoever moved it keeps it: a bot belongs to the
+-- server, and a player's mech to that player's device (Studio, 2026-12-25).
+for _, device in { "Server", "Pilot" } do
+	local owned = spawnMech()
+	local root = owned.PrimaryPart
+	root:SetNetworkOwner(if device == "Pilot" then device else nil)
+	local function isKept(): boolean
+		return not root:GetNetworkOwnershipAuto() and (root:GetNetworkOwner() or "Server") == device
+	end
+	for index = 2, 20, 2 do
+		MechHealth.hitPart(owned, index, 1e5, shooter, "Shot")
+		assert(owned.Parent and isKept(), `{device} lost the mech when part {index} broke off`)
+	end
+	MechHealth.repair(owned)
+	assert(isKept(), `{device} lost the mech when its parts came back`)
 end
 
 print(

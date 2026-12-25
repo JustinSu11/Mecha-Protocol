@@ -11,6 +11,7 @@ local Repair = require("../src/shared/Repair")
 local FirstSteps = require("../src/shared/FirstSteps")
 local FreeRustbox = require("../src/server/FreeRustbox")
 local BotBuilds = require("../src/server/BotBuilds")
+local Paint = require("../src/shared/Paint")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -269,6 +270,11 @@ local function play(save: any, isLoading: boolean?): World
 		MechAssembly = {
 			create = function(build, ground)
 				assert(#build == #StarterKit.build)
+				-- The prompt calls it the red mech. Until 2026-12-25 its blocks were the color of bone.
+				for _, placed in build do
+					local red, green, blue = table.unpack(Paint.palette[placed.paint[1]].rgb)
+					assert(red > 2 * green and red > 2 * blue, "The target isn't red")
+				end
 				return newThing("", ground.Position)
 			end,
 		},
@@ -605,6 +611,13 @@ do
 		},
 		ReplicatedStorage = { Shared = standIns },
 	}
+	-- The mechs that a hit pushed.
+	local pushed: { any } = {}
+	standIns.MechDrive.tip = function(mech)
+		table.insert(pushed, mech)
+	end
+	-- What the damage code does once a shot is through.
+	local later: { any } = {}
 	local health = luau.load(fs.readFile("src/server/MechHealth.luau"), {
 		environment = {
 			game = {
@@ -613,6 +626,7 @@ do
 				end,
 			},
 			script = { Parent = standIns },
+			Vector3 = Vector3,
 			require = function(module)
 				return module
 			end,
@@ -621,14 +635,19 @@ do
 					return {}
 				end,
 			},
-			task = { spawn = function() end },
+			task = {
+				spawn = function() end,
+				defer = function(run, ...)
+					table.insert(later, { run = run, with = { ... } })
+				end,
+			},
 		},
 	})()
 
 	local function fighter(mech: any): any
 		local blocks = {}
 		for index, placed in StarterKit.build do
-			local block: any = { Name = placed.id }
+			local block: any = { Name = placed.id, Position = Vector3.new(0, 10, 0) }
 			function block.IsA()
 				return true
 			end
@@ -640,6 +659,7 @@ do
 		function mech.GetChildren()
 			return blocks
 		end
+		mech.PrimaryPart = { Position = Vector3.new(0, 10, 100) }
 		mech.Destroying = { Once = function() end }
 		mech:SetAttribute("Armed", true)
 		mech:SetAttribute("Practice", "Practice02")
@@ -657,6 +677,22 @@ do
 	assert(deals(mine, theirs) == 0, "A target damaged someone it doesn't belong to")
 	assert(deals(mine, owner) == 1, "The target can't shoot back")
 	assert(deals(owner, theirs) == 1 and deals(theirs, owner) == 1, "Players in a practice arena can't fight")
+	-- On 2026-12-25 the target's first shots knocked a new player over, who then lay there for seconds. Everyone else still
+	-- pushes what they hit.
+	table.clear(pushed)
+	deals(owner, mine)
+	deals(theirs, owner)
+	assert(pushed[1] == mine and pushed[2] == owner, "A hit doesn't push a mech anymore")
+	table.clear(pushed)
+	assert(deals(mine, owner) == 1 and #pushed == 0, "The target can knock a new player over")
+	-- On 2026-12-25 a new player who read the prompt for eight seconds lost the whole mech to one shot and had to walk
+	-- back from the dock. The design doc says they can always finish the lesson. The shot repairs their mech instead.
+	assert(health.condition(owner) < 1, "Nothing to repair, so this shows nothing")
+	assert(health.hitPart(owner, 1, 1e4, mine, "Shot", nil, nil, 100) == 0, "The target's shot hurt before the repair")
+	for _, call in later do
+		call.run(table.unpack(call.with))
+	end
+	assert(health.condition(owner) == 1, "The target destroyed a new player's mech in the lesson")
 	-- Missiles, arms and abilities go by this, so they don't pick it either.
 	assert(table.find(health.enemiesOf(owner), mine) and table.find(health.enemiesOf(mine), owner))
 	assert(not table.find(health.enemiesOf(theirs), mine), "Their missiles home onto someone else's target")

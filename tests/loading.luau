@@ -133,19 +133,17 @@ assert(Loading.lift("Launching", "Raised") == "Launching")
 assert(Loading.lift(nil, "Raised") == "Raised")
 assert(Loading.lift(nil, nil) == nil)
 
--- A tip for every roll, and each of them short enough to read in the few seconds.
-local seen = {}
-for at = 0, 99 do
-	local tip = Loading.tip(at / 100)
-	assert(#tip > 0 and #tip <= 90, tip)
-	seen[tip] = true
-end
-assert(Loading.tip(0.999999) ~= nil)
-local count = 0
-for _ in seen do
-	count += 1
-end
-assert(count == #Loading.TIPS and count >= 4, "every tip comes up")
+-- Joining the game: the steps go on as the game loads, and the screen goes once the player's save and pilot are there.
+assert(Loading.joining(nil, false, 0) == 2, "Still loading the hangar")
+assert(Loading.joining(nil, true, 3) == 2, "The hangar isn't there yet, so nobody may see it")
+assert(Loading.joining(0, false, 5) == 3, "Loaded, and waiting for the mech")
+assert(Loading.joining(0, true, 5) == nil, "It waits longer than it has to")
+-- A save that never comes holds nobody for more than 15 seconds after the game has loaded, and nothing for over 90.
+assert(Loading.joining(14.9, false, 20) == 3)
+assert(Loading.joining(15, false, 20) == nil, "Someone without a save is stuck behind the screen")
+assert(Loading.joining(nil, false, 89) == 2 and Loading.joining(nil, false, 90) == nil)
+assert(#Loading.JOIN == 3)
+assert(Loading.bar(1, 2) < Loading.bar(2, 2) and Loading.bar(2, 2) < Loading.bar(3, 2), "Done, under way and to come")
 
 assert(Loading.title("Dry Dock") == "Dry Dock" and Loading.title(nil) == "Entering the arena")
 assert(Loading.HOME == "Back to the hangar")

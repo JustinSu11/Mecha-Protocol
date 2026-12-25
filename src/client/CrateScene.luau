@@ -13,6 +13,7 @@ local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Celebration = require(Shared:WaitForChild("Celebration"))
 local CrateFilms = require(Shared:WaitForChild("CrateFilms"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local FilmPlace = require(Shared:WaitForChild("FilmPlace"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local CrateFilm = require(script.Parent:WaitForChild("CrateFilm"))
@@ -107,14 +108,26 @@ local function run(show: Show): boolean
 	local function isAway(): boolean
 		return not mech.Parent or mech:GetAttribute("Piloted") == true or humanoid.Health <= 0
 	end
-	if show.film then
+	-- A phone's thumbstick and jump button would lie over the crate. A seat may have turned them off already.
+	local hadControls = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
+	local function bringControls()
+		if hadControls then
+			GuiService.TouchControlsEnabled = true
+		end
+	end
+	-- The film plays in the yard, which only the hangar with the giant bays has.
+	local yard = workspace:FindFirstChild("SoloYard")
+	local yardMiddle = yard and yard:GetAttribute("HangarMiddle")
+	if show.film and typeof(yardMiddle) == "Vector3" then
 		playing = true
 		-- This also closes the hangar windows.
 		ProximityPromptService.Enabled = false
-		local played = CrateFilm.play(show.film, isAway)
+		local played = CrateFilm.play(show.film, FilmPlace.landing(yardMiddle, mech:GetPivot().Position), isAway)
 		ProximityPromptService.Enabled = true
 		playing = false
 		if played then
+			bringControls()
 			return true
 		end
 	end
@@ -240,6 +253,7 @@ local function run(show: Show): boolean
 	hide(mech, false)
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	bringControls()
 	return true
 end
 

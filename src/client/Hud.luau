@@ -1,6 +1,7 @@
 --!strict
 -- The match HUD: a steel plate at the top with the timer, what the squads are doing and how the player's mech is
 -- holding up. It only shows what the server publishes.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,7 @@ local Guide = require(script.Parent:WaitForChild("Guide"))
 local HangarHead = require(script.Parent:WaitForChild("HangarHead"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local LevelCard = require(script.Parent:WaitForChild("LevelCard"))
 local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local MouseLock = require(script.Parent:WaitForChild("MouseLock"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
@@ -26,6 +28,7 @@ local TopSlot = require(script.Parent:WaitForChild("TopSlot"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
+local WreckPlate = require(script.Parent:WaitForChild("WreckPlate"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
@@ -56,6 +59,8 @@ local LEVEL_PHASES = { Break = true, Launch = true, Fight = true }
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
 local SKIP_WIDTH, SKIP_HEIGHT = 220, 44
+-- On an upright phone SHOP stands beside it.
+local SKIP_NARROW = 84
 -- On a controller it is a button held for this many seconds, next to the trigger that fires.
 local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
@@ -124,13 +129,6 @@ local function readFighter(player: Player): HudText.Fighter?
 	}
 end
 
--- How full the boost meter of the mech the player pilots is, from 0 to 1. The pilot's own device keeps it.
-local function readBoost(player: Player): number?
-	local mech = ownMech(player)
-	local left = mech and mech:GetAttribute("BoostLeft")
-	return if typeof(left) == "number" then left else nil
-end
-
 local function isPracticing(player: Player): boolean
 	local mech = ownMech(player)
 	return mech ~= nil and mech:GetAttribute("Practice") ~= nil
@@ -184,9 +182,17 @@ local function isInElevator(player: Player): boolean
 end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
--- `measured` is the text that `width` belongs to.
 type PlateLook = "Full" | "Lines" | "Bare"
-type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, width: number }
+-- `width` is how wide the text `measured` is on one line, and `height` how tall it is when it wraps at `wrapped`.
+type Slot = {
+	label: TextLabel,
+	bar: Ui.Bar,
+	mark: Frame,
+	measured: string,
+	width: number,
+	wrapped: number,
+	height: number,
+}
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
@@ -245,7 +251,7 @@ local function createPlate(parent: Frame): Plate
 		-- The bar is as white as the mark, so the mark needs an edge.
 		Ui.stroke(mark, Ui.colors.ink)
 		mark.Parent = bar.frame
-		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0 }
+		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0, wrapped = 0, height = 0 }
 		slots[at] = made
 		return made
 	end
@@ -292,16 +298,21 @@ local function createPlate(parent: Frame): Plate
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
 				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
-				if most < math.huge and made.measured ~= made.label.Text then
-					local text = made.label.Text
-					made.width = Ui.textWidth(text, made.label.FontFace, made.label.TextSize) or 0
+				local text, font, size = made.label.Text, made.label.FontFace, made.label.TextSize
+				if most < math.huge and made.measured ~= text then
+					made.width, made.wrapped = Ui.textWidth(text, font, size) or 0, 0
 					made.measured = text
 				end
-				-- A line that is too long gets all the width there is, so it wraps between words and not inside them.
+				-- A line that is too long gets all the width there is, so it wraps between words and not inside them. Its
+				-- height is measured, because AutomaticSize left the second line out in Studio on 2026-12-25.
 				local isLong = most < math.huge and made.width > most
+				if isLong and made.wrapped ~= most then
+					local room = Ui.textRoom(text, font, size, most)
+					made.wrapped, made.height = most, if room then room.Y else 2 * size
+				end
 				made.label.TextWrapped = isLong
-				made.label.AutomaticSize = if isLong then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
-				made.label.Size = UDim2.fromOffset(if isLong then most else 0, 0)
+				made.label.AutomaticSize = if isLong then Enum.AutomaticSize.None else Enum.AutomaticSize.XY
+				made.label.Size = if isLong then UDim2.fromOffset(most, made.height) else UDim2.new()
 				local share = line.bar
 				made.bar.frame.Visible = share ~= nil
 				if share then
@@ -573,6 +584,10 @@ end
 
 function Hud.start()
 	local player = Players.LocalPlayer
+	-- Roblox blurs the whole screen and puts a box on it while the world around the player loads, also over a wreck, the
+	-- results and a fight they only watch. Here a line says it, and only to someone who can't move because of it.
+	GuiService:SetGameplayPausedNotificationEnabled(false)
+	local pausedAt: number? = nil
 	local started = os.clock()
 	-- The server only publishes this when the map can run matches.
 	local state = assert(ReplicatedStorage:WaitForChild("MatchState", math.huge))
@@ -614,6 +629,14 @@ function Hud.start()
 	skip.Visible = false
 	skip.Activated:Connect(Guide.skip)
 	local listenForSkip = PadKeys.create("SkipGuide", { [Enum.KeyCode.ButtonR1] = Guide.skip }, SKIP_HOLD)
+	-- It stands below the lines, or where they start if they are somewhere else. New lines only know how tall they are
+	-- after they were drawn, so it moves with them, or it covers a step's hint until the next refresh.
+	local skipFrom, skipGap: number? = 0, nil
+	local function placeSkip()
+		local room = if skipGap then plate.frame.Size.Y.Offset + skipGap else 0
+		skip.Position = UDim2.new(0.5, 0, 0.02, skipFrom + room)
+	end
+	plate.frame:GetPropertyChangedSignal("Size"):Connect(placeSkip)
 
 	local function readEarned(): HudText.Earned?
 		local crates = player:GetAttribute("EarnedCrates")
@@ -695,7 +718,7 @@ function Hud.start()
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
 		local goal = player:GetAttribute("PartGoal")
-		-- With keys, the dials show the ability and the boost.
+		-- With keys, the dials show the ability.
 		local hasDials = AbilityDials.isUsed()
 		-- The level and the Scrap have a place of their own in the hangar.
 		local isWatching = player:GetAttribute("Watching") ~= nil
@@ -725,10 +748,10 @@ function Hud.start()
 			ability = if hasDials then nil else readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
-			holdsMouse = MouseLock.isHeld(),
+			-- Also while the player holds the key it names: SKIP stands below that line, and moved away from the cursor.
+			holdsMouse = MouseLock.steers(),
 			xp = number(player, "XP"),
 			news = shownNews,
-			boost = if hasDials then nil else readBoost(player),
 			won = player:GetAttribute("Won") == true,
 			showsLevel = showsLevel,
 			showsTip = showsLevel,
@@ -739,22 +762,22 @@ function Hud.start()
 			goal = if typeof(goal) == "string" then goal else nil,
 		}
 		local rings
-		rings, heard = HudText.chime(shown.earned, heard, isOpening)
+		rings, heard = HudText.chime(shown.earned, heard, isOpening or WreckPlate.isUp())
 		if rings then
 			GameSounds.play("Reward")
 		end
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
-		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
-		if step then
-			lines = HudText.guideLines(shown, prompt)
-		end
+		local lines, hasTime = if isCompact then HudText.compactLines(shown) else HudText.lines(shown), true
+		local hasWindow = HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen()
 		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way, and also
 		-- behind the card for a match reward.
 		local hasReward = MatchRewardPopup.isOpen()
-		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
+		if not ProximityPromptService.Enabled or inElevator or hasReward then
 			lines = { lines[1] }
+		elseif step and not hasWindow then
+			lines, hasTime = HudText.guideLines(shown, prompt)
 		end
 		-- The builder has a place for that line, or for FIGHT, on its own bar.
 		local forBar = table.clone(shown)
@@ -770,7 +793,7 @@ function Hud.start()
 			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
-		if HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen() then
+		if hasWindow then
 			lines = if isNarrow or isShort or HangarMenu.isShop() then {} else { lines[1] }
 		end
 		if isOpening then
@@ -784,7 +807,7 @@ function Hud.start()
 		local coversResults = isOpening or #lines == 0
 		-- The FIGHT plate says when the next match starts, so the top of the screen doesn't say it too.
 		local isSaid = FightButton.isShown() and shown.phase == "Break" and not isInBuilder
-		if isSaid and #lines > 0 then
+		if isSaid and hasTime and #lines > 0 then
 			table.remove(lines, 1)
 		end
 		-- The open menu lies over these lines on a phone.
@@ -793,13 +816,17 @@ function Hud.start()
 		end
 		-- The band takes the place of the results lines, and of the plates below.
 		local results = HudText.results(shown)
-		resultsBand.show(results, shown, screen, coversResults)
-		local hasCard = resultsBand.frame.Visible
+		resultsBand.show(results, shown, screen, coversResults, WreckPlate.isUp())
+		-- Also while they wait for that plate.
+		local hasCard = HangarMenu.showsResults()
 		local isFree = not hasCard
 			and ProximityPromptService.Enabled
 			and not HangarMenu.isOpen()
 			and not Tablet.isOpen()
-		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing
+		-- From the wreck until the pilot is awake again, the plate that says who destroyed the mech has the screen to itself.
+		-- It comes first, because the death can arrive after the mech is gone.
+		local isDown = WreckPlate.isUp() or not isAwake(player)
+		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing and not isDown
 		local own = ownMech(player)
 		HangarHead.onFoot(gui, own == nil or own:GetAttribute("Piloted") ~= true)
 		if HudText.showsProgress(player:GetAttribute("XP") ~= nil, isThere) then
@@ -812,7 +839,10 @@ function Hud.start()
 			local isBeside = EdgeColumn.hasLevel(screen.X, screen.Y)
 				and FightButton.ends() > 0
 				and screen.X / 2 + FightButton.reach() > screen.X - HangarHead.CARDS
-			local isCovered = isBeside or HangarMenu.coversTop() or TopSlot.takesRoom(screen)
+			local isCovered = isBeside
+				or HangarMenu.coversTop()
+				or TopSlot.takesRoom(screen)
+				or (isShort and LevelCard.isShown())
 			goalCard.show(if (isArmed and onTouch) or isCovered then nil else shown.goal, shown.bank)
 			if isArmed or isCovered then
 				tip.show(nil, "")
@@ -885,16 +915,25 @@ function Hud.start()
 		-- The save's trouble goes under everything else, also where the other lines made room. The XP comes with the save.
 		local loadingFor = if player:GetAttribute("XP") == nil then os.clock() - started else nil
 		local notice = HudText.saveNotice(loadingFor, number(player, "SaveFails"))
+		pausedAt = if player.GameplayPaused then pausedAt or os.clock() else nil
+		if not notice and pausedAt and not isDown and not isWatching and not hasCard then
+			notice = HudText.loadNotice(os.clock() - pausedAt)
+		end
 		if notice and not isOpening and not isInBuilder then
 			table.insert(lines, notice)
 		end
 		-- On its own it isn't the heading of the plate.
 		local isAlone = notice ~= nil and lines[1] == notice
 		local look: PlateLook = if ownScore then "Bare" elseif head or isAlone then "Lines" else "Full"
-		-- Beside the level and the cards below it, the lines keep as much room on the other side, to stay centered.
-		local beside = if showsLevel and levelRow.reach() > 0
-			then screen.X - 2 * levelRow.reach() - PLATE_LEFT - PLATE_RIGHT
+		-- Beside the level or the cards below it, the lines keep as much room on the other side, to stay centered. A plate
+		-- with a heading always takes some room, so its lines get at least that.
+		local reach = if showsLevel then levelRow.reach() else 0
+		local beside = if reach > 0
+			then HangarHead.middle(gui, 0.02 * screen.Y + teamRoom, reach) - PLATE_LEFT - PLATE_RIGHT
 			else math.huge
+		if look == "Full" then
+			beside = math.max(beside, if isShort then SMALL_WIDTH else WIDTH)
+		end
 		plate.show(lines, isNarrow or isShort, if isNarrow then screen.X - LINE_MARGIN else beside, look)
 		-- In a fight the lines go to the corner, out of the way of the arena.
 		local isAside = fighter ~= nil and (isShort or (ownScore ~= nil and not isNarrow))
@@ -916,7 +955,10 @@ function Hud.start()
 			below = TvScale.at(band.AbsolutePosition - alertGui.AbsolutePosition).Y + TvScale.size(band).Y + gap
 		end
 		skip.Visible = step ~= nil and #lines > 0
-		skip.Position = UDim2.new(0.5, 0, 0.02, below)
+		skipFrom, skipGap = teamRoom, if isOver then gap else nil
+		placeSkip()
+		local skipWidth = if isNarrow and not PadKeys.isUsed() then SKIP_NARROW else SKIP_WIDTH
+		skip.Size = UDim2.fromOffset(skipWidth, SKIP_HEIGHT)
 		listenForSkip(skip.Visible)
 		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
 		skip.Text = if PadKeys.isUsed() then `HOLD {KeyNames.pad(Enum.KeyCode.ButtonR1)} TO {skipName}` else skipName
@@ -927,7 +969,7 @@ function Hud.start()
 			local scale = TvScale.now()
 			Guide.keepClear({
 				left = math.min(at.X, button.X),
-				right = math.max(at.X + size.X, button.X + SKIP_WIDTH * scale),
+				right = math.max(at.X + size.X, button.X + skipWidth * scale),
 				top = math.min(at.Y, button.Y),
 				bottom = button.Y + SKIP_HEIGHT * scale,
 			})
@@ -940,7 +982,7 @@ function Hud.start()
 		local isBusy = step ~= nil or isInFront
 		local mustWait = isBusy
 			or hasReward
-			or not isAwake(player)
+			or isDown
 			or not ProximityPromptService.Enabled
 			or (isTight and phase == "End")
 		local invite = 0
@@ -949,7 +991,7 @@ function Hud.start()
 			invite = math.max(invite, if inviteGui then number(inviteGui, "Bottom") else 0)
 		end
 		local isCovered = isBusy or Wheel.isOpen() or not ProximityPromptService.Enabled
-		updateAfterDeath(shown.phase, shown.earned, isCovered, screen)
+		updateAfterDeath(shown.phase, shown.earned, isCovered or WreckPlate.isUp(), screen)
 		updateAlert(fighter ~= nil, mustWait, screen, screen.Y * 0.02 + below, invite)
 		-- Last, when the results and the card of a destroyed mech have decided whether they are up.
 		-- A first fight's step doesn't count here: its last one is to press FIGHT, and the button knows which.
@@ -958,10 +1000,14 @@ function Hud.start()
 			or not ProximityPromptService.Enabled
 			or hasReward == true
 			or isWatching
-			or resultsBand.frame.Visible
+			or isDown
 			or AfterDeath.room() > 0
 		local isUnderStrip = showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y)
 		local cards = if isUnderStrip then HangarHead.below(gui) else 0
+		-- On a TV the row of a high level reaches the plate that says they wait for a match, and covered its CANCEL.
+		if not isUnderStrip and FightButton.reach() + levelRow.reach() > screen.X / 2 then
+			cards = HangarHead.belowLevel(gui)
+		end
 		fightButton.update(shown.hasYard == true, isHidden, table.clone(shown), nextMatch.frame, cards)
 	end
 	gui.Parent = playerGui

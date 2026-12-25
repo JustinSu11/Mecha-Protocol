@@ -84,12 +84,12 @@ local STUDS = {
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
 -- has the yard's dirt.
 local PICTURES = {
-	Sand = { 0, 0 },
-	Gravel = { 0, 0 },
-	Crust = { 0, 0 },
-	Road = { 0, 0 },
-	Rock = { 0, 0 },
-	Stone = { 0, 0 },
+	Sand = { 101324935054826, 83353163497598 },
+	Gravel = { 136692332269581, 137976561156647 },
+	Crust = { 120398674191231, 101606790171794 },
+	Road = { 126495379845317, 72935363405873 },
+	Rock = { 82196257343046, 136230007269961 },
+	Stone = { 99120255563240, 119453606856521 },
 }
 local SHOWS = {
 	Rock = "Rock",

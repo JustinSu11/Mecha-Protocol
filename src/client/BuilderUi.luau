@@ -148,6 +148,8 @@ local KEYS: { KeyLine } = {
 	{ keys = "Right click", words = "Remove", painting = "Paint every part" },
 	{ keys = "Scroll", words = "Turn the part" },
 	{ keys = "F", words = "Pick this part" },
+	-- The mouse steers the camera, so nobody can click EXIT before this.
+	{ keys = "Q", words = "Parts, save, exit" },
 }
 local PAD = PadBuild.BUTTONS
 local PAD_KEYS: { KeyLine } = {
@@ -1052,7 +1054,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			-- It grows upward with its lines.
 			local tall = KEY_EDGE + #helpRows * KEY_ROW
 			help.Position = UDim2.fromOffset(helpRoom.x, helpRoom.y + helpRoom.h - tall)
-			help.Size = UDim2.fromOffset(helpRoom.w + (if KeyNames.onPad() then 24 else 0), tall)
+			help.Size = UDim2.fromOffset(helpRoom.w + 24, tall)
 		end
 		place(kinds.frame, layout.kinds)
 		kinds.resize(compact)

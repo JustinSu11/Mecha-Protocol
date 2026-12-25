@@ -144,6 +144,9 @@ frees("the chat", function(on)
 end)
 frees("the cursor key", function(on)
 	alt = on
+	step()
+	-- The line that names the key stays while it is held. Otherwise SKIP below it moves away from the cursor.
+	assert(MouseLock.steers(), "the game forgets that the mouse steers while the key is held")
 end)
 frees("a touch screen", function(on)
 	input.PreferredInput = if on then "Touch" else "Mouse"

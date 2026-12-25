@@ -224,7 +224,7 @@ Not approved by Justin yet.
 
 ## Daily: match rewards and contracts
 
-Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, which Justin chose for every screen. Justin OK'd it the same day. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. One window, DAILY, with two tabs, plus a card that pops up at the end of a match that earned a reward. The coin and crate icons are coded stand-ins until their images are uploaded. Counts and times are sample data.
+Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, which Justin chose for every screen. Justin OK'd it the same day. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. One window, DAILY, with two tabs, plus a card that pops up at the end of a match that earned a reward. The coins are drawn as [the pictures of Scrap](#icons) and the crates as their own models. Counts and times are sample data.
 
 | Screen | PC above, phone sideways below |
 | --- | --- |
@@ -306,7 +306,9 @@ On an upright phone the five tabs get a line of their own, and the search moves 
 
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. `border-1.png` to `border-12.png` and `star.png` are the level borders, which `models/borders/borders.py` builds. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. `border-1.png` to `border-12.png` and `star.png` are the level borders, which `models/borders/borders.py` builds. `scrap.png`, `scrap-pile.png`, `scrap-heap.png` and `xp.png` stand for what players earn, and `models/icons/icons.py` builds them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+
+**What players earn** got new pictures on 2026-12-25, because Justin asked to update the resource icons such as Scrap. Claude drew them, and Justin said yes to uploading them the same day. [Before and after](resource-icons.jpg). One gold nut stands for Scrap wherever it is a price or a balance. A reward of Scrap shows a handful, and from 800 on a heap, so more looks like more. XP is two blue stripes, like a rank. They follow [Rust's Scrap](https://wiki.facepunch.com/rust/item/scrap) (real junk metal with a dark outline), the [currencies of Pet Simulator 99](https://bloxodes.com/wiki/pet-simulator-99/currencies) (one tilted, thick object) and [these icon rules](https://pixune.com/blog/how-to-design-game-icons/) (the outline first, one light, checked at its real size).
 
 ## Fight HUD: weapon energy
 
@@ -322,7 +324,7 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 
@@ -334,7 +336,7 @@ Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the ar
 
 ## Fight HUD: who wrecked you
 
-Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
+Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. The match results, the FIGHT button and the level wait until it is gone. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
 
 | What | PC | Phone |
 | --- | --- | --- |

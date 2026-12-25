@@ -28,13 +28,36 @@ local HOLD, SAME, WALKED = 1, 0.99, 2
 -- A player this close to the rig of a dock stands at it, in studs. The next dock is hundreds of studs away.
 local AT_RIG = 12
 
--- The first view to try: turned to the desk of the dock the player stands at. Nothing away from the docks, or while the
--- dock is still loading.
-local function toDesk(root: BasePart): number?
+local function allDocks(): { Instance }
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
 	local docks = ring and ring:FindFirstChild("Docks")
-	for _, dock in if docks then docks:GetChildren() else {} do
+	return if docks then docks:GetChildren() else {}
+end
+
+-- Where the player's own mech stands, or nothing while their dock is still loading.
+local function mechSpot(): Vector3?
+	for _, dock in allDocks() do
+		local prompt, spot = dock:FindFirstChild("BuildPrompt", true), dock:FindFirstChild("MechSpot")
+		local isOwn = prompt ~= nil and prompt:GetAttribute("Owner") == Players.LocalPlayer.UserId
+		if isOwn and spot and spot:IsA("BasePart") then
+			return spot.Position
+		end
+	end
+	return nil
+end
+
+-- Which way the player should look, level: to their mech if `toMech`, or else where their pilot faces.
+local function ahead(root: BasePart, toMech: boolean?): Vector3?
+	local mech = if toMech then mechSpot() else nil
+	local way = (if mech then mech - root.Position else root.CFrame.LookVector) * Vector3.new(1, 0, 1)
+	return if way.Magnitude < 0.01 then nil else way.Unit
+end
+
+-- The first view to try: turned to the desk of the dock the player stands at. Nothing away from the docks, or while the
+-- dock is still loading.
+local function toDesk(root: BasePart, facing: Vector3): number?
+	for _, dock in allDocks() do
 		local rig, controls = dock:FindFirstChild("Rig"), dock:FindFirstChild("BuilderControls")
 		local desk = controls and controls:FindFirstChild("BuildHere")
 		if
@@ -44,7 +67,7 @@ local function toDesk(root: BasePart): number?
 			and desk:IsA("BasePart")
 			and (rig.Position - root.Position).Magnitude < AT_RIG
 		then
-			return StartView.toDesk(root.CFrame:PointToObjectSpace(desk.Position).X < 0)
+			return StartView.toDesk(CFrame.lookAlong(root.Position, facing):PointToObjectSpace(desk.Position).X < 0)
 		end
 	end
 	return nil
@@ -52,17 +75,17 @@ end
 
 -- Turns the camera to the clearest direction, unless that is still the one it was turned to `before`. Returns the
 -- direction, or nothing if the camera had to stay as it was.
-local function aim(character: Model, root: BasePart, before: number?): number?
+local function aim(character: Model, root: BasePart, toMech: boolean?, before: number?): number?
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return nil
 	end
 	local head = root.Position + Vector3.new(0, 2, 0)
-	local facing = root.CFrame.LookVector * Vector3.new(1, 0, 1)
-	if facing.Magnitude < 0.01 then
+	local facing = ahead(root, toMech)
+	if not facing then
 		return nil
 	end
-	local behind = -facing.Unit
+	local behind = -facing
 	local ray = RaycastParams.new()
 	ray.FilterType = Enum.RaycastFilterType.Exclude
 	ray.FilterDescendantsInstances = { character }
@@ -87,7 +110,7 @@ local function aim(character: Model, root: BasePart, before: number?): number?
 			end
 		end
 		return free / (#ASIDE * #UP)
-	end, toDesk(root))
+	end, toDesk(root, facing) or (if toMech then 0 else nil))
 	if best and best ~= before then
 		camera.CFrame = CFrame.lookAt(spotAt(best), head)
 	end
@@ -95,9 +118,13 @@ local function aim(character: Model, root: BasePart, before: number?): number?
 end
 
 -- Turns the camera to a clear spot, and again if something that loads late gets in its way, or if the desk loads late.
-local function turn(character: Model, root: BasePart)
-	local first = toDesk(root)
-	local turned, from, began = aim(character, root), root.Position, os.clock()
+local function turn(character: Model, root: BasePart, toMech: boolean?)
+	local function deskNow(): number?
+		local facing = ahead(root, toMech)
+		return if facing then toDesk(root, facing) else nil
+	end
+	local first = deskNow()
+	local turned, from, began = aim(character, root, toMech), root.Position, os.clock()
 	local looks = workspace.CurrentCamera.CFrame.LookVector
 	while os.clock() < began + AGAIN_FOR do
 		task.wait(AGAIN_EVERY)
@@ -110,12 +137,12 @@ local function turn(character: Model, root: BasePart)
 		elseif turned and os.clock() > began + HOLD and camera.CFrame.LookVector:Dot(looks) < SAME then
 			return
 		end
-		local desk = toDesk(root)
+		local desk = deskNow()
 		if desk ~= first or (camera.CFrame.Position - root.Position).Magnitude < CLOSE then
 			first = desk
 			-- A player who zoomed in is this close too. Turned back to the same direction every time, they could never
 			-- turn the view slowly.
-			local now = aim(character, root, turned)
+			local now = aim(character, root, toMech, turned)
 			if now and now ~= turned then
 				turned, looks = now, camera.CFrame.LookVector
 			end
@@ -135,7 +162,7 @@ local turns = 0
 
 -- On a touch screen, Roblox's own camera turns by itself: it goes back to where it was a frame ago, and undid every turn
 -- made here. As `Track` it is the same camera without that.
-local function settle(character: Model, root: BasePart)
+local function settle(character: Model, root: BasePart, toMech: boolean?)
 	if not follows(character) then
 		return
 	end
@@ -143,7 +170,7 @@ local function settle(character: Model, root: BasePart)
 	turns += 1
 	local this = turns
 	camera.CameraType = Enum.CameraType.Track
-	turn(character, root)
+	turn(character, root, toMech)
 	if turns == this and camera.CameraType == Enum.CameraType.Track then
 		camera.CameraType = Enum.CameraType.Custom
 	end
@@ -173,13 +200,13 @@ end
 
 -- Call once the camera is back at the player after piloting. It still looks where it did around the mech, which can leave
 -- it against the rig's seat, or in front of a new clone. A player who already watches or pilots another mech keeps that
--- view.
-function StartViewClient.clear()
+-- view. `toMech` turns it to the player's mech, wherever they stand and face.
+function StartViewClient.clear(toMech: boolean?)
 	RunService.RenderStepped:Wait()
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if character and root and root:IsA("BasePart") then
-		settle(character, root)
+		settle(character, root, toMech)
 	end
 end
 

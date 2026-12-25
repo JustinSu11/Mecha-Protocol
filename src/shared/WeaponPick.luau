@@ -223,6 +223,18 @@ function WeaponPick.together(pieces: { Piece }): (Piece, number)
 	return all, first
 end
 
+-- One piece around two. A hidden one ends at 0 and takes no room.
+function WeaponPick.both(one: Piece, other: Piece): Piece
+	if one.bottom <= 0 or other.bottom <= 0 then
+		return if one.bottom <= 0 then other else one
+	end
+	return {
+		right = math.max(one.right, other.right),
+		top = math.min(one.top, other.top),
+		bottom = math.max(one.bottom, other.bottom),
+	}
+end
+
 -- Where the row of `count` kinds starts at the top of a screen, and how wide each is: at the right beside the scores, as
 -- in the design. A small phone has no room there above Fire, so the row goes below the scores: right of the crosshair,
 -- or else left of it, below the match lines.

@@ -70,6 +70,7 @@ local BOOST_BEAT = 1.13
 -- From this width there is room for the line beside the tabs, in pixels.
 local NOTE_FROM = 720
 local BOOST_TINTS: { [ServerBoost.Kind]: OfferCard.Tint } = { Scrap = "Gold", XP = "Blue" }
+local BOOST_ICONS: { [ServerBoost.Kind]: string } = { Scrap = "Scrap", XP = "Xp" }
 
 -- A row of cards that breaks into more rows on a narrow screen.
 local function addRow(panel: Instance, order: number): Frame
@@ -353,7 +354,7 @@ function ExtrasScreen.start()
 	local overtime, overtimeArt = addStamp(smallRow, smallStamps, "Gold", "Overtime", function()
 		ask("Overtime", "")
 	end)
-	OfferArt.overtime(overtimeArt)
+	OfferArt.more(overtimeArt, "Scrap", "x2")
 	local slot, slotArt = addStamp(smallRow, smallStamps, "Blue", "Mech slot", function()
 		ask("MechSlot", "")
 	end)
@@ -429,12 +430,9 @@ function ExtrasScreen.start()
 		boosts[kind] = card
 		card.paint(BOOST_TINTS[kind])
 		card.name.Text = `SERVER {string.upper(kind)}`
-		local big = OfferArt.letters(card.view)
-		big.AnchorPoint = Vector2.new(0.5, 0.5)
-		big.Position = UDim2.fromScale(0.5, 0.425)
-		big.Size = UDim2.fromScale(1, 0.85)
-		big.Text = `{ServerBoost.MULTIPLIER}x`
-		stamps[order] = { card = card, scale = OfferMotion.scale(big) }
+		local art = OfferArt.place(card.view)
+		OfferArt.more(art, BOOST_ICONS[kind], `{ServerBoost.MULTIPLIER}x`)
+		stamps[order] = { card = card, scale = OfferMotion.scale(art) }
 		card.button.Activated:Connect(function()
 			ask("ServerBoost", kind)
 		end)

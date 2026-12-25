@@ -70,10 +70,10 @@ local function fillHole(ground: Instance, frame: CFrame, half: Vector3)
 	cover.Parent = ground
 end
 
--- Whether the arena's ground is made of parts, with openings where the lifts stood on the map. In a map with a yard it is all
--- terrain, without any holes to close.
-local function hasOpenings(yard: Model): boolean
-	return typeof(yard:GetAttribute("HangarMiddle")) ~= "Vector3"
+-- Whether the arena's ground is made of parts, with openings where the lifts stood on the map. In a map with a yard, or with an
+-- arena beside the hangar, it is all terrain, without any holes to close. There the covers would show as white patches.
+local function hasOpenings(yard: Model, arena: Instance): boolean
+	return not yard:GetAttribute("HangarMiddle") and not arena:GetAttribute("Middle")
 end
 
 -- Takes the lifts off the map. Call once, after the map is complete.
@@ -82,7 +82,7 @@ function Lifts.take(yard: Model): { Lift }
 		yard:FindFirstChild("SpawnPoints"), yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
 	local shafts = arena and arena:FindFirstChild("Shafts")
 	assert(points and arena and shafts and ground, "The yard needs SpawnPoints, Arena.Shafts and Foundations")
-	local isOpen = hasOpenings(yard)
+	local isOpen = hasOpenings(yard, arena)
 	local lifts: { Lift } = {}
 	for _, model in points:GetChildren() do
 		assert(model:IsA("Model"), `{model.Name} isn't a lift`)

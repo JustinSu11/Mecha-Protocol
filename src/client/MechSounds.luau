@@ -56,7 +56,7 @@ end
 
 -- Whether its thrusters push it along or lift it.
 local function fires(mech: Instance): boolean
-	return mech:GetAttribute("Thrusting") == true or mech:GetAttribute("Lifting") == true
+	return mech:GetAttribute("Thrusting") ~= nil or mech:GetAttribute("Lifting") == true
 end
 
 local function move(mech: Model, root: BasePart, before: Before)

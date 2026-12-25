@@ -4,6 +4,8 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 **Don't use our old sounds.** Everything else in `sounds/`, the uploaded files in `src/shared/SoundFiles.luau` and the descriptions of sounds in the design doc belong to them. Justin on 2026-12-24: "its like training on bad data".
 
+**Search first.** Since 2026-12-25 every new sound needs at least three real references in [REFERENCES.md](REFERENCES.md), before it is made.
+
 ## The files
 
 - **Name:** the name below, then the version, then the take if there are several: `Railgun-a.ogg`, `Hit-b-3.ogg`. They go into this folder.
@@ -60,7 +62,6 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `ShieldHit` | A shot hits an energy shield | 0.6 s | 1 |
 | `ShieldBreak` | The shield breaks | 1.4 s | 1 |
 | `ShieldUp` | The shield comes back | 1.3 s | 1 |
-| `DomeHit` | A shot hits the force field around the arena | 1.2 s | 1 |
 | `PartBreak` | A part breaks off a mech, the player's own or another | 2.2 s | 1 |
 | `Explode` | A mech explodes. The biggest moment of a fight | 5 s | 1 |
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
@@ -80,9 +81,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
-| `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
-| `BoostEmpty` | Their boost meter runs out. Quiet. New | 0.4 s | 1 |
-| `AbilityReady` | Their EMP, blink or cloak is ready again. New | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 
 ## Movement

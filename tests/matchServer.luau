@@ -1417,4 +1417,19 @@ do
 	isSwitchedOn = true
 end
 
+-- The first player of a new server skips the first fight and presses FIGHT after 10 seconds. The design says a match has at
+-- least 16 mechs. Only 7 bots were built by then, and a beginner walked 90 seconds without meeting anyone (2026-12-25).
+do
+	isSwitchedOn = false
+	local hangar = start(1)[1]
+	arrive(hangar, 132)
+	pass(10)
+	assert(press(132))
+	passUntil("the first fight", 40, function()
+		return isArmed(132)
+	end)
+	assert(countBots(hangar) == 15, `{countBots(hangar)} bots in the first match of a new server`)
+	isSwitchedOn = true
+end
+
 print("matchServer: ok")

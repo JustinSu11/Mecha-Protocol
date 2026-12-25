@@ -25,7 +25,13 @@ local ResultsBand = {}
 export type Band = {
 	frame: Frame,
 	-- Call often. `results` is nothing outside the results, and `isCovered` while something else needs the screen.
-	show: (results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean) -> (),
+	show: (
+		results: HudText.Results?,
+		state: HudText.State,
+		screen: Vector2,
+		isCovered: boolean,
+		waits: boolean
+	) -> (),
 }
 
 local pick = Ui.pick
@@ -105,7 +111,7 @@ local function gainBar(parent: Instance, color: Color3): (Frame, (from: number, 
 		end
 end
 
--- "+1,240 Scrap" behind its picture. Until a gear is uploaded, a coin stands in for it.
+-- "+1,240 Scrap" behind its picture.
 local function gain(parent: Instance, icon: GuiObject, what: string): (Frame, TextLabel)
 	local row = clear(parent)
 	local list = Ui.list(row, pick(8, 5), true)
@@ -122,38 +128,13 @@ local function gain(parent: Instance, icon: GuiObject, what: string): (Frame, Te
 	return row, amount
 end
 
-local function star(): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromOffset(pick(28, 18), pick(28, 18))
-	label.Text = "☆"
-	label.FontFace = Ui.fonts.number
-	label.TextSize = pick(32, 22)
-	label.TextColor3 = colors.bone
-	return label
-end
-
-local function gear(): GuiObject
-	local size = pick(26, 17)
-	local picture = UiImages.icon("Scrap")
-	if picture then
-		local image = Instance.new("ImageLabel")
-		image.BackgroundTransparency = 1
-		image.Size = UDim2.fromOffset(size, size)
-		image.Image = picture
-		return image
-	end
-	local coin = Instance.new("Frame")
-	coin.Size = UDim2.fromOffset(size, size)
-	coin.BackgroundColor3 = colors.scrap
-	coin.BorderSizePixel = 0
-	Ui.corner(coin, 999)
-	local hole = solid(coin, colors.steel)
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	Ui.corner(hole, 999)
-	return coin
+-- The picture of what the match gave, by its name in UiImages.
+local function icon(name: string): ImageLabel
+	local picture = Instance.new("ImageLabel")
+	picture.BackgroundTransparency = 1
+	picture.Size = UDim2.fromOffset(pick(28, 18), pick(28, 18))
+	picture.Image = UiImages.icon(name) or ""
+	return picture
 end
 
 local function line(parent: Instance): Line
@@ -243,7 +224,7 @@ function ResultsBand.create(parent: Instance): Band
 
 	-- The right half: the XP with the level and the next crate, and the Scrap with the part they work toward.
 	local got = clear(content)
-	local xpRow, xpAmount = gain(got, star(), "XP")
+	local xpRow, xpAmount = gain(got, icon("Xp"), "XP")
 	local levelPlate = Ui.panel(got)
 	local badge = LevelBadge.create(levelPlate, pick(50, 34))
 	local levelName = words(levelPlate, 15, 11, Ui.fonts.title)
@@ -257,7 +238,7 @@ function ResultsBand.create(parent: Instance): Band
 	levelFit.Parent = levelLine
 	TvScale.limit(levelFit, Ui.text(13, 11))
 	local crate = Ui.view(levelPlate)
-	local scrapRow, scrapAmount = gain(got, gear(), "Scrap")
+	local scrapRow, scrapAmount = gain(got, icon("Scrap"), "Scrap")
 	local goalPlate = Ui.panel(got)
 	local stripe = solid(goalPlate, colors.scrap)
 	local partView = Ui.view(goalPlate)
@@ -309,7 +290,7 @@ function ResultsBand.create(parent: Instance): Band
 	-- The fighters of those results, and the player's squad. The server empties its scoreboard as the break starts.
 	local lastBoard: { Scoreboard.Row } = {}
 	local lastSquad: number? = nil
-	local lastScreen, lastCovered = Vector2.zero, false
+	local lastScreen, lastCovered, lastWaits = Vector2.zero, false, false
 	-- Whether someone was reading the scores when the server's results ended.
 	local isKept = false
 
@@ -515,7 +496,10 @@ function ResultsBand.create(parent: Instance): Band
 		time.TextColor3 = if isProblem then colors.warn else colors.dim
 
 		local height: number
-		if isNarrow and isFighter then
+		-- Also in a small window or on an upright tablet, where the plate that says queued leaves too little room beside it. It
+		-- counts from the start, so the buttons stay where they are when the player queues.
+		local isStacked = isNarrow or SCORES_WIDE + BACK_WIDE + QUEUED_WIDE + 2 * gap > width
+		if isStacked and isFighter then
 			local top = 34
 			height = top + 40 + gap + 48
 			place(time, 0, 0, width, 30)
@@ -537,7 +521,7 @@ function ResultsBand.create(parent: Instance): Band
 			place(back, width - rightWide - gap - BACK_WIDE, 0, BACK_WIDE, FOOT)
 			place(showScores, width - rightWide - 2 * gap - BACK_WIDE - SCORES_WIDE, 0, SCORES_WIDE, FOOT)
 		end
-		if isNarrow then
+		if isStacked then
 			time.Visible = true
 		end
 		if queued.Visible then
@@ -558,12 +542,13 @@ function ResultsBand.create(parent: Instance): Band
 
 	local function render()
 		local results, state = last, lastState
-		local isShown = results ~= nil and state ~= nil and not isClosed and not lastCovered
-		band.Visible = isShown
-		player:SetAttribute("ResultsUp", if isShown then true else nil)
-		hideName(isShown)
-		hideControls(isShown)
-		if not isShown or not results or not state then
+		-- Everything else makes room for the results already while they wait for the plate that says who destroyed the mech.
+		local isDue = results ~= nil and state ~= nil and not isClosed and not lastCovered
+		band.Visible = isDue and not lastWaits
+		player:SetAttribute("ResultsUp", if isDue then true else nil)
+		hideName(isDue)
+		hideControls(isDue)
+		if not band.Visible or not results or not state then
 			return
 		end
 		local screen = lastScreen
@@ -688,7 +673,13 @@ function ResultsBand.create(parent: Instance): Band
 
 	return {
 		frame = band,
-		show = function(results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean)
+		show = function(
+			results: HudText.Results?,
+			state: HudText.State,
+			screen: Vector2,
+			isCovered: boolean,
+			waits: boolean
+		)
 			-- With the scores being read, the band stays open after the server's results end, until it is closed or the
 			-- next match starts. Going back from the scores to the rewards isn't closing it.
 			isKept = not results and (isScores or isKept) and not isClosed and state.phase == "Break"
@@ -702,7 +693,7 @@ function ResultsBand.create(parent: Instance): Band
 				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
 			end
-			lastState, lastScreen, lastCovered = state, screen, isCovered
+			lastState, lastScreen, lastCovered, lastWaits = state, screen, isCovered, waits
 			render()
 		end,
 	}

@@ -58,6 +58,7 @@ end
 local screen = { X = 749, Y = 331 }
 local gui: any, card: any, scale: any, nice: any = nil, nil, nil, nil
 local texts: { any } = {}
+local made: { [string]: any } = {}
 local player, state = holder(), holder()
 local wasOnDeathCard = false
 local modules: { [string]: any } = {
@@ -80,7 +81,16 @@ local modules: { [string]: any } = {
 			return screen
 		end,
 	},
-	UiImages = { icon = function() end },
+	UiImages = {
+		scrapReward = function(amount)
+			return `{amount} Scrap`
+		end,
+	},
+	PartPreview = {
+		crate = function(view, id)
+			view.shows = id
+		end,
+	},
 	ShopUi = {
 		tint = function() end,
 		fade = function() end,
@@ -171,13 +181,14 @@ local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.lu
 		end,
 		Instance = {
 			new = function(kind)
-				local made = thing(kind)
+				local new = thing(kind)
+				made[kind] = new
 				if kind == "ScreenGui" then
-					gui = made
+					gui = new
 				elseif kind == "UIScale" then
-					scale = made
+					scale = new
 				end
-				return made
+				return new
 			end,
 		},
 		Enum = roblox.Enum,
@@ -214,8 +225,8 @@ local function fight()
 	player:SetAttribute("EarnedMatchRewards", nil)
 	phase("Fight")
 end
-local function pay()
-	player:SetAttribute("EarnedMatchRewards", "1")
+local function pay(matches: string?)
+	player:SetAttribute("EarnedMatchRewards", matches or "1")
 end
 
 -- Alone against bots, the match ends a moment after the player's mech is destroyed.
@@ -228,6 +239,13 @@ assert(not card.Visible and not Popup.isOpen(), "The card lies over the results 
 phase("Break")
 assert(card.Visible and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
 assert(texts[1].Text == "MATCH 1 REWARD!", `It says {texts[1].Text}`)
+-- It shows what it gave: the 1st match gives 300 Scrap and the 2nd a Rustbox.
+local picture, crate = made.ImageLabel, made.ViewportFrame
+assert(picture.Visible and picture.Image == "300 Scrap" and not crate.Visible, "The Scrap has no picture of its own")
+fight()
+pay("2")
+phase("Break")
+assert(crate.Visible and crate.shows == "Rustbox" and not picture.Visible, "A crate has to show its own model")
 nice.Activated.fire()
 assert(not card.Visible and not Popup.isOpen(), "Nice! doesn't close it")
 phase("Countdown")

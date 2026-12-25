@@ -297,7 +297,7 @@ local function assertUncut(why: string, seconds: number, after: number, where: W
 		end
 	)
 end
--- From standing still, at the fastest a mech speeds up, to the top speed of a boost on wheels. Below 75 nothing is at
+-- From standing still, at the fastest a mech speeds up, to the top speed on wheels with as much thrust as counts. Below 75 nothing is at
 -- stake, because bumps under 50 are free.
 local function speedingUp(rate: number, top: number, way: any): Where
 	return function(time)
@@ -308,7 +308,7 @@ local function speedingUp(rate: number, top: number, way: any): Where
 	end
 end
 for _, every in { 1 / 60, 1 / 20 } do
-	assertUncut("From a standing start, boosting", 2, 0.2, speedingUp(375, 385, AHEAD), every)
+	assertUncut("From a standing start", 2, 0.2, speedingUp(375, 475, AHEAD), every)
 	-- Gravity, up to the fastest a mech falls.
 	assertUncut("Falling from a height", 2, 0.2, speedingUp(196.2, 200, Vector3.new(0, -1, 0)), every)
 	for _, turns in { 0.6, 2, 6 } do

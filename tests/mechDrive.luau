@@ -3,7 +3,6 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
-local Boost = require("../src/shared/Boost")
 local Climb = require("../src/shared/Climb")
 local Flight = require("../src/shared/Flight")
 local MechLayout = require("../src/shared/MechLayout")
@@ -25,7 +24,6 @@ local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
 	},
 })()
 local modules: { [string]: any } = {
-	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
 	["./Pace"] = Pace,
@@ -111,6 +109,7 @@ end
 
 local function mechWith(jump: number, float: number)
 	local move: any, face: any = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.new()
 	local root = {
 		Anchored = false,
@@ -133,7 +132,10 @@ local function mechWith(jump: number, float: number)
 		BodyHigh = Vector3.new(10, HEIGHT / 2, 10),
 		Speed = 150,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = 1,
 		Heft = 1,
 		Stance = 1,
@@ -172,7 +174,7 @@ local function run(
 	local every = frame or FRAME
 	local highest, air = 0, 0
 	for _ = 1, math.round(seconds / every) do
-		MechDrive.step(mech, Vector3.zero, every, false, nil, nil, jumping, sinking)
+		MechDrive.step(mech, Vector3.zero, every, nil, jumping, sinking)
 		for _ = 1, math.round(every / TICK) do
 			local speed = root.AssemblyLinearVelocity.Y - GRAVITY * TICK
 			local most = move.MaxAxesForce.Y / root.AssemblyMass * TICK
@@ -214,7 +216,7 @@ run(hover, hoverRoot, hoverMove, 0.1, false)
 _, air = run(hover, hoverRoot, hoverMove, 2, true)
 assert(air > 1.5, "A mech that landed should jump and hover again")
 _, air = run(hover, hoverRoot, hoverMove, 2, false)
-assert(air < 0.6 and hoverRoot.Position.Y < HEIGHT + 2, "Letting go of boost should drop the mech")
+assert(air < 0.6 and hoverRoot.Position.Y < HEIGHT + 2, "Letting go of the jump key should drop the mech")
 -- A slow device hovers as long as a fast one.
 for _, frame in { 1 / 30, 1 / 15 } do
 	local slow, slowRoot, slowMove = mechWith(math.sqrt(2 * GRAVITY * 18), 4)
@@ -239,7 +241,7 @@ do
 	local function walk(it, itsRoot, itsMove, way: Vector3, seconds: number): number
 		local highest = 0
 		for _ = 1, math.round(seconds / FRAME) do
-			MechDrive.step(it, way, FRAME, false)
+			MechDrive.step(it, way, FRAME)
 			for _ = 1, math.round(FRAME / TICK) do
 				local mass, now, at = itsRoot.AssemblyMass, itsRoot.AssemblyLinearVelocity, itsRoot.Position
 				local most = itsMove.MaxAxesForce / mass * TICK
@@ -334,7 +336,7 @@ do
 		walkerRoot.CFrame = CFrame.new(walkerRoot.Position)
 		local top, isCaught = 0, false
 		for _ = 1, 12 / FRAME do
-			MechDrive.step(walker, Vector3.new(0, 0, -share), FRAME, false)
+			MechDrive.step(walker, Vector3.new(0, 0, -share), FRAME)
 			for _ = 1, math.round(FRAME / TICK) do
 				local now, at = walkerRoot.AssemblyLinearVelocity, walkerRoot.Position
 				local most = walkerMove.MaxAxesForce / walkerRoot.AssemblyMass * TICK
@@ -429,7 +431,7 @@ do
 				hikerRoot.CFrame = CFrame.new(hikerRoot.Position)
 				local most = 0
 				for _ = 1, 4 / FRAME do
-					MechDrive.step(hiker, Vector3.new(0, 0, -share), FRAME, false)
+					MechDrive.step(hiker, Vector3.new(0, 0, -share), FRAME)
 					for _ = 1, math.round(FRAME / TICK) do
 						local now, at = hikerRoot.AssemblyLinearVelocity, hikerRoot.Position
 						local force = hikerMove.MaxAxesForce / hikerRoot.AssemblyMass * TICK
@@ -461,7 +463,7 @@ end
 local skater, skaterRoot, skaterMove, skaterStats = mechWith(0, 0)
 local ahead = Vector3.new(0, 0, -1)
 local function drive(): (number, number)
-	MechDrive.step(skater, ahead, FRAME, false)
+	MechDrive.step(skater, ahead, FRAME)
 	return skaterMove.VectorVelocity.Magnitude, skaterMove.MaxAxesForce.X / skaterRoot.AssemblyMass
 end
 local walkSpeed, walkForce = drive()
@@ -471,12 +473,63 @@ skaterStats.SkateSpeed = 250
 local skateSpeed, skateForce = drive()
 assert(math.abs(walkSpeed - 150) < 1e-6 and math.abs(skateSpeed - 250) < 1e-6, `It skated at {skateSpeed}`)
 assert(math.abs(skateForce / walkForce - 0.5) < 1e-6, "Skating should have half the grip")
--- Any mech boosts 40% faster with its meter, also while skating.
-MechDrive.step(skater, ahead, FRAME, false, nil, true)
-assert(math.abs(skaterMove.VectorVelocity.Magnitude - 350) < 1e-6, "A boost should make a skater 40% faster")
-skaterStats.Skating = false
-MechDrive.step(skater, ahead, FRAME, false, nil, true)
-assert(math.abs(skaterMove.VectorVelocity.Magnitude - 210) < 1e-6, "A boost should make legs 40% faster")
+
+-- Justin on 2026-12-25: "However robocraft does it". So there is no sprint, and each thruster fires by itself while the mech is
+-- steered the way it pushes, never on another side or while it stands. This one walks 150 studs a second, and its thrusters
+-- add 75 ahead, 40 back and 30 to its right.
+do
+	local pushed, pushedRoot, pushedMove, pushedStats = mechWith(0, 0)
+	pushedStats.PushAhead, pushedStats.PushBack, pushedStats.PushRight = 75, 40, 30
+	local diagonal = math.sqrt(0.5)
+	for _, turned in { 0, 90, 200 } do
+		pushedRoot.CFrame = CFrame.new(pushedRoot.Position) * CFrame.Angles(0, math.rad(turned), 0)
+		for _, case in
+			{
+				{ x = 0, z = -1, right = 0, back = -225, burnX = 0, burnZ = -1 },
+				{ x = 0, z = 1, right = 0, back = 190, burnX = 0, burnZ = 1 },
+				{ x = 1, z = 0, right = 180, back = 0, burnX = 1, burnZ = 0 },
+				{ x = -1, z = 0, right = -150, back = 0, burnX = 0, burnZ = 0 },
+				{ x = diagonal, z = -diagonal, right = 180 * diagonal, back = -225 * diagonal, burnX = 1, burnZ = -1 },
+				-- A stick that is only half over gives half of both.
+				{ x = 0, z = -0.5, right = 0, back = -112.5, burnX = 0, burnZ = -1 },
+				-- It hardly goes to its side, so only the ones on its back fire.
+				{ x = 0.05, z = -0.99, right = 7.5, back = -222.75, burnX = 0, burnZ = -1 },
+				{ x = 0, z = 0, right = 0, back = 0, burnX = 0, burnZ = 0 },
+			}
+		do
+			local steered = pushedRoot.CFrame:VectorToWorldSpace(Vector3.new(case.x, 0, case.z))
+			MechDrive.step(pushed, steered, FRAME, pushedRoot.CFrame.LookVector)
+			local going = pushedMove.VectorVelocity
+			local own = pushedRoot.CFrame:VectorToObjectSpace(Vector3.new(going.X, 0, going.Z))
+			local which = `Steered {case.x} to its right and {case.z} back, turned by {turned}`
+			assert(
+				math.abs(own.X - case.right) < 0.01 and math.abs(own.Z - case.back) < 0.01,
+				`{which}: it goes {own.X} and {own.Z}`
+			)
+			local burning = MechDrive.burning(pushed)
+			assert(burning == Vector3.new(case.burnX, 0, case.burnZ), `{which}: {burning} burns`)
+		end
+	end
+	-- It crouches at half of what it goes with them.
+	pushedStats.CanCrouch = true
+	pushedRoot.CFrame = CFrame.new(pushedRoot.Position)
+	MechDrive.step(pushed, ahead, FRAME, ahead, false, true)
+	assert(math.abs(pushedMove.VectorVelocity.Z + 112.5) < 0.01, "Thrusters push a crouched mech at full speed")
+	-- Off-center ones turn it only while they fire.
+	pushedStats.CanCrouch, pushedStats.Spin = false, -3
+	local face = pushedRoot:FindFirstChild("Face")
+	local function turns(way: Vector3): number
+		MechDrive.forget(pushed)
+		for _ = 1, 600 do
+			MechDrive.step(pushed, way, FRAME, ahead)
+		end
+		return face.MaxAngularVelocity
+	end
+	assert(turns(ahead) > 3, "An off-center thruster didn't turn it")
+	assert(turns(Vector3.new(-1, 0, 0)) <= 1 and turns(Vector3.zero) <= 1, "It spins while no thruster fires")
+	MechDrive.forget(pushed)
+	assert(MechDrive.burning(pushed) == Vector3.zero)
+end
 -- A mech on rotors floats 8 studs over the ground and stays there (the gap is Claude's choice), wherever they sit, so
 -- its lowest part never drags.
 local floater, floaterRoot, floaterMove, floaterStats = mechWith(0, 0)
@@ -488,14 +541,14 @@ assert(gap > 8.5 and gap < 9.5, `A floating mech's lowest part floats {gap} stud
 local car, carRoot, carMove, carStats = mechWith(0, 0)
 carStats.Steer = "car"
 local north, east = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
-MechDrive.step(car, east, FRAME, false, north)
+MechDrive.step(car, east, FRAME, north)
 assert(carMove.VectorVelocity.X == 0 and carMove.VectorVelocity.Z == 0, "A car can't slide sideways")
-MechDrive.step(car, north, FRAME, false, north)
+MechDrive.step(car, north, FRAME, north)
 assert(math.abs(carMove.VectorVelocity.Z + 150) < 1e-6, "A car drives forward at its speed")
 local carFace = carRoot:FindFirstChild("Face")
 assert(math.abs(carFace.MaxAngularVelocity - 0.25) < 1e-6, "A car standing still turns at a quarter of its rate")
 carRoot.AssemblyLinearVelocity = north * 150
-MechDrive.step(car, north, FRAME, false, north)
+MechDrive.step(car, north, FRAME, north)
 assert(math.abs(carFace.MaxAngularVelocity - 1) < 1e-6, "A car at full speed turns at its full rate")
 
 -- Only the pilot's device moves a floating mech. Everyone else sees it on the ground while it floats at 8 studs, and in
@@ -517,28 +570,28 @@ assert(Watching.grounded(walker, walkerRoot) and Watching.hoverGap(walker) == 0,
 local kneeler, _kneelRoot, kneelMove, kneelStats = mechWith(0, 0)
 kneelStats.CanCrouch = true
 for _ = 1, 30 do
-	MechDrive.step(kneeler, north, FRAME, false, north, nil, false, true)
+	MechDrive.step(kneeler, north, FRAME, north, false, true)
 end
 assert(math.abs(MechDrive.crouchDepth(kneeler) - HEIGHT * 0.35) < 1e-6, "It crouches 35% of its height")
 assert(math.abs(kneelMove.VectorVelocity.Z + 75) < 1e-6, "It walks at half speed while crouched")
 for _ = 1, 9 do
-	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+	MechDrive.step(kneeler, Vector3.zero, FRAME, nil, false, false)
 end
 assert(MechDrive.crouchDepth(kneeler) > 0, "Standing up takes a moment")
 for _ = 1, 20 do
-	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+	MechDrive.step(kneeler, Vector3.zero, FRAME, nil, false, false)
 end
 assert(MechDrive.crouchDepth(kneeler) == 0, "It stands up in 0.3 seconds")
 for _ = 1, 30 do
-	MechDrive.step(car, north, FRAME, false, north, nil, false, true)
+	MechDrive.step(car, north, FRAME, north, false, true)
 end
 assert(MechDrive.crouchDepth(car) == 0, "Wheels don't crouch")
 -- The last leg is shot off while it crouches. A mech without legs isn't crouched, or it would sink into the ground.
 for _ = 1, 30 do
-	MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, true)
+	MechDrive.step(kneeler, Vector3.zero, FRAME, nil, false, true)
 end
 kneelStats.CanCrouch = false
-MechDrive.step(kneeler, Vector3.zero, FRAME, false, nil, nil, false, false)
+MechDrive.step(kneeler, Vector3.zero, FRAME, nil, false, false)
 assert(MechDrive.crouchDepth(kneeler) == 0, "It stayed crouched after losing its legs")
 
 -- A mech knocked onto its side lies there: it can't drive, and nothing holds it up. After 3 seconds the jump key rights
@@ -546,7 +599,7 @@ assert(MechDrive.crouchDepth(kneeler) == 0, "It stayed crouched after losing its
 local faller, fallRoot, fallMove = mechWith(0, 0)
 MechDrive.tip(faller, Vector3.xAxis, 1, false)
 for _ = 1, 60 do
-	MechDrive.step(faller, north, FRAME, false, north, nil, true)
+	MechDrive.step(faller, north, FRAME, north, true)
 end
 assert(MechDrive.tipWait(faller) ~= nil, "A hit that takes its whole health knocks it over")
 assert(fallMove.MaxAxesForce == Vector3.zero, "Nothing holds a mech up while it lies on its side")
@@ -557,14 +610,14 @@ assert(
 MechDrive.getUp(faller)
 assert(MechDrive.tipWait(faller) ~= nil, "It can't get up before the wait is over")
 for _ = 1, 180 do
-	MechDrive.step(faller, Vector3.zero, FRAME, false, nil, nil, false)
+	MechDrive.step(faller, Vector3.zero, FRAME, nil, false)
 end
 assert(MechDrive.tipWait(faller) == 0, "It can get up 3 seconds after it fell")
 for _ = 1, 75 do
-	MechDrive.step(faller, Vector3.zero, FRAME, false, nil, nil, true)
+	MechDrive.step(faller, Vector3.zero, FRAME, nil, true)
 end
 assert(MechDrive.tipWait(faller) == nil, "The jump key rights it in about a second")
-MechDrive.step(faller, north, FRAME, false, north)
+MechDrive.step(faller, north, FRAME, north)
 assert(math.abs(fallMove.VectorVelocity.Z + 150) < 1e-6, "Once up, it drives again")
 assert(fallFace(faller).UpVector.Y > 0.999, "Once up, it stands straight")
 
@@ -577,7 +630,7 @@ for _, way in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } d
 		local hiker = mechWith(0, 0)
 		MechDrive.tip(hiker, way, 1, false)
 		for _ = 1, 90 do
-			MechDrive.step(hiker, Vector3.zero, FRAME, false)
+			MechDrive.step(hiker, Vector3.zero, FRAME)
 		end
 		sides[index] = fallFace(hiker):VectorToObjectSpace(Vector3.new(-slopeX, 1, -slopeZ).Unit)
 		assert(sides[index]:Dot(sides[1]) > 0.999, `It lies along slope {index} when it falls toward {way}`)
@@ -591,7 +644,7 @@ racerStats.Steer = "car"
 racerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -275)
 racerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
 for _ = 1, 30 do
-	MechDrive.step(racer, Vector3.zero, FRAME, false)
+	MechDrive.step(racer, Vector3.zero, FRAME)
 end
 local leaned = fallFace(racer).UpVector
 -- Turning left (counterclockwise from above) while going north, the middle of the turn is to the west: it leans east.
@@ -666,7 +719,7 @@ for frame = 1, 180 do
 	-- Its pilot keeps looking 90 degrees to the left of where it points, and to the right in the second half.
 	local side = if frame > 110 then -1 else 1
 	local left = Vector3.new(look.Z, 0, -look.X).Unit * side
-	MechDrive.step(turner, left, FRAME, false, left)
+	MechDrive.step(turner, left, FRAME, left)
 	local face = turnerRoot:FindFirstChild("Face")
 	local axis, angle = (face.CFrame.Rotation * turnerRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
 	local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
@@ -743,7 +796,7 @@ for name, height in lands do
 		local least, most = math.huge, 0
 		for frame = 1, 420 do
 			local way = if frame > 60 then north else Vector3.zero
-			MechDrive.step(rider, way, FRAME, false, north)
+			MechDrive.step(rider, way, FRAME, north)
 			local face = riderRoot:FindFirstChild("Face")
 			local axis, angle = (face.CFrame.Rotation * riderRoot.CFrame.Rotation:Inverse()):ToAxisAngle()
 			local speed = math.min(angle * RESPONSE, face.MaxAngularVelocity)
@@ -812,12 +865,61 @@ do
 		assert(seen == isOn, `Others see a car {lift} studs over a narrow bridge as on the ground: {seen}`)
 	end
 end
+-- A car or a tank that backs off a steep slope onto flat ground lies flat again. Its front wheels stayed in the air for good,
+-- because the ground under them was out of reach (Studio, 2026-12-25). The slope of 50 degrees ends at 0.
+land = function(_, z)
+	return math.max(-z, 0) * math.tan(math.rad(50))
+end
+for index, kind in { [3] = "car", [4] = "tank" } do
+	for _, half in { 30, 80 } do
+		local numbers = MechStats.of(BotBuilds.list[index])
+		local low, high = numbers.feetLow, numbers.feetHigh
+		local backer: any, backerRoot: any, backerMove, backerStats = mechWith(0, 0)
+		backerStats.Steer, backerStats.Height = numbers.steer, numbers.height
+		backerStats.FeetLow, backerStats.FeetHigh = Vector3.new(low.x, low.y, -half), Vector3.new(high.x, high.y, half)
+		backerRoot.Position = Vector3.new(0, numbers.height + 1, half + 40)
+		local least = 1
+		for frame = 1, 300 do
+			MechDrive.step(backer, Vector3.zero, FRAME, north)
+			local along = if frame <= 40 + 1.3 * half then -1 else 4
+			backerRoot.Position += Vector3.new(0, backerMove.VectorVelocity.Y * FRAME, along)
+			backerRoot.CFrame = CFrame.new(backerRoot.Position) * fallFace(backer).Rotation
+			least = math.min(least, fallFace(backer).UpVector.Y)
+		end
+		local lean = math.deg(math.acos(math.min(fallFace(backer).UpVector.Y, 1)))
+		assert(least < math.cos(math.rad(30)), `The {kind} never leaned along the slope`)
+		assert(lean < 0.5, `On flat ground a {kind} {2 * half} studs long still leans {lean} degrees`)
+	end
+end
+land = nil
+
+-- A car that drives off the end of a ramp keeps rising as fast as the ramp took it up, so it jumps. Legs only make a hop.
+do
+	local numbers = MechStats.of(BotBuilds.list[3])
+	local jumper: any, jumperRoot: any, _, jumperStats = mechWith(0, 0)
+	jumperStats.Steer, jumperStats.Height = numbers.steer, numbers.height
+	jumperRoot.AssemblyLinearVelocity = Vector3.new(0, 84, -280)
+	for _, reach in { 60, -500 } do
+		land = function(_, z)
+			return if reach == 60 then -0.3 * z else reach
+		end
+		for frame = 1, if reach == 60 then reach else 1 do
+			if reach == 60 then
+				jumperRoot.Position = Vector3.new(0, numbers.height + 5, 0) + Vector3.new(0, 0.3, -1) * frame
+				jumperRoot.CFrame = CFrame.new(jumperRoot.Position)
+			end
+			MechDrive.step(jumper, north, FRAME, north)
+		end
+	end
+	local rise = jumperRoot.AssemblyLinearVelocity.Y
+	assert(rise > 80, `A car leaves a ramp of 30% at 280 studs a second rising only {rise}`)
+end
 land = nil
 local walker, walkerRoot = mechWith(0, 0)
 walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -275)
 walkerRoot.AssemblyAngularVelocity = Vector3.new(0, 2, 0)
 for _ = 1, 30 do
-	MechDrive.step(walker, Vector3.zero, FRAME, false)
+	MechDrive.step(walker, Vector3.zero, FRAME)
 end
 assert(MechDrive.tipWait(walker) == nil and fallFace(walker).UpVector.Y > 0.999, "Legs don't lean in a turn")
 
@@ -843,7 +945,6 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 					else {
 						Shared = {
 							Aim = require("../src/shared/Aim"),
-							Boost = require("../src/shared/Boost"),
 							Flight = require("../src/shared/Flight"),
 							MechDrive = MechDrive,
 							Pace = Pace,
@@ -941,7 +1042,7 @@ end
 -- Runs it for `seconds` with keys held, moving along the ground too. It can't go under the ground.
 local function pilotFor(mech, root, move, seconds: number, way: Vector3, jump: boolean, sink: boolean, look: Vector3?)
 	for _ = 1, math.round(seconds / FRAME) do
-		MechDrive.step(mech, way, FRAME, false, nil, nil, jump, sink, look)
+		MechDrive.step(mech, way, FRAME, nil, jump, sink, look)
 		for _ = 1, math.round(FRAME / TICK) do
 			local fallen = root.AssemblyLinearVelocity.Y - GRAVITY * TICK
 			local most = move.MaxAxesForce.Y / root.AssemblyMass * TICK
@@ -1132,7 +1233,7 @@ do
 	run(kneeler, kneelRoot, kneelMove, 1, false)
 	local way = Vector3.new(0, 0, -1)
 	for _ = 1, 30 do
-		MechDrive.step(kneeler, way, FRAME, false, way, nil, false, true)
+		MechDrive.step(kneeler, way, FRAME, way, false, true)
 		assert(MechDrive.crouchDepth(kneeler) == 0, "It crouches in the air")
 		assert(math.abs(kneelMove.VectorVelocity.Z + 150) < 1e-6, "It steers at its full speed while it sinks")
 	end
@@ -1216,7 +1317,7 @@ do
 		local ahead = Vector3.new(0, 0, -1)
 		local gone, late = 0, 0
 		for tick = 1, math.round(12 / frame) do
-			MechDrive.step(it, ahead, frame, false, ahead, nil, true, false)
+			MechDrive.step(it, ahead, frame, ahead, true, false)
 			for _ = 1, math.round(frame / TICK) do
 				local now, most = itsRoot.AssemblyLinearVelocity, itsMove.MaxAxesForce / itsRoot.AssemblyMass * TICK
 				local goal = itsMove.VectorVelocity

@@ -130,7 +130,8 @@ local modules: { [string]: any } = {
 			return 1
 		end,
 	},
-	UiImages = { icon = function() end },
+	UiImages = { scrapReward = function() end },
+	PartPreview = { crate = function() end },
 	ShopUi = {
 		tint = function() end,
 		fade = function() end,

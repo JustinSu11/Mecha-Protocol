@@ -31,6 +31,10 @@ export type Counts = {
 local LONGEST_WAIT, ALL_QUEUED = 20, 5
 -- A decided fight goes on for this long, so the winner sees the last mech explode, in their own.
 local LAST_LOOK = 2.5
+-- When it was the last player whose mech was destroyed, the results wait on their screen until they saw who did it. That is
+-- SHOWN_FOR in WreckPlate, and it doesn't come off the time for the results. The match ends up to half a second after the
+-- mech is gone, and with the whole 4 seconds the results counted down from 11 (seen in Studio on 2026-12-25).
+local WRECK_LOOK = 3.5
 local LENGTHS: { [Phase]: number } = {
 	Break = 0,
 	Launch = 15,
@@ -106,7 +110,9 @@ function Clock.step(state: State, seconds: number, counts: Counts): Phase?
 		local over = counts.alive <= (if state.contested then 1 else 0)
 		state.decided = if over and counts.alive > 0 then (state.decided or 0) + seconds else nil
 		if left <= 0 or (over and (state.decided or LAST_LOOK) >= LAST_LOOK) then
-			return enter(state, "End")
+			enter(state, "End")
+			state.timeLeft += if counts.alive == 0 then WRECK_LOOK else 0
+			return "End"
 		end
 	else
 		state.timeLeft = left

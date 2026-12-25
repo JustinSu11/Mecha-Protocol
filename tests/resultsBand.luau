@@ -225,8 +225,10 @@ local state: HudText.State = {
 	news = "",
 }
 local computer, phone = roblox.Vector2.new(1280, 662), roblox.Vector2.new(844, 332)
+-- Whether the plate that says who destroyed the player's mech is up.
+local isWrecked = false
 local function show(screen: any?)
-	band.show(HudText.results(state), state, screen or computer, false)
+	band.show(HudText.results(state), state, screen or computer, false, isWrecked)
 end
 local function nextResults()
 	state.phase = "Fight"
@@ -247,6 +249,16 @@ assert(holdsPad(), "A controller can't use the results")
 isWindowOpen = true
 assert(not holdsPad(), "A controller is taken from the open window to the results behind it")
 isWindowOpen = false
+
+-- In a fight alone against bots the match ends with the player's own mech. The results wait until the plate that says who
+-- did it is gone, and the buttons on foot already make room. In Studio on 2026-12-25 the results hid it after 0.4 seconds.
+isWrecked = true
+nextResults()
+assert(not band.frame.Visible, "The results cover who destroyed the mech")
+assert(attributes.ResultsUp == true, "The buttons on foot come up for a moment before the results")
+isWrecked = false
+show()
+assert(band.frame.Visible and attributes.ResultsUp == true, "The results never come after the plate")
 
 -- FIGHT AGAIN queues, says so with the clock, and can be cancelled.
 press("Fight again")
@@ -347,7 +359,7 @@ local function rows(screen: any, size: number, place: number?): ({ string }, { s
 	end
 	state.board, state.squad = board, if place then (place - 1) // size + 1 else nil
 	nextResults()
-	band.show(HudText.results(state), state, screen, false)
+	band.show(HudText.results(state), state, screen, false, false)
 	press("Everyone's scores")
 	local names, lit: { string } = {}, {}
 	for _, item in made do
@@ -408,6 +420,45 @@ assert(not second.Enabled, "The new body's name stands behind the results")
 state.phase = "Fight"
 show()
 assert(second.Enabled, "The player's name stays off after the results")
+
+-- In a window of 706 pixels, EVERYONE'S SCORES was cut off at the left once the player queued, seen in Studio on 2026-12-25.
+-- The buttons lie in the band and beside each other at any width, and stay where they are when the player queues.
+isPhone, made = false, {}
+band = load().create(thing())
+for wide = 320, 1920, 20 do
+	local before: { [string]: any } = {}
+	for _, isQueued in { false, true } do
+		nextResults()
+		attributes.Queued = if isQueued then true else nil
+		show(roblox.Vector2.new(wide, 700))
+		local names = { "Everyone's scores", "Back to hangar", if isQueued then "Cancel" else "Fight again" }
+		local foot = assert(find("Back to hangar"), `No way back at {wide}`).Parent
+		local boxes = {}
+		for index, name in names do
+			local button = assert(find(name), `No {name} at {wide}`)
+			-- CANCEL is in the plate that says queued.
+			local box = if button.Parent == foot then button else button.Parent
+			boxes[index] = box
+			local left = box.Position.X.Offset
+			assert(left >= 0, `{name} is cut off at the left in a window of {wide}: {left}`)
+			assert(
+				left + box.Size.X.Offset <= foot.Size.X.Offset,
+				`{name} is cut off at the right in a window of {wide}`
+			)
+			if isQueued and index < 3 then
+				assert(before[name].Y == box.Position.Y, `{name} jumps when the player queues in a window of {wide}`)
+			end
+			before[name] = box.Position
+			for other = 1, index - 1 do
+				local at, size = boxes[other].Position, boxes[other].Size
+				local isBeside = left >= at.X.Offset + size.X.Offset or left + box.Size.X.Offset <= at.X.Offset
+				local isBelow = box.Position.Y.Offset >= at.Y.Offset + size.Y.Offset
+				assert(isBeside or isBelow, `{name} lies on {names[other]} in a window of {wide}`)
+			end
+		end
+	end
+end
+attributes.Queued = nil
 
 -- A Galaxy A06 on its side leaves only 264 pixels under Roblox's strip. In a preview at that size on 2026-12-24 the
 -- numbers and the rewards lay on the buttons. Nothing reaches past the buttons' row or out of the band now.

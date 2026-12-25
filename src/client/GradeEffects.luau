@@ -18,6 +18,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -46,6 +47,7 @@ local FADE_STEPS = 8
 local STEP_TIME, MOST_STEPS = 2, 24
 -- The ground has to be this close above or below the sole, in studs.
 local STEP_REACH = 20
+-- From how far the hits of others show, in studs. The player's own always do, because guns reach further.
 local FARTHEST_IMPACT = 1500
 -- Seconds until the sound of a hit has certainly finished. It may last longer than the effect.
 local IMPACT_SOUND_TIME = 4
@@ -383,6 +385,8 @@ local function ring(position: Vector3, normal: Vector3)
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
+	-- No limit. Whether it is close enough to show was decided before.
+	gui.MaxDistance = 0
 	gui.Parent = part
 	local circle = Instance.new("Frame")
 	circle.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -428,7 +432,8 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if isMend and (not shot.mends or (typeof(markedAt) == "number" and os.clock() - markedAt < MEND_EVERY)) then
 		return
 	end
-	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT + MechSize.pulledBack(camera) then
+	local farthest = if Bursts.isOwn(gun) then math.huge else FARTHEST_IMPACT + MechSize.pulledBack(camera)
+	if (shot.to - camera.CFrame.Position).Magnitude > farthest then
 		return
 	end
 	-- The server only sends where the shot ended, so this finds the surface there. A shot into the sky finds nothing.
