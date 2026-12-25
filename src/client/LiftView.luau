@@ -2,7 +2,9 @@
 -- Opens the ground above the player's own lift while it goes up, so they see the sky from the shaft. The server digs out
 -- the terrain, so this is for parts that are buried there. They are only hidden on this player's device.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Loading = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Loading"))
 
 local LiftView = {}
 
@@ -69,10 +71,11 @@ end
 function LiftView.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge))
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
-	local own = tostring(Players.LocalPlayer.UserId)
+	local player = Players.LocalPlayer
+	local own = tostring(player.UserId)
 	local nextLook = 0
 	RunService.PreRender:Connect(function()
-		local state = yard:GetAttribute("LiftState")
+		local state = Loading.lift(player:GetAttribute("Lift"), yard:GetAttribute("LiftState"))
 		local mech = if state == "Loading" or state == "Launching" then mechs:FindFirstChild(own) else nil
 		local root = mech and mech:IsA("Model") and mech.PrimaryPart
 		local camera = workspace.CurrentCamera

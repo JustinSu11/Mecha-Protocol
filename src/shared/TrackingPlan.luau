@@ -109,6 +109,8 @@ TrackingPlan.events = {
 	PartsFused = "counted, with the grade made",
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
+	ServerMove = "counted, with Sent, Arrived or Failed and whether to a match or a hangar server",
+	SecondsToArena = "seconds from leaving for a match's server until the lift is up in the arena",
 } :: { [string]: string }
 
 -- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000
@@ -135,6 +137,7 @@ TrackingPlan.mostDetails = {
 	PartsFused = 12,
 	GiftSent = 14,
 	RobuxSpent = 14,
+	ServerMove = 6,
 } :: { [string]: number }
 
 -- What a client may say it is played with. These are Roblox's names.

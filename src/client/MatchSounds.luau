@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
 local Levels = require(Shared:WaitForChild("Levels"))
+local Loading = require(Shared:WaitForChild("Loading"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local MatchSounds = {}
@@ -77,8 +78,17 @@ function MatchSounds.start()
 	end)
 
 	local ridesFrom: number? = nil
-	yard:GetAttributeChangedSignal("LiftState"):Connect(function()
-		local lift = yard:GetAttribute("LiftState")
+	-- Someone who joins late has a lift of their own, so both can change what counts for them.
+	local function readLift(): unknown
+		return Loading.lift(player:GetAttribute("Lift"), yard:GetAttribute("LiftState"))
+	end
+	local lastLift = readLift()
+	local function onLift()
+		local lift = readLift()
+		if lift == lastLift then
+			return
+		end
+		lastLift = lift
 		if lift == "Launching" and isFighter() then
 			if state:GetAttribute("HasYard") == true then
 				-- No airlock, so no door. The lift is all there is.
@@ -96,7 +106,9 @@ function MatchSounds.start()
 				GameSounds.play("FightStart")
 			end
 		end
-	end)
+	end
+	yard:GetAttributeChangedSignal("LiftState"):Connect(onLift)
+	player:GetAttributeChangedSignal("Lift"):Connect(onLift)
 
 	local xp = player:GetAttribute("XP")
 	player:GetAttributeChangedSignal("XP"):Connect(function()

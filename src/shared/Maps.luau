@@ -29,6 +29,27 @@ function Maps.inSeason(season: number): { string }
 	return ids
 end
 
+-- The ids of the maps that a match in `season` can be on: those that have a place.
+function Maps.playable(season: number): { string }
+	local ids: { string } = {}
+	for _, map in Maps.list do
+		if map.season <= season and map.place ~= 0 then
+			table.insert(ids, map.id)
+		end
+	end
+	return ids
+end
+
+-- The map whose place this is, or nothing for the place with the hangar.
+function Maps.at(place: number): Map?
+	for _, map in Maps.list do
+		if map.place == place and place ~= 0 then
+			return map
+		end
+	end
+	return nil
+end
+
 function Maps.get(id: string): Map?
 	for _, map in Maps.list do
 		if map.id == id then

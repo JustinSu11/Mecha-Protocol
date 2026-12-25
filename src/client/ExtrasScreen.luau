@@ -620,8 +620,10 @@ function ExtrasScreen.start()
 			menu.close.Text = if home then "CLOSE" else "BACK"
 			showPrice(starter, "StarterPack", "")
 			for kind, card in boosts do
-				local ends = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
-				local left = ServerBoost.left(if type(ends) == "number" then ends else nil, now)
+				local name = ServerBoost.attribute(kind)
+				local ends =
+					ServerBoost.later(ReplicatedStorage:GetAttribute(name), Players.LocalPlayer:GetAttribute(name))
+				local left = ServerBoost.left(ends, now)
 				local minutes = ServerBoost.LASTS // 60
 				card.setDetail(
 					if left > 0 then `On now: {UiText.clock(left)}. Adds {minutes} min` else `{minutes} minutes for all`

@@ -48,7 +48,9 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	local id, productId = receipt.PurchaseId, receipt.ProductId
 	-- The copy is counted before it is handed out. Counting it again gives the same number.
 	local number = if product.limited then LimitedShop.sell(receipt.PlayerId, product.id) else nil
-	if product.limited and not number then
+	-- While this and the crate rules are waited for, the save can be handed over to another server. Nothing may be given
+	-- then, and Roblox sends the purchase again to the server the player is on.
+	if product.limited and (not number or not PlayerData.get(player)) then
 		return later
 	end
 	local receiver = if product.gift then PlayerData.receiverOf(player, productId) else nil
@@ -56,7 +58,7 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	local mayHave: boolean? = true
 	if product.kind == "Crate" and not receiver and not PlayerData.hasPurchase(player, id) then
 		mayHave = RandomItemPolicy.wait(player)
-		if mayHave == nil then
+		if mayHave == nil or not PlayerData.get(player) then
 			return later
 		end
 	end
@@ -84,14 +86,19 @@ local function process(receipt: Receipt): Enum.ProductPurchaseDecision
 	if isNew then
 		PurchaseThanks.send(player, productId, receiver ~= nil)
 	end
-	while player.Parent do
+	-- Without the save there is nothing to store it in: they left, or it went to another server.
+	while player.Parent and PlayerData.get(player) do
 		if PlayerData.store(player) then
-			return Enum.ProductPurchaseDecision.PurchaseGranted
+			-- Only a purchase that is in the save may be answered, because Roblox never sends it again.
+			if PlayerData.hasPurchase(player, id) then
+				return Enum.ProductPurchaseDecision.PurchaseGranted
+			end
+			return later
 		end
 		task.wait(SAVE_AGAIN_AFTER)
 	end
-	-- If the save on leaving worked, the next try finds the purchase in it and only answers. If not, nothing was
-	-- stored, and the next try hands it out.
+	-- If the save on leaving or handing over worked, the next try finds the purchase in it and only answers. If not,
+	-- nothing was stored, and the next try hands it out.
 	return later
 end
 

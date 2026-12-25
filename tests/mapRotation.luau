@@ -50,6 +50,21 @@ for _, map in Maps.list do
 	end
 end
 
+-- A match can only be on a map that has a place, and in its season. A place tells which map it is.
+do
+	local list = Maps.list :: { any }
+	Maps.list = {
+		{ id = "One", name = "One", season = 1, place = 0 },
+		{ id = "Two", name = "Two", season = 1, place = 22 },
+		{ id = "Three", name = "Three", season = 2, place = 33 },
+	} :: any
+	assert(table.concat(Maps.playable(1), " ") == "Two" and table.concat(Maps.playable(2), " ") == "Two Three")
+	local at = Maps.at(33)
+	assert(at and at.id == "Three" and Maps.at(44) == nil)
+	assert(Maps.at(0) == nil, "A map without a place is everywhere")
+	Maps.list = list :: any
+end
+
 -- Plays `count` matches with the same players, who remember their last `remember` maps.
 local function play(
 	maps: { string },
