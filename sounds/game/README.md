@@ -60,7 +60,6 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `ShieldHit` | A shot hits an energy shield | 0.6 s | 1 |
 | `ShieldBreak` | The shield breaks | 1.4 s | 1 |
 | `ShieldUp` | The shield comes back | 1.3 s | 1 |
-| `DomeHit` | A shot hits the force field around the arena | 1.2 s | 1 |
 | `PartBreak` | A part breaks off a mech, the player's own or another | 2.2 s | 1 |
 | `Explode` | A mech explodes. The biggest moment of a fight | 5 s | 1 |
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
@@ -80,8 +79,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
-| `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
-| `AbilityReady` | Their EMP, blink or cloak is ready again. New | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 
 ## Movement

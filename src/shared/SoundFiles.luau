@@ -62,10 +62,8 @@ return {
 	Repair = { { 89048387694715, 0.09 } },
 	LowPower = { { 107144626284060, 0.09 } },
 	HitMark = { { 85728580108576, 0.12 } },
-	-- These three wait for their files, and for Justin's pick between two versions. The volumes fit the first.
+	-- This one waits for its file, until Justin has picked one. The volume fits the first.
 	Spotted = { { 0, 0.09 } },
-	EnergyEmpty = { { 0, 0.32 } },
-	AbilityReady = { { 0, 0.09 } },
 	Wheels = { { 78097777262536, 0.12 } },
 	Skate = { { 130061632530434, 0.13 } },
 	Countdown = { { 115719323924070, 0.12 } },
@@ -90,5 +88,4 @@ return {
 	LevelUp = { { 122412518320150, 0.25 } },
 	Alert = { { 73898014709336, 0.25 } },
 	Arena = { { 96830159943734, 0.06 } },
-	DomeHit = { { 84248681975979, 0.14 } },
 } :: { [string]: { { number } } }

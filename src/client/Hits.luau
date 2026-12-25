@@ -86,8 +86,8 @@ local function hear(
 )
 	local hit, mech = struck.hit, struck.mech
 	local block = hit.Instance
+	-- Justin on 2026-12-25, on a shot into the force field around the arena: "No sound for this".
 	if block.Parent and block.Parent.Name == "Dome" then
-		GameSounds.play("DomeHit", at)
 		return
 	end
 	if (mech and mech == gun.Parent) or stats.mend then
