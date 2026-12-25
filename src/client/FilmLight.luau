@@ -31,9 +31,11 @@ local LAMP_FRAMES, LAMPS_DARK = 12, -7 * LAMP_STEPS
 -- When the crate starts to fall beside us, when the floodlights of the yard come on, and when the hole takes its light, in
 -- seconds of the film.
 local FALL, LIT, DARKENS = 2.8, { 6.35, 7.25 }, { 14.95, 16.65 }
--- When they come on again as the camera flies out of the hole. Roblox loads the yard's surfaces anew by then, and until they
--- are sharp, whole walls would glow.
-local BACK = { 22.6, 22.95 }
+-- When they get ready for the last picture: while the gun hides the yard, because that takes a few frames.
+local READY = 20
+-- When metal reflects the sky again as the camera flies out of the hole. The gates are so far away until then that Roblox
+-- leaves out what stands in the bays, and their bare walls would glow red like the film's sunset.
+local MIRRORS = { 22.85, 23.25 }
 
 export type Light = {
 	-- Call before anything else of a frame, and `finish` at its end.
@@ -351,11 +353,10 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
 			local taken = FilmKit.clamp((seconds - DARKENS[1]) / (DARKENS[2] - DARKENS[1]))
 			local lit = mix(0.4, 1, FilmKit.clamp((seconds - LIT[1]) / (LIT[2] - LIT[1])))
-			if one.place == "out" then
-				lit = mix(0.02, 1, FilmKit.clamp((seconds - BACK[1]) / (BACK[2] - BACK[1])))
-			end
 			local yardShare = mix(from.yard, to.yard, share)
-			if yardShare > 0 then
+			if one.place == "void" and seconds > READY then
+				yardLamps(LOOKS.show.yard, 1)
+			elseif yardShare > 0 then
 				yardLamps(yardShare * lit * (if one.place == "yard" then 1 - 0.95 * taken else 1), 1)
 			end
 			paint.Contrast = 0
@@ -369,7 +370,10 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			Lighting.OutdoorAmbient = ambient
 			Lighting.Brightness = mix(from.sun, to.sun, share) * (if one.place == "yard" then 1 - 0.8 * taken else 1)
 			Lighting.ColorShift_Top = Color3.fromHex(from.tint):Lerp(Color3.fromHex(to.tint), share)
-			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share)
+			local mirrors = if one.place == "out"
+				then FilmKit.clamp((seconds - MIRRORS[1]) / (MIRRORS[2] - MIRRORS[1]))
+				else 1
+			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share) * mirrors
 			Lighting.EnvironmentDiffuseScale = 0
 			expose(mix(from.exposure, to.exposure, share) + math.log(FilmTracks.at(levels, x, 5), 2))
 		end,

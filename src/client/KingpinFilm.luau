@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmClearing = require(script.Parent:WaitForChild("FilmClearing"))
+local FilmHaze = require(script.Parent:WaitForChild("FilmHaze"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
 local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
@@ -70,6 +71,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.group })
 	local sky = FilmSky.new(stage, camera)
+	local haze = FilmHaze.new(stage)
 	local spots: { FilmClearing.Spot } = {}
 	for i, box in KingpinShots.CLEAR do
 		spots[i] = { place = places[box.place], low = box.low, high = box.high }
@@ -117,6 +119,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			light.shot(track.P, x, seconds, place)
 		end
 		sky.behind(shot, t, if id == "fall" then FilmTracks.vec(track.sun, x, 0) else nil)
+		haze.draw(shot, camera, places.out)
 
 		-- The things. The lamps stand around the crate or the gun.
 		local around = base

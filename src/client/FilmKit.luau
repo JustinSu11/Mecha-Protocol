@@ -176,8 +176,9 @@ end
 -- film's colors. It was measured with a color chart in Studio.
 local CARD_BRIGHTNESS = 3
 
-function FilmKit.cardBrightness(): number
-	return CARD_BRIGHTNESS / 2 ^ Lighting.ExposureCompensation
+-- `brightest` is another brightness that a card was drawn for.
+function FilmKit.cardBrightness(brightest: number?): number
+	return (brightest or CARD_BRIGHTNESS) / 2 ^ Lighting.ExposureCompensation
 end
 
 -- A neon color that looks the same at any exposure as `color` does at none. Measured in Studio too: neon shines with the
