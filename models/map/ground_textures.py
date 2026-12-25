@@ -177,31 +177,35 @@ def rock():
     small, small_side, small_up, tilted, _ = broken(1500, 0.8, 81, 0.004)
     # The small pieces show where the face of a big one broke off, and the rest of it is worn smooth.
     raw = smooth(-0.5, 1.1, soft(0.1, 91, (1, 0.6)) + soft(0.03, 92) * 0.3)
-    height = big * 0.0026 + (big_side + big_up * 0.4) * 0.006
-    height += (mid * 0.002 + (mid_side + mid_up * 0.5) * 0.0028) * (0.35 + 0.65 * raw)
+    # Only faintly: the ground itself breaks into blocks (WALL in arena_ground.luau), and right in front of a player the edges of large
+    # pieces in a picture are smudges.
+    height = big * 0.0012 + (big_side + big_up * 0.4) * 0.0025
+    height += (mid * 0.0012 + (mid_side + mid_up * 0.5) * 0.0018) * (0.35 + 0.65 * raw)
     # The edges of the pieces are worn. A sharp step turns so far from the light that it's a black line along the cliff.
     height = ndimage.gaussian_filter(height, 6, mode="wrap")
     height += (small * 0.0008 + (small_side + small_up) * 0.0011) * raw
     pits = rough(0.03, 68, (1.15, 0.85), 6)
     fine = rough(0.004, 70, octaves=3)
-    height = ndimage.gaussian_filter(height, 1.5, mode="wrap") + pits * 0.0006 + fine * 0.00012
+    height = ndimage.gaussian_filter(height, 1.5, mode="wrap") + pits * 0.0003 + fine * 0.00012
     # The layers that the sand was laid down in: thin beds that run across the pieces.
     beds = soft(0.006, 95, (9, 1)) * 0.6 + soft(0.016, 96, (7, 1))
     height += beds * 0.00022
     # What a pilot sees from right beside it: grains, thin beds that broke off in short lines, and small holes.
     # Without them the rock is a blur, because its other shapes are larger than a door.
     grain = rough(0.0016, 97, octaves=2)
-    lines = smooth(0.8, 1.6, soft(0.002, 98, (13, 1))) * smooth(-0.4, 0.8, soft(0.03, 99, (2, 1)))
-    holes = smooth(1.7, 2.3, soft(0.0024, 102, (1.4, 1)) + soft(0.02, 103) * 0.5)
-    height += grain * 0.00007 - lines * 0.0006 - holes * 0.0008
+    lines = smooth(0.7, 1.2, soft(0.002, 98, (13, 1))) * smooth(-0.6, 0.5, soft(0.03, 99, (2, 1)))
+    holes = smooth(1.7, 2.1, soft(0.0024, 102, (1.4, 1)) + soft(0.02, 103) * 0.5)
+    # Thin sheets that flaked off: each is a step of a few hands, with a sharp ragged edge.
+    flakes = np.floor(soft(0.011, 104, (2.6, 1)) * 1.3 + soft(0.0035, 105, (1.6, 1)) * 0.25)
+    height += grain * 0.00012 - lines * 0.0006 - holes * 0.0008 + ndimage.gaussian_filter(flakes, 0.8, mode="wrap") * 0.0008
     # A few cracks between the big pieces, from a hair to half a stud wide, and closed over most of their length. A pilot stands right
     # beside this rock, and there a wider crack is a black brush stroke.
     open_ = smooth(1.1, 2.4, soft(0.06, 94, (1, 0.5)))
     crack = open_ * smooth(0.012 + 0.03 * open_, 0.0, far)
     height -= crack * 0.0012
-    light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
-    light = light * (1 + pits * 0.022 + fine * 0.016 + beds * 0.018) - crack * 0.04
-    light = light * (1 + grain * 0.02) - lines * 0.09 - holes * 0.1
+    light = 0.8 * (1 + turned * 0.02 + (leant * 0.022 + mid * 0.012) * (0.35 + 0.65 * raw) + tilted * 0.02 * raw)
+    light = light * (1 + pits * 0.004 + fine * 0.012 + beds * 0.01) - crack * 0.04
+    light = light * (1 + grain * 0.06 + np.clip(flakes, -2, 2) * 0.08) - lines * 0.15 - holes * 0.18
     return light * shade(height, 0.13), height, 0.03
 
 

@@ -49,6 +49,9 @@ DEEP, LIP, BANK = 2.2, 0.8, 1.8
 SHOULDER = 14
 # Half of a lift, how wide the worn ground around it is, and half of the way from it to the road.
 LIFT, RING, SPUR = 72, 12, 10
+# Around that lies the sand that the wind left against the lift, at least this far out and in tongues much further. The drifts of
+# LiftFrame (wrecks.py) lie on it: on the brown earth of a road they look cut out.
+DRIFT = 40
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -197,10 +200,14 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
         kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
+    blown = np.maximum(noise(shape, 110, 43) * 34 + 6, 0) + noise(shape, 26, 44) * 3
     for x, y, turned in lifts:
         a = np.radians(turned)
         u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
         out = np.maximum(np.abs(u), np.abs(v)) - LIFT + rough
+        round_ = np.hypot(np.maximum(np.abs(u) - LIFT, 0), np.maximum(np.abs(v) - LIFT, 0))
+        kind[(round_ - blown < DRIFT + SHOULDER * 0.7) & ((kind == ROAD) | (kind == RUT))] = PATCH
+        kind[(round_ - blown < DRIFT) & (kind != SECOND)] = DUST
         worn = out < RING
         far = np.hypot(roads[:, 0] - x, roads[:, 1] - y)
         if far.min() > LIFT + 20:
