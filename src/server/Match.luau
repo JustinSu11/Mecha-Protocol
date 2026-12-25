@@ -647,6 +647,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					winner = announceWinner()
 				end)
 				payEveryone(winner)
+				-- Bringing everyone back takes a moment. The screens hear first that the fight is over, or a survivor who is
+				-- paid and out of their mech would look like someone whose mech got destroyed.
+				published:SetAttribute("Phase", clock.phase)
+				published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 				returnFighters()
 			elseif entered == "Break" then
 				-- Changing the arena takes a few seconds, so the results close before it starts.

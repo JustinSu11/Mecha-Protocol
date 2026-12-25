@@ -14,6 +14,8 @@ local launches = 0
 local published: any = nil
 -- What the screens were told while the arena was being changed.
 local duringRebuild: { any } = {}
+-- The phase on the screens while the last survivor came back to the hangar.
+local whenDocked: any = nil
 
 local function breaks(step: string, player: any?)
 	local who = broken[step]
@@ -148,6 +150,7 @@ modules.Docks = {
 		return nil
 	end,
 	dock = function(player)
+		whenDocked = published and published:GetAttribute("Phase")
 		breaks("dock", player)
 		mechs[player] = nil
 		bays[player] = true
@@ -432,6 +435,8 @@ fight()
 Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
+-- A paid survivor on foot while the fight still seems to run would get the card of a destroyed mech.
+assert(whenDocked == "End", `The survivors come back while the screens still show {whenDocked}`)
 
 -- Changing the arena takes a few seconds. The results close when their 10 seconds are up, not after it.
 table.clear(duringRebuild)
