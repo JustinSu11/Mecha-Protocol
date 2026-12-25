@@ -20,6 +20,7 @@ local PROBLEM_TIME = 4
 -- `tagColor` is the color of a clan's tag, and `onJoined` runs after the player joined.
 function ClanAlert.start(tagColor: string, onJoined: () -> ())
 	local player = Players.LocalPlayer
+	local playerGui = player:WaitForChild("PlayerGui")
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local alert = InviteAlert.create("ClanAlert", Color3.fromHex(tagColor), "Join")
 	local gui, card, from, name, fill = alert.gui, alert.card, alert.from, alert.name, alert.fill
@@ -37,7 +38,11 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		-- The clan window has its own list, and nothing covers a match or its results. The prompts are off in the builder
 		-- and while a crate or a reward shows, which the card would cover too.
 		local isBusy = not ProximityPromptService.Enabled or HangarMenu.isOpen() or HangarMenu.showsResults()
-		local wanted = invite ~= nil and not inMatch and not isBusy
+		-- Where only one card has room, a squad's invite goes first: it ends after 60 seconds, a clan's after 120.
+		local squad = playerGui:FindFirstChild("SquadAlert")
+		local reach = squad and squad:GetAttribute("Bottom")
+		local isSecond = alert.isAlone() and typeof(reach) == "number" and reach > 0
+		local wanted = invite ~= nil and not inMatch and not isBusy and not isSecond
 		if not invite or not wanted then
 			card.Visible = false
 			gui:SetAttribute("Bottom", 0)
