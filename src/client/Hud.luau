@@ -182,9 +182,17 @@ local function isInElevator(player: Player): boolean
 end
 
 -- The plate at the top of the screen: one label for every line, and a bar under the lines that have one.
--- `measured` is the text that `width` belongs to.
 type PlateLook = "Full" | "Lines" | "Bare"
-type Slot = { label: TextLabel, bar: Ui.Bar, mark: Frame, measured: string, width: number }
+-- `width` is how wide the text `measured` is on one line, and `height` how tall it is when it wraps at `wrapped`.
+type Slot = {
+	label: TextLabel,
+	bar: Ui.Bar,
+	mark: Frame,
+	measured: string,
+	width: number,
+	wrapped: number,
+	height: number,
+}
 type Plate = {
 	frame: Frame,
 	-- Shows these lines. With `isSmall`, for phones, everything is a little tighter. Lines wider than `most` wrap.
@@ -243,7 +251,7 @@ local function createPlate(parent: Frame): Plate
 		-- The bar is as white as the mark, so the mark needs an edge.
 		Ui.stroke(mark, Ui.colors.ink)
 		mark.Parent = bar.frame
-		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0 }
+		local made: Slot = { label = label, bar = bar, mark = mark, measured = "", width = 0, wrapped = 0, height = 0 }
 		slots[at] = made
 		return made
 	end
@@ -290,16 +298,21 @@ local function createPlate(parent: Frame): Plate
 				-- The heading's own type is tall, and a phone on its side has no height to spare.
 				made.label.FontFace = if at == 1 and not isSmall and hasHeading then Ui.fonts.title else Ui.fonts.strong
 				made.label.Visible = true
-				if most < math.huge and made.measured ~= made.label.Text then
-					local text = made.label.Text
-					made.width = Ui.textWidth(text, made.label.FontFace, made.label.TextSize) or 0
+				local text, font, size = made.label.Text, made.label.FontFace, made.label.TextSize
+				if most < math.huge and made.measured ~= text then
+					made.width, made.wrapped = Ui.textWidth(text, font, size) or 0, 0
 					made.measured = text
 				end
-				-- A line that is too long gets all the width there is, so it wraps between words and not inside them.
+				-- A line that is too long gets all the width there is, so it wraps between words and not inside them. Its
+				-- height is measured, because AutomaticSize left the second line out in Studio on 2026-12-25.
 				local isLong = most < math.huge and made.width > most
+				if isLong and made.wrapped ~= most then
+					local room = Ui.textRoom(text, font, size, most)
+					made.wrapped, made.height = most, if room then room.Y else 2 * size
+				end
 				made.label.TextWrapped = isLong
-				made.label.AutomaticSize = if isLong then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
-				made.label.Size = UDim2.fromOffset(if isLong then most else 0, 0)
+				made.label.AutomaticSize = if isLong then Enum.AutomaticSize.None else Enum.AutomaticSize.XY
+				made.label.Size = if isLong then UDim2.fromOffset(most, made.height) else UDim2.new()
 				local share = line.bar
 				made.bar.frame.Visible = share ~= nil
 				if share then
