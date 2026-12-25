@@ -6,6 +6,7 @@ local G, L = require("./genome"), require("./sawlib")
 local Damage = require("../../../src/shared/Damage")
 local Duel = require("./duel")
 local runs = tonumber(a[2])
+if a[5] then require("../../../src/shared/Saw").REACH = tonumber(a[5]) end
 local g = serde.decode("json", fs.readFile(a[1]))
 local buzz = require("../../../src/shared/ReadyBuilds").find("ready-buzzsaw").build
 -- The same body with four machine guns on its sides instead of blades, and cubes for the rest of the Power.
@@ -43,7 +44,7 @@ local function row(name, b, enemies, o)
 				local won, lost = 0, 0
 				for r = 1, runs do
 					local good = level == "best"
-					local d = Duel.run(b, e[2], { miss = if good then 2 else 5, reaction = if good then 0.4 else 0.95, holds = if good then 1e9 else 2.15, chase = true, smart = true, apart = how[1], cloak = how[2] }, r)
+					local d = Duel.run(b, e[2], { miss = if good then 2 else 5, reaction = if good then 0.4 else 0.95, holds = if good then 1e9 else 2.15, chase = true, smart = true, sinks = true, cut = tonumber(a[4]), apart = how[1], cloak = how[2] }, r)
 					won += if d.won then 1 else 0; lost += if d.lost then 1 else 0
 				end
 				line ..= string.format(" %3.0f:%-3.0f", won / runs * 100, lost / runs * 100)

@@ -6,6 +6,7 @@ local MechStats = require("../../../src/shared/MechStats")
 local Damage = require("../../../src/shared/Damage")
 local Duel = require("./duel")
 local a = require("@lune/process").args
+require("../../../src/shared/Saw").REACH = 3
 local seed, seconds, most = tonumber(a[1]), tonumber(a[2]), tonumber(a[3])
 local CF, MF, C = "CompactJunkFrame", "JunkFrame", "CompactJunkCube"
 local car = L.twin(L.S["wings+side2 t2"], 2310)
@@ -34,13 +35,13 @@ end
 local function score(b, n, first)
 	local all, line = 0, ""
 	for _, e in { car, L.walker } do
-		for _, how in { { 700 }, { 350 }, { 1514, true } } do
+		for _, how in { { 1514 }, { 700 }, { 350 }, { 1514, true } } do
 			local won = 0
 			for r = first, first + n - 1 do
-				local d = Duel.run(b, e, { miss = 2, reaction = 0.4, holds = 1e9, chase = true, apart = how[1], cloak = how[2] }, r)
+				local d = Duel.run(b, e, { miss = 2, reaction = 0.4, holds = 1e9, chase = true, smart = true, sinks = true, cut = 24, apart = how[1], cloak = how[2] }, r)
 				won += if d.won then 1 elseif d.lost then 0.3 * (1 - d.other) else 0.3
 			end
-			all += won / n / 6; line ..= string.format("%4.0f", won / n * 100)
+			all += won / n / 8; line ..= string.format("%4.0f", won / n * 100)
 		end
 		line ..= " |"
 	end

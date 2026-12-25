@@ -3,6 +3,8 @@
 --!optimize 2
 -- A flat simulation of a duel between a melee mech and a gun mech, with the game's own damage, layout and stats code. It
 -- stands in for Studio only to compare builds and rules with each other.
+local Aim = require("../../../src/shared/Aim")
+local Bloom = require("../../../src/shared/Bloom")
 local Boost = require("../../../src/shared/Boost")
 local BotBrain = require("../../../src/server/BotBrain")
 local Damage = require("../../../src/shared/Damage")
@@ -275,7 +277,7 @@ local function thinkMelee(me, it, o, t, rnd)
 		local wants = closing and ((if car then d else gap) > closestTo or runs)
 		me.boosting = wants and (push > 5 or (if me.boosting then left > 0 else left >= 0.5))
 	else
-		me.boosting = closing and BotBrain.boosts(true, if car then d else gap, not car, left, me.boosting)
+		me.boosting = closing and BotBrain.boosts(true, if car then d else gap, not car, left, me.boosting, 0, false)
 	end
 end
 
@@ -442,16 +444,54 @@ local function shoot(me, it, t, o, rnd)
 	if me.energy < 1.47 then
 		return
 	end
+	-- As in Studio: the shot leaves the end of the barrel, a gun can't turn through its own mech, and holding the
+	-- trigger spreads the shots.
+	local q = it.boxes[me.aim]
+	local pick = on[rnd:NextInteger(1, #on)]
+	local g = me.boxes[pick]
+	local gx, gz = into(me, it, g[1], g[3])
+	local dx, dy, dz = q[1] + me.off[1] - gx + eps, q[2] + me.off[2] - g[2] + eps, q[3] + me.off[3] - gz + eps
+	local n = math.sqrt(dx * dx + dy * dy + dz * dz)
+	dx, dy, dz = dx / n, dy / n, dz / n
+	-- The same direction in the space of its own mech, where forward is -z.
+	local rel = it.h - me.h
+	local c, s = math.cos(rel), math.sin(rel)
+	local ox, oz = c * dx + s * dz, -s * dx + c * dz
+	if o.barrels ~= false then
+		if not Aim.within(-oz, o.turn or 90) then
+			return
+		end
+		if not Aim.within(-oz, Aim.AHEAD) then
+			for _, i in me.parts do
+				if i ~= pick then
+					local w = me.boxes[i]
+					local from = { x = g[1] - w[1], y = g[2] - w[2], z = g[3] - w[3] }
+					local x0, y0, z0 = math.abs(from.x + ox * 14), math.abs(from.y + dy * 14), math.abs(from.z + oz * 14)
+					if x0 < w[4] and y0 < w[5] and z0 < w[6] then
+						return
+					end
+				end
+			end
+		end
+	end
 	me.energy -= 1.47
 	me.nextShot = math.max(me.nextShot, t - DT) + 1 / (10 * (0.34 + 0.22 * (math.min(#on, 4) - 1)))
-	local g = me.boxes[on[rnd:NextInteger(1, #on)]]
-	local q = it.boxes[me.aim]
-	local fx, fz = into(me, it, g[1], g[3])
-	local dx, dy, dz = q[1] + me.off[1] - fx + eps, q[2] + me.off[2] - g[2] + eps, q[3] + me.off[3] - fz + eps
-	local n = math.sqrt(dx * dx + dy * dy + dz * dz)
-	local hit = ray(it, fx, g[2], fz, dx / n, dy / n, dz / n, 2260)
+	local heat, at = me.heat or 0, me.heatAt or -10
+	local wide = if o.bloom == false then 0 else Bloom.degrees(Bloom.heat(heat, at, t))
+	me.heat, me.heatAt = Bloom.shot(heat, at, t), t
+	if wide > 0 then
+		local off, roll = math.tan(math.rad(wide) * math.sqrt(rnd:NextNumber())), rnd:NextNumber() * 2 * math.pi
+		-- Two directions across the shot.
+		local h = math.max(math.sqrt(dx * dx + dz * dz), eps)
+		local ux, uz = dz / h, -dx / h
+		local vx, vy, vz = -dy * dx / h, h, -dy * dz / h
+		local ca, sa = math.cos(roll) * off, math.sin(roll) * off
+		dx, dy, dz = dx + ux * ca + vx * sa, dy + vy * sa, dz + uz * ca + vz * sa
+	end
+	local start = if o.barrels == false then 0 else 14
+	local hit = ray(it, gx + dx * start, g[2] + dy * start, gz + dz * start, dx, dy, dz, 2260)
 	me.shots += 1
-	if hit then
+	if hit and (not o.lands or rnd:NextNumber() < o.lands) then
 		me.hits += 1
 		hurt(me, it, hit, o.bullet or Parts.list.JunkMachineGun.gun.damage, 1e4, t)
 	end
@@ -531,6 +571,12 @@ function Duel.run(melee, guns, o, seed)
 			end
 		end
 		contact += if t - mark < 0.2 and first then DT else 0
+		if first then
+			local on = 0
+			for _, i in b.guns do on += if b.state.attached[i] then 1 else 0 end
+			if on < #b.guns then b.firstOff = b.firstOff or t - first end
+			if on == 0 then b.lastOff = b.lastOff or t - first end
+		end
 		if not cloaked then
 			shoot(b, a, t, o, rnd)
 		end
@@ -540,7 +586,7 @@ function Duel.run(melee, guns, o, seed)
 		end
 	end
 	return {
-		won = b.dead and not a.dead, lost = a.dead, t = t, first = first, whole = whole, contact = contact, dealt = a.dealt,
+		won = b.dead and not a.dead, firstOff = b.firstOff, lastOff = b.lastOff, shots = b.shots, shotsHit = b.hits, lost = a.dead, t = t, first = first, whole = whole, contact = contact, dealt = a.dealt,
 		taken = b.dealt, thrown = a.thrown, landed = a.hits, arms = a.arms, armN = a.armN, touching = (a.countSum or 0) / math.max(a.countN or 1, 1), left = if a.dead then 0 else Damage.powerLeft(a.state), other = if b.dead then 0 else Damage.powerLeft(b.state),
 	}
 end

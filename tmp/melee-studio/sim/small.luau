@@ -16,11 +16,12 @@ local function show(name, times)
 	local function under(s) local n = 0 for _, t in times do n += if t < s then 1 else 0 end return n / #times * 100 end
 	print(string.format("%-22s middle %4.1f s, under 3 s %3.0f%%, under 5 s %3.0f%%, under 8 s %3.0f%%  (%d kills)", name, times[math.ceil(#times / 2)], under(3), under(5), under(8), #times))
 end
+if a[2] then require("../../../src/shared/Saw").REACH = tonumber(a[2]) end
 for _, c in { { "buzzsaw" }, { "new" }, { "gorilla" } } do
 	local times = {}
 	for _, target in targets do
 		for s = 1, 25 do
-			local r = Duel.run(V[c[1]] or builds[c[1]], target, { miss = 5, reaction = 1, holds = 1e9, chase = true, smart = true, cloak = true, fist = c[2] }, s)
+			local r = Duel.run(V[c[1]] or builds[c[1]], target, { miss = 5, reaction = 1, holds = 1e9, chase = true, smart = true, cloak = true, fist = c[2], sinks = true, cut = tonumber(a[1]) }, s)
 			if r.won then table.insert(times, r.t - r.first) end
 		end
 	end
