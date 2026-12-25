@@ -430,6 +430,8 @@ def fill(name, land, kinds):
     if not liquid and name != "glacier":  # nobody leaves footprints in ice
         grounds[arena_export.SECOND] = (kinds[7][0], code(kinds[7][1]))
     arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake, pure=0.6, uneven=0.15)
+    # The tongues of a burnt spot look like black shards of glass on these pale roads.
+    places.fixed = [place for place in places.fixed if place["piece"] != "Scorch"]
     arena_places.put_road_stones(places, land["faces"], kind)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]

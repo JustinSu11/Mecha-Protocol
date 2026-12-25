@@ -1264,8 +1264,9 @@ def place_scale(x, y, fwd):
 
 
 # ---------------------------------------------------------------- cameras
-def sight(a, b, deps, margin=30):
-    """Whether b can be seen from a: over the ground, and past the things (but not the last `margin` studs)."""
+def sight(a, b, deps, margin=30, own=None):
+    """Whether b can be seen from a: over the ground, and past the things (but not the last `margin` studs).
+    What stands inside the box `own` (its lowest and highest corner) belongs to b."""
     d = Vector(b) - Vector(a)
     n = int(d.length / 8) + 2
     for t in np.linspace(0.02, 0.93, n):
@@ -1273,6 +1274,8 @@ def sight(a, b, deps, margin=30):
         if ground(p.x, p.y) > p.z - 1:
             return False
     hit, loc = scene.ray_cast(deps, Vector(a), d.normalized(), distance=max(d.length - margin, 1))[:2]
+    if hit and own is not None and (own[0] <= np.array(loc)).all() and (np.array(loc) <= own[1]).all():
+        return True
     if hit and (loc - Vector(a)).length < d.length - 260:
         return False
     return True
@@ -1349,7 +1352,7 @@ def find_hero(deps, search, top=5):
         ]
     if not search:
         x, y, up = HERO[MAP][:3]
-        shown = sum(sight((x, y, ground(x, y) + up), t, deps) for t in targets)
+        shown = sum(sight((x, y, ground(x, y) + up), t, deps, own=(lo, hi)) for t in targets)
         print("the picture's spot sees", shown, "of", len(targets), "points of the landmark")
         assert shown >= 3, "something hides the landmark: choose another spot with the view `find`"
         return []
