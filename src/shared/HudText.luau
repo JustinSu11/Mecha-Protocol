@@ -843,6 +843,11 @@ function HudText.again(isQueued: boolean, problem: string?, waited: number, stat
 	return { problem = nil, clock = clock(waited), title = "Queued", sub = "for the next match" }
 end
 
+-- A squad's score over its bar. Seven digits ran into "YOUR SQUAD" on a phone.
+function HudText.score(score: number): string
+	return if score < 1e6 then UiText.number(score) else string.format("%.2fM", score // 1e4 / 100)
+end
+
 -- The winners of a squad match take too much room on a phone, so this only names the first.
 function HudText.shortWinner(winner: string): string
 	local names = string.split(winner, " + ")

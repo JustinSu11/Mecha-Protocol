@@ -690,3 +690,7 @@ title, detail = tip("Break", nil)
 assert(title == "Reach level 3" and detail == "You get a Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
 print("ok: HUD text for every phase")
+
+-- A score of seven digits ran into "YOUR SQUAD" on a phone, so from a million it is short.
+assert(HudText.score(999999) == "999,999" and HudText.score(2180) == "2,180" and HudText.score(0) == "0")
+assert(HudText.score(1234567) == "1.23M")
