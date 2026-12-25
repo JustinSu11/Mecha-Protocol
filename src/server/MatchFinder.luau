@@ -261,6 +261,11 @@ end
 
 -- Takes a player out of whichever queue they are in. Returns whether it worked, and why not.
 function MatchFinder.leave(player: Player): (boolean, string?)
+	-- Behind the loading screen on the way into this server's match. Out of its queue they would never go up, and never go
+	-- home either.
+	if player:GetAttribute("Arriving") == true then
+		return false, "Your match is about to start"
+	end
 	for squad, current in searches do
 		if not table.find(current.players, player) then
 			continue
