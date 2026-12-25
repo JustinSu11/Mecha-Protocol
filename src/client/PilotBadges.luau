@@ -11,6 +11,8 @@ local PilotBadges = {}
 local REFRESH_EVERY = 0.5
 -- The badge's size and its gap to the words, in pixels.
 local SIZE, GAP = 40, 6
+-- How far the border's picture reaches past the badge on each side. It stays inside the tag.
+local REACH = math.ceil(SIZE * (LevelBadge.PICTURE - 1) / 2)
 
 function PilotBadges.start()
 	type Worn = { gui: BillboardGui, badge: LevelBadge.Badge }
@@ -36,8 +38,8 @@ function PilotBadges.start()
 		end
 		one.badge.show(Levels.at(xp))
 		-- Left of the widest line, level with the name and the clone number.
-		local left = math.max(-label.TextBounds.X / 2 - GAP, SIZE - gui.Size.X.Offset / 2)
-		one.badge.frame.Position = UDim2.new(0.5, left, 1, 0)
+		local left = math.max(-label.TextBounds.X / 2 - GAP - REACH, SIZE + REACH - gui.Size.X.Offset / 2)
+		one.badge.frame.Position = UDim2.new(0.5, left, 1, -REACH)
 	end
 	while true do
 		for _, player in Players:GetPlayers() do

@@ -431,7 +431,7 @@ function ResultsBand.create(parent: Instance): Band
 		place(levelPlate, 0, y, width, pick(82, 58))
 		badge.show(results.level)
 		place(badge.frame, side, pick(8, 4), size, size)
-		local x = side + size + pick(10, 6)
+		local x = side + size + pick(16, 11)
 		local crateSize = pick(46, 32)
 		local room = width - x - crateSize - pick(18, 12)
 		place(crate, width - crateSize - pick(10, 6), pick(10, 5), crateSize, crateSize)
