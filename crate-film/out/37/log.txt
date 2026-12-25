@@ -18,3 +18,12 @@ All tests were undone. While the film is on, SoloYard has 24912 descendants, bec
 
 Step 3, 13:40 UTC: study.mp4, 1920x1080, 60 pictures a second, crf 8, 138 s, only our own window. All 213 setups read back from the squares, at least 14 pictures each, no red line. study.txt = the printed lines.
 This is the second take. In the first one Studio drew its blue mouse outlines around some of the film's new parts. For the second one every new part was locked, and no outline shows in 108 pictures looked at. Studio's small view cube is in the upper right corner, as in the earlier recordings.
+
+Step 5 of the note, 13:45 UTC, window in front: solid-24.2-front.png and solid-26-front.png. The dark box is there too, also in study.mp4 (setups 162 to 197). So it is real, and my guess about the minimized window above was wrong.
+What I tried at 26 s, everything undone:
+- CoverWall at 416, 71, 1478 out of the world or Transparency 1, window in front: box stays.
+- That wall out, then the whole YardLook group out and in again: box stays.
+- LevelOfDetail of YardLook Disabled, then the group out and in again: box stays.
+- All 8 CoverWall and all 8 CoverBlock pieces of YardLook out: box stays.
+- The whole group SoloYard.HangarRing.YardLook out: box gone (and most of the yard's look with it).
+So YardLook draws it, in exactly the place of that wall, but not through the wall itself. A line from the camera through the box meets no other part there except the invisible Yard.YardCover. Cause not found.
