@@ -67,6 +67,7 @@ mech, which must not leave the mech.
    shop and the menu, paint, dance, invite somebody, get hit, lose a part: all silent, no red error about a missing sound. Light the thrusters and hold them (the burn
    rises under the lighting), fly from the spot to full speed.
    Open a crate with a rare part in the hangar, or fire it on the server: `game.ReplicatedStorage.Alert:FireAllClients("Tester", "ForbiddenRailgun", "Doomsday", true)`.
+   Open one crate with three or more parts: the three pads rise 0.12 seconds apart, each sound a step higher than the one before.
    A card at the top in the middle, with a border in the grade's color, silent, nothing important covered, gone after 10 seconds. Then an announcement from the admin
    window, once in the hangar and once in a match: a silent banner. Do both again on the phone in C, and tap SHOP and MENU while the banner covers them.
 
