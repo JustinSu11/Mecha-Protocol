@@ -74,4 +74,9 @@ function TouchLayout.middleUp(width: number, height: number, wide: number, edge:
 	return (if isBig then BIG_JUMP_UP else JUMP_UP) + GAP
 end
 
+-- How wide something in the middle of a phone's lower edge may be, so it ends before the emote button beside Jump.
+function TouchLayout.middleWide(width: number): number
+	return width - 2 * (JUMP_SIDE + GAP + TouchLayout.SIZE + GAP)
+end
+
 return TouchLayout

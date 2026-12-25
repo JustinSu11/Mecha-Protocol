@@ -190,6 +190,7 @@ local modules: { [string]: any } = {
 	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
+	TouchLayout = require("../src/shared/TouchLayout"),
 	UiText = require("../src/shared/UiText"),
 	-- The card queues with FIGHT's own button.
 	FightButton = { PAD = Enum.KeyCode.ButtonR3 },
@@ -426,6 +427,8 @@ for screenName, given: { any } in
 	{
 		PC = { 1920, 1080, "ButtonB" },
 		sideways = { 844, 390, "ButtonB" },
+		["an iPhone 7 sideways"] = { 667, 375, "ButtonB" },
+		["an iPhone 7 sideways with a PlayStation controller"] = { 667, 375, "ButtonCircle" },
 		upright = { 360, 640, "ButtonB" },
 		["upright with a PlayStation controller"] = { 360, 640, "ButtonCircle" },
 		["a PlayStation's TV"] = { 1110, 590, "ButtonCircle" },

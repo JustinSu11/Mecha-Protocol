@@ -125,3 +125,14 @@ for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640
 		assert(apart, `The Power bar covers {name} on {label}`)
 	end
 end
+
+-- In Studio on 2026-12-25, the emote button lay over the edge of HANGAR on the card of a destroyed mech, on an iPhone 7
+-- on its side. What stands in the middle has to end before it. Below 600 pixels the card stands above the thumbs.
+for width = 600, 900, 5 do
+	local height, corner = 375, width * 0.7
+	local jump = { x = width - 95 - corner, y = height - 90 - height / 2, size = 70 }
+	local room = { width = width - corner, top = -height / 2, bottom = height / 2, jump = jump }
+	local right = (width + TouchLayout.middleWide(width)) / 2
+	local emote = corner + TouchLayout.spots(room).Emote.x
+	assert(right + 8 <= emote and right > emote - 24, `The card ends at {right} beside EMOTE at {emote}, {width} wide`)
+end

@@ -19,7 +19,6 @@ local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local HangarPrompts = {}
 
-local REFRESH_EVERY = 0.1
 -- The room below the row, on a PC and on a phone held sideways. An upright phone, less wide than NARROW, has its
 -- thumbstick and jump button there.
 local BOTTOM, ABOVE_THUMBS, NARROW = ShopUi.pick(96, 54), 170, 600
@@ -159,7 +158,8 @@ function HangarPrompts.start()
 				Builder.open()
 			end)
 		end
-		task.wait(REFRESH_EVERY)
+		-- Every frame, because what comes up below them must not cover them for even a moment.
+		task.wait()
 	end
 end
 

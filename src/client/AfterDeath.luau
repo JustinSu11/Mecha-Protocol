@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
+local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
@@ -139,6 +140,11 @@ function AfterDeath.create(
 		local isSmall = isNarrow or screen.Y < SHORT
 		local width, height = if isSmall then SMALL_WIDE else WIDE, if isSmall then SMALL_HIGH else HIGH
 		width = math.min(width, screen.X - 20)
+		if isSmall and not isNarrow then
+			-- A short phone has it between the thumbs, and the emote button is there too.
+			width = math.min(width, TouchLayout.middleWide(screen.X))
+		end
+		local isTight = isNarrow or width < SMALL_WIDE
 		card.Size = UDim2.fromOffset(width, height)
 		local below = if isNarrow then ABOVE_THUMBS elseif isSmall then SMALL_BOTTOM else BOTTOM
 		card.Position = UDim2.new(0.5, 0, 1, -below)
@@ -179,8 +185,8 @@ function AfterDeath.create(
 			-- "FIGHT AGAIN" needs smaller letters to fit an upright phone's third of a card.
 			choice.name.TextSize = if isNarrow then Ui.text(17, 13) else Ui.text(20, 15)
 			choice.detail.TextSize = Ui.text(13, 11)
-			-- Beside a wide name an upright phone has no room for the second line.
-			choice.detail.Visible = not (isNarrow and left == WIDE_KEY_ROOM)
+			-- Beside a wide name a narrow card has no room for the second line.
+			choice.detail.Visible = not (isTight and left == WIDE_KEY_ROOM)
 			choice.name.Position = UDim2.new(0, left, if choice.detail.Visible then 0.1 else 0.275, 0)
 			choice.name.Size = UDim2.new(1, -left, 0.45, 0)
 			choice.detail.Position, choice.detail.Size = UDim2.new(0, left, 0.54, 0), UDim2.new(1, -left, 0.34, 0)
