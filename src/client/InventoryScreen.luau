@@ -351,7 +351,7 @@ function InventoryScreen.start()
 
 	local function refreshFuse()
 		local full = total == Fusing.COUNT
-		local from, to = Grades.names[grade], Grades.names[grade + 1]
+		local from, to = Grades.shown[grade], Grades.shown[grade + 1]
 		local fromColor, toColor = Ui.gradeColor(grade), Ui.gradeColor(grade + 1)
 		PartCard.paint(fromArt, fromColor)
 		PartCard.paint(toArt, toColor)
@@ -508,7 +508,7 @@ function InventoryScreen.start()
 		strip.BackgroundColor3 = color
 		-- "HoverPad" reads as two words.
 		local job = string.gsub(Parts.jobs[id], "(%l)(%u)", "%1 %2")
-		strip.Text = string.upper(`{Grades.names[part.grade]} · {job}`)
+		strip.Text = string.upper(`{Grades.shown[part.grade]} · {job}`)
 		PartCard.paint(stage, color)
 		if menu.isShown() then
 			PartPreview.part(stageView, id)

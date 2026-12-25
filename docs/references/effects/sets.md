@@ -39,7 +39,7 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 | Titan | Slow golden light and bronze sparks | Titan Leg, Titan Fist |
 | Glacier | Cold blue flames that barely rise, over white fog that sinks, with snow | Glacier Tread, Avalanche, Boulder Runner, Seven-League Boot, Long Shadow, Whiteout |
 
-## Cataclysm
+## Meltdown
 
 | Set | The effect | Parts |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 | Earthquake | Ocher fire in bursts, with dust and stones jumping off the ground | Quake Leg, Tremor Talon, Earthshaker, Landslide, Earthgrinder, Richter Stilt |
 | Hurricane | Rain and wind whipping around in a circle | Stormline, Hurricane Pad, Eye of the Storm, Stormwall, Shrapnel Storm, Hailfire, Rift Jumper |
 | Firestorm | Pink and yellow fire twisting like a tornado | Firestorm, Firebloom, Phoenix Thread, Solar Flare, Meteor Shower, Eruption, Ruin Roller, Fata Morgana |
-| Doomsday | Sick yellow-green flames that twist, with gas and buzzing specks | Plague Crawler, Plague of Locusts, Doomsayer, Evil Eye, Cataclysm Cannon |
+| Doomsday | Sick yellow-green flames that twist, with gas and buzzing specks | Plague Crawler, Plague of Locusts, Doomsayer, Evil Eye, Meltdown Cannon |
 
 ## Extinction
 
@@ -69,7 +69,7 @@ The idea of one vision for a whole line of weapons is how [Riot makes Valorant's
 | Final Judgment | White-gold lightning striking down | Divine Verdict, Judgment, Wrath, Smite, Thunderclap, Divine Balance, Winged Sandal |
 | Pilgrim | Soft mint light and threads of incense | Pilgrim of God, Pilgrimage, Thousand Prayers, Aqua Vitae, Hush, Fathom |
 
-## Forbidden
+## Calamity
 
 | Set | The effect | Parts |
 | --- | --- | --- |

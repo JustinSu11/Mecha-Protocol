@@ -1,4 +1,6 @@
 --!strict
+local fs = require("@lune/fs")
+
 local BuildRules = require("../src/shared/BuildRules")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
@@ -39,6 +41,21 @@ assert(Parts.list.SalvageSpiderLeg.power % 1 == 0, "Power stays a whole number")
 
 local forbidden = Parts.list.ForbiddenCannon
 assert(forbidden.name == "World-Breaker" and forbidden.grade == 12 and forbidden.power == 155)
+
+-- What players read for each grade, as in the table in docs/DESIGN.md. Until 2026-12-25 grade 9 was called Cataclysm and
+-- grade 12 Forbidden. The IDs above still say so, because saves use them.
+assert(
+	table.concat(Grades.shown, " ")
+		== "Junk Salvage Street Riot Military Siege Warlord Colossus Meltdown Extinction God Calamity"
+)
+assert(Grades.one(12) == "a Calamity" and Grades.one(10) == "an Extinction" and Grades.one(1) == "a Junk")
+-- Only `Grades.shown` may reach the screen. The grade folders in the shared place still have the old names, so GradeEffects reads those.
+for _, file in fs.readDir("src/client") do
+	if string.match(file, "%.luau$") and file ~= "GradeEffects.luau" then
+		local source = fs.readFile(`src/client/{file}`)
+		assert(not string.find(source, "Grades.names[", 1, true), `{file} shows a grade's old name`)
+	end
+end
 
 local seen: { [string]: boolean } = {}
 for _, color in Grades.colors do

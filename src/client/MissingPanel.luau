@@ -192,7 +192,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 				label.Size = UDim2.new(1, -left - sizes.button - 14, 0, label.TextSize)
 			end
 			row.name.Text = string.upper(`{short.count}x {part.name}`)
-			row.grade.Text = string.upper(Grades.names[part.grade])
+			row.grade.Text = string.upper(Grades.shown[part.grade])
 			row.grade.TextColor3 = Ui.gradeText(part.grade)
 			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(34), sizes.row))
 			row.button.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)

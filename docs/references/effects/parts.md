@@ -105,7 +105,7 @@ So each of the 168 parts of grades 7 to 12 has its own effect here, built from w
 | --- | --- | --- |
 | Warcry | An open brass mouth around the muzzle with a glowing throat | Ripples like a shout run forward off the lips |
 | Groundbreaker | Two rows of teal heat vents along the double barrel, like gills | Steam pulses out along the gills in turn |
-| Cataclysm Cannon | The barrel has split open along its top, and magma shows inside | Magma bubbles over the split and drips off the side |
+| Meltdown Cannon | The barrel has split open along its top, and magma shows inside | Magma bubbles over the split and drips off the side |
 | Dinosaur Killer | A meteor the size of a fist held in the sight, burning at its front | The meteor sheds a smoke trail backward over the barrel |
 | Wrath | Seven white seals on the drum, each with its own sign | The seal in line with the barrel breaks into light and grows back |
 | World-Breaker | Barrel segments floating around a cracked, burning core | Light drifts apart and snaps back around the segments, which stay where they are |

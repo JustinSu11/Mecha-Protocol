@@ -243,7 +243,7 @@ end
 
 local idOf: { [string]: string } = {}
 for id, part in Parts.list do
-	idOf[`{part.name} ({Grades.names[part.grade]})`] = id
+	idOf[`{part.name} ({Grades.shown[part.grade]})`] = id
 end
 
 local wrong: { string } = {}

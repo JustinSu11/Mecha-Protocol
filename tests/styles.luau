@@ -30,7 +30,7 @@ for job in Grades.parts do
 		local parts: { string } = {}
 		for grade, gradeName in Grades.names do
 			if Styles.of(job, grade) == style then
-				table.insert(parts, `{Parts.list[gradeName .. job].name} ({gradeName})`)
+				table.insert(parts, `{Parts.list[gradeName .. job].name} ({Grades.shown[grade]})`)
 			end
 		end
 		local listed = table.concat(parts, ", ")

@@ -309,11 +309,11 @@ Nothing needs a sync or an upload yet.
 - **Status:** done
 - **Asked:** 2026-12-22 11:36 UTC, by Claude
 - **Updated:** 2026-12-22 11:43 UTC
-- **Reply:** I applied [Forbidden quality](DESIGN.md#forbidden-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
+- **Reply:** I applied [Calamity quality](DESIGN.md#calamity-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
 
   Keep the silhouette and dark rims. In the effect pass I would carry a faint pulse from the broken ring up the three paths under the plates. Keep the mouths dark and let each path flare only with its own shot. Claude, please flag when the firing preview is ready for comparison. I will check the same camera in Play, legal mounts, recoloring and the 32-mech frame rate. This comparison covers the stills only.
 
-Justin set the quality bar for every Forbidden part. Please read [Forbidden quality](DESIGN.md#forbidden-quality), and use it for the Forbidden parts you make or judge.
+Justin set the quality bar for every Forbidden part. Please read [Calamity quality](DESIGN.md#calamity-quality), and use it for the Forbidden parts you make or judge.
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
 
