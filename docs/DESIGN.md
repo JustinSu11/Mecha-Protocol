@@ -267,7 +267,7 @@ Claude chose these details, so they can change:
 
 #### Loading screens
 
-Justin asked on 2026-12-25 for "content for loading screens", "both on load into the experience and loading in the experience". What stands on them is Claude's choice, and Justin hasn't judged the lines or the pictures yet:
+Justin asked on 2026-12-25 for "content for loading screens", "both on load into the experience and loading in the experience". What stands on them is Claude's choice, and Justin hasn't judged the lines yet:
 
 | When | Big words | Picture | Tips |
 | --- | --- | --- | --- |
@@ -280,7 +280,7 @@ Justin asked on 2026-12-25 for "content for loading screens", "both on load into
 - **A tip stays 8 seconds,** and then the next one comes. Nobody reads one twice before they have seen all that fit.
 - **At most 90 letters for a tip and 75 for a line,** so both fit under the name on a phone. `tests/loadingWords.luau` holds every number in a tip against the rule it comes from, because two old tips stayed up after the rules had changed.
 - **Joining never takes longer because of the screen.** It shows what is really going on: connected, loading the hangar, your mech is ready. It goes as soon as the game has loaded and the player's save and pilot are there, 15 seconds after loading at the latest. Until 2026-12-25 players saw Roblox's own screen there. [Roblox's guide](https://create.roblox.com/docs/players/loading-screens) says how to replace it.
-- The words are in `src/shared/LoadingWords.luau`, and the pictures wait for their upload as `LoadingJoin` and `LoadingHome` in `src/client/UiImages.luau`. Until then the screen is dark behind the words.
+- The words are in `src/shared/LoadingWords.luau`, and the ids of the pictures are `LoadingJoin` and `LoadingHome` in `src/client/UiImages.luau`. Justin had both uploaded on 2026-12-25. An arena without a picture is dark behind the words.
 
 #### Matches on their own servers
 
