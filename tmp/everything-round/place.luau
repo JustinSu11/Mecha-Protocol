@@ -75,12 +75,9 @@ patch(
 	"local strongest = 0",
 	'local strongest = if workspace:GetAttribute("AllShields") == true then 1200 else 0'
 )
--- The pilot's four new sounds have no files yet. In this copy they borrow others, so that they can be counted.
+-- The sound of a spotted enemy has no file yet. In this copy it borrows another, so that it can be counted.
 local files = at(map, { "ReplicatedStorage", "Shared", "SoundFiles" })
 patch(files, "Spotted = { { 0,", "Spotted = { { 85728580108576,")
-patch(files, "EnergyEmpty = { { 0,", "EnergyEmpty = { { 79338500359059,")
-patch(files, "BoostEmpty = { { 0,", "BoostEmpty = { { 79338500359059,")
-patch(files, "AbilityReady = { { 0,", "AbilityReady = { { 85728580108576,")
 
 local builds = require("./builds")
 local function add(class: string, name: string, file: string, parent)

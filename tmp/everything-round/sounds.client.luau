@@ -1,9 +1,9 @@
 --!strict
--- For a local copy only. It prints a line that starts with SOUND each time one of the pilot's six new sounds is really
+-- For a local copy only. It prints a line that starts with SOUND each time the sound of a spotted enemy is really
 -- played, with whether the player's mech is in a fight then.
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
-local NAMES = { Spotted = 1, EnergyEmpty = 1, BoostEmpty = 1, AbilityReady = 1 }
+local NAMES = { Spotted = 1 }
 local mechs = workspace:WaitForChild("Mechs")
 local counts: { [string]: number } = {}
 local lastAt: { [string]: number } = {}
