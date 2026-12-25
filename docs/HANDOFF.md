@@ -64,6 +64,18 @@ Justin decided on 2026-12-24 that nobody collects Scrap in the arena anymore: [a
 1. New arena modules and maps need no `ScrapSpots` markers.
 2. Leave the markers in the existing modules and `ReplicatedStorage.ScrapPile` where they are until a version with this change is published, because the published one still uses them. The new code ignores both.
 
+### D12242356. Judge the landmarks of the seven new maps
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-24 23:56 UTC, by Claude
+
+The game gets 8 maps, and each new one has a landmark in its middle that no other map has. They are nature or a dead giant, because only those may be larger than a mech, the same rule as for the wrecks you just passed. Justin saw the pictures and said "Yeah that works for the maps", so the kinds of landmark are settled. Nothing is uploaded yet, so shapes and details can still change. All of it is in #1343, a draft.
+
+**What we need:** your [critique](models/README.md#the-critique) of [the seven landmarks](models/map-landmarks.md). Guess what each one is before you read the table there. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the seven apart from the black outlines alone? And question 4 as: does the mech in the pictures look like a giant next to the town, and small next to the landmark? Name at most three changes, the most visible first.
+
+**How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
+
 ### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
 
 - **Owner:** Danny's agent
