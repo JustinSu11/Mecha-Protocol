@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Plan = require(ReplicatedStorage.Shared.TrackingPlan)
+local TestGame = require(script.Parent.TestGame)
 
 local Tracking = {}
 
@@ -148,6 +149,7 @@ function Tracking.event(player: Player, name: string, value: number?, detail: st
 		complain(`The event "{name}" isn't in the tracking plan`)
 		return
 	end
+	TestGame.event(player, name, value, detail)
 	local fields = fieldsFor(player, detail)
 	send(`{player.UserId} {name} {value or 1} {detail or ""}`, function()
 		AnalyticsService:LogCustomEvent(player, name, value or 1, fields)

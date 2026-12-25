@@ -37,7 +37,7 @@ local function read(id: string)
 				-- The match runs by the rules of the hangar it was filled from, whatever its own place says.
 				workspace:SetAttribute("Level", found.level)
 				workspace:SetAttribute("Bracket", if found.bracket ~= TicketStore.EVERYONE then found.bracket else nil)
-			elseif not Maps.at(game.PlaceId) then
+			elseif not Maps.at(game.PlaceId) or workspace:GetAttribute("TestGame") then
 				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other. In
 				-- the place of a map it isn't: whoever comes there after the match was over still gets a match.
 				match = nil
@@ -57,9 +57,13 @@ end
 function MatchServers.start()
 	-- Studio has no other servers, and a private server is only for those its owner lets in.
 	isOn = (workspace:GetAttribute("MatchServers") == true or Maps.at(game.PlaceId) ~= nil)
-		and not RunService:IsStudio()
 		and game.PrivateServerOwnerId == 0
 	local id = game.PrivateServerId
+	-- Only in the test build: in Studio a server's own id says nothing, so the first player brings the match's.
+	local isStudio = RunService:IsStudio()
+	if isStudio then
+		id = if Maps.at(game.PlaceId) then "studio" else ""
+	end
 	if not isOn or id == "" then
 		return
 	end
@@ -68,7 +72,16 @@ function MatchServers.start()
 	for _, player in Players:GetPlayers() do
 		mark(player)
 	end
-	task.spawn(read, id)
+	task.spawn(function()
+		if isStudio then
+			local first = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+			local data: any = first:GetJoinData().TeleportData
+			id = if type(data) == "table" and type(data.match) == "string" then data.match else "none"
+			print(`TESTGAME match {id}`)
+			match = id
+		end
+		read(id)
+	end)
 end
 
 -- For a map with airlocks, where players get ready by standing in one.
