@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CameraFrame = require(ReplicatedStorage.Shared.CameraFrame)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Spotting = require(ReplicatedStorage.Shared.Spotting)
 local MechHealth = require(script.Parent.MechHealth)
 
@@ -12,9 +13,9 @@ local Spotters = {}
 
 -- Seconds between two updates of the tags.
 local TICK = 0.2
--- How far a pilot's camera can be from the point above their mech that it turns around, in studs: 320 out, see
--- src/client/MechCamera.luau, and the way the mech goes during a slow connection.
-local FARTHEST, ON_THE_WAY = 320, 160
+-- How far a pilot's camera can be farther than it zooms out, in studs: the way the mech goes during a slow connection.
+-- How far out it zooms grows with the mech, see src/shared/CameraFrame.luau.
+local ON_THE_WAY = 160
 
 -- Until when each mech is spotted, for every side that spotted it.
 local marks: { [Model]: { [string]: number } } = {}
@@ -57,8 +58,9 @@ local function viewpoint(mech: Model, root: BasePart, from: Vector3, look: Vecto
 	local along = if flat.Magnitude > 0.01 then (middle - from):Dot(flat) / flat:Dot(flat) else 0
 	local top = box.Position.Y + halfHeight(box, size) - middle.Y
 	local height = from.Y + look.Y * math.max(along, 0) - middle.Y
-	local pivot = middle + Vector3.yAxis * math.clamp(height, 0, CameraFrame.lift(top, FARTHEST))
-	if (from - pivot).Magnitude > FARTHEST + ON_THE_WAY then
+	local _, farthest = CameraFrame.range(MechSize.beyond(mech))
+	local pivot = middle + Vector3.yAxis * math.clamp(height, 0, CameraFrame.lift(top, farthest))
+	if (from - pivot).Magnitude > farthest + ON_THE_WAY then
 		return nil
 	end
 	local ignored: { Instance } = {}
