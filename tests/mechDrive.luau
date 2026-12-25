@@ -813,6 +813,27 @@ do
 		assert(seen == isOn, `Others see a car {lift} studs over a narrow bridge as on the ground: {seen}`)
 	end
 end
+-- A car that drives off the end of a ramp keeps rising as fast as the ramp took it up, so it jumps. Legs only make a hop.
+do
+	local numbers = MechStats.of(BotBuilds.list[3])
+	local jumper: any, jumperRoot: any, _, jumperStats = mechWith(0, 0)
+	jumperStats.Steer, jumperStats.Height = numbers.steer, numbers.height
+	jumperRoot.AssemblyLinearVelocity = Vector3.new(0, 84, -280)
+	for _, reach in { 60, -500 } do
+		land = function(_, z)
+			return if reach == 60 then -0.3 * z else reach
+		end
+		for frame = 1, if reach == 60 then reach else 1 do
+			if reach == 60 then
+				jumperRoot.Position = Vector3.new(0, numbers.height + 5, 0) + Vector3.new(0, 0.3, -1) * frame
+				jumperRoot.CFrame = CFrame.new(jumperRoot.Position)
+			end
+			MechDrive.step(jumper, north, FRAME, false, north)
+		end
+	end
+	local rise = jumperRoot.AssemblyLinearVelocity.Y
+	assert(rise > 80, `A car leaves a ramp of 30% at 280 studs a second rising only {rise}`)
+end
 land = nil
 local walker, walkerRoot = mechWith(0, 0)
 walkerRoot.AssemblyLinearVelocity = Vector3.new(0, 0, -275)

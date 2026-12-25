@@ -32,6 +32,9 @@ local AIR_HOLD = 0.4
 -- A mech that hovers on its legs slowly rises, so it never sinks to the ground.
 local FLOAT_RISE = 1
 local LIFT_SPEED = 60 * Pace
+-- How fast a mech may still rise when its legs lose the ground they lifted it onto, which makes a hop of 9 studs. With all
+-- of LIFT_SPEED, steep rock threw mechs up to 95 studs into the air (Studio, 2026-12-25). Wheels keep what a ramp gave them.
+local HOP_SPEED = 60
 -- How quickly a mech settles at the right height. Per second.
 local LIFT_GAIN = 15 * Pace
 -- Quicker while it leans, so its low side stays on the ground when it swings from one side to the other.
@@ -97,6 +100,8 @@ local floated: { [Model]: number } = {}
 local hangs: { [Model]: number } = {}
 -- For how many seconds something has pressed down each mech while its legs lift it.
 local presses: { [Model]: number } = {}
+-- How fast each mech may rise when its legs lose the ground.
+local hops: { [Model]: number } = {}
 -- For how many seconds each flyer has aimed up without rising.
 local stops: { [Model]: number } = {}
 
@@ -584,6 +589,7 @@ function MechDrive.forget(mech: Model)
 	floated[mech] = nil
 	hangs[mech] = nil
 	presses[mech] = nil
+	hops[mech] = nil
 	stops[mech] = nil
 	trails[mech] = nil
 	crouches[mech] = nil
@@ -747,6 +753,12 @@ function MechDrive.step(
 	if not isLifted and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		aim = FLOAT_RISE
 	end
+	local hop = hops[mech]
+	hops[mech] = nil
+	if hop and (not ground or isOnMech) and not goingUp and not aim then
+		local going = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(going.X, math.min(going.Y, hop), going.Z)
+	end
 	-- A floating mech has no legs to push with, and neither has a mech that lost everything it moves with.
 	local canPush = number(mech, "HoverGap") == 0 and number(mech, "Speed") > 0
 	local wants = canPush and wish.Magnitude > 0.1 and not goingUp and not aim and not down
@@ -764,6 +776,7 @@ function MechDrive.step(
 		-- When it sinks much slower than it should, its body lies on something, such as the edge of a ledge. Its legs don't
 		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
 		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
+		hops[mech] = math.max(HOP_SPEED, climb)
 		local strength = 2000
 		if isHeld or isOnMech then
 			strength = 0
