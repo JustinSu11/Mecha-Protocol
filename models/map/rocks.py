@@ -252,7 +252,7 @@ def boulders():
     return made
 
 
-def rubble():
+def scatter():
     """Three groups of stones that lie on open ground, half sunk into it. A mech steps on them, so none is higher than its foot,
     and nothing touches them. They keep a sheet of ground from being empty, and show how large it is."""
     made = []
@@ -269,7 +269,11 @@ def rubble():
                 p = Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 1))).normalized()
                 corners.append(ball.verts.new(turned @ Vector((p.x * size, p.y * size * 0.74, p.z * size * 0.62))))
             hull = bmesh.ops.convex_hull(ball, input=corners)
-            bmesh.ops.delete(ball, geom=list({v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
+            bmesh.ops.delete(
+                ball,
+                geom=list({v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}),
+                context="VERTS",
+            )
         bmesh.ops.delete(ball, geom=[f for f in ball.faces if max(v.co.z for v in f.verts) < -0.4], context="FACES")
         made.append(finished(f"Rubble{k + 1}", ball))
     return made

@@ -101,9 +101,9 @@ def sand():
     bare = smooth(0.5, 1.5, soft(0.1, 5) + soft(0.02, 6) * 0.3) * (1 - ripples)
     high, bright = stones(900, 0.0016, 0.011, 7, 0.04 + bare)
     height = ripple * ripples * 0.0042 + soft(0.1, 8) * 0.004 + rough(0.012, 9) * 0.00035 + high * 0.8
-    light = 0.9 + 0.13 * (ripple - 0.5) * ripples - 0.2 * bare + soft(0.2, 10) * 0.035 + rough(0.02, 11, (1, 3)) * 0.03
+    light = 0.9 + 0.09 * (ripple - 0.5) * ripples - 0.2 * bare + soft(0.2, 10) * 0.035 + rough(0.02, 11, (1, 3)) * 0.03
     light = np.where(high > 0, light * 0.8 * bright, light)
-    return light * shade(height, 0.7), height, 0.03
+    return light * shade(height, 0.42), height, 0.03
 
 
 def gravel():

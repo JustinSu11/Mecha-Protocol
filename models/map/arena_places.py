@@ -431,6 +431,7 @@ def put_stones(land, taken, free=None, most=280):
         turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
         size = float(random.uniform(0.85, 1.3))
         found.append((x, y, float(middle) - off * 0.4, turned, size, int(random.integers(1, 4))))
+    print(f"{len(found)} groups of stones, and {widest * 2 * wrecks.GROW:.0f} studs is the widest empty circle")
     return found
 
 

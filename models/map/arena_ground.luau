@@ -71,8 +71,9 @@ local STUDS = {
 	Sandstone = 130,
 	Cobblestone = 84,
 }
--- The pictures of the ground (ground_textures.py): the color and the normal map of each. They aren't uploaded yet, and a
--- material takes no other pictures. Until then, and on the maps that bring their own colors, the ground has the yard's dirt.
+-- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
+-- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
+-- has the yard's dirt.
 local PICTURES = {
 	Sand = { 0, 0 },
 	Gravel = { 0, 0 },
@@ -380,22 +381,18 @@ local function layer(y, wave)
 end
 
 local function textures()
-	for _, kind in KINDS do
-		local name = kind.material.Name
-		-- What only another map has, such as snow, keeps Roblox's own look.
-		if not STUDS[name] then
-			continue
-		end
+	-- What only another map has, such as snow, keeps Roblox's own look.
+	for name, shows in SHOWS do
+		local material = (Enum.Material :: any)[name]
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
 		if not variant then
 			variant = Instance.new("MaterialVariant")
 			variant.Name = `YardTerrain{name}`
-			variant.BaseMaterial = kind.material
+			variant.BaseMaterial = material
 			variant.Parent = MaterialService
 		end
-		local shows = SHOWS[name]
 		local color, normal = PICTURES[shows][1], PICTURES[shows][2]
-		if Map.kinds or color == 0 then
+		if color == 0 then
 			color, normal = DIRT[1], DIRT[2]
 		end
 		-- The layers of the rock stay level only if its picture isn't turned from tile to tile.
@@ -407,7 +404,7 @@ local function textures()
 		variant.NormalMap = `rbxassetid://{normal}`
 		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
 		variant.StudsPerTile = STUDS[name]
-		MaterialService:SetBaseMaterialOverride(kind.material, variant.Name)
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
 	end
 end
 

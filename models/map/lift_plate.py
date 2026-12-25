@@ -14,7 +14,9 @@ from scipy import ndimage
 
 SIDE, STUDS = 2048, 360
 y, x = (np.mgrid[0:SIDE, 0:SIDE] + 0.5) / SIDE * STUDS - STUDS / 2
-STEEL, LIGHT, YELLOW, BLACK, DUST = (np.array(c) / 255 for c in ((66, 72, 80), (150, 214, 226), (168, 122, 34), (30, 31, 33), (134, 107, 76)))
+STEEL, LIGHT, YELLOW, BLACK, DUST = (
+    np.array(c) / 255 for c in ((66, 72, 80), (150, 214, 226), (168, 122, 34), (30, 31, 33), (134, 107, 76))
+)
 
 
 def soft(size, seed):
@@ -43,7 +45,9 @@ def main(path):
 
     # Eight plates on each door, each a little lighter or darker, with tread on them.
     tread = np.abs((x + y) / 3.4 % 1 - 0.5) + np.abs((x - y) / 3.4 % 1 - 0.5) * 2.6
-    bars = np.where(((x + y) // 3.4 + (x - y) // 3.4) % 2 == 0, tread, np.abs((x - y) / 3.4 % 1 - 0.5) + np.abs((x + y) / 3.4 % 1 - 0.5) * 2.6)
+    bars = np.where(
+        ((x + y) // 3.4 + (x - y) // 3.4) % 2 == 0, tread, np.abs((x - y) / 3.4 % 1 - 0.5) + np.abs((x + y) / 3.4 % 1 - 0.5) * 2.6
+    )
     for i in range(4):
         for j in range(4):
             plate = box((i - 1.5) * 78, (j - 1.5) * 78, 75.5, 75.5, 3)

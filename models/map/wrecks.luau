@@ -30,6 +30,8 @@ local STONES = { stone_top = 1.14, stone_low = 0.82 }
 local SAND = Color3.fromRGB(174, 139, 93)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
+-- What most people in a section of the stands wear. The tint of a segment says which section it's in (stadium.py).
+local SECTIONS = { "#8A4038", "#46618E", "#9A7E42", "#8F9096", "#3F7A58", "#9A6236", "#3E7C80", "#6E5284" }
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 
@@ -152,7 +154,11 @@ return function(
 		end
 		local look = mesh.paint and looks[mesh.paint]
 		if look then
-			look:Clone().Parent = part
+			local own = look:Clone()
+			if mesh.paint == "crowd" then
+				own.Color = Color3.fromHex(SECTIONS[tint or 1])
+			end
+			own.Parent = part
 		end
 		return part
 	end

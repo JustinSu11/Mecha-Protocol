@@ -36,7 +36,7 @@ from draw import (
 )  # noqa: F401  other scripts take them from here
 from hanging import hanging
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
-from rocks import ROCKS, boulders, rocks, rubble, solids, top
+from rocks import ROCKS, boulders, rocks, scatter, solids, top
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -1934,7 +1934,7 @@ def build():
             # The walls come up around a lift, and the lifts keep their size.
             grow = 1 if group == "wall" else GROW
             yield {"group": group, **describe(wreck, grow)}, list(pieces(wreck, grow))
-    for rock in boulders() + rubble():
+    for rock in boulders() + scatter():
         yield stone(rock)
 
 
