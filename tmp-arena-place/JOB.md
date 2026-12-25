@@ -35,8 +35,8 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 | What | Number |
 | --- | --- |
 | Kinds of wrecks, small things | 12, 56 |
-| Wrecks on their sites, landmarks, far backdrops | 10, 2,200, 3 |
-| Hidden blocks that close low gaps | 902 |
+| Wrecks on their sites, landmarks, far backdrops | 10, 2,509, 3 |
+| Hidden blocks that close low gaps | 901 |
 | Lifts, lift pads, dressed lift plates | 32, 32, 64 |
 | A lift | floor 304 studs wide, shaft 360 wide and 384 deep |
 | Holes in the ground, spots with old ground around the hangar | 0, 0 |

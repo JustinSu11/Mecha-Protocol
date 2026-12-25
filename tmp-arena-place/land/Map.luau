@@ -1,7 +1,7 @@
 return {
 	side = 1600,
 	step = 10,
-	parts = 7,
+	parts = 9,
 	unit = 8,
 	lifts = {
 		Vector3.new(4400, 34.21, 400),
