@@ -107,7 +107,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 
 ## Alerts and boosts
 
-Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
+Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game. Since 2026-12-25 a rare part has a silent card at the top in the middle instead, so the rare-drop frame shows the old form. See [Server alerts](../DESIGN.md).
 
 | What | PC above, phone sideways below |
 | --- | --- |

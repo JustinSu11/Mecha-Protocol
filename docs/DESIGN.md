@@ -1484,7 +1484,7 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 | Only the player | A hit that counts, a kill, a heartbeat at low Power, their own mech that explodes |
 | The match | The last ten seconds before the launch for whoever is ready, the hangar door, the lift, the start, a win, a loss, a new level |
 | The hangar | The hum of the hall, plugging in and out, travel, and placing, removing, turning and painting parts |
-| Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards, alerts, invites, announcements |
+| Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards, the small alerts, invites |
 | The arena | Wind, and metal that groans somewhere far away |
 
 - **A weapon sounds like what it shoots.** Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." By names he meant "the part name like cannon vs railgun", so the kind of weapon decides and not the name of a single gun. Railguns and repair beams are energy, and their shots and hits sound electric. Every other gun shoots bullets, shells, darts or rockets. That sorting is Claude's reading. Armored Core 6 sorts its guns into [kinetic, energy and explosive](https://www.gamerevolution.com/guides/944868-armored-core-6-damage-types-kinetic-energy-explosive) the same way. Of the new sounds, only the cannon and its two hits are in the game.
@@ -1531,7 +1531,7 @@ Justin asked on 2026-12-21 to test the published game too, while it is private. 
 **The admin panel.** Justin asked on 2026-12-21 for an admin panel for him and Danny, with tester tools and moderation, and approved [its design](screens/README.md#admin-panel). Only the accounts in `src/server/Admins.luau`, and anyone in a Studio playtest, see the ADMIN button. On foot it is the last one in the menu at the left edge (Claude's choice). In a mech and in a match it is purple at the top left, moves out of the way of the match lines and the other buttons, and hides while a window or the builder is open. The server checks every press again. It has three tabs:
 
 - **Players:** give parts, crates, Scrap and XP; go to, bring, heal, god mode and freeze; kick, ban for 1 day, 7 days or forever, and wipe a save. Kick, ban and wipe ask once more first. A ban covers every server and the player's other accounts.
-- **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server; shut down the server; god mode and hiding for yourself; refill your kit, or play one visit as a new player: nothing you do or buy in it is kept, and your own save is back the time after.
+- **Match & me:** start the fight now, skip the break, end the fight with the normal pay; set how many squads of bots join each match, or none; announce to this server or every server, which shows a banner near the top of the screen, also in a match, with the word ANNOUNCEMENT before the text, no sound, for 6 seconds or longer for a longer text; shut down the server; god mode and hiding for yourself; refill your kit, or play one visit as a new player: nothing you do or buy in it is kept, and your own save is back the time after.
 - **Bans:** ban someone who isn't here by username or user ID, and a list of who is banned with Unban.
 
 **Testing a move between servers.** TEST MOVING, under Match & me, moves the admin to a new server and back ten times and shows how long it took, before each match gets a server of its own. With the 6 second lift ride, 9 of 10 moves into the arena within 20 seconds is fast enough and over 40 is not worth it, as Justin approved on 2026-12-24. In between it is slower than hoped but still worth it (Claude's choice, like the whole tool).
@@ -2196,7 +2196,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Server alerts**
 
-When a player gets something good, a small alert slides into the top right corner for everyone in that server who is in the hangar or a practice arena, such as "Dana pulled a Calamity Railgun from a Doomsday Crate!"
+When a player gets something good, a card slides in at the top in the middle for everyone in that server who is in the hangar or a practice arena. It has a small picture of the part, the grade's name in big letters, then the part's name, then who got it and how, such as "Dana pulled it from a Doomsday Crate · 0.25% chance · all servers" or "Dana made it from 10 parts". Justin asked for this on 2026-12-25: "No sound, just a notification near the top somewhere with an attention-grabbing rarity related border".
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -2206,12 +2206,13 @@ When a player gets something good, a small alert slides into the top right corne
 
 - Paid crates need a higher grade, because every one holds at least grade 8 and alerts for all of them would become noise.
 - Parts bought directly in the store or the Black Market don't trigger an alert, because there was no luck or work involved.
-- The alert uses the grade's color and shows a small picture of the part. Calamity stays 10 seconds and the others 6. Two show at once, and the rest wait.
-- **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The sizes and times are Claude's choices, after the small message lines of Sol's RNG.
-- Alerts have a short sound of their own. A God-Grade or Calamity-Grade part that someone got sounds bigger. Justin asked for sound on everything on 2026-12-23, so this replaces "visual only".
+- **The border is in the grade's color,** thicker than any other panel's, with a light that runs slowly around it. It grows in three steps: up to grade 9, grades 10 and 11 with a thicker border and a brighter light, and Calamity with the thickest, a soft glow and a band of light across the card. Nothing flashes, and the light stands still with Reduced Motion on. The steps are Claude's choice.
+- Calamity stays 10 seconds and the others 6. One card shows at a time, and the rest wait. It takes no clicks.
+- **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The card stands below the match text, the FIGHT button and the cards at the top, and waits where there is no room above the middle. The sizes and times are Claude's choices.
+- The card for a part has no sound. The small alerts in the corner, for squads, boosts and rewards, keep theirs.
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
-- Boosts for the whole server show above the alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
+- Boosts for the whole server show above the small alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
 - If a player opens several crates at once, the server sends one alert for the best part.
 - The server sends the alert. A client can't trigger one.
 - **It shows the odds** of the grade from that crate, such as "0.25% chance". For a Calamity part from a Kingpin Crate it is the chance that this crate had, after the climb. Justin approved rare-drop alerts with their odds on 2026-12-21, after Sol's RNG, whose server messages say "CHANCE OF 1 IN N". Fusing has no odds, so its alert has none.
