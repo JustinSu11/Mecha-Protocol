@@ -970,7 +970,7 @@ def put_debris(places, count=80):
 
 
 # Feet of cliffs that looked soft to the critic. The first blocks lie there.
-SOFT = ((-412, 2232),)
+SOFT = ((-412, 2232), (-420, 2192), (-424, 2150))
 
 
 def put_fallen(places, most=170, apart=130):
@@ -1013,9 +1013,10 @@ def put_fallen(places, most=170, apart=130):
     order = rise[foot] + random.uniform(0, 40, len(spots))
     for x, y in SOFT:
         order[np.hypot(AXIS[spots[:, 1]] - x, AXIS[spots[:, 0]] - y).argmin()] = -1
-    for row, column in spots[np.argsort(order)]:
+    for index in np.argsort(order):
+        row, column = spots[index]
         x, y = float(AXIS[column]), float(AXIS[row])
-        if any(math.hypot(x - a, y - b) < apart for a, b in found):
+        if order[index] >= 0 and any(math.hypot(x - a, y - b) < apart for a, b in found):
             continue
         if not lay(x, y, random.uniform(10, 15)):
             continue
