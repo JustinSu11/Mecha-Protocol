@@ -276,6 +276,8 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local isShop = text == "SHOP"
 	button.BackgroundColor3 = if isShop then ShopUi.colors.sell else ShopUi.colors.steel
 	button.BackgroundTransparency = if isShop then 0 else ShopUi.PANEL_FADE
+	-- View selects the lowest of these, so it lands on the shop.
+	button.SelectionOrder = if isShop then -1 else 0
 	-- Leaving is red on every screen.
 	local color = if isShop
 		then ShopUi.colors.sellInk
@@ -396,6 +398,23 @@ local function nameButton(button: TextButton, isNamed: boolean)
 	end
 end
 
+-- Puts a controller's button at the right of a wide button, or beside a square one.
+local function placeKey(key: TextLabel, button: TextButton)
+	local isSquare = button.Size.X.Offset <= EdgeColumn.HEIGHT
+	key.AnchorPoint = Vector2.new(if isSquare then 0 else 1, 0.5)
+	key.Position = UDim2.new(1, if isSquare then KEY_GAP else -KEY_GAP, 0.5, 0)
+end
+
+-- In a mech the D-pad switches weapons, so the shop's button names View, which makes Roblox select a button.
+local shopKey: TextLabel? = nil
+local function hintShop(button: TextButton, isOn: boolean)
+	local key = shopKey or ShopUi.key(button, "", KEY_HEIGHT)
+	shopKey = key
+	key.Text = KeyNames.pad(Enum.KeyCode.ButtonSelect)
+	key.Visible = isOn
+	placeKey(key, button)
+end
+
 -- Shows and places every button.
 local function arrange()
 	local made = fold
@@ -433,11 +452,14 @@ local function arrange()
 	place(burger, EdgeColumn.MENU)
 	crossBars(burger, isUnfolded)
 	made.dot.Visible = not isUnfolded and hasNews(shown)
-	-- In a mech the D-pad switches weapons.
+	-- In a mech the D-pad switches weapons, so the shop's button shows the way there instead.
 	made.key.Visible = not piloting and not isUnfolded and KeyNames.onPad()
-	local isSquare = burger.Size.X.Offset <= EdgeColumn.HEIGHT
-	made.key.AnchorPoint = Vector2.new(if isSquare then 0 else 1, 0.5)
-	made.key.Position = UDim2.new(1, if isSquare then KEY_GAP else -KEY_GAP, 0.5, 0)
+	placeKey(made.key, burger)
+	for _, edge in edges do
+		if edge.row == EdgeColumn.SHOP then
+			hintShop(edge.button, piloting and KeyNames.onPad())
+		end
+	end
 	made.back.Visible = isUnfolded
 	local low, far = Vector2.new(math.huge, math.huge), Vector2.zero
 	for at, edge in shown do

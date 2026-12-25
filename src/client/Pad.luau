@@ -279,7 +279,9 @@ local function link(shown: { GuiButton })
 	for at, button in shown do
 		button.NextSelectionUp = shown[PadPick.below(boxes, at, -1)]
 		button.NextSelectionDown = shown[PadPick.below(boxes, at, 1)]
-		button.NextSelectionLeft = shown[PadPick.beside(boxes, at, -1)]
+		-- Left doesn't go round the end: from the left edge it would jump to FIGHT, and A would queue by accident.
+		local left = PadPick.beside(boxes, at, -1)
+		button.NextSelectionLeft = if boxes[left].x < boxes[at].x then shown[left] else button
 		button.NextSelectionRight = shown[PadPick.beside(boxes, at, 1)]
 	end
 end
@@ -401,13 +403,17 @@ local function step(seconds: number)
 		local selected = GuiService.SelectedObject
 		if not KeyNames.onPad() or not selected or not isShown(selected) then
 			leaveMenu()
-		else
-			-- More of them show once a folded menu opens.
-			local shown = shownMenu()
-			if #shown ~= linked then
-				link(shown)
-			end
 		end
+	end
+	-- View selects one of them too, also in a mech, which has other ones. More of them show once a folded menu opens.
+	local picked = GuiService.SelectedObject
+	if picked and picked:IsA("GuiButton") and table.find(menu, picked) then
+		local shown = shownMenu()
+		if #shown ~= linked then
+			link(shown)
+		end
+	else
+		linked = 0
 	end
 	if not open or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then
 		return
