@@ -68,8 +68,9 @@ def without_specks(mask, smallest):
     return mask
 
 
-def paint(height, slope, roads, second=None, plain=True):
-    """What each cell of the ground is made of. `plain` is for maps without crust and gravel."""
+def paint(height, slope, roads, second=None, plain=True, earth=None):
+    """What each cell of the ground is made of. `plain` is for maps without crust and gravel, and
+    `earth` is where something pushed loose earth together."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -100,6 +101,9 @@ def paint(height, slope, roads, second=None, plain=True):
         kind[without_specks(fell & below, 30)] = GRAVEL
     if second is not None:
         kind[second] = SECOND
+    if earth is not None:
+        rock &= ~earth
+        kind[earth & (noise(shape, 40, 15) + slope / 24 > 1)] = GRAVEL
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
     bends = noise(shape, 110, 1) * 5 + noise(shape, 34, 2) * 1.2
     soft = noise(shape, 110, 6) * 4
@@ -113,9 +117,19 @@ def paint(height, slope, roads, second=None, plain=True):
         if not plain:
             # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
             half = half * np.clip(0.94 + noise(shape, 380, 15) * 0.13, 0.7, 1.12)
+            # One that ends in the open gets thinner and is lost in the sand.
+            left = np.ones(len(mine))
+            for n in np.unique(mine[:, 2]):
+                line = mine[:, 2] == n
+                points = mine[line, :2]
+                gone_by = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
+                for end, far in ((points[0], gone_by), (points[-1], gone_by[-1] - gone_by)):
+                    if np.hypot(*(roads[numbers != n, :2] - end).T).min() > 90:
+                        left[line] = np.minimum(left[line], np.clip(far / 240, 0, 1) ** 0.7)
+            half = half * np.clip(left[which] + noise(shape, 50, 17) * 0.12 * (left[which] < 1), 0, 1)
             if is_side:
                 gone = np.zeros(len(mine))
-                for n in np.unique(mine[:, 2])[::4]:
+                for n in np.unique(mine[:, 2])[1::4]:
                     line = mine[:, 2] == n
                     gone[line] = np.sin(np.linspace(0, np.pi, line.sum())) ** 0.5
                 half = half * (1 - np.clip(gone[which] * 1.5 + noise(shape, 90, 16) * 0.35, 0, 1) * (gone[which] > 0))
@@ -169,7 +183,8 @@ def main(source, folder, looks=None):
     axis = (np.arange(side) + 0.5) * CELL - RADIUS
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
-    kind = paint(height, slope, land["roads"], second, plain=looks is not None)
+    earth = land["earth"][:-1, :-1] if "earth" in land else None
+    kind = paint(height, slope, land["roads"], second, plain=looks is not None, earth=earth)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

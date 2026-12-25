@@ -1407,6 +1407,11 @@ def fallen_giant():
         on = lambda a, r_, x=x: Vector((x, math.cos(a) * r_ * 1.08, z - 70 + math.sin(a) * r_))
         for k, (a0, a1) in enumerate(zip(angles, angles[1:])):
             middle = (a0 + a1) / 2
+            if (i, k) in ((3, 4), (3, 5)):  # what tore its side open broke this rib too
+                near, far, out = (on(a0, r), on(a1, r), 10) if k == 4 else (on(a1, r), on(a0, r), 22)
+                tip = near.lerp(far, 0.55) + Vector((14, 0, 0)) + (near - Vector((x, 0, z - 70))).normalized() * out
+                w.bar("dark", "rust", near, tip, 20, 13, cut=1.6)
+                continue
             w.bar("slate", "steel", on(a0, r), on(a1, r), 20, 15, cut=1.6)
             w.block(
                 (20, 15, (on(a1, r) - on(a0, r)).length + 4), along(on(a0, r), on(a1, r)) @ move(0, 0, (on(a1, r) - on(a0, r)).length / 2)
@@ -1415,12 +1420,32 @@ def fallen_giant():
                 w.box("ochre", "hazard", (28, 26, 8), Matrix.Translation(on(middle, r + 9)) @ turn(math.degrees(middle) - 90, "X"), cut=1.4)
             shown = k in (4, 5, 6, 7, 8, 9) or (k in (3, 10, 11) and (i * 7 + k) % 4)
             # It lost these when it fell, and its ribs show.
-            shown = shown and (i, k) not in ((0, 5), (0, 9), (1, 8), (2, 4), (2, 10), (3, 7), (3, 8))
+            shown = shown and (i, k) not in ((0, 5), (0, 9), (1, 8), (2, 10), (3, 8), *((i_, k_) for i_ in (2, 3) for k_ in (4, 5, 6)))
             if i < 4 and shown:
                 plate = Matrix.Translation(on(middle, r + 14) + Vector((54, 0, 0))) @ turn(math.degrees(middle) - 90, "X")
-                w.box("sage", "hull" if (i + k) % 3 == 0 else "skin", (101, 46, 13), plate, (0.95, 0.93), cut=2.6, sides="plain")
+                look = "hull" if (i + k) % 3 == 0 else "skin"
+                burnt = (i, k) in ((1, 4), (1, 5), (1, 6), (2, 3), (2, 7), (3, 7))  # around the hole in its side
+                w.box("dark" if burnt else "sage", look, (101, 46, 13), plate, (0.95, 0.93), cut=2.6, sides="plain")
                 w.box("slate", "machine", (96, 40, 8), plate @ move(0, 0, -9), cut=0.0)
                 w.block((101, 46, 18), plate)
+    for i in range(5):  # the ribs go on into the ground
+        x, r = -210 + i * 108, 150 - 1.92 * (i * 2 - 5) ** 2
+        for side in (-1, 1):
+            end = Vector((x, side * math.cos(math.radians(32)) * r * 1.08, z - 70 - math.sin(math.radians(32)) * r))
+            deep = end + Vector((0, -side * 20, -62))
+            w.bar("slate", "steel", end, deep, 20, 15, cut=1.6)
+            w.block((20, 15, (deep - end).length), along(end, deep) @ move(0, 0, (deep - end).length / 2))
+    for x, y, long, paint in (
+        (20, 26, 62, "ochre"),
+        (46, 34, 88, "slate"),
+        (71, 22, 50, "red"),
+        (150, 30, 74, "slate"),
+        (176, 24, 46, "ochre"),
+    ):
+        top = Vector((x, y, z + 74))  # hoses hang out of the hole
+        bend = top + Vector((4, 26, -long * 0.45))
+        w.pipe(paint, "calm", top, bend, 4.2, 2, 6)
+        w.pipe(paint, "calm", bend, bend + Vector((-5, 5, -long * 0.55)), 4.2, 2, 6)
     # The spine lies on a beam from the hips to the shoulders, which stands on the hoops.
     for x in (-137, 133):
         w.box("slate", "steel", (270, 34, 26), move(x, 0, z + 80), cut=2)
@@ -1508,6 +1533,44 @@ def fallen_giant():
         ledge = [at(330, side * 270, z + 90), at(194, side * 270, z + 90)]
         w.box("ochre", "steel", (136 * unit, 2.4, 0.2), Matrix.Translation((ledge[0] + ledge[1]) / 2))
         rail(w, "ochre", [p + Vector((0, side * 1.2, 0)) for p in ledge], gap=5)
+    return w
+
+
+def fallen_plate():
+    """A plate from the hole in the giant's side: four boards of armor on ribs, torn off at one end."""
+    w = Wreck("FallenPlate", 52, Matrix.Scale(1.55, 4), 36)
+    for k, (y, long) in enumerate(((-17.2, 101), (-5.7, 84), (5.7, 95), (17.2, 70))):
+        w.box("sage", "hull" if k % 2 else "skin", (long, 11.3, 13), move(long / 2 - 50.5, y, 0), cut=1.6)
+        w.box("red", "rust", (13, 10.4, 4), move(long - 46, y, 1.5 - k % 2 * 3) @ turn((-30, 24, -14, 38)[k], "Y"), (0.7, 0.75), cut=0.8)
+    w.box("slate", "machine", (66, 40, 9), move(-15, 0, -10), cut=0.8)
+    for x in (-43, -15, 13):
+        w.box("slate", "steel", (8, 51, 10), move(x, 0, -13), (1, 0.94), cut=1.2)
+    w.box("ochre", "hazard", (24, 26, 7), move(-33, 0, 9), (0.86, 0.86), cut=1.4)
+    for x, y, long in ((26, -12, 30), (22, 9, 42)):  # what ran along its back is torn off too
+        w.pipe("slate", "calm", (x - 22, y, -12), (x + long, y * 1.3, -15), 2.6, 2, 6)
+    w.block((96, 46, 24), move(-2, 0, -4))
+    return w
+
+
+def fallen_rib():
+    """A piece of the giant's ribs with two plates still on it. Both ends stick in the ground, so it stands like an arch."""
+    w = Wreck("FallenRib", 53, Matrix.Scale(1.55, 4), 36)
+    r, angles = 150, [math.radians(49 + k * 16.4) for k in range(6)]
+    on = lambda a, r_: Vector((math.cos(a) * r_, 0, math.sin(a) * r_ - 114))
+    for k, (a0, a1) in enumerate(itertools.pairwise(angles)):
+        middle, p, q = (a0 + a1) / 2, on(a0, r), on(a1, r)
+        w.bar("slate", "steel", p, q, 15, 20, cut=1.6)
+        w.block((20, 15, (q - p).length + 4), along(p, q) @ move(0, 0, (q - p).length / 2))
+        out = Matrix.Translation(on(middle, r + 9)) @ turn(90 - math.degrees(middle), "Y")
+        if k in (0, 3):
+            w.box("ochre", "hazard", (26, 28, 8), out, cut=1.4)
+        if k in (1, 2):  # the plates sit to one side, as they did between two ribs
+            plate = out @ move(0, 34 if k == 1 else 30, 5) @ turn(0 if k == 1 else 11, "X")
+            w.box("sage", "hull", (46, 88 if k == 1 else 74, 13), plate, (0.93, 0.95), cut=2.4, sides="plain")
+            w.box("slate", "machine", (40, 78 if k == 1 else 64, 8), plate @ move(0, 0, -9))
+            w.block((46, 86, 18), plate)
+    for a, more in ((angles[0], 18), (angles[-1], -18)):  # broken off at both ends, under the ground
+        w.box("red", "rust", (17, 13, 20), Matrix.Translation(on(a, r)) @ turn(90 - math.degrees(a) + more, "Y"), (0.6, 0.7), cut=1.2)
     return w
 
 
@@ -1754,7 +1817,7 @@ MODULES = {
         train_wreck,
     )
 }
-FIXED = {f.__name__: f for f in (fallen_giant, plate_wall, giant_hand, scrap_heap, giant_leg, plate_wall_2)}
+FIXED = {f.__name__: f for f in (fallen_giant, plate_wall, giant_hand, scrap_heap, giant_leg, plate_wall_2, fallen_plate, fallen_rib)}
 WALL = {blast_wall.__name__: blast_wall}
 
 

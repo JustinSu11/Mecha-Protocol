@@ -554,20 +554,33 @@ def fill_under(h, giant):
     is a wedge that mechs drive into and hang in."""
     roof = underside(giant)
     low = (roof > h) & (roof < h + LOWEST_ROOF)
+    # Under something as thin as a rib there is no room to get stuck, and the ground would only make a cone there.
+    low = nd.distance_transform_edt(~(nd.distance_transform_edt(low) > 5)) <= 5
     away, (row, column) = nd.distance_transform_edt(~low, return_indices=True)
     return np.maximum(h, (roof + 2)[row, column] - away * CELL * 2.5)
 
 
 def crashed(h, road, giant):
-    """What the giant did to the ground when it fell: earth piled up where it touches, highest on the side it slid to, and two
-    grooves that its feet cut behind it."""
-    near = (underside(giant) < h + 5) & (road > 120)
+    """What the giant did to the ground when it fell: earth piled up against it in slopes that a mech can climb, highest on the
+    side it slid to, and two grooves that its feet cut behind it. Also returns where that earth lies."""
+    roof, before = underside(giant), h
+    near = (roof < h + 5) & (road > 120)
     away = nd.distance_transform_edt(~near) * CELL
+    keep = smooth((road - 128) / 40)
+    # Where it lies on the edge of a cliff, the earth reaches down to its foot. Rock like a pedestal looks as if someone had set
+    # the giant down on it.
+    rows, columns = (slice(v.min() - 45, v.max() + 46) for v in np.nonzero(near))
+    side = np.arange(-40, 41) * CELL
+    cone = -0.56 * np.hypot(side[:, None], side[None, :])
+    earth = np.full_like(h, -9e3)
+    earth[rows, columns] = nd.grey_dilation(np.where(near, h, -9e3)[rows, columns], structure=cone)
+    earth += noise(60, 35, 2) * np.clip(away / 12, 0, 1) * 4
+    h = np.where(near, h, h + np.maximum(earth - h, 0) * keep)
+    h = np.where((away > 0) & (away < 180), nd.gaussian_filter(h, 1.5), h)
     # It slid north and east, so there is more of it than on the other sides.
     under = nd.gaussian_filter(near.astype(np.float32), 9)
     ahead = nd.shift(under, (8, 8), order=1) - nd.shift(under, (-8, -8), order=1)
     tall = (7.5 + 9 * np.clip(ahead, -0.5, 0.5)) * (1 + 0.28 * np.clip(noise(70, 31, 2), -1.5, 1.5))
-    keep = smooth((road - 128) / 40)
     h = h + nd.gaussian_filter(tall * smooth(1 - (away - 6) / (12 + tall * 3.2)), 2) * keep
     feet = np.argwhere(near)
     for side in (-1, 1):
@@ -578,7 +591,7 @@ def crashed(h, road, giant):
         off = np.abs(X - x - side * behind * 26 - noise(90, 33 + side, 1) * 5)
         on = (Y < y + 20) * np.clip((1 - behind) * 4, 0, 1) * keep
         h = h - 5.5 * smooth(1 - off / 24) * on + 2.6 * np.exp(-(((off - 31) / 9) ** 2)) * on
-    return h
+    return h, nd.binary_dilation(h - before > 3, iterations=4)
 
 
 def carve(h, lines, half):
@@ -723,7 +736,7 @@ def main(giant, out):
     h = fins(h, road, extra, pads)
     h = around_giant(h, road, np.load(giant))
     h = soften(level_wrecks(level_sites(break_rock(h))), pads)
-    h = crashed(fill_under(h, np.load(giant)), road, np.load(giant))
+    h, earth = crashed(fill_under(h, np.load(giant)), road, np.load(giant))
     sites = np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float)
     h = drifts(h, road, pads, sites)
     gy, gx = np.gradient(h, CELL)
@@ -736,6 +749,7 @@ def main(giant, out):
         roads=np.concatenate([np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)]),
         pads=pads,
         sites=sites,
+        earth=earth,
     )
     print("heights", h[RAD < R].min(), "to", h[RAD < R].max())
 

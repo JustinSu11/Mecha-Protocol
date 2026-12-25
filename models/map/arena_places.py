@@ -37,6 +37,16 @@ BIGGEST, SMALL = 66, 24
 OVERHEAD = 140
 GIANT = Matrix.Translation((0, -40, 0))
 WALLS = (wrecks.plate_wall, wrecks.giant_hand, wrecks.scrap_heap, wrecks.giant_leg, wrecks.plate_wall_2)
+# What the giant lost when its side was torn open, on a trail from the hole: where, turned how far, tilted how far (in degrees)
+# and how deep it sticks in the ground.
+LOST = (
+    (wrecks.fallen_plate, -420, 420, 20, 34, 10),
+    (wrecks.fallen_rib, -640, 260, 75, 0, 14),
+    (wrecks.fallen_plate, -560, -330, 115, -52, 4),
+    (wrecks.fallen_plate, -880, 330, 200, 24, 14),
+    (wrecks.fallen_plate, 470, 330, 160, 41, 6),
+    (wrecks.fallen_plate, 760, -230, 60, -30, 10),
+)
 SITE_ORDER = (
     "power_plant",
     "container_yard",
@@ -396,7 +406,9 @@ def put_stones(land, taken, free=None, most=280):
     slope = ndimage.gaussian_filter(land.slope, 1.5)
     seen = (slope > 20) | (np.hypot(across, along) > RADIUS - 60)
     for x, y, far in taken:
-        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
         seen[rows, columns] |= np.hypot(across[rows, columns] - x, along[rows, columns] - y) < far
     empty = ndimage.distance_transform_edt(~seen) * CELL
     # Roads, lifts and sites stay clear.
@@ -428,11 +440,44 @@ def put_stones(land, taken, free=None, most=280):
             continue
         empty = np.minimum(empty, np.maximum(far - 20, 0))
         up = Vector((-a, -b, 1)).normalized()
-        turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(
+            random.uniform(0, 6.28), 4, "Z"
+        )
         size = float(random.uniform(0.85, 1.3))
         found.append((x, y, float(middle) - off * 0.4, turned, size, int(random.integers(1, 4))))
     print(f"{len(found)} groups of stones, and {widest * 2 * wrecks.GROW:.0f} studs is the widest empty circle")
     return found
+
+
+def put_lost(places, walls):
+    """The pieces of the giant around it. Each may move up to 260 studs to a place where it bars no way."""
+    land, count = places.land, 0
+    for make, x0, y0, turned, tilt, deep in LOST:
+        piece = make()
+        for far, way in [(0, 0)] + [
+            (far, way) for far in (50, 100, 150, 200, 260) for way in np.arange(0, 6.2, math.pi / 4)
+        ]:
+            x, y = x0 + far * math.cos(way), y0 + far * math.sin(way)
+            row, column = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
+            free = (
+                np.hypot(*(land.pads - (x, y)).T).min() >= 200
+                and land.road[row, column] >= 130
+                and land.slope[row, column] <= 26
+            )
+            if not free or any(math.hypot(x - a, y - b) < 170 for a, b in walls):
+                continue
+            frame = Matrix.Translation((x, y, land.at(x, y) - deep)) @ Matrix.Rotation(math.radians(turned), 4, "Z")
+            frame = frame @ Matrix.Rotation(math.radians(tilt), 4, "X")
+            circles = land.circles(boxes(piece, frame))
+            if places.fits(circles, 1000):
+                places.circles += circles
+                places.add(piece.name, frame)
+                walls.append((x, y))
+                count += 1
+                break
+        else:
+            print("no room for", piece.name, "at", x0, y0)
+    print(count, "pieces of the giant around it")
 
 
 def game(place):
@@ -450,9 +495,14 @@ def fix(land, path):
     places = Places(land, circles)
     places.add("FallenGiant", GIANT)
     walls = put_walls(places, Covers(land, list(circles)).find())
+    put_lost(places, walls)
     put_rocks(places, [tuple(box[:, :2].mean(0)) for box in giant] + walls)
     # What keeps the ground from being empty, and how wide it is.
-    seen = [(*box[:, :2].mean(0), 30) for box in giant] + [(x, y, 60) for x, y in walls] + [(x, y, 290) for x, y, _ in land.sites]
+    seen = (
+        [(*box[:, :2].mean(0), 30) for box in giant]
+        + [(x, y, 60) for x, y in walls]
+        + [(x, y, 290) for x, y, _ in land.sites]
+    )
     seen += [(x, y, 80) for x, y in land.pads] + [(*place["at"][:1], -place["at"][2], 40) for place in places.fixed]
     for index, (x, y, z, turned, size, kind) in enumerate(put_stones(land, seen)):
         places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
@@ -460,7 +510,11 @@ def fix(land, path):
             way, radius = index * 2.4, 8 + index % 7
             px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
             frame = Matrix.Translation((px, py, land.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
-            places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=[round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)])
+            places.add(
+                f"Boulder{index // 4 % 6 + 1}",
+                frame,
+                scale=[round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)],
+            )
     with open(path) as file:
         listed = json.load(file)
     listed["fixed"] = [game(place) for place in places.fixed] + list(stadium.places())
@@ -478,7 +532,7 @@ def fix(land, path):
 
 def check(land, path, part):
     made = {name: make() for name, make in wrecks.MODULES.items()}
-    pieces = {make().name: make for make in (wrecks.fallen_giant, *WALLS)}
+    pieces = {make().name: make for make in (wrecks.fallen_giant, *WALLS, wrecks.fallen_plate, wrecks.fallen_rib)}
     with open(path) as file:
         fixed = json.load(file)["fixed"]
     circles = []

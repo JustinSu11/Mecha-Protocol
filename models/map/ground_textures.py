@@ -155,7 +155,7 @@ def rock():
     index = np.searchsorted(ends, level) % len(ends)
     starts = np.r_[0, ends[:-1]]
     within = (level - starts[index]) / (thick[index] / thick.sum())
-    out, tone = pick.uniform(-1, 1, len(ends))[index], pick.uniform(0.74, 1.1, len(ends))[index]
+    out, tone = pick.uniform(-1, 1, len(ends))[index], pick.uniform(0.8, 1.08, len(ends))[index]
     # Every layer broke along lines of its own, and a few cracks go through many of them.
     x = np.mgrid[0:SIDE, 0:SIDE][1] / SIDE + soft(0.12, 65, (1, 0.7)) * 0.006 + rough(0.02, 66) * 0.0016
     gap, block = np.ones((SIDE, SIDE)), np.zeros((SIDE, SIDE))
@@ -167,16 +167,20 @@ def rock():
         gap[here] = far
         side = (x[here] % 1) > np.r_[lines - 1, lines, lines + 1][which]
         block[here] = pick.uniform(-1, 1, count)[(which % count + side) % count]
-    deep = np.ones((SIDE, SIDE))
-    for k, line in enumerate((0.07, 0.31, 0.52, 0.86)):
-        wander = soft(0.25, 70 + k, (0.3, 1)) * 0.012 + rough(0.05, 74 + k, (0.4, 1)) * 0.004
-        far = np.abs((x - line + wander + 0.5) % 1 - 0.5)
-        deep = np.minimum(deep, smooth(0, 0.007, far) + smooth(0.2, 1.2, soft(0.16, 80 + k)))
-    cracks = np.minimum(smooth(0, 0.0045, gap) * 0.5 + 0.5, np.clip(deep, 0, 1))
-    lip = smooth(0, 0.1, within) * smooth(1, 0.93, within)
-    fine = rough(0.03, 68, (0.5, 3))
-    height = out * 0.006 + block * 0.0035 + cracks * 0.007 + lip * 0.004 + fine * 0.0009
-    light = tone * (0.66 + 0.2 * cracks + 0.12 * lip) * (1 + block * 0.08) + fine * 0.03
+    # A crack is open in one place and closed in the next, and so is the gap between two layers. Even lines around every block
+    # look drawn, and one long crack shows where the picture repeats.
+    open_ = smooth(-0.9, 0.9, soft(0.05, 70, (0.5, 1)))
+    wide = 0.0022 + 0.0035 * smooth(0.2, 1.4, soft(0.09, 71, (0.5, 1)))
+    cracks = 1 - open_ * (1 - smooth(0, wide, gap))
+    edge = smooth(-1, 0.8, soft(0.06, 72, (1, 0.5)))
+    lip = 1 - edge * (1 - smooth(0, 0.1, within) * smooth(1, 0.93, within))
+    # Thin beds that follow the layers and fade in and out.
+    line = np.random.default_rng(73).standard_normal(260)
+    beds = np.interp((level * 260) % 260, np.arange(261), np.r_[line, line[0]]) * smooth(-0.6, 1.6, soft(0.07, 74, (1, 0.35)))
+    pits = rough(0.035, 68, (1, 1.3), 6)
+    chips = np.minimum(pits + 0.7, 0)
+    height = out * 0.006 + block * 0.003 + cracks * 0.006 + lip * 0.004 + beds * 0.0007 + pits * 0.0006 + chips * 0.0008
+    light = tone * (0.72 + 0.14 * cracks + 0.13 * lip) * (1 + block * 0.05) * (1 + beds * 0.03 + pits * 0.022 + chips * 0.03)
     return light * shade(height, 0.5), height, 0.03
 
 
