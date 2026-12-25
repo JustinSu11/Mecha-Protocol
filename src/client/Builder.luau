@@ -887,8 +887,9 @@ local function open(
 		missing.destroy()
 		GuiService.TouchControlsEnabled = true
 		closed()
-		-- The builder's camera looked any way, so back at the pilot it could face a wall instead of the mech they just built.
-		task.spawn(StartView.clear)
+		-- The builder's camera looked any way, so back at the pilot it could face a wall instead of the mech they just
+		-- built. At the desk the pilot faces the desk, and the mech stands beside them.
+		task.spawn(StartView.clear, true)
 	end
 
 	-- Takes off the loose parts first. Returns whether the server took the build.
