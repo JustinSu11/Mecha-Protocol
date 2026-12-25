@@ -103,6 +103,7 @@ local world = StandIns.server({
 		piloted = function() end,
 		setInRig = function() end,
 	},
+	["server/Tracking"] = StandIns.silent(),
 	["server/Admins"] = {
 		isAdmin = function()
 			return false
