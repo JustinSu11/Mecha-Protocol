@@ -19,7 +19,8 @@ takes the place of the first arena, 16,200 studs beside the hangar. The hangar s
 
 1. Open its file, highest graphics quality. In Edit, in a `task.spawn`: `require(game.ServerStorage.NewArena.Build).ground()`, up to
    6 minutes. It ends with a line that starts with `MAPTEST the ground`. `compare` says how far the ground is off the plan.
-2. In a `task.spawn`: `require(game.ServerStorage.NewArena.Build).wrecks()`. It should say 12 modules, and at the end how many meshes
+2. In a `task.spawn`: `require(game.ServerStorage.NewArena.Build).wrecks()`. Run it from the command bar or a plugin,
+   because a normal script may not set the wrecks' pictures. It should say 12 modules, and at the end how many meshes
    and solid shapes stand. The same scripts on a stand-in of the place gave: `crevasse` 717 and 800, `fairground` 2865 and 969,
    `slag_works` 745 and 923, `dry_dock` 781 and 1083, `glacier` 3338 and 1004, `watch_hill` 2723 and 698, `caldera` 1173 and 866. **Save the file on the disk.** Note the size of the file, the seconds and Studio's memory.
 3. Pictures with `require(game.ServerStorage.NewArena.Look).at(name)`: `hero`, `air`, `low`, `back`, `far`, `edge`, 1600 wide, as
