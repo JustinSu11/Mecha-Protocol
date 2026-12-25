@@ -82,6 +82,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 | 2 | 3.5 to 4.6, the first arena 4.8 | no fair at the fairground, crates for dead mechs, smeared cliff edges, ball-shaped trees, water like a sticker | stops of each map's show in front of the lifts, wrecks and cliffs of the first arena's seventh round, new tree crowns, gravel shores |
 | 3 (three maps) | 3.9 to 4.9, the first arena 5.3 | the crystals, coral and trees of a map in hardly any first view, plants in the color of the rock, a needle in the color of the cliffs, a fair of specks | crystals, coral and trees around the lifts, plants in a color of their own, a dark needle |
 | 4 | 4.0 to 5.1, the first arena 4.9 and 5.5 | nothing at the foot of the cliffs, small things spread too thin, rock and ground of one color, a wave like a wall | fallen blocks at the cliffs, twice as many stops, one beside the other, new rock and road colors, a wave of ice sheets with icicles and snow, a stronger geyser |
+| 5 (Dry Dock, the first arena's setup) | 5.8, by point 5 to 7 | small things like litter, borders of ground like cut paper, nothing that leads to the arch from the air, crates for wrecks | streets on trodden ground, one hue from loose ground to road, and from now on pictures out of Roblox instead of drawings |
 
 What they taught, on top of the rules above:
 
@@ -103,5 +104,9 @@ What they taught, on top of the rules above:
   other. `Rock.mesh` in `nature.py` stops now at a mesh with a negative volume.
 - A change to a landmark can close a way under it. Icicles that end lower than 105 design studs cut two lifts off, so run the test matches
   (`mixes.py`) after each one.
+- A tent, a boat or a cabin alone is litter to somebody 40 times as tall. In a street it reads as a place: what is tall behind, the
+  houses wall to wall, a road, what is parked in front, and trodden ground under all of it (`camps.py`).
+- Roblox makes a pale ground about 2.3 times as bright as its color, so salt, snow and sand burn out sooner than in a drawing. Studio can
+  show meshes that nobody uploaded (`AssetService:CreateEditableMesh` in a plugin), so look there first.
 - All eight arenas get the same brief, the same kinds of pictures and the same bar: 8 on all eight points. A grade next to another map says
   nothing about the bar.
