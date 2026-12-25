@@ -7,7 +7,7 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
-local Instance, CFrame, Vector3 = roblox.Instance, roblox.CFrame, roblox.Vector3
+local Instance, CFrame, Vector3, Enum = roblox.Instance, roblox.CFrame, roblox.Vector3, roblox.Enum
 local V = Vector3.new
 
 -- What Lune's instances can't do by themselves.
@@ -262,11 +262,18 @@ local services = {
 			part.MeshId = `rbxassetid://{id}`
 			return part
 		end,
-		CreateSurfaceAppearanceAsync = function(_, maps)
-			for _, content in maps do
-				assert(names[byId(content)], "an unknown picture")
+		-- As in Studio on 2026-12-25: it doesn't take uploaded pictures.
+		CreateSurfaceAppearanceAsync = function()
+			error("AssetService:CreateSurfaceAppearance: ColorMap value should be an EditableImage Content")
+		end,
+	},
+	ContentProvider = {
+		PreloadAsync = function(_, addresses, tell)
+			for _, address in addresses do
+				local id = tonumber(string.match(address, "^rbxassetid://(%d+)$"))
+				assert(names[id], "an unknown picture")
+				tell(address, if broken[id] then Enum.AssetFetchStatus.Failure else Enum.AssetFetchStatus.Success)
 			end
-			return Instance.new("SurfaceAppearance")
 		end,
 	},
 	EncodingService = {},
@@ -481,6 +488,11 @@ refuses("the mesh FarTown", function()
 end, function()
 	table.clear(broken)
 end)
+refuses("the picture StadiumCrowd", function()
+	broken[ids.StadiumCrowd] = true
+end, function()
+	table.clear(broken)
+end)
 refuses("the mesh cottage_bone", function()
 	names[ids.cottage_bone], names[ids.Boulder1] = "Boulder1", "cottage_bone"
 end, function()
@@ -492,6 +504,35 @@ same(before, sum())
 -- There and back.
 expect("build", "ARENA OK")
 print(table.concat(lines, "\n"))
+-- Every painted wreck shows the uploaded pictures, and only those.
+do
+	local color, crowd, screen = 0, 0, 0
+	for _, item in root.SoloYard.Arena:GetDescendants() do
+		if item:IsA("SurfaceAppearance") then
+			local id = tonumber(string.match(tostring(item.ColorMap), "(%d+)$"))
+			if id == ids.WreckColor then
+				color += 1
+				assert(item.AlphaMode == Enum.AlphaMode.TintMask, "the paint covers the whole wreck")
+				for property, name in
+					{ NormalMap = "WreckNormal", RoughnessMap = "WreckRough", MetalnessMap = "WreckMetal" }
+				do
+					assert(
+						string.match(tostring(item[property]), "(%d+)$") == tostring(ids[name]),
+						`{property} is wrong`
+					)
+				end
+			elseif id == ids.StadiumCrowd then
+				crowd += 1
+			elseif id == ids.StadiumScreen then
+				screen += 1
+			else
+				error(`{item:GetFullName()} shows {item.ColorMap}`)
+			end
+		end
+	end
+	print(`ok: {color} painted meshes, {crowd} with the crowd and {screen} with the screens`)
+	assert(color > 100 and crowd > 0 and screen > 0, "pictures are missing")
+end
 expect("check", "ARENA OK")
 expect("build", "ARENA WRONG", "earlier build")
 yard:SetAttribute("GiantOutside", true)

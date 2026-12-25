@@ -10,6 +10,7 @@
 -- Every run ends with a line ARENA OK or ARENA WRONG.
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local HttpService = game:GetService("HttpService")
 local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -238,6 +239,36 @@ local function load()
 		end
 	end
 	print(`ARENA {count} meshes loaded`)
+	-- A picture that can't be loaded stays white without an error, so ask for each one, three times at most.
+	local pictures, last = {}, {}
+	for name, number in ids do
+		if not sizes[name] then
+			pictures[`rbxassetid://{number}`] = name
+		end
+	end
+	for _ = 1, 3 do
+		local open = {}
+		for address in pictures do
+			table.insert(open, address)
+		end
+		if #open > 0 then
+			ContentProvider:PreloadAsync(open, function(address, status)
+				last[address] = status
+				if status == Enum.AssetFetchStatus.Success then
+					pictures[address] = nil
+				end
+			end)
+		end
+	end
+	for address, name in pictures do
+		print(`ARENA the picture {name} ({address}): {last[address]}`)
+		if last[address] == Enum.AssetFetchStatus.Failure then
+			table.insert(wrong, `the picture {name} ({address}) doesn't load`)
+		end
+	end
+	if next(pictures) == nil then
+		print("ARENA all pictures loaded")
+	end
 	if #wrong > 0 then
 		return nil, wrong
 	end
