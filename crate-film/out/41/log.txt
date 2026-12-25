@@ -1,0 +1,4 @@
+Job 41, 25 December, from 19:24 UTC. Commit 5cf87395.
+207 pictures, identical to the commit, COUNT.txt says 207. 257 meshes and 4 looks in 11 s. No red line, no missing picture.
+Steps 3 to 5, 19:25 to 19:27 UTC: 27 stills, 6 lamps, 3 noair, 12 weak. Cut out of one recording of our own window in front, 1920x1080. noair changed 9 things at 8.6 s, 9 at 14.8 s, 5 at 26 s. EditQualityLevel is back at Level21.
+View Selector (small cube, upper right): still on. No setting for it can be reached by script, and I did not use the mouse.
