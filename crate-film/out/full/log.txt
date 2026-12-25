@@ -2,3 +2,8 @@ JOB-29, film-job29.rbxl from 7bba30c0 and tmp/hangar-play bb309ec4, Edit, qualit
 SETUP true, 8141 meshes, 3631 plain parts, 36 s. STILL THERE lists only pieces of SoloYard.Elevator and WalkthroughStart
 FILM true 8.6 s stands. 257 meshes and 4 looks made in memory in 10 s
 Red: ContentId rbxassetid://138085518828527 failed: No asset content representation found while do_not_fallback_to_baseline is set to true
+
+Local fix, only in the open copy: Studio draws the 2048 sheets at 1024, so every ImageRect showed 2 x 2 cells (still-8.6.png).
+  player.luau: ImageRectSize and ImageRectOffset of the sheets divided by 2, the torn-* walls 512 -> 256. Everything after still-8.6.png has it.
+FILM 0 to 27.65: 57 pictures a second, slowest 234 ms, view 1920, 1080
+film-1.mp4: the film starts at about 1.0 s of the file, after black
