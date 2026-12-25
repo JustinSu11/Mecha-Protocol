@@ -1,6 +1,7 @@
 --!strict
 -- The pictures of the Kingpin film on Roblox. The names are those of the files, and 0 means it isn't uploaded yet.
 local KingpinPictures: { [string]: number } = {
+	["glint-1"] = 0,
 	["fall-1"] = 0,
 	["fall-2"] = 0,
 	["fall-3"] = 0,
@@ -49,10 +50,6 @@ local KingpinPictures: { [string]: number } = {
 	["show-5"] = 0,
 	vignette = 0,
 	["crater-heat"] = 0,
-	sun = 0,
-	disc = 0,
-	["corona-1"] = 0,
-	["corona-2"] = 0,
 	["sky-day1-1"] = 0,
 	["sky-day1-2"] = 0,
 	["sky-day2-1"] = 0,
@@ -63,6 +60,14 @@ local KingpinPictures: { [string]: number } = {
 	["sky-day4-2"] = 0,
 	["sky-day5-1"] = 0,
 	["sky-day5-2"] = 0,
+	["sky-day6-1"] = 0,
+	["sky-day6-2"] = 0,
+	["sky-day7-1"] = 0,
+	["sky-day7-2"] = 0,
+	["sky-day8-1"] = 0,
+	["sky-day8-2"] = 0,
+	["dusk-1"] = 0,
+	["dusk-2"] = 0,
 	["sky-fall-1"] = 0,
 	["sky-fall-2"] = 0,
 	["sky-punch-1"] = 0,

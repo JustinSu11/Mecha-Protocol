@@ -20,7 +20,7 @@ export type Shot = {
 }
 
 local SHOTS: { Shot } = {
-	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold" },
+	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold", front = { "glint" } },
 	{ name = "fall", at = 2.8, long = 2.4, place = "sky", pane = "fall", mirror = "gold", front = { "fall" } },
 	{ name = "punch", at = 5.2, long = 1.25, place = "sky", pane = "punch", mirror = "gold", front = { "punch" } },
 	{
@@ -88,8 +88,8 @@ local SHOTS: { Shot } = {
 }
 
 -- One piece of the film's sky as a flat picture, far behind everything. `facing` is the way it lies, z toward the gate, and
--- the others are its edges, seen from one stud away. A sky with `steps` has a picture for each of these seconds of its shot.
-export type Pane = { facing: Vector3, left: number, right: number, low: number, high: number, steps: { number }? }
+-- the others are its edges, seen from one stud away. A sky with `steps` has this many pictures, from the bright day to the night.
+export type Pane = { facing: Vector3, left: number, right: number, low: number, high: number, steps: number? }
 
 local PANES: { [string]: Pane } = {
 	day = {
@@ -98,7 +98,7 @@ local PANES: { [string]: Pane } = {
 		right = 1.1907,
 		low = -0.3692,
 		high = 0.5691,
-		steps = { 0, 0.5, 1.3, 2.05, 2.6 },
+		steps = 8,
 	},
 	fall = { facing = Vector3.new(-0.23, 0.134, 0.9639), left = -1.2643, right = 1.1977, low = -0.6150, high = 0.6113 },
 	punch = {

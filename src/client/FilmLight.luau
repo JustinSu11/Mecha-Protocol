@@ -86,7 +86,11 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 		Lighting.GeographicLatitude, Lighting.ColorShift_Top, Lighting.ExposureCompensation
 	local specular, diffuse = Lighting.EnvironmentSpecularScale, Lighting.EnvironmentDiffuseScale
 	local shadows, softness = Lighting.GlobalShadows, Lighting.ShadowSoftness
+	local fogColor, fogStart, fogEnd = Lighting.FogColor, Lighting.FogStart, Lighting.FogEnd
 	table.insert(undo, function()
+		Lighting.FogEnd = fogEnd
+		Lighting.FogStart = fogStart
+		Lighting.FogColor = fogColor
 		Lighting.ShadowSoftness = softness
 		Lighting.GlobalShadows = shadows
 		Lighting.ExposureCompensation = exposure
@@ -99,6 +103,11 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 		Lighting.GeographicLatitude = latitude
 		Lighting.ClockTime = clockTime
 	end)
+	-- Without an Atmosphere the old fog works, and it would cover the film's skies. It can't end farther away than this, so
+	-- the rest of it is black.
+	Lighting.FogColor = Color3.new()
+	Lighting.FogStart = 99000
+	Lighting.FogEnd = 100000
 	local cameraType, fieldOfView = camera.CameraType, camera.FieldOfView
 	local place, focus = camera.CFrame, camera.Focus
 	table.insert(undo, function()
@@ -176,9 +185,10 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		end)
 	end
 
-	-- The yard's own lamps go dim and warm with the dark: its glowing surfaces, and its pieces of neon.
+	-- The yard's own lamps go dim and warm with the dark: its glowing surfaces, its signs and its pieces of neon.
 	type Glow = { surface: SurfaceAppearance, strength: number, tint: Color3 }
 	local glows: { Glow }, neons: { { part: BasePart, color: Color3 } } = {}, {}
+	local signs: { { face: SurfaceGui, brightness: number } } = {}
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
 	for _, item in if ring then ring:GetDescendants() else {} do
@@ -188,6 +198,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 			end
 		elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then
 			table.insert(neons, { part = item, color = item.Color })
+		elseif item:IsA("SurfaceGui") then
+			table.insert(signs, { face = item, brightness = item.Brightness })
 		end
 	end
 	local lampStep = LAMP_STEPS
@@ -202,6 +214,9 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		for _, one in glows do
 			one.surface.EmissiveStrength = one.strength * share
 			one.surface.EmissiveTint = if isOwn then one.tint else tint
+		end
+		for _, one in signs do
+			one.face.Brightness = one.brightness * share
 		end
 		for _, one in neons do
 			local own = one.color

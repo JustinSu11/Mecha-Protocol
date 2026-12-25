@@ -4,6 +4,7 @@
 -- dust and the black hole are pictures, in front of the 3D or behind it.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
+local FilmClearing = require(script.Parent:WaitForChild("FilmClearing"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
 local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
@@ -69,6 +70,11 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera)
 	local sky = FilmSky.new(stage, camera)
+	-- Where the crate lands, and between the letters and the gates behind them.
+	local clearing = FilmClearing.new(stage, {
+		{ place = places.yard, low = Vector3.new(-300, 0, -330), high = Vector3.new(300, 400, 300) },
+		{ place = places.out, low = Vector3.new(-1100, 0, -380), high = Vector3.new(1100, 400, 900) },
+	})
 
 	local lastShot: KingpinShots.Shot? = nil
 	local function draw(seconds: number)
@@ -99,21 +105,16 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if lastShot ~= shot then
 			lastShot = shot
 			light.enter(shot, place)
+			clearing()
 			FilmKit.show(stage, crate.group, track.crate ~= nil)
 			FilmKit.show(stage, gun.group, track.gunp ~= nil)
 			FilmKit.show(stage, gun.words, id == "show")
 			FilmKit.show(stage, ground.rising, id == "rise")
-			FilmKit.show(stage, sky.suns, id == "day" or shot.place == "sky")
 		end
 		if id == "day" then
-			local covered, dark, rays = FilmSky.clock(t)
-			light.day(dark)
-			sky.eclipse(covered, dark, rays)
+			light.day(FilmSky.dark(t))
 		else
 			light.shot(shot, track.P, x)
-			if shot.place == "sky" then
-				sky.high(shot, place, seconds)
-			end
 		end
 		sky.behind(shot, t)
 

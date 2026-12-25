@@ -19,7 +19,7 @@ local KingpinKit = {}
 local PART = "ForbiddenRailgun"
 -- The color of the yard's floor, for the pieces that break out of it.
 local GROUND = Color3.fromHex("827D74")
--- The first shot has no pictures, so the film can start once those of the next two are there. The others keep loading
+-- The first shot has few pictures, so the film can start once those of the next two are there too. The others keep loading
 -- while it plays, each long before its turn.
 local FIRST_SHOTS = 3
 
@@ -106,7 +106,7 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 			end
 		end
 	end
-	-- What is left are the sun and the dark corners, which the first shots need.
+	-- What is left are the sun, the dark corners and the hot ground, which the first shots need.
 	for name in KingpinPictures do
 		if not sorted[name] then
 			sort(name, true)

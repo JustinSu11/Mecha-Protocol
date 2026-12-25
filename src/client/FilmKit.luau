@@ -97,11 +97,6 @@ function FilmKit.ease(x: number): number
 	return x * x * (3 - 2 * x)
 end
 
--- 0 up to `a`, 1 from `b`, eased in between.
-function FilmKit.smoothstep(a: number, b: number, x: number): number
-	return FilmKit.ease((x - a) / (b - a))
-end
-
 function FilmKit.vector(value: string | { number }): Vector3
 	assert(type(value) == "table", "not three numbers")
 	return Vector3.new(value[1], value[2], value[3])
@@ -177,7 +172,7 @@ end
 
 -- Pictures on cards in the world are drawn for this brightness and no exposure. Roblox's tone curve then gives back the
 -- film's colors. It was measured with a color chart in Studio.
-local CARD_BRIGHTNESS = 4
+local CARD_BRIGHTNESS = 3
 
 function FilmKit.cardBrightness(): number
 	return CARD_BRIGHTNESS / 2 ^ Lighting.ExposureCompensation

@@ -2190,7 +2190,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
   - Sky and yard look the same whatever is inside. Only what comes out of the crate shows the weapon: for the railgun, a black hole. A dark outline of a part only comes before the part itself is seen.
   - It is built in Roblox, not uploaded as a video: Justin chose that on 2026-12-25. It plays in our real yard, in front of the player's own gate. The crate, the railgun and the letters are models, and fire, smoke, clouds, dust and the black hole are animated pictures between them.
   - The list of films is in `src/shared/CrateFilms.luau`. The other parts get films later, and until then they have the short opening.
-  - Claude's choices: it can be skipped like every opening, whoever turned on Reduced Motion on their device gets the short one, and so does anyone for whom it hasn't loaded after 4 seconds. The screen is black while it loads.
+  - Claude's choices: it can be skipped like every opening, whoever turned on Reduced Motion on their device gets the short one, and so does anyone for whom it hasn't loaded after 4 seconds. The screen is black while it loads. In the yard, only every second gate has a floodlight mast where the film has it, so the other players see it at the gate beside their own. Practice targets and mechs that stand in its way can't be seen until it is over.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
 - When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
