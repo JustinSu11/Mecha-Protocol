@@ -24,6 +24,11 @@ export type Film = {
 	draw: (seconds: number) -> (),
 	-- Loads the pictures of this shot and the next two ahead of time.
 	load: (shotNumber: number) -> (),
+	-- While the pictures load, with something over the screen: shows each thing of the film for a few frames, close up. Roblox
+	-- only loads the surface of a model once it is seen.
+	warm: () -> (),
+	-- Whether the pictures of the first shot are on the screen. Only counts after `draw(0)`.
+	isReady: () -> boolean,
 	-- Removes everything and puts the light and the camera back.
 	clear: () -> (),
 	lasts: number,
@@ -31,6 +36,9 @@ export type Film = {
 
 -- The gun's pieces come into the world, unseen, from the first to the second of these moments of the shot before it.
 local GUN_COMES = { 0.8, 3 }
+-- These moments have everything close up: the crate, the broken ground, the gun on its own and the gun over the letters. Each
+-- shows for this many frames.
+local GLANCES, GLANCE = { 10.5, 8.6, 19.6, 25 }, 10
 -- The name card comes in this long after the last shot starts.
 local CARD_AFTER = 0.72
 
@@ -159,6 +167,16 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		card.draw(seconds - KingpinShots.LETTERS - CARD_AFTER, screen.Y, layers.side(screen))
 	end
 
+	local warmed = 0
+	local function warm()
+		draw(GLANCES[warmed // GLANCE % #GLANCES + 1])
+		warmed += 1
+	end
+	local function isReady(): boolean
+		local first = KingpinShots.SHOTS[1]
+		return layers.isLoaded(first) and sky.isLoaded(first)
+	end
+
 	local function clear()
 		for i = #stage.undo, 1, -1 do
 			pcall(stage.undo[i])
@@ -166,7 +184,14 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		table.clear(stage.undo)
 	end
 
-	return { draw = draw, load = layers.load, clear = clear, lasts = KingpinShots.LASTS }
+	return {
+		draw = draw,
+		load = layers.load,
+		warm = warm,
+		isReady = isReady,
+		clear = clear,
+		lasts = KingpinShots.LASTS,
+	}
 end
 
 return KingpinFilm

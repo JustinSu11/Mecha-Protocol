@@ -167,6 +167,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 		sky.CelestialBodiesShown = false
 		sky.StarCount = 0
 		local function face(side: string): string
+			FilmKit.dot(stage, `{key}-{side}`)
 			return kit.picture(`{key}-{side}`)
 		end
 		sky.SkyboxBk = face("Bk")

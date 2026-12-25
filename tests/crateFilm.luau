@@ -71,7 +71,15 @@ assert(CrateFilms.comesInTime({}, 60), "a film with nothing left to load waits")
 entry.isUploaded = wasUploaded
 
 -- Plays the real player with a stand-in for the film, 30 pictures a second.
-type Case = { loads: number, breaks: number?, skips: number?, called: number?, hasNone: boolean?, isTorn: boolean? }
+type Case = {
+	loads: number,
+	shows: number?,
+	breaks: number?,
+	skips: number?,
+	called: number?,
+	hasNone: boolean?,
+	isTorn: boolean?,
+}
 type Result = {
 	played: boolean,
 	took: number,
@@ -175,6 +183,10 @@ local function try(case: Case): Result
 						apart = math.max(apart, math.abs(sound.TimePosition - seconds))
 						assert(not case.breaks or seconds < case.breaks, "a piece is missing")
 					end,
+					warm = function() end,
+					isReady = function()
+						return now >= (case.shows or 0)
+					end,
 					clear = function()
 						isCleared = true
 					end,
@@ -255,6 +267,11 @@ assert(whole.apart < 0.1, "the sound isn't in time with the picture")
 local never = try({ loads = math.huge })
 assert(not never.played and never.took < 5, "without its pictures the short scene has to come within 5 seconds")
 assert(not never.wasHushed, "the hangar goes silent without a film")
+-- Pictures that are loaded take a moment more until they show. The film waits for them behind the black.
+local slow = try({ loads = 1, shows = 2 })
+assert(slow.played and isNear(slow.took, 12) and slow.apart < 0.1, "it starts before its first pictures show")
+local hidden = try({ loads = 1, shows = math.huge })
+assert(not hidden.played and hidden.took < 5, "a film whose pictures never show doesn't make way for the short scene")
 local absent = try({ loads = 1, hasNone = true })
 assert(not absent.played and absent.took == 0, "a place without the film's models doesn't show the short scene at once")
 local skipped = try({ loads = 1, skips = 3 })
@@ -266,9 +283,18 @@ assert(called.played and isNear(called.took, 5), "it goes on while the player is
 local broken = try({ loads = 1, breaks = 4 })
 assert(not broken.played and isNear(broken.took, 5), "a film that breaks doesn't make way for the short scene")
 local torn = try({ loads = 1, isTorn = true })
-assert(not torn.played and isNear(torn.took, 1), "a film that can't be built doesn't make way for the short scene")
-local all =
-	{ torn = torn, whole = whole, never = never, absent = absent, skipped = skipped, called = called, broken = broken }
+assert(not torn.played and torn.took <= 1, "a film that can't be built doesn't make way for the short scene")
+local all = {
+	torn = torn,
+	whole = whole,
+	never = never,
+	slow = slow,
+	hidden = hidden,
+	absent = absent,
+	skipped = skipped,
+	called = called,
+	broken = broken,
+}
 for name, result in all do
 	assert(result.left == 0, `{name}: something stays behind on the screen`)
 	assert(result.isCleared, `{name}: the player doesn't get the camera and the light back`)

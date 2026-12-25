@@ -20,6 +20,8 @@ type Sheets = {
 
 export type Layers = {
 	load: (number: number) -> (),
+	-- Whether all pictures of this shot are on the screen. Only counts while it shows.
+	isLoaded: (shot: KingpinShots.Shot) -> boolean,
 	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall and in the sky.
 	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera, tracks: FilmTracks.Shot) -> (),
 	-- How dark the corners are, and the color and strength of the flash.
@@ -278,6 +280,16 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 
 	return {
 		load = load,
+		isLoaded = function(shot)
+			for _, name in shot.front or {} do
+				for _, label in front[name].labels do
+					if not label.IsLoaded then
+						return false
+					end
+				end
+			end
+			return true
+		end,
 		side = sideOf,
 		draw = function(shot, seconds, camera, tracks)
 			local coming = KingpinShots.SHOTS[loaded + 1]

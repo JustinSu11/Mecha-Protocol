@@ -77,17 +77,24 @@ function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> bool
 		isLoaded = true
 	end)
 	local asked = os.clock()
-	while not isLoaded and not isDone() and os.clock() - asked < CrateFilms.LONGEST_WAIT do
-		RunService.PreRender:Wait()
-	end
-	local played = isLoaded
-	if isLoaded and not isDone() then
-		local scene: KingpinFilm.Film? = nil
-		GameSounds.hush(true)
-		-- Whatever goes wrong in here, the player gets the camera and the light back.
-		local worked, problem = pcall(function()
-			local made = KingpinFilm.new(kit)
-			scene = made
+	local played = false
+	local scene: KingpinFilm.Film? = nil
+	-- Whatever goes wrong in here, the player gets the camera and the light back.
+	local worked, problem = pcall(function()
+		local made = KingpinFilm.new(kit)
+		scene = made
+		-- Behind the black, until the first pictures are really on the screen.
+		while not played and not isDone() and os.clock() - asked < CrateFilms.LONGEST_WAIT do
+			if isLoaded then
+				made.draw(0)
+				played = made.isReady()
+			else
+				made.warm()
+			end
+			RunService.PreRender:Wait()
+		end
+		if played and not isDone() then
+			GameSounds.hush(true)
 			sound:Play()
 			local started = os.clock()
 			while not isDone() do
@@ -102,16 +109,16 @@ function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> bool
 				end
 				RunService.PreRender:Wait()
 			end
-		end)
-		if not worked then
-			warn(`The crate's film broke off: {problem}`)
-			played = false
 		end
-		if scene then
-			scene.clear()
-		end
-		GameSounds.hush(false)
+	end)
+	if not worked then
+		warn(`The crate's film broke off: {problem}`)
+		played = false
 	end
+	if scene then
+		scene.clear()
+	end
+	GameSounds.hush(false)
 	local wasDone = isDone()
 	for _, window in shown do
 		StarterGui:SetCoreGuiEnabled(window, true)

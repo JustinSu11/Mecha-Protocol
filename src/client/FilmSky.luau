@@ -10,6 +10,8 @@ export type Sky = {
 	-- Shows the sky of a shot around the camera. `t` is the time in the shot, and `sun` where the black sun stands while the
 	-- crate falls, in the shot's own axes.
 	behind: (shot: KingpinShots.Shot, t: number, sun: Vector3?) -> (),
+	-- Whether all skies of this shot are there. Only counts while `behind` shows it.
+	isLoaded: (shot: KingpinShots.Shot) -> boolean,
 }
 
 -- How dark the yard is in the film while the black disc slides over the sun, one value every 0.2 s.
@@ -64,6 +66,8 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		pictures: { { ImageLabel } },
 		-- For each step, the same pictures on meshes.
 		sheets: { { Sheet } },
+		-- Its pictures as dots, there from two shots before its turn.
+		dots: { ImageLabel },
 	}
 	-- A card of this many studs that carries pictures.
 	local function card(pane: Pane, size: Vector2, own: CFrame, pixels: number): SurfaceGui
@@ -82,7 +86,14 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		return face
 	end
 	local function empty(name: string): Pane
-		return { group = FilmKit.group(stage, `Sky-{name}`), cards = {}, faces = {}, pictures = {}, sheets = {} }
+		return {
+			group = FilmKit.group(stage, `Sky-{name}`),
+			cards = {},
+			faces = {},
+			pictures = {},
+			sheets = {},
+			dots = {},
+		}
 	end
 	-- `away` keeps skies that lie over each other apart.
 	local function hang(out: Pane, pane: KingpinShots.Pane, name: string, away: number)
@@ -121,6 +132,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 				local mesh = kit.pane()
 				local own = if pane.steps then `{name}{step}` else name
 				mesh.TextureId = kit.picture(`sky-{own}-{number}`)
+				table.insert(out.dots, FilmKit.dot(stage, `sky-{own}-{number}`))
 				mesh.Parent = part
 				part.Parent = out.group
 				table.insert(out.sheets[step], {
@@ -162,6 +174,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	local black = empty("sun")
 	local blackFace = card(black, Vector2.one * 2 * SUN_EDGE * BLACK_FAR, CFrame.identity, PIXELS)
 	FilmKit.image(kit.picture("sun"), blackFace)
+	table.insert(black.dots, FilmKit.dot(stage, "sun"))
 
 	-- The sun and what is around it, as small pictures that fade into each other: see SUN_EVERY.
 	local dusk: { { ImageLabel } } = { {}, {} }
@@ -174,6 +187,9 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		local spot = Vector3.new(pane.left * SUN_FAR + middle.X * wide, pane.high * SUN_FAR - middle.Y * high, -SUN_FAR)
 		local own = CFrame.lookAlong(Vector3.zero, pane.facing) * CFrame.new(spot)
 		local face = card(sky, Vector2.new(wide, high) * SUN_SHOWN, own, SUN_PIXELS)
+		for sheet = 1, SUN_COUNT / SUN_PER_SHEET do
+			table.insert(sky.dots, FilmKit.dot(stage, `dusk-{sheet}`))
+		end
 		for layer, sheets in dusk do
 			for sheet = 1, SUN_COUNT / SUN_PER_SHEET do
 				local picture = FilmKit.image(kit.picture(`dusk-{sheet}`), face)
@@ -231,17 +247,64 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		end
 	end
 
+	-- Not behind a sky of the shot's own: the two cross each other, and a cloud ended in a straight edge there.
+	local function isAtNight(shot: KingpinShots.Shot): boolean
+		return shot.place ~= "void" and shot.pane == nil
+	end
+	local function skiesOf(shot: KingpinShots.Shot): { Pane }
+		local found: { Pane } = {}
+		if shot.pane then
+			table.insert(found, panes[shot.pane])
+		end
+		if isAtNight(shot) then
+			table.insert(found, night)
+		end
+		if shot.name == "fall" then
+			table.insert(found, black)
+			table.insert(found, panes.day)
+		end
+		return found
+	end
+	local lastShot: KingpinShots.Shot? = nil
+	local function fetch(shot: KingpinShots.Shot)
+		if lastShot == shot then
+			return
+		end
+		lastShot = shot
+		local number = table.find(KingpinShots.SHOTS, shot) or 1
+		local soon: { [Pane]: boolean } = {}
+		for i = number, math.min(number + 2, #KingpinShots.SHOTS) do
+			for _, pane in skiesOf(KingpinShots.SHOTS[i]) do
+				soon[pane] = true
+			end
+		end
+		for _, pane in { panes.day, panes.show, night, black } do
+			for _, dot in pane.dots do
+				dot.Visible = soon[pane] == true
+			end
+		end
+	end
+
 	return {
+		isLoaded = function(shot)
+			for _, pane in skiesOf(shot) do
+				for _, dot in pane.dots do
+					if not dot.IsLoaded then
+						return false
+					end
+				end
+			end
+			return true
+		end,
 		behind = function(shot, t, sun)
+			fetch(shot)
 			local brightness = FilmKit.cardBrightness()
 			local isFall = shot.name == "fall"
 			for key, pane in panes do
 				local goes = key == "day" and isFall and t < DAY_GOES
 				place(pane, key == shot.pane or goes, if goes then DAY_TURNED else CFrame.identity, brightness)
 			end
-			-- Not behind a sky of the shot's own: the two cross each other, and a cloud ended in a straight edge there.
-			local isNight = shot.place ~= "void" and shot.pane == nil
-			place(night, isNight, KingpinShots.skyTurned(shot.at + t), brightness)
+			place(night, isAtNight(shot), KingpinShots.skyTurned(shot.at + t), brightness)
 			if sun then
 				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -BLACK_FAR)
 			end

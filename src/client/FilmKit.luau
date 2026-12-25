@@ -220,4 +220,14 @@ function FilmKit.image(image: string, parent: Instance): ImageLabel
 	return label
 end
 
+-- A picture as one dot in the corner of the screen. Roblox only keeps what is seen in memory, so this has it ready before its turn.
+function FilmKit.dot(stage: Stage, name: string): ImageLabel
+	local label = FilmKit.image(stage.kit.picture(name), stage.kit.gui)
+	label.Size = UDim2.fromOffset(1, 1)
+	table.insert(stage.undo, function()
+		label:Destroy()
+	end)
+	return label
+end
+
 return FilmKit

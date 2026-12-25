@@ -78,6 +78,7 @@ function KingpinGround.new(
 	underFace.Brightness = 2
 	underFace.MaxDistance = 1e5
 	local under = FilmKit.image(kit.picture("crater-heat"), underFace)
+	FilmKit.dot(stage, "crater-heat")
 
 	-- Places stones by their tracks. One that is too small to see is put away. `step` is how much its size has to
 	-- change before it is sized again.

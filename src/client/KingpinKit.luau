@@ -21,9 +21,6 @@ local KingpinKit = {}
 local PART = "ForbiddenRailgun"
 -- The color of the yard's floor, for the pieces that break out of it.
 local GROUND = Color3.fromHex("827D74")
--- The first shot has few pictures, so the film can start once those of the next two are there too. The others keep loading
--- while it plays, each long before its turn.
-local FIRST_SHOTS = 3
 
 local function text(name: string): string
 	local value = Shared:WaitForChild("KingpinFilm"):WaitForChild(name)
@@ -89,56 +86,74 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	}
 end
 
--- Loads the models and all pictures, those of the first shots first. Calls `onReady` once the film can start: on a slow line only
--- when everything is there, so that no shot plays without its pictures.
+-- Loads the models and all pictures, those that are needed first in front. Calls `onReady` once the film can start and every
+-- picture still comes before its turn, or never if one couldn't be loaded until then.
 function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
-	local films = ReplicatedStorage:WaitForChild("CrateFilms")
-	local first: { Instance | string } = { films }
-	local rest: { Instance | string } = {}
-	local turns: { number } = {}
-	local sorted: { [string]: boolean } = {}
-	local function sort(name: string, number: number)
-		sorted[name] = true
-		if number <= FIRST_SHOTS then
-			table.insert(first, picture(name))
-		else
-			table.insert(rest, picture(name))
-			table.insert(turns, KingpinShots.SHOTS[number].at)
-		end
+	-- The second of the film each picture is needed at. What no shot names is the first sky and what lies over everything.
+	local turns: { [string]: number } = {}
+	local function need(name: string, at: number)
+		turns[name] = math.min(turns[name] or math.huge, at)
 	end
-	for number, shot in KingpinShots.SHOTS do
+	for _, shot in KingpinShots.SHOTS do
 		for _, layers in { shot.front or {}, shot.back or {} } do
 			for _, name in layers do
 				local plate = kit.plates[name]
 				for sheet = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
-					sort(`{name}-{sheet}`, number)
+					need(`{name}-{sheet}`, shot.at)
 				end
 			end
 		end
 		-- Its sky, and what metal reflects in it.
 		for name in KingpinPictures do
-			local isSky = shot.pane and string.find(name, `^sky%-{shot.pane}`)
-			if not sorted[name] and (isSky or string.find(name, `^{shot.mirror}%-`)) then
-				sort(name, number)
+			if (shot.pane and string.find(name, `^sky%-{shot.pane}`)) or string.find(name, `^{shot.mirror}%-`) then
+				need(name, shot.at)
 			end
 		end
 	end
-	-- What is left are the sun, the dark corners, the hot ground and the digits, which the first shots need.
+	local order: { string } = {}
 	for name in KingpinPictures do
-		if not sorted[name] then
-			sort(name, 1)
+		need(name, turns[name] or 0)
+		table.insert(order, name)
+	end
+	table.sort(order, function(a, b)
+		return if turns[a] == turns[b] then a < b else turns[a] < turns[b]
+	end)
+
+	-- Roblox only promises to load instances, not addresses.
+	local wanted: { Instance } = { ReplicatedStorage:WaitForChild("CrateFilms") }
+	local waiting: { [string]: string } = {}
+	for _, name in order do
+		local label = Instance.new("ImageLabel")
+		label.Image = picture(name)
+		table.insert(wanted, label)
+		waiting[tostring(KingpinPictures[name])] = name
+	end
+	local missing: { [string]: boolean } = {}
+	for _, name in order do
+		missing[name] = true
+	end
+	local started, done, isReady, hasFailed = os.clock(), 0, false, false
+	ContentProvider:PreloadAsync(wanted, function(address: string, status: Enum.AssetFetchStatus)
+		local name = waiting[string.match(address, "%d+$") or ""]
+		if status ~= Enum.AssetFetchStatus.Success then
+			hasFailed = true
 		end
-	end
-	local started = os.clock()
-	ContentProvider:PreloadAsync(first)
-	local isInTime = CrateFilms.comesInTime(turns, (os.clock() - started) / #first)
-	if isInTime then
-		onReady()
-	end
-	ContentProvider:PreloadAsync(rest)
-	if not isInTime then
-		onReady()
-	end
+		if not name or not missing[name] or isReady or hasFailed then
+			return
+		end
+		missing[name] = nil
+		done += 1
+		local left: { number } = {}
+		for _, other in order do
+			if missing[other] then
+				table.insert(left, turns[other])
+			end
+		end
+		if CrateFilms.comesInTime(left, (os.clock() - started) / done) then
+			isReady = true
+			onReady()
+		end
+	end)
 end
 
 return KingpinKit
