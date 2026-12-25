@@ -1,0 +1,6 @@
+Job 45, 25 December. Pictures and pane.mesh from commit 7706e006, KingpinTest.rbxm from ad6c9f6b. film-job45.rbxl is a copy of film-job43.rbxl with the new kit.
+275 pictures in content\crate-film (COUNT.txt says 275, all equal to the commit) and pane.mesh.
+
+A. Stills (21:42 to 21:44 UTC, minimized window, Studio's own capture, 1920x1080)
+film.still(8.6): 8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 452.47, 13.63, 2488.12, view 1920, 1080
+The 17 others returned the same line with their own second and camera. Red lines: none.
