@@ -612,20 +612,25 @@ def put_road_stones(places, turns, kind):
             half = arena_export.MAIN[0] if line[0, 3] == 0 else arena_export.SIDE[0]
             gone = np.r_[0, np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))]
             seen = gone[ahead[mine]]
+            others = land.roads[~mine]
+            middle = np.where(others[:, 3] == 0, arena_export.MAIN[0], arena_export.SIDE[0]) * 0.75
             for side in (-1, 1):
-                for at in np.arange(seen.min(), seen.max(), 20):
-                    at += random.uniform(-9, 9)
+                # Two or three groups together and then none for a while, or they look like beads on a string.
+                for at in np.arange(seen.min(), seen.max(), 64).repeat(random.integers(1, 5)):
+                    at += random.uniform(-30, 30)
                     a, b = (np.interp([at - 9, at + 9], gone, line[:, k]) for k in (0, 1))
                     way = math.atan2(b[1] - b[0], a[1] - a[0])
-                    far = side * half * random.uniform(0.72, 1.12)
+                    far = side * half * random.uniform(0.74, 1.2)
                     a, b = a.mean() - math.sin(way) * far, b.mean() + math.cos(way) * far
                     row, column = int((b + RADIUS) / CELL), int((a + RADIUS) / CELL)
                     if math.hypot(a, b) > RADIUS - 100 or np.abs(land.pads - (a, b)).max(1).min() < 112:
                         continue
                     if land.slope[row, column] > 20 or kind[row, column] not in (*ROADS, arena_export.PATCH):
                         continue
+                    if (np.hypot(others[:, 0] - a, others[:, 1] - b) < middle).any():  # another road crosses here
+                        continue
                     frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6), 4, "Z")
-                    size = round(float(random.uniform(0.2, 0.44)), 3)
+                    size = round(float(0.16 + 0.5 * random.uniform(0, 1) ** 2), 3)
                     places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
                     count += 1
     print(count, "groups of stones on the roads ahead of the lifts")
