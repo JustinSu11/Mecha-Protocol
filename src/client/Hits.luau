@@ -30,8 +30,8 @@ type Struck = { hit: RaycastResult, mech: Model?, place: Vector3 }
 local NEAR = 5
 -- A shot that is shorter than this points nowhere.
 local SHORTEST = 0.05
--- How big the ripple of a small shot is next to that of a heavy one.
-local SMALL_RIPPLE = 0.5
+-- How big the flash on a shield is for a small shot, and at most for a big blast.
+local SMALL_RIPPLE, MOST_RIPPLE = 0.4, 1.5
 -- How far from a surface the floor below a blast is looked for, in studs, and how much a surface has to face up to count
 -- as ground and not as a wall.
 local OFF_SURFACE, GROUND = 2, 0.5
@@ -175,8 +175,9 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		local wave, reaches = Shields.struck(shot, hit)
 		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
-			local size = if name == "Hit" then SMALL_RIPPLE else scale
-			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius, always = isOwn })
+			local size = if name == "Hit" then SMALL_RIPPLE else math.min(scale, MOST_RIPPLE)
+			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { on = block, always = isOwn })
+			Shields.light(block.Parent, wave, name == "Hit", isOwn)
 		end
 	end
 	if not isSpill and isInOwnShield(shot, mech) then
