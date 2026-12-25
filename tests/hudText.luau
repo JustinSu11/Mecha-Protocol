@@ -689,6 +689,10 @@ assert(title == "Paint your mech" and detail == "Paint it in the builder and sav
 title, detail = tip("Break", nil)
 assert(title == "Reach level 3" and detail == "You get a Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
+-- In the last few seconds before the match SHOP and the builder are closed, so the queue doesn't offer them any more.
+assert(string.find(HudText.meanwhile(false, false), "build and shop"))
+assert(HudText.meanwhile(true, false) == HudText.TEST_ENDS)
+assert(HudText.meanwhile(false, true) == "" and HudText.meanwhile(true, true) == "")
 print("ok: HUD text for every phase")
 
 -- A score of seven digits ran into "YOUR SQUAD" on a phone, so from a million it is short.
