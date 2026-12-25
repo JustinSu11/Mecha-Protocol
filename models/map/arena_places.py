@@ -1035,7 +1035,7 @@ class View:
         self.good += land.inward * np.cos(WAYS - middle)
         # Whoever looks along the stands has half of the view full of wall.
         self.wall = (math.hypot(x, y) > RADIUS - 900) & (np.cos(WAYS - middle) < math.cos(math.radians(land.aside)))
-        self.good -= self.wall * 9
+        self.good -= self.wall * 9 + around(self.wall.astype(float)) * 3
 
     def way(self, goal):
         return math.atan2(goal[1] - self.at[1], goal[0] - self.at[0])
