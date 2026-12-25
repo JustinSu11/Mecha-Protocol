@@ -2363,17 +2363,17 @@ The archive is a public library of builds that players chose to share.
 
 Justin approved two ready-made melee mechs to copy on 2026-12-24. The builds and the details are Claude's choice.
 
-- **Both are built to win against a mech with guns that cost as much Power.** The first ones weren't: until 2026-12-25 Buzzsaw had 1,480 Power, half of it blades on weak cubes. In a test in Studio against mechs with four machine guns on the same bodies, it won 5 of 32 duels and Gorilla 3 of 32. The new ones come from a simulation of those duels with the game's own code. This is how many of 100 they win there with the best pilot, first against a car with guns and then against a walker with guns:
+- **Both are built to hold their own against a mech with guns that cost as much Power.** The first ones didn't: until 2026-12-25 Buzzsaw had 1,480 Power, half of it blades on weak cubes. In a test in Studio against mechs with four machine guns on the same bodies, it won 5 of 32 duels and Gorilla 3 of 32. With the next numbers they won too much, 44 of 48 and 37 of 48, so [blades](#combat-and-damage) got weaker. This is how many of 100 duels on open ground they win now with the best pilot, first against a car with guns and then against a walker with guns. The numbers come from a simulation with the game's own code, which got both tests in Studio about right:
 
 | Starts | Buzzsaw | Gorilla |
 | --- | --- | --- |
-| Cloaked, 1,500 studs away | 100 and 99 | 55 and 84 |
-| 350 studs away | 94 and 95 | 18 and 56 |
-| 700 studs away | 57 and 77 | 2 and 26 |
-| 1,500 studs away in the open | 13 and 48 | 0 and 10 |
+| Cloaked, 1,500 studs away | 89 and 57 | 67 and 87 |
+| 350 studs away | 93 and 82 | 33 and 56 |
+| 700 studs away | 52 and 76 | 11 and 46 |
+| 1,500 studs away in the open | 31 and 66 | 3 and 15 |
 
-- That is the shape Claude aims for, because Robocraft's players describe it: a melee robot [sneaks up and hits from behind](https://robocraft.fandom.com/wiki/Tesla_Blade), and in the open a robot with guns shoots it before it gets there. Legs are also the worst way to chase a car.
-- **Buzzsaw** is a fast car with ten blades on its prow, two next to each other in five rows, from 29 up to 79 studs over the ground. So they reach a low car as well as the chest of a mech on legs. Compact frames carry them, two more shield the prow's sides, and two thrusters on its back add 31 studs a second to the 110 of its six wheels. It has 2,290 Power and 9,676 health, weighs 323 of the 360 its wheels carry, and a cloaking part still fits, in weight and in the Rookie bracket. Losing any one part leaves at least half of its blades. It takes small mechs apart: those with 500 to 800 Power last about 3 seconds from its first cut.
+- That is the shape Claude aims for, because Robocraft's players describe it: a melee robot [sneaks up and hits from behind](https://robocraft.fandom.com/wiki/Tesla_Blade), and in the open a robot with guns shoots it before it gets there. A pilot of medium skill wins about half of the duels with Buzzsaw. Legs are also the worst way to chase a car.
+- **Buzzsaw** is a fast car with ten blades on its prow, two next to each other in five rows, from 29 up to 79 studs over the ground. So they reach a low car as well as the chest of a mech on legs. Compact frames carry them, two more shield the prow's sides, and two thrusters on its back add 31 studs a second to the 110 of its six wheels. It has 2,290 Power and 9,676 health, weighs 323 of the 360 its wheels carry, and a cloaking part still fits, in weight and in the Rookie bracket. Losing any one part leaves at least half of its blades. It takes small mechs apart: those with 500 to 800 Power last about 4 seconds from its first cut.
 - **Gorilla** is a walker with a broad, armored chest, four punching arms, two thrusters on its back and no guns. It has 1500 Power and 7,918 health, weighs 220 of the 240 its legs carry, which leaves room for a cloaking part, and walks 82 studs a second. Holding the boost key adds about 45 more for as long as it is held, so it catches other walkers. Small mechs last about 4 seconds from its first punch.
 - Both are Rookie, made of Junk-Grade parts only, mirrored left to right and painted with colors everyone has.
 - **They are at the top of Most copied and Newest for everyone,** with "Mechyard" where an uploader's name stands, and the movement filter applies to them. They show 0 copies, because nobody counts them. They can't be reported or removed, and they show also when the archive can't be reached.
