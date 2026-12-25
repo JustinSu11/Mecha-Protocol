@@ -24,6 +24,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
    - `tmp/everything-round/old-copies.luau`, first as it is (it only looks), then with `DELETE = true`. If this file has none of the nine folders, the lines say
      `is there 0 times`. Then A to C still show that the game runs without them, and the look at what is inside them happens in the shared place later, before the backup.
      `OldPartModels` stays.
+   - `tmp/everything-round/loads.luau`: asks for each of the pictures, sounds and animations in the code, about a minute. Keep every `LOADS` line. `FxImages.Blaze2`
+     (76566575554849, half the flames of every fireball) once said "no asset content representation" and matters most.
 4. Take the attributes of these steps away, save the file, close the window.
    **Known, no find:** 209 more rebuilt guns, legs and other parts and the looks of the 8 bot pilots are in the code already, but their models come with a second swap that
    gets its own test. Until then these parts show their older model, and their lines in the blueprint look don't fit it.
@@ -75,9 +77,13 @@ mech, which must not leave the mech.
    shop and the menu, paint, dance, invite somebody, get hit, lose a part: all silent, no red error about a missing sound. Light the thrusters and hold them (the burn
    rises under the lighting), fly from the spot to full speed.
    Open a crate with a rare part in the hangar, or fire it on the server: `game.ReplicatedStorage.Alert:FireAllClients("Tester", "ForbiddenRailgun", "Doomsday", true)`.
+   **25 new sounds are in.** Listen for: a machine gun burst, a railgun shot and its hit, thrusters from start to burn, rotors from standing to flying, steps, an exploding
+   mech. No "failed to load sound" line. If you can't hear, read the SOUND lines and say so.
+   **Smoke of an exploding mech:** blow one up more than 500 studs away. The smoke column still stands there after 3 seconds.
+   **An announcement** on a phone lies beside SHOP, MENU and SETTINGS, never over them. **E, F and Q** do nothing while the shop is open over the mech.
    Open one crate with three or more parts: the three pads rise 0.12 seconds apart, each sound a step higher than the one before.
    A card at the top in the middle, with a border in the grade's color, silent, nothing important covered, gone after 10 seconds. Then an announcement from the admin
-   window, once in the hangar and once in a match: a silent banner. Do both again on the phone in C, and tap SHOP and MENU while the banner covers them.
+   window, once in the hangar and once in a match: a silent banner. Do both again on the phone in C.
 
 ## C. Phone, tablet, controller (pick the device BEFORE Play)
 
