@@ -60,6 +60,10 @@ local function addLeaveButton(mech: Model): ScreenGui
 	end
 	button.Activated:Connect(leave)
 	ContextActionService:BindAction("LeaveMech", function(_, state)
+		-- Who presses X over an open window wants to close that, not to leave the mech behind it.
+		if HangarMenu.isOpen() then
+			return Enum.ContextActionResult.Pass
+		end
 		if state == Enum.UserInputState.Begin then
 			leave()
 		end
