@@ -39,6 +39,12 @@ local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 		},
 		script = {
 			Parent = {
+				-- tests/cloaking.luau runs the real one.
+				Cloaking = {
+					isOn = function()
+						return false
+					end,
+				},
 				MechHealth = {
 					enemiesOf = function()
 						return enemies

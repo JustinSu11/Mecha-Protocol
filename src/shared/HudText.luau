@@ -83,8 +83,9 @@ export type State = {
 	fighter: Fighter?,
 	-- The damage their shield can still take in a practice arena. 0 without one, and outside of those.
 	practiceShield: number,
-	-- The ability part of their mech and the seconds until it works again. Nothing without one.
-	ability: { label: string, wait: number }?,
+	-- The ability part of their mech and the seconds until it works again. `on` is how many more seconds a cloak that is
+	-- on now lasts. Nothing without a part.
+	ability: { label: string, wait: number, on: number? }?,
 	-- What the player took home from the match that just ended, if they were in it.
 	earned: Earned?,
 	-- The Scrap they have saved up.
@@ -464,7 +465,9 @@ end
 
 local function addAbility(lines: { Line }, state: State)
 	local ability = state.ability
-	if ability and ability.wait > 0 then
+	if ability and ability.on then
+		add(lines, `Cloaked, {ability.on} s`, "Good")
+	elseif ability and ability.wait > 0 then
 		add(lines, `{ability.label} in {ability.wait} s`, "Quiet")
 	elseif ability then
 		add(lines, `{ability.label} ready`, "Good")
