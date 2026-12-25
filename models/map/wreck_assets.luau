@@ -16,7 +16,8 @@ type List = {
 
 return function(list: List, ids: { [string]: number })
 	local function id(name: string): number
-		return assert(ids[name], `models/assets.json has no ID for {name}`)
+		-- In brackets, because assert also returns its message, and Content.fromAssetId doesn't take a second value.
+		return (assert(ids[name], `models/assets.json has no ID for {name}`))
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))
