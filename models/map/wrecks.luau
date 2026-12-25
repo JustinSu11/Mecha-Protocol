@@ -242,10 +242,10 @@ return function(
 	local function build(item: Item, tint: number?): Model
 		local model = Instance.new("Model")
 		model.Name = item.name
-		-- Every player's device keeps all of them, or the far ones would be missing on the horizon.
-		model.ModelStreamingMode = if item.group == "plant" or item.group == "mark"
-			then Enum.ModelStreamingMode.Default
-			else Enum.ModelStreamingMode.Persistent
+		-- Every player's device keeps all of them, or the far ones would be missing on the horizon. What is too low to be seen
+		-- from afar comes and goes with the player.
+		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble"
+		model.ModelStreamingMode = if low then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Persistent
 		local root = Instance.new("Part")
 		root.Name = "Root"
 		root.Size = Vector3.one
