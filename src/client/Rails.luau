@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
 local RailFx = require(Shared:WaitForChild("RailFx"))
@@ -150,8 +151,12 @@ local function refresh(mechs: Instance)
 			local holder = if block:IsA("BasePart") and RailFx.looks[block.Name] then holderOf(block) else nil
 			if holder and block:IsA("BasePart") then
 				local was = shown[block]
-				local strength =
-					Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, if was then was.strength else nil)
+				local strength = Detail.wake(
+					MechSize.looksAway(mech, distance),
+					isPhone,
+					GuiService.ReducedMotionEnabled,
+					if was then was.strength else nil
+				)
 				if strength then
 					table.insert(near, { block = block, holder = holder, distance = distance, strength = strength })
 				end
@@ -285,6 +290,9 @@ function Rails.fire(gun: BasePart, from: Vector3, to: Vector3): boolean
 	local camera = workspace.CurrentCamera
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local distance = if camera then (from - camera.CFrame.Position).Magnitude else math.huge
+	if gun.Parent then
+		distance = MechSize.looksAway(gun.Parent, distance)
+	end
 	local isLight = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, nil) ~= "Full"
 	task.spawn(beam, look, from, to, isLight)
 	if not isLight then

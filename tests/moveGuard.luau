@@ -403,6 +403,30 @@ local walker = pilot(150)
 walker.drive(288, 5)
 assert(walker.putBack > 0, "A walker at 288 studs a second wasn't put back")
 
+-- A mech on nothing but wings loses them high over the arena, at 288 studs a second or boosting. Nothing brakes it in the
+-- air, and the fall from 1,800 studs takes over 9 seconds, at gravity up to the fastest a mech falls, 200 studs a second.
+for _, boost in { 1, Boost.SPEED } do
+	local glider = pilot(0)
+	glider.attributes.InMatch = true
+	glider.attributes.AirSpeed = 288
+	glider.root.Position = Vector3.new(-1500, 1700, 0)
+	glider.root.CFrame = CFrame.new(glider.root.Position)
+	MoveGuard.pause(glider.mech)
+	MoveGuard.watch(glider.mech)
+	onGround = false
+	glider.drive(288 * boost, 2)
+	glider.attributes.AirSpeed = 0
+	local falls = 0
+	while glider.root.Position.Y > 16 and glider.putBack == 0 do
+		falls = math.min(falls + 196.2 * FRAME, 200)
+		glider.move(288 * boost, -falls)
+	end
+	onGround = true
+	assert(glider.putBack == 0, `Lost its wings high up at {288 * boost}: put back {glider.putBack} times`)
+	glider.brake(288 * boost, 0, 1, 0)
+	assert(glider.putBack == 0, `Landed after losing its wings: put back {glider.putBack} times`)
+end
+
 print(
 	`ok: lost wheels, pads and thrusters, the air, shoves and slides; cheats get {math.round(ground)} studs, {math.round(
 		air

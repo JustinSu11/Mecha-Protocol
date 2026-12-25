@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local ShowpieceScenes = require(Shared:WaitForChild("ShowpieceScenes"))
@@ -64,7 +65,8 @@ local function look(mechs: Instance): { [BasePart]: Near }
 			local distance = (block.Position - camera.CFrame.Position).Magnitude
 			local now = wanted[block]
 			local was = if now then (if now.isLight then "Light" else "Full") else nil
-			local strength = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, was)
+			local strength =
+				Detail.wake(MechSize.looksAway(mech, distance), isPhone, GuiService.ReducedMotionEnabled, was)
 			if strength then
 				table.insert(near, {
 					block = block,

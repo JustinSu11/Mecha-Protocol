@@ -105,7 +105,7 @@ export type State = {
 	-- Whether the screen shows the level and the Scrap somewhere else, so the lines leave them out.
 	showsLevel: boolean?,
 	-- The next job for a new player, and how many they have done. Nothing once all are done.
-	nextStep: { done: number, name: string, how: string, reward: string }?,
+	nextStep: { done: number, name: string, how: string, yardHow: string?, reward: string }?,
 	-- Whether a card of its own shows what `HudText.tip` says, so the lines leave that out.
 	showsTip: boolean?,
 	-- Every fighter of the match and the player's squad among them, for their squad's place.
@@ -640,7 +640,8 @@ function HudText.tip(state: State): (string?, string)
 	if not isBetween then
 		return nil, ""
 	elseif step then
-		return step.name, `{step.how} for {step.reward}`
+		local how = if state.hasYard then step.yardHow or step.how else step.how
+		return step.name, `{how} for {step.reward}`
 	end
 	return `Reach level {level + 1}`, `You get a {Levels.describe(level + 1)}`
 end

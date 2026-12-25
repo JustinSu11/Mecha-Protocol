@@ -43,9 +43,12 @@ function Trigger.aimPoint(mech: Model): (Vector3?, BasePart?, Vector3?)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
-	local hit = workspace:Raycast(ray.Origin, ray.Direction * AIM_RANGE, params)
+	-- The camera hangs behind the mech, far behind a giant one, and guns reach from the mech.
+	local root = mech.PrimaryPart
+	local reach = AIM_RANGE + if root then (root.Position - ray.Origin).Magnitude else 0
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * reach, params)
 	if not hit then
-		return ray.Origin + ray.Direction * AIM_RANGE, nil, nil
+		return ray.Origin + ray.Direction * reach, nil, nil
 	end
 	local block = hit.Instance
 	if not block:IsA("BasePart") or block:GetAttribute("Index") == nil then

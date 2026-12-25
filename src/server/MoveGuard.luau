@@ -26,8 +26,12 @@ type Watch = {
 local CHECK_EVERY = 0.25
 -- How long a pilot's device takes to hear that parts are gone and to show the server that it slows down, in seconds.
 local LAG = 0.75
--- The longest a mech keeps its speed for being in the air, in seconds. It bounds what a cheating device that hovers gets.
+-- The longest a mech keeps its speed for being in the air without falling, in seconds. It bounds what a cheating device
+-- that hovers gets.
 local MOST_AIR = 4
+-- One that comes down at least this fast, in studs per second, is falling, and keeps its speed until it lands. From the
+-- highest it can fly that takes more than twice as long.
+local FALLING = Flight.MAX_FALL / 2
 -- A mech that can't drive still gets moved a little, such as when it is knocked over, in studs per second.
 local CREEP = 4
 -- How far a mech can get over the highest place it can fly before it is put back, in studs. Lag and a ram can do that.
@@ -70,13 +74,13 @@ end
 
 -- A mech doesn't stop the moment its parts give less speed. It brakes on the ground and keeps its speed in the air,
 -- so the speed it had still counts and fades as fast as the mech can lose it.
-local function carry(mech: Model, root: BasePart, watch: Watch, now: number)
+local function carry(mech: Model, root: BasePart, watch: Watch, now: number, falling: boolean)
 	if now >= watch.carried then
 		watch.carried, watch.slowing = now, 0
 		return
 	end
 	watch.slowing += watch.sinceCheck
-	if watch.slowing > LAG and (watch.slowing > MOST_AIR or MechDrive.grounded(mech, root)) then
+	if watch.slowing > LAG and (watch.slowing > MOST_AIR and not falling or MechDrive.grounded(mech, root)) then
 		-- A boost counts on top of what it carries, so that fades this much slower, or it would outrun the brakes.
 		local fade = MechDrive.braking(mech) / Boost.SPEED
 		watch.carried = math.max(now, watch.carried - fade * watch.sinceCheck)
@@ -110,10 +114,15 @@ RunService.Heartbeat:Connect(function(seconds)
 				watch.carried, watch.slowing = shove, 0
 			end
 		end
-		carry(mech, root, watch, topSpeed + boost)
+		local falling = -moved.Y >= FALLING * watch.sinceCheck
+		carry(mech, root, watch, topSpeed + boost, falling)
 		-- Any mech may boost, until its meter runs out.
 		local walk = math.max(topSpeed, watch.carried - boost)
 		local fastest = Boost.allowed(watch.meter, watch.sinceCheck, flat / watch.sinceCheck, walk, boost)
+		-- Nothing slows one that falls, also if it boosted when its parts broke and its meter has run out since.
+		if falling and watch.slowing > 0 then
+			fastest = math.max(fastest, watch.carried * Boost.SPEED)
+		end
 		local travelled = flat
 		if stuck then
 			fastest = math.max(fastest, CREEP)

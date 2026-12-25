@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local HoverAir = require(Shared:WaitForChild("HoverAir"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
@@ -165,7 +166,7 @@ function HoverDust.start()
 		end
 		local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local distance = (root.Position - camera.CFrame.Position).Magnitude
-		local detail = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, nil)
+		local detail = Detail.wake(MechSize.looksAway(mech, distance), isPhone, GuiService.ReducedMotionEnabled, nil)
 		if not detail then
 			return
 		end

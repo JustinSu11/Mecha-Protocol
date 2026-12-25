@@ -111,7 +111,9 @@ local Trigger = luau.load(fs.readFile("src/client/Trigger.luau"), {
 					box.block.CFrame = box.frame
 				end
 				local box, at = cast(from, way.Unit, seen)
-				return if box then { Instance = box.block, Position = at } else nil
+				return if box and (at - from).Magnitude <= way.Magnitude
+					then { Instance = box.block, Position = at }
+					else nil
 			end,
 		},
 		RaycastParams = {
@@ -183,6 +185,18 @@ local function send(target: any, block: any, place: any): any
 	fired = nil
 	ask({}, target, 1, block, place)
 	return fired
+end
+
+-- The camera of a giant mech hangs 900 studs behind it, and the longest guns still reach 3,000 studs from the mech.
+do
+	eye, look = Vector3.zero, Vector3.zAxis
+	local far = { Name = "Far", CFrame = CFrame.new(0, 0, 3600), Size = Vector3.one }
+	seen = { { block = far :: any, frame = far.CFrame, size = Vector3.new(100, 100, 100) } }
+	far.IsA = function()
+		return false
+	end
+	local point = Trigger.aimPoint({ PrimaryPart = { Position = Vector3.new(0, 0, 900) } } :: any)
+	assert(point and math.abs(point.Z - 3550) < 1, `The crosshair stops short of an enemy within range: {point}`)
 end
 
 math.randomseed(12)
