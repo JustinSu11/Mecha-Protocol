@@ -1,6 +1,6 @@
 --!strict
 -- The Daily window: a new player's first steps until they are done, today's rewards for matches and for time played, and
--- today's three contracts, each on a tab, in the shop's look. Built to the frames in docs/screens/daily/. Code draws the plates and icons until their images are uploaded.
+-- today's three contracts, each on a tab, in the shop's look. Built to the frames in docs/screens/daily/.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -14,11 +14,13 @@ local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
@@ -117,24 +119,13 @@ local function icon(parent: Instance, reward: Step): GuiObject
 		PartPreview.crate(view, reward.crate)
 		return view
 	end
-	local shape = Instance.new("Frame")
-	shape.AnchorPoint = Vector2.new(0.5, 0.5)
-	shape.Position = UDim2.fromScale(0.5, ICON_Y)
-	shape.Size = UDim2.fromScale(0.5, 0.5)
-	shape.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	shape.Parent = parent
-	ShopUi.stroke(shape)
-	shape.BackgroundColor3 = colors.scrap
-	ShopUi.corner(shape, 999)
-	local hole = Instance.new("Frame")
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
-	ShopUi.corner(hole, 999)
-	ShopUi.stroke(hole, nil, 2)
-	hole.Parent = shape
-	return shape
+	return OfferArt.picture(
+		parent,
+		UiImages.scrapReward(reward.scrap or 0),
+		UDim2.fromScale(0.5, ICON_Y),
+		0.72,
+		Enum.SizeConstraint.RelativeXX
+	)
 end
 
 type Card = {
@@ -466,8 +457,11 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 		gives.AnchorPoint = Vector2.new(0, 1)
 		gives.Position = UDim2.fromScale(0, 1)
 		gives.Size = UDim2.new(1, 0, 0, 20)
-		gives.TextColor3 = if step.crate then Color3.new(1, 1, 1) else colors.scrap
+		gives.TextColor3 = Color3.new(1, 1, 1)
 		shrink(gives)
+		if step.scrap then
+			ShopUi.writePrice(gives, gives.Text)
+		end
 		local nextTag = pill(card, "NEXT", colors.on, colors.ink, 13)
 		nextTag.AnchorPoint = Vector2.new(1, 0)
 		nextTag.Position = UDim2.fromScale(1, 0)

@@ -20,6 +20,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local SeasonScreen = {}
 
@@ -37,6 +38,8 @@ local SHORT = 420
 -- With less room than this for both tracks, such as on a phone, the rewards leave out their second line, so both tracks
 -- still show without scrolling. Below the last number they do scroll. The strip with a level's number is lower there too.
 local ROOMY_TRACKS, LEAST_TRACKS, LOW_STRIP = 270, 112, 18
+-- The Scrap on a level, in pixels.
+local SCRAP_PICTURE = 48
 local SKIPS = { 1, 10 }
 -- How much of the buttons' room each skip takes, and how much of the width that room and the note take.
 local SKIP_SHARES, BUTTONS, LOW_BUTTONS, NOTE = { 0.25, 0.29 }, 0.62, 0.72, 0.36
@@ -155,6 +158,13 @@ local function cell(column: Frame, reward: Season.Reward?, isPremium: boolean, i
 		Ui.outline(name)
 	end
 	if reward and reward.scrap then
+		if not isLow and not reward.extra then
+			local picture = Instance.new("ImageLabel")
+			picture.BackgroundTransparency = 1
+			picture.Size = UDim2.fromOffset(SCRAP_PICTURE, SCRAP_PICTURE)
+			picture.Image = UiImages.scrapReward(reward.scrap) or ""
+			picture.Parent = inside
+		end
 		local amount = centered(inside, UiText.number(reward.scrap), 16, 24, 1)
 		amount.FontFace = Ui.fonts.number
 		amount.TextColor3 = Ui.colors.scrap

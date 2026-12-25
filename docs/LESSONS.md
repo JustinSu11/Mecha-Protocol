@@ -689,7 +689,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
 - **From:** Justin, 2026-12-25
-- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
+- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
 - **Repeats:** 1
 
 ### L78. A reward has to look like a prize, not like a shape
