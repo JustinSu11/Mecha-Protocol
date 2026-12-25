@@ -42,6 +42,8 @@ local BODY = Font.new(Font.fromEnum(Enum.Font.TitilliumWeb).Family, Enum.FontWei
 local ORDER = 110
 -- How long the picture takes to come up once it is there, in seconds.
 local COMES_UP = 0.3
+-- How see-through it is until then. Roblox never loads a picture that is fully see-through, as seen in Studio on 2026-12-25.
+local HIDDEN = 0.99
 
 local function layer(name: string, order: number, insets: Enum.ScreenInsets): ScreenGui
 	local gui = Instance.new("ScreenGui")
@@ -72,7 +74,7 @@ local picture = Instance.new("ImageLabel")
 picture.BackgroundTransparency = 1
 picture.Size = UDim2.fromScale(1, 1)
 picture.ScaleType = Enum.ScaleType.Crop
-picture.ImageTransparency = 1
+picture.ImageTransparency = HIDDEN
 picture.Image = UiImages.icon("LoadingJoin") or ""
 picture.Parent = back
 -- Darker at the bottom, behind the words.
@@ -219,7 +221,7 @@ while true do
 	if picture.IsLoaded then
 		local since = pictureAt or now
 		pictureAt = since
-		picture.ImageTransparency = 1 - math.min((now - since) / COMES_UP, 1)
+		picture.ImageTransparency = HIDDEN * (1 - math.min((now - since) / COMES_UP, 1))
 	end
 	RunService.PreRender:Wait()
 end
