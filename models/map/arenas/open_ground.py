@@ -224,7 +224,11 @@ def fill(name, land, kinds):
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
+    # The footprints are part of the ground, so they go where arena_export.py takes them from.
+    with open(run + "prints.json", "w") as file:
+        json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
+    stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
     with open(run + "open.json", "w") as file:
-        json.dump([upright(place) for place in robots.fixed + places.fixed], file, separators=(",", ":"))
+        json.dump([upright(place) for place in stands], file, separators=(",", ":"))
     print(name, len(robots.fixed), "dead mechs and", len(places.fixed), "things on the open ground")
     return land

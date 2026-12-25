@@ -103,7 +103,7 @@ def main(name):
         **({"second": second} if second.any() else {}),
     )
     open_ground.fill(name, land, look["kinds"])
-    arena_export.main(run + "land.npz", run + "studio", run + "looks.json")
+    arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "prints.json")
 
 
 if __name__ == "__main__":
