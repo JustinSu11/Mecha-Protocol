@@ -284,12 +284,38 @@ def bus(w):
     wheels(w, [(x, y) for x in (-3.8, 3.8) for y in (-1.28, 1.28)], radius=0.52)
 
 
-def truck(w):
+def truck(w, cab="bone"):
+    """A truck with a freight container. `cab` is the paint of its cab."""
     w.box("any", "corrugated", (11.5, 2.5, 2.7), move(-2, 0, 2.6), ends="doors")
-    w.box("bone", "calm", (2.3, 2.5, 2.6), move(5.6, 0, 2), (0.86, 0.94), cut=0.08)
-    w.box("slate", "machine", (0.2, 2.1, 0.9), move(6.6, 0, 2.6), (1, 0.95))
     w.box("slate", "steel", (15, 1.1, 0.4), move(-0.6, 0, 0.95))
+    # The cab: a windscreen that leans back over the grille, windows in its doors, and a spoiler on its roof.
+    w.box(cab, "calm", (2.3, 2.5, 1.35), move(5.55, 0, 1.5), cut=0.08)
+    w.box(cab, "calm", (2.2, 2.44, 1.25), move(5.5, 0, 2.8), (0.8, 0.92), (-0.18, 0), cut=0.08, bare="b")
+    w.face("slate", "machine", [Vector(q) for q in ((6.68, -1.1, 2.25), (6.68, 1.1, 2.25), (6.3, 1.0, 3.3), (6.3, -1.0, 3.3))])
+    for side in (-1, 1):
+        window_ = [(6.2, 1.24, 2.25), (5.1, 1.24, 2.25), (5.15, 1.16, 3.2), (5.95, 1.16, 3.2)]
+        w.face("slate", "machine", [Vector((x, side * y, z)) for x, y, z in (window_ if side > 0 else window_[::-1])])
+        w.box("bone", "calm", (0.1, 0.5, 0.26), move(6.74, side * 0.86, 1.25))  # lamps
+        w.box("slate", "calm", (0.12, 0.3, 0.6), move(6.5, side * 1.5, 2.8))  # mirrors
+        for x, long in ((5.6, 1.5), (3.2, 1.4), (-5.7, 3.0)):  # mudguards
+            w.box("slate", "calm", (long, 0.46, 0.12), move(x, side * 1.14, 1.2))
+            w.box("slate", "calm", (0.12, 0.46, 0.5), move(x - long / 2, side * 1.14, 0.98))
+    w.box("slate", "machine", (0.12, 1.5, 0.75), move(6.72, 0, 1.75))
+    w.box("slate", "steel", (0.34, 2.56, 0.42), move(6.75, 0, 0.78), cut=0.05)
+    w.box(cab, "calm", (1.3, 2.1, 0.7), move(4.95, 0, 3.7), (0.35, 0.86), (-0.35, 0), cut=0.05, bare="b")
     wheels(w, [(x, y) for x in (-6.4, -5, 3.2, 5.6) for y in (-1.25, 1.25)], radius=0.52)
+
+
+def truck_red(w):
+    truck(w, "red")
+
+
+def truck_blue(w):
+    truck(w, "blue")
+
+
+def truck_ochre(w):
+    truck(w, "ochre")
 
 
 def boxcar(w):
@@ -468,13 +494,45 @@ def mast_crane(w):
 
 
 def digger(w):
-    for y in (-1.5, 1.5):
-        w.box("slate", "machine", (5, 0.8, 1.2), move(0, y, 0.6), (0.9, 1))
-    w.box("any", "calm", (4.8, 3, 1.8), move(-0.8, 0, 2.3), (0.94, 0.94), cut=0.08)
-    w.box("slate", "machine", (1.8, 1.2, 1.9), move(1, 0.9, 3.4), (0.86, 0.9))
-    w.bar("any", "calm", (1.6, -0.4, 2.4), (5.4, -0.4, 6.6), 0.5, 0.7)
-    w.bar("any", "calm", (5.4, -0.4, 6.6), (8, -0.4, 3.2), 0.4, 0.55)
-    w.box("slate", "steel", (1.4, 1.5, 1.3), move(7.8, -0.4, 2.2) @ turn(-24, "Y"), (0.7, 1))
+    """An excavator, 10 meters long: tracks that run over wheels, a cab with windows beside the arm, and a round weight at its back."""
+    for y in (-1.45, 1.45):
+        out = math.copysign(0.42, y)
+        w.box("slate", "machine", (3.9, 0.8, 1.16), move(0, y, 0.6))
+        for x in (-1.95, 1.95):  # the track goes around a wheel at both ends
+            w.tube("slate", "machine", [(0.58, -0.4), (0.58, 0.4)], move(x, y, 0.6) @ turn(90, "X"), 2, 5, caps="steel")
+        for x in (-1.3, -0.45, 0.45, 1.3):
+            w.tube("any", "calm", [(0.26, 0), (0.2, 0.06)], move(x, y + out, 0.42) @ turn(-90 if y > 0 else 90, "X"), 1, 6, caps="calm")
+        w.box("any", "calm", (3.2, 0.1, 0.24), move(0, y + out, 0.86))
+    w.tube("slate", "steel", [(1.1, 1.1), (1.1, 1.5)], Matrix(), 2, 6)
+    w.box("any", "calm", (4.2, 2.9, 0.4), move(-0.5, 0, 1.68), cut=0.06)
+    w.box("any", "vents", (2.3, 2.8, 1.2), move(-1.2, 0, 2.45), (0.94, 0.96), cut=0.08, bare="b")
+    w.box("slate", "steel", (1.0, 2.9, 1.35), move(-2.75, 0, 2.35), (0.62, 0.92), (0.24, 0), cut=0.14)
+    w.pipe("slate", "calm", (-1.5, -1.0, 3), (-1.5, -1.0, 3.9), 0.12, 1, 5)
+    # The cab is dark glass between posts of the machine's color.
+    w.box("slate", "machine", (1.7, 1.2, 1.5), move(0.75, 0.8, 2.75), (0.86, 0.96))
+    w.box("any", "calm", (1.84, 1.3, 0.5), move(0.72, 0.8, 2.1), cut=0.05)
+    w.box("any", "calm", (1.7, 1.32, 0.14), move(0.7, 0.8, 3.56), cut=0.04)
+    for x in (-0.1, 1.55):
+        for y in (0.2, 1.4):
+            w.bar("any", "calm", (x, y, 2.3), (0.7 + (x - 0.7) * 0.9, y, 3.5), 0.12)
+    # The arm in two parts, with the pistons that move them.
+    elbow, wrist = Vector((4.6, -0.45, 5.9)), Vector((7.7, -0.45, 3.1))
+    for p, q, thick, deep in (
+        ((1.4, -0.45, 2.1), (2.9, -0.45, 4.9), 0.5, 0.95),
+        ((2.9, -0.45, 4.9), elbow, 0.5, 0.8),
+        (elbow, wrist, 0.42, 0.6),
+    ):
+        w.bar("any", "calm", p, q, deep, thick, cut=0.05)
+    for y in (-0.85, -0.05):
+        w.pipe("slate", "steel", (1.9, y, 1.9), (2.6, y, 3.3), 0.14, 1, 5)
+        w.pipe("bone", "calm", (2.6, y, 3.3), (3.1, y, 4.5), 0.08, 1, 5)
+    w.pipe("slate", "steel", (3.1, -0.45, 5.7), (4.1, -0.45, 6.6), 0.14, 1, 5)
+    w.pipe("bone", "calm", (4.1, -0.45, 6.6), (5.0, -0.45, 6.4), 0.08, 1, 5)
+    w.pipe("slate", "steel", (5.4, -0.45, 5.9), (7.4, -0.45, 4.1), 0.1, 1, 5)
+    scoop = move(7.6, -0.45, 2.3) @ turn(-28, "Y")
+    w.box("slate", "steel", (1.3, 1.4, 1.2), scoop, (0.75, 1), cut=0.05)
+    for y in (-0.5, 0, 0.5):
+        w.box("bone", "steel", (0.45, 0.16, 0.14), scoop @ move(-0.7, y, -0.5) @ turn(30, "Y"), (0.5, 0.6))
 
 
 def dumper(w):
@@ -622,6 +680,27 @@ def pipes(w):
         w.tube(paint, "calm", [(r, -6.05), (r, 6.05)], move(0, y, z) @ turn(90, "Y"), 2, 4)
 
 
+def pump(w):
+    """The pump at the start of a line of pipes: a motor, its round housing, and a pipe up to the frame that carries the others."""
+    w.box("bone", "concrete", (9, 6, 0.5), move(0, 0, 0.25))
+    w.pipe("any", "ribbed", (-3.4, -0.6, 1.9), (0.2, -0.6, 1.9), 1.05, 2, 6)
+    w.tube("slate", "steel", [(1.3, -0.3), (1.6, 0), (1.6, 1.1), (1.3, 1.4)], move(0.4, -0.6, 1.9) @ turn(90, "Y"), 3, 5, caps="steel")
+    for x in (-2.8, -0.6):
+        w.box("slate", "steel", (0.4, 2.2, 0.9), move(x, -0.6, 0.9))
+    for (p, q), r in zip(
+        (
+            ((1.2, -0.6, 3.2), (1.2, -1.2, 3.7)),
+            ((1.2, -1.2, 3.7), (6, -1.2, 3.7)),
+            ((2.8, 1.2, 0.4), (2.8, 1.2, 3.75)),
+            ((2.8, 1.2, 3.75), (6, 1.2, 3.75)),
+        ),
+        (0.36, 0.36, 0.42, 0.42),
+    ):
+        w.pipe("any" if r < 0.4 else "red", "calm", p, q, r, 2, 4)
+    w.box("any", "vents", (1.6, 1.2, 2.2), move(-3.2, 1.9, 1.6), cut=0.06)
+    w.tube("ochre", "calm", [(0.7, -0.08), (0.7, 0.08)], move(2.8, 1.75, 2.2) @ turn(90, "X"), 2, 6, caps="steel")
+
+
 def cooler(w):
     """Two fans that cool the water of a power plant."""
     walls(w, 14, 7, 6, "any", "ribbed")
@@ -678,8 +757,8 @@ PROPS = {
     f.__name__: f
     for f in (
         cottage, house, ruin, flats, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
-        bus, truck, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
-        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, cooler, cabin, fence, garden, frame_house, beacon,
+        bus, truck, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
+        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, beacon,
     )
 }  # fmt: skip
 
