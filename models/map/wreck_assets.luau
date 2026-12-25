@@ -21,13 +21,26 @@ return function(list: List, ids: { [string]: number })
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))
 	end
+	-- Roblox sometimes doesn't answer for one of the many meshes. A second try gets it.
+	local function patient<T>(name: string, load: () -> T): T
+		for attempt = 1, 5 do
+			local ok, result = pcall(load)
+			if ok then
+				return result
+			end
+			task.wait(attempt)
+		end
+		error(`{name} ({id(name)}) doesn't load`)
+	end
 
-	local base = AssetService:CreateSurfaceAppearanceAsync({
-		ColorMap = content("WreckColor"),
-		NormalMap = content("WreckNormal"),
-		RoughnessMap = content("WreckRough"),
-		MetalnessMap = content("WreckMetal"),
-	})
+	local base = patient("WreckColor", function(): SurfaceAppearance
+		return AssetService:CreateSurfaceAppearanceAsync({
+			ColorMap = content("WreckColor"),
+			NormalMap = content("WreckNormal"),
+			RoughnessMap = content("WreckRough"),
+			MetalnessMap = content("WreckMetal"),
+		})
+	end)
 	-- The picture's alpha says where there is paint. Only that takes the color.
 	base.AlphaMode = Enum.AlphaMode.TintMask
 	local looks: { [string]: SurfaceAppearance } = {}
@@ -37,8 +50,11 @@ return function(list: List, ids: { [string]: number })
 		looks[paint] = look
 	end
 	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
-	looks.crowd = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumCrowd") })
-	looks.screen = AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content("StadiumScreen") })
+	for paint, name in { crowd = "StadiumCrowd", screen = "StadiumScreen" } do
+		looks[paint] = patient(name, function(): SurfaceAppearance
+			return AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content(name) })
+		end)
+	end
 
 	local meshes: { [string]: MeshPart } = {}
 	for _, model in list.models do
@@ -51,11 +67,13 @@ return function(list: List, ids: { [string]: number })
 			collision = Enum.CollisionFidelity.Hull
 		end
 		for _, mesh in model.meshes do
-			meshes[mesh.name] = AssetService:CreateMeshPartAsync(content(mesh.name), {
-				CollisionFidelity = collision,
-				-- Far away, a player's device draws the mesh with fewer triangles.
-				RenderFidelity = Enum.RenderFidelity.Automatic,
-			})
+			meshes[mesh.name] = patient(mesh.name, function(): MeshPart
+				return AssetService:CreateMeshPartAsync(content(mesh.name), {
+					CollisionFidelity = collision,
+					-- Far away, a player's device draws the mesh with fewer triangles.
+					RenderFidelity = Enum.RenderFidelity.Automatic,
+				})
+			end)
 		end
 	end
 
