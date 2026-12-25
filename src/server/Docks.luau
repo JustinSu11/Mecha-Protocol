@@ -1,7 +1,6 @@
 --!strict
 -- Gives every player a dock where their mech stands, and lets them pilot it from the rig there.
 -- A mech is docked whenever nobody is piloting it: leaving the mech sends it back.
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,6 +18,7 @@ local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
 local Squads = require(script.Parent.Squads)
+local WreckSpot = require(script.Parent.WreckSpot)
 
 local Docks = {}
 
@@ -41,8 +41,8 @@ local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
 -- A mech of up to 120 studs this close to the middle of a dock is in the way of another one, in studs.
 local OCCUPIED = 130
--- How long their dock may take to load on a player's device, and what marks the place of their wreck stays, in seconds.
-local LOAD_MOST, WRECK_FOR = 5, 20
+-- How long their dock may take to load on a player's device, in seconds.
+local LOAD_MOST = 5
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
 	local body = character and character:FindFirstChild("HumanoidRootPart")
@@ -119,22 +119,6 @@ function Docks.load(player: Player)
 	end
 end
 
--- Roblox loads the world around the mech, and around the pilot in the hangar once the mech is gone. The hangar is far from an
--- arena and not loaded then, so Roblox stops the device until it is, with a box over the wreck that the player looks at.
--- So it keeps loading around the wreck until the player wakes up, and their dock loads meanwhile.
-local function stayAt(player: Player, place: Vector3)
-	local spot = Instance.new("Part")
-	spot.Name = "WreckSpot"
-	spot.Anchored = true
-	spot.CanCollide, spot.CanQuery, spot.CanTouch = false, false, false
-	spot.Transparency = 1
-	spot.Position = place
-	spot.Parent = workspace
-	Debris:AddItem(spot, WRECK_FOR)
-	player.ReplicationFocus = spot
-	task.spawn(Docks.load, player)
-end
-
 local function clear(bay: Bay)
 	if bay.mech then
 		bay.mech:Destroy()
@@ -191,9 +175,14 @@ local function stand(player: Player, bay: Bay, instead: BuildRules.Build?)
 	MechHealth.add(mech, build, die)
 	-- Roblox takes the blocks of a mech away when it falls out of the world. No hit did that, but the mech is just as
 	-- lost, and its pilot would stay plugged in to nothing.
+	-- It comes twice for a mech that explodes: for the mech and for this block.
+	local isLost = false
 	root.AncestryChanged:Connect(function()
-		if bays[player] == bay and bay.piloting and not root:IsDescendantOf(workspace) then
-			stayAt(player, root.Position)
+		if bays[player] == bay and bay.piloting and not isLost and not root:IsDescendantOf(workspace) then
+			isLost = true
+			-- They look at the wreck until they wake up, and their dock loads meanwhile.
+			WreckSpot.hold(player, root.Position)
+			task.spawn(Docks.load, player)
 			die()
 		end
 	end)

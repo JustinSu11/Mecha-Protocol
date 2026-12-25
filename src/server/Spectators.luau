@@ -6,6 +6,7 @@ local Docks = require(script.Parent.Docks)
 local FriendsHere = require(script.Parent.FriendsHere)
 local Squads = require(script.Parent.Squads)
 local WatchList = require(script.Parent.WatchList)
+local WreckSpot = require(script.Parent.WreckSpot)
 
 local Spectators = {}
 
@@ -32,18 +33,23 @@ local allSeats: { { seat: Seat, check: () -> () } } = {}
 local headsets: { [Player]: Model } = {}
 -- The mech that each spectator's device keeps loaded.
 local kept: { [Player]: Model } = {}
+-- Whether the ground around that mech is on their device too, or took too long.
+local hasGround: { [Player]: boolean } = {}
+-- Where the mech they watch was at the last check.
+local seenAt: { [Player]: Vector3 } = {}
 
 -- Keeps the watched mech on the spectator's device, however far away it fights, and lets the one before unload again.
--- Moving the focus alone often never loads a mech 5,000 studs away.
-local function keep(player: Player, mech: Model?)
+-- Moving the focus alone often never loads a mech 5,000 studs away. Returns whether it is another mech than before.
+local function keep(player: Player, mech: Model?): boolean
 	local before = kept[player]
 	if before == mech then
-		return
+		return false
 	end
 	if before and before.Parent then
 		before:RemovePersistentPlayer(player)
 	end
 	kept[player] = mech
+	hasGround[player] = false
 	local root = mech and mech.PrimaryPart
 	if mech and root then
 		mech.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
@@ -54,8 +60,12 @@ local function keep(player: Player, mech: Model?)
 			if not ok then
 				warn(`The arena around a watched mech didn't load for {player.UserId}: {problem}`)
 			end
+			if kept[player] == mech then
+				hasGround[player] = true
+			end
 		end)
 	end
+	return true
 end
 
 -- Points a spectator at a mech. Their device reads the Watching attribute: the mech's name, or "" between fights.
@@ -86,11 +96,24 @@ local function show(player: Player, step: number)
 		end
 	end
 	local current = player:GetAttribute("Watching")
-	local name = WatchList.pick(fighting, if typeof(current) == "string" then current else "", step, closeness)
+	local watched = if typeof(current) == "string" then current else ""
+	local name = WatchList.pick(fighting, watched, step, closeness)
+	local isNew = keep(player, if name then models[name] else nil)
+	-- The mech they watch was destroyed. Their view stays at its wreck until the ground around the next one is there. Moving
+	-- right away showed that mech on nothing, and Roblox stopped the device for up to 3.5 seconds, in Studio on 2026-12-25.
+	-- Someone who presses a button gets there at once.
+	local place = seenAt[player]
+	if name and name ~= watched and watched ~= "" and step == 0 and place and not hasGround[player] then
+		if isNew then
+			WreckSpot.hold(player, place)
+		end
+		return
+	end
 	player:SetAttribute("Watching", name or "")
 	-- Loads the world around the mech instead of around the seat.
-	player.ReplicationFocus = if name then roots[name] else nil
-	keep(player, if name then models[name] else nil)
+	local root = if name then roots[name] else nil
+	player.ReplicationFocus = root
+	seenAt[player] = if root then root.Position else nil
 end
 
 local function anchor(player: Player, anchored: boolean)
@@ -283,6 +306,7 @@ function Spectators.start(yard: Model)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		seats[player], visiting[player], kept[player] = nil, nil, nil
+		hasGround[player], seenAt[player] = nil, nil
 		takeOffHeadset(player)
 	end)
 	task.spawn(function()

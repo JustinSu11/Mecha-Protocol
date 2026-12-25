@@ -197,6 +197,21 @@ what the file has, change nothing. A new line `PAUSED` says when Roblox stops th
 32. **iPad upright** (device before Play): in the results press FIGHT AGAIN. EVERYONE'S SCORES and BACK TO HANGAR stay in a row, QUEUED with CANCEL below them, nothing cut off.
     A picture before and after.
 
+## G. Third look (12 minutes, one client, normal Play)
+
+Build the code again first (step 5), it needs cabcca41 or newer in it. Change your local copy the way you did for F: the bots fight on after your death. Roblox's gray box is
+switched off in the code now, so the `PAUSED` lines may still come, but the screen must never blur.
+
+33. **Watch until the mech you watch is destroyed,** two times, once with the next mech far away. The view stays at the wreck, sharp, until the next mech stands on ground that is
+    there, then it jumps. How many seconds? After 2 seconds the plate says LOADING. The arrow buttons switch at once. A picture right after a jump. Count `WreckSpot` in
+    Workspace 25 seconds later: 0.
+34. **Die twice while the match goes on.** WRECKED BY alone for 4 seconds, then the card MECH DESTROYED, never both. One `WreckSpot` for each death.
+35. **Fall apart outside of the closing arena,** alone against bots: the plate says THE CLOSING ARENA for 4 seconds, then the results count down from 10.
+36. **Shoot past 1,500 studs:** a cannon and a railgun at the ground and at a mech 1,800 to 2,500 studs away. You see the shell arrive, its burst and the hit. Somebody else's
+    shots out there still show nothing.
+37. **Stand still while the ground loads.** Move your mech 8,000 studs away with a script: if Roblox stops it longer than half a second, a line says "The ground around you is still
+    loading.", and it goes away by itself. A picture.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing

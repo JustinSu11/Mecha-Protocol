@@ -134,15 +134,17 @@ local ARC, VIOLET = { 235, 215, 255 }, { 185, 95, 255 }
 -- For what has to stand out from a bright sky.
 local DEEP, GLASS = { 145, 45, 240 }, { 52, 16, 96 }
 -- Paler than the bubble, so that a ripple doesn't look like the blue mark of a friend.
-local SHIELD, PALE = { 190, 240, 255 }, { 232, 245, 255 }
+local SHIELD = { 190, 240, 255 }
 local MEND, MEND_HOT, STEAM = { 116, 214, 124 }, { 225, 255, 225 }, { 150, 185, 150 }
 
 local effects: { [string]: Effect } = {
-	-- Where a shot goes into a shield. `src/client/Honeycombs.luau` lights up the tiles of the bubble around it.
+	-- Where a shot goes into a shield: a wave that spreads over the bubble.
 	Ripple = {
 		often = true,
 		layers = {
 			{ layer = 1, kind = "Ball", at = 0, lasts = 0.08, color = SHIELD, from = 3, to = 12, light = true },
+			{ layer = 2, kind = "Ring", at = 0, lasts = 0.35, color = SHIELD, from = 6, to = 44, light = true },
+			{ layer = 3, kind = "Ring", at = 0, lasts = 0.35, color = SOOT, from = 4, to = 38 },
 			{
 				layer = 4,
 				kind = "Puffs",
@@ -174,146 +176,9 @@ local effects: { [string]: Effect } = {
 			},
 		},
 		skipped = {
-			[2] = "The tiles that light up around it are its body.",
-			[3] = "Each of those tiles has a dark rim of its own.",
-			[5] = "The tiles that light up lie on the bubble it touches.",
+			[5] = "The wave itself runs over the bubble it touches.",
 			[6] = "Nothing breaks off a shield that holds.",
 			[8] = "Sixteen of these can show at once, and that many lights are too much for a phone.",
-		},
-	},
-	-- What plays along when a shield's bubble bursts, in the middle of the bubble. `src/client/Honeycombs.luau` draws the
-	-- tiles and the sparks. At scale 1 it fits a bubble with a radius of 66 studs, around a mech 110 studs tall.
-	ShieldBreak = {
-		layers = {
-			{
-				layer = 1,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.24,
-				color = PALE,
-				-- Wider, and the ground would cut it off in a straight line.
-				from = 90,
-				to = 112,
-				count = 1,
-				puff = "Glow",
-				speed = 0,
-				light = true,
-			},
-			{
-				layer = 5,
-				kind = "Ring",
-				at = 0,
-				lasts = 0.45,
-				color = SHIELD,
-				from = 100,
-				to = 210,
-				light = true,
-				ground = true,
-			},
-			{
-				layer = 5,
-				kind = "Puffs",
-				at = 0,
-				lasts = 1.2,
-				color = DUST,
-				from = 14,
-				to = 52,
-				count = 14,
-				puff = "Haze",
-				speed = 150,
-				spread = 85,
-				drag = 2.5,
-				clear = 0.3,
-				ground = true,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.24,
-				lasts = 1.2,
-				color = SHIELD,
-				from = 3.6,
-				to = 0,
-				count = 20,
-				puff = "Ember",
-				speed = 45,
-				spread = 180,
-				fall = 45,
-			},
-			{ layer = 8, kind = "Light", at = 0, lasts = 0.4, color = SHIELD, from = 12, to = 60 },
-		},
-		skipped = {
-			[2] = "The tiles of the bubble are its body.",
-			[3] = "Each of those tiles has a dark rim of its own.",
-			[4] = "The sparks fly off the bubble itself, and the tiles show which way.",
-			[6] = "The tiles and their shards are what flies off.",
-		},
-	},
-	-- The current that is left on a mech for a second after its shield broke. It sticks to a block, and plays again and
-	-- again. At scale 1 it fits a mech 110 studs tall.
-	ShieldArc = {
-		kept = true,
-		layers = {
-			{
-				layer = 1,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.12,
-				color = PALE,
-				from = 20,
-				to = 22,
-				count = 1,
-				puff = "Arc",
-				speed = 0,
-				sticks = true,
-				light = true,
-			},
-			{
-				layer = 2,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.18,
-				color = { 130, 205, 255 },
-				from = 23,
-				to = 25,
-				count = 1,
-				puff = "Arc",
-				speed = 0,
-				sticks = true,
-			},
-			{
-				layer = 3,
-				kind = "Puffs",
-				at = 0,
-				lasts = 0.2,
-				color = { 8, 38, 110 },
-				from = 25,
-				to = 28,
-				count = 1,
-				puff = "Arc",
-				speed = 0,
-				sticks = true,
-			},
-			{
-				layer = 7,
-				kind = "Puffs",
-				at = 0.12,
-				lasts = 0.5,
-				color = SHIELD,
-				from = 2.4,
-				to = 0,
-				count = 2,
-				puff = "Ember",
-				speed = 30,
-				spread = 180,
-				fall = 60,
-			},
-		},
-		skipped = {
-			[4] = "It jumps too fast to show a way.",
-			[5] = "It lies on the block that it touches.",
-			[6] = "The tiles of the bubble are still falling.",
-			[8] = "Ten of them follow each other in a second, and that many lights are too much for a phone.",
 		},
 	},
 	-- Where a blinking mech was. Its line runs to where the mech is now. At scale 1 it fits a mech 100 studs tall.

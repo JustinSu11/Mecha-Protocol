@@ -58,6 +58,10 @@ local character: any = {
 }
 local attributes: { [string]: any } = {}
 local asked: { string } = {}
+-- While the ground loads slowly: what waits for it.
+local isSlow, loading = false, {} :: { thread }
+-- Where the world keeps loading while the view stays at a wreck.
+local held: { any } = {}
 local player: any = {
 	UserId = 1,
 	Character = character,
@@ -70,6 +74,10 @@ local player: any = {
 	end,
 	RequestStreamAroundAsync = function(_, where: string)
 		table.insert(asked, where)
+		if isSlow then
+			table.insert(loading, coroutine.running())
+			coroutine.yield()
+		end
 	end,
 }
 local changed: () -> ()
@@ -127,6 +135,12 @@ local modules: { [string]: any } = {
 	},
 	Squads = { of = function() end },
 	WatchList = require("../src/server/WatchList"),
+	WreckSpot = {
+		hold = function(who: any, place: any)
+			table.insert(held, place)
+			who.ReplicationFocus = "wreck"
+		end,
+	},
 }
 local Spectators: any = luau.load(fs.readFile("src/server/Spectators.luau"), {
 	environment = {
@@ -136,7 +150,13 @@ local Spectators: any = luau.load(fs.readFile("src/server/Spectators.luau"), {
 			end,
 		},
 		script = {
-			Parent = { Docks = "Docks", FriendsHere = "FriendsHere", Squads = "Squads", WatchList = "WatchList" },
+			Parent = {
+				Docks = "Docks",
+				FriendsHere = "FriendsHere",
+				Squads = "Squads",
+				WatchList = "WatchList",
+				WreckSpot = "WreckSpot",
+			},
 		},
 		require = function(name: string)
 			return modules[name]
@@ -177,7 +197,7 @@ local function onDevice(): string
 end
 
 local a, b = newMech("A"), newMech("B")
-newMech("C")
+local c = newMech("C")
 Spectators.start(yard)
 assert(onDevice() == "", "A mech is kept for someone who doesn't watch")
 seat.Occupant = { Parent = character }
@@ -198,11 +218,33 @@ destroy(a)
 tick()
 assert(attributes.Watching == "B" and onDevice() == "B", `A exploded, but {onDevice()} is loaded instead of B`)
 
+-- In Studio on 2026-12-25 the view jumped to a mech far away when the watched one exploded, and Roblox stopped the device for
+-- 3.5 seconds until the ground there had loaded. It stays at the wreck that long.
+isSlow = true
+destroy(b)
+tick()
+tick()
+assert(attributes.Watching == "B", "The view jumps to a mech whose ground isn't there yet")
+assert(#held == 1 and held[1] == "B" and player.ReplicationFocus == "wreck", "The world doesn't stay at the wreck")
+assert(onDevice() == "C" and asked[#asked] == "C", "The next mech doesn't load meanwhile")
+assert(coroutine.resume(loading[1]))
+tick()
+assert(attributes.Watching == "C" and player.ReplicationFocus == c.PrimaryPart, "The view never gets to the next mech")
+-- Whoever doesn't want to wait presses a button.
+local d = newMech("D")
+destroy(c)
+tick()
+assert(attributes.Watching == "C", "The view jumps to D, whose ground isn't there yet")
+Spectators.switch(player, 1)
+assert(attributes.Watching == "D" and player.ReplicationFocus == d.PrimaryPart, "The button waits for the ground too")
+isSlow = false
+newMech("E")
+
 -- They stand up, and the mechs go on fighting.
 seat.Occupant = nil
 changed()
 assert(attributes.Watching == nil and onDevice() == "", `{onDevice()} stays loaded after they stood up`)
-assert(b.Parent, "Standing up destroyed a mech")
+assert(d.Parent, "Standing up destroyed a mech")
 -- They walked into the seat, so they still stand in it. Roblox sits them down again after about 3 seconds.
 assert(seat.Disabled == true and later[1].seconds > 3, "The seat takes them again before they can walk off")
 later[1].run()

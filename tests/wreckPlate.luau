@@ -191,6 +191,12 @@ for name, part in { isThere = "The level row", isHidden = "The FIGHT button" } d
 	assert(string.find(rule, "isDown", 1, true), `{part} comes up under the plate that says who destroyed the mech`)
 end
 
+-- The card with the pay came up 0.7 seconds before the plate was gone, right under it.
+assert(
+	string.find(hud, "updateAfterDeath(shown.phase, shown.earned, isCovered or WreckPlate.isUp(), screen)", 1, true),
+	"The card with the pay comes up under the plate"
+)
+
 -- No other screen may empty itself that way either.
 for _, name in fs.readDir("src/client") do
 	local path = `src/client/{name}`

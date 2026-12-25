@@ -176,8 +176,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
 			local size = if name == "Hit" then SMALL_RIPPLE else scale
-			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { always = isOwn })
-			Shields.light(block.Parent, wave, name == "Hit", isOwn)
+			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius, always = isOwn })
 		end
 	end
 	if not isSpill and isInOwnShield(shot, mech) then

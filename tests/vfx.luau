@@ -56,11 +56,11 @@ local function check(name: string, effect: Vfx.Effect)
 			assert(reason and #reason >= 20, `{name}: it has no {what}, and doesn't say why`)
 		end
 	end
-	-- The honeycomb of a shield is the body of these two, and each of its tiles has a dark rim.
-	local isComb = name == "Ripple" or name == "ShieldBreak"
-	assert(byNumber[1] and byNumber[7], `{name}: it needs a core and a tail`)
-	assert(isComb or (byNumber[2] and byNumber[3]), `{name}: it needs a body and a dark copy`)
-	local core, tail = byNumber[1][1], byNumber[7][#byNumber[7]]
+	assert(
+		byNumber[1] and byNumber[2] and byNumber[3] and byNumber[7],
+		`{name}: it needs a core, body, dark copy and tail`
+	)
+	local core, body, tail = byNumber[1][1], byNumber[2][1], byNumber[7][#byNumber[7]]
 	-- The core comes first and goes first, and the tail goes last, so the effect fades instead of popping off.
 	for _, layer in effect.layers do
 		assert(core.at <= layer.at and ends(core) <= ends(layer), `{name}: its core outlasts layer {layer.layer}`)
@@ -68,11 +68,8 @@ local function check(name: string, effect: Vfx.Effect)
 	end
 	assert(tail.at >= ends(core), `{name}: its tail starts before the core is gone`)
 	assert(ends(tail) == Vfx.length(effect))
-	for _, dark in byNumber[3] or {} do
-		assert(
-			brightness(dark.color) < brightness(byNumber[2][1].color) / 2,
-			`{name}: its dark copy isn't darker than its body`
-		)
+	for _, dark in byNumber[3] do
+		assert(brightness(dark.color) < brightness(body.color) / 2, `{name}: its dark copy isn't darker than its body`)
 	end
 	assert(core.light, `{name}: nothing of it is left on a phone`)
 	for _, glow in byNumber[8] or {} do
@@ -91,7 +88,7 @@ for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
 		check(name, effect)
 	end
 end
-assert(count == 27, "An effect was added or removed: update this test and docs/DESIGN.md")
+assert(count == 25, "An effect was added or removed: update this test and docs/DESIGN.md")
 
 -- Justin on 2026-12-25: "explosions should carry the sound / linger longer". The sound that he picked for an exploding
 -- mech is loud for 1.35 seconds and heard for 3.1, so something of it still shows then, on every device.
@@ -118,7 +115,6 @@ for name, picture in Vfx.pictures do
 	end
 end
 assert(FxImages.Ring, "The ring of dust isn't uploaded")
-assert(FxImages.Hexagon and FxImages.HexShard, "The tiles of a shield aren't uploaded")
 
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
@@ -300,10 +296,11 @@ local _, kick = Damage.clash(junk.JunkLeg, junk.JunkFrame, 60, 0, 1, 1)
 assert(math.abs(ShotFx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
 assert(ShotFx.clash(5) < 1 and ShotFx.clash(300) > 1.5 and ShotFx.clash(1e4) == 2)
 
--- A shield lights up on its bubble, between the shooter and the part that was hit.
+-- A shield ripples on its bubble, between the shooter and the part that was hit.
 local Vector3 = roblox.Vector3
 local middle: any = Vector3.new(10, 50, 0)
-local width = 120
+local width = Bubble.width(Vector3.new(40, 100, 60) :: any)
+assert(width == 120)
 local function entry(from: any, to: any): any
 	return Bubble.entry(from, to, middle, width)
 end
@@ -336,12 +333,22 @@ assert(shows(Bubble.spills(140, 20)) == "bubble armor", "The missile that broke 
 assert(Bubble.spills(140, 0) == nil, "A missile into a mech without a shield needs no word from the server")
 assert(Bubble.spills(0, 0) == nil, "A missile that did no damage showed on the armor")
 
+-- The edge of a wave stays on the bubble while it grows, also on a bubble that is smaller than the wave.
+for _, radius in { 12, 50, 110 } do
+	local last = math.huge
+	for wave = 0, 40 do
+		local wide, high = Bubble.wave(radius, wave)
+		assert(math.abs(math.sqrt(wide * wide + high * high) - radius) < 0.51, "The wave leaves the bubble")
+		assert(high > 0 and high <= last and wide <= wave, "The wave jumps")
+		last = high
+	end
+end
+
 -- Justin ruled out camera shake. No effect here may move the view.
 for _, file in
 	{
 		"Bursts",
 		"Hits",
-		"Honeycombs",
 		"AbilityEffects",
 		"Menders",
 		"Shells",
