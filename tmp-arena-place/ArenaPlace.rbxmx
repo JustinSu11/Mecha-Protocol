@@ -1368,6 +1368,7 @@ print("ARENA plugin is there and waits")
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
 --   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about four minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
+--   ground.pools(yard)     covers the pools of a map that has some with water or acid
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
@@ -1392,6 +1393,8 @@ local SQUARE = 32
 local SIDE = 2 * RADIUS / CELL
 local PAD_SIZE, SITE_SIZE = 360, 8
 local CRUST = 32
+-- How wide one tile of a pool's surface is. Roblox allows parts of up to 2,048 studs.
+local POOL = 800
 
 -- What each part of the ground is made of, in the order of arena_export.py. The light of the bright skies makes every color
 -- a good deal lighter, so these are darker than the ground in the pictures Justin saw.
@@ -1404,7 +1407,11 @@ local KINDS = {
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(102, 79, 58) },
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
 }
-local ROCK, DARK, LIGHT = 5, 6, 7
+if Map.kinds then
+	-- The other maps bring their own, with a second ground such as ice at the end.
+	KINDS = Map.kinds
+end
+local ROCK, DARK, LIGHT, SECOND = 5, 6, 7, 8
 local ROADS = { [3] = true, [4] = true }
 -- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
 -- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
@@ -1521,7 +1528,7 @@ end
 -- road is a smooth line, though the cells of the map are bigger than those of the terrain.
 local function kindAt(at, r0, r1, r2, c0, c1, c2)
 	local most, best = 0, 1
-	for kind = 1, 4 do
+	for _, kind in { 1, 2, 3, 4, SECOND } do
 		local sum = 0
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
@@ -1915,7 +1922,8 @@ function Ground.marks(yard)
 		mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads):AddTag("LiftPad")
 	end
 	for index, at in Map.sites do
-		mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		local slot = mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		slot.CFrame *= CFrame.Angles(0, math.rad(if Map.turns then Map.turns[index] else 0), 0)
 	end
 	-- The game takes the lifts off the map when it starts, and lays a cover where each one stood. On its pad that cover
 	-- is under the ground.
@@ -1923,6 +1931,47 @@ function Ground.marks(yard)
 		moveLift(item, middle + Map.lifts[index])
 	end
 	pads.Parent, slots.Parent = yard.Arena, yard.Arena
+	-- The loading screen shows the name and the picture that belong to this id (src/shared/Maps.luau).
+	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
+end
+
+-- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
+-- shots pass, so they change nothing in a fight.
+function Ground.pools(yard)
+	local arena = yard.Arena
+	local old = arena:FindFirstChild("Pools")
+	if old then
+		old:Destroy()
+	end
+	if not Map.pool then
+		return
+	end
+	readMap()
+	local folder = Instance.new("Folder")
+	folder.Name = "Pools"
+	local middle, last = middleOf(yard), Map.side - 1
+	local across = math.floor(POOL / Map.step)
+	for row = 0, last, across do
+		for column = 0, last, across do
+			local wet = false
+			for i = row, math.min(row + across - 1, last) do
+				for j = column, math.min(column + across - 1, last) do
+					wet = wet or buffer.readu8(kinds, i * Map.side + j) + 1 == SECOND
+				end
+			end
+			if wet then
+				local wide = across * Map.step
+				local at = Vector3.new(
+					(column * Map.step + wide / 2) - RADIUS,
+					Map.pool.height,
+					RADIUS - (row * Map.step + wide / 2)
+				)
+				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
+				tile.Material, tile.Color, tile.Transparency = Enum.Material.Glass, Map.pool.color, 0.25
+			end
+		end
+	end
+	folder.Parent = arena
 end
 
 return Ground
@@ -1940,11 +1989,12 @@ return Ground
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
 --   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
 --                          device stands them up around the wrecks (src/client/SmallThings.luau)
---   wrecks.landmarks(yard) puts the fallen giant, the scrap walls, the rocks and the stadium wall into the yard's
+--   wrecks.landmarks(yard) puts the landmark, the scrap walls, the rocks, the trees and the stadium wall into the yard's
 --                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
--- list: wrecks.json, and in `fixed` the place of each landmark. meshes: a MeshPart for each mesh, by name. looks: a
--- SurfaceAppearance for each paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
+-- list: wrecks.json, and in `fixed` the place of each landmark. A map with a landmark, trees and ground of its own adds them
+-- to `models` and `colors` (arenas/pieces.py). meshes: a MeshPart for each mesh, by name. looks: a SurfaceAppearance for each
+-- paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
 -- meshes made in memory leaves it out.
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1957,8 +2007,18 @@ local ROCK = Color3.fromRGB(118, 92, 70)
 local STONE = Color3.fromRGB(150, 137, 116)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
+-- How deep the foot of a tree is in the ground.
+local FOOT = 5
 
-export type Mesh = { name: string, paint: string?, middle: { number } }
+-- A mesh without paint can have a material and a color, or one color for each tint that its place can ask for.
+export type Mesh = {
+	name: string,
+	paint: string?,
+	material: string?,
+	color: string?,
+	colors: { string }?,
+	middle: { number },
+}
 export type Solid = { shape: string, size: { number }, at: { number } }
 -- One of the pieces that wrecks share: where it stands, how much it's stretched, and the color of its paint.
 export type Shared = { piece: string, at: { number }, scale: { number }?, paint: string? }
@@ -1974,8 +2034,12 @@ export type Item = {
 	falls: boolean?,
 	rocks: { Shared }?,
 }
-export type Place = { piece: string, at: { number }, scale: { number }? }
-export type List = { models: { Item }, fixed: { Place } }
+export type Place = { piece: string, at: { number }, scale: { number }?, tint: number? }
+export type List = {
+	models: { Item },
+	fixed: { Place },
+	colors: { rock: string, dust: string, stone: string }?,
+}
 
 local function vector(list: { number }): Vector3
 	return Vector3.new(list[1], list[2], list[3])
@@ -1998,6 +2062,9 @@ return function(
 	for _, item in list.models do
 		items[item.name] = item
 	end
+	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
+	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
+	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
 
 	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
 	-- as the arena, so it's drawn on every device.
@@ -2020,7 +2087,7 @@ return function(
 	end
 
 	-- One mesh of a piece, around the piece's own middle.
-	local function shown(item: Item, mesh: Mesh): MeshPart
+	local function shown(item: Item, mesh: Mesh, tint: number?): MeshPart
 		local part = meshes[mesh.name]:Clone()
 		part.Name = mesh.name
 		part.Position = vector(mesh.middle)
@@ -2032,11 +2099,15 @@ return function(
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
-			part.Material, part.Color = Enum.Material.Rock, ROCK
+			part.Material, part.Color = Enum.Material.Rock, rockColor
 		elseif item.group == "track" then
-			part.Material, part.Color = Enum.Material.Ground, DUST
+			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" then
-			part.Material, part.Color = Enum.Material.Limestone, STONE
+			part.Material, part.Color = Enum.Material.Limestone, stoneColor
+		elseif mesh.colors then
+			part.Material, part.Color = Enum.Material.Plastic, Color3.fromHex(mesh.colors[tint or 1])
+		elseif mesh.material and mesh.color then
+			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
 		local look = mesh.paint and looks[mesh.paint]
 		if look then
@@ -2047,7 +2118,7 @@ return function(
 
 	-- One wreck around the middle of the ground under it: the meshes that players see, the solid shapes that mechs and
 	-- shots touch, and the marks where Scrap can come up.
-	local function build(item: Item): Model
+	local function build(item: Item, tint: number?): Model
 		local model = Instance.new("Model")
 		model.Name = item.name
 		-- Every player's device keeps all of them, or the far ones would be missing on the horizon.
@@ -2061,7 +2132,7 @@ return function(
 		root.Parent = model
 		model.PrimaryPart = root
 		for _, mesh in item.meshes do
-			shown(item, mesh).Parent = model
+			shown(item, mesh, tint).Parent = model
 		end
 		for _, rock in item.rocks or {} do
 			local kind = items[rock.piece]
@@ -2118,12 +2189,13 @@ return function(
 		return model
 	end
 
-	-- Where a rock lies on the ground: its lowest third is in it, also where the ground is lowest under it.
-	local function seated(at: CFrame, rock: Model): CFrame
+	-- Where a rock or a tree stands on the ground. The lowest third of a rock is in it, also where the ground is lowest under
+	-- it. Of a tree only the foot counts.
+	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
 		local ground = RaycastParams.new()
 		ground.FilterType = Enum.RaycastFilterType.Include
 		ground.FilterDescendantsInstances = { workspace.Terrain }
-		local size = rock:GetExtentsSize()
+		local size = if isTree then Vector3.zero else model:GetExtentsSize()
 		local lowest = math.huge
 		for _, side in { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
 			local over = at.Position + side * size * 0.35 + Vector3.yAxis * 500
@@ -2132,8 +2204,8 @@ return function(
 				lowest = math.min(lowest, hit.Position.Y)
 			end
 		end
-		assert(lowest < math.huge, "There is no ground under a rock")
-		return at.Rotation + Vector3.new(at.X, lowest + size.Y / 6, at.Z)
+		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
+		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
 	end
 
 	local Wrecks = {}
@@ -2202,8 +2274,9 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			made[place.piece] = made[place.piece] or build(items[place.piece])
-			local model = made[place.piece]:Clone()
+			local key = `{place.piece} {place.tint}`
+			made[key] = made[key] or build(items[place.piece], place.tint)
+			local model = made[key]:Clone()
 			if place.scale then
 				for _, part in model:GetChildren() do
 					if part:IsA("MeshPart") then
@@ -2213,8 +2286,9 @@ return function(
 				end
 			end
 			local at = CFrame.new(table.unpack(place.at)) + middle
-			if items[place.piece].group == "rock" then
-				at = seated(at, model)
+			local group = items[place.piece].group
+			if group == "rock" or group == "tree" then
+				at = seated(at, model, group == "tree")
 			end
 			model:PivotTo(at)
 			model.Parent = folder
@@ -2223,7 +2297,7 @@ return function(
 		local always = Instance.new("Model")
 		always.Name = "Backdrop"
 		always.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		for _, name in { "Ground", "Landmarks", "Edge" } do
+		for _, name in { "Ground", "Landmarks", "Trees", "Edge" } do
 			local simple = backdrop(name, CFrame.new(middle))
 			if simple then
 				simple.Parent = always
@@ -2247,7 +2321,8 @@ end
 --   local meshes, looks, far = require(folder.wreck_assets)(list, ids)
 --   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --
--- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks.
+-- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks. A map after the first
+-- also hands over its name, such as "glacier": what every map has in its own shape is in ids as "glacier.FarGround".
 local AssetService = game:GetService("AssetService")
 
 type Mesh = { name: string, paint: string? }
@@ -2258,9 +2333,9 @@ type List = {
 	far: { Far },
 }
 
-return function(list: List, ids: { [string]: number })
+return function(list: List, ids: { [string]: number }, map: string?)
 	local function id(name: string): number
-		return assert(ids[name], `models/assets.json has no ID for {name}`)
+		return assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`)
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))

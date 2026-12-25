@@ -5,7 +5,7 @@ It takes the old arena away from around the hangar and builds the new one 16,200
 on 2026-12-25 (03:15 UTC). **Never publish, never restore a version, no uploads.** Only the thread that has the shared place runs this.
 
 **Order:** this comes before the new hangar (`tmp/hangar-place`), and has to be finished with `done` before that one builds. The
-code of PR 1254 has to be in the place before anyone plays, because the old code looks for the arena around the hangar. The build itself
+code of `tmp/everything` has to be in the place before anyone plays, because the old code looks for the arena around the hangar. The build itself
 doesn't need the code.
 
 1. `git archive origin/tmp/arena-place tmp-arena-place | tar -x -C <folder>`. Put `ArenaPlace.rbxmx` into the Plugins folder. It only waits for
