@@ -69,6 +69,7 @@ def painted():
         LAND["earth"][:-1, :-1],
         lifts,
         LAND["shore"] if "shore" in LAND else None,
+        LAND["blown"],
     )
 
 
@@ -128,7 +129,10 @@ def attributes():
     out |= dict(
         band=soft(e.PATCH), way=soft(e.ROAD, e.RUT), worn=soft(e.RUT), dried=soft(e.CRUST), gravel=soft(e.GRAVEL)
     )
-    return out | dict(rock=soft(e.ROCK))
+    rock = np.maximum(soft(e.ROCK), cliffs.cut(HIGH, kind == e.ROCK)[::2, ::2])
+    if KIND not in ("water", "acid"):
+        out["sec"] *= 1 - rock
+    return out | dict(rock=rock)
 
 
 # ---------------------------------------------------------------- shader helper

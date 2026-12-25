@@ -97,14 +97,14 @@ LOOKS = {
     ),
 }
 # The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
-# own takes them from the palette above.
+# own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
-    "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#b17a79"),
-    "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#8ca7bb"),
+    "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#86444f"),
+    "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#4a8ab8"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
     "fairground": dict(ground="#896faa", road="#b39b8a", rock="#afa1a5"),
     "watch_hill": dict(ground="#67a636", road="#bbae77", rock="#b4bd99"),
-    "caldera": dict(ground="#575154", road="#986958", rock="#726162"),
+    "caldera": dict(ground="#4b464b", road="#986958", rock="#a08684"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#888243"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -223,7 +223,7 @@ def mixed(a, b, share):
 # The Dry Dock has none: its salt already is of the material that they use (Limestone). usual() brings them half way to the rock, or
 # every cliff looks like a cake with the same two layers.
 BANDS = {
-    "glacier": "#4a8fbe",
+    "glacier": "#2c6696",
     "crevasse": "#a9715d",
     "fairground": "#a4766a",
     "watch_hill": "#c4a26c",

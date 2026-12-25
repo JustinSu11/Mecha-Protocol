@@ -317,6 +317,7 @@ def fill(name, land, kinds):
         middles(second.astype(float)) >= 0.5 if second.any() else None,
         lifts=np.c_[ground.pads, land["faces"]],
         shore=land.get("shore"),
+        blown=land["blown"],
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}

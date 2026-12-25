@@ -121,6 +121,8 @@ def main(name):
         roads=np.concatenate(roads).astype(float),
         pads=np.load(run + "pads.npy"),
         sites=ground["sites"],
+        # What the wind left against the lifts has the color of the drifts there (usual() in looks.py).
+        blown=arena_export.ROAD if usual(name)["dust"] == usual(name)["road"] else arena_export.DUST,
         **({"second": second} if second.any() else {}),
         **({"shore": bank(second)} if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava") else {}),
     )

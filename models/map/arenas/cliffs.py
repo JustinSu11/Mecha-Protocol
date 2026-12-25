@@ -19,7 +19,9 @@ WALL = ((0, 6), (136, -15), (162, 13), (272, 16), (296, -5), (456, -17), (490, 9
 CAPS = (3, 7)
 BLOCK_OUT, CHIP_OUT, SHIFT, FLUSH = 13, 7, 16, 4
 BED, BED_OUT, PALE = 38, 11, 34
-GAP, FELL, BACK, OUT, FREE, BENCH, PILE = 26, 20, -44, 40, 80, 15, 24
+GAP, FELL, BACK, OUT = 26, 20, -44, 40
+# The foot of a cliff: how high it reaches, its steps, and the blocks that fell off.
+FREE, STEP, PILE, RUBBLE, STEPS, TREAD = 80, 13, 26, 24, 1.1, 24
 
 _random = np.random.default_rng(1)
 _order = np.tile(_random.permutation(256), 3)
@@ -159,7 +161,33 @@ def _wave(x, z):
 
 
 def _pile(x, z):
-    return np.clip(noise(x / 230, z / 230, 60.7) * 4, 0, 1) * (0.75 + 0.5 * noise(x / 19, z / 19, 61.9))
+    a, b = np.floor(x / RUBBLE) * 0.73 + 0.31, np.floor(z / RUBBLE) * 0.73 + 0.17
+    return np.clip(noise(x / 230, z / 230, 60.7) * 4, 0, 1) * np.clip(30 + noise(a, b, 61.9) * 90, 0, 62)
+
+
+def _trimmed(share, steep):
+    """Without threads and crumbs of rock, cells that at most two of their six neighbors touch."""
+    solid = np.pad(share >= 0.4, 1, mode="edge")
+    count = sum(np.roll(solid, way, axis).astype(np.int8) for axis in range(3) for way in (1, -1))
+    loose = (solid & (count <= 2))[1:-1, 1:-1, 1:-1] & (steep[..., None] > 0)
+    share = np.where(loose, 0, share)
+    # What hangs in the air goes too, except at a border, where the next piece may hold it.
+    label, many = nd.label(share >= 0.4)
+    held = np.zeros(many + 1, bool)
+    for side in (label[..., 0], label[0], label[-1], label[:, 0], label[:, -1]):
+        held[side] = True
+    return np.where((label > 0) & ~held[label], 0, share)
+
+
+def cut(high, rock):
+    """Where the game breaks the ground into ledges, from 0 to 1: every steep slope around the `rock` of the map. All of it is rock
+    there, down to the flat ground."""
+    wide = np.pad(high, 5, mode="edge")
+    slope = np.hypot(wide[5:-5, 10:] - wide[5:-5, :-10], wide[10:, 5:-5] - wide[:-10, 5:-5]) / (10 * CELL)
+    near = nd.binary_dilation(
+        np.pad(np.repeat(np.repeat(rock[:-1, :-1], 2, 0), 2, 1), (0, 1), mode="edge"), iterations=14
+    )
+    return (np.clip((slope - 0.45) / 0.1, 0, 1) * near).astype(np.float32)
 
 
 def piece(high, row, column):
@@ -171,22 +199,33 @@ def piece(high, row, column):
     east = (wide[5:-5, 10:] - wide[5:-5, :-10]) / (10 * CELL)
     north = (wide[10:, 5:-5] - wide[:-10, 5:-5]) / (10 * CELL)
     slope = np.hypot(east, north)
+    # A low shelf is steep too, though the ground around it isn't.
+    shelf = np.hypot(wide[5:-5, 7:-3] - wide[5:-5, 3:-7], wide[7:-3, 5:-5] - wide[3:-7, 5:-5]) / (4 * CELL)
     east, north = east / np.maximum(slope, 1e-6), north / np.maximum(slope, 1e-6)
     # Two cells more on each side, so the last step gives the edges of two neighbors the same shape.
     more = [min(2, first - cells[0], cells[-1] - first - PIECE) for first, cells in ((row, rows), (column, columns))]
     r, c = (slice(first - side, first + PIECE + 1 + side) for first, side in zip((row, column), more))
     r, c = np.mgrid[r, c].astype(float)
     inner = r.astype(int) - rows[0], c.astype(int) - columns[0]
-    foot, own, slope = nd.minimum_filter(around, 17)[inner], around[inner], slope[inner]
+    foot, own, slope, shelf = nd.minimum_filter(around, 17)[inner], around[inner], slope[inner], shelf[inner]
     a, b = _block(c * CELL, r * CELL)
-    wave, fan = _wave(c * CELL, r * CELL), _pile(c * CELL, r * CELL)
+    wave, pile = _wave(c * CELL, r * CELL), _pile(c * CELL, r * CELL)
     low = np.floor(own.min() / CELL) * CELL - 2 * CELL
     levels = np.arange(low, max(own.max(), around.max()) + 3 * CELL, CELL) + CELL / 2
     u, v = _chip(c * CELL, r * CELL)
     parts, bed_lift = list(_parts(a, b, u, v)), noise(u, v, 20.9) * 1.6
     slot = noise(a, b, 50.7) > 0.24
-    bench = np.clip(34 + noise(a, b, 40.3) * 90, 0, 70)
-    steep = np.clip((slope - 0.5) / 0.7, 0, 1)
+    first = np.clip(18 + noise(u, v, 40.3) * 60, 0, 40)
+    second = first + np.clip(20 + noise(u, v, 43.9) * 60, 0, 36)
+    chip_out = np.clip(noise(u, v, 46.1) * 2.4, -1, 1) * 9
+    steep = np.clip(np.maximum((slope - 0.5) / 0.7, (shelf - 1) / 0.6), 0, 1) * (slope > 0.5)
+    # Where the slope is only just too steep, the steps are low, or they stand in front of it as a thin wall.
+    firm = np.clip((np.maximum(slope, shelf) - STEPS) / 0.6, 0, 1) * (slope > 0.5)
+
+    def there(push):
+        moved = [r - rows[0] + north[inner] * push / CELL, c - columns[0] + east[inner] * push / CELL]
+        return nd.map_coordinates(around, moved, order=1, mode="nearest")
+
     share = np.empty((*own.shape, len(levels)), np.float32)
     for index, y in enumerate(levels):
         turn, up = (y + wave) % THICK, y - foot
@@ -194,16 +233,26 @@ def piece(high, row, column):
         push = parts[-1][1]
         for start, out in parts:
             push = np.where(turn >= start, out, push)
-        loose = noise(u, np.floor((y + wave) / BED + bed_lift) * 0.73 + 0.17, v + 0.06)
-        push = push + np.where(loose > 0.2, BED_OUT, np.where(loose < -0.2, -BED_OUT, 0))
+        bed = np.floor((y + wave) / BED + bed_lift)
+        loose = noise(u, bed * 0.73 + 0.17, v + 0.06)
+        step = np.where(loose > 0.2, BED_OUT, np.where(loose < -0.2, -BED_OUT, 0))
+        push = push + step
         gone = noise(a, np.floor((y + wave) / 96 + noise(a, b, 30.1)) * 0.73 + 0.17, b + 0.06) > 0.34
         push = np.where(slot, -GAP, np.where(gone, push - FELL, push))
-        push = np.clip(push, BACK, OUT) * np.clip((up - FREE) / 14, 0, 1)
-        push = np.maximum(push, BENCH * np.clip((bench - up) / 8, 0, 1))
-        push = np.maximum(push, PILE * fan * np.clip(1 - up / (46 * fan + 1), 0, 1)) * steep
-        moved = [r - rows[0] + north[inner] * push / CELL, c - columns[0] + east[inner] * push / CELL]
-        there = nd.map_coordinates(around, moved, order=1, mode="nearest")
-        share[..., index] = np.clip(0.5 + (there - y) / (CELL * np.maximum(1, slope)), 0, 1)
+        free = np.clip((up - FREE) / 14, 0, 1)
+        push = np.clip(push, BACK, OUT) * free
+        near = np.maximum(push, chip_out + step * 0.7 + STEP * (up < first) + STEP * (up < second))
+        near = np.maximum(near, np.where(up < pile / 2, PILE, np.where(up < pile, PILE / 2, BACK)))
+        push = np.where(free < 1, near, push) * steep
+        over = there(push) - y
+        # The foot is a stair of whole beds. A step is filled up to its top only where the slope behind it reaches that high.
+        top = (bed + 1 - bed_lift) * BED - wave
+        middle = (np.maximum(top - BED, foot) + top) / 2
+        flat = over + y - middle
+        flat = np.where(y > middle, np.minimum(flat, there(push + TREAD) - y), flat)
+        over = np.where((up > 0) & (up < FREE), over + (flat - over) * firm, over)
+        share[..., index] = np.clip(0.5 + over / (CELL * np.maximum(1, slope)), 0, 1)
+    share = _trimmed(share, steep)
     share = nd.gaussian_filter(share, 0.5)[more[0] : more[0] + PIECE + 1, more[1] : more[1] + PIECE + 1]
     share = np.pad(share, ((0, 0), (0, 0), (1, 1)), constant_values=((0, 0), (0, 0), (1, 0)))
     corners, triangles, *_ = measure.marching_cubes(share, 0.5)
@@ -228,7 +277,5 @@ def color(x, z, y, foot):
     under = (turn - PALE * (1 - np.clip(noise(x / 330, z / 330, 11.6) * 7, 0, 1))) % THICK
     for first, last in ((272, 294), (620, 654)):
         out[on(first, last) & (under >= first) & (under < last)] = LIGHT
-    fan = _pile(x, z)
-    dust = 14 + 10 * noise(x / 47, z / 47, 70.3)
-    out[(y - foot < dust) | ((fan > 0.2) & (y - foot < 46 * fan))] = GRAVEL
+    out[y - foot < 6 + 5 * noise(x / 47, z / 47, 70.3)] = GRAVEL
     return out

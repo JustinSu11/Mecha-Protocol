@@ -184,6 +184,7 @@ def try_wall(kind, x, y, t):
 
 
 order = ["giant_leg", "scrap_heap", "giant_hand", "plate_wall"]
+used = Counter()
 # a second round, closer together and turned any way, on maps with little open ground
 for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
     if apart == 330:
@@ -205,7 +206,6 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
         tries += 1
         k = max(range(8), key=lambda k: min(far[i][k], 1600) + min(far[i][k + 8], 1600))
         t = k * math.pi / 8 + math.pi / 2 + rnd.uniform(-0.2, 0.2)
-        first = order[len(walls) % 4]
         done = False
         before = why["way"]
         moves = [(0, 0, 0), (0, 0, 0.5), (0, 0, -0.5), (60, 30, 0), (-60, -30, 0), (30, -60, 0), (-30, 60, 0)]
@@ -219,12 +219,14 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
                 (0, 100, 0),
                 (0, -100, 0),
             ]
-        for kind in [first] + [n for n in order if n != first]:
+        # The kind that stands on the map the fewest times goes first, and none more than eight times. Hands fit nearly anywhere.
+        for kind in sorted((n for n in order if used[n] < 8), key=lambda n: used[n]):
             for dx, dy, dt in moves:
                 if why["way"] - before >= 3:
                     break
                 if try_wall(kind, P[i, 0] + dx, P[i, 1] + dy, t + dt):
                     done = True
+                    used[kind] += 1
                     break
             if done:
                 break
@@ -232,7 +234,7 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
             dead |= np.hypot(P[:, 0] - P[i, 0], P[:, 1] - P[i, 1]) < 90
         else:
             dead[i] = True
-print(f"walls: {len(walls)} {dict(why)} of {int(ok0.sum())} spots  {time.time() - T0:.0f}s")
+print(f"walls: {len(walls)} {dict(used)} {dict(why)} of {int(ok0.sum())} spots  {time.time() - T0:.0f}s")
 
 # --- boulders at the feet of cliffs ---------------------------------------------------------------------------------
 smooth_h = nd.gaussian_filter(H.astype(float), 8)
