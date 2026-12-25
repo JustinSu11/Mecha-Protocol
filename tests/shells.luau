@@ -101,11 +101,14 @@ local Shells = luau.load(fs.readFile("src/client/Shells.luau"), {
 	},
 })()
 
--- Whether a mortar's shell and the mark where it lands show, from a camera at 0.
+local fired = 0
+-- Whether a mortar's shell and the mark where it lands show, from a camera at 0. Each one lands on a spot of its own,
+-- because the shells of one salvo share a mark.
 local function lobs(distance: number, isOwn: boolean): (boolean, boolean)
 	table.clear(shown)
+	fired += 1
 	local gun = { Name = "JunkMortar", isOwn = isOwn }
-	Shells.show({ gun = gun, from = Vector3.zero, to = Vector3.new(0, 0, -distance), lands = 3 }, 3)
+	Shells.show({ gun = gun, from = Vector3.zero, to = Vector3.new(fired * 5, 0, -distance), lands = 3 }, 3)
 	return shown.Shell ~= nil, shown.LandingMark ~= nil
 end
 -- Mortars reach 3,000 studs, and players see where their own shells go. Those of others show up to 1,500.
