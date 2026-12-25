@@ -294,7 +294,7 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 
 ## Pilot outfits
 
-Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and asked the same day to see it in Roblox before it goes in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
+Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
 
 | Screen | PC above, phone sideways below |
 | --- | --- |

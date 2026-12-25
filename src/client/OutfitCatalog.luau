@@ -123,12 +123,16 @@ function OutfitCatalog.checkOwned(id: number, isBundle: boolean): boolean
 	return ok
 end
 
--- After a purchase window closed, everything they didn't own has to be asked again.
-function OutfitCatalog.forgetMissing()
+-- After a purchase window closed: what they got is theirs at once, because Roblox can take a while to say so when it is
+-- asked. Everything else they didn't own gets asked again.
+function OutfitCatalog.bought(results: unknown)
 	for key, isTheirs in owned do
 		if not isTheirs then
 			owned[key] = nil
 		end
+	end
+	for _, got in MarketItem.bought(results) do
+		owned[keyOf(got.id, got.isBundle)] = true
 	end
 end
 

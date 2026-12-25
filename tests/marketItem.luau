@@ -81,6 +81,26 @@ for _, text in { "", "hat", "67", "2026", "607702162 hat", "1.5", "-607702162", 
 	assert(MarketItem.typedId(text) == nil, `"{text}" counts as an id`)
 end
 
+-- After a purchase window closed. The shape is the one on Roblox's page about PromptBulkPurchaseFinished: ids are text.
+local STATUS, KIND = "Enum.MarketplaceItemPurchaseStatus.", "Enum.MarketplaceProductType."
+local got = MarketItem.bought({
+	RobuxSpent = 95,
+	Items = {
+		{ type = `{KIND}AvatarAsset`, id = "607702162", status = `{STATUS}Success` },
+		{ type = `{KIND}AvatarBundle`, id = "356", status = `{STATUS}AlreadyOwned` },
+		{ type = `{KIND}AvatarAsset`, id = "376527115", status = `{STATUS}InsufficientRobux` },
+		{ type = `{KIND}AvatarAsset`, id = "376527500", status = `{STATUS}SystemError` },
+		"nonsense",
+	} :: { unknown },
+})
+assert(#got == 2, `{#got} of the two things they own now count as theirs`)
+assert(got[1].id == 607702162 and not got[1].isBundle, "A hat they bought isn't theirs")
+assert(got[2].id == 356 and got[2].isBundle, "A bundle they already had isn't theirs")
+for _, results in { "closed", {}, { Items = "none" } } :: { unknown } do
+	assert(#MarketItem.bought(results) == 0, "A window closed without buying gave them something")
+end
+assert(#MarketItem.bought(nil) == 0)
+
 -- "hard hat" by Best selling started with a butterfly hat in Studio, and by Best match with a hard hat.
 assert(MarketItem.startSort("hard hat") == "Best match", "A search doesn't start with what fits it best")
 assert(MarketItem.startSort("") == "Best selling" and MarketItem.startSort("  ") == "Best selling")
