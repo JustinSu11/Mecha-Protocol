@@ -673,3 +673,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/textPx.luau`
 - **Repeats:** 0
+
+### L80. A cutscene is one smooth movement, without a cut anyone can see
+
+- **Meant:** The crate film jumped from picture to picture. Justin saw the cuts between its shots and wanted the whole animation to flow. A jump of the light, the color or the sound disturbs him just as much as a jump of the camera.
+- **Sure:** my reading
+- **Do:** Plan a film as one camera flight before drawing any shot. Where two places have to be joined, keep the same thing in sight on both sides, at the same place, size and brightness. Before he sees it, someone who didn't build it watches the finished clip picture by picture and names every spot that looks like a cut. Repeat until there is none.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/crateFilmFlow.luau`
+- **Repeats:** 0
