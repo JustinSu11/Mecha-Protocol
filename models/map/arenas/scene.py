@@ -7,6 +7,7 @@ import sys, os, re, math, json, fcntl, time, importlib, importlib.util, multipro
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
+from PIL import Image
 from scipy import ndimage as nd
 from mathutils import Vector, Matrix
 
@@ -66,8 +67,8 @@ def painted():
 PAINT = painted()
 with open(f"{OUT}/prints.json") as file:
     PRINTS = np.array(json.load(file)["prints"]).reshape(-1, 3)
-# How much of a rut there is, and the ground as Roblox builds it, both in points of 2 studs.
-RUTS = cliffs.ruts(H0 * W.GROW)
+Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png", compress_level=1)
+# The ground as Roblox builds it, in points of 2 studs, and every second one of them.
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
 if KIND in ("water", "lava", "acid"):
     pool = nd.binary_dilation(LOOK, iterations=6)
@@ -266,15 +267,13 @@ def laid(k, material):
     return k.mix(k.ramp(clumps, 0.32, 0.68), (0.62, 0.62, 0.62, 1), (1.42, 1.42, 1.42, 1))
 
 
-def rutted(k, place):
-    """Where the ruts of the roads are. They are narrower than the cells of the map."""
-    image = bpy.data.images.new("ruts", len(RUTS), len(RUTS), is_data=True)
-    pixels = np.ones((*RUTS.shape, 4), np.float32)
-    pixels[..., :3] = RUTS[..., None]
-    image.pixels.foreach_set(pixels.ravel())
-    at = k.n("ShaderNodeVectorMath", {0: place, 1: (R + CELL / 4,) * 3}, operation="ADD").outputs[0]
-    at = k.n("ShaderNodeVectorMath", {0: at, 3: 2 / CELL / len(RUTS)}, operation="SCALE").outputs[0]
-    return k.n("ShaderNodeTexImage", {0: at}, image=image, extension="EXTEND").outputs[0]
+def marks(k, place):
+    """Where the ruts of the roads are and where feet stood. Both are smaller than the cells of the map."""
+    image = bpy.data.images.load(f"{OUT}/marks.png")
+    image.colorspace_settings.name = "Non-Color"
+    at = k.n("ShaderNodeVectorMath", {0: place, 1: (R, R, R)}, operation="ADD").outputs[0]
+    at = k.n("ShaderNodeVectorMath", {0: at, 3: 1 / (2 * R)}, operation="SCALE").outputs[0]
+    return k.n("ShaderNodeSeparateColor", {0: k.n("ShaderNodeTexImage", {0: at}, image=image).outputs[0]}).outputs
 
 
 def picture(k, name, studs):
@@ -324,11 +323,16 @@ def ground_material():
     e = arena_export
     jag = k.mul(k.math("SUBTRACT", small, 0.5), 0.5)
     ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.35, 0.65)
-    onroad, worn = ragged("way"), k.math("MAXIMUM", ragged("worn"), rutted(k, p))
+    onroad, (rut, foot, _) = ragged("way"), marks(k, p)
     col = k.mix(ragged("band"), kinds[e.DUST], kinds[e.PATCH])
     col = k.mix(ragged("dried"), col, kinds[e.CRUST])
     col = k.mix(ragged("gravel"), col, kinds[e.GRAVEL])
-    col = k.mix(onroad, col, k.mix(worn, kinds[e.ROAD], kinds[e.RUT]))
+    col = k.mix(onroad, col, k.mix(k.math("MAXIMUM", ragged("worn"), rut), kinds[e.ROAD], kinds[e.RUT]))
+    # A foot presses each kind of ground to a darker one, as PRESSED in arena_ground.luau has it.
+    pressed = k.mix(ragged("band"), kinds[e.PATCH], kinds[e.ROAD])
+    pressed = k.mix(ragged("gravel"), pressed, kinds[e.ROAD])
+    dark = (*(v * 0.58 for v in kinds[e.ROAD][:3]), 1)  # 0.78 of the road's color
+    col = k.mix(foot, col, k.mix(onroad, pressed, dark))
     ground_h = k.mul(small, 1.6)
     ground_r = 0.9
     # rock: its colors lie in layers, as pack.py gives them to the game
@@ -476,30 +480,6 @@ def lift_plates():
     plate.data.attributes.new("uv", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.ravel(uvs))
 
 
-def footprints():
-    """The feet that arena_ground.luau presses into the ground: here only the darker earth in them, with soft edges."""
-    feet = PRINTS
-    k = Nodes("prints")
-    deep = k.mul(k.ramp(k.attr("deep"), 0.25, 0.75), 0.42)
-    earth = k.n("ShaderNodeBsdfPrincipled", {"Base Color": lin("#1c1712"), "Roughness": 1.0}).outputs[0]
-    both = k.n("ShaderNodeMixShader", {0: deep, 1: k.n("ShaderNodeBsdfTransparent").outputs[0], 2: earth}).outputs[0]
-    k.n("ShaderNodeOutputMaterial", {"Surface": both})
-    ahead, aside = np.meshgrid(np.linspace(-20, 20, 14), np.linspace(-15, 15, 11), indexing="ij")
-    out = np.minimum(
-        np.maximum(np.abs(ahead - 3.8) - 11.5, np.abs(aside) - 11),
-        np.maximum(np.abs(ahead + 11.5) - 4.5, np.abs(aside) - 8.5),
-    )
-    cells = np.arange(14 * 11).reshape(14, 11)
-    quads = np.c_[cells[:-1, :-1].ravel(), cells[1:, :-1].ravel(), cells[1:, 1:].ravel(), cells[:-1, 1:].ravel()]
-    x = (feet[:, :1] + ahead.ravel() * np.cos(feet[:, 2:]) - aside.ravel() * np.sin(feet[:, 2:])) / W.GROW
-    y = -(feet[:, 1:2] + ahead.ravel() * np.sin(feet[:, 2:]) + aside.ravel() * np.cos(feet[:, 2:])) / W.GROW
-    z = nd.map_coordinates(H, ((y + R) / CELL, (x + R) / CELL), order=1, mode="nearest") + 0.12
-    every = quads[None] + np.arange(len(feet))[:, None, None] * cells.size
-    o = add_mesh("prints", np.stack([x, y, z], 2).reshape(-1, 3), every.reshape(-1, 4), k.m)
-    deep = np.tile(np.clip(0.5 - out.ravel() / 5, 0, 1), len(feet))
-    o.data.attributes.new("deep", "FLOAT", "POINT").data.foreach_set("value", deep.astype(np.float32))
-
-
 def layers(points):
     """The color of the rock at these points of the map."""
     kinds = [lin(code) for _, code in ground_kinds()]
@@ -544,7 +524,8 @@ def terrain(eyes):
     q = np.c_[i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()]
     q = q[RAD.ravel()[q[:, 0]] < 3125]
     # Behind the ledges the plain ground stays, a little deeper, so no gap shows between two pieces.
-    inside = nd.binary_erosion(np.pad(np.repeat(np.repeat(cut, wide // 2, 0), wide // 2, 1), ((0, 1), (0, 1))))
+    inside = np.pad(np.repeat(np.repeat(cut, wide // 2, 0), wide // 2, 1), 1)
+    inside = nd.minimum_filter(inside, 2)[1:, 1:]
     plain = np.where(inside, nd.grey_erosion(FINE, size=(17, 17))[::2, ::2] - 2, H)
     used = np.zeros(N * N, bool)
     used[q.ravel()] = True
@@ -1557,8 +1538,6 @@ def lifts_in(views):
 
 def lift_views(lifts):
     """What players see when they come up: one picture from each of these lifts, on one sheet."""
-    from PIL import Image
-
     faces, wide, high = LAND["faces"], WIDE // 2, WIDE * 9 // 32
     sheet = Image.new("RGB", (wide * min(len(lifts), 4), high * math.ceil(len(lifts) / 4)))
     scene.render.resolution_x, scene.render.resolution_y = wide, high
@@ -1612,7 +1591,6 @@ def main():
         ]
     )
     lift_plates()
-    footprints()
     outside()
     sky()
     things()
@@ -1626,7 +1604,7 @@ def main():
     c.adaptive_threshold = 0.05
     c.sample_clamp_indirect = 6.0
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 3
+    scene.render.threads = 4
     scene.render.use_persistent_data = True
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
@@ -1726,8 +1704,6 @@ def main():
             scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
         scene.render.filepath = f"{OUT}/{v}.jpg"
         bpy.ops.render.render(write_still=True)
-        from PIL import Image
-
         mean = np.asarray(Image.open(scene.render.filepath).convert("RGB"), float).mean()
         print(f"{MAP} {v}: {time.time() - t:.0f} s, brightness {mean:.0f}")
         for o in set(scene.collection.objects) - mechs_before:

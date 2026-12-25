@@ -95,18 +95,26 @@ def _flat(at, x, z, ax, az):
     return np.where(is_cliff, ax + np.cos(turn) * far, x), np.where(is_cliff, az + np.sin(turn) * far, z)
 
 
-def ruts(height):
-    """How much of a rut there is at each of the 3201 x 3201 points: a place that lies lower than the ground around it."""
-    smooth = nd.zoom(height, (SIDE / len(height),) * 2, order=1, grid_mode=False).astype(np.float32)
-    smooth = nd.gaussian_filter(smooth, 0.8)
-    ring = np.zeros_like(smooth)
+def marks(height, prints):
+    """A picture of what wheels and feet left, in points of 2.5 studs: in red how much of a rut there is, a place that lies lower than
+    the ground around it, and in green the feet, whose earth is darker."""
+    size = 6400
+    smooth = nd.zoom(height, (size / (len(height) - 1),) * 2, order=1, grid_mode=False).astype(np.float32)
+    smooth = nd.gaussian_filter(smooth[:size, :size], 1.6)
+    deep = -smooth
     for way in np.arange(8) * np.pi / 4:
-        ring += np.roll(smooth, (round(4 * np.sin(way)), round(4 * np.cos(way))), (0, 1)) / 8
-    deep = ring - smooth
+        deep += np.roll(smooth, (round(8 * np.sin(way)), round(8 * np.cos(way))), (0, 1)) / 8
     row, column = np.nonzero(deep > 0.2)
-    out = np.zeros_like(smooth)
-    rough = noise(column * CELL / 14, row * CELL / 14, 90.1) * 1.4
-    out[row, column] = np.clip((deep[row, column] - 1.7 - rough) / 0.8 + 0.5, 0, 1)
+    out = np.zeros((size, size, 3), np.uint8)
+    rough = noise(column * 2.5 / 14, row * 2.5 / 14, 90.1) * 1.4
+    out[row, column, 0] = np.clip((deep[row, column] - 1.7 - rough) / 0.8 + 0.5, 0, 1) * 255
+    for x, z, turn in prints:
+        c, r = int((x + 8000) / 2.5), int((8000 - z) / 2.5)
+        if 10 <= r < size - 10 and 10 <= c < size - 10:
+            rows, columns = np.mgrid[r - 10 : r + 11, c - 10 : c + 11]
+            away = from_foot((columns + 0.5) * 2.5 - 8000 - x, 8000 - (rows + 0.5) * 2.5 - z, turn)
+            foot = np.clip(0.5 - away / 2.5, 0, 1) * 255
+            out[rows, columns, 1] = np.maximum(out[rows, columns, 1], foot)
     return out
 
 
