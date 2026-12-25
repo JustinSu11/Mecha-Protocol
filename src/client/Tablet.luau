@@ -277,8 +277,8 @@ function Tablet.start()
 	local uploadButton = Ui.button(side, "UPLOAD MY SAVED BUILD", 5)
 
 	-- What a press led to. A short phone scrolls to it, because the picture and the button fill its window.
-	local function say(text: string)
-		status.Text = text
+	local function say(words: string)
+		status.Text = words
 		side.CanvasPosition = Vector2.new(0, view.Size.Y.Offset)
 	end
 
