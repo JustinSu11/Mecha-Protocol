@@ -89,6 +89,15 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `UiPress`, 0.15 s | The same | The same | A firm, muted click of the same family, lower, with a small body |
 | `Alert`, 0.6 s | "Neither, it should make a whooshing sound" | [Whooshes for menus](https://www.youtube.com/watch?v=OuIlkocPN_A) | Air that swells for 0.25 s while the panel slides in, and a tiny click as it stops. No beep |
 
+## Two new ones: the cloak
+
+Justin approved a cloak like Robocraft's Ghost on 2026-12-24, and it comes with the big version. Both sounds are silent until yours exist. They are heard only within 500 studs. With closed eyes, a player should tell that somebody close just vanished or just came back.
+
+| Sound | When | Reference | We suggest |
+| --- | --- | --- | --- |
+| `CloakOn`, 0.6 s | A skin of light closes over the mech from the outside in, and it is gone | Robocraft's Ghost [made a sound for both](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684). We found no words on how they sound | Air and a soft hum are drawn inward and sink into nothing |
+| `CloakOff`, 0.6 s | The skin tears open outward, and the mech is back | The same | The way back: the hum opens up, with a small tear of static at the start |
+
 ## Two with a longer ending
 
 He picked these, and then said that all explosions should linger. So please keep the first half second exactly and only let the rumble go on: `Burst-a` to 2.5 s (today it is 30 dB down after 0.9 s) and `FlakBurst-a` to 2.2 s (after 0.5 s). Names: `Burst-c` and `FlakBurst-c`. One version is enough.
