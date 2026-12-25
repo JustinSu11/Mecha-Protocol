@@ -282,7 +282,10 @@ function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, alw
 	local from = hit or (if toCamera.Magnitude > 1e-3 then toCamera.Unit else Vector3.yAxis)
 	-- With many tiles on the screen it breaks into fewer. What hits lit up makes room.
 	local room = math.min(most() - breaking, if isLight then MOST_FLY_LIGHT else MOST_FLY)
-	local pieces = Honeycomb.pieces(tiles, from, random, room)
+	-- Nobody sees much of its back and of what is in the ground. With very few tiles, that would leave only a small patch.
+	local isFull = room > #tiles / 2 and toCamera.Magnitude > 1e-3
+	local behind = bubble.CFrame:VectorToObjectSpace(-Vector3.yAxis) - toCamera.Unit
+	local pieces = Honeycomb.pieces(tiles, from, random, room, if isFull then behind else nil)
 	local count = 0
 	for _, piece in pieces do
 		count += #piece.tiles
