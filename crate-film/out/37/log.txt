@@ -1,0 +1,7 @@
+JOB-37, 2026-12-25 13:21 UTC, Edit, film-job37.rbxl = play.rbxl with flow/KingpinTest.rbxm from 6c113911, yard set up, quality level 21.
+print(film.solid(8.6)) stopped after 11 s:
+RED ReplicatedStorage.KingpinTest.Client.FilmSky:88: invalid argument #3 to 'lookAlong' (Vector3 expected, got nil)
+Line 88: local toward = CFrame.lookAlong(Vector3.zero, pane.facing, pane.up)
+Tested alone: CFrame.lookAlong(at, facing, nil) fails with the same words, CFrame.lookAlong(at, facing) works.
+No other red line or warning. SoloYard descendants: 50002 before, 50002 after film.off(), the arena is back.
+film.off() leaves StarterGui.KingpinGui behind, because `now` is only set once KingpinFilm.new has finished.
