@@ -18,11 +18,16 @@ local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local HangarPrompts = {}
 
-local REFRESH_EVERY = 0.1
 -- The room below the row, on a PC and on a phone held sideways. An upright phone, less wide than NARROW, has its
 -- thumbstick and jump button there.
 local BOTTOM, ABOVE_THUMBS, NARROW = ShopUi.pick(96, 54), 170, 600
 local GAP = 8
+
+-- How much of the screen's bottom the prompts take up now.
+local taken = 0
+function HangarPrompts.room(): number
+	return taken
+end
 
 function HangarPrompts.start()
 	local player = Players.LocalPlayer
@@ -126,7 +131,9 @@ function HangarPrompts.start()
 	while true do
 		local room = if TvScale.size(gui).X < NARROW then ABOVE_THUMBS else BOTTOM
 		local card = AfterDeath.room()
-		row.Position = UDim2.new(0.5, 0, 1, -(if card > 0 then math.max(room, card + GAP) else room))
+		local below = if card > 0 then math.max(room, card + GAP) else room
+		row.Position = UDim2.new(0.5, 0, 1, -below)
+		taken = if next(panels) then below + TvScale.size(row).Y else 0
 		if isCovered() then
 			for prompt in shown do
 				hide(prompt)
@@ -149,7 +156,8 @@ function HangarPrompts.start()
 				Builder.open()
 			end)
 		end
-		task.wait(REFRESH_EVERY)
+		-- Every frame, because what comes up below them must not cover them for even a moment.
+		task.wait()
 	end
 end
 
