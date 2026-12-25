@@ -636,11 +636,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
                 most = WRECK["FallenGiant"] if make is landmark else WRECK.get(wreck.name, OTHERS)
                 if group == "tree":
                     most = max(TREE, TREES // groves)
-                few = hidden(places, list_, most, 0.6, CROWN) if group == "tree" else hidden(places, list_, most)
-                # Nobody sees what is under the ground.
-                few = few[0], [three for three in few[1] if max(few[0][i].z for i in three) > 0]
-                over = inside.shows(*(np.array([tuple(p) for p in m[0]])[np.array(m[1])] for m in ((places, list_), few)))
-                print(f"{wreck.name}: the backdrop shows on {over:.1%} of the real one", flush=True)
+                for deep in (0.6,) if group == "tree" else (INSIDE, INSIDE * 2, INSIDE * 3):
+                    few = hidden(places, list_, most, deep, CROWN if group == "tree" else NOTCH)
+                    # Nobody sees what is under the ground.
+                    few = few[0], [three for three in few[1] if max(few[0][i].z for i in three) > 0]
+                    over = inside.shows(*(np.array([tuple(p) for p in m[0]])[np.array(m[1])] for m in ((places, list_), few)))
+                    print(f"{wreck.name}: the backdrop shows on {over:.1%} of the real one", flush=True)
+                    if over <= SHOWS:
+                        break
                 if over > SHOWS and group != "tree":
                     raise ValueError(f"{wreck.name} doesn't hide its backdrop")
             few = with_stain(wreck, *few)

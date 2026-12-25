@@ -238,12 +238,13 @@ return function(
 		return model
 	end
 
+	local ground = RaycastParams.new()
+	ground.FilterType = Enum.RaycastFilterType.Include
+	ground.FilterDescendantsInstances = { workspace.Terrain }
+
 	-- Where a rock or a tree stands on the ground. The lowest third of a rock is in it, also where the ground is lowest under
 	-- it. Of a tree only the foot counts.
 	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
-		local ground = RaycastParams.new()
-		ground.FilterType = Enum.RaycastFilterType.Include
-		ground.FilterDescendantsInstances = { workspace.Terrain }
 		local size = if isTree then Vector3.zero else model:GetExtentsSize()
 		local lowest = math.huge
 		for _, side in { Vector3.zero, Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
@@ -255,6 +256,23 @@ return function(
 		end
 		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
 		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
+	end
+
+	-- The places of the wrecks are level, but a wall or a giant's leg stands on open land. Each small thing beside it goes up or
+	-- down to the ground, or it hangs in the air.
+	local function settle(model: Model)
+		local small = model:FindFirstChild("Small")
+		if not (small and small:IsA("StringValue")) then
+			return
+		end
+		local things = HttpService:JSONDecode(small.Value)
+		for _, thing in things do
+			local over = model:GetPivot() * Vector3.new(thing.at[1], 500, thing.at[3])
+			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
+			assert(hit, `There is no ground under a {thing.piece} of the {model.Name}`)
+			thing.at[2] += 500 - hit.Distance
+		end
+		small.Value = HttpService:JSONEncode(things)
 	end
 
 	local Wrecks = {}
@@ -340,6 +358,7 @@ return function(
 				at = seated(at, model, group == "tree")
 			end
 			model:PivotTo(at)
+			settle(model)
 			model.Parent = folder
 		end
 		-- What always stands in the arena has one backdrop for all of it, which has to reach players wherever they are.

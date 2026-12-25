@@ -102,7 +102,7 @@ def paint(height, slope, roads, second=None, plain=True, earth=None):
     if second is not None:
         kind[second] = SECOND
     if earth is not None:
-        rock &= ~earth
+        rock &= ~(earth & (slope < 40))
         kind[earth & (noise(shape, 40, 15) + slope / 24 > 1)] = GRAVEL
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
     bends = noise(shape, 110, 1) * 5 + noise(shape, 34, 2) * 1.2

@@ -130,14 +130,15 @@ class Cell:
         blooms = self.big * 0.62 + self.mid * 0.42 + 0.07 * (1 - step(0, 90, border)) + 0.1 * self.gap
         bloom = step(0.8 - rust * 0.3, 0.92 - rust * 0.3, blooms)
         wet = np.maximum(self.gap * step(0.5, 0.62, self.mid), bloom * 0.8)
-        drip = running(wet, 90) * step(0.42, 0.66, self.streak) * (0.35 + rust * 0.7)
+        drip = running(wet, 55) * step(0.42, 0.66, self.streak) * (0.2 + rust * 0.6)
         chips = self.lip * step(0.5, 0.6, self.mid * 0.6 + self.fine * 0.4)
         rusty = mix(np.ones((SIDE, SIDE, 3)) * RUST, np.ones((SIDE, SIDE, 3)) * DEEP, step(0.42, 0.72, self.mid * 0.6 + self.fine * 0.45))
         rusty = mix(rusty, np.ones((SIDE, SIDE, 3)) * LIGHT, step(0.6, 0.85, self.fine * 0.7 + self.big * 0.35) * 0.6)
         rusty = rusty + (OLD - rusty) * old
         off = np.clip(np.maximum(bloom, drip * 0.75), 0, 1)
-        # Sun and dust fade the paint unevenly.
-        tone = 1 - 0.16 * step(0.35, 0.8, self.streak) - 0.12 * (0.5 - self.big) - 0.1 * (self.fine - 0.5)
+        # Sun and dust fade the paint unevenly. Only a trace of it runs downward, or steel looks like planks of wood.
+        faded = 0.07 * step(0.42, 0.62, self.mid * 0.7 + self.big * 0.3)
+        tone = 1 - 0.05 * step(0.35, 0.8, self.streak) - faded - 0.12 * (0.5 - self.big) - 0.12 * (self.fine - 0.5)
         # Light and shade of the shapes, for far away and for weak phones, where the bumps don't show.
         shape = self.high - gaussian_filter(self.high, 14)
         tone = tone * (1 + np.clip(shape * 0.035, -0.34, 0.14))
