@@ -15,6 +15,12 @@ the place of each fault. The bar is 8 on every point.
 | 7 | 7 to 8, only rocks, wrecks and readability at 7 | two cliffs beside a lift with one round lip all around, black lines in the rock picture, a car hill whose upper half was printed, three first views without a beam of light, pale stripes that end like tape, stones like little pyramids | cliffs in square blocks without a lip that runs all around, a rock picture without steep steps, every pressed car modeled up to the top and across the corners, first views measured with the camera of the game, pale rock that gets thinner at its ends, broken stones, round corners on patches and footprints |
 | 8 | 7 to 8, only rocks and lifts at 7 | cliff feet that looked melted, one rock in front of the player with a blurred picture, two boulders that hung on a cliff, drifts of sand with a hard rim on a brown road, thin splinters on cliffs, lift floors that stood crooked in their frames (only in our drawing) | cliff feet in upright steps down to the ground, a rock picture with more grain and small holes, and flakes in places, no boulder over an edge, blown sand around each lift, no threads of rock |
 | 9 | 8, only rocks at 7 | low shelves with soft slabs instead of blocks, a sharp ridge of sand where rock starts on gentle land, slivers one cell thick, a patch with the color of sand on a wall and a stretched picture on one rock (both only in our drawing) | shelves and gentle cliff feet break into blocks too, rock starts softly on gentle land, plates one cell thick come off |
+| 10 | 8, only rocks at 7 | rock color painted on smooth sand, soft low steps at a cliff's foot | sand stays sand up to 45 degrees, fallen blocks on and in front of cliffs |
+| 11, 12 | 8 or better | small rocks like stains, stones that hover on slopes | fallen blocks with models of their own, stones laid on the real slope |
+| 13, real pictures from Roblox, two new critics | 4 to 6 | at the lowest graphics rocks crumple and lifts are holes, bare ground, hard-edged patches of dirt like camouflage, pale flat light, see-through slabs of light, cars like confetti, tidy rows, plates that hover on the giant, a stadium like one stripe | ground in one hue whose steps are only 6% apart, grass and stones around the camera, stronger sun and darker shade, thin beams, rusty and uneven hills of cars, a mech's trail through every place, torn plates that hang on their edge, rocks in the layers of the cliffs, lids on closed lifts, towers with flags, mesas behind the stadium |
+
+**The 8s of rounds 9 to 12 were too kind.** That critic had seen the earlier grades and looked at drawings. Three critics who hadn't gave the same
+drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was changed, and only real pictures from Roblox count.
 
 ## The references
 
@@ -27,6 +33,11 @@ the place of each fault. The bar is 8 on every point.
 
 ## Rules for the next arena
 
+- Look at it in Roblox early. Studio can show meshes that aren't uploaded yet (`EditableMesh`, in Edit), so a drawing is only for a first
+  impression.
+- Roblox draws a hard border between two materials of its terrain. So all loose ground has one hue, from loose sand to the road in steps of
+  about 6%, and a patch never differs in hue (`WORN` in `arena_export.py`).
+- The stands, a row of houses, a wall of steel or a line of rocks needs something else in it before the eye has counted the third equal piece.
 - Look at the view from every lift, from the height of a cockpit. The giant, a wreck or a lost mech stands within 13 degrees of its
   middle, at most 3,000 studs away and large enough to go to. `arena_places.py` puts one there and picks the direction.
 - The simple copy for weak phones stays under the ground as Roblox builds it, not under the height map. It stuck out of the cliffs

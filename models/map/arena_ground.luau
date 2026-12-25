@@ -24,7 +24,7 @@ local RADIUS = 8000
 -- Everything from FLOOR to SKY is cleared first. The ground itself is a crust, and solid down to FLOOR only around the
 -- lifts, or the map would hold over a billion filled cells.
 -- The deepest place of the new arena is 450 studs down, and a lift for the biggest mech needs a shaft of 352.
-local FLOOR, SKY = -824, 1608
+local FLOOR, SKY = -824, 1800
 -- Cells along one side of the squares that are written at once.
 local SQUARE = 32
 -- Cells along one side of the arena.
