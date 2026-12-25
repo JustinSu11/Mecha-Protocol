@@ -200,13 +200,20 @@ local parents = {}
 for _, name in { "MechHealth", "Practice", "Bounds", "ClearSpot", "Collisions", "Contact", "RamSpeed", "MoveGuard" } do
 	parents[name] = name
 end
-for _, name in { "Fights", "KillFeed", "MechAssembly", "WreckNotice", "Funnels" } do
+for _, name in { "Fights", "KillFeed", "MechAssembly", "WreckNotice", "Funnels", "Blades", "Cloaking" } do
 	parents[name] = name
 end
 environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
 	Fights = { record = function() end, mended = function() end },
+	-- Blades cut by themselves, as tests/blades.luau shows. Here only charges count.
+	Blades = { add = function() end },
+	Cloaking = {
+		isOn = function()
+			return false
+		end,
+	},
 	KillFeed = { send = function() end },
 	WreckNotice = { send = function() end },
 	Funnels = { went = function() end },

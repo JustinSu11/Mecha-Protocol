@@ -311,6 +311,7 @@ for _, name in
 		"RamSpeed",
 		"Fights",
 		"KillFeed",
+		"Blades",
 		"WreckNotice",
 		"MechAssembly",
 		"Funnels",
@@ -322,6 +323,8 @@ environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
 	Funnels = { went = function() end },
+	-- Blades cut by themselves, as tests/blades.luau shows.
+	Blades = { add = function() end },
 	KillFeed = { send = function() end },
 	RamSpeed = {
 		record = function() end,

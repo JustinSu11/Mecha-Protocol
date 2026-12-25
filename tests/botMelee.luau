@@ -88,6 +88,8 @@ local services: { [string]: any } = {
 local siblings: { [string]: any } = {
 	-- Nothing stands in the way, so it goes straight for its goal.
 	ArenaWays = { toward = function() end },
+	-- The circle isn't closing yet.
+	ArenaStorm = { way = function() end },
 	BotBrain = BotBrain,
 	Detour = {
 		needed = function()
