@@ -40,12 +40,30 @@ for _, name in NAMES do
 	end
 end
 print(`WEAK moved {#old:GetChildren()} old models away, now the plugins build the new ones`)
-workspace:SetAttribute("BuildWeakParts2", true)
+-- Each plugin has a signal of its own and clears it when it starts. One signal for all would be gone before the others read it.
+local PLUGINS = 4
+for number = 1, PLUGINS do
+	workspace:SetAttribute(`BuildWeakParts2_{number}`, true)
+end
 task.spawn(function()
 	local wanted = 0
 	for _ in MESHES do
 		wanted += 1
 	end
+	task.wait(10)
+	local asleep = {}
+	for number = 1, PLUGINS do
+		local signal = `BuildWeakParts2_{number}`
+		if workspace:GetAttribute(signal) ~= nil then
+			workspace:SetAttribute(signal, nil)
+			table.insert(asleep, `WeakSwap_{number}`)
+		end
+	end
+	if #asleep > 0 then
+		print(`WEAK WRONG, these plugins are not loaded: {table.concat(asleep, " ")}. Close without saving, add them, start again`)
+		return
+	end
+	print("WEAK all plugins are building")
 	local since = os.clock()
 	local there = 0
 	while there < wanted and os.clock() - since < 2400 do
