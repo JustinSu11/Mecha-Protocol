@@ -1,11 +1,11 @@
-# Upload the first arena's new and changed models: 480 models and 24 pictures
+# Upload the first arena's new and changed models: 642 models and 24 pictures
 
-Uploads the 480 meshes in `names.txt` and the 24 pictures in `pictures/`, from the account that is signed in to Studio. They replace
-those from 2026-12-25 03:41 UTC, after four rounds with the critic that Justin asked for (05:41 UTC). His own typed yes for these uploads
+Uploads the 642 meshes in `names.txt` and the 24 pictures in `pictures/`, from the account that is signed in to Studio. They replace
+those from 2026-12-25 03:41 UTC, after twelve rounds with the critic that Justin asked for (05:41 UTC). His own typed yes for these uploads
 comes with the instructions of this job. **Without it, upload nothing and say so.**
 **It changes nothing in any place: no edit, no save, no publish.** This branch is never merged.
 
-Only go on when this session was told that it is its turn for the shared place. About 30 minutes. No screen recording, no question to
+Only go on when this session was told that it is its turn for the shared place. About 60 minutes (an estimate: the first 295 took about 25). No screen recording, no question to
 Justin, and nothing that needs a click from Justin.
 
 1. A fresh folder: `git fetch origin tmp/arena-upload`, `git archive origin/tmp/arena-upload tmp-arena-upload | tar -x -C <folder>`.
@@ -23,6 +23,6 @@ Justin, and nothing that needs a click from Justin.
    parts on purpose (they say where the paint goes): check that the uploaded picture still has them, or say that you couldn't.
 6. Close your window **without saving**. Write down the version number again. Take the plugin out of the folder.
 7. Write `ids.txt`: one line for each, `MESH cottage_bone 123...` and `PICTURE WreckColor 123...`, with the names of the files without
-   `.png`. Check that it has the 480 names of `names.txt`, 24 pictures and no ID twice. Commit it alone to a new branch
+   `.png`. Check that it has the 642 names of `names.txt`, 24 pictures and no ID twice. Commit it alone to a new branch
    `tmp/arena-upload-ids-2` and push it. No pull request.
 8. Report both version numbers, the counts, how long it took, and anything that went wrong.
