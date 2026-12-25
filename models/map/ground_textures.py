@@ -1,0 +1,210 @@
+"""Draws the ground of the arenas: sand with wind ripples, gravel, cracked crust, a packed road and layered rock.
+
+    python3 ground_textures.py <out folder>
+
+writes a color and a normal picture for each. They have hardly any color of their own: terrain:SetMaterialColor tints them
+(KINDS in arena_ground.luau), so all maps share them. Each repeats without a seam. STUDS in arena_ground.luau says how many
+studs one covers, and the sizes here are for those numbers: what a pilot sees from the cockpit of a mech, 100 studs up, are
+stones of 1 to 8 studs and ripples of 9.
+
+Looked at before drawing: the red sand with stone clusters and wind streaks in MechWarrior 5, the desert of Mecha BREAK at mech
+speed, and the cliffs of Crossout and Sand Land with layers of uneven thickness (docs/maps/arena-critique.md has the links).
+"""
+
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+SIDE = 2048
+# How bright each is on average, as light and not as a number in the file. The tints count on it.
+MEAN = 0.6
+
+
+def soft(size, seed, stretch=(1, 1)):
+    """Seamless noise around 0 with a spread of 1. `size` is how wide its blobs are, as a share of the picture."""
+    white = np.fft.rfft2(np.random.default_rng(seed).standard_normal((SIDE, SIDE)))
+    v, u = np.fft.fftfreq(SIDE)[:, None] * SIDE, np.fft.rfftfreq(SIDE)[None, :] * SIDE
+    keep = np.exp(-(((u * stretch[0]) ** 2 + (v * stretch[1]) ** 2) * (size * 1.6) ** 2))
+    field = np.fft.irfft2(white * keep, s=(SIDE, SIDE))
+    field -= field.mean()
+    return (field / field.std()).astype(np.float32)
+
+
+def rough(size, seed, stretch=(1, 1), octaves=5):
+    """The same with ever finer noise in it."""
+    return sum(soft(size / 2**k, seed * 31 + k, stretch) * 0.55**k for k in range(octaves))
+
+
+def smooth(low, high, value):
+    t = np.clip((value - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def cells(count, seed, bend=0.0, squash=1.0):
+    """For each pixel, how far it is from the border of its cell and which cell it's in, for cells around random points."""
+    points = np.random.default_rng(seed).random((count, 2))
+    around = np.concatenate([points + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    number = np.tile(np.arange(count), 9)
+    near = np.all((around > -0.25) & (around < 1.25), axis=1)
+    y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
+    x, y = x + soft(0.05, seed + 1) * bend, y + soft(0.05, seed + 2) * bend
+    far, which = cKDTree(around[near] * (1, squash)).query(np.c_[x.ravel(), y.ravel() * squash], k=2, workers=-1)
+    return ((far[:, 1] - far[:, 0]) * np.sqrt(count)).reshape(SIDE, SIDE), number[near][which[:, 0]].reshape(SIDE, SIDE)
+
+
+def stones(count, least, most, seed, where=None):
+    """Stones that lie on the ground: their height (0 = none), and a brightness for each. Sizes are shares of the picture."""
+    pick = np.random.default_rng(seed)
+    high, bright = np.zeros((SIDE, SIDE), np.float32), np.ones((SIDE, SIDE), np.float32)
+    placed = 0
+    while placed < count:
+        cx, cy = pick.random(2)
+        if where is not None and pick.random() > where[int(cy * SIDE), int(cx * SIDE)]:
+            continue
+        placed += 1
+        size = least * (most / least) ** (pick.random() ** 2.2)
+        half = int(size * SIDE * 1.5) + 2
+        ys, xs = np.arange(-half, half + 1), np.arange(-half, half + 1)
+        row, column = (int(cy * SIDE) + ys) % SIDE, (int(cx * SIDE) + xs) % SIDE
+        x, y = np.meshgrid(xs / (size * SIDE), ys / (size * SIDE))
+        # A stone has flat sides: it's what is left between a few straight cuts.
+        far = np.full(x.shape, -9.0)
+        turn, long = pick.uniform(0, 6.28), pick.uniform(1.0, 1.7)
+        for k in range(7):
+            a = turn + k * 0.9 + pick.uniform(-0.25, 0.25)
+            far = np.maximum(far, (x * np.cos(a) + y * np.sin(a) * long) / pick.uniform(0.72, 1.0))
+        shape = np.clip((1 - far) * 2.4, 0, 1) ** 0.7 * size
+        lit = shape > high[np.ix_(row, column)]
+        high[np.ix_(row, column)] = np.where(lit, shape, high[np.ix_(row, column)])
+        bright[np.ix_(row, column)] = np.where(lit, pick.uniform(0.62, 1.12), bright[np.ix_(row, column)])
+    return high, bright
+
+
+def shade(height, strength):
+    """What light from everywhere leaves in the hollows of a height, given as a share of the picture."""
+    deep = sum(np.clip(ndimage.gaussian_filter(height, SIDE * s, mode="wrap") - height, 0, None) / s for s in (0.002, 0.006, 0.02))
+    return 1 / (1 + deep * strength)
+
+
+def sand():
+    """Drifted sand: ripples where the wind reached it, smooth where it didn't, and small stones that it left behind."""
+    y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
+    bend = soft(0.16, 1) * 0.035 + soft(0.05, 2) * 0.006
+    wave = (x + y * 3 + bend * 3) * 6  # whole numbers, so it repeats
+    ripple = np.abs(((wave % 1) - 0.72) / np.where(wave % 1 < 0.72, 0.72, 0.28))
+    ripple = 1 - ripple  # a long side to the wind and a short one behind
+    ripples = smooth(-0.5, 0.9, soft(0.14, 3) + soft(0.03, 4) * 0.25)
+    bare = smooth(0.5, 1.5, soft(0.1, 5) + soft(0.02, 6) * 0.3) * (1 - ripples)
+    high, bright = stones(900, 0.0016, 0.011, 7, 0.04 + bare)
+    height = ripple * ripples * 0.0042 + soft(0.1, 8) * 0.004 + rough(0.012, 9) * 0.00035 + high * 0.8
+    light = 0.9 + 0.13 * (ripple - 0.5) * ripples - 0.2 * bare + soft(0.2, 10) * 0.035 + rough(0.02, 11, (1, 3)) * 0.03
+    light = np.where(high > 0, light * 0.8 * bright, light)
+    return light * shade(height, 0.7), height, 0.03
+
+
+def gravel():
+    """What fell off the cliffs: stones of all sizes, with sand between them."""
+    high, bright = stones(5200, 0.004, 0.034, 21, smooth(-1.1, 0.7, soft(0.12, 22)) + 0.12)
+    height = high * 0.75 + rough(0.05, 23) * 0.0022 + rough(0.008, 24) * 0.0003
+    light = np.where(high > 0, 0.8 + (bright - 0.87) * 0.55, 0.78) + rough(0.03, 25) * 0.05
+    return light * shade(height, 0.55), height, 0.04
+
+
+def crust():
+    """Ground where water stood once: plates with cracks between them and curled edges."""
+    edge, which = cells(150, 31, 0.0035)
+    small, _ = cells(1100, 34, 0.002)
+    tone = np.random.default_rng(33).uniform(0.9, 1.08, 150)[which]
+    worn = smooth(-0.3, 1.2, soft(0.12, 35))
+    crack = smooth(0.0, 0.11, edge) * (1 - 0.55 * (1 - smooth(0.0, 0.1, small)) * (1 - worn))
+    curl = np.exp(-(((edge - 0.18) / 0.1) ** 2)) * (1 - worn)
+    height = crack * 0.006 + curl * 0.002 + rough(0.03, 36) * 0.0007
+    light = (0.68 + 0.29 * crack) * tone + curl * 0.06 + rough(0.05, 37) * 0.045
+    return light * shade(height, 0.5), height, 0.02
+
+
+def road():
+    """Earth that heavy machines pressed flat: worn plates, a few stones, and the prints of tracks."""
+    y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
+    height = rough(0.09, 41) * 0.0016 + rough(0.01, 42) * 0.0003
+    light = 0.8 + rough(0.12, 43) * 0.06 + rough(0.015, 44) * 0.035
+    for k, (across, along, phase) in enumerate(((1, 2, 0.1), (2, -1, 0.43), (1, 2, 0.19))):
+        # A track is a band with bars across it. Whole numbers of turns keep it seamless.
+        far = np.abs(((x * across + y * along + phase + soft(0.3, 45 + k) * 0.02) % 1) - 0.5) / np.hypot(across, along)
+        band = smooth(0.03, 0.022, far) * smooth(-0.4, 1.4, soft(0.13, 50 + k) + soft(0.02, 57 + k) * 0.35)
+        bars = smooth(0.25, 0.4, np.abs((((x * -along + y * across) * 26) % 1) - 0.5))
+        height -= band * (0.0014 + bars * 0.0018)
+        light -= band * (0.05 + bars * 0.07)
+    high, bright = stones(420, 0.002, 0.014, 56)
+    height += high * 0.6
+    light = np.where(high > 0, 0.86 * bright, light)
+    return light * shade(height, 0.7), height, 0.03
+
+
+def rock():
+    """A cliff from the side: hard and soft layers of uneven thickness, broken by cracks from top to bottom."""
+    y = np.mgrid[0:SIDE, 0:SIDE][0] / SIDE
+    pick = np.random.default_rng(61)
+    thick = np.array([0.5, 2.6, 0.9, 1.6, 0.4, 3.2, 0.7, 1.3, 0.35, 2.0, 0.6, 1.1])
+    ends = np.cumsum(thick) / thick.sum()
+    level = (y + soft(0.3, 62) * 0.012 + soft(0.07, 63, (0.6, 1)) * 0.004 + rough(0.02, 64) * 0.0015) % 1
+    index = np.searchsorted(ends, level) % len(ends)
+    starts = np.r_[0, ends[:-1]]
+    within = (level - starts[index]) / (thick[index] / thick.sum())
+    out, tone = pick.uniform(-1, 1, len(ends))[index], pick.uniform(0.74, 1.1, len(ends))[index]
+    # Every layer broke along lines of its own, and a few cracks go through many of them.
+    x = np.mgrid[0:SIDE, 0:SIDE][1] / SIDE + soft(0.12, 65, (1, 0.7)) * 0.006 + rough(0.02, 66) * 0.0016
+    gap, block = np.ones((SIDE, SIDE)), np.zeros((SIDE, SIDE))
+    for k, share in enumerate(thick / thick.sum()):
+        here = index == k
+        count = round(1 / (share * pick.uniform(1.0, 1.9)))
+        lines = (np.arange(count) + pick.uniform(0, 0.75, count)) / count
+        far, which = cKDTree(np.r_[lines - 1, lines, lines + 1][:, None]).query((x[here] % 1)[:, None], workers=-1)
+        gap[here] = far
+        side = (x[here] % 1) > np.r_[lines - 1, lines, lines + 1][which]
+        block[here] = pick.uniform(-1, 1, count)[(which % count + side) % count]
+    deep = np.ones((SIDE, SIDE))
+    for k, line in enumerate((0.07, 0.31, 0.52, 0.86)):
+        wander = soft(0.25, 70 + k, (0.3, 1)) * 0.012 + rough(0.05, 74 + k, (0.4, 1)) * 0.004
+        far = np.abs((x - line + wander + 0.5) % 1 - 0.5)
+        deep = np.minimum(deep, smooth(0, 0.007, far) + smooth(0.2, 1.2, soft(0.16, 80 + k)))
+    cracks = np.minimum(smooth(0, 0.0045, gap) * 0.5 + 0.5, np.clip(deep, 0, 1))
+    lip = smooth(0, 0.1, within) * smooth(1, 0.93, within)
+    fine = rough(0.03, 68, (0.5, 3))
+    height = out * 0.006 + block * 0.0035 + cracks * 0.007 + lip * 0.004 + fine * 0.0009
+    light = tone * (0.66 + 0.2 * cracks + 0.12 * lip) * (1 + block * 0.08) + fine * 0.03
+    return light * shade(height, 0.5), height, 0.03
+
+
+def normal(height):
+    """Roblox counts green up, as OpenGL does. A height is a share of the picture's width."""
+    down = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * SIDE / 2
+    right = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * SIDE / 2
+    out = np.dstack([-right, down, np.ones_like(height)])
+    return out / np.linalg.norm(out, axis=2, keepdims=True)
+
+
+def main(folder):
+    os.makedirs(folder, exist_ok=True)
+    for draw in (sand, gravel, crust, road, rock):
+        light, height, warm = draw()
+        light = np.clip(light, 0.02, None) ** 2.2
+        light = np.clip(light * (MEAN / light.mean()), 0, 1)
+        # What is bright is a little warmer than what lies in the shade.
+        lean = (light - light.mean()) * warm
+        color = np.dstack([light + lean, light, light - lean])
+        color = np.where(color <= 0.0031308, color * 12.92, 1.055 * np.clip(color, 0, 1) ** (1 / 2.4) - 0.055)
+        name = "Ground" + draw.__name__.title()
+        Image.fromarray(np.uint8(np.clip(color, 0, 1) * 255)).save(os.path.join(folder, f"{name}Color.png"))
+        turned = normal(ndimage.gaussian_filter(height, 0.8, mode="wrap")) * 0.5 + 0.5
+        small = Image.fromarray(np.uint8(turned * 255)).resize((SIDE // 2, SIDE // 2), Image.LANCZOS)
+        small.save(os.path.join(folder, f"{name}Normal.png"))
+        print(name, light.mean().round(3))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -34,26 +34,64 @@ local CRUST = 32
 -- How wide one tile of a pool's surface is. Roblox allows parts of up to 2,048 studs.
 local POOL = 800
 
--- What each part of the ground is made of, in the order of arena_export.py. The light of the bright skies makes every color
--- a good deal lighter, so these are darker than the ground in the pictures Justin saw.
+-- What each part of the ground is made of, in the order of arena_export.py. The pictures are nearly gray, so the color decides.
+-- Roblox's sun makes a picture about 2.8 times lighter than it is (measured on 2026-12-25), so these are darker than the ground
+-- gets: sand 216, 176, 126, road 132, 118, 106, cliff 150, 86, 62 and the tops of the rocks 206, 164, 124.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(120, 85, 55) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(106, 75, 47) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(79, 64, 50) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(70, 56, 42) },
-	{ material = Enum.Material.Rock, color = Color3.fromRGB(118, 92, 70) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(102, 79, 58) },
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(105, 92, 77) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(87, 75, 62) },
+	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(112, 66, 48) },
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
+	-- The place of a second ground, which this arena doesn't have.
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(166, 136, 99) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(133, 99, 70) },
 }
 if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
-local ROCK, DARK, LIGHT, SECOND = 5, 6, 7, 8
+local ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 5, 6, 7, 8, 9, 10
+-- Everything that isn't rock.
+local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
 local ROADS = { [3] = true, [4] = true }
--- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
--- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
-local STUDS = { Rock = 190, Slate = 150, Basalt = 168, Sand = 120, Ground = 100, Mud = 76, Salt = 88 }
+-- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
+-- another size, or it repeats.
+local STUDS = {
+	Rock = 190,
+	Slate = 150,
+	Basalt = 168,
+	Sand = 120,
+	Ground = 100,
+	Mud = 110,
+	Salt = 90,
+	Sandstone = 130,
+	Cobblestone = 84,
+}
+-- The pictures of the ground (ground_textures.py): the color and the normal map of each. They aren't uploaded yet, and a
+-- material takes no other pictures. Until then, and on the maps that bring their own colors, the ground has the yard's dirt.
+local PICTURES = {
+	Sand = { 0, 0 },
+	Gravel = { 0, 0 },
+	Crust = { 0, 0 },
+	Road = { 0, 0 },
+	Rock = { 0, 0 },
+}
+local SHOWS = {
+	Rock = "Rock",
+	Slate = "Rock",
+	Basalt = "Rock",
+	Sand = "Sand",
+	Ground = "Gravel",
+	Mud = "Road",
+	Salt = "Road",
+	Sandstone = "Crust",
+	Cobblestone = "Gravel",
+}
+-- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 -- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs.
 local LAYERS = { { 110, ROCK }, { 36, DARK }, { 84, ROCK }, { 32, LIGHT }, { 60, ROCK }, { 20, DARK } }
@@ -166,7 +204,7 @@ end
 -- road is a smooth line, though the cells of the map are bigger than those of the terrain.
 local function kindAt(at, r0, r1, r2, c0, c1, c2)
 	local most, best = 0, 1
-	for _, kind in { 1, 2, 3, 4, SECOND } do
+	for _, kind in SOFT do
 		local sum = 0
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
@@ -341,22 +379,35 @@ local function layer(y, wave)
 	return KINDS[ROCK].material
 end
 
-local function textures(sizes)
-	for name, studs in sizes do
+local function textures()
+	for _, kind in KINDS do
+		local name = kind.material.Name
+		-- What only another map has, such as snow, keeps Roblox's own look.
+		if not STUDS[name] then
+			continue
+		end
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
 		if not variant then
 			variant = Instance.new("MaterialVariant")
 			variant.Name = `YardTerrain{name}`
-			variant.BaseMaterial = Enum.Material[name]
-			variant.MaterialPattern = Enum.MaterialPattern.Organic
-			variant.AlphaMode = Enum.AlphaMode.Opaque
-			variant.ColorMap = `rbxassetid://{DIRT[1]}`
-			variant.NormalMap = `rbxassetid://{DIRT[2]}`
-			variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+			variant.BaseMaterial = kind.material
 			variant.Parent = MaterialService
 		end
-		variant.StudsPerTile = studs
-		MaterialService:SetBaseMaterialOverride(Enum.Material[name], variant.Name)
+		local shows = SHOWS[name]
+		local color, normal = PICTURES[shows][1], PICTURES[shows][2]
+		if Map.kinds or color == 0 then
+			color, normal = DIRT[1], DIRT[2]
+		end
+		-- The layers of the rock stay level only if its picture isn't turned from tile to tile.
+		variant.MaterialPattern = if shows == "Rock" and color ~= DIRT[1]
+			then Enum.MaterialPattern.Regular
+			else Enum.MaterialPattern.Organic
+		variant.AlphaMode = Enum.AlphaMode.Opaque
+		variant.ColorMap = `rbxassetid://{color}`
+		variant.NormalMap = `rbxassetid://{normal}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = STUDS[name]
+		MaterialService:SetBaseMaterialOverride(kind.material, variant.Name)
 	end
 end
 
@@ -398,7 +449,7 @@ function Ground.write(yard, most)
 	for _, kind in KINDS do
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
-	textures(STUDS)
+	textures()
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
 		local tops, looks = {}, {}
@@ -462,11 +513,15 @@ function Ground.write(yard, most)
 			local here = (a - 1 + more) * wide + b + more
 			-- The edge of a wheel track is a step too, but only a cliff turns a road into rock.
 			local most = CELL * (if ROADS[look] then 3 else 1.2)
+			local steep = 0
 			for _, step in { 1, -1, wide, -wide } do
-				if math.abs(all[here + step] - height) > most then
-					look = ROCK
-				end
+				steep = math.max(steep, math.abs(all[here + step] - height))
 			end
+			if steep > most then
+				look = ROCK
+			end
+			-- The sun bleached what lies flat on top of a cliff.
+			local pale = if look == ROCK and steep < CELL * 0.6 then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
@@ -476,6 +531,7 @@ function Ground.write(yard, most)
 				fill[a][y][b] = share
 				materials[a][y][b] = if share == 0
 					then Enum.Material.Air
+					elseif y > pale then KINDS[LIGHT].material
 					elseif y > skin then KINDS[look].material
 					else layer(bottom + y * CELL, wave)
 			end

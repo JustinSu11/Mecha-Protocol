@@ -37,7 +37,7 @@ from draw import (
 )  # noqa: F401  other scripts take them from here
 from hanging import hanging
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
-from rocks import ROCKS, rocks, solids
+from rocks import ROCKS, boulders, rocks, solids, top
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
@@ -1473,34 +1473,6 @@ def blast_wall():
     return w
 
 
-def boulders():
-    """Six rocks. They have no picture of their own: they take the rock of the cliffs."""
-    from mathutils import noise
-
-    made = []
-    for k in range(6):
-        pick = random.Random(40 + k)
-        ball = bmesh.new()
-        bmesh.ops.create_icosphere(ball, subdivisions=4, radius=1)
-        cuts = [(Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 0.8))).normalized(), pick.uniform(0.6, 0.9)) for _ in range(15)]
-        for v in ball.verts:
-            for way, far in cuts:
-                over = v.co.dot(way) - far
-                if over > 0:
-                    v.co -= way * over
-            v.co += v.co.normalized() * (noise.noise(v.co * 2.2 + Vector((k * 7.3, 0, 0))) * 0.1 + noise.noise(v.co * 6) * 0.035)
-            v.co *= 50
-        mesh = bpy.data.meshes.new(f"Boulder{k + 1}")
-        ball.to_mesh(mesh)
-        ball.free()
-        mesh.uv_layers.new(name="UVMap")
-        mesh.shade_smooth()
-        mesh.set_sharp_from_angle(angle=math.radians(34))
-        made.append(bpy.data.objects.new(mesh.name, mesh))
-        bpy.context.scene.collection.objects.link(made[-1])
-    return made
-
-
 MODULES = {
     f.__name__: f
     for f in (
@@ -1668,6 +1640,17 @@ def describe(wreck, grow):
 BASE = METER.inverted()
 
 
+def stone(rock):
+    """What Roblox has to know about a rock or a footprint, and its meshes: all of it, and the pale parts that face up."""
+    things = [(rock, None)] if rock.name == "Track" else [(rock, None), (top(rock), "top")]
+    meshes = []
+    for thing, paint in things:
+        places, *rest = triangles(thing)
+        meshes.append((thing.name, paint, [tuple(v * GROW for v in p) for p in places], *rest))
+    group = "track" if rock.name == "Track" else "rock"
+    return {"group": group, "name": rock.name, "material": "Rock", "solid": [], "scrap": []}, meshes
+
+
 def build():
     """Every model of the arena as (what Roblox has to know, its meshes). First what the wrecks share: the small things, which
     nothing collides with, and the rocks to hide behind. The rocks have no solid shapes: they collide as they are."""
@@ -1675,9 +1658,7 @@ def build():
         about = {"group": "small", "name": name, "material": "Metal", "solid": [], "scrap": [], "falls": name in FALLS}
         yield about, list(pieces(made(name), GROW))
     for rock in rocks():
-        places, *rest = triangles(rock)
-        about = {"group": "track" if rock.name == "Track" else "rock", "name": rock.name, "material": "Rock", "solid": [], "scrap": []}
-        yield about, [(rock.name, None, [tuple(v * GROW for v in p) for p in places], *rest)]
+        yield stone(rock)
     for group, wrecks in (("module", MODULES), ("fixed", FIXED), ("wall", WALL)):
         for make in wrecks.values():
             wreck = make()
@@ -1689,9 +1670,7 @@ def build():
             grow = 1 if group == "wall" else GROW
             yield {"group": group, **describe(wreck, grow)}, list(pieces(wreck, grow))
     for rock in boulders():
-        places, *rest = triangles(rock)
-        places = [tuple(v * GROW for v in p) for p in places]
-        yield {"group": "rock", "name": rock.name, "material": "Rock", "solid": [], "scrap": []}, [(rock.name, None, places, *rest)]
+        yield stone(rock)
 
 
 def save(path, meshes):

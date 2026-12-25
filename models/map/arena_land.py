@@ -660,6 +660,37 @@ def soften(h, pads):
     return h
 
 
+def drifts(h, road, pads, sites, count=900, seed=8):
+    """Sand that the wind blew into low dunes in the open ground, 4 to 10 studs high in the game and 150 to 400 long. Mechs
+    walk over them. The wind comes from the west, so every dune is steeper on its east side."""
+    pick = np.random.default_rng(seed)
+    relief = nd.maximum_filter(h, 21) - nd.minimum_filter(h, 21)
+    rows, columns = np.nonzero((road > 128) & (relief < 20) & (RAD < R - 130))
+    added, dunes = np.zeros_like(h), []
+    for at in pick.permutation(len(rows))[: count * 12]:
+        x, y = X[rows[at], columns[at]], Y[rows[at], columns[at]]
+        long, high = pick.uniform(60, 160), pick.uniform(1.6, 4)
+        if np.hypot(*(pads - (x, y)).T).min() < 150 + long / 2 or np.hypot(*(sites[:, :2] - (x, y)).T).min() < 300 + long / 2:
+            continue
+        way = np.radians(pick.normal(0, 14))
+        reach = int(long / CELL) + 2
+        if any((x - a) ** 2 + (y - b) ** 2 < (0.42 * (long + c)) ** 2 for a, b, c in dunes):
+            continue
+        window = np.s_[max(rows[at] - reach, 0) : rows[at] + reach, max(columns[at] - reach, 0) : columns[at] + reach]
+        dx, dy = X[window] - x, Y[window] - y
+        across, wind = dy * np.cos(way) - dx * np.sin(way), dx * np.cos(way) + dy * np.sin(way)
+        side = np.clip(1 - (2 * across / long) ** 2, 0, 1)
+        # The two ends of a dune run ahead of its middle.
+        wind = (wind - (2 * across / long) ** 2 * long * 0.16) / (long * 0.3)
+        up = np.where(wind < 0.35, smooth(np.clip((wind + 1) / 1.35, 0, 1)), smooth(np.clip((0.75 - wind) / 0.4, 0, 1)))
+        free = np.clip((road[window] - 115) / 40, 0, 1)
+        added[window] = np.maximum(added[window], high * up * side**0.7 * free)
+        dunes.append((x, y, long))
+        if len(dunes) == count:
+            break
+    return h + added
+
+
 def main(giant, out):
     h, extra = build()
     lines = roads(extra["lowland"])
@@ -670,6 +701,8 @@ def main(giant, out):
     h = around_giant(h, road, np.load(giant))
     h = soften(level_wrecks(level_sites(break_rock(h))), pads)
     h = fill_under(h, np.load(giant))
+    sites = np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float)
+    h = drifts(h, road, pads, sites)
     gy, gx = np.gradient(h, CELL)
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
     np.savez_compressed(
@@ -679,7 +712,7 @@ def main(giant, out):
         road=road.astype(np.float32),
         roads=np.concatenate([np.c_[line[:, :2], np.full((len(line), 2), (i, i in SIDE_I))] for i, line in enumerate(lines)]),
         pads=pads,
-        sites=np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float),
+        sites=sites,
     )
     print("heights", h[RAD < R].min(), "to", h[RAD < R].max())
 

@@ -36,10 +36,12 @@ EDGE_TOP, EDGE_RISE = 380, 1.5
 DUST, PATCH, ROAD, RUT, ROCK = range(5)
 # A second ground such as ice. 5 and 6 are the darker and the lighter layer of the rock, which arena_ground.luau adds.
 SECOND = 7
+# Dry earth with cracks in the hollows, and gravel at the feet of the cliffs. Only the first arena has these.
+CRUST, GRAVEL = 8, 9
 # Half of a road's painted width, how far a wheel track is from its middle, and how wide a track is.
 MAIN, SIDE = (92, 46, 11), (44, 22, 7)
-# Darker earth runs along both sides of a road, this wide, so the road doesn't end in a hard line.
-SHOULDER = 9
+# Earth between the sand and the road runs along both sides of it, this wide, so the road doesn't end in a hard line.
+SHOULDER = 14
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -66,15 +68,36 @@ def without_specks(mask, smallest):
     return mask
 
 
-def paint(height, slope, roads, second=None):
-    """What each cell of the ground is made of."""
+def paint(height, slope, roads, second=None, plain=True):
+    """What each cell of the ground is made of. `plain` is for maps without crust and gravel."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
     cells = np.c_[east.ravel(), north.ravel()]
-    away_from = lambda points: cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
 
-    kind = np.where(noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > 0.45, PATCH, DUST).astype(np.uint8)
+    def nearest(points):
+        """How far each cell is from the points, and which one is the nearest."""
+        far, which = cKDTree(points).query(cells, workers=-1)
+        return far.reshape(shape), which.reshape(shape)
+
+    kind = np.where(noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > (0.45 if plain else 1.1), PATCH, DUST).astype(
+        np.uint8
+    )
+    # Rock starts where a mech slows down. It reaches a cell further than the steep ground, so no sand hangs over an
+    # edge. A low ledge stays sand: a thin line of rock in it looks like a crack.
+    relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
+    rough = noise(shape, 26, 1) * 5 + noise(shape, 11, 2) * 3
+    steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
+    rock = without_specks(ndimage.binary_closing(steep, iterations=2), 110)
+    if not plain:
+        # Water stood in the hollows and left a crust in patches of 150 to 500 studs of the game.
+        hollow = (ndimage.gaussian_filter(height, 40) - height) / 14
+        dried = noise(shape, 130, 11) + noise(shape, 26, 12) * 0.22 + np.clip(hollow, -1.2, 0.7) > 1.05
+        kind[without_specks(dried, 60)] = CRUST
+        # What fell off a cliff lies at its foot, further out in some places than in others.
+        below = height < ndimage.maximum_filter(height, 41) - 20
+        fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
+        kind[without_specks(fell & below, 30)] = GRAVEL
     if second is not None:
         kind[second] = SECOND
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
@@ -83,20 +106,25 @@ def paint(height, slope, roads, second=None):
     # A track gets thinner and stops before the road does, or it ends in a hook.
     numbers = roads[:, 2]
     ends = np.concatenate([roads[numbers == n][[0, -1], :2] for n in np.unique(numbers)])
-    thin = np.clip((away_from(ends) - 130) / 160, 0, 1) * np.clip(1.6 + noise(shape, 300, 5), 0, 1)
+    thin = np.clip((nearest(ends)[0] - 130) / 160, 0, 1) * (np.clip(1.6 + noise(shape, 300, 5), 0, 1) if plain else 1)
     for is_side, (half, track, wide) in ((0, MAIN), (1, SIDE)):
-        away = away_from(roads[roads[:, 3] == is_side][:, :2])
-        kind[(away + bends < half + SHOULDER + noise(shape, 60, 8) * 4) & (kind == DUST)] = PATCH
+        mine = roads[roads[:, 3] == is_side]
+        away, which = nearest(mine[:, :2])
+        if not plain:
+            # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
+            half = half * np.clip(0.94 + noise(shape, 380, 15) * 0.13, 0.7, 1.12)
+            if is_side:
+                gone = np.zeros(len(mine))
+                for n in np.unique(mine[:, 2])[::4]:
+                    line = mine[:, 2] == n
+                    gone[line] = np.sin(np.linspace(0, np.pi, line.sum())) ** 0.5
+                half = half * (1 - np.clip(gone[which] * 1.5 + noise(shape, 90, 16) * 0.35, 0, 1) * (gone[which] > 0))
+        band = SHOULDER + noise(shape, 60, 8) * (4 if plain else 6)
+        kind[(away + bends < half + band) & (half > 6) & (kind != ROAD) & (kind != RUT) & (kind != SECOND)] = PATCH
         on = away + bends < half
         kind[on] = ROAD
         kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
-
-    # Rock starts where a mech slows down. It reaches a cell further than the steep ground, so no sand hangs over an
-    # edge. A low ledge stays sand: a thin line of rock in it looks like a crack.
-    relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
-    rough = noise(shape, 26, 1) * 5 + noise(shape, 11, 2) * 3
-    steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
-    kind[without_specks(ndimage.binary_closing(steep, iterations=2), 110)] = ROCK
+    kind[rock] = ROCK
     return kind
 
 
@@ -127,8 +155,10 @@ def colors(looks):
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
     kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
     pool = looks.get("pool")
-    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (
-        f"\tpool = {{ height = {grown(pool['height']):g}, color = {color(pool['color'])} }},\n" if pool else ""
+    return (
+        f'\tid = "{looks["id"]}",\n'
+        + f"\tkinds = {{\n{''.join(kinds)}\t}},\n"
+        + (f"\tpool = {{ height = {grown(pool['height']):g}, color = {color(pool['color'])} }},\n" if pool else "")
     )
 
 
@@ -139,7 +169,7 @@ def main(source, folder, looks=None):
     axis = (np.arange(side) + 0.5) * CELL - RADIUS
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
-    kind = paint(height, slope, land["roads"], second)
+    kind = paint(height, slope, land["roads"], second, plain=looks is not None)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

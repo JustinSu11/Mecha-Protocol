@@ -19,6 +19,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
 local ROCK = Color3.fromRGB(118, 92, 70)
+-- The parts of a rock that face up are paler, as on the cliffs.
+local TOP = Color3.fromRGB(134, 107, 83)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py). The ground doesn't use Limestone, so its colors stay
 -- off this one.
 local STONE = Color3.fromRGB(150, 137, 116)
@@ -80,6 +82,7 @@ return function(
 		items[item.name] = item
 	end
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
+	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
 
@@ -110,13 +113,14 @@ return function(
 		part.Position = vector(mesh.middle)
 		part.Anchored = true
 		part.CanTouch = false
-		-- A rock is its own solid shape.
-		local isRock = item.group == "rock"
-		part.CanCollide, part.CanQuery = isRock, isRock
+		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it.
+		local isRock, isTop = item.group == "rock", mesh.paint == "top"
+		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
-			part.Material, part.Color = Enum.Material.Rock, rockColor
+			part.Material = if isTop then Enum.Material.Basalt else Enum.Material.Rock
+			part.Color = if isTop then topColor else rockColor
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" then
@@ -153,11 +157,13 @@ return function(
 		end
 		for _, rock in item.rocks or {} do
 			local kind = items[rock.piece]
-			local part = shown(kind, kind.meshes[1])
 			local scale = if rock.scale then vector(rock.scale) else Vector3.one
-			part.Size *= scale
-			part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(kind.meshes[1].middle) * scale)
-			part.Parent = model
+			for _, mesh in kind.meshes do
+				local part = shown(kind, mesh)
+				part.Size *= scale
+				part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(mesh.middle) * scale)
+				part.Parent = model
+			end
 		end
 		if item.small and #item.small > 0 then
 			local small = Instance.new("StringValue")
