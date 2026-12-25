@@ -189,7 +189,13 @@ def main(name):
     fixed += stadium.places()
     ground = arena_places.Land(run + "land.npz")
     always, high = [solid, *arena_places.standing(ground, fixed)], arena_places.ground_of(ground)
-    blocks = [block for boxes in always for block in low_gaps.fillers(boxes, high)]
+    blocks, stuck = [], 0
+    for boxes in always:
+        mine = low_gaps.fillers(boxes, high)
+        stuck += low_gaps.left(boxes + mine, high)
+        blocks += mine
+    if stuck:
+        raise ValueError(f"a small mech gets stuck under something on {name}")
     with open(run + "pieces.json", "w") as file:
         json.dump(
             {
