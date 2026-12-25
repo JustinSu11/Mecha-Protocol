@@ -1,5 +1,5 @@
 -- Two mechs side by side took each other's blocks for steps and lifted each other 145 studs into the air. A spider mech did it
--- beside a bot with fists, with no key pressed (Studio, 2026-12-25). Another mech only carries one that lands on top of it.
+-- beside a bot with fists, with no key pressed (Studio, 2026-12-25). Legs never push off another mech.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -154,6 +154,18 @@ local function run(seconds: number, watched: any, way: any): number
 			)
 			root.AssemblyLinearVelocity = speed
 			root.Position += speed * FRAME
+			-- The block of another mech carries what comes down on it.
+			for _, other in mechs do
+				for _, box: Box in if other == mech then {} else other.boxes do
+					local at = other.PrimaryPart.Position
+					local over = feetOf(mech) - (at.Y + box.high.Y)
+					local isAbove = math.abs(root.Position.X - at.X) < box.high.X + mech.boxes[1].high.X
+					if isAbove and over < 0 and over - speed.Y * FRAME > -0.01 then
+						root.Position -= Vector3.yAxis * over
+						root.AssemblyLinearVelocity = speed * Vector3.xAxis
+					end
+				end
+			end
 			root.CFrame = CFrame.new(root.Position)
 		end
 		most = math.max(most, feetOf(watched))
@@ -173,14 +185,15 @@ for _, mech in { spider, bot } do
 	assert(most < 3, `Two mechs side by side lifted each other {most // 1} studs up`)
 end
 
--- A mech that comes down on top of a tall one stands on it, and can walk off to the ground.
+-- A mech that comes down on top of a tall one lies on it with its own weight, and can walk off to the ground.
 table.clear(mechs)
 local giant = newMech(0, 1, 100, 60, { { low = Vector3.new(-30, -100, -30), high = Vector3.new(30, 60, 30) } })
 local rider = newMech(0, 200, 20, 10, { { low = Vector3.new(-5, -20, -5), high = Vector3.new(5, 0, 5) } })
 run(3, rider, Vector3.zero)
-assert(math.abs(feetOf(rider) - 162) < 0.5, `It stands on the other's top at 161, with its feet {feetOf(rider)} high`)
+assert(math.abs(feetOf(rider) - 161) < 0.5, `It lies on the other's top at 161, with its feet {feetOf(rider)} high`)
+assert(rider.move.MaxAxesForce.Y == 0, "Its legs push off the other mech")
 assert(math.abs(feetOf(giant) - 1) < 0.5, "The one below stays on the ground")
 run(3, rider, Vector3.xAxis)
 assert(rider.PrimaryPart.Position.X > 100, "It can't walk off the other mech")
 assert(math.abs(feetOf(rider) - 1) < 0.5, `Beside the other mech its feet are {feetOf(rider)} high`)
-print("ok: a mech stands on another only from above, and two never lift each other")
+print("ok: legs never push off another mech, and one that lands on top of another can walk off")
