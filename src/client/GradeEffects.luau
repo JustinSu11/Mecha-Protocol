@@ -428,7 +428,7 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if isMend and (not shot.mends or (typeof(markedAt) == "number" and os.clock() - markedAt < MEND_EVERY)) then
 		return
 	end
-	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
+	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT + MechSize.pulledBack(camera) then
 		return
 	end
 	-- The server only sends where the shot ended, so this finds the surface there. A shot into the sky finds nothing.
