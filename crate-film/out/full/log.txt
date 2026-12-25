@@ -1,0 +1,4 @@
+JOB-29, film-job29.rbxl from 7bba30c0 and tmp/hangar-play bb309ec4, Edit, quality level 21, view 1920 x 1080
+SETUP true, 8141 meshes, 3631 plain parts, 36 s. STILL THERE lists only pieces of SoloYard.Elevator and WalkthroughStart
+FILM true 8.6 s stands. 257 meshes and 4 looks made in memory in 10 s
+Red: ContentId rbxassetid://138085518828527 failed: No asset content representation found while do_not_fallback_to_baseline is set to true
