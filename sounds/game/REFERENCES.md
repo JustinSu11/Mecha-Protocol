@@ -33,7 +33,7 @@ With subagents, each one searches for its own sound before it makes it.
 
 ## Sounds
 
-The first 14 searches are done. The `read` lines are from Danny's agent, the `measured` ones from Claude, and each of the 14 has at least one. Catalog durations are listing data. Numbers from a match in Robocraft are what a sound adds to the fight around it, because other guns fire at the same time. What is still missing is `Prompt` and `Ours`, written when the sound is made.
+The first 14 searches are done. The `read` lines are from Danny's agent, the `measured` ones from Claude, and each of the 14 has at least one. Catalog durations are listing data. Numbers from a match in Robocraft are what a sound adds to the fight around it, because other guns fire at the same time. The prompts describe original procedural synthesis. Each version was selected from five candidates per take. Ours lists the four bands for the full decoded file, then its first 50 ms, then the last time within 20 dB of peak frame energy. Multi-take entries follow file order. We used the measure.js analysis with local 2048-sample Blackman windows every 10 ms, so frame timing can differ from browser playback.
 
 ### MissileLock
 
@@ -44,6 +44,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [the Javelin in Call of Duty 4](https://www.youtube.com/watch?v=6IL-tOXLj38), 0:00: four beeps about 0.5 s apart, then from 2.84 s the same three pitches for 1.75 s, 10 dB louder, 0/0/90/10
 - **Reference:** measured, [the JOKR in Modern Warfare](https://www.youtube.com/watch?v=i1Q6s6nq1qY), 0:00: a beep every 0.4 s (0.14, 0.54, 0.95 s), 14 dB down after 0.1 s and 28 dB down after 0.2 s, about 0/0/45/55, strongest at 2,300 to 2,390 and 4,100 Hz. The clip ends at 1.88 s, before the lock, so it can't show the held tone
 - **Idea:** Make the transition from searching to locked unmistakable within 1.5 seconds. Check the relative level and timing of the held buzz against JOKR.
+- **Prompt:** **E** Three quiet 100 ms search blips spaced 220 ms apart. Snap into a louder octave-lowered three-mode transducer buzz for the last 0.83 s. **F** Space three decaying radar pulses about 400 ms apart. Confirm lock with a short dense vibrating buzz under 2.8 kHz.
+- **Ours:** **E** 0/3/97/0 overall (0/0/100/0 at onset), 1.50 s. **F** 0/0/100/0 overall (0/0/100/0 at onset), 1.50 s.
 
 ### LowPower
 
@@ -53,6 +55,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [low health in Halo](https://www.youtube.com/watch?v=Dluhm2g5OOU), 0:00: the same beep every 0.19 s, 0/82/18/0, 703 and 1,172 Hz at once. When it is over, a hum climbs from 94 to 117 Hz and from 258 to 352 Hz
 - **Reference:** measured, [low hearts in Zelda](https://www.youtube.com/watch?v=RusBcec5nEU), 0:00: one beep of 0.12 s at 0.70 s, 0/0/89/11, 1,172 and 3,492 Hz, and it stops dead (36 dB down after 0.15 s)
 - **Idea:** Compare a fading group with a tightening pulse inside the same 0.6-second warning. Keep the remaining 0.4 seconds clear each second.
+- **Prompt:** **E** Pulse the same two-mode alarm at 703 and 1172 Hz three times, 190 ms apart. Leave a small resonating motor hum as it releases. **F** One clipped 120 ms emergency chirp with a fixed 1172 Hz center, a softer octave overtone and a small relay release. Leave the rest clear.
+- **Ours:** **E** 0/82/17/0 overall (0/82/18/0 at onset), 0.54 s. **F** 0/1/99/0 overall (0/2/98/0 at onset), 0.15 s.
 
 ### Jammed
 
@@ -63,6 +67,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [sparks of a welder](https://www.youtube.com/watch?v=xdr2IPoPMnQ), 0:00: 15 bursts in 5 s, never evenly spaced (0.13 to 0.43 s apart), each 0.12 to 0.56 s long, 0/4/18/78, strongest at 4,590, 1,710 and 3,490 Hz. Take the rhythm, not the brightness
 - **Reference:** measured, [the click of an empty gun](https://www.youtube.com/watch?v=sr6p9_w3ogI), 0:00: two clicks 0.12 s apart, each 0.1 s, 0/1/32/67, strongest at 2,040, 2,740 and 6,230 Hz. Too bright for Justin as it is
 - **Idea:** Contrast a mechanical stop with an electrical sputter that cuts out before the weapon can fire.
+- **Prompt:** **E** A dry trigger jams. Two sharp mechanical clicks about 120 ms apart, spring chatter between and a darker catch behind each strike. No discharge. **F** Two uneven bursts of arc welding sparks. Darken the individual snaps around 1.7 kHz and let the coil chatter die between bursts.
+- **Ours:** **E** 0/18/82/1 overall (0/20/80/1 at onset), 0.19 s, 0/18/82/0 overall (0/15/85/0 at onset), 0.21 s. **F** 0/32/68/0 overall (0/42/58/0 at onset), 0.31 s, 0/30/69/0 overall (0/33/66/0 at onset), 0.34 s.
 
 ### Spotted
 
@@ -73,6 +79,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [pings in Apex Legends](https://www.youtube.com/watch?v=zURXbRwLrhw), 0:00: a small knock at 141 Hz, 57/18/7/19, right after it a tone of 0.2 s at 891, 1,102 and 1,758 Hz, 4/6/57/33, then 1,102 Hz rings on quietly
 - **Not found:** the yellow ping of Siege by itself. In five clips the noise of the match covers it, and the clear beep in them repeats once a second, so it is a clock. Please don't guess its pitch
 - **Idea:** Test a distinct initial mark and a lighter repeatable ping within half a second. Check the Siege attack and decay before choosing either. No voice.
+- **Prompt:** **E** A small 141 Hz knock opens into a single resonant ping at 891, 1102 and 1758 Hz. Let the center ring out softly. **F** A lighter repeatable digital marker. Soften the low knock, shorten the bright partials and pair a muted lower resonance with a short 1102 Hz ping.
+- **Ours:** **E** 14/4/82/0 overall (51/15/34/0 at onset), 0.40 s. **F** 3/12/85/0 overall (5/17/78/0 at onset), 0.26 s.
 
 ### Hit
 
@@ -82,6 +90,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [hits on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:05: a blow at 94 Hz, 65/10/18/6, after 0.05 s steel at 867 and 914 Hz for 0.1 s, 32/18/35/14, then a rumble at 47, 117 and 445 Hz
 - **Reference:** measured, [ricochets in World of Tanks Blitz](https://www.youtube.com/watch?v=XV739HzSfHs), 0:07: 53/25/17/6 at 141, 234 and 352 Hz, then 45/39/15/1, rings for 2.4 s. The gun is in it too, so use it for the ring and not for the start
 - **Idea:** For the three 0.9 s takes, vary how the plate reacts after contact. Compare a short dry clank with a trailing hardware rattle.
+- **Prompt:** **E** War Thunder hull strike, steel ringing a moment later, then the chassis shudders. **F** Armor clank with loose fasteners rattling against the back plate.
+- **Ours:** **E** 54/9/37/0 overall (66/13/21/1 at onset), 0.23 s, 53/10/38/0 overall (66/15/19/0 at onset), 0.23 s, 56/9/34/0 overall (70/11/19/0 at onset), 0.25 s. **F** 60/13/27/0 overall (68/10/21/0 at onset), 0.24 s, 56/15/29/0 overall (66/13/21/0 at onset), 0.25 s, 57/15/28/0 overall (66/13/20/1 at onset), 0.25 s.
 
 ### HeavyHit
 
@@ -92,6 +102,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [a big metal clang](https://www.youtube.com/watch?v=0uSj7Qaw8-Y), 0:01: at 1.89 s 35/16/31/19, strongest at 47, 234 and 164 Hz, then 74/11/11/4 for 1.5 s with a thin ring at 2,600 Hz
 - **Reference:** measured, [the first shot in World of Tanks](https://www.youtube.com/watch?v=RReTMVqeA2Y), 0:00: 85/14/1/0 at 117 to 141 and 422 Hz, rings for 0.84 s. This is the gun. Which of the later sounds is the hit isn't clear from the picture
 - **Idea:** Make the larger plate audible over 2.2 s. Compare a deep enclosed crash with an open ringing strike that carries a thin overtone.
+- **Prompt:** **E** Large steel clang, a deep aftershock and fine high ring drifting away. **F** Deep plate impact with a delayed War Thunder steel double resonance above the hull.
+- **Ours:** **E** 72/18/10/0 overall (38/29/32/1 at onset), 0.77 s. **F** 73/13/14/0 overall (50/21/29/1 at onset), 0.93 s.
 
 ### MortarBurst
 
@@ -100,6 +112,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [Mortar catalog](https://blanksound.org/category/mortar). The ten-second shot and explosion listing includes both events. Locate the second before measuring. Recording provenance is unclear.
 - **Reference:** measured, [an incoming mortar shell](https://www.youtube.com/watch?v=0Q8zA4Ja2qg), 0:02: it whistles for 1 s at 2,230 and 2,670 Hz, then lands at 3.12 s, 22/42/35/1 at 70, 492 and 750 Hz. After 0.13 s 56/33/11/0, after 0.45 s 94/4/2/0 at 47 Hz and 16 dB quieter. It gets darker all the way, but it is over after 1 s and ours carries for 4
 - **Idea:** Start at ground impact since MortarFall covers approach. Compare a sparse stone fall with an exposed low rolling decay. Let both fall continuously over four seconds.
+- **Prompt:** **E** Incoming shell at impact, a sharp midrange concussion collapsing into a low rolling tail. **F** Ground impact, scattered stones over a trailing field echo.
+- **Ours:** **E** 71/17/11/0 overall (23/41/37/0 at onset), 1.67 s. **F** 71/17/12/0 overall (27/39/34/0 at onset), 1.63 s.
 
 ### Blink
 
@@ -110,6 +124,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [Tracer's blink in Overwatch](https://www.youtube.com/watch?v=dqN9LMUmWhU), 0:00: three blinks at 0.05, 0.84 and 1.54 s, each about 0.23 s. A puff of air opens each one, from 12/10/50/28 at 1,900 and 2,180 Hz to 15/19/12/53, and drops into the bass within 0.1 s
 - **Reference:** measured, [Yoru's teleport in Valorant](https://www.youtube.com/watch?v=QG1l7J7eBZY), 0:04: from 4.05 s it sinks in three steps over 1 s, 28/36/30/7 at 305 and 141 Hz, then 56/24/16/4, then 71/9/9/10 at 117 Hz
 - **Idea:** Compare mirrored resonant motion with a low motor surge. Land distinctly within one second.
+- **Prompt:** **E** One quick breath of displaced air with two soft upper resonances. Pull into a low rounded fold within a tenth of a second and leave a fading pocket of air. **F** Shift through three overlapping depths in one second, opening with a hollow 305 Hz motor flutter, settling into a 117 Hz arrival as the upper air recedes.
+- **Ours:** **E** 31/24/45/0 overall (12/24/64/0 at onset), 0.27 s. **F** 52/26/21/0 overall (33/37/30/0 at onset), 0.82 s.
 
 ### Emp
 
@@ -119,6 +135,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [Thatcher's EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM), 0:02: a crackle of 0.5 s without any bass, 1/7/58/33 at 1,100, 1,780 and 2,720 Hz, then 3/9/33/55, and it turns into a hum at 117 and 234 Hz, 77/8/4/10, that lasts for seconds
 - **Reference:** measured, [the EMP grenade in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w), 0:00: two pulses 0.16 s apart, 30/25/25/20 and 37/8/21/34, then 1.2 s of crackle that thins out, 22/9/21/48, strongest at 94, 375 and 1,310 Hz
 - **Idea:** Compare a descending electric wave with a spreading hum whose pulses stutter out one by one. Avoid an explosive start in both 2.5 s versions.
+- **Prompt:** **E** Spread a half-second fan of electrical arcs around 1100, 1780 and 2720 Hz. Draw it into a beating transformer hum near 117 and 234 Hz, gradually powering down. **F** Two smooth voltage pulses 160 ms apart open a spreading field. Scatter short arcs around 1310 Hz for 1.2 seconds, leaving the low 94 Hz coil and its 375 Hz vibration to fade.
+- **Ours:** **E** 49/17/33/0 overall (0/6/90/3 at onset), 2.15 s. **F** 31/14/55/0 overall (35/24/41/0 at onset), 1.52 s.
 
 ### HitMark
 
@@ -128,6 +146,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [a match in Robocraft](https://www.youtube.com/watch?v=Hi3TmTj7DIg), 5:54: 15 hits, each compared with the 0.4 s before it. The white number shows up first. About 0.15 s later a low thud rises 3 to 5 dB out of the fight, from 100 to 315 Hz and most at 125 and 250 Hz, for 0.3 s, with a small click (2 dB) at 2,000 to 2,500 Hz. What it adds is 58/27/11/4. The clearest ones are at 531.2 and 534.05 s, more at 354.0, 379.3, 380.0, 381.2 and 541.0 s
 - **Reference:** measured, [the hit marker in Overwatch](https://www.youtube.com/watch?v=-KkysSuEZSQ), 0:00: a tick of 0.13 s at 1,055 to 1,195 Hz, 6/20/52/22
 - **Idea:** Compare a tiny pressure pop with a sharper tick. Check twelve triggers per second so overlapping 0.12 s cues stay clean.
+- **Prompt:** **E** Compress a muted 125 Hz plate thud into 120 ms with a smaller 250 Hz knock and a faint dry steel click near 2 kHz. **F** Start with a compact pressure pop. Leave a short, softened metal tick around 1.1 kHz that clears before the next round.
+- **Ours:** **E** 60/27/12/0 overall (60/27/13/0 at onset), 0.08 s. **F** 5/21/74/0 overall (5/21/74/0 at onset), 0.08 s.
 
 ### Kill
 
@@ -137,6 +157,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [a match in Robocraft](https://www.youtube.com/watch?v=Hi3TmTj7DIg), 6:23: a white flash at 383.40 s, the red banner with the name at 383.85 s. From 0.2 to 0.8 s after the flash a low boom stands 3 to 6 dB above the fight at 100 to 160 Hz, 47/13/37/4 at its loudest, with 1 to 3 dB more at 1,000 to 2,500 Hz. A second kill at 549.0 s has the boom too, 3 to 7 dB at 63 to 125 Hz for 0.3 s. We found no jingle in either one, but other guns fire over both
 - **Reference:** measured, [the kill sound of Titanfall 2](https://www.youtube.com/watch?v=BPlXiPgiQKw), 0:00: a knock at 0.02 s, 74/14/11/1 at 70 and 1,172 Hz, a second one at 0.26 s, 45/30/22/3 at 94, 305 and 375 Hz, a faint third at 0.65 s, then a tail of 1.3 s
 - **Idea:** Compare a bright confirmation ring with a weightier metallic accent. Check whether the 1.6 s decay obscures the next ordinary hit.
+- **Prompt:** **E** One broad, low combat boom, cresting near 110 Hz with a brief steel edge in the first instant. Let the body recede into the fight without a jingle. **F** Two steel knocks 240 ms apart. A deep 70 Hz thump carries a thin bright edge. A broader 94 Hz reply and faint third return leave a low tail.
+- **Ours:** **E** 81/10/9/0 overall (50/21/29/0 at onset), 0.60 s. **F** 82/12/6/0 overall (71/10/19/0 at onset), 0.88 s.
 
 ### Ram
 
@@ -146,6 +168,8 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [a robot with a ram in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:57: the two robots touch at 117.9 s and push until 119.4 s. In the first 0.2 s nothing gets louder. What rises after 0.4 s comes with the next shots. So here the collision has almost no sound of its own. It is one collision, we found no second one
 - **Reference:** measured, [metal in a car crash](https://www.youtube.com/watch?v=JbbpI4nh8kE), 0:00: one slam at 0.67 s, 65/12/12/12 at 47, 188 and 563 Hz, then crushed metal, 48/17/22/13. It runs for 2.7 s, so ours takes only the start
 - **Idea:** Try a full frontal slam and a glancing crunch with a short scrape. Both should finish inside 0.6 s.
+- **Prompt:** **E** A barely perceptible close body contact. A short rounded push against padded steel gives way immediately, without a metallic report. **F** A single front-on chassis slam with 47 and 188 Hz weight. Several crumpling folds chatter around 560 Hz as the metal compresses and stops.
+- **Ours:** **E** 95/5/0/0 overall (94/6/0/0 at onset), 0.12 s. **F** 74/13/13/0 overall (68/22/10/0 at onset), 0.31 s.
 
 ### PartBreak
 
@@ -155,12 +179,16 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [a robot blows up in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:50: at 110.6 s the cubes fly apart, and every band rises at once by 5 to 11 dB for 0.2 s, 64/20/14/3 at 47, 188, 281 and 633 Hz. After 0.4 s it is back in the fight. This is the whole robot. We found no moment where a single joint can be heard, because the cubes come off with the hit itself
 - **Reference:** measured, [metal that breaks](https://www.youtube.com/watch?v=W7VKQQPk7bg), 0:00: 79/19/2/0 at 47 and 352 Hz, then torn metal for 2 s, 41/23/27/10
 - **Idea:** Lead with a joint giving way. Compare a restrained pressure burst underneath with a ring of torn hardware trailing the snap over 2.2 s.
+- **Prompt:** **E** A joint fails in one compact, low pressure burst. A 47 Hz core kicks loose a plate at 188 Hz and brackets around 280 and 630 Hz. Pull the main blast back within 400 ms. **F** Start with a deep shearing blow near 47 Hz and a loaded brace at 350 Hz. Pull a steel seam apart in irregular groups, the loose edges ringing down over two seconds.
+- **Ours:** **E** 81/12/7/0 overall (62/24/14/0 at onset), 0.35 s. **F** 62/21/17/0 overall (75/20/4/0 at onset), 0.70 s.
 
 ### ShieldHit
 
-- **Reference:** read, [Freejam electroplates](https://store.steampowered.com/news/posts/?appids=301520&enddate=1406382336&feed=steam_community_announcements). A full depletion triggers an alarm. Find a shield that survives the shot to avoid sampling the wrong event.
+- **Reference:** read, [Freejam electroplates](https://store.steampowered.com/news/posts/?appids=301520&enddate=1406382336&feed=steam_community_announcements). A full depletion triggers an alarm. Find a shield that survives the shot to identify the right event.
 - **Reference:** read, [Robocraft discs](https://www.moddb.com/games/robocraft/news/robocraft-maximum-loadout). Check an enemy round stopping at the disc. Friendly shots pass through.
 - **Reference:** read, [Apex Legends team](https://www.asoundeffect.com/apex-legends-sound/). The Bubble Shield states use a synthesizer with further movement and texture processing.
 - **Reference:** measured, [a shield that holds in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:56: the shot lands at 116.75 s, the bubble flashes white and turns blue, and the robot drives on. It rises 7 to 12 dB from 63 to 250 Hz, 8 dB at 500 to 630 Hz and up to 8 dB at 1,250 to 2,000 Hz, 82/10/5/2, strongest at 70, 328 and 727 Hz, and is gone after 0.5 s. No crackle on top
 - **Reference:** measured, [behind the shield in Robocraft](https://www.youtube.com/watch?v=UE1vkCr-D0k), 0:03: whoever posted it writes that the shield puts a filter and a flanger on everything you hear. Shots start with 85/14/0/0 under the shield, and with 64/16/15/5 after it is gone at 7.7 s. So a shield sounds muffled from inside
 - **Idea:** Compare a deflected kinetic knock spreading into a thin electric ripple with a modulated field briefly buckling and recovering over 0.9 s.
+- **Prompt:** **E** A shield catches a round and holds. A cushioned 70 Hz impact briefly excites 328 and 727 Hz shell modes and subsides in half a second without sparks. **F** Hear the same shield from inside. Let a submerged blow pull the membrane inward, then sweep a muffled, delayed reflection across it.
+- **Ours:** **E** 91/7/2/0 overall (83/13/4/0 at onset), 0.39 s. **F** 82/18/0/0 overall (85/14/0/0 at onset), 0.33 s.
