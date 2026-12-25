@@ -47,7 +47,7 @@ def footprints():
     """Two steps, left and right: a dark hole, its darker middle, and the earth around it that was pushed up."""
     rim, hole, deep = bmesh.new(), bmesh.new(), bmesh.new()
     size, pick, foot = FOOT / 20, random.Random(5), outline()
-    around = outline(2.6)
+    around = outline(4.6)
     for side in (1, -1):
         turned = math.radians(side * 5)
         middle = Vector((-side * STEP / 2, side * BESIDE, 0))
@@ -63,17 +63,17 @@ def footprints():
         for p in foot:
             far = min(around, key=lambda q: (q - p).length_squared) - p  # from the edge of the hole to the foot of the rim
             rough = noise.noise(p * 0.5 + Vector((side * 9, 0, 0)))
-            high = max(0.0, 0.5 + rough * 1.0 + pick.uniform(-0.1, 0.1))  # none where the ground was soft
-            wide = 0.75 + high * 0.8
+            high = max(0.0, 0.42 + rough * 0.7 + pick.uniform(-0.06, 0.06))  # none where the ground was soft
+            wide = 0.7 + high * 0.55
             rows.append(
-                [put(p, 0.2), put(p + far * 0.3, 0.2 + high), put(p + far * 0.65 * wide, 0.15 + high * 0.5), put(p + far * wide, -0.25)]
+                [put(p, 0.2), put(p + far * 0.22, 0.2 + high), put(p + far * 0.55 * wide, 0.12 + high * 0.55), put(p + far * wide, -0.5)]
             )
         verts = [[rim.verts.new(p) for p in row] for row in rows]
         for row, other in zip(verts, verts[1:] + verts[:1]):
             for k in range(3):
                 rim.faces.new((row[k], row[k + 1], other[k + 1], other[k]))
         for _ in range(10):  # clods that flew out
-            a, far, s = pick.uniform(0, 6.28), pick.uniform(11, 16), pick.uniform(0.25, 0.7)
+            a, far, s = pick.uniform(0, 6.28), pick.uniform(13, 18), pick.uniform(0.2, 0.55)
             spot = put(Vector((math.cos(a) * far, math.sin(a) * far * 0.85, 0)), s * 0.2)
             corners = [rim.verts.new(spot + Vector([pick.uniform(-1, 1) * s for _ in range(3)])) for _ in range(9)]
             hull = bmesh.ops.convex_hull(rim, input=corners)

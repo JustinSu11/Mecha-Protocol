@@ -218,7 +218,7 @@ def cars(seed):
             cabin = (v >= belt - 0.02) & (v < roof) & (u > 0.14 + 0.1 * t) & (u < 0.76 - 0.13 * t)
             glass = cabin & (t > 0.2) & (t < 0.78) & (u > 0.2 + 0.09 * t) & (u < 0.7 - 0.12 * t) & (np.abs(u - 0.45) > 0.018)
             on = (body | cabin) & here
-            shade = (0.92 + 0.3 * (c.fine - 0.5) + 0.7 * (c.mid - 0.5)) * (0.62 + 0.5 * np.clip(v / belt, 0, 1))
+            shade = (0.92 + 0.3 * (c.fine - 0.5) + 0.28 * (c.mid - 0.5)) * (0.62 + 0.5 * np.clip(v / belt, 0, 1))
             own = r.random() < 0.34
             tone = paints[int(r.integers(len(paints)))] if own else np.ones(3) * 0.86
             c.paint = np.where(on[..., None], tone * shade[..., None], c.paint)
