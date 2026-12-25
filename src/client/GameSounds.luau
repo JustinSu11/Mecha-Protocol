@@ -155,7 +155,8 @@ local function pickVoice(name: string, far: number): number?
 end
 
 -- The camera of a giant mech hangs far behind it, past where its own steps and engines are heard. So what comes from
--- the mech that the camera follows is heard from as near as it looks.
+-- the mech that the camera follows is heard from as near as it looks, and everything else as if the camera hung as far
+-- back as behind a usual mech. Else a gun could hit a giant mech from where its pilot doesn't hear it.
 local function heardFrom(at: Vector3?): Vector3?
 	local camera = workspace.CurrentCamera
 	local root = camera and camera.CameraSubject
@@ -164,10 +165,15 @@ local function heardFrom(at: Vector3?): Vector3?
 		return at
 	end
 	local size = mech:GetAttribute("Size")
-	if type(size) ~= "number" or (at - root.Position).Magnitude > size then
+	if type(size) ~= "number" then
 		return at
 	end
-	return camera.CFrame.Position:Lerp(at, MechSize.looksAway(mech, 1))
+	local from, looks = camera.CFrame.Position, MechSize.looksAway(mech, 1)
+	if (at - root.Position).Magnitude <= size then
+		return from:Lerp(at, looks)
+	end
+	local away = (at - from).Magnitude
+	return from:Lerp(at, math.max(1 - MechSize.pulledBack(camera) / math.max(away, 1), looks))
 end
 
 -- Plays a sound once, at a place in the world if it has one. `share` is how loud it is next to its usual volume. Returns
