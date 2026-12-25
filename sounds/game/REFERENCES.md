@@ -84,7 +84,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [All Metal catalog](https://www.asoundeffect.com/wp-content/uploads/2020/05/All-Metal-Metadata.pdf). AMTL-012 lists a 0.6 s clank with a rattle and AMTL-062 a 0.9 s armor strike.
 - **Reference:** measured, [shells that hit the player's own tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:11: sparks fly off the armor at 11.9 s, 53/15/23/9 over 1.2 s, strongest at 70, 422, 797 and 1,758 Hz, and what lies above 6 kHz is only 14 dB down. The hit at 10.0 s has 33/36/28/3 over 1.8 s, at 94, 375, 773 and 1,430 Hz, 20 dB down. **Not the one at 0:05,** which stood here before: the pictures show that the player shoots there
 - **Reference:** measured, [ricochets in World of Tanks Blitz](https://www.youtube.com/watch?v=XV739HzSfHs), 0:07: 53/25/17/6 at 141, 234 and 352 Hz, then 45/39/15/1, rings for 2.4 s. The gun is in it too, so use it for the ring and not for the start
-- **Idea:** For the three 0.9 s takes, vary how the plate reacts after contact. Compare a short dry clank with a trailing hardware rattle.
+- **Built on:** [War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), incoming shell at 11.9 s
+- **Idea:** A single weighty impact throws bright steel fragments across a resonating hull. Fit the 1.2 s reference to the requested 0.9 s file.
+- **Prompt:** Incoming shell smashing into the outside of a heavy armored tank at point blank range. A single forceful explosive WHANG, close bright steel showering sparks, deep powerful chassis punch and sizzling fragment scatter all together, rattling metal panels resonate for almost a second. Field recording, clear full bandwidth. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Hit-g-1.wav). I folded to mono, cut at 0.059 s, cut the low band below 170 Hz by 4 dB and raised 780 to 2880 Hz by 3 dB, faded the edges and set linear gain before the 0.9 s Vorbis export.
+- **Ours:** `Hit-g-1.ogg` One hit at 0.03 s. Down 20 dB after 0.68 s. Whole 56/26/14/3, treble -20 dB, strongest at 70, 188 and 398 Hz.
+- **Critic:** passed for take 1 on the first try with the corrected reference. The reviewer used the requested 0.9 s duration for the decay tolerance. Takes 2 and 3 are still pending.
 
 ### HeavyHit
 
@@ -157,7 +162,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [Battlefield 1 audio team](https://www.asoundeffect.com/battlefield-1-sound/). Fragments and the initial pressure event play separate roles in conveying force.
 - **Reference:** measured, [a robot blows up in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:50: at 110.6 s the cubes fly apart, and every band rises at once by 5 to 11 dB for 0.2 s, 64/20/14/3 at 47, 188, 281 and 633 Hz. After 0.4 s it is back in the fight. This is the whole robot. We found no moment where a single joint can be heard, because the cubes come off with the hit itself
 - **Reference:** measured, [metal that breaks](https://www.youtube.com/watch?v=W7VKQQPk7bg), 0:00: 79/19/2/0 at 47 and 352 Hz, then torn metal for 2 s, 41/23/27/10
-- **Idea:** Lead with a joint giving way. Compare a restrained pressure burst underneath with a ring of torn hardware trailing the snap over 2.2 s.
+- **Built on:** [Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), separation at 110.7 s
+- **Idea:** The clip shows a whole robot. Use one compact rupture with a restrained blast for the joint. Fragments separate without a second landing.
+- **Prompt:** One continuous 2.2-second mech armor rupture. At the first instant, steel shears violently with a bright ripping snap fused to a restrained, deep explosive thump. One peak. A heavy 50 Hz rumble with resonant steel around 300 Hz rolls away uninterrupted, dropping 20 dB by 0.8 seconds, fading smoothly to silence. Clean, crisp detail. No separate impacts, debris landings, distortion or music. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/PartBreak-g.wav). I folded to mono, cut at 0.222 s, cut the low band below 120 Hz by 3 dB, faded the edges and set linear gain before the 2.2 s Vorbis export.
+- **Ours:** `PartBreak-g.ogg` One burst at 0.03 s. Down 20 dB after 0.71 s. Whole 74/11/9/6, treble -15 dB, strongest at 47, 188 and 328 Hz.
+- **Critic:** passed on try 2. Try 1 split into two bursts. Try 2 matches the reference pitches at 47 and 188 Hz.
 
 ### ShieldHit
 
