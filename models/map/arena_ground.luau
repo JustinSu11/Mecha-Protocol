@@ -6,7 +6,7 @@
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
 --   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about four minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
---   ground.compare(yard, 5000) prints how far the ground is off the map
+--   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
 -- 8,000 studs of it is cleared, so keep a copy of the place first.
@@ -514,6 +514,7 @@ function Ground.compare(yard, count)
 			errors[count]
 		)
 	)
+	return errors
 end
 
 local function mark(name, size, at, parent)
