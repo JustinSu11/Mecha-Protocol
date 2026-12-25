@@ -13,6 +13,8 @@ local easy, middle, hard = BotBrain.skill(0), BotBrain.skill(0.5), BotBrain.skil
 assert(easy.miss == BotBrain.EASIEST.miss and math.abs(hard.reaction - BotBrain.HARDEST.reaction) < 1e-9)
 assert(easy.miss > middle.miss and middle.miss > hard.miss and hard.miss > 0)
 assert(easy.reaction > middle.reaction and middle.reaction > hard.reaction and hard.reaction > 0)
+-- Nobody steers without a moment of delay, and weaker bots need longer.
+assert(easy.lag > middle.lag and middle.lag > hard.lag and hard.lag >= 0.2, "A bot steers faster than a pilot can")
 assert(BotBrain.miss(easy, 500, 1) > BotBrain.miss(hard, 500, 1) and BotBrain.miss(easy, 500, 0) == 0)
 -- It is off by an angle, so it misses by twice as much at twice the distance, to either side.
 assert(math.abs(BotBrain.miss(hard, 1000, 1) - 2 * BotBrain.miss(hard, 500, 1)) < 1e-9)
