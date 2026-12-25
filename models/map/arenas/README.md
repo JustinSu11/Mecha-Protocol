@@ -23,7 +23,7 @@ The same script always gives the same map.
 
 ## A new map
 
-1. Pick a ground color that no other map has. On the scale that compares colors the way people see them (CIEDE2000), today's closest two are 18 apart. Under 15, two maps look alike.
+1. Pick a ground color that no other map has. On the scale that compares colors the way people see them (CIEDE2000), today's closest two are 16 apart. Under 15, two maps look alike. On the same scale the roads are at least 14 away from the ground, so they show from the air.
 2. Copy the spec that plays most like the new one, and draw the big shapes, the roads and the 10 sites. A map is 6,400 studs across here and 2.5 times as wide in the game. A normal mech is 40 wide, the biggest 132, and a pilot is 2 tall.
 3. Build the landmark in `landmarks/`: something of nature, or a dead giant, about eight mechs high, so it can be seen from everywhere. `nature.py` turns a few thick lines into weathered rock or ice. Around its foot goes a place where people lived, from the small things in `../props.py`, with footprints through it. What only this map needs, such as a snow cabin, is drawn in the landmark's own file with `own()` from `small.py`, and then mechs crush it like any other. Nothing that people built is higher than a mech's hip ([the sizes](../../../docs/maps/arena-scale.md)).
 4. Add its colors to `looks.py` and its name to `MAPS` in `standing.py`, then run the steps.

@@ -253,7 +253,7 @@ def ground_material():
     grit = k.mix(k.mul(k.inv(k.ramp(lane, 9.0, 17.0)), 0.6), grit, lin(rl))
     wob = k.add(road, k.mul(k.math("SUBTRACT", mid, 0.5), 80.0))
     onroad = k.inv(k.ramp(wob, 125.0, 165.0))
-    col = k.mix(k.mul(onroad, 0.8), col, k.mix(0.3, grit, col))
+    col = k.mix(k.mul(onroad, 0.9), col, k.mix(0.12, grit, col))
     ground_h = k.add(k.mul(small, 2.6), k.mul(grain, 0.6))
     ground_r = 0.9
     # rock: layers with darker seams, streaked from top to bottom, broken into tilted blocks

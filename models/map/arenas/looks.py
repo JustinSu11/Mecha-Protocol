@@ -12,11 +12,11 @@ road (a, b, wheel lines), second (kind, a, b, glow) for look == 1 and the height
 
 LOOKS = {
     "dry_dock": dict(
-        ground=("#d27a8c", "#ba6074"),
-        patch="#93485c",
-        light="#eaa9b2",
+        ground=("#e8a3b0", "#d68998"),
+        patch="#b0606f",
+        light="#f6cdd0",
         rock=("#7c3b4a", "#c57880", "#4e2432", "#eab7ab"),
-        road=("#a08a86", "#bba7a0", "#7d6866"),
+        road=("#7d6a70", "#927d80", "#5f5056"),
         second=("salt", "#e4ded2", "#cfc6ba", None),
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
@@ -28,7 +28,7 @@ LOOKS = {
         patch="#a5c2da",
         light="#f4f9fc",
         rock=("#3f86b8", "#93cbe6", "#285f94", "#dff2fa"),
-        road=("#93a9ba", "#afc1ce", "#73899c"),
+        road=("#6d8598", "#879dae", "#546b7e"),
         second=("ice", "#4fb6c6", "#2f8fae", None),
         haze="#c4e0f2",
         sun=("#fff6ea", 215, 40),
@@ -40,7 +40,7 @@ LOOKS = {
         patch="#2c7268",
         light="#8fd3ba",
         rock=("#44335f", "#8468ab", "#2c2145", "#b79fd4"),
-        road=("#6f8f8c", "#8dabA5", "#54716f"),
+        road=("#5a625f", "#717a76", "#434a48"),
         second=None,
         haze="#b4dcea",
         sun=("#fff2de", 250, 50),
@@ -64,7 +64,7 @@ LOOKS = {
         patch="#357022",
         light="#9cc95a",
         rock=("#a7a08c", "#ddd8c6", "#7f7967", "#f0ecdf"),
-        road=("#a68d63", "#bda67a", "#82693f"),
+        road=("#c4a878", "#d6bd90", "#a08456"),
         second=None,
         haze="#b6daf0",
         sun=("#fff4e0", 240, 48),
@@ -75,8 +75,8 @@ LOOKS = {
         ground=("#4a464c", "#3b383e"),
         patch="#2a282d",
         light="#6e6770",
-        rock=("#2f2c33", "#57525c", "#1d1b20", "#7d6a68"),
-        road=("#6c625f", "#847873", "#524a48"),
+        rock=("#38343c", "#67606b", "#232026", "#8a6d66"),
+        road=("#8a5a48", "#9d6c57", "#6b4438"),
         second=("lava", "#2a1c18", "#ff7a1c", "#ff6a14"),
         haze="#b9d2e2",
         sun=("#fff0dc", 230, 46),
@@ -87,8 +87,8 @@ LOOKS = {
         ground=("#a3a5a4", "#8b8f91"),
         patch="#6d7377",
         light="#c3c4be",
-        rock=("#3f4b58", "#7f8f9d", "#2a333d", "#c2b64e"),
-        road=("#7b7d7e", "#96989a", "#5e6063"),
+        rock=("#4c4f3c", "#93935e", "#2f3128", "#cdbd4c"),
+        road=("#55585b", "#6a6d70", "#404346"),
         second=("acid", "#a6d62a", "#7fb51e", "#9be01e"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
@@ -99,13 +99,13 @@ LOOKS = {
 # The usual color of the ground, the roads and the bare cliffs in the pictures, where noise mixes the colors above. average.py
 # measures them. They are what Roblox shows.
 GROUND = {
-    "dry_dock": dict(ground="#bb7481", road="#b28487", rock="#b17a79"),
-    "glacier": dict(ground="#b0beca", road="#9cacb7", rock="#8ca7bb"),
-    "crevasse": dict(ground="#55a592", road="#6da195", rock="#8473a4"),
-    "fairground": dict(ground="#896fab", road="#a78f96", rock="#afa1a5"),
-    "watch_hill": dict(ground="#679f35", road="#939c59", rock="#b4bd99"),
-    "caldera": dict(ground="#565156", road="#726968", rock="#65595d"),
-    "slag_works": dict(ground="#8b8e8e", road="#878a86", rock="#7d7e5d"),
+    "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#b17a79"),
+    "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#8ca7bb"),
+    "crevasse": dict(ground="#54a18d", road="#627d74", rock="#8573a4"),
+    "fairground": dict(ground="#896faa", road="#b39b8a", rock="#afa1a5"),
+    "watch_hill": dict(ground="#67a636", road="#bbae77", rock="#b4bd99"),
+    "caldera": dict(ground="#575154", road="#986958", rock="#726162"),
+    "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#888243"),
 }
 # where the landmark stands: x, y, turn in degrees, height (None = the ground there)
 LANDMARK = {
@@ -145,13 +145,14 @@ DARKER = 0.55
 DIRT, STONE = (0.66, 0.61, 0.56), (0.36, 0.31, 0.23)
 LEFT = {"Sand": DIRT, "Ground": DIRT, "Mud": DIRT, "Salt": DIRT, "Rock": STONE, "Slate": STONE, "Basalt": STONE}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
-# snow (221, 227, 233), ground (205, 215, 220), mud (174, 193, 209), salt (155, 178, 201), ice (116, 199, 218).
+# snow (221, 227, 233), ground (205, 215, 220), ice (116, 199, 218). The roads, mud and salt, were (174, 193, 209) and
+# (155, 178, 201), too close to the snow, so they are a fifth darker since.
 MEASURED = {
     "glacier": {
         "Snow": [155, 171, 191],
         "Ground": [144, 174, 227],
-        "Mud": [115, 134, 157],
-        "Salt": [90, 107, 134],
+        "Mud": [92, 107, 126],
+        "Salt": [72, 86, 107],
         "Glacier": [53, 109, 132],
     }
 }
