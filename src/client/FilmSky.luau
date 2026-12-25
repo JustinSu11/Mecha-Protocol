@@ -239,7 +239,8 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 				local goes = key == "day" and isFall and t < DAY_GOES
 				place(pane, key == shot.pane or goes, if goes then DAY_TURNED else CFrame.identity, brightness)
 			end
-			local isNight = shot.place ~= "void" and shot.pane ~= "day"
+			-- Not behind a sky of the shot's own: the two cross each other, and a cloud ended in a straight edge there.
+			local isNight = shot.place ~= "void" and shot.pane == nil
 			place(night, isNight, KingpinShots.skyTurned(shot.at + t), brightness)
 			if sun then
 				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -BLACK_FAR)

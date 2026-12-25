@@ -151,7 +151,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	ground.ZIndex = 0
 	ground.Parent = wallFace
 
-	local number = FilmNumber.new(stage)
+	local digits = FilmNumber.new(stage)
 
 	-- Over everything.
 	local corners = FilmKit.image(kit.picture("vignette"), gui)
@@ -273,13 +273,13 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			local function onWall(wide: number, tall: number): UDim2
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
-			number.hide()
+			digits.hide()
 			for name, sheets in front do
 				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
 				local cell = if isLive then cellAt(sheets.plate, seconds) else -1
 				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
 				if cell >= 0 then
-					number.draw(name, cell, now, onScreen)
+					digits.draw(name, cell, now, onScreen)
 				end
 			end
 			for name, sheets in back do
