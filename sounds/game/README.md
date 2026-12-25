@@ -4,7 +4,7 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 **Don't use our old sounds.** Everything else in `sounds/`, the uploaded files in `src/shared/SoundFiles.luau` and the descriptions of sounds in the design doc belong to them. Justin on 2026-12-24: "its like training on bad data".
 
-**Search first.** Since 2026-12-25 every new sound needs at least three real references in [REFERENCES.md](REFERENCES.md), before it is made.
+**One reference, the generator, a critic.** Since 2026-12-25 every new sound is built on one measured reference in [REFERENCES.md](REFERENCES.md), made with Codex's sound generator and passed by [a critic](CRITIC.md) that turns down anything built from code.
 
 ## The files
 
