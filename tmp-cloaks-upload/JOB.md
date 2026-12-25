@@ -2,8 +2,8 @@
 
 **Approved by Justin:** the look by a tap on 2026-12-24 at 11:51 UTC ("Yes, use all 12"). The upload in his own words on 2026-12-25 at 03:15:43 UTC: "Yes
 upload hangar and yard, first arena, 7 maps, icons, parts and pilots" (cmsg_013YcjdT15FMYMxk1Hmrfr8t1Rm4fWVs921Tnk496K7Py3). It answers a post
-(cmsg_013YcjdT15FMYMxk1Hmrfr8tVFTL27JFn14ozcmg1j4one) whose line "Parts and pilots" names "2 smoke pieces for melee". Those are these two: the glowing
-smoke of the Extinction cloaking part, small and full. **Without his message, upload nothing and say so.**
+(cmsg_013YcjdT15FMYMxk1Hmrfr8tVFTL27JFn14ozcmg1j4one) whose line "Parts and pilots" names "2 smoke pieces for melee". Those are these two, the only
+ones melee has left: the `Glow` piece of the Extinction cloaking part, small and full (the post calls them smoke, they are its glowing lines). **Without his message, upload nothing and say so.**
 
 It takes about 5 minutes. **It changes nothing in any place: no edit, no save, no publish.** The branch is never merged.
 
