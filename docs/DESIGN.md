@@ -470,7 +470,7 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 | The Caldera | Black ash, glowing lava | A needle of rock with lava in its cracks | A crater with breaches in its rim |
 | Slag Works | Grey ground, green acid canals | A geyser of acid with basins down its sides | Blocks with canals between them, like streets |
 
-- **You can tell them apart at a glance.** Each has one main color that no other map has, its own giant landmark in the middle, and its own layout. The map's name shows when a match starts. That text isn't built yet, and its frame gets designed first.
+- **You can tell them apart at a glance.** Each has one main color that no other map has, its own giant landmark in the middle, and its own layout. The map's name shows on the loading screen of every match, over a picture of the map. The picture comes from Roblox, so it goes in once the map was tried in Studio.
 - **All have the same size and the same rules:** 16,000 studs across, 32 places for lifts, 10 places for wrecks that change every match, and a way for the biggest mech to every one of them, whichever wrecks stand there. No wreck forces a detour of more than 40% (Claude's choice), tried with 40 random matches on each map.
 - **The stands.** A stadium full of spectators closes every arena. It is solid, so nobody walks out.
 - **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and an ordinary tree reaches a mech's knee. The numbers are in [the size table](maps/arena-scale.md).

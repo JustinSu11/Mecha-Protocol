@@ -568,6 +568,8 @@ function Ground.marks(yard)
 		moveLift(item, middle + Map.lifts[index])
 	end
 	pads.Parent, slots.Parent = yard.Arena, yard.Arena
+	-- The loading screen shows the name and the picture that belong to this id (src/shared/Maps.luau).
+	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
 end
 
 -- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and

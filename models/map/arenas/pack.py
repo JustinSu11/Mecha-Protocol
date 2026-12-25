@@ -54,7 +54,8 @@ def looks(name):
         ("Slate", shaded(found["rock"], 0.82)),
         ("Basalt", shaded(found["rock"], 1.2)),
     ]
-    out = {}
+    # The id in src/shared/Maps.luau, such as DryDock.
+    out = {"id": name.title().replace("_", "")}
     if look["second"]:
         kind, color, _, glow = look["second"]
         kinds.append((SECOND[kind], glow or color))

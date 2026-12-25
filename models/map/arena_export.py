@@ -120,14 +120,14 @@ def vectors(places):
 
 
 def colors(looks):
-    """What gives the map its own look, as Luau: the material and color of each kind of ground, and its pools."""
+    """What makes the map its own, as Luau: its id, the material and color of each kind of ground, and its pools."""
     if not looks:
         return ""
     looks = json.loads(pathlib.Path(looks).read_text())
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
     kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
     pool = looks.get("pool")
-    return f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (
+    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (
         f"\tpool = {{ height = {grown(pool['height']):g}, color = {color(pool['color'])} }},\n" if pool else ""
     )
 
