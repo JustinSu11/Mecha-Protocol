@@ -90,6 +90,18 @@ for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
 end
 assert(count == 25, "An effect was added or removed: update this test and docs/DESIGN.md")
 
+-- Justin on 2026-12-25: "explosions should carry the sound / linger longer". The sound that he picked for an exploding
+-- mech is loud for 1.35 seconds and heard for 3.1, so something of it still shows then, on every device.
+for _, isLight in { false, true } do
+	local lasts = 0
+	for _, layer in ShotFx.hits.Wreck.layers do
+		if layer.light or not isLight then
+			lasts = math.max(lasts, ends(layer))
+		end
+	end
+	assert(lasts >= 3.1, `An exploding mech is still heard when its smoke is gone, {lasts} seconds after the blast`)
+end
+
 -- Justin wants bright skies (2026-12-24). A picture that only adds light turns white in front of a cloud, so every one
 -- mostly covers what is behind it.
 for name, picture in Vfx.pictures do
