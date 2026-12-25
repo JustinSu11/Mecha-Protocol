@@ -461,11 +461,11 @@ environment.workspace.Raycast = function(_, from, way)
 	end
 	return nil
 end
--- How far a Junk-Grade Bucket of Bolts and Scrap Cannon reach, from the part list in DESIGN.
+-- How far a Junk-Grade Bucket of Bolts and Scrapshot reach, from the table of weapon numbers in DESIGN.
 local GUNS = {
-	car = { id = "JunkScattergun", reach = 500 },
-	tank = { id = "JunkCannon", reach = 2000 },
-	strafe = { id = "JunkCannon", reach = 2000 },
+	car = { id = "JunkScattergun", reach = 750 },
+	tank = { id = "JunkCannon", reach = 2260 },
+	strafe = { id = "JunkCannon", reach = 2260 },
 }
 local function duel(steer: string, enemyAt)
 	local gunned = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))

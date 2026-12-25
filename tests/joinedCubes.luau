@@ -423,6 +423,10 @@ assert(not mech.Parent, "The mech explodes in the end")
 -- up the server for a tenth of a second and more.
 do
 	local Weapons = load("src/server/Weapons")
+	local ids: { string } = {}
+	for index, placed in build do
+		ids[index] = placed.id
+	end
 	local struck = spawnMech()
 	-- Away from the other mechs of this test.
 	struck:PivotTo(CFrame.new(-2000, 0, 0))
@@ -453,12 +457,32 @@ do
 		end
 		return realSplit(mech, parts, block, out)
 	end
-	local at = struck:GetPivot().Position
+	-- In the middle of its first medium cube.
+	local cube = assert(table.find(ids, "JunkCube"))
+	local at = Vector3.zero
+	for _, box in MechHealth.boxes(covered(struck)[cube]) do
+		at = if box.index == cube then box.frame.Position else at
+	end
 	shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
+	-- A Forbidden shell deals 90 damage, once to each mech, and a medium cube has 32 health.
 	local standing = count(covered(struck))
 	Weapons.fire(gunner, at, 1)
+	local after = count(covered(struck))
+	assert(after < standing and after >= standing - 3, `One shell broke {standing - after} cubes`)
+	-- One strong enough to break many.
+	local gun = assert(Parts.list.ForbiddenLauncher.gun)
+	local usual = gun.damage
+	gun.damage = 2000
+	splits = 0
+	table.clear(before)
+	for _, block in blocksOf(struck) do
+		before[block] = true
+	end
+	launcher:SetAttribute("ReadyAt", nil)
+	Weapons.fire(gunner, struck:GetPivot().Position, 2)
+	gun.damage = usual
 	MechAssembly.split = realSplit
-	assert(splits > 0 and count(covered(struck)) < standing - 10, "The shell broke many cubes")
+	assert(splits > 0 and count(covered(struck)) < after - 10, "The shell broke many cubes")
 	finishMoment()
 	remove(struck)
 	remove(gunner)

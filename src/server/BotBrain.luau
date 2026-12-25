@@ -14,6 +14,9 @@ BotBrain.HARDEST = { miss = 2, reaction = 0.4, repairsBelow = 0.8 } :: Skill
 local EASY_SHARE = 1 / 4
 -- A bot only leaves the mech it is fighting for one that is much closer, so it doesn't switch back and forth.
 local MUCH_CLOSER = 0.6
+-- However far its guns reach, a bot fights as if they reached this many studs. Its aim is off by degrees, so from
+-- farther away almost nothing would hit.
+local FIGHTS_WITHIN = 1200
 -- The shares of its range that a bot stays between.
 local NEAR, FAR = 0.4, 0.8
 -- How far off its target a bot on wheels or tracks points while it weaves, in degrees. Up to 45, no gun is blocked by
@@ -67,6 +70,11 @@ end
 -- it sees no enemy and wasn't hit for a moment.
 function BotBrain.wantsRepair(skill: Skill, condition: number, scrap: number, isSafe: boolean): boolean
 	return isSafe and scrap >= LEAST_SCRAP and condition < skill.repairsBelow
+end
+
+-- The range a bot keeps its distance by, from how far all its guns reach.
+function BotBrain.distance(reach: number): number
+	return math.min(reach, FIGHTS_WITHIN)
 end
 
 -- How high over the ground a flying bot wants to be, in studs. `roll` goes from 0 to 1.

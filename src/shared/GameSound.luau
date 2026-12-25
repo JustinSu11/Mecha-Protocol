@@ -44,10 +44,10 @@ local REACH: { [string]: Reach } = {
 	Cannon = { farthest = 2000, most = 4 },
 	MachineGun = { farthest = 1200, most = 12 },
 	Scattergun = { farthest = 500, most = 4 },
-	Flak = { farthest = 2500, most = 4 },
-	Launcher = { farthest = 1500, most = 4 },
+	Flak = { farthest = 2500, most = 8 },
+	Launcher = { farthest = 1500, most = 8 },
 	Mortar = { farthest = 2500, most = 4 },
-	Missile = { farthest = 2200, most = 4 },
+	Missile = { farthest = 2200, most = 6 },
 	MissileLock = { farthest = 500, most = 2, gap = 0.3 },
 	Seeker = { farthest = 900, most = 9 },
 	Drone = { farthest = 1000, most = 9 },
@@ -61,11 +61,11 @@ local REACH: { [string]: Reach } = {
 	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
-	Burst = { farthest = 1500, most = 4, gap = 0.05 },
+	Burst = { farthest = 1500, most = 8, gap = 0.05 },
 	-- Only for whoever stands close to where it lands.
 	MortarFall = { farthest = 450, most = 2, gap = 0.3 },
-	MortarBurst = { farthest = 2500, most = 4, gap = 0.05 },
-	FlakBurst = { farthest = 2500, most = 4, gap = 0.05 },
+	MortarBurst = { farthest = 2850, most = 4, gap = 0.05 },
+	FlakBurst = { farthest = 3000, most = 8, gap = 0.05 },
 	ShieldHit = { farthest = 800, most = 4, gap = 0.08 },
 	ShieldBreak = { farthest = 1500, most = 3 },
 	ShieldUp = { farthest = 500, most = 2 },
@@ -204,7 +204,7 @@ end
 -- The least time between two hits on one mech, in seconds, so that four machine guns don't become one long rattle.
 GameSound.HIT_GAP = 0.08
 -- A hit as hard as a Junk-Grade cannon's plays at full volume. The quietest and the loudest hit, next to that one.
-local FULL_HIT, QUIETEST, LOUDEST = 120, 0.25, 1.25
+local FULL_HIT, QUIETEST, LOUDEST = 224, 0.25, 1.25
 
 -- How loud a hit of `damage` is.
 function GameSound.hit(damage: number): number
@@ -230,8 +230,8 @@ local LANDS: { [string]: string } = {
 	Fist = "HeavyHit",
 }
 
--- Four machine guns on a mech take turns and fire 27 times a second, which blurs into an echo. So one shot of a mech is
--- heard at most this often, in seconds, and it is louder for the shots in between.
+-- Shots of one mech that come faster than this, in seconds, blur into an echo. So only one of them is heard, and it is
+-- louder for the ones in between. Four machine guns fire 10 times a second, so each of their shots is heard.
 GameSound.TOGETHER = 0.06
 local LOUDEST_TOGETHER = 1.4
 
