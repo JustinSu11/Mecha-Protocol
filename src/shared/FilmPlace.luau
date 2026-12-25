@@ -20,4 +20,10 @@ function FilmPlace.landing(middle: Vector3, dock: Vector3): CFrame
 	return CFrame.new(middle) * CFrame.Angles(0, math.rad(bay * STEP), 0) * CFrame.new(0, 0, FAR)
 end
 
+-- The number over the gate that a crate lands at, for the result of `landing`.
+function FilmPlace.number(place: CFrame): number
+	local away = -place.LookVector
+	return math.round(math.deg(math.atan2(away.X, away.Z)) / STEP) % 32 + 1
+end
+
 return FilmPlace

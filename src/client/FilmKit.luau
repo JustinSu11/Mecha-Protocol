@@ -48,6 +48,9 @@ export type Plate = {
 	far: boolean?,
 }
 export type Plates = { [string]: Plate }
+-- Where the digits of the gate's number lie on the pictures of a run, see FilmNumber: from the picture `from` on, for each one the
+-- middle and the height of both, in heights of the screen. `index` counts the pictures with digits of the runs before.
+export type Digits = { [string]: { from: number, index: number, spots: { { number } } } }
 -- The light of the bright day.
 export type Day = {
 	grade: { contrast: number, saturation: number, tint: Color3 },
@@ -62,8 +65,11 @@ export type Kit = {
 	mesh: (name: string) -> MeshPart, -- a fresh copy, ready to change
 	surface: (name: string) -> SurfaceAppearance, -- a fresh copy
 	picture: (name: string) -> string, -- the address of a picture
+	pane: () -> SpecialMesh, -- a fresh, flat square one stud away, whose box reaches around where it is seen from
 	pieces: Pieces,
 	plates: Plates,
+	digits: Digits,
+	number: number, -- of the gate that the crate lands at
 	heads: FilmTracks.Heads,
 	tracks: buffer,
 	day: Day,
@@ -179,6 +185,21 @@ local CARD_BRIGHTNESS = 3
 -- `brightest` is another brightness that a card was drawn for.
 function FilmKit.cardBrightness(brightest: number?): number
 	return (brightest or CARD_BRIGHTNESS) / 2 ^ Lighting.ExposureCompensation
+end
+
+-- The VertexColor of a mesh with a picture that is seen in this direction, so that it looks like the same picture on a card.
+-- Light falls on a mesh, and this makes up for it. Measured in Studio on 2026-12-25 with a chart in the light of 31 moments
+-- of the film: on average it is 5 percent off.
+local SUN_SHARE, SKY_SHARE = 0.175, 0.38
+function FilmKit.unlit(toward: Vector3): Vector3
+	local sun = SUN_SHARE * Lighting.Brightness * math.max(0, toward:Dot(Lighting:GetSunDirection()))
+	local wanted, others = FilmKit.cardBrightness(), sun + SKY_SHARE * Lighting.EnvironmentDiffuseScale
+	local function channel(shade: number): number
+		local light = ((shade + 0.055) / 1.055) ^ 2.4 + others
+		return 1.055 * (wanted / math.max(light, 0.001)) ^ (1 / 2.4) - 0.055
+	end
+	local shade = Lighting.OutdoorAmbient
+	return Vector3.new(channel(shade.R), channel(shade.G), channel(shade.B))
 end
 
 -- A neon color that looks the same at any exposure as `color` does at none. Measured in Studio too: neon shines with the

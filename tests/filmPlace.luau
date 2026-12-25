@@ -44,5 +44,10 @@ for bay = 1, 32 do
 		`bay {bay}: the crate lands {forward} studs out, not before the gate`
 	)
 	assert(place.LookVector:Dot(out) < -0.999, `bay {bay}: the film looks the wrong way`)
+	-- The number that the film shows over the gate, where the black hole bends it.
+	assert(
+		FilmPlace.number(place) == near,
+		`bay {bay}: the film shows the number {FilmPlace.number(place)}, not {near}`
+	)
 end
 print("ok: a crate's film plays in front of the player's own gate")

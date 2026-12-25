@@ -10,6 +10,7 @@ local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Skies = require(Shared:WaitForChild("Skies"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local FilmPlace = require(Shared:WaitForChild("FilmPlace"))
 local FilmTracks = require(Shared:WaitForChild("FilmTracks"))
 local KingpinPictures = require(script.Parent:WaitForChild("KingpinPictures"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
@@ -43,6 +44,7 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	end
 	local pieces: FilmKit.Pieces = HttpService:JSONDecode(text("Pieces"))
 	local plates: FilmKit.Plates = HttpService:JSONDecode(text("Plates"))
+	local digits: FilmKit.Digits = HttpService:JSONDecode(text("Digits"))
 	local heads: FilmTracks.Heads = HttpService:JSONDecode(text("Heads"))
 	local packed = EncodingService:Base64Decode(buffer.fromstring(text("Tracks1") .. text("Tracks2")))
 	local sky, grade = Skies.list.Clear, Parts.list[PART].grade
@@ -58,8 +60,15 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 			return surface:Clone()
 		end,
 		picture = picture,
+		pane = function()
+			local pane = models:FindFirstChild("Pane")
+			assert(pane and pane:IsA("SpecialMesh"), "the film has no model Pane")
+			return pane:Clone()
+		end,
 		pieces = pieces,
 		plates = plates,
+		digits = digits,
+		number = FilmPlace.number(frame),
 		heads = heads,
 		tracks = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd),
 		day = {
@@ -106,7 +115,7 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 			end
 		end
 	end
-	-- What is left are the sun, the dark corners and the hot ground, which the first shots need.
+	-- What is left are the sun, the dark corners, the hot ground and the digits, which the first shots need.
 	for name in KingpinPictures do
 		if not sorted[name] then
 			sort(name, true)

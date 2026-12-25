@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local FilmNumber = require(script.Parent:WaitForChild("FilmNumber"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -96,9 +97,14 @@ function FilmLayers.blend(plate: FilmKit.Plate, seconds: number): (number, numbe
 	return cell, if cell + 1 < #plate.t then share else 0
 end
 
--- Shows this picture on its sheet, or none for -1. `lie` says how a picture that was made at a second has to lie now, and
--- `place` turns heights of the screen into a size or a place.
-local function flip(sheets: Sheets, cell: number, lie: (made: number) -> Lie, place: (x: number, y: number) -> UDim2)
+-- Shows this picture on its sheet, or none for -1, and returns how it lies. `lie` says how a picture that was made at a second
+-- has to lie now, and `place` turns heights of the screen into a size or a place.
+local function flip(
+	sheets: Sheets,
+	cell: number,
+	lie: (made: number) -> Lie,
+	place: (x: number, y: number) -> UDim2
+): Lie
 	local plate = sheets.plate
 	local now: Lie = if cell >= 0 then lie(plate.t[cell + 1] + plate.step / 2) else { x = 0, y = 0, size = 1, turn = 0 }
 	local size = place(FilmKit.SHAPE * ROOM * now.size, ROOM * now.size)
@@ -115,6 +121,7 @@ local function flip(sheets: Sheets, cell: number, lie: (made: number) -> Lie, pl
 			label.ImageRectOffset = Vector2.new(own % plate.cols * plate.px + 2, own // plate.cols * plate.py + 2)
 		end
 	end
+	return now
 end
 
 function FilmLayers.new(stage: FilmKit.Stage): Layers
@@ -143,6 +150,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	ground.BorderSizePixel = 0
 	ground.ZIndex = 0
 	ground.Parent = wallFace
+
+	local number = FilmNumber.new(stage)
 
 	-- Over everything.
 	local corners = FilmKit.image(kit.picture("vignette"), gui)
@@ -264,10 +273,14 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			local function onWall(wide: number, tall: number): UDim2
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
+			number.hide()
 			for name, sheets in front do
 				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
 				local cell = if isLive then cellAt(sheets.plate, seconds) else -1
-				flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
+				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
+				if cell >= 0 then
+					number.draw(name, cell, now, onScreen)
+				end
 			end
 			for name, sheets in back do
 				local cell, share = -1, 0

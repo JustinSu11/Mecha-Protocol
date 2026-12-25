@@ -18,12 +18,20 @@ local DUSK = { 0, 0.05, 0.14, 0.24, 0.38, 0.56, 0.68, 0.76, 0.8, 0.825, 0.85, 0.
 -- How many cards make up one uploaded picture, across and down: a part can't be larger than 2,048 studs. A sky is two
 -- pictures wide, each this many pixels wide and high.
 local CARDS, PIXELS = 3, 1024
+-- Weak devices don't draw a card this far away, and neither do most phones. They do draw a mesh whose box reaches around the
+-- camera, which was tried in Studio on 2026-12-25. So every picture hangs behind the cards once more, on such a mesh.
+-- These are their distances: the night, and the day's pictures. The next one of those comes in before the one of this moment,
+-- and the one after it waits behind, so it is loaded by then.
+local BACKUP = { night = 6100, now = 5700, next = 5640, waits = 5760 }
 -- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned a
 -- little, so that the black sun and the stars stay where they were.
 local DAY_GOES, DAY_TURNED = 0.12, CFrame.Angles(0, 0.0427, 0)
 -- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away.
 -- Only the disc and its rays are on it.
 local SUN_FAR, SUN_EDGE = 2000, 0.4
+-- The black sun of the fall hangs nearer, so that weak devices draw it too: up to 1,200 studs at the third graphics level. The
+-- crate is at most 770 studs away there.
+local BLACK_FAR = 1100
 -- The sun with the black disc moves too much for that: it has a small picture for every 0.09 s of the day shot, cut out of
 -- the sky at this pixel. Each picture is this wide and high, and a border of 2 pixels isn't shown. Roblox
 -- draws an uploaded picture at 1024 pixels at most, so a sheet holds four.
@@ -46,12 +54,16 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	local kit = stage.kit
 	local frame = kit.frame
 
+	-- A picture on a mesh: `own` is how it is turned, and the others are its middle and its size, seen from one stud away.
+	type Sheet = { part: Part, mesh: SpecialMesh, own: CFrame, x: number, y: number, wide: number, high: number }
 	type Pane = {
 		group: Folder,
 		cards: { { part: Part, own: CFrame } },
 		faces: { SurfaceGui },
 		-- For each step, its pieces on all cards.
 		pictures: { { ImageLabel } },
+		-- For each step, the same pictures on meshes.
+		sheets: { { Sheet } },
 	}
 	-- A card of this many studs that carries pictures.
 	local function card(pane: Pane, size: Vector2, own: CFrame, pixels: number): SurfaceGui
@@ -70,7 +82,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		return face
 	end
 	local function empty(name: string): Pane
-		return { group = FilmKit.group(stage, `Sky-{name}`), cards = {}, faces = {}, pictures = {} }
+		return { group = FilmKit.group(stage, `Sky-{name}`), cards = {}, faces = {}, pictures = {}, sheets = {} }
 	end
 	-- `away` keeps skies that lie over each other apart.
 	local function hang(out: Pane, pane: KingpinShots.Pane, name: string, away: number)
@@ -97,6 +109,44 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 				end
 			end
 		end
+		wide, high = (pane.right - pane.left) / 2, (pane.high - pane.low) / pane.rows
+		for step = 1, steps do
+			out.sheets[step] = out.sheets[step] or {}
+			for number = 1, 2 * pane.rows do
+				local part = FilmKit.part()
+				part.CastShadow = false
+				part.Material = Enum.Material.SmoothPlastic
+				part.Transparency = 1
+				part.Size = Vector3.one
+				local mesh = kit.pane()
+				local own = if pane.steps then `{name}{step}` else name
+				mesh.TextureId = kit.picture(`sky-{own}-{number}`)
+				mesh.Parent = part
+				part.Parent = out.group
+				table.insert(out.sheets[step], {
+					part = part,
+					mesh = mesh,
+					own = toward,
+					x = pane.left + ((number - 1) % 2 + 0.5) * wide,
+					y = pane.high - ((number - 1) // 2 + 0.5) * high,
+					wide = wide,
+					high = high,
+				})
+			end
+		end
+	end
+	-- Hangs these pictures on their meshes, `away` from the camera at `around`. Light falls on a mesh, so it gets the color that
+	-- makes up for it.
+	local function hangSheets(sheets: { Sheet }, around: CFrame, away: number, transparency: number)
+		for _, sheet in sheets do
+			local place = around * sheet.own
+			-- The part stands where the picture is seen, so that Roblox draws it before what is nearer.
+			sheet.part.CFrame = place * CFrame.new(sheet.x * away, sheet.y * away, -away)
+			sheet.part.Transparency = transparency
+			sheet.mesh.Offset = Vector3.new(0, 0, away)
+			sheet.mesh.Scale = Vector3.new(sheet.wide * away, sheet.high * away, away)
+			sheet.mesh.VertexColor = FilmKit.unlit(place.LookVector)
+		end
 	end
 	local panes: { [string]: Pane } = {}
 	for key, pane in KingpinShots.PANES do
@@ -110,7 +160,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 
 	-- The black sun of the fall, with its rays.
 	local black = empty("sun")
-	local blackFace = card(black, Vector2.one * 2 * SUN_EDGE * SUN_FAR, CFrame.identity, PIXELS)
+	local blackFace = card(black, Vector2.one * 2 * SUN_EDGE * BLACK_FAR, CFrame.identity, PIXELS)
 	FilmKit.image(kit.picture("sun"), blackFace)
 
 	-- The sun and what is around it, as small pictures that fade into each other: see SUN_EVERY.
@@ -162,6 +212,23 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		for _, face in pane.faces do
 			face.Brightness = brightness
 		end
+		-- The day's pictures change, so those hang themselves.
+		if #pane.sheets == 1 then
+			hangSheets(pane.sheets[1], around, if pane == night then BACKUP.night else BACKUP.now, 0)
+		end
+	end
+	-- The day's picture of this step on its meshes, so far there as `own` says, with the next one that far over it.
+	local function hangDay(turned: CFrame, step: number, own: number, next: number)
+		local around = CFrame.new(camera.CFrame.Position) * frame.Rotation * turned
+		for i, sheets in panes.day.sheets do
+			if i == step then
+				hangSheets(sheets, around, BACKUP.now, 1 - own)
+			elseif i == step + 1 then
+				hangSheets(sheets, around, BACKUP.next, 1 - next)
+			else
+				hangSheets(sheets, around, BACKUP.waits, if i == step + 2 then 0 else 1)
+			end
+		end
 	end
 
 	return {
@@ -175,7 +242,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 			local isNight = shot.place ~= "void" and shot.pane ~= "day"
 			place(night, isNight, KingpinShots.skyTurned(shot.at + t), brightness)
 			if sun then
-				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -SUN_FAR)
+				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -BLACK_FAR)
 			end
 			place(black, sun ~= nil, CFrame.identity, brightness)
 			if shot.pane == "day" or (isFall and t < DAY_GOES) then
@@ -191,6 +258,11 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 					for _, picture in pictures do
 						picture.ImageTransparency = 1 - shown
 					end
+				end
+				if isFall then
+					hangDay(DAY_TURNED, #steps, 1 - t / DAY_GOES, 0)
+				else
+					hangDay(CFrame.identity, step // 1 + 1, 1, step % 1)
 				end
 				drawSun(t, not isFall)
 			end
