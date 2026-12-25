@@ -5,7 +5,7 @@
 --
 --   lune run models/map/real_ground.luau <folder of arena_export.py> <out file> <column> <columns>
 --
--- A column is 125 squares of 32 x 32 cells from north to south, and the arena has 125 of them, 10 seconds each. The file has 32
+-- A column is 125 squares of 32 x 32 cells from north to south, and the arena has 125 of them, 4 seconds each. The file has 32
 -- bit numbers for each cell from west to east, and in there from north to south. Outside of the arena they are huge.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -103,8 +103,20 @@ env.game = {
 		return services[name] or {}
 	end,
 }
+local NAMES =
+	{ "script", "task", "workspace", "game", "require", "CFrame", "Color3", "Enum", "Instance", "Region3", "Vector3" }
+-- What a script finds as globals in Roblox are locals at its start here: with globals of its own it would take three times as long.
+local function start(source)
+	local values = {}
+	for index, name in NAMES do
+		values[index] = env[name]
+	end
+	local code =
+		luau.compile(`local {table.concat(NAMES, ", ")} = ... {source}`, { optimizationLevel = 2, debugLevel = 0 })
+	return luau.load(code, { codegenEnabled = true })(table.unpack(values, 1, #NAMES))
+end
 env.require = function(name)
-	return luau.load(fs.readFile(`{folder}/{name}.luau`), { environment = env, injectGlobals = true })()
+	return start(fs.readFile(`{folder}/{name}.luau`))
 end
 
 -- Only its columns of squares, and without the pictures.
@@ -126,5 +138,5 @@ local yard = {
 		end,
 	},
 }
-luau.load(source, { environment = env, injectGlobals = true })().write(yard)
+start(source).write(yard)
 fs.writeFile(out, buffer.tostring(lows))

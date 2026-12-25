@@ -305,26 +305,60 @@ def ball(w):
     stair(w, "ochre", (9.5, 0, 0), (4.6, 0, 6), wide=1)
 
 
-def cans(w):
+# The paints of the containers in a stack, row by row from the ground up. "any" is the color that the stack is given where it stands. No
+# two that touch are alike, and one in three is without letters: its paint has a dash in front.
+CANS = (
+    (("teal", "any", "-slate"), ("ochre", "-bone")),
+    (("-red", "ochre", "any"), ("slate", "teal")),
+    (("any", "-bone", "red"), ("-orange", "slate")),
+)
+CANS_LOW = ((("-bone",), ("ochre",)), (("red",), ("-slate",)))
+CANS_HIGH = ((("slate", "teal", "-any", "ochre"), ("bone",)), (("orange", "-any", "bone", "slate"), ("red",)))
+
+
+def painted(w, rows):
+    """Containers in the paints of a list from above."""
+    stack(w, Matrix(), 1, len(rows), lambda i, j: len(rows[j]), lambda i, j, k: rows[j][k])
+
+
+def cans(w, kind=0):
     """Containers that stand three high."""
-    stack(w, Matrix(), 1, 2, lambda i, j: 3 - j)
+    painted(w, CANS[kind])
 
 
-def cans_low(w):
+def cans2(w):
+    cans(w, 1)
+
+
+def cans3(w):
+    cans(w, 2)
+
+
+def cans_low(w, kind=0):
     """The same with other colors and only two high, the upper one askew."""
-    w.random.seed(12)
-    stack(w, Matrix(), 1, 2, lambda i, j: 1)
-    container(w, "any", move(0.7, -1, BOX[2] * 1.5) @ turn(5))
+    painted(w, CANS_LOW[kind])
+    container(w, "any" if kind == 0 else "-any", move(0.7, -1, BOX[2] * 1.5) @ turn(5 if kind == 0 else -4))
 
 
-def cans_high(w):
+def cans_low2(w):
+    cans_low(w, 1)
+
+
+def cans_high(w, kind=0):
     """Four high, beside a gap where one was taken away."""
-    w.random.seed(29)
-    stack(w, Matrix(), 1, 2, lambda i, j: (4, 1)[j])
+    painted(w, CANS_HIGH[kind])
+
+
+def cans_high2(w):
+    cans_high(w, 1)
 
 
 def box(w):
     container(w, "any", move(0, 0, BOX[2] / 2))
+
+
+def box2(w):
+    container(w, "-any", move(0, 0, BOX[2] / 2))
 
 
 def sedan(w):
@@ -852,7 +886,7 @@ def frame_house(w):
 PROPS = {
     f.__name__: f
     for f in (
-        cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
+        cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans2, cans3, cans_low, cans_low2, cans_high, cans_high2, box, box2, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, beacon,
     )

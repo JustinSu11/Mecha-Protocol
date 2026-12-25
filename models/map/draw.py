@@ -549,14 +549,24 @@ class Wreck:
         self.spots.append(tuple(self.base @ Vector((x, y, z))))
 
     def put(self, name, frame, paint=None):
-        """Stands one of the small things of props.py here. `paint` is the color of its walls, its hull or its roof."""
+        """Stands one of the small things of props.py here. `paint` is the color of its walls, its hull or its roof. What comes
+        in several versions gets another one than what stands beside it, and freight another paint, or a yard is one picture many
+        times."""
+        at = (self.base @ frame).translation
         paint = paint or self.random.choice(HOUSES if name in WALLED else FREIGHT)
-        if name == "truck":  # their cabs have four colors
-            at = (self.base @ frame).translation
-            name += ("", "_red", "_blue", "_ochre")[round(abs(at.x * 3.1 + at.y * 1.7)) % 4]
-        elif name in ("house", "cottage"):  # and houses other roofs, or a street is one house many times
-            at = (self.base @ frame).translation
-            name += ("", "2", "3")[round(abs(at.x * 2.3 + at.y * 1.9)) % 3]
+        if name in VARIANTS:
+            far = {i: (there.translation - at).length for i, (_, there, _) in enumerate(self.props)}
+            near = [self.props[i] for i in sorted(far, key=far.get) if far[i] < 26 * self.base.to_scale().x]
+            kinds, first = [name + kind for kind in VARIANTS[name]], round(abs(at.x * 3.1 + at.y * 1.7))
+            order = kinds[first % len(kinds) :] + kinds[: first % len(kinds)]
+            name = next((kind for kind in order if kind not in [other for other, *_ in near]), order[0])
+            taken = [color for other, _, color in near if other in STACKED][: len(FREIGHT) - 1]
+            if name in STACKED:
+                # In one view no stack is there twice, even with other stacks between the two.
+                seen = [color for i, (other, _, color) in enumerate(self.props) if other == name and far[i] < 120 * self.base.to_scale().x]
+                first = FREIGHT.index(paint) if paint in FREIGHT else 0
+                free = [color for color in FREIGHT[first:] + FREIGHT[:first] if color not in taken]
+                paint = next((color for color in free if color not in seen), free[0])
         self.props.append((name, self.base @ frame, paint))
 
     def flat(self, paint, points, faces, smooth=False):
@@ -734,24 +744,43 @@ WALLED = {"house", "cottage", "flats", "ruin"}
 CARS = FREIGHT + ("sage", "slate", "bone")
 
 
+# Some of the small things come in several versions.
+VARIANTS = {
+    "truck": ("", "_red", "_blue", "_ochre"),  # the colors of their cabs
+    "house": ("", "2", "3"),  # their roofs
+    "cottage": ("", "2", "3"),
+    "cans": ("", "2", "3"),  # their colors, and which containers have letters
+    "cans_low": ("", "2"),
+    "cans_high": ("", "2"),
+    "box": ("", "2"),
+}
+# What stands in rows and shows the paint of its freight.
+STACKED = {name + kind for name in ("truck", "cans", "cans_low", "cans_high", "box") for kind in VARIANTS[name]}
+
+
+def lettered(paint):
+    """The paint of a container and the picture of its long sides. A dash in front of a paint means that it has no letters."""
+    plain = paint.removeprefix("-")
+    return plain, "ribbed" if plain == "bone" or plain != paint else "corrugated"
+
+
 def container(w, paint, frame):
-    w.box(paint, "ribbed" if paint == "bone" else "corrugated", BOX, frame, ends="doors")
+    w.box(*lettered(paint), BOX, frame, ends="doors")
 
 
-def stack(w, frame, bays, rows, high):
-    """Containers side by side and on top of each other. `high(bay, row)` is how many stand in a place. Only faces that can
-    be seen are made."""
+def stack(w, frame, bays, rows, high, paints=None):
+    """Containers side by side and on top of each other. `high(bay, row)` is how many stand in a place, and `paints(bay, row, level)`
+    which paint each has. Only faces that can be seen are made."""
     long, wide, tall = BOX
     count = [[max(0, high(i, j)) for j in range(rows)] for i in range(bays)]
     of = lambda i, j: count[i][j] if 0 <= i < bays and 0 <= j < rows else 0
     for i in range(bays):
         for j in range(rows):
             for k in range(count[i][j]):
-                paint = w.random.choice(FREIGHT)
+                paint, look = lettered(paints(i, j, k) if paints else w.random.choice(FREIGHT))
                 x0, x1, z0, z1 = (i - bays / 2) * long, (i - bays / 2 + 1) * long, k * tall, (k + 1) * tall
                 y0, y1 = (j - rows / 2) * wide, (j - rows / 2 + 1) * wide
                 at = lambda *points: [frame @ Vector(p) for p in points]
-                look = "ribbed" if paint == "bone" else "corrugated"
                 if of(i, j - 1) <= k:
                     w.face(paint, look, at((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)))
                 if of(i, j + 1) <= k:

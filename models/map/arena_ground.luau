@@ -56,12 +56,14 @@ if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
-local ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 5, 6, 7, 8, 9, 10
+local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL, PRINT = 3, 4, 5, 6, 7, 8, 9, 10, 12
+-- What a foot pressed into a road is darker than the road, on every map.
+KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that isn't rock.
 local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
-local ROADS = { [3] = true, [4] = true }
+local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
@@ -71,6 +73,7 @@ local STUDS = {
 	Sand = 120,
 	Ground = 100,
 	Mud = 110,
+	Asphalt = 110,
 	Salt = 90,
 	Sandstone = 130,
 	Cobblestone = 84,
@@ -94,6 +97,7 @@ local SHOWS = {
 	Sand = "Sand",
 	Ground = "Gravel",
 	Mud = "Road",
+	Asphalt = "Road",
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
@@ -118,6 +122,8 @@ local LAYERS = {
 	{ 34, LIGHT },
 	{ 30, ROCK },
 }
+-- The pale layers are at most this many studs thick.
+local PALE = 34
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
 -- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
 local SKIN = 8
@@ -130,39 +136,59 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+-- How far a block looks for the ground near it, and how far from its middle it looks for the way the cliff faces, in studs.
+local NEAR, SIDEWAYS = 36, 22
 
--- Cliffs aren't smooth curtains: hard layers stand out as ledges, soft ones are worn back, and pieces fell out of them. For each
--- turn of the layers (LAYERS): how high it starts, how thick it is and how far it stands out, in studs. The two dark layers are
--- the soft ones, the pale ones are the hardest. They lie 20 to 110 studs apart, or a tower looks like a stack of rings.
-local LEDGES = {
-	{ at = 40, thick = 22, out = 14 },
-	{ at = 136, thick = 26, out = -16 },
-	{ at = 162, thick = 32, out = 22 },
-	{ at = 270, thick = 26, out = 24, pale = true },
-	{ at = 456, thick = 34, out = -18 },
-	{ at = 490, thick = 26, out = 16 },
-	{ at = 616, thick = 38, out = 26, pale = true },
+-- Cliffs aren't smooth curtains: hard layers stand out over the soft ones under them, with straight fronts that broke off along
+-- cracks. For each turn of the layers (LAYERS): where a part of the wall starts and how far it stands out, in studs. The thin ones are
+-- the dark, soft layers. `cap` is the pale top of the part under it and breaks at the same cracks.
+local WALL = {
+	{ at = 0, out = 6 },
+	{ at = 136, out = -15 },
+	{ at = 162, out = 13 },
+	{ at = 272, out = 16, cap = true },
+	{ at = 296, out = -5 },
+	{ at = 456, out = -17 },
+	{ at = 490, out = 9 },
+	{ at = 616, out = 12, cap = true },
+	{ at = 650, out = -6 },
 }
--- A ledge is broken into pieces this wide, and runs around a third to a half of a tower. Where a piece is gone, the cliff is this
--- many studs further back. Every few pieces a gap goes from the top to the bottom, through all ledges.
-local PIECE, GONE, GAP = 84, 24, 26
--- Ledges hang at least this high over the foot of the cliff, so no mech gets stuck under one. Down there a bench stands out this
--- far, and rubble lies against the cliff in places.
-local FREE, BENCH, PILE = 80, 15, 24
+-- The cracks cut the wall into pieces this wide, and those into chips. Each stands out by up to so many studs more or less than its
+-- part of the wall, and a part starts up to so many studs higher or lower.
+local PIECE, PIECE_OUT, CHIP, CHIP_OUT, SHIFT = 84, 13, 42, 7, 16
+-- In four of ten pieces a part of the wall broke off flush, this far out, or one long lip runs around the whole cliff.
+local FLUSH = 4
+-- A chip breaks again along beds this high, into square blocks. Some of them stand out or back by this much.
+local BED, BED_OUT = 38, 11
+-- Where a block fell out, the cliff is this many studs further back. Every few pieces a gap goes from the top to the bottom.
+local GONE, GAP = 20, 26
+-- Nothing stands further back or out than this.
+local BACK, OUT = -44, 40
+-- What stands out does so at least this high over the foot of the cliff, so no mech gets stuck under it. Down there each chip has up to two
+-- steps that stand out this far each, and blocks of RUBBLE studs that fell off lie against the cliff in places.
+local FREE, STEP, PILE, RUBBLE = 80, 13, 26, 24
+-- Down there a slope that is too steep to climb is a stair of whole beds, or it looks melted: filled up from CLIMB on, and cut back too
+-- from STEPS on. A step is filled up to its top only where the slope behind it reaches that high within TREAD studs.
+local CLIMB, STEPS, TREAD = 0.8, 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
 -- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
 -- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
 local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
-local DEEP, RIM = 5, 1.8
--- The ground in a footprint is what lies under the sand, a little darker. On a road it is pale dust, as in the ruts.
-local PRESSED = { [1] = 2, [2] = 3, [3] = 4, [CRUST] = 2, [GRAVEL] = 3 }
+local DEEP, RIM, ROUND = 5, 1.8, 5
+-- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
+local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
+-- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
+-- cells of the map are too large to hold it: from them, its edge would be a saw.
+local SUNK, BESIDE = 1.7, 20
 -- The prints of Map are looked up in squares of this many studs, by the footprints that reach into them.
 local AREA = 128
 
 local heights, kinds, rocks, edges
 local prints = {}
+-- The way to the eight cells of the map around one.
+local AROUND = { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 }
 
 -- The height and the kind of ground of every cell, row by row from the south.
 local function readMap()
@@ -185,9 +211,21 @@ local function readMap()
 		buffer.writef32(heights, i * 4, height / Map.unit)
 	end
 	buffer.copy(kinds, 0, raw, count * 2, count)
+	-- 0 is no rock, and rock is worth more the more rock lies around it: 0.5, 0.75 and 1 for the first, second and third cell.
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
-		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 1 else 0)
+		buffer.writef32(rocks, i * 4, if buffer.readu8(kinds, i) + 1 == ROCK then 0.5 else 0)
+	end
+	for _, least in { 0.5, 0.75 } do
+		for i = Map.side + 1, count - Map.side - 2 do
+			local isInside = buffer.readf32(rocks, i * 4) == least
+			for _, step in if isInside then AROUND else {} do
+				isInside = isInside and buffer.readf32(rocks, (i + step) * 4) >= least
+			end
+			if isInside then
+				buffer.writef32(rocks, i * 4, least + 0.25)
+			end
+		end
 	end
 	for _, step in Map.prints or {} do
 		for x = (step[1] - 26) // AREA, (step[1] + 26) // AREA do
@@ -202,7 +240,7 @@ local function readMap()
 	edges = buffer.create(count)
 	for i = Map.side + 1, count - Map.side - 2 do
 		local kind = buffer.readu8(kinds, i)
-		for _, step in { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 } do
+		for _, step in AROUND do
 			if buffer.readu8(kinds, i + step) ~= kind then
 				buffer.writeu8(edges, i, 1)
 				break
@@ -239,10 +277,38 @@ local function sample(across, along)
 			* j2
 end
 
--- Rock at a place: blocks that stand out or back, with ledges.
+-- Which way the ground falls the most in a block of the rock, turned a little, and from 0 to 1 how much of a cliff it is, or false
+-- where it's nearly level.
+local ways = {}
+local function wayOf(middleX, middleZ)
+	local key = middleX * RADIUS * 4 + middleZ
+	if ways[key] == nil then
+		local most, wayX, wayZ = 0.5, 0, 0
+		for _, step in { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
+			local x, z = middleX + step[1] * SIDEWAYS, middleZ + step[2] * SIDEWAYS
+			local slopeX = (sample(x + 12, z) - sample(x - 12, z)) / 24
+			local slopeZ = (sample(x, z + 12) - sample(x, z - 12)) / 24
+			local slope = math.sqrt(slopeX * slopeX + slopeZ * slopeZ)
+			if slope > most then
+				most, wayX, wayZ = slope, slopeX / slope, slopeZ / slope
+			end
+		end
+		local turned = math.noise(middleX / 82, middleZ / 82, 33.3) * 0.9
+		ways[key] = most > 0.5
+			and {
+				wayX * math.cos(turned) - wayZ * math.sin(turned),
+				wayX * math.sin(turned) + wayZ * math.cos(turned),
+				math.clamp((most - 0.7) / 0.5, 0, 1),
+			}
+	end
+	return ways[key]
+end
+
+-- Rock at a place: blocks that stand out or back, with flat sides and level tops. Tells its height and how much of a cliff it is.
 local function broken(across, along)
-	local u, v, lift = across, along, 0
+	local u, v, lift = 0, 0, 0
 	local atX, atZ = across, along
+	local middleX, middleZ
 	-- From the small blocks to the big ones. A small one lies in a big one as a whole, or the border of the big one cuts
 	-- off thin slices, which stand up as needles.
 	for index = #BLOCKS, 1, -1 do
@@ -251,16 +317,43 @@ local function broken(across, along)
 		local x = math.floor(atX / wide + math.noise(atX / wide * 0.55, atZ / wide * 0.55, index * 3.3) * 0.6)
 		local z = math.floor(atZ / wide + math.noise(atX / wide * 0.55, atZ / wide * 0.55, index * 5.7) * 0.6)
 		atX, atZ = (x + 0.5) * wide, (z + 0.5) * wide
+		middleX, middleZ = middleX or atX, middleZ or atZ
 		u += math.clamp(math.noise(x * 0.83, z * 0.83, index * 7.1) * 2.4, -1, 1) * push
 		v += math.clamp(math.noise(x * 0.83, z * 0.83, index * 9.7) * 2.4, -1, 1) * push
 		lift += math.noise(x * 0.83, z * 0.83, index * 12.3) * 0.9 / index ^ 2
 	end
+	-- The side of a small block is flat: along it, the ground is the same as in its middle.
+	local way = wayOf(middleX, middleZ)
+	if way then
+		local far = (across - middleX) * way[1] + (along - middleZ) * way[2]
+		u, v = u + middleX + way[1] * far, v + middleZ + way[2] * far
+	else
+		u, v = u + across, v + along
+	end
 	local height = sample(u, v)
 	local level = height / LEDGE + lift
 	local whole = math.floor(level)
-	local part = math.clamp((level - whole - 0.3) / 0.4, 0, 1)
+	local part = math.clamp((level - whole - 0.42) / 0.16, 0, 1)
 	local stair = (whole + part - lift) * LEDGE
-	return height + (stair - height) * 0.85 + math.noise(across / 60, along / 60, 11.5) * 7
+	-- A block never goes deeper than the ground near it, or a low ledge has holes that a small mech falls into.
+	local least = math.min(
+		sample(across - NEAR, along),
+		sample(across + NEAR, along),
+		sample(across, along - NEAR),
+		sample(across, along + NEAR)
+	)
+	return math.max(height + (stair - height) * 0.85, least) + math.noise(across / 60, along / 60, 11.5) * 7,
+		if way then way[3] else 0
+end
+
+-- Whether a place on a road lies in a rut.
+local function isRut(across, along)
+	local around = 0
+	for turn = 0, 7 do
+		local angle = turn * math.pi / 4
+		around += sample(across + math.cos(angle) * BESIDE, along + math.sin(angle) * BESIDE) / 8
+	end
+	return around - sample(across, along) > SUNK + math.noise(across / 14, along / 14, 90.1) * 1.4
 end
 
 -- What a footprint does to the ground at a place: how many studs higher it is, and whether a foot stood there.
@@ -273,7 +366,10 @@ local function pressed(across, along)
 			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
 			local out = math.huge
 			for _, part in FOOT do
-				out = math.min(out, math.max(math.abs(u - part[1]) - part[2], v - part[3]))
+				-- A sole has round corners.
+				local past, over = math.abs(u - part[1]) - part[2] + ROUND, v - part[3] + ROUND
+				local corner = math.sqrt(math.max(past, 0) ^ 2 + math.max(over, 0) ^ 2)
+				out = math.min(out, corner + math.min(math.max(past, over), 0) - ROUND)
 			end
 			if out < 9 then
 				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)
@@ -349,14 +445,21 @@ local function survey(x0, x1, z0, z1, take)
 			local height = tall[r0][i] * back + tall[r1][i] * here + tall[r2][i] * ahead
 			local rock = bare[r0][i] * back + bare[r1][i] * here + bare[r2][i] * ahead
 			if rock > 0.02 then
-				height += (broken(across, along) - height) * math.min(rock * 1.5, 1)
+				-- A cliff starts at once. Where the land is gentle, the rock gets more broken cell by cell, or the ground beside it
+				-- ends in a ridge.
+				local high, steep = broken(across, along)
+				local gentle = math.clamp((rock - 0.2) / 0.7, 0, 1)
+				height += (high - height) * (gentle + (math.min(rock * 3, 1) - gentle) * steep)
 			end
 			local kind = ROCK
-			if rock <= 0.3 then
+			if rock <= 0.15 then
 				local at = (last - r1) * Map.side + math.clamp(ups[i], 0, last)
 				kind = if buffer.readu8(edges, at) == 1
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
 					else buffer.readu8(kinds, at) + 1
+				if kind == ROAD and isRut(across, along) then
+					kind = RUT
+				end
 				local up, isIn = pressed(across, along)
 				height += up
 				kind = isIn and PRESSED[kind] or kind
@@ -482,17 +585,10 @@ local function layer(y, wave)
 	return ROCK
 end
 
--- The two ledges of the pale layers.
-local PALE = {}
-for index, ledge in LEDGES do
-	if ledge.pale then
-		table.insert(PALE, index)
-	end
-end
-
 -- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
--- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby.
-local function cliff(all, wide, spot, foot, across, along, wave)
+-- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby. Unless the
+-- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint.
+local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 	local far = 6
 	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
 	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
@@ -500,50 +596,85 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	if slope <= 0.5 then
 		return nil
 	end
-	local steep = math.min((slope - 0.5) / 0.7, 1)
+	-- A low shelf is steep too, though the ground around it isn't: the steepest of three pieces of the way across.
+	local nearX, nearZ = 0, 0
+	for from = -6, 2, 4 do
+		nearX = math.max(nearX, math.abs(all[spot + (from + 4) * wide] - all[spot + from * wide]) / (4 * CELL))
+		nearZ = math.max(nearZ, math.abs(all[spot + from + 4] - all[spot + from]) / (4 * CELL))
+	end
+	local shelf = math.sqrt(nearX * nearX + nearZ * nearZ)
+	local sharp = math.max(slope, shelf)
+	-- Smooth sand keeps its color up to 45 degrees. Rock color on it looks painted.
+	if not isRock and sharp < 1 then
+		return nil
+	end
+	local steep = math.min(math.max((slope - 0.5) / 0.7, math.min((shelf - 1) / 0.6, 0.5)), 1)
 	local u, v = across / PIECE, along / PIECE
 	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
 	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
-	local held = {}
-	for index in LEDGES do
-		held[index] = math.clamp(
-			0.3 + math.noise(x * 0.45, z * 0.45, (index - 1) * 3.7 + 0.5) * 2.6 + math.noise(x, z, index * 5.3) * 0.9,
-			0,
-			1.15
-		)
+	local chipU, chipV = across / CHIP, along / CHIP
+	local chipX = math.floor(chipU + math.noise(chipU * 0.5, chipV * 0.5, 14.2) * 0.8) * 0.73 + 0.31
+	local chipZ = math.floor(chipV + math.noise(chipU * 0.5, chipV * 0.5, 17.4) * 0.8) * 0.73 + 0.17
+	local starts, outs = table.create(#WALL), table.create(#WALL)
+	for index, part in WALL do
+		local own = if part.cap then index - 1 else index
+		starts[index] = part.at + math.noise(x, z, index * 2.9 + 38.4) * SHIFT
+		outs[index] = (if math.noise(x, z, own * 2.3 + 78.3) > -0.06 then part.out else FLUSH)
+			+ math.clamp(math.noise(x, z, own * 3.7 - 3.2) * 2.2, -1, 1) * PIECE_OUT
+			+ math.clamp(math.noise(chipX, chipZ, own * 4.1 - 3.4) * 2.2, -1, 1) * CHIP_OUT
 	end
-	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
-	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
-		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
-	local lift = math.noise(x, z, 30.1)
+	-- Pale rock runs along a third of a cliff and gets thinner toward its ends. Elsewhere its layer is as red as the rest.
+	local bare = PALE * (1 - math.clamp(math.noise(across / 330, along / 330, 11.6) * 7, 0, 1))
+	local first = math.clamp(18 + math.noise(chipX, chipZ, 40.3) * 60, 0, 40)
+	local second = first + math.clamp(20 + math.noise(chipX, chipZ, 43.9) * 60, 0, 36)
+	local rubbleX, rubbleZ = math.floor(across / RUBBLE) * 0.73 + 0.31, math.floor(along / RUBBLE) * 0.73 + 0.17
+	local pile = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
+		* math.clamp(30 + math.noise(rubbleX, rubbleZ, 61.9) * 90, 0, 62)
+	local lift, bedLift = math.noise(x, z, 30.1), math.noise(chipX, chipZ, 20.9) * 1.6
 	local gap = if math.noise(x, z, 50.7) > 0.24 then GAP else 0
+	local chipOut = math.clamp(math.noise(chipX, chipZ, 46.1) * 2.4, -1, 1) * 9
+		+ math.clamp(math.noise(rubbleX, rubbleZ, 52.3) * 2.4, -1, 1) * 7
 	-- The wind blew the color of the ground onto the foot.
-	local dust = 14 + 10 * math.noise(across / 47, along / 47, 70.3)
+	local dust = 6 + 5 * math.noise(across / 47, along / 47, 70.3)
 	-- The way out of the cliff, in cells.
 	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
 
 	local band, gone
+	local bed, step
 	local function out(y)
 		local level = y + wave
 		local at, up = level % TURN, y - foot
-		local push = 0
-		for index, ledge in LEDGES do
-			local on = math.min((at - ledge.at) / 3, (ledge.at + ledge.thick - at) / 9, 1)
-			if on > 0 then
-				push = if ledge.out > 0
-					then math.max(push, on * held[index] * ledge.out)
-					else math.min(push, on * math.min(held[index] + 0.3, 1) * ledge.out)
+		if at >= TURN + starts[1] then
+			at -= TURN
+		end
+		local push = outs[#WALL]
+		for index = #WALL, 1, -1 do
+			if at >= starts[index] then
+				push = outs[index]
+				break
 			end
 		end
+		if math.floor(level / BED + bedLift) ~= bed then
+			bed = math.floor(level / BED + bedLift)
+			local loose = math.noise(chipX, bed * 0.73 + 0.17, chipZ + 0.06)
+			step = if loose > 0.2 then BED_OUT elseif loose < -0.2 then -BED_OUT else 0
+		end
+		push += step
 		-- From one gap to the next it's the same block.
 		if math.floor(level / 96 + lift) ~= band then
 			band = math.floor(level / 96 + lift)
 			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
 		end
 		push = if gap > 0 then -gap elseif gone then push - GONE else push
-		push *= math.clamp((up - FREE) / 14, 0, 1)
-		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
-		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
+		local free = math.clamp((up - FREE) / 14, 0, 1)
+		push = math.clamp(push, BACK, OUT) * free
+		if free < 1 then
+			-- A bed may stand out a little here too. What hangs over by less than two cells holds no mech.
+			local low = chipOut + step * 0.7 + (if up < first then STEP else 0) + (if up < second then STEP else 0)
+			push = math.max(push, low)
+			push = math.max(push, if up < pile / 2 then PILE elseif up < pile then PILE / 2 else -math.huge)
+		end
+		return push * steep
 	end
 	local function heightAt(push)
 		local a, b = outX * push, outZ * push
@@ -555,12 +686,15 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	end
 	-- What is deeper in the cliff or higher in the air than anything can stand out or back is quick to tell.
 	local least, most = math.huge, -math.huge
-	for push = -44, 28, CELL do
+	for push = BACK, OUT + CELL, CELL do
 		local height = heightAt(push)
 		least, most = math.min(least, height), math.max(most, height)
 	end
 	local soft = CELL * math.max(slope, 1)
 	least, most = least - OVER - soft - CELL, most + soft
+	-- Where the slope is only just too steep, a step is only filled up. If the slope were cut as well, the step would stand in front of
+	-- it as a thin wall.
+	local soon, firm = math.clamp((sharp - CLIMB) / 0.2, 0, 1), math.clamp((sharp - STEPS) / 0.6, 0, 1)
 	-- How full a cell is and what it's made of.
 	return function(y)
 		if y > most then
@@ -570,14 +704,23 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 		end
 		local push = out(y)
 		local look = layer(y, wave)
-		if fan > 0.2 and y - foot < 46 * fan then
+		if y - foot < dust then
 			look = GRAVEL
-		elseif y - foot < dust then
-			look = GRAVEL
-		elseif look == LIGHT and held[if (y + wave) % TURN < TURN / 2 then PALE[1] else PALE[2]] < 0.35 then
-			look = WARM
+		elseif look == LIGHT and layer(y - bare, wave) ~= LIGHT then
+			look = ROCK
 		end
-		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look
+		local over = heightAt(push) - OVER - y
+		if soon > 0 and y > foot and y < foot + FREE then
+			local top = (bed + 1 - bedLift) * BED - wave
+			local middle = (math.max(top - BED, foot) + top) / 2
+			local flat = over + y - middle
+			if y > middle then
+				flat = math.min(flat, heightAt(push + TREAD) - OVER - y)
+			end
+			local full = over + math.max(flat - over, 0) * soon
+			over = full + (flat - full) * firm
+		end
+		return math.clamp(0.5 + over / soft, 0, 1), look
 	end
 end
 
@@ -632,6 +775,41 @@ local function clean(from, solid, hung)
 		end
 	end
 	print(`{count} of {#hung} hanging columns taken off`)
+end
+
+-- Takes off threads, thin plates and crumbs of rock in the columns `cuts` of a square: cells that at most two of their six neighbors
+-- touch, and those with air on two opposite sides.
+local function trim(fill, materials, cuts, layers)
+	-- What the first round leaves of a thread goes in the second.
+	for _ = 1, 2 do
+		local loose = {}
+		for _, cut in cuts do
+			local a, b = cut[1], cut[2]
+			if a > 1 and a < SQUARE and b > 1 and b < SQUARE then
+				local own, west, east = fill[a], fill[a - 1], fill[a + 1]
+				for y = 2, layers - 1 do
+					if own[y][b] >= 0.4 then
+						local down, up = own[y - 1][b] >= 0.4, own[y + 1][b] >= 0.4
+						local north, south = own[y][b - 1] >= 0.4, own[y][b + 1] >= 0.4
+						local left, right = west[y][b] >= 0.4, east[y][b] >= 0.4
+						local count = (if down then 1 else 0)
+							+ (if up then 1 else 0)
+							+ (if north then 1 else 0)
+							+ (if south then 1 else 0)
+							+ (if left then 1 else 0)
+							+ (if right then 1 else 0)
+						if count <= 2 or not (down or up) or not (north or south) or not (left or right) then
+							table.insert(loose, { a, y, b })
+						end
+					end
+				end
+			end
+		end
+		for _, cell in loose do
+			fill[cell[1]][cell[2]][cell[3]] = 0
+			materials[cell[1]][cell[2]][cell[3]] = Enum.Material.Air
+		end
+	end
 end
 
 local function textures()
@@ -713,7 +891,7 @@ function Ground.write(yard, most)
 	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
-		local tops, looks = {}, {}
+		local tops, looks, cuts = {}, {}, {}
 		-- More on each side: the thin rock is found with the ground around it, and rock has to reach down to the ground of
 		-- the square beside this one.
 		local more = if isCliff(x, z) then REACH + 2 * THIN else 2
@@ -784,15 +962,18 @@ function Ground.write(yard, most)
 			if steep > most then
 				look = ROCK
 			end
-			-- The sun bleached what lies flat on top of a cliff.
-			local pale = if look == ROCK and steep < CELL * 0.6 then full - 1 else math.huge
+			-- The sun bleached what lies flat on top of a cliff, but not the lowest steps at its foot, or they look patched.
+			local over = if foot then height - foot[here] else 0
+			local isStep = over > 20 and over < 80
+			local pale = if look == ROCK and steep < CELL * 0.35 and not isStep then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
 			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
-			local cut = foot and cliff(all, wide, here, foot[here], across, along, wave)
+			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
+				table.insert(cuts, { a, b })
 				-- The cells from the ground up are one piece. What comes over the first gap hangs.
 				local isSolid, run = true, nil
 				for y = 1, layers do
@@ -829,6 +1010,7 @@ function Ground.write(yard, most)
 					else KINDS[layer(bottom + y * CELL, wave)].material
 			end
 		end
+		trim(fill, materials, cuts, layers)
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)

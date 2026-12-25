@@ -33,7 +33,8 @@ local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
-local BORDER: { [string]: number? } = { fade = 0.28, faint = 0.52, trace = 0.76 }
+local BORDER: { [string]: number? } =
+	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
 -- What most people in a sector of the stands wear. The tint of a segment says which sector it's in (stadium.py), and the lights
 -- there have the same hue (SECTORS in draw.py).
 local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#C4A154", "#8E6CA9", "#529EA3", "#B0564A" }
@@ -258,7 +259,8 @@ return function(
 		model.Name = item.name
 		-- Every player's device keeps all of them, or the far ones would be missing on the horizon. What is too low to be seen
 		-- from afar comes and goes with the player.
-		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble"
+		local isBlock = string.find(item.name, "CliffBlock") == 1
+		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble" or isBlock
 		model.ModelStreamingMode = if low then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Persistent
 		local root = Instance.new("Part")
 		root.Name = "Root"
@@ -354,6 +356,28 @@ return function(
 		end
 		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
 		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
+	end
+
+	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the
+	-- lowest ground under them.
+	local function laid(at: CFrame, model: Model): CFrame
+		local size = model:GetExtentsSize() * 0.3
+		local function under(side: Vector3): Vector3
+			local hit = workspace:Raycast(at.Position + side + Vector3.yAxis * 500, Vector3.yAxis * -1000, ground)
+			assert(hit, `There is no ground under a {model.Name}`)
+			return hit.Position
+		end
+		local right, left = under(at.RightVector * size.X), under(at.RightVector * -size.X)
+		local ahead, behind = under(at.LookVector * size.Z), under(at.LookVector * -size.Z)
+		local up = (right - left):Cross(ahead - behind).Unit
+		local lowest = math.min(right.Y, left.Y, ahead.Y, behind.Y)
+		if up.Y < 0.85 then
+			return at.Rotation + Vector3.new(at.X, lowest - 1, at.Z)
+		end
+		-- Over a hump it goes down to the lower one of the two lines.
+		local hump = math.abs(right.Y + left.Y - ahead.Y - behind.Y) / 4
+		local middle = (right + left + ahead + behind) / 4 - up - Vector3.yAxis * hump
+		return CFrame.fromMatrix(middle, (right - left).Unit, up)
 	end
 
 	-- The places of the wrecks are level, but a wall or a giant's leg stands on open land. Each small thing beside it goes up or
@@ -458,6 +482,8 @@ return function(
 			local group = items[place.piece].group
 			if group == "rock" or group == "tree" or group == "plant" then
 				at = seated(at, model, group ~= "rock")
+			elseif group == "rubble" then
+				at = laid(at, model)
 			end
 			model:PivotTo(at)
 			settle(model)

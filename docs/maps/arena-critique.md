@@ -11,6 +11,10 @@ the place of each fault. The bar is 8 on every point.
 | 3 | 6 to 7 | eleven lifts with nothing to go to in view, a giant like a warehouse wall, car stacks like printed boxes, a desert without plants or tracks, dead stadium lamps, four places on the same dark ground | a lost mech where a lift had no goal, openings with pistons and hoses in the giant, real pressed cars, sagebrush and dead trees, rows of footprints and drive marks, lamps and light lines that glow, a beam of light over each place in its color, chipped boulders |
 | 4 | 6 to 8 | dead mechs on their feet that look like enemies, no beam of light in half of the first views, a stadium that is the same on every side, empty roads, cliffs like a curtain with a painted stripe, printed car walls, a town no mech ever walked through, flat lifts, borders cut with scissors | dead mechs kneel, lie or stick in the sand, wider beams in 29 of 32 first views, eight sectors with a color and a number, stands with groups of people, four pictures on the screens, ruts, banks of earth, stones and oil on the roads, ledges, fallen blocks and rubble on the cliffs, pressed cars, a trail through the town, a steel frame around every lift, crumbled borders, mud plates of 2 to 3 studs |
 | 5 | 6 to 8, the air passed | sand that floats at every lift and is the same at all 32, footprints that stand up like slabs, cliffs wrapped in even round ledges of one red, roads that look plowed, light beams in near-twin colors, places with hard cut-out borders, bare boxes for the giant's ribs, walls that are plain from behind, rock covered with equal black cracks, exact copies side by side | three lift edges, footprints and ruts pressed into the ground, ledges with gaps and uneven heights, orange and pale layers, beams with gaps for every second color, three strips of color around each place, ribs and a spine like steel beams, girders and machines behind the walls, fewer and paler cracks, no neighbor twice, six lifts turned away from the giant |
+| 6 | 7 to 8, color, stadium and air passed | footprints that hardly differ from the ground, borders that still end in a line at two places, cliffs whose broken fronts are round, pale rock on round ledges, a rock picture without detail up close, five first views without a beam of light or a road, equal containers side by side, a hole in the hill of cars | footprints in a darker ground of their own, six strips by distance for each border, cliffs of layers that step in and out in blocks with flat sides, pale rock only on some flat layers, thin beds and holes in the rock picture, a beam in 31 of 32 first views, more kinds and paints of containers, houses and trucks |
+| 7 | 7 to 8, only rocks, wrecks and readability at 7 | two cliffs beside a lift with one round lip all around, black lines in the rock picture, a car hill whose upper half was printed, three first views without a beam of light, pale stripes that end like tape, stones like little pyramids | cliffs in square blocks without a lip that runs all around, a rock picture without steep steps, every pressed car modeled up to the top and across the corners, first views measured with the camera of the game, pale rock that gets thinner at its ends, broken stones, round corners on patches and footprints |
+| 8 | 7 to 8, only rocks and lifts at 7 | cliff feet that looked melted, one rock in front of the player with a blurred picture, two boulders that hung on a cliff, drifts of sand with a hard rim on a brown road, thin splinters on cliffs, lift floors that stood crooked in their frames (only in our drawing) | cliff feet in upright steps down to the ground, a rock picture with more grain and small holes, and flakes in places, no boulder over an edge, blown sand around each lift, no threads of rock |
+| 9 | 8, only rocks at 7 | low shelves with soft slabs instead of blocks, a sharp ridge of sand where rock starts on gentle land, slivers one cell thick, a patch with the color of sand on a wall and a stretched picture on one rock (both only in our drawing) | shelves and gentle cliff feet break into blocks too, rock starts softly on gentle land, plates one cell thick come off |
 
 ## The references
 
@@ -27,18 +31,30 @@ the place of each fault. The bar is 8 on every point.
   middle, at most 3,000 studs away and large enough to go to. `arena_places.py` puts one there and picks the direction.
 - The simple copy for weak phones stays under the ground as Roblox builds it, not under the height map. It stuck out of the cliffs
   as smooth wedges in 8 of 22 pictures from a playtest. `real_ground.luau` measures that ground without Studio.
-- What people walk and drive past from a cockpit is modeled, never printed: a flat picture of a car on a box is seen at once.
+- What people walk and drive past from a cockpit is modeled up to its top, never printed: a flat picture of a car on a box is seen at once.
 - A dead mech never stands on its feet with a whole body and clean paint, or players shoot at it.
-- A cliff has ledges at uneven heights that stand out 12 to 24 studs and throw a shadow, and pieces that fell out of it. A layer in
-  another color is a ledge too, never only a stripe. Ledges hang at least 80 studs over the ground. None runs all the way around a
-  cliff: about half of each is gone, and its gaps don't line up with those of the next one.
-- Cracks in a picture of rock differ in width from a hair to 3 studs and are closed over most of their length. Equal dark lines look
+- A cliff is a stack of hard and soft layers of different height. The hard ones stand out up to 40 studs and throw a shadow, and the
+  soft ones step back (`WALL` in `arena_ground.luau`). All of them break off in blocks with flat sides and sharp corners, whose gaps
+  don't line up with those of the next layer. Shelves added to a smooth cliff look like tubes. A layer in another color steps in or
+  out too, never only a stripe. The foot of a cliff
+  breaks into upright steps too, or it looks melted, and the steps get lower where the slope gets flat, or they stand there as thin walls.
+  Nothing hangs out by more than 16 studs under a height of 80 studs over the ground.
+- Cracks in a picture of rock are a hair to half a stud wide and closed over most of their length, and no step in it is steep. Equal dark lines look
   like pen strokes.
 - Players can tell from every spot which side of the arena they are on: each eighth of the wall has its own light and number.
+- A boulder lies on the ground with its whole size. One over an edge seems to hang on the cliff (`on_top` in `arena_places.py`), and a big round one near an edge seems to slide off.
+- A picture that repeats gets judged from near and from far. The same small flake everywhere is sharp up close and looks like fur from 100
+  studs on.
+- Sand lies on sand: a drift on the brown earth of a road looks cut out, so the ground under it is blown sand as well.
 - Lamps glow, and each place has a light in its own color that stands over the hills. Colors that are close to each other differ in
   a second way: one beam is solid, the other has gaps.
-- The ground of a place fades into the sand over three strips of about 30 studs, each with a ragged edge of its own.
-- What players see in every match, such as the edge of their lift, comes in at least three versions.
+- The ground of a place fades into the sand over six strips that go by the distance to its edge, each 11 to 25 studs wide with a
+  ragged edge of its own. With three, the outer one still ended in a line.
+- What players see in every match, such as the edge of their lift, comes in at least three versions. No two neighbors within 65 studs
+  have the same shape and paint (`put` in `draw.py`).
+- The first view from a lift has a beam of light and a road in it, near its middle. Measure and draw it with the camera of the game: 200
+  studs behind the mech, 175 over the ground, 70 degrees from top to bottom.
+- A mech presses the ground darker: a footprint has about four fifths of the brightness around it, or nobody sees it.
 - Draw every large piece from behind and from close by too. The giant's ribs and the walls of steel were plain where nobody had looked.
 - A road is part of the ground: ruts up to 6 studs deep with a lip of earth, and pushed-up earth at its sides
   (`rutted` in `arena_export.py`). Drive marks laid on top look like boards. A lane has one pair of ruts, pale with dust and lost in
