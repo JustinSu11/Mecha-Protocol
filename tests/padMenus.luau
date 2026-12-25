@@ -3,6 +3,7 @@
 -- The real Pad module runs here against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local task = require("@lune/task")
 local roblox = require("@lune/roblox")
 local PadPick = require("../src/shared/PadPick")
 
@@ -346,8 +347,16 @@ Pad.addMenu(menuEdge, function()
 	unfold(false)
 	return was
 end)
+-- FIGHT stands at the bottom middle. From the left edge there is nothing further left, so the pick stays: it jumped to
+-- FIGHT, and the next A queued a match.
+local fight = edgeButton(560, 640, 260)
+Pad.addMenu(fight)
 press(Enum.KeyCode.DPadLeft)
 assert(GuiService.SelectedObject == menuEdge, "left on the D-pad doesn't go to the menu's button")
+for _, button in { shopEdge, menuEdge, settingsEdge } do
+	assert(button.NextSelectionLeft == button, "left from the left edge goes somewhere else")
+end
+assert(fight.NextSelectionLeft == settingsEdge, "left from FIGHT doesn't go to the left edge")
 assert(menuEdge.NextSelectionUp == shopEdge, "up from the menu isn't the shop")
 assert(menuEdge.NextSelectionDown == settingsEdge, "down from the menu isn't the settings")
 unfold(true)
@@ -366,7 +375,24 @@ press(Enum.KeyCode.ButtonB)
 assert(GuiService.SelectedObject == nil, "B doesn't leave the menu's button")
 Pad.toMenu(grid[1])
 assert(GuiService.SelectedObject == nil, "a finger on the menu gives a controller's selection")
-for _, button in { settingsEdge, shopEdge, menuEdge } do
+beat(0.02)
+-- In a mech MENU and SETTINGS are gone and leaving is above the shop. There View selects the shop, and the D-pad goes on
+-- from it.
+local leaveEdge, inviteEdge = edgeButton(16, 252, 168), edgeButton(16, 340, 168)
+for _, button in { leaveEdge, inviteEdge } do
+	Pad.addMenu(button)
+end
+menuEdge.Visible, settingsEdge.Visible = false, false
+-- For a moment after a window closes nothing can be selected.
+task.wait(0.3)
+GuiService.SelectedObject = shopEdge
+beat(0.02)
+assert(shopEdge.NextSelectionDown == inviteEdge, "down from the shop goes to a menu that a mech doesn't have")
+assert(shopEdge.NextSelectionUp == leaveEdge, "up from the shop isn't leaving")
+GuiService.SelectedObject = nil
+beat(0.02)
+leaveEdge.Visible, inviteEdge.Visible = false, false
+for _, button in { settingsEdge, shopEdge, menuEdge, fight } do
 	button.Visible = false
 end
 

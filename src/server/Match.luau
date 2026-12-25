@@ -636,13 +636,16 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		return rows
 	end
 
+	-- The squad that stood when all others were gone.
+	local lastSquad: number? = nil
 	local function announceWinner(): number?
 		local survivors: { { squad: number, score: number } } = {}
 		local scores, alive = tally()
 		for squad in alive do
 			table.insert(survivors, { squad = squad, score = scores[squad] })
 		end
-		local winner = Standings.winner(survivors)
+		-- Whoever outlived everyone else has won, also when one of their last shells still gets the winner.
+		local winner = Standings.winner(survivors) or (if clock.contested and #survivors == 0 then lastSquad else nil)
 		local names: { string } = {}
 		for player, squad in squadOf do
 			if squad == winner then
@@ -772,6 +775,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end)
 			Fights.tick()
 			payTheDestroyed()
+			if alive > 0 then
+				lastSquad = if alive == 1 then next(working) else nil
+			end
 		end
 
 		local least = needed
@@ -855,7 +861,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 
-		if clock.phase == "Fight" then
+		-- It leaves a winner alone.
+		if clock.phase == "Fight" and not clock.decided then
 			guard("The closing circle", function()
 				-- No squad has the number 0, so these are all working mechs.
 				ArenaStorm.step(clock.timeLeft, seconds, alive, hasPlayers, enemiesOf(0))

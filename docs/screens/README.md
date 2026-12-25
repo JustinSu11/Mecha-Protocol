@@ -107,7 +107,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 
 ## Alerts and boosts
 
-Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
+Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game. Since 2026-12-25 a rare part has a silent card at the top in the middle instead, so the rare-drop frame shows the old form. See [Server alerts](../DESIGN.md).
 
 | What | PC above, phone sideways below |
 | --- | --- |
@@ -306,7 +306,7 @@ On an upright phone the five tabs get a line of their own, and the search moves 
 
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. `border-1.png` to `border-12.png` and `star.png` are the level borders, which `models/borders/borders.py` builds. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
 
 ## Fight HUD: weapon energy
 

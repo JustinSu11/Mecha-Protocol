@@ -362,20 +362,20 @@ local function rows(screen: any, size: number, place: number?): ({ string }, { s
 	return names, lit
 end
 
--- A computer's table has room for 8 fighters.
+-- A computer's table has room for 8 fighters. Someone further down comes last in it, without a number: on 2026-12-25 the
+-- title said "12th of 16" and the table "10." about the same player, because one goes by time and the other by score.
 local eight = "Bot1, Bot2, Bot3, Bot4, Bot5, Bot6, Bot7, "
 for _, size in { 1, 2, 3 } do
 	for _, place in { 9, 32 } do
 		local names, lit = rows(computer, size, place)
-		assert(table.concat(names, ", ") == `{eight}{place}. Pat`, table.concat(names, ", "))
-		assert(table.concat(lit) == `{place}. Pat`)
+		assert(table.concat(names, ", ") == eight .. "Pat" and table.concat(lit) == "Pat", table.concat(names, ", "))
 	end
 	local names, lit = rows(computer, size, 8)
 	assert(table.concat(names, ", ") == eight .. "Pat" and table.concat(lit) == "Pat", table.concat(names, ", "))
 end
 -- However small the screen, their own row is in it and lit.
 local names, lit = rows(phone, 1, 25)
-assert(names[#names] == "25. Pat" and table.concat(lit) == "25. Pat", table.concat(names, ", "))
+assert(names[#names] == "Pat" and table.concat(lit) == "Pat", table.concat(names, ", "))
 
 -- A pilot with a name tag. The player gets a new body when they wake up, which can be while the results show.
 local function pilot(): (any, any)

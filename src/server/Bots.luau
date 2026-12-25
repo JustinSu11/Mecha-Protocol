@@ -62,7 +62,9 @@ type Bot = {
 	backOutUntil: number,
 	-- Since when a melee bot is on its enemy and hitting it.
 	onSince: number?,
-	-- Where one on wheels or tracks wants to go while it chases its enemy, in radians, and how fast that turns.
+	-- How one on wheels or tracks wanted to go while it chases its enemy, the newest course first, and which way it goes for
+	-- that now, in radians, and how fast that turns.
+	courses: { Vector3 },
 	heading: number?,
 	turning: number,
 	-- Whether it holds the boost key, and its boost meter.
@@ -380,11 +382,12 @@ local function chase(
 	local flat = Vector3.new(1, 0, 1)
 	local top = speed * (if BotBrain.canBoost(bot.meter.left, bot.boosts, false) then Boost.SPEED else 1) + push
 	local strafes = target:GetAttribute("Steer") == "strafe"
-	local wanted = BotBrain.chase(way * flat, going * flat, strafes, MechDrive.braking(mech), top)
+	table.insert(bot.courses, 1, BotBrain.chase(way * flat, going * flat, strafes, MechDrive.braking(mech), top))
+	local wanted = BotBrain.late(bot.courses, bot.skill.lag, THINK_EVERY)
 	local heading = math.atan2(-wanted.X, -wanted.Z)
 	bot.turning = if bot.heading then BotBrain.turning(heading, bot.heading, bot.turning, THINK_EVERY) else 0
 	bot.heading = heading
-	local aim = heading + bot.turning * BotBrain.LATE
+	local aim = heading + bot.turning * (BotBrain.LATE + bot.skill.lag)
 	local facing = Vector3.new(-math.sin(aim), 0, -math.cos(aim))
 	local fast = wanted:Dot(root.CFrame.LookVector)
 	bot.direction, bot.facing = facing * math.clamp(fast / speed, 0, 1), facing
@@ -532,6 +535,7 @@ local function think(mech: Model, bot: Bot, now: number)
 	end
 	if not isChasing then
 		bot.heading = nil
+		table.clear(bot.courses)
 	end
 	-- One that cuts or punches its enemy is where it wants to be.
 	if isOn or (position - bot.cagedFrom).Magnitude > CAGE then
@@ -646,6 +650,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		movedAt = os.clock(),
 		backOutUntil = 0,
 		onSince = nil,
+		courses = {},
 		heading = nil,
 		turning = 0,
 		boosts = false,

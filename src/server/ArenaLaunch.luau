@@ -127,7 +127,7 @@ end
 local function standHeight(model: Model): number
 	local height = model:GetAttribute("Height")
 	assert(typeof(height) == "number", `{model.Name} has no height`)
-	return height + 2
+	return height
 end
 
 -- Whether a mech or pilot goes down with the airlock's floor, or is down there already.

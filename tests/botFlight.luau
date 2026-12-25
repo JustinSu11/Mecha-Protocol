@@ -40,6 +40,10 @@ end
 local roll = 0
 local ticks: { (number) -> () } = {}
 local function none() end
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local environment: { [string]: any } = {
 	typeof = function(value): string
 		return if type(value) == "userdata" then "Vector3" else type(value)
@@ -59,7 +63,7 @@ local environment: { [string]: any } = {
 				}
 			end
 			local at = highest(from.Z, from.Z, from.Y, from.Y + way.Y)
-			return if at then { Position = Vector3.new(from.X, at, from.Z) } else nil
+			return if at then { Position = Vector3.new(from.X, at, from.Z), Instance = GROUND } else nil
 		end,
 		Blockcast = function(_, start, size, way)
 			local half = (math.abs(start.RightVector.Z) * size.X + math.abs(start.LookVector.Z) * size.Z) / 2
@@ -72,7 +76,9 @@ local environment: { [string]: any } = {
 				return if hanging and isHit then { Distance = hanging.low - from.Y } else nil
 			end
 			local at = highest(from.Z - half, from.Z + half, from.Y, from.Y + way.Y)
-			return if at then { Position = Vector3.new(from.X, at, from.Z), Distance = from.Y - at } else nil
+			return if at
+				then { Position = Vector3.new(from.X, at, from.Z), Distance = from.Y - at, Instance = GROUND }
+				else nil
 		end,
 	},
 	RaycastParams = {

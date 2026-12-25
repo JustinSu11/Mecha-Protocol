@@ -103,6 +103,9 @@ function Pictures.show(view: ViewportFrame, model: Model)
 		load(model)
 		-- The picture may show something else by now.
 		if model.Parent == view then
+			-- Roblox can keep the empty picture it drew before the meshes came. Putting the model in again draws it anew.
+			model.Parent = nil
+			model.Parent = view
 			Pictures.done(view)
 		end
 	end)

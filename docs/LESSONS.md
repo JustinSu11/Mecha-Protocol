@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L76. The mechs are the giants, everywhere
+### L79. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -672,4 +672,31 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Build the whole picture, then put the game's screen next to it at the same size and list every difference. Letters come out a third too small when a design's pixels go straight into TextSize, so sizes go through `TextPx`. Cards in a grid drop to the next line on screens that are drawn bigger, so grids use `ShopUi.fill` or `TvScale.cell`.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/textPx.luau`
+- **Repeats:** 0
+
+### L76. An opening is music, not only noises
+
+- **Meant:** Justin turned down both sounds of the first crate film and all crate openings, and wants them to sound like gacha pulls and crates in real games. We had asked for steel, fire and impacts, and nothing else. In those games the noise turns into a clear chord when the prize shows up.
+- **Sure:** my reading
+- **Do:** Before asking for a sound, measure what the games Justin names do at each moment, and put it into the request. An opening gets real instruments in one key, a climb, a short gap, and a chord that rings out.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
+- **Repeats:** 0
+
+### L77. In a film nothing jumps, not the sound and not the color
+
+- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next.
+- **Sure:** my reading
+- **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
+- **Repeats:** 0
+
+### L78. A reward has to look like a prize, not like a shape
+
+- **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
+- **Sure:** my reading
+- **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
 - **Repeats:** 0

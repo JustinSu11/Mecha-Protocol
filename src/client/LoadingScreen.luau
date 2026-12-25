@@ -34,8 +34,8 @@ local NAME_TEXT, NAME_GAP, TIP_TEXT, STEP_TEXT, GAP =
 	pick(84, 46), pick(26, 16), pick(18, 13), pick(14, 11), pick(20, 9)
 local BAR, BAR_GAP = pick(5, 4), pick(8, 5)
 local PANEL_WIDE, PANEL_PAD, PANEL_GAP = pick(300, 196), pick(16, 8), pick(16, 7)
-local BADGE, BADGE_GAP, WHO_TEXT, TITLE_TEXT = pick(52, 36), pick(10, 6), pick(18, 13), pick(14, 11)
-local ROW_GAP, HEAD_TEXT, REST_TEXT = pick(8, 3), pick(14, 11), pick(15, 12)
+local BADGE, BADGE_GAP, WHO_TEXT, TITLE_TEXT = pick(46, 32), pick(18, 12), pick(18, 13), pick(14, 11)
+local ROW_GAP, HEAD_TEXT, REST_TEXT = pick(16, 8), pick(14, 11), pick(15, 12)
 
 type Pilot = { player: Player, name: string, level: number, title: string, isMine: boolean }
 

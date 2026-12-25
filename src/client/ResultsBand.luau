@@ -350,12 +350,11 @@ function ResultsBand.create(parent: Instance): Band
 		local rows = Scoreboard.sorted(board)
 		local most = math.clamp((height - HEADER_HEIGHT) // (ROW_HEIGHT + 2), 1, ROWS)
 		shape(header, 0, HEADER_HEIGHT, HEADER_TEXT)
-		-- Someone further down than the table is long takes its last row, with their place before their name.
+		-- Someone further down than the table is long takes its last row. Their place by score isn't the one in the title,
+		-- which goes by who stood longest, so the table doesn't say it.
 		for at = most + 1, #rows do
 			if rows[at].id == player.UserId then
-				local mine = table.clone(rows[at])
-				mine.name = `{at}. {mine.name}`
-				rows[most] = mine
+				rows[most] = rows[at]
 				break
 			end
 		end
@@ -431,7 +430,7 @@ function ResultsBand.create(parent: Instance): Band
 		place(levelPlate, 0, y, width, pick(82, 58))
 		badge.show(results.level)
 		place(badge.frame, side, pick(8, 4), size, size)
-		local x = side + size + pick(10, 6)
+		local x = side + size + pick(16, 11)
 		local crateSize = pick(46, 32)
 		local room = width - x - crateSize - pick(18, 12)
 		place(crate, width - crateSize - pick(10, 6), pick(10, 5), crateSize, crateSize)

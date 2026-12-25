@@ -323,7 +323,6 @@ local client = {
 	Draft = pageDraft,
 	PartCard = { paint = function() end },
 	ShopUi = Ui,
-	UiSounds = { result = function() end },
 	TvScale = {
 		size = function()
 			return Vector2.new(844, 338)

@@ -11,7 +11,6 @@ local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local PurchaseShow = {}
@@ -41,7 +40,6 @@ local function showWords(what: string)
 	Ui.stroke(words)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	Ui.pop(words)
-	UiSounds.play("Success")
 	task.wait(WORDS_TIME)
 	gui:Destroy()
 end

@@ -41,7 +41,7 @@ local stubs: { [string]: any } = {
 		play = nothing,
 		floor = nothing,
 	},
-	GameSounds = { play = nothing, hit = nothing, voiced = nothing },
+	GameSounds = { play = nothing, hit = nothing },
 	Missiles = { listen = nothing },
 	Shells = {},
 	-- Without a bubble that this device knows, every shot is on the armor.

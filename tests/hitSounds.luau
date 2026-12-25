@@ -53,9 +53,6 @@ local stubs: { [string]: any } = {
 		hit = function(on, _, _, id)
 			table.insert(heard, `{id} on {on.Name}`)
 		end,
-		voiced = function(name)
-			table.insert(heard, name)
-		end,
 	},
 	Missiles = {
 		listen = function(run)

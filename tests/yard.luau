@@ -484,6 +484,9 @@ for _, gun in guns do
 	local full = health(dummy)
 	shoot(shooter, gun, dummy.blocks[9].Position)
 	assert((health(dummy) < full) == not mends, `{gun} on a target in the yard`)
+	-- It pays nothing, and its pilot sees the damage anyway.
+	local practiced = shooter:GetAttribute("Practiced") or 0
+	assert((practiced > 0) == not mends, `{gun} shows {practiced} damage on a target in the yard`)
 	isUntouched(other, `{gun} at a target beside another player`)
 
 	-- In a practice arena everything is as before.
