@@ -11,7 +11,7 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 ## A. Make the file (25 minutes)
 
 1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test tmp/arena-look`, `git archive` each.
-   `tmp/hangar-place` has to be at 0ccc082a or newer, `tmp/yard-test` at 13c18a81 or newer.
+   `tmp/hangar-place` has to be at 0ac7e82b or newer, `tmp/yard-test` at 13c18a81 or newer.
 2. Copy `D:\projects\mp-alpha-copies-20261224\everything-arena.rbxl` (48,738,046 bytes, the new arena is in it) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
    `CloakSwap.rbxmx`. Open the copy.
 3. In Edit, one after the other, and keep all lines:
@@ -22,6 +22,9 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
    On a WRONG line: write me the lines at once and go on with the next one.
    **Write down the seconds of each. The same steps run in the shared place later, so say what was awkward.**
 4. Take the attributes of these steps away, save the file, close the window.
+   **The arena's far backdrop** in this file is up to 60 studs too fat and shows over the real wrecks. It gets new models, so it's no find. For A to C hide it: in
+   Edit, `for _, m in workspace.SoloYard.Arena:GetDescendants() do if m:IsA("SpecialMesh") and m.Parent:IsA("BasePart") then m.Parent.Transparency = 1 end end`, only
+   in `everything-test.rbxl` after step 5. For D leave it visible.
 5. In the folder of `tmp/everything-round`: `rojo build default.project.json -o ../code.rbxl`, then
    `lune run tmp/everything-round/place.luau ../everything-map.rbxl ../code.rbxl ../everything-test.rbxl`.
    In Play, Output has to show `HEAL ready`, `PACE ready`, `STORM ready`, `GIVE ready`, `STEPS ready` and `SOUND ready`. Keep every red error, and every line that
@@ -39,7 +42,7 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
    Calamity everywhere. Is Forbidden or Cataclysm still written as a grade anywhere? Nothing may be sold as a hover pad.
 8. **Build.** Open the builder with the starter mech. Add a rotor, a wing on both sides, a cloaking part. Do they show their models, do the wings mirror?
    Undo, save. Copy Buzzsaw from the archive: the copied line can be read and COPY stays in view.
-9. **Yard.** Climb in, ride the lift, drive out. TEST, shoot two targets, cloak on and off. Boost with thrusters.
+9. **Yard.** Climb in, ride the lift, drive out. In the mech, open the shop: keys 1 to 6 switch its tabs, not the weapon. TEST, shoot two targets, cloak on and off. Boost with thrusters.
 10. **Match 1 with Buzzsaw.** Press FIGHT in the yard. Loading screen, lift up, walls sink. Do all bots get out and drive? Fight: cut one, kill repair
     shows. Drive over small houses. Read the closing edge: the line lies on the hills, the wall has no gap to the ground. Stay to the end if you can.
     A won fight never says MECH DESTROYED. Results, reward window: **with it open, press E at the rig. It closes by itself and FIGHT is free.**
@@ -59,7 +62,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 16. Smallest iPhone, sideways: hangar with the menu open and shut, builder, a fight with the starter mech and with the flyer (are up and down reachable?),
     results. The same phone upright: hangar, shop page, fight. iPad upright: shop and builder. Pictures of all.
-17. Controller (Studio's controller emulator): from spawn through MENU, build desk, FIGHT, a shot, the results and back, without a mouse.
+17. Controller (Studio's controller emulator): from spawn through MENU, build desk, FIGHT, a shot, the results and back, without a mouse. In an armed mech in the
+    yard with two kinds of guns: can you still get to SHOP and MENU? With the shop open: does the D-pad move between its buttons, and does the weapon stay the same?
 
 ## D. Frame rate with 32 mechs (nothing else in Play on this PC, I say when)
 
