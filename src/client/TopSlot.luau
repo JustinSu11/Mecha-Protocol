@@ -71,6 +71,10 @@ function TopSlot.blockers(over: GuiBase2d): { NoticeLayout.Rect }
 			end
 		end
 	end
+	-- The shop, the menu and the settings. A phone on its side has them at the top left.
+	for _, button in HangarMenu.column() do
+		add(button)
+	end
 	local screen = TvScale.size(over)
 	for _, name in { "ClanAlert", "SquadAlert" } do
 		local invite = screens:FindFirstChild(name)
