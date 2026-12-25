@@ -131,60 +131,58 @@ def crust():
     return light * shade(height, 0.8), height, 0.02
 
 
-def road():
-    """Earth that heavy machines pressed flat: worn plates, a few stones, and the prints of tracks."""
+def broken(count, squash, seed, bend=0.006):
+    """Pieces that stone broke into, `squash` times as wide as they are high. For each pixel: how far its piece stands out, how
+    much it leans to a side and up, all from -1 to 1, and how far the pixel is from the border of its piece."""
+    pick = np.random.default_rng(seed)
+    points = pick.random((count, 2))
     y, x = np.mgrid[0:SIDE, 0:SIDE] / SIDE
-    height = rough(0.09, 41) * 0.0016 + rough(0.01, 42) * 0.0003
-    light = 0.8 + rough(0.12, 43) * 0.06 + rough(0.015, 44) * 0.035
-    for k, (across, along, phase) in enumerate(((1, 2, 0.1), (2, -1, 0.43), (1, 2, 0.19))):
-        # A track is a band with bars across it. Whole numbers of turns keep it seamless.
-        far = np.abs(((x * across + y * along + phase + soft(0.3, 45 + k) * 0.02) % 1) - 0.5) / np.hypot(across, along)
-        band = smooth(0.03, 0.022, far) * smooth(-0.4, 1.4, soft(0.13, 50 + k) + soft(0.02, 57 + k) * 0.35)
-        bars = smooth(0.25, 0.4, np.abs((((x * -along + y * across) * 26) % 1) - 0.5))
-        height -= band * (0.0014 + bars * 0.0018)
-        light -= band * (0.05 + bars * 0.07)
-    high, bright = stones(420, 0.002, 0.014, 56)
-    height += high * 0.6
-    light = np.where(high > 0, 0.86 * bright, light)
-    return light * shade(height, 0.7), height, 0.03
+    x = x + soft(0.05, seed + 1) * bend + rough(0.012, seed + 2) * bend * 0.18
+    y = y + soft(0.05, seed + 3) * bend + rough(0.012, seed + 4) * bend * 0.18
+    around = np.concatenate([points + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    far, which = cKDTree(around * (1, squash)).query(np.c_[x.ravel(), y.ravel() * squash], k=2, workers=-1)
+    first = which[:, 0]
+    u, v = ((x.ravel() - around[first, 0]).reshape(SIDE, SIDE), (y.ravel() - around[first, 1]).reshape(SIDE, SIDE))
+    wide = np.sqrt(1 / (count * squash)) * squash
+    piece = (first % count).reshape(SIDE, SIDE)
+    side, up = pick.uniform(-1, 1, count)[piece], pick.uniform(-1, 1, count)[piece]
+    return pick.uniform(-1, 1, count)[piece], side * u / wide, up * v / wide * squash, side, ((far[:, 1] - far[:, 0]) / wide).reshape(SIDE, SIDE)
+
+
+def road():
+    """Earth that heavy machines pressed flat: trodden clods, dust and small stones in it. It has no direction, because the same
+    picture lies under roads that run every way. The tracks on it are pieces of their own (`steps` in rocks.py)."""
+    clods = np.abs(rough(0.03, 46, octaves=4))
+    pressed = smooth(-0.8, 1.0, soft(0.07, 43) + soft(0.02, 44) * 0.35)
+    height = rough(0.06, 47) * 0.0016 + clods * (0.0012 - 0.0007 * pressed) + rough(0.006, 50, octaves=3) * 0.0001
+    light = 0.78 + 0.035 * pressed + clods * 0.03 + rough(0.007, 48, octaves=3) * 0.013 + soft(0.13, 49) * 0.015
+    high, bright = stones(2600, 0.0014, 0.0075, 56, smooth(-0.4, 1.4, soft(0.09, 57)) + 0.08)
+    height += high * 0.45
+    light = np.where(high > 0, light * (0.72 + 0.3 * bright), light)
+    return light * shade(height, 0.5), height, 0.03
 
 
 def rock():
-    """A cliff from the side: hard and soft layers of uneven thickness, broken by cracks from top to bottom."""
-    y = np.mgrid[0:SIDE, 0:SIDE][0] / SIDE
-    pick = np.random.default_rng(61)
-    thick = np.array([0.5, 2.6, 0.9, 1.6, 0.4, 3.2, 0.7, 1.3, 0.35, 2.0, 0.6, 1.1])
-    ends = np.cumsum(thick) / thick.sum()
-    level = (y + soft(0.3, 62) * 0.012 + soft(0.07, 63, (0.6, 1)) * 0.004 + rough(0.02, 64) * 0.0015) % 1
-    index = np.searchsorted(ends, level) % len(ends)
-    starts = np.r_[0, ends[:-1]]
-    within = (level - starts[index]) / (thick[index] / thick.sum())
-    out, tone = pick.uniform(-1, 1, len(ends))[index], pick.uniform(0.8, 1.08, len(ends))[index]
-    # Every layer broke along lines of its own, and a few cracks go through many of them.
-    x = np.mgrid[0:SIDE, 0:SIDE][1] / SIDE + soft(0.12, 65, (1, 0.7)) * 0.006 + rough(0.02, 66) * 0.0016
-    gap, block = np.ones((SIDE, SIDE)), np.zeros((SIDE, SIDE))
-    for k, share in enumerate(thick / thick.sum()):
-        here = index == k
-        count = round(1 / (share * pick.uniform(1.0, 1.9)))
-        lines = (np.arange(count) + pick.uniform(0, 0.75, count)) / count
-        far, which = cKDTree(np.r_[lines - 1, lines, lines + 1][:, None]).query((x[here] % 1)[:, None], workers=-1)
-        gap[here] = far
-        side = (x[here] % 1) > np.r_[lines - 1, lines, lines + 1][which]
-        block[here] = pick.uniform(-1, 1, count)[(which % count + side) % count]
-    # A crack is open in one place and closed in the next, and so is the gap between two layers. Even lines around every block
-    # look drawn, and one long crack shows where the picture repeats.
-    open_ = smooth(-0.9, 0.9, soft(0.05, 70, (0.5, 1)))
-    wide = 0.0022 + 0.0035 * smooth(0.2, 1.4, soft(0.09, 71, (0.5, 1)))
-    cracks = 1 - open_ * (1 - smooth(0, wide, gap))
-    edge = smooth(-1, 0.8, soft(0.06, 72, (1, 0.5)))
-    lip = 1 - edge * (1 - smooth(0, 0.1, within) * smooth(1, 0.93, within))
-    # Thin beds that follow the layers and fade in and out.
-    line = np.random.default_rng(73).standard_normal(260)
-    beds = np.interp((level * 260) % 260, np.arange(261), np.r_[line, line[0]]) * smooth(-0.6, 1.6, soft(0.07, 74, (1, 0.35)))
-    pits = rough(0.035, 68, (1, 1.3), 6)
-    chips = np.minimum(pits + 0.7, 0)
-    height = out * 0.006 + block * 0.003 + cracks * 0.006 + lip * 0.004 + beds * 0.0007 + pits * 0.0006 + chips * 0.0008
-    light = tone * (0.72 + 0.14 * cracks + 0.13 * lip) * (1 + block * 0.05) * (1 + beds * 0.03 + pits * 0.022 + chips * 0.03)
+    """A cliff from the side: stone that split from top to bottom into tall pieces of uneven width, and each of them again into
+    smaller ones, as in Sand Land's red canyon. Every piece has a flat face that leans its own way, so the light shows them, not
+    drawn lines. The color bands come from LAYERS in arena_ground.luau."""
+    big, big_side, big_up, turned, far = broken(34, 0.22, 61, 0.012)
+    mid, mid_side, mid_up, leant, near = broken(210, 0.5, 71, 0.007)
+    small, small_side, small_up, tilted, _ = broken(1500, 0.8, 81, 0.004)
+    # The small pieces show where the face of a big one broke off, and the rest of it is worn smooth.
+    raw = smooth(-0.5, 1.1, soft(0.1, 91, (1, 0.6)) + soft(0.03, 92) * 0.3)
+    height = big * 0.0065 + (big_side + big_up * 0.4) * 0.007
+    height += (mid * 0.0026 + (mid_side + mid_up * 0.5) * 0.0034) * (0.35 + 0.65 * raw)
+    height += (small * 0.0008 + (small_side + small_up) * 0.0011) * raw
+    pits = rough(0.03, 68, (1.15, 0.85), 6)
+    fine = rough(0.004, 70, octaves=3)
+    height = ndimage.gaussian_filter(height, 1.5, mode="wrap") + pits * 0.0006 + fine * 0.00012
+    # A few deep cracks between the big pieces, open in one place and closed in the next.
+    open_ = smooth(0.35, 1.5, soft(0.07, 94, (1, 0.5)))
+    crack = open_ * smooth(0.05 + 0.03 * open_, 0.0, far)
+    height -= crack * 0.006
+    light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
+    light = light * (1 + pits * 0.022 + fine * 0.016) - crack * 0.16
     return light * shade(height, 0.5), height, 0.03
 
 
