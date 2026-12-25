@@ -44,7 +44,7 @@ same(words(49, 50), {
 same(words(119, 120), {
 	"Level 120",
 	"Open the crate",
-	"border: The Forbidden | Your new border and title",
+	"border: Walking Calamity | Your new border and title",
 	"crate: Warden Crate | One crate for every level",
 })
 same(words(129, 130), {
@@ -116,7 +116,7 @@ local function page(level: number): (number, number?, number)
 	return owned, mine, stars
 end
 local titles = LevelShow.borders(1)
-assert(titles[1].title == "Junkyard Dog" and titles[12].title == "The Forbidden", "each with its title")
+assert(titles[1].title == "Junkyard Dog" and titles[12].title == "Walking Calamity", "each with its title")
 local owned, mine, stars = page(1)
 assert(owned == 0 and mine == nil and stars == 0, "level 1 has none")
 owned, mine, stars = page(25)

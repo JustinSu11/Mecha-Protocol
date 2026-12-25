@@ -1191,11 +1191,11 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local part = Parts.list[picked]
 			local grade = Ui.gradeColor(part.grade)
 			local left = view.left[picked] or 0
-			-- "HoverPad" reads as two words.
+			-- "SpiderLeg" reads as two words.
 			local job = string.gsub(Parts.jobs[picked], "(%l)(%u)", "%1 %2")
 			-- A body block has a kind instead of a grade.
 			local block = Parts.block[picked]
-			local rank = if block then `{block} block` else Grades.names[part.grade]
+			local rank = if block then `{block} block` else Grades.shown[part.grade]
 			local rankColor = if block then colors.dim:ToHex() else Ui.gradeText(part.grade):ToHex()
 			detailStrip.BackgroundColor3 = grade
 			detailStrip.Text = string.upper(if block then rank else `{rank} · {job}`)

@@ -158,19 +158,22 @@ local list: { [string]: Set } = {
 			{ name = "Crusher", pays = "15% less health", passive = "Crush", times = { health = 0.85 } },
 		},
 	},
-	HoverPad = {
-		order = "ADBCCBADBDCA",
+	Rotor = {
+		order = "ABDCDCABBADC",
 		styles = {
-			{ name = "Floater" },
+			{ name = "Rotor" },
 			{ name = "Racer", gains = "20% faster", pays = "30% less health", times = { speed = 1.2, health = 0.7 } },
 			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
-			{
-				name = "Glider",
-				gains = "Drifts about half as much",
-				pays = "10% slower",
-				times = { speed = 0.9 },
-				sets = { hold = 0.7 },
-			},
+			{ name = "Armored", gains = "30% more health", pays = "20% slower", times = { health = 1.3, speed = 0.8 } },
+		},
+	},
+	Wing = {
+		order = "ADCBBCDACABD",
+		styles = {
+			{ name = "Wing" },
+			{ name = "Swift", gains = "20% faster", pays = "30% less health", times = { speed = 1.2, health = 0.7 } },
+			{ name = "Lifter", gains = "Carries 40% more", pays = "20% slower", times = { carry = 1.4, speed = 0.8 } },
+			{ name = "Sturdy", gains = "50% more health", pays = "20% slower", times = { health = 1.5, speed = 0.8 } },
 		},
 	},
 	Cannon = {

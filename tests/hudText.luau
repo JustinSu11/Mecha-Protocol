@@ -125,6 +125,41 @@ local old = inYard(false, 0)
 old.hasYard = false
 assert(HudText.barFight(old, true, nil) == nil, "A map without a yard has a FIGHT button")
 
+-- Queued with the players of all servers, the clock counts down to when the match is made at the latest. This server's
+-- own match says nothing about it.
+local function searching(left: number): HudText.State
+	local state = inYard(true, 0, 0)
+	state.searchLeft = left
+	return state
+end
+for _, phase in { "Break", "Fight", "End" } do
+	local state = searching(17.2)
+	state.phase, state.timeLeft = phase, 200
+	local found = assert(HudText.waiting(state))
+	assert(
+		found.clock == "0:18" and found.title == "To the match" and found.detail == "Players from all servers",
+		phase
+	)
+	local bar = assert(HudText.barFight(state, true, nil))
+	assert(bar.isQueued and bar.clock == "0:18", phase)
+	local after = HudText.again(true, nil, 90, state)
+	assert(after.clock == "0:18" and after.title == "To the match" and after.sub == "Players from all servers", phase)
+	state.searchLeft = 0
+	found = assert(HudText.waiting(state))
+	assert(found.clock == nil and found.title == "Finding your match", phase)
+	assert(found.detail == "Players from all servers")
+	bar = assert(HudText.barFight(state, true, nil))
+	assert(bar.isQueued and bar.clock == nil, phase)
+	after = HudText.again(true, nil, 90, state)
+	assert(after.clock == nil and after.title == "Finding your match" and after.sub == "Players from all servers")
+end
+assert(assert(HudText.waiting(searching(-3))).clock == nil, "A clock below zero")
+assert(HudText.firstLine(said(searching(12))) == "To the match in 0:12", said(searching(12)))
+assert(HudText.firstLine(said(searching(0))) == "Finding your match")
+local left = searching(12)
+left.isReady = false
+assert(HudText.waiting(left) == nil and HudText.again(false, nil, 0, left).title == "")
+
 -- Who comes along.
 assert(HudText.comes("") == nil)
 assert(HudText.comes("Danny") == "Danny comes with you")

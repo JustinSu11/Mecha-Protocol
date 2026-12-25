@@ -26,6 +26,7 @@ local function load(): any
 				end,
 			},
 			workspace = { Terrain = terrain },
+			script = { Parent = { ArenaPlan = "ArenaPlan" } },
 			require = function()
 				return {
 					frame = function()

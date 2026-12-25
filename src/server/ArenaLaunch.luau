@@ -25,6 +25,8 @@ local COVER, LOAD_LEAST, LOAD_MOST = 1, 3, 8
 -- Seconds over which the lifts of a map with a yard get dug into the arena, behind the loading screen, each with its mechs. Digging
 -- one takes about 60 ms with the shafts for the biggest mechs, so all 16 at once stopped the game for a second.
 local ARRIVE = 2
+-- How far a mech of up to 120 studs reaches from its middle. A bigger one reaches `MechSize.beyond` farther.
+local REACH = 60
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
@@ -53,6 +55,10 @@ local sites: { CFrame }? = nil
 local surveys = 0
 -- Seconds until the lifts are up, once a loading screen has gone away. Otherwise nothing.
 local ride: number? = nil
+-- The lifts that a `join` uses right now.
+local busy: { [Lifts.Lift]: boolean } = {}
+-- Goes up with every `reset`, so a join that was under way knows that its lift is gone.
+local resets = 0
 
 local function group(parent: Instance, name: string): Model
 	local item = parent:FindFirstChild(name)
@@ -159,6 +165,8 @@ end
 -- Called only in an empty arena, after the previous roster has been returned.
 function Launch.reset(yard: Model)
 	assert(not Launch.isRunning(yard), "Launch in progress")
+	resets += 1
+	table.clear(busy)
 	yard:SetAttribute("WeaponsEnabled", false)
 	if #lifts == 0 then
 		lifts = Lifts.take(yard)
@@ -218,35 +226,95 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 	return places
 end
 
-local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> ())
-	-- One clock and one final update for the whole roster, even on slow frames.
+-- Calls `step` every frame for `seconds`, with how far along it is from 0 to 1, slow at both ends, and the seconds the
+-- frame took. It stops early once `step` returns true.
+local function glide(seconds: number, step: (amount: number, passed: number) -> boolean?)
 	local elapsed = 0
 	repeat
 		local passed = RunService.Heartbeat:Wait()
 		elapsed += passed
+		local t = math.min(1, elapsed / seconds)
+		local isStopped = step(t * t * (3 - 2 * t), passed)
+	until isStopped or elapsed >= seconds
+end
+
+local function travel(trips: { Trip }, seconds: number, move: (Trip, number) -> ())
+	-- One clock and one final update for the whole roster, even on slow frames.
+	glide(seconds, function(amount, passed)
 		local left = ride
 		ride = if left then math.max(left - passed, 0) else nil
-		local t = math.min(1, elapsed / seconds)
-		local amount = t * t * (3 - 2 * t)
 		for _, trip in trips do
 			move(trip, amount)
 		end
-	until elapsed >= seconds
+		return nil
+	end)
 end
 
 -- Moves each passenger who is still there to where `at` says.
-local function place(trip: Trip, at: (Passenger) -> CFrame)
-	for _, passenger in trip.passengers do
+local function place(passengers: { Passenger }, at: (Passenger) -> CFrame)
+	for _, passenger in passengers do
 		if passenger.root.Parent and passenger.model.Parent then
 			passenger.model:PivotTo(at(passenger))
 		end
 	end
 end
 
-local function carry(trip: Trip, frame: CFrame)
-	place(trip, function(passenger)
+local function carry(passengers: { Passenger }, frame: CFrame)
+	place(passengers, function(passenger)
 		return frame * passenger.offset
 	end)
+end
+
+-- `offset` is where the mech rides, measured from its platform.
+local function passengerOf(model: Model, root: BasePart, offset: CFrame): Passenger
+	return {
+		model = model,
+		root = root,
+		anchored = root.Anchored,
+		offset = offset,
+		start = model:GetPivot(),
+		isNew = model.Parent == nil,
+	}
+end
+
+-- Lets passengers go, at the top of their lift, or with `isBack` where they were before.
+local function release(passengers: { Passenger }, isBack: boolean)
+	if isBack then
+		place(passengers, function(passenger)
+			return passenger.start
+		end)
+	end
+	for _, passenger in passengers do
+		if passenger.root.Parent then
+			passenger.root.AssemblyLinearVelocity = Vector3.zero
+			passenger.root.AssemblyAngularVelocity = Vector3.zero
+			-- Its target still points the way it faced in the airlock, and it would turn back as soon as it is free.
+			local face = passenger.root:FindFirstChild("Face")
+			if face and face:IsA("AlignOrientation") then
+				face.CFrame = passenger.root.CFrame.Rotation
+			end
+			passenger.root.Anchored = passenger.anchored
+		end
+	end
+end
+
+-- Asks Roblox to send a player's device the ground around `at`, and calls `done` once it has, or has failed.
+local function streamAround(player: Player, at: Vector3, done: () -> ())
+	task.spawn(function()
+		local loaded, message = pcall(function()
+			player:RequestStreamAroundAsync(at, LOAD_MOST)
+		end)
+		done()
+		if not loaded then
+			warn("Spawn streaming request failed", message)
+		end
+	end)
+end
+
+-- An open lid waits here. Beside its shaft, it is only just under the ground. Devices draw far ground coarser, and it showed
+-- through.
+local function stow(hatch: BasePart, down: Vector3)
+	hatch.CFrame = home(hatch) - down - Vector3.yAxis * LID_UNDER
 end
 
 -- Bots of a map with a yard aren't in the world yet. They come in on their lifts, behind the loading screen.
@@ -288,8 +356,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			local root = model.PrimaryPart
 			assert(root and not aboard[model], "Missing or duplicate mech")
 			assert(isInYard or Launch.isAboard(lock, model), "Rider outside airlock")
-			local start = model:GetPivot()
-			local offset = home(source):ToObjectSpace(start)
+			local offset = home(source):ToObjectSpace(model:GetPivot())
 			if isInYard then
 				local height = platform.Size.Y / 2 + standHeight(model)
 				offset = laneOf(model, height, lane, #squad.riders, if typeof(spacing) == "number" then spacing else 0)
@@ -297,14 +364,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				offset = laneOf(model, offset.Position.Y, lane, #squad.riders, spacing)
 			end
 			aboard[model] = true
-			table.insert(passengers, {
-				model = model,
-				root = root,
-				anchored = root.Anchored,
-				offset = offset,
-				start = start,
-				isNew = model.Parent == nil,
-			})
+			table.insert(passengers, passengerOf(model, root, offset))
 		end
 		trips[i] = {
 			airlock = lock,
@@ -328,11 +388,6 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			end
 			trip.walls = BlastWalls.build(lifts[index].model, places[index], lifts[index].half, tallest)
 		end
-		-- An open lid waits here. Beside its shaft, it is only just under the ground. Devices draw far ground coarser, and it showed
-		-- through.
-		local function stow(trip: Trip)
-			trip.hatch.CFrame = home(trip.hatch) - down - Vector3.yAxis * LID_UNDER
-		end
 		if not isInYard then
 			for index, trip in trips do
 				dig(index, trip)
@@ -346,14 +401,8 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				local player = squads[index].riders[j].player
 				if player and workspace.StreamingEnabled then
 					loading += 1
-					task.spawn(function()
-						local loaded, message = pcall(function()
-							player:RequestStreamAroundAsync(places[index].Position, LOAD_MOST)
-						end)
+					streamAround(player, places[index].Position, function()
 						loading -= 1
-						if not loaded then
-							warn("Spawn streaming request failed", message)
-						end
 					end)
 				end
 			end
@@ -369,11 +418,11 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				dig(index, trip)
 				-- The pilot of a mech as high as the shaft has their camera right under the lid, so it is open before anyone looks.
 				-- The walls are up by then too.
-				stow(trip)
+				stow(trip.hatch, down)
 				if trip.walls then
 					BlastWalls.move(trip.walls, 1)
 				end
-				carry(trip, trip.platform.CFrame)
+				carry(trip.passengers, trip.platform.CFrame)
 				for _, passenger in trip.passengers do
 					if passenger.isNew then
 						passenger.model:PivotTo(trip.platform.CFrame * passenger.offset)
@@ -395,12 +444,12 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			travel(trips, SINK, function(trip, t)
 				local frame = home(trip.source) - down * t
 				moveWhole(trip.source, frame)
-				carry(trip, frame)
+				carry(trip.passengers, frame)
 			end)
 			task.wait(2)
 			sweep()
 			for _, trip in trips do
-				carry(trip, home(trip.platform) - down)
+				carry(trip.passengers, home(trip.platform) - down)
 			end
 			travel(trips, OPEN, function(trip, t)
 				trip.hatch.CFrame = home(trip.hatch)
@@ -410,7 +459,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				end
 			end)
 			for _, trip in trips do
-				stow(trip)
+				stow(trip.hatch, down)
 			end
 		end
 		for _, trip in trips do
@@ -422,27 +471,11 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		travel(trips, RISE, function(trip, t)
 			local frame = home(trip.platform) - down * (1 - t)
 			trip.platform.CFrame = frame
-			carry(trip, frame)
+			carry(trip.passengers, frame)
 		end)
 	end)
 	for _, trip in trips do
-		if not ok then
-			place(trip, function(passenger)
-				return passenger.start
-			end)
-		end
-		for _, passenger in trip.passengers do
-			if passenger.root.Parent then
-				passenger.root.AssemblyLinearVelocity = Vector3.zero
-				passenger.root.AssemblyAngularVelocity = Vector3.zero
-				-- Its target still points the way it faced in the airlock, and it would turn back as soon as it is free.
-				local face = passenger.root:FindFirstChild("Face")
-				if face and face:IsA("AlignOrientation") then
-					face.CFrame = passenger.root.CFrame.Rotation
-				end
-				passenger.root.Anchored = passenger.anchored
-			end
-		end
+		release(trip.passengers, not ok)
 	end
 	ride = nil
 	local walls: { BlastWalls.Ring } = {}
@@ -460,6 +493,156 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	BlastWalls.drop(walls)
 	yard:SetAttribute("LiftState", "Raised")
 	yard:SetAttribute("WeaponsEnabled", true)
+end
+
+-- Whether a mech stands over the opening of a lift that is up, or so close that it could fall in.
+local function isCovered(lift: Lifts.Lift, mechs: { Model }): boolean
+	local frame, size = home(lift.platform), lift.platform.Size
+	for _, mech in mechs do
+		if mech.Parent then
+			local at = frame:PointToObjectSpace(mech:GetPivot().Position)
+			local reach = REACH + MechSize.beyond(mech)
+			if math.abs(at.X) < size.X / 2 + reach and math.abs(at.Z) < size.Z / 2 + reach then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- The lift for a squad that comes late: of those that stand in the arena and that no other `join` uses, the one that is
+-- farthest from every mech along the ground, and that no mech stands over.
+local function farthestFreeLift(others: { Model }): Lifts.Lift?
+	local best: Lifts.Lift? = nil
+	local most = -1
+	for _, lift in lifts do
+		if not lift.hole or busy[lift] or isCovered(lift, others) then
+			continue
+		end
+		local frame = home(lift.platform)
+		local nearest = math.huge
+		for _, mech in others do
+			if mech.Parent then
+				local at = frame:PointToObjectSpace(mech:GetPivot().Position)
+				nearest = math.min(nearest, Vector3.new(at.X, 0, at.Z).Magnitude)
+			end
+		end
+		if nearest > most then
+			best, most = lift, nearest
+		end
+	end
+	return best
+end
+
+-- Brings one more squad up while the fight runs, on a lift that already stands in the arena: the free one that is farthest
+-- from every mech in `others`. `show` is told "Loading", then "Launching", and nothing at the end, for the riders' own
+-- screens. Yields until they are up. If it fails, everyone is back where they were, `show(nil)` was called and it throws.
+-- A `reset` on the way stops it: the riders go back where they were, and it returns without moving the lift again.
+function Launch.join(yard: Model, riders: { Rider }, others: { Model }, show: (state: string?) -> ())
+	local mine = resets
+	local taken: Lifts.Lift? = nil
+	local passengers: { Passenger } = {}
+	local ok, problem = pcall(function()
+		assert(yard:GetAttribute("LiftState") == "Raised" and #riders > 0, "Nothing to join")
+		local down = Vector3.yAxis * depth(yard)
+		local lift = farthestFreeLift(others)
+		assert(lift, "No lift is free")
+		taken, busy[lift] = lift, true
+		local platform, hatch = lift.platform, lift.hatch
+		local spacing = yard:GetAttribute("LaneSpacing")
+		for lane, rider in riders do
+			local model = rider.model
+			local root = model.PrimaryPart
+			assert(root, "The mech has no root")
+			local height = platform.Size.Y / 2 + standHeight(model)
+			local offset = laneOf(model, height, lane, #riders, if typeof(spacing) == "number" then spacing else 0)
+			passengers[lane] = passengerOf(model, root, offset)
+		end
+		for _, passenger in passengers do
+			passenger.root.Anchored = true
+		end
+		show("Loading")
+		local loading = 0
+		for _, rider in riders do
+			local player = rider.player
+			if player and workspace.StreamingEnabled then
+				loading += 1
+				streamAround(player, home(platform).Position, function()
+					loading -= 1
+				end)
+			end
+		end
+		task.wait(COVER)
+		if resets ~= mine then
+			return
+		end
+
+		local mechs = workspace:FindFirstChild("Mechs")
+		assert(mechs, "Missing the Mechs folder")
+		platform.CFrame = home(platform) - down
+		-- The lid stays shut until the ride, so nobody falls into the open shaft while the riders' devices load.
+		hatch.CFrame = home(hatch)
+		carry(passengers, platform.CFrame)
+		for _, passenger in passengers do
+			if passenger.isNew then
+				passenger.model:PivotTo(platform.CFrame * passenger.offset)
+				passenger.model.Parent = mechs
+			end
+		end
+		local waited = 0
+		while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
+			waited += task.wait()
+			if resets ~= mine then
+				return
+			end
+		end
+
+		local isAnyoneLeft = false
+		for _, passenger in passengers do
+			isAnyoneLeft = isAnyoneLeft or passenger.model.Parent ~= nil
+		end
+		-- One that walked onto the lid meanwhile would drop into the shaft.
+		assert(not isAnyoneLeft or not isCovered(lift, others), "A mech stands on the lift")
+		stow(hatch, down)
+		if not isAnyoneLeft then
+			platform.CFrame = home(platform)
+			return
+		end
+		show("Launching")
+		for _, passenger in passengers do
+			passenger.model:SetAttribute("RisesTo", (home(platform) * passenger.offset).Position)
+		end
+		glide(RISE, function(amount)
+			if resets ~= mine then
+				return true
+			end
+			local frame = home(platform) - down * (1 - amount)
+			platform.CFrame = frame
+			carry(passengers, frame)
+			return nil
+		end)
+	end)
+
+	local isReset = resets ~= mine
+	local isBack = not ok or isReset
+	release(passengers, isBack)
+	for _, passenger in passengers do
+		if isBack and passenger.isNew then
+			passenger.model.Parent = nil
+		end
+	end
+	-- After a reset the lift is gone, or another join has it.
+	if taken and not isReset then
+		if not ok then
+			taken.platform.CFrame = home(taken.platform)
+			stow(taken.hatch, Vector3.yAxis * depth(yard))
+		end
+		busy[taken] = nil
+	end
+	show(nil)
+	if not ok then
+		error(problem)
+	end
 end
 
 return Launch

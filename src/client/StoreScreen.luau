@@ -213,7 +213,7 @@ function StoreScreen.start()
 		infoCard.Visible = not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
-		fitChip(gradeButton, `{if grade then Grades.names[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
+		fitChip(gradeButton, `{if grade then Grades.shown[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
 		for at, chip in gradeButtons do
 			local color = if at == 0 then Ui.colors.on else Ui.gradeColor(at)
 			local isPicked = at == (grade or 0)
@@ -335,7 +335,7 @@ function StoreScreen.start()
 		refresh()
 	end)
 	for at = 0, HIGHEST_GRADE do
-		local chip = Ui.button(gradeGrid, if at == 0 then ALL else Grades.names[at], at)
+		local chip = Ui.button(gradeGrid, if at == 0 then ALL else Grades.shown[at], at)
 		chip.TextSize = Ui.text(CHIP_TEXT, CHIP_TEXT)
 		-- Its grade's own color, not a fade.
 		Ui.flat(chip)

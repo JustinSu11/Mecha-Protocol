@@ -54,7 +54,7 @@ function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
 	local block = Parts.block[id]
-	local title = if block then `{block} body block` else `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	local title = if block then `{block} body block` else `{Grades.shown[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
 	local set = Sets.of[id]
@@ -105,8 +105,11 @@ function PartInfo.lines(id: string): { string }
 	if part.shares then
 		table.insert(lines, "Keeps the mech at full speed until more than half of these legs are lost")
 	end
-	if part.hover then
-		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
+	if part.lifts and part.carry then
+		table.insert(lines, `Lifts {show(part.carry)} weight. Hold jump to fly, at {show(part.speed or 0)} speed`)
+		if Parts.jobs[id] == "Wing" then
+			table.insert(lines, "Flies where you look, if wings do half the lifting or more")
+		end
 	end
 	local ability = part.ability
 	if ability then
@@ -174,7 +177,7 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)
 	end
 	if part.steady then
-		table.insert(lines, `Cuts the spin of a hovering mech by {show(100 - part.steady * 100)}%`)
+		table.insert(lines, `Cuts the spin of a floating or flying mech by {show(100 - part.steady * 100)}%`)
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)

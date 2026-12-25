@@ -17,7 +17,7 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- How loud hover pads are while the mech floats on the spot. They reach full volume at full speed.
+-- How loud rotors and wings are while the mech floats on the spot. They reach full volume at full speed.
 local HUM = 0.6
 -- For how many seconds a mech is heard being repaired after a kill.
 local HEALS_FOR = 1.2
@@ -27,7 +27,7 @@ type Has = {
 	blocks: { BasePart },
 	wheels: boolean,
 	tracks: boolean,
-	pads: boolean,
+	rotors: boolean,
 	thrusters: boolean,
 	launchers: { BasePart },
 }
@@ -38,12 +38,12 @@ local watched: { [Model]: { RBXScriptConnection } } = {}
 
 local function count(blocks: { BasePart }): Has
 	local has: Has =
-		{ blocks = blocks, wheels = false, tracks = false, pads = false, thrusters = false, launchers = {} }
+		{ blocks = blocks, wheels = false, tracks = false, rotors = false, thrusters = false, launchers = {} }
 	for _, block in blocks do
 		local job, part = Parts.jobs[block.Name], Parts.list[block.Name]
 		has.wheels = has.wheels or job == "Wheel"
 		has.tracks = has.tracks or job == "Track"
-		has.pads = has.pads or part.hover ~= nil
+		has.rotors = has.rotors or part.lifts ~= nil
 		has.thrusters = has.thrusters or part.thrust ~= nil
 		if part.gun and part.gun.charge then
 			table.insert(has.launchers, block)
@@ -80,7 +80,7 @@ local function move(mech: Model, root: BasePart, before: Before)
 		if share > 0 then
 			GameSounds.play("Land", at, share)
 		end
-	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts then
+	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts and not mech:GetAttribute("Lifting") then
 		GameSounds.play("Jump", at)
 	end
 	before.fall = if stands then 0 else math.max(before.fall, -velocity.Y)
@@ -91,7 +91,7 @@ local function move(mech: Model, root: BasePart, before: Before)
 
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local roll = GameSound.roll(speed)
-	if has.pads then
+	if has.rotors then
 		GameSounds.keep("Hover", mech, at, HUM + (1 - HUM) * roll)
 	end
 	if stands and roll > 0 then

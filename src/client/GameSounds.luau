@@ -66,6 +66,11 @@ local function allGroup(): SoundGroup
 	return group("Game", SoundService)
 end
 
+-- Silences every sound of the game, or brings them back. For a film that has its own.
+function GameSounds.hush(isOn: boolean)
+	allGroup().Volume = if isOn then 0 else 1
+end
+
 -- Everything but the warnings is in here, so that it can be quieter under one.
 local function restGroup(): SoundGroup
 	return group("Rest", allGroup())

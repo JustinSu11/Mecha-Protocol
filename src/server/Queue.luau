@@ -1,26 +1,40 @@
 --!strict
 -- Who waits for the next match. Justin decided on 2026-12-24 to have a FIGHT button that queues players, in place of getting
 -- ready. One press queues the whole squad, and nobody is queued again without a press.
+-- With matches on their own servers there are two queues: the one of all servers, where MatchFinder looks for a match, and
+-- the one of this server. A hangar server only uses its own when the other can't be reached, and a match's server has those
+-- in it who came for its match.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Docks = require(script.Parent.Docks)
+local MatchMaker = require(script.Parent.MatchMaker)
 local PlayerData = require(script.Parent.PlayerData)
 local Squads = require(script.Parent.Squads)
 
 local Queue = {}
 
-local queued: { [Player]: boolean } = {}
+type Waiting = { place: "Here" | "Everywhere", since: number }
+
+-- `since` is os.time() of the press on FIGHT.
+local queued: { [Player]: Waiting } = {}
+-- Where a press on FIGHT queues.
+local pressed: "Here" | "Everywhere" = "Here"
+-- Whether this server is there for one match only.
+local isForOneMatch = false
 -- The highest Power this server takes. Nothing while it has no queue: a map with airlocks, where players get ready by
 -- standing in one.
 local limit: number? = nil
 
--- Attributes replicate, so the player's screen needs no remote. `QueueProblem` is why they didn't go up with a match.
-local function mark(player: Player, isQueued: boolean, problem: string?)
-	queued[player] = if isQueued then true else nil
-	player:SetAttribute("Queued", if isQueued then true else nil)
+-- Attributes replicate, so the player's screen needs no remote. `QueueProblem` is why they didn't go up with a match, and
+-- `SearchEnds` when the queue of all servers has a match for them at the latest.
+local function mark(player: Player, waiting: Waiting?, problem: string?)
+	queued[player] = waiting
+	player:SetAttribute("Queued", if waiting then true else nil)
 	player:SetAttribute("QueueProblem", problem)
+	local isSearching = waiting ~= nil and waiting.place == "Everywhere"
+	player:SetAttribute("SearchEnds", if waiting and isSearching then waiting.since + MatchMaker.PATIENCE else nil)
 end
 
 function Queue.open(highest: number)
@@ -28,6 +42,28 @@ function Queue.open(highest: number)
 	Players.PlayerRemoving:Connect(function(player)
 		queued[player] = nil
 	end)
+end
+
+-- From now on FIGHT looks for a match among the players of all servers. `isMatchServer` is whether this server is there
+-- for one match only.
+function Queue.share(isMatchServer: boolean)
+	pressed, isForOneMatch = "Everywhere", isMatchServer
+end
+
+-- Everyone who goes into the next match with this player: their squad. On a match's own server strangers are in one squad
+-- only for its match, so there it is who fights with the player by choice.
+function Queue.party(player: Player): { Player }
+	if isForOneMatch then
+		return Squads.company(player)
+	end
+	local party: { Player } = {}
+	local squad = Squads.of(player)
+	for _, other in Players:GetPlayers() do
+		if other ~= player and Squads.of(other) == squad then
+			table.insert(party, other)
+		end
+	end
+	return party
 end
 
 -- Why this player can't come now, whatever their mech is like, or nothing.
@@ -77,21 +113,46 @@ function Queue.join(player: Player): (boolean, string?)
 	if why then
 		return false, why
 	end
-	local squad = Squads.of(player)
-	for _, other in Players:GetPlayers() do
-		if other == player or (Squads.of(other) == squad and not Queue.refusal(other)) then
-			mark(other, true)
+	if pressed == "Everywhere" then
+		-- They go to the next match's server together.
+		for _, mate in Squads.company(player) do
+			local mech = Docks.piloted(mate)
+			if mech and mech:GetAttribute("InMatch") == true then
+				return false, `{mate.DisplayName} is still fighting, and you go together`
+			end
+			local waiting = queued[mate]
+			local isNext = isForOneMatch and waiting ~= nil and waiting.place == "Here"
+			if isNext or mate:GetAttribute("Arriving") == true then
+				return false, `{mate.DisplayName} is about to fight, and you go together`
+			end
 		end
 	end
+	local waiting = queued[player] or { place = pressed, since = os.time() }
+	local coming = { player }
+	for _, other in Queue.party(player) do
+		-- A squad waits in one place, so whoever comes later goes where the others are.
+		waiting = queued[other] or waiting
+		if not Queue.refusal(other) then
+			table.insert(coming, other)
+		end
+	end
+	for _, other in coming do
+		mark(other, waiting)
+	end
 	return true, nil
+end
+
+-- Puts only this player in one of the two queues, with the time they have waited already. `problem` tells them why they are
+-- in another one than before.
+function Queue.put(player: Player, place: "Here" | "Everywhere", since: number, problem: string?)
+	mark(player, { place = place, since = since }, problem)
 end
 
 -- The squadmates whom a press of FIGHT queues too, by name. Asked all the time, so it doesn't look at their mechs.
 function Queue.coming(player: Player): string
 	local names: { string } = {}
-	local squad = Squads.of(player)
-	for _, other in Players:GetPlayers() do
-		if other ~= player and Squads.of(other) == squad and not away(other) then
+	for _, other in Queue.party(player) do
+		if not away(other) then
 			table.insert(names, other.DisplayName)
 		end
 	end
@@ -99,19 +160,29 @@ function Queue.coming(player: Player): string
 	return table.concat(names, ", ")
 end
 
--- Takes only this player out.
-function Queue.leave(player: Player)
-	mark(player, false)
+-- Takes only this player out, and tells them why if it wasn't their choice.
+function Queue.leave(player: Player, problem: string?)
+	mark(player, nil, problem)
 end
 
-function Queue.isIn(player: Player): boolean
-	return queued[player] == true
+-- Whether they wait for a match, or for one in that queue.
+function Queue.isIn(player: Player, place: ("Here" | "Everywhere")?): boolean
+	local waiting = queued[player]
+	return waiting ~= nil and (place == nil or waiting.place == place)
 end
 
-function Queue.players(): { Player }
+-- When the player began to wait, in seconds as given by os.time.
+function Queue.since(player: Player): number
+	local waiting = queued[player]
+	return if waiting then waiting.since else os.time()
+end
+
+-- Those who wait for a match on this server.
+function Queue.players(place: ("Here" | "Everywhere")?): { Player }
 	local list: { Player } = {}
 	for _, player in Players:GetPlayers() do
-		if queued[player] then
+		local waiting = queued[player]
+		if waiting and waiting.place == (place or "Here") then
 			table.insert(list, player)
 		end
 	end
@@ -127,7 +198,7 @@ end
 
 -- Tells a queued player why they weren't taken along. They stay queued for the next match.
 function Queue.keep(player: Player, why: string)
-	mark(player, true, why)
+	mark(player, queued[player], why)
 end
 
 return Queue

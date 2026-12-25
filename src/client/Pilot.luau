@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Ability = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Ability"))
 local Boost = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Boost"))
 local EdgeColumn = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("EdgeColumn"))
+local Flight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Flight"))
 local MechDrive = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MechDrive"))
 local Parts = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Parts"))
 
@@ -176,8 +177,8 @@ local function pilot(mech: Model)
 			tell:FireServer(thrusting, false)
 		end
 		local fly = mech:GetAttribute("Fly")
-		local starts = jumping and not sinking and typeof(fly) == "number" and fly > 0
-		local lifts = starts or MechDrive.isFlying(mech)
+		local lift = if typeof(fly) == "number" then fly else 0
+		local lifts = Flight.lifting(lift, jumping, sinking, MechDrive.isFlying(mech))
 		if lifts ~= lifting then
 			lifting = lifts
 			mech:SetAttribute("Lifting", lifting or nil)
@@ -207,16 +208,15 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-	-- A mech on nothing but hover pads, on legs without skates or in the air gets a Sink button on a touch screen, in the
-	-- Skate button's place.
+	-- A mech on legs without skates or in the air gets a Sink button on a touch screen, in the Skate button's place. One
+	-- that floats on rotors or wings can't sink until it flies.
 	local function arrangeSink()
-		local gap, skate = mech:GetAttribute("HoverGap"), mech:GetAttribute("SkateSpeed")
-		local floats = typeof(gap) == "number" and gap > 0
+		local skate = mech:GetAttribute("SkateSpeed")
 		local canSkate = typeof(skate) == "number" and skate > 0
 		local kneels = mech:GetAttribute("CanCrouch") == true and not canSkate
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
-		TouchButtons.show("Sink", flies or floats or kneels)
+		TouchButtons.show("Sink", flies or kneels)
 	end
 	-- Legs crouch with the same key. Every player sees it.
 	local crouching = false
@@ -326,10 +326,13 @@ local function pilot(mech: Model)
 		local direction = if humanoid then humanoid.MoveDirection else Vector3.zero
 		local usesMouse = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		local camera = workspace.CurrentCamera
+		-- Where it looks, with the height, which wings fly along.
+		local looking: Vector3? = nil
 		if camera and (hasPointed or not usesMouse) then
 			-- The crosshair is in the middle and the camera right behind the mech. So the view itself is the way to the
 			-- target, also when the crosshair is on the ground or a wall close to the mech.
 			local look = camera.CFrame.LookVector
+			looking = look
 			local flat = Vector3.new(look.X, 0, look.Z)
 			if flat.Magnitude > 0.01 then
 				aimed = flat.Unit
@@ -343,7 +346,7 @@ local function pilot(mech: Model)
 		local sprinting = Boost.step(meter, seconds, boosting, direction.Magnitude > 0.1)
 		-- Only this device reads it, for the HUD.
 		mech:SetAttribute("BoostLeft", meter.left)
-		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking)
+		MechDrive.step(mech, direction, seconds, boosting, aimed, sprinting, jumping, sinking, looking)
 		-- It can take off, land or lose its thrusters without a key.
 		tellThrust()
 		arrangeSink()

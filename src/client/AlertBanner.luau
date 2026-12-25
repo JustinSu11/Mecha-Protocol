@@ -178,7 +178,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 				part.name,
 				color:ToHex()
 			)}`,
-			detail = `{Grades.names[part.grade]} · {detail}`,
+			detail = `{Grades.shown[part.grade]} · {detail}`,
 			color = color,
 			part = partId,
 			mark = "",
@@ -288,8 +288,10 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		corner.Size = UDim2.fromOffset(layout.width, 0)
 		local isAnyOn = false
 		for kind, chip in timers do
-			local endsAt = ReplicatedStorage:GetAttribute(ServerBoost.attribute(kind))
-			local left = ServerBoost.left(if type(endsAt) == "number" then endsAt else nil, os.time())
+			local name = ServerBoost.attribute(kind)
+			local endsAt =
+				ServerBoost.later(ReplicatedStorage:GetAttribute(name), Players.LocalPlayer:GetAttribute(name))
+			local left = ServerBoost.left(endsAt, os.time())
 			chip.Visible = left > 0
 			isAnyOn = isAnyOn or left > 0
 			chip.TextSize = Ui.text(layout.small)

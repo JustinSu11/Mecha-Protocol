@@ -6,6 +6,7 @@
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
 --   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about four minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
+--   ground.pools(yard)     covers the pools of a map that has some with water or acid
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
@@ -30,6 +31,8 @@ local SQUARE = 32
 local SIDE = 2 * RADIUS / CELL
 local PAD_SIZE, SITE_SIZE = 360, 8
 local CRUST = 32
+-- How wide one tile of a pool's surface is. Roblox allows parts of up to 2,048 studs.
+local POOL = 800
 
 -- What each part of the ground is made of, in the order of arena_export.py. The light of the bright skies makes every color
 -- a good deal lighter, so these are darker than the ground in the pictures Justin saw.
@@ -42,7 +45,11 @@ local KINDS = {
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(102, 79, 58) },
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
 }
-local ROCK, DARK, LIGHT = 5, 6, 7
+if Map.kinds then
+	-- The other maps bring their own, with a second ground such as ice at the end.
+	KINDS = Map.kinds
+end
+local ROCK, DARK, LIGHT, SECOND = 5, 6, 7, 8
 local ROADS = { [3] = true, [4] = true }
 -- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
 -- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
@@ -159,7 +166,7 @@ end
 -- road is a smooth line, though the cells of the map are bigger than those of the terrain.
 local function kindAt(at, r0, r1, r2, c0, c1, c2)
 	local most, best = 0, 1
-	for kind = 1, 4 do
+	for _, kind in { 1, 2, 3, 4, SECOND } do
 		local sum = 0
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
@@ -553,7 +560,8 @@ function Ground.marks(yard)
 		mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads):AddTag("LiftPad")
 	end
 	for index, at in Map.sites do
-		mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		local slot = mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		slot.CFrame *= CFrame.Angles(0, math.rad(if Map.turns then Map.turns[index] else 0), 0)
 	end
 	-- The game takes the lifts off the map when it starts, and lays a cover where each one stood. On its pad that cover
 	-- is under the ground.
@@ -561,6 +569,47 @@ function Ground.marks(yard)
 		moveLift(item, middle + Map.lifts[index])
 	end
 	pads.Parent, slots.Parent = yard.Arena, yard.Arena
+	-- The loading screen shows the name and the picture that belong to this id (src/shared/Maps.luau).
+	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
+end
+
+-- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
+-- shots pass, so they change nothing in a fight.
+function Ground.pools(yard)
+	local arena = yard.Arena
+	local old = arena:FindFirstChild("Pools")
+	if old then
+		old:Destroy()
+	end
+	if not Map.pool then
+		return
+	end
+	readMap()
+	local folder = Instance.new("Folder")
+	folder.Name = "Pools"
+	local middle, last = middleOf(yard), Map.side - 1
+	local across = math.floor(POOL / Map.step)
+	for row = 0, last, across do
+		for column = 0, last, across do
+			local wet = false
+			for i = row, math.min(row + across - 1, last) do
+				for j = column, math.min(column + across - 1, last) do
+					wet = wet or buffer.readu8(kinds, i * Map.side + j) + 1 == SECOND
+				end
+			end
+			if wet then
+				local wide = across * Map.step
+				local at = Vector3.new(
+					(column * Map.step + wide / 2) - RADIUS,
+					Map.pool.height,
+					RADIUS - (row * Map.step + wide / 2)
+				)
+				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
+				tile.Material, tile.Color, tile.Transparency = Enum.Material.Glass, Map.pool.color, 0.25
+			end
+		end
+	end
+	folder.Parent = arena
 end
 
 return Ground
