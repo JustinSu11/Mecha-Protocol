@@ -1216,6 +1216,26 @@ do
 	assert(server.boosts.endsFor(other).Scrap <= clock + 30 * 60)
 end
 
+-- Enter or a controller's button still reaches CANCEL behind the loading screen on the way in. Whoever presses it there
+-- goes into the match all the same, and isn't left on the match's server out of every queue.
+do
+	local hangar = start(1)[1]
+	for user = 115, 116 do
+		arrive(hangar, user)
+		assert(press(user))
+	end
+	passUntil("one of them behind the loading screen, in the queue there", 40, function()
+		local at, player = where(115)
+		return at ~= nil and at ~= hangar and player:GetAttribute("Arriving") == true and player:GetAttribute("Queued")
+	end)
+	press(115, false)
+	passUntil("both in the fight", 40, function()
+		return isArmed(115) and isArmed(116)
+	end)
+	local _, player = where(115)
+	assert(player:GetAttribute("Arriving") == nil)
+end
+
 -- When the plan can't be read, whoever comes still gets their match.
 do
 	local hangar = start(1)[1]

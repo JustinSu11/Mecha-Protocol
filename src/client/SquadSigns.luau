@@ -13,6 +13,7 @@ local ScreenFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -266,6 +267,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	detail.TextTruncate = Enum.TextTruncate.AtEnd
 	local stay = Ui.button(bar, "Stay")
 	stay:AddTag(Ui.CONTROL)
+	Pad.addMenu(stay)
 	stay.AnchorPoint = Vector2.new(1, 0.5)
 	gui.Parent = playerGui
 

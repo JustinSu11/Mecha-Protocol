@@ -370,7 +370,7 @@ function ClanScreen.start()
 	-- A pilot's picture, over their first letter until it has loaded.
 	local function face(row: Frame, user: number, name: string, online: boolean?)
 		local size = pick(34, 26)
-		local square = text(row, string.upper(string.sub(name, 1, 1)), pick(15, 12), fonts.title)
+		local square = text(row, UiText.initial(name), pick(15, 12), fonts.title)
 		square.AnchorPoint = Vector2.new(0, 0.5)
 		square.Position = UDim2.new(0, pick(14, 9), 0.5, 0)
 		square.Size = UDim2.fromOffset(size, size)
