@@ -63,6 +63,11 @@ assert(CrateFilms.find("Kingpin", "ForbiddenRailgun") == entry)
 assert(CrateFilms.openingTime("Kingpin", "ForbiddenRailgun") >= 27.65 + 4, "the alert spoils the film")
 assert(CrateFilms.openingTime("Kingpin", "GodRailgun") == 5, "another part waits for the film")
 assert(CrateFilms.openingTime("Rustbox", "JunkCannon") == 5, "another crate waits for the film")
+-- A film never shows a shot whose pictures aren't there yet: on a slow line it only starts once it has all of them.
+assert(CrateFilms.comesInTime({ 5, 5, 9 }, 2), "the film waits for pictures that come in time")
+assert(not CrateFilms.comesInTime({ 5, 5, 9 }, 2.6), "the film starts though its second picture comes too late")
+assert(not CrateFilms.comesInTime({ 5, 5, 9 }, 3.1), "the film starts though its last picture comes too late")
+assert(CrateFilms.comesInTime({}, 60), "a film with nothing left to load waits")
 entry.isUploaded = wasUploaded
 
 -- Plays the real player with a stand-in for the film, 30 pictures a second.

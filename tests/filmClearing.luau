@@ -45,7 +45,10 @@ look.IsA = function()
 end
 local ring = folder({ wall, gate, floor, copy, look }) :: any
 ring.Name = "HangarRing"
-local yard = folder({ ring }) :: any
+local chimney = part("Stack", Vector3.new(700, 400, 5000), Vector3.new(60, 800, 60))
+local foundry = folder({ chimney }) :: any
+foundry.Name = "Distant foundry"
+local yard = folder({ ring, foundry }) :: any
 yard.Name = "SoloYard"
 
 local stage = { undo = {} :: { () -> () } }
@@ -73,9 +76,12 @@ assert(wall.LocalTransparencyModifier == 1, "a wall stands in the film's picture
 assert(copy.LocalTransparencyModifier == 1, "the wall's plain copy in the far backdrop stands in the film's picture")
 assert(gate.LocalTransparencyModifier == 0, "the film hides a gate that stands far behind it")
 assert(floor.LocalTransparencyModifier == 0, "the film hides the ground")
+-- The hole draws the yard again, without the chimneys behind the gates. So they faded away in the fourth recording.
+assert(chimney.LocalTransparencyModifier == 1, "a chimney stands behind the gates and fades away at the black hole")
 for _, undo in stage.undo do
 	undo()
 end
+assert(chimney.LocalTransparencyModifier == 0, "the film keeps the chimneys hidden")
 assert(wall.LocalTransparencyModifier == 0 and copy.LocalTransparencyModifier == 0, "the film keeps the yard hidden")
 
 print("ok: nothing of the yard stands in a crate's film")

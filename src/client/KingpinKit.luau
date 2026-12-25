@@ -6,6 +6,7 @@ local EncodingService = game:GetService("EncodingService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CrateFilms = require(Shared:WaitForChild("CrateFilms"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local Skies = require(Shared:WaitForChild("Skies"))
@@ -88,22 +89,29 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	}
 end
 
--- Loads the models and all pictures, those of the first shots first. Calls `onReady` once the film can start.
+-- Loads the models and all pictures, those of the first shots first. Calls `onReady` once the film can start: on a slow line only
+-- when everything is there, so that no shot plays without its pictures.
 function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 	local films = ReplicatedStorage:WaitForChild("CrateFilms")
 	local first: { Instance | string } = { films }
 	local rest: { Instance | string } = {}
+	local turns: { number } = {}
 	local sorted: { [string]: boolean } = {}
-	local function sort(name: string, isFirst: boolean)
+	local function sort(name: string, number: number)
 		sorted[name] = true
-		table.insert(if isFirst then first else rest, picture(name))
+		if number <= FIRST_SHOTS then
+			table.insert(first, picture(name))
+		else
+			table.insert(rest, picture(name))
+			table.insert(turns, KingpinShots.SHOTS[number].at)
+		end
 	end
 	for number, shot in KingpinShots.SHOTS do
 		for _, layers in { shot.front or {}, shot.back or {} } do
 			for _, name in layers do
 				local plate = kit.plates[name]
 				for sheet = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
-					sort(`{name}-{sheet}`, number <= FIRST_SHOTS)
+					sort(`{name}-{sheet}`, number)
 				end
 			end
 		end
@@ -111,19 +119,26 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 		for name in KingpinPictures do
 			local isSky = shot.pane and string.find(name, `^sky%-{shot.pane}`)
 			if not sorted[name] and (isSky or string.find(name, `^{shot.mirror}%-`)) then
-				sort(name, number <= FIRST_SHOTS)
+				sort(name, number)
 			end
 		end
 	end
 	-- What is left are the sun, the dark corners, the hot ground and the digits, which the first shots need.
 	for name in KingpinPictures do
 		if not sorted[name] then
-			sort(name, true)
+			sort(name, 1)
 		end
 	end
+	local started = os.clock()
 	ContentProvider:PreloadAsync(first)
-	onReady()
+	local isInTime = CrateFilms.comesInTime(turns, (os.clock() - started) / #first)
+	if isInTime then
+		onReady()
+	end
 	ContentProvider:PreloadAsync(rest)
+	if not isInTime then
+		onReady()
+	end
 end
 
 return KingpinKit

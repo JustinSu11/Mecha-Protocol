@@ -54,6 +54,13 @@ function FilmClearing.new(stage: FilmKit.Stage, spots: { Spot }): () -> ()
 	if copy and copy:IsA("BasePart") then
 		hide(copy)
 	end
+	-- The chimneys behind the gates: the film's sky goes down to the roof, and the black hole draws the yard without them.
+	local foundry = yard and yard:FindFirstChild("Distant foundry")
+	for _, item in if foundry then foundry:GetDescendants() else {} do
+		if item:IsA("BasePart") then
+			hide(item)
+		end
+	end
 	return function()
 		local mechs = workspace:FindFirstChild("Mechs")
 		for _, mech in if mechs then mechs:GetChildren() else {} do

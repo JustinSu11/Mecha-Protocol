@@ -29,6 +29,8 @@ export type Film = {
 	lasts: number,
 }
 
+-- The gun's pieces come into the world, unseen, from the first to the second of these moments of the shot before it.
+local GUN_COMES = { 0.8, 3 }
 -- The name card comes in this long after the last shot starts.
 local CARD_AFTER = 0.72
 
@@ -69,7 +71,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local gun = KingpinGun.new(stage, move, away)
 	local layers = FilmLayers.new(stage)
 	local card = FilmNameCard.new(stage)
-	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.group })
+	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.waiting })
 	local sky = FilmSky.new(stage, camera)
 	local haze = FilmHaze.new(stage, places.yard)
 	local spots: { FilmClearing.Spot } = {}
@@ -109,7 +111,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 			light.enter(shot)
 			clearing()
 			FilmKit.show(stage, crate.group, track.crate ~= nil)
-			FilmKit.show(stage, gun.group, track.gunp ~= nil)
+			FilmKit.show(stage, gun.group, track.gunp ~= nil or id == "rise")
 			FilmKit.show(stage, gun.words, id == "show")
 			FilmKit.show(stage, ground.rising, id == "rise")
 		end
@@ -129,6 +131,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		ground.draw(shot, seconds, base)
 		if id == "rise" then
 			ground.drawRising(seconds, base)
+			gun.ready(FilmKit.clamp((t - GUN_COMES[1]) / (GUN_COMES[2] - GUN_COMES[1])), shots.build, places.void)
 		end
 		if track.gunp then
 			gun.draw(shot, tracks, t, x, base)

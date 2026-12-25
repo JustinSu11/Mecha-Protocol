@@ -42,15 +42,16 @@ export type Plate = {
 	rows: number,
 	px: number,
 	py: number,
+	-- When each picture starts, and how long the last one shows. Where something flies fast there are more of them.
 	t: { number },
 	step: number,
 	-- Set for what is far away, such as clouds: it lies behind the other pictures and moves along with the sky.
 	far: boolean?,
 }
 export type Plates = { [string]: Plate }
--- Where the digits of the gate's number lie on the pictures of a run, see FilmNumber: from the picture `from` on, for each one the
--- middle and the height of both, in heights of the screen. `index` counts the pictures with digits of the runs before.
-export type Digits = { [string]: { from: number, index: number, spots: { { number } } } }
+-- Where the digits of the gate's number lie on the pictures of `runs`, see FilmNumber: at the second `at` and then every `step`
+-- seconds the middle and the height of both, in heights of the screen.
+export type Digits = { runs: { string }, at: number, step: number, spots: { { number } } }
 -- The light of the bright day.
 export type Day = {
 	grade: { contrast: number, saturation: number, tint: Color3 },

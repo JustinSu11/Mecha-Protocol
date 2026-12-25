@@ -10,7 +10,13 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local FilmLayers = {}
 
-type Sheets = { plate: FilmKit.Plate, labels: { ImageLabel } }
+type Sheets = {
+	plate: FilmKit.Plate,
+	labels: { ImageLabel },
+	-- The picture that showed last, and when that was.
+	last: number,
+	at: number,
+}
 
 export type Layers = {
 	load: (number: number) -> (),
@@ -35,7 +41,7 @@ local ROOM = 1.12
 -- How a picture has to lie now: its middle, in heights of the screen from the screen's middle, its size and its turn.
 export type Lie = { x: number, y: number, size: number, turn: number }
 
--- There are 12 to 30 pictures a second, and the camera moves in between. So each one moves along with what it shows, or smoke
+-- There are 12 to 60 pictures a second, and the camera moves in between. So each one moves along with what it shows, or smoke
 -- and fire would tremble against the crate. `made` and `now` are moments of the track: when the picture was made, and this one. Its
 -- columns add up how far things have moved over the screen, how much they have grown and how far the camera has rolled.
 function FilmLayers.follow(track: FilmTracks.Track, made: number, now: number): Lie
@@ -79,6 +85,28 @@ local function cellAt(plate: FilmKit.Plate, seconds: number): number
 	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
 end
 
+-- How long this picture shows, in seconds.
+local function long(plate: FilmKit.Plate, cell: number): number
+	return (plate.t[cell + 2] or plate.t[cell + 1] + plate.step) - plate.t[cell + 1]
+end
+
+-- The picture that shows at this second, after the one that showed `before`. Where a run has as many pictures a second as the
+-- screen draws, each frame shows the next one. By the clock alone, a frame that comes a little early shows the same one again, and
+-- the frame after it leaves one out, so what flies would tremble.
+function FilmLayers.next(plate: FilmKit.Plate, seconds: number, last: number, before: number): number
+	local cell = cellAt(plate, seconds)
+	if cell < 0 or last < 0 then
+		return cell
+	end
+	local time = long(plate, cell)
+	local passed = (seconds - before) / time
+	local wanted = last + math.round(passed)
+	if passed < 0.6 or wanted >= #plate.t or math.abs(long(plate, wanted) - time) > 1e-3 then
+		return cell
+	end
+	return if math.abs(seconds - plate.t[wanted + 1] - time / 2) < 0.8 * time then wanted else cell
+end
+
 -- Two pictures that cover everything flow into each other, so nobody sees that there are only 15 a second: the one of this
 -- moment, and how far the next one has come over it, from 0 to 1. Each is on its own at the middle of its time.
 function FilmLayers.blend(plate: FilmKit.Plate, seconds: number): (number, number)
@@ -106,7 +134,9 @@ local function flip(
 	place: (x: number, y: number) -> UDim2
 ): Lie
 	local plate = sheets.plate
-	local now: Lie = if cell >= 0 then lie(plate.t[cell + 1] + plate.step / 2) else { x = 0, y = 0, size = 1, turn = 0 }
+	local now: Lie = if cell >= 0
+		then lie(plate.t[cell + 1] + long(plate, cell) / 2)
+		else { x = 0, y = 0, size = 1, turn = 0 }
 	local size = place(FilmKit.SHAPE * ROOM * now.size, ROOM * now.size)
 	local per = plate.cols * plate.rows
 	for i, label in sheets.labels do
@@ -204,7 +234,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			label.Parent = parent
 			labels[i] = label
 		end
-		return { plate = plate, labels = labels }
+		return { plate = plate, labels = labels, last = -1, at = 0 }
 	end
 
 	-- Only the pictures of this shot and the next two are in memory.
@@ -276,10 +306,11 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			digits.hide()
 			for name, sheets in front do
 				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
-				local cell = if isLive then cellAt(sheets.plate, seconds) else -1
+				local cell = if isLive then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
+				sheets.last, sheets.at = cell, seconds
 				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
 				if cell >= 0 then
-					digits.draw(name, cell, now, onScreen)
+					digits.draw(name, sheets.plate.t[cell + 1] + long(sheets.plate, cell) / 2, now, onScreen)
 				end
 			end
 			for name, sheets in back do

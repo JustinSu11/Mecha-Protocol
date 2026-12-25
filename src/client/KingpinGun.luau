@@ -31,6 +31,11 @@ local TUBE_LAMP = 0.5
 export type Gun = {
 	group: Folder,
 	words: Folder,
+	-- All pieces wait in here, out of the world.
+	waiting: Folder,
+	-- Brings the pieces into the world bit by bit before they are seen, from none (0) to all of them (1), where they will
+	-- stand first. All at once would stop the film for two frames. `tracks` and `base` are those of the shot "build".
+	ready: (share: number, tracks: FilmTracks.Shot, base: CFrame) -> (),
 	draw: (shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame) -> (),
 	-- Lights the letters one after the other. `t` runs from KingpinShots.LETTERS on.
 	drawLetters: (t: number) -> (),
@@ -40,6 +45,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	local kit = stage.kit
 
 	local group = FilmKit.group(stage, "Gun")
+	local waiting = FilmKit.group(stage, "GunWaits")
 	type Piece = {
 		part: MeshPart,
 		-- Its column in the tracks.
@@ -60,7 +66,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	for _, one in kit.pieces.gun do
 		local look = one.look
 		local surface = if look == "Glow" then "neon" elseif look == "Void" then "void" else "steel"
-		local part = FilmKit.piece(kit, FilmKit.name(one.m[1]), surface, COLORS[look], group)
+		local part = FilmKit.piece(kit, FilmKit.name(one.m[1]), surface, COLORS[look], waiting)
 		local found = part:FindFirstChildOfClass("SurfaceAppearance")
 		local skin = if found and found:IsA("SurfaceAppearance") then found else nil
 		table.insert(gun, {
@@ -76,6 +82,8 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 			glow = if skin then skin.EmissiveTint else WHITE,
 		})
 	end
+	-- How many of them are in the world.
+	local here = 0
 
 	local words = FilmKit.group(stage, "Letters")
 	local out = kit.frame * CFrame.new(0, 0, -KingpinShots.OUT)
@@ -107,38 +115,64 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		tubeLamps[i] = lamp
 	end
 
-	local function draw(shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame)
-		local track = tracks.track
-		for _, one in gun do
-			local size = FilmTracks.at(track.guns, x, one.column)
-			local near = FilmTracks.get(track.guns, math.clamp(x // 1, 0, track.guns.moments - 1), one.column)
-			if near < 0.01 then
-				move(one.part, away)
-			else
-				if math.abs((one.was or 0) - size) > 0.002 then
-					one.was = size
-					one.part.Size = one.size * size
-				end
-				local pose = FilmTracks.pose(
-					FilmTracks.vec(track.gunp, x, one.column * 3),
-					FilmTracks.turn(track.gunq, x, one.column * 4)
-				)
-				move(one.part, base * pose * CFrame.new(one.middle * size))
+	-- `isBuilt` says that all of it is lit, whatever the time.
+	local function put(
+		one: Piece,
+		isBuilt: boolean,
+		track: { [string]: FilmTracks.Track },
+		t: number,
+		x: number,
+		base: CFrame
+	)
+		local size = FilmTracks.at(track.guns, x, one.column)
+		local near = FilmTracks.get(track.guns, math.clamp(x // 1, 0, track.guns.moments - 1), one.column)
+		if near < 0.01 then
+			move(one.part, away)
+		else
+			if math.abs((one.was or 0) - size) > 0.002 then
+				one.was = size
+				one.part.Size = one.size * size
 			end
-			local light = if shot.name == "build" then FilmKit.ease((t - one.lit) / LIGHTS_UP + 0.5) else 1
-			if one.light ~= light then
-				one.light = light
-				one.part.Color = UNLIT:Lerp(one.color, light)
-				-- A surface that comes into the world anew is white for a moment, so it stays and turns black instead.
-				if one.skin then
-					one.skin.Color = UNLIT:Lerp(WHITE, light)
-					one.skin.EmissiveTint = UNLIT:Lerp(one.glow, light)
-				end
-			end
-			if one.look == "Glow" then
-				one.part.Color = FilmKit.shine(UNLIT:Lerp(one.color, light))
+			local pose = FilmTracks.pose(
+				FilmTracks.vec(track.gunp, x, one.column * 3),
+				FilmTracks.turn(track.gunq, x, one.column * 4)
+			)
+			move(one.part, base * pose * CFrame.new(one.middle * size))
+		end
+		local light = if isBuilt then 1 else FilmKit.ease((t - one.lit) / LIGHTS_UP + 0.5)
+		if one.light ~= light then
+			one.light = light
+			one.part.Color = UNLIT:Lerp(one.color, light)
+			-- A surface that comes into the world anew is white for a moment, so it stays and turns black instead.
+			if one.skin then
+				one.skin.Color = UNLIT:Lerp(WHITE, light)
+				one.skin.EmissiveTint = UNLIT:Lerp(one.glow, light)
 			end
 		end
+		if one.look == "Glow" then
+			one.part.Color = FilmKit.shine(UNLIT:Lerp(one.color, light))
+		end
+	end
+	local function bring(count: number)
+		for i = here + 1, count do
+			gun[i].part.Parent = group
+		end
+		here = math.max(here, count)
+	end
+
+	local function ready(share: number, tracks: FilmTracks.Shot, base: CFrame)
+		local count = math.floor(#gun * share)
+		for i = here + 1, count do
+			put(gun[i], false, tracks.track, 0, 0, base)
+		end
+		bring(count)
+	end
+
+	local function draw(shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame)
+		for _, one in gun do
+			put(one, shot.name ~= "build", tracks.track, t, x, base)
+		end
+		bring(#gun)
 	end
 
 	local function drawLetters(t: number)
@@ -154,7 +188,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		end
 	end
 
-	return { group = group, words = words, draw = draw, drawLetters = drawLetters }
+	return { group = group, words = words, waiting = waiting, ready = ready, draw = draw, drawLetters = drawLetters }
 end
 
 return KingpinGun

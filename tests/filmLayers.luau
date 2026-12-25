@@ -59,6 +59,37 @@ end
 local cell, share = FilmLayers.blend(plate, FIRST + 4.5 * STEP)
 assert(cell == 4 and share < 1e-6 or cell == 3 and share > 1 - 1e-6, "a picture isn't clear in the middle of its time")
 
+-- Where the film has as many pictures a second as the screen draws, each frame shows the next one, although frames come up to
+-- three milliseconds early or late. In the fourth recording of 2026-12-25 the clouds went 13, 2, 11 and 2 pixels in turn.
+for _, phase in { 0, 0.002, 0.008, 0.0165 } do
+	local fast = { t = {}, step = 1 / 60 } :: any
+	for i = 1, 120 do
+		fast.t[i] = 5 + (i - 1) / 60
+	end
+	local last, at = -1, 0
+	for frame = 0, 100 do
+		local seconds = 5 + phase + frame / 60 + 0.003 * math.sin(frame * 2.4)
+		local now = FilmLayers.next(fast, seconds, last, at)
+		assert(frame < 2 or now == last + 1, `picture {now} comes after {last} at {seconds} s`)
+		assert(
+			math.abs(fast.t[now + 1] + 1 / 120 - seconds) < 1 / 60,
+			`picture {now} is too early or late at {seconds} s`
+		)
+		last, at = now, seconds
+	end
+	-- After a stop of a tenth of a second, and at any other moment, it is the right one again.
+	assert(math.abs(FilmLayers.next(fast, at + 0.1, last, at) - last - 6) <= 1, "the pictures come late after a stop")
+	assert(FilmLayers.next(fast, 5.505, last, at) == 30, "a jump to another moment shows a wrong picture")
+end
+-- A screen that draws more often than there are pictures shows each one about as long as the others.
+do
+	local slow = { t = { 1, 1.1, 1.2, 1.3 }, step = 0.1 } :: any
+	assert(
+		FilmLayers.next(slow, 1.16, 0, 1.143) == 1 and FilmLayers.next(slow, 1.09, 0, 1.073) == 0,
+		"a picture comes early"
+	)
+end
+
 -- A picture is 1.12 times as wide and high as the screen, and moves, shrinks and turns with the camera until the next one
 -- comes. In the third recording of 2026-12-25 one that turned by 1.5 degrees didn't reach two corners of the screen.
 local SHAPE, LARGER = 678 / 308, 1.12

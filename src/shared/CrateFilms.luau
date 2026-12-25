@@ -26,6 +26,17 @@ function CrateFilms.find(crate: string, best: string): Film?
 	return if film and film.isUploaded then film else nil
 end
 
+-- Whether a film can start while pictures still load. `turns` has for each of them the second of the film it is needed at, in
+-- the order they come, and `pace` is how many seconds one has taken so far.
+function CrateFilms.comesInTime(turns: { number }, pace: number): boolean
+	for i, second in turns do
+		if i * pace > second then
+			return false
+		end
+	end
+	return true
+end
+
 -- Seconds until an opening is over for sure. Server alerts wait for it, so they never spoil the result.
 function CrateFilms.openingTime(crate: string, best: string): number
 	local film = CrateFilms.find(crate, best)
