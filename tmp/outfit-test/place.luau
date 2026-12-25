@@ -66,6 +66,15 @@ for _, item in at(map, { "ServerScriptService", "Server" }):GetDescendants() do
 			item.Source = source
 			count += 1
 		end
+		-- In a local file SubscribeAsync never answers, and the server's start waits for it.
+		local quiet, muted = string.gsub(
+			item.Source,
+			'game:GetService%("MessagingService"%)',
+			'require(game:GetService("ServerScriptService").MemoryStores)'
+		)
+		if muted > 0 then
+			item.Source = quiet
+		end
 	end
 end
 print("scripts that use the memory stores:", count)

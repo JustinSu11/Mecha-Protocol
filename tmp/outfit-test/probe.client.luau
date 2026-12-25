@@ -191,3 +191,32 @@ end
 workspace:GetAttributeChangedSignal("OutfitProbe"):Connect(look)
 say("ready")
 look()
+
+-- Only a local script may listen to these. After a purchase it prints what Roblox reported and how long its own answer
+-- to "does the player own this" takes to follow.
+local MarketplaceService = game:GetService("MarketplaceService")
+local function owns(id, isBundle)
+	local ok, answer = pcall(function()
+		return if isBundle
+			then MarketplaceService:PlayerOwnsBundleAsync(player, id)
+			else MarketplaceService:PlayerOwnsAssetAsync(player, id)
+	end)
+	return if ok then answer else `error: {answer}`
+end
+MarketplaceService.PromptBulkPurchaseFinished:Connect(function(_, status, results)
+	local start = os.clock()
+	say("the purchase window closed:", tostring(status), "spent", results and results.RobuxSpent)
+	local got = require(Shared:WaitForChild("MarketItem")).bought(results)
+	say("the game reads", #got, "things as theirs now")
+	for _, item in results and results.Items or {} do
+		say("result:", tostring(item.type), typeof(item.id), item.id, tostring(item.status))
+	end
+	for _, item in got do
+		task.spawn(function()
+			for _, at in { 0, 2, 10, 30, 60 } do
+				task.wait(math.max(0, at - (os.clock() - start)))
+				say("Roblox says they own", item.id, "after", at, "s:", owns(item.id, item.isBundle))
+			end
+		end)
+	end
+end)

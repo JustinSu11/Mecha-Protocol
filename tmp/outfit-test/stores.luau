@@ -59,6 +59,10 @@ end
 function Fake:GetOrderedDataStore(name)
 	return store(name)
 end
+-- LookupBudget asks how many requests are left.
+function Fake:GetRequestBudgetForRequestType()
+	return 1000
+end
 -- Stands in for MessagingService too: one server has nobody to tell.
 function Fake:PublishAsync() end
 function Fake:SubscribeAsync() end
