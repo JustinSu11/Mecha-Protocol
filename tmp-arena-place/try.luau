@@ -269,7 +269,9 @@ local services = {
 	},
 	ContentProvider = {
 		PreloadAsync = function(_, addresses, tell)
-			for _, address in addresses do
+			for _, shown in addresses do
+				assert(typeof(shown) == "Instance", "Studio answers Failure for a bare address")
+				local address = shown.Image
 				local id = tonumber(string.match(address, "^rbxassetid://(%d+)$"))
 				assert(names[id], "an unknown picture")
 				tell(address, if broken[id] then Enum.AssetFetchStatus.Failure else Enum.AssetFetchStatus.Success)
@@ -287,7 +289,8 @@ environment = {
 	},
 	workspace = Workspace,
 	Content = {
-		fromAssetId = function(id)
+		fromAssetId = function(id, ...)
+			assert(select("#", ...) == 0, "Invalid number of arguments.")
 			return roblox.Content.fromUri(`rbxassetid://{id}`)
 		end,
 	},

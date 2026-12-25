@@ -251,13 +251,17 @@ local function load()
 		for address in pictures do
 			table.insert(open, address)
 		end
-		if #open > 0 then
-			ContentProvider:PreloadAsync(open, function(address, status)
+		for _, address in open do
+			-- Studio answers Failure for a picture's bare address, so ask for it on something that shows it.
+			local shown = Instance.new("ImageLabel")
+			shown.Image = address
+			ContentProvider:PreloadAsync({ shown }, function(_, status)
 				last[address] = status
 				if status == Enum.AssetFetchStatus.Success then
 					pictures[address] = nil
 				end
 			end)
+			shown:Destroy()
 		end
 	end
 	for address, name in pictures do

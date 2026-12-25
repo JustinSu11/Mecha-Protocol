@@ -259,13 +259,17 @@ local function load()
 		for address in pictures do
 			table.insert(open, address)
 		end
-		if #open > 0 then
-			ContentProvider:PreloadAsync(open, function(address, status)
+		for _, address in open do
+			-- Studio answers Failure for a picture's bare address, so ask for it on something that shows it.
+			local shown = Instance.new("ImageLabel")
+			shown.Image = address
+			ContentProvider:PreloadAsync({ shown }, function(_, status)
 				last[address] = status
 				if status == Enum.AssetFetchStatus.Success then
 					pictures[address] = nil
 				end
 			end)
+			shown:Destroy()
 		end
 	end
 	for address, name in pictures do
@@ -2366,7 +2370,8 @@ type List = {
 
 return function(list: List, ids: { [string]: number }, map: string?)
 	local function id(name: string): number
-		return assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`)
+		-- In brackets, because assert also returns its message, and Content.fromAssetId doesn't take a second value.
+		return (assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`))
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))
