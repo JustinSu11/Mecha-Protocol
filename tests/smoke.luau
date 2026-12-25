@@ -7,6 +7,9 @@ local EXPECTED = {
 	{ "ServerScriptService", "Server", "Main" },
 	{ "StarterPlayer", "StarterPlayerScripts", "Client", "Main" },
 	{ "ReplicatedStorage", "Shared", "GameConfig" },
+	-- Reaches a player before the rest of the game, with every module it uses beside it.
+	{ "ReplicatedFirst", "Join", "Join" },
+	{ "ReplicatedFirst", "Join", "LoadingWords" },
 }
 
 local place = roblox.deserializePlace(fs.readFile("build/Mecha-Protocol.rbxl"))

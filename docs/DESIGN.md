@@ -206,7 +206,7 @@ Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they j
 4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
-**The loading screen** ([picture](screens/ten/loading.jpg)) shows the arena's name, a picture of it once one is uploaded, one tip, the squad and the other pilots with their level and title, how many bots come, and the three steps of getting there. It fades out when the lifts start, and after 15 seconds at the latest.
+**The loading screen** ([picture](screens/ten/loading.jpg)) shows the arena's name, a picture of it once one is uploaded, a line of the show and a tip (see [Loading screens](#loading-screens)), the squad and the other pilots with their level and title, how many bots come, and the three steps of getting there. It fades out when the lifts start, and after 15 seconds at the latest.
 
 The yard and the arena are in the same server, so the server simply moves the mechs while the loading screen covers the view.
 
@@ -264,6 +264,22 @@ Claude chose these details, so they can change:
 **Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
+
+#### Loading screens
+
+Justin asked on 2026-12-25 for "content for loading screens", "both on load into the experience and loading in the experience". What stands on them is Claude's choice, and Justin hasn't judged the lines or the pictures yet:
+
+| When | Big words | Picture | Tips |
+| --- | --- | --- | --- |
+| [Joining the game](screens/ten/loading-join.jpg) | Mecha Protocol | A prisoner in front of their mech, in the yard | Hangar and basics |
+| [Before a match](screens/ten/loading.jpg) | The arena's name | [The arena](#the-maps) | Fight. Up to level 5 only the basics |
+| [Back from a match](screens/ten/loading-back.jpg) | Back to the hangar | The mech comes home through its gate, and the crew waits | Hangar |
+
+- **Two voices.** A tip is plain and always true. Above it stands one line of the show, because this prison is [a game to the people watching](#story): "Cold enough to keep your clone fresh." [Helldivers 2](https://helldivers.wiki.gg/Training_Manual_Tips) mixes real tips with jokes of its world the same way. Every arena has three lines of its own. No line may answer what [the story](#story) leaves open.
+- **A tip stays 8 seconds,** and then the next one comes. Nobody reads one twice before they have seen all that fit.
+- **At most 90 letters for a tip and 75 for a line,** so both fit under the name on a phone. `tests/loadingWords.luau` holds every number in a tip against the rule it comes from, because two old tips stayed up after the rules had changed.
+- **Joining never takes longer because of the screen.** It shows what is really going on: connected, loading the hangar, your mech is ready. It goes as soon as the game has loaded and the player's save and pilot are there, 15 seconds after loading at the latest. Until 2026-12-25 players saw Roblox's own screen there. [Roblox's guide](https://create.roblox.com/docs/players/loading-screens) says how to replace it.
+- The words are in `src/shared/LoadingWords.luau`, and the pictures wait for their upload as `LoadingJoin` and `LoadingHome` in `src/client/UiImages.luau`. Until then the screen is dark behind the words.
 
 #### Matches on their own servers
 
