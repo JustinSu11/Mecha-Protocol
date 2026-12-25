@@ -410,7 +410,8 @@ local function damagePart(
 	attacker: Model?,
 	means: Achievements.Means?,
 	shove: Shove.Shove?,
-	blast: Blast?
+	blast: Blast?,
+	carries: number?
 ): (number, number)
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
@@ -458,7 +459,7 @@ local function damagePart(
 		amount *= Passives.SHRED_SHARE
 	end
 	local before = state.health[index]
-	local result = Damage.hit(state, index, amount, struck.damage)
+	local result = Damage.carry(state, index, amount, carries or 0, struck.damage)
 	-- What is being rebuilt is as it was at the last break: a later hit that breaks nothing doesn't change it.
 	if struck.stale and #result.lost == 0 then
 		local after = state.health[index]
@@ -540,7 +541,8 @@ function MechHealth.hit(
 	amount: number,
 	attacker: Model,
 	means: Achievements.Means,
-	shove: Shove.Shove?
+	shove: Shove.Shove?,
+	carries: number?
 ): (number, number)
 	local mech = target.Parent
 	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
@@ -551,13 +553,14 @@ function MechHealth.hit(
 	if not index then
 		return 0, 0
 	end
-	return MechHealth.hitPart(mech, index, amount, attacker, means, shove)
+	return MechHealth.hitPart(mech, index, amount, attacker, means, shove, nil, carries)
 end
 
 -- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
 -- `shove` is how hard it pushes the mech. Without one, as in a ram, it pushes as hard as what it dealt.
 -- Returns what it dealt, and how much of that the shield took.
 -- A blast that hits many parts passes the same `blast` for each, and calls `settle` after the last.
+-- With `carries`, what is left when the part breaks goes on into up to that many parts joined to it.
 function MechHealth.hitPart(
 	mech: Model,
 	index: number,
@@ -565,7 +568,8 @@ function MechHealth.hitPart(
 	attacker: Model,
 	means: Achievements.Means,
 	shove: Shove.Shove?,
-	blast: Blast?
+	blast: Blast?,
+	carries: number?
 ): (number, number)
 	if not MechHealth.mayHurt(attacker, mech) then
 		return 0, 0
@@ -574,7 +578,7 @@ function MechHealth.hitPart(
 	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
 		return 0, 0
 	end
-	return damagePart(mech, index, amount, attacker, means, shove, blast)
+	return damagePart(mech, index, amount, attacker, means, shove, blast, carries)
 end
 
 -- The parts of a mech, the farthest from the middle of its build first.

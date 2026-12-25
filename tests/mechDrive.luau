@@ -423,9 +423,10 @@ do
 						most = math.max(most, spot.Y - ground)
 					end
 				end
-				-- It rides 1 stud over the highest ground within 6 studs of its feet, which is 4.5 studs here.
+				-- It rides 1 stud over the highest ground within 6 studs of its feet, which is 4.5 studs here. Its body
+				-- follows the slope a fifteenth of a second late, another 3.4 studs at the 88 studs a second of tracks.
 				local which = `{name} walking {way} the hill with the stick at {share}`
-				assert(most < 7, `The {which} left the ground by {most} studs`)
+				assert(most < 8.5, `The {which} left the ground by {most} studs`)
 			end
 		end
 	end

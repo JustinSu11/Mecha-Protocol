@@ -209,19 +209,20 @@ end
 
 -- The bot walker with a cannon, a machine gun and two fists. It fired only its cannon, at any distance.
 local brawler = { "JunkCannon", "JunkMachineGun", "JunkFist", "JunkFist" }
-assert(fight(brawler, 3000) == "", "It fired at a mech that nothing it carries can reach")
-assert(fight(brawler, 1500) == "Cannon", "At 1,500 studs only the cannon reaches")
+assert(fight(brawler, 3200) == "", "It fired at a mech that nothing it carries can reach")
+assert(fight({ "JunkScattergun", "JunkCannon" }, 1500) == "Cannon", "At 1,500 studs only the cannon reaches")
 local used, shortest = fight(brawler, 600)
 assert(used == "Cannon MachineGun", `In reach of both guns it fired: {used}`)
--- A slow gun needs time: a missile alone locks for 1.5 seconds.
-assert(shortest >= 2, "It switches guns too fast for a slow one to fire")
+-- A slow gun needs time: a missile alone locks for 2.5 seconds.
+assert(shortest >= 3, "It switches guns too fast for a slow one to fire")
 assert(fight(brawler, 50) == "Fist", "Close enough to punch, it has to punch")
 
 -- The artillery mech fired only its mortar, which lands 2 seconds late.
 local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
 assert(fight(artillery, 1000, 40) == "MachineGun Missile", "Against a moving mech it should use the other two")
 assert(fight(artillery, 1000, 0) == "MachineGun Missile Mortar", "Against one that stands still, all three")
-assert(fight(artillery, 2400, 40) == "Mortar", "Only the mortar reaches that far")
+assert(fight(artillery, 2400, 40) == "Missile", "The machine gun doesn't reach that far")
+assert(fight({ "JunkMortar", "JunkMachineGun" }, 2400, 40) == "Mortar", "Only the mortar reaches that far")
 
 -- The walker against flyers fired only flak, which does little to a mech on the ground.
 local guard = { "JunkFlak", "JunkCannon" }

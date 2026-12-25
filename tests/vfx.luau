@@ -178,7 +178,8 @@ for id, part in Parts.list do
 		local onSurface, scale = ShotFx.hit(id, false)
 		local inAir, airScale = ShotFx.hit(id, true)
 		assert(onSurface == HITS[kind], `{id}: a {kind} hits like a {onSurface}`)
-		assert(look.hits[onSurface] and scale >= 0.5 and scale <= 2, `{id}: no such effect`)
+		-- The widest burst is a mortar's with half again the 80 studs of the usual one, and an effect is 50 studs at scale 1.
+		assert(look.hits[onSurface] and scale >= 0.5 and scale <= 1.5 * 80 / 50, `{id}: no such effect`)
 		if gun.splash then
 			-- The ring ends exactly where the damage does.
 			local ring = find(look.hits.Burst, "Ring")

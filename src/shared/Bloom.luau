@@ -2,17 +2,17 @@
 -- Machine guns spread while the trigger is held, as in Robocraft, where holding fire "increases the size of the
 -- reticle, resulting in a large decrease of accuracy" and tap-firing stays on target. "Heat" counts the seconds of
 -- fire without a pause: it reaches its top after RISE seconds and settles back to nothing in SETTLE seconds once the
--- guns stop. The numbers are Claude's choice, to tune in playtests: Robocraft's wiki gives none.
+-- guns stop. MOST and RISE are from Robocraft's last version, of November 2023. The rest is Claude's choice.
 local Bloom = {}
 
 -- The kind of gun that spreads.
 Bloom.JOB = "MachineGun"
 -- In degrees off the aim, at full heat.
-Bloom.MOST = 3
+Bloom.MOST = 1.5
 -- Seconds of fire to reach full spread.
-Bloom.RISE = 1.5
+Bloom.RISE = 1
 -- Shots closer together than this, in seconds, count as one stream.
-Bloom.GAP = 0.3
+Bloom.GAP = 0.35
 -- Seconds from full spread back to none, counted from the end of GAP.
 Bloom.SETTLE = 0.5
 
