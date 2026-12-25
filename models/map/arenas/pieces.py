@@ -4,8 +4,8 @@ Writes <map>/pieces.json, in the same form as wrecks.json: `models` has this map
 place of everything that stands there in every match, with the stadium wall around it, and `colors` says which rock, dust and
 cut stone the map has. The landmark's own stone has no paint but a material of Roblox and a color, and a tree has one color for
 each of its tints: the `tint` of its place says which one it takes. The scrap walls, rocks and wrecks come from wrecks.py and
-are the same on every map. The meshes themselves go into <map>/glb/, for `lune run models` and the upload. Needs what pack.py
-wrote.
+are the same on every map. The meshes themselves go into <map>/glb/ for `lune run models`, and into <map>/meshes.npz for upload.py.
+Needs what pack.py wrote.
 """
 
 import json
@@ -14,8 +14,10 @@ from importlib import import_module
 
 import folders
 import bpy
+import numpy as np
 from mathutils import Matrix
 
+import arena_far
 import flora
 import small
 import stadium
@@ -87,7 +89,7 @@ def main(name):
     run, look, stone = folders.run(name), usual(name), stones(name)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
-    listed, count = [], {}
+    listed, count, kept = [], {}, {}
     own = []
 
     def painted(meshes):
@@ -99,6 +101,8 @@ def main(name):
         listed.append(about)
         wrecks.save(run + f"glb/map/{size}/{about['name']}.glb", meshes)
         count[about["name"]] = (len(meshes), sum(len(m[5]) for m in meshes))
+        for mesh, _, *shape in meshes:
+            kept.update({f"{mesh}.{key}": np.array(values) for key, values in zip(arena_far.SHAPE, shape)})
 
     for key, group, thing in [
         (name, "fixed", landmark(name)),
@@ -132,6 +136,7 @@ def main(name):
         about = {"group": "small", "name": small_, "material": "Metal", "solid": [], "scrap": [], "falls": small_ in FALLS}
         about["meshes"] = painted(meshes)
         add(about, meshes, "large")
+    np.savez_compressed(run + "meshes.npz", **kept)
     fixed = []
     with open(run + "fixed.json") as file:
         for thing in json.load(file):

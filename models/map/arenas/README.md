@@ -15,6 +15,7 @@ Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each 
 | 7 | `python3 -W ignore average.py <map>` | The usual colors of the ground in those pictures, for `GROUND` in `looks.py`: Roblox gives each kind of ground a single one. Then step 6 again | 1 min |
 | 8 | `python3 pieces.py <map>` | The landmark, trees and the map's own small things as `.glb` files for `lune run models`, and where everything stands, for `wrecks.luau`. A landmark is two models: its rock, which is solid, and what people left there, which isn't | 5 s |
 | 9 | `python3 far.py <map>` | What a weak phone sees of the map from far away, with `arena_far.py` | 4 min |
+| 10 | `python3 upload.py <plugin.rbxmx> <folder>` | Once for all maps: every mesh without an ID in a Studio plugin, and the pictures of the far view. How the upload goes is in `../wreck_upload.py` | 30 s |
 
 Steps 5 and 9 need the pictures of the wrecks and the stadium in the folder `tex` beside the maps: `python3 ../wreck_textures.py <tex>`, `python3 ../stadium_textures.py <tex>/crowd.png`, and for step 9 a picture of any arena as `screen.png`.
 
