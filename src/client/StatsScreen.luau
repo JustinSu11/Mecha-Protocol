@@ -398,9 +398,7 @@ function StatsScreen.start()
 			{
 				"WINS",
 				UiText.number(sheet.wins),
-				if hasFought
-					then `{PilotStats.winRate(sheet)}% of {UiText.number(sheet.fights)} fights`
-					else "No fights yet",
+				if hasFought then PilotStats.winText(sheet) else "No fights yet",
 			},
 			{ "MECHS DESTROYED", UiText.number(sheet.kills), if hasFought then each(sheet.kills) else "No fights yet" },
 			{

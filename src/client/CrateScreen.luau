@@ -390,7 +390,7 @@ function CrateScreen.start()
 		chooseButton.Text = if chased then "CHANGE" else "CHOOSE"
 		Ui.tint(chooseButton, if chased then "Plain" else "Main")
 		chaseBar.set(dry / guarantee)
-		chaseSince.Text = `{dry} crates since your last {Grades.shown[top]} part`
+		chaseSince.Text = Crates.sinceText(dry, Grades.shown[top])
 
 		local number, from, step = dry + 1, climb.from, climb.step
 		local isUsable = mark ~= nil and Crates.canMark(mark, held)
