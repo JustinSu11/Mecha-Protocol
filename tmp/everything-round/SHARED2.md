@@ -8,6 +8,8 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
 
 1. Open it. **Look first, change nothing:**
    - Scripts: dev `[commit]`, `[count]` of them, the text of each one.
+   - The version number went from 449 to 450 on 12-25 before 16:25 UTC without a save by us. Compare the contents with your report on 449: scripts, PartModels, ServerStorage.
+   - The shield's two meshes, 86791219605287 and 129212034074620, belong to the same account as the effect pictures. Both have to load in Play in this place.
    - `strays.luau`: scripts that aren't from the repo. The local map file had two called `SoundLog`, marked TEST ONLY. If one is in here, stop and write me its lines.
    - `loads.luau`: every LOADS line that isn't fine, and by name the 17 pictures of FxImages (Blaze2 above all).
    - `old-copies.luau` as it is: the nine copies, BeforeDock01 first, because it wasn't in the local file.
