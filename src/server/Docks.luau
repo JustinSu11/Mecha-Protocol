@@ -148,11 +148,19 @@ local function stand(player: Player, bay: Bay, instead: BuildRules.Build?)
 	local root = mech.PrimaryPart
 	assert(root, "The mech has no root")
 	root.Anchored = true
-	MechHealth.add(mech, build, function()
-		-- The mech's death travels back through the rig.
+	-- The mech's death travels back through the rig.
+	local function die()
 		local _, humanoid = bodyOf(player.Character)
 		if humanoid and bay.mech == mech then
 			humanoid.Health = 0
+		end
+	end
+	MechHealth.add(mech, build, die)
+	-- Roblox takes the blocks of a mech away when it falls out of the world. No hit did that, but the mech is just as
+	-- lost, and its pilot would stay plugged in to nothing.
+	root.AncestryChanged:Connect(function()
+		if bays[player] == bay and bay.piloting and not root:IsDescendantOf(workspace) then
+			die()
 		end
 	end)
 	Collisions.add(mech)
