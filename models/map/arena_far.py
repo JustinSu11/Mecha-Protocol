@@ -69,7 +69,9 @@ STANDS = 377
 # On so much of a real piece its backdrop may show, seen from all sides together.
 SHOWS = 0.03
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
-UNDER, INSIDE = 5, 2.5
+UNDER, INSIDE = 8, 2.5
+# Where a block fell out of a cliff, the real one is this much further back (GONE and LEDGES in arena_ground.luau).
+BACK = 45
 # Notches narrower than twice this are full in the backdrop, in studs of the game. The crown of a tree is full of holes, and
 # nothing would be left of it, so there they may be wider, and it shows a little between the leaves.
 NOTCH, CROWN = 7, 40
@@ -187,7 +189,7 @@ def loaded(wreck):
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", "fade", "print", "deep") else ():
+        for thing in things if paint not in ("stain", "fade", "print", "worn", "deep") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
@@ -356,7 +358,9 @@ def heights(source):
 
 def ground(high):
     """The ground with few triangles, and nowhere above the real one, not even right behind the edge of a cliff."""
-    high = ndimage.minimum_filter(high, 3)
+    row, column = np.gradient(high, land.CELL * GROW)
+    cliffs = ndimage.maximum_filter(np.hypot(row, column) > 0.4, 3)
+    high = np.where(cliffs, ndimage.minimum_filter(high, 2 * math.ceil(BACK / land.CELL / GROW) + 1), ndimage.minimum_filter(high, 3))
     every = 4
     coarse = high[::every, ::every]
     side = coarse.shape[0]
@@ -526,11 +530,14 @@ def plain_colors(wreck, cut):
         "clod": own,
         # The bottom of a footprint, and the eye that still burns.
         "print": "#352c27",
+        "worn": own,
         "deep": "#1e1916",
         "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.
         **dict.fromkeys(CROWD, "#908a83"),
         **LIGHTS,
+        # One mesh stands on all sides of the arena, so it can't have the colors of the sectors.
+        "tier": LIGHTS["light"],
     }
 
 
@@ -547,7 +554,7 @@ def material(paint, sheets, plain):
         color = node("ShaderNodeRGB").outputs[0]
         color.default_value = [*tint_of(plain.get(paint, paint)), 1]
     elif paint == "screen":
-        picture.image = bpy.data.images.load(os.path.join(sheets, "screen.png"), check_existing=True)
+        picture.image = bpy.data.images.load(os.path.join(sheets, "screen1.png"), check_existing=True)
         color = picture.outputs["Color"]
     else:
         sheet = "crowd" if paint in CROWD else "wreck_color"
