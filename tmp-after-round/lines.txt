@@ -1,0 +1,366 @@
+== Test floor: matches 1, 2a, 2b and the TEST drive
+HEAL ready
+PACE ready
+SOUND ready
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 24 mechs in the folder
+SOUND HitSelf number 1 in the fight
+PACE now after 3 s: 16 left, 0 gone, most kills of those left 0
+SOUND HitSelf number 2 in the fight
+SOUND HitSelf number 3 in the fight
+SOUND so far: HitSelf 3 (closest 0.21 s)
+PACE gone Mad Otter 10 parts, Power 630, lived 15 s 0 kills, 896 dealt took 0.31 of its health
+PACE gone Loud Badger 9 parts, Power 550, lived 15 s 0 kills, 224 dealt took 0.67 of its health
+HEAL repair Scrappy Moose +224 health now 100.0% Power now 1
+PACE gone Crooked Moose 14 parts, Power 700, lived 15 s 0 kills, 0 dealt took 0.55 of its health
+SOUND EnergyEmpty number 1 in the fight
+SOUND EnergyEmpty number 2 in the fight
+SOUND EnergyEmpty number 3 in the fight
+PACE gone Sleepy Anvil 10 parts, Power 580, lived 28 s 0 kills, 1792 dealt took 0.76 of its health
+SOUND BoostEmpty number 1 in the fight
+PACE now after 33 s: 12 left, 4 gone, most kills of those left 2
+SOUND so far: BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 45 (closest 0.19 s)
+SOUND PartLost number 1 in the fight
+PACE gone Dusty Otter 9 parts, Power 560, lived 36 s 0 kills, 1345 dealt took 0.81 of its health
+PACE gone Hungry Goose 14 parts, Power 700, lived 37 s 0 kills, 112 dealt took 0.73 of its health
+HEAL repair Hungry Bucket +160 health now 100.0% Power now 1
+PACE gone Crooked Anvil 14 parts, Power 800, lived 37 s 1 kills, 2921 dealt took 0.32 of its health
+HEAL repair PLAYER +1592 health now 100.0% Power now 1
+PACE gone Grumpy Bucket 10 parts, Power 630, lived 39 s 0 kills, 608 dealt took 0.77 of its health
+HEAL repair Hungry Badger +64 health now 100.0% Power now 1
+PACE gone Hungry Bucket 14 parts, Power 800, lived 42 s 3 kills, 3461 dealt took 0.42 of its health
+SOUND Spotted number 1 in the fight
+SOUND Spotted number 2 in the fight
+PACE gone Quiet Wrench 10 parts, Power 580, lived 52 s 0 kills, 3462 dealt took 0.82 of its health
+HEAL repair Wired Badger +60 health now 100.0% Power now 1
+PACE gone Scrappy Moose 13 parts, Power 700, lived 53 s 2 kills, 3472 dealt took 0.69 of its health
+HEAL repair PLAYER +683 health now 100.0% Power now 1
+PACE gone Hungry Badger 9 parts, Power 550, lived 57 s 1 kills, 2848 dealt took 0.42 of its health
+HEAL repair PLAYER +224 health now 100.0% Power now 1
+PACE now after 63 s: 4 left, 12 gone, most kills of those left 4
+SOUND so far: BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 61 (closest 0.18 s), PartLost 1 (closest 0.00 s), Spotted 2 (closest 5.07 s)
+SOUND PartLost number 2 in the fight
+PACE gone Salty Badger 13 parts, Power 700, lived 73 s 0 kills, 2448 dealt took 0.73 of its health
+SOUND PartLost number 3 in the fight
+PACE gone PLAYER 14 parts, Power 900, lived 75 s 4 kills, 5650 dealt took 1.18 of its health
+HEAL repair Mad Kettle +2624 health now 100.0% Power now 1
+HEAL pay out 4 kills, 5650 dealt, 0 mended, stood 74 s won false normal 2171 Scrap 271 XP shown 2171 Scrap 271 XP
+HEAL pay finish 4 kills, 5650 dealt, 0 mended, stood 74 s won false normal 2171 Scrap 271 XP shown 2171 Scrap 271 XP
+PACE fight over after 75 s: 0 left, 14 gone, most kills of those left 0
+PACE middle life of those destroyed 37 s
+PACE phase End
+PACE phase Break
+SOUND so far: BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 75 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE phase Launch
+SOUND so far: BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 75 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE fight starts with 24 mechs in the folder
+PACE gone Salty Badger 9 parts, Power 550, lived 11 s 0 kills, 448 dealt took 0.47 of its health
+HEAL repair Grumpy Goose +480 health now 100.0% Power now 1
+PACE gone Crooked Kettle 10 parts, Power 630, lived 11 s 0 kills, 699 dealt took 0.28 of its health
+HEAL repair Sleepy Sprocket +699 health now 100.0% Power now 1
+SOUND AbilityReady number 1 in the fight
+PACE now after 20 s: 14 left, 2 gone, most kills of those left 1
+SOUND so far: AbilityReady 1 (closest 0.00 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 75 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE gone Lucky Walrus 9 parts, Power 550, lived 21 s 0 kills, 709 dealt took 0.51 of its health
+HEAL repair Grumpy Otter +244 health now 100.0% Power now 1
+PACE gone Quiet Kettle 13 parts, Power 780, lived 22 s 0 kills, 736 dealt took 0.61 of its health
+HEAL repair Grumpy Goose +480 health now 100.0% Power now 1
+PACE gone Sleepy Magpie 10 parts, Power 630, lived 24 s 0 kills, 96 dealt took 0.15 of its health
+PACE gone Loud Toaster 11 parts, Power 710, lived 28 s 0 kills, 0 dealt took 0.73 of its health
+PACE gone Greasy Wrench 13 parts, Power 780, lived 35 s 0 kills, 1632 dealt took 0.78 of its health
+PACE gone Hungry Bucket 9 parts, Power 560, lived 36 s 0 kills, 584 dealt took 0.75 of its health
+HEAL repair Grumpy Goose +203 health now 100.0% Power now 1
+PACE gone Dusty Anvil 9 parts, Power 560, lived 41 s 0 kills, 456 dealt took 0.21 of its health
+PACE gone Mad Anvil 9 parts, Power 560, lived 48 s 1 kills, 2631 dealt took 0.30 of its health
+HEAL repair Grumpy Otter +128 health now 100.0% Power now 1
+PACE now after 50 s: 6 left, 10 gone, most kills of those left 3
+SOUND so far: AbilityReady 1 (closest 0.00 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 83 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE gone Crooked Walrus 10 parts, Power 580, lived 57 s 0 kills, 1024 dealt took 0.48 of its health
+HEAL repair PLAYER +576 health now 100.0% Power now 1
+PACE gone Sleepy Sprocket 14 parts, Power 800, lived 58 s 2 kills, 5189 dealt took 0.71 of its health
+PACE gone Grumpy Goose 13 parts, Power 700, lived 62 s 3 kills, 4739 dealt took 0.80 of its health
+PACE gone Stubborn Badger 13 parts, Power 780, lived 74 s 0 kills, 1888 dealt took 0.43 of its health
+PACE now after 80 s: 2 left, 14 gone, most kills of those left 4
+SOUND so far: AbilityReady 1 (closest 0.00 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 110 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE gone Grumpy Otter 14 parts, Power 800, lived 89 s 4 kills, 2737 dealt took 0.41 of its health
+HEAL repair PLAYER +576 health now 100.0% Power now 1
+HEAL pay finish 2 kills, 2990 dealt, 0 mended, stood 88 s won true normal 1921 Scrap 240 XP shown 1921 Scrap 240 XP
+PACE fight over after 89 s: 0 left, 15 gone, most kills of those left 0
+PACE middle life of those destroyed 36 s
+PACE phase End
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 24 mechs in the folder
+PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: AbilityReady 1 (closest 0.00 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 110 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE gone Stubborn Anvil 12 parts, Power 730, lived 13 s 0 kills, 0 dealt took 0.33 of its health
+PACE gone Mad Sprocket 9 parts, Power 560, lived 17 s 0 kills, 532 dealt took 0.53 of its health
+HEAL repair Hungry Badger +2692 health now 100.0% Power now 1
+PACE gone Grumpy Sprocket 11 parts, Power 710, lived 18 s 0 kills, 1434 dealt took 0.78 of its health
+HEAL repair Loud Moose +3013 health now 100.0% Power now 1
+PACE gone Crooked Walrus 11 parts, Power 710, lived 20 s 0 kills, 1186 dealt took 0.62 of its health
+HEAL repair Wired Toaster +160 health now 100.0% Power now 1
+PACE gone Dusty Pigeon 11 parts, Power 710, lived 21 s 0 kills, 640 dealt took 0.26 of its health
+HEAL repair Sleepy Sprocket +3161 health now 100.0% Power now 1
+SOUND AbilityReady number 2 in the fight
+PACE gone Quiet Bucket 14 parts, Power 700, lived 29 s 0 kills, 0 dealt took 0.57 of its health
+PACE now after 31 s: 10 left, 6 gone, most kills of those left 1
+PACE gone Sleepy Anvil 14 parts, Power 700, lived 31 s 0 kills, 40 dealt took 0.72 of its health
+HEAL repair Grumpy Wrench +40 health now 100.0% Power now 1
+SOUND so far: AbilityReady 2 (closest 115.68 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 117 (closest 0.18 s), PartLost 4 (closest 1.11 s), Spotted 2 (closest 5.07 s)
+PACE gone Sleepy Sprocket 10 parts, Power 630, lived 32 s 1 kills, 1571 dealt took 0.51 of its health
+HEAL repair Hungry Gasket +327 health now 100.0% Power now 1
+PACE gone Bent Anvil 13 parts, Power 700, lived 45 s 1 kills, 3112 dealt took 0.32 of its health
+HEAL repair Grumpy Wrench +943 health now 100.0% Power now 1
+PACE gone Wired Toaster 13 parts, Power 700, lived 51 s 1 kills, 1703 dealt took 0.60 of its health
+HEAL repair Hungry Gasket +96 health now 100.0% Power now 1
+PACE gone Hungry Gasket 14 parts, Power 800, lived 59 s 3 kills, 3947 dealt took 1.08 of its health
+PACE now after 61 s: 5 left, 11 gone, most kills of those left 2
+SOUND so far: AbilityReady 2 (closest 115.68 s), BoostEmpty 1 (closest 0.00 s), EnergyEmpty 4 (closest 0.51 s), HitSelf 146 (closest 0.18 s), PartLost 12 (closest 1.06 s), Spotted 2 (closest 5.07 s)
+PACE gone PLAYER 14 parts, Power 900, lived 65 s 1 kills, 24 dealt took 0.77 of its health
+HEAL pay out 1 kills, 24 dealt, 0 mended, stood 64 s won false normal 371 Scrap 46 XP shown 371 Scrap 46 XP
+HEAL pay finish 1 kills, 24 dealt, 0 mended, stood 64 s won false normal 371 Scrap 46 XP shown 371 Scrap 46 XP
+PACE fight over after 65 s: 0 left, 12 gone, most kills of those left 0
+PACE middle life of those destroyed 29 s
+PACE phase End
+PACE phase Break
+== Test floor: shield match, circle match, first try at watching, watching match (fight kept running after my mech died)
+PACE ready
+HEAL ready
+SOUND ready
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 17 mechs in the folder
+SOUND HitSelf number 1 in the fight
+SOUND HitSelf number 2 in the fight
+SOUND HitSelf number 3 in the fight
+PACE gone Scrappy Otter 10 parts, Power 630, lived 13 s 0 kills, 187 dealt took 0.20 of its health
+HEAL repair Lucky Sprocket +187 health now 100.0% Power now 1
+PACE gone Hungry Moose 10 parts, Power 630, lived 15 s 0 kills, 32 dealt took 0.21 of its health
+HEAL repair Hungry Goose +32 health now 100.0% Power now 1
+SOUND PartLost number 1 in the fight
+PACE gone Mad Bucket 9 parts, Power 560, lived 19 s 0 kills, 608 dealt took 0.85 of its health
+HEAL repair Quiet Anvil +976 health now 100.0% Power now 1
+SOUND PartLost number 2 in the fight
+PACE gone PLAYER 14 parts, Power 900, lived 24 s 0 kills, 0 dealt took 0.45 of its health
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 24 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE gone Lucky Magpie 10 parts, Power 580, lived 27 s 0 kills, 2112 dealt took 0.52 of its health
+HEAL repair Grumpy Wrench +1586 health now 100.0% Power now 1
+PACE now after 28 s: 4 left, 5 gone, most kills of those left 2
+SOUND so far: HitSelf 53 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone Quiet Anvil 13 parts, Power 700, lived 37 s 1 kills, 3115 dealt took 0.44 of its health
+HEAL repair Hungry Goose +1582 health now 100.0% Power now 1
+PACE gone Grumpy Wrench 12 parts, Power 730, lived 47 s 1 kills, 2197 dealt took 0.65 of its health
+HEAL repair Lucky Sprocket +93 health now 100.0% Power now 1
+PACE now after 58 s: 2 left, 7 gone, most kills of those left 3
+SOUND so far: HitSelf 53 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone Lucky Sprocket 14 parts, Power 800, lived 59 s 2 kills, 2196 dealt took 0.30 of its health
+HEAL repair Hungry Goose +225 health now 100.0% Power now 1
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 24 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 59 s: 0 left, 8 gone, most kills of those left 0
+PACE middle life of those destroyed 24 s
+PACE phase End
+PACE phase Break
+SOUND so far: HitSelf 53 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE phase Launch
+PACE fight starts with 24 mechs in the folder
+PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+SOUND so far: HitSelf 53 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone Rusty Piston 10 parts, Power 630, lived 19 s 0 kills, 160 dealt took 0.24 of its health
+HEAL repair Stubborn Moose +160 health now 100.0% Power now 1
+PACE gone Wired Magpie 14 parts, Power 700, lived 26 s 0 kills, 0 dealt took 0.69 of its health
+PACE gone Loud Badger 14 parts, Power 700, lived 29 s 0 kills, 16 dealt took 0.57 of its health
+HEAL repair Sleepy Magpie +176 health now 100.0% Power now 1
+PACE gone Greasy Ferret 13 parts, Power 780, lived 29 s 0 kills, 512 dealt took 0.53 of its health
+HEAL repair Salty Ferret +704 health now 100.0% Power now 1
+PACE gone Lucky Badger 9 parts, Power 560, lived 31 s 0 kills, 224 dealt took 0.49 of its health
+HEAL repair Sleepy Otter +224 health now 100.0% Power now 1
+PACE gone Loud Piston 11 parts, Power 710, lived 31 s 0 kills, 256 dealt took 0.53 of its health
+HEAL repair Grumpy Gasket +1120 health now 100.0% Power now 1
+PACE now after 31 s: 10 left, 6 gone, most kills of those left 1
+SOUND so far: HitSelf 55 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone PLAYER 14 parts, Power 900, lived 38 s 0 kills, 0 dealt took 0.85 of its health
+HEAL repair Grumpy Gasket +224 health now 100.0% Power now 1
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 37 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE gone Stubborn Otter 9 parts, Power 550, lived 39 s 0 kills, 2912 dealt took 0.69 of its health
+HEAL repair Sleepy Magpie +1743 health now 100.0% Power now 1
+PACE gone Hungry Sprocket 10 parts, Power 630, lived 41 s 0 kills, 736 dealt took 0.31 of its health
+HEAL repair Stubborn Moose +45 health now 100.0% Power now 1
+PACE gone Sleepy Magpie 14 parts, Power 800, lived 48 s 2 kills, 3185 dealt took 0.66 of its health
+HEAL repair Grumpy Gasket +2530 health now 100.0% Power now 1
+PACE gone Mad Ferret 10 parts, Power 630, lived 57 s 1 kills, 3053 dealt took 0.47 of its health
+PACE gone Grumpy Gasket 10 parts, Power 580, lived 58 s 3 kills, 5877 dealt took 1.32 of its health
+HEAL repair Scrappy Kettle +1720 health now 100.0% Power now 1
+PACE now after 61 s: 4 left, 12 gone, most kills of those left 3
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone Salty Ferret 14 parts, Power 800, lived 68 s 1 kills, 5939 dealt took 0.67 of its health
+HEAL repair Stubborn Moose +1604 health now 100.0% Power now 1
+PACE gone Sleepy Otter 12 parts, Power 730, lived 83 s 1 kills, 2672 dealt took 0.40 of its health
+HEAL repair Stubborn Moose +1671 health now 100.0% Power now 1
+PACE now after 91 s: 2 left, 14 gone, most kills of those left 5
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE now after 121 s: 2 left, 14 gone, most kills of those left 5
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE gone Stubborn Moose 14 parts, Power 800, lived 123 s 5 kills, 5023 dealt took 1.00 of its health
+HEAL repair Scrappy Kettle +1129 health now 100.0% Power now 1
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 37 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 123 s: 0 left, 15 gone, most kills of those left 0
+PACE middle life of those destroyed 39 s
+PACE phase End
+PACE phase Break
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE phase Launch
+SOUND so far: HitSelf 71 (closest 0.16 s), PartLost 2 (closest 4.99 s)
+PACE fight starts with 24 mechs in the folder
+PACE gone PLAYER 14 parts, Power 900, lived 6 s 0 kills, 0 dealt took 0.77 of its health
+SOUND PartLost number 3 in the fight
+HEAL pay out 0 kills, 0 dealt, 0 mended, stood 6 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE gone Scrappy Gasket 11 parts, Power 710, lived 19 s 1 kills, 2260 dealt took 0.75 of its health
+PACE gone Dusty Goose 12 parts, Power 730, lived 19 s 1 kills, 1438 dealt took 0.68 of its health
+PACE gone Lucky Goose 14 parts, Power 700, lived 22 s 0 kills, 6 dealt took 0.41 of its health
+HEAL repair Scrappy Badger +442 health now 100.0% Power now 1
+PACE gone Lucky Magpie 11 parts, Power 710, lived 22 s 0 kills, 2624 dealt took 0.33 of its health
+HEAL repair Mad Bucket +2624 health now 100.0% Power now 1
+PACE now after 23 s: 11 left, 5 gone, most kills of those left 1
+SOUND so far: HitSelf 73 (closest 0.16 s), PartLost 3 (closest 4.99 s)
+PACE gone Lucky Wrench 13 parts, Power 780, lived 28 s 0 kills, 1632 dealt took 0.91 of its health
+HEAL repair Hungry Anvil +448 health now 100.0% Power now 1
+PACE gone Wired Wrench 13 parts, Power 780, lived 38 s 0 kills, 704 dealt took 0.77 of its health
+HEAL repair Sleepy Bucket +64 health now 100.0% Power now 1
+PACE gone Crooked Pigeon 14 parts, Power 700, lived 39 s 0 kills, 0 dealt took 0.40 of its health
+== A, real arena, new code (tmp/after-round), 16 bots, my mech parked
+HEAL ready
+PACE ready
+SOUND ready
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 17 mechs in the folder
+PACE extra start: 16 bots in the fight
+PACE now after 10 s: 17 left, 0 gone, most kills of those left 0
+PACE gone Salty Bucket 13 parts, Power 780, lived 29 s 0 kills, 256 dealt took 0.58 of its health
+HEAL repair Lucky Walrus +320 health now 100.0% Power now 1
+PACE gone Loud Magpie 9 parts, Power 560, lived 31 s 0 kills, 392 dealt took 0.57 of its health
+HEAL repair Bent Gasket +1209 health now 100.0% Power now 1
+PACE gone Quiet Magpie 11 parts, Power 710, lived 33 s 0 kills, 1216 dealt took 0.53 of its health
+HEAL repair Bent Walrus +1582 health now 100.0% Power now 1
+PACE gone Bent Otter 10 parts, Power 580, lived 39 s 0 kills, 512 dealt took 0.49 of its health
+HEAL repair Crooked Wrench +171 health now 100.0% Power now 1
+PACE now after 40 s: 13 left, 4 gone, most kills of those left 1
+PACE gone Hungry Walrus 9 parts, Power 550, lived 59 s 0 kills, 645 dealt took 0.25 of its health
+HEAL repair Crooked Wrench +2195 health now 100.0% Power now 1
+PACE extra after 60 s: 11 bots left
+PACE gone Lucky Walrus 10 parts, Power 580, lived 68 s 1 kills, 1077 dealt took 0.65 of its health
+PACE now after 70 s: 11 left, 6 gone, most kills of those left 2
+PACE gone Crooked Wrench 9 parts, Power 550, lived 82 s 2 kills, 1541 dealt took 1.02 of its health
+HEAL repair Mad Pigeon +2292 health now 100.0% Power now 1
+PACE gone Bent Gasket 12 parts, Power 730, lived 85 s 1 kills, 2301 dealt took 1.05 of its health
+PACE gone Lucky Otter 10 parts, Power 580, lived 90 s 0 kills, 2240 dealt took 0.41 of its health
+HEAL repair Dusty Walrus +2514 health now 100.0% Power now 1
+PACE gone Scrappy Piston 10 parts, Power 630, lived 98 s 0 kills, 1704 dealt took 0.79 of its health
+PACE now after 100 s: 7 left, 10 gone, most kills of those left 4
+PACE gone Mad Pigeon 13 parts, Power 780, lived 110 s 1 kills, 4014 dealt took 1.17 of its health
+HEAL repair Mad Wrench +2880 health now 100.0% Power now 1
+PACE extra after 120 s: 5 bots left
+PACE now after 130 s: 6 left, 11 gone, most kills of those left 4
+PACE gone Loud Wrench 9 parts, Power 550, lived 134 s 0 kills, 2081 dealt took 0.32 of its health
+HEAL repair Mad Wrench +224 health now 100.0% Power now 1
+PACE now after 160 s: 5 left, 12 gone, most kills of those left 4
+PACE gone Mad Ferret 10 parts, Power 630, lived 174 s 0 kills, 1120 dealt took 0.54 of its health
+HEAL repair Bent Walrus +1166 health now 100.0% Power now 1
+PACE gone Dusty Walrus 12 parts, Power 730, lived 178 s 1 kills, 1404 dealt took 1.07 of its health
+HEAL repair Mad Wrench +64 health now 100.0% Power now 1
+PACE extra after 180 s: 2 bots left
+PACE now after 190 s: 3 left, 14 gone, most kills of those left 5
+PACE now after 220 s: 3 left, 14 gone, most kills of those left 5
+PACE gone Bent Walrus 9 parts, Power 550, lived 235 s 5 kills, 8849 dealt took 0.83 of its health
+HEAL repair Mad Wrench +633 health now 100.0% Power now 1
+PACE extra after 240 s: 1 bots left
+PACE extra closing shown at 240 s: 1 bots left
+PACE now after 250 s: 2 left, 15 gone, most kills of those left 4
+== B, real arena, today's pace (tmp/after-next-6), 16 bots, my mech parked
+HEAL ready
+PACE ready
+SOUND ready
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 17 mechs in the folder
+PACE extra start: 16 bots in the fight
+PACE extra parked true ok
+PACE now after 14 s: 17 left, 0 gone, most kills of those left 0
+PACE now after 44 s: 17 left, 0 gone, most kills of those left 0
+PACE gone Wired Ferret 9 parts, Power 560, lived 58 s 0 kills, 648 dealt took 0.00 of its health
+HEAL repair Hungry Walrus +798 health now 100.0% Power now 1
+PACE extra after 60 s: 15 bots left
+PACE gone Sleepy Wrench 9 parts, Power 560, lived 66 s 0 kills, 1425 dealt took 0.00 of its health
+HEAL repair Scrappy Sprocket +2091 health now 100.0% Power now 1
+PACE gone Bent Anvil 10 parts, Power 630, lived 71 s 0 kills, 452 dealt took 0.00 of its health
+HEAL repair Rusty Piston +452 health now 100.0% Power now 1
+PACE now after 74 s: 14 left, 3 gone, most kills of those left 1
+PACE now after 104 s: 14 left, 3 gone, most kills of those left 1
+PACE gone Mad Pigeon 13 parts, Power 780, lived 105 s 0 kills, 900 dealt took 0.00 of its health
+HEAL repair Lucky Moose +1303 health now 100.0% Power now 1
+PACE extra after 120 s: 12 bots left
+PACE now after 134 s: 13 left, 4 gone, most kills of those left 1
+PACE gone Hungry Wrench 12 parts, Power 730, lived 140 s 0 kills, 1844 dealt took 0.00 of its health
+HEAL repair Lucky Moose +1068 health now 100.0% Power now 1
+PACE gone Stubborn Walrus 13 parts, Power 780, lived 142 s 0 kills, 504 dealt took 0.00 of its health
+HEAL repair Rusty Piston +225 health now 100.0% Power now 1
+PACE now after 164 s: 11 left, 6 gone, most kills of those left 2
+PACE gone Scrappy Sprocket 13 parts, Power 700, lived 170 s 1 kills, 4128 dealt took 0.00 of its health
+HEAL repair Dusty Bucket +1358 health now 100.0% Power now 1
+PACE extra after 180 s: 9 bots left
+PACE gone Lucky Bucket 10 parts, Power 630, lived 187 s 0 kills, 884 dealt took 0.00 of its health
+HEAL repair Rusty Piston +608 health now 100.0% Power now 1
+PACE now after 194 s: 9 left, 8 gone, most kills of those left 3
+PACE gone Hungry Toaster 10 parts, Power 630, lived 201 s 0 kills, 2224 dealt took 0.00 of its health
+HEAL repair Rusty Piston +183 health now 100.0% Power now 1
+PACE now after 224 s: 8 left, 9 gone, most kills of those left 4
+PACE gone Lucky Moose 14 parts, Power 800, lived 235 s 2 kills, 3352 dealt took 0.00 of its health
+HEAL repair Salty Pigeon +1526 health now 100.0% Power now 1
+PACE extra after 240 s: 6 bots left
+PACE extra closing shown at 240 s: 6 bots left
+PACE extra parked true ok
+PACE now after 254 s: 7 left, 10 gone, most kills of those left 4
+PACE gone Hungry Walrus 14 parts, Power 800, lived 255 s 1 kills, 3560 dealt took 0.00 of its health
+PACE extra circle moves at 255 s: 5 bots left
+PACE gone Salty Anvil 9 parts, Power 550, lived 267 s 0 kills, 1161 dealt took 0.00 of its health
+HEAL repair Rusty Piston +1128 health now 100.0% Power now 1
+PACE now after 284 s: 5 left, 12 gone, most kills of those left 5
+PACE gone Dusty Bucket 12 parts, Power 730, lived 299 s 1 kills, 1416 dealt took 0.00 of its health
+PACE extra after 300 s: 3 bots left
+PACE now after 314 s: 4 left, 13 gone, most kills of those left 5
+PACE gone Greasy Magpie 10 parts, Power 630, lived 316 s 0 kills, 2617 dealt took 0.00 of its health
+HEAL repair Rusty Piston +780 health now 100.0% Power now 1
+PACE now after 344 s: 3 left, 14 gone, most kills of those left 6
+PACE gone Rusty Piston 10 parts, Power 630, lived 358 s 6 kills, 9257 dealt took 0.00 of its health
+PACE extra after 360 s: 1 bots left
+HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 360 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+PACE fight over after 360 s: 0 left, 15 gone, most kills of those left 0
+PACE middle life of those destroyed 187 s
+PACE phase End
+PACE extra fight over after 360 s, my mech false
+== iPhone 7 in the emulator, test floor
+PACE ready
+HEAL ready
+SOUND ready
+PACE phase Break
+PACE phase Launch
+PACE fight starts with 20 mechs in the folder
+SOUND HitSelf number 1 in the fight
+SOUND HitSelf number 2 in the fight
+SOUND HitSelf number 3 in the fight
+PACE gone Wired Piston 10 parts, Power 630, lived 16 s 0 kills, 0 dealt took 0.20 of its health
+PACE gone Salty Piston 10 parts, Power 630, lived 20 s 0 kills, 108 dealt took 0.76 of its health
+PACE now after 20 s: 10 left, 2 gone, most kills of those left 2
+SOUND so far: HitSelf 34 (closest 0.19 s)
+PACE gone Sleepy Toaster 14 parts, Power 700, lived 27 s 0 kills, 210 dealt took 0.78 of its health
+HEAL repair PLAYER +651 health now 100.0% Power now 1
+SOUND PartLost number 1 in the fight
+PACE gone Crooked Sprocket 10 parts, Power 630, lived 37 s 0 kills, 966 dealt took 0.54 of its health
+HEAL repair Bent Walrus +2522 health now 100.0% Power now 1
+PACE gone Rusty Goose 12 parts, Power 730, lived 42 s 0 kills, 1308 dealt took 0.22 of its health
+PACE gone Crooked Goose 13 parts, Power 700, lived 44 s 0 kills, 4692 dealt took 0.61 of its health
