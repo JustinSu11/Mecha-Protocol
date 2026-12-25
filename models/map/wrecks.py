@@ -60,8 +60,8 @@ EYES = 36
 
 
 def flat_car(w, at, wide, tall):
-    """One pressed car in the side of a heap, about 40 triangles: bent ends, open wheel arches, and a cabin with holes for its
-    windows and a roof that caved in. Behind it the heap is dark. `at` is its lower left corner on the heap, in the frame of `pressed`."""
+    """One pressed car in the side of a heap, about 40 triangles: bent ends, open wheel arches, and a cabin with dark windows and
+    a roof that caved in. Behind it the heap is dark. `at` is its lower left corner on the heap, in the frame of `pressed`."""
     dice = w.random
     # Its roof reaches behind the body of the one that lies on it.
     wide_, high = wide * dice.uniform(0.95, 1.02), tall * dice.uniform(1.24, 1.36)
@@ -104,7 +104,8 @@ def flat_car(w, at, wide, tall):
     roofs[1] -= dice.uniform(0, 0.2)
     belt, tops = 0.5, [(l1, roofs[0]), ((l1 + r1) / 2 + dice.uniform(-0.06, 0.06), roofs[1]), (r1, roofs[2])]
     feet = [l0, (l0 + r0) / 2, r0]
-    w.piece("core", (p(l0, belt, 0.5), p(r0, belt, 0.5), p(r1, roofs[2], 0.5), p(l1, roofs[0], 0.5)), (left, low, right, up))
+    # Dark glass, right behind the posts, or one looks through the car.
+    w.piece("slate", (p(l0, belt, 0.24), p(r0, belt, 0.24), p(r1, roofs[2], 0.46), p(l1, roofs[0], 0.46)), dark)
     for f, (t, v) in zip(feet, tops):
         side((f - 0.028, belt, 0.14), (f + 0.028, belt, 0.14), (t + 0.024, v, 0.4), (t - 0.024, v, 0.4))
     for (ta, va), (tb, vb) in itertools.pairwise(tops):
@@ -174,9 +175,15 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
                 w.box("core", "rust", size, block, bare="b")
                 foot = share * tall - 0.4 - size[2] / 2
                 pressed(w, block @ turn(180 if side > 0 else 0) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot)
-                for end, beside in ((90, i + 1), (270, i - 1)):  # the ends of the heap, and what stands higher than its neighbors
+                for end, beside in ((90, i + 1), (270, i - 1)):
+                    # The ends of the heap, what stands higher than its neighbor, and what is thicker: every stack gets narrower
+                    # toward its own top, so a low one leaves an edge of a high one bare.
                     if not 0 <= beside < count or foot + size[2] > talls[beside] - 1:
                         pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2], foot)
+                    elif deep / 4 * (foot + size[2]) * (1 / talls[beside] - 1 / tall) > 0.3:
+                        strip = min(4.4, size[1])
+                        out = side * (1 if end == 90 else -1) * (size[1] - strip) / 2
+                        pressed(w, block @ turn(end) @ move(out, -size[0] / 2, -size[2] / 2), strip, size[2], foot)
         for _ in range(2):
             z = w.random.uniform(EYES * 0.9, tall) if tall > EYES else w.random.uniform(0.5, tall)
             out = deep / 2 * (1 - 0.5 * z / tall)
@@ -572,7 +579,7 @@ def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.
         "lies": ((-240, 84, 6, 520, 130, 40), (120, -110, -10, 360, 150, 44)),
     }[pose]:
         p = ground @ Vector((x_ * unit, y_ * unit, 0))
-        mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6)
+        mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6, under=6.4)
     for i in range(7):
         a, far, long = i * 2.4 + 0.5, w.random.uniform(250, 380) * unit, w.random.uniform(2, 6)
         lies = (
@@ -657,7 +664,11 @@ def rims(w, prints, paved_=()):
 
 
 # How much sand each strip around a place has in its color, from the place outward. wrecks.luau has the same numbers.
-BORDER = {"fade": 0.28, "faint": 0.52, "trace": 0.76}
+BORDER = {"edge1": 0.14, "edge2": 0.28, "edge3": 0.42, "edge4": 0.56, "edge5": 0.7, "edge6": 0.84}
+
+
+# The least area of a spot of such a sheet.
+SPOT = 110
 
 
 def stain(w, material, color, seed=1, wide=250, prints=()):
@@ -687,16 +698,28 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     # Its edge is a strip as wide as a mech, where islands of both grounds lie between each other.
     crumbs = soft(4.4) * 0.03 + soft(2.4) * 0.012
     # It gets thinner toward the border of the level ground. Cutting it off there leaves a round edge with teeth.
-    shape -= np.clip((far - wide + 25) / 45, 0, None) * 0.5
+    shape -= np.clip((far - wide + 50) / 45, 0, None) * 0.5
     ragged = foot + soft(2.6) * 0.35
+
+    def tidy(field):
+        """Without its small spots and holes: sheet leaves those out, and what lies under one would have a hole there."""
+        for side in (1, -1):
+            parts, count = ndimage.label(field * side > 0)
+            small = np.flatnonzero(np.bincount(parts.ravel(), minlength=count + 1) < SPOT / step**2)
+            field = np.where(np.isin(parts, small[small > 0]), -0.001 * side, field)
+        return field
+
+    # Where the place and each strip of its border end, 11 to 25 studs in the game further out than the one before, or one sees
+    # a line. Each has a ragged edge of its own.
+    place_ = tidy(shape + crumbs)
+    out = ndimage.distance_transform_edt(place_ <= 0) * step
+    strip = 7 * np.clip(1 + soft(16) * 0.3, 0.6, 1.4)
+    edges = [place_, *(tidy((strip * i + soft(3) * 1.6 - out) / 60) for i in range(1, len(BORDER) + 1))]
     for paint, field, up in (
-        ("stain", np.minimum(shape + crumbs, foot / 60), 0.3),
-        # Three strips of about 30 studs in the game each, every one closer to the color of the sand than the last. A single
-        # strip looks cut out. Each lies under the one before it and has a ragged edge of its own.
-        *(
-            (paint, np.minimum.reduce((shape + out + soft(4.4) * 0.03 + soft(2.4) * 0.012, foot / 60, 0.13 - out - shape)), up)
-            for paint, out, up in zip(BORDER, (0.05, 0.1, 0.155), (0.26, 0.22, 0.18))
-        ),
+        ("stain", np.minimum(edges[0], foot / 60), 0.3),
+        # Every strip is closer to the color of the sand than the last. With only three, one still saw where the place ends. Each
+        # reaches a little under the one before it.
+        *((paint, np.minimum.reduce((edges[i], foot / 60, 0.05 - edges[i - 1])), 0.3 - 0.02 * i) for i, paint in enumerate(BORDER, 1)),
         ("print", (0.5 - ragged) / 60, 0.25),
     ):
         sheet(w, paint, np.pad(field, 1, constant_values=-1), axis[0] - step, step, up)
@@ -729,7 +752,7 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
 def sheet(w, paint, field, start, step, up):
     """A flat sheet wherever `field` is above 0, `up` studs over the ground. Spots of less than about 30 studs in the game are left
     out, because they look like litter. A footprint has smaller parts, and holes may be as small as one."""
-    least = 7 if paint == "print" else 110
+    least = 7 if paint == "print" else SPOT
     outer, holes = [], []
     for line in measure.find_contours(field, 0):
         line = measure.approximate_polygon(line, 0.3)[:-1]
@@ -764,9 +787,10 @@ def sheet(w, paint, field, start, step, up):
     w.base = base
 
 
-def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25):
+def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25, under=0.0):
     """Earth that lies in a low heap: a drift of sand on a street, or what a foot pushed together. Its rim lies `rim` studs under
-    the ground, or a ground that isn't quite level shows a gap under it."""
+    the ground, or a ground that isn't quite level shows a gap under it. A large one can lie over the edge of a step. There, its
+    side goes `under` studs of the map further down, or it sticks out like a leaf."""
     here = move(x, y, z) @ turn(turned)
     phase = [w.random.uniform(0, 6.28) for _ in range(4)]
     n, rings = 14, (0, 0.34, 0.68, 1)
@@ -783,6 +807,12 @@ def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25):
         for i in range(n):
             j = (i + 1) % n
             faces += [(a + i, b + i, b + j), (a + i, b + j, a + j)]
+    if under:
+        edge = len(points) - n
+        points += [p - here.to_3x3() @ Vector((0, 0, under / w.base.to_scale()[0])) for p in points[edge:]]
+        for i in range(n):
+            j = (i + 1) % n
+            faces += [(edge + i, edge + n + i, edge + n + j), (edge + i, edge + n + j, edge + j)]
     w.flat(paint, points, faces, True)
 
 
@@ -1078,7 +1108,7 @@ def lived_in(w, prints):
     stood = []
 
     def patch(points):
-        w.flat("faint", [(p.x, p.y, up) for p in points], [tuple(range(len(points)))])
+        w.flat("edge4", [(p.x, p.y, up) for p in points], [tuple(range(len(points)))])
 
     for name, frame, paint in list(w.props):
         name = name.rstrip("23")
@@ -2368,7 +2398,7 @@ def plate_wall(name="PlateWall", torn=2, heights=(150, 124, 160, 132), held=True
         (20, 13, 60, 22, 4.6),
         (78, 12, 34, 26, 5.6),
     ):
-        mound(w, "sand", x, y, w.random.uniform(-8, 8), long, wide, high)
+        mound(w, "sand", x, y, w.random.uniform(-8, 8), long, wide, high, under=6.4)
     w.base = METER
     for z in (39, 90):  # gangways on its two beams
         rail(w, "ochre", [(-68, 13.6 - z * 0.05, z), (68, 13.6 - z * 0.05, z)])

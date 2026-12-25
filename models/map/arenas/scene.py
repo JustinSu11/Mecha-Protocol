@@ -66,7 +66,8 @@ def painted():
 PAINT = painted()
 with open(f"{OUT}/prints.json") as file:
     PRINTS = np.array(json.load(file)["prints"]).reshape(-1, 3)
-# The ground as Roblox builds it, in points of 2 studs, and every second one of them.
+# How much of a rut there is, and the ground as Roblox builds it, both in points of 2 studs.
+RUTS = cliffs.ruts(H0 * W.GROW)
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
 if KIND in ("water", "lava", "acid"):
     pool = nd.binary_dilation(LOOK, iterations=6)
@@ -265,6 +266,17 @@ def laid(k, material):
     return k.mix(k.ramp(clumps, 0.32, 0.68), (0.62, 0.62, 0.62, 1), (1.42, 1.42, 1.42, 1))
 
 
+def rutted(k, place):
+    """Where the ruts of the roads are. They are narrower than the cells of the map."""
+    image = bpy.data.images.new("ruts", len(RUTS), len(RUTS), is_data=True)
+    pixels = np.ones((*RUTS.shape, 4), np.float32)
+    pixels[..., :3] = RUTS[..., None]
+    image.pixels.foreach_set(pixels.ravel())
+    at = k.n("ShaderNodeVectorMath", {0: place, 1: (R + CELL / 4,) * 3}, operation="ADD").outputs[0]
+    at = k.n("ShaderNodeVectorMath", {0: at, 3: 2 / CELL / len(RUTS)}, operation="SCALE").outputs[0]
+    return k.n("ShaderNodeTexImage", {0: at}, image=image, extension="EXTEND").outputs[0]
+
+
 def picture(k, name, studs):
     """A picture of the ground (ground_textures.py) that repeats every so many studs of the game, as light and dark around 1."""
     file = f"{folders.OUT}/pictures/Ground{name}Color.png"
@@ -312,11 +324,11 @@ def ground_material():
     e = arena_export
     jag = k.mul(k.math("SUBTRACT", small, 0.5), 0.5)
     ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.35, 0.65)
-    onroad = ragged("way")
+    onroad, worn = ragged("way"), k.math("MAXIMUM", ragged("worn"), rutted(k, p))
     col = k.mix(ragged("band"), kinds[e.DUST], kinds[e.PATCH])
     col = k.mix(ragged("dried"), col, kinds[e.CRUST])
     col = k.mix(ragged("gravel"), col, kinds[e.GRAVEL])
-    col = k.mix(onroad, col, k.mix(ragged("worn"), kinds[e.ROAD], kinds[e.RUT]))
+    col = k.mix(onroad, col, k.mix(worn, kinds[e.ROAD], kinds[e.RUT]))
     ground_h = k.mul(small, 1.6)
     ground_r = 0.9
     # rock: its colors lie in layers, as pack.py gives them to the game

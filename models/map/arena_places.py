@@ -1030,7 +1030,10 @@ class View:
         fan = np.array([1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 5, 5, 4, 4, 3, 3, 2, 1], float)
         around = lambda v: ndimage.convolve1d(v, fan / fan.sum(), mode="wrap")
         self.good = around(np.minimum(self.seen, 1500) / 1500) * 2.2 - around(self.close) * 3
-        self.good += around((land.road[rows, columns] < 60)[:, FAR < 420].any(1).astype(float)) * 0.5
+        near_road = (land.road[rows, columns] < 60)[:, FAR < 420].any(1)
+        self.good += around(near_road.astype(float)) * 0.5
+        # Whether there is a road in the middle half of what one sees.
+        self.road = ndimage.maximum_filter1d(near_road, 11, mode="wrap")
         middle = math.atan2(-y, -x)
         self.good += land.inward * np.cos(WAYS - middle)
         # Whoever looks along the stands has half of the view full of wall.
@@ -1057,16 +1060,18 @@ class View:
         """Which way the light of a place stands, and how much of it is seen over the rocks: 1 if it is a quarter of the view."""
         gap, way = math.hypot(x - self.at[0], y - self.at[1]), self.way((x, y))
         far = np.arange(24, gap - 150, 8.0)
-        column, row = (
-            (self.at[k] + turn * far + RADIUS) / CELL for k, turn in enumerate((math.cos(way), math.sin(way)))
-        )
-        hidden = ((self.height[row.astype(int), column.astype(int)] - self.eye) / far).max() if len(far) else 0
-        return way, float(np.clip((min((z + BEAM - self.eye) / gap, 0.3) - hidden) / 0.17, 0, 1))
+        hidden = 0
+        for turn in (way - 0.03, way, way + 0.03) if len(far) else ():  # rock stands out further than the map says
+            column = ((self.at[0] + math.cos(turn) * far + RADIUS) / CELL).astype(int)
+            row = ((self.at[1] + math.sin(turn) * far + RADIUS) / CELL).astype(int)
+            hidden = max(hidden, ((self.height[row, column] - self.eye) / far).max())
+        # The upper edge of the view is about a third as high as it is far away.
+        return way, float(np.clip((min((z + BEAM - self.eye) / gap, 0.36) - hidden) / 0.17, 0, 1))
 
 
 def look(land, fixed, goals=None):
-    """Which way the mech on each lift looks: at something to go to that is large in its view, with a free way ahead and no wall in
-    its face. In degrees to the left, from the east. `goals` are those of goals_of, unless the map has others."""
+    """Which way the mech on each lift looks: at the light of a place, with a road and a free way ahead and no wall in its face. In
+    degrees to the left, from the east. `goals` are those of goals_of, unless the map has others."""
     height = with_pieces(land, fixed)
     lost = [
         (place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW, place["at"][1] / wrecks.GROW + 72, 66, NEAR_ENOUGH)
@@ -1089,13 +1094,15 @@ def look(land, fixed, goals=None):
             aside = np.degrees(np.abs((WAYS - way + math.pi) % (2 * math.pi) - math.pi))
             lights = np.maximum(lights, seen * np.clip(1 - (aside - ASIDE + 8) / 12, 0, 1))
         good += 2 * lights
-        near |= lights > 0.6
-        near &= ~view.wall
+        lit, faint, near = (ways & ~view.wall for ways in (lights > 0.6, lights > 0.2, near))
         if land.faces is not None:  # it keeps looking where it did, unless another way is clearly better
             good[int(land.faces[index] // 3) % len(WAYS)] += 0.6
-        best = int(np.where(near, good, -9).argmax()) if near.any() else int(good.argmax())
+        # A light to go to with a road that leads there comes first, then a light alone, then anything else that stands out.
+        wanted = next((ways for ways in (lit & view.road, lit, faint, near) if ways.any()), np.ones(len(WAYS), bool))
+        best = int(np.where(wanted, good, -9).argmax())
         turns.append(best * 3)
-        told.append(f"{index}: {max(shown)[0]:.2f}" + ("" if near.any() else " NOTHING") + f" light {lights[best]:.1f}")
+        about = ("" if near.any() else " NOTHING") + ("" if view.road[best] else " NO ROAD")
+        told.append(f"{index}: {max(shown)[0]:.2f}{about} light {lights[best]:.1f}")
     print("how high the best goal of each lift stands in its view, and how much of a place's light:", ", ".join(told))
     return turns
 

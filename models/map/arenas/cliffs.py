@@ -12,10 +12,13 @@ CELL, SIDE = 5, 3201
 ROCK, DARK, LIGHT, WARM, GRAVEL = range(5)
 # How many cells one piece of a cliff is wide.
 PIECE = 40
-# The numbers of arena_ground.luau: where a ledge starts in a turn of the layers, how thick it is, and how far it stands out.
-THICK, BLOCK = 684, 84
-LEDGES = ((40, 22, 14), (136, 26, -16), (162, 32, 22), (270, 26, 24), (456, 34, -18), (490, 26, 16), (616, 38, 26))
-GAP, FELL, FREE, BENCH, PILE = 26, 24, 80, 15, 24
+# The numbers of arena_ground.luau: how thick a turn of the layers is, and where each part of the wall starts in it and how far that
+# stands out. The two caps break at the same cracks as the part under them.
+THICK, BLOCK, CHIP = 684, 84, 34
+WALL = ((0, 6), (136, -15), (162, 13), (272, 16), (296, -5), (456, -17), (490, 9), (616, 12), (650, -6))
+CAPS = (3, 7)
+BLOCK_OUT, CHIP_OUT, SHIFT = 13, 5, 16
+GAP, FELL, BACK, FREE, BENCH, PILE = 26, 24, -44, 80, 15, 24
 
 _random = np.random.default_rng(1)
 _order = np.tile(_random.permutation(256), 3)
@@ -45,22 +48,24 @@ def built(height, rock, prints):
     rock = np.pad(np.repeat(np.repeat(rock, 2, 0), 2, 1), ((0, 1), (0, 1)), mode="edge")
     row, column = np.nonzero(rock)
     x, z = axis[column].astype(float), axis[row].astype(float)
-    east, north, lift, ax, az = x.copy(), z.copy(), np.zeros_like(x), x, z
+    at = lambda a, b: nd.map_coordinates(smooth, [b / CELL, a / CELL], order=1, mode="nearest")
+    east, north, lift, ax, az = np.zeros_like(x), np.zeros_like(x), np.zeros_like(x), x, z
     for kind, (wide, push) in ((2, (68, 18)), (1, (170, 48))):
         a = np.floor(ax / wide + noise(ax / wide * 0.55, az / wide * 0.55, kind * 3.3) * 0.6)
         b = np.floor(az / wide + noise(ax / wide * 0.55, az / wide * 0.55, kind * 5.7) * 0.6)
         ax, az = (a + 0.5) * wide, (b + 0.5) * wide
+        if kind == 2:
+            east_, north_ = _flat(at, x, z, ax, az)
         east += np.clip(noise(a * 0.83, b * 0.83, kind * 7.1) * 2.4, -1, 1) * push
         north += np.clip(noise(a * 0.83, b * 0.83, kind * 9.7) * 2.4, -1, 1) * push
         lift += noise(a * 0.83, b * 0.83, kind * 12.3) * 0.9 / kind**2
-    high = nd.map_coordinates(smooth, [north / CELL, east / CELL], order=1, mode="nearest")
+    high = at(east + east_, north + north_)
     level = high / 110 + lift
-    step = (np.floor(level) + np.clip((level % 1 - 0.3) / 0.4, 0, 1) - lift) * 110
+    step = (np.floor(level) + np.clip((level % 1 - 0.42) / 0.16, 0, 1) - lift) * 110
     out = smooth.copy()
     # A block never goes deeper than the ground 36 studs away.
-    sides = [(36, 0), (-36, 0), (0, 36), (0, -36)]
-    near = [nd.map_coordinates(smooth, [(z + b) / CELL, (x + a) / CELL], order=1, mode="nearest") for a, b in sides]
-    out[row, column] = np.maximum(high + (step - high) * 0.85, np.min(near, 0)) + noise(x / 60, z / 60, 11.5) * 7
+    least = np.min([at(x + a, z + b) for a, b in ((36, 0), (-36, 0), (0, 36), (0, -36))], 0)
+    out[row, column] = np.maximum(high + (step - high) * 0.85, least) + noise(x / 60, z / 60, 11.5) * 7
     # The game takes off thin rock, and its terrain is a smooth surface.
     out = np.where(rock, np.minimum(out, nd.grey_opening(out, size=(9, 9)) + 4), out)
     out = np.where(nd.binary_dilation(rock, iterations=2), nd.gaussian_filter(out, 0.8), out).astype(np.float32)
@@ -72,6 +77,36 @@ def built(height, rock, prints):
         away = from_foot(columns * CELL - 8000 - x, 8000 - rows * CELL - z, turn)
         rim = 1.8 * np.exp(-(((away - 4) / 2.6) ** 2))
         out[rows, columns] += np.where(away < 9, rim - 5 * np.clip(0.5 - away / 4, 0, 1), 0)
+    return out
+
+
+def _flat(at, x, z, ax, az):
+    """Where to take the height of a place from, so the side of its small block is flat: along it, the ground is that of its middle."""
+    best, east, north = (np.zeros_like(x) for _ in range(3))
+    for a, b in ((0, 0), (22, 0), (-22, 0), (0, 22), (0, -22)):
+        dx = at(ax + a + 12, az + b) - at(ax + a - 12, az + b)
+        dz = at(ax + a, az + b + 12) - at(ax + a, az + b - 12)
+        steep = np.hypot(dx, dz)
+        more, best = steep > best, np.maximum(steep, best)
+        east, north = np.where(more, dx, east), np.where(more, dz, north)
+    turn = np.arctan2(north, east) + noise(ax / 68 * 0.83, az / 68 * 0.83, 33.3) * 0.9
+    far = (x - ax) * np.cos(turn) + (z - az) * np.sin(turn)
+    is_cliff = best > 24 * 0.5
+    return np.where(is_cliff, ax + np.cos(turn) * far, x), np.where(is_cliff, az + np.sin(turn) * far, z)
+
+
+def ruts(height):
+    """How much of a rut there is at each of the 3201 x 3201 points: a place that lies lower than the ground around it."""
+    smooth = nd.zoom(height, (SIDE / len(height),) * 2, order=1, grid_mode=False).astype(np.float32)
+    smooth = nd.gaussian_filter(smooth, 0.8)
+    ring = np.zeros_like(smooth)
+    for way in np.arange(8) * np.pi / 4:
+        ring += np.roll(smooth, (round(4 * np.sin(way)), round(4 * np.cos(way))), (0, 1)) / 8
+    deep = ring - smooth
+    row, column = np.nonzero(deep > 0.2)
+    out = np.zeros_like(smooth)
+    rough = noise(column * CELL / 14, row * CELL / 14, 90.1) * 1.4
+    out[row, column] = np.clip((deep[row, column] - 1.7 - rough) / 0.8 + 0.5, 0, 1)
     return out
 
 
@@ -90,10 +125,16 @@ def _block(x, z):
     return a * 0.73 + 0.31, b * 0.73 + 0.17
 
 
-def _held(a, b, ledge):
-    """How much of a ledge still stands on a block."""
-    long = noise(a * 0.45, b * 0.45, ledge * 3.7 + 0.5) * 2.6
-    return np.clip(0.3 + long + noise(a, b, (ledge + 1) * 5.3) * 0.9, 0, 1.15)
+def _parts(a, b, x, z):
+    """Where each part of the wall starts at a place, and how far it stands out."""
+    u, v = x / CHIP, z / CHIP
+    c = np.floor(u + noise(u * 0.5, v * 0.5, 14.2) * 0.8) * 0.73 + 0.31
+    d = np.floor(v + noise(u * 0.5, v * 0.5, 17.4) * 0.8) * 0.73 + 0.17
+    for part, (start, out) in enumerate(WALL):
+        own = part - (part in CAPS)
+        block = np.clip(noise(a, b, own * 3.7 + 0.5) * 2.2, -1, 1) * BLOCK_OUT
+        chip = np.clip(noise(c, d, own * 4.1 + 0.7) * 2.2, -1, 1) * CHIP_OUT
+        yield start + noise(a, b, part * 2.9 + 41.3) * SHIFT, out + block + chip
 
 
 def _wave(x, z):
@@ -124,22 +165,21 @@ def piece(high, row, column):
     wave, fan = _wave(c * CELL, r * CELL), _pile(c * CELL, r * CELL)
     low = np.floor(own.min() / CELL) * CELL - 2 * CELL
     levels = np.arange(low, max(own.max(), around.max()) + 3 * CELL, CELL) + CELL / 2
-    held = [_held(a, b, ledge) for ledge in range(len(LEDGES))]
+    parts = list(_parts(a, b, c * CELL, r * CELL))
     slot = noise(a, b, 50.7) > 0.24
     bench = np.clip(34 + noise(a, b, 40.3) * 90, 0, 70)
     steep = np.clip((slope - 0.5) / 0.7, 0, 1)
     share = np.empty((*own.shape, len(levels)), np.float32)
     for index, y in enumerate(levels):
         turn, up = (y + wave) % THICK, y - foot
-        push = np.zeros_like(own)
-        for (start, thick, out), stands in zip(LEDGES, held):
-            on = np.minimum(np.clip((turn - start) / 3, 0, 1), np.clip((start + thick - turn) / 9, 0, 1))
-            if out > 0:
-                push = np.maximum(push, on * stands * out)
-            else:
-                push = np.where(on > 0, np.minimum(push, on * out * np.minimum(stands + 0.3, 1)), push)
-        gone = noise(a, np.floor((y + wave) / 96 + noise(a, b, 30.1)) * 0.73 + 0.17, b) > 0.34
-        push = np.where(slot, -GAP, np.where(gone, push - FELL, push)) * np.clip((up - FREE) / 14, 0, 1)
+        turn = np.where(turn >= THICK + parts[0][0], turn - THICK, turn)
+        push = parts[-1][1]
+        for start, out in parts:
+            push = np.where(turn >= start, out, push)
+        gone = noise(a, np.floor((y + wave) / 96 + noise(a, b, 30.1)) * 0.73 + 0.17, b + 0.06) > 0.34
+        push = np.maximum(np.where(slot, -GAP, np.where(gone, push - FELL, push)), BACK) * np.clip(
+            (up - FREE) / 14, 0, 1
+        )
         push = np.maximum(push, BENCH * np.clip((bench - up) / 8, 0, 1))
         push = np.maximum(push, PILE * fan * np.clip(1 - up / (46 * fan + 1), 0, 1)) * steep
         moved = [r - rows[0] + north[inner] * push / CELL, c - columns[0] + east[inner] * push / CELL]
@@ -160,8 +200,8 @@ def color(x, z, y, foot):
     on = lambda first, last: (turn >= first) & (turn < last)
     out[on(96, 136) | on(294, 356) | on(490, 518)] = WARM
     out[on(136, 162) | on(456, 490)] = DARK
-    for layer, ledge in ((on(272, 294), 3), (on(620, 654), 6)):
-        out[layer] = np.where(_held(a, b, ledge)[layer] < 0.35, WARM, LIGHT)
+    # Pale rock runs along a third of a cliff.
+    out[(on(272, 294) | on(620, 654)) & (noise(a * 0.45, b * 0.45, 11.6) > 0.08)] = LIGHT
     fan = _pile(x, z)
     dust = 14 + 10 * noise(x / 47, z / 47, 70.3)
     out[(y - foot < dust) | ((fan > 0.2) & (y - foot < 46 * fan))] = GRAVEL
