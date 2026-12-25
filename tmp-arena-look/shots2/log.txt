@@ -1,0 +1,90 @@
+ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+ARENATEST starts
+ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 62 ms, 13 MB of scripts
+ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 1.0 s, the slowest step 26 ms, 18 MB of scripts
+ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.4 s, the slowest step 38 ms, 20 MB of scripts
+ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 797 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 797 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+ARENATEST small: 15 of 15 still drive after 1 s
+ARENATEST small: 12 of 15 still drive after 21 s
+ARENATEST small: 10 of 15 still drive after 41 s
+ARENATEST small: 9 of 15 still drive after 62 s
+ARENATEST small: 7 of 15 still drive after 82 s
+ARENATEST PASS small tour 1: 12583 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 1: 2887 studs in 22 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 2: 12619 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 2: 7030 studs in 51 s, stuck 0, fell 0, leans 10 at most, middle at least 49 over the ground
+ARENATEST PASS small tour 3: 12547 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 3: 863 studs in 6 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 4: 12590 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 4: 3917 studs in 26 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 5: 12611 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 5: 11461 studs in 81 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 6: 12571 studs in 86 s, stuck 0, fell 0, leans 2 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 6: 3062 studs in 20 s, stuck 0, fell 0, leans 1 at most, middle at least 48 over the ground
+ARENATEST PASS small tour 7: 11303 studs in 81 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 8: 12555 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+ARENATEST PASS small tour 8: 1471 studs in 11 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
+ARENATEST 17 giant mechs start, speed 22, size 304 x 330 x 80
+ARENATEST giant: 17 of 17 still drive after 1 s
+ARENATEST giant: 16 of 17 still drive after 21 s
+ARENATEST giant: 16 of 17 still drive after 41 s
+ARENATEST giant: 16 of 17 still drive after 62 s
+ARENATEST giant: 16 of 17 still drive after 82 s
+ARENATEST giant: 16 of 17 still drive after 102 s
+ARENATEST giant: 16 of 17 still drive after 123 s
+ARENATEST MET another giant tour 15 at 160, 63, -4680, step 23 of 91, leans 0, touches: Testgiant
+ARENATEST giant: 16 of 17 still drive after 143 s
+ARENATEST giant: 14 of 17 still drive after 163 s
+ARENATEST giant: 14 of 17 still drive after 184 s
+ARENATEST MET another giant tour 14 at 5728, 136, -132, step 33 of 92, leans 6, touches: Testgiant
+ARENATEST STUCK giant tour 13 at 5714, 180, 126, step 31 of 93, leans 5, touches: only ground
+ARENATEST giant: 14 of 17 still drive after 204 s
+ARENATEST MET another giant tour 10 at -4173, 233, 3491, step 34 of 90, leans 6, touches: Testgiant
+ARENATEST MET another giant tour 12 at 1210, 121, 3369, step 37 of 95, leans 0, touches: Testgiant
+ARENATEST giant: 14 of 17 still drive after 225 s
+ARENATEST giant: 13 of 17 still drive after 245 s
+ARENATEST giant: 13 of 17 still drive after 265 s
+ARENATEST giant: 12 of 17 still drive after 286 s
+ARENATEST STUCK giant tour 13 at -627, 32, 297, step 49 of 54, leans 1, touches: FallenGiant
+ARENATEST MET another giant tour 13 at 3748, 95, -1777, step 50 of 90, leans 0, touches: Testgiant
+ARENATEST MET another giant tour 14 at 3805, 95, -1695, step 51 of 92, leans 0, touches: only ground
+ARENATEST giant: 11 of 17 still drive after 306 s
+ARENATEST giant: 11 of 17 still drive after 327 s
+ARENATEST giant: 11 of 17 still drive after 347 s
+ARENATEST giant: 11 of 17 still drive after 367 s
+ARENATEST giant: 11 of 17 still drive after 388 s
+ARENATEST giant: 11 of 17 still drive after 408 s
+ARENATEST giant: 11 of 17 still drive after 428 s
+ARENATEST the grade is YardGrade
+ARENATEST ground A, light A
+ARENATEST giant: 11 of 17 still drive after 449 s
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light A
+ARENATEST giant: 11 of 17 still drive after 469 s
+ARENATEST MET another giant tour 11 at 3283, 91, 1806, step 80 of 91, leans 0, touches: Testgiant
+ARENATEST STUCK giant tour 13 at 3346, 91, 1725, step 79 of 90, leans 0, touches: only ground
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light C
+ARENATEST giant: 11 of 17 still drive after 489 s
+ARENATEST the grade is YardGrade
+ARENATEST ground C, light C
+ARENATEST the grade is YardGrade
+ARENATEST ground A, light A
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light A
+ARENATEST giant: 11 of 17 still drive after 509 s
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light C
+ARENATEST the grade is YardGrade
+ARENATEST ground C, light C
+ARENATEST the grade is YardGrade
+ARENATEST ground B, light B
+ARENATEST giant: 10 of 17 still drive after 530 s
