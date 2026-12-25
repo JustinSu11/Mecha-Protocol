@@ -1,0 +1,367 @@
+WORKSPACE 
+ Terrain (Terrain) 1 parts 1, meshes 0, from -1451 -1451 -1451 to 1451 1451 1451
+ SoloYard (Model) 49305 parts 41018, meshes 29221, from -5701 -666 -5304 to 5601 1104 5304
+ WalkthroughStart (SpawnLocation) 0 parts 1, meshes 0, from -5 -5 3406 to 5 5 3416
+ Camera (Camera) 0
+YARD WorldPivotData true -30.208496, 365.85223, 87.60913, 1, 0, 0, 0, 1, 0, 0, 0, 1
+YARD PrimaryPart true YardOrigin
+YARD WorldPivot false <LuaError(
+Failed to get property 'WorldPivot' - missing default value
+[Stack Begin]
+    Script '[C]'
+    Script '__mlua_index', Line 31
+    Script 'tmp-arena-place/list', Line 81
+    Script '[C]' - function 'pcall'
+    Script 'tmp-arena-place/list', Line 80
+[Stack End]
+)>
+SoloYard (Model) 49305 parts 41018, meshes 29221, from -5701 -666 -5304 to 5601 1104 5304 [Airlocks=32, ArenaApothem=3200, ClearMargin=70, GridWidth=4, LiftDepth=192, MechEnvelope=120, Mode=Solo, Revision=6, SlotSize=800]
+  Arena (Model) 25089 parts 23151, meshes 17321, from -2909 -339 -2916 to 2928 1104 2941
+  Distant foundry (Model) 285 parts 270, meshes 0, from -4475 -214 -4485 to 4497 861 3765
+  Elevator (Model) 289 parts 228, meshes 0, from 134 -15 3541 to 206 48 3601 [Bay=Bay01, DoorTravel=8.21]
+  Foundations (Model) 0
+  HangarRing (Model) 19458 parts 15464, meshes 11900, from -5701 -666 -5304 to 5601 875 5304
+  Perimeter (Model) 2096 parts 1840, meshes 0, from -4083 -117 -4083 to 4083 632 4083
+  SpawnPoints (Model) 2080 parts 64, meshes 0, from -2795 -111 -2795 to 2795 106 2795
+  YardOrigin (Part) 0 parts 1, meshes 0, from -1 -1 -1 to 1 1 1
+ARENA
+Arena (Model) 25089 parts 23151, meshes 17321, from -2909 -339 -2916 to 2928 1104 2941
+  Cover (Folder) 5472 parts 4697, meshes 4697, from -2909 -104 -2916 to 2904 771 2941
+    Berm (Model) 6 parts 6, meshes 6, from 1980 -34 -1849 to 2226 100 -1529
+    Berm (Model) 8 parts 8, meshes 8, from 278 70 -1961 to 569 236 -1621
+    Berm (Model) 5 parts 5, meshes 5, from 1352 54 -1460 to 1666 210 -1120
+    Props (Folder) 5135 parts 4409, meshes 4409, from -2909 -104 -2916 to 2904 771 2862
+    ... 48 of Berm
+  Dressing (Folder) 4584 parts 4408, meshes 4368, from -2860 -217 -2879 to 2928 644 2823
+    Barrel (MeshPart) 0 parts 1, meshes 1, from -1134 139 186 to -1116 157 204 [VariantBefore=, YardPiece=Barrel]
+    Barrel (MeshPart) 0 parts 1, meshes 1, from 1792 22 -1082 to 1815 44 -1060 [YardPiece=Barrel]
+    Barrel (MeshPart) 0 parts 1, meshes 1, from 2162 75 1103 to 2184 97 1125 [YardPiece=Barrel]
+    Girder (MeshPart) 0 parts 1, meshes 1, from 1035 105 -1625 to 1056 126 -1603 [YardPiece=Girder]
+    Girder (MeshPart) 0 parts 1, meshes 1, from 1638 95 -176 to 1672 130 -141 [YardPiece=Girder]
+    Girder (MeshPart) 0 parts 1, meshes 1, from 2009 41 -1667 to 2026 58 -1650 [VariantBefore=, YardPiece=Girder]
+    LiftPad (Part) 0 parts 1, meshes 0, from -1133 -82 734 to -850 201 1017
+    LiftPad (Part) 0 parts 1, meshes 0, from -1889 -20 1091 to -1606 262 1374
+    LiftPad (Part) 0 parts 1, meshes 0, from 598 -118 2077 to 881 165 2359
+    Lump (MeshPart) 0 parts 1, meshes 1, from -1519 109 1148 to -1499 129 1167 [VariantBefore=, YardPiece=Lump]
+    Lump (MeshPart) 0 parts 1, meshes 1, from 597 -88 32 to 622 -62 57 [VariantBefore=, YardPiece=Lump]
+    Lump (MeshPart) 0 parts 1, meshes 1, from -1056 144 171 to -1012 188 214 [YardPiece=Lump]
+    Pipe (MeshPart) 0 parts 1, meshes 1, from 1270 88 -2104 to 1322 140 -2052 [YardPiece=Pipe]
+    Pipe (MeshPart) 0 parts 1, meshes 1, from 2116 86 562 to 2182 153 629 [YardPiece=Pipe]
+    Pipe (MeshPart) 0 parts 1, meshes 1, from -1119 22 -2529 to -1078 63 -2488 [YardPiece=Pipe]
+    SheetA (MeshPart) 0 parts 1, meshes 1, from 33 84 1089 to 54 105 1111 [VariantBefore=, YardPiece=SheetA]
+    SheetA (MeshPart) 0 parts 1, meshes 1, from -2803 21 113 to -2771 53 145 [VariantBefore=, YardPiece=SheetA]
+    SheetA (MeshPart) 0 parts 1, meshes 1, from -1954 64 -1155 to -1923 95 -1124 [VariantBefore=, YardPiece=SheetA]
+    SheetB (MeshPart) 0 parts 1, meshes 1, from -626 108 1996 to -599 135 2023 [YardPiece=SheetB]
+    SheetB (MeshPart) 0 parts 1, meshes 1, from -336 106 -880 to -290 152 -833 [VariantBefore=, YardPiece=SheetB]
+    SheetB (MeshPart) 0 parts 1, meshes 1, from 1487 204 1068 to 1519 236 1100 [YardPiece=SheetB]
+    Tire (MeshPart) 0 parts 1, meshes 1, from -2223 39 842 to -2168 94 897 [VariantBefore=, YardPiece=Tire]
+    Tire (MeshPart) 0 parts 1, meshes 1, from -1429 6 2358 to -1399 36 2388 [YardPiece=Tire]
+    Tire (MeshPart) 0 parts 1, meshes 1, from -1378 7 686 to -1353 32 711 [VariantBefore=, YardPiece=Tire]
+    frame (Model) 4 parts 4, meshes 4, from -1012 138 -1772 to -812 320 -1645
+    frame (Model) 4 parts 4, meshes 4, from -1819 31 -198 to -1627 218 30
+    frame (Model) 4 parts 4, meshes 4, from 648 4 601 to 851 219 774
+    heap (Model) 17 parts 17, meshes 17, from 1692 -5 -1180 to 1820 105 -1043
+    heap (Model) 14 parts 14, meshes 14, from -834 85 1547 to -735 263 1672
+    heap (Model) 12 parts 12, meshes 12, from 2150 -57 -902 to 2295 88 -757
+    pipes (Model) 3 parts 3, meshes 3, from -2017 -103 1649 to -1793 120 1922
+    pipes (Model) 4 parts 4, meshes 4, from -1404 434 -1164 to -1181 644 -852
+    pipes (Model) 4 parts 4, meshes 4, from 2602 14 -175 to 2928 233 86
+    tires (Model) 6 parts 6, meshes 6, from 2521 -7 -790 to 2628 54 -691
+    tires (Model) 9 parts 9, meshes 9, from -1691 245 -799 to -1585 308 -701
+    tires (Model) 7 parts 7, meshes 7, from 202 55 2701 to 335 113 2811
+    wall (Model) 3 parts 3, meshes 3, from -2487 22 1106 to -2246 238 1319
+    wall (Model) 4 parts 4, meshes 4, from 1150 30 621 to 1362 214 853
+    wall (Model) 3 parts 3, meshes 3, from 559 -31 2610 to 734 123 2772
+    wheel (Model) 8 parts 8, meshes 8, from -134 17 1096 to 125 276 1356
+    wheel (Model) 8 parts 8, meshes 8, from -1946 -31 1900 to -1721 173 2104
+    wheel (Model) 11 parts 11, meshes 11, from 1893 -11 1322 to 2177 249 1579
+    ... 365 of Lump
+    ... 9 of wheel
+    ... 746 of SheetA
+    ... 335 of Girder
+    ... 370 of Tire
+    ... 21 of pipes
+    ... 29 of tires
+    ... 367 of Pipe
+    ... 40 of LiftPad
+    ... 65 of heap
+    ... 30 of wall
+    ... 22 of frame
+    ... 348 of Barrel
+    ... 365 of SheetB
+  Landmarks (Folder) 228 parts 224, meshes 224, from -2608 6 -2261 to 2603 1104 1608
+    Crane1 (Model) 56 parts 56, meshes 56, from 2056 286 -539 to 2603 1104 8 [Landmark=Crane]
+    Crane2 (Model) 56 parts 56, meshes 56, from -2608 18 587 to -2138 836 1225 [Landmark=Crane]
+    Crane3 (Model) 56 parts 56, meshes 56, from 728 6 1007 to 1213 824 1608 [Landmark=Crane]
+    ... 4 of Crane#
+  Layout (Model) 12799 parts 11982, meshes 8032, from -2787 -98 -2700 to 2896 514 2897 [Sky=Clear]
+    Slot01 (Model) 991 parts 917, meshes 566, from -2069 11 -2357 to -1353 367 -1654 [ModuleId=DeadSignal, PeakHeight=56.14, QuarterTurns=2, Slot=1]
+    Slot02 (Model) 847 parts 780, meshes 529, from -662 -35 -2700 to 24 192 -1982 [ModuleId=PipelineWash, PeakHeight=48.77, QuarterTurns=1, Slot=2]
+    Slot03 (Model) 911 parts 824, meshes 573, from 347 13 -1817 to 1069 427 -1087 [ModuleId=HollowTower, PeakHeight=52.29, QuarterTurns=0, Slot=3]
+    ... 16 of Slot#
+  ModuleSlots (Folder) 16 parts 16, meshes 0, from -2453 -3 -2353 to 2553 153 2553
+    Site01 (Part) 0 parts 1, meshes 0, from -1703 97 -2003 to -1697 103 -1997
+    Site02 (Part) 0 parts 1, meshes 0, from -303 52 -2353 to -297 58 -2347
+    Site03 (Part) 0 parts 1, meshes 0, from 697 112 -1453 to 703 118 -1447
+    ... 16 of Site#
+  Shafts (Model) 1984 parts 1824, meshes 0, from -2903 -339 -2903 to 2903 81 2903
+    Well01 (Model) 61 parts 57, meshes 0, from 46 -339 2471 to 483 81 2903
+    Well02 (Model) 61 parts 57, meshes 0, from 568 -339 2371 to 999 81 2796
+    Well03 (Model) 61 parts 57, meshes 0, from 1063 -339 2175 to 1482 81 2588
+    ... 32 of Well#
+SPAWNS
+SpawnPoints (Model) 2080 parts 64, meshes 0, from -2795 -111 -2795 to 2795 106 2795
+  Spawn01 (Model) 64 parts 2, meshes 0, from 157 -111 2579 to 372 106 2795 [Slot=1]
+    Hatch (Part) 31 parts 1, meshes 0, from 157 -109 2580 to 372 106 2794
+      DeckPaint (SurfaceGui) 30
+    Platform (Part) 31 parts 1, meshes 0, from 157 -111 2579 to 372 105 2795
+      DeckPaint (SurfaceGui) 30
+  Spawn02 (Model) 64 parts 2, meshes 0, from 676 -111 2476 to 891 106 2691 [Slot=2]
+    Hatch (Part) 31 parts 1, meshes 0, from 676 -109 2476 to 891 106 2691
+      DeckPaint (SurfaceGui) 30
+    Platform (Part) 31 parts 1, meshes 0, from 676 -111 2476 to 891 105 2691
+      DeckPaint (SurfaceGui) 30
+  Spawn03 (Model) 64 parts 2, meshes 0, from 1165 -111 2274 to 1380 106 2489 [Slot=3]
+    Hatch (Part) 31 parts 1, meshes 0, from 1165 -109 2274 to 1380 106 2489
+      DeckPaint (SurfaceGui) 30
+    Platform (Part) 31 parts 1, meshes 0, from 1165 -111 2274 to 1380 105 2489
+      DeckPaint (SurfaceGui) 30
+  ... 32 of Spawn#
+FOUNDATIONS
+Foundations (Model) 0
+STORAGE
+ServerStorage (ServerStorage) 230722 parts 199534, meshes 13001, from -5897 -1456 -5086 to 5268 1440 5291
+  AlphaStation (ModuleScript) 0
+  AlphaStore (ModuleScript) 0
+  BeforeCraneFix (Folder) 250 parts 224, meshes 224, from -2512 -74 -2451 to 2490 771 1999
+    Landmarks (Folder) 228 parts 224, meshes 224, from -2512 -74 -2451 to 2490 771 1999
+    Skies (Folder) 20
+  BeforeMeshV8 (Folder) 18858 parts 17688, meshes 0, from -369 -141 -383 to 387 719 377
+    Modules (Model) 18857 parts 17688, meshes 0, from -369 -141 -383 to 387 719 377
+  BeforeModularV3 (Folder) 24702 parts 22255, meshes 0, from -4475 -598 -4485 to 4497 861 4968 [Ambient=0.31764707, 0.3372549, 0.39607844, Brightness=2.75, ClockTime=16, ColorShift_Top=0.13725491, 0.07450981, 0.023529412, ExposureCompensation=0.05000000074505806, OutdoorAmbient=0.5176471, 0.5529412, 0.6156863, StreamingTargetRadius=1024, Version=7, Wind=0, 0, 0]
+    Foundry dust (ColorCorrectionEffect) 0
+    SoloYard (Model) 24699 parts 22254, meshes 0, from -4475 -598 -4485 to 4497 861 4968 [Airlocks=32, ArenaApothem=3200, MechEnvelope=120, Mode=Solo, Revision=2]
+    WalkthroughStart (SpawnLocation) 0 parts 1, meshes 0, from -6 -6 3124 to 6 6 3136
+  BeforeTerrainV7 (Folder) 22310 parts 21250, meshes 0, from -3359 -320 -3359 to 3359 338 3359
+    Arena (Folder) 16727 parts 15682, meshes 0, from -3088 -255 -3116 to 3093 338 3140
+    Foundations (Folder) 5581 parts 5568, meshes 0, from -3359 -320 -3359 to 3359 287 3359
+  BeforeWastelandV2 (Folder) 10 parts 2, meshes 0, from -1448 -1456 -1448 to 1448 1440 1448 [PlaceVersion=4]
+    Baseplate (Part) 1 parts 1, meshes 0, from -1448 -1456 -1448 to 1448 1440 1448
+    Lighting (Folder) 5 [Ambient=0.27450982, 0.27450982, 0.27450982, Brightness=3, ClockTime=14.5, ColorShift_Top=0, 0, 0, EnvironmentDiffuseScale=1, EnvironmentSpecularScale=1, ExposureCompensation=0, FogColor=0.75294125, 0.75294125, 0.75294125, FogEnd=100000, FogStart=0, GeographicLatitude=0, GlobalShadows=true, LightingStyle=Soft, OutdoorAmbient=0.27450982, 0.27450982, 0.27450982, ShadowSoftness=0.20000000298023224]
+    SpawnLocation (SpawnLocation) 1 parts 1, meshes 0, from -9 -8 -9 to 9 9 9
+  BeforeWastelandV4 (Folder) 20466 parts 17825, meshes 0, from -2633 -788 -2633 to 2633 778 2480 [StreamingTargetRadius=1792]
+    ScrapyardKit (Folder) 1139 parts 1018, meshes 0, from -117 -61 -117 to 117 267 117
+    SoloYard (Model) 19324 parts 16806, meshes 0, from -2633 -788 -2633 to 2633 778 2480 [Airlocks=32, ArenaApothem=784, ClearMargin=70, GridWidth=4, MechEnvelope=120, Mode=Solo, Revision=3, SlotSize=250]
+    WalkthroughStart (SpawnLocation) 0 parts 1, meshes 0, from -5 -5 1005 to 5 5 1015
+  BeforeWastelandV5 (Folder) 25721 parts 24651, meshes 0, from -3307 -189 -3307 to 3307 749 3307 [Ambient=0.46666667, 0.44313726, 0.44313726, Brightness=2.950000047683716, ClockTime=17.450000762939453, CloudsEnabled=true, OutdoorAmbient=0.69803923, 0.6039216, 0.52156866, Revision=4, Wind=12, 0, 3]
+    Foundations (Model) 6353 parts 6336, meshes 0, from -3307 -189 -3307 to 3307 156 3307
+    Layout (Model) 9819 parts 9337, meshes 0, from -1576 -103 -1576 to 1574 749 1583 [Sky=RustSunset]
+    Modules (Model) 7308 parts 6977, meshes 0, from -383 -103 -376 to 377 749 385
+    SlagFields (Model) 2234 parts 2001, meshes 0, from -3056 -107 -3109 to 3013 234 3122
+    YardAir (Atmosphere) 0
+    YardGrade (ColorCorrectionEffect) 0
+    YardSky (Sky) 0
+  DockTest (Folder) 4
+    dock (ModuleScript) 0
+    ids (ModuleScript) 0
+    materials (ModuleScript) 0
+    meshes (ModuleScript) 0
+  HangarLeftovers (Folder) 558 parts 443, meshes 246, from -3789 -551 -3416 to 3671 533 4896
+    Bay01 Reserve (Model) 31 parts 25, meshes 18, from -398 -109 3501 to 398 227 3789
+    Bay03 Reserve (Model) 16 parts 14, meshes 9, from 1034 -109 3321 to 1330 227 3603
+    Bay08 Reserve (Model) 15 parts 11, meshes 9, from 3384 -109 804 to 3671 227 1110
+    Dock01 (Folder) 220 parts 173, meshes 153, from -161 -112 3544 to 161 250 3854
+    Test track (Model) 165 parts 145, meshes 0, from -766 -551 3588 to 766 533 4896
+    Test track gate (Folder) 8 parts 6, meshes 3, from -412 -73 3585 to 412 310 3955
+    ... 9 of Bay# Reserve
+  LevelKits (Folder) 57271 parts 47017, meshes 0, from -5897 -596 -5086 to 5268 861 5291 [Revision=6]
+    Duo (Folder) 29109 parts 23933, meshes 0, from -4787 -596 -4787 to 5268 861 5268 [Airlocks=16, LaneSpacing=136, Mode=Duo, SquadSize=2]
+    Trio (Folder) 28160 parts 23084, meshes 0, from -5897 -596 -5086 to 4497 861 5291 [Airlocks=11, LaneSpacing=136, Mode=Trio, SquadSize=3]
+  LightingBefore20261221 (Folder) 26
+    Lighting (Configuration) 4 [Ambient=0.3254902, 0.35686275, 0.4117647, Brightness=2.700000047683716, ClockTime=13.350000381469727, EnvironmentDiffuseScale=0.3499999940395355, EnvironmentSpecularScale=0.5199999809265137, ExposureCompensation=0.18000000715255737, GeographicLatitude=29, OutdoorAmbient=0.5372549, 0.58431375, 0.64705884, ShadowSoftness=0.2800000011920929]
+    Skies (Folder) 20
+  MapBuild (Folder) 1
+    Terrain (ModuleScript) 0
+  ModulePieces (Folder) 4 [Armor=85824152706295, ArmorSize=24, 2.4, 14, Barrel=116040766542438, BarrelSize=12, 10.6, 10.6, Beam=79065901826557, BeamSize=24, 5, 6, Chunk=80239309741138, ChunkSize=12, 10.7, 11, Disc=108212597206524, DiscSize=4, 16, 16, Drum=122847461091032, DrumSize=12, 12.3, 12.3, Girder=81261898827363, GirderSize=24, 12, 9, Lump=122862421520506, LumpSize=16, 13, 14, Pipe=112775094317851, PipeSize=25, 10.4, 10.4, Rod=96746925164472, RodSize=24, 8, 8, SheetA=114710251795354, SheetASize=24, 6, 14, SheetB=133104191901169, SheetBSize=24, 6, 14, Slab=119860925515485, SlabSize=20, 6, 12, Tire=89672669551470, TireSize=6, 18, 18]
+    Dressing (ModuleScript) 0
+    Landmarks (ModuleScript) 0
+    Pieces (ModuleScript) 0
+    Swap (ModuleScript) 0
+  OldPartModels (Folder) 12085 parts 5273, meshes 846, from -27 -34 -30 to 27 33 30
+    BeforeDragonRock (Folder) 150 parts 14, meshes 12, from -11 -13 -11 to 11 11 11
+    BeforeGuns2 (Folder) 486 parts 162, meshes 138, from -25 -25 -25 to 25 26 26
+    BeforeGuns3 (Folder) 489 parts 163, meshes 138, from -24 -24 -25 to 24 25 24
+    BeforeLaunchers2 (Folder) 39 parts 13, meshes 11, from -17 -17 -17 to 17 17 16
+    BeforeMortars36 (Folder) 231 parts 81, meshes 69, from -15 -17 -16 to 15 16 15
+    BeforeNoCpu (Folder) 4094 parts 1903, meshes 0, from -25 -24 -27 to 25 24 27
+    BeforeQuadLegs4 (Folder) 360 parts 147, meshes 135, from -22 -24 -19 to 24 23 19
+    BeforeSpiderLegs1 (Folder) 690 parts 321, meshes 0, from -21 -26 -21 to 21 26 21
+    BeforeSpinners (Folder) 1490 parts 703, meshes 26, from -27 -27 -30 to 27 31 30
+    CataclysmFlak (Model) 19 parts 7, meshes 6, from -18 -17 -18 to 17 17 17 [FromKit=true]
+    CataclysmFrame (Model) 35 parts 16, meshes 0, from -18 -20 -17 to 18 21 17
+    CataclysmLauncher (Model) 19 parts 7, meshes 6, from -16 -16 -18 to 15 16 16 [FromKit=true]
+    CataclysmLeg (Model) 67 parts 32, meshes 0, from -27 -32 -27 to 27 32 27
+    CataclysmMortar (Model) 19 parts 7, meshes 6, from -15 -16 -14 to 15 16 15 [FromKit=true]
+    CataclysmRepairBeam (Model) 19 parts 7, meshes 6, from -12 -11 -11 to 11 11 11 [FromKit=true]
+    CataclysmSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    ColossusFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    ColossusFrame (Model) 59 parts 28, meshes 0, from -17 -21 -17 to 17 21 17
+    ColossusLauncher (Model) 19 parts 7, meshes 6, from -17 -17 -17 to 16 17 17 [FromKit=true]
+    ColossusLeg (Model) 65 parts 31, meshes 0, from -27 -34 -27 to 27 32 27
+    ColossusMortar (Model) 19 parts 7, meshes 6, from -15 -16 -16 to 15 15 15 [FromKit=true]
+    ColossusRepairBeam (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    ColossusSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    ColossusTrack (Model) 65 parts 31, meshes 0, from -27 -27 -29 to 27 27 29
+    ExtinctionFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    ExtinctionFrame (Model) 85 parts 41, meshes 0, from -17 -17 -17 to 17 17 17
+    ExtinctionFrame_v165 (Model) 7 parts 3, meshes 2, from -17 -17 -17 to 17 17 17 [FromKit=true]
+    ExtinctionLauncher (Model) 19 parts 7, meshes 6, from -17 -16 -17 to 17 17 17 [FromKit=true]
+    ExtinctionLeg (Model) 83 parts 40, meshes 0, from -27 -31 -27 to 27 32 27
+    ExtinctionMortar (Model) 19 parts 7, meshes 6, from -16 -16 -16 to 16 15 16 [FromKit=true]
+    ExtinctionRailgun (Model) 20 parts 7, meshes 6, from -25 -25 -25 to 25 25 25 [FromKit=true]
+    ExtinctionRepairBeam (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    ExtinctionSeeker (Model) 19 parts 7, meshes 6, from -12 -11 -13 to 11 11 11 [FromKit=true]
+    ForbiddenFlak (Model) 19 parts 7, meshes 6, from -17 -18 -18 to 17 16 17 [FromKit=true]
+    ForbiddenFrame (Model) 79 parts 38, meshes 0, from -18 -18 -17 to 18 18 17
+    ForbiddenLauncher (Model) 19 parts 7, meshes 6, from -17 -17 -17 to 17 17 17 [FromKit=true]
+    ForbiddenLeg (Model) 79 parts 38, meshes 0, from -27 -31 -27 to 27 32 27
+    ForbiddenMortar (Model) 19 parts 7, meshes 6, from -15 -16 -15 to 15 16 15 [FromKit=true]
+    ForbiddenPlate (Model) 65 parts 31, meshes 0, from -14 -14 -14 to 14 14 14
+    ForbiddenRamPlate (Model) 81 parts 39, meshes 0, from -17 -17 -15 to 17 15 15
+    ForbiddenRepairBeam (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    ForbiddenSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 12 11 [FromKit=true]
+    ForbiddenShield (Model) 79 parts 38, meshes 0, from -12 -15 -12 to 12 12 12
+    GodFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    GodFrame (Model) 77 parts 37, meshes 0, from -17 -17 -17 to 17 17 17
+    GodLauncher (Model) 19 parts 7, meshes 6, from -16 -16 -18 to 16 16 16 [FromKit=true]
+    GodLeg (Model) 79 parts 38, meshes 0, from -27 -32 -27 to 27 32 27
+    GodMortar (Model) 19 parts 7, meshes 6, from -15 -16 -15 to 15 16 15 [FromKit=true]
+    GodPlate (Model) 81 parts 39, meshes 0, from -14 -14 -14 to 14 14 14
+    GodRamPlate (Model) 79 parts 38, meshes 0, from -16 -15 -15 to 16 15 15
+    GodRepairBeam (Model) 19 parts 7, meshes 6, from -12 -11 -11 to 11 11 11 [FromKit=true]
+    GodSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    GodShield (Model) 69 parts 33, meshes 0, from -12 -16 -12 to 12 12 12
+    JunkFlak (Model) 16 parts 6, meshes 5, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    JunkFrame (Model) 41 parts 19, meshes 0, from -18 -23 -18 to 18 23 18
+    JunkLauncher (Model) 16 parts 6, meshes 5, from -17 -16 -17 to 16 17 17 [FromKit=true]
+    JunkLeg (Model) 47 parts 22, meshes 0, from -27 -34 -27 to 27 31 27
+    JunkMortar (Model) 16 parts 6, meshes 5, from -15 -16 -16 to 15 15 14 [FromKit=true]
+    JunkPlate (Model) 29 parts 13, meshes 0, from -14 -14 -14 to 14 14 14
+    JunkRamPlate (Model) 37 parts 17, meshes 0, from -17 -19 -15 to 17 19 15
+    JunkShield (Model) 85 parts 41, meshes 0, from -12 -16 -12 to 12 12 13
+    MilitaryFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    MilitaryFrame (Model) 55 parts 26, meshes 0, from -17 -22 -17 to 17 22 17
+    MilitaryLauncher (Model) 19 parts 7, meshes 6, from -17 -16 -16 to 16 17 16 [FromKit=true]
+    MilitaryLeg (Model) 53 parts 25, meshes 0, from -27 -31 -27 to 27 32 27
+    MilitaryMortar (Model) 19 parts 7, meshes 6, from -15 -16 -16 to 15 15 15 [FromKit=true]
+    MilitaryPlate (Model) 53 parts 25, meshes 0, from -19 -19 -14 to 19 19 14
+    MilitaryRailgun (Model) 20 parts 7, meshes 6, from -24 -24 -25 to 24 24 24 [FromKit=true]
+    MilitaryRamPlate (Model) 61 parts 29, meshes 0, from -19 -15 -15 to 19 15 15
+    MilitaryRepairBeam (Model) 19 parts 7, meshes 6, from -12 -11 -11 to 11 11 11 [FromKit=true]
+    MilitarySeeker (Model) 19 parts 7, meshes 6, from -12 -11 -11 to 11 11 11 [FromKit=true]
+    MilitaryShield (Model) 55 parts 26, meshes 0, from -12 -16 -12 to 12 12 12
+    RiotFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    RiotFrame (Model) 53 parts 25, meshes 0, from -17 -22 -17 to 17 22 17
+    RiotLauncher (Model) 19 parts 7, meshes 6, from -17 -17 -16 to 16 16 17 [FromKit=true]
+    RiotLeg (Model) 55 parts 26, meshes 0, from -27 -34 -27 to 27 32 27
+    RiotMortar (Model) 19 parts 7, meshes 6, from -15 -16 -15 to 15 15 15 [FromKit=true]
+    RiotPlate (Model) 47 parts 22, meshes 0, from -17 -18 -14 to 17 17 14
+    RiotRamPlate (Model) 47 parts 22, meshes 0, from -16 -19 -15 to 16 18 15
+    RiotShield (Model) 59 parts 28, meshes 0, from -13 -16 -12 to 13 13 13
+    SalvageFlak (Model) 16 parts 6, meshes 5, from -17 -18 -17 to 17 16 17 [FromKit=true]
+    SalvageFrame (Model) 49 parts 23, meshes 0, from -18 -23 -19 to 18 23 19
+    SalvageLauncher (Model) 16 parts 6, meshes 5, from -17 -17 -17 to 17 17 17 [FromKit=true]
+    SalvageLeg (Model) 57 parts 27, meshes 0, from -27 -34 -27 to 27 31 27
+    SalvageMortar (Model) 16 parts 6, meshes 5, from -15 -16 -15 to 15 16 15 [FromKit=true]
+    SalvagePlate (Model) 37 parts 17, meshes 0, from -14 -19 -14 to 14 18 14
+    SalvageRamPlate (Model) 49 parts 23, meshes 0, from -17 -19 -15 to 17 19 15
+    SalvageShield (Model) 55 parts 26, meshes 0, from -12 -16 -12 to 12 12 12
+    SiegeFlak (Model) 19 parts 7, meshes 6, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    SiegeFrame (Model) 55 parts 26, meshes 0, from -18 -22 -17 to 18 22 17
+    SiegeLauncher (Model) 19 parts 7, meshes 6, from -17 -17 -17 to 17 17 17 [FromKit=true]
+    SiegeLeg (Model) 57 parts 27, meshes 0, from -27 -33 -27 to 27 32 27
+    SiegeMortar (Model) 19 parts 7, meshes 6, from -15 -16 -14 to 15 15 15 [FromKit=true]
+    SiegePlate (Model) 53 parts 25, meshes 0, from -15 -15 -14 to 15 15 15
+    SiegeRamPlate (Model) 49 parts 23, meshes 0, from -19 -15 -15 to 19 15 15
+    SiegeRepairBeam (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    SiegeSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 11 11 [FromKit=true]
+    SiegeShield (Model) 71 parts 34, meshes 0, from -12 -16 -12 to 12 12 12
+    StreetFlak (Model) 16 parts 6, meshes 5, from -18 -17 -17 to 17 17 17 [FromKit=true]
+    StreetFrame (Model) 49 parts 23, meshes 0, from -17 -23 -17 to 17 23 17
+    StreetLauncher (Model) 16 parts 6, meshes 5, from -17 -17 -17 to 17 17 17 [FromKit=true]
+    StreetLeg (Model) 57 parts 27, meshes 0, from -27 -34 -27 to 27 33 27
+    StreetMortar (Model) 16 parts 6, meshes 5, from -15 -16 -14 to 15 15 15 [FromKit=true]
+    StreetPlate (Model) 49 parts 23, meshes 0, from -19 -17 -14 to 19 17 14
+    StreetRamPlate (Model) 47 parts 22, meshes 0, from -17 -18 -15 to 17 19 15
+    StreetShield (Model) 63 parts 30, meshes 0, from -14 -13 -15 to 14 12 12
+    WarlordFlak (Model) 19 parts 7, meshes 6, from -17 -18 -21 to 17 16 17 [FromKit=true]
+    WarlordFrame (Model) 65 parts 31, meshes 0, from -19 -22 -18 to 19 22 18
+    WarlordLauncher (Model) 19 parts 7, meshes 6, from -16 -16 -17 to 16 16 17 [FromKit=true]
+    WarlordLeg (Model) 69 parts 33, meshes 0, from -27 -34 -27 to 27 31 27
+    WarlordMortar (Model) 19 parts 7, meshes 6, from -15 -16 -15 to 15 16 15 [FromKit=true]
+    WarlordRepairBeam (Model) 19 parts 7, meshes 6, from -12 -11 -11 to 11 11 11 [FromKit=true]
+    WarlordSeeker (Model) 19 parts 7, meshes 6, from -11 -11 -11 to 11 12 11 [FromKit=true]
+  OriginalRangeBays (Folder) 158 parts 130, meshes 0, from -4160 -338 -3873 to 4088 502 3873
+    Bay03 (Folder) 18 parts 14, meshes 0, from 1052 -338 3093 to 1833 502 3873
+    Bay08 (Folder) 19 parts 17, meshes 0, from 3307 -338 325 to 4088 502 1126
+    Bay11 (Folder) 19 parts 17, meshes 0, from 3093 -338 -1833 to 3873 502 -1052
+    ... 8 of Bay#
+  PilotLooks (Folder) 1876 parts 210, meshes 120, from -2 -4 -2 to 2 3 2
+    Arc (Model) 235 parts 27, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Arc]
+    Echo (Model) 235 parts 27, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Echo]
+    Frost (Model) 233 parts 26, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Frost]
+    Jinx (Model) 231 parts 25, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Jinx]
+    Loom (Model) 231 parts 25, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Loom]
+    Relay (Model) 235 parts 27, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Relay]
+    Silt (Model) 235 parts 27, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Silt]
+    Switch (Model) 233 parts 26, meshes 15, from -2 -4 -2 to 2 3 2 [StyleId=Switch]
+  ScrapyardKit (Folder) 18879 parts 17688, meshes 11565, from -369 -141 -383 to 387 719 377
+    Modules (Model) 18857 parts 17688, meshes 11565, from -369 -141 -383 to 387 719 377
+    Skies (Folder) 20
+  ... 4 of BeforeWastelandV#
+REPLICATED
+ReplicatedStorage (ReplicatedStorage) 20709 parts 8248, meshes 5704, from -123 -123 -123 to 123 123 123
+  AlphaBuild (ModuleScript) 0
+  AlphaClientKit (ModuleScript) 0
+  AlphaLegKit (ModuleScript) 0
+  AlphaMore (ModuleScript) 0
+  AlphaPhone (ModuleScript) 0
+  AlphaTrip (ModuleScript) 0
+  CrateCases (Folder) 237 parts 81, meshes 69, from -10 -6 -10 to 10 16 9
+  CrateModels (Folder) 674 parts 650, meshes 0, from -40 -29 -32 to 40 53 32
+  GradeEffects (Folder) 155 parts 9, meshes 0, from -3 -3 -3 to 3 3 3
+  Headset (Model) 77 parts 39, meshes 0, from -1 -1 -2 to 1 1 1
+  LookModels (Folder) 47 parts 43, meshes 43, from -123 -123 -123 to 123 123 123
+  PartModels (Folder) 19230 parts 7408, meshes 5592, from -34 -48 -34 to 34 46 33
+  ScrapPile (Model) 18 parts 18, meshes 0, from -8 -9 -8 to 8 8 8
+  Shared (Folder) 257
+MATERIALS
+MaterialService (MaterialService) 21
+  CompactBlock (MaterialVariant) 0
+  CompactBlockHalf (MaterialVariant) 0
+  HangarDeck (MaterialVariant) 0
+  HangarSteel (MaterialVariant) 0
+  HangarSteelSmall (MaterialVariant) 0
+  HangarWall (MaterialVariant) 0
+  HeavyBlock (MaterialVariant) 0
+  HeavyBlockHalf (MaterialVariant) 0
+  LightBlock (MaterialVariant) 0
+  LightBlockHalf (MaterialVariant) 0
+  MediumBlock (MaterialVariant) 0
+  MediumBlockHalf (MaterialVariant) 0
+  YardDirt (MaterialVariant) 0
+  YardRock (MaterialVariant) 0
+  YardRust (MaterialVariant) 0
+  YardTerrainBasalt (MaterialVariant) 0
+  YardTerrainGround (MaterialVariant) 0
+  YardTerrainMud (MaterialVariant) 0
+  YardTerrainRock (MaterialVariant) 0
+  YardTerrainSand (MaterialVariant) 0
+  YardTerrainSlate (MaterialVariant) 0
+LIGHTING
+Lighting (Lighting) 5 [RBX_LightingTechnologyUnifiedMigration=true, RBX_OriginalTechnologyOnFileLoad=3]
+  Lamp glow (BloomEffect) 0
+  Sun shafts (SunRaysEffect) 0
+  YardAir (Atmosphere) 0
+  YardGrade (ColorCorrectionEffect) 0
+  YardSky (Sky) 0
