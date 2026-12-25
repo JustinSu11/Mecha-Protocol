@@ -228,19 +228,23 @@ def add(cs):
 # --- solids ---------------------------------------------------------------------------------------------------------
 def circles_of(w, M):
     """Circles that cover each solid box, so the measures know what blocks a view or a mech. What hangs high blocks neither."""
-    cell = {}
+    boxes = []
     for b in W.shapes(w):
-        m = M @ b["frame"]
-        s = b["size"]
-        o = m @ Vector((-s[0] / 2, -s[1] / 2, -s[2] / 2))
-        e = [m.to_3x3() @ Vector(v) for v in ((s[0], 0, 0), (0, s[1], 0), (0, 0, s[2]))]
-        n = [max(1, math.ceil(v.length / 14)) for v in e]
-        o = np.array(o)
-        e = [np.array(v) for v in e]
+        m, size = M @ b["frame"], b["size"]
+        sides = [m.to_3x3() @ Vector(v) for v in ((size[0], 0, 0), (0, size[1], 0), (0, 0, size[2]))]
+        boxes.append((m @ Vector([-v / 2 for v in size]), sides, b["shape"] == "Cylinder"))
+    return covering(boxes)
+
+
+def covering(boxes):
+    """The same for boxes that are given as a corner, the three sides that start there, and whether it is round."""
+    cell = {}
+    for o, e, is_round in boxes:
+        n = [max(1, math.ceil(np.linalg.norm(v) / 14)) for v in e]
         I = np.stack(np.meshgrid(*[(np.arange(k) + 0.5) / k for k in n], indexing="ij"), -1).reshape(-1, 3)
-        if b["shape"] == "Cylinder":
+        if is_round:
             I = I[np.hypot(I[:, 0] - 0.5, I[:, 1] - 0.5) <= 0.52]
-        P = o + I @ np.array(e)
+        P = np.array(o) + I @ np.array(e)
         if not len(P):
             continue
         gz = at(H, P[:, 0], P[:, 1])
