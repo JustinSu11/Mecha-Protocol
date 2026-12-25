@@ -35,8 +35,13 @@ for column = -6, 5 do
 	for row = -6, 5 do
 		local at = CFrame.new(column * 1100 + 220, 0, row * 1100 + 220)
 		if #pads < SQUADS and (column + row) % 3 == 0 and at.Position.Magnitude <= 6560 then
+			-- Every second one says itself which way its lift faces.
+			local faces = #pads % 2 == 1
 			table.insert(pads, {
-				CFrame = at,
+				CFrame = if faces then at * CFrame.Angles(0, math.rad(8 + 90 * (#pads // 2)), 0) else at,
+				GetAttribute = function()
+					return if faces then true else nil
+				end,
 				IsA = function()
 					return true
 				end,
@@ -125,6 +130,25 @@ local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), { environm
 math.randomseed(1)
 local sites = LiftSites.find(yard, HALF)
 assert(#sites >= SQUADS, `Only {#sites} places for the lifts of {SQUADS} squads`)
+-- The first thing a player sees of a match is what is in front of the lift.
+for index, pad in pads do
+	local site
+	for _, item in sites do
+		if (item.Position - pad.CFrame.Position).Magnitude < 1 then
+			site = item
+		end
+	end
+	assert(site, `There is no lift on marked place {index}`)
+	if pad.GetAttribute() then
+		assert(
+			site.LookVector:Dot(pad.CFrame.LookVector) > 0.999,
+			`The lift on place {index} doesn't face the way it says`
+		)
+	else
+		local toMiddle = -site.Position.Unit
+		assert(site.LookVector:Dot(toMiddle) > 0.7, `The lift on place {index} doesn't face the middle`)
+	end
+end
 -- Without as much work as in the real arena, the time below says nothing.
 assert(rays >= 16000, `Only {rays} rays, so this ground is easier to search than the real one`)
 assert(now <= LEFT, string.format("The search takes %.1f seconds, so ready squads wait for it", now))

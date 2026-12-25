@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L76. The mechs are the giants, everywhere
+### L79. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -690,4 +690,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
+- **Repeats:** 0
+
+### L80. Details get judged by someone who didn't make them
+
+- **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
+- **Sure:** my reading
+- **Do:** Before Justin sees a new map or another large piece of art, a fresh agent that never saw how it was built looks at its pictures next to real references, grades them and names each fault with its place. Fix what it finds and let it look again. `docs/maps/arena-critique.md` says how, and what it found so far.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: the table of rounds in `docs/maps/arena-critique.md` has a new row before a map goes to Justin
 - **Repeats:** 0

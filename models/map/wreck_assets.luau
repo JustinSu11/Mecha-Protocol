@@ -3,7 +3,8 @@
 --   local meshes, looks, far = require(folder.wreck_assets)(list, ids)
 --   local wrecks = require(folder.wrecks)(list, meshes, looks, far)
 --
--- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks.
+-- list: wrecks.json. ids: models/assets.json. Run it in Studio, once for each place that gets the wrecks. A map after the first
+-- also hands over its name, such as "glacier": what every map has in its own shape is in ids as "glacier.FarGround".
 local AssetService = game:GetService("AssetService")
 
 type Mesh = { name: string, paint: string? }
@@ -14,10 +15,10 @@ type List = {
 	far: { Far },
 }
 
-return function(list: List, ids: { [string]: number })
+return function(list: List, ids: { [string]: number }, map: string?)
 	local function id(name: string): number
 		-- In brackets, because assert also returns its message, and Content.fromAssetId doesn't take a second value.
-		return (assert(ids[name], `models/assets.json has no ID for {name}`))
+		return (assert(ids[`{map}.{name}`] or ids[name], `models/assets.json has no ID for {name}`))
 	end
 	local function content(name: string): Content
 		return Content.fromAssetId(id(name))
@@ -54,10 +55,16 @@ return function(list: List, ids: { [string]: number })
 		look.Color = Color3.fromHex(hex)
 		looks[paint] = look
 	end
-	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
-	for paint, name in { crowd = "StadiumCrowd", screen = "StadiumScreen" } do
+	-- The stadium wall has pictures of its own: its crowd, and the stills on its big screens. The crowd's alpha says who wears
+	-- the color of the sector (SECTIONS in wrecks.luau).
+	local own = { crowd = "StadiumCrowd", fans = "StadiumCrowd" }
+	for index = 1, 4 do
+		own[`screen{index}`] = `StadiumScreen{index}`
+	end
+	for paint, name in own do
 		local look = Instance.new("SurfaceAppearance")
 		look.ColorMap = picture(name)
+		look.AlphaMode = if string.find(paint, "^screen") then Enum.AlphaMode.Overlay else Enum.AlphaMode.TintMask
 		looks[paint] = look
 	end
 

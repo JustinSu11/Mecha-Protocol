@@ -4,8 +4,9 @@
 --
 --   local ground = require(folder.Ground)
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
---   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about four minutes)
+--   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about 15 minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
+--   ground.pools(yard)     covers the pools of a map that has some with water or acid
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
@@ -29,27 +30,83 @@ local SQUARE = 32
 -- Cells along one side of the arena.
 local SIDE = 2 * RADIUS / CELL
 local PAD_SIZE, SITE_SIZE = 360, 8
-local CRUST = 32
+-- How thick the ground is, in studs.
+local SHELL = 32
+-- How wide one tile of a pool's surface is. Roblox allows parts of up to 2,048 studs.
+local POOL = 800
 
--- What each part of the ground is made of, in the order of arena_export.py. The light of the bright skies makes every color
--- a good deal lighter, so these are darker than the ground in the pictures Justin saw.
+-- What each part of the ground is made of, in the order of arena_export.py. The pictures are nearly gray, so the color decides.
+-- Roblox's sun makes a picture about 2.8 times lighter than it is (measured on 2026-12-25), so these are darker than the ground
+-- gets: sand 216, 176, 126, road 132, 118, 106, cliff 150, 86, 62 and the tops of the rocks 206, 164, 124.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(120, 85, 55) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(106, 75, 47) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(79, 64, 50) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(70, 56, 42) },
-	{ material = Enum.Material.Rock, color = Color3.fromRGB(118, 92, 70) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(102, 79, 58) },
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(134, 107, 83) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(134, 111, 87) },
+	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
+	-- The place of a second ground, which this arena doesn't have.
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(166, 136, 99) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(133, 99, 70) },
 }
-local ROCK, DARK, LIGHT = 5, 6, 7
+if Map.kinds then
+	-- The other maps bring their own, with a second ground such as ice at the end.
+	KINDS = Map.kinds
+end
+local ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 5, 6, 7, 8, 9, 10
+-- Everything that isn't rock.
+local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
 local ROADS = { [3] = true, [4] = true }
--- The yard's own textures (models/map/arena_materials.luau) and how many studs one covers. The walls here are up to six
--- mechs high, so the rock is drawn at twice the size it had, and each layer at another one, or it repeats.
-local STUDS = { Rock = 190, Slate = 150, Basalt = 168, Sand = 120, Ground = 100, Mud = 76, Salt = 88 }
+-- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
+-- another size, or it repeats.
+local STUDS = {
+	Rock = 160,
+	Slate = 136,
+	Basalt = 144,
+	Sand = 120,
+	Ground = 100,
+	Mud = 110,
+	Salt = 90,
+	Sandstone = 130,
+	Cobblestone = 84,
+}
+-- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
+-- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
+-- has the yard's dirt.
+local PICTURES = {
+	Sand = { 0, 0 },
+	Gravel = { 0, 0 },
+	Crust = { 0, 0 },
+	Road = { 0, 0 },
+	Rock = { 0, 0 },
+	Stone = { 0, 0 },
+}
+local SHOWS = {
+	Rock = "Rock",
+	Slate = "Rock",
+	Basalt = "Rock",
+	Sand = "Sand",
+	Ground = "Gravel",
+	Mud = "Road",
+	Salt = "Road",
+	Sandstone = "Crust",
+	Cobblestone = "Gravel",
+}
+-- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 -- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs.
-local LAYERS = { { 110, ROCK }, { 36, DARK }, { 84, ROCK }, { 32, LIGHT }, { 60, ROCK }, { 20, DARK } }
+local LAYERS = {
+	{ 140, ROCK },
+	{ 34, DARK },
+	{ 230, ROCK },
+	{ 22, DARK },
+	{ 200, ROCK },
+	-- High up, so only the tall rocks wear it.
+	{ 34, LIGHT },
+	{ 24, ROCK },
+}
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
 -- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
 local SKIN = 8
@@ -62,6 +119,27 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+
+-- Cliffs aren't smooth curtains: hard layers stand out as ledges, soft ones are worn back, and pieces fell out of them. For each
+-- turn of the layers (LAYERS): how high it starts, how thick it is and how far it stands out, in studs. The two dark layers are
+-- the soft ones, the light one is the last.
+local LEDGES = {
+	{ at = 62, thick = 24, out = 16 },
+	{ at = 140, thick = 34, out = -18 },
+	{ at = 174, thick = 26, out = 18 },
+	{ at = 290, thick = 30, out = 22 },
+	{ at = 404, thick = 22, out = -16 },
+	{ at = 426, thick = 30, out = 17 },
+	{ at = 540, thick = 20, out = 12 },
+	{ at = 626, thick = 34, out = 24 },
+}
+-- A ledge is broken into pieces this wide. Where one is gone, the cliff is this many studs further back.
+local PIECE, GONE = 84, 24
+-- Ledges hang at least this high over the foot of the cliff, so no mech gets stuck under one. Down there a bench stands out this
+-- far, and rubble lies against the cliff in places.
+local FREE, BENCH, PILE = 80, 15, 24
+-- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
+local REACH = 12
 
 local heights, kinds, rocks, edges
 
@@ -159,7 +237,7 @@ end
 -- road is a smooth line, though the cells of the map are bigger than those of the terrain.
 local function kindAt(at, r0, r1, r2, c0, c1, c2)
 	local most, best = 0, 1
-	for kind = 1, 4 do
+	for _, kind in SOFT do
 		local sum = 0
 		for row, share in { r0, r1, r2 } do
 			-- The map counts its rows from the south and keeps the north first.
@@ -318,38 +396,209 @@ local function isLift(x, z)
 	return false
 end
 
--- The rock at a height, for a column whose layers are lifted by `wave`.
-local function layer(y, wave)
-	local thick = 0
-	for _, item in LAYERS do
-		thick += item[1]
+-- Whether there is rock in a square or so near to it that it reaches in.
+local function isCliff(x, z)
+	local last, per = Map.side - 1, CELL / Map.step
+	local more = REACH + 2 * THIN
+	local x0, x1 = math.floor((x - more) * per), math.ceil((x + SQUARE + more) * per)
+	local z0, z1 = math.floor((z - more) * per), math.ceil((z + SQUARE + more) * per)
+	for row = math.max(z0, 0), math.min(z1, last) do
+		for column = math.max(x0, 0), math.min(x1, last) do
+			if buffer.readf32(rocks, ((last - row) * Map.side + column) * 4) > 0.02 then
+				return true
+			end
+		end
 	end
-	local at = (y + wave) % thick
+	return false
+end
+
+-- The kind of the rock at a height, for a column whose layers are lifted by `wave`.
+local TURN = 0
+for _, item in LAYERS do
+	TURN += item[1]
+end
+local function layer(y, wave)
+	local at = (y + wave) % TURN
 	for _, item in LAYERS do
 		at -= item[1]
 		if at < 0 then
-			return KINDS[item[2]].material
+			return item[2]
 		end
 	end
-	return KINDS[ROCK].material
+	return ROCK
 end
 
-local function textures(sizes)
-	for name, studs in sizes do
+-- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
+-- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby.
+local function cliff(all, wide, spot, foot, across, along, wave)
+	local far = 6
+	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
+	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
+	local slope = math.sqrt(slopeX * slopeX + slopeZ * slopeZ)
+	if slope <= 0.5 then
+		return nil
+	end
+	local steep = math.min((slope - 0.5) / 0.7, 1)
+	local u, v = across / PIECE, along / PIECE
+	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
+	local z = math.floor(v + math.noise(u * 0.6, v * 0.6, 8.4) * 0.7) * 0.73 + 0.17
+	local held = {}
+	for index in LEDGES do
+		held[index] = math.clamp(0.62 + math.noise(x, z, (index - 1) * 3.7 + 0.5) * 2.3, 0, 1.15)
+	end
+	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
+	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
+		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
+	local lift = math.noise(x, z, 30.1)
+	-- The way out of the cliff, in cells.
+	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
+
+	local band, gone
+	local function out(y)
+		local level = y + wave
+		local at, up = level % TURN, y - foot
+		local push = 0
+		for index, ledge in LEDGES do
+			local on = math.min((at - ledge.at) / 3, (ledge.at + ledge.thick - at) / 9, 1)
+			if on > 0 then
+				push = if ledge.out > 0
+					then math.max(push, on * held[index] * ledge.out)
+					else math.min(push, on * math.min(held[index] + 0.3, 1) * ledge.out)
+			end
+		end
+		-- From one gap to the next it's the same block.
+		if math.floor(level / 96 + lift) ~= band then
+			band = math.floor(level / 96 + lift)
+			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
+		end
+		if gone then
+			push -= GONE
+		end
+		push *= math.clamp((up - FREE) / 14, 0, 1)
+		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
+		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
+	end
+	local function heightAt(push)
+		local a, b = outX * push, outZ * push
+		local da, db = math.floor(a), math.floor(b)
+		local base = spot + da * wide + db
+		a, b = a - da, b - db
+		return (all[base] * (1 - b) + all[base + 1] * b) * (1 - a)
+			+ (all[base + wide] * (1 - b) + all[base + wide + 1] * b) * a
+	end
+	-- What is deeper in the cliff or higher in the air than anything can stand out or back is quick to tell.
+	local least, most = math.huge, -math.huge
+	for push = -44, 28, CELL do
+		local height = heightAt(push)
+		least, most = math.min(least, height), math.max(most, height)
+	end
+	local soft = CELL * math.max(slope, 1)
+	least, most = least - OVER - soft - CELL, most + soft
+	-- How full a cell is and what it's made of.
+	return function(y)
+		if y > most then
+			return 0, ROCK
+		elseif y < least then
+			return 1, ROCK
+		end
+		local push = out(y)
+		local look = layer(y, wave)
+		if fan > 0.2 and y - foot < 46 * fan then
+			look = GRAVEL
+		elseif look == LIGHT and held[#LEDGES] <= 0.6 then
+			look = ROCK
+		end
+		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look
+	end
+end
+
+-- Takes off what hangs in the air. `solid` holds for each column how high it is filled from below, in cells over FLOOR, and `hung`
+-- lists what is filled above that: its column, its first and its last cell. A ledge touches the cliff through its neighbors.
+local function clean(from, solid, hung)
+	local columns = {}
+	for _, run in hung do
+		local spot = run.x * SIDE + run.z
+		columns[spot] = columns[spot] or {}
+		table.insert(columns[spot], run)
+	end
+	local held = {}
+	local sides = { SIDE, -SIDE, 1, -1 }
+	for _, run in hung do
+		for _, step in sides do
+			local spot = run.x * SIDE + run.z + step
+			if spot >= 0 and spot < SIDE * SIDE and buffer.readu16(solid, spot * 2) >= run.first then
+				run.isHeld = true
+				table.insert(held, run)
+				break
+			end
+		end
+	end
+	while #held > 0 do
+		local run = table.remove(held)
+		for _, step in sides do
+			for _, other in columns[run.x * SIDE + run.z + step] or {} do
+				if not other.isHeld and other.first <= run.last and other.last >= run.first then
+					other.isHeld = true
+					table.insert(held, other)
+				end
+			end
+		end
+	end
+	local count = 0
+	for _, run in hung do
+		if not run.isHeld then
+			count += 1
+			local tall = run.last - run.first + 1
+			local start = from + Vector3.new(run.x * CELL, FLOOR + (run.first - 1) * CELL, run.z * CELL)
+			local materials, fill = {}, {}
+			for y = 1, tall do
+				materials[y], fill[y] = { Enum.Material.Air }, { 0 }
+			end
+			workspace.Terrain:WriteVoxels(
+				Region3.new(start, start + Vector3.new(CELL, tall * CELL, CELL)),
+				CELL,
+				{ materials },
+				{ fill }
+			)
+		end
+	end
+	print(`{count} of {#hung} hanging columns taken off`)
+end
+
+local function textures()
+	-- The stone that a quarry sawed. Only pieces of the wrecks use it (wrecks.luau), so it stays plain limestone until its
+	-- picture is uploaded.
+	if PICTURES.Stone[1] ~= 0 then
+		local stone = MaterialService:FindFirstChild("ArenaStone") or Instance.new("MaterialVariant")
+		stone.Name, stone.BaseMaterial, stone.StudsPerTile = "ArenaStone", Enum.Material.Limestone, 60
+		stone.ColorMap = `rbxassetid://{PICTURES.Stone[1]}`
+		stone.NormalMap = `rbxassetid://{PICTURES.Stone[2]}`
+		stone.Parent = MaterialService
+	end
+	-- What only another map has, such as snow, keeps Roblox's own look.
+	for name, shows in SHOWS do
+		local material = (Enum.Material :: any)[name]
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
 		if not variant then
 			variant = Instance.new("MaterialVariant")
 			variant.Name = `YardTerrain{name}`
-			variant.BaseMaterial = Enum.Material[name]
-			variant.MaterialPattern = Enum.MaterialPattern.Organic
-			variant.AlphaMode = Enum.AlphaMode.Opaque
-			variant.ColorMap = `rbxassetid://{DIRT[1]}`
-			variant.NormalMap = `rbxassetid://{DIRT[2]}`
-			variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+			variant.BaseMaterial = material
 			variant.Parent = MaterialService
 		end
-		variant.StudsPerTile = studs
-		MaterialService:SetBaseMaterialOverride(Enum.Material[name], variant.Name)
+		local color, normal = PICTURES[shows][1], PICTURES[shows][2]
+		if color == 0 then
+			color, normal = DIRT[1], DIRT[2]
+		end
+		-- The layers of the rock stay level only if its picture isn't turned from tile to tile.
+		variant.MaterialPattern = if shows == "Rock" and color ~= DIRT[1]
+			then Enum.MaterialPattern.Regular
+			else Enum.MaterialPattern.Organic
+		variant.AlphaMode = Enum.AlphaMode.Opaque
+		variant.ColorMap = `rbxassetid://{color}`
+		variant.NormalMap = `rbxassetid://{normal}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = STUDS[name]
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
 	end
 end
 
@@ -391,32 +640,36 @@ function Ground.write(yard, most)
 	for _, kind in KINDS do
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
-	textures(STUDS)
+	textures()
+	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
 		local tops, looks = {}, {}
 		-- More on each side: the thin rock is found with the ground around it, and rock has to reach down to the ground of
 		-- the square beside this one.
-		local more = 2 + 2 * THIN
+		local more = if isCliff(x, z) then REACH + 2 * THIN else 2
 		local wide = SQUARE + 2 * more
-		local all, isRock = table.create(wide * wide, 0), false
+		local all = table.create(wide * wide, 0)
 		survey(x - more, x + SQUARE + more - 1, z - more, z + SQUARE + more - 1, function(cx, cz, height, look)
 			local a, b = cx - x, cz - z
 			all[(a + more) * wide + b + more + 1] = height
-			isRock = isRock or look == ROCK
 			if a >= 0 and a < SQUARE and b >= 0 and b < SQUARE and isInside(cx, cz) then
 				looks[a * SQUARE + b] = look
 				inside += 1
 			end
 		end)
-		if isRock then
+		local foot
+		if more > 2 then
 			all = around(around(all, wide, false), wide, true)
+			foot = around(around(all, wide, false), wide, false)
 		end
-		for a = -2, SQUARE + 1 do
-			for b = -2, SQUARE + 1 do
+		-- What stands out of a cliff can reach over the ground of this square.
+		local reach = if foot then REACH else 2
+		for a = -reach, SQUARE + reach - 1 do
+			for b = -reach, SQUARE + reach - 1 do
 				local height = all[(a + more) * wide + b + more + 1]
 				low, high = math.min(low, height), math.max(high, height)
-				if looks[a * SQUARE + b] and b >= 0 and b < SQUARE then
+				if a >= 0 and b >= 0 and b < SQUARE and looks[a * SQUARE + b] then
 					tops[a * SQUARE + b] = height
 				end
 			end
@@ -425,7 +678,7 @@ function Ground.write(yard, most)
 			return false
 		end
 		local whole = inside == SQUARE * SQUARE
-		local bottom = math.floor(low / CELL) * CELL - CRUST
+		local bottom = math.floor(low / CELL) * CELL - SHELL
 		local top = math.ceil(high / CELL) * CELL + CELL
 		if whole then
 			local under = if isLift(x, z) then KINDS[ROCK].material else Enum.Material.Air
@@ -455,27 +708,62 @@ function Ground.write(yard, most)
 			local here = (a - 1 + more) * wide + b + more
 			-- The edge of a wheel track is a step too, but only a cliff turns a road into rock.
 			local most = CELL * (if ROADS[look] then 3 else 1.2)
+			local steep = 0
 			for _, step in { 1, -1, wide, -wide } do
-				if math.abs(all[here + step] - height) > most then
-					look = ROCK
-				end
+				steep = math.max(steep, math.abs(all[here + step] - height))
 			end
+			if steep > most then
+				look = ROCK
+			end
+			-- The sun bleached what lies flat on top of a cliff.
+			local pale = if look == ROCK and steep < CELL * 0.6 then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
 			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
+			local cut = foot and cliff(all, wide, here, foot[here], across, along, wave)
+			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
+			if cut then
+				-- The cells from the ground up are one piece. What comes over the first gap hangs.
+				local isSolid, run = true, nil
+				for y = 1, layers do
+					local share, kind = cut(bottom + (y - 0.5) * CELL)
+					if isSolid then
+						if share < 0.4 then
+							isSolid = false
+						else
+							buffer.writeu16(solid, column * 2, under + y)
+						end
+					elseif share < 0.4 then
+						share, run = 0, nil
+					elseif run then
+						run.last = under + y
+					else
+						run = { x = x + a - 1, z = z + b - 1, first = under + y, last = under + y, isHeld = false }
+						table.insert(hung, run)
+					end
+					fill[a][y][b] = share
+					materials[a][y][b] = if share == 0
+						then Enum.Material.Air
+						else KINDS[if y > pale then LIGHT else kind].material
+				end
+				continue
+			end
+			buffer.writeu16(solid, column * 2, under + full + (if last >= 0.4 then 1 else 0))
 			for y = 1, layers do
 				local share = if y <= full then 1 elseif y == full + 1 then last else 0
 				fill[a][y][b] = share
 				materials[a][y][b] = if share == 0
 					then Enum.Material.Air
+					elseif y > pale then KINDS[LIGHT].material
 					elseif y > skin then KINDS[look].material
-					else layer(bottom + y * CELL, wave)
+					else KINDS[layer(bottom + y * CELL, wave)].material
 			end
 		end
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)
+	clean(from, solid, hung)
 end
 
 -- Compares the ground with the map at random places a mech can drive over, and prints how far off it is.
@@ -549,11 +837,18 @@ function Ground.marks(yard)
 	local middle = middleOf(yard)
 	local pads, slots = Instance.new("Folder"), Instance.new("Folder")
 	pads.Name, slots.Name = "LiftPads", "ModuleSlots"
-	for _, at in Map.lifts do
-		mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads):AddTag("LiftPad")
+	for index, at in Map.lifts do
+		local pad = mark("LiftPad", Vector3.new(PAD_SIZE, 1, PAD_SIZE), middle + at, pads)
+		if Map.faces then
+			-- From the east to the left, and a lift looks along -Z, which is north.
+			pad.CFrame *= CFrame.Angles(0, math.rad(Map.faces[index] - 90), 0)
+			pad:SetAttribute("Faces", true)
+		end
+		pad:AddTag("LiftPad")
 	end
 	for index, at in Map.sites do
-		mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		local slot = mark(string.format("Slot%02d", index), Vector3.one * SITE_SIZE, middle + at, slots)
+		slot.CFrame *= CFrame.Angles(0, math.rad(if Map.turns then Map.turns[index] else 0), 0)
 	end
 	-- The game takes the lifts off the map when it starts, and lays a cover where each one stood. On its pad that cover
 	-- is under the ground.
@@ -561,6 +856,47 @@ function Ground.marks(yard)
 		moveLift(item, middle + Map.lifts[index])
 	end
 	pads.Parent, slots.Parent = yard.Arena, yard.Arena
+	-- The loading screen shows the name and the picture that belong to this id (src/shared/Maps.luau).
+	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
+end
+
+-- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
+-- shots pass, so they change nothing in a fight.
+function Ground.pools(yard)
+	local arena = yard.Arena
+	local old = arena:FindFirstChild("Pools")
+	if old then
+		old:Destroy()
+	end
+	if not Map.pool then
+		return
+	end
+	readMap()
+	local folder = Instance.new("Folder")
+	folder.Name = "Pools"
+	local middle, last = middleOf(yard), Map.side - 1
+	local across = math.floor(POOL / Map.step)
+	for row = 0, last, across do
+		for column = 0, last, across do
+			local wet = false
+			for i = row, math.min(row + across - 1, last) do
+				for j = column, math.min(column + across - 1, last) do
+					wet = wet or buffer.readu8(kinds, i * Map.side + j) + 1 == SECOND
+				end
+			end
+			if wet then
+				local wide = across * Map.step
+				local at = Vector3.new(
+					(column * Map.step + wide / 2) - RADIUS,
+					Map.pool.height,
+					RADIUS - (row * Map.step + wide / 2)
+				)
+				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
+				tile.Material, tile.Color, tile.Transparency = Enum.Material.Glass, Map.pool.color, 0.25
+			end
+		end
+	end
+	folder.Parent = arena
 end
 
 return Ground

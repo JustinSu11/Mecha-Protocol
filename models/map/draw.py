@@ -36,6 +36,8 @@ KINDS = {
     "wall": ["concrete"] * 24 + ["slab"],
     "lining": ["concrete"] * 40 + ["slab"],
     "skin": ["calm"],
+    # The armor of the giants. Without letters: those stand upright on three plates only.
+    "hull": ["calm"] * 5 + ["split"] * 2 + ["patched"],
     "ribbed": ["sheet"],
     "front": ["facade"] * 22 + ["slab"],
 }
@@ -51,10 +53,47 @@ PAINT = {
     "sage": "#8A9A8C",
     "slate": "#66717A",
     "orange": "#C4602A",
+    "blue": "#2D4B78",
+    # Dead mechs are pale and dusty: in clean paint a pilot takes them for an enemy.
+    "old_bone": "#A2988A",
+    "old_ochre": "#A3885A",
+    "old_teal": "#546D6C",
+    "old_sage": "#7F877C",
+    "old_slate": "#5B6064",
+    "old_orange": "#9C6A50",
+    "old_blue": "#506076",
+    "rusted": "#764832",
+    # What only houses and streets have.
+    "plaster": "#B0905F",
+    "faded": "#6C8494",
+    "brick": "#8F4C3A",
+    "chalk": "#BDB8AB",
+    "asphalt": "#4A4744",
+    # The scrap walls that builders put up. Only the giants are pale green, so nobody takes a wall for one.
+    "wall": "#9D9383",
+    # The inside of a heap, which shows between the things on it.
+    "dark": "#3C322C",
+    # One large thing in each place wears the color of its masts, toned down like paint in the sun.
+    "mark_orange": "#CC6A2A",
+    "mark_yellow": "#D0A62B",
+    "mark_violet": "#7D54A6",
+    "mark_white": "#DAD6CB",
+    "mark_green": "#4C9A58",
+    "mark_cyan": "#3897B4",
+    "mark_pink": "#C04F87",
+    "mark_lilac": "#766CB4",
+    "mark_lime": "#8FAE3A",
+    "mark_turquoise": "#37A590",
 }
-# Freshly cut rock. It has no picture: Roblox shows it in a material of its own (wrecks.luau), so only its color is here. It is
-# darker than it should look, like the ground's colors, because Roblox's sun makes it brighter.
-STONE = "#968974"
+# What shines. Roblox shows these in Neon, so they have a color and no picture. The colors are the critic's (critique-3.md, 9).
+LIGHTS = {"light": "#FFF0CD", "tier": "#28AAFF"}
+# The stadium wall has eight sectors, and in each of them the paint "tier" shines in one color, so that players know where they
+# are (critique-4.md, 3).
+SECTORS = ("#28AAFF", "#FF8C28", "#3CF07A", "#FF4678", "#FFE02E", "#A66BFF", "#1CF0DC", "#FF3A30")
+# The walls of houses.
+HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
+# Freshly cut rock. Roblox shows it in a material of its own (ArenaStone in arena_ground.luau), so only its color is here.
+STONE = "#B2A48A"
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # From meters to the studs of this file: a pilot of 1.75 meters is 5 studs tall in the game, which is 2.5 times as large.
 METER = Matrix.Scale(5 / 1.75 / 2.5, 4)
@@ -85,6 +124,9 @@ class Wreck:
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
         self.quiet = {}  # for each busy cell, how many faces still can't show it again
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
+        self.plate = "armor"  # the kind of the plates of armor()
+        self.ground = None  # the material and the color of the ground around it, for what stain() draws
+        self.beam = None  # where a beam of light goes up from a mast, and its color
 
     def _mesh(self, paint, cut):
         return self.meshes.setdefault((paint, round(cut * self.trim, 2)), ([], [], [], []))
@@ -152,12 +194,13 @@ class Wreck:
                 round_.append(False)
 
     def piece(self, paint, points, part):
-        """A flat face of four points that shows `part` of the sheet: left, bottom, right and top from 0 to 1."""
+        """A flat face of four points that shows `part` of the sheet: left, bottom, right and top from 0 to 1, or a place on the
+        sheet for each point."""
         verts, faces, uvs, round_ = self._mesh(paint, 0.0)
         n, (a, b, c, d) = len(verts), part
         verts.extend(self.base @ Vector(q) for q in points)
         faces.append((n, n + 1, n + 2, n + 3))
-        uvs.append(((a, b), (c, b), (c, d), (a, d)))
+        uvs.append(tuple(part) if isinstance(a, tuple) else ((a, b), (c, b), (c, d), (a, d)))
         round_.append(False)
 
     def box(self, paint, kind, size, frame=Matrix(), taper=(1, 1), shift=(0, 0), cut=0.0, sides=None, ends=None, bare=""):
@@ -216,7 +259,7 @@ class Wreck:
             frame = along(p, q) @ move(0, 0, length / 2) @ turn(-90, "Y")
             self.box(paint, kind, (length, deep or thick, thick), frame, cut=cut)
 
-    def rod(self, paint, p, q, thick):
+    def rod(self, paint, p, q, thick, kind="calm"):
         """A thin pipe of three sides, for handrails and ladders."""
         p, q = Vector(p), Vector(q)
         if (q - p).length < 0.01:
@@ -226,7 +269,7 @@ class Wreck:
         n = len(verts)
         for z in (0, (q - p).length):
             verts.extend(frame @ Vector((math.cos(a) * thick * 0.6, math.sin(a) * thick * 0.6, z)) for a in (0.5, 2.6, 4.7))
-        a, b, c, d = self._rect("calm", 1, 0.3)
+        a, b, c, d = self._rect(kind, 1, 0.3)
         for i in range(3):
             faces.append((n + i, n + (i + 1) % 3, n + 3 + (i + 1) % 3, n + 3 + i))
             uvs.append(((a, b), (a, d), (c, d), (c, b)))
@@ -347,8 +390,91 @@ class Wreck:
                     paint, "steel", [(radius, z - 3), (radius * 1.28, z - 2), (radius * 1.28, z + 2), (radius, z + 3)], frame, panels, faces
                 )
 
-    def armor(self, paint, size, frame=Matrix(), taper=(1, 1), thick=0.06, holes=0.07, cut=1.0):
-        """A big armored block: a dark core, large plates of two depths with gaps on every side, and a cap."""
+    def sheet_plate(self, paint, kind, size, frame, out, cuts, cut=0.0):
+        """A plate that stands upright and is seen from one side: `out` is 1 for +Y and -1 for -Y. Its corners are cut off by
+        `cuts` studs: lower left, lower right, upper right and upper left."""
+        frame = self.base @ frame
+        grown, (wide, thick, tall) = frame.to_scale()[0], size
+        nx, nz = (self._parts(v * grown, min(wide, tall) * grown) for v in (wide, tall))
+        verts, faces, uvs, round_ = self._mesh(paint, cut)
+        made, rim = {}, {}
+
+        def corner(x, y, z):
+            key = (round(x, 3), y, round(z, 3))
+            if key not in made:
+                made[key] = len(verts)
+                verts.append(frame @ Vector((x, y, z)))
+            return made[key]
+
+        front, back = out * thick / 2, -out * thick / 2
+        for i in range(nx):
+            for j in range(nz):
+                x0, x1, z0, z1 = (i / nx - 0.5) * wide, ((i + 1) / nx - 0.5) * wide, (j / nz - 0.5) * tall, ((j + 1) / nz - 0.5) * tall
+                square = ((x0, z0), (x1, z0), (x1, z1), (x0, z1))
+                at_edge = (i == 0 and j == 0, i == nx - 1 and j == 0, i == nx - 1 and j == nz - 1, i == 0 and j == nz - 1)
+                ring = []
+                for k, (x, z) in enumerate(square):
+                    if not (at_edge[k] and cuts[k]):
+                        ring.append((x, z))
+                        continue
+                    for px, pz in (square[k - 1], square[(k + 1) % 4]):
+                        far = min(cuts[k] / math.hypot(px - x, pz - z), 0.8)
+                        ring.append((x + (px - x) * far, z + (pz - z) * far))
+                a, b, c, d = self._rect(kind, wide * grown / nx, tall * grown / nz)
+                if out > 0:
+                    ring, a, c = ring[::-1], c, a
+                faces.append(tuple(corner(x, front, z) for x, z in ring))
+                uvs.append(tuple((a + (c - a) * (x - x0) / (x1 - x0), b + (d - b) * (z - z0) / (z1 - z0)) for x, z in ring))
+                round_.append(False)
+                for p, q in zip(ring, [*ring[1:], ring[0]]):
+                    key = tuple(sorted((tuple(round(v, 3) for v in p), tuple(round(v, 3) for v in q))))
+                    rim[key] = None if key in rim else (p, q)
+        for p, q in (edge for edge in rim.values() if edge):  # the narrow sides, along every edge that only one face has
+            a, b, c, d = self._rect("plain", max(math.dist(p, q) * grown, 0.02), max(thick * grown, 0.02))
+            faces.append((corner(p[0], back, p[1]), corner(q[0], back, q[1]), corner(q[0], front, q[1]), corner(p[0], front, p[1])))
+            uvs.append(((a, b), (c, b), (c, d), (a, d)))
+            round_.append(False)
+
+    def opened(self, wide, tall, frame, out, back, front):
+        """What a missing plate shows: ribs, pistons, hoses and housings between the core at `back` and where the plate was."""
+        pick = random.Random(f"{self.name} {wide:.2f} {tall:.2f} {out}")
+        at = lambda x, y, z: frame @ move(x, out * y, z)
+        spot = lambda x, y, z: at(x, y, z).translation
+        for k in range(count := max(2, round(tall / 30))):
+            self.box("slate", "steel", (wide * 0.99, 8, 6), at(0, back + 4, ((k + 0.5) / count - 0.5) * tall), cut=0.6)
+        for x in (-0.34, 0.06, 0.4):
+            self.box("slate", "steel", (6, 9, tall * 0.98), at(x * wide, back + 7, 0), cut=0.6)
+        for x, lean in ((-0.17, 5), (0.24, -7)):  # pistons: a sleeve, and the bright rod in it
+            low, middle, high = (spot(x * wide + lean * t, back + 13, (t - 0.5) * tall * 0.94) for t in (0, 0.56, 1))
+            self.pipe("slate", "steel", low, middle, 2.6, 2, 6)
+            self.pipe("bone", "calm", middle, high, 1.6, 2, 6)
+            self.tube("ochre", "calm", [(2.9, -1.6), (3.3, -0.8), (3.3, 0.8), (2.9, 1.6)], along(middle, high), 2, 6, caps="steel")
+        for k, paint in enumerate(("red", "ochre", "slate", "red", "slate")):  # hoses, and one of them hangs out
+            x, sway = (-0.42 + 0.2 * k) * wide, pick.uniform(3, 9) * (-1) ** k
+            loose = k == 1
+            points = [
+                spot(
+                    x + sway * math.sin(t * 5 + k),
+                    back + 15 + (front - back) * (t if loose else 0.1) * 0.9,
+                    (0.48 - t * (0.7 if loose else 0.96)) * tall,
+                )
+                for t in (0, 0.25, 0.5, 0.75, 1)
+            ]
+            for p, q in zip(points, points[1:]):
+                self.pipe(paint, "calm", p, q, 0.95, 1, 6)
+        self.box("slate", "machine", (wide * 0.3, 14, tall * 0.24), at(-0.12 * wide, back + 7, -0.2 * tall), (0.9, 0.9), cut=1.0)
+        self.box("red", "rust", (wide * 0.2, 12, tall * 0.16), at(0.25 * wide, back + 6, 0.24 * tall), (0.9, 0.9), cut=1.0)
+        for k in range(9):  # shreds of the plate along its border
+            side, share = pick.choice("nesw"), pick.uniform(-0.44, 0.44)
+            x, z = {"n": (share, 0.5), "s": (share, -0.5), "e": (0.5, share), "w": (-0.5, share)}[side]
+            lies = at(x * wide, front * 0.6, z * tall) @ turn(pick.uniform(-30, 30)) @ turn(pick.uniform(-40, 40), "Y")
+            self.box(
+                "red", "rust", (pick.uniform(5, 11), 1.6, pick.uniform(5, 10)), lies @ turn(pick.uniform(-30, 30), "X"), (0.4, 0.8), cut=0.3
+            )
+
+    def armor(self, paint, size, frame=Matrix(), taper=(1, 1), thick=0.06, holes=0.07, cut=1.0, gone=()):
+        """A big armored block: a dark core, large plates of two depths with gaps on every side, and a cap. `gone` names plates that
+        it lost, and shows what is behind them: the axis and the side (-1 or 1), the row from below and the place in it."""
         w = self.random
         half = [v / 2 for v in size]
         self.box(paint, "machine", tuple(v * 0.93 for v in size), frame, taper, cut=0.0)
@@ -366,7 +492,7 @@ class Wreck:
                     if count > 1 and j % 2:
                         count -= 1
                     for i in range(count):
-                        if w.random() < holes:
+                        if w.random() < holes and self.plate != "hull":
                             continue
                         middle = (low + high) / 2
                         shrink = 1 + (middle + 0.5) * (narrow - 1)
@@ -378,9 +504,39 @@ class Wreck:
                             t = move(side * at, across, middle * size[2]) @ turn(math.degrees(-lean), "Y") @ turn(90)
                         else:
                             t = move(across, side * at, middle * size[2]) @ turn(math.degrees(lean), "X")
-                        self.box(paint, "armor", plate, frame @ t, cut=cut, sides="plain")
+                        # Two of three plates of a giant are plain, or the lines on them read as tiles.
+                        kind = self.random.choice(("skin", "skin", "hull")) if self.plate == "hull" else self.plate
+                        if self.plate != "hull":
+                            self.box(paint, kind, plate, frame @ t, cut=cut, sides="plain")
+                            continue
+                        faces_ = -side if axis == 0 else side
+                        if (axis, side, j, i) in gone:
+                            self.opened(plate[0], plate[2], frame @ t, faces_, -0.07 * at, extra)
+                            continue
+                        # No plate of a giant is a plain square: two corners are cut, and every other one has a second layer.
+                        c = min(plate[0], plate[2])
+                        cuts = [(0.16, 0.05, 0.12, 0.05), (0.05, 0.14, 0.05, 0.17)][(i + j + axis) % 2]
+                        self.sheet_plate(paint, kind, plate, frame @ t, faces_, [v * c for v in cuts], cut)
+                        if (i + 2 * j + side) % 2:
+                            low_, thin = 0.1 * plate[2] * (1 if j % 2 else -1), 2.4
+                            layer = frame @ t @ move(0.05 * plate[0] * side, faces_ * (extra + thin / 2), low_)
+                            self.sheet_plate(
+                                paint,
+                                "calm",
+                                (plate[0] * 0.72, thin, plate[2] * 0.62),
+                                layer,
+                                faces_,
+                                [v * c for v in cuts[::-1]],
+                                cut * 0.4,
+                            )
         top = (size[0] * taper[0], size[1] * taper[1])
-        self.box(paint, "armor", (top[0] * 0.9, top[1] * 0.9, deep * 2), frame @ move(0, 0, half[2]), (0.9, 0.9), cut=cut, sides="plain")
+        if self.plate == "hull":
+            c = min(top) * 0.2
+            lid = frame @ move(0, 0, half[2]) @ turn(90, "X")
+            self.sheet_plate(paint, "hull", (top[0] * 0.88, deep * 2, top[1] * 0.88), lid, 1, (c, c * 0.4, c, c * 0.4), cut)
+        else:
+            lid = frame @ move(0, 0, half[2])
+            self.box(paint, self.plate, (top[0] * 0.9, top[1] * 0.9, deep * 2), lid, (0.9, 0.9), cut=cut, sides="plain")
         self.box(paint, "machine", (top[0] * 0.5, top[1] * 0.4, deep * 2.4), frame @ move(0, 0, half[2] + deep), (0.85, 0.85), cut=cut)
 
     def block(self, size, frame=Matrix(), shape="Block"):
@@ -392,7 +548,21 @@ class Wreck:
 
     def put(self, name, frame, paint=None):
         """Stands one of the small things of props.py here. `paint` is the color of its walls, its hull or its roof."""
-        self.props.append((name, self.base @ frame, paint or self.random.choice(FREIGHT)))
+        paint = paint or self.random.choice(HOUSES if name in WALLED else FREIGHT)
+        if name == "truck":  # their cabs have four colors
+            at = (self.base @ frame).translation
+            name += ("", "_red", "_blue", "_ochre")[round(abs(at.x * 3.1 + at.y * 1.7)) % 4]
+        self.props.append((name, self.base @ frame, paint))
+
+    def flat(self, paint, points, faces, smooth=False):
+        """Faces without a picture, such as earth: Roblox shows them in a material."""
+        verts, polygons, uvs, round_ = self._mesh(paint, 0.0)
+        n = len(verts)
+        verts.extend(self.base @ Vector(p) for p in points)
+        for face in faces:
+            polygons.append(tuple(n + i for i in face))
+            uvs.append(((0, 0),) * len(face))
+            round_.append(smooth)
 
     def center(self, x, y):
         """Moves the whole wreck so that this point becomes its middle."""
@@ -488,8 +658,11 @@ def stair_tower(w, paint, x, y, high, frame=Matrix(), level=4.0):
 def spiral(w, paint, radius, low, high, frame=Matrix(), first=0.4):
     """A stair that winds up around a tank. It climbs 0.7 meters on every meter."""
     steps = int((high - low) / 0.5)
-    at = lambda i, out, z: frame @ Vector(
-        (math.cos(first + i * 0.71 / radius) * (radius + out), math.sin(first + i * 0.71 / radius) * (radius + out), low + i * 0.5 + z)
+    at = lambda i, out, z: (
+        frame
+        @ Vector(
+            (math.cos(first + i * 0.71 / radius) * (radius + out), math.sin(first + i * 0.71 / radius) * (radius + out), low + i * 0.5 + z)
+        )
     )
     for i in range(steps):
         step(w, paint, 1.3, 0.66, frame @ turn(math.degrees(first + i * 0.71 / radius)) @ move(radius + 0.75, 0, low + i * 0.5))
@@ -509,6 +682,14 @@ def door(w, frame, paint="slate", wide=1.1, high=2.2):
     w.box("ochre", "calm", (0.9, wide + 0.5, 0.12), frame @ move(0.4, 0, high + 0.2))
 
 
+def wheels(w, places, frame=Matrix(), radius=0.42, wide=0.26):
+    """Wheels at (x, y). Only their outer side has a cap, because the other one is under the car."""
+    for x, y in places:
+        at = frame @ move(x, y - math.copysign(wide / 2, y), radius) @ turn(90 if y < 0 else -90, "X")
+        w.tube("slate", "machine", [(radius, 0), (radius, wide), (radius * 0.55, wide)], at, 2, 4)
+        w.tube("bone", "calm", [(radius * 0.55, wide - 0.02), (0.05, wide - 0.02)], at, 1, 6)
+
+
 def car(w, paint, frame, pressed=False):
     """A parked car, 4.5 meters long. A mech steps over it. A `pressed` one lies in a heap and lost its wheels."""
     w.box(paint, "calm", (4.5, 1.8, 0.62), frame @ move(0, 0, 0.66), (0.97, 0.94))
@@ -516,10 +697,8 @@ def car(w, paint, frame, pressed=False):
         w.box(paint, "machine", (2.4, 1.66, 0.3), frame @ move(-0.2, 0, 1.08), (0.72, 0.86), bare="b")
         return
     w.box(paint, "calm", (2.5, 1.62, 0.52), frame @ move(-0.2, 0, 1.23), (0.66, 0.84), bare="b")
-    w.box(paint, "machine", (2.1, 1.66, 0.34), frame @ move(-0.2, 0, 1.2), (0.76, 0.88), bare="b")
-    for x in (-1.4, 1.4):
-        for y in (-0.82, 0.82):
-            w.box("slate", "machine", (0.66, 0.2, 0.66), frame @ move(x, y, 0.33), bare="b" + ("n" if y < 0 else "s"))
+    w.box("slate", "machine", (2.2, 1.66, 0.34), frame @ move(-0.2, 0, 1.2), (0.76, 0.88), bare="bt")
+    wheels(w, [(x, y) for x in (-1.4, 1.4) for y in (-0.9, 0.9)], frame, 0.35)
 
 
 def lamp(w, x, y, turned=0.0, high=9.0):
@@ -545,6 +724,8 @@ def hut(w, paint, frame, floors=1):
 
 BOX = (12.19, 2.44, 2.59)  # a freight container of 40 feet, in meters
 FREIGHT = ("ochre", "red", "teal", "bone", "slate", "orange")
+# The paint of these is the color of their walls.
+WALLED = {"house", "cottage", "flats", "ruin"}
 CARS = FREIGHT + ("sage", "slate", "bone")
 
 
