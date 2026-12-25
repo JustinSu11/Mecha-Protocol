@@ -2,3 +2,11 @@ Job 41, 25 December, from 19:24 UTC. Commit 5cf87395.
 207 pictures, identical to the commit, COUNT.txt says 207. 257 meshes and 4 looks in 11 s. No red line, no missing picture.
 Steps 3 to 5, 19:25 to 19:27 UTC: 27 stills, 6 lamps, 3 noair, 12 weak. Cut out of one recording of our own window in front, 1920x1080. noair changed 9 things at 8.6 s, 9 at 14.8 s, 5 at 26 s. EditQualityLevel is back at Level21.
 View Selector (small cube, upper right): still on. No setting for it can be reached by script, and I did not use the mouse.
+
+Step 6, without recording, window behind or in front not checked:
+FILM 0 to 27.65: 51 pictures a second, slowest 1979 ms, view 1920, 1080. Over 34 ms: 25.31 s: 1979, 25.38 s: 34, 27.33 s: 1949, 27.39 s: 39, 27.44 s: 43, 27.49 s: 40, 27.54 s: 38
+The two stops of 2 s did not come back in step 7. Cause unknown.
+
+Step 7, while recording, window in front, 19:30 UTC:
+FILM 0 to 27.65: 60 pictures a second, slowest 51 ms, view 1920, 1080. Over 34 ms: 7.5 s: 35, 17.47 s: 34, 22.77 s: 45, 22.92 s: 51
+play.mp4: 1920x1080, 60 pictures a second, 29.7 s (1 s black, film, 1 s black), x264 crf 17 held under 24 Mbit/s for GitHub's 100 MB limit. The lossless take is on the PC. In some seconds the recorder got only 51 to 58 new pictures of 60.
