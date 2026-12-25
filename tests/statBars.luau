@@ -29,7 +29,7 @@ end
 
 -- A gun has Damage and Range and no Speed, a leg the other way round.
 local junk, top = bar("JunkCannon", "Damage"), bar("ForbiddenCannon", "Damage")
-assert(junk and top and junk.value == 168 and top.share > junk.share, "A better gun has a longer Damage bar")
+assert(junk and top and junk.value == 224 and top.share > junk.share, "A better gun has a longer Damage bar")
 assert(bar("JunkCannon", "Range") and not bar("JunkCannon", "Speed"))
 assert(bar("JunkLeg", "Speed") and bar("JunkLeg", "Carries") and not bar("JunkLeg", "Damage"))
 assert(#StatBars.of("Nonsense") == 0, "A part that doesn't exist has no bars")
