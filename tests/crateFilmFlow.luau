@@ -108,6 +108,19 @@ for i, one in KingpinShots.SHOTS do
 	end
 end
 
+-- The stars. The camera falls through one sky and comes down into the yard under another, and they are the same stars.
+do
+	local fall, punch = shots.fall, shots.punch
+	local function toStars(shot: any, x: number, seconds: number): any
+		return KingpinShots.skyTurned(seconds):Inverse() * view(shot, x).place.Rotation
+	end
+	local before = toStars(fall, fall.track.cam.moments - 1, 5.2 - 1e-4)
+	local after = toStars(punch, 0, 5.2 + 1e-4)
+	assert(between(before, after) < 0.5, `the stars jump {between(before, after)} degrees when the yard comes`)
+	local rolled = math.deg(math.acos(math.clamp(before.UpVector:Dot(after.UpVector), -1, 1)))
+	assert(rolled < 0.5, `the stars roll {rolled} degrees at once when the yard comes`)
+end
+
 -- The light. The black hole hides the way to the gun and back, and the day has a light of its own.
 local function light(seconds: number): { number }
 	local one, other, share = KingpinShots.light(seconds)

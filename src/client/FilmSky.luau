@@ -23,9 +23,9 @@ local DUSK = {
 -- How far away the skies stand, in studs, and how many cards make up one uploaded picture: a part can't be larger than
 -- 2,048 studs. A sky is two pictures wide, each this many pixels wide and high.
 local FAR, CARDS, PIXELS = 4096, 3, 1024
--- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned by this
--- much, in radians, so that the black sun stays where it was.
-local DAY_GOES, TURNED = 0.12, 0.0427
+-- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned a
+-- little, so that the black sun and the stars stay where they were.
+local DAY_GOES, DAY_TURNED = 0.12, CFrame.Angles(0, 0.0427, 0)
 -- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away. Its
 -- second picture was made for a lower sun, and takes over between these seconds of the fall.
 local SUN_FAR, SUN_EDGE, SUN_SINKS = 2000, 0.4, { 0.07, 0.82 }
@@ -158,12 +158,12 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		end
 	end
 
-	local function place(pane: Pane, isShown: boolean, turned: number, brightness: number)
+	local function place(pane: Pane, isShown: boolean, turned: CFrame, brightness: number)
 		FilmKit.show(stage, pane.group, isShown)
 		if not isShown then
 			return
 		end
-		local around = CFrame.new(camera.CFrame.Position) * frame.Rotation * CFrame.Angles(0, turned, 0)
+		local around = CFrame.new(camera.CFrame.Position) * frame.Rotation * turned
 		for _, one in pane.cards do
 			one.part.CFrame = around * one.own
 		end
@@ -178,15 +178,16 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 			local isFall = shot.name == "fall"
 			for key, pane in panes do
 				local goes = key == "day" and isFall and t < DAY_GOES
-				place(pane, key == shot.pane or goes, if goes then TURNED else 0, brightness)
+				place(pane, key == shot.pane or goes, if goes then DAY_TURNED else CFrame.identity, brightness)
 			end
-			place(night, shot.place ~= "void" and shot.pane ~= "day", 0, brightness)
+			local isNight = shot.place ~= "void" and shot.pane ~= "day"
+			place(night, isNight, KingpinShots.skyTurned(shot.at + t), brightness)
 			if sun then
 				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -SUN_FAR)
 				local sinks = (t - SUN_SINKS[1]) / (SUN_SINKS[2] - SUN_SINKS[1])
 				blackSuns[2].ImageTransparency = 1 - FilmKit.ease(sinks)
 			end
-			place(black, sun ~= nil, 0, brightness)
+			place(black, sun ~= nil, CFrame.identity, brightness)
 			if shot.pane == "day" or (isFall and t < DAY_GOES) then
 				-- Each picture comes in over the one before it.
 				local at = math.clamp(t / SUN_EVERY, 0, #STEPS - 1.001)

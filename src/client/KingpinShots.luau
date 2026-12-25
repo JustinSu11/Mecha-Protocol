@@ -124,6 +124,14 @@ function KingpinShots.light(seconds: number): (Shot, Shot, number)
 	return shot, shot, 0
 end
 
+-- How the night sky is turned at this second. The camera comes down into the yard on another way than it fell, so the sky turns
+-- along and every star stays where it was. The strike's fire hides that it turns back.
+local COMES_DOWN, FIRE_HIDES = 5.2, 7.6
+local TURNED = CFrame.new(0, 0, 0, 0.011006, 0.076857, -0.015965, 0.996854)
+function KingpinShots.skyTurned(seconds: number): CFrame
+	return if seconds >= COMES_DOWN and seconds < FIRE_HIDES then TURNED else CFrame.new()
+end
+
 KingpinShots.SHOTS = SHOTS
 KingpinShots.PANES = PANES
 KingpinShots.NIGHT = NIGHT
