@@ -11,6 +11,7 @@ local Repair = require("../src/shared/Repair")
 local FirstSteps = require("../src/shared/FirstSteps")
 local FreeRustbox = require("../src/server/FreeRustbox")
 local BotBuilds = require("../src/server/BotBuilds")
+local Paint = require("../src/shared/Paint")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -269,6 +270,11 @@ local function play(save: any, isLoading: boolean?): World
 		MechAssembly = {
 			create = function(build, ground)
 				assert(#build == #StarterKit.build)
+				-- The prompt calls it the red mech. Until 2026-12-25 its blocks were the color of bone.
+				for _, placed in build do
+					local red, green, blue = table.unpack(Paint.palette[placed.paint[1]].rgb)
+					assert(red > 2 * green and red > 2 * blue, "The target isn't red")
+				end
 				return newThing("", ground.Position)
 			end,
 		},

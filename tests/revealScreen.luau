@@ -2,6 +2,7 @@
 -- Runs the real reveal of a crate. A match that starts takes it off the screen, and the hangar keeps it up as before.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local Parts = require("../src/shared/Parts")
 
 -- A stand-in for anything on the screen.
 local function thing(): any
@@ -42,12 +43,20 @@ local player = {
 	GetAttribute = function() end,
 	WaitForChild = thing,
 }
+local labels: { any } = {}
 local ui = {
 	colors = anything(),
 	fonts = anything(),
 	gradeColor = anything,
-	gradeText = anything,
-	label = thing,
+	-- Only this one is light enough for words.
+	gradeText = function()
+		return "readable"
+	end,
+	label = function()
+		local made = thing()
+		table.insert(labels, made)
+		return made
+	end,
 	panel = thing,
 	scroll = thing,
 	view = thing,
@@ -166,6 +175,18 @@ local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
 Reveal.show({ "JunkCannon", "JunkLeg", "JunkCube", "JunkRailgun" }, "Rustbox Crate")
 frame()
 assert(table.concat(heard, ", ") == "Reveal 0, Reveal 3, Reveal 7", table.concat(heard, ", "))
+-- A Junk part's name was dark gray on dark gray (in Studio on 2026-12-25).
+local names = 0
+for _, label in labels do
+	if
+		label.Text == string.upper(Parts.list.JunkCannon.name)
+		or label.Text == string.upper(Parts.list.JunkLeg.name)
+	then
+		names += 1
+		assert(label.TextColor3 == "readable", `{label.Text} can't be read`)
+	end
+end
+assert(names == 2, "The names of the parts aren't on the screen")
 assert(Reveal.isOpen(), "The reveal doesn't show in the hangar")
 assert(not prompts.Enabled, "The hangar's buttons show through the reveal")
 

@@ -58,6 +58,8 @@ local LEVEL_PHASES = { Break = true, Launch = true, Fight = true }
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
 local SKIP_WIDTH, SKIP_HEIGHT = 220, 44
+-- On an upright phone SHOP stands beside it.
+local SKIP_NARROW = 84
 -- On a controller it is a button held for this many seconds, next to the trigger that fires.
 local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
@@ -731,7 +733,8 @@ function Hud.start()
 			ability = if hasDials then nil else readAbility(player),
 			earned = readEarned(),
 			bank = number(player, "Scrap"),
-			holdsMouse = MouseLock.isHeld(),
+			-- Also while the player holds the key it names: SKIP stands below that line, and moved away from the cursor.
+			holdsMouse = MouseLock.steers(),
 			xp = number(player, "XP"),
 			news = shownNews,
 			boost = if hasDials then nil else readBoost(player),
@@ -752,15 +755,15 @@ function Hud.start()
 		local full = HudText.format(shown)
 		local hasNews = shownNews ~= "" and string.find(full, shownNews, 1, true) ~= nil
 		local isCompact = isTight or ((isNarrow or isShort) and hasNews)
-		local lines = if isCompact then HudText.compactLines(shown) else HudText.lines(shown)
-		if step then
-			lines = HudText.guideLines(shown, prompt)
-		end
+		local lines, hasTime = if isCompact then HudText.compactLines(shown) else HudText.lines(shown), true
+		local hasWindow = HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen()
 		-- Prompts are off in scenes and the builder. The first line has the time. The rest would be in the way, and also
 		-- behind the card for a match reward.
 		local hasReward = MatchRewardPopup.isOpen()
-		if (not ProximityPromptService.Enabled or inElevator or hasReward) and #lines > 1 then
+		if not ProximityPromptService.Enabled or inElevator or hasReward then
 			lines = { lines[1] }
+		elseif step and not hasWindow then
+			lines, hasTime = HudText.guideLines(shown, prompt)
 		end
 		-- The builder has a place for that line, or for FIGHT, on its own bar.
 		local forBar = table.clone(shown)
@@ -776,7 +779,7 @@ function Hud.start()
 			lines = {}
 		end
 		-- A window fills a phone. On bigger screens the first line fits above it.
-		if HangarMenu.isOpen() or Tablet.isOpen() or Wheel.isOpen() then
+		if hasWindow then
 			lines = if isNarrow or isShort or HangarMenu.isShop() then {} else { lines[1] }
 		end
 		if isOpening then
@@ -790,7 +793,7 @@ function Hud.start()
 		local coversResults = isOpening or #lines == 0
 		-- The FIGHT plate says when the next match starts, so the top of the screen doesn't say it too.
 		local isSaid = FightButton.isShown() and shown.phase == "Break" and not isInBuilder
-		if isSaid and #lines > 0 then
+		if isSaid and hasTime and #lines > 0 then
 			table.remove(lines, 1)
 		end
 		-- The open menu lies over these lines on a phone.
@@ -931,6 +934,8 @@ function Hud.start()
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, below)
+		local skipWidth = if isNarrow and not PadKeys.isUsed() then SKIP_NARROW else SKIP_WIDTH
+		skip.Size = UDim2.fromOffset(skipWidth, SKIP_HEIGHT)
 		listenForSkip(skip.Visible)
 		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
 		skip.Text = if PadKeys.isUsed() then `HOLD {KeyNames.pad(Enum.KeyCode.ButtonR1)} TO {skipName}` else skipName
@@ -941,7 +946,7 @@ function Hud.start()
 			local scale = TvScale.now()
 			Guide.keepClear({
 				left = math.min(at.X, button.X),
-				right = math.max(at.X + size.X, button.X + SKIP_WIDTH * scale),
+				right = math.max(at.X + size.X, button.X + skipWidth * scale),
 				top = math.min(at.Y, button.Y),
 				bottom = button.Y + SKIP_HEIGHT * scale,
 			})
