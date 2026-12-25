@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L76. The mechs are the giants, everywhere
+### L77. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -672,4 +672,13 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Build the whole picture, then put the game's screen next to it at the same size and list every difference. Letters come out a third too small when a design's pixels go straight into TextSize, so sizes go through `TextPx`. Cards in a grid drop to the next line on screens that are drawn bigger, so grids use `ShopUi.fill` or `TvScale.cell`.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/textPx.luau`
+- **Repeats:** 0
+
+### L76. An opening is music, not only noises
+
+- **Meant:** Justin turned down both sounds of the first crate film and all crate openings, and wants them to sound like gacha pulls and crates in real games. We had asked for steel, fire and impacts, and nothing else. In those games the noise turns into a clear chord when the prize shows up.
+- **Sure:** my reading
+- **Do:** Before asking for a sound, measure what the games Justin names do at each moment, and put it into the request. An opening gets real instruments in one key, a climb, a short gap, and a chord that rings out.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
 - **Repeats:** 0
