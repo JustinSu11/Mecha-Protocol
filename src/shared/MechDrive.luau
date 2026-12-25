@@ -20,8 +20,7 @@ MechDrive.STEP = 14
 -- The box that looks for ground is 1 stud thick and starts just above the tallest step.
 -- It ignores anything it already touches, so starting lower would miss a step of exactly that height.
 local SWEEP_FROM = MechDrive.STEP + 1
--- How much higher than its feet another mech may reach for this one to stand on it. That is enough to land on top of one,
--- and nothing to step up onto.
+-- How much higher than its feet another mech may end for this one to lie on top of it.
 local ON_MECH = 3
 -- Looks this far past the feet, so they are already rising when they get to a slope.
 local LOOK_AHEAD = 6
@@ -127,21 +126,25 @@ local function groundParams(mech: Model): RaycastParams
 	return params
 end
 
--- What `cast` finds under a mech whose feet should be `feet` high. Another mech only is ground from above: where it ends at
--- the feet, and stands lower itself. Two mechs side by side took each other's blocks for steps, and lifted each other 145
--- studs into the air (Studio, 2026-12-25).
-local function groundFrom(mech: Model, feet: number, cast: (params: RaycastParams) -> RaycastResult?): RaycastResult?
+-- What `cast` finds under a mech whose feet should be `feet` high, and whether that is only another mech. Legs never push
+-- off another mech: two of them side by side took each other's blocks for steps, and lifted each other 145 studs into the
+-- air (Studio, 2026-12-25). One that lands on top of another lies on it with its own weight, and can walk off.
+local function groundFrom(
+	mech: Model,
+	feet: number,
+	cast: (params: RaycastParams) -> RaycastResult?
+): (RaycastResult?, boolean)
 	local params = groundParams(mech)
 	local passed: { Instance } = { mech }
+	local top: RaycastResult? = nil
 	while true do
 		local hit = cast(params)
 		local other = hit and hit.Instance:FindFirstAncestorWhichIsA("Model")
 		if not hit or not other or not other:GetAttribute("FeetLow") then
-			return hit
+			return hit or top, not hit and top ~= nil
 		end
-		local root = other.PrimaryPart
-		if root and hit.Position.Y <= feet + ON_MECH and root.Position.Y - number(other, "Height") < feet then
-			return hit
+		if not top and hit.Position.Y <= feet + ON_MECH then
+			top = hit
 		end
 		table.insert(passed, other)
 		params.FilterDescendantsInstances = passed
@@ -216,8 +219,15 @@ local function slopeStep(mech: Model, root: BasePart, seconds: number): Vector3
 end
 
 -- How far the ground is below the root, measured at the highest point under the feet. On a slope that is the highest
--- one over ground that faces `up`. It looks `deeper` studs further down than usual.
-local function groundBelow(mech: Model, root: BasePart, height: number, up: Vector3, deeper: number?): number?
+-- one over ground that faces `up`. It looks `deeper` studs further down than usual. Also returns whether it is only another
+-- mech.
+local function groundBelow(
+	mech: Model,
+	root: BasePart,
+	height: number,
+	up: Vector3,
+	deeper: number?
+): (number?, boolean)
 	local low, high = mech:GetAttribute("FeetLow"), mech:GetAttribute("FeetHigh")
 	assert(typeof(low) == "Vector3" and typeof(high) == "Vector3", "Missing mech feet")
 	local middle = (low + high) / 2
@@ -228,14 +238,14 @@ local function groundBelow(mech: Model, root: BasePart, height: number, up: Vect
 		* CFrame.new(middle.X, 0, middle.Z)
 	local size = Vector3.new(high.X - low.X + LOOK_AHEAD * 2, 1, high.Z - low.Z + LOOK_AHEAD * 2)
 	local way = Vector3.yAxis * -(SWEEP_FROM + REACH + (deeper or 0))
-	local hit = groundFrom(mech, root.Position.Y - height, function(params)
+	local hit, isMech = groundFrom(mech, root.Position.Y - height, function(params)
 		return workspace:Blockcast(start, size, way, params)
 	end)
 	if hit and up ~= Vector3.yAxis then
 		-- Where the bottom of the box is right under the root when it touches the ground.
-		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance
+		return height - SWEEP_FROM + 0.5 / up.Y + hit.Distance, isMech
 	end
-	return if hit then root.Position.Y - hit.Position.Y else nil
+	return if hit then root.Position.Y - hit.Position.Y else nil, isMech
 end
 
 -- How much higher a mech has to ride while it leans, in studs, so it stands on its low side. It turns around its middle,
@@ -659,7 +669,7 @@ function MechDrive.step(
 		+ MechDrive.hoverGap(mech)
 		- MechDrive.crouchDepth(mech)
 		+ leanLift(mech, root, slope)
-	local ground = groundBelow(mech, root, height, slope)
+	local ground, isOnMech = groundBelow(mech, root, height, slope)
 
 	-- Wheels and tracks only drive the way the body points. In the air nothing grips, so they keep what they had.
 	local wish = direction
@@ -693,7 +703,7 @@ function MechDrive.step(
 		end
 	end
 	local skating = MechDrive.isSkating(mech)
-	local climbing = climbStep(mech, root, ground)
+	local climbing = climbStep(mech, root, if isOnMech then nil else ground)
 	local velocity = direction * number(mech, if skating then "SkateSpeed" else "Speed") * climbing
 	if airborne then
 		velocity = direction * airSpeed
@@ -737,7 +747,7 @@ function MechDrive.step(
 		-- press it onto that, or it would stick there. It rests with its own weight and slides off.
 		local isHeld = lift < -HANG_STILL and going.Y > math.max(lift * HELD_SHARE, -HELD_SINK) and going.Y < HELD_BOB
 		move.VectorVelocity = Vector3.new(velocity.X, lift, velocity.Z)
-		move.MaxAxesForce = Vector3.new(push, if isHeld then 0 else root.AssemblyMass * 2000, push)
+		move.MaxAxesForce = Vector3.new(push, if isHeld or isOnMech then 0 else root.AssemblyMass * 2000, push)
 	else
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
