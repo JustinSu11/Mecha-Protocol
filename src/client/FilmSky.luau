@@ -25,9 +25,16 @@ local CARDS, PIXELS = 3, 1024
 -- These are their distances: the night, and the day's pictures. The next one of those comes in before the one of this moment,
 -- and the one after it waits behind, so it is loaded by then.
 local BACKUP = { night = 6100, now = 5700, next = 5640, waits = 5760 }
--- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned a
--- little, so that the black sun and the stars stay where they were.
-local DAY_GOES, DAY_TURNED = 0.12, CFrame.Angles(0, 0.0427, 0)
+-- After the camera broke through the clouds, the day's sky goes away between these two moments: the night behind it has just come
+-- into the world, and is black until the first one. The sky up there is turned a little, so that the black sun and the stars stay
+-- where they were.
+local DAY_GOES, DAY_GONE, DAY_TURNED = 0.17, 0.3, CFrame.Angles(0, 0.0427, 0)
+-- Meanwhile it hangs at this share of its distance, just as large to see, before the black sun. Next to the night, Roblox draws some
+-- cards of the night over it.
+local DAY_NEAR = 0.15
+-- The night's pictures end a little below the horizon, and between the clouds of the fall one can see farther down. There is
+-- their lowest color, this many studs away, this high seen from one stud away, and this far over their edge.
+local UNDER, UNDER_FAR, UNDER_HIGH, UNDER_LAPS = Color3.fromRGB(4, 16, 32), 950, 1.6, 0.01
 -- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away.
 -- Only the disc and its rays are on it.
 local SUN_FAR, SUN_EDGE = 2000, 0.4
@@ -60,7 +67,9 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	type Sheet = { part: Part, mesh: SpecialMesh, own: CFrame, x: number, y: number, wide: number, high: number }
 	type Pane = {
 		group: Folder,
-		cards: { { part: Part, own: CFrame } },
+		cards: { { part: Part, own: CFrame, size: Vector3 } },
+		-- The share of their distance that the cards hang at.
+		away: number,
 		faces: { SurfaceGui },
 		-- For each step, its pieces on all cards.
 		pictures: { { ImageLabel } },
@@ -77,7 +86,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		assert(math.max(size.X, size.Y) <= 2048, "a card of the sky is larger than a part can be")
 		part.Size = Vector3.new(size.X, size.Y, 0.2)
 		part.Parent = pane.group
-		table.insert(pane.cards, { part = part, own = own })
+		table.insert(pane.cards, { part = part, own = own, size = part.Size })
 		local face = FilmKit.face(part, Enum.NormalId.Back, pixels, pixels)
 		face.MaxDistance = 1e6
 		face.ZOffset = -1
@@ -89,6 +98,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		return {
 			group = FilmKit.group(stage, `Sky-{name}`),
 			cards = {},
+			away = 1,
 			faces = {},
 			pictures = {},
 			sheets = {},
@@ -216,15 +226,31 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		end
 	end
 
-	local function place(pane: Pane, isShown: boolean, turned: CFrame, brightness: number)
+	local under = empty("under")
+	for _, pane in { KingpinShots.NIGHT.ahead, KingpinShots.NIGHT.aside } do
+		local size = Vector2.new(pane.right - pane.left, UNDER_HIGH)
+		local spot = Vector3.new((pane.left + pane.right) / 2, pane.low + UNDER_LAPS - UNDER_HIGH / 2, -1)
+		local own = CFrame.lookAlong(Vector3.zero, pane.facing) * CFrame.new(spot * UNDER_FAR)
+		local plain = Instance.new("Frame")
+		plain.Size = UDim2.fromScale(1, 1)
+		plain.BorderSizePixel = 0
+		plain.BackgroundColor3 = UNDER
+		plain.Parent = card(under, size * UNDER_FAR, own, 16)
+	end
+
+	local function place(pane: Pane, isShown: boolean, turned: CFrame, brightness: number, away: number)
 		FilmKit.show(stage, pane.group, isShown)
 		if not isShown then
 			return
 		end
 		local around = CFrame.new(camera.CFrame.Position) * frame.Rotation * turned
 		for _, one in pane.cards do
-			one.part.CFrame = around * one.own
+			one.part.CFrame = around * (one.own.Rotation + one.own.Position * away)
+			if pane.away ~= away then
+				one.part.Size = Vector3.new(one.size.X * away, one.size.Y * away, one.size.Z)
+			end
 		end
+		pane.away = away
 		for _, face in pane.faces do
 			face.Brightness = brightness
 		end
@@ -301,15 +327,21 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 			local brightness = FilmKit.cardBrightness()
 			local isFall = shot.name == "fall"
 			for key, pane in panes do
-				local goes = key == "day" and isFall and t < DAY_GOES
-				place(pane, key == shot.pane or goes, if goes then DAY_TURNED else CFrame.identity, brightness)
+				local goes = key == "day" and isFall and t < DAY_GONE
+				local turned, away = CFrame.identity, 1
+				if goes then
+					turned, away = DAY_TURNED, DAY_NEAR
+				end
+				place(pane, key == shot.pane or goes, turned, brightness, away)
 			end
-			place(night, isAtNight(shot), KingpinShots.skyTurned(shot.at + t), brightness)
+			place(night, isAtNight(shot), KingpinShots.skyTurned(shot.at + t), brightness, 1)
+			place(under, isFall, KingpinShots.skyTurned(shot.at + t), brightness, 1)
 			if sun then
 				black.cards[1].own = CFrame.lookAlong(Vector3.zero, sun) * CFrame.new(0, 0, -BLACK_FAR)
 			end
-			place(black, sun ~= nil, CFrame.identity, brightness)
-			if shot.pane == "day" or (isFall and t < DAY_GOES) then
+			place(black, sun ~= nil, CFrame.identity, brightness, 1)
+			if shot.pane == "day" or (isFall and t < DAY_GONE) then
+				local stays = 1 - FilmKit.clamp((t - DAY_GOES) / (DAY_GONE - DAY_GOES))
 				-- Each picture comes in over the one before it.
 				local at = math.clamp(t / SUN_EVERY, 0, #STEPS - 1.001)
 				local step = FilmKit.mix(STEPS[at // 1 + 1], STEPS[at // 1 + 2], at % 1)
@@ -317,14 +349,14 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 				for i, pictures in steps do
 					local shown = FilmKit.clamp(step - i + 2)
 					if isFall then
-						shown = if i == #steps then 1 - t / DAY_GOES else 0
+						shown = if i == #steps then stays else 0
 					end
 					for _, picture in pictures do
 						picture.ImageTransparency = 1 - shown
 					end
 				end
 				if isFall then
-					hangDay(DAY_TURNED, #steps, 1 - t / DAY_GOES, 0)
+					hangDay(DAY_TURNED, #steps, stays, 0)
 				else
 					hangDay(CFrame.identity, step // 1 + 1, 1, step % 1)
 				end

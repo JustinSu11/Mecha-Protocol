@@ -19,6 +19,17 @@ local function open(path: string): any
 			Vector3 = Vector3,
 			Color3 = Color3,
 			script = { Parent = folder },
+			game = {
+				GetService = function()
+					return {
+						WaitForChild = function()
+							return folder
+						end,
+						ExposureCompensation = 0,
+					}
+				end,
+			},
+			Enum = { NormalId = {} },
 			require = function(name: string): any
 				return stubs[name]
 			end,
@@ -209,6 +220,98 @@ do
 	end
 	assert(farthest > 3000, "the camera never sees into the bays")
 	assert(KingpinShots.SKY > farthest, `the sky hangs before a wall {farthest} studs away`)
+end
+
+-- The stones that rise with the black hole fly out of the strike and lie in the yard until then. Two dozen of them stood there from
+-- one picture to the next on 2026-12-25, which looked like a cut. The ground is built here with stand-ins for its pieces.
+do
+	local function piece(size: any): any
+		return {
+			Size = size,
+			IsA = function()
+				return true
+			end,
+		}
+	end
+	local made: { any } = {}
+	local kit = stubs.FilmKit
+	kit.vector = function(value: any): any
+		return Vector3.new(value[1], value[2], value[3])
+	end
+	kit.name = function(value: any): any
+		return value
+	end
+	kit.group = function(): any
+		return {
+			GetChildren = function()
+				return made
+			end,
+		}
+	end
+	kit.piece = function(_, name: string, _, color: any): any
+		local part = piece(Vector3.new(1, 1, 1))
+		part.name, part.color = name, color:ToHex()
+		table.insert(made, part)
+		return part
+	end
+	kit.part = function(): any
+		return piece(Vector3.new(1, 1, 1))
+	end
+	kit.face, kit.image, kit.dot = function(): any
+		return {}
+	end, function(): any
+		return {}
+	end, function() end
+	stubs.FilmTracks, stubs.KingpinShots = FilmTracks, KingpinShots
+	local flat = { "piece", { 0, 0, 0 }, { 1, 1, 1 } }
+	local slabs, rocks: { any } = {}, {}
+	for i = 1, shots.s_land.track.slabsp.columns // 3 do
+		slabs[i] = { top = flat, side = flat }
+	end
+	for i = 1, 3 do
+		rocks[i] = flat
+	end
+	local where: { [any]: any } = {}
+	local away = CFrame.new(0, -5000, 0)
+	local ground = open("src/client/KingpinGround.luau").new({
+		kit = {
+			frame = CFrame.new(),
+			groundColor = Color3.new(1, 1, 1),
+			picture = function() end,
+			pieces = { slabs = slabs, rim = {}, rocks = rocks, loose = { flat } },
+		},
+	}, function(part: any, place: any)
+		where[part] = place
+	end, away, shots)
+	local risers: { any } = {}
+	for _, part in made do
+		if part.color == "4a4648" then
+			table.insert(risers, part)
+		end
+	end
+	assert(#risers == 130, `{#risers} stones rise`)
+	-- How far the fastest one moves in a sixtieth of a second, in studs: they are thrown up to 92 studs far in half a second.
+	local FASTEST = 8
+	local before: { [any]: any } = {}
+	for i = 0, math.floor((14.3 - KingpinShots.HIT) * 60) do
+		local seconds = KingpinShots.HIT + 0.02 + i / 60
+		local shot = KingpinShots.SHOTS[1]
+		for _, one in KingpinShots.SHOTS do
+			shot = if seconds >= one.at then one else shot
+		end
+		ground.draw(shot, seconds, CFrame.new())
+		for _, part in risers do
+			local place = where[part].Position
+			assert(place.Y > -50, `a stone is missing at {seconds} s`)
+			local moved = if before[part] then (place - before[part]).Magnitude else 0
+			assert(moved < FASTEST, `a stone jumps {moved} studs at {seconds} s`)
+			before[part] = place
+		end
+	end
+	ground.draw(KingpinShots.SHOTS[1], 1, CFrame.new())
+	for _, part in made do
+		assert(where[part] == away, "a piece of the broken ground lies there before the crate strikes")
+	end
 end
 
 print("ok: nobody can see where one part of the crate's film ends")

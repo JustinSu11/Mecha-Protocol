@@ -9,7 +9,8 @@ local KingpinGun = {}
 
 local vector = FilmKit.vector
 
--- Every piece has its own color, and is black until the light runs over it. That takes this many seconds for each one.
+-- Every piece has its own color, and is a dark violet until the light runs over it: pure black looks like a hole cut into
+-- the picture. That takes this many seconds for each one.
 local LIGHTS_UP = 0.2
 local COLORS: { [string]: Color3 } = {
 	Accent = Color3.fromHex("C9A76A"),
@@ -17,7 +18,9 @@ local COLORS: { [string]: Color3 } = {
 	Hardware = Color3.fromHex("2A2C3A"),
 	Glow = Color3.fromHex("5C4D95"),
 }
-local UNLIT, WHITE = Color3.fromHex("020204"), Color3.new(1, 1, 1)
+local UNLIT, WHITE = Color3.fromHex("160428"), Color3.new(1, 1, 1)
+-- What glows by itself is off until then.
+local OFF = Color3.fromHex("020204")
 local LETTER_COLORS: { [string]: Color3 } = {
 	Body = Color3.fromHex("3D404C"),
 	Dark = Color3.fromHex("23252E"),
@@ -143,14 +146,14 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		if one.light ~= light then
 			one.light = light
 			one.part.Color = UNLIT:Lerp(one.color, light)
-			-- A surface that comes into the world anew is white for a moment, so it stays and turns black instead.
+			-- A surface that comes into the world anew is white for a moment, so it stays and turns dark instead.
 			if one.skin then
 				one.skin.Color = UNLIT:Lerp(WHITE, light)
-				one.skin.EmissiveTint = UNLIT:Lerp(one.glow, light)
+				one.skin.EmissiveTint = OFF:Lerp(one.glow, light)
 			end
 		end
 		if one.look == "Glow" then
-			one.part.Color = FilmKit.shine(UNLIT:Lerp(one.color, light))
+			one.part.Color = FilmKit.shine(OFF:Lerp(one.color, light))
 		end
 	end
 	local function bring(count: number)

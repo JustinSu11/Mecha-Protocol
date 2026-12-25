@@ -134,6 +134,28 @@ function FilmKit.show(stage: Stage, group: Folder, isShown: boolean)
 	end
 end
 
+-- Hundreds of pieces that come into the world at once cost several frames, and so do as many that leave. So those of this group
+-- come bit by bit. Call the result with the share of them that is to be there.
+function FilmKit.trickle(stage: Stage, group: Folder): (share: number) -> ()
+	local pieces = group:GetChildren()
+	local waiting = FilmKit.group(stage, `{group.Name}Waits`)
+	for _, piece in pieces do
+		piece.Parent = waiting
+	end
+	FilmKit.show(stage, group, true)
+	local here = 0
+	return function(share)
+		local count = math.round(#pieces * FilmKit.clamp(share))
+		for i = here + 1, count do
+			pieces[i].Parent = group
+		end
+		for i = here, count + 1, -1 do
+			pieces[i].Parent = waiting
+		end
+		here = count
+	end
+end
+
 -- Nothing of a film falls or gets in anyone's way.
 local function still(part: BasePart)
 	part.Anchored = true

@@ -38,7 +38,11 @@ local function try(torn: string?): (number, boolean, any)
 			end,
 		},
 		TvScale = {},
-		FilmKit = {},
+		FilmKit = {
+			trickle = function()
+				return function() end
+			end,
+		},
 		KingpinShots = { OUT = 0, CLEAR = {}, SHOTS = {}, LASTS = 0 },
 	}
 	for _, name in PARTS do

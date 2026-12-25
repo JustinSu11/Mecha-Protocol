@@ -117,4 +117,21 @@ end
 local free = FilmLayers.follow({ 0.03, -0.02, 0.05, 0.01 } :: any, 0, 1)
 local isExact = math.abs(free.x - 0.03) < 1e-9 and math.abs(free.y + 0.02) < 1e-9
 assert(isExact and math.abs(free.size - math.exp(0.05)) < 1e-9, "a picture doesn't move with the camera")
+
+-- One run of pictures ends and the next one starts. For two frames both showed on 2026-12-25, and their light together was a flash.
+local function run(first: number, count: number): any
+	local made = { t = {}, step = 1 / 60 }
+	for i = 1, count do
+		made.t[i] = first + (i - 1) / 60
+	end
+	return made
+end
+local plates = { one = run(14.05, 20), two = run(14.05 + 20 / 60, 20), clouds = run(14.05, 40) }
+plates.clouds.far = true
+for i = 0, 159 do
+	local seconds = 14.05 + i / 240 + 1e-3
+	local turn = FilmLayers.turn({ "clouds", "one", "two" }, plates, seconds)
+	assert(turn == if i < 80 then "one" else "two", `{turn} shows at {seconds} s`)
+	assert(FilmLayers.next(plates[turn], seconds, -1, 0) >= 0, `nothing shows at {seconds} s`)
+end
 print("ok: the pictures of a crate's film flow into each other and always cover the screen")

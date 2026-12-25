@@ -72,7 +72,7 @@ end
 
 -- The number of the picture that shows at this second, from 0 on, or -1 if there is none.
 local function cellAt(plate: FilmKit.Plate, seconds: number): number
-	if seconds < plate.t[1] - plate.step then
+	if seconds < plate.t[1] - 1e-4 then
 		return -1
 	end
 	local low, high = 1, #plate.t
@@ -85,6 +85,18 @@ local function cellAt(plate: FilmKit.Plate, seconds: number): number
 		end
 	end
 	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
+end
+
+-- Which of a shot's runs in front has its turn: the last one that has started. Two at once are a flash of light. The names
+-- are in the order of their time, and what is far off goes along with the others.
+function FilmLayers.turn(names: { string }, plates: { [string]: FilmKit.Plate }, seconds: number): string?
+	local found: string? = nil
+	for _, name in names do
+		if not plates[name].far and cellAt(plates[name], seconds) >= 0 then
+			found = name
+		end
+	end
+	return found
 end
 
 -- How long this picture shows, in seconds.
@@ -316,8 +328,10 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
 			digits.hide()
+			local names = shot.front or {}
+			local turn = FilmLayers.turn(names, kit.plates, seconds)
 			for name, sheets in front do
-				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
+				local isLive = name == turn or (sheets.plate.far == true and table.find(names, name) ~= nil)
 				local cell = if isLive then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
 				sheets.last, sheets.at = cell, seconds
 				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)

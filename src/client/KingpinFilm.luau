@@ -36,11 +36,21 @@ export type Film = {
 
 -- The gun's pieces come into the world, unseen, from the first to the second of these moments of the shot before it.
 local GUN_COMES = { 0.8, 3 }
+-- The pieces of the crate and of the broken ground come unseen too, and go again, in these seconds of the film.
+local CRATE_COMES, GROUND_COMES, BOTH_GO = { 1.2, 2.6 }, { 5.3, 7.3 }, { 18, 21.5 }
 -- These moments have everything close up: the crate, the broken ground, the gun on its own and the gun over the letters. Each
 -- shows for this many frames.
 local GLANCES, GLANCE = { 10.5, 8.6, 19.6, 25 }, 10
 -- The name card comes in this long after the last shot starts.
 local CARD_AFTER = 0.72
+
+-- The share of the pieces that are in the world at this second.
+local function present(comes: { number }, seconds: number): number
+	local function passed(span: { number }): number
+		return FilmKit.clamp((seconds - span[1]) / (span[2] - span[1]))
+	end
+	return passed(comes) - passed(BOTH_GO)
+end
 
 local function clear(stage: FilmKit.Stage)
 	for i = #stage.undo, 1, -1 do
@@ -79,6 +89,7 @@ local function build(stage: FilmKit.Stage): Film
 	local layers = FilmLayers.new(stage)
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.waiting })
+	local bringCrate, bringGround = FilmKit.trickle(stage, crate.group), FilmKit.trickle(stage, ground.group)
 	local sky = FilmSky.new(stage, camera)
 	local haze = FilmHaze.new(stage, places.yard)
 	local spots: { FilmClearing.Spot } = {}
@@ -117,10 +128,8 @@ local function build(stage: FilmKit.Stage): Film
 			lastShot = shot
 			light.enter(shot)
 			clearing()
-			FilmKit.show(stage, crate.group, track.crate ~= nil)
 			FilmKit.show(stage, gun.group, track.gunp ~= nil or id == "rise")
 			FilmKit.show(stage, gun.words, id == "show")
-			FilmKit.show(stage, ground.rising, id == "rise")
 		end
 		if id == "day" then
 			light.day(FilmSky.dark(t))
@@ -134,10 +143,13 @@ local function build(stage: FilmKit.Stage): Film
 		local around = base
 		if track.crate then
 			around = crate.draw(shot, tracks, x, base)
+		elseif id == "day" and t > CRATE_COMES[1] then
+			crate.draw(shot, shots.fall, 0, away)
 		end
+		bringCrate(present(CRATE_COMES, seconds))
+		bringGround(present(GROUND_COMES, seconds))
 		ground.draw(shot, seconds, base)
 		if id == "rise" then
-			ground.drawRising(seconds, base)
 			gun.ready(FilmKit.clamp((t - GUN_COMES[1]) / (GUN_COMES[2] - GUN_COMES[1])), shots.build, places.void)
 		end
 		if track.gunp then
