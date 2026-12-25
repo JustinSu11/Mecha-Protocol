@@ -164,6 +164,14 @@ export type Again = { problem: string?, clock: string?, title: string, sub: stri
 -- Also under the bar of a test drive.
 HudText.TEST_ENDS = "Your test drive ends when your match starts"
 
+-- The line under the queue's clock. `isLeaving` is the last few seconds, when SHOP and the builder are closed already.
+function HudText.meanwhile(isAway: boolean, isLeaving: boolean): string
+	if isLeaving then
+		return ""
+	end
+	return if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
+end
+
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)

@@ -278,7 +278,7 @@ function FightButton.create(gui: ScreenGui): FightButton
 		elseif type(problem) == "string" and problem ~= "" then
 			line, color = problem, Ui.colors.warn
 		elseif waiting then
-			line = if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
+			line = HudText.meanwhile(isAway, player:GetAttribute("Mustering") == true)
 		else
 			line = HudText.comes(if type(mates) == "string" then mates else "") or ""
 		end
