@@ -18,6 +18,7 @@ local FirstSteps = require(ReplicatedStorage.Shared.FirstSteps)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Outfit = require(ReplicatedStorage.Shared.Outfit)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartGoal = require(ReplicatedStorage.Shared.PartGoal)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -375,6 +376,31 @@ function PlayerData.orderEmotes(player: Player, ids: { string })
 		save.emotes = ids
 		player:SetAttribute(Emotes.ORDER, table.concat(ids, ","))
 	end
+end
+
+-- Keeps an outfit that has passed Outfit.read. Returns all of the player's, or nothing if they have no room left.
+function PlayerData.keepOutfit(player: Player, text: string): { string }?
+	local save = saves[player]
+	if not save then
+		return nil
+	end
+	-- Saving the same one again changes nothing, also with no room left.
+	if not table.find(save.outfits, text) then
+		if #save.outfits >= Outfit.MOST_SAVED then
+			return nil
+		end
+		table.insert(save.outfits, text)
+	end
+	return save.outfits
+end
+
+-- Deletes one of the player's outfits. Returns the ones that are left.
+function PlayerData.dropOutfit(player: Player, at: number): { string }
+	local save = saves[player]
+	if save and save.outfits[at] then
+		table.remove(save.outfits, at)
+	end
+	return if save then save.outfits else {}
 end
 
 -- Their device reads its settings from these.

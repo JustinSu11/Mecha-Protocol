@@ -110,13 +110,14 @@ TrackingPlan.events = {
 	PartsFused = "counted, with the grade made",
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
+	OutfitBought = "Robux paid for things from Roblox's Marketplace that a pilot tried on",
 } :: { [string]: string }
 
 -- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000
 -- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
 TrackingPlan.mostDetails = {
 	SessionEnd = 18,
-	LeftFrom = 81,
+	LeftFrom = 84,
 	NewcomerStep = 11,
 	SkippedFirstFight = 6,
 	LeftMidMatch = 6,
@@ -131,7 +132,7 @@ TrackingPlan.mostDetails = {
 	InputUsed = 3,
 	CrateRules = 3,
 	FriendJoined = 2,
-	ScreenOpened = 21,
+	ScreenOpened = 22,
 	CratesOpened = 10,
 	PartsFused = 12,
 	GiftSent = 14,
@@ -164,6 +165,7 @@ TrackingPlan.screens = {
 	"Builder",
 	"Tablet",
 	"Settings",
+	"Outfit",
 }
 
 -- Where a player goes, as one path through the game. Roblox draws it as a flow chart of who went where next.
