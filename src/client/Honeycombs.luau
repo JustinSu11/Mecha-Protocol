@@ -24,8 +24,8 @@ local MOST_FLY, MOST_FLY_LIGHT = 480, 100
 -- The color of a tile lies between these three. The hotter it is, the closer it gets to the last one.
 local DEEP, AZURE, TEAL = Color3.fromRGB(85, 110, 255), Color3.fromRGB(60, 165, 255), Color3.fromRGB(70, 230, 235)
 local HOT = Color3.fromRGB(215, 246, 255)
--- How clear a tile is at its brightest, and from how little on it shows at all.
-local CLEAR, LEAST = 0.05, 0.03
+-- How clear a tile is at its brightest.
+local CLEAR = 0.05
 -- The tiles lie this far outside the bubble, as a share of its radius, so that they never flicker in its surface.
 local OUTSIDE = 1.006
 -- How clear the lines between the tiles are when they glow brightest, just before the bubble bursts, and how many seconds
@@ -40,16 +40,16 @@ local ARC_EVERY, ARCS_END = 0.1, 1.4
 -- A bubble under steady fire shows only its newest hits.
 local MOST_HITS = 4
 
--- A hit that still glows, and how far each tile is from it, by the tile's number.
-type Hit = { since: number, reach: number, near: { [number]: number } }
+type Hit = { since: number, wave: Honeycomb.Wave }
 -- What hits lit up on one bubble. The tiles that show are in `lit`, by their number.
 type Glow = { hits: { Hit }, lit: { [number]: MeshPart } }
 -- A bubble with such a glow, and how far away it is.
 type Near = { bubble: BasePart, away: number }
 
 local tiles = Honeycomb.tiles(Honeycomb.FINE)
-local colors: { [Honeycomb.Tile]: Color3 } = {}
+local colors: { [Honeycomb.Tile]: Color3 }, lies: { [Honeycomb.Tile]: CFrame } = {}, {}
 for _, tile in tiles do
+	lies[tile] = Honeycomb.lies(tile)
 	colors[tile] = if tile.tint < 0.5 then DEEP:Lerp(AZURE, tile.tint * 2) else AZURE:Lerp(TEAL, tile.tint * 2 - 1)
 end
 -- Tiles that wait to show again. They stay where they were, all clear.
@@ -176,12 +176,9 @@ local function light(bubble: BasePart, glow: Glow, left: number, now: number): n
 			table.remove(glow.hits, k)
 			continue
 		end
-		for i, far in hit.near do
-			local share, heat = Honeycomb.wave(far, hit.reach, age)
-			if share >= LEAST then
-				shows[i] = math.max(shows[i] or 0, share)
-				hot[i] = math.max(hot[i] or 0, heat)
-			end
+		-- With all tiles taken by bubbles that are closer, there is nothing to work out.
+		if left > 0 then
+			Honeycomb.glow(hit.wave, age, shows, hot)
 		end
 	end
 	for i in glow.lit do
@@ -211,7 +208,7 @@ local function light(bubble: BasePart, glow: Glow, left: number, now: number): n
 		count += 1
 		paint(part, colors[tiles[i]], share, hot[i])
 		table.insert(parts, part)
-		table.insert(places, bubble.CFrame * scaled(Honeycomb.lies(tiles[i]), radius * OUTSIDE))
+		table.insert(places, bubble.CFrame * scaled(lies[tiles[i]], radius * OUTSIDE))
 	end
 	workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
 	return count
@@ -252,7 +249,7 @@ function Honeycombs.touch(bubble: BasePart, way: Vector3, reach: number, always:
 	end
 	local glow: Glow = glows[bubble] or { hits = {}, lit = {} }
 	glows[bubble] = glow
-	table.insert(glow.hits, { since = os.clock(), reach = reach, near = Honeycomb.near(tiles, way, reach) })
+	table.insert(glow.hits, { since = os.clock(), wave = Honeycomb.wave(tiles, way, reach) })
 	if #glow.hits > MOST_HITS then
 		table.remove(glow.hits, 1)
 	end
@@ -351,7 +348,7 @@ function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, alw
 				end
 				paint(part, colors[tile], shows, hot)
 				table.insert(parts, part)
-				table.insert(places, moved * scaled(Honeycomb.lies(tile), radius * OUTSIDE))
+				table.insert(places, moved * scaled(lies[tile], radius * OUTSIDE))
 			end
 		end
 		workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)

@@ -134,9 +134,11 @@ assert(Honeycomb.shine(pieces[1], last, east, 0.05) == 0, "The light is everywhe
 
 -- A hit lights up only what is around it, hottest right there, and runs outward. Then it goes out.
 local function lit(reach: number, age: number): number
-	local found = 0
-	for _, far in Honeycomb.near(tiles, east, reach) do
-		found += if Honeycomb.wave(far, reach, age) > 0.1 then 1 else 0
+	local shows, found = {}, 0
+	Honeycomb.glow(Honeycomb.wave(tiles, east, reach), age, shows, {})
+	for _, share in shows do
+		assert(share > 0 and share <= 1)
+		found += if share > 0.1 then 1 else 0
 	end
 	return found
 end
@@ -144,9 +146,20 @@ assert(lit(0.3, 0.02) < lit(0.3, 0.1) and lit(0.3, 0.1) < lit(0.3, 0.25), "The l
 assert(lit(0.3, 1) == 0 and lit(0.13, 1) == 0, "A hit glows for longer than a second")
 assert(lit(0.13, 0.15) >= 7 and lit(0.13, 0.15) < lit(0.3, 0.15) / 2, "A small shot lights up as much as a big one")
 assert(lit(0.3, 0.25) < #tiles / 3, "A hit lights up most of the bubble")
-local _, atHit = Honeycomb.wave(0, 0.3, 0.05)
-local _, beside = Honeycomb.wave(0.2, 0.3, 0.05)
-assert(atHit > 0.9 and atHit > beside, "It isn't hottest where the shot went in")
+local shows, hot, closest, hottest = {}, {}, 0, 0
+Honeycomb.glow(Honeycomb.wave(tiles, tiles[1].way, 0.3), 0.05, shows, hot)
+closest = hot[1]
+for i, heat in hot do
+	hottest = math.max(hottest, heat)
+	assert(heat <= 1 and tiles[i].way:Dot(tiles[1].way) > 0.4, "A tile far from the hit lights up")
+end
+assert(closest > 0.9 and closest == hottest, "It isn't hottest where the shot went in")
+-- A second hit never makes a tile darker.
+local before = table.clone(shows)
+Honeycomb.glow(Honeycomb.wave(tiles, east, 0.3), 0.4, shows, hot)
+for i, share in before do
+	assert(shows[i] >= share, "A second hit makes a tile darker")
+end
 
 -- The client's side of it.
 local now = 0
