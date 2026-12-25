@@ -124,6 +124,7 @@ Window at the same size for all of it, in front, mouse still. Highest graphics l
 
 The file for this: build the code again first, it now holds the honeycomb shields (`tmp/comb-ready` is merged in). Their two pictures come from Studio's own folder:
 copy `effects/Hexagon.png` and `effects/HexShard.png` to `content\textures\mecha-comb-test` of the Studio version that opens the file, and delete that folder at the end.
+`PACE OFF` lines name a mech that flies off faster than 1,200 studs a second or has no ground below it: always a find.
 Every 10 seconds there are new lines now, `FRAMES cost` (what takes the time in a frame) and `FRAMES server` (it should do 60 steps a second). Keep them too.
 
 18. **The hangar.** In the folder of `tmp/yard-test`: `lune run tmp/yard-test/speed_into.luau <everything-test.rbxl> <speed-yard.rbxl>`, then `tmp/yard-test/SPEED.md`

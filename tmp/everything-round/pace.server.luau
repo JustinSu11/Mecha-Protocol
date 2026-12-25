@@ -106,6 +106,41 @@ do
 		end
 	end)
 end
+-- A mech that flies off or sinks: faster than any mech drives, or far under the ground. In the yard's speed test one of 31
+-- was gone once.
+do
+	local told: { [Instance]: number } = {}
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			for _, mech in mechs:GetChildren() do
+				local root = mech:IsA("Model") and mech.PrimaryPart
+				if root and not root.Anchored and os.clock() > (told[mech] or 0) then
+					local speed = root.AssemblyLinearVelocity
+					local params = RaycastParams.new()
+					params.FilterDescendantsInstances = { mechs }
+					local ground = workspace:Raycast(root.Position, Vector3.new(0, -3000, 0), params)
+					if speed.Magnitude > 1200 or not ground then
+						told[mech] = os.clock() + 10
+						local next = math.huge
+						for _, other in mechs:GetChildren() do
+							local at = other ~= mech and other:IsA("Model") and other.PrimaryPart
+							next = if at then math.min(next, (at.Position - root.Position).Magnitude) else next
+						end
+						local at = root.Position
+						say(
+							"OFF",
+							mech.Name,
+							`at {math.round(at.X)} {math.round(at.Y)} {math.round(at.Z)}`,
+							`{math.round(speed.Magnitude)} studs a second, {math.round(speed.Y)} of it up`,
+							`ground {if ground then math.round(ground.Distance) .. " below" else "missing"}, next mech {math.round(next)} away`
+						)
+					end
+				end
+			end
+		end
+	end)
+end
 say("ready")
 while true do
 	task.wait(30)
