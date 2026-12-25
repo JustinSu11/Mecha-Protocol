@@ -1,6 +1,7 @@
 -- Test only, never part of the game. How fast a device draws the yard with 32 mechs (JOB6.md). Runs instead of server.luau when
 -- Workspace.YardSpeed is set in Edit.
 -- The same 31 mechs walk the same circles in the yard and on the flat arena, so the difference is what the hangar costs.
+-- speed_into.luau puts it into any local copy that has the new hangar (SPEED.md).
 if not workspace:GetAttribute("YardSpeed") then
 	return
 end
@@ -169,10 +170,13 @@ for pass = 1, 2 do
 	task.wait(3)
 	look(`{pass} 32 walk in the yard`, here, false)
 	clear()
-	walk(away)
-	task.wait(3)
-	look(`{pass} 32 walk on the flat arena`, away, false)
-	clear()
+	-- Only in the test place with its flat arena. In the real one the circles would lead through hills and wrecks.
+	if yard:GetAttribute("ArenaApothem") <= 3000 then
+		walk(away)
+		task.wait(3)
+		look(`{pass} 32 walk on the flat arena`, away, false)
+		clear()
+	end
 end
 player.ReplicationFocus = nil
 say("RESULT done")
