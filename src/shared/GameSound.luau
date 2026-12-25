@@ -77,6 +77,12 @@ local REACH: { [string]: Reach } = {
 	Repair = { farthest = 400, most = 2, loops = true },
 	LowPower = { most = 1, warns = true },
 	HitMark = { most = 2, gap = 0.08 },
+	Spotted = { most = 1 },
+	HitSelf = { most = 3, gap = 0.16 },
+	PartLost = { most = 1, gap = 0.3 },
+	EnergyEmpty = { most = 1, gap = 0.5 },
+	BoostEmpty = { most = 1 },
+	AbilityReady = { most = 1 },
 	DomeHit = { farthest = 1500, most = 3, gap = 0.1 },
 	-- Movement. A step is loud next to the mech and not across the arena.
 	Step = { farthest = 700, near = 150, most = 8 },

@@ -79,7 +79,7 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `HitSelf` | Their own mech is hit, on top of the hit itself. Up to 6 a second. New | 0.3 s | 3 |
 | `PartLost` | A part breaks off their own mech, on top of `PartBreak`. New | 1 s | 1 |
 | `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
-| `BoostEmpty` | The thrusters' fuel runs out. Quiet. New | 0.4 s | 1 |
+| `BoostEmpty` | Their boost meter runs out. Quiet. New | 0.4 s | 1 |
 | `AbilityReady` | Their EMP or blink is ready again. New | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 

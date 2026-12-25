@@ -45,6 +45,13 @@ return {
 	Repair = { { 89048387694715, 0.09 } },
 	LowPower = { { 107144626284060, 0.09 } },
 	HitMark = { { 85728580108576, 0.12 } },
+	-- These six wait for their files, and for Justin's pick between two versions. The volumes fit the first.
+	Spotted = { { 0, 0.09 } },
+	HitSelf = { { 0, 0.33 }, { 0, 0.28 }, { 0, 0.25 } },
+	PartLost = { { 0, 0.29 } },
+	EnergyEmpty = { { 0, 0.32 } },
+	BoostEmpty = { { 0, 0.14 } },
+	AbilityReady = { { 0, 0.09 } },
 	Step = { { 123968118683259, 0.34 }, { 80761748755117, 0.41 }, { 97605203513016, 0.52 } },
 	Land = { { 106862147850210, 0.47 } },
 	Jump = { { 84194037795241, 0.15 } },
