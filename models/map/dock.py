@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import bay  # noqa: E402
 from kit.build import paint  # noqa: E402
 from kit.kit import Part, along, box, frame  # noqa: E402
 from kit.studio import meshes_of  # noqa: E402
@@ -100,8 +101,12 @@ def sides():
 def dock_gate():
     """The gate of the lift: one on its platform, and one where a pilot walks in. It stands along z."""
     p = Piece("DockGate", (3, 7, 22), 17)
-    p.rail((0, -8.4), (0, 8.4), 0)
-    p.plate("Accent", (0, 3.5, 0), (0.6, 2.4, 6), 0.15)
+    # Hip high for a pilot of 5 studs, like the railing of the platform in bay.py, and thin enough to see the pilot behind it.
+    for z in (-8.4, -4.2, 0, 4.2, 8.4):
+        p.plate("Hardware", (0, 1.6, z), (0.35, 3.2, 0.35), 0.06)
+    p.plate("Accent", (0, 3.2, 0), (0.42, 0.35, 17.2), 0.08)
+    p.plate("Hardware", (0, 2.2, 0), (0.22, 0.22, 17), 0.05)
+    p.plate("Accent", (0, 1.1, 0), (0.44, 1.3, 7), 0.1)
     return p, {"Accent": OCHRE, "Hardware": EDGE}
 
 
@@ -353,12 +358,16 @@ def main():
             json.dump({"part": {"name": p.name, "meshes": meshes}}, f, separators=(",", ":"))
         names.append(p.name)
         lines.append(f"\t{p.name} = {{")
-        for mesh in meshes:
+        for mesh in sorted(meshes, key=lambda mesh: mesh["c"]):
             x, y, z = mesh["p"]
             lines.append(f'\t\t{mesh["c"]} = {{ at = Vector3.new({x:g}, {y:g}, {z:g}), color = "{mesh["color"]}" }},')
         lines.append("\t},")
     if only:
         return
+    # The lift is modeled in bay.py, with one mesh for each piece that takes the bay's own pictures.
+    for m in bay.lift():
+        x, y, z = ((min(p[i] for p in m.points) + max(p[i] for p in m.points)) / 2 for i in range(3))
+        lines.append(f'\t{m.name} = {{\n\t\tTrim = {{ at = Vector3.new({round(x, 3) + 0:g}, {round(y, 3) + 0:g}, {round(z, 3) + 0:g}), color = "bfbdb6" }},\n\t}},')
     with open(os.path.join(jobs, "index.json"), "w") as f:
         json.dump(names, f)
     with open(os.path.join(HERE, "dock_meshes.luau"), "w") as f:
