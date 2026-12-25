@@ -8,6 +8,9 @@
 // First come all sounds it found: when each starts, how loud it is next to the loudest, how long until it is 20 dB down.
 // Then the loudest one, slice by slice from its start: level, share of the energy in % for 30-200 / 200-800 /
 // 800-3150 / over 3150 Hz, and its three strongest pitches. `await measure(12, 8, 3)` shows the third sound instead.
+// The last line has the same for the whole sound until it is 20 dB down, and how far what lies above 6000 Hz is below
+// it. That line is the one to compare. A slice of 0.05 s says little: one shot measured twice had 10% and then 40%
+// below 200 Hz in its first slice.
 window.measure = async (start = 0, seconds = 5, which = 0) => {
 	const edges = [30, 200, 800, 3150, 16000]
 	const slices = [0, 0.05, 0.15, 0.3, 0.6, 1, 1.5, 2.5, 4]
@@ -77,6 +80,7 @@ window.measure = async (start = 0, seconds = 5, which = 0) => {
 		const peaks = [...power.keys()].filter((bin) => power[bin] > (power[bin - 1] ?? 0) && power[bin] >= (power[bin + 1] ?? 0))
 		return peaks.sort((a, b) => power[b] - power[a]).slice(0, 3).map((bin) => Math.round(bin * hz)).join(", ")
 	}
+	const mean = (part) => part[0].power.map((_, bin) => part.reduce((sum, row) => sum + row.power[bin], 0) / part.length)
 	const lines = sounds.slice(0, 30).map((sound, index) =>
 		`${index + 1}. at ${sound.from.toFixed(2)} s, ${sound.peak.toFixed(0)} dB, ${(sound.to - sound.from).toFixed(2)} s`)
 	const chosen = sounds[which - 1] ?? sounds.reduce((a, b) => (b.peak > a.peak ? b : a))
@@ -85,9 +89,14 @@ window.measure = async (start = 0, seconds = 5, which = 0) => {
 	slices.slice(1).forEach((to, index) => {
 		const part = rows.filter((row) => row.at >= chosen.from + slices[index] && row.at < chosen.from + to && !(next && row.at >= next.from))
 		if (!part.length) return
-		const power = part[0].power.map((_, bin) => part.reduce((sum, row) => sum + row.power[bin], 0) / part.length)
+		const power = mean(part)
 		const loud = level({ all: power.reduce((sum, value) => sum + value, 0) })
 		lines.push(`${slices[index]}-${to} s: ${loud.toFixed(0)} dB, ${share(power)}, ${pitches(power)} Hz`)
 	})
+	const whole = mean(rows.filter((row) => row.at >= chosen.from && row.at <= chosen.to))
+	const energy = (from) => whole.reduce((sum, value, bin) => sum + (bin * hz >= from && bin * hz < 16000 ? value : 0), 0)
+	const treble = 10 * Math.log10(energy(6000) / energy(30) + 1e-12)
+	const length = (chosen.to - chosen.from).toFixed(2)
+	lines.push(`Whole, 20 dB down after ${length} s: ${share(whole)}, above 6000 Hz ${treble.toFixed(0)} dB, ${pitches(whole)} Hz`)
 	return lines.join("\n")
 }
