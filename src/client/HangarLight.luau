@@ -2,8 +2,7 @@
 -- Keeps the hangar equally bright on every sky, on this player's device only. It goes by the camera and not by the
 -- pilot, who stays in the hangar while the mech fights. The arena keeps the light of its sky.
 -- Build mode has its own light, also the same on every sky.
--- The sun goes out indoors, because at low graphics quality it shines straight through the roof. The bays for mechs of 33
--- cubes get a sun of their own instead, which is meant to shine through.
+-- The sun goes out indoors, because at low graphics quality it shines straight through the roof.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -41,34 +40,19 @@ function HangarLight.start()
 	local outdoorSun = Lighting.Brightness
 	local outdoorSides = Lighting.OutdoorAmbient
 	local outdoorClock = Lighting.ClockTime
-	-- No sky changes these two.
-	local outdoorLatitude, outdoorSoftness = Lighting.GeographicLatitude, Lighting.ShadowSoftness
 	-- What this script last wrote. Anything else is a new sky from the server.
 	local writtenAmbient, writtenSun = outdoorAmbient, outdoorSun
 	local writtenSides, writtenClock = outdoorSides, outdoorClock
+	local wasBuilding = false
 	local blend = 0
-	local sunShare: number, sunOver: Vector3? = 1, nil
 
 	RunService.RenderStepped:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
-		if not camera then
+		local apothem = yard:GetAttribute("ArenaApothem")
+		-- The yard's own pivot is wrong here, because the part it goes by isn't loaded on this device.
+		local middle = yard:GetAttribute("Middle")
+		if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
 			return
-		end
-		local eye, focus = camera.CFrame.Position, camera.Focus.Position
-		local isIndoors, isGiant = false, false
-		-- The map sets it once the whole ring has bays for mechs of 33 cubes, to the middle of the yard inside the ring.
-		local yardMiddle = yard:GetAttribute("HangarMiddle")
-		if typeof(yardMiddle) == "Vector3" then
-			eye, focus, isGiant = eye - yardMiddle, focus - yardMiddle, true
-			isIndoors = IndoorLight.isGiantView(eye, focus)
-		else
-			local apothem = yard:GetAttribute("ArenaApothem")
-			-- The yard's own pivot is wrong here, because the part it goes by isn't loaded on this device.
-			local middle = yard:GetAttribute("Middle")
-			if typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
-				return
-			end
-			isIndoors = IndoorLight.isIndoorView(eye - middle, focus - middle, apothem)
 		end
 		if Lighting.Ambient ~= writtenAmbient then
 			outdoorAmbient = Lighting.Ambient
@@ -82,50 +66,25 @@ function HangarLight.start()
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
 		end
+		local isIndoors =
+			IndoorLight.isIndoorView(camera.CFrame.Position - middle, camera.Focus.Position - middle, apothem)
 		blend = IndoorLight.step(blend, isIndoors, seconds)
-		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
-
-		local ambient, sides = outdoorAmbient, outdoorSides
-		local sun, stops = outdoorSun, 0
-		local clock, latitude = outdoorClock, outdoorLatitude
-		local specular, softness = Skies.SPECULAR, outdoorSoftness
-		if isBuilding then
+		Lighting.Ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
+		Lighting.Brightness = outdoorSun * (1 - blend)
+		Lighting.ExposureCompensation = Skies.EXPOSURE + IndoorLight.STOPS * blend
+		local building = workspace:FindFirstChild("BuilderStage") ~= nil
+		if building then
 			local light = IndoorLight.WORKSHOP
-			ambient, sides = light.ambient, light.outdoorAmbient
-			sun, stops, clock = light.sun, light.stops, light.clock
-		elseif isGiant then
-			local light = IndoorLight.GIANT
-			local isHome = IndoorLight.isHome(focus)
-			if isHome ~= (sunOver ~= nil) then
-				-- The arenas are far away, so the view was cut from one place to the other and nothing needs to fade.
-				blend, sunShare = if isIndoors then 1 else 0, 1
-				sunOver = if isHome then IndoorLight.outward(focus) else nil
-			elseif sunOver then
-				local goal = if isIndoors then IndoorLight.outward(focus) else sunOver
-				sunShare, sunOver = IndoorLight.moveSun(sunShare, sunOver, goal, seconds)
-			end
-			ambient = outdoorAmbient:Lerp(light.ambient, blend)
-			sides = outdoorSides:Lerp(light.ambient, blend)
-			sun = math.lerp(outdoorSun, light.sun, blend) * sunShare
-			specular = math.lerp(Skies.SPECULAR, light.specular, blend)
-			softness = math.lerp(outdoorSoftness, light.softness, blend)
-			if sunOver then
-				clock, latitude = IndoorLight.sunOver(sunOver)
-			end
-		else
-			ambient = outdoorAmbient:Lerp(IndoorLight.AMBIENT, blend)
-			sun = outdoorSun * (1 - blend)
-			stops = IndoorLight.STOPS * blend
+			Lighting.Ambient = light.ambient
+			Lighting.Brightness = light.sun
+			Lighting.ExposureCompensation = Skies.EXPOSURE + light.stops
 		end
-		Lighting.Ambient = ambient
-		Lighting.OutdoorAmbient = sides
-		Lighting.Brightness = sun
-		Lighting.ExposureCompensation = Skies.EXPOSURE + stops
-		Lighting.ClockTime = clock
-		Lighting.GeographicLatitude = latitude
-		Lighting.EnvironmentSpecularScale = specular
-		Lighting.ShadowSoftness = softness
-		showWeather(if isBuilding then 0 else 1 - blend)
+		if building or wasBuilding then
+			Lighting.OutdoorAmbient = if building then IndoorLight.WORKSHOP.outdoorAmbient else outdoorSides
+			Lighting.ClockTime = if building then IndoorLight.WORKSHOP.clock else outdoorClock
+		end
+		showWeather(if building then 0 else 1 - blend)
+		wasBuilding = building
 		writtenAmbient, writtenSun = Lighting.Ambient, Lighting.Brightness
 		writtenSides, writtenClock = Lighting.OutdoorAmbient, Lighting.ClockTime
 	end)

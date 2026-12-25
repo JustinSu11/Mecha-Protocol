@@ -6,6 +6,8 @@ local Flak = require("./Flak")
 local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Reload = require("./Reload")
+local Saw = require("./Saw")
 local Sets = require("./Sets")
 local Styles = require("./Styles")
 
@@ -108,21 +110,27 @@ function PartInfo.lines(id: string): { string }
 	end
 	local ability = part.ability
 	if ability then
-		table.insert(
-			lines,
-			if ability.name == "Blink"
-				then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
-				else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
-					ability.lasts or 0
-				)} s`
-		)
+		if ability.name == "Cloak" then
+			table.insert(lines, `Hides the mech for {show(ability.lasts or 0)} s with full weapon energy`)
+			table.insert(lines, "Ends when it attacks or takes damage")
+			table.insert(lines, `Others see it shimmer within {show(ability.far)} studs`)
+		else
+			table.insert(
+				lines,
+				if ability.name == "Blink"
+					then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
+					else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
+						ability.lasts or 0
+					)} s`
+			)
+		end
 		table.insert(lines, `Works again after {show(ability.wait)} s. A mech can carry one ability part`)
 	end
 	local gun = part.gun
 	if gun then
 		local what = if gun.punch then "Punches for" elseif gun.mend then "Repairs a squadmate by" else "Shoots for"
 		-- Machine guns need the second decimal: 0.15 s would read as 0.2.
-		local every = string.format("%g", math.round((gun.cooldown + (gun.charge or 0)) * 100) / 100)
+		local every = string.format("%g", math.round((gun.cooldown + Reload.charge(gun)) * 100) / 100)
 		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
 		table.insert(lines, `{what} {each} {if gun.mend then "health" else "damage"} every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
@@ -134,7 +142,10 @@ function PartInfo.lines(id: string): { string }
 		end
 		if gun.flak then
 			table.insert(lines, `Bursts over {show(gun.flak)} studs near a mech that is off the ground`)
-			table.insert(lines, `Deals {show(Flak.GROUND_SHARE * 100)}% to a mech on the ground`)
+			table.insert(
+				lines,
+				`Each burst in a row hits harder, up to {show(Flak.boost(Flak.STACK_MOST))} times as hard`
+			)
 		end
 		if gun.splash then
 			table.insert(lines, `Bursts over {show(gun.splash)} studs, weaker toward the edge`)
@@ -143,8 +154,18 @@ function PartInfo.lines(id: string): { string }
 			table.insert(lines, `Drops from above {show(gun.lob)} s after firing, over cover`)
 		end
 		if gun.charge then
-			table.insert(lines, `Charges for {show(gun.charge)} s before each shot`)
+			table.insert(
+				lines,
+				`{if gun.fly then "Locks" else "Charges"} for {show(gun.charge)} s before {if gun.fly
+					then "it fires"
+					else "each shot"}`
+			)
 		end
+	end
+	if part.cut then
+		-- More blades take turns, so each of them cuts less often.
+		local often = string.format("%.1f", 1 / Saw.every(1))
+		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
 		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)

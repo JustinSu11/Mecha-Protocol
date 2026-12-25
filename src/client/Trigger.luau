@@ -20,6 +20,13 @@ local SEND_EVERY = 0.1
 local SOONEST = 0.07
 local AIM_RANGE = 3000
 
+-- The mech whose trigger is held now.
+local holding: Model? = nil
+
+function Trigger.isHeld(mech: Instance): boolean
+	return holding == mech
+end
+
 -- Where on the screen the player aims: always the middle, as in Robocraft.
 function Trigger.aimSpot(): Vector2?
 	local camera = workspace.CurrentCamera
@@ -83,13 +90,15 @@ function Trigger.arm(mech: Model)
 		end
 	end
 
-	TouchButtons.bind("Fire", "Fire", true, function(_, state)
+	-- A mech built without guns, such as Buzzsaw, has nothing to fire, so a phone gets no button for it.
+	TouchButtons.bind("Fire", "Fire", mech:GetAttribute("Kinds") ~= "", function(_, state)
 		-- A finger that moves a little still holds the button.
 		if state == Enum.UserInputState.Change then
 			return Enum.ContextActionResult.Sink
 		end
 		local wasHeld = held
 		held = state == Enum.UserInputState.Begin
+		holding = if held then mech else nil
 		if held then
 			press += 1
 			task.spawn(pull, press, Trigger.aimPoint(mech))
@@ -104,6 +113,9 @@ function Trigger.arm(mech: Model)
 			task.wait(SEND_EVERY)
 		end
 		TouchButtons.unbind("Fire")
+		if holding == mech then
+			holding = nil
+		end
 	end)
 end
 

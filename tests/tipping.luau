@@ -102,7 +102,13 @@ assert(away.speed.X > 0, "It leans away from the middle of the turn")
 -- shot doesn't topple a usual walker, two close together do, and so do three cannon shots. A tall one falls from a single
 -- strong shot. A car stays up through all of it. It comes out the same however many frames a second the game runs at.
 local Shove = require("../src/shared/Shove")
-local WALKER, TALL, CAR, WHOLE = 0.31, 0.2, 2, 2640
+local BotBuilds = require("../src/server/BotBuilds")
+local WALKER, TALL, CAR = 0.31, 0.2, 2
+-- The health of a usual walker, the first of the bots.
+local WHOLE = 0
+for _, placed in BotBuilds.list[1] do
+	WHOLE += Parts.list[placed.id].health
+end
 local function volley(stance: number, id: string, shots: number, apart: number, rate: number)
 	local hit = Tipping.new()
 	local shove = Shove.of(id)

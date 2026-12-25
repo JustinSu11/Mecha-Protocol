@@ -306,6 +306,22 @@ assert(visit(1, 0) == 2300, "Someone who left and came back lost their Scrap")
 assert(visit(2, 1) == 2300, "One failed write on leaving lost the Scrap")
 assert(visit(3, 3) == 2300, "A few failed writes on leaving lost the Scrap")
 
+-- What someone still gets as they leave is in the save that is stored, and an error in it doesn't cost them the rest.
+for id, breaks in { [940] = false, [941] = true } do
+	local from = newServer(`Leaving{id}`)
+	local leaver = from.join(id)
+	pass(5)
+	from.data.beforeLeaving(function(player)
+		from.data.earn(player, 900, 0)
+		assert(not breaks, "broken pay")
+	end)
+	from.data.earn(leaver, 100, 0)
+	from.leave(leaver)
+	pass(20)
+	local save = stored[`player_{id}`].save
+	assert(save.scrap == 1000, `Someone who left with 100 Scrap and 900 more to come has {save.scrap}`)
+end
+
 -- Someone who comes back to the same server while the old visit still tries to save: the new visit has the save, with
 -- what the old one earned.
 local server = newServer("Same")

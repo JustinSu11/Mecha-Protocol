@@ -1,7 +1,7 @@
 --!strict
 -- Shows the hangar's prompts, such as CLIMB IN, side by side at the bottom of the screen, as in the design's hangar
 -- frames. Hides them where they are no use: another pilot's rig and build controls, which only their owner can
--- use, and every prompt behind an open window or wheel, behind the match results or while the player watches a fight.
+-- use, and every prompt behind an open window, menu or wheel, behind the match results or while the player watches a fight.
 -- PlayerMenu looks after its own.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -19,11 +19,16 @@ local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local HangarPrompts = {}
 
-local REFRESH_EVERY = 0.1
 -- The room below the row, on a PC and on a phone held sideways. An upright phone, less wide than NARROW, has its
 -- thumbstick and jump button there.
 local BOTTOM, ABOVE_THUMBS, NARROW = ShopUi.pick(96, 54), 170, 600
 local GAP = 8
+
+-- How much of the screen's bottom the prompts take up now.
+local taken = 0
+function HangarPrompts.room(): number
+	return taken
+end
 
 function HangarPrompts.start()
 	local player = Players.LocalPlayer
@@ -50,7 +55,10 @@ function HangarPrompts.start()
 	local function isCovered(): boolean
 		-- E switches to the next mech while watching.
 		local isWatching = player:GetAttribute("Watching") ~= nil
-		return isWatching or HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
+		local hasWindow = HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
+		-- On a small phone held sideways the open menu reaches down to the row.
+		local top = TvScale.size(gui).Y + row.Position.Y.Offset - PromptPanel.HEIGHT
+		return isWatching or hasWindow or HangarMenu.foldEnds() > top
 	end
 	local function hide(prompt: ProximityPrompt)
 		if not hidden[prompt] then
@@ -127,8 +135,10 @@ function HangarPrompts.start()
 	while true do
 		local room = if TvScale.size(gui).X < NARROW then ABOVE_THUMBS else BOTTOM
 		-- Above the FIGHT button, or above the card of a destroyed mech.
-		local below = math.max(AfterDeath.room(), FightButton.room())
-		row.Position = UDim2.new(0.5, 0, 1, -(if below > 0 then math.max(room, below + GAP) else room))
+		local under = math.max(AfterDeath.room(), FightButton.room())
+		local below = if under > 0 then math.max(room, under + GAP) else room
+		row.Position = UDim2.new(0.5, 0, 1, -below)
+		taken = if next(panels) then below + TvScale.size(row).Y else 0
 		if isCovered() then
 			for prompt in shown do
 				hide(prompt)
@@ -151,7 +161,8 @@ function HangarPrompts.start()
 				Builder.open()
 			end)
 		end
-		task.wait(REFRESH_EVERY)
+		-- Every frame, because what comes up below them must not cover them for even a moment.
+		task.wait()
 	end
 end
 

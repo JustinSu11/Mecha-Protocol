@@ -81,7 +81,7 @@ local LINES_GAP = Ui.pick(6, 4)
 -- room for the clock, the letters of the names, the scores and the clock, and the gap below.
 local TEAMS = {
 	big = { top = 10, height = 40, bar = 8, side = 190, clock = 80, name = 15, score = 20, time = 26 },
-	small = { top = 5, height = 29, bar = 6, side = 96, clock = 52, name = 11, score = 14, time = 17 },
+	small = { top = 5, height = 29, bar = 6, side = 116, clock = 52, name = 11, score = 14, time = 17 },
 }
 local TEAM_GAP, TEAM_TOP = 6, 8
 -- The player's squad and the other one, and how see-through the empty part of a bar is.
@@ -120,8 +120,6 @@ local function readFighter(player: Player): HudText.Fighter?
 		powerLeft = number(mech, "PowerLeft"),
 		shield = number(mech, "Shield"),
 		shieldFull = number(mech, "ShieldFull"),
-		scrap = number(mech, "Scrap"),
-		repairing = mech:GetAttribute("Repairing") == true,
 	}
 end
 
@@ -143,7 +141,7 @@ local function readPracticeShield(player: Player): number
 end
 
 -- The ability part of the player's mech, while it may use it.
-local function readAbility(player: Player): { label: string, wait: number }?
+local function readAbility(player: Player): { label: string, wait: number, on: number? }?
 	local mech = ownMech(player)
 	if not mech or mech:GetAttribute("Armed") ~= true then
 		return nil
@@ -157,7 +155,12 @@ local function readAbility(player: Player): { label: string, wait: number }?
 		return nil
 	end
 	local wait = Ability.left(number(mech, "AbilityReadyAt"), workspace:GetServerTimeNow())
-	return { label = Ability.LABELS[ability.name], wait = wait }
+	local on: number? = nil
+	-- A cloak that is on. The old passive sets no `CloakSeen`, and no mech has both.
+	if ability.name == "Cloak" and ability.lasts and mech:GetAttribute("CloakSeen") ~= nil then
+		on = (Ability.cloakLeft(number(mech, "EnergyLeft"), ability.lasts))
+	end
+	return { label = Ability.LABELS[ability.name], wait = wait, on = on }
 end
 
 -- Whether the pilot is alive. After their mech is destroyed they are not, until they wake up as a new clone.
@@ -771,6 +774,10 @@ function Hud.start()
 		if isSaid and #lines > 0 then
 			table.remove(lines, 1)
 		end
+		-- The open menu lies over these lines on a phone.
+		if HangarMenu.coversTop() then
+			lines = {}
+		end
 		-- The band takes the place of the results lines, and of the plates below.
 		local results = HudText.results(shown)
 		resultsBand.show(results, shown, screen, coversResults)
@@ -788,8 +795,9 @@ function Hud.start()
 			-- With weapons out in the yard, a phone has them there.
 			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
 			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			goalCard.show(if isArmed and onTouch then nil else shown.goal, shown.bank)
-			if isArmed then
+			local isCovered = HangarMenu.coversTop()
+			goalCard.show(if (isArmed and onTouch) or isCovered then nil else shown.goal, shown.bank)
+			if isArmed or isCovered then
 				tip.show(nil, "")
 			else
 				tip.show(HudText.tip(shown))
@@ -849,7 +857,7 @@ function Hud.start()
 		-- Below the FIGHT button over a mech, and on an upright screen below the cards at the right.
 		local clear = FightButton.ends()
 		if showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y) then
-			clear = math.max(clear, HangarHead.below(gui))
+			clear = math.max(clear, HangarHead.below(gui), HangarMenu.columnEnds())
 		end
 		if clear > 0 then
 			teamRoom = math.max(teamRoom, clear + HEAD_GAP - 0.02 * screen.Y)

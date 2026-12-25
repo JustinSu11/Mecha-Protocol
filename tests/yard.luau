@@ -200,13 +200,20 @@ local parents = {}
 for _, name in { "MechHealth", "Practice", "Bounds", "ClearSpot", "Collisions", "Contact", "RamSpeed", "MoveGuard" } do
 	parents[name] = name
 end
-for _, name in { "Fights", "KillFeed", "MechAssembly", "WreckNotice", "Funnels" } do
+for _, name in { "Fights", "KillFeed", "MechAssembly", "WreckNotice", "Funnels", "Blades", "Cloaking" } do
 	parents[name] = name
 end
 environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
-	Fights = { record = function() end, loot = function() end, mended = function() end },
+	Fights = { record = function() end, mended = function() end },
+	-- Blades cut by themselves, as tests/blades.luau shows. Here only charges count.
+	Blades = { add = function() end },
+	Cloaking = {
+		isOn = function()
+			return false
+		end,
+	},
 	KillFeed = { send = function() end },
 	WreckNotice = { send = function() end },
 	Funnels = { went = function() end },
@@ -587,8 +594,9 @@ ram(stranger, own)
 isUntouched(own, "A stranger's ram into the first fight's target")
 stranger:SetAttribute("JammedUntil", nil)
 local full = health(own)
-shoot(owner, "JunkMachineGun", own.blocks[9].Position)
+shoot(owner, "JunkMachineGun", own.blocks[1].Position)
 assert(health(own) < full, "The first fight's target can't be hurt by its owner")
+assert(own.blocks[9].Parent == own, "The target lost its gun, so the next shots prove nothing")
 shoot(own, "JunkMachineGun", stranger.blocks[9].Position)
 isUntouched(stranger, "The first fight's target shooting a stranger")
 ram(own, stranger)

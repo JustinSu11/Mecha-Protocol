@@ -46,11 +46,9 @@ local function addLeaveButton(mech: Model): ScreenGui
 	end)
 	local function place()
 		local screen, tall = TvScale.size(gui), HangarMenu.tall()
-		-- On a phone the shop's button and the hamburger button are right below it.
-		local left = if EdgeColumn.folds(screen.X, screen.Y, tall)
-			then EdgeColumn.burger(screen.X, screen.Y, true).x
-			else EdgeColumn.LEFT
-		button.Position = UDim2.fromOffset(left, EdgeColumn.middle(0, screen.Y, true, tall))
+		-- The shop's button is right below it.
+		local left, y = EdgeColumn.place(EdgeColumn.LEAVE, screen.X, screen.Y, true, tall)
+		button.Position = UDim2.fromOffset(left, y)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()
@@ -77,17 +75,6 @@ local function addLeaveButton(mech: Model): ScreenGui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	place()
 	return gui
-end
-
--- One key starts and stops a repair. Phones get a button for it.
-local function bindRepair()
-	TouchButtons.bind("Repair", "Repair", true, function(_, state)
-		local ask = ReplicatedStorage:FindFirstChild("Repair")
-		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
-			ask:FireServer()
-		end
-		return Enum.ContextActionResult.Sink
-	end, Enum.KeyCode.R, Enum.KeyCode.ButtonX)
 end
 
 -- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
@@ -157,7 +144,6 @@ local function pilot(mech: Model)
 	MechCamera.follow(mech, root)
 	task.spawn(Trigger.arm, mech)
 	local leaveButton = addLeaveButton(mech)
-	bindRepair()
 	bindSpot()
 	bindSkate(mech)
 	-- Lost and repaired legs change whether it can skate.
@@ -391,7 +377,6 @@ local function pilot(mech: Model)
 		end
 		leaveButton:Destroy()
 		ContextActionService:UnbindAction("LeaveMech")
-		TouchButtons.unbind("Repair")
 		TouchButtons.unbind("Spot")
 		TouchButtons.unbind("Skate")
 		MechCamera.leave()

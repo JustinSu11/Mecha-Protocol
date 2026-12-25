@@ -9,6 +9,7 @@ local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Blades = require(script.Parent.Blades)
 local Contact = require(script.Parent.Contact)
 local MechHealth = require(script.Parent.MechHealth)
 local RamSpeed = require(script.Parent.RamSpeed)
@@ -220,6 +221,7 @@ function Collisions.add(mech: Model)
 	end
 	-- Repairs can add parts later.
 	mech.ChildAdded:Connect(watch)
+	Blades.add(mech, clashes)
 end
 
 return Collisions

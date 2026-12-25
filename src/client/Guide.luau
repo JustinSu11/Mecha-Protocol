@@ -29,14 +29,7 @@ local covered: FirstFight.Box? = nil
 
 local function readStage(): FirstFight.Stage?
 	local stage = Players.LocalPlayer:GetAttribute("Guide")
-	if
-		stage == "Walk"
-		or stage == "Aim"
-		or stage == "Break"
-		or stage == "Repair"
-		or stage == "Crate"
-		or stage == "Airlock"
-	then
+	if stage == "Walk" or stage == "Aim" or stage == "Break" or stage == "Crate" or stage == "Airlock" then
 		return stage
 	end
 	return nil
@@ -77,14 +70,12 @@ function Guide.read(): (FirstFight.Stage?, string)
 			-- From the server, because the mech itself can get here a moment later.
 			isPiloting = Players.LocalPlayer:GetAttribute("GuideOnFoot") ~= true,
 			hasAimed = hasAimed,
-			isRepairing = own ~= nil and own:GetAttribute("Repairing") == true,
 			hasCrateFailed = Guide.hasCrateFailed,
 			isMatchOn = match ~= nil and FirstFight.isMatchOn(match:GetAttribute("Phase")),
 			hasYard = match ~= nil and match:GetAttribute("HasYard") == true,
 			pad = {
 				open = KeyNames.pad(Enum.KeyCode.ButtonY),
 				fire = KeyNames.pad(Enum.KeyCode.ButtonR2),
-				repair = KeyNames.pad(Enum.KeyCode.ButtonX),
 			},
 		})
 end

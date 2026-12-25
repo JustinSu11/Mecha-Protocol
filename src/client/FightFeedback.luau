@@ -9,7 +9,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local FightFeel = require(Shared:WaitForChild("FightFeel"))
-local Repair = require(Shared:WaitForChild("Repair"))
+local FirstFight = require(Shared:WaitForChild("FirstFight"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Menders = require(script.Parent:WaitForChild("Menders"))
 local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
@@ -119,8 +119,19 @@ function FightFeedback.start()
 	notice.Size = UDim2.new()
 	notice.AutomaticSize = Enum.AutomaticSize.XY
 	notice.Visible = false
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	glass.Parent = gui.Parent
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent, glass.Parent = playerGui, playerGui
+
+	-- Where the buttons that pick a weapon are now.
+	local function kindsBox(): FirstFight.Box?
+		local bar = playerGui:FindFirstChild("WeaponBar")
+		local kinds = bar and bar:FindFirstChild("Kinds", true)
+		if not kinds or not kinds:IsA("GuiObject") or not kinds.Visible or kinds.AbsoluteSize.Y <= 0 then
+			return nil
+		end
+		local at, size = TvScale.at(kinds.AbsolutePosition - gui.AbsolutePosition), TvScale.size(kinds)
+		return { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
+	end
 
 	-- The armed mech's guns a moment ago, and those that broke off while the line about them shows.
 	local gunsOf: Instance? = nil
@@ -129,31 +140,34 @@ function FightFeedback.start()
 	local lostUntil = 0
 
 	local watched: Instance? = nil
-	local dealt, power, kills = 0, 1, 0
+	local dealt, power, taken, kills = 0, 1, 0, 0
 	local beat: number? = nil
 	local counted, markUntil, countUntil = 0, 0, 0
-	local flash = 0
+	local flash, hitAt = 0, 0
 	RunService.PreRender:Connect(function(step)
 		local now = os.clock()
 		local mech = mechs:FindFirstChild(name)
 		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
-		local nowKills = number(mech, "Kills", 0)
+		local nowTaken, nowKills = number(mech, "Taken", 0), number(mech, "Kills", 0)
 		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
 		if mech ~= watched then
-			watched, dealt, power, kills = mech, nowDealt, nowPower, nowKills
+			watched, dealt, power, taken, kills = mech, nowDealt, nowPower, nowTaken, nowKills
 		end
 		if nowDealt > dealt then
 			counted += nowDealt - dealt
 			markUntil, countUntil = now + MARK_FOR, now + COUNT_FOR
 			GameSounds.play("HitMark")
 		end
-		if nowPower < power then
-			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(power - nowPower)))
+		-- Power only goes down when a part breaks off, and most hits break nothing. The closing circle also breaks parts
+		-- off, but it isn't a hit: the edges already glow for as long as a mech is outside.
+		if nowTaken > taken then
+			flash = math.max(flash, PlayerSettings.flash(FightFeel.flash(math.max(power - nowPower, nowTaken - taken))))
+			hitAt = now
 		end
 		if nowKills > kills then
 			GameSounds.play("Kill")
 		end
-		dealt, power, kills = nowDealt, nowPower, nowKills
+		dealt, power, taken, kills = nowDealt, nowPower, nowTaken, nowKills
 
 		local armed = if mech and mech:GetAttribute("Armed") == true then mech else nil
 		local nowGuns = WeaponPick.guns(if armed then Carried.of(armed).guns else {})
@@ -178,7 +192,7 @@ function FightFeedback.start()
 		end
 		beat = nowBeat
 
-		flash = FightFeel.fade(flash, step)
+		flash = FightFeel.fade(flash, step, now - hitAt)
 		local strength = math.max(flash, if mech then FightFeel.pulse(nowPower, now) else 0)
 		for _, edge in edges do
 			edge.Visible = strength > 0
@@ -197,15 +211,11 @@ function FightFeedback.start()
 		local serverNow = workspace:GetServerTimeNow()
 		local jammed = Ability.left(number(mech, "JammedUntil", 0), serverNow)
 		local missed = Ability.left(number(mech, "SpotReadyAt", 0), serverNow)
-		local own, isGood = Repair.says(
-			mech ~= nil and mech:GetAttribute("Repairing") == true,
-			mech and mech:GetAttribute("RepairStopped"),
-			serverNow - number(mech, "RepairStoppedAt", 0)
-		)
-		status.Visible = spot ~= nil and (jammed > 0 or own ~= nil or squadmate ~= nil or missed > 0)
-		status.TextColor3 = if jammed > 0 or (own and not isGood)
+		local healed = FightFeel.healed(number(mech, "KillHealed", 0), serverNow - number(mech, "KillHealedAt", 0))
+		status.Visible = spot ~= nil and (jammed > 0 or healed ~= nil or squadmate ~= nil or missed > 0)
+		status.TextColor3 = if jammed > 0
 			then Ui.colors.short
-			elseif own or squadmate then Ui.colors.good
+			elseif healed or squadmate then Ui.colors.good
 			else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
@@ -214,17 +224,12 @@ function FightFeedback.start()
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0
 				then `Weapons jammed, {jammed} s`
-				elseif own then own
+				elseif healed then healed
 				elseif typeof(rebuilding) == "number" then `Rebuilding {math.round(rebuilding * 100)}%`
 				elseif squadmate then "Repairing"
 				else `Nobody spotted, {missed} s`
 		end
-		local words = FightFeel.lostGuns(
-			lost,
-			#guns,
-			mech ~= nil and mech:GetAttribute("InMatch") == true,
-			number(mech, "Scrap", 0)
-		)
+		local words = FightFeel.lostGuns(lost, #guns, mech ~= nil and mech:GetAttribute("InMatch") == true)
 		notice.Visible = spot ~= nil and words ~= nil
 		if spot then
 			local above = spot.Y - LOST_ABOVE
@@ -237,7 +242,8 @@ function FightFeedback.start()
 				above = if y < spot.Y then math.min(above, y - LOST_GAP) else above
 			end
 			notice.Text = words or ""
-			notice.Position = UDim2.fromOffset(spot.X, above)
+			local size = TvScale.size(notice)
+			notice.Position = UDim2.fromOffset(FightFeel.lostSpot(spot.X, above, size.X, size.Y, kindsBox()), above)
 		end
 	end)
 end

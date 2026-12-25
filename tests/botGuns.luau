@@ -10,7 +10,7 @@ local THINK = 0.1
 
 local clock = 0
 local think: (number) -> ()
-local shots: { { kind: string, at: number } } = {}
+local shots: { { kind: string, at: number, target: any } } = {}
 local airborne = false
 -- An arm punches what is within 70 studs, from DESIGN. The real reach has its own test.
 local PunchReach = {
@@ -22,6 +22,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Boost = require("../src/shared/Boost"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = {
 				step = function() end,
@@ -34,6 +35,7 @@ local services: { [string]: any } = {
 			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			PunchReach = PunchReach,
+			Saw = require("../src/shared/Saw"),
 			WeaponPick = require("../src/shared/WeaponPick"),
 		},
 	},
@@ -76,20 +78,23 @@ local siblings: { [string]: any } = {
 			return 1
 		end,
 	},
-	Scavenging = {
-		nearest = function() end,
-		held = function()
-			return 0
-		end,
-	},
 	Weapons = {
 		release = function() end,
 		isAirborne = function()
 			return airborne
 		end,
-		fire = function(mech)
-			table.insert(shots, { kind = mech:GetAttribute("Weapon"), at = clock })
+		fire = function(mech, target)
+			table.insert(shots, { kind = mech:GetAttribute("Weapon"), at = clock, target = target })
 			return {}
+		end,
+	},
+}
+-- A wreck hides everything of the enemy that is lower than this.
+local wreck = -math.huge
+local other = {
+	Instance = {
+		IsDescendantOf = function()
+			return false
 		end,
 	},
 }
@@ -104,13 +109,29 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 		require = function(module)
 			return module
 		end,
-		workspace = { Raycast = function() end },
+		workspace = {
+			Raycast = function(_, from, way)
+				return if (from + way).Y < wreck then other else nil
+			end,
+			GetServerTimeNow = function()
+				return clock
+			end,
+			-- Nobody ever touches.
+			GetPartBoundsInBox = function()
+				return {}
+			end,
+		},
 		RaycastParams = {
 			new = function()
 				return {}
 			end,
 		},
-		Enum = { RaycastFilterType = { Exclude = 1 } },
+		OverlapParams = {
+			new = function()
+				return {}
+			end,
+		},
+		Enum = { RaycastFilterType = { Exclude = 1, Include = 2 } },
 		Vector3 = Vector3,
 		os = {
 			clock = function()
@@ -123,8 +144,8 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 					NextNumber = function()
 						return 0
 					end,
-					NextInteger = function(_, a)
-						return a
+					NextInteger = function(_, low, high)
+						return math.random(low, high)
 					end,
 				}
 			end,
@@ -148,6 +169,8 @@ local function newMech(ids: { string }, at): any
 			Name = id,
 			Parent = mech,
 			Position = at,
+			CFrame = CFrame.new(at),
+			Size = Vector3.one * 10,
 			IsA = function()
 				return true
 			end,
@@ -165,6 +188,9 @@ local function newMech(ids: { string }, at): any
 	mech.SetAttribute = function(_, name, value)
 		attributes[name] = value
 	end
+	mech.GetBoundingBox = function()
+		return CFrame.new(at), Vector3.one * 100
+	end
 	return mech
 end
 
@@ -176,7 +202,7 @@ local function fight(ids: { string }, distance: number, speed: number?, inAir: b
 	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(speed or 0, 0, 0)
 	airborne = inAir == true
 	shots = {}
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
 		return { mech, enemy }
 	end)
 	for _ = 1, 60 / THINK do
@@ -203,19 +229,20 @@ end
 
 -- The bot walker with a cannon, a machine gun and two fists. It fired only its cannon, at any distance.
 local brawler = { "JunkCannon", "JunkMachineGun", "JunkFist", "JunkFist" }
-assert(fight(brawler, 3000) == "", "It fired at a mech that nothing it carries can reach")
-assert(fight(brawler, 1500) == "Cannon", "At 1,500 studs only the cannon reaches")
+assert(fight(brawler, 3200) == "", "It fired at a mech that nothing it carries can reach")
+assert(fight({ "JunkScattergun", "JunkCannon" }, 1500) == "Cannon", "At 1,500 studs only the cannon reaches")
 local used, shortest = fight(brawler, 600)
 assert(used == "Cannon MachineGun", `In reach of both guns it fired: {used}`)
--- A slow gun needs time: a missile alone locks for 1.5 seconds.
-assert(shortest >= 2, "It switches guns too fast for a slow one to fire")
+-- A slow gun needs time: a missile alone locks for 2.5 seconds.
+assert(shortest >= 3, "It switches guns too fast for a slow one to fire")
 assert(fight(brawler, 50) == "Fist", "Close enough to punch, it has to punch")
 
 -- The artillery mech fired only its mortar, which lands 2 seconds late.
 local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
 assert(fight(artillery, 1000, 40) == "MachineGun Missile", "Against a moving mech it should use the other two")
 assert(fight(artillery, 1000, 0) == "MachineGun Missile Mortar", "Against one that stands still, all three")
-assert(fight(artillery, 2400, 40) == "Mortar", "Only the mortar reaches that far")
+assert(fight(artillery, 2400, 40) == "Missile", "The machine gun doesn't reach that far")
+assert(fight({ "JunkMortar", "JunkMachineGun" }, 2400, 40) == "Mortar", "Only the mortar reaches that far")
 
 -- The walker against flyers fired only flak, which does little to a mech on the ground.
 local guard = { "JunkFlak", "JunkCannon" }
@@ -224,4 +251,64 @@ assert(fight(guard, 800, 40, true) == "Flak", "In the air flak suits")
 assert(fight(guard, 2300) == "Flak", "Past the cannon's reach flak is what there is")
 
 assert(fight({ "JunkBlade" }, 100) == "", "A mech without guns has nothing to fire")
-print("ok: bots use the gun that suits, all kinds they carry, punch up close and hold fire out of reach")
+
+-- An enemy behind a wreck, with only its top part above it. A player shoots at what sticks out, so a bot does too, and
+-- not at the wreck in front of the rest.
+local function ambush(height: number): number
+	wreck = height
+	local mech = newMech({ "JunkCannon" }, Vector3.zero)
+	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
+	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
+	airborne = false
+	shots = {}
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
+		return { mech, enemy }
+	end)
+	for _ = 1, 20 / THINK do
+		clock += THINK
+		think(THINK)
+	end
+	mech.PrimaryPart = nil
+	for _, shot in shots do
+		assert(shot.target.Y >= height, "It shot at the wreck instead of the part above it")
+	end
+	wreck = -math.huge
+	return #shots
+end
+-- It thinks ten times a second and reacts within half a second, so it shoots for most of the 20 seconds.
+assert(ambush(30) > 100, "It doesn't see a mech that sticks out from behind a wreck")
+assert(ambush(50) == 0, "It shoots at a mech that is hidden completely")
+
+-- It shoots at a mech in the open, and then that one ducks behind a wreck until only its top shows. It doesn't go on
+-- shooting at a part that is hidden now.
+do
+	wreck = -math.huge
+	local mech = newMech({ "JunkCannon" }, Vector3.zero)
+	local enemy = newMech({ "JunkFrame", "JunkFrame", "JunkFrame", "JunkCannon" }, Vector3.new(0, 0, -300))
+	enemy:GetChildren()[4].Position = Vector3.new(0, 40, -300)
+	Bots.add(mech, { miss = 0, reaction = 0.4 }, function()
+		return { mech, enemy }
+	end)
+	local function wait(seconds: number)
+		for _ = 1, seconds / THINK do
+			clock += THINK
+			think(THINK)
+		end
+	end
+	for _ = 1, 20 do
+		wreck = -math.huge
+		wait(2)
+		wreck = 30
+		shots = {}
+		wait(2)
+		for _, shot in shots do
+			assert(shot.target.Y >= 30, "It shoots at a part that ducked behind the wreck")
+		end
+	end
+	mech.PrimaryPart = nil
+	wreck = -math.huge
+end
+
+print(
+	"ok: bots use the gun that suits, all kinds they carry, punch up close, shoot what sticks out and hold fire out of reach"
+)

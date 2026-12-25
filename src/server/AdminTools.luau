@@ -1,9 +1,12 @@
 --!strict
 -- What the admin panel does. The remote in Remotes/Admin checks the sender and the request first.
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Docks = require(script.Parent.Docks)
@@ -129,7 +132,7 @@ function AdminTools.heal(userId: number): Result
 	if not player or not mech then
 		return result(false, "That player isn't piloting a mech")
 	end
-	MechHealth.repair(mech, math.huge, math.huge)
+	MechHealth.repair(mech)
 	return result(true, `Healed {player.Name}'s mech`)
 end
 
@@ -384,6 +387,43 @@ end
 function AdminTools.bots(squads: number): Result
 	Match.setBots(squads)
 	return result(true, AdminActions.botsLine(squads))
+end
+
+-- One step of the test of moving between servers, see client/MoveTest. "out" moves the admin to a new reserved server
+-- of this place, "back" to a public one, and "arena" loads the middle of the arena for them.
+function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
+	if step == "arena" then
+		local yard = workspace:FindFirstChild("SoloYard")
+		if not yard or not yard:IsA("Model") then
+			return result(false, "There is no arena")
+		end
+		local loaded = pcall(function()
+			admin:RequestStreamAroundAsync(yard:GetPivot().Position, 30)
+		end)
+		return result(loaded, if loaded then "" else "The arena didn't load")
+	end
+	if RunService:IsStudio() then
+		return result(false, "Only works in the published game")
+	end
+	local mech = Docks.piloted(admin)
+	if mech and mech:GetAttribute("InMatch") == true then
+		return result(false, "Not while your mech is in a match")
+	end
+	local moved, problem = pcall(function()
+		local options: TeleportOptions? = nil
+		if step == "out" then
+			local reserved = Instance.new("TeleportOptions")
+			reserved.ReservedServerId = HttpService:GenerateGUID(false)
+			options = reserved
+		end
+		TeleportService:TeleportAsync(game.PlaceId, { admin }, options)
+	end)
+	if moved then
+		return result(true, "")
+	end
+	warn(`Test move failed: {problem}`)
+	local flooded = string.find(tostring(problem), "Flood") ~= nil
+	return result(false, "Roblox didn't start the move", { flooded = flooded })
 end
 
 function AdminTools.shutdown(): Result

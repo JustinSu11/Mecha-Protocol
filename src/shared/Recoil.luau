@@ -6,7 +6,7 @@ local Parts = require("./Parts")
 local Recoil = {}
 
 -- A shot of this much damage counts as a heavy one, like a Junk-Grade Rebar Rifle.
-local HEAVY = 300
+local HEAVY = 360
 -- How far a gun's model slides back along its barrel, as a share of its length: the least for any shot and the most.
 local LEAST_KICK, MOST_KICK = 0.03, 0.15
 -- How far its muzzle tips up for each share of its length it slid back, in radians.
@@ -35,6 +35,16 @@ function Recoil.kick(gun: Parts.Gun, length: number): (number, number)
 	end
 	local share = math.clamp(LEAST_KICK + (MOST_KICK - LEAST_KICK) * weight(Recoil.shotDamage(gun)), 0, MOST_KICK)
 	return share * length, share * CLIMB
+end
+
+-- The same as a move in the space of the gun's model, where -Z is along the barrel. `shown` is how the model is turned in the
+-- world. Its muzzle tips up also when the model lies on its side, as on the roof, or hangs upside down.
+function Recoil.move(shown: CFrame, back: number, climb: number): CFrame
+	local sky = shown:VectorToObjectSpace(Vector3.yAxis)
+	local across = sky:Cross(Vector3.zAxis)
+	-- Straight up and down have no higher side.
+	local around = if across.Magnitude > 0.01 then across.Unit else Vector3.xAxis
+	return CFrame.new(0, 0, back) * CFrame.fromAxisAngle(around, climb)
 end
 
 -- How far a body rocks, in radians, for a shot of `damage` with `peak` for a heavy one, on a mech with `heft`.

@@ -3,6 +3,7 @@
 -- close to exploding. Strengths go from 0, nothing, to 1, solid red, and never get close to solid.
 local Damage = require("./Damage")
 local FirstFight = require("./FirstFight")
+local UiText = require("./UiText")
 local WeaponPick = require("./WeaponPick")
 
 local FightFeel = {}
@@ -11,17 +12,25 @@ local FightFeel = {}
 FightFeel.STATUS = { width = 180, height = 20 }
 -- From the aim spot to that line.
 local STATUS_AT = 34
+-- Seconds that line says what a kill repaired.
+local HEALED_FOR = 2.5
+-- Pixels between the line about lost guns and the weapon buttons beside it.
+local LOST_BESIDE = 6
 
 -- The pulse starts when this share of the mech's Power is left.
 FightFeel.DANGER = 0.4
 -- Seconds a flash takes to fade from its strongest.
 local FADE = 0.6
+-- Seconds after a hit in which a flash stays at least at its weakest. Hits that come quicker than this, such as a
+-- machine gun's, make one steady glow and don't blink. Two mechs that lean on each other trade a hit every half second.
+local HOLD = 0.55
 local WEAKEST_FLASH, STRONGEST_FLASH = 0.25, 0.7
 local PULSE, PULSE_SWING = 0.12, 0.12
 -- Pulses a second.
 local PULSE_RATE = 0.8
 
--- The flash for losing `lost` of the mech's Power in one hit, as a share from 0 to 1. A scratch still shows.
+-- The flash for a hit that took `lost` of the mech's Power or of its whole health, as a share from 0 to 1. A scratch
+-- still shows.
 function FightFeel.flash(lost: number): number
 	if lost <= 0 then
 		return 0
@@ -29,9 +38,10 @@ function FightFeel.flash(lost: number): number
 	return math.clamp(WEAKEST_FLASH + lost * 3, WEAKEST_FLASH, STRONGEST_FLASH)
 end
 
--- What is left of a flash after `seconds`.
-function FightFeel.fade(strength: number, seconds: number): number
-	return math.max(0, strength - seconds * STRONGEST_FLASH / FADE)
+-- What is left of a flash after `seconds`, when the last hit was `sinceHit` seconds ago.
+function FightFeel.fade(strength: number, seconds: number, sinceHit: number): number
+	local least = if sinceHit < HOLD then math.min(strength, WEAKEST_FLASH) else 0
+	return math.max(least, strength - seconds * STRONGEST_FLASH / FADE)
 end
 
 -- The pulse at `seconds` on any running clock, for a mech with `powerLeft` of its Power. Nothing while the mech is
@@ -50,9 +60,9 @@ function FightFeel.beat(powerLeft: number, seconds: number): number?
 end
 
 -- What a pilot reads when guns broke off their mech. `lost` has the kind of each, and `left` is how many guns remain.
--- Without any left it says what they can still do: only looted Scrap repairs in a match, and a practice arena has no
--- repairs, so there they drive out. Many guns lost at once make one line, not one each.
-function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, scrap: number): string?
+-- Without any left it says what they can still do: in a match only a kill or a squadmate repairs them, and out of a
+-- practice arena they just drive. Many guns lost at once make one line, not one each.
+function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean): string?
 	if #lost == 0 then
 		return nil
 	end
@@ -60,11 +70,14 @@ function FightFeel.lostGuns(lost: { string }, left: number, isInMatch: boolean, 
 	if left > 0 then
 		return what
 	end
-	local repair = if not isInMatch
-		then "leave the arena to repair"
-		elseif scrap < 1 then "find Scrap to repair"
-		else "stand still and repair"
-	return `{what}: NO GUNS LEFT\nRam them, or {repair}`
+	return `{what}: NO GUNS LEFT\nRam them{if isInMatch
+		then ", a kill repairs you"
+		else ", or leave the arena to repair"}`
+end
+
+-- What a pilot reads for a moment after a kill gave their mech `health` back, `age` seconds ago.
+function FightFeel.healed(health: number, age: number): string?
+	return if health >= 1 and age < HEALED_FOR then `Kill repair +{UiText.number(math.floor(health))}` else nil
 end
 
 -- Where the line under the crosshair goes: the middle of its top edge, in pixels. `x` and `y` are the aim spot on a
@@ -86,6 +99,22 @@ function FightFeel.statusSpot(
 		blocked = blocked or not (beside or box.bottom <= below or box.top >= below + tall)
 	end
 	return middle, if blocked and above >= 0 then above else math.max(0, math.min(below, height - tall))
+end
+
+-- The middle of the line above the crosshair about lost guns, `width` by `height` pixels with its lower edge at `bottom`.
+-- On a short phone the weapon buttons in `box` reach down to it, so it goes left of them.
+function FightFeel.lostSpot(x: number, bottom: number, width: number, height: number, box: FirstFight.Box?): number
+	local half = width / 2
+	if
+		not box
+		or box.bottom <= bottom - height
+		or box.top >= bottom
+		or box.left >= x + half
+		or box.right <= x - half
+	then
+		return x
+	end
+	return math.max(half, box.left - LOST_BESIDE - half)
 end
 
 return FightFeel

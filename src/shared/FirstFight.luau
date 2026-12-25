@@ -2,15 +2,13 @@
 -- The steps of a new player's first fight, what the HUD says in each, and where its marker goes on the screen.
 local FirstFight = {}
 
--- Walk to the practice arena, aim at the target and hit it, break it, repair, open the Rustbox, and get into a match: go to an
--- airlock, or press FIGHT in a hangar with a yard.
-export type Stage = "Walk" | "Aim" | "Break" | "Repair" | "Crate" | "Airlock"
+-- Walk to the practice arena, aim at the target and hit it, break it, open the Rustbox, and get into a match: go to an airlock,
+-- or press FIGHT in a hangar with a yard.
+export type Stage = "Walk" | "Aim" | "Break" | "Crate" | "Airlock"
 export type Facts = {
 	inArena: boolean,
 	wasHit: boolean,
 	isDestroyed: boolean,
-	-- Whether the player's own mech has nothing to repair.
-	isWhole: boolean,
 	hasOpened: boolean,
 	isReady: boolean,
 }
@@ -20,7 +18,6 @@ export type View = {
 	isPiloting: boolean,
 	-- Whether the crosshair was on the target already.
 	hasAimed: boolean,
-	isRepairing: boolean,
 	-- Whether the free Rustbox didn't open by itself, so the player has to do it in the shop.
 	hasCrateFailed: boolean,
 	-- Whether a match runs, so that no airlock takes anyone until it is over.
@@ -28,7 +25,7 @@ export type View = {
 	-- Whether the hangar has a yard in place of airlocks.
 	hasYard: boolean?,
 	-- The names of the buttons on the player's controller.
-	pad: { open: string, fire: string, repair: string },
+	pad: { open: string, fire: string },
 }
 
 -- How far the middle of the marker stays from the edges of the screen and from what else is on it, in pixels.
@@ -47,14 +44,12 @@ end
 
 -- The step after looking at the facts. Nothing once it is all done.
 function FirstFight.next(stage: Stage, facts: Facts): Stage?
-	if stage == "Repair" then
-		return if facts.isWhole then "Crate" else "Repair"
-	elseif stage == "Crate" then
+	if stage == "Crate" then
 		return if facts.hasOpened then "Airlock" else "Crate"
 	elseif stage == "Airlock" then
 		return if facts.isReady then nil else "Airlock"
 	elseif facts.isDestroyed then
-		return "Repair"
+		return "Crate"
 	elseif not facts.inArena then
 		return "Walk"
 	end
@@ -104,11 +99,6 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			else "Put your crosshair on the red mech"
 	elseif stage == "Break" then
 		return if isTouch then "Shoot it until it explodes" else "Shoot its parts off until it explodes"
-	elseif stage == "Repair" then
-		return if view.isRepairing
-			then "Repairing, stay still"
-			elseif isTouch then "Stand still and tap Repair"
-			else `Stand still and {pick(input, "press R", "", `press {view.pad.repair}`)} to repair`
 	elseif view.isMatchOn then
 		return if isTouch then "Next match after this one" else "The next match opens after this one"
 	end

@@ -34,4 +34,9 @@ function Steering.turn(steer: string, share: number): number
 	return 1
 end
 
+-- The slowest share of its top speed at which it still turns as fast as it can, and so in the least room.
+function Steering.easy(steer: string): number
+	return if steer == "car" then 1 / Pace elseif steer == "tank" then 0 else 1
+end
+
 return Steering

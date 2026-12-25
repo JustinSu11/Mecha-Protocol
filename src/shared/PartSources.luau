@@ -77,4 +77,12 @@ function PartSources.missing(build: BuildRules.Build, owned: { [string]: number 
 	return lines
 end
 
+-- What the builder says about a build that was just copied. Only parts the player is missing are gray.
+function PartSources.copied(build: BuildRules.Build, owned: { [string]: number }): string
+	local first = if #PartSources.short(build, owned) > 0
+		then "Get the gray parts from the list or remove them, then save."
+		else "Copied. Save it to keep it."
+	return `{first} Colors you don't have are left off. Exit to keep your old build.`
+end
+
 return PartSources

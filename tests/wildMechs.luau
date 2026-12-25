@@ -175,20 +175,21 @@ for number, build in mechs do
 		end
 		local chance = random(20)
 		if chance == 1 and alive() then
-			local scrap = random(200)
-			local spent = Repair.step(state, random(), scrap)
-			check(spent >= 0 and spent <= scrap + 1e-6, `A repair cost {spent} of {scrap} Scrap`)
+			-- What a small mech's destruction gives back.
+			local given = random(2000)
+			local _, restored = Repair.mend(state, given)
+			check(restored >= 0 and restored <= given + 1e-6, `A repair of {given} gave {restored} health`)
 			fine()
 		elseif chance == 2 and alive() then
 			Damage.refillShield(state, Damage.SHIELD_WAIT, random() * 3)
 			Damage.restoreShield(state)
 			fine()
 		end
-		-- Halfway through, a squad's repairs make it whole again, once.
+		-- Halfway through, destroying a bigger mech makes it whole again, once.
 		if not repaired and alive() and hits > 3 and Damage.powerLeft(state) < 0.7 then
 			repaired = true
-			timed("Repair.step", function()
-				return Repair.step(state, 1e9, math.huge), 0
+			timed("Repair.mend", function()
+				return Repair.mend(state, math.huge), 0
 			end)
 			check(Repair.next(state) == nil and Repair.condition(state) > 1 - 1e-9, "A repaired mech isn't whole")
 			check(math.abs(Damage.powerLeft(state) - 1) < 1e-9, "A repaired mech is missing Power")
@@ -209,9 +210,8 @@ for number, build in mechs do
 		local result = Damage.hit(state, index, 1000)
 		check(result.dealt == 0 and #result.lost == 0, "A dead mech still takes hits")
 	end
-	local spent, joined = Repair.step(state, 1e9, math.huge)
-	local mended, gave = Repair.mend(state, 1e9)
-	check(spent == 0 and #joined == 0 and #mended == 0 and not gave, "A dead mech can be repaired")
+	local mended, gave = Repair.mend(state, math.huge)
+	check(#mended == 0 and gave == 0, "A dead mech can be repaired")
 	check(not Damage.restoreShield(state), "A dead mech gets its shield back")
 	check(same(state.health, healths) and same(state.attached, on), "A dead mech changed")
 

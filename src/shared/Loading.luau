@@ -30,10 +30,10 @@ end
 Loading.TIPS = table.freeze({
 	"A mech explodes when 25% of its Power is left. Shoot off its strongest parts first.",
 	"Shoot off the block that holds a gun or a leg, and that part drops off with it.",
-	"Scrap you pick up pays for repairs. Stand still while you repair.",
-	"Scrap you still hold when the match ends goes home with you.",
+	"Destroy a mech and yours is fully repaired. Lost parts come back too.",
+	"You earn Scrap for time survived, damage dealt and squadmates repaired.",
 	"Every weapon is good at one range or one job. Close in on long guns.",
-	"In the last two minutes the arena closes in. Outside it you can't repair.",
+	"In the last two minutes the arena closes in. Outside it nothing repairs your mech.",
 	"The lifts stay raised, so you can see where other squads came up.",
 })
 

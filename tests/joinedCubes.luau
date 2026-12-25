@@ -365,7 +365,7 @@ assert(hurt > 20 and count(covered(fixed)) < #build, "Cubes all over the mech br
 local rounds = 0
 while MechHealth.condition(fixed) < 1 and rounds < 5000 do
 	rounds += 1
-	MechHealth.repair(fixed, 1, math.huge)
+	MechHealth.repair(fixed, 40)
 	covered(fixed)
 end
 assert(count(covered(fixed)) == #build, "Every part is back")
@@ -423,6 +423,10 @@ assert(not mech.Parent, "The mech explodes in the end")
 -- up the server for a tenth of a second and more.
 do
 	local Weapons = load("src/server/Weapons")
+	local ids: { string } = {}
+	for index, placed in build do
+		ids[index] = placed.id
+	end
 	local struck = spawnMech()
 	-- Away from the other mechs of this test.
 	struck:PivotTo(CFrame.new(-2000, 0, 0))
@@ -453,12 +457,32 @@ do
 		end
 		return realSplit(mech, parts, block, out)
 	end
-	local at = struck:GetPivot().Position
+	-- In the middle of its first medium cube.
+	local cube = assert(table.find(ids, "JunkCube"))
+	local at = Vector3.zero
+	for _, box in MechHealth.boxes(covered(struck)[cube]) do
+		at = if box.index == cube then box.frame.Position else at
+	end
 	shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
+	-- A Forbidden shell deals 90 damage, once to each mech, and a medium cube has 32 health.
 	local standing = count(covered(struck))
 	Weapons.fire(gunner, at, 1)
+	local after = count(covered(struck))
+	assert(after < standing and after >= standing - 3, `One shell broke {standing - after} cubes`)
+	-- One strong enough to break many.
+	local gun = assert(Parts.list.ForbiddenLauncher.gun)
+	local usual = gun.damage
+	gun.damage = 2000
+	splits = 0
+	table.clear(before)
+	for _, block in blocksOf(struck) do
+		before[block] = true
+	end
+	launcher:SetAttribute("ReadyAt", nil)
+	Weapons.fire(gunner, struck:GetPivot().Position, 2)
+	gun.damage = usual
 	MechAssembly.split = realSplit
-	assert(splits > 0 and count(covered(struck)) < standing - 10, "The shell broke many cubes")
+	assert(splits > 0 and count(covered(struck)) < after - 10, "The shell broke many cubes")
 	finishMoment()
 	remove(struck)
 	remove(gunner)
@@ -585,6 +609,18 @@ pass(2.7)
 assert(shieldLeft() > 100 and shieldLeft() < 200, `Half full after 12.5 seconds, not {shieldLeft()} of 300`)
 MechHealth.hitPart(guarded, 1, 50, shooter, "Shot")
 local after = shieldLeft()
+-- A hit that breaks nothing, also one on the shield, still counts for the red flash, and a bigger one counts for more.
+do
+	local function taken(amount: number): number
+		local before = guarded:GetAttribute("Taken")
+		MechHealth.hitPart(guarded, 1, amount, shooter, "Shot")
+		return guarded:GetAttribute("Taken") - before
+	end
+	local small, big = taken(1), taken(3)
+	assert(small > 0 and math.abs(big - 3 * small) < 1e-9, `The hits counted {small} and {big}`)
+	assert(guarded:GetAttribute("PowerLeft") == 1, "Nothing broke off")
+	after = shieldLeft()
+end
 pass(9.8)
 assert(shieldLeft() == after, "A hit stops the refill")
 pass(5.5)
@@ -609,6 +645,9 @@ assert(math.abs(drained:GetAttribute("Shield") - math.ceil(300 - whole * 0.02)) 
 assert(MechHealth.condition(drained) == 1, "No part is hurt while the shield holds")
 local seconds = 1
 while not exploded and seconds < 200 do
+	-- None of it is a hit. In Studio on 2026-12-25, the screen flashed and a hit sounded every second outside.
+	local hits = (drained:GetAttribute("Hits") or 0) + drained:GetAttribute("Taken")
+	assert(hits == 0, "The circle feels like being shot")
 	MechHealth.wear(drained, 0.02)
 	seconds += 1
 end
@@ -634,6 +673,93 @@ for _, id in { "JunkCube", "HeavyJunkCube", "LightJunkCube", "CompactJunkCube" }
 	assert(painted == red and kept == surface, `{id} loses its paint or its pattern`)
 	local _, covered = look(id, nil, 1)
 	assert(covered == "", `{id} shows its pattern through a finish`)
+end
+
+-- Every kill repairs the mech that made it completely, as docs/DESIGN.md says. Parts that broke off come back too.
+do
+	local starter = load("src/shared/StarterKit").build
+	local function healthOf(parts: any): number
+		local sum = 0
+		for _, placed in parts do
+			sum += Parts.list[placed.id].health
+		end
+		return sum
+	end
+	local function spawnStarter(): any
+		local small = MechAssembly.create(starter, CFrame.new(0, 0, 0))
+		small:SetAttribute("Armed", true)
+		small.Parent = world
+		MechHealth.add(small, starter, nothing)
+		return small
+	end
+	-- Takes parts off all over a mech, about half of its health.
+	local function hurtBadly(victim: any)
+		for index, placed in build do
+			if placed.id == "JunkCube" and index % 2 == 0 then
+				MechHealth.hitPart(victim, index, health, shooter, "Shot")
+			end
+		end
+		finishMoment()
+		assert(MechHealth.condition(victim) < 0.7, "The test needs a badly hurt mech")
+	end
+	local function destroy(victim: any, parts: any, by: any, how: string)
+		for index in parts do
+			if victim.Parent then
+				MechHealth.hitPart(victim, index, 1e6, by, how)
+			end
+		end
+		assert(not victim.Parent, "It survived")
+	end
+	local all = healthOf(build)
+	local killer = spawnMech()
+	local function missing(): number
+		return (1 - MechHealth.condition(killer)) * all
+	end
+
+	-- However the other mech was destroyed, and also when it had much less health than the killer lost. It waits until the
+	-- shot is through.
+	for _, case in
+		{
+			{ how = "Shot", spawn = spawnMech, parts = build },
+			{ how = "Ram", spawn = spawnMech, parts = build },
+			{ how = "Shot", spawn = spawnStarter, parts = starter },
+		}
+	do
+		local how = case.how
+		hurtBadly(killer)
+		local gone, before = missing(), MechHealth.condition(killer)
+		assert(gone > healthOf(starter), "The test needs more damage than a starter mech has health")
+		destroy(case.spawn(), case.parts, killer, how)
+		assert(MechHealth.condition(killer) == before, "It healed in the middle of the shot")
+		finishMoment()
+		assert(MechHealth.condition(killer) == 1 and count(covered(killer)) == #build, `A {how} kill left it damaged`)
+		assert(math.abs(killer:GetAttribute("KillHealed") - gone) <= 1, "The pilot reads the wrong number")
+		oneBody(killer)
+	end
+
+	-- Everybody's targets in the yard, and a kill from outside the closing circle, repair nothing. Nor does a mech that
+	-- somebody else destroyed.
+	local function givesNothing(victim: any, by: any, why: string)
+		local was = MechHealth.condition(killer)
+		destroy(victim, starter, by, "Shot")
+		finishMoment()
+		assert(MechHealth.condition(killer) == was, why)
+	end
+	hurtBadly(killer)
+	local target = spawnStarter()
+	target:SetAttribute("Target", true)
+	givesNothing(target, killer, "A target in the yard repaired it")
+	givesNothing(spawnStarter(), shooter, "It got health for somebody else's kill")
+	killer:SetAttribute("Outside", true)
+	givesNothing(spawnStarter(), killer, "It was repaired outside the circle")
+	killer:SetAttribute("Outside", nil)
+
+	-- A mech that is destroyed in the moment of its own kill stays gone.
+	local winner = spawnStarter()
+	destroy(spawnStarter(), starter, winner, "Ram")
+	destroy(winner, starter, shooter, "Shot")
+	finishMoment()
+	assert(not winner.Parent and MechHealth.condition(winner) == 0, "A destroyed mech was repaired")
 end
 
 print(

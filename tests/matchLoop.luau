@@ -14,6 +14,8 @@ local launches = 0
 local published: any = nil
 -- What the screens were told while the arena was being changed.
 local duringRebuild: { any } = {}
+-- The phase on the screens while the last survivor came back to the hangar.
+local whenDocked: any = nil
 
 local function breaks(step: string, player: any?)
 	local who = broken[step]
@@ -148,6 +150,7 @@ modules.Docks = {
 		return nil
 	end,
 	dock = function(player)
+		whenDocked = published and published:GetAttribute("Phase")
 		breaks("dock", player)
 		mechs[player] = nil
 		bays[player] = true
@@ -170,13 +173,6 @@ modules.Dome = {
 		return 1800
 	end,
 }
-modules.Scavenging = {
-	held = function()
-		return 0
-	end,
-	begin = noop,
-	finish = noop,
-}
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
 modules.RandomItemPolicy = {
@@ -194,7 +190,12 @@ modules.FriendsHere = {
 		return 0
 	end,
 }
+-- What runs before the save of someone who leaves is stored.
+local beforeLeaving: (any) -> () = noop
 modules.PlayerData = {
+	beforeLeaving = function(run)
+		beforeLeaving = run
+	end,
 	get = function()
 		return { xp = 1000, feats = {}, builds = { {} }, selected = 1 }
 	end,
@@ -378,6 +379,32 @@ for _, step in { "handOver", "dock" } do
 	runUntil("Break")
 end
 
+-- Someone who drops out in the middle of a fight gets what they earned until then: 100 for 500 damage and 250 for the kill,
+-- as the design doc says, and no win bonus. The moment they lived adds next to nothing. The end of the match doesn't pay
+-- them again.
+broken = {}
+launch()
+beforeLeaving(cal)
+assert(paid[cal] == nil, "Someone who left during the launch was paid")
+fight()
+beforeLeaving(cal)
+beforeLeaving(cal)
+local dropped = paid[cal]
+assert(dropped >= 350 and dropped <= 360, `Someone who dropped out got {dropped} Scrap`)
+cal.Parent, mechs[cal].Parent = nil, nil
+table.remove(players, 3)
+tick()
+Match.command("end")
+runUntil("End")
+assert(paid[cal] == dropped and paid[ada] and paid[bea], `Paid {paid[cal]} after they left`)
+local before = paid[ada]
+beforeLeaving(ada)
+runUntil("Break")
+beforeLeaving(ada)
+assert(paid[ada] == before, `Leaving after the match paid once more: {paid[ada]}`)
+cal.Parent = true
+table.insert(players, cal)
+
 -- What the HUD shows about one player fails. The match goes on.
 broken = { mates = "Ada" }
 launch()
@@ -408,6 +435,8 @@ fight()
 Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
+-- A paid survivor on foot while the fight still seems to run would get the card of a destroyed mech.
+assert(whenDocked == "End", `The survivors come back while the screens still show {whenDocked}`)
 
 -- Changing the arena takes a few seconds. The results close when their 10 seconds are up, not after it.
 table.clear(duringRebuild)

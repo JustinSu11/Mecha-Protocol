@@ -261,6 +261,8 @@ Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop'
 | Match & me | [match-pc](admin/AdminMatch.jpg) | [match-phone](admin/AdminMatchPhone.jpg) |
 | Bans | [bans-pc](admin/AdminBans.jpg) | [bans-phone](admin/AdminBansPhone.jpg) |
 
+[The move test](admin/AdminMoveTest.jpg), PC at the left and phone at the right: the TEST MOVING row in the This server card, the bar while it runs and the result card. The whole design is Claude's choice.
+
 ## Clans
 
 Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after the clan screens of Mini War and Blade Ball. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/JSigqX1JaEoxXFqS12feSb), which only Justin can open. Names and numbers are sample data. The rules are in [Clans](../DESIGN.md#clans).
@@ -290,9 +292,21 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 | Pilot wheel, from [the emote design](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), approved by Justin on 2026-12-21 | [interact-wheel](emotes/interact-wheel.jpg), its icons are `icons/wheel-*.png`. Its Report slice was dropped |
 | Squad invite | [squad-invite](stats/squad-invite.jpg) |
 
+## Pilot outfits
+
+Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Searching the Marketplace, with what the pilot wears at the left | [search](outfit/search.jpg) |
+| Skin colors | [skin](outfit/skin.jpg) |
+| Saved outfits and codes, with one X pressed once | [saved](outfit/saved.jpg) |
+
+On an upright phone the five tabs get a line of their own, and the search moves below the pilot.
+
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
 
 ## Fight HUD: weapon energy
 
@@ -314,6 +328,10 @@ Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Roboc
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
 
+## Fight HUD: a kill repairs
+
+Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../DESIGN.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
+
 ## Fight HUD: who wrecked you
 
 Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
@@ -322,3 +340,7 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 | --- | --- | --- |
 | Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
 | Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |
+
+## The yard: the big screens
+
+Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. While a fight is on, the screens show the [scores](yard/scores.jpg) of the best five squads, and the strips the time and the mechs that are left. Until the results close, LIVE says FINAL. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.

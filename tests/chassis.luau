@@ -31,10 +31,10 @@ for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
 	end
 end
 
--- Robocraft's own numbers, from https://wikiwiki.jp/robocraftjp/Chassis. Ours stand to each other the same way, up to
+-- Robocraft's own numbers in its last version, from the sheet that DESIGN links. Ours stand to each other the same way, up to
 -- what rounding to a whole health point and a tenth of weight changes.
 local ROBOCRAFT: { [string]: Numbers } = {
-	Medium = { power = 1, health = 2000, weight = 10 },
+	Medium = { power = 1, health = 2100, weight = 10 },
 	Heavy = { power = 1, health = 2800, weight = 70 },
 	Light = { power = 1, health = 1500, weight = 0.8 },
 	Compact = { power = 3, health = 4500, weight = 2.5 },

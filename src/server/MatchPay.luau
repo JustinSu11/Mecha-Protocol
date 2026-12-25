@@ -14,7 +14,6 @@ local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
 local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
-local Scavenging = require(script.Parent.Scavenging)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 local Showcase = require(script.Parent.Showcase)
 
@@ -87,15 +86,15 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	local isWin = won == true
 	local normal = Fights.payout(mech, isWin)
 	paid[player] = normal
-	-- Server boosts, Overtime and friends on the server add to the normal pay, never to the Scrap still held from the arena.
+	-- Server boosts, Overtime and friends on the server add to the normal pay.
 	local payout = ServerBoosts.apply(normal)
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
-	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
+	local scrap = payout.scrap + overtime + friends
 	local save = PlayerData.get(player)
-	local held = if save then save.xp else nil
-	local boosted = if held then Levels.matchXp(held, payout.xp) else payout.xp
-	local unboosted = if held then Levels.matchXp(held, normal.xp) else normal.xp
+	local before = if save then save.xp else nil
+	local boosted = if before then Levels.matchXp(before, payout.xp) else payout.xp
+	local unboosted = if before then Levels.matchXp(before, normal.xp) else normal.xp
 	local xp = earn(player, scrap, boosted, unboosted)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
@@ -166,8 +165,8 @@ local function payRest(player: Player, mech: Model, before: Rewards.Payout, won:
 	end
 end
 
--- Call when a player's mech is destroyed. `isAlone` is whether nobody is left in the squad to win it. Safe to call on
--- every tick.
+-- Call when a player's mech is destroyed, or when they leave the game in the middle of a match. `isAlone` is
+-- whether nobody who is left can win it for them. Safe to call on every tick.
 function MatchPay.out(player: Player, mech: Model, build: BuildRules.Build?, isAlone: boolean)
 	if not paid[player] then
 		pay(player, mech, build, if isAlone then false else nil)

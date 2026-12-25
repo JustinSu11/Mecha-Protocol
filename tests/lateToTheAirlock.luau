@@ -69,6 +69,9 @@ local function thing(position: any): any
 	value.PivotTo = function(self, frame)
 		self.frame = frame
 	end
+	value.GetExtentsSize = function()
+		return Vector3.new(60, 100, 60)
+	end
 	value.FindFirstChild = noop
 	return value
 end
@@ -250,6 +253,7 @@ modules.Squads = {
 	end,
 }
 modules.ArenaRotation = nothing
+modules.BlastWalls = nothing
 modules.Funnels = nothing
 modules.MechHealth = nothing
 modules.MoveGuard = nothing
@@ -260,7 +264,6 @@ modules.Dome = {
 }
 modules.ClanHall = nothing
 modules.Showcase = nothing
-modules.Scavenging = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
 for _, name in

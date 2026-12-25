@@ -1,19 +1,25 @@
 --!strict
--- What a bot decides: who it fights, how well it aims, where it walks and when it repairs. No Roblox objects, so Lune can test it.
+-- What a bot decides: who it fights, how well it aims, and where it walks. No Roblox objects, so Lune can test it.
 local BotBrain = {}
 
 -- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
--- fires. It stops to repair once it has less than `repairsBelow` of its health left, from 0 to 1.
-export type Skill = { miss: number, reaction: number, repairsBelow: number }
+-- fires. `holds` is for how many seconds a melee bot stays on its enemy before it backs out and comes again, because blades
+-- can't miss.
+export type Skill = { miss: number, reaction: number, holds: number }
+-- What this needs to know about a part on a mech, from `Parts.list`.
+export type Fitted = { cut: number?, gun: { range: number, punch: boolean?, mend: boolean? }? }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
-BotBrain.EASIEST = { miss = 8, reaction = 1.5, repairsBelow = 0.4 } :: Skill
-BotBrain.HARDEST = { miss = 2, reaction = 0.4, repairsBelow = 0.8 } :: Skill
+BotBrain.EASIEST = { miss = 8, reaction = 1.5, holds = 0.3 } :: Skill
+BotBrain.HARDEST = { miss = 2, reaction = 0.4, holds = 4 } :: Skill
 
 -- How much of the way to the hardest an easy bot can be.
 local EASY_SHARE = 1 / 4
 -- A bot only leaves the mech it is fighting for one that is much closer, so it doesn't switch back and forth.
 local MUCH_CLOSER = 0.6
+-- However far its guns reach, a bot fights as if they reached this many studs. Its aim is off by degrees, so from
+-- farther away almost nothing would hit.
+local FIGHTS_WITHIN = 1200
 -- The shares of its range that a bot stays between.
 local NEAR, FAR = 0.4, 0.8
 -- How far off its target a bot on wheels or tracks points while it weaves, in degrees. Up to 45, no gun is blocked by
@@ -22,8 +28,20 @@ local WEAVE = 40
 -- It drives backward once it is the first share of its range away, so it stays about as far off as a walking bot that
 -- circles, and ahead again from the second one, so it can still brake inside its range.
 local WEAVE_NEAR, WEAVE_FAR = 0.7, 0.74
--- With less Scrap than this, a repair isn't worth standing still for.
-local LEAST_SCRAP = 20
+-- With this share of its Power left or less, a bot looks for a weak enemy: a kill repairs it.
+local HURT = 0.6
+-- How close a mech gets for its blades to touch, and one without any weapon.
+BotBrain.TOUCHING = 10
+-- A bot against its enemy that last used a weapon within this many seconds is fighting, and isn't stuck.
+local HIT_LATELY = 2
+-- A melee bot boosts until the closest part of its enemy is this many studs away, or on wheels or tracks, which take longer
+-- to turn back, until its middle is this many. It starts with at least this share of its meter.
+local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 375, 0.5
+-- An enemy runs when it gets away at more than this share of the bot's own speed.
+local RUNS = 0.3
+-- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
+-- drive, until it points at it as closely as this, in radians.
+local INSIDE, LINED_UP = 10, math.rad(20)
 -- A flying bot wants its feet this many studs over the ground, each one a bit differently, and lets them be this far
 -- off before it rises or sinks. It stays this far under its ceiling.
 local CRUISE_LOW, CRUISE_HIGH, CRUISE_SLACK = 100, 140, 10
@@ -37,7 +55,7 @@ function BotBrain.skill(roll: number): Skill
 	return {
 		miss = easiest.miss + (hardest.miss - easiest.miss) * roll,
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
-		repairsBelow = easiest.repairsBelow + (hardest.repairsBelow - easiest.repairsBelow) * roll,
+		holds = easiest.holds + (hardest.holds - easiest.holds) * roll,
 	}
 end
 
@@ -64,10 +82,48 @@ function BotBrain.miss(skill: Skill, distance: number, roll: number): number
 	return math.tan(math.rad(skill.miss)) * distance * roll
 end
 
--- Whether to stop for a repair. `condition` is how much of its health the mech has left, from 0 to 1. `isSafe` is when
--- it sees no enemy and wasn't hit for a moment.
-function BotBrain.wantsRepair(skill: Skill, condition: number, scrap: number, isSafe: boolean): boolean
-	return isSafe and scrap >= LEAST_SCRAP and condition < skill.repairsBelow
+-- How far away an enemy counts for a bot, in studs. A hurt bot counts a weak one as closer, because destroying that one
+-- repairs it. `own` and `theirs` are how much of their Power each has left, from 0 to 1.
+function BotBrain.feelsLike(distance: number, own: number, theirs: number): number
+	return if own <= HURT then distance * theirs else distance
+end
+
+-- The range a bot keeps its distance by, from how far all its guns reach.
+function BotBrain.distance(reach: number): number
+	return math.min(reach, FIGHTS_WITHIN)
+end
+
+-- How far off a bot wants to be, in studs, for the parts its mech still has, and whether it fights up close. It does
+-- while its blades and punching arms are at least as many as its other guns, and then has to get as close as the one with
+-- the shortest reach needs. Otherwise it stands where all its guns hit, and not farther than the bot can aim.
+function BotBrain.range(parts: { Fitted }): (number, boolean)
+	local melee, guns = 0, 0
+	local close, all = math.huge, math.huge
+	for _, part in parts do
+		local gun = part.gun
+		if gun then
+			all = math.min(all, gun.range)
+		end
+		if part.cut then
+			melee += 1
+			close = math.min(close, BotBrain.TOUCHING)
+		elseif gun and gun.punch then
+			melee += 1
+			close = math.min(close, gun.range)
+		elseif gun and not gun.mend then
+			guns += 1
+		end
+	end
+	if melee > 0 and melee >= guns then
+		return close, true
+	end
+	return if all == math.huge then BotBrain.TOUCHING else BotBrain.distance(all), false
+end
+
+-- Whether a melee bot that is against its enemy is fighting there, and so doesn't count as stuck. `sinceHit` is how many
+-- seconds ago it last cut, punched or fired. One that gets nowhere there backs out and comes again.
+function BotBrain.isHitting(isMelee: boolean, sinceHit: number): boolean
+	return isMelee and sinceHit < HIT_LATELY
 end
 
 -- How high over the ground a flying bot wants to be, in studs. `roll` goes from 0 to 1.
@@ -89,14 +145,34 @@ function BotBrain.risesFirst(over: number, lift: number, speed: number, away: nu
 	return (CLEAR - over) / lift > away / speed
 end
 
--- Where to walk, as shares of full speed: toward the target, and sideways around it. `side` is 1 or -1.
-function BotBrain.walk(distance: number, range: number, side: number): (number, number)
-	if distance > range * FAR then
+-- Where to walk, as shares of full speed: toward the target, and sideways around it. `side` is 1 or -1. A melee bot
+-- goes straight ahead however close it is, because `distance` is from middle to middle and big mechs touch far apart.
+function BotBrain.walk(distance: number, range: number, side: number, isMelee: boolean?): (number, number)
+	if isMelee or distance > range * FAR then
 		return 1, 0
 	elseif distance < range * NEAR then
 		return -0.7, side * 0.7
 	end
 	return 0, side
+end
+
+-- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left.
+-- Close to its enemy it lets go, or it shoots past, unless that one runs: `away` is how fast it gets away, as a share of the
+-- bot's own speed. Once `meter` is empty it lets go too, or it never fills again. Not with thrusters, though: `thrusts` says
+-- that it has some, and they push for as long as the key is held. `strafes` is whether it walks any way it likes, and `isOn`
+-- whether it holds the key now.
+function BotBrain.boosts(
+	isClosingIn: boolean,
+	far: number,
+	strafes: boolean,
+	meter: number,
+	isOn: boolean,
+	away: number,
+	thrusts: boolean
+): boolean
+	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND
+	local hasBoost = thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
+	return isClosingIn and (far > closest or away > RUNS) and hasBoost
 end
 
 -- Wheels and tracks can't step sideways, so in range they weave: they point off their target and drive ahead up to the
@@ -109,6 +185,18 @@ function BotBrain.gear(distance: number, range: number, gear: number): number
 		return -1
 	end
 	return gear
+end
+
+-- The gear of a melee bot on wheels or tracks on its way to a spot `far` studs away and `off` radians to one side. Ahead it
+-- can't turn to anything inside `circle`, the radius of the tightest circle it drives, and would go around it forever.
+-- So it backs up until it points at it.
+function BotBrain.lineUp(far: number, off: number, circle: number, gear: number): number
+	if gear < 0 then
+		return if off > LINED_UP then -1 else 1
+	end
+	local aside, ahead = far * math.sin(off), far * math.cos(off)
+	local inside = circle - math.sqrt((aside - circle) ^ 2 + ahead ^ 2)
+	return if inside > INSIDE then -1 else 1
 end
 
 -- Which way it points while it weaves, as shares toward the target and sideways around it, like `walk`. `side` is 1 or

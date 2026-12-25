@@ -14,8 +14,6 @@ for _, name in names do
 	-- Roblox's sun rises at 6, stands highest at 12 and sets at 18.
 	local height = 90 - math.abs(sky.clock - 12) * 15
 	assert(height >= 30, `{name}: the sun stands {height} degrees high, so heaps shade the ground like at sunset`)
-	-- Measured in Studio: up to here a mech keeps at least 70% of its contrast across the hangar's yard, 6,400 studs away.
-	assert(sky.air.density <= 0.12, `{name}: the haze hides a mech on the other side of the yard`)
 	for _, light in { sky.ambient, sky.outdoors } do
 		local mean = (light.R + light.G + light.B) / 3
 		assert(mean >= 0.5, `{name}: the shade gets {mean} of the light, so dark mechs lose their shape in it`)

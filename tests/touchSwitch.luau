@@ -193,7 +193,7 @@ local function expect(...: string)
 	assert(table.concat(heard, ", ") == wanted, `heard "{table.concat(heard, ", ")}" instead of "{wanted}"`)
 	table.clear(heard)
 end
-local PILOT = { "Repair", "Ability", "Boost", "Sink", "Fire" }
+local PILOT = { "Ability", "Boost", "Sink", "Fire" }
 for _, name in PILOT do
 	TouchButtons.bind(name, name, true, listen, "key")
 end
@@ -238,12 +238,72 @@ assert(not bound.Fire and not screen:FindFirstChild("Fire"), "Fire stays after t
 input.PreferredInput = Keys
 assert(not screen.Enabled, "the buttons stay after switching back to the mouse")
 
+-- FIRE is only there for a mech that was built with a gun. One that lost its guns keeps it, because a repair can bring
+-- them back.
+local shown: { [string]: boolean } = {}
+local function anything(): any
+	return setmetatable({}, {
+		__index = function()
+			return function()
+				return anything()
+			end
+		end,
+	})
+end
+local Trigger = luau.load(fs.readFile("src/client/Trigger.luau"), {
+	debugName = "Trigger",
+	environment = {
+		game = {
+			GetService = function()
+				return {
+					WaitForChild = function()
+						return {
+							WaitForChild = function() end,
+							IsA = function()
+								return true
+							end,
+						}
+					end,
+				}
+			end,
+		},
+		script = {
+			Parent = {
+				WaitForChild = function(_, name)
+					return name
+				end,
+			},
+		},
+		require = function(name)
+			if name ~= "TouchButtons" then
+				return anything()
+			end
+			return {
+				bind = function(action, _, withButton)
+					shown[action] = withButton
+				end,
+			}
+		end,
+		task = { spawn = function() end },
+		Enum = enums,
+	},
+})()
+for kinds, wanted in { [""] = false, ["Machine Gun"] = true } do
+	Trigger.arm({
+		Parent = true,
+		GetAttribute = function()
+			return kinds
+		end,
+	})
+	assert(shown.Fire == wanted, `A mech with "{kinds}" gets the FIRE button: {shown.Fire}`)
+end
+
 -- Every action with a touch button goes through the module.
 local sources = ""
 for _, name in { "Pilot", "Trigger", "Emotes" } do
 	sources ..= fs.readFile(`src/client/{name}.luau`)
 end
-for _, name in { '"Repair"', '"Skate"', '"Ability"', '"Boost"', '"Sink"', '"Fire"', "ACTION" } do
+for _, name in { '"Skate"', '"Ability"', '"Boost"', '"Sink"', '"Fire"', "ACTION" } do
 	assert(string.find(sources, `TouchButtons.bind({name}`, 1, true), `{name} has no touch button of ours`)
 	assert(not string.find(sources, `ContextActionService:UnbindAction({name}`, 1, true), `{name} leaves its button`)
 end

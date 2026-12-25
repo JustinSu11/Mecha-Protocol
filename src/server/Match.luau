@@ -22,7 +22,6 @@ local Muster = require(script.Parent.Muster)
 local PlayerData = require(script.Parent.PlayerData)
 local Queue = require(script.Parent.Queue)
 local ReadyCheck = require(script.Parent.ReadyCheck)
-local Scavenging = require(script.Parent.Scavenging)
 local Squads = require(script.Parent.Squads)
 local TryDrive = require(script.Parent.TryDrive)
 local Standings = require(script.Parent.Standings)
@@ -67,6 +66,18 @@ local function countBots(mechs: number, squads: number, size: number, airlocks: 
 		return math.clamp(airlocks - math.max(Squads.count(), squads), 0, adminBots)
 	end
 	return BotPlan.count(mechs, squads, size, Squads.count(), airlocks, needed)
+end
+
+-- Whether one of these players is still new, so the bots go easy on everyone.
+local function isEasy(players: { Player }): boolean
+	local fought: { number } = {}
+	for _, player in players do
+		guard(`Reading the fights of {player.UserId}`, function()
+			local save = PlayerData.get(player)
+			table.insert(fought, if save then save.feats.Fights or 0 else 0)
+		end)
+	end
+	return BotPlan.isEasy(fought)
 end
 
 local function isTooStrong(mech: Model, limit: number): boolean
@@ -155,10 +166,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function hangar(): BotSquads.Hangar
 		local piloted: { Model } = {}
 		local homes: { Vector3 } = {}
+		local docked: { Player } = {}
 		for _, player in Players:GetPlayers() do
 			local mech, home = Docks.piloted(player), Docks.homeOf(player)
 			if home then
 				table.insert(homes, home)
+				table.insert(docked, player)
 			end
 			if mech then
 				table.insert(piloted, mech)
@@ -171,6 +184,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			homes = homes,
 			size = squadSize,
 			spacing = if typeof(spacing) == "number" then spacing else 0,
+			isEasy = isEasy(docked),
 		}
 	end
 	local fighters: { [Player]: Model } = {}
@@ -357,7 +371,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		guard("Readying the closing circle", function()
 			ArenaStorm.start(yard, published)
 		end)
-		local mechs: { Model } = {}
 		for player, mech in fighters do
 			guard(`Starting the fight for {player.UserId}`, function()
 				if Docks.piloted(player) == mech then
@@ -365,7 +378,6 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					Fights.begin(mech)
 					MechHealth.newFight(mech)
 					mech:SetAttribute("Armed", true)
-					table.insert(mechs, mech)
 				end
 			end)
 		end
@@ -375,22 +387,15 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					Fights.begin(mech)
 					MechHealth.newFight(mech)
 					mech:SetAttribute("Armed", true)
-					table.insert(mechs, mech)
 				end
 			end)
 		end
-		guard("Laying out the Scrap", function()
-			Scavenging.begin(yard, mechs)
-		end)
-		local fought: { number } = {}
+		local players: { Player } = {}
 		for player in fighters do
-			guard(`Reading the fights of {player.UserId}`, function()
-				local save = PlayerData.get(player)
-				table.insert(fought, if save then save.feats.Fights or 0 else 0)
-			end)
+			table.insert(players, player)
 		end
 		guard("Starting the bots", function()
-			BotSquads.start(enemiesOf, BotPlan.isEasy(fought))
+			BotSquads.start(enemiesOf, isEasy(players))
 		end)
 	end
 
@@ -506,6 +511,13 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	Players.PlayerRemoving:Connect(function(player)
 		if fighters[player] then
 			Funnels.leftMatch(player, clock.phase)
+		end
+	end)
+	-- Justin decided on 2026-12-24 that someone who drops out in the middle of a fight gets what they earned until then.
+	PlayerData.beforeLeaving(function(player)
+		local mech = fighters[player]
+		if mech and clock.phase == "Fight" then
+			MatchPay.out(player, mech, launchedWith[player], true)
 		end
 	end)
 
@@ -635,7 +647,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 					winner = announceWinner()
 				end)
 				payEveryone(winner)
-				guard("Clearing the Scrap", Scavenging.finish)
+				-- Bringing everyone back takes a moment. The screens hear first that the fight is over, or a survivor who is
+				-- paid and out of their mech would look like someone whose mech got destroyed.
+				published:SetAttribute("Phase", clock.phase)
+				published:SetAttribute("TimeLeft", math.ceil(clock.timeLeft))
 				returnFighters()
 			elseif entered == "Break" then
 				-- Changing the arena takes a few seconds, so the results close before it starts.

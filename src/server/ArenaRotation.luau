@@ -155,7 +155,6 @@ function Rotation.prepareBreak(yard: Model)
 	for index, choice in plan.slots do
 		local template = child(modules, choice.module)
 		assert(template:IsA("Model") and template.PrimaryPart, `Missing module pivot for {choice.module}`)
-		assert(#child(template, "ScrapSpots"):GetChildren() > 0, `Missing Scrap spots in {choice.module}`)
 		templates[index] = template
 	end
 	Launch.reset(yard)
@@ -181,10 +180,6 @@ function Rotation.prepareBreak(yard: Model)
 		slot:SetAttribute("Slot", index)
 		slot:SetAttribute("ModuleId", choice.module)
 		slot:SetAttribute("QuarterTurns", choice.turns)
-		local markers = child(slot, "ScrapSpots"):GetChildren()
-		for _, marker in markers do
-			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
-		end
 		slot:PivotTo(
 			Arenas.frame(yard)
 				* CFrame.new(choice.x, choice.y, choice.z)

@@ -8,6 +8,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+-- First, so it notes the time the scripts started before the other modules load. See its top.
+local MoveTest = require(script.Parent:WaitForChild("MoveTest"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AdminActions = require(Shared:WaitForChild("AdminActions"))
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -42,6 +44,8 @@ local THUMB = 96
 local TOAST_FOR, BANNER_FOR = 4, 8
 -- Seconds between two reloads of the player list while it shows.
 local RELOAD_EVERY = 2
+-- Its place in the hangar's menu, after all others.
+local MENU_ORDER = 9
 -- How long a switch takes to slide, the same as the window's pop.
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -416,6 +420,7 @@ function AdminScreen.start()
 		return
 	end
 	local admin: RemoteFunction = remote
+	task.spawn(MoveTest.start, admin)
 
 	local gui = Instance.new("ScreenGui")
 	TvScale.fit(gui)
@@ -432,13 +437,22 @@ function AdminScreen.start()
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
+	-- On foot in the hangar it is the last button in the menu instead, because Justin wants only three at the left edge.
+	local folded = HangarMenu.edgeButton(gui, "ADMIN")
+	local setFolded = HangarMenu.addEdge(folded, MENU_ORDER)
+	local isFolded = false
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
 	-- It would also cover the heading of a hangar window, the leaderboard or the match results.
 	RunService.PreRender:Connect(function()
+		if isFolded ~= HangarMenu.isOnFoot() then
+			isFolded = not isFolded
+			setFolded(isFolded)
+		end
 		open.Visible = ProximityPromptService.Enabled
 			and not HangarMenu.isOpen()
 			and not HangarMenu.showsResults()
 			and not Tablet.isOpen()
+			and not isFolded
 	end)
 
 	local stage = Instance.new("Frame")
@@ -1090,6 +1104,19 @@ function AdminScreen.start()
 		end)
 	end)
 
+	local moveEnd = noteRow(
+		server,
+		"Moves you to a new server and back ten times and shows how long it took. Takes about five minutes.",
+		3,
+		48
+	)
+	button(moveEnd, "TEST MOVING", "Main", 170, 2).Activated:Connect(function()
+		confirm("Start the test? Keep the game open for about five minutes.", "TEST MOVING", function()
+			frame.Visible = false
+			MoveTest.begin()
+		end)
+	end)
+
 	local announce = card(right, "ANNOUNCE TO THIS SERVER", 4)
 	caption(announce, "MESSAGE", 1)
 	local sendRow = line(announce, 2)
@@ -1315,17 +1342,19 @@ function AdminScreen.start()
 			avoid(control)
 		end
 		local screen = TvScale.size(gui)
-		local corner = EdgeColumn.admin(screen.X, screen.Y, HangarMenu.tall())
-		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
+		local x, y = EdgeColumn.admin(screen.X, screen.Y)
+		local home: ScreenFit.Box = { x = x, y = y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)
-	open.Activated:Connect(function()
+	local function toggle()
 		frame.Visible = not frame.Visible
 		if frame.Visible then
 			Ui.pop(frame)
 			pick(current)
 		end
-	end)
+	end
+	open.Activated:Connect(toggle)
+	folded.Activated:Connect(toggle)
 	Pad.onBack(window.close, function()
 		frame.Visible = false
 		closeCover()

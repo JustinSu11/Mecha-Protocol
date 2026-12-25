@@ -147,7 +147,7 @@ assert(shows(function() end))
 assert(shows(function(facts)
 	facts.lesson = "Airlock"
 end))
-for _, lesson in { "Walk", "Aim", "Break", "Repair", "Crate" } do
+for _, lesson in { "Walk", "Aim", "Break", "Crate" } do
 	assert(not shows(function(facts)
 		facts.lesson = lesson
 	end), `FIGHT shows during the step {lesson} of the first fight`)
@@ -184,14 +184,13 @@ assert(HudText.queued(inYard(false, 0)) == nil)
 assert(show("Launch", 15, true, 0) == "Reaching the arena in 0:15")
 assert(show("Fight", 360, true, 2) == "Time left 6:00\n2 squads alive")
 assert(show("Fight", 60, true, 1) == "Time left 1:00\n1 squad alive")
-local fighter: HudText.Fighter =
-	{ score = 620, dealt = 120, powerLeft = 0.62, shield = 0, scrap = 12, repairing = false }
+local fighter: HudText.Fighter = { score = 620, dealt = 120, powerLeft = 0.62, shield = 0 }
 local fight = show("Fight", 60, true, 2, fighter)
-assert(fight == "Time left 1:00\n2 squads alive\nScore 620   Damage 120\nPower 62%, explodes at 25%\nScrap 12")
-fighter = { score = 0, dealt = 0, powerLeft = 0.251, shield = 75, scrap = 3, repairing = true }
+assert(fight == "Time left 1:00\n2 squads alive\nScore 620   Damage 120\nPower 62%, explodes at 25%")
+fighter = { score = 0, dealt = 0, powerLeft = 0.251, shield = 75 }
 fight = show("Fight", 60, true, 2, fighter)
 assert(string.find(fight, "Power 26%,", 1, true), "It can't show 25% while the mech still works")
-assert(string.find(fight, "explodes at 25%\nShield 75\nScrap 3, repairing", 1, true))
+assert(string.find(fight, "explodes at 25%\nShield 75", 1, true))
 local finish = show("End", 5, true, 1)
 local feat = "Last One Standing! You got Subwoofer"
 local loot = `You earned 110 Scrap and 220 XP\nNew crate: Warden Crate\n{feat}\nLevel 2: Rustbox, a Rivet Gun`
@@ -315,14 +314,14 @@ for _, line in waiting do
 end
 
 small.phase = "Fight"
-small.fighter = { score = 0, dealt = 0, powerLeft = 0.62, shield = 75, scrap = 3, repairing = false }
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.62, shield = 75 }
 local fighting = HudText.lines(small)
 local powerLine = find(fighting, "Power 62%")
 assert(powerLine.bar == 0.62 and powerLine.mark == 0.25 and powerLine.tone == "Good")
-assert(find(fighting, "Shield 75").tone == "Shield" and find(fighting, "Scrap 3").tone == "Scrap")
-small.fighter = { score = 0, dealt = 0, powerLeft = 0.5, shield = 0, scrap = 3, repairing = false }
+assert(find(fighting, "Shield 75").tone == "Shield")
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.5, shield = 0 }
 assert(find(HudText.lines(small), "Power 50%").tone == "Warn")
-small.fighter = { score = 0, dealt = 0, powerLeft = 0.3, shield = 0, scrap = 3, repairing = false }
+small.fighter = { score = 0, dealt = 0, powerLeft = 0.3, shield = 0 }
 assert(find(HudText.lines(small), "Power 30%").tone == "Bad")
 
 -- The lines and the plain text never disagree.
@@ -367,6 +366,13 @@ assert(find(HudText.lines(small), "EMP").text == "EMP ready")
 assert(find(HudText.compactLines(small), "EMP").tone == "Good")
 small.phase = "End"
 assert(not string.find(HudText.compact(small), "EMP", 1, true))
+-- A cloak that is on says how long it still lasts instead, also on a phone.
+small.phase = "Fight"
+small.ability = { label = "Cloak", wait = 0, on = 12 }
+assert(find(HudText.lines(small), "Cloak").text == "Cloaked, 12 s")
+assert(find(HudText.compactLines(small), "Cloak").text == "Cloaked, 12 s")
+small.ability = { label = "Cloak", wait = 9 }
+assert(find(HudText.lines(small), "Cloak").text == "Cloak in 9 s")
 small.phase, small.ability = "Break", nil
 
 -- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.

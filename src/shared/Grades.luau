@@ -66,7 +66,7 @@ local parts: { [string]: { string } } = {
 		"Worldstrider",
 	},
 	SpiderLeg = {
-		"Rake Crawler",
+		"Hull Crawler",
 		"Alley Crawler",
 		"Picket Crawler",
 		"Recon Crawler",
@@ -350,6 +350,19 @@ local parts: { [string]: { string } } = {
 		"Vanishing Point",
 		"Pillar of Light",
 		"Elsewhere",
+	},
+	Cloak = {
+		"Dust Sheet",
+		"Tinted Glass",
+		"Smoke Screen",
+		"Camo Net",
+		"Fog of War",
+		"Cloak and Dagger",
+		"Whiteout",
+		"Fata Morgana",
+		"Hollow Shroud",
+		"Total Eclipse",
+		"Never Was",
 	},
 	Emp = {
 		"Fridge Magnet",

@@ -47,8 +47,8 @@ for id, part in Parts.list do
 	assert(farthest and farthest >= 1.25 * (gun.range + 320), `{id} hits from out of hearing`)
 end
 assert(GameSound.fire("JunkLegs") == nil)
--- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.37 seconds. None of them cuts another off.
-assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
+-- Four machine guns fire 10 shots a second, and a shot lasts 0.37 seconds. None of them cuts another off.
+assert(list.MachineGun.most >= 10 * 0.37)
 -- Whoever hears a cannon fire also hears it hit.
 assert(list[GameSound.armor("JunkCannon")].farthest == list.Cannon.farthest)
 
@@ -64,7 +64,7 @@ end
 
 -- A harder hit is louder, and one bullet is still heard.
 local hit = GameSound.hit
-assert(hit(300) > hit(120) and hit(120) == 1 and hit(120) > hit(9) and hit(0) > 0 and hit(100000) <= 1.5)
+assert(hit(360) > hit(224) and hit(224) == 1 and hit(224) > hit(32) and hit(0) > 0 and hit(100000) <= 1.5)
 assert(GameSound.clash(200) == 1 and GameSound.clash(20) < 1 and GameSound.clash(1) > 0 and GameSound.clash(9999) == 1)
 -- A small hop is only heard as steps, and a deep fall is louder than a short one.
 assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(120) > GameSound.land(70))
@@ -336,14 +336,14 @@ wait(0.15)
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
-assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 0)
-assert(fire({ gun = gun("JunkRailgun", Vector3.new(3000, 0, 0)) }) == 1)
+assert(fire({ gun = gun("JunkScattergun", Vector3.new(3000, 0, 0)) }) == 0)
+assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 1)
 wait(1)
 local mech, enemy = {}, {}
 local left = gun("JunkMachineGun", near, mech)
 
--- Four machine guns on a mech fire 27 times a second. They are heard as one fast gun, not as an echo, and are louder than
--- one gun alone. Another mech's gun counts for itself.
+-- Shots of one mech that come 27 times a second are heard as one fast gun, not as an echo, and are louder than one gun
+-- alone. Another mech's gun counts for itself.
 local four = {}
 for index = 1, 4 do
 	four[index] = gun("JunkMachineGun", near, mech)
@@ -360,6 +360,12 @@ assert(loud > 1.2 * alone and loud < 1.5 * alone, "Four guns are as loud as one,
 wait(0.1)
 fire({ gun = four[1] }, { gun = gun("JunkMachineGun", near, enemy) })
 assert(#heard == 2 and heard[2].volume == alone, "One mech's gun silences another's")
+wait(1)
+-- Four machine guns fire 10 times a second, and each of their shots is heard.
+for shot = 0, 9 do
+	assert(fire({ gun = four[shot % 4 + 1] }) == 1 and heard[1].volume == alone, "A shot of four guns is lost")
+	wait(0.1)
+end
 wait(1)
 fire({ gun = four[1] })
 wait(0.02)

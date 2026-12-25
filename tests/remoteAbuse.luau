@@ -118,10 +118,14 @@ local world = StandIns.server({
 			return {}
 		end,
 	}),
+	["server/Outfits"] = watched(
+		"Outfits",
+		{ start = function() end },
+		{ of = { "", nil, {} }, wear = { true }, offer = { true }, share = { "ABCDEFGH" } }
+	),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
 	["server/Queue"] = watched("Queue", {}, { join = { true } }),
-	["server/Scavenging"] = watched("Scavenging", {}),
 	["server/Showcase"] = watched("Showcase", { start = function() end, knows = yes }, {
 		board = { {} },
 		browse = { {} },
@@ -413,9 +417,9 @@ local REAL: { [string]: { any } } = {
 	MarkForbidden = { "" },
 	OpenCrate = { "Rustbox", "Weapon", true },
 	OrderEmotes = { {} },
+	Outfit = { "open" },
 	PickWeapon = { "Railgun" },
 	QuickTravel = { "Shop" },
-	Repair = {},
 	SaveBuild = { {} },
 	SaveSchemes = { {} },
 	SaveSettings = { {} },
@@ -466,6 +470,18 @@ for _, entry in remotes do
 	docked = name ~= "LeaveMech"
 	if name == "SaveBuild" then
 		args = { StandIns.copy(save.builds[save.selected]) }
+	end
+	-- A real call in which one number is none. The garbage above only hits these by luck.
+	for index, value in args do
+		if type(value) == "number" then
+			for _, wrong in { nan, inf, -inf } do
+				local swapped = table.clone(args)
+				swapped[index] = wrong
+				world.now += 100
+				call(name, remote, swapped, #args)
+				world.pass(0)
+			end
+		end
 	end
 	local function marks(): string
 		local attributes = {}

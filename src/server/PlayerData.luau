@@ -18,6 +18,7 @@ local FirstSteps = require(ReplicatedStorage.Shared.FirstSteps)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Outfit = require(ReplicatedStorage.Shared.Outfit)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
 local PartGoal = require(ReplicatedStorage.Shared.PartGoal)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
@@ -259,8 +260,22 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	return ok and stored, not ok
 end
 
+-- Pays out what someone who leaves still gets, before their save is stored for the last time.
+local lastPay: ((Player) -> ())? = nil
+
+-- Sets what runs right before the save of someone who leaves is stored. It must not wait.
+function PlayerData.beforeLeaving(run: (Player) -> ())
+	lastPay = run
+end
+
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
+	if lastPay then
+		local ok, problem = pcall(lastPay, player)
+		if not ok then
+			warn(`Paying {player.UserId}, who leaves, failed: {problem}`)
+		end
+	end
 	-- A newer visit already read the store, so this one must not be kept to write later.
 	if writable[player] and newest[player.UserId] == player then
 		unstored[player.UserId] = saves[player]
@@ -375,6 +390,31 @@ function PlayerData.orderEmotes(player: Player, ids: { string })
 		save.emotes = ids
 		player:SetAttribute(Emotes.ORDER, table.concat(ids, ","))
 	end
+end
+
+-- Keeps an outfit that has passed Outfit.read. Returns all of the player's, or nothing if they have no room left.
+function PlayerData.keepOutfit(player: Player, text: string): { string }?
+	local save = saves[player]
+	if not save then
+		return nil
+	end
+	-- Saving the same one again changes nothing, also with no room left.
+	if not table.find(save.outfits, text) then
+		if #save.outfits >= Outfit.MOST_SAVED then
+			return nil
+		end
+		table.insert(save.outfits, text)
+	end
+	return save.outfits
+end
+
+-- Deletes one of the player's outfits. Returns the ones that are left.
+function PlayerData.dropOutfit(player: Player, at: number): { string }
+	local save = saves[player]
+	if save and save.outfits[at] then
+		table.remove(save.outfits, at)
+	end
+	return if save then save.outfits else {}
 end
 
 -- Their device reads its settings from these.

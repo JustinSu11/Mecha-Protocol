@@ -8,17 +8,17 @@ local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local LiftSites = {}
 
 -- The least room between the middle of a lift and the hangar ring, so none comes up right outside an airlock.
-local FROM_RING = 700
+local FROM_RING = 580
 -- One random place is tried in each square of this size, in studs.
-local STEP = 90
+local STEP = 225
 -- Free ground around the lift, and how much the ground may rise or fall under it.
 local MARGIN = 10
 local UNEVEN = 4
 -- How far apart the rays are that feel for the ground.
 local FEEL = 30
 -- Nothing in the arena is taller than this, or deeper than that.
-local SKY = 900
-local DEEPEST = 200
+local SKY = 1700
+local DEEPEST = 500
 -- A lift faces the middle of the arena, give or take this many radians.
 local TURN = 0.8
 -- The map marks level ground it keeps free for a lift with parts that have this tag.

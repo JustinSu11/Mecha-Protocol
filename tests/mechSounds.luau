@@ -8,7 +8,10 @@ local Levels = require("../src/shared/Levels")
 local Parts = require("../src/shared/Parts")
 local Vector3 = roblox.Vector3
 
-local environment = setmetatable({ Color3 = roblox.Color3, Vector3 = Vector3 }, { __index = getfenv() })
+-- The time that the server gives everybody.
+local serverNow = 100
+
+local environment = setmetatable({ Color3 = roblox.Color3 }, { __index = getfenv() })
 local IndoorLight = luau.load(fs.readFile("src/shared/IndoorLight.luau"), { environment = environment })()
 
 local function signal(): any
@@ -146,6 +149,9 @@ local function start(name: string)
 			end,
 			workspace = {
 				CurrentCamera = camera,
+				GetServerTimeNow = function()
+					return serverNow
+				end,
 				FindFirstChild = function(_, child)
 					return if child == "BuilderStage" and isBuilding then stage else nil
 				end,
@@ -226,7 +232,7 @@ local function id(job: string): string
 end
 
 -- A mech at rest is silent. One that jumps, thrusts and falls is heard at each of these moments, once.
-local walker, body = mech("7", { id("Thruster"), id("Missile") }, { Shield = 100, Scrap = 5 })
+local walker, body = mech("7", { id("Thruster"), id("Missile") }, { Shield = 100 })
 look(walker)
 assert(said() == "" and next(kept) == nil)
 grounded, body.AssemblyLinearVelocity = false, Vector3.new(0, 40, 0)
@@ -287,10 +293,13 @@ look(walker)
 assert(said() == "MissileLock")
 walker.children.JunkMissile.set("Charging", nil)
 look(walker)
-walker.set("Repairing", true)
+-- A kill that repairs a mech is heard for a moment.
+walker.set("KillHealedAt", serverNow)
 look(walker)
 assert(said() == "" and kept.Repair == 1)
-walker.set("Repairing", false)
+walker.set("KillHealedAt", serverNow - 5)
+look(walker)
+assert(said() == "" and kept.Repair == nil, "The repair is heard long after the kill")
 
 -- Wheels and tracks are heard while they roll, and legs only when they skate.
 local car, chassis = mech("8", { id("Wheel"), id("Track") }, { Shield = 0 })
@@ -326,13 +335,6 @@ car.set("Shield", 50)
 look(car)
 assert(said() == "" and next(kept) == nil)
 
--- Scrap that comes in is heard, and Scrap that a repair takes isn't. Neither is anyone else's.
-walker.set("Scrap", 9)
-walker.set("Scrap", 7)
-car.set("Scrap", 1)
-car.set("Scrap", 9)
-assert(said() == "Scrap")
-
 -- The pilot plugs in, and unplugs when the server takes the mech away. Coming home from a match is silent.
 walker.set("Piloted", true)
 assert(said() == "PlugIn")
@@ -346,8 +348,8 @@ look(trainee)
 leave(trainee)
 leave(car)
 assert(said() == "")
-fighter.set("Scrap", 1)
-fighter.set("Scrap", 2)
+fighter.set("Shield", 1)
+fighter.set("Shield", 0)
 assert(said() == "", "A mech that is gone is still heard")
 
 -- A match, from the last seconds in the hangar to the end.
@@ -366,16 +368,6 @@ assert(said() == "Creak")
 camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3.new(0, 8, 1300)
 pass(0.1)
 assert(kept.Hangar and not kept.Arena, "Behind the hangar door it sounds like the hangar")
--- The hangar for mechs of 33 cubes has a yard in its middle, and the arenas stand 16,200 studs away.
-yard.set("HangarMiddle", Vector3.zero)
-camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 200, 2500), Vector3.new(0, 100, 2300)
-pass(0.1)
-assert(kept.Hangar and not kept.Arena, "The yard sounds like the arena")
-camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 50, 16200), Vector3.new(0, 50, 16200)
-pass(0.1)
-assert(kept.Arena and not kept.Hangar, "The arena sounds like the hangar")
-yard.set("HangarMiddle", nil)
-camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3.new(0, 8, 1300)
 local pilot = mech("7", { id("Cannon") }, {})
 local function count(phase: string): string
 	state.set("Phase", phase)

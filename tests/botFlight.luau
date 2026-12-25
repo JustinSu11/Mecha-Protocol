@@ -94,6 +94,9 @@ local environment: { [string]: any } = {
 				NextNumber = function()
 					return roll
 				end,
+				NextInteger = function(_, low)
+					return low
+				end,
 			}
 		end,
 	},
@@ -129,6 +132,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = {
 		Shared = {
 			Aim = require("../src/shared/Aim"),
+			Boost = require("../src/shared/Boost"),
 			Flight = Flight,
 			MechDrive = MechDrive,
 			Pace = require("../src/shared/Pace"),
@@ -174,12 +178,6 @@ local siblings: { [string]: any } = {
 		hitSince = none,
 		condition = function()
 			return 1
-		end,
-	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
 		end,
 	},
 	Weapons = { release = none },
@@ -331,7 +329,7 @@ local function fight(height: number, walks: boolean?): any
 	local mech, enemy = newMech(), newMech()
 	enemy.PrimaryPart.Position = Vector3.new(0, stats.height, -100000)
 	roll = height
-	Bots.add(mech, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = math.huge }, function()
 		return { mech, enemy }
 	end, false, walks)
 	return mech

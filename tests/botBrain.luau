@@ -23,11 +23,16 @@ assert(BotBrain.easySkill(0).miss == BotBrain.EASIEST.miss)
 local best = BotBrain.easySkill(1)
 assert(best.miss > middle.miss and best.reaction > middle.reaction and best.miss < easy.miss, "Easy bots aim too well")
 
--- It only stops to repair when it is safe, damaged enough for its skill and has Scrap. A better bot stops earlier.
-assert(BotBrain.wantsRepair(easy, 0.3, 200, true) and not BotBrain.wantsRepair(easy, 0.6, 200, true))
-assert(BotBrain.wantsRepair(hard, 0.6, 200, true) and not BotBrain.wantsRepair(hard, 1, 200, true))
-assert(not BotBrain.wantsRepair(hard, 0.3, 200, false), "A bot stopped to repair in the middle of a fight")
-assert(not BotBrain.wantsRepair(hard, 0.3, 0, true), "A bot stopped to repair without Scrap")
+-- A badly hurt bot goes for a weak enemy that is a bit farther off, because destroying it repairs the bot. One that is
+-- fine just takes the nearest.
+local function picks(own: number): string?
+	return BotBrain.pick({
+		Weak = BotBrain.feelsLike(500, own, 0.4),
+		Whole = BotBrain.feelsLike(300, own, 1),
+	}, nil)
+end
+assert(picks(0.4) == "Weak" and picks(1) == "Whole", "A hurt bot doesn't look for a kill")
+assert(BotBrain.feelsLike(500, 1, 0.4) == 500)
 
 -- It comes closer, circles at a good distance and backs off when it is too close. It never walks faster than a player.
 for _, side in { -1, 1 } do
@@ -42,6 +47,12 @@ for _, side in { -1, 1 } do
 		assert(ahead * ahead + aside * aside <= 1)
 	end
 end
+-- It fights from within 960 studs, also with guns that reach 2,260, because it aims too badly for more. With a scattergun
+-- it still has to come as close as that needs.
+local far = BotBrain.distance(2260)
+assert(BotBrain.walk(1000, far, 1) == 1, "A bot stands farther off than it can aim")
+assert(BotBrain.walk(900, far, 1) == 0, "A bot comes closer than it has to")
+assert(BotBrain.walk(700, BotBrain.distance(750), 1) == 1, "A bot with a scattergun stands too far off")
 -- On wheels and tracks it drives ahead until it is close and backward until it is far again, so it never stops.
 assert(BotBrain.gear(900, 1000, -1) == 1 and BotBrain.gear(100, 1000, 1) == -1)
 assert(BotBrain.gear(720, 1000, 1) == 1 and BotBrain.gear(720, 1000, -1) == -1)

@@ -63,8 +63,10 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `Explode` | A mech explodes. The biggest moment of a fight | 5 s | 1 |
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
 | `Emp` | An EMP goes off and switches the weapons around it off | 2 s | 1 |
+| `CloakOn` | A mech turns invisible. Heard only close to it | 0.6 s | 1 |
+| `CloakOff` | It can be seen again. Heard only close to it | 0.6 s | 1 |
 | `Jammed` | An electric arc on a mech with jammed weapons, every 0.4 seconds | 0.35 s | 2 |
-| `Repair` | The player's mech repairs itself with Scrap | 3 s, loop | 1 |
+| `Repair` | A kill repairs the player's mech at once, and lost parts snap back on. Rises to the end, together with `Explode` and `Kill` | 1.2 s | 1 |
 
 ## Only the player hears these in a fight
 
@@ -75,13 +77,12 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `HitMark` | Their shot landed, however far away. Up to 12 a second | 0.12 s | 1 |
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
-| `Scrap` | They pick up Scrap | 0.7 s | 1 |
 | `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
 | `HitSelf` | Their own mech is hit, on top of the hit itself. Up to 6 a second. New | 0.3 s | 3 |
 | `PartLost` | A part breaks off their own mech, on top of `PartBreak`. New | 1 s | 1 |
 | `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
-| `BoostEmpty` | The thrusters' fuel runs out. Quiet. New | 0.4 s | 1 |
-| `AbilityReady` | Their EMP or blink is ready again. New | 0.5 s | 1 |
+| `BoostEmpty` | Their boost meter runs out. Quiet. New | 0.4 s | 1 |
+| `AbilityReady` | Their EMP, blink or cloak is ready again. New | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 
 ## Movement

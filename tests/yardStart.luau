@@ -85,6 +85,9 @@ local function newMech(size: any, off: any): any
 	mech.GetBoundingBox = function()
 		return mech.frame * CFrame.new(off), size
 	end
+	mech.GetExtentsSize = function()
+		return size
+	end
 	mech:SetAttribute("Height", size.Y / 2 - off.Y)
 	mech:SetAttribute("Power", 2000)
 	return mech
@@ -138,6 +141,7 @@ local function world(count: number, needed: number?)
 		ready = 0,
 		boards = 0,
 		stopped = 0,
+		walls = {},
 	}
 	made.save = {
 		xp = 0,
@@ -271,6 +275,23 @@ local function world(count: number, needed: number?)
 		end,
 	}
 	modules.ArenaStorm = { start = noop, step = noop, stop = noop }
+	-- The walls around the lifts, each with how far it is out of the ground.
+	modules.BlastWalls = {
+		build = function()
+			local ring = { out = 0 }
+			table.insert(made.walls, ring)
+			return ring
+		end,
+		move = function(ring, out)
+			ring.out = out
+		end,
+		drop = function(rings)
+			made.dropped = #rings
+		end,
+		clear = function(rings)
+			made.cleared = #rings
+		end,
+	}
 	-- DESIGN.md: nothing flies higher than 1,800 studs over the arena.
 	modules.Dome = {
 		ceiling = function()
@@ -352,7 +373,7 @@ local function world(count: number, needed: number?)
 		end,
 	}
 	modules.MechHealth = setmetatable({ YARD = "Yard" }, { __index = nothing })
-	for _, name in { "ArenaRotation", "Funnels", "MoveGuard", "ClanHall", "Showcase", "Scavenging", "ServerBoosts" } do
+	for _, name in { "ArenaRotation", "Funnels", "MoveGuard", "ClanHall", "Showcase", "ServerBoosts" } do
 		modules[name] = nothing
 	end
 	modules.FriendsHere = nothing
@@ -648,6 +669,8 @@ local function ride(w: any, riders: { any }): (number, number)
 			local lift = w.lifts[index]
 			local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
 			assert(lid.Y < 0, "The loading screen went away while a lid was still over its lift")
+			-- DESIGN.md: "four steel walls stand around each lift before anyone comes up".
+			assert(w.walls[index].out == 1, "The loading screen went away before the walls were up")
 		end
 		came = there
 		for _, mech in riders do
@@ -665,6 +688,7 @@ local function ride(w: any, riders: { any }): (number, number)
 	for _, mech in riders do
 		assert(lowest[mech] < 20, "A mech didn't come up from under the ground of the arena")
 	end
+	assert(w.dropped == #w.walls, "Not all walls sink after everyone is up")
 	-- The players read "Reaching the arena in 0:05" there, so it has to be over when they are up.
 	assert(
 		shown[1] and shown[1] <= 6 and shown[#shown] <= 1,
@@ -837,6 +861,7 @@ end
 w.tick()
 assert(w.docked[w.players[1]] and not mech.PrimaryPart.Anchored)
 assert(w.yard:GetAttribute("LiftState") == "Ready", "The loading screen stays after a launch that broke")
+assert(w.cleared == #w.walls, "Walls stay in the arena after a launch that broke")
 print(
 	"ok: FIGHT queues, whoever is queued is seated just before the launch and rides up on a lift, and bots fill the match"
 )

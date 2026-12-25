@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
+local BlastWalls = require(script.Parent.BlastWalls)
 local LiftSites = require(script.Parent.LiftSites)
 local Lifts = require(script.Parent.Lifts)
 local ReadyCheck = require(script.Parent.ReadyCheck)
@@ -43,6 +44,7 @@ type Trip = {
 	platform: BasePart,
 	hatch: BasePart,
 	passengers: { Passenger },
+	walls: BlastWalls.Ring?,
 }
 
 local lifts: { Lifts.Lift } = {}
@@ -310,6 +312,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			platform = platform,
 			hatch = lifts[i].hatch,
 			passengers = passengers,
+			walls = nil,
 		}
 	end
 
@@ -319,6 +322,11 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		local function dig(index: number, trip: Trip)
 			Lifts.place(yard, lifts[index], places[index])
 			trip.platform.CFrame = home(trip.platform) - down
+			local tallest = 0
+			for _, passenger in trip.passengers do
+				tallest = math.max(tallest, passenger.model:GetExtentsSize().Y)
+			end
+			trip.walls = BlastWalls.build(lifts[index].model, places[index], lifts[index].half, tallest)
 		end
 		-- An open lid waits here. Beside its shaft, it is only just under the ground. Devices draw far ground coarser, and it showed
 		-- through.
@@ -360,7 +368,11 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			for index, trip in trips do
 				dig(index, trip)
 				-- The pilot of a mech as high as the shaft has their camera right under the lid, so it is open before anyone looks.
+				-- The walls are up by then too.
 				stow(trip)
+				if trip.walls then
+					BlastWalls.move(trip.walls, 1)
+				end
 				carry(trip, trip.platform.CFrame)
 				for _, passenger in trip.passengers do
 					if passenger.isNew then
@@ -393,6 +405,9 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 			travel(trips, OPEN, function(trip, t)
 				trip.hatch.CFrame = home(trip.hatch)
 					* CFrame.new((trip.hatch.Size.X + 6) * t, -5 * math.min(1, t * 5), 0)
+				if trip.walls then
+					BlastWalls.move(trip.walls, t)
+				end
 			end)
 			for _, trip in trips do
 				stow(trip)
@@ -430,11 +445,19 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 		end
 	end
 	ride = nil
+	local walls: { BlastWalls.Ring } = {}
+	for _, trip in trips do
+		if trip.walls then
+			table.insert(walls, trip.walls)
+		end
+	end
 	if not ok then
+		BlastWalls.clear(walls)
 		yard:SetAttribute("LiftState", "Aborted")
 		Launch.reset(yard)
 		error(problem)
 	end
+	BlastWalls.drop(walls)
 	yard:SetAttribute("LiftState", "Raised")
 	yard:SetAttribute("WeaponsEnabled", true)
 end

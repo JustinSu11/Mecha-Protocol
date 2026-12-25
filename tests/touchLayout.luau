@@ -37,7 +37,7 @@ end
 local small = { width = 211.5, top = -140, bottom = 140, jump = { x = 116.5, y = 50, size = 70 } }
 check(small, 70, "a small phone on its side")
 local spots = TouchLayout.spots(small)
-assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
+assert(spots.Ability.y == -70 and spots.Boost.y == -6)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Skate.y == -6)
 -- Spot is right beside Boost, as in docs/screens/robocraft/tags.jpg.
@@ -79,9 +79,11 @@ local function besideJump(width: number, height: number, label: string)
 	local emote = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = jump }).Emote
 	assert(emote.x + SIZE < jump.x, `Emote isn't to the left of Jump on {label}`)
 	assert(emote.y + SIZE == jump.y + size, `Emote isn't level with the bottom of Jump on {label}`)
-	if EdgeColumn.folds(width, height) then
-		for at = 1, 9 do
-			local spotX, spotY, wide = EdgeColumn.folded(at, width, height, false)
+	-- Nine buttons in the open menu, and from the narrowest phone on its side also ADMIN.
+	if EdgeColumn.isSmall(width, height) then
+		local count = if width < 640 then 9 else 10
+		for at = 1, count do
+			local spotX, spotY, wide = EdgeColumn.grid(at, count, width, height, false)
 			local x, y = left + emote.x, top + emote.y
 			local apart = x >= spotX + wide or x + SIZE <= spotX or y >= spotY + 22 or y + SIZE <= spotY - 22
 			assert(apart, `Emote covers button {at} of the open menu on {label}`)
@@ -119,9 +121,20 @@ for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640
 	local left, top = width * 0.7, height / 2
 	local at = { x = width - side - left, y = height - up - top, size = jump }
 	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = at })
-	for _, name in { "Boost", "Repair", "Fire", "Sink" } do
+	for _, name in { "Boost", "Fire", "Sink" } do
 		local spot = spots[name]
 		local apart = left + spot.x >= right or top + spot.y + spot.size <= bottom - BAR_HIGH
 		assert(apart, `The Power bar covers {name} on {label}`)
 	end
+end
+
+-- In Studio on 2026-12-25, the emote button lay over the edge of HANGAR on the card of a destroyed mech, on an iPhone 7
+-- on its side. What stands in the middle has to end before it. Below 600 pixels the card stands above the thumbs.
+for width = 600, 900, 5 do
+	local height, corner = 375, width * 0.7
+	local jump = { x = width - 95 - corner, y = height - 90 - height / 2, size = 70 }
+	local room = { width = width - corner, top = -height / 2, bottom = height / 2, jump = jump }
+	local right = (width + TouchLayout.middleWide(width)) / 2
+	local emote = corner + TouchLayout.spots(room).Emote.x
+	assert(right + 8 <= emote and right > emote - 24, `The card ends at {right} beside EMOTE at {emote}, {width} wide`)
 end

@@ -22,8 +22,7 @@ local ONBOARDING = TrackingPlan.ONBOARDING
 local FIRST_FIGHT: { [FirstFightSteps.Stage]: string } = {
 	Aim = "Reached practice arena",
 	Break = "Hit the target",
-	Repair = "Destroyed the target",
-	Crate = "Repaired",
+	Crate = "Destroyed the target",
 	Airlock = "Opened the Rustbox",
 }
 

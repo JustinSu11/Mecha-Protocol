@@ -11,7 +11,7 @@ export type Stats = { [string]: number }
 export type Pick = { id: string, value: number, title: string, note: string }
 
 -- A dead tie goes to the one that comes first here. `survived` is in seconds and `longest` in studs.
-BestStat.ids = { "damage", "kills", "parts", "longest", "repaired", "scrap", "survived" }
+BestStat.ids = { "damage", "kills", "parts", "longest", "repaired", "survived" }
 
 -- Living longer than others only counts for the first few, so it doesn't win in every match.
 local SURVIVAL_PLACES = 3
@@ -35,8 +35,6 @@ local function title(id: string, value: number): string
 		return `{UiText.number(value)} STUD HIT`
 	elseif id == "repaired" then
 		return `{UiText.number(value)} HEALTH REPAIRED`
-	elseif id == "scrap" then
-		return `{UiText.number(value)} SCRAP COLLECTED`
 	end
 	return string.format("%d:%02d SURVIVED", value // 60, value % 60)
 end

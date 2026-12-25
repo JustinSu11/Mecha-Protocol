@@ -10,6 +10,11 @@ assert(UiText.number(1234567) == "1,234,567")
 assert(UiText.number(-2500) == "-2,500")
 assert(UiText.number(1600.9) == "1,600", "Scrap is counted whole")
 
+-- On 2026-12-25 a firepower of 1044.4 ran into its name in build mode.
+assert(UiText.stat(1044.4) == "1,044" and UiText.stat(12840.5) == "12,841")
+assert(UiText.stat(48.5) == "48.5" and UiText.stat(240) == "240" and UiText.stat(0) == "0")
+assert(UiText.stat(999.96) == "1,000", "Rounding up to a thousand lost the comma")
+
 assert(UiText.clock(0) == "0:00")
 assert(UiText.clock(65) == "1:05")
 assert(UiText.clock(59.2) == "1:00", "A started second counts, like the match timer")

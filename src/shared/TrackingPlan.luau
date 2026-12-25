@@ -26,7 +26,6 @@ TrackingPlan.funnels = {
 			"Reached practice arena",
 			"Hit the target",
 			"Destroyed the target",
-			"Repaired",
 			"Opened the Rustbox",
 			"Ready in an airlock",
 			"First match launched",
@@ -116,7 +115,7 @@ TrackingPlan.events = {
 -- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
 TrackingPlan.mostDetails = {
 	SessionEnd = 18,
-	LeftFrom = 81,
+	LeftFrom = 84,
 	NewcomerStep = 11,
 	SkippedFirstFight = 6,
 	LeftMidMatch = 6,
@@ -131,7 +130,7 @@ TrackingPlan.mostDetails = {
 	InputUsed = 3,
 	CrateRules = 3,
 	FriendJoined = 2,
-	ScreenOpened = 21,
+	ScreenOpened = 22,
 	CratesOpened = 10,
 	PartsFused = 12,
 	GiftSent = 14,
@@ -164,6 +163,7 @@ TrackingPlan.screens = {
 	"Builder",
 	"Tablet",
 	"Settings",
+	"Outfit",
 }
 
 -- Where a player goes, as one path through the game. Roblox draws it as a flow chart of who went where next.

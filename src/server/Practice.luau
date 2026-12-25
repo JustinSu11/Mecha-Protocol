@@ -66,8 +66,7 @@ local function move(mech: Model, inside: string?)
 	mech:SetAttribute("Practice", inside)
 	mech:SetAttribute("Armed", inside ~= nil)
 	if not inside then
-		-- More than enough of both to restore any mech at once.
-		MechHealth.repair(mech, 1e5, 1e6)
+		MechHealth.repair(mech)
 	end
 	MechHealth.newFight(mech)
 end

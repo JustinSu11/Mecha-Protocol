@@ -1,5 +1,7 @@
 # The 36 splash launchers
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude built these on 2026-12-22, three designs in each grade. They replace the twelve blends from the day before. Justin asked for launchers as the mechs of Gundam, Evangelion, Pacific Rim or Star Wars would carry them, not gun turrets. He approved all 36, and picked the third Extinction launcher out of three takes. The finish is [the approved look](../references/mech-look/README.md). Size, styles and stats stay. Names, colors and sets are Claude's choice.
 
 ![All three designs of each grade](launchers-three-designs.jpg)

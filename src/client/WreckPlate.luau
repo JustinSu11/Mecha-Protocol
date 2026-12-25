@@ -3,18 +3,23 @@
 -- Built to the "Wrecked by" frames in docs/screens.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
+local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local HangarPrompts = require(script.Parent:WaitForChild("HangarPrompts"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WreckPlate = {}
 
--- Seconds it stays, and how often it checks whether something else needs the room.
-local SHOWN_FOR, CHECK_EVERY = 4, 0.1
+-- Seconds it stays.
+local SHOWN_FOR = 4
 -- Below this many pixels of width or height, it is smaller.
 local SMALL, SHORT = 600, 500
 -- How far it sits from the bottom, as a share of the screen.
 local HIGH = 0.24
+-- To the card with the pay, the FIGHT button, and CLIMB IN above them. They come up at the same moment.
+local GAP = 8
 local DARK_RED, RED = Color3.fromHex("#5d0709"), Color3.fromHex("#c91c28")
 local STRIPE_DARK, STRIPE_RED = Color3.fromHex("#14090a"), Color3.fromHex("#ff5a4d")
 local PALE = Color3.fromHex("#ffd9d9")
@@ -98,22 +103,28 @@ function WreckPlate.start()
 	gui.Name = "WreckPlate"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local current: Frame? = nil
 	wrecked.OnClientEvent:Connect(function(name: unknown, banner: unknown)
 		if type(name) ~= "string" then
 			return
 		end
-		gui:ClearAllChildren()
+		-- Only the plate: the screen also holds what makes it bigger on a TV.
+		if current then
+			current:Destroy()
+		end
 		local plate = build(gui, name, if type(banner) == "string" then banner else nil)
+		current = plate
 		local ends = os.clock() + SHOWN_FOR
-		plate.Position = UDim2.fromScale(0.5, 1 - HIGH)
 		-- The match results take nearly the whole height, and it stuck out below them.
 		local function place()
+			local taken = math.max(AfterDeath.room(), FightButton.room(), HangarPrompts.room())
+			plate.Position = UDim2.new(0.5, 0, 1, -math.max(HIGH * TvScale.size(gui).Y, taken + GAP))
 			plate.Visible = not HangarMenu.isOpen() and not HangarMenu.showsResults()
 		end
 		place()
 		Ui.pop(plate)
 		while plate.Parent and os.clock() < ends do
-			task.wait(CHECK_EVERY)
+			task.wait()
 			place()
 		end
 		plate:Destroy()
