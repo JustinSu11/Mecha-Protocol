@@ -66,6 +66,8 @@ mech, which must not leave the mech.
     bonus. FIGHT again right away: it says when it works again, or starts.
 14. **Yardgiant and yardlopsided** in the yard: spawn, climb in, drive, get out, build desk. Same questions as in 11.
 15. OUTFIT: two things on, save, wear, match start and return: still on.
+15a. **Level borders,** new pictures that reach 20 percent past their square: the level at the top right of the hangar, the badge beside a pilot's name in the hangar,
+   Awards > Borders, and the results after a match. Sharp, in color, the number readable, nothing covered? On the phones in C, too.
 15b. **Does it get slower or fuller?** Compare the STEPS and FRAMES lines of match 1 and match 4 in the same phase: things, MB and milliseconds. Growing by
     more than a tenth from match to match is a find. A step over 200 ms is one, too: say in which phase.
 
