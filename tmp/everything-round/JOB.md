@@ -1,4 +1,4 @@
-# The one version as a whole, in a local copy (about 75 minutes, then 40 minutes of frame rate)
+# The one version as a whole, in a local copy (about 75 minutes, then 45 minutes of frame rate)
 
 This is the version that Justin publishes. Each piece was tried alone or in groups. Nobody has seen all of it together, so look at it like a player who
 wants to find a bug, and like Justin and Danny play: huge, lopsided mechs full of guns, legs close together, watching others after a defeat.
@@ -10,7 +10,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 ## A. Make the file (25 minutes)
 
-1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test`, `git archive` each.
+1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test tmp/arena-look`, `git archive` each.
+   `tmp/hangar-place` has to be at 0ccc082a or newer, `tmp/yard-test` at 13c18a81 or newer.
 2. Copy `everything-arena.rbxl` (path in the message) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
    `CloakSwap.rbxmx`. Open the copy.
 3. In Edit, one after the other, and keep all lines:
@@ -23,8 +24,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 4. Take the attributes of these steps away, save the file, close the window.
 5. In the folder of `tmp/everything-round`: `rojo build default.project.json -o ../code.rbxl`, then
    `lune run tmp/everything-round/place.luau ../everything-map.rbxl ../code.rbxl ../everything-test.rbxl`.
-   In Play, Output has to show `HEAL ready`, `PACE ready`, `STORM ready`, `GIVE ready` and `SOUND ready`. Keep every red error, and every line that starts with HEAL, PACE,
-   STORM, MELEE, CLOAK, SOUND or GIVE.
+   In Play, Output has to show `HEAL ready`, `PACE ready`, `STORM ready`, `GIVE ready`, `STEPS ready` and `SOUND ready`. Keep every red error, and every line that
+   starts with HEAL, PACE, STORM, MELEE, CLOAK, SOUND, GIVE, FRAMES or STEPS.
 
 `workspace:SetAttribute("GiveBuild", "<name>")` on the server puts a test mech into your slot while you are docked. The names are in the line `GIVE ready`.
 
@@ -51,6 +52,8 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
     bonus. FIGHT again right away: it says when it works again, or starts.
 14. **Yardgiant and yardlopsided** in the yard: spawn, climb in, drive, get out, build desk. Same questions as in 11.
 15. OUTFIT: two things on, save, wear, match start and return: still on.
+15b. **Does it get slower or fuller?** Compare the STEPS and FRAMES lines of match 1 and match 4 in the same phase: things, MB and milliseconds. Growing by
+    more than a tenth from match to match is a find. A step over 200 ms is one, too: say in which phase.
 
 ## C. Phone, tablet, controller (pick the device BEFORE Play)
 
@@ -60,8 +63,16 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 ## D. Frame rate with 32 mechs (nothing else in Play on this PC, I say when)
 
-18. `tmp/yard-test/SPEED.md` (branch `tmp/yard-test`) with `everything-map.rbxl` plus the code. All YARDSPEED lines.
-19. The arena's cameras come in a separate message.
+Window at the same size for all of it, in front, mouse still. Highest graphics level unless a line says another one.
+
+18. **The hangar.** In the folder of `tmp/yard-test`: `lune run tmp/yard-test/speed_into.luau <everything-test.rbxl> <speed-yard.rbxl>`, then `tmp/yard-test/SPEED.md`
+    from step 2. All YARDSPEED lines.
+19. **The arena.** In the folder `tmp-arena-look` of `tmp/arena-look`: `lune run trial.luau <everything-map.rbxl> <code.rbxl> <speed-arena.rbxl>`. Open it, in Edit
+    `workspace:SetAttribute("ArenaSkip", true)`, then Play. It changes the wrecks a few times, then 32 bots fight. Wait for `RESULT done`. Then on the server:
+    - `workspace:SetAttribute("ArenaSpeed", "low giant flats over 6")`, about 5 minutes, until `SPEED done`.
+    - Graphics level 7, then level 3, each `workspace:SetAttribute("ArenaSpeed", "low 6")`, about 2 minutes each. Set the level back.
+    Keep every line with `SPEED`, and the `change` lines: more than 200 ms for the slowest step is a find.
+    Goals: 55 frames per second or more with everything, slowest 1% at most 33 ms. The arena alone had 56 to 60 in its last test.
 
 ## Report
 

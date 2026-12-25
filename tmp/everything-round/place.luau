@@ -94,12 +94,15 @@ local give = add("Script", "GiveWatch", "give.server.luau", map:GetService("Serv
 list:Clone().Parent = give
 add("Script", "PaceWatch", "pace.server.luau", map:GetService("ServerScriptService"))
 add("Script", "StormWatch", "storm.server.luau", map:GetService("ServerScriptService"))
+add("Script", "StepWatch", "steps.server.luau", map:GetService("ServerScriptService"))
 local player = at(map, { "StarterPlayer", "StarterPlayerScripts" })
-local before = player:FindFirstChild("SoundWatch")
-if before then
-	before:Destroy()
+for name, file in { SoundWatch = "sounds.client.luau", FrameWatch = "frames.client.luau" } do
+	local before = player:FindFirstChild(name)
+	if before then
+		before:Destroy()
+	end
+	add("LocalScript", name, file, player)
 end
-add("LocalScript", "SoundWatch", "sounds.client.luau", player)
 local world = map:GetService("Workspace")
 for _, name in { "BalanceTest", "MechTest", "BotTest", "BotWatch" } do
 	world:SetAttribute(name, nil)
