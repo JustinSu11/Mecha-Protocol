@@ -27,7 +27,7 @@ He is right. None of your deliveries names a reference that you looked for yours
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
 | `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
-**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. The other 35 on his page are still waiting for him, and what he sends back comes into this table.
+**Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. Versions `-e` and `-f` of the 14 are on his page since 22:10 UTC, together with the other 35 that are still waiting for him. What he sends back comes into this table.
 
 ## Rules for this round
 
