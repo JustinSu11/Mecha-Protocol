@@ -23,8 +23,12 @@ UiImages.icons = {
 	Friend = "99314856389532",
 	Clan = "80248405064680",
 	Block = "112187854252882",
-	-- The gear in front of a price in Scrap, in its own colors.
+	-- What players earn, in its own colors: Scrap, which also stands in front of a price, a handful and a heap of it for
+	-- rewards, and XP. models/icons/icons.py draws them.
 	Scrap = "88980392894304",
+	ScrapPile = "",
+	ScrapHeap = "",
+	Xp = "",
 	-- The kinds of parts in the builder, white for tinting.
 	KindAll = "97800055905516",
 	KindWeapons = "122504120882992",
@@ -66,6 +70,14 @@ UiImages.icons = {
 function UiImages.icon(name: string): string?
 	local id = UiImages.icons[name]
 	return if id and id ~= "" then `rbxassetid://{id}` else nil
+end
+
+-- A reward of this much Scrap shows a heap instead of a handful.
+local HEAP = 800
+
+-- The picture of a reward of `amount` Scrap. More of it looks like more.
+function UiImages.scrapReward(amount: number): string?
+	return UiImages.icon(if amount >= HEAP then "ScrapHeap" else "ScrapPile") or UiImages.icon("Scrap")
 end
 
 return UiImages

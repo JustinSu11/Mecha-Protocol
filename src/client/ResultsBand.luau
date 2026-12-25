@@ -111,7 +111,7 @@ local function gainBar(parent: Instance, color: Color3): (Frame, (from: number, 
 		end
 end
 
--- "+1,240 Scrap" behind its picture. Until a gear is uploaded, a coin stands in for it.
+-- "+1,240 Scrap" behind its picture.
 local function gain(parent: Instance, icon: GuiObject, what: string): (Frame, TextLabel)
 	local row = clear(parent)
 	local list = Ui.list(row, pick(8, 5), true)
@@ -128,38 +128,24 @@ local function gain(parent: Instance, icon: GuiObject, what: string): (Frame, Te
 	return row, amount
 end
 
-local function star(): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromOffset(pick(28, 18), pick(28, 18))
-	label.Text = "☆"
-	label.FontFace = Ui.fonts.number
-	label.TextSize = pick(32, 22)
-	label.TextColor3 = colors.bone
-	return label
-end
-
-local function gear(): GuiObject
-	local size = pick(26, 17)
-	local picture = UiImages.icon("Scrap")
-	if picture then
-		local image = Instance.new("ImageLabel")
-		image.BackgroundTransparency = 1
-		image.Size = UDim2.fromOffset(size, size)
-		image.Image = picture
-		return image
+-- The picture of what the match gave, by its name in UiImages. Until that of XP is uploaded, a star stands in for it.
+local function icon(name: string): GuiObject
+	local size, image = pick(28, 18), UiImages.icon(name)
+	if image then
+		local picture = Instance.new("ImageLabel")
+		picture.BackgroundTransparency = 1
+		picture.Size = UDim2.fromOffset(size, size)
+		picture.Image = image
+		return picture
 	end
-	local coin = Instance.new("Frame")
-	coin.Size = UDim2.fromOffset(size, size)
-	coin.BackgroundColor3 = colors.scrap
-	coin.BorderSizePixel = 0
-	Ui.corner(coin, 999)
-	local hole = solid(coin, colors.steel)
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	Ui.corner(hole, 999)
-	return coin
+	local star = Instance.new("TextLabel")
+	star.BackgroundTransparency = 1
+	star.Size = UDim2.fromOffset(size, size)
+	star.Text = "☆"
+	star.FontFace = Ui.fonts.number
+	star.TextSize = pick(32, 22)
+	star.TextColor3 = colors.bone
+	return star
 end
 
 local function line(parent: Instance): Line
@@ -249,7 +235,7 @@ function ResultsBand.create(parent: Instance): Band
 
 	-- The right half: the XP with the level and the next crate, and the Scrap with the part they work toward.
 	local got = clear(content)
-	local xpRow, xpAmount = gain(got, star(), "XP")
+	local xpRow, xpAmount = gain(got, icon("Xp"), "XP")
 	local levelPlate = Ui.panel(got)
 	local badge = LevelBadge.create(levelPlate, pick(50, 34))
 	local levelName = words(levelPlate, 15, 11, Ui.fonts.title)
@@ -263,7 +249,7 @@ function ResultsBand.create(parent: Instance): Band
 	levelFit.Parent = levelLine
 	TvScale.limit(levelFit, Ui.text(13, 11))
 	local crate = Ui.view(levelPlate)
-	local scrapRow, scrapAmount = gain(got, gear(), "Scrap")
+	local scrapRow, scrapAmount = gain(got, icon("Scrap"), "Scrap")
 	local goalPlate = Ui.panel(got)
 	local stripe = solid(goalPlate, colors.scrap)
 	local partView = Ui.view(goalPlate)

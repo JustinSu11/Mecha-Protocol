@@ -11,6 +11,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -23,7 +24,7 @@ local POP_TIME = 0.45
 -- The size of the card in pixels, how far down the screen its middle is, and the room it keeps to the edges.
 local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
 -- The room at the card's sides, the plate with the reward, its line on top and its picture, in pixels.
-local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 48
+local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 72
 -- How often it looks whether the player is in their mech, in seconds.
 local LOOK_EVERY = 0.1
 -- A crate's color, and how much of the reward's color the top of its plate has.
@@ -64,13 +65,19 @@ function MatchRewardPopup.start()
 	edge.Size = UDim2.new(1, 0, 0, EDGE)
 	edge.BorderSizePixel = 0
 	edge.Parent = plate
-	-- The gear or a crate. Until the picture is uploaded, the words below say what it is.
+	-- The Scrap, or the model of the crate.
 	local picture = Instance.new("ImageLabel")
 	picture.BackgroundTransparency = 1
 	picture.AnchorPoint = Vector2.new(0.5, 0)
-	picture.Position = UDim2.new(0.5, 0, 0, PLATE_AT + 24)
+	picture.Position = UDim2.new(0.5, 0, 0, PLATE_AT + 12)
 	picture.Size = UDim2.fromOffset(ICON, ICON)
 	picture.Parent = card
+	local crate = Instance.new("ViewportFrame")
+	crate.BackgroundTransparency = 1
+	crate.AnchorPoint = picture.AnchorPoint
+	crate.Position = picture.Position
+	crate.Size = UDim2.fromOffset(1.5 * ICON, ICON)
+	crate.Parent = card
 
 	local function line(text: string, size: number, y: number, font: Font?): TextLabel
 		local label = ShopUi.label(card, text, size, font or ShopUi.fonts.title)
@@ -127,11 +134,12 @@ function MatchRewardPopup.start()
 		local color = if reward.scrap then colors.scrap else CRATE_COLOR
 		ShopUi.fade(plate, colors.steel:Lerp(color, TINT), colors.steel)
 		edge.BackgroundColor3 = color
-		local image = UiImages.icon(if reward.scrap then "Scrap" else "SHOP")
-		picture.Image = image or ""
-		picture.Visible = image ~= nil
-		-- The gear has colors of its own.
-		picture.ImageColor3 = if reward.scrap then Color3.new(1, 1, 1) else color
+		picture.Visible, crate.Visible = reward.scrap ~= nil, reward.crate ~= nil
+		if reward.crate then
+			PartPreview.crate(crate, reward.crate)
+		else
+			picture.Image = UiImages.scrapReward(reward.scrap or 0) or ""
+		end
 		bar.set(math.min(matches, last) / last, colors.meter)
 		local nextOne = MatchRewards.nextOne(matches)
 		local more = nextOne.matches - matches

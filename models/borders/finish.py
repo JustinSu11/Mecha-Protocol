@@ -1,15 +1,16 @@
-"""Puts the dark outline and the light around a rendered border: finish.py <raw> <out> [size] [glow]"""
+"""Puts the dark outline and the light around a rendered border: finish.py <raw> <out> [size] [glow] [line]"""
 import sys, os
 from PIL import Image, ImageFilter, ImageChops
 import numpy as np
 raw, out = sys.argv[1], sys.argv[2]
 size = int(sys.argv[3]) if len(sys.argv) > 3 else 256
 power = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+wide = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0075
 im = Image.open(raw + '.png').convert('RGBA')
 S = im.width
 a = im.getchannel('A')
-# The outline: grown by about 1 percent of the picture, so it stays a line when small.
-g = a.filter(ImageFilter.GaussianBlur(S * 0.0075)).point(lambda v: min(255, int(max(0, v - 14) * 6)))
+# The outline: grown by about 1 percent of the picture, or as `line` says, so it stays a line when small.
+g = a.filter(ImageFilter.GaussianBlur(S * wide)).point(lambda v: min(255, int(max(0, v - 14) * 6)))
 line = Image.new('RGBA', im.size, (12, 13, 17, 255)); line.putalpha(g)
 base = Image.new('RGBA', im.size, (0, 0, 0, 0))
 if os.path.exists(raw + '-glow.png') and power > 0:
