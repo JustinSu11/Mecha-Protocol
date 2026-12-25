@@ -32,8 +32,9 @@ local LONGEST_WAIT, ALL_QUEUED = 20, 5
 -- A decided fight goes on for this long, so the winner sees the last mech explode, in their own.
 local LAST_LOOK = 2.5
 -- When it was the last player whose mech was destroyed, the results wait on their screen until they saw who did it. That is
--- SHOWN_FOR in WreckPlate, and it doesn't come off the time for the results.
-local WRECK_LOOK = 4
+-- SHOWN_FOR in WreckPlate, and it doesn't come off the time for the results. The match ends up to half a second after the
+-- mech is gone, and with the whole 4 seconds the results counted down from 11 (seen in Studio on 2026-12-25).
+local WRECK_LOOK = 3.5
 local LENGTHS: { [Phase]: number } = {
 	Break = 0,
 	Launch = 15,
