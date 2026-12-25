@@ -14,7 +14,7 @@ local COLORS: { [string]: Color3 } = {
 	Accent = Color3.fromHex("C9A76A"),
 	Primary = Color3.fromHex("55527A"),
 	Hardware = Color3.fromHex("2A2C3A"),
-	Glow = Color3.fromHex("9A6BFF"),
+	Glow = Color3.fromHex("5C4D95"),
 }
 local UNLIT = Color3.fromHex("020204")
 local LETTER_COLORS: { [string]: Color3 } = {
@@ -23,7 +23,9 @@ local LETTER_COLORS: { [string]: Color3 } = {
 	Plate = Color3.fromHex("8D929E"),
 	Bolt = Color3.fromHex("C4C8D0"),
 }
-local TUBE_OFF = Color3.fromHex("2A0A0C")
+local TUBE_OFF, TUBE_ON = Color3.fromHex("2A0A0C"), Color3.fromHex("995A62")
+-- How bright the lamp in front of each letter gets.
+local TUBE_LAMP = 0.5
 
 export type Gun = {
 	group: Folder,
@@ -124,7 +126,10 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 				if one.skin then
 					one.skin.Parent = if isOn then one.part else nil
 				end
-				one.part.Color = if isOn then one.color else UNLIT
+				one.part.Color = if not isOn
+					then UNLIT
+					elseif one.look == "Glow" then FilmKit.shine(one.color)
+					else one.color
 				one.part.Material = if not isOn
 					then Enum.Material.SmoothPlastic
 					elseif one.look == "Glow" then Enum.Material.Neon
@@ -139,10 +144,10 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		for i, parts in tubes do
 			local k = FilmKit.clamp((row[i] - 0.1) / 2)
 			for _, part in parts do
-				part.Color = TUBE_OFF:Lerp(kit.color, FilmKit.clamp(k * 1.2))
+				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, FilmKit.clamp(k * 1.2)))
 				part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass
 			end
-			tubeLamps[i].Brightness = 5 * k
+			tubeLamps[i].Brightness = TUBE_LAMP * k
 		end
 	end
 

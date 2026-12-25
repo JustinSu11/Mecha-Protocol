@@ -12,8 +12,10 @@ local vector = FilmKit.vector
 local GOLD, STEEL = Color3.fromHex("E8AD48"), Color3.fromHex("C2C6D0")
 local DARK, BLACK = Color3.fromHex("2B2D36"), Color3.fromHex("33363E")
 local CABLE = Color3.fromHex("4A4C58")
+-- The strips of light, off, high above the yard and in it, and the stones, off and on.
 local GLOW_OFF = Color3.fromHex("2A0608")
-local GLOW_HIGH, GLOW_LOW = Color3.fromHex("FFC460"), Color3.fromHex("FF2A2A")
+local GLOW_HIGH, GLOW_LOW = Color3.fromHex("9A7038"), Color3.fromHex("924E4F")
+local STONE_OFF, STONE_ON = Color3.fromHex("5A0A10"), Color3.fromHex("FF2A2A")
 -- How many straight links draw one cable.
 local LINKS = 12
 -- The column of the light track for each stone, by the finger or bar it sits on. The body has 0 and the lid 1.
@@ -173,8 +175,15 @@ function KingpinCrate.new(stage: FilmKit.Stage, move: FilmKit.Move, shots: { [st
 		for _, one in glows do
 			local column = if one.isGem then STONE_LIGHT[one.at:sub(1, 7)] or 2 elseif one.at == "lid" then 1 else 0
 			local on = FilmKit.clamp(FilmTracks.at(track.glow, x, column))
-			one.part.Color = GLOW_OFF:Lerp(if shot.place == "sky" then GLOW_HIGH else GLOW_LOW, on)
-			one.part.Material = if on > 0.12 then Enum.Material.Neon else Enum.Material.Glass
+			if one.isGem then
+				-- A stone stays glass, so that its cut shows. Neon has no light and dark sides.
+				one.part.Color = STONE_OFF:Lerp(STONE_ON, on)
+				one.part.Material = Enum.Material.Glass
+			else
+				local color = GLOW_OFF:Lerp(if shot.place == "sky" then GLOW_HIGH else GLOW_LOW, on)
+				one.part.Color = FilmKit.shine(color)
+				one.part.Material = if on > 0.12 then Enum.Material.Neon else Enum.Material.Glass
+			end
 		end
 
 		return CFrame.new(from.Position) * base.Rotation

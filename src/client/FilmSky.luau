@@ -24,8 +24,9 @@ local FAR, ACROSS, DOWN = 4096, 6, 3
 -- The left half of a sky is one picture and the right half another, each this many pixels wide and high.
 local PIXELS = 1024
 -- The sun with the black disc moves too much for that: it has a small picture for every 0.09 s of the day shot, cut out of
--- the sky at this pixel. Each picture is this wide and high, and a border of 2 pixels isn't shown.
-local SUN_EVERY, SUN_COUNT, SUN_PER_SHEET = 0.09, 32, 16
+-- the sky at this pixel. Each picture is this wide and high, and a border of 2 pixels isn't shown. Roblox
+-- draws an uploaded picture at 1024 pixels at most, so a sheet holds four.
+local SUN_EVERY, SUN_COUNT, SUN_PER_SHEET, SUN_ACROSS = 0.09, 32, 4, 2
 local SUN_AT, SUN_PIXELS, SUN_SHOWN = Vector2.new(787, 197), 512, 508
 -- Which of the day's pictures shows at each of these moments. 0.3 is the first one with 30% of the second over it.
 -- stylua: ignore
@@ -128,7 +129,8 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 				if isShown then
 					local own = cell % SUN_PER_SHEET
 					local border = (SUN_PIXELS - SUN_SHOWN) / 2
-					picture.ImageRectOffset = Vector2.new(own % 4 * SUN_PIXELS + border, own // 4 * SUN_PIXELS + border)
+					picture.ImageRectOffset =
+						Vector2.new(own % SUN_ACROSS * SUN_PIXELS + border, own // SUN_ACROSS * SUN_PIXELS + border)
 				end
 			end
 		end

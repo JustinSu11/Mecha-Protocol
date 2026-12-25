@@ -7,26 +7,20 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FilmTracks = require(Shared:WaitForChild("FilmTracks"))
 local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local KingpinLamps = require(script.Parent:WaitForChild("KingpinLamps"))
 local KingpinLooks = require(script.Parent:WaitForChild("KingpinLooks"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 
 local FilmLight = {}
 
 local mix = FilmKit.mix
-local LOOKS = KingpinLooks.LOOKS
--- The looks with light of their own. The day shot has none here.
-local LIT: { [string]: KingpinLooks.Look } = {
-	fall = LOOKS.fall,
-	yard = LOOKS.yard,
-	void = LOOKS.void,
-	show = LOOKS.show,
-}
+local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
 -- How far around a shot of the gun its reflections are turned, in degrees.
 local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
--- The color of the yard's lamps at night, and in how many steps they dim: each step touches every lamp.
-local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 12
--- A "fire" lamp turns from white to red this many seconds into the fall.
-local FIRE_COLD, FIRE_HOT, FIRE_TURNS = Color3.fromHex("DFE8FF"), Color3.fromHex("FF2D2D"), 0.56
+-- The color of the yard's lamps at night, and in how many steps they get half as bright: each step touches every lamp.
+local NIGHT_LAMPS, LAMP_STEPS = Color3.fromHex("FFB46A"), 4
+-- A "fire" lamp turns from white to its own color this many seconds into the fall.
+local FIRE_COLD, FIRE_TURNS = Color3.fromHex("DFE8FF"), 0.56
 
 export type Light = {
 	-- Call before anything else of a frame, and `finish` at its end.
@@ -36,9 +30,10 @@ export type Light = {
 	enter: (shot: KingpinShots.Shot, place: CFrame) -> (),
 	-- The day shot. `dark` goes from the bright day (0) to the night of the eclipse (1).
 	day: (dark: number) -> (),
-	-- Every other shot. `levels` is the track of the video's own light.
-	shot: (shot: KingpinShots.Shot, levels: FilmTracks.Track, x: number) -> (),
-	lamps: (shot: KingpinShots.Shot, around: CFrame, t: number, seconds: number, heat: number) -> (),
+	-- Every other shot. `levels` is the track of the video's own light, `t` the time in the shot.
+	shot: (shot: KingpinShots.Shot, levels: FilmTracks.Track, x: number, t: number) -> (),
+	-- The lamps stand around the crate or the gun, or stay at `base`.
+	lamps: (shot: KingpinShots.Shot, around: CFrame, base: CFrame, t: number, seconds: number) -> (),
 }
 
 type Borrowed = { clouds: Clouds?, own: { [Instance]: boolean }, check: () -> (), note: () -> () }
@@ -144,7 +139,8 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 	}
 end
 
-function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
+-- `pieces` are the groups of the film's own pieces, with surfaces that glow.
+function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder }): Light
 	local kit = stage.kit
 	local frame = kit.frame
 	local day = kit.day
@@ -191,9 +187,12 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 	local signs: { { face: SurfaceGui, brightness: number } } = {}
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
+	local function doesGlow(surface: SurfaceAppearance): boolean
+		return surface.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None
+	end
 	for _, item in if ring then ring:GetDescendants() else {} do
 		if item:IsA("SurfaceAppearance") then
-			if item.EmissiveMaskContent.SourceType ~= Enum.ContentSourceType.None then
+			if doesGlow(item) then
 				table.insert(glows, { surface = item, strength = item.EmissiveStrength, tint = item.EmissiveTint })
 			end
 		elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then
@@ -202,14 +201,16 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 			table.insert(signs, { face = item, brightness = item.Brightness })
 		end
 	end
-	local lampStep = LAMP_STEPS
+	local lampStep = 0
 	local function yardLamps(strength: number, dark: number)
-		local step = math.round(strength * LAMP_STEPS)
+		local step = math.round(math.log(strength, 2) * LAMP_STEPS)
 		if step == lampStep then
 			return
 		end
 		lampStep = step
-		local isOwn, share = step == LAMP_STEPS, step / LAMP_STEPS
+		local isOwn, share = step == 0, 2 ^ (step / LAMP_STEPS)
+		-- Neon shines with the square of its color's light.
+		local neonShare = share ^ (1 / 4.4)
 		local tint = Color3.new(1, 1, 1):Lerp(NIGHT_LAMPS, dark)
 		for _, one in glows do
 			one.surface.EmissiveStrength = one.strength * share
@@ -222,12 +223,34 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 			local own = one.color
 			one.part.Color = if isOwn
 				then own
-				else Color3.new(own.R * tint.R * share, own.G * tint.G * share, own.B * tint.B * share)
+				else Color3.new(own.R * tint.R * neonShare, own.G * tint.G * neonShare, own.B * tint.B * neonShare)
 		end
 	end
 	table.insert(stage.undo, function()
 		yardLamps(1, 0)
 	end)
+
+	-- What glows on the film's own pieces was made for no exposure.
+	local own: { { surface: SurfaceAppearance, strength: number } } = {}
+	for _, group in pieces do
+		for _, item in group:GetDescendants() do
+			if item:IsA("SurfaceAppearance") and doesGlow(item) then
+				table.insert(own, { surface = item, strength = item.EmissiveStrength })
+			end
+		end
+	end
+	local ownShare = 1
+	local function expose(exposure: number)
+		Lighting.ExposureCompensation = exposure
+		local share = 2 ^ -exposure
+		-- The film's own light moves the exposure a little in every frame, which nobody sees on these.
+		if math.abs(share - ownShare) > 0.03 then
+			ownShare = share
+			for _, one in own do
+				one.surface.EmissiveStrength = one.strength * share
+			end
+		end
+	end
 
 	-- Lets the sun's light come from `way`.
 	local function sunFrom(way: Vector3)
@@ -237,7 +260,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 	type Held = { holder: Part, light: PointLight, lamp: KingpinLooks.Lamp }
 	local held: { Held } = {}
 	local heldLook: KingpinLooks.Look? = nil
-	local function hang(look: KingpinLooks.Look?)
+	local function hang(look: KingpinLooks.Look)
 		if heldLook == look then
 			return
 		end
@@ -246,16 +269,13 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 		end
 		table.clear(held)
 		heldLook = look
-		if not look then
-			return
-		end
 		for i, lamp in look.lamps do
 			local holder = FilmKit.part()
 			holder.Transparency = 1
 			holder.Size = Vector3.new(1, 1, 1)
 			holder.Parent = stage.folder
 			local light = Instance.new("PointLight")
-			light.Color = if lamp.color == "fire" then Color3.new(1, 1, 1) else Color3.fromHex(lamp.color)
+			light.Color = Color3.fromHex(lamp.color)
 			light.Brightness = lamp.brightness
 			light.Range = lamp.range
 			light.Parent = holder
@@ -274,66 +294,66 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera): Light
 			if clouds then
 				clouds.Enabled = false
 			end
-			local look = LIT[KingpinLooks.LOOK_OF[shot.name]]
+			local look = LOOKS[shot.name]
 			hang(look)
-			if look then
-				sunFrom(place:VectorToWorldSpace(look.from.Unit))
-			else
-				sunFrom(frame:VectorToWorldSpace(Vector3.new(0.50, 0.66, -0.56).Unit))
-			end
+			sunFrom(place:VectorToWorldSpace(look.from.Unit))
 			Lighting.GlobalShadows = true
 			Lighting.ShadowSoftness = 0.2
 		end,
 		day = function(dark)
-			local night = LOOKS.yard
-			yardLamps(mix(1, night.glow, dark), dark)
+			local night = LOOKS.day
+			yardLamps(mix(1, night.yard, dark), dark)
 			paint.Contrast = mix(day.grade.contrast, 0, dark)
 			paint.Saturation = mix(day.grade.saturation, 0, dark)
 			paint.TintColor = day.grade.tint:Lerp(Color3.new(1, 1, 1), dark)
-			bloom.Intensity = mix(0.3, night.bloom.intensity, dark)
-			bloom.Size = 30
-			bloom.Threshold = mix(1.6, night.bloom.threshold, dark)
+			bloom.Intensity = BLOOM.intensity
+			bloom.Size = mix(30, BLOOM.size, dark)
+			bloom.Threshold = mix(1.6, BLOOM.threshold, dark)
 			Lighting.Ambient = day.ambient:Lerp(Color3.fromHex(night.ambient), dark)
-			Lighting.OutdoorAmbient = day.outdoors:Lerp(Color3.fromHex(night.outdoor), dark)
-			Lighting.Brightness = mix(day.sun, 0.25, dark)
+			Lighting.OutdoorAmbient = day.outdoors:Lerp(Color3.fromHex(night.ambient), dark)
+			Lighting.Brightness = mix(day.sun, night.sun, dark)
 			Lighting.ColorShift_Top = Color3.new():Lerp(Color3.fromHex(night.tint), dark)
-			Lighting.EnvironmentSpecularScale = mix(day.specular, night.spec, dark)
-			Lighting.EnvironmentDiffuseScale = mix(day.diffuse, night.diffuse, dark)
-			Lighting.ExposureCompensation = mix(day.exposure, night.exposure, dark)
+			Lighting.EnvironmentSpecularScale = mix(day.specular, night.specular, dark)
+			Lighting.EnvironmentDiffuseScale = mix(day.diffuse, 0, dark)
+			expose(mix(day.exposure, night.exposure, dark))
 		end,
-		shot = function(shot, levels, x)
-			local look = LIT[KingpinLooks.LOOK_OF[shot.name]]
-			assert(look, shot.name)
-			yardLamps(look.glow, 1)
+		shot = function(shot, levels, x, t)
+			local look = LOOKS[shot.name]
+			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
+			local taken = if shot.name == "rise" then FilmKit.clamp((t - 0.9) / 1.7) else 0
+			local lit = if shot.name == "wide" then mix(0.4, 1, FilmKit.clamp(t / 0.85)) else 1
+			if look.yard > 0 then
+				yardLamps(look.yard * lit * (1 - 0.8 * taken), 1)
+			end
 			paint.Contrast = 0
 			paint.Saturation = 0
 			paint.TintColor = Color3.new(1, 1, 1)
-			bloom.Intensity = look.bloom.intensity * FilmTracks.at(levels, x, 4) / 0.45
-			bloom.Size = look.bloom.size
-			bloom.Threshold = look.bloom.threshold
+			bloom.Intensity = BLOOM.intensity * FilmTracks.at(levels, x, 4) / 0.45
+			bloom.Size = BLOOM.size
+			bloom.Threshold = BLOOM.threshold
 			Lighting.Ambient = Color3.fromHex(look.ambient)
-			Lighting.OutdoorAmbient = Color3.fromHex(look.outdoor)
-			Lighting.Brightness = look.sun
+			Lighting.OutdoorAmbient = Color3.fromHex(look.ambient)
+			Lighting.Brightness = look.sun * (1 - 0.4 * taken)
 			Lighting.ColorShift_Top = Color3.fromHex(look.tint)
-			Lighting.EnvironmentSpecularScale = look.spec
-			Lighting.EnvironmentDiffuseScale = look.diffuse
-			Lighting.ExposureCompensation = look.exposure + math.log(FilmTracks.at(levels, x, 5), 2)
+			Lighting.EnvironmentSpecularScale = look.specular
+			Lighting.EnvironmentDiffuseScale = 0
+			expose(look.exposure + math.log(FilmTracks.at(levels, x, 5), 2))
 		end,
-		lamps = function(shot, around, t, seconds, heat)
+		lamps = function(shot, around, base, t, seconds)
 			local isFall = shot.name == "fall"
-			local fire = FIRE_COLD:Lerp(FIRE_HOT, if isFall then FilmKit.ease((t - FIRE_TURNS) / 0.12) else 1)
+			local turned = if isFall then FilmKit.ease((t - FIRE_TURNS) / 0.12) else 1
 			local burst = if isFall and t > FIRE_TURNS then 0.7 * math.max(0, 1 - (t - FIRE_TURNS) / 0.5) else 0
 			local flicker = 1 + 0.18 * math.noise(seconds * 14, 3) + burst
 			for _, one in held do
-				one.holder.CFrame = around * CFrame.new(one.lamp.at)
-				local strength = 1
-				if one.lamp.follows == "fire" then
-					one.light.Color = fire
-					strength = flicker
-				elseif one.lamp.follows == "heat" then
-					strength = 0.35 + 0.9 * heat
+				local lamp = one.lamp
+				one.holder.CFrame = (if lamp.stays then base else around) * CFrame.new(lamp.at)
+				local strength = flicker
+				if lamp.follows == "fire" then
+					one.light.Color = FIRE_COLD:Lerp(Color3.fromHex(lamp.color), turned)
+				else
+					strength = KingpinLamps.strength(lamp.follows, shot.name, t)
 				end
-				one.light.Brightness = one.lamp.brightness * strength
+				one.light.Brightness = lamp.brightness * strength
 			end
 		end,
 	}

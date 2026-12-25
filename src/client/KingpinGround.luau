@@ -1,6 +1,7 @@
 --!strict
 -- The ground that the Kingpin crate breaks: slabs, rim, rocks, loose rods, the glowing card under them, and the
 -- stones that rise.
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
@@ -21,8 +22,7 @@ local ROCKS, ROCKS_PER_SHAPE, RODS, RISING = 240, 80, 14, 130
 export type Ground = {
 	group: Folder,
 	rising: Folder,
-	-- Returns how hot the cracks are, 0 while the ground is whole.
-	draw: (shot: KingpinShots.Shot, seconds: number, base: CFrame) -> number,
+	draw: (shot: KingpinShots.Shot, seconds: number, base: CFrame) -> (),
 	drawRising: (x: number, base: CFrame) -> (),
 }
 
@@ -106,11 +106,11 @@ function KingpinGround.new(
 		end
 	end
 
-	local function draw(shot: KingpinShots.Shot, seconds: number, base: CFrame): number
+	local function draw(shot: KingpinShots.Shot, seconds: number, base: CFrame)
 		local isBroken = seconds >= HIT and seconds < BROKEN_UNTIL
 		FilmKit.show(stage, group, isBroken)
 		if not isBroken then
-			return 0
+			return
 		end
 		local since = seconds - HIT
 		local heat = 0.16 + 1.05 * math.exp(-since * 1.7) + 0.03 * math.sin(since * 5.3)
@@ -139,8 +139,8 @@ function KingpinGround.new(
 		scatter(rocks, track.rocksp, track.rocksq, track.rockss, x, base, 0.01)
 		scatter(rods, track.loosep, track.looseq, track.looses, x, base, 0.01)
 		under.ImageColor3 = Color3.new(1, 1, 1):Lerp(Color3.new(0.25, 0.2, 0.2), FilmKit.clamp(1 - heat))
-		underFace.Brightness = 0.6 + 2.4 * heat
-		return heat
+		-- Made for no exposure.
+		underFace.Brightness = (0.6 + 2.4 * heat) / 2 ^ Lighting.ExposureCompensation
 	end
 
 	return {

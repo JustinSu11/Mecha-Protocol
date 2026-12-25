@@ -178,6 +178,13 @@ function FilmKit.cardBrightness(): number
 	return CARD_BRIGHTNESS / 2 ^ Lighting.ExposureCompensation
 end
 
+-- A neon color that looks the same at any exposure as `color` does at none. Measured in Studio too: neon shines with the
+-- square of its color's light.
+function FilmKit.shine(color: Color3): Color3
+	local share = 2 ^ (-Lighting.ExposureCompensation / 4.4)
+	return Color3.new(color.R * share, color.G * share, color.B * share)
+end
+
 -- A picture that fills what it is in.
 function FilmKit.image(image: string, parent: Instance): ImageLabel
 	local label = Instance.new("ImageLabel")

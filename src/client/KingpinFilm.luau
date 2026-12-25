@@ -68,7 +68,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 	local gun = KingpinGun.new(stage, move, away)
 	local layers = FilmLayers.new(stage)
 	local card = FilmNameCard.new(stage)
-	local light = FilmLight.new(stage, camera)
+	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.group })
 	local sky = FilmSky.new(stage, camera)
 	-- Where the crate lands, and between the letters and the gates behind them.
 	local clearing = FilmClearing.new(stage, {
@@ -114,7 +114,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if id == "day" then
 			light.day(FilmSky.dark(t))
 		else
-			light.shot(shot, track.P, x)
+			light.shot(shot, track.P, x, t)
 		end
 		sky.behind(shot, t)
 
@@ -123,7 +123,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if track.crate then
 			around = crate.draw(shot, tracks, x, base)
 		end
-		local heat = ground.draw(shot, seconds, base)
+		ground.draw(shot, seconds, base)
 		if id == "rise" then
 			ground.drawRising(x, base)
 		end
@@ -136,7 +136,7 @@ function KingpinFilm.new(kit: FilmKit.Kit): Film
 		if id == "show" then
 			gun.drawLetters(t)
 		end
-		light.lamps(shot, around, t, seconds, heat)
+		light.lamps(shot, around, base, t, seconds)
 		light.finish()
 		workspace:BulkMoveTo(moveParts, moveTo, Enum.BulkMoveMode.FireCFrameChanged)
 

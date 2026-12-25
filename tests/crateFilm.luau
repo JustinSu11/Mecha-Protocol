@@ -35,8 +35,11 @@ for _, sky in { "day1", "day2", "day3", "day4", "day5", "day6", "day7", "day8", 
 		assert(KingpinPictures[`sky-{sky}-{half}`], `the film has no picture of the sky {sky}`)
 	end
 end
--- The black disc slides over the sun in 32 small pictures on two sheets.
-assert(KingpinPictures["dusk-1"] and KingpinPictures["dusk-2"], "the film has no sun")
+-- The black disc slides over the sun in 32 small pictures. Roblox draws an uploaded picture at 1024 pixels at most, so four of
+-- them fit on a sheet.
+for sheet = 1, 32 / 4 do
+	assert(KingpinPictures[`dusk-{sheet}`], `the film has no sun on sheet {sheet}`)
+end
 for name, picture in KingpinPictures do
 	assert(not isUploaded or picture ~= 0, `{name} isn't uploaded, but the film is on`)
 end
