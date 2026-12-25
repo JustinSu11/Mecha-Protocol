@@ -1,17 +1,17 @@
-# Try the new arena in Studio: the step for the shared place, driving, crushing, the closing edge, frame rate
+# Try the new arena in Studio: the step for the shared place, driving, crushing, the closing edge
 
-About 60 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
+About 50 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
 screen recording, no question to Justin and nothing that needs a click from Justin. Before you open the window: at least 20 GB free on
-C, at least 17 GB of memory free, at most one other Studio window. Step 8 measures the frame rate, so it only runs while no other
-window plays and nothing is uploaded. Otherwise leave it out and say so. If a script fails, fix that line in your copy, say what you
+C, at least 17 GB of memory free, at most one other Studio window. Leave the frame rate out,
+the alpha thread measures it together with the hangar. If a script fails, fix that line in your copy, say what you
 changed and go on.
 
 What is new since the last test: the arena stands 16,200 studs beside the hangar, a plugin builds it with the uploaded models, the way it
-will be done in the shared place, and the code is the one version that Justin publishes. Mechs are the giants: all wrecks are small
+will be done in the shared place, and the code is the one version that Justin publishes (branch `tmp/everything`). Mechs are the giants: all wrecks are small
 houses, vehicles and cranes, with rocks and dead robots for cover. The small things are not solid. Each player's side builds them near
 the camera, and a mech that walks over them stamps them flat or knocks them over.
 
-1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place tmp/after-next-9-arena`, `git archive` all three.
+1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place tmp/everything`, `git archive` all three.
    Build the code with `rojo build -o <code.rbxl>`. In `tmp-arena-look/`:
    `lune run trial.luau <Documents\MechaProtocol-playtest\alpha-20261222\alpha-test53.rbxl> <code.rbxl> <new-arena-test-11.rbxl>`.
    Keep what it prints.
@@ -55,11 +55,8 @@ the camera, and a mech that walks over them stamps them flat or knocks them over
    pop up while you look? Then the lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, pictures of `over`,
    `low`, `edge` and `6` as `level1-<name>.jpg`. The far backdrop has to show there: hills, wrecks and the stadium in the distance, no
    hole where the real ones end, and no second copy that sticks out of the real ones. Then the highest again.
-8. **The frame rate, only while no other window plays.** Stop Play, `workspace:SetAttribute("ArenaSkip", true)` in Edit, Play again. After
-   `RESULT`, on the server: `workspace:SetAttribute("ArenaSpeed", "low giant flats over 6")`, about 6 minutes, don't touch the PC. The same
-   with `"low 6"` at `Level07` and at `Level03`. Last time every view had 56 to 60 FPS. Keep the `SPEED` lines.
-9. **The way back.** Stop Play. In Edit `workspace:SetAttribute("MechaArena", "undo")`, wait for `ARENA OK, undo` and note the seconds.
+8. **The way back.** Stop Play. In Edit `workspace:SetAttribute("MechaArena", "undo")`, wait for `ARENA OK, undo` and note the seconds.
    Look once at the old arena around the hangar: ground, lifts and wrecks are there again. Don't save this.
-10. Push the pictures and all lines (`shots/log.txt`) to the branch you may push to, without the .rbxl files. Close the window, check that
+9. Push the pictures and all lines (`shots/log.txt`) to the branch you may push to, without the .rbxl files. Close the window, check that
     `ArenaPlace.rbxmx` is out of the Plugins folder. Report: the seconds and any line of the build and the undo, what broke in the town,
-    which drives failed and why, the frame rate of each view, what looks wrong, and which four pictures you would show Justin first.
+    which drives failed and why, what looks wrong, and which four pictures you would show Justin first.

@@ -53,7 +53,8 @@ scripts.Client.Main.Disabled = true
 for _, holder in { server, scripts } do
 	for _, item in holder:GetDescendants() do
 		if (item.ClassName == "Script" or item.ClassName == "LocalScript") and not item.Disabled then
-			print("still starts by itself:", item:GetFullName())
+			item.Disabled = true
+			print("also switched off:", item:GetFullName())
 		end
 	end
 end
