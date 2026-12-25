@@ -357,6 +357,28 @@ return function(
 		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
 	end
 
+	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the
+	-- lowest ground under them.
+	local function laid(at: CFrame, model: Model): CFrame
+		local size = model:GetExtentsSize() * 0.3
+		local function under(side: Vector3): Vector3
+			local hit = workspace:Raycast(at.Position + side + Vector3.yAxis * 500, Vector3.yAxis * -1000, ground)
+			assert(hit, `There is no ground under a {model.Name}`)
+			return hit.Position
+		end
+		local right, left = under(at.RightVector * size.X), under(at.RightVector * -size.X)
+		local ahead, behind = under(at.LookVector * size.Z), under(at.LookVector * -size.Z)
+		local up = (right - left):Cross(ahead - behind).Unit
+		local lowest = math.min(right.Y, left.Y, ahead.Y, behind.Y)
+		if up.Y < 0.85 then
+			return at.Rotation + Vector3.new(at.X, lowest - 1, at.Z)
+		end
+		-- Over a hump it goes down to the lower one of the two lines.
+		local hump = math.abs(right.Y + left.Y - ahead.Y - behind.Y) / 4
+		local middle = (right + left + ahead + behind) / 4 - up - Vector3.yAxis * hump
+		return CFrame.fromMatrix(middle, (right - left).Unit, up)
+	end
+
 	-- The places of the wrecks are level, but a wall or a giant's leg stands on open land. Each small thing beside it goes up or
 	-- down to the ground, or it hangs in the air.
 	local function settle(model: Model)
@@ -459,6 +481,8 @@ return function(
 			local group = items[place.piece].group
 			if group == "rock" or group == "tree" or group == "plant" then
 				at = seated(at, model, group ~= "rock")
+			elseif group == "rubble" then
+				at = laid(at, model)
 			end
 			model:PivotTo(at)
 			settle(model)
