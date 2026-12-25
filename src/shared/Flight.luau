@@ -22,6 +22,8 @@ local FADE = 100
 local LEAST_DROP, MOST_DROP = 10, 100
 -- How hard thrusters catch a falling mech, on top of carrying its weight, in studs per second squared.
 local CATCH = 160
+-- The same for a mech that is held up by a roof, or it would be pressed onto it too hard to fly along it.
+local PRESS = 20
 
 -- Whether this much lift takes a mech off the ground and holds it there.
 function Flight.canFly(lift: number): boolean
@@ -44,10 +46,11 @@ end
 
 -- `speed` is how fast the mech rises now and `aim` how fast it should, or -MAX_FALL while nothing carries it.
 -- `seconds` is how long until the next call, so gravity is caught before it takes the mech below that speed.
+-- `isStopped` is whether something over the mech keeps it from rising.
 -- Returns the most acceleration to use to get there. None leaves it to gravity.
-function Flight.pull(speed: number, aim: number, gravity: number, seconds: number): number
+function Flight.pull(speed: number, aim: number, gravity: number, seconds: number, isStopped: boolean?): number
 	-- A jump starts faster than the thrusters lift, and gravity slows it down to their speed.
-	return if speed - gravity * seconds < aim then gravity + CATCH else 0
+	return if speed - gravity * seconds < aim then gravity + (if isStopped then PRESS else CATCH) else 0
 end
 
 return Flight
