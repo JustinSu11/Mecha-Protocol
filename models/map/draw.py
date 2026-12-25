@@ -54,6 +54,15 @@ PAINT = {
     "slate": "#66717A",
     "orange": "#C4602A",
     "blue": "#2D4B78",
+    # Dead mechs are pale and dusty: in clean paint a pilot takes them for an enemy.
+    "old_bone": "#A2988A",
+    "old_ochre": "#A3885A",
+    "old_teal": "#546D6C",
+    "old_sage": "#7F877C",
+    "old_slate": "#5B6064",
+    "old_orange": "#9C6A50",
+    "old_blue": "#506076",
+    "rusted": "#764832",
     # What only houses and streets have.
     "plaster": "#B0905F",
     "faded": "#6C8494",

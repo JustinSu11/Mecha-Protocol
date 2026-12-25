@@ -148,8 +148,8 @@ return function(
 		elseif paint == "deep" then
 			return HOLE
 		elseif paint == "clod" then
-			-- Earth that was turned over is lighter.
-			return own:Lerp(Color3.new(1, 1, 1), 0.12)
+			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
+			return own:Lerp(Color3.new(1, 1, 1), 0.04)
 		end
 		return nil
 	end

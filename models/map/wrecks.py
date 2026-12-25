@@ -294,16 +294,17 @@ def car_slide(w, frame, long, high, wide):
             w.block((long / 4, half(middle) * share, tall), frame @ move(long * middle, 0, ridge(middle) * low + tall / 2))
 
 
-def limb(w, paint, frame, sizes, joints="ochre", large=False, gone=((), ())):
+def limb(w, paint, frame, sizes, joints="ochre", large=False, gone=((), ()), bends=(0, 0)):
     """A leg or an arm as armored pieces on ball joints. sizes: (length, width, depth, taper) from the body outward. The plates
-    of a `large` one get braces and hatches, and each of its two pieces has lost the plates in `gone` (see Wreck.armor)."""
-    z = 0.0
+    of a `large` one get braces and hatches, and each of its two pieces has lost the plates in `gone` (see Wreck.armor). Each piece
+    `bends` this far from the one before it."""
     for index, (long, wide, deep, narrow) in enumerate(sizes):
+        frame = frame @ turn(bends[index], "X")
         w.tube(
             paint,
             "machine",
             [(wide * 0.36, -deep * 0.62), (wide * 0.42, -deep * 0.5), (wide * 0.42, deep * 0.5), (wide * 0.36, deep * 0.62)],
-            frame @ move(0, 0, z) @ turn(90, "X"),
+            frame @ turn(90, "X"),
             5,
             5,
             caps="steel",
@@ -312,12 +313,12 @@ def limb(w, paint, frame, sizes, joints="ochre", large=False, gone=((), ())):
             joints,
             "hazard" if index else "steel",
             [(wide * 0.2, -deep * 0.68), (wide * 0.2, deep * 0.68)],
-            frame @ move(0, 0, z) @ turn(90, "X"),
+            frame @ turn(90, "X"),
             4,
             4,
             caps="steel",
         )
-        body = frame @ move(0, 0, z + long * 0.52)
+        body = frame @ move(0, 0, long * 0.52)
         w.armor(paint, (wide, deep, long * 0.78), body, (narrow, narrow), thick=0.07, gone=gone[index])
         w.block((wide, deep, long * 0.9), body)
         if large:
@@ -326,14 +327,14 @@ def limb(w, paint, frame, sizes, joints="ochre", large=False, gone=((), ())):
             w.pipe(
                 paint,
                 "steel",
-                frame @ Vector((wide * 0.34 * side, -deep * 0.56, z + long * 0.1)),
-                frame @ Vector((wide * 0.3 * side, -deep * 0.5, z + long * 0.5)),
+                frame @ Vector((wide * 0.34 * side, -deep * 0.56, long * 0.1)),
+                frame @ Vector((wide * 0.3 * side, -deep * 0.5, long * 0.5)),
                 wide * 0.07,
                 2,
                 5,
             )
-        z += long
-    return frame @ move(0, 0, z)
+        frame = frame @ move(0, 0, long)
+    return frame
 
 
 def hand(w, paint, frame, size):
@@ -423,58 +424,111 @@ def seamed(w, paint, size, frame, bare=()):
                 w.box("ochre", "calm", (6, 9, 0.9), at @ move(0, 0, -10 - 3.4 * k), cut=0.2)
 
 
-def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.0, third=None):
-    """The wreck of a mech that was `tall` meters high when it stood. It "sits", "stands" bent over or "lies" on its face.
-    `torn` is the side whose arm is gone, and `third` the paint of its shoulders. None is red where rock stands behind it, or
-    nobody sees it."""
+def cap(w, x, y, z, long, wide, high):
+    """Sand that the wind left on something flat, `z` above the ground."""
+    n, points = 10, [Vector((x, y, z + high))]
+    phase = w.random.uniform(0, 6.28)
+    for r, up in ((0.5, 0.72), (1.0, -0.35)):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            far = r * (1 + 0.14 * math.sin(2 * a + phase) + 0.1 * math.sin(3 * a - phase))
+            points.append(Vector((x + math.cos(a) * far * long / 2, y + math.sin(a) * far * wide / 2, z + up * high)))
+    faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
+    faces += [q for i in range(n) for q in ((1 + i, 1 + n + i, 1 + n + (i + 1) % n), (1 + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n))]
+    w.flat("sand", points, faces, True)
+
+
+# How a dead mech ended, in units of which it is 520 high: where its hips are and how far its body leans forward, then for each leg
+# where it starts, how far its thigh turns from straight up, how far its knee and its ankle bend, and how far each arm hangs.
+POSES = {
+    "sits": ((-40, 40, -11), ((18, 96, 0, 84), (18, 50, 102, 62)), ((152, 14), (128, 30))),
+    "kneels": ((0, 152, 44), ((6, 172, 97, 10), (-10, 168, 100, 14)), ((133, 6), (124, 20))),
+    # To its waist in the sand, with one hand up.
+    "sunk": ((0, -34, -24), (), ((150, 40), (18, -34))),
+}
+
+
+def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.0, third=None, headless=False):
+    """The wreck of a mech that was `tall` meters high when it stood. It "sits", "kneels", is "sunk" to its waist or "lies" on its
+    face: none stands, or a pilot takes it for an enemy. Its paint is pale and a third of it is rust, and sand lies on it. `torn` is
+    the side whose arm is gone, and `third` the paint of its shoulders."""
     unit = tall / 520
     w.coarse = 1.25 if tall > 110 else 1.7
     base, w.trim = w.base, unit if tall > 110 else 0.0  # the edges of a smaller one are too fine to be seen
     ground = move(x, y) @ turn(turned)
-    if pose == "sits":
-        w.base = base @ ground @ Matrix.Scale(unit, 4) @ move(0, 0, -4)
-        hips, lean = move(-40, 0, 46), move(-52, 0, 92) @ turn(-9 + tilt, "Y")
-        legs = [move(18, side * 66, 46) @ turn(side * 17) @ turn(74 if side < 0 else 86, "Y") @ turn(90) for side in (-1, 1)]
-        arms = (152, 128)
+    old = lambda name: "rusted" if name == "red" or w.random.random() < 0.3 else f"old_{name}"
+    if pose == "lies":  # with its feet at -X
+        w.base = base @ ground @ Matrix.Scale(unit, 4) @ move(-250, 0, 58) @ turn(90 + tilt, "Y")
+        hips, lean, arms = move(0, 0, 278), move(0, 0, 322) @ turn(2, "Y"), ((150, 0), (22, 0))
+        legs = [(4, 262, 193, 0, 80), (4, 262, 169, 8, 80)]
     else:
-        w.base = base @ ground @ Matrix.Scale(unit, 4)
-        if pose == "lies":  # on its face, with its feet at -X
-            w.base = w.base @ move(-250, 0, 74) @ turn(90 + tilt, "Y")
-        hips, lean = move(0, 0, 278), move(0, 0, 322) @ turn(17 if pose == "stands" else 2, "Y")
-        legs = [move(4, side * 62, 262) @ turn(side * 7, "X") @ turn(180 - (13 if side < 0 else -11), "Y") @ turn(90) for side in (-1, 1)]
-        arms = (164, 158) if pose == "stands" else (150, 22)
-    w.armor(paint, (130, 170, 84), hips, (0.9, 0.86))
+        w.base = base @ ground @ Matrix.Scale(unit, 4) @ move(0, 0, -8)
+        (back, up, bent), legs, arms = POSES[pose]
+        hips = move(back, 0, up) @ turn(bent * 0.4, "Y")
+        lean, legs = hips @ move(-12, 0, 46) @ turn(bent * 0.6 + tilt, "Y"), [(at, up, *rest) for at, *rest in legs]
+    paint_, tops = f"old_{paint}", []
+    w.armor(paint_, (130, 170, 84), hips, (0.9, 0.86))
     w.block((130, 170, 84), hips)
-    w.tube(paint, "machine", [(44, -10), (38, 34)], lean, 5, 5)
-    w.armor(paint, (150, 206, 130), lean @ move(0, 0, 96), (1.0, 1.08), thick=0.055)
-    w.armor(second, (40, 120, 84), lean @ move(80, 0, 96), (0.8, 0.8), holes=0)
-    w.box("ochre", "hazard", (12, 74, 26), lean @ move(104, 0, 62), cut=1.5)
-    w.armor(paint, (90, 150, 80), lean @ move(-86, 0, 110), (0.8, 0.86))
+    w.tube(paint_, "machine", [(44, -10), (38, 34)], lean, 5, 5)
+    w.armor(paint_, (150, 206, 130), lean @ move(0, 0, 96), (1.0, 1.08), thick=0.055)
+    w.armor(old(second), (40, 120, 84), lean @ move(80, 0, 96), (0.8, 0.8), holes=0)
+    w.box("old_slate", "machine", (12, 74, 26), lean @ move(104, 0, 62), cut=1.5)
+    w.armor(old(paint), (90, 150, 80), lean @ move(-86, 0, 110), (0.8, 0.86))
     for side in (-46, 0, 46):
-        w.pipe("red", "rust", lean @ Vector((-116, side, 126)), lean @ Vector((-140, side, 206)), 14, 3, 5)
+        long = w.random.uniform(24, 80)  # some of its pipes broke off
+        w.pipe("rusted", "rust", lean @ Vector((-116, side, 126)), lean @ Vector((-116 - long * 0.3, side, 126 + long)), 14, 3, 5)
     w.block((190, 214, 140), lean @ move(-20, 0, 96))
-    head = lean @ move(28, 0, 186) @ turn(26, "Y") @ turn(16)
-    w.armor(paint, (78, 84, 62), head @ move(0, 0, 14), (0.76, 0.74), holes=0)
-    w.box("bone", "machine", (8, 62, 16), head @ move(38, 0, 12), cut=1)
-    w.box("ochre", "calm", (60, 16, 26), head @ move(0, 0, 52), (0.7, 0.6), cut=1.5)
-    w.block((80, 86, 76), head @ move(0, 0, 18))
-    for side, bend in zip((-1, 1), arms):
-        w.armor(third or paint, (104, 84, 88), lean @ move(0, side * 146, 136) @ turn(-side * 8, "X"), (0.74, 0.7))
+    neck = lean @ move(28, 0, 160)
+    if headless:
+        w.tube("old_slate", "machine", [(34, 0), (30, 16), (18, 20)], neck, 5, 5, caps="steel")
+        for i in range(5):
+            p = neck @ Vector((math.cos(i * 1.3) * 18, math.sin(i * 1.3) * 18, 14))
+            w.bar("rusted", "rust", p, p + neck.to_3x3() @ Vector((w.random.uniform(-26, 26), w.random.uniform(-26, 26), 34)), 5)
+    else:
+        head = neck @ move(0, 0, 22) @ turn(30, "Y") @ turn(16 if torn > 0 else -20) @ turn(10, "X")
+        w.armor(paint_, (78, 84, 62), head @ move(0, 0, 14), (0.76, 0.74), holes=0)
+        w.box("old_slate", "machine", (8, 62, 16), head @ move(38, 0, 12), cut=1)
+        w.box("rusted", "calm", (60, 16, 26), head @ move(0, 0, 52), (0.7, 0.6), cut=1.5)
+        w.block((80, 86, 76), head @ move(0, 0, 18))
+    for side, (bend, elbow) in zip((-1, 1), arms):
+        w.armor(old(third or paint), (104, 84, 88), lean @ move(0, side * 146, 136) @ turn(-side * 8, "X"), (0.74, 0.7))
         w.block((104, 84, 88), lean @ move(0, side * 146, 136))
+        tops.append((lean @ Vector((0, side * 146, 168)), 74, 58, 12))
         if side == torn:  # torn cables where the arm was
             for i in range(6):
                 p = lean @ Vector((-12 + i * 7, side * 172, 110 - i % 3 * 6))
-                w.bar(
-                    "red", "rust", p, p + Vector((w.random.uniform(-14, 14), side * w.random.uniform(8, 20), w.random.uniform(-60, -34))), 5
-                )
+                q = Vector((w.random.uniform(-14, 14), side * w.random.uniform(8, 20), w.random.uniform(-60, -34)))
+                w.bar("rusted", "rust", p, p + q, 5)
         else:
-            end = limb(w, paint, lean @ move(10, side * 152, 96) @ turn(bend, "Y") @ turn(90), ((92, 58, 60, 0.9), (104, 66, 64, 1.15)))
-            hand(w, paint, end, 66)
-    for start in legs:
-        end = limb(w, paint, start, ((118, 72, 74, 0.9), (124, 84, 80, 0.8)))
-        w.armor(paint, (92, 116, 40), end @ move(0, -34, 10) @ turn(80, "X"), (0.9, 0.8), holes=0)
+            start = lean @ move(10, side * 152, 96) @ turn(bend, "Y") @ turn(90)
+            hand(w, paint_, limb(w, old(paint), start, ((92, 58, 60, 0.9), (104, 66, 64, 1.15)), "old_slate", bends=(0, elbow)), 66)
+    for side, (at, up, thigh, knee, ankle) in zip((-1, 1), legs):
+        start = move(back if pose != "lies" else 0, 0) @ move(at, side * 64, up) @ turn(side * (14 if pose == "sits" else 4))
+        start = start @ turn(thigh, "Y") @ turn(90)
+        end = limb(w, old(paint), start, ((118, 72, 74, 0.9), (124, 84, 80, 0.8)), "old_slate", bends=(0, knee))
+        w.armor(paint_, (92, 116, 40), end @ move(0, -34, 10) @ turn(ankle, "X"), (0.9, 0.8), holes=0)
         w.block((92, 60, 116), end @ move(0, -20, 14))
+        if pose == "sits":
+            tops.append((start @ Vector((0, 0, 70)) + Vector((0, 0, 36)), 88, 50, 13))
+    tops.append((lean @ Vector((-86, 0, 152)), 66, 116, 12))
+    placed_ = [(w.base @ p, *size) for p, *size in tops] if pose != "lies" else [(w.base @ Vector((-128, 20, 100)), 150, 110, 16)]
     w.base, w.trim, w.coarse = base, 1.0, 1.0
+    for p, long, wide, high in placed_:
+        p = base.inverted() @ p
+        cap(w, *p, long * unit, wide * unit, high * unit)
+    # The wind piled sand against it, and what broke off lies around it.
+    for x_, y_, t, long, wide, high in {
+        "sits": ((-150, 20, 80, 330, 190, 56), (60, -120, 8, 330, 110, 34), (120, 96, -12, 250, 120, 30)),
+        "kneels": ((-150, -40, 60, 330, 190, 44), (60, 90, 20, 300, 150, 36), (90, -100, -20, 220, 120, 26)),
+        "sunk": ((-10, 0, 10, 420, 390, 74), (120, 60, 30, 330, 200, 40), (-130, -90, -40, 330, 200, 46)),
+        "lies": ((-240, 84, 6, 520, 130, 40), (120, -110, -10, 360, 150, 44)),
+    }[pose]:
+        p = ground @ Vector((x_ * unit, y_ * unit, 0))
+        mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6)
+    for i in range(7):
+        a, far, long = i * 2.4 + 0.5, w.random.uniform(250, 380) * unit, w.random.uniform(2, 6)
+        lies = ground @ move(math.cos(a) * far, math.sin(a) * far, 0.2) @ turn(w.random.uniform(0, 180)) @ turn(w.random.uniform(-14, 14), "X")
+        w.box(old(paint if i % 2 else second), "patched", (long, long * 0.7, 0.7), lies, (0.86, 0.8), cut=0.25)
 
 
 def scaffold(w, frame, bays, floors, deep=2.4):
@@ -1581,12 +1635,12 @@ def robot_wreck():
     w = Wreck("RobotWreck", 13)
     cliff(w, "Wall", -119, -173, 151, 0.85)
     cliff(w, "Stack", -213, -45, 84, 0.8)
-    dead_mech(w, "teal", "bone", -104, -52, -35, 113, "stands", 1)
+    dead_mech(w, "teal", "bone", -104, -52, -35, 125, "kneels", 1)
     dead_mech(w, "sage", "slate", 92, -108, 128, 113, "sits", -1)
     dead_mech(w, "ochre", "slate", 70, 128, 205, 104, "lies", 1, 3)
     dead_mech(w, "blue", "bone", -84, 112, -70, 92, "sits", third="ochre")
-    dead_mech(w, "slate", "ochre", 158, 26, 160, 74, "stands", -1)
-    dead_mech(w, "bone", "teal", -178, 44, 20, 68, "sits", 1, -8)
+    dead_mech(w, "slate", "ochre", 158, 26, 160, 108, "sunk", -1)
+    dead_mech(w, "bone", "teal", -178, 44, 20, 72, "kneels", 1, headless=True)
     dead_mech(w, "teal", "slate", 0, -186, 80, 56, "lies", -1, 3)
     dead_mech(w, "orange", "slate", -8, 22, 60, 36, "sits", 1)
     scaffold(w, move(126, -66, 0) @ turn(38), 8, 6)
@@ -1903,28 +1957,15 @@ def fallen_rib():
 def lost_mech(kind):
     """A mech that fell on its own out on the open ground, and still reaches up 185 to 250 studs in the game. It is the first
     thing that a player sees from a lift with no place in view, so each kind has a color and a pose that nobody mixes up."""
-    paint, second, tall, pose, torn = (
-        ("orange", "slate", 102, "sits", 1),
-        ("bone", "red", 82, "stands", -1),
-        ("blue", "ochre", 98, "sits", -1),
-        ("teal", "bone", 78, "stands", 1),
-        ("ochre", "slate", 106, "sits", -1),
+    paint, second, tall, pose, torn, headless = (
+        ("orange", "slate", 102, "sits", 1, False),
+        ("bone", "red", 96, "kneels", -1, True),
+        ("blue", "ochre", 104, "sits", -1, True),
+        ("teal", "bone", 118, "sunk", -1, False),
+        ("ochre", "slate", 100, "kneels", 1, False),
     )[kind - 1]
     w = Wreck(f"LostMech{kind}", 60 + kind)
-    dead_mech(w, paint, second, 0, 0, 0, tall, pose, torn)
-    unit = tall / (100 if pose == "sits" else 78)
-    # The wind piled sand against it, and what broke off lies around it.
-    for x, y, t, long, wide, high in (
-        (-16, 13, 20, 26, 13, 3.0),
-        (-14, -15, -30, 24, 12, 2.6),
-        (15, 3, 80, 22, 11, 2.0),
-        (2, 20, 10, 18, 9, 1.6),
-    ):
-        mound(w, "sand", x * unit, y * unit, t, long * unit, wide * unit, high * unit, -0.6)
-    for i in range(7):
-        a, far, long = i * 2.4 + 0.5, w.random.uniform(26, 38) * unit, w.random.uniform(3, 7)
-        lies = move(math.cos(a) * far, math.sin(a) * far, 0.2) @ turn(w.random.uniform(0, 180)) @ turn(w.random.uniform(-14, 14), "X")
-        w.box(paint if i % 2 else second, "patched", (long, long * 0.7, 0.9), lies, (0.86, 0.8), cut=0.25)
+    dead_mech(w, paint, second, 0, 0, 0, tall, pose, torn, (0, 0, 7, 0, -4)[kind - 1], headless=headless)
     return w
 
 
