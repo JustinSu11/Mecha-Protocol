@@ -34,6 +34,9 @@ No screen recording. Pictures only of the Studio view. Take your plugins out of 
 
 `workspace:SetAttribute("GiveBuild", "<name>")` on the server puts a test mech into your slot while you are docked. The names are in the line `GIVE ready`.
 
+Look out for: the yard's far side plain white or gray (picture 138085518828527 warns "no asset content representation" but should show), and X over an open shop in the
+mech, which must not leave the mech.
+
 ## B. A player's evening on the PC (real mouse and keys, no god mode)
 
 `Workspace.FightSeconds = 200` on the server.
