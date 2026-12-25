@@ -586,8 +586,9 @@ local function layer(y, wave)
 end
 
 -- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
--- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby.
-local function cliff(all, wide, spot, foot, across, along, wave)
+-- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby. Unless the
+-- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint.
+local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 	local far = 6
 	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
 	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
@@ -602,6 +603,10 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 		nearZ = math.max(nearZ, math.abs(all[spot + from + 4] - all[spot + from]) / (4 * CELL))
 	end
 	local shelf = math.sqrt(nearX * nearX + nearZ * nearZ)
+	local sharp = math.max(slope, shelf)
+	if not isRock and sharp < CLIMB then
+		return nil
+	end
 	local steep = math.min(math.max((slope - 0.5) / 0.7, math.min((shelf - 1) / 0.6, 0.5)), 1)
 	local u, v = across / PIECE, along / PIECE
 	local x = math.floor(u + math.noise(u * 0.6, v * 0.6, 2.2) * 0.7) * 0.73 + 0.31
@@ -627,6 +632,7 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	local lift, bedLift = math.noise(x, z, 30.1), math.noise(chipX, chipZ, 20.9) * 1.6
 	local gap = if math.noise(x, z, 50.7) > 0.24 then GAP else 0
 	local chipOut = math.clamp(math.noise(chipX, chipZ, 46.1) * 2.4, -1, 1) * 9
+		+ math.clamp(math.noise(rubbleX, rubbleZ, 52.3) * 2.4, -1, 1) * 7
 	-- The wind blew the color of the ground onto the foot.
 	local dust = 6 + 5 * math.noise(across / 47, along / 47, 70.3)
 	-- The way out of the cliff, in cells.
@@ -687,7 +693,6 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	least, most = least - OVER - soft - CELL, most + soft
 	-- Where the slope is only just too steep, a step is only filled up. If the slope were cut as well, the step would stand in front of
 	-- it as a thin wall.
-	local sharp = math.max(slope, shelf)
 	local soon, firm = math.clamp((sharp - CLIMB) / 0.2, 0, 1), math.clamp((sharp - STEPS) / 0.6, 0, 1)
 	-- How full a cell is and what it's made of.
 	return function(y)
@@ -774,32 +779,35 @@ end
 -- Takes off threads, thin plates and crumbs of rock in the columns `cuts` of a square: cells that at most two of their six neighbors
 -- touch, and those with air on two opposite sides.
 local function trim(fill, materials, cuts, layers)
-	local loose = {}
-	for _, cut in cuts do
-		local a, b = cut[1], cut[2]
-		if a > 1 and a < SQUARE and b > 1 and b < SQUARE then
-			local own, west, east = fill[a], fill[a - 1], fill[a + 1]
-			for y = 2, layers - 1 do
-				if own[y][b] >= 0.4 then
-					local down, up = own[y - 1][b] >= 0.4, own[y + 1][b] >= 0.4
-					local north, south = own[y][b - 1] >= 0.4, own[y][b + 1] >= 0.4
-					local left, right = west[y][b] >= 0.4, east[y][b] >= 0.4
-					local count = (if down then 1 else 0)
-						+ (if up then 1 else 0)
-						+ (if north then 1 else 0)
-						+ (if south then 1 else 0)
-						+ (if left then 1 else 0)
-						+ (if right then 1 else 0)
-					if count <= 2 or not (down or up) or not (north or south) or not (left or right) then
-						table.insert(loose, { a, y, b })
+	-- What the first round leaves of a thread goes in the second.
+	for _ = 1, 2 do
+		local loose = {}
+		for _, cut in cuts do
+			local a, b = cut[1], cut[2]
+			if a > 1 and a < SQUARE and b > 1 and b < SQUARE then
+				local own, west, east = fill[a], fill[a - 1], fill[a + 1]
+				for y = 2, layers - 1 do
+					if own[y][b] >= 0.4 then
+						local down, up = own[y - 1][b] >= 0.4, own[y + 1][b] >= 0.4
+						local north, south = own[y][b - 1] >= 0.4, own[y][b + 1] >= 0.4
+						local left, right = west[y][b] >= 0.4, east[y][b] >= 0.4
+						local count = (if down then 1 else 0)
+							+ (if up then 1 else 0)
+							+ (if north then 1 else 0)
+							+ (if south then 1 else 0)
+							+ (if left then 1 else 0)
+							+ (if right then 1 else 0)
+						if count <= 2 or not (down or up) or not (north or south) or not (left or right) then
+							table.insert(loose, { a, y, b })
+						end
 					end
 				end
 			end
 		end
-	end
-	for _, cell in loose do
-		fill[cell[1]][cell[2]][cell[3]] = 0
-		materials[cell[1]][cell[2]][cell[3]] = Enum.Material.Air
+		for _, cell in loose do
+			fill[cell[1]][cell[2]][cell[3]] = 0
+			materials[cell[1]][cell[2]][cell[3]] = Enum.Material.Air
+		end
 	end
 end
 
@@ -959,7 +967,7 @@ function Ground.write(yard, most)
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
 			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
-			local cut = foot and cliff(all, wide, here, foot[here], across, along, wave)
+			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
 				table.insert(cuts, { a, b })
