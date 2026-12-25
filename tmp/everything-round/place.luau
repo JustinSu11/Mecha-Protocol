@@ -68,11 +68,9 @@ patch(
 	"squad.isStrong = squad.isStrong or pick",
 	'if workspace:GetAttribute("StrongBots") == true then pick = random:NextInteger(#BotBuilds.list + 1, #builds) end\n\t\tsquad.isStrong = squad.isStrong or pick'
 )
--- The pilot's six new sounds have no files yet. In this copy they borrow others, so that they can be counted.
+-- The pilot's four new sounds have no files yet. In this copy they borrow others, so that they can be counted.
 local files = at(map, { "ReplicatedStorage", "Shared", "SoundFiles" })
 patch(files, "Spotted = { { 0,", "Spotted = { { 85728580108576,")
-patch(files, "HitSelf = { { 0, 0.33 }, { 0, 0.28 }, { 0, 0.25 } }", "HitSelf = { { 128870595685097, 0.33 } }")
-patch(files, "PartLost = { { 0,", "PartLost = { { 128870595685097,")
 patch(files, "EnergyEmpty = { { 0,", "EnergyEmpty = { { 79338500359059,")
 patch(files, "BoostEmpty = { { 0,", "BoostEmpty = { { 79338500359059,")
 patch(files, "AbilityReady = { { 0,", "AbilityReady = { { 85728580108576,")

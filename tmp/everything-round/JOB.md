@@ -63,6 +63,13 @@ mech, which must not leave the mech.
 15b. **Does it get slower or fuller?** Compare the STEPS and FRAMES lines of match 1 and match 4 in the same phase: things, MB and milliseconds. Growing by
     more than a tenth from match to match is a find. A step over 200 ms is one, too: say in which phase.
 
+15c. **Silence (Justin, 25 December).** Only thrusters, rotors, weapons, engines, steps, hits and the click and hover of buttons make a sound now. Open and close the
+   shop and the menu, paint, dance, invite somebody, get hit, lose a part: all silent, no red error about a missing sound. Light the thrusters and hold them (the burn
+   rises under the lighting), fly from the spot to full speed.
+   Open a crate with a rare part in the hangar, or fire it on the server: `game.ReplicatedStorage.Alert:FireAllClients("Tester", "ForbiddenRailgun", "Doomsday", true)`.
+   A card at the top in the middle, with a border in the grade's color, silent, nothing important covered, gone after 10 seconds. Then an announcement from the admin
+   window, once in the hangar and once in a match: a silent banner. Do both again on the phone in C, and tap SHOP and MENU while the banner covers them.
+
 ## C. Phone, tablet, controller (pick the device BEFORE Play)
 
 16. Smallest iPhone, sideways: hangar with the menu open and shut, builder, a fight with the starter mech and with the flyer (are up and down reachable?),

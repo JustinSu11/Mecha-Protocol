@@ -3,7 +3,7 @@
 -- played, with whether the player's mech is in a fight then.
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
-local NAMES = { Spotted = 1, HitSelf = 1, PartLost = 1, EnergyEmpty = 1, BoostEmpty = 1, AbilityReady = 1 }
+local NAMES = { Spotted = 1, EnergyEmpty = 1, BoostEmpty = 1, AbilityReady = 1 }
 local mechs = workspace:WaitForChild("Mechs")
 local counts: { [string]: number } = {}
 local lastAt: { [string]: number } = {}
