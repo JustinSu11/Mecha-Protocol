@@ -702,16 +702,20 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		cell.LayoutOrder = at
 		cell.Parent = numberGrid
 		local name = Ui.label(cell, title, 12, Ui.fonts.strong)
+		-- The value gets the rest of the line. A very strong mech's shrinks instead of running into the name.
+		local nameWidth = TextPx.boldCapitals(title, 12)
 		name.Position = UDim2.fromOffset(6, 0)
-		name.Size = UDim2.new(0.66, -6, 1, 0)
+		name.Size = UDim2.new(0, nameWidth, 1, 0)
 		name.TextColor3 = Ui.colors.dim
 		name.TextWrapped = false
 		local value = Ui.label(cell, "", 15, Ui.fonts.number)
-		value.AnchorPoint = Vector2.new(1, 0)
-		value.Position = UDim2.new(1, -6, 0, 0)
-		value.Size = UDim2.fromScale(0.34, 1)
+		value.Position = UDim2.fromOffset(10 + nameWidth, 0)
+		value.Size = UDim2.new(1, -16 - nameWidth, 1, 0)
 		value.TextXAlignment = Enum.TextXAlignment.Right
-		value.TextWrapped = false
+		value.TextScaled = true
+		local limit = Instance.new("UITextSizeConstraint")
+		TvScale.limit(limit, Ui.text(15), 9)
+		limit.Parent = value
 		numberLabels[at] = value
 	end
 	local pickedTitle = Ui.section(statList, "Picked part", 30)
@@ -1057,12 +1061,12 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 		local numbers = {
 			UiText.number(summary.health),
-			PartInfo.number(summary.shield),
-			PartInfo.number(summary.weight),
-			PartInfo.number(summary.carry),
-			PartInfo.number(summary.speed),
-			PartInfo.number(summary.turnRate),
-			PartInfo.number(summary.firepower),
+			UiText.stat(summary.shield),
+			UiText.stat(summary.weight),
+			UiText.stat(summary.carry),
+			UiText.stat(summary.speed),
+			UiText.stat(summary.turnRate),
+			UiText.stat(summary.firepower),
 		}
 		for at, label in numberLabels do
 			label.Text = numbers[at]
