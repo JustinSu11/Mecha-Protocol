@@ -36,6 +36,8 @@ KINDS = {
     "wall": ["concrete"] * 24 + ["slab"],
     "lining": ["concrete"] * 40 + ["slab"],
     "skin": ["calm"],
+    # The armor of the giants. Without letters: those stand upright on three plates only.
+    "hull": ["calm"] * 5 + ["split"] * 2 + ["patched"],
     "ribbed": ["sheet"],
     "front": ["facade"] * 22 + ["slab"],
 }
@@ -51,10 +53,20 @@ PAINT = {
     "sage": "#8A9A8C",
     "slate": "#66717A",
     "orange": "#C4602A",
+    # What only houses and streets have.
+    "plaster": "#B0905F",
+    "faded": "#6C8494",
+    "brick": "#8F4C3A",
+    "chalk": "#BDB8AB",
+    "asphalt": "#4A4744",
+    # The inside of a heap, which shows between the things on it.
+    "dark": "#3C322C",
 }
+# The walls of houses.
+HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
 # Freshly cut rock. It has no picture: Roblox shows it in a material of its own (wrecks.luau), so only its color is here. It is
 # darker than it should look, like the ground's colors, because Roblox's sun makes it brighter.
-STONE = "#968974"
+STONE = "#84725B"
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 # From meters to the studs of this file: a pilot of 1.75 meters is 5 studs tall in the game, which is 2.5 times as large.
 METER = Matrix.Scale(5 / 1.75 / 2.5, 4)
@@ -85,6 +97,8 @@ class Wreck:
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
         self.quiet = {}  # for each busy cell, how many faces still can't show it again
         self.coarse = 1.0  # makes the plates of armor() larger, so there are fewer
+        self.plate = "armor"  # the kind of the plates of armor()
+        self.ground = None  # the material and the color of the ground around it, for what stain() draws
 
     def _mesh(self, paint, cut):
         return self.meshes.setdefault((paint, round(cut * self.trim, 2)), ([], [], [], []))
@@ -378,9 +392,11 @@ class Wreck:
                             t = move(side * at, across, middle * size[2]) @ turn(math.degrees(-lean), "Y") @ turn(90)
                         else:
                             t = move(across, side * at, middle * size[2]) @ turn(math.degrees(lean), "X")
-                        self.box(paint, "armor", plate, frame @ t, cut=cut, sides="plain")
+                        # Two of three plates of a giant are plain, or the lines on them read as tiles.
+                        kind = self.random.choice(("skin", "skin", "hull")) if self.plate == "hull" else self.plate
+                        self.box(paint, kind, plate, frame @ t, cut=cut, sides="plain")
         top = (size[0] * taper[0], size[1] * taper[1])
-        self.box(paint, "armor", (top[0] * 0.9, top[1] * 0.9, deep * 2), frame @ move(0, 0, half[2]), (0.9, 0.9), cut=cut, sides="plain")
+        self.box(paint, self.plate, (top[0] * 0.9, top[1] * 0.9, deep * 2), frame @ move(0, 0, half[2]), (0.9, 0.9), cut=cut, sides="plain")
         self.box(paint, "machine", (top[0] * 0.5, top[1] * 0.4, deep * 2.4), frame @ move(0, 0, half[2] + deep), (0.85, 0.85), cut=cut)
 
     def block(self, size, frame=Matrix(), shape="Block"):
@@ -392,7 +408,17 @@ class Wreck:
 
     def put(self, name, frame, paint=None):
         """Stands one of the small things of props.py here. `paint` is the color of its walls, its hull or its roof."""
-        self.props.append((name, self.base @ frame, paint or self.random.choice(FREIGHT)))
+        self.props.append((name, self.base @ frame, paint or self.random.choice(HOUSES if name in WALLED else FREIGHT)))
+
+    def flat(self, paint, points, faces, smooth=False):
+        """Faces without a picture, such as earth: Roblox shows them in a material."""
+        verts, polygons, uvs, round_ = self._mesh(paint, 0.0)
+        n = len(verts)
+        verts.extend(self.base @ Vector(p) for p in points)
+        for face in faces:
+            polygons.append(tuple(n + i for i in face))
+            uvs.append(((0, 0),) * len(face))
+            round_.append(smooth)
 
     def center(self, x, y):
         """Moves the whole wreck so that this point becomes its middle."""
@@ -488,8 +514,11 @@ def stair_tower(w, paint, x, y, high, frame=Matrix(), level=4.0):
 def spiral(w, paint, radius, low, high, frame=Matrix(), first=0.4):
     """A stair that winds up around a tank. It climbs 0.7 meters on every meter."""
     steps = int((high - low) / 0.5)
-    at = lambda i, out, z: frame @ Vector(
-        (math.cos(first + i * 0.71 / radius) * (radius + out), math.sin(first + i * 0.71 / radius) * (radius + out), low + i * 0.5 + z)
+    at = lambda i, out, z: (
+        frame
+        @ Vector(
+            (math.cos(first + i * 0.71 / radius) * (radius + out), math.sin(first + i * 0.71 / radius) * (radius + out), low + i * 0.5 + z)
+        )
     )
     for i in range(steps):
         step(w, paint, 1.3, 0.66, frame @ turn(math.degrees(first + i * 0.71 / radius)) @ move(radius + 0.75, 0, low + i * 0.5))
@@ -509,6 +538,14 @@ def door(w, frame, paint="slate", wide=1.1, high=2.2):
     w.box("ochre", "calm", (0.9, wide + 0.5, 0.12), frame @ move(0.4, 0, high + 0.2))
 
 
+def wheels(w, places, frame=Matrix(), radius=0.42, wide=0.26):
+    """Wheels at (x, y). Only their outer side has a cap, because the other one is under the car."""
+    for x, y in places:
+        at = frame @ move(x, y - math.copysign(wide / 2, y), radius) @ turn(90 if y < 0 else -90, "X")
+        w.tube("slate", "machine", [(radius, 0), (radius, wide), (radius * 0.55, wide)], at, 2, 4)
+        w.tube("bone", "calm", [(radius * 0.55, wide - 0.02), (0.05, wide - 0.02)], at, 1, 6)
+
+
 def car(w, paint, frame, pressed=False):
     """A parked car, 4.5 meters long. A mech steps over it. A `pressed` one lies in a heap and lost its wheels."""
     w.box(paint, "calm", (4.5, 1.8, 0.62), frame @ move(0, 0, 0.66), (0.97, 0.94))
@@ -516,10 +553,8 @@ def car(w, paint, frame, pressed=False):
         w.box(paint, "machine", (2.4, 1.66, 0.3), frame @ move(-0.2, 0, 1.08), (0.72, 0.86), bare="b")
         return
     w.box(paint, "calm", (2.5, 1.62, 0.52), frame @ move(-0.2, 0, 1.23), (0.66, 0.84), bare="b")
-    w.box(paint, "machine", (2.1, 1.66, 0.34), frame @ move(-0.2, 0, 1.2), (0.76, 0.88), bare="b")
-    for x in (-1.4, 1.4):
-        for y in (-0.82, 0.82):
-            w.box("slate", "machine", (0.66, 0.2, 0.66), frame @ move(x, y, 0.33), bare="b" + ("n" if y < 0 else "s"))
+    w.box("slate", "machine", (2.2, 1.66, 0.34), frame @ move(-0.2, 0, 1.2), (0.76, 0.88), bare="bt")
+    wheels(w, [(x, y) for x in (-1.4, 1.4) for y in (-0.9, 0.9)], frame, 0.35)
 
 
 def lamp(w, x, y, turned=0.0, high=9.0):
@@ -545,6 +580,8 @@ def hut(w, paint, frame, floors=1):
 
 BOX = (12.19, 2.44, 2.59)  # a freight container of 40 feet, in meters
 FREIGHT = ("ochre", "red", "teal", "bone", "slate", "orange")
+# The paint of these is the color of their walls.
+WALLED = {"house", "cottage", "flats", "ruin"}
 CARS = FREIGHT + ("sage", "slate", "bone")
 
 

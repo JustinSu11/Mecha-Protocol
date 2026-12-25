@@ -558,6 +558,29 @@ def fill_under(h, giant):
     return np.maximum(h, (roof + 2)[row, column] - away * CELL * 2.5)
 
 
+def crashed(h, road, giant):
+    """What the giant did to the ground when it fell: earth piled up where it touches, highest on the side it slid to, and two
+    grooves that its feet cut behind it."""
+    near = (underside(giant) < h + 5) & (road > 120)
+    away = nd.distance_transform_edt(~near) * CELL
+    # It slid north and east, so there is more of it than on the other sides.
+    under = nd.gaussian_filter(near.astype(np.float32), 9)
+    ahead = nd.shift(under, (8, 8), order=1) - nd.shift(under, (-8, -8), order=1)
+    tall = (7.5 + 9 * np.clip(ahead, -0.5, 0.5)) * (1 + 0.28 * np.clip(noise(70, 31, 2), -1.5, 1.5))
+    keep = smooth((road - 128) / 40)
+    h = h + nd.gaussian_filter(tall * smooth(1 - (away - 6) / (12 + tall * 3.2)), 2) * keep
+    feet = np.argwhere(near)
+    for side in (-1, 1):
+        mine = feet[(X[feet[:, 0], feet[:, 1]] * side > 60)]
+        r0, c0 = mine[mine[:, 0].argmin()]
+        x, y = X[r0, c0], Y[r0, c0]
+        behind = np.clip((y - Y) / 240, 0, 1)
+        off = np.abs(X - x - side * behind * 26 - noise(90, 33 + side, 1) * 5)
+        on = (Y < y + 20) * np.clip((1 - behind) * 4, 0, 1) * keep
+        h = h - 5.5 * smooth(1 - off / 24) * on + 2.6 * np.exp(-(((off - 31) / 9) ** 2)) * on
+    return h
+
+
 def carve(h, lines, half):
     """Cuts the roads into the land. Also returns how far each spot is from the nearest road, as WIDTH and more."""
     allp = np.concatenate([np.c_[l, np.full(len(l), w)] for l, w in zip(lines, half)])
@@ -700,7 +723,7 @@ def main(giant, out):
     h = fins(h, road, extra, pads)
     h = around_giant(h, road, np.load(giant))
     h = soften(level_wrecks(level_sites(break_rock(h))), pads)
-    h = fill_under(h, np.load(giant))
+    h = crashed(fill_under(h, np.load(giant)), road, np.load(giant))
     sites = np.array([(*MIDDLES[name], site_height(name, level)) for name, _, _, level, *_ in SITES], float)
     h = drifts(h, road, pads, sites)
     gy, gx = np.gradient(h, CELL)

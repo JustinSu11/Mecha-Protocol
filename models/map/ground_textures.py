@@ -116,14 +116,14 @@ def gravel():
 
 def crust():
     """Ground where water stood once: plates with cracks between them and curled edges."""
-    edge, which = cells(150, 31, 0.0035)
-    small, _ = cells(1100, 34, 0.002)
-    tone = np.random.default_rng(33).uniform(0.9, 1.08, 150)[which]
-    worn = smooth(-0.3, 1.2, soft(0.12, 35))
-    crack = smooth(0.0, 0.11, edge) * (1 - 0.55 * (1 - smooth(0.0, 0.1, small)) * (1 - worn))
-    curl = np.exp(-(((edge - 0.18) / 0.1) ** 2)) * (1 - worn)
-    height = crack * 0.006 + curl * 0.002 + rough(0.03, 36) * 0.0007
-    light = (0.68 + 0.29 * crack) * tone + curl * 0.06 + rough(0.05, 37) * 0.045
+    edge, which = cells(64, 31, 0.006)
+    small, _ = cells(520, 34, 0.003)
+    tone = np.random.default_rng(33).uniform(0.94, 1.05, 64)[which]
+    worn = smooth(-0.5, 0.9, soft(0.12, 35) + soft(0.03, 38) * 0.3)  # where sand filled the cracks again
+    crack = np.maximum(smooth(0.0, 0.05, edge) * (0.72 + 0.28 * np.maximum(smooth(0.0, 0.07, small), worn)), worn * 0.85)
+    curl = np.exp(-(((edge - 0.1) / 0.06) ** 2)) * (1 - worn)
+    height = crack * 0.005 + curl * 0.0016 + rough(0.03, 36) * 0.0007
+    light = (0.72 + 0.22 * crack) * tone + curl * 0.04 + rough(0.05, 37) * 0.045
     return light * shade(height, 0.5), height, 0.02
 
 

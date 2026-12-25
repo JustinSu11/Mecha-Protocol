@@ -36,7 +36,7 @@ BIGGEST, SMALL = 66, 24
 # What hangs higher over the ground than this (350 studs in the game) blocks neither a view nor a mech.
 OVERHEAD = 140
 GIANT = Matrix.Translation((0, -40, 0))
-WALLS = (wrecks.plate_wall, wrecks.giant_hand, wrecks.scrap_heap, wrecks.giant_leg)
+WALLS = (wrecks.plate_wall, wrecks.giant_hand, wrecks.scrap_heap, wrecks.giant_leg, wrecks.plate_wall_2)
 SITE_ORDER = (
     "power_plant",
     "container_yard",
@@ -386,6 +386,54 @@ def put_rocks(places, taken):
                     break
 
 
+def put_stones(land, taken, free=None, most=280):
+    """Groups of stones for open ground, each where the emptiest place is, until nothing is emptier than a mech crosses in two
+    seconds. `taken` is where other things stand, with how far around them it isn't empty. `free` is False on ground where no
+    stone lies, such as water. They lie as steep as the ground does. Every fourth one has a small boulder beside it."""
+    n = len(AXIS)
+    across, along = np.meshgrid(AXIS, AXIS)
+    # What gives the eye something already: cliffs and slopes, and whatever stands there.
+    slope = ndimage.gaussian_filter(land.slope, 1.5)
+    seen = (slope > 20) | (np.hypot(across, along) > RADIUS - 60)
+    for x, y, far in taken:
+        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
+        seen[rows, columns] |= np.hypot(across[rows, columns] - x, along[rows, columns] - y) < far
+    empty = ndimage.distance_transform_edt(~seen) * CELL
+    # Roads, lifts and sites stay clear.
+    clear = (land.road > 84) & (slope < 14) & (np.hypot(across, along) < RADIUS - 130)
+    for x, y in land.pads:
+        clear &= np.maximum(np.abs(across - x), np.abs(along - y)) > 150
+    for x, y, _ in land.sites:
+        clear &= np.hypot(across - x, along - y) > 300
+    if free is not None:
+        clear &= free
+    random, found = np.random.default_rng(6), []
+    while len(found) < most:
+        room = np.where(clear, empty, 0)
+        widest = room.max()
+        if widest < 95:
+            break
+        # Not in the very middle, or they stand in rows.
+        spots = np.argwhere(room > widest * 0.82)
+        row, column = spots[random.integers(len(spots))]
+        x, y = AXIS[column], AXIS[row]
+        reach_ = 7
+        window = np.s_[max(row - reach_, 0) : row + reach_ + 1, max(column - reach_, 0) : column + reach_ + 1]
+        flat = np.c_[across[window].ravel() - x, along[window].ravel() - y, np.ones(across[window].size)]
+        (a, b, middle), *_ = np.linalg.lstsq(flat, land.height[window].ravel(), rcond=None)
+        off = np.abs(flat @ (a, b, middle) - land.height[window].ravel()).max()
+        far = np.hypot(across - x, along - y)
+        if off > 3.5:
+            clear &= far > 30
+            continue
+        empty = np.minimum(empty, np.maximum(far - 20, 0))
+        up = Vector((-a, -b, 1)).normalized()
+        turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        size = float(random.uniform(0.85, 1.3))
+        found.append((x, y, float(middle) - off * 0.4, turned, size, int(random.integers(1, 4))))
+    return found
+
+
 def game(place):
     """A place in studs of the game."""
     return {**place, "at": [round(v * wrecks.GROW, 3) for v in place["at"][:3]] + place["at"][3:]}
@@ -402,6 +450,16 @@ def fix(land, path):
     places.add("FallenGiant", GIANT)
     walls = put_walls(places, Covers(land, list(circles)).find())
     put_rocks(places, [tuple(box[:, :2].mean(0)) for box in giant] + walls)
+    # What keeps the ground from being empty, and how wide it is.
+    seen = [(*box[:, :2].mean(0), 30) for box in giant] + [(x, y, 60) for x, y in walls] + [(x, y, 290) for x, y, _ in land.sites]
+    seen += [(x, y, 80) for x, y in land.pads] + [(*place["at"][:1], -place["at"][2], 40) for place in places.fixed]
+    for index, (x, y, z, turned, size, kind) in enumerate(put_stones(land, seen)):
+        places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
+        if index % 4 == 0:
+            way, radius = index * 2.4, 8 + index % 7
+            px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
+            frame = Matrix.Translation((px, py, land.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
+            places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=[round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)])
     with open(path) as file:
         listed = json.load(file)
     listed["fixed"] = [game(place) for place in places.fixed] + list(stadium.places())
@@ -432,7 +490,7 @@ def check(land, path, part):
             flip = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)])
             frame = Matrix.Translation((x, y, height)) @ Matrix((flip.T @ rows @ flip).tolist()).to_4x4()
             circles += land.circles(boxes(pieces[place["piece"]](), frame))
-        elif place.get("scale", [0])[0] > 0.55:  # the stadium has none, and nobody gets behind it
+        elif place["piece"].startswith("Boulder") and place["scale"][0] > 0.55:
             circles.append((x, y))
     base = land.with_circles(circles, land.closed)
     shortest = np.maximum(ways(land, base), 300)

@@ -71,6 +71,9 @@ local function build(thing: Rules.Thing, templates: Instance, parent: Instance):
 			local look = (templates :: any).Looks:FindFirstChild(thing.paint)
 			if look then
 				look:Clone().Parent = part
+			elseif thing.paint and thing.paint:sub(1, 1) == "#" then
+				-- The ring of a light mast glows in the color of its place.
+				part.Material, part.Color = Enum.Material.Neon, Color3.fromHex(thing.paint)
 			end
 		end
 		tall = math.max(tall, original.Position.Y + original.Size.Y / 2)

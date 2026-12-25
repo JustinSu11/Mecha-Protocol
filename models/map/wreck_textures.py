@@ -438,11 +438,12 @@ def machine(seed):
 
 
 def concrete(seed, slab=False):
-    c = Cell(seed, False)
+    """Plaster or concrete. It is pale and takes the paint, so a street has walls of several colors and dark paving."""
+    c = Cell(seed)
     patches = c.big
     c.big = c.big * 0.15 + 0.42  # a tower shows this cell a hundred times, so no place in it may be darker
-    tone = 0.52 + 0.16 * (c.big - 0.5) + 0.12 * (c.mid - 0.5) + 0.16 * (c.fine - 0.5)
-    c.paint = tone[..., None] * color("fff1df")
+    tone = 0.77 + 0.2 * (c.big - 0.5) + 0.16 * (c.mid - 0.5) + 0.2 * (c.fine - 0.5)
+    c.paint = tone[..., None] * np.ones(3)
     c.rough[:], c.metal[:] = 0.92, 0.0
     c.high *= 1.6
     for at in (170, 341):
@@ -460,6 +461,7 @@ def concrete(seed, slab=False):
         c.high -= gone * 9
         net = np.minimum(np.abs((x % 42) - 21), np.abs((y % 42) - 21))
         c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * RUST * 0.7, gone * (1 - step(3, 5, net)))
+        c.own = gone * (1 - step(3, 5, net))
         c.high += gone * 6 * (1 - step(2, 5, net))
     stain = running(0.7 * step(0.6, 0.7, c.mid) * (y < 60), 260) * step(0.4, 0.7, c.streak)
     c.paint = mix(c.paint, np.ones((SIDE, SIDE, 3)) * color("4d453d"), stain * 0.12)

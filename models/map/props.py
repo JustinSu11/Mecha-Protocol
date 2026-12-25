@@ -27,6 +27,7 @@ from draw import (
     stair,
     stair_tower,
     turn,
+    wheels,
 )
 from mathutils import Matrix, Vector  # draw.py has loaded Blender, which brings it along
 
@@ -55,7 +56,7 @@ def windows(w, long, wide, z, every=2.6, ends=True):
             window(w, turn(side) @ move(i * wide * 0.24, -long / 2, z))
 
 
-def gable(w, long, wide, low, high, paint="any", over=0.5):
+def gable(w, long, wide, low, high, paint="any", over=0.5, ends="bone"):
     """A roof with two slopes along X, and the walls under its ends."""
     x, y = long / 2, wide / 2
     top = low + high
@@ -68,7 +69,7 @@ def gable(w, long, wide, low, high, paint="any", over=0.5):
         w.face("slate", "steel", [flip @ Vector(p) for p in reversed(lower)])
         w.face("slate", "steel", [flip @ Vector(p) for p in (lower[0], lower[1], a[1], a[0])])
         end = turn(90 if side < 0 else 270)
-        w.face("bone", "concrete", [end @ Vector(p) for p in ((-y, -x, low), (y, -x, low), (0.01, -x, top), (-0.01, -x, top))])
+        w.face(ends, "concrete", [end @ Vector(p) for p in ((-y, -x, low), (y, -x, low), (0.01, -x, top), (-0.01, -x, top))])
 
 
 def walls(w, long, wide, high, paint="bone", kind="concrete"):
@@ -76,21 +77,46 @@ def walls(w, long, wide, high, paint="bone", kind="concrete"):
 
 
 def cottage(w):
-    walls(w, 9, 7, 3.2)
+    walls(w, 9, 7, 3.2, "any")
     windows(w, 9, 7, 1.1)
-    gable(w, 9, 7, 3.2, 3)
+    gable(w, 9, 7, 3.2, 3, "slate", ends="any")
     w.box("red", "concrete", (0.9, 0.9, 3), move(2.4, 1.2, 5.6))
     door(w, move(0.6, -3.5) @ turn(-90))
     w.box("slate", "steel", (3, 1.8, 0.15), move(0.6, -4.4, 2.7))
 
 
 def house(w):
-    walls(w, 11, 8, 6)
+    walls(w, 11, 8, 6, "any")
     windows(w, 11, 8, 0.9)
     windows(w, 11, 8, 3.8)
-    gable(w, 11, 8, 6, 3.4)
+    gable(w, 11, 8, 6, 3.4, "red", ends="any")
     w.box("red", "concrete", (1, 1, 3.4), move(-3, -1.4, 8.6))
     door(w, move(0, -4) @ turn(-90))
+
+
+def ruin(w):
+    """A house that a mech broke: stumps of its walls, its roof on top of them in two pieces, and the bricks around it."""
+    pick = w.random
+    for turned, long, off in ((0, 11, 4), (180, 11, 4), (90, 8, 5.5), (270, 8, 5.5)):
+        count = 4 if long > 8 else 3
+        for i in range(count):
+            high = pick.choice((0.5, 1.1, 1.8, 2.7, 3.6))
+            here = turn(turned) @ move((i - (count - 1) / 2) * long / count, -off, high / 2)
+            w.box("any", "concrete", (long / count, 0.4, high), here, (pick.uniform(0.55, 1), 1), (pick.uniform(-0.5, 0.5), 0), bare="b")
+    for x, y, z, t, a, b, size in ((-1.8, -0.8, 1.7, 14, 17, 9, (7.4, 5, 0.25)), (3, 1.6, 1.3, -28, -13, -16, (5.6, 4.6, 0.25))):
+        w.box("red", "ribbed", size, move(x, y, z) @ turn(t) @ turn(a, "X") @ turn(b, "Y"))
+    for i in range(5):  # beams of the roof
+        at = move(pick.uniform(-4, 4), pick.uniform(-3, 3), 1.2) @ turn(pick.uniform(0, 180)) @ turn(pick.uniform(-30, 30), "Y")
+        w.box("slate", "steel", (pick.uniform(3, 5.5), 0.25, 0.25), at)
+    for i in range(16):
+        a, far = pick.uniform(0, 6.28), pick.uniform(3, 8)
+        size = pick.uniform(0.4, 1.1)
+        at = (
+            move(math.cos(a) * far * 1.1, math.sin(a) * far * 0.9, size * 0.2)
+            @ turn(pick.uniform(0, 90))
+            @ turn(pick.uniform(-30, 30), "X")
+        )
+        w.box("any" if i % 3 else "red", "concrete", (size * 1.6, size, size * 0.8), at, bare="b")
 
 
 def flats(w):
@@ -213,6 +239,19 @@ def cans(w):
     stack(w, Matrix(), 1, 2, lambda i, j: 3 - j)
 
 
+def cans_low(w):
+    """The same with other colors and only two high, the upper one askew."""
+    w.random.seed(12)
+    stack(w, Matrix(), 1, 2, lambda i, j: 1)
+    container(w, "any", move(0.7, -1, BOX[2] * 1.5) @ turn(5))
+
+
+def cans_high(w):
+    """Four high, beside a gap where one was taken away."""
+    w.random.seed(29)
+    stack(w, Matrix(), 1, 2, lambda i, j: (4, 1)[j])
+
+
 def box(w):
     container(w, "any", move(0, 0, BOX[2] / 2))
 
@@ -222,20 +261,27 @@ def sedan(w):
 
 
 def van(w):
-    w.box("any", "calm", (5.4, 2, 1.7), move(0, 0, 1.45), (0.96, 0.92))
-    w.box("slate", "machine", (0.2, 1.7, 0.7), move(2.62, 0, 1.75))
-    w.box("slate", "machine", (4.2, 2.04, 0.5), move(0.2, 0, 1.8), (0.98, 0.94))
-    for x in (-1.7, 1.7):
-        w.box("slate", "machine", (0.8, 2.06, 0.8), move(x, 0, 0.4))
+    w.box("any", "calm", (5.4, 2, 0.95), move(0, 0, 0.95), (1, 0.98), cut=0.06)
+    w.box("any", "calm", (4.5, 1.94, 1), move(-0.42, 0, 1.92), (0.86, 0.88), (-0.24, 0), cut=0.06, bare="b")
+    w.box("slate", "machine", (3.4, 1.98, 0.5), move(-0.1, 0, 1.86), (0.94, 0.95), (-0.1, 0), bare="bt")
+    for x in (-1.1, 0.5):  # the posts between its windows
+        w.box("any", "calm", (0.2, 2.0, 0.52), move(x, 0, 1.86), (1, 0.95), bare="bt")
+    w.face("slate", "machine", [Vector(p) for p in ((1.86, -0.86, 1.5), (1.86, 0.86, 1.5), (1.5, 0.78, 2.3), (1.5, -0.78, 2.3))])
+    w.box("slate", "steel", (5.6, 1.9, 0.22), move(0, 0, 0.55))
+    for y in (-0.72, 0.72):
+        w.box("bone", "calm", (0.08, 0.34, 0.22), move(2.71, y, 1.1))
+        w.box("red", "calm", (0.08, 0.24, 0.4), move(-2.71, y, 1.15))
+    wheels(w, [(x, y) for x in (-1.7, 1.7) for y in (-1.02, 1.02)])
 
 
 def bus(w):
-    w.box("any", "calm", (12, 2.5, 2.7), move(0, 0, 1.75), (0.99, 0.94), cut=0.08)
+    w.box("any", "calm", (12, 2.5, 2.6), move(0, 0, 1.85), (0.99, 0.94), cut=0.08)
     w.box("slate", "machine", (11.4, 2.56, 0.95), move(0, 0, 2.2), (0.99, 0.96))
+    for i in range(6):
+        w.box("any", "calm", (0.18, 2.58, 1), move(-4.7 + i * 1.9, 0, 2.2), (1, 0.96), bare="bt")
     w.box("slate", "machine", (12.06, 2.2, 1.2), move(0, 0, 2.05), (0.99, 0.96))
     w.box("bone", "calm", (3, 1.5, 0.35), move(-3, 0, 3.25))
-    for x in (-3.8, 3.8):
-        w.box("slate", "machine", (1.05, 2.56, 1.05), move(x, 0, 0.52))
+    wheels(w, [(x, y) for x in (-3.8, 3.8) for y in (-1.28, 1.28)], radius=0.52)
 
 
 def truck(w):
@@ -243,8 +289,7 @@ def truck(w):
     w.box("bone", "calm", (2.3, 2.5, 2.6), move(5.6, 0, 2), (0.86, 0.94), cut=0.08)
     w.box("slate", "machine", (0.2, 2.1, 0.9), move(6.6, 0, 2.6), (1, 0.95))
     w.box("slate", "steel", (15, 1.1, 0.4), move(-0.6, 0, 0.95))
-    for x in (-6.4, -5, 3.2, 5.6):
-        w.box("slate", "machine", (1.05, 2.5, 1.05), move(x, 0, 0.52))
+    wheels(w, [(x, y) for x in (-6.4, -5, 3.2, 5.6) for y in (-1.25, 1.25)], radius=0.52)
 
 
 def boxcar(w):
@@ -473,6 +518,29 @@ def transformer(w):
     w.tube("any", "calm", [(0.6, -1.6), (0.6, 1.6)], move(0, 0, 5.8) @ turn(90, "Y"), 3, 3, caps="steel")
 
 
+def beacon(w):
+    """A mast with floodlights, 26 meters high, and a ring that glows in the color of the place where it stands."""
+    levels = ((1.5, 0), (1.1, 8), (0.8, 16), (0.6, 24))
+    corners = lambda half, z: [Vector((x * half, y * half, z)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    w.box("bone", "concrete", (4.6, 4.6, 0.8), move(0, 0, 0.3), (0.86, 0.86))
+    for (h0, z0), (h1, z1) in zip(levels, levels[1:]):
+        a, b = corners(h0, z0), corners(h1, z1)
+        for k in range(4):
+            w.bar("slate", "steel", a[k], b[k], 0.24)
+            w.bar("slate", "steel", a[k], b[(k + 1) % 4], 0.13)
+            w.bar("slate", "steel", b[k], b[(k + 1) % 4], 0.13)
+    w.tube("any", "calm", [(4.6, 17.6), (5, 17.9), (5, 19.2), (4.6, 19.5)], Matrix(), 4, 6)
+    w.tube("any", "calm", [(4.6, 17.6), (4.6, 19.5)], Matrix(), 4, 6, inside=True)
+    for a in range(0, 360, 90):
+        w.bar("slate", "steel", (0, 0, 18.5), turn(a) @ Vector((4.7, 0, 18.5)), 0.24)
+    for a in (0, 90, 180, 270):  # the lamps look down on all four sides
+        here = turn(a) @ move(1.5, 0, 24.6) @ turn(24, "Y")
+        w.box("slate", "machine", (0.5, 4.4, 2.4), here)
+        for y in (-1.45, 0, 1.45):
+            for z in (-0.6, 0.6):
+                w.box("bone", "calm", (0.12, 1.1, 0.9), here @ move(0.3, y, z))
+
+
 def pylon(w):
     """A mast of a power line, 25 meters high."""
     corners = lambda half, z: [Vector((x * half, y * half, z)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -605,15 +673,15 @@ def frame_house(w):
 PROPS = {
     f.__name__: f
     for f in (
-        cottage, house, flats, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, box, sedan, van, bus,
-        truck, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
-        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, cooler, cabin, fence, garden, frame_house,
+        cottage, house, ruin, flats, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
+        bus, truck, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
+        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, cooler, cabin, fence, garden, frame_house, beacon,
     )
 }  # fmt: skip
 
 
 # Thin towers, which a mech knocks over. It stamps everything else flat (src/client/SmallThings.luau).
-FALLS = {"silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column"}
+FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column"}
 
 
 # How high something that people built may be, in meters: the hip of a mech of normal size. Thin towers reach its chest.

@@ -1,14 +1,17 @@
 """Draws the crowd in the stands of the arena's wall as one repeating picture: python3 stadium_textures.py <file.png>
 
-1,024 by 1,024 pixels show 46 by 46 studs of the map: 40 rows of 64 seats. It is the same picture every time. It looks dark and
-strong here, because Roblox's daylight washes a crowd in its real colors out to white.
+1,024 by 1,024 pixels show 46 by 46 studs of the map: 40 rows of 64 seats. It is the same picture every time.
+
+A crowd is far away and must not be louder than what stands in front of it. So most people wear the color of their section, which
+is not in the picture: its alpha says who does, and wrecks.luau gives each of the eight sections its color (SECTIONS there). The
+others are close to one gray blue, as things far away are. Roblox's daylight makes it about twice as bright as it is here.
 """
 
 import random
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw
 
 S, K = 1024, 3  # size of the tile, and how much finer it is drawn
 ROW, SEAT = S / 40, S / 64
@@ -26,11 +29,13 @@ CLOTHES = [
     (70, 76, 120),
     (150, 60, 50),
 ]
-FANS = [(236, 60, 44), (252, 204, 36), (44, 140, 236), (246, 244, 232), (48, 184, 92), (244, 122, 28)]
+# What the seats, the steps and everybody without the color of a section come close to, and how much of their own look is left.
+AWAY, OWN = np.array((74, 77, 86)), 0.34
 SKIN = [(246, 208, 176), (224, 172, 128), (172, 116, 80), (112, 76, 56)]
 rnd = random.Random(41)
 img = Image.new("RGB", (S * K, S * K), (84, 88, 112))
-d = ImageDraw.Draw(img)
+fans = Image.new("L", img.size, 0)  # where somebody wears the color of the section
+layers = ImageDraw.Draw(img), ImageDraw.Draw(fans)
 
 
 def wrap(shape, box, fill):
@@ -41,7 +46,8 @@ def wrap(shape, box, fill):
             xs, ys = p[::2], p[1::2]
             if max(xs) < 0 or min(xs) > S * K or max(ys) < 0 or min(ys) > S * K:
                 continue
-            getattr(d, shape)(p, fill=fill)
+            getattr(layers[0], shape)(p, fill=fill)
+            getattr(layers[1], shape)(p, fill=255 if max(fill) == min(fill) and fill[0] > 150 else 0)
 
 
 # The steps first: seat backs, the shadow under the step above and the light nose of the step.
@@ -54,8 +60,7 @@ for r in range(40):
 people = []
 for r in range(40):
     for c in range(64):
-        fan = FANS[(c * 3 // 64 + 2 * (r // 20)) % len(FANS)]  # blocks of supporters show their color from far away
-        cloth = fan if rnd.random() < 0.45 else rnd.choice(CLOTHES)
+        cloth = (rnd.randint(176, 236),) * 3 if rnd.random() < 0.66 else rnd.choice(CLOTHES)
         people.append((r, c, rnd.random() < 0.125, cloth, rnd.choice(SKIN), rnd.random(), rnd.uniform(-1.4, 1.4), rnd.uniform(-2, 2)))
 for r, c, empty, cloth, skin, act, dx, dy in people:
     x, y = (c + 0.5) * SEAT + dx, r * ROW + dy
@@ -87,7 +92,7 @@ for a in range(3):
         wrap("rectangle", (x - 9, r * ROW / 2, x + 9, r * ROW / 2 + 3.5), (128, 118, 118))
     for s in (-9, 9):
         wrap("rectangle", (x + s - 1.2, 0, x + s + 1.2, S - 0.3), (240, 200, 70))
-img = img.resize((S, S), Image.LANCZOS)
-a = np.asarray(img, float)
-img = Image.fromarray((np.clip(a * min(1.25, 122 / a.mean()), 0, 255) * 0.65).astype(np.uint8))
-ImageEnhance.Color(img).enhance(1.4).save(sys.argv[1])
+img, fans = (np.asarray(layer.resize((S, S), Image.LANCZOS), float) for layer in (img, fans))
+others = AWAY + (img - img[fans < 9].mean(0)) * OWN
+share = fans[..., None] / 255
+Image.fromarray(np.dstack([np.clip(img * share + others * (1 - share), 0, 255), fans]).astype(np.uint8)).save(sys.argv[1])

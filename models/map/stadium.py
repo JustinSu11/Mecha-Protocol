@@ -447,6 +447,7 @@ def build():
 def places():
     """Where wrecks.luau puts the segments, for `fixed` in wrecks.json."""
     names = {kind: make().name for kind, make in KINDS.items()}
-    for kind, matrix in ring():
+    for i, (kind, matrix) in enumerate(ring()):
         x, y, z, *turned = frame(matrix)
-        yield {"piece": names[kind], "at": [round(v * GROW, 3) for v in (x, y, z)] + turned}
+        # The crowd between two screens is one section, with a color of its own.
+        yield {"piece": names[kind], "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": i // 6 + 1}

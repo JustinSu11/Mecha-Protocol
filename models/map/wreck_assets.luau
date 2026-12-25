@@ -55,10 +55,12 @@ return function(list: List, ids: { [string]: number }, map: string?)
 		look.Color = Color3.fromHex(hex)
 		looks[paint] = look
 	end
-	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
+	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens. The crowd's alpha says who wears
+	-- the color of the section (SECTIONS in wrecks.luau).
 	for paint, name in { crowd = "StadiumCrowd", screen = "StadiumScreen" } do
 		local look = Instance.new("SurfaceAppearance")
 		look.ColorMap = picture(name)
+		look.AlphaMode = if paint == "crowd" then Enum.AlphaMode.TintMask else Enum.AlphaMode.Overlay
 		looks[paint] = look
 	end
 

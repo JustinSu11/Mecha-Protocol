@@ -7,6 +7,7 @@ own: they take the rock of the cliffs.
 """
 
 import math
+import random
 
 from draw import move, turn  # it loads Blender
 import bmesh
@@ -248,6 +249,29 @@ def boulders():
         shape = field.stone(0, 0, 0, 56)
         shape = shape - layers(field, 100) * 1.4 - field.noise(30) * 1.4 - np.round(field.noise(17) * 1.4) / 1.4 * 1.5
         made.append(skin(f"Boulder{k + 1}", field, shape, 900))
+    return made
+
+
+def rubble():
+    """Three groups of stones that lie on open ground, half sunk into it. A mech steps on them, so none is higher than its foot,
+    and nothing touches them. They keep a sheet of ground from being empty, and show how large it is."""
+    made = []
+    for k in range(3):
+        pick, ball = random.Random(90 + k), bmesh.new()
+        middles = [(pick.uniform(-16, 16), pick.uniform(-10, 10)) for _ in range(3)]
+        for i in range(24):
+            size = 5.2 * 0.87**i * pick.uniform(0.85, 1.15) + 0.35
+            x, y = middles[i % 3]
+            far, way = (0 if i < 3 else pick.uniform(3, 7 + i * 0.75)), pick.uniform(0, 6.28)
+            turned = move(x + far * math.cos(way) * 1.3, y + far * math.sin(way), size * pick.uniform(-0.05, 0.2)) @ turn(way * 57)
+            corners = []
+            for _ in range(13):
+                p = Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 1))).normalized()
+                corners.append(ball.verts.new(turned @ Vector((p.x * size, p.y * size * 0.74, p.z * size * 0.62))))
+            hull = bmesh.ops.convex_hull(ball, input=corners)
+            bmesh.ops.delete(ball, geom=list({v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
+        bmesh.ops.delete(ball, geom=[f for f in ball.faces if max(v.co.z for v in f.verts) < -0.4], context="FACES")
+        made.append(finished(f"Rubble{k + 1}", ball))
     return made
 
 

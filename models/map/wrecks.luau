@@ -18,12 +18,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
-local ROCK = Color3.fromRGB(118, 92, 70)
+local ROCK = Color3.fromRGB(138, 84, 60)
 -- The parts of a rock that face up are paler, as on the cliffs.
-local TOP = Color3.fromRGB(134, 107, 83)
+local TOP = Color3.fromRGB(166, 129, 91)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py). The ground doesn't use Limestone, so its colors stay
 -- off this one.
-local STONE = Color3.fromRGB(150, 137, 116)
+local STONE = Color3.fromRGB(132, 114, 91)
+-- The top of a cut step and its lowest row.
+local STONES = { stone_top = 1.14, stone_low = 0.82 }
+-- The sand of the ground, for what the wind blew over streets.
+local SAND = Color3.fromRGB(174, 139, 93)
 -- The dust of the ground, for the footprints of mechs.
 local DUST = Color3.fromRGB(150, 100, 62)
 -- How deep the foot of a tree is in the ground.
@@ -51,6 +55,8 @@ export type Item = {
 	small: { Shared }?,
 	-- A thin tower that a mech knocks over.
 	falls: boolean?,
+	-- The ground around a wreck, for its meshes with the paint "stain".
+	ground: { material: string, color: string }?,
 	rocks: { Shared }?,
 }
 export type Place = { piece: string, at: { number }, scale: { number }?, tint: number? }
@@ -121,10 +127,24 @@ return function(
 		if isRock then
 			part.Material = if isTop then Enum.Material.Basalt else Enum.Material.Rock
 			part.Color = if isTop then topColor else rockColor
+		elseif item.group == "rubble" then
+			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
-		elseif mesh.paint == "stone" then
-			part.Material, part.Color = Enum.Material.Limestone, stoneColor
+		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
+			local bright = STONES[mesh.paint or ""] or 1
+			part.Material = Enum.Material.Limestone
+			part.Color = Color3.new(
+				math.min(stoneColor.R * bright, 1),
+				math.min(stoneColor.G * bright, 1),
+				math.min(stoneColor.B * bright, 1)
+			)
+		elseif mesh.paint == "stain" and item.ground then
+			part.Material = (Enum.Material :: any)[item.ground.material]
+			part.Color = Color3.fromHex(item.ground.color)
+			part.CastShadow = false
+		elseif mesh.paint == "sand" then
+			part.Material, part.Color = Enum.Material.Sand, if list.colors then dustColor else SAND
 		elseif mesh.colors then
 			part.Material, part.Color = Enum.Material.Plastic, Color3.fromHex(mesh.colors[tint or 1])
 		elseif mesh.material and mesh.color then
