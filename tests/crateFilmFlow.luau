@@ -1,0 +1,214 @@
+--!strict
+-- Justin asked on 2026-12-25 for a film without a single visible cut. So where one part of it ends and the next one starts,
+-- the camera, the crate and the light have to go on as they were.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local CFrame, Vector3, Color3 = roblox.CFrame, roblox.Vector3, roblox.Color3
+local stubs: { [string]: any } = {}
+local function open(path: string): any
+	local folder = {
+		WaitForChild = function(_, name: string): string
+			return name
+		end,
+	}
+	return luau.load(fs.readFile(path), {
+		environment = setmetatable({
+			CFrame = CFrame,
+			Vector3 = Vector3,
+			Color3 = Color3,
+			script = { Parent = folder },
+			require = function(name: string): any
+				return stubs[name]
+			end,
+		}, { __index = getfenv() }),
+	})()
+end
+local FilmTracks = open("src/shared/FilmTracks.luau")
+local KingpinShots = open("src/client/KingpinShots.luau")
+stubs.FilmKit = {
+	clamp = function(x: number): number
+		return math.clamp(x, 0, 1)
+	end,
+	mix = function(a: number, b: number, x: number): number
+		return a + (b - a) * x
+	end,
+	ease = function(x: number): number
+		x = math.clamp(x, 0, 1)
+		return x * x * (3 - 2 * x)
+	end,
+}
+local KingpinLooks = open("src/client/KingpinLooks.luau")
+local KingpinLamps = open("src/client/KingpinLamps.luau")
+
+local DATA = "src/shared/KingpinFilm/"
+local heads = serde.decode("json", fs.readFile(DATA .. "Heads.txt"))
+local packed = fs.readFile(DATA .. "Tracks1.txt") .. fs.readFile(DATA .. "Tracks2.txt")
+local letters: { [number]: number } = {}
+for i, letter in { string.byte("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", 1, -1) } do
+	letters[letter] = i - 1
+end
+local bytes = buffer.create(#packed // 4 * 3)
+for i = 0, #packed // 4 - 1 do
+	local a, b, c, d = string.byte(packed, i * 4 + 1, i * 4 + 4)
+	local all = letters[a] * 262144 + letters[b] * 4096 + (letters[c] or 0) * 64 + (letters[d] or 0)
+	buffer.writeu8(bytes, i * 3, all // 65536)
+	buffer.writeu8(bytes, i * 3 + 1, all // 256 % 256)
+	buffer.writeu8(bytes, i * 3 + 2, all % 256)
+end
+local _, padding = string.gsub(packed, "=", "")
+local whole = string.sub(buffer.tostring(bytes), 1, #packed // 4 * 3 - padding)
+local shots = FilmTracks.openAll(buffer.fromstring(serde.decompress("zstd", whole)), heads)
+
+type View = { place: any, tan: number }
+local function view(shot: any, x: number): View
+	local cam = shot.track.cam
+	local place = FilmTracks.pose(FilmTracks.vec(cam, x, 0), FilmTracks.turn(cam, x, 3))
+	return { place = place, tan = math.tan(math.rad(FilmTracks.at(cam, x, 7)) / 2) }
+end
+local function between(a: any, b: any): number
+	return math.deg(math.acos(math.clamp(a.LookVector:Dot(b.LookVector), -1, 1)))
+end
+-- Where the crate stands in the picture, in heights of the screen, and how large it is there.
+local function crate(shot: any, x: number, seen: View): (number, number, number)
+	local track = shot.track.crate
+	local at = seen.place:PointToObjectSpace(FilmTracks.vec(track, x, 0))
+	return at.X / -at.Z / (2 * seen.tan), at.Y / -at.Z / (2 * seen.tan), FilmTracks.at(track, x, 7) / (-at.Z * seen.tan)
+end
+
+for i, one in KingpinShots.SHOTS do
+	local shot = shots[one.name]
+	local last = shot.track.cam.moments - 1
+	-- Inside a part the camera turns by at most 5 degrees from one sixtieth of a second to the next, which is a fast swing.
+	for x = 1, last do
+		local turned = between(view(shot, x - 1).place, view(shot, x).place)
+		assert(turned < 5, `{one.name} turns by {turned} degrees at once, {x / shot.rate} s after it starts`)
+	end
+	local after = KingpinShots.SHOTS[i + 1]
+	if not after then
+		assert(math.abs(one.at + one.long - KingpinShots.LASTS) < 1e-6, "the film ends too early or too late")
+		continue
+	end
+	assert(math.abs(one.at + one.long - after.at) < 1e-6, `there is a hole between {one.name} and {after.name}`)
+	local other = shots[after.name]
+	local from, to = view(shot, last), view(other, 0)
+	if one.place == after.place then
+		local moved = (from.place.Position - to.place.Position).Magnitude
+		assert(moved < 1, `the camera jumps {moved} studs between {one.name} and {after.name}`)
+		assert(between(from.place, to.place) < 1, `the camera jumps to another way between {one.name} and {after.name}`)
+		assert(math.abs(from.tan - to.tan) < 0.01, `the picture jumps nearer between {one.name} and {after.name}`)
+	end
+	if shot.track.crate and other.track.crate then
+		local x, y, size = crate(shot, last, from)
+		local newX, newY, newSize = crate(other, 0, to)
+		local moved = math.max(math.abs(newX - x), math.abs(newY - y))
+		assert(moved < 0.02, `the crate jumps {moved} of the screen between {one.name} and {after.name}`)
+		assert(math.abs(math.log(newSize / size)) < 0.05, `the crate jumps to another size after {one.name}`)
+	end
+end
+
+-- The stars. The camera falls through one sky and comes down into the yard under another, and they are the same stars.
+do
+	local fall, punch = shots.fall, shots.punch
+	local function toStars(shot: any, x: number, seconds: number): any
+		return KingpinShots.skyTurned(seconds):Inverse() * view(shot, x).place.Rotation
+	end
+	local before = toStars(fall, fall.track.cam.moments - 1, 5.2 - 1e-4)
+	local after = toStars(punch, 0, 5.2 + 1e-4)
+	assert(between(before, after) < 0.5, `the stars jump {between(before, after)} degrees when the yard comes`)
+	local rolled = math.deg(math.acos(math.clamp(before.UpVector:Dot(after.UpVector), -1, 1)))
+	assert(rolled < 0.5, `the stars roll {rolled} degrees at once when the yard comes`)
+end
+
+-- The light. The black hole hides the way to the gun and back, and the day has a light of its own.
+local function light(seconds: number): { number }
+	local one, other, share = KingpinShots.light(seconds)
+	local from, to = KingpinLooks.LOOKS[one.name], KingpinLooks.LOOKS[other.name]
+	local function mixed(name: string): number
+		return from[name] + (to[name] - from[name]) * share
+	end
+	local all = { mixed("sun"), mixed("specular"), mixed("exposure"), mixed("yard") }
+	for i, look in { from, to } do
+		local part = if i == 1 then 1 - share else share
+		for _, lamp in look.lamps do
+			local follows = lamp.follows
+			local strength = if follows == "fire" then 1 else KingpinLamps.strength(follows, seconds)
+			all[5] = (all[5] or 0) + lamp.brightness * strength * part
+		end
+	end
+	return all
+end
+for _, join in { 5.2, 6.45, 7.9, 9.65, 12.75, 14.05, 19.85, 21.15 } do
+	local before, after = light(join - 1e-4), light(join + 1e-4)
+	for i, value in before do
+		assert(
+			math.abs(value - after[i]) < 0.05 * math.max(1, value),
+			`the light jumps at {join} s from {value} to {after[i]}`
+		)
+	end
+end
+
+-- The stage in the middle of the yard stood right before the camera in Studio on 2026-12-25, where it flies out of the hole.
+-- It is 70 studs high and made of four pieces, 124 studs to the sides of the middle and up to 175 studs wide each way. The
+-- crate lands 2,642 studs from there. So wherever the camera comes near it that low, all four have to be hidden.
+local isHidden = true
+for _, x in { -124, 124 } do
+	for _, z in { -124, 124 } do
+		local at = Vector3.new(x, 35, z - 2642 + KingpinShots.OUT)
+		local isInside = false
+		for _, box in KingpinShots.CLEAR do
+			local isAcross = at.X > box.low.X and at.X < box.high.X
+			isInside = isInside or box.place == "out" and isAcross and at.Z > box.low.Z and at.Z < box.high.Z
+		end
+		isHidden = isHidden and isInside
+	end
+end
+for _, one in KingpinShots.SHOTS do
+	local shot = shots[one.name]
+	for x = 0, if one.place == "out" then shot.track.cam.moments - 1 else -1 do
+		local eye = view(shot, x).place.Position
+		local isNear = math.abs(eye.X) < 400 and math.abs(eye.Z + 2642 - KingpinShots.OUT) < 400
+		assert(isHidden or eye.Y > 160 or not isNear, `the stage of the yard stands before the camera at {eye}`)
+	end
+end
+
+-- The approved film's gun is black until 19.4 seconds. Then light runs over it, and at 19.9 all of it is lit.
+local pieces = serde.decode("json", fs.readFile(DATA .. "Pieces.txt"))
+for _, piece in pieces.gun do
+	local at = 17.45 + piece.lit
+	assert(at > 19.45 and at < 19.85, `{piece.m[1]} lights up at {at} s`)
+end
+
+-- The third recording in Studio, on 2026-12-25: the film's sky hung before the back walls of the bays, so its red sunset showed
+-- inside three gates. docs/maps/giant-bay.md: the gates stand 3,202 studs from the middle of the yard, one every 11.25 degrees.
+-- The back walls stand 1,278 studs behind them. The crate stands 560 studs before the gates.
+do
+	local GATES, BACK, STEP, BEFORE = 3202, 1278, 11.25, 560
+	local farthest = 0
+	for _, one in KingpinShots.SHOTS do
+		if one.place ~= "yard" and one.place ~= "out" then
+			continue
+		end
+		local shot = shots[one.name]
+		local middle = Vector3.new(0, 0, BEFORE - GATES + (if one.place == "out" then KingpinShots.OUT else 0))
+		for x = 0, shot.track.cam.moments - 1 do
+			local seen = view(shot, x)
+			for bay = 0, 31 do
+				for side = -186, 186, 186 do
+					local turned = CFrame.Angles(0, math.rad(bay * STEP), 0)
+					local wall = middle + turned * Vector3.new(side, 100, GATES + BACK)
+					local at = seen.place:PointToObjectSpace(wall)
+					local wide = seen.tan * 16 / 9
+					if at.Z < 0 and math.abs(at.X / at.Z) < wide and math.abs(at.Y / at.Z) < seen.tan then
+						farthest = math.max(farthest, at.Magnitude)
+					end
+				end
+			end
+		end
+	end
+	assert(farthest > 3000, "the camera never sees into the bays")
+	assert(KingpinShots.SKY > farthest, `the sky hangs before a wall {farthest} studs away`)
+end
+
+print("ok: nobody can see where one part of the crate's film ends")

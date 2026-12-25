@@ -163,6 +163,10 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 					FindFirstChild = function()
 						return mech
 					end,
+					-- The middle of the hangar's yard, where a film plays.
+					GetAttribute = function()
+						return Vector3.new()
+					end,
 				}
 			end,
 			Raycast = function() end,

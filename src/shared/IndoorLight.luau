@@ -83,13 +83,16 @@ function IndoorLight.outward(focus: Vector3): Vector3
 	return if far(focus) > 1 then Vector3.new(focus.X, 0, focus.Z).Unit else Vector3.new(0, 0, 1)
 end
 
--- The time of day and the latitude that put Roblox's sun where the bay wants it. `outward` points from the middle of the
--- yard to the bay.
+-- The time of day and the latitude that put Roblox's sun there. `sun` points at it and is 1 long.
+function IndoorLight.clockFor(sun: Vector3): (number, number)
+	return math.atan2(sun.X, -sun.Y) * 12 / math.pi % 24, EARTH_LEANS + math.deg(math.asin(sun.Z))
+end
+
+-- The same for the sun that the bay wants. `outward` points from the middle of the yard to the bay.
 function IndoorLight.sunOver(outward: Vector3): (number, number)
 	local toward = IndoorLight.GIANT.toward
 	local along = Vector3.new(outward.Z, 0, -outward.X)
-	local sun = (along * toward.X + Vector3.new(0, toward.Y, 0) + outward * toward.Z).Unit
-	return math.atan2(sun.X, -sun.Y) * 12 / math.pi % 24, EARTH_LEANS + math.deg(math.asin(sun.Z))
+	return IndoorLight.clockFor((along * toward.X + Vector3.new(0, toward.Y, 0) + outward * toward.Z).Unit)
 end
 
 -- The yard keeps the sun of the bay that the player came from, so nothing moves when they drive out through the open gate.

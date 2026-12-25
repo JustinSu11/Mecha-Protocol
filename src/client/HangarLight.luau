@@ -51,7 +51,8 @@ function HangarLight.start()
 
 	RunService.RenderStepped:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
-		if not camera then
+		-- The film of a crate has light of its own, and puts back what was there.
+		if not camera or workspace:FindFirstChild("CrateFilm") then
 			return
 		end
 		local eye, focus = camera.CFrame.Position, camera.Focus.Position
