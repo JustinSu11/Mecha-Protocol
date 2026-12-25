@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Docks = require(script.Parent.Docks)
 local Match = require(script.Parent.Match)
@@ -399,7 +400,7 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 			return result(false, "There is no arena")
 		end
 		local loaded = pcall(function()
-			admin:RequestStreamAroundAsync(yard:GetPivot().Position, 30)
+			admin:RequestStreamAroundAsync(Arenas.middle(yard), 30)
 		end)
 		return result(loaded, if loaded then "" else "The arena didn't load")
 	end
