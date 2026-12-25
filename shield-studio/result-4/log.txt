@@ -1,0 +1,30 @@
+Client, each line once:
+COMBSPEED ready
+COMB ready
+COMB mesh ShieldBall: made from its id, 2, 2, 2
+COMB mesh ShieldTile: made from its id, 1.7320499420166016, 2, 0.10000000149011612
+COMB READY At 150: real age 1.002, CombLeft 0 tiles, bubble 116 studs, CombRight 0 tiles, bubble 103 studs
+COMB READY At 200: real age 1.003, (same)
+COMB READY At 250: real age 1.001, (same)
+COMB READY At 300: real age 1.001, (same)
+COMB READY At 350: real age 1.001, (same)
+COMB READY At 450: real age 1.016, (same)
+COMB READY At 300: real age 1.000, (same, level 3)
+COMB READY At 600: real age 1.001, (same)
+COMB READY At 1000: real age 1.001, (same)
+COMB READY Hit 0.12: real age 0.134, CombLeft 60 tiles, bubble 116 studs, CombRight 60 tiles, bubble 103 studs
+COMB READY Hit 0.3: real age 0.317, CombLeft 169 tiles, CombRight 169 tiles
+COMB READY Break 0.1: real age 0.114, CombLeft 506 tiles, CombRight 506 tiles
+COMB READY Break 0.19: real age 0.198, CombLeft 600 tiles, CombRight 600 tiles
+COMB READY Break 0.25: real age 0.270, CombLeft 600 tiles, CombRight 600 tiles
+COMB READY Break 0.45: real age 0.465, CombLeft 557 tiles, CombRight 557 tiles
+(The tile count is the one of all mechs together, so it is the same for both.)
+
+Server:
+SHIELDS ready
+COMB stage ready
+SHIELDS lines every 10 seconds: 11 or 12 armed mechs, 2 to 10 shields broke, 4 to 69 times one got weaker
+
+Errors: none. No warning names Honeycombs, Honeycomb, Shields, EffectMeshes, FxMeshes, Bursts, Hits or Vfx.
+Other warnings: infinite yield possible on ReplicatedStorage.MatchState, data stores can't be reached in a local copy,
+the tester kit, and two from the test calls of my own (camera type, UnbindFromRenderStep).
