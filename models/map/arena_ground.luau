@@ -41,7 +41,7 @@ local KINDS = {
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
 	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
 	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(89, 73, 57) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(134, 111, 87) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },

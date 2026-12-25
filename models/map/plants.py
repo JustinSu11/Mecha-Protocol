@@ -15,7 +15,7 @@ from mathutils import Vector
 from rocks import finished
 
 # Dry grass is yellow, sagebrush gray green, and dead wood gray brown.
-STRAW, WOOD, SAGE = "#93834F", "#584A3E", ("#6F7048", "#646843")
+STRAW, WOOD, SAGE = "#93834F", "#584A3E", ("#766E4B", "#6C6646")
 # What each group is made of: how many clumps of grass, bushes and trees, and the color of its bushes.
 PLANTS = {
     "Grass1": (16, 0, 0, SAGE[0]),
@@ -48,24 +48,20 @@ def clump(ball, pick, x, y, high):
 
 
 def bush(ball, pick, x, y, high):
-    """A bush of sage: two or three round heaps that grow into each other, with twigs and leaves that stick out all around."""
+    """A bush of sage: two or three round heads of sprigs from one root. Every sprig ends in a few narrow leaves, so the
+    outline is ragged and the ground shows through."""
     for k in range(pick.choice((2, 3, 3))):
-        a, off = pick.uniform(0, 6.28), 0 if k == 0 else high * pick.uniform(0.45, 0.75)
+        a, off = pick.uniform(0, 6.28), 0 if k == 0 else high * pick.uniform(0.55, 0.8)
         size = high * (1 if k == 0 else pick.uniform(0.55, 0.8))
-        middle = Vector((x + math.cos(a) * off, y + math.sin(a) * off, 0))
-        heap = bmesh.ops.create_icosphere(ball, subdivisions=2 if k == 0 else 1, radius=1)["verts"]
-        low = [v for v in heap if v.co.z < -0.3]
-        heap = [v for v in heap if v.co.z >= -0.3]
-        bmesh.ops.delete(ball, geom=low, context="VERTS")
-        for v in heap:
-            wide = size * (0.84 + pick.uniform(-0.16, 0.14))
-            v.co = middle + Vector((v.co.x * wide, v.co.y * wide, max(v.co.z, -0.1) * wide * 0.86))
-        for i in range(15 if k == 0 else 8):
-            up, way = pick.uniform(0.05, 1.4), i * 2.4 + pick.uniform(-0.4, 0.4)
+        root = Vector((x + math.cos(a) * off, y + math.sin(a) * off, -0.1))
+        count = 13 if k == 0 else 8
+        for i in range(count):
+            up, way = math.asin((i + 0.6) / count), i * 2.4 + pick.uniform(-0.4, 0.4)
             out = Vector((math.cos(way) * math.cos(up), math.sin(way) * math.cos(up), math.sin(up)))
-            aside = Vector((pick.gauss(0, 0.5), pick.gauss(0, 0.5), pick.gauss(0.25, 0.4)))
-            foot = middle + out * size * 0.66
-            blade(ball, foot, foot + (out + aside).normalized() * size * pick.uniform(0.3, 0.52), size * 0.09)
+            for _ in range(4):
+                foot = root + out * size * pick.uniform(0.28, 0.62)
+                aside = Vector((pick.gauss(0, 0.5), pick.gauss(0, 0.5), pick.uniform(0, 0.7)))
+                blade(ball, foot, foot + (out + aside).normalized() * size * pick.uniform(0.34, 0.56), size * 0.075)
 
 
 def limb(ball, p, q, r0, r1):
