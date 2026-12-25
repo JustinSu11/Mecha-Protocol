@@ -39,15 +39,7 @@ for _, thing in patches.at(map, { "StarterPlayer", "StarterPlayerScripts" }):Get
 		thing:Destroy()
 	end
 end
-local images = patches.at(map, { "ReplicatedStorage", "Shared", "FxImages" })
--- Until the two new pictures are uploaded, this copy reads them from a folder of Studio.
-for _, name in { "HexShard", "Hexagon" } do
-	if not images.Source:find(`{name} = `, 1, true) then
-		local line = `\t{name} = "rbxasset://textures/mecha-comb-test/{name}.png",\n`
-		patches.patch(images, "\tJet1 = ", line .. "\tJet1 = ")
-		print("from the Studio folder:", name)
-	end
-end
+local images = patches.pictures(map)
 local _, ids = images.Source:gsub("rbxasset", "")
 assert(ids == 19, `19 pictures expected, FxImages has {ids}`)
 

@@ -10,6 +10,7 @@ assert(fromPath and outPath, "two paths needed: the test place and the new file"
 assert(not fs.isFile(outPath), "the new file already exists: " .. outPath)
 local map = roblox.deserializePlace(fs.readFile(fromPath))
 patches.at(map, { "StarterPlayer", "StarterPlayerScripts", "Client", "Honeycombs" })
+patches.pictures(map)
 patches.shields(map)
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath)

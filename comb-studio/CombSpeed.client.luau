@@ -58,7 +58,7 @@ RunService.Heartbeat:Connect(function()
 	sums.count = (sums.count or 0) + 1
 end)
 
-local function measure(length: number): string
+local function measure(length: number): (string, number)
 	table.clear(seconds)
 	table.clear(sums)
 	spent, touches, breaks = 0, 0, 0
@@ -88,7 +88,8 @@ local function measure(length: number): string
 		breaks,
 		spent * 1000 / math.max(#all, 1),
 		table.concat(parts, ", ")
-	)
+	),
+		most
 end
 
 local isRunning = false
@@ -103,7 +104,14 @@ workspace:GetAttributeChangedSignal("CombSpeed"):Connect(function()
 		for _, off in if round % 2 == 1 then { true, false } else { false, true } do
 			workspace:SetAttribute("CombOff", off)
 			task.wait(2)
-			print(`COMBSPEED round {round}, honeycombs {if off then "off" else "on"}: {measure(10)}`)
+			local result, most = measure(10)
+			print(`COMBSPEED round {round}, honeycombs {if off then "off" else "on"}: {result}`)
+			if not off and most == 0 then
+				-- Seen on 2026-12-25: the fight was farther away than 1,500 studs, where nobody sees the hits of others.
+				warn(
+					"COMBSPEED PROBLEM: no hexagon showed, so this round says nothing. Move the camera closer to the fight."
+				)
+			end
 		end
 	end
 	workspace:SetAttribute("CombOff", nil)

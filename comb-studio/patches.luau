@@ -30,6 +30,19 @@ function patches.add(class: string, name: string, file: string, parent)
 	made.Parent = parent
 end
 
+-- Until the two new pictures are uploaded, a local copy reads them from a folder of Studio.
+function patches.pictures(map)
+	local images = patches.at(map, { "ReplicatedStorage", "Shared", "FxImages" })
+	for _, name in { "HexShard", "Hexagon" } do
+		if not images.Source:find(`{name} = `, 1, true) then
+			local line = `\t{name} = "rbxasset://textures/mecha-comb-test/{name}.png",\n`
+			patches.patch(images, "\tJet1 = ", line .. "\tJet1 = ")
+			print("from the Studio folder:", name)
+		end
+	end
+	return images
+end
+
 -- Every mech has a shield of 300, like one with a Junk shield part, and ShieldStorm fills it again after it broke.
 function patches.shields(map)
 	patches.patch(
