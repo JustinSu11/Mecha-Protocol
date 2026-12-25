@@ -10,6 +10,7 @@ local Reload = require("./Reload")
 local Saw = require("./Saw")
 local Sets = require("./Sets")
 local Styles = require("./Styles")
+local UiText = require("./UiText")
 
 local PartInfo = {}
 
@@ -28,10 +29,8 @@ local JOB_NAMES: { [string]: string } = {
 	Fist = "Punching arm",
 }
 
--- Shows at most one decimal, and none on a whole number.
-function PartInfo.number(value: number): string
-	return string.format("%g", math.round(value * 10) / 10)
-end
+-- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.
+PartInfo.number = UiText.stat
 
 local show = PartInfo.number
 
@@ -76,7 +75,7 @@ function PartInfo.lines(id: string): { string }
 	if style.pays then
 		table.insert(lines, `- {style.pays}`)
 	end
-	table.insert(lines, `Power {part.power}, health {part.health}, weight {show(part.weight)}`)
+	table.insert(lines, `Power {show(part.power)}, health {show(part.health)}, weight {show(part.weight)}`)
 	if part.counts then
 		table.insert(lines, `Counts as {part.counts} parts toward the part limit`)
 	end
