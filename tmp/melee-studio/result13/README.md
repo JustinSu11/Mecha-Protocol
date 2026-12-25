@@ -15,7 +15,7 @@ Local copy of `c3749c74`, normal speed. Checked first: 92 duels, a blade cuts fo
 
 - With 20 duels for each delay, 14, 15 and 17 wins are too close to tell apart. One duel is 5 points.
 - The damage does fall with the delay: 199, 170 and 151 a second from the first hit to the end. Last turn, without any delay, it was 289, and it won 36 of 40.
-- In turn 10 it was 212 a second, and Buzzsaw won 20 of 32. Now it wins more with less damage. This test doesn't say why. Two things changed since: mechs are 2.5 times as fast, and the bot with the guns now gets the same delay as Buzzsaw.
+- In turn 10 it was 212 a second, and Buzzsaw won 20 of 32. Now it wins more with less damage. This test doesn't say why. A lot changed since: speed, blade damage and reach, the steering, and the enemy car now gets the same delay as Buzzsaw.
 - `match`, the smaller Buzzsaw that bots drive: 12 of 16. It wins every duel against `starter` and `botOne`, and half against `guns` and `botTwo`. Against `starter` a duel is over 5 to 7 seconds after the first hit.
 
 ## Tables
