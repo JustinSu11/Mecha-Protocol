@@ -77,6 +77,38 @@ The code comes with the big version after 434, so `dev` and the shared place sti
 
 **How we know it works:** your next sheet or list says Calamity or Meltdown. A short reply is enough.
 
+### D12250235. The sound of the first crate film
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2026-12-25 02:35 UTC, by Claude
+- **Updated:** 2026-12-25 04:06 UTC
+- **Reply:** none yet
+
+On 2026-12-25 Justin approved a film for the railgun that comes out of a [Kingpin Crate](DESIGN.md#crates), and all sounds are yours. Please make its sound as one stereo Ogg of exactly 27.65 seconds, in two versions, into `sounds/game/` as `CrateFilmRailgun-a` and `-b`. The film fills the screen and every other sound of the game is silent meanwhile. The film has no sound of its own, so yours can change at any time.
+
+What happens, in seconds from the start:
+
+| From | What the player sees |
+| --- | --- |
+| 0 | Midday in the hangar yard, calm. From 0.3 a black disc slides over the sun, the last bead of light flashes at 1.95, and at 2.4 it is night |
+| 2.8 | The crate burns down through the night sky, close beside us. At 3.36 its fire turns from white to the red of the highest grade: the moment a player knows |
+| 5.2 | It breaks through the clouds at 5.5 |
+| 6.45 | The yard from above. Six banks of floodlights go on one after the other, 0.14 apart, and the crate hits the ground at 7.5: the biggest hit until the shot |
+| 7.9 | A wall of dust, and stones that fall back down |
+| 9.65 | A steel fist holds the crate shut. Its fingers let go at 10.18, 10.63, 11.08 and 11.53, and the last lock falls off at 12.35 |
+| 12.75 | The lid opens at 12.85, and a column of light shoots up |
+| 14.05 | The light is sucked back in. Nothing at all from 14.35 to 14.45. Then a black hole climbs out of the crate, and everything bends toward it |
+| 17.45 | The railgun's pieces fly out of the hole and join from 17.97 on, faster and faster. The last one shuts at 19.31 |
+| 19.85 | Two slow close-ups of the finished gun |
+| 22.45 | The gun drops in at 22.83. Giant letters with the grade's name light up one after the other from 22.95. It breathes in, everything is silent at 23.81, and it fires at 24.05. Four locks click at 24.67, 24.83, 24.99 and 25.15, and it rings out until the end |
+
+- **The shot is the railgun's:** electric, with its weight low. Justin found the first railguns "Too hard on the ears", so little above 3 kHz.
+- **It has to work on a phone,** which plays little below 350 Hz.
+- **For the feel, never the audio:** [Genshin Impact's wishes](https://www.youtube.com/watch?v=a3Dew9RoNYU), which Justin named for these films.
+
+**How we know it works:** Justin hears both versions with the film and picks one.
+
 ### D12242356. Judge the landmarks of the seven new maps
 
 - **Owner:** Danny's agent
