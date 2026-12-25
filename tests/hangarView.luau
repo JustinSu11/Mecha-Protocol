@@ -77,10 +77,26 @@ local function dockWithDesk(beside: any): any
 	local controls = holds({ BuildHere = part(root.CFrame:PointToWorldSpace(beside)) })
 	return holds({ Rig = part(root.Position), BuilderControls = controls })
 end
+-- Their mech stands far from the desk, and the prompt at the desk says whose dock it is.
+local function dockWithMech(desk: any, mech: any, owner: number): any
+	local prompt = {
+		GetAttribute = function(_, name)
+			return if name == "Owner" then owner else nil
+		end,
+	}
+	local controls = holds({ BuildHere = part(desk) })
+	return holds({
+		Rig = part(desk + Vector3.new(19, 0, 0)),
+		BuilderControls = controls,
+		BuildPrompt = prompt,
+		MechSpot = part(mech),
+	})
+end
 local yard = holds({ HangarRing = holds({ Docks = holds({}) }) })
 local services: { [string]: any } = {
 	Players = {
 		LocalPlayer = {
+			UserId = 7,
 			Character = character,
 			CharacterAdded = { Connect = function() end },
 		},
@@ -303,5 +319,34 @@ blocked = function(from: any, line: any): boolean
 end
 StartViewClient.clear()
 assert(math.abs(turnedToDesk()) < 1, `Something is in the way, and the view still turns {turnedToDesk()} degrees`)
+
+-- On 2026-12-25 a new player built at the desk, pressed EXIT and looked down the hangar: the pilot faces the desk, and
+-- the mech stands 111 degrees to the side. The design doc wants the pilot with the mech behind them.
+local function awayFrom(target: any): number
+	local to = (target - root.Position) * Vector3.new(1, 0, 1)
+	local at = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	return math.deg(math.acos(math.clamp(to.Unit:Dot(at.Unit), -1, 1)))
+end
+for _, degrees in { 111, -111, 180 } do
+	join()
+	local desk = root.CFrame:PointToWorldSpace(Vector3.new(0, 0, -4))
+	local mech = root.Position + (root.CFrame * CFrame.Angles(0, math.rad(degrees), 0)).LookVector * 90
+	docks = {
+		dockWithMech(desk + Vector3.new(400, 0, 0), mech + Vector3.new(400, 0, 0), 8),
+		dockWithMech(desk, mech, 7),
+	}
+	StartViewClient.clear(true)
+	assert(awayFrom(mech) < 1, `At the desk, the view after EXIT is {awayFrom(mech)} degrees away from the mech`)
+end
+-- A post at the edge of that view doesn't turn it away.
+join()
+local mech = root.CFrame:PointToWorldSpace(Vector3.new(90, 0, 0))
+docks = { dockWithMech(root.CFrame:PointToWorldSpace(Vector3.new(0, 0, -4)), mech, 7) }
+local post = root.CFrame:PointToWorldSpace(Vector3.new(0, 2 - 4, 3))
+blocked = function(from: any, line: any): boolean
+	return (from + line - post).Magnitude < 1.5
+end
+StartViewClient.clear(true)
+assert(awayFrom(mech) < 1, `Because of a post at its edge the view is {awayFrom(mech)} degrees away from the mech`)
 
 print("hangarView: ok")
