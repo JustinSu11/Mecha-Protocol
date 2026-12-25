@@ -282,9 +282,16 @@ end
 
 -- What has to stand in the arena, by the list that wrecks.py wrote.
 local function want()
-	local each, count = {}, { module = 0, small = 0 }
+	local each, count, pieces = {}, { module = 0, small = 0 }, {}
 	for _, item in list().models do
-		each[item.name] = { group = item.group, meshes = #item.meshes + #(item.rocks or {}), solid = #item.solid }
+		pieces[item.name] = #item.meshes
+	end
+	for _, item in list().models do
+		local meshes = #item.meshes
+		for _, rock in item.rocks or {} do
+			meshes += pieces[rock.piece]
+		end
+		each[item.name] = { group = item.group, meshes = meshes, solid = #item.solid }
 		if count[item.group] then
 			count[item.group] += 1
 		end
@@ -357,9 +364,12 @@ local function check()
 	need("start wall", kit:FindFirstChild("BlastWall") ~= nil, true)
 	local small = ReplicatedStorage:FindFirstChild("SmallThings")
 	need("small things", if small then #small:GetChildren() - 1 else 0, count.small)
-	need("landmarks", #arena.Landmarks:GetChildren(), #list().fixed + 1)
+	-- Two more than the list: the backdrop, and the hidden blocks that close the low gaps.
+	need("landmarks", #arena.Landmarks:GetChildren(), #list().fixed + 2)
+	local fillers = arena.Landmarks:FindFirstChild("Fillers")
+	need("blocks in low gaps", if fillers then #fillers:GetChildren() else 0, #list().fillers)
 	for _, model in arena.Landmarks:GetChildren() do
-		if model.Name ~= "Backdrop" then
+		if model.Name ~= "Backdrop" and model.Name ~= "Fillers" then
 			whole(model, model.Name)
 		end
 	end
@@ -432,6 +442,11 @@ local function check()
 		pads += if pad:IsDescendantOf(arena) then 1 else 0
 	end
 	need("lift pads", pads, LIFTS)
+	local plates = 0
+	for _, item in yard.SpawnPoints:GetDescendants() do
+		plates += if item.Name == "LiftPlate" and item:IsA("Decal") then 1 else 0
+	end
+	need("dressed lift plates", plates, LIFTS * 2)
 	need("lifts", #yard.SpawnPoints:GetChildren(), LIFTS)
 	for index, item in lifts(yard) do
 		if not (item.platform and item.shaft) then
@@ -502,7 +517,7 @@ local function region(from, size)
 end
 
 -- The colors and textures that arena_ground.luau gives to the ground.
-local GROUND = { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt" }
+local GROUND = { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone" }
 
 -- Keeps everything that the build changes. Nothing is changed before all of it is kept.
 local function keep(yard)
@@ -512,13 +527,16 @@ local function keep(yard)
 	for _, name in { "ArenaApothem", "LiftDepth" } do
 		before:SetAttribute(name, yard:GetAttribute(name))
 	end
+	local looks = Instance.new("Folder")
+	looks.Name = "Looks"
+	looks.Parent = before
 	for _, name in GROUND do
 		local material = Enum.Material[name]
 		before:SetAttribute(`Color{name}`, Workspace.Terrain:GetMaterialColor(material))
 		before:SetAttribute(`Override{name}`, MaterialService:GetBaseMaterialOverride(material))
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
 		if variant then
-			before:SetAttribute(`Studs{name}`, variant.StudsPerTile)
+			variant:Clone().Parent = looks
 		end
 	end
 	local ground = Instance.new("Folder")
@@ -638,8 +656,9 @@ local function build()
 		terrain:FillRegion(region(from, size), 4, Enum.Material.Air)
 	end)
 	bigger(yard)
+	tool("lift_plates")(yard, tool("ids").LiftPlate)
 	local ground = tool("arena_ground")
-	print("ARENA writing the ground, about 6 minutes")
+	print("ARENA writing the ground, about 15 minutes")
 	ground.write(yard)
 	ground.marks(yard)
 	print("ARENA building the wrecks")
@@ -700,12 +719,18 @@ local function undo()
 		local material = Enum.Material[name]
 		terrain:SetMaterialColor(material, before:GetAttribute(`Color{name}`))
 		MaterialService:SetBaseMaterialOverride(material, before:GetAttribute(`Override{name}`))
-		local variant, studs = MaterialService:FindFirstChild(`YardTerrain{name}`), before:GetAttribute(`Studs{name}`)
-		if variant and studs then
-			variant.StudsPerTile = studs
-		elseif variant then
+		local variant, old =
+			MaterialService:FindFirstChild(`YardTerrain{name}`), before.Looks:FindFirstChild(`YardTerrain{name}`)
+		if variant then
 			variant:Destroy()
 		end
+		if old then
+			old.Parent = MaterialService
+		end
+	end
+	local stone = MaterialService:FindFirstChild("ArenaStone")
+	if stone then
+		stone:Destroy()
 	end
 	for x = -8000, 7872, SQUARE do
 		for z = -8000, 7872, SQUARE do

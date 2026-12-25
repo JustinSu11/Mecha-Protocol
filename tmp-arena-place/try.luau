@@ -50,7 +50,8 @@ local function patched(source)
 	for _, name in { "part", "platform", "slot" } do
 		source = string.gsub(source, `%f[%w]{name}%.Position`, `{name}.CFrame.Position`)
 	end
-	return source
+	-- A service is a table here, and nothing can be put into one.
+	return (string.gsub(source, "%.Parent = MaterialService\n", ".Parent = MaterialService.Folder\n"))
 end
 roblox.implementMethod("Model", "GetPivot", pivot)
 roblox.implementMethod("Model", "PivotTo", function(model, to)
@@ -189,7 +190,7 @@ local Workspace = service(root, {
 	end,
 	Raycast = function(_, from)
 		local tall = height(from)
-		return if tall then { Position = V(from.X, tall, from.Z) } else nil
+		return if tall then { Position = V(from.X, tall, from.Z), Distance = from.Y - tall } else nil
 	end,
 	GetPartBoundsInBox = function(_, frame, size, params)
 		local found = {}
@@ -220,6 +221,7 @@ local services = {
 	ServerStorage = storage,
 	ReplicatedStorage = replicated,
 	MaterialService = service(materials, {
+		Folder = materials,
 		GetBaseMaterialOverride = function(_, material)
 			return overrides[material.Name] or ""
 		end,
@@ -319,6 +321,9 @@ for _, name in
 		"Vector3int16",
 		"Region3",
 		"Region3int16",
+		"ColorSequence",
+		"NumberSequence",
+		"NumberSequenceKeypoint",
 		"Vector2",
 		"Color3",
 		"Enum",
@@ -339,6 +344,7 @@ ground.write = function(yard, most)
 	colors.Rock = roblox.Color3.new(0, 1, 0)
 	materials.YardTerrainRock.StudsPerTile = 190
 	make("MaterialVariant", "YardTerrainSalt", materials)
+	make("MaterialVariant", "ArenaStone", materials)
 	isWritten = true
 end
 ground.compare = function()
@@ -526,7 +532,12 @@ do
 				end
 			elseif id == ids.StadiumCrowd then
 				crowd += 1
-			elseif id == ids.StadiumScreen then
+			elseif
+				id == ids.StadiumScreen1
+				or id == ids.StadiumScreen2
+				or id == ids.StadiumScreen3
+				or id == ids.StadiumScreen4
+			then
 				screen += 1
 			else
 				error(`{item:GetFullName()} shows {item.ColorMap}`)

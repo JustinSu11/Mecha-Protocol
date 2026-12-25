@@ -1,7 +1,7 @@
 -- Packs the plugin that puts the new arena into the game's place. In the folder of the repo:
--- lune run tmp-arena-place/make.luau <folder with Map and Data1 to Data6> <plugin.rbxmx> [ids.json]
+-- lune run tmp-arena-place/make.luau <folder with Map and all Data files> <plugin.rbxmx> [ids.json]
 -- The folder comes from models/map/arena_export.py. Without ids.json it takes the IDs from models/assets.json. It stops if one of the
--- 295 meshes and 8 pictures has none.
+-- meshes and pictures has none.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -44,13 +44,16 @@ local pictures = {}
 for _, far in list.far do
 	pictures[far.picture] = true
 end
-for _, name in { "WreckColor", "WreckNormal", "WreckRough", "WreckMetal", "StadiumCrowd", "StadiumScreen" } do
+for _, name in { "WreckColor", "WreckNormal", "WreckRough", "WreckMetal", "StadiumCrowd", "LiftPlate" } do
 	pictures[name] = true
+end
+for index = 1, 4 do
+	pictures[`StadiumScreen{index}`] = true
 end
 for name in pictures do
 	table.insert(names, name)
 end
-assert(meshes == 295 and #names == 303, `{meshes} meshes and {#names - meshes} pictures instead of 295 and 8`)
+print(`{meshes} meshes and {#names - meshes} pictures`)
 table.sort(names)
 local ids = {}
 for _, name in names do
@@ -75,11 +78,11 @@ assert(replaced == 1, "main.luau has no PLACE")
 add("Script", "Main", folder).Source = main
 module("ids", `return \{\n{table.concat(ids, "\n")}\n}`)
 module("sizes", `return \{\n{table.concat(want, "\n")}\n}`)
-for _, name in { "arena_ground", "wrecks", "wreck_assets" } do
+for _, name in { "arena_ground", "wrecks", "wreck_assets", "lift_plates" } do
 	module(name, fs.readFile(`models/map/{name}.luau`))
 end
-for _, name in { "Map", "Data1", "Data2", "Data3", "Data4", "Data5", "Data6" } do
-	module(name, fs.readFile(`{land}/{name}.luau`))
+for _, file in fs.readDir(land) do
+	module((file:gsub("%.luau$", "")), fs.readFile(`{land}/{file}`))
 end
 -- Roblox allows 200,000 letters in one value.
 local LONG = 190000

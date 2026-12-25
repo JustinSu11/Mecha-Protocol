@@ -1,8 +1,9 @@
-# Put the new arena into the shared place (about 15 minutes, without the Play test)
+# Put the new arena into the shared place (about 25 minutes, without the Play test)
 
 It takes the old arena away from around the hangar and builds the new one 16,200 studs beside it, with the uploaded models. Justin chose
-"Build this arena" on 2026-12-24 (07:20 UTC), which includes the swap into the shared place with a backup first, and approved the upload
-on 2026-12-25 (03:15 UTC). **Never publish, never restore a version, no uploads.** Only the thread that has the shared place runs this.
+"Build this arena" on 2026-12-24 (07:20 UTC), which includes the swap into the shared place with a backup first. On 2026-12-25 (05:41 UTC)
+they asked for a critic instead of saving it, so **the shared place needs a new typed yes from them, after they have seen the pictures from
+Roblox.** A copy doesn't. **Never publish, never restore a version, no uploads.** Only the thread that has the shared place runs this there.
 
 **Order:** this comes before the new hangar (`tmp/hangar-place`), and has to be finished with `done` before that one builds. The
 code of `tmp/everything` has to be in the place before anyone plays, because the old code looks for the arena around the hangar. The build itself
@@ -12,8 +13,8 @@ doesn't need the code.
    its signal, in the shared place or in a copy that has the Workspace attribute `MechaArenaCopy`.
 2. Open the shared place, with at least 17 GB of memory free. Output shows `ARENA plugin is there and waits`. Save once: that is the
    backup. Write down its version number.
-3. Edit mode: `workspace:SetAttribute("MechaArena", "build")`. It checks the place, loads all 295 meshes and 8 pictures and compares
-   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (about 6 minutes), builds, and
+3. Edit mode: `workspace:SetAttribute("MechaArena", "build")`. It checks the place, loads all meshes and pictures and compares
+   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (about 15 minutes), builds, and
    compares what stands there with the numbers below. Don't press Play and don't save meanwhile. Wait for one of these lines:
    - `ARENA OK, build`: go on.
    - `ARENA WRONG` with `nothing was changed`: report the lines and stop.
@@ -33,14 +34,15 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 
 | What | Number |
 | --- | --- |
-| Kinds of wrecks, small things | 12, 46 |
-| Wrecks on their sites, landmarks, far backdrops | 10, 132, 3 |
-| Lifts, lift pads | 32, 32 |
+| Kinds of wrecks, small things | 12, 56 |
+| Wrecks on their sites, landmarks, far backdrops | 10, 2,200, 3 |
+| Hidden blocks that close low gaps | 902 |
+| Lifts, lift pads, dressed lift plates | 32, 32, 64 |
 | A lift | floor 304 studs wide, shaft 360 wide and 384 deep |
 | Holes in the ground, spots with old ground around the hangar | 0, 0 |
 
-**What else changes in the place:** the terrain's colors, the pictures of seven terrain materials (Rock, Sand, Ground, Mud, Salt, Slate,
-Basalt) and their size. Parts anywhere in the place that are made of one of these materials show the new pictures too.
+**What else changes in the place:** the terrain's colors, the pictures of nine terrain materials (Rock, Sand, Ground, Mud, Salt, Slate,
+Basalt, Sandstone, Cobblestone) and their size. Parts anywhere in the place that are made of one of these materials show the new pictures too.
 
 ## Pack it again
 
