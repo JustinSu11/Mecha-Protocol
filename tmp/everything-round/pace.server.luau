@@ -88,6 +88,24 @@ state:GetAttributeChangedSignal("Phase"):Connect(function()
 	end
 	say("phase", phase)
 end)
+-- How fast the server runs. It should do 60 steps a second.
+do
+	local steps: { number } = {}
+	game:GetService("RunService").Heartbeat:Connect(function(seconds: number)
+		table.insert(steps, seconds)
+		local sum = 0
+		if #steps >= 600 then
+			for _, each in steps do
+				sum += each
+			end
+			table.sort(steps)
+			print(
+				`FRAMES server: {math.round(600 / sum)} steps a second, slowest 1% {math.round(steps[594] * 1000)} ms`
+			)
+			steps = {}
+		end
+	end)
+end
 say("ready")
 while true do
 	task.wait(30)

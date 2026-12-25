@@ -5,7 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Stats = game:GetService("Stats")
+local Stats = game:GetService("Stats") :: any
 local state = ReplicatedStorage:WaitForChild("MatchState")
 local mechs = workspace:WaitForChild("Mechs")
 local frames: { number } = {}
@@ -34,6 +34,18 @@ RunService.RenderStepped:Connect(function(seconds: number)
 	end
 	things = now
 end)
+-- What takes the time: the whole frame, drawing it on the processor and on the graphics card, scripts, and physics.
+local COSTS = { "FrameTime", "RenderCPUFrameTime", "RenderGPUFrameTime", "HeartbeatTime", "PhysicsStepTime" }
+local sums: { [string]: number }, added = {}, 0
+RunService.Heartbeat:Connect(function()
+	added += 1
+	for _, name in COSTS do
+		local ok, value = pcall(function()
+			return Stats[name]
+		end)
+		sums[name] = (sums[name] or 0) + (if ok and type(value) == "number" then value else 0)
+	end
+end)
 print("FRAMES ready")
 while true do
 	task.wait(10)
@@ -52,4 +64,10 @@ while true do
 		`{#mechs:GetChildren()} mechs here, {Stats.InstanceCount} things, {math.round(Stats:GetTotalMemoryUsageMb())} MB,`,
 		`{math.round(gcinfo() / 1024)} MB of scripts`
 	)
+	local costs = {}
+	for _, name in COSTS do
+		table.insert(costs, `{name} {math.round((sums[name] or 0) / math.max(added, 1) * 10000) / 10} ms`)
+	end
+	print("FRAMES cost:", table.concat(costs, ", "))
+	sums, added = {}, 0
 end

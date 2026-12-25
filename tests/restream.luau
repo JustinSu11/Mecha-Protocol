@@ -58,6 +58,9 @@ local mech: any = {
 	Name = "222",
 	PrimaryPart = { CFrame = CFrame.new() },
 	ChildAdded = signal(),
+	GetChildren = function()
+		return {}
+	end,
 	ChildRemoved = signal(),
 	DescendantAdded = signal(),
 	AncestryChanged = signal(),
@@ -94,7 +97,12 @@ local modules: { [string]: any } = {
 	Parts = { list = {} },
 	Round = { keep = function() end },
 	BlueprintShow = {},
-	Bursts = {},
+	-- Too far away to see a shield shatter.
+	Bursts = {
+		seen = function()
+			return false, true
+		end,
+	},
 	MechLooks = {
 		-- Asked once for each arrival show.
 		piecesOf = function()

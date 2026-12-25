@@ -122,6 +122,10 @@ mech, which must not leave the mech.
 
 Window at the same size for all of it, in front, mouse still. Highest graphics level unless a line says another one.
 
+The file for this: build the code again first, it now holds the honeycomb shields (`tmp/comb-ready` is merged in). Their two pictures come from Studio's own folder:
+copy `effects/Hexagon.png` and `effects/HexShard.png` to `content\textures\mecha-comb-test` of the Studio version that opens the file, and delete that folder at the end.
+Every 10 seconds there are new lines now, `FRAMES cost` (what takes the time in a frame) and `FRAMES server` (it should do 60 steps a second). Keep them too.
+
 18. **The hangar.** In the folder of `tmp/yard-test`: `lune run tmp/yard-test/speed_into.luau <everything-test.rbxl> <speed-yard.rbxl>`, then `tmp/yard-test/SPEED.md`
     from step 2. All YARDSPEED lines.
 19. **The arena.** In the folder `tmp-arena-look` of `tmp/arena-look`: `lune run trial.luau <everything-map.rbxl> <code.rbxl> <speed-arena.rbxl>`. Open it, in Edit
@@ -130,6 +134,14 @@ Window at the same size for all of it, in front, mouse still. Highest graphics l
     - Graphics level 7, then level 3, each `workspace:SetAttribute("ArenaSpeed", "low 6")`, about 2 minutes each. Set the level back.
     Keep every line with `SPEED`, and the `change` lines: more than 200 ms for the slowest step is a find.
     Goals: 55 frames per second or more with everything, slowest 1% at most 33 ms. The arena alone had 56 to 60 in its last test.
+20. **Two whole fights to the end,** in `everything-test.rbxl`, with `GiveBuild` `cross` and then `bigPlane`. In section B these fell from 60 to 27 to 48 frames a second
+    in the last minute, with only 3 to 6 mechs left. The closing edge isn't the reason (320 looks at the ground take 1.1 ms). Was another Studio window in Play then?
+    Keep the FRAMES and HITCH lines. If it falls again while nothing else runs: Ctrl+F6 for the MicroProfiler, Ctrl+P to stop it on a slow frame, a picture of it,
+    and the names of the three longest bars, once with the server's threads. Then turn the camera at the ground, and write down whether the frames come back.
+21. **Shields.** In a fresh `git archive` of `tmp/comb-studio`: `lune run comb-studio/shields-into.luau <speed-arena.rbxl> <speed-shields.rbxl>`. Every mech gets a shield
+    that comes back 3 seconds after it broke. Open it and Play as in step 19. After `RESULT done`, stay within 500 studs of the fight, and on the client
+    `workspace:SetAttribute("CombSpeed", 3)`: 72 seconds with and without the honeycombs. All COMBSPEED lines, and one picture of a shield that breaks. The script
+    says so if a round measured nothing. Then go closer.
 
 ## Report
 

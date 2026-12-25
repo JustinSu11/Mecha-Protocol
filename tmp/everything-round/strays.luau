@@ -42,7 +42,12 @@ for _, place in PLACES do
 		end
 		strays += 1
 		local first = string.match(item.Source, "[^\n]+") or ""
-		warn("STRAY", item.ClassName, item:GetFullName(), `{#item.Source} letters, starts with: {string.sub(first, 1, 120)}`)
+		warn(
+			"STRAY",
+			item.ClassName,
+			item:GetFullName(),
+			`{#item.Source} letters, starts with: {string.sub(first, 1, 120)}`
+		)
 	end
 end
 print("STRAY done:", `{ours} scripts from the repo, {strays} others, {#ROOTS} of 3 folders found`)
