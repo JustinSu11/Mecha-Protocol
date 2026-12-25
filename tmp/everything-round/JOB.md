@@ -212,6 +212,26 @@ switched off in the code now, so the `PAUSED` lines may still come, but the scre
 37. **Stand still while the ground loads.** Move your mech 8,000 studs away with a script: if Roblox stops it longer than half a second, a line says "The ground around you is still
     loading.", and it goes away by itself. A picture.
 
+## H. A friend's first evening (25 minutes, one client, normal Play)
+
+Everybody Justin invites starts from nothing, and nobody has looked at that since the hangar, the yard, the arena and the speeds changed. Build the code again first (step 5), it
+needs 6bd11cfa or newer in it. In Edit set the Workspace attribute `TesterKit` to `false`, only in your local copy, so you start with the starter mech and nothing else. Leave the
+bots as the game sets them. Change nothing else, give yourself nothing, and play it with real keys and mouse. Write down the seconds from the spawn at every step.
+[What it should be like](../../docs/DESIGN.md#first-session-and-bots).
+
+38. **The first fight, on the PC.** You start plugged into your starter mech in your own dock. Prompts lead you out one step at a time: walk, aim, fire. Does the yellow marker
+    lead through the gate into the yard to the target, never into a wall, on the lift or out of the world? Does the target stand on the ground, in the open, and can you find it?
+    How far is the way and how long does it take at the new speed? Beat it: does it shoot back, can you lose, are you repaired? Then the free Rustbox at the dock. Pictures of each prompt.
+39. **The first new gun.** PUT IT ON MY MECH, the builder opens with the gun in hand and it glows on the mech, one click puts it on, SAVE, EXIT. Is the mech in view, are the tips
+    readable, does a SAVE ever refuse? Then the HUD says to press FIGHT, and the line of first steps shows the next job and pays the ones you did.
+40. **The first match,** played like a beginner with the starter mech: the prompts are gone, the bots are the easy ones. How long until you see a bot, until your first hit, until
+    you die or win? Is a fight against one bot fair at the new speeds, or over in 3 seconds? How far do you have to walk with nothing happening? Results: level 2, the pay, the
+    next job. Then FIGHT AGAIN and a second match.
+41. **The same on the smallest iPhone, sideways** (device before Play): steps 38 and 39, and the start of a match. Prompts, marker, sticks, FIRE and the FIGHT plate don't cover each other.
+    Skip the first fight once: the free Rustbox comes after the first match.
+42. **Watching, once more.** In a match where you are out: watch a mech until it is destroyed, two times. The `PAUSED` line at that moment is now shorter than 100 ms (it was 453 to
+    1,056). If you had to change your copy so the bots fight on after your death, do that only for this step, last.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
