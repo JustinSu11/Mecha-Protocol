@@ -180,4 +180,35 @@ for _, piece in pieces.gun do
 	assert(at > 19.45 and at < 19.85, `{piece.m[1]} lights up at {at} s`)
 end
 
+-- The third recording in Studio, on 2026-12-25: the film's sky hung before the back walls of the bays, so its red sunset showed
+-- inside three gates. docs/maps/giant-bay.md: the gates stand 3,202 studs from the middle of the yard, one every 11.25 degrees.
+-- The back walls stand 1,278 studs behind them. The crate stands 560 studs before the gates.
+do
+	local GATES, BACK, STEP, BEFORE = 3202, 1278, 11.25, 560
+	local farthest = 0
+	for _, one in KingpinShots.SHOTS do
+		if one.place ~= "yard" and one.place ~= "out" then
+			continue
+		end
+		local shot = shots[one.name]
+		local middle = Vector3.new(0, 0, BEFORE - GATES + (if one.place == "out" then KingpinShots.OUT else 0))
+		for x = 0, shot.track.cam.moments - 1 do
+			local seen = view(shot, x)
+			for bay = 0, 31 do
+				for side = -186, 186, 186 do
+					local turned = CFrame.Angles(0, math.rad(bay * STEP), 0)
+					local wall = middle + turned * Vector3.new(side, 100, GATES + BACK)
+					local at = seen.place:PointToObjectSpace(wall)
+					local wide = seen.tan * 16 / 9
+					if at.Z < 0 and math.abs(at.X / at.Z) < wide and math.abs(at.Y / at.Z) < seen.tan then
+						farthest = math.max(farthest, at.Magnitude)
+					end
+				end
+			end
+		end
+	end
+	assert(farthest > 3000, "the camera never sees into the bays")
+	assert(KingpinShots.SKY > farthest, `the sky hangs before a wall {farthest} studs away`)
+end
+
 print("ok: nobody can see where one part of the crate's film ends")

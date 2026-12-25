@@ -35,20 +35,29 @@ local ROOM = 1.12
 export type Lie = { x: number, y: number, size: number, turn: number }
 
 -- There are 12 to 30 pictures a second, and the camera moves in between. So each one moves along with what it shows, or smoke
--- and fire would tremble against the crate. `made` and `x` are moments of the track: when the picture was made, and now. Its
+-- and fire would tremble against the crate. `made` and `now` are moments of the track: when the picture was made, and this one. Its
 -- columns add up how far things have moved over the screen, how much they have grown and how far the camera has rolled.
-function FilmLayers.follow(track: FilmTracks.Track, made: number, x: number): Lie
+function FilmLayers.follow(track: FilmTracks.Track, made: number, now: number): Lie
 	local function since(column: number): number
-		return FilmTracks.at(track, x, column) - FilmTracks.at(track, made, column)
+		return FilmTracks.at(track, now, column) - FilmTracks.at(track, made, column)
 	end
-	-- Never so small or so far off that the screen shows an edge of the picture.
-	local size = math.max(math.exp(since(2)), 1 / ROOM)
-	local spare = (ROOM * size - 1) / 2
+	-- Never so small or so far off that the screen shows an edge of the picture. A picture that is turned has to be larger
+	-- to reach the corners of the screen: this wide and high.
+	local turn = since(3)
+	local cos, sin = math.cos(turn), math.abs(math.sin(turn))
+	local wide, high = FilmKit.SHAPE * cos + sin, cos + FilmKit.SHAPE * sin
+	local size = math.max(math.exp(since(2)), wide / (ROOM * FilmKit.SHAPE), high / ROOM)
+	-- How far it can move along its own sides then.
+	local spareX, spareY = (ROOM * FilmKit.SHAPE * size - wide) / 2, (ROOM * size - high) / 2
+	local x, y = since(0), since(1)
+	local own = math.sin(turn)
+	local along = math.clamp(x * cos + y * own, -spareX, spareX)
+	local across = math.clamp(y * cos - x * own, -spareY, spareY)
 	return {
-		x = math.clamp(since(0), -spare * FilmKit.SHAPE, spare * FilmKit.SHAPE),
-		y = math.clamp(since(1), -spare, spare),
+		x = along * cos - across * own,
+		y = across * cos + along * own,
 		size = size,
-		turn = since(3),
+		turn = turn,
 	}
 end
 

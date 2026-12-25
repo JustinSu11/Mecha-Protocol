@@ -32,9 +32,6 @@ local LAMP_FRAMES, LAMPS_DARK = 12, -7 * LAMP_STEPS
 local FALL, LIT = 2.8, { 6.35, 7.25 }
 -- When they get ready for the last picture: while the gun hides the yard, because that takes a few frames.
 local READY = 20
--- When metal reflects the sky again as the camera flies out of the hole. The gates are so far away until then that Roblox
--- leaves out what stands in the bays, and their bare walls would glow red like the film's sunset.
-local MIRRORS = { 22.85, 23.25 }
 
 export type Light = {
 	-- Call before anything else of a frame, and `finish` at its end.
@@ -369,10 +366,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			Lighting.OutdoorAmbient = ambient
 			Lighting.Brightness = mix(from.sun, to.sun, share) * (if one.place == "yard" then 1 - 0.8 * taken else 1)
 			Lighting.ColorShift_Top = Color3.fromHex(from.tint):Lerp(Color3.fromHex(to.tint), share)
-			local mirrors = if one.place == "out"
-				then FilmKit.clamp((seconds - MIRRORS[1]) / (MIRRORS[2] - MIRRORS[1]))
-				else 1
-			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share) * mirrors
+			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share)
 			Lighting.EnvironmentDiffuseScale = 0
 			expose(mix(from.exposure, to.exposure, share) + math.log(FilmTracks.at(levels, x, 5), 2))
 		end,

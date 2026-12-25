@@ -15,9 +15,9 @@ export type Sky = {
 -- How dark the yard is in the film while the black disc slides over the sun, one value every 0.2 s.
 -- stylua: ignore
 local DUSK = { 0, 0.05, 0.14, 0.24, 0.38, 0.56, 0.68, 0.76, 0.8, 0.825, 0.85, 0.875, 0.91, 0.96, 1 }
--- How far away the skies stand, in studs, and how many cards make up one uploaded picture: a part can't be larger than
--- 2,048 studs. A sky is two pictures wide, each this many pixels wide and high.
-local FAR, CARDS, PIXELS = 4096, 3, 1024
+-- How many cards make up one uploaded picture, across and down: a part can't be larger than 2,048 studs. A sky is two
+-- pictures wide, each this many pixels wide and high.
+local CARDS, PIXELS = 3, 1024
 -- After the camera broke through the clouds, the day's sky goes away in this many seconds. The sky up there is turned a
 -- little, so that the black sun and the stars stay where they were.
 local DAY_GOES, DAY_TURNED = 0.12, CFrame.Angles(0, 0.0427, 0)
@@ -101,11 +101,11 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	local panes: { [string]: Pane } = {}
 	for key, pane in KingpinShots.PANES do
 		panes[key] = empty(key)
-		hang(panes[key], pane, key, FAR)
+		hang(panes[key], pane, key, KingpinShots.SKY)
 	end
 	local night = empty("night")
 	for key, pane in KingpinShots.NIGHT do
-		hang(night, pane, `night-{key}`, FAR + 40)
+		hang(night, pane, `night-{key}`, KingpinShots.SKY + 40)
 	end
 
 	-- The black sun of the fall, with its rays.

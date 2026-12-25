@@ -149,6 +149,9 @@ end
 KingpinShots.SHOTS = SHOTS
 KingpinShots.PANES = PANES
 KingpinShots.NIGHT = NIGHT
+-- How far from the camera these skies hang, in studs: behind every wall of the yard that the camera sees. A card of them can't
+-- be larger than a part, so 4,800 is the farthest.
+KingpinShots.SKY = 4760
 -- The giant letters stand this many studs farther from the gate than the crate, so that the sky is open over them.
 KingpinShots.OUT = 1500
 -- What stands in these boxes of the yard is hidden, seen from a place of the film: around the crate, and from the gates behind
