@@ -1275,7 +1275,8 @@ SIDE = {"dry_dock": (90, 2.5), "fairground": (90, 3.0), "crevasse": (90, 1.5)}
 DISTS = {"dry_dock": (1200, 1350, 1500, 1650), "crevasse": (900, 1050, 1200, 1350)}
 
 
-def find_hero(deps, top=5):
+def find_hero(deps, search, top=5):
+    """Measures the landmark, and looks for spots to take its picture from if asked to."""
     M = INFO["landmark"]
     c = M.translation
     pts = []
@@ -1290,6 +1291,11 @@ def find_hero(deps, top=5):
     lo, hi = P.min(0), P.max(0)
     tall = hi[2] - c.z
     mid = (lo + hi) / 2
+    INFO["tall"] = float(tall)
+    INFO["top"] = float(hi[2])
+    INFO["mid"] = (float(mid[0]), float(mid[1]))
+    if not search:
+        return []
     targets = [(mid[0], mid[1], c.z + tall * f) for f in (0.55, 0.75)]
     for f in (-0.32, 0.32):
         targets += [
@@ -1349,9 +1355,6 @@ def find_hero(deps, top=5):
             keep.append(b)
         if len(keep) >= top:
             break
-    INFO["tall"] = float(tall)
-    INFO["top"] = float(hi[2])
-    INFO["mid"] = (float(mid[0]), float(mid[1]))
     return keep
 
 
@@ -1611,7 +1614,7 @@ def main():
     c.adaptive_threshold = 0.05
     c.sample_clamp_indirect = 6.0
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 2
+    scene.render.threads = 3
     scene.render.use_persistent_data = True
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
@@ -1628,7 +1631,7 @@ def main():
     # choose all cameras before any mech stands in the way
     for v in VIEWS:
         if v in ("hero", "loading", "find"):
-            found = find_hero(deps) if v == "find" or not HERO.get(MAP) else None
+            found = find_hero(deps, v == "find" or not HERO.get(MAP))
             if v == "find":
                 print("hero", found)
             if HERO.get(MAP):
