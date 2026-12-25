@@ -14,10 +14,10 @@ from draw import METER, Y, along
 # The crystals go from dark to pale. The last one only draws their sharpest edges.
 TINTS = ("deep", "violet", "lilac", "pink", "frost")
 KINDS = {
-    "deep": dict(code="#6a38b4", rough=0.08, glow=0.1),
-    "violet": dict(code="#8f5cd6", rough=0.08, glow=0.12),
-    "lilac": dict(code="#bb8cec", rough=0.08, glow=0.14),
-    "pink": dict(code="#e6aaec", rough=0.08, glow=0.18),
+    "deep": dict(code="#43208c", rough=0.08, glow=0.1),
+    "violet": dict(code="#6a35bd", rough=0.08, glow=0.12),
+    "lilac": dict(code="#a165e2", rough=0.08, glow=0.14),
+    "pink": dict(code="#dd92ea", rough=0.08, glow=0.18),
     "frost": dict(code="#f4d3f8", rough=0.12, glow=0.22),
     "spoil": dict(code="#7a639f", rough=0.95),
 }
@@ -286,7 +286,7 @@ def load(w, frame, count, long, spread):
 
 def wagon(w):
     w.box("slate", "machine", (2.6, 1.2, 0.35), move(0, 0, 0.65))
-    w.box("any", "old", (2.5, 1.3, 1.05), move(0, 0, 1.35), (1.18, 1.3), bare="t")
+    w.box("any", "old", (2.5, 1.3, 1.05), move(0, 0, 1.35), (1.18, 1.3))
     for side in (-1, 1):
         w.bar("ochre", "steel", (-1.5, side * 0.85, 1.9), (1.5, side * 0.85, 1.9), 0.14)
         for x in (-0.8, 0.8):

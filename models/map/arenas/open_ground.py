@@ -228,8 +228,9 @@ def put_groves(name, land, faces, solids, free, trees):
 
 
 def put_stops(name, land, faces, solids, free):
-    """Up to two stops of the show in front of each lift (camps.py), beside the road and never behind a rock. `free` is where nothing
-    else stands. Mechs crush them, so they close no way."""
+    """Up to two stops of the show in front of each lift (camps.py), beside the road and never behind a rock, each with the next one
+    right beside it if there is room, because a single tent looks lost. `free` is where nothing else stands. Mechs crush them, so they
+    close no way."""
     made = camps.stops(name)
     names, random = list(made), np.random.default_rng(21)
     axis = arena_places.AXIS
@@ -266,11 +267,16 @@ def put_stops(name, land, faces, solids, free):
             if best is None:
                 break
             _, a, b = best
-            # Its front, where the counters and doors are, looks at the lift.
-            front = math.atan2(y - b, x - a) + math.pi / 2 + random.uniform(-0.5, 0.5)
-            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(front, 4, "Z")
-            placed.append((names[len(placed) % len(names)], frame))
             near = np.hypot(across - a, along - b)
+            pair, neighbors = [(a, b)], np.argwhere(room & (near > wide * 1.5) & (near < wide * 1.9))
+            if len(neighbors):
+                row, column = max(neighbors, key=lambda spot: beside[tuple(spot)] - far[tuple(spot)] / 400)
+                pair.append((axis[column], axis[row]))
+            for a, b in pair:
+                # Its front, where the counters and doors are, looks at the lift.
+                front = math.atan2(y - b, x - a) + math.pi / 2 + random.uniform(-0.5, 0.5)
+                frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(front, 4, "Z")
+                placed.append((names[len(placed) % len(names)], frame))
             room &= near > STOP_APART
             good &= near > STOP_APART
     print(name, len(placed), "stops of the show in front of the lifts")
@@ -433,6 +439,7 @@ def fill(name, land, kinds):
     # The tongues of a burnt spot look like black shards of glass on these pale roads.
     places.fixed = [place for place in places.fixed if place["piece"] != "Scorch"]
     arena_places.put_road_stones(places, land["faces"], kind)
+    arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]
     stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)

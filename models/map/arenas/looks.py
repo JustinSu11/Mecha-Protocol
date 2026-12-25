@@ -87,7 +87,7 @@ LOOKS = {
         ground=("#a3a5a4", "#8b8f91"),
         patch="#6d7377",
         light="#c3c4be",
-        rock=("#4c4f3c", "#93935e", "#2f3128", "#cdbd4c"),
+        rock=("#4a4340", "#77695f", "#2b2726", "#cdbd4c"),
         road=("#55585b", "#6a6d70", "#404346"),
         second=("acid", "#a6d62a", "#7fb51e", "#9be01e"),
         haze="#bcdcec",
@@ -99,13 +99,13 @@ LOOKS = {
 # The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
-    "dry_dock": dict(ground="#d28f9b", road="#99787e", rock="#86444f"),
-    "glacier": dict(ground="#afbec9", road="#7b8d9b", rock="#4a8ab8"),
+    "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
+    "glacier": dict(ground="#afbec9", road="#8b8479", rock="#4a8ab8"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
-    "fairground": dict(ground="#896faa", road="#b39b8a", rock="#afa1a5"),
-    "watch_hill": dict(ground="#67a636", road="#bbae77", rock="#b4bd99"),
+    "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
+    "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
     "caldera": dict(ground="#4b464b", road="#986958", rock="#a08684"),
-    "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#888243"),
+    "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -153,7 +153,9 @@ CRUST = {
     "caldera": ("#7d767f", 0.45),
     "slag_works": ("#cdbd4c", 0.5),
 }
-# What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are red samphire on the salt
+# What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
+LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
+# What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
@@ -161,7 +163,7 @@ CRUST = {
 # Crystals and coral get a little higher, since they say which map this is.
 GROWN = {"crystal": 0.32, "coral": 0.26}
 PLANTS = {
-    "dry_dock": ("#d9bd86", "#8f3344", "#b9a79a"),
+    "dry_dock": ("#d9bd86", "#7e9a78", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
     "crevasse": ("#e3c45e", "#dc8f3e", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),

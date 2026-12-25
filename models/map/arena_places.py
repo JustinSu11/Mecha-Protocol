@@ -987,10 +987,10 @@ BLOCKS = (
 )
 
 
-def put_fallen(places, most=170, apart=130):
+def put_fallen(places, most=170, apart=130, blocks=BLOCKS, free=None):
     """Blocks that broke off a cliff and lie at its foot, a third sunk: a large one, two smaller ones beside it and loose stone.
     Without them the lowest steps of a cliff look like soft lumps from up close (docs/maps/arena-critique.md, row 10). The feet of low
-    steps come first, because those look softest."""
+    steps come first, because those look softest. `free` is where nothing else stands, on a map whose places don't know everything."""
     land, random = places.land, np.random.default_rng(21)
 
     def around(cells, look):
@@ -1012,6 +1012,8 @@ def put_fallen(places, most=170, apart=130):
     for place in places.fixed:
         if place["piece"] in TALL:
             foot &= np.hypot(across - place["at"][0], along + place["at"][2]) > TALL[place["piece"]][0] + 45
+    if free is not None:
+        foot &= free
 
     def lay(x, y, radius, kind, turned, lean):
         """A block with that radius, set down on the lowest ground under it."""
@@ -1021,9 +1023,9 @@ def put_fallen(places, most=170, apart=130):
         scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.85, 1.1), random.uniform(0.85, 1))]
         places.add(f"CliffBlock{kind}", Matrix.Translation((x, y, ground + radius * 0.2)) @ turn, scale=scale)
 
-    for x, y, radius, kind, turned in BLOCKS:
+    for x, y, radius, kind, turned in blocks:
         lay(x, y, radius, kind, turned, 0.1)
-    spots, found = np.argwhere(foot), [(x, y) for x, y, *_ in BLOCKS]
+    spots, found = np.argwhere(foot), [(x, y) for x, y, *_ in blocks]
     rise = ndimage.maximum_filter(land.height, 15) - land.height
     for index in np.argsort(rise[foot] + random.uniform(0, 40, len(spots))):
         row, column = spots[index]
@@ -1043,9 +1045,9 @@ def put_fallen(places, most=170, apart=130):
             turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             frame = Matrix.Translation((float(AXIS[b]), float(AXIS[a]), float(land.height[a, b]) - 0.4)) @ turn
             places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
-        if len(found) == most + len(BLOCKS):
+        if len(found) == most + len(blocks):
             break
-    print(len(found) - len(BLOCKS), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
+    print(len(found) - len(blocks), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
 
 
 WAYS = np.radians(np.arange(0, 360, 3))

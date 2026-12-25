@@ -650,8 +650,8 @@ def tractor(w):
         for x, r, wide in ((-0.85, 0.85, 0.42), (1.3, 0.48, 0.28)):
             wheel_ = move(x, y, r) @ turn(90, "X")
             w.tube("slate", "machine", [(r * 0.7, -wide / 2), (r, -wide / 3), (r, wide / 3), (r * 0.7, wide / 2)], wheel_, 3, 4)
-            w.tube("ochre", "calm", [(r * 0.62, -wide * 0.55), (r * 0.3, -wide * 0.62)], wheel_, 1, 8, caps="steel")
-            w.tube("ochre", "calm", [(r * 0.3, wide * 0.62), (r * 0.62, wide * 0.55)], wheel_, 1, 8, caps="steel")
+            w.tube("ochre", "calm", [(r * 0.3, -wide * 0.62), (r * 0.62, -wide * 0.55)], wheel_, 1, 8, caps="steel")
+            w.tube("ochre", "calm", [(r * 0.62, wide * 0.55), (r * 0.3, wide * 0.62)], wheel_, 1, 8, caps="steel")
 
 
 def bale(w):

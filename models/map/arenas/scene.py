@@ -855,11 +855,11 @@ def things():
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
             return take(lambda: W.lift_frame(int(name[-1])))
-        if name.startswith(("Boulder", "Rubble")):
+        if name.startswith(("Boulder", "CliffBlock", "Rubble")):
             if boulder is None:
                 boulder = loose_rock()
                 before = set(bpy.data.objects)
-                for b in W.boulders() + W.scatter():
+                for b in W.boulders() + W.cliff_blocks() + W.scatter():
                     PIECES[b.name] = [(b.data, b.matrix_world.copy())]
                     b.data.materials.clear()
                     b.data.materials.append(boulder)

@@ -63,8 +63,10 @@ def stones(name):
             made[kind] = (kinds[-1][0], code(kinds[-1][1]))
         elif kind == "rock":  # rock of another color than the map's
             made[kind] = ("Rock", hexed(words["code"], "Rock"))
-        else:  # what shines on its own is made of Neon, which shows its color as it is
-            made[kind] = ("Neon", words["code"]) if words.get("glow", 0) > 1 else ("Plastic", hexed(words["code"]))
+        elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is
+            made[kind] = ("Neon", words["code"])
+        else:
+            made[kind] = ("Snow" if kind == "snow" else "Plastic", hexed(words["code"], kind.title()))
     return made
 
 
@@ -215,7 +217,7 @@ def main(name):
         | {name for name, _ in tracks.marks()}
         | {wrecks.lift_frame(kind).name for kind in (1, 2, 3)}
     )
-    known |= {rock.name for rock in wrecks.boulders() + wrecks.scatter()}
+    known |= {rock.name for rock in wrecks.boulders() + wrecks.cliff_blocks() + wrecks.scatter()}
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()

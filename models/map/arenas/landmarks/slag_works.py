@@ -17,7 +17,7 @@ from draw import METER, Wreck, along
 KINDS = {
     "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
     "acid": None,  # the same as in the pools of the map
-    "foam": dict(code="#e4f2b4", rough=0.4, glow=0.2),
+    "foam": dict(code="#cdf05a", rough=0.4, glow=0.2),
 }
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
@@ -112,7 +112,7 @@ def ribbon(w, kind, rows):
     for i in range(len(rows) - 1):
         for j in range(n - 1):
             a = i * n + j
-            triangles += [(a, a + 1, a + n + 1), (a, a + n + 1, a + n)]
+            triangles += [(a, a + n + 1, a + 1), (a, a + n, a + n + 1)]  # Roblox draws only the side that looks out
     mesh(w, kind, points, triangles)
 
 
@@ -153,6 +153,15 @@ def jets(w):
     pick = w.random
     for k, (x, y, high, _, mouth) in enumerate(CONES):
         up, reach, fall, arcs = ((112, 124, 196, 33), (62, 76, 120, 17), (42, 52, 84, 12), (50, 58, 100, 12))[k]
+        # The heart of it is one thick column, which leans with the wind and bursts at its top.
+        path, radii = [], []
+        for i in range(15):
+            t = i / 14
+            swell = 0.92 - 0.3 * math.sin(math.pi * min(t * 1.5, 1)) + 0.62 * smoothstep(0.55, 0.86, t)
+            radii.append(mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
+            far = reach * 0.16 * t * t
+            path.append(Vector((x + math.cos(WIND) * far, y + math.sin(WIND) * far, high - 4 + up * 0.92 * t)))
+        tube(w, "acid", path, radii, 11)
         for n in range(arcs):
             side = (n + 0.5) / arcs * 2 - 1  # from one edge of the fan to the other
             a = WIND + side * 1.25 + pick.uniform(-0.12, 0.12)
@@ -168,11 +177,11 @@ def jets(w):
                 return start + Vector((math.cos(a) * far, math.sin(a) * far, peak * (2 * t - t * t)))
 
             whole = 1.05 + 0.5 * strong  # where it stops being one jet
-            thick = mouth * 0.17
+            thick = mouth * 0.26
             tube(w, "foam", [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.75 * i / 9) for i in range(10)], 4)
             t = whole
             while t < end:
-                size = pick.uniform(0.45, 1.05) * (1 + 0.3 * (t - 1)) * mouth / 11
+                size = pick.uniform(0.7, 1.6) * (1 + 0.3 * (t - 1)) * mouth / 11
                 drop(w, at(t) + Vector([pick.uniform(-1, 1) * 5 * (t - 0.8) for _ in range(3)]), at(t + 0.05) - at(t - 0.05), size)
                 t += pick.uniform(0.025, 0.07)
 

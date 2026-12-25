@@ -4,6 +4,7 @@ walked through. It follows the waves of blue ice on Antarctica's coast (https://
 import math
 
 import numpy as np
+from scipy import ndimage as nd
 
 from nature import Landmark, Rock, smoothstep
 from small import *
@@ -14,8 +15,12 @@ CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 34), (12, 242, 2
 FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 
 
+# Snow that the wind left on its back and its crest.
+KINDS = {"snow": dict(code="#eaf2f8", rough=0.8, grain=0.1)}
+
+
 def wave(w):
-    r = Rock((-330, -240, -40), (330, 270, 350), 3.0, seed=31)
+    r = Rock((-330, -262, -40), (330, 270, 350), 3.0, seed=31)
     along = (r.x + 330) / 660
     # It grows toward one end, where it broke off: there one looks into the hollow under it.
     tall = 0.3 + 0.7 * smoothstep(-0.04, 0.74, along) + 0.03 * np.sin(r.x / 31) + 0.02 * np.sin(r.x / 13 + 2)
@@ -28,16 +33,38 @@ def wave(w):
             d = (np.hypot(y - y0 - (y1 - y0) * t, z - z0 - (z1 - z0) * t) - r0 - (r1 - r0) * t) * tall
             done = np.where(d < r.d, (k + t) / (len(CURL) - 1) if line is CURL else 0, done)
             r.add(d.astype(np.float32), 14)
-    # Flutes run up the face and over the lip, as the water ran, and end in icicles at its edge.
+    # It froze in sheets, one over the next, each with an edge that runs up its back and over the lip.
+    sheet = (r.x + 16 * np.sin(r.z / 95) + 60 * r.noise.rough(r.x / 150, r.y * 0 + 9, r.z / 400, 2)) / 74
+    sheet = sheet - np.floor(sheet)
+    r.d -= (sheet * 17 * (1 - smoothstep(0.93, 1.0, sheet)) - 6) * smoothstep(0.0, 0.12, done)
+    # Flutes run up the face and over the lip, as the water ran.
     flute = np.abs(r.noise.rough(r.x / 24, r.y * 0 + 3, r.z / 700, 2) - 0.5) * 2
     r.d += (0.36 - flute) * (9 + 9 * done)
-    r.d += smoothstep(0.86, 1.0, done) * (r.noise.rough(r.x / 11, r.y / 90, r.z * 0, 2) - 0.5) * 34
     r.warp(130, 9)
+    # Icicles hang from its edge, long and short ones in groups.
+    x = -296.0
+    while x < 286:
+        high = 0.3 + 0.7 * float(smoothstep(-0.04, 0.74, (x + 330) / 660))
+        back = 40 * math.sin(x / 190) + 14 * math.sin(x / 74 + 1)
+        long = high * (26 + 84 * abs(math.sin(x / 41)) ** 3 + r.random.uniform(0, 22))
+        wide = 5 + long / 13
+        top = -203 * high + back + r.random.uniform(-7, 7), 232 * high
+        r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 20 - long * 0.55, wide * 0.55), (x + 2, top[0] - 2, top[1] - 20 - long, 1.2)], 7)
+        x += wide * r.random.uniform(1.7, 2.9)
+    smooth = r.d.copy()
     r.wear(((60, 4.5), (18, 1.6)))
     broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
     # Closed also where the field ends.
-    r.d = np.maximum.reduce([r.d, broken, np.abs(r.x) - 324, -234 - r.y, r.y - 264]).astype(np.float32)
+    ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -256 - r.y, r.y - 264])
+    # Snow lies where the ice is flat enough, thick in the middle and thin at its edges.
+    snow = Rock((-330, -262, -40), (330, 270, 350), 3.0, seed=31)
+    wide = nd.gaussian_filter(smooth, 4)
+    flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
+    bare = 0.62 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat
+    snow.d = np.maximum.reduce([smooth - 8 + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
+    r.d = np.maximum(r.d, ends).astype(np.float32)
     w.stone(r, most=62000)
+    w.stone(snow, "snow", 14000, 0)
 
 
 def snow_cabin(w, long=11.0):

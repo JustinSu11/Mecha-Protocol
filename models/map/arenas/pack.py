@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 
 import arena_export
 import open_ground
-from looks import CRATER, CRUST, LEVEL, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
+from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
@@ -75,7 +75,7 @@ def looks(name):
         ("Rock", rock),
         ("Slate", shaded(rock, 0.86)),
         # What the wind leaves on a ledge makes it paler, a little in the color of the ground.
-        ("Basalt", mixed(shaded(rock, 1.4), ground, 0.25)),
+        ("Basalt", LEDGES.get(name) or mixed(shaded(rock, 1.4), ground, 0.25)),
         main,
         ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
         ("Cobblestone", mixed(ground, rock, 0.55)),
