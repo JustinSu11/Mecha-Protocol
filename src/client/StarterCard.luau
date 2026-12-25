@@ -262,8 +262,8 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		scrap,
 		UiImages.scrapReward(Purchases.STARTER_SCRAP),
 		UDim2.fromScale(0.5, 0.4),
-		0.66,
-		Enum.SizeConstraint.RelativeYY
+		0.76,
+		Enum.SizeConstraint.RelativeXY
 	).ZIndex =
 		ART_LAYER
 	if gun then
