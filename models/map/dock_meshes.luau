@@ -1,8 +1,8 @@
 -- Where each mesh of the dock goes, from its middle, and its color. Written by dock.py: change it there.
 return {
 	DockGate = {
-		Accent = { at = Vector3.new(0, 2.4, 0), color = "b77b30" },
-		Hardware = { at = Vector3.new(0, 0.5, 0), color = "6a6865" },
+		Accent = { at = Vector3.new(0, 1.9125, 0), color = "b77b30" },
+		Hardware = { at = Vector3.new(0, 1.6, 0), color = "6a6865" },
 	},
 	DockSpine = {
 		Accent = { at = Vector3.new(0, 174, 175.005), color = "b77b30" },
@@ -53,5 +53,17 @@ return {
 		Hardware = { at = Vector3.new(7.7, 5.572, 2.325), color = "6a6865" },
 		Primary = { at = Vector3.new(0.25, 3.45, 1), color = "6d6f70" },
 		Secondary = { at = Vector3.new(-1.75, 6, 0.9), color = "b77b30" },
+	},
+	LiftTower = {
+		Trim = { at = Vector3.new(0, 175.782, 0), color = "bfbdb6" },
+	},
+	LiftCarriage = {
+		Trim = { at = Vector3.new(0, 18.6, 0), color = "bfbdb6" },
+	},
+	LiftArm = {
+		Trim = { at = Vector3.new(1, 17, 40), color = "bfbdb6" },
+	},
+	LiftPlatform = {
+		Trim = { at = Vector3.new(0, 9.55, 44.45), color = "bfbdb6" },
 	},
 }

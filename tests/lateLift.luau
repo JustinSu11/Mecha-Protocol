@@ -68,6 +68,9 @@ local function mech(position: any, long: number?, isNew: boolean?): any
 	value.GetBoundingBox = function(self)
 		return self.frame
 	end
+	value.GetExtentsSize = function()
+		return Vector3.one * (long or 100)
+	end
 	value.PivotTo = function(self, frame)
 		self.frame = frame
 	end
