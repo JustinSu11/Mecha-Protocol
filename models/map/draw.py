@@ -561,8 +561,12 @@ class Wreck:
             order = kinds[first % len(kinds) :] + kinds[: first % len(kinds)]
             name = next((kind for kind in order if kind not in [other for other, *_ in near]), order[0])
             taken = [color for other, _, color in near if other in STACKED][: len(FREIGHT) - 1]
-            if name in STACKED and paint in taken:
-                paint = next(color for color in FREIGHT if color not in taken)
+            if name in STACKED:
+                # In one view no stack is there twice, even with other stacks between the two.
+                seen = [color for i, (other, _, color) in enumerate(self.props) if other == name and far[i] < 120 * self.base.to_scale().x]
+                first = FREIGHT.index(paint) if paint in FREIGHT else 0
+                free = [color for color in FREIGHT[first:] + FREIGHT[:first] if color not in taken]
+                paint = next((color for color in free if color not in seen), free[0])
         self.props.append((name, self.base @ frame, paint))
 
     def flat(self, paint, points, faces, smooth=False):

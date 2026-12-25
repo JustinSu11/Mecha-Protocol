@@ -1,7 +1,7 @@
-"""What the mechs left on the open ground: the marks of one that drove over it, the earth they pushed to the sides of the roads, and spots
-of oil and soot. The marks run in long rows (put_tracks in arena_places.py), so the ground tells that something as large as a player's
-mech was there before. Footprints run in rows too, but they are pressed into the ground itself (arena_ground.luau), because a mesh of one
-looks like a lid on the sand. LONG, STEP and BESIDE are theirs.
+"""What the mechs left on the open ground: the earth they pushed to the sides of the roads, and spots of oil and soot. Footprints run in
+long rows (put_tracks in arena_places.py), so the ground tells that something as large as a player's mech was there before. They and the
+ruts are pressed into the ground itself (arena_ground.luau), because a mesh of a footprint looks like a lid on the sand, and one of drive
+marks like boards. LONG, STEP and BESIDE are the footprints'.
 
 Looked at before drawing: the long tracks that lead the eye along the roads of Mad Max (docs/maps/arena-critique.md has the
 link). A foot is 32 studs long and 22 wide in the game, as that of a mech of normal size, and a step 60. Sizes here are studs of the drawn
@@ -18,53 +18,8 @@ from rocks import finished
 
 # A foot is this long, a step goes this far ahead, and each foot comes down this far beside the line.
 LONG, STEP, BESIDE = 12.8, 24, 11
-# A piece of a drive's marks is this long. Each of its two tracks is this wide, and this far from the middle.
-PIECE, WIDE, APART = 36, 5.6, 9
 # A ridge of earth beside a road is this long.
 BANK = 40
-
-
-def treads(ends):
-    """A piece of the marks of two wide tracks: a worn strip with ragged edges, the dark bars that its plates pressed into it, and
-    a low ridge of earth along each side. The last piece of a row `ends`: it gets thinner toward +X and is gone."""
-    strip, bars, ridge, pick = bmesh.new(), bmesh.new(), bmesh.new(), random.Random(8 + ends)
-    count = 22
-    for side in (-1, 1):
-        # Both ends of a piece are as wide, so the next one goes on where it stops.
-        edges = [0] + [pick.uniform(-0.5, 0.35) for _ in range(count - 1)] + [0]
-        half = [(WIDE / 2 + e) * (max(0.12, 1 - (i / count) ** 1.6) if ends else 1) for i, e in enumerate(edges)]
-        rows = [
-            [strip.verts.new(((i / count - 0.5) * PIECE, side * APART + h * k * 1.0, 0.24)) for k in (-1, 1)] for i, h in enumerate(half)
-        ]
-        for a, b in zip(rows, rows[1:]):
-            strip.faces.new((a[0], b[0], b[1], a[1]))
-        for i in range(count):
-            share = (i + 0.5) / count
-            if pick.random() < (share * 1.2 if ends else 0.06):
-                continue
-            x, wide, thick = (share - 0.5) * PIECE, min(half[i], half[i + 1]) * pick.uniform(0.78, 0.97), pick.uniform(0.3, 0.44)
-            slant = pick.uniform(-0.12, 0.12)
-            corners = (
-                (-thick - slant, -wide),
-                (thick - slant, -wide),
-                (thick + slant, wide),
-                (-thick + slant, wide * pick.uniform(0.8, 1)),
-            )
-            bars.faces.new([bars.verts.new((x + a, side * APART + b, 0.3)) for a, b in corners])
-        for edge in (-1, 1):
-            rows = []
-            for i in range(17):
-                x = (i / 16 - 0.5) * PIECE
-                y = side * APART + edge * (WIDE / 2 + 0.35)
-                # The same height at both ends of the piece, or the next one doesn't meet it.
-                high = 0.34 + 0.55 * noise.noise(Vector((i * 0.7, side * 4 + edge * 2, 3 + ends))) * math.sin(math.pi * i / 16)
-                high *= max(0, 1 - 1.3 * i / 16) if ends else 1
-                rows.append([(x, y - 0.55, -0.1), (x, y + edge * 0.1, 0.05 + max(high, 0)), (x, y + 0.75, -0.15)])
-            verts = [[ridge.verts.new(p) for p in row] for row in rows]
-            for a, b in zip(verts, verts[1:]):
-                for k in range(2):
-                    ridge.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
-    return [(strip, "worn"), (bars, "print"), (ridge, "clod")]
 
 
 def bank(seed):
@@ -142,8 +97,6 @@ def marks():
     """The pieces, each as its name and its meshes with their paints. wrecks.luau gives them the color of the ground they lie on."""
     made = []
     pieces = {
-        "Treads": treads(False),
-        "TreadsEnd": treads(True),
         "Bank1": bank(1),
         "Bank2": bank(2),
         "Spill": spill(),

@@ -122,6 +122,8 @@ local LAYERS = {
 	{ 34, LIGHT },
 	{ 30, ROCK },
 }
+-- The pale layers are at most this many studs thick.
+local PALE = 34
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
 -- ground from larger cells, and with only 3 of them the pale rock underneath showed as spots on the roads.
 local SKIN = 8
@@ -153,11 +155,15 @@ local WALL = {
 }
 -- The cracks cut the wall into pieces this wide, and those into chips. Each stands out by up to so many studs more or less than its
 -- part of the wall, and a part starts up to so many studs higher or lower.
-local PIECE, PIECE_OUT, CHIP, CHIP_OUT, SHIFT = 84, 13, 34, 5, 16
+local PIECE, PIECE_OUT, CHIP, CHIP_OUT, SHIFT = 84, 13, 42, 7, 16
+-- In four of ten pieces a part of the wall broke off flush, this far out, or one long lip runs around the whole cliff.
+local FLUSH = 4
+-- A chip breaks again along beds this high, into square blocks. Some of them stand out or back by this much.
+local BED, BED_OUT = 38, 11
 -- Where a block fell out, the cliff is this many studs further back. Every few pieces a gap goes from the top to the bottom.
-local GONE, GAP = 24, 26
+local GONE, GAP = 20, 26
 -- Nothing stands further back or out than this.
-local BACK, OUT = -44, 34
+local BACK, OUT = -44, 40
 -- What stands out does so at least this high over the foot of the cliff, so no mech gets stuck under it. Down there a bench stands out this
 -- far, and rubble lies against the cliff in places.
 local FREE, BENCH, PILE = 80, 15, 24
@@ -167,7 +173,7 @@ local REACH = 12
 -- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
 -- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
 local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
-local DEEP, RIM = 5, 1.8
+local DEEP, RIM, ROUND = 5, 1.8, 5
 -- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
 local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
 -- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
@@ -340,7 +346,10 @@ local function pressed(across, along)
 			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
 			local out = math.huge
 			for _, part in FOOT do
-				out = math.min(out, math.max(math.abs(u - part[1]) - part[2], v - part[3]))
+				-- A sole has round corners.
+				local past, over = math.abs(u - part[1]) - part[2] + ROUND, v - part[3] + ROUND
+				local corner = math.sqrt(math.max(past, 0) ^ 2 + math.max(over, 0) ^ 2)
+				out = math.min(out, corner + math.min(math.max(past, over), 0) - ROUND)
 			end
 			if out < 9 then
 				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)
@@ -573,16 +582,16 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	for index, part in WALL do
 		local own = if part.cap then index - 1 else index
 		starts[index] = part.at + math.noise(x, z, index * 2.9 + 38.4) * SHIFT
-		outs[index] = part.out
+		outs[index] = (if math.noise(x, z, own * 2.3 + 78.3) > -0.06 then part.out else FLUSH)
 			+ math.clamp(math.noise(x, z, own * 3.7 - 3.2) * 2.2, -1, 1) * PIECE_OUT
 			+ math.clamp(math.noise(chipX, chipZ, own * 4.1 - 3.4) * 2.2, -1, 1) * CHIP_OUT
 	end
-	-- Pale rock runs along a third of a cliff. Elsewhere its layer is as red as the rest.
-	local pale = math.noise(x * 0.45, z * 0.45, 11.6) > 0.08
+	-- Pale rock runs along a third of a cliff and gets thinner toward its ends. Elsewhere its layer is as red as the rest.
+	local bare = PALE * (1 - math.clamp(math.noise(across / 330, along / 330, 11.6) * 7, 0, 1))
 	local bench = math.clamp(34 + math.noise(x, z, 40.3) * 90, 0, 70)
 	local fan = math.clamp(math.noise(across / 230, along / 230, 60.7) * 4, 0, 1)
 		* (0.75 + 0.5 * math.noise(across / 19, along / 19, 61.9))
-	local lift = math.noise(x, z, 30.1)
+	local lift, bedLift = math.noise(x, z, 30.1), math.noise(chipX, chipZ, 20.9) * 1.6
 	local gap = if math.noise(x, z, 50.7) > 0.24 then GAP else 0
 	-- The wind blew the color of the ground onto the foot.
 	local dust = 14 + 10 * math.noise(across / 47, along / 47, 70.3)
@@ -590,6 +599,7 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 	local outX, outZ = slopeX / slope / CELL, slopeZ / slope / CELL
 
 	local band, gone
+	local bed, step
 	local function out(y)
 		local level = y + wave
 		local at, up = level % TURN, y - foot
@@ -603,13 +613,19 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 				break
 			end
 		end
+		if math.floor(level / BED + bedLift) ~= bed then
+			bed = math.floor(level / BED + bedLift)
+			local loose = math.noise(chipX, bed * 0.73 + 0.17, chipZ + 0.06)
+			step = if loose > 0.2 then BED_OUT elseif loose < -0.2 then -BED_OUT else 0
+		end
+		push += step
 		-- From one gap to the next it's the same block.
 		if math.floor(level / 96 + lift) ~= band then
 			band = math.floor(level / 96 + lift)
 			gone = math.noise(x, band * 0.73 + 0.17, z + 0.06) > 0.34
 		end
 		push = if gap > 0 then -gap elseif gone then push - GONE else push
-		push = math.max(push, BACK) * math.clamp((up - FREE) / 14, 0, 1)
+		push = math.clamp(push, BACK, OUT) * math.clamp((up - FREE) / 14, 0, 1)
 		push = math.max(push, BENCH * math.clamp((bench - up) / 8, 0, 1))
 		return math.max(push, PILE * fan * math.clamp(1 - up / (46 * fan + 1), 0, 1)) * steep
 	end
@@ -642,7 +658,7 @@ local function cliff(all, wide, spot, foot, across, along, wave)
 			look = GRAVEL
 		elseif y - foot < dust then
 			look = GRAVEL
-		elseif look == LIGHT and not pale then
+		elseif look == LIGHT and layer(y - bare, wave) ~= LIGHT then
 			look = ROCK
 		end
 		return math.clamp(0.5 + (heightAt(push) - OVER - y) / soft, 0, 1), look

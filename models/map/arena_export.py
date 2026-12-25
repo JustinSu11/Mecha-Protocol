@@ -213,6 +213,13 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
             worn |= nearest(way + (x, y))[0] + rough < SPUR
         kind[worn & (kind != ROAD) & (kind != SECOND)] = RUT
         kind[(out < RING + 7) & ~worn & (kind == DUST)] = PATCH
+    # A patch has no square corners: each soft cell becomes what most of the ground around it is.
+    soft = np.isin(kind, (DUST, PATCH, CRUST, GRAVEL))
+    shares = [
+        ndimage.gaussian_filter((kind == k).astype(np.float32), 1.6) + noise(shape, 16, 50 + k) * 0.05
+        for k in (DUST, PATCH, CRUST, GRAVEL)
+    ]
+    kind = np.where(soft, np.array((DUST, PATCH, CRUST, GRAVEL), np.uint8)[np.argmax(shares, 0)], kind)
     kind[rock] = ROCK
     return kind
 
