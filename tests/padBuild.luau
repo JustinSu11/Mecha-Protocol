@@ -55,6 +55,8 @@ for action in PadBuild.BUTTONS do
 		assert(string.find(screen, `PAD.{action}%f[%W]`), `the list of keys leaves out "{action}"`)
 	end
 end
+-- On a computer the mouse steers the camera, and nothing said which key frees it to click EXIT (Studio, 2026-12-25).
+assert(string.find(screen, 'keys = "Q", words = "Parts, save, exit"', 1, true), "no key on the list leads to EXIT")
 -- The crosshair is drawn in the middle of the builder's screen, which starts below Roblox's top bar. Aiming at the
 -- middle of the whole screen instead put parts 43 pixels above it on a TV.
 local aim = assert(string.match(builder, "local function crosshair%(%): Vector2(.-)\n\tend"), "nothing aims")

@@ -267,19 +267,20 @@ Claude chose these details, so they can change:
 
 #### Loading screens
 
-Justin asked on 2026-12-25 for "content for loading screens", "both on load into the experience and loading in the experience". What stands on them is Claude's choice, and Justin hasn't judged the lines or the pictures yet:
+Justin asked on 2026-12-25 for "content for loading screens", "both on load into the experience and loading in the experience". What stands on them is Claude's choice, and Justin hasn't judged the lines yet:
 
 | When | Big words | Picture | Tips |
 | --- | --- | --- | --- |
-| [Joining the game](screens/ten/loading-join.jpg) | Mecha Protocol | A prisoner in front of their mech, in the yard | Hangar and basics |
+| [Joining the game](screens/ten/loading-join.jpg) | Mecha Protocol | A pilot in front of their mech, in the yard | Hangar and basics |
 | [Before a match](screens/ten/loading.jpg) | The arena's name | [The arena](#the-maps) | Fight. Up to level 5 only the basics |
-| [Back from a match](screens/ten/loading-back.jpg) | Back to the hangar | The mech comes home through its gate, and the crew waits | Hangar |
+| [Back from a match](screens/ten/loading-back.jpg) | Back to the hangar | The mech comes home through its gate, and the other pilots wait | Hangar |
 
+- **Only things from the game.** Justin asked for that on 2026-12-25: "Make sure its using in-game assets". The mechs are built from today's parts and body blocks and pass the building rules, the pilots are the game's own, and everything has its true size.
 - **Two voices.** A tip is plain and always true. Above it stands one line of the show, because this prison is [a game to the people watching](#story): "Cold enough to keep your clone fresh." [Helldivers 2](https://helldivers.wiki.gg/Training_Manual_Tips) mixes real tips with jokes of its world the same way. Every arena has three lines of its own. No line may answer what [the story](#story) leaves open.
 - **A tip stays 8 seconds,** and then the next one comes. Nobody reads one twice before they have seen all that fit.
 - **At most 90 letters for a tip and 75 for a line,** so both fit under the name on a phone. `tests/loadingWords.luau` holds every number in a tip against the rule it comes from, because two old tips stayed up after the rules had changed.
 - **Joining never takes longer because of the screen.** It shows what is really going on: connected, loading the hangar, your mech is ready. It goes as soon as the game has loaded and the player's save and pilot are there, 15 seconds after loading at the latest. Until 2026-12-25 players saw Roblox's own screen there. [Roblox's guide](https://create.roblox.com/docs/players/loading-screens) says how to replace it.
-- The words are in `src/shared/LoadingWords.luau`, and the pictures wait for their upload as `LoadingJoin` and `LoadingHome` in `src/client/UiImages.luau`. Until then the screen is dark behind the words.
+- The words are in `src/shared/LoadingWords.luau`, and the ids of the pictures are `LoadingJoin` and `LoadingHome` in `src/client/UiImages.luau`. Justin had both uploaded on 2026-12-25. An arena without a picture is dark behind the words.
 
 #### Matches on their own servers
 
@@ -962,6 +963,8 @@ Justin asked on 2026-12-18 for a build mode that works like Robocraft's: pick a 
 | Zoom | Scroll while the parts are out | Fly closer | Pinch |
 | Fly the camera | W A S D or the arrow keys, Shift for down, Space for up | Left stick, A for up, B for down | Drag and pinch only |
 | Center the camera on the mech | H | Press the right stick | CENTER |
+
+On a computer the mouse steers the camera while no list is out, so SAVE and EXIT can only be clicked after Q. The list of keys at the left says so: "Parts, save, exit", as it does for a controller (Claude's choice, after a try in Studio on 2026-12-25).
 
 **The screen**
 
