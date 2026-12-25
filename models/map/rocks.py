@@ -12,6 +12,7 @@ import random
 from draw import move, turn  # it loads Blender
 import bmesh
 import bpy
+import mathutils.geometry
 import numpy as np
 from mathutils import Vector, noise
 from scipy import ndimage
@@ -38,6 +39,19 @@ FINE = 1 / 110
 MOST = 4200
 # What faces up by more than this is the top of a rock, which the sun bleached. It has a mesh of its own, for its color.
 UP = 0.72
+# The layers of a large rock, as on the cliffs, all as shares of its height above the ground: how thick its darker foot and
+# each orange band are, the least rock between two of them, and where the highest band ends at most.
+LOW, BAND, BETWEEN, HIGHEST = (0.12, 0.2), (0.07, 0.13), 0.09, 0.9
+# How far the border of a layer waves up and down (a share of the height), and tilts at most (up for each stud along).
+WAVE, TILT = 0.026, 0.06
+# How far a band wore back, or stands out, as a share of the rock's width. Most are soft layers that wore back.
+STEP = (0.012, 0.022)
+# A corner this close to a border moves onto it (a share of the height), or the cut would leave a sliver.
+SNAP = 0.011
+# The layers may cost a rock this many times the triangles it had. It loses some of its own first, more until that holds.
+GROWTH, THINNER = 1.24, (0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5)
+# A patch of a layer smaller than this, as a share of the rock's height squared, is only noise.
+CRUMB = 0.004
 
 
 class Field:
@@ -404,6 +418,239 @@ def top(thing):
     bmesh.ops.delete(cut, geom=small, context="VERTS")
     bmesh.ops.triangulate(cut, faces=cut.faces)
     return finished(f"{thing.name}Top", cut)
+
+
+def layer_ends(name, high):
+    """The borders of a rock's layers from the ground up, and the paint and the step of what lies under each."""
+    pick = random.Random(name)
+    ends = [(pick.uniform(*LOW) * high, "low", 0.0)]
+    count = 3 if high > 100 else 2
+    thick = [pick.uniform(*BAND) for _ in range(count)]
+    # What is left of the height is rock between the bands, more here and less there.
+    room = max(0.0, HIGHEST - ends[0][0] / high - sum(thick) - BETWEEN * count)
+    shares = [pick.uniform(0.2, 1) for _ in range(count + 1)]
+    at = ends[0][0] / high
+    for k in range(count):
+        at += BETWEEN + room * shares[k] / sum(shares)
+        step = pick.uniform(*STEP) * (1 if count > 2 and k == 1 else -1)
+        ends += [(at * high, None, 0.0), ((at + thick[k]) * high, "band", step)]
+        at += thick[k]
+    return ends
+
+
+def cut(places, faces, height):
+    """Splits the triangles where `height` of their corners changes its sign, so a border is a clean line across them and not a
+    saw-tooth of whole triangles. `faces` are (corners, the triangle of the uncut rock) and `places` gets the new corners."""
+    signs, made, out = {}, {}, []
+
+    def sign(i):
+        if i not in signs:
+            signs[i] = float(height(places[i]))
+        return signs[i]
+
+    for ring, source in faces:
+        up, down = [], []
+        for a, b in zip(ring, [*ring[1:], ring[0]]):
+            if sign(a) >= 0:
+                up.append(a)
+            if sign(a) <= 0:
+                down.append(a)
+            if sign(a) * sign(b) < 0:
+                key = (min(a, b), max(a, b))
+                if key not in made:
+                    made[key] = len(places)
+                    signs[len(places)] = 0.0
+                    places.append(places[a].lerp(places[b], sign(a) / (sign(a) - sign(b))))
+                up.append(made[key])
+                down.append(made[key])
+        if len(up) == 2 or len(down) == 2 or all(sign(i) == 0 for i in ring):
+            out.append((ring, source))
+            continue
+        for part in (up, down):
+            if len(part) == 4 and (places[part[1]] - places[part[3]]).length < (places[part[0]] - places[part[2]]).length:
+                part = part[1:] + part[:1]
+            out += [([part[0], part[k], part[k + 1]], source) for k in range(1, len(part) - 1)]
+    return out
+
+
+def crumbs(places, faces, paint, least):
+    """Gives each patch of a layer that is smaller than `least` back to the bare rock."""
+    edges = {}
+    for n, (ring, _) in enumerate(faces):
+        for a, b in zip(ring, [*ring[1:], ring[0]]):
+            edges.setdefault((min(a, b), max(a, b)), []).append(n)
+    near = [[] for _ in faces]
+    for pair in edges.values():
+        for a in pair:
+            near[a] += [b for b in pair if b != a and paint[a] == paint[b]]
+    left = set(range(len(faces)))
+    while left:
+        part, next_ = [], [left.pop()]
+        while next_:
+            n = next_.pop()
+            part.append(n)
+            found = [m for m in near[n] if m in left]
+            left.difference_update(found)
+            next_ += found
+        area = sum(mathutils.geometry.area_tri(*(places[i] for i in faces[n][0])) for n in part)
+        if area < least:
+            for n in part:
+                paint[n] = None
+
+
+def worn(places, faces, paint, steps, width):
+    """Where each corner of a band goes: out of the rock or into it, level. What faces up stays, or the pale top would hang over
+    it."""
+    normals = [Vector() for _ in places]
+    near = [set() for _ in places]
+    for ring, _ in faces:
+        a, b, c = (places[i] for i in ring)
+        for i in ring:
+            normals[i] += (b - a).cross(c - a)
+            near[i].update(ring)
+    normals = [n.normalized() for n in normals]
+    for _ in range(2):
+        normals = [sum((normals[j] for j in near[i]), Vector()) / max(1, len(near[i])) for i in range(len(places))]
+    moved = {}
+    for (ring, _), (kind, k) in zip(faces, paint_and_layer(paint)):
+        if kind != "band":
+            continue
+        for i in ring:
+            n = normals[i]
+            far = steps[k] * width * min(1.0, max(0.0, (0.6 - n.z) / 0.3))
+            if abs(far) * n.xy.length > 0.35:
+                moved[i, k] = places[i] + Vector((n.x, n.y, 0)) * far
+    return moved
+
+
+def paint_and_layer(paint):
+    return [p or (None, None) for p in paint]
+
+
+def piece(name, faces):
+    """A mesh of the triangles (corners as places, their normals). It shades as the uncut rock did, also across borders."""
+    index, places, rings, normals = {}, [], [], []
+    for corners, shades_ in faces:
+        ring = []
+        for p in corners:
+            key = tuple(p)
+            if key not in index:
+                index[key] = len(places)
+                places.append(key)
+            ring.append(index[key])
+        if len(set(ring)) == 3:
+            rings.append(ring)
+            normals += shades_
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(places, [], rings)
+    mesh.uv_layers.new(name="UVMap")
+    mesh.shade_smooth()
+    mesh.normals_split_custom_set(normals)
+    return mesh
+
+
+def thin(mesh, ratio):
+    """A copy of a mesh with about `ratio` of its triangles."""
+    thing = bpy.data.objects.new("thin", mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    thing.modifiers.new("", "DECIMATE").ratio = ratio
+    ball = bmesh.new()
+    ball.from_object(thing, bpy.context.evaluated_depsgraph_get())
+    bpy.data.objects.remove(thing)
+    bmesh.ops.triangulate(ball, faces=ball.faces)
+    less = finished("thin", ball)
+    mesh = less.data
+    bpy.data.objects.remove(less)
+    return mesh
+
+
+def split(name, mesh):
+    """The triangles of a rock's mesh by their paint (None is bare rock), each as its corners' places and normals."""
+    mesh.calc_loop_triangles()
+    places = [v.co.copy() for v in mesh.vertices]
+    shades_ = [c.vector.copy() for c in mesh.corner_normals]
+    sources = [([places[i].copy() for i in t.vertices], [shades_[i] for i in t.loops]) for t in mesh.loop_triangles]
+    faces = [(list(t.vertices), n) for n, t in enumerate(mesh.loop_triangles)]
+    low = min(p.z for p in places)
+    # These may move up or down onto a border: not the foot, and nothing that faces up, or it would poke through the pale top.
+    free = [p.z > low + 1 and v.normal.z < 0.4 for p, v in zip(places, mesh.vertices)]
+    size = [max(p[k] for p in places) - min(p[k] for p in places) for k in range(3)]
+    # A boulder is seated with a sixth of its height under its own middle (wrecks.luau). A tower stands on the ground at 0.
+    ground = -size[2] / 6 if name.startswith("Boulder") else 0.0
+    high, width = max(p.z for p in places) - ground, min(size[0], size[1])
+    ends = layer_ends(name, high)
+    pick = random.Random(f"{name} lean")
+    tilt = Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0))
+    levels = []
+    for k, (end, *_) in enumerate(ends):
+
+        def level(p, end=end, k=k):
+            wave = noise.noise(Vector((p.x * 3.2 / width + 9 * k, p.y * 3.2 / width, low / 7)))
+            wave += 0.65 * noise.noise(Vector((p.x * 8 / width, p.y * 8 / width + 9 * k, 0.5)))
+            return ground + end + tilt.dot(p) + wave * WAVE * 1.6 * high
+
+        levels.append(level)
+        for p, may in zip(places, free):
+            if may and abs(p.z - level(p)) < SNAP * high:
+                p.z = level(p)
+        faces = cut(places, faces, lambda p, level=level: 0.0 if abs(p.z - level(p)) < 1e-4 else p.z - level(p))
+
+    paint = []
+    for ring, _ in faces:
+        middle = sum((places[i] for i in ring), Vector()) / 3
+        k = next((k for k, level in enumerate(levels) if middle.z < level(middle)), None)
+        paint.append((ends[k][1], k) if k is not None and ends[k][1] else None)
+    crumbs(places, faces, paint, CRUMB * high * high)
+    moved = worn(places, faces, paint, [step for *_, step in ends], width)
+
+    made = {None: [], "band": [], "low": []}
+    edges = {(a, b): p for (ring, _), p in zip(faces, paint) for a, b in zip(ring, [*ring[1:], ring[0]])}
+    for (ring, source), layer in zip(faces, paint):
+        kind, k = layer or (None, None)
+        corners, around = sources[source]
+        smooth = [mathutils.geometry.barycentric_transform(places[i], *corners, *around).normalized() for i in ring]
+        made[kind].append(([moved.get((i, k), places[i]) for i in ring], smooth))
+        if kind != "band":
+            continue
+        # The ledge between a band that moved and what lies next to it.
+        for a, b in zip(ring, [*ring[1:], ring[0]]):
+            if edges.get((b, a), layer) == layer:
+                continue
+            at, to = moved.get((a, k), places[a]), moved.get((b, k), places[b])
+            for three in ((places[a], places[b], to), (places[a], to, at)):
+                flat = (three[1] - three[0]).cross(three[2] - three[0])
+                if flat.length > 0.02:
+                    made["band"].append((list(three), [flat.normalized()] * 3))
+    return made
+
+
+def strata(thing):
+    """The meshes of a large rock or boulder as (object, paint): the rock itself, its orange bands, its darker foot and its pale
+    top, so it has the same layers as the cliffs. The rock object keeps its name but loses the faces that go to the two layers.
+    All but the top collide, and together they are the whole rock."""
+    whole, name = thing.data, thing.name
+    whole.calc_loop_triangles()
+    most = len(whole.loop_triangles) * GROWTH
+    for ratio in THINNER:
+        less = thin(whole, ratio)
+        made = split(name, less)
+        if sum(map(len, made.values())) <= most:
+            break
+        bpy.data.meshes.remove(less)
+    else:
+        raise ValueError(f"the layers of {name} cost too many triangles")
+    thing.data = less
+    over = top(thing)  # from the whole rock, so it wins where it lies on a layer
+    thing.data = piece(name, made[None])
+    bpy.data.meshes.remove(whole)
+    bpy.data.meshes.remove(less)
+    meshes = [(thing, None)]
+    for kind in ("band", "low"):
+        if made[kind]:
+            layer = bpy.data.objects.new(f"{name}{kind.title()}", piece(f"{name}{kind.title()}", made[kind]))
+            bpy.context.scene.collection.objects.link(layer)
+            meshes.append((layer, kind))
+    return [*meshes, (over, "top")]
 
 
 def rocks():

@@ -44,7 +44,7 @@ import inside
 import rocks
 import stadium
 import wrecks
-from draw import LIGHTS, STONE
+from draw import LIGHTS, PRINT, STONE
 from wrecks import BORDER, GROW
 
 SIZE = 2048
@@ -581,6 +581,8 @@ def plain_colors(wreck, cut):
         **LIGHTS,
         # One mesh stands on all sides of the arena, so it can't have the colors of the sectors.
         "tier": LIGHTS["light"],
+        "flag": "#a8703c",
+        "pale": darker(PRINT),
     }
 
 
@@ -680,7 +682,12 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     always = [make for name, make in wrecks.FIXED.items() if name[:4] != "road" and not (landmark and name == "fallen_giant")]
     if landmark:
         always.append(landmark)
-    kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
+    kinds = [
+        ("module", wrecks.MODULES),
+        ("fixed", dict(enumerate(always))),
+        ("tree", trees),
+        ("edge", {**stadium.KINDS, "pylon": stadium.pylon}),
+    ]
     count = collections.Counter(place["piece"] for place in fixed)
     # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
     # can share what they have in common.
@@ -826,6 +833,9 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         for key in ("stand", kind) if kind in fronts else ("stand",):
             _, _, photos, few, tree = pieces[key]
             shown(edge, photos, *few, tree, frame)
+    for _, frame in stadium.pylons():
+        _, _, photos, few, tree = pieces["pylon"]
+        shown(edge, photos, *few, tree, frame)
     result.append(edge.finish())
     for about, mesh in result:
         print(f"{about['name']}: {len(mesh[5])} triangles, uploaded at 1 to {about['scale']}")

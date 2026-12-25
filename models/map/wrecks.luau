@@ -21,13 +21,19 @@ local ServerStorage = game:GetService("ServerStorage")
 local ROCK = Color3.fromRGB(138, 84, 60)
 -- The parts of a rock that face up are paler, as on the cliffs.
 local TOP = Color3.fromRGB(166, 129, 91)
+-- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
+-- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
+local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
+	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
+	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
+}
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
 -- arena_ground.luau).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(174, 139, 93)
+local SAND = Color3.fromRGB(175, 137, 92)
 -- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
@@ -43,10 +49,23 @@ local SCREENS = 4
 -- How high the light over a place goes. Its bright middle stands in a dark edge, or a pale one is lost in front of the sky
 -- (critique-3.md, 5, and critique-4.md, 2). For each: how wide it is, how much of its color is black, how see-through it is, and
 -- how much it shines.
+-- Up close a beam would be a wall of glass, so src/client/SiteBeams.luau makes each as wide as it is far away.
 local BEAM_HEIGHT = 4000
--- Some beams have gaps, because their color is close to that of another place: this many studs of light, and this many without.
-local LIT, UNLIT = 420, 260
-local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
+-- Some beams are cut into pieces, because their color is close to that of another place: this many studs of light, and this many
+-- without. Larger gaps looked like a fault.
+local LIT, UNLIT = 320, 60
+local BEAM_LAYERS = { { 72, 0.45, 0.66, 0 }, { 32, 0, 0.32, 0.35 } }
+-- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
+-- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
+-- both sides of the hangar stay free.
+local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.5, 35
+local MESA_ROCKS = { "Butte", "StackFlat", "Wall", "Stack", "StackSplit" }
+local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
+local LARGEST = 2048
+-- How far from the middle small plants and stones lie on a map that doesn't say how large it is.
+local COVERED = 7800
+-- The mesas stand on a plain around the arena, this wide and this far under its ground, so its hollows stay above it.
+local PLAIN, PLAIN_LOW = 28400, 450
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -98,6 +117,10 @@ export type List = {
 
 local function vector(list: { number }): Vector3
 	return Vector3.new(list[1], list[2], list[3])
+end
+
+local function brighter(color: Color3, by: Vector3): Color3
+	return Color3.new(math.min(color.R * by.X, 1), math.min(color.G * by.Y, 1), math.min(color.B * by.Z, 1))
 end
 
 local function hidden(part: BasePart)
@@ -179,8 +202,9 @@ return function(
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
-			part.Material = if isTop then Enum.Material.Basalt else Enum.Material.Rock
-			part.Color = if isTop then topColor else rockColor
+			local layer = LAYERS[mesh.paint or ""]
+			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
+			part.Color = if isTop then topColor elseif layer then brighter(rockColor, layer.bright) else rockColor
 		elseif item.group == "rubble" then
 			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
 		elseif item.group == "track" then
@@ -230,6 +254,7 @@ return function(
 		hidden(foot)
 		foot.CanCollide, foot.CanQuery = false, false
 		foot.Position = at
+		foot:AddTag("SiteBeam")
 		local long = if dashed then LIT else BEAM_HEIGHT / 2
 		for from = 0, BEAM_HEIGHT - long, if dashed then LIT + UNLIT else long do
 			local low, high = Instance.new("Attachment"), Instance.new("Attachment")
@@ -399,6 +424,57 @@ return function(
 		small.Value = HttpService:JSONEncode(things)
 	end
 
+	-- The mesas around the stadium. `away` is where the hangar is.
+	local function horizon(middle: Vector3, away: Vector3): Model
+		local ring = Instance.new("Model")
+		ring.Name = "Horizon"
+		ring.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		local pick = Random.new(7)
+		local hangar = Vector3.new(away.X - middle.X, 0, away.Z - middle.Z)
+		for index = 1, MESAS do
+			local turned = CFrame.Angles(0, (index + pick:NextNumber(-0.35, 0.35)) / MESAS * 2 * math.pi, 0)
+			local kind = items[MESA_ROCKS[index % #MESA_ROCKS + 1]]
+			local far, spin = pick:NextNumber(MESA_NEAR, MESA_FAR), pick:NextNumber(0, 2 * math.pi)
+			local share = pick:NextNumber(0.72, 1)
+			if not kind or hangar.Magnitude > 1 and hangar:Angle(turned.LookVector) < math.rad(FREE) then
+				continue
+			end
+			local mesa = Instance.new("Model")
+			local tall, wide = 0, 0
+			for _, mesh in kind.meshes do
+				local part = shown(kind, mesh)
+				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
+				part.Color = part.Color:Lerp(HAZE_COLOR, HAZE)
+				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
+				wide = math.max(wide, part.Size.X, part.Size.Y, part.Size.Z)
+				part.Parent = mesa
+			end
+			-- A low rock is stretched, or the stadium hides it.
+			local grow = Vector3.new(1, math.min(wide / tall, 2.2), 1) * (LARGEST / wide * share)
+			for _, part in mesa:GetChildren() :: { any } do
+				part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
+				part.Position *= grow
+			end
+			mesa.WorldPivot = CFrame.identity
+			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -PLAIN_LOW / 2, -far) * CFrame.Angles(0, spin, 0))
+			mesa.Parent = ring
+		end
+		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
+		local plain = Instance.new("Part")
+		plain.Name = "Plain"
+		plain.Anchored = true
+		plain.CanCollide, plain.CanQuery, plain.CanTouch, plain.CastShadow = false, false, false, false
+		plain.Size = Vector3.new(4, LARGEST, LARGEST)
+		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
+		plain.Color = (if list.colors then dustColor else SAND):Lerp(HAZE_COLOR, HAZE)
+		local wide = Instance.new("SpecialMesh")
+		wide.MeshType = Enum.MeshType.Cylinder
+		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)
+		wide.Parent = plain
+		plain.Parent = ring
+		return ring
+	end
+
 	local Wrecks = {}
 
 	function Wrecks.kit(): number
@@ -440,6 +516,32 @@ return function(
 				model.Parent = folder
 			end
 		end
+		-- The plants and loose stones that this map has. Each player's device stands up more of them around the camera
+		-- (src/client/GroundCover.luau).
+		local cover = ReplicatedStorage:FindFirstChild("GroundCover")
+		if cover then
+			cover:Destroy()
+		end
+		cover = Instance.new("Folder")
+		cover.Name = "GroundCover"
+		local isUsed: { [string]: boolean } = {}
+		for _, place in list.fixed do
+			isUsed[place.piece] = true
+		end
+		for _, item in list.models do
+			if (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
+				local model = Instance.new("Model")
+				model.Name = item.name
+				model:SetAttribute("Grows", item.group == "plant")
+				for _, mesh in item.meshes do
+					local part = shown(item, mesh)
+					part.CastShadow = item.group == "rubble"
+					part.Parent = model
+				end
+				model.Parent = cover
+			end
+		end
+		cover.Parent = ReplicatedStorage
 		-- The looks of those colors.
 		local colors = Instance.new("Folder")
 		colors.Name = "Looks"
@@ -518,6 +620,13 @@ return function(
 			end
 		end
 		always.Parent = folder
+		-- Players' devices only put small plants and stones on the ground of the arena.
+		local cover = ReplicatedStorage:FindFirstChild("GroundCover")
+		if cover then
+			cover:SetAttribute("Middle", middle)
+			cover:SetAttribute("Reach", yard:GetAttribute("ArenaApothem") or COVERED)
+		end
+		horizon(middle, yard:GetPivot().Position).Parent = folder
 		folder.Parent = arena
 		return #folder:GetChildren()
 	end
