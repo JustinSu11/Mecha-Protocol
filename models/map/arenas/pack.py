@@ -73,8 +73,9 @@ def looks(name):
         # What many mechs drove on is paler.
         ("Salt", shaded(road, 1.12)),
         ("Rock", rock),
-        ("Slate", shaded(rock, 0.78)),
-        ("Basalt", shaded(rock, 1.2)),
+        ("Slate", shaded(rock, 0.86)),
+        # What the wind leaves on a ledge makes it paler, a little in the color of the ground.
+        ("Basalt", mixed(shaded(rock, 1.4), ground, 0.25)),
         main,
         ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
         ("Cobblestone", mixed(ground, rock, 0.55)),

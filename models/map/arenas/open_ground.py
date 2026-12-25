@@ -177,7 +177,7 @@ def put_groves(name, land, faces, solids, free, trees):
     across, along = np.meshgrid(axis, axis)
     # Right at an edge the ground in Roblox can lie much lower than here, and it would stand in the air.
     edge = ndimage.maximum_filter(land.height, 7) - ndimage.minimum_filter(land.height, 7) > 14
-    free = free & ~edge & (land.road > ROAD_EDGE + 40)
+    free = free & ~edge & (land.road > ROAD_EDGE + 14)
     room = ndimage.uniform_filter(free.astype(np.float32), 25)
     cell = lambda v: np.clip(((np.asarray(v) + RADIUS) / CELL).astype(int), 0, len(axis) - 1)
 
@@ -193,7 +193,7 @@ def put_groves(name, land, faces, solids, free, trees):
 
     trees = list(trees)
     for (x, y), turned in zip(land.pads, faces):
-        good = free & (room > 0.6) & ahead(x, y, turned, across, along)
+        good = free & (room > 0.2) & ahead(x, y, turned, across, along)
         for _ in range(2):
             a, b = np.array(trees).T
             near = ahead(x, y, turned, a, b)

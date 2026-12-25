@@ -77,9 +77,8 @@ def built(height, rock, prints):
     much = much[row, column]
     gentle = np.clip((much - 0.2) / 0.7, 0, 1)
     out[row, column] += (stair - out[row, column]) * (gentle + (np.minimum(much * 3, 1) - gentle) * steep)
-    # The game takes off thin rock, and its terrain is a smooth surface.
-    out = np.where(rock, np.minimum(out, nd.grey_opening(out, size=(9, 9)) + 4), out)
-    out = np.where(nd.binary_dilation(rock, iterations=2), nd.gaussian_filter(out, 0.8), out).astype(np.float32)
+    # The game takes off what is thin wherever there's rock in a square of its ground.
+    out = np.where(nd.maximum_filter(rock, 41), nd.grey_opening(out, size=(9, 9)), out).astype(np.float32)
     for x, z, turn in prints:
         c, r = int((x + 8000) / CELL), int((8000 - z) / CELL)
         if not (8 <= r < SIDE - 9 and 8 <= c < SIDE - 9):
@@ -278,7 +277,7 @@ def piece(high, row, column):
         over = np.where((up > 0) & (up < FREE), full + (flat - full) * firm, over)
         share[..., index] = np.clip(0.5 + over / (CELL * np.maximum(1, slope)), 0, 1)
     share = _trimmed(share, steep)
-    share = nd.gaussian_filter(share, 0.5)[more[0] : more[0] + PIECE + 1, more[1] : more[1] + PIECE + 1]
+    share = share[more[0] : more[0] + PIECE + 1, more[1] : more[1] + PIECE + 1]
     share = np.pad(share, ((0, 0), (0, 0), (1, 1)), constant_values=((0, 0), (0, 0), (1, 0)))
     corners, triangles, *_ = measure.marching_cubes(share, 0.5)
     corners = corners * CELL + (row * CELL, column * CELL, low - CELL / 2)

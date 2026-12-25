@@ -24,6 +24,7 @@ import cliffs
 import camps
 import arena_export
 import arena_places
+import ground_textures
 from nature import earthen
 import looks
 from looks import LOOKS, LANDMARK, HERO, LOADING, PLANTS, mixed, shaded, shown, usual
@@ -263,10 +264,29 @@ def marks(k, place):
     return k.n("ShaderNodeSeparateColor", {0: k.n("ShaderNodeTexImage", {0: at}, image=image).outputs[0]}).outputs
 
 
+def relief(k, material):
+    """How high each point of a kind of ground stands out."""
+    if material not in GROUNDS:
+        return k.mul(k.n("ShaderNodeRGBToBW", {0: laid(k, material)}).outputs[0], 1.4)
+    return raised(k, *GROUNDS[material])
+
+
 def picture(k, name, studs):
-    """A picture of the ground (ground_textures.py) that repeats every so many studs of the game, as light and dark around 1."""
-    file = f"{folders.OUT}/pictures/Ground{name}Color.png"
-    shown_ = k.n(
+    """A picture of the ground (ground_textures.py) as light and dark around 1."""
+    return k.n("ShaderNodeVectorMath", {0: tiled(k, name + "Color", studs), 3: 1 / 0.6}, operation="SCALE").outputs[0]
+
+
+def raised(k, name, studs):
+    """How high each point of that picture stands out."""
+    return k.mul(tiled(k, name + "Height", studs), studs / W.GROW / ground_textures.DEEP)
+
+
+def tiled(k, name, studs):
+    """One of its files, which repeats every so many studs of the game."""
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/Ground{name}.png", check_existing=True)
+    if name.endswith("Height"):
+        image.colorspace_settings.name = "Non-Color"
+    return k.n(
         "ShaderNodeTexImage",
         {
             0: k.n(
@@ -275,11 +295,10 @@ def picture(k, name, studs):
                 operation="SCALE",
             ).outputs[0]
         },
-        image=bpy.data.images.load(file, check_existing=True),
+        image=image,
         projection="BOX",
         projection_blend=0.25,
     ).outputs[0]
-    return k.n("ShaderNodeVectorMath", {0: shown_, 3: 1 / 0.6}, operation="SCALE").outputs[0]
 
 
 def flat_mat(code, rough=0.7, metal=0.0, glow=0.0, name=None, grain=0.0):
@@ -324,19 +343,19 @@ def ground_material():
     ground_r = 0.9
     # rock: its colors lie in layers, as pack.py gives them to the game
     rock = k.n("ShaderNodeAttribute", attribute_name="layer").outputs["Color"]
-    face, rough_rock = k.mul(small, 1.6), 0.16 if MAP == "glacier" else 0.9
+    face, rough_rock = k.mul(small, 0.4), 0.16 if MAP == "glacier" else 0.9
     f = k.attr("rock")
     col = k.mix(f, col, rock)
     height = k.val(f, ground_h, face)
     rough = k.val(f, ground_r, rough_rock)
     # The pictures that the game lays over these colors.
     lie = lambda index: laid(k, materials[index])
-    detail = lie(e.DUST)
-    for name, index in (("band", e.PATCH), ("dried", e.CRUST), ("gravel", e.GRAVEL), ("way", e.ROAD)):
-        detail = k.mix(ragged(name), detail, lie(index))
-    detail = k.mix(f, detail, lie(e.ROCK))
+    detail, deep = lie(e.DUST), relief(k, materials[e.DUST])
+    for name, index in (("band", e.PATCH), ("dried", e.CRUST), ("gravel", e.GRAVEL), ("way", e.ROAD), ("rock", e.ROCK)):
+        much = f if name == "rock" else ragged(name)
+        detail, deep = k.mix(much, detail, lie(index)), k.val(much, deep, relief(k, materials[index]))
     col = k.mix(1.0, col, detail, "MULTIPLY")
-    height = k.add(height, k.mul(k.n("ShaderNodeRGBToBW", {0: detail}).outputs[0], 1.4))
+    height = k.add(height, deep)
     emit, ecol = None, None
     sec = k.attr("sec")
     if KIND:
@@ -417,7 +436,7 @@ def ground_material():
     spec = 0.3
     if MAP == "glacier":
         spec = 0.5
-    return k.finish(col, rough, bump=height, strength=0.9, dist=1.0, glow=emit, glow_color=ecol, spec=spec)
+    return k.finish(col, rough, bump=height, strength=1, dist=1.0, glow=emit, glow_color=ecol, spec=spec)
 
 
 def add_mesh(name, verts, quads, mat, smooth=False):
@@ -431,8 +450,8 @@ def add_mesh(name, verts, quads, mat, smooth=False):
     me.polygons.add(len(q))
     me.polygons.foreach_set("loop_start", np.arange(0, q.size, q.shape[1], dtype=np.int32))
     me.update()
-    if smooth:
-        me.shade_smooth()
+    # Blender takes a mesh made like this for smooth until told otherwise.
+    me.shade_smooth() if smooth else me.shade_flat()
     me.materials.append(mat)
     o = bpy.data.objects.new(name, me)
     scene.collection.objects.link(o)
@@ -475,7 +494,7 @@ def layers(points):
 
 FOOT = nd.minimum_filter(HIGH, 17)
 # How far from a camera the cliffs are drawn with their ledges. Further away nobody sees them.
-REACH = 480
+REACH = 1000
 
 
 def cliff(corner):
@@ -525,6 +544,8 @@ def terrain(eyes):
             if name == "sec" and index and KIND in ("water", "acid"):
                 values *= points[:, 2] < LEVEL + 1  # no water runs up a cliff
             o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
+            if name == "rock" and index:  # Roblox draws only rock with flat faces
+                o.data.polygons.foreach_set("use_smooth", values[faces].mean(1) < 0.5)
         o.data.attributes.new("layer", "FLOAT_COLOR", "POINT").data.foreach_set(
             "color", layers(points).astype(np.float32).ravel()
         )
@@ -627,7 +648,12 @@ def loose_rock(name="loose", code=None):
         k, code = Nodes(name), code or usual(MAP)[name]
         up = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
         col = k.mix(k.ramp(up, 0.62, 0.86), lin(code), lin(mixed(code, "#ffffff", 0.15)))
-        k.finish(k.mix(1.0, col, picture(k, "Rock", 160), "MULTIPLY"), 0.2 if MAP == "glacier" else 0.9)
+        k.finish(
+            k.mix(1.0, col, picture(k, "Rock", 160), "MULTIPLY"),
+            0.2 if MAP == "glacier" else 0.9,
+            bump=raised(k, "Rock", 160),
+            strength=1,
+        )
     return bpy.data.materials[name]
 
 
@@ -658,7 +684,7 @@ def grounded(paint, material, color):
     name = f"{paint}{code}"
     if name not in bpy.data.materials:
         k = Nodes(name)
-        k.finish(k.mix(1.0, lin(code), laid(k, material), "MULTIPLY"), 0.95)
+        k.finish(k.mix(1.0, lin(code), laid(k, material), "MULTIPLY"), 0.95, bump=relief(k, material), strength=1)
     return bpy.data.materials[name]
 
 
@@ -675,12 +701,22 @@ def own_material(wreck):
             if paint not in bpy.data.materials:
                 k, bright = Nodes(paint), {"stone_top": 1.05, "stone_low": 0.84}.get(paint, 1)
                 code = shaded(usual(MAP)["stone"], bright)
-                k.finish(k.mix(1.0, lin(code), picture(k, "Stone", 60), "MULTIPLY"), 0.95)
+                k.finish(
+                    k.mix(1.0, lin(code), picture(k, "Stone", 60), "MULTIPLY"),
+                    0.95,
+                    bump=raised(k, "Stone", 60),
+                    strength=1,
+                )
             return bpy.data.materials[paint]
         if paint == "sand":
             if paint not in bpy.data.materials:
                 k = Nodes(paint)
-                k.finish(k.mix(1.0, lin(usual(MAP)["dust"]), picture(k, "Sand", 120), "MULTIPLY"), 0.95)
+                k.finish(
+                    k.mix(1.0, lin(usual(MAP)["dust"]), picture(k, "Sand", 120), "MULTIPLY"),
+                    0.95,
+                    bump=raised(k, "Sand", 120),
+                    strength=1,
+                )
             return bpy.data.materials[paint]
         return stone_material(paint)
 
