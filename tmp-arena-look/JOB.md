@@ -1,6 +1,6 @@
 # Try the new arena in Studio: the step for the shared place, driving, crushing, the closing edge
 
-About 50 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
+About 55 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
 screen recording, no question to Justin and nothing that needs a click from Justin. Before you open the window: at least 20 GB free on
 C, at least 17 GB of memory free, at most one other Studio window. Leave the frame rate out,
 the alpha thread measures it together with the hangar. If a script fails, fix that line in your copy, say what you
@@ -11,20 +11,26 @@ will be done in the shared place, and the code is the one version that Justin pu
 houses, vehicles and cranes, with rocks and dead robots for cover. The small things are not solid. Each player's side builds them near
 the camera, and a mech that walks over them stamps them flat or knocks them over.
 
-1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place tmp/everything`, `git archive` all three.
+1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place tmp/hangar-place tmp/everything`, `git archive` all
+   four.
    Build the code with `rojo build -o <code.rbxl>`. In `tmp-arena-look/`:
    `lune run trial.luau <Documents\MechaProtocol-playtest\alpha-20261222\alpha-test53.rbxl> <code.rbxl> <new-arena-test-11.rbxl>`.
    Keep what it prints.
-2. **The step for the shared place, tried here first.** Put `tmp-arena-place/ArenaPlace.rbxmx` into the Plugins folder and open
+2. **The step for the shared place, tried here first.** Put `tmp-arena-place/ArenaPlace.rbxmx` and
+   `tmp-hangar-place/HangarPlace.rbxmx` into the Plugins folder (if the second one is there already, replace it) and open
    `new-arena-test-11.rbxl`, highest graphics quality. Output shows `ARENA plugin is there and waits`. In Edit:
    `workspace:SetAttribute("MechaArena", "build")`. It takes about 8 minutes. Wait for `ARENA OK, build, <s> s`. Keep every line that
    starts with `ARENA`, note the seconds and the memory of Studio before and after. If it ends with `ARENA WRONG`, copy all of its lines and
    report them at once, before anything else. **Save the file on the disk**, and copy it to
    `new-arena-test-11-before.rbxl` (step 8 needs it). Then `workspace:SetAttribute("MechaArena", "done")`, wait for `ARENA OK, done`, save
-   again, and take the plugin out of the Plugins folder: this window keeps it, and other windows don't get it.
+   again, and take both plugins out of the Plugins folder: this window keeps them, and other windows don't get them.
    Another round waits for this file, so before you go on: `lune run clean.luau <new-arena-test-11.rbxl>
    D:\projects\mp-alpha-copies-20261224\everything-arena.rbxl`, and **report right then** that it's there, with the path, its size, the
    seconds of the build and every `ARENA` line. Then go on without waiting for an answer.
+   **The new hangar after it,** which nobody has tried yet: `workspace:SetAttribute("MechaHangarCopy", true)`, then
+   `workspace:SetAttribute("MechaHangar", "build")`, wait for a line that starts with `HANGAR OK` or `HANGAR WRONG`, then `"done"` the same way.
+   About 2 minutes. Keep every line that starts with `HANGAR` and report them with step 3. Don't save it into
+   `new-arena-test-11.rbxl`, other rounds read that file. The look below goes on in this window, with the new hangar in it.
 3. Pictures in Edit: `local look = require(game.ServerStorage.NewArena.Look) look.light()`, then `look.at(name)` with `over`, `air`, `low`,
    `giant`, `edge`, and site `look.at(4)`, 1600 wide, into `shots/edit-<name>.jpg`. The small things are missing in Edit, that's right.
    **Is anything white, black, a checkerboard or in the wrong place?** Go close to one wall of a wreck (30 studs): is its picture sharp?
@@ -59,9 +65,9 @@ the camera, and a mech that walks over them stamps them flat or knocks them over
    pop up while you look? Then the lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, pictures of `over`,
    `low`, `edge` and `6` as `level1-<name>.jpg`. The far backdrop has to show there: hills, wrecks and the stadium in the distance, no
    hole where the real ones end, and no second copy that sticks out of the real ones. Then the highest again.
-8. **The way back.** Stop Play and close the file. Put the plugin back, open `new-arena-test-11-before.rbxl`, and in Edit
+8. **The way back.** Stop Play and close the file. Put `ArenaPlace.rbxmx` back, open `new-arena-test-11-before.rbxl`, and in Edit
    `workspace:SetAttribute("MechaArena", "undo")`, wait for `ARENA OK, undo` and note the seconds.
    Look once at the old arena around the hangar: ground, lifts and wrecks are there again. Don't save this.
 9. Push the pictures and all lines (`shots/log.txt`) to the branch you may push to, without the .rbxl files. Close the window, check that
-    `ArenaPlace.rbxmx` is out of the Plugins folder. Report: the seconds and any line of the build and the undo, what broke in the town,
+    both plugins are out of the Plugins folder. Report: the seconds and any line of the build and the undo, what broke in the town,
     which drives failed and why, what looks wrong, and which four pictures you would show Justin first.
