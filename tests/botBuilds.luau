@@ -1,5 +1,6 @@
 --!strict
 local BotBuilds = require("../src/server/BotBuilds")
+local ReadyBuilds = require("../src/shared/ReadyBuilds")
 local Brackets = require("../src/shared/Brackets")
 local BuildRules = require("../src/shared/BuildRules")
 local MechLayout = require("../src/shared/MechLayout")
@@ -14,7 +15,14 @@ for id, part in Parts.list do
 end
 
 local wrong: { string } = {}
-for number, build in BotBuilds.list do
+local builds = table.clone(BotBuilds.list)
+for _, build in BotBuilds.strong do
+	table.insert(builds, build)
+end
+for _, ready in ReadyBuilds.list do
+	table.insert(builds, ready.build)
+end
+for number, build in builds do
 	local function report(text: string)
 		table.insert(wrong, `Build {number}: {text}`)
 	end

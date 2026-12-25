@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local MechSize = require(ReplicatedStorage.Shared.MechSize)
 local Parts = require(ReplicatedStorage.Shared.Parts)
+local ReadyBuilds = require(ReplicatedStorage.Shared.ReadyBuilds)
 local ArenaLaunch = require(script.Parent.ArenaLaunch)
 local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
@@ -26,7 +27,8 @@ local BotSquads = {}
 
 export type Bot = { squad: number, name: string }
 -- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players
--- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are.
+-- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are. With `isEasy`, one of the players
+-- is still new.
 export type Hangar = {
 	airlocks: { Model },
 	claims: { [Model]: number },
@@ -34,6 +36,7 @@ export type Hangar = {
 	homes: { Vector3 },
 	size: number,
 	spacing: number,
+	isEasy: boolean,
 }
 type Member = {
 	mech: Model,
@@ -43,8 +46,9 @@ type Member = {
 	-- When it leaves its dock, or nothing once it has.
 	leaveAt: number?,
 }
--- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then.
-type Squad = { number: number, airlock: Model, exit: Model?, members: { Member } }
+-- `exit` is an airlock that the squad gave up but isn't out of yet. It keeps that one until then. `isStrong` is whether
+-- one of them drives a mech that is too strong for the easy matches.
+type Squad = { number: number, airlock: Model, exit: Model?, members: { Member }, isStrong: boolean }
 
 -- Squads of players count up from 1, so these never meet.
 local FIRST_SQUAD = 1000
@@ -55,6 +59,13 @@ local DOCKED_MIN, DOCKED_MAX = 2, 5
 local LANE_MARGIN = 20
 -- How far under the yard's floor bots wait until the launch takes them to their lift, in studs.
 local UNDER = 300
+
+-- After the easy matches bots also drive stronger melee mechs, one of them the Gorilla that players can copy.
+local builds = table.clone(BotBuilds.list)
+table.move(BotBuilds.strong, 1, #BotBuilds.strong, #builds + 1, builds)
+local gorilla = ReadyBuilds.find("ready-gorilla")
+assert(gorilla, "Missing Gorilla")
+table.insert(builds, gorilla.build)
 
 local random = Random.new()
 -- The squads in the hangar, before a match.
@@ -256,9 +267,11 @@ local function add(hangar: Hangar, now: number?)
 		return
 	end
 	lastNumber += 1
-	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {} }
+	local squad: Squad = { number = lastNumber, airlock = airlock, exit = nil, members = {}, isStrong = false }
 	for lane = 1, hangar.size do
-		local build = BotBuilds.varied(BotBuilds.list[random:NextInteger(1, #BotBuilds.list)], Parts.designs, function()
+		local pick = random:NextInteger(1, if hangar.isEasy then #BotBuilds.list else #builds)
+		squad.isStrong = squad.isStrong or pick > #BotBuilds.list
+		local build = BotBuilds.varied(builds[pick], Parts.designs, function()
 			return random:NextNumber()
 		end)
 		local coat = BotBuilds.COATS[random:NextInteger(1, #BotBuilds.COATS)]
@@ -376,6 +389,11 @@ function BotSquads.gather(wanted: number, hangar: Hangar, now: number)
 	end
 	makeRoom(hangar)
 	for _, squad in table.clone(squads) do
+		if squad.isStrong and hangar.isEasy then
+			-- A new player joined.
+			disband(squad)
+			continue
+		end
 		for _, member in squad.members do
 			if BotWalk.isLost(member.mech) then
 				disband(squad)

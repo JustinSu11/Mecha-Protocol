@@ -13,6 +13,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ReadyBuilds = require(Shared:WaitForChild("ReadyBuilds"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -323,7 +324,11 @@ function Tablet.start()
 		action.Visible = false
 		-- The Stats window belongs to the hangar, so not while the builder is behind this.
 		statsButton.Visible = item ~= nil and item.fromBoard and giveBuilder == nil
-		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
+		reportButton.Visible = item ~= nil
+			and item.slot ~= nil
+			and not item.fromBoard
+			and item.owner ~= player.UserId
+			and item.owner ~= ReadyBuilds.OWNER
 		reportButton.Text = REPORT
 		Ui.tint(reportButton, "Plain")
 		if not item then
@@ -397,18 +402,22 @@ function Tablet.start()
 		busy = false
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
-		if not worked then
-			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
-			return
-		end
 		local first = ...
+		local entries = if worked then answer else nil
+		-- The two archive lists start with the ready-made builds, also when the archive can't be reached.
+		if first == "browse" then
+			entries = ReadyBuilds.listed(entries)
+		end
 		if type(own) == "string" then
 			you.Text, you.Visible = own, true
 			-- The list starts below it. `showFilter` moves it back up for the next list.
 			local below = top + you.Size.Y.Offset + GAP
 			rows.Position, rows.Size = UDim2.fromOffset(0, below), UDim2.new(0.55, -GAP, 1, -below)
 		end
-		fill(readItems(answer, first == "board"))
+		fill(readItems(entries, first == "board"))
+		if not worked then
+			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
+		end
 	end
 
 	-- Takes a row away without asking for the whole list again.
