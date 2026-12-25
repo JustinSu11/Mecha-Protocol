@@ -57,7 +57,10 @@ def built(height, rock, prints):
     level = high / 110 + lift
     step = (np.floor(level) + np.clip((level % 1 - 0.3) / 0.4, 0, 1) - lift) * 110
     out = smooth.copy()
-    out[row, column] = high + (step - high) * 0.85 + noise(x / 60, z / 60, 11.5) * 7
+    # A block never goes deeper than the ground 36 studs away.
+    sides = [(36, 0), (-36, 0), (0, 36), (0, -36)]
+    near = [nd.map_coordinates(smooth, [(z + b) / CELL, (x + a) / CELL], order=1, mode="nearest") for a, b in sides]
+    out[row, column] = np.maximum(high + (step - high) * 0.85, np.min(near, 0)) + noise(x / 60, z / 60, 11.5) * 7
     # The game takes off thin rock, and its terrain is a smooth surface.
     out = np.where(rock, np.minimum(out, nd.grey_opening(out, size=(9, 9)) + 4), out)
     out = np.where(nd.binary_dilation(rock, iterations=2), nd.gaussian_filter(out, 0.8), out).astype(np.float32)

@@ -130,6 +130,8 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+-- How far a block looks for the ground near it, in studs.
+local NEAR = 36
 
 -- Cliffs aren't smooth curtains: hard layers stand out as ledges, soft ones are worn back, and pieces fell out of them. For each
 -- turn of the layers (LAYERS): how high it starts, how thick it is and how far it stands out, in studs. The two dark layers are
@@ -260,7 +262,14 @@ local function broken(across, along)
 	local whole = math.floor(level)
 	local part = math.clamp((level - whole - 0.3) / 0.4, 0, 1)
 	local stair = (whole + part - lift) * LEDGE
-	return height + (stair - height) * 0.85 + math.noise(across / 60, along / 60, 11.5) * 7
+	-- A block never goes deeper than the ground near it, or a low ledge has holes that a small mech falls into.
+	local least = math.min(
+		sample(across - NEAR, along),
+		sample(across + NEAR, along),
+		sample(across, along - NEAR),
+		sample(across, along + NEAR)
+	)
+	return math.max(height + (stair - height) * 0.85, least) + math.noise(across / 60, along / 60, 11.5) * 7
 end
 
 -- What a footprint does to the ground at a place: how many studs higher it is, and whether a foot stood there.
