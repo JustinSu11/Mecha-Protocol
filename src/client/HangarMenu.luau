@@ -398,11 +398,10 @@ local function nameButton(button: TextButton, isNamed: boolean)
 	end
 end
 
--- Puts a controller's button at the right of a wide button, or beside a square one.
-local function placeKey(key: TextLabel, button: TextButton)
-	local isSquare = button.Size.X.Offset <= EdgeColumn.HEIGHT
-	key.AnchorPoint = Vector2.new(if isSquare then 0 else 1, 0.5)
-	key.Position = UDim2.new(1, if isSquare then KEY_GAP else -KEY_GAP, 0.5, 0)
+-- Puts a controller's button at the right of a wide button, or beside it, as next to a square one.
+local function placeKey(key: TextLabel, isBeside: boolean)
+	key.AnchorPoint = Vector2.new(if isBeside then 0 else 1, 0.5)
+	key.Position = UDim2.new(1, if isBeside then KEY_GAP else -KEY_GAP, 0.5, 0)
 end
 
 -- In a mech the D-pad switches weapons, so the shop's button names View, which makes Roblox select a button.
@@ -412,7 +411,8 @@ local function hintShop(button: TextButton, isOn: boolean)
 	shopKey = key
 	key.Text = KeyNames.pad(Enum.KeyCode.ButtonSelect)
 	key.Visible = isOn
-	placeKey(key, button)
+	-- Never inside, where it covered the end of "SHOP (300)".
+	placeKey(key, true)
 end
 
 -- Shows and places every button.
@@ -454,7 +454,7 @@ local function arrange()
 	made.dot.Visible = not isUnfolded and hasNews(shown)
 	-- In a mech the D-pad switches weapons, so the shop's button shows the way there instead.
 	made.key.Visible = not piloting and not isUnfolded and KeyNames.onPad()
-	placeKey(made.key, burger)
+	placeKey(made.key, burger.Size.X.Offset <= EdgeColumn.HEIGHT)
 	for _, edge in edges do
 		if edge.row == EdgeColumn.SHOP then
 			hintShop(edge.button, piloting and KeyNames.onPad())

@@ -3,6 +3,7 @@
 -- admins, and the server checks every press again. Built from the design in docs/screens/admin/.
 -- Everyone runs the announcement banner, because announcements reach every player.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -406,6 +407,9 @@ function AdminScreen.start()
 			and not HangarMenu.showsResults()
 			and not Tablet.isOpen()
 			and not isFolded
+		-- A controller's View looks at the front window first and picked this one. It should land on the shop, and the
+		-- D-pad still comes here from there.
+		open.Selectable = GuiService.SelectedObject ~= nil
 	end)
 
 	local stage = Instance.new("Frame")

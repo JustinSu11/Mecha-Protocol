@@ -88,7 +88,7 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 	local shown: { Shown } = {}
 	-- The cards for rare parts wait in their own line, and show one at a time.
 	local rareWaiting: { Rare } = {}
-	local card: { view: RareCard.Card, hideAt: number }? = nil
+	local card: { view: RareCard.Card, hideAt: number, waited: number }? = nil
 	local added, lastCall = 0, os.clock()
 	local function add(alert: Alert)
 		table.insert(waiting, alert)
@@ -271,14 +271,25 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			card = nil
 		elseif not card and hasRoom and #rareWaiting > 0 then
 			local rare = table.remove(rareWaiting, 1) :: Rare
-			card = { view = RareCard.create(parent, rare.part, rare.who, rare.facts), hideAt = now + rare.lasts }
+			card = {
+				view = RareCard.create(parent, rare.part, rare.who, rare.facts),
+				hideAt = now + rare.lasts,
+				waited = 0,
+			}
 		end
 		local slot: NoticeLayout.Rect? = nil
 		if card then
 			slot = card.view.place(screen, TopStrip.height(), EdgeColumn.topRight(screen.X, screen.Y), blockers)
-			-- Without room above the crosshair it waits, and its time stands still.
-			if not slot then
+			-- Without room above the crosshair it waits for a while, and its time stands still.
+			if slot then
+				card.waited = 0
+			else
 				card.hideAt += passed
+				card.waited += passed
+				if card.waited > NoticeLayout.MOST_WAIT then
+					card.view.destroy()
+					card = nil
+				end
 			end
 		end
 		TopSlot.hasCard = card ~= nil or #rareWaiting > 0
