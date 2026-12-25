@@ -95,3 +95,4 @@ for _ in range(MATCHES):
     if not np.isfinite(longer) or longer > 1.4:
         bad["a way more than 40% longer"] += 1
 print(NAME, f"{MATCHES} whole matches:", dict(bad) or "every lift and site can be reached")
+sys.exit(1 if bad else 0)

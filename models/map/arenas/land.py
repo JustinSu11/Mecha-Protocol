@@ -557,9 +557,11 @@ def make(name, draft=False, shut=()):
     say("rock")
     h = broken(h, L, draft)
     say("blocks")
-    for s in spec.SITES:
-        k = smooth(1 - (np.hypot(X - s[1], Y - s[2]) - SITE) / 40)
-        h = h * (1 - k) + s[3] * k
+    sites = np.array([s[1:5] for s in spec.SITES], float)
+    sites[:, 2] = np.maximum(sites[:, 2], DRY.get(name, -np.inf))
+    for x, y, z, _ in sites:
+        k = smooth(1 - (np.hypot(X - x, Y - y) - SITE) / 40)
+        h = h * (1 - k) + z * k
     if hasattr(spec, "after"):
         h = spec.after(h, road, L)
     h = level(h)
@@ -579,7 +581,7 @@ def make(name, draft=False, shut=()):
         road=road,
         slope=slope,
         look=L.look,
-        sites=np.array([s[1:5] for s in spec.SITES], float),
+        sites=sites,
     )
     np.save(f"{out}pads.npy", pads)
     np.save(f"{out}lines.npy", np.array(lines, dtype=object), allow_pickle=True)

@@ -18,7 +18,7 @@ for j, (v0, v1) in enumerate(ROWS):
         u, v = (u0 + u1) / 2, (v0 + v1) / 2
         k = {(0, 0): (170, 40), (2, 0): (-170, 40), (0, 2): (170, -40), (2, 2): (-170, -40)}.get((i, j), (0, 0))
         SITES.append((f"block {i}{j}", *W(u + k[0], v + k[1]), LEVELS[j][i], TURN))
-SITES += [("slag basin west", *W(-545, 1010), -8, TURN), ("slag basin east", *W(690, -1010), -8, TURN)]
+SITES += [("slag basin west", *W(-545, 1010), -14, TURN), ("slag basin east", *W(690, -1010), -14, TURN)]
 
 
 def shape():
