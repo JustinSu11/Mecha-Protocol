@@ -42,7 +42,9 @@ end
 local blocks: { any } = {}
 for _, x in { -45, 45 } do
 	for _, z in { -45, 45 } do
-		local block: any = { Position = roblox.Vector3.new(x, 0, z), Size = roblox.Vector3.new(10, 10, 10) }
+		-- Two of them are turned.
+		local at = roblox.CFrame.new(x, 0, z) * roblox.CFrame.Angles(0, if x > 0 then math.pi / 2 else 0, 0)
+		local block: any = { CFrame = at, Position = at.Position, Size = roblox.Vector3.new(10, 10, 10) }
 		function block.IsA()
 			return true
 		end
@@ -149,7 +151,7 @@ assert(bubbles == 1, "A mech whose shield holds has no bubble")
 -- No corner of a mech sticks out of its shield, and the bubble isn't much bigger than it has to be.
 local corner = roblox.Vector3.new(50, 5, 50).Magnitude
 local radius = latest.Size.X / 2
-assert(radius > corner and radius < corner * 1.15, `A mech that reaches {corner} studs has a bubble of {radius}`)
+assert(radius > corner and radius < corner * 1.1, `A mech that reaches {corner} studs has a bubble of {radius}`)
 set("Shield", 0)
 assert(bubbles == 0, "The bubble outlived the shield")
 assert(#shattered == 1 and not shattered[1].hit, "A shield that broke didn't shatter")

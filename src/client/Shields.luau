@@ -97,7 +97,9 @@ local function watch(mech: Instance): () -> ()
 		local reach = 0
 		for _, block in mech:GetChildren() do
 			if block:IsA("BasePart") then
-				reach = math.max(reach, (block.Position - box.Position).Magnitude + block.Size.Magnitude / 2)
+				local middle, half = block.CFrame:PointToObjectSpace(box.Position), block.Size / 2
+				local x, y, z = math.abs(middle.X) + half.X, math.abs(middle.Y) + half.Y, math.abs(middle.Z) + half.Z
+				reach = math.max(reach, Vector3.new(x, y, z).Magnitude)
 			end
 		end
 		local made = makeBubble()
