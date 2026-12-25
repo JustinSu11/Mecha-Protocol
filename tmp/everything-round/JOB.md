@@ -324,6 +324,12 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
 62. **A new player's first fight** (`TesterKit` = `false`, PC): walk to the marker, then stand still for 60 seconds while the target shoots. The mech rocks at no hit, never lies on its
     side, and after a lost leg it still walks. Then win the fight.
 
+63. **Your own mech at the lowest graphics** (tester kit on, PC, 1920 x 1080). In Studio's settings, or with `settings().Rendering.QualityLevel` on the client, set level 1, then 2, 3 and 4, each
+    with two mechs of your own: the usual walker of the round, and `yardgiant` (33 cubes tall). In the yard and in the arena, with the camera where the game puts it, and once zoomed out as far as it goes.
+    One picture for each (`<mech>-<place>-<level>-<start or far>`). For each, the distance from the camera to the mech's middle, to the nearest and to the farthest corner of its
+    box, and what is missing of it: nothing, the far half, all of it. The arena thread saw its own mech missing in two pictures at level 1 and doesn't know why. Put the level back to automatic
+    afterwards.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
