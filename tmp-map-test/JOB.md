@@ -10,8 +10,9 @@ line in your copy, say what you changed, and go on.
 
 **Files.** A fresh folder. `git fetch origin tmp/map-test tmp/everything`, `git archive` both. Build the code:
 `rojo build -o <code.rbxl>`. If `tmp-map-test/ids.json` is missing or holds only `{}`, stop and say so. For each map, in
-`tmp-map-test/common/`: `lune run next.luau <new-arena-test-10.rbxl> <code.rbxl> <map> <map-<map>-1.rbxl>`. The first file is the first
-arena's test copy. Any later one is fine, too. The maps are `fairground`, `crevasse`, `caldera`, `slag_works`, `watch_hill`,
+`tmp-map-test/common/`: `lune run next.luau <new-arena-test-11.rbxl> <code.rbxl> <map> <map-<map>-1.rbxl>`. The first file is the first
+arena's test copy, saved after its step `done`. `everything-arena.rbxl` from `D:\projects\mp-alpha-copies-20261224` is fine, too. The new map
+takes the place of the first arena, 16,200 studs beside the hangar. The hangar stays as it is. The maps are `fairground`, `crevasse`, `caldera`, `slag_works`, `watch_hill`,
 `dry_dock` and `glacier`.
 
 ## For each map
@@ -19,13 +20,14 @@ arena's test copy. Any later one is fine, too. The maps are `fairground`, `creva
 1. Open its file, highest graphics quality. In Edit, in a `task.spawn`: `require(game.ServerStorage.NewArena.Build).ground()`, up to
    6 minutes. It ends with a line that starts with `MAPTEST the ground`. `compare` says how far the ground is off the plan.
 2. In a `task.spawn`: `require(game.ServerStorage.NewArena.Build).wrecks()`. It should say 12 modules, and at the end how many meshes
-   and solid shapes stand. **Save the file on the disk.** Note the size of the file, the seconds and Studio's memory.
+   and solid shapes stand. The same scripts on a stand-in of the place gave: `crevasse` 717 and 800, `fairground` 2865 and 969,
+   `slag_works` 745 and 923, `dry_dock` 781 and 1083, `glacier` 3338 and 1004, `watch_hill` 2723 and 698, `caldera` 1173 and 866. **Save the file on the disk.** Note the size of the file, the seconds and Studio's memory.
 3. Pictures with `require(game.ServerStorage.NewArena.Look).at(name)`: `hero`, `air`, `low`, `back`, `far`, `edge`, 1600 wide, as
-   `shots/<map>-edit-<name>.jpg`. In Edit the small houses and vehicles are missing, that's right. Compare `hero` with
+   `shots/<map>-edit-<name>.jpg`. In Edit the small houses and vehicles are missing and the lifts are there, that's right. Compare `hero` with
    `tmp-map-test/<map>/blender-hero.jpg`, which has about the same view. **The question is the color:** is anything gray, brown, white
    or black that has another color there? Measure the average color of a piece of ground, of rock and of the landmark in both pictures
    and write the numbers down. Does a tree or a rock float, does anything stick out of a cliff, is anything a checkerboard?
-4. Press Play. The test runs by itself: 16 drives past all lifts and wrecks and to the landmark, then a fight of 32 bots. Keep every line that starts
+4. Press Play. The test runs by itself: the game's own change of wrecks (`change` lines, "off their site" has to be 0), 16 drives past all lifts and wrecks and to the landmark, then a fight of 32 bots. Keep every line that starts
    with `ARENATEST` up to `RESULT`, and every red error. A `STUCK` line is important: `touches` says what is in the way. Take a picture
    there. Lines with `UNDER the ground` count, too: say how far under it the bot is.
 5. On the server: `workspace:SetAttribute("ArenaStop", true)`. Then `workspace:SetAttribute("ArenaCrush", "landmark")`: after 9 seconds

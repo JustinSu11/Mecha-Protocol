@@ -30,8 +30,13 @@ local function add(class, name, file, parent)
 end
 
 -- The arena's scripts and its lists.
-local folder = storage:FindFirstChild("NewArena")
-assert(folder, "this file has no arena")
+local yard = place:GetService("Workspace"):FindFirstChild("SoloYard")
+assert(yard and yard.Arena:GetAttribute("Middle"), "the first arena doesn't stand in this file")
+assert(
+	not storage:FindFirstChild("ArenaBefore"),
+	"the old arena is still kept in this file, set MechaArena to done first"
+)
+local folder = storage:FindFirstChild("NewArena") or add("Folder", "NewArena", nil, storage)
 folder:SetAttribute("MapName", map)
 for _, name in { "Ground", "Look", "Make", "Wrecks", "Assets", "Build" } do
 	add("ModuleScript", name, name .. ".luau", folder)
@@ -91,7 +96,7 @@ add("LocalScript", "ArenaPlayClient", "play/client.luau", scripts)
 
 -- What is left of the wrecks from before.
 local workspace = place:GetService("Workspace")
-local arena = workspace:FindFirstChild("SoloYard").Arena
+local arena = yard.Arena
 for _, name in { "Landmarks", "Layout" } do
 	local group = arena:FindFirstChild(name)
 	if group then

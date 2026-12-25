@@ -17,6 +17,7 @@ local Scenes = require(Trial.scenes)
 local Look = require(ServerStorage.NewArena.Look)
 local Map = require(ServerStorage.NewArena.Map)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local ArenaRotation = require(Server.ArenaRotation)
 local ArenaWays = require(Server.ArenaWays)
 local BlastWalls = require(Server.BlastWalls)
 local BotBrain = require(Server.BotBrain)
@@ -32,14 +33,11 @@ local function say(text)
 	print("ARENATEST " .. text)
 end
 local yard = workspace:WaitForChild("SoloYard")
-local middle = yard:GetPivot().Position
+local middle = yard.Arena:GetAttribute("Middle") or yard:GetPivot().Position
 local mechs = Instance.new("Folder")
 mechs.Name = "Mechs"
 mechs.Parent = workspace
 yard:SetAttribute("ArenaApothem", 8002)
-if not yard:FindFirstChild("Foundations") then
-	Instance.new("Folder", yard).Name = "Foundations"
-end
 
 -- The ground itself, without the wrecks on it.
 local bare = RaycastParams.new()
@@ -601,29 +599,6 @@ workspace:GetAttributeChangedSignal("ArenaWalls"):Connect(function()
 	end
 end)
 
--- Writes ground far away while the match goes on, the way a change of map would.
-workspace:GetAttributeChangedSignal("ArenaFarWrite"):Connect(function()
-	local count = workspace:GetAttribute("ArenaFarWrite")
-	if typeof(count) ~= "number" then
-		return
-	end
-	local old = yard.Arena:GetAttribute("Middle")
-	local slowest, frames, began = 0, 0, os.clock()
-	local beat = RunService.Heartbeat:Connect(function(seconds)
-		slowest, frames = math.max(slowest, seconds), frames + 1
-	end)
-	yard.Arena:SetAttribute("Middle", middle + V(32400, 0, 0))
-	local ok, problem = pcall(require(ServerStorage.NewArena.Ground).write, yard, count)
-	yard.Arena:SetAttribute("Middle", old)
-	beat:Disconnect()
-	local took = os.clock() - began
-	say(
-		`ground far away: {count} squares in {string.format("%.1f", took)} s, the server ran {round(frames / took)} steps a second, the slowest took {round(
-			slowest * 1000
-		)} ms{if ok then "" else ", " .. tostring(problem)}`
-	)
-end)
-
 workspace:GetAttributeChangedSignal("ArenaView"):Connect(function()
 	local view = workspace:GetAttribute("ArenaView")
 	follow = nil
@@ -698,6 +673,40 @@ end
 task.wait(5)
 say("starts")
 -- Only the fight, for pictures.
+-- The change of wrecks between two matches, until the sky is the clear one that the pictures need.
+local function change()
+	for turn = 1, 8 do
+		local slowest = 0
+		local beat = RunService.Heartbeat:Connect(function(seconds)
+			slowest = math.max(slowest, seconds)
+		end)
+		local began = os.clock()
+		ArenaRotation.prepareBreak(yard)
+		beat:Disconnect()
+		local layout = yard.Arena.Layout
+		local wrong = 0
+		for index, slot in layout:GetChildren() do
+			local site = middle + Map.sites[slot:GetAttribute("Slot") or index]
+			wrong += if (slot:GetPivot().Position - site).Magnitude > 1 then 1 else 0
+		end
+		local sky = layout:GetAttribute("Sky")
+		say(
+			`change {turn}: {#layout:GetChildren()} wrecks, {wrong} off their site, sky {sky}, {string.format(
+				"%.1f",
+				os.clock() - began
+			)} s, the slowest step {round(slowest * 1000)} ms, {round(gcinfo() / 1024)} MB of scripts`
+		)
+		if sky == "Clear" and turn > 1 then
+			break
+		end
+	end
+	-- The drives below were planned on this one.
+	Look.roll(yard)
+end
+try(change)
+-- The game takes the lifts off the map when it starts, and its own start is off here.
+yard.SpawnPoints.Parent = ServerStorage
+yard.Arena.Shafts.Parent = ServerStorage
 if not workspace:GetAttribute("ArenaSkip") then
 	try(drive, "small")
 	try(drive, "giant")

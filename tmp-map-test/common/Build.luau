@@ -7,13 +7,10 @@ local yard = workspace.SoloYard
 local Build = {}
 
 function Build.ground()
-	local Look, Ground = require(Box.Look), require(Box.Ground)
+	local Ground = require(Box.Ground)
 	local began = os.clock()
-	workspace.Terrain:Clear()
 	Ground.write(yard)
-	Look.hideLifts(yard, false)
 	Ground.marks(yard)
-	Look.hideLifts(yard, true)
 	Ground.pools(yard)
 	Ground.compare(yard, 5000)
 	print(`MAPTEST the ground of {Box:GetAttribute("MapName")} is done after {math.round(os.clock() - began)} s`)
