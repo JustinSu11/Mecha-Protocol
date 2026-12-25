@@ -19,5 +19,5 @@ Extra runs:
 8. only SoloYard.HangarRing out, Arena in: 59, slowest 126
    8.63 125 | 8.92 101 | 12.77 114 | 13.93 108
 
-No frame's draw script took over 20 ms in runs 1 to 3.
+In runs 1 to 3 the film's own draw call right before each hang took under 20 ms, so the time is spent outside the film's script.
 SoloYard: 25,462 MeshParts, 10,024 parts. Arena alone: 17,321 MeshParts, 5,830 parts, 16,444 cast shadows. HangarRing: 8,141 and 3,631.
