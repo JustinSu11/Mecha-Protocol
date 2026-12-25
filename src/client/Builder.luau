@@ -51,8 +51,6 @@ local Builder = {}
 
 -- Moving further than this while pressing turns the camera instead of clicking, in pixels.
 local TAP_SLOP = 10
-local COPIED = "Get the gray parts from the list or remove them, then save. Colors you don't have are left off. "
-	.. "Exit to keep your old build."
 -- How far the camera turns for each pixel the mouse moves while it looks through the crosshair, compared with a drag.
 local LOOK_SPEED = 0.4
 -- How far a stick pushed all the way turns the camera in a second, in the same pixels.
@@ -238,7 +236,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 	local swept: { MechLayout.Vec } = {}
 	-- When the held right button takes off the next part. Nothing while it is up.
 	local nextStrike: number? = nil
-	local message, isWarning = if copied then COPIED else "", false
+	local message, isWarning = if copied then PartSources.copied(build, owned) else "", false
 	-- Whether to show the tips for someone who has never saved a mech. A copied build has its own help.
 	local isNew = not copied and not hasSkipped and Players.LocalPlayer:GetAttribute(FirstBuild.DONE) == nil
 	-- The part that the tips mark until they pick one.
@@ -980,7 +978,7 @@ local function open(gui: ScreenGui, remotes: Remotes, closed: () -> (), inHand: 
 				change(ColorLocks.strip(found, progress))
 				showMissing()
 				stage.center()
-				say(COPIED)
+				say(PartSources.copied(build, owned))
 			end)
 		end,
 		save = askAndSave,

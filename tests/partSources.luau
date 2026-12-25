@@ -48,4 +48,7 @@ assert(sold.kind == "Robux" and sold.product == 901)
 Products.list[901] = nil
 local shorts = PartSources.short(StarterKit.build, oneLeg)
 assert(#shorts == 1 and shorts[1].id == "JunkLeg" and shorts[1].count == 1)
+-- A copied build only speaks of gray parts when some are missing.
+assert(not string.find(PartSources.copied(StarterKit.build, StarterKit.owned), "gray"), "No part of it is missing")
+assert(string.find(PartSources.copied(StarterKit.build, oneLeg), "gray parts"), "A missing leg shows gray")
 print("ok: buttons, levels, shop, crates and missing copies")
