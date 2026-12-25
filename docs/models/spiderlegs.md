@@ -1,5 +1,7 @@
 # The 24 spider legs, each with its own design
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude built these on 2026-12-22. Justin saw one hooked and one arched spider leg, wants both in every grade, and wants every part of a type to have its own design. Hooked and arched legs of one grade have the same stats and styles. Only the looks differ.
 
 What each shape shares: the joints in `LegSkin.SHAPES`, one black knee, a black ankle and one sharp tip. What differs: the thigh, the blade and the point. `HOOKED` and `HIGH` in `models/kit/spiderleg.py` say which leg has what. The base is [Mech Revolution's spider leg](../references/mech-look/README.md#spider-legs).
@@ -13,7 +15,7 @@ What each shape shares: the joints in `LegSkin.SHAPES`, one black knee, a black 
 | Part | Design | Colors | Set | Triangles |
 | --- | --- | --- | --- | --- |
 | Rebar Crawler, `JunkSpiderLeg` | The sample Justin approved: an arched thigh and one long hook | Rust brown and faded green, mismatched and worn | None | 15,471 |
-| Rake Crawler, `SalvageSpiderLeg` | Square and short, with a flat top and a wide lower end | Farm green with bare steel and straw yellow | None | 15,190 |
+| Hull Crawler, `SalvageSpiderLeg` | Square and short, with a flat top and a wide lower end | Farm green with bare steel and straw yellow | None | 15,190 |
 | Alley Crawler, `StreetSpiderLeg` | Two thin plates side by side around one big piston | Washed blue and grey with cream marks | None | 17,185 |
 | Picket Crawler, `RiotSpiderLeg` | One straight, narrow keel that stands high above the knee | Dark riot blue and steel with a yellow band | None | 15,570 |
 | Recon Crawler, `MilitarySpiderLeg` | Three overlapping shells, a square knee guard and a separate plate below it | Desert sand and black with pale blue marks | None | 14,494 |
@@ -102,7 +104,7 @@ Justin asked for several designs in each rarity on 2026-12-22. These 48 come nex
 | Jib Strider, `SalvageArchSpiderLeg2` | A crane's jib: two beams with a zigzag of struts between them | A crane's jib in worn red lead | None | 16,809 | 12 |
 | Dig Arm, `SalvageArchSpiderLeg3` | An excavator's boom: a deep plate over the hip that bends and thins out toward the knee | Digger green with bare steel and an orange tip | None | 13,744 | 11 |
 | Market Awning, `StreetArchSpiderLeg2` | Corrugated sheet: five ridges side by side that hang over the knee | Striped sheet in green and cream | None | 15,020 | 12 |
-| Street Lamp, `StreetArchSpiderLeg3` | A thin round pole that carries one wide, flat bowl over the knee | A lamp post in deep teal with brass | None | 16,076 | 13 |
+| Nitro Strider, `StreetArchSpiderLeg3` | A thin round pole that carries one wide, flat bowl over the knee | A lamp post in deep teal with brass | None | 16,076 | 13 |
 | Long Baton, `RiotArchSpiderLeg2` | One smooth tapered pole that points past the knee | Dark navy with chrome rings and a lime band | None | 14,688 | 12 |
 | Phalanx, `RiotArchSpiderLeg3` | Two flat shields that lock together at a kink in the middle | Grey shields with a red stripe | None | 14,748 | 13 |
 | Caterpillar, `MilitaryArchSpiderLeg2` | Eight short tiles along the arch and over the knee | Khaki tiles over black rubber | None | 18,542 | 13 |

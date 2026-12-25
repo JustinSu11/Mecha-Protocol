@@ -1,5 +1,7 @@
 # The twelve quadruped legs, each with its own design
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude rebuilt these on 2026-12-22, after Justin asked for a design of its own for every part of a type ([the rule](../references/mech-look/README.md#twelve-different-designs-in-every-type)). The set before it had one shape in twelve colors. Justin said they are fine and asked for one change: a pointed foot, like on the spider legs, instead of the broad one. That change is in here.
 
 ![The twelve legs, Junk at the top left to Forbidden at the bottom right](quadlegs.jpg)

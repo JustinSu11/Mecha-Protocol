@@ -1,5 +1,7 @@
 # The 36 mortars
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude built these on 2026-12-22, three designs in each grade. They replace the twelve blends from earlier that day. Justin approved the sample in four grades ("Yes on morters"), then all 36 in one picture. The finish is [the approved look](../references/mech-look/README.md). Size, styles and stats stay. Names, colors and sets are Claude's choice.
 
 ![All three designs of each grade](mortars-three-designs.jpg)

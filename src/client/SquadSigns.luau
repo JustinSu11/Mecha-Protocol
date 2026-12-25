@@ -204,7 +204,10 @@ local function makeOwnSign(playerGui: Instance): (have: number?, places: number?
 		local now = `{have} {places} {isPhone}`
 		local frame = holder
 		if not frame or shows ~= now then
-			gui:ClearAllChildren()
+			-- Only the sign: the screen also holds what makes it bigger on a TV.
+			if frame then
+				frame:Destroy()
+			end
 			local made = Instance.new("Frame")
 			made.BackgroundTransparency = 1
 			made.Size = UDim2.fromOffset(size.X, size.Y)
