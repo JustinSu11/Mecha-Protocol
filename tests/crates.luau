@@ -336,3 +336,8 @@ for _, grade in mains((Crates.openMany(Crates.list.Lockbox, "Weapon", always(0.9
 	assert(grade == 3, "A Lockbox made a promise")
 end
 print("ok: the climb, the marked part and the ten Wardens work as approved")
+
+-- One crate is "1 crate", not "1 crates".
+assert(Crates.sinceText(1, "Godly") == "1 crate since your last Godly part")
+assert(Crates.sinceText(0, "Godly") == "0 crates since your last Godly part")
+assert(Crates.sinceText(12, "Godly") == "12 crates since your last Godly part")

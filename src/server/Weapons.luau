@@ -118,7 +118,8 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 	local way, first = path.Unit, nil
 	for _, other in MechHealth.enemiesOf(mech) do
 		local frame, size = other:GetBoundingBox()
-		local along = (frame.Position - from):Dot(way)
+		-- A shell that stops on the near side of a big mech never gets as far as its middle, and bursts where it stops.
+		local along = math.min((frame.Position - from):Dot(way), path.Magnitude)
 		local spot = from + way * math.clamp(along, 0, path.Magnitude)
 		local at = Flak.fuse(along, distanceTo(frame, size, spot), path.Magnitude, radius)
 		if at and (not first or at < first) and Weapons.isAirborne(other) then

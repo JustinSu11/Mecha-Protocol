@@ -529,12 +529,12 @@ local function createTeams(parent: ScreenGui): Teams
 				each.track.Size = UDim2.new(1, 0, 0, fit.bar)
 			end
 			local all = own.score + (if rival then rival.score else 0)
-			mine.score.Text = UiText.number(own.score)
+			mine.score.Text = HudText.score(own.score)
 			mine.fill.Size = UDim2.fromScale(if all > 0 then own.score / all else 0, 1)
 			theirs.frame.Visible = rival ~= nil
 			if rival then
 				theirs.name.Text = if rival.alive then "BEST RIVAL" else "OUT"
-				theirs.score.Text = UiText.number(rival.score)
+				theirs.score.Text = HudText.score(rival.score)
 				theirs.fill.Size = UDim2.fromScale(if all > 0 then rival.score / all else 0, 1)
 			end
 		end,

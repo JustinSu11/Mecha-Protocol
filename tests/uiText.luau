@@ -36,3 +36,7 @@ assert(UiText.share(12, 10) == 1, "A bar never goes past full")
 assert(UiText.share(-1, 10) == 0)
 assert(UiText.share(0, 0) == 1, "Nothing to do is done")
 print("ok: numbers with commas, clocks, safe names and bar shares")
+
+-- A display name can start with a letter of several bytes. Half of one shows as a broken character.
+assert(UiText.initial("danny") == "D" and UiText.initial("Vex") == "V")
+assert(UiText.initial("修理工") == "修" and UiText.initial("Émile") == "É" and UiText.initial("") == "")

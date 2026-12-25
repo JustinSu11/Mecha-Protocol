@@ -1,10 +1,11 @@
 """The far backdrop of the yard (docs/maps/yard-look.md): what a weak phone sees of the hangar beyond the first 500 studs.
 
 At its lowest graphics levels Roblox draws nothing whose nearest point is farther away than 500 to 1,600 studs, and the yard is 6,400
-wide. It measures to the box around a mesh. So these three meshes each have a speck in two far corners: their box spans the whole
-hangar, the camera is always inside of it, and they are always drawn. They are the simplest shapes there are, just inside the plain
+wide. It measures to the box around a mesh. So these meshes each have a speck in two far corners: their box spans the whole hangar,
+the camera is always inside of it, and they are always drawn. Three of them are the simplest shapes there are, just inside the plain
 parts of giant_bay.luau and giant_yard.luau, so nobody sees them where the real pieces are drawn. Their one picture is
-photographed from the real pieces, straight on and without light.
+photographed from the real pieces, straight on and without light. The other ten are the digits over the gates, cut out along
+their outline, because the picture of such a mesh can't have holes. Every device shows these.
 
 yard_kit.py writes the meshes with its own. `python yard_far.py <folder of bay_textures.py>` takes the picture, far_color.png.
 """
@@ -16,6 +17,7 @@ import sys
 import bay
 import yard_kit as kit
 from bay import DOCK, HIGH, Mesh, STEP, TURN, add, cross
+from bay_textures import HEAVY, MARKS, N as SHEET, font
 
 ARENA, DOOR, WALL = kit.YARD, bay.DOOR + DOCK, bay.WALL + DOCK
 HALF, FRONT = bay.WIDE / 2, kit.FRONT
@@ -26,6 +28,10 @@ SCALE = 8
 REACH, SKY = 4600, 1300
 # Everything lies this far inside of the plain parts, or below the floor.
 UNDER = -0.8
+# The digits over a gate: how high their middle is, how far out they are, just in front of their sign, and how many studs a pixel of
+# their sheet gets.
+OVER, GATE, BIG = 412, ARENA - 59.6, 0.82 * 60 / 256
+ROOM = 20
 
 N = 2048
 X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
@@ -289,8 +295,51 @@ def screen(m):
     m.box("wall", (-19, 19), (UNDER, 136), (-79, 79), "wallSide", "nsewt", 1)
 
 
+def strips(k):
+    """The digit k of bay_textures.py, cut into flat strips: the row of pixels where one starts and ends, and its left and right edges
+    at both. A strip goes on as long as its edges stay within two pixels of a straight line."""
+    from PIL import Image, ImageDraw
+
+    # A 4 is a little wider than its cell.
+    wide, high = (n + 2 * ROOM for n in MARKS[str(k)][2:])
+    picture = Image.new("L", (wide, high))
+    ImageDraw.Draw(picture).text((wide / 2, high / 2), str(k), 255, font(430, HEAVY), "mm")
+    rows = [[x for x in range(1, wide) if (picture.getpixel((x - 1, y)) > 127) != (picture.getpixel((x, y)) > 127)] for y in range(high)]
+    first, out = next(y for y in range(high) if rows[y]), []
+    while first < high and rows[first]:
+        last = first
+        for y in range(first + 1, high):
+            if len(rows[y]) != len(rows[first]):
+                break
+            line = lambda i, r: rows[first][i] + (rows[y][i] - rows[first][i]) * (r - first) / (y - first)
+            if any(abs(rows[r][i] - line(i, r)) > 2 for r in range(first, y) for i in range(len(rows[y]))):
+                break
+            last = y
+        # The next one starts where this one ends, or a pixel lower with another number of edges.
+        going = last + 1 < high and len(rows[last + 1]) == len(rows[last]) and last > first
+        out.append((first, last if going else last + 1, rows[first], rows[last]))
+        first = last if going else last + 1
+    return out
+
+
+def digits():
+    """The digits over the gates. Each stands in the middle over its gate, and yard_look.luau puts it to the left or right."""
+    for k in range(10):
+        m = Far(f"YardFar{k}")
+        m.sheet = "farMarks"
+        x0, y0, wide, high = MARKS[str(k)]
+        x0, y0, wide, high = x0 - ROOM, y0 - ROOM, wide + 2 * ROOM, high + 2 * ROOM
+        for top, low, above, below in strips(k):
+            for i in range(0, len(above), 2):
+                corners = [(below[i], low), (below[i + 1], low), (above[i + 1], top), (above[i], top)]
+                # Read from the yard, so its left is at +x.
+                points = [((wide / 2 - x) * BIG, OVER + (high / 2 - y) * BIG, GATE) for x, y in corners]
+                m.face(points, [((x0 + x) / SHEET, 1 - (y0 + y) / SHEET) for x, y in corners], [minus(Z)] * 4)
+        yield m.small()
+
+
 def meshes():
-    return [bays(), over(), centre()]
+    return [bays(), over(), centre(), *digits()]
 
 
 def layout():
@@ -299,6 +348,8 @@ def layout():
         {"piece": "YardFarBays", "first": 1, "every": 2, "at": (0, 0, 0), "turn": 0, "scale": SCALE},
         {"piece": "YardFarOver", "first": 1, "every": 2, "at": (half(ARENA), 420, ARENA), "turn": 0, "scale": SCALE, "over": True},
         {"piece": "YardFarStage", "first": 1, "every": 32, "at": (0, 0, 0), "turn": 0, "scale": SCALE},
+        # The number of each bay: the first digit on the left, the second on the right.
+        *({"piece": f"YardFar#{k}", "first": 1, "every": 1, "at": (s * 33, OVER, GATE), "turn": 0, "scale": SCALE, "aside": s * 33, "over": True} for k, s in ((1, 1), (2, -1))),
     ]
 
 
