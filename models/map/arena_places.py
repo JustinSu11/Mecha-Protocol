@@ -969,14 +969,22 @@ def put_debris(places, count=80):
     print(len(found), "pieces in the earth around the giant")
 
 
-# Feet of cliffs that looked soft to the critic. The first blocks lie there.
-SOFT = ((-412, 2232), (-420, 2192), (-424, 2150))
-# A steep bank far from any cliff, red like rock. A boulder with this radius and a smaller one make rock of it.
-BANKS = ((463, 1054, 21), (468, 1033, 11))
+# Blocks of a cliff at places the critic named, each with its radius, its kind and how far it is turned: the soft low steps at
+# the edge of the map, and a steep bank far from any cliff, red like rock.
+BLOCKS = (
+    (-424, 2192, 13, 1, 100),
+    (-417, 2229, 10, 2, 40),
+    (-408, 2180, 7, 4, 20),
+    (-404, 2196, 8.5, 3, 130),
+    (-401, 2214, 9.5, 1, 220),
+    (-397, 2232, 10, 2, 300),
+    (466, 1036, 17, 3, 60),
+    (475, 1016, 11, 1, 10),
+)
 
 
 def put_fallen(places, most=170, apart=130):
-    """Blocks that broke off a cliff and lie at its foot, half sunk: a large one, a smaller one beside it and loose stone.
+    """Blocks that broke off a cliff and lie at its foot, a third sunk: a large one, two smaller ones beside it and loose stone.
     Without them the lowest steps of a cliff look like soft lumps from up close (docs/maps/arena-critique.md, row 10). The feet of low
     steps come first, because those look softest."""
     land, random = places.land, np.random.default_rng(21)
@@ -988,61 +996,52 @@ def put_fallen(places, most=170, apart=130):
     # the cliff they would vanish in it, because its layers stand out.
     foot = (around(5, ndimage.maximum_filter) > land.height + 24) & (land.slope < 24)
     foot &= around(2, ndimage.maximum_filter) < land.height + 12
+    # Not on the rim of the next cliff down either.
+    foot &= around(8, ndimage.minimum_filter) > land.height - 14
     across, along = np.meshgrid(AXIS, AXIS)
     foot &= (land.road > 100) & (np.hypot(across, along) < RADIUS - 100) & ~land.earth
     for x, y in land.pads:
         foot &= np.maximum(np.abs(across - x), np.abs(along - y)) > 130
     for x, y, *_ in land.sites:
         foot &= np.hypot(across - x, along - y) > 290
+    # The props of a steel wall and the feet of a dead mech have to be seen.
+    for place in places.fixed:
+        if place["piece"] in TALL:
+            foot &= np.hypot(across - place["at"][0], along + place["at"][2]) > TALL[place["piece"]][0] + 45
 
-    def lay(x, y, radius):
-        """A block with that radius, set down on the lowest ground under it, and never over an edge."""
+    def lay(x, y, radius, kind, turned, lean):
+        """A block with that radius, set down on the lowest ground under it."""
         i, j = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
-        under = land.height[i - 1 : i + 2, j - 1 : j + 2]
-        if (
-            land.road[i, j] < 90
-            or land.slope[i, j] > 30
-            or under[1, 1] - land.height[i - 4 : i + 5, j - 4 : j + 5].min() > 8
-        ):
-            return False
-        turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(random.uniform(-0.3, 0.3), 4, "X")
-        scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
-        frame = Matrix.Translation((x, y, float(under.min()))) @ turn
-        places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
-        return True
+        ground = float(land.height[i - 1 : i + 2, j - 1 : j + 2].min())
+        turn = Matrix.Rotation(math.radians(turned), 4, "Z") @ Matrix.Rotation(lean, 4, "X")
+        scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.85, 1.1), random.uniform(0.85, 1))]
+        places.add(f"CliffBlock{kind}", Matrix.Translation((x, y, ground + radius * 0.2)) @ turn, scale=scale)
 
-    spots, found = np.argwhere(foot), []
+    for x, y, radius, kind, turned in BLOCKS:
+        lay(x, y, radius, kind, turned, 0.1)
+    spots, found = np.argwhere(foot), [(x, y) for x, y, *_ in BLOCKS]
     rise = ndimage.maximum_filter(land.height, 15) - land.height
-    order = rise[foot] + random.uniform(0, 40, len(spots))
-    for x, y in SOFT:
-        order[np.hypot(AXIS[spots[:, 1]] - x, AXIS[spots[:, 0]] - y).argmin()] = -1
-    for index in np.argsort(order):
+    for index in np.argsort(rise[foot] + random.uniform(0, 40, len(spots))):
         row, column = spots[index]
         x, y = float(AXIS[column]), float(AXIS[row])
-        if order[index] >= 0 and any(math.hypot(x - a, y - b) < apart for a, b in found):
-            continue
-        if not lay(x, y, random.uniform(10, 15)):
+        if any(math.hypot(x - a, y - b) < apart for a, b in found):
             continue
         found.append((x, y))
         near = spots[np.hypot(spots[:, 0] - row, spots[:, 1] - column) * CELL < 34]
         near = near[np.hypot(near[:, 0] - row, near[:, 1] - column) * CELL > 9]
-        near = near[random.permutation(len(near))[:3]]
-        for a, b in near[:1]:
-            lay(float(AXIS[b]), float(AXIS[a]), random.uniform(6, 10))
-        # Loose stone costs a fifth of a block's triangles.
-        for a, b in near[1:]:
+        near = near[random.permutation(len(near))[:4]]
+        sizes = ((10, 15), (6, 10), (4, 7))
+        for (a, b), (low, high) in zip([(row, column), *near[:2]], sizes):
+            kind, turned, lean = random.integers(1, 5), random.uniform(0, 360), random.uniform(-0.3, 0.3)
+            lay(float(AXIS[b]), float(AXIS[a]), random.uniform(low, high), kind, turned, lean)
+        for a, b in near[2:]:
             size = round(float(random.uniform(0.6, 1.1)), 3)
             turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             frame = Matrix.Translation((float(AXIS[b]), float(AXIS[a]), float(land.height[a, b]) - 0.4)) @ turn
             places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
-        if len(found) == most:
+        if len(found) == most + len(BLOCKS):
             break
-    for x, y, radius in BANKS:
-        turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
-        scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
-        frame = Matrix.Translation((x, y, land.at(x, y) + radius * 0.1)) @ turn
-        places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
-    print(len(found), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
+    print(len(found) - len(BLOCKS), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
 
 
 WAYS = np.radians(np.arange(0, 360, 3))
@@ -1081,7 +1080,7 @@ def with_pieces(land, fixed):
     for place in fixed:
         x, y = place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW
         far, high = TALL.get(place["piece"], (0, 0))
-        if place["piece"].startswith("Boulder"):
+        if place["piece"].startswith(("Boulder", "CliffBlock")):
             far, high = 50 * place["scale"][0], 45 * place["scale"][1]
         elif place["piece"] in wrecks.STACKS or place["piece"] in wrecks.ROCKS:
             wide, deep, up = wrecks.ROCKS[place["piece"]]

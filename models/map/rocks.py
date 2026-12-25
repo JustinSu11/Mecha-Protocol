@@ -299,6 +299,30 @@ def boulders():
     return made
 
 
+def cliff_blocks():
+    """Four blocks that broke off a cliff not long ago, about 100 studs wide: flat breaks that meet in clear edges, chips out of
+    the edges, and the layers of the cliff on their sides. They lie at its foot, and wind hasn't made them round yet."""
+    made = []
+    for k, (long, wide, high) in enumerate(((50, 34, 30), (46, 42, 26), (40, 34, 38), (52, 30, 24))):
+        field = Field((-62, -56, -44), (62, 56, 50), 1.9, 70 + k)
+        pick, shape = field.pick, np.full(field.x.shape, -99.0)
+        # Six sides that are nearly square to each other, and corners that broke off.
+        sides = [(axis, way, far) for axis, far in enumerate((long, wide, high)) for way in (-1, 1)]
+        cuts = [(np.eye(3)[axis] * way + pick.uniform(-0.2, 0.2, 3), far) for axis, way, far in sides]
+        for turned in pick.permutation(4)[:3]:
+            way = np.array([math.cos(turned * math.pi / 2 + 0.8), math.sin(turned * math.pi / 2 + 0.8), pick.uniform(0.2, 0.9)])
+            cuts.append((way, math.hypot(long, wide) * pick.uniform(0.62, 0.78)))
+        for way, far in cuts:
+            way = way / np.linalg.norm(way)
+            shape = np.maximum(shape, field.x * way[0] + field.y * way[1] + field.z * way[2] - far)
+        shape = shape - layers(field, 70) * 1.3 - field.blocks(30, 0.8) * 2.2 - field.noise(40) * 0.9
+        # What sticks out furthest broke off in chips.
+        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 3)) * -0.6, 0, 1)
+        shape = shape + np.clip(field.blocks(13) - 0.1, 0, 1) * 5 * sharp
+        made.append(skin(f"CliffBlock{k + 1}", field, ndimage.gaussian_filter(shape, 0.4), 700))
+    return made
+
+
 def scatter():
     """Three groups of stones that lie on open ground, half sunk into it. A mech steps on them, so none is higher than its foot,
     and nothing touches them. They keep a sheet of ground from being empty, and show how large it is."""
