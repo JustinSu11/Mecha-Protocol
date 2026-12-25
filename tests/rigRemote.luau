@@ -34,6 +34,7 @@ local signal = { Connect = function() end }
 local function thing(): any
 	local made: any = {}
 	made.SetAttribute = function() end
+	made.AddTag = function() end
 	made.GetAttribute = function() end
 	made.Destroy = function() end
 	made.AddPersistentPlayer = function() end

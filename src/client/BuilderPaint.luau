@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildEdit = require(Shared:WaitForChild("BuildEdit"))
+local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local ColorLocks = require(Shared:WaitForChild("ColorLocks"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
@@ -30,11 +31,15 @@ export type Painter = {
 	apply: (build: BuildRules.Build, index: number) -> BuildRules.Build,
 	applyAll: (build: BuildRules.Build) -> BuildRules.Build,
 	hint: () -> string,
+	-- The picked color, where a controller starts.
+	first: () -> GuiButton?,
 }
 
-local SWATCH = 38
+local SWATCH = Ui.tall(38)
+-- Between two buttons or swatches, as between all buttons of a column or a row.
+local GAP = 4
 -- How tall the buttons are that stay below the list.
-local FOOT = 38
+local FOOT = Ui.tall(38)
 -- A panel lower than this, as on a phone, leaves out the first two headings and puts those buttons on one line. Three rows
 -- of colors then show without scrolling.
 local LOW = 360
@@ -106,13 +111,13 @@ function BuilderPaint.new(
 	swatches.Parent = scroll
 	local swatchGrid = Instance.new("UIGridLayout")
 	swatchGrid.CellSize = UDim2.fromOffset(SWATCH, SWATCH)
-	swatchGrid.CellPadding = UDim2.fromOffset(5, 5)
+	swatchGrid.CellPadding = UDim2.fromOffset(GAP, GAP)
 	swatchGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	swatchGrid.Parent = swatches
 	swatchGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 		swatches.Size = UDim2.new(1, 0, 0, swatchGrid.AbsoluteContentSize.Y / TvScale.now())
 	end)
-	local colorName = Ui.label(scroll, "", 15, Ui.fonts.strong)
+	local colorName = Ui.label(scroll, "", 13, Ui.fonts.strong)
 	colorName.Size = UDim2.new(1, 0, 0, 20)
 	colorName.LayoutOrder = 5
 	Ui.fitText(colorName, 20)
@@ -128,15 +133,15 @@ function BuilderPaint.new(
 		areaTitle.Visible, colorTitle.Visible = not isLow, not isLow
 		allButton.Text = if isLow then "PAINT ALL" else "PAINT EVERY PART"
 		resetButton.Text = if isLow then "RESET PART" else "RESET A PART"
-		local footTall = if isLow then FOOT else FOOT * 2 + 6
+		local footTall = if isLow then FOOT else FOOT * 2 + GAP
 		scroll.Size = UDim2.new(1, 0, 1, -footTall - 14)
 		foot.Position = UDim2.new(0, 8, 1, -footTall - 8)
 		foot.Size = UDim2.new(1, -16, 0, footTall)
-		-- Each has a place in a line of `count`, with 6 pixels between two of them.
+		-- Each has a place in a line of `count`, with the gap between two of them.
 		local function put(item: TextButton, at: number, count: number, line: number)
-			item.Position = UDim2.new(at / count, at * 6 / count, 0, line * (FOOT + 6))
-			item.Size = UDim2.new(1 / count, -6 * (count - 1) / count, 0, FOOT)
-			item.TextSize = if isLow then 13 else 15
+			item.Position = UDim2.new(at / count, at * GAP / count, 0, line * (FOOT + GAP))
+			item.Size = UDim2.new(1 / count, -GAP * (count - 1) / count, 0, FOOT)
+			item.TextSize = Ui.text(if isLow then 13 else 15)
 		end
 		put(allButton, 0, if isLow then 3 else 1, 0)
 		put(resetButton, if isLow then 1 else 0, if isLow then 3 else 2, if isLow then 0 else 1)
@@ -212,7 +217,7 @@ function BuilderPaint.new(
 
 	for at, name in Paint.CHANNELS do
 		local item = Ui.button(channels, string.upper(name), at)
-		item.TextSize = 15
+		item.TextSize = Ui.text(15)
 		channelButtons[at] = item
 		item.Activated:Connect(function()
 			channel = at
@@ -226,7 +231,7 @@ function BuilderPaint.new(
 			continue
 		end
 		local item = Ui.button(finishes, if at == 0 then "ORIGINAL" else string.upper(Paint.FINISHES[at]), at)
-		item.TextSize = 15
+		item.TextSize = Ui.text(15)
 		finishButtons[at] = item
 		item.Activated:Connect(function()
 			dropBrush()
@@ -242,7 +247,7 @@ function BuilderPaint.new(
 		item.BorderSizePixel = 0
 		item.BackgroundColor3 = shade or Ui.colors.plate
 		item.FontFace = Ui.fonts.strong
-		item.TextSize = 11
+		item.TextSize = Ui.text(12)
 		item.TextColor3 = inkOn(shade or Ui.colors.plate)
 		item.Text = if not isOpen then "LOCK" elseif shade then "" else "RESET"
 		-- Colors the player hasn't earned yet are faded.
@@ -348,6 +353,25 @@ function BuilderPaint.new(
 	redraw()
 	isBuilt = true
 
+	-- With many colors the picked one is far down, so the paints come out with it in view.
+	parent:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not parent.Visible then
+			return
+		end
+		-- A frame later the list is laid out.
+		task.wait()
+		local swatch = colorButtons[color]
+		-- All in real pixels: a list's scroll is too, also where a TV draws the screens bigger.
+		local top = swatch.AbsolutePosition.Y - scroll.AbsolutePosition.Y + scroll.CanvasPosition.Y
+		local at = BuilderLayout.scrollTo(
+			scroll.CanvasPosition.Y,
+			scroll.AbsoluteSize.Y,
+			math.round(top),
+			math.round(swatch.AbsoluteSize.Y)
+		)
+		scroll.CanvasPosition = Vector2.new(0, at)
+	end)
+
 	local painter = {} :: Painter
 
 	function painter.wantsSample(): boolean
@@ -404,6 +428,10 @@ function BuilderPaint.new(
 			return `Click a part to color its effects: {nameOf(color)}.`
 		end
 		return `Click a part to paint its {area} color: {nameOf(color)}.`
+	end
+
+	function painter.first(): GuiButton?
+		return colorButtons[color]
 	end
 
 	return painter

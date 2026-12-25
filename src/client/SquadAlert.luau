@@ -2,6 +2,7 @@
 -- The alert at the top right when a pilot invites the player into their squad. Built to the "Someone invites you to
 -- their squad" frame in docs/screens/stats.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UiText = require(Shared:WaitForChild("UiText"))
@@ -30,7 +31,7 @@ function SquadAlert.start()
 	if not (remote and remote:IsA("RemoteFunction") and arrived and arrived:IsA("RemoteEvent")) then
 		return
 	end
-	local alert = InviteAlert.create("SquadAlert", ShopUi.colors.rust, "Join squad")
+	local alert = InviteAlert.create("SquadAlert", ShopUi.colors.head, "Join squad")
 	local gui, card = alert.gui, alert.card
 	-- The oldest is the one on the card.
 	local invites: { Invite } = {}
@@ -46,7 +47,9 @@ function SquadAlert.start()
 		local invite = invites[1]
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local inMatch = mech ~= nil and mech:GetAttribute("InMatch") == true
-		if not invite or inMatch or HangarMenu.isOpen() or HangarMenu.showsResults() then
+		-- The prompts are off in the builder and while a crate or a reward shows, which the card would cover.
+		local isBusy = not ProximityPromptService.Enabled or HangarMenu.isOpen() or HangarMenu.showsResults()
+		if not invite or inMatch or isBusy then
 			card.Visible = false
 			gui:SetAttribute("Bottom", 0)
 			return

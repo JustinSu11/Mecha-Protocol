@@ -30,6 +30,8 @@ local LAG = 0.75
 local MOST_AIR = 4
 -- A mech that can't drive still gets moved a little, such as when it is knocked over, in studs per second.
 local CREEP = 4
+-- How far a mech can get over the highest place it can fly before it is put back, in studs. Lag and a ram can do that.
+local OVER_CEILING = 100
 -- A mech this close to one that can't drive can be what moves it, in studs.
 local SHOVE_REACH = 40
 
@@ -92,7 +94,10 @@ RunService.Heartbeat:Connect(function(seconds)
 		local moved = root.Position - watch.good.Position
 		local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude
 		local inMatch = mech:GetAttribute("InMatch") == true
-		local inside = Dome.holds(root.Position, inMatch)
+		local ceiling, height = Dome.ceiling(), mech:GetAttribute("Height")
+		local feet = root.Position.Y - (if typeof(height) == "number" then height else 0)
+		local isLow = not inMatch or not ceiling or feet <= ceiling + OVER_CEILING
+		local inside = isLow and Dome.holds(root.Position, inMatch)
 		local stuck = topSpeed + boost == 0
 		if stuck and flat > 1 then
 			local shove = shoveSpeed(mech)

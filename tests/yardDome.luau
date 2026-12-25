@@ -12,6 +12,11 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local yard = GiantBayKit.whole()
 local Dome = luau.load(fs.readFile("src/server/Dome.luau"), {
 	environment = {
+		game = {
+			GetService = function()
+				return { Shared = {} }
+			end,
+		},
 		require = function()
 			return DomeShape
 		end,

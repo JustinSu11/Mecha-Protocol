@@ -8,7 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
+local PromptPanel = require(script.Parent:WaitForChild("PromptPanel"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -157,9 +157,8 @@ local function addOwn()
 	})
 end
 
--- The prompt's look: the key in orange, then what it does.
+-- The prompt beside another pilot.
 local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType, root: BasePart): BillboardGui
-	local isTouch = input == Enum.ProximityPromptInputType.Touch
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "InteractPrompt"
 	gui.Adornee = root
@@ -170,57 +169,7 @@ local function drawPrompt(prompt: ProximityPrompt, input: Enum.ProximityPromptIn
 	-- Beside the pilot, not on top of them.
 	gui.StudsOffset = Vector3.new(2, 0, 0)
 	gui.SizeOffset = Vector2.new(0.5, 0)
-	local button = Instance.new("TextButton")
-	button.Text = ""
-	button.AutoButtonColor = false
-	button.BorderSizePixel = 0
-	button.BackgroundColor3 = ShopUi.colors.steel
-	button.BackgroundTransparency = ShopUi.PANEL_FADE
-	button.AutomaticSize = Enum.AutomaticSize.X
-	button.Size = UDim2.fromOffset(0, 46)
-	ShopUi.stroke(button)
-	local row = ShopUi.list(button, 10, true)
-	row.VerticalAlignment = Enum.VerticalAlignment.Center
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 6), UDim.new(0, 12)
-	padding.Parent = button
-	local keyName = if isTouch
-		then "TAP"
-		elseif input == Enum.ProximityPromptInputType.Gamepad then "▲"
-		else UserInputService:GetStringForKeyCode(KEY)
-	local key = ShopUi.label(button, if keyName ~= "" then keyName else KEY.Name, 18, ShopUi.fonts.number)
-	key.Name = "Key"
-	key.TextColor3 = ShopUi.colors.ink
-	key.TextXAlignment = Enum.TextXAlignment.Center
-	key.BackgroundTransparency = 0
-	key.BackgroundColor3 = ShopUi.colors.rust
-	key.TextSize = if isTouch then 14 else 18
-	key.Size = UDim2.fromOffset(34, 34)
-	key.LayoutOrder = 1
-	local words = ShopUi.label(button, "INTERACT", 17, ShopUi.fonts.title)
-	words.Name = "Words"
-	words.TextWrapped = false
-	words.AutomaticSize = Enum.AutomaticSize.X
-	words.Size = UDim2.fromOffset(0, 34)
-	words.LayoutOrder = 2
-	-- A tap on the prompt counts as the key.
-	button.InputBegan:Connect(function(touch)
-		if
-			touch.UserInputType == Enum.UserInputType.Touch
-			or touch.UserInputType == Enum.UserInputType.MouseButton1
-		then
-			prompt:InputHoldBegin()
-		end
-	end)
-	button.InputEnded:Connect(function(touch)
-		if
-			touch.UserInputType == Enum.UserInputType.Touch
-			or touch.UserInputType == Enum.UserInputType.MouseButton1
-		then
-			prompt:InputHoldEnd()
-		end
-	end)
-	button.Parent = gui
+	PromptPanel.create(prompt, input).Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return gui
 end
@@ -288,15 +237,22 @@ function PlayerMenu.start()
 		end
 	end
 
-	local function addPrompt(other: Player, character: Model)
-		local root = character:WaitForChild("HumanoidRootPart", 30)
-		if not root or not root:IsA("BasePart") or other.Character ~= character then
-			return
+	local function drop(other: Player)
+		local prompt, gui = prompts[other], drawn[other]
+		prompts[other], drawn[other] = nil, nil
+		if prompt then
+			prompt:Destroy()
 		end
+		if gui then
+			gui:Destroy()
+		end
+	end
+
+	local function addPrompt(other: Player, root: BasePart)
+		drop(other)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "Interact"
 		prompt.ActionText = "Interact"
-		prompt.ObjectText = other.DisplayName
 		prompt.KeyboardKeyCode = KEY
 		prompt.GamepadKeyCode = PAD
 		prompt.MaxActivationDistance = REACH
@@ -330,32 +286,13 @@ function PlayerMenu.start()
 		prompt.Parent = root
 		prompts[other] = prompt
 	end
-	local function join(other: Player)
-		if other == player then
-			return
-		end
-		other.CharacterAdded:Connect(function(character)
-			addPrompt(other, character)
-		end)
-		if other.Character then
-			addPrompt(other, other.Character)
-		end
-	end
-	Players.PlayerAdded:Connect(join)
 	Players.PlayerRemoving:Connect(function(other)
-		prompts[other], notes[other] = nil, nil
-		local gui = drawn[other]
-		if gui then
-			gui:Destroy()
-			drawn[other] = nil
-		end
+		drop(other)
+		notes[other] = nil
 		if target == other then
 			wheel.hide()
 		end
 	end)
-	for _, other in Players:GetPlayers() do
-		task.spawn(join, other)
-	end
 
 	-- The same key closes it. The press that opened it can arrive here too, so that one doesn't count.
 	UserInputService.InputBegan:Connect(function(input)
@@ -374,6 +311,14 @@ function PlayerMenu.start()
 				fill()
 			else
 				wheel.hide()
+			end
+		end
+		-- With streaming on, a far pilot's body comes late, leaves and comes back, without an event to wait for. So
+		-- every look asks again which body is here.
+		for _, other in Players:GetPlayers() do
+			local root = rootOf(other)
+			if other ~= player and root and (not prompts[other] or prompts[other].Parent ~= root) then
+				addPrompt(other, root)
 			end
 		end
 		for other, prompt in prompts do

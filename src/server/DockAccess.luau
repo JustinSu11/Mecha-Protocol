@@ -125,6 +125,7 @@ end
 local function buttonOn(post: BasePart, text: string): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "LiftPrompt"
+	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt.ObjectText, prompt.ActionText = "Lift", text
 	prompt.KeyboardKeyCode, prompt.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
 	prompt.MaxActivationDistance = BUTTON_REACH

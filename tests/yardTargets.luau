@@ -310,6 +310,7 @@ for _, name in
 		"Contact",
 		"RamSpeed",
 		"Fights",
+		"KillFeed",
 		"WreckNotice",
 		"MechAssembly",
 		"Funnels",
@@ -321,6 +322,7 @@ environment.script = { Parent = parents }
 
 local loaded: { [string]: any } = {
 	Funnels = { went = function() end },
+	KillFeed = { send = function() end },
 	RamSpeed = {
 		record = function() end,
 		forget = function() end,

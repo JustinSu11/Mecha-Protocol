@@ -4,8 +4,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local Skies = require(ReplicatedStorage.Shared.Skies)
 local Ground = require(script.Parent.ArenaGround)
+local ArenaWays = require(script.Parent.ArenaWays)
 local Plan = require(script.Parent.ArenaPlan)
 local Launch = require(script.Parent.ArenaLaunch)
 
@@ -48,7 +50,7 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 	local places: { Plan.Place } = {}
 	for index, mark in marks do
 		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
-		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
+		local offset = Arenas.frame(yard):PointToObjectSpace(mark.Position)
 		places[index] = { x = offset.X, z = offset.Z, y = offset.Y }
 	end
 	return places
@@ -184,7 +186,9 @@ function Rotation.prepareBreak(yard: Model)
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
-			yard:GetPivot() * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+			Arenas.frame(yard)
+				* CFrame.new(choice.x, choice.y, choice.z)
+				* CFrame.Angles(0, choice.turns * math.pi / 2, 0)
 		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()
@@ -192,6 +196,7 @@ function Rotation.prepareBreak(yard: Model)
 		Ground.raise(slot)
 	end
 	Launch.survey(yard)
+	ArenaWays.survey(yard)
 	-- Each player's device keeps its windows covered until the arena has arrived there too.
 	yard:SetAttribute("Frosted", false)
 	for window, transparency in clear do

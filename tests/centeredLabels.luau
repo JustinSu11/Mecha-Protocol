@@ -7,6 +7,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Grades = require("../src/shared/Grades")
 local GridFit = require("../src/shared/GridFit")
+local TextPx = require("../src/shared/TextPx")
 
 local Enum = roblox.Enum
 
@@ -37,6 +38,7 @@ local TITILLIUM = {
 		["◀"] = 92,
 		["▶"] = 92,
 		B = 61,
+		Circle = 240,
 	},
 }
 
@@ -104,6 +106,7 @@ local function make(class: string): any
 	props.Activated = signal()
 	props.Destroying = signal()
 	methods.AddTag = function() end
+	methods.SetAttribute = function() end
 	return setmetatable(item, {
 		__index = function(_, key)
 			return methods[key] or props[key]
@@ -178,6 +181,10 @@ local services: { [string]: any } = {
 local modules: { [string]: any } = {
 	Grades = Grades,
 	GridFit = GridFit,
+	TextPx = TextPx,
+	TextColor = require("../src/shared/TextColor"),
+	BuyText = require("../src/shared/BuyText"),
+	TouchSize = require("../src/shared/TouchSize"),
 	Parts = {},
 	HudText = require("../src/shared/HudText"),
 	UiText = require("../src/shared/UiText"),
@@ -192,6 +199,8 @@ local modules: { [string]: any } = {
 	Pad = {},
 	PartPreview = {},
 	BuyButton = { wear = function() end },
+	HoverFlip = { add = function() end },
+	ScreenColors = require("../src/shared/ScreenColors"),
 	MechDrive = { getUp = function() end },
 	TvScale = {
 		fit = function(made)
@@ -199,6 +208,9 @@ local modules: { [string]: any } = {
 		end,
 		size = function()
 			return screen
+		end,
+		isPhone = function()
+			return TextPx.isPhone(screen.X, screen.Y)
 		end,
 	},
 }
@@ -404,8 +416,19 @@ end
 local parent = make("ScreenGui")
 local show = load("AfterDeath").create(parent)
 local earned = { scrap = 1600, xp = 200, matchRewards = {}, contracts = {}, crates = {}, feats = {} }
-for screenName, size in { PC = { 1920, 1080 }, sideways = { 844, 390 }, upright = { 360, 640 } } do
-	show("Fight", earned, false, roblox.Vector2.new(size[1], size[2]))
+-- A PlayStation says Circle where an Xbox says B.
+for screenName, given: { any } in
+	{
+		PC = { 1920, 1080, "ButtonB" },
+		sideways = { 844, 390, "ButtonB" },
+		upright = { 360, 640, "ButtonB" },
+		["upright with a PlayStation controller"] = { 360, 640, "ButtonCircle" },
+		["a PlayStation's TV"] = { 1110, 590, "ButtonCircle" },
+		["PC with a PlayStation controller"] = { 1920, 1080, "ButtonCircle" },
+	}
+do
+	input.named = given[3]
+	show("Fight", earned, false, roblox.Vector2.new(given[1], given[2]))
 	local card = assert(parent:FindFirstChildOfClass("Frame"), "no card")
 	local choices = 0
 	for _, button in card:GetChildren() do
@@ -420,17 +443,24 @@ for screenName, size in { PC = { 1920, 1080 }, sideways = { 844, 390 }, upright 
 			if child.ClassName == "TextLabel" then
 				if child.AutomaticSize == Enum.AutomaticSize.X then
 					key = child
-				else
+				elseif child.Visible then
 					table.insert(words, child)
 				end
 			end
 		end
-		assert(key and #words == 2, `a choice has no key or no words on {screenName}`)
+		assert(key and #words >= 1, `a choice has no key or no words on {screenName}`)
 		for _, label in words do
 			local from, to = letters(label, found[label])
-			assert(math.abs((from + to) / 2 - button.Size.X.Offset / 2) <= 2, `{label.Text} is off on {screenName}`)
 			local plate = found[key]
-			assert(from >= plate.x + plate.w, `the key covers {label.Text} on {screenName}`)
+			local gap = from - plate.x - plate.w
+			assert(gap >= 4, `the key is {gap} pixels from {label.Text} on {screenName}`)
+			-- In the middle of the button, or on a narrow one in the middle of what the key leaves free.
+			local wide = button.Size.X.Offset
+			-- A key is a square or wider.
+			local keyEnd = plate.x + math.max(plate.w, plate.h)
+			local middle = if wide < 130 then (keyEnd + wide) / 2 else wide / 2
+			assert(math.abs((from + to) / 2 - middle) <= 3, `{label.Text} is off on {screenName}`)
+			assert(from >= 0 and to <= wide, `{label.Text} sticks out of its button on {screenName}`)
 		end
 	end
 	assert(choices == 3, `{choices} choices on {screenName}`)

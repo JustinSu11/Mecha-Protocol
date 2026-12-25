@@ -43,6 +43,8 @@ local NEAREST, FURTHEST = 60, 520 + 2 * MORE
 local ROAM = 160 + MORE
 -- How fast the camera flies while it looks through the crosshair, in studs a second.
 local FLY_SPEED = 140
+-- How close to the floor the player's eyes can get, in studs.
+local LOWEST_EYE = 1.5
 
 -- What the pointer is on: a placed part, or the mark of a free snap. `point` is where, measured from the middle of the grid.
 -- `normal` is which way the side that was hit faces.
@@ -61,6 +63,7 @@ export type Stage = {
 	ghosts: (id: string?, ghosts: { Ghost }) -> (),
 	glow: (indices: { number }, color: Color3) -> (),
 	mirror: (shown: boolean, x: number) -> (),
+	leaveRoom: (under: number) -> (),
 	cast: (at: Vector2) -> Hit?,
 	turn: (x: number, y: number) -> (),
 	zoom: (steps: number) -> (),
@@ -72,6 +75,9 @@ export type Stage = {
 	frame: (free: BuilderLayout.Rect) -> (),
 	destroy: () -> (),
 }
+
+-- A placed part on the stage. `tried` is whether it was offered an aura when it was made.
+type Placed = { block: BasePart, tried: boolean, hasAura: boolean }
 
 -- `turn` is which way it was turned when it was made.
 type Shown = {
@@ -86,6 +92,16 @@ type Shown = {
 
 local function toVector(v: MechLayout.Vec): Vector3
 	return Vector3.new(v.x, v.y, v.z)
+end
+
+-- Everything but its aura that a placed part's look comes from. Its place in the build is not part of it, because
+-- that moves when another part is added or taken off.
+local function lookOf(part: BuildRules.Placed, spot: MechLayout.Spot, state: string): string
+	local words = { part.id, state, tostring(part.finish), table.concat(part.paint or {}, " ") }
+	for _, v in { spot.position, spot.right, spot.up, spot.back } do
+		table.insert(words, `{v.x} {v.y} {v.z}`)
+	end
+	return table.concat(words, ",")
 end
 
 -- Where something this far from the middle of the grid is on the stage.
@@ -156,7 +172,7 @@ local function makeFloor(parent: Instance): BasePart
 		for _, isAcross in { true, false } do
 			local mark = Instance.new("Frame")
 			mark.BorderSizePixel = 0
-			mark.BackgroundColor3 = if isMiddle then Ui.colors.rust else Ui.colors.line
+			mark.BackgroundColor3 = if isMiddle then Ui.colors.head else Ui.colors.line
 			mark.BackgroundTransparency = if isMiddle then 0.2 else 0.55
 			mark.AnchorPoint = Vector2.new(0.5, 0.5)
 			local thickness = if isMiddle then 4 else 2
@@ -213,7 +229,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	wall.CanTouch = false
 	wall.CastShadow = false
 	wall.Material = Enum.Material.Neon
-	wall.Color = Ui.colors.rust
+	wall.Color = Ui.colors.head
 	wall.Transparency = 0.86
 	root.Parent = workspace
 
@@ -222,8 +238,14 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	params.FilterDescendantsInstances = { blocks, marks }
 
 	local placed: { BasePart } = {}
+	-- The blocks on the stage by their look, so that a change only makes the parts that look new.
+	local made: { [string]: { Placed } } = {}
+	-- Parts that were offered an aura and have none, so it makes no difference whether they are offered one again.
+	local plain: { [string]: boolean } = {}
 	local shownBuild: BuildRules.Build? = nil
 	local low, high = Vector3.zero, Vector3.zero
+	-- The underside of the lowest block that holds others, and how much room the floor leaves below it, in studs.
+	local base, under = 0, 0
 	local mirrorShown = false
 	local mirrorX = 0
 	local shownGhosts: { Shown } = {}
@@ -248,12 +270,24 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
 
+	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
+	local function ground(): number
+		return math.min(low.Y, base - under)
+	end
+
+	-- Circling the mech, the camera also goes under it, to build from below. From there the floor would hide everything.
+	local function clearFloor()
+		local top = onStage(Vector3.new(0, ground(), 0)).Y
+		floor.Transparency = if camera.CFrame.Position.Y < top then 1 else 0
+	end
+
 	local function aim()
 		local at = eye
 		if at then
 			-- Robocraft's garage: the camera is the builder's own eyes, and it turns where the mouse goes.
 			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			camera.Focus = camera.CFrame
+			clearFloor()
 			return
 		end
 		local frame = seen()
@@ -266,6 +300,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
 			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
+		clearFloor()
 	end
 
 	-- From how far the whole mech fits between the panels, whichever way it is turned.
@@ -284,11 +319,18 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 	end
 
 	local function placeGuides()
-		floor.CFrame = CFrame.new(onStage(Vector3.new(0, low.Y - 0.5, 0)))
-		local tall, long = high.Y - low.Y + 40, math.max(high.Z, -low.Z) * 2 + 60
+		local bottom = ground()
+		floor.CFrame = CFrame.new(onStage(Vector3.new(0, bottom - 0.5, 0)))
+		clearFloor()
+		local tall, long = high.Y - bottom + 40, math.max(high.Z, -low.Z) * 2 + 60
 		wall.Size = Vector3.new(0.4, tall, long) * SCALE
-		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, low.Y + tall / 2, 0)))
+		wall.CFrame = CFrame.new(onStage(Vector3.new(mirrorX, bottom + tall / 2, 0)))
 		wall.Parent = if mirrorShown then extras else nil
+		-- Taking off the lowest part brings the floor up, past a player who looks at the mech from below.
+		if eye and eye.Y < bottom + LOWEST_EYE then
+			eye = Vector3.new(eye.X, bottom + LOWEST_EYE, eye.Z)
+			aim()
+		end
 	end
 
 	local stage = {} :: Stage
@@ -300,34 +342,67 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		borrowed: { [number]: boolean },
 		loose: { [number]: boolean }
 	)
-		if build == shownBuild then
-			return
-		end
-		shownBuild = build
-		blocks:ClearAllChildren()
+		-- This runs for the same build too, because a gray part turns into the player's own when they get it.
+		local old = made
+		made = {}
 		table.clear(placed)
 		-- As many auras as the mech shows in a fight, so the player sees the color they pick for the effects.
 		local left = if SCALE == 1 then Auras.MOST_ON_MECH else Auras.MOST_ON_MECH_LIGHT
 		for index, spot in spots do
 			local part = build[index]
-			local burns = left > 0 and not borrowed[index] and not loose[index]
-			local block, hasAura = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish, burns)
-			left -= if hasAura then 1 else 0
-			block.Anchored = true
-			block.CanCollide = false
-			if borrowed[index] or loose[index] then
-				local color = if loose[index] then LOOSE else BORROWED
-				for _, piece in piecesOf(block) do
-					if piece.Transparency < 1 then
-						piece.Color, piece.Material, piece.Transparency = color, Enum.Material.SmoothPlastic, 0.6
-					end
+			local burns = left > 0 and not borrowed[index] and not loose[index] and not plain[part.id]
+			local state = if loose[index] then "loose" elseif borrowed[index] then "borrowed" else ""
+			local look = lookOf(part, spot, state)
+			local shown: Placed? = nil
+			for at, have in old[look] or {} do
+				if if burns then have.tried else not have.hasAura then
+					shown = table.remove(old[look], at)
+					break
 				end
 			end
-			block.Parent = blocks
-			placed[index] = block
+			if shown then
+				shown.block:SetAttribute("Index", index)
+			else
+				local block, hasAura = makeBlock(part.id, index, frameOf(spot), part.paint, part.finish, burns)
+				block.Anchored = true
+				block.CanCollide = false
+				if state ~= "" then
+					local color = if loose[index] then LOOSE else BORROWED
+					for _, piece in piecesOf(block) do
+						if piece.Transparency < 1 then
+							piece.Color, piece.Material, piece.Transparency = color, Enum.Material.SmoothPlastic, 0.6
+						end
+					end
+				end
+				block.Parent = blocks
+				shown = { block = block, tried = burns, hasAura = hasAura }
+				if burns and not hasAura then
+					plain[part.id] = true
+				end
+			end
+			local kept = shown :: Placed
+			left -= if kept.hasAura then 1 else 0
+			placed[index] = kept.block
+			made[look] = made[look] or {}
+			table.insert(made[look], kept)
 		end
+		for _, gone in old do
+			for _, shown in gone do
+				shown.block:Destroy()
+			end
+		end
+		if build == shownBuild then
+			return
+		end
+		shownBuild = build
 		local from, to = MechLayout.bounds(build, spots)
 		low, high = toVector(from), toVector(to)
+		base = math.huge
+		for index, spot in spots do
+			if MechLayout.holds(build[index].id) then
+				base = math.min(base, (MechLayout.bounds({ build[index] }, { spot })).y)
+			end
+		end
 		placeGuides()
 		local furthest = (low - focus):Abs():Max((high - focus):Abs())
 		if follows and furthest.Magnitude > framed + 0.5 then
@@ -467,6 +542,18 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		placeGuides()
 	end
 
+	-- Puts the floor this many studs under the lowest block, so the player sees a part that goes there, and can look at the
+	-- underside. Not when the mech already reaches lower. It never comes up past a player who is still down there.
+	function stage.leaveRoom(studs: number)
+		-- With the part list out there is no eye, but the view stays where it was.
+		local at = eye or (camera.CFrame.Position - ORIGIN) / SCALE
+		local isAbove = at.Y >= math.min(low.Y, base - studs) + LOWEST_EYE
+		if studs ~= under and (studs > under or isAbove) then
+			under = studs
+			placeGuides()
+		end
+	end
+
 	-- `at` is a place on the screen, measured the way the camera does: from the very top, top bar included.
 	function stage.cast(at: Vector2): Hit?
 		local ray = camera:ViewportPointToRay(at.X, at.Y)
@@ -521,7 +608,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			local reach = ROAM + FURTHEST
 			eye = Vector3.new(
 				math.clamp(moved.X, -reach, reach),
-				math.clamp(moved.Y, low.Y - 0.5 + 2, reach),
+				math.clamp(moved.Y, ground() + LOWEST_EYE, reach),
 				math.clamp(moved.Z, -reach, reach)
 			)
 			aim()

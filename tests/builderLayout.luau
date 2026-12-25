@@ -195,10 +195,75 @@ for _, screen in screens do
 		end
 	end
 end
+-- The bar is in the strip at the very top of the screen, where Roblox has its buttons at the left. Nothing on the bar
+-- goes under them or over each other, on PC, tablet and phones.
+for _, screen in
+	{
+		{ 1280, 720 },
+		{ 1920, 1080 },
+		{ 844, 390 },
+		{ 800, 360 },
+		{ 750, 390 },
+		{ 402, 874 },
+		{ 360, 800 },
+		{ 820, 1180 },
+	}
+do
+	local width, height = screen[1], screen[2]
+	local taken = 120
+	local layout = BuilderLayout.of(width, height, "Parts", false, false, false, taken, 0)
+	local name = `{width} x {height} beside Roblox's buttons`
+	local pieces: { [string]: Rect } =
+		{ tools = layout.tools, power = layout.power, clock = layout.clock, ends = layout.ends }
+	if layout.title then
+		pieces.title = layout.title
+	end
+	for at, rect in pieces do
+		assert(rect.x >= 0 and rect.x + rect.w <= width and rect.y + rect.h <= layout.bar.h, `{name}: {at} hangs out`)
+		-- Roblox's buttons are in the first 58 pixels.
+		assert(rect.x >= taken or rect.y >= 44, `{name}: {at} is under Roblox's buttons`)
+		for other, second in pieces do
+			assert(at == other or not overlap(rect, second), `{name}: {at} and {other} overlap`)
+		end
+	end
+	assert(GridFit.cell(layout.tools.w, BuilderLayout.TOOLS, BuilderLayout.BUTTON_GAP) >= 52, `{name}: narrow tools`)
+	assert(layout.power.w >= 100 and layout.clock.w >= 80, `{name}: the Power or the clock is too narrow`)
+end
+
+-- A tablet is as large as a computer, but it has no keys. So it has the tools as buttons, large enough for a thumb, and
+-- no crosshair, whatever is open.
+for _, screen in { { 1024, 768 }, { 1180, 820 } } do
+	local width, height = screen[1], screen[2]
+	for _, open in opens do
+		local layout =
+			BuilderLayout.of(width, height, open.drawer, open.isPainting, open.hasBlocks, false, 120, 0, true)
+		local name = `a {width} x {height} tablet with {open.name} open`
+		assert(not layout.look and not layout.help, `{name}: it shows keys or a crosshair`)
+		local more = layout.more
+		assert(more, `{name}: no buttons to take a part off or turn it`)
+		local rows = math.ceil(BuilderLayout.MORE / layout.moreColumns)
+		assert(GridFit.cell(more.h, rows, BuilderLayout.BUTTON_GAP) >= 44, `{name}: too short for a thumb`)
+		for _, rect in
+			{ layout.kinds or layout.bar, layout.paint or layout.bar, layout.hotbar or layout.bar, layout.hint }
+		do
+			assert(not overlap(more, rect), `{name}: something covers the tools`)
+		end
+	end
+end
+
 -- The frame in docs/screens/robocraft/builder-parts.jpg: five cards of about 159 by 134 on a PC, and five on a phone.
 local pc = BuilderLayout.of(1280, 720, "Parts")
 assert(pc.columns == 5 and math.abs(pc.card.w - 159) <= 4 and pc.card.h == 134, "the PC frame has five cards a line")
 assert(BuilderLayout.of(844, 390, "Parts").columns == 5, "the phone frame has five cards a line")
 assert(BuilderLayout.of(359, 718).compact and BuilderLayout.of(705, 338).compact)
 assert(not BuilderLayout.of(1280, 720).compact)
+-- The Power always says the most too. In Studio on 2026-12-24 a Galaxy A06 on its side, 715 wide with Roblox's buttons in
+-- the first 174, only said "460". There "POWER" is 32 pixels wide and "2,500 / 2,500" 67, so the number goes below the
+-- name. Beside it, the two never touch.
+local small = BuilderLayout.of(715, 322, "Parts", false, true, false, 174, 8, true)
+assert(small.power.w < 32 + 4 + 67, `the Power has {small.power.w} pixels, so the two fit side by side now`)
+assert(BuilderLayout.stacksPower(small.power.w, 2500, 34 / 3), "the Power and its most don't fit beside each other")
+assert(small.power.w >= 67, "the number doesn't even fit on a line of its own")
+assert(not BuilderLayout.stacksPower(pc.power.w, 2500, 13), "a PC puts the Power on two lines for nothing")
+assert(not BuilderLayout.stacksPower(110, 2500, 34 / 3), "the number goes below the name though both fit")
 print("ok: the builder fits phones, tablets and monitors without covering the mech")

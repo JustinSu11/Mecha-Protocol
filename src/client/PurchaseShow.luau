@@ -25,7 +25,7 @@ local function showWords(what: string)
 	gui.Name = "PurchaseThanks"
 	gui.DisplayOrder = 10
 	gui.ResetOnSpawn = false
-	local words = Ui.label(gui, `THANK YOU!  {string.upper(what)}`, 20, Ui.fonts.title)
+	local words = Ui.label(gui, `THANK YOU!  {string.upper(what)}`, 16, Ui.fonts.title)
 	words.AnchorPoint = Vector2.new(0.5, 0)
 	-- The builder has its bar and its line of help up there, so it says where there is room.
 	local top = Players.LocalPlayer:GetAttribute("ThanksTop")
@@ -34,9 +34,11 @@ local function showWords(what: string)
 	words.Size = UDim2.fromOffset(0, 40)
 	words.BackgroundColor3 = Ui.colors.steel
 	words.BackgroundTransparency = Ui.PANEL_FADE
-	words.TextColor3 = Ui.colors.hazard
+	words.TextColor3 = Ui.colors.head
 	words.TextWrapped = false
 	Ui.pad(words, 16, 0)
+	Ui.corner(words, 2)
+	Ui.stroke(words)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	Ui.pop(words)
 	UiSounds.play("Success")

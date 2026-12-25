@@ -611,6 +611,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: cover the name and tell the grade, see the [part direction guide](references/part-direction/README.md#first-which-grade-is-it)
 - **Repeats:** 0
 
+### L73. A part goes where the player points
+
+- **Meant:** Tracks, cannons and most other parts reached away from the block they were put on, so a player had to aim beside the spot they wanted. Nobody noticed, because we only checked that a part fits on the grid. Justin named the track as an example and meant every part.
+- **Sure:** yes
+- **Do:** Judge a tool by where its result ends up for the player. Whatever a player points at is where the middle of the thing goes. When a new kind of part comes in, try it on one cube and on a big one, from every side.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/centeredParts.luau`
+- **Repeats:** 0
+
 ### L64. Try an animation on the mechs players build, in every way they move
 
 - **Meant:** The spider legs were only tried on our own sample mech, with four legs far apart. On the spider mech Danny built they flickered, while it turned and while it walked. Legs that sit close together do that.
@@ -636,4 +645,22 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
+- **Repeats:** 0
+
+### L74. Before adding a marker or a hint to the fight, look up whether Robocraft has it
+
+- **Meant:** Every other mech had a blue or red outline, and we asked whether an arrow to the nearest enemy should help new players. Justin doesn't think Robocraft highlights other players, so he wanted that gone, and asked how it tells friend from foe instead.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft solves it first, and show him that. For friend and foe it is a blue tag on squadmates, and a red one only on an enemy someone spotted.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/spotting.luau`
+- **Repeats:** 0
+
+### L75. A picture he picks is the design, not only its colors
+
+- **Meant:** Justin picked colors on pictures of our own screens. Only the colors went into the game, and the letters, sizes and places stayed old. He wanted the game to look like the picture he picked, in colors and design.
+- **Sure:** yes
+- **Do:** Build the whole picture, then put the game's screen next to it at the same size and list every difference. Letters come out a third too small when a design's pixels go straight into TextSize, so sizes go through `TextPx`. Cards in a grid drop to the next line on screens that are drawn bigger, so grids use `ShopUi.fill` or `TvScale.cell`.
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/textPx.luau`
 - **Repeats:** 0
