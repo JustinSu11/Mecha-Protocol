@@ -47,7 +47,10 @@ def main(name):
     # Level places on the way of the biggest mech, also with a wreck on every site, where nothing stands yet.
     size = 2 * (PAD + 5) // 4
     relief = ndimage.maximum_filter(S.H, size) - ndimage.minimum_filter(S.H, size)
-    ways = ndimage.distance_transform_edt(~S.fine_raster(solids, S.worst)) * S.FINE > 70
+    ways, _ = ndimage.label(
+        ndimage.distance_transform_edt(~S.fine_raster(solids, S.worst)) * S.FINE > 70, np.ones((3, 3))
+    )
+    ways = ways == np.bincount(ways[ways > 0]).argmax()
     empty = ndimage.distance_transform_edt(~open_ground.disks(things)) * 4
     axis = np.arange(-2760, 2761, 40.0)
     places = [
