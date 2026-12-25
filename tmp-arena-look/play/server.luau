@@ -1,7 +1,7 @@
 -- Test only, never part of the game. Runs by itself in Play once the new arena stands in Edit (attribute ArenaTrial). The
--- game's own scripts are off, because today's hangar stands inside the new arena. Prints lines that start with ARENATEST:
--- 1. Do mechs still stand and walk cleanly 24,000 studs from the middle of the world? 2. Small and huge mechs drive to
--- all 32 lift places and all sites. 3. 32 bots fight, and the ones that get nowhere are named. 4. Views for pictures.
+-- game's own start is off, so nothing else happens. Prints lines that start with ARENATEST: 0. The game's own change of wrecks
+-- between two matches. 1. Do mechs still stand and walk cleanly 24,000 studs from the middle of the world? 2. Small and huge
+-- mechs drive to all 32 lift places and all sites. 3. 32 bots fight, and the ones that get nowhere are named. 4. Views.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,6 +17,7 @@ local Scenes = require(Trial.scenes)
 local Look = require(ServerStorage.NewArena.Look)
 local Map = require(ServerStorage.NewArena.Map)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local ArenaRotation = require(Server.ArenaRotation)
 local ArenaWays = require(Server.ArenaWays)
 local BlastWalls = require(Server.BlastWalls)
 local BotBrain = require(Server.BotBrain)
@@ -25,7 +26,6 @@ local Bots = require(Server.Bots)
 local Collisions = require(Server.Collisions)
 local MechAssembly = require(Server.MechAssembly)
 local MechHealth = require(Server.MechHealth)
-local Scavenging = require(Server.Scavenging)
 
 local V = Vector3.new
 local round = math.round
@@ -33,14 +33,10 @@ local function say(text)
 	print("ARENATEST " .. text)
 end
 local yard = workspace:WaitForChild("SoloYard")
-local middle = yard:GetPivot().Position
+local middle = yard.Arena:GetAttribute("Middle")
 local mechs = Instance.new("Folder")
 mechs.Name = "Mechs"
 mechs.Parent = workspace
-yard:SetAttribute("ArenaApothem", 8002)
-if not yard:FindFirstChild("Foundations") then
-	Instance.new("Folder", yard).Name = "Foundations"
-end
 
 -- The ground itself, without the wrecks on it.
 local bare = RaycastParams.new()
@@ -80,7 +76,7 @@ end
 -- 1. Far from the middle of the world. A flat plate high above the arena at each place, with a small and a huge mech.
 local function farOut()
 	local plates, runs = {}, {}
-	for index, x in { 0, 16200 } do
+	for index, x in { 0, 24200 } do
 		local plate = Instance.new("Part")
 		plate.Name = "FarPlate"
 		plate.Anchored = true
@@ -345,24 +341,8 @@ local function addBot(index)
 	Collisions.add(mech)
 	mech.Parent = mechs
 	mech.PrimaryPart:SetNetworkOwner(nil)
-	Scavenging.add(mech, 200)
 	Bots.add(mech, BotBrain.skill((index - 1) / (BOTS - 1)), targets)
 	return mech
-end
--- What a bot that stands still is after: where the closest Scrap lies, and what its brain says.
-local function about(mech)
-	local root = mech.PrimaryPart
-	local pile, least = nil, math.huge
-	for _, item in workspace:GetChildren() do
-		if item.Name == "ScrapPile" and item:IsA("Model") then
-			local off = item:GetPivot().Position - root.Position
-			if flatOf(off).Magnitude < least then
-				pile, least = off, flatOf(off).Magnitude
-			end
-		end
-	end
-	local scrap = if pile then `Scrap at {round(pile.X)}, {round(pile.Y)}, {round(pile.Z)} from it` else "no Scrap"
-	return `{scrap}, {mech:GetAttribute("BotDebug") or "no brain"}`
 end
 local function fight()
 	local began = os.clock()
@@ -409,9 +389,11 @@ local function fight()
 					lines,
 					`{mech.Name} at {round(at.X - middle.X)}, {round(at.Z - middle.Z)}, nearest rival {round(near)}, touches {touched(
 						mech
-					)}, speed {round(mech:GetAttribute("Speed") or 0)}, {round(MechHealth.condition(mech) * 100)}% whole, {mech:GetAttribute(
-						"Scrap"
-					)} Scrap{if mech:GetAttribute("Repairing") then ", repairing" else ""}, {about(mech)}`
+					)}, speed {round(mech:GetAttribute("Speed") or 0)}, {round(MechHealth.condition(mech) * 100)}% whole{if mech:GetAttribute(
+							"Repairing"
+						)
+						then ", repairing"
+						else ""}`
 				)
 			end
 			last[mech] = at
@@ -684,27 +666,40 @@ workspace:GetAttributeChangedSignal("ArenaWalls"):Connect(function()
 	end
 end)
 
--- Writes ground far away while the match goes on, the way a change of map would.
-workspace:GetAttributeChangedSignal("ArenaFarWrite"):Connect(function()
-	local count = workspace:GetAttribute("ArenaFarWrite")
-	if typeof(count) ~= "number" then
+-- The closing edge on hilly ground: ArenaClosing = the view "hill", "pit" or "ring". The circle stands still for 25 seconds,
+-- so there is time for a picture, and then closes in on the arena's middle.
+local EDGES = {
+	hill = { radius = 5000, turn = -5.76 },
+	pit = { radius = 6000, turn = -1.117 },
+	ring = { radius = 700, turn = 0 },
+}
+workspace:GetAttributeChangedSignal("ArenaClosing"):Connect(function()
+	local state = ReplicatedStorage:FindFirstChild("MatchState")
+	if not state then
+		state = Instance.new("Folder")
+		state.Name = "MatchState"
+		state.Parent = ReplicatedStorage
+	end
+	local plan = EDGES[workspace:GetAttribute("ArenaClosing") or ""]
+	if not plan then
+		state:SetAttribute("CloseMiddle", nil)
+		player:SetAttribute("Watching", nil)
 		return
 	end
-	local old = yard.Arena:GetAttribute("Middle")
-	local slowest, frames, began = 0, 0, os.clock()
-	local beat = RunService.Heartbeat:Connect(function(seconds)
-		slowest, frames = math.max(slowest, seconds), frames + 1
-	end)
-	yard.Arena:SetAttribute("Middle", middle + V(32400, 0, 0))
-	local ok, problem = pcall(require(ServerStorage.NewArena.Ground).write, yard, count)
-	yard.Arena:SetAttribute("Middle", old)
-	beat:Disconnect()
-	local took = os.clock() - began
-	say(
-		`ground far away: {count} squares in {string.format("%.1f", took)} s, the server ran {round(frames / took)} steps a second, the slowest took {round(
-			slowest * 1000
-		)} ms{if ok then "" else ", " .. tostring(problem)}`
-	)
+	player:SetAttribute("Watching", "Bot1")
+	state:SetAttribute("CloseStart", plan.radius)
+	state:SetAttribute("CloseFinal", 700)
+	state:SetAttribute("CloseMovesAt", workspace:GetServerTimeNow() + 25)
+	state:SetAttribute("CloseMiddle", middle)
+	-- From the height of a cockpit, 350 studs inside the edge, along it.
+	local way = V(math.cos(plan.turn), 0, math.sin(plan.turn))
+	local side = V(way.Z, 0, -way.X)
+	local from = middle + way * (plan.radius - 350) - side * 500
+	local at = middle + way * plan.radius + side * 700
+	focus.Position = from
+	workspace:SetAttribute("ViewAt", V(at.X, groundAt(at.X, at.Z) + 60, at.Z))
+	workspace:SetAttribute("ViewWide", 76)
+	workspace:SetAttribute("ViewFrom", V(from.X, groundAt(from.X, from.Z) + 120, from.Z))
 end)
 
 workspace:GetAttributeChangedSignal("ArenaView"):Connect(function()
@@ -779,7 +774,38 @@ do
 	)
 end
 task.wait(5)
+-- The change of wrecks between two matches, until the sky is the clear one that the pictures need.
+local function change()
+	for turn = 1, 8 do
+		local slowest = 0
+		local beat = RunService.Heartbeat:Connect(function(seconds)
+			slowest = math.max(slowest, seconds)
+		end)
+		local began = os.clock()
+		ArenaRotation.prepareBreak(yard)
+		beat:Disconnect()
+		local layout = yard.Arena.Layout
+		local wrong = 0
+		for index, slot in layout:GetChildren() do
+			local site = middle + Map.sites[slot:GetAttribute("Slot") or index]
+			wrong += if (slot:GetPivot().Position - site).Magnitude > 1 then 1 else 0
+		end
+		local sky = layout:GetAttribute("Sky")
+		say(
+			`change {turn}: {#layout:GetChildren()} wrecks, {wrong} off their site, sky {sky}, {string.format(
+				"%.1f",
+				os.clock() - began
+			)} s, the slowest step {round(slowest * 1000)} ms, {round(gcinfo() / 1024)} MB of scripts`
+		)
+		if sky == "Clear" and turn > 1 then
+			break
+		end
+	end
+	-- The drives below were planned on this one.
+	Look.roll(yard)
+end
 say("starts")
+try(change)
 -- Only the fight, for pictures.
 if not workspace:GetAttribute("ArenaSkip") then
 	try(farOut)

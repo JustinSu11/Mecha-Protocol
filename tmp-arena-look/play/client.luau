@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 if not workspace:GetAttribute("ArenaTrial") then
 	return
 end
-for _, name in { "Walk", "Turrets", "Hits", "LightSkins", "SmallThings" } do
+for _, name in { "Walk", "Turrets", "Hits", "LightSkins", "SmallThings", "ArenaEdge" } do
 	task.spawn(function()
 		local ok, problem = pcall(function()
 			require(script.Parent:WaitForChild("Client"):WaitForChild(name)).start()

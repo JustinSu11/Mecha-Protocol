@@ -1,48 +1,65 @@
-# See the new arena with its uploaded models: crushing, scale, frame rate
+# Try the new arena in Studio: the step for the shared place, driving, crushing, the closing edge, frame rate
 
-About 50 minutes, in a window of your own. The rules are those of the earlier arena jobs: never the shared place (125952188173765), never
-publish, no uploads, no screen recording, no question to Justin and nothing that needs a click from Justin. Before you open the window:
-at least 20 GB free on C, at least 17 GB of memory free, at most one other Studio window. Step 7 measures the frame rate, so then no
-other window may play. If a script fails, fix that line in your copy, say what you changed and go on.
+About 60 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
+screen recording, no question to Justin and nothing that needs a click from Justin. Before you open the window: at least 20 GB free on
+C, at least 17 GB of memory free, at most one other Studio window. Step 8 measures the frame rate, so it only runs while no other
+window plays and nothing is uploaded. Otherwise leave it out and say so. If a script fails, fix that line in your copy, say what you
+changed and go on.
 
-What is new since `new-arena-test-9`: mechs are the giants now. All wrecks are rebuilt from small houses, vehicles and cranes, with
-rocks and dead robots for cover. The small things are not solid. Each player's side builds them near the camera, and a mech that walks
-over them stamps them flat or knocks them over. The models and pictures are uploaded, so nothing is made in memory anymore.
+What is new since the last test: the arena stands 16,200 studs beside the hangar, a plugin builds it with the uploaded models, the way it
+will be done in the shared place, and the code is the one version that Justin publishes. Mechs are the giants: all wrecks are small
+houses, vehicles and cranes, with rocks and dead robots for cover. The small things are not solid. Each player's side builds them near
+the camera, and a mech that walks over them stamps them flat or knocks them over.
 
-1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/new-arena-code-2`, `git archive` both. Build the code with
-   `rojo build -o <code.rbxl>`. In `tmp-arena-look/`: `lune run next.luau <new-arena-test-9.rbxl> <code.rbxl> <new-arena-test-10.rbxl>`
-   (if there is no 9, take `new-arena-test-8.rbxl`). If `ids.json` is missing, stop and say so.
-2. Open `new-arena-test-10.rbxl`, highest graphics quality. In Edit, in a `task.spawn`:
-   `local wrecks = require(game.ServerStorage.NewArena.Make)() print(wrecks.kit(), wrecks.small(), wrecks.landmarks(workspace.SoloYard))`,
-   then `local look = require(game.ServerStorage.NewArena.Look) look.roll(workspace.SoloYard) look.count(workspace.SoloYard) look.light()`.
-   It should say 295 less 15 meshes loaded, and 12 modules and 46 small things. Then **save the file on the disk**, so the work is kept.
-   Note the memory of Studio. Pictures with `look.at(name)`: `over`, `air`, `low`, `giant`, `edge`, 1600 wide, into `shots/edit-<name>.jpg`.
-   In Edit the small things are missing, that's right. **Is anything white, black, a checkerboard or in the wrong place?**
-3. Press Play. The test runs by itself: 16 drives through the wrecks, then a fight of 32 bots. Keep every line that starts with
-   `ARENATEST` up to `RESULT`, and every red error. A `STUCK` line is important: its `touches` says what is in the way. Take a picture
-   there. Mechs now touch the rocks themselves, so look at the first one that stands against a rock.
-4. `workspace:SetAttribute("ArenaStop", true)` on the server. Then the crushing, on the server, one after the other:
+1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place tmp/after-next-9-arena`, `git archive` all three.
+   Build the code with `rojo build -o <code.rbxl>`. In `tmp-arena-look/`:
+   `lune run trial.luau <Documents\MechaProtocol-playtest\alpha-20261222\alpha-test53.rbxl> <code.rbxl> <new-arena-test-11.rbxl>`.
+   Keep what it prints.
+2. **The step for the shared place, tried here first.** Put `tmp-arena-place/ArenaPlace.rbxmx` into the Plugins folder and open
+   `new-arena-test-11.rbxl`, highest graphics quality. Output shows `ARENA plugin is there and waits`. In Edit:
+   `workspace:SetAttribute("MechaArena", "build")`. It takes about 8 minutes. Wait for `ARENA OK, build, <s> s`. Keep every line that
+   starts with `ARENA`, note the seconds and the memory of Studio before and after. If it ends with `ARENA WRONG`, copy all of its lines and
+   report them at once, before anything else. Then `workspace:SetAttribute("MechaArena", "check")`, and **save the file on the disk**.
+   Take the plugin out of the Plugins folder now: this window keeps it, and other windows don't get it.
+3. Pictures in Edit: `local look = require(game.ServerStorage.NewArena.Look) look.light()`, then `look.at(name)` with `over`, `air`, `low`,
+   `giant`, `edge`, and site `look.at(4)`, 1600 wide, into `shots/edit-<name>.jpg`. The small things are missing in Edit, that's right.
+   **Is anything white, black, a checkerboard or in the wrong place?** Go close to one wall of a wreck (30 studs): is its picture sharp?
+   The pictures were made with 2048 pixels and read back as 1024 after the upload.
+4. Press Play. The test runs by itself: the game's own change of wrecks two to eight times (`change` lines), 16 drives through the
+   wrecks, then a fight of 32 bots. Keep every line that starts with `ARENATEST` up to `RESULT`, and every red error. In a `change` line
+   "off their site" has to be 0, and more than 200 ms for the slowest step is worth a note. A `STUCK` line is important: its `touches` says
+   what is in the way. Take a picture there. Mechs drive 2.5 times as fast now, so also say whether any of them flies off a hill, tips
+   over or shakes.
+5. `workspace:SetAttribute("ArenaStop", true)` on the server. Then the crushing, on the server, one after the other:
    `workspace:SetAttribute("ArenaCrush", "town")`, then `"refinery"`, then `"arch"`. The camera stands still, after 9 seconds a mech walks
    straight through. Pictures 6 seconds after the start (nothing broken yet), one in the middle of the walk with dust, and one after the
    line `crushed:`. In the town and in the refinery about 25 to 40 things should lie flat or have fallen over, and lamps, silos and
    pipes fall away from the mech. Under the arch the mech should walk through without `STUCK`. Say plainly how it looks: do houses
    look stamped or do they vanish, does the dust fit, is anything floating?
-5. The pictures for Justin: `workspace:SetAttribute("ArenaView", "scene:town")`, wait 10 seconds, picture, 1600 wide, `shots/town.jpg`. The
+6. **The closing edge on hills**, on the server: `workspace:SetAttribute("ArenaClosing", "hill")`, wait 5 seconds, picture; again 40
+   seconds later while it moves; then `"pit"` and `"ring"` the same way, then `workspace:SetAttribute("ArenaClosing", nil)`. The yellow
+   line with black stripes has to lie on the ground, up and down every slope. The see-through wall has to stand on the ground without a
+   gap and rise over it in steps. Say whether the wall colors the view, whether the line jumps when it moves, and whether a step looks
+   broken. Then the walls around the lifts: `workspace:SetAttribute("ArenaWalls", true)`, `ArenaView` = `"walls:1"` and `"in:1"`, one
+   picture each, then `ArenaWalls` = `false`.
+7. The pictures for Justin: `workspace:SetAttribute("ArenaView", "scene:town")`, wait 10 seconds, picture, 1600 wide, `shots/town.jpg`. The
    same for `containers`, `powerplant`, `tankfarm`, `crushedcars`, `quarry`, `harbor`, `buildingsite`, `refinery`, `antennas`,
    `robotwreck`, `trainwreck`, `gianthand`, `giantleg`, `platewall`, `scrapheap`, `fallengiant`. Each has a pilot close to the camera and
    a mech. The pilot has to be about 5 studs, the mech 90 to 110. `antennas` and `robotwreck` first put their wreck on site 10. Look at
    every picture before you push it: pilot and mech stand on the ground and are visible, and nothing hides the camera. If one doesn't,
    move it in `play/scenes.luau` and say what you moved.
    In `quarry`, the straight steps are cut stone in the material Limestone, which nobody has seen in Roblox with this color yet. Say
-   whether they look like pale, freshly cut rock, or like snow, plastic or sand. If it looks
-   wrong, try other colors on it in the open window and report the numbers that looked right.
-6. Small things near and far: `ArenaView` = `"6"` (the town from 1,050 studs away) and `"over"`. Do the houses appear all at once or pop
-   up while you look? Then the lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, pictures of `over`, `low`,
-   `edge` and `6` as `level1-<name>.jpg`. The far backdrop has to show there: hills, wrecks and the stadium in the distance, no hole
-   where the real ones end, and no second copy that sticks out of the real ones. Then the highest again.
-7. **The frame rate, only with no other window in Play.** Stop Play, `workspace:SetAttribute("ArenaSkip", true)` in Edit, Play again. After
+   whether they look like pale, freshly cut rock, or like snow, plastic or sand. If it looks wrong, try other colors on it in the open
+   window and report the numbers that looked right.
+   Then small things near and far: `ArenaView` = `"6"` (the town from 1,050 studs away) and `"over"`. Do the houses appear all at once or
+   pop up while you look? Then the lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, pictures of `over`,
+   `low`, `edge` and `6` as `level1-<name>.jpg`. The far backdrop has to show there: hills, wrecks and the stadium in the distance, no
+   hole where the real ones end, and no second copy that sticks out of the real ones. Then the highest again.
+8. **The frame rate, only while no other window plays.** Stop Play, `workspace:SetAttribute("ArenaSkip", true)` in Edit, Play again. After
    `RESULT`, on the server: `workspace:SetAttribute("ArenaSpeed", "low giant flats over 6")`, about 6 minutes, don't touch the PC. The same
    with `"low 6"` at `Level07` and at `Level03`. Last time every view had 56 to 60 FPS. Keep the `SPEED` lines.
-8. Stop Play. Push the pictures and the lines (`shots/log.txt`) to a new branch `tmp/arena-look-shots`, without the .rbxl files. Close the
-   window. Report: what broke in the town, which drives failed and why, the frame rate of each view, what looks wrong, and which four
-   pictures you would show Justin first.
+9. **The way back.** Stop Play. In Edit `workspace:SetAttribute("MechaArena", "undo")`, wait for `ARENA OK, undo` and note the seconds.
+   Look once at the old arena around the hangar: ground, lifts and wrecks are there again. Don't save this.
+10. Push the pictures and all lines (`shots/log.txt`) to the branch you may push to, without the .rbxl files. Close the window, check that
+    `ArenaPlace.rbxmx` is out of the Plugins folder. Report: the seconds and any line of the build and the undo, what broke in the town,
+    which drives failed and why, the frame rate of each view, what looks wrong, and which four pictures you would show Justin first.
