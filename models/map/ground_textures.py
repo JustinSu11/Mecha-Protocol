@@ -186,6 +186,12 @@ def rock():
     # The layers that the sand was laid down in: thin beds that run across the pieces.
     beds = soft(0.006, 95, (9, 1)) * 0.6 + soft(0.016, 96, (7, 1))
     height += beds * 0.00022
+    # What a pilot sees from right beside it: grains, thin beds that broke off in short lines, and small holes.
+    # Without them the rock is a blur, because its other shapes are larger than a door.
+    grain = rough(0.0016, 97, octaves=2)
+    lines = smooth(0.8, 1.6, soft(0.002, 98, (13, 1))) * smooth(-0.4, 0.8, soft(0.03, 99, (2, 1)))
+    holes = smooth(1.7, 2.3, soft(0.0024, 102, (1.4, 1)) + soft(0.02, 103) * 0.5)
+    height += grain * 0.00007 - lines * 0.0006 - holes * 0.0008
     # A few cracks between the big pieces, from a hair to 3 studs wide, and closed over most of their length. Lines that are all
     # as wide and as dark as each other look like pen strokes on the cliff.
     open_ = smooth(0.7, 2.2, soft(0.06, 94, (1, 0.5)))
@@ -193,6 +199,7 @@ def rock():
     height -= crack * 0.003
     light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
     light = light * (1 + pits * 0.022 + fine * 0.016 + beds * 0.018) - crack * 0.04
+    light = light * (1 + grain * 0.02) - lines * 0.09 - holes * 0.1
     return light * shade(height, 0.13), height, 0.03
 
 
