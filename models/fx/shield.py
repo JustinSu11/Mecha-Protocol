@@ -5,8 +5,8 @@
 - ShieldTile: one tile of glass with a bright edge, for the Neon material. Its colors only say how bright and how solid
   each spot is. The game gives it its color.
 
-All of them fit a bubble with a radius of 1 stud, the tile one with corners 1 stud away. It writes a job for
-models/kit/plugin.py, which uploads them, and one .mesh file each, which a local copy of the place can show before that.
+All of them fit a bubble with a radius of 1 stud, the tile one with corners 1 stud away. It writes one
+.mesh file each, which a local copy of the place can show, and a folder `jobs` for models/kit/plugin.py, which uploads them.
 Put the asset IDs into src/shared/FxMeshes.luau.
 """
 
@@ -145,15 +145,43 @@ def write_mesh(path, mesh):
         f.write(out)
 
 
+def listed(rows):
+    """The different rows in a list, and for each row its number in that list."""
+    numbers = {}
+    return [numbers.setdefault(tuple(row), len(numbers)) for row in rows], list(numbers)
+
+
+def job(name, mesh):
+    """What models/kit/studio.luau uploads, as models/kit/studio.py writes it for a part."""
+    spots, points = listed((np.array(mesh.points).round(6) + 0.0).tolist())
+    ways, normals = listed((np.array(mesh.normals).round(4) + 0.0).tolist())
+    looks, colors = listed(mesh.colors)
+    corners = [i for face in mesh.faces for i in face]
+    return {
+        "c": name,
+        "v": [x for point in points for x in point],
+        "n": [x for normal in normals for x in normal],
+        "f": [x for i in corners for x in (spots[i], ways[i])],
+        "k": ["%02x%02x%02x" % color for color, _ in colors],
+        "ka": [round(solid / 255, 4) for _, solid in colors],
+        "kf": [looks[i] for i in corners],
+    }
+
+
 def main():
     folder = sys.argv[1]
-    os.makedirs(folder)
+    os.makedirs(os.path.join(folder, "jobs"))
+    jobs = []
     for name, mesh in {"ShieldBall": ball(), "ShieldLines": lines(), "ShieldTile": tile()}.items():
         points = np.array(mesh.points)
         low, high = points.min(0), points.max(0)
         assert np.allclose(low, -high, atol=1e-6), f"{name} isn't centered"
         write_mesh(os.path.join(folder, f"{name}.mesh"), mesh)
+        jobs.append(job(name, mesh))
         print(f"{name}: {len(mesh.faces)} triangles, {(high - low).round(3)} studs")
+    for name, content in {"index": ["Fx"], "Fx": {"part": {"name": "Fx", "meshes": jobs}}}.items():
+        with open(os.path.join(folder, "jobs", f"{name}.json"), "w") as f:
+            json.dump(content, f, separators=(",", ":"))
 
 
 if __name__ == "__main__":
