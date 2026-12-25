@@ -27,12 +27,17 @@ local HIDDEN = {
 -- The strip below each screen: its size, and its middle in the axes of the bay that the screen looks at.
 local STRIP, STRIP_AT = V(460, 34, 1), V(0, 194, 268)
 
--- A piece of the far backdrop (yard_far.py), in the axes `frame`. Only a SpecialMesh gets as wide as the hangar, and Roblox draws it
--- on every device because its box is all around the camera. The part itself stands where the game looks for it.
-local function far(list, ids, item, frame)
-	local at = V(table.unpack(item.at))
+-- The picture of each sheet that a far piece can have.
+local PICTURES = { far = "YardFar.Color", farMarks = "BayMarks.Color" }
+
+-- A piece of the far backdrop or a digit over a gate (yard_far.py), in the axes `frame`. Only a SpecialMesh gets as wide as the
+-- hangar, and Roblox draws it on every device because its box is all around the camera. The part itself stands where the game looks
+-- for it. `aside` moves the mesh to the side.
+local function far(list, ids, item, frame, slot)
+	local at, name = V(table.unpack(item.at)), LookKit.name(item, slot)
+	local piece = list.pieces[name]
 	local part = Instance.new("Part")
-	part.Name = item.piece
+	part.Name = name
 	part.Anchored, part.CastShadow = true, false
 	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 	part.Size = Vector3.one
@@ -40,10 +45,10 @@ local function far(list, ids, item, frame)
 	part.Material = Enum.Material.SmoothPlastic
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.FileMesh
-	mesh.MeshId = `rbxassetid://{ids[item.piece]}`
-	mesh.TextureId = `rbxassetid://{ids["YardFar.Color"]}`
+	mesh.MeshId = `rbxassetid://{ids[name]}`
+	mesh.TextureId = `rbxassetid://{ids[PICTURES[piece.sheet]]}`
 	mesh.Scale = Vector3.one * item.scale
-	mesh.Offset = V(table.unpack(list.pieces[item.piece].middle)) * item.scale - at
+	mesh.Offset = V(table.unpack(piece.middle)) * item.scale + V(item.aside or 0, 0, 0) - at
 	mesh.Parent = part
 	if item.over then
 		part:AddTag("Overhead")
@@ -78,7 +83,7 @@ return function(list, ids)
 		end
 		for _, item in list.layouts.Far do
 			for slot = item.first, Plan.BAYS, item.every do
-				far(list, ids, item, Plan.axes(yard, slot)).Parent = look
+				far(list, ids, item, Plan.axes(yard, slot), slot).Parent = look
 			end
 		end
 		for index = 1, 4 do

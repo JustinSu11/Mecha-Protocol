@@ -57,7 +57,7 @@ for _, part in look:GetChildren() do
 	-- The bay in front of which it is, and where it is in the axes of that bay.
 	local slot = math.round(math.deg(math.atan2(at.X, at.Z)) / 11.25) % 32 + 1
 	local box = GiantBayKit.boxOf(GiantBayKit.turn(slot), part)
-	local digit = string.match(part.Name, "^Mark(%d)$")
+	local digit = string.match(part.Name, "^Mark(%d)$") or string.match(part.Name, "^YardFar(%d)$")
 	if digit then
 		local x = GiantBayKit.turn(slot):PointToObjectSpace(at).X
 		-- Whoever looks at the gate has x to the left.
@@ -114,7 +114,12 @@ end
 -- Weak phones see nothing whose box is more than 500 studs away, so the box of every piece of the far backdrop is around every place
 -- where a camera can be: to the outer wall of the hangar, and as high as mechs fly over the stage.
 local WALL, FLY = 4480, 1200
+-- Where the digits are drawn in their meshes: in the middle over the gate.
+local OVER_GATE = Vector3.new(0, 412, 3142.4)
 local seen = { YardFarBays = {}, YardFarOver = {}, YardFarStage = {} }
+for digit = 0, 9 do
+	seen[`YardFar{digit}`] = {}
+end
 for _, part in look:GetChildren() do
 	local slots = seen[part.Name]
 	if not slots then
@@ -137,8 +142,12 @@ for _, part in look:GetChildren() do
 	-- One piece stands for two bays.
 	local way = middle.LookVector * -1
 	slots[math.round(math.deg(math.atan2(way.X, way.Z)) / 11.25) % 32 + 1] = true
-	if part.Name == "YardFarOver" then
-		assert(part:HasTag("Overhead"), "The far backdrop covers a tall mech in its gate")
+	if part.Name == "YardFarOver" or piece.sheet == "farMarks" then
+		assert(part:HasTag("Overhead"), `{part.Name} covers a tall mech in its gate`)
+	end
+	if piece.sheet == "farMarks" then
+		local drawn = middle * CFrame.new(OVER_GATE - Vector3.new(table.unpack(piece.middle)) * mesh.Scale)
+		assert((drawn.Position - part.CFrame.Position).Magnitude < 0.1, `{part.Name} is drawn beside its place`)
 	end
 end
 for slot = 1, 31, 2 do
