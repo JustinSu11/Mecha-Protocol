@@ -11,8 +11,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WreckPlate = {}
 
--- Seconds it stays, and how often it checks whether something else needs the room.
-local SHOWN_FOR, CHECK_EVERY = 4, 0.1
+-- Seconds it stays.
+local SHOWN_FOR = 4
 -- Below this many pixels of width or height, it is smaller.
 local SMALL, SHORT = 600, 500
 -- How far it sits from the bottom, as a share of the screen. The match results need the middle, so it moves down then.
@@ -123,7 +123,7 @@ function WreckPlate.start()
 		place()
 		Ui.pop(plate)
 		while plate.Parent and os.clock() < ends do
-			task.wait(CHECK_EVERY)
+			task.wait()
 			place()
 		end
 		plate:Destroy()
