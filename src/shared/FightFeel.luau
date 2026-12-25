@@ -101,6 +101,24 @@ function FightFeel.statusSpot(
 	return middle, if blocked and above >= 0 then above else math.max(0, math.min(below, height - tall))
 end
 
+-- Which side of the crosshair a number goes: 1 for the right, or -1 for the left where one of `buttons` is in the way, as on
+-- an upright phone. It starts `from` pixels beside `x` and fills `width` by the pixels from `top` to `bottom`.
+function FightFeel.side(
+	x: number,
+	from: number,
+	width: number,
+	top: number,
+	bottom: number,
+	buttons: { FirstFight.Box }
+): number
+	for _, box in buttons do
+		if box.left < x + from + width and box.right > x + from and box.top < bottom and box.bottom > top then
+			return -1
+		end
+	end
+	return 1
+end
+
 -- The middle of the line above the crosshair about lost guns, `width` by `height` pixels with its lower edge at `bottom`.
 -- On a short phone the weapon buttons in `box` reach down to it, so it goes left of them.
 function FightFeel.lostSpot(x: number, bottom: number, width: number, height: number, box: FirstFight.Box?): number

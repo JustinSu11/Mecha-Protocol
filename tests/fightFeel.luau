@@ -72,6 +72,13 @@ assert(
 	FightFeel.lostSpot(100, 124, 180, 20, { left = 120, right = 300, top = 60, bottom = 126 }) == 90,
 	"Off the screen"
 )
+-- On an upright phone of 360 by 800, BLINK covered the damage count and the energy beside the crosshair. They go to its
+-- other side there. Sideways, the button is far enough away.
+local blink = { left = 244, right = 298, top = 372, bottom = 426 }
+assert(FightFeel.side(180, 52, 90, 370, 392, { boost, blink }) == -1, "BLINK covers the damage count")
+assert(FightFeel.side(180, 55, 44, 415, 431, { blink }) == -1, "BLINK covers the energy")
+assert(FightFeel.side(333, 52, 90, 157, 179, { { left = 490, right = 544, top = 160, bottom = 214 } }) == 1, "It moved")
+assert(FightFeel.side(180, 52, 90, 370, 392, {}) == 1, "Nothing is in the way")
 print("ok: the line under the crosshair stays on the screen, hit flashes fade and the low Power pulse stays in range")
 
 -- A pilot whose gun broke off reads which kind, and without any gun left what they can still do.
