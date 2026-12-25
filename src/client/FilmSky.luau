@@ -58,6 +58,7 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 		local part = FilmKit.part()
 		part.CastShadow = false
 		part.Transparency = 1
+		assert(math.max(size.X, size.Y) <= 2048, "a card of the sky is larger than a part can be")
 		part.Size = Vector3.new(size.X, size.Y, 0.2)
 		part.Parent = pane.group
 		table.insert(pane.cards, { part = part, own = own })
@@ -116,10 +117,11 @@ function FilmSky.new(stage: FilmKit.Stage, camera: Camera): Sky
 	local dusk: { { ImageLabel } } = { {}, {} }
 	do
 		local pane, sky = KingpinShots.PANES.day, panes.day
-		local wide, high = (pane.right - pane.left) * FAR / (2 * PIXELS), (pane.high - pane.low) * FAR / PIXELS
+		-- Much nearer than the sky it lies on. Next to it, it would be hidden by some of the sky's cards, and larger than a
+		-- part can be.
+		local wide, high = (pane.right - pane.left) * SUN_FAR / (2 * PIXELS), (pane.high - pane.low) * SUN_FAR / PIXELS
 		local middle = SUN_AT + Vector2.new(SUN_PIXELS, SUN_PIXELS) / 2
-		-- A little nearer than the sky it lies on.
-		local spot = Vector3.new(pane.left * FAR + middle.X * wide, pane.high * FAR - middle.Y * high, 4 - FAR)
+		local spot = Vector3.new(pane.left * SUN_FAR + middle.X * wide, pane.high * SUN_FAR - middle.Y * high, -SUN_FAR)
 		local own = CFrame.lookAlong(Vector3.zero, pane.facing) * CFrame.new(spot)
 		local face = card(sky, Vector2.new(wide, high) * SUN_SHOWN, own, SUN_PIXELS)
 		for layer, sheets in dusk do
