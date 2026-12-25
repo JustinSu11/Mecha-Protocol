@@ -1,0 +1,23 @@
+Kingpin film: frames longer than 50 ms. film time, length
+Edit, 1920x1080, quality 21, local copy, same session, film-1's pieces and light.
+
+1. first run: 57 pictures a second, slowest 211 ms
+   0.40 179 | 7.13 186 | 7.32 190 | 7.52 210 | 9.65 192 (cut to lock) | 10.48 192 | 17.47 190 (cut to build) | 22.45 193 (cut to show)
+2. second run right after, nothing rebuilt: 57, slowest 198
+   0.40 169 | 7.13 183 | 7.32 188 | 7.50 201 | 9.65 179 | 10.48 195 | 17.47 208 | 22.47 191
+3. all picture layers off (sheets, torn walls, suns): 57, slowest 220
+   0.40 180 | 7.13 190 | 7.32 180 | 7.52 199 | 9.67 167 | 10.48 220 | 17.46 205 | 22.48 206
+4. whole SoloYard out of the world: 60, slowest 27
+   none
+Extra runs:
+5. GlobalShadows false: 57, slowest 196
+   0.40 167 | 7.13 187 | 7.32 169 | 7.49 187 | 9.67 174 | 10.48 187 | 17.47 192 | 22.47 198
+6. only SoloYard.Arena out: 59, slowest 88
+   0.40 61 | 7.13 64 | 7.28 67 | 7.48 79 | 9.67 61 | 10.48 71 | 17.47 89 | 22.48 84
+7. the 235 lamps of SoloYard off: 57, slowest 221
+   0.40 185 | 7.13 185 | 7.32 193 | 7.52 204 | 9.67 179 | 10.48 185 | 17.47 231 | 22.46 205
+8. only SoloYard.HangarRing out, Arena in: 59, slowest 126
+   8.63 125 | 8.92 101 | 12.77 114 | 13.93 108
+
+No frame's draw script took over 20 ms in runs 1 to 3.
+SoloYard: 25,462 MeshParts, 10,024 parts. Arena alone: 17,321 MeshParts, 5,830 parts, 16,444 cast shadows. HangarRing: 8,141 and 3,631.
