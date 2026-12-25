@@ -578,9 +578,9 @@ local function open(
 		if hangs then
 			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
 		end
-		for _, note in { describeThrust(stats) or "", describeJump(stats) or "", describeBalance(stats) or "" } do
-			if note ~= "" then
-				table.insert(notes, note)
+		for _, line in { describeThrust(stats) or "", describeJump(stats) or "", describeBalance(stats) or "" } do
+			if line ~= "" then
+				table.insert(notes, line)
 			end
 		end
 		for _, line in Passives.describe(whole) do
