@@ -259,7 +259,8 @@ return function(
 		model.Name = item.name
 		-- Every player's device keeps all of them, or the far ones would be missing on the horizon. What is too low to be seen
 		-- from afar comes and goes with the player.
-		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble"
+		local isBlock = string.find(item.name, "CliffBlock") == 1
+		local low = item.group == "plant" or item.group == "mark" or item.group == "rubble" or isBlock
 		model.ModelStreamingMode = if low then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Persistent
 		local root = Instance.new("Part")
 		root.Name = "Root"
