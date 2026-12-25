@@ -572,7 +572,7 @@ def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.
         "lies": ((-240, 84, 6, 520, 130, 40), (120, -110, -10, 360, 150, 44)),
     }[pose]:
         p = ground @ Vector((x_ * unit, y_ * unit, 0))
-        mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6)
+        mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6, under=6.4)
     for i in range(7):
         a, far, long = i * 2.4 + 0.5, w.random.uniform(250, 380) * unit, w.random.uniform(2, 6)
         lies = (
@@ -764,9 +764,10 @@ def sheet(w, paint, field, start, step, up):
     w.base = base
 
 
-def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25):
+def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25, under=0.0):
     """Earth that lies in a low heap: a drift of sand on a street, or what a foot pushed together. Its rim lies `rim` studs under
-    the ground, or a ground that isn't quite level shows a gap under it."""
+    the ground, or a ground that isn't quite level shows a gap under it. A large one can lie over the edge of a step. There, its
+    side goes `under` studs of the map further down, or it sticks out like a leaf."""
     here = move(x, y, z) @ turn(turned)
     phase = [w.random.uniform(0, 6.28) for _ in range(4)]
     n, rings = 14, (0, 0.34, 0.68, 1)
@@ -783,6 +784,12 @@ def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25):
         for i in range(n):
             j = (i + 1) % n
             faces += [(a + i, b + i, b + j), (a + i, b + j, a + j)]
+    if under:
+        edge = len(points) - n
+        points += [p - here.to_3x3() @ Vector((0, 0, under / w.base.to_scale()[0])) for p in points[edge:]]
+        for i in range(n):
+            j = (i + 1) % n
+            faces += [(edge + i, edge + n + i, edge + n + j), (edge + i, edge + n + j, edge + j)]
     w.flat(paint, points, faces, True)
 
 
@@ -2368,7 +2375,7 @@ def plate_wall(name="PlateWall", torn=2, heights=(150, 124, 160, 132), held=True
         (20, 13, 60, 22, 4.6),
         (78, 12, 34, 26, 5.6),
     ):
-        mound(w, "sand", x, y, w.random.uniform(-8, 8), long, wide, high)
+        mound(w, "sand", x, y, w.random.uniform(-8, 8), long, wide, high, under=6.4)
     w.base = METER
     for z in (39, 90):  # gangways on its two beams
         rail(w, "ochre", [(-68, 13.6 - z * 0.05, z), (68, 13.6 - z * 0.05, z)])
