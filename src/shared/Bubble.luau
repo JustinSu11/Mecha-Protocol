@@ -2,12 +2,12 @@
 -- The shape of the bubble that a shield draws around its mech.
 local Bubble = {}
 
--- The bubble is this much wider than the longest side of its mech.
-local ROOM = 1.2
+-- How much of the way from its middle to its edge a bubble leaves free around the part farthest out.
+local ROOM = 1.05
 
--- How wide the bubble around a mech of this size is, in studs.
-function Bubble.width(size: Vector3): number
-	return math.max(size.X, size.Y, size.Z) * ROOM
+-- How wide the bubble around a mech is, in studs, if its farthest corner is `reach` studs from its middle.
+function Bubble.width(reach: number): number
+	return 2 * reach * ROOM
 end
 
 -- Where a shot from `from` to `to` goes into a bubble. Nothing if it misses the bubble, ends in front of it, or was

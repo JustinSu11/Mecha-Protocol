@@ -303,8 +303,7 @@ assert(ShotFx.clash(5) < 1 and ShotFx.clash(300) > 1.5 and ShotFx.clash(1e4) == 
 -- A shield lights up on its bubble, between the shooter and the part that was hit.
 local Vector3 = roblox.Vector3
 local middle: any = Vector3.new(10, 50, 0)
-local width = Bubble.width(Vector3.new(40, 100, 60) :: any)
-assert(width == 120)
+local width = 120
 local function entry(from: any, to: any): any
 	return Bubble.entry(from, to, middle, width)
 end

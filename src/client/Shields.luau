@@ -92,9 +92,16 @@ local function watch(mech: Instance): () -> ()
 			end
 			return
 		end
-		local box, size = mech:GetBoundingBox()
+		local box = mech:GetBoundingBox()
+		-- A mech as deep as it is wide has corners farther out than its longest side tells.
+		local reach = 0
+		for _, block in mech:GetChildren() do
+			if block:IsA("BasePart") then
+				reach = math.max(reach, (block.Position - box.Position).Magnitude + block.Size.Magnitude / 2)
+			end
+		end
 		local made = makeBubble()
-		made.Size = Vector3.one * Bubble.width(size)
+		made.Size = Vector3.one * Bubble.width(reach)
 		made.CFrame = box
 		local joint = Instance.new("WeldConstraint")
 		joint.Part0 = root

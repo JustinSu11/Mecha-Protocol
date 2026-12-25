@@ -276,6 +276,28 @@ local bubble = newBubble()
 Honeycombs.shatter(mech, bubble, Vector3.xAxis)
 pass(0.15)
 assert(not bubble.Anchored and count("WeldConstraint") == 1 and not played.ShieldBreak, "It bursts too early")
+-- The tiles form a honeycomb: the hexagons of neighbors meet. In the picture, the corners of the hexagon are 84% of the
+-- way from its middle to the edge of the picture.
+local whereAt: { { at: any, side: number } } = {}
+for item in world do
+	if item.ClassName == "Beam" then
+		local middle = (item.Attachment0.CFrame.Position + item.Attachment1.CFrame.Position) / 2
+		table.insert(whereAt, { at = middle, side = item.Width0 / 2 * 0.84 * math.cos(math.rad(30)) })
+	end
+end
+local gaps, most = 0, 0
+for _, one in whereAt do
+	local nearest, gap = math.huge, 0
+	for _, other in whereAt do
+		local apart = (other.at - one.at).Magnitude
+		if other ~= one and apart < nearest then
+			nearest, gap = apart, apart - one.side - other.side
+		end
+	end
+	gaps += gap / nearest / #whereAt
+	most = math.max(most, gap / nearest)
+end
+assert(#whereAt > 100 and math.abs(gaps) < 0.05 and most < 0.1, `The tiles are {gaps * 100}% apart, some {most * 100}%`)
 pass(0.1)
 assert(bubble.Anchored and count("WeldConstraint") == 0, "The bubble holds its mech")
 assert(played.ShieldBreak == 1 and count("ParticleEmitter") == 1, "It bursts without a flash or sparks")

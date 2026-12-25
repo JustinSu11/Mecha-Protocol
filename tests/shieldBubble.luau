@@ -18,6 +18,7 @@ local function signal(): any
 end
 
 local measured, bubbles = 0, 0
+local latest: any = nil
 local values: { [string]: any } = { Shield = 300, Armed = true }
 local changed: { [string]: any } = {}
 local mech: any = { Name = "8", Parent = true, PrimaryPart = { CFrame = roblox.CFrame.new() } }
@@ -37,9 +38,23 @@ end
 function mech.GetPropertyChangedSignal()
 	return signal()
 end
+-- A flat mech, as deep as it is wide.
+local blocks: { any } = {}
+for _, x in { -45, 45 } do
+	for _, z in { -45, 45 } do
+		local block: any = { Position = roblox.Vector3.new(x, 0, z), Size = roblox.Vector3.new(10, 10, 10) }
+		function block.IsA()
+			return true
+		end
+		table.insert(blocks, block)
+	end
+end
+function mech.GetChildren()
+	return blocks
+end
 function mech.GetBoundingBox()
 	measured += 1
-	return roblox.CFrame.new(), roblox.Vector3.new(60, 90, 60)
+	return roblox.CFrame.new(), roblox.Vector3.new(100, 10, 100)
 end
 local function set(name: string, value: any)
 	values[name] = value
@@ -52,12 +67,13 @@ local Instances = {
 			return {}
 		end
 		bubbles += 1
-		return {
+		latest = {
 			CFrame = roblox.CFrame.new(),
 			Destroy = function()
 				bubbles -= 1
 			end,
 		}
+		return latest
 	end,
 }
 local shattered: { { hit: any, always: boolean? } } = {}
@@ -130,6 +146,10 @@ local Shields = luau.load(fs.readFile("src/client/Shields.luau"), {
 
 Shields.start()
 assert(bubbles == 1, "A mech whose shield holds has no bubble")
+-- No corner of a mech sticks out of its shield, and the bubble isn't much bigger than it has to be.
+local corner = roblox.Vector3.new(50, 5, 50).Magnitude
+local radius = latest.Size.X / 2
+assert(radius > corner and radius < corner * 1.15, `A mech that reaches {corner} studs has a bubble of {radius}`)
 set("Shield", 0)
 assert(bubbles == 0, "The bubble outlived the shield")
 assert(#shattered == 1 and not shattered[1].hit, "A shield that broke didn't shatter")

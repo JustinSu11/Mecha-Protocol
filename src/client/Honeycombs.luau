@@ -24,6 +24,8 @@ local MOST, MOST_ON_PHONES = 600, 200
 local SEA, ICE, SHINES = Color3.fromRGB(95, 190, 255), Color3.fromRGB(185, 240, 255), 0.12
 -- How clear a tile is at its brightest. The mech has to stay visible behind it.
 local CLEAR = 0.25
+-- The corners of the hexagon in the picture are this far from its middle: 1 is the edge of the picture. The rest is glow.
+local CORNERS = 0.84
 -- The effects that play along are made for a bubble of this radius, in studs.
 local USUAL = 66
 -- How many sparks fly off a bubble that bursts, and how many on phones and far away.
@@ -55,11 +57,15 @@ local function tilesFor(isLight: boolean): { Honeycomb.Tile }
 	return tiles
 end
 
+local function resize(strip: Strip, size: number)
+	local width = 2 * size / CORNERS
+	strip.beam.Width0, strip.beam.Width1 = width, width
+end
+
 -- A tile, `size` studs from its middle to its corners. `tint` is how pale it is.
 local function newStrip(holder: BasePart, size: number, tint: number): Strip
 	local left, right, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
 	beam.Attachment0, beam.Attachment1 = left, right
-	beam.Width0, beam.Width1 = size * 2, size * 2
 	beam.FaceCamera = false
 	beam.Segments = 1
 	beam.Texture = FxImages.Hexagon
@@ -69,13 +75,16 @@ local function newStrip(holder: BasePart, size: number, tint: number): Strip
 	beam.LightInfluence, beam.LightEmission = 0, SHINES
 	beam.Transparency = NumberSequence.new(1)
 	left.Parent, right.Parent, beam.Parent = holder, holder, holder
-	return { beam = beam, left = left, right = right, isLoose = false }
+	local strip = { beam = beam, left = left, right = right, isLoose = false }
+	resize(strip, size)
+	return strip
 end
 
 -- Puts a tile there. Its beam runs along the x axis, and is as wide as the y axis of its ends.
 local function put(strip: Strip, at: CFrame, size: number)
-	strip.left.CFrame = at * CFrame.new(-size, 0, 0)
-	strip.right.CFrame = at * CFrame.new(size, 0, 0)
+	local half = size / CORNERS
+	strip.left.CFrame = at * CFrame.new(-half, 0, 0)
+	strip.right.CFrame = at * CFrame.new(half, 0, 0)
 end
 
 local function shine(strip: Strip, shows: number, bright: number)
@@ -242,7 +251,7 @@ function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, alw
 				local size = piece.from.size * piece.size * radius
 				if not strip.isLoose then
 					strip.isLoose = true
-					strip.beam.Width0, strip.beam.Width1 = size * 2, size * 2
+					resize(strip, size)
 					strip.beam.Texture = if piece.isShard then FxImages.HexShard else FxImages.Hexagon
 				end
 				-- For players who asked for less motion, the pieces fade where they are.
