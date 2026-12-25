@@ -71,9 +71,9 @@ def without_specks(mask, smallest):
     return mask
 
 
-def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
-    """What each cell of the ground is made of. `plain` is for maps without crust and gravel, `earth` is where something pushed
-    loose earth together, and `lifts` are the places of the lifts with the way each of them looks, in degrees."""
+def paint(height, slope, roads, second=None, earth=None, lifts=()):
+    """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
+    places of the lifts with the way each of them looks, in degrees."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -84,26 +84,23 @@ def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
         far, which = cKDTree(points).query(cells, workers=-1)
         return far.reshape(shape), which.reshape(shape)
 
-    kind = np.where(noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > (0.45 if plain else 1.1), PATCH, DUST).astype(
-        np.uint8
-    )
+    patchy = noise(shape, 420, 3) + noise(shape, 60, 4) * 0.35 > 1.1
     # Rock starts where a mech slows down. It reaches a cell further than the steep ground, so no sand hangs over an
     # edge. A low ledge stays sand: a thin line of rock in it looks like a crack.
     relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
     rough = noise(shape, 26, 1) * 5 + noise(shape, 11, 2) * 3
     steep = (ndimage.maximum_filter(slope, 3) + rough * 0.6 > 36) & (relief > 44)
     rock = without_specks(ndimage.binary_closing(steep, iterations=2), 110)
-    if not plain:
-        # A lost patch looks like a tile that somebody dropped.
-        kind = np.where(without_specks(kind == PATCH, 60), PATCH, DUST).astype(np.uint8)
-        # Water stood in the hollows and left a crust in patches of 150 to 500 studs of the game.
-        hollow = (ndimage.gaussian_filter(height, 40) - height) / 14
-        dried = noise(shape, 130, 11) + noise(shape, 26, 12) * 0.22 + np.clip(hollow, -1.2, 0.7) > 1.05
-        kind[without_specks(dried, 60)] = CRUST
-        # What fell off a cliff lies at its foot, further out in some places than in others.
-        below = height < ndimage.maximum_filter(height, 41) - 20
-        fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
-        kind[without_specks(fell & below, 30)] = GRAVEL
+    # A lost patch looks like a tile that somebody dropped.
+    kind = np.where(without_specks(patchy, 60), PATCH, DUST).astype(np.uint8)
+    # Water stood in the hollows and left a crust in patches of 150 to 500 studs of the game.
+    hollow = (ndimage.gaussian_filter(height, 40) - height) / 14
+    dried = noise(shape, 130, 11) + noise(shape, 26, 12) * 0.22 + np.clip(hollow, -1.2, 0.7) > 1.05
+    kind[without_specks(dried, 60)] = CRUST
+    # What fell off a cliff lies at its foot, further out in some places than in others.
+    below = height < ndimage.maximum_filter(height, 41) - 20
+    fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
+    kind[without_specks(fell & below, 30)] = GRAVEL
     if second is not None:
         kind[second] = SECOND
     if earth is not None:
@@ -118,39 +115,40 @@ def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
     # A track gets thinner and stops before the road does, or it ends in a hook.
     numbers = roads[:, 2]
     ends = np.concatenate([roads[numbers == n][[0, -1], :2] for n in np.unique(numbers)])
-    thin = np.clip((nearest(ends)[0] - 130) / 160, 0, 1) * (np.clip(1.6 + noise(shape, 300, 5), 0, 1) if plain else 1)
+    thin = np.clip((nearest(ends)[0] - 130) / 160, 0, 1)
     for is_side, (half, track, wide) in ((0, MAIN), (1, SIDE)):
         mine = roads[roads[:, 3] == is_side]
+        if not len(mine):
+            continue
         away, which = nearest(mine[:, :2])
-        if not plain:
-            # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
-            half = half * np.clip(0.94 + noise(shape, 380, 15) * 0.13, 0.7, 1.12)
-            track, wide = track * 0.96, wide * np.clip(0.86 + noise(shape, 210, 31) * 0.22, 0.5, 1.3)
-            # One that ends in the open gets thinner and is lost in the sand.
-            left = np.ones(len(mine))
-            for n in np.unique(mine[:, 2]):
+        # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
+        half = half * np.clip(0.94 + noise(shape, 380, 15) * 0.13, 0.7, 1.12)
+        track, wide = track * 0.96, wide * np.clip(0.86 + noise(shape, 210, 31) * 0.22, 0.5, 1.3)
+        # One that ends in the open gets thinner and is lost in the sand.
+        left = np.ones(len(mine))
+        for n in np.unique(mine[:, 2]):
+            line = mine[:, 2] == n
+            points = mine[line, :2]
+            gone_by = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
+            for end, far in ((points[0], gone_by), (points[-1], gone_by[-1] - gone_by)):
+                if np.hypot(*(roads[numbers != n, :2] - end).T).min() > 90:
+                    left[line] = np.minimum(left[line], np.clip(far / 240, 0, 1) ** 0.7)
+        half = half * np.clip(left[which] + noise(shape, 50, 17) * 0.12 * (left[which] < 1), 0, 1)
+        if is_side:
+            gone = np.zeros(len(mine))
+            for n in np.unique(mine[:, 2])[1::4]:
                 line = mine[:, 2] == n
-                points = mine[line, :2]
-                gone_by = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
-                for end, far in ((points[0], gone_by), (points[-1], gone_by[-1] - gone_by)):
-                    if np.hypot(*(roads[numbers != n, :2] - end).T).min() > 90:
-                        left[line] = np.minimum(left[line], np.clip(far / 240, 0, 1) ** 0.7)
-            half = half * np.clip(left[which] + noise(shape, 50, 17) * 0.12 * (left[which] < 1), 0, 1)
-            if is_side:
-                gone = np.zeros(len(mine))
-                for n in np.unique(mine[:, 2])[1::4]:
-                    line = mine[:, 2] == n
-                    gone[line] = np.sin(np.linspace(0, np.pi, line.sum())) ** 0.5
-                half = half * (1 - np.clip(gone[which] * 1.5 + noise(shape, 90, 16) * 0.35, 0, 1) * (gone[which] > 0))
-        band = SHOULDER + noise(shape, 60, 8) * (4 if plain else 6)
+                gone[line] = np.sin(np.linspace(0, np.pi, line.sum())) ** 0.5
+            half = half * (1 - np.clip(gone[which] * 1.5 + noise(shape, 90, 16) * 0.35, 0, 1) * (gone[which] > 0))
+        band = SHOULDER + noise(shape, 60, 8) * 6
         kind[(away + bends < half + band) & (half > 6) & (kind != ROAD) & (kind != RUT) & (kind != SECOND)] = PATCH
         on = away + bends < half
         kind[on] = ROAD
         kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
-        if not plain and not is_side:  # smaller mechs drove closer to the middle
+        if not is_side:  # smaller mechs drove closer to the middle
             kind[on & (np.abs(away - track * 0.36 - soft * 0.6) < wide * thin * 0.5)] = RUT
-        if not plain:  # long pieces of a road that more mechs drove on are darker as a whole
-            kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
+        # Long pieces of a road that more mechs drove on are darker as a whole.
+        kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
     for x, y, turned in lifts:
@@ -215,8 +213,8 @@ def main(source, folder, looks=None):
     inward = np.maximum(RADIUS - np.hypot(axis[None, :], axis[:, None]), 0)
     second = middles(land["second"].astype(float)) >= 0.5 if "second" in land else None
     earth = land["earth"][:-1, :-1] if "earth" in land else None
-    lifts = np.c_[land["pads"], land["faces"]] if "faces" in land and looks is None else ()
-    kind = paint(height, slope, land["roads"], second, plain=looks is not None, earth=earth, lifts=lifts)
+    lifts = np.c_[land["pads"], land["faces"]] if "faces" in land else ()
+    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts)
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
 
     out = pathlib.Path(folder)

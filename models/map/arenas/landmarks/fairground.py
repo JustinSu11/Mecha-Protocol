@@ -139,7 +139,7 @@ def trunk(w):
     # Two roots arch high enough that a mech of 40 studs walks under them.
     for a, turned in ((math.radians(150), 0.2), (math.radians(312), -0.16)):
         foot = round_(a + turned, 138, 0)
-        low = w.ground(foot[0], foot[1])
+        low = w.ground_at(foot[0], foot[1])
         pts = [
             (*round_(a - turned, 16, 96), 19),
             (*round_(a - turned * 0.5, 56, 92), 15),
@@ -155,7 +155,7 @@ def trunk(w):
         pts = [(*round_(a - turned, 20, 52), 20)]
         for t, high, thick in ((0.34, 20, 15), (0.55, 6, 11), (0.76, 8, 8.5), (1.0, -9, 5)):
             x, y, _ = round_(a + turned * math.sin(t * 5), far * t, 0)
-            pts.append((x, y, w.ground(x, y) + high, thick))
+            pts.append((x, y, w.ground_at(x, y) + high, thick))
         limb(pts, 10)
     r.warp(46, 6)
     r.wear(((34, 2.6),))
@@ -276,7 +276,7 @@ def crown(w):
             b, long = r.uniform(0, 6.3), r.uniform(0.6, 1.4)
             pts = [(x + math.cos(b + t) * long * s, y + math.sin(b + t) * long * s) for t, s in ((0, 1), (1.7, 0.5), (3.14, 1), (4.6, 0.5))]
             m = len(verts)
-            verts.extend((px, py, w.ground(px, py) + 0.5) for px, py in pts)
+            verts.extend((px, py, w.ground_at(px, py) + 0.5) for px, py in pts)
             tris.extend(((m, m + 1, m + 2), (m, m + 2, m + 3)))
         raw(w, kind, verts, tris)
 

@@ -233,7 +233,7 @@ def falls(w, r):
                 continue
             a += pick.uniform(-0.07, 0.07)
             rim = float(edge_of(k, a)[0])
-            bottom = low if low is not None else w.ground(math.cos(a) * rim, math.sin(a) * rim) + 0.6
+            bottom = low if low is not None else w.ground_at(math.cos(a) * rim, math.sin(a) * rim) + 0.6
             # A few strands of unlike width, with the wall showing between them.
             for strand, off in enumerate((-9, 0, 8)):
                 wide = pick.uniform(1.4, 4.6) if strand != 1 else pick.uniform(3, 6)
@@ -268,8 +268,8 @@ def puddle(w, x, y, radius, level=None, kind="acid"):
         a = i * math.pi / 9
         far = radius * r.uniform(0.6, 1.25)
         px, py = x + math.cos(a) * far, y + math.sin(a) * far
-        points.append(Vector((px, py, w.ground(px, py) + 0.2 if level is None else level)))
-    points.append(Vector((x, y, w.ground(x, y) + 0.3 if level is None else level + 0.2)))
+        points.append(Vector((px, py, w.ground_at(px, py) + 0.2 if level is None else level)))
+    points.append(Vector((x, y, w.ground_at(x, y) + 0.3 if level is None else level + 0.2)))
     fan = [(i, (i + 1) % 18, 18) for i in range(18)]
     mesh(w, kind, points, fan)
     if level is None:
@@ -318,7 +318,7 @@ def wheel_valve(w, frame):
 def pipeline(w, points, paint="teal", thick=0.55, legs=True):
     """A pipe through places in studs (x, y, height over the ground there), with a flange at every joint and legs."""
     METERS = METER.inverted()
-    spots = [Vector((x, y, w.ground(x, y) + z)) for x, y, z in points]
+    spots = [Vector((x, y, w.ground_at(x, y) + z)) for x, y, z in points]
     for i, (p, q) in enumerate(zip(spots, spots[1:])):
         a, b = METERS @ p, METERS @ q
         long = (b - a).length
@@ -329,7 +329,7 @@ def pipeline(w, points, paint="teal", thick=0.55, legs=True):
         if legs:
             for t in (0.25, 0.75):
                 m = p.lerp(q, t)
-                ground = w.ground(m.x, m.y)
+                ground = w.ground_at(m.x, m.y)
                 if m.z - ground > 1.6:
                     top = METERS @ m
                     foot = METERS @ Vector((m.x, m.y, ground - 1))
@@ -337,7 +337,7 @@ def pipeline(w, points, paint="teal", thick=0.55, legs=True):
                     w.box("slate", "machine", (0.9, 0.9, 0.3), Matrix.Translation(foot + Z * 1.0))
 
 
-def pump(w):
+def acid_pump(w):
     """A pump on its skid: the motor, the round pump housing, the pipe down into the ground and its box of switches."""
     w.box("slate", "slab", (6.4, 3.6, 0.5), move(0, 0, 0.15), (0.94, 0.9), bare="b")
     lie = lambda x, z=1.4: move(x, 0, z) @ turn(90, "Y")
@@ -368,8 +368,8 @@ def pump_house(w):
 def well(w, frame, roof):
     """A shed over a well with two pumps beside it."""
     w.put("pump_house", frame, roof)
-    w.put("pump", frame @ move(0, -5.4, 0), "ochre")
-    w.put("pump", frame @ move(-7.4, -0.4, 0) @ turn(90), "red")
+    w.put("acid_pump", frame @ move(0, -5.4, 0), "ochre")
+    w.put("acid_pump", frame @ move(-7.4, -0.4, 0) @ turn(90), "red")
 
 
 def pipe_rack(w):
@@ -404,15 +404,15 @@ def pipe_stack(w):
         w.tube("slate", "steel", [(0.5, 0), (0.66, 0.1), (0.66, 0.35), (0.5, 0.45)], along(a, b), 1, 8)
 
 
-own(pump, pump_house, pipe_rack, pipe_stack)
+own(acid_pump, pump_house, pipe_rack, pipe_stack)
 
 
 def works(w):
     r = w.random
     # The main station, southwest of the mound.
     well(w, w.at(-276, -108, -12, 8), "teal")
-    w.put("pump", w.at(-240, -150, 36, 6), "ochre")
-    w.put("pump", w.at(-286, -176, 70, 6) @ FLAT, "red")
+    w.put("acid_pump", w.at(-240, -150, 36, 6), "ochre")
+    w.put("acid_pump", w.at(-286, -176, 70, 6) @ FLAT, "red")
     pipeline(w, [(-258, -112, 3), (-236, -104, 3), (-214, -96, 5), (-190, -86, 22)])
     pipeline(w, [(-236, -156, 3), (-206, -148, 3), (-176, -126, 24)], "bone", 0.45)
     pipeline(w, [(-276, -122, 1), (-262, -140, 2.6), (-240, -154, 2.6)], "teal", 0.4)
@@ -440,7 +440,7 @@ def works(w):
     pipeline(w, [(-336, -196, 1.4), (-318, -200, 1.4), (-300, -212, 2.6)], "teal", 0.5)
     pipeline(w, [(-290, -204, 0.6), (-270, -196, 1), (-244, -190, 3)], "teal", 0.5, False)
     puddle(w, -298, -207, 14)
-    w.put("pump", w.at(-322, -222, 150, 6), "ochre")
+    w.put("acid_pump", w.at(-322, -222, 150, 6), "ochre")
     wheel_valve(w, w.at(-312, -196, 10, 1) @ move(0, 0, 1.2))
     crates(w, w.at(-314, -228, 20, 5), 8, 4)
     crates(w, w.at(-330, -190, 60, 5), 7, 3)
@@ -481,7 +481,7 @@ def works(w):
     # A station to the east.
     well(w, w.at(272, 66, 168, 8), "red")
     pipeline(w, [(250, 62, 3), (222, 52, 3), (184, 40, 24)])
-    w.put("pump", w.at(264, 20, 200, 6) @ FLAT, "ochre")
+    w.put("acid_pump", w.at(264, 20, 200, 6) @ FLAT, "ochre")
     pipeline(w, [(256, 18, 2), (224, 6, 3), (188, -2, 24)], "bone", 0.45)
     for x, y, high, paint in ((318, 36, 7, "bone"), (322, 82, 8, "red"), (300, 124, 6, "sage")):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if high == 6 else Matrix()), paint)
@@ -500,7 +500,7 @@ def works(w):
     for x, y, high, paint, pressed in ((168, 282, 7, "bone", False), (206, 264, 8, "teal", False), (190, 320, 6, "bone", True)):
         w.put("tall_tank", w.at(x, y, 0, 9) @ (FLAT if pressed else Matrix()), paint)
     pipeline(w, [(62, 284, 5), (40, 246, 3), (36, 196, 22)])
-    w.put("pump", w.at(34, 270, 100, 6), "red")
+    w.put("acid_pump", w.at(34, 270, 100, 6), "red")
     w.put("cabin", w.at(136, 326, 186, 7), "bone")
     w.put("cottage", w.at(74, 318, -40, 9) @ FLAT, "red")
     w.put("truck", w.at(132, 244, 160, 9), "red")

@@ -59,7 +59,7 @@ CELLS, COLUMNS = 4000, 125
 # So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
 GROUND, BOULDER, ROCK = 12500, 70, 200
 WRECK, OTHERS = {"FallenGiant": 11000, "PlateWall": 500, "PlateWall2": 500, "GiantHand": 800, "ScrapHeap": 500, "GiantLeg": 700}, 2600
-WRECK.update(FallenPlate=300, FallenRib=300)
+WRECK.update(FallenPlate=300, FallenRib=300, **{f"LostMech{kind}": 400 for kind in range(1, 6)})
 # A boulder that is stretched less than this is too small to see from far away, and so is the scrap beside the roads.
 SEEN = 0.3
 # What ends below this height is left out, in studs of the map.
@@ -500,10 +500,9 @@ def ground_picture(source, colors):
     middles = land.middles(source["h"])
     second = land.middles(source["second"].astype(float)) >= 0.5 if "second" in source else None
     slope = land.middles(source["slope"])
-    plain = len(colors) < 10
     earth = source["earth"][:-1, :-1] if "earth" in source else None
-    lifts = np.c_[source["pads"], source["faces"]] if "faces" in source and not plain else ()
-    kind = land.paint(middles, slope, source["roads"], second, plain=plain, earth=earth, lifts=lifts)
+    lifts = np.c_[source["pads"], source["faces"]] if "faces" in source else ()
+    kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts)
     if len(colors) > 6:
         kind[(kind == 4) & (slope < 9)] = 6
     color = np.array(colors, np.float32)[kind]
@@ -661,6 +660,10 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         always.append(landmark)
     kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
     count = collections.Counter(place["piece"] for place in fixed)
+    # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
+    # can share what they have in common.
+    wanted = sum(WRECK.get(name, 0) * number for name, number in count.items()) + (WRECK["FallenGiant"] if landmark else 0)
+    share = min(10, 10 * wrecks.MOST // wanted) / 10
     groves = sum("tint" in place and not place["piece"].startswith("Stadium") for place in fixed)
     pieces = {}
     for group, makes in kinds:
@@ -677,6 +680,8 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
                 most = WRECK["FallenGiant"] if make is landmark else WRECK.get(wreck.name, OTHERS)
+                if group == "fixed":
+                    most = int(most * share)
                 if group == "tree":
                     most = max(TREE, TREES // groves)
                 for deep in (0.6,) if group == "tree" else (INSIDE, INSIDE * 2, INSIDE * 3):
@@ -752,7 +757,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     still, wood = Far("FarLandmarks", "FarWrecks", STILL), Far("FarTrees", "FarWrecks", STILL)
     # A map with many boulders has less for each.
     lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
-    most = min(BOULDER, (wrecks.MOST - GROUND - 100) // max(1, lying))
+    most = min(BOULDER, (wrecks.MOST - len(earth.triangles)) // max(1, lying))
     boulders = {}
     for thing in wrecks.boulders():
         places, list_ = joined(thing)

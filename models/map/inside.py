@@ -13,8 +13,9 @@ from skimage.measure import marching_cubes
 
 # From so many sides a piece is looked at, and what fewer than this share of them see counts as hidden.
 SIDES, SELDOM = 130, 0.03
-# The piece is divided into cells: the longest side has at most so many, and none is smaller than this, in studs of the map.
-CELLS, CELL = 900, 0.8
+# The piece is divided into cells: the longest side has at most so many, all together there are at most as many as fit into 6 GB
+# of memory, and none is smaller than this, in studs of the map.
+CELLS, ALL, CELL = 900, 1.1e8, 0.8
 
 
 def ways(count):
@@ -85,10 +86,11 @@ class Room:
     def __init__(self, places, list_, notch):
         corners = np.array(places, float)[np.array(list_)]
         box = np.array([corners.min((0, 1)), corners.max((0, 1))])
-        self.fine = fine = max(float(np.ptp(box, axis=0).max()) / CELLS, CELL)
+        sides = np.ptp(box, axis=0)
+        self.fine = fine = max(float(sides.max()) / CELLS, float(sides.prod() / ALL) ** (1 / 3), CELL)
         edge = math.ceil(notch / fine) + 3
         self.low = box[0] - edge * fine
-        size = np.ceil(np.ptp(box, axis=0) / fine).astype(int) + 2 * edge
+        size = np.ceil(sides / fine).astype(int) + 2 * edge
         around = np.array([self.low, self.low + size * fine])
         above, below = np.zeros(size, np.uint8), np.zeros(size, np.uint8)
         for out, right, up in zip(*ways(SIDES)):
