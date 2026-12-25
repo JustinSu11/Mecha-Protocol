@@ -31,6 +31,16 @@ local function enters(from: any, way: any, box: any, size: any): number?
 	return if first <= last then first else nil
 end
 
+-- What the server's own loop runs on, for the test of one of its ticks at the end.
+local players: { any } = {}
+local ticks = 0
+local loop: (() -> ())? = nil
+local services = {
+	PlayerRemoving = { Connect = function() end },
+	GetPlayers = function()
+		return players
+	end,
+}
 local Spotting = luau.load(fs.readFile("src/shared/Spotting.luau"), { environment = { Vector3 = Vector3 } })()
 local CameraFrame = require("../src/shared/CameraFrame")
 local MechSize = require("../src/shared/MechSize")
@@ -54,10 +64,27 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { CameraFrame = CameraFrame, MechSize = MechSize, Spotting = Spotting } }
+				services.Shared = { CameraFrame = CameraFrame, MechSize = MechSize, Spotting = Spotting }
+				return services
 			end,
 		},
 		script = { Parent = { MechHealth = MechHealth } },
+		Instance = {
+			new = function()
+				return { FireClient = function() end }
+			end,
+		},
+		task = {
+			spawn = function(run)
+				loop = run
+			end,
+			wait = function()
+				ticks -= 1
+				if ticks < 0 then
+					error("done")
+				end
+			end,
+		},
 		require = function(module)
 			return module
 		end,
@@ -327,4 +354,23 @@ assert(seenBy(loner).Other == "red" and seenBy(other).Loner == nil and seenBy(me
 -- A mech that is gone has no tag.
 other.Parent = nil
 assert(seenBy(loner).Other == nil, "A destroyed mech still has a tag")
+-- A full server: every pilot sees every other mech's tag. Reading a mech's box goes through all of its parts, so a tick
+-- reads each mech's box once, however many pilots see it, and the next tick reads it again.
+table.clear(mechs)
+local reads = 0
+for number = 1, 32 do
+	local mech = add(tostring(number), 1, Vector3.new(number * 100, 50, 0))
+	local box = mech.GetBoundingBox
+	function mech.GetBoundingBox()
+		reads += 1
+		return box()
+	end
+	table.insert(players, { UserId = number, mech = mech, GetAttribute = function() end })
+end
+Spotters.start(function(player: any)
+	return player.mech
+end)
+ticks = 2
+pcall(assert(loop, "The tags have no loop"))
+assert(reads == 2 * 32, `Two ticks read a mech's box {reads} times`)
 print("ok: spotting and tags")

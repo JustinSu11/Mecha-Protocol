@@ -122,12 +122,18 @@ local function find(mech: Model, from: Vector3, look: Vector3): Model?
 	return best
 end
 
-local function describe(mech: Model, isFriend: boolean): Spotting.Tag?
+-- `overs` keeps what each mech's box says until the next tick, because reading it goes through every part of the mech.
+local function describe(mech: Model, isFriend: boolean, overs: { [Model]: Vector3 }): Spotting.Tag?
 	local root = mech.PrimaryPart
 	if not root then
 		return nil
 	end
-	local box, size = mech:GetBoundingBox()
+	local over = overs[mech]
+	if not over then
+		local box, size = mech:GetBoundingBox()
+		over = box.Position + Vector3.yAxis * halfHeight(box, size) - root.Position
+		overs[mech] = over
+	end
 	local pilot, power = mech:GetAttribute("Pilot"), mech:GetAttribute("PowerLeft")
 	return {
 		id = mech.Name,
@@ -135,12 +141,13 @@ local function describe(mech: Model, isFriend: boolean): Spotting.Tag?
 		isFriend = isFriend,
 		power = if typeof(power) == "number" then power else 1,
 		at = root.Position,
-		over = box.Position + Vector3.yAxis * halfHeight(box, size) - root.Position,
+		over = over,
 	}
 end
 
--- The tags that the pilot of this mech sees, and everyone who watches it.
-function Spotters.tagsFor(mech: Model): { Spotting.Tag }
+-- The tags that the pilot of this mech sees, and everyone who watches it. `overs` is shared by the pilots of one tick.
+function Spotters.tagsFor(mech: Model, overs: { [Model]: Vector3 }?): { Spotting.Tag }
+	local known: { [Model]: Vector3 } = overs or {}
 	local tags: { Spotting.Tag } = {}
 	local now, side = workspace:GetServerTimeNow(), sideOf(mech)
 	for _, other in MechHealth.mechs() do
@@ -152,7 +159,7 @@ function Spotters.tagsFor(mech: Model): { Spotting.Tag }
 			continue
 		end
 		local isFriend = sideOf(other) == side
-		local tag = if isFriend or isSpotted(other, side, now) then describe(other, isFriend) else nil
+		local tag = if isFriend or isSpotted(other, side, now) then describe(other, isFriend, known) else nil
 		if tag then
 			table.insert(tags, tag)
 		end
@@ -200,9 +207,10 @@ function Spotters.start(mechOf: (Player) -> Model?)
 		local watched = if typeof(watching) == "string" and mechs then mechs:FindFirstChild(watching) else nil
 		return if watched and watched:IsA("Model") then watched else nil
 	end
+	local overs: { [Model]: Vector3 } = {}
 	local function update(player: Player)
 		local mech = viewOf(player)
-		local tags = if mech then Spotters.tagsFor(mech) else {}
+		local tags = if mech then Spotters.tagsFor(mech, overs) else {}
 		if #tags > 0 or told[player] then
 			told[player] = if #tags > 0 then true else nil
 			tell:FireClient(player, tags)
@@ -211,6 +219,7 @@ function Spotters.start(mechOf: (Player) -> Model?)
 	task.spawn(function()
 		while true do
 			task.wait(TICK)
+			table.clear(overs)
 			for mech in marks do
 				if not mech.Parent then
 					marks[mech] = nil
