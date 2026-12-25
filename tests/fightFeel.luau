@@ -59,6 +59,17 @@ local _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { boost })
 assert(top == 273, "The line has to go above the crosshair")
 _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { { left = 300, right = 348, top = 366, bottom = 414 } })
 assert(top == 361, "A button beside the line moved it")
+-- MACHINE GUN LOST stood under the weapon buttons of a short phone. It goes left of them, and else stays in the middle.
+local kinds = { left = 340, right = 590, top = 60, bottom = 126 }
+local middle = FightFeel.lostSpot(357, 124, 118, 20, kinds)
+assert(middle + 118 / 2 < 340 and middle > 260, `It is still in the way at {middle}`)
+assert(FightFeel.lostSpot(357, 200, 118, 20, kinds) == 357, "Weapon buttons above the line moved it")
+assert(FightFeel.lostSpot(260, 124, 118, 20, kinds) == 260, "Weapon buttons beside the line moved it")
+assert(FightFeel.lostSpot(357, 124, 118, 20, nil) == 357, "Nothing is in the way")
+assert(
+	FightFeel.lostSpot(100, 124, 180, 20, { left = 120, right = 300, top = 60, bottom = 126 }) == 90,
+	"Off the screen"
+)
 print("ok: the line under the crosshair stays on the screen, hit flashes fade and the low Power pulse stays in range")
 
 -- A pilot whose gun broke off reads which kind, and without any gun left what they can still do.
