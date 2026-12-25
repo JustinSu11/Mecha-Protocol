@@ -4,6 +4,8 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 **Don't use our old sounds.** Everything else in `sounds/`, the uploaded files in `src/shared/SoundFiles.luau` and the descriptions of sounds in the design doc belong to them. Justin on 2026-12-24: "its like training on bad data".
 
+**Search first.** Since 2026-12-25 every new sound needs at least three real references in [REFERENCES.md](REFERENCES.md), before it is made.
+
 ## The files
 
 - **Name:** the name below, then the version, then the take if there are several: `Railgun-a.ogg`, `Hit-b-3.ogg`. They go into this folder.
