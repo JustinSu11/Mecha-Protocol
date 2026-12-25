@@ -1,3 +1,5 @@
+ARENA OK, build, 745 s
+ARENA OK, done, 1 s
 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
 ARENATEST starts
 ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 62 ms, 13 MB of scripts
@@ -204,3 +206,147 @@ ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server st
 ARENATEST starts
 ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 68 ms, 13 MB of scripts
 ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.0 s, the slowest step 29 ms, 18 MB of scripts
+ARENATEST fight 10 s: 16 bots, nearest rival 1111 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+ARENATEST   still: Bot3 at -1500, 180, -5869, UNDER the ground at 326
+ARENATEST fight 20 s: 16 bots, nearest rival 987 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 30 s: 13 bots, nearest rival 978 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST fight 40 s: 15 bots, nearest rival 936 studs off on average, 6 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 50 s: 15 bots, nearest rival 970 studs off on average, 8 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 60 s: 16 bots, nearest rival 779 studs off on average, 10 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST   still: Bot11 at 6455, 1796, nearest rival 221, touches only ground, speed 205, 86% whole
+ARENATEST fight 70 s: 15 bots, nearest rival 911 studs off on average, 12 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 80 s: 15 bots, nearest rival 669 studs off on average, 15 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 90 s: 12 bots, nearest rival 926 studs off on average, 19 wrecked, 1 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST   still: Bot15 at 1172, -935, nearest rival 464, touches only ground, speed 220, 100% whole
+ARENATEST fight 100 s: 15 bots, nearest rival 931 studs off on average, 22 wrecked, 1 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+ARENATEST   still: Bot7 at 1183, -1394, nearest rival 490, touches only ground, speed 249, 18% whole
+ARENATEST fight 110 s: 16 bots, nearest rival 888 studs off on average, 23 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 120 s: 15 bots, nearest rival 944 studs off on average, 26 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 130 s: 15 bots, nearest rival 716 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 140 s: 15 bots, nearest rival 658 studs off on average, 29 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST fight 150 s: 16 bots, nearest rival 490 studs off on average, 30 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+ARENATEST the fight ran 152 s, 30 wrecked, the worst bot stood still 1 of 15 times
+ARENATEST RESULT done, the bots fight on
+ARENATEST SPEED Bot1, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.2 ms, render CPU 0, GPU 0, 84 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 17.8 ms, render CPU 0, GPU 0, 70 draws, 669k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.1 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 17.7 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 18 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 17.7 ms, render CPU 0, GPU 0, 70 draws, 669k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 17.9 ms, render CPU 0, GPU 0, 84 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.1 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.2 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18 ms, render CPU 0, GPU 0, 70 draws, 669k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 17.8 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED Bot1, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18 ms, render CPU 0, GPU 0, 83 draws, 741k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, everything, 1: 57 FPS, frame 17.4 ms, slowest 1% 36.8 ms, render CPU 0, GPU 0, 1003 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, render CPU 0, GPU 0, 882 draws, 615k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.1 ms, render CPU 0, GPU 0, 995 draws, 2628k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1004 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.1 ms, render CPU 0, GPU 0, 1003 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 882 draws, 615k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 995 draws, 2628k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 1003 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 1003 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.5 ms, render CPU 0, GPU 0, 882 draws, 615k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1005 draws, 2643k triangles, quality QualityLevel10
+ARENATEST SPEED look:near, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1003 draws, 2635k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, everything, 1: 55 FPS, frame 18.3 ms, slowest 1% 46.4 ms, render CPU 0, GPU 0, 1230 draws, 2685k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 1: 48 FPS, frame 20.6 ms, slowest 1% 74.2 ms, render CPU 0, GPU 0, 877 draws, 780k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 1: 60 FPS, frame 16.6 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1226 draws, 2772k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 1219 draws, 2751k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1221 draws, 2751k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 841 draws, 693k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 2: 60 FPS, frame 16.6 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1226 draws, 2767k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.9 ms, render CPU 0, GPU 0, 1219 draws, 2751k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1237 draws, 2769k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 862 draws, 724k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 1251 draws, 2818k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1224 draws, 2761k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, everything, 1: 59 FPS, frame 17 ms, slowest 1% 31.9 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.2 ms, render CPU 0, GPU 0, 363 draws, 307k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no small things, 1: 60 FPS, frame 16.6 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 465 draws, 733k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 363 draws, 307k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 465 draws, 733k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 363 draws, 307k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.8 ms, render CPU 0, GPU 0, 465 draws, 733k triangles, quality QualityLevel10
+ARENATEST SPEED look:heap, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 472 draws, 735k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 1: 50 FPS, frame 20 ms, slowest 1% 58.6 ms, render CPU 0, GPU 0, 235 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 25.6 ms, render CPU 0, GPU 0, 151 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 23.3 ms, render CPU 0, GPU 0, 215 draws, 1197k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 1: 60 FPS, frame 16.6 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 235 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 236 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.8 ms, render CPU 0, GPU 0, 151 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.8 ms, render CPU 0, GPU 0, 216 draws, 1197k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 235 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 235 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 151 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 216 draws, 1197k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 236 draws, 1202k triangles, quality QualityLevel10
+ARENATEST SPEED giant, everything, 1: 58 FPS, frame 17.3 ms, slowest 1% 33.1 ms, render CPU 0, GPU 0, 1258 draws, 2114k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 22.7 ms, render CPU 0, GPU 0, 943 draws, 804k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, render CPU 0, GPU 0, 1187 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1192 draws, 1765k triangles, quality QualityLevel10
+ARENATEST SPEED giant, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1186 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 901 draws, 737k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1186 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1186 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1186 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 899 draws, 737k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, render CPU 0, GPU 0, 1187 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED giant, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.5 ms, render CPU 0, GPU 0, 1186 draws, 1764k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 1: 55 FPS, frame 18.2 ms, slowest 1% 40.2 ms, render CPU 0, GPU 0, 1764 draws, 4035k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 1: 59 FPS, frame 17 ms, slowest 1% 28 ms, render CPU 0, GPU 0, 1361 draws, 1191k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 22.8 ms, render CPU 0, GPU 0, 1683 draws, 3251k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 1: 60 FPS, frame 16.6 ms, slowest 1% 21.8 ms, render CPU 0, GPU 0, 1714 draws, 2737k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1714 draws, 2736k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 1357 draws, 628k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1678 draws, 2701k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1718 draws, 2737k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1729 draws, 2755k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 1360 draws, 636k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, render CPU 0, GPU 0, 1697 draws, 2725k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1724 draws, 2743k triangles, quality QualityLevel10
+ARENATEST SPEED done with 15 mechs, the server uses 13926 MB
+ARENATEST SPEED look:pad20, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 1171 draws, 1736k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, render CPU 0, GPU 0, 880 draws, 736k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 18.2 ms, render CPU 0, GPU 0, 1176 draws, 1750k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, render CPU 0, GPU 0, 1155 draws, 1717k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1174 draws, 1746k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 867 draws, 724k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.8 ms, render CPU 0, GPU 0, 1178 draws, 1762k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1155 draws, 1714k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 1191 draws, 1766k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 880 draws, 736k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.7 ms, render CPU 0, GPU 0, 1176 draws, 1747k triangles, quality QualityLevel10
+ARENATEST SPEED look:pad20, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 1161 draws, 1734k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 1: 57 FPS, frame 17.6 ms, slowest 1% 46.1 ms, render CPU 0, GPU 0, 185 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 1: 50 FPS, frame 20.1 ms, slowest 1% 79.8 ms, render CPU 0, GPU 0, 149 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 1: 60 FPS, frame 16.6 ms, slowest 1% 24.4 ms, render CPU 0, GPU 0, 185 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 185 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 184 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.5 ms, render CPU 0, GPU 0, 149 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 184 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 184 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 184 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.4 ms, render CPU 0, GPU 0, 149 draws, 152k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.5 ms, render CPU 0, GPU 0, 185 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED 5, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.6 ms, render CPU 0, GPU 0, 184 draws, 256k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 1: 58 FPS, frame 17.2 ms, slowest 1% 32.5 ms, render CPU 0, GPU 0, 1770 draws, 2710k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 1: 60 FPS, frame 16.6 ms, slowest 1% 24.3 ms, render CPU 0, GPU 0, 1419 draws, 801k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 1: 60 FPS, frame 16.6 ms, slowest 1% 21.4 ms, render CPU 0, GPU 0, 1705 draws, 2465k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19 ms, render CPU 0, GPU 0, 1692 draws, 2451k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.7 ms, render CPU 0, GPU 0, 1707 draws, 2473k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.8 ms, render CPU 0, GPU 0, 1352 draws, 623k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.7 ms, render CPU 0, GPU 0, 1702 draws, 2493k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1697 draws, 2464k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, render CPU 0, GPU 0, 1711 draws, 2478k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1351 draws, 619k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1661 draws, 2420k triangles, quality QualityLevel10
+ARENATEST SPEED look:air2, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.2 ms, render CPU 0, GPU 0, 1720 draws, 2490k triangles, quality QualityLevel10
+ARENATEST SPEED done with 16 mechs, the server uses 13865 MB
+ARENATEST the player's side has 2443 meshes, the farthest 13823 studs off, and 498 parts of small things, 13866 MB in all
