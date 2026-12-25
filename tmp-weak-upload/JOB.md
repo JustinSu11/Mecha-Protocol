@@ -18,13 +18,17 @@ meshes are missing.
    Otherwise stop and report. If the shared place (125952188173765) is open in any window, Justin's included, **stop and report**: a second
    window would close the first one. Never close a window you didn't open.
 3. Take older plugins of ours (`Weak*`) out of `%LOCALAPPDATA%\Roblox\Plugins` (move them to a folder beside it, delete nothing).
-4. Four rounds, because all ten plugins at once would need too much memory:
+   Roblox updated Studio on 2026-12-24, so look up the path of the program first. An older path may not work any more.
+4. **Every round stands on its own.** Another session may need the shared place in between. After each round, report the round, the count and
+   the time, and go on with the next one, unless a message told you to stop after the round. Then stop with no window of yours open.
+
+   Four rounds, because all ten plugins at once would need too much memory:
    - round 1: `Weak_20`, `Weak_21`, `Weak_22`, `Weak_27` (1,316 meshes)
    - round 2: `Weak_23`, `Weak_24` (969 meshes)
    - round 3: `Weak_25`, `Weak_26` (1,092 meshes)
    - round 4: `Weak_30`, `Weak_31` (520 meshes)
 
-   In each round: copy that round's files into the plugin folder, open the shared place in a window of your own, and write down its version
+   In each round: check first that nobody else has the shared place open. Copy that round's files into the plugin folder, open the shared place in a window of your own, and write down its version
    number. The plugins start by themselves, side by side. In Output each prints `MESH <name> <asset ID>` for each mesh and
    `Built <n>, failed <n>` at the end. They keep the IDs, so if one stops or some meshes fail, close your window without saving, open it
    again, and it goes on with the missing ones. If a prompt appears or Roblox refuses an upload, stop and report the exact words. When all
