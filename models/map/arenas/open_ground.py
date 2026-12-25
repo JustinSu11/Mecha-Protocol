@@ -63,8 +63,9 @@ def raised(height, solids):
 
 
 def dunes(land, taken, wet):
-    """Low dunes where nothing stands, so everything keeps its height."""
+    """Low dunes where nothing stands, so everything keeps its height, and what drives on the roads left ruts in them."""
     added = arena_land.drifts(land["h"], land["road"], land["pads"], land["sites"][:, :3]) - land["h"]
+    added += arena_export.rutted(land["h"], land["roads"], land["pads"], land["sites"]) - land["h"]
     far = ndimage.distance_transform_edt(~(taken | wet)) * CELL
     added *= np.clip((far - 10) / 30, 0, 1)
     return raise_to(land, land["h"] + added)
@@ -191,6 +192,7 @@ def fill(name, land, kinds):
     if not liquid and name != "glacier":  # nobody leaves footprints in ice
         grounds[arena_export.SECOND] = (kinds[7][0], code(kinds[7][1]))
     arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake, pure=0.6)
+    arena_places.put_road_stones(places, land["faces"], kind)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]
     stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)
