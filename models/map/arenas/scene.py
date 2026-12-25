@@ -1596,6 +1596,8 @@ def set_haze(far):
     for m in bpy.data.materials:
         if not m.use_nodes:
             continue
+        # Dust glows in every material, and Blender would take each of the 15 million triangles for a lamp, with 7 GB of memory.
+        m.cycles.emission_sampling = "NONE"
         for nd_ in m.node_tree.nodes:
             if (
                 nd_.bl_idname == "ShaderNodeMath"
