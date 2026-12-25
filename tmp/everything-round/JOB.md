@@ -270,6 +270,16 @@ Build the code again first (step 5), it needs a5c52a76 or newer in it, and use t
     and two at once. Now graphics level 1 (Studio settings, Rendering, back afterwards): do the balls of mechs about 300 studs away still show? Write down the FRAMES lines with 16
     shields around, and every red error or `didn't load` line. Take `AllShields` out again.
 
+## K. The loading pictures and two small fixes (8 minutes, one client, normal Play)
+
+Build the code again first (step 5), it needs 5b3f42eb or newer in it. `TesterKit` = `false` for 52, on for 53 and 54.
+
+52. **The loading pictures** (PC, window as large as it goes). Press Play and take a picture of the joining screen as early as you can: its picture shows, sharp enough that you see no
+    blocks or blur from a normal seat. If it shows late or not at all, write down how many seconds after the first frame, and how long the screen stood. Then a match and back: the
+    picture of the way home shows too. Studio read both as 1024x576 when asked for their size. A second start in the same window shows how it looks from the cache.
+53. **The builder's list of keys** (PC). BUILD desk, B: the list says `Q  Parts, save, exit` as its last line and nothing overlaps it. Q frees the mouse, EXIT takes a click.
+54. **Long names in a crate's results** (upright iPhone, device before Play). Open one crate with the tester kit: each part's whole name is there, smaller if it's long, never with dots.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
