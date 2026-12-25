@@ -246,8 +246,8 @@ local function client(rules: any): any
 			Random = {
 				new = function()
 					return {
-						NextNumber = function()
-							return 0
+						NextNumber = function(_, _, most)
+							return most
 						end,
 					}
 				end,
@@ -481,6 +481,20 @@ assert(#playing("Thrust") == 0)
 sounds.play("CrateRattle")
 sounds.stop("CrateRattle")
 assert(playing("CrateRattle")[1].FadesTo == 0)
+
+-- Sounds repeat with a small change in pitch. Those with notes don't, so that a crate's chord and the parts that show
+-- up in it stay in one key. Three parts make a chord: each one sounds higher, all within an octave of the file.
+sounds.play("CrateLand")
+assert(playing("CrateLand")[1].PlaybackSpeed ~= 1, "Every repeat sounds the same")
+for _, name in { "CrateOpen4", "Fuse", "Reward", "LevelUp", "Win", "Reveal" } do
+	sounds.play(name)
+	assert(playing(name)[1].PlaybackSpeed == 1, `{name} is out of tune`)
+end
+local steps = GameSound.REVEAL_STEPS
+assert(#steps == 3 and steps[1] == 0 and steps[2] > steps[1] and steps[3] > steps[2] and steps[3] < 12)
+finish()
+sounds.play("Reveal", nil, nil, steps[3])
+assert(math.abs(playing("Reveal")[1].PlaybackSpeed - 1.498) < 0.001, "The third part has to sound a fifth higher")
 
 -- A far sound never cuts off a near one. Nearer than `near`, every sound is at full volume and counts as near.
 sounds = client(full)
