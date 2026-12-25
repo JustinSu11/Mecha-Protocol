@@ -142,6 +142,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	if not gun or not stats or not look or way.Magnitude < SHORTEST then
 		return
 	end
+	local isOwn = Bursts.isOwn(gun)
 	local name, scale = ShotFx.hit(gun.Name, struck == nil, shot.bursts)
 	if not name then
 		-- The server says that it hit a mech, but on this device that part has moved on or broken off already.
@@ -150,7 +151,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 			local ripples, reaches = Bubble.shows(shot.soaked)
 			hearOnMech(gun, shot.to, gun, stats, ripples and not isSpill, reaches)
 			if reaches then
-				Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size)
+				Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size, { always = isOwn })
 			end
 		end
 		return
@@ -161,7 +162,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		GameSounds.play(GameSound.burst(gun.Name, inAir), shot.to)
 	end
 	if not struck or shot.bursts then
-		Bursts.show(effect, CFrame.lookAlong(shot.to, way), scale)
+		Bursts.show(effect, CFrame.lookAlong(shot.to, way), scale, { always = isOwn })
 		return
 	end
 	local hit, mech, block = struck.hit, struck.mech, struck.hit.Instance
@@ -175,7 +176,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
 			local size = if name == "Hit" then SMALL_RIPPLE else scale
-			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius })
+			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius, always = isOwn })
 		end
 	end
 	if not isSpill and isInOwnShield(shot, mech) then
@@ -195,9 +196,9 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		local off = if hit.Normal.Y > GROUND then Vector3.yAxis else hit.Normal
 		local floor = Bursts.floor(at + off * OFF_SURFACE)
 		local only: Vfx.Kind? = if hasOwn(gun.Name) then "Ring" else nil
-		Bursts.show(effect, facing, scale, { floor = floor, only = only })
+		Bursts.show(effect, facing, scale, { floor = floor, only = only, always = isOwn })
 	elseif isOnArmor and not hasOwn(gun.Name) then
-		Bursts.show(effect, facing, scale, { on = block })
+		Bursts.show(effect, facing, scale, { on = block, always = isOwn })
 	end
 end
 

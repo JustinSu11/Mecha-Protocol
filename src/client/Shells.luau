@@ -47,7 +47,7 @@ local STREAK = 0.35
 local THIN = Vector3.new(0.8, 0.8, 1)
 -- How far a mark floats over the ground, in studs. A hostile one lies on top where two marks meet.
 local FRIENDLY_LIFT, HOSTILE_LIFT = 1, 1.5
--- From how far a shell and its mark show, in studs.
+-- From how far a shell and its mark show, in studs. The player's own always do, because guns reach further.
 local FARTHEST = 1500
 -- How much of the mark's plane the outer ring fills.
 local RING_SHARE = 0.95
@@ -164,8 +164,8 @@ local function addMark(ground: RaycastResult, warning: Lob.Warning): (BasePart, 
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
-	local camera = workspace.CurrentCamera
-	gui.MaxDistance = FARTHEST + if camera then MechSize.pulledBack(camera) else 0
+	-- No limit. Whether it is close enough to show was decided before.
+	gui.MaxDistance = 0
 	gui.Parent = part
 	ring(gui, color, 8)
 	addSigns(gui, warning.friendly, color)
@@ -244,7 +244,11 @@ end
 -- Shows a shot that takes `lands` seconds to come down.
 function Shells.show(shot: Barrel.Shot, lands: number)
 	local camera, mechs = workspace.CurrentCamera, workspace:FindFirstChild("Mechs")
-	if not camera or (shot.to - camera.CFrame.Position).Magnitude > FARTHEST + MechSize.pulledBack(camera) then
+	if not camera then
+		return
+	end
+	local farthest = if Bursts.isOwn(shot.gun) then math.huge else FARTHEST + MechSize.pulledBack(camera)
+	if (shot.to - camera.CFrame.Position).Magnitude > farthest then
 		return
 	end
 	-- The mark lies on the ground, also when a mech stands there now.
