@@ -155,6 +155,9 @@ CRUST = {
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
+# How large trees stand on the map next to how flora.py draws them. A big tree is 12 to 14 meters high, so it reaches a mech's knee.
+# Crystals and coral get a little higher, since they say which map this is.
+GROWN = {"crystal": 0.32, "coral": 0.26}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#8f3344", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),

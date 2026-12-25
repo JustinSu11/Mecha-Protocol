@@ -22,7 +22,7 @@ import camps
 import footing
 import standing as S
 import wrecks
-from looks import LOOKS
+from looks import GROWN, LOOKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
@@ -40,6 +40,9 @@ STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 34, 210
 ROAD_EDGE = 70
 # How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
 EDGES, EDGE_SEEN = 20, 330
+# So many trees, crystals or corals of the map's own a player sees from each lift. If there are fewer, up to two groups grow this far
+# in front of it, at most this far beside its view (in degrees).
+GROVE, GROVE_AT, GROVE_ASIDE = 9, (150, 400), 34
 # These have trees, crystals or coral of their own.
 NO_DEAD_TREES = ("glacier", "fairground", "watch_hill", "crevasse", "dry_dock")
 
@@ -164,6 +167,64 @@ class Places:
         S.hard.append(circles)
         self.grid = S.raster(circles, self.grid)
         return True
+
+
+def put_groves(name, land, faces, solids, free, trees):
+    """More of what grows on this map, where the first view from a lift shows too little of it. `trees` are the places of the others,
+    and `free` is where nothing else stands."""
+    kind, random = LOOKS[name]["trees"], np.random.default_rng(22)
+    axis, height, placed = arena_places.AXIS, raised(land.height, solids), []
+    across, along = np.meshgrid(axis, axis)
+    # Right at an edge the ground in Roblox can lie much lower than here, and it would stand in the air.
+    edge = ndimage.maximum_filter(land.height, 7) - ndimage.minimum_filter(land.height, 7) > 14
+    free = free & ~edge & (land.road > ROAD_EDGE + 40)
+    room = ndimage.uniform_filter(free.astype(np.float32), 25)
+    cell = lambda v: np.clip(((np.asarray(v) + RADIUS) / CELL).astype(int), 0, len(axis) - 1)
+
+    def in_view(x, y, a, b):
+        """Which of these places nothing hides from a lift."""
+        share = np.linspace(0.12, 0.93, 40)[:, None]
+        eye, top = land.at(x, y) + arena_places.EYE, land.height[cell(b), cell(a)] + 8
+        return (height[cell(y + (b - y) * share), cell(x + (a - x) * share)] <= eye + (top - eye) * share).all(0)
+
+    def ahead(x, y, turned, a, b):
+        far, way = np.hypot(a - x, b - y), np.degrees(np.arctan2(b - y, a - x)) - turned
+        return (far > GROVE_AT[0]) & (far < GROVE_AT[1]) & (np.abs((way + 180) % 360 - 180) < GROVE_ASIDE)
+
+    trees = list(trees)
+    for (x, y), turned in zip(land.pads, faces):
+        good = free & (room > 0.6) & ahead(x, y, turned, across, along)
+        for _ in range(2):
+            a, b = np.array(trees).T
+            near = ahead(x, y, turned, a, b)
+            if in_view(x, y, a[near], b[near]).sum() >= GROVE:
+                break
+            spots = np.argwhere(good)
+            spots = spots[random.permutation(len(spots))[:300]]
+            spots = spots[in_view(x, y, axis[spots[:, 1]], axis[spots[:, 0]])]
+            if not len(spots):
+                break
+            row, column = max(
+                spots,
+                key=lambda spot: room[tuple(spot)] - math.dist((x, y), axis[spot[::-1]]) / 500 + random.uniform(0, 0.3),
+            )
+            middle, grove, main = (axis[column], axis[row]), [], int(random.integers(3))
+            for _ in range(60):
+                way, far = random.uniform(0, 2 * math.pi), 46 * math.sqrt(random.uniform(0, 1)) if grove else 0
+                a, b = middle[0] + far * math.cos(way), middle[1] + far * math.sin(way)
+                if len(grove) < 11 and free[cell(b), cell(a)] and all(math.dist((a, b), other) > 13 for other in grove):
+                    grove.append((a, b))
+            for a, b in grove:
+                size = GROWN.get(kind, 0.2) * (1.3 - 0.45 * math.dist((a, b), middle) / 46 + random.normal(0, 0.1))
+                which = (main if random.random() < 0.7 else int(random.integers(3))) % (
+                    2 if kind in ("snow", "burnt") else 3
+                )
+                frame = Matrix.Translation((a, b, land.at(a, b) - 2)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+                placed.append(S.entry(f"Tree:{kind}:{which}", frame, "tree", (size,) * 3))
+            trees += grove
+            good &= np.hypot(across - middle[0], along - middle[1]) > 120
+    print(name, len(placed), "more trees, crystals or corals in front of the lifts")
+    return placed
 
 
 def put_stops(name, land, faces, solids, free):
@@ -344,6 +405,10 @@ def fill(name, land, kinds):
     placed, wide = put_stops(name, ground, land["faces"], solids, ~(disks(things, 8) | disks(around_lifts) | wet))
     if placed:
         things = np.concatenate([things, [(*frame.translation.xy, wide - 6) for _, frame in placed]])
+    trees = [thing["at"][:2] for thing in fixed if thing["kind"] == "tree"]
+    groves = put_groves(name, ground, land["faces"], solids, ~(disks(things, 12) | disks(around_lifts) | wet), trees)
+    if groves:
+        things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
     kind = arena_export.paint(
@@ -379,7 +444,7 @@ def fill(name, land, kinds):
     with open(run + "prints.json", "w") as file:
         json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
-    listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed]
+    listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed] + groves
     with open(run + "open.json", "w") as file:
         json.dump(listed, file, separators=(",", ":"))
     print(name, len(robots.fixed), "dead mechs and", len(places.fixed), "things on the open ground")

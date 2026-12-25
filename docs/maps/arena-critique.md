@@ -80,6 +80,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 |---|---|---|---|
 | 1 | 3.9 to 5.0 | flat single-color ground, smooth walls for cliffs, nothing to go to in many first views | open ground filled, plants of each map's own kind, a goal in view of the lifts, the cliffs drawn as Roblox builds them |
 | 2 | 3.5 to 4.6, the first arena 4.8 | no fair at the fairground, crates for dead mechs, smeared cliff edges, ball-shaped trees, water like a sticker | stops of each map's show in front of the lifts, wrecks and cliffs of the first arena's seventh round, new tree crowns, gravel shores |
+| 3 (three maps) | 3.9 to 4.9, the first arena 5.3 | the crystals, coral and trees of a map in hardly any first view, plants in the color of the rock, a needle in the color of the cliffs, a fair of specks | crystals, coral and trees around the lifts, plants in a color of their own, a dark needle |
 
 What they taught, on top of the rules above:
 
@@ -88,6 +89,8 @@ What they taught, on top of the rules above:
 - Water, ice, salt and lava lie at one height (`LEVEL` in `looks.py`). Painted by a noise alone they climb up the hills.
 - Whatever `wrecks.luau` places on the ground gets the height of the ground added. Give it a height over the ground, never over zero, or a
   camp stands 60 studs under a hill.
+- What says which map this is stands around the lifts, 330 to 1,100 studs away and at about their height. Spread evenly, 660 trees
+  were in view of only 6 to 8 of the 32 lifts (`put_groves` in `open_ground.py`).
 - Rock and ground differ by at least 15 (CIEDE2000), or a cliff has no foot.
 - Compare a drawing with the data of the game before a critic sees it. The ground's color that ran up the cliffs in round 2 was only in
   our drawing.

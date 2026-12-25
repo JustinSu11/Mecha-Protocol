@@ -740,7 +740,7 @@ def kept(name, make, source):
             bpy.data.objects.remove(thing)
         return found
     with bpy.data.libraries.load(str(file)) as (there, here):
-        here.meshes = names = list(there.meshes)
+        names, here.meshes = list(there.meshes), list(there.meshes)
     return {key.split(":")[1]: mesh for key, mesh in zip(names, here.meshes)}
 
 

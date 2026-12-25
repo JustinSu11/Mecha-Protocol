@@ -340,10 +340,15 @@ def crystals(seed, height, count):
             foot = out * (0 if i == 0 else H * r.uniform(0.08, 0.2)) - way * 4
             u = way.orthogonal().normalized()
             v = way.cross(u)
-            ring = [u * math.cos(TAU * k / 6) * thick * 1.15 + v * math.sin(TAU * k / 6) * thick * 0.85 for k in range(6)]
+            ring = [
+                u * math.cos(TAU * k / 6) * thick * 1.15 + v * math.sin(TAU * k / 6) * thick * 0.85 for k in range(6)
+            ]
             # A ledge where it grew thinner, a slanted shoulder, and a blade on top.
             ledge, slant = r.uniform(0.3, 0.6), r.uniform(-0.05, 0.05)
-            rows = [[foot + p * wide + way * long * up for p in ring] for up, wide in ((0, 0.9), (ledge, 1.04), (ledge + 0.02, 0.86))]
+            rows = [
+                [foot + p * wide + way * long * up for p in ring]
+                for up, wide in ((0, 0.9), (ledge, 1.04), (ledge + 0.02, 0.86))
+            ]
             rows.append([foot + p * 0.82 + way * long * (0.84 + slant * p.dot(u) / thick) for p in ring])
             rows.append([foot + u * p.dot(u) * 0.5 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
             for j in range(4):
@@ -371,12 +376,20 @@ def staghorn(seed, height, stems):
             end = elbow + (way + bend).normalized() * long * 0.5
             t.tube([start, elbow, end], [thick, thick * 0.86, thick * 0.74], 5, role="leaf2", tip=False)
             if not left:
-                t.tube([end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 5, role="leaf")
+                t.tube(
+                    [end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 5, role="leaf"
+                )
                 return
             side = way.orthogonal().normalized()
             side = Matrix.Rotation(r.uniform(0, TAU), 3, way) @ side
             for s in (-1, 1):
-                grow(end, (way + bend * 0.5 + side * s * r.uniform(0.5, 0.8)).normalized(), long * r.uniform(0.62, 0.8), thick * 0.72, left - 1)
+                grow(
+                    end,
+                    (way + bend * 0.5 + side * s * r.uniform(0.5, 0.8)).normalized(),
+                    long * r.uniform(0.62, 0.8),
+                    thick * 0.72,
+                    left - 1,
+                )
 
         for i in range(stems):
             around = TAU * i / stems + r.uniform(-0.3, 0.3)
@@ -398,20 +411,32 @@ def tables(seed, height, plates):
             around, up = r.uniform(0, TAU), H * (0.42 + 0.52 * i / max(plates - 1, 1))
             wide = H * r.uniform(0.34, 0.5) * (1.1 - 0.35 * i / plates)
             middle = Vector((math.cos(around), math.sin(around), 0)) * H * r.uniform(0.05, 0.24) + Vector((0, 0, up))
-            t.tube([(middle.x * 0.2, middle.y * 0.2, 0), middle * 0.6, middle - Vector((0, 0, H * 0.03))], [H * 0.07, H * 0.045, H * 0.06], 6)
+            t.tube(
+                [(middle.x * 0.2, middle.y * 0.2, 0), middle * 0.6, middle - Vector((0, 0, H * 0.03))],
+                [H * 0.07, H * 0.045, H * 0.06],
+                6,
+            )
             ways, tilt = 16, Vector((r.uniform(-0.16, 0.16), r.uniform(-0.16, 0.16), 0))
             spread = [wide * r.uniform(0.82, 1.14) for _ in range(ways)]
 
             def row(share, lift):
-                around = [(math.cos(TAU * k / ways) * s * share, math.sin(TAU * k / ways) * s * share) for k, s in enumerate(spread)]
-                return [middle + Vector((x, y, lift * H + x * tilt.x + y * tilt.y + r.uniform(-0.006, 0.006) * H)) for x, y in around]
+                around = [
+                    (math.cos(TAU * k / ways) * s * share, math.sin(TAU * k / ways) * s * share)
+                    for k, s in enumerate(spread)
+                ]
+                return [
+                    middle + Vector((x, y, lift * H + x * tilt.x + y * tilt.y + r.uniform(-0.006, 0.006) * H))
+                    for x, y in around
+                ]
 
             under, rim, inner = row(0.9, 0.0), row(1.0, 0.045), row(0.86, 0.04)
             next_to = lambda n: [[k, (k + 1) % ways, (k + 1) % ways + n, k + n] for k in range(ways)]
             t.add("wood", [*under, *rim], next_to(ways))
             t.add("wood", [*under, middle - Vector((0, 0, H * 0.04))], [[(k + 1) % ways, k, ways] for k in range(ways)])
             t.add("leaf", [*rim, *inner], next_to(ways))
-            t.add("leaf2", [*inner, middle + Vector((0, 0, H * 0.012))], [[k, (k + 1) % ways, ways] for k in range(ways)])
+            t.add(
+                "leaf2", [*inner, middle + Vector((0, 0, H * 0.012))], [[k, (k + 1) % ways, ways] for k in range(ways)]
+            )
         return t.meshes()
 
     return make

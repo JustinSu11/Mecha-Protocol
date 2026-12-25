@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 import footing
 import sight as ml
+from looks import GROWN
 from standing import *
 
 # --- one wreck on each site -----------------------------------------------------------------------------------------
@@ -383,11 +384,11 @@ if TREES:
     ij = np.argwhere(free[::4, ::4]) * 4
     p = want_[ij[:, 0], ij[:, 1]]
     p = p / p.sum()
-    total = {"burnt": 240, "crystal": 420, "coral": 380}.get(TREES) or int(rnd.integers(660, 740))
+    total = {"burnt": 240, "crystal": 300, "coral": 280}.get(TREES) or int(rnd.integers(420, 480))
     loners = total // 12
     top = 1 if TREES in ("snow", "burnt") else 2
     bins = {}
-    TALL = {"crystal": 0.32, "coral": 0.26}.get(TREES, 0.2)
+    TALL = GROWN.get(TREES, 0.2)
 
     def clear(x, y, d):
         k = (int(x // 60), int(y // 60))
@@ -405,8 +406,6 @@ if TREES:
             entry(f"Tree:{TREES}:{index}", place(x, y, ground(x, y) - 2, rnd.uniform(0, 6.28)), "tree", (scale,) * 3)
         )
 
-    # a big tree is 12 to 14 meters high, so it reaches a mech's knee; the models are drawn 5 times as large. Crystals and
-    # coral get a little higher, since they say which map this is in the first view.
     centres = []
     tries = 0
     while len(trees) < total - loners and tries < 6000:
@@ -526,7 +525,12 @@ for e in trees:
         y,
         17 * e["scale"][0],
         fill=dict(
-            autumn=(200, 80, 20), green=(25, 95, 30), snow=(30, 90, 80), burnt=(10, 10, 10), crystal=(200, 90, 230), coral=(240, 140, 60)
+            autumn=(200, 80, 20),
+            green=(25, 95, 30),
+            snow=(30, 90, 80),
+            burnt=(10, 10, 10),
+            crystal=(200, 90, 230),
+            coral=(240, 140, 60),
         )[TREES],
         outline=(20, 20, 20),
     )
