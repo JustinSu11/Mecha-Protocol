@@ -36,6 +36,8 @@ local HIT_LATELY = 2
 -- A melee bot boosts until the closest part of its enemy is this many studs away, or on wheels or tracks, which take longer
 -- to turn back, until its middle is this many. It starts with at least this share of its meter.
 local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 150, 0.5
+-- An enemy runs when it gets away at more than this share of the bot's own speed.
+local RUNS = 0.3
 -- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
 -- drive, until it points at it as closely as this, in radians.
 local INSIDE, LINED_UP = 10, math.rad(20)
@@ -155,11 +157,22 @@ function BotBrain.walk(distance: number, range: number, side: number, isMelee: b
 end
 
 -- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left.
--- It lets go close to its enemy, or it shoots past, and once `meter` is empty, or it never fills
--- again. `strafes` is whether it walks any way it likes, and `isOn` whether it holds the key now.
-function BotBrain.boosts(isClosingIn: boolean, far: number, strafes: boolean, meter: number, isOn: boolean): boolean
+-- Close to its enemy it lets go, or it shoots past, unless that one runs: `away` is how fast it gets away, as a share of the
+-- bot's own speed. Once `meter` is empty it lets go too, or it never fills again. Not with thrusters, though: `thrusts` says
+-- that it has some, and they push for as long as the key is held. `strafes` is whether it walks any way it likes, and `isOn`
+-- whether it holds the key now.
+function BotBrain.boosts(
+	isClosingIn: boolean,
+	far: number,
+	strafes: boolean,
+	meter: number,
+	isOn: boolean,
+	away: number,
+	thrusts: boolean
+): boolean
 	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND
-	return isClosingIn and far > closest and (if isOn then meter > 0 else meter >= BOOSTS_FROM)
+	local hasBoost = thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
+	return isClosingIn and (far > closest or away > RUNS) and hasBoost
 end
 
 -- Wheels and tracks can't step sideways, so in range they weave: they point off their target and drive ahead up to the

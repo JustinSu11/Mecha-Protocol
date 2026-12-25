@@ -247,7 +247,15 @@ for _, hit in hits do
 	assert(hit.carries == 4 and hit.light, "A cut goes into four more parts and never topples a mech")
 end
 assert(sparks == #hits and shredded == 0, "Every cut throws sparks")
--- It stops as soon as it lets go.
+-- It reaches 5 studs further than its edge, and stops as soon as it is farther away.
+for _, case in { { gap = 4, cuts = true }, { gap = 6, cuts = false } } do
+	local spot = TOUCHING - Vector3.new(0, 0, case.gap)
+	target.blocks[1].Position, target.blocks[1].CFrame = spot, CFrame.new(spot)
+	pass(0.5)
+	table.clear(hits)
+	pass(1)
+	assert(#hits > 0 == case.cuts, `A blade {case.gap} studs away cut {#hits} times`)
+end
 target.blocks[1].Position, target.blocks[1].CFrame = APART, CFrame.new(APART)
 table.clear(hits)
 pass(1)
@@ -278,7 +286,7 @@ table.clear(hits)
 pass(1)
 assert(#hits == 0, "The blade of a mech that is gone still cut")
 
--- Four blades in contact cut 14.2 times a second, at 1.38 energy a cut out of a pool of 100.
+-- Four blades in contact cut 14.2 times a second, at 0.92 energy a cut out of a pool of 100.
 clear()
 local blocks: { Block } = {}
 for i = 1, 4 do
@@ -292,14 +300,14 @@ end
 mech(wall)
 pass(3)
 assert(near(#hits, 3 * 14.2, 4), `Four blades cut {#hits} times in 3 seconds`)
--- Every cut costs 1.38 energy, and the pool refills meanwhile, from empty to full in 10 seconds.
-local wanted = 100 - 1.38 * #hits + 3 * 10
+-- Every cut costs 0.92 energy, and the pool refills meanwhile, from empty to full in 10 seconds.
+local wanted = 100 - 0.92 * #hits + 3 * 10
 assert(near(Energy.of(saw, clock), wanted, 2), `{Energy.of(saw, clock)} energy is left instead of {wanted}`)
--- Four blades run dry after about 10 seconds. Then they cut as often as the refill pays for.
-pass(10)
+-- Four blades run dry after about 33 seconds. Then they cut as often as the refill pays for.
+pass(33)
 table.clear(hits)
 pass(10)
-assert(near(#hits, 10 * 10 / 1.38, 5), `Empty blades cut {#hits} times in 10 seconds`)
+assert(near(#hits, 10 * 10 / 0.92, 5), `Empty blades cut {#hits} times in 10 seconds`)
 
 -- A blade that hangs in the air takes nothing from one that touches: eight blades of which one touches cut as often as a
 -- single blade, and with two that touch as often as two.

@@ -74,6 +74,18 @@ local function countBots(players: { Player }, squads: number, airlocks: number, 
 	return BotPlan.count(squads, Squads.count(), lowest, airlocks, needed)
 end
 
+-- Whether one of these players is still new, so the bots go easy on everyone.
+local function isEasy(players: { Player }): boolean
+	local fought: { number } = {}
+	for _, player in players do
+		guard(`Reading the fights of {player.UserId}`, function()
+			local save = PlayerData.get(player)
+			table.insert(fought, if save then save.feats.Fights or 0 else 0)
+		end)
+	end
+	return BotPlan.isEasy(fought)
+end
+
 local function isTooStrong(mech: Model, limit: number): boolean
 	local power = mech:GetAttribute("Power")
 	return typeof(power) == "number" and power > limit
@@ -153,10 +165,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	local function hangar(): BotSquads.Hangar
 		local piloted: { Model } = {}
 		local homes: { Vector3 } = {}
+		local docked: { Player } = {}
 		for _, player in Players:GetPlayers() do
 			local mech, home = Docks.piloted(player), Docks.homeOf(player)
 			if home then
 				table.insert(homes, home)
+				table.insert(docked, player)
 			end
 			if mech then
 				table.insert(piloted, mech)
@@ -169,6 +183,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			homes = homes,
 			size = squadSize,
 			spacing = if typeof(spacing) == "number" then spacing else 0,
+			isEasy = isEasy(docked),
 		}
 	end
 	local fighters: { [Player]: Model } = {}
@@ -322,15 +337,12 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		guard("Laying out the Scrap", function()
 			Scavenging.begin(yard, mechs)
 		end)
-		local fought: { number } = {}
+		local players: { Player } = {}
 		for player in fighters do
-			guard(`Reading the fights of {player.UserId}`, function()
-				local save = PlayerData.get(player)
-				table.insert(fought, if save then save.feats.Fights or 0 else 0)
-			end)
+			table.insert(players, player)
 		end
 		guard("Starting the bots", function()
-			BotSquads.start(enemiesOf, BotPlan.isEasy(fought))
+			BotSquads.start(enemiesOf, isEasy(players))
 		end)
 	end
 

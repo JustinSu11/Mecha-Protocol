@@ -16,6 +16,9 @@ end
 
 local wrong: { string } = {}
 local builds = table.clone(BotBuilds.list)
+for _, build in BotBuilds.strong do
+	table.insert(builds, build)
+end
 for _, ready in ReadyBuilds.list do
 	table.insert(builds, ready.build)
 end

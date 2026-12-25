@@ -5,11 +5,13 @@ local luau = require("@lune/luau")
 local Archive = require("../src/shared/Archive")
 local Brackets = require("../src/shared/Brackets")
 local BuildRules = require("../src/shared/BuildRules")
+local Damage = require("../src/shared/Damage")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
 local Paint = require("../src/shared/Paint")
 local Parts = require("../src/shared/Parts")
 local ReadyBuilds = require("../src/shared/ReadyBuilds")
+local StarterKit = require("../src/shared/StarterKit")
 local serde = require("@lune/serde")
 
 local plenty: { [string]: number } = {}
@@ -76,6 +78,19 @@ assert(count(buzzsaw, "Blade") >= 6 and weapons(buzzsaw) == count(buzzsaw, "Blad
 assert(count(buzzsaw, "Wheel") >= 4 and Archive.movesBy(buzzsaw, "Wheel"))
 assert(count(gorilla, "Fist") == 4 and weapons(gorilla) == 4 and Archive.movesBy(gorilla, "Leg"))
 
+-- Buzzsaw catches a car on the same wheels while it holds the boost key, survives longer than three first mechs, and has room
+-- for a cloaking part in its bracket and on its wheels.
+do
+	local stats, cloak = MechStats.of(buzzsaw), Parts.list.JunkShield
+	assert(stats.speed == Parts.list.JunkWheel.speed and stats.push.z <= -25, `Its thrusters add {-stats.push.z}`)
+	assert(math.abs(stats.push.x) < 1e-6 and stats.spin == 0, "Buzzsaw's thrusters push it to one side")
+	assert(stats.weight + cloak.weight <= stats.carry, "Buzzsaw can't carry one more part")
+	assert(Brackets.of(BuildRules.power(buzzsaw) + 110) == "Rookie", "With a cloaking part it is too strong for Rookie")
+	assert(BuildRules.power(buzzsaw) == 2290, `Buzzsaw has {BuildRules.power(buzzsaw)} Power`)
+	local first = Damage.wholeHealth(Damage.new(StarterKit.build))
+	assert(Damage.wholeHealth(Damage.new(buzzsaw)) >= 3 * first, "Buzzsaw is as weak as a first mech")
+end
+
 -- Gorilla outruns a walker on the same legs while it holds the boost key, and carries a cloaking part at full speed too.
 do
 	local stats = MechStats.of(gorilla)
@@ -117,13 +132,13 @@ do
 	assert(heights[#heights] >= chest + 20, `The highest blade is only {heights[#heights]} studs up`)
 end
 
--- Losing any one part takes at most one blade with it.
+-- Losing any one part leaves it at least half of its blades and two of three parts.
 do
 	local links = MechLayout.links(buzzsaw)
 	for gone in buzzsaw do
 		local seen: { [number]: boolean } = { [gone] = true }
 		-- The biggest piece stays in the fight.
-		local most = 0
+		local most, size = 0, 0
 		for start in buzzsaw do
 			if seen[start] then
 				continue
@@ -140,9 +155,12 @@ do
 				end
 				at += 1
 			end
-			most = math.max(most, blades)
+			if #piece > size then
+				most, size = blades, #piece
+			end
 		end
-		assert(count(buzzsaw, "Blade") - most <= 1, `Losing part {gone} takes several blades`)
+		assert(most * 2 >= count(buzzsaw, "Blade"), `Without part {gone} only {most} blades are left`)
+		assert(size * 3 >= #buzzsaw * 2, `Without part {gone} only {size} of {#buzzsaw} parts are left`)
 	end
 end
 

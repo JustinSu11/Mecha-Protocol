@@ -234,8 +234,8 @@ for _, height in { 100, 60 } do
 		local hit = pull(mine, over)
 		assert(hit and hit.mech == enemy, `No punch at a mech of {height} studs that is {gap} studs away`)
 		assert(
-			hit.damage == 107 and (hit.at - shoulder).Magnitude <= 70,
-			"A Junk punch deals 107 damage up to 70 studs away"
+			hit.damage == 128 and (hit.at - shoulder).Magnitude <= 70,
+			"A Junk punch deals 128 damage up to 70 studs away"
 		)
 		local way = (hit.at - shoulder).Unit
 		assert(math.deg(math.acos(-way.Z)) <= 45.1, "An arm aims 45 degrees to each side")

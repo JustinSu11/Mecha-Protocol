@@ -424,7 +424,8 @@ do
 	hidden = nil
 	leave(mech)
 end
--- Up close it takes its enemy's weapons first, the closest one, and stays on it until it breaks off. A bot with guns
+-- Up close it takes its enemy's weapons first, the closest one, and stays on it until it breaks off. It walks to the
+-- closest part of its enemy, and arms punch that one too while no weapon is in their reach of 70 studs. A bot with guns
 -- shoots at any part, as before, and here that is always the first one.
 do
 	local function aim(ids: { string }, distance: number): any
@@ -441,21 +442,28 @@ do
 		pushes(mech, 1, true)
 		return mech, enemy
 	end
-	local mech, enemy = aim(fists, 100)
+	local mech, enemy = aim(fists, 60)
 	assert(aimed.X == -20, `It aims at {aimed}, not at the closest weapon`)
-	-- An arm only reaches to its front, so it goes for that weapon, not for the frame that is closer.
-	local way = Vector3.new(-15, 0, 5 - 100).Unit
-	assert((mech.facing - way).Magnitude < 1e-3 and mech.direction == mech.facing, `Its arms face {mech.facing}`)
+	local ahead = Vector3.new(0, 0, -1)
+	assert((mech.facing - ahead).Magnitude < 1e-3 and mech.direction == mech.facing, `It walks to {mech.facing}`)
 	-- The other one gets closer, as when they circle each other.
-	mech.PrimaryPart.Position = Vector3.new(60, 0, 0)
+	mech.PrimaryPart.Position = Vector3.new(15, 0, 0)
 	pushes(mech, 2, true)
 	assert(aimed.X == -20, "It let go of a weapon before that broke off")
+	-- Its arms don't get to that one anymore.
+	mech.PrimaryPart.Position = Vector3.new(50, 0, 0)
+	pushes(mech, 1, true)
+	assert(aimed.X == 40, `Its arms don't reach {aimed}`)
+	mech.PrimaryPart.Position = Vector3.new(0, 0, 0)
 	table.remove(enemy.blocks, 3).Parent = nil
 	pushes(mech, 0.2, true)
 	assert(aimed.X == 40, "It didn't go on to the next weapon")
 	table.remove(enemy.blocks, 2).Parent = nil
 	pushes(mech, 0.2, true)
 	assert(aimed.X == 0, "Without weapons left it has to aim at the rest")
+	leave(mech)
+	mech = aim(fists, 100)
+	assert(aimed.X == 0, `It aims at {aimed}, and its arms don't get there`)
 	leave(mech)
 	for _, ids in { fists, guns } do
 		local other = aim(ids, if ids == fists then 900 else 100)
@@ -536,5 +544,32 @@ do
 	pushes(mech, 1)
 	assert(not mech.boosting, "A gun bot boosted")
 	leave(mech)
+end
+-- An enemy that runs gets no breather: it boosts on at any distance, also while it cuts. In a test in Studio on 2026-12-24
+-- mechs with guns backed away at the same speed and kept firing, and Buzzsaw's blades barely touched them.
+do
+	for _, case in { { away = 100, boosts = true }, { away = 10, boosts = false }, { away = -100, boosts = false } } do
+		for _, steer in { "car", "strafe" } do
+			local mech, enemy = meet(blades, 30)
+			mech:SetAttribute("Steer", steer)
+			against = true
+			enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(0, 0, -case.away)
+			pushes(mech, 1, true)
+			assert(mech.boosting == case.boosts, `A {steer} whose enemy leaves at {case.away} boosts: {mech.boosting}`)
+			leave(mech)
+		end
+	end
+end
+-- Thrusters push for as long as the key is held, so with some it never lets go to fill the meter. Ones that push it back
+-- or up don't help.
+do
+	for _, case in { { push = Vector3.new(0, 0, -40), holds = true }, { push = Vector3.new(0, 40, 40), holds = false } } do
+		local mech = meet(blades, 900)
+		mech:SetAttribute("Push", case.push)
+		against = true
+		pushes(mech, 6.5, true)
+		assert(mech.boosting == case.holds, `With thrusters that push {case.push}, it holds the key: {mech.boosting}`)
+		leave(mech)
+	end
 end
 print("ok: melee bots boost in, stay on the enemy they hit, and go back to keeping their distance")
