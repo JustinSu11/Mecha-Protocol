@@ -20,6 +20,13 @@ local SEND_EVERY = 0.1
 local SOONEST = 0.07
 local AIM_RANGE = 3000
 
+-- The mech whose trigger is held now.
+local holding: Model? = nil
+
+function Trigger.isHeld(mech: Instance): boolean
+	return holding == mech
+end
+
 -- Where on the screen the player aims: always the middle, as in Robocraft.
 function Trigger.aimSpot(): Vector2?
 	local camera = workspace.CurrentCamera
@@ -90,6 +97,7 @@ function Trigger.arm(mech: Model)
 		end
 		local wasHeld = held
 		held = state == Enum.UserInputState.Begin
+		holding = if held then mech else nil
 		if held then
 			press += 1
 			task.spawn(pull, press, Trigger.aimPoint(mech))
@@ -104,6 +112,9 @@ function Trigger.arm(mech: Model)
 			task.wait(SEND_EVERY)
 		end
 		TouchButtons.unbind("Fire")
+		if holding == mech then
+			holding = nil
+		end
 	end)
 end
 
