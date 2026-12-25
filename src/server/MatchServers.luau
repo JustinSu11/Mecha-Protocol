@@ -37,8 +37,9 @@ local function read(id: string)
 				-- The match runs by the rules of the hangar it was filled from, whatever its own place says.
 				workspace:SetAttribute("Level", found.level)
 				workspace:SetAttribute("Bracket", if found.bracket ~= TicketStore.EVERYONE then found.bracket else nil)
-			else
-				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other.
+			elseif not Maps.at(game.PlaceId) then
+				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other. In
+				-- the place of a map it isn't: whoever comes there after the match was over still gets a match.
 				match = nil
 				for _, player in Players:GetPlayers() do
 					player:SetAttribute("Arriving", nil)

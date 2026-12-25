@@ -86,6 +86,11 @@ local function isCount(value: unknown): boolean
 	return type(value) == "number" and value >= 0 and value < SPENT and value % 1 == 0
 end
 
+-- Roblox's own ids have 15 digits by now, more than any count here.
+local function isPlace(value: unknown): boolean
+	return type(value) == "number" and value > 0 and value <= 2 ^ 53 and value % 1 == 0
+end
+
 -- The last maps of one player, or nothing if this isn't such a list.
 local function readMaps(raw: unknown): { string }?
 	if type(raw) ~= "table" then
@@ -107,7 +112,7 @@ local function readTicket(raw: unknown, squadSize: number): Ticket?
 	end
 	local data = raw :: { [string]: unknown }
 	local id, users, since, avoid, match, place = data.id, data.users, data.since, data.avoid, data.match, data.place
-	if not isId(id) or not isCount(since) or (match ~= nil and not (isId(match) and isCount(place))) then
+	if not isId(id) or not isCount(since) or (match ~= nil and not (isId(match) and isPlace(place))) then
 		return nil
 	end
 	if type(users) ~= "table" or type(avoid) ~= "table" then
@@ -165,7 +170,7 @@ local function readListing(raw: unknown): (number?, number, number)
 	local room, till, place = data.room, data.till, data.place
 	if not isCount(room) or (room :: number) > MatchMaker.MOST // squadSize() then
 		return nil, 0, 0
-	elseif not isCount(till) or not isCount(place) then
+	elseif not isCount(till) or not isPlace(place) then
 		return nil, 0, 0
 	end
 	return room :: number, till :: number, place :: number

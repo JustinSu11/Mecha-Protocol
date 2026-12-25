@@ -160,6 +160,10 @@ end
 -- Names the level this server runs, such as Solo, for the tracked events.
 function PlayerData.setPlace(name: string)
 	place = name
+	-- A match's server only knows it once it has read who is coming, and a save can be there before.
+	for player, save in saves do
+		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
+	end
 end
 
 local function keyFor(userId: number): string

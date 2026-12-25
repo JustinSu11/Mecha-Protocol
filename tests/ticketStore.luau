@@ -7,8 +7,8 @@ local serde = require("@lune/serde")
 
 local MatchMaker = require("../src/server/MatchMaker")
 
--- The Roblox place that the matches here run in.
-local PLACE = 100
+-- The Roblox place that the matches here run in: the real one of the Solo hangar, because the ids are that long.
+local PLACE = 125952188173765
 
 local now = 0
 -- Request units used, counted as Roblox does: a read of a range costs one per item, and UpdateAsync is counted as two.
@@ -476,6 +476,7 @@ local bad = {
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = 5 },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = "m" },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = "m", place = "100" },
+	{ id = "bad", users = { 1 }, since = 1, avoid = {}, match = "m", place = 0.5 },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { "Glacier" } },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { { 5 } } },
 	{ id = "bad", users = { 1 }, since = 1, avoid = {}, seen = { {}, {} } },
@@ -812,16 +813,16 @@ do
 	local first, late, leaving = ticket("first", { 1 }), ticket("late", { 2 }), ticket("leaving", { 3 })
 	a.refresh(first)
 	b.refresh(leaving)
-	a.start({ tickets = a.open() }, 555)
+	a.start({ tickets = a.open() }, 126952188173766)
 	local id, _, place = a.refresh(first)
-	assert(id and place == 555, "They don't know where their match runs")
+	assert(id and place == 126952188173766, "They don't know where their match runs")
 	local again, where = b.cancel("leaving")
-	assert(again == id and where == 555, "Someone who left too late doesn't know where their match runs")
+	assert(again == id and where == 126952188173766, "Someone who left too late doesn't know where their match runs")
 	a.keepOpen(id, 45)
 	b.refresh(late)
 	assert(b.join(late, id))
 	local joined, _, there = b.refresh(late)
-	assert(joined == id and there == 555, "A late player doesn't know where the match runs")
+	assert(joined == id and there == 126952188173766, "A late player doesn't know where the match runs")
 end
 
 -- The last 7 maps of a player are remembered for a day, on whichever server they are.

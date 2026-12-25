@@ -7,7 +7,7 @@ local luau = require("@lune/luau")
 local ServerBoost = require("../src/shared/ServerBoost")
 
 -- The place with the hangar, and the experience it belongs to.
-local PLACE, GAME = 100, 9
+local PLACE, GAME = 125952188173765, 9
 local START = 1800000000
 
 local function signal(): any

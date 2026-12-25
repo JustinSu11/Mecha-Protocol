@@ -11,6 +11,7 @@ local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Docks = require(script.Parent.Docks)
 local Match = require(script.Parent.Match)
+local MatchServers = require(script.Parent.MatchServers)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
@@ -416,7 +417,7 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 			reserved.ReservedServerId = HttpService:GenerateGUID(false)
 			options = reserved
 		end
-		TeleportService:TeleportAsync(game.PlaceId, { admin }, options)
+		TeleportService:TeleportAsync(MatchServers.home(), { admin }, options)
 	end)
 	if moved then
 		return result(true, "")

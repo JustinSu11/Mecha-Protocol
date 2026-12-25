@@ -4,8 +4,8 @@
 local Loading = require("../src/shared/Loading")
 local StandIns = require("./lib/standIns")
 
--- The place with the hangar, and the experience that all places belong to.
-local PLACE, GAME = 100, 9
+-- The place with the hangar, with an id as long as Roblox's are, and the experience that all places belong to.
+local PLACE, GAME = 125952188173765, 9
 -- Seconds between two looks at the servers, how long a trip between two takes, and how long a save takes to load.
 local STEP, TRIP = 0.25, 6
 -- The stand-in for a lift: its loading screen, and its ride. How long a bot takes to build, in one server's hurry or not.
@@ -139,6 +139,8 @@ local function open(name: string, privateId: string, place: number?): any
 		launches = 0,
 		cantSeat = {},
 		events = {},
+		-- The level that everything tracked about a player carries.
+		tracked = {},
 		screens = {},
 	}
 	local function newMech(): any
@@ -304,6 +306,9 @@ local function open(name: string, privateId: string, place: number?): any
 			end,
 			newSession = function()
 				return "session"
+			end,
+			setFields = function(player: any, _, second: string)
+				made.tracked[player.UserId] = second
 			end,
 		}, { __index = silent }),
 		["server/RandomItemPolicy"] = {
@@ -1157,7 +1162,7 @@ local function giveEach(count: number)
 	table.clear(places)
 	for index, id in { "Mechyard", "DryDock", "Glacier", "Crevasse", "Fairground", "WatchHill", "Caldera", "SlagWorks" } do
 		if index <= count then
-			places[id] = 200 + index
+			places[id] = PLACE + index
 		end
 	end
 end
@@ -1236,12 +1241,34 @@ do
 	passUntil("the fight", 60, function()
 		return isArmed(161)
 	end)
-	assert(mapOf((where(161)).place))
+	local server = (where(161))
+	assert(mapOf(server.place) and server.tracked[161] == "Solo", `Tracked as {server.tracked[161]}`)
 	destroy(161)
 	pass(1)
 	assert(press(161, "home"))
 	passUntil("the hangar", 20, function()
 		return isIn(161, hangar)
+	end)
+end
+
+-- Whoever gets to a map's place when the match is long over, and its server gone, still gets a match and then goes home.
+do
+	local hangar = start(1)[1]
+	arrive(hangar, 165)
+	hangar.world.leave(hangar.players[165])
+	hangar.players[165] = nil
+	pass(3)
+	local server = open("gone", "gone", places.Glacier)
+	local data = { match = "gone", since = clock - 20, sentAt = clock, party = { 165 }, bonds = {} }
+	enter(server, 165, { SourceGameId = GAME, TeleportData = data })
+	passUntil("a match", 60, function()
+		return isArmed(165)
+	end)
+	destroy(165)
+	pass(1)
+	assert(press(165, "home"))
+	passUntil("the hangar", 20, function()
+		return isIn(165, hangar)
 	end)
 end
 
