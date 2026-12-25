@@ -858,3 +858,1180 @@ PILOT 5 Loom: 28 worn pieces, 241 descendants
 PILOT 6 Relay: 28 worn pieces, 241 descendants
 PILOT 7 Silt: 28 worn pieces, 241 descendants
 PILOT 8 Switch: 28 worn pieces, 241 descendants
+PLAY setup is in, start Play now
+PLAY page 1 of 15 is up: 1=CataclysmMortar+CataclysmArchSpiderLeg 2=CataclysmLauncher+CataclysmSpiderLeg 3=CataclysmScattergun+CataclysmQuadLeg 4=CataclysmRailgun2+CataclysmLeg 5=CataclysmMortar2+CataclysmArchSpiderLeg2 6=CataclysmLauncher2+CataclysmSpiderLeg2 7=CataclysmScattergun2+CataclysmQuadLeg2 8=CataclysmRailgun3+CataclysmLeg2 9=CataclysmMortar3+CataclysmArchSpiderLeg3
+PLAY page 1 after 37 s (so far)
+PLAY CataclysmMortar left model=CataclysmMortar shots=4 mech=1
+PLAY CataclysmMortar right model=CataclysmMortar shots=5 mech=1
+PLAY CataclysmMortar top model=CataclysmMortar shots=4 mech=1
+PLAY CataclysmArchSpiderLeg model=CataclysmArchSpiderLeg walks=574 tilt=0 foot=4.8 mech=1 LOOK
+PLAY CataclysmLauncher left model=CataclysmLauncher shots=22 mech=2
+PLAY CataclysmLauncher right model=CataclysmLauncher shots=24 mech=2
+PLAY CataclysmLauncher top model=CataclysmLauncher shots=22 mech=2
+PLAY CataclysmSpiderLeg model=CataclysmSpiderLeg walks=574 tilt=0 foot=0.5 mech=2
+PLAY CataclysmScattergun left model=CataclysmScattergun shots=11 muzzle=0.0 mech=3
+PLAY CataclysmScattergun right model=CataclysmScattergun shots=11 muzzle=0.0 mech=3
+PLAY CataclysmScattergun top model=CataclysmScattergun shots=9 muzzle=-0.1 mech=3
+PLAY CataclysmQuadLeg model=CataclysmQuadLeg walks=434 tilt=4 foot=0.5 mech=3
+PLAY CataclysmRailgun2 left model=CataclysmRailgun2 shots=2 mech=4
+PLAY CataclysmRailgun2 right model=CataclysmRailgun2 shots=4 mech=4
+PLAY CataclysmRailgun2 top model=CataclysmRailgun2 shots=2 mech=4
+PLAY CataclysmLeg model=CataclysmLeg walks=593 tilt=0 foot=0.9 mech=4
+PLAY CataclysmMortar2 left model=CataclysmMortar2 shots=4 mech=5
+PLAY CataclysmMortar2 right model=CataclysmMortar2 shots=5 mech=5
+PLAY CataclysmMortar2 top model=CataclysmMortar2 shots=4 mech=5
+PLAY CataclysmArchSpiderLeg2 model=CataclysmArchSpiderLeg2 walks=574 tilt=0 foot=4.7 mech=5 LOOK
+PLAY CataclysmLauncher2 left model=CataclysmLauncher2 shots=22 mech=6
+PLAY CataclysmLauncher2 right model=CataclysmLauncher2 shots=24 mech=6
+PLAY CataclysmLauncher2 top model=CataclysmLauncher2 shots=22 mech=6
+PLAY CataclysmSpiderLeg2 model=CataclysmSpiderLeg2 walks=574 tilt=0 foot=0.6 mech=6
+PLAY CataclysmScattergun2 left model=CataclysmScattergun2 shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun2 right model=CataclysmScattergun2 shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun2 top model=CataclysmScattergun2 shots=9 muzzle=-0.1 mech=7
+PLAY CataclysmQuadLeg2 model=CataclysmQuadLeg2 walks=434 tilt=4 foot=0.4 mech=7
+PLAY CataclysmRailgun3 left model=CataclysmRailgun3 shots=2 mech=8
+PLAY CataclysmRailgun3 right model=CataclysmRailgun3 shots=4 mech=8
+PLAY CataclysmRailgun3 top model=CataclysmRailgun3 shots=2 mech=8
+PLAY CataclysmLeg2 model=CataclysmLeg2 walks=593 tilt=0 foot=1.6 mech=8
+PLAY CataclysmMortar3 left model=CataclysmMortar3 shots=4 mech=9
+PLAY CataclysmMortar3 right model=CataclysmMortar3 shots=5 mech=9
+PLAY CataclysmMortar3 top model=CataclysmMortar3 shots=4 mech=9
+PLAY CataclysmArchSpiderLeg3 model=CataclysmArchSpiderLeg3 walks=574 tilt=0 foot=3.1 mech=9
+PLAY page 1 is measured
+PLAY FEET page 1 sweep mech=3 CataclysmQuadLeg: -0.0 -0.0
+PLAY FEET page 1 sweep mech=9 CataclysmArchSpiderLeg3: 0.0 0.0 0.0 0.0
+PLAY FEET page 1 sweep mech=6 CataclysmSpiderLeg2: 0.1 0.1 0.1 0.1
+PLAY FEET page 1 sweep mech=7 CataclysmQuadLeg2: -0.0 -0.0
+PLAY FEET page 1 sweep mech=2 CataclysmSpiderLeg: 0.2 0.2 0.2 0.2
+PLAY FEET page 1 sweep mech=5 CataclysmArchSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 1 sweep mech=8 CataclysmLeg2: -0.0 -0.0
+PLAY FEET page 1 sweep mech=4 CataclysmLeg: 0.9 0.9
+PLAY FEET page 1 sweep mech=1 CataclysmArchSpiderLeg: 4.8 4.8 4.8 4.8
+PLAY FEET page 1 stand mech=3 CataclysmQuadLeg: -0.6 -0.5
+PLAY FEET page 1 stand mech=9 CataclysmArchSpiderLeg3: 2.9 2.9 2.9 2.9
+PLAY FEET page 1 stand mech=6 CataclysmSpiderLeg2: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 1 stand mech=7 CataclysmQuadLeg2: -0.5 -0.5
+PLAY FEET page 1 stand mech=2 CataclysmSpiderLeg: -0.5 -0.5 -0.5 -0.4
+PLAY FEET page 1 stand mech=5 CataclysmArchSpiderLeg2: 4.5 4.4 4.4 4.5
+PLAY FEET page 1 stand mech=8 CataclysmLeg2: -1.6 -1.6
+PLAY FEET page 1 stand mech=4 CataclysmLeg: -1.6 -1.6
+PLAY FEET page 1 stand mech=1 CataclysmArchSpiderLeg: 4.5 4.5 4.5 4.5
+PLAY page 1 after 229 s
+PLAY CataclysmMortar left model=CataclysmMortar shots=26 mech=1
+PLAY CataclysmMortar right model=CataclysmMortar shots=32 mech=1
+PLAY CataclysmMortar top model=CataclysmMortar shots=26 mech=1
+PLAY CataclysmArchSpiderLeg model=CataclysmArchSpiderLeg walks=2474 tilt=0 foot=4.8 mech=1 LOOK
+PLAY CataclysmLauncher left model=CataclysmLauncher shots=142 mech=2
+PLAY CataclysmLauncher right model=CataclysmLauncher shots=155 mech=2
+PLAY CataclysmLauncher top model=CataclysmLauncher shots=142 mech=2
+PLAY CataclysmSpiderLeg model=CataclysmSpiderLeg walks=2457 tilt=0 foot=0.5 mech=2
+PLAY CataclysmScattergun left model=CataclysmScattergun shots=71 muzzle=0.0 mech=3
+PLAY CataclysmScattergun right model=CataclysmScattergun shots=71 muzzle=0.0 mech=3
+PLAY CataclysmScattergun top model=CataclysmScattergun shots=61 muzzle=-0.1 mech=3
+PLAY CataclysmQuadLeg model=CataclysmQuadLeg walks=1869 tilt=4 foot=0.6 mech=3
+PLAY CataclysmRailgun2 left model=CataclysmRailgun2 shots=13 mech=4
+PLAY CataclysmRailgun2 right model=CataclysmRailgun2 shots=26 mech=4
+PLAY CataclysmRailgun2 top model=CataclysmRailgun2 shots=13 mech=4
+PLAY CataclysmLeg model=CataclysmLeg walks=2641 tilt=0 foot=1.6 mech=4
+PLAY CataclysmMortar2 left model=CataclysmMortar2 shots=26 mech=5
+PLAY CataclysmMortar2 right model=CataclysmMortar2 shots=32 mech=5
+PLAY CataclysmMortar2 top model=CataclysmMortar2 shots=26 mech=5
+PLAY CataclysmArchSpiderLeg2 model=CataclysmArchSpiderLeg2 walks=2474 tilt=0 foot=4.7 mech=5 LOOK
+PLAY CataclysmLauncher2 left model=CataclysmLauncher2 shots=142 mech=6
+PLAY CataclysmLauncher2 right model=CataclysmLauncher2 shots=155 mech=6
+PLAY CataclysmLauncher2 top model=CataclysmLauncher2 shots=142 mech=6
+PLAY CataclysmSpiderLeg2 model=CataclysmSpiderLeg2 walks=2457 tilt=0 foot=0.6 mech=6
+PLAY CataclysmScattergun2 left model=CataclysmScattergun2 shots=71 muzzle=0.0 mech=7
+PLAY CataclysmScattergun2 right model=CataclysmScattergun2 shots=71 muzzle=0.0 mech=7
+PLAY CataclysmScattergun2 top model=CataclysmScattergun2 shots=61 muzzle=-0.1 mech=7
+PLAY CataclysmQuadLeg2 model=CataclysmQuadLeg2 walks=1869 tilt=4 foot=0.6 mech=7
+PLAY CataclysmRailgun3 left model=CataclysmRailgun3 shots=13 mech=8
+PLAY CataclysmRailgun3 right model=CataclysmRailgun3 shots=26 mech=8
+PLAY CataclysmRailgun3 top model=CataclysmRailgun3 shots=13 mech=8
+PLAY CataclysmLeg2 model=CataclysmLeg2 walks=2641 tilt=0 foot=1.6 mech=8
+PLAY CataclysmMortar3 left model=CataclysmMortar3 shots=26 mech=9
+PLAY CataclysmMortar3 right model=CataclysmMortar3 shots=32 mech=9
+PLAY CataclysmMortar3 top model=CataclysmMortar3 shots=26 mech=9
+PLAY CataclysmArchSpiderLeg3 model=CataclysmArchSpiderLeg3 walks=2474 tilt=0 foot=3.1 mech=9
+PLAY page 2 of 15 is up: 1=CataclysmLauncher3+CataclysmSpiderLeg3 2=CataclysmScattergun3+CataclysmQuadLeg3 3=ColossusRailgun+CataclysmLeg3 4=ColossusMortar+ColossusArchSpiderLeg 5=ColossusLauncher+ColossusSpiderLeg 6=ColossusScattergun+ColossusQuadLeg 7=ColossusMortar2+ColossusLeg 8=ColossusRailgun2+ColossusArchSpiderLeg2 9=ColossusLauncher2+ColossusSpiderLeg2
+PLAY FEET page 2 stand mech=5 ColossusSpiderLeg: -0.5 -0.5 -0.5 -0.5
+PLAY FEET page 2 stand mech=7 ColossusLeg: -0.6 -0.6
+PLAY FEET page 2 stand mech=2 CataclysmQuadLeg3: -0.0 -0.1
+PLAY FEET page 2 stand mech=3 CataclysmLeg3: -0.9 -0.9
+PLAY FEET page 2 stand mech=8 ColossusArchSpiderLeg2: 1.8 1.8 1.8 1.8
+PLAY FEET page 2 stand mech=1 CataclysmSpiderLeg3: 1.1 1.1 1.1 1.1
+PLAY FEET page 2 stand mech=9 ColossusSpiderLeg2: -0.1 -0.1 -0.1 -0.1
+PLAY FEET page 2 stand mech=6 ColossusQuadLeg: -0.1 1.1
+PLAY FEET page 2 stand mech=4 ColossusArchSpiderLeg: -0.2 -0.2 -0.2 -0.2
+PLAY FEET page 2 sweep mech=5 ColossusSpiderLeg: 0.1 0.1 0.1 0.1
+PLAY FEET page 2 sweep mech=7 ColossusLeg: 1.0 1.0
+PLAY FEET page 2 sweep mech=2 CataclysmQuadLeg3: 0.6 0.6
+PLAY FEET page 2 sweep mech=3 CataclysmLeg3: 0.0 0.0
+PLAY FEET page 2 sweep mech=8 ColossusArchSpiderLeg2: 2.3 2.3 2.3 2.3
+PLAY FEET page 2 sweep mech=1 CataclysmSpiderLeg3: 1.5 1.5 1.5 1.5
+PLAY FEET page 2 sweep mech=9 ColossusSpiderLeg2: 0.1 0.1 0.1 0.1
+PLAY FEET page 2 sweep mech=6 ColossusQuadLeg: 0.3 0.3
+PLAY FEET page 2 sweep mech=4 ColossusArchSpiderLeg: 0.0 0.0 0.0 0.0
+PLAY page 2 after 37 s (so far)
+PLAY CataclysmLauncher3 left model=CataclysmLauncher3 shots=22 mech=1
+PLAY CataclysmLauncher3 right model=CataclysmLauncher3 shots=24 mech=1
+PLAY CataclysmLauncher3 top model=CataclysmLauncher3 shots=22 mech=1
+PLAY CataclysmSpiderLeg3 model=CataclysmSpiderLeg3 walks=557 tilt=0 foot=1.5 mech=1
+PLAY CataclysmScattergun3 left model=CataclysmScattergun3 shots=11 muzzle=-0.0 mech=2
+PLAY CataclysmScattergun3 right model=CataclysmScattergun3 shots=11 muzzle=-0.0 mech=2
+PLAY CataclysmScattergun3 top model=CataclysmScattergun3 shots=9 muzzle=-0.2 mech=2
+PLAY CataclysmQuadLeg3 model=CataclysmQuadLeg3 walks=435 tilt=3 foot=0.6 mech=2
+PLAY ColossusRailgun left model=ColossusRailgun shots=2 mech=3
+PLAY ColossusRailgun right model=ColossusRailgun shots=2 mech=3
+PLAY ColossusRailgun top model=ColossusRailgun shots=2 mech=3
+PLAY CataclysmLeg3 model=CataclysmLeg3 walks=587 tilt=0 foot=0.9 mech=3
+PLAY ColossusMortar left model=ColossusMortar shots=4 mech=4
+PLAY ColossusMortar right model=ColossusMortar shots=5 mech=4
+PLAY ColossusMortar top model=ColossusMortar shots=4 mech=4
+PLAY ColossusArchSpiderLeg model=ColossusArchSpiderLeg walks=533 tilt=0 foot=0.2 mech=4
+PLAY ColossusLauncher left model=ColossusLauncher shots=38 mech=5
+PLAY ColossusLauncher right model=ColossusLauncher shots=38 mech=5
+PLAY ColossusLauncher top model=ColossusLauncher shots=37 mech=5
+PLAY ColossusSpiderLeg model=ColossusSpiderLeg walks=533 tilt=0 foot=0.5 mech=5
+PLAY ColossusScattergun left model=ColossusScattergun shots=7 muzzle=-0.0 mech=6
+PLAY ColossusScattergun right model=ColossusScattergun shots=7 muzzle=0.0 mech=6
+PLAY ColossusScattergun top model=ColossusScattergun shots=6 muzzle=-0.3 mech=6
+PLAY ColossusQuadLeg model=ColossusQuadLeg walks=436 tilt=3 foot=1.1 mech=6
+PLAY ColossusMortar2 left model=ColossusMortar2 shots=4 mech=7
+PLAY ColossusMortar2 right model=ColossusMortar2 shots=5 mech=7
+PLAY ColossusMortar2 top model=ColossusMortar2 shots=4 mech=7
+PLAY ColossusLeg model=ColossusLeg walks=451 tilt=0 foot=1.0 mech=7
+PLAY ColossusRailgun2 left model=ColossusRailgun2 shots=2 mech=8
+PLAY ColossusRailgun2 right model=ColossusRailgun2 shots=2 mech=8
+PLAY ColossusRailgun2 top model=ColossusRailgun2 shots=2 mech=8
+PLAY ColossusArchSpiderLeg2 model=ColossusArchSpiderLeg2 walks=533 tilt=0 foot=2.3 mech=8
+PLAY ColossusLauncher2 left model=ColossusLauncher2 shots=38 mech=9
+PLAY ColossusLauncher2 right model=ColossusLauncher2 shots=38 mech=9
+PLAY ColossusLauncher2 top model=ColossusLauncher2 shots=37 mech=9
+PLAY ColossusSpiderLeg2 model=ColossusSpiderLeg2 walks=533 tilt=0 foot=0.1 mech=9
+PLAY page 2 is measured
+PLAY page 2 after 52 s
+PLAY CataclysmLauncher3 left model=CataclysmLauncher3 shots=32 mech=1
+PLAY CataclysmLauncher3 right model=CataclysmLauncher3 shots=35 mech=1
+PLAY CataclysmLauncher3 top model=CataclysmLauncher3 shots=32 mech=1
+PLAY CataclysmSpiderLeg3 model=CataclysmSpiderLeg3 walks=557 tilt=0 foot=1.5 mech=1
+PLAY CataclysmScattergun3 left model=CataclysmScattergun3 shots=16 muzzle=-0.0 mech=2
+PLAY CataclysmScattergun3 right model=CataclysmScattergun3 shots=16 muzzle=-0.0 mech=2
+PLAY CataclysmScattergun3 top model=CataclysmScattergun3 shots=13 muzzle=-0.2 mech=2
+PLAY CataclysmQuadLeg3 model=CataclysmQuadLeg3 walks=435 tilt=3 foot=0.6 mech=2
+PLAY ColossusRailgun left model=ColossusRailgun shots=3 mech=3
+PLAY ColossusRailgun right model=ColossusRailgun shots=3 mech=3
+PLAY ColossusRailgun top model=ColossusRailgun shots=3 mech=3
+PLAY CataclysmLeg3 model=CataclysmLeg3 walks=613 tilt=0 foot=0.9 mech=3
+PLAY ColossusMortar left model=ColossusMortar shots=6 mech=4
+PLAY ColossusMortar right model=ColossusMortar shots=7 mech=4
+PLAY ColossusMortar top model=ColossusMortar shots=6 mech=4
+PLAY ColossusArchSpiderLeg model=ColossusArchSpiderLeg walks=533 tilt=0 foot=0.2 mech=4
+PLAY ColossusLauncher left model=ColossusLauncher shots=55 mech=5
+PLAY ColossusLauncher right model=ColossusLauncher shots=55 mech=5
+PLAY ColossusLauncher top model=ColossusLauncher shots=54 mech=5
+PLAY ColossusSpiderLeg model=ColossusSpiderLeg walks=533 tilt=0 foot=0.5 mech=5
+PLAY ColossusScattergun left model=ColossusScattergun shots=10 muzzle=-0.0 mech=6
+PLAY ColossusScattergun right model=ColossusScattergun shots=10 muzzle=0.0 mech=6
+PLAY ColossusScattergun top model=ColossusScattergun shots=9 muzzle=-0.3 mech=6
+PLAY ColossusQuadLeg model=ColossusQuadLeg walks=437 tilt=3 foot=1.1 mech=6
+PLAY ColossusMortar2 left model=ColossusMortar2 shots=6 mech=7
+PLAY ColossusMortar2 right model=ColossusMortar2 shots=7 mech=7
+PLAY ColossusMortar2 top model=ColossusMortar2 shots=6 mech=7
+PLAY ColossusLeg model=ColossusLeg walks=451 tilt=0 foot=1.0 mech=7
+PLAY ColossusRailgun2 left model=ColossusRailgun2 shots=3 mech=8
+PLAY ColossusRailgun2 right model=ColossusRailgun2 shots=3 mech=8
+PLAY ColossusRailgun2 top model=ColossusRailgun2 shots=3 mech=8
+PLAY ColossusArchSpiderLeg2 model=ColossusArchSpiderLeg2 walks=533 tilt=0 foot=2.3 mech=8
+PLAY ColossusLauncher2 left model=ColossusLauncher2 shots=55 mech=9
+PLAY ColossusLauncher2 right model=ColossusLauncher2 shots=55 mech=9
+PLAY ColossusLauncher2 top model=ColossusLauncher2 shots=54 mech=9
+PLAY ColossusSpiderLeg2 model=ColossusSpiderLeg2 walks=533 tilt=0 foot=0.1 mech=9
+PLAY page 3 of 15 is up: 1=ColossusScattergun2+CataclysmSkateLeg 2=ColossusMortar3+ColossusQuadLeg2 3=ColossusLauncher3+ColossusArchSpiderLeg3 4=ColossusRailgun3+ColossusSpiderLeg3 5=ColossusScattergun3+ColossusLeg2 6=ExtinctionMortar+ColossusQuadLeg3 7=ExtinctionLauncher+ExtinctionArchSpiderLeg 8=ExtinctionRailgun+ExtinctionSpiderLeg 9=ExtinctionScattergun+ColossusLeg3
+PLAY FEET page 3 stand mech=4 ColossusSpiderLeg3: -0.4 -0.4 -0.4 -0.4
+PLAY FEET page 3 stand mech=3 ColossusArchSpiderLeg3: 2.0 2.0 2.0 2.0
+PLAY FEET page 3 stand mech=2 ColossusQuadLeg2: -0.3 -0.3
+PLAY FEET page 3 stand mech=5 ColossusLeg2: 0.0 0.0
+PLAY FEET page 3 stand mech=1 CataclysmSkateLeg: -0.7 -0.7
+PLAY FEET page 3 stand mech=9 ColossusLeg3: -0.8 -0.8
+PLAY FEET page 3 stand mech=7 ExtinctionArchSpiderLeg: 2.0 2.0 2.0 2.0
+PLAY FEET page 3 stand mech=6 ColossusQuadLeg3: -0.5 -0.5
+PLAY FEET page 3 stand mech=8 ExtinctionSpiderLeg: -0.7 -0.6 -0.6 -0.7
+PLAY FEET page 3 sweep mech=4 ColossusSpiderLeg3: 0.1 0.1 0.1 0.1
+PLAY FEET page 3 sweep mech=3 ColossusArchSpiderLeg3: 0.0 0.0 0.0 0.0
+PLAY FEET page 3 sweep mech=2 ColossusQuadLeg2: 0.0 0.0
+PLAY FEET page 3 sweep mech=5 ColossusLeg2: 1.0 1.0
+PLAY FEET page 3 sweep mech=1 CataclysmSkateLeg: 0.0 0.0
+PLAY FEET page 3 sweep mech=9 ColossusLeg3: 0.3 0.3
+PLAY FEET page 3 sweep mech=7 ExtinctionArchSpiderLeg: 2.2 2.2 2.2 2.2
+PLAY FEET page 3 sweep mech=6 ColossusQuadLeg3: 0.0 0.0
+PLAY FEET page 3 sweep mech=8 ExtinctionSpiderLeg: -0.0 -0.0 -0.0 -0.0
+PLAY page 3 after 37 s (so far)
+PLAY ColossusScattergun2 left model=ColossusScattergun2 shots=7 muzzle=-0.0 mech=1
+PLAY ColossusScattergun2 right model=ColossusScattergun2 shots=7 muzzle=-0.0 mech=1
+PLAY ColossusScattergun2 top model=ColossusScattergun2 shots=6 muzzle=-0.2 mech=1
+PLAY CataclysmSkateLeg model=CataclysmSkateLeg walks=393 tilt=0 foot=0.7 mech=1
+PLAY ColossusMortar3 left model=ColossusMortar3 shots=4 mech=2
+PLAY ColossusMortar3 right model=ColossusMortar3 shots=5 mech=2
+PLAY ColossusMortar3 top model=ColossusMortar3 shots=4 mech=2
+PLAY ColossusQuadLeg2 model=ColossusQuadLeg2 walks=443 tilt=4 foot=0.3 mech=2
+PLAY ColossusLauncher3 left model=ColossusLauncher3 shots=38 mech=3
+PLAY ColossusLauncher3 right model=ColossusLauncher3 shots=38 mech=3
+PLAY ColossusLauncher3 top model=ColossusLauncher3 shots=37 mech=3
+PLAY ColossusArchSpiderLeg3 model=ColossusArchSpiderLeg3 walks=520 tilt=0 foot=2.0 mech=3
+PLAY ColossusRailgun3 left model=ColossusRailgun3 shots=2 mech=4
+PLAY ColossusRailgun3 right model=ColossusRailgun3 shots=2 mech=4
+PLAY ColossusRailgun3 top model=ColossusRailgun3 shots=2 mech=4
+PLAY ColossusSpiderLeg3 model=ColossusSpiderLeg3 walks=520 tilt=0 foot=0.4 mech=4
+PLAY ColossusScattergun3 left model=ColossusScattergun3 shots=7 muzzle=-0.0 mech=5
+PLAY ColossusScattergun3 right model=ColossusScattergun3 shots=7 muzzle=0.0 mech=5
+PLAY ColossusScattergun3 top model=ColossusScattergun3 shots=6 muzzle=-0.1 mech=5
+PLAY ColossusLeg2 model=ColossusLeg2 walks=432 tilt=0 foot=1.0 mech=5
+PLAY ExtinctionMortar left model=ExtinctionMortar shots=4 mech=6
+PLAY ExtinctionMortar right model=ExtinctionMortar shots=5 mech=6
+PLAY ExtinctionMortar top model=ExtinctionMortar shots=4 mech=6
+PLAY ColossusQuadLeg3 model=ColossusQuadLeg3 walks=443 tilt=4 foot=0.5 mech=6
+PLAY ExtinctionLauncher left model=ExtinctionLauncher shots=22 mech=7
+PLAY ExtinctionLauncher right model=ExtinctionLauncher shots=24 mech=7
+PLAY ExtinctionLauncher top model=ExtinctionLauncher shots=22 mech=7
+PLAY ExtinctionArchSpiderLeg model=ExtinctionArchSpiderLeg walks=794 tilt=0 foot=2.2 mech=7
+PLAY ExtinctionRailgun left model=ExtinctionRailgun shots=2 mech=8
+PLAY ExtinctionRailgun right model=ExtinctionRailgun shots=2 mech=8
+PLAY ExtinctionRailgun top model=ExtinctionRailgun shots=2 mech=8
+PLAY ExtinctionSpiderLeg model=ExtinctionSpiderLeg walks=794 tilt=0 foot=0.7 mech=8
+PLAY ExtinctionScattergun left model=ExtinctionScattergun shots=7 muzzle=0.1 mech=9
+PLAY ExtinctionScattergun right model=ExtinctionScattergun shots=7 muzzle=0.1 mech=9
+PLAY ExtinctionScattergun top model=ExtinctionScattergun shots=6 muzzle=-0.1 mech=9
+PLAY ColossusLeg3 model=ColossusLeg3 walks=432 tilt=0 foot=0.8 mech=9
+PLAY page 3 is measured
+PLAY page 3 after 59 s
+PLAY ColossusScattergun2 left model=ColossusScattergun2 shots=10 muzzle=-0.0 mech=1
+PLAY ColossusScattergun2 right model=ColossusScattergun2 shots=10 muzzle=-0.0 mech=1
+PLAY ColossusScattergun2 top model=ColossusScattergun2 shots=9 muzzle=-0.2 mech=1
+PLAY CataclysmSkateLeg model=CataclysmSkateLeg walks=578 tilt=0 foot=0.7 mech=1
+PLAY ColossusMortar3 left model=ColossusMortar3 shots=6 mech=2
+PLAY ColossusMortar3 right model=ColossusMortar3 shots=7 mech=2
+PLAY ColossusMortar3 top model=ColossusMortar3 shots=6 mech=2
+PLAY ColossusQuadLeg2 model=ColossusQuadLeg2 walks=598 tilt=4 foot=0.3 mech=2
+PLAY ColossusLauncher3 left model=ColossusLauncher3 shots=55 mech=3
+PLAY ColossusLauncher3 right model=ColossusLauncher3 shots=55 mech=3
+PLAY ColossusLauncher3 top model=ColossusLauncher3 shots=54 mech=3
+PLAY ColossusArchSpiderLeg3 model=ColossusArchSpiderLeg3 walks=714 tilt=0 foot=2.0 mech=3
+PLAY ColossusRailgun3 left model=ColossusRailgun3 shots=3 mech=4
+PLAY ColossusRailgun3 right model=ColossusRailgun3 shots=3 mech=4
+PLAY ColossusRailgun3 top model=ColossusRailgun3 shots=3 mech=4
+PLAY ColossusSpiderLeg3 model=ColossusSpiderLeg3 walks=714 tilt=0 foot=0.4 mech=4
+PLAY ColossusScattergun3 left model=ColossusScattergun3 shots=10 muzzle=-0.0 mech=5
+PLAY ColossusScattergun3 right model=ColossusScattergun3 shots=10 muzzle=0.0 mech=5
+PLAY ColossusScattergun3 top model=ColossusScattergun3 shots=9 muzzle=-0.1 mech=5
+PLAY ColossusLeg2 model=ColossusLeg2 walks=580 tilt=0 foot=1.0 mech=5
+PLAY ExtinctionMortar left model=ExtinctionMortar shots=6 mech=6
+PLAY ExtinctionMortar right model=ExtinctionMortar shots=7 mech=6
+PLAY ExtinctionMortar top model=ExtinctionMortar shots=6 mech=6
+PLAY ColossusQuadLeg3 model=ColossusQuadLeg3 walks=597 tilt=4 foot=0.5 mech=6
+PLAY ExtinctionLauncher left model=ExtinctionLauncher shots=32 mech=7
+PLAY ExtinctionLauncher right model=ExtinctionLauncher shots=35 mech=7
+PLAY ExtinctionLauncher top model=ExtinctionLauncher shots=32 mech=7
+PLAY ExtinctionArchSpiderLeg model=ExtinctionArchSpiderLeg walks=1175 tilt=0 foot=2.2 mech=7
+PLAY ExtinctionRailgun left model=ExtinctionRailgun shots=3 mech=8
+PLAY ExtinctionRailgun right model=ExtinctionRailgun shots=3 mech=8
+PLAY ExtinctionRailgun top model=ExtinctionRailgun shots=3 mech=8
+PLAY ExtinctionSpiderLeg model=ExtinctionSpiderLeg walks=1175 tilt=0 foot=0.7 mech=8
+PLAY ExtinctionScattergun left model=ExtinctionScattergun shots=10 muzzle=0.1 mech=9
+PLAY ExtinctionScattergun right model=ExtinctionScattergun shots=10 muzzle=0.1 mech=9
+PLAY ExtinctionScattergun top model=ExtinctionScattergun shots=9 muzzle=-0.1 mech=9
+PLAY ColossusLeg3 model=ColossusLeg3 walks=580 tilt=0 foot=0.8 mech=9
+PLAY page 4 of 15 is up: 1=ExtinctionMortar2+WarlordReverseLeg 2=ExtinctionLauncher2+ExtinctionArchSpiderLeg2 3=ExtinctionMortar3+ExtinctionSpiderLeg2 4=ExtinctionScattergun2+ExtinctionQuadLeg 5=ExtinctionRailgun2+ExtinctionLeg2 6=ExtinctionLauncher3+ExtinctionArchSpiderLeg3 7=ForbiddenMortar+ExtinctionSpiderLeg3 8=ExtinctionScattergun3+ExtinctionQuadLeg2 9=ExtinctionRailgun3+ForbiddenArchSpiderLeg
+PLAY FEET page 4 stand mech=5 ExtinctionLeg2: -1.4 -1.4
+PLAY FEET page 4 stand mech=4 ExtinctionQuadLeg: -0.6 -0.6
+PLAY FEET page 4 stand mech=1 WarlordReverseLeg: -1.1 -1.1
+PLAY FEET page 4 stand mech=9 ForbiddenArchSpiderLeg: 2.7 2.7 2.7 2.7
+PLAY FEET page 4 stand mech=8 ExtinctionQuadLeg2: -0.4 0.8
+PLAY FEET page 4 stand mech=2 ExtinctionArchSpiderLeg2: 1.7 1.7 1.7 1.7
+PLAY FEET page 4 stand mech=7 ExtinctionSpiderLeg3: -0.7 -0.7 -0.7 -0.7
+PLAY FEET page 4 stand mech=3 ExtinctionSpiderLeg2: -0.7 -0.7 -0.7 -0.7
+PLAY FEET page 4 stand mech=6 ExtinctionArchSpiderLeg3: 1.4 1.4 1.4 1.4
+PLAY FEET page 4 sweep mech=5 ExtinctionLeg2: 0.0 0.0
+PLAY FEET page 4 sweep mech=4 ExtinctionQuadLeg: -0.0 -0.0
+PLAY FEET page 4 sweep mech=1 WarlordReverseLeg: -0.0 -0.0
+PLAY FEET page 4 sweep mech=9 ForbiddenArchSpiderLeg: 2.9 2.9 2.9 2.9
+PLAY FEET page 4 sweep mech=8 ExtinctionQuadLeg2: 0.5 0.5
+PLAY FEET page 4 sweep mech=2 ExtinctionArchSpiderLeg2: 1.9 1.9 1.9 1.9
+PLAY FEET page 4 sweep mech=7 ExtinctionSpiderLeg3: 0.0 0.0 0.0 0.0
+PLAY FEET page 4 sweep mech=3 ExtinctionSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 4 sweep mech=6 ExtinctionArchSpiderLeg3: 1.7 1.7 1.7 1.7
+PLAY page 4 after 37 s (so far)
+PLAY ExtinctionMortar2 left model=ExtinctionMortar2 shots=4 mech=1
+PLAY ExtinctionMortar2 right model=ExtinctionMortar2 shots=5 mech=1
+PLAY ExtinctionMortar2 top model=ExtinctionMortar2 shots=4 mech=1
+PLAY WarlordReverseLeg model=WarlordReverseLeg walks=560 tilt=0 foot=1.1 mech=1
+PLAY ExtinctionLauncher2 left model=ExtinctionLauncher2 shots=22 mech=2
+PLAY ExtinctionLauncher2 right model=ExtinctionLauncher2 shots=24 mech=2
+PLAY ExtinctionLauncher2 top model=ExtinctionLauncher2 shots=22 mech=2
+PLAY ExtinctionArchSpiderLeg2 model=ExtinctionArchSpiderLeg2 walks=808 tilt=0 foot=1.9 mech=2
+PLAY ExtinctionMortar3 left model=ExtinctionMortar3 shots=4 mech=3
+PLAY ExtinctionMortar3 right model=ExtinctionMortar3 shots=5 mech=3
+PLAY ExtinctionMortar3 top model=ExtinctionMortar3 shots=4 mech=3
+PLAY ExtinctionSpiderLeg2 model=ExtinctionSpiderLeg2 walks=808 tilt=0 foot=0.7 mech=3
+PLAY ExtinctionScattergun2 left model=ExtinctionScattergun2 shots=7 muzzle=0.1 mech=4
+PLAY ExtinctionScattergun2 right model=ExtinctionScattergun2 shots=7 muzzle=0.1 mech=4
+PLAY ExtinctionScattergun2 top model=ExtinctionScattergun2 shots=6 muzzle=-0.1 mech=4
+PLAY ExtinctionQuadLeg model=ExtinctionQuadLeg walks=434 tilt=3 foot=1.2 mech=4
+PLAY ExtinctionRailgun2 left model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionRailgun2 right model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionRailgun2 top model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionLeg2 model=ExtinctionLeg2 walks=435 tilt=0 foot=1.4 mech=5
+PLAY ExtinctionLauncher3 left model=ExtinctionLauncher3 shots=22 mech=6
+PLAY ExtinctionLauncher3 right model=ExtinctionLauncher3 shots=24 mech=6
+PLAY ExtinctionLauncher3 top model=ExtinctionLauncher3 shots=22 mech=6
+PLAY ExtinctionArchSpiderLeg3 model=ExtinctionArchSpiderLeg3 walks=808 tilt=0 foot=1.7 mech=6
+PLAY ForbiddenMortar left model=ForbiddenMortar shots=4 mech=7
+PLAY ForbiddenMortar right model=ForbiddenMortar shots=5 mech=7
+PLAY ForbiddenMortar top model=ForbiddenMortar shots=4 mech=7
+PLAY ExtinctionSpiderLeg3 model=ExtinctionSpiderLeg3 walks=808 tilt=0 foot=0.7 mech=7
+PLAY ExtinctionScattergun3 left model=ExtinctionScattergun3 shots=7 muzzle=0.1 mech=8
+PLAY ExtinctionScattergun3 right model=ExtinctionScattergun3 shots=7 muzzle=0.1 mech=8
+PLAY ExtinctionScattergun3 top model=ExtinctionScattergun3 shots=6 muzzle=-0.2 mech=8
+PLAY ExtinctionQuadLeg2 model=ExtinctionQuadLeg2 walks=435 tilt=3 foot=3.1 mech=8
+PLAY ExtinctionRailgun3 left model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ExtinctionRailgun3 right model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ExtinctionRailgun3 top model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ForbiddenArchSpiderLeg model=ForbiddenArchSpiderLeg walks=533 tilt=0 foot=2.9 mech=9
+PLAY page 4 is measured
+PLAY page 4 after 38 s
+PLAY ExtinctionMortar2 left model=ExtinctionMortar2 shots=4 mech=1
+PLAY ExtinctionMortar2 right model=ExtinctionMortar2 shots=5 mech=1
+PLAY ExtinctionMortar2 top model=ExtinctionMortar2 shots=4 mech=1
+PLAY WarlordReverseLeg model=WarlordReverseLeg walks=581 tilt=0 foot=1.1 mech=1
+PLAY ExtinctionLauncher2 left model=ExtinctionLauncher2 shots=22 mech=2
+PLAY ExtinctionLauncher2 right model=ExtinctionLauncher2 shots=24 mech=2
+PLAY ExtinctionLauncher2 top model=ExtinctionLauncher2 shots=22 mech=2
+PLAY ExtinctionArchSpiderLeg2 model=ExtinctionArchSpiderLeg2 walks=891 tilt=0 foot=1.9 mech=2
+PLAY ExtinctionMortar3 left model=ExtinctionMortar3 shots=4 mech=3
+PLAY ExtinctionMortar3 right model=ExtinctionMortar3 shots=5 mech=3
+PLAY ExtinctionMortar3 top model=ExtinctionMortar3 shots=4 mech=3
+PLAY ExtinctionSpiderLeg2 model=ExtinctionSpiderLeg2 walks=891 tilt=0 foot=0.7 mech=3
+PLAY ExtinctionScattergun2 left model=ExtinctionScattergun2 shots=7 muzzle=0.1 mech=4
+PLAY ExtinctionScattergun2 right model=ExtinctionScattergun2 shots=7 muzzle=0.1 mech=4
+PLAY ExtinctionScattergun2 top model=ExtinctionScattergun2 shots=6 muzzle=-0.1 mech=4
+PLAY ExtinctionQuadLeg model=ExtinctionQuadLeg walks=435 tilt=3 foot=1.2 mech=4
+PLAY ExtinctionRailgun2 left model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionRailgun2 right model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionRailgun2 top model=ExtinctionRailgun2 shots=2 mech=5
+PLAY ExtinctionLeg2 model=ExtinctionLeg2 walks=435 tilt=0 foot=1.4 mech=5
+PLAY ExtinctionLauncher3 left model=ExtinctionLauncher3 shots=22 mech=6
+PLAY ExtinctionLauncher3 right model=ExtinctionLauncher3 shots=24 mech=6
+PLAY ExtinctionLauncher3 top model=ExtinctionLauncher3 shots=22 mech=6
+PLAY ExtinctionArchSpiderLeg3 model=ExtinctionArchSpiderLeg3 walks=891 tilt=0 foot=1.7 mech=6
+PLAY ForbiddenMortar left model=ForbiddenMortar shots=4 mech=7
+PLAY ForbiddenMortar right model=ForbiddenMortar shots=5 mech=7
+PLAY ForbiddenMortar top model=ForbiddenMortar shots=4 mech=7
+PLAY ExtinctionSpiderLeg3 model=ExtinctionSpiderLeg3 walks=891 tilt=0 foot=0.7 mech=7
+PLAY ExtinctionScattergun3 left model=ExtinctionScattergun3 shots=7 muzzle=0.1 mech=8
+PLAY ExtinctionScattergun3 right model=ExtinctionScattergun3 shots=7 muzzle=0.1 mech=8
+PLAY ExtinctionScattergun3 top model=ExtinctionScattergun3 shots=6 muzzle=-0.2 mech=8
+PLAY ExtinctionQuadLeg2 model=ExtinctionQuadLeg2 walks=435 tilt=3 foot=3.1 mech=8
+PLAY ExtinctionRailgun3 left model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ExtinctionRailgun3 right model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ExtinctionRailgun3 top model=ExtinctionRailgun3 shots=2 mech=9
+PLAY ForbiddenArchSpiderLeg model=ForbiddenArchSpiderLeg walks=535 tilt=0 foot=2.9 mech=9
+PLAY page 5 of 15 is up: 1=ForbiddenLauncher+ForbiddenSpiderLeg 2=ForbiddenMortar2+ExtinctionLeg3 3=ForbiddenScattergun+ExtinctionQuadLeg3 4=ForbiddenRailgun2+ForbiddenArchSpiderLeg2 5=ForbiddenLauncher2+ForbiddenSpiderLeg2 6=ForbiddenMortar3+ForbiddenLeg 7=ForbiddenScattergun2+ForbiddenQuadLeg 8=GodMortar+ForbiddenArchSpiderLeg3 9=ForbiddenLauncher3+ForbiddenSpiderLeg3
+PLAY FEET page 5 stand mech=3 ExtinctionQuadLeg3: -0.7 -0.7
+PLAY FEET page 5 stand mech=6 ForbiddenLeg: -1.6 -1.6
+PLAY FEET page 5 stand mech=5 ForbiddenSpiderLeg2: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 5 stand mech=7 ForbiddenQuadLeg: 0.0 0.1
+PLAY FEET page 5 stand mech=8 ForbiddenArchSpiderLeg3: 2.9 2.9 2.9 2.9
+PLAY FEET page 5 stand mech=4 ForbiddenArchSpiderLeg2: 2.9 2.9 2.9 2.9
+PLAY FEET page 5 stand mech=1 ForbiddenSpiderLeg: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 5 stand mech=9 ForbiddenSpiderLeg3: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 5 stand mech=2 ExtinctionLeg3: -1.1 -1.1
+PLAY FEET page 5 sweep mech=3 ExtinctionQuadLeg3: -0.0 -0.0
+PLAY FEET page 5 sweep mech=6 ForbiddenLeg: 0.2 0.2
+PLAY FEET page 5 sweep mech=5 ForbiddenSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 5 sweep mech=7 ForbiddenQuadLeg: -0.0 -0.0
+PLAY FEET page 5 sweep mech=8 ForbiddenArchSpiderLeg3: 3.2 3.2 3.2 3.2
+PLAY FEET page 5 sweep mech=4 ForbiddenArchSpiderLeg2: 2.8 2.8 2.8 2.8
+PLAY FEET page 5 sweep mech=1 ForbiddenSpiderLeg: 0.1 0.1 0.1 0.1
+PLAY FEET page 5 sweep mech=9 ForbiddenSpiderLeg3: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 5 sweep mech=2 ExtinctionLeg3: -0.0 -0.0
+PLAY page 5 after 37 s (so far)
+PLAY ForbiddenLauncher left model=ForbiddenLauncher shots=22 mech=1
+PLAY ForbiddenLauncher right model=ForbiddenLauncher shots=24 mech=1
+PLAY ForbiddenLauncher top model=ForbiddenLauncher shots=22 mech=1
+PLAY ForbiddenSpiderLeg model=ForbiddenSpiderLeg walks=533 tilt=0 foot=0.6 mech=1
+PLAY ForbiddenMortar2 left model=ForbiddenMortar2 shots=4 mech=2
+PLAY ForbiddenMortar2 right model=ForbiddenMortar2 shots=5 mech=2
+PLAY ForbiddenMortar2 top model=ForbiddenMortar2 shots=4 mech=2
+PLAY ExtinctionLeg3 model=ExtinctionLeg3 walks=443 tilt=0 foot=1.1 mech=2
+PLAY ForbiddenScattergun left model=ForbiddenScattergun shots=7 muzzle=-0.0 mech=3
+PLAY ForbiddenScattergun right model=ForbiddenScattergun shots=7 muzzle=-0.0 mech=3
+PLAY ForbiddenScattergun top model=ForbiddenScattergun shots=6 muzzle=-0.1 mech=3
+PLAY ExtinctionQuadLeg3 model=ExtinctionQuadLeg3 walks=435 tilt=3 foot=0.7 mech=3
+PLAY ForbiddenRailgun2 left model=ForbiddenRailgun2 shots=2 mech=4
+PLAY ForbiddenRailgun2 right model=ForbiddenRailgun2 shots=4 mech=4
+PLAY ForbiddenRailgun2 top model=ForbiddenRailgun2 shots=2 mech=4
+PLAY ForbiddenArchSpiderLeg2 model=ForbiddenArchSpiderLeg2 walks=533 tilt=0 foot=2.9 mech=4
+PLAY ForbiddenLauncher2 left model=ForbiddenLauncher2 shots=22 mech=5
+PLAY ForbiddenLauncher2 right model=ForbiddenLauncher2 shots=24 mech=5
+PLAY ForbiddenLauncher2 top model=ForbiddenLauncher2 shots=22 mech=5
+PLAY ForbiddenSpiderLeg2 model=ForbiddenSpiderLeg2 walks=533 tilt=0 foot=0.0 mech=5
+PLAY ForbiddenMortar3 left model=ForbiddenMortar3 shots=4 mech=6
+PLAY ForbiddenMortar3 right model=ForbiddenMortar3 shots=5 mech=6
+PLAY ForbiddenMortar3 top model=ForbiddenMortar3 shots=4 mech=6
+PLAY ForbiddenLeg model=ForbiddenLeg walks=1072 tilt=0 foot=1.6 mech=6
+PLAY ForbiddenScattergun2 left model=ForbiddenScattergun2 shots=7 muzzle=-0.0 mech=7
+PLAY ForbiddenScattergun2 right model=ForbiddenScattergun2 shots=7 muzzle=-0.0 mech=7
+PLAY ForbiddenScattergun2 top model=ForbiddenScattergun2 shots=6 muzzle=-0.2 mech=7
+PLAY ForbiddenQuadLeg model=ForbiddenQuadLeg walks=435 tilt=3 foot=0.1 mech=7
+PLAY GodMortar left model=GodMortar shots=4 mech=8
+PLAY GodMortar right model=GodMortar shots=4 mech=8
+PLAY GodMortar top model=GodMortar shots=2 mech=8
+PLAY ForbiddenArchSpiderLeg3 model=ForbiddenArchSpiderLeg3 walks=533 tilt=0 foot=3.2 mech=8
+PLAY ForbiddenLauncher3 left model=ForbiddenLauncher3 shots=22 mech=9
+PLAY ForbiddenLauncher3 right model=ForbiddenLauncher3 shots=24 mech=9
+PLAY ForbiddenLauncher3 top model=ForbiddenLauncher3 shots=22 mech=9
+PLAY ForbiddenSpiderLeg3 model=ForbiddenSpiderLeg3 walks=533 tilt=0 foot=0.6 mech=9
+PLAY page 5 is measured
+PLAY page 5 after 63 s
+PLAY ForbiddenLauncher left model=ForbiddenLauncher shots=32 mech=1
+PLAY ForbiddenLauncher right model=ForbiddenLauncher shots=35 mech=1
+PLAY ForbiddenLauncher top model=ForbiddenLauncher shots=32 mech=1
+PLAY ForbiddenSpiderLeg model=ForbiddenSpiderLeg walks=712 tilt=0 foot=0.6 mech=1
+PLAY ForbiddenMortar2 left model=ForbiddenMortar2 shots=6 mech=2
+PLAY ForbiddenMortar2 right model=ForbiddenMortar2 shots=7 mech=2
+PLAY ForbiddenMortar2 top model=ForbiddenMortar2 shots=6 mech=2
+PLAY ExtinctionLeg3 model=ExtinctionLeg3 walks=590 tilt=0 foot=1.2 mech=2
+PLAY ForbiddenScattergun left model=ForbiddenScattergun shots=10 muzzle=-0.0 mech=3
+PLAY ForbiddenScattergun right model=ForbiddenScattergun shots=10 muzzle=-0.0 mech=3
+PLAY ForbiddenScattergun top model=ForbiddenScattergun shots=9 muzzle=-0.1 mech=3
+PLAY ExtinctionQuadLeg3 model=ExtinctionQuadLeg3 walks=580 tilt=3 foot=0.7 mech=3
+PLAY ForbiddenRailgun2 left model=ForbiddenRailgun2 shots=3 mech=4
+PLAY ForbiddenRailgun2 right model=ForbiddenRailgun2 shots=6 mech=4
+PLAY ForbiddenRailgun2 top model=ForbiddenRailgun2 shots=3 mech=4
+PLAY ForbiddenArchSpiderLeg2 model=ForbiddenArchSpiderLeg2 walks=712 tilt=0 foot=2.9 mech=4
+PLAY ForbiddenLauncher2 left model=ForbiddenLauncher2 shots=32 mech=5
+PLAY ForbiddenLauncher2 right model=ForbiddenLauncher2 shots=35 mech=5
+PLAY ForbiddenLauncher2 top model=ForbiddenLauncher2 shots=32 mech=5
+PLAY ForbiddenSpiderLeg2 model=ForbiddenSpiderLeg2 walks=712 tilt=0 foot=0.0 mech=5
+PLAY ForbiddenMortar3 left model=ForbiddenMortar3 shots=6 mech=6
+PLAY ForbiddenMortar3 right model=ForbiddenMortar3 shots=7 mech=6
+PLAY ForbiddenMortar3 top model=ForbiddenMortar3 shots=6 mech=6
+PLAY ForbiddenLeg model=ForbiddenLeg walks=1660 tilt=0 foot=1.6 mech=6
+PLAY ForbiddenScattergun2 left model=ForbiddenScattergun2 shots=10 muzzle=-0.0 mech=7
+PLAY ForbiddenScattergun2 right model=ForbiddenScattergun2 shots=10 muzzle=-0.0 mech=7
+PLAY ForbiddenScattergun2 top model=ForbiddenScattergun2 shots=9 muzzle=-0.2 mech=7
+PLAY ForbiddenQuadLeg model=ForbiddenQuadLeg walks=580 tilt=3 foot=1.6 mech=7
+PLAY GodMortar left model=GodMortar shots=5 mech=8
+PLAY GodMortar right model=GodMortar shots=6 mech=8
+PLAY GodMortar top model=GodMortar shots=3 mech=8
+PLAY ForbiddenArchSpiderLeg3 model=ForbiddenArchSpiderLeg3 walks=712 tilt=0 foot=3.2 mech=8
+PLAY ForbiddenLauncher3 left model=ForbiddenLauncher3 shots=32 mech=9
+PLAY ForbiddenLauncher3 right model=ForbiddenLauncher3 shots=35 mech=9
+PLAY ForbiddenLauncher3 top model=ForbiddenLauncher3 shots=32 mech=9
+PLAY ForbiddenSpiderLeg3 model=ForbiddenSpiderLeg3 walks=712 tilt=0 foot=0.6 mech=9
+PLAY page 6 of 15 is up: 1=ForbiddenRailgun3+ForbiddenLeg2 2=ForbiddenScattergun3+ForbiddenQuadLeg2 3=GodMortar2+GodArchSpiderLeg 4=GodLauncher+GodSpiderLeg 5=GodRailgun+ForbiddenLeg3 6=GodScattergun2+ForbiddenQuadLeg3 7=GodMortar3+GodArchSpiderLeg2 8=GodLauncher2+GodSpiderLeg2 9=GodRailgun2+ColossusSkateLeg
+PLAY FEET page 6 stand mech=9 ColossusSkateLeg: -1.2 -1.2
+PLAY FEET page 6 stand mech=3 GodArchSpiderLeg: 0.2 0.2 0.2 0.2
+PLAY FEET page 6 stand mech=4 GodSpiderLeg: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 6 stand mech=7 GodArchSpiderLeg2: 1.7 1.8 1.8 1.7
+PLAY FEET page 6 stand mech=8 GodSpiderLeg2: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 6 stand mech=5 ForbiddenLeg3: -1.7 -1.7
+PLAY FEET page 6 stand mech=1 ForbiddenLeg2: -1.3 -1.3
+PLAY FEET page 6 stand mech=2 ForbiddenQuadLeg2: -0.4 -0.5
+PLAY FEET page 6 stand mech=6 ForbiddenQuadLeg3: -0.5 -0.6
+PLAY FEET page 6 sweep mech=9 ColossusSkateLeg: 0.0 0.0
+PLAY FEET page 6 sweep mech=3 GodArchSpiderLeg: 0.0 0.0 0.0 0.0
+PLAY FEET page 6 sweep mech=4 GodSpiderLeg: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 6 sweep mech=7 GodArchSpiderLeg2: 2.0 2.0 2.0 2.0
+PLAY FEET page 6 sweep mech=8 GodSpiderLeg2: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 6 sweep mech=5 ForbiddenLeg3: -0.0 -0.0
+PLAY FEET page 6 sweep mech=1 ForbiddenLeg2: 0.5 0.5
+PLAY FEET page 6 sweep mech=2 ForbiddenQuadLeg2: 0.0 0.0
+PLAY FEET page 6 sweep mech=6 ForbiddenQuadLeg3: -0.0 -0.0
+PLAY page 6 after 37 s (so far)
+PLAY ForbiddenRailgun3 left model=ForbiddenRailgun3 shots=2 mech=1
+PLAY ForbiddenRailgun3 right model=ForbiddenRailgun3 shots=4 mech=1
+PLAY ForbiddenRailgun3 top model=ForbiddenRailgun3 shots=2 mech=1
+PLAY ForbiddenLeg2 model=ForbiddenLeg2 walks=990 tilt=0 foot=1.3 mech=1
+PLAY ForbiddenScattergun3 left model=ForbiddenScattergun3 shots=7 muzzle=-0.0 mech=2
+PLAY ForbiddenScattergun3 right model=ForbiddenScattergun3 shots=7 muzzle=-0.0 mech=2
+PLAY ForbiddenScattergun3 top model=ForbiddenScattergun3 shots=6 muzzle=-0.2 mech=2
+PLAY ForbiddenQuadLeg2 model=ForbiddenQuadLeg2 walks=438 tilt=4 foot=0.5 mech=2
+PLAY GodMortar2 left model=GodMortar2 shots=3 mech=3
+PLAY GodMortar2 right model=GodMortar2 shots=4 mech=3
+PLAY GodMortar2 top model=GodMortar2 shots=2 mech=3
+PLAY GodArchSpiderLeg model=GodArchSpiderLeg walks=613 tilt=0 foot=0.2 mech=3
+PLAY GodLauncher left model=GodLauncher shots=38 mech=4
+PLAY GodLauncher right model=GodLauncher shots=38 mech=4
+PLAY GodLauncher top model=GodLauncher shots=37 mech=4
+PLAY GodSpiderLeg model=GodSpiderLeg walks=613 tilt=0 foot=0.6 mech=4
+PLAY GodRailgun left model=GodRailgun shots=4 mech=5
+PLAY GodRailgun right model=GodRailgun shots=5 mech=5
+PLAY GodRailgun top model=GodRailgun shots=4 mech=5
+PLAY ForbiddenLeg3 model=ForbiddenLeg3 walks=990 tilt=0 foot=1.7 mech=5
+PLAY GodScattergun2 left model=GodScattergun2 shots=7 muzzle=0.1 mech=6
+PLAY GodScattergun2 right model=GodScattergun2 shots=7 muzzle=0.1 mech=6
+PLAY GodScattergun2 top model=GodScattergun2 shots=6 muzzle=-0.2 mech=6
+PLAY ForbiddenQuadLeg3 model=ForbiddenQuadLeg3 walks=438 tilt=4 foot=0.5 mech=6
+PLAY GodMortar3 left model=GodMortar3 shots=3 mech=7
+PLAY GodMortar3 right model=GodMortar3 shots=4 mech=7
+PLAY GodMortar3 top model=GodMortar3 shots=2 mech=7
+PLAY GodArchSpiderLeg2 model=GodArchSpiderLeg2 walks=613 tilt=0 foot=2.0 mech=7
+PLAY GodLauncher2 left model=GodLauncher2 shots=38 mech=8
+PLAY GodLauncher2 right model=GodLauncher2 shots=38 mech=8
+PLAY GodLauncher2 top model=GodLauncher2 shots=37 mech=8
+PLAY GodSpiderLeg2 model=GodSpiderLeg2 walks=613 tilt=0 foot=0.6 mech=8
+PLAY GodRailgun2 left model=GodRailgun2 shots=4 mech=9
+PLAY GodRailgun2 right model=GodRailgun2 shots=5 mech=9
+PLAY GodRailgun2 top model=GodRailgun2 shots=4 mech=9
+PLAY ColossusSkateLeg model=ColossusSkateLeg walks=414 tilt=0 foot=1.2 mech=9
+PLAY page 6 is measured
+PLAY page 6 after 37 s
+PLAY ForbiddenRailgun3 left model=ForbiddenRailgun3 shots=2 mech=1
+PLAY ForbiddenRailgun3 right model=ForbiddenRailgun3 shots=4 mech=1
+PLAY ForbiddenRailgun3 top model=ForbiddenRailgun3 shots=2 mech=1
+PLAY ForbiddenLeg2 model=ForbiddenLeg2 walks=1010 tilt=0 foot=1.3 mech=1
+PLAY ForbiddenScattergun3 left model=ForbiddenScattergun3 shots=7 muzzle=-0.0 mech=2
+PLAY ForbiddenScattergun3 right model=ForbiddenScattergun3 shots=7 muzzle=-0.0 mech=2
+PLAY ForbiddenScattergun3 top model=ForbiddenScattergun3 shots=6 muzzle=-0.2 mech=2
+PLAY ForbiddenQuadLeg2 model=ForbiddenQuadLeg2 walks=438 tilt=4 foot=0.5 mech=2
+PLAY GodMortar2 left model=GodMortar2 shots=3 mech=3
+PLAY GodMortar2 right model=GodMortar2 shots=4 mech=3
+PLAY GodMortar2 top model=GodMortar2 shots=2 mech=3
+PLAY GodArchSpiderLeg model=GodArchSpiderLeg walks=626 tilt=0 foot=0.2 mech=3
+PLAY GodLauncher left model=GodLauncher shots=38 mech=4
+PLAY GodLauncher right model=GodLauncher shots=38 mech=4
+PLAY GodLauncher top model=GodLauncher shots=37 mech=4
+PLAY GodSpiderLeg model=GodSpiderLeg walks=626 tilt=0 foot=0.6 mech=4
+PLAY GodRailgun left model=GodRailgun shots=4 mech=5
+PLAY GodRailgun right model=GodRailgun shots=5 mech=5
+PLAY GodRailgun top model=GodRailgun shots=4 mech=5
+PLAY ForbiddenLeg3 model=ForbiddenLeg3 walks=1010 tilt=0 foot=1.7 mech=5
+PLAY GodScattergun2 left model=GodScattergun2 shots=7 muzzle=0.1 mech=6
+PLAY GodScattergun2 right model=GodScattergun2 shots=7 muzzle=0.1 mech=6
+PLAY GodScattergun2 top model=GodScattergun2 shots=6 muzzle=-0.2 mech=6
+PLAY ForbiddenQuadLeg3 model=ForbiddenQuadLeg3 walks=438 tilt=4 foot=0.5 mech=6
+PLAY GodMortar3 left model=GodMortar3 shots=3 mech=7
+PLAY GodMortar3 right model=GodMortar3 shots=4 mech=7
+PLAY GodMortar3 top model=GodMortar3 shots=2 mech=7
+PLAY GodArchSpiderLeg2 model=GodArchSpiderLeg2 walks=626 tilt=0 foot=2.0 mech=7
+PLAY GodLauncher2 left model=GodLauncher2 shots=38 mech=8
+PLAY GodLauncher2 right model=GodLauncher2 shots=38 mech=8
+PLAY GodLauncher2 top model=GodLauncher2 shots=37 mech=8
+PLAY GodSpiderLeg2 model=GodSpiderLeg2 walks=626 tilt=0 foot=0.6 mech=8
+PLAY GodRailgun2 left model=GodRailgun2 shots=4 mech=9
+PLAY GodRailgun2 right model=GodRailgun2 shots=5 mech=9
+PLAY GodRailgun2 top model=GodRailgun2 shots=4 mech=9
+PLAY ColossusSkateLeg model=ColossusSkateLeg walks=433 tilt=0 foot=1.2 mech=9
+PLAY page 7 of 15 is up: 1=GodScattergun3+GodArchSpiderLeg3 2=MilitaryMortar+GodSpiderLeg3 3=GodLauncher3+GodQuadLeg 4=MilitaryMortar3+GodLeg 5=MilitaryScattergun+MilitaryArchSpiderLeg 6=GodRailgun3+MilitarySpiderLeg 7=MilitaryLauncher2+GodQuadLeg2 8=RiotMortar2+GodLeg2 9=MilitaryScattergun2+MilitaryArchSpiderLeg3
+PLAY FEET page 7 stand mech=4 GodLeg: -1.2 -1.2
+PLAY FEET page 7 stand mech=5 MilitaryArchSpiderLeg: -0.2 -0.2 -0.2 -0.2
+PLAY FEET page 7 stand mech=8 GodLeg2: -1.2 -1.2
+PLAY FEET page 7 stand mech=2 GodSpiderLeg3: -0.2 -0.2 -0.2 -0.2
+PLAY FEET page 7 stand mech=9 MilitaryArchSpiderLeg3: -0.2 -0.3 -0.3 -0.2
+PLAY FEET page 7 stand mech=3 GodQuadLeg: -0.4 -0.4
+PLAY FEET page 7 stand mech=1 GodArchSpiderLeg3: 1.0 1.0 1.0 1.0
+PLAY FEET page 7 stand mech=7 GodQuadLeg2: -0.4 -0.3
+PLAY FEET page 7 stand mech=6 MilitarySpiderLeg: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 7 sweep mech=4 GodLeg: 0.1 0.1
+PLAY FEET page 7 sweep mech=5 MilitaryArchSpiderLeg: 0.0 0.0 0.0 0.0
+PLAY FEET page 7 sweep mech=8 GodLeg2: 0.4 0.4
+PLAY FEET page 7 sweep mech=2 GodSpiderLeg3: 0.5 0.5 0.5 0.5
+PLAY FEET page 7 sweep mech=9 MilitaryArchSpiderLeg3: 0.0 0.0 0.0 0.0
+PLAY FEET page 7 sweep mech=3 GodQuadLeg: 0.0 0.0
+PLAY FEET page 7 sweep mech=1 GodArchSpiderLeg3: 1.2 1.2 1.2 1.2
+PLAY FEET page 7 sweep mech=7 GodQuadLeg2: 0.0 0.0
+PLAY FEET page 7 sweep mech=6 MilitarySpiderLeg: -0.0 -0.0 -0.0 -0.0
+PLAY page 7 after 37 s (so far)
+PLAY GodScattergun3 left model=GodScattergun3 shots=6 muzzle=0.1 mech=1
+PLAY GodScattergun3 right model=GodScattergun3 shots=7 muzzle=0.1 mech=1
+PLAY GodScattergun3 top model=GodScattergun3 shots=6 muzzle=-0.0 mech=1
+PLAY GodArchSpiderLeg3 model=GodArchSpiderLeg3 walks=632 tilt=0 foot=1.2 mech=1
+PLAY MilitaryMortar left model=MilitaryMortar shots=3 mech=2
+PLAY MilitaryMortar right model=MilitaryMortar shots=4 mech=2
+PLAY MilitaryMortar top model=MilitaryMortar shots=2 mech=2
+PLAY GodSpiderLeg3 model=GodSpiderLeg3 walks=632 tilt=0 foot=0.5 mech=2
+PLAY GodLauncher3 left model=GodLauncher3 shots=37 mech=3
+PLAY GodLauncher3 right model=GodLauncher3 shots=38 mech=3
+PLAY GodLauncher3 top model=GodLauncher3 shots=37 mech=3
+PLAY GodQuadLeg model=GodQuadLeg walks=436 tilt=4 foot=0.5 mech=3
+PLAY MilitaryMortar3 left model=MilitaryMortar3 shots=3 mech=4
+PLAY MilitaryMortar3 right model=MilitaryMortar3 shots=4 mech=4
+PLAY MilitaryMortar3 top model=MilitaryMortar3 shots=2 mech=4
+PLAY GodLeg model=GodLeg walks=601 tilt=0 foot=1.2 mech=4
+PLAY MilitaryScattergun left model=MilitaryScattergun shots=6 muzzle=-0.2 mech=5
+PLAY MilitaryScattergun right model=MilitaryScattergun shots=7 muzzle=-0.2 mech=5
+PLAY MilitaryScattergun top model=MilitaryScattergun shots=6 muzzle=-0.4 mech=5
+PLAY MilitaryArchSpiderLeg model=MilitaryArchSpiderLeg walks=856 tilt=0 foot=0.2 mech=5
+PLAY GodRailgun3 left model=GodRailgun3 shots=4 mech=6
+PLAY GodRailgun3 right model=GodRailgun3 shots=5 mech=6
+PLAY GodRailgun3 top model=GodRailgun3 shots=4 mech=6
+PLAY MilitarySpiderLeg model=MilitarySpiderLeg walks=936 tilt=0 foot=0.6 mech=6
+PLAY MilitaryLauncher2 left model=MilitaryLauncher2 shots=22 mech=7
+PLAY MilitaryLauncher2 right model=MilitaryLauncher2 shots=24 mech=7
+PLAY MilitaryLauncher2 top model=MilitaryLauncher2 shots=22 mech=7
+PLAY GodQuadLeg2 model=GodQuadLeg2 walks=436 tilt=4 foot=0.5 mech=7
+PLAY RiotMortar2 left model=RiotMortar2 shots=3 mech=8
+PLAY RiotMortar2 right model=RiotMortar2 shots=4 mech=8
+PLAY RiotMortar2 top model=RiotMortar2 shots=2 mech=8
+PLAY GodLeg2 model=GodLeg2 walks=601 tilt=0 foot=1.2 mech=8
+PLAY MilitaryScattergun2 left model=MilitaryScattergun2 shots=6 muzzle=0.0 mech=9
+PLAY MilitaryScattergun2 right model=MilitaryScattergun2 shots=7 muzzle=-0.0 mech=9
+PLAY MilitaryScattergun2 top model=MilitaryScattergun2 shots=6 muzzle=-0.3 mech=9
+PLAY MilitaryArchSpiderLeg3 model=MilitaryArchSpiderLeg3 walks=856 tilt=0 foot=0.3 mech=9
+PLAY page 7 is measured
+PLAY page 7 after 60 s
+PLAY GodScattergun3 left model=GodScattergun3 shots=9 muzzle=0.1 mech=1
+PLAY GodScattergun3 right model=GodScattergun3 shots=10 muzzle=0.1 mech=1
+PLAY GodScattergun3 top model=GodScattergun3 shots=9 muzzle=-0.0 mech=1
+PLAY GodArchSpiderLeg3 model=GodArchSpiderLeg3 walks=842 tilt=0 foot=1.2 mech=1
+PLAY MilitaryMortar left model=MilitaryMortar shots=4 mech=2
+PLAY MilitaryMortar right model=MilitaryMortar shots=6 mech=2
+PLAY MilitaryMortar top model=MilitaryMortar shots=3 mech=2
+PLAY GodSpiderLeg3 model=GodSpiderLeg3 walks=842 tilt=0 foot=0.5 mech=2
+PLAY GodLauncher3 left model=GodLauncher3 shots=54 mech=3
+PLAY GodLauncher3 right model=GodLauncher3 shots=55 mech=3
+PLAY GodLauncher3 top model=GodLauncher3 shots=54 mech=3
+PLAY GodQuadLeg model=GodQuadLeg walks=581 tilt=4 foot=1.0 mech=3
+PLAY MilitaryMortar3 left model=MilitaryMortar3 shots=4 mech=4
+PLAY MilitaryMortar3 right model=MilitaryMortar3 shots=6 mech=4
+PLAY MilitaryMortar3 top model=MilitaryMortar3 shots=3 mech=4
+PLAY GodLeg model=GodLeg walks=807 tilt=0 foot=1.3 mech=4
+PLAY MilitaryScattergun left model=MilitaryScattergun shots=9 muzzle=-0.2 mech=5
+PLAY MilitaryScattergun right model=MilitaryScattergun shots=10 muzzle=-0.2 mech=5
+PLAY MilitaryScattergun top model=MilitaryScattergun shots=9 muzzle=-0.4 mech=5
+PLAY MilitaryArchSpiderLeg model=MilitaryArchSpiderLeg walks=1186 tilt=0 foot=0.2 mech=5
+PLAY GodRailgun3 left model=GodRailgun3 shots=6 mech=6
+PLAY GodRailgun3 right model=GodRailgun3 shots=7 mech=6
+PLAY GodRailgun3 top model=GodRailgun3 shots=6 mech=6
+PLAY MilitarySpiderLeg model=MilitarySpiderLeg walks=1365 tilt=0 foot=0.6 mech=6
+PLAY MilitaryLauncher2 left model=MilitaryLauncher2 shots=32 mech=7
+PLAY MilitaryLauncher2 right model=MilitaryLauncher2 shots=35 mech=7
+PLAY MilitaryLauncher2 top model=MilitaryLauncher2 shots=32 mech=7
+PLAY GodQuadLeg2 model=GodQuadLeg2 walks=581 tilt=4 foot=0.6 mech=7
+PLAY RiotMortar2 left model=RiotMortar2 shots=4 mech=8
+PLAY RiotMortar2 right model=RiotMortar2 shots=6 mech=8
+PLAY RiotMortar2 top model=RiotMortar2 shots=3 mech=8
+PLAY GodLeg2 model=GodLeg2 walks=807 tilt=0 foot=1.2 mech=8
+PLAY MilitaryScattergun2 left model=MilitaryScattergun2 shots=9 muzzle=0.0 mech=9
+PLAY MilitaryScattergun2 right model=MilitaryScattergun2 shots=10 muzzle=0.0 mech=9
+PLAY MilitaryScattergun2 top model=MilitaryScattergun2 shots=9 muzzle=-0.3 mech=9
+PLAY MilitaryArchSpiderLeg3 model=MilitaryArchSpiderLeg3 walks=1186 tilt=0 foot=0.3 mech=9
+PLAY page 8 of 15 is up: 1=MilitaryLauncher3+MilitarySpiderLeg2 2=MilitaryRailgun2+GodQuadLeg3 3=SiegeMortar+GodLeg3 4=MilitaryScattergun3+MilitarySpiderLeg3 5=SiegeLauncher2+RiotArchSpiderLeg 6=SiegeRailgun2+MilitaryQuadLeg 7=SiegeMortar2+MilitaryLeg2 8=SiegeScattergun+RiotArchSpiderLeg2 9=SiegeLauncher3+RiotSpiderLeg
+PLAY FEET page 8 stand mech=4 MilitarySpiderLeg3: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 8 stand mech=9 RiotSpiderLeg: -0.3 -0.3 -0.3 -0.3
+PLAY FEET page 8 stand mech=7 MilitaryLeg2: -1.5 -1.5
+PLAY FEET page 8 stand mech=2 GodQuadLeg3: -0.2 -0.4
+PLAY FEET page 8 stand mech=5 RiotArchSpiderLeg: -0.1 -0.1 -0.1 -0.1
+PLAY FEET page 8 stand mech=8 RiotArchSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 8 stand mech=1 MilitarySpiderLeg2: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 8 stand mech=3 GodLeg3: -1.5 -1.5
+PLAY FEET page 8 stand mech=6 MilitaryQuadLeg: -0.4 -0.1
+PLAY FEET page 8 sweep mech=4 MilitarySpiderLeg3: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 8 sweep mech=9 RiotSpiderLeg: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 8 sweep mech=7 MilitaryLeg2: -0.0 -0.0
+PLAY FEET page 8 sweep mech=2 GodQuadLeg3: 0.1 0.1
+PLAY FEET page 8 sweep mech=5 RiotArchSpiderLeg: 0.0 0.0 0.0 0.0
+PLAY FEET page 8 sweep mech=8 RiotArchSpiderLeg2: 0.1 0.1 0.1 0.1
+PLAY FEET page 8 sweep mech=1 MilitarySpiderLeg2: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 8 sweep mech=3 GodLeg3: 0.1 0.1
+PLAY FEET page 8 sweep mech=6 MilitaryQuadLeg: 0.1 0.1
+PLAY page 8 after 37 s (so far)
+PLAY MilitaryLauncher3 left model=MilitaryLauncher3 shots=22 mech=1
+PLAY MilitaryLauncher3 right model=MilitaryLauncher3 shots=24 mech=1
+PLAY MilitaryLauncher3 top model=MilitaryLauncher3 shots=22 mech=1
+PLAY MilitarySpiderLeg2 model=MilitarySpiderLeg2 walks=833 tilt=0 foot=0.6 mech=1
+PLAY MilitaryRailgun2 left model=MilitaryRailgun2 shots=4 mech=2
+PLAY MilitaryRailgun2 right model=MilitaryRailgun2 shots=5 mech=2
+PLAY MilitaryRailgun2 top model=MilitaryRailgun2 shots=4 mech=2
+PLAY GodQuadLeg3 model=GodQuadLeg3 walks=438 tilt=4 foot=0.5 mech=2
+PLAY SiegeMortar left model=SiegeMortar shots=4 mech=3
+PLAY SiegeMortar right model=SiegeMortar shots=5 mech=3
+PLAY SiegeMortar top model=SiegeMortar shots=4 mech=3
+PLAY GodLeg3 model=GodLeg3 walks=583 tilt=0 foot=1.5 mech=3
+PLAY MilitaryScattergun3 left model=MilitaryScattergun3 shots=7 muzzle=-0.0 mech=4
+PLAY MilitaryScattergun3 right model=MilitaryScattergun3 shots=7 muzzle=0.0 mech=4
+PLAY MilitaryScattergun3 top model=MilitaryScattergun3 shots=6 muzzle=-0.1 mech=4
+PLAY MilitarySpiderLeg3 model=MilitarySpiderLeg3 walks=804 tilt=0 foot=0.6 mech=4
+PLAY SiegeLauncher2 left model=SiegeLauncher2 shots=22 mech=5
+PLAY SiegeLauncher2 right model=SiegeLauncher2 shots=24 mech=5
+PLAY SiegeLauncher2 top model=SiegeLauncher2 shots=22 mech=5
+PLAY RiotArchSpiderLeg model=RiotArchSpiderLeg walks=527 tilt=0 foot=0.1 mech=5
+PLAY SiegeRailgun2 left model=SiegeRailgun2 shots=2 mech=6
+PLAY SiegeRailgun2 right model=SiegeRailgun2 shots=4 mech=6
+PLAY SiegeRailgun2 top model=SiegeRailgun2 shots=2 mech=6
+PLAY MilitaryQuadLeg model=MilitaryQuadLeg walks=435 tilt=3 foot=0.3 mech=6
+PLAY SiegeMortar2 left model=SiegeMortar2 shots=4 mech=7
+PLAY SiegeMortar2 right model=SiegeMortar2 shots=5 mech=7
+PLAY SiegeMortar2 top model=SiegeMortar2 shots=4 mech=7
+PLAY MilitaryLeg2 model=MilitaryLeg2 walks=665 tilt=0 foot=1.5 mech=7
+PLAY SiegeScattergun left model=SiegeScattergun shots=7 muzzle=-0.3 mech=8
+PLAY SiegeScattergun right model=SiegeScattergun shots=7 muzzle=-0.3 mech=8
+PLAY SiegeScattergun top model=SiegeScattergun shots=6 muzzle=-0.5 mech=8
+PLAY RiotArchSpiderLeg2 model=RiotArchSpiderLeg2 walks=527 tilt=0 foot=0.1 mech=8
+PLAY SiegeLauncher3 left model=SiegeLauncher3 shots=22 mech=9
+PLAY SiegeLauncher3 right model=SiegeLauncher3 shots=24 mech=9
+PLAY SiegeLauncher3 top model=SiegeLauncher3 shots=22 mech=9
+PLAY RiotSpiderLeg model=RiotSpiderLeg walks=527 tilt=0 foot=0.3 mech=9
+PLAY page 8 is measured
+PLAY page 8 after 37 s
+PLAY MilitaryLauncher3 left model=MilitaryLauncher3 shots=22 mech=1
+PLAY MilitaryLauncher3 right model=MilitaryLauncher3 shots=24 mech=1
+PLAY MilitaryLauncher3 top model=MilitaryLauncher3 shots=22 mech=1
+PLAY MilitarySpiderLeg2 model=MilitarySpiderLeg2 walks=903 tilt=0 foot=0.6 mech=1
+PLAY MilitaryRailgun2 left model=MilitaryRailgun2 shots=4 mech=2
+PLAY MilitaryRailgun2 right model=MilitaryRailgun2 shots=5 mech=2
+PLAY MilitaryRailgun2 top model=MilitaryRailgun2 shots=4 mech=2
+PLAY GodQuadLeg3 model=GodQuadLeg3 walks=438 tilt=4 foot=0.5 mech=2
+PLAY SiegeMortar left model=SiegeMortar shots=4 mech=3
+PLAY SiegeMortar right model=SiegeMortar shots=5 mech=3
+PLAY SiegeMortar top model=SiegeMortar shots=4 mech=3
+PLAY GodLeg3 model=GodLeg3 walks=608 tilt=0 foot=1.5 mech=3
+PLAY MilitaryScattergun3 left model=MilitaryScattergun3 shots=7 muzzle=-0.0 mech=4
+PLAY MilitaryScattergun3 right model=MilitaryScattergun3 shots=7 muzzle=0.0 mech=4
+PLAY MilitaryScattergun3 top model=MilitaryScattergun3 shots=6 muzzle=-0.1 mech=4
+PLAY MilitarySpiderLeg3 model=MilitarySpiderLeg3 walks=871 tilt=0 foot=0.6 mech=4
+PLAY SiegeLauncher2 left model=SiegeLauncher2 shots=22 mech=5
+PLAY SiegeLauncher2 right model=SiegeLauncher2 shots=24 mech=5
+PLAY SiegeLauncher2 top model=SiegeLauncher2 shots=22 mech=5
+PLAY RiotArchSpiderLeg model=RiotArchSpiderLeg walks=530 tilt=0 foot=0.1 mech=5
+PLAY SiegeRailgun2 left model=SiegeRailgun2 shots=2 mech=6
+PLAY SiegeRailgun2 right model=SiegeRailgun2 shots=4 mech=6
+PLAY SiegeRailgun2 top model=SiegeRailgun2 shots=2 mech=6
+PLAY MilitaryQuadLeg model=MilitaryQuadLeg walks=435 tilt=3 foot=0.3 mech=6
+PLAY SiegeMortar2 left model=SiegeMortar2 shots=4 mech=7
+PLAY SiegeMortar2 right model=SiegeMortar2 shots=5 mech=7
+PLAY SiegeMortar2 top model=SiegeMortar2 shots=4 mech=7
+PLAY MilitaryLeg2 model=MilitaryLeg2 walks=687 tilt=0 foot=1.5 mech=7
+PLAY SiegeScattergun left model=SiegeScattergun shots=7 muzzle=-0.3 mech=8
+PLAY SiegeScattergun right model=SiegeScattergun shots=7 muzzle=-0.3 mech=8
+PLAY SiegeScattergun top model=SiegeScattergun shots=6 muzzle=-0.5 mech=8
+PLAY RiotArchSpiderLeg2 model=RiotArchSpiderLeg2 walks=530 tilt=0 foot=0.1 mech=8
+PLAY SiegeLauncher3 left model=SiegeLauncher3 shots=22 mech=9
+PLAY SiegeLauncher3 right model=SiegeLauncher3 shots=24 mech=9
+PLAY SiegeLauncher3 top model=SiegeLauncher3 shots=22 mech=9
+PLAY RiotSpiderLeg model=RiotSpiderLeg walks=530 tilt=0 foot=0.3 mech=9
+PLAY page 9 of 15 is up: 1=SiegeMortar3+MilitaryQuadLeg2 2=WarlordRailgun+RiotArchSpiderLeg3 3=WarlordScattergun+RiotSpiderLeg2 4=WarlordLauncher+MilitaryLeg3 5=WarlordMortar+MilitaryQuadLeg3 6=WarlordRailgun2+RiotSpiderLeg3 7=WarlordScattergun2+SiegeArchSpiderLeg 8=WarlordLauncher2+SiegeLeg 9=WarlordMortar2+WarlordReverseLeg2
+PLAY FEET page 9 stand mech=4 MilitaryLeg3: -1.7 -1.7
+PLAY FEET page 9 stand mech=6 RiotSpiderLeg3: -0.3 -0.3 -0.3 -0.3
+PLAY FEET page 9 stand mech=9 WarlordReverseLeg2: -1.3 -1.3
+PLAY FEET page 9 stand mech=8 SiegeLeg: -1.5 -1.5
+PLAY FEET page 9 stand mech=2 RiotArchSpiderLeg3: -0.1 -0.1 -0.1 -0.1
+PLAY FEET page 9 stand mech=5 MilitaryQuadLeg3: 0.4 -0.6
+PLAY FEET page 9 stand mech=1 MilitaryQuadLeg2: 0.3 -0.2
+PLAY FEET page 9 stand mech=3 RiotSpiderLeg2: -0.3 -0.3 -0.3 -0.3
+PLAY FEET page 9 stand mech=7 SiegeArchSpiderLeg: 2.5 2.5 2.5 2.5
+PLAY FEET page 9 sweep mech=4 MilitaryLeg3: -0.0 -0.0
+PLAY FEET page 9 sweep mech=6 RiotSpiderLeg3: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 9 sweep mech=9 WarlordReverseLeg2: -0.0 -0.0
+PLAY FEET page 9 sweep mech=8 SiegeLeg: -0.0 -0.0
+PLAY FEET page 9 sweep mech=2 RiotArchSpiderLeg3: 0.1 0.1 0.1 0.1
+PLAY FEET page 9 sweep mech=5 MilitaryQuadLeg3: 0.0 0.0
+PLAY FEET page 9 sweep mech=1 MilitaryQuadLeg2: 0.0 0.0
+PLAY FEET page 9 sweep mech=3 RiotSpiderLeg2: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 9 sweep mech=7 SiegeArchSpiderLeg: 2.9 2.9 2.9 2.9
+PLAY page 9 after 37 s (so far)
+PLAY SiegeMortar3 left model=SiegeMortar3 shots=4 mech=1
+PLAY SiegeMortar3 right model=SiegeMortar3 shots=5 mech=1
+PLAY SiegeMortar3 top model=SiegeMortar3 shots=4 mech=1
+PLAY MilitaryQuadLeg2 model=MilitaryQuadLeg2 walks=436 tilt=4 foot=0.2 mech=1
+PLAY WarlordRailgun left model=WarlordRailgun shots=2 mech=2
+PLAY WarlordRailgun right model=WarlordRailgun shots=4 mech=2
+PLAY WarlordRailgun top model=WarlordRailgun shots=2 mech=2
+PLAY RiotArchSpiderLeg3 model=RiotArchSpiderLeg3 walks=530 tilt=0 foot=0.1 mech=2
+PLAY WarlordScattergun left model=WarlordScattergun shots=11 muzzle=0.1 mech=3
+PLAY WarlordScattergun right model=WarlordScattergun shots=11 muzzle=0.1 mech=3
+PLAY WarlordScattergun top model=WarlordScattergun shots=9 muzzle=-0.0 mech=3
+PLAY RiotSpiderLeg2 model=RiotSpiderLeg2 walks=530 tilt=0 foot=0.3 mech=3
+PLAY WarlordLauncher left model=WarlordLauncher shots=22 mech=4
+PLAY WarlordLauncher right model=WarlordLauncher shots=24 mech=4
+PLAY WarlordLauncher top model=WarlordLauncher shots=22 mech=4
+PLAY MilitaryLeg3 model=MilitaryLeg3 walks=637 tilt=0 foot=1.7 mech=4
+PLAY WarlordMortar left model=WarlordMortar shots=4 mech=5
+PLAY WarlordMortar right model=WarlordMortar shots=5 mech=5
+PLAY WarlordMortar top model=WarlordMortar shots=4 mech=5
+PLAY MilitaryQuadLeg3 model=MilitaryQuadLeg3 walks=436 tilt=4 foot=0.6 mech=5
+PLAY WarlordRailgun2 left model=WarlordRailgun2 shots=2 mech=6
+PLAY WarlordRailgun2 right model=WarlordRailgun2 shots=4 mech=6
+PLAY WarlordRailgun2 top model=WarlordRailgun2 shots=2 mech=6
+PLAY RiotSpiderLeg3 model=RiotSpiderLeg3 walks=530 tilt=0 foot=0.3 mech=6
+PLAY WarlordScattergun2 left model=WarlordScattergun2 shots=11 muzzle=0.1 mech=7
+PLAY WarlordScattergun2 right model=WarlordScattergun2 shots=11 muzzle=0.1 mech=7
+PLAY WarlordScattergun2 top model=WarlordScattergun2 shots=9 muzzle=-0.0 mech=7
+PLAY SiegeArchSpiderLeg model=SiegeArchSpiderLeg walks=564 tilt=0 foot=2.9 mech=7
+PLAY WarlordLauncher2 left model=WarlordLauncher2 shots=22 mech=8
+PLAY WarlordLauncher2 right model=WarlordLauncher2 shots=24 mech=8
+PLAY WarlordLauncher2 top model=WarlordLauncher2 shots=22 mech=8
+PLAY SiegeLeg model=SiegeLeg walks=632 tilt=0 foot=1.5 mech=8
+PLAY WarlordMortar2 left model=WarlordMortar2 shots=4 mech=9
+PLAY WarlordMortar2 right model=WarlordMortar2 shots=5 mech=9
+PLAY WarlordMortar2 top model=WarlordMortar2 shots=4 mech=9
+PLAY WarlordReverseLeg2 model=WarlordReverseLeg2 walks=578 tilt=0 foot=1.3 mech=9
+PLAY page 9 is measured
+PLAY page 9 after 66 s
+PLAY SiegeMortar3 left model=SiegeMortar3 shots=6 mech=1
+PLAY SiegeMortar3 right model=SiegeMortar3 shots=8 mech=1
+PLAY SiegeMortar3 top model=SiegeMortar3 shots=6 mech=1
+PLAY MilitaryQuadLeg2 model=MilitaryQuadLeg2 walks=581 tilt=4 foot=1.1 mech=1
+PLAY WarlordRailgun left model=WarlordRailgun shots=3 mech=2
+PLAY WarlordRailgun right model=WarlordRailgun shots=7 mech=2
+PLAY WarlordRailgun top model=WarlordRailgun shots=3 mech=2
+PLAY RiotArchSpiderLeg3 model=RiotArchSpiderLeg3 walks=709 tilt=0 foot=0.1 mech=2
+PLAY WarlordScattergun left model=WarlordScattergun shots=16 muzzle=0.1 mech=3
+PLAY WarlordScattergun right model=WarlordScattergun shots=17 muzzle=0.1 mech=3
+PLAY WarlordScattergun top model=WarlordScattergun shots=13 muzzle=-0.0 mech=3
+PLAY RiotSpiderLeg2 model=RiotSpiderLeg2 walks=709 tilt=0 foot=0.3 mech=3
+PLAY WarlordLauncher left model=WarlordLauncher shots=33 mech=4
+PLAY WarlordLauncher right model=WarlordLauncher shots=36 mech=4
+PLAY WarlordLauncher top model=WarlordLauncher shots=32 mech=4
+PLAY MilitaryLeg3 model=MilitaryLeg3 walks=861 tilt=0 foot=1.7 mech=4
+PLAY WarlordMortar left model=WarlordMortar shots=6 mech=5
+PLAY WarlordMortar right model=WarlordMortar shots=8 mech=5
+PLAY WarlordMortar top model=WarlordMortar shots=6 mech=5
+PLAY MilitaryQuadLeg3 model=MilitaryQuadLeg3 walks=581 tilt=4 foot=0.6 mech=5
+PLAY WarlordRailgun2 left model=WarlordRailgun2 shots=3 mech=6
+PLAY WarlordRailgun2 right model=WarlordRailgun2 shots=7 mech=6
+PLAY WarlordRailgun2 top model=WarlordRailgun2 shots=3 mech=6
+PLAY RiotSpiderLeg3 model=RiotSpiderLeg3 walks=709 tilt=0 foot=0.3 mech=6
+PLAY WarlordScattergun2 left model=WarlordScattergun2 shots=16 muzzle=0.1 mech=7
+PLAY WarlordScattergun2 right model=WarlordScattergun2 shots=17 muzzle=0.1 mech=7
+PLAY WarlordScattergun2 top model=WarlordScattergun2 shots=13 muzzle=-0.0 mech=7
+PLAY SiegeArchSpiderLeg model=SiegeArchSpiderLeg walks=752 tilt=0 foot=2.9 mech=7
+PLAY WarlordLauncher2 left model=WarlordLauncher2 shots=33 mech=8
+PLAY WarlordLauncher2 right model=WarlordLauncher2 shots=36 mech=8
+PLAY WarlordLauncher2 top model=WarlordLauncher2 shots=32 mech=8
+PLAY SiegeLeg model=SiegeLeg walks=845 tilt=0 foot=1.5 mech=8
+PLAY WarlordMortar2 left model=WarlordMortar2 shots=6 mech=9
+PLAY WarlordMortar2 right model=WarlordMortar2 shots=8 mech=9
+PLAY WarlordMortar2 top model=WarlordMortar2 shots=6 mech=9
+PLAY WarlordReverseLeg2 model=WarlordReverseLeg2 walks=772 tilt=0 foot=1.3 mech=9
+PLAY page 10 of 15 is up: 1=WarlordRailgun3+SiegeArchSpiderLeg2 2=WarlordScattergun3+SiegeSpiderLeg 3=WarlordLauncher3+RiotQuadLeg2 4=WarlordMortar3+SiegeLeg2 5=CataclysmMortar+SiegeArchSpiderLeg3 6=CataclysmLauncher+SiegeSpiderLeg2 7=CataclysmScattergun+SiegeQuadLeg 8=CataclysmRailgun2+WarlordSkateLeg 9=CataclysmMortar2+SiegeSpiderLeg3
+PLAY FEET page 10 stand mech=5 SiegeArchSpiderLeg3: 2.8 2.8 2.8 2.8
+PLAY FEET page 10 stand mech=8 WarlordSkateLeg: -1.3 -1.3
+PLAY FEET page 10 stand mech=3 RiotQuadLeg2: -0.3 -0.4
+PLAY FEET page 10 stand mech=1 SiegeArchSpiderLeg2: 1.2 1.2 1.2 1.2
+PLAY FEET page 10 stand mech=9 SiegeSpiderLeg3: -0.3 -0.3 -0.3 -0.3
+PLAY FEET page 10 stand mech=2 SiegeSpiderLeg: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 10 stand mech=7 SiegeQuadLeg: 0.2 -0.4
+PLAY FEET page 10 stand mech=6 SiegeSpiderLeg2: -0.4 -0.4 -0.4 -0.4
+PLAY FEET page 10 stand mech=4 SiegeLeg2: -1.8 -1.8
+PLAY FEET page 10 sweep mech=5 SiegeArchSpiderLeg3: 3.0 3.0 3.0 3.0
+PLAY FEET page 10 sweep mech=8 WarlordSkateLeg: -0.0 -0.0
+PLAY FEET page 10 sweep mech=3 RiotQuadLeg2: 0.1 0.1
+PLAY FEET page 10 sweep mech=1 SiegeArchSpiderLeg2: 1.4 1.4 1.4 1.4
+PLAY FEET page 10 sweep mech=9 SiegeSpiderLeg3: 0.1 0.1 0.1 0.1
+PLAY FEET page 10 sweep mech=2 SiegeSpiderLeg: 0.1 0.1 0.1 0.1
+PLAY FEET page 10 sweep mech=7 SiegeQuadLeg: -0.0 -0.0
+PLAY FEET page 10 sweep mech=6 SiegeSpiderLeg2: 0.1 0.1 0.1 0.1
+PLAY FEET page 10 sweep mech=4 SiegeLeg2: -0.0 -0.0
+PLAY page 10 after 37 s (so far)
+PLAY WarlordRailgun3 left model=WarlordRailgun3 shots=2 mech=1
+PLAY WarlordRailgun3 right model=WarlordRailgun3 shots=4 mech=1
+PLAY WarlordRailgun3 top model=WarlordRailgun3 shots=2 mech=1
+PLAY SiegeArchSpiderLeg2 model=SiegeArchSpiderLeg2 walks=550 tilt=0 foot=1.4 mech=1
+PLAY WarlordScattergun3 left model=WarlordScattergun3 shots=11 muzzle=0.1 mech=2
+PLAY WarlordScattergun3 right model=WarlordScattergun3 shots=11 muzzle=0.1 mech=2
+PLAY WarlordScattergun3 top model=WarlordScattergun3 shots=9 muzzle=-0.0 mech=2
+PLAY SiegeSpiderLeg model=SiegeSpiderLeg walks=535 tilt=0 foot=0.6 mech=2
+PLAY WarlordLauncher3 left model=WarlordLauncher3 shots=22 mech=3
+PLAY WarlordLauncher3 right model=WarlordLauncher3 shots=24 mech=3
+PLAY WarlordLauncher3 top model=WarlordLauncher3 shots=22 mech=3
+PLAY RiotQuadLeg2 model=RiotQuadLeg2 walks=424 tilt=4 foot=0.3 mech=3
+PLAY WarlordMortar3 left model=WarlordMortar3 shots=4 mech=4
+PLAY WarlordMortar3 right model=WarlordMortar3 shots=5 mech=4
+PLAY WarlordMortar3 top model=WarlordMortar3 shots=4 mech=4
+PLAY SiegeLeg2 model=SiegeLeg2 walks=603 tilt=0 foot=1.8 mech=4
+PLAY CataclysmMortar left model=CataclysmMortar shots=4 mech=5
+PLAY CataclysmMortar right model=CataclysmMortar shots=5 mech=5
+PLAY CataclysmMortar top model=CataclysmMortar shots=4 mech=5
+PLAY SiegeArchSpiderLeg3 model=SiegeArchSpiderLeg3 walks=563 tilt=0 foot=3.0 mech=5
+PLAY CataclysmLauncher left model=CataclysmLauncher shots=22 mech=6
+PLAY CataclysmLauncher right model=CataclysmLauncher shots=24 mech=6
+PLAY CataclysmLauncher top model=CataclysmLauncher shots=22 mech=6
+PLAY SiegeSpiderLeg2 model=SiegeSpiderLeg2 walks=536 tilt=0 foot=0.4 mech=6
+PLAY CataclysmScattergun left model=CataclysmScattergun shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun right model=CataclysmScattergun shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun top model=CataclysmScattergun shots=9 muzzle=-0.1 mech=7
+PLAY SiegeQuadLeg model=SiegeQuadLeg walks=440 tilt=4 foot=0.4 mech=7
+PLAY CataclysmRailgun2 left model=CataclysmRailgun2 shots=2 mech=8
+PLAY CataclysmRailgun2 right model=CataclysmRailgun2 shots=4 mech=8
+PLAY CataclysmRailgun2 top model=CataclysmRailgun2 shots=2 mech=8
+PLAY WarlordSkateLeg model=WarlordSkateLeg walks=386 tilt=0 foot=1.3 mech=8
+PLAY CataclysmMortar2 left model=CataclysmMortar2 shots=4 mech=9
+PLAY CataclysmMortar2 right model=CataclysmMortar2 shots=5 mech=9
+PLAY CataclysmMortar2 top model=CataclysmMortar2 shots=4 mech=9
+PLAY SiegeSpiderLeg3 model=SiegeSpiderLeg3 walks=563 tilt=0 foot=0.3 mech=9
+PLAY page 10 is measured
+PLAY page 10 after 37 s
+PLAY WarlordRailgun3 left model=WarlordRailgun3 shots=2 mech=1
+PLAY WarlordRailgun3 right model=WarlordRailgun3 shots=4 mech=1
+PLAY WarlordRailgun3 top model=WarlordRailgun3 shots=2 mech=1
+PLAY SiegeArchSpiderLeg2 model=SiegeArchSpiderLeg2 walks=581 tilt=0 foot=1.4 mech=1
+PLAY WarlordScattergun3 left model=WarlordScattergun3 shots=11 muzzle=0.1 mech=2
+PLAY WarlordScattergun3 right model=WarlordScattergun3 shots=11 muzzle=0.1 mech=2
+PLAY WarlordScattergun3 top model=WarlordScattergun3 shots=9 muzzle=-0.0 mech=2
+PLAY SiegeSpiderLeg model=SiegeSpiderLeg walks=558 tilt=0 foot=0.6 mech=2
+PLAY WarlordLauncher3 left model=WarlordLauncher3 shots=22 mech=3
+PLAY WarlordLauncher3 right model=WarlordLauncher3 shots=24 mech=3
+PLAY WarlordLauncher3 top model=WarlordLauncher3 shots=22 mech=3
+PLAY RiotQuadLeg2 model=RiotQuadLeg2 walks=436 tilt=4 foot=0.3 mech=3
+PLAY WarlordMortar3 left model=WarlordMortar3 shots=4 mech=4
+PLAY WarlordMortar3 right model=WarlordMortar3 shots=5 mech=4
+PLAY WarlordMortar3 top model=WarlordMortar3 shots=4 mech=4
+PLAY SiegeLeg2 model=SiegeLeg2 walks=669 tilt=0 foot=1.8 mech=4
+PLAY CataclysmMortar left model=CataclysmMortar shots=4 mech=5
+PLAY CataclysmMortar right model=CataclysmMortar shots=5 mech=5
+PLAY CataclysmMortar top model=CataclysmMortar shots=4 mech=5
+PLAY SiegeArchSpiderLeg3 model=SiegeArchSpiderLeg3 walks=604 tilt=0 foot=3.0 mech=5
+PLAY CataclysmLauncher left model=CataclysmLauncher shots=22 mech=6
+PLAY CataclysmLauncher right model=CataclysmLauncher shots=24 mech=6
+PLAY CataclysmLauncher top model=CataclysmLauncher shots=22 mech=6
+PLAY SiegeSpiderLeg2 model=SiegeSpiderLeg2 walks=559 tilt=0 foot=0.4 mech=6
+PLAY CataclysmScattergun left model=CataclysmScattergun shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun right model=CataclysmScattergun shots=11 muzzle=0.0 mech=7
+PLAY CataclysmScattergun top model=CataclysmScattergun shots=9 muzzle=-0.1 mech=7
+PLAY SiegeQuadLeg model=SiegeQuadLeg walks=443 tilt=4 foot=0.4 mech=7
+PLAY CataclysmRailgun2 left model=CataclysmRailgun2 shots=2 mech=8
+PLAY CataclysmRailgun2 right model=CataclysmRailgun2 shots=4 mech=8
+PLAY CataclysmRailgun2 top model=CataclysmRailgun2 shots=2 mech=8
+PLAY WarlordSkateLeg model=WarlordSkateLeg walks=435 tilt=0 foot=1.3 mech=8
+PLAY CataclysmMortar2 left model=CataclysmMortar2 shots=4 mech=9
+PLAY CataclysmMortar2 right model=CataclysmMortar2 shots=5 mech=9
+PLAY CataclysmMortar2 top model=CataclysmMortar2 shots=4 mech=9
+PLAY SiegeSpiderLeg3 model=SiegeSpiderLeg3 walks=604 tilt=0 foot=0.3 mech=9
+PLAY page 11 of 15 is up: 1=CataclysmLauncher2+StreetArchSpiderLeg 2=CataclysmScattergun2+SiegeLeg3 3=CataclysmRailgun3+SiegeQuadLeg2 4=CataclysmMortar3+StreetArchSpiderLeg2 5=CataclysmLauncher3+StreetSpiderLeg3 6=CataclysmScattergun3+WarlordLeg 7=ColossusRailgun+SiegeQuadLeg3 8=ColossusMortar+WarlordArchSpiderLeg 9=ColossusLauncher+WarlordSpiderLeg
+PLAY FEET page 11 stand mech=3 SiegeQuadLeg2: -0.7 -0.7
+PLAY FEET page 11 stand mech=4 StreetArchSpiderLeg2: -0.5 -0.5 -0.5 -0.5
+PLAY FEET page 11 stand mech=9 WarlordSpiderLeg: -0.6 -0.6 -0.7 -0.7
+PLAY FEET page 11 stand mech=5 StreetSpiderLeg3: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 11 stand mech=6 WarlordLeg: -1.6 -1.6
+PLAY FEET page 11 stand mech=2 SiegeLeg3: -1.4 -1.4
+PLAY FEET page 11 stand mech=7 SiegeQuadLeg3: -0.4 -0.4
+PLAY FEET page 11 stand mech=8 WarlordArchSpiderLeg: 2.8 2.8 2.8 2.8
+PLAY FEET page 11 stand mech=1 StreetArchSpiderLeg: -0.4 -0.4 -0.4 -0.4
+PLAY FEET page 11 sweep mech=3 SiegeQuadLeg2: -0.0 -0.0
+PLAY FEET page 11 sweep mech=4 StreetArchSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 11 sweep mech=9 WarlordSpiderLeg: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 11 sweep mech=5 StreetSpiderLeg3: 0.0 0.0 0.0 0.0
+PLAY FEET page 11 sweep mech=6 WarlordLeg: -0.0 -0.0
+PLAY FEET page 11 sweep mech=2 SiegeLeg3: -0.0 -0.0
+PLAY FEET page 11 sweep mech=7 SiegeQuadLeg3: 0.0 0.0
+PLAY FEET page 11 sweep mech=8 WarlordArchSpiderLeg: 2.9 2.9 2.9 2.9
+PLAY FEET page 11 sweep mech=1 StreetArchSpiderLeg: 0.0 0.0 0.0 0.0
+PLAY page 11 after 37 s (so far)
+PLAY CataclysmLauncher2 left model=CataclysmLauncher2 shots=22 mech=1
+PLAY CataclysmLauncher2 right model=CataclysmLauncher2 shots=24 mech=1
+PLAY CataclysmLauncher2 top model=CataclysmLauncher2 shots=22 mech=1
+PLAY StreetArchSpiderLeg model=StreetArchSpiderLeg walks=909 tilt=0 foot=0.4 mech=1
+PLAY CataclysmScattergun2 left model=CataclysmScattergun2 shots=11 muzzle=0.0 mech=2
+PLAY CataclysmScattergun2 right model=CataclysmScattergun2 shots=11 muzzle=0.0 mech=2
+PLAY CataclysmScattergun2 top model=CataclysmScattergun2 shots=9 muzzle=-0.1 mech=2
+PLAY SiegeLeg3 model=SiegeLeg3 walks=578 tilt=0 foot=1.4 mech=2
+PLAY CataclysmRailgun3 left model=CataclysmRailgun3 shots=2 mech=3
+PLAY CataclysmRailgun3 right model=CataclysmRailgun3 shots=4 mech=3
+PLAY CataclysmRailgun3 top model=CataclysmRailgun3 shots=2 mech=3
+PLAY SiegeQuadLeg2 model=SiegeQuadLeg2 walks=449 tilt=3 foot=0.7 mech=3
+PLAY CataclysmMortar3 left model=CataclysmMortar3 shots=4 mech=4
+PLAY CataclysmMortar3 right model=CataclysmMortar3 shots=5 mech=4
+PLAY CataclysmMortar3 top model=CataclysmMortar3 shots=4 mech=4
+PLAY StreetArchSpiderLeg2 model=StreetArchSpiderLeg2 walks=1061 tilt=0 foot=0.5 mech=4
+PLAY CataclysmLauncher3 left model=CataclysmLauncher3 shots=22 mech=5
+PLAY CataclysmLauncher3 right model=CataclysmLauncher3 shots=24 mech=5
+PLAY CataclysmLauncher3 top model=CataclysmLauncher3 shots=22 mech=5
+PLAY StreetSpiderLeg3 model=StreetSpiderLeg3 walks=909 tilt=0 foot=0.6 mech=5
+PLAY CataclysmScattergun3 left model=CataclysmScattergun3 shots=11 muzzle=-0.0 mech=6
+PLAY CataclysmScattergun3 right model=CataclysmScattergun3 shots=11 muzzle=-0.0 mech=6
+PLAY CataclysmScattergun3 top model=CataclysmScattergun3 shots=9 muzzle=-0.1 mech=6
+PLAY WarlordLeg model=WarlordLeg walks=1006 tilt=0 foot=1.6 mech=6
+PLAY ColossusRailgun left model=ColossusRailgun shots=2 mech=7
+PLAY ColossusRailgun right model=ColossusRailgun shots=2 mech=7
+PLAY ColossusRailgun top model=ColossusRailgun shots=2 mech=7
+PLAY SiegeQuadLeg3 model=SiegeQuadLeg3 walks=449 tilt=3 foot=0.4 mech=7
+PLAY ColossusMortar left model=ColossusMortar shots=4 mech=8
+PLAY ColossusMortar right model=ColossusMortar shots=5 mech=8
+PLAY ColossusMortar top model=ColossusMortar shots=4 mech=8
+PLAY WarlordArchSpiderLeg model=WarlordArchSpiderLeg walks=639 tilt=0 foot=2.9 mech=8
+PLAY ColossusLauncher left model=ColossusLauncher shots=38 mech=9
+PLAY ColossusLauncher right model=ColossusLauncher shots=38 mech=9
+PLAY ColossusLauncher top model=ColossusLauncher shots=37 mech=9
+PLAY WarlordSpiderLeg model=WarlordSpiderLeg walks=614 tilt=0 foot=0.7 mech=9
+PLAY page 11 is measured
+PLAY page 11 after 52 s
+PLAY CataclysmLauncher2 left model=CataclysmLauncher2 shots=32 mech=1
+PLAY CataclysmLauncher2 right model=CataclysmLauncher2 shots=35 mech=1
+PLAY CataclysmLauncher2 top model=CataclysmLauncher2 shots=32 mech=1
+PLAY StreetArchSpiderLeg model=StreetArchSpiderLeg walks=1043 tilt=0 foot=0.4 mech=1
+PLAY CataclysmScattergun2 left model=CataclysmScattergun2 shots=16 muzzle=0.0 mech=2
+PLAY CataclysmScattergun2 right model=CataclysmScattergun2 shots=16 muzzle=0.0 mech=2
+PLAY CataclysmScattergun2 top model=CataclysmScattergun2 shots=14 muzzle=-0.1 mech=2
+PLAY SiegeLeg3 model=SiegeLeg3 walks=603 tilt=0 foot=1.4 mech=2
+PLAY CataclysmRailgun3 left model=CataclysmRailgun3 shots=3 mech=3
+PLAY CataclysmRailgun3 right model=CataclysmRailgun3 shots=6 mech=3
+PLAY CataclysmRailgun3 top model=CataclysmRailgun3 shots=3 mech=3
+PLAY SiegeQuadLeg2 model=SiegeQuadLeg2 walks=450 tilt=3 foot=0.7 mech=3
+PLAY CataclysmMortar3 left model=CataclysmMortar3 shots=6 mech=4
+PLAY CataclysmMortar3 right model=CataclysmMortar3 shots=7 mech=4
+PLAY CataclysmMortar3 top model=CataclysmMortar3 shots=6 mech=4
+PLAY StreetArchSpiderLeg2 model=StreetArchSpiderLeg2 walks=1243 tilt=0 foot=0.5 mech=4
+PLAY CataclysmLauncher3 left model=CataclysmLauncher3 shots=32 mech=5
+PLAY CataclysmLauncher3 right model=CataclysmLauncher3 shots=35 mech=5
+PLAY CataclysmLauncher3 top model=CataclysmLauncher3 shots=32 mech=5
+PLAY StreetSpiderLeg3 model=StreetSpiderLeg3 walks=1043 tilt=0 foot=0.6 mech=5
+PLAY CataclysmScattergun3 left model=CataclysmScattergun3 shots=16 muzzle=-0.0 mech=6
+PLAY CataclysmScattergun3 right model=CataclysmScattergun3 shots=16 muzzle=-0.0 mech=6
+PLAY CataclysmScattergun3 top model=CataclysmScattergun3 shots=14 muzzle=-0.1 mech=6
+PLAY WarlordLeg model=WarlordLeg walks=1205 tilt=0 foot=1.6 mech=6
+PLAY ColossusRailgun left model=ColossusRailgun shots=3 mech=7
+PLAY ColossusRailgun right model=ColossusRailgun shots=3 mech=7
+PLAY ColossusRailgun top model=ColossusRailgun shots=3 mech=7
+PLAY SiegeQuadLeg3 model=SiegeQuadLeg3 walks=450 tilt=3 foot=0.4 mech=7
+PLAY ColossusMortar left model=ColossusMortar shots=6 mech=8
+PLAY ColossusMortar right model=ColossusMortar shots=7 mech=8
+PLAY ColossusMortar top model=ColossusMortar shots=6 mech=8
+PLAY WarlordArchSpiderLeg model=WarlordArchSpiderLeg walks=677 tilt=0 foot=2.9 mech=8
+PLAY ColossusLauncher left model=ColossusLauncher shots=55 mech=9
+PLAY ColossusLauncher right model=ColossusLauncher shots=56 mech=9
+PLAY ColossusLauncher top model=ColossusLauncher shots=54 mech=9
+PLAY WarlordSpiderLeg model=WarlordSpiderLeg walks=630 tilt=0 foot=0.7 mech=9
+PLAY page 12 of 15 is up: 1=ColossusScattergun+WarlordLeg2 2=ColossusMortar2+WarlordQuadLeg2 3=ColossusRailgun2+WarlordArchSpiderLeg2 4=ColossusLauncher2+WarlordSpiderLeg2 5=ColossusScattergun2+WarlordLeg3 6=ColossusMortar3+WarlordQuadLeg3 7=ColossusLauncher3+WarlordArchSpiderLeg3 8=ColossusRailgun3+WarlordSpiderLeg3
+PLAY FEET page 12 stand mech=3 WarlordArchSpiderLeg2: 2.2 2.2 2.2 2.2
+PLAY FEET page 12 stand mech=2 WarlordQuadLeg2: 1.5 -0.5
+PLAY FEET page 12 stand mech=1 WarlordLeg2: -1.6 -1.6
+PLAY FEET page 12 stand mech=5 WarlordLeg3: -1.7 -1.7
+PLAY FEET page 12 stand mech=6 WarlordQuadLeg3: -0.4 -0.5
+PLAY FEET page 12 stand mech=8 WarlordSpiderLeg3: -0.6 -0.6 -0.6 -0.6
+PLAY FEET page 12 stand mech=7 WarlordArchSpiderLeg3: 2.4 2.4 2.4 2.4
+PLAY FEET page 12 stand mech=4 WarlordSpiderLeg2: -0.7 -0.7 -0.6 -0.6
+PLAY FEET page 12 sweep mech=3 WarlordArchSpiderLeg2: 0.0 0.0 0.0 0.0
+PLAY FEET page 12 sweep mech=2 WarlordQuadLeg2: 0.0 0.0
+PLAY FEET page 12 sweep mech=1 WarlordLeg2: -0.0 -0.0
+PLAY FEET page 12 sweep mech=5 WarlordLeg3: 0.0 0.0
+PLAY FEET page 12 sweep mech=6 WarlordQuadLeg3: 0.0 0.0
+PLAY FEET page 12 sweep mech=8 WarlordSpiderLeg3: -0.0 -0.0 -0.0 -0.0
+PLAY FEET page 12 sweep mech=7 WarlordArchSpiderLeg3: 2.7 2.7 2.7 2.7
+PLAY FEET page 12 sweep mech=4 WarlordSpiderLeg2: -0.0 -0.0 -0.0 -0.0
+PLAY page 12 after 37 s (so far)
+PLAY ColossusScattergun left model=ColossusScattergun shots=6 muzzle=0.0 mech=1
+PLAY ColossusScattergun right model=ColossusScattergun shots=7 muzzle=0.0 mech=1
+PLAY ColossusScattergun top model=ColossusScattergun shots=6 muzzle=-0.2 mech=1
+PLAY WarlordLeg2 model=WarlordLeg2 walks=968 tilt=0 foot=1.6 mech=1
+PLAY ColossusMortar2 left model=ColossusMortar2 shots=4 mech=2
+PLAY ColossusMortar2 right model=ColossusMortar2 shots=5 mech=2
+PLAY ColossusMortar2 top model=ColossusMortar2 shots=4 mech=2
+PLAY WarlordQuadLeg2 model=WarlordQuadLeg2 walks=424 tilt=3 foot=2.0 mech=2
+PLAY ColossusRailgun2 left model=ColossusRailgun2 shots=2 mech=3
+PLAY ColossusRailgun2 right model=ColossusRailgun2 shots=2 mech=3
+PLAY ColossusRailgun2 top model=ColossusRailgun2 shots=2 mech=3
+PLAY WarlordArchSpiderLeg2 model=WarlordArchSpiderLeg2 walks=602 tilt=0 foot=2.2 mech=3
+PLAY ColossusLauncher2 left model=ColossusLauncher2 shots=37 mech=4
+PLAY ColossusLauncher2 right model=ColossusLauncher2 shots=38 mech=4
+PLAY ColossusLauncher2 top model=ColossusLauncher2 shots=37 mech=4
+PLAY WarlordSpiderLeg2 model=WarlordSpiderLeg2 walks=593 tilt=0 foot=0.7 mech=4
+PLAY ColossusScattergun2 left model=ColossusScattergun2 shots=6 muzzle=0.0 mech=5
+PLAY ColossusScattergun2 right model=ColossusScattergun2 shots=7 muzzle=0.0 mech=5
+PLAY ColossusScattergun2 top model=ColossusScattergun2 shots=6 muzzle=-0.2 mech=5
+PLAY WarlordLeg3 model=WarlordLeg3 walks=968 tilt=0 foot=1.7 mech=5
+PLAY ColossusMortar3 left model=ColossusMortar3 shots=4 mech=6
+PLAY ColossusMortar3 right model=ColossusMortar3 shots=5 mech=6
+PLAY ColossusMortar3 top model=ColossusMortar3 shots=4 mech=6
+PLAY WarlordQuadLeg3 model=WarlordQuadLeg3 walks=424 tilt=3 foot=0.6 mech=6
+PLAY ColossusLauncher3 left model=ColossusLauncher3 shots=37 mech=7
+PLAY ColossusLauncher3 right model=ColossusLauncher3 shots=38 mech=7
+PLAY ColossusLauncher3 top model=ColossusLauncher3 shots=37 mech=7
+PLAY WarlordArchSpiderLeg3 model=WarlordArchSpiderLeg3 walks=593 tilt=0 foot=2.7 mech=7
+PLAY ColossusRailgun3 left model=ColossusRailgun3 shots=2 mech=8
+PLAY ColossusRailgun3 right model=ColossusRailgun3 shots=2 mech=8
+PLAY ColossusRailgun3 top model=ColossusRailgun3 shots=2 mech=8
+PLAY WarlordSpiderLeg3 model=WarlordSpiderLeg3 walks=602 tilt=0 foot=0.7 mech=8
+PLAY page 12 is measured
+PLAY page 12 after 60 s
+PLAY ColossusScattergun left model=ColossusScattergun shots=9 muzzle=0.0 mech=1
+PLAY ColossusScattergun right model=ColossusScattergun shots=10 muzzle=0.0 mech=1
+PLAY ColossusScattergun top model=ColossusScattergun shots=9 muzzle=-0.2 mech=1
+PLAY WarlordLeg2 model=WarlordLeg2 walks=1606 tilt=0 foot=1.6 mech=1
+PLAY ColossusMortar2 left model=ColossusMortar2 shots=6 mech=2
+PLAY ColossusMortar2 right model=ColossusMortar2 shots=7 mech=2
+PLAY ColossusMortar2 top model=ColossusMortar2 shots=6 mech=2
+PLAY WarlordQuadLeg2 model=WarlordQuadLeg2 walks=579 tilt=3 foot=2.0 mech=2
+PLAY ColossusRailgun2 left model=ColossusRailgun2 shots=3 mech=3
+PLAY ColossusRailgun2 right model=ColossusRailgun2 shots=3 mech=3
+PLAY ColossusRailgun2 top model=ColossusRailgun2 shots=3 mech=3
+PLAY WarlordArchSpiderLeg2 model=WarlordArchSpiderLeg2 walks=853 tilt=0 foot=2.2 mech=3
+PLAY ColossusLauncher2 left model=ColossusLauncher2 shots=54 mech=4
+PLAY ColossusLauncher2 right model=ColossusLauncher2 shots=55 mech=4
+PLAY ColossusLauncher2 top model=ColossusLauncher2 shots=54 mech=4
+PLAY WarlordSpiderLeg2 model=WarlordSpiderLeg2 walks=840 tilt=0 foot=0.7 mech=4
+PLAY ColossusScattergun2 left model=ColossusScattergun2 shots=9 muzzle=0.0 mech=5
+PLAY ColossusScattergun2 right model=ColossusScattergun2 shots=10 muzzle=0.0 mech=5
+PLAY ColossusScattergun2 top model=ColossusScattergun2 shots=9 muzzle=-0.2 mech=5
+PLAY WarlordLeg3 model=WarlordLeg3 walks=1606 tilt=0 foot=1.7 mech=5
+PLAY ColossusMortar3 left model=ColossusMortar3 shots=6 mech=6
+PLAY ColossusMortar3 right model=ColossusMortar3 shots=7 mech=6
+PLAY ColossusMortar3 top model=ColossusMortar3 shots=6 mech=6
+PLAY WarlordQuadLeg3 model=WarlordQuadLeg3 walks=579 tilt=3 foot=0.7 mech=6
+PLAY ColossusLauncher3 left model=ColossusLauncher3 shots=54 mech=7
+PLAY ColossusLauncher3 right model=ColossusLauncher3 shots=55 mech=7
+PLAY ColossusLauncher3 top model=ColossusLauncher3 shots=54 mech=7
+PLAY WarlordArchSpiderLeg3 model=WarlordArchSpiderLeg3 walks=840 tilt=0 foot=2.7 mech=7
+PLAY ColossusRailgun3 left model=ColossusRailgun3 shots=3 mech=8
+PLAY ColossusRailgun3 right model=ColossusRailgun3 shots=3 mech=8
+PLAY ColossusRailgun3 top model=ColossusRailgun3 shots=3 mech=8
+PLAY WarlordSpiderLeg3 model=WarlordSpiderLeg3 walks=853 tilt=0 foot=0.7 mech=8
+PLAY page 13 of 15 is up: 1=ExtinctionDrone+ 2=ExtinctionFist+ 3=ForbiddenBlink2+ 4=ForbiddenEmp2+ 5=ForbiddenRamPlate2+ 6=ForbiddenShield2+ 7=ForbiddenThruster2+ 8=ForbiddenWheel2+ 9=GodFist+
+PLAY page 13 after 37 s (so far)
+PLAY ExtinctionDrone top model=ExtinctionDrone shots=0 mech=1 LOOK
+PLAY   its mech walks=638 tilt=0 uses=nil
+PLAY ExtinctionFist top model=ExtinctionFistLeft shots=0 mech=2 LOOK
+PLAY   its mech walks=725 tilt=4 uses=nil
+PLAY ForbiddenBlink2 top model=ForbiddenBlink2 shots=0 mech=3
+PLAY   its mech walks=1001 tilt=0 uses=1
+PLAY ForbiddenEmp2 top model=ForbiddenEmp2 shots=0 mech=4
+PLAY   its mech walks=661 tilt=0 uses=1
+PLAY ForbiddenRamPlate2 top model=ForbiddenRamPlate2 shots=0 mech=5
+PLAY   its mech walks=4789 tilt=22 uses=nil
+PLAY ForbiddenShield2 top model=ForbiddenShield2 shots=0 mech=6
+PLAY   its mech walks=639 tilt=0 uses=nil
+PLAY ForbiddenThruster2 top model=ForbiddenThruster2 shots=0 mech=7
+PLAY   its mech walks=657 tilt=0 uses=nil
+PLAY ForbiddenWheel2 top model=ForbiddenWheel2 shots=0 mech=8
+PLAY   its mech walks=3395 tilt=34 uses=nil
+PLAY GodFist top model=GodFistLeft shots=0 mech=9 LOOK
+PLAY   its mech walks=1216 tilt=10 uses=nil
+PLAY page 13 is measured
+PLAY page 13 after 162 s
+PLAY ExtinctionDrone top model=ExtinctionDrone shots=0 mech=1 LOOK
+PLAY   its mech walks=1929 tilt=0 uses=nil
+PLAY ExtinctionFist top model=ExtinctionFistLeft shots=0 mech=2 LOOK
+PLAY   its mech walks=2395 tilt=4 uses=nil
+PLAY ForbiddenBlink2 top model=ForbiddenBlink2 shots=0 mech=3
+PLAY   its mech walks=3584 tilt=0 uses=5
+PLAY ForbiddenEmp2 top model=ForbiddenEmp2 shots=0 mech=4
+PLAY   its mech walks=2041 tilt=0 uses=5
+PLAY ForbiddenRamPlate2 top model=ForbiddenRamPlate2 shots=0 mech=5
+PLAY   its mech walks=4789 tilt=22 uses=nil
+PLAY ForbiddenShield2 top model=ForbiddenShield2 shots=0 mech=6
+PLAY   its mech walks=1944 tilt=0 uses=nil
+PLAY ForbiddenThruster2 top model=ForbiddenThruster2 shots=0 mech=7
+PLAY   its mech walks=3409 tilt=6 uses=nil
+PLAY ForbiddenWheel2 top model=ForbiddenWheel2 shots=0 mech=8
+PLAY   its mech walks=12639 tilt=38 uses=nil
+PLAY GodFist top model=GodFistLeft shots=0 mech=9 LOOK
+PLAY   its mech walks=4594 tilt=10 uses=nil
+Warning: PLAY WRONG BUILD SalvageSeeker : Part 11 doesn't exist; 4 parts aren't held by anything
+Warning: PLAY WRONG SalvageSeeker : ReplicatedStorage.Shared.MechLayout:315: attempt to index nil with 'mount'
+PLAY page 14 after 37 s (so far)
+PLAY GodShield top model=GodShield shots=0 mech=1
+PLAY   its mech walks=627 tilt=0 uses=nil
+PLAY MilitaryEmp top model=MilitaryEmp shots=0 mech=2
+PLAY   its mech walks=652 tilt=0 uses=1
+PLAY RiotEmp top model=RiotEmp shots=0 mech=3
+PLAY   its mech walks=652 tilt=0 uses=1
+PLAY RiotShield top model=RiotShield shots=0 mech=4
+PLAY   its mech walks=665 tilt=0 uses=nil
+PLAY SalvageRepairBeam top model=SalvageRepairBeam shots=0 mech=5 LOOK
+PLAY   its mech walks=621 tilt=0 uses=nil
+PLAY SiegeEmp top model=SiegeEmp shots=0 mech=7
+PLAY   its mech walks=652 tilt=0 uses=1
+PLAY StreetEmp top model=StreetEmp shots=0 mech=8
+PLAY   its mech walks=652 tilt=0 uses=1
+PLAY page 14 is measured
