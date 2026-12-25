@@ -2,6 +2,7 @@
 -- Where the card for a rare part and an admin's announcement stand: at the top in the middle, below whatever is there
 -- already, and never down at the crosshair. Justin asked for both on 2026-12-25, without a sound.
 local AlertLayout = require("./AlertLayout")
+local EdgeColumn = require("./EdgeColumn")
 local Grades = require("./Grades")
 local TextPx = require("./TextPx")
 
@@ -14,6 +15,9 @@ export type Banner = { widths: { number }, tag: number, text: number }
 
 -- From the edges of the screen, between two things, and how far above the crosshair a slot has to end.
 local EDGE, GAP, CROSSHAIR = 8, 8, 20
+-- A card that finds no room for this many seconds goes away, because on a phone the goal and the tip make way for it.
+-- The longest announcement takes the room for 18.
+NoticeLayout.MOST_WAIT = 20
 
 local function isSmall(width: number, height: number): boolean
 	return width < AlertLayout.SMALL or height < AlertLayout.SMALL
@@ -127,14 +131,27 @@ function NoticeLayout.placeCard(
 ): CardSlot
 	local card = NoticeLayout.card(screenWidth, screenHeight)
 	local best: CardSlot? = nil
+	local tries: { { wide: number, at: number? } } = {}
 	for _, wide in card.widths do
+		table.insert(tries, { wide = wide })
+	end
+	-- An upright phone has the menu and the settings below the shop, as squares at the left. Below them it is too low for
+	-- a card, so it goes beside them.
+	if EdgeColumn.rowEnds(screenWidth, screenHeight) > 0 then
+		local x, _, square = EdgeColumn.place(EdgeColumn.MENU, screenWidth, screenHeight, false)
+		local at = x + square + GAP
+		table.insert(tries, { wide = screenWidth - at - EDGE, at = at })
+	end
+	for _, try in tries do
+		local wide = try.wide
 		local first = TextPx.size(card.big, false)
 		local one = 2 * card.pad + first + TextPx.size(card.small, false)
 		local room = wide - one - 2 * card.pad - 8
 		local detail = NoticeLayout.detail(who, facts, room, card.small)
 		local rows = lines(detail, room, card.small)
 		local tall = 2 * card.pad + first + rows * TextPx.size(card.small, false)
-		local left, top, _, fits = NoticeLayout.place(screenWidth, screenHeight, strip, { wide }, tall, start, blockers)
+		local left, top, _, fits =
+			NoticeLayout.place(screenWidth, screenHeight, strip, { wide }, tall, start, blockers, try.at)
 		if not best or top < best.top then
 			best = { left = left, top = top, width = wide, height = tall, detail = detail, fits = fits }
 		end

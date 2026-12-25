@@ -81,4 +81,5 @@ end
 assert(NoticeLayout.readFor("Hi") == 6, "an announcement stays at least 6 seconds")
 assert(NoticeLayout.readFor(string.rep("a", 200)) > NoticeLayout.readFor(string.rep("a", 60)))
 assert(NoticeLayout.readFor(string.rep("a", 60)) > 6, "a longer text stays longer")
+assert(NoticeLayout.MOST_WAIT > NoticeLayout.readFor(string.rep("a", 1000)), "a card outlasts an announcement")
 print("ok: the rare part card and the announcement banner on phones, tablets, PCs and TVs")

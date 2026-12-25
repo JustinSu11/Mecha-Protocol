@@ -16,6 +16,7 @@ local PIECES: { [string]: { string } } = {
 	MatchHud = { "MatchPlate", "SquadScores", "NextMatch", "LevelAndScrap", "PartGoal", "Tip", "Fight", "Skip" },
 	WeaponBar = { "Kinds" },
 	AbilityDials = { "Dials" },
+	LeaveMech = { "Leave" },
 }
 -- How wide the invites in the top right corner are at most.
 local INVITE_WIDTH = 300
