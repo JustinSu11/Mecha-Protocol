@@ -1,0 +1,7 @@
+Job 38, 25 December, 16:08-16:17 UTC. Commit a1e8468f.
+190 pictures copied into content\crate-film, compared byte for byte, COUNT.txt says 190. KingpinTest.rbxm of the same commit in film-job37.rbxl. 257 meshes and 4 looks in 10 s. No red line, no missing picture.
+
+Fault in run.luau (test script): it makes KingpinGui without TvScale.fit(gui). TvScale.at() gives 1280x720 in our 1920x1080 view, so FilmLayers drew every picture on the screen 1.5 times too small, with hard rectangular edges, and the name card too small. I called TvScale.fit(KingpinGui) from outside. The file is unchanged. All stills and the recording use this.
+
+Stills: cut out of a recording of our own window in front, 1920x1080. Studio's view cube is in the upper right corner.
+Run without recording, window minimized: FILM 0 to 27.65: 58 pictures a second, slowest 51 ms. Over 34 ms: 0.62 s: 38, 2.52 s: 38, 4.87 to 5.43 s: 35 to 51, 6.96 s: 35, 15.63 s: 39, 16.38 to 16.65 s: 35 to 50, 22.37 s: 44, 22.98 s: 48
