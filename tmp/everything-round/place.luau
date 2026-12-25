@@ -57,11 +57,11 @@ patch(
 	"state.timeLeft = LENGTHS[phase]",
 	'state.timeLeft = if phase == "Fight" then workspace:GetAttribute("FightSeconds") or LENGTHS[phase] else LENGTHS[phase]'
 )
--- Whether the bots go easy, and whether all of them drive a melee mech, as this copy's Workspace says.
+-- Whether the bots go easy (as in the game unless this copy says so), and whether all of them drive a melee mech, as this copy's Workspace says.
 patch(
 	at(map, { "ServerScriptService", "Server", "BotPlan" }),
 	"function BotPlan.isEasy(fought: { number }): boolean",
-	'function BotPlan.isEasy(fought: { number }): boolean\n\tdo return workspace:GetAttribute("EasyBots") == true end'
+	'function BotPlan.isEasy(fought: { number }): boolean\n\tlocal easy = workspace:GetAttribute("EasyBots")\n\tif easy ~= nil then return easy == true end'
 )
 patch(
 	at(map, { "ServerScriptService", "Server", "BotSquads" }),

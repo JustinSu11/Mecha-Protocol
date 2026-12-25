@@ -232,6 +232,18 @@ bots as the game sets them. Change nothing else, give yourself nothing, and play
 42. **Watching, once more.** In a match where you are out: watch a mech until it is destroyed, two times. The `PAUSED` line at that moment is now shorter than 100 ms (it was 453 to
     1,056). If you had to change your copy so the bots fight on after your death, do that only for this step, last.
 
+## I. The fixes of H (12 minutes, one client, normal Play)
+
+Build the code again first (step 5), it needs 80401887 or newer in it, and use the new `place.luau`: the old one switched the easy bots off for everybody unless `EasyBots` was
+set. Now the bots are as in the game unless you set it. `TesterKit` = `false` as in H.
+
+43. **PC, from the start to the first real match.** The target in the yard is really red (body red, dark and bone parts). PUT IT ON MY MECH, SAVE, EXIT: the camera shows the pilot
+    with the mech behind them, not a wall. Also after a second look into the builder without a change (EXIT). While you hold Left Alt in the first fight, SKIP stays where it is.
+    On foot, "PRESS FIGHT FOR A REAL MATCH" is the heading and nothing says NO MATCH STARTING YET above it. A picture of each.
+44. **Crate.** The names of the parts in the free Rustbox can be read. In a run where you skip the first fight, the results of the first match name the Rustbox.
+45. **Phone, upright** (smallest iPhone, device before Play): in the first fight SKIP stands above the weapons and covers none, on foot HIDE stands beside SHOP and covers none of
+    it. Both can be tapped. Then the camera after EXIT once on this device.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
