@@ -1,0 +1,1208 @@
+Second look at the two-player finds, 2026-12-25, section F steps 29 to 32, one player. Times are UTC. TWO lines come from the tester.
+14:46:04 to 14:46:44 and 14:47:24 to 14:47:30: the tester moved the mech about once a second. Those PAUSED lines are not the game's fault.
+From 14:50 on the local copy lets bots fight on after the player is destroyed, and can switch the closing circle off.
+14:44:10.636 HEAL ready
+14:44:10.638 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+14:44:10.638 PACE ready
+14:44:10.638 STORM ready
+14:44:10.638 STEPS ready
+14:44:11.075 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+14:44:11.133 SOUND ready
+14:44:11.133 FRAMES ready
+14:44:13.315 HITCH 845 ms, nil, elsewhere, camera -190 9 3969, 13110 more things than a frame before
+14:44:13.386 HITCH 96 ms, nil, elsewhere, camera -190 8 3967, 65 more things than a frame before
+14:44:13.461 HITCH 66 ms, nil, elsewhere, camera 209 10 3946, 813 more things than a frame before
+14:44:13.512 HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 126 more things than a frame before
+14:44:13.656 HITCH 77 ms, nil, elsewhere, camera 208 9 3948, 1643 more things than a frame before
+14:44:13.770 HITCH 84 ms, nil, elsewhere, camera 208 9 3948, 1068 more things than a frame before
+14:44:13.893 HITCH 79 ms, nil, elsewhere, camera 208 9 3948, 831 more things than a frame before
+14:44:14.089 HITCH 51 ms, nil, elsewhere, camera 208 9 3948, 470 more things than a frame before
+14:44:14.566 HITCH 50 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+14:44:14.688 PACE phase Break
+14:44:14.705 STEPS nil took 4 s: usual step 44 ms, slowest 1% 891 ms, longest 891 ms, 125697 things, 17 MB of scripts
+14:44:21.138 FRAMES Break, elsewhere: 46 a second, slowest 1% 79 ms, longest 845 ms, 4 mechs here, 110812 things, 9580 MB, 32 MB of scripts
+14:44:21.138 FRAMES cost: FrameTime 24.9 ms, RenderCPUFrameTime 6.1 ms, RenderGPUFrameTime 4 ms, HeartbeatTime 2.7 ms, PhysicsStepTime 0.8 ms
+14:44:24.407 FRAMES server: 42 steps a second, slowest 1% 100 ms
+14:44:31.144 FRAMES Break, in the mech: 59 a second, slowest 1% 25 ms, longest 28 ms, 4 mechs here, 111008 things, 9928 MB, 29 MB of scripts
+14:44:31.144 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.3 ms
+14:44:31.312 PACE phase Launch
+14:44:31.317 STEPS Break took 17 s: usual step 17 ms, slowest 1% 23 ms, longest 46 ms, 125697 things, 20 MB of scripts
+14:44:32.386 HITCH 56 ms, Launch, in the match, camera 0 161 4348, 0 more things than a frame before
+14:44:32.398 PAUSED starts Launch, in the match, awake
+14:44:32.655 PAUSED ends after 258 ms Launch, in the match, awake
+14:44:32.743 HITCH 59 ms, Launch, in the match, camera 12572 -139 -2120, -252 more things than a frame before
+14:44:33.086 HITCH 79 ms, Launch, in the match, camera 12572 -139 -2120, 8 more things than a frame before
+14:44:33.663 HITCH 51 ms, Launch, in the match, camera 12572 -139 -2120, 0 more things than a frame before
+14:44:33.737 HITCH 52 ms, Launch, in the match, camera 12572 -139 -2120, 0 more things than a frame before
+14:44:33.793 HITCH 54 ms, Launch, in the match, camera 12572 -139 -2120, 56 more things than a frame before
+14:44:34.069 HITCH 69 ms, Launch, in the match, camera 12572 -139 -2120, 6 more things than a frame before
+14:44:34.408 HITCH 58 ms, Launch, in the match, camera 12572 -139 -2120, 0 more things than a frame before
+14:44:35.047 FRAMES server: 56 steps a second, slowest 1% 52 ms
+14:44:40.203 MELEE fights: Salty Moose (710 Power, 2 blades or arms)
+14:44:40.203 MELEE fights: Mad Kettle (1480 Power, 8 blades or arms)
+14:44:40.203 MELEE fights: Crooked Pigeon (1500 Power, 4 blades or arms)
+14:44:40.203 PACE fight starts with 15 mechs in the folder
+14:44:40.208 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 56 ms, longest 73 ms, 128266 things, 20 MB of scripts
+14:44:40.344 HITCH 73 ms, Fight, in the match, camera 12544 220 -2129, 425 more things than a frame before
+14:44:40.426 HITCH 51 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:40.649 PACE now after 0 s: 7 left, 0 gone, most kills of those left 0
+14:44:40.649 STORM outside now: ID, Mad Kettle, Wired Moose, Crooked Pigeon, Sleepy Pigeon, Quiet Sprocket
+14:44:40.935 HITCH 103 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.106 HITCH 136 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.146 FRAMES Fight, in the match: 52 a second, slowest 1% 59 ms, longest 136 ms, 1 mechs here, 107548 things, 10204 MB, 31 MB of scripts
+14:44:41.147 FRAMES cost: FrameTime 19.1 ms, RenderCPUFrameTime 8.9 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 1 ms
+14:44:41.322 HITCH 59 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.442 HITCH 90 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.638 HITCH 147 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.737 HITCH 63 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:41.853 HITCH 50 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:42.073 HITCH 55 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:42.400 HITCH 54 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:42.618 HITCH 53 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:42.742 HITCH 55 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:42.873 HITCH 69 ms, Fight, in the match, camera 12544 220 -2129, 1 more things than a frame before
+14:44:42.973 HITCH 66 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.093 HITCH 56 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.395 HITCH 51 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.536 HITCH 118 ms, Fight, in the match, camera 12544 220 -2129, 1 more things than a frame before
+14:44:43.661 HITCH 124 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.815 HITCH 156 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.925 HITCH 109 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:43.984 HITCH 59 ms, Fight, in the match, camera 12544 220 -2129, 0 more things than a frame before
+14:44:44.063 HITCH 80 ms, Fight, in the match, camera 12544 221 -2129, 0 more things than a frame before
+14:44:44.169 HITCH 77 ms, Fight, in the match, camera 12544 221 -2129, 0 more things than a frame before
+14:44:44.269 HITCH 68 ms, Fight, in the match, camera 12544 221 -2129, 0 more things than a frame before
+14:44:44.807 HITCH 68 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:44.944 HITCH 110 ms, Fight, in the match, camera 12544 222 -2129, 1 more things than a frame before
+14:44:45.112 HITCH 129 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:45.276 HITCH 120 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:45.381 HITCH 75 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:45.487 HITCH 56 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:45.586 HITCH 52 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:45.710 HITCH 108 ms, Fight, in the match, camera 12544 222 -2129, 1 more things than a frame before
+14:44:45.919 HITCH 168 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:46.129 HITCH 67 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:46.800 HITCH 55 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:47.349 HITCH 51 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:48.681 HITCH 55 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:48.894 FRAMES server: 43 steps a second, slowest 1% 115 ms
+14:44:50.659 STORM outside now: ID, Mad Kettle, Salty Moose, Wired Moose, Crooked Pigeon, Sleepy Pigeon, Quiet Sprocket
+14:44:51.155 FRAMES Fight, in the match: 42 a second, slowest 1% 124 ms, longest 168 ms, 1 mechs here, 107220 things, 10394 MB, 35 MB of scripts
+14:44:51.155 FRAMES cost: FrameTime 24 ms, RenderCPUFrameTime 7.7 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 8.6 ms, PhysicsStepTime 1 ms
+14:44:51.712 HITCH 52 ms, Fight, in the match, camera 12544 222 -2129, 0 more things than a frame before
+14:44:58.946 FRAMES server: 60 steps a second, slowest 1% 33 ms
+14:45:00.659 STORM outside now: ID, Mad Kettle, Salty Moose, Wired Moose, Crooked Pigeon, Sleepy Pigeon, Quiet Sprocket
+14:45:01.163 FRAMES Fight, in the match: 60 a second, slowest 1% 40 ms, longest 52 ms, 1 mechs here, 107184 things, 10528 MB, 33 MB of scripts
+14:45:01.163 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 5.6 ms, RenderGPUFrameTime 4.3 ms, HeartbeatTime 4.4 ms, PhysicsStepTime 0.3 ms
+14:45:08.947 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:45:10.659 PACE now after 30 s: 7 left, 0 gone, most kills of those left 0
+14:45:10.675 STORM outside now: ID, Mad Kettle, Salty Moose, Wired Moose, Crooked Pigeon, Sleepy Pigeon, Quiet Sprocket
+14:45:11.177 FRAMES Fight, in the match: 60 a second, slowest 1% 36 ms, longest 41 ms, 1 mechs here, 107125 things, 10676 MB, 24 MB of scripts
+14:45:11.177 FRAMES cost: FrameTime 16.6 ms, RenderCPUFrameTime 5.5 ms, RenderGPUFrameTime 4.8 ms, HeartbeatTime 2.5 ms, PhysicsStepTime 0.4 ms
+14:45:12.145 PACE gone Sleepy Pigeon 13 parts, Power 780, lived 32 s 0 kills, 0 dealt took 0.00 of its health
+14:45:12.145 STORM gone outside Sleepy Pigeon (780 Power, 0 blades or arms) after 32 s
+14:45:16.093 PACE gone Quiet Sprocket 8 parts, Power 640, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+14:45:16.093 STORM gone outside Quiet Sprocket (640 Power, 0 blades or arms) after 36 s
+14:45:17.159 PACE gone Mad Kettle 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:45:17.159 STORM gone outside Mad Kettle (1480 Power, 0 blades or arms) after 37 s
+14:45:17.159 MELEE gone Mad Kettle 0 kills, 0 dealt
+14:45:18.192 PACE gone ID 9 parts, Power 500, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:45:18.192 STORM gone outside ID (500 Power, 0 blades or arms) after 38 s
+14:45:18.442 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:45:18.442 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:45:18.444 STORM back inside Salty Moose (710 Power, 0 blades or arms) after 30 s
+14:45:18.444 STORM back inside Crooked Pigeon (1500 Power, 0 blades or arms) after 38 s
+14:45:18.444 STORM back inside Wired Moose (700 Power, 0 blades or arms) after 38 s
+14:45:18.444 PACE fight over after 38 s: 3 left, 4 gone, most kills of those left 0
+14:45:18.444 PACE middle life of those destroyed 36 s
+14:45:18.444 PACE phase End
+14:45:18.444 MELEE gone Crooked Pigeon 0 kills, 0 dealt
+14:45:18.449 STEPS Fight took 38 s: usual step 17 ms, slowest 1% 70 ms, longest 155 ms, 126575 things, 22 MB of scripts
+14:45:18.945 FRAMES server: 60 steps a second, slowest 1% 19 ms
+14:45:21.191 FRAMES End, elsewhere: 60 a second, slowest 1% 24 ms, longest 42 ms, 0 mechs here, 106911 things, 10843 MB, 32 MB of scripts
+14:45:21.191 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.8 ms, RenderGPUFrameTime 3.7 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:45:21.866 HITCH 91 ms, End, elsewhere, camera 208 9 3947, 1593 more things than a frame before
+14:45:21.916 HITCH 51 ms, End, elsewhere, camera 208 9 3947, 400 more things than a frame before
+14:45:21.985 HITCH 51 ms, End, elsewhere, camera 208 9 3947, 490 more things than a frame before
+14:45:29.261 FRAMES server: 58 steps a second, slowest 1% 39 ms
+14:45:31.193 FRAMES End, elsewhere: 58 a second, slowest 1% 38 ms, longest 91 ms, 4 mechs here, 111081 things, 10920 MB, 35 MB of scripts
+14:45:31.193 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 6.4 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.9 ms
+14:45:32.075 PACE phase Break
+14:45:32.080 STEPS End took 14 s: usual step 17 ms, slowest 1% 39 ms, longest 98 ms, 126596 things, 22 MB of scripts
+14:45:39.461 FRAMES server: 59 steps a second, slowest 1% 26 ms
+14:45:41.208 FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 49 ms, 4 mechs here, 110973 things, 11027 MB, 32 MB of scripts
+14:45:41.208 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 4.8 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.5 ms
+14:45:49.461 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:45:51.224 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 25 ms, 4 mechs here, 110973 things, 11173 MB, 33 MB of scripts
+14:45:51.224 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 4.1 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:45:55.080 PACE phase Launch
+14:45:55.084 STEPS Break took 23 s: usual step 17 ms, slowest 1% 21 ms, longest 42 ms, 125784 things, 18 MB of scripts
+14:45:56.145 PAUSED starts Launch, in the match, awake
+14:45:56.225 PAUSED ends after 80 ms Launch, in the match, awake
+14:45:56.321 HITCH 59 ms, Launch, in the match, camera 208 9 3947, -302 more things than a frame before
+14:45:56.497 HITCH 62 ms, Launch, in the match, camera 208 9 3947, -258 more things than a frame before
+14:45:56.884 HITCH 260 ms, Launch, in the match, camera 208 9 3947, -332 more things than a frame before
+14:45:57.036 HITCH 152 ms, Launch, in the match, camera 208 9 3947, -122 more things than a frame before
+14:45:57.180 HITCH 145 ms, Launch, in the match, camera 208 9 3947, -269 more things than a frame before
+14:45:57.292 HITCH 112 ms, Launch, in the match, camera 208 9 3947, -96 more things than a frame before
+14:45:57.422 HITCH 130 ms, Launch, in the match, camera 208 9 3947, -200 more things than a frame before
+14:45:57.530 HITCH 107 ms, Launch, in the match, camera 208 9 3947, -196 more things than a frame before
+14:45:57.641 HITCH 112 ms, Launch, in the match, camera 208 9 3947, -34 more things than a frame before
+14:45:57.728 HITCH 87 ms, Launch, in the match, camera 208 9 3947, 48 more things than a frame before
+14:45:57.820 HITCH 92 ms, Launch, in the match, camera 208 9 3947, 7 more things than a frame before
+14:45:57.905 HITCH 84 ms, Launch, in the match, camera 208 9 3947, -1 more things than a frame before
+14:45:58.006 HITCH 102 ms, Launch, in the match, camera 208 9 3947, 48 more things than a frame before
+14:45:58.115 HITCH 109 ms, Launch, in the match, camera 208 9 3947, 9 more things than a frame before
+14:45:58.212 HITCH 98 ms, Launch, in the match, camera 208 9 3947, 104 more things than a frame before
+14:45:58.315 HITCH 101 ms, Launch, in the match, camera 208 9 3947, 56 more things than a frame before
+14:45:58.401 HITCH 87 ms, Launch, in the match, camera 208 9 3947, 56 more things than a frame before
+14:45:58.458 HITCH 57 ms, Launch, in the match, camera 208 9 3947, 57 more things than a frame before
+14:45:58.583 HITCH 62 ms, Launch, in the match, camera 208 9 3947, 0 more things than a frame before
+14:45:58.748 HITCH 51 ms, Launch, in the match, camera 208 9 3947, 0 more things than a frame before
+14:45:59.059 HITCH 95 ms, Launch, in the match, camera 208 9 3947, 56 more things than a frame before
+14:45:59.159 HITCH 80 ms, Launch, in the match, camera 208 9 3947, 8 more things than a frame before
+14:46:01.229 FRAMES Launch, in the match: 47 a second, slowest 1% 112 ms, longest 260 ms, 1 mechs here, 106276 things, 11344 MB, 31 MB of scripts
+14:46:01.229 FRAMES cost: FrameTime 21.1 ms, RenderCPUFrameTime 4.9 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 1.2 ms
+14:46:01.584 FRAMES server: 50 steps a second, slowest 1% 112 ms
+14:46:04.262 MELEE fights: Stubborn Magpie (710 Power, 2 blades or arms)
+14:46:04.263 MELEE fights: Quiet Badger (1480 Power, 8 blades or arms)
+14:46:04.263 MELEE fights: Mad Badger (710 Power, 2 blades or arms)
+14:46:04.263 MELEE fights: Hungry Moose (710 Power, 2 blades or arms)
+14:46:04.263 MELEE fights: Dusty Magpie (1480 Power, 8 blades or arms)
+14:46:04.263 MELEE fights: Crooked Piston (1480 Power, 8 blades or arms)
+14:46:04.263 MELEE fights: Grumpy Piston (710 Power, 2 blades or arms)
+14:46:04.263 MELEE fights: Quiet Walrus (1480 Power, 8 blades or arms)
+14:46:04.263 MELEE fights: Crooked Badger (700 Power, 1 blades or arms)
+14:46:04.263 PACE fight starts with 24 mechs in the folder
+14:46:04.269 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 115 ms, longest 174 ms, 131923 things, 18 MB of scripts
+14:46:04.378 PAUSED starts Fight, in the match, awake
+14:46:04.573 HITCH 82 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:04.658 HITCH 59 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:04.943 HITCH 285 ms, Fight, in the match, camera 208 9 3947, 9 more things than a frame before
+14:46:05.099 HITCH 156 ms, Fight, in the match, camera 208 9 3947, 1 more things than a frame before
+14:46:05.250 HITCH 152 ms, Fight, in the match, camera 208 9 3947, 1 more things than a frame before
+14:46:05.376 HITCH 126 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:05.434 HITCH 58 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:05.887 PAUSED ends after 1509 ms Fight, in the match, awake
+14:46:06.319 HITCH 56 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:06.388 HITCH 69 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:06.492 HITCH 73 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:07.150 HITCH 52 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:07.271 HITCH 92 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:07.393 HITCH 90 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:07.458 HITCH 63 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:08.032 HITCH 56 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:08.137 HITCH 62 ms, Fight, in the match, camera 208 9 3947, 1 more things than a frame before
+14:46:08.195 HITCH 59 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:08.785 HITCH 50 ms, Fight, in the match, camera 208 9 3947, -796 more things than a frame before
+14:46:10.674 PACE now after 6 s: 16 left, 0 gone, most kills of those left 0
+14:46:10.756 STORM outside now: ID, Scrappy Piston, Loud Pigeon, Stubborn Piston, Scrappy Magpie, Crooked Wrench, Hungry Moose, Sleepy Sprocket, Grumpy Piston, Mad Badger, Stubborn Magpie, Dusty Magpie, Quiet Badger, Crooked Badger, Crooked Piston, Quiet Walrus
+14:46:11.010 PAUSED starts Fight, in the match, awake
+14:46:11.246 FRAMES Fight, in the match: 47 a second, slowest 1% 92 ms, longest 285 ms, 3 mechs here, 106523 things, 11495 MB, 33 MB of scripts
+14:46:11.246 FRAMES cost: FrameTime 21.4 ms, RenderCPUFrameTime 5.4 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 3.8 ms, PhysicsStepTime 1.3 ms
+14:46:11.833 PAUSED ends after 822 ms Fight, in the match, awake
+14:46:12.072 HITCH 53 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:14.276 STORM back inside ID (500 Power, 0 blades or arms) after 6 s
+14:46:14.292 PAUSED starts Fight, in the match, awake
+14:46:14.410 FRAMES server: 47 steps a second, slowest 1% 87 ms
+14:46:14.758 HITCH 114 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:14.920 PAUSED ends after 628 ms Fight, in the match, awake
+14:46:15.107 PAUSED starts Fight, in the match, awake
+14:46:15.388 HITCH 54 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:16.005 PAUSED ends after 898 ms Fight, in the match, awake
+14:46:16.728 HITCH 56 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:16.861 HITCH 67 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:16.995 HITCH 91 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:20.772 STORM outside now: ID, Scrappy Piston, Loud Pigeon, Stubborn Piston, Scrappy Magpie, Crooked Wrench, Hungry Moose, Sleepy Sprocket, Grumpy Piston, Mad Badger, Stubborn Magpie, Dusty Magpie, Quiet Badger, Crooked Badger, Crooked Piston, Quiet Walrus
+14:46:21.255 FRAMES Fight, in the match: 49 a second, slowest 1% 54 ms, longest 114 ms, 3 mechs here, 106453 things, 11524 MB, 25 MB of scripts
+14:46:21.255 FRAMES cost: FrameTime 20.4 ms, RenderCPUFrameTime 5.3 ms, RenderGPUFrameTime 3.5 ms, HeartbeatTime 4.4 ms, PhysicsStepTime 1 ms
+14:46:21.672 STORM back inside ID (500 Power, 0 blades or arms) after 7 s
+14:46:22.267 HITCH 444 ms, Fight, in the match, camera 208 9 3947, 2 more things than a frame before
+14:46:22.490 HITCH 223 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:22.709 HITCH 219 ms, Fight, in the match, camera 208 9 3947, 76 more things than a frame before
+14:46:22.826 HITCH 117 ms, Fight, in the match, camera 208 9 3947, -36 more things than a frame before
+14:46:22.945 HITCH 119 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:22.995 HITCH 51 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.073 HITCH 77 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.169 HITCH 60 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.289 HITCH 60 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.415 HITCH 76 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.515 HITCH 55 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.621 HITCH 60 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.738 HITCH 67 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.824 HITCH 51 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:23.950 HITCH 68 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.057 HITCH 56 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.171 HITCH 70 ms, Fight, in the match, camera 208 9 3947, 4 more things than a frame before
+14:46:24.263 HITCH 71 ms, Fight, in the match, camera 208 9 3947, -56 more things than a frame before
+14:46:24.366 HITCH 67 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.464 HITCH 50 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.573 HITCH 55 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.693 HITCH 62 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.791 HITCH 58 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:24.885 HITCH 52 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.018 HITCH 72 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.119 HITCH 54 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.225 HITCH 61 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.348 HITCH 70 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.452 HITCH 64 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.544 HITCH 55 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.656 HITCH 66 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.757 HITCH 76 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.869 HITCH 69 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:25.989 HITCH 81 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.085 HITCH 65 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.202 HITCH 71 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.299 HITCH 63 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.408 HITCH 64 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.512 HITCH 73 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.633 HITCH 70 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.736 HITCH 58 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.841 HITCH 71 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:26.960 HITCH 63 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.069 HITCH 58 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.181 HITCH 59 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.297 HITCH 72 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.409 HITCH 64 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.509 HITCH 71 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.613 HITCH 55 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.713 HITCH 54 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.818 HITCH 56 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:27.943 HITCH 71 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.038 HITCH 70 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.144 HITCH 55 ms, Fight, in the match, camera 208 9 3947, 37 more things than a frame before
+14:46:28.272 HITCH 66 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.480 HITCH 62 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.585 HITCH 57 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.680 HITCH 50 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.793 HITCH 63 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.889 HITCH 70 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:28.997 HITCH 78 ms, Fight, in the match, camera 208 9 3947, -122 more things than a frame before
+14:46:29.137 HITCH 71 ms, Fight, in the match, camera 208 9 3947, 39 more things than a frame before
+14:46:29.810 FRAMES server: 39 steps a second, slowest 1% 96 ms
+14:46:30.773 STORM outside now: ID, Scrappy Piston, Loud Pigeon, Stubborn Piston, Scrappy Magpie, Crooked Wrench, Hungry Moose, Sleepy Sprocket, Grumpy Piston, Mad Badger, Stubborn Magpie, Dusty Magpie, Quiet Badger, Crooked Badger, Crooked Piston, Quiet Walrus
+14:46:31.141 PAUSED starts Fight, in the match, awake
+14:46:31.261 FRAMES Fight, in the match: 35 a second, slowest 1% 119 ms, longest 444 ms, 3 mechs here, 106349 things, 11569 MB, 34 MB of scripts
+14:46:31.261 FRAMES cost: FrameTime 28.8 ms, RenderCPUFrameTime 5.7 ms, RenderGPUFrameTime 3.9 ms, HeartbeatTime 10.5 ms, PhysicsStepTime 1.6 ms
+14:46:31.433 HITCH 52 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:31.647 PAUSED ends after 506 ms Fight, in the match, awake
+14:46:32.808 PAUSED starts Fight, in the match, awake
+14:46:33.189 HITCH 50 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:33.692 PAUSED ends after 884 ms Fight, in the match, awake
+14:46:35.262 PAUSED starts Fight, in the match, awake
+14:46:35.709 PAUSED ends after 449 ms Fight, in the match, awake
+14:46:36.090 PAUSED starts Fight, in the match, awake
+14:46:36.161 PACE gone Crooked Wrench 13 parts, Power 780, lived 32 s 0 kills, 0 dealt took 0.00 of its health
+14:46:36.161 STORM gone outside Crooked Wrench (780 Power, 0 blades or arms) after 32 s
+14:46:36.161 PACE gone Loud Pigeon 13 parts, Power 780, lived 32 s 0 kills, 0 dealt took 0.00 of its health
+14:46:36.161 STORM gone outside Loud Pigeon (780 Power, 0 blades or arms) after 32 s
+14:46:36.721 PAUSED ends after 631 ms Fight, in the match, awake
+14:46:37.761 PAUSED starts Fight, in the match, awake
+14:46:38.286 HITCH 281 ms, Fight, in the match, camera 208 9 3947, 9 more things than a frame before
+14:46:38.352 HITCH 63 ms, Fight, in the match, camera 208 9 3947, 1 more things than a frame before
+14:46:38.580 STORM back inside ID (500 Power, 0 blades or arms) after 5 s
+14:46:38.968 PAUSED ends after 1206 ms Fight, in the match, awake
+14:46:40.143 PACE gone Sleepy Sprocket 8 parts, Power 640, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+14:46:40.143 STORM gone outside Sleepy Sprocket (640 Power, 0 blades or arms) after 36 s
+14:46:40.143 PACE gone Scrappy Magpie 9 parts, Power 560, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+14:46:40.143 STORM gone outside Scrappy Magpie (560 Power, 0 blades or arms) after 36 s
+14:46:40.206 PAUSED starts Fight, in the match, awake
+14:46:40.695 PACE now after 36 s: 12 left, 4 gone, most kills of those left 0
+14:46:40.708 FRAMES server: 55 steps a second, slowest 1% 43 ms
+14:46:40.789 STORM outside now: ID, Scrappy Piston, Crooked Piston, Stubborn Piston, Quiet Badger, Quiet Walrus, Hungry Moose, Crooked Badger, Grumpy Piston, Mad Badger, Stubborn Magpie, Dusty Magpie
+14:46:40.892 PAUSED ends after 688 ms Fight, in the match, awake
+14:46:41.180 PACE gone Quiet Badger 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:46:41.180 STORM gone outside Quiet Badger (1480 Power, 0 blades or arms) after 37 s
+14:46:41.180 MELEE gone Quiet Badger 0 kills, 0 dealt
+14:46:41.180 PACE gone Dusty Magpie 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:46:41.180 STORM gone outside Dusty Magpie (1480 Power, 0 blades or arms) after 37 s
+14:46:41.180 MELEE gone Dusty Magpie 0 kills, 0 dealt
+14:46:41.180 PACE gone Crooked Piston 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:46:41.180 STORM gone outside Crooked Piston (1480 Power, 0 blades or arms) after 37 s
+14:46:41.180 MELEE gone Crooked Piston 0 kills, 0 dealt
+14:46:41.181 PACE gone Quiet Walrus 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:46:41.181 STORM gone outside Quiet Walrus (1480 Power, 0 blades or arms) after 37 s
+14:46:41.181 MELEE gone Quiet Walrus 0 kills, 0 dealt
+14:46:41.268 FRAMES Fight, in the match: 54 a second, slowest 1% 42 ms, longest 281 ms, 2 mechs here, 106455 things, 11555 MB, 27 MB of scripts
+14:46:41.268 FRAMES cost: FrameTime 18.4 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 3.5 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 1.1 ms
+14:46:42.227 PACE gone Stubborn Magpie 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:46:42.227 STORM gone outside Stubborn Magpie (710 Power, 0 blades or arms) after 38 s
+14:46:42.227 PACE gone Mad Badger 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:46:42.227 STORM gone outside Mad Badger (710 Power, 0 blades or arms) after 38 s
+14:46:42.227 PACE gone Grumpy Piston 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:46:42.227 STORM gone outside Grumpy Piston (710 Power, 0 blades or arms) after 38 s
+14:46:42.227 PACE gone Scrappy Piston 9 parts, Power 550, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:46:42.227 STORM gone outside Scrappy Piston (550 Power, 0 blades or arms) after 38 s
+14:46:42.686 PAUSED starts Fight, in the match, awake
+14:46:43.257 PACE gone Crooked Badger 14 parts, Power 700, lived 39 s 0 kills, 0 dealt took 0.00 of its health
+14:46:43.257 STORM gone outside Crooked Badger (700 Power, 0 blades or arms) after 39 s
+14:46:43.271 PAUSED ends after 585 ms Fight, in the match, awake
+14:46:43.474 PAUSED starts Fight, in the match, awake
+14:46:43.621 HITCH 51 ms, Fight, in the match, camera 208 9 3947, 0 more things than a frame before
+14:46:44.291 PAUSED ends after 816 ms Fight, in the match, awake
+14:46:44.568 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 40 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:46:44.574 STORM back inside Stubborn Piston (700 Power, 0 blades or arms) after 40 s
+14:46:44.574 STORM back inside Hungry Moose (710 Power, 0 blades or arms) after 36 s
+14:46:44.574 PACE fight over after 40 s: 3 left, 13 gone, most kills of those left 0
+14:46:44.574 PACE middle life of those destroyed 37 s
+14:46:44.574 PACE phase End
+14:46:44.575 STEPS Fight took 40 s: usual step 17 ms, slowest 1% 77 ms, longest 452 ms, 128045 things, 28 MB of scripts
+14:46:51.238 FRAMES server: 57 steps a second, slowest 1% 33 ms
+14:46:51.271 FRAMES End, elsewhere: 57 a second, slowest 1% 32 ms, longest 51 ms, 4 mechs here, 111220 things, 11600 MB, 32 MB of scripts
+14:46:51.273 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 6.1 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 1.1 ms
+14:46:54.805 PACE phase Break
+14:46:54.805 STEPS End took 10 s: usual step 17 ms, slowest 1% 29 ms, longest 37 ms, 127832 things, 34 MB of scripts
+14:47:01.288 FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 43 ms, 4 mechs here, 110975 things, 11587 MB, 28 MB of scripts
+14:47:01.288 FRAMES cost: FrameTime 17.1 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:47:01.475 FRAMES server: 59 steps a second, slowest 1% 30 ms
+14:47:11.290 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 25 ms, 4 mechs here, 110975 things, 11537 MB, 24 MB of scripts
+14:47:11.290 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 1.5 ms, PhysicsStepTime 0.3 ms
+14:47:11.470 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:47:15.478 PACE phase Launch
+14:47:15.478 STEPS Break took 21 s: usual step 17 ms, slowest 1% 21 ms, longest 40 ms, 125783 things, 29 MB of scripts
+14:47:16.532 PAUSED starts Launch, in the match, awake
+14:47:16.665 PAUSED ends after 134 ms Launch, in the match, awake
+14:47:16.737 HITCH 71 ms, Launch, in the match, camera 17319 -196 7438, 32 more things than a frame before
+14:47:16.977 HITCH 58 ms, Launch, in the match, camera 17319 -196 7438, -177 more things than a frame before
+14:47:17.120 HITCH 64 ms, Launch, in the match, camera 17319 -196 7438, -305 more things than a frame before
+14:47:17.295 HITCH 73 ms, Launch, in the match, camera 17319 -196 7438, -192 more things than a frame before
+14:47:17.672 HITCH 79 ms, Launch, in the match, camera 17319 -196 7438, 0 more things than a frame before
+14:47:17.855 HITCH 71 ms, Launch, in the match, camera 17319 -196 7438, 0 more things than a frame before
+14:47:18.317 HITCH 80 ms, Launch, in the match, camera 17319 -196 7438, 56 more things than a frame before
+14:47:18.421 HITCH 70 ms, Launch, in the match, camera 17319 -196 7438, 0 more things than a frame before
+14:47:18.529 HITCH 107 ms, Launch, in the match, camera 17319 -196 7438, 56 more things than a frame before
+14:47:18.601 HITCH 73 ms, Launch, in the match, camera 17319 -196 7438, 0 more things than a frame before
+14:47:18.653 HITCH 53 ms, Launch, in the match, camera 17319 -196 7438, 0 more things than a frame before
+14:47:18.751 HITCH 98 ms, Launch, in the match, camera 17319 -196 7438, 56 more things than a frame before
+14:47:19.075 HITCH 76 ms, Launch, in the match, camera 17319 -196 7438, 56 more things than a frame before
+14:47:21.303 FRAMES Launch, in the match: 51 a second, slowest 1% 73 ms, longest 107 ms, 1 mechs here, 106690 things, 11625 MB, 28 MB of scripts
+14:47:21.303 FRAMES cost: FrameTime 19.7 ms, RenderCPUFrameTime 6.6 ms, RenderGPUFrameTime 5.2 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 1.2 ms
+14:47:23.129 FRAMES server: 51 steps a second, slowest 1% 76 ms
+14:47:24.809 MELEE fights: Quiet Pigeon (1500 Power, 4 blades or arms)
+14:47:24.809 MELEE fights: Scrappy Pigeon (710 Power, 2 blades or arms)
+14:47:24.809 MELEE fights: Greasy Anvil (1480 Power, 8 blades or arms)
+14:47:24.809 MELEE fights: Crooked Toaster (700 Power, 1 blades or arms)
+14:47:24.809 MELEE fights: Greasy Piston (1480 Power, 8 blades or arms)
+14:47:24.809 MELEE fights: Dusty Gasket (700 Power, 1 blades or arms)
+14:47:24.810 PACE fight starts with 24 mechs in the folder
+14:47:24.811 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 81 ms, longest 110 ms, 131660 things, 35 MB of scripts
+14:47:24.907 PAUSED starts Fight, in the match, awake
+14:47:25.850 PAUSED ends after 943 ms Fight, in the match, awake
+14:47:27.054 PAUSED starts Fight, in the match, awake
+14:47:27.834 PAUSED ends after 780 ms Fight, in the match, awake
+14:47:29.180 PAUSED starts Fight, in the match, awake
+14:47:29.739 PAUSED ends after 559 ms Fight, in the match, awake
+14:47:30.853 STORM outside now: ID, Dusty Gasket, Lucky Bucket, Hungry Ferret, Scrappy Ferret, Scrappy Pigeon, Mad Badger, Scrappy Toaster, Greasy Piston, Crooked Goose, Quiet Pigeon, Hungry Bucket, Crooked Toaster, Crooked Otter, Crooked Walrus, Greasy Anvil
+14:47:31.308 FRAMES Fight, in the match: 55 a second, slowest 1% 35 ms, longest 43 ms, 2 mechs here, 106563 things, 11653 MB, 34 MB of scripts
+14:47:31.308 FRAMES cost: FrameTime 18.1 ms, RenderCPUFrameTime 8.5 ms, RenderGPUFrameTime 5.4 ms, HeartbeatTime 3.2 ms, PhysicsStepTime 1.2 ms
+14:47:33.804 FRAMES server: 56 steps a second, slowest 1% 34 ms
+14:47:40.720 PACE now after 16 s: 16 left, 0 gone, most kills of those left 0
+14:47:40.870 STORM outside now: ID, Dusty Gasket, Lucky Bucket, Hungry Ferret, Scrappy Ferret, Scrappy Pigeon, Mad Badger, Scrappy Toaster, Greasy Piston, Crooked Goose, Quiet Pigeon, Hungry Bucket, Crooked Toaster, Crooked Otter, Crooked Walrus, Greasy Anvil
+14:47:41.320 FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 33 ms, 2 mechs here, 106497 things, 11638 MB, 30 MB of scripts
+14:47:41.320 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 2.8 ms, PhysicsStepTime 0.4 ms
+14:47:43.803 FRAMES server: 60 steps a second, slowest 1% 19 ms
+14:47:50.885 STORM outside now: ID, Dusty Gasket, Lucky Bucket, Hungry Ferret, Scrappy Ferret, Scrappy Pigeon, Mad Badger, Scrappy Toaster, Greasy Piston, Crooked Goose, Quiet Pigeon, Hungry Bucket, Crooked Toaster, Crooked Otter, Crooked Walrus, Greasy Anvil
+14:47:51.336 FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 33 ms, 2 mechs here, 106415 things, 11643 MB, 24 MB of scripts
+14:47:51.336 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 5.3 ms, HeartbeatTime 2.7 ms, PhysicsStepTime 0.3 ms
+14:47:53.802 FRAMES server: 60 steps a second, slowest 1% 20 ms
+14:47:56.875 PACE gone Scrappy Toaster 13 parts, Power 780, lived 32 s 0 kills, 0 dealt took 0.00 of its health
+14:47:56.876 STORM gone outside Scrappy Toaster (780 Power, 0 blades or arms) after 32 s
+14:48:00.790 PACE gone Scrappy Ferret 9 parts, Power 560, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+14:48:00.790 STORM gone outside Scrappy Ferret (560 Power, 0 blades or arms) after 36 s
+14:48:00.886 STORM outside now: ID, Dusty Gasket, Lucky Bucket, Hungry Ferret, Crooked Walrus, Scrappy Pigeon, Mad Badger, Greasy Anvil, Greasy Piston, Crooked Goose, Quiet Pigeon, Hungry Bucket, Crooked Toaster, Crooked Otter
+14:48:01.337 FRAMES Fight, in the match: 60 a second, slowest 1% 23 ms, longest 28 ms, 2 mechs here, 106510 things, 11619 MB, 25 MB of scripts
+14:48:01.337 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.8 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.3 ms
+14:48:01.839 PACE gone Greasy Anvil 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:48:01.839 STORM gone outside Greasy Anvil (1480 Power, 0 blades or arms) after 37 s
+14:48:01.839 MELEE gone Greasy Anvil 0 kills, 0 dealt
+14:48:01.839 PACE gone Greasy Piston 20 parts, Power 1480, lived 37 s 0 kills, 0 dealt took 0.00 of its health
+14:48:01.839 STORM gone outside Greasy Piston (1480 Power, 0 blades or arms) after 37 s
+14:48:01.839 MELEE gone Greasy Piston 0 kills, 0 dealt
+14:48:02.622 PACE gone Mad Badger 9 parts, Power 560, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:48:02.622 STORM gone outside Mad Badger (560 Power, 0 blades or arms) after 36 s
+14:48:02.889 PACE gone ID 9 parts, Power 500, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+14:48:02.889 STORM gone outside ID (500 Power, 0 blades or arms) after 38 s
+14:48:03.155 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:48:03.155 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 38 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:48:03.158 STORM back inside Quiet Pigeon (1500 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Scrappy Pigeon (710 Power, 0 blades or arms) after 34 s
+14:48:03.158 STORM back inside Hungry Ferret (700 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Lucky Bucket (580 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Hungry Bucket (630 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Crooked Goose (630 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Crooked Toaster (700 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Crooked Otter (630 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Dusty Gasket (700 Power, 0 blades or arms) after 38 s
+14:48:03.158 STORM back inside Crooked Walrus (630 Power, 0 blades or arms) after 38 s
+14:48:03.158 PACE fight over after 38 s: 10 left, 6 gone, most kills of those left 0
+14:48:03.158 PACE middle life of those destroyed 37 s
+14:48:03.158 PACE phase End
+14:48:03.158 MELEE gone Quiet Pigeon 0 kills, 0 dealt
+14:48:03.159 STEPS Fight took 38 s: usual step 17 ms, slowest 1% 27 ms, longest 41 ms, 127861 things, 35 MB of scripts
+14:48:03.803 FRAMES server: 60 steps a second, slowest 1% 19 ms
+14:48:06.591 HITCH 56 ms, End, elsewhere, camera 208 9 3947, 1230 more things than a frame before
+14:48:11.353 FRAMES End, elsewhere: 59 a second, slowest 1% 29 ms, longest 56 ms, 4 mechs here, 111242 things, 11620 MB, 27 MB of scripts
+14:48:11.353 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 5 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.6 ms
+14:48:13.968 FRAMES server: 59 steps a second, slowest 1% 28 ms
+14:48:16.668 PACE phase Break
+14:48:16.668 STEPS End took 14 s: usual step 17 ms, slowest 1% 25 ms, longest 62 ms, 127833 things, 31 MB of scripts
+14:48:21.368 FRAMES Break, elsewhere: 59 a second, slowest 1% 28 ms, longest 49 ms, 4 mechs here, 110842 things, 11596 MB, 27 MB of scripts
+14:48:21.368 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.2 ms
+14:48:24.123 FRAMES server: 59 steps a second, slowest 1% 21 ms
+14:48:31.384 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 27 ms, 4 mechs here, 110840 things, 11592 MB, 30 MB of scripts
+14:48:31.384 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.2 ms
+14:48:34.117 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:48:40.107 PACE phase Launch
+14:48:40.108 STEPS Break took 23 s: usual step 17 ms, slowest 1% 19 ms, longest 46 ms, 125644 things, 37 MB of scripts
+14:48:41.170 PAUSED starts Launch, in the match, awake
+14:48:41.424 FRAMES Launch, in the match: 60 a second, slowest 1% 25 ms, longest 40 ms, 4 mechs here, 110724 things, 11613 MB, 33 MB of scripts
+14:48:41.424 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 5 ms, HeartbeatTime 1.5 ms, PhysicsStepTime 0.3 ms
+14:48:41.437 HITCH 133 ms, Launch, in the match, camera 13428 -139 -1726, 143 more things than a frame before
+14:48:41.488 PAUSED ends after 316 ms Launch, in the match, awake
+14:48:41.491 HITCH 52 ms, Launch, in the match, camera 13428 -139 -1726, -4 more things than a frame before
+14:48:41.943 HITCH 76 ms, Launch, in the match, camera 13428 -139 -1726, -166 more things than a frame before
+14:48:42.115 HITCH 53 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:42.664 HITCH 69 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:43.008 HITCH 53 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:43.185 HITCH 61 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:43.437 HITCH 54 ms, Launch, in the match, camera 13428 -139 -1726, 8 more things than a frame before
+14:48:43.627 HITCH 52 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:43.833 HITCH 50 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:43.915 HITCH 52 ms, Launch, in the match, camera 13428 -139 -1726, 0 more things than a frame before
+14:48:45.152 FRAMES server: 54 steps a second, slowest 1% 58 ms
+14:48:48.979 HITCH 93 ms, Launch, in the match, camera 13403 209 -1740, 0 more things than a frame before
+14:48:49.407 MELEE fights: Hungry Otter (700 Power, 1 blades or arms)
+14:48:49.407 MELEE fights: Stubborn Anvil (1500 Power, 4 blades or arms)
+14:48:49.407 MELEE fights: Quiet Anvil (700 Power, 1 blades or arms)
+14:48:49.407 MELEE fights: Hungry Kettle (1480 Power, 8 blades or arms)
+14:48:49.407 MELEE fights: Greasy Otter (710 Power, 2 blades or arms)
+14:48:49.407 PACE fight starts with 24 mechs in the folder
+14:48:49.408 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 69 ms, longest 95 ms, 131400 things, 43 MB of scripts
+14:48:49.964 HITCH 52 ms, Fight, in the match, camera 13402 220 -1740, 0 more things than a frame before
+14:48:51.444 FRAMES Fight, in the match: 53 a second, slowest 1% 54 ms, longest 133 ms, 2 mechs here, 107645 things, 11681 MB, 27 MB of scripts
+14:48:51.444 FRAMES cost: FrameTime 19 ms, RenderCPUFrameTime 8.8 ms, RenderGPUFrameTime 4 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.6 ms
+14:48:55.536 FRAMES server: 58 steps a second, slowest 1% 41 ms
+14:48:55.684 HITCH 50 ms, Fight, in the match, camera 13402 228 -1740, 6 more things than a frame before
+14:49:01.455 FRAMES Fight, in the match: 58 a second, slowest 1% 35 ms, longest 109 ms, 3 mechs here, 107361 things, 11704 MB, 29 MB of scripts
+14:49:01.455 FRAMES cost: FrameTime 17.3 ms, RenderCPUFrameTime 7.1 ms, RenderGPUFrameTime 5.2 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.8 ms
+14:49:05.820 FRAMES server: 58 steps a second, slowest 1% 30 ms
+14:49:05.842 PACE gone Quiet Anvil 14 parts, Power 700, lived 16 s 0 kills, 1307 dealt took 0.49 of its health
+14:49:05.842 HEAL repair Stubborn Anvil +1307 health now 100.0% Power now 1
+14:49:09.945 PACE gone ID 9 parts, Power 500, lived 21 s 0 kills, 0 dealt took 0.54 of its health
+14:49:09.982 PAUSED starts Fight, elsewhere, dead
+14:49:10.000 PAUSED ends after 18 ms Fight, elsewhere, dead
+14:49:10.087 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 20 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:49:10.088 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 20 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:49:10.113 PACE fight over after 21 s: 14 left, 2 gone, most kills of those left 1
+14:49:10.113 PACE middle life of those destroyed 16 s
+14:49:10.113 PACE phase End
+14:49:10.113 MELEE gone Stubborn Anvil 1 kills, 2422 dealt
+14:49:10.113 MELEE gone Hungry Kettle 0 kills, 1209 dealt
+14:49:10.114 STEPS Fight took 21 s: usual step 17 ms, slowest 1% 40 ms, longest 117 ms, 127742 things, 28 MB of scripts
+14:49:10.366 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+14:49:11.466 FRAMES End, elsewhere: 60 a second, slowest 1% 29 ms, longest 40 ms, 0 mechs here, 107274 things, 11755 MB, 29 MB of scripts
+14:49:11.466 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 5.7 ms, RenderGPUFrameTime 5.7 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.5 ms
+14:49:16.083 FRAMES server: 58 steps a second, slowest 1% 38 ms
+14:49:21.467 FRAMES End, elsewhere: 59 a second, slowest 1% 32 ms, longest 60 ms, 4 mechs here, 111360 things, 11771 MB, 29 MB of scripts
+14:49:21.467 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 6.1 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.7 ms
+14:49:23.716 PACE phase Break
+14:49:23.717 STEPS End took 14 s: usual step 17 ms, slowest 1% 34 ms, longest 65 ms, 127694 things, 38 MB of scripts
+14:49:26.288 FRAMES server: 59 steps a second, slowest 1% 29 ms
+14:49:31.483 FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 47 ms, 4 mechs here, 110939 things, 11723 MB, 29 MB of scripts
+14:49:31.483 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 4.7 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.4 ms
+14:49:36.281 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:49:41.500 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 24 ms, 4 mechs here, 110939 things, 11708 MB, 30 MB of scripts
+14:49:41.500 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.5 ms, PhysicsStepTime 0.2 ms
+14:49:46.281 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:49:51.513 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 27 ms, 4 mechs here, 110939 things, 11708 MB, 30 MB of scripts
+14:49:51.513 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:49:56.280 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:50:01.515 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 24 ms, 4 mechs here, 110939 things, 11708 MB, 30 MB of scripts
+14:50:01.515 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.3 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:50:06.281 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:50:21.199 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+14:50:21.500 PACE ready
+14:50:21.501 STEPS ready
+14:50:21.540 HEAL ready
+14:50:21.541 STORM ready
+14:50:21.968 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+14:50:22.149 FRAMES ready
+14:50:22.149 SOUND ready
+14:50:24.419 HITCH 704 ms, nil, elsewhere, camera 0 9 4, 9502 more things than a frame before
+14:50:24.461 HITCH 61 ms, nil, elsewhere, camera 0 9 4, 68 more things than a frame before
+14:50:24.555 HITCH 94 ms, nil, elsewhere, camera 209 10 3946, 1595 more things than a frame before
+14:50:24.710 HITCH 56 ms, nil, elsewhere, camera 208 9 3948, 553 more things than a frame before
+14:50:24.789 HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 604 more things than a frame before
+14:50:24.934 HITCH 76 ms, nil, elsewhere, camera 208 9 3948, 691 more things than a frame before
+14:50:25.043 HITCH 79 ms, nil, elsewhere, camera 208 9 3948, 764 more things than a frame before
+14:50:25.098 HITCH 56 ms, nil, elsewhere, camera 208 9 3948, 184 more things than a frame before
+14:50:25.184 HITCH 66 ms, nil, elsewhere, camera 208 9 3948, 532 more things than a frame before
+14:50:25.265 HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 515 more things than a frame before
+14:50:25.384 HITCH 90 ms, nil, elsewhere, camera 208 9 3948, 361 more things than a frame before
+14:50:25.824 PACE phase Break
+14:50:25.839 STEPS nil took 4 s: usual step 45 ms, slowest 1% 850 ms, longest 850 ms, 125698 things, 18 MB of scripts
+14:50:25.947 HITCH 54 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+14:50:26.039 HITCH 66 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+14:50:32.166 FRAMES Break, elsewhere: 46 a second, slowest 1% 79 ms, longest 704 ms, 4 mechs here, 110812 things, 9470 MB, 32 MB of scripts
+14:50:32.166 FRAMES cost: FrameTime 25.8 ms, RenderCPUFrameTime 5.6 ms, RenderGPUFrameTime 2.8 ms, HeartbeatTime 2.7 ms, PhysicsStepTime 0.9 ms
+14:50:35.618 FRAMES server: 41 steps a second, slowest 1% 110 ms
+14:50:39.786 PACE phase Launch
+14:50:39.792 STEPS Break took 14 s: usual step 17 ms, slowest 1% 28 ms, longest 54 ms, 125698 things, 20 MB of scripts
+14:50:40.860 HITCH 61 ms, Launch, in the match, camera 0 161 4348, 0 more things than a frame before
+14:50:40.869 PAUSED starts Launch, in the match, awake
+14:50:41.119 HITCH 61 ms, Launch, in the match, camera 12960 -139 -2000, 69 more things than a frame before
+14:50:41.155 PAUSED ends after 287 ms Launch, in the match, awake
+14:50:41.240 HITCH 82 ms, Launch, in the match, camera 12960 -139 -2000, -300 more things than a frame before
+14:50:41.313 HITCH 74 ms, Launch, in the match, camera 12960 -139 -2000, -277 more things than a frame before
+14:50:41.372 HITCH 59 ms, Launch, in the match, camera 12960 -139 -2000, -250 more things than a frame before
+14:50:41.457 HITCH 85 ms, Launch, in the match, camera 12960 -139 -2000, -162 more things than a frame before
+14:50:41.594 HITCH 84 ms, Launch, in the match, camera 12960 -139 -2000, 3 more things than a frame before
+14:50:41.930 HITCH 81 ms, Launch, in the match, camera 12960 -139 -2000, -223 more things than a frame before
+14:50:41.992 HITCH 63 ms, Launch, in the match, camera 12960 -139 -2000, -64 more things than a frame before
+14:50:42.093 HITCH 79 ms, Launch, in the match, camera 12960 -139 -2000, 0 more things than a frame before
+14:50:42.181 FRAMES Launch, in the match: 53 a second, slowest 1% 74 ms, longest 85 ms, 1 mechs here, 106825 things, 9865 MB, 26 MB of scripts
+14:50:42.181 FRAMES cost: FrameTime 18.6 ms, RenderCPUFrameTime 6 ms, RenderGPUFrameTime 5.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.4 ms
+14:50:42.185 HITCH 51 ms, Launch, in the match, camera 12960 -139 -2000, 0 more things than a frame before
+14:50:42.915 HITCH 59 ms, Launch, in the match, camera 12960 -139 -2000, 0 more things than a frame before
+14:50:46.966 FRAMES server: 53 steps a second, slowest 1% 62 ms
+14:50:48.704 MELEE fights: Loud Goose (1500 Power, 4 blades or arms)
+14:50:48.704 MELEE fights: Lucky Moose (1480 Power, 8 blades or arms)
+14:50:48.705 PACE fight starts with 15 mechs in the folder
+14:50:48.710 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 66 ms, longest 97 ms, 128207 things, 19 MB of scripts
+14:50:48.843 HITCH 91 ms, Fight, in the match, camera 12931 220 -2001, 0 more things than a frame before
+14:50:51.515 PACE now after 3 s: 7 left, 0 gone, most kills of those left 0
+14:50:52.198 FRAMES Fight, in the match: 56 a second, slowest 1% 41 ms, longest 91 ms, 1 mechs here, 106980 things, 10086 MB, 34 MB of scripts
+14:50:52.198 FRAMES cost: FrameTime 18 ms, RenderCPUFrameTime 8.6 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 2 ms, PhysicsStepTime 1.2 ms
+14:50:57.383 FRAMES server: 58 steps a second, slowest 1% 33 ms
+14:51:02.213 FRAMES Fight, in the match: 59 a second, slowest 1% 29 ms, longest 38 ms, 1 mechs here, 106631 things, 10190 MB, 30 MB of scripts
+14:51:02.213 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 6 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.5 ms
+14:51:07.382 FRAMES server: 60 steps a second, slowest 1% 21 ms
+14:51:12.229 FRAMES Fight, in the match: 60 a second, slowest 1% 23 ms, longest 26 ms, 1 mechs here, 106631 things, 10317 MB, 24 MB of scripts
+14:51:12.229 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.9 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.2 ms
+14:51:17.383 FRAMES server: 60 steps a second, slowest 1% 22 ms
+14:51:21.534 PACE now after 33 s: 7 left, 0 gone, most kills of those left 0
+14:51:22.245 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 25 ms, 1 mechs here, 106631 things, 10424 MB, 33 MB of scripts
+14:51:22.245 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.9 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.2 ms
+14:51:27.382 FRAMES server: 60 steps a second, slowest 1% 21 ms
+14:51:28.895 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 40 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:51:28.906 PACE fight over after 40 s: 7 left, 0 gone, most kills of those left 0
+14:51:28.906 PACE middle life of those destroyed none s
+14:51:28.906 PACE phase End
+14:51:28.906 MELEE gone Loud Goose 0 kills, 0 dealt
+14:51:28.906 MELEE gone Lucky Moose 0 kills, 0 dealt
+14:51:28.911 STEPS Fight took 40 s: usual step 17 ms, slowest 1% 26 ms, longest 57 ms, 126594 things, 20 MB of scripts
+14:51:29.185 HITCH 70 ms, End, elsewhere, camera 208 9 3947, 1238 more things than a frame before
+14:51:29.266 HITCH 56 ms, End, elsewhere, camera 208 9 3947, 999 more things than a frame before
+14:51:32.247 FRAMES End, elsewhere: 58 a second, slowest 1% 41 ms, longest 70 ms, 4 mechs here, 111057 things, 10629 MB, 26 MB of scripts
+14:51:32.247 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 5.5 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.4 ms
+14:51:37.682 FRAMES server: 58 steps a second, slowest 1% 41 ms
+14:51:39.145 PACE phase Break
+14:51:39.148 STEPS End took 10 s: usual step 17 ms, slowest 1% 45 ms, longest 77 ms, 126594 things, 21 MB of scripts
+14:51:42.263 FRAMES Break, elsewhere: 59 a second, slowest 1% 29 ms, longest 49 ms, 4 mechs here, 110880 things, 10698 MB, 29 MB of scripts
+14:51:42.264 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 5.5 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.7 ms
+14:51:47.864 FRAMES server: 59 steps a second, slowest 1% 24 ms
+14:51:52.278 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 25 ms, 4 mechs here, 110880 things, 10804 MB, 32 MB of scripts
+14:51:52.278 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 4.3 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:51:56.669 PACE phase Launch
+14:51:56.673 STEPS Break took 18 s: usual step 17 ms, slowest 1% 23 ms, longest 40 ms, 125692 things, 19 MB of scripts
+14:51:57.732 PAUSED starts Launch, in the match, awake
+14:51:57.843 PAUSED ends after 113 ms Launch, in the match, awake
+14:51:57.956 FRAMES server: 59 steps a second, slowest 1% 19 ms
+14:51:58.108 HITCH 72 ms, Launch, in the match, camera 21192 -195 5400, -122 more things than a frame before
+14:51:58.283 HITCH 76 ms, Launch, in the match, camera 21192 -195 5400, -197 more things than a frame before
+14:51:58.449 HITCH 64 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:51:58.794 HITCH 64 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:51:59.091 HITCH 193 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:51:59.173 HITCH 85 ms, Launch, in the match, camera 21192 -195 5400, 8 more things than a frame before
+14:51:59.243 HITCH 65 ms, Launch, in the match, camera 21192 -195 5400, -1 more things than a frame before
+14:51:59.333 HITCH 92 ms, Launch, in the match, camera 21192 -195 5400, 48 more things than a frame before
+14:51:59.426 HITCH 93 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:51:59.518 HITCH 92 ms, Launch, in the match, camera 21192 -195 5400, 6 more things than a frame before
+14:51:59.639 HITCH 120 ms, Launch, in the match, camera 21192 -195 5400, 56 more things than a frame before
+14:51:59.739 HITCH 101 ms, Launch, in the match, camera 21192 -195 5400, 48 more things than a frame before
+14:51:59.840 HITCH 102 ms, Launch, in the match, camera 21192 -195 5400, 56 more things than a frame before
+14:51:59.910 HITCH 70 ms, Launch, in the match, camera 21192 -195 5400, 56 more things than a frame before
+14:51:59.997 HITCH 60 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:52:00.074 HITCH 81 ms, Launch, in the match, camera 21192 -195 5400, 56 more things than a frame before
+14:52:00.343 HITCH 67 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:52:00.522 HITCH 69 ms, Launch, in the match, camera 21192 -195 5400, 0 more things than a frame before
+14:52:02.283 FRAMES Launch, in the match: 51 a second, slowest 1% 92 ms, longest 193 ms, 2 mechs here, 107957 things, 10972 MB, 36 MB of scripts
+14:52:02.283 FRAMES cost: FrameTime 19.6 ms, RenderCPUFrameTime 7.3 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.7 ms
+14:52:06.028 MELEE fights: Greasy Anvil (1500 Power, 4 blades or arms)
+14:52:06.028 MELEE fights: Crooked Pigeon (1500 Power, 4 blades or arms)
+14:52:06.029 MELEE fights: Loud Anvil (1500 Power, 4 blades or arms)
+14:52:06.029 MELEE fights: Dusty Badger (710 Power, 2 blades or arms)
+14:52:06.029 MELEE fights: Salty Otter (1500 Power, 4 blades or arms)
+14:52:06.029 PACE fight starts with 24 mechs in the folder
+14:52:06.033 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 94 ms, longest 127 ms, 131451 things, 18 MB of scripts
+14:52:09.567 FRAMES server: 52 steps a second, slowest 1% 82 ms
+14:52:11.033 TWO test: a bot now stands 99.67 studs away
+14:52:12.295 FRAMES Fight, in the match: 59 a second, slowest 1% 35 ms, longest 46 ms, 4 mechs here, 107754 things, 11093 MB, 33 MB of scripts
+14:52:12.295 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 8.7 ms, RenderGPUFrameTime 6.3 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.6 ms
+14:52:18.627 PACE gone ID 9 parts, Power 500, lived 13 s 0 kills, 451 dealt took 0.55 of its health
+14:52:18.628 HEAL repair Salty Otter +451 health now 100.0% Power now 1
+14:52:18.633 TWO WreckSpot comes, focus on it false
+14:52:18.633 TWO WreckSpot comes, focus on it true
+14:52:18.659 PAUSED starts Fight, elsewhere, dead
+14:52:18.674 PAUSED ends after 15 ms Fight, elsewhere, dead
+14:52:18.797 HEAL pay out 0 kills, 451 dealt, 0 mended, stood 12 s won false normal 132 Scrap 16 XP shown 132 Scrap 16 XP
+14:52:19.562 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:52:21.545 PACE now after 16 s: 15 left, 1 gone, most kills of those left 1
+14:52:22.054 PACE OFF Dusty Otter at 16250 44 6697 226 studs a second, -120 of it up ground missing, next mech 974 away
+14:52:22.214 HITCH 58 ms, Fight, elsewhere, camera 208 9 3947, 1052 more things than a frame before
+14:52:22.292 HITCH 50 ms, Fight, elsewhere, camera 208 9 3947, 835 more things than a frame before
+14:52:22.308 FRAMES Fight, elsewhere: 59 a second, slowest 1% 31 ms, longest 58 ms, 4 mechs here, 109451 things, 11276 MB, 33 MB of scripts
+14:52:22.308 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 8.4 ms, RenderGPUFrameTime 8.1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.7 ms
+14:52:27.156 PACE gone Dusty Otter 9 parts, Power 560, lived 21 s 0 kills, 636 dealt took 0.39 of its health
+14:52:27.157 HEAL repair Crooked Otter +846 health now 100.0% Power now 1
+14:52:29.878 FRAMES server: 58 steps a second, slowest 1% 43 ms
+14:52:32.325 FRAMES Fight, elsewhere: 59 a second, slowest 1% 31 ms, longest 46 ms, 4 mechs here, 111097 things, 11296 MB, 26 MB of scripts
+14:52:32.325 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.8 ms
+14:52:35.203 PACE gone Crooked Pigeon 20 parts, Power 1500, lived 29 s 0 kills, 1890 dealt took 0.89 of its health
+14:52:35.203 MELEE gone Crooked Pigeon 0 kills, 1890 dealt
+14:52:35.203 HEAL repair Loud Anvil +1890 health now 100.0% Power now 1
+14:52:38.645 TWO WreckSpot gone
+14:52:38.645 TWO WreckSpot gone
+14:52:39.894 FRAMES server: 60 steps a second, slowest 1% 27 ms
+14:52:42.342 FRAMES Fight, elsewhere: 60 a second, slowest 1% 24 ms, longest 44 ms, 4 mechs here, 111103 things, 11251 MB, 30 MB of scripts
+14:52:42.342 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.2 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.2 ms
+14:52:49.278 PACE gone Dusty Badger 11 parts, Power 710, lived 43 s 0 kills, 1544 dealt took 0.73 of its health
+14:52:49.279 HEAL repair Loud Anvil +1544 health now 100.0% Power now 1
+14:52:49.895 FRAMES server: 60 steps a second, slowest 1% 24 ms
+14:52:51.560 PACE now after 46 s: 12 left, 4 gone, most kills of those left 2
+14:52:52.361 FRAMES Fight, elsewhere: 60 a second, slowest 1% 24 ms, longest 27 ms, 4 mechs here, 111095 things, 11247 MB, 34 MB of scripts
+14:52:52.361 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.3 ms
+14:52:52.615 PACE gone Bent Ferret 13 parts, Power 780, lived 47 s 0 kills, 1280 dealt took 0.53 of its health
+14:52:52.615 HEAL repair Crooked Toaster +1585 health now 100.0% Power now 1
+14:52:53.916 PACE gone Crooked Otter 8 parts, Power 640, lived 48 s 1 kills, 2133 dealt took 1.01 of its health
+14:52:53.917 HEAL repair Loud Walrus +1630 health now 100.0% Power now 1
+14:52:58.433 PACE gone Greasy Walrus 12 parts, Power 730, lived 52 s 0 kills, 1956 dealt took 0.76 of its health
+14:52:58.434 HEAL repair Greasy Anvil +2212 health now 100.0% Power now 1
+14:52:58.598 HITCH 52 ms, Fight, elsewhere, camera 208 9 3947, 0 more things than a frame before
+14:52:59.909 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:53:02.374 FRAMES Fight, elsewhere: 60 a second, slowest 1% 24 ms, longest 52 ms, 4 mechs here, 111071 things, 11254 MB, 25 MB of scripts
+14:53:02.374 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.3 ms
+14:53:06.057 HITCH 119 ms, Fight, watching, camera 15273 78 -6613, -195 more things than a frame before
+14:53:06.117 HITCH 61 ms, Fight, watching, camera 15266 81 -6581, -4 more things than a frame before
+14:53:06.227 HITCH 111 ms, Fight, watching, camera 15260 84 -6558, -96 more things than a frame before
+14:53:06.344 HITCH 117 ms, Fight, watching, camera 15256 86 -6541, -96 more things than a frame before
+14:53:06.456 HITCH 111 ms, Fight, watching, camera 15258 87 -6522, 198 more things than a frame before
+14:53:06.572 HITCH 117 ms, Fight, watching, camera 15261 89 -6505, -440 more things than a frame before
+14:53:06.690 HITCH 120 ms, Fight, watching, camera 15264 90 -6492, -345 more things than a frame before
+14:53:06.798 HITCH 107 ms, Fight, watching, camera 15269 91 -6482, -75 more things than a frame before
+14:53:06.899 HITCH 100 ms, Fight, watching, camera 15275 93 -6473, -3 more things than a frame before
+14:53:06.996 HITCH 99 ms, Fight, watching, camera 15280 94 -6467, -205 more things than a frame before
+14:53:07.108 HITCH 110 ms, Fight, watching, camera 15288 97 -6460, -291 more things than a frame before
+14:53:07.210 HITCH 103 ms, Fight, watching, camera 15297 99 -6454, -193 more things than a frame before
+14:53:07.318 HITCH 107 ms, Fight, watching, camera 15306 103 -6448, -162 more things than a frame before
+14:53:07.437 HITCH 118 ms, Fight, watching, camera 15316 107 -6443, -15 more things than a frame before
+14:53:07.535 HITCH 99 ms, Fight, watching, camera 15327 111 -6439, -6 more things than a frame before
+14:53:07.643 HITCH 108 ms, Fight, watching, camera 15337 114 -6435, -336 more things than a frame before
+14:53:07.755 HITCH 114 ms, Fight, watching, camera 15346 116 -6433, -195 more things than a frame before
+14:53:07.854 HITCH 99 ms, Fight, watching, camera 15357 118 -6431, -340 more things than a frame before
+14:53:07.974 HITCH 120 ms, Fight, watching, camera 15366 119 -6429, -146 more things than a frame before
+14:53:08.037 HITCH 63 ms, Fight, watching, camera 15378 120 -6428, -272 more things than a frame before
+14:53:08.147 HITCH 68 ms, Fight, watching, camera 15387 121 -6427, -16 more things than a frame before
+14:53:08.250 HITCH 63 ms, Fight, watching, camera 15397 122 -6426, 22 more things than a frame before
+14:53:11.893 FRAMES server: 50 steps a second, slowest 1% 111 ms
+14:53:12.376 FRAMES Fight, watching: 48 a second, slowest 1% 117 ms, longest 120 ms, 3 mechs here, 107520 things, 11322 MB, 33 MB of scripts
+14:53:12.376 FRAMES cost: FrameTime 20.8 ms, RenderCPUFrameTime 6.6 ms, RenderGPUFrameTime 4.3 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 1 ms
+14:53:14.483 PACE gone Crooked Toaster 12 parts, Power 730, lived 68 s 1 kills, 4045 dealt took 1.17 of its health
+14:53:14.484 HEAL repair Loud Anvil +2195 health now 100.0% Power now 1
+14:53:14.515 PAUSED starts Fight, watching, awake
+14:53:14.815 HITCH 63 ms, Fight, watching, camera 10015 206 -234, 274 more things than a frame before
+14:53:14.905 HITCH 54 ms, Fight, watching, camera 10061 220 -226, 115 more things than a frame before
+14:53:15.380 PAUSED ends after 865 ms Fight, watching, awake
+14:53:18.964 HITCH 53 ms, Fight, watching, camera 10710 255 47, 2 more things than a frame before
+14:53:19.036 HITCH 51 ms, Fight, watching, camera 10724 253 52, 1 more things than a frame before
+14:53:19.293 HITCH 73 ms, Fight, watching, camera 10764 247 57, 1 more things than a frame before
+14:53:19.360 HITCH 67 ms, Fight, watching, camera 10778 246 55, 0 more things than a frame before
+14:53:19.447 HITCH 87 ms, Fight, watching, camera 10791 245 51, 0 more things than a frame before
+14:53:19.663 HITCH 52 ms, Fight, watching, camera 10817 244 36, 0 more things than a frame before
+14:53:21.505 PACE gone Scrappy Gasket 10 parts, Power 630, lived 75 s 0 kills, 1724 dealt took 0.64 of its health
+14:53:21.505 HEAL repair Greasy Anvil +2300 health now 100.0% Power now 1
+14:53:21.579 PACE now after 76 s: 7 left, 9 gone, most kills of those left 3
+14:53:21.924 HITCH 64 ms, Fight, watching, camera 11021 269 -187, -3 more things than a frame before
+14:53:22.346 PACE gone Hungry Piston 10 parts, Power 630, lived 76 s 0 kills, 1135 dealt took 0.50 of its health
+14:53:22.346 HEAL repair Salty Otter +709 health now 100.0% Power now 1
+14:53:22.402 FRAMES Fight, watching: 43 a second, slowest 1% 63 ms, longest 87 ms, 4 mechs here, 110467 things, 11421 MB, 35 MB of scripts
+14:53:22.402 FRAMES cost: FrameTime 23 ms, RenderCPUFrameTime 9.9 ms, RenderGPUFrameTime 6.4 ms, HeartbeatTime 2.6 ms, PhysicsStepTime 1.4 ms
+14:53:23.276 HITCH 54 ms, Fight, watching, camera 11145 296 -364, 0 more things than a frame before
+14:53:23.397 HITCH 82 ms, Fight, watching, camera 11148 296 -362, 0 more things than a frame before
+14:53:23.452 HITCH 57 ms, Fight, watching, camera 11148 295 -359, 0 more things than a frame before
+14:53:25.081 HITCH 61 ms, Fight, watching, camera 10855 244 13, 3 more things than a frame before
+14:53:25.813 FRAMES server: 43 steps a second, slowest 1% 60 ms
+14:53:26.110 HITCH 52 ms, Fight, watching, camera 10651 231 278, 2 more things than a frame before
+14:53:26.354 HITCH 55 ms, Fight, watching, camera 10613 231 344, 0 more things than a frame before
+14:53:31.677 PACE gone Rusty Sprocket 10 parts, Power 630, lived 86 s 0 kills, 1308 dealt took 0.50 of its health
+14:53:31.677 HEAL repair Salty Otter +1662 health now 100.0% Power now 1
+14:53:32.407 FRAMES Fight, watching: 52 a second, slowest 1% 52 ms, longest 82 ms, 3 mechs here, 109180 things, 11438 MB, 38 MB of scripts
+14:53:32.408 FRAMES cost: FrameTime 19.4 ms, RenderCPUFrameTime 9.5 ms, RenderGPUFrameTime 6.4 ms, HeartbeatTime 2.2 ms, PhysicsStepTime 1 ms
+14:53:36.094 FRAMES server: 58 steps a second, slowest 1% 30 ms
+14:53:38.829 PACE gone Stubborn Badger 10 parts, Power 580, lived 93 s 0 kills, 2749 dealt took 0.56 of its health
+14:53:38.830 HEAL repair Greasy Anvil +1661 health now 100.0% Power now 1
+14:53:42.423 FRAMES Fight, watching: 60 a second, slowest 1% 24 ms, longest 28 ms, 2 mechs here, 109180 things, 11434 MB, 25 MB of scripts
+14:53:42.423 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 7.5 ms, RenderGPUFrameTime 6.8 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.5 ms
+14:53:45.883 PAUSED starts Fight, watching, awake
+14:53:45.902 PAUSED ends after 19 ms Fight, watching, awake
+14:53:46.162 HITCH 131 ms, Fight, watching, camera 17658 227 -1641, 156 more things than a frame before
+14:53:46.227 HITCH 64 ms, Fight, watching, camera 17660 228 -1621, 136 more things than a frame before
+14:53:46.364 HITCH 139 ms, Fight, watching, camera 17662 229 -1606, 92 more things than a frame before
+14:53:46.510 HITCH 144 ms, Fight, watching, camera 17663 230 -1595, 0 more things than a frame before
+14:53:46.654 HITCH 145 ms, Fight, watching, camera 17666 230 -1574, 0 more things than a frame before
+14:53:46.804 HITCH 149 ms, Fight, watching, camera 17667 230 -1561, 0 more things than a frame before
+14:53:46.934 HITCH 131 ms, Fight, watching, camera 17669 230 -1549, 0 more things than a frame before
+14:53:46.945 FRAMES server: 55 steps a second, slowest 1% 64 ms
+14:53:47.056 HITCH 121 ms, Fight, watching, camera 17670 230 -1539, 0 more things than a frame before
+14:53:47.180 HITCH 126 ms, Fight, watching, camera 17671 230 -1528, 0 more things than a frame before
+14:53:47.266 HITCH 86 ms, Fight, watching, camera 17673 230 -1515, 0 more things than a frame before
+14:53:47.408 HITCH 141 ms, Fight, watching, camera 17674 230 -1507, 0 more things than a frame before
+14:53:47.534 HITCH 128 ms, Fight, watching, camera 17676 230 -1492, 99 more things than a frame before
+14:53:47.663 HITCH 127 ms, Fight, watching, camera 17678 229 -1475, 0 more things than a frame before
+14:53:47.758 HITCH 97 ms, Fight, watching, camera 17679 228 -1463, 0 more things than a frame before
+14:53:47.873 HITCH 114 ms, Fight, watching, camera 17680 228 -1454, 2 more things than a frame before
+14:53:47.963 HITCH 90 ms, Fight, watching, camera 17681 228 -1443, 4 more things than a frame before
+14:53:48.062 HITCH 99 ms, Fight, watching, camera 17682 229 -1434, 0 more things than a frame before
+14:53:48.127 HITCH 65 ms, Fight, watching, camera 17684 229 -1420, 0 more things than a frame before
+14:53:48.189 HITCH 62 ms, Fight, watching, camera 17685 229 -1412, 0 more things than a frame before
+14:53:48.265 HITCH 75 ms, Fight, watching, camera 17686 229 -1406, 2 more things than a frame before
+14:53:48.317 HITCH 53 ms, Fight, watching, camera 17687 229 -1394, 1 more things than a frame before
+14:53:48.838 HITCH 58 ms, Fight, watching, camera 17694 232 -1290, 0 more things than a frame before
+14:53:48.922 HITCH 58 ms, Fight, watching, camera 17695 234 -1276, 1 more things than a frame before
+14:53:49.042 HITCH 73 ms, Fight, watching, camera 17696 239 -1249, 0 more things than a frame before
+14:53:49.187 HITCH 126 ms, Fight, watching, camera 17697 241 -1228, 115 more things than a frame before
+14:53:49.239 HITCH 52 ms, Fight, watching, camera 17698 244 -1203, 0 more things than a frame before
+14:53:49.298 HITCH 58 ms, Fight, watching, camera 17698 244 -1193, 1 more things than a frame before
+14:53:50.024 HITCH 54 ms, Fight, watching, camera 19636 267 1307, 105 more things than a frame before
+14:53:50.107 HITCH 65 ms, Fight, watching, camera 19647 257 1316, 14 more things than a frame before
+14:53:50.168 HITCH 57 ms, Fight, watching, camera 19659 250 1325, 1 more things than a frame before
+14:53:51.125 HITCH 66 ms, Fight, watching, camera 19840 271 1467, 0 more things than a frame before
+14:53:51.244 HITCH 51 ms, Fight, watching, camera 19859 273 1485, 0 more things than a frame before
+14:53:51.591 PACE now after 106 s: 4 left, 12 gone, most kills of those left 3
+14:53:52.450 FRAMES Fight, watching: 37 a second, slowest 1% 141 ms, longest 149 ms, 5 mechs here, 108708 things, 11577 MB, 29 MB of scripts
+14:53:52.450 FRAMES cost: FrameTime 26.7 ms, RenderCPUFrameTime 10 ms, RenderGPUFrameTime 7.8 ms, HeartbeatTime 2.9 ms, PhysicsStepTime 2 ms
+14:53:55.544 HITCH 55 ms, Fight, watching, camera 19918 380 1595, 0 more things than a frame before
+14:53:56.454 HITCH 50 ms, Fight, watching, camera 20128 366 1405, 15 more things than a frame before
+14:53:56.517 HITCH 63 ms, Fight, watching, camera 20136 351 1398, 0 more things than a frame before
+14:53:56.591 HITCH 73 ms, Fight, watching, camera 20145 333 1390, 6 more things than a frame before
+14:53:56.705 HITCH 61 ms, Fight, elsewhere, camera 213 10 3949, 6 more things than a frame before
+14:53:56.798 HITCH 56 ms, Fight, elsewhere, camera 212 9 3949, 0 more things than a frame before
+14:54:01.889 FRAMES server: 40 steps a second, slowest 1% 110 ms
+14:54:02.463 FRAMES Fight, elsewhere: 48 a second, slowest 1% 55 ms, longest 73 ms, 8 mechs here, 112728 things, 11529 MB, 33 MB of scripts
+14:54:02.463 FRAMES cost: FrameTime 20.9 ms, RenderCPUFrameTime 8.2 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 2.4 ms, PhysicsStepTime 1.5 ms
+14:54:08.676 PACE gone Salty Otter 20 parts, Power 1500, lived 123 s 3 kills, 5068 dealt took 1.10 of its health
+14:54:08.676 MELEE gone Salty Otter 3 kills, 5068 dealt
+14:54:08.676 HEAL repair Loud Walrus +31 health now 100.0% Power now 1
+14:54:10.072 PACE gone Loud Anvil 20 parts, Power 1500, lived 124 s 3 kills, 16047 dealt took 0.86 of its health
+14:54:10.072 MELEE gone Loud Anvil 3 kills, 16047 dealt
+14:54:10.073 PACE gone Loud Walrus 8 parts, Power 640, lived 124 s 2 kills, 6774 dealt took 0.43 of its health
+14:54:11.889 FRAMES server: 60 steps a second, slowest 1% 22 ms
+14:54:12.475 FRAMES Fight, elsewhere: 60 a second, slowest 1% 25 ms, longest 30 ms, 5 mechs here, 111722 things, 11509 MB, 24 MB of scripts
+14:54:12.475 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 1 ms
+14:54:12.642 HEAL pay finish 0 kills, 451 dealt, 0 mended, stood 12 s won false normal 132 Scrap 16 XP shown 132 Scrap 16 XP
+14:54:12.644 PACE fight over after 127 s: 1 left, 15 gone, most kills of those left 3
+14:54:12.644 PACE middle life of those destroyed 68 s
+14:54:12.644 PACE phase End
+14:54:12.644 MELEE gone Greasy Anvil 3 kills, 6885 dealt
+14:54:12.645 STEPS Fight took 127 s: usual step 17 ms, slowest 1% 56 ms, longest 149 ms, 127917 things, 31 MB of scripts
+14:54:21.889 FRAMES server: 60 steps a second, slowest 1% 19 ms
+14:54:22.489 FRAMES End, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 4 mechs here, 111087 things, 11481 MB, 25 MB of scripts
+14:54:22.489 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.5 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.6 ms
+14:54:22.806 PACE phase Break
+14:54:22.806 STEPS End took 10 s: usual step 17 ms, slowest 1% 18 ms, longest 23 ms, 127741 things, 37 MB of scripts
+14:54:32.143 FRAMES server: 59 steps a second, slowest 1% 29 ms
+14:54:32.506 FRAMES Break, elsewhere: 58 a second, slowest 1% 33 ms, longest 47 ms, 4 mechs here, 110995 things, 11480 MB, 28 MB of scripts
+14:54:32.506 FRAMES cost: FrameTime 17.1 ms, RenderCPUFrameTime 4.8 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+14:54:42.137 FRAMES server: 60 steps a second, slowest 1% 18 ms
+14:54:42.522 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 30 ms, 4 mechs here, 110991 things, 11483 MB, 30 MB of scripts
+14:54:42.522 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.4 ms
+14:54:45.080 PACE phase Launch
+14:54:45.080 STEPS Break took 22 s: usual step 17 ms, slowest 1% 20 ms, longest 42 ms, 125685 things, 30 MB of scripts
+14:54:46.140 PAUSED starts Launch, in the match, awake
+14:54:46.326 PAUSED ends after 185 ms Launch, in the match, awake
+14:54:46.327 HITCH 68 ms, Launch, in the match, camera 18232 -649 -5301, -70 more things than a frame before
+14:54:46.504 HITCH 68 ms, Launch, in the match, camera 18232 -649 -5301, -265 more things than a frame before
+14:54:46.685 HITCH 62 ms, Launch, in the match, camera 18232 -649 -5301, -43 more things than a frame before
+14:54:46.875 HITCH 69 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:47.238 HITCH 55 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:47.400 HITCH 77 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:47.470 HITCH 69 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:47.571 HITCH 77 ms, Launch, in the match, camera 18232 -649 -5301, 56 more things than a frame before
+14:54:47.722 HITCH 61 ms, Launch, in the match, camera 18232 -649 -5301, 56 more things than a frame before
+14:54:47.827 HITCH 58 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:48.049 HITCH 79 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:48.114 HITCH 67 ms, Launch, in the match, camera 18232 -649 -5301, 56 more things than a frame before
+14:54:48.410 HITCH 64 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:48.521 HITCH 110 ms, Launch, in the match, camera 18232 -649 -5301, 8 more things than a frame before
+14:54:48.600 HITCH 78 ms, Launch, in the match, camera 18232 -649 -5301, 48 more things than a frame before
+14:54:48.658 HITCH 60 ms, Launch, in the match, camera 18232 -649 -5301, 0 more things than a frame before
+14:54:48.763 HITCH 105 ms, Launch, in the match, camera 18232 -649 -5301, 8 more things than a frame before
+14:54:48.827 HITCH 64 ms, Launch, in the match, camera 18232 -649 -5301, 48 more things than a frame before
+14:54:52.526 FRAMES Launch, in the match: 52 a second, slowest 1% 77 ms, longest 110 ms, 2 mechs here, 107460 things, 11570 MB, 37 MB of scripts
+14:54:52.526 FRAMES cost: FrameTime 19.2 ms, RenderCPUFrameTime 7.9 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 0.5 ms
+14:54:53.456 FRAMES server: 53 steps a second, slowest 1% 73 ms
+14:54:54.410 MELEE fights: Stubborn Badger (700 Power, 1 blades or arms)
+14:54:54.410 MELEE fights: Wired Goose (700 Power, 1 blades or arms)
+14:54:54.410 MELEE fights: Loud Pigeon (1500 Power, 4 blades or arms)
+14:54:54.410 MELEE fights: Lucky Piston (1480 Power, 8 blades or arms)
+14:54:54.410 MELEE fights: Wired Otter (700 Power, 1 blades or arms)
+14:54:54.411 PACE fight starts with 24 mechs in the folder
+14:54:54.411 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 77 ms, longest 120 ms, 131434 things, 36 MB of scripts
+14:54:56.546 PACE OFF Quiet Magpie at 21293 263 -5064 207 studs a second, -29 of it up ground missing, next mech 3173 away
+14:54:59.539 TWO test: a bot now stands 212.94 studs away
+14:55:02.537 FRAMES Fight, in the match: 59 a second, slowest 1% 33 ms, longest 47 ms, 4 mechs here, 107432 things, 11570 MB, 37 MB of scripts
+14:55:02.538 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 8.1 ms, RenderGPUFrameTime 5 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.7 ms
+14:55:03.624 FRAMES server: 59 steps a second, slowest 1% 31 ms
+14:55:12.553 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 26 ms, 3 mechs here, 107372 things, 11575 MB, 29 MB of scripts
+14:55:12.554 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.4 ms, RenderGPUFrameTime 6.2 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.6 ms
+14:55:13.624 FRAMES server: 60 steps a second, slowest 1% 28 ms
+14:55:17.357 PACE OFF Lucky Piston at 11118 58 3849 62 studs a second, -6 of it up ground missing, next mech 462 away
+14:55:21.226 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+14:55:21.622 PACE now after 27 s: 16 left, 0 gone, most kills of those left 0
+14:55:22.559 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 29 ms, 3 mechs here, 107446 things, 11580 MB, 30 MB of scripts
+14:55:22.559 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.5 ms, RenderGPUFrameTime 5.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.6 ms
+14:55:23.623 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:55:25.466 PACE gone Bent Pigeon 10 parts, Power 630, lived 31 s 0 kills, 576 dealt took 0.58 of its health
+14:55:25.466 HEAL repair Quiet Wrench +576 health now 100.0% Power now 1
+14:55:27.561 PACE OFF Lucky Piston at 11118 58 3853 2 studs a second, 2 of it up ground missing, next mech 628 away
+14:55:32.569 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 107965 things, 11584 MB, 31 MB of scripts
+14:55:32.569 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.4 ms, RenderGPUFrameTime 6.2 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.6 ms
+14:55:33.623 FRAMES server: 60 steps a second, slowest 1% 27 ms
+14:55:37.804 PACE OFF Lucky Piston at 11118 53 3853 0 studs a second, -0 of it up ground missing, next mech 1781 away
+14:55:42.570 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 30 ms, 7 mechs here, 107828 things, 11593 MB, 34 MB of scripts
+14:55:42.570 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.6 ms, RenderGPUFrameTime 6.3 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.7 ms
+14:55:43.622 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:55:47.855 PACE OFF Lucky Piston at 11118 52 3853 0 studs a second, 0 of it up ground missing, next mech 319 away
+14:55:49.312 PACE gone Sleepy Otter 12 parts, Power 730, lived 55 s 0 kills, 2824 dealt took 0.78 of its health
+14:55:49.312 HEAL repair Stubborn Badger +2829 health now 100.0% Power now 1
+14:55:51.637 PACE now after 57 s: 14 left, 2 gone, most kills of those left 1
+14:55:52.586 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 25 ms, 7 mechs here, 108019 things, 11605 MB, 27 MB of scripts
+14:55:52.586 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.4 ms, RenderGPUFrameTime 5.7 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.6 ms
+14:55:53.622 FRAMES server: 60 steps a second, slowest 1% 25 ms
+14:55:53.896 PACE gone Lucky Piston 20 parts, Power 1480, lived 59 s 0 kills, 22 dealt took 0.60 of its health
+14:55:53.896 MELEE gone Lucky Piston 0 kills, 22 dealt
+14:55:53.896 PACE gone ID 9 parts, Power 500, lived 59 s 0 kills, 0 dealt took 0.74 of its health
+14:55:53.897 HEAL repair Rusty Piston +2146 health now 100.0% Power now 1
+14:55:53.897 HEAL repair Quiet Wrench +224 health now 100.0% Power now 1
+14:55:53.910 PAUSED starts Fight, elsewhere, dead
+14:55:53.971 TWO WreckSpot comes, focus on it true
+14:55:53.971 TWO WreckSpot comes, focus on it false
+14:55:54.164 HITCH 65 ms, Fight, elsewhere, camera 18241 -310 -5329, 186 more things than a frame before
+14:55:54.181 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 59 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:55:54.397 PAUSED ends after 487 ms Fight, elsewhere, dead
+14:55:56.888 PACE gone Crooked Walrus 10 parts, Power 580, lived 62 s 0 kills, 1369 dealt took 0.40 of its health
+14:55:56.889 HEAL repair Stubborn Badger +217 health now 100.0% Power now 1
+14:55:57.200 HITCH 55 ms, Fight, elsewhere, camera 18241 -310 -5329, 0 more things than a frame before
+14:55:57.519 HITCH 55 ms, Fight, elsewhere, camera 208 9 3947, 1012 more things than a frame before
+14:56:01.249 HITCH 76 ms, Fight, watching, camera 9621 153 -396, 648 more things than a frame before
+14:56:01.304 HITCH 53 ms, Fight, watching, camera 9617 157 -418, 106 more things than a frame before
+14:56:01.376 HITCH 74 ms, Fight, watching, camera 9612 161 -441, 74 more things than a frame before
+14:56:01.442 HITCH 65 ms, Fight, watching, camera 9606 164 -462, 1 more things than a frame before
+14:56:01.532 HITCH 91 ms, Fight, watching, camera 9598 168 -484, 1 more things than a frame before
+14:56:01.607 HITCH 72 ms, Fight, watching, camera 9583 171 -512, 0 more things than a frame before
+14:56:01.706 HITCH 103 ms, Fight, watching, camera 9576 173 -528, 0 more things than a frame before
+14:56:01.799 HITCH 91 ms, Fight, watching, camera 9571 175 -539, 0 more things than a frame before
+14:56:01.915 HITCH 116 ms, Fight, watching, camera 9569 177 -548, 0 more things than a frame before
+14:56:02.009 HITCH 95 ms, Fight, watching, camera 9570 178 -553, 2 more things than a frame before
+14:56:02.119 HITCH 110 ms, Fight, watching, camera 9573 179 -555, 2 more things than a frame before
+14:56:02.210 HITCH 90 ms, Fight, watching, camera 9578 179 -554, 0 more things than a frame before
+14:56:02.302 HITCH 91 ms, Fight, watching, camera 9586 179 -551, 0 more things than a frame before
+14:56:02.408 HITCH 108 ms, Fight, watching, camera 9592 180 -545, -17 more things than a frame before
+14:56:02.507 HITCH 98 ms, Fight, watching, camera 9599 181 -536, 0 more things than a frame before
+14:56:02.574 HITCH 68 ms, Fight, watching, camera 9605 181 -524, 32 more things than a frame before
+14:56:02.638 FRAMES Fight, watching: 50 a second, slowest 1% 98 ms, longest 116 ms, 10 mechs here, 114268 things, 11635 MB, 33 MB of scripts
+14:56:02.638 FRAMES cost: FrameTime 19.8 ms, RenderCPUFrameTime 7.3 ms, RenderGPUFrameTime 5.8 ms, HeartbeatTime 2.5 ms, PhysicsStepTime 0.9 ms
+14:56:02.651 HITCH 77 ms, Fight, watching, camera 9607 181 -518, -5 more things than a frame before
+14:56:02.706 HITCH 54 ms, Fight, watching, camera 9609 181 -509, 3 more things than a frame before
+14:56:02.773 HITCH 65 ms, Fight, watching, camera 9611 181 -500, 1 more things than a frame before
+14:56:02.933 HITCH 53 ms, Fight, watching, camera 9615 179 -469, -4 more things than a frame before
+14:56:03.248 PACE OFF Sleepy Badger at 19651 38 -1978 61 studs a second, -11 of it up ground missing, next mech 611 away
+14:56:05.366 PACE gone Loud Pigeon 20 parts, Power 1500, lived 71 s 0 kills, 1459 dealt took 0.65 of its health
+14:56:05.366 MELEE gone Loud Pigeon 0 kills, 1459 dealt
+14:56:05.372 PACE gone Wired Goose 14 parts, Power 700, lived 71 s 0 kills, 1234 dealt took 0.65 of its health
+14:56:05.372 HEAL repair Wired Otter +1445 health now 100.0% Power now 1
+14:56:05.781 HITCH 56 ms, Fight, watching, camera 9606 177 -300, -18 more things than a frame before
+14:56:05.959 HITCH 51 ms, Fight, watching, camera 9579 177 -300, 156 more things than a frame before
+14:56:06.760 FRAMES server: 46 steps a second, slowest 1% 94 ms
+14:56:07.627 HITCH 58 ms, Fight, watching, camera 9688 173 -237, 19 more things than a frame before
+14:56:07.718 HITCH 64 ms, Fight, watching, camera 9671 173 -226, 0 more things than a frame before
+14:56:08.623 PACE gone Sleepy Badger 9 parts, Power 560, lived 74 s 0 kills, 2383 dealt took 0.49 of its health
+14:56:08.623 HEAL repair Loud Sprocket +2194 health now 100.0% Power now 1
+14:56:12.656 FRAMES Fight, watching: 48 a second, slowest 1% 56 ms, longest 77 ms, 5 mechs here, 108578 things, 11624 MB, 27 MB of scripts
+14:56:12.657 FRAMES cost: FrameTime 20.9 ms, RenderCPUFrameTime 9.1 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 3 ms, PhysicsStepTime 1.2 ms
+14:56:13.902 TWO WreckSpot gone
+14:56:13.902 TWO WreckSpot gone
+14:56:15.291 PACE gone Quiet Magpie 13 parts, Power 780, lived 81 s 0 kills, 2816 dealt took 0.58 of its health
+14:56:15.291 HEAL repair Quiet Wrench +1104 health now 100.0% Power now 1
+14:56:17.253 FRAMES server: 57 steps a second, slowest 1% 37 ms
+14:56:21.654 PACE now after 87 s: 7 left, 9 gone, most kills of those left 3
+14:56:22.672 FRAMES Fight, watching: 60 a second, slowest 1% 25 ms, longest 39 ms, 5 mechs here, 108586 things, 11617 MB, 31 MB of scripts
+14:56:22.672 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.8 ms, RenderGPUFrameTime 5.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.5 ms
+14:56:27.252 FRAMES server: 60 steps a second, slowest 1% 23 ms
+14:56:32.684 FRAMES Fight, watching: 60 a second, slowest 1% 25 ms, longest 26 ms, 5 mechs here, 108481 things, 11613 MB, 33 MB of scripts
+14:56:32.684 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.6 ms, RenderGPUFrameTime 5.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+14:56:33.052 PACE OFF Dusty Bucket at 9794 39 -2 93 studs a second, -90 of it up ground missing, next mech 796 away
+14:56:34.954 PACE gone Dusty Bucket 10 parts, Power 630, lived 101 s 0 kills, 928 dealt took 0.73 of its health
+14:56:34.954 HEAL repair Mad Magpie +928 health now 100.0% Power now 1
+14:56:34.993 PAUSED starts Fight, watching, awake
+14:56:35.288 HITCH 136 ms, Fight, watching, camera 18188 123 -3256, -625 more things than a frame before
+14:56:35.368 HITCH 80 ms, Fight, watching, camera 18194 124 -3244, 218 more things than a frame before
+14:56:35.478 HITCH 109 ms, Fight, watching, camera 18198 124 -3238, 153 more things than a frame before
+14:56:35.578 HITCH 103 ms, Fight, watching, camera 18206 125 -3224, 190 more things than a frame before
+14:56:35.684 HITCH 107 ms, Fight, watching, camera 18211 127 -3213, 200 more things than a frame before
+14:56:35.792 HITCH 106 ms, Fight, watching, camera 18215 128 -3203, 327 more things than a frame before
+14:56:35.906 HITCH 114 ms, Fight, watching, camera 18219 128 -3192, 161 more things than a frame before
+14:56:36.018 HITCH 114 ms, Fight, watching, camera 18222 128 -3181, 145 more things than a frame before
+14:56:36.117 HITCH 97 ms, Fight, watching, camera 18223 130 -3170, 164 more things than a frame before
+14:56:36.240 HITCH 122 ms, Fight, watching, camera 18225 131 -3159, 140 more things than a frame before
+14:56:36.347 HITCH 110 ms, Fight, watching, camera 18226 133 -3147, 117 more things than a frame before
+14:56:36.470 HITCH 121 ms, Fight, watching, camera 18228 133 -3136, 124 more things than a frame before
+14:56:36.555 HITCH 87 ms, Fight, watching, camera 18230 133 -3125, 80 more things than a frame before
+14:56:36.668 HITCH 112 ms, Fight, watching, camera 18231 133 -3117, 86 more things than a frame before
+14:56:36.783 HITCH 113 ms, Fight, watching, camera 18234 133 -3107, 4 more things than a frame before
+14:56:36.874 HITCH 94 ms, Fight, watching, camera 18237 133 -3094, 0 more things than a frame before
+14:56:36.889 PACE gone Stubborn Badger 14 parts, Power 700, lived 102 s 2 kills, 2666 dealt took 1.37 of its health
+14:56:36.964 HITCH 90 ms, Fight, watching, camera 18239 134 -3085, 46 more things than a frame before
+14:56:37.067 HITCH 99 ms, Fight, watching, camera 18241 134 -3078, 0 more things than a frame before
+14:56:37.168 HITCH 105 ms, Fight, watching, camera 18245 135 -3069, 8 more things than a frame before
+14:56:37.264 HITCH 94 ms, Fight, watching, camera 18251 135 -3056, 19 more things than a frame before
+14:56:37.378 HITCH 115 ms, Fight, watching, camera 18255 135 -3045, 8 more things than a frame before
+14:56:37.484 HITCH 105 ms, Fight, watching, camera 18262 135 -3035, -15 more things than a frame before
+14:56:37.595 HITCH 112 ms, Fight, watching, camera 18268 134 -3026, 23 more things than a frame before
+14:56:37.701 HITCH 104 ms, Fight, watching, camera 18275 134 -3015, 4 more things than a frame before
+14:56:37.796 HITCH 98 ms, Fight, watching, camera 18281 135 -3007, 4 more things than a frame before
+14:56:37.882 HITCH 84 ms, Fight, watching, camera 18286 136 -2998, 0 more things than a frame before
+14:56:37.996 HITCH 113 ms, Fight, watching, camera 18291 135 -2990, -11 more things than a frame before
+14:56:38.513 PAUSED ends after 3520 ms Fight, watching, awake
+14:56:40.403 FRAMES server: 46 steps a second, slowest 1% 115 ms
+14:56:42.704 FRAMES Fight, watching: 37 a second, slowest 1% 115 ms, longest 136 ms, 5 mechs here, 110788 things, 11638 MB, 30 MB of scripts
+14:56:42.704 FRAMES cost: FrameTime 26.9 ms, RenderCPUFrameTime 8.7 ms, RenderGPUFrameTime 6.5 ms, HeartbeatTime 2.9 ms, PhysicsStepTime 1.1 ms
+14:56:44.979 HITCH 89 ms, Fight, watching, camera 18352 162 -2257, 4 more things than a frame before
+14:56:45.039 HITCH 59 ms, Fight, watching, camera 18366 148 -2217, 0 more things than a frame before
+14:56:48.430 HITCH 75 ms, Fight, watching, camera 18305 114 -1764, 0 more things than a frame before
+14:56:51.656 PACE now after 117 s: 5 left, 11 gone, most kills of those left 3
+14:56:51.904 PACE gone Loud Sprocket 12 parts, Power 730, lived 117 s 1 kills, 4912 dealt took 1.34 of its health
+14:56:51.905 HEAL repair Wired Otter +3467 health now 100.0% Power now 1
+14:56:52.635 FRAMES server: 49 steps a second, slowest 1% 47 ms
+14:56:52.719 FRAMES Fight, elsewhere: 50 a second, slowest 1% 41 ms, longest 89 ms, 8 mechs here, 112846 things, 11638 MB, 27 MB of scripts
+14:56:52.719 FRAMES cost: FrameTime 19.8 ms, RenderCPUFrameTime 8.4 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 2.5 ms, PhysicsStepTime 1.3 ms
+14:56:57.082 PACE gone Quiet Wrench 13 parts, Power 700, lived 123 s 3 kills, 6241 dealt took 0.40 of its health
+14:56:57.082 PACE gone Wired Otter 14 parts, Power 700, lived 123 s 2 kills, 3724 dealt took 1.12 of its health
+14:56:57.082 PACE gone Rusty Piston 13 parts, Power 700, lived 123 s 3 kills, 12179 dealt took 0.39 of its health
+14:56:59.582 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 59 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:56:59.585 PACE fight over after 125 s: 1 left, 15 gone, most kills of those left 1
+14:56:59.585 PACE middle life of those destroyed 74 s
+14:56:59.585 PACE phase End
+14:56:59.585 STEPS Fight took 125 s: usual step 17 ms, slowest 1% 46 ms, longest 140 ms, 127733 things, 31 MB of scripts
+14:57:02.634 FRAMES server: 60 steps a second, slowest 1% 22 ms
+14:57:02.724 FRAMES End, elsewhere: 60 a second, slowest 1% 26 ms, longest 32 ms, 4 mechs here, 111231 things, 11609 MB, 31 MB of scripts
+14:57:02.725 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.9 ms
+14:57:09.800 PACE phase Break
+14:57:09.801 STEPS End took 10 s: usual step 17 ms, slowest 1% 19 ms, longest 23 ms, 127733 things, 37 MB of scripts
+14:57:12.726 FRAMES Break, elsewhere: 59 a second, slowest 1% 28 ms, longest 45 ms, 4 mechs here, 110987 things, 11555 MB, 34 MB of scripts
+14:57:12.726 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 4.9 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.4 ms
+14:57:12.843 FRAMES server: 59 steps a second, slowest 1% 24 ms
+14:57:22.733 FRAMES Break, elsewhere: 59 a second, slowest 1% 26 ms, longest 27 ms, 4 mechs here, 110987 things, 11534 MB, 35 MB of scripts
+14:57:22.733 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 2.2 ms, PhysicsStepTime 0.3 ms
+14:57:23.020 FRAMES server: 59 steps a second, slowest 1% 20 ms
+14:57:26.538 PACE phase Launch
+14:57:26.542 STEPS Break took 17 s: usual step 17 ms, slowest 1% 23 ms, longest 38 ms, 125651 things, 22 MB of scripts
+14:57:27.601 PAUSED starts Launch, in the match, awake
+14:57:27.794 PAUSED ends after 192 ms Launch, in the match, awake
+14:57:27.795 HITCH 74 ms, Launch, in the match, camera 16462 -197 -7534, -176 more things than a frame before
+14:57:32.752 FRAMES Launch, in the match: 54 a second, slowest 1% 64 ms, longest 77 ms, 3 mechs here, 108241 things, 11598 MB, 30 MB of scripts
+14:57:32.753 FRAMES cost: FrameTime 18.7 ms, RenderCPUFrameTime 7.1 ms, RenderGPUFrameTime 5.2 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 0.4 ms
+14:57:34.155 FRAMES server: 54 steps a second, slowest 1% 64 ms
+14:57:35.771 MELEE fights: Sleepy Magpie (710 Power, 2 blades or arms)
+14:57:35.771 MELEE fights: Stubborn Otter (710 Power, 2 blades or arms)
+14:57:35.772 MELEE fights: Hungry Badger (1480 Power, 8 blades or arms)
+14:57:35.772 MELEE fights: Sleepy Piston (1500 Power, 4 blades or arms)
+14:57:35.772 MELEE fights: Greasy Wrench (1500 Power, 4 blades or arms)
+14:57:35.772 PACE fight starts with 24 mechs in the folder
+14:57:35.777 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 66 ms, longest 110 ms, 131645 things, 21 MB of scripts
+14:57:40.950 TWO test: a bot now stands 193.99 studs away
+14:57:42.765 FRAMES Fight, in the match: 58 a second, slowest 1% 40 ms, longest 112 ms, 3 mechs here, 107595 things, 11566 MB, 29 MB of scripts
+14:57:42.765 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 7.9 ms, RenderGPUFrameTime 5.2 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.5 ms
+14:57:44.404 FRAMES server: 59 steps a second, slowest 1% 32 ms
+14:57:51.666 PACE now after 16 s: 16 left, 0 gone, most kills of those left 0
+14:57:52.766 FRAMES Fight, in the match: 60 a second, slowest 1% 26 ms, longest 32 ms, 3 mechs here, 107678 things, 11567 MB, 34 MB of scripts
+14:57:52.766 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.9 ms, RenderGPUFrameTime 6 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.5 ms
+14:57:54.341 PACE gone Sleepy Moose 10 parts, Power 630, lived 19 s 0 kills, 1100 dealt took 0.65 of its health
+14:57:54.345 HEAL repair Greasy Wrench +1100 health now 100.0% Power now 1
+14:57:54.404 FRAMES server: 60 steps a second, slowest 1% 30 ms
+14:57:55.843 PACE gone ID 9 parts, Power 500, lived 20 s 0 kills, 0 dealt took 0.54 of its health
+14:57:55.857 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 20 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+14:57:55.877 PAUSED starts Fight, elsewhere, dead
+14:57:55.887 TWO WreckSpot comes, focus on it false
+14:57:55.887 TWO WreckSpot comes, focus on it true
+14:57:55.891 PAUSED ends after 14 ms Fight, elsewhere, dead
+14:58:02.767 FRAMES Fight, elsewhere: 58 a second, slowest 1% 39 ms, longest 63 ms, 6 mechs here, 112054 things, 11593 MB, 31 MB of scripts
+14:58:02.767 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 6.7 ms, RenderGPUFrameTime 5.8 ms, HeartbeatTime 2.2 ms, PhysicsStepTime 0.7 ms
+14:58:02.996 PACE gone Sleepy Magpie 11 parts, Power 710, lived 27 s 0 kills, 256 dealt took 0.24 of its health
+14:58:04.695 FRAMES server: 58 steps a second, slowest 1% 35 ms
+14:58:12.383 PACE OFF Greasy Ferret at 15908 53 5160 127 studs a second, 3 of it up ground missing, next mech 507 away
+14:58:12.780 FRAMES Fight, elsewhere: 60 a second, slowest 1% 26 ms, longest 30 ms, 4 mechs here, 111153 things, 11558 MB, 33 MB of scripts
+14:58:12.781 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.4 ms
+14:58:14.682 FRAMES server: 60 steps a second, slowest 1% 29 ms
+14:58:15.848 TWO WreckSpot gone
+14:58:15.848 TWO WreckSpot gone
+14:58:21.681 PACE now after 46 s: 13 left, 3 gone, most kills of those left 1
+14:58:22.797 FRAMES Fight, elsewhere: 60 a second, slowest 1% 25 ms, longest 29 ms, 4 mechs here, 111147 things, 11563 MB, 37 MB of scripts
+14:58:22.797 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.3 ms
+14:58:23.706 PACE OFF Greasy Ferret at 16120 92 5841 23 studs a second, -6 of it up ground missing, next mech 91 away
+14:58:24.681 FRAMES server: 60 steps a second, slowest 1% 29 ms
+14:58:25.667 PACE gone Greasy Ferret 10 parts, Power 630, lived 50 s 0 kills, 1410 dealt took 0.34 of its health
+14:58:25.667 HEAL repair Sleepy Piston +2026 health now 100.0% Power now 1
+14:58:33.430 FRAMES Fight, elsewhere: 60 a second, slowest 1% 25 ms, longest 27 ms, 4 mechs here, 111128 things, 11743 MB, 27 MB of scripts
+14:58:33.430 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.3 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.4 ms
+15:00:57.076 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+15:00:57.382 STEPS ready
+15:00:57.382 STORM ready
+15:00:57.382 PACE ready
+15:00:57.428 HEAL ready
+15:00:57.832 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+15:00:58.028 FRAMES ready
+15:00:58.028 SOUND ready
+15:01:00.380 HITCH 747 ms, nil, elsewhere, camera 209 10 3946, 9385 more things than a frame before
+15:01:00.447 HITCH 88 ms, nil, elsewhere, camera 208 9 3948, 86 more things than a frame before
+15:01:00.499 HITCH 51 ms, nil, elsewhere, camera 208 9 3948, 494 more things than a frame before
+15:01:00.603 HITCH 69 ms, nil, elsewhere, camera 208 9 3948, 998 more things than a frame before
+15:01:00.670 HITCH 63 ms, nil, elsewhere, camera 208 9 3948, 841 more things than a frame before
+15:01:00.733 HITCH 67 ms, nil, elsewhere, camera 208 9 3948, 976 more things than a frame before
+15:01:00.837 HITCH 76 ms, nil, elsewhere, camera 208 9 3948, 667 more things than a frame before
+15:01:00.945 HITCH 83 ms, nil, elsewhere, camera 208 9 3948, 858 more things than a frame before
+15:01:01.101 HITCH 78 ms, nil, elsewhere, camera 208 9 3948, 593 more things than a frame before
+15:01:01.171 HITCH 74 ms, nil, elsewhere, camera 208 9 3948, 324 more things than a frame before
+15:01:01.781 PACE phase Break
+15:01:01.797 STEPS nil took 4 s: usual step 43 ms, slowest 1% 754 ms, longest 754 ms, 125697 things, 16 MB of scripts
+15:01:01.894 HITCH 66 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+15:01:08.045 FRAMES Break, elsewhere: 46 a second, slowest 1% 78 ms, longest 747 ms, 4 mechs here, 110691 things, 9546 MB, 29 MB of scripts
+15:01:08.045 FRAMES cost: FrameTime 26.1 ms, RenderCPUFrameTime 5.8 ms, RenderGPUFrameTime 2.6 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 1 ms
+15:01:11.591 FRAMES server: 41 steps a second, slowest 1% 150 ms
+15:01:18.057 FRAMES Break, elsewhere: 58 a second, slowest 1% 22 ms, longest 23 ms, 4 mechs here, 110691 things, 9875 MB, 23 MB of scripts
+15:01:18.057 FRAMES cost: FrameTime 17.1 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 2.9 ms, HeartbeatTime 0.7 ms, PhysicsStepTime 0.4 ms
+15:01:21.744 FRAMES server: 59 steps a second, slowest 1% 20 ms
+15:01:36.404 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+15:01:36.722 HEAL ready
+15:01:36.722 STORM ready
+15:01:36.723 PACE ready
+15:01:36.723 STEPS ready
+15:01:37.217 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+15:01:37.317 SOUND ready
+15:01:37.317 FRAMES ready
+15:01:38.821 PAUSED starts nil, elsewhere, awake
+15:01:38.906 PAUSED ends after 85 ms nil, elsewhere, awake
+15:01:39.637 HITCH 703 ms, nil, elsewhere, camera 209 10 3946, 9478 more things than a frame before
+15:01:39.674 HITCH 64 ms, nil, elsewhere, camera 208 9 3948, 62 more things than a frame before
+15:01:39.729 HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 601 more things than a frame before
+15:01:39.894 HITCH 82 ms, nil, elsewhere, camera 208 9 3948, 1026 more things than a frame before
+15:01:40.035 HITCH 78 ms, nil, elsewhere, camera 208 9 3948, 702 more things than a frame before
+15:01:40.123 HITCH 65 ms, nil, elsewhere, camera 208 9 3948, 746 more things than a frame before
+15:01:40.247 HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 536 more things than a frame before
+15:01:40.343 HITCH 64 ms, nil, elsewhere, camera 208 9 3948, 840 more things than a frame before
+15:01:40.579 HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 61 more things than a frame before
+15:01:40.747 HITCH 56 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+15:01:40.771 PACE phase Break
+15:01:40.788 STEPS nil took 4 s: usual step 42 ms, slowest 1% 913 ms, longest 913 ms, 125789 things, 16 MB of scripts
+15:01:47.329 FRAMES Break, elsewhere: 47 a second, slowest 1% 65 ms, longest 703 ms, 4 mechs here, 110785 things, 9558 MB, 29 MB of scripts
+15:01:47.329 FRAMES cost: FrameTime 24.7 ms, RenderCPUFrameTime 5.7 ms, RenderGPUFrameTime 3.7 ms, HeartbeatTime 2.4 ms, PhysicsStepTime 0.9 ms
+15:01:50.620 FRAMES server: 42 steps a second, slowest 1% 123 ms
+15:01:54.511 PACE phase Launch
+15:01:54.515 STEPS Break took 14 s: usual step 17 ms, slowest 1% 28 ms, longest 45 ms, 125789 things, 21 MB of scripts
+15:01:55.594 HITCH 70 ms, Launch, in the match, camera 122 161 4040, 0 more things than a frame before
+15:01:55.614 PAUSED starts Launch, in the match, awake
+15:01:55.861 PAUSED ends after 247 ms Launch, in the match, awake
+15:01:55.931 HITCH 68 ms, Launch, in the match, camera 14050 -196 6338, -294 more things than a frame before
+15:01:56.222 HITCH 59 ms, Launch, in the match, camera 13998 -195 6207, -144 more things than a frame before
+15:01:56.513 HITCH 62 ms, Launch, in the match, camera 13986 -192 6205, 0 more things than a frame before
+15:01:56.894 HITCH 130 ms, Launch, in the match, camera 13980 -191 6204, 9 more things than a frame before
+15:01:56.989 HITCH 63 ms, Launch, in the match, camera 13980 -191 6204, 0 more things than a frame before
+15:01:57.332 FRAMES Launch, in the match: 55 a second, slowest 1% 59 ms, longest 130 ms, 1 mechs here, 106254 things, 9949 MB, 23 MB of scripts
+15:01:57.332 FRAMES cost: FrameTime 18.3 ms, RenderCPUFrameTime 4.6 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 0.8 ms, PhysicsStepTime 0.6 ms
+15:01:57.853 HITCH 57 ms, Launch, in the match, camera 13978 -190 6204, 0 more things than a frame before
+15:01:57.913 HITCH 62 ms, Launch, in the match, camera 13978 -190 6204, 1 more things than a frame before
+15:01:57.968 HITCH 54 ms, Launch, in the match, camera 13978 -190 6204, 1 more things than a frame before
+15:02:00.333 HITCH 54 ms, Launch, in the match, camera 13978 -106 6204, 0 more things than a frame before
+15:02:00.396 HITCH 61 ms, Launch, in the match, camera 13978 -102 6204, 0 more things than a frame before
+15:02:00.455 HITCH 60 ms, Launch, in the match, camera 13978 -97 6204, 0 more things than a frame before
+15:02:02.079 FRAMES server: 52 steps a second, slowest 1% 62 ms
+15:02:03.458 MELEE fights: Sleepy Pigeon (1500 Power, 4 blades or arms)
+15:02:03.458 MELEE fights: Scrappy Piston (710 Power, 2 blades or arms)
+15:02:03.458 MELEE fights: Loud Ferret (700 Power, 1 blades or arms)
+15:02:03.458 PACE fight starts with 16 mechs in the folder
+15:02:03.463 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 64 ms, longest 93 ms, 128533 things, 18 MB of scripts
+15:02:04.603 HITCH 68 ms, Fight, in the match, camera 13978 163 6204, 0 more things than a frame before
+15:02:06.739 PACE now after 3 s: 8 left, 0 gone, most kills of those left 0
+15:02:07.339 FRAMES Fight, in the match: 55 a second, slowest 1% 54 ms, longest 68 ms, 1 mechs here, 106363 things, 10104 MB, 34 MB of scripts
+15:02:07.339 FRAMES cost: FrameTime 18.3 ms, RenderCPUFrameTime 6.8 ms, RenderGPUFrameTime 3.8 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 1.9 ms
+15:02:12.294 FRAMES server: 59 steps a second, slowest 1% 32 ms
+15:02:17.339 FRAMES Fight, in the match: 60 a second, slowest 1% 20 ms, longest 24 ms, 1 mechs here, 106101 things, 10236 MB, 33 MB of scripts
+15:02:17.339 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 2.3 ms, HeartbeatTime 0.7 ms, PhysicsStepTime 0.1 ms
+15:02:18.505 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 15 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+15:02:18.519 PACE fight over after 15 s: 8 left, 0 gone, most kills of those left 0
+15:02:18.519 PACE middle life of those destroyed none s
+15:02:18.519 PACE phase End
+15:02:18.519 MELEE gone Sleepy Pigeon 0 kills, 0 dealt
+15:02:18.523 STEPS Fight took 15 s: usual step 17 ms, slowest 1% 27 ms, longest 54 ms, 126813 things, 17 MB of scripts
+15:02:18.795 HITCH 69 ms, End, elsewhere, camera 208 9 3947, 1505 more things than a frame before
+15:02:22.510 FRAMES server: 59 steps a second, slowest 1% 30 ms
+15:02:27.356 FRAMES End, elsewhere: 59 a second, slowest 1% 36 ms, longest 69 ms, 4 mechs here, 110908 things, 10354 MB, 30 MB of scripts
+15:02:27.356 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 5.6 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 0.7 ms, PhysicsStepTime 0.7 ms
+15:02:28.704 PACE phase Break
+15:02:28.708 STEPS End took 10 s: usual step 17 ms, slowest 1% 37 ms, longest 73 ms, 126813 things, 16 MB of scripts
+15:02:32.686 FRAMES server: 59 steps a second, slowest 1% 25 ms
+15:02:37.372 FRAMES Break, in the mech: 58 a second, slowest 1% 26 ms, longest 42 ms, 4 mechs here, 110949 things, 10542 MB, 27 MB of scripts
+15:02:37.372 FRAMES cost: FrameTime 17.1 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 3.4 ms, HeartbeatTime 0.7 ms, PhysicsStepTime 0.3 ms
+15:02:38.443 PACE phase Launch
+15:02:38.449 STEPS Break took 10 s: usual step 17 ms, slowest 1% 27 ms, longest 41 ms, 125693 things, 22 MB of scripts
+15:02:39.508 HITCH 50 ms, Launch, in the match, camera 121 161 4040, 0 more things than a frame before
+15:02:39.517 PAUSED starts Launch, in the match, awake
+15:02:39.648 PAUSED ends after 131 ms Launch, in the match, awake
+15:02:39.911 HITCH 63 ms, Launch, in the match, camera 18009 -126 2985, -302 more things than a frame before
+15:02:40.116 HITCH 72 ms, Launch, in the match, camera 17804 -125 2857, -329 more things than a frame before
+15:02:40.311 HITCH 65 ms, Launch, in the match, camera 17802 -125 2857, 0 more things than a frame before
+15:02:40.514 HITCH 69 ms, Launch, in the match, camera 17800 -125 2857, 0 more things than a frame before
+15:02:40.889 HITCH 60 ms, Launch, in the match, camera 17799 -124 2857, 0 more things than a frame before
+15:02:40.941 HITCH 51 ms, Launch, in the match, camera 17799 -124 2857, 56 more things than a frame before
+15:02:41.446 HITCH 68 ms, Launch, in the match, camera 17799 -124 2857, 0 more things than a frame before
+15:02:41.638 HITCH 62 ms, Launch, in the match, camera 17799 -124 2857, 56 more things than a frame before
+15:02:42.028 HITCH 80 ms, Launch, in the match, camera 17799 -124 2857, 0 more things than a frame before
+15:02:42.086 HITCH 59 ms, Launch, in the match, camera 17799 -124 2857, 56 more things than a frame before
+15:02:43.576 FRAMES server: 55 steps a second, slowest 1% 61 ms
+15:02:47.377 FRAMES Launch, in the match: 54 a second, slowest 1% 63 ms, longest 80 ms, 1 mechs here, 105992 things, 10721 MB, 25 MB of scripts
+15:02:47.377 FRAMES cost: FrameTime 18.4 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 0.9 ms, PhysicsStepTime 1.1 ms
+15:02:47.758 MELEE fights: Lucky Gasket (1480 Power, 8 blades or arms)
+15:02:47.759 MELEE fights: Rusty Anvil (1480 Power, 8 blades or arms)
+15:02:47.759 PACE fight starts with 22 mechs in the folder
+15:02:47.764 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 68 ms, longest 84 ms, 130751 things, 21 MB of scripts
+15:02:47.904 HITCH 75 ms, Fight, in the match, camera 17777 233 2859, 3 more things than a frame before
+15:02:48.024 HITCH 91 ms, Fight, in the match, camera 17777 233 2859, 0 more things than a frame before
+15:02:48.137 HITCH 82 ms, Fight, in the match, camera 17777 233 2859, 0 more things than a frame before
+15:02:52.026 HITCH 50 ms, Fight, in the match, camera 17777 235 2859, 2 more things than a frame before
+15:02:52.112 HITCH 59 ms, Fight, in the match, camera 17777 235 2859, -700 more things than a frame before
+15:02:52.171 HITCH 60 ms, Fight, in the match, camera 17777 235 2859, 0 more things than a frame before
+15:02:52.231 HITCH 59 ms, Fight, in the match, camera 17777 235 2859, 0 more things than a frame before
+15:02:52.739 HITCH 72 ms, Fight, in the match, camera 17777 236 2859, 8 more things than a frame before
+15:02:52.807 HITCH 69 ms, Fight, in the match, camera 17777 236 2859, 0 more things than a frame before
+15:02:52.963 HITCH 155 ms, Fight, in the match, camera 17777 236 2859, 4 more things than a frame before
+15:02:53.050 HITCH 89 ms, Fight, in the match, camera 17777 236 2859, 8 more things than a frame before
+15:02:53.117 HITCH 67 ms, Fight, in the match, camera 17777 236 2859, 0 more things than a frame before
+15:02:54.538 HITCH 50 ms, Fight, in the match, camera 17777 236 2859, 0 more things than a frame before
+15:02:55.010 FRAMES server: 52 steps a second, slowest 1% 68 ms
+15:02:57.387 FRAMES Fight, in the match: 52 a second, slowest 1% 72 ms, longest 155 ms, 2 mechs here, 105621 things, 10873 MB, 36 MB of scripts
+15:02:57.387 FRAMES cost: FrameTime 19.2 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 1 ms, PhysicsStepTime 1.5 ms
+15:03:02.973 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 15 s won false normal 0 Scrap 0 XP shown 0 Scrap 0 XP
+15:03:02.995 PACE fight over after 15 s: 14 left, 0 gone, most kills of those left 0
+15:03:02.995 PACE middle life of those destroyed none s
+15:03:02.995 PACE phase End
+15:03:02.995 MELEE gone Lucky Gasket 0 kills, 0 dealt
+15:03:02.996 MELEE gone Rusty Anvil 0 kills, 0 dealt
+15:03:03.001 STEPS Fight took 15 s: usual step 17 ms, slowest 1% 63 ms, longest 160 ms, 127574 things, 22 MB of scripts
+15:03:03.028 PAUSED starts End, elsewhere, awake
+15:03:03.386 HITCH 87 ms, End, elsewhere, camera 208 9 3947, 1261 more things than a frame before
+15:03:03.948 PAUSED ends after 921 ms End, elsewhere, awake
+15:03:05.208 FRAMES server: 59 steps a second, slowest 1% 34 ms
+15:03:07.389 FRAMES End, elsewhere: 59 a second, slowest 1% 33 ms, longest 87 ms, 4 mechs here, 111101 things, 11027 MB, 30 MB of scripts
+15:03:07.389 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 2 ms, HeartbeatTime 0.6 ms, PhysicsStepTime 0.6 ms
+15:03:13.157 PACE phase Break
+15:03:13.162 STEPS End took 10 s: usual step 17 ms, slowest 1% 35 ms, longest 99 ms, 127485 things, 25 MB of scripts
