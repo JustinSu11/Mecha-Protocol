@@ -51,9 +51,10 @@ local function perSecond(gun: Parts.Gun, count: number): number
 	return shots(gun, count) * gun.damage * (gun.pellets or 1)
 end
 
--- Justin chose half of Robocraft's pace on 2026-12-24, where four machine guns deal 240 damage a second.
+-- Half of Robocraft's pace, where four machine guns deal 240 damage a second, and a third more, from "Balance from
+-- Robocraft" in DESIGN.
 local rivet = assert(Parts.list.JunkMachineGun.gun)
-close("What four machine guns deal", perSecond(rivet, 4), 240, 0.005)
+close("What four machine guns deal", perSecond(rivet, 4), 320, 0.005)
 for job, theirs in ROBOCRAFT do
 	local gun = assert(Parts.list[`Junk{job}`].gun, job)
 	-- Our damage is in whole numbers, which is off by up to 4% for the smallest.

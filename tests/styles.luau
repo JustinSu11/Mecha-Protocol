@@ -87,13 +87,13 @@ for job, set in Styles.list do
 	end
 end
 
--- DESIGN: four machine guns deal 240 damage a second, and four cannons 224 in much harder hits.
+-- DESIGN: four machine guns deal 320 damage a second, and four cannons 299 in much harder hits.
 local rivet, shot = Parts.list.JunkMachineGun.gun, Parts.list.JunkCannon.gun
 assert(rivet and shot)
 local function fourOf(gun: Parts.Gun): number
 	return gun.damage * (gun.pellets or 1) / gun.cooldown / gun.alone
 end
-assert(math.abs(fourOf(rivet) - 240) < 1 and math.abs(fourOf(shot) - 224) < 1)
+assert(math.abs(fourOf(rivet) - 320) < 1 and math.abs(fourOf(shot) - 299) < 1)
 
 -- A railgun hits harder than anything else that flies straight and reloads the slowest.
 local rail, scatter = Parts.list.JunkRailgun.gun, Parts.list.JunkScattergun.gun
