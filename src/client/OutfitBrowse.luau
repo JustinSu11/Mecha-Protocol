@@ -32,7 +32,10 @@ local PAD, GAP = pick(10, 5), pick(8, 4)
 local SEARCH, SORT = ShopUi.tall(pick(38, 32)), pick(142, 104)
 -- A card: how wide at least, the most on a line, and how tall its picture and its plate are.
 local LEAST, MOST = pick(104, 80), 4
-local ART, PLATE = pick(94, 66), pick(50, 34)
+-- A PC has room for two lines of the name.
+local ART, PLATE, NAME = pick(94, 66), pick(72, 34), pick(44, 16)
+-- One line of words on the plate.
+local LINE = pick(22, 17)
 local TAG_WIDE, TAG_TALL = pick(66, 52), pick(21, 16)
 -- The colors of the skin: how many on a line.
 local SWATCHES = 4
@@ -94,7 +97,8 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 	local group: Outfit.Group = "Accessories"
 	-- The kind that was open last on each tab.
 	local chipOf: { [Outfit.Group]: number } = {}
-	local sortAt = 1
+	-- The order the player picked. Until then the search decides.
+	local sortAt: number? = nil
 	local worn: Outfit.Outfit = { pieces = {} }
 	local cards: { Card } = {}
 	local swatches: { Swatch } = {}
@@ -155,6 +159,16 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 	end
 	local function isSkin(): boolean
 		return chip().name == OutfitCatalog.SKIN
+	end
+
+	local function sort(): number
+		local start = MarketItem.startSort(search.Text)
+		for at, one in OutfitCatalog.SORTS do
+			if not sortAt and one.name == start then
+				return at
+			end
+		end
+		return sortAt or 1
 	end
 
 	local function place()
@@ -219,19 +233,20 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 		local function line(content: string, size: number, phone: number, font: Font, y: number, tall: number)
 			local label = ShopUi.label(button, content, size, font)
 			label.TextSize = ShopUi.text(size, phone)
-			label.TextWrapped = false
-			label.TextTruncate = Enum.TextTruncate.AtEnd
+			label.TextWrapped = tall > LINE
+			label.TextTruncate = Enum.TextTruncate.SplitWord
+			label.TextYAlignment = if label.TextWrapped then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
 			label.Position, label.Size = UDim2.fromOffset(5, ART + y), UDim2.new(1, -10, 0, tall)
 		end
-		line(item.name, 14, 11, fonts.body, pick(3, 1), pick(22, 16))
+		line(item.name, 14, 11, fonts.body, pick(3, 1), NAME)
 		local cost = item.price
 		line(
 			if not cost then "Not for sale" elseif cost == 0 then "Free" else `{BuyText.ROBUX} {UiText.number(cost)}`,
 			15,
 			12,
 			fonts.number,
-			pick(25, 16),
-			pick(22, 17)
+			PLATE - LINE - pick(3, 1),
+			LINE
 		)
 		local tag = wearing(button)
 		button.Activated:Connect(function()
@@ -320,8 +335,9 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 		list.CanvasPosition = Vector2.zero
 		local skins = isSkin()
 		search.Visible, order.Visible, list.Visible, paints.Visible = not skins, not skins, not skins, skins
+		order.Text = OutfitCatalog.SORTS[sort()].name
 		if not skins then
-			more, isDone = OutfitCatalog.search(chip(), search.Text, OutfitCatalog.SORTS[sortAt]), false
+			more, isDone = OutfitCatalog.search(chip(), search.Text, OutfitCatalog.SORTS[sort()]), false
 			load()
 		end
 	end
@@ -354,15 +370,10 @@ function OutfitBrowse.create(parent: Instance, calls: Calls): Panel
 		end
 	end
 
-	local function sayOrder()
-		order.Text = OutfitCatalog.SORTS[sortAt].name
-	end
 	order.Activated:Connect(function()
-		sortAt = PadPick.step(sortAt, 1, #OutfitCatalog.SORTS)
-		sayOrder()
+		sortAt = PadPick.step(sort(), 1, #OutfitCatalog.SORTS)
 		start()
 	end)
-	sayOrder()
 	local typed = 0
 	search:GetPropertyChangedSignal("Text"):Connect(function()
 		if #search.Text > LONGEST then

@@ -41,7 +41,7 @@ local function text(parent: Instance, content: string, size: number, phone: numb
 	local label = ShopUi.label(parent, content, size, font)
 	label.TextSize = ShopUi.text(size, phone)
 	label.TextWrapped = false
-	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextTruncate = Enum.TextTruncate.SplitWord
 	return label
 end
 
@@ -266,9 +266,8 @@ function OutfitWorn.create(parent: Instance, calls: Calls): Panel
 			calls.buy(toBuy)
 		end
 	end)
-	-- Whatever was bought, Roblox knows it now.
-	MarketplaceService.PromptBulkPurchaseFinished:Connect(function()
-		OutfitCatalog.forgetMissing()
+	MarketplaceService.PromptBulkPurchaseFinished:Connect(function(_, _, results)
+		OutfitCatalog.bought(results)
 		render()
 	end)
 

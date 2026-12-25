@@ -40,8 +40,9 @@ local LEFT, RIGHT = pick(290, 200), pick(500, 376)
 local LEFT_SHARE, RIGHT_SHARE = 0.27, 0.48
 -- The room around the panels at the sides, above and below.
 local SIDE, TOP, END = pick(16, 8), pick(10, 8), pick(16, 8)
--- On an upright phone the list and the pilot share the top, and the cards get the rest.
-local UPRIGHT_TOP, UPRIGHT_LEFT = 0.44, 0.56
+-- On an upright phone the list and the pilot share the top, and the cards get the rest. On a small one the list ends in
+-- the middle of its third line, which shows that it scrolls.
+local UPRIGHT_TOP, UPRIGHT_LEFT = 0.475, 0.56
 -- Seconds a message stays.
 local STAYS = 4
 
@@ -392,6 +393,10 @@ function OutfitScreen.start()
 	end)
 	Pad.tabs(window.frame, function(step)
 		open(TABS[PadPick.step(table.find(TABS, tab) or FIRST_TAB, step, #TABS)])
+	end)
+	-- The top left button of SAVED takes something off the pilot, which a quick press would do by mistake.
+	Pad.first(window.frame, function()
+		return if tab == SAVED then savedPanel.first() else nil
 	end)
 	menu.toggle.Activated:Connect(function()
 		open(tab)

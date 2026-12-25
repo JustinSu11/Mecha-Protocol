@@ -12,6 +12,32 @@ local function readId(value: unknown): number?
 	return if type(value) == "number" and Outfit.isId(value) then value else nil
 end
 
+-- What the player owns after a purchase window closed: the things they just got, and the ones Roblox says they already
+-- had. `results` comes with MarketplaceService.PromptBulkPurchaseFinished.
+function MarketItem.bought(results: unknown): { { id: number, isBundle: boolean } }
+	local got: { { id: number, isBundle: boolean } } = {}
+	local items = if type(results) == "table" then (results :: { [unknown]: unknown }).Items else nil
+	for _, raw in if type(items) == "table" then items :: { [unknown]: unknown } else {} do
+		if type(raw) ~= "table" then
+			continue
+		end
+		local entry = raw :: { [unknown]: unknown }
+		local id = readId(tonumber(entry.id))
+		-- Both are items of an Enum, which end in their name.
+		local status, kind = string.match(tostring(entry.status), "%w+$"), string.match(tostring(entry.type), "%w+$")
+		if id and (status == "Success" or status == "AlreadyOwned") then
+			table.insert(got, { id = id, isBundle = kind == "AvatarBundle" })
+		end
+	end
+	return got
+end
+
+-- The order the cards start in, by its name in OutfitCatalog.SORTS. Best sellers only have to share a word with the
+-- search, so "hard hat" would start with butterfly hats.
+function MarketItem.startSort(words: string): string
+	return if string.match(words, "%S") then "Best match" else "Best selling"
+end
+
 local function readPrice(from: { [unknown]: unknown }): number?
 	local status = from.PriceStatus
 	if status == "Free" then

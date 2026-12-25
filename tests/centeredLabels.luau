@@ -205,6 +205,7 @@ local modules: { [string]: any } = {
 	PartPreview = {},
 	BuyButton = { wear = function() end },
 	HoverFlip = { add = function() end },
+	UiSounds = { PRESSABLE = "Pressable" },
 	ScreenColors = require("../src/shared/ScreenColors"),
 	MechDrive = { getUp = function() end },
 	TvScale = {
