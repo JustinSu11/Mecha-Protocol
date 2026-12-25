@@ -24,24 +24,28 @@ return function(list: List, ids: { [string]: number }, map: string?)
 	end
 	-- Roblox sometimes doesn't answer for one of the many meshes. A second try gets it.
 	local function patient<T>(name: string, load: () -> T): T
+		local problem: unknown = nil
 		for attempt = 1, 5 do
 			local ok, result = pcall(load)
 			if ok then
 				return result
 			end
+			problem = result
 			task.wait(attempt)
 		end
-		error(`{name} ({id(name)}) doesn't load`)
+		error(`{name} ({id(name)}) doesn't load: {problem}`)
 	end
 
-	local base = patient("WreckColor", function(): SurfaceAppearance
-		return AssetService:CreateSurfaceAppearanceAsync({
-			ColorMap = content("WreckColor"),
-			NormalMap = content("WreckNormal"),
-			RoughnessMap = content("WreckRough"),
-			MetalnessMap = content("WreckMetal"),
-		})
-	end)
+	-- AssetService:CreateSurfaceAppearanceAsync only takes pictures made in memory. Uploaded ones are set like this, which a plugin
+	-- and Studio's command bar may do.
+	local function picture(name: string): string
+		return `rbxassetid://{id(name)}`
+	end
+	local base = Instance.new("SurfaceAppearance")
+	base.ColorMap = picture("WreckColor")
+	base.NormalMap = picture("WreckNormal")
+	base.RoughnessMap = picture("WreckRough")
+	base.MetalnessMap = picture("WreckMetal")
 	-- The picture's alpha says where there is paint. Only that takes the color.
 	base.AlphaMode = Enum.AlphaMode.TintMask
 	local looks: { [string]: SurfaceAppearance } = {}
@@ -52,9 +56,9 @@ return function(list: List, ids: { [string]: number }, map: string?)
 	end
 	-- The stadium wall has two pictures of its own: its crowd, and a still on its big screens.
 	for paint, name in { crowd = "StadiumCrowd", screen = "StadiumScreen" } do
-		looks[paint] = patient(name, function(): SurfaceAppearance
-			return AssetService:CreateSurfaceAppearanceAsync({ ColorMap = content(name) })
-		end)
+		local look = Instance.new("SurfaceAppearance")
+		look.ColorMap = picture(name)
+		looks[paint] = look
 	end
 
 	local meshes: { [string]: MeshPart } = {}

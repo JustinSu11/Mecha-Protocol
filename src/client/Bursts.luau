@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Bubble = require(Shared:WaitForChild("Bubble"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
@@ -177,7 +178,8 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
-	gui.MaxDistance = FARTHEST
+	local camera = workspace.CurrentCamera
+	gui.MaxDistance = FARTHEST + if camera then MechSize.pulledBack(camera) else 0
 	gui.Parent = part
 	local fade = TweenInfo.new(layer.lasts, LINEAR)
 	if layer.soft then
@@ -503,7 +505,7 @@ function Bursts.seen(position: Vector3): (boolean, boolean)
 	if not camera then
 		return false, true
 	end
-	local distance = (position - camera.CFrame.Position).Magnitude
+	local distance = (position - camera.CFrame.Position).Magnitude - MechSize.pulledBack(camera)
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	return distance <= FARTHEST, isPhone or GuiService.ReducedMotionEnabled or distance > LIGHT_FROM
 end

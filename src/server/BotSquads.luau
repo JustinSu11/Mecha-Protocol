@@ -304,7 +304,6 @@ local function add(hangar: Hangar, now: number?)
 			BotPilots.die(mech)
 		end)
 		Collisions.add(mech)
-		Fights.unrank(mech)
 		mech.Parent = if hides then nil else folder
 		mechs[lane] = mech
 		squad.members[lane] = {
@@ -471,6 +470,9 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 			end
 			mech:SetAttribute("InMatch", true)
 			mech:SetAttribute("Ceiling", Dome.ceiling())
+			-- Not when it is built: in a hangar with a yard that is during the last fight, and the break after it forgets
+			-- everything counted in that one.
+			Fights.unrank(mech)
 			fighting[mech] = { squad = squad.number, name = member.name }
 			table.insert(mechs, mech)
 		end

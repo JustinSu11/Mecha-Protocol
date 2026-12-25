@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FullSkin = require(script.Parent:WaitForChild("FullSkin"))
 local Motion = require(Shared:WaitForChild("LightningDragon"))
@@ -593,7 +594,7 @@ local function rest(mechs: Instance)
 				else nil
 			local distance = (block.Position - camera.CFrame.Position).Magnitude
 			local was = if resting[block] then "Light" else nil
-			if skin and skin:IsA("Model") and Detail.wake(distance, true, false, was) then
+			if skin and skin:IsA("Model") and Detail.wake(MechSize.looksAway(mech, distance), true, false, was) then
 				wanted[block] = skin
 			end
 		end

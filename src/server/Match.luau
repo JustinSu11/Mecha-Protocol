@@ -475,6 +475,10 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			guard(`Boarding {player.UserId} late`, function()
 				TryDrive.stop(player)
 				Muster.seat(player)
+				-- One that began while they got out of a seat never goes into a match either.
+				if TryDrive.stop(player) then
+					Muster.seat(player)
+				end
 				local mech, why = Docks.piloted(player), Queue.refusal(player)
 				if mech and not why and clock.phase == "Fight" then
 					enter(player, mech, squad)

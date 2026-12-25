@@ -120,7 +120,9 @@ function ShowpieceStage.new()
 			end,
 		},
 	} :: { [string]: any }
-	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes", "Upright" } do
+	for _, name in
+		{ "Detail", "EffectColor", "LightningDragon", "MechSize", "ShowpieceKit", "ShowpieceScenes", "Upright" }
+	do
 		modules[name] = require(`../src/shared/{name}`)
 	end
 	local folder = {}

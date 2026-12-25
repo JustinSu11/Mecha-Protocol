@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local GameSound = require(Shared:WaitForChild("GameSound"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 
 local GameSounds = {}
 
@@ -153,12 +154,29 @@ local function pickVoice(name: string, far: number): number?
 	return farther or same
 end
 
+-- The camera of a giant mech hangs far behind it, past where its own steps and engines are heard. So what comes from
+-- the mech that the camera follows is heard from as near as it looks.
+local function heardFrom(at: Vector3?): Vector3?
+	local camera = workspace.CurrentCamera
+	local root = camera and camera.CameraSubject
+	local mech = root and root.Parent
+	if not at or not camera or not root or not mech or not root:IsA("BasePart") then
+		return at
+	end
+	local size = mech:GetAttribute("Size")
+	if type(size) ~= "number" or (at - root.Position).Magnitude > size then
+		return at
+	end
+	return camera.CFrame.Position:Lerp(at, MechSize.looksAway(mech, 1))
+end
+
 -- Plays a sound once, at a place in the world if it has one. `share` is how loud it is next to its usual volume. Returns
 -- whether the sound has a file, also when it is too far away to hear.
 function GameSounds.play(name: string, at: Vector3?, share: number?): boolean
 	if not GameSounds.has(name) then
 		return false
 	end
+	at = heardFrom(at)
 	local entry, now = GameSound.list[name], os.clock()
 	if not isInReach(name, at) or (entry.gap and now - (playedAt[name] or -math.huge) < entry.gap) then
 		return true
@@ -208,6 +226,7 @@ function GameSounds.keep(name: string, key: any, at: Vector3?, share: number?)
 	if not GameSounds.has(name) then
 		return
 	end
+	at = heardFrom(at)
 	local list = loops[name] or {}
 	loops[name] = list
 	local loop = list[key]

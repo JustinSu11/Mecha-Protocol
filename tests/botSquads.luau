@@ -56,6 +56,17 @@ local function load(path: string, modules: { [string]: any }, services: { [strin
 	})()
 end
 
+-- The real counting, for who is on the weekly leaderboard.
+local Fights = load("src/server/Fights.luau", {}, {
+	ReplicatedStorage = {
+		Shared = {
+			Achievements = require("../src/shared/Achievements"),
+			BestStat = require("../src/shared/BestStat"),
+			Rewards = require("../src/shared/Rewards"),
+		},
+	},
+})
+
 local function newMech(at: any, speed: number, long: number): any
 	local root = { Position = at, Anchored = true, AssemblyLinearVelocity = Vector3.zero }
 	function root.SetNetworkOwner() end
@@ -192,7 +203,7 @@ local function open(speed: number, start: any, dockX: number?, isEasy: boolean?)
 			end,
 		},
 		Fights = {
-			unrank = nothing,
+			unrank = Fights.unrank,
 			forget = function(mech)
 				table.insert(world.forgotten, mech)
 			end,
@@ -377,8 +388,19 @@ world.squads.gather(2, world.hangar, 61)
 assert(world.bots[5].gone and world.bots[6].gone and world.faded == 0)
 -- The match gets as many as it needs, also when they aren't built yet. They stay out of the world: the launch brings them in on
 -- their lifts, one after the other, behind the loading screen.
+-- These bots were built while the last fight still ran, and the break that followed forgot everything counted in it.
+Fights.clear()
 local boarded = world.squads.board(4, world.hangar)
 assert(#boarded == 4)
+-- docs/DESIGN.md: score from damaging or destroying bots stays out of a player's weekly score.
+do
+	local player = newMech(Vector3.zero, 1, 80)
+	player:SetAttribute("Power", 1000)
+	Fights.begin(player)
+	Fights.record(player, boarded[1].mechs[1], 500, "Gun", 1000)
+	assert(Fights.score(player) > 0, "The hit didn't count at all")
+	assert(Fights.rankedScore(player) == 0, "Damage to a bot counted for the weekly leaderboard")
+end
 for _, squad in boarded do
 	assert(#squad.mechs == 2)
 	for _, bot in squad.mechs do

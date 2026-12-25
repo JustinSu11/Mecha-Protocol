@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Lob = require(Shared:WaitForChild("Lob"))
 local Parts = require(Shared:WaitForChild("Parts"))
@@ -163,7 +164,8 @@ local function addMark(ground: RaycastResult, warning: Lob.Warning): (BasePart, 
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
-	gui.MaxDistance = FARTHEST
+	local camera = workspace.CurrentCamera
+	gui.MaxDistance = FARTHEST + if camera then MechSize.pulledBack(camera) else 0
 	gui.Parent = part
 	ring(gui, color, 8)
 	addSigns(gui, warning.friendly, color)
@@ -242,7 +244,7 @@ end
 -- Shows a shot that takes `lands` seconds to come down.
 function Shells.show(shot: Barrel.Shot, lands: number)
 	local camera, mechs = workspace.CurrentCamera, workspace:FindFirstChild("Mechs")
-	if not camera or (shot.to - camera.CFrame.Position).Magnitude > FARTHEST then
+	if not camera or (shot.to - camera.CFrame.Position).Magnitude > FARTHEST + MechSize.pulledBack(camera) then
 		return
 	end
 	-- The mark lies on the ground, also when a mech stands there now.

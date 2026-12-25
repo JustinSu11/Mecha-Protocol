@@ -5,6 +5,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local EffectColor = require("../src/shared/EffectColor")
 local FxImages = require("../src/shared/FxImages")
+local MechSize = require("../src/shared/MechSize")
 local Settings = require("../src/shared/Settings")
 local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
@@ -111,7 +112,14 @@ local services: { [string]: any } = {
 	},
 	GuiService = { ReducedMotionEnabled = false },
 	ReplicatedStorage = folder({
-		Shared = folder({ Bubble = {}, EffectColor = EffectColor, FxImages = images, ShotFx = ShotFx, Vfx = Vfx }),
+		Shared = folder({
+			Bubble = {},
+			EffectColor = EffectColor,
+			FxImages = images,
+			MechSize = MechSize,
+			ShotFx = ShotFx,
+			Vfx = Vfx,
+		}),
 	}),
 	RunService = {},
 	TweenService = {
@@ -130,6 +138,7 @@ local PlayerSettings = {
 		return Settings.flash(strength, hasFewerFlashes)
 	end,
 }
+local camera: any = { CFrame = CFrame.new(0, 0, 100) }
 local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 	environment = {
 		require = function(module)
@@ -141,7 +150,7 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 			end,
 		},
 		script = { Parent = folder({ PlayerSettings = PlayerSettings, Round = { keep = nothing } }) },
-		workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 0, 100) } },
+		workspace = { Terrain = "Terrain", CurrentCamera = camera },
 		Instance = { new = new },
 		os = {
 			clock = function()
@@ -175,6 +184,21 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 		TweenInfo = { new = pair },
 	},
 })()
+
+-- The camera of a 330-stud mech hangs 560 studs farther back, so its pilot sees as far past the mech as any other.
+do
+	local ahead = Vector3.new(0, 0, -1600)
+	assert(not Bursts.seen(ahead), "An effect 1,700 studs from a usual camera shows")
+	camera.CameraSubject = {
+		Parent = {
+			GetAttribute = function()
+				return 330
+			end,
+		},
+	}
+	assert(Bursts.seen(ahead), "A giant mech's pilot doesn't see what they hit far ahead")
+	camera.CameraSubject = nil
+end
 
 local function play(effect: Vfx.Effect, scale: number, on: any): { any }
 	table.clear(emitted)
