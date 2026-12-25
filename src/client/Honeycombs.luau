@@ -97,6 +97,7 @@ end
 
 local function paint(part: MeshPart, color: Color3, shows: number, hot: number)
 	part.Color = color:Lerp(HOT, PlayerSettings.flash(hot))
+	-- It never gets to 0. There, Roblox would draw the whole tile solid instead of only its line (tried on 2026-12-25).
 	part.Transparency = 1 - shows
 end
 
