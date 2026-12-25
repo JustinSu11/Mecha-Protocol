@@ -25,8 +25,14 @@ in the team list. If somebody is in there, wait and write me.
    look pieces are expected, those aren't in the place yet. A LOOK line about a gun, a leg, a rotor, a wing or a cloak is a real one: then don't save, write me.
 8. `tmp-weak-swap/done.luau`. The children of `ServerStorage` are the same as in step 2. The attributes of the three jobs are gone from Workspace.
 9. **Save.** Write down the version number.
-   **Then a local copy:** File > "Download a Copy" (not "Save to File As", which would tie the window to the file) to `D:\projects\mp-weak-swap-2\base.rbxl`. Check that the
-   file is there, its size, and that the window still shows the shared place. Two jobs need this file. If the dialog can't be used, say so and go on.
+   **Then read out the models that our local map file lacks** (read only, still in Edit, no dialog, no copy of the place):
+   - Before you open the window, in the folder of `tmp/everything-round`: `lune run tmp/everything-round/models/pick.luau <everything-arena.rbxl> <read-now.luau>`.
+   - Run `read-now.luau` with `execute_luau`. About 36 models are expected, RiotEmp and StreetEmp among them. Keep the three READ lines. More than 60, or a folder that
+     isn't there: write me the lines.
+   - Run it again with `PART = 1`, `PART = 2` and so on, and put the pieces into one text file. Don't type them off: take them from the saved tool result, or from Studio's log
+     file. `PIECE` can be larger or smaller, but the same for all pieces.
+   - `lune run tmp/everything-round/models/into.luau <everything-arena.rbxl> <text file> D:\projects\mp-weak-swap-2\base.rbxl`. It stops if a piece is missing. Then
+     `pick.luau` on the new file and `read-now.luau` once more: `READ nothing differs`, except what the new file has of its own.
 10. Play, about 10 minutes, with the test account you always use:
     - Blueprint look on a Leaf Spring (SalvageLeg2) and a Lamp Post: the white lines sit on the new model, none floats beside it. Picture.
     - Look at ten of the new guns and legs in the parts window: a model, not a block, right side up.
