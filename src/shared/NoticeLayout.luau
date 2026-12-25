@@ -139,7 +139,7 @@ function NoticeLayout.placeCard(
 			best = { left = left, top = top, width = wide, height = tall, detail = detail, fits = fits }
 		end
 	end
-	return assert(best)
+	return assert(best, "No width to try")
 end
 
 export type BannerSlot = { left: number, top: number, width: number, height: number, isStacked: boolean }
@@ -174,7 +174,7 @@ function NoticeLayout.placeBanner(
 				best = made
 			end
 		end
-		return assert(best)
+		return assert(best, "No width to try")
 	end
 	local made = find(banner.widths)
 	if made.top + made.height > lowest then
