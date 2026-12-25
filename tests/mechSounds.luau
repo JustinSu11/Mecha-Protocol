@@ -77,7 +77,7 @@ local player: any = object("7", "Player")
 player.UserId = 7
 local mechs = object("Mechs", "Folder")
 local yard = object("SoloYard", "Model", { ArenaApothem = 1000, Middle = Vector3.zero })
-local state = object("MatchState", "Folder", { Phase = "Waiting" })
+local state = object("MatchState", "Folder", { Phase = "Break" })
 local camera = { CFrame = { Position = Vector3.new(0, 50, 0) }, Focus = { Position = Vector3.new(0, 50, 0) } }
 
 local modules: { [string]: any } = {
@@ -367,22 +367,17 @@ camera.CFrame.Position, camera.Focus.Position = Vector3.new(0, 8, 1300), Vector3
 pass(0.1)
 assert(kept.Hangar and not kept.Arena, "Behind the hangar door it sounds like the hangar")
 local pilot = mech("7", { id("Cannon") }, {})
-local function count(phase: string, ready: number): string
+local function count(phase: string): string
 	state.set("Phase", phase)
-	state.set("Needed", 8)
-	state.set("Ready", ready)
 	for left = 12, 0, -1 do
 		state.set("TimeLeft", left)
 	end
 	return said() .. " "
 end
-assert(count("Countdown", 8) == " ", "Someone who isn't ready hears the countdown")
+assert(count("Break") == " ", "Someone who isn't queued hears the countdown")
 player.set("Ready", true)
-assert(count("Countdown", 8) == string.rep("Countdown ", 10))
--- Most matches launch straight from the break.
-assert(count("Break", 8) == string.rep("Countdown ", 10), "The end of the break is silent")
-assert(count("Break", 7) == " ", "It counts down to a launch that has too few squads")
-assert(count("Waiting", 8) == " " and count("Fight", 8) == " ")
+assert(count("Break") == string.rep("Countdown ", 10), "The end of the break is silent")
+assert(count("Fight") == " " and count("End") == " ")
 state.set("Phase", "Break")
 pilot.set("InMatch", true)
 yard.set("LiftState", "Launching")
@@ -436,6 +431,21 @@ pass(0.2)
 assert(not kept.Lift)
 yard.set("LiftState", "Raised")
 assert(said() == "")
+-- From a yard, the way to the arena has no door. The lift is heard from the moment the loading screen goes away, and not before.
+state.set("HasYard", true)
+pilot.set("InMatch", true)
+yard.set("LiftState", "Loading")
+pass(5)
+assert(said() == "" and not kept.Lift, "The lift is heard behind the loading screen")
+yard.set("LiftState", "Launching")
+pass(0.2)
+assert(said() == "" and kept.Lift, "The ride up is silent")
+yard.set("LiftState", "Raised")
+assert(said() == "FightStart")
+pass(0.1)
+assert(not kept.Lift)
+pilot.set("InMatch", nil)
+state.set("HasYard", nil)
 -- The first XP is what was saved.
 player.signals.XP, player.values.XP = nil, nil
 start("MatchSounds")

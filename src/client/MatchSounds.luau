@@ -57,17 +57,10 @@ function MatchSounds.start()
 		return mech ~= nil and mech:GetAttribute("InMatch") == true
 	end
 
-	-- A break with enough squads ends in a launch. With too few, the match waits and counts down later.
-	local function launchesNext(): boolean
-		local phase, ready, needed =
-			state:GetAttribute("Phase"), state:GetAttribute("Ready"), state:GetAttribute("Needed")
-		local isEnough = typeof(ready) == "number" and typeof(needed) == "number" and ready >= needed
-		return phase == "Countdown" or (phase == "Break" and isEnough)
-	end
-
 	state:GetAttributeChangedSignal("TimeLeft"):Connect(function()
 		local left = state:GetAttribute("TimeLeft")
-		local isReady = player:GetAttribute("Ready") == true and launchesNext()
+		-- The break only has a clock while somebody waits, so it ends in a launch.
+		local isReady = player:GetAttribute("Ready") == true and state:GetAttribute("Phase") == "Break"
 		if isReady and typeof(left) == "number" and left >= 1 and left <= COUNTS then
 			GameSounds.play("Countdown")
 		end
@@ -87,6 +80,11 @@ function MatchSounds.start()
 	yard:GetAttributeChangedSignal("LiftState"):Connect(function()
 		local lift = yard:GetAttribute("LiftState")
 		if lift == "Launching" and isFighter() then
+			if state:GetAttribute("HasYard") == true then
+				-- No airlock, so no door. The lift is all there is.
+				ridesFrom = os.clock()
+				return
+			end
 			ridesFrom = os.clock() + DOOR_SHUTS
 			task.wait(DOOR_SHUTS - DOOR_SLAMS)
 			if ridesFrom then

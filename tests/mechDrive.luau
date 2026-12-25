@@ -842,6 +842,13 @@ local Bots = luau.load(fs.readFile("src/server/Bots.luau"), {
 				ArenaWays = { toward = never, forget = never },
 				Detour = { needed = never },
 				Remotes = { Fire = {} },
+				-- No circle closes here.
+				ArenaStorm = {
+					way = none,
+					holds = function()
+						return true
+					end,
+				},
 				MechHealth = {
 					hitSince = never,
 					condition = function()

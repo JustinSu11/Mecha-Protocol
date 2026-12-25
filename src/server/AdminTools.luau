@@ -381,7 +381,7 @@ end
 
 function AdminTools.match(step: "start" | "skip" | "end"): Result
 	Match.command(step)
-	return result(true, if step == "end" then "Ending the fight" else "Starting")
+	return result(true, if step == "end" then "Ending the fight" else "Starting, if anyone is queued")
 end
 
 function AdminTools.bots(squads: number): Result

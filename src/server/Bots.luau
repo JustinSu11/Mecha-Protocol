@@ -10,6 +10,7 @@ local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PunchReach = require(ReplicatedStorage.Shared.PunchReach)
 local WeaponPick = require(ReplicatedStorage.Shared.WeaponPick)
+local ArenaStorm = require(script.Parent.ArenaStorm)
 local ArenaWays = require(script.Parent.ArenaWays)
 local BotBrain = require(script.Parent.BotBrain)
 local Detour = require(script.Parent.Detour)
@@ -64,6 +65,8 @@ type Bot = {
 	noLootUntil: number,
 	-- Whether it stands its ground and only turns and shoots.
 	stays: boolean,
+	-- Whether it is on its way back into the closing circle.
+	returns: boolean,
 	-- How high over the ground it flies, or nothing for one that never flies.
 	cruise: number?,
 	-- The keys it holds to fly, whether it rises on the spot first, and whether its thrusters carry it now.
@@ -338,22 +341,26 @@ local function think(mech: Model, bot: Bot, now: number)
 		bot.target, bot.seenAt = target, nil
 	end
 	local body = target and target.PrimaryPart
-	local sees = target ~= nil and body ~= nil and look(mech, bot, position, target, body)
+	-- Outside the closing circle it walks back first, and only then fights on.
+	local back = if bot.stays then nil else ArenaStorm.way(mech, bot.returns)
+	bot.returns = back ~= nil
+	local sees = not back and target ~= nil and body ~= nil and look(mech, bot, position, target, body)
 	if sees then
 		bot.seenAt, bot.sawAt = bot.seenAt or now, now
-	elseif bot.saw then
+	elseif bot.saw and not back then
 		-- It stepped behind a corner while it circled, so it steps back out.
 		bot.side = -bot.side
 	elseif now - bot.sawAt > FORGET_AFTER then
 		bot.seenAt = nil
 	end
 	bot.saw = sees
-	local goal = if body then body.Position else nil
-	if not sees and not bot.stays and now >= bot.noLootUntil then
-		goal = Scavenging.nearest(position, LOOT_REACH) or goal
+	local goal = back or if body then body.Position else nil
+	if not back and not sees and not bot.stays and now >= bot.noLootUntil then
+		local pile = Scavenging.nearest(position, LOOT_REACH)
+		goal = if pile and ArenaStorm.holds(pile) then pile else goal
 	end
 	local isHunting = body ~= nil and not sees and goal == body.Position
-	local isResting = rest(mech, bot, root, sees, now)
+	local isResting = not back and rest(mech, bot, root, sees, now)
 	if not goal or isResting then
 		bot.direction, bot.facing = Vector3.zero, nil
 		standsWell(bot, position, now)
@@ -433,7 +440,7 @@ local function think(mech: Model, bot: Bot, now: number)
 		end
 	end
 
-	if now < bot.waitUntil and not sees then
+	if now < bot.waitUntil and not sees and not back then
 		bot.direction = Vector3.zero
 		standsWell(bot, position, now)
 	end
@@ -481,6 +488,7 @@ function Bots.add(mech: Model, skill: BotBrain.Skill, targets: () -> { Model }, 
 		failed = nil,
 		noLootUntil = 0,
 		stays = stays == true,
+		returns = false,
 		cruise = if stays or walks then nil else BotBrain.cruise(random:NextNumber()),
 		jumping = false,
 		sinking = false,

@@ -3,6 +3,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Repair = require(ReplicatedStorage.Shared.Repair)
+local MechSize = require(ReplicatedStorage.Shared.MechSize)
+local Fights = require(script.Parent.Fights)
 local MechHealth = require(script.Parent.MechHealth)
 
 local Scavenging = {}
@@ -12,7 +14,7 @@ type Pile = { amount: number, model: Model }
 type Purse = { scrap: number, position: Vector3, repairingSince: number?, isLent: boolean }
 
 local CHECK_EVERY = 0.1
--- How close a mech has to get to a pile, measured along the ground.
+-- How close a mech has to get to a pile, measured along the ground. A bigger mech reaches farther.
 local REACH = 45
 -- How far the middle of a pile sits above the ground.
 local PILE_HEIGHT = 3.7
@@ -75,18 +77,21 @@ local function update(mech: Model, purse: Purse, seconds: number)
 		return
 	end
 	purse.position = root.Position
+	local reach = REACH + MechSize.beyond(mech)
 	for pile in piles do
-		if not purse.isLent and flat(pile.model:GetPivot().Position - root.Position) < REACH then
+		if not purse.isLent and flat(pile.model:GetPivot().Position - root.Position) < reach then
 			piles[pile] = nil
 			pile.model:Destroy()
 			purse.scrap += pile.amount
+			Fights.loot(mech, pile.amount)
 		end
 	end
 	local since = purse.repairingSince
 	if since then
-		-- Moving or taking damage interrupts a repair. What was restored stays.
+		-- Moving or taking damage interrupts a repair, and none works outside the closing circle. What was restored stays.
 		local moving = flat(root.AssemblyLinearVelocity) > STILL
-		local hit = MechHealth.hitSince(mech, since)
+		-- The closing circle counts as a hit, also between two of its bites.
+		local hit = mech:GetAttribute("Outside") == true or MechHealth.hitSince(mech, since)
 		local spent = if moving or hit then 0 else MechHealth.repair(mech, seconds, purse.scrap)
 		purse.scrap -= spent
 		if spent == 0 then

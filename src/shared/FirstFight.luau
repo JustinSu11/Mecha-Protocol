@@ -2,7 +2,8 @@
 -- The steps of a new player's first fight, what the HUD says in each, and where its marker goes on the screen.
 local FirstFight = {}
 
--- Walk to the practice arena, aim at the target and hit it, break it, repair, open the Rustbox, go to an airlock.
+-- Walk to the practice arena, aim at the target and hit it, break it, repair, open the Rustbox, and get into a match: go to an
+-- airlock, or press FIGHT in a hangar with a yard.
 export type Stage = "Walk" | "Aim" | "Break" | "Repair" | "Crate" | "Airlock"
 export type Facts = {
 	inArena: boolean,
@@ -24,6 +25,8 @@ export type View = {
 	hasCrateFailed: boolean,
 	-- Whether a match runs, so that no airlock takes anyone until it is over.
 	isMatchOn: boolean?,
+	-- Whether the hangar has a yard in place of airlocks.
+	hasYard: boolean?,
 	-- The names of the buttons on the player's controller.
 	pad: { open: string, fire: string, repair: string },
 }
@@ -86,6 +89,8 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			return "Here comes your free Rustbox"
 		end
 		return if isTouch then "Free Rustbox: Shop, then Crates" else "Open your free Rustbox: Shop, then Crates"
+	elseif stage == "Airlock" and view.hasYard then
+		return if isTouch then "Tap FIGHT" else "Press FIGHT for a real match"
 	elseif not view.isPiloting then
 		return "Get in your mech at the rig"
 	elseif stage == "Walk" then

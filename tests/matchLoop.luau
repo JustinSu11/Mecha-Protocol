@@ -40,6 +40,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			FriendBonus = require("../src/shared/FriendBonus"),
@@ -90,6 +91,9 @@ local function load(name: string): any
 end
 
 modules.ArenaLaunch = {
+	isInYard = function()
+		return false
+	end,
 	isAboard = function(airlock, mech)
 		return mech.at == airlock
 	end,
@@ -99,10 +103,15 @@ modules.ArenaLaunch = {
 	isSearching = function()
 		return false
 	end,
+	timeLeft = function()
+		return nil
+	end,
 	launch = function()
 		launches += 1
 	end,
 }
+-- The closing circle has its own test.
+modules.ArenaStorm = { start = noop, step = noop, stop = noop }
 modules.ArenaRotation = {
 	prepareBreak = function()
 		if published then
@@ -120,6 +129,9 @@ modules.BotSquads = {
 		return {}
 	end,
 	gather = noop,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,
@@ -167,6 +179,11 @@ modules.Scavenging = {
 }
 modules.ClanHall = { addScore = noop }
 modules.Showcase = { record = noop }
+modules.RandomItemPolicy = {
+	allows = function()
+		return true
+	end,
+}
 modules.ServerBoosts = {
 	apply = function(payout)
 		return payout
@@ -191,6 +208,7 @@ modules.PlayerData = {
 	useOvertime = function()
 		return 0
 	end,
+	recordBests = function() end,
 	recordFeats = function()
 		return {}
 	end,
@@ -208,6 +226,11 @@ modules.PlayerData = {
 	end,
 	finishFight = function()
 		return {}
+	end,
+}
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
 	end,
 }
 modules.Squads = {
@@ -228,6 +251,7 @@ modules.Squads = {
 modules.BotPlan = load("BotPlan")
 modules.ReadyCheck = load("ReadyCheck")
 modules.Standings = load("Standings")
+modules.Queue = load("Queue")
 modules.MatchClock = load("MatchClock")
 modules.Fights = load("Fights")
 modules.MatchPay = load("MatchPay")
@@ -280,12 +304,6 @@ local function runUntil(phase: string)
 	end
 	error(`The match never reached {phase}, it is stuck in {published:GetAttribute("Phase")}`)
 end
-
--- With nobody ready, the server says that the time left starts nothing, and how long it takes once a squad gets in.
-tick()
-tick()
-assert(published:GetAttribute("Starting") == false, "Nothing starts while nobody is ready")
-assert(published:GetAttribute("WaitIfReady") == 60, "A match with enough squads is at most a minute away")
 
 -- Everyone drives into an airlock of their own and launches.
 local function launch()
@@ -391,7 +409,7 @@ Match.command("end")
 runUntil("End")
 assert(launches == before + 1 and paid[ada] and paid[bea] and paid[cal], "The next match didn't work")
 
--- Changing the arena takes a few seconds. The results close when their 5 seconds are up, not after it.
+-- Changing the arena takes a few seconds. The results close when their 10 seconds are up, not after it.
 table.clear(duringRebuild)
 launch()
 fight()

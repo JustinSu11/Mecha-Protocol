@@ -60,6 +60,13 @@ local siblings: { [string]: any } = {
 		end,
 	},
 	Remotes = { Fire = { show = function() end } },
+	-- No circle closes here.
+	ArenaStorm = {
+		way = function() end,
+		holds = function()
+			return true
+		end,
+	},
 	MechHealth = {
 		hitSince = function()
 			return false

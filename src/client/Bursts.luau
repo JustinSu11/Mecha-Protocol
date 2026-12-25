@@ -15,6 +15,7 @@ local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Bursts = {}
@@ -125,7 +126,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Material = MATERIALS[layer.look or "Neon"]
 	part.Color = colorOf(layer)
 	-- A dull ball is the dark copy behind a see-through one, so it starts mostly clear.
-	part.Transparency = if layer.look == "Smoke" then 0.6 else 0
+	-- With fewer flashes, a glowing ball shows through.
+	part.Transparency = if layer.look == "Smoke" then 0.6 elseif layer.look then 0 else 1 - PlayerSettings.flash(1)
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
@@ -310,13 +312,9 @@ local function ours(emitter: ParticleEmitter, layer: Vfx.Layer, picture: Vfx.Pic
 		emitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	end
 	emitter.LightEmission = picture.glow
-	-- What burns shines by itself. Smoke, dust and metal are lit like everything around them.
-	if picture.glow > 0 then
-		emitter.LightInfluence = 0
-		emitter.Brightness = picture.bright
-	else
-		emitter.LightInfluence = 1
-	end
+	-- What burns shines by itself, as bright as the player wants it. Smoke, dust and metal are lit like everything around
+	-- them.
+	emitter.LightInfluence = if picture.glow > 0 then 0 else 1
 	local clear = layer.clear or 0
 	emitter.Transparency = NumberSequence.new({ point(0, clear), point(picture.fades, clear), point(1, 1) })
 	if layer.cools then
@@ -473,7 +471,7 @@ local function shine(made: Made, lamp: PointLight)
 		return
 	end
 	lights += 1
-	lamp.Brightness = made.layer.from
+	lamp.Brightness = PlayerSettings.flash(made.layer.from)
 	lamp.Enabled = true
 	TweenService:Create(lamp, TweenInfo.new(made.layer.lasts, LINEAR), { Brightness = 0 }):Play()
 	task.delay(made.layer.lasts, function()
@@ -560,6 +558,9 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 		if emitter then
 			if made.picture and made.picture.whole then
 				emitter.Rotation = turn
+			end
+			if made.picture and made.picture.glow > 0 then
+				emitter.Brightness = PlayerSettings.flash(made.picture.bright)
 			end
 			count += layer.count or 0
 			play(layer, function()

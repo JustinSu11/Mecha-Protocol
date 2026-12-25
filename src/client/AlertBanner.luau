@@ -1,6 +1,6 @@
 --!strict
 -- The small alerts in the top right corner of the hangar: someone pulled or fused a rare part, or paid for a boost for
--- the whole server, or the player earned a reward for the time they played or for a new level. Above them stand the
+-- the whole server, or the player earned a reward for the time they played. A new level has its own card, LevelCard. Above them stand the
 -- boosts that are on, with the time left. Built to the "Hangar" frames under "Alerts and boosts" in docs/screens.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,6 @@ local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
-local Levels = require(Shared:WaitForChild("Levels"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
@@ -20,6 +19,7 @@ local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local LevelCard = require(script.Parent:WaitForChild("LevelCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TipEdge = require(script.Parent:WaitForChild("TipEdge"))
@@ -38,7 +38,16 @@ local XP_COLOR = Color3.fromHex("5cc8ff")
 local BOOST_COLORS: { [ServerBoost.Kind]: Color3 } = { Scrap = Ui.colors.scrap, XP = XP_COLOR }
 
 -- `part` is shown as a small picture. Without one, `mark` stands there in big letters.
-type Alert = { text: string, detail: string, color: Color3, part: string?, mark: string, lasts: number, sound: string? }
+type Alert = {
+	text: string,
+	detail: string,
+	color: Color3,
+	part: string?,
+	crate: string?,
+	mark: string,
+	lasts: number,
+	sound: string?,
+}
 type Shown = { frame: Frame, hideAt: number }
 
 -- Returns a function to call often. It takes whether the player is in a match, where alerts never show, whether alerts
@@ -109,6 +118,10 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			local view = Ui.view(art)
 			view.Size = UDim2.fromScale(1, 1)
 			PartPreview.part(view, alert.part)
+		elseif alert.crate then
+			local view = Ui.view(art)
+			view.Size = UDim2.fromScale(1, 1)
+			PartPreview.crates(view, alert.crate, 1)
 		else
 			local mark = Ui.label(art, alert.mark, layout.text + 1, Ui.fonts.title)
 			mark.Size = UDim2.fromScale(1, 1)
@@ -202,22 +215,6 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			table.insert(timeRewards, reward)
 		end
 	end)
-	-- The level whose reward the player already knows about. The one they join with isn't new.
-	local levelSeen: number? = nil
-	local levels: { number } = {}
-	local function readLevel()
-		local xp = player:GetAttribute("XP")
-		if type(xp) == "number" then
-			local level = Levels.at(xp)
-			for reached = (levelSeen or level) + 1, level do
-				table.insert(levels, reached)
-			end
-			levelSeen = level
-		end
-	end
-	player:GetAttributeChangedSignal("XP"):Connect(readLevel)
-	readLevel()
-
 	-- The IDs of all first steps done on this visit, in one text. The ones after `stepsSeen` are new.
 	local firstSteps: { FirstSteps.Step } = {}
 	local stepsSeen = 0
@@ -236,6 +233,8 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 	readSteps()
 
 	return function(inMatch: boolean, mustWait: boolean, screen: Vector2, textEnds: number, cornerEnds: number)
+		-- The card after a level up stands in the same corner, so alerts wait for it too.
+		mustWait = mustWait or LevelCard.isShown()
 		local now = os.clock()
 		local passed = now - lastCall
 		lastCall = now
@@ -277,23 +276,12 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 			})
 		end
 		table.clear(firstSteps)
-		for _, level in levels do
-			local reward = Levels.reward(level)
-			add({
-				text = `Level {level}`,
-				detail = `You got {Levels.describe(level)}`,
-				color = Ui.colors.head,
-				part = if reward then reward.id else nil,
-				mark = tostring(level),
-				lasts = SHOWN_FOR,
-				sound = "Reward",
-			})
-		end
-		table.clear(levels)
 		local layout = AlertLayout.of(screen.X, screen.Y)
 		local tipEnds = if parent:IsA("GuiBase2d") then TipEdge.of(parent) else 0
-		-- An upright phone has no room for them beside the open menu either.
-		local menuEnds = if screen.X < screen.Y then HangarMenu.foldEnds() else 0
+		-- An upright phone has no room for them beside the menu either.
+		local menuEnds = if screen.X < screen.Y
+			then math.max(EdgeColumn.rowEnds(screen.X, screen.Y), HangarMenu.foldEnds())
+			else 0
 		local above = math.max(tipEnds, if layout.isBelow then textEnds else 0, cornerEnds, menuEnds)
 		local top = math.max(EdgeColumn.topRight(screen.X, screen.Y), above + GAP)
 		corner.Position = UDim2.new(1, -layout.right, 0, top)

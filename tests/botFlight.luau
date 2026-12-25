@@ -159,6 +159,13 @@ local siblings: { [string]: any } = {
 		start = none,
 	},
 	Dome = { model = none },
+	-- No closing circle here.
+	ArenaStorm = {
+		way = none,
+		holds = function()
+			return true
+		end,
+	},
 	Remotes = { Fire = {} },
 	MechHealth = {
 		hitSince = none,

@@ -36,7 +36,6 @@ What the game's own code draws since 2026-12-24, next to the pictures above. Dra
 
 Claude's choices, not Justin's:
 
-- On a phone the hangar's buttons stay folded into one hamburger button, as Justin asked on 2026-12-21. The design shows them open.
 - FIRE and the other touch buttons keep their places, where a thumb already knows them.
 - The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
 - The timers of offers sit on a dark plate, so they can be read on any picture.

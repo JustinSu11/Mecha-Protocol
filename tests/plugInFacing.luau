@@ -78,11 +78,7 @@ local function plugIn(device: string)
 		Ability = { of = nothing, LABELS = {} },
 		Boost = Boost,
 		KeyNames = { follow = function() end },
-		EdgeColumn = {
-			middle = function()
-				return 0
-			end,
-		},
+		EdgeColumn = require("../src/shared/EdgeColumn"),
 		Parts = { list = {} },
 		ShopUi = {
 			text = function(design: number)

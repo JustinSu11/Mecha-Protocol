@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BestStat = require(ReplicatedStorage.Shared.BestStat)
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Looks = require(ReplicatedStorage.Shared.Looks)
@@ -18,12 +19,14 @@ local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
+local PartGoal = require(ReplicatedStorage.Shared.PartGoal)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local Settings = require(ReplicatedStorage.Shared.Settings)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
 local TimeRewards = require(ReplicatedStorage.Shared.TimeRewards)
@@ -374,8 +377,26 @@ function PlayerData.orderEmotes(player: Player, ids: { string })
 	end
 end
 
+-- Their device reads its settings from these.
+local function showSettings(player: Player, save: SaveRecord.Save)
+	for _, setting in Settings.list do
+		player:SetAttribute(`Setting{setting.id}`, Settings.get(save.settings, setting.id))
+	end
+end
+
+function PlayerData.saveSettings(player: Player, values: Settings.Values)
+	local save = saves[player]
+	if save then
+		save.settings = values
+		showSettings(player, save)
+	end
+end
+
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
+	-- Everything that gives or takes parts ends up here.
+	PartGoal.settle(save)
+	player:SetAttribute("PartGoal", save.goal)
 	player:SetAttribute("Scrap", save.scrap)
 	player:SetAttribute("XP", save.xp)
 	for id in Crates.list do
@@ -404,6 +425,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute(Emotes.ORDER, table.concat(save.emotes, ","))
 	showTitle(player, save)
+	showSettings(player, save)
 	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
 	player:SetAttribute("SeasonNumber", save.season.number)
 	player:SetAttribute("SeasonLevel", Season.level(save.season))
@@ -453,6 +475,14 @@ function PlayerData.countDeath(player: Player)
 		save.deaths += 1
 		publish(player, save)
 		Tracking.event(player, "Died")
+	end
+end
+
+-- Keeps the numbers from a match that are this player's best yet.
+function PlayerData.recordBests(player: Player, mine: BestStat.Stats)
+	local save = saves[player]
+	if save then
+		BestStat.keep(save.feats, mine)
 	end
 end
 
@@ -640,6 +670,7 @@ function PlayerData.fuse(player: Player, target: string, used: { [string]: numbe
 	end
 	save.owned[target] = (save.owned[target] or 0) + 1
 	report(player, save, before, "Fusing", "Fuse")
+	publish(player, save)
 	Tracking.event(player, "PartsFused", 1, Parts.list[target] and `Grade {Parts.list[target].grade}` or nil)
 	return nil
 end
@@ -760,6 +791,16 @@ function PlayerData.markForbidden(player: Player, id: string): boolean
 		return false
 	end
 	save.kingpinMark = if id == "" then nil else id
+	publish(player, save)
+	return true
+end
+
+-- Picks the part the player works toward, or clears it with "". False if Scrap can't buy it.
+function PlayerData.setPartGoal(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not PartGoal.pick(save, id) then
+		return false
+	end
 	publish(player, save)
 	return true
 end
@@ -908,7 +949,8 @@ function PlayerData.useOvertime(player: Player, scrap: number): number
 	return if save then Overtime.use(save.extras, scrap) else 0
 end
 
-function PlayerData.earn(player: Player, scrap: number, xp: number)
+-- `seasonOnly` is XP that counts for the season and not for the account level.
+function PlayerData.earn(player: Player, scrap: number, xp: number, seasonOnly: number?)
 	local save = saves[player]
 	if save then
 		local before = totals(save)
@@ -917,7 +959,7 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		report(player, save, before, "Gameplay", "Match pay")
 		before = totals(save)
 		Levels.claim(save)
-		Season.earn(save, xp, os.time() // BlackMarket.DAY)
+		Season.earn(save, xp + (seasonOnly or 0), os.time() // BlackMarket.DAY)
 		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
 		giveSteps(player, save)
@@ -966,7 +1008,7 @@ function PlayerData.start()
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
-		-- Levels added since they last played may have rewards waiting.
+		-- Levels and titles added since they last played may be waiting.
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save

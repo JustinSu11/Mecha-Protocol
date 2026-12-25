@@ -192,16 +192,36 @@ local MENU = 62
 local ARCS = 66
 
 -- What is in the way there, in pixels from the corner of the screen below Roblox's own bar: the match lines, the scores
--- in the middle and the Leave button at the left edge, all 0 without any. `buttons` are the pilot's on a touch screen.
+-- in the middle and the Leave button at the left edge, all 0 without any. `first` is where the row may start.
+-- `buttons` are the pilot's on a touch screen.
 export type Piece = { right: number, top: number, bottom: number }
 export type Around = {
 	width: number,
 	crosshair: number,
 	lines: Piece,
 	scores: Piece,
+	first: number?,
 	leave: Piece,
 	buttons: { { left: number, right: number, top: number, bottom: number } },
 }
+
+-- One piece for all `pieces` in the middle of the top that leave no room for the row above them or between them. Also
+-- where the row may start at the earliest: a tablet's level row hangs a little out of Roblox's bar, right above it.
+function WeaponPick.together(pieces: { Piece }): (Piece, number)
+	local sorted = table.clone(pieces)
+	table.sort(sorted, function(a: Piece, b: Piece)
+		return a.top < b.top
+	end)
+	local all: Piece, first = { right = 0, top = 0, bottom = 0 }, TOP
+	for _, piece in sorted do
+		if piece.bottom <= 2 * BESIDE then
+			first = math.max(first, piece.bottom + TOP)
+		elseif piece.top < all.bottom + WeaponPick.TOP_HEIGHT + 2 * BESIDE then
+			all.right, all.bottom = math.max(all.right, piece.right), math.max(all.bottom, piece.bottom)
+		end
+	end
+	return all, first
+end
 
 -- Where the row of `count` kinds starts at the top of a screen, and how wide each is: at the right beside the scores, as
 -- in the design. A small phone has no room there above Fire, so the row goes below the scores: right of the crosshair,
@@ -220,7 +240,7 @@ function WeaponPick.atTop(count: number, around: Around): (number, number, numbe
 	end
 	-- The hamburger button shows whenever Leave does.
 	local edge = if leave.right > 0 then MENU else LEFT
-	local x, y, each = try(TOP, math.max(edge, lines.right + BESIDE, scores.right + BESIDE))
+	local x, y, each = try(around.first or TOP, math.max(edge, lines.right + BESIDE, scores.right + BESIDE))
 	if each >= WeaponPick.TOP_LEAST then
 		return x, y, each
 	end

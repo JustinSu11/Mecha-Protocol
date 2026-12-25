@@ -10,7 +10,6 @@ local BotBrain = require(script.Parent.BotBrain)
 local BotBuilds = require(script.Parent.BotBuilds)
 local Bots = require(script.Parent.Bots)
 local ClearSpot = require(script.Parent.ClearSpot)
-local Collisions = require(script.Parent.Collisions)
 local Docks = require(script.Parent.Docks)
 local MechAssembly = require(script.Parent.MechAssembly)
 local MechHealth = require(script.Parent.MechHealth)
@@ -18,6 +17,7 @@ local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
 local Practice = require(script.Parent.Practice)
 local PracticeRoute = require(script.Parent.PracticeRoute)
+local PracticeTarget = require(script.Parent.PracticeTarget)
 local Scavenging = require(script.Parent.Scavenging)
 
 local FirstFight = {}
@@ -25,8 +25,8 @@ local FirstFight = {}
 type Visit = {
 	stage: Steps.Stage,
 	target: Model?,
-	-- The practice arena with the target in it.
-	zone: BasePart?,
+	-- The practice arena with the target in it. Nothing in the yard, which has no walls to lead around.
+	zone: ClearSpot.Place?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -45,24 +45,26 @@ local visits: { [Player]: Visit } = {}
 -- A copy of the starter mech that stands its ground and shoots back, badly.
 local function addTarget(player: Player, visit: Visit, home: Vector3)
 	local zone, arena = Practice.nearest(home)
-	local spot = ClearSpot.find(zone)
+	local spot = ClearSpot.find(zone, 0)
 	local build = BotBuilds.painted(StarterKit.build, BotBuilds.COATS[1])
 	local mech = MechAssembly.create(build, CFrame.lookAt(spot, Vector3.new(home.X, spot.Y, home.Z)))
 	mech.Name = `Target{player.UserId}`
-	mech:SetAttribute("Practice", arena)
-	mech:SetAttribute("Armed", true)
-	-- Only this player can damage it, and it only them.
-	mech:SetAttribute("TargetOf", player.UserId)
-	MechHealth.add(mech, build, function()
+	PracticeTarget.add(mech, build, arena, player.UserId, function()
 		visit.isDestroyed = true
 	end)
-	Collisions.add(mech)
-	mech.Parent = workspace:FindFirstChild("Mechs")
 	Bots.add(mech, BotBrain.EASIEST, function()
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target, visit.zone = mech, zone
+	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
+end
+
+-- A hangar with a yard has no airlocks: its places have no door, and players press FIGHT from anywhere.
+local function hasYard(yard: Model): boolean
+	local ring = yard:FindFirstChild("HangarRing")
+	local folder = ring and ring:FindFirstChild("Airlocks")
+	local first = folder and folder:GetChildren()[1]
+	return first ~= nil and first:FindFirstChild("HangarDoor") == nil
 end
 
 -- The nearest airlock without another player's mech in it.
@@ -167,12 +169,14 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 		visit.seated = character
 	end
 	mech = Docks.piloted(player)
-	if mech and player:GetAttribute("Ready") == true then
+	if mech and visit.zone and player:GetAttribute("Ready") == true then
 		-- They walked past the first fight into an airlock. The way to the target would lead them out again.
 		show(player, nil, nil)
 		return true
 	end
 	local isDocked = Docks.isDocked(player)
+	-- Pressing FIGHT works from anywhere, so there is nowhere to lead them.
+	local isQueueStep = stage == "Airlock" and hasYard(yard)
 	if Steps.isFight(stage) and not mech and not (isDocked and visit.isFree) then
 		-- They are still loading, about to be plugged in, or their mech just exploded. There is nothing for them to do.
 		show(player, nil, nil)
@@ -183,7 +187,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	local at: Vector3? = nil
 	if mech and stage == "Repair" then
 		Scavenging.lend(mech, REPAIR_SCRAP)
-	elseif mech and stage == "Airlock" and not isMatchOn() then
+	elseif mech and stage == "Airlock" and not isQueueStep and not isMatchOn() then
 		at = nearestAirlock(yard, player, mech:GetPivot().Position)
 	elseif mech and target and Steps.isFight(stage) then
 		local zone = visit.zone
@@ -191,7 +195,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 			at = PracticeRoute.next(mech:GetPivot().Position, zone.CFrame, yard:GetPivot().Position)
 		end
 		at = at or target:GetPivot().Position
-	elseif isDocked and stage ~= "Crate" then
+	elseif isDocked and stage ~= "Crate" and not isQueueStep then
 		-- The way back to their mech.
 		at = Docks.rigPosition(player)
 	end

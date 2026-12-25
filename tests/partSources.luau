@@ -5,30 +5,28 @@ local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")
 
--- Levels 3 and 4 give Bald Tires. Once both are reached, the shop is what is left.
-assert(PartSources.describe("JunkWheel", 1) == "level 3 or 320 Scrap in the shop")
-assert(PartSources.describe("JunkWheel", 3) == "level 4 or 320 Scrap in the shop")
-assert(PartSources.describe("JunkWheel", 4) == "320 Scrap in the shop")
+-- Levels give crates, not parts (Justin, 2026-12-24), so no part names a level.
+assert(PartSources.describe("JunkWheel") == "320 Scrap in the shop")
 for id, part in Parts.list do
 	if BuildRules.FREE[id] then
 		continue
 	end
-	local text = PartSources.describe(id, 1)
+	local text = PartSources.describe(id)
 	local sold = string.find(text, "Scrap", 1, true) ~= nil
 	assert(sold == (part.grade <= 6), `{id} says "{text}"`)
 end
 
 -- A part with a Robux product says so. This product is only for this test.
-assert(not string.find(PartSources.describe("ExtinctionCannon", 1), "Robux", 1, true))
+assert(not string.find(PartSources.describe("ExtinctionCannon"), "Robux", 1, true))
 Products.list[901] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
-assert(PartSources.describe("ExtinctionCannon", 1) == "crates or fusing or Robux in the shop")
+assert(PartSources.describe("ExtinctionCannon") == "crates or fusing or Robux in the shop")
 Products.list[901] = nil
 
 -- Only the copies past what the player owns are missing.
-assert(#PartSources.missing(StarterKit.build, StarterKit.owned, 1) == 0)
+assert(#PartSources.missing(StarterKit.build, StarterKit.owned) == 0)
 local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
-local lines = PartSources.missing(StarterKit.build, oneLeg, 99)
+local lines = PartSources.missing(StarterKit.build, oneLeg)
 assert(#lines == 1 and lines[1] == "1 x Crane Leg: 320 Scrap in the shop", lines[1])
 -- Justin asked for a button that gets each missing part: Scrap where it is sold, else Robux, else its best crate.
 local function never(_: number): boolean
@@ -48,4 +46,4 @@ assert(sold.kind == "Robux" and sold.product == 901)
 Products.list[901] = nil
 local shorts = PartSources.short(StarterKit.build, oneLeg)
 assert(#shorts == 1 and shorts[1].id == "JunkLeg" and shorts[1].count == 1)
-print("ok: buttons, levels, shop, crates and missing copies")
+print("ok: buttons, shop, crates and missing copies")

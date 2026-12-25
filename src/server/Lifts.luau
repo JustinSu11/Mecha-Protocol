@@ -70,12 +70,19 @@ local function fillHole(ground: Instance, frame: CFrame, half: Vector3)
 	cover.Parent = ground
 end
 
+-- Whether the arena's ground is made of parts, with openings where the lifts stood on the map. In a map with a yard it is all
+-- terrain, without any holes to close.
+local function hasOpenings(yard: Model): boolean
+	return typeof(yard:GetAttribute("HangarMiddle")) ~= "Vector3"
+end
+
 -- Takes the lifts off the map. Call once, after the map is complete.
 function Lifts.take(yard: Model): { Lift }
 	local points, arena, ground =
 		yard:FindFirstChild("SpawnPoints"), yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
 	local shafts = arena and arena:FindFirstChild("Shafts")
 	assert(points and arena and shafts and ground, "The yard needs SpawnPoints, Arena.Shafts and Foundations")
+	local isOpen = hasOpenings(yard)
 	local lifts: { Lift } = {}
 	for _, model in points:GetChildren() do
 		assert(model:IsA("Model"), `{model.Name} isn't a lift`)
@@ -93,7 +100,9 @@ function Lifts.take(yard: Model): { Lift }
 				half = half:Max(offset.Position:Abs() + right:Abs() + up:Abs() + back:Abs())
 			end
 		end
-		fillHole(ground, frame, half)
+		if isOpen then
+			fillHole(ground, frame, half)
+		end
 		model.Parent = nil
 		table.insert(lifts, {
 			model = model,
@@ -148,9 +157,10 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 		math.ceil((at.Z + reach) / CELL)
 	)
 	lift.hole = { corner = corner, ground = terrain:CopyRegion(Region3int16.new(corner, far)) }
+	-- The two blocks share one layer of cells and no more: digging takes long, about 40 ms for a shaft of 360 by 360 by 352.
 	terrain:FillBlock(
-		site * CFrame.new(0, (CELL * 2 - half.Y) / 2, 0),
-		Vector3.new(half.X * 2 - CELL, half.Y + CELL * 2, half.Z * 2 - CELL),
+		site * CFrame.new(0, (CELL - CRUST) / 2, 0),
+		Vector3.new(half.X * 2 - CELL, CRUST + CELL * 3, half.Z * 2 - CELL),
 		Enum.Material.Air
 	)
 	terrain:FillBlock(

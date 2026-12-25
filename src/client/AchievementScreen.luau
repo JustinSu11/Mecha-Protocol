@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Achievements = require(Shared:WaitForChild("Achievements"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BordersPage = require(script.Parent:WaitForChild("BordersPage"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -19,8 +20,6 @@ local ROW_HEIGHT, REWARD_AT, GOAL_LINE = 84, 47, 18
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
 	local menu = HangarMenu.create("Achievements", 0)
-	-- The same name as on its button.
-	menu.window.title.Text = "Awards"
 	local summary = Ui.card(menu.panel, 1)
 	local rows: { [string]: Ui.Row } = {}
 	local bars: { [string]: Ui.Bar } = {}
@@ -75,16 +74,24 @@ function AchievementScreen.start()
 		end
 		summary.Text = `<b>{done} of {#Achievements.list}</b> done. Each one gives its reward once.`
 	end
-	menu.toggle.Activated:Connect(function()
+	local function open()
 		menu.show()
 		refresh()
+	end
+	-- The same name as on its button, with the achievements and the borders as its two tabs.
+	local borders = BordersPage.create(open)
+	BordersPage.tabs(menu, "Achievements", function()
+		menu.hide()
+		borders.open()
 	end)
+	menu.toggle.Activated:Connect(open)
 	Pad.onBack(menu.close, function()
 		menu.hide()
 		refresh()
 	end)
 	while true do
 		refresh()
+		borders.update()
 		task.wait(REFRESH_EVERY)
 	end
 end

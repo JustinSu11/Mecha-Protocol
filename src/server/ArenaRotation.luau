@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local Skies = require(ReplicatedStorage.Shared.Skies)
 local Ground = require(script.Parent.ArenaGround)
 local ArenaWays = require(script.Parent.ArenaWays)
@@ -49,7 +50,7 @@ local function slotPlaces(yard: Model, arena: Instance, slotSize: number): { Pla
 	local places: { Plan.Place } = {}
 	for index, mark in marks do
 		assert(mark:IsA("BasePart") and mark.Anchored, `{mark.Name} in ModuleSlots has to be an anchored part`)
-		local offset = yard:GetPivot():PointToObjectSpace(mark.Position)
+		local offset = Arenas.frame(yard):PointToObjectSpace(mark.Position)
 		places[index] = { x = offset.X, z = offset.Z, y = offset.Y }
 	end
 	return places
@@ -114,7 +115,7 @@ end
 -- Called once at the start of each break, after clearing the arena. Swaps one module at a time, so the server never
 -- stops for all of them at once. Returns when the new arena stands, after a second or two.
 function Rotation.prepareBreak(yard: Model)
-	assert(yard:GetAttribute("LiftState") ~= "Launching", "Launch in progress")
+	assert(not Launch.isRunning(yard), "Launch in progress")
 	local kit = child(ServerStorage, "ScrapyardKit")
 	local modules = child(kit, "Modules")
 	local arena = child(yard, "Arena")
@@ -132,6 +133,10 @@ function Rotation.prepareBreak(yard: Model)
 	assert(#locks == yard:GetAttribute("Airlocks"), "Missing airlock")
 	local windows: { BasePart } = {}
 	for _, lock in locks do
+		-- A place in the hangar's yard has no window.
+		if lock:IsA("Model") and Launch.isInYard(lock) then
+			continue
+		end
 		local gate = lock:FindFirstChild("Forcefield")
 		assert(
 			gate and gate:IsA("BasePart") and gate.CanCollide and gate.CanQuery and gate.Transparency < 1,
@@ -181,7 +186,9 @@ function Rotation.prepareBreak(yard: Model)
 			marker:SetAttribute("ScrapWeight", choice.scrapWeight / #markers)
 		end
 		slot:PivotTo(
-			yard:GetPivot() * CFrame.new(choice.x, choice.y, choice.z) * CFrame.Angles(0, choice.turns * math.pi / 2, 0)
+			Arenas.frame(yard)
+				* CFrame.new(choice.x, choice.y, choice.z)
+				* CFrame.Angles(0, choice.turns * math.pi / 2, 0)
 		)
 		-- Building it and adding it to the world each take a moment, so they get their own frames.
 		RunService.Heartbeat:Wait()

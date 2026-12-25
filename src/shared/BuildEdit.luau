@@ -163,8 +163,6 @@ local HALF = MechLayout.CELL / 2
 -- The side of a block that faces the ground, see `BuildRules.FACES`.
 local UNDER = assert(table.find(BuildRules.FACES, "Bottom"), "Blocks need a side that faces the ground")
 
-local PAST_EDGE = "That is past the edge of the building space"
-
 -- The same direction on the other side of the mirror.
 local function mirrored(v: MechLayout.Vec): MechLayout.Vec
 	return { x = -v.x, y = v.y, z = v.z }
@@ -178,6 +176,8 @@ end
 local function dot(a: MechLayout.Vec, b: MechLayout.Vec): number
 	return a.x * b.x + a.y * b.y + a.z * b.z
 end
+
+local PAST_EDGE = "That is past the edge of the building space"
 
 -- What the player points at with `point` on part `index`, on the side whose outward direction is `normal`: the cell next
 -- to that side, like a new cube in Robocraft. A thin part such as a ram plate fills only part of
@@ -564,6 +564,12 @@ local function blocked(
 		return `That makes the mech bigger than {MechLayout.MAX_SIZE} studs`
 	end
 	return nil
+end
+
+-- What the builder says when only the mirrored part can't go on, from why it can't. Only the first letter goes down,
+-- so names and later sentences keep their capitals.
+function BuildEdit.mirrorHint(why: string): string
+	return `The mirrored side is left out: {string.lower(string.sub(why, 1, 1))}{string.sub(why, 2)}`
 end
 
 -- The quarter turns part `id` gets on side number `face` when the player has turned it `turns` times. A gun that would

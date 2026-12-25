@@ -15,7 +15,8 @@ export type Layout = {
 	compact: boolean,
 	-- A computer or a controller with nothing open: the mouse or a stick steers the camera and a crosshair shows.
 	look: boolean,
-	-- The bar, and what is on it: the screen's name, four tools, the Power, the match clock, and EXIT and SAVE.
+	-- The bar, and what is on it: the screen's name, four tools, the Power, the match clock or FIGHT, and TEST, EXIT and
+	-- SAVE. On a small phone on its side, the clock's place is below the bar.
 	bar: Rect,
 	title: Rect?,
 	tools: Rect,
@@ -69,6 +70,9 @@ local GAP = 8
 local NUMBERS, PHONE_NUMBERS = 116, 97
 -- The most the Power and the clock take on the bar, and the least the clock needs.
 local POWER, CLOCK, LEAST_CLOCK = 230, 190, 90
+-- The least a phone's bar gives them side by side: a line for "2,500 / 2,500", and FIGHT's button, which says "0:00
+-- CANCEL" while the player is queued.
+local LEAST_POWER, FIGHT = 70, 90
 
 -- The Power goes in the middle of the room between the tools and EXIT, with the clock at its right. Where that leaves the
 -- clock too little, the Power moves left to make room.
@@ -79,7 +83,7 @@ local function middle(from: number, to: number, y: number, h: number): (Rect, Re
 		local wide = math.min(CLOCK, side - GAP)
 		return { x = from + side, y = y, w = POWER, h = h }, { x = to - wide, y = y, w = wide, h = h }
 	end
-	local clock = math.min(CLOCK, math.floor(room * 0.42))
+	local clock = math.clamp(math.floor(room * 0.42), FIGHT, CLOCK)
 	local power = math.min(POWER, room - clock - GAP)
 	return { x = to - clock - GAP - power, y = y, w = power, h = h }, { x = to - clock, y = y, w = clock, h = h }
 end
@@ -113,7 +117,8 @@ local function computer(
 	hasBlocks: boolean,
 	left: number,
 	right: number,
-	onTouch: boolean
+	onTouch: boolean,
+	onPad: boolean
 ): Layout
 	local edge, bar, side, numbers = 16, 52, 168, 220
 	local top = bar + 14
@@ -123,7 +128,11 @@ local function computer(
 	local hotbar = hotbarAt(width, height, edge, slot)
 	local tag = { x = 0, y = hotbar.y - 38, w = 0, h = 30 }
 	local titleAt = math.max(edge, left)
-	local toolsAt, toolsWidth, endsWidth = titleAt + 76, 4 * 98 + 12, 132
+	local toolsAt, toolsWidth, endsWidth = titleAt + 76, 4 * 98 + 12, 248
+	-- TEST also names the button a controller holds, where the bar has the room.
+	if onPad and width >= 1180 then
+		endsWidth += 40
+	end
 	local endsAt = width - math.max(edge, right) - endsWidth
 	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 9, 34)
 	local free = { x = edge + numbers + GAP, y = bar + GAP, w = 0, h = 0 }
@@ -211,7 +220,7 @@ local function sideways(
 	local edge, bar, side, numbers, moreWidth = 8, 46, 108, 160, 84
 	local top = bar + GAP
 	local hotbar = hotbarAt(width, height, edge, 44)
-	local titleAt, endsWidth = math.max(edge, left), 112
+	local titleAt, endsWidth = math.max(edge, left), 184
 	local endsAt = width - math.max(edge, right) - endsWidth
 	-- The name only shows where the bar has room for it beside the rest. The tools then get a little narrower.
 	local toolsWidth, titleWidth = 4 * 58 + 12, 48
@@ -222,8 +231,18 @@ local function sideways(
 			titleWidth = 0
 		end
 	end
-	local toolsAt = titleAt + titleWidth
-	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 6, 34)
+	local toolsAt, to = titleAt + titleWidth, endsAt - GAP
+	-- The smallest phones take a little from the tools for the Power, but never so much that a finger misses them.
+	toolsWidth = math.clamp(to - LEAST_POWER - GAP - toolsAt, 4 * 44 + 12, toolsWidth)
+	local from = toolsAt + toolsWidth + GAP
+	local power, clock = middle(from, to, 6, 34)
+	-- The panels at the right start here. On a small phone, FIGHT stands above them, because the bar has no room for it.
+	local column = top
+	if to - from < LEAST_POWER + GAP + FIGHT then
+		power = { x = from, y = 6, w = math.max(to - from, 0), h = 34 }
+		clock = { x = width - edge - numbers, y = top, w = numbers, h = 44 }
+		column = top + 44 + GAP
+	end
 	local free = { x = edge + moreWidth + GAP, y = top + 38, w = 0, h = 0 }
 	free.w = width - edge - numbers - GAP - free.x
 	local tag = { x = free.x, y = hotbar.y - 28, w = free.w, h = 24 }
@@ -251,11 +270,11 @@ local function sideways(
 	local deep = hotbar.y - GAP - top
 	if drawer == "Parts" and not isPainting then
 		layout.kinds = { x = edge, y = top, w = side, h = deep }
-		local from, to = edge + side + 6, width - edge - numbers
-		local list = { x = from, y = top, w = to - GAP - from, h = deep }
+		local listAt, detailAt = edge + side + 6, width - edge - numbers
+		local list = { x = listAt, y = top, w = detailAt - GAP - listAt, h = deep }
 		-- The search box needs room to spare for two lines of cards.
 		if deep >= (if hasBlocks then 260 else 240) then
-			layout.search = { x = from, y = top, w = list.w, h = 28 }
+			layout.search = { x = listAt, y = top, w = list.w, h = 28 }
 			list.y += 33
 			list.h -= 33
 		end
@@ -263,18 +282,18 @@ local function sideways(
 			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
 		fillCards(layout, list, 100, 74, 5)
-		layout.detail = { x = to, y = top, w = numbers, h = deep }
+		layout.detail = { x = detailAt, y = column, w = numbers, h = top + deep - column }
 		layout.tag = nil
 		-- Warnings go beside the quick slots' place, over the bottom of the cards, so they still show.
-		layout.hint = { x = from, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
+		layout.hint = { x = listAt, y = hotbar.y - GAP - 22, w = list.w, h = 22 }
 		list.h -= 26
 		return layout
 	end
 	layout.more = { x = edge, y = top, w = moreWidth, h = math.min(deep, 5 * 44 + 16) }
-	layout.mech = { x = width - edge - numbers, y = top, w = numbers, h = PHONE_NUMBERS }
+	layout.mech = { x = width - edge - numbers, y = column, w = numbers, h = PHONE_NUMBERS }
 	if drawer == "Stats" then
 		layout.mech = nil
-		layout.stats = { x = width - edge - 250, y = top, w = 250, h = deep }
+		layout.stats = { x = width - edge - 250, y = column, w = 250, h = top + deep - column }
 		free.w -= 250 - numbers
 	elseif drawer then
 		local wide = 250
@@ -302,12 +321,14 @@ local function upright(
 	right: number
 ): Layout
 	local edge, line = 8, 44
-	local isShared = left > edge or right > edge
-	local bar = if isShared then 3 * line + 10 else 2 * line + 10
 	local across = width - 2 * edge
-	local button = (across - 5 * BuilderLayout.BUTTON_GAP) // 6
+	-- Without Roblox's buttons, the four tools and the three at the end share one line, where seven still fit a finger.
+	local isShared = left > edge or right > edge or (across - 6 * BuilderLayout.BUTTON_GAP) // 7 < 52
+	local bar = if isShared then 3 * line + 10 else 2 * line + 10
+	local slots = if isShared then 6 else 7
+	local button = (across - (slots - 1) * BuilderLayout.BUTTON_GAP) // slots
 	local toolsWidth = 4 * button + 3 * BuilderLayout.BUTTON_GAP
-	local endsWidth = 2 * button + BuilderLayout.BUTTON_GAP
+	local endsWidth = 3 * button + 2 * BuilderLayout.BUTTON_GAP
 	local power, clock = middle(edge, width - edge, bar - line - 2, line - 4)
 	local endsAt = width - math.max(edge, right) - endsWidth
 	local title: Rect? = nil
@@ -370,6 +391,15 @@ local function upright(
 	local tall = math.floor(height * 0.42)
 	local sheet = { x = edge, y = height - edge - tall, w = across, h = tall }
 	free.h = sheet.y - GAP - free.y
+	-- A short screen whose bar takes three lines gives the line with the mech's numbers to the mech itself.
+	if free.h < 150 then
+		local up = chip.h + 4
+		layout.chip = nil
+		more.y -= up
+		hint.y -= up
+		free.y -= up
+		free.h += up
+	end
 	if drawer == "Stats" then
 		layout.stats = sheet
 	else
@@ -395,7 +425,7 @@ function BuilderLayout.of(
 	local painting, blocks = isPainting == true, hasBlocks == true
 	local fromLeft, fromRight = left or 0, right or 0
 	if width >= 1000 and height >= 520 then
-		return computer(width, height, drawer, painting, blocks, fromLeft, fromRight, onTouch == true)
+		return computer(width, height, drawer, painting, blocks, fromLeft, fromRight, onTouch == true, onPad == true)
 	end
 	local layout = if height > width
 		then upright(width, height, drawer, painting, blocks, fromLeft, fromRight)

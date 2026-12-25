@@ -13,6 +13,7 @@ local Spotting = require(Shared:WaitForChild("Spotting"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -108,6 +109,9 @@ function AbilityDials.start()
 	while true do
 		local mech = mechs:FindFirstChild(tostring(player.UserId))
 		local isArmed = mech ~= nil and mech:GetAttribute("Armed") == true
+		-- Nothing repairs outside the closing arena. A touch screen has a button where the others have a dial.
+		local isOutside = mech ~= nil and mech:GetAttribute("Outside") == true
+		TouchButtons.say("Repair", if isOutside then "Off" else "Repair", isOutside)
 		gui.Enabled = isArmed and AbilityDials.isUsed() and not HangarMenu.isOpen() and not Tablet.isOpen()
 		if mech and gui.Enabled then
 			local onPad = KeyNames.onPad()
@@ -148,12 +152,12 @@ function AbilityDials.start()
 					if typeof(scrap) == "number" then scrap else 0
 				)
 			repair.show(
-				if isOut then "NO SCRAP" else "REPAIR",
+				if isOutside then "OFF" elseif isOut then "NO SCRAP" else "REPAIR",
 				1,
 				-- A grey ring: it can't be used.
-				if isOut then Ui.colors.line else color,
+				if isOutside or isOut then Ui.colors.line else color,
 				if onPad then KeyNames.pad(REPAIR_PAD) else REPAIR_KEY,
-				isOut
+				isOutside or isOut
 			)
 		end
 		task.wait(REFRESH_EVERY)

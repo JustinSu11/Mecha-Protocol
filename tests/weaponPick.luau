@@ -78,7 +78,7 @@ assert(start == 640 - 260, "and five on a common one")
 
 -- At the top, as on a phone. Screens are measured below Roblox's own bar, which is 58 high. The scores are 300 wide in the
 -- middle and end 42 down, or 464 wide on a big screen. The match lines at the left end at 160 and 80. In the practice
--- arena there are no scores, the line is in the middle, and Leave and the hamburger button are at the left edge.
+-- arena there are no scores, the line is in the middle, and Leave, the shop and the hamburger button are at the left edge.
 local EdgeColumn = require("../src/shared/EdgeColumn")
 local TouchLayout = require("../src/shared/TouchLayout")
 local function atTop(count: number, width: number, height: number, isMatch: boolean, names: { string })
@@ -109,8 +109,10 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 	local leave = if isMatch then none else { right = 160, top = middle - half, bottom = middle + half }
 	if not isMatch then
 		table.insert(buttons, { left = 10, right = 160, top = leave.top, bottom = leave.bottom })
-		local burger = EdgeColumn.burger(height, true)
+		local burger = EdgeColumn.burger(width, height, true)
 		table.insert(buttons, { left = 10, right = 54, top = burger.y - half, bottom = burger.y + half })
+		local shopX, shopY, shopWide = EdgeColumn.shop(width, height, true)
+		table.insert(buttons, { left = shopX, right = shopX + shopWide, top = shopY - half, bottom = shopY + half })
 	end
 	local x, y, each = WeaponPick.atTop(count, {
 		width = width,
@@ -162,6 +164,28 @@ for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 } } do
 		end
 	end
 end
+-- In the yard on an upright phone the level row and FIGHT covered the weapons. The row goes below both. A plate that
+-- starts further down, as below the bar of a test drive, leaves the row at the top.
+local level, fight = { right = 392, top = 10, bottom = 48 }, { right = 346, top = 56, bottom = 113 }
+local away = { right = 0, top = 0, bottom = 0 }
+local function inYard(pieces: { WeaponPick.Piece }): number
+	local scores, first = WeaponPick.together(pieces)
+	local _, y = WeaponPick.atTop(3, {
+		width = 402,
+		crosshair = 379,
+		lines = away,
+		scores = scores,
+		first = first,
+		leave = away,
+		buttons = {},
+	})
+	return y
+end
+assert(inYard({ fight, level, away }) >= 113, "FIGHT covers the weapons on an upright phone")
+assert(inYard({ away, level, away }) >= 48, "The level row covers the weapons on an upright phone")
+assert(inYard({ away, away, { right = 346, top = 142, bottom = 199 } }) + 63 < 74, "The weapons left the top")
+local tablet = inYard({ { right = 392, top = -44, bottom = 7 } })
+assert(tablet >= 7 and tablet < 16, "A tablet's level row touches the weapons, or pushes them away")
 -- Twelve kinds on a 684 wide window covered the Scrap (HANDOFF D92). They start below the match lines.
 local x, y = atTop(most, 684, 443, true, {})
 assert(x < 160 and y == 80, "Twelve kinds start below the match lines")

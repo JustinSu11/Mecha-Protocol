@@ -33,7 +33,7 @@ local CAGE_UP, CAGE_OPENS, CAGE_GONE, CAGE_AGAIN = 1.6, 3.1, 4.3, 6
 -- How long the mech still stands there before it is destroyed.
 local STANDS = 1
 -- The pieces are made for a mech that is this wide with its legs, in studs, and how far from that they may be stretched.
-local WIDE, LEAST, MOST = 110, 0.6, 1.5
+local WIDE, LEAST, MOST = 110, 0.6, 3
 -- How much room the arrival and the end need, in studs around a mech of that size.
 local ROOM: { [Moment]: Vector3 } = {
 	Arrival = Vector3.new(130, 90, 130),

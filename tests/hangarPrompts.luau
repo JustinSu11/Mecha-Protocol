@@ -8,7 +8,7 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local watching: string? = nil
-local card = 0
+local card, fight = 0, 0
 local screen = { X = 1280, Y = 720 }
 local show: ((any, any) -> ())? = nil
 local leave: ((any) -> ())? = nil
@@ -58,10 +58,24 @@ local services: { [string]: any } = {
 		},
 	},
 }
+local results = false
 local modules: { [string]: any } = {
+	HangarMenu = {
+		isOpen = function()
+			return false
+		end,
+		showsResults = function()
+			return results
+		end,
+	},
 	AfterDeath = {
 		room = function()
 			return card
+		end,
+	},
+	FightButton = {
+		room = function()
+			return fight
 		end,
 	},
 	Builder = {
@@ -166,6 +180,11 @@ assert(bottom() == 96, `The prompts are {bottom()} pixels up, not 96`)
 card = 208
 assert(bottom() > 208, "The prompts are under the card that shows after a death")
 card = 0
+-- And above the FIGHT button.
+fight = 134
+look()
+assert(bottom() > 134, "The prompts are under the FIGHT button")
+fight = 0
 screen = { X = 390, Y = 844 }
 assert(bottom() >= 170, "The prompts are between the thumbs of an upright phone")
 screen = { X = 1280, Y = 720 }
@@ -178,6 +197,17 @@ assert(not plates[prompt], "The prompt stays on the screen while watching")
 watching = nil
 look()
 assert(prompt.MaxActivationDistance == 10, "After watching, the player can't get into their mech")
+
+-- After a match on 2026-12-24, CLIMB IN lay over the buttons of the results, and E climbed in behind them.
+shown(prompt, nil)
+results = true
+look()
+assert(prompt.MaxActivationDistance == 0, "E gets a player into their mech behind the match results")
+left(prompt)
+assert(not plates[prompt], "CLIMB IN lies over the match results")
+results = false
+look()
+assert(prompt.MaxActivationDistance == 10, "After the results, the player can't get into their mech")
 
 -- In Studio on 2026-12-24, BUILD was missing on an upright iPhone while the pilot stood beside the console: Roblox hides a
 -- prompt whose place is off the screen, 6 studs away here. The plate shows anyway and opens the builder.
@@ -215,6 +245,10 @@ watching = "8"
 look()
 assert(not plates[build], "BUILD shows over a watched fight")
 watching = nil
+results = true
+look()
+assert(not plates[build], "BUILD lies over the match results")
+results = false
 pilot.PrimaryPart.Position = roblox.Vector3.new(-5, 0, 0)
 look()
 assert(not plates[build], "BUILD shows 11 studs away from the console")
