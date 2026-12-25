@@ -10,8 +10,10 @@ line in your copy, say what you changed and go on.
 builds them in its memory (`AssetService:CreateEditableMesh`), so everything happens in Edit and in one session. Closing the window
 throws it away.
 
-1. A fresh folder. `git fetch origin tmp/map-look` and `git archive` its folder `tmp-map-look`. Copy the newest test file of the first
-   arena, `new-arena-test-12.rbxl` (it has to be saved after its step `done`), to `map-look-1.rbxl`. Never change the original.
+1. A fresh folder. `git fetch origin tmp/map-look` and `git archive` its folder `tmp-map-look`. Copy the first arena's test file, which
+   was saved after its step `done`, to `map-look-1.rbxl` in your folder, and never change the original:
+   `C:\Users\justi\AppData\Local\Temp\claude\s\958771062813\scratchpad\arena12\new-arena-test-12.rbxl` (47.6 MB). Never press Play in
+   it: the first arena's drives would start.
 2. Put `MapLook_<map>.rbxmx` for the maps of this job into the Plugins folder and open `map-look-1.rbxl`, highest graphics quality.
    Output shows `MAPLOOK <map> is there and waits` for each. If not, `workspace:GetAttribute("ArenaTrial")` has to be true.
 3. In Edit: `workspace:SetAttribute("MapLook", "<map> build")`. Wait for a line that starts with `MAPLOOK OK` or `MAPLOOK WRONG`, up to 20
