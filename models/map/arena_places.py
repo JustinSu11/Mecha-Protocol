@@ -971,6 +971,8 @@ def put_debris(places, count=80):
 
 # Feet of cliffs that looked soft to the critic. The first blocks lie there.
 SOFT = ((-412, 2232), (-420, 2192), (-424, 2150))
+# A steep bank far from any cliff, red like rock. A boulder with this radius and a smaller one make rock of it.
+BANKS = ((463, 1054, 21), (468, 1033, 11))
 
 
 def put_fallen(places, most=170, apart=130):
@@ -1035,6 +1037,11 @@ def put_fallen(places, most=170, apart=130):
             places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
         if len(found) == most:
             break
+    for x, y, radius in BANKS:
+        turn = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        scale = [round(float(radius / 50 * v), 3) for v in (1, random.uniform(0.7, 0.95), random.uniform(0.75, 1))]
+        frame = Matrix.Translation((x, y, land.at(x, y) + radius * 0.1)) @ turn
+        places.add(f"Boulder{random.integers(1, 7)}", frame, scale=scale)
     print(len(found), "groups of fallen blocks at the feet of cliffs,", len(spots), "cells of foot")
 
 
