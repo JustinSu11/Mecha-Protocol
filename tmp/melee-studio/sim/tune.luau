@@ -38,7 +38,7 @@ for k = 3, #A do
 					local won, lost = 0, 0
 					for r = 1, runs do
 						local good = level == "best"
-						local d = Duel.run(mech, enemies[e], { sinks = true, room = room[2], cut = n.cut * (n.more or 1), lands = n.lands, late = n.late2, fist = n.fist, miss = if good then 2 else 5, reaction = if good then 0.4 else 0.95, holds = if good then 1e9 else 2.15, delay = n.delay, tau = n.tau, chase = n.chase == 1, smart = n.chase == 1, arc = n.arc, meet = n.meet, line = n.line, stands = n.stands, fade = n.fade, near = n.near, touch = n.touch, base = n.base, comp = n.comp, from = n.from, lead = n.lead, turned = n.turned, match = n.match, push = n.push, stop = n.stop, windup = n.windup, reach = n.punch, ahead = n.ahead, apart = how[1], cloak = how[2] }, r)
+						local d = Duel.run(mech, enemies[e], { sinks = true, room = room[2], cut = n.cut * (n.more or 1), lands = n.lands, late = n.late2, react = if good then n.react else n.reactm, fist = n.fist, miss = if good then 2 else 5, reaction = if good then 0.4 else 0.95, holds = if good then 1e9 else 2.15, delay = n.delay, tau = n.tau, chase = n.chase == 1, smart = n.chase == 1, arc = n.arc, meet = n.meet, line = n.line, stands = n.stands, fade = n.fade, near = n.near, touch = n.touch, base = n.base, comp = n.comp, from = n.from, lead = n.lead, turned = n.turned, match = n.match, push = n.push, stop = n.stop, windup = n.windup, reach = n.punch, ahead = n.ahead, apart = how[1], cloak = how[2] }, r)
 						won += if d.won then 1 else 0; lost += if d.lost then 1 else 0
 					end
 					line ..= string.format(" %3.0f", won / runs * 100); all += won / runs / (if n.floor then 40 else 20) * 2 / #others

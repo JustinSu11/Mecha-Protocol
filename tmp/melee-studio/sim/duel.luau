@@ -279,11 +279,28 @@ local function thinkMelee(me, it, o, t, rnd)
 	else
 		me.gear = 1
 	end
+	-- It steers by what its enemy did a moment ago.
+	local seen = it
+	if o.see then
+		me.seen = me.seen or {}
+		table.insert(me.seen, { x = it.x, z = it.z, vx = it.vx, vz = it.vz })
+		if #me.seen > math.max(math.round(o.see / 0.1), 0) + 1 then table.remove(me.seen, 1) end
+		seen = me.seen[1]
+		if o.seePos then gx0, gz0 = gx0 + seen.x - it.x, gz0 + seen.z - it.z end
+	end
 	local meets = o.meet and car and t >= me.backOut and it.vx ^ 2 + it.vz ^ 2 > (speed * BotBrain.CHASES_FROM) ^ 2
 	if meets then
 		local thrust = -me.stats.push.z
 		local top = speed * (if BotBrain.canBoost(me.meter.left, me.boosting, false) then Boost.SPEED else 1) + thrust
-		local want = BotBrain.chase(Vector3.new(gx0 - me.x, 0, gz0 - me.z), Vector3.new(it.vx, 0, it.vz), it.stats.steer == "strafe", ACCEL * me.stats.hold / me.stats.heft ^ 2, top)
+		local want = BotBrain.chase(Vector3.new(gx0 - me.x, 0, gz0 - me.z), Vector3.new(seen.vx, 0, seen.vz), it.stats.steer == "strafe", ACCEL * me.stats.hold / me.stats.heft ^ 2, top)
+		if o.react then
+			me.courses = me.courses or {}
+			table.insert(me.courses, 1, want)
+			local steps = o.react / 0.1
+			local a, b = me.courses[math.min(math.floor(steps) + 1, #me.courses)], me.courses[math.min(math.floor(steps) + 2, #me.courses)]
+			want = a:Lerp(b, steps % 1)
+			me.courses[math.floor(steps) + 3] = nil
+		end
 		local heading = math.atan2(-want.X, -want.Z)
 		me.turning = if me.heading then BotBrain.turning(heading, me.heading, me.turning, 0.1) else 0
 		me.heading = heading
@@ -294,7 +311,7 @@ local function thinkMelee(me, it, o, t, rnd)
 		me.boosting = fast > speed and BotBrain.canBoost(me.meter.left, me.boosting, thrust > 12.5)
 		return
 	end
-	me.heading = nil
+	me.heading, me.courses = nil, nil
 	local closing = t >= me.backOut and me.gear > 0
 	local ux, uz = (it.x - me.x) / d, (it.z - me.z) / d
 	local away = it.vx * ux + it.vz * uz
