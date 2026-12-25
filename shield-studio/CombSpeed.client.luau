@@ -135,11 +135,6 @@ local function wall(count: number, stage: string): string
 	local random = Random.new(7)
 	local function fill(extra: Extra)
 		local bubble = (_G :: any).CombBubble(extra.root, extra.at, WIDE)
-		local lines = bubble:FindFirstChild("Lines")
-		if lines then
-			local away = (bubble.Position - camera.CFrame.Position).Magnitude
-			lines.Transparency = math.clamp((away - 400) / 250, 0, 1)
-		end
 		extra.bubble = bubble
 	end
 	workspace:SetAttribute("CombOff", if stage == "old" then true else nil)
@@ -176,7 +171,7 @@ local function wall(count: number, stage: string): string
 				local isSmall = random:NextNumber() < 0.7
 				local at = bubble.Position + way * WIDE / 2
 				Bursts.play("Ripple", Bursts.facing(at, way), if isSmall then 0.55 else 1, { on = bubble })
-				Honeycombs.touch(bubble, way, if isSmall then 0.13 else 0.3)
+				Honeycombs.touch(bubble, way, if isSmall then 0.16 else 0.5)
 			end
 		end
 		breakDebt += if stage == "breaks" then passed * 2 else 0

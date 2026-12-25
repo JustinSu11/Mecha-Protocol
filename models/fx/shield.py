@@ -1,11 +1,10 @@
-"""The three meshes of a shield's bubble: python models/fx/shield.py <new folder>
+"""The two meshes of a shield's bubble: python models/fx/shield.py <new folder>
 
 - ShieldBall: a smooth ball, for Roblox's ForceField material.
-- ShieldLines: the lines of the honeycomb on it, as thin strips. Its tiles are those of src/shared/Honeycomb.luau.
-- ShieldTile: one tile of glass with a bright edge, for the Neon material. Its colors only say how bright and how solid
-  each spot is. The game gives it its color.
+- ShieldTile: one tile of its honeycomb, for the Neon material: faint glass with a soft line around it. The game gives it
+  its color.
 
-All of them fit a bubble with a radius of 1 stud, the tile one with corners 1 stud away. It writes one
+The ball has a radius of 1 stud, and the corners of the tile are 1 stud from its middle. It writes one
 .mesh file each, which a local copy of the place can show, and a folder `jobs` for models/kit/plugin.py, which uploads them.
 Put the asset IDs into src/shared/FxMeshes.luau.
 """
@@ -17,15 +16,11 @@ import sys
 
 import numpy as np
 
-# The same as FINE in src/shared/Honeycomb.luau, how finely each side of the ball is cut, and how wide a line is, as a
-# share of the way from one tile to the next.
-FINE, SMOOTH, WIDE = 8, 16, 0.10
-# The angle between two corners of a ball made of twenty triangles.
-SIDE = 1.10715
-# A tile is this thick, its bright edge ends here, and the glass inside it is this bright and this solid at its rim and in
-# its middle.
-THICK, EDGE, SLOPE = 0.10, 0.86, 0.94
-RIM, MIDDLE = ((60, 150, 215), 130), ((18, 52, 120), 70)
+# How finely each side of the ball is cut.
+SMOOTH = 16
+# How thick a tile is in its middle, and how solid it is from its corners to its middle. The line fades out on both sides, so
+# it never looks hard.
+THICK, SOLID = 0.10, [(1, 0), (0.93, 0.8), (0.74, 0.24), (0, 0.07)]
 
 LONG = (1 + 5**0.5) / 2
 CORNERS = [
@@ -95,42 +90,28 @@ def ball():
     return mesh
 
 
-def lines():
-    """A strip between the middles of each two triangles that share a side, seen from outside and from inside."""
-    shared = {}
-    for side in SIDES:
-        at = spots(side, FINE)
-        for keys in triangles(FINE):
-            corners = [at[key] for key in keys]
-            for i in range(3):
-                edge = sorted(tuple(c.round(5) + 0.0) for c in (corners[i], corners[(i + 1) % 3]))
-                shared.setdefault(tuple(edge), []).append(unit(sum(corners)))
-    mesh, half = Mesh(), SIDE / FINE * WIDE / 2
-    for one, two in shared.values():
-        along, up = unit(two - one), unit(one + two)
-        across, longer = unit(np.cross(up, along)) * half, along * half * 0.58
-        strip = [one - longer - across, one - longer + across, two + longer + across, two + longer - across]
-        mesh.flat(strip, way=up)
-        mesh.flat(strip, way=-up)
-    return mesh
-
-
 def tile():
-    """A corner points up, along y, and its front looks along z."""
-    mesh, white = Mesh(), ((255, 255, 255), 255)
+    """A corner points up, along y, and its front looks along z. Its color only says how solid each spot is."""
+    mesh = Mesh()
     turns = np.radians(np.arange(6) * 60 + 90)
 
-    def ring(far, high):
-        return [np.array([np.cos(t) * far, np.sin(t) * far, high]) for t in turns]
+    def ring(far, front):
+        return [np.array([np.cos(t) * far, np.sin(t) * far, front * (1 - far)]) for t in turns]
+
+    def color(solid):
+        return ((255, 255, 255), round(solid * 255))
 
     for front in (THICK / 2, -THICK / 2):
-        outer, top, inner = ring(1, 0), ring(SLOPE, front), ring(EDGE, front)
-        glass, middle = ring(EDGE, front * 0.7), np.array([0, 0, front * 0.7])
-        for i in range(6):
-            j, look = (i + 1) % 6, np.array([0, 0, front])
-            mesh.flat([outer[i], outer[j], top[j], top[i]], way=look)
-            mesh.flat([top[i], top[j], inner[j], inner[i]], [white] * 4, look)
-            mesh.flat([middle, glass[i], glass[j]], [MIDDLE, RIM, RIM], look)
+        look = np.array([0, 0, front])
+        for (far, solid), (near, less) in zip(SOLID, SOLID[1:]):
+            outer, inner = ring(far, front), ring(near, front)
+            for i in range(6):
+                j = (i + 1) % 6
+                if near == 0:
+                    mesh.flat([look, outer[i], outer[j]], [color(less), color(solid), color(solid)], look)
+                else:
+                    corners = [outer[i], outer[j], inner[j], inner[i]]
+                    mesh.flat(corners, [color(solid)] * 2 + [color(less)] * 2, look)
     return mesh
 
 
@@ -172,7 +153,7 @@ def main():
     folder = sys.argv[1]
     os.makedirs(os.path.join(folder, "jobs"))
     jobs = []
-    for name, mesh in {"ShieldBall": ball(), "ShieldLines": lines(), "ShieldTile": tile()}.items():
+    for name, mesh in {"ShieldBall": ball(), "ShieldTile": tile()}.items():
         points = np.array(mesh.points)
         low, high = points.min(0), points.max(0)
         assert np.allclose(low, -high, atol=1e-6), f"{name} isn't centered"

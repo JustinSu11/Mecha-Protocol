@@ -22,20 +22,19 @@ export type Piece = {
 	turns: number,
 }
 
--- The light of one hit: how far it runs, the numbers of the tiles that it gets to, how far each of them is from the hit,
--- how weak it is there, and how much of the hot spot it gets.
-export type Wave = { reach: number, numbers: { number }, far: { number }, weak: { number }, spot: { number } }
+-- The ripple of one hit: how far it runs, for how long, the numbers of the tiles that it gets to, how far each of them is
+-- from the hit, and how weak the ripple is there.
+export type Wave = { reach: number, lasts: number, numbers: { number }, far: { number }, weak: { number } }
 
--- How finely a bubble is divided: into 642 tiles. The mesh of its lines, from `models/fx/shield.py`, has the same ones.
+-- How finely a bubble is divided: into 642 tiles.
 Honeycomb.FINE = 8
 -- The bubble bursts this long after the hit, when the sound of a breaking shield is loudest.
 Honeycomb.BURSTS = 0.2
--- What a hit lights up is dark again after this long.
-Honeycomb.WAVE_LASTS = 0.65
 
--- The light of a hit runs a bit further than it reaches, fast at first. A thin bright ring leads it, a hot spot stays
--- behind where the shot went in, and the tiles in between glow on.
-local OVERRUNS, SLOWS, RING_WIDE, RING_LASTS, SPOT_WIDE, SPOT_COOLS = 1.15, 0.13, 0.028, 0.45, 0.23, 0.16
+-- A tile shows only while the ripple of a hit passes over it. These are the seconds that a ripple around the whole bubble
+-- would take, how wide it is ahead of its front and behind it when it runs halfway around, how fast it gets weaker on its
+-- way, how much of a tile it shows at most, and how fast it loses its heat.
+local LASTS, AHEAD, BEHIND, WEAKENS, SHOWS, COOLS = 1.2, 0.045, 0.11, 0.55, 0.8, 0.2
 -- A tile that shows less than this doesn't show at all.
 local LEAST = 0.03
 -- When a shield breaks, the light takes this long to run around the whole bubble. The tiles on the far side also come
@@ -48,8 +47,9 @@ local STAY_ONE, STAY_GROUP = 0.72, 0.42
 local FLARES = 0.22
 -- How fast the pieces slow down, and how far they fall in the first second.
 local DRAG, FALL = 1.7, 0.53
--- A tile leaves a thin gap to the next one.
-local FILLS = 0.97
+-- How much of a tile shows while its shield breaks: when the light passes, after that, more just before it bursts, and as
+-- a piece that flies off.
+local PASSES, STAYS, SWELLS, FLIES = 0.5, 0.14, 0.2, 0.6
 
 local function smooth(x: number): number
 	local share = math.clamp(x, 0, 1)
@@ -168,7 +168,7 @@ function Honeycomb.tiles(fine: number): { Tile }
 		table.insert(tiles, {
 			way = way,
 			up = (toCorner - way * toCorner:Dot(way)).Unit,
-			size = size * FILLS,
+			size = size,
 			beside = beside,
 			-- It changes slowly over the bubble, so the colors form soft clouds.
 			tint = 0.5 + 0.5 * math.sin(way.X * 3.1 + 1.7 * math.sin(way.Y * 2.3 + 0.6) + way.Z * 2.2),
@@ -183,43 +183,36 @@ function Honeycomb.lies(tile: Tile): CFrame
 	return CFrame.fromMatrix(tile.way, tile.up:Cross(tile.way), tile.up, tile.way)
 end
 
--- The light that a hit will send over the bubble. `hit` is the way from the middle of the bubble to where it was hit, and
--- `reach` is how far the light runs: 1 is the other side of the bubble.
+-- The ripple that a hit will send over the bubble. `hit` is the way from the middle of the bubble to where it was hit, and
+-- `reach` is how far the ripple runs: 1 is the other side of the bubble.
 function Honeycomb.wave(tiles: { Tile }, hit: Vector3, reach: number): Wave
-	local wave: Wave = { reach = reach, numbers = {}, far = {}, weak = {}, spot = {} }
+	local wave: Wave = { reach = reach, lasts = LASTS * math.sqrt(reach), numbers = {}, far = {}, weak = {} }
 	for i, tile in tiles do
 		local far = apart(tile.way, hit)
-		if far < reach * OVERRUNS then
+		if far < reach then
 			table.insert(wave.numbers, i)
 			table.insert(wave.far, far)
-			table.insert(wave.weak, (1 - far / (reach * OVERRUNS)) ^ 0.8)
-			table.insert(wave.spot, math.exp(-(far / (reach * SPOT_WIDE)) ^ 2))
+			table.insert(wave.weak, (1 - far / reach) ^ WEAKENS)
 		end
 	end
 	return wave
 end
 
--- What that light does `age` seconds after the hit: how much of each tile shows, and how hot it is, by the tile's number.
+-- What that ripple does `age` seconds after the hit: how much of each tile shows, and how hot it is, by the tile's number.
 -- Both are from 0 to 1. A tile that other hits light up already keeps the brighter of both.
 function Honeycomb.glow(wave: Wave, age: number, shows: { [number]: number }, hot: { [number]: number })
-	local front = wave.reach * OVERRUNS * (1 - math.exp(-age / SLOWS))
-	local rings, cools, dims = 1 - smooth(age / RING_LASTS), math.exp(-age / SPOT_COOLS), math.exp(-age / 0.55)
-	local fades = 1 - smooth((age - 0.15) / (Honeycomb.WAVE_LASTS - 0.15))
+	local front = wave.reach * (1 - (1 - math.min(age / wave.lasts, 1)) ^ 1.7)
+	local cools = math.exp(-age / COOLS)
+	-- A small ripple is narrower. Each gets slow at its end, so it fades out there.
+	local wide = BEHIND * math.sqrt(wave.reach * 2)
+	local ends = 1 - smooth((age / wave.lasts - 0.7) / 0.3)
 	for k, i in wave.numbers do
-		local far, weak, spot = wave.far[k], wave.weak[k], wave.spot[k] * cools
-		local behind = front - far
-		if behind < -3 * RING_WIDE and spot < LEAST then
-			-- The light isn't there yet.
-			continue
-		end
-		local ring = math.exp(-(behind / RING_WIDE) ^ 2) * rings * weak
-		local rest = weak * smooth((behind + 0.015) / 0.03) * dims
-		local share = math.min(rest * 0.8 + ring * 0.9 + spot, 1) * fades
-		if share >= LEAST and share > (shows[i] or 0) then
-			shows[i] = share
-		end
+		local behind = front - wave.far[k]
+		local lit = if behind < 0 then 1 - smooth(-behind / AHEAD) else math.exp(-(behind / wide) ^ 1.5)
+		local share = lit * wave.weak[k] * SHOWS * ends
 		if share >= LEAST then
-			hot[i] = math.max(hot[i] or 0, math.min(rest * 0.2 + ring + spot * 1.6, 1) * fades)
+			shows[i] = math.max(shows[i] or 0, share)
+			hot[i] = math.max(hot[i] or 0, share * cools)
 		end
 	end
 end
@@ -310,14 +303,14 @@ function Honeycomb.shine(piece: Piece, tile: Tile, hit: Vector3, age: number): (
 	if lit < 0 or flown >= piece.lasts then
 		return 0, 0, 1
 	elseif age < Honeycomb.BURSTS then
-		local first, last = math.exp(-lit / 0.045), smooth((age - Honeycomb.BURSTS + 0.07) / 0.07)
-		return math.min(0.45 + 0.65 * first + 0.35 * last, 1), math.min(first + 0.5 * last, 1), 1
+		local first, last = math.exp(-lit / 0.06), smooth((age - Honeycomb.BURSTS + 0.07) / 0.07)
+		return STAYS + PASSES * first + SWELLS * last, 0.45 * first + 0.1 * last, 1
 	elseif flown < 0 then
-		return 1, 1, 1
+		return FLIES, 0.3, 1
 	elseif not piece.flies then
-		return 1 - smooth(flown / piece.lasts), 1, 1 - 1.6 * flown
+		return FLIES * (1 - smooth(flown / piece.lasts)), 0.3, 1 - 1.6 * flown
 	end
-	return 1 - smooth((flown / piece.lasts - 0.45) / 0.55), math.exp(-flown / 0.07), 1
+	return FLIES * (1 - smooth((flown / piece.lasts - 0.45) / 0.55)), 0.3 * math.exp(-flown / 0.07), 1
 end
 
 return Honeycomb

@@ -301,6 +301,7 @@ local walker, sitter, late = newPlayer(), newPlayer(), newPlayer()
 table.insert(fighting, {
 	Name = "30",
 	PrimaryPart = {},
+	AncestryChanged = { Connect = function() end },
 	IsA = function()
 		return true
 	end,

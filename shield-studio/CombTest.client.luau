@@ -209,6 +209,13 @@ local function still(name: string, isBreak: boolean, isBig: boolean, isCalm: boo
 	if run ~= mine then
 		return
 	end
+	-- The attribute CombClear on Workspace (client) tries another strength of the bubble.
+	local other: any = workspace:GetAttribute("CombClear")
+	for _, item in if typeof(other) == "number" then workspace:GetChildren() else {} do
+		if item.Name == "ShieldBubble" then
+			(item :: any).Transparency = other
+		end
+	end
 	shared.CombHold = 60
 	for i, one in if isCalm then {} else names do
 		local mech = mechs:FindFirstChild(one) :: Model
@@ -270,39 +277,6 @@ local function far(other: boolean, mine: number)
 	end
 end
 
--- Single tiles in four builds, each at three strengths, half in front of dark metal and half in front of the sky: glass
--- that is partly clear, the same glass all solid, only the edge, and the edge around a plate of Roblox's own glass.
-local function tiles()
-	local meshes = ReplicatedStorage:WaitForChild("ShieldMeshes") :: any
-	look(STAGE * CFrame.lookAt(Vector3.new(0, 62, 130), Vector3.new(0, 60, 0)), 50)
-	local colors = { Color3.fromRGB(215, 246, 255), Color3.fromRGB(60, 165, 255), Color3.fromRGB(70, 230, 235) }
-	local function put(name: string, at: CFrame, size: number, color: Color3, clear: number, material: Enum.Material)
-		local part = meshes[name]:Clone()
-		part.Name = "Look"
-		part.Anchored = true
-		part.Size *= size
-		part.CFrame, part.Color, part.Transparency, part.Material = at, color, clear, material
-		part.Parent = folder
-	end
-	local neon = Enum.Material.Neon
-	for row, name in { "ShieldTile", "TileSolid", "TileEdge", "Both" } do
-		for side = 0, 1 do
-			for i, clear in { 0.05, 0.35, 0.65 } do
-				local at = STAGE
-					* CFrame.new(-78 + 25 * (i - 1) + 82 * side, 108 - row * 21, 0)
-					* CFrame.Angles(0.15 * i, 0.3 * i - 0.5, 0)
-				if name == "Both" then
-					put("TileGlass", at, 9, colors[2], math.max(clear, 0.35), Enum.Material.Glass)
-					put("TileEdge", at, 9, colors[i], clear, neon)
-				else
-					put(name, at, 9, colors[i], clear, neon)
-				end
-			end
-		end
-	end
-	print("COMB READY Tiles")
-end
-
 local function follow(name: string)
 	local camera = workspace.CurrentCamera
 	table.insert(
@@ -346,10 +320,6 @@ workspace:GetAttributeChangedSignal("CombShow"):Connect(function()
 		follow(wanted)
 		return
 	end
-	if wanted == "Tiles" then
-		tiles()
-		return
-	end
 	if wanted == "Far" or wanted == "Far other" then
 		far(wanted ~= "Far", mine)
 		return
@@ -360,24 +330,5 @@ workspace:GetAttributeChangedSignal("CombShow"):Connect(function()
 		return
 	end
 	still(wanted, wanted:find("Break") ~= nil, wanted:sub(1, 3) == "Big", wanted:find("Calm") ~= nil, age, mine)
-end)
--- "TileSolid" or "TileEdge" gives the tiles of the game that shape, and "ShieldTile" the first one again.
-workspace:GetAttributeChangedSignal("CombTile"):Connect(function()
-	local name = workspace:GetAttribute("CombTile")
-	local mesh = typeof(name) == "string"
-		and (ReplicatedStorage:WaitForChild("ShieldMeshes") :: any):FindFirstChild(name)
-	if not mesh then
-		return
-	end
-	local count = 0
-	local loaded: any = shared.CombMeshes.ShieldTile
-	loaded:ApplyMesh(mesh)
-	for _, item in workspace:GetChildren() do
-		if item.Name == "ShieldTile" then
-			(item :: any):ApplyMesh(mesh)
-			count += 1
-		end
-	end
-	print(`COMB tiles are {name} now, {count} changed`)
 end)
 print("COMB ready")

@@ -1,7 +1,7 @@
 --!strict
--- Draws the honeycomb of a shield's bubble: a wave of tiles lights up where a shot goes in, and when the shield breaks,
--- all of it glows and shatters. Each tile is a small mesh of glass with a glowing edge. `Shared.Honeycomb` says where the
--- tiles are, how they light up and how they fly.
+-- Draws the honeycomb of a shield's bubble. It only shows while a ripple passes: from where a shot goes in, and over all
+-- of the bubble when the shield breaks and shatters. Each tile is a small mesh of glass with a soft glowing edge.
+-- `Shared.Honeycomb` says where the tiles are, how they light up and how they fly.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -23,22 +23,18 @@ local MOST, MOST_ON_PHONES = 600, 200
 local MOST_FLY, MOST_FLY_LIGHT = 480, 100
 -- The color of a tile lies between these three. The hotter it is, the closer it gets to the last one.
 local DEEP, AZURE, TEAL = Color3.fromRGB(85, 110, 255), Color3.fromRGB(60, 165, 255), Color3.fromRGB(70, 230, 235)
-local HOT = Color3.fromRGB(215, 246, 255)
--- How clear a tile is at its brightest.
-local CLEAR = 0.05
+local HOT = Color3.fromRGB(190, 240, 255)
 -- The tiles lie this far outside the bubble, as a share of its radius, so that they never flicker in its surface.
 local OUTSIDE = 1.006
--- How clear the lines between the tiles are when they glow brightest, just before the bubble bursts, and how many seconds
--- they take to go out after that.
-local LINES_CLEAR, LINES_OUT = 0.1, 0.07
 -- The effects that play along are made for a bubble of this radius, in studs.
 local USUAL = 66
 -- How many sparks and drops of light fly off a bubble that bursts, and how many on phones and far away.
-local SPARKS, DROPS, LIGHT_SPARKS, LIGHT_DROPS = 50, 130, 8, 16
+local SPARKS, DROPS, LIGHT_SPARKS, LIGHT_DROPS = 18, 60, 5, 12
 -- Seconds between two arcs on a mech that just lost its shield, and until the last one.
-local ARC_EVERY, ARCS_END = 0.1, 1.4
--- A bubble under steady fire shows only its newest hits.
-local MOST_HITS = 4
+local ARC_EVERY, ARCS_END = 0.16, 1.2
+-- Under steady fire, a bubble starts a new ripple at most this often, in seconds. One that is bigger than the last always
+-- starts.
+local RIPPLE_EVERY = 0.1
 
 type Hit = { since: number, wave: Honeycomb.Wave }
 -- What hits lit up on one bubble. The tiles that show are in `lit`, by their number.
@@ -101,7 +97,7 @@ end
 
 local function paint(part: MeshPart, color: Color3, shows: number, hot: number)
 	part.Color = color:Lerp(HOT, PlayerSettings.flash(hot))
-	part.Transparency = 1 - shows * (1 - CLEAR)
+	part.Transparency = 1 - shows
 end
 
 local function scaled(at: CFrame, radius: number): CFrame
@@ -125,7 +121,7 @@ local function spray(bubble: BasePart, scale: number, puff: Vfx.OwnPuff, count: 
 	emitter.Color = ColorSequence.new(HOT, AZURE)
 	emitter.LightInfluence, emitter.LightEmission = 0, look.glow
 	emitter.Brightness = PlayerSettings.flash(look.bright)
-	local from, vary = if isSpark then 14 else 4.5, if isSpark then 7 else 3
+	local from, vary = if isSpark then 12 else 3.2, if isSpark then 6 else 2
 	emitter.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, from * scale, vary * scale),
 		NumberSequenceKeypoint.new(1, from / 2 * scale, vary / 2 * scale),
@@ -183,7 +179,7 @@ local function light(bubble: BasePart, glow: Glow, left: number, now: number): n
 	for k = #glow.hits, 1, -1 do
 		local hit = glow.hits[k]
 		local age = now - hit.since
-		if age >= Honeycomb.WAVE_LASTS then
+		if age >= hit.wave.lasts then
 			table.remove(glow.hits, k)
 			continue
 		end
@@ -259,11 +255,12 @@ function Honeycombs.touch(bubble: BasePart, way: Vector3, reach: number, always:
 		return
 	end
 	local glow: Glow = glows[bubble] or { hits = {}, lit = {} }
+	local last = glow.hits[#glow.hits]
+	if last and os.clock() - last.since < RIPPLE_EVERY and reach <= last.wave.reach then
+		return
+	end
 	glows[bubble] = glow
 	table.insert(glow.hits, { since = os.clock(), wave = Honeycomb.wave(tiles, way, reach) })
-	if #glow.hits > MOST_HITS then
-		table.remove(glow.hits, 1)
-	end
 	if not fading then
 		fading = RunService.PreRender:Connect(fade)
 	end
@@ -292,24 +289,10 @@ function Honeycombs.shatter(mech: Instance, bubble: BasePart, hit: Vector3?, alw
 	breaking += count
 	local shown: { [Honeycomb.Tile]: MeshPart } = {}
 	local down, start, nextArc = Vector3.zero, os.clock(), Honeycomb.BURSTS + ARC_EVERY
-	local color, hasBurst = bubble.Color, false
-	local lines = bubble:FindFirstChild("Lines")
-	if lines and lines:IsA("BasePart") then
-		lines.Material = Enum.Material.Neon
-		lines.Transparency = 1
-	end
+	local hasBurst = false
 	local connection: RBXScriptConnection
 	connection = RunService.PreRender:Connect(function()
 		local age = os.clock() - start
-		if lines and lines:IsA("BasePart") then
-			local fades = math.clamp(1 - (age - Honeycomb.BURSTS) / LINES_OUT, 0, 1)
-			local strong = math.min(age / Honeycomb.BURSTS, 1) * fades
-			lines.Color = TEAL:Lerp(HOT, strong)
-			lines.Transparency = 1 - PlayerSettings.flash(strong * (1 - LINES_CLEAR))
-		end
-		if not hasBurst then
-			bubble.Color = color:Lerp(HOT, math.min(age / Honeycomb.BURSTS, 1))
-		end
 		if not hasBurst and age >= Honeycomb.BURSTS then
 			hasBurst = true
 			clear(bubble)

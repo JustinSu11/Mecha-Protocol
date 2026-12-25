@@ -5,16 +5,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "models", "fx"))
 import shield as S
 A = "rbxasset://textures/mecha-shield-test/"; OUT = os.path.join(HERE, "files"); os.makedirs(OUT, exist_ok=True)
-def tile(edge=True, glass=True, solid=False):
-    keep = S.RIM, S.MIDDLE; S.RIM, S.MIDDLE = [(c, 255 if solid else a) for c, a in keep]; m = S.tile(); S.RIM, S.MIDDLE = keep
-    if edge and glass: return m
-    white = [c[0] == (255, 255, 255) for c in m.colors]; m.faces = [f for f in m.faces if white[f[0]] == edge]
-    used = sorted({i for f in m.faces for i in f}); new = {o: n for n, o in enumerate(used)}
-    for k in ("points", "normals", "colors"): setattr(m, k, [getattr(m, k)[i] for i in used])
-    m.faces = [tuple(new[i] for i in f) for f in m.faces]
-    if not edge: m.colors = [((255, 255, 255), 255)] * len(m.colors)
-    return m
-meshes = dict(ShieldBall=S.ball(), ShieldLines=S.lines(), ShieldTile=tile(), TileSolid=tile(solid=True), TileEdge=tile(glass=False), TileGlass=tile(edge=False))
+meshes = dict(ShieldBall=S.ball(), ShieldTile=S.tile())
 items = ""
 for i, (name, m) in enumerate(meshes.items()):
     p = np.array(m.points); size = p.max(0) - p.min(0); S.write_mesh(os.path.join(OUT, name + ".mesh"), m); print(name, len(m.faces), size.round(3))

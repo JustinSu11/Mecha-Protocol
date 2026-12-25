@@ -57,7 +57,7 @@ local function check(name: string, effect: Vfx.Effect)
 			assert(reason and #reason >= 20, `{name}: it has no {what}, and doesn't say why`)
 		end
 	end
-	-- The honeycomb of a shield is the body of these two, and dark glass is in the middle of its tiles.
+	-- The honeycomb of a shield is the body of these two, and it is faint on purpose.
 	local isComb = name == "Ripple" or name == "ShieldBreak"
 	assert(byNumber[1] and byNumber[7], `{name}: it needs a core and a tail`)
 	assert(isComb or (byNumber[2] and byNumber[3]), `{name}: it needs a body and a dark copy`)
@@ -119,7 +119,7 @@ for name, picture in Vfx.pictures do
 	end
 end
 assert(FxImages.Ring, "The ring of dust isn't uploaded")
-for _, name in { "ShieldBall", "ShieldLines", "ShieldTile" } do
+for _, name in { "ShieldBall", "ShieldTile" } do
 	assert(FxMeshes[name], `The mesh {name} of a shield isn't uploaded`)
 end
 

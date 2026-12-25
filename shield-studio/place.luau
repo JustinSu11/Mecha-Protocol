@@ -46,7 +46,7 @@ local client = patches.at(map, { "StarterPlayer", "StarterPlayerScripts", "Clien
 local combs, bursts = client:FindFirstChild("Honeycombs"), client:FindFirstChild("Bursts")
 local clocks
 combs.Source, clocks = combs.Source:gsub("os%.clock%(%)", "(_G.CombAt or os.clock())")
-assert(clocks == 4, `Honeycombs reads the clock {clocks} times`)
+assert(clocks == 5, `Honeycombs reads the clock {clocks} times`)
 local phone = "UserInputService.PreferredInput == Enum.PreferredInput.Touch"
 for _, script in { combs, bursts } do
 	patches.patch(script, phone, `(workspace:GetAttribute("CombPhone") == true or {phone})`)

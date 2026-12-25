@@ -30,7 +30,7 @@ function patches.add(class: string, name: string, file: string, parent)
 	made.Parent = parent
 end
 
--- Until the three meshes are uploaded, a local copy reads them from a folder of Studio: first by their address, the way the
+-- Until the two meshes are uploaded, a local copy reads them from a folder of Studio: first by their address, the way the
 -- game will, and if Roblox refuses that, as copies of MeshParts in ReplicatedStorage.ShieldMeshes.
 function patches.meshes(map)
 	local storage = map:GetService("ReplicatedStorage")
@@ -43,12 +43,12 @@ function patches.meshes(map)
 	for _, item in roblox.deserializeModel(fs.readFile("shield-studio/meshes.rbxmx")) do
 		item.Parent = folder
 	end
-	assert(#folder:GetChildren() == 6, "six meshes expected")
+	assert(#folder:GetChildren() == 2, "two meshes expected")
 	folder.Parent = storage
 	local ids = patches.at(map, { "ReplicatedStorage", "Shared", "FxMeshes" })
 	if not ids.Source:find("rbxassetid", 1, true) then
 		local lines = ""
-		for _, name in { "ShieldBall", "ShieldLines", "ShieldTile" } do
+		for _, name in { "ShieldBall", "ShieldTile" } do
 			lines ..= `\t{name} = "rbxasset://textures/mecha-shield-test/{name}.mesh",\n`
 		end
 		patches.patch(

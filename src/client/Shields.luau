@@ -3,7 +3,6 @@
 -- The player's own shield is on their HUD, so the bubble never blocks their view.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bubble = require(Shared:WaitForChild("Bubble"))
@@ -15,19 +14,16 @@ local Round = require(script.Parent:WaitForChild("Round"))
 
 local Shields = {}
 
--- Deeper than the sky, so the bubble shows in front of it. The honeycomb on it is a bit paler.
-local COLOR, LINES = Color3.fromRGB(50, 120, 255), Color3.fromRGB(90, 215, 255)
--- The honeycomb fades between these distances from the camera, in studs. Farther away its lines are thinner than a pixel
--- and would flicker.
-local LINES_FADE, LINES_GONE = 400, 650
+-- Deeper than the sky, so the bubble shows in front of it, but faint: it is only there to tell that a shield holds.
+local COLOR, CLEAR = Color3.fromRGB(50, 120, 255), 0.5
 
 -- The news that a shield broke can arrive before the shot that broke it. For this many seconds, that shot still finds
 -- where the bubble was.
 local LINGERS = 0.5
 -- A shield breaks where it was hit last, if that was at most this many seconds ago.
 local LAST_HIT = 1
--- How far a hit lights up the honeycomb: a small shot, and any other. 1 is the other side of the bubble.
-local SMALL_REACH, REACH = 0.13, 0.3
+-- How far the ripple of a hit runs over the bubble: of a small shot, and of any other. 1 is the other side.
+local SMALL_REACH, REACH = 0.16, 0.5
 
 -- Where a mech's bubble is, counted from its root, and how wide it is. `brokeAt` is when its shield broke, if it did.
 -- `hit` is the way from the middle of the bubble to the last hit, as the bubble sees it, `hitAt` when that was, and
@@ -48,12 +44,11 @@ export type Wave = { at: Vector3, normal: Vector3 }
 
 local shapes: { [Instance]: Shape } = {}
 
--- A bubble that goes where `root` goes: a smooth ball with a honeycomb of faint lines on it. Until their meshes have
--- loaded, a ball of Roblox takes their place.
+-- A bubble that goes where `root` goes. Until its mesh has loaded, a ball of Roblox takes its place.
 local function makeBubble(root: BasePart, at: CFrame, width: number): BasePart
-	local mesh, lines = EffectMeshes.copy("ShieldBall"), EffectMeshes.copy("ShieldLines")
+	local mesh = EffectMeshes.copy("ShieldBall")
 	local bubble: BasePart
-	if mesh and lines then
+	if mesh then
 		bubble = mesh
 	else
 		local ball = Instance.new("Part")
@@ -65,41 +60,18 @@ local function makeBubble(root: BasePart, at: CFrame, width: number): BasePart
 	end
 	bubble.Name = "ShieldBubble"
 	bubble.Material = Enum.Material.ForceField
-	bubble.Color = COLOR
+	bubble.Color, bubble.Transparency = COLOR, CLEAR
 	bubble.Size = Vector3.one * width
 	bubble.CFrame = at
 	local joint = Instance.new("WeldConstraint")
 	joint.Part0, joint.Part1 = root, bubble
 	joint.Parent = bubble
-	if mesh and lines then
-		lines.Name = "Lines"
-		lines.Material = Enum.Material.ForceField
-		lines.Color = LINES
-		-- Both meshes are made for a radius of 1 stud.
-		lines.Size *= width / 2
-		lines.CFrame = at
-		local own = Instance.new("WeldConstraint")
-		own.Part0, own.Part1 = bubble, lines
-		own.Parent = lines
-		lines.Parent = bubble
-	end
 	-- Outside the mech, so its outline keeps the mech's own shape.
 	bubble.Parent = workspace
-	if bubble ~= mesh then
+	if not mesh then
 		Round.keep(bubble, "Shell")
 	end
 	return bubble
-end
-
-local function fadeLines()
-	local camera = workspace.CurrentCamera
-	for _, shape in shapes do
-		local lines = shape.bubble and shape.bubble:FindFirstChild("Lines")
-		if camera and lines and lines:IsA("BasePart") then
-			local away = (lines.Position - camera.CFrame.Position).Magnitude
-			lines.Transparency = math.clamp((away - LINES_FADE) / (LINES_GONE - LINES_FADE), 0, 1)
-		end
-	end
 end
 
 -- Returns how to stop watching.
@@ -238,20 +210,19 @@ function Shields.light(mech: Instance?, wave: Wave, isSmall: boolean, isOwn: boo
 	Honeycombs.touch(shape.bubble, way, if isSmall then SMALL_REACH else REACH, isOwn)
 end
 
--- Bubbles from before the meshes had loaded get their honeycomb.
-local function addLines()
+-- Bubbles from before the meshes had loaded get theirs.
+local function remakePlain()
 	for _, shape in shapes do
-		if shape.bubble and not shape.bubble:FindFirstChild("Lines") then
+		if shape.bubble and not shape.bubble:IsA("MeshPart") then
 			shape.remake()
 		end
 	end
 end
 
 function Shields.start()
-	EffectMeshes.start(addLines)
+	EffectMeshes.start(remakePlain)
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	EachChild.watch(mechs, watch)
-	RunService.PreRender:Connect(fadeLines)
 end
 
 return Shields
