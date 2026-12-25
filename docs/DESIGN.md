@@ -1469,7 +1469,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
-| Legs | Walker | Nothing special | Nothing | Even proportions | Crane Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
+| Legs | Walker | Nothing special | Nothing | Even proportions | Patchwork Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
 | Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Forbidden) |
 | Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
 | Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Cataclysm) |
@@ -1484,7 +1484,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | The same | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
 | Spider legs | Carrier | Carries 30% more | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Forbidden) |
-| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Rake Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
+| Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Hull Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Cataclysm) |
 | Arched spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Coat Hanger (Junk), War Spider (Warlord), First Ray (God) |
 | Arched spider legs | Skitterer | 20% faster | 25% less health | The same | Fire Escape (Street), Field Tripod (Military), Grave Strider (Extinction) |
 | Arched spider legs | Carrier | Carries 30% more | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Forbidden) |

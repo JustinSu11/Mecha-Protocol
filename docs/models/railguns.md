@@ -1,5 +1,7 @@
 # The twelve railguns
 
+**Rebuilt since 2026-12-24.** [The rebuilt guns and legs](rebuilt.md) shows which ones look different now.
+
 Claude built these on 2026-12-22, in [the approved look](../references/mech-look/README.md). They replace the first set from the same day, where all twelve shared one body. Justin wants different designs instead of copies, and asked for real effects, because the first ones only glowed. IDs, names, sizes, styles and stats stay.
 
 ![The twelve in color](railguns-color.jpg)
