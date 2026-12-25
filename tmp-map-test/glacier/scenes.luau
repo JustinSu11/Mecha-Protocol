@@ -14,6 +14,20 @@ return {
 			{ -500.0, 600.7, 0.375, -0.927 },
 		},
 	},
+	loading = {
+		piece = "FrozenWave",
+		fixed = true,
+		from = Vector3.new(2083.9, 120.0, 2665.8),
+		at = Vector3.new(1468.4, 258.4, 1877.7),
+		wide = 66,
+		mechs = {
+			{ 1916.9, 2161.8, -0.374, -0.927 },
+			{ 1284.7, 1926.0, 0.927, 0.375 },
+			{ 1377.5, 1187.4, 0.139, 0.990 },
+			{ 738.6, 988.5, 0.927, 0.375 },
+		},
+		pilots = {},
+	},
 	containers = {
 		piece = "ContainerYard",
 		fixed = false,

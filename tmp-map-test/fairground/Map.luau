@@ -50,6 +50,7 @@ return {
 		Vector3.new(5025, 33.50, 825),
 	},
 	turns = { 18, -4, -28, 14, 10, -18, -16, 10, 25, 6 },
+	id = "Fairground",
 	kinds = {
 		{ material = Enum.Material.LeafyGrass, color = Color3.fromRGB(75, 61, 94) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(79, 89, 70) },

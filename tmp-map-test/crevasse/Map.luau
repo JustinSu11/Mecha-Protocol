@@ -50,6 +50,7 @@ return {
 		Vector3.new(-1425, 261.00, 2150),
 	},
 	turns = { 12, 14, -20, 24, -34, -26, 40, 0, 24, 28 },
+	id = "Crevasse",
 	kinds = {
 		{ material = Enum.Material.Sand, color = Color3.fromRGB(58, 115, 106) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(46, 99, 93) },

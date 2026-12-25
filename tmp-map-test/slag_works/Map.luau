@@ -50,6 +50,7 @@ return {
 		Vector3.new(2388, -36.50, 1910),
 	},
 	turns = { 17, 17, 17, 17, 17, 17, 17, 17, 17, 17 },
+	id = "SlagWorks",
 	kinds = {
 		{ material = Enum.Material.Sand, color = Color3.fromRGB(94, 99, 103) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(85, 91, 96) },

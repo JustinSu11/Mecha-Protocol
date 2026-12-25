@@ -34,7 +34,9 @@ arena's test copy. Any later one is fine, too. The maps are `fairground`, `creva
    through without `STUCK`?
 6. The picture for Justin: `workspace:SetAttribute("ArenaView", "scene:landmark")`, wait 10 seconds, 1600 wide,
    `shots/<map>-landmark.jpg`. It should look like `blender-scale.jpg`: three pilots close to the camera, a mech, and the landmark behind them.
-   Everybody has to stand on the ground. Then `ArenaView` = `"hero"` and `"low"` as `shots/<map>-play-<name>.jpg`, now with the small things.
+   Everybody has to stand on the ground. Then `"scene:loading"`, the same way, as exactly 1920 x 1080 `shots/<map>-loading.png`: it
+   becomes the picture behind the map's name on the loading screen, so no window, text or button may be in it. It should look like
+   `blender-hero.jpg`, with a mech close by on the right. Then `ArenaView` = `"hero"` and `"low"` as `shots/<map>-play-<name>.jpg`, now with the small things.
 7. Stop Play, close the window without saving, push the pictures and the lines (`shots/<map>-log.txt`) to the branch `tmp/map-test-shots`,
    without the .rbxl files. Keep those on the disk, they become the real places.
 

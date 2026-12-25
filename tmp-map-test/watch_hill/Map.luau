@@ -50,6 +50,7 @@ return {
 		Vector3.new(3574, 13.50, 958),
 	},
 	turns = { 14, -16, 43, 16, -16, -44, 14, -17, 15, -15 },
+	id = "WatchHill",
 	kinds = {
 		{ material = Enum.Material.LeafyGrass, color = Color3.fromRGB(57, 87, 29) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(55, 96, 35) },

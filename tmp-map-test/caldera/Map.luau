@@ -50,6 +50,7 @@ return {
 		Vector3.new(-3297, 33.50, -3792),
 	},
 	turns = { 10, -35, -4, 38, 2, 33, -8, 34, -12, 37 },
+	id = "Caldera",
 	kinds = {
 		{ material = Enum.Material.Sand, color = Color3.fromRGB(59, 58, 64) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(46, 46, 51) },

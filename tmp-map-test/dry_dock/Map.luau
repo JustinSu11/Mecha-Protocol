@@ -50,6 +50,7 @@ return {
 		Vector3.new(3550, 8.50, 1600),
 	},
 	turns = { 5, -22, 18, 0, 14, 16, -12, -20, -18, -22 },
+	id = "DryDock",
 	kinds = {
 		{ material = Enum.Material.Sand, color = Color3.fromRGB(125, 82, 94) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(113, 68, 82) },

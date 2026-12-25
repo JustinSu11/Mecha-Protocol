@@ -50,6 +50,7 @@ return {
 		Vector3.new(4575, 8.50, 3225),
 	},
 	turns = { 50, 0, -28, 0, 4, -40, 0, 0, 20, 35 },
+	id = "Glacier",
 	kinds = {
 		{ material = Enum.Material.Snow, color = Color3.fromRGB(155, 171, 191) },
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(144, 174, 227) },
