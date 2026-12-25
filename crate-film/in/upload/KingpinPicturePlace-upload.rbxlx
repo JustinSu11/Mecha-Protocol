@@ -1,0 +1,9 @@
+<roblox version="4">
+  <Item class="Workspace" referent="0">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <BinaryString name="AttributesSerialize">AQAAABQAAABLaW5ncGluUGljdHVyZVVwbG9hZAYAAAAAAAAAQA==</BinaryString>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+  </Item>
+</roblox>
