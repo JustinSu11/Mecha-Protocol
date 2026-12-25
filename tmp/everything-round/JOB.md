@@ -294,6 +294,9 @@ Build the code again first (step 5), it needs ac96727a or newer in it. `TesterKi
       flames burn all the time now.
     - No red errors from Pilot, MechDrive, Thrust, ThrusterFlames or BotWalk.
 57. **Silent now:** a shot into the force field, a trigger without energy, an ability that is ready again. No `didn't load` line for them.
+58. **Two small layout fixes** (needs 4e701180 or newer). iPhone held sideways, tester kit on with its 10,000,000 Scrap, a mech with a cloak in the yard: the line below FIGHT is whole
+    ("CLOAK READY"), also with a mech over the Power limit, and it doesn't touch the weapon pictures. Then a new player (`TesterKit` = `false`), PC: SKIP never stands on "WALK TO THE
+    MARKER", not even for the first frames. Pictures.
 
 ## Report
 
