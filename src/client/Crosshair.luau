@@ -9,11 +9,13 @@ local Airborne = require(Shared:WaitForChild("Airborne"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Bloom = require(Shared:WaitForChild("Bloom"))
 local Energy = require(Shared:WaitForChild("Energy"))
+local FightFeel = require(Shared:WaitForChild("FightFeel"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local PunchReach = require(Shared:WaitForChild("PunchReach"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local Carried = require(script.Parent:WaitForChild("Carried"))
+local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
@@ -252,8 +254,12 @@ function Crosshair.start()
 		-- The percent stays on the screen, even with the mouse at its edge or past it. It is 16 high and centered, so its
 		-- top is 8 above where it is placed.
 		local screen = TvScale.size(gui)
-		local x = ScreenFit.offset(at.X, radius + ARC + 6, 44, screen.X, 4)
+		local beside = radius + ARC + 6
 		local y = ScreenFit.offset(at.Y - 8, radius * ARC_HALF - 8, 16, screen.Y, 4)
+		local buttons = TouchButtons.boxes(gui.AbsolutePosition)
+		local isRight = FightFeel.side(at.X, beside, 44, at.Y + y - 8, at.Y + y + 8, buttons) > 0
+		percent.TextXAlignment = if isRight then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+		local x = ScreenFit.offset(at.X, if isRight then beside else -beside - 44, 44, screen.X, 4)
 		percent.Position = UDim2.new(0.5, x, 0.5, y)
 		percent.Text = `{math.floor(energy / Energy.FULL * 100)}%`
 		percent.TextColor3 = color
