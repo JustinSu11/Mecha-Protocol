@@ -440,6 +440,28 @@ def above(corners, lowest, cell):
     return float(over[worst]), np.array([1 - s[worst] - t[worst], s[worst], t[worst]])
 
 
+def outside(corners, square):
+    """What is left of a triangle outside of a square, as (the corners of a piece, which side of the square it lies at)."""
+    pieces = []
+    for side, (axis, end, way) in enumerate(square):
+        within = []
+        out = []
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            far, next_ = ((p[axis] - end) * way for p in (a, b))
+            (out if far > 0 else within).append(a)
+            if far * next_ < 0:
+                cut = a.lerp(b, far / (far - next_))
+                cut[axis] = end
+                out.append(cut)
+                within.append(cut)
+        if len(out) > 2:
+            pieces.append((out, side))
+        corners = within
+        if len(corners) < 3:
+            return pieces, []
+    return pieces, corners
+
+
 def pits(places, list_, pads, high):
     """The ground with a pit under each lift. Its walls look like the ground around it, so nobody notices it from far away."""
     corners = [[places[i] for i in three] for three in list_]
