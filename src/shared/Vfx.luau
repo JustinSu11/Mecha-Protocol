@@ -192,8 +192,8 @@ local effects: { [string]: Effect } = {
 				lasts = 0.24,
 				color = PALE,
 				-- Wider, and the ground would cut it off in a straight line.
-				from = 110,
-				to = 160,
+				from = 90,
+				to = 112,
 				count = 1,
 				puff = "Glow",
 				speed = 0,
