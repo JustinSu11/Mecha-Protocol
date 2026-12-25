@@ -475,6 +475,15 @@ local function damagePart(
 	if attacker and os.clock() < (entry.shreddedUntil[index] or 0) then
 		amount *= Passives.SHRED_SHARE
 	end
+	-- The target of a new player's first fight never destroys their mech. It repairs once the shot is through.
+	if
+		attacker
+		and attacker:GetAttribute("TargetOf") ~= nil
+		and Damage.isLethal(state, index, amount, carries or 0)
+	then
+		task.defer(MechHealth.repair, mech, nil)
+		return 0, 0
+	end
 	local before = state.health[index]
 	local result = Damage.carry(state, index, amount, carries or 0, struck.damage)
 	-- What is being rebuilt is as it was at the last break: a later hit that breaks nothing doesn't change it.
