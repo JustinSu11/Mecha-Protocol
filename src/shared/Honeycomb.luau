@@ -34,7 +34,7 @@ Honeycomb.BURSTS = 0.2
 -- A tile shows only while the ripple of a hit passes over it. These are the seconds that a ripple around the whole bubble
 -- would take, how wide it is ahead of its front and behind it when it runs halfway around, how fast it gets weaker on its
 -- way, how much of a tile it shows at most, and how fast it loses its heat.
-local LASTS, AHEAD, BEHIND, WEAKENS, SHOWS, COOLS = 1.2, 0.045, 0.11, 0.55, 0.8, 0.2
+local LASTS, AHEAD, BEHIND, WEAKENS, SHOWS, COOLS = 1.2, 0.045, 0.11, 0.55, 0.5, 0.2
 -- A tile that shows less than this doesn't show at all.
 local LEAST = 0.03
 -- When a shield breaks, the light takes this long to run around the whole bubble. The tiles on the far side also come
@@ -49,7 +49,7 @@ local FLARES = 0.22
 local DRAG, FALL = 1.7, 0.53
 -- How much of a tile shows while its shield breaks: when the light passes, after that, more just before it bursts, and as
 -- a piece that flies off.
-local PASSES, STAYS, SWELLS, FLIES = 0.5, 0.14, 0.2, 0.6
+local PASSES, STAYS, SWELLS, FLIES = 0.32, 0.1, 0.12, 0.42
 
 local function smooth(x: number): number
 	local share = math.clamp(x, 0, 1)
@@ -218,11 +218,22 @@ function Honeycomb.glow(wave: Wave, age: number, shows: { [number]: number }, ho
 end
 
 -- What a bubble breaks into: slabs of tiles that stay together, small groups and single tiles, as a shell breaks. `hit` is
--- the way from its middle to where it was hit. They have at most `most` tiles. The ones that fly come first.
-function Honeycomb.pieces(tiles: { Tile }, hit: Vector3, random: Random, most: number): { Piece }
+-- the way from its middle to where it was hit. They have at most `most` tiles. The ones that fly come first. With
+-- `behind`, the way to the side that nobody sees, the tiles there are the ones that are left out, so the side in sight
+-- has no holes. Without it, they are missing all over.
+function Honeycomb.pieces(tiles: { Tile }, hit: Vector3, random: Random, most: number, behind: Vector3?): { Piece }
 	local order, taken = {}, {}
 	for i = 1, #tiles do
 		table.insert(order, random:NextInteger(1, i), i)
+	end
+	if behind then
+		local hidden = table.clone(order)
+		table.sort(hidden, function(a: number, b: number): boolean
+			return tiles[a].way:Dot(behind) > tiles[b].way:Dot(behind)
+		end)
+		for i = 1, #tiles - most do
+			taken[hidden[i]] = true
+		end
 	end
 	local flying, staying = {}, {}
 	for _, first in order do

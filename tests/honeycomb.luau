@@ -104,7 +104,7 @@ for _, piece in pieces do
 		local before = Honeycomb.shine(piece, tile, east, piece.free)
 		for age = piece.free, piece.free + piece.lasts, 1 / 60 do
 			local shows, hot, big = Honeycomb.shine(piece, tile, east, age)
-			assert(shows <= 0.8, "A piece is as good as solid, and Justin wants them faint")
+			assert(shows <= 0.5, "A piece is more than half solid, and Justin wants them faint")
 			assert(shows <= before + 1e-6 and before - shows < 0.13, "A tile disappears at once")
 			assert(hot >= 0 and hot <= 1 and big > 0 and big <= 1)
 			before = shows
@@ -121,13 +121,29 @@ for _, piece in Honeycomb.pieces(tiles, east, random, 100) do
 end
 assert(few > 90 and few <= 100, `{few} tiles of 100 fly`)
 assert(#Honeycomb.pieces(tiles, east, random, 0) == 0)
+-- In Studio, a bubble with fewer tiles than it has room for looked broken before it burst (2026-12-25). So the side that a
+-- player sees keeps all of its tiles.
+local behind = (down - roblox.Vector3.zAxis).Unit
+local shownTiles, shownCount = {}, 0
+for _, piece in Honeycomb.pieces(tiles, east, random, 480, behind) do
+	for _, tile in piece.tiles do
+		shownTiles[tile] = true
+		shownCount += 1
+	end
+end
+assert(shownCount > 470 and shownCount <= 480, `A bubble breaks into {shownCount} tiles`)
+local missing = 0
+for _, tile in tiles do
+	missing += if tile.way.Z > 0 and tile.way.Y > -0.5 and not shownTiles[tile] then 1 else 0
+end
+assert(missing <= 4, `The side in sight misses {missing} tiles`)
 -- The light runs from the hit to the other side.
 local first, last = tiles[1], tiles[1]
 for _, tile in tiles do
 	first = if tile.way.X > first.way.X then tile else first
 	last = if tile.way.X < last.way.X then tile else last
 end
-assert(Honeycomb.shine(pieces[1], first, east, 0.05) > 0.3, "The light doesn't start at the hit")
+assert(Honeycomb.shine(pieces[1], first, east, 0.05) > 0.15, "The light doesn't start at the hit")
 assert(Honeycomb.shine(pieces[1], last, east, 0.05) == 0, "The light is everywhere at once")
 
 -- A ripple runs outward from the hit and goes out.
@@ -135,7 +151,7 @@ local function lit(reach: number, age: number): number
 	local shows, found = {}, 0
 	Honeycomb.glow(Honeycomb.wave(tiles, east, reach), age, shows, {})
 	for _, share in shows do
-		assert(share > 0 and share <= 0.8, "A tile is as good as solid, and Justin wants them faint")
+		assert(share > 0 and share <= 0.5, "A tile is more than half solid, and Justin wants them faint")
 		found += if share > 0.1 then 1 else 0
 	end
 	return found
@@ -498,7 +514,7 @@ for shot = 1, 100 do
 	end
 	dimmest = if shot > 2 then math.max(dimmest, clearest) else 0
 end
-assert(dimmest < 0.6, "The shield goes dark under steady fire")
+assert(dimmest < 0.8, "The shield goes dark under steady fire")
 local quiet = #shown()
 Honeycombs.touch(bubble, -Vector3.xAxis, 0.5)
 pass(0.2)

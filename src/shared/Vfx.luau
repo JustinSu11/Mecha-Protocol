@@ -154,7 +154,7 @@ local effects: { [string]: Effect } = {
 				count = 1,
 				puff = "Star",
 				speed = 0,
-				clear = 0.2,
+				clear = 0.5,
 				light = true,
 			},
 			{
@@ -208,7 +208,7 @@ local effects: { [string]: Effect } = {
 				-- Small enough that the tiles around it stay in sight.
 				from = 34,
 				to = 24,
-				clear = 0.2,
+				clear = 0.6,
 				count = 1,
 				puff = "Star",
 				speed = 0,

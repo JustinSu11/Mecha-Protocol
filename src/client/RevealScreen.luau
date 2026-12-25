@@ -282,7 +282,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			PartPreview.part(pad.view, id)
 			PartPreview.pad(pad.view, tint)
 			pad.name.Text = string.upper(part.name)
-			pad.name.TextColor3 = tint
+			pad.name.TextColor3 = Ui.gradeText(part.grade)
 			pad.edge.BackgroundColor3 = tint
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.new(0, spot.x, RISE_FROM, spot.y)
