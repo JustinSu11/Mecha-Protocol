@@ -33,12 +33,12 @@ local SUN_FAR, SUN_EDGE, SUN_SINKS = 2000, 0.4, { 0.07, 0.82 }
 -- the sky at this pixel. Each picture is this wide and high, and a border of 2 pixels isn't shown. Roblox
 -- draws an uploaded picture at 1024 pixels at most, so a sheet holds four.
 local SUN_EVERY, SUN_COUNT, SUN_PER_SHEET, SUN_ACROSS = 0.09, 32, 4, 2
-local SUN_AT, SUN_PIXELS, SUN_SHOWN = Vector2.new(787, 197), 512, 508
+local SUN_AT, SUN_PIXELS, SUN_SHOWN = Vector2.new(817, 157), 512, 508
 -- Which of the day's pictures shows at each of these moments. 0.3 is the first one with 30% of the second over it.
 -- stylua: ignore
 local STEPS = {
-	0, 0, 0, 0, 0.3, 0.83, 1.13, 1.41, 1.67, 1.86, 2, 2.29, 2.53, 2.75, 2.93, 3.13, 3.37, 3.59, 3.82, 4.04, 4.41, 4.68,
-	4.89, 5.1, 5.5, 5.84, 6.18, 6.46, 6.64, 6.85, 6.98, 7,
+	0, 0, 0, 0, 0.31, 0.83, 1.14, 1.42, 1.68, 1.87, 2, 2.28, 2.53, 2.75, 2.93, 3.12, 3.35, 3.58, 3.82, 4.03, 4.4, 4.68,
+	4.89, 5.08, 5.47, 5.84, 6.2, 6.51, 6.73, 6.87, 6.97, 6.98,
 }
 
 -- How dark it is at this time of the day shot, from the bright day (0) to the night of the eclipse (1).
