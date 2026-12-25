@@ -42,6 +42,7 @@ local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local MissingPanel = require(script.Parent:WaitForChild("MissingPanel"))
+local StartView = require(script.Parent:WaitForChild("StartView"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
@@ -886,6 +887,8 @@ local function open(
 		missing.destroy()
 		GuiService.TouchControlsEnabled = true
 		closed()
+		-- The builder's camera looked any way, so back at the pilot it could face a wall instead of the mech they just built.
+		task.spawn(StartView.clear)
 	end
 
 	-- Takes off the loose parts first. Returns whether the server took the build.

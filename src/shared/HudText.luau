@@ -525,10 +525,17 @@ function HudText.lines(state: State): { Line }
 	return lines
 end
 
--- What the HUD says during a new player's first fight: what is happening and how long is left, then the prompt. A pilot
--- on a keyboard also reads how to get to the buttons, such as the one that skips it.
-function HudText.guideLines(state: State, prompt: string): { Line }
-	local lines: { Line } = { describe(state)[1] }
+-- Whether a clock runs: a fight, or the time to one that somebody waits for.
+local function hasClock(state: State): boolean
+	return state.phase ~= "Break" or state.players > 0 or state.searchLeft ~= nil
+end
+
+-- What the HUD says during a new player's first fight, and whether its first line is the time: what is happening and how
+-- long is left, then the prompt. While nobody waits for a match, the prompt is all they need. A pilot on a keyboard also
+-- reads how to get to the buttons, such as the one that skips it.
+function HudText.guideLines(state: State, prompt: string): ({ Line }, boolean)
+	local hasTime = hasClock(state)
+	local lines: { Line } = if hasTime then { describe(state)[1] } else {}
 	add(lines, prompt, "Prize")
 	if state.airlockTaken and not state.isReady then
 		add(lines, AIRLOCK_TAKEN, "Warn")
@@ -536,7 +543,7 @@ function HudText.guideLines(state: State, prompt: string): { Line }
 	if state.holdsMouse then
 		add(lines, MOUSE_HINT, "Quiet")
 	end
-	return lines
+	return lines, hasTime
 end
 
 function HudText.format(state: State): string
@@ -550,7 +557,7 @@ end
 
 local newThings: (state: State, earned: Earned, withLevels: boolean) -> string
 
--- The match results in four lines. The crates, achievements, contracts and levels are only counted.
+-- The match results in four lines. Crates have their names, and achievements, contracts and levels are only counted.
 local function shortResults(state: State): { Line }
 	local lines: { Line } = {}
 	local shield = if state.practiceShield > 0 then `, shield {state.practiceShield}` else ""
@@ -568,7 +575,7 @@ local function shortResults(state: State): { Line }
 	return lines
 end
 
--- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
+-- What the match brought besides Scrap and XP, such as "Rustbox, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned, withLevels: boolean): string
 	local extras: { string } = {}
 	if (earned.overtime or 0) > 0 then
@@ -582,8 +589,15 @@ newThings = function(state: State, earned: Earned, withLevels: boolean): string
 	if rank and title then
 		table.insert(extras, `{title.name} rank (+{UiText.number(rank.scrap)} Scrap)`)
 	end
-	if #earned.crates > 0 then
-		table.insert(extras, count(#earned.crates, "crate", "crates"))
+	local crates: { string }, amounts: { [string]: number } = {}, {}
+	for _, id in earned.crates do
+		if not amounts[id] then
+			table.insert(crates, id)
+		end
+		amounts[id] = (amounts[id] or 0) + 1
+	end
+	for _, id in crates do
+		table.insert(extras, Crates.list[id].name .. (if amounts[id] > 1 then ` x{amounts[id]}` else ""))
 	end
 	if #earned.feats > 0 then
 		table.insert(extras, count(#earned.feats, "award", "awards"))
