@@ -154,7 +154,6 @@ local LIST = {
 	{ "Sound", "SoundFiles.LevelUp", "122412518320150" },
 	{ "Sound", "SoundFiles.Alert", "73898014709336" },
 	{ "Sound", "SoundFiles.Arena", "96830159943734" },
-	{ "Sound", "SoundFiles.DomeHit", "84248681975979" },
 	{ "Sound", "UiSound.Hover", "81545962799634" },
 	{ "Sound", "UiSound.Press", "96164509145324" },
 }

@@ -270,9 +270,9 @@ Build the code again first (step 5), it needs a5c52a76 or newer in it, and use t
     and two at once. Now graphics level 1 (Studio settings, Rendering, back afterwards): do the balls of mechs about 300 studs away still show? Write down the FRAMES lines with 16
     shields around, and every red error or `didn't load` line. Take `AllShields` out again.
 
-## K. The loading pictures and two small fixes (8 minutes, one client, normal Play)
+## K. Loading pictures, thrusters without a key and small fixes (20 minutes, one client, normal Play)
 
-Build the code again first (step 5), it needs 5b3f42eb or newer in it. `TesterKit` = `false` for 52, on for 53 and 54.
+Build the code again first (step 5), it needs d24eb01a or newer in it. `TesterKit` = `false` for 52, on for 53 and 54.
 
 52. **The loading pictures** (PC, window as large as it goes). Press Play and take a picture of the joining screen as early as you can: its picture shows, sharp enough that you see no
     blocks or blur from a normal seat. If it shows late or not at all, write down how many seconds after the first frame, and how long the screen stood. Then a match and back: the
@@ -282,6 +282,18 @@ Build the code again first (step 5), it needs 5b3f42eb or newer in it. `TesterKi
 
 55. **New icons for Scrap and XP** (only once their commit is in; PC and upright iPhone). A gold nut stands in front of every price and beside the player's Scrap. The daily rewards, the
     match reward card, the starter kit and the season pass show a handful under 800 Scrap and a heap from 800 on. The results show a blue double arrow for XP. Pictures.
+
+56. **Thrusters fire by themselves, no sprint** (PC, tester kit on). Build from d24eb01a or newer. A copy of Gorilla from the archive, then Buzzsaw:
+    - Hold W on flat ground: flames only out of the thrusters on its back, about 319 studs a second (Gorilla) and 352 (Buzzsaw). For 30 seconds it is never put back. Let go: the flames
+      are out at once. S, and A or D on Gorilla: they stay out.
+    - Ctrl does nothing. Shift still crouches a mech on plain legs. Two dials at the bottom right, SPOT and the ability, without a gap. On an iPhone held sideways SPOT sits where BOOST was
+      and nothing overlaps.
+    - In the builder a mech with one thruster on its left, two blocks off the middle: drive it ahead and aim around. It follows the crosshair and doesn't spin. A picture of the notes.
+    - Take one of Gorilla's two thrusters off in a fight (or by script on the server, as a hit does): it still walks and aims, slower.
+    - A bot with thrusters (Gorilla or Buzzsaw): its flames show while it drives and go out when it stops, and in the hangar it doesn't race. The FRAMES lines of one match with bots, because
+      flames burn all the time now.
+    - No red errors from Pilot, MechDrive, Thrust, ThrusterFlames or BotWalk.
+57. **Silent now:** a shot into the force field, a trigger without energy, an ability that is ready again. No `didn't load` line for them.
 
 ## Report
 
