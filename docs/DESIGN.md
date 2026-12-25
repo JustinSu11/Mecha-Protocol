@@ -469,7 +469,7 @@ The arena is a scrapyard wasteland where giant machines came to die. Its wrecks 
 | One huge landmark in the middle | A fallen giant mech, 3,500 studs long. Mechs fight under its ribs and arms |
 | Every area has its own character | Ten wreck sites, each with another wreck every match |
 | Shortcuts carry a risk | The gully under the giant, narrow back ways and the pit |
-| Terrain is cover | Cliffs up to 1400 studs over the floor, with ledges that stand out, blocks that fell out and rubble at the foot, like the buttes of a desert. Nothing hangs lower than 80 studs over the ground, so no mech gets stuck under a ledge |
+| Terrain is cover | Cliffs up to 1,400 studs over the floor, with ledges that stand out, blocks that fell out and rubble at the foot, like the buttes of a desert. Nothing hangs lower than 80 studs over the ground, so no mech gets stuck under a ledge |
 | Few large pieces and clean ground | Mechs hide behind a few large pieces: rock, dead giants and hills of scrap. About a hundred stay where they are, such as steel walls, a giant's hand and leg, thirteen dead mechs, and boulders at the foot of the cliffs. What people built is small and stands together in towns and yards, never strewn over the open ground |
 
 Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and [map structures](https://robocraft.fandom.com/wiki/Map_Structures), the [maps from above](https://www.moddb.com/games/robocraft/news/robocraft-releases-top-down-view-of-the-multiplayer-maps) on ModDB, and the [Steam pictures](https://store.steampowered.com/app/301520).
@@ -512,7 +512,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 Code only picks, places and turns the wrecks, so adding one should need no code changes.
 
-**Every player's device keeps all rocks, dead mechs and heaps loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 1,500 meshes and 2,260,000 triangles, a tenth of them the stadium. Loose stones, plants, footprints and drive marks are too low to be seen from afar, so they load and leave with the player. An earlier state with 520 meshes and 920,000 triangles ran at 56 to 60 FPS with 32 fighting bots on Justin's PC on 2026-12-24, where 60 is the cap. The new one has not been measured, and no phone has.
+**Every player's device keeps all rocks, dead mechs and heaps loaded,** because they show where a pilot is from the other end of the arena. In a match that is about 1,600 meshes and 2,700,000 triangles, a tenth of them the stadium. Loose stones, plants, footprints and drive marks are too low to be seen from afar, so they load and leave with the player. An earlier state with 520 meshes and 920,000 triangles ran at 56 to 60 FPS with 32 fighting bots on Justin's PC on 2026-12-24, where 60 is the cap. The new one has not been measured, and no phone has.
 
 **Small things stand only near the player.** A wreck carries a list of its houses, cars and cranes, and each player's device builds those within 3,600 studs, or 1,800 on a phone (`src/client/SmallThings.luau`). That is about 640 parts on average on a PC. The device also breaks them when a mech steps on them, so the server has no work with it, and two players can see a different house fall. Nothing that decides a fight depends on them. All of this is Claude's choice.
 
