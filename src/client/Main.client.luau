@@ -4,6 +4,14 @@ local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 
 print(`{GameConfig.GameName} client started`)
 
+-- Only in the test build: which place each map is. The server's remote is there once it knows them all.
+local TestPlaces = require(ReplicatedStorage.Shared:WaitForChild("TestPlaces"))
+TestPlaces.read()
+task.spawn(function()
+	ReplicatedStorage:WaitForChild("TestGame", math.huge)
+	TestPlaces.read()
+end)
+
 -- Each one waits for something the server may never make, so they can't wait for each other.
 task.spawn(require(script.Parent:WaitForChild("PlayerSettings")).start)
 task.spawn(require(script.Parent:WaitForChild("UiSounds")).start)

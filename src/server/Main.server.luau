@@ -2,6 +2,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 print(`{GameConfig.GameName} server started`)
+-- Only in the test build.
+require(script.Parent.TestGame).start()
 
 -- Before anyone can open a crate.
 if workspace:GetAttribute("HoldPartsWithoutModel") == true then

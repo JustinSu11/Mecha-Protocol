@@ -185,6 +185,16 @@ local function finish(state: MoveStats.State, problem: string?)
 		bar:Destroy()
 	end
 	local summary = MoveStats.summary(state)
+	task.spawn(function()
+		local keep = ReplicatedStorage:WaitForChild("TestGame", 60)
+		if keep and keep:IsA("RemoteFunction") then
+			local result = { state = state, summary = summary, problem = problem, version = game.PlaceVersion }
+			local text = HttpService:JSONEncode(result)
+			-- The print is for the log file of a PC.
+			print(`TESTGAME RESULT {device()} {text}`)
+			keep:InvokeServer(device(), text)
+		end
+	end)
 	local gui, stage = screen("MoveTestResult")
 	local card = Ui.panel(stage)
 	card.BackgroundTransparency = 0
@@ -358,6 +368,17 @@ function MoveTest.start(remote: RemoteFunction)
 		land(state)
 	else
 		store(nil)
+		task.spawn(function()
+			local due = ReplicatedStorage:WaitForChild("TestGame", 60)
+			local player = Players.LocalPlayer
+			if due and due:IsA("RemoteFunction") and due:InvokeServer(device()) == true then
+				while player:GetAttribute("Clone") == nil do
+					task.wait(0.5)
+				end
+				task.wait(8)
+				MoveTest.begin()
+			end
+		end)
 	end
 end
 

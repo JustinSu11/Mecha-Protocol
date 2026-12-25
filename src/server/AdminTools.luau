@@ -5,7 +5,6 @@ local HttpService = game:GetService("HttpService")
 local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Arenas = require(ReplicatedStorage.Shared.Arenas)
@@ -16,6 +15,7 @@ local MatchServers = require(script.Parent.MatchServers)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
+local TestGame = require(script.Parent.TestGame)
 
 local AdminTools = {}
 
@@ -404,9 +404,6 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 		end)
 		return result(loaded, if loaded then "" else "The arena didn't load")
 	end
-	if RunService:IsStudio() then
-		return result(false, "Only works in the published game")
-	end
 	local mech = Docks.piloted(admin)
 	if mech and mech:GetAttribute("InMatch") == true then
 		return result(false, "Not while your mech is in a match")
@@ -418,7 +415,11 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 			reserved.ReservedServerId = HttpService:GenerateGUID(false)
 			options = reserved
 		end
-		TeleportService:TeleportAsync(MatchServers.home(), { admin }, options)
+		TeleportService:TeleportAsync(
+			if step == "out" then TestGame.target() else MatchServers.home(),
+			{ admin },
+			options
+		)
 	end)
 	if moved then
 		return result(true, "")
