@@ -89,13 +89,53 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `UiPress`, 0.15 s | The same | The same | A firm, muted click of the same family, lower, with a small body |
 | `Alert`, 0.6 s | "Neither, it should make a whooshing sound" | [Whooshes for menus](https://www.youtube.com/watch?v=OuIlkocPN_A) | Air that swells for 0.25 s while the panel slides in, and a tiny click as it stops. No beep |
 
+## Two new ones: the cloak
+
+Justin approved a cloak like Robocraft's Ghost on 2026-12-24, and it comes with the big version. Both sounds are silent until yours exist. They are heard only within 500 studs. With closed eyes, a player should tell that somebody close just vanished or just came back.
+
+| Sound | When | Reference | We suggest |
+| --- | --- | --- | --- |
+| `CloakOn`, 0.6 s | A skin of light closes over the mech from the outside in, and it is gone | Robocraft's Ghost [made a sound for both](https://steamcommunity.com/sharedfiles/filedetails/?id=1144519684). We found no words on how they sound | Air and a soft hum are drawn inward and sink into nothing |
+| `CloakOff`, 0.6 s | The skin tears open outward, and the mech is back | The same | The way back: the hum opens up, with a small tear of static at the start |
+
 ## Two with a longer ending
 
 He picked these, and then said that all explosions should linger. So please keep the first half second exactly and only let the rumble go on: `Burst-a` to 2.5 s (today it is 30 dB down after 0.9 s) and `FlakBurst-a` to 2.2 s (after 0.5 s). Names: `Burst-c` and `FlakBurst-c`. One version is enough.
 
-## Crates: please wait
+## Crates and rewards
 
-`CrateRattle`, `CrateOpen1` to `CrateOpen4`, `Reveal`, `Fuse` and `Reward` come back too. Justin wants research on gacha openings, pulls and crates first, also for the crate film. Claude is on it, and the lines come here.
+Justin turned down your crates, and then both sounds of the crate film: "I dont like the sounds, research sounds from gatcha openings and pulls and crates". So Claude measured ten openings. **In nearly all of them, noise turns into notes when the prize shows up:** then 45 to 94% of what lies between 250 and 3,000 Hz is clear notes. Your biggest crate had 13 to 15%, because we never asked for a chord. That was our mistake.
+
+**The direction Justin picked is a dark score:** "low held notes and deep hits build up, then a huge chord". It counts for the film, [D12250235](../../docs/HANDOFF.md), and for these crates, so please make them together, with the same instruments: C with low brass, strings and a choir, D with dark synths and struck metal. That request also has the references with times. These are the ones for the crates, for the idea and never the audio:
+
+| Reference | What happens there | Use it for |
+| --- | --- | --- |
+| [Arknights Endfield, 6 star weapon](https://www.youtube.com/watch?v=pnnDIhXAZPc&t=8s), 0:08 to 0:15 | A heavy steel box, 5 to 18% notes. When it opens in the color of the grade, one clear note stays: 63% | The lid of every crate |
+| [Clash Royale, all chests](https://www.youtube.com/watch?v=kt5d-lw2IJA) | A chest that shakes is separate knocks, 36 to 68% of them between 200 and 800 Hz. Every opening starts the same way, and the chord rings for 0.7 s on a small chest and 3.4 s on a big one | The rattle, and the four sizes |
+| [Clash Royale, legendary card](https://www.youtube.com/watch?v=37nHCjyGhUY), 5 s | Noise climbs over a held chord for 3.6 s. Then the noise stops and only the clean chord is left, 94% notes. The prize is the noise going away, not a louder bang | The biggest opening |
+| [Overwatch 2, legendary](https://www.youtube.com/watch?v=YRjiqBcclL0), from 0:14 | Four things land within 0.75 s, each with a low thud. The best one comes last and has a note, and the chord rings for 3 s | The parts that show up, and the reward |
+| [Warhammer 40,000: Darktide, Imperial Advance](https://www.youtube.com/watch?v=xlOgrs_H39g), the first 8 s | Heavy hits, one a second, that each ring out | The weight |
+| [CS:GO, trade-up](https://www.youtube.com/watch?v=B05XIJ57O9U) | One stamp, almost all of it below 200 Hz, with a tail of 2.5 s | Fusing |
+
+**Rules for these eight,** on top of those at the top of this page. The key and the numbers are Claude's choice:
+
+- **Real instruments, voices and struck metal, never pure tones** ([L42](../../docs/LESSONS.md#l42-build-sounds-from-real-ones)). If your tool can't hold a chord, tell us in the handoff.
+- **One key, D minor,** so that sounds that overlap never clash. The notes that matter lie between 350 and 1,200 Hz for a phone, with the bass an octave or two below. The game no longer changes the pitch of these by chance.
+- **At least 45% notes** once the chord is there, and 3 to 8% of the energy above 3,150 Hz: soft air, not hiss.
+- **Better is longer and fuller,** not harsher and not just louder.
+- **A chord, not a song.** "No music" in the list doesn't count for this chord.
+- **`Win`, `Lose` and `LevelUp` too:** rewards come right after them. If yours have notes, take the same ones: D minor, or F major for a brighter win.
+
+| Sound | Justin | We suggest |
+| --- | --- | --- |
+| `CrateRattle`, exactly 1.25 s | "Neither, this sounds like its the crate is loading up when it should be shaking, try clash royale as reference" | Three or four separate, uneven knocks, 0.2 to 0.3 s apart: something heavy is loose inside, and the latches clatter. Nothing rises, no motor, and hardly any notes. The only one of the eight without a chord |
+| `CrateOpen1`, 1.2 s | "Neither, find references for gatcha openings" | The lid bursts open at the very first moment of the file, in all four. Latch, steel, a deep hit, and out of it a low chord of three notes |
+| `CrateOpen2`, 1.8 s | The same | The same start. The chord gets a fourth note and a soft shimmer |
+| `CrateOpen3`, 3.2 s | The same | The same start with a deeper hit and a rush of air, and a bass note under the chord |
+| `CrateOpen4`, 5 s | The same | The same start with the deepest hit. Light and lightning shoot up to the roof: noise roars and climbs for 1 s over a chord that is already there. Then the noise stops, and the huge chord stands alone and rings |
+| `Reveal`, 0.6 s | "Neither, find references from other gatcha games" | A soft, deep tap and one short, clean note on exactly D5 (587 Hz). One file: up to three parts rise 0.12 s apart, 3 s after the lid, and the game plays them as D, F and A, which makes the chord |
+| `Fuse`, 2.5 s | "Neither, find references from other games with this trade up system" | Ten parts are pulled together for 0.8 s, one deep stamp, then a clean chord: they became one better part |
+| `Reward`, 1.2 s | "Neither, find references from games with reward screens that shows rewards one after the other" | Three things land one after the other, 0.15 s apart, each with a soft tap and a note a step higher. The last one is a chord that rings. The game shows one card at a time, so the row is inside the sound |
 
 ## Picked: nothing to do
 
