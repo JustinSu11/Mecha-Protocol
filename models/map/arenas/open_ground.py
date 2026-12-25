@@ -27,6 +27,8 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
 PLANTS = {"glacier": 260, "fairground": 380, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+# A dead mech makes no way longer than this, as a share of the straight one. mixes.py allows 1.4.
+LONGER = 1.3
 # These have trees of their own.
 NO_DEAD_TREES = ("glacier", "fairground", "watch_hill")
 
@@ -77,13 +79,22 @@ def raise_to(land, height):
 class Places:
     """Takes what the first arena's scripts put down."""
 
-    def __init__(self, land):
-        self.land, self.fixed, self.circles = land, [], []
+    def __init__(self, land, grid=None):
+        """`grid` is where the biggest mech can't go before that, as mixes.py sees it."""
+        self.land, self.fixed, self.circles, self.grid = land, [], [], grid
 
     add = arena_places.Places.add
 
+    def detour(self, circles):
+        """How much longer a way between two lifts gets at the most when wrecks fill all sites, with these circles on the map."""
+        grid, full = S.raster(circles, self.grid), [(x, y, 240, 0) for x, y in S.sites[:, :2]]
+        straight, longer = (S.ways(S.reach(m)[1])[0] for m in (grid, S.raster(full, grid)))
+        return np.nanmax(longer / np.maximum(straight, 1))
+
     def fits(self, circles, _):
         """Whether the biggest mech still gets everywhere, whichever wrecks a match has. If so, they count from now on."""
+        if self.detour(circles) > max(self.detour([]), LONGER):
+            return False
         circles = np.array(circles)
         under = footing.over_sea(S.H, circles[:, 0], circles[:, 1])
         if np.median(under) - under.min() > footing.HIGHEST:
@@ -92,6 +103,7 @@ class Places:
             return False
         S.keep(circles)
         S.hard.append(circles)
+        self.grid = S.raster(circles, self.grid)
         return True
 
 
@@ -128,7 +140,9 @@ def fill(name, land, kinds):
         fixed = json.load(file)
     solids = np.load(run + "solids.npy")
     things = around(fixed, solids)
-    rest = solids[len(S.LC) :]
+    rest, grid = solids[len(S.LC) :], S.Now.grid
+    for circles in S.solid_things(fixed):
+        grid = S.raster(circles, grid)
     S.add(rest)
     S.keep(rest)
     S.hard.append(rest)
@@ -154,7 +168,7 @@ def fill(name, land, kinds):
     goals = [(x, y, middle[:, 2].max(), wide, LANDMARK_SEEN)]
     goals += [(x, y, z + 92, 170, arena_places.NEAR_ENOUGH) for x, y, z, *_ in ground.sites]
     # A lift that shows neither a wreck nor the landmark gets a dead mech to look at.
-    robots = Places(seen)
+    robots = Places(seen, grid)
     arena_places.put_robots(robots, goals)
     things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
     land["faces"] = np.array(arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float)
@@ -164,17 +178,6 @@ def fill(name, land, kinds):
     ground = arena_places.Land(run + "land.npz")
 
     places, dry = Places(ground), ~disks(things, 14)
-    near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
-    near += [(x, y, 80) for x, y in ground.pads]
-    stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)
-    for index, (x, y, z, turned, size, kind) in enumerate(stones):
-        places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
-        if index % 4 == 0:  # with a boulder that every mech steps over
-            way, radius = index * 2.4, 7 + index % 6
-            px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
-            frame = Matrix.Translation((px, py, ground.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
-            scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
-            places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     middles = arena_export.middles
     kind = arena_export.paint(
         middles(ground.height),
@@ -187,7 +190,18 @@ def fill(name, land, kinds):
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
     if not liquid and name != "glacier":  # nobody leaves footprints in ice
         grounds[arena_export.SECOND] = (kinds[7][0], code(kinds[7][1]))
-    arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake)
+    arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake, pure=0.6)
+    near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
+    near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]
+    stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)
+    for index, (x, y, z, turned, size, which) in enumerate(stones):
+        places.add(f"Rubble{which}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
+        if index % 4 == 0:  # with a boulder that every mech steps over
+            way, radius = index * 2.4, 7 + index % 6
+            px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
+            frame = Matrix.Translation((px, py, ground.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
+            scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
+            places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
     with open(run + "open.json", "w") as file:

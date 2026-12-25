@@ -597,10 +597,11 @@ def painted(land, turns):
     )
 
 
-def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
+def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8):
     """Rows of footprints and of drive marks: some of each along every road, and more across the open sand, the first ones where
     players see them from their lifts. Each piece lies in the slope of the ground, and one that the ground would stick
-    through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is False."""
+    through is left out. `grounds` is like GROUNDS, and nothing lies where `free` is False. `pure` is the share of a piece that has
+    to lie on one kind of ground, whose color it gets."""
     land, random = places.land, np.random.default_rng(14)
     blocked = np.zeros(kind.shape, bool)
     axis = (np.arange(len(kind)) + 0.5) * CELL - RADIUS
@@ -632,8 +633,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
             return False
         kinds, shares = np.unique(kind[cells[:, 1], cells[:, 0]], return_counts=True)
         ground = int(kinds[shares.argmax()])
-        pure = 0.4 if mixed else 0.8
-        if ground not in grounds or shares.max() < pure * len(cells) or laid[cells[:, 1], cells[:, 0]].any():
+        if ground not in grounds or shares.max() < (0.4 if mixed else pure) * len(cells) or laid[cells[:, 1], cells[:, 0]].any():
             return False
         high = ndimage.map_coordinates(land.height, ((spots + RADIUS) / CELL)[:, ::-1].T, order=1)
         (rise, roll, up), *_ = np.linalg.lstsq(np.c_[u, v, np.ones(len(u))], high, rcond=None)

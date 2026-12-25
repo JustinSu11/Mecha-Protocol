@@ -855,70 +855,51 @@ def glass_material():
     return m
 
 
-def sector_material(own, sector):
-    """The paints of a sector of the stands: its lights and its crowd have a color of their own, as in wrecks.luau."""
-    text = (folders.HERE.parent / "wrecks.luau").read_text()
-    worn = re.findall("#[0-9A-F]{6}", re.search("local SECTIONS = {(.*?)}", text, re.S)[1])
-
-    def paint(name):
-        if name in ("crowd", "fans"):  # the blocks of the guests wear the color of the sector across the arena
-            return wreckmat.paint_material(name, lambda t, sh: hazed(t, sh), worn[(sector + (4 if name == "fans" else 0)) % 8])
-        if name == "tier":
-            code = W.SECTORS[sector]
-            return bpy.data.materials.get("tier" + code) or flat_mat(code, glow=3.0, name="tier" + code)
-        return own(name)
-
-    return paint
+def in_sector(data, sector):
+    """A mesh of the stands in one of its sectors: the lights and the crowd there have a color of their own, as in wrecks.luau."""
+    paint = data.materials[0].name.removeprefix("paint_")
+    if paint == "tier":
+        code = W.SECTORS[sector]
+        material = bpy.data.materials.get("tier" + code) or flat_mat(code, glow=3.0, name="tier" + code)
+    elif paint in ("crowd", "fans"):  # the blocks of the guests wear the color of the sector across the arena
+        text = (folders.HERE.parent / "wrecks.luau").read_text()
+        worn = re.findall("#[0-9A-F]{6}", re.search("local SECTIONS = {(.*?)}", text, re.S)[1])
+        code = worn[(sector + (len(worn) // 2 if paint == "fans" else 0)) % len(worn)]
+        material = wreckmat.paint_material(paint, lambda t, sh: hazed(t, sh), code)
+    elif paint == "screen":
+        material = bpy.data.materials.get("glass_screen") or glass_material()
+    else:
+        return data
+    data = data.copy()
+    data.materials.clear()
+    data.materials.append(material)
+    return data
 
 
 def stadium():
     s = module("stadium", folders.HERE.parent / "stadium.py")
-    if s:
-        try:
-            kinds = {}
-            places = []
-            for i, (kind, M) in enumerate(s.ring()):  # each segment has the colors of its sector, and its number
-                sector = i // (s.SEGMENTS // s.SECTORS)
-                places += [((kind, sector), M), (("number", sector), M)]
-            for key, M in places:
-                kind, sector = key
-                if key not in kinds:
-                    w = s.number(sector + 1) if kind == "number" else s.KINDS[kind]()
-                    before = set(bpy.data.objects)
-                    wreckmat.place(w, Matrix(), lambda t, sh: hazed(t, sh), sector_material(own_material(w), sector))
-                    bpy.context.view_layer.update()
-                    obs = [o for o in bpy.data.objects if o not in before]
-                    glass = None
-                    for o in obs:
-                        if kind == "screen" and any(m and m.name == "paint_screen" for m in o.data.materials):
-                            if glass is None:
-                                glass = bpy.data.materials.get("glass_screen") or glass_material()
-                            o.data.materials.clear()
-                            o.data.materials.append(glass)
-                    kinds[key] = [(o.data, o.matrix_world.copy()) for o in obs]
-                    for o in obs:
-                        bpy.data.objects.remove(o)
-                put(kinds[key], M)
-            INFO["stadium"] = len(places)
-            return
-        except Exception:
-            import traceback
+    plain, made = {}, {}
 
-            traceback.print_exc()
-    # until then: a plain ring wall in pale steel with posts, a rim in the map's color and screens
-    steel, dark = (
-        flat_mat("#b9c2cc", 0.55, 0.3, name="steel", grain=0.08),
-        flat_mat("#77828e", 0.6, 0.4, name="steeld", grain=0.08),
-    )
-    trim = flat_mat(shade(L["ground"][0], 0.95) if MAP != "caldera" else "#e8661c", 0.5, name="trim")
-    ring_band(3104, 3112, -20, 400, steel)
-    ring_band(3112, 3200, 400, 400, dark)
-    ring_band(3100, 3104, 330, 372, trim)
-    ring_band(3098, 3104, -20, 60, dark)
-    for j in range(48):
-        a = 2 * math.pi * j / 48
-        M = Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((3100, 0, 215))
-        box(M, (34, 46, 440), dark)
+    def segment(wreck):
+        before = set(bpy.data.objects)
+        wreckmat.place(wreck, Matrix(), lambda t, sh: hazed(t, sh), own_material(wreck))
+        bpy.context.view_layer.update()
+        things = [o for o in bpy.data.objects if o not in before]
+        found = [(o.data, o.matrix_world.copy()) for o in things]
+        for o in things:
+            bpy.data.objects.remove(o)
+        return found
+
+    for index, (kind, M) in enumerate(s.ring()):  # each segment has the colors of its sector, and its number
+        sector = index // (s.SEGMENTS // s.SECTORS)
+        if kind not in plain:
+            plain[kind] = segment(s.KINDS[kind]())
+        for key in ((kind, sector), ("number", sector)):
+            if key not in made:
+                things = plain[kind] if key[0] == kind else segment(s.number(sector + 1))
+                made[key] = [(in_sector(data, sector), at) for data, at in things]
+            put(made[key], M)
+    INFO["stadium"] = s.SEGMENTS
 
 
 def box(M, size, mat, bevel=0.0):

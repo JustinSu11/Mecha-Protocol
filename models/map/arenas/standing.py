@@ -236,6 +236,18 @@ def circles_of(w, M):
     return covering(boxes)
 
 
+def solid_things(placed):
+    """The circles of each thing in fixed.json or open.json that a mech can't step over: walls, dead mechs and large boulders."""
+    for thing in placed:
+        at_ = thing["at"]
+        if thing["kind"] == "wall":
+            M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
+            M.translation = Vector(at_[:3])
+            yield circles_of(W.FIXED[thing["piece"]](), M)
+        elif thing["kind"] == "boulder" and thing["scale"][0] * 45 >= 13:
+            yield np.array([[at_[0], at_[1], thing["scale"][0] * 38, 0]])
+
+
 def covering(boxes):
     """The same for boxes that are given as a corner, the three sides that start there, and whether it is round."""
     cell = {}
