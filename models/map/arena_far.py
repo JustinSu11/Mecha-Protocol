@@ -18,10 +18,12 @@ the meshes goes into it as `far`, and the meshes into far.npz in the out folder,
 drawn with x east, y north and z up, like the wrecks. The meshes come out in studs of the game, divided by their `scale`.
 """
 
+import hashlib
 import json
 import math
 import os
 import sys
+import tempfile
 
 import bpy
 import numpy as np
@@ -31,9 +33,9 @@ from PIL import Image
 from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from skimage.measure import marching_cubes
 
 import arena_export as land
+import inside
 import rocks
 import stadium
 import wrecks
@@ -48,18 +50,22 @@ LOW, HIGH = -1200, 5500
 # Roblox takes no mesh wider than this.
 WIDEST = 2040
 # So many triangles for the ground, for each boulder, for each rock to hide behind, and for each wreck by its name.
-GROUND, BOULDER, ROCK = 14000, 70, 130
-WRECK, OTHERS = {"FallenGiant": 5600, "PlateWall": 260, "GiantHand": 420, "ScrapHeap": 260, "GiantLeg": 380}, 1500
+GROUND, BOULDER, ROCK = 12500, 70, 200
+WRECK, OTHERS = {"FallenGiant": 11000, "PlateWall": 500, "GiantHand": 800, "ScrapHeap": 500, "GiantLeg": 700}, 2600
 # What ends below this height is left out, in studs of the map.
 LOWEST = 1.5
 # A loose bit whose share is smaller than this is left out, unless it is the largest one.
 LEAST = 8
 # The stands go up to here, right under the roof. Of the roof one sees only thin girders from far away.
 STANDS = 377
+# On so much of a real piece its backdrop may show, seen from all sides together.
+SHOWS = 0.03
 # How far the ground stays below the real one, and the pieces inside of the real ones, in studs of the game.
-UNDER, INSIDE = 5, 1.2
-# How fine the skin around a piece is before it gets fewer triangles, in studs of the map, and as a share of its size at least.
-FINE, SHARE = 2.0, 1 / 270
+UNDER, INSIDE = 5, 2.5
+# Notches narrower than twice this are full in the backdrop, in studs of the game.
+NOTCH = 7
+# The ground has a pit under each lift, a little wider and deeper than its shaft. Otherwise the mech would come up through it.
+PIT, PIT_DEEP = 380, 480
 # How dust, patches, roads, ruts and rock look in Roblox. The terrain draws the colors of arena_ground.luau over its own
 # textures, which makes them darker, so these are measured in pictures of the arena from 2026-12-24.
 COLORS = np.array([(99, 68, 43), (87, 60, 36), (64, 48, 33), (56, 42, 28), (73, 52, 32)], np.float32)
@@ -101,6 +107,11 @@ class Photo:
         # Half a pixel inside, so no color of the photo beside it gets in.
         s, t = (min(max(c, 0.5 / n), 1 - 0.5 / n) for c, n in ((s, w), (t, h)))
         return ((x + s * w) / SIZE, 1 - (y + (1 - t) * h) / SIZE)
+
+    def sees(self, p, tree):
+        """Whether nothing of the piece stands in front of this place, which lies a little inside of it."""
+        hit = tree.ray_cast(p + self.out * 4000, -self.out)[0]
+        return hit is not None and (hit - p).dot(self.out) < 8
 
 
 def arrange(photos):
@@ -175,34 +186,21 @@ def upright(corners):
     return (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
 
 
-def whole(places, list_, gaps):
-    """One closed skin around a piece, over gaps of twice so many cells. Its thousands of loose plates and pipes would fall apart
-    when edges are taken out."""
-    places, corners = np.array(places), np.array(list_)
-    fine = max(FINE, float(np.ptp(places, axis=0).max()) * SHARE)
-    low = np.floor(places.min(0) / fine - 3).astype(int)
-    size = np.ceil(places.max(0) / fine + 3).astype(int) - low
-    solid = np.zeros(size, bool)
-    a, b, c = (places[corners[:, k]] for k in range(3))
-    steps = np.ceil(np.maximum(np.linalg.norm(b - a, axis=1), np.linalg.norm(c - a, axis=1)) / fine * 1.6).astype(int) + 1
-    for n in np.unique(steps):
-        mine = steps == n
-        for i in range(n + 1):
-            for k in range(n + 1 - i):
-                spots = a[mine] + (b - a)[mine] * i / n + (c - a)[mine] * k / n
-                solid[tuple((np.floor(spots / fine).astype(int) - low).T)] = True
-    # What has a wall all around it is full, or thin walls would get holes. Loose bits smaller than a mech's foot go.
-    solid = ndimage.binary_closing(solid, iterations=gaps)
-    for level in range(solid.shape[2]):
-        solid[:, :, level] = ndimage.binary_fill_holes(solid[:, :, level])
-    empty, _ = ndimage.label(~solid)
-    bits, _ = ndimage.label(empty != empty[0, 0, -1], np.ones((3, 3, 3)))
-    wide = [0, *(max(k.stop - k.start for k in box) for box in ndimage.find_objects(bits))]
-    solid = (np.array(wide) * fine > 7)[bits]
-    around = np.zeros(np.array(solid.shape) + 2, np.float32)
-    around[1:-1, 1:-1, 1:-1] = solid
-    skin, faces, _, _ = marching_cubes(ndimage.gaussian_filter(around, 0.6), 0.5)
-    return ((skin - 0.5 + low) * fine).tolist(), faces[:, ::-1].tolist()
+def hidden(places, list_, most, deep=INSIDE, notch=NOTCH):
+    """A mesh of up to `most` triangles that the real piece hides from every side, `deep` studs of the game inside. The
+    backdrops of all arenas share the wrecks and rocks, and this takes up to two minutes for each, so the results are kept."""
+    places, list_ = np.array([tuple(p) for p in places]), np.array(list_)
+    key = hashlib.sha1(places.round(3).tobytes() + list_.tobytes() + repr((most, deep, notch)).encode()).hexdigest()
+    path = os.path.join(tempfile.gettempdir(), "arena-far", key + ".npz")
+    if not os.path.exists(path):
+        room = inside.Room(places, list_, notch / GROW)
+        deep = deep / GROW + room.fine * 0.3
+        skin, faces = room.skin(deep * 1.3, 3)
+        few = inside.pressed(room, *fewer(skin, faces, most * 0.75), deep, most)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        np.savez(path, places=few[0], faces=few[1])
+    kept = np.load(path)
+    return [Vector(p) for p in kept["places"].tolist()], [tuple(t) for t in kept["faces"].tolist()]
 
 
 def fewer(places, list_, most):
@@ -261,24 +259,6 @@ def smooth(places, list_):
     return [n.normalized() for n in normals]
 
 
-def sunk(places, list_, tree):
-    """Moves each corner into the piece, so the real one covers it. A thin plate only gets thinner."""
-    result = []
-    for p, n in zip(places, smooth(places, list_)):
-        if n.length < 0.5:
-            result.append(p)
-            continue
-        # Out of the real thing first, then down to it, then into it, but no more than a third of what is there.
-        hit = tree.ray_cast(p + n * 3, -n, 9)
-        top = hit[0] or p
-        behind = tree.ray_cast(top - n * 0.05, -n, 9)
-        deep = INSIDE / GROW
-        if behind[0]:
-            deep = min(deep, behind[3] / 3)
-        result.append(top - n * deep if (top - p).length < 3 else p)
-    return result
-
-
 def shown(far, photos, places, list_, tree, frame):
     """Puts a piece into a mesh. Each triangle takes its picture from the photo that sees it best."""
     turned = frame.to_3x3().normalized()
@@ -289,10 +269,7 @@ def shown(far, photos, places, list_, tree, frame):
             continue
         normal.normalize()
         middle = sum(corners, Vector()) / 3
-        best = max(
-            photos,
-            key=lambda q: normal.dot(q.out) - (0.6 if tree.ray_cast(middle + q.out * 3, q.out)[0] else 0),
-        )
+        best = max(photos, key=lambda q: normal.dot(q.out) - (0 if q.sees(middle, tree) else 0.6))
         far.add([frame @ p * GROW for p in corners], [turned @ normal] * 3, [best.uv(p) for p in corners])
 
 
@@ -314,7 +291,7 @@ def relief(tree, columns, rows):
     for k in range(rows + 1):
         for i in range(columns + 1):
             near = slice(max(0, k * fine - fine // 2), k * fine + fine // 2), slice(max(0, i * fine - fine // 2), i * fine + fine // 2)
-            y = float(np.nanpercentile(depth[near], 90)) + INSIDE / GROW
+            y = float(np.nanpercentile(depth[near], 97)) + INSIDE / GROW
             # A little wider than it is, or the sky shows between two pieces.
             x = (i / columns * 2 - 1) * (stadium.RADIUS + y) * stadium.HALF * 1.004
             # Its foot is in the ground, which lies a little lower in the backdrop.
@@ -348,7 +325,8 @@ def heights(source):
 
 
 def ground(high):
-    """The ground with few triangles, and nowhere above the real one."""
+    """The ground with few triangles, and nowhere above the real one, not even right behind the edge of a cliff."""
+    high = ndimage.minimum_filter(high, 3)
     every = 4
     coarse = high[::every, ::every]
     side = coarse.shape[0]
@@ -382,6 +360,56 @@ def ground(high):
         for corner, by in lower.items():
             places[corner].z -= by
     return places, list_
+
+
+def outside(corners, square):
+    """What is left of a triangle outside of a square, as (the corners of a piece, which side of the square it lies at)."""
+    pieces = []
+    for side, (axis, end, way) in enumerate(square):
+        within = []
+        out = []
+        for a, b in zip(corners, corners[1:] + corners[:1]):
+            far, next_ = ((p[axis] - end) * way for p in (a, b))
+            (out if far > 0 else within).append(a)
+            if far * next_ < 0:
+                cut = a.lerp(b, far / (far - next_))
+                cut[axis] = end
+                out.append(cut)
+                within.append(cut)
+        if len(out) > 2:
+            pieces.append((out, side))
+        corners = within
+        if len(corners) < 3:
+            return pieces, []
+    return pieces, corners
+
+
+def pits(places, list_, pads, high):
+    """The ground with a pit under each lift. Its walls look like the ground around it, so nobody notices it from far away."""
+    corners = [[places[i] for i in three] for three in list_]
+    for x, y in pads:
+        square = [(axis, middle + way * PIT / 2, way) for axis, middle in ((0, x), (1, y)) for way in (-1, 1)]
+        bottom = height_at(high, x, y) - PIT_DEEP
+        kept = []
+        for three in corners:
+            if any(min(way * p[axis] for p in three) >= way * end for axis, end, way in square):
+                kept.append(three)
+                continue
+            pieces, middle = outside(three, square)
+            for piece, _ in pieces:
+                kept += [[piece[0], piece[k], piece[k + 1]] for k in range(1, len(piece) - 1)]
+            if not middle:
+                continue
+            floor = [Vector((p.x, p.y, bottom)) for p in middle]
+            kept += [[floor[0], floor[k], floor[k + 1]] for k in range(1, len(floor) - 1)]
+            for i, (a, b) in enumerate(zip(middle, middle[1:] + middle[:1])):
+                if any(a[axis] == end and b[axis] == end for axis, end, _ in square):
+                    c, d = floor[i], floor[(i + 1) % len(floor)]
+                    kept += [[a, d, c], [a, b, d]]
+        corners = kept
+    numbers = {}
+    list_ = [tuple(numbers.setdefault(tuple(p), len(numbers)) for p in three) for three in corners]
+    return [Vector(p) for p in numbers], [three for three in list_ if len(set(three)) == 3]
 
 
 def height_at(high, x, y):
@@ -535,15 +563,13 @@ def build(source, fixed, sheets, out):
             else:
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
-                most = WRECK.get(wreck.name, OTHERS)
-                # Every small hole keeps triangles, so a piece with too many of them gets its larger gaps closed, too.
-                for gaps in (2, 4, 6):
-                    few = fewer(*whole(places, list_, gaps), most)
-                    if len(few[1]) < most * 1.25:
-                        break
+                few = hidden(places, list_, WRECK.get(wreck.name, OTHERS))
                 # Nobody sees what is under the ground.
-                kept = [three for three in few[1] if max(few[0][i].z for i in three) > 1]
-                few = sunk(few[0], few[1], tree), kept
+                few = few[0], [three for three in few[1] if max(few[0][i].z for i in three) > 0]
+                over = inside.shows(*(np.array([tuple(p) for p in m[0]])[np.array(m[1])] for m in ((places, list_), few)))
+                print(f"{wreck.name}: the backdrop shows on {over:.1%} of the real one", flush=True)
+                if over > SHOWS:
+                    raise ValueError(f"{wreck.name} doesn't hide its backdrop")
             pieces[key if group == "edge" else wreck.name] = (group, make, photos, few, tree)
             print(f"{wreck.name}: {len(list_)} triangles, {len(few[1])} in the backdrop", flush=True)
     # The brightness of the rock's layers side by side, as one more photo.
@@ -571,8 +597,8 @@ def build(source, fixed, sheets, out):
     cliffs = {}
     for thing in rocks.rocks():
         places, list_ = joined(thing)
-        few = fewer(places, list_, ROCK)
-        cliffs[thing.name] = sunk(*few, BVHTree.FromPolygons(places, list_)), few[1]
+        if thing.name != "Track":  # a rut in the ground
+            cliffs[thing.name] = hidden(places, list_, ROCK)
     for name, (group, make, photos, few, tree) in pieces.items():
         if group == "module":
             far = Far(f"Far{name}", "FarWrecks", MOVED)
@@ -592,7 +618,12 @@ def build(source, fixed, sheets, out):
 
     earth = Far("FarGround", "FarGroundColor", STILL)
     places, list_ = ground(high)
+    print(f"{len(list_)} triangles of ground")
+    places, list_ = pits(places, list_, source["pads"] * GROW, high)
     normals = smooth(places, list_)
+    for i, p in enumerate(places):
+        if any(max(abs(p.x - x), abs(p.y - y)) < PIT / 2 + 0.1 for x, y in source["pads"] * GROW):
+            normals[i] = UP
     for three in list_:
         earth.add([places[i] for i in three], [normals[i] for i in three], [ground_uv(places[i]) for i in three])
 
@@ -600,7 +631,9 @@ def build(source, fixed, sheets, out):
     boulders = {}
     for thing in wrecks.boulders():
         places, list_ = joined(thing)
-        boulders[thing.name] = fewer([Vector(p) * GROW for p in places], list_, BOULDER)
+        # Each lies on the ground as Roblox has it, which is a few studs off here.
+        few = hidden(places, list_, BOULDER, 7.5)
+        boulders[thing.name] = [p * GROW for p in few[0]], few[1]
     for place in fixed:
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
@@ -617,9 +650,10 @@ def build(source, fixed, sheets, out):
             around = [
                 height_at(high, x + a * wide[0] * 0.35, -z + b * wide[1] * 0.35) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
             ]
-            frame.translation = Vector((x, -z, min(around) + wide[2] / 6))
+            # A little lower, like the ground of the backdrop.
+            frame.translation = Vector((x, -z, min(around) + wide[2] / 6 - UNDER))
             for three in list_:
-                corners = [frame @ (places[i] * 0.96) for i in three]
+                corners = [frame @ places[i] for i in three]
                 layer = STONES.index(layered(sum(p.z for p in corners) / 3))
                 earth.add(corners, [upright(corners)] * 3, [((layer + 0.5) * SQUARE / SIZE, 1 - 0.5 * SQUARE / SIZE)] * 3)
         elif place["piece"] in pieces:
