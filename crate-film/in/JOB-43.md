@@ -8,9 +8,10 @@ a minimized window, only part B needs our window in front.
 ## A. Stills
 1. Empty `content\crate-film` of the installed Studio and copy every png of `crate-film/in/pictures` of the newest commit into it. The count has to be
    the number in `crate-film/in/pictures/COUNT.txt`.
+   Then copy `crate-film/in/pane/pane.mesh` into it too: the sky for weak devices needs it.
 2. Open `film-job41.rbxl` (or `film-job39.rbxl` if there is none). Delete the old `KingpinTest` in ReplicatedStorage and put in the new
    `crate-film/in/flow/KingpinTest.rbxm`. `local film = require(game.ReplicatedStorage.KingpinTest.run)`, then `print(film.still(8.6))`.
-   Red lines go into `crate-film/out/43/log.txt`. If pictures are missing or red lines name a picture, stop and tell me their names.
+   It takes a few seconds longer than in job 41. Red lines go into `crate-film/out/43/log.txt`. If pictures are missing or red lines name a picture, stop and tell me their names.
 3. Stills as jpg into `crate-film/out/43/still-<seconds>.jpg` for: 15.5, 15.7, 15.9, 16.1, 16.3, 16.5, 20, 21, 21.3, 21.6, 22.5, 22.6, 22.7, 22.8, 22.9, 23.2, 26,
    0.5, 2.0, 8.6, 14.1. **Push at once** and go on, don't wait for me.
 4. Weak devices: `settings().Rendering.EditQualityLevel` to `Enum.QualityLevel.Level01`, then stills `weak1-<seconds>.jpg` for 0.5, 2.0, 3.3, 5.5, 8.6, 16.1, 22.7,
