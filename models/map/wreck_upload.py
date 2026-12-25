@@ -63,11 +63,16 @@ def shapes(far):
 
 
 def main(out, far):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    save(out, "MechaWreckUpload", shapes(far))
+
+
+def save(out, plugin, shapes):
+    """Writes the plugin with every mesh that has no ID yet."""
     with open(os.path.join(HERE, "../assets.json")) as file:
         known = json.load(file)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     blob, listed = bytearray(), []
-    for name, *shape in shapes(far):
+    for name, *shape in shapes:
         if name in known:
             continue
         raw, corners, triangles = packed(name, *shape)
@@ -81,8 +86,9 @@ def main(out, far):
     children = item("Script", "Main", source)
     children += "".join(item("ModuleScript", str(index), f"return [==[{part}]==]") for index, part in enumerate(parts))
     with open(out, "w") as file:
-        file.write(f'<roblox version="4">{item("Folder", "MechaWreckUpload", children=children)}</roblox>')
+        file.write(f'<roblox version="4">{item("Folder", plugin, children=children)}</roblox>')
     print(len(listed), "meshes,", sum(mesh["triangles"] for mesh in listed), "triangles")
+    return [mesh["name"] for mesh in listed]
 
 
 if __name__ == "__main__":

@@ -47,7 +47,9 @@ The table ties each system to the story. These are first ideas to change freely.
 | Loot boxes     | Sealed salvage crates                                                                                           |
 | Paint          | How prisoners make a mech their own and get recognized                                                          |
 
-**Still open:** who runs the yard and why, what the prisoners did, whether anyone ever gets out, and what the yard is called.
+**The prison is a show.** Justin said on 2026-12-24: "think of it as some twisted dystopian world where this prison is just a game to people. The arena works like the hunger games how theres a different arena, its just built after every match". So an audience watches every fight from the stands around the arena (Claude's reading).
+
+**Still open:** who runs the show, what the prisoners did, whether anyone ever gets out, and what the yard is called.
 
 ## Design pillars
 
@@ -493,7 +495,7 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 
 **Rules for every wreck**
 
-- **It fits any site in any quarter turn,** and leaves a way around it for the biggest mech.
+- **It fits any site in any quarter turn,** and leaves a way around it for the biggest mech. On the newer maps a site is turned itself, to fit the roads and rocks around it, and the quarter turn comes on top.
 - **The mechs are the giants.** Justin on 2026-12-24: "pilots should feel that their mechs are larger than life, an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". So nothing that people built is higher than the hip of a normal mech, and only thin masts go up to 80 studs. Bigger than a mech are only rock, hills and dead giants. The rules are in [How large things in the arena are](maps/arena-scale.md).
 - **Next to a pilot, everything has its real size.** Stairs, doors, railings, cars and containers fit a 5-stud pilot. Justin said on 2026-12-24, about a tank with stairs around it: "Some of these objects should not be this big compared to a mech, like the cylinder with the spiral stairs looks like a mech could walk up it, which shouldnt be the case".
 - **Mechs were here, and still are.** Footprints run through every site, with what stood there flat inside them. During a match, a mech stamps houses flat and knocks thin towers over as it walks, and everything small stands again in the next match. Small things hold no mech up and stop no shot (Claude's choices).
@@ -572,6 +574,31 @@ The values live in `src/shared/Skies.luau`. The presets under `ServerStorage.Scr
 - **Size:** all three levels use the same ring. The Solo arena spans 16,000 studs between opposite wall faces, 2.5 times as many as before. Justin chose that on 2026-12-24, so the biggest mechs get as much room as in Robocraft. Each of the 32 airlocks has a hangar door 360 studs wide and 350 high, for a mech up to 330 studs in every direction. See [Scale](#scale) and [the hangar bay](maps/giant-bay.md).
 
 Slot and lane sizes are starting guesses to check in milestone 1.
+
+### The maps
+
+**The game has 8 arena maps, as many as Robocraft had.** Justin asked for "a rotation with the same amount of maps as theirs" on 2026-12-24, and for 1 to 3 more with every season. The same day they said: "As long as there is 8 maps total and you can tell which map is which". What a place looks like doesn't matter to them, so the places, names and layouts are Claude's choice. [Robocraft's maps](https://robocraft.gamepedia.com/Maps) gave us the count and the rules under [The arena](#the-arena), never a layout, name or picture.
+
+| Map | Ground | Landmark in the middle | How it plays |
+| --- | --- | --- | --- |
+| The Mechyard | Orange desert | A fallen giant mech | Ridges, shelves and a pit around the giant |
+| Dry Dock | Pink ground and white salt | A rock arch over a dried-up harbor | A long open salt pan with islands of rock, and a way under the arch |
+| Glacier Steps | White and blue ice, a frozen lake | A frozen wave of blue ice over a research station | Three steps of ice, one above the other |
+| The Crevasse | Green ground, violet rock | Crystals as long as a street, with a mine at their foot | Narrow canyons that meet in rooms, for close fights |
+| Old Fairground | Lavender fields, pale rock, blue water | A tree eight mechs high, with a fair under it | A river bend with open meadows on both sides |
+| Watch Hill | Green grass, white chalk | A dead giant that sits above a village | One hill that everyone wants, with a moat around it |
+| The Caldera | Black ash, glowing lava | A needle of rock with lava in its cracks | A crater with breaches in its rim |
+| Slag Works | Grey ground, green acid canals | A geyser of acid with basins down its sides | Blocks with canals between them, like streets |
+
+- **You can tell them apart at a glance.** Each has one main color that no other map has, its own giant landmark in the middle, and its own layout. The map's name shows on the loading screen of every match, over a picture of the map. The picture comes from Roblox, so it goes in once the map was tried in Studio.
+- **All have the same size and the same rules:** 16,000 studs across, 32 places for lifts, 10 places for wrecks that change every match, and a way for the biggest mech to every one of them, whichever wrecks stand there. No wreck forces a detour of more than 40% (Claude's choice), tried with 40 random matches on each map.
+- **The stands.** A stadium full of spectators closes every arena. It is solid, so nobody walks out.
+- **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and an ordinary tree reaches a mech's knee. The numbers are in [the size table](maps/arena-scale.md).
+- **Only nature and dead giants are bigger than a mech.** Justin on 2026-12-24: "an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". The seven landmarks used to be such things, so all seven were replaced. Real rocks, waves of ice and geysers are the models for the new ones, and a small town or harbor that a mech walked through lies at the foot of each (Claude's choices). Mechs crush those towns like the houses at the wrecks: cabins, tents, pumps and rides are small things too. Rails, fences and light strings stay part of the landmark and aren't solid. The sources are at the top of each file in `models/map/arenas/landmarks/`.
+- **Which map comes.** Every match runs on a server of its own, so the game picks the map its players haven't been on for the longest time. While the same players stay together, all 8 come before one repeats (`src/server/MapRotation.luau`).
+- **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground. One ground takes about 22 MB, measured with The Mechyard, and a place may have [100 MB](https://create.roblox.com/docs/projects/place-files).
+- **A new map for a season** is a file in `models/map/arenas/specs/`, a landmark in `models/map/arenas/landmarks/`, a set of colors in `looks.py`, and one line in `src/shared/Maps.luau` with the number of the season. [How to make one](../models/map/arenas/README.md).
+- **State:** Justin approved The Mechyard's size on 2026-12-24 and the look of the other seven on 2026-12-25 ("Yeah that works for the maps"). None of the eight is in the published game yet. The seven get uploaded and tried in Studio after The Mechyard.
 
 ## First session and bots
 

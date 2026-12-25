@@ -145,6 +145,7 @@ for name, dome in domes do
 		DomeShape.holds(radius, height, radius + 200, 0),
 		`{name}: a mech in the hall behind the wall counts as outside`
 	)
+	assert(DomeShape.holds(radius, height, 3000, -450), "A mech at the bottom of the arena's pit counts as outside")
 	assert(
 		DomeShape.holds(radius, height, radius, -352) and DomeShape.holds(radius, height, 0, -352),
 		"A shaft is fine"

@@ -15,8 +15,12 @@ local ArenaEdge = {}
 -- The wall is this many flat pieces, and the line on the ground has two to each, so it can follow the ground.
 local PIECES = 64
 local STEPS = 2 * PIECES
--- How far the wall stands above the arena's floor, far over the tallest mech, and how far it reaches into the ground.
+-- How far the wall stands above the ground, far over the tallest mech, and how far it reaches into it.
 local HIGH, DEEP = 600, 100
+-- No ground in the arena is higher over its floor than this, or deeper under it (docs/DESIGN.md, "The arena").
+local SKY, DEEPEST = 1700, 500
+-- Roblox makes no part longer than this.
+local LONGEST = 2048
 -- The black stripes are only on the stretch of the line by the camera: how many there are, their length and the room
 -- from one to the next, in studs.
 local STRIPES, STRIPE, STRIPE_EVERY = 40, 12, 24
@@ -90,7 +94,7 @@ function ArenaEdge.start()
 		for step = 1, STEPS do
 			local turn = (step - 1) / STEPS * 2 * math.pi
 			local spot = at + Vector3.new(math.cos(turn) * radius, 0, math.sin(turn) * radius)
-			local hit = workspace:Raycast(spot + Vector3.yAxis * HIGH, Vector3.yAxis * -(HIGH + DEEP), onGround)
+			local hit = workspace:Raycast(spot + Vector3.yAxis * SKY, Vector3.yAxis * -(SKY + DEEPEST), onGround)
 			-- The line stands on it, so these are the middles of the line's pieces.
 			ground[step] = Vector3.new(spot.X, (if hit then hit.Position.Y else at.Y) + LINE_HIGH / 2, spot.Z)
 		end
@@ -106,15 +110,19 @@ function ArenaEdge.start()
 			local a = at + Vector3.new(math.cos(from) * radius, 0, math.sin(from) * radius)
 			local b = at + Vector3.new(math.cos(to) * radius, 0, math.sin(to) * radius)
 			local center = (a + b) / 2
-			local height = Vector3.yAxis * ((HIGH - DEEP) / 2)
+			-- Each piece stands on its own ground: from under the lowest of it to over the highest.
+			local one, two, three = ground[2 * piece - 1].Y, ground[2 * piece].Y, ground[2 * piece % STEPS + 1].Y
+			local top = math.max(one, two, three) + HIGH
+			local tall = math.min(top - math.min(one, two, three) + DEEP, LONGEST)
+			local height = Vector3.yAxis * (top - tall / 2 - at.Y)
 			-- Facing the middle, so its width runs along the circle.
 			local facing = CFrame.lookAt(center + height, at + height)
 			local wide = (b - a).Magnitude
-			resize(walls[piece], Vector3.new(wide, HIGH + DEEP, 1))
+			resize(walls[piece], Vector3.new(wide, tall, 1))
 			put(walls[piece], facing)
 			resize(rims[piece], Vector3.new(wide + 2, 8, 3))
-			put(rims[piece], facing + Vector3.yAxis * ((HIGH + DEEP) / 2))
-			resize(posts[piece], Vector3.new(4, HIGH + DEEP, 3))
+			put(rims[piece], facing + Vector3.yAxis * (tall / 2))
+			resize(posts[piece], Vector3.new(4, tall, 3))
 			put(posts[piece], CFrame.lookAt(a + height, at + height))
 		end
 		for step = 1, STEPS do
