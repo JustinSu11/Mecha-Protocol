@@ -32,6 +32,8 @@ local SAND = Color3.fromRGB(174, 139, 93)
 local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
+local BORDER: { [string]: number? } = { fade = 0.28, faint = 0.52, trace = 0.76 }
 -- What most people in a sector of the stands wear. The tint of a segment says which sector it's in (stadium.py), and the lights
 -- there have the same hue (SECTORS in draw.py).
 local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#C4A154", "#8E6CA9", "#529EA3", "#B0564A" }
@@ -41,6 +43,8 @@ local SCREENS = 4
 -- (critique-3.md, 5, and critique-4.md, 2). For each: how wide it is, how much of its color is black, how see-through it is, and
 -- how much it shines.
 local BEAM_HEIGHT = 4000
+-- Some beams have gaps, because their color is close to that of another place: this many studs of light, and this many without.
+local LIT, UNLIT = 420, 260
 local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
@@ -66,7 +70,7 @@ export type Item = {
 	scrap: { { number } },
 	small: { Shared }?,
 	-- The light over the mast of a place.
-	beam: { at: { number }, color: string }?,
+	beam: { at: { number }, color: string, dashed: boolean? }?,
 	-- A thin tower that a mech knocks over.
 	falls: boolean?,
 	-- The ground around a wreck, for its meshes with the paint "stain".
@@ -143,9 +147,8 @@ return function(
 		local own = Color3.fromHex(item.ground.color)
 		if paint == "stain" then
 			return own
-		elseif paint == "fade" then
-			-- The strip between the place and the sand around it.
-			return own:Lerp(if list.colors then dustColor else SAND, 0.5)
+		elseif BORDER[paint] then
+			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
 			return own:Lerp(HOLE, 0.3)
 		elseif paint == "worn" then
@@ -217,31 +220,33 @@ return function(
 
 	-- The light that goes up from the mast of a place, in the place's color. Players see it over every hill, and it fades out
 	-- toward the sky.
-	local function beam(at: Vector3, color: Color3): Part
+	local function beam(at: Vector3, color: Color3, dashed: boolean?): Part
 		local foot = Instance.new("Part")
 		foot.Name = "Beam"
 		foot.Size = Vector3.one
 		hidden(foot)
 		foot.CanCollide, foot.CanQuery = false, false
 		foot.Position = at
-		local low, high = Instance.new("Attachment"), Instance.new("Attachment")
-		high.Position = Vector3.yAxis * BEAM_HEIGHT
-		low.Parent, high.Parent = foot, foot
-		for order, layer in BEAM_LAYERS do
-			local width, dark, clear, shine = table.unpack(layer)
-			local light = Instance.new("Beam")
-			light.Attachment0, light.Attachment1 = low, high
-			light.Width0, light.Width1 = width, width
-			light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
-			light.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, clear),
-				NumberSequenceKeypoint.new(0.5, clear),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			light.LightEmission, light.LightInfluence = shine, 0
-			light.ZOffset = order -- the middle in front of the edge
-			light.FaceCamera = true
-			light.Parent = foot
+		local long = if dashed then LIT else BEAM_HEIGHT / 2
+		for from = 0, BEAM_HEIGHT - long, if dashed then LIT + UNLIT else long do
+			local low, high = Instance.new("Attachment"), Instance.new("Attachment")
+			low.Position, high.Position = Vector3.yAxis * from, Vector3.yAxis * (from + long)
+			low.Parent, high.Parent = foot, foot
+			for order, layer in BEAM_LAYERS do
+				local width, dark, clear, shine = table.unpack(layer)
+				local function see(height: number): number
+					return clear + (1 - clear) * math.clamp(height / BEAM_HEIGHT * 2 - 1, 0, 1)
+				end
+				local light = Instance.new("Beam")
+				light.Attachment0, light.Attachment1 = low, high
+				light.Width0, light.Width1 = width, width
+				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
+				light.Transparency = NumberSequence.new(see(from), see(from + long))
+				light.LightEmission, light.LightInfluence = shine, 0
+				light.ZOffset = order -- the middle in front of the edge
+				light.FaceCamera = true
+				light.Parent = foot
+			end
 		end
 		return foot
 	end
@@ -307,7 +312,7 @@ return function(
 			solid.Parent = model
 		end
 		if item.beam then
-			beam(vector(item.beam.at), Color3.fromHex(item.beam.color)).Parent = model
+			beam(vector(item.beam.at), Color3.fromHex(item.beam.color), item.beam.dashed).Parent = model
 		end
 		local simple = backdrop(item.name, CFrame.identity)
 		if simple then

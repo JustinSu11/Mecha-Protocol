@@ -1,5 +1,7 @@
-"""What the mechs left on the open ground: the footprints of one that walked over it, the marks of one that drove, the earth they
-pushed to the sides of the roads, and spots of oil and soot. Footprints and marks run in long rows (put_tracks in arena_places.py), so the ground tells that something as large as a player's mech was there before.
+"""What the mechs left on the open ground: the marks of one that drove over it, the earth they pushed to the sides of the roads, and spots
+of oil and soot. The marks run in long rows (put_tracks in arena_places.py), so the ground tells that something as large as a player's
+mech was there before. Footprints run in rows too, but they are pressed into the ground itself (arena_ground.luau), because a mesh of one
+looks like a lid on the sand. LONG, STEP and BESIDE are theirs.
 
 Looked at before drawing: the long tracks that lead the eye along the roads of Mad Max (docs/maps/arena-critique.md has the
 link). A foot is 32 studs long and 22 wide in the game, as that of a mech of normal size, and a step 60. Sizes here are studs of the drawn
@@ -11,10 +13,8 @@ import random
 
 import draw  # noqa: F401  It loads Blender.
 import bmesh
-import numpy as np
 from mathutils import Vector, noise
-from rocks import FOOT, FOOT_BARS, finished, outside_foot
-from skimage import measure
+from rocks import finished
 
 # A foot is this long, a step goes this far ahead, and each foot comes down this far beside the line.
 LONG, STEP, BESIDE = 12.8, 24, 11
@@ -22,58 +22,6 @@ LONG, STEP, BESIDE = 12.8, 24, 11
 PIECE, WIDE, APART = 36, 5.6, 9
 # A ridge of earth beside a road is this long.
 BANK = 40
-
-
-def outline(grown=0.0):
-    """The line around a foot (rocks.py), or one this much outside of it, in even steps."""
-    axis = np.linspace(-15, 15, 151)
-    line = max(measure.find_contours(outside_foot(*np.meshgrid(axis, axis)), grown), key=len)[:-1]
-    line = np.c_[line[:, 1], line[:, 0]] * (axis[1] - axis[0]) + axis[0]
-    along = np.r_[0, np.cumsum(np.hypot(*np.diff(np.r_[line, line[:1]], axis=0).T))]
-    closed, steps = np.r_[line, line[:1]], np.linspace(0, along[-1], 65)[:-1]
-    return [Vector((np.interp(s, along, closed[:, 0]), np.interp(s, along, closed[:, 1]), 0)) for s in steps]
-
-
-def footprints():
-    """Two steps, left and right: the flat floor of each, the darker bars that its sole pressed into it, and the earth around it
-    that was pushed up."""
-    rim, hole, deep = bmesh.new(), bmesh.new(), bmesh.new()
-    size, pick, foot = LONG / 20, random.Random(5), outline()
-    around = outline(3.4)
-    for side in (1, -1):
-        turned = math.radians(side * 5)
-        middle = Vector((-side * STEP / 2, side * BESIDE, 0))
-
-        def put(p, z=0.0, turned=turned, middle=middle):
-            x, y = p.x * math.cos(turned) - p.y * math.sin(turned), p.x * math.sin(turned) + p.y * math.cos(turned)
-            return middle + Vector((x * size, y * size, z))
-
-        hole.faces.new([hole.verts.new(put(p, 0.26)) for p in foot])
-        for ahead in FOOT_BARS:
-            wide = next(wide for at, long, wide in FOOT if abs(ahead - at) < long) - 1.3
-            ends = [(-0.75, -wide), (0.75, -wide * pick.uniform(0.85, 1)), (0.75, wide), (-0.75, wide * pick.uniform(0.85, 1))]
-            deep.faces.new([deep.verts.new(put(Vector((ahead + x, y, 0)), 0.32)) for x, y in ends])
-        rows = []
-        for p in foot:
-            far = min(around, key=lambda q: (q - p).length_squared) - p  # from the edge of the hole to the foot of the rim
-            rough = noise.noise(p * 0.5 + Vector((side * 9, 0, 0)))
-            high = max(0.0, 0.42 + rough * 0.7 + pick.uniform(-0.06, 0.06))  # none where the ground was soft
-            wide = 0.7 + high * 0.55
-            rows.append(
-                [put(p, 0.2), put(p + far * 0.22, 0.2 + high), put(p + far * 0.55 * wide, 0.12 + high * 0.55), put(p + far * wide, -0.5)]
-            )
-        verts = [[rim.verts.new(p) for p in row] for row in rows]
-        for row, other in zip(verts, verts[1:] + verts[:1]):
-            for k in range(3):
-                rim.faces.new((row[k], row[k + 1], other[k + 1], other[k]))
-        for _ in range(10):  # clods that flew out
-            a, far, s = pick.uniform(0, 6.28), pick.uniform(13, 17), pick.uniform(0.2, 0.5)
-            spot = put(Vector((math.cos(a) * far, math.sin(a) * far * 0.85, 0)), s * 0.2)
-            corners = [rim.verts.new(spot + Vector([pick.uniform(-1, 1) * s for _ in range(3)])) for _ in range(9)]
-            hull = bmesh.ops.convex_hull(rim, input=corners)
-            gone = {v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}
-            bmesh.ops.delete(rim, geom=list(gone), context="VERTS")
-    return [(rim, "clod"), (hole, "print"), (deep, "deep")]
 
 
 def treads(ends):
@@ -194,7 +142,6 @@ def marks():
     """The pieces, each as its name and its meshes with their paints. wrecks.luau gives them the color of the ground they lie on."""
     made = []
     pieces = {
-        "Footprints": footprints(),
         "Treads": treads(False),
         "TreadsEnd": treads(True),
         "Bank1": bank(1),

@@ -45,7 +45,7 @@ import rocks
 import stadium
 import wrecks
 from draw import LIGHTS, STONE
-from wrecks import GROW
+from wrecks import BORDER, GROW
 
 SIZE = 2048
 # How far the box around each mesh reaches from the middle of its piece. A wreck stands up to 5,100 studs from the middle of the
@@ -191,7 +191,7 @@ def loaded(wreck):
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", "fade", "print", "worn", "deep") else ():
+        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
@@ -569,7 +569,7 @@ def plain_colors(wreck, cut):
         "stone_low": brighter(0.82),
         "sand": "#%02x%02x%02x" % COLORS[0],
         "stain": own,
-        "fade": own,
+        **dict.fromkeys(BORDER, own),
         "clod": own,
         # The bottom of a footprint, and the eye that still burns.
         "print": "#352c27",

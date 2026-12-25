@@ -177,19 +177,23 @@ def rock():
     small, small_side, small_up, tilted, _ = broken(1500, 0.8, 81, 0.004)
     # The small pieces show where the face of a big one broke off, and the rest of it is worn smooth.
     raw = smooth(-0.5, 1.1, soft(0.1, 91, (1, 0.6)) + soft(0.03, 92) * 0.3)
-    height = big * 0.0065 + (big_side + big_up * 0.4) * 0.007
+    height = big * 0.0034 + (big_side + big_up * 0.4) * 0.0075
     height += (mid * 0.0026 + (mid_side + mid_up * 0.5) * 0.0034) * (0.35 + 0.65 * raw)
     height += (small * 0.0008 + (small_side + small_up) * 0.0011) * raw
     pits = rough(0.03, 68, (1.15, 0.85), 6)
     fine = rough(0.004, 70, octaves=3)
     height = ndimage.gaussian_filter(height, 1.5, mode="wrap") + pits * 0.0006 + fine * 0.00012
-    # A few deep cracks between the big pieces, open in one place and closed in the next.
-    open_ = smooth(0.35, 1.5, soft(0.07, 94, (1, 0.5)))
-    crack = open_ * smooth(0.05 + 0.03 * open_, 0.0, far)
-    height -= crack * 0.0036
+    # The layers that the sand was laid down in: thin beds that run across the pieces.
+    beds = soft(0.006, 95, (9, 1)) * 0.6 + soft(0.016, 96, (7, 1))
+    height += beds * 0.00022
+    # A few cracks between the big pieces, from a hair to 3 studs wide, and closed over most of their length. Lines that are all
+    # as wide and as dark as each other look like pen strokes on the cliff.
+    open_ = smooth(0.7, 2.2, soft(0.06, 94, (1, 0.5)))
+    crack = open_ * smooth(0.02 + 0.16 * open_**1.5, 0.0, far)
+    height -= crack * 0.003
     light = 0.8 * (1 + turned * 0.05 + (leant * 0.055 + mid * 0.03) * (0.35 + 0.65 * raw) + tilted * 0.03 * raw)
-    light = light * (1 + pits * 0.022 + fine * 0.016) - crack * 0.08
-    return light * shade(height, 0.26), height, 0.03
+    light = light * (1 + pits * 0.022 + fine * 0.016 + beds * 0.018) - crack * 0.04
+    return light * shade(height, 0.13), height, 0.03
 
 
 def stone():
