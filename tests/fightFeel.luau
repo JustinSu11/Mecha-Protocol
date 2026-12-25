@@ -19,6 +19,8 @@ assert(after(0.7, 0.3) > 0 and after(0.7, 0.3) < 0.7)
 assert(after(0.7, 0.8) < 1e-9 and after(0.25, 0.8) == 0)
 -- Quick hits, five a second, make a steady glow. Blinking red more than three times a second can hurt some people.
 assert(after(FightFeel.flash(0.001), 0.2) >= 0.25, "A machine gun's hits make the screen blink")
+-- So do mechs that keep pushing each other, which trade a hit every half second. A hit can show a frame or two late.
+assert(after(FightFeel.flash(0.001), 0.5 + 2 / 60) >= 0.25, "Two mechs that push each other make the screen blink")
 
 -- The pulse only runs between the danger line and the explosion.
 assert(FightFeel.pulse(1, 0) == 0 and FightFeel.pulse(0.41, 0.3) == 0)

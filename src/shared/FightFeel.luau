@@ -22,8 +22,8 @@ FightFeel.DANGER = 0.4
 -- Seconds a flash takes to fade from its strongest.
 local FADE = 0.6
 -- Seconds after a hit in which a flash stays at least at its weakest. Hits that come quicker than this, such as a
--- machine gun's, make one steady glow and don't blink.
-local HOLD = 0.4
+-- machine gun's, make one steady glow and don't blink. Two mechs that lean on each other trade a hit every half second.
+local HOLD = 0.55
 local WEAKEST_FLASH, STRONGEST_FLASH = 0.25, 0.7
 local PULSE, PULSE_SWING = 0.12, 0.12
 -- Pulses a second.
