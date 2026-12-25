@@ -16,7 +16,8 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
    - The counts of SHARED1.md step 2.
 2. **Save once: the backup.** Its version number.
 3. **Old map copies out:** `old-copies.luau` with `DELETE = true`. Nine, never `OldPartModels`. The count of ServerStorage falls by about 140,199.
-4. **Arena:** `[branch and JOB]`. ScrapyardKit with an empty Modules folder is right afterwards.
+4. **Arena:** `tmp/arena-place`, 4cbf5e75 or newer, its JOB.md, about 25 minutes. Only with Justin's typed yes from after they saw its Roblox pictures. Finished with `done`
+   before the hangar starts. ScrapyardKit with an empty Modules folder is right afterwards.
 5. **Hangar:** `tmp/hangar-place`, 0ac7e82b, its JOB.md. It took 43 seconds in the local copy. In this place it finds the hangar by itself, don't set `MechaHangarCopy`.
 6. **Last models:** `tmp/weak-swap-2`, c25dde98 or newer, `SWAP.md`. All four plugins have to answer before anything changes. Its local test passed on 12-25, 09:45 UTC:
    234 old models out, 369 in, so 135 more than before, `WEAK ok: 369 of 369 models` and `PILOT done: 8 of 8 looks`. About 25 minutes, the swap itself 7.
