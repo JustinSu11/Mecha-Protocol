@@ -1,5 +1,7 @@
 --!nocheck
 -- Every mech of the melee test, as plain tables. Runs in Lune.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
 local LoadTestBuild = require("../../src/shared/LoadTestBuild")
 local MechLayout = require("../../src/shared/MechLayout")
 local ReadyBuilds = require("../../src/shared/ReadyBuilds")
@@ -103,48 +105,9 @@ local function with(build: { any }, id: string): { any }
 	return tidy
 end
 
--- The same mech with four machine guns instead of its blades or arms, the strongest four guns of this grade up close, and
--- cubes on `tops`, so that it has about as much Power. `at` has the cells of the cubes that carry the guns, on the right.
-local function gunned(build: { any }, at: { { number } }, tops: { { number } }): { any }
-	local new, moved = {}, {}
-	for index, placed in build do
-		if placed.id ~= "JunkBlade" and placed.id ~= "JunkFist" then
-			local copy = table.clone(placed)
-			copy.parent = placed.parent and assert(moved[placed.parent], "held by a weapon")
-			table.insert(new, copy)
-			moved[index] = #new
-		end
-	end
-	local function find(x: number, y: number, z: number): number?
-		for index, placed in new do
-			local wide = if string.find(placed.id, "Frame") then 1 else 0
-			local cell = placed.cell
-			local isIn = x >= cell.x and x <= cell.x + wide and y >= cell.y and y <= cell.y + wide
-			if isIn and z >= cell.z - wide and z <= cell.z and MechLayout.holds(placed.id) then
-				return index
-			end
-		end
-		return nil
-	end
-	for _, cell in tops do
-		local x, y, z = table.unpack(cell)
-		local under = assert(find(x, y - 1, z), `nothing under {x} {y} {z}`)
-		table.insert(new, { id = "CompactJunkCube", parent = under, cell = { x = x, y = y, z = z }, face = 1 })
-	end
-	for _, cell in at do
-		local x, y, z = table.unpack(cell)
-		-- On Gorilla the shoulders carry them, its fifth and sixth part.
-		local right = assert(find(x, y, z) or 5, `nothing at {x} {y} {z}`)
-		local left = assert(find(-1 - x, y, z) or 6, `nothing at {-1 - x} {y} {z}`)
-		local id = "JunkMachineGun"
-		table.insert(new, { id = id, parent = right, cell = { x = x + 1, y = y, z = z }, face = 4 })
-		table.insert(new, { id = id, parent = left, cell = { x = -2 - x, y = y, z = z }, face = 3, turn = 2 })
-	end
-	local problems = MechLayout.problems(new)
-	assert(#problems == 0, table.concat(problems, ", "))
-	assert(#MechLayout.tidy(new) == #new, "a part would come off")
-	return new
-end
+-- Mechs with four machine guns on the bodies of the melee mechs, with cubes for the rest, so that they have as much Power.
+-- The simulation in `sim` made them: `gunCarBig` and `gunWalkerBig` for Buzzsaw, `gunCar` and `gunWalker` for Gorilla.
+local enemies = serde.decode("json", fs.readFile("tmp/melee-studio/enemies.json"))
 
 local ready = {}
 for _, entry in ReadyBuilds.list do
@@ -163,15 +126,10 @@ local builds: { [string]: any } = {
 for _, grade in GRADES do
 	builds["look" .. grade] = with(starter(), grade .. "Cloak")
 end
-local tops = {}
-for _, z in { 0, 1, 2 } do
-	for y = 1, 3 do
-		table.insert(tops, { 0, y, z })
-		table.insert(tops, { -1, y, z })
-	end
+for name, build in enemies do
+	assert(#MechLayout.problems(build) == 0 and #MechLayout.tidy(build) == #build, name)
+	builds[name] = build
 end
-builds.gunCar = gunned(ready.buzzsaw, { { 0, 5, -3 }, { 0, 2, 1 } }, tops)
-builds.gunWalker = gunned(ready.gorilla, { { 2, 1, 0 }, { 2, 2, 0 } }, {})
 builds.lookRailgun = with(starter(), "ForbiddenRailgun")
 builds.lookSeeker = with(starter(), "CataclysmSeeker")
 builds.lookHuge = huge()

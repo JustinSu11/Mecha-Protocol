@@ -96,7 +96,7 @@ local function nearest(mech: Model, other: Model): number
 	return least
 end
 
-type Arm = { name: string, good: boolean? }
+type Arm = { name: string, good: boolean?, apart: number? }
 local function duel(index: number, melee: string, other: string, round_: number, arm: Arm?)
 	-- Far from the arena, or bots walk around the wrecks that stand on the ground under this floor.
 	local middle = Vector3.new(20000 + index * 900, FLOOR, 0)
@@ -113,8 +113,9 @@ local function duel(index: number, melee: string, other: string, round_: number,
 		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, 1150), 1),
 		block(Vector3.new(90, 600, 400), middle + Vector3.new(-390, 300, -1150), 1),
 	}
-	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, APART / 2)), false)
-	local ground = CFrame.new(middle + Vector3.new(0, 1, -APART / 2)) * CFrame.Angles(0, math.pi, 0)
+	local apart = if arm and arm.apart then arm.apart else APART
+	local one = spawnMech(`Melee{index}`, builds[melee], CFrame.new(middle + Vector3.new(0, 1, apart / 2)), false)
+	local ground = CFrame.new(middle + Vector3.new(0, 1, -apart / 2)) * CFrame.Angles(0, math.pi, 0)
 	local two = spawnMech(`Other{index}`, builds[other], ground, false)
 	for _, fighter in { one, two } do
 		local skill = table.clone(BotBrain.skill(if arm and arm.good then 1 else 0.5))
@@ -274,20 +275,30 @@ local function watchFrom(at: Vector3)
 	end
 end
 
--- Buzzsaw and Gorilla against mechs with guns on the same body and with as much Power, and against `full`. "medium": both
--- sides are bots of medium skill. "good": both are the best bots, and the melee mech never lets go, as a player wouldn't.
-local LEVELS: { Arm } = { { name = "medium" }, { name = "good", good = true } }
+-- Buzzsaw and Gorilla against mechs with guns and as much Power, from three distances and cloaked. "medium": both sides are
+-- bots of medium skill. "good": both are the best bots, and the melee mech never lets go, as a player wouldn't.
+local ENEMIES = { buzzsaw = { "gunCarBig", "gunWalkerBig" }, gorilla = { "gunCar", "gunWalker" } }
 local function runEqual()
 	watchFrom(Vector3.new(20900, FLOOR + 60, 0))
 	local jobs: { { any } } = {}
 	for run = 1, 4 do
-		for _, other in { "gunCar", "gunWalker", "full" } do
-			for _, melee in { "buzzsaw", "buzzsawCloak", "gorilla", "gorillaCloak" } do
-				for _, level in LEVELS do
-					if other ~= "full" or level.good then
-						table.insert(jobs, { melee, other, run, level })
+		for _, level in { "good", "medium" } do
+			for melee, others in ENEMIES do
+				for _, other in others do
+					for _, apart in { 1500, 700, 350, 0 } do
+						if level == "good" or run <= 2 then
+							local arm =
+								{ name = `{level}-{if apart == 0 then "cloaked" else apart}`, good = level == "good" }
+							arm.apart = if apart == 0 then 1500 else apart
+							table.insert(jobs, { if apart == 0 then `{melee}Cloak` else melee, other, run, arm })
+						end
 					end
 				end
+			end
+		end
+		if run <= 3 then
+			for melee in ENEMIES do
+				table.insert(jobs, { melee, "guns", run, { name = "small-700", good = true, apart = 700 } })
 			end
 		end
 	end
