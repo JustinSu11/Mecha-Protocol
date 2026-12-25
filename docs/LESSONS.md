@@ -674,11 +674,11 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
 - **Repeats:** 0
 
-### L77. In a film nothing jumps, not the sound and not the color
+### L77. In a film nothing jumps, not the picture, not the sound and not the color
 
-- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next.
-- **Sure:** my reading
-- **Do:** Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start.
+- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next. An hour later he saw that the picture still had cuts: we had smoothed the sound and the color, and left the camera jumping from shot to shot. The whole film has to be one smooth animation.
+- **Sure:** yes
+- **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
 - **From:** Justin, 2026-12-25
-- **Check:** by eye: Claude measures the biggest color step between two pictures and every place where a sound stops dead, before Justin sees a film
-- **Repeats:** 0
+- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
+- **Repeats:** 1
