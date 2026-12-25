@@ -1,0 +1,70 @@
+# The one version as a whole, in a local copy (about 75 minutes, then 40 minutes of frame rate)
+
+This is the version that Justin publishes. Each piece was tried alone or in groups. Nobody has seen all of it together, so look at it like a player who
+wants to find a bug, and like Justin and Danny play: huge, lopsided mechs full of guns, legs close together, watching others after a defeat.
+
+Rules: own window, own local file. Never open, change, save or publish the shared place. Upload nothing. Don't fix the game: write down what is wrong.
+Before you open the window: 20 GB free on C, 17 GB of memory free, at most one other window. Stop Play below 5 GB free. No lune tests there. Never press
+MAKE ME A NEW PLAYER, SHUT DOWN or anything that costs Robux, never confirm a Roblox purchase window. Don't set the attributes `MatchServers` or `Bracket`.
+No screen recording. Pictures only of the Studio view. Take your plugins out of the Plugins folder as soon as your window is open.
+
+## A. Make the file (25 minutes)
+
+1. Fresh folder. `git fetch origin tmp/everything-round tmp/hangar-place tmp/weak-swap-1 tmp/flying-playtest tmp/cloaks-swap tmp/yard-test`, `git archive` each.
+2. Copy `everything-arena.rbxl` (path in the message) to `everything-map.rbxl`. Plugins folder: `HangarPlace.rbxmx`, `WeakSwap.rbxmx`, `flyingswap.rbxmx`,
+   `CloakSwap.rbxmx`. Open the copy.
+3. In Edit, one after the other, and keep all lines:
+   - `workspace:SetAttribute("MechaHangarCopy", true)`, then `workspace:SetAttribute("MechaHangar", "build")`. Wait for `HANGAR OK, build`, then `"done"`.
+   - `tmp-weak-swap/swap.luau`, wait for `WEAK ok: 104 of 104 models`, then `done.luau`.
+   - `workspace:SetAttribute("BuildFlyingModels", true)`: 54 models, no `KEPT`, no `FAILED`.
+   - `tmp-cloaks-swap/swap.luau`: `CLOAK ok: 18 of 18 models`.
+   On a WRONG line: write me the lines at once and go on with the next one.
+   **Write down the seconds of each. The same steps run in the shared place later, so say what was awkward.**
+4. Take the attributes of these steps away, save the file, close the window.
+5. In the folder of `tmp/everything-round`: `rojo build default.project.json -o ../code.rbxl`, then
+   `lune run tmp/everything-round/place.luau ../everything-map.rbxl ../code.rbxl ../everything-test.rbxl`.
+   In Play, Output has to show `HEAL ready`, `PACE ready`, `STORM ready`, `GIVE ready` and `SOUND ready`. Keep every red error, and every line that starts with HEAL, PACE,
+   STORM, MELEE, CLOAK, SOUND or GIVE.
+
+`workspace:SetAttribute("GiveBuild", "<name>")` on the server puts a test mech into your slot while you are docked. The names are in the line `GIVE ready`.
+
+## B. A player's evening on the PC (real mouse and keys, no god mode)
+
+`Workspace.FightSeconds = 200` on the server.
+
+6. **Arrive.** Spawn, look around, walk to the rig, to the build desk and out to the yard. Is anything gray, floating, dark, or in the way? Do the menu
+   (SHOP, MENU, SETTINGS), the boards, the big screens and the light fit? Pictures: first view, bay from the rig, yard from the gate.
+7. **Buy and read.** One free crate, one crate page with its odds, the parts window of a grade 9 and a grade 12 part. The grades are called Meltdown and
+   Calamity everywhere. Is Forbidden or Cataclysm still written as a grade anywhere? Nothing may be sold as a hover pad.
+8. **Build.** Open the builder with the starter mech. Add a rotor, a wing on both sides, a cloaking part. Do they show their models, do the wings mirror?
+   Undo, save. Copy Buzzsaw from the archive: the copied line can be read and COPY stays in view.
+9. **Yard.** Climb in, ride the lift, drive out. TEST, shoot two targets, cloak on and off. Boost with thrusters.
+10. **Match 1 with Buzzsaw.** Press FIGHT in the yard. Loading screen, lift up, walls sink. Do all bots get out and drive? Fight: cut one, kill repair
+    shows. Drive over small houses. Read the closing edge: the line lies on the hills, the wall has no gap to the ground. Stay to the end if you can.
+    A won fight never says MECH DESTROYED. Results, reward window: **with it open, press E at the rig. It closes by itself and FIGHT is free.**
+11. **Match 2, straight after,** with `GiveBuild = "cross"` (33 cubes each way). Before FIGHT: does it stand in the dock, does the camera see it, does
+    the lift carry it, does it get through the gate? In the arena: does it come up whole, walk uphill, get stuck anywhere? Then let bots take it apart
+    (`SetAttribute` on the server or just stand still). WRECKED BY, watch two others for 20 seconds each, climb in again.
+12. **Match 3, flying,** with `GiveBuild = "bigPlane"`, then in the yard only `"fourRotor"` and `"lopsided"`. Take off, turn, dive, land, hit a hill, fly over the closing
+    edge and back, fly as high as it goes. Does the camera stay outside the mech and the ground? Does the speed feel in hand? In the yard: fly against the dome.
+13. **Leave in the middle.** Match 4: get out of the mech and go back to the hangar in the middle of the fight. Paid what was earned until then, no
+    bonus. FIGHT again right away: it says when it works again, or starts.
+14. **Yardgiant and yardlopsided** in the yard: spawn, climb in, drive, get out, build desk. Same questions as in 11.
+15. OUTFIT: two things on, save, wear, match start and return: still on.
+
+## C. Phone, tablet, controller (pick the device BEFORE Play)
+
+16. Smallest iPhone, sideways: hangar with the menu open and shut, builder, a fight with the starter mech and with the flyer (are up and down reachable?),
+    results. The same phone upright: hangar, shop page, fight. iPad upright: shop and builder. Pictures of all.
+17. Controller (Studio's controller emulator): from spawn through MENU, build desk, FIGHT, a shot, the results and back, without a mouse.
+
+## D. Frame rate with 32 mechs (nothing else in Play on this PC, I say when)
+
+18. `tmp/yard-test/SPEED.md` (branch `tmp/yard-test`) with `everything-map.rbxl` plus the code. All YARDSPEED lines.
+19. The arena's cameras come in a separate message.
+
+## Report
+
+After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
+that looks wrong: what a player sees, a picture, and how to see it again. Push the lines and pictures (`.jpg`) to `tmp-everything-round/` on your branch, no names of
+people, no IDs, no tokens. Close only your window.
