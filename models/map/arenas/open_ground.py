@@ -17,6 +17,7 @@ from scipy import ndimage
 import arena_export
 import arena_land
 import arena_places
+import footing
 import standing as S
 import wrecks
 from looks import LOOKS
@@ -64,9 +65,13 @@ def dunes(land, taken, wet):
     added = arena_land.drifts(land["h"], land["road"], land["pads"], land["sites"][:, :3]) - land["h"]
     far = ndimage.distance_transform_edt(~(taken | wet)) * CELL
     added *= np.clip((far - 10) / 30, 0, 1)
-    height = land["h"] + added
+    return raise_to(land, land["h"] + added)
+
+
+def raise_to(land, height):
+    """The new ground, and how steep it is where it changed."""
     slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, CELL))))
-    return height, np.where(added > 0, slope, land["slope"])
+    return height, np.where(height > land["h"], slope, land["slope"])
 
 
 class Places:
@@ -105,6 +110,13 @@ def upright(place):
     return {"piece": SHARED.get(place["piece"], place["piece"]), "at": at, "kind": kind, **more}
 
 
+def frame_of(thing):
+    """Where a thing of fixed.json stands, as a matrix."""
+    frame = Matrix(np.array(thing["at"][3:]).reshape(3, 3).tolist()).to_4x4()
+    frame.translation = thing["at"][:3]
+    return frame
+
+
 def fill(name, land, kinds):
     """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
     materials and colors of the ground. Everything else goes into <map>/open.json."""
@@ -127,6 +139,8 @@ def fill(name, land, kinds):
 
     ground = arena_places.Land(run + "land.npz")
     seen = copy.copy(ground)
+    # Many lifts of these maps stand behind rocks, and along the stands is where they see farthest.
+    seen.inward = 2.0
     seen.height = raised(ground.height, solids)
     middle = arena_places.boxes(S.lm, S.LM).reshape(-1, 3)
     x, y = (middle[:, :2].min(0) + middle[:, :2].max(0)) / 2
@@ -138,7 +152,10 @@ def fill(name, land, kinds):
     arena_places.put_robots(robots, goals)
     things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
     land["faces"] = np.array(arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float)
+    stand = [(thing["piece"], frame_of(thing)) for thing in fixed + [upright(place) for place in robots.fixed] if thing["kind"] == "wall"]
+    land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
     np.savez(run + "land.npz", **land)
+    ground = arena_places.Land(run + "land.npz")
 
     places, dry = Places(ground), ~disks(things, 14)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
@@ -158,7 +175,6 @@ def fill(name, land, kinds):
         middles(ground.slope),
         ground.roads,
         middles(second.astype(float)) >= 0.5 if second.any() else None,
-        plain=False,
         lifts=np.c_[ground.pads, land["faces"]],
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)

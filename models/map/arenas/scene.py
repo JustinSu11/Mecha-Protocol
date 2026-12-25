@@ -1,5 +1,5 @@
 """Dresses and renders the seven arenas: python3 -W ignore scene.py <map> <view,view,...> [samples] [width]  -> <map>/<view>.jpg
-Views: air, hero, loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
+Views: air, hero, lifts, loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
 import sys, os, math, json, fcntl, time, importlib, importlib.util, warnings
@@ -62,7 +62,7 @@ def painted():
     middles = arena_export.middles
     second = middles(LAND["second"].astype(float)) >= 0.5 if "second" in LAND else None
     lifts = np.c_[LAND["pads"], LAND["faces"]]
-    kind = arena_export.paint(middles(LAND["h"]), middles(LAND["slope"]), LAND["roads"], second, plain=False, lifts=lifts)
+    kind = arena_export.paint(middles(LAND["h"]), middles(LAND["slope"]), LAND["roads"], second, lifts=lifts)
     kind = np.pad(kind, ((0, 1), (0, 1)), mode="edge")
     soft = lambda *of: nd.gaussian_filter(np.isin(kind, of).astype(np.float32), 0.8)
     e = arena_export
@@ -1416,6 +1416,30 @@ def place_mechs_play(x, y, fwd):
             mech(px, py, fwd + h, OTHERS[(k + 1) % len(OTHERS)])
 
 
+def lift_views(count=8):
+    """What players see when they come up: one picture from each of some lifts, on one sheet."""
+    from PIL import Image
+
+    faces, wide, high = LAND["faces"], WIDE // 2, WIDE * 9 // 32
+    sheet = Image.new("RGB", (wide * 4, high * math.ceil(count / 4)))
+    scene.render.resolution_x, scene.render.resolution_y = wide, high
+    for index, lift in enumerate(range(0, len(faces), len(faces) // count)):
+        (x, y), fwd = LAND["pads"][lift], float(faces[lift])
+        before = set(scene.collection.objects)
+        mech(x, y, fwd, OTHERS[index % len(OTHERS)])
+        fx, fy = math.cos(math.radians(fwd)), math.sin(math.radians(fwd))
+        z = ground(x, y) + 66
+        camera((x - fx * 92, y - fy * 92, z), (x + fx * 500, y + fy * 500, z - 25), 84)
+        scene.render.filepath = f"{OUT}/lift.jpg"
+        bpy.ops.render.render(write_still=True)
+        with Image.open(scene.render.filepath) as picture:
+            sheet.paste(picture, (index % 4 * wide, index // 4 * high))
+        for o in set(scene.collection.objects) - before:
+            if o is not scene.camera:
+                bpy.data.objects.remove(o)
+    sheet.save(f"{OUT}/lifts.jpg", quality=90)
+
+
 # ---------------------------------------------------------------- render
 def set_haze(far):
     for m in bpy.data.materials:
@@ -1499,6 +1523,10 @@ def main():
             shots["scale"] = SCALE.get(MAP) or (found[0][1:] if found else None)
     for v in VIEWS:
         if v == "find" or (v == "scale" and not shots["scale"]):
+            continue
+        if v == "lifts":
+            set_haze(46000.0)
+            lift_views()
             continue
         mechs_before = set(scene.collection.objects)
         set_haze(110000.0 if v == "air" else 46000.0)

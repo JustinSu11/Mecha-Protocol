@@ -78,6 +78,9 @@ def boxes(wreck, frame):
 
 
 class Land:
+    # How much a lift likes to look toward the middle of the arena.
+    inward = 0.25
+
     def __init__(self, path):
         with np.load(path) as land:
             self.height, self.slope, self.road = land["h"], land["slope"], land["road"]
@@ -589,7 +592,6 @@ def painted(land, turns):
         middles(land.height),
         middles(land.slope),
         land.roads,
-        plain=False,
         earth=land.earth[:-1, :-1],
         lifts=np.c_[land.pads, turns],
     )
@@ -955,8 +957,7 @@ class View:
         around = lambda v: ndimage.convolve1d(v, fan / fan.sum(), mode="wrap")
         self.good = around(np.minimum(self.seen, 1500) / 1500) * 2.2 - around(self.close) * 3
         self.good += around((land.road[rows, columns] < 60)[:, FAR < 420].any(1).astype(float)) * 0.5
-        # Toward the middle of the arena, if nothing else decides.
-        self.good += 0.25 * np.cos(WAYS - math.atan2(-y, -x))
+        self.good += land.inward * np.cos(WAYS - math.atan2(-y, -x))
 
     def way(self, goal):
         return math.atan2(goal[1] - self.at[1], goal[0] - self.at[0])
