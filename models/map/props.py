@@ -76,22 +76,55 @@ def walls(w, long, wide, high, paint="bone", kind="concrete"):
     w.box(paint, kind, (long, wide, high), move(0, 0, high / 2), bare="bt")
 
 
-def cottage(w):
+def cottage(w, roof="slate", chimney=2.4):
     walls(w, 9, 7, 3.2, "any")
     windows(w, 9, 7, 1.1)
-    gable(w, 9, 7, 3.2, 3, "slate", ends="any")
-    w.box("red", "concrete", (0.9, 0.9, 3), move(2.4, 1.2, 5.6))
+    gable(w, 9, 7, 3.2, 3, roof, ends="any")
+    if chimney:
+        w.box("red", "concrete", (0.9, 0.9, 3), move(chimney, 1.2, 5.6))
     door(w, move(0.6, -3.5) @ turn(-90))
     w.box("slate", "steel", (3, 1.8, 0.15), move(0.6, -4.4, 2.7))
 
 
-def house(w):
+def cottage2(w):
+    """With a green roof, its chimney at the other end, and a shed."""
+    cottage(w, "old_sage", -2.8)
+    shed(w, 4.5, 0.4, 3.4, 4.6, 2.3, "rusted")
+
+
+def cottage3(w):
+    """With a brown roof and no chimney."""
+    cottage(w, "rusted", None)
+
+
+def shed(w, x, y, long, wide, high, roof):
+    """Boards against the end of a house, under a roof that leans on it."""
+    w.box("bone", "corrugated", (long, wide, high), move(x + long / 2, y, high / 2), bare="b")
+    w.box(roof, "ribbed", (long + 0.7, wide + 0.6, 0.18), move(x + long / 2 + 0.2, y, high + 0.4) @ turn(13, "Y"))
+
+
+def house(w, roof="red", chimney=-3):
     walls(w, 11, 8, 6, "any")
     windows(w, 11, 8, 0.9)
     windows(w, 11, 8, 3.8)
-    gable(w, 11, 8, 6, 3.4, "red", ends="any")
-    w.box("red", "concrete", (1, 1, 3.4), move(-3, -1.4, 8.6))
+    gable(w, 11, 8, 6, 3.4, roof, ends="any")
+    if chimney:
+        w.box("red", "concrete", (1, 1, 3.4), move(chimney, -1.4, 8.6))
     door(w, move(0, -4) @ turn(-90))
+
+
+def house2(w):
+    """With a yellow roof, its chimney at the other end, and a shed."""
+    house(w, "old_ochre", 3.4)
+    shed(w, 5.5, 1.0, 3.6, 5.2, 2.6, "slate")
+
+
+def house3(w):
+    """With a gray roof and a hole in it, where the beams show."""
+    house(w, "slate", None)
+    w.box("dark", "machine", (2.6, 0.12, 1.9), move(-2.4, -2.6, 7.35) @ turn(40, "X"))
+    for x in (-3.3, -2.4, -1.5):
+        w.box("rusted", "steel", (0.16, 0.2, 2.1), move(x, -2.72, 7.4) @ turn(-49.6, "X"))
 
 
 def ruin(w):
@@ -324,7 +357,8 @@ def bus(w):
 
 def truck(w, cab="bone"):
     """A truck with a freight container. `cab` is the paint of its cab."""
-    w.box("any", "corrugated", (11.5, 2.5, 2.7), move(-2, 0, 2.6), ends="doors")
+    # No letters: several trucks stand side by side.
+    w.box("any", "ribbed", (11.5, 2.5, 2.7), move(-2, 0, 2.6), ends="doors")
     w.box("slate", "steel", (15, 1.1, 0.4), move(-0.6, 0, 0.95))
     # The cab: a windscreen that leans back over the grille, windows in its doors, and a spoiler on its roof.
     w.box(cab, "calm", (2.3, 2.5, 1.35), move(5.55, 0, 1.5), cut=0.08)
@@ -818,7 +852,7 @@ def frame_house(w):
 PROPS = {
     f.__name__: f
     for f in (
-        cottage, house, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
+        cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, beacon,
     )

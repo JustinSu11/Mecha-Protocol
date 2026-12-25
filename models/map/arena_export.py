@@ -1,6 +1,6 @@
 """Packs the land of an arena into Luau modules that arena_ground.luau writes into Studio's terrain.
 
-    python3 arena_export.py <land.npz> <out folder> [<looks.json>]
+    python3 arena_export.py <land.npz> <out folder> [<looks.json> or -] [<wrecks.json>]
 
 The land is designed on a map of 6,400 studs and stands in the game GROW times as large, so a cell of the map is
 CELL * GROW studs wide there. Heights in the modules are in studs of the game. arena_land.py writes the land:
@@ -14,7 +14,7 @@ CELL * GROW studs wide there. Heights in the modules are in studs of the game. a
     second  optional: 1 where the map has a second ground of its own, such as ice, salt or a bed of lava
 
 looks.json gives a map its own colors, and the height and color of its pools. arenas/pack.py writes it. Without it the ground
-looks like the first arena's.
+looks like the first arena's. From wrecks.json come the footprints, which arena_places.py puts down: they are part of the ground.
 """
 
 import base64
@@ -39,10 +39,12 @@ DUST, PATCH, ROAD, RUT, ROCK = range(5)
 SECOND = 7
 # Dry earth with cracks in the hollows, and gravel at the feet of the cliffs. Only the first arena has these.
 CRUST, GRAVEL = 8, 9
-# Half of a road's painted width, how far a lane is from its middle, half of a lane's width, and how far apart its ridges are.
-MAIN, SIDE = (92, 46, 21, 17), (44, 22, 16, 13)
-# How high the ridges between the ruts and the earth beside a road are at most.
-RIDGE, BANK = 1.3, 1.8
+# Half of a road's painted width, and how far a lane is from its middle. What drives left two ruts in each lane, this far from the
+# middle of the lane. A side road has one lane.
+MAIN, SIDE = (92, 46), (44, 0)
+RUT_AT, RUT_WIDE = 10, 3.4
+# How deep the ruts are, and how high the earth beside them and beside the road is at most.
+DEEP, LIP, BANK = 2.2, 0.8, 1.8
 # Earth between the sand and the road runs along both sides of it, this wide, so the road doesn't end in a hard line.
 SHOULDER = 14
 # Half of a lift, how wide the worn ground around it is, and half of the way from it to the road.
@@ -75,8 +77,8 @@ def without_specks(mask, smallest):
 
 def roads_on(east, north, shape, roads):
     """The main and then the side roads, as they lie on the points `east` and `north`: how far each point is from the middle of
-    its road, half of the road's width there, its lanes as pairs of how far the point is from the middle of the lane and half of
-    the lane's width, and how far apart the ridges of a lane are. `shape` is that of the cells, for the noise."""
+    its road, half of the road's width there, how far it is from the middle of the nearest rut, and how clear that rut is from 0
+    to 1. `shape` is that of the cells, for the noise."""
 
     def soft_noise(size, seed):
         return np.pad(noise(shape, size, seed), ((0, east.shape[0] - shape[0]), (0, east.shape[1] - shape[1])), "edge")
@@ -88,18 +90,19 @@ def roads_on(east, north, shape, roads):
     # The edge of a road wanders a little in long bends. Short ones look like torn paper from the height of a cockpit.
     bends = soft_noise(110, 1) * 5 + soft_noise(34, 2) * 1.2
     soft = soft_noise(110, 6) * 4
+    # A rut is clear for 100 to 300 studs of the game, and then lost under dust.
+    clear = np.clip(0.8 + soft_noise(80, 31) * 0.75, 0, 1)
     # A track gets thinner and stops before the road does, or it ends in a hook.
     numbers = roads[:, 2]
     ends = np.concatenate([roads[numbers == n][[0, -1], :2] for n in np.unique(numbers)])
     thin = np.clip((nearest(ends)[0] - 130) / 160, 0, 1)
-    for is_side, (half, track, wide, reach) in ((0, MAIN), (1, SIDE)):
+    for is_side, (half, track) in ((0, MAIN), (1, SIDE)):
         mine = roads[roads[:, 3] == is_side]
         if not len(mine):
             continue
         away, which = nearest(mine[:, :2])
         # A road isn't as wide everywhere, and the sand took back the middle of every fourth narrow one.
         half = half * np.clip(0.94 + soft_noise(380, 15) * 0.13, 0.7, 1.12)
-        track, wide = track * 0.96, wide * np.clip(0.86 + soft_noise(210, 31) * 0.22, 0.5, 1.3) * thin
         # One that ends in the open gets thinner and is lost in the sand.
         left = np.ones(len(mine))
         for n in np.unique(mine[:, 2]):
@@ -116,31 +119,30 @@ def roads_on(east, north, shape, roads):
                 line = mine[:, 2] == n
                 gone[line] = np.sin(np.linspace(0, np.pi, line.sum())) ** 0.5
             half = half * (1 - np.clip(gone[which] * 1.5 + soft_noise(90, 16) * 0.35, 0, 1) * (gone[which] > 0))
-        lanes = [(away - track + soft, wide)]
-        if not is_side:  # smaller mechs drove closer to the middle
-            lanes.append((away - track * 0.36 - soft * 0.6, wide * 0.5))
-        yield away + bends, half, lanes, reach
+        rut = np.abs(np.abs(away - track + soft * (track > 0)) - RUT_AT)
+        yield away + bends, half, rut, clear * thin
 
 
 def rutted(height, roads, pads, sites):
-    """The land with what drives on its roads: ridges of 2 to 4 studs of the game between the ruts, and earth that was pushed to
-    both sides, with gaps in it. `height` is that of the corners. The ground under lifts and wrecks stays level."""
+    """The land with what drives on its roads: ruts up to 6 studs of the game deep with a lip of earth on both sides, and earth
+    that was pushed to the sides of the road, with gaps in it. `height` is that of the corners. The ground under lifts and wrecks
+    stays level."""
     axis = np.arange(len(height)) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
     shape = (len(height) - 1, len(height) - 1)
-    corner = ((0, 1), (0, 1))
-    strong = np.pad(np.clip(0.75 + noise(shape, 90, 43) * 0.35, 0.1, 1.2), corner, "edge")
-    broken = np.pad(np.clip(0.45 + noise(shape, 64, 44) * 0.8 + noise(shape, 14, 45) * 0.25, 0, 1.4), corner, "edge")
-    ridges, banks, inside = np.zeros_like(height), np.zeros_like(height), np.zeros(height.shape, bool)
-    for away, half, lanes, reach in roads_on(east, north, shape, roads):
-        for far, wide in lanes:
-            edge = np.clip((wide + 3 - np.abs(far)) / 5, 0, 1) * np.clip((half - away) / 8, 0, 1) * (wide > 3)
-            ridges = np.maximum(ridges, RIDGE * strong * edge * (0.5 + 0.5 * np.cos(far / reach * 2 * np.pi)))
+    broken = np.clip(0.45 + noise(shape, 64, 44) * 0.8 + noise(shape, 14, 45) * 0.25, 0, 1.4)
+    broken = np.pad(broken, ((0, 1), (0, 1)), "edge")
+    ruts, banks, inside = np.zeros_like(height), np.zeros_like(height), np.zeros(height.shape, bool)
+    for away, half, rut, clear in roads_on(east, north, shape, roads):
+        clear = clear * np.clip((half - away) / 8, 0, 1)
+        lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
+        cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
+        ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
         banks = np.maximum(
             banks, BANK * broken * np.exp(-(((away - half - 2) / 5) ** 2)) * np.clip((half - 14) / 12, 0, 1)
         )
         inside |= away < half - 6
-    added = np.maximum(ridges, np.where(inside, 0, banks))
+    added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
         added *= np.clip((np.maximum(np.abs(east - x), np.abs(north - y)) - LIFT - 14) / 20, 0, 1)
     for x, y, *_ in sites:
@@ -186,17 +188,15 @@ def paint(height, slope, roads, second=None, earth=None, lifts=()):
         low = ndimage.minimum_filter(height, 27)
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
-    for away, half, lanes, reach in roads_on(east, north, shape, roads):
+    for away, half, rut, clear in roads_on(east, north, shape, roads):
         band = SHOULDER + noise(shape, 60, 8) * 6
         kind[(away < half + band) & (half > 6) & (kind != ROAD) & (kind != RUT) & (kind != SECOND)] = PATCH
         on = away < half
         kind[on] = ROAD
         # Long pieces of a road that more mechs drove on are paler as a whole.
         kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
-        # The wheels went through the dark ruts, and the earth between them is dry and pale.
-        for far, wide in lanes:
-            lane = on & (np.abs(far) < wide)
-            kind[lane] = np.where(np.cos(far[lane] / reach * 2 * np.pi) > -0.15, RUT, ROAD)
+        # The dust in a rut is dry and pale.
+        kind[on & (rut < RUT_WIDE) & (clear > 0.4)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
     for x, y, turned in lifts:
@@ -240,7 +240,7 @@ def vectors(places):
 
 def colors(looks):
     """What makes the map its own, as Luau: its id, the material and color of each kind of ground, and its pools."""
-    if not looks:
+    if not looks or looks == "-":
         return ""
     looks = json.loads(pathlib.Path(looks).read_text())
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
@@ -253,7 +253,7 @@ def colors(looks):
     )
 
 
-def main(source, folder, looks=None):
+def main(source, folder, looks=None, listed=None):
     land = np.load(source)
     height, slope = middles(land["h"]), middles(land["slope"])
     side = height.shape[0]
@@ -276,11 +276,14 @@ def main(source, folder, looks=None):
     sites = [(x, y, grown(z)) for x, y, z in land["sites"][:, :3]]
     turns = ", ".join(f"{v:g}" for v in land["sites"][:, 3:].ravel())
     faces = ", ".join(f"{v:g}" for v in land["faces"]) if "faces" in land else None
+    prints = json.loads(pathlib.Path(listed).read_text()).get("prints", []) if listed else []
+    prints = "".join(f"\t\t{{ {x:.0f}, {z:.0f}, {turned:.2f} }},\n" for x, z, turned in prints)
     (out / "Map.luau").write_text(
         f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"
         f"\tlifts = {{\n{vectors(lifts)},\n\t}},\n\tsites = {{\n{vectors(sites)},\n\t}},\n"
         + (f"\tturns = {{ {turns} }},\n" if turns else "")
         + (f"\tfaces = {{ {faces} }},\n" if faces else "")
+        + (f"\tprints = {{\n{prints}\t}},\n" if prints else "")
         + f"{colors(looks)}}}\n"
     )
     print(f"{len(parts)} modules, {len(text)} characters, heights {height.min():.0f} to {height.max():.0f}")
