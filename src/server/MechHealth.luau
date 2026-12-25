@@ -139,6 +139,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 	}
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
+	mech:SetAttribute("Taken", 0)
 	showShield(mech, state)
 	mech.Destroying:Once(function()
 		entries[mech] = nil
@@ -468,6 +469,9 @@ function MechHealth.hitPart(
 		-- Counts the hits, so its pilot flinches in the rig. Looks only.
 		local hits = mech:GetAttribute("Hits")
 		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
+		-- All the damage it ever took, as a share of its whole health, so its pilot's screen flashes by how big a hit was.
+		local taken = mech:GetAttribute("Taken")
+		mech:SetAttribute("Taken", (if typeof(taken) == "number" then taken else 0) + result.dealt / entry.wholeHealth)
 		if not result.exploded then
 			local share = if shove then Shove.share(shove, entry.wholeHealth) else result.dealt / entry.wholeHealth
 			push(mech, target, attacker, share, shove ~= nil and shove.light, owner)

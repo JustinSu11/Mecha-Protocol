@@ -18,12 +18,16 @@ local LOST_BESIDE = 6
 FightFeel.DANGER = 0.4
 -- Seconds a flash takes to fade from its strongest.
 local FADE = 0.6
+-- Seconds after a hit in which a flash stays at least at its weakest. Hits that come quicker than this, such as a
+-- machine gun's, make one steady glow and don't blink.
+local HOLD = 0.4
 local WEAKEST_FLASH, STRONGEST_FLASH = 0.25, 0.7
 local PULSE, PULSE_SWING = 0.12, 0.12
 -- Pulses a second.
 local PULSE_RATE = 0.8
 
--- The flash for losing `lost` of the mech's Power in one hit, as a share from 0 to 1. A scratch still shows.
+-- The flash for a hit that took `lost` of the mech's Power or of its whole health, as a share from 0 to 1. A scratch
+-- still shows.
 function FightFeel.flash(lost: number): number
 	if lost <= 0 then
 		return 0
@@ -31,9 +35,10 @@ function FightFeel.flash(lost: number): number
 	return math.clamp(WEAKEST_FLASH + lost * 3, WEAKEST_FLASH, STRONGEST_FLASH)
 end
 
--- What is left of a flash after `seconds`.
-function FightFeel.fade(strength: number, seconds: number): number
-	return math.max(0, strength - seconds * STRONGEST_FLASH / FADE)
+-- What is left of a flash after `seconds`, when the last hit was `sinceHit` seconds ago.
+function FightFeel.fade(strength: number, seconds: number, sinceHit: number): number
+	local least = if sinceHit < HOLD then math.min(strength, WEAKEST_FLASH) else 0
+	return math.max(least, strength - seconds * STRONGEST_FLASH / FADE)
 end
 
 -- The pulse at `seconds` on any running clock, for a mech with `powerLeft` of its Power. Nothing while the mech is
