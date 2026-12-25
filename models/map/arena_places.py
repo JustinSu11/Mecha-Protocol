@@ -614,8 +614,8 @@ def put_tracks(places, turns, kind):
     laid = np.zeros(kind.shape, bool)
     counts = {}
 
-    def lay(piece, x, y, way, long, wide, ends=0):
-        """Puts down a piece, if the ground is of one kind and even enough there. Whether it did."""
+    def lay(piece, x, y, way, long, wide, ends=0, rough=0.35, mixed=False):
+        """Puts down a piece, if the ground is of one kind, or `mixed`, and no more than this `rough` there. Whether it did."""
         ahead = np.array((math.cos(way), math.sin(way)))
         aside = np.array((-ahead[1], ahead[0]))
         u, v = (
@@ -627,14 +627,15 @@ def put_tracks(places, turns, kind):
             return False
         kinds, shares = np.unique(kind[cells[:, 1], cells[:, 0]], return_counts=True)
         ground = int(kinds[shares.argmax()])
-        if ground not in GROUNDS or shares.max() < 0.8 * len(cells) or laid[cells[:, 1], cells[:, 0]].any():
+        pure = 0.4 if mixed else 0.8
+        if ground not in GROUNDS or shares.max() < pure * len(cells) or laid[cells[:, 1], cells[:, 0]].any():
             return False
         high = ndimage.map_coordinates(land.height, ((spots + RADIUS) / CELL)[:, ::-1].T, order=1)
         (rise, roll, up), *_ = np.linalg.lstsq(np.c_[u, v, np.ones(len(u))], high, rcond=None)
         rest = high - (rise * u + roll * v + up)
-        if np.abs(rest).max() > 0.35 or math.hypot(rise, roll) > 0.35:
+        if np.abs(rest).max() > rough or math.hypot(rise, roll) > 0.35:
             return False
-        up += rest.max()  # nothing of the ground sticks through it
+        up += rest.max() * (0.4 if mixed else 1)  # nothing of the ground sticks through it
         out_x = Vector((*ahead, rise)).normalized()
         out_z = out_x.cross(Vector((*aside, roll))).normalized()
         frame = Matrix((out_x, out_z.cross(out_x), out_z)).transposed().to_4x4()
@@ -647,8 +648,8 @@ def put_tracks(places, turns, kind):
 
     def row(steps, walks):
         """Lays a row along a line of places with their directions. Footprints may miss one or two steps, where the ground was
-        hard. Any other gap ends the row, and one of fewer than three pieces is taken back."""
-        start, taken, missed = len(places.fixed), [], 0
+        hard. Any other gap ends the row, and one of fewer than eight prints or three pieces of a drive is taken back."""
+        start, taken, missed, least = len(places.fixed), [], 0, 4 if walks else 3
         for index, (x, y, way) in enumerate(steps):
             if walks:
                 put = lay("Footprints", x, y, way, tracks.STEP * 1.6, tracks.BESIDE * 3)
@@ -659,20 +660,24 @@ def put_tracks(places, turns, kind):
                 missed += 1
                 if walks and taken and missed <= 2:
                     continue
-                if len(taken) >= 3:
+                if len(taken) >= least:
                     break
                 del places.fixed[start:]
                 taken = []
                 start = len(places.fixed)
             else:
                 taken.append(put)
-        if len(taken) < 3:
+        if len(taken) < least:
             del places.fixed[start:]
             return False
         for cells in taken:
             laid[cells[:, 1], cells[:, 0]] = True
         return True
 
+    for (x, y), turned in zip(land.pads, turns):  # each lift is set into a frame, which turns with it
+        places.add(
+            "LiftFrame", Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(math.radians(turned), 4, "Z")
+        )
     # First what players see from their lifts: somebody walked from there to what they look at.
     first = 0
     for (x, y), turned in zip(land.pads, turns):
@@ -714,6 +719,52 @@ def put_tracks(places, turns, kind):
                     if row([(*p, w) for p, w in zip(spots, ways_)], walks):
                         rows += 1
                         break
+    # What is on and beside the roads: earth that was pushed to their sides with gaps in between, a few stones on it, and every 400
+    # studs of the game a puddle of oil or a burnt spot. A road is 460 studs wide and would be an empty strip without them.
+    for number in np.unique(land.roads[:, 2]):
+        line = land.roads[land.roads[:, 2] == number]
+        half = arena_export.MAIN[0] if line[0, 3] == 0 else arena_export.SIDE[0]
+        gone = np.r_[0, np.cumsum(np.hypot(*np.diff(line[:, :2], axis=0).T))]
+
+        def along_(at, line=line, gone=gone):
+            x, y = (np.interp([at - 9, at, at + 9], gone, line[:, k]) for k in (0, 1))
+            return x[1], y[1], math.atan2(y[2] - y[0], x[2] - x[0])
+
+        for side in (-1, 1):
+            at = random.uniform(20, 60)
+            while at < gone[-1] - 30:
+                x, y, way = along_(at)
+                far = half * random.uniform(0.93, 1.03) + 4
+                x, y = x - math.sin(way) * far * side, y + math.cos(way) * far * side
+                at += tracks.BANK + random.uniform(-6, 34)
+                row_, column = int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)
+                if random.random() < 0.2 or land.road[min(row_, 1600), min(column, 1600)] < half * 0.8:
+                    continue  # another road crosses here
+                turned = way + random.uniform(-0.06, 0.06) + (math.pi if side < 0 else 0)
+                cells = lay(f"Bank{random.integers(1, 3)}", x, y, turned, tracks.BANK, 8, rough=0.9, mixed=True)
+                if cells is not False:
+                    laid[cells[:, 1], cells[:, 0]] = True
+                    for _ in range(int(random.integers(0, 3))):
+                        a, b = x + random.uniform(-24, 24), y + random.uniform(-24, 24)
+                        stand = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(
+                            random.uniform(0, 6), 4, "Z"
+                        )
+                        if land.road[int((b + RADIUS) / CELL), int((a + RADIUS) / CELL)] > half * 0.7:
+                            size = round(float(random.uniform(0.16, 0.34)), 3)
+                            places.add(f"Rubble{random.integers(1, 4)}", stand, scale=[size] * 3)
+                            counts["small stones"] = counts.get("small stones", 0) + 1
+        at = random.uniform(40, 160)
+        while at < gone[-1] - 40:
+            x, y, way = along_(at)
+            aside = random.uniform(-0.6, 0.6) * half
+            piece, size = ("Spill", 24) if random.random() < 0.6 else ("Scorch", 20)
+            x, y = x - math.sin(way) * aside, y + math.cos(way) * aside
+            turned = way + (0 if random.random() < 0.5 else math.pi) if piece == "Spill" else random.uniform(0, 6.28)
+            cells = lay(piece, x, y, turned, size, size, rough=0.5)
+            if cells is not False:
+                laid[cells[:, 1], cells[:, 0]] = True
+            at += random.uniform(110, 210) if cells is not False else 30
+
     # Across the sand. The rows go where a player on a lift sees them, and then wherever there is room.
     starts = [
         (x + far * math.cos(way), y + far * math.sin(way))
@@ -844,12 +895,14 @@ TALL = {
     "GiantHand": (45, 90),
     "ScrapHeap": (60, 50),
     "GiantLeg": (60, 60),
-    "LostMech1": (50, 74),
-    "LostMech2": (28, 98),
-    "LostMech3": (48, 70),
-    "LostMech4": (26, 92),
-    "LostMech5": (52, 76),
+    "LostMech1": (50, 72),
+    "LostMech2": (40, 88),
+    "LostMech3": (50, 66),
+    "LostMech4": (40, 84),
+    "LostMech5": (42, 92),
 }
+# How high the light of a place goes (BEAM_HEIGHT in wrecks.luau), and how far to the side of its view a player still sees it.
+BEAM, ASIDE = 1600, 24
 
 
 def with_pieces(land, fixed):
@@ -883,7 +936,7 @@ class View:
     """What a player sees from a lift, in all directions."""
 
     def __init__(self, land, height, x, y):
-        self.at, self.eye = (x, y), land.at(x, y) + EYE
+        self.at, self.eye, self.height = (x, y), land.at(x, y) + EYE, height
         columns = np.clip((x + np.cos(WAYS)[:, None] * FAR + RADIUS) / CELL, 0, len(AXIS) - 1).astype(int)
         rows = np.clip((y + np.sin(WAYS)[:, None] * FAR + RADIUS) / CELL, 0, len(AXIS) - 1).astype(int)
         self.up = (height[rows, columns] - self.eye) / FAR
@@ -913,6 +966,16 @@ class View:
         hidden = np.median([self.up[(index + k) % len(WAYS)][line].max() if line.any() else -1 for k in (-1, 0, 1)])
         return max(0.0, (top - self.eye) / gap - max(hidden, (top - 92 - self.eye) / gap if wide < 330 else -0.1))
 
+    def light(self, x, y, z):
+        """Which way the light of a place stands, and how much of it is seen over the rocks: 1 if it is a quarter of the view."""
+        gap, way = math.hypot(x - self.at[0], y - self.at[1]), self.way((x, y))
+        far = np.arange(24, gap - 150, 8.0)
+        column, row = (
+            (self.at[k] + turn * far + RADIUS) / CELL for k, turn in enumerate((math.cos(way), math.sin(way)))
+        )
+        hidden = ((self.height[row.astype(int), column.astype(int)] - self.eye) / far).max() if len(far) else 0
+        return way, float(np.clip((min((z + BEAM - self.eye) / gap, 0.3) - hidden) / 0.17, 0, 1))
+
 
 def look(land, fixed):
     """Which way the mech on each lift looks: at something to go to that is large in its view, with a free way ahead and no wall in
@@ -932,10 +995,16 @@ def look(land, fixed):
             aside = np.degrees(np.abs((WAYS - way + math.pi) % (2 * math.pi) - math.pi))
             good += 1.4 * min(high / 0.2, 1) * np.clip(1 - (aside - 8) / 16, 0, 1)
             near |= (high >= SEEN) & (aside <= 13)
+        lights = np.zeros(len(WAYS))
+        for way, seen in (view.light(*site) for site in land.sites):
+            aside = np.degrees(np.abs((WAYS - way + math.pi) % (2 * math.pi) - math.pi))
+            lights = np.maximum(lights, seen * np.clip(1 - (aside - ASIDE + 8) / 12, 0, 1))
+        good += 1.6 * lights
+        near |= lights > 0.6
         best = int(np.where(near, good, -9).argmax()) if near.any() else int(good.argmax())
         turns.append(best * 3)
-        told.append(f"{index}: {max(shown)[0]:.2f}" + ("" if near.any() else " NOTHING"))
-    print("how high the best goal of each lift stands in its view:", ", ".join(told))
+        told.append(f"{index}: {max(shown)[0]:.2f}" + ("" if near.any() else " NOTHING") + f" light {lights[best]:.1f}")
+    print("how high the best goal of each lift stands in its view, and how much of a place's light:", ", ".join(told))
     return turns
 
 

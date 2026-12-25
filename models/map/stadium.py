@@ -19,7 +19,7 @@ from mathutils import Matrix, Vector
 
 from wrecks import GROW, Wreck, describe, frame, move, pieces, turn
 
-SEGMENTS = 48
+SEGMENTS, SECTORS = 48, 8
 RADIUS = 3104.0
 HALF = math.tan(math.pi / SEGMENTS)
 # The screen's glass in the segment's frame: x0, x1, and the y and z of its lower and of its upper edge.
@@ -36,8 +36,9 @@ DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)
 FLOOR = 4.1
 STEPS, STANDING = 5, 4.6
 NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
-# The ribbon boards along the decks: long pieces of one color each, so they read as lines of light from the other side.
-BOARDS = ("tier_blue", "tier_orange", "tier_pink")
+# The ribbon boards along the decks shine in the color of their sector (SECTORS in draw.py), so they read as lines of light from
+# the other side, and players know which side it is. Every seventh is white.
+WHITE = 7
 # Where the stairs between the blocks of the crowd are, from -1 to 1 along a segment.
 BLOCKS = (-1, -0.64, -0.3, 0.03, 0.37, 0.7, 1)
 
@@ -149,7 +150,7 @@ def deck(w, k, y, z):
     dice = random.Random(100 + k)
     turn_ = 0.24 if k % 2 else -0.24  # where the ribbon board changes its color
     for n, (t0, t1) in enumerate(((-1, turn_), (turn_, 1))):
-        quad(w, BOARDS[(k + n) % 3], "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
+        quad(w, "light" if (k * 2 + n) % WHITE == 3 else "tier", "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
     shift, seen = dice.random(), k * 0.37
@@ -175,6 +176,15 @@ def deck(w, k, y, z):
     for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
         x, (ya, za), (yb, zb) = t * hw(y), foot, top
         quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
+    # Phones and torches in the crowd. They sit in groups, and from the other side they show that the stands are full.
+    for n in range(11):
+        x0, row = dice.uniform(-0.95, 0.95) * hw(y), dice.uniform(0, STEPS)
+        for _ in range(dice.randint(3, 13)):
+            x, i = x0 + dice.gauss(0, 11), int(min(max(dice.gauss(row, 1.1), 0), STEPS - 1))
+            if abs(x) > hw(y) - 3:
+                continue
+            size, up = dice.uniform(0.7, 1.15), dice.uniform(1.6, rise - 0.3)
+            rect(w, "tier" if n % 3 == 0 else "light", "calm", x, foot[0] + run * i - 0.25, foot[1] + rise * i + up, size, size)
     on = lambda t: (foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t)
     for x in (-145, -87, -29, 29, 87, 145):  # tunnel mouths, 3 high
         x += (k % 2) * 14 - 7
@@ -418,6 +428,58 @@ def tower():
     return w
 
 
+# Which bars of a digit shine: the top, the two on the right from the top, the bottom, the two on the left from the bottom, and
+# the middle. A 1 also has a foot.
+DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg"}
+
+
+def number(sector):
+    """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
+    w = Wreck(f"StadiumNumber{sector}", seed=3)
+    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+    w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    for s in (-1, 1):  # what holds it on the wall
+        w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
+        for x in (-22, 22):
+            w.box("slate", "steel", (5, 9, 5), move(x, y + 8, foot + tall / 2 + s * 26), cut=0.4)
+    x, z = (
+        (-wide / 2, -wide / 2 + thick, wide / 2 - thick, wide / 2),
+        (0, thick, (tall - thick) / 2, (tall + thick) / 2, tall - thick, tall),
+    )
+    bars = {
+        "a": [(0, 4), (1, 4), (2, 4)],
+        "b": [(2, 4), (2, 3), (2, 2)],
+        "c": [(2, 2), (2, 1), (2, 0)],
+        "d": [(0, 0), (1, 0), (2, 0)],
+        "e": [(0, 0), (0, 1), (0, 2)],
+        "f": [(0, 2), (0, 3), (0, 4)],
+        "g": [(0, 2), (1, 2), (2, 2)],
+    }
+    full = {cell for bar_ in DIGITS[sector] for cell in bars[bar_]}
+    if sector == 1:  # its upright stands in the middle, on a foot, and has a flag
+        x = (-thick * 1.5, -thick / 2, thick / 2, thick * 1.5)
+        full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
+    for column, row in full:
+        (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
+        # The outer corners are cut, as on the back of a jersey.
+        free_ = lambda dx, dz: (column + dx, row + dz) not in full
+        points, cut = [], thick * 0.42
+        for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+                points += [(px, pz - dz * cut), (px - dx * cut, pz)]
+            else:
+                points.append((px, pz))
+        middle = ((x0 + x1) / 2, (z0 + z1) / 2)
+        points.sort(key=lambda q: math.atan2(q[1] - middle[1], q[0] - middle[0]))
+        faces = [points[:4]]
+        if len(points) == 5:
+            half = tuple((a + b) / 2 for a, b in zip(points[3], points[4]))
+            faces.append([points[0], points[3], half, points[4]])
+        for corners in faces:
+            w.face("tier", "calm", [(px, y, pz) for px, pz in corners], 0.0)
+    return w
+
+
 KINDS = {"stand": stand, "screen": screen, "tower": tower}
 
 
@@ -442,10 +504,9 @@ def ring():
 
 
 def build():
-    """The three kinds of segments, like build() in wrecks.py."""
-    for make in KINDS.values():
-        segment = make()
-        yield {"group": "edge", **describe(segment, GROW)}, list(pieces(segment, GROW))
+    """The three kinds of segments and the numbers of the sectors, like build() in wrecks.py."""
+    for thing in [make() for make in KINDS.values()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+        yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
 
 
 def places():
@@ -453,5 +514,7 @@ def places():
     names = {kind: make().name for kind, make in KINDS.items()}
     for i, (kind, matrix) in enumerate(ring()):
         x, y, z, *turned = frame(matrix)
-        # The crowd between two screens is one section, with a color of its own.
-        yield {"piece": names[kind], "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": i // 6 + 1}
+        # From one screen to the next is one sector, with a color and a number of its own.
+        sector = i // (SEGMENTS // SECTORS) + 1
+        for piece in (names[kind], f"StadiumNumber{sector}"):
+            yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}

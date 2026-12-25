@@ -128,6 +128,44 @@ def flats(w):
         w.box("slate", "machine", (2, 1.6, 1.3), move(x + 2, 1.5, 12.1))
 
 
+def flats_torn(w):
+    """The same house after a mech brushed it: the corner at +x and -y is torn off over two floors, so its rooms stand open."""
+    dice = w.random
+    w.box("bone", "front", (17, 10, 11), move(-3.5, 0, 5.5), bare="bt", ends="concrete")
+    w.box("bone", "front", (7, 5, 11), move(8.5, 2.5, 5.5), bare="bt", ends="concrete")
+    w.box("bone", "front", (7, 5, 3.7), move(8.5, -2.5, 1.85), bare="b", ends="concrete")
+    w.box("any", "ribbed", (17.6, 10.6, 0.7), move(-3.5, 0, 11.2))
+    w.box("any", "ribbed", (7.4, 5.4, 0.7), move(8.6, 2.6, 11.2))
+    w.box("any", "ribbed", (6.4, 4.2, 0.2), move(9.4, -3.6, 7.9) @ turn(-38, "X") @ turn(14, "Y"))  # its roof hangs down
+    for z in (7.3, 10.6):  # what is left of the floors, and the walls between the rooms
+        for x, y, long, wide in ((6.6, -1.2, 3.2, 2.4), (5.9, -3.2, 1.8, 2.2), (9.8, -0.7, 3.4, 1.4)):
+            w.box("bone", "concrete", (long, wide, 0.3), move(x, y, z) @ turn(dice.uniform(-9, 9), "X"))
+        w.box("plaster", "concrete", (0.25, 3.4, 2.6), move(8.4, -1.6, z - 1.9), (1, 0.5))
+        for _ in range(7):
+            x, y = (
+                (dice.uniform(5.2, 11), dice.uniform(-2.6, -1.4))
+                if dice.random() < 0.5
+                else (dice.uniform(5.2, 7.5), dice.uniform(-4.4, -2))
+            )
+            w.bar("slate", "steel", (x, y, z), (x + dice.uniform(0, 0.9), y - dice.uniform(0.7, 1.7), z - dice.uniform(-0.3, 0.8)), 0.09)
+    for i in range(11):  # broken edges of the walls
+        z = 3.9 + i * 0.66
+        w.box("bone", "concrete", (dice.uniform(0.4, 1.5), 0.32, 0.72), move(5.3 + dice.uniform(0, 0.5), -4.83, z), (0.7, 1))
+        w.box("bone", "concrete", (0.32, dice.uniform(0.4, 1.5), 0.72), move(11.83, -0.3 - dice.uniform(0, 0.5), z), (1, 0.7))
+    for _ in range(26):  # rubble on the ground floor and in front of it
+        s, x, y = dice.uniform(0.35, 1.4), dice.uniform(3, 17), dice.uniform(-13, -5.6)
+        w.box(
+            "bone",
+            dice.choice(("slab", "concrete")),
+            (s * 1.5, s, s * 0.6),
+            move(x, y, s * 0.2) @ turn(dice.uniform(0, 180)) @ turn(dice.uniform(-25, 25), "Y"),
+            bare="b",
+        )
+    for x in (-8, 0):
+        door(w, move(x, -5) @ turn(-90), "slate", 1.6, 2.4)
+        w.box("slate", "machine", (2, 1.6, 1.3), move(x + 2, 1.5, 12.1))
+
+
 def church(w):
     walls(w, 20, 9, 6)
     for side in (0, 180):
@@ -306,6 +344,28 @@ def truck(w, cab="bone"):
     wheels(w, [(x, y) for x in (-6.4, -5, 3.2, 5.6) for y in (-1.25, 1.25)], radius=0.52)
 
 
+def truck_flat(w):
+    """A truck that a mech stepped on: its container burst open over the bent frame, the cab is pressed to its wheels."""
+    dice = w.random
+    for x, turned, tilt in ((-4.6, 4, -5), (1.0, -7, 6)):  # the container broke in two
+        w.box("any", "ribbed", (5.9, 3.5, 0.5), move(x, 0.1, 0.55) @ turn(turned) @ turn(tilt, "Y"), (0.97, 0.9), ends="machine")
+        w.box("any", "ribbed", (5.7, 2.7, 0.14), move(x + 0.3, -0.25, 1.15) @ turn(turned + 5) @ turn(tilt * 1.7, "Y") @ turn(7, "X"))
+        for side in (-1, 1):  # its walls folded out
+            w.box("any", "ribbed", (5.6, 1.4, 0.12), move(x, side * 2.1, 0.62) @ turn(turned) @ turn(side * 24, "X"))
+    w.box("slate", "steel", (7.4, 1, 0.34), move(-4, 0.2, 0.2) @ turn(5))
+    w.box("slate", "steel", (8, 1, 0.34), move(3.2, -0.3, 0.24) @ turn(-6))
+    w.box("bone", "calm", (2.9, 2.9, 0.8), move(5.9, -0.5, 0.55) @ turn(-9), (0.86, 0.9), (0.2, 0), cut=0.08)
+    w.box("bone", "calm", (1.9, 2.5, 0.34), move(5.6, -0.4, 1.1) @ turn(4) @ turn(-9, "Y"), (0.8, 0.9), cut=0.06)
+    w.box("slate", "machine", (0.9, 2.2, 0.1), move(6.7, -0.6, 1.0) @ turn(-9) @ turn(34, "Y"))
+    for x, y, t in ((-6.6, 2.5, 12), (-5, -2.4, -20), (3.2, 2.3, 8), (6.4, -2.6, -14), (7.6, 1.9, 60)):  # wheels on their sides
+        w.tube(
+            "slate", "machine", [(0.52, 0), (0.52, 0.42)], move(x, y, 0.05) @ turn(t) @ turn(dice.uniform(4, 16), "X"), 2, 5, caps="steel"
+        )
+    for _ in range(12):
+        size, x, y = dice.uniform(0.3, 0.9), dice.uniform(-8, 8), dice.choice((-1, 1)) * dice.uniform(2.4, 4.4)
+        w.box("any", "steel", (size * 1.7, size, 0.08), move(x, y, 0.1) @ turn(dice.uniform(0, 180)) @ turn(dice.uniform(-20, 20), "Y"))
+
+
 def truck_red(w):
     truck(w, "red")
 
@@ -353,9 +413,11 @@ def wagon(w, kind):
         w.tube("any", "calm", [(0.7, -7.7), (1.45, -7.2), (1.45, 7.2), (0.7, 7.7)], move(0, 0, 3) @ turn(90, "Y"), 4, 4, caps="steel")
         w.box("ochre", "steel", (5, 0.8, 0.1), move(0, 0, 4.6))
     elif kind == "box":
-        w.box("any", "corrugated", (15.6, 2.9, 2.9), move(0, 0, 3.05), ends="calm", bare="b")
+        # No word runs along the whole side, where the door would cut it. The number stands beside the door.
+        w.box("any", "ribbed", (15.6, 2.9, 2.9), move(0, 0, 3.05), ends="calm", bare="b")
         for side in (-1, 1):
             w.box("any", "steel", (2.6, 0.12, 2.6), move(0, side * 1.5, 3))
+            w.box("bone", "code", (1.9, 0.06, 1.9), move(-side * 4.6, side * 1.48, 3.1))
     else:  # open, with scrap in it
         for side in (-1, 1):
             w.box("any", "ribbed", (15.6, 0.16, 2.2), move(0, side * 1.4, 2.7))
@@ -756,8 +818,8 @@ def frame_house(w):
 PROPS = {
     f.__name__: f
     for f in (
-        cottage, house, ruin, flats, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
-        bus, truck, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
+        cottage, house, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans_low, cans_high, box, sedan, van,
+        bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, beacon,
     )
 }  # fmt: skip

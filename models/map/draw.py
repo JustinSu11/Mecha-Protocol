@@ -86,12 +86,10 @@ PAINT = {
     "mark_turquoise": "#37A590",
 }
 # What shines. Roblox shows these in Neon, so they have a color and no picture. The colors are the critic's (critique-3.md, 9).
-LIGHTS = {
-    "light": "#FFF0CD",
-    "tier_blue": "#28AAFF",
-    "tier_orange": "#FF8C28",
-    "tier_pink": "#FF4678",
-}
+LIGHTS = {"light": "#FFF0CD", "tier": "#28AAFF"}
+# The stadium wall has eight sectors, and in each of them the paint "tier" shines in one color, so that players know where they
+# are (critique-4.md, 3).
+SECTORS = ("#28AAFF", "#FF8C28", "#3CF07A", "#FF4678", "#FFE02E", "#A66BFF", "#1CF0DC", "#FF3A30")
 # The walls of houses.
 HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
 # Freshly cut rock. Roblox shows it in a material of its own (ArenaStone in arena_ground.luau), so only its color is here.

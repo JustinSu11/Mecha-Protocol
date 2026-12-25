@@ -30,13 +30,18 @@ local STONES = { stone_top = 1.05, stone_low = 0.84 }
 local SAND = Color3.fromRGB(174, 139, 93)
 -- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(150, 100, 62)
--- The bottom of a footprint, where the light doesn't get.
+-- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
--- What most people in a section of the stands wear. The tint of a segment says which section it's in (stadium.py).
-local SECTIONS = { "#B0564A", "#5D80B8", "#C4A154", "#B4B5BC", "#53A074", "#C47D46", "#529EA3", "#8E6CA9" }
--- How high the light over a place goes, and how see-through it is for each of its widths (critique-3.md, 5).
-local BEAM_HEIGHT = 1500
-local BEAM_LAYERS = { [40] = 0.75, [16] = 0.55 }
+-- What most people in a sector of the stands wear. The tint of a segment says which sector it's in (stadium.py), and the lights
+-- there have the same hue (SECTORS in draw.py).
+local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#C4A154", "#8E6CA9", "#529EA3", "#B0564A" }
+-- How many pictures the big screens have (StadiumScreen1 and on). No two screens next to each other show the same.
+local SCREENS = 4
+-- How high the light over a place goes. Its bright middle stands in a dark edge, or a pale one is lost in front of the sky
+-- (critique-3.md, 5, and critique-4.md, 2). For each: how wide it is, how much of its color is black, how see-through it is, and
+-- how much it shines.
+local BEAM_HEIGHT = 4000
+local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 
@@ -142,11 +147,11 @@ return function(
 			-- The strip between the place and the sand around it.
 			return own:Lerp(if list.colors then dustColor else SAND, 0.5)
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.6)
+			return own:Lerp(HOLE, 0.3)
 		elseif paint == "worn" then
-			return own:Lerp(HOLE, 0.25)
+			return own:Lerp(HOLE, 0.15)
 		elseif paint == "deep" then
-			return HOLE
+			return own:Lerp(HOLE, 0.5)
 		elseif paint == "clod" then
 			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
 			return own:Lerp(Color3.new(1, 1, 1), 0.04)
@@ -191,11 +196,13 @@ return function(
 			-- The eye of the giant that still burns.
 			part.Material, part.Color = Enum.Material.Neon, Color3.fromRGB(214, 128, 44)
 		elseif mesh.colors then
-			part.Material, part.Color = Enum.Material.Plastic, Color3.fromHex(mesh.colors[tint or 1])
+			part.Material = if mesh.material then (Enum.Material :: any)[mesh.material] else Enum.Material.Plastic
+			part.Color = Color3.fromHex(mesh.colors[tint or 1])
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
-		local look = mesh.paint and looks[mesh.paint]
+		local look = mesh.paint
+			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
 		if look then
 			local own = look:Clone()
 			if mesh.paint == "crowd" or mesh.paint == "fans" then
@@ -208,8 +215,8 @@ return function(
 		return part
 	end
 
-	-- The light that goes up from the mast of a place, in the place's color. Players see it over every hill. It is soft at its
-	-- sides, because a bright one stands in a wide and pale one, and it fades out toward the sky.
+	-- The light that goes up from the mast of a place, in the place's color. Players see it over every hill, and it fades out
+	-- toward the sky.
 	local function beam(at: Vector3, color: Color3): Part
 		local foot = Instance.new("Part")
 		foot.Name = "Beam"
@@ -220,17 +227,19 @@ return function(
 		local low, high = Instance.new("Attachment"), Instance.new("Attachment")
 		high.Position = Vector3.yAxis * BEAM_HEIGHT
 		low.Parent, high.Parent = foot, foot
-		for width, clear in BEAM_LAYERS do
+		for order, layer in BEAM_LAYERS do
+			local width, dark, clear, shine = table.unpack(layer)
 			local light = Instance.new("Beam")
 			light.Attachment0, light.Attachment1 = low, high
 			light.Width0, light.Width1 = width, width
-			light.Color = ColorSequence.new(color)
+			light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
 			light.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, clear),
-				NumberSequenceKeypoint.new(0.4, clear),
+				NumberSequenceKeypoint.new(0.5, clear),
 				NumberSequenceKeypoint.new(1, 1),
 			})
-			light.LightEmission, light.LightInfluence = 0.6, 0
+			light.LightEmission, light.LightInfluence = shine, 0
+			light.ZOffset = order -- the middle in front of the edge
 			light.FaceCamera = true
 			light.Parent = foot
 		end

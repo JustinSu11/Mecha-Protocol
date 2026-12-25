@@ -2,9 +2,12 @@
 
 1,024 by 1,024 pixels show 46 by 46 studs of the map: 40 rows of 64 seats. It is the same picture every time.
 
-A crowd is far away and must not be louder than what stands in front of it. So most people wear the color of their section, which
-is not in the picture: its alpha says who does, and wrecks.luau gives each of the eight sections its color (SECTIONS there). The
+A crowd is far away and must not be louder than what stands in front of it. So most people wear the color of their sector, which
+is not in the picture: its alpha says who does, and wrecks.luau gives each of the eight sectors its color (SECTIONS there). The
 others are close to one gray blue, as things far away are. Roblox's daylight makes it about twice as bright as it is here.
+
+Nobody sees a single person from the other side of the arena, but groups. So the empty seats and the fans in the color of the
+sector lie in groups of 5 to 15 studs, with gaps between them (docs/maps/arena-critique.md).
 """
 
 import random
@@ -12,6 +15,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 
 S, K = 1024, 3  # size of the tile, and how much finer it is drawn
 ROW, SEAT = S / 40, S / 64
@@ -30,7 +34,7 @@ CLOTHES = [
     (150, 60, 50),
 ]
 # What the seats, the steps and everybody without the color of a section come close to, and how much of their own look is left.
-AWAY, OWN = np.array((104, 108, 118)), 0.42
+AWAY, OWN = np.array((96, 99, 108)), 0.55
 SKIN = [(246, 208, 176), (224, 172, 128), (172, 116, 80), (112, 76, 56)]
 rnd = random.Random(41)
 img = Image.new("RGB", (S * K, S * K), (84, 88, 112))
@@ -56,12 +60,32 @@ for r in range(40):
     wrap("rectangle", (0, y, S - 0.3, y + 5), (64, 64, 86))
     wrap("rectangle", (0, y + 5, S - 0.3, y + ROW - 3), (88, 92, 118))
     wrap("rectangle", (0, y + ROW - 3, S - 0.3, y + ROW), (168, 160, 152))
+
+
+def groups(seed, wide):
+    """From 0 to 1 for each seat, alike for those who sit within `wide` seats of each other. It repeats like the picture."""
+    noise = ndimage.gaussian_filter(np.random.default_rng(seed).standard_normal((40, 64)), (wide * 0.62, wide), mode="wrap")
+    return noise.argsort(None).argsort(None).reshape(noise.shape) / noise.size
+
+
 # The people, back rows first: a front head may cover what is behind it.
+gaps, dressed = groups(4, 2.4), groups(9, 3.4)
 people = []
 for r in range(40):
     for c in range(64):
-        cloth = (rnd.randint(176, 236),) * 3 if rnd.random() < 0.66 else rnd.choice(CLOTHES)
-        people.append((r, c, rnd.random() < 0.125, cloth, rnd.choice(SKIN), rnd.random(), rnd.uniform(-1.4, 1.4), rnd.uniform(-2, 2)))
+        cloth = (rnd.randint(176, 236),) * 3 if rnd.random() < 0.2 + 0.9 * dressed[r, c] else rnd.choice(CLOTHES)
+        people.append(
+            (
+                r,
+                c,
+                rnd.random() < (0.85 if gaps[r, c] < 0.2 else 0.06),
+                cloth,
+                rnd.choice(SKIN),
+                rnd.random(),
+                rnd.uniform(-1.4, 1.4),
+                rnd.uniform(-2, 2),
+            )
+        )
 for r, c, empty, cloth, skin, act, dx, dy in people:
     x, y = (c + 0.5) * SEAT + dx, r * ROW + dy
     if empty:

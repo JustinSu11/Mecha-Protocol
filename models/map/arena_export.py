@@ -147,6 +147,8 @@ def paint(height, slope, roads, second=None, plain=True, earth=None, lifts=()):
         on = away + bends < half
         kind[on] = ROAD
         kind[on & (np.abs(away - track + soft) < wide * thin)] = RUT
+        if not plain and not is_side:  # smaller mechs drove closer to the middle
+            kind[on & (np.abs(away - track * 0.36 - soft * 0.6) < wide * thin * 0.5)] = RUT
         if not plain:  # long pieces of a road that more mechs drove on are darker as a whole
             kind[on & without_specks((noise(shape, 130, 32) + noise(shape, 22, 33) * 0.2 > 0.95) & on, 40)] = RUT
     # What drives onto a lift wore the ground around it down, and a way of its own leads from one of its sides to the road.

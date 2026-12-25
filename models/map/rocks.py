@@ -226,32 +226,35 @@ def arch(seed=29):
     return skin("Arch", field, weathered(field, shape, high, 2.0, foot))
 
 
+# The foot of a mech as a player builds it, 20 units long: a square sole and a narrower heel, each as how far its middle is ahead,
+# half its length and half its width. Its sole has bars across, each this far ahead.
+FOOT = ((2.4, 7.2, 6.9), (-7.2, 2.8, 5.3))
+FOOT_BARS = (6.2, 2.4, -1.4, -7.4)
+
+
+def outside_foot(x, y):
+    """How far a place is outside of the foot, below 0 in it."""
+    found = []
+    for ahead, long, wide in FOOT:
+        u, v = np.abs(x - ahead) - long + 1.2, np.abs(y) - wide + 1.2
+        found.append(np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - 1.2)
+    return np.minimum(*found)
+
+
 def track():
-    """The rim around the footprint of a mech with three toes, 20 studs long: earth that was pushed up, broken open in a few
-    places. It takes the color of the ground around it, and the footprint in it is dark (stain in wrecks.py)."""
-    toes = [(Vector((-2, 0)), 6.0, 5.2, 0.0)]
-    toes += [(Vector((math.cos(a) * 6, math.sin(a) * 6)), 4.6, 2.2, a) for a in (math.radians(b) for b in (-34, 0, 34))]
-
-    def outside(x, y):
-        """How far a place is outside of the foot, about 0 at its edge."""
-        found = 9.0
-        for middle, long, wide, a in toes:
-            q = Vector((x, y)) - middle
-            u, v = q.x * math.cos(a) + q.y * math.sin(a), q.y * math.cos(a) - q.x * math.sin(a)
-            found = min(found, (math.hypot(u / long, v / wide) - 1) * min(long, wide))
-        return found
-
-    size, count = 15.0, 38
+    """The rim around the footprint of a mech, 20 studs long: earth that was pushed up, broken open in a few places. It takes the
+    color of the ground around it, and the footprint in it is darker (stain in wrecks.py)."""
+    size, count = 13.0, 46
     ground = bmesh.new()
     grid = []
     for i in range(count + 1):
         for j in range(count + 1):
             x, y = (i / count - 0.5) * 2 * size, (j / count - 0.5) * 2 * size
-            d = outside(x, y)
+            d = float(outside_foot(x, y))
             rough = noise.noise(Vector((x * 0.7, y * 0.7, 0)))
             # Where the ground was soft it gave way without a rim.
             gone = min(1.0, max(0.0, 0.75 + 2.6 * noise.noise(Vector((x * 0.16 + 5, y * 0.16, 3)))))
-            rim = 1.5 * math.exp(-(((d - 1.1) / 0.9) ** 2)) * (1 + rough * 0.8) * gone
+            rim = 0.95 * math.exp(-(((d - 0.9) / 0.75) ** 2)) * (1 + rough * 0.8) * gone
             z = -0.6 if d < -0.25 else -0.1 + rim - max(0, d - 2) * 0.35
             grid.append(ground.verts.new((x, y, max(z, -0.6))))
     row = count + 1
