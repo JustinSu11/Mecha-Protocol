@@ -20,8 +20,8 @@ pictures are the uploaded ones.
    **Save the file on the disk**, then `workspace:SetAttribute("MechaArena", "done")`, wait for `ARENA OK, done`, save again, and take the
    plugin out of the Plugins folder. Then `lune run clean.luau <new-arena-test-12.rbxl>
    D:\projects\mp-alpha-copies-20261224\everything-arena-2.rbxl`, and report right then that it's there. Go on without waiting for an answer.
-3. **One picture from Edit first:** `local look = require(game.ServerStorage.NewArena.Look) look.light() look.at("over")`, then `"air"`, 1600
-   wide, `shots2/edit-<name>.jpg`. Is anything white, black, a checkerboard, floating or in the wrong place? If so, report it at once.
+3. **One picture from Edit first:** `require(game.ServerStorage.NewArena.Look).at("over")`, then `"air"`, 1600 wide,
+   `shots2/edit-<name>.jpg`. Don't call `look.light()`: Play has to show the game's own light, and the light in Edit doesn't matter. Is anything white, black, a checkerboard, floating or in the wrong place? If so, report it at once.
 4. Press Play. The test runs by itself: the game's change of wrecks (`change` lines), 16 drives past all 32 lifts and through the wrecks, then
    a fight of 16 bots. Keep every line that starts with `ARENATEST` up to `RESULT`, and every red error. In a `change` line "off their
    site" has to be 0. A `STUCK` line is important: its `touches` says what is in the way. Take a picture there.
