@@ -214,6 +214,20 @@ assert(turned == 1, "the right bumper doesn't go to the next tab")
 press(Enum.KeyCode.ButtonL1)
 assert(turned == 0, "the left bumper doesn't go to the tab before")
 
+-- A window can say where each of its tabs starts, and it starts at the top left again once it says nothing.
+local start: any = shop.low
+shop.low.Visible = true
+Pad.first(shop.frame, function()
+	return start
+end)
+press(Enum.KeyCode.ButtonR1)
+beat(0.02)
+assert(GuiService.SelectedObject == shop.low, "a tab doesn't start on the button the window named")
+start = nil
+press(Enum.KeyCode.ButtonL1)
+beat(0.02)
+assert(GuiService.SelectedObject == shop.first, "a tab without a named button doesn't start at the top left")
+
 -- On a page inside a window B goes back to the page before, and from there it closes the window.
 local isDeeper = true
 Pad.steps(shop.frame, function()

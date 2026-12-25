@@ -25,6 +25,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local ShopUi = {}
 
@@ -490,6 +491,10 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 		tab.Size = UDim2.fromOffset(tabWidth(name), TAB_HEIGHT)
 		tab.TextSize = ShopUi.text(TAB_TEXT, TAB_TEXT)
 		tab.TextWrapped = false
+		-- Roblox's own darker color can stay on after the pointer left, which turned the white tab grey in Studio. The
+		-- flip already shows what the player is on.
+		tab.AutoButtonColor = false
+		tab:AddTag(UiSounds.PRESSABLE)
 		-- The red dot for something new, on the tab's top right corner.
 		local dot = Instance.new("Frame")
 		dot.Name = "New"

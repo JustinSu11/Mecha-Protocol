@@ -41,7 +41,7 @@ local function text(parent: Instance, content: string, size: number, phone: numb
 	local label = ShopUi.label(parent, content, size, font)
 	label.TextSize = ShopUi.text(size, phone)
 	label.TextWrapped = false
-	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextTruncate = Enum.TextTruncate.SplitWord
 	return label
 end
 

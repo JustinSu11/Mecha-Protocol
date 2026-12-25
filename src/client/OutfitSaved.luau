@@ -20,7 +20,12 @@ export type Calls = {
 	share: () -> string?,
 	keep: () -> (),
 }
-export type Panel = { frame: Frame, show: (worn: Outfit.Outfit, saved: { string }) -> () }
+-- `first` is where a controller starts: the first outfit, or the card that saves one.
+export type Panel = {
+	frame: Frame,
+	show: (worn: Outfit.Outfit, saved: { string }) -> (),
+	first: () -> GuiObject,
+}
 type Card = { button: TextButton, name: TextLabel, edge: UIStroke, off: TextButton }
 
 local pick, colors, fonts = ShopUi.pick, ShopUi.colors, ShopUi.fonts
@@ -33,7 +38,8 @@ local LOW, LOW_CARD = 320, 78
 -- The buttons and the box for a code, the heading above them, and the line above the last button.
 local TALL, HEAD, WORDS = ShopUi.tall(pick(48, 36)), pick(30, 20), pick(28, 20)
 local WEAR = pick(100, 70)
-local OFF = pick(28, 26)
+-- The X on a card, and how much of the card's corner a finger can press for it.
+local OFF, OFF_NEAR = pick(28, 26), pick(28, 44)
 -- Seconds a card keeps asking whether to delete it.
 local ASKS = 3
 
@@ -228,7 +234,7 @@ function OutfitSaved.create(parent: Instance, calls: Calls): Panel
 			end
 		end)
 		-- The second press deletes it, because that can't be undone.
-		off.Activated:Connect(function()
+		local function drop()
 			if dropping == text then
 				dropping = nil
 				local at = table.find(kept, text)
@@ -244,7 +250,18 @@ function OutfitSaved.create(parent: Instance, calls: Calls): Panel
 				dropping = nil
 				mark()
 			end
-		end)
+		end
+		off.Activated:Connect(drop)
+		local near = Instance.new("TextButton")
+		near.Text = ""
+		near.BackgroundTransparency = 1
+		near.Selectable = false
+		near.AnchorPoint = Vector2.new(1, 0)
+		near.Position, near.Size = UDim2.fromScale(1, 0), UDim2.fromOffset(OFF_NEAR, OFF_NEAR)
+		near.Activated:Connect(drop)
+		near.Parent = button
+		-- The X lies on top, so it still shows that it is pressed.
+		off.ZIndex = 2
 		return made
 	end
 
@@ -317,6 +334,10 @@ function OutfitSaved.create(parent: Instance, calls: Calls): Panel
 			end
 			mark()
 			task.spawn(fillViews)
+		end,
+		first = function()
+			local made = if kept[1] then cards[kept[1]] else nil
+			return if made then made.button else add
 		end,
 	}
 end

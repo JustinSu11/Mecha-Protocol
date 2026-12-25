@@ -1,6 +1,7 @@
 --!strict
 -- What Roblox's Marketplace answers becomes something a pilot can wear and buy, whatever is wrong in it. The answers
 -- have the shape of "Item Details Response" on Roblox's page about AvatarEditorService.
+local fs = require("@lune/fs")
 local MarketItem = require("../src/shared/MarketItem")
 local Outfit = require("../src/shared/Outfit")
 
@@ -78,5 +79,14 @@ assert(#MarketItem.readAll(nil) == 0)
 assert(MarketItem.typedId("607702162") == 607702162)
 for _, text in { "", "hat", "67", "2026", "607702162 hat", "1.5", "-607702162", "99999999999999999999" } do
 	assert(MarketItem.typedId(text) == nil, `"{text}" counts as an id`)
+end
+
+-- "hard hat" by Best selling started with a butterfly hat in Studio, and by Best match with a hard hat.
+assert(MarketItem.startSort("hard hat") == "Best match", "A search doesn't start with what fits it best")
+assert(MarketItem.startSort("") == "Best selling" and MarketItem.startSort("  ") == "Best selling")
+local catalog = fs.readFile("src/client/OutfitCatalog.luau")
+for _, words in { "", "hat" } do
+	local name = MarketItem.startSort(words)
+	assert(string.find(catalog, `name = "{name}"`, 1, true), `There is no order called {name}`)
 end
 print("ok: what the Marketplace answers can be worn and bought")

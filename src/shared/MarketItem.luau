@@ -8,6 +8,12 @@ local MarketItem = {}
 -- `price` is in Robux, and nothing when it isn't for sale. `pieces` is what goes on the pilot.
 export type Item = { id: number, isBundle: boolean, name: string, price: number?, pieces: { Outfit.Piece } }
 
+-- The order the cards start in, by its name in OutfitCatalog.SORTS. Best sellers only have to share a word with the
+-- search, so "hard hat" would start with butterfly hats.
+function MarketItem.startSort(words: string): string
+	return if string.match(words, "%S") then "Best match" else "Best selling"
+end
+
 local function readId(value: unknown): number?
 	return if type(value) == "number" and Outfit.isId(value) then value else nil
 end
