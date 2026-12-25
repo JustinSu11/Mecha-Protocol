@@ -13,6 +13,7 @@ local Client = script.Parent:WaitForChild("Client")
 local KingpinFilm = require(Client:WaitForChild("KingpinFilm"))
 local KingpinLooks = require(Client:WaitForChild("KingpinLooks"))
 local KingpinShots = require(Client:WaitForChild("KingpinShots"))
+local TvScale = require(Client:WaitForChild("TvScale"))
 local make = require(script.Parent.make)
 local study = require(script.Parent.study)
 local run = {}
@@ -54,6 +55,7 @@ local function film(plain)
 		isPlain = plain
 		local home = if RunService:IsRunning() then Players.LocalPlayer.PlayerGui else StarterGui
 		gui = Instance.new("ScreenGui")
+		TvScale.fit(gui) -- as CrateFilm does, else the pictures come out too small in a big window
 		gui.Name, gui.IgnoreGuiInset, gui.DisplayOrder, gui.ZIndexBehavior, gui.Parent = "KingpinGui", true, 1000, Enum.ZIndexBehavior.Global, home
 		local kit = make(frame(), ground(), gui, plain)
 		-- the arena is 16,000 studs away, unseen, and makes Studio hang; run.off() puts it back
@@ -70,21 +72,113 @@ local function film(plain)
 	end
 	return now
 end
+-- the yard's lamps change over twelve frames
+local function settle(it, T)
+	for _ = 1, 14 do it.draw(T) end
+end
 local function still(T, plain)
 	local it = film(plain)
 	stop()
-	it.draw(T); task.wait(0.3); it.draw(T)
+	settle(it, T); task.wait(0.3); it.draw(T)
 	return `{T} s stands. {it.said}. Camera {workspace.CurrentCamera.CFrame.Position}, view {workspace.CurrentCamera.ViewportSize}`
 end
 function run.still(T) return still(T, false) end
 function run.solid(T) return still(T, true) end
+-- One frozen moment with the gun's own glow made stronger and a lamp between the gun and the camera, to find the right light
+function run.tune(T, glow, key)
+	local said = still(T, false)
+	local folder = workspace:FindFirstChild("CrateFilm")
+	for _, item in folder.Gun:GetDescendants() do
+		if item:IsA("SurfaceAppearance") then pcall(function()
+			local own = item:GetAttribute("Own") or item.EmissiveStrength
+			item:SetAttribute("Own", own)
+			item.EmissiveStrength = own * glow
+		end) end
+	end
+	local old = folder:FindFirstChild("TuneLamp")
+	if old then old:Destroy() end
+	if key > 0 then
+		-- the middle of the gun
+		local sum, count = Vector3.zero, 0
+		for _, item in folder.Gun:GetDescendants() do
+			if item:IsA("BasePart") and (item.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 2000 then sum += item.Position; count += 1 end
+		end
+		local middle = sum / math.max(count, 1)
+		local eye = workspace.CurrentCamera.CFrame.Position
+		local holder = Instance.new("Part")
+		holder.Name, holder.Anchored, holder.CanCollide, holder.CanQuery, holder.CastShadow, holder.Transparency, holder.Size = "TuneLamp", true, false, false, false, 1, Vector3.one
+		holder.Position = middle + (eye - middle).Unit * 38 + Vector3.new(0, 20, 0)
+		local lamp = Instance.new("PointLight")
+		lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = Color3.fromHex("DCD6FF"), 100, key, false, holder
+		holder.Parent = folder
+	end
+	return `{said}. Glow {glow}, lamp {key}`
+end
+-- What makes a thing look as it does: changes one thing of the moment that stands, and gives it back at the next call
+local undo = {}
+local function set(item, key, value)
+	local was = item[key]
+	table.insert(undo, function() item[key] = was end)
+	item[key] = value
+end
+local PROBES = {}
+function PROBES.plain() end
+function PROBES.backdrop(ring)
+	for _, item in ring:GetDescendants() do if item:IsA("BasePart") and item.Name:find("YardFar") then set(item, "Transparency", 1) end end
+end
+function PROBES.glow(ring)
+	for _, item in ring:GetDescendants() do
+		if item:IsA("SurfaceAppearance") then set(item, "EmissiveStrength", 0) elseif item:IsA("BasePart") and item.Material == Enum.Material.Neon then set(item, "Color", Color3.new()) end
+	end
+end
+function PROBES.lights()
+	for _, item in workspace.SoloYard:GetDescendants() do if item:IsA("Light") then set(item, "Enabled", false) end end
+end
+function PROBES.sun() set(game:GetService("Lighting"), "Brightness", 0) end
+function PROBES.mirror()
+	set(game:GetService("Lighting"), "EnvironmentSpecularScale", 0)
+	set(game:GetService("Lighting"), "EnvironmentDiffuseScale", 0)
+end
+function PROBES.precise(ring)
+	for _, item in ring:GetDescendants() do if item:IsA("MeshPart") then pcall(set, item, "RenderFidelity", Enum.RenderFidelity.Precise) end end
+end
+function PROBES.lampshadows()
+	for _, item in workspace.CrateFilm:GetDescendants() do if item:IsA("Light") then set(item, "Shadows", false) end end
+end
+function run.probe(name)
+	for i = #undo, 1, -1 do pcall(undo[i]) end
+	undo = {}
+	PROBES[name](workspace.SoloYard.HangarRing)
+	return `probe {name}: {#undo} things changed`
+end
+-- What stands in the bay behind the letters
+function run.bay()
+	local place, all = frame(), {}
+	for _, item in workspace.SoloYard:GetDescendants() do
+		if item:IsA("BasePart") and item.Transparency < 1 then
+			local at = place:PointToObjectSpace(item.Position)
+			local mesh = item:FindFirstChildOfClass("SpecialMesh")
+			if mesh or (math.abs(at.X) < 190 and at.Z > 500 and at.Z < 1300) then
+				local look = item:FindFirstChildOfClass("SurfaceAppearance")
+				local key = `{item.Name} {item.ClassName} {item.Material.Name} #{item.Color:ToHex()} fidelity {if item:IsA("MeshPart") then item.RenderFidelity.Name else "-"} glow {if look then `{look.EmissiveStrength} #{look.EmissiveTint:ToHex()} color #{look.Color:ToHex()}` else "-"} see-through {item.LocalTransparencyModifier}`
+				local one = all[key] or { 0, at, item.Size }
+				one[1] += 1
+				all[key] = one
+			end
+		end
+	end
+	local lines = {}
+	for key, one in all do table.insert(lines, `{one[1]} x {key} at {one[2]} size {one[3]}`) end
+	table.sort(lines)
+	return table.concat(lines, "\n")
+end
 function run.play(from, to)
 	local it = film(false)
 	stop()
 	curtain.Enabled = true
 	-- every shot once, unseen, so that its pictures are loaded
 	for i, shot in KingpinShots.SHOTS do if shot.at + shot.long > from and shot.at < to then it.load(i); it.draw(math.max(from, shot.at) + 0.01); task.wait(0.5) end end
-	it.draw(from); task.wait(1.5)
+	settle(it, from); task.wait(1.5)
 	local start, count, worst, last, slow = os.clock(), 0, 0, os.clock(), {}
 	curtain.Enabled = false
 	local done = false
