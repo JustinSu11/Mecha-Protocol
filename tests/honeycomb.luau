@@ -248,6 +248,7 @@ local services: { [string]: any } = {
 	},
 }
 local camera = { CFrame = CFrame.new(0, 0, 400) }
+local asked = Vector3.zero
 local Honeycombs = luau.load(fs.readFile("src/client/Honeycombs.luau"), {
 	environment = setmetatable({
 		require = function(module)
@@ -261,7 +262,8 @@ local Honeycombs = luau.load(fs.readFile("src/client/Honeycombs.luau"), {
 		script = {
 			Parent = folder({
 				Bursts = {
-					seen = function()
+					seen = function(at)
+						asked = at
 						return isSeen, isLight
 					end,
 					play = function(name)
@@ -414,6 +416,14 @@ local most = pass(0.4)
 assert(most > 80 and most <= 100, `{most} tiles show on a phone`)
 pass(2)
 isLight = false
+-- The bubble of a huge mech fills the screen from far away, so what counts is how far its closest side is.
+local huge = newBubble()
+Honeycombs.touch(huge, Vector3.xAxis, 0.3)
+local whole = (camera.CFrame.Position - huge.Position).Magnitude
+local counted = (camera.CFrame.Position - asked).Magnitude
+assert(math.abs(counted - (whole - 100)) < 1, `A bubble with a radius of 100 studs, {whole} away, counts as {counted}`)
+pass(2)
+huge:Destroy()
 
 -- However many shields break at once, all mechs together never show more than 600 tiles, or 200 on phones, and every
 -- bubble goes. The tiles are used again.
