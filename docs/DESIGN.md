@@ -482,7 +482,7 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 | Cloudy | Blue sky with big white clouds, the softest shadows |
 | Golden morning | Warm light from a lower sun, golden haze on the horizon |
 
-Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance, and everyone in a match gets the same sky.
+Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. Haze never hides a mech at fighting distance or on the far side of the hangar's yard, 6,400 studs away, where it keeps at least 70% of its contrast (Claude's choice of number). Everyone in a match gets the same sky.
 
 **How bright is bright.** On a scale from 0 to 255, the fight pictures on [Robocraft's store page](https://store.steampowered.com/app/301520) average 79 to 152. Our night averaged 16 to 26, and even on the old clear sky the ground averaged only 63 to 83. Every new sky has to reach these numbers in Studio, from cockpit height (Claude's choice):
 
