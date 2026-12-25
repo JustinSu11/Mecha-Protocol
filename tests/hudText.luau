@@ -580,6 +580,10 @@ do
 	base.watching = true
 	local watched = results()
 	assert(watched.watched and watched.title == "MATCH OVER" and watched.line == "Kestrel wins" and watched.big == "")
+	-- A trio's three names don't fit beside the title, so the line names the squad by its first pilot.
+	base.winner = "Dana + Lee + Kim"
+	assert(results().line == "Dana's squad wins", results().line)
+	base.winner = "Kestrel"
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
 

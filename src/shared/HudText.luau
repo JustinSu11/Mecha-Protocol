@@ -758,7 +758,8 @@ function HudText.results(state: State): Results?
 		return nil
 	end
 	local won = earned ~= nil and state.won == true
-	local winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+	-- One line beside the title, so a squad is named by its first pilot. Every name ran off the screen.
+	local winner = if state.winner == "" then "Nobody won" else `{HudText.shortWinner(state.winner)} wins`
 	local title = if won then "VICTORY" elseif state.winner == "" or not earned then "MATCH OVER" else "DEFEAT"
 	local xp = state.xp
 	local level = Levels.at(xp)
