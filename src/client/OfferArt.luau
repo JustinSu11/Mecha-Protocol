@@ -118,7 +118,8 @@ function OfferArt.banner(parent: Instance)
 	letters(plate, "WRECKED", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.7))
 end
 
--- A picture from UiImages, in its own colors. `share` is its size as a share of `constraint`.
+-- A picture from UiImages, in its own colors. `share` is the size of its place as a share of `constraint`. It stays square
+-- in a place that isn't.
 function OfferArt.picture(
 	parent: Instance,
 	image: string?,
@@ -132,6 +133,7 @@ function OfferArt.picture(
 	picture.Position = position
 	picture.Size = UDim2.fromScale(share, share)
 	picture.SizeConstraint = constraint
+	picture.ScaleType = Enum.ScaleType.Fit
 	picture.Image = image or ""
 	picture.Parent = parent
 	return picture
@@ -145,8 +147,9 @@ end
 
 -- An empty place for one more mech.
 function OfferArt.slot(parent: Instance)
-	local place = middle(parent, UDim2.fromScale(0.5, 0.5))
-	place.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	-- A square that also fits a low card, below its name.
+	local place = middle(parent, UDim2.fromScale(0.5, 0.7))
+	Instance.new("UIAspectRatioConstraint").Parent = place
 	place.BackgroundTransparency = 1
 	Ui.corner(place, CORNER)
 	Ui.stroke(place, WHITE, 2)
