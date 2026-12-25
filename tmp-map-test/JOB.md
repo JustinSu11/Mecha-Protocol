@@ -36,7 +36,7 @@ arena's test copy. Any later one is fine, too. The maps are `fairground`, `creva
    `shots/<map>-landmark.jpg`. It should look like `blender-scale.jpg`: three pilots close to the camera, a mech, and the landmark behind them.
    Everybody has to stand on the ground. Then `"scene:loading"`, the same way, as exactly 1920 x 1080 `shots/<map>-loading.png`: it
    becomes the picture behind the map's name on the loading screen, so no window, text or button may be in it. It should look like
-   `blender-hero.jpg`, with a mech close by on the right. Then `ArenaView` = `"hero"` and `"low"` as `shots/<map>-play-<name>.jpg`, now with the small things.
+   `blender-loading.jpg`, or like `blender-hero.jpg` where that is missing, with a mech close by on the right. Then `ArenaView` = `"hero"` and `"low"` as `shots/<map>-play-<name>.jpg`, now with the small things.
 7. Stop Play, close the window without saving, push the pictures and the lines (`shots/<map>-log.txt`) to the branch `tmp/map-test-shots`,
    without the .rbxl files. Keep those on the disk, they become the real places.
 
@@ -54,7 +54,11 @@ It has the most in it: 703 trees, a pond and the giant tree. All seven steps, an
 ## Part B: the other six, `crevasse` first
 
 It has the narrowest ways, so its drives matter most. The seven steps for each map. In `slag_works`, also look at the pools: is the
-acid green and see-through, does its surface end at the ground without a gap?
+acid green and see-through, does its surface end at the ground without a gap? And does the landmark look like a geyser that throws water,
+from close by and from far away, or like a statue?
+
+In `dry_dock`, the picture `low` looks at the rock arch from its narrow side. Put it next to `hero` of `caldera`: can you still tell the
+arch from the lava needle?
 
 Report for each map: what is wrong, the colors that differ, which drives failed and why, how many things the mech broke, and the one
 picture you would show Justin.
