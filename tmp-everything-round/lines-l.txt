@@ -1,0 +1,2103 @@
+Section J, steps 48-51. Studio 2026-12-25 18:07-18:21 UTC, own local copy of tmp/everything-round at 591de701, nothing saved.
+Changed by the tester: AllShields on before Play (taken out again). In the second match: enemy mechs were put about 260-340 studs in front of my mech by script and held there, my aim was set by script, and my mech was repaired by script all the time so it lived long enough. Graphics level 1 from 'GRAPHICS LEVEL 1' to 'GRAPHICS BACK TO 21'.
+Not from the game: lines starting with TWO are the tester's own watch lines. 'DESK EXIT no change ... 99 degrees' is invalid: the builder was still open, the click had missed EXIT. The one red error 'AssistantCommand' is the tester's own typing mistake.
+SHIELD broke lines at 3033 studs were sent from the hangar after the first match had ended for me.
+
+18:08:17.097 HEAL ready
+18:08:17.101 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+18:08:17.101 PACE ready
+18:08:17.101 STORM ready
+18:08:17.101 SHIELD ready
+18:08:17.102 STEPS ready
+18:08:17.423 TWO REC start
+18:08:17.423 TWO REC 0.00 + GUI JoinGlass
+18:08:17.423 TWO REC 0.00 + GUI JoinScreen
+18:08:17.564 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+18:08:17.704 FRAMES ready
+18:08:17.704 SOUND ready
+18:08:17.738 TWO REC 0.31 game loaded
+18:08:19.313 PAUSED starts nil, elsewhere, awake
+18:08:20.378 PAUSED ends after 1064 ms nil, elsewhere, awake
+18:08:20.412 HITCH 1068 ms, nil, elsewhere, camera -190 9 3969, 13919 more things than a frame before
+18:08:20.478 TWO REC 3.05 - GUI JoinScreen
+18:08:20.482 HITCH 102 ms, nil, elsewhere, camera -190 8 3967, 50 more things than a frame before
+18:08:20.574 HITCH 80 ms, nil, in the mech, camera 0 139 4292, 555 more things than a frame before
+18:08:20.618 HITCH 57 ms, nil, in the mech, camera 0 139 4293, 4 more things than a frame before
+18:08:20.673 HITCH 54 ms, nil, in the mech, camera 0 140 4294, 363 more things than a frame before
+18:08:20.776 TWO REC 3.35 - GUI JoinGlass
+18:08:20.840 HITCH 60 ms, nil, in the mech, camera 0 143 4303, 459 more things than a frame before
+18:08:20.900 HITCH 61 ms, nil, in the mech, camera 0 145 4307, 380 more things than a frame before
+18:08:20.990 HITCH 88 ms, nil, in the mech, camera 0 147 4312, 1010 more things than a frame before
+18:08:21.032 TWO + ADMIN
+18:08:21.032 TWO + +#%
+18:08:21.032 TWO + INVITE
+18:08:21.032 TWO + WALK TO THE MARKER WITH W A S D
+18:08:21.032 TWO + LEAVE (X)
+18:08:21.032 TWO + Hold Left Alt to use the mouse
+18:08:21.032 TWO + SKIP
+18:08:21.033 TWO MINE 9p 1
+18:08:21.033 TWO TARGET 9p 1
+18:08:21.042 HITCH 56 ms, nil, in the mech, camera 0 148 4316, -16 more things than a frame before
+18:08:21.125 HITCH 81 ms, nil, in the mech, camera 0 150 4320, 615 more things than a frame before
+18:08:21.217 HITCH 92 ms, nil, in the mech, camera 0 152 4325, 238 more things than a frame before
+18:08:21.339 HITCH 74 ms, nil, in the mech, camera 0 154 4330, 805 more things than a frame before
+18:08:21.392 HITCH 51 ms, nil, in the mech, camera 0 155 4332, -36 more things than a frame before
+18:08:21.464 HITCH 74 ms, nil, in the mech, camera 0 155 4334, 496 more things than a frame before
+18:08:21.557 HITCH 93 ms, nil, in the mech, camera 0 156 4337, 0 more things than a frame before
+18:08:21.616 HITCH 58 ms, nil, in the mech, camera 0 157 4338, 341 more things than a frame before
+18:08:21.675 HITCH 58 ms, nil, in the mech, camera 0 157 4339, 187 more things than a frame before
+18:08:21.805 HITCH 60 ms, nil, in the mech, camera 0 158 4342, 0 more things than a frame before
+18:08:21.933 HITCH 53 ms, nil, in the mech, camera 0 159 4343, 0 more things than a frame before
+18:08:22.114 PACE phase Break
+18:08:22.133 STEPS nil took 5 s: usual step 43 ms, slowest 1% 1105 ms, longest 1105 ms, 125831 things, 17 MB of scripts
+18:08:22.153 HITCH 52 ms, nil, in the mech, camera 0 160 4345, 0 more things than a frame before
+18:08:22.218 TWO == Break
+18:08:22.226 HITCH 72 ms, Break, in the mech, camera 0 160 4346, 0 more things than a frame before
+18:08:22.278 HITCH 54 ms, Break, in the mech, camera 0 160 4346, 0 more things than a frame before
+18:08:22.480 HITCH 53 ms, Break, in the mech, camera 0 160 4347, 0 more things than a frame before
+18:08:22.534 HITCH 56 ms, Break, in the mech, camera 0 160 4347, 0 more things than a frame before
+18:08:22.673 HITCH 59 ms, Break, in the mech, camera 0 160 4347, 0 more things than a frame before
+18:08:22.745 HITCH 70 ms, Break, in the mech, camera 0 161 4347, 0 more things than a frame before
+18:08:27.713 FRAMES Break, in the mech: 39 a second, slowest 1% 92 ms, longest 1068 ms, 4 mechs here, 110758 things, 9737 MB, 34 MB of scripts
+18:08:27.713 FRAMES cost: FrameTime 30.8 ms, RenderCPUFrameTime 9.6 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 4 ms, PhysicsStepTime 1.1 ms
+18:08:31.146 TWO - Hold Left Alt to use the mouse
+18:08:31.461 TWO + Hold Left Alt to use the mouse
+18:08:31.626 TWO - Hold Left Alt to use the mouse
+18:08:31.800 TWO + Hold Left Alt to use the mouse
+18:08:32.330 FRAMES server: 38 steps a second, slowest 1% 140 ms
+18:08:36.168 TWO + #%
+18:08:36.273 TWO ATTR Guide=Aim
+18:08:36.331 TWO + SPOT
+18:08:36.331 TWO + BOOST
+18:08:36.331 TWO + Ctrl
+18:08:36.506 TWO + HOLD THE LEFT MOUSE BUTTON TO FIRE
+18:08:36.506 TWO - WALK TO THE MARKER WITH W A S D
+18:08:37.724 FRAMES Break, in the mech: 57 a second, slowest 1% 27 ms, longest 31 ms, 7 mechs here, 111317 things, 10158 MB, 35 MB of scripts
+18:08:37.724 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.5 ms
+18:08:39.891 HITCH 58 ms, Break, in the mech, camera 0 193 2899, 0 more things than a frame before
+18:08:40.323 TWO - Hold Left Alt to use the mouse
+18:08:40.490 TWO + Hold Left Alt to use the mouse
+18:08:42.623 FRAMES server: 58 steps a second, slowest 1% 20 ms
+18:08:47.733 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 58 ms, 8 mechs here, 111523 things, 10311 MB, 31 MB of scripts
+18:08:47.733 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.3 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.4 ms
+18:08:49.753 TWO MINE 7p 0.72
+18:08:49.869 TWO MINE 9p 1
+18:08:52.622 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:08:57.303 TWO MINE 8p 0.92
+18:08:57.735 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 28 ms, 8 mechs here, 111633 things, 10422 MB, 29 MB of scripts
+18:08:57.735 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.3 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.5 ms
+18:09:02.621 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:09:03.318 TWO MINE 9p 1
+18:09:07.749 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 8 mechs here, 111615 things, 10535 MB, 24 MB of scripts
+18:09:07.750 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.1 ms, PhysicsStepTime 0.5 ms
+18:09:12.318 TWO MINE 8p 0.8
+18:09:12.323 TWO + CANNON LOST: NO GUNS LEFT / Ram them, or leave the arena to repair
+18:09:12.323 TWO - #%
+18:09:12.432 TWO MINE 9p 1
+18:09:12.488 TWO + #%
+18:09:12.488 TWO - CANNON LOST: NO GUNS LEFT / Ram them, or leave the arena to 
+18:09:12.621 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:09:17.766 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 25 ms, 8 mechs here, 111616 things, 10652 MB, 35 MB of scripts
+18:09:17.766 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.5 ms
+18:09:18.367 TWO MINE 7p 0.72
+18:09:18.484 TWO MINE 9p 1
+18:09:22.406 HITCH 52 ms, Break, in the mech, camera 1 209 2896, 0 more things than a frame before
+18:09:22.637 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:09:27.767 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 52 ms, 8 mechs here, 111619 things, 10778 MB, 31 MB of scripts
+18:09:27.767 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.3 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.6 ms
+18:09:30.155 TWO MINE 7p 0.76
+18:09:32.637 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:09:37.783 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 25 ms, 8 mechs here, 111580 things, 10892 MB, 26 MB of scripts
+18:09:37.783 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.1 ms, PhysicsStepTime 0.5 ms
+18:09:42.637 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:09:44.367 TWO MINE 9p 1
+18:09:47.783 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 26 ms, 8 mechs here, 111701 things, 11002 MB, 33 MB of scripts
+18:09:47.783 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.4 ms
+18:09:52.636 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:09:54.988 TWO + CANNON LOST: NO GUNS LEFT / Ram them, or leave the arena to repair
+18:09:54.988 TWO - #%
+18:09:55.017 TWO MINE 7p 0.72
+18:09:55.133 TWO MINE 9p 1
+18:09:55.154 TWO + #%
+18:09:55.154 TWO - CANNON LOST: NO GUNS LEFT / Ram them, or leave the arena to 
+18:09:57.798 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 26 ms, 8 mechs here, 111661 things, 11114 MB, 29 MB of scripts
+18:09:57.798 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 4 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.5 ms
+18:10:01.819 TWO - Hold Left Alt to use the mouse
+18:10:01.990 TWO + Hold Left Alt to use the mouse
+18:10:02.636 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:10:02.765 TWO ATTR Guide=Break
+18:10:02.991 TWO + SHOOT ITS PARTS OFF UNTIL IT EXPLODES
+18:10:02.991 TWO - HOLD THE LEFT MOUSE BUTTON TO FIRE
+18:10:03.882 TWO MINE 8p 0.92
+18:10:07.101 Error: AssistantCommand:1: missing argument #1
+18:10:07.814 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 28 ms, 8 mechs here, 111740 things, 11234 MB, 26 MB of scripts
+18:10:07.814 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.8 ms, RenderGPUFrameTime 3.9 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.5 ms
+18:10:08.155 TWO - Hold Left Alt to use the mouse
+18:10:08.319 TWO + Hold Left Alt to use the mouse
+18:10:08.486 TWO - Hold Left Alt to use the mouse
+18:10:08.654 TWO + Hold Left Alt to use the mouse
+18:10:12.652 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:10:15.464 TWO MINE 9p 1
+18:10:15.567 TWO TARGET 8p 0.92
+18:10:17.831 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 49 ms, 8 mechs here, 111784 things, 11353 MB, 35 MB of scripts
+18:10:17.831 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.2 ms, RenderGPUFrameTime 2.7 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.5 ms
+18:10:18.532 HEAL repair ID +448 health now 100.0% Power now 1
+18:10:18.569 TWO TARGET gone
+18:10:18.654 TWO + Kill repair +#
+18:10:18.765 TWO ATTR Guide=Crate
+18:10:18.818 TWO + PRESS X TO OPEN YOUR FREE RUSTBOX
+18:10:18.818 TWO + HIDE
+18:10:18.818 TWO - SHOOT ITS PARTS OFF UNTIL IT EXPLODES
+18:10:18.818 TWO - SKIP
+18:10:21.157 TWO - Kill repair +#
+18:10:22.652 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:10:27.847 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 111765 things, 11436 MB, 26 MB of scripts
+18:10:27.847 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.5 ms
+18:10:32.647 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:10:37.863 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 111754 things, 11441 MB, 26 MB of scripts
+18:10:37.864 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 1.1 ms, PhysicsStepTime 0.2 ms
+18:10:41.156 TWO + MENU
+18:10:41.156 TWO - SPOT
+18:10:41.156 TWO - BOOST
+18:10:41.156 TWO - +#%
+18:10:41.156 TWO - INVITE
+18:10:41.156 TWO - #%
+18:10:41.156 TWO - LEAVE (X)
+18:10:41.156 TWO - Ctrl
+18:10:41.321 TWO + HERE COMES YOUR FREE RUSTBOX
+18:10:41.321 TWO + CLIMB IN
+18:10:41.321 TWO + SETTINGS
+18:10:41.321 TWO - PRESS X TO OPEN YOUR FREE RUSTBOX
+18:10:41.321 TWO - ADMIN
+18:10:41.321 TWO - Hold Left Alt to use the mouse
+18:10:41.932 TWO ATTR Guide=Airlock
+18:10:41.986 TWO + TAP ANYWHERE TO SKIP
+18:10:41.986 TWO + RUSTBOX
+18:10:41.986 TWO - CLIMB IN
+18:10:42.149 TWO - HERE COMES YOUR FREE RUSTBOX
+18:10:42.149 TWO - MENU
+18:10:42.149 TWO - SETTINGS
+18:10:42.149 TWO - HIDE
+18:10:42.647 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:10:43.986 TWO + JUNK
+18:10:43.986 TWO + Engine Block
+18:10:46.985 TWO + COLLECT ITEMS
+18:10:46.985 TWO + Snowplow x#
+18:10:46.985 TWO + SNOWPLOW
+18:10:46.985 TWO + JUNK DROP!
+18:10:46.985 TWO + LOADING
+18:10:46.985 TWO + ENGINE BLOCK
+18:10:46.985 TWO + WATER HEATER
+18:10:46.985 TWO + Water Heater x#
+18:10:46.985 TWO + Washing Drum x#
+18:10:46.985 TWO + PUT IT ON MY MECH
+18:10:46.985 TWO + Engine Block x#
+18:10:46.985 TWO - TAP ANYWHERE TO SKIP
+18:10:46.986 TWO - JUNK
+18:10:46.986 TWO - Engine Block
+18:10:47.318 TWO - LOADING
+18:10:47.880 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 29 ms, 7 mechs here, 111879 things, 11472 MB, 31 MB of scripts
+18:10:47.880 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.9 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:10:49.653 TWO + FIGHT
+18:10:49.653 TWO + CLIMB IN
+18:10:49.653 TWO + ENTER
+18:10:49.653 TWO + ADMIN
+18:10:49.653 TWO + HIDE
+18:10:49.653 TWO + PRESS FIGHT FOR A REAL MATCH
+18:10:49.653 TWO + MENU
+18:10:49.653 TWO - COLLECT ITEMS
+18:10:49.653 TWO - Snowplow x#
+18:10:49.653 TWO - SNOWPLOW
+18:10:49.653 TWO - JUNK DROP!
+18:10:49.653 TWO - Engine Block x#
+18:10:49.653 TWO - ENGINE BLOCK
+18:10:49.653 TWO - WATER HEATER
+18:10:49.653 TWO - Washing Drum x#
+18:10:49.653 TWO - RUSTBOX
+18:10:49.653 TWO - PUT IT ON MY MECH
+18:10:49.653 TWO - Water Heater x#
+18:10:49.818 TWO + SETTINGS
+18:10:49.818 TWO - ADMIN
+18:10:52.487 TWO + BUILD
+18:10:52.648 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:10:52.651 TWO - CLIMB IN
+18:10:54.402 HITCH 51 ms, Break, elsewhere, camera 223 9 3950, 0 more things than a frame before
+18:10:57.896 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 51 ms, 7 mechs here, 111873 things, 11497 MB, 33 MB of scripts
+18:10:57.896 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.4 ms
+18:11:02.661 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:04.150 TWO + DAMAGE
+18:11:04.150 TWO + #
+18:11:04.150 TWO + PARTS  [Q]
+18:11:04.150 TWO + EXIT
+18:11:04.150 TWO + POWER · ROOKIE
+18:11:04.150 TWO + Turn the part
+18:11:04.150 TWO + Pick this part
+18:11:04.150 TWO + Space  Shift
+18:11:04.150 TWO + ▶ TEST  [T]
+18:11:04.150 TWO + Press Q to see your parts
+18:11:04.150 TWO + #,#
+18:11:04.150 TWO + PAINT  [P]
+18:11:04.150 TWO + SPEED
+18:11:04.150 TWO + MIRROR  [M]
+18:11:04.150 TWO + Scroll
+18:11:04.151 TWO + UNDO  [Z]
+18:11:04.151 TWO + Remove
+18:11:04.151 TWO + Fly
+18:11:04.151 TWO + Right click
+18:11:04.151 TWO + HEALTH
+18:11:04.151 TWO + Ready to fight
+18:11:04.151 TWO + Place
+18:11:04.151 TWO + #/#
+18:11:04.151 TWO + # / #,#
+18:11:04.151 TWO + Click
+18:11:04.151 TWO + YOUR MECH
+18:11:04.151 TWO + SAVED
+18:11:04.151 TWO + W A S D
+18:11:04.151 TWO + Up, down
+18:11:04.151 TWO - SETTINGS
+18:11:04.319 TWO + FIGHT  [Enter]
+18:11:04.319 TWO - HIDE
+18:11:04.319 TWO - FIGHT
+18:11:04.319 TWO - ENTER
+18:11:04.319 TWO - PRESS FIGHT FOR A REAL MATCH
+18:11:04.319 TWO - MENU
+18:11:07.912 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 50 ms, 7 mechs here, 112973 things, 11501 MB, 24 MB of scripts
+18:11:07.912 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.7 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:11:10.117 TWO DESK EXIT no change, camera looks 99 degrees away from the mech
+18:11:12.679 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:17.913 FRAMES Break, elsewhere: 60 a second, slowest 1% 26 ms, longest 37 ms, 7 mechs here, 112973 things, 11521 MB, 37 MB of scripts
+18:11:17.913 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.1 ms
+18:11:22.678 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:27.928 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 112973 things, 11516 MB, 34 MB of scripts
+18:11:27.928 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.1 ms
+18:11:32.678 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:37.943 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 30 ms, 7 mechs here, 112973 things, 11534 MB, 32 MB of scripts
+18:11:37.944 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.1 ms
+18:11:42.677 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:47.961 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 31 ms, 7 mechs here, 112973 things, 11535 MB, 30 MB of scripts
+18:11:47.961 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.1 ms
+18:11:51.486 TWO + HOLLOW INNER CORNER
+18:11:51.486 TWO + ALL
+18:11:51.486 TWO + MEDIUM
+18:11:51.486 TWO + SCRAP LONG ROD
+18:11:51.486 TWO + WEAPONS
+18:11:51.487 TWO + CORNER
+18:11:51.487 TWO + SCRAP ROD
+18:11:51.487 TWO + UTILITY
+18:11:51.487 TWO + ROUND INNER CORNER
+18:11:51.487 TWO + SLOPE
+18:11:51.487 TWO + SNOWPLOW
+18:11:51.487 TWO + COMPACT
+18:11:51.487 TWO + LOADING
+18:11:51.487 TWO + SCRAP ROD HUB
+18:11:51.487 TWO + Click a part to pick it
+18:11:51.487 TWO + CUT CORNER
+18:11:51.487 TWO + HOLLOW SLOPE
+18:11:51.487 TWO + LIGHT
+18:11:51.487 TWO + # health / # weight
+18:11:51.488 TWO + BIG CUBE
+18:11:51.488 TWO + CUBE
+18:11:51.488 TWO + SCRAP ROD ELBOW
+18:11:51.488 TWO + REDO  [Y]
+18:11:51.488 TWO + SCRAP SHORT ROD
+18:11:51.488 TWO + INNER CORNER
+18:11:51.488 TWO + HOLLOW CORNER
+18:11:51.488 TWO + ROUND CORNER
+18:11:51.488 TWO + ROUND SLOPE
+18:11:51.488 TWO + FREE
+18:11:51.488 TWO + REMOVE  [X]
+18:11:51.488 TWO + CENTER  [H]
+18:11:51.488 TWO + STRUCTURE
+18:11:51.488 TWO + MOVEMENT
+18:11:51.488 TWO + POINT
+18:11:51.488 TWO + CONE
+18:11:51.488 TWO + PYRAMID
+18:11:51.488 TWO + HEAVY
+18:11:51.488 TWO + # health / #.# weight
+18:11:51.488 TWO + SKIP
+18:11:51.488 TWO + ARCHIVE
+18:11:51.488 TWO + ROTATE  [R]
+18:11:51.488 TWO - Place
+18:11:51.488 TWO - Fly
+18:11:51.488 TWO - Click
+18:11:51.488 TWO - Pick this part
+18:11:51.488 TWO - Turn the part
+18:11:51.488 TWO - Scroll
+18:11:51.488 TWO - Space  Shift
+18:11:51.488 TWO - Remove
+18:11:51.488 TWO - Right click
+18:11:51.488 TWO - Press Q to see your parts
+18:11:51.488 TWO - W A S D
+18:11:51.489 TWO - Up, down
+18:11:51.816 TWO - LOADING
+18:11:52.676 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:11:53.482 TWO + FIGHT
+18:11:53.483 TWO + ENTER
+18:11:53.483 TWO + ADMIN
+18:11:53.483 TWO + HIDE
+18:11:53.483 TWO + PRESS FIGHT FOR A REAL MATCH
+18:11:53.483 TWO + MENU
+18:11:53.483 TWO - DAMAGE
+18:11:53.483 TWO - #
+18:11:53.483 TWO - FIGHT  [Enter]
+18:11:53.483 TWO - HOLLOW INNER CORNER
+18:11:53.483 TWO - PARTS  [Q]
+18:11:53.483 TWO - ALL
+18:11:53.483 TWO - EXIT
+18:11:53.483 TWO - MEDIUM
+18:11:53.483 TWO - SCRAP LONG ROD
+18:11:53.483 TWO - WEAPONS
+18:11:53.483 TWO - CORNER
+18:11:53.483 TWO - SCRAP ROD
+18:11:53.483 TWO - UTILITY
+18:11:53.483 TWO - ROUND INNER CORNER
+18:11:53.483 TWO - SLOPE
+18:11:53.483 TWO - SNOWPLOW
+18:11:53.483 TWO - COMPACT
+18:11:53.483 TWO - INNER CORNER
+18:11:53.483 TWO - Ready to fight
+18:11:53.483 TWO - ▶ TEST  [T]
+18:11:53.483 TWO - Click a part to pick it
+18:11:53.483 TWO - #,#
+18:11:53.483 TWO - BIG CUBE
+18:11:53.483 TWO - HOLLOW SLOPE
+18:11:53.483 TWO - PAINT  [P]
+18:11:53.483 TWO - LIGHT
+18:11:53.483 TWO - ROUND SLOPE
+18:11:53.483 TWO - # health / # weight
+18:11:53.483 TWO - SPEED
+18:11:53.483 TWO - CUBE
+18:11:53.483 TWO - MIRROR  [M]
+18:11:53.483 TWO - SCRAP ROD HUB
+18:11:53.483 TWO - REDO  [Y]
+18:11:53.483 TWO - SCRAP ROD ELBOW
+18:11:53.483 TWO - UNDO  [Z]
+18:11:53.483 TWO - SCRAP SHORT ROD
+18:11:53.483 TWO - # / #,#
+18:11:53.483 TWO - HOLLOW CORNER
+18:11:53.483 TWO - ROUND CORNER
+18:11:53.483 TWO - FREE
+18:11:53.483 TWO - REMOVE  [X]
+18:11:53.483 TWO - CENTER  [H]
+18:11:53.483 TWO - STRUCTURE
+18:11:53.483 TWO - HEALTH
+18:11:53.483 TWO - MOVEMENT
+18:11:53.483 TWO - CUT CORNER
+18:11:53.483 TWO - POINT
+18:11:53.483 TWO - CONE
+18:11:53.483 TWO - PYRAMID
+18:11:53.483 TWO - POWER · ROOKIE
+18:11:53.483 TWO - HEAVY
+18:11:53.483 TWO - #/#
+18:11:53.483 TWO - SAVED
+18:11:53.483 TWO - # health / #.# weight
+18:11:53.484 TWO - YOUR MECH
+18:11:53.484 TWO - SKIP
+18:11:53.484 TWO - ARCHIVE
+18:11:53.484 TWO - ROTATE  [R]
+18:11:53.652 TWO + SETTINGS
+18:11:53.652 TWO - ADMIN
+18:11:55.766 HITCH 52 ms, Break, elsewhere, camera 225 9 3951, 0 more things than a frame before
+18:11:55.983 TWO DESK EXIT 1, camera looks 0 degrees away from the mech
+18:11:57.977 FRAMES Break, elsewhere: 60 a second, slowest 1% 26 ms, longest 52 ms, 7 mechs here, 111873 things, 11555 MB, 31 MB of scripts
+18:11:57.977 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 2.6 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.2 ms
+18:12:02.692 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:12:07.994 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 26 ms, 7 mechs here, 111873 things, 11545 MB, 34 MB of scripts
+18:12:07.994 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.7 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.3 ms
+18:12:12.692 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:12:15.147 TWO - BUILD
+18:12:15.314 TWO + DAMAGE
+18:12:15.315 TWO + SPEED
+18:12:15.315 TWO + #
+18:12:15.315 TWO + FIGHT  [Enter]
+18:12:15.315 TWO + Place
+18:12:15.315 TWO + PARTS  [Q]
+18:12:15.315 TWO + UNDO  [Z]
+18:12:15.315 TWO + Ready to fight
+18:12:15.315 TWO + EXIT
+18:12:15.315 TWO + POWER · ROOKIE
+18:12:15.315 TWO + #,#
+18:12:15.315 TWO + Fly
+18:12:15.315 TWO + HEALTH
+18:12:15.315 TWO + BUILD
+18:12:15.315 TWO + Click
+18:12:15.315 TWO + MIRROR  [M]
+18:12:15.315 TWO + Pick this part
+18:12:15.315 TWO + Turn the part
+18:12:15.315 TWO + Scroll
+18:12:15.315 TWO + Space  Shift
+18:12:15.315 TWO + Remove
+18:12:15.315 TWO + Right click
+18:12:15.315 TWO + SAVED
+18:12:15.315 TWO + ▶ TEST  [T]
+18:12:15.315 TWO + #/#
+18:12:15.315 TWO + # / #,#
+18:12:15.315 TWO + Press Q to see your parts
+18:12:15.315 TWO + YOUR MECH
+18:12:15.315 TWO + PAINT  [P]
+18:12:15.315 TWO + W A S D
+18:12:15.315 TWO + Up, down
+18:12:15.315 TWO - FIGHT
+18:12:15.315 TWO - ENTER
+18:12:15.315 TWO - SETTINGS
+18:12:15.315 TWO - HIDE
+18:12:15.315 TWO - PRESS FIGHT FOR A REAL MATCH
+18:12:15.315 TWO - MENU
+18:12:17.815 TWO + HOLLOW INNER CORNER
+18:12:17.815 TWO + ALL
+18:12:17.815 TWO + MEDIUM
+18:12:17.816 TWO + SCRAP LONG ROD
+18:12:17.816 TWO + WEAPONS
+18:12:17.816 TWO + CORNER
+18:12:17.816 TWO + SCRAP ROD
+18:12:17.816 TWO + UTILITY
+18:12:17.816 TWO + ROUND INNER CORNER
+18:12:17.816 TWO + SLOPE
+18:12:17.816 TWO + SNOWPLOW
+18:12:17.816 TWO + COMPACT
+18:12:17.816 TWO + INNER CORNER
+18:12:17.816 TWO + Click a part to pick it
+18:12:17.816 TWO + BIG CUBE
+18:12:17.816 TWO + HOLLOW SLOPE
+18:12:17.816 TWO + LIGHT
+18:12:17.816 TWO + ROUND SLOPE
+18:12:17.816 TWO + # health / # weight
+18:12:17.816 TWO + CUBE
+18:12:17.816 TWO + SCRAP ROD HUB
+18:12:17.816 TWO + REDO  [Y]
+18:12:17.816 TWO + SCRAP ROD ELBOW
+18:12:17.816 TWO + SCRAP SHORT ROD
+18:12:17.816 TWO + HOLLOW CORNER
+18:12:17.816 TWO + ROUND CORNER
+18:12:17.816 TWO + FREE
+18:12:17.816 TWO + REMOVE  [X]
+18:12:17.816 TWO + CENTER  [H]
+18:12:17.816 TWO + STRUCTURE
+18:12:17.816 TWO + MOVEMENT
+18:12:17.816 TWO + CUT CORNER
+18:12:17.816 TWO + POINT
+18:12:17.816 TWO + CONE
+18:12:17.816 TWO + PYRAMID
+18:12:17.816 TWO + HEAVY
+18:12:17.816 TWO + # health / #.# weight
+18:12:17.816 TWO + SKIP
+18:12:17.816 TWO + ARCHIVE
+18:12:17.816 TWO + ROTATE  [R]
+18:12:17.816 TWO - Place
+18:12:17.816 TWO - Fly
+18:12:17.816 TWO - Click
+18:12:17.816 TWO - Pick this part
+18:12:17.816 TWO - Turn the part
+18:12:17.816 TWO - Scroll
+18:12:17.816 TWO - Space  Shift
+18:12:17.816 TWO - Remove
+18:12:17.816 TWO - Right click
+18:12:17.816 TWO - Press Q to see your parts
+18:12:17.816 TWO - W A S D
+18:12:17.816 TWO - Up, down
+18:12:18.009 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 42 ms, 7 mechs here, 113332 things, 11549 MB, 25 MB of scripts
+18:12:18.009 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 3.5 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:12:22.708 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:12:26.148 TWO + Free. Place as many as you need. / Medium body block / Power #, health #, weight # / # attachment points
+18:12:26.149 TWO + MEDIUM CUBE
+18:12:26.149 TWO + MEDIUM BLOCK
+18:12:26.149 TWO + Click it again to build with it
+18:12:26.149 TWO + POWER
+18:12:26.149 TWO - Click a part to pick it
+18:12:28.025 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 30 ms, 7 mechs here, 113344 things, 11516 MB, 37 MB of scripts
+18:12:28.026 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.2 ms
+18:12:32.708 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:12:38.042 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 36 ms, 7 mechs here, 113342 things, 11535 MB, 34 MB of scripts
+18:12:38.043 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.1 ms
+18:12:38.150 TWO + MEDIUM CUBE  Medium block · free
+18:12:38.150 TWO + Turn the part
+18:12:38.150 TWO + Pick this part
+18:12:38.150 TWO + Space  Shift
+18:12:38.150 TWO + Scroll
+18:12:38.150 TWO + Remove
+18:12:38.150 TWO + Fly
+18:12:38.150 TWO + Right click
+18:12:38.150 TWO + Point at your mech and click to add it
+18:12:38.150 TWO + Place
+18:12:38.150 TWO + Click
+18:12:38.150 TWO + W A S D
+18:12:38.150 TWO + Up, down
+18:12:38.150 TWO - HOLLOW INNER CORNER
+18:12:38.150 TWO - ALL
+18:12:38.150 TWO - SCRAP ROD HUB
+18:12:38.150 TWO - MEDIUM
+18:12:38.150 TWO - SCRAP LONG ROD
+18:12:38.150 TWO - WEAPONS
+18:12:38.150 TWO - CORNER
+18:12:38.150 TWO - SCRAP ROD
+18:12:38.150 TWO - UTILITY
+18:12:38.150 TWO - ROUND INNER CORNER
+18:12:38.150 TWO - # health / # weight
+18:12:38.151 TWO - SLOPE
+18:12:38.151 TWO - SNOWPLOW
+18:12:38.151 TWO - COMPACT
+18:12:38.151 TWO - INNER CORNER
+18:12:38.151 TWO - Free. Place as many as you need. / Medium body block / Power
+18:12:38.151 TWO - CUT CORNER
+18:12:38.151 TWO - MEDIUM CUBE
+18:12:38.151 TWO - SKIP
+18:12:38.151 TWO - HOLLOW SLOPE
+18:12:38.151 TWO - LIGHT
+18:12:38.151 TWO - MEDIUM BLOCK
+18:12:38.151 TWO - BIG CUBE
+18:12:38.151 TWO - Click it again to build with it
+18:12:38.151 TWO - SCRAP ROD ELBOW
+18:12:38.151 TWO - REDO  [Y]
+18:12:38.151 TWO - SCRAP SHORT ROD
+18:12:38.151 TWO - CUBE
+18:12:38.151 TWO - HOLLOW CORNER
+18:12:38.151 TWO - ROUND CORNER
+18:12:38.151 TWO - ROUND SLOPE
+18:12:38.151 TWO - REMOVE  [X]
+18:12:38.151 TWO - HEAVY
+18:12:38.151 TWO - STRUCTURE
+18:12:38.151 TWO - MOVEMENT
+18:12:38.151 TWO - POINT
+18:12:38.151 TWO - CONE
+18:12:38.151 TWO - PYRAMID
+18:12:38.151 TWO - CENTER  [H]
+18:12:38.151 TWO - # health / #.# weight
+18:12:38.151 TWO - POWER
+18:12:38.151 TWO - ARCHIVE
+18:12:38.151 TWO - ROTATE  [R]
+18:12:39.315 TWO + Nothing holds it there. Put it on a square side of a cube or a frame
+18:12:39.316 TWO - Point at your mech and click to add it
+18:12:39.316 TWO - #/#
+18:12:39.480 TWO + Point at your mech and click to add it
+18:12:39.481 TWO + #/#
+18:12:39.481 TWO - Nothing holds it there. Put it on a square side of a cube or
+18:12:41.130 TWO + Press Q, then click SAVE to keep it
+18:12:41.130 TWO + SAVE
+18:12:41.130 TWO - Point at your mech and click to add it
+18:12:41.130 TWO - SAVED
+18:12:42.463 TWO + HOLLOW INNER CORNER
+18:12:42.463 TWO + ALL
+18:12:42.463 TWO + SCRAP LONG ROD
+18:12:42.463 TWO + WEAPONS
+18:12:42.463 TWO + BIG CUBE
+18:12:42.463 TWO + CORNER
+18:12:42.463 TWO + SCRAP ROD
+18:12:42.463 TWO + UTILITY
+18:12:42.464 TWO + Click SAVE to keep it
+18:12:42.464 TWO + SLOPE
+18:12:42.464 TWO + SNOWPLOW
+18:12:42.464 TWO + COMPACT
+18:12:42.464 TWO + INNER CORNER
+18:12:42.464 TWO + CENTER  [H]
+18:12:42.464 TWO + Free. Place as many as you need. / Medium body block / Power #, health #, weight # / # attachment points
+18:12:42.464 TWO + MEDIUM CUBE
+18:12:42.464 TWO + ROUND CORNER
+18:12:42.464 TWO + HOLLOW SLOPE
+18:12:42.464 TWO + LIGHT
+18:12:42.464 TWO + # health / # weight
+18:12:42.464 TWO + MEDIUM BLOCK
+18:12:42.464 TWO + CUBE
+18:12:42.464 TWO + SCRAP ROD HUB
+18:12:42.464 TWO + REDO  [Y]
+18:12:42.464 TWO + SCRAP ROD ELBOW
+18:12:42.464 TWO + SCRAP SHORT ROD
+18:12:42.464 TWO + POINT
+18:12:42.464 TWO + HOLLOW CORNER
+18:12:42.464 TWO + ROUND INNER CORNER
+18:12:42.464 TWO + REMOVE  [X]
+18:12:42.464 TWO + HEAVY
+18:12:42.464 TWO + STRUCTURE
+18:12:42.464 TWO + MOVEMENT
+18:12:42.464 TWO + ROUND SLOPE
+18:12:42.464 TWO + CUT CORNER
+18:12:42.464 TWO + CONE
+18:12:42.464 TWO + PYRAMID
+18:12:42.464 TWO + MEDIUM
+18:12:42.464 TWO + SKIP
+18:12:42.464 TWO + # health / #.# weight
+18:12:42.464 TWO + POWER
+18:12:42.464 TWO + ARCHIVE
+18:12:42.464 TWO + ROTATE  [R]
+18:12:42.464 TWO - Press Q, then click SAVE to keep it
+18:12:42.464 TWO - MEDIUM CUBE  Medium block · free
+18:12:42.464 TWO - Turn the part
+18:12:42.464 TWO - Pick this part
+18:12:42.464 TWO - Space  Shift
+18:12:42.464 TWO - Scroll
+18:12:42.464 TWO - Remove
+18:12:42.464 TWO - Fly
+18:12:42.464 TWO - Right click
+18:12:42.464 TWO - Place
+18:12:42.464 TWO - Click
+18:12:42.464 TWO - W A S D
+18:12:42.464 TWO - Up, down
+18:12:42.708 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:12:48.059 FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 39 ms, 7 mechs here, 113345 things, 11562 MB, 28 MB of scripts
+18:12:48.059 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 2.8 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.2 ms
+18:12:52.725 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:12:58.075 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 28 ms, 7 mechs here, 113345 things, 11552 MB, 35 MB of scripts
+18:12:58.075 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.4 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.1 ms
+18:13:00.546 TWO MINE 10p 1
+18:13:00.629 TWO + Saved. Your mech in the dock is rebuilt.
+18:13:00.629 TWO + SAVED
+18:13:00.629 TWO - SAVE
+18:13:00.629 TWO - Click SAVE to keep it
+18:13:00.629 TWO - SKIP
+18:13:00.629 TWO - #/#
+18:13:02.630 TWO + MENU
+18:13:02.630 TWO + ADMIN
+18:13:02.630 TWO - DAMAGE
+18:13:02.630 TWO - #
+18:13:02.630 TWO - FIGHT  [Enter]
+18:13:02.630 TWO - HOLLOW INNER CORNER
+18:13:02.630 TWO - PARTS  [Q]
+18:13:02.630 TWO - ALL
+18:13:02.630 TWO - EXIT
+18:13:02.630 TWO - MEDIUM
+18:13:02.630 TWO - SCRAP LONG ROD
+18:13:02.630 TWO - WEAPONS
+18:13:02.630 TWO - Ready to fight
+18:13:02.630 TWO - CORNER
+18:13:02.630 TWO - SCRAP ROD
+18:13:02.630 TWO - UTILITY
+18:13:02.630 TWO - ROUND INNER CORNER
+18:13:02.630 TWO - # / #,#
+18:13:02.630 TWO - SLOPE
+18:13:02.630 TWO - SNOWPLOW
+18:13:02.630 TWO - COMPACT
+18:13:02.630 TWO - INNER CORNER
+18:13:02.630 TWO - #,#
+18:13:02.630 TWO - ▶ TEST  [T]
+18:13:02.630 TWO - CENTER  [H]
+18:13:02.630 TWO - MEDIUM CUBE
+18:13:02.630 TWO - Free. Place as many as you need. / Medium body block / Power
+18:13:02.630 TWO - HOLLOW SLOPE
+18:13:02.630 TWO - PAINT  [P]
+18:13:02.630 TWO - LIGHT
+18:13:02.630 TWO - HOLLOW CORNER
+18:13:02.630 TWO - Saved. Your mech in the dock is rebuilt.
+18:13:02.630 TWO - SPEED
+18:13:02.630 TWO - CUBE
+18:13:02.630 TWO - MIRROR  [M]
+18:13:02.630 TWO - MEDIUM BLOCK
+18:13:02.630 TWO - REDO  [Y]
+18:13:02.630 TWO - BIG CUBE
+18:13:02.630 TWO - UNDO  [Z]
+18:13:02.631 TWO - SCRAP ROD HUB
+18:13:02.631 TWO - SCRAP ROD ELBOW
+18:13:02.631 TWO - SCRAP SHORT ROD
+18:13:02.631 TWO - CUT CORNER
+18:13:02.631 TWO - FREE
+18:13:02.631 TWO - REMOVE  [X]
+18:13:02.631 TWO - HEAVY
+18:13:02.631 TWO - STRUCTURE
+18:13:02.631 TWO - HEALTH
+18:13:02.631 TWO - MOVEMENT
+18:13:02.631 TWO - ROUND CORNER
+18:13:02.631 TWO - ROUND SLOPE
+18:13:02.632 TWO - CONE
+18:13:02.632 TWO - PYRAMID
+18:13:02.632 TWO - POINT
+18:13:02.632 TWO - POWER · ROOKIE
+18:13:02.632 TWO - # health / # weight
+18:13:02.632 TWO - SAVED
+18:13:02.632 TWO - # health / #.# weight
+18:13:02.632 TWO - YOUR MECH
+18:13:02.632 TWO - POWER
+18:13:02.632 TWO - ARCHIVE
+18:13:02.632 TWO - ROTATE  [R]
+18:13:02.723 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:13:02.796 TWO + FIGHT
+18:13:02.796 TWO + SETTINGS
+18:13:02.796 TWO + ENTER
+18:13:02.796 TWO + HIDE
+18:13:02.796 TWO + PRESS FIGHT FOR A REAL MATCH
+18:13:02.796 TWO - ADMIN
+18:13:04.176 TWO DESK EXIT 2 after SAVE, camera looks 0 degrees away from the mech
+18:13:06.462 TWO + DAMAGE
+18:13:06.462 TWO + #
+18:13:06.462 TWO + FIGHT  [Enter]
+18:13:06.462 TWO + PARTS  [Q]
+18:13:06.462 TWO + EXIT
+18:13:06.462 TWO + POWER · ROOKIE
+18:13:06.462 TWO + Turn the part
+18:13:06.462 TWO + Pick this part
+18:13:06.462 TWO + Space  Shift
+18:13:06.462 TWO + ▶ TEST  [T]
+18:13:06.462 TWO + #,#
+18:13:06.462 TWO + PAINT  [P]
+18:13:06.462 TWO + SPEED
+18:13:06.462 TWO + MIRROR  [M]
+18:13:06.462 TWO + Scroll
+18:13:06.462 TWO + UNDO  [Z]
+18:13:06.462 TWO + Remove
+18:13:06.462 TWO + Fly
+18:13:06.462 TWO + Right click
+18:13:06.462 TWO + HEALTH
+18:13:06.462 TWO + Press Q to pick a part, or F on a part to pick up one like it.
+18:13:06.463 TWO + Place
+18:13:06.463 TWO + FREE
+18:13:06.463 TWO + Ready to fight
+18:13:06.463 TWO + # / #,#
+18:13:06.463 TWO + Click
+18:13:06.463 TWO + YOUR MECH
+18:13:06.463 TWO + SAVED
+18:13:06.463 TWO + W A S D
+18:13:06.463 TWO + Up, down
+18:13:06.463 TWO - FIGHT
+18:13:06.463 TWO - ENTER
+18:13:06.463 TWO - HIDE
+18:13:06.463 TWO - PRESS FIGHT FOR A REAL MATCH
+18:13:06.630 TWO - SETTINGS
+18:13:06.630 TWO - MENU
+18:13:08.090 FRAMES Break, elsewhere: 60 a second, slowest 1% 26 ms, longest 48 ms, 7 mechs here, 112979 things, 11573 MB, 29 MB of scripts
+18:13:08.091 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.4 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.2 ms
+18:13:08.963 TWO + Click a part to see it. Click it again, or press Q, to build with it.
+18:13:08.963 TWO + ALL
+18:13:08.963 TWO + MEDIUM
+18:13:08.963 TWO + SCRAP LONG ROD
+18:13:08.963 TWO + WEAPONS
+18:13:08.963 TWO + CORNER
+18:13:08.963 TWO + SCRAP ROD
+18:13:08.963 TWO + UTILITY
+18:13:08.963 TWO + ROUND INNER CORNER
+18:13:08.964 TWO + SLOPE
+18:13:08.964 TWO + SNOWPLOW
+18:13:08.964 TWO + COMPACT
+18:13:08.964 TWO + INNER CORNER
+18:13:08.964 TWO + HOLLOW SLOPE
+18:13:08.964 TWO + LIGHT
+18:13:08.964 TWO + CENTER  [H]
+18:13:08.964 TWO + HOLLOW CORNER
+18:13:08.964 TWO + CUBE
+18:13:08.964 TWO + BIG CUBE
+18:13:08.964 TWO + REDO  [Y]
+18:13:08.964 TWO + SCRAP ROD HUB
+18:13:08.964 TWO + SCRAP ROD ELBOW
+18:13:08.964 TWO + SCRAP SHORT ROD
+18:13:08.964 TWO + CUT CORNER
+18:13:08.964 TWO + HOLLOW INNER CORNER
+18:13:08.964 TWO + REMOVE  [X]
+18:13:08.964 TWO + HEAVY
+18:13:08.964 TWO + STRUCTURE
+18:13:08.964 TWO + MOVEMENT
+18:13:08.964 TWO + ROUND CORNER
+18:13:08.964 TWO + ROUND SLOPE
+18:13:08.964 TWO + CONE
+18:13:08.964 TWO + PYRAMID
+18:13:08.964 TWO + POINT
+18:13:08.964 TWO + # health / # weight
+18:13:08.964 TWO + # health / #.# weight
+18:13:08.964 TWO + ARCHIVE
+18:13:08.964 TWO + ROTATE  [R]
+18:13:08.964 TWO - Place
+18:13:08.964 TWO - Fly
+18:13:08.964 TWO - Click
+18:13:08.964 TWO - Pick this part
+18:13:08.964 TWO - Turn the part
+18:13:08.964 TWO - Press Q to pick a part, or F on a part to pick up one like i
+18:13:08.964 TWO - Scroll
+18:13:08.964 TWO - Remove
+18:13:08.964 TWO - Right click
+18:13:08.964 TWO - Space  Shift
+18:13:08.964 TWO - W A S D
+18:13:08.964 TWO - Up, down
+18:13:10.630 TWO + MENU
+18:13:10.630 TWO + ADMIN
+18:13:10.630 TWO - DAMAGE
+18:13:10.630 TWO - #
+18:13:10.631 TWO - FIGHT  [Enter]
+18:13:10.631 TWO - Click a part to see it. Click it again, or press Q, to build
+18:13:10.631 TWO - PARTS  [Q]
+18:13:10.631 TWO - ALL
+18:13:10.631 TWO - EXIT
+18:13:10.631 TWO - MEDIUM
+18:13:10.631 TWO - SCRAP LONG ROD
+18:13:10.631 TWO - WEAPONS
+18:13:10.631 TWO - CORNER
+18:13:10.631 TWO - SCRAP ROD
+18:13:10.631 TWO - UTILITY
+18:13:10.631 TWO - ROUND INNER CORNER
+18:13:10.631 TWO - SLOPE
+18:13:10.631 TWO - SNOWPLOW
+18:13:10.631 TWO - COMPACT
+18:13:10.631 TWO - INNER CORNER
+18:13:10.631 TWO - ▶ TEST  [T]
+18:13:10.631 TWO - #,#
+18:13:10.631 TWO - Ready to fight
+18:13:10.632 TWO - HOLLOW SLOPE
+18:13:10.632 TWO - PAINT  [P]
+18:13:10.632 TWO - LIGHT
+18:13:10.632 TWO - CENTER  [H]
+18:13:10.632 TWO - HOLLOW CORNER
+18:13:10.632 TWO - SPEED
+18:13:10.632 TWO - CUBE
+18:13:10.632 TWO - MIRROR  [M]
+18:13:10.632 TWO - BIG CUBE
+18:13:10.632 TWO - REDO  [Y]
+18:13:10.632 TWO - SCRAP ROD HUB
+18:13:10.632 TWO - UNDO  [Z]
+18:13:10.632 TWO - SCRAP ROD ELBOW
+18:13:10.632 TWO - SCRAP SHORT ROD
+18:13:10.632 TWO - CUT CORNER
+18:13:10.632 TWO - HOLLOW INNER CORNER
+18:13:10.632 TWO - FREE
+18:13:10.632 TWO - REMOVE  [X]
+18:13:10.632 TWO - HEAVY
+18:13:10.632 TWO - STRUCTURE
+18:13:10.632 TWO - HEALTH
+18:13:10.632 TWO - MOVEMENT
+18:13:10.632 TWO - ROUND CORNER
+18:13:10.632 TWO - ROUND SLOPE
+18:13:10.632 TWO - CONE
+18:13:10.632 TWO - PYRAMID
+18:13:10.632 TWO - POINT
+18:13:10.632 TWO - POWER · ROOKIE
+18:13:10.633 TWO - # health / # weight
+18:13:10.633 TWO - SAVED
+18:13:10.633 TWO - # health / #.# weight
+18:13:10.633 TWO - YOUR MECH
+18:13:10.633 TWO - # / #,#
+18:13:10.633 TWO - ARCHIVE
+18:13:10.633 TWO - ROTATE  [R]
+18:13:10.796 TWO + FIGHT
+18:13:10.796 TWO + SETTINGS
+18:13:10.796 TWO + ENTER
+18:13:10.796 TWO + HIDE
+18:13:10.796 TWO + PRESS FIGHT FOR A REAL MATCH
+18:13:10.796 TWO - ADMIN
+18:13:12.739 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:13:13.192 TWO VIEW camera looks 0 degrees away from the mech
+18:13:13.423 TWO VIEW camera looks 7 degrees away from the mech
+18:13:13.525 TWO VIEW camera looks 19 degrees away from the mech
+18:13:13.640 TWO VIEW camera looks 33 degrees away from the mech
+18:13:13.740 TWO VIEW camera looks 44 degrees away from the mech
+18:13:13.858 TWO VIEW camera looks 57 degrees away from the mech
+18:13:13.974 TWO VIEW camera looks 59 degrees away from the mech
+18:13:16.740 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+18:13:18.109 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 43 ms, 7 mechs here, 111876 things, 11595 MB, 31 MB of scripts
+18:13:18.109 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.2 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.3 ms
+18:13:22.742 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:13:23.241 TWO VIEW end
+18:13:28.123 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 111876 things, 11545 MB, 33 MB of scripts
+18:13:28.123 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.5 ms, RenderGPUFrameTime 4.1 ms, HeartbeatTime 1.1 ms, PhysicsStepTime 0.2 ms
+18:13:32.739 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:13:40.164 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 28 ms, 7 mechs here, 111835 things, 11700 MB, 35 MB of scripts
+18:13:40.164 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.6 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.3 ms
+18:13:50.400 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+18:13:50.705 HEAL ready
+18:13:50.705 PACE ready
+18:13:50.705 STORM ready
+18:13:50.705 STEPS ready
+18:13:50.741 SHIELD ready
+18:13:51.076 TWO REC start
+18:13:51.076 TWO REC 0.00 + GUI JoinGlass
+18:13:51.076 TWO REC 0.00 + GUI JoinScreen
+18:13:51.229 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+18:13:51.305 FRAMES ready
+18:13:51.306 SOUND ready
+18:13:51.327 TWO REC 0.25 game loaded
+18:13:53.229 PAUSED starts nil, elsewhere, awake
+18:13:53.248 HITCH 908 ms, nil, elsewhere, camera -190 9 3969, 9684 more things than a frame before
+18:13:53.635 TWO REC 2.56 - GUI JoinScreen
+18:13:53.663 PAUSED ends after 434 ms nil, elsewhere, awake
+18:13:53.672 HITCH 434 ms, nil, elsewhere, camera 209 10 3946, 7202 more things than a frame before
+18:13:53.736 TWO REC 2.66 - GUI JoinGlass
+18:13:53.740 HITCH 76 ms, nil, elsewhere, camera 208 9 3948, 44 more things than a frame before
+18:13:53.810 HITCH 67 ms, nil, in the mech, camera 0 133 4276, 627 more things than a frame before
+18:13:54.000 HITCH 96 ms, nil, in the mech, camera 0 136 4284, 750 more things than a frame before
+18:13:54.068 HITCH 65 ms, nil, in the mech, camera 0 138 4289, 503 more things than a frame before
+18:13:54.087 TWO + SPOT
+18:13:54.087 TWO + FIRE
+18:13:54.087 TWO + ADMIN
+18:13:54.087 TWO + LEFT THUMB TO MOVE
+18:13:54.087 TWO + SINK
+18:13:54.087 TWO + SKIP
+18:13:54.087 TWO + BOOST
+18:13:54.087 TWO + LEAVE
+18:13:54.087 TWO MINE 9p 1
+18:13:54.087 TWO TARGET 9p 1
+18:13:54.087 TWO TOUCH controls true, gui true, DynamicThumbstickFrame true, JumpButton true
+18:13:54.163 HITCH 66 ms, nil, in the mech, camera 0 141 4297, 601 more things than a frame before
+18:13:54.226 HITCH 63 ms, nil, in the mech, camera 0 143 4302, 199 more things than a frame before
+18:13:54.318 HITCH 68 ms, nil, in the mech, camera 0 145 4308, 963 more things than a frame before
+18:13:54.372 HITCH 55 ms, nil, in the mech, camera 0 147 4312, 198 more things than a frame before
+18:13:54.459 HITCH 64 ms, nil, in the mech, camera 0 149 4318, 548 more things than a frame before
+18:13:55.027 PACE phase Break
+18:13:55.044 STEPS nil took 4 s: usual step 43 ms, slowest 1% 919 ms, longest 919 ms, 125834 things, 17 MB of scripts
+18:13:55.100 TWO == Break
+18:14:00.364 TWO ATTR Guide=Aim
+18:14:00.369 TWO + #%
+18:14:00.684 TWO + HOLD FIRE
+18:14:00.684 TWO - LEFT THUMB TO MOVE
+18:14:01.329 FRAMES Break, in the mech: 43 a second, slowest 1% 76 ms, longest 908 ms, 6 mechs here, 111078 things, 9397 MB, 25 MB of scripts
+18:14:01.329 FRAMES cost: FrameTime 26 ms, RenderCPUFrameTime 7.1 ms, RenderGPUFrameTime 2 ms, HeartbeatTime 3.3 ms, PhysicsStepTime 1.2 ms
+18:14:02.860 TWO ATTR Guide=Break
+18:14:03.092 TWO + SHOOT IT UNTIL IT EXPLODES
+18:14:03.094 TWO - HOLD FIRE
+18:14:03.493 TWO MINE 8p 0.92
+18:14:04.554 TWO TARGET 8p 0.92
+18:14:04.962 FRAMES server: 41 steps a second, slowest 1% 136 ms
+18:14:05.956 HEAL repair ID +485 health now 100.0% Power now 1
+18:14:06.046 TWO ATTR Guide=Crate
+18:14:06.047 TWO MINE 9p 1
+18:14:06.047 TWO TARGET gone
+18:14:06.178 TWO + Kill repair +#
+18:14:06.339 TWO + TAP LEAVE: OPEN YOUR RUSTBOX
+18:14:06.339 TWO + HIDE
+18:14:06.339 TWO - SHOOT IT UNTIL IT EXPLODES
+18:14:06.339 TWO - SKIP
+18:14:08.596 TWO - Kill repair +#
+18:14:11.340 FRAMES Break, in the mech: 57 a second, slowest 1% 27 ms, longest 29 ms, 7 mechs here, 111703 things, 9754 MB, 26 MB of scripts
+18:14:11.340 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.5 ms
+18:14:15.244 FRAMES server: 58 steps a second, slowest 1% 20 ms
+18:14:21.355 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 111616 things, 9857 MB, 30 MB of scripts
+18:14:21.355 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.4 ms
+18:14:25.242 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:14:31.372 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 26 ms, 7 mechs here, 111361 things, 9957 MB, 33 MB of scripts
+18:14:31.372 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 0.8 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.3 ms
+18:14:35.242 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:14:39.863 TWO - SPOT
+18:14:39.863 TWO - BOOST
+18:14:39.863 TWO - SINK
+18:14:39.863 TWO - #%
+18:14:39.863 TWO - LEAVE
+18:14:40.027 TWO + CLIMB IN
+18:14:40.027 TWO + TAP
+18:14:40.027 TWO + EMOTE
+18:14:40.027 TWO - FIRE
+18:14:40.027 TWO - ADMIN
+18:14:40.192 TWO + HERE COMES YOUR FREE RUSTBOX
+18:14:40.192 TWO - TAP LEAVE: OPEN YOUR RUSTBOX
+18:14:40.724 TWO TOUCH controls false, gui false, DynamicThumbstickFrame false, JumpButton false
+18:14:40.755 TWO ATTR Guide=Airlock
+18:14:40.859 TWO + RUSTBOX
+18:14:40.860 TWO + TAP ANYWHERE TO SKIP
+18:14:40.860 TWO - CLIMB IN
+18:14:40.860 TWO - EMOTE
+18:14:40.860 TWO - TAP
+18:14:41.029 TWO - HERE COMES YOUR FREE RUSTBOX
+18:14:41.029 TWO - HIDE
+18:14:41.388 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 28 ms, 7 mechs here, 111637 things, 10070 MB, 33 MB of scripts
+18:14:41.388 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.3 ms
+18:14:42.861 TWO + SALVAGE
+18:14:42.861 TWO + Nail Gun
+18:14:45.243 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:14:45.858 TWO + NAIL GUN
+18:14:45.858 TWO + Snowplow x#
+18:14:45.858 TWO + Nail Gun x#
+18:14:45.858 TWO + SNOWPLOW
+18:14:45.858 TWO + LOADING
+18:14:45.858 TWO + Washing Drum x#
+18:14:45.858 TWO + COLLECT ITEMS
+18:14:45.858 TWO + PUT IT ON MY MECH
+18:14:45.858 TWO + WASHING DRUM
+18:14:45.858 TWO + SALVAGE DROP!
+18:14:45.858 TWO + Water Heater x#
+18:14:45.858 TWO - TAP ANYWHERE TO SKIP
+18:14:45.858 TWO - SALVAGE
+18:14:45.859 TWO - Nail Gun
+18:14:46.193 TWO - LOADING
+18:14:46.805 TWO TOUCH controls true, gui true, DynamicThumbstickFrame true, JumpButton true
+18:14:46.858 TWO + TAP
+18:14:46.858 TWO + CLIMB IN
+18:14:46.858 TWO + ADMIN
+18:14:46.858 TWO - NAIL GUN
+18:14:46.858 TWO - Snowplow x#
+18:14:46.858 TWO - Nail Gun x#
+18:14:46.858 TWO - SNOWPLOW
+18:14:46.858 TWO - Washing Drum x#
+18:14:46.858 TWO - COLLECT ITEMS
+18:14:46.858 TWO - PUT IT ON MY MECH
+18:14:46.858 TWO - WASHING DRUM
+18:14:46.858 TWO - RUSTBOX
+18:14:46.858 TWO - SALVAGE DROP!
+18:14:46.858 TWO - Water Heater x#
+18:14:47.025 TWO + FIGHT
+18:14:47.025 TWO + HIDE
+18:14:47.025 TWO + EMOTE
+18:14:47.025 TWO + TAP FIGHT
+18:14:47.025 TWO - ADMIN
+18:14:50.028 TWO - CLIMB IN
+18:14:50.028 TWO - TAP
+18:14:51.389 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 27 ms, 7 mechs here, 111682 things, 10195 MB, 35 MB of scripts
+18:14:51.389 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 1.9 ms, HeartbeatTime 1.5 ms, PhysicsStepTime 0.3 ms
+18:14:55.242 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:14:57.037 TWO PILOT moved 22.3 studs, jumped 6.5 studs
+18:15:01.404 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 26 ms, 7 mechs here, 111682 things, 10301 MB, 32 MB of scripts
+18:15:01.405 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.7 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:15:05.243 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:15:11.423 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 111682 things, 10415 MB, 30 MB of scripts
+18:15:11.423 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:15:15.241 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:15:21.436 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 111682 things, 10520 MB, 25 MB of scripts
+18:15:21.436 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 2.3 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.3 ms
+18:15:33.888 HEAL ready
+18:15:33.889 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+18:15:33.889 PACE ready
+18:15:33.925 STORM ready
+18:15:33.925 SHIELD ready
+18:15:33.925 STEPS ready
+18:15:34.292 TWO REC start
+18:15:34.292 TWO REC 0.00 + GUI JoinGlass
+18:15:34.292 TWO REC 0.00 + GUI JoinScreen
+18:15:34.418 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+18:15:34.507 SOUND ready
+18:15:34.507 FRAMES ready
+18:15:34.529 TWO REC 0.24 game loaded
+18:15:36.771 HITCH 876 ms, nil, elsewhere, camera -190 9 3969, 14110 more things than a frame before
+18:15:36.831 TWO REC 2.54 - GUI JoinScreen
+18:15:36.837 HITCH 96 ms, nil, elsewhere, camera -190 8 3967, 58 more things than a frame before
+18:15:36.900 HITCH 61 ms, nil, in the mech, camera 0 129 4267, 955 more things than a frame before
+18:15:36.992 HITCH 57 ms, nil, in the mech, camera 0 131 4270, 563 more things than a frame before
+18:15:37.102 HITCH 87 ms, nil, in the mech, camera 0 134 4278, 869 more things than a frame before
+18:15:37.151 TWO REC 2.86 - GUI JoinGlass
+18:15:37.158 HITCH 56 ms, nil, in the mech, camera 0 135 4282, 418 more things than a frame before
+18:15:37.177 TWO + SINK
+18:15:37.177 TWO + FIRE
+18:15:37.178 TWO + BOOST
+18:15:37.178 TWO + LEFT THUMB TO MOVE
+18:15:37.178 TWO + SPOT
+18:15:37.178 TWO + ADMIN
+18:15:37.178 TWO + SKIP
+18:15:37.178 TWO + LEAVE
+18:15:37.178 TWO MINE 9p 1
+18:15:37.178 TWO TARGET 9p 1
+18:15:37.178 TWO TOUCH true gui true
+18:15:37.246 HITCH 62 ms, nil, in the mech, camera 0 138 4290, 602 more things than a frame before
+18:15:37.307 HITCH 61 ms, nil, in the mech, camera 0 140 4295, 244 more things than a frame before
+18:15:37.395 HITCH 67 ms, nil, in the mech, camera 0 143 4303, 928 more things than a frame before
+18:15:37.451 HITCH 55 ms, nil, in the mech, camera 0 145 4307, 239 more things than a frame before
+18:15:37.531 HITCH 57 ms, nil, in the mech, camera 0 147 4313, 631 more things than a frame before
+18:15:37.764 HITCH 55 ms, nil, in the mech, camera -2 128 4331, 59 more things than a frame before
+18:15:37.870 HITCH 75 ms, nil, in the mech, camera -2 129 4337, 52 more things than a frame before
+18:15:37.951 HITCH 54 ms, nil, in the mech, camera -2 130 4340, 152 more things than a frame before
+18:15:38.155 PACE phase Break
+18:15:38.171 STEPS nil took 4 s: usual step 51 ms, slowest 1% 920 ms, longest 920 ms, 125939 things, 16 MB of scripts
+18:15:38.196 TWO == Break
+18:15:38.475 HITCH 52 ms, Break, in the mech, camera -1 130 4325, 0 more things than a frame before
+18:15:43.391 TWO + #%
+18:15:43.439 TWO ATTR Guide=Aim
+18:15:43.709 TWO + HOLD FIRE
+18:15:43.709 TWO - LEFT THUMB TO MOVE
+18:15:44.517 FRAMES Break, in the mech: 45 a second, slowest 1% 75 ms, longest 876 ms, 6 mechs here, 111125 things, 9526 MB, 36 MB of scripts
+18:15:44.517 FRAMES cost: FrameTime 25.9 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 3.2 ms, PhysicsStepTime 2.4 ms
+18:15:45.964 TWO ATTR Guide=Break
+18:15:46.306 TWO + SHOOT IT UNTIL IT EXPLODES
+18:15:46.306 TWO - HOLD FIRE
+18:15:48.144 FRAMES server: 41 steps a second, slowest 1% 111 ms
+18:15:49.126 TWO TARGET 7p 0.76
+18:15:50.633 TWO TARGET 2p 0.28
+18:15:51.281 TWO MINE 8p 0.92
+18:15:52.886 TWO MINE 9p 1
+18:15:53.636 TWO TARGET gone
+18:15:53.768 TWO ATTR Guide=Crate
+18:15:54.073 TWO + HIDE
+18:15:54.073 TWO + TAP LEAVE: OPEN YOUR RUSTBOX
+18:15:54.073 TWO - SHOOT IT UNTIL IT EXPLODES
+18:15:54.073 TWO - SKIP
+18:15:54.520 FRAMES Break, in the mech: 57 a second, slowest 1% 26 ms, longest 30 ms, 7 mechs here, 111697 things, 9878 MB, 28 MB of scripts
+18:15:54.520 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.6 ms
+18:15:58.423 FRAMES server: 58 steps a second, slowest 1% 20 ms
+18:15:59.184 TWO CAM Custom
+18:16:00.184 TWO FOLLOW 1223.9 Custom pilot 203 5 3959
+18:16:01.186 TWO FOLLOW 1223.9 Custom pilot 203 5 3959
+18:16:02.201 TWO FOLLOW 1223.9 Custom pilot 203 5 3959
+18:16:03.217 TWO FOLLOW 1223.9 Custom pilot 203 5 3959
+18:16:03.838 TWO MINE gone
+18:16:03.841 TWO CAM Scriptable AssistantCommand:4 < 
+18:16:03.907 TWO + HERE COMES YOUR FREE RUSTBOX
+18:16:03.907 TWO - FIRE
+18:16:03.907 TWO - SPOT
+18:16:03.907 TWO - BOOST
+18:16:03.907 TWO - SINK
+18:16:03.907 TWO - #%
+18:16:03.907 TWO - TAP LEAVE: OPEN YOUR RUSTBOX
+18:16:03.907 TWO - LEAVE
+18:16:03.937 TWO CAM Custom AssistantCommand:4 < 
+18:16:03.940 TWO CAM Track AssistantCommand:4 < 
+18:16:03.952 TWO MINE 9p 1
+18:16:04.074 TWO + CLIMB IN
+18:16:04.075 TWO + EMOTE
+18:16:04.075 TWO + TAP
+18:16:04.075 TWO - ADMIN
+18:16:04.220 TWO FOLLOW 14.0 Track pilot 203 5 3959
+18:16:04.520 TWO CAM Scriptable AssistantCommand:4 < 
+18:16:04.522 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 111896 things, 9994 MB, 28 MB of scripts
+18:16:04.522 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.7 ms, RenderGPUFrameTime 1.3 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.4 ms
+18:16:04.568 TWO TOUCH false gui false
+18:16:04.574 TWO + RUSTBOX
+18:16:04.574 TWO + TAP ANYWHERE TO SKIP
+18:16:04.574 TWO - CLIMB IN
+18:16:04.574 TWO - EMOTE
+18:16:04.574 TWO - TAP
+18:16:04.684 TWO ATTR Guide=Airlock
+18:16:04.740 TWO - HIDE
+18:16:04.740 TWO - HERE COMES YOUR FREE RUSTBOX
+18:16:05.236 TWO FOLLOW 272.5 Scriptable pilot 203 5 3959
+18:16:06.252 TWO FOLLOW 273.8 Scriptable pilot 203 5 3959
+18:16:06.574 TWO + SALVAGE
+18:16:06.574 TWO + Stray Dog
+18:16:07.251 TWO FOLLOW 272.5 Scriptable pilot 203 5 3959
+18:16:08.140 TWO CAM Custom AssistantCommand:4 < 
+18:16:08.241 TWO + COLLECT ITEMS
+18:16:08.241 TWO + Snowplow x#
+18:16:08.241 TWO + Stray Dog x#
+18:16:08.241 TWO + SNOWPLOW
+18:16:08.241 TWO + LOADING
+18:16:08.241 TWO + Washing Drum x#
+18:16:08.241 TWO + PUT IT ON MY MECH
+18:16:08.241 TWO + WASHING DRUM
+18:16:08.241 TWO + SALVAGE DROP!
+18:16:08.241 TWO + STRAY DOG
+18:16:08.241 TWO - TAP ANYWHERE TO SKIP
+18:16:08.241 TWO - SALVAGE
+18:16:08.241 TWO - Stray Dog
+18:16:08.269 TWO FOLLOW 14.0 Custom pilot 203 5 3959
+18:16:08.421 FRAMES server: 60 steps a second, slowest 1% 19 ms
+18:16:08.573 TWO - LOADING
+18:16:09.285 TWO FOLLOW 14.0 Custom pilot 203 5 3959
+18:16:10.236 TWO TOUCH true gui true
+18:16:10.241 TWO + TAP
+18:16:10.241 TWO + CLIMB IN
+18:16:10.241 TWO + ADMIN
+18:16:10.241 TWO - COLLECT ITEMS
+18:16:10.241 TWO - Snowplow x#
+18:16:10.241 TWO - Stray Dog x#
+18:16:10.241 TWO - SNOWPLOW
+18:16:10.241 TWO - Washing Drum x#
+18:16:10.241 TWO - PUT IT ON MY MECH
+18:16:10.242 TWO - WASHING DRUM
+18:16:10.242 TWO - RUSTBOX
+18:16:10.242 TWO - SALVAGE DROP!
+18:16:10.242 TWO - STRAY DOG
+18:16:10.286 TWO FOLLOW 14.0 Custom pilot 203 5 3959
+18:16:10.406 TWO + FIGHT
+18:16:10.406 TWO + HIDE
+18:16:10.406 TWO + EMOTE
+18:16:10.407 TWO + TAP FIGHT
+18:16:10.407 TWO - ADMIN
+18:16:11.302 TWO FOLLOW 14.0 Custom pilot 203 5 3959
+18:16:12.318 TWO FOLLOW 14.0 Custom pilot 203 5 3959
+18:16:13.073 TWO - CLIMB IN
+18:16:13.073 TWO - TAP
+18:16:13.318 TWO FOLLOW 13.3 Custom pilot 211 5 3946
+18:16:14.334 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:14.535 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 111780 things, 10102 MB, 33 MB of scripts
+18:16:14.535 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.2 ms
+18:16:15.352 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:16.369 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:17.384 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:18.401 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:18.422 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:16:19.418 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:20.435 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:21.450 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:22.452 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:23.467 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:24.484 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:24.552 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 111724 things, 10212 MB, 34 MB of scripts
+18:16:24.552 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 2.1 ms, HeartbeatTime 1.2 ms, PhysicsStepTime 0.2 ms
+18:16:25.501 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:26.518 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:27.534 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:28.421 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:16:28.551 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:29.568 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:30.584 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:31.585 TWO FOLLOW 14.0 Custom pilot 216 5 3940
+18:16:57.382 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+18:16:57.725 HEAL ready
+18:16:57.725 SHIELD ready
+18:16:57.725 STORM ready
+18:16:57.725 PACE ready
+18:16:57.725 STEPS ready
+18:16:57.922 TWO REC start
+18:16:57.922 TWO REC 0.00 + GUI JoinGlass
+18:16:57.922 TWO REC 0.00 + GUI JoinScreen
+18:16:57.952 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+18:16:58.148 SOUND ready
+18:16:58.148 FRAMES ready
+18:16:58.168 TWO REC 0.25 game loaded
+18:17:00.487 HITCH 843 ms, nil, in the mech, camera 0 160 4348, 13268 more things than a frame before
+18:17:00.546 TWO REC 2.62 - GUI JoinScreen
+18:17:00.552 HITCH 98 ms, nil, in the mech, camera 0 161 4348, 48 more things than a frame before
+18:17:00.620 HITCH 61 ms, nil, in the mech, camera 0 161 4348, 473 more things than a frame before
+18:17:00.703 HITCH 54 ms, nil, in the mech, camera 0 161 4348, 569 more things than a frame before
+18:17:00.804 HITCH 78 ms, nil, in the mech, camera 0 161 4348, 901 more things than a frame before
+18:17:00.823 TWO REC 2.90 - GUI JoinGlass
+18:17:00.832 TWO + ADMIN
+18:17:00.832 TWO + +#%
+18:17:00.832 TWO + INVITE
+18:17:00.832 TWO + WALK TO THE MARKER WITH W A S D
+18:17:00.832 TWO + LEAVE (X)
+18:17:00.832 TWO + Hold Left Alt to use the mouse
+18:17:00.832 TWO + SKIP
+18:17:00.832 TWO MINE 9p 1
+18:17:00.832 TWO TARGET 9p 1
+18:17:00.909 HITCH 75 ms, nil, in the mech, camera 0 161 4348, 772 more things than a frame before
+18:17:01.023 HITCH 76 ms, nil, in the mech, camera 0 161 4348, 563 more things than a frame before
+18:17:01.092 HITCH 71 ms, nil, in the mech, camera 0 161 4348, 703 more things than a frame before
+18:17:01.194 HITCH 74 ms, nil, in the mech, camera 0 161 4348, 600 more things than a frame before
+18:17:01.599 HITCH 53 ms, nil, in the mech, camera 0 161 4348, 152 more things than a frame before
+18:17:01.765 PACE phase Break
+18:17:01.782 STEPS nil took 4 s: usual step 47 ms, slowest 1% 871 ms, longest 871 ms, 125852 things, 17 MB of scripts
+18:17:01.810 TWO == Break
+18:17:01.899 HITCH 54 ms, Break, in the mech, camera 0 161 4348, 0 more things than a frame before
+18:17:04.007 TWO ATTR Guide=nil
+18:17:04.059 TWO TARGET gone
+18:17:04.234 TWO + FIGHT
+18:17:04.234 TWO + # / # XP
+18:17:04.234 TWO + LEVEL #
+18:17:04.234 TWO + PUT A PART ON
+18:17:04.234 TWO + ENTER
+18:17:04.234 TWO + Open the builder at your dock for # Scrap
+18:17:04.234 TWO + NO MATCH STARTING YET
+18:17:04.234 TWO - WALK TO THE MARKER WITH W A S D
+18:17:04.234 TWO - SKIP
+18:17:04.406 TWO + HOLD LEFT ALT TO USE THE MOUSE
+18:17:04.406 TWO - Hold Left Alt to use the mouse
+18:17:04.406 TWO - NO MATCH STARTING YET
+18:17:05.066 TWO + CLIMB IN
+18:17:05.067 TWO + SETTINGS
+18:17:05.067 TWO + MENU
+18:17:05.067 TWO - INVITE
+18:17:05.067 TWO - ADMIN
+18:17:05.067 TWO - LEAVE (X)
+18:17:05.067 TWO - +#%
+18:17:05.236 TWO - HOLD LEFT ALT TO USE THE MOUSE
+18:17:06.642 TWO ATTR Queued=true
+18:17:06.718 TWO + No match starting yet
+18:17:06.718 TWO + QUEUED
+18:17:06.718 TWO + You can build and shop while you wait
+18:17:06.718 TWO + CANCEL
+18:17:06.718 TWO - FIGHT
+18:17:06.718 TWO - ENTER
+18:17:06.876 TWO + # pilot, # bots
+18:17:06.876 TWO + #:#
+18:17:06.876 TWO + TO THE MATCH
+18:17:06.876 TWO - No match starting yet
+18:17:06.876 TWO - QUEUED
+18:17:08.162 FRAMES Break, elsewhere: 45 a second, slowest 1% 76 ms, longest 843 ms, 4 mechs here, 111077 things, 9594 MB, 32 MB of scripts
+18:17:08.162 FRAMES cost: FrameTime 25.6 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 4 ms, HeartbeatTime 3.3 ms, PhysicsStepTime 0.9 ms
+18:17:09.047 TWO + ADMIN
+18:17:09.047 TWO - SETTINGS
+18:17:09.047 TWO - You can build and shop while you wait
+18:17:10.004 TWO + LEAVE (X)
+18:17:10.004 TWO + HOLD LEFT ALT TO USE THE MOUSE
+18:17:10.004 TWO - MENU
+18:17:10.004 TWO - CLIMB IN
+18:17:11.682 FRAMES server: 43 steps a second, slowest 1% 87 ms
+18:17:12.089 TWO + PREPARING THE ARENA
+18:17:12.089 TWO - #:#
+18:17:12.089 TWO - TO THE MATCH
+18:17:16.357 PACE phase Launch
+18:17:16.362 STEPS Break took 15 s: usual step 17 ms, slowest 1% 28 ms, longest 55 ms, 125728 things, 21 MB of scripts
+18:17:16.383 TWO == Launch
+18:17:16.399 TWO REC 18.48 + LoadingScreen: Loading The Mechyard
+18:17:16.399 TWO REC 18.48 + LoadingScreen: Every mech in this yard was somebody's favorite once.
+18:17:16.399 TWO REC 18.48 + LoadingScreen: You
+18:17:16.399 TWO REC 18.48 + LoadingScreen: and 14 bots
+18:17:16.399 TWO REC 18.48 + LoadingScreen: THE MECHYARD
+18:17:16.399 TWO REC 18.48 + GUI LoadingGlass
+18:17:16.399 TWO REC 18.48 + LoadingScreen: YOUR SQUAD
+18:17:16.399 TWO REC 18.48 + LoadingScreen: No title yet
+18:17:16.399 TWO REC 18.48 + LoadingScreen: TIP   You earn Scrap for time survived, damage dealt and squadmates repaired.
+18:17:16.399 TWO REC 18.48 + LoadingScreen: Match found
+18:17:16.399 TWO REC 18.48 + GUI LoadingScreen
+18:17:16.399 TWO REC 18.48 + LoadingScreen: Lift goes up
+18:17:16.449 TWO OWN shield nil to 1200
+18:17:16.505 TWO + No title yet
+18:17:16.506 TWO + Every mech in this yard was somebody's favorite once.
+18:17:16.506 TWO + Lift goes up
+18:17:16.506 TWO + YOUR SQUAD
+18:17:16.506 TWO + Match found
+18:17:16.506 TWO + Hold Left Alt to use the mouse
+18:17:16.506 TWO + THE MECHYARD
+18:17:16.506 TWO + You
+18:17:16.506 TWO + Loading The Mechyard
+18:17:16.506 TWO + and # bots
+18:17:16.506 TWO + Shield #,#
+18:17:16.506 TWO + #%
+18:17:16.506 TWO + explodes at #%
+18:17:16.506 TWO + REACHING THE ARENA IN #:#
+18:17:16.506 TWO + POWER
+18:17:16.506 TWO + TIP   You earn Scrap for time survived, damage dealt and squadmates repaired.
+18:17:16.506 TWO - # / # XP
+18:17:16.506 TWO - # pilot, # bots
+18:17:16.506 TWO - PREPARING THE ARENA
+18:17:16.506 TWO - LEVEL #
+18:17:16.506 TWO - PUT A PART ON
+18:17:16.506 TWO - Open the builder at your dock for # Scrap
+18:17:16.506 TWO - LEAVE (X)
+18:17:16.506 TWO - HOLD LEFT ALT TO USE THE MOUSE
+18:17:16.506 TWO - CANCEL
+18:17:17.429 HITCH 61 ms, Launch, in the match, camera 0 161 4348, 0 more things than a frame before
+18:17:17.438 TWO PAUSED starts
+18:17:17.438 PAUSED starts Launch, in the match, awake
+18:17:17.632 HITCH 62 ms, Launch, in the match, camera 20147 -156 -1737, -27 more things than a frame before
+18:17:17.660 TWO PAUSED ends after 223 ms
+18:17:17.660 PAUSED ends after 223 ms Launch, in the match, awake
+18:17:17.790 HITCH 70 ms, Launch, in the match, camera 20147 -155 -1737, -304 more things than a frame before
+18:17:18.015 HITCH 51 ms, Launch, in the match, camera 20147 -154 -1737, -313 more things than a frame before
+18:17:18.192 FRAMES Launch, in the match: 56 a second, slowest 1% 44 ms, longest 70 ms, 1 mechs here, 107352 things, 9947 MB, 25 MB of scripts
+18:17:18.192 FRAMES cost: FrameTime 17.9 ms, RenderCPUFrameTime 6 ms, RenderGPUFrameTime 5 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.3 ms
+18:17:18.207 HITCH 66 ms, Launch, in the match, camera 20147 -154 -1737, -9 more things than a frame before
+18:17:18.284 HITCH 51 ms, Launch, in the match, camera 20147 -154 -1737, -222 more things than a frame before
+18:17:18.395 HITCH 66 ms, Launch, in the match, camera 20147 -154 -1737, 56 more things than a frame before
+18:17:18.537 HITCH 90 ms, Launch, in the match, camera 20147 -154 -1737, 56 more things than a frame before
+18:17:18.927 HITCH 79 ms, Launch, in the match, camera 20147 -154 -1737, 56 more things than a frame before
+18:17:19.195 HITCH 83 ms, Launch, in the match, camera 20147 -154 -1737, 0 more things than a frame before
+18:17:19.360 HITCH 66 ms, Launch, in the match, camera 20147 -154 -1737, 0 more things than a frame before
+18:17:19.706 HITCH 63 ms, Launch, in the match, camera 20147 -153 -1737, 0 more things than a frame before
+18:17:19.759 HITCH 52 ms, Launch, in the match, camera 20147 -153 -1737, 56 more things than a frame before
+18:17:20.060 HITCH 72 ms, Launch, in the match, camera 20147 -153 -1737, 0 more things than a frame before
+18:17:20.225 HITCH 56 ms, Launch, in the match, camera 20147 -153 -1737, 0 more things than a frame before
+18:17:21.042 TWO REC 23.12 - LoadingScreen: Loading The Mechyard
+18:17:21.042 TWO REC 23.12 - LoadingScreen: Every mech in this yard was somebody's favorite once.
+18:17:21.042 TWO REC 23.12 - LoadingScreen: You
+18:17:21.042 TWO REC 23.12 - LoadingScreen: and 14 bots
+18:17:21.042 TWO REC 23.12 - LoadingScreen: THE MECHYARD
+18:17:21.042 TWO REC 23.12 - LoadingScreen: YOUR SQUAD
+18:17:21.042 TWO REC 23.12 - LoadingScreen: No title yet
+18:17:21.042 TWO REC 23.12 - LoadingScreen: TIP   You earn Scrap for time survived, damage dealt and squadmates repaired.
+18:17:21.042 TWO REC 23.12 - LoadingScreen: Match found
+18:17:21.042 TWO REC 23.12 - GUI LoadingScreen
+18:17:21.042 TWO REC 23.12 - LoadingScreen: Lift goes up
+18:17:21.112 TWO - No title yet
+18:17:21.112 TWO - Every mech in this yard was somebody's favorite once.
+18:17:21.112 TWO - Lift goes up
+18:17:21.112 TWO - YOUR SQUAD
+18:17:21.112 TWO - Match found
+18:17:21.112 TWO - THE MECHYARD
+18:17:21.112 TWO - You
+18:17:21.113 TWO - Loading The Mechyard
+18:17:21.113 TWO - and # bots
+18:17:21.113 TWO - TIP   You earn Scrap for time survived, damage dealt and squ
+18:17:21.411 TWO REC 23.49 - GUI LoadingGlass
+18:17:21.490 HITCH 75 ms, Launch, in the match, camera 20137 -160 -1523, 0 more things than a frame before
+18:17:21.587 HITCH 51 ms, Launch, in the match, camera 20110 -127 -1501, 0 more things than a frame before
+18:17:21.699 HITCH 56 ms, Launch, in the match, camera 20113 -117 -1494, 1 more things than a frame before
+18:17:23.622 FRAMES server: 50 steps a second, slowest 1% 70 ms
+18:17:25.538 TWO ATTR Queued=nil
+18:17:25.557 MELEE fights: Crooked Moose (710 Power, 2 blades or arms)
+18:17:25.557 PACE fight starts with 24 mechs in the folder
+18:17:25.561 STEPS Launch took 9 s: usual step 17 ms, slowest 1% 75 ms, longest 87 ms, 130954 things, 21 MB of scripts
+18:17:25.693 TWO == Fight
+18:17:25.707 TWO + SPOT
+18:17:25.707 TWO + BOOST
+18:17:25.707 TWO + Ctrl
+18:17:25.707 TWO WATCH starts
+18:17:25.707 TWO OTHERS 0
+18:17:25.710 HITCH 115 ms, Fight, in the match, camera 20158 213 -1484, 0 more things than a frame before
+18:17:25.868 TWO + # squads alive
+18:17:25.868 TWO + TIME LEFT #:#
+18:17:25.868 TWO + Score #   Damage #
+18:17:25.868 TWO - Hold Left Alt to use the mouse
+18:17:25.868 TWO - REACHING THE ARENA IN #:#
+18:17:26.043 TWO + #:#
+18:17:26.043 TWO + BEST RIVAL
+18:17:26.043 TWO + YOUR SQUAD
+18:17:26.044 TWO - TIME LEFT #:#
+18:17:26.565 HITCH 56 ms, Fight, in the match, camera 20158 214 -1484, 0 more things than a frame before
+18:17:26.593 TWO Greasy Piston shield nil to 1200
+18:17:26.829 TWO OTHERS 1
+18:17:26.834 HITCH 99 ms, Fight, in the match, camera 20158 214 -1484, 0 more things than a frame before
+18:17:26.953 HITCH 74 ms, Fight, in the match, camera 20158 214 -1484, 0 more things than a frame before
+18:17:27.734 PACE now after 2 s: 16 left, 0 gone, most kills of those left 0
+18:17:27.950 TWO NEAR 3029
+18:17:28.145 HITCH 65 ms, Fight, in the match, camera 20158 214 -1484, 0 more things than a frame before
+18:17:28.200 FRAMES Fight, in the match: 48 a second, slowest 1% 79 ms, longest 115 ms, 2 mechs here, 107703 things, 10149 MB, 32 MB of scripts
+18:17:28.200 FRAMES cost: FrameTime 21.1 ms, RenderCPUFrameTime 10.6 ms, RenderGPUFrameTime 4.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 1.3 ms
+18:17:29.889 HITCH 56 ms, Fight, in the match, camera 20147 177 -1778, 70 more things than a frame before
+18:17:29.920 TWO Salty Ferret shield nil to 1200
+18:17:29.985 TWO OTHERS 3
+18:17:30.047 TWO Wired Goose shield nil to 1200
+18:17:30.954 TWO NEAR 2985
+18:17:33.971 TWO NEAR 2450
+18:17:34.442 TWO FIRST ENEMY in view after 8.7 s, 3388 studs
+18:17:34.442 TWO GAP 9 s without an enemy, now one at 3388 studs
+18:17:34.574 FRAMES server: 55 steps a second, slowest 1% 48 ms
+18:17:35.472 TWO + #
+18:17:36.976 TWO NEAR 1636
+18:17:38.210 FRAMES Fight, in the match: 58 a second, slowest 1% 36 ms, longest 56 ms, 4 mechs here, 107659 things, 10319 MB, 33 MB of scripts
+18:17:38.210 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 8.6 ms, RenderGPUFrameTime 5.1 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 1.2 ms
+18:17:39.984 TWO NEAR 1069
+18:17:40.298 HITCH 54 ms, Fight, in the match, camera 21011 187 -1251, 1 more things than a frame before
+18:17:40.932 TWO Crooked Walrus shield nil to 592
+18:17:40.967 TWO OTHERS 4
+18:17:42.019 TWO OTHERS 5
+18:17:42.020 TWO Scrappy Bucket shield nil to 1200
+18:17:42.251 TWO Crooked Moose shield nil to 570
+18:17:42.285 TWO OTHERS 6
+18:17:42.999 TWO NEAR 1112
+18:17:43.332 TWO OTHERS 7
+18:17:43.349 TWO Salty Bucket shield nil to 1200
+18:17:44.235 TWO Sleepy Pigeon shield nil to 1040
+18:17:44.366 TWO OTHERS 8
+18:17:44.807 FRAMES server: 59 steps a second, slowest 1% 30 ms
+18:17:45.128 TWO GAP 10 s without an enemy, now one at 4942 studs
+18:17:46.002 TWO NEAR 1106
+18:17:47.457 TWO + #,#
+18:17:47.457 TWO - #
+18:17:47.537 TWO Crooked Walrus shield 128 to 0
+18:17:48.216 FRAMES Fight, in the match: 59 a second, slowest 1% 36 ms, longest 54 ms, 9 mechs here, 108866 things, 10461 MB, 26 MB of scripts
+18:17:48.216 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 7.5 ms, RenderGPUFrameTime 5 ms, HeartbeatTime 1.5 ms, PhysicsStepTime 0.8 ms
+18:17:49.014 TWO NEAR 1058
+18:17:49.101 TWO Crooked Moose shield 8 to 0
+18:17:52.031 TWO NEAR 1069
+18:17:52.982 TWO OTHERS 7
+18:17:53.749 TWO OTHERS 6
+18:17:54.283 HITCH 64 ms, Fight, in the match, camera 21027 325 -833, 0 more things than a frame before
+18:17:54.641 HITCH 87 ms, Fight, in the match, camera 21040 272 -766, 0 more things than a frame before
+18:17:55.050 TWO NEAR 1123
+18:17:55.061 FRAMES server: 59 steps a second, slowest 1% 33 ms
+18:17:56.945 HITCH 93 ms, Fight, in the match, camera 21342 261 -520, 0 more things than a frame before
+18:17:57.386 TWO GAP 7 s without an enemy, now one at 715 studs
+18:17:57.735 PACE now after 32 s: 16 left, 0 gone, most kills of those left 0
+18:17:58.065 TWO NEAR 380
+18:17:58.217 FRAMES Fight, in the match: 58 a second, slowest 1% 37 ms, longest 93 ms, 7 mechs here, 108678 things, 10612 MB, 34 MB of scripts
+18:17:58.217 FRAMES cost: FrameTime 17.1 ms, RenderCPUFrameTime 7.6 ms, RenderGPUFrameTime 4.8 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.9 ms
+18:17:59.558 PACE gone Crooked Walrus 8 parts, Power 640, lived 34 s 0 kills, 2033 dealt took 1.20 of its health
+18:17:59.563 HEAL repair Crooked Moose +833 health now 100.0% Power now 1
+18:17:59.627 TWO + Crooked Moose destroyed Crooked Walrus
+18:17:59.723 TWO OTHERS 5
+18:18:01.081 TWO NEAR 218
+18:18:01.495 TWO + Shield #
+18:18:01.495 TWO - Shield #,#
+18:18:02.491 TWO Greasy Piston shield 282 to 0
+18:18:04.083 TWO NEAR 227
+18:18:05.172 FRAMES server: 59 steps a second, slowest 1% 30 ms
+18:18:05.805 TWO - Crooked Moose destroyed Crooked Walrus
+18:18:07.098 TWO NEAR 221
+18:18:08.231 FRAMES Fight, in the match: 60 a second, slowest 1% 32 ms, longest 46 ms, 6 mechs here, 108682 things, 10717 MB, 30 MB of scripts
+18:18:08.231 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 7.6 ms, RenderGPUFrameTime 5.3 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 1 ms
+18:18:09.488 PACE gone Rusty Bucket 9 parts, Power 560, lived 44 s 0 kills, 0 dealt took 0.69 of its health
+18:18:09.637 TWO + Loud Pigeon destroyed Rusty Bucket
+18:18:10.114 TWO NEAR 223
+18:18:12.572 HITCH 171 ms, Fight, in the match, camera 21892 320 -449, -1 more things than a frame before
+18:18:12.741 TWO PLACED by script
+18:18:13.131 TWO NEAR 373
+18:18:15.306 FRAMES server: 59 steps a second, slowest 1% 24 ms
+18:18:15.652 HITCH 61 ms, Fight, in the match, camera 22454 209 -474, 0 more things than a frame before
+18:18:15.715 TWO - Loud Pigeon destroyed Rusty Bucket
+18:18:16.131 TWO NEAR 510
+18:18:17.713 TWO OWN shield 2 to 0
+18:18:17.736 TWO - Shield #
+18:18:18.247 FRAMES Fight, in the match: 59 a second, slowest 1% 27 ms, longest 171 ms, 6 mechs here, 108769 things, 10861 MB, 28 MB of scripts
+18:18:18.247 FRAMES cost: FrameTime 17 ms, RenderCPUFrameTime 8.7 ms, RenderGPUFrameTime 6.3 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.9 ms
+18:18:18.781 TWO MINE 8p 0.92
+18:18:19.147 TWO NEAR 542
+18:18:22.148 TWO NEAR 419
+18:18:22.615 TWO Greasy Piston shield 17 to 0
+18:18:24.584 TWO Loud Pigeon shield nil to 1200
+18:18:24.599 TWO OTHERS 6
+18:18:25.163 TWO NEAR 540
+18:18:25.356 FRAMES server: 60 steps a second, slowest 1% 23 ms
+18:18:27.751 PACE now after 62 s: 14 left, 2 gone, most kills of those left 1
+18:18:28.181 TWO NEAR 598
+18:18:28.264 FRAMES Fight, in the match: 60 a second, slowest 1% 26 ms, longest 29 ms, 7 mechs here, 108876 things, 10974 MB, 37 MB of scripts
+18:18:28.264 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 7.1 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.9 ms
+18:18:31.197 TWO NEAR 600
+18:18:33.396 TWO MINE 2p 0.28
+18:18:34.198 TWO NEAR 605
+18:18:34.599 PACE OFF ID at 22286 48 -412 2 studs a second, -2 of it up ground missing, next mech 607 away
+18:18:35.353 FRAMES server: 60 steps a second, slowest 1% 23 ms
+18:18:35.866 PACE gone ID 9 parts, Power 500, lived 70 s 0 kills, 0 dealt took 0.72 of its health
+18:18:35.912 TWO PAUSED starts
+18:18:35.912 PAUSED starts Fight, elsewhere, dead
+18:18:35.927 HEAL pay out 0 kills, 0 dealt, 0 mended, stood 70 s won false normal 0 Scrap 0 XP shown 0 Scrap 200 XP
+18:18:35.927 HEAL pay finish 0 kills, 0 dealt, 0 mended, stood 70 s won false normal 0 Scrap 0 XP shown 0 Scrap 200 XP
+18:18:35.927 TWO PAUSED ends after 17 ms
+18:18:35.927 PAUSED ends after 17 ms Fight, elsewhere, dead
+18:18:35.952 PACE fight over after 70 s: 13 left, 3 gone, most kills of those left 1
+18:18:35.952 PACE middle life of those destroyed 44 s
+18:18:35.952 PACE phase End
+18:18:35.960 STEPS Fight took 70 s: usual step 17 ms, slowest 1% 30 ms, longest 164 ms, 127823 things, 18 MB of scripts
+18:18:35.975 TWO MINE gone
+18:18:35.989 TWO ATTR XP=200
+18:18:35.993 TWO == End
+18:18:36.057 TWO + WIRED GOOSE
+18:18:36.057 TWO + WRECKED BY
+18:18:36.057 TWO - SPOT
+18:18:36.057 TWO - BOOST
+18:18:36.057 TWO - Ctrl
+18:18:36.081 TWO WATCH ends, longest gap 10 s, open gap 0 s
+18:18:36.221 TWO - # squads alive
+18:18:36.223 TWO - #:#
+18:18:36.223 TWO - ADMIN
+18:18:36.224 TWO - Score #   Damage #
+18:18:36.224 TWO - YOUR SQUAD
+18:18:36.224 TWO - #,#
+18:18:36.224 TWO - #%
+18:18:36.224 TWO - explodes at #%
+18:18:36.224 TWO - POWER
+18:18:36.224 TWO - BEST RIVAL
+18:18:38.282 FRAMES End, elsewhere: 60 a second, slowest 1% 27 ms, longest 49 ms, 0 mechs here, 108634 things, 11100 MB, 30 MB of scripts
+18:18:38.282 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.2 ms, RenderGPUFrameTime 4.8 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 1 ms
+18:18:39.302 TWO MINE 9p 1
+18:18:39.525 HITCH 76 ms, End, elsewhere, camera 208 9 3947, 1545 more things than a frame before
+18:18:39.941 TWO - WIRED GOOSE
+18:18:39.941 TWO - WRECKED BY
+18:18:40.106 TWO + Level up! Rustbox, a Rivet Gun
+18:18:40.106 TWO + New: Rustbox
+18:18:40.107 TWO + #:#
+18:18:40.107 TWO + BACK TO HANGAR
+18:18:40.107 TWO + EVERYONE'S SCORES
+18:18:40.107 TWO + LEVEL #
+18:18:40.107 TWO + Alive
+18:18:40.107 TWO + # / # XP
+18:18:40.107 TWO + ☆
+18:18:40.107 TWO + Scrap
+18:18:40.107 TWO + +#
+18:18:40.107 TWO + Crooked Moose wins
+18:18:40.107 TWO + #th
+18:18:40.107 TWO + DEFEAT
+18:18:40.107 TWO + FIGHT AGAIN
+18:18:40.107 TWO + OF # PILOTS
+18:18:40.107 TWO + Back in the hangar by itself in #
+18:18:43.048 SHIELD broke Stubborn Sprocket 3033 studs away, had 1200, now 1200
+18:18:43.048 SHIELD broke Loud Kettle 3033 studs away, had 1200, now 1200
+18:18:45.667 FRAMES server: 58 steps a second, slowest 1% 43 ms
+18:18:48.283 FRAMES End, elsewhere: 58 a second, slowest 1% 39 ms, longest 76 ms, 4 mechs here, 112265 things, 11265 MB, 30 MB of scripts
+18:18:48.283 FRAMES cost: FrameTime 17.2 ms, RenderCPUFrameTime 6.5 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.8 ms
+18:18:49.529 PACE phase Break
+18:18:49.535 STEPS End took 14 s: usual step 17 ms, slowest 1% 41 ms, longest 85 ms, 127778 things, 19 MB of scripts
+18:18:49.583 TWO == Break
+18:18:49.610 TWO + FIGHT
+18:18:49.610 TWO + #
+18:18:49.611 TWO + ✓
+18:18:49.611 TWO + Finish a match: done
+18:18:49.611 TWO + PUT A PART ON
+18:18:49.611 TWO + NO MATCH STARTING YET
+18:18:49.611 TWO + Open the builder at your dock for # Scrap
+18:18:49.611 TWO + ADMIN
+18:18:49.611 TWO + MENU
+18:18:49.611 TWO + First steps. You got # Scrap
+18:18:49.611 TWO + ENTER
+18:18:49.611 TWO - Level up! Rustbox, a Rivet Gun
+18:18:49.611 TWO - New: Rustbox
+18:18:49.611 TWO - #:#
+18:18:49.611 TWO - BACK TO HANGAR
+18:18:49.612 TWO - EVERYONE'S SCORES
+18:18:49.612 TWO - Alive
+18:18:49.612 TWO - ☆
+18:18:49.612 TWO - Scrap
+18:18:49.612 TWO - +#
+18:18:49.612 TWO - Crooked Moose wins
+18:18:49.612 TWO - #th
+18:18:49.612 TWO - DEFEAT
+18:18:49.612 TWO - FIGHT AGAIN
+18:18:49.612 TWO - OF # PILOTS
+18:18:49.612 TWO - Back in the hangar by itself in #
+18:18:49.791 TWO + CLIMB IN
+18:18:49.791 TWO + A new gun for level #
+18:18:49.791 TWO + RIVET GUN
+18:18:49.791 TWO + SETTINGS
+18:18:49.791 TWO + One crate for every level
+18:18:49.791 TWO + OPEN THE CRATE
+18:18:49.791 TWO + RUSTBOX
+18:18:49.791 TWO - ADMIN
+18:18:49.798 HITCH 79 ms, Break, elsewhere, camera 208 9 3947, -18 more things than a frame before
+18:18:49.945 HITCH 56 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+18:18:49.995 TWO - ✓
+18:18:49.995 TWO - Finish a match: done
+18:18:49.995 TWO - First steps. You got # Scrap
+18:18:49.995 TWO - NO MATCH STARTING YET
+18:18:50.003 HITCH 58 ms, Break, elsewhere, camera 208 9 3947, -12 more things than a frame before
+18:18:56.116 FRAMES server: 57 steps a second, slowest 1% 33 ms
+18:18:58.298 FRAMES Break, elsewhere: 57 a second, slowest 1% 37 ms, longest 79 ms, 4 mechs here, 111426 things, 11299 MB, 31 MB of scripts
+18:18:58.298 FRAMES cost: FrameTime 17.4 ms, RenderCPUFrameTime 6 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.7 ms
+18:19:01.838 TWO - One crate for every level
+18:19:01.838 TWO - RUSTBOX
+18:19:01.838 TWO - OPEN THE CRATE
+18:19:01.838 TWO - A new gun for level #
+18:19:01.838 TWO - RIVET GUN
+18:19:01.999 TWO + ✓
+18:19:01.999 TWO + Finish a match: done
+18:19:01.999 TWO + First steps. You got # Scrap
+18:19:05.528 TWO ATTR Queued=true
+18:19:05.835 TWO + #:#
+18:19:05.835 TWO + You can build and shop while you wait
+18:19:05.835 TWO + TO THE MATCH
+18:19:05.835 TWO + # pilot, # bots
+18:19:05.835 TWO + CANCEL
+18:19:05.835 TWO - FIGHT
+18:19:05.835 TWO - ENTER
+18:19:06.111 FRAMES server: 60 steps a second, slowest 1% 18 ms
+18:19:07.021 HITCH 74 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+18:19:07.684 TWO - ✓
+18:19:07.684 TWO - Finish a match: done
+18:19:07.684 TWO - First steps. You got # Scrap
+18:19:07.850 TWO + ADMIN
+18:19:07.850 TWO - SETTINGS
+18:19:08.017 TWO - You can build and shop while you wait
+18:19:08.312 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 74 ms, 4 mechs here, 111416 things, 11372 MB, 34 MB of scripts
+18:19:08.312 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 4.1 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.4 ms
+18:19:08.852 TWO + LEAVE (X)
+18:19:08.852 TWO - MENU
+18:19:08.852 TWO - CLIMB IN
+18:19:09.017 TWO + HOLD LEFT ALT TO USE THE MOUSE
+18:19:10.817 PACE phase Launch
+18:19:10.817 STEPS Break took 21 s: usual step 17 ms, slowest 1% 27 ms, longest 81 ms, 125827 things, 37 MB of scripts
+18:19:10.844 TWO == Launch
+18:19:10.862 TWO OWN shield nil to 1200
+18:19:11.017 TWO + No title yet
+18:19:11.017 TWO + Lift goes up
+18:19:11.018 TWO + YOUR SQUAD
+18:19:11.018 TWO + Match found
+18:19:11.018 TWO + Hold Left Alt to use the mouse
+18:19:11.018 TWO + THE MECHYARD
+18:19:11.018 TWO + Shield #,#
+18:19:11.018 TWO + You
+18:19:11.018 TWO + Loading The Mechyard
+18:19:11.018 TWO + and # bots
+18:19:11.018 TWO + explodes at #%
+18:19:11.018 TWO + #%
+18:19:11.018 TWO + POWER
+18:19:11.018 TWO + REACHING THE ARENA IN #:#
+18:19:11.018 TWO + The big one lost here. Nobody could lift it, so it stayed.
+18:19:11.018 TWO + TIP   A mech explodes when #% of its Power is left. Shoot off its strongest parts first.
+18:19:11.018 TWO - # / # XP
+18:19:11.018 TWO - #
+18:19:11.018 TWO - #:#
+18:19:11.018 TWO - LEAVE (X)
+18:19:11.018 TWO - LEVEL #
+18:19:11.018 TWO - PUT A PART ON
+18:19:11.018 TWO - Open the builder at your dock for # Scrap
+18:19:11.018 TWO - TO THE MATCH
+18:19:11.018 TWO - HOLD LEFT ALT TO USE THE MOUSE
+18:19:11.018 TWO - CANCEL
+18:19:11.018 TWO - # pilot, # bots
+18:19:11.895 HITCH 63 ms, Launch, in the match, camera 0 161 4348, 0 more things than a frame before
+18:19:11.904 TWO PAUSED starts
+18:19:11.904 PAUSED starts Launch, in the match, awake
+18:19:11.983 TWO PAUSED ends after 79 ms
+18:19:11.983 PAUSED ends after 79 ms Launch, in the match, awake
+18:19:12.086 HITCH 52 ms, Launch, in the match, camera 18262 -154 -1546, -97 more things than a frame before
+18:19:12.294 HITCH 68 ms, Launch, in the match, camera 18262 -153 -1546, -98 more things than a frame before
+18:19:12.350 HITCH 55 ms, Launch, in the match, camera 18262 -153 -1546, -102 more things than a frame before
+18:19:12.471 HITCH 58 ms, Launch, in the match, camera 18262 -152 -1546, -215 more things than a frame before
+18:19:12.524 HITCH 52 ms, Launch, in the match, camera 18262 -152 -1546, -97 more things than a frame before
+18:19:12.637 HITCH 55 ms, Launch, in the match, camera 18262 -152 -1546, -70 more things than a frame before
+18:19:12.737 HITCH 71 ms, Launch, in the match, camera 18262 -152 -1546, -176 more things than a frame before
+18:19:12.789 HITCH 53 ms, Launch, in the match, camera 18262 -152 -1546, 71 more things than a frame before
+18:19:12.895 HITCH 72 ms, Launch, in the match, camera 18262 -152 -1546, -246 more things than a frame before
+18:19:12.973 HITCH 79 ms, Launch, in the match, camera 18262 -152 -1546, -138 more things than a frame before
+18:19:13.110 HITCH 95 ms, Launch, in the match, camera 18262 -152 -1546, -56 more things than a frame before
+18:19:13.198 HITCH 89 ms, Launch, in the match, camera 18262 -151 -1546, 46 more things than a frame before
+18:19:13.305 HITCH 76 ms, Launch, in the match, camera 18262 -151 -1546, 8 more things than a frame before
+18:19:13.375 HITCH 72 ms, Launch, in the match, camera 18262 -151 -1546, 48 more things than a frame before
+18:19:13.474 HITCH 66 ms, Launch, in the match, camera 18262 -151 -1546, 8 more things than a frame before
+18:19:13.525 HITCH 52 ms, Launch, in the match, camera 18262 -151 -1546, -1 more things than a frame before
+18:19:13.596 HITCH 69 ms, Launch, in the match, camera 18262 -151 -1546, 49 more things than a frame before
+18:19:13.697 HITCH 78 ms, Launch, in the match, camera 18262 -151 -1546, 0 more things than a frame before
+18:19:13.757 HITCH 60 ms, Launch, in the match, camera 18262 -151 -1546, 56 more things than a frame before
+18:19:13.883 HITCH 65 ms, Launch, in the match, camera 18262 -151 -1546, 0 more things than a frame before
+18:19:13.913 TWO Crooked Magpie shield nil to 1200
+18:19:14.052 HITCH 52 ms, Launch, in the match, camera 18262 -151 -1546, 0 more things than a frame before
+18:19:14.410 HITCH 62 ms, Launch, in the match, camera 17989 -183 -1598, 10 more things than a frame before
+18:19:14.518 TWO Grumpy Magpie shield nil to 1200
+18:19:14.574 HITCH 53 ms, Launch, in the match, camera 17984 -182 -1601, 0 more things than a frame before
+18:19:14.770 HITCH 85 ms, Launch, in the match, camera 18001 -180 -1383, 0 more things than a frame before
+18:19:15.762 TWO - No title yet
+18:19:15.762 TWO - Lift goes up
+18:19:15.762 TWO - YOUR SQUAD
+18:19:15.762 TWO - Match found
+18:19:15.762 TWO - THE MECHYARD
+18:19:15.762 TWO - You
+18:19:15.763 TWO - Loading The Mechyard
+18:19:15.763 TWO - and # bots
+18:19:15.763 TWO - The big one lost here. Nobody could lift it, so it stayed.
+18:19:15.763 TWO - TIP   A mech explodes when #% of its Power is left. Shoot of
+18:19:16.353 HITCH 58 ms, Launch, in the match, camera 18003 -159 -1376, 0 more things than a frame before
+18:19:16.576 TWO - Hold Left Alt to use the mouse
+18:19:16.742 TWO + Hold Left Alt to use the mouse
+18:19:17.774 FRAMES server: 51 steps a second, slowest 1% 71 ms
+18:19:18.359 FRAMES Launch, in the match: 50 a second, slowest 1% 78 ms, longest 95 ms, 3 mechs here, 110288 things, 11412 MB, 25 MB of scripts
+18:19:18.359 FRAMES cost: FrameTime 20.1 ms, RenderCPUFrameTime 7.5 ms, RenderGPUFrameTime 4.7 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.6 ms
+18:19:18.475 HITCH 70 ms, Launch, in the match, camera 18001 55 -1375, 0 more things than a frame before
+18:19:18.850 HITCH 51 ms, Launch, in the match, camera 17998 94 -1371, 0 more things than a frame before
+18:19:19.654 HITCH 53 ms, Launch, in the match, camera 17996 159 -1369, 0 more things than a frame before
+18:19:20.151 TWO ATTR Queued=nil
+18:19:20.332 MELEE fights: Mad Walrus (710 Power, 2 blades or arms)
+18:19:20.332 MELEE fights: Stubborn Toaster (710 Power, 2 blades or arms)
+18:19:20.332 MELEE fights: Grumpy Magpie (710 Power, 2 blades or arms)
+18:19:20.332 MELEE fights: Mad Sprocket (700 Power, 1 blades or arms)
+18:19:20.332 MELEE fights: Scrappy Wrench (700 Power, 1 blades or arms)
+18:19:20.332 PACE fight starts with 24 mechs in the folder
+18:19:20.332 STEPS Launch took 10 s: usual step 17 ms, slowest 1% 73 ms, longest 93 ms, 131360 things, 43 MB of scripts
+18:19:20.374 TWO == Fight
+18:19:20.589 TWO + # squads alive
+18:19:20.589 TWO + SPOT
+18:19:20.589 TWO + BOOST
+18:19:20.589 TWO + Ctrl
+18:19:20.590 TWO + TIME LEFT #:#
+18:19:20.590 TWO + Score #   Damage #
+18:19:20.590 TWO - REACHING THE ARENA IN #:#
+18:19:20.590 TWO - Hold Left Alt to use the mouse
+18:19:20.613 TWO WATCH starts
+18:19:20.614 TWO OTHERS 2
+18:19:20.749 TWO + #:#
+18:19:20.749 TWO + BEST RIVAL
+18:19:20.749 TWO + YOUR SQUAD
+18:19:20.749 TWO - TIME LEFT #:#
+18:19:22.400 TWO NEAR 4779
+18:19:23.325 TWO Wired Pigeon shield nil to 1200
+18:19:24.885 TWO Scrappy Wrench shield nil to 1200
+18:19:24.981 TWO OTHERS 3
+18:19:25.423 TWO NEAR 3839
+18:19:25.494 TWO OTHERS 4
+18:19:26.584 HITCH 69 ms, Fight, in the match, camera 18228 176 -1357, 0 more things than a frame before
+18:19:27.021 HITCH 54 ms, Fight, in the match, camera 18230 176 -1358, 0 more things than a frame before
+18:19:27.262 TWO PAUSED starts
+18:19:27.262 PAUSED starts Fight, in the match, awake
+18:19:27.324 HITCH 60 ms, Fight, in the match, camera 13577 216 -1568, -2792 more things than a frame before
+18:19:27.378 TWO FIRST ENEMY in view after 6.8 s, 499 studs
+18:19:27.378 TWO GAP 7 s without an enemy, now one at 499 studs
+18:19:27.482 TWO Dusty Sprocket shield nil to 1200
+18:19:27.482 TWO Dusty Gasket shield nil to 1200
+18:19:27.482 TWO Loud Walrus shield nil to 1200
+18:19:27.482 TWO Stubborn Toaster shield nil to 1200
+18:19:27.482 TWO Stubborn Sprocket shield nil to 1200
+18:19:27.672 TWO OTHERS 9
+18:19:27.783 PACE now after 7 s: 16 left, 0 gone, most kills of those left 0
+18:19:27.937 TWO OTHERS 10
+18:19:27.938 TWO Loud Kettle shield nil to 1200
+18:19:27.953 HITCH 55 ms, Fight, in the match, camera 18302 173 -1502, 281 more things than a frame before
+18:19:28.025 TWO PAUSED ends after 762 ms
+18:19:28.025 PAUSED ends after 763 ms Fight, in the match, awake
+18:19:28.151 TWO Lucky Pigeon shield nil to 1200
+18:19:28.363 FRAMES Fight, in the match: 51 a second, slowest 1% 53 ms, longest 70 ms, 10 mechs here, 110338 things, 11485 MB, 35 MB of scripts
+18:19:28.363 FRAMES cost: FrameTime 19.8 ms, RenderCPUFrameTime 10.3 ms, RenderGPUFrameTime 5.3 ms, HeartbeatTime 2 ms, PhysicsStepTime 1.2 ms
+18:19:28.429 TWO NEAR 4292
+18:19:28.466 TWO OTHERS 9
+18:19:28.514 HITCH 51 ms, Fight, in the match, camera 18302 174 -1503, 0 more things than a frame before
+18:19:28.575 TWO Mad Sprocket shield nil to 1200
+18:19:28.732 TWO OTHERS 10
+18:19:28.748 TWO RING by script
+18:19:28.783 TWO + #
+18:19:28.896 TWO Scrappy Wrench shield 299 to 0
+18:19:29.229 TWO Wired Kettle shield nil to 1200
+18:19:29.264 TWO OTHERS 11
+18:19:29.446 FRAMES server: 51 steps a second, slowest 1% 54 ms
+18:19:30.228 TWO Stubborn Toaster shield 91 to 0
+18:19:30.314 TWO OTHERS 9
+18:19:31.112 TWO OTHERS 10
+18:19:31.118 TWO + #,#
+18:19:31.118 TWO - #
+18:19:31.446 TWO NEAR 4331
+18:19:32.711 TWO OTHERS 9
+18:19:34.228 TWO Dusty Sprocket shield 54 to 0
+18:19:34.228 TWO Mad Sprocket shield 4 to 0
+18:19:34.312 TWO OTHERS 8
+18:19:34.461 TWO NEAR 3908
+18:19:34.579 TWO OTHERS 7
+18:19:34.723 HITCH 56 ms, Fight, in the match, camera 18302 173 -1501, 0 more things than a frame before
+18:19:35.112 TWO OTHERS 6
+18:19:36.162 TWO OTHERS 5
+18:19:37.396 TWO Grumpy Magpie shield 35 to 0
+18:19:37.477 TWO NEAR 3829
+18:19:38.378 FRAMES Fight, in the match: 60 a second, slowest 1% 26 ms, longest 56 ms, 6 mechs here, 109862 things, 11500 MB, 35 MB of scripts
+18:19:38.378 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 8.6 ms, RenderGPUFrameTime 5.9 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.9 ms
+18:19:39.464 FRAMES server: 60 steps a second, slowest 1% 24 ms
+18:19:39.662 TWO Wired Kettle shield 299 to 0
+18:19:39.780 TWO Crooked Magpie shield 20 to 0
+18:19:39.877 TWO OTHERS 6
+18:19:40.479 TWO NEAR 3968
+18:19:40.665 TWO Bent Pigeon shield nil to 1149
+18:19:41.087 PACE gone Scrappy Wrench 14 parts, Power 700, lived 21 s 0 kills, 1251 dealt took 0.88 of its health
+18:19:41.116 TWO + Mad Walrus destroyed Scrappy Wrench
+18:19:41.179 TWO OTHERS 5
+18:19:41.444 TWO OTHERS 4
+18:19:41.978 TWO OTHERS 3
+18:19:43.494 TWO NEAR 3414
+18:19:44.078 TWO OTHERS 4
+18:19:44.345 TWO OTHERS 5
+18:19:44.361 TWO Mad Walrus shield nil to 0
+18:19:45.661 TWO OTHERS 4
+18:19:46.511 TWO NEAR 3318
+18:19:47.451 TWO - Mad Walrus destroyed Scrappy Wrench
+18:19:48.394 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 29 ms, 5 mechs here, 109667 things, 11498 MB, 34 MB of scripts
+18:19:48.395 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 7.9 ms, RenderGPUFrameTime 5.5 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.6 ms
+18:19:49.269 PACE gone Grumpy Magpie 11 parts, Power 710, lived 29 s 0 kills, 4774 dealt took 0.61 of its health
+18:19:49.269 HEAL repair Mad Sprocket +3366 health now 100.0% Power now 1
+18:19:49.328 TWO OTHERS 3
+18:19:49.451 TWO + Mad Sprocket destroyed Grumpy Magpie
+18:19:49.465 FRAMES server: 60 steps a second, slowest 1% 22 ms
+18:19:49.527 TWO NEAR 3246
+18:19:50.128 TWO OTHERS 4
+18:19:52.543 TWO NEAR 3824
+18:19:52.795 TWO OTHERS 5
+18:19:53.030 PACE gone Stubborn Toaster 11 parts, Power 710, lived 33 s 0 kills, 3227 dealt took 0.87 of its health
+18:19:53.031 HEAL repair Stubborn Sprocket +54 health now 100.0% Power now 1
+18:19:53.117 TWO + Stubborn Sprocket destroyed Stubborn Toaster
+18:19:54.643 TWO OTHERS 4
+18:19:55.132 PACE gone Dusty Sprocket 8 parts, Power 640, lived 35 s 0 kills, 1149 dealt took 1.11 of its health
+18:19:55.282 TWO + Lucky Pigeon destroyed Dusty Sprocket
+18:19:55.544 TWO NEAR 3816
+18:19:55.636 TWO - Mad Sprocket destroyed Grumpy Magpie
+18:19:55.640 HITCH 63 ms, Fight, in the match, camera 18284 170 -1581, 0 more things than a frame before
+18:19:55.665 TWO PAUSED starts
+18:19:55.665 PAUSED starts Fight, in the match, awake
+18:19:55.718 HITCH 51 ms, Fight, in the match, camera 12613 199 -830, -2839 more things than a frame before
+18:19:55.936 HITCH 78 ms, Fight, in the match, camera 18285 169 -1579, 306 more things than a frame before
+18:19:55.977 TWO OTHERS 5
+18:19:56.003 HITCH 68 ms, Fight, in the match, camera 18285 169 -1579, -677 more things than a frame before
+18:19:56.069 HITCH 65 ms, Fight, in the match, camera 18286 168 -1577, 95 more things than a frame before
+18:19:56.155 HITCH 52 ms, Fight, in the match, camera 18286 168 -1577, 178 more things than a frame before
+18:19:56.652 TWO + The ground around you is still loading.
+18:19:57.130 TWO PAUSED ends after 1464 ms
+18:19:57.130 PAUSED ends after 1464 ms Fight, in the match, awake
+18:19:57.337 TWO - The ground around you is still loading.
+18:19:57.793 PACE now after 37 s: 12 left, 4 gone, most kills of those left 1
+18:19:57.829 TWO OTHERS 3
+18:19:58.411 FRAMES Fight, in the match: 57 a second, slowest 1% 51 ms, longest 78 ms, 4 mechs here, 109822 things, 11531 MB, 36 MB of scripts
+18:19:58.411 FRAMES cost: FrameTime 17.7 ms, RenderCPUFrameTime 8.5 ms, RenderGPUFrameTime 5.7 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.7 ms
+18:19:58.545 TWO NEAR 4122
+18:19:58.880 TWO OTHERS 4
+18:19:59.082 HITCH 51 ms, Fight, in the match, camera 18291 162 -1564, 0 more things than a frame before
+18:19:59.332 TWO - Stubborn Sprocket destroyed Stubborn Toaster
+18:19:59.410 TWO OTHERS 5
+18:19:59.744 TWO Bent Pigeon shield 113 to 0
+18:19:59.951 HITCH 54 ms, Fight, in the match, camera 18299 165 -1474, -7 more things than a frame before
+18:20:00.078 FRAMES server: 57 steps a second, slowest 1% 48 ms
+18:20:00.159 SHIELD broke Crooked Magpie 4541 studs away, had 1014, now 0
+18:20:00.160 SHIELD broke Dusty Gasket 5026 studs away, had 1200, now 0
+18:20:00.278 TWO Crooked Magpie shield 1014 to 0
+18:20:00.335 TWO + +#
+18:20:00.499 TWO + Score #   Damage #,#
+18:20:00.499 TWO - Score #   Damage #
+18:20:00.666 TWO + Score #,#   Damage #,#
+18:20:00.666 TWO - Score #   Damage #,#
+18:20:01.193 HITCH 58 ms, Fight, in the match, camera 18299 164 -1470, 0 more things than a frame before
+18:20:01.204 TWO - +#
+18:20:01.365 TWO - Lucky Pigeon destroyed Dusty Sprocket
+18:20:01.560 TWO NEAR 4301
+18:20:02.058 HITCH 59 ms, Fight, in the match, camera 18299 164 -1470, 0 more things than a frame before
+18:20:03.630 TWO OTHERS 6
+18:20:04.577 TWO NEAR 4186
+18:20:07.577 TWO NEAR 4186
+18:20:08.429 FRAMES Fight, in the match: 59 a second, slowest 1% 26 ms, longest 59 ms, 7 mechs here, 110229 things, 11507 MB, 34 MB of scripts
+18:20:08.430 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 8.8 ms, RenderGPUFrameTime 6 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.8 ms
+18:20:09.846 PACE gone Wired Kettle 12 parts, Power 730, lived 50 s 0 kills, 3011 dealt took 1.01 of its health
+18:20:09.846 HEAL repair Mad Sprocket +1472 health now 100.0% Power now 1
+18:20:09.897 TWO + Mad Sprocket destroyed Wired Kettle
+18:20:09.927 TWO OTHERS 5
+18:20:10.180 FRAMES server: 59 steps a second, slowest 1% 24 ms
+18:20:10.577 TWO NEAR 4121
+18:20:10.981 TWO Dusty Gasket shield 444 to 0
+18:20:13.593 TWO NEAR 3977
+18:20:14.961 TWO GAP 48 s without an enemy, now one at 4411 studs
+18:20:16.230 TWO - Mad Sprocket destroyed Wired Kettle
+18:20:16.611 TWO NEAR 3656
+18:20:16.659 TWO Lucky Pigeon shield 2 to 0
+18:20:16.777 TWO Loud Walrus shield 1200 to 0
+18:20:16.794 TWO OTHERS 6
+18:20:17.312 TWO OTHERS 5
+18:20:18.442 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 26 ms, 6 mechs here, 110118 things, 11503 MB, 27 MB of scripts
+18:20:18.442 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 8.4 ms, RenderGPUFrameTime 6.1 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.8 ms
+18:20:19.016 PACE gone Crooked Magpie 13 parts, Power 780, lived 59 s 0 kills, 1791 dealt took 1.19 of its health
+18:20:19.016 HEAL repair Stubborn Sprocket +320 health now 100.0% Power now 1
+18:20:19.066 TWO + Stubborn Sprocket destroyed Crooked Magpie
+18:20:19.627 TWO NEAR 3085
+18:20:20.180 FRAMES server: 60 steps a second, slowest 1% 22 ms
+18:20:21.514 TWO OTHERS 6
+18:20:21.782 TWO GAP 6 s without an enemy, now one at 467 studs
+18:20:22.605 HITCH 56 ms, Fight, in the match, camera 18162 207 -1329, 0 more things than a frame before
+18:20:22.627 TWO NEAR 330
+18:20:23.026 SHIELD broke Mad Walrus 337 studs away, had 1200, now 0
+18:20:23.026 SHIELD broke Wired Pigeon 344 studs away, had 1200, now 0
+18:20:23.065 TWO + +#
+18:20:23.096 TWO Mad Walrus shield 1200 to 0
+18:20:23.096 TWO Wired Pigeon shield 1200 to 0
+18:20:24.067 TWO - +#
+18:20:24.119 HITCH 71 ms, Fight, in the match, camera 18150 205 -1326, 0 more things than a frame before
+18:20:25.011 HITCH 61 ms, Fight, in the match, camera 18301 174 -1516, 0 more things than a frame before
+18:20:25.018 TWO OTHERS 7
+18:20:25.399 TWO - Stubborn Sprocket destroyed Crooked Magpie
+18:20:25.643 TWO NEAR 330
+18:20:27.795 PACE now after 67 s: 10 left, 6 gone, most kills of those left 2
+18:20:28.444 FRAMES Fight, in the match: 59 a second, slowest 1% 26 ms, longest 71 ms, 8 mechs here, 110981 things, 11569 MB, 30 MB of scripts
+18:20:28.444 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 8.5 ms, RenderGPUFrameTime 6.1 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.8 ms
+18:20:28.659 TWO NEAR 329
+18:20:30.299 FRAMES server: 59 steps a second, slowest 1% 23 ms
+18:20:31.579 TWO GAP 7 s without an enemy, now one at 416 studs
+18:20:31.659 TWO NEAR 330
+18:20:32.130 PACE gone Loud Walrus 13 parts, Power 780, lived 72 s 0 kills, 2862 dealt took 0.91 of its health
+18:20:32.130 HEAL repair Dusty Gasket +78 health now 100.0% Power now 1
+18:20:32.231 TWO + Dusty Gasket destroyed Loud Walrus
+18:20:32.377 TWO OTHERS 6
+18:20:33.934 PACE OFF Mad Walrus at 18139 37 -1824 105 studs a second, 0 of it up ground missing, next mech 157 away
+18:20:34.678 TWO NEAR 330
+18:20:37.693 TWO NEAR 330
+18:20:38.403 TWO - Dusty Gasket destroyed Loud Walrus
+18:20:38.413 TWO GAP 6 s without an enemy, now one at 382 studs
+18:20:38.458 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 27 ms, 7 mechs here, 110819 things, 11562 MB, 27 MB of scripts
+18:20:38.458 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 8.2 ms, RenderGPUFrameTime 6.2 ms, HeartbeatTime 1.4 ms, PhysicsStepTime 0.8 ms
+18:20:39.569 TWO + +#
+18:20:40.293 FRAMES server: 60 steps a second, slowest 1% 20 ms
+18:20:40.400 TWO - +#
+18:20:40.708 TWO NEAR 263
+18:20:41.064 TWO + +#
+18:20:41.470 HITCH 54 ms, Fight, in the match, camera 18121 211 -1325, 0 more things than a frame before
+18:20:41.885 TWO - +#
+18:20:42.548 TWO + +#
+18:20:42.962 PACE gone Mad Walrus 11 parts, Power 710, lived 83 s 1 kills, 6041 dealt took 1.19 of its health
+18:20:43.049 TWO + Stubborn Sprocket destroyed Mad Walrus
+18:20:43.110 TWO OTHERS 5
+18:20:43.381 TWO - +#
+18:20:43.727 TWO NEAR 282
+18:20:44.048 TWO + +#
+18:20:44.075 TWO Stubborn Sprocket shield 131 to 0
+18:20:45.066 TWO - +#
+18:20:45.266 HITCH 67 ms, Fight, in the match, camera 18292 176 -1443, 0 more things than a frame before
+18:20:45.441 TWO + +#
+18:20:46.243 TWO OTHERS 6
+18:20:46.267 TWO - +#
+18:20:46.742 TWO NEAR 42
+18:20:46.764 TWO + +#
+18:20:47.823 PACE gone Wired Pigeon 10 parts, Power 630, lived 87 s 0 kills, 2723 dealt took 1.02 of its health
+18:20:47.824 HEAL repair Stubborn Sprocket +317 health now 100.0% Power now 1
+18:20:47.960 TWO + Stubborn Sprocket destroyed Wired Pigeon
+18:20:47.961 TWO - +#
+18:20:48.088 TWO OTHERS 5
+18:20:48.275 HITCH 105 ms, Fight, in the match, camera 18134 208 -1303, 0 more things than a frame before
+18:20:48.461 TWO + +#
+18:20:48.471 FRAMES Fight, in the match: 57 a second, slowest 1% 38 ms, longest 105 ms, 6 mechs here, 110835 things, 11544 MB, 33 MB of scripts
+18:20:48.471 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 8.5 ms, RenderGPUFrameTime 4.8 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.9 ms
+18:20:49.292 TWO - Stubborn Sprocket destroyed Mad Walrus
+18:20:49.450 TWO - +#
+18:20:49.522 HITCH 53 ms, Fight, in the match, camera 18125 207 -1303, 0 more things than a frame before
+18:20:49.747 TWO NEAR 301
+18:20:49.943 TWO + +#
+18:20:50.964 TWO - +#
+18:20:51.092 FRAMES server: 56 steps a second, slowest 1% 48 ms
+18:20:51.630 TWO + +#
+18:20:52.466 TWO - +#
+18:20:52.758 TWO NEAR 301
+18:20:52.969 TWO + +#
+18:20:53.964 TWO - +#
+18:20:54.132 TWO - Stubborn Sprocket destroyed Wired Pigeon
+18:20:55.630 TWO + Shield #
+18:20:55.630 TWO - Shield #,#
+18:20:55.759 TWO NEAR 301
+18:20:55.925 PACE gone Stubborn Sprocket 9 parts, Power 550, lived 96 s 4 kills, 4301 dealt took 1.34 of its health
+18:20:55.965 TWO OTHERS 4
+18:20:56.130 TWO + +#
+18:20:56.130 TWO + You destroyed Stubborn Sprocket
+18:20:56.964 TWO - +#
+18:20:57.810 PACE now after 97 s: 6 left, 10 gone, most kills of those left 2
+18:20:58.475 FRAMES Fight, in the match: 58 a second, slowest 1% 36 ms, longest 53 ms, 5 mechs here, 110556 things, 11529 MB, 26 MB of scripts
+18:20:58.475 FRAMES cost: FrameTime 17.3 ms, RenderCPUFrameTime 8 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 1 ms
+18:20:58.778 TWO NEAR 3193
+18:20:58.826 TWO OTHERS 5
+18:21:01.109 FRAMES server: 60 steps a second, slowest 1% 22 ms
+18:21:01.791 TWO NEAR 3545
+18:21:02.297 TWO - You destroyed Stubborn Sprocket
+18:21:03.459 PACE gone Mad Sprocket 14 parts, Power 700, lived 103 s 2 kills, 3122 dealt took 1.97 of its health
+18:21:03.525 TWO OTHERS 4
+18:21:03.629 TWO + Loud Kettle destroyed Mad Sprocket
+18:21:04.799 TWO NEAR 299
+18:21:04.828 TWO GAP 9 s without an enemy, now one at 478 studs
+18:21:04.962 TWO + +#
+18:21:05.965 TWO - +#
+18:21:06.130 TWO + Shield #,#
+18:21:06.130 TWO - Shield #
+18:21:06.631 TWO + +#
+18:21:07.412 TWO GRAPHICS LEVEL 1
+18:21:07.464 TWO - +#
+18:21:07.808 TWO NEAR 315
+18:21:07.967 TWO + +#
+18:21:08.491 FRAMES Fight, in the match: 60 a second, slowest 1% 26 ms, longest 48 ms, 5 mechs here, 110617 things, 11557 MB, 32 MB of scripts
+18:21:08.491 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 6.1 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 1.3 ms, PhysicsStepTime 0.7 ms
+18:21:08.965 TWO - +#
+18:21:09.633 TWO + +#
+18:21:09.800 TWO - Loud Kettle destroyed Mad Sprocket
+18:21:09.825 TWO Bent Pigeon shield 27 to 0
+18:21:10.465 TWO - +#
+18:21:10.807 TWO NEAR 301
+18:21:11.126 FRAMES server: 60 steps a second, slowest 1% 20 ms
+18:21:11.132 TWO + +#
+18:21:11.963 TWO - +#
+18:21:12.632 TWO + +#
+18:21:13.462 TWO - +#
+18:21:13.724 TWO Dusty Gasket shield 328 to 0
+18:21:13.825 TWO NEAR 300
+18:21:14.057 TWO Loud Kettle shield 80 to 0
+18:21:14.134 TWO + +#
+18:21:14.965 TWO - +#
+18:21:15.446 SOUND EnergyEmpty number 1 in the fight
+18:21:15.463 TWO + +#
+18:21:16.473 TWO - +#
+18:21:16.836 TWO NEAR 300
+18:21:16.978 HITCH 54 ms, Fight, in the match, camera 18051 210 -1319, 0 more things than a frame before
+18:21:17.159 TWO + +#
+18:21:18.013 TWO - +#
+18:21:18.224 HITCH 159 ms, Fight, in the match, camera 18051 211 -1319, 0 more things than a frame before
+18:21:18.413 HITCH 98 ms, Fight, in the match, camera 18049 215 -1321, 0 more things than a frame before
+18:21:18.489 FRAMES Fight, in the match: 57 a second, slowest 1% 36 ms, longest 159 ms, 5 mechs here, 111006 things, 11581 MB, 29 MB of scripts
+18:21:18.489 FRAMES cost: FrameTime 17.6 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 1.4 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.9 ms
+18:21:19.841 TWO NEAR 300
+18:21:19.991 PACE gone Loud Kettle 9 parts, Power 560, lived 120 s 1 kills, 4094 dealt took 1.18 of its health
+18:21:20.073 TWO OTHERS 3
+18:21:20.081 TWO + +#
+18:21:20.081 TWO + You destroyed Loud Kettle
+18:21:20.724 SHIELD broke Lucky Pigeon 1567 studs away, had 1200, now 0
+18:21:20.724 SHIELD broke Stubborn Toaster 16785 studs away, had 1200, now 1200
+18:21:20.774 TWO Lucky Pigeon shield 1200 to 0
+18:21:21.642 FRAMES server: 57 steps a second, slowest 1% 32 ms
+18:21:21.751 TWO - +#
+18:21:22.842 TWO NEAR 300
+18:21:24.115 PACE gone Dusty Gasket 13 parts, Power 700, lived 124 s 1 kills, 8464 dealt took 1.25 of its health
+18:21:24.115 HEAL repair Bent Pigeon +2104 health now 100.0% Power now 1
+18:21:24.247 TWO + Bent Pigeon destroyed Dusty Gasket
+18:21:24.308 TWO OTHERS 2
+18:21:25.857 TWO NEAR 312
+18:21:26.250 TWO - You destroyed Loud Kettle
+18:21:27.825 PACE now after 127 s: 3 left, 13 gone, most kills of those left 2
+18:21:28.257 SOUND so far: EnergyEmpty 1 (closest 0.00 s)
+18:21:28.505 FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 37 ms, 3 mechs here, 110810 things, 11539 MB, 30 MB of scripts
+18:21:28.506 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.3 ms, RenderGPUFrameTime 1.3 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.8 ms
+18:21:28.580 TWO + Shield #
+18:21:28.580 TWO - Shield #,#
+18:21:28.872 TWO NEAR 315
+18:21:30.412 TWO - Bent Pigeon destroyed Dusty Gasket
+18:21:31.640 FRAMES server: 60 steps a second, slowest 1% 20 ms
+18:21:31.874 TWO NEAR 324
+18:21:33.844 TWO GRAPHICS BACK TO 21
+18:21:34.298 TWO OWN shield 18 to 0
+18:21:34.414 TWO - Shield #
+18:21:34.881 TWO NEAR 260
+18:21:36.055 TWO Bent Pigeon shield 29 to 0
+18:21:37.245 TWO + +#
+18:21:37.510 HITCH 60 ms, Fight, in the match, camera 18123 227 -1307, 0 more things than a frame before
+18:21:37.890 TWO NEAR 282
+18:21:38.079 TWO - +#
+18:21:38.478 HITCH 55 ms, Fight, in the match, camera 18124 226 -1307, 0 more things than a frame before
+18:21:38.523 FRAMES Fight, in the match: 59 a second, slowest 1% 28 ms, longest 60 ms, 3 mechs here, 110395 things, 11566 MB, 31 MB of scripts
+18:21:38.523 FRAMES cost: FrameTime 16.9 ms, RenderCPUFrameTime 7 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.8 ms
+18:21:39.081 TWO + +#
+18:21:39.913 TWO - +#
+18:21:40.753 TWO + +#
+18:21:40.906 TWO NEAR 260
+18:21:41.748 TWO - +#
+18:21:41.773 FRAMES server: 59 steps a second, slowest 1% 25 ms
+18:21:42.584 TWO + +#
+18:21:43.307 TWO Lucky Pigeon shield 22 to 0
+18:21:43.411 TWO - +#
+18:21:43.912 TWO NEAR 260
+18:21:44.412 TWO + +#
+18:21:44.412 TWO + Shield #
+18:21:45.248 TWO - +#
+18:21:46.078 TWO + +#
+18:21:46.923 TWO NEAR 255
+18:21:47.080 TWO - +#
+18:21:47.913 TWO + +#
+18:21:48.540 FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 32 ms, 3 mechs here, 110179 things, 11547 MB, 34 MB of scripts
+18:21:48.540 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 7.6 ms, RenderGPUFrameTime 5.2 ms, HeartbeatTime 1.6 ms, PhysicsStepTime 0.7 ms
+18:21:48.580 TWO + Shield #,#
+18:21:48.580 TWO - Shield #
+18:21:48.746 TWO - +#
+18:21:50.268 HEAL pay out 2 kills, 11762 dealt, 0 mended, stood 149 s won false normal 3374 Scrap 421 XP shown 3374 Scrap 421 XP
+18:21:50.268 PACE gone ID 9 parts, Power 500, lived 150 s 2 kills, 11762 dealt took 0.52 of its health
