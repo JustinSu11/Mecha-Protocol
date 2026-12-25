@@ -28,13 +28,16 @@ local function group(class: string, name: string, parent)
 end
 
 -- Takes two lifts off a map and returns its yard and them.
-local function take(hangarMiddle): (any, { any })
+local function take(hangarMiddle, arenaMiddle): (any, { any })
 	local yard = group("Model", "SoloYard")
 	if hangarMiddle then
 		yard:SetAttribute("HangarMiddle", hangarMiddle)
 	end
-	local points, shafts =
-		group("Folder", "SpawnPoints", yard), group("Folder", "Shafts", group("Folder", "Arena", yard))
+	local arena = group("Folder", "Arena", yard)
+	if arenaMiddle then
+		arena:SetAttribute("Middle", arenaMiddle)
+	end
+	local points, shafts = group("Folder", "SpawnPoints", yard), group("Folder", "Shafts", arena)
 	group("Folder", "Foundations", yard)
 	for index = 1, 2 do
 		local at = Vector3.new(index * 900, 0, 0)
@@ -78,6 +81,11 @@ assert(
 	#yard.Foundations:GetChildren() == 0,
 	"Covers lie on the ground where the lifts stood, though it has no openings"
 )
+
+-- An arena that stands beside the hangar is all terrain too, also before the hangar gets its yard. The covers lay 0.05 studs under
+-- its ground and showed as white patches in every lift (Studio, 2026-12-25).
+yard = take(nil, Vector3.new(16200, 0, 0))
+assert(#yard.Foundations:GetChildren() == 0, "White covers lie in the ground of the new arena")
 
 -- The ground of the earlier map has openings where the lifts stood. Nothing covers a shaft there either, since 2026-12-24.
 yard, lifts = take(nil)
