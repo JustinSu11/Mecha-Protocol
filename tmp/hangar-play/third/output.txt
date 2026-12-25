@@ -41,3 +41,37 @@ Different from the highest level:
 4. outside at level 1: the orange pipe on the pillar at the right edge is much wider, with a blurred edge.
 5. The chimneys behind the ring are gone at level 1 and 3, and so are the mechs far away at level 1.
 6. stage at level 1: the strip under the big screen is a plain gray beam.
+
+
+SECOND PART: PLAY AND THE FAR3 TRIAL
+Play ran in a repaired local copy: the three server files (FirstFight, Match, MatchClock) from e57503d0, src/shared/FirstFight and HudText put together from both sides, everything else bb309ec4, the package cf212736 (build HANGAR OK 41 s, done HANGAR OK). No red line from start to end.
+Warnings, not ours to fix here: picture 73477084113126 has no content. The archive, the clans and the weekly reward can't reach data stores in a local file.
+
+STEP 7, highest level
+own bay and behind the mech: ambient 168/161/151, sun 2.30, exposure 0.50, biggest change of light in one frame 0 %
+out in the yard: ambient 235/220/205, sun 3.30, 1 %. Back in the bay: 168/161/151, 2.30, 1 %
+in front of a screen: 235/220/205, 3.30, 6 %
+own mech 9 parts, small 12 parts (longest frame 36 ms), giant 368 parts (31 ms). Only the nearest screen draws a mech.
+Fight: LIVE, five squads 2,250 / 2,100 / 1,950 / 1,800 / 1,650, strips FIGHT ON | 3:12 | 10 MECHS LEFT
+End and after the fight: FINAL, the same five squads, strips PRESS FIGHT TO PLAY
+"2 cut off" on every screen is a false alarm: "K/D 3.9 WINS 38" and "MECHS DESTROYED 412" have a box 80 high and a line height of 94, so TextFits says no. Nothing is cut off in the pictures.
+Only the nearest screen shows the scores. The other three keep TOP PILOTS during a fight.
+PLAYTEST DONE came.
+
+STEP 9
+stage: level 1 and 3 show the pilot, the stats and the mech, the camera is about 1,050 studs from the screen
+out: level 1 and 3 show a black screen, the highest level shows its contents, about 4,070 studs away
+outside: level 1 no numbers over the gates, level 3 numbers on 02, 01 and 32
+
+STEP 10
+lift: up 77 and out 190 studs in about 6 s, down again in about 6 s, twice. The pilot stays on it.
+climb in at the rig with E, the two arms are at the mech before and gone after it
+W: from 4170 to 2731 in a straight line at about 60 studs a second, out through the gate, touched nothing
+The camera stood still at times. That is Studio's script tool, which puts the camera type back after each call, not the game.
+
+FAR3
+digits big: nothing at level 1 in outside, across and stage, a thin white line across the sky in outside and across. Highest level: white boxes instead of digits.
+digits text: nothing at level 1. Highest level: on all visible gates, right way round, in the middle, smaller than the modeled digits and on top of them.
+ground, view high at level 3, brightness of the shiny corner and distance to the picture at the highest level:
+highest level 186 | SmoothPlastic 205, off by 20.8 | Plaster 183, 4.0 | Fabric 184, 3.6 | Sand 192, 7.8, a faint edge stays | Concrete 186, 3.0 | Cardboard 187, 3.5
+None of them shows a pattern of its own. The level 1 pictures are made with Plaster: no shine, nothing else changed.
