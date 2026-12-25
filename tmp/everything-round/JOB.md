@@ -134,6 +134,8 @@ Every 10 seconds there are new lines now, `FRAMES cost` (what takes the time in 
     - Graphics level 7, then level 3, each `workspace:SetAttribute("ArenaSpeed", "low 6")`, about 2 minutes each. Set the level back.
     Keep every line with `SPEED`, and the `change` lines: more than 200 ms for the slowest step is a find.
     Goals: 55 frames per second or more with everything, slowest 1% at most 33 ms. The arena alone had 56 to 60 in its last test.
+   Before step 20, one look from the side at the feet: press FIGHT in the yard and ride down with a two-legged mech, a spider and wheels. They stand on the lift's floor
+   (since 09:56 UTC mechs are put down 2 studs lower), and drive off without sticking. The same for the target of a new player's first fight, if you get one.
 20. **Two whole fights to the end,** in `everything-test.rbxl`, with `GiveBuild` `cross` and then `bigPlane`. In section B these fell from 60 to 27 to 48 frames a second
     in the last minute, with only 3 to 6 mechs left. The closing edge isn't the reason (320 looks at the ground take 1.1 ms). Was another Studio window in Play then?
     Keep the FRAMES and HITCH lines. If it falls again while nothing else runs: Ctrl+F6 for the MicroProfiler, Ctrl+P to stop it on a slow frame, a picture of it,
