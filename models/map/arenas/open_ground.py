@@ -22,7 +22,7 @@ import camps
 import footing
 import standing as S
 import wrecks
-from looks import GROWN, LOOKS
+from looks import DRY, GROWN, LOOKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
@@ -397,6 +397,11 @@ def fill(name, land, kinds):
     land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
     uneven = [np.ptp(land["h"][place][away < 76]) * arena_export.GROW for place, away in under_lifts(land)]
     assert max(uneven) < UNEVEN, f"no level ground under the lifts {np.flatnonzero(np.array(uneven) >= UNEVEN)}"
+    if name in DRY:
+        for what in ("pads", "sites"):
+            rows, columns = (np.rint((land[what][:, axis] + RADIUS) / CELL).astype(int) for axis in (1, 0))
+            under = np.flatnonzero(land["h"][rows, columns] < DRY[name] - 1)
+            assert not len(under), f"the {what} {under} stand in water, lava or acid"
     np.savez(run + "land.npz", **land)
     ground = arena_places.Land(run + "land.npz")
 

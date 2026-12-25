@@ -87,6 +87,8 @@ What they taught, on top of the rules above:
 - The ground under a lift is level in the direction the lift faces, to within 4 studs over its whole length. `LiftSites.luau` puts the
   lift somewhere else if it isn't, and its view with it. 86 of the 224 lifts had only been leveled along the grid.
 - Water, ice, salt and lava lie at one height (`LEVEL` in `looks.py`). Painted by a noise alone they climb up the hills.
+- Lifts and the places of wrecks stand above water, lava and acid (`DRY` in `looks.py`). 6 lifts and 2 places of Slag Works lay 5 to 12
+  studs under its acid, and only a drawing from a lift showed it. `open_ground.py` stops at one that does.
 - Whatever `wrecks.luau` places on the ground gets the height of the ground added. Give it a height over the ground, never over zero, or a
   camp stands 60 studs under a hill.
 - What says which map this is stands around the lifts, 330 to 1,100 studs away and at about their height. Spread evenly, 660 trees

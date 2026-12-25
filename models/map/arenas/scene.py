@@ -534,6 +534,8 @@ def terrain(eyes):
         at = (points[:, 1] + R) / CELL, (points[:, 0] + R) / CELL
         for name, a in given.items():
             values = nd.map_coordinates(np.asarray(a, np.float32), at, order=1, mode="nearest")
+            if name == "sec" and index and KIND in ("water", "acid"):
+                values *= points[:, 2] < LEVEL + 1  # no water runs up a cliff
             o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
         o.data.attributes.new("layer", "FLOAT_COLOR", "POINT").data.foreach_set(
             "color", layers(points).astype(np.float32).ravel()

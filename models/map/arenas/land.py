@@ -16,6 +16,7 @@ from scipy.interpolate import CubicSpline, splprep, splev
 from scipy.spatial import cKDTree
 import folders
 import sight as ml
+from looks import DRY
 
 R = 3200  # middle to the hangar wall
 CELL = 4  # a Roblox terrain cell
@@ -542,6 +543,7 @@ def make(name, draft=False, shut=()):
             d = np.maximum(np.abs(X[w] - x), np.abs(Y[w] - y))
             z = float(np.median(h[w][d < 50]))
             z = 1 + (z - 1) * 0.3 if clear[w][d < PAD + 40].min() < 12 else z
+            z = max(z, DRY.get(name, z))
             k = (1 - smooth((d - PAD - 4) / 40)) * core[w]
             h[w] = h[w] * (1 - k) + z * k
         return h

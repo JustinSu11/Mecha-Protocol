@@ -15,6 +15,7 @@ import arena_places
 import open_ground
 import standing as S
 from land import PAD, SITE, smooth
+from looks import DRY
 
 # A direction is open if the land goes on for this many studs of the drawing, and closed where it ends at the stands. On average the
 # best view of a lift is at least so open.
@@ -80,7 +81,8 @@ def main(name):
         x, y = pads[lift] = places[to]
         away = np.maximum(np.maximum(np.abs(S.X - x), np.abs(S.Y - y)), np.hypot(S.X - x, S.Y - y) * 0.78)
         level = 1 - smooth((away - PAD - 6) / 60)
-        height = height * (1 - level) + float(np.median(height[away < 60])) * level
+        middle = float(np.median(height[away < 60]))
+        height = height * (1 - level) + max(middle, DRY.get(name, middle)) * level
     slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, 4))))
     ground = dict(S.F, h=height.astype(np.float32), slope=np.where(height != S.H, slope, S.slope).astype(np.float32))
     np.savez(run + "ground.npz", **ground)
