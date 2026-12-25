@@ -521,7 +521,10 @@ function ResultsBand.create(parent: Instance): Band
 		time.TextColor3 = if isProblem then colors.warn else colors.dim
 
 		local height: number
-		if isNarrow and isFighter then
+		-- Also in a small window or on an upright tablet, where the plate that says queued leaves too little room beside it. It
+		-- counts from the start, so the buttons stay where they are when the player queues.
+		local isStacked = isNarrow or SCORES_WIDE + BACK_WIDE + QUEUED_WIDE + 2 * gap > width
+		if isStacked and isFighter then
 			local top = 34
 			height = top + 40 + gap + 48
 			place(time, 0, 0, width, 30)
@@ -543,7 +546,7 @@ function ResultsBand.create(parent: Instance): Band
 			place(back, width - rightWide - gap - BACK_WIDE, 0, BACK_WIDE, FOOT)
 			place(showScores, width - rightWide - 2 * gap - BACK_WIDE - SCORES_WIDE, 0, SCORES_WIDE, FOOT)
 		end
-		if isNarrow then
+		if isStacked then
 			time.Visible = true
 		end
 		if queued.Visible then

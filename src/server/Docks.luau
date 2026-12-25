@@ -1,6 +1,7 @@
 --!strict
 -- Gives every player a dock where their mech stands, and lets them pilot it from the rig there.
 -- A mech is docked whenever nobody is piloting it: leaving the mech sends it back.
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -40,6 +41,8 @@ local lent: { [Loan]: { dock: Dock, leave: () -> () } } = {}
 local mechs: Folder
 -- A mech of up to 120 studs this close to the middle of a dock is in the way of another one, in studs.
 local OCCUPIED = 130
+-- How long their dock may take to load on a player's device, and what marks the place of their wreck stays, in seconds.
+local LOAD_MOST, WRECK_FOR = 5, 20
 
 local function bodyOf(character: Model?): (BasePart?, Humanoid?)
 	local body = character and character:FindFirstChild("HumanoidRootPart")
@@ -102,6 +105,36 @@ local function companyDocks(player: Player): { Vector3 }
 	return if #friends > 0 then friends else mates
 end
 
+-- Asks Roblox to load a player's dock on their device before they get there, however far away it is. Waits for that.
+function Docks.load(player: Player)
+	local bay = bays[player]
+	if not bay then
+		return
+	end
+	local streamed, problem = pcall(function()
+		player:RequestStreamAroundAsync(bay.dock.rig.Position, LOAD_MOST)
+	end)
+	if not streamed then
+		warn(`Could not load the dock early: {problem}`)
+	end
+end
+
+-- Roblox loads the world around the mech, and around the pilot in the hangar once the mech is gone. The hangar is far from an
+-- arena and not loaded then, so Roblox stops the device until it is, with a box over the wreck that the player looks at.
+-- So it keeps loading around the wreck until the player wakes up, and their dock loads meanwhile.
+local function stayAt(player: Player, place: Vector3)
+	local spot = Instance.new("Part")
+	spot.Name = "WreckSpot"
+	spot.Anchored = true
+	spot.CanCollide, spot.CanQuery, spot.CanTouch = false, false, false
+	spot.Transparency = 1
+	spot.Position = place
+	spot.Parent = workspace
+	Debris:AddItem(spot, WRECK_FOR)
+	player.ReplicationFocus = spot
+	task.spawn(Docks.load, player)
+end
+
 local function clear(bay: Bay)
 	if bay.mech then
 		bay.mech:Destroy()
@@ -160,6 +193,7 @@ local function stand(player: Player, bay: Bay, instead: BuildRules.Build?)
 	-- lost, and its pilot would stay plugged in to nothing.
 	root.AncestryChanged:Connect(function()
 		if bays[player] == bay and bay.piloting and not root:IsDescendantOf(workspace) then
+			stayAt(player, root.Position)
 			die()
 		end
 	end)
@@ -369,6 +403,9 @@ local function prompt(
 end
 
 local function wakeUp(player: Player, character: Model)
+	-- From here on it loads around the new clone, not around their wreck. The clone would fall through a floor that isn't
+	-- there yet.
+	player.ReplicationFocus = nil
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	local bay = bays[player]
 	if not bay or not humanoid or not humanoid:IsA("Humanoid") then
@@ -389,12 +426,7 @@ local function wakeUp(player: Player, character: Model)
 	if not PlayerData.wait(player) then
 		return
 	end
-	local streamed, problem = pcall(function()
-		player:RequestStreamAroundAsync(bay.dock.rig.Position, 5)
-	end)
-	if not streamed then
-		warn(`Could not load the dock early: {problem}`)
-	end
+	Docks.load(player)
 	-- Roblox moves a new character to a spawn point first.
 	while player.Character == character and not character:IsDescendantOf(workspace) do
 		task.wait()

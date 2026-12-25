@@ -15,6 +15,8 @@ local launches = 0
 local published: any = nil
 -- What the screens were told while the arena was being changed.
 local duringRebuild: { any } = {}
+-- For whom the hangar loads before they get back there.
+local loaded: { [any]: boolean } = {}
 -- The phase on the screens while the last survivor came back to the hangar.
 local whenDocked: any = nil
 
@@ -160,6 +162,9 @@ modules.Docks = {
 		breaks("handOver", player)
 	end,
 	bringHome = noop,
+	load = function(player)
+		loaded[player] = true
+	end,
 	refreshSquad = noop,
 }
 modules.Funnels = setmetatable({}, {
@@ -406,6 +411,34 @@ beforeLeaving(ada)
 assert(paid[ada] == before, `Leaving after the match paid once more: {paid[ada]}`)
 cal.Parent = true
 table.insert(players, cal)
+
+-- The hangar is far from an arena and not loaded on a survivor's device. Until 2026-12-25 it only started to load once they
+-- were back, and Roblox put a box over the results meanwhile. It loads in the last seconds of the fight, not earlier.
+broken = {}
+launch()
+fight()
+for _ = 1, 40 do
+	tick()
+end
+assert(next(loaded) == nil, "The hangar loads in the middle of a fight")
+local ahead = 0
+for _ = 1, 4000 do
+	tick()
+	if published:GetAttribute("Phase") == "End" then
+		break
+	end
+	ahead += if loaded[ada] and loaded[bea] and loaded[cal] then 0.25 else 0
+end
+assert(ahead >= 2, `The hangar had {ahead} seconds to load for the survivors when the time ran out`)
+runUntil("Break")
+table.clear(loaded)
+launch()
+fight()
+mechs[ada].Parent, mechs[bea].Parent = nil, nil
+tick()
+tick()
+assert(loaded[cal], "The hangar doesn't load for the winner while they see the last mech explode")
+runUntil("Break")
 
 -- What the HUD shows about one player fails. The match goes on.
 broken = { mates = "Ada" }

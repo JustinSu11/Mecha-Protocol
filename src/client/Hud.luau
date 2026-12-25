@@ -801,7 +801,10 @@ function Hud.start()
 			and ProximityPromptService.Enabled
 			and not HangarMenu.isOpen()
 			and not Tablet.isOpen()
-		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing
+		-- From the wreck until the pilot is awake again, the plate that says who destroyed the mech has the screen to itself.
+		-- It comes first, because the death can arrive after the mech is gone.
+		local isDown = WreckPlate.isUp() or not isAwake(player)
+		local isThere = showsLevel and isFree and not inElevator and not isOpening and not shown.testing and not isDown
 		local own = ownMech(player)
 		HangarHead.onFoot(gui, own == nil or own:GetAttribute("Piloted") ~= true)
 		if HudText.showsProgress(player:GetAttribute("XP") ~= nil, isThere) then
@@ -942,7 +945,7 @@ function Hud.start()
 		local isBusy = step ~= nil or isInFront
 		local mustWait = isBusy
 			or hasReward
-			or not isAwake(player)
+			or isDown
 			or not ProximityPromptService.Enabled
 			or (isTight and phase == "End")
 		local invite = 0
@@ -960,6 +963,7 @@ function Hud.start()
 			or not ProximityPromptService.Enabled
 			or hasReward == true
 			or isWatching
+			or isDown
 			or AfterDeath.room() > 0
 		local isUnderStrip = showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y)
 		local cards = if isUnderStrip then HangarHead.below(gui) else 0
