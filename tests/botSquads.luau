@@ -3,8 +3,11 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local BotBuilds = require("../src/server/BotBuilds")
+local BuildRules = require("../src/shared/BuildRules")
+local StarterKit = require("../src/shared/StarterKit")
 local BotPlan = require("../src/server/BotPlan")
 local Parts = require("../src/shared/Parts")
+local ReadyBuilds = require("../src/shared/ReadyBuilds")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local FRAME = 1 / 60
@@ -12,9 +15,11 @@ local FRAME = 1 / 60
 local SIZE, DOCK = Vector3.new(136, 4, 136), 371
 -- Two mechs this close touch.
 local TOUCHING = 90
--- The frame of the door reaches this far out from the middle of the platform. The widest bot is 80 studs, so it has 28 on
+-- The frame of the door reaches this far out from the middle of the platform. The widest bot is 108 studs, so it has 14 on
 -- each side.
-local FRAME_DEEP, FREE = 82, 28
+local FRAME_DEEP, FREE = 82, 14
+-- Whether a bot picks the last thing it can instead of the first.
+local picksLast = false
 
 local function load(path: string, modules: { [string]: any }, services: { [string]: any }): any
 	return luau.load(fs.readFile(path), {
@@ -37,8 +42,8 @@ local function load(path: string, modules: { [string]: any }, services: { [strin
 						NextNumber = function(_, least)
 							return least or 0
 						end,
-						NextInteger = function(_, least)
-							return least
+						NextInteger = function(_, least, most)
+							return if picksLast then most else least
 						end,
 					}
 				end,
@@ -99,7 +104,7 @@ type World = {
 }
 
 -- A hangar with one bot of this speed that waits at the second airlock.
-local function open(speed: number, start: any, dockX: number?): World
+local function open(speed: number, start: any, dockX: number?, isEasy: boolean?): World
 	local tick
 	local bots: { any } = {}
 	local world: any = {}
@@ -111,7 +116,14 @@ local function open(speed: number, start: any, dockX: number?): World
 		end,
 	}
 	local services: { [string]: any } = {
-		ReplicatedStorage = { Shared = { MechDrive = MechDrive, Parts = Parts } },
+		ReplicatedStorage = {
+			Shared = {
+				Boost = require("../src/shared/Boost"),
+				MechDrive = MechDrive,
+				Parts = Parts,
+				ReadyBuilds = ReadyBuilds,
+			},
+		},
 		RunService = {
 			PreSimulation = {
 				Connect = function(_, run)
@@ -153,8 +165,9 @@ local function open(speed: number, start: any, dockX: number?): World
 			end,
 		},
 		MechAssembly = {
-			create = function(_, ground)
+			create = function(build, ground)
 				local mech = newMech(ground.Position, speed)
+				mech.build = build
 				table.insert(bots, mech)
 				return mech
 			end,
@@ -165,7 +178,15 @@ local function open(speed: number, start: any, dockX: number?): World
 	local player = newMech(start, 60)
 	local now = 0
 	world.bots, world.closest = bots, math.huge
-	world.hangar = { airlocks = airlocks, claims = {}, piloted = { player }, homes = {}, size = 1, spacing = 0 }
+	world.hangar = {
+		airlocks = airlocks,
+		claims = {},
+		piloted = { player },
+		homes = {},
+		size = 1,
+		spacing = 0,
+		isEasy = isEasy == true,
+	}
 	-- The free dock that the next bot comes out of.
 	world.dockX = dockX or 1000
 	world.aside = 0
@@ -248,6 +269,26 @@ assert(not last.gone and math.abs(at(world, #world.bots)) > 400, "The new bot to
 for _, speed in { 45, 60 } do
 	world = open(speed, Vector3.new(0, 0, 2000), 790)
 	assert(world.aside < FREE, `A bot went through the door {world.aside} studs off the middle`)
+end
+-- While a player is new, no bot drives a mech with more than twice the Power of a first one. Later the melee mechs with
+-- about 1,500 come too, and one that is there when a new player joins makes way for another bot. They are the last ones
+-- that a bot can pick. The archive's Buzzsaw, with over 2,000, is never one of them.
+do
+	local function power(mech: any): number
+		return BuildRules.power(mech.build)
+	end
+	picksLast = true
+	local start = Vector3.new(0, 0, 2000)
+	local first = power(open(60, start, nil, true).bots[1])
+	assert(first <= 2 * BuildRules.power(StarterKit.build), `A new player meets a mech with {first} Power`)
+	world = open(60, start)
+	assert(power(world.bots[1]) == 1500, "No bot drives the archive's Gorilla")
+	world.hangar.isEasy = true
+	world.run(30)
+	assert(
+		world.bots[1].gone and #world.bots == 2 and power(world.bots[2]) == first,
+		"It stayed when a new player joined"
+	)
 end
 print(
 	"ok: bots go straight through the door from any dock, get out of a player's way in time or leave, and stay when someone only passes by"
