@@ -194,6 +194,12 @@ function run.play(from, to)
 	local start, count, worst, last, slow, earlier = os.clock(), 0, 0, os.clock(), {}, 0
 	-- What Roblox itself says each picture took on the processor and on the graphics card
 	local Stats, drawn = game:GetService("Stats"), {}
+	local memory, most, nextLook = {}, 0, 0
+	local function look(T)
+		local ok, textures, all = pcall(function() return Stats:GetMemoryUsageMbForTag(Enum.DeveloperMemoryTag.GraphicsTexture), Stats:GetTotalMemoryUsageMb() end)
+		if ok then most = math.max(most, textures); table.insert(memory, `{math.round(T)} s: {math.round(textures)} of {math.round(all)}`) end
+	end
+	look(-1)
 	curtain.Enabled = false
 	local done = false
 	tick_ = RunService.Heartbeat:Connect(function()
@@ -210,6 +216,7 @@ function run.play(from, to)
 			if gap > 0.03 then table.insert(slow, `{math.round(T * 100) / 100} s: {math.round(gap * 1000)} (ours {math.round(own * 1000)}, the one before {math.round(earlier * 1000)})`) end
 		end
 		earlier = own
+		if T >= nextLook then nextLook = T + 2; look(T) end
 		table.insert(drawn, { T, Stats.RenderCPUFrameTime or 0, Stats.RenderGPUFrameTime or 0, Stats.FrameTime or 0 })
 	end)
 	while not done do task.wait(0.1) end
@@ -217,6 +224,8 @@ function run.play(from, to)
 	curtain.Enabled = true
 	task.wait(1)
 	curtain.Enabled = false
+	look(to + 1)
+	print(`MEMORY of all pictures and surfaces, in MB, of everything: {table.concat(memory, ", ")}. Most {math.round(most)}`)
 	for column, name in { "processor", "graphics card", "whole picture" } do
 		table.sort(drawn, function(a, b) return a[column + 1] > b[column + 1] end)
 		local most = {}

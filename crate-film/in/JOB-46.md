@@ -12,7 +12,7 @@ window open while ours is, 20 GB free on C, 12 GB of memory free, no other windo
 3. Stills as jpg into `crate-film/out/46/still-<seconds>.jpg` for: 2.85, 3.35, 3.8, 7.55, 8.1, 14.1, 16.26, 18.4, 18.8, 19.6, 21.3, 21.9, 22.1, 22.78, 22.9. Push.
 
 ## B. The film
-4. `print(film.play(0, 27.65))` once WITHOUT recording, everything it prints into the log. It now also prints three lines `SLOWEST by ...`: all of them into the log.
+4. `print(film.play(0, 27.65))` once WITHOUT recording, everything it prints into the log. It now also prints a line `MEMORY ...` and three lines `SLOWEST by ...`: all of them into the log.
 5. Hide the View Selector cube in this window for the take. Record as in job 45, 60 pictures a second, then `print(film.play(0, 27.65))`.
    Save as `crate-film/out/46/play.mp4`, crf 18 or better, everything it printed in the log. **Push at once** and tell me.
    If the recording itself dropped more than 1 in 20 pictures (compare ffprobe's count with 60 a second), record once more with a faster
