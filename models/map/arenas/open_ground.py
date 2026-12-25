@@ -29,6 +29,8 @@ LANDMARK_SEEN = 2600
 PLANTS = {"glacier": 260, "fairground": 380, "watch_hill": 420, "caldera": 90, "slag_works": 260}
 # A dead mech makes no way longer than this, as a share of the straight one. mixes.py allows 1.4.
 LONGER = 1.3
+# How far from its lift somebody walked before their footprints end.
+PATH = 540
 # These have trees of their own.
 NO_DEAD_TREES = ("glacier", "fairground", "watch_hill")
 
@@ -63,11 +65,24 @@ def raised(height, solids):
 
 
 def dunes(land, taken, wet):
-    """Low dunes where nothing stands, so everything keeps its height, and what drives on the roads left ruts in them."""
+    """Low dunes where nothing stands, so everything keeps its height."""
     added = arena_land.drifts(land["h"], land["road"], land["pads"], land["sites"][:, :3]) - land["h"]
-    added += arena_export.rutted(land["h"], land["roads"], land["pads"], land["sites"]) - land["h"]
     far = ndimage.distance_transform_edt(~(taken | wet)) * CELL
     added *= np.clip((far - 10) / 30, 0, 1)
+    return raise_to(land, land["h"] + added)
+
+
+def ruts(land, taken):
+    """What drives on the roads left ruts in them, but not where something stands. Whoever walked away from a lift in the way it
+    looks trod a flat path into them, so their footprints lie level."""
+    added = arena_export.rutted(land["h"], land["roads"], land["pads"], land["sites"]) - land["h"]
+    added *= np.clip((ndimage.distance_transform_edt(~taken) * CELL - 10) / 30, 0, 1)
+    axis = np.arange(len(added)) * CELL - RADIUS
+    across, along = np.meshgrid(axis, axis)
+    for (x, y), turned in zip(land["pads"], np.radians(land["faces"])):
+        ahead = (across - x) * math.cos(turned) + (along - y) * math.sin(turned)
+        aside = np.abs((along - y) * math.cos(turned) - (across - x) * math.sin(turned))
+        added *= np.where((ahead > 0) & (ahead < PATH), np.clip((aside - 42) / 12, 0, 1), 1)
     return raise_to(land, land["h"] + added)
 
 
@@ -173,6 +188,7 @@ def fill(name, land, kinds):
     arena_places.put_robots(robots, goals)
     things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
     land["faces"] = np.array(arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float)
+    land["h"], land["slope"] = ruts(land, disks(things) | lake)
     stand = [(thing["piece"], frame_of(thing)) for thing in fixed + [upright(place) for place in robots.fixed] if thing["kind"] == "wall"]
     land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
     np.savez(run + "land.npz", **land)
