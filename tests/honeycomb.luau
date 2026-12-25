@@ -278,29 +278,35 @@ pass(0.15)
 assert(not bubble.Anchored and count("WeldConstraint") == 1 and not played.ShieldBreak, "It bursts too early")
 -- The tiles form a honeycomb: the hexagons of neighbors meet. In the picture, the corners of the hexagon are 84% of the
 -- way from its middle to the edge of the picture.
-local whereAt: { { at: any, side: number } } = {}
+local whereAt: { { at: any, side: number, along: any } } = {}
 for item in world do
 	if item.ClassName == "Beam" then
-		local middle = (item.Attachment0.CFrame.Position + item.Attachment1.CFrame.Position) / 2
-		table.insert(whereAt, { at = middle, side = item.Width0 / 2 * 0.84 * math.cos(math.rad(30)) })
+		local left, right = item.Attachment0.CFrame.Position, item.Attachment1.CFrame.Position
+		local side = item.Width0 / 2 * 0.84 * math.cos(math.rad(30))
+		table.insert(whereAt, { at = (left + right) / 2, side = side, along = (right - left).Unit })
 	end
 end
-local gaps, widest = 0, 0
+local gaps, widest, turned = 0, 0, 0
 for _, one in whereAt do
-	local nearest, gap = math.huge, 0
+	local nearest, gap, toIt = math.huge, 0, Vector3.zero
 	for _, other in whereAt do
 		local apart = (other.at - one.at).Magnitude
 		if other ~= one and apart < nearest then
-			nearest, gap = apart, apart - one.side - other.side
+			nearest, gap, toIt = apart, apart - one.side - other.side, (other.at - one.at).Unit
 		end
 	end
 	gaps += gap / nearest / #whereAt
 	widest = math.max(widest, gap / nearest)
+	local degrees = math.deg(math.acos(math.min(math.abs(one.along:Dot(toIt)), 1)))
+	turned += if math.min(math.abs(degrees - 30), math.abs(degrees - 90)) < 12 then 0 else 1
 end
 assert(
 	#whereAt > 100 and math.abs(gaps) < 0.05 and widest < 0.1,
 	`The tiles are {gaps * 100}% apart, some {widest * 100}%`
 )
+-- They meet side to side, not corner to corner. The hexagon in the picture has a corner at its top, and Studio showed on
+-- 2026-12-25 that Roblox lays the top of a picture along the beam. The twelve tiles with five sides never fit exactly.
+assert(turned <= 12, `{turned} tiles are turned the wrong way`)
 pass(0.1)
 assert(bubble.Anchored and count("WeldConstraint") == 0, "The bubble holds its mech")
 assert(played.ShieldBreak == 1 and count("ParticleEmitter") == 1, "It bursts without a flash or sparks")

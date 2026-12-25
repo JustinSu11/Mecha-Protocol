@@ -174,10 +174,10 @@ function Honeycomb.pieces(tiles: { Tile }, hit: Vector3, random: Random): { Piec
 	return pieces
 end
 
--- How a tile lies on the bubble: its x axis runs along the tile, its y axis points to a corner and its z axis away from
--- the bubble.
+-- How a tile lies on the bubble: its x axis points to a corner, its y axis to the middle of a side and its z axis away
+-- from the bubble.
 function Honeycomb.lies(tile: Tile): CFrame
-	return CFrame.fromMatrix(tile.way, tile.up:Cross(tile.way), tile.up, tile.way)
+	return CFrame.fromMatrix(tile.way, tile.up, tile.way:Cross(tile.up), tile.way)
 end
 
 -- The tiles around a hit, by their number: how far away each is, and how strongly it lights up, from 0 to 1. `reach` is

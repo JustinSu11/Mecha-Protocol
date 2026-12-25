@@ -58,6 +58,9 @@ local mech: any = {
 	Name = "222",
 	PrimaryPart = { CFrame = CFrame.new() },
 	ChildAdded = signal(),
+	GetChildren = function()
+		return {}
+	end,
 	ChildRemoved = signal(),
 	DescendantAdded = signal(),
 	AncestryChanged = signal(),

@@ -29,7 +29,7 @@ local CORNERS = 0.84
 -- The effects that play along are made for a bubble of this radius, in studs.
 local USUAL = 66
 -- How many sparks fly off a bubble that bursts, and how many on phones and far away.
-local SPARKS, LIGHT_SPARKS = 120, 24
+local SPARKS, LIGHT_SPARKS = 90, 20
 -- Seconds between two arcs on a mech that just lost its shield, and until the last one.
 local ARC_EVERY, ARCS_END = 0.1, 1.4
 -- A tile that a hit lights up is there after `IN` seconds, stays for `HOLDS`, and fades for `OUT`.
@@ -80,7 +80,8 @@ local function newStrip(holder: BasePart, size: number, tint: number): Strip
 	return strip
 end
 
--- Puts a tile there. Its beam runs along the x axis, and is as wide as the y axis of its ends.
+-- Puts a tile there. Its beam runs along the x axis, and is as wide as the y axis of its ends. Roblox lays the top of a
+-- picture along the beam, and the hexagon in the picture has a corner at its top.
 local function put(strip: Strip, at: CFrame, size: number)
 	local half = size / CORNERS
 	strip.left.CFrame = at * CFrame.new(-half, 0, 0)
@@ -111,14 +112,17 @@ local function sparks(bubble: BasePart, radius: number, isLight: boolean)
 	emitter.Color = ColorSequence.new(ICE)
 	emitter.LightInfluence, emitter.LightEmission = 0, look.glow
 	emitter.Brightness = PlayerSettings.flash(look.bright)
-	emitter.Size = NumberSequence.new(20 * scale, 10 * scale)
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 14 * scale, 7 * scale),
+		NumberSequenceKeypoint.new(1, 7 * scale, 4 * scale),
+	})
 	emitter.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0),
 		NumberSequenceKeypoint.new(0.4, 0),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	emitter.Lifetime = NumberRange.new(0.5, 1.2)
-	emitter.Speed = NumberRange.new(30 * scale, 130 * scale)
+	emitter.Speed = NumberRange.new(15 * scale, 150 * scale)
 	emitter.Drag = 1.6
 	emitter.Acceleration = Vector3.new(0, -75 * scale, 0)
 	emitter.Parent = bubble
