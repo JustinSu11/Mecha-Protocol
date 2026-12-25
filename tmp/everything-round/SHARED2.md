@@ -24,7 +24,7 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
    check-models names a bone "Rubble" of ForbiddenRailgun: a false alarm, no mesh hangs on it.
    **The Kingpin film's folder:** `ReplicatedStorage.CrateFilms.Kingpin`, 257 models and their surfaces, with the crate thread's script `[branch and file]`. Then
    `ReplicatedStorage.Shared.KingpinFilm` has to hold six texts that aren't empty: Digits, Heads, Pieces, Plates, Tracks1 (190,000 letters), Tracks2 (188,116).
-7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 1,713 models, every LOOK line is a finding.
+7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 2,196 names, those of the arena among them. Every LOOK line is a finding.
 8. `strays.luau` again, the names of the children of ServerStorage and Workspace, the attributes of all jobs gone. **Save.** Its version number.
 9. Play, 15 minutes, with the test account: hangar, yard, one match with bots to its results and back, the parts window, one crate look (no purchase).
 10. **Real saves, twice over.** Never tested so far, because a local copy can't reach them. "Server & Clients" with 1 client: that player is Roblox's own test player with a
