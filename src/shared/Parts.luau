@@ -551,7 +551,7 @@ local list: { [string]: Part } = {
 		weight = 15,
 		size = { 4, 12, 44 },
 		recoil = 0.1,
-		cut = 24,
+		cut = 30,
 		mount = "Back",
 		snaps = {},
 	},
@@ -565,7 +565,7 @@ local list: { [string]: Part } = {
 		-- A whole arm, as tall as a leg is long. It hangs from its shoulder on the side of the mech, see `MechLayout.goesOn`.
 		size = { 24, 76, 30 },
 		gun = {
-			damage = 128,
+			damage = 150,
 			cooldown = 1,
 			range = 70,
 			punch = true,

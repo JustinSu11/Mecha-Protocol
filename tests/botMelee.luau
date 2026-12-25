@@ -415,18 +415,29 @@ do
 		end
 	end
 end
--- It also cuts off the way of an enemy that moves, a quarter of a second ahead. A walker goes where it likes at any time and
--- goes straight for it.
-for steer, ahead in { car = 0.25, tank = 0.25, strafe = 0 } do
-	local mech, enemy = meet(blades, 300)
+-- It also cuts off the way of an enemy that moves: a quarter of a second ahead on wheels or tracks, and on legs as long as it
+-- takes to get within 60 studs, up to a second. This one walks 100 studs a second and boosts to 140.
+for _, case in
+	{
+		{ steer = "car", far = 300, ahead = 0.25 },
+		{ steer = "tank", far = 300, ahead = 0.25 },
+		{ steer = "strafe", far = 900, ahead = 1 },
+		{ steer = "strafe", far = 130, ahead = 0.5 },
+		{ steer = "strafe", far = 60, ahead = 0 },
+		{ steer = "strafe", far = 40, ahead = 0 },
+	}
+do
+	local steer, far, ahead = case.steer, case.far, case.ahead
+	local mech, enemy = meet(blades, far)
 	mech:SetAttribute("Steer", steer)
 	mech:SetAttribute("TurnRate", 2)
 	driving = steer ~= "strafe"
 	enemy.PrimaryPart.AssemblyLinearVelocity = Vector3.new(80, 30, 0)
 	clock += THINK
 	think(THINK)
-	local wanted = Vector3.new(80 * ahead, 0, 5 - 300)
-	assert((mech.facing - wanted.Unit).Magnitude < 1e-3, `A {steer} drives at {mech.facing}`)
+	-- Up to 400 studs away it goes for the closest part, 5 studs before the middle.
+	local wanted = Vector3.new(80 * ahead, 0, (if far <= 400 then 5 else 0) - far)
+	assert((mech.facing - wanted.Unit).Magnitude < 1e-3, `A {steer} {far} studs away goes to {mech.facing}`)
 	leave(mech)
 end
 -- The middle of an enemy without legs is under the ground. It still goes for what it sees of it.
