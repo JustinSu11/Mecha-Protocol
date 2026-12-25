@@ -1407,7 +1407,7 @@ def tank_farm():
     """An oil depot. A mech stamped on its tanks as on empty cans."""
     w = Wreck("TankFarm", 5)
     cliff(w, "Arch", -189, 81, 64, 0.95)
-    cliff(w, "Wall", -76, -212, 16, 0.85)
+    cliff(w, "Wall", -70, -206, -16, 0.8)
     cliff(w, "Stack", 123, -26, 48, 0.9)
     cliff(w, "Fin", 138, -118, 40)
     cliff(w, "Stack", -164, -104, 0, 1.25)
