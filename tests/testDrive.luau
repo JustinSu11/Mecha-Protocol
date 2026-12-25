@@ -123,7 +123,7 @@ refused(nil, "The first fight")
 save.firstFightDone = true
 save.owned = { JunkLeg = 1, JunkCannon = 1 }
 local reason = assert(TryDrive.test(player), "A build with a leg they don't have was taken out")
-assert(string.find(reason, "Crane Leg", 1, true), `The reason doesn't name the part: {reason}`)
+assert(string.find(reason, "Patchwork Leg", 1, true), `The reason doesn't name the part: {reason}`)
 save.owned = StarterKit.owned
 free = false
 refused(nil, "A full yard")
