@@ -22,4 +22,9 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
 7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 1,713 models, every LOOK line is a finding.
 8. `strays.luau` again, the names of the children of ServerStorage and Workspace, the attributes of all jobs gone. **Save.** Its version number.
 9. Play, 15 minutes, with the test account: hangar, yard, one match with bots to its results and back, the parts window, one crate look (no purchase).
-10. Stop, compare the counts with step 8. Close. Report as in SHARED1.md, step 12.
+10. **Real saves, twice over.** Never tested so far, because a local copy can't reach them. "Server & Clients" with 1 client: that player is Roblox's own test player with a
+    negative number, so no real person's save is touched. If the log says "Studio can't reach saves", stop here, write it down and change no setting. Otherwise: put one part
+    on the mech, paint it, save, note Scrap, level, parts, builds and first steps, play one match to its pay, press FIGHT AGAIN or go back, close the client the normal
+    way. Wait 10 seconds, stop, start the same again: everything is as it was. Then once more, stopped in the middle of a fight without a goodbye: the second start may wait
+    up to 5 minutes for the save's lock, says so on the screen, and nothing is lost but that fight.
+11. Stop, compare the counts with step 8. Close. Report as in SHARED1.md, step 12.
