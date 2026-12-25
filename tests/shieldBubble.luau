@@ -82,6 +82,7 @@ local Instances = {
 }
 -- The mesh of the ball is 2 studs wide, and the one of the lines on it a tiny bit less.
 local hasMeshes, rounded = false, 0
+local loaded: any = nil
 local function copy(name: string): any
 	if not hasMeshes then
 		return nil
@@ -106,7 +107,12 @@ local modules: { [string]: any } = {
 	Barrel = {},
 	Bubble = require("../src/shared/Bubble"),
 	EachChild = require("../src/client/EachChild"),
-	EffectMeshes = { start = function() end, copy = copy },
+	EffectMeshes = {
+		start = function(whenLoaded)
+			loaded = whenLoaded
+		end,
+		copy = copy,
+	},
 	Honeycombs = {
 		shatter = function(_, bubble, hit, always)
 			table.insert(shattered, { hit = hit, always = always })
@@ -180,12 +186,17 @@ assert(bubbles == 1, "A mech whose shield holds has no bubble")
 local corner = roblox.Vector3.new(50, 5, 50).Magnitude
 local radius = latest.Size.X / 2
 assert(radius > corner and radius < corner * 1.1, `A mech that reaches {corner} studs has a bubble of {radius}`)
+assert(rounded == 1, "Roblox's own ball shows its corners")
+-- Once the meshes have loaded, a smooth ball with lines on it takes the place of Roblox's ball, also on a mech that was
+-- there before them.
+hasMeshes = true
+loaded()
+assert(bubbles == 1 and latest.lines and rounded == 1, "A bubble from before the meshes had loaded has no honeycomb")
 set("Shield", 0)
 assert(bubbles == 0, "The bubble outlived the shield")
 assert(#shattered == 1 and not shattered[1].hit, "A shield that broke didn't shatter")
-assert(rounded == 1, "Roblox's own ball shows its corners")
--- Once the meshes have loaded, a smooth ball with lines on it takes the place of Roblox's ball.
-hasMeshes = true
+loaded()
+assert(bubbles == 0, "A shield that broke gets its bubble back too early")
 
 -- A broken shield that refills gets its bubble back. While it grows, the mech isn't measured again and again: with 32
 -- big mechs, that would cost frames.

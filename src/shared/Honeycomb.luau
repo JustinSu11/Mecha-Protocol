@@ -22,6 +22,10 @@ export type Piece = {
 	turns: number,
 }
 
+-- The light of one hit: how far it runs, the numbers of the tiles that it gets to, how far each of them is from the hit,
+-- how weak it is there, and how much of the hot spot it gets.
+export type Wave = { reach: number, numbers: { number }, far: { number }, weak: { number }, spot: { number } }
+
 -- How finely a bubble is divided: into 642 tiles. The mesh of its lines, from `models/fx/shield.py`, has the same ones.
 Honeycomb.FINE = 8
 -- The bubble bursts this long after the hit, when the sound of a breaking shield is loudest.
@@ -32,6 +36,8 @@ Honeycomb.WAVE_LASTS = 0.65
 -- The light of a hit runs a bit further than it reaches, fast at first. A thin bright ring leads it, a hot spot stays
 -- behind where the shot went in, and the tiles in between glow on.
 local OVERRUNS, SLOWS, RING_WIDE, RING_LASTS, SPOT_WIDE, SPOT_COOLS = 1.15, 0.13, 0.028, 0.45, 0.23, 0.16
+-- A tile that shows less than this doesn't show at all.
+local LEAST = 0.03
 -- When a shield breaks, the light takes this long to run around the whole bubble. The tiles on the far side also come
 -- loose a little later, and no two at the same moment.
 local RUNS, LATER, UNEVEN = 0.17, 0.05, 0.07
@@ -177,32 +183,45 @@ function Honeycomb.lies(tile: Tile): CFrame
 	return CFrame.fromMatrix(tile.way, tile.up:Cross(tile.way), tile.up, tile.way)
 end
 
--- The tiles that the light of a hit gets to: how far away each one is, by its number. `hit` is the way from the middle of
--- the bubble to where it was hit, and `reach` is how far the light runs. Both distances are 1 on the other side.
-function Honeycomb.near(tiles: { Tile }, hit: Vector3, reach: number): { [number]: number }
-	local found = {}
+-- The light that a hit will send over the bubble. `hit` is the way from the middle of the bubble to where it was hit, and
+-- `reach` is how far the light runs: 1 is the other side of the bubble.
+function Honeycomb.wave(tiles: { Tile }, hit: Vector3, reach: number): Wave
+	local wave: Wave = { reach = reach, numbers = {}, far = {}, weak = {}, spot = {} }
 	for i, tile in tiles do
 		local far = apart(tile.way, hit)
 		if far < reach * OVERRUNS then
-			found[i] = far
+			table.insert(wave.numbers, i)
+			table.insert(wave.far, far)
+			table.insert(wave.weak, (1 - far / (reach * OVERRUNS)) ^ 0.8)
+			table.insert(wave.spot, math.exp(-(far / (reach * SPOT_WIDE)) ^ 2))
 		end
 	end
-	return found
+	return wave
 end
 
--- What the light of a hit does to a tile `far` away from it, `age` seconds after the hit: how much of the tile shows, and
--- how hot it is. Both are from 0 to 1.
-function Honeycomb.wave(far: number, reach: number, age: number): (number, number)
-	if age < 0 or age >= Honeycomb.WAVE_LASTS then
-		return 0, 0
-	end
-	local front = reach * OVERRUNS * (1 - math.exp(-age / SLOWS))
-	local weak = math.clamp(1 - far / (reach * OVERRUNS), 0, 1) ^ 0.8
-	local ring = math.exp(-((far - front) / RING_WIDE) ^ 2) * (1 - smooth(age / RING_LASTS)) * weak
-	local spot = math.exp(-(far / (reach * SPOT_WIDE)) ^ 2) * math.exp(-age / SPOT_COOLS)
-	local rest = weak * smooth((front - far + 0.015) / 0.03) * math.exp(-age / 0.55)
+-- What that light does `age` seconds after the hit: how much of each tile shows, and how hot it is, by the tile's number.
+-- Both are from 0 to 1. A tile that other hits light up already keeps the brighter of both.
+function Honeycomb.glow(wave: Wave, age: number, shows: { [number]: number }, hot: { [number]: number })
+	local front = wave.reach * OVERRUNS * (1 - math.exp(-age / SLOWS))
+	local rings, cools, dims = 1 - smooth(age / RING_LASTS), math.exp(-age / SPOT_COOLS), math.exp(-age / 0.55)
 	local fades = 1 - smooth((age - 0.15) / (Honeycomb.WAVE_LASTS - 0.15))
-	return math.min(rest * 0.8 + ring * 0.9 + spot, 1) * fades, math.min(rest * 0.2 + ring + spot * 1.6, 1) * fades
+	for k, i in wave.numbers do
+		local far, weak, spot = wave.far[k], wave.weak[k], wave.spot[k] * cools
+		local behind = front - far
+		if behind < -3 * RING_WIDE and spot < LEAST then
+			-- The light isn't there yet.
+			continue
+		end
+		local ring = math.exp(-(behind / RING_WIDE) ^ 2) * rings * weak
+		local rest = weak * smooth((behind + 0.015) / 0.03) * dims
+		local share = math.min(rest * 0.8 + ring * 0.9 + spot, 1) * fades
+		if share >= LEAST and share > (shows[i] or 0) then
+			shows[i] = share
+		end
+		if share >= LEAST then
+			hot[i] = math.max(hot[i] or 0, math.min(rest * 0.2 + ring + spot * 1.6, 1) * fades)
+		end
+	end
 end
 
 -- What a bubble breaks into: slabs of tiles that stay together, small groups and single tiles, as a shell breaks. `hit` is

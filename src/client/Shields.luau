@@ -41,6 +41,7 @@ type Shape = {
 	hit: Vector3?,
 	hitAt: number?,
 	isOwn: boolean?,
+	remake: () -> (),
 }
 -- Where a shot went into a bubble, and which way the bubble faces there.
 export type Wave = { at: Vector3, normal: Vector3 }
@@ -50,9 +51,9 @@ local shapes: { [Instance]: Shape } = {}
 -- A bubble that goes where `root` goes: a smooth ball with a honeycomb of faint lines on it. Until their meshes have
 -- loaded, a ball of Roblox takes their place.
 local function makeBubble(root: BasePart, at: CFrame, width: number): BasePart
-	local mesh = EffectMeshes.copy("ShieldBall")
+	local mesh, lines = EffectMeshes.copy("ShieldBall"), EffectMeshes.copy("ShieldLines")
 	local bubble: BasePart
-	if mesh then
+	if mesh and lines then
 		bubble = mesh
 	else
 		local ball = Instance.new("Part")
@@ -70,8 +71,7 @@ local function makeBubble(root: BasePart, at: CFrame, width: number): BasePart
 	local joint = Instance.new("WeldConstraint")
 	joint.Part0, joint.Part1 = root, bubble
 	joint.Parent = bubble
-	local lines = mesh and EffectMeshes.copy("ShieldLines")
-	if lines then
+	if mesh and lines then
 		lines.Name = "Lines"
 		lines.Material = Enum.Material.ForceField
 		lines.Color = LINES
@@ -85,7 +85,7 @@ local function makeBubble(root: BasePart, at: CFrame, width: number): BasePart
 	end
 	-- Outside the mech, so its outline keeps the mech's own shape.
 	bubble.Parent = workspace
-	if not mesh then
+	if bubble ~= mesh then
 		Round.keep(bubble, "Shell")
 	end
 	return bubble
@@ -150,8 +150,14 @@ local function watch(mech: Instance): () -> ()
 		end
 		local made = makeBubble(root, box, Bubble.width(reach))
 		bubble = made
-		shapes[mech] =
-			{ root = root, offset = root.CFrame:ToObjectSpace(box), width = made.Size.X, brokeAt = nil, bubble = made }
+		shapes[mech] = {
+			root = root,
+			offset = root.CFrame:ToObjectSpace(box),
+			width = made.Size.X,
+			brokeAt = nil,
+			bubble = made,
+			remake = refresh,
+		}
 	end
 	for _, name in { "Armed", "Cloaked" } do
 		table.insert(connections, mech:GetAttributeChangedSignal(name):Connect(refresh))
@@ -232,8 +238,17 @@ function Shields.light(mech: Instance?, wave: Wave, isSmall: boolean, isOwn: boo
 	Honeycombs.touch(shape.bubble, way, if isSmall then SMALL_REACH else REACH, isOwn)
 end
 
+-- Bubbles from before the meshes had loaded get their honeycomb.
+local function addLines()
+	for _, shape in shapes do
+		if shape.bubble and not shape.bubble:FindFirstChild("Lines") then
+			shape.remake()
+		end
+	end
+end
+
 function Shields.start()
-	EffectMeshes.start()
+	EffectMeshes.start(addLines)
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	EachChild.watch(mechs, watch)
 	RunService.PreRender:Connect(fadeLines)
