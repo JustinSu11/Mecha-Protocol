@@ -36,4 +36,47 @@ function PadPick.step(at: number, step: number, count: number): number
 	return (at - 1 + step) % count + 1
 end
 
+-- A button of a menu that stands in columns: its left edge, its middle's height and its width, in pixels.
+export type Box = { x: number, y: number, width: number }
+
+local function sharesColumn(a: Box, b: Box): boolean
+	return math.abs(a.x - b.x) < math.min(a.width, b.width) / 2
+end
+
+-- The button `step` places below button `at` in its column, round the ends.
+function PadPick.below(boxes: { Box }, at: number, step: number): number
+	local column: { number } = {}
+	for other, box in boxes do
+		if sharesColumn(box, boxes[at]) then
+			table.insert(column, other)
+		end
+	end
+	table.sort(column, function(a: number, b: number)
+		return boxes[a].y < boxes[b].y
+	end)
+	return column[PadPick.step(table.find(column, at) or 1, step, #column)]
+end
+
+-- The button at the same height in the next column to the right, or with a `step` of -1 to the left, round the ends.
+function PadPick.beside(boxes: { Box }, at: number, step: number): number
+	local own = boxes[at]
+	local next: Box?, least = nil, math.huge
+	for _, box in boxes do
+		local far = (box.x - own.x) * step
+		-- What is behind comes after everything ahead, and the farthest of it first.
+		far = if far < 0 then far + 1e6 else far
+		if not sharesColumn(box, own) and far < least then
+			next, least = box, far
+		end
+	end
+	local best, bestFar = at, math.huge
+	for other, box in boxes do
+		local far = math.abs(box.y - own.y)
+		if next and sharesColumn(box, next) and far < bestFar then
+			best, bestFar = other, far
+		end
+	end
+	return best
+end
+
 return PadPick

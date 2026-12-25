@@ -46,11 +46,9 @@ local function addLeaveButton(mech: Model): ScreenGui
 	end)
 	local function place()
 		local screen, tall = TvScale.size(gui), HangarMenu.tall()
-		-- On a phone the shop's button and the hamburger button are right below it.
-		local left = if EdgeColumn.folds(screen.X, screen.Y, tall)
-			then EdgeColumn.burger(screen.X, screen.Y, true).x
-			else EdgeColumn.LEFT
-		button.Position = UDim2.fromOffset(left, EdgeColumn.middle(0, screen.Y, true, tall))
+		-- The shop's button is right below it.
+		local left, y = EdgeColumn.place(EdgeColumn.LEAVE, screen.X, screen.Y, true, tall)
+		button.Position = UDim2.fromOffset(left, y)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 	local function leave()

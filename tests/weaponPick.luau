@@ -110,14 +110,14 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 		then { right = 160, top = 6, bottom = 80 }
 		else { right = width / 2 + 75, top = 6, bottom = 40 }
 	local half = EdgeColumn.HEIGHT / 2
-	local middle = EdgeColumn.middle(0, height, true)
+	local _, middle = EdgeColumn.place(EdgeColumn.LEAVE, width, height, true)
 	local leave = if isMatch then none else { right = 160, top = middle - half, bottom = middle + half }
 	if not isMatch then
 		table.insert(buttons, { left = 10, right = 160, top = leave.top, bottom = leave.bottom })
-		local burger = EdgeColumn.burger(width, height, true)
-		table.insert(buttons, { left = 10, right = 54, top = burger.y - half, bottom = burger.y + half })
-		local shopX, shopY, shopWide = EdgeColumn.shop(width, height, true)
-		table.insert(buttons, { left = shopX, right = shopX + shopWide, top = shopY - half, bottom = shopY + half })
+		for _, row in { EdgeColumn.SHOP, EdgeColumn.MENU } do
+			local x, y, wide = EdgeColumn.place(row, width, height, true)
+			table.insert(buttons, { left = x, right = x + wide, top = y - half, bottom = y + half })
+		end
 	end
 	local x, y, each = WeaponPick.atTop(count, {
 		width = width,

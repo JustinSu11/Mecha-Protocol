@@ -79,9 +79,11 @@ local function besideJump(width: number, height: number, label: string)
 	local emote = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = jump }).Emote
 	assert(emote.x + SIZE < jump.x, `Emote isn't to the left of Jump on {label}`)
 	assert(emote.y + SIZE == jump.y + size, `Emote isn't level with the bottom of Jump on {label}`)
-	if EdgeColumn.folds(width, height) then
-		for at = 1, 9 do
-			local spotX, spotY, wide = EdgeColumn.folded(at, width, height, false)
+	-- Nine buttons in the open menu, and from the narrowest phone on its side also ADMIN.
+	if EdgeColumn.isSmall(width, height) then
+		local count = if width < 640 then 9 else 10
+		for at = 1, count do
+			local spotX, spotY, wide = EdgeColumn.grid(at, count, width, height, false)
 			local x, y = left + emote.x, top + emote.y
 			local apart = x >= spotX + wide or x + SIZE <= spotX or y >= spotY + 22 or y + SIZE <= spotY - 22
 			assert(apart, `Emote covers button {at} of the open menu on {label}`)

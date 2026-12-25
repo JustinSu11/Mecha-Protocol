@@ -36,6 +36,8 @@ local windows: { Window } = {}
 local openCount = 0
 local backs: { [GuiObject]: () -> () } = {}
 local menu: { GuiButton } = {}
+-- The one that opens the others, and what closes them again.
+local opener: GuiButton?, closeMenu: (() -> boolean)? = nil, nil
 local inMenu = false
 local linked = 0
 local current: Window? = nil
@@ -228,9 +230,13 @@ function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
 	end
 end
 
--- Adds a button to the ones that left on the D-pad reaches on foot.
-function Pad.addMenu(button: GuiButton)
+-- Adds a button to the ones that left on the D-pad reaches on foot. With `close` it is the one that opens the others, so
+-- a controller starts on it. B then runs `close` first, which says whether the menu was open.
+function Pad.addMenu(button: GuiButton, close: (() -> boolean)?)
 	table.insert(menu, button)
+	if close then
+		opener, closeMenu = button, close
+	end
 	button.Destroying:Connect(function()
 		local at = table.find(menu, button)
 		if at then
@@ -266,9 +272,15 @@ end
 -- The buttons are in screens of their own, so each one is told its neighbors.
 local function link(shown: { GuiButton })
 	linked = #shown
+	local boxes: { PadPick.Box } = {}
+	for _, button in shown do
+		table.insert(boxes, { x = button.AbsolutePosition.X, y = middle(button).Y, width = button.AbsoluteSize.X })
+	end
 	for at, button in shown do
-		button.NextSelectionUp = shown[PadPick.step(at, -1, #shown)]
-		button.NextSelectionDown = shown[PadPick.step(at, 1, #shown)]
+		button.NextSelectionUp = shown[PadPick.below(boxes, at, -1)]
+		button.NextSelectionDown = shown[PadPick.below(boxes, at, 1)]
+		button.NextSelectionLeft = shown[PadPick.beside(boxes, at, -1)]
+		button.NextSelectionRight = shown[PadPick.beside(boxes, at, 1)]
 	end
 end
 
@@ -278,15 +290,26 @@ local function enterMenu(): boolean
 		return false
 	end
 	link(shown)
-	choose(shown[1])
+	choose(if opener and table.find(shown, opener) then opener else shown[1])
 	inMenu = true
 	ContextActionService:BindActionAtPriority(MENU_ACTION .. "Back", function(_, state)
 		if state == Enum.UserInputState.Begin then
-			leaveMenu()
+			if opener and closeMenu and closeMenu() then
+				choose(opener)
+			else
+				leaveMenu()
+			end
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, PRIORITY, Enum.KeyCode.ButtonB)
 	return true
+end
+
+-- Takes a controller that is on one of these buttons to another one, such as the first of a menu that just opened.
+function Pad.toMenu(button: GuiButton)
+	if inMenu then
+		choose(button)
+	end
 end
 
 local function onPad(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult

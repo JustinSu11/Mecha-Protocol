@@ -1,6 +1,6 @@
--- The menu on a phone. A red dot on the folded menu button always leads to a button with a dot, and the shop has its own
--- button beside the folded ones, as Justin asked on 2026-12-24. Crates that wait show on it, and new stock doesn't call the
--- player in. Runs the real src/client/HangarMenu.luau on a phone held sideways.
+-- The three buttons at the left edge of the hangar, as Justin asked on 2026-12-24: the shop, under it the menu with all the
+-- others in it, and under that the settings. A red dot on the menu's button always leads to a button with a dot. Crates
+-- that wait show on the shop's, and new stock doesn't call the player in. Runs the real src/client/HangarMenu.luau.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -169,15 +169,23 @@ local HangarMenu = luau.load(fs.readFile("src/client/HangarMenu.luau"), {
 
 local shop = HangarMenu.create("Shop", -3, true, true)
 local daily = HangarMenu.create("Daily", -1, true, true)
+local invite = HangarMenu.create("Invite", 2)
+local settings = HangarMenu.create("Settings", 6, false, true)
 local burger: any = nil
 for _, button in made do
 	if button.Name == "Menu" then
 		burger = button
 	end
 end
-local function dotted(button: any): boolean
-	shop.update(true)
+-- What the screens do several times a second. Only the shop and Invite also show in a mech.
+local function update()
+	shop.update(true, true)
+	invite.update(true, true)
 	daily.update(true)
+	settings.update(true)
+end
+local function dotted(button: any): boolean
+	update()
 	local dot = button:FindFirstChild("New")
 	return dot ~= nil and dot.Visible == true
 end
@@ -206,43 +214,72 @@ assert(burger.Visible == false, "the menu button shows beside the leaderboard")
 HangarMenu.cover(false)
 assert(burger.Visible == true, "the menu button stays away after the leaderboard closed")
 
--- The shop's button is in sight while the rest are folded. It keeps its place while they are open, and isn't one of them.
-local FOLDED_ROW, OPEN_ROW = 24, 72
-assert(shop.toggle.Visible and not daily.toggle.Visible, "the shop is folded away with the rest")
-assert(
-	shop.toggle.Position.X.Offset == 59 and shop.toggle.Position.Y.Offset == FOLDED_ROW,
-	"the shop isn't beside the menu"
-)
-assert(shop.toggle.TextTransparency == 0, "the shop's button has no name")
-press(burger)
-assert(shop.toggle.Visible and daily.toggle.Visible, "the open menu lacks a button")
-assert(shop.toggle.Position.Y.Offset == FOLDED_ROW, "the shop moved into the open menu")
-assert(
-	daily.toggle.Position.X.Offset == 10 and daily.toggle.Position.Y.Offset == OPEN_ROW,
-	"the open menu has a gap for the shop"
-)
-press(burger)
-assert(shop.toggle.Visible and not daily.toggle.Visible, "closing the menu took the shop away")
+-- On every device only the three show, one below the other. The menu opens the rest beside them, and they stay in place.
+local function at(button: any): (number, number)
+	return button.Position.X.Offset, button.Position.Y.Offset
+end
+for name, size in
+	{
+		["a phone on its side"] = { 844, 332 },
+		["an upright phone"] = { 402, 816 },
+		["a tablet"] = { 1180, 762 },
+		["a PC"] = { 1280, 662 },
+		["a TV"] = { 1280, 681 },
+	}
+do
+	screen = roblox.Vector2.new(size[1], size[2])
+	update()
+	local shown: { any } = {}
+	for _, button in made do
+		if button.Visible == true then
+			table.insert(shown, button)
+		end
+	end
+	assert(#shown == 3, `{#shown} buttons instead of three on {name}`)
+	assert(shop.toggle.Visible and burger.Visible and settings.toggle.Visible, `the wrong three on {name}`)
+	local x, shopY = at(shop.toggle)
+	local menuX, menuY = at(burger)
+	local lastX, lastY = at(settings.toggle)
+	assert(x == menuX and x == lastX and shopY < menuY and menuY < lastY, `the three are out of order on {name}`)
+	assert(shop.toggle.TextTransparency == 0, `the shop's button has no name on {name}`)
 
--- In a mech there is only room for its icon, in a square.
-piloted = true
-shop.update(true, true)
-daily.update(true)
+	press(burger)
+	assert(daily.toggle.Visible and invite.toggle.Visible, `the open menu lacks a button on {name}`)
+	for _, button in { daily.toggle, invite.toggle } do
+		local left, y = at(button)
+		assert(left >= menuX + burger.Size.X.Offset, `the open menu covers its own button on {name}`)
+		assert(y >= shopY, `the open menu starts above the shop on {name}`)
+	end
+	local _, stillY = at(shop.toggle)
+	local _, stillLast = at(settings.toggle)
+	assert(stillY == shopY and stillLast == lastY, `the open menu moves the other buttons on {name}`)
+	assert(HangarMenu.coversTop() == (size[1] < 500 or size[2] < 500), `the open menu and the tip share {name}`)
+	press(burger)
+	assert(not daily.toggle.Visible and not invite.toggle.Visible, `the menu doesn't close on {name}`)
+	press(burger)
+	press(daily.toggle)
+	assert(not daily.toggle.Visible, `the menu stays open after a pick on {name}`)
+	assert(not HangarMenu.coversTop(), `the closed menu hides the tip on {name}`)
+end
+
+-- In a mech a phone only has room for the shop's icon, in a square, and Invite is in the menu.
+screen, piloted = roblox.Vector2.new(844, 332), true
+update()
 assert(shop.toggle.Visible and shop.toggle.Size.X.Offset == 44, "the shop has no button in a mech")
 assert(shop.toggle.TextTransparency == 1, "the shop's name is cut off in a mech")
-piloted = false
-shop.update(true, true)
-
--- On a tablet nothing folds, and the shop is the first of the column again.
-screen = roblox.Vector2.new(1180, 820)
-shop.update(true, true)
-daily.update(true)
-assert(shop.toggle.Visible and daily.toggle.Visible and not burger.Visible, "a tablet folds its menu")
+assert(burger.Visible and not invite.toggle.Visible, "Invite isn't in the menu in a mech on a phone")
+assert(not settings.toggle.Visible and not HangarMenu.isOnFoot(), "the settings show in a mech")
+-- A big screen has room for it right below the shop, so a menu with one button would only cost a press.
+screen = roblox.Vector2.new(1280, 662)
+update()
 assert(
-	shop.toggle.Position.X.Offset == 16 and shop.toggle.TextTransparency == 0,
-	"the shop left the column on a tablet"
+	shop.toggle.Visible and invite.toggle.Visible and not burger.Visible,
+	"a pilot on a PC has a menu for one button"
 )
-screen = roblox.Vector2.new(844, 390)
+assert(invite.toggle.Position.Y.Offset == shop.toggle.Position.Y.Offset + 48, "Invite isn't right below the shop")
+piloted, screen = false, roblox.Vector2.new(844, 332)
+update()
+assert(HangarMenu.isOnFoot(), "the three don't come back on foot")
 
 -- The dot for crates goes once the player has seen them, and comes back for new ones.
 local isOn, seen = Crates.dot(2, 0, false)
@@ -258,7 +295,7 @@ assert(not isOn, "a dot with no crates")
 isOn = Crates.dot(1, seen, false)
 assert(isOn, "a crate won after all were opened has no dot")
 
--- The buttons are in the order of the approved frame, docs/screens/robocraft/hangar.jpg.
+-- The buttons in the menu are in the order of the approved frame, docs/screens/robocraft/hangar.jpg.
 local order = {}
 for at, name in { "Shop", "Inventory", "Daily", "Achievements", "Travel", "Invite", "Clan" } do
 	local file = ({

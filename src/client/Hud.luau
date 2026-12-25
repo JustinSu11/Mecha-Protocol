@@ -774,6 +774,10 @@ function Hud.start()
 		if isSaid and #lines > 0 then
 			table.remove(lines, 1)
 		end
+		-- The open menu lies over these lines on a phone.
+		if HangarMenu.coversTop() then
+			lines = {}
+		end
 		-- The band takes the place of the results lines, and of the plates below.
 		local results = HudText.results(shown)
 		resultsBand.show(results, shown, screen, coversResults)
@@ -791,8 +795,9 @@ function Hud.start()
 			-- With weapons out in the yard, a phone has them there.
 			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
 			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			goalCard.show(if isArmed and onTouch then nil else shown.goal, shown.bank)
-			if isArmed then
+			local isCovered = HangarMenu.coversTop()
+			goalCard.show(if (isArmed and onTouch) or isCovered then nil else shown.goal, shown.bank)
+			if isArmed or isCovered then
 				tip.show(nil, "")
 			else
 				tip.show(HudText.tip(shown))
@@ -852,7 +857,7 @@ function Hud.start()
 		-- Below the FIGHT button over a mech, and on an upright screen below the cards at the right.
 		local clear = FightButton.ends()
 		if showsLevel and not EdgeColumn.hasLevel(screen.X, screen.Y) then
-			clear = math.max(clear, HangarHead.below(gui))
+			clear = math.max(clear, HangarHead.below(gui), HangarMenu.columnEnds())
 		end
 		if clear > 0 then
 			teamRoom = math.max(teamRoom, clear + HEAD_GAP - 0.02 * screen.Y)

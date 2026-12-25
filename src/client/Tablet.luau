@@ -190,9 +190,7 @@ function Tablet.start()
 		HangarMenu.note(openButton, if KeyNames.onKeys() then OPEN_KEY_NAME else "", Ui.colors.dim)
 	end)
 	local canOpen = false
-	local setWanted = HangarMenu.addEdge(openButton, 5, function()
-		HangarMenu.place(openButton, 5)
-	end)
+	local setWanted = HangarMenu.addEdge(openButton, 5)
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.
 	local window = Ui.window(gui, "Leaderboard")
