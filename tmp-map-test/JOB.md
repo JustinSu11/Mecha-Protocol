@@ -47,7 +47,8 @@ takes the place of the first arena, 16,200 studs beside the hangar. The hangar s
 
 It has the most in it: 703 trees, a pond and the giant tree. All seven steps, and before step 7:
 
-- The lowest graphics: `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, `hero`, `air` and `edge` as
+- The lowest graphics. First, in Edit: `require(game.ServerStorage.NewArena.Look).far(workspace.SoloYard, true)`, which shows the far
+  backdrop. It is hidden otherwise, because the uploaded one is too fat and sticks out of the real wrecks. Then `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, `hero`, `air` and `edge` as
   `shots/fairground-level1-<name>.jpg`. The far backdrop has to show there, with no hole and no second copy that sticks out of the real
   one. Then the highest again.
 - **The frame rate, only with no other window in Play.** Stop Play, `workspace:SetAttribute("ArenaSkip", true)` in Edit, Play again.

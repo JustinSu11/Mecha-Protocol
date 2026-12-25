@@ -91,6 +91,17 @@ function Look.swap(yard, index, name)
 	return module
 end
 
+-- Hides or shows the far backdrop, on the map and in the wrecks that the game puts there later.
+function Look.far(yard, isShown)
+	for _, folder in { yard.Arena, ServerStorage.ScrapyardKit.Modules } do
+		for _, item in folder:GetDescendants() do
+			if item:IsA("SpecialMesh") then
+				item.Parent.Transparency = if isShown then 0 else 1
+			end
+		end
+	end
+end
+
 -- How much stands in the arena.
 function Look.count(yard)
 	local meshes, solids = 0, 0
