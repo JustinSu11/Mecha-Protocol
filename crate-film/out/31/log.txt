@@ -1,3 +1,4 @@
 JOB-31 A, Edit, view 1920x1080, fresh Studio, film-job31.rbxl from 136c61a8
 257 meshes and 4 looks made in memory in 10 s. Setup: 8141 meshes and 3631 plain parts in the ring.
 Red lines: none during the stills.
+fixed-*.png: the same with FogEnd 1e6 and three rows of sky cards. No red lines during the stills.
