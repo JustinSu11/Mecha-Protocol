@@ -664,3 +664,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/textPx.luau`
 - **Repeats:** 0
+
+### L76. An opening is music, not only noises
+
+- **Meant:** Justin turned down both sounds of the first crate film and all crate openings, and wants them to sound like gacha pulls and crates in real games. We had asked for steel, fire and impacts, and nothing else. In those games the noise turns into a clear chord when the prize shows up.
+- **Sure:** my reading
+- **Do:** Before asking for a sound, measure what the games Justin names do at each moment, and put it into the request. An opening gets real instruments in one key, a climb, a short gap, and a chord that rings out.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
+- **Repeats:** 0
