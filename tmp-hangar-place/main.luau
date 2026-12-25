@@ -15,8 +15,8 @@ local Workspace = game:GetService("Workspace")
 local PLACE = 0
 -- The two scenes must not reach into each other: the hangar ends 5,900 studs from its middle, the arena 8,002 from its own.
 local APART = 14000
--- The docks of the old ring stood this far from its middle.
-local OLD_DOCK = 3656
+-- The docks of the old ring stood this far from its middle, and eight of them this far to the side of their bay.
+local OLD_DOCK, ASIDE = 3656, -210
 -- The attributes of SoloYard that the scripts set.
 local ATTRIBUTES = { "GiantOutside", "HangarMiddle", "LiftDepth" }
 local HERE = script.Parent
@@ -78,8 +78,9 @@ local function ready()
 			table.insert(wrong, `dock or airlock {two} is missing`)
 			continue
 		end
+		local side = if dock:GetAttribute("Aside") then ASIDE else 0
 		local off = flat(dock.MechSpot.CFrame.Position)
-			- flat((Plan.axes(yard, slot) * CFrame.new(0, 0, OLD_DOCK)).Position)
+			- flat((Plan.axes(yard, slot) * CFrame.new(side, 0, OLD_DOCK)).Position)
 		if off.Magnitude > 60 then
 			table.insert(wrong, `dock {two} is {math.round(off.Magnitude)} studs from where the scripts expect it`)
 		end

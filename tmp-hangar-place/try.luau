@@ -151,8 +151,13 @@ local function place()
 		local dock = make("Model", `Dock{two}`, ring.Docks)
 		make("Folder", `Bay{two}`, ring.Concourse)
 		make("Model", "Deck", dock)
+		-- As in the game's place.
+		local aside = table.find({ 3, 8, 11, 15, 20, 25, 28, 31 }, slot) ~= nil
+		if aside then
+			dock:SetAttribute("Aside", true)
+		end
 		for _, name in { "MechSpot", "MechOrigin", "Rig", "PilotSpawn" } do
-			make("Part", name, dock).CFrame = Plan.axes(yard, slot) * CFrame.new(0, 0.2, 3656)
+			make("Part", name, dock).CFrame = Plan.axes(yard, slot) * CFrame.new(if aside then -210 else 0, 0.2, 3656)
 		end
 		local rig = make("Folder", "PilotRig", dock)
 		for _, name in { "Umbilical", "Umbilical", "Emitter" } do
