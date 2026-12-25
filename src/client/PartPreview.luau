@@ -23,6 +23,9 @@ local FLAT: { [string]: boolean } = { Rotor = true, Wing = true }
 -- Where a still preview looks from, in radians around the thing.
 PartPreview.TURN = math.rad(35)
 
+-- How far round the camera of each window stands, so a window that changes its shape keeps its view.
+local turns: { [ViewportFrame]: number } = {}
+
 -- Points the window's camera at what it shows. `turn` is in radians around the middle.
 function PartPreview.aim(view: ViewportFrame, turn: number)
 	local model, camera = view:FindFirstChildOfClass("Model"), view.CurrentCamera
@@ -30,12 +33,14 @@ function PartPreview.aim(view: ViewportFrame, turn: number)
 		return
 	end
 	local frame, size = model:GetBoundingBox()
+	turns[view] = turn
 	local room = view.AbsoluteSize
+	-- A window that isn't laid out yet has no shape. A shop card cuts off the sides of a window wider than itself.
+	local seen = room.X / math.max(view.Size.X.Scale, 1)
+	local aspect = if room.X > 0 and room.Y > 0 then seen / room.Y else 1
 	local distance = if view:GetAttribute("IsMech")
-			and room.X > 0
-			and room.Y > 0
-		then ViewFit.distance(size, TILT, math.rad(FIELD), room.X / room.Y)
-		else ViewFit.around(size, math.rad(FIELD))
+		then ViewFit.distance(size, TILT, math.rad(FIELD), aspect)
+		else ViewFit.around(size, math.rad(FIELD), aspect)
 	local shows = view:GetAttribute("Shows")
 	local isPad = typeof(shows) == "string" and FLAT[Parts.jobs[shows]] == true
 	local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(if isPad then PAD_TILT else TILT, 0, 0)
@@ -70,6 +75,14 @@ function PartPreview.put(view: ViewportFrame, shows: string, model: Model)
 	camera.Parent = view
 	view.CurrentCamera = camera
 	PartPreview.aim(view, PartPreview.TURN)
+	-- A card gets its size after its picture, and turning the device changes it.
+	local resized = view:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		PartPreview.aim(view, turns[view] or PartPreview.TURN)
+	end)
+	camera.Destroying:Once(function()
+		resized:Disconnect()
+		turns[view] = nil
+	end)
 	Pictures.show(view, model)
 end
 

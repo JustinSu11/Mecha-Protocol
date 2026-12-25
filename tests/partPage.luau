@@ -98,7 +98,6 @@ local client = {
 			return refusal == nil, refusal
 		end,
 	},
-	UiSounds = { play = function() end },
 	TvScale = {
 		size = function()
 			return { X = wide }

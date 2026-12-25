@@ -67,6 +67,11 @@ local list: { [string]: Crate } = {
 
 Crates.list = list
 
+-- How long it has been since a crate held a part of the top grade.
+function Crates.sinceText(dry: number, grade: string): string
+	return `{dry} {if dry == 1 then "crate" else "crates"} since your last {grade} part`
+end
+
 -- A crate's own grade, shown on its card: the grade it gives most often. Justin chose this on 2026-12-21, because
 -- showing the best grade made every crate that can hold a Forbidden part look the same.
 function Crates.usualGrade(crate: Crate): number

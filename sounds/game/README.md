@@ -7,12 +7,14 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 ## The files
 
 - **Name:** the name below, then the version, then the take if there are several: `Railgun-a.ogg`, `Hit-b-3.ogg`. They go into this folder.
-- **Format:** `.ogg` with 48 kHz. Mono for everything with a place in the world: weapons, hits and blasts, movement, `Creak`, `PlugIn`, `Unplug`, `SquadUp` and the sets. The rest may be stereo.
+- **Format:** `.ogg` with 48 kHz. Mono for everything with a place in the world: weapons, hits and blasts, movement, `Creak`, `PlugIn` and `Unplug`. The rest may be stereo.
 - **It starts at once.** No silence before the sound, because it has to land on the picture.
 - **Length:** at most what the table says, and it dies away before the end. A loop is about that long, and nobody can hear where it starts again.
-- **Loudness:** make each file as loud as it goes without clipping. The code sets how loud they are next to each other.
+- **Loudness:** the highest peak is at -3 dBFS, and nothing on the way there squashes the wave: no limiter, no clipper, no saturation. The code sets how loud the files are next to each other. Justin on 2026-12-25: "sounds should not sound distorted".
+- **Explosions linger.** Justin on 2026-12-25: "explosions should carry the sound / linger longer". After the blow, a low rumble rolls away and gets quieter all the way, without a second swell and without stopping short.
 - **Takes** are the same sound recorded again. They take turns, so a fast gun doesn't sound like a machine that repeats one file.
 - **No music and no voices.** Nobody has decided on any.
+- **Every gun of a kind sounds the same,** in every grade and set. Sets have no voice of their own. Justin on 2026-12-25: "if it is a cannon it makes cannon sounds".
 
 ## Bullets or energy
 
@@ -49,17 +51,17 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | --- | --- | --- | --- |
 | `Hit` | A bullet lands on armor, up to 12 a second. Harder hits play louder | 0.9 s | 3 |
 | `RailgunHit` | A railgun's shot lands on armor. New: until it exists, `Hit` plays | 1.5 s | 1 |
-| `HeavyHit` | A missile or a fist lands on armor | 1 s | 1 |
-| `Ram` | Two mechs crash into each other | 1.6 s | 1 |
-| `Burst` | A launcher's shell goes off | 1.2 s | 1 |
+| `HeavyHit` | A missile or a fist lands on armor, and the steel rings on | 2.2 s | 1 |
+| `Ram` | Two mechs crash into each other. Quick | 0.6 s | 1 |
+| `Burst` | A launcher's shell goes off | 2.5 s | 1 |
 | `MortarFall` | A mortar shell comes down on the player. It lands 2 seconds after this starts | 1.9 s | 1 |
-| `MortarBurst` | The mortar shell lands | 2.4 s | 1 |
-| `FlakBurst` | A flak shell goes off in the air next to a flyer | 1.1 s | 1 |
+| `MortarBurst` | The mortar shell lands | 4 s | 1 |
+| `FlakBurst` | A flak shell goes off in the air next to a flyer | 2.2 s | 1 |
 | `ShieldHit` | A shot hits an energy shield | 0.6 s | 1 |
 | `ShieldBreak` | The shield breaks | 1.4 s | 1 |
 | `ShieldUp` | The shield comes back | 1.3 s | 1 |
 | `DomeHit` | A shot hits the force field around the arena | 1.2 s | 1 |
-| `PartBreak` | A part breaks off a mech | 1.6 s | 1 |
+| `PartBreak` | A part breaks off a mech, the player's own or another | 2.2 s | 1 |
 | `Explode` | A mech explodes. The biggest moment of a fight | 5 s | 1 |
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
 | `Emp` | An EMP goes off and switches the weapons around it off | 2 s | 1 |
@@ -78,8 +80,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
 | `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
-| `HitSelf` | Their own mech is hit, on top of the hit itself. Up to 6 a second. New | 0.3 s | 3 |
-| `PartLost` | A part breaks off their own mech, on top of `PartBreak`. New | 1 s | 1 |
 | `EnergyEmpty` | They hold the trigger and have no weapon energy left. A dry click, at most twice a second. New | 0.3 s | 1 |
 | `BoostEmpty` | Their boost meter runs out. Quiet. New | 0.4 s | 1 |
 | `AbilityReady` | Their EMP, blink or cloak is ready again. New | 0.5 s | 1 |
@@ -94,7 +94,8 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Jump` | The legs push off | 0.8 s | 1 |
 | `ThrustStart` | The thrusters light | 0.8 s | 1 |
 | `Thrust` | The thrusters burn | 3 s, loop | 1 |
-| `Hover` | Rotors over a mech chop the air, low and heavy (Justin, 2026-12-24) | 3 s, loop | 1 |
+| `Hover` | Rotors over a mech chop the air, low and heavy (Justin, 2026-12-24), while it floats on the spot | 3 s, loop | 1 |
+| `HoverFast` | The same rotors at full speed. In between, both are heard. New | 3 s, loop | 1 |
 | `Wheels` | Wheels roll over dirt | 3 s, loop | 1 |
 | `Tracks` | Tank tracks run | 3 s, loop | 1 |
 | `Skate` | Legs with wheels in their feet skate, with sparks | 3 s, loop | 1 |
@@ -124,9 +125,8 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Place` | A part goes onto the mech. Heard hundreds of times | 0.35 s | 3 |
 | `Remove` | A part comes off | 0.4 s | 1 |
 | `Turn` | A part turns or mirrors | 0.12 s | 1 |
-| `Paint` | Paint goes on | 0.6 s | 1 |
 
-## Crates, rewards and alerts
+## Crates, rewards and news
 
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
@@ -139,13 +139,7 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Reveal` | Each part from the crate shows up | 0.6 s | 1 |
 | `Fuse` | Ten spare parts become a better one | 2.2 s | 1 |
 | `Reward` | A match reward, a contract or an achievement | 1.2 s | 1 |
-| `Alert` | News for the whole server slides in | 0.6 s | 1 |
-| `AlertRare` | Someone got a part of grade 11 or 12 | 1.6 s | 1 |
-| `Invite` | Someone invites the player to a squad or a clan | 0.9 s | 1 |
-| `Announce` | The loudspeaker, before an announcement | 1.3 s | 1 |
-| `Emote` | A pilot does an emote | 0.4 s | 1 |
-| `SquadUp` | A pilot raises an arm to look for a squad. It repeats | 1.2 s | 1 |
-| `Dance` | The beat under the dances | 4 to 5 s, loop | 1 |
+| `Alert` | News for the whole server slides in, with a whoosh | 0.6 s | 1 |
 
 ## Screens
 
@@ -153,37 +147,5 @@ Each one tells the player something they have to react to, so it has to stand ou
 | --- | --- | --- | --- |
 | `UiHover` | The pointer reaches a button. By far the quietest in the game | 0.05 s | 1 |
 | `UiPress` | Any button or tab | 0.22 s | 1 |
-| `UiOpen` | A window opens | 0.48 s | 1 |
-| `UiClose` | It closes | 0.42 s | 1 |
-| `UiSuccess` | The server confirmed a purchase, a save or an invite | 0.75 s | 1 |
-| `UiFailure` | The server refused, or a warning shows | 0.42 s | 1 |
 
-## The sets of grades 10 to 12
-
-Weapons of these sets have a second sound on top of the normal one when they fire and when they hit. Players should know the set with their eyes closed. What each set looks like is in [the sets](../../docs/references/effects/sets.md). `...Fire` is up to 1 second long and `...Hit` up to 1.3 seconds, one take each.
-
-| Set | Grade | Names |
-| --- | --- | --- |
-| Ice Age | 10 | `IceAgeFire`, `IceAgeHit` |
-| Meteor | 10 | `MeteorFire`, `MeteorHit` |
-| Fossil | 10 | `FossilFire`, `FossilHit` |
-| Ashfall | 10 | `AshfallFire`, `AshfallHit` |
-| Reaper | 10 | `ReaperFire`, `ReaperHit` |
-| Heaven's Gate | 11 | `HeavensGateFire`, `HeavensGateHit` |
-| Seraph | 11 | `SeraphFire`, `SeraphHit` |
-| Sunrise | 11 | `SunriseFire`, `SunriseHit` |
-| Final Judgment | 11 | `FinalJudgmentFire`, `FinalJudgmentHit` |
-| Pilgrim | 11 | `PilgrimFire`, `PilgrimHit` |
-| Event Horizon | 12 | `EventHorizonFire`, `EventHorizonHit` |
-| Nightmare | 12 | `NightmareFire`, `NightmareHit` |
-| World's End | 12 | `WorldsEndFire`, `WorldsEndHit` |
-| Zero Hour | 12 | `ZeroHourFire`, `ZeroHourHit` |
-| Forbidden Knowledge | 12 | `ForbiddenKnowledgeFire`, `ForbiddenKnowledgeHit` |
-
-Three parts of grade 12 have a moment of their own:
-
-| Name | When it plays | Length | Takes |
-| --- | --- | --- | --- |
-| `DragonEmp` | The dragon EMP Dragonstorm goes off, on top of `Emp` | 2.6 s | 1 |
-| `WolfBlink` | The ice wolf blink Absolute Zero, on top of `Blink` | 1.1 s | 1 |
-| `MirrorBreak` | The mirror shield breaks, instead of `ShieldBreak` | 1.9 s | 1 |
+Menus make no other sound. Justin chose this on 2026-12-25, because a sound for a window or an answer would play at the same time as the press.

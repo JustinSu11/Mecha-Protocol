@@ -20,7 +20,7 @@ local TABS = { "Achievements", "Borders" }
 local TITLE_GAP, CLOSE_WIDTH = Ui.pick(16, 10), 60
 local pick = Ui.pick
 local SIDE, TOP, ROOM, GAP = pick(16, 8), pick(70, 8), pick(20, 8), pick(22, 6)
-local BADGE, STAR_BADGE = pick(98, 66), pick(110, 56)
+local BADGE, STAR_BADGE = pick(98, 50), pick(98, 42)
 local NAME, TEXT, FOOT = pick(14, 11), pick(16, 11), pick(18, 12)
 -- A title gets two lines below its badge.
 local NAME_TALL = 2 * Ui.text(NAME, NAME)
@@ -151,10 +151,16 @@ function BordersPage.create(back: () -> ()): Page
 		local size = TvScale.size(body)
 		local wide = size.X - 2 * SIDE
 		local inner = wide - 2 * ROOM
-		local columns = if inner >= 12 * (BADGE - 4) then 12 elseif inner >= 6 * BADGE then 6 else 4
+		-- Two rows show the borders bigger than one, where the window is tall enough for them.
+		local reach = LevelBadge.PICTURE
+		local twoRows = 2 * (BADGE * reach + NAME_TALL + GAP) + STAR_BADGE * reach + 2 * ROOM + 80
+		local columns = if inner >= 12 * BADGE and size.Y < twoRows
+			then 12
+			elseif inner >= 6 * BADGE * reach then 6
+			else 4
 		local cellWide = inner / columns
-		local badge = math.min(BADGE, cellWide - 6)
-		local cellTall = badge + NAME_TALL + 4
+		local badge = math.min(BADGE, (cellWide - 4) / reach)
+		local cellTall = badge * reach + NAME_TALL + 4
 		local introTall = if inner < 500 then 2 * Ui.text(TEXT, TEXT) else Ui.text(TEXT, TEXT)
 		intro.Position, intro.Size = UDim2.fromOffset(ROOM, ROOM), UDim2.fromOffset(inner, introTall)
 		local top = ROOM + introTall + GAP
@@ -162,14 +168,15 @@ function BordersPage.create(back: () -> ()): Page
 			local x, y = (at - 1) % columns, (at - 1) // columns
 			cell.frame.Position = UDim2.fromOffset(ROOM + x * cellWide, top + y * (cellTall + GAP))
 			cell.frame.Size = UDim2.fromOffset(cellWide - 2, cellTall)
-			cell.badge.frame.Position = UDim2.new(0.5, 0, 0, 2)
+			cell.badge.frame.Position = UDim2.new(0.5, 0, 0, 2 + badge * (reach - 1) / 2)
 			cell.badge.frame.Size = UDim2.fromOffset(badge, badge)
 		end
 		top += math.ceil(#cells / columns) * (cellTall + GAP)
 		rule.Position, rule.Size = UDim2.fromOffset(ROOM, top), UDim2.fromOffset(inner, 1)
 		top += 1 + pick(16, 4)
 		-- The heading stands left of the two examples where there is room, and above them where not.
-		local star = math.min(STAR_BADGE, inner / 3)
+		-- `star` is the badge with its picture, which reaches past it on every side.
+		local star = math.min(STAR_BADGE * reach, inner / 3)
 		local captionWide = math.min(pick(170, 118), inner / 2 - star - 8)
 		local exampleWide = star + 8 + captionWide
 		local isBeside = inner >= 2 * exampleWide + pick(360, 250)
@@ -181,8 +188,9 @@ function BordersPage.create(back: () -> ()): Page
 		end
 		for at, example in examples do
 			local x = if isBeside then ROOM + inner - (3 - at) * exampleWide else ROOM + (at - 1) * inner / 2
-			example.badge.frame.Position = UDim2.fromOffset(x, top)
-			example.badge.frame.Size = UDim2.fromOffset(star, star)
+			example.badge.frame.AnchorPoint = Vector2.new(0.5, 0.5)
+			example.badge.frame.Position = UDim2.fromOffset(x + star / 2, top + star / 2)
+			example.badge.frame.Size = UDim2.fromOffset(star / reach, star / reach)
 			example.words.Position = UDim2.fromOffset(x + star + 8, top)
 			example.words.Size = UDim2.fromOffset(captionWide - 4, star)
 		end

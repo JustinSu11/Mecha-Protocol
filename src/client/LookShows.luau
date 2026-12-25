@@ -32,8 +32,6 @@ local BLOOMS_START = 24
 local BLOOMS_OUT, BLOOMS_UP, BLOOMS_FALL = 60, 34, 16
 -- The pieces are made for a mech that is this wide with its legs, in studs.
 local WIDE = 110
--- A mech's middle is this much higher over the ground than its height says. See MechAssembly.create.
-local STANDS = 2
 
 local random = Random.new()
 
@@ -110,7 +108,7 @@ local function arrive(mech: Model)
 	if not strength then
 		return
 	end
-	local ground = CFrame.new(goal - Vector3.yAxis * (height + STANDS))
+	local ground = CFrame.new(goal - Vector3.yAxis * height)
 	if pieces.Name == "Blueprint" then
 		local items, now = MechLooks.drawing(mech)
 		-- The lift only goes up, so the mech already faces the way it will stand.

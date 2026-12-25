@@ -72,7 +72,10 @@ assert(Clock.step(state, 0.25, quick) == "Launch", "The match has to start as so
 assert(untilChange(state, counts(0, 8), 60) == nil and state.timeLeft == 0)
 assert(Clock.step(state, 0.25, counts(0, 8, true)) == "Fight")
 assert(untilChange(state, counts(0, 2), 300) == nil)
-assert(Clock.step(state, 0.25, counts(0, 1)) == "End")
+-- For 2.5 seconds the winner sees the last mech explode. Before, their own mech was gone in the same moment (seen in Studio
+-- on 2026-12-25).
+phase, took = untilChange(state, counts(0, 1), 60)
+assert(phase == "End" and took == 2.5, `The fight went on for {took} seconds after it was decided`)
 -- The results last 10 seconds. Then the break has no clock until somebody queues.
 phase, took = untilChange(state, counts(0), 60)
 assert(phase == "Break" and took == 10 and state.timeLeft == 0)
@@ -91,6 +94,19 @@ Clock.step(state, 0.25, counts(0, 8, true))
 phase, took = untilChange(state, counts(0, 8), 1000)
 assert(phase == "End" and took == 360)
 
+-- With nobody left there is nothing to see. A squad that arrives late goes on with the fight.
+state = { phase = "Fight", timeLeft = 100, counting = false, contested = true }
+assert(Clock.step(state, 0.25, counts(0, 1)) == nil and state.decided)
+assert(Clock.step(state, 0.25, counts(0, 0)) == "End" and not state.decided)
+-- The last player sees for 4 seconds who destroyed their mech, and has the results for their 10 seconds after that. The
+-- match ends up to half a second after the mech is gone, and the results must not count down from 11.
+phase, took = untilChange(state, counts(0), 60)
+assert(phase == "Break" and took >= 13.5 and took < 13.75, `The results were over after {took} seconds`)
+state = { phase = "Fight", timeLeft = 100, counting = false, contested = true }
+untilChange(state, counts(0, 1), 2)
+assert(Clock.step(state, 0.25, counts(0, 2)) == nil and not state.decided)
+assert(untilChange(state, counts(0, 2), 60) == nil)
+
 -- A one-squad test match doesn't end the moment it starts.
 state = { phase = "Launch", timeLeft = 0, counting = false, contested = false }
 Clock.step(state, 0.25, counts(0, 1, true))
@@ -102,7 +118,8 @@ state = { phase = "Launch", timeLeft = 0, counting = false, contested = false }
 local left = counts(0, 1, true)
 left.boarded = 4
 assert(Clock.step(state, 0.25, left) == "Fight")
-assert(Clock.step(state, 0.25, left) == "End", "The last squad was locked in the arena")
+phase, took = untilChange(state, left, 60)
+assert(phase == "End" and took == 2.5, "The last squad was locked in the arena")
 
 -- A failed launch goes back to the break, and whoever is queued gets the 20 seconds again.
 state = { phase = "Launch", timeLeft = 3, counting = false, contested = false }

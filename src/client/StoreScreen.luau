@@ -26,7 +26,6 @@ local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local StoreScreen = {}
 
@@ -189,7 +188,7 @@ function StoreScreen.start()
 			if bar and part then
 				stat.name.Text = string.upper(bar.name)
 				-- "2,200" reads faster than "2200".
-				stat.value.Text = if bar.value >= 1000 then UiText.number(bar.value) else PartInfo.number(bar.value)
+				stat.value.Text = PartInfo.number(bar.value)
 				stat.bar.set(bar.share, Ui.colors.bone)
 				stat.frame.LayoutOrder = BAR_ORDER[bar.name] or 4 + at
 			end
@@ -277,15 +276,10 @@ function StoreScreen.start()
 		busy = false
 		local isDone = sent and worked == true and type(nowHave) == "number" and type(nowSpare) == "number"
 		if isDone then
-			if action == "sell" then
-				UiSounds.play("Success")
-			end
 			-- PurchaseShow shows a part bought with Robux.
 			if action == "buy" then
 				RevealScreen.show({ id })
 			end
-		elseif action ~= "look" then
-			UiSounds.play("Failure")
 		end
 		-- The player can be on another part's page by now. This answer says nothing about that one.
 		if picked ~= id then

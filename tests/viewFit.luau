@@ -35,6 +35,18 @@ for _, size in { mech, wide, tower } do
 	end
 end
 
+-- A part's picture shows it whole in a frame of any shape. The tall tiles of an iPad held upright cut the shop's parts
+-- off at both sides (Studio's device emulator, 2026-12-25).
+for _, size in { mech, wide, tower, { X = 12, Y = 12, Z = 60 } } do
+	for _, aspect in { 0.25, 0.42, 0.7, 1, 1.6, 3 } do
+		local most = reach(size, aspect, ViewFit.around(size, FIELD, aspect))
+		assert(most <= 1, `a part is cut off in a picture {aspect} wide for its height: {most}`)
+	end
+	for _, aspect in { 1, 1.6, 3 } do
+		assert(ViewFit.around(size, FIELD, aspect) == ViewFit.around(size, FIELD), "a wide picture looks as before")
+	end
+end
+
 -- Shop cards show a part bigger than its frame. A playtest on 2026-12-22 found the top and bottom of tall legs cut off.
 local MOST = 1.24
 for _, size in { mech, wide, tower, { X = 12, Y = 60, Z = 16 }, { X = 40, Y = 43, Z = 18 }, { X = 30, Y = 8, Z = 30 } } do

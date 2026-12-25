@@ -14,12 +14,24 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local AchievementScreen = {}
 
 local REFRESH_EVERY = 0.2
+-- The most room the list takes from side to side.
+local LIST_WIDE = 780
 -- With the goal on one line, and where the reward sits then.
 local ROW_HEIGHT, REWARD_AT, GOAL_LINE = 84, 47, 18
 
 function AchievementScreen.start()
 	local player = Players.LocalPlayer
-	local menu = HangarMenu.create("Achievements", 0)
+	-- The same shape of window as the borders tab, so the close button and the tabs stay where they are.
+	local menu = HangarMenu.create("Achievements", 0, true, true)
+	-- The window fills the screen, but a goal as wide as a monitor is hard to read.
+	menu.panel.AnchorPoint = Vector2.new(0.5, 0)
+	menu.panel.Position = UDim2.fromScale(0.5, 0)
+	menu.panel.BackgroundColor3 = Ui.colors.steel
+	menu.panel.BackgroundTransparency = Ui.PANEL_FADE
+	local column = menu.panel:FindFirstChildOfClass("UISizeConstraint")
+	if column then
+		column.MaxSize = Vector2.new(LIST_WIDE, math.huge)
+	end
 	local summary = Ui.card(menu.panel, 1)
 	local rows: { [string]: Ui.Row } = {}
 	local bars: { [string]: Ui.Bar } = {}

@@ -28,7 +28,6 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local CrateScreen = {}
@@ -390,7 +389,7 @@ function CrateScreen.start()
 		chooseButton.Text = if chased then "CHANGE" else "CHOOSE"
 		Ui.tint(chooseButton, if chased then "Plain" else "Main")
 		chaseBar.set(dry / guarantee)
-		chaseSince.Text = `{dry} crates since your last {Grades.shown[top]} part`
+		chaseSince.Text = Crates.sinceText(dry, Grades.shown[top])
 
 		local number, from, step = dry + 1, climb.from, climb.step
 		local isUsable = mark ~= nil and Crates.canMark(mark, held)
@@ -432,7 +431,6 @@ function CrateScreen.start()
 						return markRemote:InvokeServer(partId)
 					end)
 					busy = false
-					UiSounds.result(sent and marked == true)
 					if sent and marked == true then
 						picking = false
 						panel.CanvasPosition = Vector2.zero
@@ -677,7 +675,6 @@ function CrateScreen.start()
 				if many and more > 1 then `Open {more} more` else "Open another"
 			)
 		else
-			UiSounds.play("Failure")
 			message = "That didn't open. Try again."
 			viewing = nil
 		end
@@ -738,7 +735,6 @@ function CrateScreen.start()
 		end)
 		busy = false
 		local worked = sent and answer == true
-		UiSounds.result(worked)
 		local crate = Crates.list[id]
 		local short = if crate.price then crate.price - Ui.scrap() else 0
 		bought = { id = id, worked = worked, text = BuyText.crateBought(crate.name, worked, short) }

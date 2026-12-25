@@ -14,6 +14,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Scoreboard = require(Shared:WaitForChild("Scoreboard"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local YardShow = require(Shared:WaitForChild("YardShow"))
 
@@ -70,10 +71,11 @@ local function box(parent: Instance, x: number, y: number, width: number, height
 	return frame
 end
 
-local function label(parent: Instance, y: number, height: number, size: number, font: Font, color: Color3): TextLabel
+-- A line of the column with letters of `size` pixels, which only a line that is too long for it gets smaller than.
+local function label(parent: Instance, y: number, size: number, font: Font, color: Color3): TextLabel
 	local text = Ui.label(parent, "", size, font)
-	text.Position, text.Size = UDim2.fromOffset(32, y), UDim2.fromOffset(COLUMN, height)
-	text.TextXAlignment, text.TextTruncate = Enum.TextXAlignment.Left, Enum.TextTruncate.AtEnd
+	text.Position, text.Size = UDim2.fromOffset(32, y), UDim2.fromOffset(COLUMN, math.round(size * TextPx.LINE))
+	text.TextXAlignment, text.TextScaled = Enum.TextXAlignment.Left, true
 	text.TextColor3 = color
 	return text
 end
@@ -231,10 +233,8 @@ local function draw(part: BasePart): Screen
 
 	tagOn(wall, "TOP PILOTS", 126)
 
-	-- As tall as letters of 66 pixels, which only a long name gets smaller than.
-	local name = label(wall, 150, 98, 66, BOLD, WHITE)
-	name.TextScaled = true
-	local notes = { label(wall, 248, 40, 31, Ui.fonts.title, SOFT), label(wall, 290, 40, 31, Ui.fonts.title, SOFT) }
+	local name = label(wall, 150, 66, BOLD, WHITE)
+	local notes = { label(wall, 245, 31, Ui.fonts.title, SOFT), label(wall, 287, 31, Ui.fonts.title, SOFT) }
 	local dashes = box(wall, 32, 404, COLUMN, 5, WHITE)
 	dashes.BackgroundTransparency = 1
 	local scores, fill = drawScores(wall)

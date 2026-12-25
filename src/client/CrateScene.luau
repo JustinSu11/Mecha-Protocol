@@ -108,6 +108,14 @@ local function run(show: Show): boolean
 	local function isAway(): boolean
 		return not mech.Parent or mech:GetAttribute("Piloted") == true or humanoid.Health <= 0
 	end
+	-- A phone's thumbstick and jump button would lie over the crate. A seat may have turned them off already.
+	local hadControls = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
+	local function bringControls()
+		if hadControls then
+			GuiService.TouchControlsEnabled = true
+		end
+	end
 	-- The film plays in the yard, which only the hangar with the giant bays has.
 	local yard = workspace:FindFirstChild("SoloYard")
 	local yardMiddle = yard and yard:GetAttribute("HangarMiddle")
@@ -119,6 +127,7 @@ local function run(show: Show): boolean
 		ProximityPromptService.Enabled = true
 		playing = false
 		if played then
+			bringControls()
 			return true
 		end
 	end
@@ -244,6 +253,7 @@ local function run(show: Show): boolean
 	hide(mech, false)
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	bringControls()
 	return true
 end
 

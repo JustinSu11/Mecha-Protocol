@@ -32,7 +32,7 @@ local LEAST_TEXT = 11
 -- bar, and the room around them.
 local TOP, SIDE, BADGE = pick(10, 6), pick(16, 8), pick(50, 34)
 local LEVEL_WIDTH, BAR, BAR_GAP = pick(172, 126), pick(6, 5), pick(4, 2)
-local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(10, 6), pick(14, 8)
+local LEVEL_PAD, LEVEL_ENDS, LEVEL_GAP, GAP = pick(12, 7), pick(3, 1), pick(14, 10), pick(14, 8)
 local LEVEL_TEXT, XP_TEXT, SCRAP_TEXT = pick(15, 11), pick(13, 11), pick(18, 13)
 local ROW_HEIGHT = BADGE + 2 * LEVEL_ENDS
 -- The least room between two texts that share a line.
@@ -410,6 +410,14 @@ function HangarHead.onFoot(gui: ScreenGui, isOnFoot: boolean)
 	local screen = TvScale.size(gui)
 	local row = EdgeColumn.rowEnds(screen.X, screen.Y)
 	setEnd("menu", if isOnFoot and row > 0 then row else nil)
+end
+
+-- How far the goal and the tip reach from the screen's right edge.
+HangarHead.CARDS = SIDE + math.max(GOAL_WIDTH, TIP_WIDTH)
+
+-- Where something starts below the level row, in pixels from the top of `gui`.
+function HangarHead.belowLevel(gui: ScreenGui): number
+	return under(gui, { "level" })
 end
 
 -- Where the next card at the right starts, below what this file shows there, in pixels from the top of `gui`.

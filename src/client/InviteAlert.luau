@@ -13,7 +13,7 @@ local TipEdge = require(script.Parent:WaitForChild("TipEdge"))
 local InviteAlert = {}
 
 -- `place` takes how far down another alert above this one reaches, in pixels, or 0. Call it again and again while the
--- card shows.
+-- card shows. `isAlone` says whether the screen has room for this card only, as a phone on its side.
 export type Alert = {
 	gui: ScreenGui,
 	card: Frame,
@@ -23,6 +23,7 @@ export type Alert = {
 	no: TextButton,
 	join: TextButton,
 	place: (above: number) -> (),
+	isAlone: () -> boolean,
 }
 
 -- Screens lower than this get the phone's sizes, in pixels.
@@ -137,6 +138,9 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 			above = reach
 			-- The tip comes and goes, so this is looked at each time.
 			move()
+		end,
+		isAlone = function(): boolean
+			return TvScale.size(gui).Y < SHORT
 		end,
 	}
 end

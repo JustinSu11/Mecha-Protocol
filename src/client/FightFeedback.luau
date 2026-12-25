@@ -30,6 +30,8 @@ local MARK_AT, MARK_LENGTH = 11, 10
 -- aim spot, in pixels: over the marks and the damage count, so it never covers the line below. And the gap to that line.
 local LOST_FOR, LAST_LOST_FOR = 3, 6
 local LOST_ABOVE, LOST_GAP = 36, 2
+-- The damage count: how far beside and above the aim spot it is, and its size, in pixels.
+local COUNT_BESIDE, COUNT_ABOVE, COUNT_WIDE, COUNT_TALL = 52, 30, 90, 22
 
 local function number(source: Instance?, name: string, otherwise: number): number
 	local value = source and source:GetAttribute(name)
@@ -99,7 +101,7 @@ function FightFeedback.start()
 		addMark(marks, corner[1], corner[2])
 	end
 	local count = Ui.label(gui, "", 16, Ui.fonts.title)
-	count.Size = UDim2.fromOffset(90, 22)
+	count.Size = UDim2.fromOffset(COUNT_WIDE, COUNT_TALL)
 	count.TextColor3 = Ui.colors.head
 	Ui.outline(count)
 	count.TextWrapped = false
@@ -147,7 +149,9 @@ function FightFeedback.start()
 	RunService.PreRender:Connect(function(step)
 		local now = os.clock()
 		local mech = mechs:FindFirstChild(name)
-		local nowDealt, nowPower = number(mech, "Dealt", 0), number(mech, "PowerLeft", 1)
+		-- What practice targets took counts for nothing else, but the player wants to see it.
+		local nowDealt = number(mech, "Dealt", 0) + math.floor(number(mech, "Practiced", 0))
+		local nowPower = number(mech, "PowerLeft", 1)
 		local nowTaken, nowKills = number(mech, "Taken", 0), number(mech, "Kills", 0)
 		-- A new mech starts from its own numbers, so nothing flashes when one is swapped for another.
 		if mech ~= watched then
@@ -219,7 +223,18 @@ function FightFeedback.start()
 			else Ui.colors.bone
 		if spot then
 			marks.Position = UDim2.fromOffset(spot.X, spot.Y)
-			count.Position = UDim2.fromOffset(spot.X + 52, spot.Y - 30)
+			local countTop = spot.Y - COUNT_ABOVE
+			local countSide = FightFeel.side(
+				spot.X,
+				COUNT_BESIDE,
+				COUNT_WIDE,
+				countTop,
+				countTop + COUNT_TALL,
+				TouchButtons.boxes(gui.AbsolutePosition)
+			)
+			count.AnchorPoint = Vector2.new(if countSide > 0 then 0 else 1, 0)
+			count.TextXAlignment = if countSide > 0 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+			count.Position = UDim2.fromOffset(spot.X + countSide * COUNT_BESIDE, countTop)
 			count.Text = `+{counted}`
 			local rebuilding = squadmate and squadmate:GetAttribute("Rebuilding")
 			status.Text = if jammed > 0

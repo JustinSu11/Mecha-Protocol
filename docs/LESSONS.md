@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L76. The mechs are the giants, everywhere
+### L79. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -674,11 +674,29 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/textPx.luau`
 - **Repeats:** 0
 
-### L80. A cutscene is one smooth movement, without a cut anyone can see
+### L76. An opening is music, not only noises
 
-- **Meant:** The crate film jumped from picture to picture. Justin saw the cuts between its shots and wanted the whole animation to flow. A jump of the light, the color or the sound disturbs him just as much as a jump of the camera.
+- **Meant:** Justin turned down both sounds of the first crate film and all crate openings, and wants them to sound like gacha pulls and crates in real games. We had asked for steel, fire and impacts, and nothing else. In those games the noise turns into a clear chord when the prize shows up.
 - **Sure:** my reading
-- **Do:** Plan a film as one camera flight before drawing any shot. Where two places have to be joined, keep the same thing in sight on both sides, at the same place, size and brightness. Before he sees it, someone who didn't build it watches the finished clip picture by picture and names every spot that looks like a cut. Repeat until there is none.
+- **Do:** Before asking for a sound, measure what the games Justin names do at each moment, and put it into the request. An opening gets real instruments in one key, a climb, a short gap, and a chord that rings out.
 - **From:** Justin, 2026-12-25
-- **Check:** `tests/crateFilmFlow.luau`
+- **Check:** by eye: Claude measures the share of clear notes before Justin hears a new opening, at least 45% at the prize
+- **Repeats:** 0
+
+### L77. In a film nothing jumps, not the picture, not the sound and not the color
+
+- **Meant:** Justin heard the first crate film with its dark score and saw the comet change color. Sounds stopped dead and new ones came in from nothing, and the fire turned from white to red in a tenth of a second. He wants one to flow into the next. An hour later he saw that the picture still had cuts: we had smoothed the sound and the color, and left the camera jumping from shot to shot. The whole film has to be one smooth animation.
+- **Sure:** yes
+- **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
+- **Repeats:** 1
+
+### L78. A reward has to look like a prize, not like a shape
+
+- **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
+- **Sure:** my reading
+- **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
 - **Repeats:** 0

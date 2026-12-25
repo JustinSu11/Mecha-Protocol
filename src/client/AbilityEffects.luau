@@ -56,7 +56,7 @@ local function carried(mech: Model): string?
 end
 
 -- `from` is where its pivot was before the jump.
-local function blink(mech: Model, id: string, from: CFrame, middle: Vector3, height: number)
+local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
 	task.wait(ARRIVES)
 	if not mech.Parent or mech:GetAttribute("Cloaked") == true then
 		return
@@ -65,7 +65,7 @@ local function blink(mech: Model, id: string, from: CFrame, middle: Vector3, hei
 	local scale = height / HEIGHT
 	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = Bursts.floor(left) })
 	Bursts.play("BlinkIn", UP + here, scale, { floor = Bursts.floor(here) })
-	GameSounds.voiced("Blink", id, mech, false, here)
+	GameSounds.play("Blink", here)
 end
 
 local function used(mech: Model)
@@ -77,13 +77,13 @@ local function used(mech: Model)
 	if ability.name == "Blink" then
 		local from = mech:GetAttribute("BlinkFrom")
 		if typeof(from) == "CFrame" then
-			blink(mech, id, from, place.middle, place.height)
+			blink(mech, from, place.middle, place.height)
 		end
 	elseif ability.name == "Emp" then
 		local middle = middleOf(place)
 		local scale = (ability.far + MechSize.beyond(mech)) / 200
 		Bursts.play("Emp", UP + middle, scale, { floor = Bursts.floor(middle) })
-		GameSounds.voiced("Emp", id, mech, false, middle)
+		GameSounds.play("Emp", middle)
 	end
 end
 
@@ -160,7 +160,8 @@ local function blast(explosion: Explosion)
 			break
 		end
 	end
-	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
+	-- Mechs rarely explode, and whoever shot one from afar has to see it.
+	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at), always = true }) then
 		explosion.Visible = false
 	end
 	GameSounds.play("Explode", at)

@@ -44,6 +44,11 @@ local CALL_AHEAD, SEAT_AHEAD = 3, 2
 local OPEN_FOR, LATEST = 45, 90
 -- Seconds between two tries to bring those who stayed on a match's server back to a hangar server.
 local HOME_EVERY = 30
+-- Seconds between two squads of bots that get built while nobody fights. A player who skips the first fight is in a match 25
+-- seconds after a new server started, and at the usual pace only half of the bots were built by then.
+local BREAK_BUILD = 1
+-- How many seconds before the end of a fight the hangar starts to load for those still in it. A decided fight has 2.5 left.
+local HOME_AHEAD = 5
 
 type Aboard = { airlock: Model, squad: number, player: Player, mech: Model }
 
@@ -226,6 +231,8 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	-- The squads that are on their way up after the launch.
 	local late: { [Player]: { Player } } = {}
 	local homeAt = 0
+	-- Whether the hangar already loads for those who still fight.
+	local isHomeLoading = false
 
 	local function startBreak()
 		for _, player in Players:GetPlayers() do
@@ -424,6 +431,7 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end
 
 	local function startFight()
+		isHomeLoading = false
 		if match then
 			fightSince = os.clock()
 			task.spawn(TicketStore.keepOpen, match, OPEN_FOR)
@@ -636,13 +644,16 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 		return rows
 	end
 
+	-- The squad that stood when all others were gone.
+	local lastSquad: number? = nil
 	local function announceWinner(): number?
 		local survivors: { { squad: number, score: number } } = {}
 		local scores, alive = tally()
 		for squad in alive do
 			table.insert(survivors, { squad = squad, score = scores[squad] })
 		end
-		local winner = Standings.winner(survivors)
+		-- Whoever outlived everyone else has won, also when one of their last shells still gets the winner.
+		local winner = Standings.winner(survivors) or (if clock.contested and #survivors == 0 then lastSquad else nil)
 		local names: { string } = {}
 		for player, squad in squadOf do
 			if squad == winner then
@@ -756,7 +767,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 				BotSquads.gather(if isDone or (not match and mechs == 0) then 0 else wanted, hangar(), os.clock(), 0)
 			end
 		elseif clock.phase == "Break" or (hasYard and clock.phase ~= "Launch") then
-			BotSquads.gather(wanted, hangar(), os.clock())
+			-- Where they walk through the hangar, they show up one after the other like players.
+			local every = if hasYard and clock.phase == "Break" then BREAK_BUILD else nil
+			BotSquads.gather(wanted, hangar(), os.clock(), every)
 		end
 		local alive = 0
 		local scores, working, hasPlayers = tally()
@@ -772,6 +785,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end)
 			Fights.tick()
 			payTheDestroyed()
+			if alive > 0 then
+				lastSquad = if alive == 1 then next(working) else nil
+			end
 		end
 
 		local least = needed
@@ -855,7 +871,17 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 			end
 		end
 
-		if clock.phase == "Fight" then
+		-- Survivors are home as soon as the results come up. Roblox would stop their device until the hangar has loaded, with a
+		-- box over the results.
+		if clock.phase == "Fight" and not isHomeLoading and (clock.decided or clock.timeLeft <= HOME_AHEAD) then
+			isHomeLoading = true
+			for player in fighters do
+				task.spawn(Docks.load, player)
+			end
+		end
+
+		-- It leaves a winner alone.
+		if clock.phase == "Fight" and not clock.decided then
 			guard("The closing circle", function()
 				-- No squad has the number 0, so these are all working mechs.
 				ArenaStorm.step(clock.timeLeft, seconds, alive, hasPlayers, enemiesOf(0))

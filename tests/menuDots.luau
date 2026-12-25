@@ -95,6 +95,26 @@ local function press(button: any)
 		run()
 	end
 end
+local onPad = false
+modules.KeyNames = {
+	onPad = function()
+		return onPad
+	end,
+	pad = function(code)
+		return code.Name
+	end,
+	follow = function() end,
+}
+-- The keys that each button shows, such as a controller's.
+local keys: { any } = {}
+local function keyOn(button: any): string?
+	for _, key in keys do
+		if key.Parent == button and key.Visible == true then
+			return key.Text
+		end
+	end
+	return nil
+end
 -- The sizes are a phone's, as HangarMenu works out places from them.
 modules.ShopUi = thing({
 	tall = function(pixels: number)
@@ -105,6 +125,12 @@ modules.ShopUi = thing({
 	end,
 	text = function(design: number, phone: number?)
 		return TextPx.size(design, true, phone)
+	end,
+	key = function(parent: any, text: string)
+		local key = thing({ Text = text, Visible = true })
+		key.Parent = parent
+		table.insert(keys, key)
+		return key
 	end,
 	button = function(parent: any, text: string)
 		local runs: { () -> () } = {}
@@ -280,6 +306,23 @@ assert(invite.toggle.Position.Y.Offset == shop.toggle.Position.Y.Offset + 48, "I
 piloted, screen = false, roblox.Vector2.new(844, 332)
 update()
 assert(HangarMenu.isOnFoot(), "the three don't come back on foot")
+
+-- With a controller on foot, the menu's button says that left on the D-pad goes there. In the yard the D-pad switches the
+-- mech's weapons, so there the shop's button names View, which Roblox answers by selecting the lowest SelectionOrder.
+onPad = true
+for name, size in { ["a phone"] = { 844, 332 }, ["a TV"] = { 1280, 681 } } do
+	screen, piloted = roblox.Vector2.new(size[1], size[2]), false
+	update()
+	assert(keyOn(burger) == "DPadLeft" and keyOn(shop.toggle) == nil, `wrong hint on foot on {name}`)
+	piloted = true
+	update()
+	assert(keyOn(shop.toggle) == "ButtonSelect", `nothing says how to reach the shop from the mech on {name}`)
+	assert(keyOn(burger) == nil, `the menu names a button that switches weapons on {name}`)
+end
+assert(shop.toggle.SelectionOrder < settings.toggle.SelectionOrder, "View doesn't land on the shop")
+onPad = false
+update()
+assert(keyOn(shop.toggle) == nil, "a keyboard player is shown a controller's button")
 
 -- The dot for crates goes once the player has seen them, and comes back for new ones.
 local isOn, seen = Crates.dot(2, 0, false)

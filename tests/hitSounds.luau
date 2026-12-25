@@ -43,6 +43,7 @@ local stubs: { [string]: any } = {
 		end,
 		show = function() end,
 		facing = function() end,
+		isOwn = function() end,
 		play = function() end,
 		floor = function() end,
 	},
@@ -52,9 +53,6 @@ local stubs: { [string]: any } = {
 		end,
 		hit = function(on, _, _, id)
 			table.insert(heard, `{id} on {on.Name}`)
-		end,
-		voiced = function(name)
-			table.insert(heard, name)
 		end,
 	},
 	Missiles = {

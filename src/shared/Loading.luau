@@ -7,10 +7,12 @@ local Loading = {}
 -- from the moment it starts until the screen has gone. Nobody may be stuck behind it.
 Loading.MOST = 15
 Loading.MOVE_MOST = 90
--- The name of the copy of the screen that travels along with a move. Arrival looks for the same one.
+-- The name of the copy of the screen that travels along with a move. src/first/Join looks for it.
 Loading.SCREEN = "MoveScreen"
 -- The big words on the way back.
 Loading.HOME = "Back to the hangar"
+-- How long the screen takes to fade out, in seconds, as other screens fade.
+Loading.FADE = 0.3
 
 -- Where the screen takes the player.
 export type Way = "Match" | "Hangar"
@@ -103,22 +105,6 @@ function Loading.shows(state: State, facts: Facts, now: number): Way?
 	return if state.isSpent then nil else wanted
 end
 
--- Each one is true in this game, as docs/DESIGN.md says.
-Loading.TIPS = table.freeze({
-	"A mech explodes when 25% of its Power is left. Shoot off its strongest parts first.",
-	"Shoot off the block that holds a gun or a leg, and that part drops off with it.",
-	"Destroy a mech and yours is fully repaired. Lost parts come back too.",
-	"You earn Scrap for time survived, damage dealt and squadmates repaired.",
-	"Every weapon is good at one range or one job. Close in on long guns.",
-	"In the last two minutes the arena closes in. Outside it nothing repairs your mech.",
-	"The lifts stay raised, so you can see where other squads came up.",
-})
-
--- `roll` goes from 0 up to but not including 1.
-function Loading.tip(roll: number): string
-	return Loading.TIPS[math.clamp(math.floor(roll * #Loading.TIPS) + 1, 1, #Loading.TIPS)]
-end
-
 -- The big words, and the step that is under way. `map` is the arena's name, if the server told it.
 function Loading.title(map: string?): string
 	return map or "Entering the arena"
@@ -126,6 +112,24 @@ end
 
 function Loading.steps(map: string?): { string }
 	return { "Match found", `Loading {map or "the arena"}`, "Lift goes up" }
+end
+
+-- The steps of joining the game.
+Loading.JOIN = table.freeze({ "Connected", "Loading the hangar", "Your mech is ready" })
+
+-- Which of those steps is under way, or nothing once the player can see the hangar and the screen goes. `isReady` is
+-- whether their save and their pilot are there, `loadedFor` how many seconds ago the game had loaded, if it has, and
+-- `took` how long they have been joining. A save or a pilot that never comes keeps nobody behind the screen.
+function Loading.joining(loadedFor: number?, isReady: boolean, took: number): number?
+	if took >= Loading.MOVE_MOST or (loadedFor and (isReady or loadedFor >= Loading.MOST)) then
+		return nil
+	end
+	return if loadedFor then 3 else 2
+end
+
+-- How see-through the bar of step `at` is while step `now` is under way: solid when done, faint when still to come.
+function Loading.bar(at: number, now: number): number
+	return if at < now then 0 elseif at == now then 0.45 else 0.72
 end
 
 -- How many of `count` names fit in `room`, each `tall`.

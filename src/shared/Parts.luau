@@ -567,7 +567,7 @@ local list: { [string]: Part } = {
 		weight = 15,
 		size = { 4, 12, 44 },
 		recoil = 0.1,
-		cut = 30,
+		cut = 22,
 		mount = "Back",
 		snaps = {},
 	},

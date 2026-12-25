@@ -7,8 +7,19 @@ local roblox = require("@lune/roblox")
 local CFrame, Instance, Vector3 = roblox.CFrame, roblox.Instance, roblox.Vector3
 local function nothing() end
 
--- Lune has no physics, so blocks never move here.
-roblox.implementMethod("BasePart", "SetNetworkOwner", nothing)
+-- Lune has no physics, so blocks never move here. Whose device moves a mech holds until its blocks change, as in Roblox.
+type Owner = { device: string?, blocks: number }
+local owners: { [any]: Owner } = {}
+roblox.implementMethod("BasePart", "SetNetworkOwner", function(part, device: string?)
+	owners[part] = { device = device, blocks = #part.Parent:GetChildren() }
+end)
+roblox.implementMethod("BasePart", "GetNetworkOwnershipAuto", function(part): boolean
+	local owner = owners[part]
+	return not owner or owner.blocks ~= #part.Parent:GetChildren()
+end)
+roblox.implementMethod("BasePart", "GetNetworkOwner", function(part): string?
+	return owners[part].device
+end)
 roblox.implementMethod("BasePart", "GetVelocityAtPosition", function()
 	return Vector3.zero
 end)
@@ -584,7 +595,8 @@ do
 	end
 	assert(math.abs(high.X - low.X - 120) < 0.1 and math.abs(high.Z - low.Z - 120) < 0.1, "It is as wide as can be")
 	assert(high.X < 64 and low.X > -64 and high.Z < 64, `It stands {high.X} right, {-low.X} left, {high.Z} behind`)
-	assert(low.Y > 0 and low.Y < 5, `Its feet are {low.Y} studs over the ground`)
+	-- In a dock and on a lift nothing lets it drop. Until 2026-12-25 every mech there hung 2 studs over the floor.
+	assert(math.abs(low.Y) < 0.01, `Its feet are {low.Y} studs over the ground`)
 end
 
 -- In a fight a shield refills 10 seconds after the last hit and is full 5 seconds later. Another hit starts the wait
@@ -760,6 +772,31 @@ do
 	destroy(winner, starter, shooter, "Shot")
 	finishMoment()
 	assert(not winner.Parent and MechHealth.condition(winner) == 0, "A destroyed mech was repaired")
+
+	-- When the match takes its winner away in that moment, Roblox says so only a little later, and nothing is repaired either.
+	local taken = spawnMech()
+	hurtBadly(taken)
+	destroy(spawnStarter(), starter, taken, "Shot")
+	taken.PrimaryPart = nil
+	finishMoment()
+	assert(taken:GetAttribute("KillHealed") == nil, "A mech that was taken away was repaired")
+end
+
+-- Roblox hands a mech to whoever is near once a block is welded onto it. Whoever moved it keeps it: a bot belongs to the
+-- server, and a player's mech to that player's device (Studio, 2026-12-25).
+for _, device in { "Server", "Pilot" } do
+	local owned = spawnMech()
+	local root = owned.PrimaryPart
+	root:SetNetworkOwner(if device == "Pilot" then device else nil)
+	local function isKept(): boolean
+		return not root:GetNetworkOwnershipAuto() and (root:GetNetworkOwner() or "Server") == device
+	end
+	for index = 2, 20, 2 do
+		MechHealth.hitPart(owned, index, 1e5, shooter, "Shot")
+		assert(owned.Parent and isKept(), `{device} lost the mech when part {index} broke off`)
+	end
+	MechHealth.repair(owned)
+	assert(isKept(), `{device} lost the mech when its parts came back`)
 end
 
 print(

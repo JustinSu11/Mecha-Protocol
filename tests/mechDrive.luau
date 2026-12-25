@@ -37,6 +37,10 @@ local modules: { [string]: any } = {
 local slopeX, slopeZ = 0, 0
 -- How high the ground is at a spot. Without it, a box finds level ground at 0.
 local land: ((x: number, z: number) -> number)? = nil
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local environment = {
 	require = function(name: string)
 		return assert(modules[name], name)
@@ -59,18 +63,24 @@ local environment = {
 				-- What it already touches doesn't count.
 				return if least < 0 or least > -way.Y
 					then nil
-					else { Position = start.Position - Vector3.yAxis * (least + 0.5), Distance = least }
+					else {
+						Position = start.Position - Vector3.yAxis * (least + 0.5),
+						Distance = least,
+						Instance = GROUND,
+					}
 			end
 			return if start.Position.Y + way.Y <= 0
-				then { Position = Vector3.zero, Distance = start.Position.Y - 0.5 }
+				then { Position = Vector3.zero, Distance = start.Position.Y - 0.5, Instance = GROUND }
 				else nil
 		end,
 		Raycast = function(_, from, way)
 			if land then
 				local y = land(from.X, from.Z)
-				return if from.Y + way.Y <= y then { Position = Vector3.new(from.X, y, from.Z) } else nil
+				return if from.Y + way.Y <= y
+					then { Position = Vector3.new(from.X, y, from.Z), Instance = GROUND }
+					else nil
 			end
-			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z) }
+			return { Position = Vector3.new(from.X, from.X * slopeX + from.Z * slopeZ, from.Z), Instance = GROUND }
 		end,
 	},
 	RaycastParams = {
@@ -101,6 +111,7 @@ end
 
 local function mechWith(jump: number, float: number)
 	local move: any, face: any = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.new()
 	local root = {
 		Anchored = false,
@@ -221,7 +232,9 @@ do
 		local bottom, z = start.Position.Y - 0.5, start.Position.Z
 		local isOver = math.abs(z) < size.Z / 2 + 3 and bottom >= GIRDER
 		local top = if isOver then GIRDER else 0
-		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+		return if bottom + way.Y <= top
+			then { Position = Vector3.new(0, top, 0), Distance = bottom - top, Instance = GROUND }
+			else nil
 	end
 	-- Walks for `seconds` and returns how high its feet got.
 	local function walk(it, itsRoot, itsMove, way: Vector3, seconds: number): number
@@ -303,7 +316,9 @@ do
 		local bottom = start.Position.Y - 0.5
 		local isOver = start.Position.Z + size.Z / 2 >= 0 and bottom >= ledge
 		local top = if isOver then ledge else 0
-		return if bottom + way.Y <= top then { Position = Vector3.new(0, top, 0), Distance = bottom - top } else nil
+		return if bottom + way.Y <= top
+			then { Position = Vector3.new(0, top, 0), Distance = bottom - top, Instance = GROUND }
+			else nil
 	end
 	local function toVector(vec): any
 		return Vector3.new(vec.x, vec.y, vec.z)
@@ -797,6 +812,55 @@ do
 		local seen = Watching.grounded(parked, parkedRoot)
 		assert(seen == isOn, `Others see a car {lift} studs over a narrow bridge as on the ground: {seen}`)
 	end
+end
+-- A car or a tank that backs off a steep slope onto flat ground lies flat again. Its front wheels stayed in the air for good,
+-- because the ground under them was out of reach (Studio, 2026-12-25). The slope of 50 degrees ends at 0.
+land = function(_, z)
+	return math.max(-z, 0) * math.tan(math.rad(50))
+end
+for index, kind in { [3] = "car", [4] = "tank" } do
+	for _, half in { 30, 80 } do
+		local numbers = MechStats.of(BotBuilds.list[index])
+		local low, high = numbers.feetLow, numbers.feetHigh
+		local backer: any, backerRoot: any, backerMove, backerStats = mechWith(0, 0)
+		backerStats.Steer, backerStats.Height = numbers.steer, numbers.height
+		backerStats.FeetLow, backerStats.FeetHigh = Vector3.new(low.x, low.y, -half), Vector3.new(high.x, high.y, half)
+		backerRoot.Position = Vector3.new(0, numbers.height + 1, half + 40)
+		local least = 1
+		for frame = 1, 300 do
+			MechDrive.step(backer, Vector3.zero, FRAME, false, north)
+			local along = if frame <= 40 + 1.3 * half then -1 else 4
+			backerRoot.Position += Vector3.new(0, backerMove.VectorVelocity.Y * FRAME, along)
+			backerRoot.CFrame = CFrame.new(backerRoot.Position) * fallFace(backer).Rotation
+			least = math.min(least, fallFace(backer).UpVector.Y)
+		end
+		local lean = math.deg(math.acos(math.min(fallFace(backer).UpVector.Y, 1)))
+		assert(least < math.cos(math.rad(30)), `The {kind} never leaned along the slope`)
+		assert(lean < 0.5, `On flat ground a {kind} {2 * half} studs long still leans {lean} degrees`)
+	end
+end
+land = nil
+
+-- A car that drives off the end of a ramp keeps rising as fast as the ramp took it up, so it jumps. Legs only make a hop.
+do
+	local numbers = MechStats.of(BotBuilds.list[3])
+	local jumper: any, jumperRoot: any, _, jumperStats = mechWith(0, 0)
+	jumperStats.Steer, jumperStats.Height = numbers.steer, numbers.height
+	jumperRoot.AssemblyLinearVelocity = Vector3.new(0, 84, -280)
+	for _, reach in { 60, -500 } do
+		land = function(_, z)
+			return if reach == 60 then -0.3 * z else reach
+		end
+		for frame = 1, if reach == 60 then reach else 1 do
+			if reach == 60 then
+				jumperRoot.Position = Vector3.new(0, numbers.height + 5, 0) + Vector3.new(0, 0.3, -1) * frame
+				jumperRoot.CFrame = CFrame.new(jumperRoot.Position)
+			end
+			MechDrive.step(jumper, north, FRAME, false, north)
+		end
+	end
+	local rise = jumperRoot.AssemblyLinearVelocity.Y
+	assert(rise > 80, `A car leaves a ramp of 30% at 280 studs a second rising only {rise}`)
 end
 land = nil
 local walker, walkerRoot = mechWith(0, 0)

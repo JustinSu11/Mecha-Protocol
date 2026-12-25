@@ -4,14 +4,14 @@ local BotBrain = {}
 
 -- `miss` is how far off a bot's aim can be, in degrees. `reaction` is for how many seconds it sees a mech before it
 -- fires. `holds` is for how many seconds a melee bot stays on its enemy before it backs out and comes again, because blades
--- can't miss.
-export type Skill = { miss: number, reaction: number, holds: number }
+-- can't miss. `lag` is how many seconds late one on wheels or tracks sees what its enemy does, as a pilot needs a moment too.
+export type Skill = { miss: number, reaction: number, holds: number, lag: number }
 -- What this needs to know about a part on a mech, from `Parts.list`.
 export type Fitted = { cut: number?, gun: { range: number, punch: boolean?, mend: boolean? }? }
 
 -- Starting values to tune in playtests. The easiest one is for the first fight's target.
-BotBrain.EASIEST = { miss = 8, reaction = 1.5, holds = 0.3 } :: Skill
-BotBrain.HARDEST = { miss = 2, reaction = 0.4, holds = 4 } :: Skill
+BotBrain.EASIEST = { miss = 8, reaction = 1.5, holds = 0.3, lag = 0.4 } :: Skill
+BotBrain.HARDEST = { miss = 2, reaction = 0.4, holds = 4, lag = 0.22 } :: Skill
 
 -- How much of the way to the hardest an easy bot can be.
 local EASY_SHARE = 1 / 4
@@ -39,6 +39,14 @@ local HIT_LATELY = 2
 local BOOSTS_BEYOND, DRIVES_BEYOND, BOOSTS_FROM = 60, 375, 0.5
 -- How many seconds ahead a melee bot reckons with the way of its enemy: on wheels or tracks, and the most for any other.
 local DRIVES_AHEAD, WALKS_AHEAD = 0.25, 1
+-- On wheels or tracks it chases an enemy that goes faster than this share of its own speed, and lines up with any other.
+-- Closer than this many studs it points more and more at one that can't step sideways.
+BotBrain.CHASES_FROM = 0.15
+local POINTS_WITHIN = 700
+-- Its body follows its steering this many seconds late, so it steers that far ahead, and its own lag on top of that. It doesn't
+-- count on more than this many radians a second.
+BotBrain.LATE = 0.45
+local FASTEST_TURN = 2
 -- An enemy runs when it gets away at more than this share of the bot's own speed.
 local RUNS = 0.3
 -- A melee bot on wheels or tracks backs up when its enemy is more than this many studs inside the tightest circle it can
@@ -58,6 +66,7 @@ function BotBrain.skill(roll: number): Skill
 		miss = easiest.miss + (hardest.miss - easiest.miss) * roll,
 		reaction = easiest.reaction + (hardest.reaction - easiest.reaction) * roll,
 		holds = easiest.holds + (hardest.holds - easiest.holds) * roll,
+		lag = easiest.lag + (hardest.lag - easiest.lag) * roll,
 	}
 end
 
@@ -158,6 +167,11 @@ function BotBrain.walk(distance: number, range: number, side: number, isMelee: b
 	return 0, side
 end
 
+-- Whether holding the boost key does anything, see below. It starts with enough left in the meter to be worth it.
+function BotBrain.canBoost(meter: number, isOn: boolean, thrusts: boolean): boolean
+	return thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
+end
+
 -- Whether a bot holds the boost key: a melee bot on its way in does, as a player would. `far` is how many studs are left.
 -- Close to its enemy it lets go, or it shoots past, unless that one runs: `away` is how fast it gets away, as a share of the
 -- bot's own speed. Once `meter` is empty it lets go too, or it never fills again. Not with thrusters, though: `thrusts` says
@@ -173,8 +187,7 @@ function BotBrain.boosts(
 	thrusts: boolean
 ): boolean
 	local closest = if strafes then BOOSTS_BEYOND else DRIVES_BEYOND
-	local hasBoost = thrusts or (if isOn then meter > 0 else meter >= BOOSTS_FROM)
-	return isClosingIn and (far > closest or away > RUNS) and hasBoost
+	return isClosingIn and (far > closest or away > RUNS) and BotBrain.canBoost(meter, isOn, thrusts)
 end
 
 -- A melee bot goes for where its enemy will be after this many seconds, or it only ever gets to where that one was. A walker
@@ -182,6 +195,42 @@ end
 -- boost. A car or a tank can't step sideways, so when it counts too far ahead and its enemy turns, it shoots past.
 function BotBrain.lead(far: number, speed: number, strafes: boolean): number
 	return if strafes then math.clamp((far - BOOSTS_BEYOND) / speed, 0, WALKS_AHEAD) else DRIVES_AHEAD
+end
+
+-- How a melee bot on wheels or tracks wants to go to catch an enemy, in studs a second. `way` is the way to it and `going`
+-- how that one goes, both flat. At high speed tires need hundreds of studs to turn, so the bot keeps up with its enemy
+-- sideways and closes in no faster than it can brake with its `grip`. `top` is the fastest it can go. An enemy that
+-- `strafes` keeps going sideways. Any other drives where it points, so the bot ends up behind it.
+function BotBrain.chase(way: Vector3, going: Vector3, strafes: boolean, grip: number, top: number): Vector3
+	local far = way.Magnitude
+	if far < 1 then
+		return going
+	end
+	local ahead = way.Unit
+	local along = going:Dot(ahead)
+	local across = going - ahead * along
+	local fastest = math.sqrt(math.max(top ^ 2 - across:Dot(across), 0)) - along
+	local closing = math.max(math.min(math.sqrt(2 * grip * far), fastest), 0)
+	local share = if strafes then 1 else math.min(far / POINTS_WITHIN, 1)
+	return ahead * (along + closing) + across * share
+end
+
+-- The course it wanted `lag` seconds ago. `courses` has them all, the newest first and one every `seconds`, and drops the ones
+-- that are older than that.
+function BotBrain.late(courses: { Vector3 }, lag: number, seconds: number): Vector3
+	local steps = lag / seconds
+	local last = math.floor(steps) + 2
+	for index = #courses, last + 1, -1 do
+		courses[index] = nil
+	end
+	return courses[math.min(last - 1, #courses)]:Lerp(courses[math.min(last, #courses)], steps % 1)
+end
+
+-- How fast the way it wants to go turns, in radians a second, from its `heading` now, the `last` one `seconds` ago, and how
+-- fast it turned then. That counts for half, or it would jerk with every new part it goes for.
+function BotBrain.turning(heading: number, last: number, turned: number, seconds: number): number
+	local change = (heading - last + math.pi) % (2 * math.pi) - math.pi
+	return (turned + math.clamp(change / seconds, -FASTEST_TURN, FASTEST_TURN)) / 2
 end
 
 -- Wheels and tracks can't step sideways, so in range they weave: they point off their target and drive ahead up to the

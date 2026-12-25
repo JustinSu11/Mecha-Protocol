@@ -25,7 +25,13 @@ local ResultsBand = {}
 export type Band = {
 	frame: Frame,
 	-- Call often. `results` is nothing outside the results, and `isCovered` while something else needs the screen.
-	show: (results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean) -> (),
+	show: (
+		results: HudText.Results?,
+		state: HudText.State,
+		screen: Vector2,
+		isCovered: boolean,
+		waits: boolean
+	) -> (),
 }
 
 local pick = Ui.pick
@@ -309,7 +315,7 @@ function ResultsBand.create(parent: Instance): Band
 	-- The fighters of those results, and the player's squad. The server empties its scoreboard as the break starts.
 	local lastBoard: { Scoreboard.Row } = {}
 	local lastSquad: number? = nil
-	local lastScreen, lastCovered = Vector2.zero, false
+	local lastScreen, lastCovered, lastWaits = Vector2.zero, false, false
 	-- Whether someone was reading the scores when the server's results ended.
 	local isKept = false
 
@@ -350,12 +356,11 @@ function ResultsBand.create(parent: Instance): Band
 		local rows = Scoreboard.sorted(board)
 		local most = math.clamp((height - HEADER_HEIGHT) // (ROW_HEIGHT + 2), 1, ROWS)
 		shape(header, 0, HEADER_HEIGHT, HEADER_TEXT)
-		-- Someone further down than the table is long takes its last row, with their place before their name.
+		-- Someone further down than the table is long takes its last row. Their place by score isn't the one in the title,
+		-- which goes by who stood longest, so the table doesn't say it.
 		for at = most + 1, #rows do
 			if rows[at].id == player.UserId then
-				local mine = table.clone(rows[at])
-				mine.name = `{at}. {mine.name}`
-				rows[most] = mine
+				rows[most] = rows[at]
 				break
 			end
 		end
@@ -431,7 +436,7 @@ function ResultsBand.create(parent: Instance): Band
 		place(levelPlate, 0, y, width, pick(82, 58))
 		badge.show(results.level)
 		place(badge.frame, side, pick(8, 4), size, size)
-		local x = side + size + pick(10, 6)
+		local x = side + size + pick(16, 11)
 		local crateSize = pick(46, 32)
 		local room = width - x - crateSize - pick(18, 12)
 		place(crate, width - crateSize - pick(10, 6), pick(10, 5), crateSize, crateSize)
@@ -516,7 +521,10 @@ function ResultsBand.create(parent: Instance): Band
 		time.TextColor3 = if isProblem then colors.warn else colors.dim
 
 		local height: number
-		if isNarrow and isFighter then
+		-- Also in a small window or on an upright tablet, where the plate that says queued leaves too little room beside it. It
+		-- counts from the start, so the buttons stay where they are when the player queues.
+		local isStacked = isNarrow or SCORES_WIDE + BACK_WIDE + QUEUED_WIDE + 2 * gap > width
+		if isStacked and isFighter then
 			local top = 34
 			height = top + 40 + gap + 48
 			place(time, 0, 0, width, 30)
@@ -538,7 +546,7 @@ function ResultsBand.create(parent: Instance): Band
 			place(back, width - rightWide - gap - BACK_WIDE, 0, BACK_WIDE, FOOT)
 			place(showScores, width - rightWide - 2 * gap - BACK_WIDE - SCORES_WIDE, 0, SCORES_WIDE, FOOT)
 		end
-		if isNarrow then
+		if isStacked then
 			time.Visible = true
 		end
 		if queued.Visible then
@@ -559,12 +567,13 @@ function ResultsBand.create(parent: Instance): Band
 
 	local function render()
 		local results, state = last, lastState
-		local isShown = results ~= nil and state ~= nil and not isClosed and not lastCovered
-		band.Visible = isShown
-		player:SetAttribute("ResultsUp", if isShown then true else nil)
-		hideName(isShown)
-		hideControls(isShown)
-		if not isShown or not results or not state then
+		-- Everything else makes room for the results already while they wait for the plate that says who destroyed the mech.
+		local isDue = results ~= nil and state ~= nil and not isClosed and not lastCovered
+		band.Visible = isDue and not lastWaits
+		player:SetAttribute("ResultsUp", if isDue then true else nil)
+		hideName(isDue)
+		hideControls(isDue)
+		if not band.Visible or not results or not state then
 			return
 		end
 		local screen = lastScreen
@@ -689,7 +698,13 @@ function ResultsBand.create(parent: Instance): Band
 
 	return {
 		frame = band,
-		show = function(results: HudText.Results?, state: HudText.State, screen: Vector2, isCovered: boolean)
+		show = function(
+			results: HudText.Results?,
+			state: HudText.State,
+			screen: Vector2,
+			isCovered: boolean,
+			waits: boolean
+		)
 			-- With the scores being read, the band stays open after the server's results end, until it is closed or the
 			-- next match starts. Going back from the scores to the rewards isn't closing it.
 			isKept = not results and (isScores or isKept) and not isClosed and state.phase == "Break"
@@ -703,7 +718,7 @@ function ResultsBand.create(parent: Instance): Band
 				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
 			end
-			lastState, lastScreen, lastCovered = state, screen, isCovered
+			lastState, lastScreen, lastCovered, lastWaits = state, screen, isCovered, waits
 			render()
 		end,
 	}

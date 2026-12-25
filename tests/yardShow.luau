@@ -78,6 +78,8 @@ assert(
 assert(order({ line(1, 1, 3, 0), line(2, 5, 5, 5) }) == "2 1", "One lucky fight beats a pilot with five")
 assert(order({ line(1, 50, 0, 50), line(2, 1, 1, 9) }) == "2", "Nobody gets up there without destroying a mech")
 local notes = YardShow.notes(line(1, 60, 412, 105).sheet)
+-- Every line of a pilot shrinks until it fits. Cut off with dots, nobody could read the numbers (seen on 2026-12-25).
+assert(not string.find(fs.readFile("src/client/YardScreens.luau"), "TextTruncate"), "A screen cuts off a pilot's stats")
 assert(notes[1] == "K/D 3.9   WINS 38" and notes[2] == "MECHS DESTROYED 412", table.concat(notes, " | "))
 
 type Fake = { UserId: number, inMatch: boolean?, broken: boolean?, look: string?, line: PilotStats.Line }

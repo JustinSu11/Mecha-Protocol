@@ -32,18 +32,20 @@ UiImages.icons = {
 	KindStructure = "95898136438173",
 	KindUtility = "96810522309427",
 	-- The border of every tenth level, by its grade in Borders.luau, with a dark middle for the number.
-	Border1 = "102001104196920",
-	Border2 = "94189480769116",
-	Border3 = "119112880295297",
-	Border4 = "135267458583970",
-	Border5 = "108968149421137",
-	Border6 = "136716896058483",
-	Border7 = "104349954711030",
-	Border8 = "98657999437080",
-	Border9 = "136195938964395",
-	Border10 = "85164087725478",
-	Border11 = "81420733510016",
-	Border12 = "116737192782289",
+	Border1 = "115975713593525",
+	Border2 = "94946965012798",
+	Border3 = "130898751606543",
+	Border4 = "132643545255164",
+	Border5 = "110276595915261",
+	Border6 = "71881480570079",
+	Border7 = "72685948878698",
+	Border8 = "83548661535798",
+	Border9 = "96151054264481",
+	Border10 = "71826577213936",
+	Border11 = "73951601766585",
+	Border12 = "85108859467254",
+	-- One star for each ten levels after 120.
+	Star = "94369511766202",
 	-- The loading screen's picture of each arena map, by its id in Maps.luau.
 	ArenaMechyard = "",
 	ArenaDryDock = "",
@@ -53,6 +55,9 @@ UiImages.icons = {
 	ArenaWatchHill = "",
 	ArenaCaldera = "",
 	ArenaSlagWorks = "",
+	-- The same for joining the game and for the way back from a match.
+	LoadingJoin = "",
+	LoadingHome = "",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
 } :: { [string]: string }

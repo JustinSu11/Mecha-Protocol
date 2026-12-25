@@ -85,3 +85,24 @@ assert(listed[2].count + listed[3].count == 3)
 assert(#PilotStats.parts({}) == 0)
 
 print("Pilot stats are right")
+
+-- One fight is "1 fight", not "1 fights".
+do
+	local one = {
+		level = 1,
+		fights = 1,
+		wins = 1,
+		kills = 0,
+		guns = 0,
+		rams = 0,
+		blades = 0,
+		fists = 0,
+		giants = 0,
+		deaths = 0,
+		damage = 0,
+	}
+	assert(PilotStats.winText(one) == "100% of 1 fight")
+	local many = table.clone(one)
+	many.fights, many.wins = 2000, 1000
+	assert(PilotStats.winText(many) == "50% of 2,000 fights")
+end

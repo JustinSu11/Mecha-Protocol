@@ -296,8 +296,12 @@ small.earned = {
 	matchRewards = { 5 },
 }
 local short = "Match over, shield 450\nDana wins\nYou earned 1600 Scrap and 220 XP\n"
-	.. "New: 1 crate, 2 awards, 1 contract done, 1 match reward, 1 level"
-assert(HudText.compact(small) == short)
+	.. "New: Rustbox, 2 awards, 1 contract done, 1 match reward, 1 level"
+-- The match results name a crate (docs/DESIGN.md, "The first fight" and "Contracts"). On 2026-12-25 they only counted it.
+assert(HudText.compact(small) == short, HudText.compact(small))
+small.earned.crates = { "Rustbox", "Rustbox" }
+assert(string.find(HudText.compact(small), "New: Rustbox x2, 2 awards", 1, true), "Two crates of a kind aren't counted")
+small.earned.crates = { "Rustbox" }
 -- The card after the player's mech is destroyed names what they got.
 assert(HudText.gains(small.earned) == "800 Scrap, Rustbox and 2 more", HudText.gains(small.earned))
 local rewardLine = false
@@ -412,8 +416,15 @@ small.phase, small.ability = "Break", nil
 
 -- A first fight shows its prompt under the time to the next match, because a player may ignore it and go fight.
 small.phase, small.timeLeft = "Break", 155
-local guided = HudText.guideLines(small, "Walk")
-assert(#guided == 2 and guided[1].text == "Starts in 2:35" and guided[2].text == "Walk")
+local queuedPlayers = small.players
+small.players = 1
+local guided, hasTime = HudText.guideLines(small, "Walk")
+assert(#guided == 2 and guided[1].text == "Starts in 2:35" and guided[2].text == "Walk" and hasTime)
+-- While nobody waits for a match, "No match starting yet" stood over the first prompt of the game in much bigger letters.
+small.players = 0
+guided, hasTime = HudText.guideLines(small, "Walk")
+assert(#guided == 1 and guided[1].text == "Walk" and not hasTime, "Something stands over a new player's first prompt")
+small.players = 1
 -- The mouse steers the mech, so without this line nobody on a keyboard can click SKIP.
 small.holdsMouse = true
 guided = HudText.guideLines(small, "Walk")
@@ -424,7 +435,7 @@ small.airlockTaken, small.isReady = true, false
 guided = HudText.guideLines(small, "Walk into an airlock")
 assert(#guided == 3 and guided[2].text == "Walk into an airlock" and guided[3].text == "Airlock taken, use another")
 assert(string.find(HudText.compact(small), "Airlock taken", 1, true), "A phone with little room has to say it too")
-small.airlockTaken = nil
+small.airlockTaken, small.players = nil, queuedPlayers
 -- The Power panel never shows the 25% limit while the mech still runs: a hair above it shows 26%.
 assert(select(1, HudText.power(0.2501)) == 26, "Power just above the limit rounds up")
 assert(select(1, HudText.power(1)) == 100 and select(1, HudText.power(0.5)) == 50)
@@ -433,6 +444,10 @@ assert(not HudText.saveNotice(1, 0), "A normal load needs no words")
 local slow = HudText.saveNotice(4, 0)
 assert(slow and slow.text == "Your mech and parts are still loading.")
 assert(not HudText.saveNotice(nil, 0))
+-- Roblox stops a mech until the ground around it has loaded. A blink of that needs no words, half a second does.
+assert(not HudText.loadNotice(nil) and not HudText.loadNotice(0.3), "Every short stop gets a line")
+local still = HudText.loadNotice(0.6)
+assert(still and string.find(still.text, "loading", 1, true), "Nobody says why the mech stands still")
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
 -- The results card. Every number here comes from frames 04 and 05 or the design doc, not from the code.
@@ -547,10 +562,10 @@ do
 	)
 	assert(tenth.crate == "Lockbox" and not string.find(tenth.news, "level", 1, true), "The level is said twice")
 
-	-- What else the match gave is counted, and a new pilot rank is named: 30 days played make a Veteran.
-	earned.crates, earned.rank, earned.matchRewards = { "Warlord" }, "Veteran", { 5 }
+	-- What else the match gave is counted. A crate and a new pilot rank are named: 30 days played make a Veteran.
+	earned.crates, earned.rank, earned.matchRewards = { "Lockbox" }, "Veteran", { 5 }
 	local news = results().news
-	assert(string.find(news, "1 crate", 1, true) and string.find(news, "1 match reward", 1, true), news)
+	assert(string.find(news, "Lockbox", 1, true) and string.find(news, "1 match reward", 1, true), news)
 	assert(string.find(news, "Veteran", 1, true) and string.find(news, "1,600 Scrap", 1, true), news)
 	-- Levels never end, so however much XP someone has, the bar shows the way to the next one.
 	base.xp = 100000000
@@ -580,6 +595,10 @@ do
 	base.watching = true
 	local watched = results()
 	assert(watched.watched and watched.title == "MATCH OVER" and watched.line == "Kestrel wins" and watched.big == "")
+	-- A trio's three names don't fit beside the title, so the line names the squad by its first pilot.
+	base.winner = "Dana + Lee + Kim"
+	assert(results().line == "Dana's squad wins", results().line)
+	base.winner = "Kestrel"
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
 
@@ -685,4 +704,12 @@ assert(title == "Paint your mech" and detail == "Paint it in the builder and sav
 title, detail = tip("Break", nil)
 assert(title == "Reach level 3" and detail == "You get a Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
+-- In the last few seconds before the match SHOP and the builder are closed, so the queue doesn't offer them any more.
+assert(string.find(HudText.meanwhile(false, false), "build and shop"))
+assert(HudText.meanwhile(true, false) == HudText.TEST_ENDS)
+assert(HudText.meanwhile(false, true) == "" and HudText.meanwhile(true, true) == "")
 print("ok: HUD text for every phase")
+
+-- A score of seven digits ran into "YOUR SQUAD" on a phone, so from a million it is short.
+assert(HudText.score(999999) == "999,999" and HudText.score(2180) == "2,180" and HudText.score(0) == "0")
+assert(HudText.score(1234567) == "1.23M")

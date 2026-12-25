@@ -2,6 +2,7 @@
 -- Runs the real reveal of a crate. A match that starts takes it off the screen, and the hangar keeps it up as before.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local Parts = require("../src/shared/Parts")
 
 -- A stand-in for anything on the screen.
 local function thing(): any
@@ -29,6 +30,7 @@ local gui: any = nil
 local frame: () -> () = nil :: any
 local inMatch = false
 local restored, windowsClosed = 0, 0
+local heard: { string } = {}
 local mech = {
 	GetAttribute = function(_, name: string)
 		return if name == "InMatch" then inMatch else nil
@@ -41,12 +43,20 @@ local player = {
 	GetAttribute = function() end,
 	WaitForChild = thing,
 }
+local labels: { any } = {}
 local ui = {
 	colors = anything(),
 	fonts = anything(),
 	gradeColor = anything,
-	gradeText = anything,
-	label = thing,
+	-- Only this one is light enough for words.
+	gradeText = function()
+		return "readable"
+	end,
+	label = function()
+		local made = thing()
+		table.insert(labels, made)
+		return made
+	end,
 	panel = thing,
 	scroll = thing,
 	view = thing,
@@ -66,7 +76,9 @@ local stubs: { [string]: any } = {
 		has = function()
 			return false
 		end,
-		play = nothing,
+		play = function(name: string, _, _, steps: number?)
+			table.insert(heard, `{name} {steps}`)
+		end,
 	},
 	HangarMenu = {
 		isOpen = function()
@@ -83,7 +95,6 @@ local stubs: { [string]: any } = {
 	},
 	Pad = { onBack = nothing, panel = nothing },
 	PartPreview = { TURN = 0, part = nothing, pad = nothing, aim = nothing },
-	UiSounds = { play = nothing },
 	TvScale = {
 		fit = nothing,
 		size = function()
@@ -147,7 +158,11 @@ local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
 				return made
 			end,
 		},
-		task = { delay = nothing },
+		task = {
+			delay = function(_, run)
+				run()
+			end,
+		},
 		UDim2 = { new = thing, fromOffset = thing, fromScale = thing },
 		UDim = { new = thing },
 		Vector2 = { new = thing },
@@ -156,9 +171,22 @@ local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
 	},
 })()
 
--- In the hangar it stays.
-Reveal.show({ "JunkCannon", "JunkLeg" }, "Rustbox Crate")
+-- In the hangar it stays. Each part that shows up sounds a note higher than the one before.
+Reveal.show({ "JunkCannon", "JunkLeg", "JunkCube", "JunkRailgun" }, "Rustbox Crate")
 frame()
+assert(table.concat(heard, ", ") == "Reveal 0, Reveal 3, Reveal 7", table.concat(heard, ", "))
+-- A Junk part's name was dark gray on dark gray (in Studio on 2026-12-25).
+local names = 0
+for _, label in labels do
+	if
+		label.Text == string.upper(Parts.list.JunkCannon.name)
+		or label.Text == string.upper(Parts.list.JunkLeg.name)
+	then
+		names += 1
+		assert(label.TextColor3 == "readable", `{label.Text} can't be read`)
+	end
+end
+assert(names == 2, "The names of the parts aren't on the screen")
 assert(Reveal.isOpen(), "The reveal doesn't show in the hangar")
 assert(not prompts.Enabled, "The hangar's buttons show through the reveal")
 

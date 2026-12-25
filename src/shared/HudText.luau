@@ -21,6 +21,8 @@ local AIRLOCK_TAKEN = "Airlock taken, use another"
 local MOUSE_HINT = "Hold Left Alt to use the mouse"
 -- A save that loads or stores this badly is worth a word: seconds of loading, and failed saves in a row. Claude's choice.
 local SLOW_LOAD, FAILED_SAVES = 3, 2
+-- After this many seconds of standing still, the player hears why.
+local SLOW_WORLD = 0.5
 
 -- How a line should look, so the HUD can color it: good and bad news, Scrap, quiet extras, prizes and the shield.
 export type Tone = "Plain" | "Good" | "Warn" | "Bad" | "Scrap" | "Quiet" | "Prize" | "Shield"
@@ -164,6 +166,14 @@ export type Again = { problem: string?, clock: string?, title: string, sub: stri
 -- Also under the bar of a test drive.
 HudText.TEST_ENDS = "Your test drive ends when your match starts"
 
+-- The line under the queue's clock. `isLeaving` is the last few seconds, when SHOP and the builder are closed already.
+function HudText.meanwhile(isAway: boolean, isLeaving: boolean): string
+	if isLeaving then
+		return ""
+	end
+	return if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
+end
+
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
@@ -180,6 +190,14 @@ function HudText.saveNotice(loadingFor: number?, saveFails: number): Line?
 	end
 	return if saveFails >= FAILED_SAVES
 		then { text = "The game is having trouble saving. It keeps trying.", tone = "Warn" }
+		else nil
+end
+
+-- The line for someone whose device waits for the world around them, and stands still that long. `pausedFor` is how many
+-- seconds, or nothing while it doesn't wait.
+function HudText.loadNotice(pausedFor: number?): Line?
+	return if pausedFor and pausedFor >= SLOW_WORLD
+		then { text = "The ground around you is still loading.", tone = "Plain" }
 		else nil
 end
 
@@ -507,10 +525,17 @@ function HudText.lines(state: State): { Line }
 	return lines
 end
 
--- What the HUD says during a new player's first fight: what is happening and how long is left, then the prompt. A pilot
--- on a keyboard also reads how to get to the buttons, such as the one that skips it.
-function HudText.guideLines(state: State, prompt: string): { Line }
-	local lines: { Line } = { describe(state)[1] }
+-- Whether a clock runs: a fight, or the time to one that somebody waits for.
+local function hasClock(state: State): boolean
+	return state.phase ~= "Break" or state.players > 0 or state.searchLeft ~= nil
+end
+
+-- What the HUD says during a new player's first fight, and whether its first line is the time: what is happening and how
+-- long is left, then the prompt. While nobody waits for a match, the prompt is all they need. A pilot on a keyboard also
+-- reads how to get to the buttons, such as the one that skips it.
+function HudText.guideLines(state: State, prompt: string): ({ Line }, boolean)
+	local hasTime = hasClock(state)
+	local lines: { Line } = if hasTime then { describe(state)[1] } else {}
 	add(lines, prompt, "Prize")
 	if state.airlockTaken and not state.isReady then
 		add(lines, AIRLOCK_TAKEN, "Warn")
@@ -518,7 +543,7 @@ function HudText.guideLines(state: State, prompt: string): { Line }
 	if state.holdsMouse then
 		add(lines, MOUSE_HINT, "Quiet")
 	end
-	return lines
+	return lines, hasTime
 end
 
 function HudText.format(state: State): string
@@ -532,7 +557,7 @@ end
 
 local newThings: (state: State, earned: Earned, withLevels: boolean) -> string
 
--- The match results in four lines. The crates, achievements, contracts and levels are only counted.
+-- The match results in four lines. Crates have their names, and achievements, contracts and levels are only counted.
 local function shortResults(state: State): { Line }
 	local lines: { Line } = {}
 	local shield = if state.practiceShield > 0 then `, shield {state.practiceShield}` else ""
@@ -550,7 +575,7 @@ local function shortResults(state: State): { Line }
 	return lines
 end
 
--- What the match brought besides Scrap and XP, counted, such as "1 crate, 2 levels". Empty without any.
+-- What the match brought besides Scrap and XP, such as "Rustbox, 2 levels". Empty without any.
 newThings = function(state: State, earned: Earned, withLevels: boolean): string
 	local extras: { string } = {}
 	if (earned.overtime or 0) > 0 then
@@ -564,8 +589,15 @@ newThings = function(state: State, earned: Earned, withLevels: boolean): string
 	if rank and title then
 		table.insert(extras, `{title.name} rank (+{UiText.number(rank.scrap)} Scrap)`)
 	end
-	if #earned.crates > 0 then
-		table.insert(extras, count(#earned.crates, "crate", "crates"))
+	local crates: { string }, amounts: { [string]: number } = {}, {}
+	for _, id in earned.crates do
+		if not amounts[id] then
+			table.insert(crates, id)
+		end
+		amounts[id] = (amounts[id] or 0) + 1
+	end
+	for _, id in crates do
+		table.insert(extras, Crates.list[id].name .. (if amounts[id] > 1 then ` x{amounts[id]}` else ""))
 	end
 	if #earned.feats > 0 then
 		table.insert(extras, count(#earned.feats, "award", "awards"))
@@ -758,7 +790,8 @@ function HudText.results(state: State): Results?
 		return nil
 	end
 	local won = earned ~= nil and state.won == true
-	local winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+	-- One line beside the title, so a squad is named by its first pilot. Every name ran off the screen.
+	local winner = if state.winner == "" then "Nobody won" else `{HudText.shortWinner(state.winner)} wins`
 	local title = if won then "VICTORY" elseif state.winner == "" or not earned then "MATCH OVER" else "DEFEAT"
 	local xp = state.xp
 	local level = Levels.at(xp)
@@ -840,6 +873,11 @@ function HudText.again(isQueued: boolean, problem: string?, waited: number, stat
 		}
 	end
 	return { problem = nil, clock = clock(waited), title = "Queued", sub = "for the next match" }
+end
+
+-- A squad's score over its bar. Seven digits ran into "YOUR SQUAD" on a phone.
+function HudText.score(score: number): string
+	return if score < 1e6 then UiText.number(score) else string.format("%.2fM", score // 1e4 / 100)
 end
 
 -- The winners of a squad match take too much room on a phone, so this only names the first.

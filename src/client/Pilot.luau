@@ -60,6 +60,10 @@ local function addLeaveButton(mech: Model): ScreenGui
 	end
 	button.Activated:Connect(leave)
 	ContextActionService:BindAction("LeaveMech", function(_, state)
+		-- Who presses X over an open window wants to close that, not to leave the mech behind it.
+		if HangarMenu.isOpen() then
+			return Enum.ContextActionResult.Pass
+		end
 		if state == Enum.UserInputState.Begin then
 			leave()
 		end
@@ -78,6 +82,11 @@ local function addLeaveButton(mech: Model): ScreenGui
 	return gui
 end
 
+-- A key that was pressed for the mech, and not over a window such as the shop, which would hide what it does.
+local function isForMech(state: Enum.UserInputState): boolean
+	return state == Enum.UserInputState.Begin and not HangarMenu.isOpen()
+end
+
 -- One key switches between walking and skating, while the mech has the legs for it. Phones get a button.
 local function bindSkate(mech: Model)
 	local speed = mech:GetAttribute("SkateSpeed")
@@ -92,7 +101,7 @@ local function bindSkate(mech: Model)
 	end
 	TouchButtons.bind("Skate", "Skate", true, function(_, state)
 		local ask = ReplicatedStorage:FindFirstChild("Skate")
-		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
+		if isForMech(state) and ask and ask:IsA("RemoteEvent") then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
@@ -116,7 +125,7 @@ local function bindAbility(mech: Model)
 	end
 	TouchButtons.bind("Ability", Ability.LABELS[ability.name], true, function(_, state)
 		local ask = ReplicatedStorage:FindFirstChild("Ability")
-		if state == Enum.UserInputState.Begin and ask and ask:IsA("RemoteEvent") then
+		if isForMech(state) and ask and ask:IsA("RemoteEvent") then
 			ask:FireServer()
 		end
 		return Enum.ContextActionResult.Sink
@@ -127,7 +136,7 @@ end
 local function bindSpot()
 	TouchButtons.bind("Spot", "Spot", true, function(_, state)
 		local ask, camera = ReplicatedStorage:FindFirstChild("Spot"), workspace.CurrentCamera
-		if state == Enum.UserInputState.Begin and camera and ask and ask:IsA("RemoteEvent") then
+		if isForMech(state) and camera and ask and ask:IsA("RemoteEvent") then
 			-- The crosshair is always in the middle of the screen.
 			ask:FireServer(camera.CFrame.Position, camera.CFrame.LookVector)
 		end
