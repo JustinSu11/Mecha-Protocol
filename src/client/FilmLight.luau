@@ -17,6 +17,9 @@ local mix = FilmKit.mix
 local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
 -- How far around a shot of the gun its reflections are turned, in degrees.
 local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
+-- The film's yard lies in the shade of its gates by day, so it is this much darker than the game's own, in steps of the
+-- exposure. Its sky is as bright. Measured in Studio against the approved film on 2026-12-25.
+local SHADED = 0.9
 -- How soft shadows are. The letters throw theirs toward the camera.
 local SOFTNESS: { [string]: number } = { show = 0.8 }
 -- The color of the yard's lamps at night, and in how many steps they get half as bright: each step touches every lamp.
@@ -336,7 +339,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			Lighting.ColorShift_Top = Color3.new():Lerp(Color3.fromHex(night.tint), dark)
 			Lighting.EnvironmentSpecularScale = mix(day.specular, night.specular, dark)
 			Lighting.EnvironmentDiffuseScale = mix(day.diffuse, 0, dark)
-			expose(mix(day.exposure, night.exposure, dark))
+			expose(mix(day.exposure, night.exposure, dark) - SHADED)
 		end,
 		shot = function(levels, x, seconds, place)
 			local one, other, share = KingpinShots.light(seconds)
