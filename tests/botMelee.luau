@@ -113,12 +113,6 @@ local siblings: { [string]: any } = {
 			return 1
 		end,
 	},
-	Scavenging = {
-		nearest = function() end,
-		held = function()
-			return 0
-		end,
-	},
 	Weapons = {
 		release = function() end,
 		isAirborne = function()
@@ -237,7 +231,7 @@ local function meet(ids: { string }, distance: number, holds: number?): any
 	local mech = newMech(ids, Vector3.zero)
 	local enemy = newMech({ "JunkFrame" }, Vector3.new(0, 0, -distance))
 	driving, way, against, detours = false, true, false, 0
-	Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = holds or math.huge }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4, holds = holds or math.huge }, function()
 		return { mech, enemy }
 	end)
 	return mech, enemy
@@ -350,7 +344,7 @@ for _, ids in { blades, fists } do
 			enemy.blocks[index].CFrame = CFrame.new(side, 0, -distance)
 		end
 		local mech = newMech(ids, Vector3.zero)
-		Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge }, function()
 			return { enemy }
 		end)
 		clock += THINK
@@ -438,7 +432,7 @@ do
 			enemy.blocks[index].CFrame = CFrame.new(x, 0, -distance)
 		end
 		local mech = newMech(ids, Vector3.zero)
-		Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0, holds = math.huge }, function()
 			return { enemy }
 		end)
 		pushes(mech, 1, true)
@@ -499,7 +493,7 @@ do
 		flyer.isFlying = true
 		local walker = newMech({ "JunkFrame" }, Vector3.new(0, 0, case.ground))
 		driving, way, against = false, true, false
-		Bots.add(mech, { miss = 0, reaction = 0.4, repairsBelow = 0, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge }, function()
 			return { mech, flyer, walker }
 		end)
 		clock += THINK
@@ -574,4 +568,26 @@ do
 		leave(mech)
 	end
 end
+-- "The arena closes in" (DESIGN): outside the circle it walks back in first, also a melee bot that is right against its enemy
+-- and hits it. Inside it fights on.
+for _, ids in { blades, fists } do
+	for _, wheels in { false, true } do
+		local mech = meet(ids, 80)
+		driving, against = wheels, true
+		assert(pushes(mech, 2, true))
+		siblings.ArenaStorm.way = function()
+			return Vector3.new(500, 0, 0)
+		end
+		-- It stands still here, so any longer and it would think that it's stuck.
+		for _ = 1, 10 do
+			clock += THINK
+			think(THINK)
+		end
+		assert(mech.direction.X > 0.9, "A melee bot outside the circle stayed on its enemy")
+		siblings.ArenaStorm.way = function() end
+		assert(pushes(mech, 1, true), "It didn't come back to its enemy")
+		leave(mech)
+	end
+end
+
 print("ok: melee bots boost in, stay on the enemy they hit, and go back to keeping their distance")
