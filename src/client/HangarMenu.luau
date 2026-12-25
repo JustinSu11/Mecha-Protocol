@@ -786,6 +786,20 @@ function HangarMenu.columnEnds(): number
 	return if screen and HangarMenu.isOnFoot() then EdgeColumn.ends(screen.X, screen.Y) else 0
 end
 
+-- The buttons of the column at the left edge, with the menu's own, also while they hide.
+function HangarMenu.column(): { TextButton }
+	local column = {}
+	for _, edge in edges do
+		if edge.row then
+			table.insert(column, edge.button)
+		end
+	end
+	if fold then
+		table.insert(column, fold.burger)
+	end
+	return column
+end
+
 -- How far down the open menu reaches, and 0 while it is closed.
 function HangarMenu.foldEnds(): number
 	local made = fold

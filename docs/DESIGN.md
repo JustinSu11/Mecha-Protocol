@@ -1458,7 +1458,7 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 - **A shield ripples** where a shot goes into its bubble: a pale wave spreads over it instead of sparks on the armor, so a shooter sees that the shield took the hit. A shell that bursts shows both. A pilot sees no bubble around their own mech, so a hit on it looks as usual.
 - **Blades, rams, fists and kicks** throw a spray of sparks where the two parts meet, more for a harder hit.
 - **Nothing here shakes the view.** Justin ruled camera shake out.
-- **On phones, from 500 studs away, and for players who asked for less motion,** only the flash, the main shape, the smoke of a blast and the rings are left. Past 1,500 studs nothing shows. With 900 particles in the air, new effects show that lighter version too. With 1,500, new flashes and hits are left out, while bursts, wrecks and abilities still show.
+- **On phones, from 500 studs away, and for players who asked for less motion,** only the flash, the main shape, the smoke of a blast and the rings are left. A mech that explodes keeps its smoke column there too, because its sound lasts more than three seconds (Claude's choice). Past 1,500 studs nothing shows. With 900 particles in the air, new effects show that lighter version too. With 1,500, new flashes and hits are left out, while bursts, wrecks and abilities still show.
 - **A part's own effect wins.** Where a gun has its own hit effect from Danny's agent, that one plays instead on a surface. The one that all guns of a grade shared no longer plays, because the new hits take the color of each gun's set.
 - The ripple and the sparks of a clash haven't been seen in Studio yet.
 

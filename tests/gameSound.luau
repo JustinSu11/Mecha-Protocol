@@ -319,14 +319,23 @@ assert(#heard == 1 and heard[1].name == "Hit", "A railgun's hit is silent until 
 local full = table.clone(GameSound)
 full.list = table.clone(list)
 local number = 0
+local volumes: { [string]: number } = {}
 for name, sound in list do
 	local copy = table.clone(sound)
 	copy.takes = {}
 	for index, take in sound.takes do
 		number += 1
 		copy.takes[index] = { asset = number, volume = take.volume }
+		volumes[`rbxassetid://{number}`] = take.volume
 	end
 	full.list[name] = copy
+end
+-- How loud a sound plays next to the volume of its own recording, since each recording of a machine gun has its own.
+local function share(sound: Heard): number
+	return sound.volume / volumes[sound.id]
+end
+local function isPlain(sound: Heard): boolean
+	return math.abs(share(sound) - 1) < 1e-6
 end
 sounds = client(full)
 -- One shot is heard once, also when it goes on through a part it broke.
@@ -358,19 +367,18 @@ end
 local loud, times = 0, 0
 for shot = 0, 26 do
 	times += fire({ gun = four[shot % 4 + 1] })
-	loud = if heard[1] then heard[1].volume else loud
+	loud = if heard[1] then share(heard[1]) else loud
 	wait(1 / 27)
 end
-local alone = list.MachineGun.takes[1].volume
 assert(times >= 9 and times <= 17, `{times} shots in a second`)
-assert(loud > 1.2 * alone and loud < 1.5 * alone, "Four guns are as loud as one, or far too loud")
+assert(loud > 1.2 and loud < 1.5, "Four guns are as loud as one, or far too loud")
 wait(0.1)
 fire({ gun = four[1] }, { gun = gun("JunkMachineGun", near, enemy) })
-assert(#heard == 2 and heard[2].volume == alone, "One mech's gun silences another's")
+assert(#heard == 2 and isPlain(heard[2]), "One mech's gun silences another's")
 wait(1)
 -- Four machine guns fire 10 times a second, and each of their shots is heard.
 for shot = 0, 9 do
-	assert(fire({ gun = four[shot % 4 + 1] }) == 1 and heard[1].volume == alone, "A shot of four guns is lost")
+	assert(fire({ gun = four[shot % 4 + 1] }) == 1 and isPlain(heard[1]), "A shot of four guns is lost")
 	wait(0.1)
 end
 wait(1)
@@ -379,12 +387,12 @@ wait(0.02)
 assert(fire({ gun = four[2] }) == 0, "Two shots of one mech at once")
 wait(1)
 fire({ gun = four[1] })
-assert(heard[1].volume == alone, "A new burst starts too loud")
+assert(isPlain(heard[1]), "A new burst starts too loud")
 wait(1)
 table.clear(heard)
 for _ = 1, 6 do
 	fire({ gun = left })
-	assert(#heard == 1 and heard[1].volume == alone, "A gun that fires alone loses a shot")
+	assert(#heard == 1 and isPlain(heard[1]), "A gun that fires alone loses a shot")
 	wait(0.15)
 end
 wait(1)
