@@ -42,8 +42,13 @@ for column = math.floor((MIDDLE.X - 6560) / 1100), math.floor((MIDDLE.X + 6560) 
 	for row = math.floor((MIDDLE.Z - 6560) / 1100), math.floor((MIDDLE.Z + 6560) / 1100) do
 		local at = CFrame.new(column * 1100 + 220, 0, row * 1100 + 220)
 		if #pads < SQUADS and (column + row) % 3 == 0 and (at.Position - MIDDLE).Magnitude <= 6560 then
+			-- Every second one says itself which way its lift faces.
+			local faces = #pads % 2 == 1
 			table.insert(pads, {
-				CFrame = at,
+				CFrame = if faces then at * CFrame.Angles(0, math.rad(8 + 90 * (#pads // 2)), 0) else at,
+				GetAttribute = function()
+					return if faces then true else nil
+				end,
 				IsA = function()
 					return true
 				end,
@@ -141,6 +146,25 @@ assert(#sites >= SQUADS, `Only {#sites} places for the lifts of {SQUADS} squads`
 for _, site in sites do
 	local offset = site.Position - MIDDLE
 	assert(Vector3.new(offset.X, 0, offset.Z).Magnitude <= APOTHEM - 580, `A lift comes up {offset} from the middle`)
+end
+-- The first thing a player sees of a match is what is in front of the lift.
+for index, pad in pads do
+	local site
+	for _, item in sites do
+		if (item.Position - pad.CFrame.Position).Magnitude < 1 then
+			site = item
+		end
+	end
+	assert(site, `There is no lift on marked place {index}`)
+	if pad.GetAttribute() then
+		assert(
+			site.LookVector:Dot(pad.CFrame.LookVector) > 0.999,
+			`The lift on place {index} doesn't face the way it says`
+		)
+	else
+		local toMiddle = (MIDDLE - site.Position).Unit
+		assert(site.LookVector:Dot(toMiddle) > 0.7, `The lift on place {index} doesn't face the middle`)
+	end
 end
 -- Without as much work as in the real arena, the time below says nothing.
 assert(rays >= 16000, `Only {rays} rays, so this ground is easier to search than the real one`)

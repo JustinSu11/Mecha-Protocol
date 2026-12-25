@@ -19,7 +19,7 @@ from mathutils import Matrix, Vector
 
 from wrecks import GROW, Wreck, describe, frame, move, pieces, turn
 
-SEGMENTS = 48
+SEGMENTS, SECTORS = 48, 8
 RADIUS = 3104.0
 HALF = math.tan(math.pi / SEGMENTS)
 # The screen's glass in the segment's frame: x0, x1, and the y and z of its lower and of its upper edge.
@@ -36,8 +36,11 @@ DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)
 FLOOR = 4.1
 STEPS, STANDING = 5, 4.6
 NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
-# Bright places of the live picture (its 0 to 1). The ribbon boards are part of the "screen" mesh and show a patch each.
-PATCHES = ((0.49, 0.97), (0.5, 0.8), (0.24, 0.87), (0.19, 0.33))
+# The ribbon boards along the decks shine in the color of their sector (SECTORS in draw.py), so they read as lines of light from
+# the other side, and players know which side it is. Every seventh is white.
+WHITE = 7
+# Where the stairs between the blocks of the crowd are, from -1 to 1 along a segment.
+BLOCKS = (-1, -0.64, -0.3, 0.03, 0.37, 0.7, 1)
 
 
 def hw(y):
@@ -145,24 +148,23 @@ def lower_wall(w):
 def deck(w, k, y, z):
     """One tier of the stands: board, rail, seats with their crowd, tunnel mouths and the shaded walk behind."""
     dice = random.Random(100 + k)
-    for i in range(8):  # the LED ribbon board, glowing
-        t0, t1 = i / 4 - 1, (i + 1) / 4 - 1
-        u, v = PATCHES[(i // 2 + k) % 4]
-        free(
-            w,
-            "screen",
-            [(t0 * hw(y), y, z), (t1 * hw(y), y, z), (t1 * hw(y), y, z + BOARD), (t0 * hw(y), y, z + BOARD)],
-            [(u - 0.012, v - 0.004), (u + 0.012, v - 0.004), (u + 0.012, v + 0.004), (u - 0.012, v + 0.004)],
-        )
+    turn_ = 0.24 if k % 2 else -0.24  # where the ribbon board changes its color
+    for n, (t0, t1) in enumerate(((-1, turn_), (turn_, 1))):
+        quad(w, "light" if (k * 2 + n) % WHITE == 3 else "tier", "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
     shift, seen = dice.random(), k * 0.37
+    # Fans of one color sit together: a third of the blocks belongs to another team, and none of those are side by side.
+    guests = {(k * 2 + 1) % 6, (k * 2 + 4) % 6} if k % 3 else {k % 6}
+    # The stairs between two blocks run a little aside from those of the decks above and below.
+    edges = [t + (dice.uniform(-0.05, 0.05) if abs(t) < 1 else 0) for t in BLOCKS]
 
     def people(a, b):  # a band of the crowd from a = (y, z) up to b
         nonlocal seen
         high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
-        pts = [(-hw(a[0]), *a), (hw(a[0]), *a), (hw(b[0]), *b), (-hw(b[0]), *b)]
-        free(w, "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
+        for n, (t0, t1) in enumerate(zip(edges, edges[1:])):
+            pts = [(t0 * hw(a[0]), *a), (t1 * hw(a[0]), *a), (t1 * hw(b[0]), *b), (t0 * hw(b[0]), *b)]
+            free(w, "fans" if n in guests else "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
         seen += high
 
     # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
@@ -171,6 +173,18 @@ def deck(w, k, y, z):
         y0, z0 = foot[0] + run * i, foot[1] + rise * i
         people((y0, z0), (y0 + run * 0.15, z0 + rise))
         people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
+    for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
+        x, (ya, za), (yb, zb) = t * hw(y), foot, top
+        quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
+    # Phones and torches in the crowd. They sit in groups, and from the other side they show that the stands are full.
+    for n in range(11):
+        x0, row = dice.uniform(-0.95, 0.95) * hw(y), dice.uniform(0, STEPS)
+        for _ in range(dice.randint(3, 13)):
+            x, i = x0 + dice.gauss(0, 11), int(min(max(dice.gauss(row, 1.1), 0), STEPS - 1))
+            if abs(x) > hw(y) - 3:
+                continue
+            size, up = dice.uniform(0.7, 1.15), dice.uniform(1.6, rise - 0.3)
+            rect(w, "tier" if n % 3 == 0 else "light", "calm", x, foot[0] + run * i - 0.25, foot[1] + rise * i + up, size, size)
     on = lambda t: (foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t)
     for x in (-145, -87, -29, 29, 87, 145):  # tunnel mouths, 3 high
         x += (k % 2) * 14 - 7
@@ -270,7 +284,7 @@ def roof(w, lift):
         bar(w, "bone", "steel", (lo, 56, 378 + up(lo)), (hi, 56, 390 + up(hi)), 0.9)
     for i in range(-12, 13):  # floodlights, 5 wide
         x = i * 16
-        rect(w, "bone", "calm", x, 54.8, 373.2 + up(x), 5.0, 3.0)
+        rect(w, "light", "calm", x, 54.8, 372.6 + up(x), 8.0, 4.2)
     for i in range(-3, 4):  # thin ribs under the canopy and struts
         x = i * 58
         bar(w, "bone", "steel", (x, 122, 390 + up(x)), (x, 57, 377 + up(x)), 1.6)
@@ -341,7 +355,7 @@ def screen():
     for i in range(-12, 13):  # seams of the frame's many plates, and small lamps over it
         face("red", i * 12.4, long / 2 + 3.2, 0.7, 6)
         face("red", i * 12.4, -long / 2 - 3.2, 0.7, 6)
-        face("bone", i * 12.4 + 6, long / 2 + 8, 4.5, 2.6, -4)
+        face("light", i * 12.4 + 6, long / 2 + 8, 6.0, 3.2, -4)
     for i in range(1, 16):
         for s in (-1, 1):
             face("red", s * (x1 + 3.2), -long / 2 + i * long / 16, 6, 0.7)
@@ -409,8 +423,60 @@ def tower():
         for k in (-14, 0, 14):
             x = i * 11.6
             w.face(
-                "bone", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-2.2, -2.6), (2.2, -2.6), (2.2, 2.6), (-2.2, 2.6))], 0.0
+                "light", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-3.6, -4.2), (3.6, -4.2), (3.6, 4.2), (-3.6, 4.2))], 0.0
             )
+    return w
+
+
+# Which bars of a digit shine: the top, the two on the right from the top, the bottom, the two on the left from the bottom, and
+# the middle. A 1 also has a foot.
+DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg"}
+
+
+def number(sector):
+    """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
+    w = Wreck(f"StadiumNumber{sector}", seed=3)
+    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+    w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    for s in (-1, 1):  # what holds it on the wall
+        w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
+        for x in (-22, 22):
+            w.box("slate", "steel", (5, 9, 5), move(x, y + 8, foot + tall / 2 + s * 26), cut=0.4)
+    x, z = (
+        (-wide / 2, -wide / 2 + thick, wide / 2 - thick, wide / 2),
+        (0, thick, (tall - thick) / 2, (tall + thick) / 2, tall - thick, tall),
+    )
+    bars = {
+        "a": [(0, 4), (1, 4), (2, 4)],
+        "b": [(2, 4), (2, 3), (2, 2)],
+        "c": [(2, 2), (2, 1), (2, 0)],
+        "d": [(0, 0), (1, 0), (2, 0)],
+        "e": [(0, 0), (0, 1), (0, 2)],
+        "f": [(0, 2), (0, 3), (0, 4)],
+        "g": [(0, 2), (1, 2), (2, 2)],
+    }
+    full = {cell for bar_ in DIGITS[sector] for cell in bars[bar_]}
+    if sector == 1:  # its upright stands in the middle, on a foot, and has a flag
+        x = (-thick * 1.5, -thick / 2, thick / 2, thick * 1.5)
+        full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
+    for column, row in full:
+        (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
+        # The outer corners are cut, as on the back of a jersey.
+        free_ = lambda dx, dz: (column + dx, row + dz) not in full
+        points, cut = [], thick * 0.42
+        for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+                points += [(px, pz - dz * cut), (px - dx * cut, pz)]
+            else:
+                points.append((px, pz))
+        middle = ((x0 + x1) / 2, (z0 + z1) / 2)
+        points.sort(key=lambda q: math.atan2(q[1] - middle[1], q[0] - middle[0]))
+        faces = [points[:4]]
+        if len(points) == 5:
+            half = tuple((a + b) / 2 for a, b in zip(points[3], points[4]))
+            faces.append([points[0], points[3], half, points[4]])
+        for corners in faces:
+            w.face("tier", "calm", [(px, y, pz) for px, pz in corners], 0.0)
     return w
 
 
@@ -438,15 +504,17 @@ def ring():
 
 
 def build():
-    """The three kinds of segments, like build() in wrecks.py."""
-    for make in KINDS.values():
-        segment = make()
-        yield {"group": "edge", **describe(segment, GROW)}, list(pieces(segment, GROW))
+    """The three kinds of segments and the numbers of the sectors, like build() in wrecks.py."""
+    for thing in [make() for make in KINDS.values()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+        yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
 
 
 def places():
     """Where wrecks.luau puts the segments, for `fixed` in wrecks.json."""
     names = {kind: make().name for kind, make in KINDS.items()}
-    for kind, matrix in ring():
+    for i, (kind, matrix) in enumerate(ring()):
         x, y, z, *turned = frame(matrix)
-        yield {"piece": names[kind], "at": [round(v * GROW, 3) for v in (x, y, z)] + turned}
+        # From one screen to the next is one sector, with a color and a number of its own.
+        sector = i // (SEGMENTS // SECTORS) + 1
+        for piece in (names[kind], f"StadiumNumber{sector}"):
+            yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}

@@ -38,7 +38,7 @@ In the picture the screens show a painted fight and sample text. In the game the
 
 ## Numbers
 
-The yard has 847 pieces and about 551,000 triangles in 43 different meshes, the largest with under 5,000. It stood in Studio for the first time on 2026-12-24, in a local copy. Its frame rate is **not measured yet**.
+The yard has 847 pieces and about 551,000 triangles in 53 different meshes, the largest with under 5,000. It stood in Studio for the first time on 2026-12-24, in a local copy. Its frame rate is **not measured yet**.
 
 ## Weak phones
 
@@ -49,8 +49,7 @@ So [yard_far.py](../../models/map/yard_far.py) makes a far backdrop: the fronts,
 - **One picture for all of it.** The script photographs the real pieces, straight on and without light, so far and near look alike.
 - **It hides just inside the plain parts,** on every graphics level. After changing a size of the bays or the yard, render the yard with the backdrop in pink and look for pink.
 - **What hangs over a mech is a piece of its own,** with the tag `Overhead`.
+- **The digits over the gates are ten meshes of the same kind,** cut out along their outline, because Roblox ignores the holes in the picture of a `SpecialMesh`. Every device shows these, near and far. Before that, the signs were blank from 500 studs on at level 1. Text on a part didn't show from there either (both tried in Studio on 2026-12-25).
 - **Mechs that are too far away still vanish.** No backdrop can fix that.
 
-The trick was tried in Studio on 2026-12-24 with a mesh of the lift, blown up to 6,400 studs. At level 1 it is drawn in all eight directions while the camera is inside its box, and not at all once the box starts 700 studs over the camera. The backdrop itself was seen there on 2026-12-25, at levels 1 and 3: a closed ring without holes, and the far bays look like the real ones. On smooth plastic its ground mirrored the sun with a hard edge to the near ground, so it is plaster now. The big screens show their text and mech from about 1,050 studs at level 1, and are black from 4,070.
-
-The signs over the gates are still blank from far away at levels 1 and 3, because each digit is a small mesh of its own.
+The trick was tried in Studio on 2026-12-24 with a mesh of the lift, blown up to 6,400 studs. At level 1 it is drawn in all eight directions while the camera is inside its box, and not at all once the box starts 700 studs over the camera. The backdrop itself was seen there on 2026-12-25, at levels 1 and 3: a closed ring without holes, and the far bays look like the real ones. On smooth plastic its ground mirrored the sun with a hard edge to the near ground, so it is plaster now. The big screens show their text and mech from about 1,050 studs at level 1, and are black from 4,070. The ten digits show over every gate in sight at levels 1, 3 and the highest. **No real phone has shown any of this yet.**

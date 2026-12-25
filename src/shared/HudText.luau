@@ -164,6 +164,14 @@ export type Again = { problem: string?, clock: string?, title: string, sub: stri
 -- Also under the bar of a test drive.
 HudText.TEST_ENDS = "Your test drive ends when your match starts"
 
+-- The line under the queue's clock. `isLeaving` is the last few seconds, when SHOP and the builder are closed already.
+function HudText.meanwhile(isAway: boolean, isLeaving: boolean): string
+	if isLeaving then
+		return ""
+	end
+	return if isAway then HudText.TEST_ENDS else "You can build and shop while you wait"
+end
+
 -- Seconds as minutes and seconds, such as 2:05.
 local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
@@ -758,7 +766,8 @@ function HudText.results(state: State): Results?
 		return nil
 	end
 	local won = earned ~= nil and state.won == true
-	local winner = if state.winner == "" then "Nobody won" else `{state.winner} wins`
+	-- One line beside the title, so a squad is named by its first pilot. Every name ran off the screen.
+	local winner = if state.winner == "" then "Nobody won" else `{HudText.shortWinner(state.winner)} wins`
 	local title = if won then "VICTORY" elseif state.winner == "" or not earned then "MATCH OVER" else "DEFEAT"
 	local xp = state.xp
 	local level = Levels.at(xp)
@@ -840,6 +849,11 @@ function HudText.again(isQueued: boolean, problem: string?, waited: number, stat
 		}
 	end
 	return { problem = nil, clock = clock(waited), title = "Queued", sub = "for the next match" }
+end
+
+-- A squad's score over its bar. Seven digits ran into "YOUR SQUAD" on a phone.
+function HudText.score(score: number): string
+	return if score < 1e6 then UiText.number(score) else string.format("%.2fM", score // 1e4 / 100)
 end
 
 -- The winners of a squad match take too much room on a phone, so this only names the first.

@@ -22,6 +22,7 @@ local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local TopSlot = require(script.Parent:WaitForChild("TopSlot"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
@@ -529,12 +530,12 @@ local function createTeams(parent: ScreenGui): Teams
 				each.track.Size = UDim2.new(1, 0, 0, fit.bar)
 			end
 			local all = own.score + (if rival then rival.score else 0)
-			mine.score.Text = UiText.number(own.score)
+			mine.score.Text = HudText.score(own.score)
 			mine.fill.Size = UDim2.fromScale(if all > 0 then own.score / all else 0, 1)
 			theirs.frame.Visible = rival ~= nil
 			if rival then
 				theirs.name.Text = if rival.alive then "BEST RIVAL" else "OUT"
-				theirs.score.Text = UiText.number(rival.score)
+				theirs.score.Text = HudText.score(rival.score)
 				theirs.fill.Size = UDim2.fromScale(if all > 0 then rival.score / all else 0, 1)
 			end
 		end,
@@ -807,7 +808,11 @@ function Hud.start()
 			-- With weapons out in the yard, a phone has them there.
 			local isArmed = own ~= nil and own:GetAttribute("Armed") == true
 			local onTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			local isCovered = HangarMenu.coversTop()
+			-- The FIGHT plate over a mech is beside them, or below them without the level. A small phone has no room for both.
+			local isBeside = EdgeColumn.hasLevel(screen.X, screen.Y)
+				and FightButton.ends() > 0
+				and screen.X / 2 + FightButton.reach() > screen.X - HangarHead.CARDS
+			local isCovered = isBeside or HangarMenu.coversTop() or TopSlot.takesRoom(screen)
 			goalCard.show(if (isArmed and onTouch) or isCovered then nil else shown.goal, shown.bank)
 			if isArmed or isCovered then
 				tip.show(nil, "")
@@ -865,6 +870,9 @@ function Hud.start()
 			local under = nextMatch.frame.Size.Y.Offset + HEAD_GAP - TopStrip.height()
 			-- On an upright phone the lines are as wide as the screen, so they start below Roblox's buttons.
 			teamRoom = (if isNarrow then math.max(under, 0) else under) - 0.02 * screen.Y
+		end
+		if fighter == nil and step == nil and TopSlot.takesRoom(screen) then
+			lines = {}
 		end
 		-- Below the FIGHT button over a mech, and on an upright screen below the cards at the right.
 		local clear = FightButton.ends()

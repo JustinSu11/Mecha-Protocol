@@ -47,7 +47,7 @@ def raw(w, kind, points, faces):
 def low(w, x, y):
     """How high the hill lies under a place of the giant's frame."""
     p = SEAT @ Vector((x, y, 0))
-    return w.ground(p.x, p.y)
+    return w.ground_at(p.x, p.y)
 
 
 # --- what grows on it -------------------------------------------------------------------------------------------------------
@@ -566,7 +566,7 @@ def fence(w, points, broken=()):
         count = max(1, round(math.hypot(x1 - x0, y1 - y0) / 7))
         for i in range(count):
             p = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) for t in (i / count, (i + 1) / count)]
-            a, b = (METER.inverted() @ Vector((x, y, w.ground(x, y))) for x, y in p)
+            a, b = (METER.inverted() @ Vector((x, y, w.ground_at(x, y))) for x, y in p)
             down = n in broken
             n += 1
             up = Z * (0.12 if down else 1.0)

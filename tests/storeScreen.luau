@@ -146,7 +146,6 @@ local stubs: { [string]: any } = {
 		end,
 	},
 	RobuxPrices = { get = function() end },
-	UiSounds = { play = nothing },
 	TvScale = {
 		size = function()
 			return { X = 1000, Y = 800 }

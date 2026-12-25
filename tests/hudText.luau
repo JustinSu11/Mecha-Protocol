@@ -580,6 +580,10 @@ do
 	base.watching = true
 	local watched = results()
 	assert(watched.watched and watched.title == "MATCH OVER" and watched.line == "Kestrel wins" and watched.big == "")
+	-- A trio's three names don't fit beside the title, so the line names the squad by its first pilot.
+	base.winner = "Dana + Lee + Kim"
+	assert(results().line == "Dana's squad wins", results().line)
+	base.winner = "Kestrel"
 	base.phase = "Fight"
 	assert(HudText.results(base) == nil, "No card during a fight")
 
@@ -685,4 +689,12 @@ assert(title == "Paint your mech" and detail == "Paint it in the builder and sav
 title, detail = tip("Break", nil)
 assert(title == "Reach level 3" and detail == "You get a Rustbox", detail)
 assert(tip("Fight", paint) == nil, "The tip covers the view of a match")
+-- In the last few seconds before the match SHOP and the builder are closed, so the queue doesn't offer them any more.
+assert(string.find(HudText.meanwhile(false, false), "build and shop"))
+assert(HudText.meanwhile(true, false) == HudText.TEST_ENDS)
+assert(HudText.meanwhile(false, true) == "" and HudText.meanwhile(true, true) == "")
 print("ok: HUD text for every phase")
+
+-- A score of seven digits ran into "YOUR SQUAD" on a phone, so from a million it is short.
+assert(HudText.score(999999) == "999,999" and HudText.score(2180) == "2,180" and HudText.score(0) == "0")
+assert(HudText.score(1234567) == "1.23M")

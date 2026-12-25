@@ -24,7 +24,6 @@ local TestDrive = require(script.Parent:WaitForChild("TestDrive"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local TestBar = {}
 
@@ -154,7 +153,6 @@ function TestBar.start()
 		local worked, problem = TestDrive.back()
 		busy = false
 		if not worked then
-			UiSounds.play("Failure")
 			say(problem or "Couldn't go back. Try again.")
 		end
 	end
@@ -182,7 +180,6 @@ function TestBar.start()
 			if sent and worked == true then
 				RevealScreen.show({ id })
 			else
-				UiSounds.play("Failure")
 				say(FAILED)
 			end
 		else

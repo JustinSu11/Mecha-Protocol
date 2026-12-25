@@ -10,6 +10,7 @@ import json
 
 from PIL import Image, ImageDraw
 
+import footing
 import sight as ml
 from standing import *
 
@@ -160,7 +161,10 @@ def try_wall(kind, x, y, t):
     if np.hypot(px - hx - along * (lx - hx), py - hy - along * (ly - hy)).min() < 130 * along[0, 0] + 20:
         why["view"] += 1
         return False
-    M = place(x, y, float(g.min()) - 2, t)
+    M = footing.steadier(kind, place(x, y, float(g.min()) - 2, t), H)
+    if footing.drop(kind, M, H) > footing.HIGHEST:
+        why["foot"] += 1
+        return False
     C = circles_of(wall_made[kind], M)
     if not clear_of(C):
         why["near"] += 1

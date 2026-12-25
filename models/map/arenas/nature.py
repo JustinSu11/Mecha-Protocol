@@ -239,7 +239,7 @@ class Landmark(Wreck):
         i, j = (y + 3200) / cell, (x + 3200) / cell
         return float(nd.map_coordinates(self.heights if of is None else of, [[i], [j]], np.float32, order=1, mode="nearest")[0])
 
-    def ground(self, x, y):
+    def ground_at(self, x, y):
         """How high the ground lies at a place, both as the landmark counts them, in studs."""
         p = self.place @ Vector((x, y, 0))
         return self._height(p.x, p.y) - self.place.translation.z
@@ -248,14 +248,14 @@ class Landmark(Wreck):
         """A frame in meters on the ground at a place in studs. What is `size` meters wide sinks in as far as its lowest
         corner needs, or leans with the ground."""
         r = max(size * 0.57, 1.0)
-        z = [self.ground(x + a * r, y + b * r) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        z = [self.ground_at(x + a * r, y + b * r) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         turn_ = Matrix.Rotation(math.radians(turned), 4, "Z")
         if lean:
             up = Vector(((z[1] - z[0]) / (2 * r), (z[3] - z[2]) / (2 * r), 1)).normalized()
             turn_ = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ turn_
             low = sum(z) / 4
         else:
-            low = min(*z, self.ground(x, y))
+            low = min(*z, self.ground_at(x, y))
         return METER.inverted() @ Matrix.Translation((x, y, low)) @ turn_ @ METER
 
     def footprint(self, x, y, turned=0.0, size=1.0):
@@ -275,7 +275,7 @@ class Landmark(Wreck):
                 rough = self.random.uniform(-0.05, 0.05)
                 px, py = math.cos(a) * 7.2 * (1 + toes) * (far + rough) * size, math.sin(a) * 5.0 * (1 + toes) * (far + rough) * size
                 gx, gy = x + px * c - py * s, y + px * s + py * c
-                points.append((gx, gy, self.ground(gx, gy) + (up + (block if rim else 0)) * size))
+                points.append((gx, gy, self.ground_at(gx, gy) + (up + (block if rim else 0)) * size))
                 dark.append(shade)
                 edge.append(rim * 0.6)
                 crust.append(float(crusted and far > 1))

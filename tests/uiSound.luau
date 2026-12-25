@@ -1,11 +1,14 @@
 --!strict
--- The eyes closed test, from the video Justin sent on 2026-12-21: hovering, pressing, opening, closing, success and
--- failure all sound different, sounds never overlap, and a reward only sounds after the server confirmed it.
+-- Menus make two sounds, hover and press. Justin chose this on 2026-12-25: a sound for a window that opens or closes,
+-- or for what the server answered, would play at the same time as the press. The two sound different and never overlap.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local UiSound = require("../src/shared/UiSound")
 
-local NAMES: { UiSound.Name } = { "Hover", "Press", "Open", "Close", "Success", "Failure" }
+local NAMES: { UiSound.Name } = { "Hover", "Press" }
+for name in UiSound.list do
+	assert(table.find(NAMES, name), `Menus only make hover and press, not {name}`)
+end
 
 -- Each kind has a file of its own, and no two share an upload.
 local files: { [string]: string } = {}
@@ -18,25 +21,19 @@ for _, name in NAMES do
 	files[file] = name
 	assert(entry.asset == 0 or not assets[entry.asset], `{name} uses the upload of {assets[entry.asset]}`)
 	assets[entry.asset] = name
-	assert(name == "Hover" or entry.volume > UiSound.list.Hover.volume, "the hover is the quietest")
+	assert(name == "Hover" or entry.volume > UiSound.list.Hover.volume, "the hover is the quieter one")
 end
 
--- What several things in one frame sound like: a button that opens a window, one that changes the page, and a purchase
--- that closes the window.
-assert(UiSound.pick({ Press = true, Open = true }, nil, 0) == "Open")
-assert(UiSound.pick({ Press = true, Close = true }, nil, 0) == "Close")
-assert(UiSound.pick({ Press = true, Close = true, Open = true }, nil, 0) == "Press")
-assert(UiSound.pick({ Close = true, Open = true, Success = true }, nil, 0) == "Success")
-assert(UiSound.pick({ Press = true, Failure = true }, nil, 0) == "Failure")
+-- What several things in one frame sound like.
+assert(UiSound.pick({ Hover = true, Press = true }, nil, 0) == "Press")
+assert(UiSound.pick({ Hover = true }, nil, 0) == "Hover")
 assert(UiSound.pick({}, nil, 0) == nil)
--- A result is always heard, whatever plays.
+-- A press is always heard, whatever plays.
 for _, name in NAMES do
-	assert(
-		UiSound.pick({ Success = true }, name, 0) == "Success" and UiSound.pick({ Press = true }, name, 5) == "Press"
-	)
+	assert(UiSound.pick({ Press = true }, name, 0) == "Press")
 end
--- Moving on to the next button doesn't cut a result off, and a sweep over a list doesn't rattle.
-assert(UiSound.pick({ Hover = true }, "Success", 0.5) == nil and UiSound.pick({ Press = true }, "Success", 0.1) == nil)
+-- Moving on to the next button doesn't cut a press off, and a sweep over a list doesn't rattle.
+assert(UiSound.pick({ Hover = true }, "Press", 0.1) == nil and UiSound.pick({ Hover = true }, "Press", 0.5) == "Hover")
 assert(UiSound.pick({ Hover = true }, "Hover", 0.01) == nil and UiSound.pick({ Hover = true }, "Hover", 0.2) == "Hover")
 
 -- Play the client's part without Studio.
@@ -198,13 +195,9 @@ for _, each in { early, late } do
 	expect("a gamepad picks a button", "Hover")
 	each.Activated.fire()
 	expect("a press", "Press")
+	each.SelectionGained.fire()
 	each.Activated.fire()
-	UiSounds.play("Open")
-	expect("a press opens a window", "Open")
-	UiSounds.result(true)
-	expect("the server agrees", "Success")
-	UiSounds.result(false)
-	expect("the server refuses", "Failure")
+	expect("a press on the button just picked", "Press")
 end
 input, pointer = "Touch", pointer + 1
 early.MouseEnter.fire()

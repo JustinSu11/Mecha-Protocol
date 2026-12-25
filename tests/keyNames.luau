@@ -59,6 +59,8 @@ names = { ButtonX = "ButtonX", ButtonY = "ButtonY", ButtonL2 = "ButtonLT" }
 assert(KeyNames.pad(Enum.KeyCode.ButtonX) == "X", "an Xbox's X")
 assert(KeyNames.pad(Enum.KeyCode.ButtonY) == "Y", "an Xbox's Y")
 assert(KeyNames.pad(Enum.KeyCode.ButtonL2) == "LT", "an Xbox's left trigger")
+names = { ButtonSelect = "ButtonSelect" }
+assert(KeyNames.pad(Enum.KeyCode.ButtonSelect) == "View", "an Xbox's View")
 names = { ButtonX = "ButtonSquare", ButtonY = "ButtonTriangle", ButtonA = "ButtonCross" }
 assert(KeyNames.pad(Enum.KeyCode.ButtonX) == "Square", "a PlayStation's Square")
 assert(KeyNames.pad(Enum.KeyCode.ButtonY) == "Triangle", "a PlayStation's Triangle")

@@ -393,6 +393,10 @@ local modules: { [string]: any } = {
 	["./Tipping"] = Tipping,
 }
 -- Level ground at 0.
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 	environment = {
 		require = function(name: string)
@@ -405,11 +409,11 @@ local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 			Gravity = 196.2,
 			Blockcast = function(_, start, _, way)
 				return if start.Position.Y + way.Y <= 0
-					then { Position = Vector3.zero, Distance = start.Position.Y - 0.5 }
+					then { Position = Vector3.zero, Distance = start.Position.Y - 0.5, Instance = GROUND }
 					else nil
 			end,
 			Raycast = function(_, from)
-				return { Position = Vector3.new(from.X, 0, from.Z) }
+				return { Position = Vector3.new(from.X, 0, from.Z), Instance = GROUND }
 			end,
 		},
 		RaycastParams = {

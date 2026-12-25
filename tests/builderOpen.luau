@@ -16,10 +16,16 @@ local function anything(): any
 	})
 end
 
-local prompts: any = {
-	Enabled = true,
-	PromptTriggered = { Connect = function() end },
-}
+-- How often the builder turned the prompts off, which it does each time it opens.
+local hidden = 0
+local state: { [string]: any } = { Enabled = true, PromptTriggered = { Connect = function() end } }
+local prompts: any = setmetatable({}, {
+	__index = state,
+	__newindex = function(_, key: string, value: any)
+		hidden += if key == "Enabled" and value == false then 1 else 0
+		state[key] = value
+	end,
+})
 local attributes: { [string]: boolean } = {}
 local mustering: boolean? = nil
 local mech = {
@@ -32,14 +38,7 @@ local remote = {
 		return true
 	end,
 }
-local sounds = 0
-local modules: { [string]: any } = {
-	UiSounds = {
-		play = function(name: string)
-			sounds += if name == "Open" then 1 else 0
-		end,
-	},
-}
+local modules: { [string]: any } = {}
 local function named(): any
 	return {
 		WaitForChild = function(_, name: string)
@@ -93,10 +92,10 @@ Builder.start()
 -- Whether asking for the builder opened it.
 local function opens(): boolean
 	prompts.Enabled = true
-	local before = sounds
-	-- The builder's screen itself can't be drawn here. Its opening sound is as far as this has to get.
+	local before = hidden
+	-- The builder's screen itself can't be drawn here. Turning the prompts off is as far as this has to get.
 	pcall(Builder.open)
-	return sounds > before
+	return hidden > before
 end
 
 assert(opens(), "The builder doesn't open with the mech in its dock")

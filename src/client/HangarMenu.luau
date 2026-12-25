@@ -18,7 +18,6 @@ local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local HangarMenu = {}
@@ -277,6 +276,8 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local isShop = text == "SHOP"
 	button.BackgroundColor3 = if isShop then ShopUi.colors.sell else ShopUi.colors.steel
 	button.BackgroundTransparency = if isShop then 0 else ShopUi.PANEL_FADE
+	-- View selects the lowest of these, so it lands on the shop.
+	button.SelectionOrder = if isShop then -1 else 0
 	-- Leaving is red on every screen.
 	local color = if isShop
 		then ShopUi.colors.sellInk
@@ -397,6 +398,23 @@ local function nameButton(button: TextButton, isNamed: boolean)
 	end
 end
 
+-- Puts a controller's button at the right of a wide button, or beside it, as next to a square one.
+local function placeKey(key: TextLabel, isBeside: boolean)
+	key.AnchorPoint = Vector2.new(if isBeside then 0 else 1, 0.5)
+	key.Position = UDim2.new(1, if isBeside then KEY_GAP else -KEY_GAP, 0.5, 0)
+end
+
+-- In a mech the D-pad switches weapons, so the shop's button names View, which makes Roblox select a button.
+local shopKey: TextLabel? = nil
+local function hintShop(button: TextButton, isOn: boolean)
+	local key = shopKey or ShopUi.key(button, "", KEY_HEIGHT)
+	shopKey = key
+	key.Text = KeyNames.pad(Enum.KeyCode.ButtonSelect)
+	key.Visible = isOn
+	-- Never inside, where it covered the end of "SHOP (300)".
+	placeKey(key, true)
+end
+
 -- Shows and places every button.
 local function arrange()
 	local made = fold
@@ -434,11 +452,14 @@ local function arrange()
 	place(burger, EdgeColumn.MENU)
 	crossBars(burger, isUnfolded)
 	made.dot.Visible = not isUnfolded and hasNews(shown)
-	-- In a mech the D-pad switches weapons.
+	-- In a mech the D-pad switches weapons, so the shop's button shows the way there instead.
 	made.key.Visible = not piloting and not isUnfolded and KeyNames.onPad()
-	local isSquare = burger.Size.X.Offset <= EdgeColumn.HEIGHT
-	made.key.AnchorPoint = Vector2.new(if isSquare then 0 else 1, 0.5)
-	made.key.Position = UDim2.new(1, if isSquare then KEY_GAP else -KEY_GAP, 0.5, 0)
+	placeKey(made.key, burger.Size.X.Offset <= EdgeColumn.HEIGHT)
+	for _, edge in edges do
+		if edge.row == EdgeColumn.SHOP then
+			hintShop(edge.button, piloting and KeyNames.onPad())
+		end
+	end
 	made.back.Visible = isUnfolded
 	local low, far = Vector2.new(math.huge, math.huge), Vector2.zero
 	for at, edge in shown do
@@ -463,7 +484,6 @@ local function foldUp(): boolean
 	local was = isUnfolded
 	if was then
 		isUnfolded = false
-		UiSounds.play("Close")
 		arrange()
 	end
 	return was
@@ -494,7 +514,6 @@ local function makeFold(): Fold
 			return
 		end
 		isUnfolded = true
-		UiSounds.play("Open")
 		arrange()
 		local first: Edge? = nil
 		for _, edge in edges do
@@ -701,9 +720,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function hide()
-		if frame.Visible then
-			UiSounds.play("Close")
-		end
 		frame.Visible = false
 		if opened == frame then
 			opened, hideOpened = nil, nil
@@ -739,7 +755,6 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 					hideName()
 				end
 				Ui.pop(frame)
-				UiSounds.play("Open")
 				Track.screen(name)
 			end
 		end,
@@ -791,6 +806,20 @@ end
 function HangarMenu.columnEnds(): number
 	local screen = if fold then TvScale.size(fold.gui) else nil
 	return if screen and HangarMenu.isOnFoot() then EdgeColumn.ends(screen.X, screen.Y) else 0
+end
+
+-- The buttons of the column at the left edge, with the menu's own, also while they hide.
+function HangarMenu.column(): { TextButton }
+	local column = {}
+	for _, edge in edges do
+		if edge.row then
+			table.insert(column, edge.button)
+		end
+	end
+	if fold then
+		table.insert(column, fold.burger)
+	end
+	return column
 end
 
 -- How far down the open menu reaches, and 0 while it is closed.

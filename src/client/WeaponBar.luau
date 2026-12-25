@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local Carried = require(script.Parent:WaitForChild("Carried"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeptTouch = require(script.Parent:WaitForChild("KeptTouch"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -186,6 +187,10 @@ function WeaponBar.start()
 			return
 		end
 		ContextActionService:BindAction("PickWeapon", function(_, state, input)
+			-- Over an open window the numbers are the window's, such as the shop's tabs.
+			if HangarMenu.isOpen() then
+				return Enum.ContextActionResult.Pass
+			end
 			if state == Enum.UserInputState.Begin then
 				local at = table.find(KEYS, input.KeyCode)
 				if at and table.find(kinds, all[at]) then
@@ -195,6 +200,10 @@ function WeaponBar.start()
 			return Enum.ContextActionResult.Sink
 		end, false, table.unpack(KEYS))
 		ContextActionService:BindAction("NextWeapon", function(_, state, input)
+			-- And the D-pad moves between the window's buttons.
+			if HangarMenu.isOpen() then
+				return Enum.ContextActionResult.Pass
+			end
 			if state == Enum.UserInputState.Begin then
 				local step = if input.KeyCode == Enum.KeyCode.DPadLeft then -1 else 1
 				local mech = current

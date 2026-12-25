@@ -23,7 +23,6 @@ local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local ClanScreen = {}
@@ -212,7 +211,6 @@ function ClanScreen.start()
 	local function say(problem: unknown)
 		note = if type(problem) == "string" then problem else "That didn't work. Try again in a minute."
 		noteUntil = os.clock() + NOTE_TIME
-		UiSounds.play("Failure")
 	end
 
 	-- Reads the clan and the board again if they are old, or right away with `isForced`.
@@ -254,9 +252,7 @@ function ClanScreen.start()
 		render()
 		local ok, answer = ClanLink.ask(action, user)
 		isBusy = false
-		if ok then
-			UiSounds.play("Success")
-		else
+		if not ok then
 			say(answer)
 		end
 		load(true)
@@ -313,7 +309,6 @@ function ClanScreen.start()
 		end
 		isBusy = false
 		if ok then
-			UiSounds.play("Success")
 			typedName, typedTag = "", ""
 		end
 		load(ok)
@@ -370,7 +365,7 @@ function ClanScreen.start()
 	-- A pilot's picture, over their first letter until it has loaded.
 	local function face(row: Frame, user: number, name: string, online: boolean?)
 		local size = pick(34, 26)
-		local square = text(row, string.upper(string.sub(name, 1, 1)), pick(15, 12), fonts.title)
+		local square = text(row, UiText.initial(name), pick(15, 12), fonts.title)
 		square.AnchorPoint = Vector2.new(0, 0.5)
 		square.Position = UDim2.new(0, pick(14, 9), 0.5, 0)
 		square.Size = UDim2.fromOffset(size, size)
@@ -900,7 +895,6 @@ function ClanScreen.start()
 					ClanLink.drop(invite.clan)
 					say(problem)
 				elseif accept then
-					UiSounds.play("Success")
 					tab, isInviting = TABS[1], false
 				end
 				load(accept)

@@ -15,7 +15,6 @@ local PartGoalAsk = require(script.Parent:WaitForChild("PartGoalAsk"))
 local TestDrive = require(script.Parent:WaitForChild("TestDrive"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local PartSheet = {}
 
@@ -252,11 +251,8 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 		busy, problem = true, nil
 		local why = work(id)
 		busy = false
-		if why then
-			UiSounds.play("Failure")
-			if shown == id then
-				problem = why
-			end
+		if why and shown == id then
+			problem = why
 		end
 		draw()
 	end

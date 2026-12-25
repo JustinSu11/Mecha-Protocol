@@ -71,8 +71,8 @@ end
 function LookKit.sources(list, ids, looks)
 	local source = {}
 	for name, piece in list.pieces do
-		-- The far backdrop isn't made of mesh parts (yard_look.luau).
-		if piece.sheet == "far" then
+		-- What shows from far away isn't made of mesh parts (yard_look.luau).
+		if string.match(piece.sheet, "^far") then
 			continue
 		end
 		local part = load(assert(ids[name], `no mesh for {name}`)):Clone()
@@ -94,13 +94,18 @@ function LookKit.sources(list, ids, looks)
 	return source
 end
 
--- A copy of a piece, placed in the axes `frame` as an item of the list's layout says. Nothing of it is solid. "Mark#1" is the first
--- digit of the number of bay `slot`.
-function LookKit.place(source, list, item, frame, slot)
+-- The name of the piece that an item puts at bay `slot`: "Mark#1" is the first digit of its number.
+function LookKit.name(item, slot)
 	local two = string.format("%02d", slot)
 	local name = string.gsub(item.piece, "#(%d)", function(digit)
 		return string.sub(two, tonumber(digit), tonumber(digit))
 	end)
+	return name
+end
+
+-- A copy of a piece, placed in the axes `frame` as an item of the list's layout says. Nothing of it is solid.
+function LookKit.place(source, list, item, frame, slot)
+	local name = LookKit.name(item, slot)
 	local mesh = source[name]
 	local scale = item.scale or 1
 	local stretch = V(scale * (item.wide or 1), scale, scale)

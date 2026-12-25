@@ -14,9 +14,12 @@ local ArenaEdge = {}
 
 -- The wall is this many flat pieces. Each stands on its own stretch of ground, like a fence on a hillside.
 local PIECES = 64
--- The line on the ground has this many pieces, none longer than this, so it follows the hills. They go all the way
--- round a small circle, and lie on the stretch by the camera of a large one, where the wall shows the rest.
-local STEPS, STEP = 128, 60
+-- The line on the ground has this many steps, none longer than this. They go all the way round a small circle, and lie on
+-- the stretch by the camera of a large one, where the wall shows the rest.
+local STEPS, STEP = 96, 60
+-- So many steps by the camera follow every bump and cliff: a step whose middle is farther than this off the ground is
+-- halved, and its halves again, up to so many times. This many pieces are spare for that.
+local FINE, OFF, HALVINGS, SPARE = 48, 3, 4, 88
 -- How far the wall stands above its ground, far over the tallest mech, and how far it reaches into it.
 local HIGH, DEEP = 600, 100
 -- The ground is looked for this far above and below the arena's floor. Hills and pits lie well within it.
@@ -69,6 +72,16 @@ local function resize(item: Part, size: Vector3)
 	end
 end
 
+-- A piece of the line: from which angle to which one of the circle, the ground at both ends, and which way the ground
+-- between them faces.
+type Piece = { from: number, to: number, a: Vector3, b: Vector3, up: Vector3 }
+
+-- Where a part lies on the ground along a piece of the line, 0 = at its start and 1 = at its end.
+local function frameOf(piece: Piece, share: number): CFrame
+	local flat = CFrame.lookAt(piece.a, piece.b, piece.up)
+	return flat.Rotation + piece.a:Lerp(piece.b, share) + flat.UpVector * (LINE_HIGH / 2)
+end
+
 function ArenaEdge.start()
 	local player = Players.LocalPlayer
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
@@ -78,7 +91,7 @@ function ArenaEdge.start()
 	local walls = many(folder, PIECES, PALE, WALL_SEE, Enum.Material.Neon)
 	local rims = many(folder, PIECES, WHITE, 0.1, Enum.Material.Neon)
 	local posts = many(folder, PIECES, WHITE, POST_SEE, Enum.Material.Neon)
-	local lines = many(folder, STEPS, PALE, 0, Enum.Material.Neon)
+	local lines = many(folder, STEPS + SPARE, PALE, 0, Enum.Material.Neon)
 	local stripes = many(folder, STRIPES, Ui.colors.ink, 0, Enum.Material.SmoothPlastic)
 
 	-- The line follows the terrain. Wrecks and roofs stand over it rather than carrying it.
@@ -87,16 +100,19 @@ function ArenaEdge.start()
 	onGround.FilterDescendantsInstances = { workspace.Terrain }
 
 	local drawn, middle = 0, Vector3.zero
-	-- The line's piece `at` goes from ground[at] to ground[at + 1]. Its ends are always at the same places of the circle,
-	-- `every` apart as an angle, and `first` is the one that the line starts from.
-	local ground: { Vector3 } = {}
+	-- The pieces of the line's steps. The steps are always at the same places of the circle, `every` apart as an angle, and
+	-- `first` is the one that the line starts from.
+	local laid: { { Piece } } = {}
 	local first, every = 0, 0
 
-	-- The ground below or above the place on the circle at this angle.
-	local function groundAt(turn: number, radius: number): Vector3
+	-- The ground below or above the place on the circle at this angle, and which way it faces there.
+	local function groundAt(turn: number, radius: number): (Vector3, Vector3)
 		local spot = middle + Vector3.new(math.cos(turn), 0, math.sin(turn)) * radius
 		local hit = workspace:Raycast(spot + Vector3.yAxis * ABOVE, Vector3.yAxis * -(ABOVE + BELOW), onGround)
-		return if hit then hit.Position else spot
+		if hit then
+			return hit.Position, hit.Normal
+		end
+		return spot, Vector3.yAxis
 	end
 
 	-- Puts the wall on the circle.
@@ -130,16 +146,52 @@ function ArenaEdge.start()
 
 	-- Puts the line on the ground.
 	local function drawLine(radius: number)
+		local spare = SPARE
+		local function lay(pieces: { Piece }, whole: Piece, halvings: number)
+			local a, b = whole.a, whole.b
+			local turn = (whole.from + whole.to) / 2
+			local half, up = groundAt(turn, radius)
+			-- Half way up a cliff lies on the straight line, too, so a large drop is always halved.
+			local isRough = (half - a):Cross((b - a).Unit).Magnitude > OFF or math.abs(b.Y - a.Y) > STEP
+			if isRough and halvings > 0 and spare > 0 then
+				spare -= 1
+				lay(pieces, { from = whole.from, to = turn, a = a, b = half, up = up }, halvings - 1)
+				lay(pieces, { from = turn, to = whole.to, a = half, b = b, up = up }, halvings - 1)
+				return
+			end
+			whole.up = up
+			table.insert(pieces, whole)
+		end
+		local ends: { Vector3 } = {}
 		for at = 1, STEPS + 1 do
-			-- The line stands on the ground, so these are the middles of its pieces' ends.
-			ground[at] = groundAt((first + at - 1) * every, radius) + Vector3.yAxis * (LINE_HIGH / 2)
+			ends[at] = groundAt((first + at - 1) * every, radius)
 		end
 		local moved: { BasePart } = {}
 		local frames: { CFrame } = {}
-		for at, line in lines do
-			local a, b = ground[at], ground[at + 1]
-			resize(line, Vector3.new(LINE_WIDE, LINE_HIGH, (b - a).Magnitude + 2))
-			moved[at], frames[at] = line, CFrame.lookAt((a + b) / 2, b)
+		local function put(piece: Piece)
+			local line = lines[#moved + 1]
+			resize(line, Vector3.new(LINE_WIDE, LINE_HIGH, (piece.b - piece.a).Magnitude + 2))
+			table.insert(moved, line)
+			table.insert(frames, frameOf(piece, 0.5))
+		end
+		-- From the camera outwards, so the spare pieces go where they are seen best.
+		for index = 1, STEPS do
+			local at = STEPS // 2 + (if index % 2 == 0 then index // 2 else -(index // 2))
+			local from = (first + at - 1) * every
+			local step = { from = from, to = from + every, a = ends[at], b = ends[at + 1], up = Vector3.yAxis }
+			laid[at] = {}
+			if index <= FINE then
+				lay(laid[at], step, HALVINGS)
+			else
+				laid[at][1] = step
+			end
+			for _, piece in laid[at] do
+				put(piece)
+			end
+		end
+		-- The spare pieces that no hill needs lie inside one that is there anyway.
+		while #moved < #lines do
+			put(laid[STEPS // 2][1])
 		end
 		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
@@ -157,11 +209,18 @@ function ArenaEdge.start()
 		local from = math.floor(turnOfCamera() / apart) - STRIPES // 2
 		for at, item in stripes do
 			local place = (from + at) * apart / every - first
-			local step = math.clamp(math.floor(place) + 1, 1, STEPS)
-			local a, b = ground[step], ground[step + 1]
-			local spot = a:Lerp(b, math.clamp(place - step + 1, 0, 1))
-			resize(item, Vector3.new(LINE_WIDE + 0.4, LINE_HIGH + 0.4, STRIPE))
-			item.CFrame = CFrame.lookAt(spot, spot + (b - a))
+			local pieces = laid[math.clamp(math.floor(place) + 1, 1, STEPS)]
+			local turn = (first + place) * every
+			local on = pieces[#pieces]
+			for _, piece in pieces do
+				if turn < piece.to then
+					on = piece
+					break
+				end
+			end
+			local long = math.min(STRIPE, (on.b - on.a).Magnitude)
+			resize(item, Vector3.new(LINE_WIDE + 0.4, LINE_HIGH + 0.4, long))
+			item.CFrame = frameOf(on, math.clamp((turn - on.from) / (on.to - on.from), 0, 1))
 		end
 	end
 

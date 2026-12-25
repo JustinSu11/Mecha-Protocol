@@ -18,11 +18,15 @@ import numpy as np
 from mathutils import Matrix
 
 import arena_far
+import arena_places
 import flora
+import low_gaps
+import plants
 import small
 import stadium
+import tracks
 import wrecks
-from looks import LOOKS, hexed, usual
+from looks import LOOKS, PLANTS, hexed, usual
 from props import FALLS, made
 
 GROW = wrecks.GROW
@@ -34,6 +38,7 @@ class Tree:
     def __init__(self, kind, index):
         self.kind, self.index, self.name = kind, index, f"Tree{kind.title()}{index + 1}"
         self.solid, self.spots, self.props, self.rocks = [], [], [], []
+        self.ground = self.beam = None
 
     def objects(self):
         made = {}
@@ -137,19 +142,38 @@ def main(name):
         about["meshes"] = painted(meshes)
         add(about, meshes, "large")
     np.savez_compressed(run + "meshes.npz", **kept)
+    # The plants that all maps share, in this map's colors. They come after those of wrecks.json, so these count.
+    colors = dict(zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[name][0], *[PLANTS[name][1]] * 2, PLANTS[name][2])))
+    for group, things in plants.plants():
+        meshes = [
+            {
+                "name": thing.name.split(".")[0],
+                "middle": wrecks.middle([[v * GROW for v in place] for place in wrecks.triangles(thing)[0]]),
+                "material": "Fabric",
+                "color": hexed(colors[color], "Fabric"),
+            }
+            for thing, color in things
+        ]
+        listed.append({"group": "plant", "name": group, "material": "Grass", "solid": [], "scrap": [], "meshes": meshes})
     fixed = []
-    with open(run + "fixed.json") as file:
-        for thing in json.load(file):
+    for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
+        with open(run + path) as file:
+            placed = json.load(file)
+        for thing in placed:
             if thing["kind"] == "wreck":
                 continue  # the game picks those for each match
             x, y, z, *turn = thing["at"]
             at = Matrix((turn[0:3], turn[3:6], turn[6:9])).to_4x4()
             at.translation = (x, y, z)
+            if thing["piece"] == name:
+                solid = [{**box, "frame": at @ box["frame"]} for box in landmark(name).solid]
             at = wrecks.frame(at)
             place = {
                 "piece": names.get(thing["piece"], thing["piece"]),
                 "at": [round(v * GROW, 3) for v in at[:3]] + at[3:],
             }
+            if "ground" in thing:
+                place["ground"] = thing["ground"]
             if "scale" in thing:
                 wide, deep, high = thing["scale"]
                 place["scale"] = [wide, high, deep]
@@ -158,25 +182,37 @@ def main(name):
             fixed.append(place)
             if thing["piece"] == name:
                 fixed.append({**place, "piece": place["piece"] + "Camp"})
-    known = {m["name"] for m in listed} | set(names.values()) | {rock.name for rock in wrecks.boulders()}
+    known = {m["name"] for m in listed} | set(names.values()) | {name for name, _ in tracks.marks()}
+    known |= {rock.name for rock in wrecks.boulders() + wrecks.scatter()}
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
+    ground = arena_places.Land(run + "land.npz")
+    always, high = [solid, *arena_places.standing(ground, fixed)], arena_places.ground_of(ground)
+    blocks, stuck = [], 0
+    for boxes in always:
+        mine = low_gaps.fillers(boxes, high)
+        stuck += low_gaps.left(boxes + mine, high)
+        blocks += mine
+    if stuck:
+        raise ValueError(f"a small mech gets stuck under something on {name}")
     with open(run + "pieces.json", "w") as file:
         json.dump(
             {
                 "colors": {
                     "rock": hexed(look["rock"], "Rock"),
-                    "dust": hexed(look["road"], "Ground"),
-                    "stone": hexed(look["stone"]),
+                    "dust": hexed(look["ground"], "Sand"),
+                    "stone": hexed(look["stone"], "Limestone"),
                 },
                 "models": listed,
                 "fixed": fixed,
+                "fillers": [wrecks.filler(block) for block in blocks],
             },
             file,
             separators=(",", ":"),
         )
-    print(name, len(fixed), "things,", ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items()))
+    told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
+    print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 
 
 if __name__ == "__main__":

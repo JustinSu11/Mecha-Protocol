@@ -16,7 +16,7 @@ What all twelve share: the joints of [the row Justin approved](../references/mec
 | Scaffold Leg, `SalvageQuadLeg` | Square sleeves on four bare tubes | Site yellow and bare steel | None | 16,321 | 13 |
 | Fire Hydrant, `StreetQuadLeg` | A round barrel with a domed cap over the knee | Hydrant red, pale cap, brass | None | 18,214 | 13 |
 | Roadblock, `RiotQuadLeg` | One flat shield, wider than the rest of the leg | Barrier white and orange | None | 15,255 | 13 |
-| Gun Emplacement, `MilitaryQuadLeg` | Three sloped skirts over each other | Olive and bone | None | 14,296 | 13 |
+| Blast Wall, `MilitaryQuadLeg` | Three sloped skirts over each other | Olive and bone | None | 14,296 | 13 |
 | Siege Tower, `SiegeQuadLeg` | Two bare rams between a knee block and one enormous block over the ankle | Slate blue, mud brown and oxblood | None | 15,501 | 13 |
 | War Elephant, `WarlordQuadLeg` | A thick round column with a brow over the knee and a wide ear on each side | Near black, red and orange light | Elephant Guard | 14,987 | 12 |
 | Hanging Mountain, `ColossusQuadLeg` | A mountain with snow, pines and falling water, [made from scratch](from-scratch.md). The picture still shows the older one | Rock, snow and teal light | Living Mountain | 24,894 | 13 |

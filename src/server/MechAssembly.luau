@@ -409,7 +409,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	end
 	MechAssembly.join(mech, build, cubes)
 	local low, high = MechLayout.bounds(build, spots)
-	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height + 2, -(low.z + high.z) / 2))
+	-- Right on the ground: mechs in docks and on lifts are anchored, so nothing would let them drop the last bit.
+	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height, -(low.z + high.z) / 2))
 	return mech
 end
 

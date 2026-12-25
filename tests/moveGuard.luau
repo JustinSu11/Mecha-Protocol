@@ -26,13 +26,19 @@ local function typeOf(value: any): string
 	return if type(value) == "userdata" then "Vector3" elseif type(value) == "table" then "Instance" else type(value)
 end
 
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local raycasts = {
 	Gravity = 196.2,
 	Blockcast = function(_, start: any): any
-		return if onGround then { Position = start.Position - Vector3.yAxis * 16, Distance = 16 } else nil
+		return if onGround
+			then { Position = start.Position - Vector3.yAxis * 16, Distance = 16, Instance = GROUND }
+			else nil
 	end,
 	Raycast = function(_, from: any): any
-		return if onGround then { Position = from - Vector3.yAxis * 16 } else nil
+		return if onGround then { Position = from - Vector3.yAxis * 16, Instance = GROUND } else nil
 	end,
 	GetPartBoundsInBox = function(): { any }
 		local parts = {}

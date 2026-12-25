@@ -213,6 +213,26 @@ assert(isLoading(card) and says() == 1, "a picture without its meshes is shown b
 arrive()
 assert(card.ImageTransparency == 0 and not card:GetAttribute("Loading") and says() == 0, "the picture stays hidden")
 
+-- Roblox may keep the empty picture from before, as on a card in the builder on 2026-12-25. So the model goes in again
+-- once its meshes are here, and that draws it anew.
+local kept = newView()
+local model, puts = holder({ "wing" }), 0
+local parent: any = kept
+setmetatable(model, {
+	__index = function(_, name)
+		return if name == "Parent" then parent else nil
+	end,
+	__newindex = function(_, name, value)
+		assert(name == "Parent")
+		puts += if value == kept and parent == nil then 1 else 0
+		parent = value
+	end,
+})
+Pictures.show(kept, model)
+assert(puts == 0 and isLoading(kept))
+arrive()
+assert(puts == 1 and parent == kept and not isLoading(kept), "the picture isn't drawn again with its meshes")
+
 -- A plain block has nothing to download.
 local block = newView()
 Pictures.show(block, inside(block, {}))

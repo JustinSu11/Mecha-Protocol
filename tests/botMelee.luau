@@ -60,6 +60,10 @@ local services: { [string]: any } = {
 					mech.direction, mech.boosting, mech.facing, mech.sprinting = to, boosting, facing, sprinting
 				end,
 				tipWait = function() end,
+				-- As Buzzsaw brakes, in studs a second each second.
+				braking = function()
+					return 287
+				end,
 				forget = function() end,
 				isFlying = function(mech)
 					return mech.isFlying == true
@@ -228,11 +232,11 @@ local function newMech(ids: { string }, at): any
 end
 
 -- A bot with these parts and its enemy, which stands `distance` studs ahead of it, toward -z. Neither moves.
-local function meet(ids: { string }, distance: number, holds: number?): any
+local function meet(ids: { string }, distance: number, holds: number?, lag: number?): any
 	local mech = newMech(ids, Vector3.zero)
 	local enemy = newMech({ "JunkFrame" }, Vector3.new(0, 0, -distance))
 	driving, way, against, detours = false, true, false, 0
-	Bots.add(mech, { miss = 0, reaction = 0.4, holds = holds or math.huge }, function()
+	Bots.add(mech, { miss = 0, reaction = 0.4, holds = holds or math.huge, lag = lag or 0 }, function()
 		return { mech, enemy }
 	end)
 	return mech, enemy
@@ -345,7 +349,7 @@ for _, ids in { blades, fists } do
 			enemy.blocks[index].CFrame = CFrame.new(side, 0, -distance)
 		end
 		local mech = newMech(ids, Vector3.zero)
-		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge, lag = 0 }, function()
 			return { enemy }
 		end)
 		clock += THINK
@@ -415,12 +419,71 @@ do
 		end
 	end
 end
--- It also cuts off the way of an enemy that moves: a quarter of a second ahead on wheels or tracks, and on legs as long as it
--- takes to get within 60 studs, up to a second. This one walks 100 studs a second and boosts to 140.
+-- It catches enemies that move, although its body follows its steering 0.4 seconds late and its tires can't turn quickly at
+-- full speed. That is how Buzzsaw drove in Studio on 2026-12-25, where it missed by 50 to 80 studs and won 2 of 40 duels. One
+-- on legs circles it as bots do, and a car drives away in a wavy line. Without a lag it gets its blades to each within 25
+-- seconds. The best bot has one, as a pilot does, so it misses more often, and still gets there within a minute 9 times in 10.
+for _, lag in { 0, BotBrain.HARDEST.lag } do
+	local speed, turnRate, tick, late = 275, 2, 1 / 30, 0.35
+	local most, tries, missed = if lag == 0 then 25 else 60, 0, 0
+	for steer, theirs in { strafe = 205, car = 200 } do
+		for _, distance in { 350, 700, 1500 } do
+			for side = -120, 180, 60 do
+				local mech, enemy = meet(blades, 0, nil, lag)
+				mech:SetAttribute("Steer", "car")
+				mech:SetAttribute("Speed", speed)
+				mech:SetAttribute("TurnRate", turnRate)
+				tries += 1
+				enemy:SetAttribute("Steer", steer)
+				driving = true
+				local root, body = mech.PrimaryPart, enemy.PrimaryPart
+				local heading, steered, seconds = math.rad(side), math.rad(side), 0
+				local going = Vector3.zero
+				root.Position = Vector3.new(0, 0, distance)
+				while true do
+					local path = body.Position - root.Position
+					local away = path.Unit
+					local across = Vector3.new(-away.Z, 0, away.X)
+					local sway = 0.7 * math.sin(seconds)
+					local run = if steer == "strafe" then across else away * math.cos(sway) + across * math.sin(sway)
+					body.AssemblyLinearVelocity = run * theirs
+					body.Position += run * theirs * tick
+					body.CFrame = CFrame.new(body.Position)
+					enemy.blocks[1].Position, enemy.blocks[1].CFrame = body.Position, body.CFrame
+					root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, heading, 0)
+					local ahead = root.CFrame.LookVector
+					local far, aside = path:Dot(ahead), path:Cross(ahead).Magnitude
+					if far > 0 and far < 65 and aside < 25 then
+						break
+					end
+					seconds += tick
+					if seconds > most then
+						missed += 1
+						break
+					end
+					clock += tick
+					think(tick)
+					local facing = mech.facing or ahead
+					local off = (math.atan2(-facing.X, -facing.Z) - steered + math.pi) % (2 * math.pi) - math.pi
+					local turn = turnRate * Steering.turn("car", going.Magnitude / speed) * tick
+					steered += math.clamp(off, -turn, turn)
+					heading += (steered - heading) * tick / late
+					local fast = speed * (if mech.sprinting then 1.4 else 1)
+					local wanted = Steering.drive("car", mech.direction, ahead, facing) * fast
+					local change = wanted - going
+					going += if change.Magnitude > 287 * tick then change.Unit * 287 * tick else change
+					root.Position += going * tick
+				end
+				leave(mech)
+			end
+		end
+	end
+	assert(missed <= (if lag == 0 then 0 else tries / 10), `With a lag of {lag} it missed {missed} of {tries}`)
+end
+-- One on legs also cuts off the way of an enemy that moves, for as long as it takes to get within 60 studs, up to a second.
+-- This one walks 100 studs a second and boosts to 140.
 for _, case in
 	{
-		{ steer = "car", far = 300, ahead = 0.25 },
-		{ steer = "tank", far = 300, ahead = 0.25 },
 		{ steer = "strafe", far = 900, ahead = 1 },
 		{ steer = "strafe", far = 130, ahead = 0.5 },
 		{ steer = "strafe", far = 60, ahead = 0 },
@@ -462,7 +525,7 @@ do
 			enemy.blocks[index].CFrame = CFrame.new(x, 0, -distance)
 		end
 		local mech = newMech(ids, Vector3.zero)
-		Bots.add(mech, { miss = 0, reaction = 0, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0, holds = math.huge, lag = 0 }, function()
 			return { enemy }
 		end)
 		pushes(mech, 1, true)
@@ -523,7 +586,7 @@ do
 		flyer.isFlying = true
 		local walker = newMech({ "JunkFrame" }, Vector3.new(0, 0, case.ground))
 		driving, way, against = false, true, false
-		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge }, function()
+		Bots.add(mech, { miss = 0, reaction = 0.4, holds = math.huge, lag = 0 }, function()
 			return { mech, flyer, walker }
 		end)
 		clock += THINK
