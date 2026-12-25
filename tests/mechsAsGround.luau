@@ -22,6 +22,39 @@ local floor = 0
 type Box = { low: any, high: any }
 local mechs: { any } = {}
 
+-- What a box of this size, or a ray without one, hits straight below `at`. What the box already touches doesn't count, as in
+-- Roblox.
+local function castDown(at: any, size: any, way: any, params: any)
+	local bottom, best, item = at.Y - size.Y / 2, -math.huge, nil
+	local function try(low, high, owner)
+		local isUnder = math.abs(at.X - (low.X + high.X) / 2) < (size.X + high.X - low.X) / 2
+			and math.abs(at.Z - (low.Z + high.Z) / 2) < (size.Z + high.Z - low.Z) / 2
+		if isUnder and high.Y <= bottom and high.Y >= bottom + way.Y and high.Y > best then
+			best, item = high.Y, owner
+		end
+	end
+	try(Vector3.new(-1e4, -100, -1e4), Vector3.new(1e4, floor, 1e4), nil)
+	for _, mech in mechs do
+		if not table.find(params.FilterDescendantsInstances, mech) then
+			for _, box: Box in mech.boxes do
+				local root = mech.PrimaryPart.Position
+				try(root + box.low, root + box.high, mech)
+			end
+		end
+	end
+	return if best > -math.huge
+		then {
+			Position = Vector3.new(at.X, best, at.Z),
+			Distance = bottom - best,
+			Instance = {
+				FindFirstAncestorWhichIsA = function()
+					return item
+				end,
+			},
+		}
+		else nil
+end
+
 local environment
 environment = {
 	require = function(name: string)
@@ -32,37 +65,11 @@ environment = {
 	end,
 	workspace = {
 		Gravity = GRAVITY,
-		-- Straight down. What the box already touches doesn't count, as in Roblox.
 		Blockcast = function(_, start, size, way, params)
-			local at = start.Position
-			local bottom, best, item = at.Y - 0.5, -math.huge, nil
-			local function try(low, high, owner)
-				local isUnder = math.abs(at.X - (low.X + high.X) / 2) < (size.X + high.X - low.X) / 2
-					and math.abs(at.Z - (low.Z + high.Z) / 2) < (size.Z + high.Z - low.Z) / 2
-				if isUnder and high.Y <= bottom and high.Y >= bottom + way.Y and high.Y > best then
-					best, item = high.Y, owner
-				end
-			end
-			try(Vector3.new(-1e4, -100, -1e4), Vector3.new(1e4, floor, 1e4), nil)
-			for _, mech in mechs do
-				if not table.find(params.FilterDescendantsInstances, mech) then
-					for _, box: Box in mech.boxes do
-						local root = mech.PrimaryPart.Position
-						try(root + box.low, root + box.high, mech)
-					end
-				end
-			end
-			return if best > -math.huge
-				then {
-					Position = Vector3.new(at.X, best, at.Z),
-					Distance = bottom - best,
-					Instance = {
-						FindFirstAncestorWhichIsA = function()
-							return item
-						end,
-					},
-				}
-				else nil
+			return castDown(start.Position, size, way, params)
+		end,
+		Raycast = function(_, at, way, params)
+			return castDown(at, Vector3.zero, way, params)
 		end,
 	},
 	RaycastParams = {
@@ -125,6 +132,7 @@ local function newMech(x: number, y: number, height: number, wide: number, boxes
 	}
 	local mech = {
 		boxes = boxes,
+		stats = stats,
 		move = move,
 		PrimaryPart = root,
 		GetAttribute = function(_, name: string)
@@ -237,6 +245,23 @@ local before = feetOf(climber)
 floor -= 200
 local top = run(1, climber, Vector3.zero)
 assert(top - before < 12, `It flies {top - before} studs up from the edge`)
+
+-- A car that lands on another mech stays level, however uneven that one is on top. It leaned along its blocks once, pressed
+-- against them and hopped there on its own (Studio, 2026-12-25).
+table.clear(mechs)
+floor = 0
+newMech(0, 1, 100, 60, {
+	{ low = Vector3.new(-30, -100, -30), high = Vector3.new(0, 60, 30) },
+	{ low = Vector3.new(0, -100, -30), high = Vector3.new(30, 50, 30) },
+})
+local car = newMech(0, 165, 20, 40, { { low = Vector3.new(-20, -20, -20), high = Vector3.new(20, 0, 20) } })
+car.stats.Steer = "car"
+local steepest = 1
+for _ = 1, 60 do
+	run(FRAME, car, Vector3.zero)
+	steepest = math.min(steepest, car.PrimaryPart:FindFirstChild("Face").CFrame.UpVector.Y)
+end
+assert(steepest > 0.9999, `It leans {math.deg(math.acos(steepest))} degrees along another mech`)
 print(
 	"ok: legs never push off another mech, one on top of another can walk off, one under another isn't thrown, and none flies off an edge"
 )
