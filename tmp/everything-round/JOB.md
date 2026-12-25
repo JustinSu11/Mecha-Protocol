@@ -85,6 +85,14 @@ mech, which must not leave the mech.
    A card at the top in the middle, with a border in the grade's color, silent, nothing important covered, gone after 10 seconds. Then an announcement from the admin
    window, once in the hangar and once in a match: a silent banner. Do both again on the phone in C.
 
+15d. **Only after the file was built again with the code of 25 December, 08:35 UTC or later** (I say when; the last block of C is a good moment). Five fixes of your finds:
+   - Builder, search "wing", then "rotor", then "cannon", in a fresh start of Play: every card gets its picture within 20 seconds, CINDER WING too, without a click.
+     A card that stays empty: before you click it, print on the client its ViewportFrame's `ImageTransparency`, its attributes and its children.
+   - EVERYONE'S SCORES: your own row comes last without a number.
+   - In the last 3 seconds before a match nothing says "You can build and shop while you wait".
+   - The big screens in the yard: K/D, WINS and MECHS DESTROYED in full, no dots.
+   - Numbers of a part from a thousand up have a comma: "Reaches 2,260 studs".
+
 ## C. Phone, tablet, controller (pick the device BEFORE Play)
 
 16. Smallest iPhone, sideways: hangar with the menu open and shut, builder, a fight with the starter mech and with the flyer (are up and down reachable?),
