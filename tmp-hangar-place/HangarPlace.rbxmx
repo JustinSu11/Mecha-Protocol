@@ -526,6 +526,16 @@ end
 	["YardDrainInner"] = 133368783014233,
 	["YardDrainOuter"] = 95869240539708,
 	["YardFar.Color"] = 138085518828527,
+	["YardFar0"] = 135011056890461,
+	["YardFar1"] = 75269088926887,
+	["YardFar2"] = 102947390731093,
+	["YardFar3"] = 97354986403764,
+	["YardFar4"] = 100051245729637,
+	["YardFar5"] = 134355332022208,
+	["YardFar6"] = 140438481726204,
+	["YardFar7"] = 125800409361303,
+	["YardFar8"] = 94853121634027,
+	["YardFar9"] = 85319045258160,
 	["YardFarBays"] = 111798241584509,
 	["YardFarOver"] = 121225802824129,
 	["YardFarStage"] = 85080232684093,
@@ -2114,8 +2124,8 @@ end
 function LookKit.sources(list, ids, looks)
 	local source = {}
 	for name, piece in list.pieces do
-		-- The far backdrop isn't made of mesh parts (yard_look.luau).
-		if piece.sheet == "far" then
+		-- What shows from far away isn't made of mesh parts (yard_look.luau).
+		if string.match(piece.sheet, "^far") then
 			continue
 		end
 		local part = load(assert(ids[name], `no mesh for {name}`)):Clone()
@@ -2137,13 +2147,18 @@ function LookKit.sources(list, ids, looks)
 	return source
 end
 
--- A copy of a piece, placed in the axes `frame` as an item of the list's layout says. Nothing of it is solid. "Mark#1" is the first
--- digit of the number of bay `slot`.
-function LookKit.place(source, list, item, frame, slot)
+-- The name of the piece that an item puts at bay `slot`: "Mark#1" is the first digit of its number.
+function LookKit.name(item, slot)
 	local two = string.format("%02d", slot)
 	local name = string.gsub(item.piece, "#(%d)", function(digit)
 		return string.sub(two, tonumber(digit), tonumber(digit))
 	end)
+	return name
+end
+
+-- A copy of a piece, placed in the axes `frame` as an item of the list's layout says. Nothing of it is solid.
+function LookKit.place(source, list, item, frame, slot)
+	local name = LookKit.name(item, slot)
 	local mesh = source[name]
 	local scale = item.scale or 1
 	local stretch = V(scale * (item.wide or 1), scale, scale)
@@ -2456,12 +2471,17 @@ local HIDDEN = {
 -- The strip below each screen: its size, and its middle in the axes of the bay that the screen looks at.
 local STRIP, STRIP_AT = V(460, 34, 1), V(0, 194, 268)
 
--- A piece of the far backdrop (yard_far.py), in the axes `frame`. Only a SpecialMesh gets as wide as the hangar, and Roblox draws it
--- on every device because its box is all around the camera. The part itself stands where the game looks for it.
-local function far(list, ids, item, frame)
-	local at = V(table.unpack(item.at))
+-- The picture of each sheet that a far piece can have.
+local PICTURES = { far = "YardFar.Color", farMarks = "BayMarks.Color" }
+
+-- A piece of the far backdrop or a digit over a gate (yard_far.py), in the axes `frame`. Only a SpecialMesh gets as wide as the
+-- hangar, and Roblox draws it on every device because its box is all around the camera. The part itself stands where the game looks
+-- for it. `aside` moves the mesh to the side.
+local function far(list, ids, item, frame, slot)
+	local at, name = V(table.unpack(item.at)), LookKit.name(item, slot)
+	local piece = list.pieces[name]
 	local part = Instance.new("Part")
-	part.Name = item.piece
+	part.Name = name
 	part.Anchored, part.CastShadow = true, false
 	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 	part.Size = Vector3.one
@@ -2470,10 +2490,10 @@ local function far(list, ids, item, frame)
 	part.Material = Enum.Material.Plaster
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.FileMesh
-	mesh.MeshId = `rbxassetid://{ids[item.piece]}`
-	mesh.TextureId = `rbxassetid://{ids["YardFar.Color"]}`
+	mesh.MeshId = `rbxassetid://{ids[name]}`
+	mesh.TextureId = `rbxassetid://{ids[PICTURES[piece.sheet]]}`
 	mesh.Scale = Vector3.one * item.scale
-	mesh.Offset = V(table.unpack(list.pieces[item.piece].middle)) * item.scale - at
+	mesh.Offset = V(table.unpack(piece.middle)) * item.scale + V(item.aside or 0, 0, 0) - at
 	mesh.Parent = part
 	if item.over then
 		part:AddTag("Overhead")
@@ -2508,7 +2528,7 @@ return function(list, ids)
 		end
 		for _, item in list.layouts.Far do
 			for slot = item.first, Plan.BAYS, item.every do
-				far(list, ids, item, Plan.axes(yard, slot)).Parent = look
+				far(list, ids, item, Plan.axes(yard, slot), slot).Parent = look
 			end
 		end
 		for index = 1, 4 do
@@ -2600,15 +2620,23 @@ return {
 		YardFarBays = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
 		YardFarOver = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
 		YardFarStage = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "far" },
+		YardFar0 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar1 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar2 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar3 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar4 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar5 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar6 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar7 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar8 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
+		YardFar9 = { size = { 1150.5, 163.625, 1150.5 }, middle = { 0.25, 80.6875, 0.25 }, sheet = "farMarks" },
 	},
 	layouts = {
 		Yard = {
 			{ piece = "YardGate", first = 1, every = 1, at = { 0, 0, 3202.0 }, turn = 180 },
 			{ piece = "YardGateOver", first = 1, every = 1, at = { 0, 0, 3202.0 }, turn = 180, over = true },
 			{ piece = "YardRoof", first = 1, every = 1, at = { 0, 0, 3202.0 }, turn = 0.0, over = true },
-			{ piece = "Mark#1", first = 1, every = 1, at = { 33, 412, 3142.4 }, turn = 180, scale = 0.82, over = true },
 			{ piece = "Mark#1", first = 1, every = 1, at = { 62, 0.8, 2782.0 }, turn = 180, scale = 2.2, flat = true },
-			{ piece = "Mark#2", first = 1, every = 1, at = { -33, 412, 3142.4 }, turn = 180, scale = 0.82, over = true },
 			{ piece = "Mark#2", first = 1, every = 1, at = { -62, 0.8, 2782.0 }, turn = 180, scale = 2.2, flat = true },
 			{ piece = "YardTower", first = 1, every = 2, at = { 0, 0, 3202.0 }, turn = 180, seam = true },
 			{ piece = "YardTowerGlass", first = 1, every = 2, at = { 0, 0, 3202.0 }, turn = 180, seam = true },
@@ -2673,6 +2701,8 @@ return {
 			{ piece = "YardFarBays", first = 1, every = 2, at = { 0, 0, 0 }, turn = 0, scale = 8 },
 			{ piece = "YardFarOver", first = 1, every = 2, at = { 315.3695, 420, 3202.0 }, turn = 0, scale = 8, over = true },
 			{ piece = "YardFarStage", first = 1, every = 32, at = { 0, 0, 0 }, turn = 0, scale = 8 },
+			{ piece = "YardFar#1", first = 1, every = 1, at = { 33, 412, 3142.4 }, turn = 0, scale = 8, aside = 33, over = true },
+			{ piece = "YardFar#2", first = 1, every = 1, at = { -33, 412, 3142.4 }, turn = 0, scale = 8, aside = -33, over = true },
 		},
 	},
 }
