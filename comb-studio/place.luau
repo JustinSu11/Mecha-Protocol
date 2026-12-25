@@ -40,8 +40,16 @@ for _, thing in patches.at(map, { "StarterPlayer", "StarterPlayerScripts" }):Get
 	end
 end
 local images = patches.at(map, { "ReplicatedStorage", "Shared", "FxImages" })
-local _, ids = images.Source:gsub("rbxassetid://%d+", "")
-assert(ids == 19, `19 uploaded pictures expected, FxImages has {ids}`)
+-- Until the two new pictures are uploaded, this copy reads them from a folder of Studio.
+for _, name in { "HexShard", "Hexagon" } do
+	if not images.Source:find(`{name} = `, 1, true) then
+		local line = `\t{name} = "rbxasset://textures/mecha-comb-test/{name}.png",\n`
+		patches.patch(images, "\tJet1 = ", line .. "\tJet1 = ")
+		print("from the Studio folder:", name)
+	end
+end
+local _, ids = images.Source:gsub("rbxasset", "")
+assert(ids == 19, `19 pictures expected, FxImages has {ids}`)
 
 -- The test stops the clock of the honeycombs, keeps particles for longer, and can pretend to be a phone.
 local client = patches.at(map, { "StarterPlayer", "StarterPlayerScripts", "Client" })

@@ -23,6 +23,8 @@ Justin approved both on 2026-12-25 at 08:08 UTC: he picked "Yes, on hits too" on
 
 ## Part 2: the look
 
+If the upload waits, do the look first: copy the two files into a new folder `content\textures\mecha-comb-test` of the Studio version that runs (look the path up), before you open the window. `place.luau` then says `from the Studio folder: Hexagon` and uses them from there, in this local copy only. This worked for the 17 other pictures. Delete that folder when you are done.
+
 7. `rojo build default.project.json -o code.rbxl` (`~/.rokit/bin`), then `lune run comb-studio/place.luau <map copy> code.rbxl comb-test.rbxl`. Close the window from step 3 without saving, then open `comb-test.rbxl` in a window of your own. Start a playtest with one player.
 8. Wait for `COMB stage ready` (server), `COMB ready`, `SHIELDS ready` and `COMBSPEED ready`. Then wait 30 seconds, so that the pictures load.
 9. For each name: on the **client**, `workspace:SetAttribute("CombShow", name)`, wait for `COMB READY <name>`, and take the still **within 20 seconds** of it. The effect stands still meanwhile.
