@@ -77,7 +77,7 @@ local ROLL = {
 	{ "BuildingSite", 0 },
 	{ "TrainWreck", 1 },
 }
-function Look.roll(yard)
+local function put(yard, list, turn)
 	local Map = require(script.Parent.Map)
 	local old = yard.Arena:FindFirstChild("Layout")
 	if old then
@@ -86,16 +86,25 @@ function Look.roll(yard)
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
 	layout:SetAttribute("Sky", "Clear")
-	for index, choice in ROLL do
+	for index, choice in list do
 		local module = ServerStorage.ScrapyardKit.Modules[choice[1]]:Clone()
 		module.Name = string.format("Slot%02d", index)
 		module:SetAttribute("Slot", index)
 		module:SetAttribute("ModuleId", choice[1])
-		module:SetAttribute("QuarterTurns", choice[2])
-		module:PivotTo(CFrame.new(middleOf(yard) + Map.sites[index]) * CFrame.Angles(0, choice[2] * math.pi / 2, 0))
+		if turn == math.pi / 2 then
+			module:SetAttribute("QuarterTurns", choice[2])
+		end
+		module:PivotTo(CFrame.new(middleOf(yard) + Map.sites[index]) * CFrame.Angles(0, choice[2] * turn, 0))
 		module.Parent = layout
 	end
 	layout.Parent = yard.Arena
+end
+function Look.roll(yard)
+	put(yard, ROLL, math.pi / 2)
+end
+-- The wrecks as in the critic's drawings, turned by any angle.
+function Look.critic(yard, list)
+	put(yard, list, 1)
 end
 
 -- Puts another module on one site, for a look at the two that a roll leaves out.

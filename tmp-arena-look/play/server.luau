@@ -14,6 +14,7 @@ local Trial = ReplicatedStorage:WaitForChild("ArenaPlay")
 local Builds = require(Trial.builds)
 local Paths = require(Trial.paths)
 local Scenes = require(Trial.scenes)
+local Critic = require(Trial.critic)
 local Look = require(ServerStorage.NewArena.Look)
 local Map = require(ServerStorage.NewArena.Map)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
@@ -311,7 +312,8 @@ local function drive(name)
 end
 
 -- 3. The fight: every bot for itself, from the 32 lift places. A wrecked one comes back at its place.
-local BOTS, FIGHT = 32, 150
+-- 16 is what the speed limits are for. Set ArenaBots on Workspace in Edit for another number.
+local BOTS, FIGHT = workspace:GetAttribute("ArenaBots") or 16, 150
 local wrecked, away = 0, false
 local function targets()
 	local list = {}
@@ -477,13 +479,11 @@ local function placeOf(plan)
 	local way = pivot.LookVector
 	return CFrame.lookAt(pivot.Position, pivot.Position + V(way.X, 0, way.Z))
 end
-local function scene(name)
+local function perform(name, plan, place)
 	for _, thing in cast do
 		thing:Destroy()
 	end
 	table.clear(cast)
-	local plan = assert(Scenes[name], `there is no scene {name}`)
-	local place = placeOf(plan)
 	for index, one in plan.mechs do
 		local build = BotBuilds.painted(BotBuilds.list[usualBot()], BotBuilds.COATS[(index + 2) % #BotBuilds.COATS + 1])
 		-- The foot models end about 2 studs over the lowest point of a leg, so without this the mech floats in a picture.
@@ -511,11 +511,37 @@ local function scene(name)
 		table.insert(cast, body)
 		say(`scene {name}: the pilot is {string.format("%.1f", size.Y)} studs tall`)
 	end
+end
+local function scene(name)
+	local plan = assert(Scenes[name], `there is no scene {name}`)
+	local place = placeOf(plan)
+	perform(name, plan, place)
 	local from, at = place * plan.from, place * plan.at
 	from = V(from.X, groundAt(from.X, from.Z) + plan.from.Y, from.Z)
 	at = V(at.X, from.Y - plan.from.Y + plan.at.Y, at.Z)
 	focus.Position = from
 	workspace:SetAttribute("ViewAt", at)
+	workspace:SetAttribute("ViewWide", plan.wide)
+	workspace:SetAttribute("ViewFrom", from)
+end
+
+-- The places that the critic saw as drawings, with the same wrecks on the same sites: "crit:near". "look:near" leaves
+-- out the mech and the pilot, for the speed test.
+local rolled
+local function critic(name, alone)
+	local plan = assert(Critic.views[name], `the critic has no view {name}`)
+	if rolled ~= plan.roll then
+		rolled = plan.roll
+		Look.critic(yard, Critic.rolls[plan.roll])
+	end
+	if not alone then
+		perform(name, plan, CFrame.new(middle))
+	end
+	local from = middle + plan.from
+	-- The camera of a player's mech never ends up in the ground.
+	from = V(from.X, math.max(from.Y, (groundAt(from.X, from.Z) or from.Y) + 5), from.Z)
+	focus.Position = from
+	workspace:SetAttribute("ViewAt", middle + plan.at)
 	workspace:SetAttribute("ViewWide", plan.wide)
 	workspace:SetAttribute("ViewFrom", from)
 end
@@ -715,6 +741,11 @@ workspace:GetAttributeChangedSignal("ArenaView"):Connect(function()
 		follow = bot
 		return
 	end
+	local how, drawn = string.match(tostring(view), "^(%a+):([%w_]+)$")
+	if how == "crit" or how == "look" then
+		critic(drawn, how == "look")
+		return
+	end
 	local shown = typeof(view) == "string" and string.match(view, "^scene:(%w+)$")
 	if shown then
 		scene(shown)
@@ -865,5 +896,7 @@ workspace:GetAttributeChangedSignal("ArenaSpeed"):Connect(function()
 	end
 	workspace:SetAttribute("SpeedOf", nil)
 	workspace:SetAttribute("ArenaSpeed", nil)
-	say("SPEED done")
+	say(
+		`SPEED done with {#targets()} mechs, the server uses {round(game:GetService("Stats"):GetTotalMemoryUsageMb())} MB`
+	)
 end)

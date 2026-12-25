@@ -59,7 +59,9 @@ task.spawn(function()
 				end
 			end
 			print(
-				`ARENATEST the player's side has {count} meshes, the farthest {math.round(farthest)} studs off, and {#smallParts()} parts of small things`
+				`ARENATEST the player's side has {count} meshes, the farthest {math.round(farthest)} studs off, and {#smallParts()} parts of small things, {math.round(
+					game:GetService("Stats"):GetTotalMemoryUsageMb()
+				)} MB in all`
 			)
 		end
 	end

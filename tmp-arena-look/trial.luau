@@ -63,7 +63,7 @@ local folder = add("Folder", "NewArena", nil, storage)
 add("ModuleScript", "Map", "Map.luau", folder)
 add("ModuleScript", "Look", "Look.luau", folder)
 local play = add("Folder", "ArenaPlay", nil, shared)
-for _, name in { "builds", "paths", "scenes" } do
+for _, name in { "builds", "paths", "scenes", "critic" } do
 	add("ModuleScript", name, `play/{name}.luau`, play)
 end
 add("Script", "ArenaPlayServer", "play/server.luau", server)
