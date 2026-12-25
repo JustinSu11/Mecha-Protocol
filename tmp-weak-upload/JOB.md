@@ -33,7 +33,8 @@ meshes are missing.
    `Built <n>, failed <n>` at the end. They keep the IDs, so if one stops or some meshes fail, close your window without saving, open it
    again, and it goes on with the missing ones. If a prompt appears or Roblox refuses an upload, stop and report the exact words. When all
    plugins of the round are through, close your window **without saving** and take the round's plugins out of the folder.
-5. Write down the version number again after the last round. No plugin of ours may stay in the folder, because it loads in every Studio window.
+5. Write down the version number again after the last round. No plugin of ours may stay in the folder, because it loads in every Studio window. (In any other place these
+   plugins do nothing: they only start by themselves in the shared place, and no longer answer the build signal `BuildKitModels` of other jobs.)
 6. Write `ids.txt`: one line for each mesh, `MESH MilitaryQuadLeg.Primary.Shin 123...`, from the Output or from the Studio log files. Check it
    against `names.txt`: 3,897 names, no ID twice. Commit it alone to a new branch `tmp/weak-upload-2-ids` and push it. No pull request. Push it
    after every round too, so nothing gets lost.
