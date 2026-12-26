@@ -462,6 +462,29 @@ def engine(w):
     wagon(w, "engine")
 
 
+# The strokes of a digit, as on a display: each from (x, z) to (x, z) in a digit that is 1 wide and 2 high.
+STROKES = {"4": (((0, 2), (0, 1)), ((0, 1), (1, 1)), ((1, 2), (1, 0))), "7": (((0, 2), (1, 2)), ((1, 2), (0.3, 0)))}
+
+
+def number(w, digits, frame):
+    """Pale digits on a dark plate that faces -Y."""
+    w.box("slate", "calm", (3.6, 0.1, 2.5), frame)
+    for i, digit in enumerate(digits):
+        x = (i - (len(digits) - 1) / 2) * 1.6 - 0.5
+        for (x0, z0), (x1, z1) in STROKES[digit]:
+            w.bar("bone", "calm", frame @ Vector((x + x0, -0.09, z0 - 1)), frame @ Vector((x + x1, -0.09, z1 - 1)), 0.34, 0.1)
+
+
+def warning(w, frame):
+    """A pale triangle with a dark exclamation mark, on a wall that faces -Y."""
+    w.box("slate", "calm", (3.6, 0.1, 2.5), frame)
+    w.face(
+        "bone", "calm", [frame @ Vector(p) for p in ((-1.25, -0.07, -1.0), (1.25, -0.07, -1.0), (0.05, -0.07, 1.15), (-0.05, -0.07, 1.15))]
+    )
+    for high, z in ((0.85, 0.05), (0.26, -0.68)):
+        w.box("slate", "calm", (0.28, 0.1, high), frame @ move(0, -0.1, z))
+
+
 def wagon(w, kind):
     """A freight wagon of 16 meters or, for kind "engine", a locomotive of 20."""
     long = 20 if kind == "engine" else 16
@@ -485,7 +508,9 @@ def wagon(w, kind):
         w.box("any", "ribbed", (15.6, 2.9, 2.9), move(0, 0, 3.05), ends="calm", bare="b")
         for side in (-1, 1):
             w.box("any", "steel", (2.6, 0.12, 2.6), move(0, side * 1.5, 3))
-            w.box("bone", "code", (1.9, 0.06, 1.9), move(-side * 4.6, side * 1.48, 3.1))
+        # Beside the door a number on one side and a warning on the other, built from shapes that read from far away.
+        number(w, "47", turn(0) @ move(4.6, -1.5, 3.1))
+        warning(w, turn(180) @ move(4.6, -1.5, 3.1))
     else:  # open, with scrap in it
         for side in (-1, 1):
             w.box("any", "ribbed", (15.6, 0.16, 2.2), move(0, side * 1.4, 2.7))
@@ -659,6 +684,14 @@ def digger(w):
     w.pipe("slate", "steel", (3.1, -0.45, 5.7), (4.1, -0.45, 6.6), 0.14, 1, 5)
     w.pipe("bone", "calm", (4.1, -0.45, 6.6), (5.0, -0.45, 6.4), 0.08, 1, 5)
     w.pipe("slate", "steel", (5.4, -0.45, 5.9), (7.4, -0.45, 4.1), 0.1, 1, 5)
+    # A bracket from the arm to each end of the two cylinders that lie over it.
+    for on_arm, end in (
+        ((3.2, 5.0), (3.1, 5.7)),
+        ((4.6, 5.8), (5.0, 6.4)),
+        ((5.3, 5.1), (5.4, 5.9)),
+        ((7.2, 3.45), (7.4, 4.1)),
+    ):
+        w.bar("any", "calm", (on_arm[0], -0.45, on_arm[1]), (end[0], -0.45, end[1]), 0.5, 0.36, cut=0.04)
     scoop = move(7.6, -0.45, 2.3) @ turn(-28, "Y")
     w.box("slate", "steel", (1.3, 1.4, 1.2), scoop, (0.75, 1), cut=0.05)
     for y in (-0.5, 0, 0.5):

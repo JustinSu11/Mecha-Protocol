@@ -175,10 +175,16 @@ local CLIMB, STEPS, TREAD = 0.8, 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
--- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
--- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
-local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
-local DEEP, RIM, ROUND = 5, 1.8, 5
+-- A footprint (FOOT in rocks.py, here 1.55 times as large): a heel, a short sole and three toes, each a line with round ends from
+-- (ahead, aside) to (ahead, aside) and half its width, in studs. The side toe stands for both. It is this deep, and the earth around
+-- it was pushed up this high in places.
+local FOOT = {
+	{ -13.3, 0, -11.8, 0, 6 },
+	{ -4, 0, -4, 2.8, 4.2 },
+	{ -3.7, 0, 10.2, 0, 4 },
+	{ -3.7, 3.1, 5.6, 9.9, 3.6 },
+}
+local DEEP, RIM = 5, 1.8
 -- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
 local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
 -- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
@@ -368,10 +374,11 @@ local function pressed(across, along)
 			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
 			local out = math.huge
 			for _, part in FOOT do
-				-- A sole has round corners.
-				local past, over = math.abs(u - part[1]) - part[2] + ROUND, v - part[3] + ROUND
-				local corner = math.sqrt(math.max(past, 0) ^ 2 + math.max(over, 0) ^ 2)
-				out = math.min(out, corner + math.min(math.max(past, over), 0) - ROUND)
+				local long, side = part[3] - part[1], part[4] - part[2]
+				local share =
+					math.clamp(((u - part[1]) * long + (v - part[2]) * side) / (long * long + side * side), 0, 1)
+				local du, dv = u - part[1] - share * long, v - part[2] - share * side
+				out = math.min(out, math.sqrt(du * du + dv * dv) - part[5])
 			end
 			if out < 9 then
 				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)
