@@ -281,67 +281,101 @@ def pine(seed, height, width, tiers, lean, bare=0.0):
     return make
 
 
-def burnt(seed, height, kind):
+def dead(seed, height, form, socks=False):
+    """A dead tree with real branches: tall with a broken crown (0), three trunks from one foot (1), snapped off (2) or fallen, with its
+    stump beside it (3). socks: a pale crust of minerals around its foot."""
+
     def make():
         t = Tree(seed)
         r, H = t.r, height
-        fork = Vector((r.uniform(-0.03, 0.03) * H, 0, H * 0.38))
-        t.tube(
-            [(0, 0, -4), (0, 0, 2.2), (0.03 * H, -0.02 * H, H * 0.18), fork],
-            [H * 0.105, H * 0.078, H * 0.058, H * 0.05],
-            9,
-            flare=1.3,
-            tip=False,
-            jag=1.5,
-            cap_role="leaf2",
-        )
-        if kind:
-            prongs = [[(-0.17, 0.02, 0.68), (-0.16, 0.0, 1.0)], [(0.14, -0.02, 0.56), (0.26, -0.04, 0.74)]]
-        else:
-            prongs = [[(-0.11, 0, 0.60), (-0.24, 0.03, 0.80)], [(0.09, 0.02, 0.66), (0.07, 0.0, 0.98)]]
-        for i, (m, e) in enumerate(prongs):
-            m, e = Vector(m) * H, Vector(e) * H
-            a = fork + Vector(((-1 if i == 0 else 1) * H * 0.022, 0, -H * 0.05))
-            t.tube([a, m, e], [H * 0.042, H * 0.032, H * 0.022], 7, tip=False, jag=H * 0.1, cap_role="leaf2")
-            for n in range(3):
-                s = a.lerp(m, 0.65 + 0.3 * n) if n < 2 else m.lerp(e, 0.55)
-                way = Vector(
-                    ((-1 if (i + n) % 2 == 0 else 1) * r.uniform(0.6, 1), r.uniform(-0.8, 0.8), r.uniform(0.25, 0.8))
-                ).normalized()
-                L = H * r.uniform(0.13, 0.23)
-                elbow = s + way * L * 0.6
-                end = elbow + (way + Vector((r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4), 0.9))).normalized() * L * 0.5
+        steps, sides, share = (6, 4, 3, 2), (10, 7, 5, 3), (0.0, 0.62, 0.56, 0.5)
+
+        def grow(start, way, long, wide, level, boughs, snapped=False, lift=0.35, crust=0.0):
+            """One crooked limb, and thinner ones that leave it: the farther out, the steeper and the shorter."""
+            points, radii, way = [Vector(start)], [wide], Vector(way).normalized()
+            count = steps[level]
+            for n in range(1, count + 1):
+                bend = 0.1 if level == 0 and n < 3 else 0.3
+                way = (way + Vector((r.uniform(-bend, bend), r.uniform(-bend, bend), lift * 0.35))).normalized()
+                points.append(points[-1] + way * long / count)
+                radii.append(wide * (1 - (0.5 if snapped else 0.72) * n / count))
+            t.tube(
+                points,
+                radii,
+                sides[level],
+                tip=not snapped,
+                jag=wide * 0.9 if snapped else 0,
+                cap_role="leaf2",
+                flare=0.5 if level == 0 else 0,
+            )
+            if crust and socks:  # the crust follows the trunk and ends in a ragged edge
+                up = [points[0], points[0].lerp(points[1], 0.45), points[1], points[1].lerp(points[2], crust)]
                 t.tube(
-                    [s, elbow, end],
-                    [H * 0.027, H * 0.018, H * 0.008],
-                    5,
-                    tip=n != 1,
-                    jag=0 if n != 1 else H * 0.035,
-                    cap_role="leaf2",
+                    up,
+                    [wide * w for w in (1.75, 1.45, 1.17, 1.02)],
+                    11,
+                    role="leaf2",
+                    flare=0.5,
+                    tip=False,
+                    jag=wide * 1.5,
                 )
-                side = Vector((-way.y, way.x, r.uniform(0.1, 0.6))).normalized() * (1 if n % 2 else -1)
-                t.tube(
-                    [
-                        elbow,
-                        elbow + side * L * 0.28 + Vector((0, 0, L * 0.1)),
-                        elbow + side * L * 0.45 + Vector((0, 0, L * 0.34)),
-                    ],
-                    [H * 0.011, H * 0.007, H * 0.002],
-                    4,
+            if level == 3:
+                return
+            turn = r.uniform(0, 6.28)
+            for n in range(boughs):
+                at = 0.42 + 0.5 * (n + 0.5) / boughs
+                spot = at * count
+                base = points[int(spot)].lerp(points[int(spot) + 1], spot % 1)
+                along = (points[int(spot) + 1] - points[int(spot)]).normalized()
+                a = turn + n * 2.4
+                out = along.orthogonal().normalized()
+                out = (Matrix.Rotation(a, 3, along) @ out + along * r.uniform(0.35, 0.8)).normalized()
+                thick = radii[int(spot)] * share[level + 1] * r.uniform(0.85, 1.15)
+                grow(
+                    base,
+                    out,
+                    long * r.uniform(0.42, 0.62) * (1.1 - 0.35 * at),
+                    thick,
+                    level + 1,
+                    (3, 2, 0)[level],
+                    r.random() < 0.3,
                 )
-                t.tube([end, end + Vector((way.x * L * 0.25, way.y * L * 0.25, L * 0.12))], [H * 0.006, H * 0.002], 4)
-        # jagged stubs of lost limbs on the trunk
-        for z, a in ((0.17, 2.2), (0.28, 5.3)):
-            s = Vector((0.03 * H * z * 4, -0.01 * H, H * z))
-            way = Vector((math.cos(a), math.sin(a), 0.55))
-            t.tube([s, s + way * H * 0.085], [H * 0.028, H * 0.016], 6, tip=False, jag=H * 0.035, cap_role="leaf2")
-        # a torn splinter standing at the fork
-        t.tube(
-            [fork + Vector((0, H * 0.02, -3)), fork + Vector((0.02 * H, H * 0.035, H * 0.09))],
-            [H * 0.025, H * 0.005],
-            4,
-            role="leaf2",
-        )
+
+        if form == 0:  # tall, its crown broken
+            grow((0, 0, -4), (0.05, 0, 1), H * 0.92, H * 0.075, 0, 6, True, crust=0.2)
+        elif form == 1:  # low and wide: three trunks from one foot
+            for k in range(3):
+                grow(
+                    (0, 0, -4),
+                    (math.cos(k * 2.1 + 0.4) * 0.55, math.sin(k * 2.1 + 0.4) * 0.55, 1),
+                    H * r.uniform(0.6, 0.8),
+                    H * 0.055,
+                    0,
+                    3,
+                    k == 1,
+                    crust=0.1,
+                )
+        elif form == 2:  # snapped off, with the boughs that are left
+            grow((0, 0, -4), (-0.04, 0.03, 1), H * 0.55, H * 0.1, 0, 3, True, crust=0.6)
+        else:  # fallen, held up by its boughs, and its stump beside it
+            grow((-0.5 * H, 0, 0.09 * H), (1, 0.05, 0.02), H, H * 0.085, 0, 5, True, 0.0)
+            t.tube(
+                [(-0.47 * H, 0, 0.09 * H), (-0.54 * H, 0, 0.09 * H)],
+                [H * 0.1, H * 0.09],
+                10,
+                tip=False,
+                jag=H * 0.07,
+                cap_role="leaf2",
+            )
+            t.tube(
+                [(-0.72 * H, 0.08 * H, -4), (-0.72 * H, 0.08 * H, 1), (-0.72 * H, 0.08 * H, 0.17 * H)],
+                [H * 0.17, H * 0.12, H * 0.09],
+                10,
+                flare=0.6,
+                tip=False,
+                jag=H * 0.08,
+                cap_role="leaf2",
+            )
         return t.meshes()
 
     return make
@@ -689,37 +723,6 @@ def poplar(seed, height):
     return make
 
 
-def bare_tree(seed, height):
-    """A dead tree: a crooked gray trunk and bare forked limbs."""
-
-    def make():
-        t = Tree(seed)
-        r, H = t.r, height
-        top = Vector((H * 0.08, 0, H * 0.72))
-        mid = Vector((-H * 0.02, H * 0.02, H * 0.38))
-        t.tube(
-            [(0, 0, -4), (0, 0, 2.2), mid, top],
-            [H * 0.085, H * 0.065, H * 0.04, H * 0.02],
-            7,
-            flare=1.2,
-            tip=False,
-            jag=H * 0.07,
-        )
-        for k in range(7):
-            a, share = k * 2.4, 0.4 + 0.085 * k
-            start = mid.lerp(top, max(share - 0.4, 0) / 0.6)
-            out = Vector((math.cos(a), math.sin(a), r.uniform(0.3, 0.9))).normalized()
-            elbow = start + out * H * r.uniform(0.18, 0.26)
-            end = elbow + (out + Vector((r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4), 0.8))).normalized() * H * 0.2
-            t.tube([start, elbow, end], [H * 0.026, H * 0.015, 0.001], 4)
-            t.tube(
-                [elbow, elbow + Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0.5)) * H * 0.13], [H * 0.012, 0.001], 3
-            )
-        return t.meshes()
-
-    return make
-
-
 def brain(seed, radius):
     """A brain coral: a low dome cut by winding grooves, pale on the ridges and rose in the grooves."""
 
@@ -824,10 +827,10 @@ KINDS = {
         meadow_tree(31, 58, 0.36, 0.66, 8),
         meadow_tree(7, 76, 0.26, 0.64, 7),
         meadow_tree(44, 42, 0.5, 0.64, 9),
-        bare_tree(19, 56),
+        dead(19, 56, 0),
     ],
     "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
-    "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
+    "burnt": [dead(4, 62, 0), dead(12, 46, 2)],
     # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
     "crystal": [crystals(3, 126, 5, 1.1, 0.9), crystals(8, 44, 9, 2.2, 1.2), crystals(21, 86, 4, 1.9, 1.6, TAU / 4)],
     "coral": [
