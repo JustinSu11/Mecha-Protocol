@@ -16,32 +16,35 @@ from small import *
 from draw import METER, Wreck, along
 
 KINDS = {
-    "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
-    # The water is a murky green with pale foam, and neither glows. Only the streaks and the hot heart are Neon, which comes
-    # out 1.7 times brighter, so their colors are dark.
-    "murk": dict(code="#4a8034", rough=0.3),
-    "froth": dict(code="#b9dd8a", rough=0.5),
-    "acid": dict(code="#3f860f", rough=0.3, glow=1.5),
-    # The mineral lips of the basins, as at Dallol: sulfur yellow under the pale salt.
-    "sulfur": dict(code="#b39440", rough=0.7, grain=0.16),
-    "rust": dict(code="#9c6230", rough=0.75, grain=0.16),
-    # The lighter water at the edge of a pool, and the wet black rock inside the mouth.
-    "shallow": dict(code="#6fa53c", rough=0.3),
-    "wet": dict(code="#20221a", rough=0.15),
+    # Gray mineral, and the same with a yellow-green hue on the rims, as on the picture that was approved. Both are Roblox's
+    # rock: plastic shines white against the sun.
+    "rock": dict(code="#686b60", rough=0.75, grain=0.14),
+    "bed": dict(code="#7c7a41", rough=0.75, grain=0.14),
+    # Neon comes out 1.7 times brighter and glows, so its lime is dark.
+    "acid": dict(code="#478a0b", rough=0.3, glow=1.5),
 }
 # The burnt trees of this map are charcoal and ash gray. Black forks looked like cut paper.
 flora.COLORS["burnt"] = {"wood": "#5a534f", "leaf2": "#aea59a"}
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
 WHERE = (70 * math.cos(math.radians(TURNED)) + 45 * math.sin(math.radians(TURNED)), 70 * math.sin(math.radians(TURNED)) - 45 * math.cos(math.radians(TURNED)))
-# The rings of basins from the foot up: how far out their middles lie (as a share of how far the mound may reach), how high
-# their rims are, how many there are and how wide they are.
-RINGS = [(0.83, 20, 12, 34, 62), (0.66, 56, 10, 30, 55), (0.53, 98, 9, 26, 50), (0.41, 136, 7, 24, 42), (0.29, 180, 6, 24, 40), (0.22, 232, 5, 22, 34), (0.2, 264, 4, 20, 30)]
-# The mouth that the lead's particles rise from: its middle on the map in plan units, and how wide it is.
-MOUTH = (56.1, -19.4, 500.0, 44.0)
-# The mouth in the landmark's own frame, and two old vents beside it that are dry: x, y, how high, how wide below and on top.
-VENT = (-22, 10, 432, 64, 26)
-DRY_VENTS = [(46, -30, 300, 42, 13), (-62, -44, 252, 36, 11)]
+# The terraces from the foot up: how far out the middles of their basins lie (as a share of how far the mound may reach), how
+# high their rims are, how many there are and how wide they are. Few and broad, so the basins of one terrace run into each other.
+RINGS = [(0.66, 30, 7, 70, 96), (0.5, 68, 6, 58, 80), (0.33, 106, 5, 50, 66), (0.16, 146, 4, 42, 54)]
+# The three vents in the landmark's own frame: x, y, how high and how wide the mouth is. The tall one first. The southwest,
+# where the first picture looks from, sees them side by side.
+VENTS = [(-24, 14, 396, 22), (62, -52, 322, 13), (-10, -48, 270, 12)]
+# The mouths that the game's particles rise from: their middles on the map in plan units, and how wide they are.
+MOUTHS = [
+    (
+        round(WHERE[0] + x * math.cos(math.radians(TURNED)) - y * math.sin(math.radians(TURNED)), 1),
+        round(WHERE[1] + x * math.sin(math.radians(TURNED)) + y * math.cos(math.radians(TURNED)), 1),
+        68.0 + high,
+        wide,
+    )
+    for (x, y, high, _), wide in zip(VENTS, (44.0, 24.0, 22.0))
+]
+MOUTH = MOUTHS[0]
 
 
 class Mound(Landmark):
@@ -80,7 +83,7 @@ def basins():
             far = min(reach(a) * share * pick.uniform(0.86, 1.08), reach(a) - size * 0.95)
             found.append(
                 dict(x=math.cos(a) * far, y=math.sin(a) * far, out=a, size=size, high=high + pick.uniform(-15, 15),
-                     deep=pick.uniform(4, 9), dry=pick.random_sample() < 0.3, lip=pick.uniform(0, 1),
+                     deep=pick.uniform(3, 5.5), dry=pick.random_sample() < 0.3, lip=pick.uniform(0, 1),
                      phase=pick.uniform(0, 7, 4), seed=pick.randint(1000))
             )  # fmt: skip
     return sorted(found, key=lambda b: b["high"])
@@ -113,45 +116,49 @@ def terraces(r, found):
         wall = np.maximum(out - rim + inset, r.z - high)
         r.d = np.minimum(r.d, wall.astype(np.float32))
         # Its hollow, cut out of whatever stands there: the higher basins that come later stand in it and break its edge.
-        hollow = np.maximum(np.maximum(out - rim + 5.5, high - b["deep"] - r.z), r.z - high - 16)
+        hollow = np.maximum(np.maximum(out - rim + 10.0, high - b["deep"] - r.z), r.z - high - 16)
         r.d = np.maximum(r.d, -hollow.astype(np.float32))
 
 
-def cones(r):
+def spires(r):
+    """Three knotty vents on the top terrace: each has a waist, a swollen head and lumps where the water built it up."""
     top = Rock(tuple(r.low), tuple(r.low + (np.array(r.d.shape) - 1) * r.step), r.step, seed=67)
     pick = top.random
-    x, y, high, wide, mouth = VENT
-    top.limb([(0, 0, -10, 140), (0, 0, 70, 104), (-6, 3, 170, 68), (-14, 6, 270, 45), (x, y, high - 80, 34)], 30)
-    for vx, vy, vhigh, vwide, vmouth in [VENT, *DRY_VENTS]:
-        foot = (vx * 0.4, vy * 0.4, 90)
-        vwide *= 0.85
-        middle = (vx * 1.1, vy * 0.8, 90 + (vhigh - 90) * 0.55)
-        top.limb([(*foot, vwide * 1.25), (*middle, vwide * 0.74), (vx, vy, vhigh - 30, vmouth * 1.2), (vx, vy, vhigh - 5, vmouth * 1.1)], 12)
-        for _ in range(26):  # knobs and hanging crusts where the water built it up
-            t, a = pick.uniform(0.08, 0.93), pick.uniform(0, 2 * math.pi)
-            far = vwide * (1.05 - 0.6 * t)
-            px, py, z = vx * (0.5 + 0.5 * t) + math.cos(a) * far, vy * (0.5 + 0.5 * t) + math.sin(a) * far, 90 + (vhigh - 100) * t
-            size = pick.uniform(8, 17) * (1.15 - 0.55 * t)
-            top.limb([(px, py, z, size), (px + math.cos(a) * 3, py + math.sin(a) * 3, z - size * 1.6, size * 0.4)], 5)
-    top.warp(48, 7)
-    top.layers((9, 26), 3.4, (0.06, -0.04), 14)
-    top.wear(((38, 4.5), (15, 2.6), (8, 1.1)))
-    for vx, vy, vhigh, _, vmouth in [VENT, *DRY_VENTS]:  # their open mouths, ragged
+    for n, (vx, vy, high, mouth) in enumerate(VENTS):
+        fx, fy = vx * 0.6, vy * 0.6
+        thick = (1.0, 0.82, 0.8)[n]
+        foot = 100
+        up = lambda t: foot + (high - foot) * t
+        top.limb(
+            [
+                (fx, fy, foot, 72 * thick),
+                (vx * 0.8, vy * 0.8, up(0.22), 56 * thick),
+                (vx * 0.95, vy * 0.95, up(0.48), 34 * thick),
+                (vx * 1.1, vy, up(0.62), 41 * thick),
+                (vx, vy, up(0.78), 26 * thick),
+                (vx, vy, up(0.9), 32 * thick),
+                (vx, vy, high - 6, mouth * 1.05),
+            ],
+            9,
+        )
+        for _ in range(14 if n == 0 else 9):
+            t, a = pick.uniform(0.15, 0.9), pick.uniform(0, 2 * math.pi)
+            far = (58 - 34 * t) * thick
+            px, py, z = fx + (vx - fx) * t + math.cos(a) * far, fy + (vy - fy) * t + math.sin(a) * far, up(t)
+            size = pick.uniform(11, 19) * (1.1 - 0.45 * t) * thick
+            top.limb([(px, py, z, size), (px - math.cos(a) * 4, py - math.sin(a) * 4, z - size * 2.0, size * 0.55)], 6)
+    # One ridge ties the tall vent to the one on its right.
+    a, b = VENTS[0], VENTS[1]
+    top.limb([(a[0], a[1], 225, 30), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 188, 24), (b[0], b[1], 225, 26)], 14)
+    top.warp(48, 5)
+    top.layers((14, 34), 2.2, (0.06, -0.04), 14)
+    top.wear(((34, 3.6), (14, 2.0)))
+    for vx, vy, high, mouth in VENTS:  # their open mouths, ragged
         turn = np.arctan2(top.y - vy, top.x - vx)
-        ragged = vmouth * (0.86 + 0.14 * np.sin(turn * 3 + vhigh) + 0.08 * np.sin(turn * 7))
-        deep = 46 if vhigh == high else 18
-        d = np.hypot(top.x - vx, top.y - vy) - ragged * np.clip(0.45 + 0.55 * (top.z - (vhigh - deep)) / deep, 0.3, 1.15)
-        top.cut(np.maximum(d, (vhigh - deep) - top.z), 3)
+        ragged = mouth * (0.72 + 0.12 * np.sin(turn * 3 + high) + 0.07 * np.sin(turn * 7))
+        d = np.hypot(top.x - vx, top.y - vy) - ragged
+        top.cut(np.maximum(d, (high - 14) - top.z), 3)
     r.add(top.d, 8.0)
-
-
-def surface(r, cx, cy, z, a, far=260.0):
-    """How far from an upright axis the rock's skin lies, at one height and angle."""
-    out = np.arange(far, 0, -0.8)
-    p = np.stack([cx + np.cos(a) * out, cy + np.sin(a) * out, np.full(len(out), z)])
-    at_ = (p - r.low[:, None]) / r.step
-    inside = np.nonzero(nd.map_coordinates(r.d, at_, order=1, mode="nearest") < 0)[0]
-    return float(out[inside[0]]) if len(inside) else 0.0
 
 
 def solid_at(r, p):
@@ -159,8 +166,16 @@ def solid_at(r, p):
     return nd.map_coordinates(r.d, ((np.array(p) - r.low) / r.step)[:, None], order=1, mode="nearest")[0] < 0
 
 
+def top_of(r, x, y):
+    """How high the highest rock stands over a place, or nothing."""
+    z = np.arange(455, -22, -1.0)
+    p = np.stack([np.full(len(z), x), np.full(len(z), y), z])
+    inside = np.nonzero(nd.map_coordinates(r.d, (p - r.low[:, None]) / r.step, order=1, mode="nearest") < 0)[0]
+    return float(z[inside[0]]) if len(inside) else None
+
+
 def ribbon(w, kind, rows):
-    """A sheet of water through rows of points across it."""
+    """A sheet through rows of points across it."""
     n = len(rows[0])
     points = [p for row in rows for p in row]
     triangles = []
@@ -171,204 +186,124 @@ def ribbon(w, kind, rows):
     mesh(w, kind, points, triangles)
 
 
-def rims(w, r, found):
-    """The rim of each basin, none as thick as the next one and nowhere the same all round: a crest of pale salt, and under
-    it a ragged curtain of sulfur, or of rust where it dried."""
-    for b in found:
-        run = []
-        kind = "rust" if b["dry"] and b["seed"] % 2 else "sulfur"
-        for i in range(73):
-            t = i * math.pi / 36
-            high = b["high"]
-            thick = 3 * max(0.0, math.sin(t * 2 + b["phase"][1]) * 0.6 + math.sin(t * 5 + b["phase"][2]) * 0.3 + b["lip"])
-            thick = min(3.0, thick)
-            # Where a higher basin stands in it or a lower one was cut through it, there is no rim.
-            there = not solid_at(r, at(b, t, 3.0, high + 4)) and solid_at(r, at(b, t, 3.5, high - 3))
-            if there and thick > 0.25:
-                wide, up = 1.2 + 1.9 * thick, 0.5 + 0.9 * thick
-                drip = 2 + 4 * thick * abs(math.sin(t * 17 + b["seed"]) * math.sin(t * 7 + b["seed"] * 2))
-                run.append([at(b, t, -0.4, high - 2 - drip), at(b, t, -1.6, high - 0.6), at(b, t, wide * 0.3, high + up), at(b, t, wide + 2.5, high - 1.2)])
-            if (not there or thick <= 0.25 or i == 72) and run:
-                if len(run) > 2:
-                    ribbon(w, kind, [row[:2] for row in run])
-                    ribbon(w, "crust", [row[1:] for row in run])
-                run = []
-
-
 def pools(w, r, found):
-    """What lies in the basins: green water in most, pale dried crust in the others, and bubbles in three sizes."""
-    pick = w.random
-    for b in found:
-        level = b["high"] - b["deep"] * (0.95 if b["dry"] else 0.4)
-        if b["dry"]:
-            level = b["high"] - b["deep"] + 0.7
-        rings = (0.0, 0.34, 0.64, 1.0)
+    """Acid stands in more than half of the basins."""
+    for k, b in enumerate(found):
+        if b["dry"] and k % 3:
+            continue
+        level = b["high"] - b["deep"] * 0.4
         n = 30
         points = []
-        for share in rings[1:]:
+        for share in (0.5, 1.0):
             for i in range(n):
                 t = i * 2 * math.pi / n
-                far = (float(outline(b, t)) - 4.0) * share
+                far = (float(outline(b, t)) - 6.0) * share
                 points.append(Vector((b["x"] + math.cos(t) * far, b["y"] + math.sin(t) * far, level)))
         middle = len(points)
         points.append(Vector((b["x"], b["y"], level)))
-        wet_tris, edge_tris = [], []
-        floored = [solid_at(r, (p.x, p.y, b["high"] - b["deep"] - 2.5)) for p in points]
+        floored = [solid_at(r, (p.x, p.y, b["high"] - b["deep"] - 2.5)) and not solid_at(r, (p.x, p.y, level + 3)) for p in points]
+        tris = []
         for i in range(n):
             j = (i + 1) % n
-            for k, tris in ((0, None),):
-                if floored[middle] and floored[i] and floored[j]:
-                    wet_tris.append((middle, i, j))
-            for ring, tris in ((0, wet_tris), (1, edge_tris)):
-                a, c = ring * n + i, ring * n + j
-                d, e = a + n, c + n
-                for tri in ((a, d, e), (a, e, c)):
-                    if all(floored[v] for v in tri):
-                        tris.append(tri)
-        if b["dry"]:
-            mesh(w, "crust", points, wet_tris + edge_tris)
-            continue
-        mesh(w, "murk", points, wet_tris)
-        mesh(w, "shallow", points, edge_tris)
-        for size in (4.6, 2.6, 2.6, 1.3, 1.3, 1.3, 1.3):
-            t, far = pick.uniform(0, 2 * math.pi), pick.uniform(0.1, 0.72)
-            x, y = b["x"] + math.cos(t) * outline(b, t) * far, b["y"] + math.sin(t) * outline(b, t) * far
-            if solid_at(r, (x, y, b["high"] - b["deep"] - 2.5)) and not solid_at(r, (x, y, level + 3)):
-                bubble(w, x, y, level + 0.2, size * pick.uniform(0.8, 1.2))
+            for tri in ((middle, i, j), (i, n + i, n + j), (i, n + j, j)):
+                if all(floored[v] for v in tri):
+                    tris.append(tri)
+        if tris:
+            mesh(w, "acid", points, tris)
 
 
-def bubble(w, x, y, z, size):
-    """A low dome on the water, with a small bright cap."""
-    for kind, wide, up, lift in (("shallow", 1.0, 0.45, -0.2), ("froth", 0.34, 0.2, 0.34)):
-        points = [Vector((x + math.cos(k * math.pi / 5) * size * wide, y + math.sin(k * math.pi / 5) * size * wide, z + size * lift)) for k in range(10)]
-        mesh(w, kind, points + [Vector((x, y, z + size * (lift + up)))], [(k, (k + 1) % 10, 10) for k in range(10)])
+def skin(r, cx, cy, z, a, far):
+    """How far from an upright axis the rock's outer side lies, at one height and angle."""
+    out = np.arange(far, 0, -1.0)
+    p = np.stack([cx + np.cos(a) * out, cy + np.sin(a) * out, np.full(len(out), z)])
+    inside = np.nonzero(nd.map_coordinates(r.d, (p - r.low[:, None]) / r.step, order=1, mode="nearest") < 0)[0]
+    return float(out[inside[0]]) if len(inside) else 0.0
 
 
-def falls(w, r, found):
-    """Where a basin runs over, its water hangs down the wall into what lies below, and leaves a splash there."""
-    pick = w.random
-    for b in found:
-        if b["dry"]:
-            continue
-        for _ in range(1 if pick.random() < 0.6 else 0):
-            t = b["out"] + pick.uniform(-0.8, 0.8)
-            high = b["high"]
-            if solid_at(r, at(b, t, 3.0, high + 4)) or not solid_at(r, at(b, t, 3.5, high - 3)):
-                continue
-            wide = pick.uniform(3.5, 8) / b["size"]
-            rows, last, before = [], {}, 0.0
-            for i in range(30):
-                z = high - 0.4 - (i - 1) * 4.5 if i else high - b["deep"] * 0.4
-                row = []
-                for j, off in enumerate((-1.0, 0.0, 1.0)):
-                    u = t + off * wide * (1 + 0.012 * i) + 0.03 * math.sin(i * 0.9 + b["seed"])
-                    if i == 0:
-                        far = float(outline(b, u)) - 7
-                    elif i == 1:
-                        far = float(outline(b, u)) + 0.7
-                        z = high + 1.0
-                    else:
-                        skin = surface(r, b["x"], b["y"], z, u, last[j] + 10) + 1.2 + (0.8 if not off else 0)
-                        far = max(skin, last[j])
-                    last[j] = far
-                    row.append(Vector((b["x"] + math.cos(u) * far, b["y"] + math.sin(u) * far, z)))
-                # Where the skin jumps outward, the water has come onto the basin below.
-                if i > 2 and (last[1] - before > 7 or z < w.ground_at(row[1].x, row[1].y) + 1):
-                    break
-                before = last[1]
-                rows.append(row)
-            if len(rows) < 4:
-                continue
-            ribbon(w, "murk", rows)
-            ribbon(w, "shallow", [[left.lerp(mid, 0.6) + (mid - Vector((b["x"], b["y"], mid.z))).normalized() * 0.7, mid + (mid - Vector((b["x"], b["y"], mid.z))).normalized() * 1.3] for left, mid, _ in rows[1:]])
-            end = rows[-1][1]
-            ground = w.ground_at(end.x, end.y)
-            puddle(w, end.x, end.y, pick.uniform(7, 13), None if end.z < ground + 6 else end.z, "murk")
+def stream(w, r, vent, angle, far, wide, phase):
+    """Acid that wells over the lip of a vent and runs down to the foot in one piece: it clings to the vent's side, then
+    lies on the terraces and drops over each rim, grows wider on the way and ends in a pool."""
+    vx, vy, high, mouth = vent
+    shares = (-1.0, -0.4, 0.4, 1.0)
+
+    def half(t):
+        return (3.5 + wide * t**0.9) * (1 + 0.2 * math.sin(t * 19 + phase * 3))
+
+    def turned(run):
+        return angle + 0.24 * math.sin(run / 37 + phase) * min(1.0, run / 80)
+
+    def point(a, s, z, lift):
+        return Vector((vx + math.cos(a) * s, vy + math.sin(a) * s, z + lift))
+
+    def row(run, s, z, on_top):
+        a, w_ = turned(run), half(min(1.0, run / (far + high * 0.7)))
+        out = []
+        for j, share in enumerate(shares):
+            u = a + share * w_ / max(s, w_ + 6)
+            bulge = 1.0 if j in (1, 2) else -0.6
+            if on_top:
+                here = top_of(r, vx + math.cos(u) * s, vy + math.sin(u) * s)
+                h = z if here is None else min(z + 3, max(z - 4, here + 1.8))
+                out.append(point(u, s, h, bulge))
+            else:
+                side = skin(r, vx, vy, z, u, s + 10)
+                side = s if side <= 0 else min(s + 5, max(s - 6, side))
+                out.append(point(u, side + 2.2 + bulge, z, 0))
+        return out
+
+    a = turned(0)
+    rows = [row(0, mouth * 0.45, high - 9, True), row(0, mouth * 0.9, high + 0.5, True)]
+    s, z, run = mouth * 0.95, high - 2, 0.0
+    # Down the side of the vent, until it reaches the top terrace.
+    while z > 40:
+        z -= 5.0
+        run += 5.0
+        a = turned(run)
+        here = skin(r, vx, vy, z, a, s + 15)
+        if here > s + 13:
+            z += 5.0
+            break
+        s = max(here, s - 2.2) if here > 0 else s - 2.2
+        rows.append(row(run, s + 1.0, z, False))
+    # Then outward and down over the terraces.
+    start = s
+    while s < max(far, start + 40):
+        s += 4.0
+        run += 4.0
+        a = turned(run)
+        x, y = vx + math.cos(a) * s, vy + math.sin(a) * s
+        ground = w.ground_at(x, y)
+        here = top_of(r, x, y)
+        here = ground if here is None else max(here, ground)
+        down = min(z + 1.0, here + 1.8)
+        if z - down > 7:  # over a rim: down its front
+            for k in range(1, int((z - down) // 8) + 1):
+                rows.append(row(run, s - 1.0 + 0.5 * k, z - 8 * k, False))
+        z = down
+        rows.append(row(run, s, z, True))
+        if here < ground + 3:
+            break
+    ribbon(w, "acid", rows)
+    x, y = vx + math.cos(a) * (s + 6), vy + math.sin(a) * (s + 6)
+    puddle(w, x, y, half(1.0) * 1.25, None if z < w.ground_at(x, y) + 8 else z - 0.4)
 
 
-def stains(w, r):
-    """What the water left as it ran down: streaks of sulfur, salt and rust that lie on the rock's own skin, follow the
-    slope and fray out to a point."""
-    pick = w.random
-    for n in range(84):
-        a = n * 2.39996 + pick.uniform(-0.2, 0.2)
-        z = pick.uniform(30, 415)
-        long, wide = pick.uniform(30, 120), pick.uniform(4, 13)
-        kind = ("sulfur", "sulfur", "crust", "rust")[n % 4]
-        rows, before = [], None
-        steps = int(long / 4) + 2
-        for i in range(steps):
-            t = i / (steps - 1)
-            high = z - long * t
-            turned = a + 0.06 * math.sin(t * 7 + n)
-            middle = surface(r, 0, 0, high, turned, 340 if before is None else before + 16)
-            # It ends where the skin turns into a ledge, or in the ground.
-            if middle <= 0 or high < w.ground_at(math.cos(turned) * middle, math.sin(turned) * middle) + 2 or (before is not None and abs(middle - before) > 9):
-                break
-            before = middle
-            half = wide * (0.35 + 0.65 * math.sin(math.pi * min(0.9, 0.15 + t * 0.85))) * (1 + 0.25 * math.sin(i * 1.9 + n))
-            row = []
-            for j in (-1, -0.45, 0, 0.45, 1):
-                u = turned + j * half / max(middle, 20)
-                far = surface(r, 0, 0, high, u, middle + 10)
-                if abs(far - middle) > 14:
-                    far = middle
-                row.append(Vector((math.cos(u) * (far + 1.7), math.sin(u) * (far + 1.7), high)))
-            rows.append(row)
-        if len(rows) > 2:
-            ribbon(w, kind, rows)
-
-
-def mouth_of(w):
-    """The mouth: dark wet rock inside, a bright green glow deep down, and a rim of sulfur crust in unlike lumps."""
-    x, y, high, _, mouth = VENT
-    pick = w.random
-    n = 28
-    rows = []
-    for k, (share, down) in enumerate(((1.2, -6), (0.95, 1), (0.82, -5), (0.66, -12), (0.56, -20), (0.34, -30))):
-        row = []
-        for i in range(n + 1):
-            t = (i % n) * 2 * math.pi / n
-            far = mouth * share * (0.86 + 0.14 * math.sin(t * 3 + high) + 0.08 * math.sin(t * 7) + 0.07 * math.sin(t * 11 + k * 2))
-            row.append(Vector((x + math.cos(t) * far, y + math.sin(t) * far, high + down + 2.2 * math.sin(t * 5 + k) + (1.5 if k == 1 else 0))))
-        rows.append(row)
-    # From the lip down, the faces look into the hole.
-    for upper, lower, kind in zip(rows, rows[1:], ("sulfur", "sulfur", "wet", "acid", "acid")):
-        ribbon(w, kind, [lower, upper])
-    mesh(w, "acid", rows[-1][:n] + [Vector((x, y, high - 33))], [(i, (i + 1) % n, n) for i in range(n)])
-    for i in range(22):
-        t = i * 2 * math.pi / 22 + pick.uniform(-0.1, 0.1)
-        far = mouth * (0.86 + 0.14 * math.sin(t * 3 + high) + 0.08 * math.sin(t * 7)) * pick.uniform(1.0, 1.22)
-        foot = Vector((x + math.cos(t) * far, y + math.sin(t) * far, high - 9))
-        size = pick.uniform(2.5, 6.5)
-        out = Vector((math.cos(t), math.sin(t), 0))
-        top = foot + out * pick.uniform(-1, 2) + Z * pick.uniform(5, 12) * (1 if i % 3 else 1.5)
-        tube(w, ("sulfur", "sulfur", "crust", "rust")[i % 4], [foot, foot.lerp(top, 0.55) + out * 1.5, top], [size * 1.3, size, size * 0.25], 7)
-
-
-GOLD = (1 + 5**0.5) / 2
-ICO = [Vector(v).normalized() for a in (-1, 1) for b in (-GOLD, GOLD) for v in ((0, a, b), (a, b, 0), (b, 0, a))]
-ICO_FACES = [
-    (i, j, k)
-    for i in range(12)
-    for j in range(i + 1, 12)
-    for k in range(j + 1, 12)
-    if all((ICO[p] - ICO[q]).length < 1.2 for p, q in ((i, j), (j, k), (i, k)))
-]
-
-
-def clot(w, p, way, size, long, kind):
-    """A torn lump of water, drawn out along its way."""
-    way = way.normalized()
-    points = []
-    for v in ICO:
-        out = v * size * w.random.uniform(0.55, 1.45)
-        points.append(p + out + way * out.dot(way) * (long - 1))
-    triangles = []
-    for a, b, c in ICO_FACES:
-        outward = (ICO[b] - ICO[a]).cross(ICO[c] - ICO[a]).dot(ICO[a]) > 0
-        triangles.append((a, b, c) if outward else (a, c, b))
-    mesh(w, kind, points, triangles)
+def streams(w, r):
+    """Each vent spills: most of it to the side that the first picture looks from. Angles are in the landmark's frame."""
+    main, right, front = VENTS
+    for vent, angle, far, wide, phase in (
+        (main, -2.55, 250, 15, 0.3),
+        (main, -1.95, 215, 11, 2.2),
+        (main, 2.6, 225, 12, 4.0),
+        (main, 0.75, 220, 13, 1.1),
+        (right, -0.95, 190, 12, 3.1),
+        (right, -1.95, 160, 8, 5.0),
+        (front, -2.2, 195, 13, 1.7),
+    ):
+        stream(w, r, vent, angle, far, wide, phase)
+    for vx, vy, high, mouth in VENTS:
+        points = [Vector((vx + math.cos(k * math.pi / 8) * mouth * 0.95, vy + math.sin(k * math.pi / 8) * mouth * 0.95, high - 8)) for k in range(16)]
+        mesh(w, "acid", points + [Vector((vx, vy, high - 7))], [(k, (k + 1) % 16, 16) for k in range(16)])
 
 
 def chimneys(w):
@@ -387,7 +322,7 @@ def chimneys(w):
             for i, (t, r) in enumerate(((-0.15, 1.7), (0.08, 1.05), (0.3, 1.2), (0.42, 0.72), (0.68, 0.9), (0.78, 0.55), (1, 0.7), (0.93, 0.3))):
                 path.append(Vector((x, y, z + tall * t)) + lean * t)
                 radii.append(wide * r * pick.uniform(0.85, 1.15))
-            tube(w, ("crust", "crust", "sulfur")[(group + n) % 3], path, radii, 7)
+            tube(w, ("rock", "rock", "bed")[(group + n) % 3], path, radii, 7)
 
 
 def tube(w, kind, path, radii, sides):
@@ -407,51 +342,49 @@ def tube(w, kind, path, radii, sides):
     mesh(w, kind, points, triangles)
 
 
-def puddle(w, x, y, radius, level=None, kind="murk"):
-    """A shallow splash of water with a ragged edge, on the ground or at a level."""
+def puddle(w, x, y, radius, level=None):
+    """A shallow splash of acid with a ragged edge, on the ground or at a level."""
     r = w.random
     points = []
     for i in range(18):
         a = i * math.pi / 9
         far = radius * r.uniform(0.6, 1.25)
         px, py = x + math.cos(a) * far, y + math.sin(a) * far
-        points.append(Vector((px, py, w.ground_at(px, py) + 0.2 if level is None else level)))
-    points.append(Vector((x, y, w.ground_at(x, y) + 0.3 if level is None else level + 0.2)))
-    fan = [(i, (i + 1) % 18, 18) for i in range(18)]
-    mesh(w, kind, points, fan)
-    if level is None:
-        inner = [p.lerp(points[18], 0.45) + Z * 0.08 for p in points[:18]]
-        mesh(w, "murk", inner + [points[18] + Z * 0.1], fan)
-        mesh(w, "crust", [points[18].lerp(p, 1.18) - Z * 0.1 for p in points[:18]] + [points[18] - Z * 0.1], fan)
+        points.append(Vector((px, py, w.ground_at(px, py) + 0.5 if level is None else level)))
+    points.append(Vector((x, y, w.ground_at(x, y) + 0.7 if level is None else level + 0.3)))
+    mesh(w, "acid", points, [(i, (i + 1) % 18, 18) for i in range(18)])
 
 
 def geyser_stone(w, r, found):
-    """The mound is made of the map's own rock, whose beds of sulfur are yellow. The rims of its basins are paler still."""
-    w.stone(r, most=52000, solid=20.0)
+    """The mound is gray rock. Where the water ran longest, on the rims of its basins and the heads of its vents, it left a
+    yellow-green skin, ragged and not of one depth."""
+    w.stone(r, most=54000, solid=20.0)
     v, f, dark, edge, crust = w.stones["rock"].pop()
+    drip = 3 + 26 * r.noise(v[:, 0] / 19, v[:, 1] / 19, v[:, 2] * 0) ** 2
+    hue = np.zeros(len(v), bool)
     for b in found:
         dx, dy = v[:, 0] - b["x"], v[:, 1] - b["y"]
-        near = np.abs(np.hypot(dx, dy) - outline(b, np.arctan2(dy, dx))) < 9
-        drip = 4 + 12 * r.noise(v[:, 0] / 7, v[:, 1] / 7, v[:, 2] * 0) ** 2
-        rim = smoothstep(b["high"] - drip - 2, b["high"] - drip + 1, v[:, 2]) * (1 - smoothstep(b["high"] + 1, b["high"] + 3, v[:, 2]))
-        edge = np.maximum(edge, 1.6 * rim * near)
-    w.stones["rock"].append((v, f, dark, edge, crust))
+        near = np.hypot(dx, dy) - outline(b, np.arctan2(dy, dx))
+        hue |= (near > -10) & (near < 8) & (v[:, 2] > b["high"] - drip) & (v[:, 2] < b["high"] + 3)
+    for _, _, high, _ in VENTS:
+        hue |= (v[:, 2] > high - 8 - drip * 0.8) & (v[:, 2] < high + 8)
+    of = hue[f].sum(1) >= 2
+    for kind, faces in (("rock", f[~of]), ("bed", f[of])):
+        used, again = np.unique(faces, return_inverse=True)
+        w.stones.setdefault(kind, []).append((v[used], again.reshape(-1, 3), dark[used], edge[used], crust[used]))
 
 
 def geyser(w):
     r = Rock((-304, -304, -24), (304, 304, 456), 3.8, seed=31)
     found = basins()
-    cones(r)
     terraces(r, found)
+    spires(r)
     far = np.hypot(r.x, r.y) - reach(np.arctan2(r.y, r.x))
     r.d = np.maximum(r.d, far.astype(np.float32))
     r.wear(((12, 0.8), (7, 0.4)))
     geyser_stone(w, r, found)
     pools(w, r, found)
-    falls(w, r, found)
-    rims(w, r, found)
-    stains(w, r)
-    mouth_of(w)
+    streams(w, r)
     chimneys(w)
     return r
 
