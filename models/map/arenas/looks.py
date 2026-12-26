@@ -228,7 +228,7 @@ MEASURED = {
     "glacier": {
         "Snow": [155, 162, 176],
         # Patches stay near the snow, or the map looks like camouflage. The ways are what stands out.
-        "Ground": [147, 155, 171],
+        "Ground": [153, 163, 181],
         "Salt": [108, 120, 144],
         "Mud": [98, 110, 134],
         "Rock": [120, 142, 164],

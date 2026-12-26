@@ -424,11 +424,16 @@ def weathered(placed, random):
     """A station that the winter and the fights had their way with: nothing stands in a neat row. Each thing is moved and turned
     a little, and some are gone, snowed in up to their windows, tipped over or burnt out."""
     out = []
+    # All but the red of the huts is faded, and the camp stands close: far apart in bright paints, it looked like confetti.
+    faded = {"orange": "old_orange", "ochre": "old_ochre", "teal": "old_teal"}
     for name, at, paint in placed:
+        at, paint = at.copy(), faded.get(paint, paint)
+        at.translation.x *= 0.92
+        at.translation.y *= 0.66
         fate = random.random()
         if fate < 0.12:
             continue
-        at = move(random.uniform(-1.5, 1.5), random.uniform(-3.5, 3.5)) @ at @ turn(random.uniform(-28, 28))
+        at = move(random.uniform(-0.6, 0.6), random.uniform(-1.2, 1.2)) @ at @ turn(random.uniform(-16, 16))
         if fate < 0.34:  # snowed in, deeper at one end
             low = 1.9 if name == "snow_cabin" else 0.9
             at = move(0, 0, -low * random.uniform(0.7, 1.2)) @ at @ turn(random.uniform(-9, 9), "Y")
