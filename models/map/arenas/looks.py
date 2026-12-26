@@ -110,8 +110,9 @@ GROUND = {
     "fairground": dict(ground="#80699a", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#678b41", road="#ab9a72", rock="#c3b6a2"),
-    # The black is a step lighter than fresh lava, and the rock is a warm dark brown-gray: pale cold rock looked like concrete.
-    "caldera": dict(ground="#4c4443", road="#a8543a", rock="#6c5a54"),
+    # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
+    # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
+    "caldera": dict(ground="#4c4443", road="#92644c", rock="#7c665b"),
     "slag_works": dict(ground="#908c83", road="#66625e", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -176,7 +177,7 @@ PLANTS = {
     "crevasse": ("#c59d4c", "#8d8a48", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
-    "caldera": ("#96805a", "#75685a", "#77675c"),
+    "caldera": ("#bca46c", "#938a60", "#a39282"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
@@ -328,9 +329,9 @@ def own_kinds(name):
             9: ("Cobblestone", mixed(ground, oily, 0.6)),
         }
     if name == "caldera":
-        # Two tones between the black around the lava and the rust of the roads (ash() in lava.py): dark brown ash, and
-        # burnt red toward the edge of the map.
-        return {1: ("Ground", "#5c443c"), 8: ("Sandstone", "#633c33")}
+        # Two tones beside the black around the lava (ash() in lava.py): dark brown ash, and a dull burnt red toward the edge of
+        # the map. Both stay near the black, or the large shapes look like camouflage and no road shows between them.
+        return {1: ("Ground", "#554642"), 8: ("Sandstone", "#59433f")}
     if name == "dry_dock":
         found = usual(name)
         ground, rock = found["ground"], found["rock"]

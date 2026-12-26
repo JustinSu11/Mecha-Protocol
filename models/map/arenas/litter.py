@@ -22,7 +22,7 @@ BITS = {
     "crevasse": ("shard", "Slate", "#6b4f94"),
     "fairground": ("leaf", "Fabric", "#b8682c"),
     "watch_hill": ("chip", "Limestone", "#c9c4b4"),
-    "caldera": ("chip", "Basalt", "#8a4434"),
+    "caldera": ("chip", "Basalt", "#7c4a3c"),
     "slag_works": ("leaf", "CorrodedMetal", "#8a5636"),
 }
 # How wide a carpet is, in studs of the plan: 110 in the game. A stone goes this deep, or it hovers over a hollow.

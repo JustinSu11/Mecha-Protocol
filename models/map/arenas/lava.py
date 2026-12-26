@@ -267,7 +267,32 @@ def ash(land):
     # The ground around lava stays black, and right beside it it's burnt darker still.
     stains[away < 90] = 0
     stains[(away < 34) & ~pool] = arena_export.SHADE
+    driven(stains, land, x, y, noise(26, 107) * 3 + noise(9, 108) * 2)
     return stains
+
+
+def driven(stains, land, x, y, ragged):
+    """The tones of the ash lay over what people drove and walked on, so no way showed in the red ground. Every yard is trodden
+    earth, and every road and a track from each lift to the nearest road have the color of the roads."""
+    for at_x, at_y, turned, left, front, right, back in land["yards"]:
+        u = (x - at_x) * np.cos(turned) + (y - at_y) * np.sin(turned)
+        v = (y - at_y) * np.cos(turned) - (x - at_x) * np.sin(turned)
+        out = np.maximum(np.maximum(left - u, u - right), np.maximum(front - v, v - back))
+        stains[out + ragged * 2 < 0] = arena_export.RUT
+    roads = land["roads"]
+    ways = [roads[roads[:, 2] == number, :2] for number in np.unique(roads[:, 2])]
+    for pad in land["pads"][:, :2]:
+        goal = roads[np.hypot(*(roads[:, :2] - pad).T).argmin(), :2]
+        ways.append(np.array((pad, goal)))
+    drawn = np.zeros(stains.shape, bool)
+    for way in ways:
+        for a, b in zip(way[:-1], way[1:]):
+            steps = np.linspace(0, 1, int(np.hypot(*(b - a)) / CELL) + 2)[:, None]
+            for px, py in a + steps * (b - a):
+                column, row = (int((v + RADIUS) / CELL) for v in (px, py))
+                if 0 <= row < len(drawn) and 0 <= column < len(drawn):
+                    drawn[row, column] = True
+    stains[ndimage.distance_transform_edt(~drawn) * CELL + ragged < 15] = arena_export.ROAD
 
 
 def rooted(land, path):

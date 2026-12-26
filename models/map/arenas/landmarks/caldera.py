@@ -11,10 +11,14 @@ from scipy import ndimage
 from nature import Landmark, Rock
 from small import *
 
-# Fresh rock is nearly black, so it stands out from the old cliffs around the crater. What glows is Neon.
+# Fresh rock is darker than the old cliffs around the crater, but not black: black, the needle was a flat cut-out in Studio. Pale
+# ash lies on its broken heads and ledges, and its feet are scorched red by the lake. What glows is Neon, and it fades upward.
 KINDS = {
-    "rock": dict(code="#3b3234"),
+    "rock": dict(code="#66534d"),
+    "ash": dict(code="#9a8276"),
+    "scorched": dict(code="#7e4535"),
     "lava": dict(code="#ff6410", glow=1.2),
+    "ember": dict(code="#b83a0c", glow=1.2),
     "melt": dict(code="#ffb42a", glow=1.2),
 }
 # Where the cracks with lava run up, in degrees around the needle.
@@ -88,8 +92,48 @@ def column(w, x, y, top, radius, pick, lean=(0.0, 0.0), bottom=BOTTOM):
         points[:, 1] += lean[1] * np.clip(points[:, 2] - z, 0, None)
         # Each block is a little darker or paler, and darker at its foot.
         shade = np.clip(pick.uniform(0.6, 1.0) - 0.3 * (points[:, 2] < z + 4), 0.3, 1)
-        put(w, "rock", points, faces, shade)
+        put(w, "scorched" if z < 0 and pick.random() < 0.6 else "rock", points, faces, shade)
+        if last:  # the pale face where its head broke off
+            crown = [
+                ring(a, b, high - 1.2, head * 0.9, turned, tilt=tilt),
+                ring(a, b, high + 1.6, head * 0.72, turned, tilt=tilt),
+            ]
+            points, faces = prism(crown)
+            points[:, 0] += lean[0] * np.clip(points[:, 2] - z, 0, None)
+            points[:, 1] += lean[1] * np.clip(points[:, 2] - z, 0, None)
+            put(w, "ash", points, faces, 1.0)
+        elif pick.random() < 0.4:  # a ledge where a piece of the column next to it stayed behind
+            slab = [ring(a, b, high - 7, wide * 0.95, turned), ring(a, b, high - 1, wide * 1.22, turned)]
+            slab.append(ring(a, b, high + 2, wide * 1.12, turned, tilt=(pick.uniform(-0.1, 0.1), pick.uniform(-0.1, 0.1))))
+            points, faces = prism(slab)
+            points[:, :2] += np.array(lean) * (high - z)
+            put(w, "ash", points, faces, 0.75)
         z = high
+
+
+def fallen(w):
+    """What broke off the needle lies around its foot: stumps of columns and pieces that toppled into the lake. All of it is low."""
+    pick = w.random
+    for k in range(34):
+        a = k / 34 * math.tau + pick.uniform(-0.1, 0.1)
+        far = pick.uniform(150, 225)
+        x, y = math.cos(a) * far, math.sin(a) * far
+        radius = pick.uniform(7, 15)
+        kind = ("rock", "scorched", "rock")[k % 3]
+        if k % 2:
+            top = pick.uniform(-2, 18)
+            tilt = (pick.uniform(-0.6, 0.6), pick.uniform(-0.6, 0.6))
+            put(w, kind, *prism([ring(x, y, -30, radius, a), ring(x, y, top, radius * 0.9, a, tilt=tilt)]), 0.8)
+            put(w, "ash", *prism([ring(x, y, top - 1, radius * 0.8, a, tilt=tilt), ring(x, y, top + 1.5, radius * 0.6, a, tilt=tilt)]), 1.0)
+            continue
+        # A piece that lies: a column turned on its side, pointing away from the needle.
+        way = a + pick.uniform(-0.7, 0.7)
+        long = pick.uniform(34, 70)
+        rings = [ring(0, 0, 0, radius * 0.8, 0), ring(0, 0, 3, radius, 0), ring(0, 0, long, radius * 0.85, 0, tilt=(0.5, 0.2))]
+        points, faces = prism(rings)
+        turn = Matrix.Rotation(way, 3, "Z") @ Matrix.Rotation(math.radians(pick.uniform(82, 96)), 3, "Y")
+        points = points @ np.array(turn, np.float32).T + np.array((x, y, pick.uniform(-8, 0)), np.float32)
+        put(w, kind, points, faces, pick.uniform(0.7, 1.0))
 
 
 def vein(w, kind, path, wide, deep):
@@ -135,6 +179,7 @@ def spine(w):
                     columns.append((x, y, top, radius))
     for x, y, top, radius in columns:
         column(w, x, y, top, radius * pick.uniform(1.0, 1.1), pick)
+    fallen(w)
     # Shoulders that jut out of the needle, high over the mechs, each a few columns that lean away from it.
     for way, low, high, far in ((-100, 90, 215, 62), (20, 180, 300, 40), (128, 130, 262, 52), (-10, 40, 130, 100)):
         a = math.radians(way)
@@ -163,7 +208,11 @@ def spine(w):
             path.append((np.array((at[0], at[1], z)), ahead))
             z += pick.uniform(18, 32)
             a += math.radians(pick.uniform(-5, 5))
-        vein(w, "lava", path, 9.0, 6.0)
+        # Bright and wide below, thin and dull at its end.
+        upper = len(path) * 2 // 3
+        vein(w, "lava", path[: upper + 1], 9.0, 6.0)
+        if len(path) - upper > 1:
+            vein(w, "ember", path[upper:], 4.5, 4.0)
         vein(w, "melt", [(p + np.array((o[0], o[1], 0)) * 2.4, o) for p, o in path[: len(path) * 3 // 5]], 3.6, 3.0)
         for index in range(2, len(path) - 1, 3):
             p, ahead = path[index]
@@ -172,7 +221,7 @@ def spine(w):
             branch = [(p, ahead)]
             for step in (1, 2):
                 branch.append((p + side * (13 * step) + np.array((0, 0, 11 * step + pick.uniform(-5, 5))) - back * (3 * step), ahead))
-            vein(w, "lava", branch, 5.5, 4.0)
+            vein(w, "lava" if index < upper else "ember", branch, 5.5, 4.0)
     # Its tip still glows.
     x, y, top, _ = max(columns, key=lambda c: c[2])
     rings = [ring(x, y, top - 16, 10, 0), ring(x, y, top, 8, 0.3), ring(x + 2, y - 1, top + 22, 1.5, 0.6)]
