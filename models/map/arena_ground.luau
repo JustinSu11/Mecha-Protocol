@@ -60,9 +60,10 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shade at the foot of large things: the road's color, two steps darker.
-KINDS[SHADE] = { material = Enum.Material.Concrete, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
-KINDS[DARKEST] = { material = Enum.Material.Brick, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
+-- The shade at the foot of large things: the road's color, two steps darker. Snow and leafy grass only lend their smooth shape:
+-- Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of every slope.
+KINDS[SHADE] = { material = Enum.Material.Snow, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
+KINDS[DARKEST] = { material = Enum.Material.LeafyGrass, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
@@ -83,8 +84,8 @@ local STUDS = {
 	Salt = 90,
 	Sandstone = 96,
 	Cobblestone = 84,
-	Concrete = 80,
-	Brick = 84,
+	Snow = 80,
+	LeafyGrass = 84,
 	Limestone = 300,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
@@ -109,8 +110,8 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
-	Concrete = "Sand",
-	Brick = "Gravel",
+	Snow = "Sand",
+	LeafyGrass = "Gravel",
 	-- In another map it's the salt of its flats.
 	Limestone = if WARM ~= ROCK then "Rock" else nil,
 }

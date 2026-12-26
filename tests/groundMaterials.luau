@@ -1,9 +1,10 @@
 -- Every kind of ground on a map is a material that Roblox allows for terrain, and no two kinds share one, because terrain has
 -- one color for each material. The list is Roblox's own (create.roblox.com/docs/reference/engine/enums/Material): with any
--- other material, building the map stops halfway.
+-- other material, building the map stops halfway. Brick, concrete, pavement and planks are missing here on purpose: Roblox
+-- draws them as cubes, so a slope gets dark stairs (seen in Studio on 2026-12-26).
 local fs = require("@lune/fs")
 
-local ALLOWED = "WoodPlanks Basalt Slate CrackedLava Concrete Limestone Pavement Brick Cobblestone Rock Sandstone Grass "
+local ALLOWED = "Basalt Slate CrackedLava Limestone Cobblestone Rock Sandstone Grass "
 	.. "LeafyGrass Sand Snow Mud Ground Asphalt Salt Ice Glacier"
 local allowed = {}
 for name in ALLOWED:gmatch("%a+") do
@@ -15,7 +16,7 @@ local seen, count = {}, 0
 for name, color in
 	fs.readFile("models/map/arena_ground.luau"):gmatch("material = Enum%.Material%.(%a+), color = ([^\n]*)")
 do
-	assert(allowed[name], `{name} can't be used for terrain`)
+	assert(allowed[name], `{name} isn't a smooth terrain material`)
 	assert(
 		seen[name] == nil or seen[name] == color,
 		`Two kinds of ground share {name}, so one gets the color of the other`
