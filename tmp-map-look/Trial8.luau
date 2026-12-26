@@ -1,5 +1,5 @@
 -- A trial of crusted acid and lava, far away from the arena: run it once in Studio (Edit) after the last map's pictures. It takes a
--- few seconds, prints TRIAL lines and sets the attribute Trial8 of the workspace to "done". Then Trial8View = "low", "high", "top", "near" or "nearlava"
+-- few seconds, prints TRIAL lines and sets the attribute Trial8 of the workspace to "done". Then Trial8View = "low", "high", "top", "near", "nearlava" or "offsets"
 -- moves the camera. The picture comes from memory, so nothing gets uploaded.
 -- Question: does a crust as a Texture on Neon let the light through its gaps, and does it go on from one tile to the next?
 local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
@@ -99,7 +99,23 @@ for index, kind in KINDS do
 		tile.Parent = workspace
 	end
 end
+-- Which way does an offset move the picture? The same tile three times: without one, 100 studs along U, and 100 along V.
+for index, offset in { Vector2.zero, Vector2.new(100, 0), Vector2.new(0, 100) } do
+	local tile = Instance.new("Part")
+	tile.Name, tile.Anchored, tile.Size = `Offset{index}`, true, Vector3.new(400, 4, 400)
+	tile.Material, tile.Color = neon, rgb(200, 76, 14)
+	tile.Position = BASE + Vector3.new((index - 2) * 420, 0, 3000)
+	local look = Instance.new("Texture")
+	look.Face, look.ColorMapContent = Enum.NormalId.Top, crust
+	look.StudsPerTileU, look.StudsPerTileV = 400, 400
+	look.OffsetStudsU, look.OffsetStudsV = offset.X, offset.Y
+	look.Color3 = rgb(34, 24, 24)
+	look.Parent = tile
+	tile.Parent = workspace
+end
 local VIEWS = {
+	-- The top of this picture is north (-Z).
+	offsets = { BASE + Vector3.new(0, 1000, 3000.1), BASE + Vector3.new(0, 0, 3000) },
 	low = { BASE + Vector3.new(0, 160, 1000), BASE },
 	high = { BASE + Vector3.new(0, 900, 1100), BASE },
 	top = { BASE + Vector3.new(0, 1500, 1), BASE },
