@@ -2594,16 +2594,16 @@ def stone_row(w, outline, low, high):
     faces = [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
     faces += [(count + i, count + (i + 1) % count, 2 * count + (i + 1) % count, 2 * count + i) for i in range(count)]
     w.flat(LAYERS[-1][1], points, faces)
-    # The top is a darker gray than the walls: the sun already makes it pale.
-    w.flat("stone_low", points[2 * count :], [tuple(range(count))])
+    # It has the gray of the walls (STONES in wrecks.luau): the sun already makes it paler than they are.
+    w.flat("stone", points[2 * count :], [tuple(range(count))])
 
 
-def crack(w, p, way, out, high, low):
+def crack(w, dice, p, way, out, high, low):
     """A crack that runs down a wall from its edge, in a zigzag that gets thinner. `p` is on the face, `way` runs along it."""
     left, right = [], []
     for k in range(6):
         t = k / 5
-        at = p + way * (w.random.uniform(-0.9, 0.9) + 1.6 * t) + out * 0.1
+        at = p + way * (dice.uniform(-0.9, 0.9) + 1.6 * t) + out * 0.1
         wide = 0.32 * (1 - t) + 0.04
         z = high - (high - low) * t * 0.85
         left.append(Vector((at.x - way.x * wide, at.y - way.y * wide, z)))
@@ -2613,65 +2613,84 @@ def crack(w, p, way, out, high, low):
         w.flat("dark", four, [(0, 1, 2, 3), (3, 2, 1, 0)])
 
 
-def sawn(w, x0, x1, y0, y1, rows, open_="s"):
+def sawn(w, x0, x1, y0, y1, rows, open_="s", ends=""):
     """Stone between these four lines, `rows` courses high, cut in large steps of about four courses. Each stands back from the
     one below it on the `open_` sides (n, e, s, w), where the saw came down. Those sides show the upright half holes that the
     drills left every 5 studs of the game, pieces that broke out of the upper edge and a crack here and there. The sun bleached
-    what faces up, and the lowest layer is still damp."""
+    what faces up, and the lowest layer is still damp. `ends` are the other sides that a pilot sees: they stay in line, but show the
+    same work of the drills."""
     w.block((x1 - x0, y1 - y0, rows * COURSE), move((x0 + x1) / 2, (y0 + y1) / 2, rows * COURSE / 2))
-    pick = w.random
+    # Corners and ends have dice of their own, so whatever else the dice of the quarry decide stays where it is.
+    pick, own = w.random, random.Random(f"{x0:.1f} {y0:.1f} {rows}")
     steps_ = max(1, round(rows / 4))
     high = rows * COURSE / steps_
+    seen = open_ + ends
     for k in range(steps_):
         back = 1.6 * k
         a, b = x0 + back * ("w" in open_), x1 - back * ("e" in open_)
         c, d = y0 + back * ("s" in open_), y1 - back * ("n" in open_)
-        corners = ((a, c), (b, c), (b, d), (a, d))
+        corners = [Vector(q) for q in ((a, c), (b, c), (b, d), (a, d))]
+        most = min(b - a, d - c) * 0.45
+        # How much of the side after each corner and of the side before it broke off there, and how deep the break goes down.
+        breaks = []
+        for i, side in enumerate("senw"):
+            if side in seen and "wsen"[i] in seen and own.random() < 0.75:
+                cut = min(own.uniform(1.8, 4.2), most)
+                breaks.append((cut, cut * own.uniform(0.7, 1.1), own.uniform(1.0, 4.5)))
+            else:
+                breaks.append((min(0.35, most),) * 2 + (0.0,))
         outline, cracks = [], []
         for i, side in enumerate("senw"):
-            p, q = (Vector(corners[i]), Vector(corners[(i + 1) % 4]))
-            before = "wsen"[i]
+            p, q = corners[i], corners[(i + 1) % 4]
             long, way = (q - p).length, (q - p).normalized()
             into = Vector((-way.y, way.x))
-            most = min(b - a, d - c) * 0.45
-            cut = 0.35
-            if side in open_ and before in open_ and pick.random() < 0.4:
-                cut = pick.uniform(1.8, 3.5)
-            cut = min(cut, most)
-            end = cut * (pick.uniform(0.7, 1.3) if cut > 1 else 1)
-            # The corner: from the end of the side before to the start of this one.
-            outline.append((p + into * end, p + into * end + (way + into) * 0.3, 0.0))
-            outline.append((p + way * cut, p + way * cut + into * 0.45, 0.0))
-            if side not in open_:
+            cut, end, gone = breaks[i]
+            outline.append((p + into * end, p + into * end + (way + into) * 0.3, gone * 0.3))
+            if gone:  # a broken corner isn't one flat cut
+                middle = p + into * end * own.uniform(0.4, 0.6) + way * cut * own.uniform(0.4, 0.6)
+                outline.append((middle, middle + (way + into) * own.uniform(0.4, 1.0), gone))
+            outline.append((p + way * cut, p + way * cut + into * 0.45, gone * 0.15))
+            if side not in seen:
                 continue
-            at, bite = cut + pick.uniform(0.8, 1.6), cut + pick.uniform(3.0, 9.0)
-            while at < long - cut - 2.0:
+            dice, first, last = pick if side in open_ else own, cut + 0.6, long - breaks[(i + 1) % 4][1] - 0.6
+            at, bite = 0.35 + dice.uniform(0.8, 1.6), 0.35 + dice.uniform(3.0, 9.0)
+            while at < long - 2.35:
                 if at >= bite:  # a piece broke out of the edge, 5 to 15 studs of the game
-                    wide, broke = pick.uniform(3.0, 6.0), pick.uniform(2.0, 5.0)
+                    wide, broke = dice.uniform(3.0, 6.0), dice.uniform(2.0, 5.0)
                     deep = min(broke * 0.6, most * 0.5)
-                    for share, much in ((0.0, 0.0), (0.2, 1.0), (0.6, pick.uniform(0.4, 0.9)), (0.95, 0.0)):
-                        here = p + way * min(at + wide * share, long - cut - 0.6)
-                        outline.append((here, here + into * (0.45 + deep * much), broke * much))
+                    shares = ((0.0, 0.0), (0.2, 1.0), (0.6, dice.uniform(0.4, 0.9)), (0.95, 0.0))
+                    if first < at and at + wide < last:
+                        for share, much in shares:
+                            here = p + way * (at + wide * share)
+                            outline.append((here, here + into * (0.45 + deep * much), broke * much))
                     at += wide + 0.5
-                    bite = at + pick.uniform(5.0, 13.0)
+                    bite = at + dice.uniform(5.0, 13.0)
                     continue
                 # One half hole: it throws the upright line of shade that says stone was sawn here.
-                for off, deep in ((-0.42, 0.0), (0.0, 0.6), (0.42, 0.0)):
-                    here = p + way * (at + off)
-                    outline.append((here + into * deep, here + into * (deep + 0.45), 0.0))
-                at += pick.uniform(1.45, 1.9)
-            for _ in range(int(long // 28) + (pick.random() < 0.3)):
-                cracks.append((p + way * pick.uniform(cut + 2, max(cut + 2.1, long - cut - 3)), way, -into))
+                if first < at - 0.42 and at + 0.42 < last:
+                    for off, deep in ((-0.42, 0.0), (0.0, 0.6), (0.42, 0.0)):
+                        here = p + way * (at + off)
+                        outline.append((here + into * deep, here + into * (deep + 0.45), 0.0))
+                at += dice.uniform(1.45, 1.9)
+            for _ in range(int(long // 28) + (dice.random() < 0.3)):
+                cracks.append((dice, p + way * dice.uniform(2.35, max(2.45, long - 3.35)), way, -into))
         stone_row(w, outline, k * high, (k + 1) * high)
-        for at, way, out in cracks:
-            crack(w, at.to_3d(), way.to_3d(), out.to_3d(), (k + 1) * high - 0.5, k * high)
+        for dice, at, way, out in cracks:
+            crack(w, dice, at.to_3d(), way.to_3d(), out.to_3d(), (k + 1) * high - 0.5, k * high)
 
 
 def scree(w, x, y, turned, long, out, z=0.0):
     """What crumbled off a step: a slope of rubble along its foot, which lies along X with the step at +Y."""
     here = move(x, y, z) @ turn(turned)
     # Low, and the blocks on it large, or it is a smooth grey cone.
-    mound(w, "stone_low", x, y, turned, long, out * 2.2, out * 0.3, z)
+    mound(w, "stone", x, y, turned, long, out * 2.2, out * 0.3, z)
+    # Blocks 5 to 10 studs of the game high, against the wall. They have dice of their own, as the ends of the steps do.
+    kept, w.random = w.random, random.Random(f"{x:.1f} {y:.1f}")
+    for _ in range(max(2, round(long * 0.16))):
+        size = w.random.uniform(1.9, 3.4)
+        p = Vector((w.random.uniform(-0.48, 0.48) * long, -w.random.uniform(0.4, 0.5 * out), out * 0.16 + size * 0.2))
+        chip(w, here @ Matrix.Translation(p), size, w.random.choice(("stone", "stone_top", "stone_low")))
+    w.random = kept
     for _ in range(round(long * 0.7)):
         size, far = w.random.uniform(0.5, 1.3) * w.random.choice((1, 1, 1.9)), w.random.random()
         p = Vector((w.random.uniform(-0.5, 0.5) * long * (1 - far * 0.3), -far * out * 1.5, out * 0.4 * max(0, 1 - far) + size * 0.25))
@@ -2705,9 +2724,19 @@ def bench(w, start, end, back, lips, rows, open_):
     side = 1 if open_ in "ne" else -1
     foot = (rows - 4) * COURSE  # each step stands on the one below it
 
-    def piece(p, q, low, high, count, more=""):
+    first, last = "we" if open_ in "ns" else "sn"
+
+    def piece(p, q, low, high, count):
+        # An end shows where the step beside it doesn't reach as far, or where its own lip is gone.
+        i = min(len(lips) - 1, int(((p + q) / 2 - start) / wide))
+        p0, q0, far = start + i * wide, start + (i + 1) * wide, max(low * side, high * side)
+        ends = ""
+        if p > p0 + 0.01 or i == 0 or lips[i - 1] * side < far - 1:
+            ends += first
+        if q < q0 - 0.01 or i == len(lips) - 1 or lips[i + 1] * side < far - 1:
+            ends += last
         low, high = sorted((low, high))
-        sawn(w, *((p, q, low, high) if open_ in "ns" else (low, high, p, q)), count, open_ + more)
+        sawn(w, *((p, q, low, high) if open_ in "ns" else (low, high, p, q)), count, open_, ends)
 
     for i, lip in enumerate(lips):
         p, q = start + i * wide, start + (i + 1) * wide
