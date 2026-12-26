@@ -23,14 +23,14 @@ from props import FLAT, MADE, made
 STOPS = {
     "dry_dock": (
         (
-            (("quay_crane", "ochre"), ("tug", "red")),
-            (("cottage", "bone"), ("shop", "teal"), ("cottage2", "ochre"), ("cottage3", "bone")),
-            (("boat", "teal"), ("boat", "red", "flat"), ("truck", "bone")),
+            (("quay_crane", "old_ochre"), ("tug", "old_orange")),
+            (("cottage", "bone"), ("shop", "old_teal"), ("cottage2", "old_ochre"), ("cottage3", "bone")),
+            (("boat", "old_teal"), ("boat", "old_orange", "flat"), ("truck", "bone")),
         ),
         (
-            (("quay_crane", "red"), ("hold", "teal")),
-            (("house", "bone"), ("shop", "red"), ("house", "teal"), ("cottage", "ochre", "flat")),
-            (("tug", "ochre"), ("boat", "teal"), ("box", "ochre")),
+            (("quay_crane", "old_orange"), ("hold", "old_teal")),
+            (("house", "bone"), ("shop", "old_orange"), ("house", "old_teal"), ("cottage", "old_ochre", "flat")),
+            (("tug", "old_ochre"), ("boat", "old_teal"), ("box", "old_ochre")),
         ),
     ),
     "glacier": (
@@ -224,6 +224,43 @@ def quay(placed, random):
     return tiles
 
 
+def harbor(placed, random, number):
+    """A harbor left to the sand: its quay broke in two and one half turned away, houses are crushed or lean, and slabs sank
+    under the drifts. Each lies another way, so two in one view never read as the same bright rectangle."""
+    hinge = sorted(frame.translation.x for _, frame, _ in placed)[len(placed) // 2]
+    angle = (28, -42, 52, -24)[number % 4]
+    out = []
+    for right in (False, True):
+        part = [thing for thing in placed if (thing[1].translation.x >= hinge) == right]
+        half = []
+        for name, frame, paint in part:
+            fate = random.random()
+            if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
+                if fate < 0.3:
+                    frame = frame @ FLAT
+                elif fate < 0.55:
+                    frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.6)
+                if fate < 0.4:
+                    spill = move(random.uniform(-4, 4), -random.uniform(3, 6)) @ frame @ turn(random.uniform(0, 90))
+                    half.append(("box", spill @ FLAT, random.choice(("old_ochre", "old_bone", "old_teal"))))
+            half.append((name, frame, paint))
+        for name, frame, paint in quay(part, random):
+            if random.random() > 0.18:  # a slab that sank shows only a corner over the sand
+                sunk = move(0, 0, -random.uniform(0, 0.6)) @ frame @ turn(random.uniform(-7, 7))
+                half.append((name, sunk, paint))
+        if right:
+            # about its back or its front corner, so it swings away from the other half and not into it
+            ends = [frame.translation.y for _, frame, _ in half]
+            corner = max(ends) if angle > 0 else min(ends)
+            swing = move(hinge + 5, corner + random.uniform(-3, 3)) @ turn(angle) @ move(-hinge, -corner)
+            half = [(name, swing @ frame, paint) for name, frame, paint in half]
+        out += half
+    ends = [(frame.translation.x, frame.translation.y) for _, frame, _ in out]
+    middle = [(min(v) + max(v)) / 2 for v in zip(*ends)]
+    askew = turn(random.uniform(-38, 38)) @ move(-middle[0], -middle[1] + 6)
+    return [(name, askew @ frame, paint) for name, frame, paint in out]
+
+
 def walls(placed, random):
     """The dry stone walls of a village on the chalk hills, at its two sides and behind it, so it sits in a field of its own.
     Here and there a wall has a gap or fell down."""
@@ -286,9 +323,10 @@ def stops(name):
         rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
         placed = street(another(rows, random, town % 2) if town else rows, random)
-        around = {"dry_dock": quay, "watch_hill": walls}.get(name)
-        placed += around(placed, random) if around else []
-        if around != quay:  # its slabs would run into each other
+        if name == "dry_dock":
+            placed = harbor(placed, random, index)
+        else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
+            placed += walls(placed, random) if name == "watch_hill" else []
             placed = bent(placed, random.choice((-1, 1)) * random.uniform(38, 90))
         for thing, frame, paint in placed:
             stop.props.append((thing, stop.base @ frame, paint))
