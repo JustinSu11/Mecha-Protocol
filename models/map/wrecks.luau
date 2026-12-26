@@ -64,8 +64,9 @@ local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
 local LARGEST = 2048
 -- How far from the middle small plants and stones lie on a map that doesn't say how large it is.
 local COVERED = 7800
--- The mesas stand on a plain around the arena, this wide and this far under its ground, so its hollows stay above it.
-local PLAIN, PLAIN_LOW = 28400, 450
+-- How far under the ground of the arena the mesas start. Around them lies a plain, this wide and this deep. The hollows of the arena
+-- are up to 452 studs deep, and a plain at 450 covered one like snow.
+local MESA_LOW, PLAIN, PLAIN_LOW = 225, 28400, 700
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -456,7 +457,7 @@ return function(
 				part.Position *= grow
 			end
 			mesa.WorldPivot = CFrame.identity
-			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -PLAIN_LOW / 2, -far) * CFrame.Angles(0, spin, 0))
+			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -MESA_LOW, -far) * CFrame.Angles(0, spin, 0))
 			mesa.Parent = ring
 		end
 		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
