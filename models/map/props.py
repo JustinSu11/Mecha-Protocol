@@ -1571,11 +1571,11 @@ def yard(w):
 
 
 def bush(w, x, y):
-    """A dry bush: a few clumps of thin, bent leaves."""
-    for _ in range(11):
+    """A dry bush: a few clumps of thin, bent leaves. Grey green like what grows in the desert, or it is the strongest color in a street."""
+    for _ in range(22):
         a, far, high = w.random.uniform(0, 6.28), w.random.uniform(0.4, 1.3), w.random.uniform(0.8, 1.9)
         foot = Vector((x + w.random.uniform(-0.4, 0.4), y + w.random.uniform(-0.4, 0.4), 0))
-        w.rod("mark_lime", foot, foot + Vector((math.cos(a) * far, math.sin(a) * far, high)), 0.24)
+        w.rod("old_sage", foot, foot + Vector((math.cos(a) * far, math.sin(a) * far, high)), 0.12)
 
 
 def yard2(w):
