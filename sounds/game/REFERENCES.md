@@ -110,6 +110,10 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Made with:** Codex's sound generator. Original [WAV](raw/Spotted-g.wav). I folded to mono, cut at 0.021 s, raised below 800 Hz by 6 dB, cut 800 to 3000 Hz by 3 dB and 3000 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.5 s Vorbis export.
 - **Ours:** `Spotted-g.ogg` Combined decay 0.37 s. Whole 0/24/68/7, treble -11 dB, peaks 891, 773 and 633 Hz. Start 18% and 12%, ring 13%, rise 0.2 dB.
 - **Critic:** passed under the updated rule comparing the bands above 200 Hz.
+- **Prompt:** A single science fiction sonar scan sound. Deep percussive button thump and a sparkling glass blip together, airy fizz ringing away for half a second. Detailed broadband digital interface sound with a clear one kilohertz ping, dry and close, no echo. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Spotted-h.wav). Folded to mono, trimmed at 0.021 s, adjusted 0 to 800 Hz by +6 dB, 800 to 3000 Hz by -3 dB, 3000 to 20000 Hz by -6 dB, faded the edges and set linear gain for a 0.5 s Vorbis export.
+- **Ours:** `Spotted-h.ogg` Applied the permitted 200 Hz wide notch at 10240 Hz before EQ. Whole 0/25/71/3, treble -15 dB, peaks 891, 773 and 633 Hz. Decay 0.36 s.
+- **Critic:** passed with eight tones and the whine at -27 dB, down from -9 dB.
 
 ### Hit
 
