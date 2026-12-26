@@ -552,7 +552,7 @@ end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
 -- The shade at the foot of large things: the road's color, two steps darker.
-KINDS[SHADE] = { material = Enum.Material.Granite, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
+KINDS[SHADE] = { material = Enum.Material.Concrete, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
 KINDS[DARKEST] = { material = Enum.Material.Brick, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
@@ -574,7 +574,7 @@ local STUDS = {
 	Salt = 90,
 	Sandstone = 96,
 	Cobblestone = 84,
-	Granite = 80,
+	Concrete = 80,
 	Brick = 84,
 	Limestone = 300,
 }
@@ -600,7 +600,7 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
-	Granite = "Sand",
+	Concrete = "Sand",
 	Brick = "Gravel",
 	-- In another map it's the salt of its flats.
 	Limestone = if WARM ~= ROCK then "Rock" else nil,
