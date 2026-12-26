@@ -42,4 +42,17 @@ MAPLOOK OK dry_dock view lift28, 6 s
 MAPLOOK dry_dock 1 lifts are up
 MAPLOOK dry_dock shows lift0 with 905 small things, 134 patches of grass and 1 mechs, 1920 x 1080
 MAPLOOK OK dry_dock view lift0, 6 s 
-Memory after the build: Studio 11.4 GB, 12.5 GB free on the PC
+MAPLOOK dry_dock has 24 meshes of its own in memory, 72484 triangles
+MAPLOOK dry_dock all meshes are there
+12505 squares in 276.9695292999968 seconds
+6082 of 253741 hanging columns taken off
+MAPLOOK dry_dock 32 lifts have their plates and lids
+MAPLOOK dry_dock ground written in 278 s
+ground against the map at 3000 places: 2.09 on average, half within 0.01, 95 of 100 within 0.35, worst 582.34
+MAPLOOK dry_dock 12 kinds of wrecks, 69 small things, 4835 pieces
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 287 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift0 with 905 small things, 134 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift0, 21 s 
+Memory after the build: Studio 12.2 GB, 20.4 GB free on the PC
