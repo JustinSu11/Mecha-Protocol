@@ -126,7 +126,7 @@ def broadleaf(seed, height, lean, spread, limbs, lumps):
         mid = Vector((lean * H * 0.15, 0.015 * H, H * 0.16))
         t.tube(
             [(0, 0, -4), (0, 0, 2.2), mid, fork, top],
-            [H * 0.075, H * 0.056, H * 0.042, H * 0.034, H * 0.016],
+            [H * 0.11, H * 0.082, H * 0.062, H * 0.048, H * 0.022],
             8,
             flare=1.25,
         )
@@ -139,7 +139,7 @@ def broadleaf(seed, height, lean, spread, limbs, lumps):
             t.clump(
                 role,
                 Vector((x, y, z)) * H * 1.0,
-                (rx * H * spread * 1.1, ry * H * spread * 1.1, rz * H * 1.14),
+                (rx * H * spread * 1.3, ry * H * spread * 1.3, rz * H * 1.35),
                 tufts=13,
             )
         return t.meshes()
