@@ -1,0 +1,45 @@
+MAPLOOK crevasse has 56 meshes of its own in memory, 77192 triangles
+MAPLOOK crevasse all meshes are there
+12505 squares in 423.6668174000224 seconds
+16060 of 698190 hanging columns taken off
+MAPLOOK crevasse 32 lifts have their plates and lids
+MAPLOOK crevasse ground written in 427 s
+ground against the map at 3000 places: 2.53 on average, half within 0.01, 95 of 100 within 0.66, worst 582.34
+MAPLOOK crevasse 12 kinds of wrecks, 73 small things, 4825 pieces
+MAPLOOK crevasse 8 screens show the new pictures
+MAPLOOK OK crevasse build, 438 s 
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse the mech is bot 2 with 5 different parts
+MAPLOOK crevasse shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK crevasse view air, 6 s 
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse shows hero with 885 small things, 69 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view hero, 6 s 
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse shows place with 442 small things, 106 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK crevasse view place, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift4 with 224 small things, 87 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift4, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift8 with 51 small things, 87 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift8, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift12 with 736 small things, 88 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift12, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift16 with 174 small things, 89 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift16, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift20 with 202 small things, 87 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift20, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift24 with 161 small things, 104 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift24, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift28 with 689 small things, 89 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift28, 6 s 
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse shows lift0 with 833 small things, 97 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift0, 6 s 
+Memory after the build: Studio 14.4 GB, 12.5 GB free on the PC
