@@ -43,7 +43,7 @@ PATCHES = {
     "glacier": 0,
     "caldera": 90,
     "slag_works": 340,
-    "crevasse": 300,
+    "crevasse": 430,
     "dry_dock": 260,
     "watch_hill": 320,
     "fairground": 420,
@@ -247,10 +247,16 @@ def put_groves(name, land, faces, solids, free, trees):
             for _ in range(60):
                 way, far = random.uniform(0, 2 * math.pi), 46 * math.sqrt(random.uniform(0, 1)) if grove else 0
                 a, b = middle[0] + far * math.cos(way), middle[1] + far * math.sin(way)
-                if len(grove) < 11 and free[cell(b), cell(a)] and all(math.dist((a, b), other) > 13 for other in grove):
+                if (
+                    len(grove) < (5 if kind == "crystal" else 11)
+                    and free[cell(b), cell(a)]
+                    and all(math.dist((a, b), other) > 13 for other in grove)
+                ):
                     grove.append((a, b))
             for a, b in grove:
                 size = GROWN.get(kind, 0.2) * (1.3 - 0.45 * math.dist((a, b), middle) / 46 + random.normal(0, 0.1))
+                if kind == "crystal":  # one large one and small ones around it, 1 to 3 in size
+                    size *= 1.3 if (a, b) == grove[0] else float(random.uniform(0.45, 0.9))
                 which = (main if random.random() < 0.7 else int(random.integers(3))) % (
                     2 if kind in ("snow", "burnt") else 3
                 )
@@ -987,6 +993,32 @@ def chalk_green(places, land, kind, free, things, trees):
     print("watch_hill", len(order), "carpets of grass, in patches")
 
 
+def mine_ways(land):
+    """Where the moss of The Crevasse is worn down to tan earth: along every road, under each town, and on a way from each town
+    to the nearest road, so the places read as one network from the air. The edges are ragged."""
+    axis = np.linspace(-RADIUS, RADIUS, len(land["h"]))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(x.shape, size, seed)
+    ragged = noise(60, 101) * 5 + noise(18, 102) * 3
+    points, roads = np.c_[x.ravel(), y.ravel()], land["roads"]
+    worn = cKDTree(roads[:, :2]).query(points, workers=-1)[0].reshape(x.shape) + ragged < 26
+    tracks_ = []
+    for at_x, at_y, turned, left, front, right, back in land["yards"]:
+        c, s = np.cos(turned), np.sin(turned)
+        u, v = (x - at_x) * c + (y - at_y) * s, (y - at_y) * c - (x - at_x) * s
+        u, v = (u - (left + right) / 2) / ((right - left) * 0.5), (v - (front + back) / 2) / ((back - front) * 0.5)
+        worn |= u**4 + v**4 + noise(30, 103) * 0.22 + noise(10, 104) * 0.12 < 1
+        goal = roads[np.hypot(roads[:, 0] - at_x, roads[:, 1] - at_y).argmin(), :2]
+        if np.hypot(*(goal - (at_x, at_y))) < 800:
+            share = np.linspace(0, 1, 120)[:, None]
+            bend = np.array((at_y - goal[1], goal[0] - at_x)) * 0.12
+            tracks_.append((at_x, at_y) + share * (goal - (at_x, at_y)) + np.sin(share * np.pi) * bend)
+    if tracks_:
+        near = cKDTree(np.concatenate(tracks_)).query(points, workers=-1)[0].reshape(x.shape)
+        worn |= near + ragged < 18
+    return worn
+
+
 def fill(name, land, kinds):
     """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
     materials and colors of the ground. Everything else goes into <map>/open.json."""
@@ -1102,6 +1134,9 @@ def fill(name, land, kinds):
         land["stains"], heaps = spill(land, second, land["yards"], around_all)
         np.savez(run + "land.npz", **land)
         things = np.concatenate([things, [(x, y, 34) for x, y in heaps]])
+    if name == "crevasse":  # tan ways along the roads, under each town and from it to the road, over the moss
+        land["stains"] = np.where(mine_ways(land)[:-1, :-1], arena_export.ROAD, land["stains"]).astype(np.uint8)
+        np.savez(run + "land.npz", **land)
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
     kind = arena_export.paint(

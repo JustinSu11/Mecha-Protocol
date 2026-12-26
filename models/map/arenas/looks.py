@@ -106,9 +106,9 @@ GROUND = {
     "dry_dock": dict(ground="#b28470", road="#896757", rock="#8a4d2a"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
-    # Teal moss, dry dusty ways and gray rock with a touch of violet: as violet as the crystals, the rock hid them and all cover. The
-    # loose rocks are lighter and warmer than the walls, so cover stands out.
-    "crevasse": dict(ground="#40644f", road="#77715c", rock="#777179", loose="#858087"),
+    # One teal moss, tan ways that join the places, and one gray violet rock: with paler loose rocks, the pieces of cliff looked
+    # like another game's stone on the violet walls.
+    "crevasse": dict(ground="#40644f", road="#7c6c4c", rock="#868085"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -158,7 +158,7 @@ LOADING = {
 CRUST = {
     "dry_dock": ("#efd0bc", 0.2),
     "glacier": ("#a5c2da", 0.45),
-    "crevasse": ("#8a6c35", 0.16),  # dry grass and lichen, close to the moss (ochre() in pack.py)
+    "crevasse": ("#8a6c35", 0.06),  # dry grass and lichen, close to the moss (ochre() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),
@@ -283,7 +283,7 @@ def mixed(a, b, share):
 BANDS = {
     "dry_dock": "#c4836a",
     "glacier": "#96b9f0",
-    "crevasse": "#8d7488",
+    "crevasse": "#857788",
     "fairground": "#d8b083",
     "watch_hill": "#ae945f",
     "caldera": "#88483a",
@@ -315,7 +315,7 @@ def usual(name):
     more = {
         "band": mixed(rock, BANDS[name], 0.5),
         # Cut stone as pale as elsewhere showed on The Caldera's cliffs as a white slab.
-        "stone": mixed(rock, "#ffffff", {"caldera": 0.15}.get(name, 0.4)),
+        "stone": mixed(rock, "#ffffff", {"caldera": 0.15, "crevasse": 0.1}.get(name, 0.4)),
         "loose": found.get("loose", rock),
     }
     return found | more | {"rock": rock, "road": road, "dust": dust}
@@ -328,8 +328,8 @@ def own_kinds(name):
         ground, road, rock = found["ground"], found["road"], found["rock"]
         return {
             # Patches that stay near the moss, or it looks like camouflage. Only the roads stand out.
-            1: ("Ground", mixed(ground, CRUST[name][0], 0.12)),  # also the ragged rim of the dry drifts
-            6: ("Basalt", mixed(shaded(rock, 1.14), road, 0.12)),
+            1: ("Ground", mixed(ground, CRUST[name][0], 0.04)),  # also the ragged rim of the dry drifts
+            6: ("Basalt", shaded(rock, 1.05)),  # any paler, and the ledges looked like shelves
             # Soil and rubble at the foot of the cliffs, a little darker than the moss.
             9: ("Cobblestone", shaded(mixed(ground, rock, 0.2), 0.94)),
         }

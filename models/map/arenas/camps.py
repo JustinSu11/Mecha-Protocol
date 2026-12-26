@@ -519,7 +519,7 @@ def stops(name):
         if name == "dry_dock":
             placed = harbor(placed, random, index)
         else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
-            around = {"fairground": midway, "watch_hill": walls, "slag_works": sprawl}.get(name)
+            around = {"fairground": midway, "watch_hill": walls, "slag_works": sprawl, "crevasse": sprawl}.get(name)
             placed += around(placed, random) if around else []
             # A fair is long, and in a tight bend its rows would run into each other.
             least, most = (85, 160) if name == "fairground" else (38, 90)

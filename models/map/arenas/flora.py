@@ -323,9 +323,9 @@ def burnt(seed, height, kind):
     return make
 
 
-def crystals(seed, height, count, spread=1.0, lean_by=1.0):
+def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
     """A cluster like the ones at the foot of The Crevasse's landmark: one thick crystal, the others lean away from it, by
-    `lean_by` and as far out as `spread`. Each is dark at its foot and light at its tip, some are snapped off, a crack glows
+    `lean_by` and as far out as `spread`, all around or within `arc` of one side. Loose splinters lie around it. Each is dark at its foot and light at its tip, some are snapped off, a crack glows
     in one side, and jagged rock that they split stands around them."""
 
     def make():
@@ -333,9 +333,9 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
         r, H = t.r, height
         t.clump("wood", (0, 0, -H * 0.07), (H * 0.36, H * 0.32, H * 0.13), tufts=0)
         for i in range(count):
-            around = TAU * i / (count - 1) + r.uniform(-0.3, 0.3)
+            around = arc * i / (count - 1) + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(around), math.sin(around), 0))
-            lean = math.radians(r.uniform(4, 9) if i == 0 else min(68, r.uniform(20, 56) * lean_by))
+            lean = math.radians(r.uniform(2, 8) if i == 0 else min(30, r.uniform(10, 28) * lean_by))
             way = (out * math.sin(lean) + Vector((0, 0, math.cos(lean)))).normalized()
             long = H * (1.0 if i == 0 else r.uniform(0.28, 0.76))
             thick = long * r.uniform(0.13, 0.17)
@@ -398,6 +398,19 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
             top = [tip.lerp(p, r.uniform(0.3, 0.6)) + Vector((0, 0, H * r.uniform(-0.01, 0.05))) for p in low]
             sides = [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]
             t.add("wood", low + top, sides + [[4, 5, 6], [4, 6, 7]])
+        for i in range(14):  # loose splinters that broke off and lie around it
+            around = r.uniform(0, TAU)
+            middle = Vector((math.cos(around), math.sin(around), 0)) * H * r.uniform(0.38, 0.8) * max(1, spread * 0.7)
+            turned = r.uniform(0, TAU)
+            way = Vector((math.cos(turned), math.sin(turned), r.uniform(0.05, 0.35))).normalized()
+            long, thick = H * r.uniform(0.1, 0.24), H * r.uniform(0.022, 0.045)
+            u = way.orthogonal().normalized()
+            ring = [
+                middle + (u * math.cos(TAU * k / 4) + way.cross(u) * math.sin(TAU * k / 4)) * thick for k in range(4)
+            ]
+            ends = [middle - way * long * 0.4, middle + way * long * 0.6]
+            faces = [[k, (k + 1) % 4, 5] for k in range(4)] + [[(k + 1) % 4, k, 4] for k in range(4)]
+            t.add("leaf" if i % 3 else "leaf2", ring + ends, faces)
         return t.meshes()
 
     return make
@@ -616,13 +629,14 @@ KINDS = {
     "green": [oak(31, 58, 1.0), poplar(7, 84), oak(44, 42, 1.25), bare_tree(19, 56)],
     "snow": [pine(5, 86, 0.27, 7, 0.015), pine(9, 60, 0.36, 5, -0.03), pine(14, 74, 0.22, 7, 0.06, bare=0.75)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
-    # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
-    "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
+    # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
+    "crystal": [crystals(3, 126, 5, 1.1, 0.9), crystals(8, 44, 9, 2.2, 1.2), crystals(21, 86, 4, 1.9, 1.6, TAU / 4)],
     "coral": [staghorn(5, 72, 5), tables(9, 54, 4), staghorn(14, 38, 5, dead=True)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
-_crystal = [("#9554c8", "#5c2a94"), ("#a44c9c", "#6c2676"), ("#7c62c4", "#43308c")]
+# A fifth duller than the landmark's, so the one in the middle stays special.
+_crystal = [("#8c64b0", "#57387e"), ("#915a8d", "#613668"), ("#7a6cae", "#453b7a")]
 _coral = [("#cc9478", "#7c5042"), ("#c2889a", "#6e4656"), ("#988cac", "#524a66")]
 _green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
 COLORS = {
@@ -630,7 +644,7 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#4a362c", "leaf": "#2f5a48", "leaf2": "#17332e", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
-    "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#c99ce2", "snow": "#8c44c4", "leaves": _crystal},
+    "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#bfa4d2", "snow": "#8558ae", "leaves": _crystal},
     "coral": {"wood": "#cdbba6", "leaves": _coral},
 }
 
