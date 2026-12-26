@@ -100,7 +100,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [Combat Interface Ping](https://pixabay.com/sound-effects/film-special-effects-ui-combat-interface-ping-537291/). The designer tags the short interface cue as soft and digital.
 - **Reference:** measured, [pings in Apex Legends](https://www.youtube.com/watch?v=zURXbRwLrhw), 0:00: a small knock at 141 Hz, 57/18/7/19, right after it a tone of 0.2 s at 891, 1,102 and 1,758 Hz, 4/6/57/33, then 1,102 Hz rings on quietly
 - **Not found:** the yellow ping of Siege by itself. In five clips the noise of the match covers it, and the clear beep in them repeats once a second, so it is a clock. Please don't guess its pitch
-- **Idea:** Test a distinct initial mark and a lighter repeatable ping within half a second. Check the Siege attack and decay before choosing either. No voice.
+- **Built on:** [Apex ping](https://www.youtube.com/watch?v=zURXbRwLrhw), 0.1 s
+- **Idea:** Keep the rounded ping. The optional low knock is absent.
+- **Prompt:** A single science fiction sonar scan sound. Deep percussive button thump and a sparkling glass blip together, airy fizz ringing away for half a second. Detailed broadband digital interface sound with a clear one kilohertz ping, dry and close, no echo. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Spotted-g.wav). I folded to mono, cut at 0.021 s, raised below 800 Hz by 6 dB, cut 800 to 3000 Hz by 3 dB and 3000 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.5 s Vorbis export.
+- **Ours:** `Spotted-g.ogg` Combined decay 0.37 s. Whole 0/24/68/7, treble -11 dB, peaks 891, 773 and 633 Hz. Start 18% and 12%, ring 13%, rise 0.2 dB.
+- **Critic:** passed under the updated rule comparing the bands above 200 Hz.
 
 ### Hit
 
@@ -321,3 +326,55 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/CloakOn-g.wav). Folded to mono, trimmed at 0.218 s, adjusted 0 to 190 Hz by +5 dB, 300 to 1850 Hz by +6 dB, 2000 to 20000 Hz by -6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
 - **Ours:** `CloakOn-g.ogg` A 0.50 s decay. Whole 47/33/13/8, above 6 kHz -13 dB. Peaks 47, 328 and 281 Hz. Attack 74% and 66%, ring 20%, rise 0.1 dB.
 - **Critic:** passed for cloak activation. The bright air falls into the low hum. The sharpness and ring limits apply to impacts.
+
+### DoorShut
+
+- **Reference:** measured, [Sliding steel door](https://www.youtube.com/watch?v=o5lCB4aG97Q&t=0s), 0:00: The travel from 0.1 s lasts two seconds, 96/4/0/0 with 47, 281, 398 and 633 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Sliding steel door](https://www.youtube.com/watch?v=o5lCB4aG97Q&t=0s), 0:00
+- **Idea:** Give the rollers weight and let the latch settle quietly.
+- **Prompt:** Starts instantly. A motor pulls two massive steel hangar doors together. Heavy rollers grind along rails for two seconds, slowing to a crawl. Make the slide the loudest part, with a deep 47 Hz rumble and enough gritty midrange for phone speakers. The halves meet softly, then two bolts lock in sequence with quiet, low clunks by three seconds. No slam or sharp metallic ringing. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/DoorShut-g.wav). Folded to mono, trimmed at 0.200 s, adjusted 0 to 190 Hz by +6 dB, 220 to 720 Hz by +2 dB, 800 to 3100 Hz by -6 dB, 3100 to 20000 Hz by -4 dB, lowered the final latch 11 dB from 2.36 s, faded the edges and set linear gain for a 3 s Vorbis export.
+- **Ours:** `DoorShut-g.ogg` Motion begins at 0.06 s. The latches at 2.20 and 2.46 s each measure 5 dB below travel. Whole 80/14/4/2, treble -23 dB, peaks at 117, 305 and 398 Hz. Combined decay 2.54 s. Start 0% and 0%, ring 30%, rise 18.3 dB.
+- **Critic:** passed as a multi-stage door, with the audible motor and rails leading the two quieter bolts.
+
+### RepairBeam
+
+- **Reference:** measured, [Medigun](https://www.youtube.com/watch?v=bByYTPE66Lg&t=3s), 0:03: The steady hum measures 97/2/0/0, peaks 47, 211, 281 and 352 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Medigun](https://www.youtube.com/watch?v=bByYTPE66Lg&t=3s), 0:03
+- **Idea:** Keep a 120 Hz hum with soft electrical overtones and a gentle pulse.
+- **Prompt:** A steady warm Tesla coil hum centered at 120 Hz, already running from the start. Soft, faint overtones reach 1 kHz. Let the volume swell and recede gently once every three seconds. Keep the hum continuous with no startup, shutdown, crackle, sparks or zaps. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/RepairBeam-g.wav). Folded to mono, trimmed at 0.650 s, applied a 6 dB low shelf through 185 Hz tapering to -6 dB from 200 Hz upward, joined the ends with a 0.25 s equal-power crossfade and rotated by 1.5 s and set linear gain for a 3 s Vorbis export.
+- **Ours:** `RepairBeam-g.ogg` Steady three-second loop. Whole 79/19/1/1, treble -24 dB, peaks 188, 305 and 70 Hz. Start 1% and 1%, ring 98%, rise 2.6 dB.
+- **Critic:** passed for a continuous hum. The 120 Hz component sits under a stronger overtone. The seam has no gap.
+
+### CloakOff
+
+- **Reference:** measured, [Spy watch releases](https://www.youtube.com/watch?v=e-KckG7pONI&t=5s), 0:05: At 5.4 s, whole 53/25/16/6 with a 117 Hz body. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Spy watch releases](https://www.youtube.com/watch?v=e-KckG7pONI&t=5s), 0:05
+- **Idea:** Open the field with an airy tear over a low motor hum.
+- **Prompt:** One sharp little tear of soft static right at the start dissolving immediately into a rumbling low frequency electric whoosh. The low growl opens outward and fades through 0.6 seconds like a science fiction forcefield disengaging. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/CloakOff-g.wav). Folded to mono, trimmed at 0.091 s, adjusted 85 to 136 Hz by +3 dB, 210 to 300 Hz by -2 dB, 650 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `CloakOff-g.ogg` Combined decay 0.54 s. Whole 71/24/1/4, treble -15 dB, peaks 141, 234 and 469 Hz. Start 26% and 21%, ring 65%, rise 3.1 dB.
+- **Critic:** passed as a release. A brief static tick opens into the low sound. The strongest pitch falls within a quarter of the reference.
+
+### Scattergun
+
+- **Reference:** measured, [M90 shotgun](https://www.youtube.com/watch?v=BtxlwAq11KA&t=3s), 0:03: At 3.9 s the report falls 20 dB in 0.85 s with bands 42/32/18/8. From [MEASURED.md](MEASURED.md).
+- **Built on:** [M90 shotgun](https://www.youtube.com/watch?v=BtxlwAq11KA&t=3s), 0:03
+- **Idea:** Keep one bright crack with a broad tail.
+- **Prompt:** Start immediately with a big crashing, single shotgun blast in a canyon. Broad, bright coarse midrange, deep bass punch. A long, loud, smooth wash of reverberation carries under the same blast for a whole second. Clean natural recording. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Scattergun-g.wav). Folded to mono, trimmed at 0.028 s, adjusted 0 to 95 Hz by -4 dB, 120 to 220 Hz by +5 dB, 720 to 900 Hz by +5 dB, 1350 to 1650 Hz by +5 dB, faded the edges and set linear gain for a 1 s Vorbis export.
+- **Ours:** `Scattergun-g.ogg` Single report decays in 0.61 s. Whole 25/39/32/4, treble -19 dB, peaks 164, 328 and 820 Hz. Start 7% and 2%, ring 0%, rise 0 dB.
+- **Critic:** passed for a bright attack with a smooth echo. The pump is not separately audible.
+
+### Countdown
+
+- **Reference:** measured, [Lobby timer](https://www.youtube.com/watch?v=y8Czfreo90w&t=3s), 0:03: At 3.2 s one tick measures 0/0/99/1 with a 2016 Hz peak. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Lobby timer](https://www.youtube.com/watch?v=y8Czfreo90w&t=3s), 0:03
+- **Idea:** Lower the beep an octave for a friendly countdown repeated at one-second intervals.
+- **Prompt:** A quick game notification ping. Immediate hit of a resonant china mug tapped with a metal spoon, light glassy ring with many warm overtones around 1100 hertz. Fades softly for half a second, no repeat. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [contact WAV](raw/Countdown-g-contact.wav). Used 26 ms from 0.047 s with short fades at 57% of the following beep's peak.
+- **Prompt:** Starts at once, one friendly electronic lobby timer tick lasting 0.30 seconds. Soft rounded onset, a clear warm ping near 1000 Hz with a faint bright overtone, then a smooth fade to silence. Light and expectant, dry, clean, isolated. No repeats or alarm. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-g.wav). Folded to mono, trimmed at 0.021 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Countdown-g.ogg` The 26 ms contact comes first, immediately followed by the beep. Combined decay 0.26 s. Whole 0/0/100/0, treble -29 dB, peaks 1055, 938 and 1172 Hz. Start 92% and 2%, too short for ring, rise 0 dB.
+- **Critic:** passed for a short tick at the lower octave. The two sound recordings play in sequence.
