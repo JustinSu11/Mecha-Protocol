@@ -1,0 +1,17 @@
+Built from 940b4e9c7. Local file quick-crates-2.rbxl, one player, graphics level 21, 3D view 2204x1080 (the middle 1920x1080 is in the film).
+
+Test run, not recorded:
+QUICK Rustbox JunkCannon: ok true , 1.4 s, 85 frames, 16 over 20 ms, slowest 23 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.61 s, 157 frames, 22 over 20 ms, slowest 23 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 36 over 20 ms, slowest 25 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 300 frames, 41 over 20 ms, slowest 64 ms
+
+Recorded run, all2.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.43 s, 86 frames, 18 over 20 ms, slowest 24 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 39 over 20 ms, slowest 22 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 58 over 20 ms, slowest 26 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 73 over 20 ms, slowest 35 ms
+
+After every opening in both runs: "QUICK left behind: 0 , camera Custom". Both runs ended with "QUICK done".
+Red lines: none, on the server and on the client.
+Sound: Studio is at 1% in the Windows mixer, so the sound was recorded as 32-bit float and multiplied by 100.
