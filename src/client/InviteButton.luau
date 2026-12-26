@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
+local UserInputService = game:GetService("UserInputService")
 local FriendBonus = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FriendBonus"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -11,6 +12,13 @@ local Track = require(script.Parent:WaitForChild("Track"))
 local InviteButton = {}
 
 local REFRESH_EVERY = 0.2
+
+local isOpen = false
+
+-- Whether Roblox's window to invite friends is open.
+function InviteButton.isOpen(): boolean
+	return isOpen
+end
 
 function InviteButton.start()
 	local player = Players.LocalPlayer
@@ -33,9 +41,19 @@ function InviteButton.start()
 		-- This button never calls menu.show, which is where the other windows report themselves. Count the visit even if
 		-- the player closes Roblox's window without inviting anyone.
 		Track.screen("Invite")
-		pcall(function()
+		isOpen = pcall(function()
 			SocialService:PromptGameInvite(player, options)
 		end)
+	end)
+	SocialService.GameInvitePromptClosed:Connect(function()
+		isOpen = false
+	end)
+	-- A click that reaches the game means that the window is gone, also if Roblox didn't say so. Else the mouse would never
+	-- steer again.
+	UserInputService.InputBegan:Connect(function(input, onScreen)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 and not onScreen then
+			isOpen = false
+		end
 	end)
 	while true do
 		menu.update(true, true)
