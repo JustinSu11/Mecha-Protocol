@@ -8,7 +8,7 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 2. The finished file.
 3. The one reference it was built on: its row in [MEASURED.md](MEASURED.md) and its `measured` line in [REFERENCES.md](REFERENCES.md).
 4. Justin's words about this sound, its length and its rules, from [AGAIN.md](AGAIN.md).
-5. The answer of [measure.js](measure.js) for the finished file.
+5. The answers of [measure.js](measure.js) and [tells.js](tells.js) for the finished file.
 
 ## What the critic decides
 
@@ -20,6 +20,15 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 - The finished file has something in it that the generator's file doesn't have.
 - A script made it, or helped with more than the list above.
 
+**Then: does it sound built from code?** `HeavyHit-g` and `PartBreak-g` came out of the generator and passed this page, and Justin still wrote "This sounds like it was built with code instead of the sound generator" and "Too sharp also sounds like it was built with code". So where a sound comes from isn't enough. For everything that **hits, breaks or blows up**, [tells.js](tells.js) has to stay inside both limits:
+
+| Look at | It passes when | Hits and blasts he picked | What he sent back |
+| --- | --- | --- | --- |
+| The start | At most 25% above 1000 Hz and 10% above 3000 Hz | 1 to 18%, and 0 to 9% | `HeavyHit-g` 63 and 26%, `PartBreak-g` 47 and 28% |
+| The ring | At most 20% of it is thin steady lines | 0 to 17%, the electric `RailgunHit` 22% | `HeavyHit-g` 48%, `Hit` and `HeavyHit` of round 2 93 to 100% |
+
+Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns, engines, warnings, menus and crates are free of them.
+
 **Then: is it the same event as the reference?** Compare the last line of measure.js, the one for the whole sound, with the row in MEASURED.md.
 
 | Look at | It passes when |
@@ -30,6 +39,8 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 | Its treble | What lies above 6 kHz is at most 12 dB lower than in the reference |
 | Its pitch | One of its strongest pitches is within a quarter of one of the reference's |
 
+**A note in the last column of MEASURED.md wins over these limits.** Where it asks for less above 3 kHz, take that share off and spread it over the other three bands before you compare. Where it says an octave lower, half of the reference's pitch passes.
+
 **Don't fail a sound for a single slice.** The first version of this page did that, and it was wrong. Measured on 2026-12-25: the same shot of a shotgun, played six times in one clip, has 10 to 40% below 200 Hz in its first 0.05 s, but 40 to 44% over the whole sound. And 14 shots of one flak gun differ by 23 points over the whole sound. So these limits are about as wide as one real weapon is. If good sounds still fail on one of them, say so in the handoff.
 
 **Treble is what makes steel sound like steel.** Since round 2 our sounds lost it. What lies above 6 kHz is 37 dB below the whole in the middle one of the sounds Justin picked, 71 dB in round 2 and 80 dB in round 3. The hits on a tank in War Thunder have 14 to 20 dB. A sound without it is dull, and he wrote "sounds like a filter was put over it or muffled".
@@ -38,9 +49,14 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 
 **Say what you couldn't check.** If you can't hear, write that you compared numbers and pictures. Don't write that it sounds good.
 
+## Many at once
+
+Justin on 2026-12-26, about all the work: "Dont skip corners on the critics but work in parallel if you're not". So every sound has its own critic, all of them run at the same time, and none of them knows about the others. The rules above don't get softer because many are waiting.
+
 ## Until it passes
 
 - **Failed:** change the prompt and generate again. Don't repair the sound in code.
+- **What worked in a prompt:** `Hit-g-1`, the first one he picked, asks for a "field recording" of a real event with several things at once: the blow, sparks, fragments, rattling panels. `HeavyHit-g` asked for a "giant industrial gong" with "shimmering treble in the ringing tail", and `PartBreak-g` for "clean, crisp detail" and a "bright ripping snap".
 - **If your sound tool allows only one new take for each delivery,** that is no reason to stop for good. Go on with the next sound, and come back to this one in your next run. Justin wants it repeated until it passes.
 - **After three tries that fail on the same thing,** write the prompt from the start, with other words for the material and the event, or pick another reference.
 - **After ten,** leave the sound out of the pull request and write in the reply what fails. One that hasn't passed never gets delivered as if it had.
