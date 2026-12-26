@@ -166,7 +166,12 @@ Previous G version, returned by Justin.
 - **Reference:** read, [EMP Blast](https://pixabay.com/sound-effects/musical-emp-blast-107780/). A three-second player with tags suggesting a descending pulse. Verify its contour before use.
 - **Reference:** measured, [Thatcher's EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM), 0:02: a crackle of 0.5 s without any bass, 1/7/58/33 at 1,100, 1,780 and 2,720 Hz, then 3/9/33/55, and it turns into a hum at 117 and 234 Hz, 77/8/4/10, that lasts for seconds
 - **Reference:** measured, [the EMP grenade in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w), 0:00: two pulses 0.16 s apart, 30/25/25/20 and 37/8/21/34, then 1.2 s of crackle that thins out, 22/9/21/48, strongest at 94, 375 and 1,310 Hz
-- **Idea:** Compare a descending electric wave with a spreading hum whose pulses stutter out one by one. Avoid an explosive start in both 2.5 s versions.
+- **Built on:** [Siege EMP](https://www.youtube.com/watch?v=kA0-nQAx4mM), 2.2 s
+- **Idea:** Start with electrical crackle. Let the low field spread underneath before everything powers down.
+- **Prompt:** A large electric transformer arching and sputtering as a magnetic field surges outward. Sharp shower of many gritty electrical sparks at the start, loud buzzing midrange static crackles over a swelling low electric motor rumble, gradually fading to silence in two and a half seconds. Wide frequency range, no boom. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Emp-g.wav). I folded to mono, cut at 0.060 s, raised the bands below 185 Hz and from 185 to 1200 Hz by 6 dB each, raised 1200 to 2900 Hz by 2 dB and cut 2900 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 2.5 s Vorbis export.
+- **Ours:** `Emp-g.ogg` Starts at 0.05 s and drops 20 dB in 1.82 s. Whole 52/13/27/8, -14 dB above 6 kHz. Peaks at 117, 234 and 1078 Hz. Start 44% and 11%, ring 2%.
+- **Critic:** passed as a spreading field. Bass rises from 9% to 60% under the crackle.
 
 ### HitMark
 
@@ -246,3 +251,13 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/ShieldHit-g.wav). I folded to mono, cut at 0.127 s, cut the low band below 109 Hz by 4 dB and raised 210 to 790 Hz by 5 dB, faded the edges and set linear gain before the 0.9 s Vorbis export.
 - **Ours:** `ShieldHit-g.ogg` One impact at 0.02 s, down 20 dB in 0.38 s. Whole 68/20/6/6 at 94, 492 and 328 Hz. Start 10% and 6%, ring 6%.
 - **Critic:** passed on fresh review of the retained recording after the corrected 0.35 to 0.9 s criterion. The 328 Hz peak matches, and the corrected reference excludes treble.
+
+### Flak
+
+- **Reference:** measured, [Flak cannon](https://www.youtube.com/watch?v=CPFPapvGQq0&t=3s), 0:03: At 3.4 s one report out of fourteen falls 20 dB in 0.4 s. Whole 56/41/4/0. Peaks at 70, 141, 234 and 328 Hz. Measurements from [MEASURED.md](MEASURED.md).
+- **Built on:** [Flak cannon](https://www.youtube.com/watch?v=CPFPapvGQq0&t=3s), 3.4 s
+- **Idea:** Give the shot a hollow barrel sound and let it die before the next one fires.
+- **Prompt:** One long-barrel anti-aircraft cannon shot. Hard hollow thunk into a deep pressure bang, a short breech clank buried in the recoil, then a low barrel resonance that dies quickly. Smooth highs. Leave space before the next shot. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Flak-g.wav). I folded to mono, cut at 0.059 s, cut below 180 Hz by 5 dB, raised 200 to 800 Hz by 5 dB and 3000 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.6 s Vorbis export.
+- **Ours:** `Flak-g.ogg` Starts at 0.02 s and falls 20 dB in 0.48 s. Whole 37/56/5/1, -24 dB above 6 kHz. Peaks at 70, 258 and 422 Hz. Start 5% and 2%, ring 0%.
+- **Critic:** passed by measurement. The 70 Hz peak matches and the report fades within the 0.6 s firing interval.
