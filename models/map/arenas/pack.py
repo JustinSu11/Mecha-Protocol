@@ -37,7 +37,7 @@ MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
 SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
-SHADE, PRESSED = (0.72, 0.55), 0.62
+SHADE, PRESSED = (0.8, 0.66), 0.62
 
 
 def cracked(ice, pads):
@@ -209,11 +209,11 @@ def canals(height, wet, pads):
 # turn pale toward the sun. It shows a color of 41, 62, 26 as 45, 105, 22, so these are written as numbers. Only the small bubbles are
 # Neon, which comes out about 1.7 times brighter.
 ACID_TONES = (
-    ([48, 74, 33], "Metal", False),  # the body, seen as 70, 135, 35
-    ([57, 84, 37], "Metal", False),  # the shallows along the shore
-    ([52, 79, 35], "Metal", True),  # where gas comes up, the acid is a step lighter
-    ([72, 140, 24], "Neon", True),  # bubbles
-    ([43, 66, 30], "Metal", True),  # the deep middle
+    ([80, 122, 42], "Metal", False),  # the body, seen as 165, 222, 90
+    ([92, 132, 58], "Metal", False),  # the shallows along the shore
+    ([86, 128, 50], "Metal", True),  # where gas comes up, the acid is a step lighter
+    ([110, 170, 40], "Neon", True),  # bubbles
+    ([66, 104, 34], "Metal", True),  # the deep middle
 )
 BODY, SHALLOW, SCUM, BUBBLE, DEEPEST = range(5)
 # How far each tone lies over the body, in studs of the plan, so that no two lie in one plane.
@@ -481,8 +481,9 @@ def looks(name):
         kinds[arena_export.SECOND] = SECOND[kind], shaded(road, 0.7) if kind in ("water", "acid") else color
         if kind in ("water", "acid"):
             # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows. Water on
-            # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber pale. Metal keeps its color (ACID_TONES).
-            raw = ACID_TONES[BODY][0] if kind == "acid" else [37, 59, 66]  # water, seen as about 38, 98, 115
+            # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber pale. Metal without any gloss
+            # (arena_ground.luau) keeps its color from all sides. Measured on 2026-12-26: [83, 126, 43] shows as about 165, 225, 90.
+            raw = ACID_TONES[BODY][0] if kind == "acid" else [22, 45, 52]  # water, seen as about 45, 104, 122
             out["pool"] = {"height": LEVEL[name], "color": raw, "material": "Metal"}
         if kind == "lava":  # its tiles are known when the ponds are dug
             out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
@@ -636,7 +637,7 @@ def main(name):
             tones=tones,
             color=tones[BODY][0],
             hot=tones[SCUM][0],
-            geyser=import_module("slag_works").MOUTH,
+            geysers=import_module("slag_works").MOUTHS,
         )
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)

@@ -107,9 +107,8 @@ GROUND = {
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb", top="#cfdae6"),
     "crevasse": dict(ground="#549c8a", road="#87806c", rock="#8473a4"),  # copper green moss, dusty ways, violet rock
-    "fairground": dict(
-        ground="#937ba8", road="#a78f8c", rock="#d3bd9a"
-    ),  # lavender earth between cliffs of cream limestone
+    # Lavender earth between cliffs of cream limestone.
+    "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#629838", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
@@ -217,17 +216,17 @@ MEASURED = {
     },
     # Old Fairground: lavender earth on the whole map, deeper and bluer where the flowers stand, and dusty where people walk.
     "fairground": {
-        "LeafyGrass": [84, 68, 110],
-        "Grass": [80, 66, 104],
-        "Ground": [110, 91, 117],
-        "Salt": [114, 97, 102],
-        "Mud": [120, 103, 98],
-        "Cobblestone": [108, 92, 108],
+        "LeafyGrass": [82, 65, 99],
+        "Grass": [78, 62, 96],
+        "Ground": [120, 101, 119],
+        "Salt": [128, 109, 113],
+        "Mud": [136, 117, 110],
+        "Cobblestone": [114, 97, 112],
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
-    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. Later that day [54, 78, 34] showed as dark paint, (77, 107, 49)
-    # beside (131, 154, 98), so this one is measured to sit just under the grass around it.
-    "watch_hill": {"Grass": [84, 105, 59]},
+    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)
+    # there, and the meadow around it (123, 147, 97), so this one sits just under the brighter meadow of today.
+    "watch_hill": {"Grass": [60, 82, 50]},
 }
 
 
@@ -383,14 +382,14 @@ def own_kinds(name):
         }
     return {
         # Trodden and dried grass stays near the meadow, or it lies on the hills in brown blotches.
-        1: ("Ground", mixed(ground, road, 0.18)),
+        1: ("Ground", mixed(ground, road, 0.3)),
         # The layers of a chalk cliff, as at the Seven Sisters and in the Burren: cream chalk, dark bands with moss in them,
         # pale ledges and a warm ochre bed.
         5: ("Slate", mixed(shaded(rock, 0.82), "#5f6a34", 0.3)),
         6: ("Basalt", shaded(rock, 1.07)),
         10: ("Limestone", mixed(shaded(rock, 0.9), "#a88a52", 0.3)),
         # The darker meadows of the hollows.
-        7: ("LeafyGrass", mixed(shaded(ground, 0.9), "#3f6b34", 0.25)),
+        7: ("LeafyGrass", mixed(shaded(ground, 0.94), "#3f6b34", 0.15)),
         # Mossy rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
         9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.84)),
     }

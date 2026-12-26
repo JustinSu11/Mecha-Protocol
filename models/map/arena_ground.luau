@@ -1270,21 +1270,45 @@ function Ground.marks(yard)
 	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
 end
 
--- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
--- shots pass, so they change nothing in a fight.
--- A geyser of acid: a jet that falls back, darker toward its foot, and steam that the wind takes away. Seen from 3,500 studs away in a
--- trial in Studio on 2026-12-26. With light of its own (LightEmission) it burned out to white.
+-- Water and acid are metal without any gloss, which keeps its color from all sides. Plain Metal turned pure white from the air, where it
+-- mirrored the sun. The picture for both maps is white all over (Glow in src/shared/FxImages.luau).
+local WHITE = "rbxassetid://79931591872664"
+local function dull(tile)
+	local variant = MaterialService:FindFirstChild("ArenaPool")
+	if not variant then
+		variant = Instance.new("MaterialVariant")
+		variant.Name, variant.BaseMaterial = "ArenaPool", Enum.Material.Metal
+		variant.RoughnessMap, variant.MetalnessMap = WHITE, WHITE
+		variant.Parent = MaterialService
+	end
+	tile.MaterialVariant = variant.Name
+end
+
+-- A geyser of acid: a jet that falls back, darker toward its foot, drops that fly further out, and steam that the wind takes away. Seen
+-- from 3,500 studs away in a trial in Studio on 2026-12-26. With light of its own (LightEmission) it burned out to white. A narrow
+-- mouth throws lower than a wide one.
 local function geyser(at, wide, folder)
+	local force = math.clamp(wide / 110, 0.6, 1)
 	local jet = {
 		{
-			Color = ColorSequence.new(Color3.fromRGB(58, 104, 28), Color3.fromRGB(132, 158, 98)),
-			Size = { 0.3, 0.6, 1.1 },
-			Transparency = { 0.15, 0.45, 1 },
-			Speed = NumberRange.new(165, 195),
+			Color = ColorSequence.new(Color3.fromRGB(84, 136, 34), Color3.fromRGB(142, 170, 92)),
+			Size = { 0.35, 0.7, 1.3 },
+			Transparency = { 0.05, 0.35, 1 },
+			Speed = NumberRange.new(225 * force, 270 * force),
 			Acceleration = Vector3.new(0, -52, 0),
-			Lifetime = NumberRange.new(3.8, 5.2),
-			SpreadAngle = Vector2.new(5, 5),
-			Rate = 26,
+			Lifetime = NumberRange.new(4.6, 6.4),
+			SpreadAngle = Vector2.new(4, 4),
+			Rate = 40,
+		},
+		{
+			Color = ColorSequence.new(Color3.fromRGB(104, 160, 40)),
+			Size = { 0.12, 0.1, 0.06 },
+			Transparency = { 0, 0, 0.4 },
+			Speed = NumberRange.new(170 * force, 260 * force),
+			Acceleration = Vector3.new(0, -85, 0),
+			Lifetime = NumberRange.new(4, 5.5),
+			SpreadAngle = Vector2.new(13, 13),
+			Rate = 40,
 		},
 		{
 			Color = ColorSequence.new(Color3.fromRGB(170, 182, 158)),
@@ -1321,6 +1345,8 @@ local function geyser(at, wide, folder)
 	end
 end
 
+-- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
+-- shots pass, so they change nothing in a fight.
 function Ground.pools(yard)
 	local arena = yard.Arena
 	local old = arena:FindFirstChild("Pools")
@@ -1343,6 +1369,9 @@ function Ground.pools(yard)
 			local tone = Map.pool.tones and Map.pool.tones[at[6] + 1]
 			if tone then
 				tile.Material, tile.Color = tone.material, tone.color
+				if tone.material == Enum.Material.Metal then
+					dull(tile)
+				end
 				if tone.round then
 					-- A disc: a cylinder stood on its end.
 					tile.Shape = Enum.PartType.Cylinder
@@ -1353,8 +1382,8 @@ function Ground.pools(yard)
 				end
 			end
 		end
-		if Map.pool.geyser then
-			local x, y, z, wide = table.unpack(Map.pool.geyser)
+		for _, mouth in Map.pool.geysers or {} do
+			local x, y, z, wide = table.unpack(mouth)
 			geyser(middle + Vector3.new(x, y, z), wide, folder)
 		end
 		folder.Parent = arena
@@ -1381,6 +1410,7 @@ function Ground.pools(yard)
 				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
 				-- Never Glass: up close it lets the ground through, and from the next tile on it's a mirror of the sky.
 				tile.Material, tile.Color, tile.Transparency = Map.pool.material, Map.pool.color, 0
+				dull(tile)
 				-- The ripples of the sand's picture are the waves.
 				local waves = Instance.new("Texture")
 				waves.Face = Enum.NormalId.Top

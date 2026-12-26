@@ -106,7 +106,6 @@ MOUTHS = [
     )
     for (x, y, high, _), wide in zip(VENTS, (44.0, 24.0, 22.0))
 ]
-MOUTH = MOUTHS[0]
 
 
 class Mound(Landmark):

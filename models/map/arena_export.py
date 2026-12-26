@@ -719,7 +719,7 @@ def colors(looks):
 def pools(pool, color):
     """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
     it is and whether it has the second color. A map can list more tones than two: each a color, a material and whether its
-    tiles are round, and then each tile names its tone and how far it is turned. A `geyser` is x, y, z and how wide its mouth is.
+    tiles are round, and then each tile names its tone and how far it is turned. Each of its `geysers` is x, y, z and how wide its mouth is.
     Roblox's Z runs south."""
     text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
     if "tiles" in pool:
@@ -737,9 +737,9 @@ def pools(pool, color):
             ]
             text += f"\n\t\ttones = {{ {', '.join(tones)} }},"
         text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}},"
-    if "geyser" in pool:
-        x, y, level, wide = pool["geyser"]
-        text += f"\n\t\tgeyser = {{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g} }},"
+    if "geysers" in pool:
+        mouths = (f"{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g} }}" for x, y, level, wide in pool["geysers"])
+        text += f"\n\t\tgeysers = {{ {', '.join(mouths)} }},"
     return f"\tpool = {{ {text} }},\n"
 
 
