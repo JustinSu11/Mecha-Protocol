@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EachChild = require(script.Parent:WaitForChild("EachChild"))
+local ChassisBoxes = require(Shared:WaitForChild("ChassisBoxes"))
 local FarShape = require(Shared:WaitForChild("FarShape"))
 
 local FarMechs = {}
@@ -12,9 +13,11 @@ local FarMechs = {}
 local MESH = ""
 -- Seconds between two looks at the distances.
 local TICK = 0.25
+-- Seconds until a mech gets new boxes again after it lost or got a block. Joining the blocks of a giant takes a phone a few frames.
+local AGAIN = 2
 
--- `boxes` has the box of each piece. They are out of date once the mech lost or got a block.
-type Far = { boxes: { [Instance]: BasePart }, folder: Folder?, isOld: boolean }
+-- The boxes in `folder` are out of date once the mech lost or got a block.
+type Far = { folder: Folder?, isOld: boolean, builtAt: number }
 
 local mechsFar: { [Instance]: Far } = {}
 
@@ -23,45 +26,77 @@ local function clear(far: Far)
 		far.folder:Destroy()
 		far.folder = nil
 	end
-	table.clear(far.boxes)
 end
 
-local function boxIn(piece: BasePart, size: Vector3): BasePart
+-- A box that moves along with `piece`.
+local function boxOn(piece: BasePart, at: CFrame, size: Vector3, color: Color3): BasePart
 	local box = Instance.new("Part")
 	box.Name = "FarBox"
 	box.Size = Vector3.one
-	box.Color = piece.Color
+	box.Color = color
 	box.CastShadow, box.Massless = false, true
 	box.CanCollide, box.CanTouch, box.CanQuery = false, false, false
 	-- The mech keeps the part that it moves with.
 	box.RootPriority = -127
-	box.LocalTransparencyModifier = piece.LocalTransparencyModifier
-	box.CFrame = piece.CFrame
+	box.CFrame = piece.CFrame * at
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType, mesh.MeshId, mesh.Scale = Enum.MeshType.FileMesh, MESH, size / FarShape.CUBE
 	mesh.Parent = box
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1 = piece, box
+	weld.Part0, weld.Part1, weld.C0 = piece, box, at
 	weld.Parent = box
 	return box
 end
 
-local function build(mech: Instance, far: Far)
+-- The biggest piece of a gun's or a leg's model, which moves as the model does.
+local function biggest(block: BasePart): BasePart
+	local best, most = block, 0
+	for _, item in block:GetDescendants() do
+		if item:IsA("MeshPart") and item.Transparency < 0.5 then
+			local volume = item.Size.X * item.Size.Y * item.Size.Z
+			if volume > most then
+				best, most = item, volume
+			end
+		end
+	end
+	return best
+end
+
+local function build(mech: Instance, body: BasePart, far: Far)
 	clear(far)
-	far.isOld = false
-	local parts: { BasePart }, pieces: { FarShape.Piece } = {}, {}
-	for _, item in mech:GetDescendants() do
-		if item:IsA("BasePart") and item.Transparency < 0.5 then
-			table.insert(parts, item)
-			table.insert(pieces, { size = item.Size, isMesh = item:IsA("MeshPart") })
+	far.isOld, far.builtAt = false, os.clock()
+	local cells: { ChassisBoxes.Cube }, gear: { BasePart }, sizes: { Vector3 } = {}, {}, {}
+	for _, block in mech:GetChildren() do
+		if not block:IsA("BasePart") then
+			continue
+		end
+		local filled = nil
+		if FarShape.isFull(block.Name) then
+			local at = body.CFrame:ToObjectSpace(block.CFrame)
+			local corner = at:VectorToWorldSpace(block.Size)
+			local size = Vector3.new(math.abs(corner.X), math.abs(corner.Y), math.abs(corner.Z))
+			filled = FarShape.cells(at.Position, size)
+		end
+		if filled then
+			local look = block.Color:ToHex()
+			for _, cell in filled do
+				table.insert(cells, { cell = cell, look = look })
+			end
+		elseif FarShape.isGear(block.Name) or FarShape.isFull(block.Name) then
+			local piece = biggest(block)
+			table.insert(gear, piece)
+			table.insert(sizes, piece.Size)
 		end
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "FarShape"
-	for _, index in FarShape.pick(pieces) do
-		local box = boxIn(parts[index], FarShape.inside(pieces[index]))
-		box.Parent = folder
-		far.boxes[parts[index]] = box
+	local boxes = FarShape.body(cells)
+	for _, box in boxes do
+		boxOn(body, CFrame.new(box.middle), box.size, Color3.fromHex(box.look)).Parent = folder
+	end
+	for _, index in FarShape.gear(sizes, #boxes) do
+		local piece = gear[index]
+		boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), piece.Color).Parent = folder
 	end
 	folder.Parent = mech
 	far.folder = folder
@@ -73,20 +108,12 @@ function FarMechs.start()
 	end
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	EachChild.watch(mechs, function(mech)
-		local far: Far = { boxes = {}, folder = nil, isOld = false }
+		local far: Far = { folder = nil, isOld = false, builtAt = 0 }
 		mechsFar[mech] = far
-		-- Without its piece a box would fall to the ground.
-		local leaving = mech.DescendantRemoving:Connect(function(item)
-			local box = far.boxes[item]
-			if box then
-				far.boxes[item] = nil
-				box:Destroy()
-				far.isOld = true
-			end
-		end)
-		local arriving = mech.ChildAdded:Connect(function(item)
+		local function changed(item: Instance)
 			far.isOld = far.isOld or item:IsA("BasePart")
-		end)
+		end
+		local arriving, leaving = mech.ChildAdded:Connect(changed), mech.ChildRemoved:Connect(changed)
 		return function()
 			leaving:Disconnect()
 			arriving:Disconnect()
@@ -99,14 +126,16 @@ function FarMechs.start()
 		local camera = workspace.CurrentCamera
 		for mech, far in table.clone(mechsFar) do
 			local root = if mech:IsA("Model") then mech.PrimaryPart else nil
+			local body = if root then root:FindFirstChild("Body") else nil
 			local size = mech:GetAttribute("Size")
-			if not camera or not root or mechsFar[mech] ~= far then
+			if not camera or not root or not body or not body:IsA("BasePart") or mechsFar[mech] ~= far then
 				continue
 			end
 			local distance = (root.Position - camera.CFrame.Position).Magnitude
 			local isFar = FarShape.isFar(distance, if type(size) == "number" then size else 0, far.folder ~= nil)
-			if isFar and (not far.folder or far.isOld) then
-				build(mech, far)
+			local isDue = far.isOld and os.clock() - far.builtAt > AGAIN
+			if isFar and (not far.folder or isDue) then
+				build(mech, body, far)
 				-- One mech a frame, because a big one has over a thousand pieces.
 				task.wait()
 			elseif not isFar and far.folder then
