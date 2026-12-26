@@ -412,3 +412,61 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Blade-g.wav). Folded to mono, trimmed at 0.048 s, adjusted 0 to 175 Hz by +1 dB, 3000 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 0.9 s Vorbis export.
 - **Ours:** `Blade-g.ogg` Whole 68/31/0/1, treble -27 dB, peaks 141, 47 and 492 Hz, decay 0.83 s.
 - **Critic:** passed with a 0.4 dB rebound and 17% ring. The low mids are 17 percentage points stronger than the reference.
+
+### Turn
+
+- **Reference:** measured, [Second latch click](https://freesound.org/people/j_soundeffects/sounds/635996/), 0:00.26: Whole 4/71/18/7, 60 ms decay and a 633 Hz peak. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Second latch click](https://freesound.org/people/j_soundeffects/sounds/635996/), 0:00.26
+- **Idea:** A single light detent for rotating a part.
+- **Prompt:** Starts immediately. Single 0.3 second pneumatic dart launch, quick rising motor whine around 700 Hz heard through an airy hiss, light and nimble. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Turn-g.wav). Folded to mono, trimmed at 0.0310 s, adjusted 200 to 800 Hz by +4 dB, 800 to 3000 Hz by -3 dB, faded the edges and set linear gain for a 0.12 s Vorbis export.
+- **Ours:** `Turn-g.ogg` Whole 2/74/20/4, treble -26 dB, peaks 633, 305 and 797 Hz, decay 0.05 s.
+- **Critic:** passed as a single light click with 12 tones.
+
+### UiHover
+
+- **Reference:** measured, [Side menu slides out](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=12s), 0:12.8: Whole 4/2/4/90 with a peak at 12258 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Side menu slides out](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=12s), 0:12.8
+- **Idea:** Keep a soft breath of air at 60 ms. Stay under the menu limit of 50% above 3 kHz.
+- **Prompt:** A single huge suspended steel hull panel is struck once with a massive iron sledge. Bright metallic impact with a long booming low ringing sustain, the entire steel chamber vibrates like a giant industrial gong. The bass rumble and metal groan remain strong and clear for two full seconds, slowly diminishing, with fine shimmering treble in the ringing tail. Close perspective. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/UiHover-g.wav). Folded to mono, trimmed at 0.1250 s, adjusted 200 to 800 Hz by +2 dB, 800 to 3150 Hz by -3 dB, 3150 to 10750 Hz by -2.5 dB, 10750 to 10950 Hz by +6 dB, 10950 to 24000 Hz by -2.5 dB, faded the edges and set linear gain for a 0.06 s Vorbis export.
+- **Ours:** `UiHover-g.ogg` Whole 17/19/21/43, treble -4 dB, peaks 10852, 70 and 398 Hz, decay 0.04 s.
+- **Critic:** passed with 27 tones, no whine and air on both edges.
+
+### UiPress
+
+- **Reference:** measured, [Menu arrow click](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=10s), 0:10.8: Whole 6/5/2/88 with a 9914 Hz peak. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Menu arrow click](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=10s), 0:10.8
+- **Idea:** Add a firm body to the airy menu sound so the press comes through on a phone.
+- **Prompt:** A short loud science fiction dart swooshing past. Continuous compressed air hiss with a rising electric motor whine around 650 to 900 hertz. Quick soft whoosh with a mechanical buzz, rises and dies away in a third of a second. No impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/UiPress-g.wav). Folded to mono, trimmed at 0.2350 s, adjusted 0 to 200 Hz by +5 dB, 200 to 800 Hz by +0 dB, 3000 to 7960 Hz by -6 dB, 7960 to 8020 Hz by +6 dB, 8020 to 24000 Hz by -6 dB, 800 to 3000 Hz by +2 dB, faded the edges and set linear gain for a 0.15 s Vorbis export.
+- **Ours:** `UiPress-g.ogg` Whole 14/24/17/45, treble -4 dB, peaks 47, 797 and 7992 Hz, decay 0.12 s.
+- **Critic:** passed with 83 tones and no whine.
+
+### Place
+
+- **Reference:** measured, [Glove box latch closes](https://freesound.org/people/j_soundeffects/sounds/635997/), 0:00.05: Whole 1/43/17/40 with a 50 ms decay. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Glove box latch closes](https://freesound.org/people/j_soundeffects/sounds/635997/), 0:00.05
+- **Idea:** Use three soft separate clunks for a block locking into the grid. Reduce the high end for repeated use.
+- **Prompt:** Starts immediately, 5.5 seconds seamless loop of constant speed electric roller skates on pavement. Low rolling rumble mixed with a steady 300 Hz motor whirr and gentle airy friction. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 0.4290 s, adjusted 0 to 190 Hz by -4 dB, 800 to 3000 Hz by +3 dB, 3000 to 20000 Hz by +1 dB, faded the edges and set linear gain for a 0.35 s Vorbis export.
+- **Ours:** `Place-g-1.ogg` Whole 18/42/32/9, treble -13 dB, peaks 305, 141 and 1805 Hz, decay 0.04 s. Fade from 35 to 95 ms then silence.
+- **Critic:** passed as one of three different mechanical contacts from the same recording.
+- **Prompt:** Starts immediately, 5.5 seconds seamless loop of constant speed electric roller skates on pavement. Low rolling rumble mixed with a steady 300 Hz motor whirr and gentle airy friction. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 1.2557 s, adjusted 0 to 190 Hz by -4 dB, 800 to 3000 Hz by +3 dB, 3000 to 20000 Hz by +1 dB, faded the edges and set linear gain for a 0.35 s Vorbis export.
+- **Ours:** `Place-g-2.ogg` Whole 17/54/23/6, treble -14 dB, peaks 141, 797 and 492 Hz, decay 0.04 s. Fade from 35 to 95 ms then silence.
+- **Critic:** passed as one of three different mechanical contacts from the same recording.
+- **Prompt:** Starts immediately, 5.5 seconds seamless loop of constant speed electric roller skates on pavement. Low rolling rumble mixed with a steady 300 Hz motor whirr and gentle airy friction. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 2.7485 s, adjusted 0 to 190 Hz by -4 dB, 800 to 3000 Hz by +3 dB, 3000 to 20000 Hz by +1 dB, faded the edges and set linear gain for a 0.35 s Vorbis export.
+- **Ours:** `Place-g-3.ogg` Whole 9/63/24/4, treble -16 dB, peaks 258, 352 and 633 Hz, decay 0.04 s. Fade from 35 to 95 ms then silence.
+- **Critic:** passed as one of three different mechanical contacts from the same recording.
+
+### Remove
+
+- **Reference:** measured, [Glove box latch opens](https://freesound.org/people/j_soundeffects/sounds/635996/), 0:00.05: Whole 3/60/18/19 with two clicks 210 ms apart. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Glove box latch opens](https://freesound.org/people/j_soundeffects/sounds/635996/), 0:00.05
+- **Idea:** Open the same lock with two lower clicks and a quieter release.
+- **Prompt:** Starts immediately, 5.5 seconds seamless loop of constant speed electric roller skates on pavement. Low rolling rumble mixed with a steady 300 Hz motor whirr and gentle airy friction. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 1.8227 s, adjusted 0 to 180 Hz by -5 dB, 800 to 3000 Hz by +4 dB, 3000 to 20000 Hz by +2 dB, faded the edges and set linear gain for a 0.4 s Vorbis export.
+- **Ours:** `Remove-g.ogg` The first 90 ms lead into a 120 ms gap and a second 105 ms cut at 3.2119 s at 80% peak, then silence. Whole 17/53/24/6, treble -15 dB, peaks 305, 188 and 422 Hz, decay 0.24 s.
+- **Critic:** passed with two clicks 210 ms apart. The second is 2 dB softer.
