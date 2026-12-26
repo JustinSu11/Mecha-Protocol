@@ -1,0 +1,7 @@
+Job 48, the eighth take. Kit and 329 pictures from 2b57143f (KingpinTest.rbxm md5 05b1fd696b43f8a6efde90879a001e9b), local copy film-job48.rbxl.
+The 19 old m2-/m2x- pictures are out of content\crate-film (moved to a backup folder).
+Quality: Level21. EditQualityLevel already was Level21 when our window opened (it was Automatic at the end of job 47, so another window changed it).
+
+A. print(film.still(8.6)):
+8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 452.4705810546875, 13.62969970703125, 2488.12109375, view 1920, 1080
+Red lines during all 10 stills: none.
