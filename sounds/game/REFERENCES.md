@@ -1,39 +1,42 @@
 # The references behind each sound
 
-Justin on 2026-12-25: "tell dannys agents to search for references for the sounds that its making. I can tell its not doing that". So every sound starts with a search, and this page shows what it found. Whoever makes a sound fills in its section **before** making it. `tests/soundReferences.luau` fails for every file with version `-e` or later that has no section here. The crate film has [its own list](../../docs/HANDOFF.md).
+Justin on 2026-12-25: "tell dannys agents to search for references for the sounds that its making. I can tell its not doing that". So every sound starts with a search, and this page shows what it found. Whoever makes a sound fills in its section **before** making it. `tests/soundReferences.luau` fails for every file with version `-e` or later that has no section here, and from `-g` on also without the generator and the critic. The crate film has [its own list](../../docs/HANDOFF.md).
 
-## How to search
+## One reference for each sound
 
-1. **Find at least three, yourself.** The links in [AGAIN.md](AGAIN.md) are places to start, not the search. Look in this order: the game or thing Justin named, another shipped game with the same event, then the real thing or a sound designer who tells how they made theirs. Search live, not from memory, and open each link.
-2. **Look at the moment.** A clip called "all sounds" doesn't say which one is which. In a video of somebody playing, stop at the picture where the shot lands, the part breaks or the kill shows up, and take the sound from there.
-3. **Measure it.** Open the clip in a browser and paste [measure.js](measure.js) into the console. It plays the moment, saves nothing, and answers with how many sounds there are, when each starts, how long it lasts, where its energy lies and its strongest pitches. Measure at least one of the three. **If you can't run it,** put the link, the second and what should happen there into your reply in the handoff, and Claude measures it for you.
+Justin on 2026-12-25: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes." So since version `-g` a sound is built on **one** reference, made with Codex's sound generator and passed by [a critic](CRITIC.md).
+
+1. **Pick the one that is closest.** If Justin named a game or a thing, it is that one. If he didn't, take the clip where the same event is heard most clearly. The other lines of a section stay as notes.
+2. **Look at the moment.** A clip called "all sounds" doesn't say which one is which. In a video of somebody playing, stop at the picture where the shot lands, the part breaks or the kill shows up, and take the sound from there. Search live, not from memory, and open the link.
+3. **It has to be measured.** [MEASURED.md](MEASURED.md) has a good clip for most sounds. For another one, [measure.js](measure.js) in the console of the page plays the moment, saves nothing and answers with numbers. If you can't run it there, write the link, the second and what should happen there into your reply in the handoff, and Claude measures it.
 4. **Write down what happens,** in order: start, middle, end, how long, how high, which material. The generator takes only words, so these words are the prompt.
-5. **Make several takes, and measure them the same way.** Keep the two that come closest to the reference. If none is close, change the prompt and go again.
+5. **Generate, then give it to the critic,** again and again until it passes. [The critic's page](CRITIC.md) says what to hand over and what passes. Nothing is built from code.
 
-**If you can't open a clip,** say so in its line and find another one that you can open. A page with a description or a free recording is fine. **If you find nothing,** write that in the handoff and leave the sound out. A guess without a reference isn't wanted.
+**If you find nothing,** write that in the handoff and leave the sound out. A guess without a reference isn't wanted.
 
 **Never copy.** No audio from a game, a film or a video goes into this repo, into a file or into the generator, and nobody downloads it. We take the idea and the numbers.
 
-With subagents, each one searches for its own sound before it makes it.
+With subagents, one makes the sound and another one judges it.
 
 ## How a section looks
 
-`measured` means with measure.js, `heard` means you listened to it, `read` means somebody describes it. Say honestly which one it was.
+`measured` means with measure.js, `heard` means you listened to it, `read` means somebody describes it. Say honestly which one it was. The link behind `Built on` is the same as in its `measured` line.
 
 ```markdown
 ### NameOfTheSound
 
 - **Reference:** measured, [Name of the game, what plays](https://example.com/one), 0:12: two knocks 0.2 s apart, 73/15/9/4, strongest at 90 and 390 Hz, the second one rings for 1.5 s
-- **Reference:** heard, [Another game, same event](https://example.com/two), 1:05: one knock, then a chain that rattles
-- **Reference:** read, [A sound designer about it](https://example.com/three): steel doors and a car jack, slowed down
-- **Idea:** what these have in common, and what we take from them
+- **Built on:** [Name of the game, what plays](https://example.com/one), because Justin named it
+- **Idea:** what we take from it, and where we leave it on purpose
 - **Prompt:** the words the generator got
-- **Ours:** `-e` 70/18/10/2, knocks 0.2 s apart, rings for 1.4 s. `-f` the same with the chain
+- **Made with:** Codex's sound generator, then cut to 1.6 s and faded
+- **Ours:** `-g` 70/18/10/2, knocks 0.2 s apart, rings for 1.4 s
+- **Critic:** passed on try 4. Try 1 had one knock, try 2 rang too short, try 3 was too bright
 ```
 
 ## Sounds
 
-The first 14 searches are done. The `read` lines are from Danny's agent, the `measured` ones from Claude, and each of the 14 has at least one. Catalog durations are listing data. Numbers from a match in Robocraft are what a sound adds to the fight around it, because other guns fire at the same time. What is still missing is `Prompt` and `Ours`, written when the sound is made.
+The first 14 searches are done. The `read` lines are from Danny's agent, the `measured` ones from Claude, and each of the 14 has at least one. Catalog durations are listing data. Numbers from a match in Robocraft are what a sound adds to the fight around it, because other guns fire at the same time. What is still missing is the one you build on, `Prompt`, `Made with`, `Ours` and `Critic`, written when the sound is made.
 
 ### MissileLock
 
@@ -79,7 +82,7 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [War Thunder update](https://warthunder.com/en/game/changelog/current/1519). Interior hit sounds distinguish shell types even at the same calibre.
 - **Reference:** read, [World of Tanks 9.16](https://thearmoredpatrol.com/2016/09/24/version-9-16-new-sound-features/). The sound communicates how much damage the shell did.
 - **Reference:** read, [All Metal catalog](https://www.asoundeffect.com/wp-content/uploads/2020/05/All-Metal-Metadata.pdf). AMTL-012 lists a 0.6 s clank with a rattle and AMTL-062 a 0.9 s armor strike.
-- **Reference:** measured, [hits on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:05: a blow at 94 Hz, 65/10/18/6, after 0.05 s steel at 867 and 914 Hz for 0.1 s, 32/18/35/14, then a rumble at 47, 117 and 445 Hz
+- **Reference:** measured, [shells that hit the player's own tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:11: sparks fly off the armor at 11.9 s, 53/15/23/9 over 1.2 s, strongest at 70, 422, 797 and 1,758 Hz, and what lies above 6 kHz is only 14 dB down. The hit at 10.0 s has 33/36/28/3 over 1.8 s, at 94, 375, 773 and 1,430 Hz, 20 dB down. **Not the one at 0:05,** which stood here before: the pictures show that the player shoots there
 - **Reference:** measured, [ricochets in World of Tanks Blitz](https://www.youtube.com/watch?v=XV739HzSfHs), 0:07: 53/25/17/6 at 141, 234 and 352 Hz, then 45/39/15/1, rings for 2.4 s. The gun is in it too, so use it for the ring and not for the start
 - **Idea:** For the three 0.9 s takes, vary how the plate reacts after contact. Compare a short dry clank with a trailing hardware rattle.
 

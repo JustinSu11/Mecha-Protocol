@@ -427,9 +427,9 @@ A lesson has a heading with the next free number and these lines:
 
 ### L42. Build sounds from real ones
 
-- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them. Then 15 deliveries of new sounds came without one reference that their maker had looked for, and Justin could hear it: "I can tell its not doing that".
+- **Meant:** The first menu sounds were made from pure tones after reading guides about good sound. Justin found them bad and wants real references behind them. Reading about taste isn't a reference: a reference is the thing itself. The fight sounds were then improved by adding layers to our own old ones, which kept what was weak about them. Then 15 deliveries of new sounds came without one reference that their maker had looked for, and Justin could hear it: "I can tell its not doing that". The round after that had references, but its sounds were computed in code.
 - **Sure:** yes
-- **Do:** Before making a sound, search for at least three references yourself, measure at least one, and write them into [REFERENCES.md](../sounds/game/REFERENCES.md). Links that somebody else gave you are where the search starts. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
+- **Do:** Before making a sound, pick the one reference that is closest, measure it, and write it into [REFERENCES.md](../sounds/game/REFERENCES.md). Make the sound with a sound generator, never from waves, noise and filters in code. Let [a critic](../sounds/game/CRITIC.md) that didn't make it compare the two, and go again until it passes. Links that somebody else gave you are where the search starts. Make sounds of real, heavy things, not pure tones. Never use a sound we already have as the base, the reference or the bar. Let Justin hear the new one beside the reference before anything is uploaded.
 - **From:** Justin, 2026-12-25
 - **Check:** `tests/soundReferences.luau`
 - **Repeats:** 2
@@ -691,6 +691,32 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
 - **Repeats:** 1
+
+### L78. Similar changes get tested together, as one update
+
+- **Meant:** a Studio test for every single change costs too much time, and most of those requests stay unfinished. Similar changes get collected into one update, and the update is tested as a whole.
+- **Sure:** my reading
+- **Do:** Plan the work in updates of similar changes. Play an update once, when it is complete. If something breaks, halve it until you have the change that did it. `lune run check` still runs on every PR, because a machine does that in minutes.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever writes a test request in the handoff looks for an open one of the same kind first, and adds to it
+- **Repeats:** 0
+
+### L79. One task, one conversation
+
+- **Meant:** a conversation that goes from task to task gets expensive, because every message sends all of it again. Each task gets its own, and parts that stand alone go to subagents.
+- **Sure:** yes
+- **Do:** Start a new thread or chat for a new task, with a short brief. Give subagents the parts that stand alone or print a lot. Do a step of a few tool calls yourself, because a subagent has to be briefed and uses tokens too.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever starts a task looks whether the conversation already holds another one
+- **Repeats:** 0
+
+### L80. Bugs get fixed once a day, not every hour
+
+- **Meant:** looking for bugs around the clock costs more than it brings while the game isn't released. After the release, fixes come the way other game studios release theirs.
+- **Sure:** my reading
+- **Do:** Look for bugs once a day and fix similar ones together in one update. Right away only when nobody can play, players lose progress or purchases, or the check fails on `dev`. At the release, look up how other studios do it and replace this.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever sets up or changes a scheduled run looks how often it searches for bugs
 
 ### L81. Details get judged by someone who didn't make them
 
