@@ -2,6 +2,8 @@
 
 Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its small things, its cover rocks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
 
+How a round of changes goes, with the pictures in Roblox and the critic, is in [the workflow](../../../docs/maps/arena-workflow.md).
+
 Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each step reads what the one before it wrote. It needs Python with `bpy`, `numpy`, `scipy`, `numba`, `scikit-image`, `pillow` and `zstandard`.
 
 | Step | Command | What it does | Time |

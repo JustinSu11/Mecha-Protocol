@@ -1,11 +1,11 @@
 """Packs the plugins that show the seven maps in Studio without an upload:
 
     python3 kit.py shared <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
-    python3 kit.py <map>  <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
+    python3 kit.py <map>  first.json.zst <plugin.rbxmx>
 
 The first one has the pieces that all maps share and that are not uploaded as they are now, taken from the first arena's plugin
-(tmp-arena-look5 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
-and pieces.py. main.luau says what the plugins do.
+(tmp-arena-look6 on tmp/arena-look). Each map has its own meshes and its list. first.json.zst is the part of that plugin that a map
+needs. Run it in models/map/arenas' own setup, after pack.py and pieces.py. main.luau says what the plugins do.
 """
 
 import base64
@@ -90,11 +90,14 @@ def small(name, places, normals, uvs, triangles):
     return raw + b"\0" * (-len(raw) % 4), f"corners = {len(corners)}, triangles = {len(list_)}, {about}"
 
 
-def first():
+def first(path=FIRST):
     """What the first arena's plugin has in it, by name: its scripts, and its long texts in one piece."""
+    if path.endswith(".zst"):
+        kept = json.loads(zstandard.ZstdDecompressor().decompress(pathlib.Path(path).read_bytes()))
+        return kept | {"meshes": first(str(HERE / "MapLook_shared.rbxmx"))["meshes"]}
     found = {}
     named = lambda thing: thing.find("Properties/string[@name='Name']").text
-    for thing in xml.etree.ElementTree.parse(FIRST).getroot().find("Item").findall("Item"):
+    for thing in xml.etree.ElementTree.parse(path).getroot().find("Item").findall("Item"):
         if thing.get("class") == "Folder":
             parts = sorted(thing.findall("Item"), key=lambda part: int(named(part)))
             found[named(thing)] = "".join(part.find("Properties/string[@name='Value']").text for part in parts)
@@ -107,6 +110,8 @@ def write(scripts, texts):
     children = item("Script", "Main", source=(HERE / "main.luau").read_text())
     children += "".join(item("ModuleScript", name, source=source) for name, source in scripts.items())
     children += "".join(long(name, text) for name, text in texts.items())
+    # In Studio a build may keep each frame for longer than in a running game, so that it is done sooner.
+    children = children.replace("os.clock() - started > 0.1 then", "os.clock() - started > 0.8 then")
     pathlib.Path(OUT).write_text(f'<roblox version="4">{item("Folder", "MechaMapLook_" + MAP, children)}</roblox>')
     print(MAP, scripts["shapes"].count("name ="), "meshes,", pathlib.Path(OUT).stat().st_size // 1000, "KB")
 
