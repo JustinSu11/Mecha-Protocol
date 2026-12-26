@@ -40,10 +40,17 @@ type Bolt = { pieces: { Part }, at: number }
 export type Burst = { update: (now: number) -> (), destroy: () -> () }
 
 -- `root` is the deck under the crate, with +Z toward the player. `mouth` is how high above it the crate opens.
--- `lightShare` comes from `Celebration.lightShare`.
-function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Color3, lightShare: number): Burst
+-- `lightShare` comes from `Celebration.lightShare`, and `times` says when everything happens.
+function CrateBurst.build(
+	root: CFrame,
+	mouth: number,
+	grade: number,
+	color: Color3,
+	lightShare: number,
+	times: Celebration.Times
+): Burst
 	local look = Celebration.look(grade)
-	local strength = math.ceil(grade / 3)
+	local strength = Celebration.strength(grade)
 	local isStill = GuiService.ReducedMotionEnabled
 	-- No lightning and no flicker, which both flash.
 	local isSteady = isStill or PlayerSettings.hasFewerFlashes()
@@ -170,7 +177,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		local spark = make(Enum.Material.Neon, if at % 3 == 0 then pale else color)
 		spark.Name = "Spark"
 		-- Most fly at once, and the rest spit out after.
-		local born = Celebration.BURST + (if at % 4 == 0 then random:NextNumber(0.1, 1.4) else 0)
+		local born = times.burst + (if at % 4 == 0 then random:NextNumber(0.1, 1.4) else 0)
 		local up = random:NextNumber(10, 32) * force
 		throw(spark, random:NextNumber(4, 24) * force, up, random:NextNumber(0.9, 1.9), born)
 	end
@@ -180,7 +187,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 			chunk.Shape = Enum.PartType.Wedge
 		end
 		chunk.Size = Vector3.new(random:NextNumber(0.4, 1.5), random:NextNumber(0.2, 0.7), random:NextNumber(0.4, 1.1))
-		throw(chunk, random:NextNumber(5, 13) * force, random:NextNumber(12, 22), math.huge, Celebration.BURST)
+		throw(chunk, random:NextNumber(5, 13) * force, random:NextNumber(12, 22), math.huge, times.burst)
 	end
 
 	local bolts: { Bolt } = {}
@@ -231,36 +238,42 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 0.2, Vector3.yAxis, Vector3.zAxis)
 	local hasLanded, hasRattled, hasBurst = false, false, false
 	local function update(now: number)
-		if now >= Celebration.LAND and not hasLanded then
+		if now >= times.land and not hasLanded then
 			hasLanded = true
-			Bursts.show(Celebration.landing, floor, 1, nil)
+			Bursts.show(Celebration.landing(grade), floor, 1, nil)
 			-- The show that thanks a buyer starts after this and has no crate.
-			if now < Celebration.LAND + LATE and not GameSounds.play("CrateLand") then
+			if now < times.land + LATE and not GameSounds.play("CrateLand") then
 				play("CrateLand", 0.8, 0.45)
 			end
 		end
-		if now >= Celebration.RATTLE and not hasRattled then
+		if now >= times.rattle and not hasRattled then
 			hasRattled = true
-			if now < Celebration.RATTLE + LATE then
+			if now < times.rattle + LATE then
 				GameSounds.play("CrateRattle")
 			end
 		end
-		local since = now - Celebration.BURST
+		local since = now - times.burst
 		if since >= 0 and not hasBurst then
 			hasBurst = true
-			local tint = { color.R * 255, color.G * 255, color.B * 255 }
-			Bursts.show(Celebration.burst(grade, tint, lightShare), top.CFrame, 1, { floor = floor })
+			-- A quick opening bursts before the knocks are over.
+			GameSounds.stop("CrateRattle")
+			local rgb = { color.R * 255, color.G * 255, color.B * 255 }
+			Bursts.show(Celebration.burst(grade, rgb, lightShare), top.CFrame, 1, { floor = floor })
 			-- A rarer part sounds deeper and louder.
 			if not GameSounds.play(GameSound.crate(grade)) then
 				play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
 			end
 		end
-		local charge, glow = Celebration.charge(now), Celebration.glow(now)
+		local charge, glow = Celebration.charge(times, now), Celebration.glow(times, now)
+		local tint = Color3.new(1, 1, 1):Lerp(color, Celebration.tint(times, now))
 		local flicker = if isSteady then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
 		local shine = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
 		lamp.Brightness = PlayerSettings.flash(shine)
-		for _, strip in rim do
-			strip.Color = color:Lerp(Color3.new(), 0.6 * (1 - math.max(charge, glow)))
+		lamp.Color = tint
+		-- The strips light up one after another while the crate strains.
+		for at, strip in rim do
+			local lit = math.clamp(charge * #rim - at + 1, 0, 1)
+			strip.Color = tint:Lerp(Color3.new(), 0.75 * (1 - math.max(lit, glow)))
 		end
 
 		for layer, beam in beams do
@@ -275,7 +288,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 			beamTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + look.beam * grown)
 		end
 		if embers then
-			embers.Enabled = since >= 0 and now < Celebration.ENDS - 2
+			embers.Enabled = since >= 0 and now < times.ends - 1.2
 		end
 
 		local moved: { BasePart }, poses: { CFrame } = {}, {}
@@ -312,7 +325,7 @@ function CrateBurst.build(root: CFrame, mouth: number, grade: number, color: Col
 		for at, bolt in bolts do
 			local beat = now + at * 0.17
 			local isOn = (charge > 0.55 and at <= 2 and beat % 0.53 < 0.13)
-				or (since > 0 and since < 2.1 and beat % 0.43 < 0.2)
+				or (since > 0 and since < 1.6 and beat % 0.43 < 0.2)
 			if isOn and now - bolt.at >= BOLT_EVERY then
 				bolt.at = now
 				strike(bolt, if since > 0 then random:NextNumber(12, 21) else random:NextNumber(7, 10))

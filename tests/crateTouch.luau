@@ -87,10 +87,31 @@ local modules: { [string]: any } = {
 		motion = function()
 			return CFrame.new()
 		end,
+		blown = function()
+			return CFrame.new()
+		end,
+		seam = function()
+			return 6
+		end,
 	},
 	CrateAura = {
 		build = function()
 			return function() end
+		end,
+	},
+	CrateLight = {
+		build = function()
+			return thing()
+		end,
+	},
+	CratePrize = {
+		build = function()
+			return thing()
+		end,
+	},
+	PlayerSettings = {
+		hasFewerFlashes = function()
+			return false
 		end,
 	},
 	CrateBurst = {
@@ -118,6 +139,9 @@ local modules: { [string]: any } = {
 		end,
 		text = function(size: number)
 			return size
+		end,
+		gradeColor = function()
+			return roblox.Color3.new(1, 0.5, 0)
 		end,
 	}),
 	TvScale = {
@@ -157,7 +181,7 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 			end,
 		},
 		workspace = {
-			CurrentCamera = {},
+			CurrentCamera = { ViewportSize = roblox.Vector2.new(375, 667), FieldOfView = 70 },
 			FindFirstChild = function()
 				return {
 					FindFirstChild = function()
@@ -191,6 +215,7 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 		RaycastParams = { new = thing },
 		CFrame = CFrame,
 		Vector3 = Vector3,
+		Color3 = roblox.Color3,
 		Vector2 = roblox.Vector2,
 		UDim2 = roblox.UDim2,
 	},
@@ -212,7 +237,8 @@ local function open(had: boolean, change: ((frame: number) -> ())?): (number, nu
 end
 
 local frames, shown = open(true)
-assert(frames > 200, `The crate only opened for {frames} frames, so this shows nothing`)
+-- Even the shortest opening, for a common part, runs for more than a second.
+assert(frames > 60, `The crate only opened for {frames} frames, so this shows nothing`)
 assert(shown == 0, `The thumbstick and the jump button lie over the crate for {shown} of {frames} frames`)
 assert(gui.TouchControlsEnabled, "After the crate the player can't walk any more")
 

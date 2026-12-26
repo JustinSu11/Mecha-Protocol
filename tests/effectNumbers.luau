@@ -326,7 +326,7 @@ local quiet = {
 	end,
 	stop = function() end,
 }
-local Burst = started("CrateBurst", {
+local around = {
 	Bursts = { show = function() end },
 	GameSounds = quiet,
 	PlayerSettings = {
@@ -337,12 +337,24 @@ local Burst = started("CrateBurst", {
 			return strength
 		end,
 	},
-})
+}
+local Burst, Light = started("CrateBurst", around), started("CrateLight", around)
 for grade = 1, 12 do
-	local burst = Burst.build(CFrame.new(10, 0, 5), 6, grade, roblox.Color3.new(1, 0.5, 0), 1)
+	local times, orange = Celebration.time(grade), roblox.Color3.new(1, 0.5, 0)
+	local burst = Burst.build(CFrame.new(10, 0, 5), 6, grade, orange, 1, times)
+	local light = Light.build(CFrame.new(10, 0, 5), Vector3.new(12, 9, 8), 6, 12, true, grade, orange, times)
 	check(Celebration.burst(grade, { 255, 128, 0 }, 1), `crate burst {grade}`)
-	play(`crate of grade {grade}`, Celebration.ENDS, function(now)
+	check(Celebration.landing(grade), `crate landing {grade}`)
+	check(Celebration.shine(grade, { 255, 128, 0 }), `crate shine {grade}`)
+	play(`crate of grade {grade}`, times.ends, function(now)
 		burst.update(now)
+		light.update(now, 46 * Celebration.height(times, now))
+		for _, name in { "rise", "spin", "blown" } do
+			check({ (Celebration :: any)[name](now - times.burst) }, `crate {name} {grade}`)
+		end
+		for _, name in { "follow", "shape", "tone", "tint", "lid", "hop" } do
+			check({ (Celebration :: any)[name](times, now) }, `crate {name} {grade}`)
+		end
 	end, function()
 		local parts = {}
 		for _, item in world:GetDescendants() do
@@ -353,6 +365,7 @@ for grade = 1, 12 do
 		return parts
 	end)
 	burst.destroy()
+	light.destroy()
 end
 
 -- The looks: a drawing that arrives and is scrapped, and the cage, flowers and tree of Overgrown.
