@@ -82,6 +82,11 @@ local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that doesn't break into blocks as rock does. The dark rock is a ledge that is too narrow for a mech.
 local SOFT = { 1, 2, 3, 4, DARK, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
+-- Roblox draws a hard line between two materials, and nine critics on 2026-12-26 saw patches of paint in it. So each cell of loose ground
+-- takes the kind of a place near it: single cells up to about MIX studs across the border, and the border itself winds by about WIND.
+local LOOSE =
+	{ true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true, [SHADE] = true, [DARKEST] = true }
+local MIX, WIND = 64, 40
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
@@ -475,6 +480,18 @@ local function kindAt(at, r0, r1, r2, c0, c1, c2)
 	return best
 end
 
+-- The kind of loose ground near a cell of the terrain that it takes for its own, or `kind` if there is a road or rock.
+local function mixed(x, z, kind)
+	local across, along = (x + 0.5) * CELL, (z + 0.5) * CELL
+	local east = math.noise(x * 0.71, z * 0.71, 3.5) * MIX + math.noise(across / 60, along / 60, 1.5) * WIND
+	local south = math.noise(x * 0.71, z * 0.71, 7.5) * MIX + math.noise(across / 60, along / 60, 5.5) * WIND
+	local last = Map.side - 1
+	local column = math.clamp((across + east) // Map.step, 0, last)
+	local row = math.clamp((along + south) // Map.step, 0, last)
+	local near = buffer.readu8(kinds, (last - row) * Map.side + column) + 1
+	return if LOOSE[near] then near else kind
+end
+
 -- How far down the layers of the rock lie at a place. The large waves tilt them by up to 4 degrees or so, and the pieces of cliff wall
 -- follow those (`layer_wave` in arena_places.py). The small ones are at most 5 studs high, or the two wouldn't meet.
 local function waveAt(across, along)
@@ -533,6 +550,9 @@ local function survey(x0, x1, z0, z1, take)
 				kind = if buffer.readu8(edges, at) == 1
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
 					else buffer.readu8(kinds, at) + 1
+				if LOOSE[kind] then
+					kind = mixed(x, z, kind)
+				end
 				if kind == ROAD and isRut(across, along) then
 					kind = PRINT
 				end
