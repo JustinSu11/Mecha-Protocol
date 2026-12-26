@@ -30,7 +30,7 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
-PLANTS = {"glacier": 130, "fairground": 520, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 90, "slag_works": 260}
 # A dead mech makes no way longer than this, as a share of the straight one. mixes.py allows 1.4.
 LONGER = 1.3
 # How far from its lift somebody walked before their footprints end.
@@ -572,6 +572,7 @@ def fill(name, land, kinds):
         blown=land["blown"],
         yards=land["yards"],
         stains=land.get("stains"),
+        meadow="meadow" in land,
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}

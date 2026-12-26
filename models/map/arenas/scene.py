@@ -81,6 +81,7 @@ def painted():
         LAND["blown"],
         LAND["yards"],
         stains=LAND["stains"] if "stains" in LAND else None,
+        meadow="meadow" in LAND,
     )
 
 

@@ -500,7 +500,60 @@ def helter_skelter(w):
     door(w, move(2.55, 0, 0), "slate", 0.9, 1.9)
 
 
-own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, falls=(ferris_wheel, helter_skelter))
+def big_top(w):
+    """The great tent of 26 meters on two masts, in stripes, open at its front."""
+    stripes, n, half = ("any", "bone"), 32, 6.0
+
+    def rim(i, radius):
+        """A place on the outline, a long side with a half circle at each end."""
+        a = 2 * math.pi * i / n
+        return math.cos(a) * radius + math.copysign(half, math.cos(a)) * min(1, abs(math.cos(a)) * 3), math.sin(a) * radius
+
+    def strip(i, lower, upper):
+        (r0, z0, s0), (r1, z1, s1) = lower, upper
+        points = []
+        for k, radius, z, squeeze in ((i, r0, z0, s0), (i + 1, r0, z0, s0), (i + 1, r1, z1, s1), (i, r1, z1, s1)):
+            x, y = rim(k % n, radius)
+            points.append(Vector((x if squeeze == 1 else math.copysign(min(abs(x), half), x) + x * 0.02, y, z)))
+        w.face(stripes[i % 2], "calm", points)
+
+    for i in range(n):
+        if i not in (23, 24):  # its door
+            strip(i, (7.0, -0.3, 1), (7.0, 4.4, 1))
+        # The roof sags from the eaves up to the two masts.
+        strip(i, (7.8, 4.4, 1), (4.4, 7.6, 1))
+        strip(i, (4.4, 7.6, 1), (0.3, 13.4, 0))
+        (x0, y0), (x1, y1) = rim(i, 7.8), rim((i + 1) % n, 7.8)
+        low = 0.9 if i % 2 else 0.45
+        points = [(x0, y0, 4.4 - low), (x1, y1, 4.4 - low), (x1, y1, 4.4), (x0, y0, 4.4)]
+        w.face(stripes[(i + 1) % 2], "calm", [Vector(p) for p in points])
+        if i % 3 == 0:
+            w.rod("slate", Vector((x0, y0, 4.4)), Vector((x0 * 1.3, y0 * 1.45, -0.2)), 0.1)
+    for x in (-half, half):
+        w.rod("slate", Vector((x, 0, 12.6)), Vector((x, 0, 15.2)), 0.22)
+        flag(w, move(x, 0, 0), 13.6, "ochre")
+
+
+def swing_ride(w):
+    """A tall mast with a striped crown, and the seats flung out on their chains."""
+    w.tube("any", "calm", [(3.4, -0.5), (3.2, 0.5), (1.4, 1.2)], Matrix(), 10, 1, caps="steel")
+    w.truss("bone", Vector((0, 0, 0.6)), Vector((0, 0, 22.0)), 1.3, 2.2, 0.16)
+    top = move(0, 0, 21.0)
+    w.tube("ochre", "calm", [(5.6, 0.0), (5.6, 0.5), (5.2, 0.7)], top, 14, 1, caps="steel")
+    cone(w, top, [(6.0, 0.6), (3.0, 1.9), (0.14, 4.4)], 14, ("any", "bone"))
+    valance(w, top, 6.0, 0.6, colors=("bone", "any"))
+    flag(w, top, 4.4, "ochre")
+    for k in range(12):
+        a = k * math.pi / 6
+        out = Vector((math.cos(a), math.sin(a), 0))
+        hung, seat = out * 5.2 + Vector((0, 0, 21.0)), out * 10.5 + Vector((0, 0, 12.5 + k % 2))
+        side = Vector((-out.y, out.x, 0)) * 0.45
+        for s in (-1, 1):
+            w.rod("slate", hung + side * s, seat + side * s, 0.09)
+        w.box(("red", "ochre", "teal")[k % 3], "calm", (1.0, 1.3, 0.7), Matrix.Translation(seat) @ turn(math.degrees(a)), (0.8, 0.9))
+
+
+own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, big_top, falls=(ferris_wheel, helter_skelter, swing_ride))
 
 
 def bulbs(w, p, q, sag=1.0):
@@ -573,6 +626,10 @@ def fair(w):
     w.put("helter_skelter", w.at(112, -138, 200, 6), "red")
     w.put("tent", w.at(214, -168, 0, 13) @ Matrix.Scale(1.9, 4), "red")
     w.put("trodden_tent", w.at(190, -52, 0, 8) @ Matrix.Scale(0.9, 4), "red")
+    # South: the great tent and the swing ride, what a player sees first from there.
+    w.put("big_top", w.at(2, -226, 8, 18), "red")
+    w.put("swing_ride", w.at(-54, -250, 0, 8), "teal")
+    w.put("big_top", w.at(186, 150, -38, 18), "teal")
     # North: where the showmen live, and the big top that was trodden flat.
     w.put("trodden_tent", w.at(-100, 196, 0, 16) @ Matrix.Scale(2.125, 4), "red")
     w.put("tent", w.at(-176, 128, 0, 9) @ Matrix.Scale(1.1, 4), "teal")

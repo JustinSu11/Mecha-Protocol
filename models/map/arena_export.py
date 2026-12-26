@@ -29,6 +29,8 @@ import zstandard
 from scipy import ndimage
 from scipy.spatial import ConvexHull, cKDTree
 
+import lavender
+
 CELL, RADIUS = 4, 3200
 GROW = 2.5
 # Heights are stored in whole eighths of a stud.
@@ -251,12 +253,14 @@ def paint(
     blown=DUST,
     yards=(),
     stains=None,
+    meadow=False,
     sites=(),
     listed=None,
 ):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
-    against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day."""
+    against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day.
+    A `meadow` stands in rows (lavender.py)."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -364,6 +368,8 @@ def paint(
     darker = (dark > now + 0.035) & (second is None or kind != SECOND)
     kind[darker] = steps[step][darker]
     kind[rock] = ROCK
+    if meadow:
+        kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
     return kind
 
 
@@ -437,6 +443,7 @@ def main(source, folder, looks=None, listed=None):
         blown=blown,
         yards=yards,
         stains=stains,
+        meadow="meadow" in land,
         sites=land["sites"],
         listed=listed,
     )
