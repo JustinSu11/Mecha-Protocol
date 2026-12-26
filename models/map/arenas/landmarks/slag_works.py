@@ -23,8 +23,70 @@ KINDS = {
     # Neon comes out 1.7 times brighter and glows, so its lime is dark.
     "acid": dict(code="#478a0b", rough=0.3, glow=1.5),
 }
-# The burnt trees of this map are charcoal and ash gray. Black forks looked like cut paper.
-flora.COLORS["burnt"] = {"wood": "#5a534f", "leaf2": "#aea59a"}
+
+
+def charred(seed, form):
+    """A dead tree with a thick trunk: forked, low and wide, snapped off, or fallen on the ground."""
+
+    def make():
+        t = flora.Tree(seed)
+        r, H = t.r, 62.0
+
+        def limb(points, radii, sides=7, snapped=True):
+            t.tube([Vector(p) * H for p in points], [w * H for w in radii], sides, tip=False, jag=H * 0.07 if snapped else 0, cap_role="leaf2")
+
+        def twigs(a, b, count):
+            a, b = Vector(a), Vector(b)
+            for n in range(count):
+                s = a.lerp(b, 0.35 + 0.6 * n / max(1, count - 1))
+                way = Vector(((-1) ** n * r.uniform(0.6, 1), r.uniform(-0.8, 0.8), r.uniform(0.2, 0.8))).normalized()
+                long = r.uniform(0.16, 0.27)
+                elbow = s + way * long * 0.6
+                limb([s, elbow, elbow + (way + Vector((0, 0, 0.9))).normalized() * long * 0.45], [0.052, 0.034, 0.015], 5, n % 2 == 0)
+
+        def foot(top, thick):
+            t.tube(
+                [(0, 0, -4), (0, 0, 2.5), Vector(top) * 0.55 * H, Vector(top) * H],
+                [H * thick * 1.3, H * thick, H * thick * 0.74, H * thick * 0.66],
+                9,
+                flare=1.35,
+                tip=False,
+                jag=1.5,
+                cap_role="leaf2",
+            )
+
+        if form == 0:  # tall, forked in two
+            foot((0.02, 0, 0.42), 0.15)
+            for a, m, e in (((0.0, 0, 0.36), (-0.14, 0, 0.66), (-0.2, 0.04, 0.95)), ((0.03, 0, 0.34), (0.16, 0.02, 0.6), (0.19, -0.03, 0.82))):
+                limb([a, m, e], [0.08, 0.055, 0.032])
+                twigs(a, e, 3)
+        elif form == 1:  # low and wide, three crooked arms
+            foot((-0.03, 0.02, 0.26), 0.17)
+            for k in range(3):
+                way = Vector((math.cos(k * 2.2 + 0.4), math.sin(k * 2.2 + 0.4), 0))
+                a = Vector((0, 0, 0.2))
+                m = a + way * 0.24 + Vector((0, 0, 0.18))
+                e = m + way * 0.12 + Vector((0, 0, 0.2))
+                limb([a, m, e], [0.085, 0.055, 0.03])
+                twigs(a.lerp(m, 0.5), e, 2)
+        elif form == 2:  # snapped off, with what is left of one bough
+            foot((0.05, -0.02, 0.52), 0.16)
+            limb([(0.02, 0, 0.3), (-0.2, 0.03, 0.46), (-0.3, 0.05, 0.62)], [0.07, 0.05, 0.028])
+            for dx in (-0.04, 0.05):
+                limb([(0.05 + dx * 0.5, -0.02, 0.47), (0.05 + dx, -0.02, 0.62 + dx)], [0.05, 0.012], 5)
+        else:  # fallen, on its stubs, and its stump beside it
+            limb([(-0.52, 0, 0.1), (-0.1, 0.05, 0.11), (0.28, -0.02, 0.09), (0.55, 0.03, 0.07)], [0.13, 0.11, 0.085, 0.05], 9)
+            for x, y, z in ((-0.2, 0.14, 0.34), (0.1, -0.22, 0.26), (0.3, 0.1, 0.3), (0.45, -0.1, 0.18)):
+                limb([(x - 0.08, 0, 0.1), (x, y, z)], [0.045, 0.015], 5)
+            t.tube([(-0.72 * H, 0.08 * H, -4), (-0.72 * H, 0.08 * H, 0.2 * H)], [H * 0.15, H * 0.11], 9, flare=1.3, tip=False, jag=H * 0.09, cap_role="leaf2")
+        return t.meshes()
+
+    return make
+
+
+# The dead trees of this map are thick and gray-brown, as charred wood is. Thin black forks looked like cut paper.
+flora.KINDS["burnt"] = [charred(seed, form) for form, seed in enumerate((4, 12, 23, 31))]
+flora.COLORS["burnt"] = {"wood": "#6c5f54", "leaf2": "#b0a496"}
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
 WHERE = (70 * math.cos(math.radians(TURNED)) + 45 * math.sin(math.radians(TURNED)), 70 * math.sin(math.radians(TURNED)) - 45 * math.cos(math.radians(TURNED)))
