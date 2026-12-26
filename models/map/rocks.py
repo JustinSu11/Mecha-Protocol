@@ -274,19 +274,24 @@ def arch(seed=29):
     return skin("Arch", field, breaks(field, weathered(field, shape, high, 2.0, foot), high, "Arch"))
 
 
-# The foot of a mech as a player builds it, 20 units long: a square sole and a narrower heel, each as how far its middle is ahead,
-# half its length and half its width. Its sole has bars across, each this far ahead.
-FOOT = ((2.4, 7.2, 6.9), (-7.2, 2.8, 5.3))
-FOOT_BARS = (6.2, 2.4, -1.4, -7.4)
+# The foot of a mech, about 20 units long: a heel and three toes that splay out from a short sole. Each part is a line with round
+# ends: where it starts (ahead, aside), where it ends, and half its width.
+FOOT = (
+    (-8.6, 0.0, -7.6, 0.0, 3.9),
+    (-2.6, -1.8, -2.6, 1.8, 2.7),
+    (-2.4, 0.0, 6.6, 0.0, 2.6),
+    (-2.4, 2.0, 3.6, 6.4, 2.3),
+    (-2.4, -2.0, 3.6, -6.4, 2.3),
+)
 
 
 def outside_foot(x, y):
     """How far a place is outside of the foot, below 0 in it."""
     found = []
-    for ahead, long, wide in FOOT:
-        u, v = np.abs(x - ahead) - long + 1.2, np.abs(y) - wide + 1.2
-        found.append(np.hypot(np.maximum(u, 0), np.maximum(v, 0)) + np.minimum(np.maximum(u, v), 0) - 1.2)
-    return np.minimum(*found)
+    for x0, y0, x1, y1, half in FOOT:
+        along = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+        found.append(np.hypot(x - x0 - along * (x1 - x0), y - y0 - along * (y1 - y0)) - half)
+    return np.minimum.reduce(found)
 
 
 def track():
@@ -300,8 +305,8 @@ def track():
             x, y = (i / count - 0.5) * 2 * size, (j / count - 0.5) * 2 * size
             d = float(outside_foot(x, y))
             rough = noise.noise(Vector((x * 0.7, y * 0.7, 0)))
-            # Where the ground was soft it gave way without a rim.
-            gone = min(1.0, max(0.0, 0.75 + 2.6 * noise.noise(Vector((x * 0.16 + 5, y * 0.16, 3)))))
+            # Where the ground was soft it gave way without a rim, so it runs around about 6 of 10 parts of the foot.
+            gone = min(1.0, max(0.0, 0.5 + 2.6 * noise.noise(Vector((x * 0.16 + 5, y * 0.16, 3)))))
             rim = 0.95 * math.exp(-(((d - 0.9) / 0.75) ** 2)) * (1 + rough * 0.8) * gone
             z = -0.6 if d < -0.25 else -0.1 + rim - max(0, d - 2) * 0.35
             grid.append(ground.verts.new((x, y, max(z, -0.6))))

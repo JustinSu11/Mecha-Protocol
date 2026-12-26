@@ -27,8 +27,7 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
 }
--- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
--- arena_ground.luau).
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
@@ -148,7 +147,8 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
-	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
+	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
+	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
 
 	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
 	-- as the arena, so it's drawn on every device.
@@ -181,7 +181,7 @@ return function(
 		elseif BORDER[paint] then
 			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.3)
+			return own:Lerp(HOLE, 0.4)
 		elseif paint == "worn" then
 			return own:Lerp(HOLE, 0.15)
 		elseif paint == "deep" then
@@ -221,7 +221,8 @@ return function(
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
 			local bright = STONES[mesh.paint or ""] or 1
-			part.Material, part.MaterialVariant = Enum.Material.Limestone, "ArenaStone"
+			-- Without ArenaStone, whose lines of the saw looked like the mortar of a wall.
+			part.Material = Enum.Material.Limestone
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
