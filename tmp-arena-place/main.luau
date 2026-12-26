@@ -332,7 +332,8 @@ local function check()
 
 	-- The wrecks.
 	local each, count = want()
-	local function whole(model, name)
+	-- `apart` is what lies on the way to a wreck. It isn't part of it.
+	local function whole(model, name, apart)
 		local meshes, solid = 0, model:FindFirstChild("Solid")
 		for _, part in model:GetDescendants() do
 			if part:IsA("BasePart") and not part.Anchored then
@@ -340,7 +341,7 @@ local function check()
 				break
 			end
 			if part:IsA("MeshPart") then
-				meshes += 1
+				meshes += if apart and part:IsDescendantOf(apart) then 0 else 1
 				if part.MeshId == "" or part.Size.Magnitude < 0.01 then
 					table.insert(wrong, `{part:GetFullName()} is empty`)
 				end
@@ -366,12 +367,12 @@ local function check()
 	need("small things", if small then #small:GetChildren() - 1 else 0, count.small)
 	need("ground cover", ReplicatedStorage:FindFirstChild("GroundCover") ~= nil, true)
 	need("lids on the lifts", #arena.Dressing.LiftLids:GetChildren(), 32)
-	-- Two more than the list: the backdrop, and the hidden blocks that close the low gaps.
-	need("landmarks", #arena.Landmarks:GetChildren(), #list().fixed + 2)
+	-- Three more than the list: the backdrop, the rocks on the horizon, and the hidden blocks that close the low gaps.
+	need("landmarks", #arena.Landmarks:GetChildren(), #list().fixed + 3)
 	local fillers = arena.Landmarks:FindFirstChild("Fillers")
 	need("blocks in low gaps", if fillers then #fillers:GetChildren() else 0, #list().fillers)
 	for _, model in arena.Landmarks:GetChildren() do
-		if model.Name ~= "Backdrop" and model.Name ~= "Fillers" then
+		if model.Name ~= "Backdrop" and model.Name ~= "Fillers" and model.Name ~= "Horizon" then
 			whole(model, model.Name)
 		end
 	end
@@ -380,6 +381,12 @@ local function check()
 		if arena.Landmarks:FindFirstChild("Backdrop") then #arena.Landmarks.Backdrop:GetChildren() else 0,
 		3
 	)
+	local ways = 0
+	for _, spot in kit.Trails:GetChildren() do
+		ways += #spot:GetChildren()
+	end
+	-- Each site has a way for each of the wrecks.
+	need("ways to the places", ways, SITES * count.module)
 	need("sky", arena.Layout:GetAttribute("Sky"), "Clear")
 	need("wrecks on their sites", #arena.Layout:GetChildren(), SITES)
 	need("sites", #arena.ModuleSlots:GetChildren(), SITES)
@@ -391,7 +398,11 @@ local function check()
 		elseif (wreck:GetPivot().Position - slot.Position).Magnitude > 0.1 then
 			table.insert(wrong, `the wreck of site {index} isn't on it`)
 		else
-			whole(wreck, wreck:GetAttribute("ModuleId"))
+			local way = wreck:FindFirstChild(wreck:GetAttribute("ModuleId"))
+			if not way or #way:GetChildren() == 0 then
+				table.insert(wrong, `nothing lies on the way to site {index}`)
+			end
+			whole(wreck, wreck:GetAttribute("ModuleId"), way)
 		end
 	end
 
@@ -650,7 +661,9 @@ local function build()
 	local kit = ServerStorage.ScrapyardKit
 	moveAll(arena, folders.Arena, "Shafts")
 	moveAll(kit.Modules, folders.Modules)
-	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage } do
+	for name, parent in
+		{ BlastWall = kit, Trails = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage }
+	do
 		local old = parent:FindFirstChild(name)
 		if old then
 			old.Parent = before
@@ -708,7 +721,9 @@ local function undo()
 	arena:ClearAllChildren()
 	kit.Modules:ClearAllChildren()
 	yard.SpawnPoints:Destroy()
-	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage } do
+	for name, parent in
+		{ BlastWall = kit, Trails = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage }
+	do
 		local new = parent:FindFirstChild(name)
 		if new then
 			new:Destroy()
@@ -744,6 +759,12 @@ local function undo()
 	local stone = MaterialService:FindFirstChild("ArenaStone")
 	if stone then
 		stone:Destroy()
+	end
+	-- Copies of the ground's materials for wrecks.luau.
+	for _, variant in MaterialService:GetChildren() do
+		if string.find(variant.Name, "^ArenaNear") then
+			variant:Destroy()
+		end
 	end
 	for x = -8000, 7872, SQUARE do
 		for z = -8000, 7872, SQUARE do

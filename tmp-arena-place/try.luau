@@ -306,6 +306,24 @@ environment = {
 			return {}
 		end,
 	},
+	-- The numbers differ from Roblox's, but they stay the same for one seed.
+	Random = {
+		new = function(seed)
+			local state = seed or 1
+			local function number(low, high)
+				state = (state * 1103515245 + 12345) % 2 ^ 31
+				return (low or 0) + state / 2 ^ 31 * ((high or 1) - (low or 0))
+			end
+			return {
+				NextNumber = function(_, low, high)
+					return number(low, high)
+				end,
+				NextInteger = function(_, low, high)
+					return math.floor(number(low, high + 1))
+				end,
+			}
+		end,
+	},
 	task = { wait = function() end, spawn = task.spawn, defer = task.defer },
 	print = function(...)
 		table.insert(lines, table.concat({ ... }, " "))
@@ -515,7 +533,7 @@ expect("build", "ARENA OK")
 print(table.concat(lines, "\n"))
 -- Every painted wreck shows the uploaded pictures, and only those.
 do
-	local color, crowd, screen = 0, 0, 0
+	local color, crowd, screen, cars = 0, 0, 0, 0
 	for _, item in root.SoloYard.Arena:GetDescendants() do
 		if item:IsA("SurfaceAppearance") then
 			local id = tonumber(string.match(tostring(item.ColorMap), "(%d+)$"))
@@ -530,6 +548,12 @@ do
 						`{property} is wrong`
 					)
 				end
+			elseif id == ids.WreckCars then
+				cars += 1
+				assert(
+					string.match(tostring(item.NormalMap), "(%d+)$") == tostring(ids.WreckCarsNormal),
+					"the cars have the wrong bumps"
+				)
 			elseif id == ids.StadiumCrowd then
 				crowd += 1
 			elseif
@@ -544,8 +568,8 @@ do
 			end
 		end
 	end
-	print(`ok: {color} painted meshes, {crowd} with the crowd and {screen} with the screens`)
-	assert(color > 100 and crowd > 0 and screen > 0, "pictures are missing")
+	print(`ok: {color} painted meshes, {cars} of cars, {crowd} with the crowd and {screen} with the screens`)
+	assert(color > 100 and cars > 0 and crowd > 0 and screen > 0, "pictures are missing")
 end
 expect("check", "ARENA OK")
 expect("build", "ARENA WRONG", "earlier build")
@@ -573,6 +597,11 @@ finds("the ground at lift 1 goes from", function()
 	hill = 9
 end, function()
 	hill = 0
+end)
+finds("nothing lies on the way to site 1", function()
+	arena.Layout.Slot01[arena.Layout.Slot01:GetAttribute("ModuleId")].Name = "Away"
+end, function()
+	arena.Layout.Slot01.Away.Name = arena.Layout.Slot01:GetAttribute("ModuleId")
 end)
 finds("off the map", function()
 	offBy = 20
