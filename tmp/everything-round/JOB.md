@@ -411,6 +411,9 @@ sounds get added when they arrive.
     holds FIRE at the end of a match lets go.
 86. **Not seen so far:** watching rivals after your own death with fights still going on (`FightSeconds` 300), thrusters that lift a giant (`hugegun`), the ability dial in a full PC window.
 
+87. **After a lost fight on a phone:** iPhone 14 and Galaxy A06 sideways, let a Solo fight end after your own mech is destroyed: CLIMB IN stays away while the results are up and comes back afterwards
+    (it covered CLOSES IN in version 456 of the shared place).
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
