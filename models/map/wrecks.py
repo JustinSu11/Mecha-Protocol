@@ -10,12 +10,14 @@ behind heaps of crushed cars, whose pieces are small, and behind dead mechs. The
 """
 
 import functools
+import hashlib
 import itertools
 import json
 import math
 import os
 import random
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw import (
@@ -664,7 +666,8 @@ SKY, SOFT = 40, 4.0
 
 def seen(w):
     """A heap of cars without the faces that nobody can see, and with darker cars where little light gets: in its folds, between its
-    batches and low in it."""
+    batches and low in it. The many looks take minutes, so a file in the temporary folder keeps what they found for a heap of this
+    shape. Another shape gets another file."""
     dice = np.random.default_rng(5)
     verts, faces, starts = [], [], {}
     for look, (places, polygons, *_) in w.meshes.items():
@@ -679,6 +682,12 @@ def seen(w):
     beside = np.cross(normal, np.where(np.abs(normal[:, 2:]) < 0.9, (0, 0, 1), (1, 0, 0)))
     beside /= np.maximum(np.linalg.norm(beside, axis=1), 1e-9)[:, None]
     above = np.cross(normal, beside)
+    shape = hashlib.sha256(points.tobytes() + repr((faces, CLEAR, RAYS, SKY)).encode()).hexdigest()
+    file = os.path.join(tempfile.gettempdir(), f"heap-{shape[:32]}.npz")
+    known, found = [], []
+    if os.path.exists(file):
+        with np.load(file) as kept_looks:
+            known = [kept_looks[name] for name in kept_looks.files]
 
     def looks(which, far):
         """From a place on each of these faces one way out: how far one sees, up to `far` studs."""
@@ -686,7 +695,9 @@ def seen(w):
         way = lean * (np.cos(around) * beside[which] + np.sin(around) * above[which]) + np.sqrt(1 - lean**2) * normal[which]
         u, v = dice.uniform(0.06, 0.94, (2, len(which), 1))
         root = (a[which] * (1 - u) + b[which] * u) * (1 - v) + (d[which] * (1 - u) + c[which] * u) * v + normal[which] * 0.03
-        free = np.zeros(len(which))
+        found.append(free := known[len(found)] if known else np.zeros(len(which)))
+        if known:
+            return free
         for n, (p, q) in enumerate(zip(root.tolist(), way.tolist())):
             at, q, gone = Vector(p), Vector(q), 0.0
             while gone < far:
@@ -727,6 +738,9 @@ def seen(w):
             cars.append((look, mine))
             spots.append(a[mine].mean(0))
             light.append((looks(from_, SKY) >= SKY).mean())
+    if not known:
+        np.savez(f"{file}.{os.getpid()}.npz", *found)
+        os.replace(f"{file}.{os.getpid()}.npz", file)
     spots, light = np.array(spots), np.array(light)
     paints = {n: look for look, first in starts.items() for n in range(first, first + len(w.meshes[look][1]))}
     shades = []
