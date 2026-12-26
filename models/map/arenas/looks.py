@@ -72,16 +72,16 @@ LOOKS = {
         boulder="#c9c3b0",
     ),
     "caldera": dict(
-        ground=("#4a464c", "#3b383e"),
-        patch="#2a282d",
-        light="#6e6770",
-        rock=("#38343c", "#67606b", "#232026", "#8a6d66"),
-        road=("#8a5a48", "#9d6c57", "#6b4438"),
+        ground=("#3b3a3e", "#313034"),
+        patch="#252427",
+        light="#656066",
+        rock=("#382e2e", "#735950", "#221c1d", "#9b7263"),
+        road=("#86584a", "#99695a", "#66423a"),
         second=("lava", "#2a1c18", "#ff7a1c", "#ff6a14"),
         haze="#b9d2e2",
         sun=("#fff0dc", 230, 46),
         trees="burnt",
-        boulder="#4b4346",
+        boulder="#54433f",
     ),
     "slag_works": dict(
         ground=("#a3a5a4", "#8b8f91"),
@@ -104,7 +104,7 @@ GROUND = {
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
     "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
-    "caldera": dict(ground="#4b464b", road="#7a6358", rock="#a08684"),
+    "caldera": dict(ground="#3b3a3e", road="#86584a", rock="#78605a"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -150,7 +150,7 @@ CRUST = {
     "crevasse": ("#8fd3ba", 0.06),
     "fairground": ("#6d8446", 0.35),
     "watch_hill": ("#c3bd62", 0.35),
-    "caldera": ("#7d767f", 0.25),
+    "caldera": ("#69646a", 0.25),
     "slag_works": ("#cdbd4c", 0.22),
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
@@ -250,9 +250,11 @@ def usual(name):
     # Half way to the palette, so cliffs stand out from the ground.
     rock = mixed(found["rock"], bare, 0.5)
     # A road has the color of the ground, a good fifth darker, with a third of its own: Roblox draws a hard border between the two.
-    # On black lava it's lighter, and through grass goes bare earth.
+    # On black lava it's lighter and a little rusty, and through grass goes bare earth.
     road = mixed(
-        shaded(found["ground"], 1.3 if name == "caldera" else 0.78), found["road"], 0.85 if name in MEADOW else 0.35
+        shaded(found["ground"], 1.3 if name == "caldera" else 0.78),
+        found["road"],
+        0.85 if name in MEADOW else 0.4 if name == "caldera" else 0.35,
     )
     # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks are darker, because their tops lie in the sun.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
