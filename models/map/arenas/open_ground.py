@@ -19,6 +19,7 @@ from scipy.spatial import cKDTree
 
 import arena_export
 import lavender
+import litter
 import arena_land
 import arena_places
 import camps
@@ -266,6 +267,10 @@ def put_stops(name, land, faces, solids, free):
     axis = arena_places.AXIS
     across, along = np.meshgrid(axis, axis)
     wide = max(camps.reach(stop) for stop in made.values()) + 5
+    if (
+        name == "fairground"
+    ):  # a fair's tents and masts reach far out, and they give way: with room for all, 6 of 19 found a place
+        wide = min(wide, 72)
     round_ = np.hypot(*np.mgrid[-wide : wide + 1 : CELL, -wide : wide + 1 : CELL]) < wide
     uneven = ndimage.maximum_filter(land.height, footprint=round_) - ndimage.minimum_filter(
         land.height, footprint=round_
@@ -1065,8 +1070,7 @@ def fill(name, land, kinds):
             json.dump(fixed, file, separators=(",", ":"))
     if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields
         lifts = np.c_[ground.pads, land["faces"]]
-        noise = arena_export.noise
-        fields = arena_export.paint(  # as it will be in the game, with the rows
+        fields = arena_export.paint(  # as it will be in the game
             middles(ground.height),
             middles(ground.slope),
             ground.roads,
@@ -1079,9 +1083,15 @@ def fill(name, land, kinds):
             sites=ground.sites,
             own=True,
         )
-        for x, y, way, paler in lavender.beds(fields, noise, arena_export.DUST, arena_export.CRUST, lifts):
-            frame = Matrix.Translation((x, y, ground.at(x, y) - 0.2)) @ Matrix.Rotation(way, 4, "Z")
-            places.add("Meadow3" if paler else "Meadow1", frame, scale=[4.2, 4.0, 4.2])
+        for x, y, way, size, which in lavender.beds(fields, arena_export.DUST, lifts):
+            # It lies as the ground does, or its far side hovers over a slope.
+            rise = [
+                (ground.at(x + 12, y) - ground.at(x - 12, y)) / 24,
+                (ground.at(x, y + 12) - ground.at(x, y - 12)) / 24,
+            ]
+            tilt = Vector((-rise[0], -rise[1], 1)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+            frame = Matrix.Translation((x, y, ground.at(x, y) - 0.2)) @ tilt @ Matrix.Rotation(way, 4, "Z")
+            places.add(f"Meadow{4 + which}", frame, scale=[round(size * litter.MEADOW_GROWN, 3)] * 3)
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     arena_places.put_cliffs(places, dry)
