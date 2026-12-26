@@ -47,6 +47,17 @@ function Cases.motion(id: string, t: number): CFrame
 	return pivot * CFrame.Angles(math.rad(-hinge.turn) * t, 0, 0) * pivot:Inverse()
 end
 
+-- Where a lid is that flies off, relative to where it is when closed: so high, so far back, and turned this far over.
+function Cases.blown(id: string, high: number, back: number, turned: number): CFrame
+	local middle = CFrame.new(0, hinges[id].high + 1.5, 0)
+	return CFrame.new(0, high, -back) * middle * CFrame.Angles(-turned, 0, turned * 0.3) * middle:Inverse()
+end
+
+-- How high above the bottom of a crate its lid closes.
+function Cases.seam(id: string): number
+	return hinges[id].high
+end
+
 -- Returns a crate and the lid inside it. Both have their pivot at the middle of the crate's bottom.
 function Cases.create(id: string): (Model, Model)
 	local model = Instance.new("Model")
