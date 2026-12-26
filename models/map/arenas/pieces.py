@@ -9,6 +9,7 @@ Needs what pack.py wrote.
 """
 
 import json
+import math
 import sys
 from importlib import import_module
 
@@ -22,6 +23,7 @@ import arena_far
 import arena_places
 import camps
 import flora
+import litter
 import low_gaps
 import plants
 import small
@@ -34,12 +36,23 @@ from props import FALLS, made
 GROW = wrecks.GROW
 
 
+def in_shade(ground, x, y, z):
+    """Whether the land stands between the sun and a rock that is set into a cliff, seen from just in front of the cliff."""
+    east, north, up = arena_export.SUN
+    level = math.hypot(east, north)
+    slope = [ground.at(x + a, y + b) - ground.at(x - a, y - b) for a, b in ((24, 0), (0, 24))]
+    steep = math.hypot(*slope) or 1
+    x, y = x - slope[0] / steep * 32, y - slope[1] / steep * 32
+    ways = range(arena_places.CELL, 600, arena_places.CELL)
+    return any(ground.at(x + east / level * way, y + north / level * way) > z + 24 + way * up / level for way in ways)
+
+
 class Tree:
     """A tree in the form of a wreck, but with a color instead of each paint."""
 
     def __init__(self, kind, index):
         self.kind, self.index, self.name = kind, index, f"Tree{kind.title()}{index + 1}"
-        self.solid, self.spots, self.props, self.rocks = [], [], [], []
+        self.solid, self.spots, self.props, self.rocks, self.hills = [], [], [], [], []
         self.ground = self.beam = None
 
     def objects(self):
@@ -132,6 +145,8 @@ def main(name):
         if group == "tree":
             about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
+            if name == "caldera":  # burnt wood here is ash brown, or a bush is a black fork
+                colors = [dict(tint, wood="#6e6056", leaf2="#a08a7c") for tint in colors]
             about["meshes"] = []
             for m in meshes:
                 # The core of a crystal is Neon, which shows its color as it is.
@@ -172,6 +187,18 @@ def main(name):
         }
         about["meshes"] = painted(meshes)
         add(about, meshes, "large")
+    # The stones and bits on the open ground (litter.py), the same shapes on several maps, in this map's colors.
+    for title, things in litter.carpets(name):
+        about = {"group": "litter", "name": title, "material": "Rock", "solid": [], "scrap": []}
+        meshes = []
+        for thing, _, _ in things:
+            places, *rest = wrecks.triangles(thing)
+            meshes.append((thing.name.split(".")[0], None, [tuple(v * GROW for v in p) for p in places], *rest))
+        about["meshes"] = [
+            {"name": m[0], "middle": wrecks.middle(m[2]), "material": material, "color": hexed(color, material)}
+            for m, (_, material, color) in zip(meshes, things)
+        ]
+        add(about, meshes, "medium")
     np.savez_compressed(run + "meshes.npz", **kept)
     # The plants that all maps share, in this map's colors. They come after those of wrecks.json, so these count.
     colors = dict(
@@ -204,7 +231,7 @@ def main(name):
                 "meshes": [mesh | {"color": color}],
             }
         )
-    fixed = []
+    fixed, ground = [], arena_places.Land(run + "land.npz")
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
             placed = json.load(file)
@@ -222,6 +249,8 @@ def main(name):
                 "at": [round(v * GROW, 3) for v in at[:3]] + at[3:],
             }
             place |= {key: thing[key] for key in ("ground", "set", "bald") if key in thing}
+            if thing.get("set") and in_shade(ground, x, y, z):
+                place["shaded"] = True
             if "scale" in thing:
                 wide, deep, high = thing["scale"]
                 place["scale"] = [wide, high, deep]
@@ -240,7 +269,6 @@ def main(name):
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
-    ground = arena_places.Land(run + "land.npz")
     here = next(place["at"] for place in fixed if place["piece"] == names[name])
     settled(next(item["small"] for item in listed if item["name"] == names[name]), here, ground)
     always, high = [solid, *arena_places.standing(ground, fixed)], arena_places.ground_of(ground)
@@ -258,6 +286,8 @@ def main(name):
                     "rock": hexed(look["loose"], "Rock"),
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
+                    # The ledges of a rock, on a map that names a color for them in GROUND (looks.py).
+                    **({"top": hexed(look["top"], "Rock")} if "top" in look else {}),
                 },
                 "models": listed,
                 "fixed": fixed,

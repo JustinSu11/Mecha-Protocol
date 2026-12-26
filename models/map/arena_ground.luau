@@ -224,6 +224,10 @@ local PRESSED = {
 	-- Nothing darker than this is left: the print shows by its shape.
 	[DARKEST] = DARKEST,
 }
+-- On a map with ground of its own, a road's color on loose ground is too close to it: players saw no footprint.
+if Map.kinds then
+	PRESSED[1] = PRINT
+end
 -- The earth in a rut is damp and dark, too. A rut is where a road lies this many studs deeper than what is so many studs around it.
 -- The cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20
@@ -1214,12 +1218,25 @@ function Ground.pools(yard)
 	local folder = Instance.new("Folder")
 	folder.Name = "Pools"
 	local middle = middleOf(yard)
-	-- Lava has tiles of its own, at the height of each pool: x, height, z, width, depth and 1 for the hotter color.
+	-- Lava and acid have tiles of their own, at the height of each pool: x, height, z, width, depth and 1 for the hotter color.
+	-- Where the map lists tones, the sixth number names one of them, from 0, and the seventh is how far the tile is turned.
 	if Map.pool.tiles then
 		for _, at in Map.pool.tiles do
 			local tile = mark("Pool", Vector3.new(at[4], 1, at[5]), middle + Vector3.new(at[1], at[2], at[3]), folder)
 			tile.Material, tile.Transparency = Map.pool.material, 0
 			tile.Color = if at[6] == 1 then Map.pool.hot else Map.pool.color
+			local tone = Map.pool.tones and Map.pool.tones[at[6] + 1]
+			if tone then
+				tile.Material, tile.Color = tone.material, tone.color
+				if tone.round then
+					-- A disc: a cylinder stood on its end.
+					tile.Shape = Enum.PartType.Cylinder
+					tile.Size = Vector3.new(1, at[4], at[5])
+					tile.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
+				else
+					tile.CFrame *= CFrame.Angles(0, math.rad(at[7]), 0)
+				end
+			end
 		end
 		folder.Parent = arena
 		return

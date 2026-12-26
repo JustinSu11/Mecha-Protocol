@@ -23,14 +23,14 @@ from props import FLAT, MADE, made
 STOPS = {
     "dry_dock": (
         (
-            (("quay_crane", "ochre"), ("tug", "red")),
-            (("cottage", "bone"), ("shop", "teal"), ("cottage2", "ochre"), ("cottage3", "bone")),
-            (("boat", "teal"), ("boat", "red", "flat"), ("truck", "bone")),
+            (("quay_crane", "old_ochre"), ("tug", "old_orange")),
+            (("cottage", "bone"), ("shop", "old_teal"), ("cottage2", "old_ochre"), ("cottage3", "bone")),
+            (("boat", "old_teal"), ("boat", "old_orange", "flat"), ("truck", "bone")),
         ),
         (
-            (("quay_crane", "red"), ("hold", "teal")),
-            (("house", "bone"), ("shop", "red"), ("house", "teal"), ("cottage", "ochre", "flat")),
-            (("tug", "ochre"), ("boat", "teal"), ("box", "ochre")),
+            (("quay_crane", "old_orange"), ("hold", "old_teal")),
+            (("house", "bone"), ("shop", "old_orange"), ("house", "old_teal"), ("cottage", "old_ochre", "flat")),
+            (("tug", "old_ochre"), ("boat", "old_teal"), ("box", "old_ochre")),
         ),
     ),
     "glacier": (
@@ -75,60 +75,60 @@ STOPS = {
     ),
     "fairground": (
         (
-            (("big_top", "red"), ("ferris_wheel", "teal", 1.1), ("tent", "teal", 1.9)),
+            (("big_top", "red"), ("ferris_wheel", "teal", 1.1), ("helter_skelter", "red", 1.1)),
             (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
             (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
         (
-            (("swing_ride", "teal"), ("big_top", "teal"), ("helter_skelter", "ochre", 1.15)),
-            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("stall", "red")),
+            (("swing_ride", "teal", 0.62), ("big_top", "teal"), ("helter_skelter", "ochre", 1.15)),
+            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("carousel", "ochre"), ("stall", "red")),
             (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            (("coaster_ride", "red"), ("swing_ride", "red"), ("big_top", "red")),
-            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red")),
+            (("coaster_ride", "red"), ("ferris_wheel", "red", 1.1), ("big_top", "red")),
+            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red"), ("stall", "teal")),
             (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
     ),
     "watch_hill": (
         (  # the farm at the mill
             (("windmill", "red"), ("barn", "slate")),
-            (("cottage", "bone"), ("house", "sage"), ("cottage2", "bone"), ("cottage3", "slate", "flat")),
+            (("cottage", "bone"), ("house", "sage"), ("cottage2", "bone"), ("cottage3", "slate", "flat"), ("cottage", "slate")),
             (("tractor", "red"), ("bale", "ochre"), ("bale", "ochre"), ("bale", "ochre"), ("drystone", "bone")),
         ),
         (
             (("observatory", "bone", 1.6), ("mast", "red")),
-            (("house", "bone"), ("cottage", "slate"), ("house2", "sage")),
+            (("house", "bone"), ("cottage", "slate"), ("house2", "sage"), ("cottage3", "bone")),
             (("drystone", "bone"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("drystone", "bone")),
         ),
         (
             (("chapel_tower", "slate"), ("house", "slate")),
-            (("cottage", "bone"), ("cottage2", "slate"), ("house2", "bone")),
+            (("cottage", "bone"), ("cottage2", "slate"), ("house2", "bone"), ("cottage3", "slate")),
             (("bale", "ochre"), ("drystone", "bone"), ("drystone", "bone")),
         ),
     ),
     "caldera": (
         (
             (("derrick", "red"), ("tall_tank", "rusted"), ("tall_tank", "old_sage")),
-            (("shop", "old_sage"), ("cabin", "old_ochre"), ("cabin", "old_teal"), ("cottage3", "brick")),
+            (("shop", "old_sage"), ("cabin", "old_ochre"), ("cabin", "old_teal"), ("cottage3", "brick"), ("cottage", "old_slate", "flat"), ("cabin", "rusted")),
             (("truck", "red"), ("dumper", "old_ochre"), ("dumper", "old_teal", "flat")),
         ),
         (
             (("bent_derrick", "old_ochre"), ("derrick", "old_orange")),
-            (("tall_tank", "rusted"), ("tall_tank", "old_teal"), ("cabin", "old_slate"), ("cabin", "old_ochre"), ("tall_tank", "brick", "flat")),
+            (("tall_tank", "rusted"), ("tall_tank", "old_teal"), ("cabin", "old_slate"), ("cabin", "old_ochre"), ("tall_tank", "brick", "flat"), ("cottage2", "old_sage", "flat")),
             (("truck", "old_ochre"), ("dumper", "red"), ("box", "rusted")),
         ),
         # Where the ore leaves: a crane over a short train, and no tanks.
         (
             (("mast_crane", "old_ochre"), ("transformer", "old_slate")),
-            (("barn", "brick"), ("cabin", "old_slate"), ("cabin", "old_sage")),
+            (("barn", "brick"), ("cabin", "old_slate"), ("cabin", "old_sage"), ("cottage", "brick", "flat"), ("cabin", "rusted")),
             (("engine", "rusted"), ("opencar", "brick")),
         ),
     ),
     "slag_works": (
         (
             (("tall_tank", "old_bone"), ("tall_tank", "old_sage"), ("pipe_rack", "rusted", 1.4)),
-            (("pump_house", "old_teal"), ("acid_pump", "ochre"), ("acid_pump", "rusted"), ("pump_house", "old_bone"), ("cabin", "old_ochre", "flat")),
+            (("pump_house", "old_teal"), ("acid_pump", "ochre"), ("acid_pump", "rusted"), ("pump_house", "old_bone"), ("cabin", "old_ochre")),
             (("pipe_stack", "rusted"), ("truck", "old_bone"), ("pipe_stack", "old_teal")),
         ),
         (
@@ -140,6 +140,16 @@ STOPS = {
             (("stack_pipe", "rusted"), ("oven", "rusted"), ("stack_pipe", "old_slate")),
             (("engine", "old_ochre"), ("tankcar", "rusted")),
             (("dumper", "old_ochre"), ("transformer", "old_slate"), ("dumper", "rusted", "flat")),
+        ),
+        (  # the tank farm with its pipes
+            (("silo", "old_bone"), ("tall_tank", "rusted"), ("silo", "old_sage")),
+            (("pipes", "rusted"), ("cooler", "old_teal"), ("pipes", "old_bone"), ("pump", "ochre")),
+            (("tankcar", "old_slate"), ("tankcar", "rusted"), ("truck", "old_ochre")),
+        ),
+        (  # the loading yard
+            (("mast_crane", "ochre"), ("transformer", "old_slate")),
+            (("barn", "brick"), ("transformer", "rusted"), ("cabin", "old_sage"), ("cooler", "old_bone")),
+            (("engine", "rusted"), ("opencar", "old_slate"), ("opencar", "rusted", "flat")),
         ),
     ),
 }  # fmt: skip
@@ -184,23 +194,23 @@ def bent(placed, radius):
     return out
 
 
-def street(rows, random):
+def street(rows, random, gap=GAP, road=STREET):
     """Where everything of a stop stands: its name, its frame in meters and its paint."""
     behind, houses, parked = rows
     placed, deep = [], 0
-    for things, line in ((parked, -STREET), (houses, 0), (quarter(houses), None), (behind, None)):
+    for things, line in ((parked, -road), (houses, 0), (quarter(houses), None), (behind, None)):
         sizes = [more[0] if more and more[0] != "flat" else 1 for _, _, *more in things]
         ends = [[v * size for v in extent(name)] for (name, *_), size in zip(things, sizes)]
-        long = sum(right - left for left, _, right, _ in ends) + GAP * (len(things) - 1)
+        long = sum(right - left for left, _, right, _ in ends) + gap * (len(things) - 1)
         x = -long / 2
         for (name, paint, *more), size, (left, front, right, back) in zip(things, sizes, ends):
             # What is parked ends at the road, the houses begin there, and what is tall stands behind the deepest one.
-            y = line - back if things is parked else (deep + GAP if line is None else line) - front
+            y = line - back if things is parked else (deep + gap if line is None else line) - front
             frame = move(x - left, y) @ turn(random.uniform(-4, 4))
             if name in ("boat", "tug") and things is parked and not more:  # aground, so it lies on its side
                 frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 16), "X") @ move(0, 0, -0.4)
             placed.append((name, frame @ FLAT if more == ["flat"] else frame @ turn(0).Scale(size, 4), paint))
-            x += right - left + GAP
+            x += right - left + gap
         if things is not parked:
             deep = max(at.translation.y + extent(name)[3] for name, at, _ in placed)
     return placed
@@ -224,9 +234,63 @@ def quay(placed, random):
     return tiles
 
 
+def harbor(placed, random, number):
+    """A harbor left to the sand: its quay broke in two and one half turned away, houses are crushed or lean, and slabs sank
+    under the drifts. Each lies another way, so two in one view never read as the same bright rectangle."""
+    hinge = sorted(frame.translation.x for _, frame, _ in placed)[len(placed) // 2]
+    angle = (14, -18, 22, -12)[number % 4]
+    # A third row of houses behind, so a stop is a small town and not a few houses that someone dropped.
+    houses = [thing for thing in placed if thing[0].startswith(("house", "cottage", "shop"))]
+    back = max(frame.translation.y for _, frame, _ in houses)
+    placed = placed + [
+        (name, move(frame.translation.x + 3, back + 9) @ turn(random.uniform(-12, 12)), paint)
+        for name, frame, paint in houses[::2]
+    ]
+    out = []
+    for right in (False, True):
+        part = [thing for thing in placed if (thing[1].translation.x >= hinge) == right]
+        half = []
+        for name, frame, paint in part:
+            fate = random.random()
+            if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
+                if fate < 0.18:
+                    frame = frame @ FLAT
+                elif fate < 0.4:
+                    frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.6)
+                if fate < 0.3:
+                    spill = move(random.uniform(-4, 4), -random.uniform(3, 6)) @ frame @ turn(random.uniform(0, 90))
+                    half.append(("box", spill @ FLAT, random.choice(("old_ochre", "old_bone", "old_teal"))))
+            half.append((name, frame, paint))
+        for name, frame, paint in quay(part, random):
+            if random.random() > 0.07:  # a slab that sank shows only a corner over the sand
+                sunk = move(0, 0, -random.uniform(0, 0.6)) @ frame @ turn(random.uniform(-7, 7))
+                half.append((name, sunk, paint))
+        if right:
+            # about its back or its front corner, so it swings away from the other half and not into it
+            ends = [frame.translation.y for _, frame, _ in half]
+            corner = max(ends) if angle > 0 else min(ends)
+            swing = move(hinge + 5, corner + random.uniform(-3, 3)) @ turn(angle) @ move(-hinge, -corner)
+            half = [(name, swing @ frame, paint) for name, frame, paint in half]
+        out += half
+    ends = [(frame.translation.x, frame.translation.y) for _, frame, _ in out]
+    middle = [(min(v) + max(v)) / 2 for v in zip(*ends)]
+    askew = turn(random.uniform(-20, 20)) @ move(-middle[0], -middle[1] + 6)
+    return [(name, askew @ frame, paint) for name, frame, paint in out]
+
+
 def walls(placed, random):
     """The dry stone walls of a village on the chalk hills, at its two sides and behind it, so it sits in a field of its own.
-    Here and there a wall has a gap or fell down."""
+    Here and there a wall has a gap or fell down. One of its houses is a ruin, and two lean."""
+    houses = [
+        i for i, (name, frame, _) in enumerate(placed) if name.startswith(("house", "cottage")) and frame.to_scale()[2] > 0.5
+    ]
+    for number, i in enumerate(random.sample(houses, min(3, len(houses)))):
+        name, frame, paint = placed[i]
+        if number == 0:
+            placed[i] = "ruin", frame, "bone"
+        else:
+            lean = random.choice((-1, 1)) * random.uniform(8, 14)
+            placed[i] = name, frame @ move(0, 0, -0.4) @ turn(lean, "X"), paint
     ends = [at.translation.x for _, at, _ in placed]
     left, right = min(ends) - 3, max(ends) + 3
     front, back = -STREET, max(at.translation.y for _, at, _ in placed) + 4
@@ -242,6 +306,54 @@ def walls(placed, random):
                 frame = move(x, y) @ turn(turned + random.uniform(-4, 4))
                 stones.append(("drystone", frame @ FLAT if random.random() < 0.1 else frame, "bone"))
     return stones
+
+
+def midway(placed, random):
+    """What makes a fair of a street: strings of lamps over it, and at its two ends tents and stalls that close it in."""
+    ends = [at.translation.x for name, at, _ in placed if name in ("stall", "carousel", "tent", "trodden_tent")]
+    left, right = min(ends), max(ends)
+    count = max(2, round((right - left) / 12))
+    more = [
+        (
+            "garland",
+            move(left + (right - left) * (i + 0.5) / count, -STREET * 0.45 + 1.2 * (i % 2))
+            @ turn(random.uniform(-6, 6)),
+            paint,
+        )
+        for i, paint in zip(range(count), ("red", "ochre", "teal") * 4)
+    ]
+    for side, x in ((-1, left), (1, right)):
+        quarter_turn = turn(-90 * side + random.uniform(-10, 10))  # its front looks into the fair
+        more += [
+            (
+                "tent",
+                move(x + side * 5, 8) @ turn(0).Scale(random.uniform(0.9, 1.2), 4),
+                random.choice(("red", "teal")),
+            ),
+            ("stall", move(x + side * 4, -3) @ quarter_turn, random.choice(("red", "ochre", "teal"))),
+            ("garland", move(x + side * 2, 2) @ turn(90), "ochre"),
+        ]
+    return more
+
+
+def weathered(placed, random):
+    """A station that the winter and the fights had their way with: nothing stands in a neat row. Each thing is moved and turned
+    a little, and some are gone, snowed in up to their windows, tipped over or burnt out."""
+    out = []
+    for name, at, paint in placed:
+        fate = random.random()
+        if fate < 0.12:
+            continue
+        at = move(random.uniform(-1.5, 1.5), random.uniform(-3.5, 3.5)) @ at @ turn(random.uniform(-28, 28))
+        if fate < 0.34:  # snowed in, deeper at one end
+            low = 1.9 if name == "snow_cabin" else 0.9
+            at = move(0, 0, -low * random.uniform(0.7, 1.2)) @ at @ turn(random.uniform(-9, 9), "Y")
+        elif fate < 0.50:  # tipped over onto its side
+            at = move(0, 0, 0.6) @ at @ turn(random.choice((-1, 1)) * random.uniform(55, 85), "X")
+        elif fate < 0.66:  # burnt out
+            paint = "slate"
+        out.append((name, at, paint))
+    return out
 
 
 def walk(index):
@@ -285,12 +397,23 @@ def stops(name):
         town, trade = divmod(index - 1, len(STOPS[name]))
         rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
-        placed = street(another(rows, random, town % 2) if town else rows, random)
-        around = {"dry_dock": quay, "watch_hill": walls}.get(name)
-        placed += around(placed, random) if around else []
-        if around != quay:  # its slabs would run into each other
-            placed = bent(placed, random.choice((-1, 1)) * random.uniform(38, 90))
-        for thing, frame, paint in placed:
+        rows = another(rows, random, town % 2) if town else rows
+        # On the volcano the huts crowd together.
+        placed = street(rows, random, 0.8, 7) if name == "caldera" else street(rows, random)
+        if name == "glacier":
+            placed = weathered(placed, Random(index + 500))
+        if name == "dry_dock":
+            placed = harbor(placed, random, index)
+        else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
+            around = {"fairground": midway, "watch_hill": walls}.get(name)
+            placed += around(placed, random) if around else []
+            # A fair is long, and in a tight bend its rows would run into each other.
+            least, most = (85, 160) if name == "fairground" else (38, 90)
+            placed = bent(placed, random.choice((-1, 1)) * random.uniform(least, most))
+        for number, (thing, frame, paint) in enumerate(placed):
+            # The shaking ground left some of the volcano's huts and tanks leaning.
+            if name == "caldera" and number % 4 == 1 and frame.to_scale()[2] > 0.5:
+                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(8, 16), "Y") @ move(0, 0, -0.3)
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7

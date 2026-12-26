@@ -14,7 +14,7 @@ local GroundCover = {}
 -- Patches stand while the camera is this close, in studs, and go away this much farther out. From farther away a tuft is a few
 -- pixels high, so hardly anybody sees it come. Every tuft keeps all its blades, so no more of them than that. Phones show fewer.
 local NEAR, PHONE_NEAR, STAYS = 1200, 650, 170
--- The carpet of a meadow ends here, and phones have none.
+-- The carpet of a meadow and the litter on open ground end here, and phones have none.
 local MEADOW_NEAR = 1000
 -- How many squares one frame may look at. Each costs up to six rays, and one look at what stands around it.
 local LOOKS = 10
@@ -28,8 +28,6 @@ local ROADS = { [Enum.Material.Mud] = true, [Enum.Material.Salt] = true, [Enum.M
 local MEADOWS = { [Enum.Material.LeafyGrass] = true, [Enum.Material.Grass] = true }
 -- The second ground and gravel (models/map/arena_ground.luau), where patches of plants are more common.
 local EARTH = { [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
--- Half of a lift with the frame around it.
-local LIFT = 250
 -- Each place of the arena has one beam with this tag. Its ground is level, and much of it paved, this far around its middle.
 local PLACE, PLACE_WIDE = "SiteBeam", 712
 -- Plants move to the foot of what stands within this many studs, and stay this far from it. At a place they grow nowhere else, or
@@ -56,11 +54,12 @@ local function floorUnder(at: Vector3, params: RaycastParams): RaycastResult?
 	return workspace:Raycast(at + Vector3.yAxis * ABOVE, Vector3.yAxis * -(ABOVE + BELOW), params)
 end
 
-local function isOnLift(at: Vector3): boolean
+local function isOnLift(at: Vector3, reach: number): boolean
 	for _, pad in CollectionService:GetTagged("LiftPad") do
 		if pad:IsA("BasePart") then
-			local off = at - pad.Position
-			if math.abs(off.X) < LIFT and math.abs(off.Z) < LIFT then
+			-- A lift is turned any way, and its pad with it.
+			local off = pad.CFrame:PointToObjectSpace(at)
+			if Rules.isOnLift(off.X, off.Z, reach) then
 				return true
 			end
 		end
@@ -115,6 +114,7 @@ local function build(
 	plants: { Model },
 	stones: { Model },
 	meadow: { Model },
+	litter: { Model },
 	params: RaycastParams,
 	places: { Vector3 },
 	solid: OverlapParams
@@ -137,9 +137,6 @@ local function build(
 		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
-	if grows == nil then
-		return false
-	end
 	if grows and not patch.isMeadow then
 		local foot = atFoot(hit.Position, solid)
 		if foot then
@@ -157,21 +154,30 @@ local function build(
 			end
 		end
 	end
-	if isOnLift(at) then
-		return false
-	end
 	local kinds = if patch.isMeadow then meadow elseif grows then plants else stones
+	if grows == nil then
+		local lies = Rules.litter(patch, ground)
+		if not lies then
+			return false
+		end
+		kinds, size = litter, lies
+	end
 	if #kinds == 0 then
 		return false
 	end
 	local template = kinds[math.min(math.floor(patch.pick * #kinds) + 1, #kinds)]
 	local deep = 0.3
-	if patch.isMeadow then
+	if patch.isMeadow and grows ~= nil then
 		size *= MEADOW_GROWN
 		deep = MEADOW_LOW
 	end
+	-- A patch is up to 450 studs wide, so its middle alone says nothing. It is turned any way, so its corners count all around.
+	local extents = template:GetExtentsSize()
+	if isOnLift(at, Vector3.new(extents.X, 0, extents.Z).Magnitude / 2 * size) then
+		return false
+	end
 	-- It lies as the ground does, on the lower one of its two lines, or some of it hangs over a hollow.
-	local reach = template:GetExtentsSize() * size * 0.3
+	local reach = extents * size * 0.3
 	local turned = CFrame.Angles(0, patch.turn, 0)
 	local spots = {}
 	for _, way in
@@ -201,13 +207,17 @@ end
 function GroundCover.start()
 	-- A place without the new arena has none.
 	local templates = ReplicatedStorage:WaitForChild("GroundCover", math.huge) :: Instance
-	local plants: { Model }, stones: { Model }, meadow: { Model } = {}, {}, {}
+	local plants: { Model }, stones: { Model }, meadow: { Model }, litter: { Model } = {}, {}, {}, {}
 	for _, model in templates:GetChildren() do
 		if model:IsA("Model") then
 			local isMeadow = string.match(model.Name, "^Meadow") ~= nil
-			local grows = model:GetAttribute("Grows") and not isMeadow
+			local isLitter = string.match(model.Name, "^Litter") ~= nil
+			local grows = model:GetAttribute("Grows") and not isMeadow and not isLitter
 			for _ = 1, if grows then OFTEN[string.match(model.Name, "^%a+")] or 1 else 1 do
-				table.insert(if isMeadow then meadow elseif grows then plants else stones, model)
+				table.insert(
+					if isMeadow then meadow elseif isLitter then litter elseif grows then plants else stones,
+					model
+				)
 			end
 		end
 	end
@@ -217,6 +227,7 @@ function GroundCover.start()
 	table.sort(plants, byName)
 	table.sort(stones, byName)
 	table.sort(meadow, byName)
+	table.sort(litter, byName)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain }
@@ -258,7 +269,7 @@ function GroundCover.start()
 							table.insert(steps, Vector3.new(x, -more, z))
 						end
 					end
-					if #meadow > 0 and near == NEAR and away <= MEADOW_NEAR then
+					if #meadow + #litter > 0 and near == NEAR and away <= MEADOW_NEAR then
 						for more = 1, Rules.MEADOW do
 							table.insert(steps, Vector3.new(x, more, z))
 						end
@@ -306,7 +317,7 @@ function GroundCover.start()
 				-- The hangar stands on ground of its own.
 				local isInside = (flat(cell) * Rules.CELL - flat(middle)).Magnitude < wide
 				local made = if isInside
-					then build(cell, position.Y, plants, stones, meadow, params, places, solid)
+					then build(cell, position.Y, plants, stones, meadow, litter, params, places, solid)
 					else false
 				if typeof(made) == "Instance" then
 					made.Parent = folder

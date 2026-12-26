@@ -4,6 +4,7 @@ that the ground hides wherever it is higher, so it glows from any distance. Robl
 far away. A lava lake looks like this: https://en.wikipedia.org/wiki/Lava_lake
 """
 
+import json
 import math
 
 import numpy as np
@@ -11,13 +12,16 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import arena_export
+import folders
 import footing
 from looks import CRATER, LEVEL
 
 CELL, RADIUS = arena_export.CELL, arena_export.RADIUS
 LAKE = LEVEL["caldera"]
 # How far the plates of the crust stand over the lava and how deep its cracks lie under it.
-PLATE, CRACK = 1.7, 3.2
+PLATE, CRACK = 2.4, 3.2
+# How high the dark rim around a pond stands over its crust, and how wide it is.
+RIM, RIM_WIDE = 3.0, 26
 # The colors of the tiles: Neon ignores light, so they are the colors as they should look.
 COLOR, HOT = (255, 92, 14), (255, 146, 26)
 # Around the foot of the needle the lava is hotter, this far from the middle.
@@ -76,13 +80,15 @@ def pond(land, x, y, turned, half, wide, level, seed):
     v = (north - y) * math.cos(turned) - (east - x) * math.sin(turned)
     round_ = np.hypot(u / half, v / wide) + noise(34, 1) * 0.2 + noise(12, 2) * 0.08
     inside = round_ < 1
-    gap, which = plates(east + noise(20, 7) * 4, north + noise(20, 8) * 4, 24, seed + 3)
-    floats = (gap > 5) & (np.random.default_rng(seed + 4).random(which.max() + 1)[which] < 0.62)
+    gap, which = plates(east + noise(20, 7) * 4, north + noise(20, 8) * 4, 30, seed + 3)
+    floats = (gap > 6) & (np.random.default_rng(seed + 4).random(which.max() + 1)[which] < 0.74)
     melt = inside & (round_ < 0.84 + noise(9, 5) * 0.07) & ~floats
     out = ndimage.distance_transform_edt(~inside) * CELL
     ground = height[cut].copy()
     bank = np.minimum(ground, level + PLATE + out * 0.35)
     ground = np.where(~inside & (out < 36), np.maximum(bank, level + PLATE), ground)
+    lip = RIM * np.clip(np.sin(np.pi * out / RIM_WIDE), 0, 1) * np.clip(0.8 + noise(20, 9) * 0.4, 0.3, 1.4)
+    ground = np.where(~inside & (out < RIM_WIDE), np.maximum(ground, level + PLATE + lip), ground)
     ground = np.where(inside, level + PLATE + noise(16, 6) * 0.4, ground)
     ground = np.where(melt, level - CRACK, ground)
     land["h"][cut] = ground
@@ -111,6 +117,12 @@ def ponds(land, things, solids):
             slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
         )
         free[rows, columns] &= np.hypot(across[rows, columns] - x, along[rows, columns] - y) >= far
+    # No pond in the work yard under a giant's hand or leg: a digger stood in the lava.
+    with open(folders.run("caldera") + "fixed.json") as file:
+        for thing in json.load(file):
+            if thing["piece"] in ("giant_hand", "giant_leg", "scrap_heap"):
+                x, y = thing["at"][:2]
+                free &= np.hypot(across - x, along - y) >= 165
     room = ndimage.distance_transform_edt(free) * CELL
     low = ndimage.minimum_filter(land["h"], 15)
     uneven = ndimage.maximum_filter(land["h"], 15) - low
@@ -158,7 +170,7 @@ def ponds(land, things, solids):
             continue
         far = np.hypot(across - x, along - y)
         aside = np.abs((np.degrees(np.arctan2(along - y, across - x)) - turned + 180) % 360 - 180)
-        tries = ((0, 30, 5), (1, 30, 6), (2, 30, 7), (2, 40, 11), (3, 42, 15))
+        tries = ((0, 30, 5), (1, 30, 6), (2, 30, 7), (2, 40, 11), (3, 42, 15), (3, 60, 24))
         for size, widest, rough in tries:
             half, wide = PONDS[size]
             if found := best(far, aside, widest, rough, wide, eye):
@@ -228,8 +240,75 @@ def tiles(land):
             near = np.hypot(x, y) < HOT_TO
             add(rows, columns, need & near, near, level + 0.3, 1)
         else:
-            near = np.hypot(x - x.mean(), y - y.mean()) < min(r1 - r0, c1 - c0) * CELL * 0.2
+            near = np.hypot(x - x.mean(), y - y.mean()) < min(r1 - r0, c1 - c0) * CELL * 0.14
             add(rows, columns, need & near, need & near, level + 0.3, 1)
     print(len(found), "tiles of lava")
     assert len(found) <= 600, f"{len(found)} tiles of lava"
     return found
+
+
+# Plants that grow on the ground, by how their names in open.json begin.
+GREEN = ("Brush", "Grass", "DeadTree", "Tree:")
+
+
+def ash(land):
+    """The tones of the ground, as kinds of ground, 0 where it stays as it is: black around the needle, dark brown ash further
+    out, burnt red toward the edge of the map, in large shapes with ragged rims, and a scorched ring around every pond."""
+    cells = arena_export.middles(land["h"]).shape
+    side = axis(cells[0] + 1)[:-1] + CELL / 2
+    x, y = np.meshgrid(side, side)
+    noise = lambda size, seed: arena_export.noise(cells, size, seed)
+    far = np.hypot(x, y) + noise(620, 101) * 360 + noise(190, 102) * 150 + noise(34, 103) * 45 + noise(12, 104) * 22
+    stains = np.zeros(cells, np.uint8)
+    stains[far > 1250] = arena_export.PATCH
+    stains[far > 2080] = arena_export.CRUST
+    pool = arena_export.middles(land["second"].astype(float)) >= 0.5
+    away = ndimage.distance_transform_edt(~pool) * CELL + noise(30, 105) * 9 + noise(11, 106) * 5
+    # The ground around lava stays black, and right beside it it's burnt darker still.
+    stains[away < 90] = 0
+    stains[(away < 34) & ~pool] = arena_export.SHADE
+    driven(stains, land, x, y, noise(26, 107) * 3 + noise(9, 108) * 2)
+    return stains
+
+
+def driven(stains, land, x, y, ragged):
+    """The tones of the ash lay over what people drove and walked on, so no way showed in the red ground. Every yard is trodden
+    earth, and every road and a track from each lift to the nearest road have the color of the roads."""
+    for at_x, at_y, turned, left, front, right, back in land["yards"]:
+        u = (x - at_x) * np.cos(turned) + (y - at_y) * np.sin(turned)
+        v = (y - at_y) * np.cos(turned) - (x - at_x) * np.sin(turned)
+        out = np.maximum(np.maximum(left - u, u - right), np.maximum(front - v, v - back))
+        stains[out + ragged * 2 < 0] = arena_export.RUT
+    roads = land["roads"]
+    ways = [roads[roads[:, 2] == number, :2] for number in np.unique(roads[:, 2])]
+    for pad in land["pads"][:, :2]:
+        goal = roads[np.hypot(*(roads[:, :2] - pad).T).argmin(), :2]
+        ways.append(np.array((pad, goal)))
+    drawn = np.zeros(stains.shape, bool)
+    for way in ways:
+        for a, b in zip(way[:-1], way[1:]):
+            steps = np.linspace(0, 1, int(np.hypot(*(b - a)) / CELL) + 2)[:, None]
+            for px, py in a + steps * (b - a):
+                column, row = (int((v + RADIUS) / CELL) for v in (px, py))
+                if 0 <= row < len(drawn) and 0 <= column < len(drawn):
+                    drawn[row, column] = True
+    stains[ndimage.distance_transform_edt(~drawn) * CELL + ragged < 15] = arena_export.ROAD
+
+
+def rooted(land, path):
+    """Takes away the plants that stand at the edge of a cliff. The game breaks its rock into blocks that the map doesn't have,
+    so a bush there hung in the air."""
+    with open(path) as file:
+        places = json.load(file)
+    # How far each place stands over the lowest ground within 20 studs of the map. At the foot of a cliff that is nothing.
+    drop = land["h"] - ndimage.minimum_filter(land["h"], 11)
+
+    def stands(place):
+        x, _, z = place["at"][:3]
+        row, column = (int(np.clip(round((v + RADIUS) / CELL), 0, len(drop) - 1)) for v in (-z, x))
+        return not place["piece"].startswith(GREEN) or drop[row, column] < 10
+
+    kept = [place for place in places if stands(place)]
+    print(len(places) - len(kept), "plants taken from the edges of cliffs")
+    with open(path, "w") as file:
+        json.dump(kept, file, separators=(",", ":"))

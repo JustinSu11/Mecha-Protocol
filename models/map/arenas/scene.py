@@ -91,7 +91,7 @@ with open(f"{OUT}/prints.json") as file:
 Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png", compress_level=1)
 # The ground as Roblox builds it, in points of 2 studs, and every second one of them.
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
-if KIND in ("water", "acid"):
+if KIND == "water":  # acid is tiles of its own (lava_tiles)
     pool = LOOK & (H0 < LEVEL)
     H0 = np.where(pool, H0, FINE[::2, ::2]).astype(np.float32)
     FINE = np.where(np.pad(np.repeat(np.repeat(pool[:-1, :-1], 2, 0), 2, 1), ((0, 1), (0, 1))), LEVEL, FINE)
@@ -339,7 +339,7 @@ def ground_material():
     p = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", {0: p})
     px, py = s.outputs[0], s.outputs[1]
-    big, mid, small, grain = k.noise(0.0022, p, 4), k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
+    mid, small, grain = k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
     materials, codes = zip(*ground_kinds())
     kinds = [lin(code) for code in codes]
     e = arena_export
@@ -391,8 +391,7 @@ def ground_material():
         elif kind == "ice":
             e1 = k.cells(1 / 150.0, warp)
             e2 = k.cells(1 / 55.0, warp)
-            sc = k.mix(k.ramp(big, 0.4, 0.6), lin("#3fc3cf"), lin("#1e8fb5"))
-            sc = k.mix(k.mul(k.ramp(mid, 0.5, 0.7), 0.6), sc, lin("#7fdce0"))
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             crack = k.math(
                 "MAXIMUM",
                 k.inv(k.ramp(e1, 0.006, 0.02)),
@@ -413,18 +412,9 @@ def ground_material():
             sc = k.mix(foam, sc, lin("#f0faf8"))
             sh = k.noise(0.05, k.xyz(px, k.mul(py, 1.8), 0.0), 3)
             sr = 0.07
-        elif kind == "acid":
-            shore = k.attr("shore")
-            sc = k.mix(k.ramp(mid, 0.4, 0.62), lin("#bdf22a"), lin("#72b50c"))
-            sc = k.mix(k.mul(k.ramp(small, 0.58, 0.72), 0.7), sc, lin("#e4ff7a"))
-            bubble = k.inv(k.ramp(k.cells(1 / 24.0, warp), 0.0, 0.09))
-            sc = k.mix(k.mul(bubble, k.ramp(big, 0.45, 0.6), 0.7), sc, lin("#e6ff9a"))
-            foam = k.ramp(k.add(shore, k.mul(k.math("SUBTRACT", k.noise(0.06, p), 0.5), 1.8)), 0.62, 0.9)
-            sc = k.mix(foam, sc, lin("#ecffb8"))
-            sh = k.add(k.mul(k.noise(0.04, p, 3), 1.6), k.mul(foam, 1.0))
-            sr = 0.1
-            emit = k.mul(m, 0.28)
-            ecol = lin("#86d812")
+        elif kind == "acid":  # the dark floor under the tiles and the wet rim
+            sc = lin("#22330c")
+            sh, sr = k.noise(0.05, p, 3), 0.25
         elif kind == "lava":  # its crust: the lava itself is tiles of its own (lava_tiles)
             sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             sh, sr = relief(k, materials[e.SECOND]), 0.9
@@ -460,14 +450,27 @@ def lava_tiles():
     """The pools of lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
     with open(f"{OUT}/looks.json") as file:
         pool = json.load(file).get("pool") or {}
-    made = {}
-    for x, y, wide, deep, level, hot in pool.get("tiles", ()):
-        a, b, c, d = x - wide / 2, x + wide / 2, y - deep / 2, y + deep / 2
-        made.setdefault(hot, []).extend([(a, c, level), (b, c, level), (b, d, level), (a, d, level)])
-    for hot, corners in made.items():
-        code = "#" + "".join(f"{v:02x}" for v in pool["hot" if hot else "color"])
-        faces = np.arange(len(corners)).reshape(-1, 4)
-        add_mesh(f"lava{hot}", corners, faces, flat_mat(code, 0.6, glow=1.0, name=f"lava{hot}"))
+    made, tones = {}, pool.get("tones")
+    for x, y, wide, deep, level, tone, *turned in pool.get("tiles", ()):
+        turned = math.radians(turned[0]) if turned else 0.0
+        if tones and tones[tone][2]:  # a disc
+            outline = [(wide / 2 * math.cos(k * math.pi / 8), deep / 2 * math.sin(k * math.pi / 8)) for k in range(16)]
+        else:
+            outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
+        c, s = math.cos(turned), math.sin(turned)
+        made.setdefault(tone, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
+    for tone, faces in made.items():
+        color, material = tones[tone][:2] if tones else (pool["hot" if tone else "color"], "Neon")
+        code = "#" + "".join(f"{v:02x}" for v in color)
+        if material != "Neon":
+            code = shown(code)
+        corners = [p for face in faces for p in face]
+        add_mesh(
+            f"lava{tone}",
+            corners,
+            np.arange(len(corners)).reshape(-1, len(faces[0])),
+            flat_mat(code, 0.6, glow=1.0 if material == "Neon" else 0.0, name=f"lava{tone}"),
+        )
 
 
 def lift_plates():
@@ -672,7 +675,9 @@ def stone_material(kind):
         return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
-        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.6, name="second")
+        return bpy.data.materials.get("second") or flat_mat(
+            code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second"
+        )
     if kind in STONES:
         return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
     return None
@@ -689,6 +694,8 @@ def grounded(paint, material, color):
         "worn": mixed(own, hole, 0.15),
         "deep": mixed(own, hole, 0.5),
         "clod": mixed(own, "#ffffff", 0.04),
+        "oil": mixed(own, hole, 0.55),
+        "soak": mixed(own, hole, 0.7),
     }[paint]
     name = f"{paint}{code}"
     if name not in bpy.data.materials:
@@ -701,7 +708,7 @@ def own_material(wreck):
     """What some paints of a wreck are made of instead of the wrecks' sheet."""
 
     def own(paint):
-        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod") and wreck.ground:
+        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod", "oil", "soak") and wreck.ground:
             return grounded(paint, wreck.ground["material"], wreck.ground["color"])
         if paint in W.LIGHTS or paint == "lamp" or paint.startswith("#"):
             code = paint if paint.startswith("#") else W.LIGHTS.get(paint, "#ffa03c")
@@ -781,15 +788,15 @@ def kept(name, make, source):
 
 def rocks(wreck):
     """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
-    if wreck.rocks and "Butte" not in PIECES:
+    if wreck.rocks and "rock:Butte" not in PIECES:
         for name, mesh in kept("rocks", W.rocks, W.rocks.__code__.co_filename).items():
             high = np.array([v.co.z for v in mesh.vertices])
             deep = 1 - 0.45 * smooth01(1 - high / 22) if name != "Track" else np.where(high < 0.4, 0.55, 1)
             earthen(mesh, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if name != "Track" else 0)
             mesh.materials.append(loose_rock("rock"))
-            PIECES[name] = mesh
+            PIECES["rock:" + name] = mesh  # apart from the map's own pieces: both have a Stack
     for name, at, size in wreck.rocks:
-        thing = bpy.data.objects.new(name, PIECES[name])
+        thing = bpy.data.objects.new(name, PIECES["rock:" + name])
         thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
         scene.collection.objects.link(thing)
 
@@ -832,6 +839,8 @@ def landmark_frame():
 
 PIECES = {}
 INFO = {}
+# What plants.py makes.
+PLANTED = plants.PLANTS | plants.SCRUB
 # What tracks.py makes.
 MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 
@@ -854,7 +863,7 @@ def things():
     def make(name):
         nonlocal boulder
         if name in W.MODULES:
-            return take(W.MODULES[name])
+            return take(lambda: W.whole(W.MODULES[name]()))
         if name in W.FIXED:
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
@@ -870,14 +879,14 @@ def things():
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
-        if name in plants.PLANTS or name in MARKS:
+        if name in PLANTED or name in MARKS:
             colors = dict(
                 zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2]))
             )
-            for group, things in plants.plants() if name in plants.PLANTS else tracks.marks():
+            for group, things in plants.plants() if name in PLANTED else tracks.marks():
                 PIECES[group] = []
                 for thing, kind in things:
-                    if name in plants.PLANTS:
+                    if name in PLANTED:
                         code = colors[kind]
                         thing.data.materials.clear()
                         thing.data.materials.append(
@@ -887,8 +896,8 @@ def things():
                     PIECES[group].append((thing.data, Matrix(), kind))
                     if thing.name in scene.collection.objects:
                         bpy.data.objects.remove(thing)
-            if name in plants.PLANTS:
-                for group in plants.PLANTS:
+            if name in PLANTED:
+                for group in PLANTED:
                     PIECES[group] = [part[:2] for part in PIECES[group]]
             return PIECES[name]
         if name.startswith("Tree:") and flora:
@@ -896,6 +905,8 @@ def things():
             variant = name.split(":")[3] if name.count(":") > 2 else 0
             tints = flora.tints(kind)
             colors = tints[int(variant) % len(tints)]
+            if MAP == "caldera" and kind == "burnt":
+                colors = dict(colors, wood="#6e6056", leaf2="#a08a7c")
             before = set(bpy.data.objects)
             parts = flora.KINDS[kind][int(index)]()
             out = []

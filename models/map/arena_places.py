@@ -1023,7 +1023,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
 PATCH_GROUPS, PATCH_WIDE = (3, 8), (12, 34)
 
 
-def put_patches(places, level, cliff, beside, turns, taken, random, plant, tree, count=420, grass=None, border=None):
+def put_patches(places, level, cliff, beside, turns, taken, random, plant, tree, count, grass, border):
     """Patches of dense dry grass and bushes where water would stay or nobody drives: at the foot of rocks, along the ways, around the
     lifts and wrecks, and where one kind of ground ends (`border`). They stand on the ground that is painted as overgrown (`grass`) if
     there is any near, so grass and ground are one patch from afar."""
@@ -1032,8 +1032,6 @@ def put_patches(places, level, cliff, beside, turns, taken, random, plant, tree,
     ring = np.zeros(level.shape, bool)
     for x, y, *_ in land.sites:
         ring |= np.abs(np.hypot(across - x, along - y) - 320) < 40
-    grass = np.zeros(level.shape, bool) if grass is None else grass
-    border = np.zeros(level.shape, bool) if border is None else border
     cells = lambda v: int(np.clip(round((v + RADIUS) / CELL), 0, len(AXIS) - 1))
 
     def patch(x, y, where):
@@ -1089,11 +1087,11 @@ def put_patches(places, level, cliff, beside, turns, taken, random, plant, tree,
     print(len(middles), "patches of plants", told)
 
 
-def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "DeadTree2"), free=None, patches=False):
+def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "DeadTree2"), free=None, patches=0, agaves=True):
     """Dry grass, sagebrush and dead trees, in groups 150 to 250 studs of the game apart: along the edges of the roads, at the
     foot of the cliffs and a few out in the open. At least two groups stand where each lift looks, `turns` in degrees. And
     scrap that fell off along the roads. Nothing stands where `free` is False. With `patches`, most groups stand close together
-    in patches with bare ground between them (put_patches)."""
+    in so many patches with bare ground between them, and in more around the lifts (put_patches)."""
     land, random = places.land, np.random.default_rng(10)
     rise = ndimage.maximum_filter(land.height, 5) - ndimage.minimum_filter(land.height, 5)
     level = rise < 2.6
@@ -1119,6 +1117,8 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
     for x, y, *_ in land.sites:
         steady &= np.hypot(across - x, along - y) > 282
     steady &= ~np.pad(road, ((0, 1), (0, 1))) & (np.hypot(across, along) < RADIUS - 100)
+    if free is not None:
+        steady &= free
     taken = []
 
     def spread(where, count, apart, make):
@@ -1160,12 +1160,13 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
             turns,
             taken,
             random,
-            grow(["Scrub1"] * 24 + ["Scrub2"] * 16 + grass + brush + ["Agave1"]),
-            grow(trees),
+            grow(["Scrub1"] * 24 + ["Scrub2"] * 16 + grass + brush + ["Agave1"] * agaves),
+            grow(trees or ["Scrub2"]),
+            patches,
             grass=np.pad(overgrown, ((0, 1), (0, 1))),
             border=np.pad(wide, ((0, 1), (0, 1))),
         )
-        brush.append("Agave1")
+        brush += ["Agave1"] * agaves
     short = 0
     for (x, y), turned in zip(land.pads, turns):  # what players see first
         way = np.abs((np.arctan2(along - y, across - x) - math.radians(turned) + math.pi) % (2 * math.pi) - math.pi)
@@ -2443,7 +2444,7 @@ def fix(land, path):
     kind = painted(land, turns)
     put_tracks(places, turns, kind)
     put_road_stones(places, turns, kind)
-    put_plants(places, turns, kind, patches=True)
+    put_plants(places, turns, kind, patches=420)
     put_fallen(places)
     put_cliffs(places)
     with open(path) as file:

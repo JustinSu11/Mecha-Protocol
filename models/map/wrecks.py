@@ -5283,6 +5283,8 @@ def triangles(thing):
     uv = mesh.uv_layers.active.data
     corners, list_ = {}, []
     for t in mesh.loop_triangles:
+        if any(mesh.corner_normals[corner].vector.length < 0.5 for corner in t.loops):
+            continue  # a splinter without a side that faces anywhere, which Studio doesn't take
         three = []
         for corner in t.loops:
             p = flat(mesh.vertices[mesh.loops[corner].vertex_index].co)

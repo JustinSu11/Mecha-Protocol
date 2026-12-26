@@ -25,7 +25,7 @@ import lava
 import standing as S
 import tracks
 import wrecks
-from looks import CRATER, DRY, GROWN, LOOKS
+from looks import DRY, GROWN, LOOKS
 from rocks import STACKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
@@ -33,6 +33,17 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
 PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+# How many patches of dense plants a map has at the feet of rocks, along the roads and where two grounds meet. Hardly anything grows
+# on ice and lava.
+PATCHES = {
+    "glacier": 0,
+    "caldera": 90,
+    "slag_works": 220,
+    "crevasse": 300,
+    "dry_dock": 260,
+    "watch_hill": 320,
+    "fairground": 420,
+}
 # A dead mech makes no way longer than this, as a share of the straight one. mixes.py allows 1.4.
 LONGER = 1.3
 # How far from its lift somebody walked before their footprints end.
@@ -46,6 +57,13 @@ STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 20, 210
 ROAD_EDGE = 70
 # How many plants and stones lie along the edges between two grounds in front of each lift, and how far away they still count.
 EDGES, EDGE_SEEN = 20, 330
+# What the fights left on the ground in front of the lifts (wear): how many pieces a trail of footprints is long, each two feet,
+# at least and at most, and how many groups of shell craters and of stones for each lift there are.
+TRAIL, CRATERS, CLUMPS = (4, 6), 16, 2
+# Half of the steel frame around a lift, and how far the widest bush reaches from its place at size 1.
+FRAME, BUSH = 80, 30
+# The same for the strips of light plants (SCRUB in plants.py).
+STRIP = 4
 # So many trees, crystals or corals of the map's own a player sees from each lift. If there are fewer, up to two groups grow this far
 # in front of it, at most this far beside its view (in degrees).
 GROVE, GROVE_AT, GROVE_ASIDE = 9, (150, 400), 34
@@ -145,6 +163,7 @@ class Places:
     def __init__(self, land, grid=None):
         """`grid` is where the biggest mech can't go before that, as mixes.py sees it."""
         self.land, self.fixed, self.circles, self.grid = land, [], [], grid
+        self.closed = land.closed  # what put_cliffs() may only make a little smaller
 
     add = arena_places.Places.add
 
@@ -181,6 +200,8 @@ def put_groves(name, land, faces, solids, free, trees):
     # Right at an edge the ground in Roblox can lie much lower than here, and it would stand in the air.
     edge = ndimage.maximum_filter(land.height, 7) - ndimage.minimum_filter(land.height, 7) > 14
     free = free & ~edge & (land.road > ROAD_EDGE + 14)
+    if kind == "crystal":  # never on a ledge, where a cluster seems to hang in the air
+        free &= land.height - ndimage.minimum_filter(land.height, 41) < 20
     room = ndimage.uniform_filter(free.astype(np.float32), 25)
     cell = lambda v: np.clip(((np.asarray(v) + RADIUS) / CELL).astype(int), 0, len(axis) - 1)
 
@@ -197,6 +218,9 @@ def put_groves(name, land, faces, solids, free, trees):
     trees = list(trees)
     for (x, y), turned in zip(land.pads, faces):
         good = free & (room > 0.2) & ahead(x, y, turned, across, along)
+        if kind == "crystal":  # they grow out of the feet of cliffs, not on the open floor
+            foot = good & (ndimage.maximum_filter(land.height, 31) - land.height > 40)
+            good = foot if foot.sum() > 40 else good
         for _ in range(2):
             a, b = np.array(trees).T
             near = ahead(x, y, turned, a, b)
@@ -332,8 +356,6 @@ def put_edges(name, places, faces, kind, free):
             a, b = axis[column] + random.uniform(-4, 4), axis[row] + random.uniform(-4, 4)
             if len(taken) and np.hypot(*(taken - (a, b)).T).min() < 11:
                 continue
-            taken = np.r_[taken, [(a, b)]]
-            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             if random.random() < share:
                 piece, size = (
                     random.choice(["Brush1", "Brush2", "Brush1", "Brush2", "Grass2"]),
@@ -341,9 +363,23 @@ def put_edges(name, places, faces, kind, free):
                 )
             else:
                 piece, size = f"Rubble{random.integers(1, 4)}", random.uniform(0.3, 0.65)
+            if over_lift(land.pads, faces, a, b, BUSH * size):
+                continue
+            taken = np.r_[taken, [(a, b)]]
+            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             places.add(str(piece), frame, scale=[round(float(size), 3)] * 3)
         count += len(taken)
     print(count, "plants and stones along the edges of the ground")
+
+
+def over_lift(pads, faces, x, y, reach):
+    """Whether what goes this far out from a place reaches over the steel frame of a lift. A frame is turned with its lift."""
+    for (a, b), turned in zip(pads, np.radians(faces)):
+        ahead = (x - a) * math.cos(turned) + (y - b) * math.sin(turned)
+        aside = (y - b) * math.cos(turned) - (x - a) * math.sin(turned)
+        if math.hypot(max(abs(ahead) - FRAME, 0), max(abs(aside) - FRAME, 0)) < reach:
+            return True
+    return False
 
 
 # What wrecks.py calls the pieces that every map shares, by the names they have in Roblox.
@@ -379,6 +415,15 @@ def varied(fixed):
             plates["piece"] = "plate_wall_2"
 
 
+def sized(things):
+    """Gives the trees of a map unlike sizes, from young to old: firs of one size in a tight clump looked like copies."""
+    for thing in things:
+        if thing.get("kind") == "tree":
+            x, y = thing["at"][:2]
+            much = (0.65, 1.0, 1.45, 0.8, 1.9, 1.15)[int(abs(x * 7.3 + y * 3.1)) % 6]
+            thing["scale"] = [round(v * much, 3) for v in thing.get("scale", (1, 1, 1))]
+
+
 def frame_of(thing):
     """Where a thing of fixed.json stands, as a matrix."""
     frame = Matrix(np.array(thing["at"][3:]).reshape(3, 3).tolist()).to_4x4()
@@ -407,6 +452,14 @@ def spill(land, wet, yards, taken):
     ring = np.abs(away - 40 - noise(120, 81) * 12 - noise(26, 82) * 8)
     crust = (ring < 11) & (noise(90, 83) + noise(30, 84) * 0.5 > 0.1)
     stains[crust] = arena_export.CRUST
+    # Large soft fields, so the three grounds keep apart: dark oily earth in wide reaches along the canals, and crusts of slag
+    # away from them.
+    wander = noise(60, 89) * 0.08
+    slag = noise(700, 71) + noise(180, 72) * 0.2 + wander
+    stains[(slag > 0.8) & (away > 110)] = arena_export.CRUST
+    oily = noise(560, 73) + noise(160, 74) * 0.2 + wander + np.clip(1 - away / 260, 0, 1) * 1.1
+    stains[oily > 1.15] = arena_export.PATCH
+    stains[oily > 1.4] = arena_export.GRAVEL
     random = np.random.default_rng(83)
     downhill = np.gradient(ndimage.gaussian_filter(away, 6), CELL)
     core, fringe = np.zeros_like(cells), np.zeros_like(cells)
@@ -418,7 +471,7 @@ def spill(land, wet, yards, taken):
     started = []
     for row, column in spots:
         x, y = axis[column], axis[row]
-        if len(started) == 80:
+        if len(started) == 30:
             break
         if math.hypot(x, y) > 2500 or any(math.dist((x, y), other) < 200 for other in started):
             continue
@@ -473,6 +526,30 @@ def spill(land, wet, yards, taken):
     return stains, heaps
 
 
+def broken_banks(places, _, pool, taken, random):
+    """Here and there the bank of a canal is a broken wall of slag stones, so no canal ends in a clean line."""
+    axis = arena_places.AXIS
+    rim = ndimage.binary_dilation(pool, iterations=4) & ~ndimage.binary_dilation(pool, iterations=1) & ~taken
+    rim &= (
+        arena_export.noise((len(axis) - 1,) * 2, 190, 77)[
+            np.ix_(*[np.minimum(np.arange(len(axis)), len(axis) - 2)] * 2)
+        ]
+        > 0.5
+    )
+    spots = np.argwhere(rim)
+    put = np.empty((0, 2))
+    for row, column in spots[random.permutation(len(spots))]:
+        if len(put) == 260:
+            break
+        x, y = float(axis[column]), float(axis[row])
+        if math.hypot(x, y) > 2500 or (len(put) and np.hypot(*(put - (x, y)).T).min() < 17):
+            continue
+        put = np.r_[put, [(x, y)]]
+        size = random.uniform(0.5, 1.1) if len(put) % 5 else random.uniform(1.4, 2.0)
+        frame = Matrix.Translation((x, y, places.land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(size), 3)] * 3)
+
+
 def heap(places, x, y, random):
     """A heap of slag out of the shared stones: a high middle and what rolled off it. A mech walks through it."""
     main = random.uniform(0, 6.28)
@@ -486,6 +563,149 @@ def heap(places, x, y, random):
             random.uniform(0, 6.28), 4, "Z"
         )
         places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
+
+
+def wear(places, land, faces, kind, grounds, free):
+    """What the fights left between 100 and 1,200 studs of the game in front of the lifts, where the game grows no grass of its
+    own: trails of a mech's footprints, shell craters with a rim of clods, and stones in groups at the foot of rocks and along the
+    roads. `free` is where nothing stands and no water, lava or ice lies. Nothing of it stops a mech. Gives the craters, as x, y
+    and radius, because arena_export.py paints them."""
+    random = np.random.default_rng(91)
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    across, along = np.meshgrid(axis, axis)
+    free = free[:-1, :-1] & (land.slope[:-1, :-1] < 26) & (kind != arena_export.ROCK)
+    free &= np.hypot(across, along) < RADIUS - 70
+    for x, y in land.pads:
+        free &= np.maximum(np.abs(across - x), np.abs(along - y)) > 104
+    cell = lambda v: int(np.clip((v + RADIUS) / CELL, 0, len(axis) - 1))
+    is_free = lambda x, y: free[cell(y), cell(x)]
+
+    def ahead(index, least, most, aside):
+        """A place that the lift `index` looks at."""
+        way = math.radians(faces[index] + random.uniform(-aside, aside))
+        far = random.uniform(least, most)
+        return land.pads[index][0] + far * math.cos(way), land.pads[index][1] + far * math.sin(way)
+
+    def trail(x, y, way):
+        """Footprints from a place in a direction, in a slow bend. Whether there was room for enough of them."""
+        steps, gone, bend = [], 0, random.normal(0, 0.09)
+        for _ in range(TRAIL[1]):
+            spots = [(x + a * math.cos(way) - b * math.sin(way), y + a * math.sin(way) + b * math.cos(way))
+                     for a in (-14, 0, 14) for b in (-13, 13)]  # fmt: skip
+            if not all(is_free(*spot) for spot in spots):
+                gone += 1
+                if gone > 1:
+                    break
+            else:
+                steps.append((x, y, way))
+            way += bend
+            x, y = x + 2 * tracks.STEP * math.cos(way), y + 2 * tracks.STEP * math.sin(way)
+        if len(steps) < TRAIL[0]:
+            return False
+        for x, y, way in steps:
+            places.add("Footprints", Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
+        return True
+
+    trails = 0
+    for index, (x, y) in enumerate(land.pads):
+        # From beside the lift to a road that it sees, or else straight into its view.
+        off = land.roads[:, :2] - (x, y)
+        turned = (np.degrees(np.arctan2(off[:, 1], off[:, 0])) - faces[index] + 180) % 360 - 180
+        roads = land.roads[(np.abs(turned) < 65) & (np.hypot(*off.T) > 220) & (np.hypot(*off.T) < 560), :2]
+        for tried in range(80):
+            a, b = ahead(index, 125, 250, 45)
+            goal = roads[random.integers(len(roads))] if len(roads) and tried < 50 else ahead(index, 300, 520, 60)
+            if trail(a, b, math.atan2(goal[1] - b, goal[0] - a)):
+                trails += 1
+                break
+    crossing = 0
+    for index in range(0, len(land.pads), 3):
+        side = random.choice((-1, 1))
+        for _ in range(30):
+            a, b = ahead(index, 220, 400, 25)
+            way = math.radians(faces[index] + side * random.uniform(65, 100))
+            if trail(a - 130 * math.cos(way), b - 130 * math.sin(way), way):
+                crossing += 1
+                break
+
+    def put(piece, x, y, size, turned, **more):
+        frame = Matrix.Translation((x, y, land.at(x, y) - 0.4)) @ Matrix.Rotation(turned, 4, "Z")
+        places.add(piece, frame, scale=[round(float(size), 3)] * 3, **more)
+
+    # Craters lie on level ground, two or three from one salvo.
+    level = free & (ndimage.maximum_filter(land.slope[:-1, :-1], 9) < 15)
+    craters, groups = [], 0
+    for index in random.permutation(len(land.pads)):
+        if groups == CRATERS:
+            break
+        for _ in range(60):
+            middle, salvo = ahead(index, 160, 430, 35), []
+            for _ in range(30):
+                radius = random.uniform(15, 26)
+                a, b = (v + random.uniform(-55, 55) for v in middle)
+                rim = [(a + radius * 1.2 * math.cos(w), b + radius * 1.2 * math.sin(w)) for w in np.arange(0, 6.2, 0.8)]
+                if not all(level[cell(v), cell(u)] for u, v in [(a, b), *rim]):
+                    continue
+                if all(math.dist((a, b), other[:2]) > (radius + other[2]) * 1.4 for other in craters + salvo):
+                    salvo.append((a, b, radius))
+                if len(salvo) == 2 + groups % 2:
+                    break
+            if len(salvo) >= 2:
+                break
+        else:
+            continue
+        groups += 1
+        craters += salvo
+        for a, b, radius in salvo:
+            ground = int(kind[cell(b), cell(a)])
+            material, color = grounds.get(ground, grounds[0])
+            start = random.uniform(0, 6.28)
+            for part in range(3):  # ridges of thrown earth, with one side of the rim open
+                way = start + part * 1.75
+                u, v = a + radius * math.cos(way), b + radius * math.sin(way)
+                put(f"Bank{random.integers(1, 3)}", u, v, radius / 27, way + math.pi / 2,
+                    ground={"material": material, "color": color})  # fmt: skip
+            for _ in range(3):
+                way, far = random.uniform(0, 6.28), radius * random.uniform(1.1, 2.0)
+                u, v = a + far * math.cos(way), b + far * math.sin(way)
+                if is_free(u, v):
+                    put(f"Rubble{random.integers(1, 4)}", u, v, random.uniform(0.12, 0.26), random.uniform(0, 6.28))
+
+    # Stones gather where something stops them: at a rock, and where the wheels threw them off a road.
+    driven = (kind == arena_export.ROAD) | (kind == arena_export.RUT)
+    beside = ndimage.binary_dilation(kind == arena_export.ROCK, iterations=4)
+    beside |= ndimage.binary_dilation(driven, iterations=3) & ~driven
+    beside &= free & (ndimage.maximum_filter(land.slope[:-1, :-1], 5) < 18)
+    stones = []
+    for index, ((x, y), turned) in enumerate(zip(land.pads, faces)):
+        far = np.hypot(across - x, along - y)
+        way = np.degrees(np.arctan2(along - y, across - x)) - turned
+        spots = np.argwhere(beside & (far > 115) & (far < 470) & (np.abs((way + 180) % 360 - 180) < 40))
+        found = 0
+        for row, column in spots[random.permutation(len(spots))]:
+            a, b = axis[column], axis[row]
+            if found == CLUMPS:
+                break
+            if any(math.dist((a, b), other) < 90 for other in stones):
+                continue
+            stones.append((a, b))
+            found += 1
+            put(f"Rubble{random.integers(1, 4)}", a, b, random.uniform(0.55, 0.9), random.uniform(0, 6.28))
+            for _ in range(2):
+                u, v = a + random.uniform(-32, 32), b + random.uniform(-32, 32)
+                if beside[cell(v), cell(u)]:
+                    put(f"Rubble{random.integers(1, 4)}", u, v, random.uniform(0.18, 0.4), random.uniform(0, 6.28))
+    print(
+        trails,
+        "lifts with a trail of footprints,",
+        crossing,
+        "trails across,",
+        len(craters),
+        "craters,",
+        len(stones),
+        "groups of stones",
+    )
+    return np.array(craters).reshape(-1, 3)
 
 
 def fill(name, land, kinds):
@@ -541,6 +761,8 @@ def fill(name, land, kinds):
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
+    if name == "glacier":
+        sized(fixed)
     with open(run + "fixed.json", "w") as file:
         json.dump(fixed, file, separators=(",", ":"))
     land["h"], land["slope"] = ruts(land, disks(things) | lake)
@@ -570,6 +792,8 @@ def fill(name, land, kinds):
         things = np.concatenate([things, [(*frame.translation.xy, wide - 6) for _, frame in placed]])
     trees = [thing["at"][:2] for thing in fixed if thing["kind"] == "tree"]
     groves = put_groves(name, ground, land["faces"], solids, ~(disks(things, 12) | disks(around_lifts) | wet), trees)
+    if name == "glacier":
+        sized(groves)
     if groves:
         things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
     heaps = []
@@ -605,6 +829,15 @@ def fill(name, land, kinds):
     random = np.random.default_rng(84)
     for x, y in heaps:
         heap(places, x, y, random)
+    if name == "slag_works":
+        broken_banks(places, wet & liquid, second, disks(around_lifts, 20) | (land["road"] > ROAD_EDGE), random)
+        # The burnt trees in unlike sizes.
+        for thing in fixed:
+            if thing["kind"] == "tree":
+                x, y = thing["at"][:2]
+                thing["scale"] = [(0.12, 0.17, 0.23, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 4]] * 3
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     arena_places.put_cliffs(places, dry)
@@ -620,8 +853,25 @@ def fill(name, land, kinds):
             scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
-    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
-    put_edges(name, places, land["faces"], kind, dry & ~wet)
+    plantable = dry & ~wet
+    # No tufts on the narrow ledges and rims of cliffs, where they seem to hang in the air. The Crevasse is all narrow valleys.
+    most = 20 if name == "crevasse" else 30
+    plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < most
+    plants = {"trees": trees, "free": plantable, "patches": PATCHES[name], "agaves": name == "dry_dock"}
+    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), **plants)
+    # The long strips of a patch reach further than the groups that put_plants keeps away from the lifts.
+    places.fixed = [
+        place
+        for place in places.fixed
+        if not place["piece"].startswith("Scrub")
+        or not over_lift(ground.pads, land["faces"], place["at"][0], -place["at"][2], STRIP * place["scale"][0])
+    ]
+    put_edges(name, places, land["faces"], kind, plantable)
+    # Nobody leaves footprints in ice. Salt takes them.
+    before = sum(place["piece"] != "Footprints" for place in places.fixed)
+    land["craters"] = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
+    print(name, sum(place["piece"] != "Footprints" for place in places.fixed) - before, "parts of craters and stones")
+    np.savez(run + "land.npz", **land)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
     with open(run + "prints.json", "w") as file:
         json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
