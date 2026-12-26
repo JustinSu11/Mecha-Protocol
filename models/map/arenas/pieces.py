@@ -30,7 +30,7 @@ import small
 import stadium
 import tracks
 import wrecks
-from looks import LOOKS, MEADOW, PLANTS, hexed, mixed, usual
+from looks import GROUND, LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
 from rocks import BOULDERS
 
@@ -284,16 +284,20 @@ def main(name):
         blocks += mine
     if stuck:
         raise ValueError(f"a small mech gets stuck under something on {name}")
+    with open(run + "looks.json") as file:
+        kinds = ["#" + "".join(f"{v:02x}" for v in color) for _, color in json.load(file)["kinds"]]
     with open(run + "pieces.json", "w") as file:
         json.dump(
             {
                 "colors": {
-                    "rock": hexed(look["loose"], "Rock"),
+                    # The layers and ledges of a rock have the colors of those in the cliffs of the ground.
+                    "rock": hexed(look["loose"], "Rock") if "loose" in GROUND[name] else kinds[arena_export.ROCK],
+                    "low": kinds[5],
+                    "band": kinds[10],
+                    "top": kinds[6],
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
                     "ground": hexed(look["ground"], "Sand"),
-                    # The ledges of a rock, on a map that names a color for them in GROUND (looks.py).
-                    **({"top": hexed(look["top"], "Rock")} if "top" in look else {}),
                     # Glacier Steps: the floors of the places and what was pressed into them are packed snow, not earth.
                     **({"packed": "#8694ac"} if name == "glacier" else {}),
                 },

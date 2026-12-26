@@ -111,6 +111,12 @@ def write(scripts, texts):
     print(MAP, scripts["shapes"].count("name ="), "meshes,", pathlib.Path(OUT).stat().st_size // 1000, "KB")
 
 
+def pixels(name):
+    """A picture of 1024 x 1024 that isn't uploaded yet, as text."""
+    picture = Image.open(folders.OUT / f"pictures/{name}.png").convert("RGBA")
+    return base64.b64encode(zstandard.ZstdCompressor(level=19).compress(picture.tobytes())).decode()
+
+
 def shared():
     """Everything of the first arena that isn't uploaded as it is now, but not what only stands there."""
     has = first()
@@ -122,9 +128,7 @@ def shared():
     beams["BeamsRules"] = (MAPS.parents[1] / "src/shared/SiteBeams.luau").read_text()
     # The sand on the lifts takes each map's own color now, so its pictures are gray (lift_plate.py).
     for number in (1, 2):
-        picture = Image.open(folders.OUT / f"pictures/LiftSand{number}.png").convert("RGBA")
-        packed = zstandard.ZstdCompressor(level=19).compress(picture.tobytes())
-        has[f"sand{number}"] = base64.b64encode(packed).decode()
+        has[f"sand{number}"] = pixels(f"LiftSand{number}")
     write(
         {"shapes": has["shapes"], **beams},
         {name: has[name] for name in ("meshes", *PICTURES)},
@@ -582,6 +586,9 @@ def main():
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
     scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}
     texts = {"list": json.dumps(listed, separators=(",", ":")), "ids": json.dumps(ids, separators=(",", ":"))}
+    with open(RUN / "looks.json") as file:
+        if "crust" in json.load(file).get("pool", {}):
+            texts["crust"] = pixels("PoolCrust")
     write(scripts, texts | {"meshes": packed})
 
 

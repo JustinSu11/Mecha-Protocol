@@ -115,6 +115,8 @@ local PICTURES = {
 	Road = { 126495379845317, 72935363405873 },
 	Rock = { 82196257343046, 136230007269961 },
 	Stone = { 99120255563240, 119453606856521 },
+	-- The crust on acid and lava, white plates with gaps between them. Only a color, and not uploaded yet.
+	Pool = { 0 },
 }
 local SHOWS = {
 	Rock = "Rock",
@@ -155,6 +157,12 @@ local LAYERS = {
 	{ 34, LIGHT },
 	{ 30, ROCK },
 }
+if Map.caps then
+	-- What grows on the ledges of these maps doesn't lie in their walls.
+	for _, item in LAYERS do
+		item[2] = if item[2] == LIGHT then WARM else item[2]
+	end
+end
 -- The pale layers are at most this many studs thick.
 local PALE = 34
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
@@ -1270,7 +1278,7 @@ function Ground.marks(yard)
 	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
 end
 
--- Water and acid are metal without any gloss, which keeps its color from all sides. Plain Metal turned pure white from the air, where it
+-- Water is metal without any gloss, which keeps its color from all sides. Plain Metal turned pure white from the air, where it
 -- mirrored the sun. The picture for both maps is white all over (Glow in src/shared/FxImages.luau).
 local WHITE = "rbxassetid://79931591872664"
 local function dull(tile)
@@ -1282,6 +1290,22 @@ local function dull(tile)
 		variant.Parent = MaterialService
 	end
 	tile.MaterialVariant = variant.Name
+end
+
+-- Acid and lava glow through the gaps between the plates of their crust (models/map/arenas/pool_crust.py). The picture goes on from
+-- one tile to the next, so on each it starts where the grid of the whole arena does.
+local function crust(tile, at, hot)
+	local look = Map.pool.crust
+	local plates = Instance.new("Texture")
+	plates.Name, plates.Face = "Crust", Enum.NormalId.Top
+	plates.Texture = `rbxassetid://{PICTURES.Pool[1]}`
+	plates.Color3 = look.color
+	-- Over the hotter lava it is thin.
+	plates.Transparency = if hot then look.clear + 0.35 else look.clear
+	plates.StudsPerTileU, plates.StudsPerTileV = look.wide, look.wide
+	plates.OffsetStudsU = (tile.Size.X / 2 - at.X) % look.wide
+	plates.OffsetStudsV = (tile.Size.Z / 2 - at.Z) % look.wide
+	plates.Parent = tile
 end
 
 -- A geyser of acid: a jet that falls back, darker toward its foot, drops that fly further out, and steam that the wind takes away. Seen
@@ -1359,27 +1383,18 @@ function Ground.pools(yard)
 	local folder = Instance.new("Folder")
 	folder.Name = "Pools"
 	local middle = middleOf(yard)
-	-- Lava and acid have tiles of their own, at the height of each pool: x, height, z, width, depth and 1 for the hotter color.
-	-- Where the map lists tones, the sixth number names one of them, from 0, and the seventh is how far the tile is turned.
+	-- Lava and acid have tiles of their own, at the height of each pool: x, height, z, width, depth, 1 for the hotter color and how
+	-- far it is turned. The turned ones are the bright line along a shore, which has no crust.
 	if Map.pool.tiles then
-		for _, at in Map.pool.tiles do
-			local tile = mark("Pool", Vector3.new(at[4], 1, at[5]), middle + Vector3.new(at[1], at[2], at[3]), folder)
+		for _, tileAt in Map.pool.tiles do
+			local at, hot = Vector3.new(tileAt[1], tileAt[2], tileAt[3]), tileAt[6] == 1
+			local tile = mark("Pool", Vector3.new(tileAt[4], 1, tileAt[5]), middle + at, folder)
 			tile.Material, tile.Transparency = Map.pool.material, 0
-			tile.Color = if at[6] == 1 then Map.pool.hot else Map.pool.color
-			local tone = Map.pool.tones and Map.pool.tones[at[6] + 1]
-			if tone then
-				tile.Material, tile.Color = tone.material, tone.color
-				if tone.material == Enum.Material.Metal then
-					dull(tile)
-				end
-				if tone.round then
-					-- A disc: a cylinder stood on its end.
-					tile.Shape = Enum.PartType.Cylinder
-					tile.Size = Vector3.new(1, at[4], at[5])
-					tile.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-				else
-					tile.CFrame *= CFrame.Angles(0, math.rad(at[7]), 0)
-				end
+			tile.Color = if hot then Map.pool.hot else Map.pool.color
+			if hot and tileAt[7] then
+				tile.CFrame *= CFrame.Angles(0, math.rad(tileAt[7]), 0)
+			else
+				crust(tile, at, hot)
 			end
 		end
 		for _, mouth in Map.pool.geysers or {} do

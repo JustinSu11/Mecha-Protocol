@@ -105,7 +105,7 @@ LOOKS = {
 GROUND = {
     "dry_dock": dict(ground="#c97e8e", road="#94626c", rock="#9c5054"),  # rose salt sand under rose red rock
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
-    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb", top="#cfdae6"),
+    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb"),
     "crevasse": dict(ground="#549c8a", road="#87806c", rock="#8473a4"),  # copper green moss, dusty ways, violet rock
     # Lavender earth between cliffs of cream limestone.
     "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
@@ -197,18 +197,44 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 
 # Later that day the whole map was still one pale cyan, so the three stand apart now: snow that is warm in the sun, cliffs that are
 # deeper and grayer blue with darker feet and snow on their ledges, and a lake darker than both. The ways lie between.
 # Old Fairground: the gravel at the cliffs showed as pink patches, and then as brown stains, so it's earth near the sand.
+# Rock, its dark layer (Slate), its pale one (Limestone) and its ledges (Basalt) come from the approved pictures, measured against
+# those from Roblox on 2026-12-26: there every cliff was a single color, darker and colder than approved.
 MEASURED = {
+    "dry_dock": {
+        "Rock": [142, 90, 80],
+        "Slate": [112, 64, 62],
+        "Limestone": [186, 138, 118],
+        "Basalt": [172, 116, 110],
+    },
+    "crevasse": {
+        "Rock": [94, 80, 110],
+        "Slate": [70, 58, 86],
+        "Limestone": [122, 106, 134],
+        "Basalt": [62, 112, 98],
+    },
+    "caldera": {
+        "Rock": [114, 96, 92],
+        "Slate": [78, 66, 66],
+        "Limestone": [136, 108, 94],
+        "Basalt": [112, 98, 94],
+    },
+    "slag_works": {
+        "Rock": [112, 112, 82],
+        "Slate": [78, 80, 70],
+        "Limestone": [146, 134, 66],
+        "Basalt": [140, 130, 74],
+    },
     "glacier": {
         "Snow": [155, 162, 176],
         # Patches stay near the snow, or the map looks like camouflage. The ways are what stands out.
         "Ground": [147, 155, 171],
         "Salt": [108, 120, 144],
         "Mud": [98, 110, 134],
-        "Rock": [98, 128, 156],
+        "Rock": [120, 142, 164],
         # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
-        "Slate": [84, 112, 144],
-        "Limestone": [112, 146, 172],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
-        "Basalt": [136, 152, 172],
+        "Slate": [84, 108, 138],
+        "Limestone": [150, 172, 190],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
+        "Basalt": [160, 170, 184],
         "Cobblestone": [86, 102, 132],
         "Glacier": [20, 62, 82],  # the frozen lakes: darker and greener than any shade on snow
         # Rime around the lake and in its cracks, between the snow and the ice.
@@ -222,12 +248,24 @@ MEASURED = {
         "Salt": [128, 109, 113],
         "Mud": [136, 117, 110],
         "Cobblestone": [114, 97, 112],
+        "Rock": [166, 137, 105],
+        "Slate": [138, 112, 86],
+        "Limestone": [190, 163, 128],
+        "Basalt": [112, 84, 142],
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
     # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)
     # there, and the meadow around it (123, 147, 97), so this one sits just under the brighter meadow of today.
-    "watch_hill": {"Grass": [60, 82, 50]},
+    "watch_hill": {
+        "Grass": [60, 82, 50],
+        "Rock": [160, 146, 120],
+        "Slate": [112, 102, 78],
+        "Limestone": [178, 164, 136],
+        "Basalt": [82, 116, 52],
+    },
 }
+# On these the ground's own green or purple grows over the ledges and tops of the rock, as on the approved pictures.
+CAPPED = ("crevasse", "fairground", "watch_hill")
 
 
 def linear(v):

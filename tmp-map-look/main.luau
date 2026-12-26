@@ -253,6 +253,19 @@ local function plates(yard, dust)
 	say(`{first} lifts and {count} plates in all have their new picture`)
 end
 
+-- A picture of 1024 x 1024 from one of the long texts, for as long as the file is open.
+local function picture(name)
+	local size = Vector2.new(1024, 1024)
+	local image = AssetService:CreateEditableImage({ Size = size })
+	local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
+	image:WritePixelsBuffer(
+		Vector2.zero,
+		size,
+		EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+	)
+	return Content.fromObject(image)
+end
+
 local function build()
 	if MAP == "shared" then
 		local shelf = Instance.new("Folder")
@@ -276,13 +289,8 @@ local function build()
 				sand2 = "sand2",
 			}
 		do
-			local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
-			local size = Vector2.new(1024, 1024)
-			local image = AssetService:CreateEditableImage({ Size = size })
-			local pixels = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
-			image:WritePixelsBuffer(Vector2.zero, size, pixels)
 			local holder = Instance.new("MeshPart")
-			holder.Name, holder.TextureContent, holder.Parent = part, Content.fromObject(image), shelf
+			holder.Name, holder.TextureContent, holder.Parent = part, picture(name), shelf
 		end
 		-- It looks after the lights of every map that comes later, too.
 		task.spawn(require(HERE.BeamsClient).start)
@@ -329,6 +337,14 @@ local function build()
 	ground.write(yard)
 	ground.marks(yard)
 	ground.pools(yard)
+	if HERE:FindFirstChild("crust") then
+		local crust = picture("crust")
+		for _, item in arena.Pools:GetDescendants() do
+			if item.Name == "Crust" then
+				item.ColorMapContent = crust
+			end
+		end
+	end
 	plates(yard, Color3.fromHex(list.colors.dust))
 	say(`ground written in {math.round(os.clock() - began)} s`)
 	ground.compare(yard, 3000)

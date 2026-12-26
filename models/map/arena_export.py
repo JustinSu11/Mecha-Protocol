@@ -713,30 +713,26 @@ def colors(looks):
         return f"\tkinds = {{\n{listed(first_kinds())}\t}},\n"
     looks = json.loads(pathlib.Path(looks).read_text())
     pool = looks.get("pool")
-    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{listed(looks['kinds'])}\t}},\n" + (pools(pool, color) if pool else "")
+    caps = "\tcaps = true,\n" if looks.get("caps") else ""
+    return f'\tid = "{looks["id"]}",\n{caps}' + f"\tkinds = {{\n{listed(looks['kinds'])}\t}},\n" + (pools(pool, color) if pool else "")
 
 
 def pools(pool, color):
-    """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
-    it is and whether it has the second color. A map can list more tones than two: each a color, a material and whether its
-    tiles are round, and then each tile names its tone and how far it is turned. Each of its `geysers` is x, y, z and how wide its mouth is.
-    Roblox's Z runs south."""
+    """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep it is,
+    whether it has the second color, and how far it is turned. Its `crust` has a color, how clear it is, and how wide the picture of
+    it is. Each of its `geysers` is x, y, z and how wide its mouth is. Roblox's Z runs south."""
     text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
+    if "crust" in pool:
+        crust = pool["crust"]
+        text += f",\n\t\tcrust = {{ color = {color(crust['color'])}, clear = {crust['clear']}, wide = {crust['wide'] * GROW:g} }}"
     if "tiles" in pool:
         tiles = [
             f"\t\t\t{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g}, {deep * GROW:g}, "
-            + ", ".join(f"{v:g}" for v in (tone, *turned))
+            + ", ".join(f"{v:g}" for v in (hot, *turned))
             + " },\n"
-            for x, y, wide, deep, level, tone, *turned in pool["tiles"]
+            for x, y, wide, deep, level, hot, *turned in pool["tiles"]
         ]
-        text += f", hot = {color(pool['hot'])},"
-        if "tones" in pool:
-            tones = [
-                f"{{ color = {color(rgb)}, material = Enum.Material.{name}, round = {str(round_).lower()} }}"
-                for rgb, name, round_ in pool["tones"]
-            ]
-            text += f"\n\t\ttones = {{ {', '.join(tones)} }},"
-        text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}},"
+        text += f", hot = {color(pool['hot'])},\n\t\ttiles = {{\n{''.join(tiles)}\t\t}},"
     if "geysers" in pool:
         mouths = (f"{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g} }}" for x, y, level, wide in pool["geysers"])
         text += f"\n\t\tgeysers = {{ {', '.join(mouths)} }},"

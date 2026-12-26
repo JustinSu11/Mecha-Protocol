@@ -446,30 +446,36 @@ def add_mesh(name, verts, quads, mat, smooth=False):
     return o
 
 
-def lava_tiles():
-    """The pools of lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
+def crusted(name, color, crust, thin):
+    """What glows under the plates of its crust (pool_crust.py)."""
+    k = Nodes(name)
+    code = lambda rgb: lin("#" + "".join(f"{v:02x}" for v in rgb))
+    at = k.n("ShaderNodeVectorMath", {0: k.n("ShaderNodeNewGeometry").outputs["Position"]}, operation="SCALE")
+    at.inputs["Scale"].default_value = 1 / crust["wide"]
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/PoolCrust.png", check_existing=True)
+    plates = k.n("ShaderNodeTexImage", {0: at.outputs[0]}, image=image)
+    over = k.mul(plates.outputs["Alpha"], 1 - crust["clear"] - thin)
+    shown_ = k.mix(1.0, plates.outputs["Color"], code(crust["color"]), "MULTIPLY")
+    return k.finish(k.mix(over, code(color), shown_), 0.8, 0.0, glow=k.inv(over), glow_color=code(color))
+
+
+def pool_tiles():
+    """Acid and lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
     with open(f"{OUT}/looks.json") as file:
         pool = json.load(file).get("pool") or {}
-    made, tones = {}, pool.get("tones")
-    for x, y, wide, deep, level, tone, *turned in pool.get("tiles", ()):
+    made = {}
+    for x, y, wide, deep, level, hot, *turned in pool.get("tiles", ()):
         turned = math.radians(turned[0]) if turned else 0.0
-        if tones and tones[tone][2]:  # a disc
-            outline = [(wide / 2 * math.cos(k * math.pi / 8), deep / 2 * math.sin(k * math.pi / 8)) for k in range(16)]
-        else:
-            outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
+        outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
         c, s = math.cos(turned), math.sin(turned)
-        made.setdefault(tone, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
-    for tone, faces in made.items():
-        color, material = tones[tone][:2] if tones else (pool["hot" if tone else "color"], "Neon")
-        code = "#" + "".join(f"{v:02x}" for v in color)
-        if material != "Neon":
-            code = shown(code)
+        made.setdefault(hot, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
+    for hot, faces in made.items():
         corners = [p for face in faces for p in face]
         add_mesh(
-            f"lava{tone}",
+            f"pool{hot}",
             corners,
             np.arange(len(corners)).reshape(-1, len(faces[0])),
-            flat_mat(code, 0.6, glow=1.0 if material == "Neon" else 0.0, name=f"lava{tone}"),
+            crusted(f"pool{hot}", pool["hot" if hot else "color"], pool["crust"], 0.35 * hot),
         )
 
 
@@ -1658,7 +1664,7 @@ def main():
         eyes.append((x, y, turned))
     terrain(eyes)
     lift_plates()
-    lava_tiles()
+    pool_tiles()
     sky()
     things()
     stadium()

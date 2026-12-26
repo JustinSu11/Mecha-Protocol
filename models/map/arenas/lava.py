@@ -23,7 +23,9 @@ PLATE, CRACK = 2.4, 3.2
 # How high the dark rim around a pond stands over its crust, and how wide it is.
 RIM, RIM_WIDE = 3.0, 26
 # The colors of the tiles. Neon ignores light and shows much lighter than its color, so these are deeper than the orange seen.
-COLOR, HOT = (214, 70, 8), (240, 96, 12)
+COLOR, HOT = (200, 76, 14), (240, 96, 12)
+# The plates of its crust (pool_crust.py).
+CRUST = {"color": [34, 24, 24], "clear": 0.05, "wide": 160}
 # Around the foot of the needle the lava is hotter, this far from the middle, and the lake reaches so far.
 HOT_TO, LAKE_REACH = 214, 368
 # Lone lumps that are taken off (without_knobs), as x, y and how far from there.

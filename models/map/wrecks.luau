@@ -168,7 +168,16 @@ export type List = {
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
 	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
-	colors: { rock: string, dust: string, stone: string, ground: string, top: string?, packed: string? }?,
+	colors: {
+		rock: string,
+		band: string,
+		low: string,
+		top: string,
+		dust: string,
+		stone: string,
+		ground: string,
+		packed: string?,
+	}?,
 }
 
 local function vector(list: { number }): Vector3
@@ -213,10 +222,7 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
 	local meshRed = if list.colors then Vector3.one else MESH_RED
-	local topColor = if not list.colors
-		then TOP
-		elseif list.colors.top then Color3.fromHex(list.colors.top)
-		else rockColor:Lerp(Color3.new(1, 1, 1), 0.05)
+	local topColor = if list.colors then Color3.fromHex(list.colors.top) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
 	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
@@ -301,12 +307,10 @@ return function(
 				elseif layer then layer.material
 				else Enum.Material.Rock
 			local bright = if layer then layer.bright else Vector3.one
-			if list.colors then
-				-- A layer has the hue of its rock, or on gray ones it turns green.
-				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
-			end
+			-- The other maps have a color of their own for each layer.
 			part.Color = if isTop and not isBald
 				then topColor
+				elseif list.colors and layer then Color3.fromHex(list.colors[mesh.paint])
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
 				else brighter(brighter(rockColor, meshRed), if isShaded then Vector3.one * SHADED else bright)
 			if string.find(item.name, "Face") ~= 1 then
