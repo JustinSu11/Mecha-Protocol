@@ -1,19 +1,32 @@
 --!strict
--- How wide and how clear the light over a place of the arena is, by how far away the player is. The light shows the way from
--- anywhere on the map, so it's a thin line on the screen from every distance. Up close it would be a wall of colored glass
--- across the view, so there it goes out: whoever stands under the mast has found the place.
+-- How wide, how clear and in which color the light over a place of the arena is, by how far away the player is. The light and
+-- the sign on it show the way from anywhere on the map, so it's a narrow line in full color from every distance. Up close it
+-- would be a wall of colored glass across the view, so there it goes out: whoever stands under the mast has found the place.
 local SiteBeams = {}
 
--- The whole light, with its colored edges, is this share of the distance wide, which is about 15 pixels on a screen that is
--- 900 high. Thinner ones vanished in the sky (2026-12-26). The two bounds are in studs, and lie past every distance in the arena.
-local SHARE, THINNEST, WIDEST = 0.023, 8, 500
+-- The light over the next place, with its colored edges, is this share of the distance wide, which is 17 pixels on a screen
+-- 1,600 wide and 900 high. Thinner and paler ones vanished in the sky (2026-12-26). The two bounds are in studs.
+local SHARE, THINNEST, WIDEST = 0.0265, 8, 500
 -- It starts to show from this far on, and shines in full from this far on.
 local GONE, FULL = 500, 900
 -- It changes in this many steps, so most beams don't change at all while a mech walks.
 local STEPS = 10
--- Six equal lines in the sky say nothing about where to go. Only the light over the next place shines in full, and the others are this
--- much thinner and barely there.
-local OTHER_WIDTH, OTHER_STRENGTH = 0.4, 0.18
+-- Six equal lines in the sky say nothing about where to go, so the other lights are narrower: 11 pixels. They are still in full
+-- color, or nobody sees where a place is at all.
+local OTHER_WIDTH = 0.68
+-- The bright middle is this share of the light's width. The rest is its two edges.
+local CORE, OTHER_CORE = 0.42, 0.3
+-- How much of the sky each layer covers, and how much white is in the middle.
+local EDGE_OPACITY, OTHER_EDGE_OPACITY, OTHER_CORE_OPACITY = 0.78, 0.69, 0.9
+local WHITE, OTHER_WHITE = 0.85, 0.5
+-- The edges are this dark and this full of color, or a pale line is lost in front of the bright sky.
+local VALUE, SATURATION = 0.48, 0.95
+-- Cyan and pale blue are the sky's own colors, so their edge turns to a darker blue: the hues from here to here.
+local SKY_FROM, SKY_TO, BLUE = 0.48, 0.6, { 0.04, 0.17, 0.5 }
+-- A color with less than this has no hue to keep, such as the white of the quarry. Its edge is a dark brown.
+local PALE, BROWN = 0.15, { 0.45, 0.24, 0.1 }
+-- The sign stands this share of the distance over the foot of the light, so it keeps its place on the screen, over the cliffs.
+local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -34,9 +47,49 @@ function SiteBeams.width(distance: number, isNext: boolean): number
 end
 
 -- From 0, gone, to 1.
-function SiteBeams.strength(distance: number, isNext: boolean): number
-	local share = math.round(math.clamp((distance - GONE) / (FULL - GONE), 0, 1) * STEPS) / STEPS
-	return share * if isNext then 1 else OTHER_STRENGTH
+function SiteBeams.strength(distance: number): number
+	return math.round(math.clamp((distance - GONE) / (FULL - GONE), 0, 1) * STEPS) / STEPS
+end
+
+function SiteBeams.core(isNext: boolean): number
+	return if isNext then CORE else OTHER_CORE
+end
+
+-- How much of what is behind it a layer covers, from 0 to 1.
+function SiteBeams.opacity(isCore: boolean, isNext: boolean): number
+	if isCore then
+		return if isNext then 1 else OTHER_CORE_OPACITY
+	end
+	return if isNext then EDGE_OPACITY else OTHER_EDGE_OPACITY
+end
+
+-- The color of the edges of a light whose place has the color r, g, b.
+function SiteBeams.edge(r: number, g: number, b: number): (number, number, number)
+	local high, low = math.max(r, g, b), math.min(r, g, b)
+	local range = high - low
+	if range < PALE * high then
+		return BROWN[1], BROWN[2], BROWN[3]
+	end
+	local hue = if high == r
+		then ((g - b) / range) % 6 / 6
+		elseif high == g then ((b - r) / range + 2) / 6
+		else ((r - g) / range + 4) / 6
+	if hue >= SKY_FROM and hue <= SKY_TO then
+		return BLUE[1], BLUE[2], BLUE[3]
+	end
+	local function full(part: number): number
+		return VALUE * (1 - SATURATION * (high - part) / range)
+	end
+	return full(r), full(g), full(b)
+end
+
+function SiteBeams.middle(r: number, g: number, b: number, isNext: boolean): (number, number, number)
+	local white = if isNext then WHITE else OTHER_WHITE
+	return r + (1 - r) * white, g + (1 - g) * white, b + (1 - b) * white
+end
+
+function SiteBeams.signHeight(distance: number): number
+	return math.clamp(distance * SIGN_SHARE, SIGN_LOW, SIGN_HIGH)
 end
 
 return SiteBeams

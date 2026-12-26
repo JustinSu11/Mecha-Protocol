@@ -18,6 +18,9 @@ local LINE, THICK, UNDER = 70, 9, 40
 local TURNS_OVER: { [number]: boolean? } = { [6] = true, [9] = true }
 -- A lid is as wide as a lift, and its top is this far over the ground: under the lift that comes up there, and under the edge of
 -- its frame. Sand and sun made it paler than a lift that is in use.
+-- Metal mirrored the sun: it burned a white spot into the plate beside the mech in the first second of a match (2026-12-26).
+-- Concrete is rough and no metal. The picture is also a little darker on the plate, so that its lit lines stay short of white.
+local PLATE_MATERIAL, DIM = Enum.Material.Concrete, Color3.fromRGB(218, 220, 224)
 local LID, OVER, BLOWN = Vector3.new(362, 4, 362), 0.8, Color3.fromRGB(236, 210, 176)
 
 -- The game takes loose scrap out of the way where a lift comes up, and puts it back later (src/server/Lifts.luau). A lid is part of
@@ -48,7 +51,7 @@ local function closed(yard: Instance, picture: number)
 		lid.CanCollide, lid.CanQuery, lid.CanTouch, lid.CastShadow = false, false, false, false
 		lid.Size = LID
 		lid.CFrame = pad.CFrame * CFrame.new(0, OVER - LID.Y / 2, 0)
-		lid.Material = Enum.Material.Metal
+		lid.Material = PLATE_MATERIAL
 		lid.Color = STEEL
 		local top = Instance.new("Decal")
 		top.Name = "LiftPlate"
@@ -78,11 +81,12 @@ return function(yard: Instance, picture: number): number
 					old:Destroy()
 				end
 			end
-			plate.Material = Enum.Material.Metal
+			plate.Material = PLATE_MATERIAL
 			plate.Color = STEEL
 			local top = Instance.new("Decal")
 			top.Name = "LiftPlate"
 			top.Texture = `rbxassetid://{picture}`
+			top.Color3 = DIM
 			top.Face = Enum.NormalId.Top
 			top.Parent = plate
 

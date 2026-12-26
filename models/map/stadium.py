@@ -11,6 +11,7 @@ and the loud TV-show look of the Capitol
 A segment's frame: x along the wall, y outward, z up, the inner foot at y = 0. Every kind has the same two ends.
 """
 
+import itertools
 import math
 import random
 
@@ -335,6 +336,34 @@ def front(z):
     return 10 - 8 * (z - 230) / 60
 
 
+# The girders that hold the screens and the house of glass: 7 drawn studs wide, 17 in the game. Thinner ones don't show from a
+# lift, and the big boxes seemed to hang on nothing.
+GIRDER, BRACE = 7.0, 1.4
+
+
+def girder(w, p, q):
+    """A lattice arm from p to q with a plate and a pin at both ends."""
+    w.truss("bone", p, q, GIRDER, 11.0, BRACE, "steel")
+    for at in (p, q):
+        w.box("ochre", "steel", (GIRDER + 3, GIRDER + 1, GIRDER + 1), move(*at), cut=1.2)
+
+
+def cable(w, p, q, sag):
+    """A thick dark cable that hangs through between two points."""
+    p, q = Vector(p), Vector(q)
+    points = [p.lerp(q, t) - Vector((0, 0, sag * 4 * t * (1 - t))) for t in (0, 0.25, 0.5, 0.75, 1)]
+    for a, b in itertools.pairwise(points):
+        w.bar("dark", "calm", a, b, 1.5, cut=0.0)
+
+
+def vent(w, frame, wide, tall):
+    """A vent in a wall that faces the frame's -Y: a rim, a dark hole and four slats over it."""
+    w.box("slate", "steel", (wide + 3, 1.4, tall + 3), frame @ move(0, -0.4, 0), cut=0.6)
+    w.box("dark", "calm", (wide, 0.8, tall), frame @ move(0, -1.3, 0), cut=0.0)
+    for k in range(4):
+        w.box("slate", "steel", (wide - 1, 1.3, tall / 9), frame @ move(0, -2.0, tall * (k - 1.5) / 4.4) @ turn(-28, "X"), cut=0.15)
+
+
 def screen():
     x0, x1, y0, z0, y1, z1 = SCREEN
     w = segment("StadiumScreen")
@@ -369,6 +398,19 @@ def screen():
         w.truss("bone", at(x, 11, 40), (x, 100, 374), 8, 55, 1.1, "steel")
         bar(w, "bone", "steel", at(x, 10, -50), (x, 50, 222), 2.5)
         bar(w, "bone", "steel", at(x, 10, 66), (x, 57, 376), 2)
+    # The back stands clear of the stands, and players see it from the side along the wall.
+    for i in range(-4, 5):
+        w.box("slate", "steel", (3.0, 4.0, long + 6), frame @ move(i * 36, 11, 0), cut=0.9)
+    for z in (-long / 2 + 4, 0, long / 2 - 4):
+        w.box("bone", "steel", (x1 - x0 + 14, 3.0, 3.5), frame @ move(0, 12.5, z), cut=0.8)
+    for s in (-1, 1):
+        x = s * (x1 + 5)
+        for z in (-48, 0, 48):
+            vent(w, frame @ move(x, 6, z) @ turn(90 * s), 9, 22)
+        cable(w, at(s * (x1 + 6), 9, long / 2 - 8), (s * 132, 40, 205), 12)
+        # Two arms up to the edge of the roof, and two masts down to the top of the wall.
+        girder(w, at(s * 130, 3, long / 2 + 6), (s * 130, 59, 397))
+        girder(w, at(s * 130, 4, -long / 2 - 8), (s * 130, 9, 126))
     w.block((x1 - x0 + 34, 15, long + 26), frame @ move(0, 3, 0))
     return w
 
@@ -409,6 +451,16 @@ def tower():
         bar(w, "bone", "steel", (x, 26, 222), (x, 55, 196), 3)
     for x in (-30, 30):
         bar(w, "ochre", "steel", (x, 34, 308), (x, 34, 344), 0.8)
+    for s in (-1, 1):
+        for y in (3, 19, 35, 50):  # ribs down its sides
+            w.box("bone", "steel", (3.6, 2.6, 66), move(s * 81.2, y, 260), cut=0.8)
+        for y, z in ((11, 244), (27, 272), (43, 244)):
+            vent(w, move(s * 81, y, z) @ turn(90 * s), 10, 14)
+        cable(w, (s * 84, 34, 290), (s * 86, 54, 236), 8)
+        cable(w, (s * 72, 40, 292), (s * 76, 72, 366), 9)
+        # Two arms from its roof to the edge of the big one, and two masts from its floor to the top of the wall.
+        girder(w, (s * 68, 6, 294), (s * 68, 59, 382))
+        girder(w, (s * 68, 22, 221), (s * 68, 8, 127))
     w.block((170, 52, 90), move(0, 30, 262))
     # The floodlight mast through the roof, and its bank of small lamps that looks into the arena.
     w.truss("bone", (0, 100, 350), (0, 56, 408), 16, 24, 1.2, "steel")
@@ -433,10 +485,12 @@ def tower():
 DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg"}
 
 
-def number(sector):
-    """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
-    w = Wreck(f"StadiumNumber{sector}", seed=3)
-    wide, tall, thick, foot, y = 40.0, 60.0, 9.8, 34.0, -3.4
+# The plate between the two gates of a segment: its digit's width and height, the height of its foot and how far it stands out.
+SIGN = (40.0, 60.0, 34.0, -3.4)
+
+
+def sign_plate(w):
+    wide, tall, foot, y = SIGN
     w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
     # A dark plate with a rim behind the digit. Without them its glow ran into the wall, and the 5 read as an S.
     w.box("dark", "calm", (wide + 14, 1.0, tall + 12), move(0, y + 0.7, foot + tall / 2), cut=0.2)
@@ -447,6 +501,27 @@ def number(sector):
         w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
         for x in (-22, 22):
             w.box("slate", "steel", (5, 9, 5), move(x, y + 8, foot + tall / 2 + s * 26), cut=0.4)
+
+
+def hazard():
+    """What stands between the gates of the other segments: the same plate with three chevrons that point down to the gates. With
+    the number on every plate, "5" stood there five times in a row and didn't say where one was."""
+    w = Wreck("StadiumNumberGate", seed=3)
+    sign_plate(w)
+    _, _, foot, y = SIGN
+    for k in range(3):
+        z = foot + 9 + k * 17
+        for s in (-1, 1):
+            w.bar("ochre", "calm", (0, y - 0.6, z), (s * 18, y - 0.6, z + 12), 9.0, 2.6, cut=1.0)
+    return w
+
+
+def number(sector):
+    """The number of a sector, on one segment in the middle of it."""
+    w = Wreck(f"StadiumNumber{sector}", seed=3)
+    sign_plate(w)
+    wide, tall, foot, y = SIGN
+    thick = 9.8
     x, z = (
         (-wide / 2, -wide / 2 + thick, wide / 2 - thick, wide / 2),
         (0, thick, (tall - thick) / 2, (tall + thick) / 2, tall - thick, tall),
@@ -624,8 +699,12 @@ def pylons():
 
 def build():
     """The three kinds of segments, the pylon and the numbers of the sectors, like build() in wrecks.py."""
-    for thing in [make() for make in KINDS.values()] + [pylon()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+    for thing in [make() for make in KINDS.values()] + [pylon()] + [hazard()] + [number(sector) for sector in range(1, SECTORS + 1)]:
         yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
+
+
+# Which segment of a sector's six carries the number, and how much larger it is there than the hazard signs.
+NUMBERED, NUMBER_GROW = 3, 1.6
 
 
 def places():
@@ -635,8 +714,15 @@ def places():
         x, y, z, *turned = frame(matrix)
         # From one screen to the next is one sector, with a color and a number of its own.
         sector = i // (SEGMENTS // SECTORS) + 1
-        for piece in (names[kind], f"StadiumNumber{sector}"):
-            yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}
+        at = [round(v * GROW, 3) for v in (x, y, z)] + turned
+        yield {"piece": names[kind], "at": at, "tint": sector}
+        if i % (SEGMENTS // SECTORS) != NUMBERED:
+            yield {"piece": "StadiumNumberGate", "at": at, "tint": sector}
+            continue
+        # The number stands once in its sector, larger, and lower so that it stays on the wall under the stands.
+        lower = at[1] - (NUMBER_GROW - 1) * (SIGN[2] + SIGN[1] / 2) * GROW * 0.8
+        big = [at[0], round(lower, 3), *at[2:]]
+        yield {"piece": f"StadiumNumber{sector}", "at": big, "tint": sector, "scale": [NUMBER_GROW] * 3}
     for i, matrix in pylons():
         x, y, z, *turned = frame(matrix)
         yield {"piece": "StadiumPylon", "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": i // (SEGMENTS // SECTORS) + 1}
