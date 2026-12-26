@@ -77,19 +77,19 @@ STOPS = {
     ),
     "fairground": (
         (
-            (("big_top", "red"), ("broken_wheel", "teal", 1.1), ("helter_skelter", "red", 1.1)),
+            (("big_top", "red", 1.15), ("broken_wheel", "teal", 1.2), ("helter_skelter", "red", 1.2)),
             (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
-            (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
+            (("fair_mast", "red", 1.25), ("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
         (
-            (("swing_ride", "teal", 0.62), ("big_top", "teal"), ("helter_skelter", "ochre", 1.15)),
+            (("swing_ride", "teal", 0.62), ("big_top", "teal", 1.15), ("helter_skelter", "ochre", 1.15)),
             (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("carousel", "ochre"), ("stall", "red")),
-            (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
+            (("fair_mast", "teal", 1.25), ("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            (("coaster_ride", "red"), ("broken_wheel", "red", 1.1), ("big_top", "red")),
+            (("coaster_ride", "red"), ("broken_wheel", "red", 1.2), ("big_top", "red", 1.15)),
             (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red"), ("stall", "teal")),
-            (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
+            (("fair_mast", "red", 1.25), ("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
     ),
     "watch_hill": (

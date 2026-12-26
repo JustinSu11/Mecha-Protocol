@@ -511,7 +511,7 @@ def renewed(run):
     np.save(run + "solids.npy", np.concatenate([S.LC, others]))
 
 
-def varied(fixed):
+def varied(fixed, name):
     """Two hands of giants stay on a map, the two farthest apart, and stacks of its own rock stand where the others were. Otherwise
     the same wreck shows up twice in one view. Walls of plates are fins and arches of rock: alone in the open, critics took a wall
     of plates for an unfinished building."""
@@ -522,6 +522,9 @@ def varied(fixed):
         for index, hand in enumerate(hand for hand in hands if hand not in kept):
             size = 0.9 - index % 3 * 0.09  # no wider than the hand, or it closes the way beside it
             hand |= {"piece": STACKS[index % len(STACKS)], "kind": "boulder", "scale": [size, size, size * 1.3]}
+    # On Old Fairground the cap of the flat stack seemed cut off from its stem. fixed.json may hold one from an earlier run.
+    for stack in kind("StackFlat") if name == "fairground" else ():
+        stack["piece"] = "StackLean"
     for index, plates in enumerate(kind("plate_wall") + kind("plate_wall_2")):
         # As long and as thick as the plates, so the ways beside them stay as wide.
         size = [0.98, 0.62, 1.25] if index % 3 == 1 else [0.88 - index % 2 * 0.1, 0.56, 1.05 - index % 4 * 0.08]
@@ -1091,7 +1094,7 @@ def fill(name, land, kinds):
     run = folders.run(name)
     with open(run + "fixed.json") as file:
         fixed = json.load(file)
-    varied(fixed)
+    varied(fixed, name)
     if name == "watch_hill":
         land["roads"] = one_track(land["roads"])
         fixed = [thing for thing in fixed if not thing.get("cover")]
@@ -1153,6 +1156,10 @@ def fill(name, land, kinds):
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
+    if name == "fairground":  # a giant's fist lies deep in the earth, and doesn't balance on its wrist
+        for thing in fixed:
+            if thing["piece"] == "giant_hand":
+                thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 26, 2)
     if name == "glacier":
         sized(fixed)
     with open(run + "fixed.json", "w") as file:

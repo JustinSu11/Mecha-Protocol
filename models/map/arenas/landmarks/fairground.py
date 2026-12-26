@@ -15,13 +15,15 @@ from small import *
 from draw import METER, round_rail
 
 KINDS = {
-    # Golden plates with pale edges read as stacked beige blocks from the lifts, so the bark is a dark brown in long ridges.
-    "pale": dict(code="#8a6241", rough=0.85, grain=0.2),
-    "bark": dict(code="#76503a", rough=0.9, grain=0.22),
-    "furrow": dict(code="#3f271c", rough=0.95, grain=0.2),
-    "gold": dict(code="#f5ab1c", rough=0.65, glow=0.05),
-    "leaf": dict(code="#dc5a10", rough=0.7),
-    "ember": dict(code="#8c1f17", rough=0.8),
+    # The warm orange-brown of the approved picture, in long ridges with grooves that are only a little darker: dark ones
+    # read as blotches in Roblox.
+    "pale": dict(code="#976248", rough=0.85, grain=0.2),
+    "bark": dict(code="#87543e", rough=0.9, grain=0.22),
+    "furrow": dict(code="#643b2b", rough=0.95, grain=0.2),
+    # Three oranges: the crown of the approved picture has no red in it.
+    "gold": dict(code="#ffb62c", rough=0.65, glow=0.05),
+    "leaf": dict(code="#fc6a15", rough=0.7),
+    "ember": dict(code="#d24c0e", rough=0.8),
     "bulb": dict(code="#ffe28a", rough=0.3, glow=3.0),
 }
 
@@ -73,6 +75,7 @@ def furrows(r, limbs):
     p = np.stack([r.x[near], r.y[near], r.z[near]], 1)
     best = np.full(len(p), 1e6, np.float32)
     at = np.zeros((len(p), 3), np.float32)  # beside the limb twice, and along it
+    count = np.full(len(p), 6.0, np.float32)  # how many grooves go around the nearest limb
     for k, points in enumerate(limbs):
         points = np.array(points, np.float32)
         side, far = np.array((1.0, 0.0, 0.0), np.float32), 97.0 * k
@@ -88,30 +91,17 @@ def furrows(r, limbs):
             d = np.linalg.norm(off, axis=1) - (a[3] + (b[3] - a[3]) * t / long)
             new = d < best
             best[new] = d[new]
+            count[new] = max(4, round(2 * math.pi * points[0][3] / 15))
             at[new] = np.stack([off @ side, off @ np.cross(along, side), far + t], 1)[new]
             far += long
-    # The plates: the cells around points scattered one to a box of `wide` x `wide` x `long` studs.
-    wide, long = 15.0, 130.0
-    u = at / np.array((wide, wide, long), np.float32)
-    u[:, :2] += np.stack([r.noise(at[:, 2] / 19, at[:, 1] / 13, at[:, 0] / 13), r.noise(at[:, 0] / 13, at[:, 2] / 19, at[:, 1] / 13)], 1) - 0.5
-    cell = np.floor(u).astype(np.int64)
-    first, second = np.full(len(p), 1e6), np.full(len(p), 1e6)
-    up = np.zeros(len(p))  # how high on its plate a point is
-    for shift in np.ndindex(3, 3, 3):
-        c = cell + np.array(shift) - 1
-        jitter = np.sin((c[:, 0] * 127.1 + c[:, 1] * 311.7 + c[:, 2] * 74.7)[:, None] + np.array((0.0, 2.1, 4.2))) * 43758.5453
-        off = u - (c + 0.15 + 0.7 * (jitter % 1))
-        d = np.linalg.norm(off, axis=1)
-        nearer = d < first
-        second = np.where(nearer, first, np.minimum(second, d))
-        first = np.where(nearer, d, first)
-        up = np.where(nearer, off[:, 2], up)
-    crack = 1 - smoothstep(0.02, 0.14, second - first)
-    lip = smoothstep(0.05, 0.45, -up) * (1 - crack)
+    # Grooves that run up each limb and turn with it, some 15 studs apart, and they wander a little.
+    theta = np.arctan2(at[:, 1], at[:, 0]) / (2 * math.pi)
+    u = theta * count + at[:, 2] / 110 + (r.noise(at[:, 2] / 31, at[:, 1] / 17, at[:, 0] / 17) - 0.5) * 0.9
+    off = np.abs(u - np.round(u))  # 0 in a groove, 0.5 on the ridge between two
+    crack = 1 - smoothstep(0.05, 0.26, off)
     out = np.zeros_like(r.d)
-    out[near] = np.where(crack > 0.45, 0.6 + 0.4 * crack, np.where(lip > 0.08, 0.0, 0.45))
-    # Deep furrows between long ridges, which swell a little toward their lower ends.
-    r.d[near] += 4.0 * crack - 1.0 * np.clip(0.25 - up, 0, 0.7) * (1 - crack)
+    out[near] = np.where(crack > 0.4, 0.6 + 0.4 * crack, np.where(off > 0.4, 0.0, 0.45))
+    r.d[near] += 3.6 * crack - 1.2 * smoothstep(0.2, 0.5, off)
     r.d = nd.gaussian_filter(r.d, 0.5)  # without this the grid shows as steps in the cracks
     return nd.gaussian_filter(out, 0.7)
 
@@ -210,31 +200,33 @@ def clump(w, ball, at, wide, high, noise, top="gold", side="leaf"):
     lumps = noise(*(unit * 1.9 + off).T)
     a = np.arctan2(unit[:, 1], unit[:, 0])
     ragged = 1 + 0.3 * np.sin(a * 3 + off[0]) * np.sin(a * 5 + off[1]) + (lumps - 0.5) * 0.9
-    p = unit * ragged[:, None] * np.array((wide * 0.72, wide * 0.72, high * 0.74), np.float32)
+    p = unit * ragged[:, None] * np.array((wide * 0.55, wide * 0.55, high * 0.6), np.float32)
     p[unit[:, 2] < 0, 2] *= 0.7
     p += np.array(c, np.float32)
     under = unit[faces].mean(1)[:, 2] < 0.05
     raw(w, "ember", p, faces[under])  # dark underneath
     raw(w, side, p, faces[~under])
     made = {}
-    for n in range(int(wide * 0.38)):
+    sprigs = int(wide * 0.58)
+    for n in range(sprigs):
         # Spread evenly over the top and the sides of the cushion.
-        turn_, up = n * 2.4 + r.uniform(-0.3, 0.3), 1 - 1.3 * (n + 0.5) / int(wide * 0.38)
+        turn_, up = n * 2.4 + r.uniform(-0.5, 0.5), 1 - 1.3 * (n + 0.5) / sprigs
         flat = math.sqrt(max(0.0, 1 - up * up))
         way = Vector((math.cos(turn_) * flat, math.sin(turn_) * flat, up))
         torn = 1 + 0.3 * math.sin(turn_ * 3 + off[0]) * math.sin(turn_ * 5 + off[1])
-        root = c + Vector((way.x * wide * 0.72 * torn, way.y * wide * 0.72 * torn, way.z * high * 0.72))
+        torn *= r.uniform(0.72, 1.28)  # some sprigs stick far out, and the sky shows between them
+        root = c + Vector((way.x * wide * 0.72 * torn, way.y * wide * 0.72 * torn, way.z * high * 0.72 * r.uniform(0.75, 1.25)))
         out = Vector((way.x, way.y, way.z + 0.55)).normalized()
-        kind = top if up > 0.35 else side if up > -0.05 else "ember"
+        kind = (top, top, side)[n % 3] if up > 0.35 else (side, side, top, "ember")[n % 4] if up > -0.15 else "ember"
         verts, tris = made.setdefault(kind, ([], []))
         u = out.orthogonal().normalized()
         v = out.cross(u)
-        for leaf in range(7):
-            # Four leaves flare out around three that stand up in the middle. Each is thick, hollow on top and curves upward.
-            b = leaf * 1.2566 + n + (0.6 if leaf > 3 else 0)
+        for leaf in range(5):
+            # Three leaves flare out around two that stand up in the middle. Each is thick, hollow on top and curves upward.
+            b = leaf * 2.0944 + n + (1.0 if leaf > 2 else 0)
             spread = u * math.cos(b) + v * math.sin(b)
-            lean = 1.15 if leaf < 4 else 0.45
-            long = r.uniform(11, 15) * (1.05 if leaf < 4 else 0.85)
+            lean = 1.15 if leaf < 3 else 0.45
+            long = r.uniform(10, 16) * (1.05 if leaf < 3 else 0.85)
             first = (out * 0.7 + spread * lean).normalized()
             knee = root + first * long * 0.55
             tip = knee + (first * 0.6 + out * 0.75).normalized() * long * 0.55
@@ -244,7 +236,7 @@ def clump(w, ball, at, wide, high, noise, top="gold", side="leaf"):
                 keel = -keel
             m = len(verts)
             for at, broad in ((root, 2.1), (knee, 1.55)):
-                verts.extend((at - across * broad, at + across * broad, at + keel * broad * 0.9))
+                verts.extend((at - across * broad * 1.3, at + across * broad * 1.3, at + keel * broad * 0.9))
             verts.append(tip)
             for k in range(3):
                 a0, a1 = m + k, m + (k + 1) % 3
@@ -768,21 +760,21 @@ def midway(w, start, end, pairs, trodden):
 def fair(w):
     pick = w.random
     # South-west: the Ferris wheel and the stalls, some of them trodden.
-    w.put("ferris_wheel", w.at(-168, -138, 38, 9), "teal")
+    w.put("ferris_wheel", w.at(-168, -138, 38, 11) @ Matrix.Scale(1.2, 4), "teal")
     w.put("carousel", w.at(-112, -188, 0, 11), "teal")
     w.put("carousel", w.at(148, 150, 0, 11) @ FLAT, "red")
     midway(w, (-206, -176), (-88, -232), 6, (2, 3, 7))
     midway(w, (80, -186), (168, -190), 4, (1, 6))
     midway(w, (-176, 158), (-96, 152), 3, (4,))
-    w.put("tent", w.at(-166, -224, 10, 11) @ Matrix.Scale(1.35, 4), "red")
-    w.put("tent", w.at(-112, -256, 0, 8) @ Matrix.Scale(0.85, 4), "teal")
+    w.put("tent", w.at(-166, -224, 10, 11) @ Matrix.Scale(1.9, 4), "red")
+    w.put("tent", w.at(-112, -256, 0, 8) @ Matrix.Scale(1.4, 4), "teal")
     w.put("trodden_tent", w.at(-196, -232, 0, 8) @ Matrix.Scale(0.8, 4), "ochre")
     w.put("caravan", w.at(-190, -262, 62, 6), "teal")
     w.put("caravan", w.at(-96, -238, -24, 6) @ FLAT, "red")
     w.put("truck", w.at(-130, -276, -18, 5) @ FLAT, "ochre")
     crates(w, w.at(-150, -262, 0, 3), 9, 7)
     lights(w, ((-204, -250, 0), (-170, -240, 0.1), (-136, -238, 0), (-100, -262, 0.9)))
-    w.put("tent", w.at(-240, -130, 0, 8) @ Matrix.Scale(0.9, 4), "teal")
+    w.put("tent", w.at(-240, -130, 0, 8) @ Matrix.Scale(1.6, 4), "teal")
     w.put("trodden_tent", w.at(-70, -168, 0, 8) @ Matrix.Scale(0.85, 4), "ochre")
     # South-east: the helter-skelter and the coaster.
     w.put("coaster_ride", w.at(168, -112, 20, 24), "red")
@@ -790,12 +782,22 @@ def fair(w):
     w.put("tent", w.at(214, -168, 0, 13) @ Matrix.Scale(1.9, 4), "red")
     w.put("trodden_tent", w.at(190, -52, 0, 8) @ Matrix.Scale(0.9, 4), "red")
     # South: the great tent and the swing ride, what a player sees first from there.
-    w.put("big_top", w.at(2, -226, 8, 18), "red")
+    w.put("big_top", w.at(2, -226, 8, 21) @ Matrix.Scale(1.15, 4), "red")
     w.put("swing_ride", w.at(-54, -250, 0, 8) @ Matrix.Scale(0.62, 4), "teal")
-    w.put("big_top", w.at(186, 150, -38, 18), "teal")
+    w.put("big_top", w.at(186, 150, -38, 21) @ Matrix.Scale(1.15, 4), "teal")
+    # Each of the three quarters has its mast, the highest that people build here, with strings of lamps up to it: 80 studs.
+    for x, y, color in ((-140, -205, "red"), (150, -190, "teal"), (-130, 140, "ochre")):
+        w.put("fair_mast", w.at(x, y, pick.uniform(0, 70), 4) @ Matrix.Scale(1.25, 4), color)
+        for far, way in ((62, 0.4), (70, 2.6), (58, 4.5)):
+            end = (x + far * math.cos(way), y + far * math.sin(way))
+            high, low = w.at(x, y, 0, 1) @ Vector((0, 0, 23)), w.at(*end, 0, 1) @ Vector((0, 0, 6))
+            w.bar("slate", "steel", low - Z * 6.4, low, 0.34)
+            bulbs(w, high, low, 3.0)
+    w.put("big_top", w.at(-118, 188, 24, 21) @ Matrix.Scale(1.15, 4), "teal")
+    w.put("ferris_wheel", w.at(140, -228, -14, 10) @ Matrix.Scale(1.2, 4), "red")
     # North: where the showmen live, and the big top that was trodden flat.
     w.put("trodden_tent", w.at(-100, 196, 0, 16) @ Matrix.Scale(2.125, 4), "red")
-    w.put("tent", w.at(-176, 128, 0, 9) @ Matrix.Scale(1.1, 4), "teal")
+    w.put("tent", w.at(-176, 128, 0, 9) @ Matrix.Scale(1.7, 4), "teal")
     for i, (x, y, t) in enumerate(((-140, 172, 15), (-160, 196, 40), (60, 214, -20), (92, 196, -62), (-222, -62, 80), (230, -108, 110))):
         f = w.at(x, y, t, 6)
         w.put("caravan", f @ FLAT if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
