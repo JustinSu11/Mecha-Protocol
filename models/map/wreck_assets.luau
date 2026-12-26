@@ -50,8 +50,14 @@ return function(list: List, ids: { [string]: number }, map: string?)
 	-- The picture's alpha says where there is paint. Only that takes the color.
 	base.AlphaMode = Enum.AlphaMode.TintMask
 	local looks: { [string]: SurfaceAppearance } = {}
+	-- The crushed cars have a sheet of their own, with real views of six cars (cars_sheet in wreck_textures.py). It has no
+	-- pictures for rough and metal: old paint in the dust shines nowhere.
+	local cars = Instance.new("SurfaceAppearance")
+	cars.ColorMap = picture("WreckCars")
+	cars.NormalMap = picture("WreckCarsNormal")
+	cars.AlphaMode = Enum.AlphaMode.TintMask
 	for paint, hex in list.paints do
-		local look = base:Clone()
+		local look = (if string.find(paint, "^auto_") then cars else base):Clone()
 		look.Color = Color3.fromHex(hex)
 		looks[paint] = look
 	end

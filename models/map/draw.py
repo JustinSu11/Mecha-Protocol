@@ -81,11 +81,18 @@ PAINT = {
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
-    # The same in a hill of cars: rust.
-    "core": "#4E342A",
-    # The two quiet paints of the cars in a heap, between rust and dusty white.
-    "car_gray": "#716A60",
-    "car_blue": "#586771",
+    # The cars in a heap have a picture sheet of their own (cars_sheet in wreck_textures.py), and so have these paints. A few strong
+    # ones, the quiet ones between rust and dusty white, and what lies deeper in a heap in the dark.
+    "auto_rust": "#85492E",
+    "auto_slate": "#646C72",
+    "auto_gray": "#81786B",
+    "auto_blue": "#5D788A",
+    "auto_bone": "#AFA595",
+    "auto_red": "#A8402A",
+    "auto_teal": "#38828A",
+    "auto_ochre": "#E3A02C",
+    "auto_orange": "#DE6A2A",
+    "auto_core": "#33251E",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",

@@ -607,7 +607,7 @@ def material(paint, sheets, plain):
         picture.image = bpy.data.images.load(os.path.join(sheets, "screen1.png"), check_existing=True)
         color = picture.outputs["Color"]
     else:
-        sheet = "crowd" if paint in CROWD else "wreck_color"
+        sheet = "crowd" if paint in CROWD else "cars_color" if paint.startswith("auto_") else "wreck_color"
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{sheet}.png"), check_existing=True)
         # Its alpha says where there is paint.
         picture.image.alpha_mode = "CHANNEL_PACKED"
