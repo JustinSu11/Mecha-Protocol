@@ -176,7 +176,7 @@ GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
-    "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
+    "crevasse": ("#c4ad52", "#4f9c86", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
     "caldera": ("#9c8250", "#938a60", "#a39282"),

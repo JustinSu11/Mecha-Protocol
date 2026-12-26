@@ -349,8 +349,8 @@ def burnt(seed, height, kind):
 
 def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
     """A cluster like the ones at the foot of The Crevasse's landmark: one thick crystal, the others lean away from it, by
-    `lean_by` and as far out as `spread`, all around or within `arc` of one side. Loose splinters lie around it. Each is dark at its foot and light at its tip, some are snapped off, a crack glows
-    in one side, and jagged rock that they split stands around them."""
+    `lean_by` and as far out as `spread`, all around or within `arc` of one side. Loose splinters lie around it. Each is a shade deeper at its foot, has thin pale edges, some are snapped off
+    and jagged rock that they split stands around them."""
 
     def make():
         t = Tree(seed)
@@ -377,10 +377,7 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
             # A ledge where it grew thinner, a slanted shoulder, and a blade on top.
             ledge, slant = r.uniform(0.36, 0.47), r.uniform(-0.05, 0.05)
             steps = ((0, 0.92), (ledge, 1.06), (ledge + 0.02, 0.88), (0.62, 0.85))
-            rows = [
-                [foot + p * wide + way * long * (up + (r.uniform(-0.05, 0.05) if up > 0.5 else 0)) for p in ring]
-                for up, wide in steps
-            ]
+            rows = [[foot + p * wide + way * long * up for p in ring] for up, wide in steps]
             rows.append([foot + p * 0.82 + way * long * (0.82 + slant * p.dot(u) / thick) for p in ring])
             if i % 3 == 2:  # snapped off in jagged steps
                 rows.append(
@@ -397,18 +394,16 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
             for j in range(5):
                 for k in range(6):
                     a, b = k, (k + 1) % 6
-                    # Nearly dark at the foot, then deeper violet, then lighter up to a pale tip.
-                    role = ("foot", "foot" if k % 2 else "leaf2", "leaf2", "leaf", "tip")[j]
+                    # One color up each side, a shade deeper at the foot.
+                    role = ("foot", "leaf2", "leaf2", "leaf", "leaf")[j]
                     quad = [rows[j][a], rows[j][b], rows[j + 1][b], rows[j + 1][a]]
-                    if j in (1, 2) and (k == 0 or (i == 0 and k == 3)):  # a crack that glows, wide below and thin above
+                    t.add(role, quad, [[0, 1, 2], [0, 2, 3]])
+                    if j < 4:  # a thin pale cut along the edge, a little outside it
+                        out_ = ((quad[0] + quad[3]) / 2 - foot - way * long * 0.5).normalized() * thick * 0.02
                         p, q, s, w = quad
-                        low = [p.lerp(q, 0.36), p.lerp(q, 0.6)] if j == 1 else [p.lerp(q, 0.52), p.lerp(q, 0.68)]
-                        high = [w.lerp(s, 0.52), w.lerp(s, 0.68)] if j == 1 else [w.lerp(s, 0.4), w.lerp(s, 0.43)]
-                        t.add(role, [p, low[0], high[0], w], [[0, 1, 2], [0, 2, 3]])
-                        t.add("snow", [low[0], low[1], high[1], high[0]], [[0, 1, 2], [0, 2, 3]])
-                        t.add(role, [low[1], q, s, high[1]], [[0, 1, 2], [0, 2, 3]])
-                    else:
-                        t.add(role, quad, [[0, 1, 2], [0, 2, 3]])
+                        t.add(
+                            "tip", [x + out_ for x in (p, p.lerp(q, 0.09), w.lerp(s, 0.09), w)], [[0, 1, 2], [0, 2, 3]]
+                        )
         for i in range(17):  # the collar of broken rock, sunk deep so that no edge of it hangs over a slope
             around = TAU * i / 17 + r.uniform(-0.25, 0.25)
             out = Vector((math.cos(around), math.sin(around), 0))
@@ -683,7 +678,7 @@ KINDS = {
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 # A fifth duller than the landmark's, so the one in the middle stays special.
-_crystal = [("#8c64b0", "#57387e"), ("#915a8d", "#613668"), ("#7a6cae", "#453b7a")]
+_crystal = [("#c99be4", "#b584de"), ("#d8a2dc", "#c48cd8"), ("#b9a0e8", "#a68ae0")]
 _coral = [("#c4775c", "#6c3a30"), ("#c06c78", "#63303e"), ("#b98a58", "#644430")]
 _green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
 COLORS = {
@@ -691,7 +686,7 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
-    "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#bfa4d2", "snow": "#8558ae", "leaves": _crystal},
+    "crystal": {"wood": "#8473a4", "foot": "#9a70cc", "tip": "#e2c8f2", "snow": "#c99be4", "leaves": _crystal},
     "coral": {"wood": "#ead6bc", "leaves": _coral},
 }
 

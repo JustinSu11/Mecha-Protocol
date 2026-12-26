@@ -60,9 +60,9 @@ STOPS = {
             (("dumper", "ochre"), ("dumper", "ochre", "flat")),
         ),
         (  # a row of miners' houses, half of it stamped flat
-            (("mast", "red"), ("tall_tank", "sage")),
+            (("mast", "red"), ("head_frame", "red"), ("tall_tank", "sage")),
             (("cottage", "red"), ("cottage2", "bone", "flat"), ("cottage3", "red"), ("cottage", "bone"), ("cottage2", "red", "flat")),
-            (("truck", "bone"), ("box", "red")),
+            (("truck", "bone"), ("wagon", "ochre"), ("wagon", "teal", "flat"), ("box", "red")),
         ),
         (  # where the ore train was loaded
             (("tall_tank", "bone"), ("bent_head_frame", "red"), ("tall_tank", "bone")),
@@ -70,7 +70,7 @@ STOPS = {
             (("loco", "ochre"), ("wagon", "teal"), ("wagon", "teal"), ("wagon", "teal"), ("wagon", "teal", "flat"), ("wagon", "teal", "flat")),
         ),
         (  # the spoil yard
-            (("broken_conveyor", "teal"), ("conveyor", "sage")),
+            (("broken_conveyor", "teal"), ("bent_head_frame", "ochre"), ("conveyor", "sage")),
             (("cabin", "sage"), ("cottage3", "sage", "flat"), ("cottage", "ochre")),
             (("dumper", "red"), ("dumper", "red", "flat"), ("wagon", "red")),
         ),

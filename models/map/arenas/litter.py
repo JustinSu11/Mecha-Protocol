@@ -19,7 +19,7 @@ from looks import mixed, usual
 BITS = {
     "dry_dock": ("chip", "Limestone", "#d9b9a4"),
     "glacier": ("chip", "Glacier", "#b9d3e2"),
-    "crevasse": ("shard", "Slate", "#8b78a8"),
+    "crevasse": ("shard", "Slate", "#b595d8"),
     "fairground": ("leaf", "Fabric", "#b8682c"),
     "watch_hill": ("chip", "Limestone", "#c6b48c"),
     "caldera": ("chip", "Basalt", "#6b5549"),
