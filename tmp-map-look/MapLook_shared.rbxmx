@@ -1340,107 +1340,13 @@ print(`MAPLOOK {MAP} is there and waits`)
 	{ name = "WallBand", at = 72151664, corners = 1322, triangles = 622, size = Vector3.new(350.1025, 77.8650, 105.6675), uv = { 0.000000, 0.000000, 1.000000, 1.000000 } },
 	{ name = "WallLow", at = 72172584, corners = 2212, triangles = 984, size = Vector3.new(471.3950, 45.8700, 208.4800), uv = { 0.000000, 0.000000, 1.000000, 1.000000 } },
 }
-]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">BeamsRules</string><ProtectedString name="Source"><![CDATA[--!strict
--- How wide, how clear and in which color the light over a place of the arena is, by how far away the player is. The light and
--- the sign on it show the way from anywhere on the map, so it's a narrow line in full color from every distance. Up close it
--- would be a wall of colored glass across the view, so there it goes out: whoever stands under the mast has found the place.
-local SiteBeams = {}
-
--- The light over the next place, with its colored edges, is this share of the distance wide, which is 17 pixels on a screen
--- 1,600 wide and 900 high. Thinner and paler ones vanished in the sky (2026-12-26). The two bounds are in studs.
-local SHARE, THINNEST, WIDEST = 0.0265, 8, 500
--- It starts to show from this far on, and shines in full from this far on.
-local GONE, FULL = 500, 900
--- It changes in this many steps, so most beams don't change at all while a mech walks.
-local STEPS = 10
--- Six equal lines in the sky say nothing about where to go, so the other lights are narrower: 11 pixels. They are still in full
--- color, or nobody sees where a place is at all.
-local OTHER_WIDTH = 0.68
--- The bright middle is this share of the light's width. The rest is its two edges.
-local CORE, OTHER_CORE = 0.42, 0.3
--- How much of the sky each layer covers, and how much white is in the middle.
-local EDGE_OPACITY, OTHER_EDGE_OPACITY, OTHER_CORE_OPACITY = 0.78, 0.69, 0.9
-local WHITE, OTHER_WHITE = 0.85, 0.5
--- The edges are this dark and this full of color, or a pale line is lost in front of the bright sky.
-local VALUE, SATURATION = 0.48, 0.95
--- Cyan and pale blue are the sky's own colors, so their edge turns to a darker blue: the hues from here to here.
-local SKY_FROM, SKY_TO, BLUE = 0.48, 0.6, { 0.04, 0.17, 0.5 }
--- A color with less than this has no hue to keep, such as the white of the quarry. Its edge is a dark brown.
-local PALE, BROWN = 0.15, { 0.45, 0.24, 0.1 }
--- The sign stands this share of the distance over the foot of the light, so it keeps its place on the screen, over the cliffs.
-local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
--- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
-local CLOSER = 0.85
-
--- Which light belongs to the next place: the closest one that isn't out because the player stands under it. `before` was it so far.
-function SiteBeams.next<K>(distances: { [K]: number }, before: K?): K?
-	local best: K?, least = nil, math.huge
-	for light, distance in distances do
-		if distance > GONE and distance < least then
-			best, least = light, distance
-		end
-	end
-	local kept = if before ~= nil then distances[before] else nil
-	return if kept and kept > GONE and least > kept * CLOSER then before else best
-end
-
-function SiteBeams.width(distance: number, isNext: boolean): number
-	return math.clamp(distance * SHARE * (if isNext then 1 else OTHER_WIDTH), THINNEST, WIDEST)
-end
-
--- From 0, gone, to 1.
-function SiteBeams.strength(distance: number): number
-	return math.round(math.clamp((distance - GONE) / (FULL - GONE), 0, 1) * STEPS) / STEPS
-end
-
-function SiteBeams.core(isNext: boolean): number
-	return if isNext then CORE else OTHER_CORE
-end
-
--- How much of what is behind it a layer covers, from 0 to 1.
-function SiteBeams.opacity(isCore: boolean, isNext: boolean): number
-	if isCore then
-		return if isNext then 1 else OTHER_CORE_OPACITY
-	end
-	return if isNext then EDGE_OPACITY else OTHER_EDGE_OPACITY
-end
-
--- The color of the edges of a light whose place has the color r, g, b.
-function SiteBeams.edge(r: number, g: number, b: number): (number, number, number)
-	local high, low = math.max(r, g, b), math.min(r, g, b)
-	local range = high - low
-	if range < PALE * high then
-		return BROWN[1], BROWN[2], BROWN[3]
-	end
-	local hue = if high == r
-		then ((g - b) / range) % 6 / 6
-		elseif high == g then ((b - r) / range + 2) / 6
-		else ((r - g) / range + 4) / 6
-	if hue >= SKY_FROM and hue <= SKY_TO then
-		return BLUE[1], BLUE[2], BLUE[3]
-	end
-	local function full(part: number): number
-		return VALUE * (1 - SATURATION * (high - part) / range)
-	end
-	return full(r), full(g), full(b)
-end
-
-function SiteBeams.middle(r: number, g: number, b: number, isNext: boolean): (number, number, number)
-	local white = if isNext then WHITE else OTHER_WHITE
-	return r + (1 - r) * white, g + (1 - g) * white, b + (1 - b) * white
-end
-
-function SiteBeams.signHeight(distance: number): number
-	return math.clamp(distance * SIGN_SHARE, SIGN_LOW, SIGN_HIGH)
-end
-
-return SiteBeams
 ]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">BeamsClient</string><ProtectedString name="Source"><![CDATA[--!strict
 -- Keeps the lights over the places of the arena narrow and clear, whether a player looks at them from next to the mast or from
 -- across the map, and puts a sign with the place's name on each. models/map/wrecks.luau makes them and gives each layer a width.
 -- The rules are in `Shared.SiteBeams`.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Rules = require(script.Parent.BeamsRules)
 
 local SiteBeams = {}
@@ -1490,6 +1396,8 @@ local function sign(foot: BasePart, color: Color3): BillboardGui?
 	local board = Instance.new("BillboardGui")
 	board.Name = "PlaceSign"
 	board.LightInfluence = 0
+	-- Or its own light is drawn over the text, and cliffs cut it in half.
+	board.AlwaysOnTop = true
 	board:SetAttribute("Wide", #name * LETTER + 24)
 	local plate = Instance.new("TextLabel")
 	plate.Size = UDim2.fromScale(1, 1)
@@ -1557,7 +1465,7 @@ local function away(light: Light, eye: Vector3): number
 	return Vector3.new(off.X, 0, off.Z).Magnitude
 end
 
-local function show(light: Light, distance: number, isNext: boolean, screen: number)
+local function show(light: Light, distance: number, isNext: boolean, isInside: boolean, screen: number)
 	local width, strength = Rules.width(distance, isNext), Rules.strength(distance)
 	for _, part in light.ring do
 		part.Enabled = isNext
@@ -1590,9 +1498,38 @@ local function show(light: Light, distance: number, isNext: boolean, screen: num
 	if board then
 		local size = math.max(screen / 900, SMALLEST) * (if isNext then NEXT_SIGN else 1)
 		local wide = board:GetAttribute("Wide") :: number
-		board.Enabled = strength > 0
+		board.Enabled = strength > 0 and isInside
 		board.Size = UDim2.fromOffset(math.round(wide * size), math.round(SIGN * size))
 		board.StudsOffsetWorldSpace = Vector3.new(0, Rules.signHeight(distance), 0)
+	end
+end
+
+type Shown = { board: BillboardGui, far: number, spot: Rules.Sign }
+
+-- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones.
+local function arrange(lights: { [Instance]: Light }, camera: Camera)
+	local screen = camera.ViewportSize
+	local signs: { Shown } = {}
+	for _, light in lights do
+		local board = light.sign
+		if board and board.Enabled then
+			local at = camera:WorldToViewportPoint(light.foot.Position + board.StudsOffsetWorldSpace)
+			local wide, high = board.Size.X.Offset, board.Size.Y.Offset
+			if at.Z > 0 and at.X > -wide / 2 and at.X < screen.X + wide / 2 then
+				local spot = { x = at.X, y = at.Y, wide = wide, high = high }
+				table.insert(signs, { board = board, far = if light.isNext then 0 else at.Z, spot = spot })
+			end
+		end
+	end
+	table.sort(signs, function(a: Shown, b: Shown)
+		return a.far < b.far
+	end)
+	local spots: { Rules.Sign } = {}
+	for index, sign in signs do
+		spots[index] = sign.spot
+	end
+	for index, y in Rules.rows(spots, screen.Y) do
+		signs[index].board.SizeOffset = Vector2.new(0, (spots[index].y - y) / spots[index].high)
 	end
 end
 
@@ -1610,21 +1547,171 @@ function SiteBeams.start()
 	for _, foot in CollectionService:GetTagged(TAG) do
 		add(foot)
 	end
+	RunService.PreRender:Connect(function()
+		local camera = workspace.CurrentCamera
+		if camera then
+			arrange(lights, camera)
+		end
+	end)
 	local nextOne: Instance? = nil
 	while true do
 		local camera = workspace.CurrentCamera
 		if camera then
 			local distances: { [Instance]: number } = {}
+			local nearest = math.huge
 			for foot, light in lights do
 				distances[foot] = away(light, camera.CFrame.Position)
+				nearest = math.min(nearest, distances[foot])
 			end
 			nextOne = Rules.next(distances, nextOne)
 			for foot, light in lights do
-				show(light, distances[foot], foot == nextOne, camera.ViewportSize.Y)
+				show(light, distances[foot], foot == nextOne, Rules.isInside(nearest), camera.ViewportSize.Y)
 			end
 		end
 		task.wait(EVERY)
 	end
+end
+
+return SiteBeams
+]]></ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">BeamsRules</string><ProtectedString name="Source"><![CDATA[--!strict
+-- How wide, how clear and in which color the light over a place of the arena is, by how far away the player is. The light and
+-- the sign on it show the way from anywhere on the map, so it's a narrow line in full color from every distance. Up close it
+-- would be a wall of colored glass across the view, so there it goes out: whoever stands under the mast has found the place.
+local SiteBeams = {}
+
+-- Where the middle of a sign is on the screen, and its size, in pixels.
+export type Sign = { x: number, y: number, wide: number, high: number }
+
+-- The light over the next place, with its colored edges, is this share of the distance wide, which is 17 pixels on a screen
+-- 1,600 wide and 900 high. Thinner and paler ones vanished in the sky (2026-12-26). The two bounds are in studs.
+local SHARE, THINNEST, WIDEST = 0.0265, 8, 500
+-- It starts to show from this far on, and shines in full from this far on.
+local GONE, FULL = 500, 900
+-- It changes in this many steps, so most beams don't change at all while a mech walks.
+local STEPS = 10
+-- Six equal lines in the sky say nothing about where to go, so the other lights are narrower: 11 pixels. They are still in full
+-- color, or nobody sees where a place is at all.
+local OTHER_WIDTH = 0.68
+-- The bright middle is this share of the light's width. The rest is its two edges.
+local CORE, OTHER_CORE = 0.42, 0.3
+-- How much of the sky each layer covers, and how much white is in the middle.
+local EDGE_OPACITY, OTHER_EDGE_OPACITY, OTHER_CORE_OPACITY = 0.78, 0.69, 0.9
+local WHITE, OTHER_WHITE = 0.85, 0.5
+-- The edges are this dark and this full of color, or a pale line is lost in front of the bright sky.
+local VALUE, SATURATION = 0.48, 0.95
+-- Cyan and pale blue are the sky's own colors, so their edge turns to a darker blue: the hues from here to here.
+local SKY_FROM, SKY_TO, BLUE = 0.48, 0.6, { 0.04, 0.17, 0.5 }
+-- A color with less than this has no hue to keep, such as the white of the quarry. Its edge is a dark brown.
+local PALE, BROWN = 0.15, { 0.45, 0.24, 0.1 }
+-- The sign stands this share of the distance over the foot of the light, so it keeps its place on the screen, over the cliffs.
+local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
+-- Signs show in front of everything, so they must not show through the walls of the hangar, 16,200 studs from the arena's middle.
+-- Whoever is in the arena has a place closer than this.
+local INSIDE = 6000
+-- A sign stays this share of the screen's height below its top, where Roblox has its own buttons.
+local TOP = 0.07
+-- Signs keep this many pixels between each other, and one that is in the way moves up or down by at most this many rows.
+local GAP, ROWS = 6, 4
+-- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
+local CLOSER = 0.85
+
+-- Which light belongs to the next place: the closest one that isn't out because the player stands under it. `before` was it so far.
+function SiteBeams.next<K>(distances: { [K]: number }, before: K?): K?
+	local best: K?, least = nil, math.huge
+	for light, distance in distances do
+		if distance > GONE and distance < least then
+			best, least = light, distance
+		end
+	end
+	local kept = if before ~= nil then distances[before] else nil
+	return if kept and kept > GONE and least > kept * CLOSER then before else best
+end
+
+function SiteBeams.width(distance: number, isNext: boolean): number
+	return math.clamp(distance * SHARE * (if isNext then 1 else OTHER_WIDTH), THINNEST, WIDEST)
+end
+
+-- From 0, gone, to 1.
+function SiteBeams.strength(distance: number): number
+	return math.round(math.clamp((distance - GONE) / (FULL - GONE), 0, 1) * STEPS) / STEPS
+end
+
+function SiteBeams.core(isNext: boolean): number
+	return if isNext then CORE else OTHER_CORE
+end
+
+-- How much of what is behind it a layer covers, from 0 to 1.
+function SiteBeams.opacity(isCore: boolean, isNext: boolean): number
+	if isCore then
+		return if isNext then 1 else OTHER_CORE_OPACITY
+	end
+	return if isNext then EDGE_OPACITY else OTHER_EDGE_OPACITY
+end
+
+-- The color of the edges of a light whose place has the color r, g, b.
+function SiteBeams.edge(r: number, g: number, b: number): (number, number, number)
+	local high, low = math.max(r, g, b), math.min(r, g, b)
+	local range = high - low
+	if range < PALE * high then
+		return BROWN[1], BROWN[2], BROWN[3]
+	end
+	local hue = if high == r
+		then ((g - b) / range) % 6 / 6
+		elseif high == g then ((b - r) / range + 2) / 6
+		else ((r - g) / range + 4) / 6
+	if hue >= SKY_FROM and hue <= SKY_TO then
+		return BLUE[1], BLUE[2], BLUE[3]
+	end
+	local function full(part: number): number
+		return VALUE * (1 - SATURATION * (high - part) / range)
+	end
+	return full(r), full(g), full(b)
+end
+
+function SiteBeams.middle(r: number, g: number, b: number, isNext: boolean): (number, number, number)
+	local white = if isNext then WHITE else OTHER_WHITE
+	return r + (1 - r) * white, g + (1 - g) * white, b + (1 - b) * white
+end
+
+function SiteBeams.signHeight(distance: number): number
+	return math.clamp(distance * SIGN_SHARE, SIGN_LOW, SIGN_HIGH)
+end
+
+function SiteBeams.isInside(nearest: number): boolean
+	return nearest < INSIDE
+end
+
+-- How high on the screen the middle of each sign goes, so that no sign covers another and none is cut off at the top. `signs`
+-- are in order: the first one stays where it is. A row up comes before a row down, and with no room left it stays, too.
+function SiteBeams.rows(signs: { Sign }, screen: number): { number }
+	local placed: { number } = {}
+	local top = screen * TOP
+	for index, sign in signs do
+		local start = math.max(sign.y, top + sign.high / 2)
+		local function isFree(y: number): boolean
+			for other, at in placed do
+				local besides = signs[other]
+				if
+					math.abs(besides.x - sign.x) < (besides.wide + sign.wide) / 2 + GAP
+					and math.abs(at - y) < (besides.high + sign.high) / 2 + GAP
+				then
+					return false
+				end
+			end
+			return y - sign.high / 2 >= top
+		end
+		local found = start
+		for step = 0, ROWS * 2 do
+			local row = math.ceil(step / 2) * (if step % 2 == 1 then -1 else 1)
+			local y = start + row * (sign.high + GAP)
+			if isFree(y) then
+				found = y
+				break
+			end
+		end
+		placed[index] = found
+	end
+	return placed
 end
 
 return SiteBeams

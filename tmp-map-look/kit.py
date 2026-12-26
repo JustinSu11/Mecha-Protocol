@@ -96,8 +96,14 @@ def write(scripts, texts):
 def shared():
     """Everything of the first arena that isn't uploaded as it is now, but not what only stands there."""
     has = first()
+    # The lights and name signs as they are in the game now.
+    lights = (MAPS.parents[1] / "src/client/SiteBeams.luau").read_text()
+    rules = 'ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SiteBeams")'
+    assert rules in lights
+    beams = {"BeamsClient": lights.replace(rules, "script.Parent.BeamsRules")}
+    beams["BeamsRules"] = (MAPS.parents[1] / "src/shared/SiteBeams.luau").read_text()
     write(
-        {name: has[name] for name in ("shapes", "BeamsRules", "BeamsClient")},
+        {"shapes": has["shapes"], **beams},
         {name: has[name] for name in ("meshes", "screen1", "screen2", "screen3", "screen4", "crowd")},
     )
 
