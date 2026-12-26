@@ -12,7 +12,7 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 - **Made with Codex's own sound generator,** from a text prompt. Not computed in code.
 - **Judged by a subagent that didn't make it,** with [the critic's page](CRITIC.md), again and again until it passes.
 - **Many at once.** Each sound has its own maker and its own critic. [The request](../../docs/HANDOFF.md) says how many and in which order.
-- **Next to the critic's other limits, two for everything that hits, breaks or blows up:** how sharp it starts and how much it rings. [The critic's page](CRITIC.md#what-the-critic-decides) has them.
+- **Next to the critic's other limits, three for everything that hits, breaks or blows up:** how sharp it starts, how much it rings, and that it doesn't come back like a second hit. [The critic's page](CRITIC.md#what-the-critic-decides) has them.
 - **One version, `-g`, for all of them,** also for those that stopped at `-d`. Several takes keep their numbers: `Hit-g-1.ogg`. The generator's own file goes next to it, untouched: `raw/Hit-g-1.ogg`, or whatever format it comes in.
 
 **What he said about the first four, 2026-12-26:**
@@ -24,7 +24,15 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | `PartBreak-g` | "Too sharp also sounds like it was built with code" | New. The tear is part of the blast and not a snap on top of it. Its middle was missing too: 37% of it was one tone at 30 Hz |
 | `Ram-g` | "As quiet as robocraft" | Nothing to do for now. We play the same sound much quieter and ask him again |
 
-If `HeavyHit` or `PartBreak` needs a new version on his page, it is `-h`.
+**What he said about the next seven, 2026-12-26 at 02:10 UTC.** Six stay, so the way we work now is right:
+
+| Sound | Justin | What that means |
+| --- | --- | --- |
+| `Hit-g-2`, `PartBreak-h`, `Kill-g`, `ShieldHit-g`, `Blink-g` | Picked | Done, nothing to change |
+| `Ram-g`, 14 dB quieter | Picked | Done |
+| `HeavyHit-h` | "This sounds like 2 parts a launch and a hit" | New, `HeavyHit-i`. One blow that is the loudest moment, and then it only gets quieter for 2 s |
+
+**From now on he listens once, when all of them are ready.** Justin on 2026-12-26 at 02:11 UTC: "Okay show me the sounds when they're all ready". So nobody hears a mistake early any more, and the critic is the last one before him. If a sound is right at a limit, make another take.
 
 **The 47:**
 
@@ -33,7 +41,7 @@ If `HeavyHit` or `PartBreak` needs a new version on his page, it is `-h`.
 
 **`Arena-g` has music,** because Justin wants it "However robocraft does it" and Robocraft had music in its matches. If he turns it down, there is no music in matches, and the next one is the wind.
 
-**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, which only give two picked explosions a longer ending.
+**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, the longer blasts. He picked those two on 2026-12-26.
 
 ### The 14 he sent back in round 2
 
@@ -49,7 +57,7 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 | `Jammed`, 2 takes, 0.35 s | "Nope these suck you need to find references for your work" | Start over: guns that jam and machines that short out in other games, and recordings of real arcs |
 | `Blink`, 1 s | "Neither" | Start over, with other games than the two further down |
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
-| `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
+| `MortarBurst`, 3 to 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
 **Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. Versions `-e` and `-f` of the 14 stay on his page to compare with. What he sends back comes into this table.
 
