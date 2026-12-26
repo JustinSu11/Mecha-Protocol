@@ -10,6 +10,7 @@ local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
 local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
 local FilmNameCard = require(script.Parent:WaitForChild("FilmNameCard"))
+local FilmPiers = require(script.Parent:WaitForChild("FilmPiers"))
 local FilmSky = require(script.Parent:WaitForChild("FilmSky"))
 local KingpinCrate = require(script.Parent:WaitForChild("KingpinCrate"))
 local KingpinGround = require(script.Parent:WaitForChild("KingpinGround"))
@@ -97,6 +98,7 @@ local function build(stage: FilmKit.Stage): Film
 		spots[i] = { place = places[box.place], low = box.low, high = box.high }
 	end
 	local clearing = FilmClearing.new(stage, spots)
+	local piers = FilmPiers.new(stage, places.yard)
 
 	local lastShot: KingpinShots.Shot? = nil
 	local function draw(seconds: number)
@@ -122,6 +124,7 @@ local function build(stage: FilmKit.Stage): Film
 		camera.FieldOfView = FilmTracks.at(track.cam, x, 7)
 		camera.CFrame = base * FilmTracks.pose(FilmTracks.vec(track.cam, x, 0), FilmTracks.turn(track.cam, x, 3))
 		camera.Focus = camera.CFrame * CFrame.new(0, 0, -60)
+		piers(camera.CFrame.Position, seconds)
 
 		-- The light and the sky.
 		if lastShot ~= shot then

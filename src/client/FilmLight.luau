@@ -150,6 +150,18 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 	}
 end
 
+-- Where the sun stands between two shots, in their own axes, and how bright it is. It changes its place at once, halfway: one that
+-- moves makes every shadow anew, and one that goes through the horizon loses its light in one frame. In the yard only the burning
+-- crate is in sight then. The gun is, so there the sun goes out before and comes back after.
+function FilmLight.sun(one: KingpinShots.Shot, other: KingpinShots.Shot, share: number): (Vector3, number)
+	local from, to = LOOKS[one.name], LOOKS[other.name]
+	local way = if share < 0.5 then from.from.Unit else to.from.Unit
+	if one.place == "void" and from.from ~= to.from then
+		return way, if share < 0.5 then from.sun * (1 - 2 * share) else to.sun * (2 * share - 1)
+	end
+	return way, mix(from.sun, to.sun, share)
+end
+
 -- `pieces` are the groups of the film's own pieces, with surfaces that glow.
 function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder }): Light
 	local kit = stage.kit
@@ -344,9 +356,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local one, other, share = KingpinShots.light(seconds)
 			local from, to = LOOKS[one.name], LOOKS[other.name]
 			hang(from, to)
-			-- A sun that moves makes every shadow of the yard anew, so there it jumps while only the burning crate is in sight.
-			local moved = if one.place == "void" then share else math.round(share)
-			sunFrom(place:VectorToWorldSpace(from.from.Unit:Lerp(to.from.Unit, moved)))
+			local way, sun = FilmLight.sun(one, other, share)
+			sunFrom(place:VectorToWorldSpace(way))
 			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
 			local taken = KingpinShots.taken(seconds)
 			local lit = mix(0.4, 1, FilmKit.clamp((seconds - LIT[1]) / (LIT[2] - LIT[1])))
@@ -365,7 +376,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local ambient = Color3.fromHex(from.ambient):Lerp(Color3.fromHex(to.ambient), share)
 			Lighting.Ambient = ambient
 			Lighting.OutdoorAmbient = ambient
-			Lighting.Brightness = mix(from.sun, to.sun, share) * (if one.place == "yard" then 1 - 0.8 * taken else 1)
+			Lighting.Brightness = sun * (if one.place == "yard" then 1 - 0.8 * taken else 1)
 			Lighting.ColorShift_Top = Color3.fromHex(from.tint):Lerp(Color3.fromHex(to.tint), share)
 			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share)
 			Lighting.EnvironmentDiffuseScale = 0

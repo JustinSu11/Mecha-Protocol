@@ -29,7 +29,14 @@ local function open(path: string): any
 					}
 				end,
 			},
-			Enum = { NormalId = {} },
+			Enum = { NormalId = {}, ZIndexBehavior = {}, Material = {} },
+			Instance = {
+				new = function(): any
+					return {}
+				end,
+			},
+			UDim2 = roblox.UDim2,
+			Vector2 = roblox.Vector2,
 			require = function(name: string): any
 				return stubs[name]
 			end,
@@ -311,6 +318,127 @@ do
 	ground.draw(KingpinShots.SHOTS[1], 1, CFrame.new())
 	for _, part in made do
 		assert(where[part] == away, "a piece of the broken ground lies there before the crate strikes")
+	end
+end
+
+-- The sky hangs on cards, and once more on meshes behind them, for devices that don't draw the cards. Roblox draws a mesh that is half
+-- see-through over the cards, and darker than they are: in Studio on 2026-12-25 the sky blinked where the comet starts to fall. The
+-- approved film gets dark evenly there. So a mesh is there or it isn't.
+do
+	local kit = stubs.FilmKit
+	local shown: { [any]: boolean } = {}
+	local groups: { [string]: any } = {}
+	local meshes: { any } = {}
+	kit.group = function(_, name: string): any
+		groups[name] = { name = name }
+		return groups[name]
+	end
+	kit.show = function(_, group: any, isShown: boolean)
+		shown[group] = isShown
+	end
+	kit.part = function(): any
+		return {}
+	end
+	kit.face, kit.image, kit.dot = kit.part, kit.part, kit.part
+	kit.cardBrightness = function(): number
+		return 1
+	end
+	-- Here a mesh has the color of its share of light.
+	kit.unlit = function(_, share: any): any
+		return share
+	end
+	local camera = { CFrame = CFrame.new() }
+	local sky = open("src/client/FilmSky.luau").new({
+		kit = {
+			frame = CFrame.new(),
+			picture = function() end,
+			pane = function(): any
+				local mesh: any = {}
+				table.insert(meshes, mesh)
+				return mesh
+			end,
+		},
+	}, camera)
+	local day, fall = KingpinShots.SHOTS[1], KingpinShots.SHOTS[2]
+	assert(day.name == "day" and fall.name == "fall", "the film starts with the day and the fall")
+	for i = 0, math.floor(day.long * 60) do
+		sky.behind(day, i / 60)
+		local isBehind = false
+		for _, mesh in meshes do
+			local part = mesh.Parent
+			assert(part.Transparency == 0 or part.Transparency == 1, `a sky is half there at {i / 60} s`)
+			isBehind = isBehind or (part.Parent == groups["Sky-day"] and part.Transparency == 0)
+		end
+		assert(isBehind and shown[groups["Sky-day"]], `the day's sky is missing at {i / 60} s`)
+	end
+	for _, t in { 0, 0.1, 0.2, 0.3 } do
+		sky.behind(fall, t, Vector3.new(0, 1, 0))
+		assert(
+			shown[groups["Sky-night"]] and not shown[groups["Sky-day"]],
+			`the comet falls through two skies at {t} s`
+		)
+	end
+end
+
+-- The sun behind the gun is seen on the metal, and Roblox has no light from one below the horizon. In Studio on 2026-12-25 it sank
+-- through it at 21.03 s, and half of the gun went dark in one picture. So it is out when it changes its place.
+do
+	stubs.FilmTracks, stubs.KingpinLamps, stubs.KingpinLooks = FilmTracks, KingpinLamps, KingpinLooks
+	stubs.KingpinShots, stubs.IndoorLight = KingpinShots, open("src/shared/IndoorLight.luau")
+	local FilmLight = open("src/client/FilmLight.luau")
+	local lastWay, lastStrength = nil :: any, 0
+	for i = math.ceil(17.45 * 60), math.floor(22.29 * 60) do
+		local seconds = i / 60
+		local way, strength = FilmLight.sun(KingpinShots.light(seconds))
+		if lastWay then
+			assert(math.abs(strength - lastStrength) < 0.1, `the gun's sun jumps to {strength} at {seconds} s`)
+			local turned = math.deg(math.acos(math.clamp(way:Dot(lastWay), -1, 1)))
+			assert(turned < 1 or strength + lastStrength < 0.1, `the gun's sun jumps {turned} degrees at {seconds} s`)
+		end
+		lastWay, lastStrength = way, strength
+	end
+end
+
+-- The piers beside the gate. In Studio on 2026-12-25 their pipes jumped from bright to dark when the camera came nearer than 725
+-- studs, and the tower's at 685, and back. docs/maps/giant-bay.md: the gates stand 3,202 studs from the middle of the yard, and a pier
+-- half a bay beside one. The mast's middle lies 18 studs before that line and the tower's 46. The fire hides the mast until
+-- 8.3 s and the tower until 7.85 s, and both are below the picture from 16.4 s on.
+do
+	local FilmPiers = open("src/client/FilmPiers.luau")
+	local half = math.rad(360 / 32 / 2)
+	for name, one in
+		{
+			YardMast = { side = 1, before = 18, changes = 725, seen = 8.3 },
+			YardTower = { side = -1, before = 46, changes = 685, seen = 7.85 },
+		}
+	do
+		local far = 3202 - one.before
+		local stands = Vector3.new(one.side * math.sin(half) * far, 300, math.cos(half) * far - 2642)
+		local pier = nil :: any
+		for _, each in KingpinShots.PIERS do
+			local off = each.at - stands
+			if table.find(each.pieces, name) and math.sqrt(off.X ^ 2 + off.Z ^ 2) < 20 then
+				pier = each
+			end
+		end
+		assert(pier, `{name} isn't one of the film's piers`)
+		local last = nil :: any
+		for i = math.ceil(one.seen * 60), math.floor(16.4 * 60) do
+			local seconds = i / 60
+			local shot = KingpinShots.SHOTS[1]
+			for _, each in KingpinShots.SHOTS do
+				shot = if seconds >= each.at then each else shot
+			end
+			local camera = view(shots[shot.name], (seconds - shot.at) * shots[shot.name].rate).place.Position
+			local at = FilmPiers.at(pier, stands, camera, seconds)
+			local away = math.sqrt((at.X - camera.X) ^ 2 + (at.Z - camera.Z) ^ 2)
+			assert(away < one.changes - 3, `{name} changes its light at {seconds} s, {away} studs away`)
+			assert(at.Y == stands.Y, `{name} leaves the ground at {seconds} s`)
+			assert(not last or (at - last).Magnitude < 3, `{name} jumps at {seconds} s`)
+			last = at
+		end
+		assert(FilmPiers.at(pier, stands, Vector3.new(0, 0, -2000), 3) == stands, `{name} moves before the strike`)
+		assert(FilmPiers.at(pier, stands, Vector3.new(0, 0, -2000), 23) == stands, `{name} isn't back for the letters`)
 	end
 end
 

@@ -162,6 +162,20 @@ local CLEAR: { Box } = {
 	{ place = "out", low = Vector3.new(-1100, 0, -1400), high = Vector3.new(1100, 400, 900) },
 }
 KingpinShots.CLEAR = CLEAR
+-- The piers beside the gate, seen from where the crate lands, and the names of their pieces: see FilmPiers. From one second to the
+-- other they keep within `reach` studs of the camera. Roblox changes their light at about 725 and 685.
+export type Pier = { pieces: { string }, at: Vector3, reach: number, from: number, to: number }
+local PIERS: { Pier } = {
+	{ pieces = { "YardMast" }, at = Vector3.new(312, 0, 526), reach = 716, from = 8.15, to = 16.45 },
+	{
+		pieces = { "YardTower", "YardTowerGlass" },
+		at = Vector3.new(-309, 0, 499),
+		reach = 674,
+		from = 7.75,
+		to = 16.45,
+	},
+}
+KingpinShots.PIERS = PIERS
 -- The moment the crate strikes the ground.
 KingpinShots.HIT = 6.45 + 1.05
 -- The letters light up and the name comes on this clock. The camera is still in the hole when it starts.
