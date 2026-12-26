@@ -1,0 +1,80 @@
+MAPLOOK watch_hill has 57 meshes of its own in memory, 125511 triangles
+MAPLOOK watch_hill all meshes are there
+12505 squares in 278.79319240001496 seconds
+1426 of 61627 hanging columns taken off
+MAPLOOK watch_hill 32 lifts and 96 plates in all have their new picture
+MAPLOOK watch_hill ground written in 280 s
+ground against the map at 3000 places: 2.12 on average, half within 0.02, 95 of 100 within 0.54, worst 583.14
+MAPLOOK watch_hill 11 paints of cars have their new picture
+MAPLOOK watch_hill 12 kinds of wrecks, 98 small things, 8946 pieces
+MAPLOOK watch_hill 8 screens show the new pictures
+MAPLOOK OK watch_hill build, 292 s
+
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill the mech is bot 2 with 5 different parts
+MAPLOOK watch_hill 4 mechs far away have a dark patch under them
+MAPLOOK watch_hill 10 signs have a copy in front of the camera
+MAPLOOK watch_hill shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view air, 7 s
+
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill 1 mechs far away have a dark patch under them
+MAPLOOK watch_hill 8 signs have a copy in front of the camera
+MAPLOOK watch_hill shows hero with 716 small things, 350 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view hero, 7 s
+
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill 2 mechs far away have a dark patch under them
+MAPLOOK watch_hill 5 signs have a copy in front of the camera
+MAPLOOK watch_hill shows place with 709 small things, 281 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view place, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 10 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift4 with 430 small things, 432 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift4, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 8 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift8 with 714 small things, 360 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift8, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 9 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift12 with 675 small things, 257 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift12, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 10 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift16 with 317 small things, 395 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift16, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 8 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift20 with 891 small things, 329 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift20, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 9 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift24 with 990 small things, 336 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift24, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 7 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift28 with 783 small things, 262 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift28, 7 s
+
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill 0 mechs far away have a dark patch under them
+MAPLOOK watch_hill 10 signs have a copy in front of the camera
+MAPLOOK watch_hill shows lift0 with 233 small things, 419 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift0, 7 s
+
+Memory after the build: Studio 13.7 GB, 21.6 GB free on the PC
