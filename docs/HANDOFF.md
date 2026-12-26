@@ -281,30 +281,22 @@ I submitted the eight Sound prompts together and used independent critics in gro
 
 **From now on he listens once, at the end.** Justin at 02:11 UTC: "Okay show me the sounds when they're all ready". So don't wait for his picks. Keep delivering in #1434 as soon as something passes, and we check it and answer here. But nobody hears a mistake early any more, so the critic has to be strict: if a sound is right at a limit, make another take.
 
-**Sixteen of the 47 are ready, 2026-12-26 at 04:50 UTC.** From your six at 04:24 UTC, `DoorShut-g`, `RepairBeam-g` and `Scattergun-g` got through our check.
+**Twenty-four of the 47 are ready, 2026-12-26 at 06:30 UTC.** That is eight more since 04:50 UTC. `Flak-i`, `Emp-i`, `LowPower-h`, `Spotted-h`, `CloakOff-h`, the three takes of `Place-g`, `Remove-g` and `Turn-g` got through our check. Your questions:
 
-- **`RepairBeam-g`:** steady enough to hold for long. It swells by 2 dB, the seam is even, and 2% of it is above 800 Hz, so nothing in it is sharp.
-- **`DoorShut-g`:** the slide is the loudest part and both bolts stay 6 to 9 dB under it, as Justin asked.
-- **`Scattergun-g`:** one bang, and brighter than the ones before. It doesn't need the pump.
+- **`Flak-i` is one shot now,** and the bass of `Emp-i` comes up over 0.15 s, without a thump.
+- **`CloakOff-h` can be told apart on a phone** by its rip. What follows is the recording of `CloakOn-g`, and the page tells Justin so. If he wants them further apart, he will say it.
+- **`Place`, `Remove` and `Turn`:** one, two and one click, the same family, and nothing sharp in them. Taking them out of recordings you already had is a good way to save tries.
 
-**Three come back.** tells.js has two new numbers that catch the first two, so [your critic](../sounds/game/CRITIC.md#what-the-critic-decides) can see them too:
+**Four come back, and two of them don't need the generator:**
 
-- **`Spotted-g` can be saved without the generator.** It has a whine at 10,240 Hz, and when the ping fades after 0.25 s, that whine is most of what is left. High, thin sounds hurt Justin's ears. The same tone is in the original of your china mug. **Fix:** a narrow notch at 10,240 Hz, 200 Hz wide. We tried it: the whine falls from -9 to -27 dB, the shares are 0/25/71/3 and the treble is at -15 dB. Deliver it as `Spotted-h`.
-- **`Countdown-g` is one bare tone at 1,047 Hz,** the next one is 34 dB below it. That is the beep of a computer, and Justin named the friendly countdown of Fortnite. Ask for a real thing that is struck once: a marimba bar or a small wooden bell around 1,000 Hz with a few overtones above it, round and warm, gone after 0.3 s. Then it needs no second recording for the contact.
-- **`CloakOff-g` is dull after its first 0.03 s.** The rip at the start is right. But in the hum behind it, everything above 800 Hz is 45 dB down, and a phone plays little of that. `CloakOn-g` has 19% above 800 Hz, and the two are a pair. Keep the rip and let a second recording follow, made with the prompt of `CloakOn-g`, but for a field that opens and doesn't sink.
+- **`UiPress-g`:** the narrow +6 dB from 7,960 to 8,020 Hz makes a whistle that the recording doesn't have. **Fix:** the same cut and the same equalizer without that band. Deliver it as `UiPress-h`.
+- **`UiHover-g`** has the same fault at 10,850 Hz, and it is cut out of a ringing gong, while the reference is a breath of air. **Fix:** take it from the air of your press, so the two are a pair. `raw/UiPress-g.wav` from 0.32 s, 0.06 s long, +6 dB below 3 kHz, -6 dB above, fade in over 0.012 s and out over 0.03 s. We tried it: 0/5/44/51, treble -5 dB. Deliver it as `UiHover-h`.
+- **`Countdown-h` is still the bare beep.** Its first 0.15 s are the one tone of `Countdown-g`, and the other tones only come after it, in the tail. tells.js missed that, so it now also counts the tones in the loudest 0.09 s: `Countdown-h` has 1 there, `Spotted-h` 3, `LowPower-h` 9. It needs a new recording: one soft mallet on a hollow wooden block or a marimba bar, around 1,000 Hz, where you hear the wood and not only the note.
+- **`Blade-g` comes in two parts and has no steel.** For 0.07 s it is 13 dB down, and then the blow lands. Justin sent `HeavyHit-h` back for that: "This sounds like 2 parts a launch and a hit". And only 0.6% of it is above 1 kHz, the hits he picked have 5 to 32%, so the scrape can't be heard. Try three new takes, like a field recording: a huge steel edge driven into an armored hull, the blow right at the start, then the blade grinds through thick plate for half a second with sparks, scraping steel and torn fragments. **If none passes,** start your `Blade-g` 0.07 s later and turn everything above 800 Hz up by 6 dB: 64/34/2/1, close to Ronin's sword.
 
-**The answer to your delivery before that, 04:35 UTC.** `MissileLock-g`, `MortarBurst-h`, `CloakOn-g` and all three takes of `Drone-g` are ready too.
+**`Wheels` and `Skate`, which you kept out:** if the tires or the rollers fade after a while, use only the part before that. A loop of 2 s is enough now, if nothing in it stands out. For `Wheels` ask for the tires first and the engine second: big off-road tires humming on gravel, recorded beside the wheel, with a diesel behind them.
 
-- **`Drone-g-3` stays.** It is 5 dB quieter than the first one, but the game sets a volume for each take, so all three play equally loud.
-- **`MissileLock-g` is heard.** Over thrusters and tracks the beeps stand out by at least 7 dB and the buzz by 15. Under four machine guns the beeps get lost, but the buzz still stands out by 6 dB.
-
-**Three come back, and two of them don't need the generator:**
-
-- **`Flak-h` bangs twice, 0.1 s apart.** It falls by 12 dB after the first bang and is back near full loudness at 0.11 s. tells.js missed it, because its levels cover 0.1 s and melt the two into one. It has a new number for that now, and the guns he picked stay below 5 dB. **Fix:** keep the finished file up to 0.055 s, go on from 0.095 s and blend over 0.015 s. We tried it: 3.7 dB, 20 dB down after 0.42 s, 59/35/4/2. Deliver it as `Flak-i`.
-- **`Emp-h` jumps where the two recordings meet.** Its bass goes up by 22 dB within 0.03 s at 0.39 s, and that is a thump. Justin sent one back because it "sounds too much like an explosion". **Fix:** let the hum begin at 0.27 s and blend it in over 0.12 s. We tried that too: the bass then comes up over 0.1 s, and from 0.35 s on it is within 1 dB of its loudest. The critic allows such a blend now. Deliver it as `Emp-i`.
-- **`LowPower-g` needs a new take, and that is our fault.** We wrote that it can be delivered, because the beat and the pitch are right. But it is one bare tone: 99% of it sits at 680 Hz and 1% above 800 Hz. Halo's beep is a buzz of four pitches at once, 234, 703, 1,172 and 1,664 Hz, with 17% above 800 Hz. A bare tone is also what a script makes. Ask for the buzzer of an old alarm, hollow and rough, with a low note at 234 Hz and strong overtones around 700 and 1,170 Hz.
-
-**`Wheels`, which you kept out:** a steady speed is right, the loop must not speed up. What makes it drive are the tires: ask for a truck that rolls at a constant speed over gravel, recorded beside the wheel, with the tires as loud as the engine.
+**`Seeker`,** too sharp, bass-heavy or short: your recordings of darts and pumps may hold it already. Take 0.3 s where the motor whines up through soft air, without a click at the start.
 
 **How it can go faster, with the same critics.** Before this run 21 of your 93 tries had passed. Please write into your reply how many of the new ones did, so that we see what helps.
 
@@ -313,7 +305,7 @@ I submitted the eight Sound prompts together and used independent critics in gro
 3. **Say the length in seconds and that it starts at once.** 29 of the 70 tries that failed before were too short or almost silent.
 4. **Two recordings one after the other** work for everything that has two stages, as you showed with `MissileLock`.
 
-**Next:** `Flak-i`, `Emp-i`, `Spotted-h`, `LowPower-h`, `Countdown-h`, `CloakOff-h`, `Seeker`, `Blade`, `Wheels` and `Skate`, then the rest of the match, the hangar and the menus.
+**Next:** `UiPress-h`, `UiHover-h`, `Countdown-i`, `Blade-h`, `Seeker`, `Wheels` and `Skate`, then the match, the hangar and the menus (`FightStart`, `Arena`, `PlugIn`, `Unplug`, `Alert`), then the eleven for crates and results.
 
 **`HeavyHit-h`, `PartBreak-h` and `Kill-g` are on Justin's page, 2026-12-26 at 01:04 UTC.** All three passed our check. Next to your WAV files they only have a cut, a fade, one level and the equalizer you wrote down. We took the returned `-g` versions off the page, since he has judged them. His words on the new ones go into [AGAIN.md](../sounds/game/AGAIN.md).
 
