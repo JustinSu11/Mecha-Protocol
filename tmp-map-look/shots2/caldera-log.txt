@@ -43,4 +43,19 @@ MAPLOOK OK caldera view lift28, 6 s
 MAPLOOK caldera 1 lifts are up
 MAPLOOK caldera shows lift0 with 512 small things, 88 patches of grass and 1 mechs, 1920 x 1080
 MAPLOOK OK caldera view lift0, 6 s 
-Memory after the build: Studio 13.2 GB, 16.6 GB free on the PC
+176 178
+MAPLOOK WRONG caldera ping, 0 s user_MapLook_caldera.rbxmx.MechaMapLook_caldera.Main:507: there is no step ping
+user_MapLook_caldera.rbxmx.MechaMapLook_caldera.
+MAPLOOK fairground is busy
+cells 324525374
+MAPLOOK caldera has 24 meshes of its own in memory, 44034 triangles
+MAPLOOK caldera all meshes are there
+12505 squares in 426.78773850004654 seconds
+14095 of 608576 hanging columns taken off
+MAPLOOK caldera 32 lifts have their plates and lids
+MAPLOOK caldera ground written in 430 s
+ground against the map at 3000 places: 2.58 on average, half within 0.01, 95 of 100 within 0.69, worst 582.34
+MAPLOOK caldera 12 kinds of wrecks, 69 small things, 4434 pieces
+MAPLOOK caldera 8 screens show the new pictures
+MAPLOOK OK caldera build, 438 s 
+Memory after the build: Studio 13.8 GB, 16.3 GB free on the PC
