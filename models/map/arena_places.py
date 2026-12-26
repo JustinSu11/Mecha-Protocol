@@ -3,6 +3,7 @@
     python3 arena_places.py giant <giant.npy>                    where the fallen giant's solid boxes are, for arena_land.py
     python3 arena_places.py fixed <land.npz> <wrecks.json>       the giant, the scrap walls and the rocks
     python3 arena_places.py faces <land.npz> <wrecks.json>       which way the mech on each lift looks, written into the land
+    python3 arena_places.py trails <land.npz> <wrecks.json>      only the ways to the places again, after `fixed`
     python3 arena_places.py check <land.npz> <wrecks.json> <0-3> every wreck at every site and turn, a quarter at a time
 
 `fixed` adds the places to what wrecks.py wrote, under "fixed", for wrecks.luau. All places here are studs on the map of
@@ -1684,6 +1685,327 @@ def faces(land, path, file):
     np.savez_compressed(file, **{**kept, "faces": np.array(turns, float)})
 
 
+# --- the way to a place --------------------------------------------------------------------------------------------------
+# From most lifts rock hides every place, so its own things lie along the way to it. Which wreck stands at a site is new in every
+# match, so this file only finds the spots of each site, and every wreck has a kit of five groups for them. The game puts the kit
+# of the wreck that it picked for a site on the spots of that site. The small things in them hold no mech up.
+#
+# Each thing: what it is, its paint, how many meters it is to the right and farther away as one comes from the lift, how far it is
+# turned and how far it leans, in degrees.
+# `gate` stands in view of a lift, `way` and `more` take turns along the way, `near` is the last one, and `mark` stands high up at
+# the rim of the place. The highest thing of a gate has to be one that no other kit has there, or has in another company.
+KITS = {
+    "ContainerYard": {
+        "gate": (("cans_high", "orange", -10, 2, 8), ("cans3", "red", 4, 3, -6), ("quay_crane", "ochre", 0, 17, 200, 5), ("cans_high2", "teal", 18, 0, 24), ("box", "orange", -20, -7, 62), ("box2", "bone", 9, -9, -34)),
+        "way": (("cans_high2", "orange", -6, 3, 14), ("cans_low", "red", 9, 0, -20), ("box", "teal", 1, -9, 75)),
+        "more": (("cans3", "teal", -7, 0, -12), ("cans2", "ochre", 7, 5, 6), ("truck_red", "orange", 3, -9, 30)),
+        "near": (("cans_high", "red", -13, 4, 4), ("cans", "teal", 1, 6, -4), ("cans_high2", "bone", 15, 3, 10), ("cans_low2", "orange", -4, -8, 32), ("street_lamp", "orange", 22, -3, 90)),
+        "mark": (("quay_crane", "ochre", 0, 0, 24, 4), ("cans_high", "orange", -13, -3, 80)),
+    },
+    "PowerPlant": {
+        "gate": (("pylon", "red", 0, 9, 20), ("stack_pipe", "bone", -14, 6, 0), ("cooler", "bone", -15, -4, 6), ("transformer", "sage", 4, -3, 0), ("transformer", "sage", 16, -1, 0), ("pylon", "red", 24, 16, 20, 7)),
+        "way": (("pylon", "red", 0, 4, 30), ("transformer", "sage", 9, -3, 12), ("transformer", "sage", -9, -4, -8)),
+        "more": (("pylon", "red", 2, 4, 10, -9), ("cooler", "bone", -10, -2, 20)),
+        "near": (("stack_pipe", "bone", -9, 7, 0), ("stack_pipe", "bone", -3, 9, 0), ("cooler", "teal", 9, 3, 0), ("transformer", "sage", -5, -5, 0), ("transformer", "sage", 6, -7, 0)),
+        "mark": (("stack_pipe", "bone", -3, 0, 0), ("stack_pipe", "bone", 3, 2, 0), ("pylon", "red", 14, -2, 60)),
+    },
+    "TankFarm": {
+        "gate": (("tall_tank", "ochre", -13, 4, 0), ("tall_tank", "red", -1, 8, 90), ("ball", "bone", 13, 5, 0), ("pipes", "ochre", 3, -7, 6), ("flood_mast", "slate", 23, 9, 200)),
+        "way": (("tall_tank", "ochre", -5, 3, 30), ("tankcar", "bone", 7, -3, 24)),
+        "more": (("ball", "bone", 0, 2, 0), ("pipes", "ochre", 6, -8, 12)),
+        "near": (("tank", "red", -11, 4, 0), ("tall_tank", "ochre", 9, 7, 0), ("tall_tank", "red", 20, 3, 0), ("pipes", "ochre", 7, -7, 0)),
+        "mark": (("tall_tank", "red", -6, 0, 0), ("tall_tank", "ochre", 6, 1, 50), ("flood_mast", "slate", 0, 9, 180)),
+    },
+    "CrushedCars": {
+        "gate": (("car_pole", "ochre", 0, 6, 0), ("bus", "red", -12, -2, 28), ("van", "teal", 11, 2, -40), ("sedan", "ochre", 6, -7, 70), ("sedan", "red", -4, -8, 10), ("sedan", "slate", 17, -5, 160)),
+        "way": (("bus", "ochre", -4, 3, 60, 0), ("sedan", "teal", 5, -2, 20), ("sedan", "red", -3, -6, 100), ("van", "bone", 10, 4, -15)),
+        "more": (("car_pole", "red", 0, 3, 40, 8), ("sedan", "bone", 8, -3, 35), ("van", "ochre", -8, -3, 80)),
+        "near": (("car_pole", "teal", -5, 7, 80), ("bus", "teal", 7, 3, 15), ("bus", "red", 9, -4, -8), ("sedan", "ochre", -6, -5, 50), ("van", "red", -13, 1, 0), ("dumper", "ochre", 21, 0, 110)),
+        "mark": (("car_pole", "ochre", 0, 0, 20), ("bus", "red", 7, -5, 70)),
+    },
+    "Quarry": {
+        "gate": (("stone_belt", "ochre", 0, 7, 0), ("dumper", "ochre", -12, -5, 20), ("digger", "ochre", 14, -4, 200), ("silo", "bone", -18, 7, 0)),
+        "way": (("dumper", "ochre", -5, 0, 40), ("digger", "ochre", 7, 3, 150)),
+        "more": (("silo", "bone", -4, 4, 0), ("silo", "bone", 3, 5, 0), ("dumper", "ochre", 3, -5, -25)),
+        "near": (("stone_belt", "ochre", -4, 8, 20), ("digger", "ochre", -10, -5, 30), ("dumper", "ochre", 5, -6, -10), ("dumper", "ochre", 17, -2, 60)),
+        "mark": (("stone_belt", "ochre", 0, 0, 0), ("silo", "bone", 10, 7, 0)),
+    },
+    "Town": {
+        "gate": (("church", "teal", 0, 13, 0), ("house", "brick", -20, 1, 12), ("house3", "chalk", 16, -2, -10), ("cottage", "plaster", -4, -4, 4), ("street_lamp", "slate", 6, -9, 90), ("sedan", "red", -13, -10, 20), ("garden", "orange", 30, 2, 0)),
+        "way": (("house2", "plaster", -8, 3, 8), ("cottage2", "brick", 9, 0, -14), ("street_lamp", "slate", 0, -7, 90)),
+        "more": (("watertower", "mark_turquoise", -5, 5, 0), ("cottage3", "chalk", 7, 0, 10), ("pole", "bone", 17, -4, 0, 8)),
+        "near": (("house3", "brick", -17, 4, 0), ("shop", "ochre", 0, 5, 4), ("house", "chalk", 18, 3, -8), ("street_lamp", "slate", -8, -6, 90), ("street_lamp", "slate", 9, -6, 90), ("van", "teal", 2, -9, 5)),
+        "mark": (("church", "teal", 0, 0, 0), ("cottage", "brick", -17, -5, 20)),
+    },
+    "Harbor": {
+        "gate": (("stern", "teal", -9, 5, 14, 9), ("quay_crane", "ochre", 13, 13, 190, 7), ("boat", "bone", 11, -4, 24, 14), ("cans", "red", -24, -5, 40)),
+        "way": (("tug", "orange", 0, 3, 24, 10), ("boat", "ochre", 5, -8, -10, 12)),
+        "more": (("bow", "teal", -3, 3, 40, 8), ("cans_low", "red", 12, -3, 10)),
+        "near": (("tug", "slate", -13, 5, -12, 9), ("quay_crane", "ochre", 5, 11, 170), ("boat", "red", 4, -5, 30, 13), ("boat", "bone", 17, -2, 60, -12), ("cans3", "teal", 21, 9, 4)),
+        "mark": (("quay_crane", "ochre", 0, 0, 180, 6), ("boat", "red", -10, -5, 40, 12)),
+    },
+    "BuildingSite": {
+        "gate": (("mast_crane", "ochre", -4, 11, 15), ("frame_house", "teal", 9, 5, 6), ("frame_house2", "orange", -15, 3, -4), ("cabin", "mark_pink", 1, -8, 14), ("dumper", "ochre", 22, -6, 40)),
+        "way": (("frame_house2", "slate", -3, 3, 20), ("cabin", "mark_pink", 9, -4, 70)),
+        "more": (("frame_house_down", "teal", 0, 3, 10), ("dumper", "ochre", 10, -6, 130)),
+        "near": (("mast_crane", "ochre", 0, 12, 200), ("frame_house_sag", "teal", -12, 3, 0), ("frame_house", "orange", 9, 4, 0), ("cabin", "mark_pink", -2, -8, 0), ("digger", "ochre", 13, -8, 25)),
+        "mark": (("mast_crane", "ochre", 0, 0, 0), ("frame_house", "orange", -8, -7, 10)),
+    },
+    "Refinery": {
+        "gate": (("oven", "red", -10, 6, 8), ("column", "bone", 5, 8, 0), ("column", "sage", 11, 6, 0), ("stack_pipe", "bone", 18, 9, 0), ("pipes", "teal", 6, -5, 4), ("pipes", "sage", -8, -7, -5)),
+        "way": (("column", "bone", -3, 3, 0), ("column", "sage", 3, 5, 0), ("pipes", "teal", 1, -5, 14)),
+        "more": (("pipes", "sage", -8, 0, 6), ("pipes", "teal", 6, 1, 2), ("column", "bone", 14, 5, 0, 12)),
+        "near": (("oven", "red", 9, 6, 0), ("column", "sage", -6, 6, 0), ("column", "bone", -12, 5, 0), ("stack_pipe", "bone", -2, 10, 0), ("pipes", "sage", -8, -6, 0), ("pipes", "teal", 6, -7, 0)),
+        "mark": (("oven", "red", 0, 0, 0), ("stack_pipe", "bone", -14, 0, 0), ("column", "sage", 14, 0, 0)),
+    },
+    "Antennas": {
+        "gate": (("dish", "bone", -12, 3, 100), ("dish", "bone", 3, 8, 80), ("dish", "teal", 17, 3, 90), ("pylon", "bone", -3, 17, 0), ("cabin", "slate", 7, -6, 10)),
+        "way": (("dish", "bone", 0, 3, 70), ("cabin", "slate", 9, -4, 30)),
+        "more": (("dish", "teal", -6, 2, 120, 20), ("dish", "bone", 9, 5, 60)),
+        "near": (("dish", "bone", -16, 5, 90), ("dish", "bone", -1, 6, 90), ("dish", "teal", 14, 5, 90), ("transformer", "sage", 6, -7, 5)),
+        "mark": (("dish", "bone", -7, 0, 90), ("pylon", "bone", 6, 3, 30)),
+    },
+    "RobotWreck": {
+        "gate": (("mech_hand", "ochre", -4, 6, 0), ("mast_crane", "ochre", 10, 14, 190, 8), ("digger", "ochre", 13, -3, 160), ("truck_blue", "teal", -14, -6, 24)),
+        "way": (("mech_hand", "sage", 0, 3, 40, 14), ("digger", "ochre", 11, -3, 120)),
+        "more": (("mech_hand", "red", -2, 3, 90, -18), ("truck_ochre", "red", 9, -5, 12)),
+        "near": (("mech_hand", "ochre", -11, 6, 20, 6), ("mech_hand", "red", 9, 7, 200, -10), ("digger", "ochre", 0, -5, 40), ("cabin", "ochre", 16, -5, 0)),
+        "mark": (("mech_hand", "ochre", 0, 0, 0), ("mast_crane", "ochre", 9, 5, 200, 6)),
+    },
+    "TrainWreck": {
+        "gate": (("watertower", "mark_green", 11, 9, 0), ("engine", "red", -12, 1, 14), ("boxcar", "orange", 5, -3, -8), ("tankcar", "bone", 19, 0, 34), ("boxcar", "teal", -7, 8, 70), ("street_lamp", "red", -1, 4, 0)),
+        "way": (("boxcar", "teal", -5, 2, 24), ("opencar", "orange", 8, -2, -16), ("tankcar", "ochre", 0, 8, 80)),
+        "more": (("tankcar", "bone", -6, 0, 40), ("boxcar", "orange", 6, 3, 8), ("street_lamp", "red", 0, -6, 90)),
+        "near": (("engine", "ochre", -13, 3, 4), ("boxcar", "orange", 4, 2, -5), ("opencar", "red", 20, 4, 18), ("boxcar", "teal", 5, 9, 12), ("watertower", "mark_green", -8, 13, 0)),
+        "mark": (("watertower", "mark_green", 0, 0, 0), ("boxcar", "orange", -13, -4, 60)),
+    },
+}  # fmt: skip
+# How much room a group needs around its middle, and how far one group is from the next and from one of another place.
+GROUP, APART, OTHERS = 30, 95, 140
+# The lowest highest thing of a gate, a tank of 37 studs, and the highest one of most marks, 72 studs: on the map.
+LOW_TOP, HIGH_TOP = 14.8, 29
+# 40 lines of a picture with 900.
+CLEAR = 40 / 900 * 2 * math.tan(math.radians(35))
+
+
+def rises(height, eye, spots, high):
+    """How much of a thing that is `high` shows at each of the spots, as a share of how far it is from the eye."""
+    x, y, z = eye
+    away = spots - (x, y)
+    gap = np.hypot(*away.T)
+    along = np.linspace(0.08, 0.96, 90)
+    at = lambda px, py: height[
+        np.clip(((py + RADIUS) / CELL + 0.5).astype(int), 0, len(AXIS) - 1),
+        np.clip(((px + RADIUS) / CELL + 0.5).astype(int), 0, len(AXIS) - 1),
+    ]
+    line = at(x + away[:, :1] * along, y + away[:, 1:] * along)
+    hidden = ((line - z) / (gap[:, None] * along)).max(1)
+    foot = (at(*spots.T) - z) / gap
+    return np.maximum(foot + high / gap - np.maximum(hidden, foot), 0)
+
+
+def routes(land, closed):
+    """The way from each lift to each site for a mech of normal size, as places on the map. It keeps to the roads where it can."""
+    ground = open_ground(closed, SMALL)
+    index = np.full(ground.shape, -1)
+    index[ground] = np.arange(ground.sum())
+    slow = np.where(land.road[::3, ::3] < 60, 1.0, 1.6)
+    starts, ends, studs = [], [], []
+    rows, columns = ground.shape
+    for down, right in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        here = slice(0, rows - down), slice(max(-right, 0), columns - max(right, 0))
+        there = slice(down, rows), slice(max(right, 0), columns + min(right, 0))
+        both = (index[here] >= 0) & (index[there] >= 0)
+        starts.append(index[here][both])
+        ends.append(index[there][both])
+        studs.append(STEP * math.hypot(down, right) * (slow[here] + slow[there])[both] / 2)
+    count = int(ground.sum())
+    graph = sparse.csr_matrix((np.concatenate(studs), (np.concatenate(starts), np.concatenate(ends))), (count, count))
+    spots = np.argwhere(ground)[:, ::-1] * STEP - RADIUS
+    nearest = lambda x, y: int(np.argmin(np.hypot(*(spots - (x, y)).T)))
+    lifts = [nearest(x, y) for x, y in land.pads]
+    sites = [nearest(x, y) for x, y, *_ in land.sites]
+    far, before = dijkstra(graph, directed=False, indices=sites, return_predecessors=True)
+    for lift, start in enumerate(lifts):
+        for site in range(len(sites)):
+            way = [start]
+            while before[site, way[-1]] >= 0:
+                way.append(before[site, way[-1]])
+            yield lift, site, spots[way] if np.isfinite(far[site, start]) else None
+
+
+def put_trails(land, fixed, faces):
+    """The spots for the things of a place: 3 to 5 groups along the way from each lift, the first one in its view, and one mark high up
+    at the rim. Every spot is level, off the roads and off the way, and free of what stands there. `faces` is which way each lift looks.
+    In a narrow canyon the way fills the ground, so a lift behind one gets fewer groups."""
+    height = with_pieces(land, fixed)
+    across, along = np.meshgrid(AXIS, AXIS)
+    stands = height - land.height > 2
+    for x, y, *_ in land.sites:
+        stands[np.hypot(across - x, along - y) < 150] = True
+    rocky = np.zeros_like(stands)
+    free = ~stands & (land.road > 50) & (np.hypot(across, along) < RADIUS - 150)
+    for x, y, *_ in land.sites:
+        free &= np.hypot(across - x, along - y) > 300
+    for x, y in land.pads:
+        free &= np.hypot(across - x, along - y) > 118
+    for place in fixed:
+        if place["piece"].startswith(("Rubble", "Bank", "Boulder", "RoadScrap", "DeadTree", "FallenPlate")):
+            x, y = place["at"][0] / wrecks.GROW, -place["at"][2] / wrecks.GROW
+            row, column = (int((v + RADIUS) / CELL) for v in (y, x))
+            free[max(row, 0) : row + 2, max(column, 0) : column + 2] = False
+        elif "set" in place:  # with_pieces leaves the rocks in the cliffs out, but nothing may stand in one
+            x, height_, z, *turned = place["at"]
+            flip = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)])
+            rows = flip.T @ np.array(turned).reshape(3, 3) @ flip
+            at = Matrix.Translation((x / wrecks.GROW, -z / wrecks.GROW, height_ / wrecks.GROW)) @ Matrix(rows.tolist()).to_4x4()
+            wide, high, deep = place["scale"]
+            for x, y, radius, top in land.circles(corners(wrecks.solids(place["piece"], at, (wide, deep, high)))):
+                row, column = (int((v + RADIUS) / CELL) for v in (y, x))
+                if top > land.at(x, y) + 4:
+                    rocky[max(row - 4, 0) : row + 6, max(column - 4, 0) : column + 6] = True
+    # The arms of a dead mech reach farther than what with_pieces takes it for.
+    free &= ~rocky & (ndimage.distance_transform_edt(~stands) * CELL > 20)
+
+    def places_for(steepest, least):
+        """Spots on ground that is no steeper, with that much room around each, and how much it is."""
+        room = ndimage.distance_transform_edt(free & (land.slope < steepest)) * CELL
+        found = np.argwhere(room >= least)[::3]
+        return found[:, ::-1] * CELL - RADIUS, room[tuple(found.T)]
+
+    cells, space = places_for(11, GROUP * 0.7)
+    small, beside = places_for(14, GROUP * 0.5)
+    ways_to = {}
+    for lift, site, way in routes(land, land.closed | stands[::3, ::3]):
+        if way is not None:
+            ways_to.setdefault(lift, {})[site] = way
+    placed = []  # x, y, site, group, and from where one comes
+
+    def fits(spots, site):
+        """Whether each spot is far enough from the groups that are there."""
+        good = np.ones(len(spots), bool)
+        for x, y, own, *_ in placed:
+            good &= np.hypot(*(spots - (x, y)).T) > (APART if own == site else OTHERS)
+        return good
+
+    def along_way(way):
+        steps = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(way, axis=0).T))])
+        return steps, steps[-1]
+
+    told, chosen = [], {}
+    for lift, (x, y) in enumerate(land.pads):
+        face = math.radians(faces[lift])
+        eye = (x - CAMERA_BACK * math.cos(face), y - CAMERA_BACK * math.sin(face), land.at(x, y) + CAMERA_UP)
+        gap = np.hypot(*(cells - eye[:2]).T)
+        aside = np.degrees((np.arctan2(*(cells - eye[:2]).T[::-1]) - face + math.pi) % (2 * math.pi) - math.pi)
+        seen = (gap > 195) & (gap < 460) & (np.abs(aside) < 45) & (np.abs(aside) > 9)
+        spots, wide = cells[seen], space[seen]
+        low, high = (rises(height, eye, spots, top) / CLEAR for top in (LOW_TOP, HIGH_TOP))
+        worth = np.minimum(low, 1.25) * 3 + np.minimum(high, 2.2) - np.abs(aside[seen]) / 90 + np.minimum(wide / GROUP, 1.3)
+        # A tight spot, or one from which a low thing doesn't show enough, only where a lift has no better one.
+        worth -= (wide < GROUP * 0.95) * 3.0 + (low < 1.08) * 3.0
+        best = None
+        for site, way in ways_to.get(lift, {}).items():
+            steps, long = along_way(way)
+            tree = cKDTree(way)
+            off_way = tree.query(spots)[0]
+            # Not every way leads to the same place.
+            shared = sum(own == site and group == "gate" for _, _, own, group, _ in placed)
+            value = worth - np.maximum(off_way - 60, 0) / 130 - long / 900 - shared * 0.22
+            value -= (off_way < 34) * 9 + ~fits(spots, site) * 50.0
+            if len(value) and (best is None or value.max() > best[0]):
+                best = value.max(), site, int(value.argmax()), way
+        # Another lift may have a group of the same place in view already.
+        if best is None or best[0] < -9:
+            told.append(f"{lift}: NO ROOM")
+            continue
+        _, site, index, way = best
+        placed.append((*spots[index], site, "gate", eye[:2]))
+        chosen[lift] = site, way, tuple(spots[index])
+        told.append(f"{lift}: site {site + 1}, {low[index] * 40:.0f} to {high[index] * 40:.0f} lines")
+    print("the first group of each lift:", "; ".join(told))
+    # The shortest ways first: the longer ones run into them.
+    for lift, (site, way, gate) in sorted(chosen.items(), key=lambda one: len(one[1][1])):
+        steps, long = along_way(way)
+        start = steps[int(np.argmin(np.hypot(*(way - gate).T)))]
+        inside = np.hypot(*(way - land.sites[site][:2]).T) < 330
+        end = steps[inside.argmax()] if inside.any() else long
+        count = int(np.clip(round((end - start) / 170), 2, 4))
+        for number in range(1, count + 1):
+            # Each gap is a fifth shorter than the one before.
+            share = (1 - 0.8**number) / (1 - 0.8**count)
+            middle = start + (end - start) * share
+            here = way[int(np.searchsorted(steps, middle).clip(0, len(way) - 1))]
+            back = way[int(np.searchsorted(steps, max(middle - 170, 0)).clip(0, len(way) - 1))]
+            if any(own == site and math.dist((a, b), here) < APART for a, b, own, *_ in placed):
+                continue
+            close = np.hypot(*(small - here).T) < 190
+            close[close] &= fits(small[close], site) & (cKDTree(way).query(small[close])[0] > 34)
+            if not close.any():
+                continue
+            eye = (*back, land.at(*back) + CAMERA_UP)
+            shown = np.minimum(rises(height, eye, small[close], LOW_TOP) / CLEAR, 2)
+            value = shown - np.hypot(*(small[close] - here).T) / 80 + np.minimum(beside[close] / GROUP, 1)
+            group = "near" if number == count else ("way", "more")[number % 2]
+            placed.append((*small[close][int(value.argmax())], site, group, tuple(back)))
+    counts = []
+    for site, way, _ in chosen.values():
+        near = cKDTree(way)
+        counts.append(sum(own == site and near.query((x, y))[0] < 170 for x, y, own, *_ in placed))
+    print("groups along the way of each lift:", dict(zip(chosen, counts)))
+    # A mark may stand on a ledge that no mech gets to: it only has to be seen.
+    ledge = (land.slope < 9) & ~stands & ~rocky
+    ledges = np.argwhere(ndimage.distance_transform_edt(ledge) * CELL > GROUP * 0.8)[::2]
+    ledges = ledges[:, ::-1] * CELL - RADIUS
+    eyes = [
+        (x - CAMERA_BACK * math.cos(face), y - CAMERA_BACK * math.sin(face), land.at(x, y) + CAMERA_UP, face)
+        for (x, y), face in zip(land.pads, np.radians(faces))
+    ]
+    for site, (x, y, *_) in enumerate(land.sites):
+        gap = np.hypot(*(ledges - (x, y)).T)
+        spots = ledges[(gap > 296) & (gap < 470)]
+        spots = spots[
+            fits(spots, site)
+            & (land.road[tuple(((spots[:, ::-1] + RADIUS) / CELL).astype(int).T)] > 48)
+            & (cKDTree(land.pads).query(spots)[0] > 130)
+        ]
+        value = np.array([land.at(*spot) for spot in spots]) / 400
+        for a, b, z, face in eyes:
+            aside = (np.arctan2(spots[:, 1] - b, spots[:, 0] - a) - face + math.pi) % (2 * math.pi) - math.pi
+            value += np.minimum(rises(height, (a, b, z), spots, HIGH_TOP) / CLEAR, 1.2) * (np.abs(aside) < 0.85)
+        if len(spots):
+            spot = spots[int(value.argmax())]
+            nearest = land.pads[int(np.argmin(np.hypot(*(land.pads - spot).T)))]
+            placed.append((*spot, site, "mark", tuple(nearest)))
+    found = []
+    for x, y, site, group, comes in placed:
+        way = math.atan2(y - comes[1], x - comes[0]) - math.pi / 2
+        at = wrecks.frame(Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
+        found.append(game({"at": at, "site": site + 1, "group": group}))
+    print(len(found), "groups of a place's own things:", [sum(one["site"] == n + 1 for one in found) for n in range(len(land.sites))])
+    return {"spots": found, "kits": {wreck: {group: kit(things) for group, things in groups.items()} for wreck, groups in KITS.items()}}
+
+
+def kit(things):
+    """One group as the lists of small things in wrecks.json have it."""
+    listed, meter = [], wrecks.METER[0][0]
+    for piece, paint, x, y, turned, *lean in things:
+        # A little into the ground, which is never quite level.
+        frame = Matrix.Translation((x * meter, y * meter, -0.35 * meter)) @ Matrix.Rotation(math.radians(turned), 4, "Z")
+        frame = frame @ Matrix.Rotation(math.radians(lean[0] if lean else 0), 4, "X")
+        listed.append(game({"piece": piece, "at": wrecks.frame(frame), "paint": paint}))
+    return listed
+
+
+def trails(land, path):
+    """Adds the ways to the places to a wrecks.json that has its places already."""
+    with open(path) as file:
+        listed = json.load(file)
+    listed["trails"] = put_trails(land, listed["fixed"], land.faces)
+    with open(path, "w") as file:
+        json.dump(listed, file, separators=(",", ":"))
+
+
 def game(place):
     """A place in studs of the game."""
     return {**place, "at": [round(v * wrecks.GROW, 3) for v in place["at"][:3]] + place["at"][3:]}
@@ -1759,6 +2081,7 @@ def fix(land, path):
         for solid in standing(land, listed["fixed"])
         for block in low_gaps.fillers(solid, ground_of(land))
     ]
+    listed["trails"] = put_trails(land, listed["fixed"], turns if land.faces is None else land.faces)
     print(len(listed["fillers"]), "blocks close the gaps that a small mech could get stuck in")
     with open(path, "w") as file:
         json.dump(listed, file, separators=(",", ":"))
@@ -1854,6 +2177,8 @@ def main(task, *paths):
         fix(Land(paths[0]), paths[1])
     elif task == "faces":
         faces(Land(paths[0]), paths[1], paths[0])
+    elif task == "trails":
+        trails(Land(paths[0]), paths[1])
     elif task == "check":
         check(Land(paths[0]), paths[1], int(paths[2]))
     else:
