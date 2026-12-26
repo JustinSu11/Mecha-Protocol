@@ -60,8 +60,8 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shade at the foot of large things: the road's color, two steps darker. The other maps bring theirs.
--- Roblox draws Concrete, Brick, Pavement and WoodPlanks as hard cubes, which are dark stairs on a slope.
+-- The shade at the foot of large things: the road's color, two steps darker. The other maps bring theirs. Snow and leafy grass only
+-- lend their smooth shape: Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of every slope.
 KINDS[SHADE] = KINDS[SHADE] or { material = Enum.Material.Snow, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
 KINDS[DARKEST] = KINDS[DARKEST]
 	or { material = Enum.Material.LeafyGrass, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
