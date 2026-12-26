@@ -105,6 +105,8 @@ export type Place = {
 	at: { number },
 	scale: { number }?,
 	tint: number?,
+	-- True for a rock that is set into a cliff: it stands exactly there.
+	set: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -588,7 +590,8 @@ return function(
 			if group == "rock" and place.scale and place.scale[1] < SMALL_BOULDER then
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
 			end
-			if group == "rock" or group == "tree" or group == "plant" then
+			-- A rock that is set into a cliff already stands where it belongs.
+			if not place.set and (group == "rock" or group == "tree" or group == "plant") then
 				at = seated(at, model, group ~= "rock")
 			elseif group == "rubble" then
 				at = laid(at, model)
