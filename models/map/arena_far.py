@@ -562,6 +562,10 @@ def tint_of(code):
     return [linear(int(code[i : i + 2], 16) / 255) for i in (1, 3, 5)]
 
 
+# The spilled oil of wrecks.luau.
+OIL = (84, 44, 14)
+
+
 def plain_colors(wreck, cut):
     """The paints that have a material of Roblox's instead of the sheet. The ground's pictures make it a fifth darker."""
     darker = lambda code: "#" + "".join(f"{int(int(code[i : i + 2], 16) * 0.79):02x}" for i in (1, 3, 5))
@@ -579,6 +583,9 @@ def plain_colors(wreck, cut):
         # The bottom of a footprint, and the eye that still burns.
         "print": "#352c27",
         "worn": own,
+        "oil": own,
+        # As `ground` in wrecks.luau mixes it.
+        "soak": "#" + "".join(f"{int(int(own[i : i + 2], 16) * 0.6 + oil * 0.79 * 0.4):02x}" for i, oil in zip((1, 3, 5), OIL)),
         "deep": "#1e1916",
         "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.
