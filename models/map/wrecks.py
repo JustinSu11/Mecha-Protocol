@@ -1008,13 +1008,15 @@ def beacons(w, color, prints=(), dashed=False):
     """Two masts at the borders of a place. Their rings glow in its color, and the first one sends a beam into the sky that is seen
     over every hill, so players know from far away where they are."""
     first = w.random.uniform(0, 360)
+    # The rings glow at 60% of the place's color. At full strength Roblox blurred each into one flat band.
+    ring = "#" + "".join(f"{round(int(color[i : i + 2], 16) * 0.6):02X}" for i in (1, 3, 5))
     for start in (first, first + 180):
         for k in range(24):
             a = math.radians(start + k * 13 * (-1) ** k)
             for far in (150, 128, 172, 106):
                 x, y = math.cos(a) * far, math.sin(a) * far
                 if not blocked(w, x, y, 12) and not under(prints, x, y, 7) and all(math.hypot(x - q[0], y - q[1]) > 9 for q in standing(w)):
-                    w.put("beacon", move(x, y) @ turn(math.degrees(a)), color)
+                    w.put("beacon", move(x, y) @ turn(math.degrees(a)), ring)
                     w.beam = w.beam or (w.base @ Vector((x, y, 27)), {"color": color, **({"dashed": True} if dashed else {})})
                     break
             else:
