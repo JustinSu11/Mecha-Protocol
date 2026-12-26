@@ -360,10 +360,12 @@ Start from `everything-reh-d.rbxl`. Pull, `rojo build` (step 5), then `place.lua
 67. **The film's models.** In Edit: `git show origin/tmp/crate-film-in:crate-film/in/upload/install-ready.luau`, run it whole, print what it returns. It has to say `KINGPIN MODELS IN: 268 meshes`.
     Write down its seconds and what was awkward: the same script runs in the shared place later. Save the file.
 68. **Open a Kingpin Crate like a player** (tester kit on, 1920 x 1080 view). Server: `workspace:SetAttribute("FilmCrate", true)`. On foot in the hangar, MENU, Crates, open ONE Kingpin Crate you
-    have. Never open a purchase window. The film plays, then the parts show. Keep every FILM and HITCH line. It has to start within 4 s. If it says "it never played", open the next one: that
+    have. Never open a purchase window. The film plays, then the parts show. This very first
+    opening is the only one with an empty cache, so its start time matters most. Keep every FILM and HITCH line. It has to start within 4 s. If it says "it never played", open the next one: that
     is a find, and the lines say how far it came.
 69. **Record it once.** The same recorder as job 50 of the film (`crate-film/in/kit/record.ps1`, h264_nvenc, 60 pictures a second, only our own window, start after one quiet minute, delete the take if anything
-    else shows or somebody uses the PC). Start it, then open a Kingpin Crate the same way. Keep the opening click and 3 s after the film. `film-real.mp4`, push at once.
+    else shows or somebody uses the PC). Our window in front for the whole take. Start it, wait 2 s because
+    the recorder stutters while it starts, then open a Kingpin Crate the same way. Keep the opening click and 3 s after the film. `film-real.mp4`, push at once.
 70. **Skip in the middle:** open another one and skip at about 12 s. Afterwards: camera behind you, light and yard as before (FILM left everything as it was: true), BUILD and CLIMB IN answer, the menu opens. Picture.
     Once more, skipped in the black before it starts.
 71. **All at once:** open several Kingpin Crates with one press. The film plays once, then all parts show.
