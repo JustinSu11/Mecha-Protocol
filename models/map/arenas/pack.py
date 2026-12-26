@@ -36,6 +36,8 @@ from looks import (
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
 SECOND = {"salt": "Snow", "ice": "Ice"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
+# How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
+SHADE, PRESSED = (0.72, 0.55), 0.62
 
 
 def cracked(ice):
@@ -131,19 +133,21 @@ def meadows(land):
 
 
 def in_shade(out):
-    """Adds the shade at the foot of large things to the kinds of ground: the open ground, two small steps darker, and the road,
-    one step darker. And how much darker than the open ground each kind is, for paint() in arena_export.py. Larger steps showed the
-    cells of the ground as stairs in Roblox. The shade needs a material that no other kind here has and that Roblox draws smooth.
+    """Adds the shade of large things to the kinds of ground: the open ground, two steps darker, and the road, one step darker, for
+    ruts and footprints. And how much darker than the open ground each kind is, for paint() in arena_export.py. With steps of 8 %
+    nobody saw a shadow or a print in Roblox. The shade needs a material that no other kind here has and that Roblox draws smooth.
     There are only two, so a map that has one of them already gets one step."""
     ground, road, used = out["kinds"][0], out["kinds"][arena_export.ROAD], {material for material, _ in out["kinds"]}
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
-    steps = [(free[0], 0.92), (free[1], 0.84)] if len(free) == 2 else [(free[0], 0.89)] * 2
-    for (material, color), (dark, much) in zip((ground, ground, road), (*steps, ("Asphalt", 0.86))):
+    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
+    for (material, color), (dark, much) in zip((ground, ground, road), (*steps, ("Asphalt", PRESSED))):
         # The first arena's pictures lie on it.
         out["kinds"].append((dark, [round(v * much) for v in shown_as(material, "Sand", color)]))
     bright = [sum(np.multiply(seen(material, color), (0.3, 0.59, 0.11))) for material, color in out["kinds"][:11]]
     out["darkness"] = [round(1 - float(v / bright[0]), 3) for v in bright]
-    out["darkness"] += [round(1 - much, 3) for _, much in steps] + [round(1 - 0.86 * float(bright[2] / bright[0]), 3)]
+    out["darkness"] += [round(1 - much, 3) for _, much in steps] + [
+        round(1 - PRESSED * float(bright[2] / bright[0]), 3)
+    ]
 
 
 def looks(name):
@@ -204,6 +208,33 @@ def blunt(height, slope):
     )
 
 
+def rolling(name, height, slope, second, pads, sites):
+    """The land with low waves on its open ground, up to about 25 studs of the game. Roblox draws a stripe wherever a slope reaches
+    the next of its cells, so an even hill looked like a contour map. On uneven ground the stripes break up, and a low sun gives
+    each wave a bright and a dark side. Whatever stands there already keeps its ground: lifts, places, walls, trees and shores."""
+    run, cell = folders.run(name), open_ground.CELL
+    with open(run + "fixed.json") as file:
+        things = [(*thing["at"][:2], 10) for thing in json.load(file)]
+    things += [(x, y, r) for x, y, r, _ in np.load(run + "solids.npy")]
+    axis = np.linspace(-3200, 3200, len(height))
+    kept = (slope > 25) | second
+    for x, y, r in things:
+        rows, columns = (np.abs(axis - v) <= r + cell for v in (y, x))
+        kept[np.ix_(rows, columns)] = True
+    free = np.clip((ndimage.distance_transform_edt(~kept) * cell - 8) / 40, 0, 1)
+    for spots, half, soft in ((pads, 110, 90), (sites, 345, 120)):
+        for x, y in np.asarray(spots)[:, :2]:
+            away = np.hypot(axis[None] - x, axis[:, None] - y)
+            free = np.minimum(free, np.clip((away - half) / soft, 0, 1))
+    if name in LEVEL:
+        free *= np.clip((height - LEVEL[name] - 6) / 12, 0, 1)
+    waves = sum(
+        arena_export.noise(height.shape, size, seed) * high
+        for size, high, seed in ((20, 0.5, 61), (60, 1.3, 62), (160, 2.4, 63))
+    )
+    return height + waves * free
+
+
 def main(name):
     run = folders.run(name)
     ground = np.load(run + "ground.npz")
@@ -219,6 +250,7 @@ def main(name):
         second = drifted(second)
     height, slope = blunt(height, ground["slope"])
     pads = np.load(run + "pads.npy")
+    height = rolling(name, height, slope, second, pads, ground["sites"])
     from land import SIDE
     from importlib import import_module
 
