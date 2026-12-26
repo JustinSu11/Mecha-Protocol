@@ -1,6 +1,11 @@
-"""Packs the plugin that shows one of the seven maps in Studio without an upload: python3 kit.py <map> <first arena's list.json> <plugin.rbxmx>
+"""Packs the plugins that show the seven maps in Studio without an upload:
 
-Run it in models/map/arenas' own setup, after pack.py and pieces.py. main.luau says what the plugin does.
+    python3 kit.py shared <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
+    python3 kit.py <map>  <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
+
+The first one has the pieces that all maps share and that are not uploaded as they are now, taken from the first arena's plugin
+(tmp-arena-look3 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
+and pieces.py. main.luau says what the plugins do.
 """
 
 import base64
@@ -9,6 +14,7 @@ import math
 import pathlib
 import re
 import sys
+import xml.etree.ElementTree
 
 import numpy as np
 import zstandard
@@ -16,15 +22,16 @@ import zstandard
 HERE = pathlib.Path(__file__).resolve().parent
 MAPS = HERE.parent / "models/map"
 MAP, FIRST, OUT = sys.argv[1:4]
-sys.argv = ["scene.py", MAP, "lifts"]
 sys.path[:0] = [str(MAPS / "arenas"), str(MAPS), str(MAPS.parent / "kit")]
-import scene  # noqa: E402  it reads the map's name from the command line
-import folders  # noqa: E402
-import footing  # noqa: E402
-import wreck_upload  # noqa: E402
-from looks import HERO  # noqa: E402
+GROW, LETTERS = 2.5, 190_000
+if MAP != "shared":
+    sys.argv = ["scene.py", MAP, "lifts"]
+    import scene  # noqa: E402  it reads the map's name from the command line
+    import folders  # noqa: E402
+    import footing  # noqa: E402
+    from looks import HERO  # noqa: E402
 
-RUN, GROW, LETTERS = pathlib.Path(folders.run(MAP)), 2.5, 190_000
+    RUN = pathlib.Path(folders.run(MAP))
 
 
 def item(kind, name, children="", **values):
@@ -40,6 +47,59 @@ def long(name, text):
     """Roblox allows 200,000 letters in one value."""
     parts = [text[start : start + LETTERS] for start in range(0, len(text), LETTERS)]
     return item("Folder", name, "".join(item("StringValue", str(i + 1), value=part) for i, part in enumerate(parts)))
+
+
+def small(name, places, normals, uvs, triangles):
+    """The bytes of a mesh around its own middle, each kind of number on its own, so they pack well: places and picture places as
+    steps of 1 / 65,535 of their range, normals in three small numbers. And what main.luau needs to read them. The same as in the
+    first arena's plugin."""
+    low, high = places.min(0).astype(float), places.max(0).astype(float)
+    a, b = uvs.min(0), uvs.max(0)
+    steps = lambda values, start, end: np.round((values - start) / np.maximum(end - start, 1e-6) * 65535).astype("<u2")
+    down = lambda values: np.c_[values[:, 0], 1 - values[:, 1]]
+    a, b = np.array([a[0], 1 - b[1]]), np.array([b[0], 1 - a[1]])
+    turned = np.round(normals / np.linalg.norm(normals, axis=1, keepdims=True) * 127).astype("i1")
+    whole = np.c_[steps(places, low, high).astype(int), steps(down(uvs), a, b), turned]
+    corners, back = np.unique(whole, axis=0, return_inverse=True)
+    list_ = back.reshape(-1)[triangles].astype("<u2")
+    assert len(corners) < 60_000 and len(list_) <= 20_000 and (high - low).max() <= 2048, name
+    raw = b"".join(corners[:, k].astype("<u2").tobytes() for k in range(5))
+    raw += list_.T.astype("<u2").tobytes()
+    raw += b"".join(corners[:, k].astype("i1").tobytes() for k in range(5, 8))
+    size, wide = high - low, b - a
+    about = f"size = Vector3.new({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})"
+    about += f", uv = {{ {a[0]:.6f}, {a[1]:.6f}, {wide[0]:.6f}, {wide[1]:.6f} }}"
+    return raw + b"\0" * (-len(raw) % 4), f"corners = {len(corners)}, triangles = {len(list_)}, {about}"
+
+
+def first():
+    """What the first arena's plugin has in it, by name: its scripts, and its long texts in one piece."""
+    found = {}
+    named = lambda thing: thing.find("Properties/string[@name='Name']").text
+    for thing in xml.etree.ElementTree.parse(FIRST).getroot().find("Item").findall("Item"):
+        if thing.get("class") == "Folder":
+            parts = sorted(thing.findall("Item"), key=lambda part: int(named(part)))
+            found[named(thing)] = "".join(part.find("Properties/string[@name='Value']").text for part in parts)
+        else:
+            found[named(thing)] = thing.find("Properties/ProtectedString[@name='Source']").text
+    return found
+
+
+def write(scripts, texts):
+    children = item("Script", "Main", source=(HERE / "main.luau").read_text())
+    children += "".join(item("ModuleScript", name, source=source) for name, source in scripts.items())
+    children += "".join(long(name, text) for name, text in texts.items())
+    pathlib.Path(OUT).write_text(f'<roblox version="4">{item("Folder", "MechaMapLook_" + MAP, children)}</roblox>')
+    print(MAP, scripts["shapes"].count("name ="), "meshes,", pathlib.Path(OUT).stat().st_size // 1000, "KB")
+
+
+def shared():
+    """Everything of the first arena that isn't uploaded as it is now, but not what only stands there."""
+    has = first()
+    write(
+        {name: has[name] for name in ("shapes", "BeamsRules", "BeamsClient")},
+        {"meshes": has["meshes"]},
+    )
 
 
 def studs(x, y):
@@ -120,56 +180,37 @@ def views(pieces):
 def main():
     with open(RUN / "pieces.json") as file:
         pieces = json.load(file)
-    with open(FIRST) as file:
-        first = json.load(file)
-    models = [model for model in first["models"] if model["group"] != "edge"] + pieces["models"]
-    known = {model["name"] for model in first["models"]} | {model["name"] for model in pieces["models"]}
-    used = {place["piece"] for place in pieces["fixed"]}
-    models += [model for model in first["models"] if model["group"] == "edge"]
+    has = first()
+    waiting = set(re.findall(r'name = "([^"]+)"', has["shapes"]))
+    base, used = json.loads(has["list"]), {place["piece"] for place in pieces["fixed"]}
+    # The landmarks and big wrecks that only other maps have stay out.
+    models = [model for model in base["models"] if model["group"] != "fixed" or model["name"] in used]
+    known = {model["name"] for model in models} | {model["name"] for model in pieces["models"]}
     assert used <= known, used - known
-    listed = dict(paints=first["paints"], models=models, fixed=pieces["fixed"], far=[], fillers=pieces["fillers"])
+    models = [model for model in models if model["group"] != "edge"] + pieces["models"]
+    models += [model for model in base["models"] if model["group"] == "edge"]
+    listed = dict(paints=base["paints"], models=models, fixed=pieces["fixed"], far=[], fillers=pieces["fillers"])
     listed["colors"] = pieces["colors"]
 
     kept, blob, shapes = np.load(RUN / "meshes.npz"), bytearray(), []
-    for name in dict.fromkeys(key.rsplit(".", 1)[0] for key in kept.files):
-        shape = [kept[f"{name}.{key}"] for key in ("places", "normals", "uvs", "triangles")]
-        raw, corners, triangles = wreck_upload.packed(name, *shape)
-        shapes.append(f'\t{{ name = "{name}", at = {len(blob)}, corners = {corners}, triangles = {triangles} }},\n')
+    own = list(dict.fromkeys(key.rsplit(".", 1)[0] for key in kept.files))
+    for name in own:
+        raw, about = small(name, *[kept[f"{name}.{key}"] for key in ("places", "normals", "uvs", "triangles")])
+        shapes.append(f'\t{{ name = "{name}", at = {len(blob)}, {about} }},\n')
         blob += raw
     packed = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(bytes(blob))).decode()
+    ids = json.loads((MAPS.parent / "assets.json").read_text())
+    lost = {mesh["name"] for model in models for mesh in model["meshes"]} - set(own) - waiting - set(ids)
+    assert not lost and not waiting & set(own), (lost, waiting & set(own))
 
-    assets = (MAPS / "wreck_assets.luau").read_text()
-    for old, new in (
-        ("map: string?)", "map: string?, made)"),
-        (
-            "for _, mesh in model.meshes do\n",
-            "for _, mesh in model.meshes do\n\t\t\tif made[mesh.name] then\n\t\t\t\tmeshes[mesh.name] = made[mesh.name]\n"
-            "\t\t\t\tcontinue\n\t\t\tend\n",
-        ),
-    ):
-        assert assets.count(old) == 1, old
-        assets = assets.replace(old, new)
-    ids = json.dumps(json.loads((MAPS.parent / "assets.json").read_text()), separators=(",", ":"))
-    scripts = {
-        "arena_ground": (MAPS / "arena_ground.luau").read_text(),
-        "wrecks": (MAPS / "wrecks.luau").read_text(),
-        "wreck_assets": assets,
-        "Skies": (HERE / "Skies.luau").read_text(),
-        "views": views(pieces),
-        "shapes": f"return {{\n{''.join(shapes)}}}\n",
-    }
-    for file in (RUN / "studio").glob("*.luau"):
-        scripts[file.stem] = file.read_text()
-    main_ = (HERE / "main.luau").read_text()
-    children = item("Script", "Main", source=main_)
-    children += "".join(item("ModuleScript", name, source=source) for name, source in scripts.items())
-    children += long("list", json.dumps(listed, separators=(",", ":"))) + long("ids", ids) + long("meshes", packed)
-    pathlib.Path(OUT).write_text(f'<roblox version="4">{item("Folder", "MechaMapLook_" + MAP, children)}</roblox>')
-    pathlib.Path(OUT).with_suffix(".views.luau").write_text(scripts["views"])
-    print(
-        MAP, len(shapes), "meshes,", len(packed) // 1000, "KB of meshes,", re.sub(r"\s+", " ", scripts["views"])[:200]
-    )
+    scripts = {name: (MAPS / f"{name}.luau").read_text() for name in ("arena_ground", "wrecks", "lift_plates")}
+    scripts |= {name: has[name] for name in ("wreck_assets", "CoverRules", "CoverClient")}
+    scripts |= {"Skies": (MAPS.parents[1] / "src/shared/Skies.luau").read_text(), "views": views(pieces)}
+    scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
+    scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}
+    texts = {"list": json.dumps(listed, separators=(",", ":")), "ids": json.dumps(ids, separators=(",", ":"))}
+    write(scripts, texts | {"meshes": packed})
 
 
 if __name__ == "__main__":
-    main()
+    shared() if MAP == "shared" else main()
