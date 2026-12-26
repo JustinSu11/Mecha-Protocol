@@ -1,0 +1,284 @@
+{
+  "save": {
+    "achieved": {},
+    "builds": [
+      [
+        {
+          "grid": 10,
+          "id": "JunkCpu"
+        },
+        {
+          "cell": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "face": 4,
+          "id": "JunkFrame",
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -2,
+            "y": -1,
+            "z": 0
+          },
+          "face": 3,
+          "id": "JunkFrame",
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": 1,
+            "z": 0
+          },
+          "face": 1,
+          "id": "JunkFrame",
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": 0,
+            "z": -2
+          },
+          "face": 5,
+          "id": "JunkFrame",
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": -1,
+            "z": 1
+          },
+          "face": 6,
+          "id": "JunkFrame",
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": 2,
+            "y": -2,
+            "z": 0
+          },
+          "face": 2,
+          "id": "JunkLeg",
+          "parent": 2
+        },
+        {
+          "cell": {
+            "x": -3,
+            "y": -2,
+            "z": 0
+          },
+          "face": 2,
+          "id": "JunkLeg",
+          "parent": 3
+        },
+        {
+          "cell": {
+            "x": 1,
+            "y": 2,
+            "z": 0
+          },
+          "face": 4,
+          "id": "JunkCannon",
+          "parent": 4
+        }
+      ],
+      [
+        {
+          "finish": 2,
+          "grid": 10,
+          "id": "JunkCpu",
+          "paint": [
+            2,
+            2,
+            7
+          ]
+        },
+        {
+          "cell": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "face": 4,
+          "finish": 2,
+          "id": "GodFrame",
+          "paint": [
+            3,
+            2,
+            7
+          ],
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -2,
+            "y": -1,
+            "z": 0
+          },
+          "face": 3,
+          "finish": 2,
+          "id": "WarlordFrame",
+          "paint": [
+            4,
+            2,
+            7
+          ],
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": 1,
+            "z": 0
+          },
+          "face": 1,
+          "finish": 2,
+          "id": "RiotFrame",
+          "paint": [
+            5,
+            2,
+            7
+          ],
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": 0,
+            "z": -2
+          },
+          "face": 5,
+          "finish": 2,
+          "id": "SiegeFrame",
+          "paint": [
+            6,
+            2,
+            7
+          ],
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": -1,
+            "y": -1,
+            "z": 1
+          },
+          "face": 6,
+          "finish": 2,
+          "id": "SalvageFrame",
+          "paint": [
+            7,
+            2,
+            7
+          ],
+          "parent": 1
+        },
+        {
+          "cell": {
+            "x": 2,
+            "y": -2,
+            "z": 0
+          },
+          "face": 2,
+          "finish": 2,
+          "id": "JunkLeg",
+          "paint": [
+            8,
+            2,
+            7
+          ],
+          "parent": 2
+        },
+        {
+          "cell": {
+            "x": -3,
+            "y": -2,
+            "z": 0
+          },
+          "face": 2,
+          "finish": 2,
+          "id": "JunkLeg",
+          "paint": [
+            9,
+            2,
+            7
+          ],
+          "parent": 3
+        },
+        {
+          "cell": {
+            "x": 1,
+            "y": 2,
+            "z": 0
+          },
+          "face": 4,
+          "finish": 2,
+          "id": "JunkCannon",
+          "paint": [
+            10,
+            2,
+            7
+          ],
+          "parent": 4
+        }
+      ]
+    ],
+    "crates": {},
+    "daily": {
+      "day": 0,
+      "progress": {}
+    },
+    "deaths": 0,
+    "drops": {
+      "day": 0,
+      "dry": 0,
+      "fights": 0,
+      "week": 0,
+      "weekFights": 0
+    },
+    "emotes": {},
+    "extras": {},
+    "feats": {},
+    "firstFightDone": false,
+    "gifting": {},
+    "kingpinDry": 0,
+    "level": 1,
+    "market": {
+      "bought": {},
+      "day": 0
+    },
+    "owned": {
+      "GodFrame": 1,
+      "JunkBeam": 1,
+      "JunkCannon": 1,
+      "JunkCpu": 1,
+      "JunkFrame": 1,
+      "JunkLeg": 2,
+      "RiotFrame": 1,
+      "SalvageFrame": 1,
+      "SiegeFrame": 1,
+      "WarlordFrame": 1
+    },
+    "paidWeek": 0,
+    "receipts": {},
+    "schemes": {},
+    "scrap": 0,
+    "season": {
+      "free": 0,
+      "number": 0,
+      "passes": 0,
+      "premium": 0,
+      "skips": 0,
+      "xp": 0
+    },
+    "selected": 2,
+    "version": 18,
+    "xp": 0
+  }
+}
