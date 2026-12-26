@@ -691,3 +691,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-26
 - **Check:** by eye: whoever writes a test request in the handoff looks for an open one of the same kind first, and adds to it
 - **Repeats:** 0
+
+### L79. One task, one conversation
+
+- **Meant:** a conversation that goes from task to task gets expensive, because every message sends all of it again. Each task gets its own, and parts that stand alone go to subagents.
+- **Sure:** yes
+- **Do:** Start a new thread or chat for a new task, with a short brief. Give subagents the parts that stand alone or print a lot. Do a step of a few tool calls yourself, because a subagent has to be briefed and uses tokens too.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever starts a task looks whether the conversation already holds another one
+- **Repeats:** 0
