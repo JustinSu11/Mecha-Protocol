@@ -3,7 +3,7 @@ by one and asks this again after each; mixes.py asks it for every wreck of a mat
 """
 
 import folders  # noqa: F401  first, it sets where the others are found
-import sys, math, time, importlib, warnings
+import sys, math, time, functools, importlib, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
@@ -241,6 +241,12 @@ def circles_in(shapes, M):
     return covering(boxes)
 
 
+@functools.cache
+def boxes_of(piece):
+    """The solid boxes of a wall or a dead mech in its own frame. One takes seconds to build, and a map has the same one several times."""
+    return W.shapes(W.FIXED[piece]())
+
+
 def solid_things(placed):
     """The circles of each thing in fixed.json or open.json that a mech can't step over: walls, dead mechs and large boulders."""
     for thing in placed:
@@ -248,7 +254,7 @@ def solid_things(placed):
         if thing["kind"] == "wall":
             M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
             M.translation = Vector(at_[:3])
-            yield circles_of(W.FIXED[thing["piece"]](), M)
+            yield circles_in(boxes_of(thing["piece"]), M)
         elif thing["piece"] in (
             "Fin",
             "Arch",

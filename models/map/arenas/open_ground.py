@@ -1027,8 +1027,8 @@ def groves(trees):
         trees[index]["at"][:2] = [round(float(v), 2) for v in spot]
 
 
-# One rock less stands here: with it the biggest mech had a way 1.4 times as long between two places in 1 of 40 matches (mixes.py).
-NARROW = (-1374, 794)
+# One rock less stands at each of these: with it the biggest mech had a way more than 1.4 times as long in 1 of 40 matches (mixes.py).
+NARROW = ((-1374, 794), (-1263.6, 760.4))
 
 
 def cover_rocks(land, robots, solids, fixed):
@@ -1064,7 +1064,7 @@ def cover_rocks(land, robots, solids, fixed):
                     random.uniform(0, 6.28), 4, "Z"
                 )
                 entry = S.entry(f"Boulder{int(random.integers(1, 7))}", frame, "boulder", (much, much, much * tall))
-                if math.dist((u, v), NARROW) > 10:
+                if min(math.dist((u, v), spot) for spot in NARROW) > 10:
                     fixed.append(entry | {"cover": True})
     print("watch_hill", len(rows), "great rocks for cover in front of the lifts")
 
