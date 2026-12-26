@@ -55,7 +55,12 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [Halo 3 ODST health](https://www.halopedia.org/Stamina). The beep accelerates as health drops, separate from the breathing cue.
 - **Reference:** measured, [low health in Halo](https://www.youtube.com/watch?v=Dluhm2g5OOU), 0:00: the same beep every 0.19 s, 0/82/18/0, 703 and 1,172 Hz at once. When it is over, a hum climbs from 94 to 117 Hz and from 258 to 352 Hz
 - **Reference:** measured, [low hearts in Zelda](https://www.youtube.com/watch?v=RusBcec5nEU), 0:00: one beep of 0.12 s at 0.70 s, 0/0/89/11, 1,172 and 3,492 Hz, and it stops dead (36 dB down after 0.15 s)
-- **Idea:** Compare a fading group with a tightening pulse inside the same 0.6-second warning. Keep the remaining 0.4 seconds clear each second.
+- **Built on:** [Halo low health](https://www.youtube.com/watch?v=Dluhm2g5OOU), 0.1 s
+- **Idea:** Four short pulses leave room for silence before the next warning.
+- **Prompt:** Three short, low, pulsing beeps from an old electronic medical monitor in rapid succession at five pulses per second. Low 700 hertz, soft buzzy edges and a short gap between each pip. Urgent equipment noise, isolated. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/LowPower-g.wav). I folded to mono, cut at 0.030 s, used no EQ, faded the edges and set linear gain before the 0.6 s Vorbis export.
+- **Ours:** `LowPower-g.ogg` Starts at 0.02, 0.19, 0.33 and 0.48 s. First pulse 0.16 s, bands 0/99/1/0, peak 680 Hz.
+- **Critic:** passed on fresh review. Four pulses fit the revised rhythm and 680 Hz is close to 703 Hz. Treble is exempt for this beep.
 
 ### Jammed
 
@@ -151,6 +156,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/MortarBurst-g.wav). I folded to mono, cut at 0.364 s, cut below 180 Hz by 6 dB, raised 600 to 3000 Hz by 6 dB and 3000 to 20000 Hz by 5 dB, faded the edges and set linear gain before the 4 s Vorbis export.
 - **Ours:** `MortarBurst-g.ogg` One blast at 0.03 s. Initial event 1.42 s, then rolling echoes through 2.84 s. Combined 42/39/18/1, -24 dB above 6 kHz, peaks 70, 164 and 234 Hz. Start 17% and 3%, ring 0%.
 - **Critic:** passed with the requested long rumble. The 70 Hz peak matches the measured landing.
+- **Prompt:** Huge artillery impact in a rock quarry. A sharp powerful gunpowder bang, then a sustained loud rolling avalanche of gravel and boulders with thunderous deep echoes for almost four seconds. Full midrange body, distant diffused perspective, no whistle. Deep 70 Hz rumble. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/MortarBurst-h.wav). Folded to mono, trimmed at 0.364 s, adjusted 0 to 180 Hz by -6 dB, 600 to 3000 Hz by +6 dB, 3000 to 20000 Hz by +5 dB, then from the finished G file cut 1.40 to 2.40 s with a 60 ms linear crossfade into the join and set linear gain for a 3 s Vorbis export.
+- **Ours:** `MortarBurst-h.ogg` Three-second revision of MortarBurst-g. Combined decay 1.81 s. Whole 41/39/18/1, treble -24 dB, peaks 70, 164 and 234 Hz. Start 17% and 3%, ring 0%, rise 1.6 dB.
+- **Critic:** passed after removing the second swell. The late echo at 1.53 s is 15 dB below the blast.
 
 ### Blink
 
@@ -283,3 +292,7 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Drone-g-2.wav). Folded to mono, trimmed at 0.047 s, adjusted 3000 to 20000 Hz by +3 dB, faded edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Drone-g-2.ogg` One shot decays in 0.12 s. Whole 53/34/7/5, treble -15 dB, peaks 47, 516 and 563 Hz. Start 3% and 1%, too short for ring. Rise 0 dB.
 - **Critic:** passed for take 2. The two peaks at 47 and 563 Hz match the burst.
+- **Prompt:** Single punchy report of one light machine gun shot close up. Full low pressure pop and crisp midrange crack together then faint action chatter. One tenth of a second dry report, short clean fade. No burst or echo. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Drone-g-1.wav). Folded to mono, trimmed at 0.021 s, adjusted 0 to 160 Hz by +3 dB, 175 to 450 Hz by -3 dB, 800 to 3000 Hz by +4 dB, 3000 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Drone-g-1.ogg` One shot in 0.30 s. Decay 0.09 s. Whole 51/36/11/2, treble -19 dB, peaks at 47, 164 and 117 Hz. Start 3% and 1%, too short for ring. Rise 0 dB.
+- **Critic:** passed for take 1 using the same prompt as take 2. The 47 Hz peak matches and the shot fits the 0.10 s interval.

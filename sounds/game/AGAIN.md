@@ -57,7 +57,7 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 | `Jammed`, 2 takes, 0.35 s | "Nope these suck you need to find references for your work" | Start over: guns that jam and machines that short out in other games, and recordings of real arcs |
 | `Blink`, 1 s | "Neither" | Start over, with other games than the two further down |
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
-| `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
+| `MortarBurst`, 3 to 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
 **Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. Versions `-e` and `-f` of the 14 stay on his page to compare with. What he sends back comes into this table.
 
