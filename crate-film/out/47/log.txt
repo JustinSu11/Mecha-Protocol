@@ -1,0 +1,5 @@
+Job 47, the seventh take. Kit and 286 pictures from da176d3e (49 files new or changed since job 46), local copy film-job47.rbxl.
+
+A. print(film.still(8.6)):
+8.6 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 452.4705810546875, 13.62969970703125, 2488.12109375, view 1920, 1080
+Red lines during all 16 stills: none.
