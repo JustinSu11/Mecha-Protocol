@@ -995,13 +995,16 @@ def hashed(x, y):
 
 
 def chalk_trees(things):
-    """An oak, a poplar, a low wide tree and here and there a dead one (flora.py), from young to old."""
+    """Round broadleaf trees of five shapes and here and there a dead one (flora.py), from young to old. On the slopes of the hill
+    in the middle, the wind has bent half of them."""
     for thing in things:
         if thing.get("kind") == "tree":
             x, y = thing["at"][:2]
-            which = int(np.searchsorted((0.36, 0.66, 0.92), hashed(x, y)))
+            which = (0, 1, 2, 4, 5, 3)[int(np.searchsorted((0.22, 0.42, 0.62, 0.8, 0.96), hashed(x, y)))]
+            if which != 3 and math.hypot(x, y) < 1500 and hashed(x + 1, y) < 0.5:
+                which = 6
             thing["piece"] = f"Tree:green:{which}"
-            much = (0.7, 0.85, 1.0, 1.2, 1.5)[int(hashed(y, x) * 5)]
+            much = (0.6, 0.8, 1.0, 1.2, 1.5)[int(hashed(y, x) * 5)]
             thing["scale"] = [round(GROWN["green"] * much, 3)] * 3
     groves([thing for thing in things if thing.get("kind") == "tree"])
 
@@ -1104,7 +1107,7 @@ def chalk_green(places, land, kind, free, things, trees):
     value = noise[cell(spots[:, 1]), cell(spots[:, 0])]
     spots = spots[value > np.quantile(value, 0.62)]
     spots = [spot for spot in spots if fits(*spot)]
-    order = random.permutation(len(spots))[:5200]
+    order = random.permutation(len(spots))[:4600]
     for index in order:
         x, y = spots[index]
         put("Meadow3" if tone[cell(y), cell(x)] > 0.15 else "Meadow1", x, y, random.uniform(3.4, 4.8))
@@ -1115,6 +1118,9 @@ def chalk_green(places, land, kind, free, things, trees):
                 y + random.uniform(-10, 10),
                 random.uniform(3.6, 5.6),
             )
+    flowers = chalk_flowers(places, land, fits, pads)
+    hedges = chalk_hedges(places, land, fits, pads)
+    print("watch_hill", flowers, "patches of flowers,", hedges, "bushes in hedges")
     for x, y in trees:  # bushes and long grass at the foot
         for piece, share, size in (("Meadow1", 0.6, 3.2), ("Brush1", 0.6, 3.4), ("Brush2", 0.35, 2.6)):
             a, b = x + random.uniform(-22, 22), y + random.uniform(-22, 22)
@@ -1141,6 +1147,83 @@ def chalk_green(places, land, kind, free, things, trees):
                 size = random.uniform(0.45, 0.7) if k == 0 else random.uniform(0.14, 0.35)
                 put(f"Rubble{random.integers(1, 4)}", a, b, size, 0.2)
     rock_lips(places, land, kind[np.ix_(cells, cells)] == arena_export.ROCK, free, fits_pads=pads, roads=roads)
+
+
+def chalk_flowers(places, land, fits, pads):
+    """Wildflowers in drifts in the meadows (litter.py): long soft bands of one kind each, poppies, ox-eye daisies or yellow
+    flowers, with calm grass between them."""
+    random = np.random.default_rng(69)
+    drifts_, placed, count = [], [], 0
+    for _ in range(4000):
+        if len(drifts_) == 70:
+            break
+        spot = random.uniform(-RADIUS + 150, RADIUS - 150, 2)
+        if not seen_from(spot[None], pads)[0] or not fits(*spot):
+            continue
+        if any(math.dist(spot, other) < 210 for other in drifts_):
+            continue
+        which = len(drifts_) % 3
+        drifts_.append(spot)
+        way = random.uniform(0, math.pi)
+        for k in range(int(random.integers(7, 16))):
+            along_, across = random.normal(0, 55), random.normal(0, 15)
+            x = spot[0] + along_ * math.cos(way) - across * math.sin(way)
+            y = spot[1] + along_ * math.sin(way) + across * math.cos(way)
+            if not fits(x, y) or pads.query((x, y))[0] < 140 or any(math.dist((x, y), other) < 16 for other in placed):
+                continue
+            placed.append((x, y))
+            rise = [
+                (land.at(x + 12, y) - land.at(x - 12, y)) / 24,
+                (land.at(x, y + 12) - land.at(x, y - 12)) / 24,
+            ]
+            tilt = Vector((-rise[0], -rise[1], 1)).to_track_quat("Z", "Y").to_matrix().to_4x4()
+            frame = Matrix.Translation((x, y, land.at(x, y) - 0.4)) @ tilt
+            frame = frame @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            places.add(
+                f"Meadow{4 + which}",
+                frame,
+                scale=[round(float(random.uniform(0.75, 1.15) * litter.MEADOW_GROWN), 3)] * 3,
+            )
+            count += 1
+    return count
+
+
+def chalk_hedges(places, land, fits, pads):
+    """Hedges that follow the slope, as between the fields of chalk hills: each walks along the level of its hillside, with
+    a gap here and there. Bushes are not solid."""
+    random = np.random.default_rng(70)
+    down, across = np.gradient(ndimage.gaussian_filter(land.height, 6), CELL)
+    cell = lambda v: int(np.clip(round((v + RADIUS) / CELL), 0, len(land.height) - 1))
+    lines, count = [], 0
+    for _ in range(3000):
+        if len(lines) == 34:
+            break
+        spot = random.uniform(-RADIUS + 250, RADIUS - 250, 2)
+        if not seen_from(spot[None], pads)[0] or not fits(*spot):
+            continue
+        if any(math.dist(spot, other) < 260 for other in lines):
+            continue
+        lines.append(spot.copy())
+        at, way = spot, None
+        for step in range(int(random.integers(22, 48))):
+            rise = np.array((across[cell(at[1]), cell(at[0])], down[cell(at[1]), cell(at[0])]))
+            level_ = np.array((-rise[1], rise[0]))
+            if np.linalg.norm(level_) < 0.03:
+                level_ = way if way is not None else np.array((1.0, 0.0))
+            level_ = level_ / np.linalg.norm(level_)
+            if way is not None and level_ @ way < 0:
+                level_ = -level_
+            way = level_ if way is None else (way * 2 + level_) / np.linalg.norm(way * 2 + level_)
+            at = at + way * 9
+            if not fits(*at) or pads.query(at)[0] < 170:
+                break
+            if step % 13 in (11, 12):  # a gap, where sheep go through
+                continue
+            x, y = at + random.uniform(-2.5, 2.5, 2)
+            frame = Matrix.Translation((x, y, land.at(x, y) - 0.8)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            places.add(f"Brush{random.integers(1, 3)}", frame, scale=[round(float(random.uniform(2.4, 3.4)), 2)] * 3)
+            count += 1
+    return count
 
 
 def seen_from(spots, pads):
@@ -1185,6 +1268,10 @@ def rock_lips(places, land, rock, free, fits_pads, roads):
                 size = random.uniform(0.17, 0.27)
                 which = f"Boulder{int(random.integers(1, 7))}"
                 put(which, *spot, (size, size * 0.6, size * random.uniform(0.45, 0.7)), way, 0)
+                # Turf hangs over the edge of one scar, and on the next a tuft holds on to its face.
+                for far, much in ((7, 2.6),) if lips % 2 else ((-5, 1.5),):
+                    a, b = spot + uphill * far + random.uniform(-4, 4, 2)
+                    put("Meadow1", a, b, (much * random.uniform(0.8, 1.2),) * 3, random.uniform(0, 6.28), 0.5)
                 taken_lips.append(spot)
                 lips += 1
         elif blocks < 300 and clear(spot, taken_blocks, 26) and random.random() < 0.6:
@@ -1196,8 +1283,10 @@ def rock_lips(places, land, rock, free, fits_pads, roads):
                 random.uniform(0, 6.28),
                 0,
             )
-            for _ in range(2):
-                a, b = spot - uphill * random.uniform(8, 24) + random.uniform(-10, 10, 2)
+            a, b = spot - uphill * random.uniform(4, 14) + random.uniform(-12, 12, 2)
+            put("Meadow1", a, b, (random.uniform(1.6, 2.6),) * 3, random.uniform(0, 6.28), 0.5)
+            for _ in range(3):
+                a, b = spot - uphill * random.uniform(8, 30) + random.uniform(-12, 12, 2)
                 put(
                     f"Rubble{random.integers(1, 4)}",
                     a,
@@ -1487,6 +1576,15 @@ def fill(name, land, kinds):
         boulders = [(*t["at"][:2], t["scale"][0]) for t in fixed if t["piece"].startswith("Boulder")]
         trees = [t["at"][:2] for t in fixed + groves if t["kind"] == "tree"]
         chalk_green(places, ground, kind, dry & ~wet, boulders, trees)
+    if (
+        name == "watch_hill"
+    ):  # past the rim there is no ground in Roblox, and the build stops at a stone with none under it
+        small_ = ("Rubble", "Meadow", "Brush", "Grass", "Scrub", "Litter")
+        places.fixed = [
+            place
+            for place in places.fixed
+            if not place["piece"].startswith(small_) or math.hypot(place["at"][0], place["at"][2]) < RADIUS - 60
+        ]
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
     listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed] + groves
     with open(run + "open.json", "w") as file:

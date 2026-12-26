@@ -691,7 +691,7 @@ def meadow_tree(seed, height, wide, lift, bunches):
             # Dark bunches hang low and fresh ones catch the light on top.
             high = (end.z - middle.z) / H
             role = "leaf" if high < -0.05 else "leaf3" if high > 0.06 else "leaf2"
-            puff(t, role, end, (size, size, size * 0.8))
+            puff(t, role, end, (size, size, size * 0.8), 3)
             for _ in range(4):  # smaller bunches that break the outline
                 out = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 1))).normalized()
                 small = size * r.uniform(0.3, 0.48)
@@ -699,6 +699,24 @@ def meadow_tree(seed, height, wide, lift, bunches):
         return t.meshes(round_leaves=True)
 
     return make
+
+
+def blown(make, much):
+    """The tree that `make` makes, bent over by the wind of a ridge: the higher, the further it leans, and its crown is drawn out
+    that way."""
+
+    def bent():
+        out = make()
+        high = max(v.co.z for _, mesh in out for v in mesh.vertices)
+        for _, mesh in out:
+            for v in mesh.vertices:
+                up = max(0.0, v.co.z) / high
+                v.co.x += much * high * up**2 + max(0.0, v.co.x) * up * 0.35
+                v.co.z *= 1 - 0.16 * up
+            mesh.update()
+        return out
+
+    return bent
 
 
 def poplar(seed, height):
@@ -801,8 +819,8 @@ def table(seed, height, radius):
     return make
 
 
-def together(one, other, at):
-    """Two corals that grew side by side, as one piece."""
+def together(one, other, at, round_leaves=False):
+    """Two corals or trees that grew side by side, as one piece."""
 
     def make():
         parts = {}
@@ -815,19 +833,23 @@ def together(one, other, at):
         whole = Tree(1)
         for role, (verts, faces) in parts.items():
             whole.add(role, verts, faces)
-        return whole.meshes()
+        return whole.meshes(round_leaves)
 
     return make
 
 
 KINDS = {
     "autumn": [A, B, C],
-    # Watch Hill: a full round tree, a tall one, a low wide one and a dead one (chalk_trees in open_ground.py).
+    # Watch Hill: a full round tree, a tall one, a low wide one, a dead one, a small one, a double crown and one that the wind of
+    # the ridge bent (chalk_trees in open_ground.py).
     "green": [
         meadow_tree(31, 58, 0.36, 0.66, 8),
-        meadow_tree(7, 76, 0.26, 0.64, 7),
+        meadow_tree(7, 70, 0.34, 0.66, 8),
         meadow_tree(44, 42, 0.5, 0.64, 9),
         dead(19, 56, 0),
+        meadow_tree(12, 46, 0.42, 0.68, 6),
+        together(meadow_tree(63, 60, 0.34, 0.66, 7), meadow_tree(5, 38, 0.44, 0.62, 6), (19, -9), round_leaves=True),
+        blown(meadow_tree(27, 52, 0.4, 0.6, 8), 0.34),
     ],
     "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
     "burnt": [dead(4, 62, 0), dead(12, 46, 2)],
@@ -848,7 +870,7 @@ _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458"
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#c99be4", "#b584de"), ("#d8a2dc", "#c48cd8"), ("#b9a0e8", "#a68ae0")]
 _coral = [("#f4bfa6", "#c47a72"), ("#eea6a6", "#b76a70"), ("#f6d3ae", "#c18a70")]
-_green = [("#397220", "#4aa526", "#7fc23a"), ("#2f6a36", "#3b933c", "#68b040")]
+_green = [("#3d6a28", "#54933a", "#81b650"), ("#346238", "#468543", "#6da44e")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaf3": _green[0][2], "leaves": _green},

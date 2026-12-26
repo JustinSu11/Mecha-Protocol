@@ -110,7 +110,7 @@ GROUND = {
     # Lavender earth between cliffs of cream limestone.
     "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#629838", road="#ac9870", rock="#bba786", loose="#a99877"),
+    "watch_hill": dict(ground="#64b43a", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are a little darker than the ash, as on the approved picture, and
     # loose rock and boulders are dark too: pale, they looked like loaves of bread.
@@ -255,9 +255,9 @@ MEASURED = {
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
     # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)
-    # there, and the meadow around it (123, 147, 97), so this one sits just under the brighter meadow of today.
+    # there. The meadow is now the fresh green of the approved picture, so the dried grass is a light olive beside it.
     "watch_hill": {
-        "Grass": [60, 82, 50],
+        "Grass": [76, 90, 52],
         "Rock": [160, 146, 120],
         "Slate": [112, 102, 78],
         "Limestone": [178, 164, 136],
