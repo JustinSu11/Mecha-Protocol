@@ -37,7 +37,6 @@ from draw import (
     move,
     rail,
     turn,
-    wheels,
 )  # noqa: F401  other scripts take them from here
 from hanging import hanging
 import low_gaps
@@ -58,82 +57,160 @@ from skimage import measure
 # How high a mech looks around, in meters. Whole cars stick out of a heap up to here.
 EYES = 36
 # How high the pressed cars have all their details. What is higher is never closer than a mech is tall.
-NEAR = 28
+NEAR = 22
+# The six ways a press left a car, in shares of its length and of the height of its row: how high its upper edge is at the front
+# end, over the front wheel, at the cabin's foot, at its back, over the rear wheel and at the rear end; where the cabin starts and
+# ends; and how high its folded roof is at the front, in the middle and at the back.
+SHAPES = (
+    ((0.56, 0.8, 0.84, 0.82, 0.86, 0.66), (0.3, 0.76), (1.2, 1.02, 1.16)),
+    ((0.74, 0.98, 0.8, 0.84, 0.78, 0.7), (0.24, 0.68), (1.22, 1.18, 0.98)),
+    ((0.52, 0.76, 0.9, 0.86, 0.96, 0.8), (0.34, 0.86), (1.1, 1.14, 1.12)),
+    ((0.66, 0.84, 0.78, 0.9, 1.04, 0.62), (0.28, 0.66), (1.04, 0.92, 1.18)),
+    ((0.82, 1.1, 0.86, 0.8, 0.82, 0.6), (0.36, 0.72), (1.14, 0.96, 1.06)),
+    ((0.6, 0.86, 0.82, 0.78, 0.9, 0.88), (0.22, 0.8), (1.16, 0.94, 1.1)),
+)
+# Along the car, how high its lower edge is: up around the two wheel arches.
+LOWS = (
+    (0, 0.22),
+    (0.1, 0.05),
+    (0.145, 0.46),
+    (0.255, 0.46),
+    (0.3, 0.05),
+    (0.7, 0.05),
+    (0.745, 0.46),
+    (0.855, 0.46),
+    (0.9, 0.05),
+    (1, 0.24),
+)
+# Inside a heap, the windows and the wheel arches: nearly black, or a car is an outline on a brown box.
+INSIDE = ("dark", "concrete")
+
+
+def tyre(w, at, radius, deep, treads=(), hub=True):
+    """A wheel seen from its side: six flat corners around `at(x, y, z)`, its middle, with the tread on the sides `treads`."""
+    black = w._rect("machine", 1.8, 0.8)
+    ring = [(radius * math.cos(k * math.pi / 3), radius * math.sin(k * math.pi / 3)) for k in range(6)]
+    for four in ((0, 1, 2, 3), (3, 4, 5, 0)):
+        w.piece("old_slate", tuple(at(ring[k][0], 0, ring[k][1]) for k in four), black)
+    for k in treads:
+        (x0, z0), (x1, z1) = ring[k], ring[(k + 1) % 6]
+        w.piece("old_slate", (at(x1, 0, z1), at(x0, 0, z0), at(x0, deep, z0), at(x1, deep, z1)), black)
+    if hub:
+        r = radius * 0.55
+        w.piece("old_slate", (at(0, -0.04, -r), at(r, -0.04, 0), at(0, -0.04, r), at(-r, -0.04, 0)), w._rect("calm", 1, 1))
 
 
 def flat_car(w, at, wide, tall, near, paint):
-    """One pressed car in the side of a heap: bent ends, open wheel arches, and a cabin with dark windows and a roof that caved in.
-    `at` is its lower left corner on the heap, in the frame of `pressed`. A `near` one has about 50 triangles, the others half of them."""
+    """One crushed car in the side of a heap: a crumpled body with two wheels in dark arches, bumpers, dark windows and a folded
+    roof. It is turned, tilted and pushed out on its own. `at` is its lower left corner on the heap, in the frame of `pressed`.
+    A `near` one has about 95 triangles, the others about half of them."""
     dice = w.random
-    # Its roof reaches behind the body of the one that lies on it.
-    wide_, high = wide * dice.uniform(0.95, 1.02), tall * dice.uniform(1.24, 1.36)
-    out, yaw = dice.uniform(0.7, 2.3), math.tan(math.radians(dice.uniform(-9, 9)))
-    x0, z0 = (wide - wide_) * dice.random(), dice.uniform(-0.05, 0.05)
-    lift = dice.uniform(-0.34, 0.34)  # and not one of them lies level
-    over, mirrored = dice.random() < 0.22, dice.random() < 0.5  # on its roof, and looking the other way
-    folds = dice.uniform(0, 0.75), dice.uniform(0, 0.75)  # how far each end was pushed in
+    heights, (c0, c1), roofs = SHAPES[dice.randrange(len(SHAPES))]
+    long_, high = wide * dice.uniform(1.04, 1.18), tall * dice.uniform(1.13, 1.3)
+    yaw = math.tan(math.radians(dice.choice((-1, 1)) * dice.uniform(5, 20)))
+    roll = math.tan(math.radians(dice.choice((-1, 1)) * dice.uniform(3, 9)))
+    # Far enough out that its turned end does not sink into the dark inside.
+    out = dice.uniform(0.25, 0.95) + abs(yaw) * long_ * 0.34
+    mirrored, deep = dice.random() < 0.5, out + 0.25
+    middle, lift = wide / 2 + dice.uniform(-0.25, 0.25), dice.uniform(-0.08, 0.08) * tall
 
     def p(u, v, back):
-        back += folds[0] * max(0, 1 - u / 0.17) + folds[1] * max(0, 1 - (1 - u) / 0.17)
-        if over:
-            u, v = 1 - u, 0.8 - v
-        return at(x0 + u * wide_, back - out + yaw * (u - 0.5) * wide_, z0 + v * high + lift * (u - 0.5))
+        x = ((1 - u if mirrored else u) - 0.5) * long_
+        return at(middle + x, back - out + yaw * x, lift + v * high + roll * x)
 
-    dark, (left, low, right, up) = w._rect("machine", 1.8, 0.8), w._rect("calm", 4.4, 1.5)
-    spot = lambda u, v: (left + (right - left) * u, low + (up - low) * v)
-    deep = out + 0.2
+    part = w._rect("calm", 4.4, 1.5)
+    shade = w._rect(INSIDE[1], 2, 1)
 
-    def side(*corners):
-        w.piece(paint, tuple(p(*c) for c in corners), tuple(spot(u, v) for u, v, _ in corners))
+    def face(color, look, *corners):
+        points = [p(*c) for c in corners]
+        w.piece(color, tuple(points[::-1] if mirrored else points), look)
 
-    # Its body: a strip whose lower edge goes around the two wheel arches.
-    arches = (
-        ((0.13, 0.06), (0.16, 0.31), (0.27, 0.06), (0.74, 0.06), (0.77, 0.31), (0.86, 0.31))
+    # The upper edge: every end was pushed in and every panel buckled on its own.
+    stations = (0.0, 0.2, c0, c1, 0.8, 1.0)
+    edge = [(u, v + dice.uniform(-0.09, 0.09), 0.0) for u, v in zip(stations, heights)]
+    edge[0], edge[-1] = (0.0, edge[0][1], dice.uniform(0.1, 0.5)), (1.0, edge[-1][1], dice.uniform(0.1, 0.5))
+    for dent in dice.sample(range(1, 5), 2):  # two dents, so no upper edge is a straight line
+        edge[dent] = (edge[dent][0], edge[dent][1] - dice.uniform(0.08, 0.26), dice.uniform(0.15, 0.45))
+
+    # Only the end that the turn shows to the front is made: nobody sees the other one.
+    shown = 0.0 if (yaw > 0) != mirrored else 1.0
+
+    def top(u):
+        for (u0, v0, b0), (u1, v1, b1) in itertools.pairwise(edge):
+            if u <= u1:
+                t = (u - u0) / (u1 - u0)
+                return v0 + (v1 - v0) * t, b0 + (b1 - b0) * t
+        return edge[-1][1:]
+
+    # Its side: a strip around the two arches, in two halves with a crease between them.
+    lows = [(u, v, edge[0][2] if u == 0 else edge[-1][2] if u == 1 else 0.0) for u, v in LOWS]
+    crease = [(u, (v + top(u)[0]) / 2 + 0.06, -dice.uniform(0.04, 0.2)) for u, v, _ in lows] if near else None
+    upper = [(u, *top(u)) for u, _, _ in lows]
+    for low_, high_ in ((lows, crease), (crease, upper)) if near else ((lows, upper),):
+        for i in range(len(lows) - 1):
+            face(paint, part, low_[i], low_[i + 1], high_[i + 1], high_[i])
+    lids = ((0, 0.2), (0.2, c0), (c1, 0.8), (0.8, 1)) if near else ((0, c0), (c1, 1))
+    for u0, u1 in lids:
+        (v0, b0), (v1, b1) = top(u0), top(u1)
+        face(paint, part, (u0, v0, b0), (u1, v1, b1), (u1, v1, deep), (u0, v0, deep))
+    # Its cabin: dark windows behind three posts, under a roof that folded.
+    (v0, _), (v1, _) = top(c0), top(c1)
+    r0, r1, r2 = (v + dice.uniform(-0.08, 0.08) for v in roofs)
+    mid, t0, t1 = (c0 + c1) / 2 + dice.uniform(-0.07, 0.07), c0 + 0.09, c1 - 0.05
+    if (fold := dice.random()) < 0.4:  # one end of the roof, or its middle, came down to the doors
+        r0, r1, r2 = (v0 + 0.1, r1, r2) if fold < 0.15 else (r0, r1, v1 + 0.1) if fold < 0.3 else (r0, (v0 + v1) / 2 + 0.08, r2)
+    face("dark", shade, (c0, v0 - 0.04, 0.3), (c1, v1 - 0.04, 0.3), (t1, r2, 0.34), (t0, r0, 0.34))
+    for foot, v, t, r in (
+        ((c0 + 0.015, v0, t0, r0), ((c0 + c1) / 2, (v0 + v1) / 2, mid, r1), (c1 - 0.015, v1, t1, r2))
         if near
-        else ((0.18, 0.26), (0.32, 0.04), (0.68, 0.04), (0.82, 0.26))
-    )
-    foot = ((0, 0.1), *arches, (1, 0.1))
-    waist = [0.54 + dice.uniform(-0.05, 0.04) - (0.08 if i in (0, len(foot) - 1) else 0) for i in range(len(foot))]
-    for i, ((u0, v0), (u1, v1)) in enumerate(itertools.pairwise(foot)):
-        side((u0, v0, 0.08), (u1, v1, 0.08), (u1, waist[i + 1], 0), (u0, waist[i], 0))
-    for u in (0.2, 0.8) if near else ():
-        if dice.random() < 0.22:  # a wheel that is still on it
-            turn_ = dice.uniform(0, 1)
-            ring = [(u + 0.062 * math.cos(turn_ + k * math.pi / 3), 0.14 + 0.18 * math.sin(turn_ + k * math.pi / 3), 0.2) for k in range(6)]
-            for k in (0, 2):
-                w.piece("slate", tuple(p(*ring[(j + k + (k > 0)) % 6]) for j in range(4)), dark)
-    for u0, u1, a, b in ((0, 0.26, waist[0], waist[1]), (0.68, 1, waist[-2], waist[-1])):  # its lids
-        w.piece(paint, (p(u0, a, 0), p(u1, b, 0), p(u1, b, deep), p(u0, a, deep)), (left, low, right, up))
-    # Its cabin: three posts with a dark hole between them, and a roof that sank in the middle.
-    (l0, l1), (r0, r1) = ((0.2, 0.36), (0.88, 0.74)) if mirrored else ((0.12, 0.26), (0.8, 0.64))
-    roofs = [dice.uniform(0.72, 0.98) for _ in range(3)]
-    roofs[1] -= dice.uniform(0, 0.2)
-    belt, tops = 0.5, [(l1, roofs[0]), ((l1 + r1) / 2 + dice.uniform(-0.06, 0.06), roofs[1]), (r1, roofs[2])]
-    feet = [l0, (l0 + r0) / 2, r0]
-    # Dark glass, right behind the posts, or one looks through the car.
-    w.piece("slate", (p(l0, belt, 0.24), p(r0, belt, 0.24), p(r1, roofs[2], 0.46), p(l1, roofs[0], 0.46)), dark)
-    for f, (t, v) in zip(feet, tops):
-        side((f - 0.028, belt, 0.14), (f + 0.028, belt, 0.14), (t + 0.024, v, 0.4), (t - 0.024, v, 0.4))
-    for (ta, va), (tb, vb) in itertools.pairwise(tops):
-        if near:
-            side((ta, va - 0.09, 0.38), (tb, vb - 0.09, 0.38), (tb, vb, 0.4), (ta, va, 0.4))
-        w.piece(paint, (p(ta, va, 0.4), p(tb, vb, 0.4), p(tb, vb, deep), p(ta, va, deep)), (left, low, right, up))
-    if near:  # the windows at the front and the back of the cabin, and its underside, or the car is an empty shell
-        w.piece("slate", (p(l0, belt, 0.24), p(l1, roofs[0], 0.46), p(l1, roofs[0], deep), p(l0, belt, deep)), dark)
-        w.piece("slate", (p(r1, roofs[2], 0.46), p(r0, belt, 0.24), p(r0, belt, deep), p(r1, roofs[2], deep)), dark)
-        w.piece("rusted", (p(0, 0.1, deep), p(1, 0.1, deep), p(1, 0.1, 0.08), p(0, 0.1, 0.08)), dark)
-    # Its two ends.
-    w.piece(paint, (p(0, 0.12, deep), p(0, 0.12, 0.08), p(0, waist[0], 0), p(0, waist[0], deep)), (left, low, right, up))
-    w.piece(paint, (p(1, 0.12, 0.08), p(1, 0.12, deep), p(1, waist[-1], deep), p(1, waist[-1], 0)), (left, low, right, up))
+        else ((c0 + 0.015, v0, t0, r0), (c1 - 0.015, v1, t1, r2))
+    ):
+        face(paint, part, (foot - 0.022, v - 0.03, 0.06), (foot + 0.022, v - 0.03, 0.06), (t + 0.022, r, 0.2), (t - 0.022, r, 0.2))
+    for (ua, va), (ub, vb) in itertools.pairwise(((t0 - 0.03, r0), (mid, r1), (t1 + 0.03, r2))):
+        face(paint, part, (ua, va - 0.1, 0.16), (ub, vb - 0.1, 0.16), (ub, vb, 0.18), (ua, va, 0.18))
+        face(paint, part, (ua, va, 0.18), (ub, vb, 0.18), (ub, vb, deep), (ua, va, deep))
+    if near:
+        face("dark", shade, (c0, v0, deep), (c0, v0, 0.3), (t0, r0, 0.34), (t0, r0, deep))
+        face("dark", shade, (c1, v1, 0.3), (c1, v1, deep), (t1, r2, deep), (t1, r2, 0.34))
+    # The end that shows, and a bumper on each, one of them hanging.
+    for u, inward in ((0.0, 1), (1.0, -1)):
+        v, back = top(u)
+        ends = ((u, 0.2, deep), (u, 0.2, back), (u, v, back), (u, v, deep))
+        if u == shown:
+            face(paint, part, *(ends if inward > 0 else (ends[1], ends[0], ends[3], ends[2])))
+        droop = dice.uniform(-0.24, 0.02) if dice.random() < 0.3 else 0.0
+        a, b = sorted(((u - 0.035 * inward, droop + 0.2), (u + 0.085 * inward, 0.2)))
+        face(
+            "old_bone",
+            part,
+            (a[0], a[1], back - 0.14),
+            (b[0], b[1], back - 0.14),
+            (b[0], b[1] + 0.17, back - 0.14),
+            (a[0], a[1] + 0.17, back - 0.14),
+        )
+        if near and u == shown:
+            face(
+                "old_bone",
+                part,
+                (a[0], a[1] + 0.17, back - 0.14),
+                (b[0], b[1] + 0.17, back - 0.14),
+                (b[0], b[1] + 0.17, back + 0.2),
+                (a[0], a[1] + 0.17, back + 0.2),
+            )
+    # Two wheels in the arches, one of them sometimes knocked out of place.
+    for u in (0.2, 0.8):
+        aside = dice.uniform(0.06, 0.2) if dice.random() < 0.15 else 0.0
+        hubbed = lambda x, y, z, u=u, aside=aside: p(u + (-x if mirrored else x) / long_, 0.2 - aside + z / high, y - 0.1 + aside)
+        tyre(w, hubbed, min(0.4, tall * 0.28), 0.3, (3, 4) if near else (), hub=near)
 
 
 def pressed(w, frame, wide, tall, foot, paint):
     """Pressed cars on the outside of a heap: its foot is along X, and it is seen from -Y. Every car is one of its own and stands out
     more or less than the others, and every row is shifted, so the heap has no flat side and no grid. `foot` is how high this
     piece starts, and `paint(n, z)` is the paint of the nth car of a row at the height z."""
-    rows, places = max(1, round(tall / 1.5)), max(1, round(wide / 4.4))
+    rows, places = max(1, round(tall / 1.55)), max(1, round(wide / 4.6))
     for k in range(rows):
-        slid = w.random.uniform(-0.18, 0.18) * wide / places
+        slid = w.random.uniform(-0.09, 0.09) * wide / places
         for i in range(places):
             corner = Vector(((i / places - 0.5) * wide + slid, 0, tall * k / rows))
             at = lambda x, y, z, corner=corner: frame @ (corner + Vector((x, y, z)))
@@ -142,33 +219,32 @@ def pressed(w, frame, wide, tall, foot, paint):
 
 def cornered(w, frame, tall, foot, paint):
     """Cars that lie across the corner of a pressed block, or it's a straight post from the bottom to the top."""
-    rows = max(1, round(tall / 1.5))
+    rows = max(1, round(tall / 1.55))
     for k in range(rows):
-        if w.random.random() < 0.55:
+        if w.random.random() < 0.35:
             wide, aside = w.random.uniform(3.6, 4.6), w.random.uniform(-0.8, 0.8)
             turned = frame @ turn(w.random.uniform(-24, 24)) @ move(aside - wide / 2, w.random.uniform(0.2, 0.7), tall * k / rows)
             z = foot + tall * k / rows
             flat_car(w, lambda x, y, z, turned=turned: turned @ Vector((x, y, z)), wide, tall / rows, z < NEAR, paint(k, z))
 
 
-# A scrapyard presses its cars in batches, so a heap shows large patches of related paints. From dark to pale: burnt, bare steel,
-# rust and faded, and how many of the patches are each.
-BATCHES = (
-    ("core", "core", "rusted"),
-    ("old_slate", "old_slate", "core"),
-    ("old_orange", "old_orange", "rusted"),
-    ("old_bone", "old_bone", "faded"),
-)
-SHARES = (0.2, 0.2, 0.34, 0.26)
+# What the cars of a junkyard wear, and how many of them: much rust, faded paint between it and some that is still bright.
+BATCHES = ("rusted", "core", "old_orange", "old_slate", "old_bone", "faded", "orange", "ochre", "red", "teal")
+SHARES = (0.22, 0.08, 0.14, 0.12, 0.12, 0.1, 0.04, 0.03, 0.03, 0.02)
 
 
-def batch(w, beside):
-    """One batch of cars, not the same as those `beside` it, as its number and its paints. In some rust every third car still has
-    bright paint, so two bright ones are never side by side."""
-    free = [k for k in range(len(BATCHES)) if k not in beside]
-    k = w.random.choices(free, [SHARES[k] for k in free])[0]
-    bright = w.random.choice(("orange", "ochre", "red", "teal")) if k == 2 and w.random.random() < 0.6 else None
-    return k, lambda n: bright if bright and n % 3 == 0 else w.random.choice(BATCHES[k])
+def batch(w):
+    """The paints of the cars of one stack, one for each call: each car has its own, and never are three in a row alike."""
+    last = []
+
+    def paint(n=0, z=0.0):
+        pick = w.random.choices(BATCHES, SHARES)[0]
+        while len(last) > 1 and pick == last[-1] == last[-2]:
+            pick = w.random.choices(BATCHES, SHARES)[0]
+        last.append(pick)
+        return pick
+
+    return paint
 
 
 def car_wall(w, x, y, turned, long, high, deep, slid=False):
@@ -187,7 +263,16 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
     if slid:
         talls[-1] = high * 0.92
     outs = [deep * w.random.uniform(0.07, 0.1) * (1 if i % 2 else -1) for i in range(count)]
-    leans = [w.random.uniform(-3, 3) for _ in range(count)]
+    # Stacks that lean on each other lean the same way, so no gap opens between them.
+    leans, way = [], w.random.choice((-1, 1))
+    for i in range(count):
+        leans.append(way * w.random.uniform(3, 8))
+        if i < count - 1 and gaps[i]:
+            way = -way
+    # About one in eight came half down, and its cars lie at its foot.
+    fallen = [i for i in range(count) if w.random.random() < 0.12]
+    for i in fallen:
+        talls[i] = high * w.random.uniform(0.4, 0.55)
     # A low stack beside a slot fell against the higher one over there, in a long heap two of them.
     low = [i for i in range(count) if talls[i] < high * 0.7]
     for i in w.random.sample(low, min(len(low), 1 + (count > 6))):
@@ -195,41 +280,28 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             if 0 <= j < count and gaps[gap] and talls[j] > talls[i]:
                 leans[i] = (j - i) * w.random.uniform(11, 15)
     thick = lambda share: deep * 0.86 * (1 - 0.3 * share)
-    patches = []  # for each stack: where each of its batches ends, its number and its paints
-    for i, tall in enumerate(talls):
-        bands, top = [], w.random.uniform(6, 22)
-        while not bands or bands[-1][0] < tall:
-            beside = [bands[-1][1]] if bands else []
-            if i:
-                beside.append(next((k for end, k, _ in patches[i - 1] if end > top - 8), patches[i - 1][-1][1]))
-            bands.append((top, *batch(w, beside)))
-            top += w.random.uniform(15, 30)
-        patches.append(bands)
     for i, tall in enumerate(talls):
         wide, at, out, lean = widths[i], middles[i], outs[i], leans[i]
         # It stands on its lower edge, or the slot under a leaning one would be a gap.
         stand = here @ move(at, out, -wide / 2 * abs(math.sin(math.radians(lean)))) @ turn(lean, "Y") @ turn(w.random.uniform(-2, 2), "X")
-
-        def paint(n, z, bands=patches[i]):
-            return next((pick for end, _, pick in bands if end > z), bands[-1][2])(n)
-
+        paint = batch(w)
         levels = max(2, round(tall / 8.5))
         high_ = tall / levels
         sizes = []
         for k in range(levels):  # batches that were put down one by one, so none stands straight on the other
             share = (k + 0.5) / levels
             size = (wide * w.random.uniform(0.95, 1.04), thick(share) * w.random.uniform(0.92, 1.08), high_ * 1.04)
-            shifted = move(w.random.uniform(-0.5, 0.5), w.random.uniform(-0.8, 0.8), share * tall - 0.4)
-            block = stand @ shifted @ turn(w.random.uniform(-4, 4))
+            aside_, pushed = w.random.uniform(-1.0, 1.0), w.random.choice((-1, 1)) * w.random.uniform(0.35, 0.8)
+            block = stand @ move(aside_, pushed, share * tall - 0.4) @ turn(w.random.choice((-1, 1)) * w.random.uniform(5, 8))
             sizes.append(size)
-            w.box("core", "rust", size, block, bare="b")
+            w.box(*INSIDE, (size[0] - 1.4, size[1] - 1.0, size[2] - 0.3), block, bare="b")
             foot = share * tall - 0.4 - size[2] / 2
             for face in (0, 180):
                 pressed(w, block @ turn(face) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot, paint)
             for end, beside, slot in ((90, i + 1, i), (270, i - 1, i - 1)):
                 side = 1 if end == 90 else -1
                 # The ends of the heap, what stands higher than its neighbor, and both sides of a slant.
-                if not 0 <= beside < count or foot + size[2] > talls[beside] - 1 or max(abs(lean), abs(leans[beside])) > 5:
+                if not 0 <= beside < count or foot + size[2] > talls[beside] - 1 or abs(lean - leans[beside]) > 5:
                     pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2], foot, paint)
                     for face in (-1, 1):
                         corner = block @ move(side * size[0] / 2, face * size[1] / 2, -size[2] / 2)
@@ -254,7 +326,7 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             block = (
                 stand @ move(aside * (wide - size[0]) / 2, w.random.uniform(-1, 1), tall + more / 2 - 0.5) @ turn(w.random.uniform(-6, 6))
             )
-            w.box("core", "rust", size, block, bare="b")
+            w.box(*INSIDE, size, block, bare="b")
             w.block((size[0] + 1.6, size[1] + 2.4, size[2]), block)
             for face, long_, out in ((0, 0, 1), (180, 0, 1), (90, 1, 0), (270, 1, 0)):
                 place = block @ turn(face) @ move(0, -size[out] / 2, -more / 2)
@@ -266,7 +338,7 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
                 y_ = (b + 0.5) / max(1, round(top / 3.6)) * top - top / 2 + w.random.uniform(-0.8, 0.8)
                 lies = turn(w.random.choice((0, 90, 90, 180, 270)) + w.random.uniform(-28, 28))
                 tipped = turn(w.random.uniform(-11, 11), "Y") @ turn(w.random.uniform(-11, 11), "X")
-                heaped = w.random.uniform(0.9, 1.4) if w.random.random() < 0.2 else w.random.uniform(0, 0.7)
+                heaped = w.random.uniform(1.0, 2.4) if w.random.random() < 0.22 else w.random.uniform(-0.3, 0.7)
                 raised = more if more > 2 and aside * x_ > wide * 0.05 else 0.0
                 place = stand @ move(x_, y_, tall - 0.9 + heaped + raised) @ lies @ tipped
                 car(w, paint(a + 2 * b, tall - 1), place, True)
@@ -275,28 +347,29 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
         for side in (-1, 1):
             for z in np.arange(0.1, min(tall * 0.85, EYES), 2.5):
                 for k in range(2):
-                    if w.random.random() < 0.09:
+                    if w.random.random() < 0.05:
                         x_ = (k - 0.5) * wide / 2 + w.random.uniform(-1.4, 1.4)
                         spots.append((x_, side * (thick(z / tall) / 2 + w.random.uniform(-0.1, 0.5)), z, w.random.choice((0, 180))))
             spots += [((j - 1) * wide / 3, side * top / 2, tall - 0.8, 0) for j in range(3)]
         for x_, y_, z, t in spots:
             lies = turn(t + w.random.uniform(-25, 25)) @ turn(w.random.uniform(-10, 10), "Y") @ turn(w.random.uniform(-14, 14), "X")
             crushed(w, paint(int(x_ * 7) % 3, z), stand @ move(x_, y_, z) @ lies, w.random.randrange(4))
-        # What fell off makes a skirt at its foot: high against the stack and thinner further out.
+        # What fell off lies at its foot: high against the stack and thinner further out, and much more where it came down.
         for side in (-1, 1):
-            for n in range(12):
-                away = w.random.random() ** 1.4 * 10
-                x_ = at + w.random.uniform(-0.55, 0.55) * wide
+            down = i in fallen and side == (-1 if i % 2 else 1)
+            for n in range(24 if down else 5):
+                away = w.random.random() ** 1.4 * (13 if down else 10)
+                x_ = at + w.random.uniform(-0.55, 0.55) * wide * (1 - away / 30)
                 y_ = out + side * (thick(0) / 2 + 1.0 + away)
                 y_ = max(-deep / 2 - 8.8, min(deep / 2 + 8.8, y_))
-                z = max(0.0, 4.0 - away) * w.random.uniform(0.3, 1.0) - 0.1
+                z = max(0.0, (5.0 if down else 4.0) - away * (0.45 if down else 1)) * w.random.uniform(0.3, 1.0) - 0.1
                 over = turn(180, "X") @ move(0, 0, -1.2) if w.random.random() < 0.15 else Matrix()
-                lies = turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-14, 14), "Y") @ over
+                lies = turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-24, 24), "Y") @ over
                 place = here @ move(x_, y_, z) @ lies
-                if n % 3:
-                    car(w, paint(n, 0), place @ move(0, 0, -0.3), True)
+                if n % 2:
+                    crushed(w, paint(), place, w.random.randrange(4))
                 else:
-                    crushed(w, paint(n, 0), place, w.random.randrange(4))
+                    car(w, paint(), place @ move(0, 0, -0.3), True)
     # The dark inside of each slot, far in.
     for i, gap in enumerate(gaps):
         if gap:
@@ -310,10 +383,12 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             ]
             size = (ends[1] - ends[0], back - front, tall)
             inside = here @ move(sum(ends) / 2, (front + back) / 2, tall / 2)
-            w.box("core", "rust", size, inside, bare="b")
+            w.box(*INSIDE, size, inside, bare="b")
             w.block((size[0], size[1] + 2.4, size[2]), inside)
             for face in (0, 180):
-                pressed(w, inside @ turn(face) @ move(0, -size[1] / 2, -tall / 2), size[0], tall, 99, lambda n, z: "core")
+                pressed(
+                    w, inside @ turn(face) @ move(0, -size[1] / 2, -tall / 2), size[0], tall, 99, lambda n, z: "core" if n % 3 else "rusted"
+                )
 
 
 def crushed(w, paint, frame, kind=0):
@@ -340,7 +415,7 @@ def crushed(w, paint, frame, kind=0):
             + [Vector((x + pick.uniform(-0.05, 0.05), side + y, z)) for y, z in ((wide * 0.94, high), (wide, 0.34), (wide * 0.9, 0.06))]
         )
     face = lambda look, *points: w.face(*look, [frame @ q for q in points])
-    paint_, hole = (paint, "calm"), ("slate", "machine")
+    paint_, hole = (paint, "calm"), ("dark", "machine")
     for i, (a, b) in enumerate(itertools.pairwise(rows)):
         glass = roofs[kind % 4][i] + roofs[kind % 4][i + 1] > 0.2
         for k in range(7):
@@ -357,43 +432,86 @@ def crushed(w, paint, frame, kind=0):
     for row, turned in ((rows[0], False), (rows[-1], True)):
         for a, b, c, d in ((0, 1, 6, 7), (1, 2, 5, 6)):
             four = [row[d], row[a], row[b], row[c]]
-            face(hole if a == 0 else ("bone", "calm"), *(four[::-1] if turned else four))
-    x, y = ((-1.4, 0.95), (1.45, -0.95), (-1.4, -0.95), (1.45, 0.95))[kind % 4]
-    wheels(w, ((x, y),), frame @ move(0, 0, 0.02), 0.36, 0.24)
+            face(hole if a == 0 else ("old_bone", "calm"), *(four[::-1] if turned else four))
+    # Two wheels on one side and one on the other, pushed up into the body.
+    for x, side in ((-1.4, -1), (1.45, -1), (-1.4 if kind % 2 else 1.45, 1)):
+        hub = frame @ move(x, side * 0.97, 0.36)
+        tyre(w, lambda a, b, c, hub=hub, side=side: hub @ Vector((-side * a, -side * b, c)), 0.38, 0.22, (4,), hub=side < 0)
+    for x, way in ((-2.34, -1), (2.34, 1)):
+        four = [
+            Vector((x, way * 0.95, 0.24)),
+            Vector((x, -way * 0.95, 0.24)),
+            Vector((x, -way * 0.95, 0.46)),
+            Vector((x, way * 0.95, 0.46)),
+        ]
+        face(("old_bone", "calm"), *four[::-1])
+
+
+def scrap(w, paint, frame, long):
+    """A torn sheet of scrap, `long` meters, folded once."""
+    wide = long * w.random.uniform(0.55, 0.95)
+    fold = long * w.random.uniform(-0.25, 0.25)
+    for x0, x1, z0, z1 in ((-long / 2, 0, 0, fold), (0, long / 2, fold, fold * w.random.uniform(-0.5, 0.8))):
+        corners = [(x0, -wide / 2, z0), (x1, -wide / 2 * w.random.uniform(0.5, 1), z1), (x1, wide / 2, z1), (x0, wide / 2, z0)]
+        w.piece(paint, tuple(frame @ Vector(q) for q in corners), w._rect("calm", 2, 2))
 
 
 def car_slide(w, frame, long, high, wide):
-    """The end of a heap that came down: car bodies that slid into a slope along X and fan out to both sides."""
+    """The end of a heap that came down: a slope of scrap in three sizes along X that fans out to both sides, with beams and pipes
+    that stick out of it and loose pieces around it."""
+    dice, paint = w.random, batch(w)
     ridge = lambda x: high * max(1 - x, 0) ** 1.15
     half = lambda x: wide / 2 * (1 + 0.12 * math.sin(math.pi * min(max(x, 0), 1))) * (1 - 0.35 * max(x - 0.7, 0) / 0.3)
     point = lambda x, y: Vector((x * long, y * half(x), ridge(x) * (1 - abs(y) ** 1.35)))
+    anywhere = lambda: (dice.random() ** 1.15, dice.uniform(-1, 1))
+    tumbled = lambda by: turn(dice.uniform(0, 360)) @ turn(dice.uniform(-by, by), "Y") @ turn(dice.uniform(-by, by), "X")
     steps, across = 9, 8
-    for i in range(steps):  # the rusty inside, which only shows between the bodies
+    for i in range(steps):  # the dark inside, which only shows between the scrap
         for j in range(across):
             x0, x1, y0, y1 = i / steps, (i + 1) / steps, 2 * j / across - 1, 2 * (j + 1) / across - 1
             corners = (point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1))
-            w.face("core", "rust", [frame @ (p - Z * 0.6) for p in corners])
-    # It came down in the batches that stood there: a few down the slope and a few across.
-    patches = {(a, b): batch(w, [k for k in range(4) if k != (a + 2 * b) % 4])[1] for a in range(3) for b in range(3)}
-    x, e, n = 0.0, 0.01, 0
+            w.face(*INSIDE, [frame @ (p - Z * 1.0) for p in corners])
+    # The large pieces, 20 studs of the game: car bodies, one in each place of a loose grid, some half buried.
+    x = 0.02
     while x < 1:
-        y = -1 + w.random.uniform(0, 0.05)
+        y = -1 + dice.uniform(0, 0.1)
         while y < 1:
-            at = point(x, y)
-            down = (point(x + e, y) - point(x - e, y)).normalized()
-            side = (point(x, y + e) - point(x, y - e)) / (2 * e)
-            up = down.cross(side).normalized()
-            lies = Matrix((down, up.cross(down), up)).transposed().to_4x4()
-            turned = turn(w.random.gauss(0, 30) + w.random.choice((0, 0, 90, 180)))
-            tumbled = turned @ turn(w.random.gauss(0, 11), "Y") @ turn(w.random.gauss(0, 13), "X")
-            over = turn(180, "X") @ move(0, 0, -1.3) if w.random.random() < 0.08 else Matrix()
-            place = frame @ Matrix.Translation(at - up * w.random.uniform(0.3, 0.9)) @ lies @ tumbled @ over
-            paint = patches[min(2, int((x + 0.08 * y) * 3.3)), min(2, int((y + 1) * 1.5))](n)
-            crushed(w, paint, place @ Matrix.Scale(1.4, 4), w.random.randrange(4))
-            y += w.random.uniform(4.0, 5.4) / side.length
-            n += 1
-        x += w.random.uniform(3.8, 4.8) / math.hypot(long, high)
-    for i in range(4):  # steps of solid heap under it, a little inside the bodies
+            at = point(x + dice.uniform(-0.03, 0.03), y)
+            place = frame @ Matrix.Translation(at + Z * dice.uniform(-0.7, 1.8)) @ tumbled(38)
+            crushed(w, paint(), place @ Matrix.Scale(1.4, 4), dice.randrange(4))
+            y += dice.uniform(3.6, 4.6) / half(x)
+        x += dice.uniform(4.0, 4.8) / math.hypot(long, high)
+    # Middle ones of 8 studs, wheels and sheets, and small ones of 3 studs.
+    for count, size in ((800, 2.8), (500, 1.1)):
+        for n in range(count):
+            at = point(*anywhere()) + Z * dice.uniform(-0.2, 1.5)
+            place = frame @ Matrix.Translation(at) @ tumbled(55)
+            if size > 2 and n % 7 == 0:
+                tyre(w, lambda a, b, c, place=place: place @ Vector((a, b, c)), 1.1, 0.7, range(6))
+            else:
+                scrap(w, paint(), place, size * dice.uniform(0.8, 1.3))
+    for n in range(14):  # beams and pipes that stick out
+        x, y = 0.08 + 0.8 * (n + dice.random()) / 14, (-1) ** n * dice.uniform(0.15, 0.75)
+        root = point(x, y)
+        off = Vector((dice.uniform(-0.2, 0.9), y * 1.5, dice.uniform(0.35, 1.1))).normalized()
+        tip = root + off * dice.uniform(9, 17)
+        if n % 3:
+            w.bar(dice.choice(("rusted", "old_slate", "ochre")), "steel", frame @ (root - off * 2), frame @ tip, 0.55, 0.9)
+        else:
+            w.rod(dice.choice(("old_slate", "rusted")), frame @ (root - off * 2), frame @ tip, 0.9)
+    for n in range(90):  # what rolled away from it, up to 30 studs
+        x = dice.uniform(0.05, 1.0)
+        side = dice.choice((-1, 1))
+        away = dice.random() ** 1.3 * 10
+        at = Vector((x * long, side * (half(x) + away - 1), 0.3))
+        if n % 4 == 0:  # past its far end too
+            at = Vector((long + away, dice.uniform(-1, 1) * half(1), 0.3))
+        place = frame @ Matrix.Translation(at) @ tumbled(25)
+        if n % 9 == 0:
+            crushed(w, paint(), place @ move(0, 0, -0.3), dice.randrange(4))
+        else:
+            scrap(w, paint(), place, dice.choice((1.1, 1.1, 2.8)) * dice.uniform(0.8, 1.2))
+    for i in range(4):  # steps of solid heap under it, a little inside the scrap
         middle = (i + 0.5) / 4
         for low, up, share in ((0, 0.2, 1.68), (0.2, 0.5, 1.2), (0.5, 0.95, 0.6)):
             tall = ridge(middle) * (up - low)
@@ -2977,8 +3095,8 @@ def scrap_heap():
     w = Wreck("ScrapHeap", 23)
     car_wall(w, -35, 0, 0, 82, 78, 34, True)
     car_slide(w, move(4, 0), 60, 50, 54)
-    w.put("digger", move(66, -14) @ turn(158), "ochre")
-    w.put("dumper", move(78, 4) @ turn(100), "ochre")
+    w.put("digger", move(80, -18) @ turn(158), "ochre")
+    w.put("dumper", move(92, 4) @ turn(100), "ochre")
     for x, y, t in ((-30, -28, 20), (58, -30, 80), (34, 36, 150), (-52, 27, 10)):
         car(w, w.random.choice(FREIGHT), move(x, y) @ turn(t))
     return w
