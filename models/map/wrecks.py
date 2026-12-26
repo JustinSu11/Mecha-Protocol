@@ -2134,6 +2134,34 @@ def spine_side(w, x0, x1, side, y, low, high, z):
         )
 
 
+# Where each hoop of the giant's ribs goes into the sand, in studs from its middle, and how high the ground is there, as
+# arena_land.py makes it.
+GIANT_FEET = (
+    (-170, -326, 42), (171, -326, 54), (-211, -158, -7), (215, -158, 4), (-233, 9, -21),
+    (223, 9, -43), (-228, 177, -32), (231, 177, -23), (-222, 344, 51), (222, 344, 43),
+)  # fmt: skip
+
+
+def rib_drifts(w):
+    """Sand that the fall pushed up on one side of each foot of the ribs, and plates that tore off there: without them the ribs
+    seem only to touch the ground."""
+    base, w.base = w.base, Matrix()
+    for k, (x, y, ground) in enumerate(GIANT_FEET):
+        side = 1 if k % 3 else -1  # which side of the rib the drift lies on
+        w.base = move(0, 0, ground)  # a mound has its ground at 0
+        mound(w, "sand", x, y + side * 14, w.random.uniform(-20, 20), 48, 42, w.random.uniform(11, 14), rim=4, under=10)
+        w.base = Matrix()
+        for i in range(w.random.randint(3, 4)):
+            way = i * 1.9 + w.random.uniform(0, 1.2)
+            far = w.random.uniform(20, 32)
+            at = move(x + math.cos(way) * far, y + side * 8 + math.sin(way) * far, ground + 4)
+            lies = at @ turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-24, 24), "X") @ turn(w.random.uniform(-16, 16), "Y")
+            long, deep = w.random.uniform(24, 38), w.random.uniform(16, 24)
+            tone = w.random.choice(("sage", "old_slate", "bone", "dark"))
+            w.sheet_plate(tone, "skin", (long, 2.6, deep), lies @ turn(90, "X"), 1, (w.random.uniform(3, 6), 1.5, 2, 1.5), 1.0)
+    w.base = base
+
+
 def fallen_giant():
     """The wreck in the middle: a mech ten times our size that fell across the gully. Its chest is a tunnel."""
     w = Wreck("FallenGiant", 20, Matrix(), 36)
@@ -2161,7 +2189,15 @@ def fallen_giant():
                 w.box("ochre", "hazard", (28, 26, 8), Matrix.Translation(on(middle, r + 9)) @ turn(math.degrees(middle) - 90, "X"), cut=1.4)
             shown = k in (4, 5, 6, 7, 8, 9) or (k in (3, 10, 11) and (i * 7 + k) % 4)
             # It lost these when it fell, and its ribs show.
-            shown = shown and (i, k) not in ((0, 5), (0, 9), (1, 8), (2, 10), (3, 8), *((i_, k_) for i_ in (2, 3) for k_ in (4, 5, 6)))
+            shown = shown and (i, k) not in (
+                (0, 5),
+                (0, 8),
+                (0, 9),
+                (1, 8),
+                (2, 10),
+                (3, 8),
+                *((i_, k_) for i_ in (2, 3) for k_ in (4, 5, 6)),
+            )
             if i < 4 and shown:
                 plate = Matrix.Translation(on(middle, r + 14) + Vector((54, 0, 0))) @ turn(math.degrees(middle) - 90, "X")
                 look = "hull" if (i + k) % 3 == 0 else "skin"
@@ -2169,9 +2205,12 @@ def fallen_giant():
                 c = 9 + (i * 5 + k * 3) % 7
                 cuts = (c, 3, 5, 3) if (i + k) % 2 else (3, 5, 3, c)
                 tone = "bone" if (i * 5 + k * 3) % 7 < 2 else "old_slate" if (i * 5 + k * 3) % 7 == 4 else "sage"  # from other mechs
-                w.sheet_plate("dark" if burnt else tone, look, (98, 13, 44), plate @ turn(90, "X"), 1, cuts, 2.0)
-                w.box("slate", "machine", (96, 40, 8), plate @ move(0, 0, -9), cut=0.0)
-                w.block((101, 46, 18), plate)
+                # Over the two ways through under the ribs, a plate ends higher up, so the biggest mech gets through.
+                deep, up = {(1, 3): (27, -9.5), (1, 11): (27, 9.5)}.get((i, k), (44, 0))
+                lifted = plate @ move(0, up, 0)
+                w.sheet_plate("dark" if burnt else tone, look, (98, 13, deep), lifted @ turn(90, "X"), 1, cuts, 2.0)
+                w.box("slate", "machine", (96, deep - 4, 8), lifted @ move(0, 0, -9), cut=0.0)
+                w.block((101, deep + 2, 18), lifted)
                 if (i, k) in ((0, 7), (1, 7), (2, 8), (3, 9)):
                     w.box("sage", "steel", (3.4, 45, 3), plate @ move(w.random.uniform(-20, 20), 0, 7), cut=0.7)
                     w.box("sage", "vents", (26, 18, 5), plate @ move(w.random.choice((-30, 30)), 0, 7), (0.9, 0.9), cut=1.0)
@@ -2310,6 +2349,7 @@ def fallen_giant():
         ledge = [at(330, side * 270, z + 90), at(194, side * 270, z + 90)]
         w.box("ochre", "steel", (136 * unit, 2.4, 0.2), Matrix.Translation((ledge[0] + ledge[1]) / 2))
         rail(w, "ochre", [p + Vector((0, side * 1.2, 0)) for p in ledge], gap=5)
+    rib_drifts(w)
     return w
 
 
