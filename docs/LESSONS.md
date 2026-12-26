@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L79. The mechs are the giants, everywhere
+### L83. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -717,6 +717,7 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Look for bugs once a day and fix similar ones together in one update. Right away only when nobody can play, players lose progress or purchases, or the check fails on `dev`. At the release, look up how other studios do it and replace this.
 - **From:** Justin, 2026-12-26
 - **Check:** by eye: whoever sets up or changes a scheduled run looks how often it searches for bugs
+- **Repeats:** 0
 
 ### L81. Details get judged by someone who didn't make them
 
