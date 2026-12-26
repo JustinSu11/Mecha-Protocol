@@ -1,11 +1,14 @@
 """The Spine: a needle of lava eleven mechs high, pushed out of the crater's lake and still hot in its cracks. It broke into
-columns as it cooled, as at the Devils Postpile (https://en.wikipedia.org/wiki/Columnar_jointing). Drill crews came for its
+columns as it cooled, as at the Devils Postpile (https://en.wikipedia.org/wiki/Columnar_jointing). Its broken points and the glow inside its cracks, hot in the middle
+and dull at the rim, are from the crust of Kilauea's lava: https://www.usgs.gov/volcanoes/kilauea/photo-and-video-chronology
+Drill crews came for its
 heat and lie flat around it. It follows the spine that grew 1,000 feet out of Mount Pelee in 1903:
 https://www.usgs.gov/media/images/volcanic-spine-mt-pelee"""
 
 import math
 
 import numpy as np
+from mathutils.bvhtree import BVHTree
 from scipy import ndimage
 
 from nature import Landmark, Rock
@@ -14,9 +17,9 @@ from small import *
 # Fresh rock is darker than the old cliffs around the crater, but not black: black, the needle was a flat cut-out in Studio. Pale
 # ash lies on its broken heads and ledges, and its feet are scorched red by the lake. What glows is Neon, and it fades upward.
 KINDS = {
-    "rock": dict(code="#66534d"),
-    "ash": dict(code="#9a8276"),
-    "scorched": dict(code="#7e4535"),
+    "rock": dict(code="#76635c"),
+    "ash": dict(code="#88736b"),
+    "scorched": dict(code="#86493a"),
     "lava": dict(code="#ff6410", glow=1.2),
     "ember": dict(code="#b83a0c", glow=1.2),
     "melt": dict(code="#ffb42a", glow=1.2),
@@ -90,21 +93,22 @@ def column(w, x, y, top, radius, pick, lean=(0.0, 0.0), bottom=BOTTOM):
         points, faces = prism(rings)
         points[:, 0] += lean[0] * np.clip(points[:, 2] - z, 0, None)
         points[:, 1] += lean[1] * np.clip(points[:, 2] - z, 0, None)
-        # Each block is a little darker or paler, and darker at its foot.
-        shade = np.clip(pick.uniform(0.6, 1.0) - 0.3 * (points[:, 2] < z + 4), 0.3, 1)
-        put(w, "scorched" if z < 0 and pick.random() < 0.6 else "rock", points, faces, shade)
-        if last:  # the pale face where its head broke off
-            crown = [
-                ring(a, b, high - 1.2, head * 0.9, turned, tilt=tilt),
-                ring(a, b, high + 1.6, head * 0.72, turned, tilt=tilt),
-            ]
-            points, faces = prism(crown)
+        tone = pick.uniform(0.6, 1.0)
+        if last:  # its head broke off in a jagged point, off to one side: no flat six-sided end that looks like a loose plate
+            sides = rings[-1]
+            sides[:, 2] += np.array([pick.uniform(-0.8, 0.5) * head for _ in range(6)], np.float32)
+            apex = ring(a + pick.uniform(-0.4, 0.4) * head, b + pick.uniform(-0.4, 0.4) * head, high + head * pick.uniform(-0.35, 0.3), 0.6, turned)
+            rings.append(apex)
+            points, faces = prism(rings)
             points[:, 0] += lean[0] * np.clip(points[:, 2] - z, 0, None)
             points[:, 1] += lean[1] * np.clip(points[:, 2] - z, 0, None)
-            put(w, "ash", points, faces, 1.0)
-        elif pick.random() < 0.4:  # a ledge where a piece of the column next to it stayed behind
-            slab = [ring(a, b, high - 7, wide * 0.95, turned), ring(a, b, high - 1, wide * 1.22, turned)]
-            slab.append(ring(a, b, high + 2, wide * 1.12, turned, tilt=(pick.uniform(-0.1, 0.1), pick.uniform(-0.1, 0.1))))
+        # Each block is a little darker or paler, and darker at its foot.
+        shade = np.clip(tone - 0.3 * (points[:, 2] < z + 4), 0.3, 1)
+        put(w, "scorched" if z < 0 and pick.random() < 0.6 else "rock", points, faces, shade)
+        if not last and pick.random() < 0.4:  # a ledge where a piece of the column next to it stayed behind
+            c, d = a + pick.uniform(-0.25, 0.25) * wide, b + pick.uniform(-0.25, 0.25) * wide  # out on one side only
+            slab = [ring(a, b, high - 7, wide * 0.9, turned), ring(c, d, high - 1, wide * 1.15, turned)]
+            slab.append(ring(c, d, high + 2, wide * 1.02, turned, tilt=(pick.uniform(-0.25, 0.25), pick.uniform(-0.25, 0.25))))
             points, faces = prism(slab)
             points[:, :2] += np.array(lean) * (high - z)
             put(w, "ash", points, faces, 0.75)
@@ -136,26 +140,83 @@ def fallen(w):
         put(w, kind, points, faces, pick.uniform(0.7, 1.0))
 
 
-def vein(w, kind, path, wide, deep):
-    """A crack that glows: a flat bar that runs along places, thin at its far end."""
-    rings = []
-    for index, (p, out) in enumerate(path):
-        share = 1 - 0.65 * (index / max(len(path) - 1, 1)) ** 2
-        side = np.array((-out[1], out[0], 0.0))
-        ahead = np.array((out[0], out[1], 0.0))
-        half, far = wide * share / 2, deep * share / 2
-        rings.append(
-            np.array(
-                [p + side * half - ahead * far, p + side * half * 0.5 + ahead * far, p - side * half * 0.5 + ahead * far, p - side * half - ahead * far],
-                np.float32,
-            )
-        )
+def strip(w, kind, samples, out):
+    """One layer of a crack: a skin on the rock, `out` studs in front of it, its back sunk into the stone."""
+    if len(samples) < 2:
+        return
+    rings = [
+        np.array([left + ahead * out, right + ahead * out, right - ahead * 3, left - ahead * 3], np.float32)
+        for left, right, ahead in samples
+    ]
     points, faces = prism(rings)
     # A turn the other way around would show its inside only.
     a, b, c = (points[faces[:, k]] - points.mean(0) for k in range(3))
     if (a * np.cross(b, c)).sum() < 0:
         faces = faces[:, ::-1]
     put(w, kind, points, faces, 1.0)
+
+
+def crack(w, rock, way, line, layers):
+    """A crack along `line`, places of (aside, height, width) as seen from `way`. Every edge of it is cast onto the columns,
+    and it breaks off where the rock steps back, so no piece of it hangs in the air."""
+    ahead = np.array((math.cos(way), math.sin(way), 0.0))
+    side = np.array((-ahead[1], ahead[0], 0.0))
+    for kind, share, out in layers:
+        run, before = [], None
+        for aside, z, wide in line:
+            edges, depths = [], []
+            for edge in (-0.5, 0.5):
+                start = ahead * 500 + side * (aside + edge * wide * share) + np.array((0.0, 0.0, z))
+                hit = rock.ray_cast(Vector(start.tolist()), Vector((-ahead).tolist()))[0]
+                if hit is not None:
+                    edges.append(np.array(hit))
+                    depths.append(float(edges[-1] @ ahead))
+            if len(edges) == 2 and abs(depths[0] - depths[1]) > 9:  # one edge past the rim of a column: stay on the front one
+                front = int(depths[1] > depths[0])
+                narrow = edges[1 - front] + ahead * (depths[front] - depths[1 - front])
+                edges[1 - front] = edges[front] * 0.8 + narrow * 0.2
+                depths[1 - front] = depths[front]
+            depth = sum(depths) / 2 if len(edges) == 2 else None
+            if depth is None or (before is not None and abs(depth - before) > 11):
+                strip(w, kind, run, out)
+                run = []
+            if depth is not None:
+                run.append((edges[0], edges[1], ahead))
+            before = depth
+        strip(w, kind, run, out)
+
+
+def veins(w):
+    """The cracks with lava: wide at the foot, of changing width, scorched rock at the rim and the hottest in the middle."""
+    pick = w.random
+    points, faces = [], []
+    for stones in w.stones.values():
+        for p, f, *_ in stones:
+            faces += (f + len(points)).tolist()
+            points += p.tolist()
+    rock = BVHTree.FromPolygons(points, faces)
+    lower = (("scorched", 2.1, 0.35), ("ember", 1.25, 0.7), ("lava", 0.75, 1.0), ("melt", 0.3, 1.3))
+    upper = (("scorched", 2.2, 0.35), ("ember", 1.0, 0.7))
+    for number, way in enumerate(CRACKS):
+        highest = (470, 330, 410, 250)[number]
+        knees = [(-52.0, 0.0, 1.3)]  # height, aside, how wide here next to what is usual
+        while knees[-1][0] < highest:
+            z, aside, _ = knees[-1]
+            knees.append((z + pick.uniform(14, 30), aside * 0.6 + pick.uniform(-13, 13), pick.uniform(0.35, 1.5)))
+        heights, asides, widths = (np.array(v) for v in zip(*knees))
+        line = []
+        for z in np.arange(-52.0, highest, 4.0):
+            share = (z + 52) / (highest + 52)
+            wide = (13.0 * (1 - share) ** 1.3 + 3.0) * float(np.interp(z, heights, widths))
+            line.append((float(np.interp(z, heights, asides)), float(z), wide))
+        split = len(line) * 3 // 5
+        crack(w, rock, math.radians(way), line[: split + 1], lower)
+        crack(w, rock, math.radians(way), line[split:], upper)
+        for index in range(9, len(line) - 4, 13):
+            aside, z, wide = line[index]
+            turn = 1 if (index + number) % 2 else -1
+            branch = [(aside + turn * 3.4 * k, z + 3.0 * k + pick.uniform(-1.5, 1.5), wide * 0.55 * (1 - k / 9)) for k in range(8)]
+            crack(w, rock, math.radians(way), branch, (("ember", 1.0, 0.6), ("lava", 0.45, 0.85)))
 
 
 def spine(w):
@@ -179,7 +240,6 @@ def spine(w):
                     columns.append((x, y, top, radius))
     for x, y, top, radius in columns:
         column(w, x, y, top, radius * pick.uniform(1.0, 1.1), pick)
-    fallen(w)
     # Shoulders that jut out of the needle, high over the mechs, each a few columns that lean away from it.
     for way, low, high, far in ((-100, 90, 215, 62), (20, 180, 300, 40), (128, 130, 262, 52), (-10, 40, 130, 100)):
         a = math.radians(way)
@@ -188,43 +248,11 @@ def spine(w):
             x, y = out[0] * far * 0.55 + side[0] * aside, out[1] * far * 0.55 + side[1] * aside
             lean = 0.55 * far / (high - low)
             column(w, x, y, high - shorter, radius, pick, lean=(out[0] * lean, out[1] * lean), bottom=low - 30)
-    # The cracks: up the face of the needle, along the outermost column that still stands as high, with branches.
-    for number, way in enumerate(CRACKS):
-        path, z, a = [], -52.0, math.radians(way)
-        highest = (470, 330, 410, 250)[number]
-        while z < highest:
-            ahead = np.array((math.cos(a), math.sin(a)))
-            far = [
-                (x * ahead[0] + y * ahead[1] + radius * 0.95, x, y, radius)
-                for x, y, top, radius in columns
-                if top > z + 8 and abs(x * -ahead[1] + y * ahead[0]) < max(radius, 14)
-            ]
-            if not far:
-                break
-            along, x, y, radius = max(far)
-            aside = x * -ahead[1] + y * ahead[0]
-            # Just outside of the flat side of that column, zigzagging across it.
-            at = ahead * (along + 1.5) + np.array((-ahead[1], ahead[0])) * (aside + pick.uniform(-7, 7))
-            path.append((np.array((at[0], at[1], z)), ahead))
-            z += pick.uniform(18, 32)
-            a += math.radians(pick.uniform(-5, 5))
-        # Bright and wide below, thin and dull at its end.
-        upper = len(path) * 2 // 3
-        vein(w, "lava", path[: upper + 1], 9.0, 6.0)
-        if len(path) - upper > 1:
-            vein(w, "ember", path[upper:], 4.5, 4.0)
-        vein(w, "melt", [(p + np.array((o[0], o[1], 0)) * 2.4, o) for p, o in path[: len(path) * 3 // 5]], 3.6, 3.0)
-        for index in range(2, len(path) - 1, 3):
-            p, ahead = path[index]
-            side = np.array((-ahead[1], ahead[0], 0.0)) * (1 if (index + number) % 2 else -1)
-            back = np.array((ahead[0], ahead[1], 0.0))
-            branch = [(p, ahead)]
-            for step in (1, 2):
-                branch.append((p + side * (13 * step) + np.array((0, 0, 11 * step + pick.uniform(-5, 5))) - back * (3 * step), ahead))
-            vein(w, "lava" if index < upper else "ember", branch, 5.5, 4.0)
+    veins(w)
+    fallen(w)  # after the cracks, or they would be cast onto what lies in front of the needle
     # Its tip still glows.
     x, y, top, _ = max(columns, key=lambda c: c[2])
-    rings = [ring(x, y, top - 16, 10, 0), ring(x, y, top, 8, 0.3), ring(x + 2, y - 1, top + 22, 1.5, 0.6)]
+    rings = [ring(x, y, top - 22, 3, 0), ring(x, y, top - 4, 6.5, 0.3), ring(x + 2, y - 1, top + 15, 0.8, 0.6)]
     put(w, "melt", *prism(rings), 1.0)
     # What mechs and shots touch is the rock that the columns were broken out of.
     r.joints(48, 13)

@@ -75,9 +75,9 @@ LOOKS = {
         ground=("#3b3a3e", "#313034"),
         patch="#252427",
         light="#656066",
-        rock=("#382e2e", "#735950", "#221c1d", "#9b7263"),
+        rock=("#4a403f", "#816b63", "#372f2f", "#a58477"),
         road=("#86584a", "#99695a", "#66423a"),
-        second=("lava", "#2a1c18", "#ff7a1c", "#ff6a14"),
+        second=("lava", "#46322c", "#ff7a1c", "#ff6a14"),
         haze="#b9d2e2",
         sun=("#fff0dc", 230, 46),
         trees="burnt",
@@ -114,7 +114,7 @@ GROUND = {
     "watch_hill": dict(ground="#5b8535", road="#ac9870", rock="#a99d8b"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
-    "caldera": dict(ground="#4c4443", road="#92644c", rock="#7c665b"),
+    "caldera": dict(ground="#4c4443", road="#92644c", rock="#a08f88"),
     "slag_works": dict(ground="#908c83", road="#4c4845", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -165,7 +165,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#8d7a66"}
+LEDGES = {"caldera": "#96807a", "glacier": "#e3ecf3", "slag_works": "#8d7a66"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -312,7 +312,8 @@ def usual(name):
     dust = found["ground"] if name in ("glacier", "dry_dock") else road
     more = {
         "band": mixed(rock, BANDS[name], 0.5),
-        "stone": mixed(rock, "#ffffff", 0.4),
+        # Cut stone as pale as elsewhere showed on The Caldera's cliffs as a white slab.
+        "stone": mixed(rock, "#ffffff", {"caldera": 0.15}.get(name, 0.4)),
         "loose": found.get("loose", rock),
     }
     return found | more | {"rock": rock, "road": road, "dust": dust}
