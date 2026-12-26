@@ -101,7 +101,7 @@ LOOKS = {
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
-    "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
+    "crevasse": dict(ground="#447f6d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
@@ -232,7 +232,7 @@ def mixed(a, b, share):
 BANDS = {
     "dry_dock": "#d98f68",
     "glacier": "#2c6696",
-    "crevasse": "#9d7274",
+    "crevasse": "#83708c",
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",
     "caldera": "#94452f",
@@ -252,8 +252,9 @@ def usual(name):
     rock = mixed(found["rock"], bare, 0.5)
     # A road has the color of the ground, a good fifth darker, with a third of its own: Roblox draws a hard border between the two.
     # On black lava it's lighter and a little rusty, and through grass goes bare earth.
+    # On the ice field of The Crevasse the ways are paler too, so one sees where to go on a floor that is darker than them.
     road = mixed(
-        shaded(found["ground"], 1.3 if name == "caldera" else 0.78),
+        shaded(found["ground"], {"caldera": 1.3, "crevasse": 1.18}.get(name, 0.78)),
         found["road"],
         0.85 if name in MEADOW else 0.4 if name == "caldera" else 0.35,
     )
