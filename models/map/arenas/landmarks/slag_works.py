@@ -19,8 +19,11 @@ KINDS = {
     # rock: plastic shines white against the sun.
     "rock": dict(code="#686b60", rough=0.75, grain=0.14),
     "bed": dict(code="#7c7a41", rough=0.75, grain=0.14),
-    # Neon comes out 1.7 times brighter and glows, so its lime is dark.
-    "acid": dict(code="#478a0b", rough=0.3, glow=1.5),
+    # Neon comes out 1.7 times brighter and glows, so the yellow-lime of the middle of a stream is dark here.
+    "acid": dict(code="#708723", rough=0.3, glow=1.5),
+    # The thin edges of a stream and of a pool, where the rock shows through: darker and greener, and not glowing. They are called
+    # snow only so that pieces.py makes them of Roblox's rough snow: its plastic shines white against the sun.
+    "snow": dict(code="#6a8f28", rough=0.6),
 }
 
 
@@ -143,6 +146,16 @@ def spires(r):
     # One ridge ties the tall vent to the one on its right.
     a, b = VENTS[0], VENTS[1]
     top.limb([(a[0], a[1], 225, 30), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 188, 24), (b[0], b[1], 225, 26)], 14)
+    # Broken lips that hang out around the tall vent, with drips of stone under them, so it is no smooth knob.
+    vx, vy, high, _ = VENTS[0]
+    for t, turned, spread, out in ((0.5, -2.7, 2.2, 47), (0.72, -1.2, 2.0, 44), (0.89, 2.7, 1.8, 45)):
+        z = 100 + (high - 100) * t
+        arc = [turned + spread * (k / 5 - 0.5) for k in range(6)]
+        rim = [(vx + math.cos(a) * out * pick.uniform(0.85, 1.12), vy + math.sin(a) * out * pick.uniform(0.85, 1.12), z + pick.uniform(-5, 5)) for a in arc]
+        top.limb([(*p, 9.5) for p in rim], 5)
+        for (px, py, pz), a in zip(rim, arc):
+            top.limb([(vx + math.cos(a) * 20, vy + math.sin(a) * 20, pz - 8, 12), (px, py, pz, 9)], 4)
+            top.limb([(px, py, pz, 7), (px - math.cos(a) * 3, py - math.sin(a) * 3, pz - pick.uniform(18, 34), 3.2)], 3)
     top.warp(48, 5)
     top.layers((14, 34), 2.2, (0.06, -0.04), 14)
     top.wear(((34, 3.6), (14, 2.0)))
@@ -151,6 +164,9 @@ def spires(r):
         ragged = mouth * (0.72 + 0.12 * np.sin(turn * 3 + high) + 0.07 * np.sin(turn * 7))
         d = np.hypot(top.x - vx, top.y - vy) - ragged
         top.cut(np.maximum(d, (high - 14) - top.z), 3)
+        for a in (high * 0.07, high * 0.07 + 2.3, high * 0.07 + 3.9):  # pieces broke out of its lip
+            gone = np.sqrt((top.x - vx - math.cos(a) * mouth) ** 2 + (top.y - vy - math.sin(a) * mouth) ** 2 + ((top.z - high - 2) * 0.7) ** 2)
+            top.cut(gone - mouth * pick.uniform(0.34, 0.5), 2)
     r.add(top.d, 8.0)
 
 
@@ -187,7 +203,7 @@ def pools(w, r, found):
         level = b["high"] - b["deep"] * 0.4
         n = 30
         points = []
-        for share in (0.5, 1.0):
+        for share in (0.74, 1.0):
             for i in range(n):
                 t = i * 2 * math.pi / n
                 far = (float(outline(b, t)) - 6.0) * share
@@ -195,14 +211,17 @@ def pools(w, r, found):
         middle = len(points)
         points.append(Vector((b["x"], b["y"], level)))
         floored = [solid_at(r, (p.x, p.y, b["high"] - b["deep"] - 2.5)) and not solid_at(r, (p.x, p.y, level + 3)) for p in points]
-        tris = []
+        inner, outer = [], []
         for i in range(n):
             j = (i + 1) % n
-            for tri in ((middle, i, j), (i, n + i, n + j), (i, n + j, j)):
+            for tri, into in (((middle, i, j), inner), ((i, n + i, n + j), outer), ((i, n + j, j), outer)):
                 if all(floored[v] for v in tri):
-                    tris.append(tri)
-        if tris:
-            mesh(w, "acid", points, tris)
+                    into.append(tri)
+        for kind, tris in (("acid", inner), ("snow", outer)):
+            if tris:
+                used = sorted({v for tri in tris for v in tri})
+                again = {v: k for k, v in enumerate(used)}
+                mesh(w, kind, [points[v] for v in used], [tuple(again[v] for v in tri) for tri in tris])
 
 
 def skin(r, cx, cy, z, a, far):
@@ -213,51 +232,26 @@ def skin(r, cx, cy, z, a, far):
     return float(out[inside[0]]) if len(inside) else 0.0
 
 
-def stream(w, r, vent, angle, far, wide, phase):
-    """Acid that wells over the lip of a vent and runs down to the foot in one piece: it clings to the vent's side, then
-    lies on the terraces and drops over each rim, grows wider on the way and ends in a pool."""
+def course(w, r, vent, angle, far, phase):
+    """The way of a stream: from a mouth over its lip, down the side of the vent, then over the terraces to the foot. Each step
+    is how far it has run, its angle, how far out it is, how high, and whether it lies on a level or clings to a side."""
     vx, vy, high, mouth = vent
-    shares = (-1.0, -0.4, 0.4, 1.0)
-
-    def half(t):
-        return (3.5 + wide * t**0.9) * (1 + 0.2 * math.sin(t * 19 + phase * 3))
 
     def turned(run):
-        return angle + 0.24 * math.sin(run / 37 + phase) * min(1.0, run / 80)
+        return angle + (0.3 * math.sin(run / 34 + phase) + 0.11 * math.sin(run / 12.5 + phase * 2)) * min(1.0, run / 55)
 
-    def point(a, s, z, lift):
-        return Vector((vx + math.cos(a) * s, vy + math.sin(a) * s, z + lift))
-
-    def row(run, s, z, on_top):
-        a, w_ = turned(run), half(min(1.0, run / (far + high * 0.7)))
-        out = []
-        for j, share in enumerate(shares):
-            u = a + share * w_ / max(s, w_ + 6)
-            bulge = 1.0 if j in (1, 2) else -0.6
-            if on_top:
-                here = top_of(r, vx + math.cos(u) * s, vy + math.sin(u) * s)
-                h = z if here is None else min(z + 3, max(z - 4, here + 1.8))
-                out.append(point(u, s, h, bulge))
-            else:
-                side = skin(r, vx, vy, z, u, s + 10)
-                side = s if side <= 0 else min(s + 5, max(s - 6, side))
-                out.append(point(u, side + 2.2 + bulge, z, 0))
-        return out
-
-    a = turned(0)
-    rows = [row(0, mouth * 0.45, high - 9, True), row(0, mouth * 0.9, high + 0.5, True)]
     s, z, run = mouth * 0.95, high - 2, 0.0
+    steps = [(0.0, turned(0), mouth * 0.45, high - 9, True), (0.0, turned(0), mouth * 0.9, high + 0.5, True)]
     # Down the side of the vent, until it reaches the top terrace.
     while z > 40:
         z -= 5.0
         run += 5.0
-        a = turned(run)
-        here = skin(r, vx, vy, z, a, s + 15)
+        here = skin(r, vx, vy, z, turned(run), s + 15)
         if here > s + 13:
             z += 5.0
             break
         s = max(here, s - 2.2) if here > 0 else s - 2.2
-        rows.append(row(run, s + 1.0, z, False))
+        steps.append((run, turned(run), s, z, False))
     # Then outward and down over the terraces.
     start = s
     while s < max(far, start + 40):
@@ -268,35 +262,119 @@ def stream(w, r, vent, angle, far, wide, phase):
         ground = w.ground_at(x, y)
         here = top_of(r, x, y)
         here = ground if here is None else max(here, ground)
-        down = min(z + 1.0, here + 1.8)
+        down = min(z + 1.0, here)
         if z - down > 7:  # over a rim: down its front
             for k in range(1, int((z - down) // 8) + 1):
-                rows.append(row(run, s - 1.0 + 0.5 * k, z - 8 * k, False))
+                steps.append((run, a, s - 1.0 + 0.5 * k, z - 8 * k, False))
         z = down
-        rows.append(row(run, s, z, True))
+        steps.append((run, a, s, z, True))
         if here < ground + 3:
             break
-    ribbon(w, "acid", rows)
-    x, y = vx + math.cos(a) * (s + 6), vy + math.sin(a) * (s + 6)
-    puddle(w, x, y, half(1.0) * 1.25, None if z < w.ground_at(x, y) + 8 else z - 0.4)
+    return steps
 
 
-def streams(w, r):
-    """Each vent spills: most of it to the side that the first picture looks from. Angles are in the landmark's frame."""
-    main, right, front = VENTS
-    for vent, angle, far, wide, phase in (
-        (main, -2.55, 250, 15, 0.3),
-        (main, -1.95, 215, 11, 2.2),
-        (main, 2.6, 225, 12, 4.0),
-        (main, 0.75, 220, 13, 1.1),
-        (right, -0.95, 190, 12, 3.1),
-        (right, -1.95, 160, 8, 5.0),
-        (front, -2.2, 195, 13, 1.7),
-    ):
-        stream(w, r, vent, angle, far, wide, phase)
+def half_width(run, total, wide, phase):
+    """A stream grows wider on its way, and swells and narrows."""
+    swell = 1 + 0.34 * math.sin(run / 21 + phase * 3) + 0.16 * math.sin(run / 8.5 + phase)
+    return (3.2 + wide * min(1.0, run / total) ** 0.8) * swell
+
+
+def groove(r, vent, steps, total, wide, phase):
+    """Water that ran so long has worn itself a bed 3 to 6 studs deep."""
+    vx, vy = vent[:2]
+    for run, a, s, z, level in steps[1:]:
+        hw = half_width(run, total, wide, phase) * 1.15
+        deep = 3.5 + 2.5 * min(1.0, run / total)
+        out = np.array((math.cos(a), math.sin(a), 0.0))
+        p = np.array((vx, vy, z)) + out * s
+        p = p + (np.array((0.0, 0.0, 1.0)) if level else out) * (hw - deep)
+        low = np.maximum(((p - hw - 4 - r.low) / r.step).astype(int), 0)
+        top = np.minimum(((p + hw + 4 - r.low) / r.step).astype(int) + 2, r.d.shape)
+        if np.any(top <= low):
+            continue
+        window = tuple(slice(i, j) for i, j in zip(low, top))
+        x, y, h = np.meshgrid(*(r.low[k] + np.arange(low[k], top[k]) * r.step for k in range(3)), indexing="ij")
+        ball = np.sqrt((x - p[0]) ** 2 + (y - p[1]) ** 2 + (h - p[2]) ** 2) - hw
+        r.d[window] = np.maximum(r.d[window], -ball.astype(np.float32))
+
+
+def stream(w, r, vent, steps, total, wide, phase, aside=lambda run: 0.0, thin=1.0):
+    """Acid in its bed: a yellow-lime middle between two darker edges, in one piece from the lip to where it ends."""
+    vx, vy = vent[:2]
+    shares = (-1.2, -0.6, -0.25, 0.25, 0.6, 1.2)
+    rows = []
+    for run, a, s, z, level in steps:
+        hw = half_width(run, total, wide, phase) * thin
+        a = a + aside(run) / max(s, 20.0)
+        row = []
+        for share in shares:
+            u = a + share * hw / max(s, hw + 6)
+            if run == 0:
+                row.append(Vector((vx + math.cos(u) * s, vy + math.sin(u) * s, z)))
+            elif level:
+                here = top_of(r, vx + math.cos(u) * s, vy + math.sin(u) * s)
+                h = z if here is None else min(z + 4, max(z - 7, here))
+                row.append(Vector((vx + math.cos(u) * s, vy + math.sin(u) * s, h + 1.7)))
+            else:
+                side = skin(r, vx, vy, z, u, s + 10)
+                side = s if side <= 0 else min(s + 5, max(s - 8, side))
+                row.append(Vector((vx + math.cos(u) * (side + 1.9), vy + math.sin(u) * (side + 1.9), z)))
+        rows.append(row)
+    ribbon(w, "snow", [row[:2] for row in rows])
+    ribbon(w, "acid", [row[1:5] for row in rows])
+    ribbon(w, "snow", [row[4:] for row in rows])
+
+
+def basin(w, x, y, radius, level=None):
+    """Where a stream ends: a pool in a rim of dried crust."""
+    puddle(w, x, y, radius, level)
+    pick = w.random
+    ring = []
+    for i in range(21):
+        a = (i % 20) * math.pi / 10
+        far = radius * (1.06 + 0.2 * math.sin(3 * a + x) + 0.1 * math.sin(7 * a + y))
+        px, py = x + math.cos(a) * far, y + math.sin(a) * far
+        ring.append(Vector((px, py, (w.ground_at(px, py) if level is None else level) + 0.2)))
+    tube(w, "bed", ring, [pick.uniform(1.6, 4.2) for _ in ring], 6)
+
+
+def streams(w, r, ways):
+    """The streams in their beds, each to a basin. Some part in two and meet again."""
+    for k, (vent, steps, total, wide, phase) in enumerate(ways):
+        stream(w, r, vent, steps, total, wide, phase)
+        if k in (0, 2, 4, 6):
+            first, last = total * 0.34, total * 0.74
+            part = [step for step in steps if first <= step[0] <= last]
+            aside = lambda run: (26 if k % 4 else -26) * math.sin(math.pi * (run - first) / (last - first))
+            if len(part) > 3:
+                stream(w, r, vent, part, total, wide, phase + 2, aside, 0.5)
+        run, a, s, z, _ = steps[-1]
+        x, y = vent[0] + math.cos(a) * (s + 7), vent[1] + math.sin(a) * (s + 7)
+        basin(w, x, y, half_width(run, total, wide, phase) * 1.5, None if z < w.ground_at(x, y) + 8 else z + 0.6)
     for vx, vy, high, mouth in VENTS:
         points = [Vector((vx + math.cos(k * math.pi / 8) * mouth * 0.95, vy + math.sin(k * math.pi / 8) * mouth * 0.95, high - 8)) for k in range(16)]
         mesh(w, "acid", points + [Vector((vx, vy, high - 7))], [(k, (k + 1) % 16, 16) for k in range(16)])
+
+
+def beds(w, r):
+    """Each vent spills: most of it to the side that the first picture looks from. Angles are in the landmark's frame. Gives the
+    way of each stream, after it has cut their beds into the rock."""
+    main, right, front = VENTS
+    ways = []
+    for vent, angle, far, wide, phase in (
+        (main, -2.55, 250, 13, 0.3),
+        (main, -1.95, 215, 9, 2.2),
+        (main, 2.6, 225, 11, 4.0),
+        (main, 0.75, 220, 12, 1.1),
+        (right, -0.95, 190, 11, 3.1),
+        (right, -1.95, 160, 7, 5.0),
+        (front, -2.2, 195, 12, 1.7),
+    ):
+        steps = course(w, r, vent, angle, far, phase)
+        ways.append((vent, steps, max(steps[-1][0], 1.0), wide, phase))
+    for vent, steps, total, wide, phase in ways:
+        groove(r, vent, steps, total, wide, phase)
+    return ways
 
 
 def chimneys(w):
@@ -351,7 +429,7 @@ def puddle(w, x, y, radius, level=None):
 def geyser_stone(w, r, found):
     """The mound is gray rock. Where the water ran longest, on the rims of its basins and the heads of its vents, it left a
     yellow-green skin, ragged and not of one depth."""
-    w.stone(r, most=54000, solid=20.0)
+    w.stone(r, most=44000, solid=20.0)
     v, f, dark, edge, crust = w.stones["rock"].pop()
     drip = 3 + 26 * r.noise(v[:, 0] / 19, v[:, 1] / 19, v[:, 2] * 0) ** 2
     hue = np.zeros(len(v), bool)
@@ -375,9 +453,10 @@ def geyser(w):
     far = np.hypot(r.x, r.y) - reach(np.arctan2(r.y, r.x))
     r.d = np.maximum(r.d, far.astype(np.float32))
     r.wear(((12, 0.8), (7, 0.4)))
+    ways = beds(w, r)
     geyser_stone(w, r, found)
     pools(w, r, found)
-    streams(w, r)
+    streams(w, r, ways)
     chimneys(w)
     return r
 
