@@ -622,11 +622,11 @@ def put_lost(places, walls):
 
 # The ground that marks lie on, by its kind in arena_export.py: its material and its color, as arena_ground.luau has them.
 GROUNDS = {
-    0: ("Sand", "#AE8B5D"),
-    1: ("Ground", "#927552"),
-    2: ("Mud", "#705A46"),
-    3: ("Salt", "#8E7559"),
-    8: ("Sandstone", "#A68863"),
+    0: ("Sand", "#997B55"),
+    1: ("Ground", "#81674A"),
+    2: ("Mud", "#645040"),
+    3: ("Salt", "#7E674F"),
+    8: ("Sandstone", "#8B6749"),
 }
 ROADS = (arena_export.ROAD, arena_export.RUT)
 
@@ -897,10 +897,62 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
     print(rows, "rows of footprints on the roads and", sand, "on the sand:", counts)
 
 
-def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "DeadTree2"), free=None):
+# Groups in one patch of plants, and how far from its middle they stand, in studs of the map: 60 to 150 studs of the game wide.
+PATCH_GROUPS, PATCH_WIDE = (3, 6), (12, 30)
+
+
+def put_patches(places, level, cliff, beside, turns, taken, random, plant, tree, count=130):
+    """Patches of dense dry grass and bushes where water would stay or nobody drives: at the foot of rocks, along the ways,
+    around wrecks and in hollows. One stands where each lift looks."""
+    land = places.land
+    across, along = np.meshgrid(AXIS, AXIS)
+    hollow = ndimage.uniform_filter(land.height, 61) - land.height > 3
+    ring = np.zeros(level.shape, bool)
+    for x, y, *_ in land.sites:
+        ring |= np.abs(np.hypot(across - x, along - y) - 320) < 40
+
+    def patch(x, y):
+        wide = random.uniform(*PATCH_WIDE)
+        groups, found = random.integers(*PATCH_GROUPS), 0
+        for _ in range(60):
+            far, way = wide * math.sqrt(random.random()), random.uniform(0, 6.28)
+            a, b = x + far * math.cos(way), y + far * math.sin(way)
+            column, row = (int(np.clip(round((v + RADIUS) / CELL), 0, len(AXIS) - 1)) for v in (a, b))
+            if level[row, column] and all(math.hypot(a - c, b - d) > 9 for c, d in taken[-8:]):
+                taken.append((a, b))
+                (tree if found == 0 and random.random() < 0.12 else plant)(a, b)
+                found += 1
+                if found == groups:
+                    break
+
+    middles = []
+
+    def spread(where, most):
+        spots = np.argwhere(where & level)
+        for row, column in spots[random.permutation(len(spots))]:
+            x, y = AXIS[column], AXIS[row]
+            if most == 0:
+                return
+            if not middles or np.hypot(*(np.array(middles) - (x, y)).T).min() > 90:
+                middles.append((x, y))
+                patch(x, y)
+                most -= 1
+
+    for (x, y), turned in zip(land.pads, turns):
+        way = np.abs((np.arctan2(along - y, across - x) - math.radians(turned) + math.pi) % (2 * math.pi) - math.pi)
+        spread((way < math.radians(32)) & (np.abs(np.hypot(across - x, along - y) - 190) < 60), 1)
+    spread(cliff, count * 3 // 10)
+    spread(beside, count // 4)
+    spread(ring, count // 5)
+    spread(hollow, count // 4)
+    print(len(middles), "patches of plants")
+
+
+def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "DeadTree2"), free=None, patches=False):
     """Dry grass, sagebrush and dead trees, in groups 150 to 250 studs of the game apart: along the edges of the roads, at the
     foot of the cliffs and a few out in the open. At least two groups stand where each lift looks, `turns` in degrees. And
-    scrap that fell off along the roads. Nothing stands where `free` is False."""
+    scrap that fell off along the roads. Nothing stands where `free` is False. With `patches`, most groups stand close together
+    in patches with bare ground between them (put_patches)."""
     land, random = places.land, np.random.default_rng(10)
     level = ndimage.maximum_filter(land.height, 5) - ndimage.minimum_filter(land.height, 5) < 2.6
     across, along = np.meshgrid(AXIS, AXIS)
@@ -936,18 +988,21 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
             frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             name = str(random.choice(names))
             # Seen from a mech of 100 studs, a group is 8 to 25 studs high and a few 35. A dead tree is that high as it is.
-            size = float(random.uniform(0.9, 1.3) if name.startswith("DeadTree") else random.uniform(1.4, 2.4))
+            low, high = (2.1, 3.2) if patches else (1.4, 2.4)
+            size = float(random.uniform(0.9, 1.3) if name.startswith("DeadTree") else random.uniform(low, high))
             places.add(name, frame, scale=[round(size, 3)] * 3)
 
         return make
 
     grass, brush, trees = ["Grass1", "Grass2"], ["Brush1", "Brush2"], list(trees)
+    if patches:  # straw first: two to three of four groups are dry grass
+        put_patches(places, level, cliff, beside, turns, taken, random, grow(grass * 3 + brush * 2), grow(trees))
     short = 0
     for (x, y), turned in zip(land.pads, turns):  # what players see first
         way = np.abs((np.arctan2(along - y, across - x) - math.radians(turned) + math.pi) % (2 * math.pi) - math.pi)
         ahead = level & (way < math.radians(34)) & (np.hypot(across - x, along - y) < 300)
         before = len(taken)
-        spread(ahead, 7, 38, grow(brush * 2 + grass + trees))
+        spread(ahead, 2 if patches else 7, 38, grow(brush * 2 + grass + trees))
         short += len(taken) - before < 2
     # At the foot of walls, heaps and giant hands.
     foot = np.zeros(level.shape, bool)
@@ -955,6 +1010,8 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
         if place["piece"] in TALL:
             far = np.hypot(across - place["at"][0], along + place["at"][2])
             foot |= (far > TALL[place["piece"]][0] * 0.7) & (far < TALL[place["piece"]][0] + 26)
+    if patches:
+        most = most * 3 // 10  # the rest of the plants, alone between the patches
     spread(level & foot, most // 10, 24, grow(grass + brush))
     spread(level & beside, most * 7 // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
     spread(level & edge & cliff & ~beside, most * 8 // 20, 60, grow(grass + brush * 2 + trees))
@@ -1250,7 +1307,9 @@ def put_cliffs(places, free=None):
     # What players see most comes first, with some chance, so that the groups don't begin in a row.
     order = np.argsort(-(weights * random.uniform(0.4, 1.0, len(spots))))
     # What stays bare after the first round gets smaller ones, closer to their like.
-    for index, (least, largest, apart) in [(index, kind) for kind in ((1.05, 1.6, 230), (0.75, 1.15, 120)) for index in order]:
+    for index, (least, largest, apart) in [
+        (index, kind) for kind in ((1.05, 1.6, 230), (0.75, 1.15, 120)) for index in order
+    ]:
         if len(placed) == CLIFF_MOST:
             break
         if not bare[index] or covered[index]:
@@ -1579,7 +1638,7 @@ def fix(land, path):
     kind = painted(land, turns)
     put_tracks(places, turns, kind)
     put_road_stones(places, turns, kind)
-    put_plants(places, turns, kind)
+    put_plants(places, turns, kind, patches=True)
     put_fallen(places)
     put_cliffs(places)
     with open(path) as file:

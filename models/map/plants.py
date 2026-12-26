@@ -15,13 +15,13 @@ from mathutils import Vector
 from rocks import finished
 
 # Dry grass is yellow, sagebrush gray green, and dead wood gray brown.
-STRAW, WOOD, SAGE = "#93834F", "#584A3E", ("#766E4B", "#6C6646")
+STRAW, WOOD, SAGE = "#8F7A35", "#584A3E", ("#62682F", "#565F2E")
 # What each group is made of: how many clumps of grass, bushes and trees, and the color of its bushes.
 PLANTS = {
-    "Grass1": (16, 0, 0, SAGE[0]),
-    "Grass2": (24, 0, 0, SAGE[0]),
-    "Brush1": (6, 8, 0, SAGE[0]),
-    "Brush2": (5, 11, 0, SAGE[1]),
+    "Grass1": (32, 0, 0, SAGE[0]),
+    "Grass2": (46, 0, 0, SAGE[0]),
+    "Brush1": (14, 9, 0, SAGE[0]),
+    "Brush2": (10, 12, 0, SAGE[1]),
     "DeadTree1": (7, 3, 1, SAGE[1]),
     "DeadTree2": (6, 4, 2, SAGE[0]),
 }
@@ -44,7 +44,7 @@ def clump(ball, pick, x, y, high):
         a, lean = pick.uniform(0, 6.28), pick.uniform(0.1, 0.75)
         out = Vector((math.cos(a), math.sin(a), 0))
         foot = Vector((x, y, -0.1)) + out * pick.uniform(0, high * 0.4)
-        blade(ball, foot, foot + out * high * lean + Vector((0, 0, high * pick.uniform(0.55, 1) * (1.05 - lean * 0.5))), high * 0.05)
+        blade(ball, foot, foot + out * high * lean + Vector((0, 0, high * pick.uniform(0.55, 1) * (1.05 - lean * 0.5))), high * 0.09)
 
 
 def bush(ball, pick, x, y, high):
@@ -61,7 +61,7 @@ def bush(ball, pick, x, y, high):
             for _ in range(4):
                 foot = root + out * size * pick.uniform(0.28, 0.62)
                 aside = Vector((pick.gauss(0, 0.5), pick.gauss(0, 0.5), pick.uniform(0, 0.7)))
-                blade(ball, foot, foot + (out + aside).normalized() * size * pick.uniform(0.34, 0.56), size * 0.075)
+                blade(ball, foot, foot + (out + aside).normalized() * size * pick.uniform(0.34, 0.56), size * 0.11)
 
 
 def limb(ball, p, q, r0, r1):
