@@ -554,3 +554,35 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Arena-c.wav). Folded to mono, trimmed at 0.0000 s, adjusted 200 to 2500 Hz by +5 dB, 3150 to 22000 Hz by -5 dB, joined the ends over 10 ms and rotated by 30 s and set linear gain for a 60 s Vorbis export.
 - **Ours:** `Arena-c.ogg` The original instrumental has 80 evenly spaced percussion accents in 60 s. Whole 90/8/0/2, treble -17 dB, peaks 47, 117 and 305 Hz. The last sentence of the generation prompt conflicted with the instrumental request. The result is music.
 - **Critic:** passed with a clean wrap. The internal join at 30.01 s dips for 10 ms. Listen for the lighter beat there.
+
+### Win
+
+- **Reference:** measured, [Victory screen](https://www.youtube.com/watch?v=Y5H4Das52wk&t=0s), 0:00.1: Whole 87/5/3/5, 47 Hz body, 3.4 s decay. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Victory screen](https://www.youtube.com/watch?v=Y5H4Das52wk&t=0s), 0:00.1
+- **Idea:** Compare a rising reactor with a three-note brass call after a heavy hit.
+- **Prompt:** Immediate huge sub-bass impact. A sci-fi reactor surges upward in a broad wash of energy and bright resonant metal, then rings into silence over 3.5 seconds. Powerful triumphant victory sound effect, deep bass dominant, no melody. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Win-c.wav). Folded to mono, trimmed at 0.0010 s, adjusted 0 to 195 Hz by -6 dB, 220 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 4 s Vorbis export.
+- **Ours:** `Win-c.ogg` I used a 200 Hz wide notch at 10240 Hz. Whole 77/15/3/5, treble -17 dB, peaks 47, 141 and 234 Hz. Decay 3.87 s.
+- **Critic:** passed with the impact leading into a rising energy sound and no whine.
+- **Prompt:** Four-second instrumental victory stinger. Huge bass drum hit at the start, then just three strong rising brass notes played by a low orchestra, the last one broad and ringing into silence. Heavy low frequencies dominate, triumphant and concise. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Win-d.wav). Folded to mono, trimmed at 0.5070 s, adjusted 3100 to 21000 Hz by +6 dB, faded the edges and set linear gain for a 4 s Vorbis export.
+- **Ours:** `Win-d.ogg` I prefixed the brass with 520 ms of the slam at 0.112 s and 170% of the brass peak. I kept 3.56 s of brass and joined over 80 ms. Whole 71/15/13/1, treble -25 dB, peaks 70, 141 and 258 Hz. Decay 2.33 s.
+- **Critic:** passed with three rising notes following a mechanical hit.
+- **Prompt:** Close exterior field recording of one incoming shell hammering thick tank armor. A broad, blunt steel slam buckles the panel, shaking the entire chassis. Deep rolling vibration swells beneath rough grinding metal as loose bolts chatter and small fragments scatter across the hull. Uneven rattles linger for 1.8 seconds and fade naturally by 2.2 seconds. No gunshot, sharp initial crack, gong, or sustained musical tone. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Opening [WAV](raw/Win-d-hit.wav).
+
+### Lose
+
+- **Reference:** measured, [Defeat screen](https://www.youtube.com/watch?v=cB28Rl-W-eU&t=0s), 0:00.1: Whole 65/26/5/4, 1.6 s decay and strongest impact at 1 s. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Defeat screen](https://www.youtube.com/watch?v=cB28Rl-W-eU&t=0s), 0:00.1
+- **Idea:** Compare a machine stopping with two low falling notes. Both start with the same mechanical stop.
+- **Prompt:** Starts instantly. A motor pulls two massive steel hangar doors together. Heavy rollers grind along rails for two seconds, slowing to a crawl. Make the slide the loudest part, with a deep 47 Hz rumble and enough gritty midrange for phone speakers. The halves meet softly, then two bolts lock in sequence with quiet, low clunks by three seconds. No slam or sharp metallic ringing. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Lose-c.wav). Folded to mono, trimmed at 0.4500 s, adjusted 0 to 200 Hz by +3 dB, 800 to 3000 Hz by -3 dB, 3200 to 21000 Hz by -3 dB, faded the edges and set linear gain for a 3.2 s Vorbis export.
+- **Ours:** `Lose-c.ogg` I used 280 ms of the shared opening at 0.076 s, 49% of motor peak, then an 80 ms blend. The motor runs for 1.19 s with its first 770 ms at 55% gain and an 80 ms fade up. The 840 ms bolt release from 2.24 s follows at 22% gain with a 60 ms join, then silence. Whole 62/19/15/4, treble -21 dB, peaks 117, 305 and 398 Hz, decay 1.84 s.
+- **Critic:** passed with the main clack at 1.05 s followed by two release clicks.
+- **Prompt:** Original 3 second defeat stinger. Immediate low drum and two slow descending bass trombone notes. Strongest blow one second in, dark and final, resonant metallic tail fading naturally away. No accompaniment. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Lose-d.wav). Folded to mono, trimmed at 0.1000 s, adjusted 0 to 192 Hz by +6 dB, 210 to 750 Hz by -2 dB, 2000 to 21000 Hz by +6 dB, faded the edges and set linear gain for a 3.2 s Vorbis export.
+- **Ours:** `Lose-d.ogg` I kept 245 ms of the shared opening at 0.076 s and 69% of brass peak with a 70 ms blend. I joined the brass cuts at 0.100 to 0.495 and 0.793 to 1.273 s, then 1.273 to 1.753 and 2.276 to 3.476 s. Each pair has a 50 ms blend. The first note at 53% gain leads into the second over 30 ms, with silence after the natural tail. Whole 51/41/7/0, treble -27 dB, peaks 188, 117 and 305 Hz. Decay 1.81 s.
+- **Critic:** passed with two descending notes and the strongest event starting at 1.07 s.
+- **Prompt:** Immediate heavy steel clunk which cuts power to a factory machine. A loud industrial electric motor winds down audibly from high rpm and dies, followed by two small metallic relay clicks. Low chunky mechanical recording with a bright metal edge, dark and final. Three seconds. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Shared opening [WAV](raw/Lose-stop.wav).
