@@ -400,13 +400,31 @@ for index = 1, 5, 2 do
 	local pair = { sides[index], sides[index + 1] }
 	local tight, spare = isSqueezed(pair, { 0, 0 })
 	local loose = isSqueezed(pair, { 0, 3 })
-	-- It shrinks to about half at most, and only as far as it has to.
+	-- It shrinks to about half where they stand against its block, and only as far as it has to.
 	assert(tight > 0.45 and tight < 1, `A drone between two mortars is {tight} big`)
 	assert(spare < MOST_SPARE, `A drone between two mortars could be bigger: {spare} studs are free`)
 	assert(loose > tight and loose < 1, `A drone with a little more room is {loose} big`)
 	assert(isSqueezed(pair, { 5, 5 }) == 1, "A drone with enough room is smaller")
 end
 assert(isSqueezed(sides, { 0, 0, 0, 0, 0, 0 }) > 0.47, "A drone that is boxed in is too small")
+-- Parts can sit half a cell over, so two mortars can come a stud closer than its block is wide, see this build.
+local close: BuildRules.Build = {
+	{ id = "JunkCube", cell = { x = 0, y = 0, z = 0 }, face = 1 },
+	{ id = "JunkCube", cell = { x = 0, y = 0, z = -1 }, face = 1 },
+	{ id = "JunkCube", cell = { x = 0, y = 0, z = 1 }, face = 1 },
+	{ id = "JunkCube", cell = { x = 0, y = 0, z = -2 }, face = 1 },
+	{ id = "JunkCube", cell = { x = 0, y = 0, z = 2 }, face = 1 },
+	{ id = "JunkDrone", cell = { x = 0, y = 1, z = 0 }, face = 1 },
+	{ id = "JunkMortar", cell = { x = -1, y = 1, z = -1 }, face = 1, half = 1 },
+	{ id = "JunkMortar", cell = { x = -1, y = 1, z = 2 }, face = 1, half = 1 },
+	{ id = "JunkLeg", cell = { x = 0, y = -1, z = 0 }, face = 2 },
+}
+assert(#MechLayout.problems(close) == 0, "The build with two mortars right next to a drone isn't valid any more")
+local closeSpots = MechLayout.place(close)
+local nearest = math.abs(closeSpots[7].position.z - closeSpots[6].position.z) - Parts.list.JunkMortar.size[3] / 2
+assert(nearest == 5, `The mortars of this build are {nearest} studs from the middle of the drone, not 5`)
+local least = isSqueezed({ sides[5], sides[6] }, { nearest - 6, nearest - 6 })
+assert(least > 1 / 3 and least < 0.47, `A drone right between two mortars is {least} big`)
 -- Between two mortars it stays in the middle, but only on that axis.
 crowd = { self, box("JunkMortar", CFrame.new(0, 0, 16)), box("JunkMortar", CFrame.new(0, 0, -16)) }
 clock += 5
