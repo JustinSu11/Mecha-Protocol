@@ -589,6 +589,8 @@ def main():
     with open(RUN / "looks.json") as file:
         if "crust" in json.load(file).get("pool", {}):
             texts["crust"] = pixels("PoolCrust")
+    if MAP == "fairground":  # for a trial of its water
+        texts["ripples"] = pixels("PoolRipples")
     write(scripts, texts | {"meshes": packed})
 
 

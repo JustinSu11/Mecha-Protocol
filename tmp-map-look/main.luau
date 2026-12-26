@@ -8,6 +8,9 @@
 -- "<map> view <name>"  light, mechs, small things, grass and the camera of one picture: lift0, lift4 ... lift28, hero, place, air
 -- "<map> tint <material> <color>"  tries another color, such as "dry_dock tint Concrete #a8a297": of a ground, or of
 --                      the rock in a piece: "dry_dock tint NeedlesEye #c9a68c"
+-- "<map> swap <material> <material> <piece> ..."  makes pieces of another material: "crevasse swap Plastic Slate Shards TreeCrystal"
+--                      changes every piece whose name starts like that
+-- "fairground water <material> <color> <how clear the ripples are>"  another water, such as "fairground water Neon #123a46 0.55"
 -- "<map> lifts"        puts all lifts back that a picture didn't need
 -- "<map> colors"       gives the ground its colors again, after a trial
 -- Each run ends with a line MAPLOOK OK or MAPLOOK WRONG.
@@ -641,6 +644,46 @@ local function tint(name, code)
 	say(`{name} is {code}, {count} pieces`)
 end
 
+local function swap(from, to, ...)
+	local count = 0
+	for _, item in workspace.SoloYard.Arena:GetDescendants() do
+		if item:IsA("MeshPart") and item.Material == Enum.Material[from] then
+			for _, name in { ... } do
+				if string.find(item.Name, name, 1, true) == 1 or string.find(item.Parent.Name, name, 1, true) == 1 then
+					item.Material = Enum.Material[to]
+					count += 1
+					break
+				end
+			end
+		end
+	end
+	assert(count > 0, `no piece of {from} has such a name`)
+	say(`{count} pieces are {to} now`)
+end
+
+local function water(material, code, clear)
+	local ripples, count = picture("ripples"), 0
+	for _, tile in workspace.SoloYard.Arena.Pools:GetChildren() do
+		if not tile:IsA("BasePart") then
+			continue
+		end
+		if tile:FindFirstChild("Crust") then
+			tile.Crust:Destroy()
+		end
+		tile.Material, tile.Color = Enum.Material[material], Color3.fromHex(code)
+		tile.MaterialVariant = if material == "Metal" then "ArenaPool" else ""
+		local look, at = Instance.new("Texture"), tile.Position
+		look.Name, look.Face, look.ColorMapContent = "Crust", Enum.NormalId.Top, ripples
+		look.Color3, look.Transparency = Color3.fromRGB(170, 215, 220), tonumber(clear)
+		look.StudsPerTileU, look.StudsPerTileV = 240, 240
+		look.OffsetStudsU = (tile.Size.X / 2 - at.X) % 240
+		look.OffsetStudsV = (tile.Size.Z / 2 - at.Z) % 240
+		look.Parent = tile
+		count += 1
+	end
+	say(`{count} tiles of water are {material} {code}`)
+end
+
 local busy = false
 workspace:GetAttributeChangedSignal("MapLook"):Connect(function()
 	local words = string.split(workspace:GetAttribute("MapLook") or "", " ")
@@ -659,9 +702,17 @@ workspace:GetAttributeChangedSignal("MapLook"):Connect(function()
 		local back = function()
 			lifts()
 		end
-		local step = ({ build = build, view = view, colors = colors, tint = tint, lifts = back })[words[2]]
+		local step = ({
+			build = build,
+			view = view,
+			colors = colors,
+			tint = tint,
+			lifts = back,
+			swap = swap,
+			water = water,
+		})[words[2]]
 		assert(step, `there is no step {words[2]}`)
-		step(words[3], words[4])
+		step(table.unpack(words, 3))
 	end, function(problem)
 		return `{problem}\n{debug.traceback()}`
 	end)

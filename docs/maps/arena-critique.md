@@ -109,6 +109,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 | 9 (all seven, real Roblox pictures, a fresh critic for each map) | 5.3 to 5.9, by point 4 to 7 | the ground like a map of stains with cut-out edges; one violet for ground, rock and crystals; blurred ice cliffs; a steel wall that shone white; thin white lines on dark cliffs; lumps of ground that hung in the air; clean dead mechs that only stood there; towns without a street; a rock in front of the geyser | a rock color of its own for each map, streets with ruts, curbs and lamps, dead mechs sunk into scorched ground with a furrow behind them, no loose lumps and no low hollows, tops of rocks in the shade stay dark, new landmarks with layers, corals, firs and crystals with several tones, cameras that show the whole landmark |
 | 10 (all seven, real Roblox pictures, a fresh critic for each map) | 4.9 to 6.0, by point 3 to 7 | hard borders between the ground's materials; nearly black ground in the shade; stacks of cars like striped noise; a bare gray plate with a knife edge and equal towers outside the stadium; brown slabs around the lifts like cardboard; acid with foam and streaks; many lifts that looked at a wall | loose ground that fades over about 70 studs, no painted shade around the lifts, dust on the cars' glass and sills, ridges and ground in the map's color outside, gray slabs, acid and water of Metal, a geyser of particles, 11 instead of 33 lifts at a wall, and every map reworked |
 | 11 (all seven, real Roblox pictures, a fresh critic for each map) | 5.5 to 6.5, by point 4 to 8 | Dry Dock, Old Fairground and Slag Works had turned into the same brown desert; boulders that hovered; stones in straight rows; lakes that were white from the air; dark spots like holes; landmarks of chips, slabs and stickers | the colors and landmarks of the pictures that Justin approved: rose, lavender, gray and lime, teal and lilac; boulders with rubble at their feet; water and acid of metal without gloss; lighter painted shade; new coral, trees, lavender, a lake of lava |
+| 12 (all seven, real Roblox pictures, a fresh critic for each map; Watch Hill's build stopped, so it has no grade) | 5.1 to 5.9, by point 4 to 7 | rock like pillows in one tone; dashed bars and scrap in the hillsides; acid and lava as bare glowing sheets; an ice wave with even stripes, crystals like plastic and a needle like a cone; plants and stones spread evenly; tents far apart | layers of color in all rock, measured from the approved pictures; a dark crust with light in its gaps on acid and lava; no bars and no scrap on steep ground; each landmark, its plants and its stones redone in groups; no loose piece past the rim, where the build stops |
 
 What they taught, on top of the rules above:
 
@@ -141,11 +142,14 @@ What they taught, on top of the rules above:
 - Roblox makes a pale ground about 2.3 times as bright as its color, so salt, snow and sand burn out sooner than in a drawing. Studio can
   show meshes that nobody uploaded (`AssetService:CreateEditableMesh` in a plugin), so look there first.
 - From far away Metal is the one material whose color stays the same from all sides. Rubber, Plaster and Fabric turn pale against the sun,
-  and Neon burns out. So water and acid are Metal, a good deal darker than they should look.
+  and Neon burns out. So water is Metal, a good deal darker than it should look.
+- Acid and lava glow, so they are dark Neon under a crust with gaps (`pool_crust.py`). The crust gives them a size, and the light shows only in
+  the gaps and along the shore.
+- Past the rim, 3,200 studs of the drawing from the middle, there is no ground in Roblox, and `wrecks.luau` stops at a stone there.
 - Far hills get thin stripes from Roblox itself. A thicker layer of ground (32, 96 or 256 studs) changes nothing.
 - Roblox draws some terrain materials as hard cubes, among them Brick, Concrete, Pavement and WoodPlanks. On a slope they turn into dark
   stairs, so they only lie on flat ground. Snow, LeafyGrass, Ice and Glacier are smooth, and any color and picture can go on them.
-- Cracked lava is beige from far, and glass is clear up close and a mirror from the next tile on. Lava is made of glowing tiles, and water
-  and acid of solid ones.
+- Cracked lava is beige from far, and glass is clear up close and a mirror from the next tile on. Lava and acid are made of glowing tiles, and water
+  of solid ones.
 - All eight arenas get the same brief, the same kinds of pictures and the same bar: 8 on all eight points. A grade next to another map says
   nothing about the bar.
