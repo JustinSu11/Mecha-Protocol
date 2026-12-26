@@ -107,7 +107,7 @@ GROUND = {
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
     # Teal moss, dry dusty ways and gray rock with a touch of violet: as violet as the crystals, the rock hid them and all cover. The
     # loose rocks are lighter and warmer than the walls, so cover stands out.
-    "crevasse": dict(ground="#40644f", road="#8a7a63", rock="#777179", loose="#858087"),
+    "crevasse": dict(ground="#40644f", road="#77715c", rock="#777179", loose="#858087"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
