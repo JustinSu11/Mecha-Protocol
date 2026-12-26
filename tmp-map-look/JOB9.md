@@ -31,10 +31,10 @@ pictures took about an hour.
    **Then six more for the haze,** 30 seconds: for `hero`, `lift8` and `lift20` set the view again, wait for `MAPLOOK OK`, set
    `game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere").Density` to 0.15, 1 second, picture `shots8/<map>-h15-<view>.jpg`, then to 0.19,
    1 second, picture `shots8/<map>-h19-<view>.jpg`. Each `view` puts the density back by itself.
-   **And a new picture for the rock,** 1 minute, on `dry_dock`, `caldera`, `glacier` and `fairground` only: `MapLook_cliff.rbxmx` goes into the Plugins
-   folder too (Output: `CLIFF is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so). After the haze pictures
-   `workspace:SetAttribute("MapCliff", "on")`, wait for `CLIFF OK`, 3 seconds, then the views `hero`, `lift8` and `lift28` again as `shots8/<map>-cliff-<view>.jpg`,
-   then `workspace:SetAttribute("MapCliff", "off")`.
+   **And new pictures for the rock and the ground,** 1 minute, on `slag_works`, `dry_dock`, `caldera`, `glacier` and `fairground` only: `MapLook_cliff.rbxmx`
+   goes into the Plugins folder too (Output: `CLIFF is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so).
+   After the haze pictures `workspace:SetAttribute("MapCliff", "rock")`, wait for `CLIFF OK`, 3 seconds, then the views `lift8` and `lift28` again as
+   `shots8/<map>-rock-<view>.jpg`. Then the same with `"all"`, 3 seconds, the views `hero`, `place`, `lift8` and `lift20` as `shots8/<map>-all-<view>.jpg`, then `"off"`.
 6. The order: `slag_works`, **then the trial of step 7**, `dry_dock`, `watch_hill`, `caldera`, `glacier`, `crevasse`, `fairground`. Push the pictures and the lines
    (`shots8/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. Before each map: at least 4 GB of memory
    free, or stop there and report.
