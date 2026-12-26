@@ -470,3 +470,35 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 1.8227 s, adjusted 0 to 180 Hz by -5 dB, 800 to 3000 Hz by +4 dB, 3000 to 20000 Hz by +2 dB, faded the edges and set linear gain for a 0.4 s Vorbis export.
 - **Ours:** `Remove-g.ogg` The first 90 ms lead into a 120 ms gap and a second 105 ms cut at 3.2119 s at 80% peak, then silence. Whole 17/53/24/6, treble -15 dB, peaks 305, 188 and 422 Hz, decay 0.24 s.
 - **Critic:** passed with two clicks 210 ms apart. The second is 2 dB softer.
+
+### CrateRattle
+
+- **Reference:** measured, [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07: Whole 15/30/43/12 with peaks at 141, 1594, 1641 and 1688 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07
+- **Idea:** Four uneven knocks, with a loose latch following each contact.
+- **Prompt:** Starts immediately, 5.5 seconds seamless loop of constant speed electric roller skates on pavement. Low rolling rumble mixed with a steady 300 Hz motor whirr and gentle airy friction. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Place-g-1.wav). Folded to mono, trimmed at 0.3313 s, adjusted 0 to 180 Hz by -4 dB, 200 to 750 Hz by -3 dB, 850 to 3000 Hz by +6 dB, 3000 to 20000 Hz by +1 dB, faded the edges and set linear gain for a 1.25 s Vorbis export.
+- **Ours:** `CrateRattle-g.ogg` Cuts at 0.3313, 0.8003, 1.2557 and 1.7265 s give four contacts spaced 238, 286 and 221 ms apart. Peaks at 100%, 82%, 91% and 79%, with the trailing latch at 38% gain after 70 ms. Whole 24/37/34/6, treble -14 dB, peaks 164, 492 and 305 Hz, decay 0.86 s.
+- **Critic:** passed with four uneven knocks and no rising motor.
+
+### Alert
+
+- **Reference:** measured, [Screen whoosh](https://www.youtube.com/watch?v=OuIlkocPN_A&t=5s), 0:05.4: Whole 6/78/16/0, a half-second sweep with a 398 Hz peak. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Screen whoosh](https://www.youtube.com/watch?v=OuIlkocPN_A&t=5s), 0:05.4
+- **Idea:** Swell quickly as the panel travels and finish with a small stop click.
+- **Prompt:** A science fiction cloak engaging with one continuous forceful airy vacuum whoosh. Close stereo wind and a low electric rumble suck inwards together for six tenths of a second. A wispy sizzling texture disappears into the hollow wind. No impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Alert-g.wav). Folded to mono, trimmed at 0.3200 s, adjusted 0 to 200 Hz by +6 dB, 200 to 800 Hz by +4.5 dB, 800 to 3150 Hz by +5 dB, 3150 to 22000 Hz by -6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `Alert-g.ogg` I joined 550 ms of the sweep to the first 60 ms of Turn-g.ogg at 34% peak with a 10 ms crossfade. Whole 4/79/15/2, treble -19 dB, peaks 398, 352 and 563 Hz, decay 0.52 s.
+- **Critic:** passed with a swell, a soft closing tick and no whine.
+
+### FightStart
+
+- **Reference:** measured, [Heavy door unlocking](https://pixabay.com/sound-effects/film-special-effects-heavy-door-unlocking-515258/), 0:00.15: Whole 91/6/3/0 with clacks at 0.3 and 0.7 s. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Heavy door unlocking](https://pixabay.com/sound-effects/film-special-effects-heavy-door-unlocking-515258/), 0:00.15
+- **Idea:** The lift locks, then the weapons arm with a second heavy clack. Leave the beep out.
+- **Prompt:** Close exterior field recording of one incoming shell hammering thick tank armor. A broad, blunt steel slam buckles the panel, shaking the entire chassis. Deep rolling vibration swells beneath rough grinding metal as loose bolts chatter and small fragments scatter across the hull. Uneven rattles linger for 1.8 seconds and fade naturally by 2.2 seconds. No gunshot, sharp initial crack, gong, or sustained musical tone. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/FightStart-g.wav). Folded to mono, trimmed at 0.1120 s, adjusted 0 to 200 Hz by +3 dB, 3150 to 22000 Hz by -3 dB, faded the edges and set linear gain for a 2.6 s Vorbis export.
+- **Ours:** `FightStart-g.ogg` I joined 550 ms of the first recording to 2.11 s of the second from 0.120 s with a 60 ms equal-power crossfade. Both use the same EQ. The first peak is at 94% of the second. Whole 91/7/2/0, treble -30 dB, peaks 70, 305 and 422 Hz, decay 0.75 s.
+- **Critic:** passed with separate lift and weapon clacks at 0.13 and 0.57 s and no beep.
+- **Prompt:** 2.2-second close field recording of one heavy shell striking thick tank armor. Start at contact, the loudest instant. A deep, blunt hull thump and gritty steel crunch land together. The same vibration fades steadily into a low, uneven panel shudder, silent by the end. Muted highs, clean headroom. No launch, approach, second swell, distinct echoes, ringing or distortion. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Second recording [WAV](raw/FightStart-g-arm.wav).
