@@ -694,9 +694,10 @@ return function(
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
 			end
 			-- A rock that is set into a cliff already stands where it belongs.
-			if not place.set and (group == "rock" or group == "tree" or group == "plant") then
+			if not place.set and (group == "rock" or group == "tree") then
 				at = seated(at, model, group ~= "rock")
-			elseif group == "rubble" then
+			elseif group == "rubble" or group == "plant" then
+				-- Grass is only 3 to 7 studs high: on a slope, a level group would sink on one side and hang on the other.
 				at = laid(at, model)
 			end
 			model:PivotTo(at)
