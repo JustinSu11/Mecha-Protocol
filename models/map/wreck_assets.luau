@@ -59,9 +59,9 @@ return function(list: List, ids: { [string]: number }, map: string?)
 	for paint, hex in list.paints do
 		local look = (if string.find(paint, "^auto_") then cars else base):Clone()
 		look.Color = Color3.fromHex(hex)
-		if paint == "auto_shade" or paint == "auto_core" then
-			-- Cars deep in a heap are flat pictures. Without their bright windows they stay in the dark: with Overlay, the glass
-			-- shows the part's own color (GLASS in wrecks.luau).
+		if paint == "auto_core" then
+			-- The sheet metal behind the cars of a heap stays dark. With Overlay, its rust and its undersides show the part's own
+			-- color (HOLLOW in wrecks.luau).
 			look.AlphaMode = Enum.AlphaMode.Overlay
 		end
 		looks[paint] = look
