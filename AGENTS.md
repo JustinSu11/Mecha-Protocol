@@ -9,7 +9,8 @@ Assume every change is broken until a machine proves otherwise.
 - **Before saying a task is done, run `lune run check` and fix the cause of every failure. Never disable a rule or weaken a test.**
 - The check runs the type check, format, lint, remote boundary rule, handoff, build and tests, and stops at the first failure. CI runs the same command.
 - `stylua src tests .lune` fixes formatting.
-- The check does not run the game. If a change affects gameplay, playtest it in Studio. If you can't, say so in the PR.
+- The check does not run the game. If a change affects gameplay, it gets played in Studio with its update. Say in the PR what to try, and that it hasn't been played yet.
+- **Play updates, not single changes.** Justin asked for this on 2026-12-26. Collect similar changes, such as everything on the shop screens, into one update. Sync it once and play all of it in one go. If something breaks, play half of the update, then half of that, until you have the change that did it. Take that one out, so the rest can go on.
 - Report what you actually ran and saw. Never claim a check or playtest you didn't do.
 - When you fix a bug, add a test that fails without the fix, if it can be tested outside Studio.
 - **A test says what the game should do, not what the code does now.** Take expected numbers from the design doc or the request, never from the code, its constants or its output. If such a test fails, fix the code.
