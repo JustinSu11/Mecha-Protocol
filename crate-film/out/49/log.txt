@@ -1,0 +1,29 @@
+JOB-49, light test. KingpinTest.rbxm md5 32cc33a13dc6fd21547578209748ccfa, film-job48.rbxl, local copy, Level21, view 1920x1080.
+Run 01:31:03 to 01:32:49 UTC, 106.3 s. Second Studio window: map-look-2 in Edit. The place was not saved.
+lab.mp4: 30 pictures a second, 106.7 s, no sound. lab.show() starts at about 0.05 s of the video.
+
+print(require(game.ReplicatedStorage.KingpinTest.lab).show()) printed, unchanged:
+15.62 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 455.480224609375, 67.5069351196289, 2482.134765625, view 1920, 1080
+ContentId: rbxassethash://a5707d1bb5715a0896a6d12408b596b8 failed due to: Request must have a PlaceId set.
+ContentId: rbxassetid://134312706560552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://134312706560552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://134312706560552 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassethash://30d9cf219b33dde0d712c50b670ee320 failed due to: Request must have a PlaceId set.
+ContentId: rbxassetid://126262522117047 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://126262522117047 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://126262522117047 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassethash://9d348c21a311835e90c00097e5369972 failed due to: Request must have a PlaceId set.
+ContentId: rbxassetid://123560987664386 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://123560987664386 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://123560987664386 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassethash://00d27f55a72b58588e4b0e9e764bafd2 failed due to: Request must have a PlaceId set.
+ContentId: rbxassetid://114449488187188 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://114449488187188 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://114449488187188 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+ContentId: rbxassetid://115731808140900 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+14.88 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 455.4615478515625, 35.36893844604492, 2493.28369140625, view 1920, 1080
+LAB over
+
+No trial printed "failed". The 17 ContentId lines came as errors or warnings from Studio.
+The label changes only after the pause of 2 s (0.2 s for trials 1 to 9), so in that pause the picture already shows the next trial
+under the label of the one before. After the test the arena is complete (50002 objects).
