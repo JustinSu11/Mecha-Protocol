@@ -68,6 +68,10 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Made with:** Codex's sound generator. Original [WAV](raw/LowPower-g.wav). I folded to mono, cut at 0.030 s, used no EQ, faded the edges and set linear gain before the 0.6 s Vorbis export.
 - **Ours:** `LowPower-g.ogg` Starts at 0.02, 0.19, 0.33 and 0.48 s. First pulse 0.16 s, bands 0/99/1/0, peak 680 Hz.
 - **Critic:** passed on fresh review. Four pulses fit the revised rhythm and 680 Hz is close to 703 Hz. Treble is exempt for this beep.
+- **Prompt:** Starts immediately. Three separate short rough alarm buzzer pulses in 0.6 seconds, buzz buzz buzz with silence between, spaced 0.19 seconds apart. Hollow old alarm at 234 Hz with very strong 700 and 1170 Hz overtones. Dry. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/LowPower-h.wav). Folded to mono, trimmed at 0.029 s, used no EQ, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `LowPower-h.ogg` I shortened the three buzzes by cutting 60, 67 and 45 ms at 130, 400 and 650 ms in the original, with 5 ms joins. Whole 6/75/16/2, treble -28 dB, peaks 469, 164 and 1055 Hz. Decay 0.58 s.
+- **Critic:** passed with three distinct pulses and 18% above 800 Hz.
 
 ### Jammed
 
@@ -205,6 +209,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Emp-h.wav). Folded to mono, trimmed at 0.408 s, adjusted 0 to 180 Hz by -4 dB, 800 to 2900 Hz by +4 dB, 3000 to 20000 Hz by -3 dB, faded the edges and set linear gain for a 2.5 s Vorbis export.
 - **Ours:** `Emp-h.ogg` The first 0.39 s uses 0.14 to 0.53 s of Emp-g with its original prompt and source above. At 0.39 s the new 2.11 s hum follows with 3 ms edge fades and no overlap. Peak at 0.412 s. Loudest 50 ms starts at 0.482 s. Combined decay 2.39 s. Whole 53/19/22/6, treble -16 dB, peaks 141, 352 and 1055 Hz. Start 51% and 22%, ring 59%, rise 8.2 dB.
 - **Critic:** passed for the revised field timing. The crackle gives way to the hum before the wave reaches its full radius.
+- **Prompt:** Original 2.5-second EMP field. Start instantly with a coarse electrical flutter and fine, soft sparks. The field rushes outward, reaching full width and maximum loudness by 0.35 seconds. As the sparks recede, a heavy, uneven transformer hum takes over and winds down into silence. One continuous event. No boom, impact, piercing hiss. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Emp-i.wav). Folded to mono, trimmed at 0.408 s, adjusted 0 to 180 Hz by -4 dB, 800 to 2900 Hz by +4 dB, 3000 to 20000 Hz by -3 dB, faded the edges and set linear gain for a 2.5 s Vorbis export.
+- **Ours:** `Emp-i.ogg` I used the crackle from Emp-g.ogg at 0.14 to 0.53 s and brought the new hum in at 0.27 s with a 120 ms linear crossfade. The hum fades a further 3 dB from 0.48 s. Whole 54/18/22/6, treble -16 dB, peaks 141, 352 and 1055 Hz, decay 2.23 s.
+- **Critic:** passed with the loudest 50 ms starting at 0.381 s and a gradual bass onset.
 
 ### HitMark
 
@@ -298,6 +306,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Flak-h.wav). Folded to mono, trimmed at 0.029 s, adjusted 0 to 150 Hz by -2 dB, 3000 to 20000 Hz by +3 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
 - **Ours:** `Flak-h.ogg` Report decays in 0.50 s. Whole 59/34/4/3, treble -21 dB, peaks at 164, 47 and 352 Hz. Start 6% and 3%, ring 1%, rise 0 dB.
 - **Critic:** passed for Flak-h. The 4.8 dB second rise in G is gone.
+- **Prompt:** Start immediately. A loud lone cannon report from a long gun barrel in a field. One hollow punchy bang then a short low barrel resonance falling off steadily by half a second. Real full frequency gunshot recording without secondary sounds. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Flak-i.wav). Folded to mono, trimmed at 0.029 s, adjusted 0 to 150 Hz by -2 dB, 3000 to 20000 Hz by +3 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `Flak-i.ogg` I shortened Flak-h.ogg by cutting 55 to 95 ms and joining over 15 ms with equal power, leaving 55 ms of silence at the end. Whole 62/31/4/2, treble -22 dB, peaks 164, 47 and 352 Hz, decay 0.45 s.
+- **Critic:** passed the second bang test. Rebound fell from 12.1 to 3.7 dB.
 
 ### Drone
 
@@ -378,3 +390,13 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-g.wav). Folded to mono, trimmed at 0.021 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Countdown-g.ogg` The 26 ms contact comes first, immediately followed by the beep. Combined decay 0.26 s. Whole 0/0/100/0, treble -29 dB, peaks 1055, 938 and 1172 Hz. Start 92% and 2%, too short for ring, rise 0 dB.
 - **Critic:** passed for a short tick at the lower octave. The two sound recordings play in sequence.
+
+### Blade
+
+- **Reference:** measured, [Ronin sword](https://www.youtube.com/watch?v=iNtdZrjeISk&t=4s), 0:04: At 4.1 s the cut lasts 0.9 s. Whole 83/14/3/1, peaks 47, 117, 258 and 773 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Ronin sword](https://www.youtube.com/watch?v=iNtdZrjeISk&t=4s), 0:04
+- **Idea:** The low strike carries the steel scrape.
+- **Prompt:** Starts immediately with one huge low steel crunch and forceful scraping growl of a heavy industrial blade tearing through thick metal. Loud sustained pressure grinding sound underneath the initial blunt impact, lasting 0.9 seconds total, continuously fading. No metallic ring, no secondary hits. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Blade-g.wav). Folded to mono, trimmed at 0.048 s, adjusted 0 to 175 Hz by +1 dB, 3000 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 0.9 s Vorbis export.
+- **Ours:** `Blade-g.ogg` Whole 68/31/0/1, treble -27 dB, peaks 141, 47 and 492 Hz, decay 0.83 s.
+- **Critic:** passed with a 0.4 dB rebound and 17% ring. The low mids are 17 percentage points stronger than the reference.

@@ -1,4 +1,5 @@
-// Three numbers for a hit: how sharp it starts, how much it rings, and whether it comes back like a second hit.
+// Four numbers for a hit or a gun: how sharp it starts, how much it rings, whether it comes back like a second hit,
+// and whether a gun bangs twice.
 // CRITIC.md says what they mean and where the limits come from. Nothing is saved or sent.
 //
 // 1. Start `python -m http.server` in the folder with your sounds and open that page.
@@ -87,5 +88,26 @@ window.tells = async (file) => {
 		when = (i * 1200) / rate
 	}
 	const second = `it comes back by ${back.toFixed(1)} dB${back >= 1 ? ` at ${when.toFixed(2)} s` : ""}`
-	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}`
+
+	// The double bang: the same within the first 0.35 s, for two shots so close that the levels above melt them into one.
+	// Each level covers 0.02 s, one every 0.005 s. The first bang is over once it has dropped by 3 dB.
+	const quick = []
+	for (let from = 0; from + 960 < wave.length; from += 240) {
+		quick.push(10 * Math.log10(total(Array.from(wave.slice(from, from + 960), (value) => value ** 2)) / 960 + 1e-9))
+	}
+	const loud = Math.max(...quick)
+	const first = quick.slice(quick.findIndex((level) => level > loud - 20)).slice(0, 70)
+	let high = -Infinity
+	let low = Infinity
+	let again = 0
+	let at = 0
+	first.forEach((level, i) => {
+		if (low > high - 3 && level > high) high = low = level
+		low = Math.min(low, level)
+		if (level < loud - 10 || level - low <= again) return
+		again = level - low
+		at = i * 0.005
+	})
+	const twice = `a gun bangs again by ${again.toFixed(1)} dB${again >= 1 ? ` at ${at.toFixed(2)} s` : ""}`
+	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}, ${twice}`
 }
