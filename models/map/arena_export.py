@@ -570,6 +570,14 @@ def paint(
     if meadow:
         kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
     if own:
+        # The ground of a town is trodden two steps darker, with a ragged edge. Only as worn earth, nobody saw it in Roblox.
+        for x, y, turned, left, front, right, back in yards:
+            u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
+            v = (north - y) * np.cos(turned) - (east - x) * np.sin(turned)
+            u, v = (2 * u - left - right) / (right - left), (2 * v - front - back) / (back - front)
+            trodden = u**4 + v**4 + rough / 14 < 1
+            kind[trodden & (kind != ROCK) & (True if second is None else ~second)] = SHADE
+    if own:
         # A lift stands level on one ground.
         keep = np.zeros(shape, bool) if second is None or not closed else second.copy()
         for x, y, turned in lifts:
