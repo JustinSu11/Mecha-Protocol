@@ -33,7 +33,7 @@ If `HeavyHit` or `PartBreak` needs a new version on his page, it is `-h`.
 
 **`Arena-g` has music,** because Justin wants it "However robocraft does it" and Robocraft had music in its matches. If he turns it down, there is no music in matches, and the next one is the wind.
 
-**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, which only give two picked explosions a longer ending.
+**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, the longer blasts. He picked those two on 2026-12-26.
 
 ### The 14 he sent back in round 2
 

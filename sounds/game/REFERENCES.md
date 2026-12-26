@@ -89,7 +89,10 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Prompt:** Incoming shell smashing into the outside of a heavy armored tank at point blank range. A single forceful explosive WHANG, close bright steel showering sparks, deep powerful chassis punch and sizzling fragment scatter all together, rattling metal panels resonate for almost a second. Field recording, clear full bandwidth. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Hit-g-1.wav). I folded to mono, cut at 0.059 s, cut the low band below 170 Hz by 4 dB and raised 780 to 2880 Hz by 3 dB, faded the edges and set linear gain before the 0.9 s Vorbis export.
 - **Ours:** `Hit-g-1.ogg` One hit at 0.03 s. Down 20 dB after 0.68 s. Whole 56/26/14/3, treble -20 dB, strongest at 70, 188 and 398 Hz.
-- **Critic:** passed for take 1 on the first try with the corrected reference. The reviewer used the requested 0.9 s duration for the decay tolerance. Takes 2 and 3 are still pending.
+- **Critic:** passed for take 1 on the first try with the corrected reference. The reviewer used the requested 0.9 s duration for the decay tolerance.
+- **Made with:** Codex's sound generator, identical prompt for take 2. Original [WAV](raw/Hit-g-2.wav). Folded to mono, trimmed at 0.024 s, cut below 180 Hz by 2 dB, raised 800 to 3000 Hz by 3 dB and 3000 to 20000 Hz by 4 dB. Edge fades and linear gain before the 0.9 s Vorbis export.
+- **Ours:** `Hit-g-2.ogg` Down 20 dB after 0.80 s. Whole 71/17/7/4, treble -17 dB, strongest at 70, 234 and 773 Hz. Start 17% and 4%, ring 0%.
+- **Critic:** passed on the replacement for take 2. Take 3 is pending.
 
 ### HeavyHit
 
@@ -132,7 +135,12 @@ Previous G version, returned by Justin.
 - **Reference:** read, [Tsugi teleporter](https://tsugi-studio.com/blog/2021/12/14/designing-sounds-for-a-sci-fi-movie-2/). A low accelerating layer and modulation deepen the final sweep.
 - **Reference:** measured, [Tracer's blink in Overwatch](https://www.youtube.com/watch?v=dqN9LMUmWhU), 0:00: three blinks at 0.05, 0.84 and 1.54 s, each about 0.23 s. A puff of air opens each one, from 12/10/50/28 at 1,900 and 2,180 Hz to 15/19/12/53, and drops into the bass within 0.1 s
 - **Reference:** measured, [Yoru's teleport in Valorant](https://www.youtube.com/watch?v=QG1l7J7eBZY), 0:04: from 4.05 s it sinks in three steps over 1 s, 28/36/30/7 at 305 and 141 Hz, then 56/24/16/4, then 71/9/9/10 at 117 Hz
-- **Idea:** Compare mirrored resonant motion with a low motor surge. Land distinctly within one second.
+- **Built on:** [Yoru teleport](https://www.youtube.com/watch?v=QG1l7J7eBZY), 4.1 s
+- **Idea:** Track the connected motion from first rush to final pressure drop. Count all three swells together.
+- **Prompt:** One immediate sci-fi teleport heard up close. A full, loud, sparkling airy sweep with a hollow mechanical rumble, bright at first and falling lower and lower in three connected steps over exactly one second. The whooshing air and rich rumbling body stay clearly audible together from the first instant to the fade. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Blink-g.wav). I folded to mono, cut at 0.147 s, cut the low band below 150 Hz by 4 dB and raised 230 to 2600 Hz by 6 dB, faded the edges and set linear gain before the 1 s Vorbis export.
+- **Ours:** `Blink-g.ogg` Starts at 0.05, 0.17 and 0.46 s. Combined decay 0.77 s. Whole 59/28/6/7, treble -13.4 dB and peaks at 117, 328 and 47 Hz.
+- **Critic:** passed on fresh review of the retained recording after the three-step measurement correction. The combined 0.77 s is within a third of the 0.9 s reference.
 
 ### Emp
 
@@ -210,4 +218,9 @@ Previous G version, returned by Justin.
 - **Reference:** read, [Apex Legends team](https://www.asoundeffect.com/apex-legends-sound/). The Bubble Shield states use a synthesizer with further movement and texture processing.
 - **Reference:** measured, [a shield that holds in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 1:56: the shot lands at 116.75 s, the bubble flashes white and turns blue, and the robot drives on. It rises 7 to 12 dB from 63 to 250 Hz, 8 dB at 500 to 630 Hz and up to 8 dB at 1,250 to 2,000 Hz, 82/10/5/2, strongest at 70, 328 and 727 Hz, and is gone after 0.5 s. No crackle on top
 - **Reference:** measured, [behind the shield in Robocraft](https://www.youtube.com/watch?v=UE1vkCr-D0k), 0:03: whoever posted it writes that the shield puts a filter and a flanger on everything you hear. Shots start with 85/14/0/0 under the shield, and with 64/16/15/5 after it is gone at 7.7 s. So a shield sounds muffled from inside
-- **Idea:** Compare a deflected kinetic knock spreading into a thin electric ripple with a modulated field briefly buckling and recovering over 0.9 s.
+- **Built on:** [Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM), 116.8 s
+- **Idea:** Use the impact that leaves the shield standing. The air disperses around the stopped shot.
+- **Prompt:** Close field recording of a high-pressure pneumatic blast arrested by a flexible shock barrier. Deep broad thud right at the beginning spreads smoothly into a full second of airy electric hiss and low vibration, like energy passing through a protective membrane. Keep the hiss clear and the low pulse prominent, then ease into silence. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/ShieldHit-g.wav). I folded to mono, cut at 0.127 s, cut the low band below 109 Hz by 4 dB and raised 210 to 790 Hz by 5 dB, faded the edges and set linear gain before the 0.9 s Vorbis export.
+- **Ours:** `ShieldHit-g.ogg` One impact at 0.02 s, down 20 dB in 0.38 s. Whole 68/20/6/6 at 94, 492 and 328 Hz. Start 10% and 6%, ring 6%.
+- **Critic:** passed on fresh review of the retained recording after the corrected 0.35 to 0.9 s criterion. The 328 Hz peak matches, and the corrected reference excludes treble.
