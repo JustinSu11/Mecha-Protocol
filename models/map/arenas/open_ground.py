@@ -600,16 +600,14 @@ def spill(land, wet, yards, taken):
     noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
     stains = np.zeros(cells.shape, np.uint8)
     away = ndimage.distance_transform_edt(~cells) * CELL
-    # The crust is a broken line a little way off the bank. A wide patch of it looks like a sticker.
-    ring = np.abs(away - 40 - noise(120, 81) * 12 - noise(26, 82) * 8)
-    crust = (ring < 11) & (noise(90, 83) + noise(30, 84) * 0.5 > 0.1)
-    stains[crust] = arena_export.CRUST
     # Large soft fields, so the three grounds keep apart: dark oily earth in wide reaches along the canals, and crusts of slag
     # away from them. Sulfur shows only along the acid and in the cracks that run from it.
     wander = noise(60, 89) * 0.08
     # Thin crooked cracks with sulfur in them, here and there.
-    stains[(np.abs(noise(130, 71) + noise(34, 72) * 0.22) < 0.035) & (noise(420, 92) > 0.45)] = arena_export.CRUST
-    oily = noise(560, 73) + noise(160, 74) * 0.2 + wander + np.clip(1 - away / 260, 0, 1) * 1.1
+    stains[(np.abs(noise(130, 71) + noise(34, 72) * 0.22) < 0.035) & (noise(420, 92) > 0.45) & (away > 110)] = (
+        arena_export.CRUST
+    )
+    oily = noise(560, 73) + noise(160, 74) * 0.2 + wander
     stains[oily > 1.15] = arena_export.PATCH
     # Small soft fields all over, so no wide stretch is bare. Dark gravel there looked like puddles.
     stains[(noise(90, 93) + noise(28, 94) * 0.35 > 0.78) & (stains == 0)] = arena_export.PATCH
@@ -647,8 +645,6 @@ def spill(land, wet, yards, taken):
                 fringe[window] |= far < 1.8
     stains[fringe] = arena_export.PATCH
     stains[core] = arena_export.PATCH
-    # The acid dried to a crust of sulfur salt all along its banks.
-    stains[away < 24 + noise(46, 90) * 9 + noise(13, 91) * 5] = arena_export.CRUST
 
     def floor(window, out):
         """Slag trodden into the ground: dark in the middle, and one step lighter around that."""
@@ -704,7 +700,138 @@ def spill(land, wet, yards, taken):
                 found += 1
                 window, east, north = cells_near(a, b, 80)
                 floor(window, np.hypot(east, north) - 26)
+    # The shore is one ordered band from the acid outward, about 60 studs of the game: the crust of sulfur salt that the acid
+    # dried to, then the ground. No island of anything darker lies near it, or the bank looks like camouflage.
+    stains[away < 70] = 0
+    stains[away < 23 + noise(70, 90) * 5] = arena_export.CRUST
     return stains, heaps
+
+
+# How far apart the leftovers of the works lie on the open ground of Slag Works, in studs of the map, and how many groups at most.
+LEFTOVERS, GROUPS = 100, 190
+
+
+def leftovers(land, wet, taken):
+    """Groups of what the works and the fights left on the bare ground of Slag Works, in five kinds: a small heap of slag, the
+    pieces of a broken pipe that end in a spill the acid dried in, drifts of ash, cracked crust and broken slabs. Gives the
+    groups as kind, x, y and turn, the ones near the lifts first, and paints what lies flat into `land["stains"]`."""
+    random = np.random.default_rng(87)
+    stains = land["stains"]
+    away = ndimage.distance_transform_edt(~(arena_export.middles(wet.astype(float)) >= 0.5)) * CELL
+    noise = arena_export.noise(stains.shape, 24, 97)
+    free = ~(taken | ndimage.binary_dilation(wet, iterations=12)) & (land["road"] > 120)
+    free &= ndimage.maximum_filter(land["slope"], 15) < 22
+    spots = np.argwhere(free[::4, ::4]) * 4
+    spots = spots[random.permutation(len(spots))]
+    axis = arena_places.AXIS
+    lifts = np.array(land["pads"], float)
+    near = np.array([np.hypot(lifts[:, 0] - axis[c], lifts[:, 1] - axis[r]).min() for r, c in spots])
+    spots = spots[np.argsort(np.where(near < 700, 0, 1), kind="stable")]
+
+    def blot(x, y, long, wide, turned, kind):
+        window, east, north = cells_near(x, y, long + 12)
+        u = east * math.cos(turned) + north * math.sin(turned)
+        v = north * math.cos(turned) - east * math.sin(turned)
+        inside = (np.hypot(u / long, v / wide) + noise[window] * 0.45 < 1) & (away[window] > 70)
+        stains[window] = np.where(inside, kind, stains[window])
+
+    found = []
+    for row, column in spots:
+        x, y = float(axis[column]), float(axis[row])
+        if len(found) == GROUPS:
+            break
+        if math.hypot(x, y) > 2400 or any(math.dist((x, y), other[1:3]) < LEFTOVERS for other in found):
+            continue
+        kind, turned = len(found) % 5, random.uniform(0, 6.28)
+        found.append((kind, x, y, turned))
+        c, n = math.cos(turned), math.sin(turned)
+        if kind == 1:
+            blot(x + 26 * c, y + 26 * n, 22, 13, turned, arena_export.CRUST)
+        elif kind == 2:  # ash drifts all lie the way the wind blew
+            for k in range(3):
+                blot(x + 16 * k - 12 * (k % 2), y + 15 * k - 15, 44 - 9 * k, 8, 0.6, arena_export.GRAVEL)
+        elif kind == 3:
+            window, east, north = cells_near(x, y, 50)
+            cracks = np.abs(arena_export.noise(stains.shape, 30, 98)[window] + noise[window] * 0.2) < 0.06
+            stains[window] = np.where(
+                cracks & (np.hypot(east, north) < 40) & (away[window] > 70), arena_export.CRUST, stains[window]
+            )
+        elif kind == 4:
+            blot(x, y, 24, 17, turned, arena_export.GRAVEL)
+    return found
+
+
+def leave(places, found):
+    """The pieces of those groups. A mech walks through all of them."""
+    random = np.random.default_rng(88)
+
+    def put(piece, x, y, scale, way):
+        frame = Matrix.Translation((x, y, places.land.at(x, y) - 0.3)) @ Matrix.Rotation(way, 4, "Z")
+        places.add(piece, frame, scale=[round(float(v), 3) for v in scale])
+
+    stone = lambda: f"Rubble{random.integers(1, 4)}"
+    for kind, x, y, turned in found:
+        c, n = math.cos(turned), math.sin(turned)
+        if kind == 0:
+            for k in range(8):
+                far, way = (0 if k == 0 else random.uniform(7, 17)), k * 2.4
+                size = 1.7 if k == 0 else random.uniform(0.4, 1.0)
+                put(stone(), x + far * math.cos(way), y + far * math.sin(way), (size,) * 3, random.uniform(0, 6.28))
+        elif kind == 1:
+            for k in range(5):
+                along, aside = -30 + k * 11 + random.uniform(-2, 2), random.uniform(-3, 3)
+                size = random.uniform(1.5, 2.5)
+                put(
+                    f"RoadScrap{random.integers(1, 4)}",
+                    x + along * c - aside * n,
+                    y + along * n + aside * c,
+                    (size,) * 3,
+                    turned + random.uniform(-0.4, 0.4),
+                )
+        elif kind == 2:
+            for k in range(4):
+                size = random.uniform(0.3, 0.8)
+                put(stone(), x - 30 + k * 6, y - 22 + random.uniform(-8, 8), (size,) * 3, random.uniform(0, 6.28))
+        else:  # broken plates of crust, flat
+            for k in range(6 if kind == 3 else 5):
+                far, way = random.uniform(4, 24), k * 2.4 + turned
+                size = random.uniform(0.7, 1.5) * (1 if kind == 3 else 1.4)
+                put(stone(), x + far * math.cos(way), y + far * math.sin(way), (size, size * 0.75, size * 0.3), way)
+
+
+def gathered_trees(fixed, land, wet):
+    """The dead trees stand in groups of three to seven with uneven gaps, not in rows, and some of them broke off or fell."""
+    random = np.random.default_rng(89)
+    trees = [thing for thing in fixed if thing["kind"] == "tree"]
+    left = list(range(len(trees)))
+    where = np.array([thing["at"][:2] for thing in trees], float)
+    bad = ndimage.binary_dilation(wet, iterations=4)
+    cell = lambda v: int(np.clip((v + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1))
+    for first in random.permutation(len(trees)):
+        if first not in left:
+            continue
+        left.remove(first)
+        mine = sorted(left, key=lambda k: np.hypot(*(where[k] - where[first])))[: int(random.integers(2, 7))]
+        x, y = where[first]
+        for number, k in enumerate(mine):
+            if np.hypot(*(where[k] - where[first])) > 160:
+                continue
+            left.remove(k)
+            for _ in range(12):
+                way, far = random.uniform(0, 6.28), random.uniform(7, 30)
+                a, b = x + far * math.cos(way), y + far * math.sin(way)
+                if not bad[cell(b), cell(a)]:
+                    height = land.at(a, b) - land.at(*where[k])
+                    at = trees[k]["at"]
+                    at[0], at[1], at[2] = round(float(a), 2), round(float(b), 2), round(float(at[2] + height), 2)
+                    break
+    for number, tree in enumerate(trees):
+        if number % 7 == 3:  # snapped off
+            tree["scale"] = [tree["scale"][0], tree["scale"][1], tree["scale"][2] * 0.45]
+        elif number % 9 == 5:  # fallen
+            frame = Matrix.Rotation(random.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(1.45, 3, "X")
+            tree["at"][3:12] = [round(float(v), 4) for row in frame for v in row]
+            tree["at"][2] = round(float(tree["at"][2] + 1.5), 2)
 
 
 def broken_banks(places, _, pool, taken, random):
@@ -729,6 +856,23 @@ def broken_banks(places, _, pool, taken, random):
         size = random.uniform(0.5, 1.1) if len(put) % 5 else random.uniform(1.4, 2.0)
         frame = Matrix.Translation((x, y, places.land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
         places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(size), 3)] * 3)
+    # Flat plates of crust and small stones lie on the line where the crust of the shore ends.
+    out = ndimage.distance_transform_edt(~pool) * CELL
+    spots = np.argwhere((np.abs(out - 23) < CELL) & ~taken)
+    plates = np.empty((0, 2))
+    for row, column in spots[random.permutation(len(spots))]:
+        if len(plates) == 520:
+            break
+        x, y = float(axis[column]), float(axis[row])
+        if math.hypot(x, y) > 2500 or (len(plates) and np.hypot(*(plates - (x, y)).T).min() < 11):
+            continue
+        plates = np.r_[plates, [(x, y)]]
+        size = random.uniform(0.3, 0.85)
+        frame = Matrix.Translation((x, y, places.land.at(x, y) - 0.2)) @ Matrix.Rotation(
+            random.uniform(0, 6.28), 4, "Z"
+        )
+        scale = [round(float(v), 3) for v in (size, size * 0.7, size * 0.3)]
+        places.add(f"Rubble{random.integers(1, 4)}", frame, scale=scale)
 
 
 def heap(places, x, y, random):
@@ -1354,6 +1498,7 @@ def fill(name, land, kinds):
     if name == "slag_works":
         around_all = disks(things, 50) | disks(around_lifts, 110)
         land["stains"], heaps = spill(land, second, land["yards"], around_all)
+        groups = leftovers(land | {"pads": ground.pads}, second, around_all | disks([(x, y, 45) for x, y in heaps]))
         np.savez(run + "land.npz", **land)
         things = np.concatenate([things, [(x, y, 34) for x, y in heaps]])
     if name == "crevasse":  # tan ways along the roads, under each town and from it to the road, over the moss
@@ -1383,6 +1528,8 @@ def fill(name, land, kinds):
         places.add("Footprints", Matrix.Translation((x, y, ground.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
     # The tongues of a burnt spot look like black shards of glass on these pale roads.
     places.fixed = [place for place in places.fixed if place["piece"] != "Scorch"]
+    if name == "slag_works":
+        leave(places, groups)
     random = np.random.default_rng(84)
     for x, y in heaps:
         heap(places, x, y, random)
@@ -1394,6 +1541,7 @@ def fill(name, land, kinds):
                 x, y = thing["at"][:2]
                 thing["scale"] = [(0.12, 0.16, 0.2, 0.24, 0.28)[int(abs(x * 7.3 + y * 3.1)) % 5]] * 3
                 thing["piece"] = f"Tree:crusted:{(0, 0, 1, 1, 2, 3)[int(abs(x * 2.9 + y * 5.7)) % 6]}"
+        gathered_trees(fixed, ground, wet & liquid)
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
     if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields

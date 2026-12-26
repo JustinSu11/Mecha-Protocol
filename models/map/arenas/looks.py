@@ -387,7 +387,7 @@ def own_kinds(name):
             5: ("Slate", "#5e6361"),
             6: ("Basalt", "#9d9556"),
             # Sulfur dried along the acid and in the cracks of the ground, as at Dallol.
-            8: ("Sandstone", mixed(ground, "#c4a63e", 0.55)),
+            8: ("Sandstone", mixed(ground, "#c4a63e", 0.35)),
             # Pure oil in patches on the pale ash looked like the coat of a cow.
             9: ("Cobblestone", mixed(ground, oily, 0.06)),
         }
