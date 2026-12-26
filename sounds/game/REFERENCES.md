@@ -8,7 +8,7 @@ Justin on 2026-12-25: "Tell dannys agent to pick one reference and have it criti
 
 1. **Pick the one that is closest.** If Justin named a game or a thing, it is that one. If he didn't, take the clip where the same event is heard most clearly. The other lines of a section stay as notes.
 2. **Look at the moment.** A clip called "all sounds" doesn't say which one is which. In a video of somebody playing, stop at the picture where the shot lands, the part breaks or the kill shows up, and take the sound from there. Search live, not from memory, and open the link.
-3. **It has to be measured.** [measure.js](measure.js) in the console of the page plays the moment, saves nothing and answers with numbers. If you can't run it there, write the link, the second and what should happen there into your reply in the handoff, and Claude measures it.
+3. **It has to be measured.** [MEASURED.md](MEASURED.md) has a good clip for most sounds. For another one, [measure.js](measure.js) in the console of the page plays the moment, saves nothing and answers with numbers. If you can't run it there, write the link, the second and what should happen there into your reply in the handoff, and Claude measures it.
 4. **Write down what happens,** in order: start, middle, end, how long, how high, which material. The generator takes only words, so these words are the prompt.
 5. **Generate, then give it to the critic,** again and again until it passes. [The critic's page](CRITIC.md) says what to hand over and what passes. Nothing is built from code.
 
@@ -82,7 +82,7 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [War Thunder update](https://warthunder.com/en/game/changelog/current/1519). Interior hit sounds distinguish shell types even at the same calibre.
 - **Reference:** read, [World of Tanks 9.16](https://thearmoredpatrol.com/2016/09/24/version-9-16-new-sound-features/). The sound communicates how much damage the shell did.
 - **Reference:** read, [All Metal catalog](https://www.asoundeffect.com/wp-content/uploads/2020/05/All-Metal-Metadata.pdf). AMTL-012 lists a 0.6 s clank with a rattle and AMTL-062 a 0.9 s armor strike.
-- **Reference:** measured, [hits on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:05: a blow at 94 Hz, 65/10/18/6, after 0.05 s steel at 867 and 914 Hz for 0.1 s, 32/18/35/14, then a rumble at 47, 117 and 445 Hz
+- **Reference:** measured, [shells that hit the player's own tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), 0:11: sparks fly off the armor at 11.9 s, 53/15/23/9 over 1.2 s, strongest at 70, 422, 797 and 1,758 Hz, and what lies above 6 kHz is only 14 dB down. The hit at 10.0 s has 33/36/28/3 over 1.8 s, at 94, 375, 773 and 1,430 Hz, 20 dB down. **Not the one at 0:05,** which stood here before: the pictures show that the player shoots there
 - **Reference:** measured, [ricochets in World of Tanks Blitz](https://www.youtube.com/watch?v=XV739HzSfHs), 0:07: 53/25/17/6 at 141, 234 and 352 Hz, then 45/39/15/1, rings for 2.4 s. The gun is in it too, so use it for the ring and not for the start
 - **Idea:** For the three 0.9 s takes, vary how the plate reacts after contact. Compare a short dry clank with a trailing hardware rattle.
 
