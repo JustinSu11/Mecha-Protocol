@@ -74,6 +74,10 @@ local CURVES: { [string]: (at: number) -> number } = {
 	hole = function(at)
 		return 2.4 * rise(RISE + 0.8, RISE + 2, at) * (1 - 0.5 * rise(RISE + 2.35, RISE + 3.15, at))
 	end,
+	-- In front of the letters. Roblox only draws a lamp from some way on, so these would switch on while the camera comes closer.
+	ground = function(at)
+		return rise(SHOW + 0.35, SHOW + 0.75, at)
+	end,
 	blast = function(at)
 		local after = at - SHOT
 		if after < 0 then

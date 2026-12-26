@@ -10,8 +10,8 @@ local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
 local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
 local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
 local FilmNameCard = require(script.Parent:WaitForChild("FilmNameCard"))
-local FilmPiers = require(script.Parent:WaitForChild("FilmPiers"))
 local FilmSky = require(script.Parent:WaitForChild("FilmSky"))
+local FilmWide = require(script.Parent:WaitForChild("FilmWide"))
 local KingpinCrate = require(script.Parent:WaitForChild("KingpinCrate"))
 local KingpinGround = require(script.Parent:WaitForChild("KingpinGround"))
 local KingpinGun = require(script.Parent:WaitForChild("KingpinGun"))
@@ -98,7 +98,7 @@ local function build(stage: FilmKit.Stage): Film
 		spots[i] = { place = places[box.place], low = box.low, high = box.high }
 	end
 	local clearing = FilmClearing.new(stage, spots)
-	local piers = FilmPiers.new(stage, places.yard)
+	local wide = FilmWide.new(stage, places.yard)
 
 	local lastShot: KingpinShots.Shot? = nil
 	local function draw(seconds: number)
@@ -123,18 +123,14 @@ local function build(stage: FilmKit.Stage): Film
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.FieldOfView = FilmTracks.at(track.cam, x, 7)
 		camera.CFrame = base * FilmTracks.pose(FilmTracks.vec(track.cam, x, 0), FilmTracks.turn(track.cam, x, 3))
-		-- Roblox gives a large piece of the yard another light once it is about as far from this point as it is large. While the point
-		-- flew along with the camera, beams and piers jumped from bright to dark.
-		camera.Focus = if shot.place == "yard" or shot.place == "out"
-			then place
-			else camera.CFrame * CFrame.new(0, 0, -60)
-		piers(camera.CFrame.Position, seconds)
+		camera.Focus = camera.CFrame * CFrame.new(0, 0, -60)
 
 		-- The light and the sky.
 		if lastShot ~= shot then
 			lastShot = shot
 			light.enter(shot)
 			clearing()
+			wide(shot)
 			FilmKit.show(stage, gun.group, track.gunp ~= nil or id == "rise")
 			FilmKit.show(stage, gun.words, id == "show")
 		end

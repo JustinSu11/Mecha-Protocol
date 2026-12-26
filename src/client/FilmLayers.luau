@@ -16,6 +16,8 @@ type Sheets = {
 	-- The picture that showed last, and when that was.
 	last: number,
 	at: number,
+	-- Brings one more of its sheets into the game, and returns whether there was one left.
+	grow: () -> boolean,
 }
 
 export type Layers = {
@@ -36,6 +38,9 @@ local WALL_FAR = 400
 -- A wall that has just come into the world stays black for a tenth of a second. So it comes this many seconds before its
 -- shot, while the picture on the screen covers everything.
 local WALL_EARLY = 0.2
+
+-- A hundred sheets that come into the game or leave it in one frame stop the film for a moment. So only so many do in each.
+local PER_FRAME = 4
 
 -- The pictures show this much more than the screen, so there is something at the edges when they move along.
 local ROOM = 1.12
@@ -190,6 +195,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	local early: { [string]: Sheets } = {}
 	-- The same sheets as in `back` once more, for the picture that comes next.
 	local over: { [string]: Sheets } = {}
+	-- Sheets that nobody needs any more.
+	local gone: { ImageLabel } = {}
 
 	-- The picture behind the gun: a wall that fills the view, far behind it.
 	local wall = FilmKit.part()
@@ -247,25 +254,52 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				end
 			end
 		end
+		for _, label in gone do
+			label:Destroy()
+		end
 	end)
 
 	local function open(name: string, parent: Instance, zIndex: number): Sheets
 		local plate = kit.plates[name]
 		local labels: { ImageLabel } = {}
-		for i = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
+		local count = math.ceil(#plate.t / (plate.cols * plate.rows))
+		local function grow(): boolean
+			if #labels == count then
+				return false
+			end
 			local label = Instance.new("ImageLabel")
 			label.BackgroundTransparency = 1
-			label.Image = kit.picture(`{name}-{i}`)
+			label.Image = kit.picture(`{name}-{#labels + 1}`)
 			label.ImageRectSize = Vector2.new(plate.w, plate.h)
 			label.ZIndex = zIndex
 			label.Size = UDim2.fromOffset(1, 1)
 			label.Parent = parent
-			labels[i] = label
+			table.insert(labels, label)
+			return true
 		end
-		return { plate = plate, labels = labels, last = -1, at = 0 }
+		return { plate = plate, labels = labels, last = -1, at = 0, grow = grow }
 	end
 
-	-- Only the pictures of this shot and the next two are in memory.
+	-- Brings some of the sheets that are still missing into the game, and takes some away that nobody needs any more.
+	local function tend()
+		local left = PER_FRAME
+		for _, held in { front, back, early, over } do
+			for _, sheets in held do
+				while left > 0 and sheets.grow() do
+					left -= 1
+				end
+			end
+		end
+		while left > 0 and #gone > 0 do
+			local label = table.remove(gone)
+			if label then
+				label:Destroy()
+			end
+			left -= 1
+		end
+	end
+
+	-- Only the pictures of this shot and the next two are in memory, and those of this one are all there at once.
 	local loaded = 0
 	local function load(number: number)
 		if loaded == number then
@@ -288,12 +322,23 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				-- as a dot meanwhile.
 				early[name] = early[name] or open(name, gui, 1)
 			end
+			if i == number then
+				for _, held in { front, back, early, over } do
+					for name, sheets in held do
+						local isMissing = wanted[name] == true
+						while isMissing do
+							isMissing = sheets.grow()
+						end
+					end
+				end
+			end
 		end
 		for _, held in { front, back, early, over } do
 			for name, sheets in held do
 				if not wanted[name] then
 					for _, label in sheets.labels do
-						label:Destroy()
+						label.Visible = false
+						table.insert(gone, label)
 					end
 					held[name] = nil
 				end
@@ -319,6 +364,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		end,
 		side = sideOf,
 		draw = function(shot, seconds, camera, tracks)
+			tend()
 			local coming = KingpinShots.SHOTS[loaded + 1]
 			local hasWall = shot.back ~= nil
 				or (coming ~= nil and coming.back ~= nil and seconds > coming.at - WALL_EARLY)

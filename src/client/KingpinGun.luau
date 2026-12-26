@@ -88,6 +88,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 	-- How many of them are in the world.
 	local here = 0
+	local throwsShadow = true
 
 	local words = FilmKit.group(stage, "Letters")
 	local out = kit.frame * CFrame.new(0, 0, -KingpinShots.OUT)
@@ -173,6 +174,14 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 
 	local function draw(shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame)
+		-- Over the letters it throws no shadow on the ground, like in the film. From far away Roblox wouldn't draw it anyway, and then it
+		-- would be there at once.
+		if throwsShadow == (shot.name == "show") then
+			throwsShadow = shot.name ~= "show"
+			for _, one in gun do
+				one.part.CastShadow = throwsShadow and one.look ~= "Glow"
+			end
+		end
 		for _, one in gun do
 			put(one, shot.name ~= "build", tracks.track, t, x, base)
 		end

@@ -445,46 +445,89 @@ do
 	end
 end
 
--- The piers beside the gate. In Studio on 2026-12-25 their pipes jumped from bright to dark when the camera came nearer than 725
--- studs, and the tower's at 685, and back. docs/maps/giant-bay.md: the gates stand 3,202 studs from the middle of the yard, and a pier
--- half a bay beside one. The mast's middle lies 18 studs before that line and the tower's 46. The fire hides the mast until
--- 8.3 s and the tower until 7.85 s, and both are below the picture from 16.4 s on.
+-- Roblox lights a piece in another way once the camera is farther from it than 1.075 times the diagonal of its box in the world, tried
+-- out in Studio on 2026-12-26. Beams, piers and the ground jumped from dark to bright like that. So a piece of the yard that the
+-- camera passes at that distance, while it is in the picture, has to be swapped for a copy whose box is 2,040 studs wide, and the
+-- camera has to stay near enough to those. The numbers are those of models/map/yard_pieces.luau on the yard's branch: each piece's
+-- box, its middle in the axes of its bay, and whether it stands between two bays.
 do
-	local FilmPiers = open("src/client/FilmPiers.luau")
-	local half = math.rad(360 / 32 / 2)
-	for name, one in
-		{
-			YardMast = { side = 1, before = 18, changes = 725, seen = 8.3 },
-			YardTower = { side = -1, before = 46, changes = 685, seen = 7.85 },
-		}
-	do
-		local far = 3202 - one.before
-		local stands = Vector3.new(one.side * math.sin(half) * far, 300, math.cos(half) * far - 2642)
-		local pier = nil :: any
-		for _, each in KingpinShots.PIERS do
-			local off = each.at - stands
-			if table.find(each.pieces, name) and math.sqrt(off.X ^ 2 + off.Z ^ 2) < 20 then
-				pier = each
+	local CHANGES, WIDE = 1.075, Vector3.new(2040, 2040, 2040)
+	local PIECES = {
+		YardGate = { box = Vector3.new(636.7, 440, 75), at = Vector3.new(0, 220, 3180.5) },
+		YardGateOver = { box = Vector3.new(638.5, 145.5, 86), at = Vector3.new(0, 421.7, 3175) },
+		YardMast = { box = Vector3.new(206, 710.6, 86.7), at = Vector3.new(0, 355.3, 3183.6), beside = 0.5 },
+		YardTower = { box = Vector3.new(155.1, 670, 135.3), at = Vector3.new(0, 335, 3156.4), beside = -0.5 },
+		YardTowerGlass = { box = Vector3.new(96.8, 32, 84.4), at = Vector3.new(0, 506, 3163.8), beside = -0.5 },
+		YardRoad = { box = Vector3.new(228.5, 0, 360), at = Vector3.new(0, 0, 980) },
+		YardGroundA = { box = Vector3.new(421.5, 0, 980), at = Vector3.new(0, 0, 1650) },
+		YardGroundB = { box = Vector3.new(630.7, 0, 1062), at = Vector3.new(0, 0, 2671) },
+	}
+	local function isSeen(seen: View, spot: any, box: any, turn: any): boolean
+		local low, high, left, right = math.huge, -math.huge, math.huge, -math.huge
+		for corner = 0, 7 do
+			local at = spot
+				+ turn:VectorToWorldSpace(
+					Vector3.new(
+						(corner % 2 - 0.5) * box.X,
+						(corner // 2 % 2 - 0.5) * box.Y,
+						(corner // 4 - 0.5) * box.Z
+					)
+				)
+			local own = seen.place:PointToObjectSpace(at)
+			if own.Z < -1 then
+				local x, y = own.X / -own.Z / seen.tan, own.Y / -own.Z / seen.tan
+				low, high, left, right = math.min(low, y), math.max(high, y), math.min(left, x), math.max(right, x)
 			end
 		end
-		assert(pier, `{name} isn't one of the film's piers`)
-		local last = nil :: any
-		for i = math.ceil(one.seen * 60), math.floor(16.4 * 60) do
-			local seconds = i / 60
-			local shot = KingpinShots.SHOTS[1]
-			for _, each in KingpinShots.SHOTS do
-				shot = if seconds >= each.at then each else shot
-			end
-			local camera = view(shots[shot.name], (seconds - shot.at) * shots[shot.name].rate).place.Position
-			local at = FilmPiers.at(pier, stands, camera, seconds)
-			local away = math.sqrt((at.X - camera.X) ^ 2 + (at.Z - camera.Z) ^ 2)
-			assert(away < one.changes - 3, `{name} changes its light at {seconds} s, {away} studs away`)
-			assert(at.Y == stands.Y, `{name} leaves the ground at {seconds} s`)
-			assert(not last or (at - last).Magnitude < 3, `{name} jumps at {seconds} s`)
-			last = at
+		return low < 1 and high > -1 and left < 1.78 and right > -1.78
+	end
+	local found: { [string]: boolean } = {}
+	for _, one in KingpinShots.SHOTS do
+		-- The fire of the strike covers the yard until 7.6 s, and the hole's glow until 22.6 s.
+		if one.place ~= "yard" and one.place ~= "out" then
+			continue
 		end
-		assert(FilmPiers.at(pier, stands, Vector3.new(0, 0, -2000), 3) == stands, `{name} moves before the strike`)
-		assert(FilmPiers.at(pier, stands, Vector3.new(0, 0, -2000), 23) == stands, `{name} isn't back for the letters`)
+		local out = if one.place == "out" then KingpinShots.OUT else 0
+		local shot = shots[one.name]
+		for name, piece in PIECES do
+			for beside = -1, 1 do
+				local turn = CFrame.Angles(0, math.rad((beside + (piece.beside or 0)) * 11.25), 0)
+				local spot = turn * piece.at + Vector3.new(0, 0, out - 2642)
+				for gate = 0, 14, 2 do
+					-- The box in the world is wider for a bay that lies askew.
+					local way = math.rad((gate + beside + (piece.beside or 0)) * 11.25)
+					local across, along = math.abs(math.cos(way)), math.abs(math.sin(way))
+					local reach = CHANGES
+						* Vector3.new(
+							across * piece.box.X + along * piece.box.Z,
+							piece.box.Y,
+							along * piece.box.X + across * piece.box.Z
+						).Magnitude
+					local was: boolean? = nil
+					for i = math.ceil(math.max(one.at, 7.6) * 60), math.floor((one.at + one.long) * 60) do
+						if one.place == "out" and i < 22.6 * 60 then
+							continue
+						end
+						local seen = view(shot, (i / 60 - one.at) * shot.rate)
+						local away = (seen.place.Position - spot).Magnitude
+						local isFar = away > reach
+						if was ~= nil and was ~= isFar and isSeen(seen, spot, piece.box, turn) then
+							found[name] = true
+							assert(
+								table.find(KingpinShots.WIDE[one.place], name),
+								`{name} changes its light at {i / 60} s, {away} studs away`
+							)
+							assert(away < CHANGES * WIDE.Magnitude - 100, `the copy of {name} is too far at {i / 60} s`)
+						end
+						was = isFar
+					end
+				end
+			end
+		end
+	end
+	-- What Studio's recordings showed: these did jump.
+	for _, name in { "YardGate", "YardGateOver", "YardMast", "YardTower", "YardRoad" } do
+		assert(found[name], `{name} never changes its light, so this test looks at the wrong place`)
 	end
 end
 

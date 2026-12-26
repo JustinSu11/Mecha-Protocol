@@ -179,8 +179,22 @@ local LOOKS: { [string]: Look } = {
 		lamps = {
 			-- In front of the gun, and on the ground in front of the letters.
 			{ at = Vector3.new(12.2, 12.3, -35.4), color = "E8D6DC", brightness = 4.5, range = 100 },
-			{ at = Vector3.new(-75, 50, -80), color = "A9BCFF", brightness = 1.2, range = 120, stays = true },
-			{ at = Vector3.new(75, 50, -80), color = "A9BCFF", brightness = 1.2, range = 120, stays = true },
+			{
+				at = Vector3.new(-75, 50, -80),
+				color = "A9BCFF",
+				brightness = 1.2,
+				range = 120,
+				follows = "ground",
+				stays = true,
+			},
+			{
+				at = Vector3.new(75, 50, -80),
+				color = "A9BCFF",
+				brightness = 1.2,
+				range = 120,
+				follows = "ground",
+				stays = true,
+			},
 			{
 				at = Vector3.new(64.3, 10, -28.3),
 				color = "8E76FF",
