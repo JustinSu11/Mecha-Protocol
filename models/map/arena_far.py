@@ -80,20 +80,21 @@ NOTCH, CROWN = 7, 40
 # The ground has a pit under each lift, a little wider and deeper than its shaft. Otherwise the mech would come up through it.
 PIT, PIT_DEEP = 380, 480
 # How the kinds of ground look, in the order of KINDS in arena_ground.luau: its colors, a fifth darker, because its pictures
-# (ground_textures.py) are that much darker than white.
+# (ground_textures.py) are that much darker than white. Checked on 2026-12-26 against Roblox pictures of the arena in the sun, next
+# to the sand: dry grass, whose picture is Roblox's own, looks as bright as the sand there.
 COLORS = [
-    (119, 96, 64),  # sand
+    (106, 85, 58),  # sand
     (85, 73, 58),  # dark gravel (WIDE_LOOKS in arena_export.py)
     (77, 62, 48),  # road
     (111, 98, 78),  # salt
     (109, 66, 47),  # rock
     (99, 59, 43),
-    (131, 102, 72),  # flat tops of rock
-    (94, 81, 49),  # dry grass
-    (114, 93, 68),  # crust
-    (91, 68, 48),  # gravel
+    (125, 86, 62),  # flat tops of rock
+    (106, 88, 60),  # dry grass
+    (102, 72, 47),  # crust
+    (106, 77, 52),  # gravel
     (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
-    (81, 61, 42),  # shade
+    (86, 67, 44),  # shade
     (67, 50, 35),  # its darkest step
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
