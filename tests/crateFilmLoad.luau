@@ -50,6 +50,14 @@ local function open(path: string): any
 				end,
 			},
 			Enum = { AssetFetchStatus = { Success = SUCCESS } },
+			task = {
+				spawn = function(run: () -> ())
+					run()
+				end,
+				wait = function(long: number)
+					now += long
+				end,
+			},
 			os = {
 				clock = function(): number
 					return now
@@ -127,6 +135,12 @@ local function check(isPhone: boolean): number
 		all = 0
 		for name, at in came do
 			all += 1
+			-- All pictures at once fill 1.7 GB, so on a good line (22 a second in Studio on 2026-12-26) none comes long before its shot.
+			local early = started + neededAt(name) - at
+			assert(
+				at <= started or pace > 1 / 22 or early < 10,
+				`at {pace} s for a picture, {name} comes {early} s early`
+			)
 			local turn = started + neededAt(name)
 			assert(at <= turn + 1e-6, `at {pace} s for a picture, {name} comes {at - turn} s too late`)
 			assert(isPhone or not string.find(name, "light"), `{name} loads though only phones show it`)

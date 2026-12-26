@@ -23,6 +23,11 @@ local PART = "ForbiddenRailgun"
 local GROUND = Color3.fromHex("827D74")
 -- A picture has to be there this many seconds before the film shows it.
 local EARLY = 0.5
+-- Once the film plays, a picture loads this many seconds before it has to, not sooner: a picture that has loaded stays in memory for
+-- a while, and all of them together fill 1.7 GB.
+local LEAD = 5
+-- So many load at the same time.
+local AT_ONCE = 24
 
 local function text(name: string): string
 	-- No waiting: a text that isn't there by now never comes, and the player would be stuck in the opening.
@@ -145,41 +150,68 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 		return if turns[a] == turns[b] then a < b else turns[a] < turns[b]
 	end)
 
-	-- Roblox only promises to load instances, not addresses.
-	local wanted: { Instance } = { ReplicatedStorage:WaitForChild("CrateFilms") }
-	local waiting: { [string]: string } = {}
-	for _, name in order do
-		local label = Instance.new("ImageLabel")
-		label.Image = picture(name)
-		table.insert(wanted, label)
-		waiting[tostring(KingpinPictures[name])] = name
-	end
 	local missing: { [string]: boolean } = {}
 	for _, name in order do
 		missing[name] = true
 	end
-	local started, done, isReady, hasFailed = os.clock(), 0, false, false
-	ContentProvider:PreloadAsync(wanted, function(address: string, status: Enum.AssetFetchStatus)
-		local name = waiting[string.match(address, "%d+$") or ""]
-		if status ~= Enum.AssetFetchStatus.Success then
-			hasFailed = true
-		end
-		if not name or not missing[name] or isReady or hasFailed then
+	local asked, done, hasModels, hasFailed, hasBegun = os.clock(), 0, false, false, false
+	-- When each picture may load, once the film plays.
+	local loadAt: { [string]: number } = {}
+	-- Roblox only loads instances ahead, not addresses (tried in Studio on 2026-12-26).
+	local function fetch(thing: Instance)
+		ContentProvider:PreloadAsync({ thing }, function(_, status: Enum.AssetFetchStatus)
+			if status ~= Enum.AssetFetchStatus.Success then
+				hasFailed = true
+			end
+		end)
+	end
+	local function start()
+		if hasBegun or hasFailed or not hasModels or done == 0 then
 			return
 		end
-		missing[name] = nil
-		done += 1
 		local left: { number } = {}
-		for _, other in order do
-			if missing[other] then
-				table.insert(left, turns[other])
+		for _, name in order do
+			if missing[name] then
+				table.insert(left, turns[name])
 			end
 		end
-		if CrateFilms.comesInTime(left, (os.clock() - started) / done) then
-			isReady = true
-			onReady()
+		local pace = (os.clock() - asked) / done
+		if not CrateFilms.comesInTime(left, pace) then
+			return
 		end
+		hasBegun = true
+		-- From the last one back, so that a slow line begins early enough for many pictures in a row.
+		local latest = math.huge
+		for i = #order, 1, -1 do
+			latest = math.min(latest, turns[order[i]]) - pace
+			loadAt[order[i]] = os.clock() + latest - LEAD
+		end
+		onReady()
+	end
+	task.spawn(function()
+		fetch(ReplicatedStorage:WaitForChild("CrateFilms"))
+		hasModels = true
+		start()
 	end)
+	local taken = 0
+	local function work()
+		while taken < #order do
+			taken += 1
+			local name = order[taken]
+			while (loadAt[name] or 0) > os.clock() do
+				task.wait(0.1)
+			end
+			local label = Instance.new("ImageLabel")
+			label.Image = picture(name)
+			fetch(label)
+			missing[name] = nil
+			done += 1
+			start()
+		end
+	end
+	for _ = 1, AT_ONCE do
+		task.spawn(work)
+	end
 end
 
 return KingpinKit
