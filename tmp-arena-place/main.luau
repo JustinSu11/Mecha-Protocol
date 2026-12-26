@@ -519,7 +519,8 @@ local function region(from, size)
 end
 
 -- The colors and textures that arena_ground.luau gives to the ground.
-local GROUND = { "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone", "Limestone", "Asphalt" }
+local GROUND =
+	{ "Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone", "Limestone", "Asphalt" }
 
 -- Keeps everything that the build changes. Nothing is changed before all of it is kept.
 local function keep(yard)
@@ -616,6 +617,12 @@ local function roll(yard, middle)
 		module:SetAttribute("QuarterTurns", choice[2])
 		module:PivotTo(CFrame.new(middle + Map.sites[index]) * CFrame.Angles(0, choice[2] * math.pi / 2, 0))
 		module.Parent = layout
+		-- What lies on the way to this wreck, as in ArenaRotation.luau.
+		local ways = ServerStorage.ScrapyardKit.Trails:FindFirstChild(module.Name)
+		local way = ways and ways:FindFirstChild(choice[1])
+		if way then
+			way:Clone().Parent = module
+		end
 	end
 	layout.Parent = yard.Arena
 end
@@ -663,12 +670,15 @@ local function build()
 	ground.write(yard)
 	ground.marks(yard)
 	-- Needs the marks: a lid goes on each of them.
-	tool("lift_plates")(yard, tool("ids").LiftPlate)
+	local ids = tool("ids")
+	tool("lift_plates")(yard, ids.LiftPlate, { ids.LiftSand1, ids.LiftSand2 })
 	print("ARENA building the wrecks")
 	wrecks.kit()
 	wrecks.small()
 	task.wait()
 	wrecks.landmarks(yard)
+	task.wait()
+	wrecks.trails(yard)
 	task.wait()
 	roll(yard, middle)
 	wrong = check()

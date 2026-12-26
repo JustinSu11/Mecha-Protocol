@@ -44,7 +44,20 @@ local pictures = {}
 for _, far in list.far do
 	pictures[far.picture] = true
 end
-for _, name in { "WreckColor", "WreckNormal", "WreckRough", "WreckMetal", "StadiumCrowd", "LiftPlate" } do
+for _, name in
+	{
+		"WreckColor",
+		"WreckNormal",
+		"WreckRough",
+		"WreckMetal",
+		"StadiumCrowd",
+		"LiftPlate",
+		"LiftSand1",
+		"LiftSand2",
+		"WreckCars",
+		"WreckCarsNormal",
+	}
+do
 	pictures[name] = true
 end
 for index = 1, 4 do
