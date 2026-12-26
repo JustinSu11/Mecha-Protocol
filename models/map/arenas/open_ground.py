@@ -49,6 +49,8 @@ EDGES, EDGE_SEEN = 20, 330
 # What the fights left on the ground in front of the lifts (wear): how many pieces a trail of footprints is long, each two feet,
 # at least and at most, and how many groups of shell craters and of stones for each lift there are.
 TRAIL, CRATERS, CLUMPS = (4, 6), 16, 2
+# Half of the steel frame around a lift, and how far the widest bush reaches from its place at size 1.
+FRAME, BUSH = 80, 30
 # So many trees, crystals or corals of the map's own a player sees from each lift. If there are fewer, up to two groups grow this far
 # in front of it, at most this far beside its view (in degrees).
 GROVE, GROVE_AT, GROVE_ASIDE = 9, (150, 400), 34
@@ -339,8 +341,6 @@ def put_edges(name, places, faces, kind, free):
             a, b = axis[column] + random.uniform(-4, 4), axis[row] + random.uniform(-4, 4)
             if len(taken) and np.hypot(*(taken - (a, b)).T).min() < 11:
                 continue
-            taken = np.r_[taken, [(a, b)]]
-            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             if random.random() < share:
                 piece, size = (
                     random.choice(["Brush1", "Brush2", "Brush1", "Brush2", "Grass2"]),
@@ -348,9 +348,23 @@ def put_edges(name, places, faces, kind, free):
                 )
             else:
                 piece, size = f"Rubble{random.integers(1, 4)}", random.uniform(0.3, 0.65)
+            if over_lift(land.pads, faces, a, b, BUSH * size):
+                continue
+            taken = np.r_[taken, [(a, b)]]
+            frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             places.add(str(piece), frame, scale=[round(float(size), 3)] * 3)
         count += len(taken)
     print(count, "plants and stones along the edges of the ground")
+
+
+def over_lift(pads, faces, x, y, reach):
+    """Whether what goes this far out from a place reaches over the steel frame of a lift. A frame is turned with its lift."""
+    for (a, b), turned in zip(pads, np.radians(faces)):
+        ahead = (x - a) * math.cos(turned) + (y - b) * math.sin(turned)
+        aside = (y - b) * math.cos(turned) - (x - a) * math.sin(turned)
+        if math.hypot(max(abs(ahead) - FRAME, 0), max(abs(aside) - FRAME, 0)) < reach:
+            return True
+    return False
 
 
 # What wrecks.py calls the pieces that every map shares, by the names they have in Roblox.

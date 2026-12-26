@@ -162,7 +162,8 @@ local function show(light: Light, distance: number, isNext: boolean, isInside: b
 	end
 end
 
-type Shown = { board: BillboardGui, far: number, spot: Rules.Sign }
+-- `light` is where the sign's light is on the screen, from left to right.
+type Shown = { board: BillboardGui, far: number, light: number, spot: Rules.Sign }
 
 -- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones.
 local function arrange(lights: { [Instance]: Light }, camera: Camera)
@@ -173,9 +174,18 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 		if board and board.Enabled then
 			local at = camera:WorldToViewportPoint(light.foot.Position + board.StudsOffsetWorldSpace)
 			local wide, high = board.Size.X.Offset, board.Size.Y.Offset
-			if at.Z > 0 and at.X > -wide / 2 and at.X < screen.X + wide / 2 then
-				local spot = { x = at.X, y = at.Y, wide = wide, high = high }
-				table.insert(signs, { board = board, far = if light.isNext then 0 else at.Z, spot = spot })
+			local x = if at.Z > 0 then Rules.column(at.X, wide, screen.X) else nil
+			-- Not `Enabled`, which `show` sets: the two would switch it back and forth.
+			local plate = board:FindFirstChildOfClass("TextLabel")
+			if plate then
+				plate.Visible = x ~= nil
+			end
+			if x then
+				local spot = { x = x, y = at.Y, wide = wide, high = high }
+				table.insert(
+					signs,
+					{ board = board, far = if light.isNext then 0 else at.Z, light = at.X, spot = spot }
+				)
 			end
 		end
 	end
@@ -187,7 +197,8 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 		spots[index] = sign.spot
 	end
 	for index, y in Rules.rows(spots, screen.Y) do
-		signs[index].board.SizeOffset = Vector2.new(0, (spots[index].y - y) / spots[index].high)
+		local spot = spots[index]
+		signs[index].board.SizeOffset = Vector2.new((spot.x - signs[index].light) / spot.wide, (spot.y - y) / spot.high)
 	end
 end
 

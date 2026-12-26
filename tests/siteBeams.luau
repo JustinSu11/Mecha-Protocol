@@ -93,3 +93,20 @@ assert(apart({ sign(200, 300), sign(260, 310) }, 900)[1] == 300, "The next place
 assert(apart({ sign(200, -80) }, 900)[1] > 0, "A sign over the edge comes back onto the screen")
 apart({ sign(200, 300), sign(260, 310), sign(320, 290), sign(180, 305) }, 900)
 apart({ sign(200, 20), sign(260, 10), sign(320, -40) }, 900)
+
+-- Pictures from Roblox on 2026-12-26: signs were cut off at the sides ("ONTAINERS"). No text is cut off (Justin's screen rules).
+for x = 0, 1600, 5 do
+	local column = assert(Beams.column(x, 160, 1600), "A light on the screen has its sign")
+	assert(column - 80 >= 6 and column + 80 <= 1594, `All of the sign is on the screen, with a gap: {column}`)
+end
+assert(Beams.column(700, 160, 1600) == 700, "A sign with room stays on its light")
+assert(Beams.column(-10, 160, 1600) == nil, "A light left of the screen has no sign")
+assert(Beams.column(1610, 160, 1600) == nil, "A light right of the screen has no sign")
+-- All twelve places behind each other, at the top of the screen and in its middle.
+for _, y in { 0, 450 } do
+	local crowd = {}
+	for index = 1, 12 do
+		crowd[index] = sign(86, y)
+	end
+	apart(crowd, 900)
+end

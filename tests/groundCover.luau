@@ -135,3 +135,17 @@ end
 local patched = inPatches / (inPatches + alone)
 assert(patched > 0.6 and patched < 0.85, `About 70% of the plants stand in patches, not {patched}`)
 assert(lushSquares / all < 0.35, `Most of the ground between the patches is bare: {lushSquares / all} is not`)
+
+-- Pictures from Roblox on 2026-12-26: plants grew through the metal rim of lifts. A lift's steel frame is 400 studs wide, and
+-- nothing may reach over it, however wide the patch is.
+for _, reach in { 10, 80, 230 } do
+	for x = -600, 600, 10 do
+		for z = -600, 600, 10 do
+			if not Cover.isOnLift(x, z, reach) then
+				local away = math.sqrt(math.max(math.abs(x) - 200, 0) ^ 2 + math.max(math.abs(z) - 200, 0) ^ 2)
+				assert(away >= reach, `A patch at {x}, {z} that goes out {reach} studs reaches over the frame`)
+			end
+		end
+	end
+	assert(not Cover.isOnLift(200 + reach + 60, 0, reach), "Farther out the ground has its plants")
+end

@@ -28,9 +28,6 @@ local ROADS = { [Enum.Material.Mud] = true, [Enum.Material.Salt] = true, [Enum.M
 local MEADOWS = { [Enum.Material.LeafyGrass] = true, [Enum.Material.Grass] = true }
 -- The second ground and gravel (models/map/arena_ground.luau), where patches of plants are more common.
 local EARTH = { [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
--- Half of a lift with the frame around it.
-local LIFT = 250
-
 local function flat(cell: Vector3): Vector3
 	return Vector3.new(cell.X, 0, cell.Z)
 end
@@ -39,11 +36,12 @@ local function floorUnder(at: Vector3, params: RaycastParams): RaycastResult?
 	return workspace:Raycast(at + Vector3.yAxis * ABOVE, Vector3.yAxis * -(ABOVE + BELOW), params)
 end
 
-local function isOnLift(at: Vector3): boolean
+local function isOnLift(at: Vector3, reach: number): boolean
 	for _, pad in CollectionService:GetTagged("LiftPad") do
 		if pad:IsA("BasePart") then
-			local off = at - pad.Position
-			if math.abs(off.X) < LIFT and math.abs(off.Z) < LIFT then
+			-- A lift is turned any way, and its pad with it.
+			local off = pad.CFrame:PointToObjectSpace(at)
+			if Rules.isOnLift(off.X, off.Z, reach) then
 				return true
 			end
 		end
@@ -86,15 +84,17 @@ local function build(
 		end
 		kinds, size = litter, lies
 	end
-	if isOnLift(at) then
-		return false
-	end
 	if #kinds == 0 then
 		return false
 	end
 	local template = kinds[math.min(math.floor(patch.pick * #kinds) + 1, #kinds)]
+	-- A patch is up to 450 studs wide, so its middle alone says nothing. It is turned any way, so its corners count all around.
+	local extents = template:GetExtentsSize()
+	if isOnLift(at, Vector3.new(extents.X, 0, extents.Z).Magnitude / 2 * size) then
+		return false
+	end
 	-- It lies as the ground does, on the lower one of its two lines, or some of it hangs over a hollow.
-	local reach = template:GetExtentsSize() * size * 0.3
+	local reach = extents * size * 0.3
 	local turned = CFrame.Angles(0, patch.turn, 0)
 	local spots = {}
 	for _, way in
