@@ -1,8 +1,8 @@
-"""The Geyser: a tall mound of mineral with an open mouth on top, where the game's particles rise, over broken basins of
-acid green water that run into each other down its sides. It follows Fly Geyser in Nevada, whose mound grew from an old well
-(https://en.wikipedia.org/wiki/Fly_Geyser), and the terraces of Mammoth Hot Springs
-(https://pubs.usgs.gov/bul/1444/report.pdf). The pumps that drew from it stand around its foot, and a mech has walked
-through them."""
+"""The Geyser: a broad gray mound of mineral on wide terraces with one tall vent and two lower ones, where the game's particles
+rise, and lime acid that runs from each of them down to the foot. It follows the picture of this map that was approved, Fly
+Geyser in Nevada, whose mound grew from an old well (https://en.wikipedia.org/wiki/Fly_Geyser), and the terraces of Mammoth
+Hot Springs (https://pubs.usgs.gov/bul/1444/report.pdf). The pumps that drew from it stand around its foot, and a mech has
+walked through them."""
 
 import math
 
@@ -157,11 +157,6 @@ def outline(b, t):
     p = b["phase"]
     wobble = 0.17 * np.sin(2 * t + p[0]) + 0.12 * np.sin(3 * t + p[1]) + 0.08 * np.abs(np.sin(4 * t + p[2])) + 0.04 * np.sin(9 * t + p[3])
     return b["size"] * (0.82 + 0.36 * side + wobble)
-
-
-def at(b, t, inward=0.0, z=0.0):
-    far = float(outline(b, t)) - inward
-    return Vector((b["x"] + math.cos(t) * far, b["y"] + math.sin(t) * far, z))
 
 
 def terraces(r, found):
