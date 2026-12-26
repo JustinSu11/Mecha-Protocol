@@ -94,8 +94,8 @@ PAINT = {
     "auto_ochre": "#FAB241",
     "auto_orange": "#FF7F3A",
     # What lies in the shade of a heap, and what lies deep in it. Brown and not black, or a heap flickers in black and white from afar.
-    "auto_shade": "#7F6956",
-    "auto_core": "#695544",
+    "auto_shade": "#5E4F42",
+    "auto_core": "#372C23",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",

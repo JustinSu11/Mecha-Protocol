@@ -65,7 +65,7 @@ DARKNESS = {CRUST: 0.12, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.
 EARTH, STONY, PAN, STEPPE = CRUST, PATCH, RUT, SECOND
 # The material and the color of three of them. All others are as arena_ground.luau lists them. Next to the open sand they have to
 # differ in hue more than in brightness: the salt is only 12% brighter, because Roblox shows it at three quarters of white.
-WIDE_LOOKS = {STONY: ("Ground", (106, 91, 72)), PAN: ("Salt", (139, 122, 98)), STEPPE: ("Grass", (117, 101, 61))}
+WIDE_LOOKS = {STONY: ("Ground", (106, 91, 72)), PAN: ("Salt", (139, 122, 98)), STEPPE: ("Grass", (125, 101, 63))}
 # About how wide an area is, in studs of the map: 1,500 to 2,500 studs of the game. Between any two of them lies sand, this wide as a
 # share of that. Smaller patches of other colors look like camouflage.
 AREA, BETWEEN = 720, 0.2
@@ -386,13 +386,9 @@ def torn(kind, height, roads, keep):
     clumps = np.clip(0.7 + noise(shape, 70, 91), 0, 1.7)
     push = []
     for seed in (92, 95):
-        tongues, mid, fine = (
-            noise(shape, size, seed + i).astype(np.float32) * far for i, (size, far) in enumerate(TORN)
-        )
+        tongues, mid, fine = (noise(shape, size, seed + i).astype(np.float32) * far for i, (size, far) in enumerate(TORN))
         drawn = sum(
-            ndimage.map_coordinates(
-                tongues + mid, (rows + k * flow_north, columns + k * flow_east), order=1, mode="nearest"
-            )
+            ndimage.map_coordinates(tongues + mid, (rows + k * flow_north, columns + k * flow_east), order=1, mode="nearest")
             for k in (-2, 0, 2)
         )
         push.append(drawn / 3 + fine * clumps)
