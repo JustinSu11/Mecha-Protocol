@@ -120,6 +120,50 @@ do
 	table.insert(build, { id = "JunkMachineGun", cell = { x = 1, y = 24, z = -1 }, face = 4 })
 	builds.cross = build
 end
+-- `huge` has no weapon, so the game turns it down for a match. This one has a cannon high up and two thrusters behind.
+do
+	local build = table.clone(builds.huge)
+	local many = setmetatable({}, {
+		__index = function()
+			return 1000
+		end,
+	})
+	local function add(id: string, high: boolean, faces: { number })
+		local cells = {}
+		for _, placed in builds.huge do
+			if placed.id == "JunkFrame" then
+				table.insert(cells, placed.cell)
+			end
+		end
+		table.sort(cells, function(a, b)
+			return if high then a.y > b.y else a.z > b.z
+		end)
+		for _, cell in cells do
+			for _, face in faces do
+				for _, off in { { 2, 0, 0 }, { -1, 0, 0 }, { 0, 2, 0 }, { 0, 0, -1 }, { 0, 0, 2 } } do
+					local try = table.clone(build)
+					table.insert(
+						try,
+						{
+							id = id,
+							cell = { x = cell.x + off[1], y = cell.y + off[2], z = cell.z + off[3] },
+							face = face,
+						}
+					)
+					if #BuildRules.problems(try, many) == 0 and #MechLayout.problems(try) == 0 then
+						build = try
+						return
+					end
+				end
+			end
+		end
+		print("no room for", id)
+	end
+	add("JunkCannon", true, { 4, 3, 5 })
+	add("JunkThruster", false, { 6, 5, 4, 3 })
+	add("JunkThruster", false, { 6, 5, 4, 3 })
+	builds.hugegun = build
+end
 local jobs = {}
 for _, job in
 	{ "MachineGun", "Cannon", "Railgun", "Scattergun", "Launcher", "Mortar", "Flak", "Missile", "Seeker", "Fist" }

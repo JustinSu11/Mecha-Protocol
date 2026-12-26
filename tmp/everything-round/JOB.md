@@ -399,6 +399,18 @@ file only, the folder out again at the end. Tester kit on, 1920 x 1080.
 82. Every `PACE OFF` line: the rule is new, it measures from the middle of what is left of a mech. Look at the bot at once if a line comes, is it really inside the ground?
 83. `yardgiant` at level 1 in the yard, legs under its feet whole (step 66), and open legs at 500 studs at the highest level.
 
+## P. The one test of everything together (DRAFT, runs only when I say so)
+
+Starts once the new arena with its maps, the quick crate openings and the sounds are all in. Until then this is only the list of what must not be forgotten. The steps of the maps, the crates and the
+sounds get added when they arrive.
+
+84. **Far mechs on legs** (finds of section O): `hugegun` (new, `huge` with a cannon and two thrusters) and `yardgiant` at level 1, zoomed out, standing and walking: legs go from the body to the ground
+    without gaps, no slits between the boxes of the body. A bot on two legs, one on spider legs and one on four legs at 600 and 1,000 studs, level 1. At the highest level at 500 studs: no dark bar stands
+    out of a thigh, a shin or a foot, also while it walks.
+85. **Buttons on a phone in the hangar:** iPhone 14 sideways, in a mech on its lift: no FIRE, no SPOT, no ability button. They come in the yard and when the fight starts, and go after the match. A finger that
+    holds FIRE at the end of a match lets go.
+86. **Not seen so far:** watching rivals after your own death with fights still going on (`FightSeconds` 300), thrusters that lift a giant (`hugegun`), the ability dial in a full PC window.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
