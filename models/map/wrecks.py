@@ -228,9 +228,10 @@ def cornered(w, frame, tall, foot, paint):
             flat_car(w, lambda x, y, z, turned=turned: turned @ Vector((x, y, z)), wide, tall / rows, z < NEAR, paint(k, z))
 
 
-# What the cars of a junkyard wear, and how many of them: much rust, faded paint between it and some that is still bright.
+# What the cars of a junkyard wear, and how many of them: much rust, faded paint between it, and few that are still bright, or a
+# heap looks like confetti from far away.
 BATCHES = ("rusted", "core", "old_orange", "old_slate", "old_bone", "faded", "orange", "ochre", "red", "teal")
-SHARES = (0.22, 0.08, 0.14, 0.12, 0.12, 0.1, 0.04, 0.03, 0.03, 0.02)
+SHARES = (0.27, 0.13, 0.09, 0.14, 0.12, 0.12, 0.02, 0.02, 0.03, 0.02)
 
 
 def batch(w):

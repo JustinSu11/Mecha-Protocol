@@ -369,6 +369,10 @@ def put_walls(places, spots):
     return walls
 
 
+# How far the middle of a lost mech stays from that of a scrap heap: half of each, and room to drive between them.
+HEAP_GAP = 150
+
+
 def put_robots(places, goals=None):
     """A lost mech for each lift that has nothing to go to in view, or whose view of it is taken, beside the road. Gives the lines
     from those lifts to their mechs, which have to stay free. `goals` are those of goals_of, unless the map has others."""
@@ -385,6 +389,8 @@ def put_robots(places, goals=None):
 
     # Where a lift has no good place in view, a tighter one has to do.
     tries = ((even(27, 7, 112), 190, 350, 300, (300, 660)), (even(19, 11, 90), 165, 330, 200, (230, 800)))
+    # A mech that lay in a scrap heap poked its beams out of the stacks of cars.
+    heaps = [(place["at"][0], -place["at"][2]) for place in places.fixed if place["piece"] == "ScrapHeap"]
     views = [View(land, height, x, y) for x, y in land.pads]
     empty = [index for index, view in enumerate(views) if max(map(view.shows, goals)) < SEEN * 1.1]
     for index, (x, y) in enumerate(land.pads):
@@ -407,6 +413,8 @@ def put_robots(places, goals=None):
                     if np.hypot(*(land.sites[:, :2] - (a, b)).T).min() < site_gap:
                         continue
                     if any(math.hypot(a - c, b - d) < mech_gap for c, d, *_ in found):
+                        continue
+                    if any(math.hypot(a - c, b - d) < HEAP_GAP for c, d in heaps):
                         continue
                     goal = (a, b, land.at(a, b) + 72, 66, NEAR_ENOUGH)
                     if view.shows(goal) < SEEN * 1.1:
@@ -1067,7 +1075,7 @@ def put_fallen(places, most=170, apart=130):
 # far away with fewer triangles, so a cliff turns into large flat facets. A mesh keeps its sharp shape, and copies of one are cheap.
 # They are pieces made for this (FACES in rocks.py), which cost a third of a whole rock.
 CLIFF_SHARE = np.array((5, 4, 4, 3, 2)) / 18
-CLIFF_MOST = 400
+CLIFF_MOST = 640
 # How far a rock stands out of the terrain at most, and how far over the rim of its cliff it may rise.
 OUT, ABOVE = 36, 8
 
@@ -1152,7 +1160,7 @@ def band_base(name, x, y, most):
 
 
 # Strips of rubble along the feet that players see, at most this many, each 48 studs long (RubbleStrip in rocks.py).
-STRIPS_MOST = 800
+STRIPS_MOST = 900
 
 
 def put_rubble(places, random, blocks):
@@ -1234,7 +1242,8 @@ def put_cliffs(places):
     placed, feet, met = [], [], 0
     # What players see most comes first, with some chance, so that the groups don't begin in a row.
     order = np.argsort(-(weights * random.uniform(0.4, 1.0, len(spots))))
-    for index in order:
+    # What stays bare after the first round gets smaller ones, closer to their like.
+    for index, (least, largest, apart) in [(index, kind) for kind in ((1.05, 1.6, 230), (0.75, 1.15, 120)) for index in order]:
         if len(placed) == CLIFF_MOST:
             break
         if not bare[index] or covered[index]:
@@ -1242,14 +1251,14 @@ def put_cliffs(places):
         x, y = spots[index]
         normal = normals[index]
         # Never two of the same next to each other.
-        near = {name for name, at, _ in placed if np.linalg.norm(at - face[index]) < 230}
+        near = {name for name, at, _ in placed if np.linalg.norm(at - face[index]) < apart}
         kinds = [name not in near for name in FACES]
         share = CLIFF_SHARE * kinds
         if not share.sum():
             continue
         best = None
         for name in random.choice(FACES, 9, p=share / share.sum()):
-            size = float(random.uniform(1.05, 1.6))
+            size = float(random.uniform(least, largest))
             tall = FACE_TALL  # cliffs are higher than the rocks, and level layers take a stretch
             long, wide, high = (side * grow for side, grow in zip(wrecks.ROCKS[name], (size, size, tall)))
             yaw = math.atan2(normal[1], normal[0]) - math.pi / 2 + random.uniform(-0.17, 0.17)
