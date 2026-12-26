@@ -108,6 +108,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 | 8 (all seven, real Roblox pictures, a fresh critic for each map) | 5.0 to 6.1, by point 3 to 7 | the ground: hard blotches, bare stretches and no ways that lead somewhere; pale tiles and stains around the lifts; acid of one flat green with steps on it; a white plain outside; signs cut off at the edge of the screen; clean dead mechs of one color | roads a quarter darker or paler than the ground around them, patches near its color, small stones and bits on open ground, sand on the lifts in each map's own color, acid with a dark body, a foam line and rafts of scum, landmarks with layers and cracks, dust on the dead mechs, signs that stay whole, no plants on lifts |
 | 9 (all seven, real Roblox pictures, a fresh critic for each map) | 5.3 to 5.9, by point 4 to 7 | the ground like a map of stains with cut-out edges; one violet for ground, rock and crystals; blurred ice cliffs; a steel wall that shone white; thin white lines on dark cliffs; lumps of ground that hung in the air; clean dead mechs that only stood there; towns without a street; a rock in front of the geyser | a rock color of its own for each map, streets with ruts, curbs and lamps, dead mechs sunk into scorched ground with a furrow behind them, no loose lumps and no low hollows, tops of rocks in the shade stay dark, new landmarks with layers, corals, firs and crystals with several tones, cameras that show the whole landmark |
 | 10 (all seven, real Roblox pictures, a fresh critic for each map) | 4.9 to 6.0, by point 3 to 7 | hard borders between the ground's materials; nearly black ground in the shade; stacks of cars like striped noise; a bare gray plate with a knife edge and equal towers outside the stadium; brown slabs around the lifts like cardboard; acid with foam and streaks; many lifts that looked at a wall | loose ground that fades over about 70 studs, no painted shade around the lifts, dust on the cars' glass and sills, ridges and ground in the map's color outside, gray slabs, acid and water of Metal, a geyser of particles, 11 instead of 33 lifts at a wall, and every map reworked |
+| 11 (all seven, real Roblox pictures, a fresh critic for each map) | 5.5 to 6.5, by point 4 to 8 | Dry Dock, Old Fairground and Slag Works had turned into the same brown desert; boulders that hovered; stones in straight rows; lakes that were white from the air; dark spots like holes; landmarks of chips, slabs and stickers | the colors and landmarks of the pictures that Justin approved: rose, lavender, gray and lime, teal and lilac; boulders with rubble at their feet; water and acid of metal without gloss; lighter painted shade; new coral, trees, lavender, a lake of lava |
 
 What they taught, on top of the rules above:
 
@@ -118,6 +119,8 @@ What they taught, on top of the rules above:
   studs under its acid, and only a drawing from a lift showed it. `open_ground.py` stops at one that does.
 - Whatever `wrecks.luau` places on the ground gets the height of the ground added. Give it a height over the ground, never over zero, or a
   camp stands 60 studs under a hill.
+- The pictures that Justin approved decide the colors and the landmark of a map. Critics asked for calmer colors each time, and after
+  five rounds three of the seven maps were brown sand. Put the approved picture beside the newest one in every round.
 - What says which map this is stands around the lifts, 330 to 1,100 studs away and at about their height. Spread evenly, 660 trees
   were in view of only 6 to 8 of the 32 lifts (`put_groves` in `open_ground.py`).
 - Rock and ground differ by at least 15 (CIEDE2000), or a cliff has no foot.
@@ -131,6 +134,10 @@ What they taught, on top of the rules above:
   (`mixes.py`) after each one.
 - A tent, a boat or a cabin alone is litter to somebody 40 times as tall. In a street it reads as a place: what is tall behind, the
   houses wall to wall, a road, what is parked in front, and trodden ground under all of it (`camps.py`).
+- Water that keeps its color from all sides is Metal with a white picture as roughness and metalness (`dull` in `arena_ground.luau`).
+  Plain Metal, plastic and rubber turn white where they mirror the sun.
+- The game scatters small stones around a pilot from the models that the map lists. The 120-stud strips for the feet of cliffs were among
+  them and lay on open ground in straight rows (`isLoose` in `src/shared/GroundCover.luau`).
 - Roblox makes a pale ground about 2.3 times as bright as its color, so salt, snow and sand burn out sooner than in a drawing. Studio can
   show meshes that nobody uploaded (`AssetService:CreateEditableMesh` in a plugin), so look there first.
 - From far away Metal is the one material whose color stays the same from all sides. Rubber, Plaster and Fabric turn pale against the sun,
