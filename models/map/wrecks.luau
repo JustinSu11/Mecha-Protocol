@@ -108,7 +108,7 @@ local COVERED = 7800
 local MESA_LOW, PLAIN, PLAIN_LOW = 225, 60000, 700
 -- Between the mesas and in front of them lie low ridges: how many, how near and far, and how high at most next to the mesas. With 30
 -- towers alone on a pale plate that ended in a knife edge, seven critics on 2026-12-26 called it unfinished.
-local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 10600, 15500, 0.34
+local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 11000, 16500, 0.34
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
