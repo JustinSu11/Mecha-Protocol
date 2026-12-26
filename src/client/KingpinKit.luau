@@ -195,7 +195,9 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 	end)
 	local taken = 0
 	local function work()
-		while taken < #order do
+		-- Without one of its first pictures the film never plays. Then nobody waits for the others, and all at once they would fill a
+		-- phone's memory.
+		while taken < #order and (hasBegun or not hasFailed) do
 			taken += 1
 			local name = order[taken]
 			while (loadAt[name] or 0) > os.clock() do
