@@ -35,8 +35,14 @@ def cracked(ice):
         middles = middles + np.random.default_rng(plate).uniform(-0.45, 0.45, middles.shape) * plate
         near = cKDTree(middles).query(spots, k=2, workers=-1)[0].reshape(*ice.shape, 2)
         lines |= (near[..., 1] - near[..., 0] < wide) & (noise(240, plate) > some)
+    # The snow lies ragged over the shore, and the wind drew it out across the lake in long streaks. A sheet of one color with a
+    # smooth edge looks like a swimming pool.
+    inside = ndimage.distance_transform_edt(ice) * (axis[1] - axis[0])
+    ragged = inside > 8 + noise(130, 37) * 30 + noise(40, 38) * 16
+    across = x * 0.42 + y * 0.91 + noise(460, 39) * 100 + noise(120, 40) * 26
+    streaks = (np.sin(across / 31) + noise(70, 48) * 0.45 > 0.7) & (noise(260, 49) + noise(90, 50) * 0.4 > 0.12)
     drifts = noise(330, 33) + noise(80, 34) * 0.4 > 0.62
-    return ice & ~lines & ~drifts
+    return ice & ragged & ~lines & ~streaks & ~drifts
 
 
 def drifted(salt):

@@ -16,8 +16,14 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 
 
 # Snow that the wind left on its back and, as white foam, on the lip that curls over.
-# The wave is old, clear ice, far deeper than the pale cliffs around it, so it's found from everywhere.
-KINDS = {"snow": dict(code="#f2f8fc", rough=0.8, grain=0.1), "rock": dict(code="#08699c")}
+# The wave is old, clear ice, deeper than the pale cliffs around it, so it's found from everywhere. Its layers show as paler
+# stripes: they run up its back and over the lip, and where it broke off they curl one inside the other. In one dark color it
+# looked like a hole in the sky.
+KINDS = {
+    "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
+    "rock": dict(code="#3a98c2"),
+    "layer": dict(code="#a2d4e6", rough=0.3, grain=0.1),
+}
 
 
 def wave(w):
@@ -68,7 +74,17 @@ def wave(w):
     bare = 0.8 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat - foam * 1.1
     snow.d = np.maximum.reduce([smooth - 8 + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
     r.d = np.maximum(r.d, ends).astype(np.float32)
+    # The layers, a little proud of the ice. On the broken end they lie at three depths under the old skin of the wave, and on
+    # the rest they run with the sheets, thick and thin and with gaps.
+    curls = np.minimum.reduce([np.abs(smooth + deep) - thick for deep, thick in ((8, 3.5), (25, 5.0), (47, 6.5))])
+    wide_ = 3.0 + 9.0 * r.noise.rough(r.x / 90 + 5, r.y / 55, r.z / 55, 2)
+    gaps = (0.42 - r.noise.rough(r.x / 120, r.y / 80 + 2, r.z / 80, 2)) * 60
+    flows = np.maximum.reduce([np.abs(sheet - 0.55) * 74 - wide_, gaps, 35 - r.z])
+    layer = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
+    stripes = np.where(broken > -9, curls, flows)
+    layer.d = np.maximum.reduce([r.d - 2.2, -r.d - 5, stripes]).astype(np.float32)
     w.stone(r, most=62000)
+    w.stone(layer, "layer", 18000, 0)
     w.stone(snow, "snow", 14000, 0)
 
 
