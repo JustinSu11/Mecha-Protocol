@@ -16,23 +16,25 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "granite": dict(code="#8a897a", rough=0.9, grain=0.24),
-    "worn": dict(code="#666552", rough=0.92, grain=0.3),
-    "pale": dict(code="#a5a290", rough=0.88, grain=0.18),
-    "lichen": dict(code="#8d9a5c", rough=0.95, grain=0.35),
-    "seam": dict(code="#575348", rough=0.95, grain=0.15),
-    "moss": dict(code="#5a9a2c", rough=0.95, grain=0.35),
-    "grass": dict(code="#a4cf3f", rough=0.9, grain=0.2),
-    "shade": dict(code="#2f7a2e", rough=0.9, grain=0.25),
+    "granite": dict(code="#b3ab93", rough=0.9, grain=0.24),
+    "worn": dict(code="#8c856c", rough=0.92, grain=0.3),
+    "pale": dict(code="#bdb498", rough=0.88, grain=0.18),
+    "lichen": dict(code="#858a58", rough=0.95, grain=0.35),
+    "seam": dict(code="#514b3b", rough=0.95, grain=0.15),
+    "moss": dict(code="#567a2c", rough=0.95, grain=0.35),
+    "grass": dict(code="#8ea044", rough=0.9, grain=0.2),
+    "shade": dict(code="#365c2a", rough=0.9, grain=0.25),
     "earth": dict(code="#7c6645", rough=0.97, grain=0.3),
     "wood": dict(code="#7a5236", rough=0.9, grain=0.2),
     "eye": dict(code="#10161f", rough=0.08),
     "glint": dict(code="#ffc53d", rough=0.3, glow=2.0),
     # The crag behind it is chalk like the hills, a shade darker. The weathered giant stands out dark against it.
-    "rock": dict(code="#a39988"),
+    "rock": dict(code="#b7a482"),
+    "bed": dict(code="#77744a", rough=0.95, grain=0.3),
 }
-# What gets into the same mesh in Roblox, where a model has at most 12.
-SAME = {"shade": "moss", "pale": "granite"}
+# What gets into the same mesh in Roblox, where a model has at most 12. Its old bronze has weathered to the same stone as the
+# rest, as on the stone guardians of Easter Island (https://en.wikipedia.org/wiki/Moai): only the eye has a color of its own.
+SAME = {"shade": "moss", "pale": "granite", "old_ochre": "granite", "old_bone": "granite", "old_sage": "worn", "rusted": "seam", "lichen": "worn"}
 
 # The giant counts in its own frame: x is the way it looks, to the south-west, and z is 0 on the top of the hill.
 SEAT = move(34, 30, -9) @ turn(222)
@@ -294,7 +296,7 @@ def cables(w, p, way, count, long):
         a = p + Vector((r.uniform(-14, 14), r.uniform(-14, 14), r.uniform(-16, 14)))
         b = a + way * r.uniform(0.3, 0.6) * long + Vector((r.uniform(-6, 6), r.uniform(-6, 6), r.uniform(-12, 2)))
         c = b + way * r.uniform(0, 0.2) * long - Z * r.uniform(0.3, 0.7) * long
-        paint = ("slate", "red", "old_ochre")[i % 3]
+        paint = ("slate", "seam", "old_ochre")[i % 3]
         w.bar(paint, "steel", a, b, 2.6)
         w.bar(paint, "rust", b, c, 1.7)
 
@@ -379,7 +381,7 @@ def head(w, torso_):
     for side in (-1, 1):  # ears: round drums with a long lobe, as old statues have
         ear = h @ move(-2, side * 48, -6) @ turn(-90 * side, "X")
         disc(w, "old_ochre", ear, [(18, -2), (18, 7), (13, 10), (6, 10)], "plain")
-        cap(w, "glint", ear @ move(0, 0, 10.5), 8.0, 3.5)
+        cap(w, "worn", ear @ move(0, 0, 10.5), 8.0, 3.5)
         w.box("old_ochre", "armor", (11, 7, 28), h @ move(-2, side * 51, -30), (1.35, 1), cut=1.4, sides="plain")
     w.box("old_ochre", "plain", (58, 9, 7), h @ move(-4, 0, 49.5), (0.7, 0.8), cut=1.6)
     halo(w, h)
@@ -404,20 +406,14 @@ def halo(w, h):
         a = 2 * math.pi * i / n
         here = Matrix.Translation(at(i)) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(a) - 90, "X")
         w.box("old_ochre", "armor", (7, 10, 15), here @ move(0, 0, 8), (0.6, 0.3), cut=1.0)
-    # Lamps that still burn, at the ends of its spokes to both sides of the wheel, and one on the back of its head. So the
-    # giant is found from behind and from far off, where nobody sees its eye.
-    back = h.to_quaternion().to_matrix().to_4x4()
-    for i in (0, 10, 13, 17):
-        p = ring @ Vector((0, math.cos(2 * math.pi * i / n) * (radius + 3), math.sin(2 * math.pi * i / n) * (radius + 3)))
-        for way, out in ((90, 8), (-90, -8)):
-            cap(w, "glint", Matrix.Translation(p) @ back @ move(out, 0, 0) @ turn(way, "Y"), 8.5, 4.0)
+    # One lamp still burns on the back of its head, so the giant is found from behind, where nobody sees its eye.
     lamp = h @ move(-49, 0, -4) @ turn(-90, "Y")
     disc(w, "old_ochre", lamp, [(27, -4), (26, 4), (21, 6), (19, 2)], "plain", 4)
-    cap(w, "glint", lamp @ move(0, 0, 3), 20.0, 5.0)
+    cap(w, "glint", lamp @ move(0, 0, 3), 14.0, 4.0)
     for i in (gone[0], gone[-1] + 1):  # its torn ends
         p = at(i)
         for _ in range(3):
-            w.bar("red", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
+            w.bar("slate", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
 
 
 def shoulder(w, frame, side):
@@ -527,6 +523,15 @@ def crag(w):
     r.layers((8, 22), 4.6, (0.08, 0.04))
     r.wear(((60, 7.0), (22, 3.0), (9, 1.2)))
     w.stone(r, "rock", 26000, 16.0, frame=SEAT)
+    # Darker, mossy beds run through it and lie around its foot, as in the cliffs of the Burren
+    # (https://en.wikipedia.org/wiki/Burren). The same mesh, parted by height.
+    points, faces, *shades = w.stones["rock"].pop()
+    x, y, z = points[faces].mean(1).T
+    high = z + 5 * np.sin(x / 43) + 4 * np.sin(y / 29)
+    bed = (high < -2) | ((high > 52) & (high < 68)) | ((high > 122) & (high < 132))
+    for kind, some in (("rock", ~bed), ("bed", bed)):
+        used, index = np.unique(faces[some], return_inverse=True)
+        w.stones.setdefault(kind, []).append((points[used], index.reshape(-1, 3), *(v[used] for v in shades)))
 
 
 def lump(w, kind, at, size):
@@ -613,6 +618,10 @@ def giant(w):
     moss(w, chest @ move(-20, -30, 112), (46, 40, 18), 1.1, 3, 8.0)
     moss(w, SEAT @ move(66, 54, 74), (30, 16, 14), 1.2, 2, 9.0)
     moss(w, SEAT @ move(52, -56, 58), (34, 17, 14), 1.2, 0, 10.0)
+    # Moss at the foot of the crag, where its water runs down.
+    for k, (x, y) in enumerate(((-196, -96), (-206, 4), (-188, 108), (-128, 168), (-120, -170), (-66, 140))):
+        p = SEAT @ Vector((x, y, low(w, x, y)))
+        moss(w, move(*p), (26 + k % 3 * 8, 22 + k % 2 * 6, 11), 1.35, 0, k * 2.3)
     torn_ground(w)
     nest(w, h @ Vector((8, -12, 53)), 12)
     nest(w, right @ Vector((12, 10, 31)), 9)

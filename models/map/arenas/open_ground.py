@@ -902,6 +902,10 @@ def fill(name, land, kinds):
     # Nobody leaves footprints in ice. Salt takes them.
     before = sum(place["piece"] != "Footprints" for place in places.fixed)
     land["craters"] = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
+    if (
+        name == "watch_hill"
+    ):  # banks of thrown earth are parts, which Roblox draws paler than the grass: pale plates on it
+        places.fixed = [place for place in places.fixed if not place["piece"].startswith("Bank")]
     print(name, sum(place["piece"] != "Footprints" for place in places.fixed) - before, "parts of craters and stones")
     np.savez(run + "land.npz", **land)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.

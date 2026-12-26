@@ -63,13 +63,13 @@ LOOKS = {
         ground=("#63ad30", "#4a9228"),
         patch="#357022",
         light="#9cc95a",
-        rock=("#988e81", "#c4baa7", "#766c63", "#d8d1c3"),
+        rock=("#a8916c", "#cbb893", "#746446", "#e4d6b4"),
         road=("#c4a878", "#d6bd90", "#a08456"),
         second=None,
         haze="#b6daf0",
         sun=("#fff4e0", 240, 48),
         trees="green",
-        boulder="#b8ad9a",
+        boulder="#c2ae88",
     ),
     "caldera": dict(
         ground=("#3b3a3e", "#313034"),
@@ -112,7 +112,7 @@ GROUND = {
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#5b8535", road="#ac9870", rock="#a99d8b"),
+    "watch_hill": dict(ground="#647f36", road="#ac9870", rock="#bba786"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
     "caldera": dict(ground="#4c4443", road="#92644c", rock="#a08f88"),
@@ -179,7 +179,7 @@ PLANTS = {
     "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
     "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
-    "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
+    "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
     "caldera": ("#bca46c", "#938a60", "#a39282"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
@@ -226,8 +226,9 @@ MEASURED = {
         "Mud": [88, 72, 55],
         "Cobblestone": [108, 92, 72],
     },
-    # Watch Hill: Roblox's grass showed a quarter lighter than leafy grass of the same color, as neon patches.
-    "watch_hill": {"Grass": [61, 80, 33]},
+    # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
+    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26.
+    "watch_hill": {"Grass": [55, 68, 40]},
 }
 
 
@@ -284,7 +285,7 @@ BANDS = {
     "glacier": "#96b9f0",
     "crevasse": "#8d7488",
     "fairground": "#d8b083",
-    "watch_hill": "#988d7c",
+    "watch_hill": "#ae945f",
     "caldera": "#88483a",
     "slag_works": "#7c5a46",
 }
@@ -376,12 +377,14 @@ def own_kinds(name):
         }
     return {
         # Trodden and dried grass stays near the meadow, or it lies on the hills in brown blotches.
-        1: ("Ground", mixed(ground, road, 0.3)),
-        # Pale chalk in layers that hardly differ. A layer with the grass mixed in looked like green paint on the cliffs.
-        5: ("Slate", shaded(rock, 0.93)),
-        6: ("Basalt", shaded(rock, 1.09)),
+        1: ("Ground", mixed(ground, road, 0.18)),
+        # The layers of a chalk cliff, as at the Seven Sisters and in the Burren: cream chalk, dark bands with moss in them,
+        # pale ledges and a warm ochre bed.
+        5: ("Slate", mixed(shaded(rock, 0.82), "#5f6a34", 0.3)),
+        6: ("Basalt", shaded(rock, 1.07)),
+        10: ("Limestone", mixed(shaded(rock, 0.9), "#a88a52", 0.3)),
         # The darker meadows of the hollows.
         7: ("LeafyGrass", mixed(shaded(ground, 0.9), "#3f6b34", 0.25)),
-        # Rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
-        9: ("Cobblestone", shaded(mixed(ground, rock, 0.55), 0.84)),
+        # Mossy rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
+        9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.84)),
     }

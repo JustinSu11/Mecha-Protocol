@@ -75,7 +75,7 @@ def stones(name):
     for kind, words in getattr(import_module(name), "KINDS", {}).items():
         if words is None:  # the map's second ground
             made[kind] = (kinds[arena_export.SECOND][0], code(kinds[arena_export.SECOND][1]))
-        elif kind == "rock":  # rock of another color than the map's
+        elif kind in ("rock", "bed"):  # rock of another color than the map's, and darker beds in it
             made[kind] = ("Rock", hexed(words["code"], "Rock"))
         elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is
             made[kind] = ("Neon", words["code"])
