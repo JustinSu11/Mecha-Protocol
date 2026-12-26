@@ -1,0 +1,33 @@
+MAPLOOK slag_works has 43 meshes of its own in memory, 103700 triangles
+MAPLOOK slag_works all meshes are there
+12505 squares in 275.95525060000364 seconds
+6352 of 261206 hanging columns taken off
+MAPLOOK slag_works 32 lifts have their plates and lids
+MAPLOOK slag_works ground written in 278 s
+ground against the map at 3000 places: 2.34 on average, half within 0.02, 95 of 100 within 0.50, worst 582.34
+MAPLOOK slag_works 12 kinds of wrecks, 73 small things, 4314 pieces
+MAPLOOK OK slag_works build, 285 s 
+MAPLOOK slag_works the mech is bot 2 with 5 different parts
+MAPLOOK slag_works shows lift0 with 173 small things, 96 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift0, 6 s 
+MAPLOOK slag_works shows lift4 with 865 small things, 125 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift4, 6 s 
+MAPLOOK slag_works shows lift8 with 329 small things, 107 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift8, 6 s 
+MAPLOOK slag_works shows lift12 with 469 small things, 96 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift12, 6 s 
+MAPLOOK slag_works shows lift16 with 543 small things, 89 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift16, 6 s 
+MAPLOOK slag_works shows lift20 with 344 small things, 80 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift20, 6 s 
+MAPLOOK slag_works shows lift24 with 315 small things, 95 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift24, 6 s 
+MAPLOOK slag_works shows lift28 with 607 small things, 95 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift28, 6 s 
+MAPLOOK slag_works shows hero with 529 small things, 97 patches of grass and 0 mechs, 1920 x 1080
+MAPLOOK OK slag_works view hero, 6 s 
+MAPLOOK slag_works shows place with 473 small things, 84 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK slag_works view place, 6 s 
+MAPLOOK slag_works shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK slag_works view air, 6 s 
+Memory after the build: Studio 14.6 GB, 9.9 GB free on the PC (another Studio window with 8.7 GB was open)
