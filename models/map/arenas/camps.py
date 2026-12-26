@@ -78,18 +78,18 @@ STOPS = {
     "fairground": (
         (
             (("big_top", "red", 1.15), ("broken_wheel", "teal", 1.2), ("helter_skelter", "red", 1.2)),
-            (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
-            (("fair_mast", "red", 1.25), ("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
+            (("stall", "red", 1.55), ("stall", "bone", 1.55), ("stall", "teal", 1.55), ("carousel", "red", 1.4), ("stall", "ochre", 1.55), ("stall", "red", 1.55), ("stall", "teal", "flat")),
+            (("fair_mast", "red", 1.25), ("caravan", "ochre", 1.35), ("truck", "teal"), ("caravan", "bone", 1.35)),
         ),
         (
             (("swing_ride", "teal", 0.62), ("big_top", "teal", 1.15), ("helter_skelter", "ochre", 1.15)),
-            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("carousel", "ochre"), ("stall", "red")),
-            (("fair_mast", "teal", 1.25), ("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
+            (("stall", "teal", 1.55), ("stall", "red", 1.55), ("stall", "ochre", 1.55), ("tent", "teal", 1.6), ("stall", "bone", 1.55), ("carousel", "ochre", 1.4), ("stall", "red", 1.55)),
+            (("fair_mast", "teal", 1.25), ("caravan", "red", 1.35), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
             (("coaster_ride", "red"), ("broken_wheel", "red", 1.2), ("big_top", "red", 1.15)),
-            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red"), ("stall", "teal")),
-            (("fair_mast", "red", 1.25), ("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
+            (("stall", "ochre", 1.55), ("stall", "teal", 1.55), ("stall", "red", 1.55), ("carousel", "teal", 1.4), ("stall", "bone", 1.55), ("trodden_tent", "red"), ("stall", "teal", 1.55)),
+            (("fair_mast", "red", 1.25), ("caravan", "ochre", 1.35), ("caravan", "bone", 1.35), ("sedan", "red")),
         ),
     ),
     "watch_hill": (
@@ -158,6 +158,8 @@ STOPS = {
 # In meters: between two things of a row, how wide the road between the houses and what is parked is, and how far its trodden ground
 # reaches past everything.
 GAP, STREET, YARD = 2.2, 9, 5
+# The stalls of a fair stand close, along a narrow way: gaps of under 15 studs.
+FAIR_GAP, FAIR_WAY = 0.8, 5
 # A mech crushes what stands this close to the middle of its foot, in studs of the map. Its foot is 13 long.
 UNDER_FOOT = 11
 # How many towns of each trade a map has. All stand in the first view of some lift, and two alike in one view looked like toys.
@@ -324,13 +326,18 @@ def walls(placed, random):
 
 def midway(placed, random):
     """What makes a fair of a street: strings of lamps over it, and at its two ends tents and stalls that close it in."""
+    # The stalls of the second row are as large as those of the first.
+    placed[:] = [
+        (name, at @ turn(0).Scale(1.3, 4) if name == "stall" and 0.9 < at.to_scale()[2] < 1.1 else at, paint)
+        for name, at, paint in placed
+    ]
     ends = [at.translation.x for name, at, _ in placed if name in ("stall", "carousel", "tent", "trodden_tent")]
     left, right = min(ends), max(ends)
-    count = max(2, round((right - left) / 12))
+    count = max(2, round((right - left) / 8))
     more = [
         (
             "garland",
-            move(left + (right - left) * (i + 0.5) / count, -STREET * 0.45 + 1.2 * (i % 2))
+            move(left + (right - left) * (i + 0.5) / count, -FAIR_WAY * 0.5 + 1.2 * (i % 2))
             @ turn(random.uniform(-6, 6)),
             paint,
         )
@@ -341,7 +348,7 @@ def midway(placed, random):
         more += [
             (
                 "tent",
-                move(x + side * 5, 8) @ turn(0).Scale(random.uniform(0.9, 1.2), 4),
+                move(x + side * 5, 8) @ turn(0).Scale(random.uniform(1.4, 1.8), 4),
                 random.choice(("red", "teal")),
             ),
             ("stall", move(x + side * 4, -3) @ quarter_turn, random.choice(("red", "ochre", "teal"))),
@@ -354,7 +361,7 @@ def midway(placed, random):
     more += [
         ("fair_mast", move(left - 8, 13), lead),
         ("fair_mast", move(right + 8, -2), other),
-        ("fair_sign", move(mid + random.uniform(-8, 8), -STREET - 11) @ turn(random.uniform(-12, 12)), lead),
+        ("fair_sign", move(mid + random.uniform(-8, 8), -FAIR_WAY - 27) @ turn(random.uniform(-12, 12)), lead),
         ("fallen_coaster", move(mid + random.uniform(-10, 10), back + 11) @ turn(random.uniform(-15, 15)), other),
     ]
     for i, (x, y) in enumerate(
@@ -363,8 +370,8 @@ def midway(placed, random):
             (left - 4, back + 5),
             (right + 4, back + 8),
             (right + 16, 12),
-            (mid - 20, -STREET - 8),
-            (mid + 22, -STREET - 9),
+            (mid - 20, -FAIR_WAY - 26),
+            (mid + 22, -FAIR_WAY - 27),
         )
     ):
         x, y = x + random.uniform(-3, 3), y + random.uniform(-3, 3)
@@ -372,9 +379,45 @@ def midway(placed, random):
         kind = "trodden_tent" if i in (0, 4) else "tent"
         more.append((kind, move(x, y) @ turn(random.uniform(0, 360)) @ turn(0).Scale(size, 4), (lead, other)[i % 2]))
     for i in range(3):  # carts that were left
-        at = move(mid + random.uniform(-30, 30), random.choice((-STREET - 4, back + 3))) @ turn(random.uniform(0, 360))
+        at = move(mid + random.uniform(-30, 30), random.choice((-FAIR_WAY - 24, back + 3))) @ turn(
+            random.uniform(0, 360)
+        )
         more.append(("caravan", at @ FLAT if i == 2 else at, ("bone", "ochre", "red")[i]))
-    return more
+    # A second street in front of the first one: stalls that face each other under their lamps, and a fence with a gap
+    # around the whole.
+    near, far = -FAIR_WAY - 9, -FAIR_WAY - 16.5
+    stalls = max(4, int((right - left) / 6.2))
+    for i in range(stalls):
+        x = left + (right - left) * (i + 0.5) / stalls
+        for y, turned in ((near, 0), (far, 180)):
+            at = move(x + random.uniform(-0.4, 0.4), y) @ turn(turned + random.uniform(-6, 6))
+            fate = FLAT if random.random() < 0.15 else turn(0).Scale(random.uniform(1.35, 1.6), 4)
+            more.append(("stall", at @ fate, ("red", "orange", "teal", "ochre")[(i * 3 + turned // 180) % 4]))
+    for i in range(count):
+        x = left + (right - left) * (i + 0.5) / count
+        more.append(
+            ("garland", move(x, (near + far) / 2) @ turn(random.uniform(-6, 6)), ("ochre", "red", "teal")[i % 3])
+        )
+    for x in (left - 9, right + 9):
+        for y in (-FAIR_WAY - 16, -6, 6):
+            if random.random() < 0.8:
+                more.append(("fence", move(x, y) @ turn(90 + random.uniform(-10, 10)), "rusted"))
+    # The floor of the fair is trodden dark, under both streets and the rows of stalls.
+    deep = 8 - far
+    columns, rows = max(2, round((right - left + 8) / 12)), max(2, round(deep / 12))
+    floor = [
+        (
+            "fair_floor",
+            move(left - 4 + (right - left + 8) * (i + 0.5) / columns, far - 1 + deep * (j + 0.5) / rows)
+            @ move(0, 0, 0.012 * ((i + 2 * j) % 5))
+            @ turn(random.uniform(0, 360))
+            @ turn(0).Scale(1.4, 4),
+            "rusted",
+        )
+        for i in range(columns)
+        for j in range(rows)
+    ]
+    return more + floor
 
 
 def weathered(placed, random):
@@ -503,7 +546,11 @@ def trampled(stop, trail):
     for index, (name, frame, paint) in enumerate(stop.props):
         left, front, right, back = extent(name)
         middle = (frame @ move((left + right) / 2, (front + back) / 2)).translation
-        if min(math.dist(middle[:2], foot) for foot in steps) > UNDER_FOOT or frame.to_scale()[2] < 0.5:
+        if (
+            min(math.dist(middle[:2], foot) for foot in steps) > UNDER_FOOT
+            or frame.to_scale()[2] < 0.5
+            or name == "fair_floor"
+        ):
             continue
         tall = (
             max(vertex[2] for vertices, *_ in MADE[name].meshes.values() for vertex in vertices) / MADE[name].base[0][0]
@@ -522,10 +569,15 @@ def stops(name):
         stop, random = Wreck(f"Stop{index}", index), Random(index)
         rows = another(rows, random, town % 2) if town else rows
         # On the volcano the huts crowd together.
-        placed = street(rows, random, 0.8, 7) if name == "caldera" else street(rows, random)
+        tight = {"caldera": (0.8, 7), "fairground": (FAIR_GAP, FAIR_WAY)}.get(name, (GAP, STREET))
+        placed = street(rows, random, *tight)
         if name == "glacier":
             placed = weathered(placed, Random(index + 500))
         placed = furnished(placed, name != "watch_hill")
+        if (
+            name == "fairground"
+        ):  # its narrow way has a floor of trodden earth and strings of lamps, no ruts or street lamps
+            placed = [thing for thing in placed if thing[0] not in ("lane", "street_lamp")]
         if name == "dry_dock":
             placed = harbor(placed, random, index)
         else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend

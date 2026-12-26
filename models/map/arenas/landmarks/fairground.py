@@ -5,6 +5,7 @@ Its bark and leaves are those of the quiver tree (Aloidendron dichotomum) of Nam
 edges that peel off, and rosettes of thick pointed leaves at the end of each fork."""
 
 import math
+from random import Random
 
 import bmesh
 import numpy as np
@@ -15,11 +16,11 @@ from small import *
 from draw import METER, round_rail
 
 KINDS = {
-    # The warm orange-brown of the approved picture, in long ridges with grooves that are only a little darker: dark ones
-    # read as blotches in Roblox.
-    "pale": dict(code="#976248", rough=0.85, grain=0.2),
-    "bark": dict(code="#87543e", rough=0.9, grain=0.22),
-    "furrow": dict(code="#643b2b", rough=0.95, grain=0.2),
+    # The pale warm brown of the approved picture, in long ridges with deep grooves. With #87543e it came out as a dark
+    # red-brown in Roblox.
+    "pale": dict(code="#d8a882", rough=0.85, grain=0.2),
+    "bark": dict(code="#bd8a66", rough=0.9, grain=0.22),
+    "furrow": dict(code="#7d5138", rough=0.95, grain=0.2),
     # Three oranges: the crown of the approved picture has no red in it.
     "gold": dict(code="#ffb62c", rough=0.65, glow=0.05),
     "leaf": dict(code="#fc6a15", rough=0.7),
@@ -31,7 +32,7 @@ KINDS = {
 
 STRANDS = [(math.radians(a), thick) for a, thick in ((6, 23), (58, 20), (112, 22), (160, 24), (212, 21), (258, 19), (312, 23))]
 TWIST = 1.25  # how far the trunk turns up to its fork
-DEEP, HIGH = 0.74, 0.16  # how deep in a furrow the bark is dark, and up to where it is bleached
+DEEP, HIGH = 0.66, 0.24  # how deep in a furrow the bark is dark, and up to where it is bleached
 
 
 def round_(a, far, z):
@@ -91,7 +92,7 @@ def furrows(r, limbs):
             d = np.linalg.norm(off, axis=1) - (a[3] + (b[3] - a[3]) * t / long)
             new = d < best
             best[new] = d[new]
-            count[new] = max(4, round(2 * math.pi * points[0][3] / 15))
+            count[new] = max(5, round(2 * math.pi * points[0][3] / 10))
             at[new] = np.stack([off @ side, off @ np.cross(along, side), far + t], 1)[new]
             far += long
     # Grooves that run up each limb and turn with it, some 15 studs apart, and they wander a little.
@@ -165,6 +166,15 @@ def trunk(w):
             x, y, _ = round_(a + turned * math.sin(t * 5), far * t, 0)
             pts.append((x, y, w.ground_at(x, y) + high, thick))
         limb(pts, 10)
+    # Knots: round scars that stand out of the stems, where a limb once broke off.
+    knot = w.random
+    for k, (a, thick) in enumerate(STRANDS):
+        for z in (knot.uniform(22, 60), knot.uniform(82, 126)):
+            turned = a + TWIST * z / 135
+            out = turned + knot.uniform(-0.5, 0.5)
+            foot = Vector(round_(turned, 23 + z / 16, z))
+            tip = foot + Vector((math.cos(out), math.sin(out), 0)) * thick * 0.95
+            r.limb([(*foot, thick * 0.45), (*tip, knot.uniform(4.5, 7.0))], 3)
     r.warp(46, 6)
     r.wear(((34, 2.6),))
     depth = furrows(r, limbs)
@@ -184,7 +194,7 @@ def trunk(w):
 
 def icosphere():
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     bm.verts.ensure_lookup_table()
     out = np.array([v.co for v in bm.verts], np.float32), np.array([[v.index for v in f.verts] for f in bm.faces])
     bm.free()
@@ -207,7 +217,7 @@ def clump(w, ball, at, wide, high, noise, top="gold", side="leaf"):
     raw(w, "ember", p, faces[under])  # dark underneath
     raw(w, side, p, faces[~under])
     made = {}
-    sprigs = int(wide * 0.58)
+    sprigs = int(wide * 0.46)
     for n in range(sprigs):
         # Spread evenly over the top and the sides of the cushion.
         turn_, up = n * 2.4 + r.uniform(-0.5, 0.5), 1 - 1.3 * (n + 0.5) / sprigs
@@ -279,11 +289,24 @@ def crown(w):
             b = r.uniform(0, 2 * math.pi)
             fork = elbow.lerp(end, r.uniform(0.15, 0.6))
             twig = end + Vector((math.cos(b) * wide * 0.6, math.sin(b) * wide * 0.6, r.uniform(-2, 5)))
-            branch(w, [(*fork, 3.6), (*fork.lerp(twig, 0.5) - Z * 4, 2.6), (*twig, 1.5)], 5)
+            joint = fork.lerp(twig, 0.5) - Z * 4
+            branch(w, [(*fork, 3.6), (*joint, 2.4), (*twig, 0.7)], 5)
+            # and each twig splits once more into a fine tip
+            aside = Vector((math.cos(b + 1.6), math.sin(b + 1.6), 0)) * wide * 0.28
+            branch(w, [(*joint, 1.9), (*joint.lerp(twig + aside, 0.9) + Z * 2, 0.5)], 4)
     # Smaller cushions fill in under the middle, between the two upper layers.
     for k in range(13):
         x, y, _ = round_(k * 2.4 + 0.5, 70 + (k % 4) * 34, 0)
         clump(w, ball, (x, y, 276 - (k % 4) * 12), 33 - (k % 3) * 3, 19, noise, "ember" if k % 3 == 0 else "leaf", "ember")
+    # More cushions between the rings, and a darker layer that hangs under all of them.
+    for count, far, z, wide in ((5, 42, 334, 34), (9, 102, 316, 31), (13, 160, 292, 28)):
+        for k in range(count):
+            x, y, _ = round_(2 * math.pi * k / count + far + r.uniform(-0.15, 0.15), far * r.uniform(0.9, 1.1), 0)
+            clump(w, ball, (x, y, z + r.uniform(-9, 9)), wide, wide * 0.62, noise)
+    for k in range(24):
+        x, y, _ = round_(k * 2.4 + 1.3, 40 + 150 * ((k + 0.5) / 24) ** 0.6, 0)
+        far = math.hypot(x, y)
+        clump(w, ball, (x, y, 292 - 46 * (far / 190) ** 2), 26, 13, noise, "ember", "ember")
     # Fallen leaves in drifts between the roots.
     for k in range(560):
         a, far = r.uniform(0, 2 * math.pi), 45 + 230 * r.random() ** 1.3  # thick under the crown, thin beyond it
@@ -708,7 +731,22 @@ def broken_wheel(w):
         w.bar("any", "steel", p, q, 0.75)
 
 
-own(fair_sign, fallen_coaster, carousel, tent, trodden_tent, stall, caravan, coaster_ride, big_top, falls=(fair_mast, broken_wheel, ferris_wheel, helter_skelter, swing_ride, garland))
+def fair_floor(w):
+    """A patch of earth that a fair's crowd trod dark, about 11 meters across. Its ragged rim dives into the ground."""
+    r = Random(5)
+    far = [r.uniform(0.8, 1.15) for _ in range(11)]
+    ring = lambda wide, z: [
+        Vector((math.cos(i * math.tau / 11) * wide * far[i], math.sin(i * math.tau / 11) * wide * far[i], z))
+        for i in range(11)
+    ]
+    inner, rim = ring(5.0, 0.14), ring(6.4, -0.6)
+    for i in range(11):
+        j = (i + 1) % 11
+        w.face("any", "calm", [Vector((0, 0, 0.14)), inner[i], inner[j], inner[j]])
+        w.face("any", "calm", [inner[i], rim[i], rim[j], inner[j]])
+
+
+own(fair_floor, fair_sign, fallen_coaster, carousel, tent, trodden_tent, stall, caravan, coaster_ride, big_top, falls=(fair_mast, broken_wheel, ferris_wheel, helter_skelter, swing_ride, garland))
 
 
 def bulbs(w, p, q, sag=1.0):

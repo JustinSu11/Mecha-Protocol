@@ -159,47 +159,97 @@ def head(ball, pick, foot, long, wide, bend):
 MEADOW_GROWN = 2.6
 
 
+def bush(ball, pick, x, y, wide, long, high):
+    """A low dome of leaves with a lumpy top. Its skirt goes deep, so it neither floats nor drowns where the ground rolls."""
+    turned = pick.uniform(0, math.tau)
+    rings = []
+    for far, z in ((0.85, -2.5), (1.0, high * 0.45), (0.62, high * 0.85)):
+        ring = []
+        for i in range(7):
+            a = math.tau * i / 7
+            lump = pick.uniform(0.82, 1.18)
+            u, v = math.cos(a) * wide * far * lump, math.sin(a) * long * far * lump
+            at = (x + u * math.cos(turned) - v * math.sin(turned), y + u * math.sin(turned) + v * math.cos(turned))
+            ring.append(ball.verts.new((*at, z * pick.uniform(0.88, 1.12))))
+        rings.append(ring)
+    top = ball.verts.new((x, y, high))
+    for low, up in zip(rings, rings[1:]):
+        for i in range(7):
+            ball.faces.new((low[i], low[(i + 1) % 7], up[(i + 1) % 7], up[i]))
+    for i in range(7):
+        ball.faces.new((rings[-1][i], rings[-1][(i + 1) % 7], top))
+
+
+def spike(ball, pick, foot, top):
+    """A slim spike of flowers, five times as long as it is wide: from a point inside the leaves over a thin neck to a
+    full head and its tip."""
+    foot, top = Vector(foot), Vector(top)
+    long = top - foot
+    side = long.orthogonal().normalized()
+    other = long.normalized().cross(side)
+    turned = pick.uniform(0, 2)
+    low, mid, tip = ball.verts.new(foot), [], ball.verts.new(top)
+    rings = []
+    for at, wide in ((0.5, 0.1), (0.85, 0.085)):
+        c, r = foot + long * at, long.length * wide
+        rings.append(
+            [
+                ball.verts.new(c + (side * math.cos(turned + a) + other * math.sin(turned + a)) * r)
+                for a in (0, 2.09, 4.19)
+            ]
+        )
+    for i in range(3):
+        j = (i + 1) % 3
+        ball.faces.new((rings[0][j], rings[0][i], low))
+        ball.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
+        ball.faces.new((rings[1][i], rings[1][j], tip))
+
+
 def lavender():
-    """Three patches of lavender in flower, about 40 studs of the plan wide (100 in the game): clumps of thin stalks with a
-    slim head on each and fine gray-green leaves at their foot, 4 to 10 game studs high, dense in the middle and ragged at
-    the edge. The stalks go deep, so that no head floats where the ground dips. pieces.py gives a name that starts with
-    Meadow to the meadows around the camera too (GroundCover.luau)."""
+    """Three patches of lavender in flower, about 40 studs of the plan wide (100 in the game): clumps with a low dome of
+    gray-green leaves and many slim spikes that start inside it, in three shapes: round, a long cushion and a taller
+    tuft. pieces.py gives a name that starts with Meadow to the meadows around the camera too (GroundCover.luau)."""
     made = []
     for k in range(3):
         pick = random.Random(940 + k)
         small = 1 / MEADOW_GROWN
         leaves, dark, pale = bmesh.new(), bmesh.new(), bmesh.new()
         spots = []
-        while len(spots) < 18:
+        while len(spots) < 16:
             far, way = 21 * pick.random() ** 0.7, pick.uniform(0, math.tau)
             x, y = far * math.cos(way), far * math.sin(way) * 0.8
-            if all((x - a) ** 2 + (y - b) ** 2 > 14 for a, b in spots):
+            if all((x - a) ** 2 + (y - b) ** 2 > 20 for a, b in spots):
                 spots.append((x, y))
         for number, (x, y) in enumerate(spots):
             edge = math.hypot(x, y) / 21
-            size = pick.uniform(0.7, 1.4) * (1.1 - 0.35 * edge)
+            size = pick.uniform(0.75, 1.3) * (1.1 - 0.3 * edge)
             flower = dark if number % 3 else pale
-            for i in range(12):
-                way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 12)
+            wide, long, high = ((2.2, 2.2, 3.2), (3.0, 1.9, 2.7), (1.7, 1.7, 4.0))[number % 3]
+            wide, long, high = wide * size, long * size, high * size
+            bush(leaves, pick, x, y, wide, long, high)
+            for i in range(13):
+                way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 13)
                 ox, oy = math.cos(way) * out, math.sin(way) * out
-                high = size * (3.3 - 0.9 * out**2) * pick.uniform(0.82, 1.15)
-                top = (x + ox * 1.8 * size, y + oy * 1.8 * size, high)
-                needle(leaves, (x + ox * 0.4, y + oy * 0.4, -2.0), top, 0.13)
-                neck = (top[0], top[1], top[2] - 0.15)
-                head(flower, pick, neck, size * pick.uniform(1.2, 1.7), 0.42 * size, (ox * 0.45, oy * 0.45))
-            for i in range(8):
-                way = i * math.tau / 8 + pick.uniform(-0.3, 0.3)
-                far = size * pick.uniform(1.0, 2.1)
-                tip = (x + math.cos(way) * far, y + math.sin(way) * far, size * pick.uniform(0.6, 1.3))
-                needle(leaves, (x, y, -0.8), tip, 0.28)
+                foot = (x + ox * wide * 0.45, y + oy * long * 0.45, high * 0.35)
+                up = (high * 0.65 + size * pick.uniform(2.6, 3.8)) * (1.05 - 0.25 * out**2)
+                spike(flower, pick, foot, (foot[0] + ox * 2.0 * size, foot[1] + oy * 2.0 * size, foot[2] + up))
+            for i in range(11):  # leaf tips that stick out of the dome, so its outline is ragged
+                way = i * math.tau / 11 + pick.uniform(-0.3, 0.3)
+                up = high * pick.uniform(0.25, 1.1)
+                out = 1.45 - 0.55 * up / high
+                tip = (x + math.cos(way) * wide * out, y + math.sin(way) * long * out, up)
+                foot = (x + math.cos(way) * wide * 0.6, y + math.sin(way) * long * 0.6, up * 0.3 - 0.5)
+                needle(leaves, foot, tip, 0.45)
         for ball in (leaves, dark, pale):
             bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
         title = f"Meadow{4 + k}"
+        dome = rocks.finished(f"{title}_leaves", leaves)
+        dome.data.set_sharp_from_angle(angle=math.radians(65))  # soft cushions, not cut stones
         made.append(
             (
                 title,
                 [
-                    (rocks.finished(f"{title}_leaves", leaves), "Fabric", "#8b9478"),
+                    (dome, "Fabric", "#8b9478"),
                     (rocks.finished(f"{title}_violet", dark), "Fabric", "#806ab4"),
                     (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a795d2"),
                 ],

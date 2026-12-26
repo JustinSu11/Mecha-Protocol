@@ -1069,6 +1069,34 @@ def cover_rocks(land, robots, solids, fixed):
     print("watch_hill", len(rows), "great rocks for cover in front of the lifts")
 
 
+def copses(trees, land, free):
+    """Old Fairground's little trees, in groups with touching crowns and of unlike sizes, not one by one in rows. Each walks
+    toward the fullest place near it, only over open ground, and stands on it again. Trees are not solid."""
+    if not trees:
+        return
+    cell = lambda v: int(np.clip((v + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1))
+    at = np.array([thing["at"][:2] for thing in trees], float)
+    near = cKDTree(at)
+    full = np.array([len(found) for found in near.query_ball_point(at, 90)])
+    placed = []
+    for index in np.argsort(-full):
+        around_ = near.query_ball_point(at[index], 100)
+        heart = at[max(around_, key=lambda other: (full[other], -other))]
+        way = heart - at[index]
+        spot = at[index]
+        for share in (0.85, 0.7, 0.55, 0.4, 0.25):
+            a, b = at[index] + way * share
+            if free[cell(b), cell(a)] and (not placed or np.hypot(*(np.array(placed) - (a, b)).T).min() > 8):
+                spot = np.array((a, b))
+                break
+        placed.append(spot)
+        x, y = (round(float(v), 2) for v in spot)
+        # Set, never multiplied: each run of pack.py writes fixed.json again.
+        much = 0.2 * (0.7, 1.0, 1.25, 0.85, 1.6, 0.75, 1.1)[int(abs(x * 7.3 + y * 3.1)) % 7]
+        trees[index]["at"][:3] = [x, y, round(float(land.at(x, y)) - 2, 2)]
+        trees[index]["scale"] = [round(much, 3)] * 3
+
+
 def chalk_green(places, land, kind, free, things, trees):
     """Carpets of long grass in patches, in two greens, with bushes among them and around the trees, and small stones at the foot of
     every boulder. `things` are the boulders, `trees` the places of the trees."""
@@ -1348,6 +1376,17 @@ def fill(name, land, kinds):
     groves = put_groves(name, ground, land["faces"], solids, ~(disks(things, 12) | disks(around_lifts) | wet), trees)
     if name == "glacier":
         sized(groves)
+    if name == "fairground":
+        everywhere = [thing for thing in fixed if thing["kind"] == "tree"] + groves
+        rest_ = disks(around([thing for thing in fixed if thing["kind"] != "tree"], solids), 8)
+        stops_ = disks([(*frame.translation.xy, wide) for _, frame in placed])
+        copses(
+            everywhere,
+            ground,
+            (ground.road > ROAD_EDGE + 14) & (ground.slope < 25) & ~(wet | rest_ | stops_ | disks(around_lifts)),
+        )
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
     if groves:
         things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
     heaps = []
@@ -1396,6 +1435,11 @@ def fill(name, land, kinds):
                 thing["piece"] = f"Tree:crusted:{(0, 0, 1, 1, 2, 3)[int(abs(x * 2.9 + y * 5.7)) % 6]}"
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
+
+    def bare_at(x, y):
+        row, column = (int(round((v + arena_places.RADIUS) / arena_places.CELL)) for v in (y, x))
+        return dry[row, column] and not wet[row, column] and not over_lift(ground.pads, land["faces"], x, y, 30)
+
     if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields
         lifts = np.c_[ground.pads, land["faces"]]
         fields = arena_export.paint(  # as it will be in the game
@@ -1420,6 +1464,15 @@ def fill(name, land, kinds):
             tilt = Vector((-rise[0], -rise[1], 1)).to_track_quat("Z", "Y").to_matrix().to_4x4()
             frame = Matrix.Translation((x, y, ground.at(x, y) - 0.2)) @ tilt @ Matrix.Rotation(way, 4, "Z")
             places.add(f"Meadow{4 + which}", frame, scale=[round(size * litter.MEADOW_GROWN, 3)] * 3)
+        # Two shapes of low bushes at the feet of the little trees.
+        for thing in [thing for thing in fixed if thing["kind"] == "tree"] + groves:
+            x, y = thing["at"][:2]
+            for k in range(2):
+                way = x * 0.7 + y * 1.3 + k * 2.6
+                a, b = x + 9 * math.cos(way), y + 9 * math.sin(way)
+                if bare_at(a, b):
+                    frame = Matrix.Translation((a, b, ground.at(a, b) - 0.5)) @ Matrix.Rotation(way, 4, "Z")
+                    places.add(f"Brush{k + 1}", frame, scale=[1.6 + 0.5 * k] * 3)
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     # Close beside a lift, too: bare terrain there was a blurred wall over half of the first view.
