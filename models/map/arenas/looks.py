@@ -27,13 +27,13 @@ LOOKS = {
         ground=("#dfeaf3", "#c6d9e8"),
         patch="#a5c2da",
         light="#f4f9fc",
-        rock=("#3f86b8", "#93cbe6", "#285f94", "#dff2fa"),
+        rock=("#738eb9", "#738eb9", "#506382", "#dff2fa"),
         road=("#6d8598", "#879dae", "#546b7e"),
         second=("ice", "#5598bc", "#3b7499", None),
         haze="#c4e0f2",
         sun=("#fff6ea", 215, 40),
         trees="snow",
-        boulder="#8fbcd6",
+        boulder="#7d9bbf",
     ),
     "crevasse": dict(
         ground=("#4fae95", "#3b927f"),
@@ -102,7 +102,7 @@ LOOKS = {
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#48231d"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
-    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#a3b6c2"),
+    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9"),
     "crevasse": dict(ground="#447f6d", road="#b3a287", rock="#73668c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
@@ -184,14 +184,29 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
-    "Snow": 0.8
-}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
 # Old Fairground: the gravel at the cliffs showed as pink patches, so it's brown earth.
-MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}, "fairground": {"Cobblestone": [96, 76, 60]}}
+# Later that day the whole map was still one pale cyan, so the three stand apart now: snow that is warm in the sun, cliffs that are
+# deeper and grayer blue with darker feet and snow on their ledges, and a lake darker than both. The ways lie between.
+MEASURED = {
+    "glacier": {
+        "Snow": [155, 162, 176],
+        "Sandstone": [146, 157, 176],
+        "Ground": [138, 148, 167],
+        "Salt": [122, 132, 153],
+        "Mud": [108, 117, 137],
+        "Rock": [90, 112, 146],
+        "Slate": [62, 80, 112],
+        "Limestone": [112, 134, 166],
+        "Basalt": [146, 156, 174],
+        "Cobblestone": [86, 102, 132],
+        "Glacier": [30, 56, 88],
+    },
+    "fairground": {"Cobblestone": [96, 76, 60]},
+}
 
 
 def linear(v):
@@ -244,7 +259,7 @@ def mixed(a, b, share):
 # usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
     "dry_dock": "#c4836a",
-    "glacier": "#6390b0",
+    "glacier": "#96b9f0",
     "crevasse": "#83708c",
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",

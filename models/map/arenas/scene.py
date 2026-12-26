@@ -391,8 +391,7 @@ def ground_material():
         elif kind == "ice":
             e1 = k.cells(1 / 150.0, warp)
             e2 = k.cells(1 / 55.0, warp)
-            sc = k.mix(k.ramp(big, 0.4, 0.6), lin("#3fc3cf"), lin("#1e8fb5"))
-            sc = k.mix(k.mul(k.ramp(mid, 0.5, 0.7), 0.6), sc, lin("#7fdce0"))
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             crack = k.math(
                 "MAXIMUM",
                 k.inv(k.ramp(e1, 0.006, 0.02)),
@@ -672,7 +671,7 @@ def stone_material(kind):
         return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
-        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.6, name="second")
+        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second")
     if kind in STONES:
         return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
     return None
@@ -689,7 +688,8 @@ def grounded(paint, material, color):
         "worn": mixed(own, hole, 0.15),
         "deep": mixed(own, hole, 0.5),
         "clod": mixed(own, "#ffffff", 0.04),
-    }[paint]
+        "oil": mixed(own, "#542c0e", 0.7),
+    }.get(paint, mixed(own, hole, 0.4))  # such as the soaked ground around a spill
     name = f"{paint}{code}"
     if name not in bpy.data.materials:
         k = Nodes(name)
@@ -781,15 +781,15 @@ def kept(name, make, source):
 
 def rocks(wreck):
     """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
-    if wreck.rocks and "Butte" not in PIECES:
+    if wreck.rocks and "rock:Butte" not in PIECES:
         for name, mesh in kept("rocks", W.rocks, W.rocks.__code__.co_filename).items():
             high = np.array([v.co.z for v in mesh.vertices])
             deep = 1 - 0.45 * smooth01(1 - high / 22) if name != "Track" else np.where(high < 0.4, 0.55, 1)
             earthen(mesh, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if name != "Track" else 0)
             mesh.materials.append(loose_rock("rock"))
-            PIECES[name] = mesh
+            PIECES[f"rock:{name}"] = mesh  # a map places rocks of these names as boulders, too
     for name, at, size in wreck.rocks:
-        thing = bpy.data.objects.new(name, PIECES[name])
+        thing = bpy.data.objects.new(name, PIECES[f"rock:{name}"])
         thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
         scene.collection.objects.link(thing)
 
