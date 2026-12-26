@@ -131,10 +131,15 @@ def main(name):
         if group == "tree":
             about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
-            about["meshes"] = [
-                {"name": m[0], "colors": [hexed(tint[m[1]]) for tint in colors], "middle": wrecks.middle(m[2])}
-                for m in meshes
-            ]
+            about["meshes"] = []
+            for m in meshes:
+                # The core of a crystal is Neon, which shows its color as it is.
+                shines = thing.kind == "crystal" and m[1] == "snow"
+                codes = [tint[m[1]] if shines else hexed(tint[m[1]]) for tint in colors]
+                about["meshes"].append(
+                    {"name": m[0], "colors": codes, "middle": wrecks.middle(m[2])}
+                    | ({"material": "Neon"} if shines else {})
+                )
             add(about, meshes, "medium")
             continue
         # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it.

@@ -18,13 +18,13 @@ KINDS = {
     "violet": dict(code="#6a35bd", rough=0.08, glow=0.12),
     "lilac": dict(code="#a165e2", rough=0.08, glow=0.14),
     "pink": dict(code="#dd92ea", rough=0.08, glow=0.18),
-    "frost": dict(code="#f4d3f8", rough=0.12, glow=0.22),
+    "frost": dict(code="#dfb2f0", rough=0.12, glow=0.22),
     "spoil": dict(code="#7a639f", rough=0.95),
 }
 # What gets into the same mesh in Roblox, because it has the same color there.
 SAME = {"spoil": "rock"}
 # The tint at a crystal's foot, middle and top.
-LIGHT, DEEP = (1, 2, 3), (0, 1, 2)
+LIGHT, DEEP = (0, 2, 3), (0, 1, 2)
 STUD = METER.to_scale()[0]
 
 
@@ -154,6 +154,7 @@ def sprouts(w, x, y, out, count, long, kinds=LIGHT):
         crystal(w, (px, py, w.ground_at(px, py) + 4), way, size, size * r.uniform(0.1, 0.15), kinds, chips=0.4, solid=False)
 
 
+TALL = 1.25
 # x, y, azimuth, lean, length, half width, kinds. The first one of each group is its tallest.
 BIG = [
     (292, 108, 150, 7, 362, 40, LIGHT),
@@ -199,6 +200,8 @@ def slab(w, x, y, size, kind="rock", up=0.0):
 
 def shards(w):
     for x, y, azimuth, lean, long, thick, kinds in BIG:
+        # Tall enough to show over the plates from further away.
+        long, thick = long * TALL, thick * (1 + (TALL - 1) / 2)
         way = leaning(azimuth, lean)
         foot = Vector((x, y, w.ground_at(x, y) + 12)) - way * 34
         crystal(w, foot, way, long + 34, thick, kinds)

@@ -51,15 +51,25 @@ STOPS = {
         ),
     ),
     "crevasse": (
-        (
-            (("head_frame", "ochre"), ("conveyor", "teal")),
-            (("cottage", "bone"), ("cottage2", "orange"), ("cabin", "teal"), ("cottage3", "red")),
-            (("loco", "ochre"), ("wagon", "teal"), ("wagon", "orange"), ("wagon", "red"), ("wagon", "teal", "flat"), ("dumper", "ochre")),
+        (  # the headworks of a shaft
+            (("head_frame", "ochre"), ("conveyor", "ochre"), ("tall_tank", "bone")),
+            (("cabin", "bone"), ("cottage", "ochre"), ("cabin", "bone", "flat"), ("cottage3", "bone")),
+            (("dumper", "ochre"), ("dumper", "ochre", "flat")),
         ),
-        (
-            (("bent_head_frame", "red"), ("tall_tank", "bone"), ("tall_tank", "sage")),
-            (("cabin", "orange"), ("cottage", "teal"), ("cottage3", "bone"), ("cabin", "red")),
-            (("dumper", "ochre"), ("dumper", "red", "flat"), ("wagon", "orange"), ("wagon", "teal"), ("wagon", "ochre")),
+        (  # a row of miners' houses, half of it stamped flat
+            (("mast", "red"), ("tall_tank", "sage")),
+            (("cottage", "red"), ("cottage2", "bone", "flat"), ("cottage3", "red"), ("cottage", "bone"), ("cottage2", "red", "flat")),
+            (("truck", "bone"), ("box", "red")),
+        ),
+        (  # where the ore train was loaded
+            (("tall_tank", "bone"), ("bent_head_frame", "red"), ("tall_tank", "bone")),
+            (("cabin", "teal"), ("cottage2", "bone"), ("cabin", "teal", "flat")),
+            (("loco", "ochre"), ("wagon", "teal"), ("wagon", "teal"), ("wagon", "teal"), ("wagon", "teal", "flat"), ("wagon", "teal", "flat")),
+        ),
+        (  # the spoil yard
+            (("broken_conveyor", "teal"), ("conveyor", "sage")),
+            (("cabin", "sage"), ("cottage3", "sage", "flat"), ("cottage", "ochre")),
+            (("dumper", "red"), ("dumper", "red", "flat"), ("wagon", "red")),
         ),
     ),
     "fairground": (
