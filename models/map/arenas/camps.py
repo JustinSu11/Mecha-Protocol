@@ -91,20 +91,20 @@ STOPS = {
         ),
     ),
     "watch_hill": (
-        (
-            (("windmill", "red"), ("barn", "red")),
-            (("cottage", "bone"), ("house", "ochre"), ("cottage2", "red"), ("cottage3", "teal", "flat")),
-            (("tractor", "red"), ("bale", "ochre"), ("bale", "ochre"), ("bale", "ochre"), ("fence", "bone")),
+        (  # the farm at the mill
+            (("windmill", "red"), ("barn", "slate")),
+            (("cottage", "bone"), ("house", "sage"), ("cottage2", "bone"), ("cottage3", "slate", "flat")),
+            (("tractor", "red"), ("bale", "ochre"), ("bale", "ochre"), ("bale", "ochre"), ("drystone", "bone")),
         ),
         (
             (("observatory", "bone", 1.6), ("mast", "red")),
-            (("house", "red"), ("cottage", "slate"), ("house2", "bone")),
-            (("bale", "ochre"), ("bale", "ochre"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("dumper", "ochre")),
+            (("house", "bone"), ("cottage", "slate"), ("house2", "sage")),
+            (("drystone", "bone"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("drystone", "bone")),
         ),
         (
             (("chapel_tower", "slate"), ("house", "slate")),
-            (("cottage", "bone"), ("cottage2", "red"), ("house2", "ochre")),
-            (("bale", "ochre"), ("bale", "ochre"), ("fence", "bone")),
+            (("cottage", "bone"), ("cottage2", "slate"), ("house2", "bone")),
+            (("bale", "ochre"), ("drystone", "bone"), ("drystone", "bone")),
         ),
     ),
     "caldera": (
@@ -192,6 +192,26 @@ def quay(placed, random):
     return tiles
 
 
+def walls(placed, random):
+    """The dry stone walls of a village on the chalk hills, at its two sides and behind it, so it sits in a field of its own.
+    Here and there a wall has a gap or fell down."""
+    ends = [at.translation.x for _, at, _ in placed]
+    left, right = min(ends) - 3, max(ends) + 3
+    front, back = -STREET, max(at.translation.y for _, at, _ in placed) + 4
+    # No farther out than the village itself reaches, or fewer places would have room for a stop. So the corners stay open.
+    far = max(math.hypot(*at.translation.xy) for _, at, _ in placed) + 1
+    stones = []
+    for start, end in (((left, front), (left, back)), ((left, back), (right, back)), ((right, back), (right, front))):
+        count = max(1, round(math.dist(start, end) / 6))
+        turned = math.degrees(math.atan2(end[1] - start[1], end[0] - start[0]))
+        for i in range(count):
+            x, y = (a + (b - a) * (i + 0.5) / count for a, b in zip(start, end))
+            if math.hypot(x, y) <= far and random.random() < 0.92:
+                frame = move(x, y) @ turn(turned + random.uniform(-4, 4))
+                stones.append(("drystone", frame @ FLAT if random.random() < 0.1 else frame, "bone"))
+    return stones
+
+
 def walk(index):
     """Where a mech walked through a stop, from the road between its houses to its back: a place on its way and the way it went, in
     studs of the map from the middle of the stop. Through the third stop of a map nobody went, so not every town is trampled."""
@@ -232,7 +252,8 @@ def stops(name):
     for index, rows in enumerate(STOPS[name], 1):
         stop, random = Wreck(f"Stop{index}", index), Random(index)
         placed = street(rows, random)
-        for thing, frame, paint in placed + (quay(placed, random) if name == "dry_dock" else []):
+        around = {"dry_dock": quay, "watch_hill": walls}.get(name)
+        for thing, frame, paint in placed + (around(placed, random) if around else []):
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7

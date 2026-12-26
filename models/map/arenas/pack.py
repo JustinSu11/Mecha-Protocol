@@ -14,7 +14,7 @@ from scipy.spatial import cKDTree
 
 import arena_export
 import open_ground
-from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
+from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, own_kinds, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
@@ -88,6 +88,25 @@ def bank(pool):
     return (away < 24 + noise(130, 35) * 14 + noise(24, 36) * 6) & ~cells
 
 
+def meadows(land):
+    """Where the grass of the chalk hills grows darker: in the hollows and in a few broad sweeps with ragged rims, never on a
+    road, a lift, a wreck's place or the trodden ground of a stop. Grass of one color all over looks like a golf course."""
+    height = land["h"]
+    axis = np.linspace(-3200, 3200, len(height))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 12, -1, 1)
+    dark = noise(330, 81) + noise(100, 82) * 0.45 + noise(30, 83) * 0.2 + hollow * 0.9 > 0.55
+    points = np.c_[x.ravel(), y.ravel()]
+    off = cKDTree(land["roads"][:, :2]).query(points, workers=-1)[0].reshape(height.shape)
+    dark &= off > 125 + noise(60, 84) * 25 + noise(20, 85) * 10
+    for places, far in ((land["pads"], 190), (land["sites"][:, :2], 310), (land["yards"][:, :2], 120)):
+        if len(places):
+            near = cKDTree(places).query(points, workers=-1)[0].reshape(height.shape)
+            dark &= near > far + noise(50, 86) * 25
+    return dark
+
+
 def looks(name):
     look, found = LOOKS[name], usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
@@ -118,6 +137,8 @@ def looks(name):
         kinds[arena_export.SECOND] = SECOND[kind], glow or color
         if kind in ("water", "acid"):
             out["pool"] = {"height": LEVEL[name], "color": [round(v) for v in rgb(color)]}
+    for index, kind in own_kinds(name).items():
+        kinds[index] = kind
     right = MEASURED.get(name, {})
     out["kinds"] = [
         (material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds
@@ -160,11 +181,17 @@ def main(name):
         pads=pads,
         sites=ground["sites"],
         # What the wind left against the lifts has the color of the drifts there (usual() in looks.py).
-        blown=arena_export.ROAD if usual(name)["dust"] == usual(name)["road"] else arena_export.DUST,
+        # On the chalk hills the grass grows up to the lifts: with a ring of bare track around each, every start was a brown yard.
+        blown=arena_export.ROAD
+        if usual(name)["dust"] == usual(name)["road"] and name != "watch_hill"
+        else arena_export.DUST,
         **({"second": second} if second.any() else {}),
         **({"shore": bank(second)} if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava") else {}),
     )
-    open_ground.fill(name, land, look["kinds"])
+    land = open_ground.fill(name, land, look["kinds"])
+    if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground
+        land["second"] = meadows(land)
+        np.savez(run + "land.npz", **land)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "prints.json")
 
 

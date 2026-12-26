@@ -5,6 +5,7 @@ hall: https://en.wikipedia.org/wiki/K%C5%8Dtoku-in. That it rests under growing 
 tends the gardens in Castle in the Sky: https://en.wikipedia.org/wiki/Castle_in_the_Sky"""
 
 import math
+from random import Random
 
 import bmesh
 import numpy as np
@@ -15,9 +16,9 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "granite": dict(code="#b0a58a", rough=0.9, grain=0.24),
-    "worn": dict(code="#8e8771", rough=0.92, grain=0.3),
-    "pale": dict(code="#c7bea2", rough=0.88, grain=0.18),
+    "granite": dict(code="#9b917a", rough=0.9, grain=0.24),
+    "worn": dict(code="#736d5a", rough=0.92, grain=0.3),
+    "pale": dict(code="#b7ae94", rough=0.88, grain=0.18),
     "lichen": dict(code="#8d9a5c", rough=0.95, grain=0.35),
     "seam": dict(code="#575348", rough=0.95, grain=0.15),
     "moss": dict(code="#5a9a2c", rough=0.95, grain=0.35),
@@ -25,7 +26,9 @@ KINDS = {
     "shade": dict(code="#2f7a2e", rough=0.9, grain=0.25),
     "wood": dict(code="#7a5236", rough=0.9, grain=0.2),
     "eye": dict(code="#10161f", rough=0.08),
-    "glint": dict(code="#eef6ff", rough=0.3, glow=0.5),
+    "glint": dict(code="#ffc53d", rough=0.3, glow=2.0),
+    # The crag behind it is darker than the chalk of the hills, so the pale giant stands out against it from far away.
+    "rock": dict(code="#6d6c58"),
 }
 # What gets into the same mesh in Roblox, where a model has at most 12.
 SAME = {"shade": "moss"}
@@ -197,7 +200,7 @@ def birds(w, middle, far, count):
             m = len(verts)
             verts.extend((p + u * 1.6, p - u * 1.2, p + v * side * 4.6 - u * 1.4 + Z * lift))
             faces.extend(((m, m + 1, m + 2), (m + 2, m + 1, m)))
-    raw(w, "glint", verts, faces)
+    raw(w, "pale", verts, faces)
 
 
 # --- its weathered stone ------------------------------------------------------------------------------------------------------
@@ -362,6 +365,7 @@ def head(w, torso_):
     disc(w, "ochre", face, [(37, 8), (36, 15), (31, 16), (30, 12)], "plain", 4)
     disc(w, "bone", face, [(30, 12), (22, 15), (16.5, 15.5)], faces=4)
     disc(w, "slate", face, [(17, 15), (16, 19), (13.5, 19.5), (13, 16)], "machine", 3)
+    cap(w, "glint", face @ move(0, 0, 14.5), 24.0, 2.6)  # the ring of light around its eye
     cap(w, "eye", face @ move(0, 0, 16), 13.2, 7.0)
     cap(w, "glint", face @ move(-4.5, -4.5, 21.6), 2.4, 1.2)
     # The lid lies over the upper part of the eye. In the face's frame -x is up.
@@ -552,7 +556,7 @@ def giant(w):
 def cottage(w, x, y, turned, long=9, flat=False):
     """A shepherd's house of rough stone with a slate or tiled roof."""
     f = w.at(x, y, turned, long)
-    roof = w.random.choice(("red", "red", "slate", "teal"))
+    roof = w.random.choice(("red", "slate", "slate", "sage"))
     if flat:
         w.put("cottage", f @ FLAT, roof)
     else:
@@ -654,6 +658,21 @@ def tractor(w):
             w.tube("ochre", "calm", [(r * 0.62, wide * 0.55), (r * 0.3, wide * 0.62)], wheel_, 1, 8, caps="steel")
 
 
+def drystone(w):
+    """Six meters of dry stone wall, a man's chest high: two courses of rough stones and a row of caps on edge."""
+    r = Random(5)
+    for z, high, deep in ((0.3, 0.62, 0.9), (0.84, 0.5, 0.72)):
+        x = -3.0
+        while x < 2.6:
+            long = min(r.uniform(0.9, 1.6), 3.0 - x)
+            frame = move(x + long / 2, r.uniform(-0.06, 0.06), z) @ turn(r.uniform(-5, 5))
+            w.box("any", "calm", (long * 0.96, deep, high), frame, (0.84, 0.82), cut=0.14)
+            x += long
+    for k in range(9):
+        frame = move(-2.7 + k * 0.675, 0, 1.25) @ turn(r.uniform(-12, 12), "Y")
+        w.box("any", "calm", (0.42, 0.6, r.uniform(0.34, 0.54)), frame, (0.66, 0.72), cut=0.1)
+
+
 def bale(w):
     """A round bale of hay."""
     lie = move(0, 0, 0.7) @ turn(90, "X")
@@ -661,7 +680,7 @@ def bale(w):
     w.tube("red", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
 
 
-own(windmill, observatory, tractor, bale, falls=(chapel_tower,))
+own(windmill, observatory, tractor, bale, drystone, falls=(chapel_tower,))
 
 
 def bales(w, x, y, count):
