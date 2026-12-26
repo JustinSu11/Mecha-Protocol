@@ -41,7 +41,12 @@ low hills behind the stadium, other sand on each lift, no straight rows of stone
      names and colors that you see, and the names of the models in `SoloYard.Arena.Layout`.
    - Let the match end, stay on the server, and go into the next one. `play13/signs-2.jpg` and the same list. Here the places came while the player was already there:
      every sign needs the right name and color again, none may be left from the match before, and none may be missing.
+   - **The signs on the PC, 1 minute:** in the arena, turn the view slowly once around, then aim up at a flyer or the sky. Signs move to a free spot without flickering and
+     stay off the crosshair, the weapons, the scores and the kill list. A sign without a free spot goes away, its light stays.
    - `play13/yard-after-match.jpg`: the yard after a match, light and stones once more.
+   - **The signs on two phones, 3 minutes:** stop Play. In the device emulator pick an iPhone 14 held sideways, then Play, a mech with three kinds of weapons, into a match, and look
+     toward two or three places: `play13/signs-iphone14.jpg`. The same with a Galaxy A06: `play13/signs-a06.jpg`. No sign may lie behind a weapon, the scores, the kill
+     list or a button. Then the emulator off again.
    - Every red error.
 9. Push `play13` with `play13/log.txt` (every `ARENA`, `ARENATEST`, `SPEED` line, and red errors) to the branch you may push to, without the .rbxl. Report in plain words what
    looks wrong and what got stuck.
