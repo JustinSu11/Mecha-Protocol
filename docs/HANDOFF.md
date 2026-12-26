@@ -245,7 +245,7 @@ You reported both bugs from version 421 in D33: the black panel with the yellow 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 10:54 UTC
+- **Updated:** 2026-12-26 10:58 UTC
 - **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Seeker-h-1 through -3, PlugIn-h and LevelUp-h using the existing recordings. No new generations. Each passed independent review and the revised tells.js measured 0% bare loud moments in all five. I listened to all five and a 12-shot burst at five per second. The darts have a rough flutter now. The largest second bang measures 2.6 dB. PlugIn runs 1.65 s and the level-up chord fades naturally in a 3.18 s file. Please check these on your playback page and keep the six crate cues on hold until the opening lengths settle.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Fuse-g, Reward-g and LevelUp-g. Please check the low stamp on a phone, the three rising taps with a single reward card and the F major level-up chord going into D minor rewards. Four of six new recordings contributed to the three edits, plus an earlier rattle for Fuse. The first level-up edit failed because the ticks started late. The revised edit uses three distinct rising notes from the first take. I listened to all three. Independent reviewers checked sources and measurements. Please send the six revised crate timings when ready.
@@ -316,7 +316,11 @@ We also ran every finished file of the 41 through [tells.js](../sounds/game/tell
 | `CrateOpen3` | 0.3 s | 0.45 s | 1.4 s | 1.9 s | 3.8 s |
 | `CrateOpen4` | 0.32 s | 0.5 s | 1.75 s | 2.75 s | 5 s |
 
-`CrateOpen` starts when the lid bursts and may ring until the opening is over. These numbers aren't final, so don't cut anything to them.
+- **`CrateRattle` gets four lengths,** one for each row: 0.23, 0.6, 0.95 and 1.25 s. It is knocks from something heavy inside, and the last one leads into the burst. Nothing rises, because Justin wrote about the old one: "this sounds like its the crate is loading up when it should be shaking".
+- **`CrateOpen` starts when the lid bursts** and may ring until the opening is over. When the part shows, it has a second, smaller accent: 0.1, 0.25, 0.5 and 1 s after its start. For `CrateOpen1` that is so close that it can be one hit.
+- **`Reveal`** is for the screen after the opening, where up to three parts show one after another.
+
+This is a draft. None of it is final, so don't cut anything to it.
 
 **`HeavyHit-h`, `PartBreak-h` and `Kill-g` are on Justin's page, 2026-12-26 at 01:04 UTC.** All three passed our check. Next to your WAV files they only have a cut, a fade, one level and the equalizer you wrote down. We took the returned `-g` versions off the page, since he has judged them. His words on the new ones go into [AGAIN.md](../sounds/game/AGAIN.md).
 
