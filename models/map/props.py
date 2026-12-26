@@ -885,11 +885,14 @@ def cabin(w):
 
 
 def fence(w):
-    """A garden fence of sheet metal, 14 meters long."""
+    """A garden fence of sheet metal, 14 meters long: loose sheets that hang on two rails between posts."""
     for i in range(7):
         high = 1.5 + 0.12 * (i * 5 % 3)
         w.box("any", "ribbed", (1.95, 0.08, high), move(-6 + i * 2, 0, high / 2 + 0.1), bare="b")
-        w.box("slate", "steel", (0.12, 0.16, 1.9), move(-7 + i * 2, 0.08, 0.95), bare="b")
+    for x in (-7, -3, 1, 7):
+        w.box("slate", "steel", (0.24, 0.24, 2.1), move(x, 0.1, 1.05), bare="b")
+    for z in (0.55, 1.45):  # through the sheets, so they show on both sides
+        w.box("slate", "steel", (14, 0.2, 0.14), move(0, 0.02, z))
 
 
 def garden(w):
@@ -905,17 +908,169 @@ def garden(w):
         w.box(paint, "plain", (1, 0.05, 1.2), move(2.4 + i * 1.3, -1.4, 1.4))
 
 
+# The concrete of the building that nobody finished. In the sun, "bone" was as pale as paper.
+SHELL = "paving"
+BAY_X, BAY_Y = (-7.4, -2.5, 2.5, 7.4), (-5, 5)
+
+
+def floor_slab(w, size, frame):
+    """One floor of concrete. Its underside is dark, so one looks into the building and not at a pale stack of sheets."""
+    long, wide = size
+    w.box(SHELL, "concrete", (long, wide, 0.4), frame, bare="b")
+    w.box("dark", "calm", (long - 0.3, wide - 0.3, 0.12), frame @ move(0, 0, -0.24), bare="t")
+
+
+def inside(w, x0, x1, low, high):
+    """The dark that one sees between the columns: a wall in the middle of a bay, as deep as the shade inside it."""
+    w.box("dark", "calm", (x1 - x0, 0.3, high - low), move((x0 + x1) / 2, 0.8, (low + high) / 2), bare="b")
+
+
+def debris(w, x, y, z, spread, high, count):
+    """A heap of broken slabs and bars, `high` meters in its middle."""
+    for i in range(count):
+        a, far = i * 2.4, spread * ((i + 0.5) / count) ** 0.5
+        size = 0.9 + (i * 7 % 5) * 0.3
+        up = z + size * 0.2 + max(0.0, high - size * 0.5) * max(0.0, 1 - far / spread)
+        lies = turn(i * 67 % 180) @ turn((i * 37 % 60) - 30, "X") @ turn((i * 53 % 60) - 30, "Y")
+        at = move(x + math.cos(a) * far, y + math.sin(a) * far * 0.7, up) @ lies
+        w.box(SHELL if i % 4 else "dark", "concrete", (size * 1.5, size, size * 0.6), at, (0.7, 0.8))
+        if i % 5 == 0:
+            w.rod("rusted", at @ Vector((0, 0, 0)), at @ Vector((1.8, 0.4, 1.3)), 0.12)
+
+
+def bent(w, p, way, long=1.4):
+    """A steel bar that sticks out of broken concrete and hangs down."""
+    p, way = Vector(p), Vector(way)
+    q = p + way * long * 0.6
+    w.rod("rusted", p, q, 0.11)
+    w.rod("rusted", q, q + way * long * 0.3 + Vector((0, 0, -long * 0.7)), 0.11)
+
+
+def columns(w, floors, skip=lambda k, x, y: False):
+    for k in range(floors):
+        for x in BAY_X:
+            for y in BAY_Y:
+                if not skip(k, x, y):
+                    w.box(SHELL, "concrete", (0.6, 0.6, 3), move(x, y, 3.4 * k + 1.6), bare="tb")
+
+
+def starters(w, z, places=BAY_X):
+    """The bars that wait for the next floor."""
+    for x in places:
+        for y in BAY_Y:
+            w.rod("rusted", (x, y, z), (x + 0.2, y, z + 1.2), 0.1)
+
+
 def frame_house(w):
     """A house of concrete that never got its walls: 4 floors, 14 meters."""
     for k in range(4):
-        w.box("bone", "concrete", (16, 11, 0.4), move(0, 0, 3.4 * (k + 1)))
-        for x in (-7.4, -2.5, 2.5, 7.4):
-            for y in (-5, 5):
-                w.box("bone", "concrete", (0.5, 0.5, 3), move(x, y, 3.4 * k + 1.6), bare="tb")
-    w.box("bone", "slab", (3.4, 3.4, 15.4), move(-3, 0, 7.7))
-    for x in (-7.4, -2.5, 2.5, 7.4):
-        for y in (-5, 5):
-            w.rod("red", (x, y, 13.8), (x + 0.2, y, 15), 0.1)
+        floor_slab(w, (16, 11), move(0, 0, 3.4 * (k + 1)))
+    columns(w, 4)
+    inside(w, -7.6, 7.6, 0, 13.4)
+    w.box(SHELL, "slab", (3.4, 3.4, 15.4), move(-3, 0, 7.7))
+    starters(w, 13.8)
+
+
+def frame_house2(w):
+    """The same, after years of rain: rust ran down from its bars, and dirt stands at its foot."""
+    frame_house(w)
+    for side in (-1, 1):
+        for i, (x, top, long) in enumerate(((-6.1, 13.8, 5.2), (-1.2, 10.4, 2.6), (3.9, 13.8, 7.8), (6.6, 7.0, 3.1), (1.1, 3.6, 2.2))):
+            # A run is widest where it starts.
+            points = [(x - 0.55, side * 5.56, top), (x + 0.55, side * 5.56, top), (x + 0.12, side * 5.56, top - long)]
+            w.flat("rusted" if i % 3 else "dark", points, [(0, 1, 2), (2, 1, 0)])
+        for x in (-7.4, 2.5):
+            w.box("rusted", "rust", (0.66, 0.1, 2.4), move(x, side * 5.34, 1.2), (0.6, 1), bare="b")
+
+
+def frame_house_sag(w):
+    """A floor gave way: it hangs in a V, and what stood on it slid into the middle."""
+    for k in (0, 3):
+        floor_slab(w, (16, 11), move(0, 0, 3.4 * (k + 1)))
+    for k in (1, 2):
+        drop = 2.5 if k == 1 else 1.4
+        for side in (-1, 1):
+            lean = math.degrees(math.atan2(drop, 8))
+            floor_slab(w, (math.hypot(8, drop), 11), move(side * 4, 0, 3.4 * (k + 1) - drop / 2) @ turn(-side * lean, "Y"))
+    columns(w, 4, lambda k, x, y: abs(x) < 3 and k in (1, 2))
+    for x in (-2.5, 2.5):
+        for y in BAY_Y:  # the ones that broke, still on their bars
+            w.box(SHELL, "concrete", (0.6, 0.6, 2.2), move(x, y, 5.2) @ turn(17 if x < 0 else -24, "Y"))
+            bent(w, (x, y, 9.8), (0.4 if x < 0 else -0.4, 0, -0.6), 1.6)
+    inside(w, -7.6, 7.6, 0, 3.2)
+    inside(w, -7.6, -4, 3.2, 13.4)
+    inside(w, 4, 7.6, 3.2, 13.4)
+    debris(w, 0, -2, 4.2, 3.2, 1.6, 9)
+    starters(w, 13.8)
+
+
+def frame_house_torn(w):
+    """Something tore off its upper corner: the floors end ragged, and their bars hang out."""
+    floor_slab(w, (16, 11), move(0, 0, 3.4))
+    floor_slab(w, (16, 11), move(0, 0, 6.8))
+    for k, end in ((2, 1.5), (3, -3.5)):
+        z = 3.4 * (k + 1)
+        floor_slab(w, (end + 8, 11), move((end - 8) / 2, 0, z))
+        for i, y in enumerate((-4.4, -1.6, 1.4, 4.2)):
+            reach = 0.6 + (i * 5 + k) % 4 * 0.7
+            floor_slab(w, (reach, 2.6), move(end + reach / 2 - 0.1, y, z - 0.25 * (i % 2)) @ turn(12 * (i % 3), "Y"))
+            bent(w, (end + reach, y, z), (1, 0.15 * (i - 1.5), 0.25), 1.8 + 0.4 * (i % 2))
+    columns(w, 4, lambda k, x, y: k >= 2 and x > (1.5 if k == 2 else -3.5))
+    for x in (2.5, 7.4):
+        for y in BAY_Y:
+            bent(w, (x, y, 7), (0.5 if x > 5 else -0.2, 0.2, 1), 1.9)
+    floor_slab(w, (7, 7), move(6.2, -1, 8.9) @ turn(38, "Y"))  # one that hangs on its bars
+    inside(w, -7.6, 1.2, 0, 13.4)
+    inside(w, 1.2, 7.6, 0, 6.6)
+    debris(w, 4.5, -3, 7.0, 3.4, 2.4, 10)
+    debris(w, 8, -5, 0, 4, 3.2, 14)
+    starters(w, 13.8, (-7.4, -5))
+
+
+def frame_house_down(w):
+    """What a foot left of one: its floors on top of each other, the stubs of its columns and a heap, 2 to 4 meters high."""
+    for k, (z, x, y, lean, tip) in enumerate(
+        ((0.5, 0, 0, 4, -3), (1.5, 1.2, -0.6, -7, 6), (2.5, -1.6, 0.8, 9, 8), (3.3, 2.0, 0.2, -5, -14))
+    ):
+        floor_slab(w, (16 - 2.4 * k, 11 - 1.0 * k), move(x, y, z) @ turn(k * 5 - 7) @ turn(lean, "X") @ turn(tip, "Y"))
+    w.box("dark", "calm", (12, 7, 2.2), move(0, 0, 1.1), bare="b")
+    for i, x in enumerate(BAY_X):
+        for y in BAY_Y:
+            w.box(SHELL, "concrete", (0.6, 0.6, 3.4), move(x * 1.05, y * 1.1, 1.4) @ turn(i * 29 + y * 4, "Y"), bare="b")
+            bent(w, (x, y, 3), (0.3 * (i - 1.5), y / 8, 0.6), 1.6)
+    for x, y in ((-7, -5.5), (6, 5), (7.5, -4)):
+        debris(w, x, y, 0, 3.4, 2.2, 8)
+
+
+def site_scaffold(w):
+    """Yellow scaffolding that was left standing in front of one bay."""
+    for x in (-7.5, -2.5, 2.5, 7.5):
+        for y in (-6.0, -7.3):
+            w.box("ochre", "steel", (0.4, 0.4, 12.6), move(x, y, 6.3), bare="b")
+    for k in range(1, 4):
+        w.box("ochre", "steel", (15.6, 1.8, 0.4), move(0, -6.65, 3.4 * k + 0.1))
+        w.box("ochre", "steel", (15.4, 0.3, 0.3), move(0, -7.3, 3.4 * k + 1.2))
+        x = (-5, 0, 5)[k % 3]
+        w.rod("ochre", (x - 2.5, -7.3, 3.4 * (k - 1) + 0.2), (x + 2.5, -7.3, 3.4 * k), 0.3)
+
+
+def site_net(w):
+    """An orange net against falling stones, in strips that the wind pulled apart."""
+    for i, (x, low, high) in enumerate(((-6.0, 6.6, 13.8), (-3.0, 3.8, 13.8), (0.0, 5.2, 13.8), (4.6, 9.4, 13.8))):
+        belly = -5.75 - 0.35 * (i % 2)
+        top = [(x - 1.45, -5.6, high), (x + 1.45, -5.6, high)]
+        mid = [(x - 1.3, belly, (low + high) / 2), (x + 1.2, belly, (low + high) / 2)]
+        foot = [(x - 1.1, -5.7, low + 0.9), (x + 0.7, -5.7, low)]
+        # A clean spot of the sheet, or the net is as brown as rust.
+        column, row = CELLS["calm"]
+        part = ((column + 0.4) / 4, (3 - row + 0.4) / 4, (column + 0.6) / 4, (3 - row + 0.6) / 4)
+        for upper, lower in ((top, mid), (mid, foot)):
+            four = [lower[0], lower[1], upper[1], upper[0]]
+            w.piece("orange", four, part)
+            w.piece("orange", four[::-1], part)
+    w.rod("slate", (-7.6, -5.6, 13.9), (6.2, -5.6, 13.9), 0.14)
+    for x in (-7.6, 6.2):  # it hangs from a rope between two poles, or it would float
+        w.box("slate", "steel", (0.24, 0.24, 14), move(x, -5.6, 7), bare="b")
 
 
 PROPS = {
@@ -923,7 +1078,8 @@ PROPS = {
     for f in (
         cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans2, cans3, cans_low, cans_low2, cans_high, cans_high2, box, box2, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
-        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, beacon,
+        transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, frame_house2, frame_house_sag, frame_house_torn, frame_house_down,
+        site_scaffold, site_net, beacon,
     )
 }  # fmt: skip
 
