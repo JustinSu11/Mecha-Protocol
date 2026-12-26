@@ -325,7 +325,7 @@ local function check()
 		table.insert(groups, item.Name)
 	end
 	table.sort(groups)
-	need("groups", table.concat(groups, " "), "Landmarks Layout LiftPads ModuleSlots Shafts")
+	need("groups", table.concat(groups, " "), "Dressing Landmarks Layout LiftPads ModuleSlots Shafts")
 	if #wrong > 0 then
 		return wrong
 	end
@@ -364,6 +364,8 @@ local function check()
 	need("start wall", kit:FindFirstChild("BlastWall") ~= nil, true)
 	local small = ReplicatedStorage:FindFirstChild("SmallThings")
 	need("small things", if small then #small:GetChildren() - 1 else 0, count.small)
+	need("ground cover", ReplicatedStorage:FindFirstChild("GroundCover") ~= nil, true)
+	need("lids on the lifts", #arena.Dressing.LiftLids:GetChildren(), 32)
 	-- Two more than the list: the backdrop, and the hidden blocks that close the low gaps.
 	need("landmarks", #arena.Landmarks:GetChildren(), #list().fixed + 2)
 	local fillers = arena.Landmarks:FindFirstChild("Fillers")
@@ -641,7 +643,7 @@ local function build()
 	local kit = ServerStorage.ScrapyardKit
 	moveAll(arena, folders.Arena, "Shafts")
 	moveAll(kit.Modules, folders.Modules)
-	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage } do
+	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage } do
 		local old = parent:FindFirstChild(name)
 		if old then
 			old.Parent = before
@@ -656,11 +658,12 @@ local function build()
 		terrain:FillRegion(region(from, size), 4, Enum.Material.Air)
 	end)
 	bigger(yard)
-	tool("lift_plates")(yard, tool("ids").LiftPlate)
 	local ground = tool("arena_ground")
 	print("ARENA writing the ground, about 15 minutes")
 	ground.write(yard)
 	ground.marks(yard)
+	-- Needs the marks: a lid goes on each of them.
+	tool("lift_plates")(yard, tool("ids").LiftPlate)
 	print("ARENA building the wrecks")
 	wrecks.kit()
 	wrecks.small()
@@ -695,7 +698,7 @@ local function undo()
 	arena:ClearAllChildren()
 	kit.Modules:ClearAllChildren()
 	yard.SpawnPoints:Destroy()
-	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage } do
+	for name, parent in { BlastWall = kit, SmallThings = ReplicatedStorage, GroundCover = ReplicatedStorage } do
 		local new = parent:FindFirstChild(name)
 		if new then
 			new:Destroy()
