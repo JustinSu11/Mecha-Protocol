@@ -1,0 +1,75 @@
+MAPLOOK dry_dock has 24 meshes of its own in memory, 72261 triangles
+MAPLOOK dry_dock all meshes are there
+12505 squares in 255.9515319999773 seconds
+5956 of 247118 hanging columns taken off
+MAPLOOK dry_dock 32 lifts have their plates and lids
+MAPLOOK dry_dock ground written in 257 s
+ground against the map at 3000 places: 2.07 on average, half within 0.01, 95 of 100 within 0.39, worst 582.34
+MAPLOOK dry_dock 12 kinds of wrecks, 82 small things, 6516 pieces
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 269 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock the mech is bot 2 with 5 different parts
+MAPLOOK dry_dock shows lift4 with 246 small things, 168 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift4, 6 s 
+SIGN Workspace.SoloYard.Arena.Layout.Slot01.Beam.PlaceSign true true {0, 163}, {0, 48} 0, 0 0, 897.4580688476562, 0
+SIGN Workspace.SoloYard.Arena.Layout.Slot02.Beam.PlaceSign true true {0, 236}, {0, 58} 0, 0 0, 506.0999450683594, 0
+SIGN Workspace.SoloYard.Arena.Layout.Slot03.Beam.PlaceSign true true {0, 96}, {0, 48} 0, 0 0, 1252.004150390625, 0
+SIGN Workspace.SoloYard.Arena.Layout.Slot04.Beam.PlaceSign true true {0, 180}, {0, 48} 0, 0 0, 1600, 0
+FOOT Workspace.SoloYard.Arena.Layout.Slot04.Beam TankFarm beam width 223.1460723876953
+FOOT Workspace.SoloYard.Arena.Layout.Slot06.Beam PowerPlant beam width 197.0925750732422
+FOOT Workspace.SoloYard.Arena.Layout.Slot05.Beam BuildingSite beam width 200.7884063720703
+FOOT Workspace.SoloYard.Arena.Layout.Slot08.Beam TrainWreck beam width 81.92484283447266
+FOOT Workspace.SoloYard.Arena.Layout.Slot01.Beam Antennas beam width 73.50997161865234
+FOOT Workspace.SoloYard.Arena.Layout.Slot02.Beam CrushedCars beam width 60.962039947509766
+FOOT Workspace.SoloYard.Arena.Layout.Slot07.Beam ContainerYard beam width 148.09335327148438
+FOOT Workspace.SoloYard.Arena.Layout.Slot09.Beam Quarry beam width 166.73744201660156
+FOOT Workspace.SoloYard.Arena.Layout.Slot10.Beam RobotWreck beam width 157.9307403564453
+FOOT Workspace.SoloYard.Arena.Layout.Slot03.Beam Town beam width 102.5505142211914
+SIGNS 10 enabled 10 feet 10
+ShowDevelopmentGui true
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view air, 6 s 
+signs on the picture: POWER PLANT at 154,350; BUILD SITE at 1634,837; TRAINS at 1160,229; ANTENNAS at 813,100; CAR STACKS at 1019,100; CONTAINERS at 514,267; QUARRY at 762,525; DEAD MECH at 1507,504; TOWN at 1545,156
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock shows hero with 732 small things, 198 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view hero, 6 s 
+signs on the picture: TRAINS at 1504,351; ANTENNAS at 602,294; CAR STACKS at 1052,271
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock shows place with 1113 small things, 220 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view place, 6 s 
+signs on the picture: BUILD SITE at 1640,100; TRAINS at 487,123; CAR STACKS at -53,100; QUARRY at 578,204; DEAD MECH at 1151,201; TOWN at 782,159
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift4 with 246 small things, 168 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift4, 6 s 
+signs on the picture: TANK FARM at 1640,214; BUILD SITE at 1336,116; TRAINS at 1471,196; DEAD MECH at 1256,231; TOWN at 875,102
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift8 with 316 small things, 137 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift8, 6 s 
+signs on the picture: TANK FARM at 1469,105; POWER PLANT at 955,149; ANTENNAS at 1534,212; CAR STACKS at 1828,167; CONTAINERS at 1202,295; QUARRY at 1358,194
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift12 with 1032 small things, 197 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift12, 6 s 
+signs on the picture: POWER PLANT at 662,155; ANTENNAS at 1765,100; CONTAINERS at 899,207; QUARRY at 197,146
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift16 with 495 small things, 212 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift16, 6 s 
+signs on the picture: POWER PLANT at 510,140; TRAINS at 1567,174; ANTENNAS at 1247,201; CAR STACKS at 1476,254; CONTAINERS at 837,235; QUARRY at 624,207
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift20 with 1132 small things, 169 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift20, 6 s 
+signs on the picture: TANK FARM at 219,107; POWER PLANT at 980,194; TRAINS at 1655,213; CONTAINERS at 1223,221; QUARRY at 781,209
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift24 with 720 small things, 221 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift24, 6 s 
+signs on the picture: TRAINS at 1517,186; ANTENNAS at 857,136; CAR STACKS at 1155,124; CONTAINERS at 39,130
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift28 with 656 small things, 181 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift28, 6 s 
+signs on the picture: TANK FARM at 743,205; POWER PLANT at 1050,100; BUILD SITE at 477,267; CONTAINERS at -114,140; QUARRY at 528,184; DEAD MECH at 191,216
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift0 with 676 small things, 240 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift0, 6 s 
+signs on the picture: TANK FARM at 1446,100; BUILD SITE at 1084,191; TRAINS at 344,167; QUARRY at 1552,167; DEAD MECH at 875,205; TOWN at 244,100
+Memory after the build: Studio 14.3 GB, 22.0 GB free on the PC
