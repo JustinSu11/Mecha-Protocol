@@ -1,9 +1,9 @@
 # Put the new arena into the shared place (about 25 minutes, without the Play test)
 
-It takes the old arena away from around the hangar and builds the new one 16,200 studs beside it, with the uploaded models. Justin chose
-"Build this arena" on 2026-12-24 (07:20 UTC), which includes the swap into the shared place with a backup first. On 2026-12-25 (05:41 UTC)
-they asked for a critic instead of saving it, so **the shared place needs a new typed yes from them, after they have seen the pictures from
-Roblox.** A copy doesn't. **Never publish, never restore a version, no uploads.** Only the thread that has the shared place runs this there.
+It takes the old arena away from around the hangar and builds the new one 16,200 studs beside it, with the uploaded models. Justin
+approved it on 2026-12-26 at 22:25 UTC ("yes its been approved"), as an answer to a post that named the upload of 941 models and 16
+pictures and the save in the shared place after a backup, with nothing published. **Never publish, never restore a version, no uploads.**
+Only the thread that has the shared place runs this there, and only together with the code of `tmp/everything`.
 
 **Order:** this comes before the new hangar (`tmp/hangar-place`), and has to be finished with `done` before that one builds. The
 code of `tmp/everything` has to be in the place before anyone plays, because the old code looks for the arena around the hangar. The build itself
@@ -34,9 +34,10 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 
 | What | Number |
 | --- | --- |
-| Kinds of wrecks, small things | 12, 65 |
-| Wrecks on their sites, landmarks, far backdrops | 10, 3,055, 3 |
-| Hidden blocks that close low gaps | 866 |
+| Kinds of wrecks, small things | 12, 89 |
+| Wrecks on their sites, landmarks, far backdrops | 10, 8,250, 3 |
+| Hidden blocks that close low gaps | 886 |
+| Ways from the lifts to the places | 120 |
 | Lifts, lift pads, dressed lift plates | 32, 32, 64 |
 | A lift | floor 304 studs wide, shaft 350 wide and 456 deep in the real place |
 | Holes in the ground, spots with old ground around the hangar | 0, 0 |

@@ -1482,7 +1482,7 @@ return {
 		{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
 		{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
 		{ material = Enum.Material.Basalt, color = Color3.fromRGB(158, 110, 80) },
-		{ material = Enum.Material.Grass, color = Color3.fromRGB(117, 101, 61) },
+		{ material = Enum.Material.Grass, color = Color3.fromRGB(125, 101, 63) },
 		{ material = Enum.Material.Sandstone, color = Color3.fromRGB(130, 92, 61) },
 		{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(134, 99, 68) },
 		{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
