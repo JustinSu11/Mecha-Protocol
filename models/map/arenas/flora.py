@@ -351,10 +351,11 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
                 for k in range(6)
             ]
             # A ledge where it grew thinner, a slanted shoulder, and a blade on top.
-            ledge, slant = r.uniform(0.28, 0.42), r.uniform(-0.05, 0.05)
+            ledge, slant = r.uniform(0.36, 0.47), r.uniform(-0.05, 0.05)
+            steps = ((0, 0.92), (ledge, 1.06), (ledge + 0.02, 0.88), (0.62, 0.85))
             rows = [
-                [foot + p * wide + way * long * up for p in ring]
-                for up, wide in ((0, 0.92), (ledge, 1.06), (ledge + 0.02, 0.88))
+                [foot + p * wide + way * long * (up + (r.uniform(-0.05, 0.05) if up > 0.5 else 0)) for p in ring]
+                for up, wide in steps
             ]
             rows.append([foot + p * 0.82 + way * long * (0.82 + slant * p.dot(u) / thick) for p in ring])
             if i % 3 == 2:  # snapped off in jagged steps
@@ -364,36 +365,39 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
             else:
                 rows.append([foot + u * p.dot(u) * 0.3 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
             if i % 3 == 2:
-                middle = sum(rows[4], Vector()) / 6 - way * long * 0.02
+                middle = sum(rows[5], Vector()) / 6 - way * long * 0.02
                 for k in range(6):
-                    t.add("leaf", [rows[4][k], rows[4][(k + 1) % 6], middle], [[0, 1, 2]])
+                    t.add("tip", [rows[5][k], rows[5][(k + 1) % 6], middle], [[0, 1, 2]])
             else:
-                t.add("leaf", rows[4], [[0, k, k + 1] for k in range(1, 5)])
-            for j in range(4):
+                t.add("tip", rows[5], [[0, k, k + 1] for k in range(1, 5)])
+            for j in range(5):
                 for k in range(6):
                     a, b = k, (k + 1) % 6
-                    # Dark at the foot, then deeper violet, and light only toward the tip.
-                    role = "wood" if j == 0 or (j == 1 and k % 3 == 0) else "leaf2" if j < 3 or k % 2 else "leaf"
+                    # Nearly dark at the foot, then deeper violet, then lighter up to a pale tip.
+                    role = ("foot", "foot" if k % 2 else "leaf2", "leaf2", "leaf", "tip")[j]
                     quad = [rows[j][a], rows[j][b], rows[j + 1][b], rows[j + 1][a]]
-                    if j == 2 and k == 0:  # a crack that glows
+                    if j in (1, 2) and (k == 0 or (i == 0 and k == 3)):  # a crack that glows, wide below and thin above
                         p, q, s, w = quad
-                        low = [p.lerp(q, 0.44), p.lerp(q, 0.56)]
-                        high = [w.lerp(s, 0.58), w.lerp(s, 0.63)]
+                        low = [p.lerp(q, 0.36), p.lerp(q, 0.6)] if j == 1 else [p.lerp(q, 0.52), p.lerp(q, 0.68)]
+                        high = [w.lerp(s, 0.52), w.lerp(s, 0.68)] if j == 1 else [w.lerp(s, 0.4), w.lerp(s, 0.43)]
                         t.add(role, [p, low[0], high[0], w], [[0, 1, 2], [0, 2, 3]])
                         t.add("snow", [low[0], low[1], high[1], high[0]], [[0, 1, 2], [0, 2, 3]])
                         t.add(role, [low[1], q, s, high[1]], [[0, 1, 2], [0, 2, 3]])
                     else:
                         t.add(role, quad, [[0, 1, 2], [0, 2, 3]])
-        for i in range(11):  # the collar of broken rock, sunk deep so that no edge of it hangs over a slope
-            around = TAU * i / 11 + r.uniform(-0.25, 0.25)
+        for i in range(17):  # the collar of broken rock, sunk deep so that no edge of it hangs over a slope
+            around = TAU * i / 17 + r.uniform(-0.25, 0.25)
             out = Vector((math.cos(around), math.sin(around), 0))
             side = Vector((-out.y, out.x, 0))
-            middle = out * H * r.uniform(0.2, 0.3) * spread
-            wide = H * r.uniform(0.07, 0.13)
-            tip = middle + out * wide * r.uniform(0.2, 1.0) + Vector((0, 0, H * r.uniform(0.07, 0.17)))
+            middle = out * H * r.uniform(0.2, 0.36) * spread
+            wide = H * r.uniform(0.09, 0.16)
+            tip = middle + out * wide * r.uniform(0.2, 1.0) + Vector((0, 0, H * r.uniform(0.11, 0.27)))
             low = [middle + side * wide, middle + out * wide, middle - side * wide, middle - out * wide]
             low = [p - Vector((0, 0, H * 0.16)) for p in low]
-            t.add("wood", low + [tip], [[k, (k + 1) % 4, 4] for k in range(4)])
+            # a broken block: its top is a tilted face with corners of their own height, never a point
+            top = [tip.lerp(p, r.uniform(0.3, 0.6)) + Vector((0, 0, H * r.uniform(-0.01, 0.05))) for p in low]
+            sides = [[k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4] for k in range(4)]
+            t.add("wood", low + top, sides + [[4, 5, 6], [4, 6, 7]])
         return t.meshes()
 
     return make
@@ -507,7 +511,7 @@ KINDS = {
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
-_crystal = [("#b276d8", "#682f9e"), ("#bd66b0", "#7a2d80"), ("#9a80d6", "#4b3596")]
+_crystal = [("#9554c8", "#5c2a94"), ("#a44c9c", "#6c2676"), ("#7c62c4", "#43308c")]
 _coral = [("#e8864a", "#a04a34"), ("#e06a92", "#96426a"), ("#8f78c4", "#5a4688")]
 _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
@@ -515,7 +519,7 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
-    "crystal": {"wood": "#665c78", "snow": "#7c35b0", "leaves": _crystal},
+    "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#c99ce2", "snow": "#8c44c4", "leaves": _crystal},
     "coral": {"wood": "#d9c6b2", "leaves": _coral},
 }
 
