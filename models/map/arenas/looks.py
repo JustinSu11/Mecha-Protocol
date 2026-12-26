@@ -108,7 +108,7 @@ GROUND = {
     # Teal moss, dry dusty ways and violet rock. The loose rocks are lighter and warmer than the walls, so cover stands out.
     "crevasse": dict(ground="#40644f", road="#94826a", rock="#6e647f", loose="#8a7d8c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
-    "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010", slab="#725f40"),
+    "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#5b8535", road="#ac9870", rock="#a99d8b"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in

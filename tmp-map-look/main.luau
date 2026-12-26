@@ -142,6 +142,7 @@ local function lifts(plan)
 	for _, lid in lids do
 		lid.Transparency = 0
 		lid.LiftPlate.Transparency = 0
+		lid.LiftSand.Sand.Transparency = 0
 	end
 	local up = 0
 	for _, lift in yard.SpawnPoints:GetChildren() do
@@ -187,6 +188,7 @@ local function lifts(plan)
 				if flat(lid.Position) < 60 then
 					lid.Transparency = 1
 					lid.LiftPlate.Transparency = 1
+					lid.LiftSand.Sand.Transparency = 1
 				end
 			end
 		end
@@ -218,6 +220,39 @@ local function screens(arena, ids)
 	say(`{count} screens show the new pictures`)
 end
 
+-- A picture that waits in the shared pieces.
+local function painted(name)
+	return assert(ServerStorage[SHELF]:FindFirstChild(name), `the shared pieces have no {name}`).TextureContent
+end
+
+-- The crushed cars have a picture sheet of their own (auto_ paints), which isn't uploaded yet. Set on the looks before wrecks.luau
+-- copies them, so every car, also those in the kit of the places, has it.
+local function cars(looks)
+	local color, normal, count = painted("cars_color"), painted("cars_normal"), 0
+	for paint, look in looks do
+		if string.find(paint, "^auto_") then
+			look.ColorMapContent, look.NormalMapContent = color, normal
+			count += 1
+		end
+	end
+	say(`{count} paints of cars have their new picture`)
+end
+
+-- The lifts' floor and lids and the sand on them.
+local function plates(yard, dust)
+	local floor, sand, count = painted("plate"), { painted("sand1"), painted("sand2") }, 0
+	local first = require(HERE.lift_plates)(yard, 1, { 2, 3 }, dust)
+	for _, item in yard:GetDescendants() do
+		if item:IsA("Decal") and item.Name == "LiftPlate" then
+			item.ColorMapContent = floor
+			count += 1
+		elseif item:IsA("Decal") and item.Name == "Sand" and item.Parent.Name == "LiftSand" then
+			item.ColorMapContent = sand[tonumber(string.match(item.Texture, "%d+$")) - 1]
+		end
+	end
+	say(`{first} lifts and {count} plates in all have their new picture`)
+end
+
 local function build()
 	if MAP == "shared" then
 		local shelf = Instance.new("Folder")
@@ -227,16 +262,27 @@ local function build()
 			part.Parent = shelf
 		end
 		shelf.Parent = ServerStorage
-		for name, picture in { screen1 = 1, screen2 = 2, screen3 = 3, screen4 = 4, crowd = "Crowd" } do
+		for name, part in
+			{
+				screen1 = "StadiumScreen1",
+				screen2 = "StadiumScreen2",
+				screen3 = "StadiumScreen3",
+				screen4 = "StadiumScreen4",
+				crowd = "StadiumCrowd",
+				cars_color = "cars_color",
+				cars_normal = "cars_normal",
+				plate = "plate",
+				sand1 = "sand1",
+				sand2 = "sand2",
+			}
+		do
 			local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
 			local size = Vector2.new(1024, 1024)
 			local image = AssetService:CreateEditableImage({ Size = size })
 			local pixels = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 			image:WritePixelsBuffer(Vector2.zero, size, pixels)
-			local part = Instance.new("MeshPart")
-			part.Name = if picture == "Crowd" then "StadiumCrowd" else `StadiumScreen{picture}`
-			part.TextureContent = Content.fromObject(image)
-			part.Parent = shelf
+			local holder = Instance.new("MeshPart")
+			holder.Name, holder.TextureContent, holder.Parent = part, Content.fromObject(image), shelf
 		end
 		-- It looks after the lights of every map that comes later, too.
 		task.spawn(require(HERE.BeamsClient).start)
@@ -283,11 +329,13 @@ local function build()
 	ground.write(yard)
 	ground.marks(yard)
 	ground.pools(yard)
-	say(`{require(HERE.lift_plates)(yard, ids.LiftPlate)} lifts have their plates and lids`)
+	plates(yard, Color3.fromHex(list.colors.dust))
 	say(`ground written in {math.round(os.clock() - began)} s`)
 	ground.compare(yard, 3000)
 	local wrecks = require(HERE.wrecks)(list, meshes, looks, far)
+	cars(looks)
 	say(`{wrecks.kit()} kinds of wrecks, {wrecks.small()} small things, {wrecks.landmarks(yard)} pieces`)
+	wrecks.trails(yard) -- takes those of the first arena away: these maps have stops of their own on the ways
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
 	layout:SetAttribute("Sky", "Clear")
@@ -435,6 +483,83 @@ local function mechs(places)
 	cast.Parent = workspace
 end
 
+-- The dark patches under mechs far away (src/client/FarShadows.luau), which only runs in Play.
+local function shades(from)
+	local FarShadow, Footprint = require(HERE.FarShadow), require(HERE.Footprint)
+	local cast, sun = workspace:FindFirstChild("LookCast"), Lighting:GetSunDirection()
+	local only, count = RaycastParams.new(), 0
+	only.FilterDescendantsInstances = { cast }
+	only.RespectCanCollide = true
+	for _, mech in cast:GetChildren() do
+		if mech.Name == "ScenePilot" or not mech:IsA("Model") then
+			continue
+		end
+		local box, size = mech:GetBoundingBox()
+		local strength = FarShadow.strength((box.Position - from).Magnitude, 0)
+		local hit = workspace:Raycast(box.Position, -sun * 1400, only)
+		if strength == 0 or not hit or workspace:Raycast(box.Position, sun * 900, only) then
+			continue
+		end
+		local along = V(-sun.X, 0, -sun.Z).Unit
+		local wide, long = FarShadow.size(size, sun)
+		local function ground(way)
+			local under = workspace:Raycast(hit.Position + way + V(0, 150, 0), V(0, -300, 0), only)
+			return under and under.Position
+		end
+		local far, aside = along * long * FarShadow.CORE / 2, along:Cross(Vector3.yAxis) * wide * FarShadow.CORE / 2
+		local at, up = FarShadow.lie(hit.Position, hit.Normal, ground(far), ground(-far), ground(aside), ground(-aside))
+		local part, picture = Instance.new("Part"), Instance.new("Decal")
+		part.Name, part.Transparency, part.Anchored, part.CastShadow = "FarShadow", 1, true, false
+		part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+		part.Size, part.CFrame = V(wide, long, 0.1), Footprint.frame(at, up, along)
+		picture.Face, picture.Texture = Enum.NormalId.Back, require(HERE.FxImages).Ember
+		picture.Color3, picture.Transparency = Color3.fromRGB(10, 12, 20), 1 - FarShadow.DARK * strength
+		picture.Parent = part
+		part.Parent = cast
+		count += 1
+	end
+	say(`{count} mechs far away have a dark patch under them`)
+end
+
+-- The tool that takes the pictures leaves out signs that are always on top. So a copy of each stands right in front of the camera, at
+-- the same spot of the picture.
+local function signs(camera)
+	local old = workspace:FindFirstChild("LookSigns")
+	if old then
+		old:Destroy()
+	end
+	local folder, count = Instance.new("Folder"), 0
+	folder.Name = "LookSigns"
+	for _, board in workspace:GetDescendants() do
+		if not board:IsA("BillboardGui") or not board.AlwaysOnTop or not board.Enabled then
+			continue
+		end
+		local holder = board.Adornee or board.Parent
+		if not holder:IsA("BasePart") and not holder:IsA("Attachment") then
+			continue
+		end
+		local spot = (if holder:IsA("Attachment") then holder.WorldPosition else holder.Position)
+			+ board.StudsOffsetWorldSpace
+			+ camera.CFrame:VectorToWorldSpace(board.StudsOffset)
+		local way = spot - camera.CFrame.Position
+		if way:Dot(camera.CFrame.LookVector) <= 0 or way.Magnitude > board.MaxDistance then
+			continue
+		end
+		local part, copy = Instance.new("Part"), board:Clone()
+		part.Anchored, part.CanCollide, part.CanQuery, part.Transparency = true, false, false, 1
+		part.Size = V(0.05, 0.05, 0.05)
+		-- The next place's sign is in front of the others, as in the game.
+		part.Position = camera.CFrame.Position + way * ((8 + 0.05 * count) / way:Dot(camera.CFrame.LookVector))
+		copy.StudsOffset, copy.StudsOffsetWorldSpace = Vector3.zero, Vector3.zero
+		copy.AlwaysOnTop, copy.LightInfluence, copy.Adornee, copy.MaxDistance = false, 0, part, math.huge
+		copy.Parent = part
+		part.Parent = folder
+		count += 1
+	end
+	folder.Parent = workspace
+	say(`{count} signs have a copy in front of the camera`)
+end
+
 local function view(name)
 	local plan = assert(require(HERE.views).views[name], `there is no view {name}`)
 	clear()
@@ -457,7 +582,17 @@ local function view(name)
 	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(plan.wide / 2)) * size.Y / size.X))
 	camera.CFrame = CFrame.lookAt(from, from + way * 100)
 	camera.Focus = CFrame.new(from + way * 100)
+	local isShaded, wrong = pcall(shades, from)
+	if not isShaded then
+		say(`no dark patches: {wrong}`)
+	end
+	local before = workspace:FindFirstChild("LookSigns")
+	if before then
+		before:Destroy()
+	end
 	task.wait(6)
+	signs(camera)
+	task.wait(0.5)
 	local cover = workspace:FindFirstChild("GroundCover")
 	local patches = if cover then #cover:GetChildren() else 0
 	say(

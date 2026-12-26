@@ -4,7 +4,7 @@
     python3 kit.py <map>  <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
 
 The first one has the pieces that all maps share and that are not uploaded as they are now, taken from the first arena's plugin
-(tmp-arena-look4 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
+(tmp-arena-look5 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
 and pieces.py. main.luau says what the plugins do.
 """
 
@@ -18,19 +18,23 @@ import xml.etree.ElementTree
 
 import numpy as np
 import zstandard
+from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
 MAPS = HERE.parent / "models/map"
 MAP, FIRST, OUT = sys.argv[1:4]
 sys.path[:0] = [str(MAPS / "arenas"), str(MAPS), str(MAPS.parent / "kit")]
 GROW, LETTERS = 2.5, 190_000
+# What isn't uploaded yet and comes from memory (`screens`, `cars` and `plates` in main.luau), as the first arena's plugin names it.
+PICTURES = (*(f"screen{i}" for i in range(1, 5)), "crowd", "cars_color", "cars_normal", "plate", "sand1", "sand2")
 # Around the front mech of a picture, in studs of the game: nothing stands and no ground is steep this close. Nothing higher
 # than TALL is between it and the camera, and in `hero` the ground under its feet is level.
 CLEAR, STEEP, TALL, FEET, LEVEL = 45, 25, 40, 30, 4
+import folders  # noqa: E402
+
 if MAP != "shared":
     sys.argv = ["scene.py", MAP, "lifts"]
     import scene  # noqa: E402  it reads the map's name from the command line
-    import folders  # noqa: E402
     import footing  # noqa: E402
     from looks import HERO  # noqa: E402
 
@@ -65,6 +69,8 @@ def small(name, places, normals, uvs, triangles):
     whole = np.c_[steps(places, low, high).astype(int), steps(down(uvs), a, b), turned]
     corners, back = np.unique(whole, axis=0, return_inverse=True)
     list_ = back.reshape(-1)[triangles].astype("<u2")
+    # Rounding can put two corners of a sliver on the same spot, and Roblox refuses such a triangle.
+    list_ = list_[(list_[:, 0] != list_[:, 1]) & (list_[:, 1] != list_[:, 2]) & (list_[:, 0] != list_[:, 2])]
     assert len(corners) < 60_000 and len(list_) <= 20_000 and (high - low).max() <= 2048, name
     raw = b"".join(corners[:, k].astype("<u2").tobytes() for k in range(5))
     raw += list_.T.astype("<u2").tobytes()
@@ -105,9 +111,14 @@ def shared():
     assert rules in lights
     beams = {"BeamsClient": lights.replace(rules, "script.Parent.BeamsRules")}
     beams["BeamsRules"] = (MAPS.parents[1] / "src/shared/SiteBeams.luau").read_text()
+    # The sand on the lifts takes each map's own color now, so its pictures are gray (lift_plate.py).
+    for number in (1, 2):
+        picture = Image.open(folders.OUT / f"pictures/LiftSand{number}.png").convert("RGBA")
+        packed = zstandard.ZstdCompressor(level=19).compress(picture.tobytes())
+        has[f"sand{number}"] = base64.b64encode(packed).decode()
     write(
         {"shapes": has["shapes"], **beams},
-        {name: has[name] for name in ("meshes", "screen1", "screen2", "screen3", "screen4", "crowd")},
+        {name: has[name] for name in ("meshes", *PICTURES)},
     )
 
 
@@ -353,6 +364,8 @@ def main():
         blob += raw
     packed = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(bytes(blob))).decode()
     ids = json.loads((MAPS.parent / "assets.json").read_text())
+    for name in ("WreckCars", "WreckCarsNormal"):  # any picture that is there does until main.luau puts in the new ones
+        ids.setdefault(name, ids["StadiumCrowd"])
     lost = {mesh["name"] for model in models for mesh in model["meshes"]} - set(own) - waiting - set(ids)
     assert not lost and not waiting & set(own), (lost, waiting & set(own))
 
@@ -364,7 +377,10 @@ def main():
     scripts["CoverClient"] = grower.replace(rules, "script.Parent.CoverRules")
     scripts["CoverRules"] = (MAPS.parents[1] / "src/shared/GroundCover.luau").read_text()
     scripts |= {
-        "Skies": (MAPS.parents[1] / "src/shared/Skies.luau").read_text(),
+        **{
+            name: (MAPS.parents[1] / f"src/shared/{name}.luau").read_text()
+            for name in ("Skies", "FarShadow", "Footprint", "FxImages")
+        },
         "views": views(pieces, models, has),
     }
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
