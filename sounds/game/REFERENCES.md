@@ -668,3 +668,37 @@ Previous G version, returned by Justin.
 - **Critic:** passed with rising pitch and no second report. The three takes share a motor and have distinct air recordings.
 - **Prompt:** Start immediately with a soft jet of compressed air, then a little rocket motor whines upward from 400 to 900 Hz and fades into the distance. 0.3 second soft pitched whoosh. No click or impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Air [WAV](raw/Seeker-g-3-air.wav).
+
+### Reward
+
+- **Reference:** measured, [Legendary reward](https://www.youtube.com/watch?v=YRjiqBcclL0&t=14s), 0:14.5: Whole 75/9/9/7, peaks at 47, 211, 328 and 492 Hz, 3 s decay. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Legendary reward](https://www.youtube.com/watch?v=YRjiqBcclL0&t=14s), 0:14.5
+- **Idea:** Fit three ascending attacks into a single card reveal.
+- **Prompt:** Rapid ascending D F A sequence of THREE real orchestral chime and deep drum strikes within the first third of a second, the third rings out as one rich D minor chord of strings and tubular bells with a strong bass drum under it. Bright sparkling air and audible taps. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Reward-g.wav). Folded to mono, trimmed at 0.1050 s, adjusted 0 to 55 Hz by +6 dB, 59 to 105 Hz by -2 dB, 127 to 410 Hz by +5 dB, 3150 to 22000 Hz by +6 dB, faded the edges and set linear gain for a 1.2 s Vorbis export.
+- **Ours:** `Reward-g.ogg` 58/17/21/4, above 6 kHz -18 dB, 70, 1172 and 352 Hz. Down 20 dB after 1.11 s.
+- **Critic:** passed by independent source and signal review. Used three cuts at 0.105, 0.337 and 0.542 s lasting 160, 160 and 900 ms with 10 ms joins.
+
+### LevelUp
+
+- **Reference:** measured, [Rank increase](https://www.youtube.com/watch?v=X_ovPyKbWYY&t=0s), 0:00.1: Whole 43/19/22/16, 47 Hz body, 3.3 s decay. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Rank increase](https://www.youtube.com/watch?v=X_ovPyKbWYY&t=0s), 0:00.1
+- **Idea:** Shorten the build to 0.6 s and let a single F major chord bloom.
+- **Prompt:** Single triumphant orchestral award accent in F major. One thunderous concert bass drum and cymbal at the very beginning together with one glorious ringing sustained chord from a real brass and string section on F A C, sparkling high bells, bright natural decay. No melody, no other attacks. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/LevelUp-g.wav). Folded to mono, trimmed at 0.0210 s, adjusted 0 to 180 Hz by +2 dB, 200 to 550 Hz by -2 dB, 3150 to 22000 Hz by -2 dB, faded the edges and set linear gain for a 2.5 s Vorbis export.
+- **Ours:** `LevelUp-g.ogg` 43/30/20/7, above 6 kHz -14 dB, 47, 516 and 352 Hz. Down 20 dB after 2.40 s.
+- **Critic:** passed by independent source and signal review.
+- **Intro:** Codex Sound [original recording](raw/LevelUp-g-intro.wav). Took 605 ms at 0.025 s, set the peak to 48% of the orchestral peak and joined over 5 ms.
+- **Intro prompt:** Sci-fi rank promotion. Six quick soft metal clicks climbing for 0.6 seconds like a meter filling. Then ONE massive bass drum punch opens into a radiant, wide shimmering sustained brass and crystal chord, glittering high air fading to silence. Powerful and bright, no beat. Original game cue, isolated, no vocals, speech or clipping.
+
+### Fuse
+
+- **Reference:** measured, [Trade-up stamp](https://www.youtube.com/watch?v=B05XIJ57O9U&t=5s), 0:05.8: Whole 94/3/1/1, 70 Hz body, 2 s decay. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Trade-up stamp](https://www.youtube.com/watch?v=B05XIJ57O9U&t=5s), 0:05.8
+- **Idea:** Let the small clicks gather for 0.8 s before the low stamp and D minor chord.
+- **Prompt:** One huge heavy hydraulic steel press impact with a resonating D minor chord. Deep low D2 bass drum thump and metallic clang at the same instant as a real orchestral low D F A brass chord in a hall, one clean harmonious chord rings and fades to silence. Soft bright overtones. No clicks, no melody. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Fuse-g.wav). Folded to mono, trimmed at 0.0210 s, adjusted 0 to 190 Hz by +1 dB, 350 to 3150 Hz by +1 dB, 3150 to 22000 Hz by +6 dB, faded the edges and set linear gain for a 2.5 s Vorbis export.
+- **Ours:** `Fuse-g.ogg` 74/14/9/4, above 6 kHz -22 dB, 94, 352 and 445 Hz. Down 20 dB after 1.93 s.
+- **Critic:** passed by independent source and signal review.
+- **Intro:** Codex Sound [original recording](raw/Fuse-g-intro.wav). Took 810 ms at 3.760 s, set the peak to 52% of the stamp peak and joined over 10 ms.
+- **Intro prompt:** Seamless 4-second loop. Powered metal skate wheels grind continuously across a hard floor. A clear, slightly wavering electric motor whine rides over the rolling friction. Tiny irregular seam ticks and soft sparks. Steady speed, restrained treble. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
