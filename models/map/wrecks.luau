@@ -55,11 +55,13 @@ local BEAM_HEIGHT = 4000
 -- Some beams are cut into pieces, because their color is close to that of another place: this many studs of light, and this many
 -- without. Larger gaps looked like a fault.
 local LIT, UNLIT = 320, 60
+-- It fades in over this many studs from the top of its mast, or it ends there like a rod that was cut off.
+local FADE_IN = 100
 local BEAM_LAYERS = { { 72, 0.45, 0.66, 0 }, { 32, 0, 0.32, 0.35 } }
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
 -- both sides of the hangar stay free.
-local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.5, 35
+local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.2, 35
 local MESA_ROCKS = { "Butte", "StackFlat", "Wall", "Stack", "StackSplit" }
 local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
 local LARGEST = 2048
@@ -280,7 +282,12 @@ return function(
 				light.Attachment0, light.Attachment1 = low, high
 				light.Width0, light.Width1 = width, width
 				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
-				light.Transparency = NumberSequence.new(see(from), see(from + long))
+				local start = if from == 0 then 1 else see(from)
+				light.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, start),
+					NumberSequenceKeypoint.new(FADE_IN / long, see(from)),
+					NumberSequenceKeypoint.new(1, see(from + long)),
+				})
 				light.LightEmission, light.LightInfluence = shine, 0
 				light.ZOffset = order -- the middle in front of the edge
 				light.FaceCamera = true

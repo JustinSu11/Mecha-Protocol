@@ -31,10 +31,13 @@ local function read(foot: BasePart): Light
 	return { foot = foot, layers = layers, width = 0, strength = -1 }
 end
 
-local function show(light: Light, eye: Vector3)
+local function away(light: Light, eye: Vector3): number
 	local off = light.foot.Position - eye
-	local distance = Vector3.new(off.X, 0, off.Z).Magnitude
-	local width, strength = Rules.width(distance), Rules.strength(distance)
+	return Vector3.new(off.X, 0, off.Z).Magnitude
+end
+
+local function show(light: Light, distance: number, isNext: boolean)
+	local width, strength = Rules.width(distance, isNext), Rules.strength(distance, isNext)
 	if math.abs(width - light.width) > light.width * SAME then
 		light.width = width
 		for _, layer in light.layers do
@@ -68,11 +71,17 @@ function SiteBeams.start()
 	for _, foot in CollectionService:GetTagged(TAG) do
 		add(foot)
 	end
+	local nextOne: Instance? = nil
 	while true do
 		local camera = workspace.CurrentCamera
 		if camera then
-			for _, light in lights do
-				show(light, camera.CFrame.Position)
+			local distances: { [Instance]: number } = {}
+			for foot, light in lights do
+				distances[foot] = away(light, camera.CFrame.Position)
+			end
+			nextOne = Rules.next(distances, nextOne)
+			for foot, light in lights do
+				show(light, distances[foot], foot == nextOne)
 			end
 		end
 		task.wait(EVERY)

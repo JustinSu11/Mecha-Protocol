@@ -195,11 +195,11 @@ local FOOT = {
 local DEEP, RIM = 5, 1.8
 -- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
 local PRESSED = {
-	[1] = 2,
+	[1] = ROAD,
 	[2] = ROAD,
 	[ROAD] = PRINT,
 	[RUT] = PRINT,
-	[CRUST] = 2,
+	[CRUST] = ROAD,
 	[GRAVEL] = ROAD,
 	[SHADE] = PRINT,
 	[DARKEST] = PRINT,
