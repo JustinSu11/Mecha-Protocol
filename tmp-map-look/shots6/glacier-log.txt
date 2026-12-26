@@ -1,0 +1,80 @@
+MAPLOOK glacier has 46 meshes of its own in memory, 94221 triangles
+MAPLOOK glacier all meshes are there
+12505 squares in 317.3635190000059 seconds
+2219 of 93156 hanging columns taken off
+MAPLOOK glacier 32 lifts and 96 plates in all have their new picture
+MAPLOOK glacier ground written in 318 s
+ground against the map at 3000 places: 2.32 on average, half within 0.01, 95 of 100 within 0.67, worst 582.34
+MAPLOOK glacier 11 paints of cars have their new picture
+MAPLOOK glacier 12 kinds of wrecks, 96 small things, 7102 pieces
+MAPLOOK glacier 8 screens show the new pictures
+MAPLOOK OK glacier build, 331 s
+
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier the mech is bot 2 with 5 different parts
+MAPLOOK glacier 3 mechs far away have a dark patch under them
+MAPLOOK glacier 10 signs have a copy in front of the camera
+MAPLOOK glacier shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK glacier view air, 7 s
+
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier 1 mechs far away have a dark patch under them
+MAPLOOK glacier 6 signs have a copy in front of the camera
+MAPLOOK glacier shows hero with 632 small things, 286 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view hero, 7 s
+
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier 2 mechs far away have a dark patch under them
+MAPLOOK glacier 9 signs have a copy in front of the camera
+MAPLOOK glacier shows place with 653 small things, 253 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK glacier view place, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 10 signs have a copy in front of the camera
+MAPLOOK glacier shows lift4 with 647 small things, 206 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift4, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 10 signs have a copy in front of the camera
+MAPLOOK glacier shows lift8 with 343 small things, 251 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift8, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 8 signs have a copy in front of the camera
+MAPLOOK glacier shows lift12 with 687 small things, 166 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift12, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 4 signs have a copy in front of the camera
+MAPLOOK glacier shows lift16 with 497 small things, 155 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift16, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 8 signs have a copy in front of the camera
+MAPLOOK glacier shows lift20 with 512 small things, 216 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift20, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 10 signs have a copy in front of the camera
+MAPLOOK glacier shows lift24 with 438 small things, 264 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift24, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 7 signs have a copy in front of the camera
+MAPLOOK glacier shows lift28 with 404 small things, 187 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift28, 7 s
+
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier 0 mechs far away have a dark patch under them
+MAPLOOK glacier 6 signs have a copy in front of the camera
+MAPLOOK glacier shows lift0 with 916 small things, 247 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift0, 7 s
+
+Memory after the build: Studio 15.8 GB, 19.2 GB of RAM free
