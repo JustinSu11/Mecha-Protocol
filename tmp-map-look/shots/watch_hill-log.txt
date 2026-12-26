@@ -1,0 +1,36 @@
+MAPLOOK watch_hill has 46 meshes of its own in memory, 104703 triangles
+MAPLOOK watch_hill all meshes are there
+12505 squares in 269.3940203000093 seconds
+6975 of 295437 hanging columns taken off
+MAPLOOK watch_hill 32 lifts have their plates and lids
+MAPLOOK watch_hill ground written in 271 s
+ground against the map at 3000 places: 2.16 on average, half within 0.01, 95 of 100 within 0.38, worst 582.34
+MAPLOOK watch_hill 12 kinds of wrecks, 71 small things, 6187 pieces
+MAPLOOK OK watch_hill build, 280 s 
+MAPLOOK watch_hill the mech is bot 2 with 5 different parts
+MAPLOOK watch_hill shows lift0 with 179 small things, 74 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift0, 6 s 
+MAPLOOK watch_hill shows lift4 with 249 small things, 83 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift4, 6 s 
+MAPLOOK watch_hill shows lift8 with 553 small things, 100 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift8, 6 s 
+MAPLOOK watch_hill shows lift12 with 455 small things, 88 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift12, 6 s 
+MAPLOOK watch_hill shows lift16 with 238 small things, 81 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift16, 6 s 
+MAPLOOK watch_hill shows lift20 with 713 small things, 75 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift20, 6 s 
+MAPLOOK watch_hill shows lift24 with 721 small things, 102 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift24, 6 s 
+MAPLOOK watch_hill shows lift28 with 638 small things, 72 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift28, 6 s 
+MAPLOOK watch_hill shows hero with 623 small things, 74 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view hero, 6 s 
+MAPLOOK watch_hill shows place with 445 small things, 99 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view place, 6 s 
+MAPLOOK watch_hill shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view air, 6 s 
+MAPLOOK watch_hill shows lift0 with 179 small things, 74 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift0, 6 s 
+Memory after the build: Studio 15.3 GB, 9.4 GB free on the PC (another Studio window with 8.7 GB was open)
+lift0 was taken twice, at the start and at the end.
