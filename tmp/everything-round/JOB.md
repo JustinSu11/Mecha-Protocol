@@ -339,7 +339,8 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
 
 65. **Far mechs at level 1, with the new boxes.** `FarBox.mesh` in this folder isn't uploaded yet, so copy it into a folder `farbox` in the `content` folder of the Studio version that runs, and set
     `local MESH = "rbxasset://farbox/FarBox.mesh"` in `Client.FarMechs` of the local place only. Take the folder out again at the end. In the match, camera where the game puts it unless it says otherwise:
-    - `yardgiant` as your own mech, level 1: is it there now, at the start and zoomed out as far as it goes? One picture each.
+    - `yardgiant` as your own mech, level 1: the body has to show as a body now (joined blocks share big boxes, 12 for the body and 8 for legs and guns), not as loose cubes. At the start and
+      zoomed out as far as it goes, one picture each, and one at the highest level zoomed out: no box may show outside of the blocks there. Same with `huge` and `cross` at level 1.
     - Bots at about 600, 1,000, 1,500 and 2,500 studs, level 1: drawn or not, one picture. Same picture at level 4 and at the highest level: does any box show outside of the real mech? Look
       closely at legs, guns and thin parts, from 460 to 700 studs away. Name each piece where one shows.
     - A cloaked mech beyond 500 studs stays hidden. A bot that loses parts and one that dies leave no box behind and none falls. `#workspace.Mechs:GetDescendants()` named FarBox after the match: 0 when
