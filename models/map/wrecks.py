@@ -4056,8 +4056,8 @@ def lost_mech(kind):
 
 
 def prop(w, p, q, thick):
-    """A raking prop from the ground at p up to q, as builders lean against a wall that would fall: a painted I-beam on a sole
-    plate that is bolted down. Drawn in studs."""
+    """A raking prop from the ground at p up to q, as builders lean against a wall that would fall: a painted lattice mast on a
+    sole plate that is bolted down. Drawn in studs."""
     p, q = Vector(p), Vector(q)
     up = (q - p).normalized()
     foot = move(*p) @ turn(math.degrees(math.atan2(up.y, up.x)))
@@ -4068,16 +4068,15 @@ def prop(w, p, q, thick):
             w.tube("bone", "calm", [(0.62, 1.6), (0.62, 3.4)], foot @ move(x * thick * 1.12, y * thick * 0.92, 0), 1, 6, caps="calm")
     for y in (-1, 1):  # two cheeks hold the beam on its plate
         w.box("ochre", "calm", (thick * 1.5, 0.9, thick * 1.3), foot @ move(0, y * thick * 0.62, 2.6 + thick * 0.6), (0.5, 1), cut=0.2)
-    side = up.cross(Z).normalized()
-    beam = Matrix((up, side.cross(up), side)).transposed().to_4x4()
-    long = (q - p).length - 3
-    at = lambda t, out=0.0: Matrix.Translation(p + up * (3 + long * t)) @ beam @ move(0, out, 0)
-    w.box("ochre", "plain", (long, thick * 0.8, thick * 0.22), at(0.5))
-    for out in (-1, 1):
-        w.box("ochre", "plain", (long, thick * 0.2, thick * 0.95), at(0.5, out * thick * 0.42), cut=0.15)
-    count = max(3, round(long / (thick * 2.4)))
-    for i in range(count + 1):  # the stiffeners between its flanges
-        w.box("ochre", "plain", (0.7, thick * 0.7, thick * 0.85), at(0.02 + 0.96 * i / count))
+    # An open mast, as real ones are. A closed beam looked like a plank from the lifts.
+    low, high, wide = p + up * thick * 1.1, q - up * thick * 0.9, thick * 1.35
+    long = (high - low).length
+    w.truss("ochre", low, high, wide, wide * 1.15, thick * 0.13, "calm")
+    for end, tip in ((0, 2.4 - thick * 1.1), (long, long + thick * 0.9)):  # both ends run to a pin
+        for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            near, far = Vector((x * wide / 2, y * wide / 2, end)), Vector((x * wide / 8, y * wide / 8, tip))
+            w.bar("ochre", "calm", along(low, high) @ near, along(low, high) @ far, thick * 0.2)
+    w.box("slate", "steel", (thick * 1.9, thick * 0.5, thick * 1.9), move(*q) @ turn(math.degrees(math.atan2(up.y, up.x)) - 90), cut=0.3)
 
 
 def torn_plate(w, frame, wide, deep, high, held=True):
