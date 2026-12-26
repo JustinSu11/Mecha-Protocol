@@ -265,7 +265,9 @@ def harbor(placed, random, number):
             frame = move(middle, line + random.uniform(-0.6, 0.6)) @ turn(way + random.uniform(-4, 4))
             houses.append((name, frame @ turn(0).Scale(size, 4), paint))
     houses.append(("church", move(3, 24.2) @ turn(random.uniform(-3, 3)) @ turn(0).Scale(0.95, 4), "bone"))
-    placed = [(n, move(0, 8) @ f if f.translation.y > 20 else f, p) for n, f, p in others] + houses
+    # What is tall stands behind the last row.
+    back = lambda n, f: move(0, 55 - extent(n)[1] - f.translation.y) @ f if f.translation.y > 10 else f
+    placed = [(n, back(n, f), p) for n, f, p in others] + houses
     count = round(half * 2 / 8)
     for line in (9.5, 39):
         for i in range(count):
