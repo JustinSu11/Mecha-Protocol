@@ -6,6 +6,7 @@ the modules for Studio into <map>/studio/.
 
 import json
 import sys
+from importlib import import_module
 
 import folders
 import numpy as np
@@ -16,6 +17,7 @@ import arena_export
 import lava
 import open_ground
 from looks import (
+    CAPPED,
     CRATER,
     CRUST,
     LEDGES,
@@ -36,7 +38,7 @@ MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
 SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
-SHADE, PRESSED = (0.72, 0.55), 0.62
+SHADE, PRESSED = (0.8, 0.66), 0.74
 
 
 def cracked(ice, pads):
@@ -203,27 +205,16 @@ def canals(height, wet, pads):
     return np.where(mask, np.minimum(height, level - 3), height), mask
 
 
-# The acid as Roblox gets it, one tone for each thing that a tile can be: the color, the material and whether it is round.
-# Most of it is a murky green that doesn't glow. Only the small bubbling spots and the streaks are Neon, which comes out about
-# 1.7 times brighter.
-ACID_TONES = (
-    ("#3a6a2c", "SmoothPlastic", False),  # the body
-    ("#62942f", "SmoothPlastic", False),  # the shallows along the shore
-    ("#b4cf78", "SmoothPlastic", False),  # the foam line
-    ("#7d8a35", "SmoothPlastic", True),  # rafts of scum
-    ([72, 140, 24], "Neon", True),  # bubbles
-    ([56, 122, 16], "Neon", False),  # streaks
-)
-BODY, SHALLOW, FOAM, SCUM, BUBBLE, STREAK = range(6)
-# How far each tone lies over the body, in studs of the plan, so that no two lie in one plane.
-OVER = (0, 0.06, 0.18, 0.11, 0.25, 0.09)
+# The acid glows through the gaps of its crust (pool_crust.py) and in a bright line along the shore, as on the approved picture. Both
+# are Neon, which Roblox shows brighter than it's written.
+ACID, RIM = [120, 150, 20], [150, 190, 30]
+ACID_CRUST = {"color": [66, 112, 26], "clear": 0.1, "wide": 160}
 
 
 def acid_tiles(land):
-    """The acid as flat tiles: x, y, how wide and deep, the height, its tone in ACID_TONES and how far it is turned, in studs
-    of the plan and degrees. The body is rectangles under the ground, as lava.tiles() makes them. Along the shore lie a shallow
-    band and a line of foam, as short turned pieces half under the bank, and on the body drift rafts of scum in unlike sizes,
-    a few thin bright streaks and groups of small bubbles."""
+    """The acid as flat tiles: x, y, how wide and deep, the height, 1 for the bright line, and how far it is turned, in studs of
+    the plan and degrees. The body is rectangles under the ground, as lava.tiles() makes them. The line is short turned pieces that
+    lie half under the bank."""
     from skimage.measure import find_contours
 
     level = LEVEL["slag_works"]
@@ -233,78 +224,25 @@ def acid_tiles(land):
     cell, radius = arena_export.CELL, arena_export.RADIUS
     side = (np.arange(len(height)) + 0.5) * cell - radius
     index = lambda v: int(np.clip((v + radius) / cell, 0, len(side) - 1))
-    random = np.random.default_rng(95)
     found = []
-
-    def add(x, y, wide, deep, tone, turned=0.0):
-        # Tiles that overlap lie a hair apart, or their faces fight for the same plane.
-        high = level + OVER[tone] + len(found) % 4 * 0.008
-        found.append([float(x), float(y), float(wide), float(deep), float(high), tone, round(float(turned), 1)])
-
     for r0, r1, c0, c1 in lava.covered(wet, wet | (height >= level + 0.2)):
-        add((side[c0] + side[c1 - 1]) / 2, (side[r0] + side[r1 - 1]) / 2, (c1 - c0) * cell, (r1 - r0) * cell, BODY)
-
-    # The shore, where the surface meets the ground.
-    near = ndimage.binary_dilation(second, iterations=5)
+        x, y = (side[c0] + side[c1 - 1]) / 2, (side[r0] + side[r1 - 1]) / 2
+        found.append([float(x), float(y), float((c1 - c0) * cell), float((r1 - r0) * cell), level, 0, 0.0])
+    near, step = ndimage.binary_dilation(second, iterations=5), 22
     for line in find_contours(land["h"], level + 0.2):
         points = ndimage.uniform_filter1d(line[:, ::-1] * cell - radius, 7, axis=0, mode="nearest")
         along = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
-        if along[-1] < 40:
-            continue
         at = lambda s: np.array([np.interp(s, along, points[:, 0]), np.interp(s, along, points[:, 1])])
-        for tone, step, least, most in ((SHALLOW, 22, 26, 40), (FOAM, 14, 9, 15)):
-            for start in np.arange(0, along[-1], step):
-                first, last = at(start), at(min(start + step, along[-1]))
-                x, y = (first + last) / 2
-                long = float(np.hypot(*(last - first)))
-                if near[index(y), index(x)] and long > 3:
-                    # The width swells and shrinks, so the line isn't ruled.
-                    swell = 0.5 + 0.3 * np.sin(start / 47 + x / 90) + 0.2 * np.sin(start / 19 + y / 60)
-                    turned = np.degrees(np.arctan2(*(last - first)[::-1]))
-                    add(x, y, long + 7, least + (most - least) * swell, tone, turned)
-
-    inside = ndimage.distance_transform_edt(wet) * cell
-    far = lambda x, y: float(inside[index(y), index(x)])
-
-    def spots(apart, margin):
-        """Places on the acid, no two closer than `apart`."""
-        cells = np.argwhere(inside > margin)
-        cells = cells[random.permutation(len(cells))[:6000]]
-        put = np.empty((0, 2))
-        for row, column in cells:
-            x, y = side[column], side[row]
-            if not len(put) or np.hypot(*(put - (x, y)).T).min() > apart * random.uniform(0.8, 1.5):
-                put = np.r_[put, [(x, y)]]
-        return put
-
-    # Scum: a large round raft with smaller ones that broke off it.
-    for x, y in spots(95, 16):
-        size = min(float(random.choice((11, 18, 30), p=(0.45, 0.37, 0.18))), 1.6 * far(x, y))
-        add(x, y, size, size, SCUM)
-        way = random.uniform(0, 2 * np.pi)
-        for k in range(int(random.integers(3, 8))):
-            turn = way + random.uniform(-1.1, 1.1)
-            out = size * (0.42 + 0.16 * k) + random.uniform(0, 5)
-            small = size * random.uniform(0.18, 0.55) * (1 - 0.07 * k)
-            a, b = x + out * np.cos(turn), y + out * np.sin(turn)
-            if far(a, b) > small * 0.6:
-                add(a, b, small, small, SCUM)
-    for x, y in spots(150, 14):
-        for _ in range(int(random.integers(3, 8))):
-            a, b = x + random.uniform(-13, 13), y + random.uniform(-13, 13)
-            size = random.uniform(2.2, 6)
-            if far(a, b) > size:
-                add(a, b, size, size, BUBBLE)
-    for x, y in spots(190, 12):
-        way = np.sin(x / 260) * 1.6 + np.cos(y / 210) * 1.6
-        for k in range(int(random.integers(2, 5))):
-            way += random.uniform(-0.45, 0.45)
-            a, b = x + 21 * np.cos(way), y + 21 * np.sin(way)
-            if far(a, b) < 9:
-                break
-            add((x + a) / 2, (y + b) / 2, 22, 1.2 + 1.4 * (k % 2 == 0), STREAK, np.degrees(way))
-            x, y = a, b
-    print(len(found), "tiles of acid, by tone", [sum(t[5] == k for t in found) for k in range(6)])
+        for start in np.arange(0, along[-1], step) if along[-1] >= 40 else ():
+            first, last = at(start), at(min(start + step, along[-1]))
+            (x, y), (east, north) = (first + last) / 2, last - first
+            if near[index(y), index(x)] and np.hypot(east, north) > 3:
+                # It swells and shrinks, so the line isn't ruled. Tiles that overlap lie a hair apart, or they fight for one plane.
+                wide = 11 + 4 * np.sin(start / 47 + x / 90) + 3 * np.sin(start / 19 + y / 60)
+                high = level + 0.06 + len(found) % 4 * 0.008
+                turned = round(float(np.degrees(np.arctan2(north, east))), 1)
+                found.append([float(x), float(y), float(np.hypot(east, north)) + 7, float(wide), high, 1, turned])
+    print(len(found), "tiles of acid,", sum(tile[5] for tile in found), "of them along the shore")
     return found
 
 
@@ -443,10 +381,10 @@ def in_shade(out):
         out["id"] == "Fairground"
     ):  # its shadows fall on lavender and on tan earth, and violet ones looked like paint on the earth
         road = out["kinds"][arena_export.PATCH]  # its earth: shade and footprints off a way that is much darker than it
-        brown = shown_as(road[0], ground[0], road[1])
-        ground = ground[0], [(a + b) / 2 for a, b in zip(ground[1], brown)]
+        ground = road  # the shade lies on the earth, also where rocks stand beside a field
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
-    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
+    # With a single step it's the lighter one: near a cliff Roblox's own shadow comes on top, and both together were nearly black.
+    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], SHADE[0])] * 2
     for (material, color), (dark, much), cool in zip(
         (ground, ground, road), (*steps, ("Asphalt", PRESSED)), (1.1, 1.14, 1)
     ):
@@ -479,18 +417,26 @@ def looks(name):
     ]
     kinds.append(("Limestone", found["band"]))
     # The id in src/shared/Maps.luau, such as DryDock.
-    out = {"id": name.title().replace("_", "")}
+    out = {"id": name.title().replace("_", ""), "caps": name in CAPPED}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        kinds[arena_export.SECOND] = SECOND[kind], color
-        if kind in ("water", "acid"):
-            # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows.
-            raw, material = (
-                (ACID_TONES[BUBBLE][0], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "SmoothPlastic")
-            )
-            out["pool"] = {"height": LEVEL[name], "color": raw, "material": material}
+        # Along a flat shore the bed shows beside the water. In the color of the water it was a row of teal teeth, so it's wet earth.
+        kinds[arena_export.SECOND] = SECOND[kind], shaded(road, 0.7) if kind in ("water", "acid") else color
+        if kind == "water":
+            # Glass is clear up close and a mirror from far, with a dead straight border between the two. SmoothPlastic turned pure
+            # white where it mirrored the sun or the sky, and Rubber pale. Metal without any gloss (arena_ground.luau) keeps its
+            # color from all sides. Measured on 2026-12-26: this one shows as about 45, 104, 122.
+            out["pool"] = {"height": LEVEL[name], "color": [22, 45, 52], "material": "Metal"}
+        if kind == "acid":  # its tiles are known when the shore is
+            out["pool"] = {"height": LEVEL[name], "color": ACID, "hot": RIM, "material": "Neon", "crust": ACID_CRUST}
         if kind == "lava":  # its tiles are known when the ponds are dug
-            out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
+            out["pool"] = {
+                "height": LEVEL[name],
+                "color": lava.COLOR,
+                "hot": lava.HOT,
+                "material": "Neon",
+                "crust": lava.CRUST,
+            }
     for index, kind in own_kinds(name).items():
         kinds[index] = kind
     # Salt is Snow with a picture of the first arena on it.
@@ -560,13 +506,15 @@ def rolling(name, height, slope, second, pads, sites):
         free *= np.clip((height - LEVEL[name] - 6) / 12, 0, 1)
     waves = sum(
         arena_export.noise(height.shape, size, seed) * high
-        for size, high, seed in ((20, 0.5, 61), (60, 1.3, 62), (160, 2.4, 63))
+        # Nothing shorter than 8 cells of the map, or a slope looks like a quilt of small pyramids.
+        for size, high, seed in ((34, 0.7, 61), (60, 1.3, 62), (160, 2.4, 63))
     )
     return height + waves * free
 
 
 def main(name):
     run = folders.run(name)
+    open_ground.renewed(run)
     ground = np.load(run + "ground.npz")
     height, second = ground["h"].astype(float), ground["look"] > 0
     second = lying(name, second, height, ground["slope"])
@@ -588,7 +536,6 @@ def main(name):
         second[np.ix_(rows, columns)] = False
     height = rolling(name, height, slope, second, pads, ground["sites"])
     from land import SIDE
-    from importlib import import_module
 
     roads = []
     lines = np.load(run + "lines.npy", allow_pickle=True)
@@ -623,19 +570,15 @@ def main(name):
     if name == "crevasse":
         land["stains"] = ochre(land)
         print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
-    if name == "slag_works":  # a narrow dark rim, wet from the acid
-        land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
+    if name == "slag_works":  # no dark rim: its bank is a crust of salt (spill() in open_ground.py)
+        land["shore"] = np.zeros_like(land["shore"])
     if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
         land["stains"] = sea_floor(second, pads, ground["sites"])
     if name == "glacier":  # a rim of rime, so the ice doesn't end against the snow in a hard line
         land["stains"] = np.where(open_ground.bank(second), arena_export.CRUST, 0).astype(np.uint8)
     land = open_ground.fill(name, land, look["kinds"])
     if name == "slag_works":
-        tones = [
-            (color if isinstance(color, list) else [round(v) for v in rgb(color)], material, round_)
-            for color, material, round_ in ACID_TONES
-        ]
-        look["pool"].update(tiles=acid_tiles(land), tones=tones, color=tones[BODY][0], hot=tones[SCUM][0])
+        look["pool"].update(tiles=acid_tiles(land), geysers=import_module("slag_works").MOUTHS)
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)
     if name == "caldera":

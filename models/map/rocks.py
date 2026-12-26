@@ -144,6 +144,26 @@ class Field:
         shape[box] = np.minimum(shape[box], far * round_)
         return shape
 
+    def block(self, shape, x, y, z, size):
+        """A shape with a block beside it that broke off not long ago: six sides that are nearly square to each other, four corners
+        that are gone, and sharp edges between all of them."""
+        reach, middle = size * 1.3 + self.step * 3, np.array((x, y, z)) - self.low
+        box = tuple(slice(max(0, int((m - reach) / self.step)), max(1, int((m + reach) / self.step) + 1)) for m in middle)
+        near = [axis[box] - at for axis, at in zip((self.x, self.y, self.z), (x, y, z))]
+        turned = self.pick.uniform(0, math.pi)
+        long = np.array((math.cos(turned), math.sin(turned), self.pick.uniform(-0.45, 0.45)))
+        wide = np.cross((self.pick.uniform(-0.45, 0.45), 0, 1), long)
+        cuts = [
+            (way * side + self.pick.uniform(-0.16, 0.16, 3), share * self.pick.uniform(0.85, 1.1))
+            for way, share in ((long, 1.05), (wide, 0.8), (np.cross(long, wide), 0.62))
+            for side in (-1, 1)
+        ]
+        cuts += [(self.pick.standard_normal(3), self.pick.uniform(0.72, 0.95)) for _ in range(4)]
+        far = np.max([sum(a * w for a, w in zip(near, way / np.linalg.norm(way))) - size * share for way, share in cuts], axis=0)
+        shape = shape.copy()
+        shape[box] = np.minimum(shape[box], far)
+        return shape
+
 
 def layers(field, high, times=1):
     """How far the stone stands out at each point: thick hard layers and thin soft ones, which left a notch. They wave a little,
@@ -218,6 +238,10 @@ def fallen(field, shape, high, foot, count=26, back=False):
     """A shape with the loose stone that covers its foot up to `foot`, and `count` large stones on it."""
     around = np.clip(ndimage.gaussian_filter(np.maximum(shape[:, :, 2:3], 0), 2 / field.step), 0, None)
     slope = field.z - (foot - around * 0.62 + field.noise(high * 0.12)[:, :, :1] * foot * 0.16)
+    if not back:
+        # Round stones on a smooth slope looked like lumps of dough up close, so around a free-standing rock both are broken stone.
+        size = 3 + high * 0.05
+        slope = slope + field.blocks(size, 0.7) * size * 0.2 + field.blocks(size / 2, 0.7) * size * 0.1
     # It runs out before the box around it ends, or it would stop at a straight upright cut. A piece of cliff wall has its back, at +y,
     # in the ground.
     x, y = field.x[:, :, :1], field.y[:, :, :1]
@@ -229,7 +253,8 @@ def fallen(field, shape, high, foot, count=26, back=False):
         if rim[i, j, 0] < size * 1.25 + 2 * field.step:
             continue
         ground = foot - around[i, j, 0] * 0.62
-        shape = field.stone(shape, field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size)
+        lay = field.stone if back else field.block
+        shape = lay(shape, field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size)
     return unflaked(field, shape)
 
 
@@ -352,7 +377,7 @@ def skin(name, field, shape, most, box=None):
     """The surface of a shape as a mesh with few triangles. If it has a `box` (its lowest and highest corner), it fills that."""
     # The light of narrow edges comes from what is around them, or on a wall in the shade each edge that the sun hits is a pale line.
     # It has to be taken before the shape loses most of its triangles.
-    calm = ndimage.gaussian_filter(np.clip(shape, -5 * field.step, 5 * field.step), CALM_FACE if name in ROCKS else CALM)
+    calm = ndimage.gaussian_filter(np.clip(shape, -5 * field.step, 5 * field.step), CALM_FACE if name in FACES else CALM)
     shape = np.pad(shape, 1, constant_values=field.step * 3)
     # It goes on under the ground, but nobody sees that.
     places, faces, *_ = measure.marching_cubes(shape, 0, spacing=(field.step,) * 3)

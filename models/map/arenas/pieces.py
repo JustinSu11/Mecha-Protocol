@@ -9,6 +9,7 @@ Needs what pack.py wrote.
 """
 
 import json
+import math
 import sys
 from importlib import import_module
 
@@ -29,8 +30,9 @@ import small
 import stadium
 import tracks
 import wrecks
-from looks import LOOKS, MEADOW, PLANTS, hexed, mixed, usual
+from looks import GROUND, LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
+from rocks import BOULDERS
 
 GROW = wrecks.GROW
 
@@ -63,7 +65,7 @@ def stones(name):
     for kind, words in getattr(import_module(name), "KINDS", {}).items():
         if words is None:  # the map's second ground
             made[kind] = (kinds[arena_export.SECOND][0], code(kinds[arena_export.SECOND][1]))
-        elif kind == "rock":  # rock of another color than the map's
+        elif kind in ("rock", "bed"):  # rock of another color than the map's, and darker beds in it
             made[kind] = ("Rock", hexed(words["code"], "Rock"))
         elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is
             made[kind] = ("Neon", words["code"])
@@ -104,6 +106,15 @@ def settled(small, at, land):
     x, y, z = turn @ np.array([thing["at"][:3] for thing in small]).T + middle[:, None]
     for thing, over in zip(small, y - arena_places.ground_of(land)(x / GROW, -z / GROW) * GROW):
         thing["at"][1] = round(float(over), 4)
+
+
+def seat(ground, thing, x, y):
+    """How high a boulder stands: a little more than half of it is in the ground, or its round side hangs over the grass. It's
+    what `seated` in wrecks.luau does with the ground in the game."""
+    low, high = np.array(BOULDERS[thing["piece"]]) * thing["scale"]
+    reach = (high - low)[:2] * 0.35
+    around = [(x, y)] + [(x + reach[0] * math.cos(a), y + reach[1] * math.sin(a)) for a in np.arange(8) * math.pi / 4]
+    return min(float(ground.at(*spot)) for spot in around) - 0.03 * (high - low)[2] - (low + high)[2] / 2
 
 
 def main(name):
@@ -220,13 +231,22 @@ def main(name):
             }
         )
     fixed, ground = [], arena_places.Land(run + "land.npz")
+    both = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
-            placed = json.load(file)
+            both.append(json.load(file))
+    walls = np.array([thing["at"][:2] for thing in sum(both, []) if thing.get("piece", "").startswith("Face")])
+    for placed in both:
         for thing in placed:
             if thing["kind"] == "wreck":
                 continue  # the game picks those for each match
             x, y, z, *turn = thing["at"]
+            if thing["piece"].startswith("Boulder"):
+                z = seat(ground, thing, x, y)
+            if thing["piece"].startswith("RoadScrap"):
+                around = [float(ground.at(x + dx, y + dy)) for dx in (-20, 0, 20) for dy in (-20, 0, 20)]
+                if max(around) - min(around) > 18 or np.hypot(*(walls - (x, y)).T).min() < 36:
+                    continue  # scrap doesn't stay on the ledge of a cliff, where it looked glued to the wall
             at = Matrix((turn[0:3], turn[3:6], turn[6:9])).to_4x4()
             at.translation = (x, y, z)
             if thing["piece"] == name:
@@ -267,15 +287,22 @@ def main(name):
         blocks += mine
     if stuck:
         raise ValueError(f"a small mech gets stuck under something on {name}")
+    with open(run + "looks.json") as file:
+        kinds = ["#" + "".join(f"{v:02x}" for v in color) for _, color in json.load(file)["kinds"]]
     with open(run + "pieces.json", "w") as file:
         json.dump(
             {
                 "colors": {
-                    "rock": hexed(look["loose"], "Rock"),
+                    # The layers and ledges of a rock have the colors of those in the cliffs of the ground.
+                    "rock": hexed(look["loose"], "Rock") if "loose" in GROUND[name] else kinds[arena_export.ROCK],
+                    "low": kinds[5],
+                    "band": kinds[10],
+                    "top": kinds[6],
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
-                    # The ledges of a rock, on a map that names a color for them in GROUND (looks.py).
-                    **({"top": hexed(look["top"], "Rock")} if "top" in look else {}),
+                    "ground": hexed(look["ground"], "Sand"),
+                    # Glacier Steps: the floors of the places and what was pressed into them are packed snow, not earth.
+                    **({"packed": "#8694ac"} if name == "glacier" else {}),
                 },
                 "models": listed,
                 "fixed": fixed,

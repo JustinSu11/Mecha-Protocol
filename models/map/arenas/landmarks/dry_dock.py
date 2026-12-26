@@ -4,13 +4,22 @@ Shipton's Arch in China, 1,200 feet: https://geology.utah.gov/map-pub/survey-not
 
 import math
 
+import bmesh
 import numpy as np
+from mathutils import Matrix, Vector
 from nature import Landmark, Rock
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 from small import *
 
-# Pale warm chalk like at Etretat, so the arch is the only light rock on the map. Beds of ochre run through it, and the salt
-# of the lost sea crusts its foot ("salt": None is the map's second ground).
-KINDS = {"rock": dict(code="#eabb8c"), "snow": dict(code="#cf8a62"), "salt": None}
+# Rose red rock like the cliffs of the map, as in the approved picture, in soft layers of a slightly darker rose. The salt of
+# the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
+KINDS = {"rock": dict(code="#f29496"), "bed": dict(code="#d67e83")}
+# The darker beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the foot.
+BEDS = ((-60, 90), (62, 6), (96, 3), (132, 9), (176, 4), (222, 8), (268, 5), (312, 6))
+def wavy(noise, x, y):
+    """How far the beds rise or sink at a place, so none is ruler straight."""
+    return (noise.rough(x / 130, y / 130, x * 0, 2) - 0.5) * 22 + (noise.rough(x / 40, y / 40, x * 0, 2) - 0.5) * 9 + x * 0.02
 
 
 def arch(w):
@@ -20,50 +29,84 @@ def arch(w):
     r.limb([(-200, 0, 235, 78), (-110, -4, 292, 50), (-20, -8, 306, 40), (66, -6, 286, 38), (132, 0, 226, 38), (166, 4, 140, 42), (182, 6, 40, 52), (192, 8, -60, 84)], 34, 1.25)
     r.limb([(352, 40, -60, 78), (346, 38, 40, 46), (338, 34, 130, 33), (330, 30, 196, 21), (326, 28, 232, 7)], 20, 1.1)
     r.warp(150, 24)
-    r.joints(52, 13)
-    # Stumps of ledges that broke off, and bites out of the span where blocks came down.
-    for x, y, z, far, size in ((-290, -40, 92, -30, 30), (-262, 30, 190, -24, 22), (236, -20, 84, 26, 24), (60, 40, 300, 22, 19)):
-        r.limb([(x - far, y, z, size), (x + far, y, z + 6, size * 0.55)], 10, 1.1)
+    r.joints(52, 9)
     for x, y, z, size in ((-128, -52, 340, 34), (30, 40, 344, 28), (-268, -86, 140, 30), (212, -56, 150, 24)):
         r.cut(np.sqrt((r.x - x) ** 2 + (r.y - y) ** 2 + (r.z - z) ** 2) - size, 4)
-    r.layers((10, 34), 8.5)
-    r.veins(95, 0.03, 11, 0.22)  # upright cracks that wander and end
-    r.wear(((90, 9.0), (30, 3.0), (11, 1.2)))
-    w.stone(r, most=52000)
-    # A bed is a skin a little proud of the rock between two heights, which waver.
-    height = r.z + (r.noise.rough(r.x / 130, r.y / 130, r.z * 0, 2) - 0.5) * 26 + r.x * 0.03
-    for kind, out, beds, most in (("snow", 2.0, ((68, 17), (158, 11), (252, 12)), 16000), ("salt", 3.0, ((-18, 44),), 8000)):
-        skin = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=12)
-        band = np.minimum.reduce([np.abs(height - middle) - half for middle, half in beds])
-        skin.d = np.maximum(r.d - out, band).astype(np.float32)
-        w.stone(skin, kind, most, 0)
+    # Hard beds stand out by a breath all round, soft rock between them is set back.
+    height = r.z + wavy(r.noise, r.x, r.y)
+    out = np.zeros(r.d.shape, np.float32)
+    for middle, half in BEDS[1:]:
+        out = np.maximum(out, np.clip((half - np.abs(height - middle)) / 3 + 0.5, 0, 1))
+    r.d += (0.7 - out * 2.0).astype(np.float32)  # hardly a step: the layers lie inside the outline
+    # No thin shelf or spike is left to stick out: the rock is shaved down and grown back.
+    r.d = nd.gaussian_filter(nd.minimum_filter(nd.maximum_filter(r.d, 5), 5), 0.7)
+    r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
+    r.wear(((90, 7.0), (34, 4.5), (13, 1.6)))
+    bedded(w, r)
     fallen(w)
 
 
+def bedded(w, r, most=44000):
+    """The arch as one surface, cut along the beds, so each color lies flush in it: the beds and the foot are the darker
+    rock."""
+    v, f = r.mesh(most)
+    dark, edge = r.shade(v)
+    rise = wavy(r.noise, v[:, 0], v[:, 1])
+    made = bmesh.new()
+    points = [made.verts.new((float(x), float(y), float(z + up))) for (x, y, z), up in zip(v, rise)]
+    for face in f:
+        made.faces.new([points[k] for k in face])
+    for middle, half in BEDS:
+        for z in (middle - half, middle + half):
+            parts = [*made.verts, *made.edges, *made.faces]
+            bmesh.ops.bisect_plane(made, geom=parts, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    bmesh.ops.triangulate(made, faces=made.faces[:])
+    made.verts.index_update()
+    flat = np.array([p.co for p in made.verts], np.float32)
+    faces = np.array([[p.index for p in face.verts] for face in made.faces])
+    made.free()
+    back = flat.copy()
+    back[:, 2] -= wavy(r.noise, flat[:, 0], flat[:, 1])
+    height = flat[faces, 2].mean(1)
+    bed = np.zeros(len(faces), bool)
+    for middle, half in BEDS:
+        bed |= np.abs(height - middle) < half
+    for kind, chosen in (("rock", ~bed), ("bed", bed)):
+        used, local = np.unique(faces[chosen], return_inverse=True)
+        near = cKDTree(v).query(back[used])[1]
+        w.stones.setdefault(kind, []).append((back[used], local.reshape(-1, 3), dark[near], edge[near], np.zeros(len(used))))
+    for middle, size in r.boxes(18.0):
+        w.solid.append({"shape": "Block", "size": [round(float(s), 2) for s in size], "frame": Matrix.Translation(middle.tolist())})
+
+
 def fallen(w):
-    """Blocks that came off the arch and lie at its feet."""
+    """Blocks that came off the arch and lie at its feet: a few big ones and many small ones around them."""
     pick = np.random.default_rng(17)
-    for heap, spots in enumerate(
-        (((-385, 50, 30), (-362, 98, 19), (-405, 4, 16)), ((280, 120, 24), (316, 140, 15)), ((452, -10, 22), (478, 26, 14)))
-    ):
-        low, high = np.min(spots, 0)[:2] - 60, np.max(spots, 0)[:2] + 60
-        ground = w.ground_at(float(spots[0][0]), float(spots[0][1]))
-        r = Rock((low[0], low[1], ground - 40), (high[0], high[1], ground + 80), 2.5, seed=20 + heap)
-        for x, y, size in spots:
-            z = w.ground_at(x, y) + size * 0.25
-            way = pick.uniform(0, math.tau)
-            dx, dy = math.cos(way) * size * 0.6, math.sin(way) * size * 0.6
-            r.limb([(x - dx, y - dy, z, size * 0.8), (x + dx, y + dy, z + size * 0.3, size * 0.62)], 3, 0.85)
-            for _ in range(5):  # broken faces, or it looks like a potato
+    feet = ((-220, 0, 130, 100), (188, 8, 95, 70), (350, 40, 90, 65))
+    for heap, (fx, fy, out_x, out_y) in enumerate(feet):
+        spots = []
+        for n in range(16):
+            way = math.tau * n / 16 + pick.uniform(-0.2, 0.2)
+            far = pick.uniform(1.0, 1.45)
+            size = pick.uniform(17, 25) if n % 5 == heap else pick.uniform(6, 13)
+            spots.append((fx + math.cos(way) * out_x * far, fy + math.sin(way) * out_y * far, size))
+        low, high = np.min(spots, 0)[:2] - 50, np.max(spots, 0)[:2] + 50
+        grounds = [w.ground_at(float(x), float(y)) for x, y, _ in spots]
+        r = Rock((low[0], low[1], min(grounds) - 30), (high[0], high[1], max(grounds) + 60), 2.5, seed=20 + heap)
+        for (x, y, size), ground in zip(spots, grounds):
+            # A slab with flat broken faces, sunk a third into the ground.
+            half = np.array((size, size * pick.uniform(0.6, 0.85), size * pick.uniform(0.45, 0.65)))
+            c, s = math.cos(a := pick.uniform(0, math.tau)), math.sin(a)
+            px, py, pz = r.x - x, r.y - y, r.z - (ground + half[2] * 0.35)
+            u, v = px * c + py * s, py * c - px * s
+            d = np.maximum.reduce([np.abs(u) - half[0], np.abs(v) - half[1], np.abs(pz + u * pick.uniform(-0.3, 0.3)) - half[2]])
+            for _ in range(3):
                 n = pick.normal(size=3)
                 n /= np.linalg.norm(n)
-                px, py, pz = r.x - x, r.y - y, r.z - z
-                flat = size * 0.55 - (px * n[0] + py * n[1] + pz * n[2])
-                r.cut(np.maximum(flat, np.sqrt(px**2 + py**2 + pz**2) - size * 1.7), 2)
-        r.warp(60, 8)
-        r.layers((8, 18), 3.0, (0.3, 0.2))
-        r.wear(((34, 3.0), (12, 1.2)))
-        w.stone(r, most=3000, solid=14.0)
+                d = np.maximum(d, px * n[0] + py * n[1] + pz * n[2] - size * 0.75)
+            r.add(d.astype(np.float32), 1.0)
+        r.wear(((30, 1.8), (11, 0.8)))
+        w.stone(r, "rock", most=5000, solid=14.0)
 
 
 def harbor(w):
@@ -86,6 +129,13 @@ def harbor(w):
     # Two freighters: one stepped on in the middle, one still whole.
     coaster(w, w.at(-6, -112, 14, 20), "teal", True)
     coaster(w, w.at(96, 74, 116, 16) @ turn(7, "X") @ move(0, 0, -0.8), "red")
+    # What a dried harbor leaves: the posts of older piers, buoys, and two hulls half in the sand.
+    for x, y, t in ((-44, -138, 24), (34, -96, 108), (158, -128, 62)):
+        w.put("old_posts", w.at(x, y, t, 8), "bone")
+    for x, y, t, paint in ((-30, -156, 40, "red"), (30, -132, 200, "ochre"), (118, -146, 320, "teal"), (-118, -232, 110, "red")):
+        w.put("buoy", w.at(x, y, t, 4), paint)
+    w.put("tug", w.at(-70, -108, 150, 10) @ turn(28, "X") @ move(0, 0, -1.8), "sage")
+    w.put("boat", w.at(168, -96, 35, 8) @ turn(-32, "X") @ move(0, 0, -1.3), "bone")
     w.put("quay_crane", w.at(40, -218, 20, 6), "ochre")
     w.put("quay_crane", w.at(140, -236, 130, 6) @ move(0, 0, 3.4) @ turn(90, "X"), "ochre")
     for i, (x, y, t) in enumerate(((-64, -160, 10), (-52, -150, 34), (-70, -146, 80), (150, -210, 15), (158, -198, 70), (10, -240, 5))):
@@ -111,7 +161,37 @@ def quay_edge(w):
         w.box("ochre", "steel", (0.8, 0.8, 0.25), move(x, 0, 1.42), (0.75, 0.75), cut=0.08, bare="b")
 
 
-own(quay, quay_edge)
+def old_posts(w):
+    """What is left of an old pier: two rows of worn posts with iron bands, some short, some leaning, and a slack rope."""
+    pick = w.random
+    tops = []
+    for i in range(5):
+        for y in (-1.6, 1.6):
+            high = pick.uniform(1.6, 5.2)
+            f = move(i * 3.4 - 6.8, y) @ turn(pick.uniform(-9, 9), "X") @ turn(pick.uniform(-9, 9), "Y") @ turn(pick.uniform(0, 90))
+            w.box("rusted", "calm", (0.8, 0.8, high + 1), f @ move(0, 0, high / 2 - 0.5), (0.72, 0.72), cut=0.2, bare="b")
+            w.box("slate", "steel", (0.82, 0.82, 0.25), f @ move(0, 0, high * 0.7), cut=0.08)
+            if y < 0:
+                tops.append(f @ Vector((0, 0, high * 0.85)))
+    for a, b in zip(tops, tops[1:]):
+        low = (a + b) / 2
+        low.z = max(0.15, low.z - 1.4)
+        w.bar("bone", "calm", a, low, 0.16)
+        w.bar("bone", "calm", low, b, 0.16)
+
+
+def buoy(w):
+    """A harbor buoy that came down with the water and lies tipped in the sand, with its chain."""
+    f = move(0, 0, 0.9) @ turn(64, "X")
+    w.tube("any", "calm", [(0.3, -1.6), (1.1, -0.9), (1.5, 0.0), (1.35, 0.5)], f, 10, 1, caps="calm")
+    w.tube("bone", "calm", [(1.35, 0.5), (1.0, 1.2)], f, 10, 1)
+    w.tube("any", "calm", [(1.0, 1.2), (0.45, 2.1), (0.3, 2.3)], f, 10, 1, caps="calm")
+    w.tube("slate", "steel", [(1.56, -0.12), (1.62, 0.04), (1.54, 0.2)], f, 10, 1)
+    for i in range(7):
+        w.box("slate", "steel", (0.75, 0.42, 0.18), move(0.3 * math.sin(i), -1.4 - i * 0.55, 0.08) @ turn(90 + 25 * math.sin(i * 2.3)) @ turn(90 * (i % 2), "X"), cut=0.07)
+
+
+own(quay, quay_edge, old_posts, buoy)
 
 
 def landmark():

@@ -1508,10 +1508,10 @@ def in_shade(land, x, y, z):
     return any(land.at(x + east / level * way, y + north / level * way) > z + 24 + way * up / level for way in range(CELL, 600, CELL))
 
 
-def put_cliffs(places, free=None):
+def put_cliffs(places, free=None, beside=160):
     """Rocks half sunk into the cliffs that players see, along their line and with level layers. Nothing of them comes out onto
     ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one. `free` is where
-    nothing else stands."""
+    nothing else stands, and `beside` how far from the middle of a lift none stands."""
     land, random = places.land, np.random.default_rng(17)
     ground = ground_of(land)
     smooth = ndimage.gaussian_filter(land.height.astype(np.float64), 4)
@@ -1521,7 +1521,7 @@ def put_cliffs(places, free=None):
     across, along = np.meshgrid(AXIS, AXIS)
     allowed &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 40) & (True if free is None else free)
     for x, y in land.pads:
-        allowed &= np.maximum(np.abs(across - x), np.abs(along - y)) > 160
+        allowed &= np.maximum(np.abs(across - x), np.abs(along - y)) > beside
     for x, y, *_ in land.sites:
         allowed &= np.hypot(across - x, along - y) > 300
     relief = ndimage.maximum_filter(land.height, 17) - ndimage.minimum_filter(land.height, 17)
@@ -1713,6 +1713,9 @@ BEAM, MAST = 1600, 171
 CAMERA_BACK, CAMERA_UP, CAMERA_TOP, MIDDLE = 80, 70, math.tan(math.radians(35 - 12)), math.radians(31.7)
 # The critic asked for 60 lines of light over the rocks, in a picture with 720.
 SHOWN = 60 / 720 * 2 * math.tan(math.radians(35))
+# A near wall in the first view: what all of the view full of it costs a way to look, and the share of it that does no harm, at
+# least this much or this much over the freest way.
+WALL_COST, WALL_FINE, WALL_MORE = 6, 0.08, 0.06
 
 
 def with_pieces(land, fixed):
@@ -1817,9 +1820,10 @@ class View:
         return seen / 16
 
 
-def look(land, fixed, goals=None):
+def look(land, fixed, goals=None, walls=None):
     """Which way the mech on each lift looks: at the light of a place, with a road and a free way ahead and no wall in its face. In
-    degrees to the left, from the east. `goals` are those of goals_of, unless the map has others."""
+    degrees to the left, from the east. `goals` are those of goals_of, unless the map has others. `walls` has for each lift and way
+    the share of the first view that is a near wall: a way with clearly more of it than the freest one counts only if all have."""
     height = with_pieces(land, fixed)
     lost = [
         (
@@ -1845,13 +1849,17 @@ def look(land, fixed, goals=None):
             near |= (high >= SEEN) & (aside <= 13)
         lights = np.max([view.light(*site[:3]) for site in land.sites], axis=0)
         good += 2 * lights
-        lit, faint, near = (ways & ~view.wall for ways in (lights > 0.95, lights > 0.6, near))
+        clear = ~view.wall
+        if walls is not None:
+            good -= WALL_COST * walls[index]
+            clear &= walls[index] <= max(walls[index][clear].min(initial=1) + WALL_MORE, WALL_FINE)
+        lit, faint, near = (ways & clear for ways in (lights > 0.95, lights > 0.6, near))
         if land.faces is not None:  # it keeps looking where it did, unless another way is clearly better
             good[int(land.faces[index] // 3) % len(WAYS)] += 1.2
         # A light to go to with a road that leads there comes first, then a light alone, then anything else that stands out, and
         # last a light that most matches hide.
         order = (lit & view.road, lit, near & view.road, near, faint)
-        wanted = next((ways for ways in order if ways.any()), np.ones(len(WAYS), bool))
+        wanted = next((ways for ways in order if ways.any()), np.ones(len(WAYS), bool) if walls is None else clear)
         best = int(np.where(wanted, good, -9).argmax())
         turns.append(best * 3)
         about = ("" if near.any() else " NOTHING") + ("" if view.road[best] else " NO ROAD")

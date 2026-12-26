@@ -3,7 +3,7 @@ by one and asks this again after each; mixes.py asks it for every wreck of a mat
 """
 
 import folders  # noqa: F401  first, it sets where the others are found
-import sys, math, time, importlib, warnings
+import sys, math, time, functools, importlib, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
@@ -228,12 +228,23 @@ def add(cs):
 # --- solids ---------------------------------------------------------------------------------------------------------
 def circles_of(w, M):
     """Circles that cover each solid box, so the measures know what blocks a view or a mech. What hangs high blocks neither."""
+    return circles_in(W.shapes(w), M)
+
+
+def circles_in(shapes, M):
+    """The same for boxes that stand at the frame M."""
     boxes = []
-    for b in W.shapes(w):
+    for b in shapes:
         m, size = M @ b["frame"], b["size"]
         sides = [m.to_3x3() @ Vector(v) for v in ((size[0], 0, 0), (0, size[1], 0), (0, 0, size[2]))]
         boxes.append((m @ Vector([-v / 2 for v in size]), sides, b["shape"] == "Cylinder"))
     return covering(boxes)
+
+
+@functools.cache
+def boxes_of(piece):
+    """The solid boxes of a wall or a dead mech in its own frame. One takes seconds to build, and a map has the same one several times."""
+    return W.shapes(W.FIXED[piece]())
 
 
 def solid_things(placed):
@@ -243,7 +254,14 @@ def solid_things(placed):
         if thing["kind"] == "wall":
             M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
             M.translation = Vector(at_[:3])
-            yield circles_of(W.FIXED[thing["piece"]](), M)
+            yield circles_in(boxes_of(thing["piece"]), M)
+        elif thing["piece"] in (
+            "Fin",
+            "Arch",
+        ):  # long ones: a circle would shut the way along them or leave their ends out
+            M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
+            M.translation = Vector(at_[:3])
+            yield circles_in(W.solids(thing["piece"], Matrix(), thing["scale"]), M)
         elif thing["kind"] == "boulder" and thing["scale"][0] * 45 >= 13:
             yield np.array([[at_[0], at_[1], thing["scale"][0] * 38, 0]])
 

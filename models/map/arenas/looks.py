@@ -12,22 +12,22 @@ road (a, b, wheel lines), second (kind, a, b, glow) for look == 1 and the height
 
 LOOKS = {
     "dry_dock": dict(
-        ground=("#e8a3b0", "#d68998"),
-        patch="#b0606f",
-        light="#f6cdd0",
-        rock=("#7c4038", "#c07d6e", "#4e2824", "#eab7ab"),
+        ground=("#d27a8c", "#ba6074"),
+        patch="#93485c",
+        light="#eaa9b2",
+        rock=("#7c3b4a", "#c57880", "#4e2432", "#eab7ab"),
         road=("#7d6a70", "#927d80", "#5f5056"),
-        second=("salt", "#d6c4bb", "#c2aea6", None),
+        second=("salt", "#d6a8ae", "#c4959c", None),  # a pink salt lake: white salt looked like snow
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
         trees="coral",
-        boulder="#ab6c62",
+        boulder="#b06a72",
     ),
     "glacier": dict(
         ground=("#dfeaf3", "#c6d9e8"),
         patch="#a5c2da",
         light="#f4f9fc",
-        rock=("#738eb9", "#738eb9", "#506382", "#dff2fa"),
+        rock=("#3f86b8", "#93cbe6", "#285f94", "#dff2fa"),
         road=("#6d8598", "#879dae", "#546b7e"),
         second=("ice", "#5598bc", "#3b7499", None),
         haze="#c4e0f2",
@@ -36,16 +36,16 @@ LOOKS = {
         boulder="#7d9bbf",
     ),
     "crevasse": dict(
-        ground=("#40644b", "#35543f"),
-        patch="#2f4c3a",
+        ground=("#4fae95", "#3b927f"),
+        patch="#2c7268",
         light="#8fd3ba",
-        rock=("#454056", "#797190", "#322d44", "#a69cb8"),
+        rock=("#44335f", "#8468ab", "#2c2145", "#b79fd4"),
         road=("#5a625f", "#717a76", "#434a48"),
         second=None,
         haze="#b4dcea",
         sun=("#fff2de", 250, 50),
         trees="crystal",
-        boulder="#665782",
+        boulder="#74599a",
     ),
     "fairground": dict(
         ground=("#8a6bbb", "#7557a2"),
@@ -53,7 +53,7 @@ LOOKS = {
         light="#ad92d6",
         rock=("#8f8471", "#d6c9ae", "#6b604e", "#efe5cd"),
         road=("#b59c74", "#c9b38c", "#8f7850"),
-        second=("water", "#327189", "#215872", None),
+        second=("water", "#1f5b5e", "#17474a", None),
         haze="#bcdcee",
         sun=("#ffe9c4", 225, 38),
         trees="autumn",
@@ -63,21 +63,21 @@ LOOKS = {
         ground=("#63ad30", "#4a9228"),
         patch="#357022",
         light="#9cc95a",
-        rock=("#988e81", "#c4baa7", "#766c63", "#d8d1c3"),
+        rock=("#a8916c", "#cbb893", "#746446", "#e4d6b4"),
         road=("#c4a878", "#d6bd90", "#a08456"),
         second=None,
         haze="#b6daf0",
         sun=("#fff4e0", 240, 48),
         trees="green",
-        boulder="#b8ad9a",
+        boulder="#c2ae88",
     ),
     "caldera": dict(
-        ground=("#3b3a3e", "#313034"),
+        ground=("#4a464c", "#3b383e"),
         patch="#252427",
         light="#656066",
-        rock=("#382e2e", "#735950", "#221c1d", "#9b7263"),
+        rock=("#4a403f", "#816b63", "#372f2f", "#a58477"),
         road=("#86584a", "#99695a", "#66423a"),
-        second=("lava", "#2a1c18", "#ff7a1c", "#ff6a14"),
+        second=("lava", "#46322c", "#ff7a1c", "#ff6a14"),
         haze="#b9d2e2",
         sun=("#fff0dc", 230, 46),
         trees="burnt",
@@ -87,35 +87,35 @@ LOOKS = {
         ground=("#a3a5a4", "#8b8f91"),
         patch="#6d7377",
         light="#c3c4be",
-        rock=("#514643", "#857166", "#342c2a", "#bfa77e"),
+        rock=("#3f4b58", "#7f8f9d", "#2a333d", "#c2b64e"),
         road=("#55585b", "#6a6d70", "#404346"),
         # The floor under the acid and its wet rim are dark. The acid itself is Neon tiles (ACID in pack.py).
         second=("acid", "#22330c", "#162208", "#22330c"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
-        trees="burnt",
+        trees="crusted",
         boulder="#6d7a86",
     ),
 }
 # The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
+# Justin approved the look of the seven maps on pictures on 2026-12-25, and one glance has to tell which map it
+# is. Critics later asked for calmer colors, and step by step three maps became the same brown desert. So these come from the
+# approved pictures: only change one if it moves toward them.
 GROUND = {
-    # The sand is a rose sand and the rock a warm red brown: candy pink beside maroon looked like a toy. In the next pictures
-    # the pink was still milky, so it's a step warmer and darker, and the pale salt stands out from it.
-    "dry_dock": dict(ground="#b47b71", road="#8a6458", rock="#8a4d2a"),
+    "dry_dock": dict(ground="#c97e8e", road="#94626c", rock="#9c5054"),  # rose salt sand under rose red rock
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
-    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
-    # Teal moss, dry dusty ways and gray rock with a touch of violet: as violet as the crystals, the rock hid them and all cover. The
-    # loose rocks are lighter and warmer than the walls, so cover stands out.
-    "crevasse": dict(ground="#40644f", road="#8a7a63", rock="#777179", loose="#858087"),
-    # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
-    "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
+    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb"),
+    "crevasse": dict(ground="#549c8a", road="#87806c", rock="#8473a4"),  # copper green moss, dusty ways, violet rock
+    # Lavender earth between cliffs of cream limestone.
+    "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#5b8535", road="#ac9870", rock="#a99d8b"),
+    "watch_hill": dict(ground="#629838", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
-    # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
-    "caldera": dict(ground="#4c4443", road="#92644c", rock="#7c665b"),
-    "slag_works": dict(ground="#908c83", road="#4c4845", rock="#665049"),
+    # Studio, and pale cold rock looked like concrete. The ways are a little darker than the ash, as on the approved picture, and
+    # loose rock and boulders are dark too: pale, they looked like loaves of bread.
+    "caldera": dict(ground="#565054", road="#48434a", rock="#a08f88", loose="#7d6e69"),
+    "slag_works": dict(ground="#969a9e", road="#5f6266", rock="#77744a"),  # gray slag, and rock with sulfur in it
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -155,17 +155,17 @@ LOADING = {
 
 # What dried up on the ground of each map lies in patches: the map's own color, a little lighter, with so much of another one in it.
 CRUST = {
-    "dry_dock": ("#efd0bc", 0.2),
+    "dry_dock": ("#f0cfd2", 0.2),
     "glacier": ("#a5c2da", 0.45),
-    "crevasse": ("#8a6c35", 0.16),  # dry grass and lichen, close to the moss (ochre() in pack.py)
+    "crevasse": ("#8a6c35", 0.06),  # dry grass and lichen, close to the moss (ochre() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),
-    "caldera": ("#69646a", 0.25),
+    "caldera": ("#74635a", 0.25),
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#8d7a66"}
+LEDGES = {"caldera": "#877874", "glacier": "#e3ecf3", "slag_works": "#a69c55"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -176,10 +176,10 @@ GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
-    "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
+    "crevasse": ("#c4ad52", "#4f9c86", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
-    "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
-    "caldera": ("#bca46c", "#938a60", "#a39282"),
+    "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
+    "caldera": ("#5f4c39", "#554c3d", "#6e625c"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
@@ -197,37 +197,75 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 
 # Later that day the whole map was still one pale cyan, so the three stand apart now: snow that is warm in the sun, cliffs that are
 # deeper and grayer blue with darker feet and snow on their ledges, and a lake darker than both. The ways lie between.
 # Old Fairground: the gravel at the cliffs showed as pink patches, and then as brown stains, so it's earth near the sand.
+# Rock, its dark layer (Slate), its pale one (Limestone) and its ledges (Basalt) come from the approved pictures, measured against
+# those from Roblox on 2026-12-26: there every cliff was a single color, darker and colder than approved.
 MEASURED = {
+    "dry_dock": {
+        "Rock": [142, 90, 80],
+        "Slate": [112, 64, 62],
+        "Limestone": [186, 138, 118],
+        "Basalt": [172, 116, 110],
+    },
+    "crevasse": {
+        "Rock": [94, 80, 110],
+        "Slate": [70, 58, 86],
+        "Limestone": [122, 106, 134],
+        "Basalt": [62, 112, 98],
+    },
+    "caldera": {
+        "Rock": [114, 96, 92],
+        "Slate": [78, 66, 66],
+        "Limestone": [136, 108, 94],
+        "Basalt": [112, 98, 94],
+    },
+    "slag_works": {
+        "Rock": [112, 112, 82],
+        "Slate": [78, 80, 70],
+        "Limestone": [146, 134, 66],
+        "Basalt": [140, 130, 74],
+    },
     "glacier": {
         "Snow": [155, 162, 176],
         # Patches stay near the snow, or the map looks like camouflage. The ways are what stands out.
         "Ground": [147, 155, 171],
         "Salt": [108, 120, 144],
         "Mud": [98, 110, 134],
-        "Rock": [90, 112, 146],
+        "Rock": [120, 142, 164],
         # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
-        "Slate": [80, 100, 134],
-        "Limestone": [118, 122, 134],  # a band of gray stone, so not all is one blue
-        "Basalt": [130, 142, 166],
+        "Slate": [84, 108, 138],
+        "Limestone": [150, 172, 190],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
+        "Basalt": [160, 170, 184],
         "Cobblestone": [86, 102, 132],
-        "Glacier": [30, 56, 88],
+        "Glacier": [20, 62, 82],  # the frozen lakes: darker and greener than any shade on snow
         # Rime around the lake and in its cracks, between the snow and the ice.
-        "Sandstone": [122, 143, 172],
+        "Sandstone": [138, 156, 180],
     },
-    # The earth a step darker and warmer than it was, so it stands against the sky. The ways, the trodden yards and the ground
-    # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and nearly
-    # as light as the earth: deep violet on pale sand looked like spilled paint.
+    # Old Fairground: lavender earth on the whole map, deeper and bluer where the flowers stand, and dusty where people walk.
     "fairground": {
-        "LeafyGrass": [94, 75, 98],
-        "Grass": [86, 68, 94],
-        "Ground": [120, 101, 78],
-        "Salt": [103, 85, 65],
-        "Mud": [88, 72, 55],
-        "Cobblestone": [108, 92, 72],
+        "LeafyGrass": [82, 65, 99],
+        "Grass": [78, 62, 96],
+        "Ground": [120, 101, 119],
+        "Salt": [128, 109, 113],
+        "Mud": [136, 117, 110],
+        "Cobblestone": [114, 97, 112],
+        "Rock": [166, 137, 105],
+        "Slate": [138, 112, 86],
+        "Limestone": [190, 163, 128],
+        "Basalt": [112, 84, 142],
     },
-    # Watch Hill: Roblox's grass showed a quarter lighter than leafy grass of the same color, as neon patches.
-    "watch_hill": {"Grass": [61, 80, 33]},
+    # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
+    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)
+    # there, and the meadow around it (123, 147, 97), so this one sits just under the brighter meadow of today.
+    "watch_hill": {
+        "Grass": [60, 82, 50],
+        "Rock": [160, 146, 120],
+        "Slate": [112, 102, 78],
+        "Limestone": [178, 164, 136],
+        "Basalt": [82, 116, 52],
+    },
 }
+# On these the ground's own green or purple grows over the ledges and tops of the rock, as on the approved pictures.
+CAPPED = ("crevasse", "fairground", "watch_hill")
 
 
 def linear(v):
@@ -279,13 +317,13 @@ def mixed(a, b, share):
 # The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
 # usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
-    "dry_dock": "#c4836a",
+    "dry_dock": "#c98784",
     "glacier": "#96b9f0",
-    "crevasse": "#8d7488",
+    "crevasse": "#857788",
     "fairground": "#d8b083",
-    "watch_hill": "#988d7c",
-    "caldera": "#88483a",
-    "slag_works": "#7c5a46",
+    "watch_hill": "#ae945f",
+    "caldera": "#857470",
+    "slag_works": "#a0964f",
 }
 
 # The maps whose ground is grass.
@@ -305,14 +343,15 @@ def usual(name):
     road = mixed(
         shaded(found["ground"], {"caldera": 1.3}.get(name, 0.78)),
         found["road"],
-        0.85 if name in MEADOW or name == "crevasse" else 0.4 if name == "caldera" else 0.35,
+        0.85 if name in MEADOW or name == "crevasse" else 0.65 if name == "caldera" else 0.35,
     )
     # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks and those in the cliffs have the color of the cliffs.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
     dust = found["ground"] if name in ("glacier", "dry_dock") else road
     more = {
         "band": mixed(rock, BANDS[name], 0.5),
-        "stone": mixed(rock, "#ffffff", 0.4),
+        # Cut stone as pale as elsewhere showed on The Caldera's cliffs as a white slab.
+        "stone": mixed(rock, "#ffffff", {"caldera": 0.15, "crevasse": 0.1}.get(name, 0.4)),
         "loose": found.get("loose", rock),
     }
     return found | more | {"rock": rock, "road": road, "dust": dust}
@@ -325,28 +364,36 @@ def own_kinds(name):
         ground, road, rock = found["ground"], found["road"], found["rock"]
         return {
             # Patches that stay near the moss, or it looks like camouflage. Only the roads stand out.
-            1: ("Ground", mixed(ground, CRUST[name][0], 0.12)),  # also the ragged rim of the dry drifts
-            6: ("Basalt", mixed(shaded(rock, 1.14), road, 0.12)),
+            1: ("Ground", mixed(ground, CRUST[name][0], 0.04)),  # also the ragged rim of the dry drifts
+            6: ("Basalt", shaded(rock, 1.05)),  # any paler, and the ledges looked like shelves
             # Soil and rubble at the foot of the cliffs, a little darker than the moss.
             9: ("Cobblestone", shaded(mixed(ground, rock, 0.2), 0.94)),
         }
+    if name == "glacier":
+        return {
+            # The beds of the cliffs in clear bands: deep blue ice, white firn and cyan ice, as on the face of a glacier. At their
+            # foot and on the floor, dark frozen bedrock and gravel.
+            5: ("Slate", "#3f6292"),
+            6: ("Basalt", "#cfe0ee"),
+            9: ("Cobblestone", "#646f82"),
+            10: ("Limestone", "#64aac6"),
+        }
     if name == "slag_works":
         ground = usual(name)["ground"]
-        oily = "#4a4036"
+        oily = "#565b60"
         return {
-            1: ("Ground", mixed(ground, oily, 0.12)),
-            # The layers of the cliffs: slag gray, and pale dust on the ledges and tops.
-            5: ("Slate", "#66544c"),
-            6: ("Basalt", "#80695a"),
-            # Cracked slag crust, and dark oily earth: with the pale ash three grounds that keep apart.
-            8: ("Sandstone", mixed(ground, "#76604f", 0.45)),
+            1: ("Ground", mixed(ground, oily, 0.08)),
+            # The layers of the cliffs: slag gray, and sulfur on the ledges and tops.
+            5: ("Slate", "#5e6361"),
+            6: ("Basalt", "#9d9556"),
+            # Sulfur dried along the acid and in the cracks of the ground, as at Dallol.
+            8: ("Sandstone", mixed(ground, "#c4a63e", 0.55)),
             # Pure oil in patches on the pale ash looked like the coat of a cow.
-            9: ("Cobblestone", mixed(ground, oily, 0.22)),
+            9: ("Cobblestone", mixed(ground, oily, 0.06)),
         }
     if name == "caldera":
-        # Two tones beside the black around the lava (ash() in lava.py): dark brown ash, and a dull burnt red toward the edge of
-        # the map. Both stay near the black, or the large shapes look like camouflage and no road shows between them.
-        return {1: ("Ground", "#554642"), 8: ("Sandstone", "#59433f")}
+        # One dark gray in three small steps (ash() in lava.py). A burnt red one looked like camouflage.
+        return {1: ("Ground", "#5b5456"), 8: ("Ground", "#605658")}
     if name == "dry_dock":
         found = usual(name)
         ground, rock = found["ground"], found["rock"]
@@ -357,7 +404,7 @@ def own_kinds(name):
             2: ("Mud", mixed(found["road"], ground, 0.12)),
             3: ("Salt", found["road"]),
             # Coarse gravel of dead coral.
-            9: ("Cobblestone", mixed(mixed(ground, rock, 0.4), "#c99478", 0.2)),
+            9: ("Cobblestone", mixed(mixed(ground, rock, 0.4), "#c98c8e", 0.2)),
         }
     if name not in MEADOW:
         return {}
@@ -365,7 +412,6 @@ def own_kinds(name):
     ground, road, rock = found["ground"], found["road"], found["rock"]
     if name == "fairground":
         return {
-            # The earth around the lavender is warm like the roads. With more of the lavender in it, it was pink.
             1: ("Ground", mixed(ground, road, 0.9)),
             3: ("Salt", mixed(ground, road, 0.97)),
             # The pale layers of the cliffs hardly differ from the rock. Lighter ones were a khaki stripe and mauve patches.
@@ -375,11 +421,13 @@ def own_kinds(name):
     return {
         # Trodden and dried grass stays near the meadow, or it lies on the hills in brown blotches.
         1: ("Ground", mixed(ground, road, 0.3)),
-        # Pale chalk in layers that hardly differ. A layer with the grass mixed in looked like green paint on the cliffs.
-        5: ("Slate", shaded(rock, 0.93)),
-        6: ("Basalt", shaded(rock, 1.09)),
+        # The layers of a chalk cliff, as at the Seven Sisters and in the Burren: cream chalk, dark bands with moss in them,
+        # pale ledges and a warm ochre bed.
+        5: ("Slate", mixed(shaded(rock, 0.82), "#5f6a34", 0.3)),
+        6: ("Basalt", shaded(rock, 1.07)),
+        10: ("Limestone", mixed(shaded(rock, 0.9), "#a88a52", 0.3)),
         # The darker meadows of the hollows.
-        7: ("LeafyGrass", mixed(shaded(ground, 0.9), "#3f6b34", 0.25)),
-        # Rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
-        9: ("Cobblestone", shaded(mixed(ground, rock, 0.55), 0.84)),
+        7: ("LeafyGrass", mixed(shaded(ground, 0.94), "#3f6b34", 0.15)),
+        # Mossy rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
+        9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.84)),
     }

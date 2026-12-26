@@ -12,9 +12,11 @@ if "bare" not in sys.argv:
     for file in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         fixed_ += json.load(open(RUN + file)) if os.path.exists(RUN + file) else []
 grid, fine = Now.grid, fine_raster(LC, fine_bare)
-for C in solid_things(fixed_):
+solid = list(solid_things(fixed_))
+for C in solid:
     keep(C)
-    grid, fine = raster(C, grid), fine_raster(C, fine)
+circles_all = [circle for C in solid for circle in C]
+grid, fine = raster(circles_all, grid), fine_raster(circles_all, fine)
 room, big, lifts_ok, near = reach(grid)
 way, used = ways(big)
 LIMIT = np.maximum(way0 * 1.25 + 100, way + 60)

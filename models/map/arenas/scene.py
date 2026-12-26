@@ -446,30 +446,36 @@ def add_mesh(name, verts, quads, mat, smooth=False):
     return o
 
 
-def lava_tiles():
-    """The pools of lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
+def crusted(name, color, crust, thin):
+    """What glows under the plates of its crust (pool_crust.py)."""
+    k = Nodes(name)
+    code = lambda rgb: lin("#" + "".join(f"{v:02x}" for v in rgb))
+    at = k.n("ShaderNodeVectorMath", {0: k.n("ShaderNodeNewGeometry").outputs["Position"]}, operation="SCALE")
+    at.inputs["Scale"].default_value = 1 / crust["wide"]
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/PoolCrust.png", check_existing=True)
+    plates = k.n("ShaderNodeTexImage", {0: at.outputs[0]}, image=image)
+    over = k.mul(plates.outputs["Alpha"], 1 - crust["clear"] - thin)
+    shown_ = k.mix(1.0, plates.outputs["Color"], code(crust["color"]), "MULTIPLY")
+    return k.finish(k.mix(over, code(color), shown_), 0.8, 0.0, glow=k.inv(over), glow_color=code(color))
+
+
+def pool_tiles():
+    """Acid and lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
     with open(f"{OUT}/looks.json") as file:
         pool = json.load(file).get("pool") or {}
-    made, tones = {}, pool.get("tones")
-    for x, y, wide, deep, level, tone, *turned in pool.get("tiles", ()):
+    made = {}
+    for x, y, wide, deep, level, hot, *turned in pool.get("tiles", ()):
         turned = math.radians(turned[0]) if turned else 0.0
-        if tones and tones[tone][2]:  # a disc
-            outline = [(wide / 2 * math.cos(k * math.pi / 8), deep / 2 * math.sin(k * math.pi / 8)) for k in range(16)]
-        else:
-            outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
+        outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
         c, s = math.cos(turned), math.sin(turned)
-        made.setdefault(tone, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
-    for tone, faces in made.items():
-        color, material = tones[tone][:2] if tones else (pool["hot" if tone else "color"], "Neon")
-        code = "#" + "".join(f"{v:02x}" for v in color)
-        if material != "Neon":
-            code = shown(code)
+        made.setdefault(hot, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
+    for hot, faces in made.items():
         corners = [p for face in faces for p in face]
         add_mesh(
-            f"lava{tone}",
+            f"pool{hot}",
             corners,
             np.arange(len(corners)).reshape(-1, len(faces[0])),
-            flat_mat(code, 0.6, glow=1.0 if material == "Neon" else 0.0, name=f"lava{tone}"),
+            crusted(f"pool{hot}", pool["hot" if hot else "color"], pool["crust"], 0.35 * hot),
         )
 
 
@@ -848,7 +854,7 @@ MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 def things():
     flora = module("flora", folders.HERE / "flora.py")
     lm = importlib.import_module(MAP)  # in landmarks/
-    listed = []
+    listed, waiting = [], []  # everything gets put down at the end: take() goes through all objects each time
     for path in (f"{OUT}/fixed.json", f"{OUT}/open.json"):
         if os.path.exists(path):
             listed += json.load(open(path))
@@ -856,7 +862,7 @@ def things():
         STONES.update(getattr(lm, "KINDS", {}))
         PIECES[MAP] = take(lm.landmark)
         if not any(it["piece"] == MAP for it in listed):
-            put(PIECES[MAP], landmark_frame())
+            waiting.append((PIECES[MAP], landmark_frame()))
             INFO["landmark"] = landmark_frame()
     boulder = None
 
@@ -868,7 +874,7 @@ def things():
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
             return take(lambda: W.lift_frame(int(name[-1])))
-        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face", "Stack")):
+        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face", "Stack", "Fin", "Arch")):
             if boulder is None:
                 boulder = loose_rock()
                 before = set(bpy.data.objects)
@@ -879,6 +885,13 @@ def things():
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
+        if name.startswith("Meadow"):  # the straw of a clump in the color of the map's bushes (pieces.py)
+            if name not in PIECES:
+                straw = make("Grass1")[0][0].copy()
+                straw.materials.clear()
+                straw.materials.append(flat_mat(PLANTS[MAP][1], 0.95, name=name, grain=0.12))
+                PIECES[name] = [(straw, Matrix())]
+            return PIECES[name]
         if name in PLANTED or name in MARKS:
             colors = dict(
                 zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2]))
@@ -937,7 +950,7 @@ def things():
                 for (thing, frame, paint), at in zip(here.props, under)
             ]
             here.meshes = {}
-            put(take(lambda: here), M)
+            waiting.append((take(lambda: here), M))
             continue
         if name.startswith("Tree:"):  # groves share their leaves' color
             name = f"{name}:{flora.grove(a[0], a[1])}"
@@ -958,12 +971,14 @@ def things():
                     data.materials.append(grounded(paint, **it["ground"]))
                     PIECES[key].append((data, at))
             name = key
-        put(PIECES[name], M)
+        waiting.append((PIECES[name], M))
         if name == MAP:
             INFO["landmark"] = M
     if "landmark" not in INFO and lm:
-        put(PIECES[MAP], landmark_frame())
+        waiting.append((PIECES[MAP], landmark_frame()))
         INFO["landmark"] = landmark_frame()
+    for piece, M in waiting:
+        put(piece, M)
     INFO["count"] = len(listed)
 
 
@@ -1649,7 +1664,7 @@ def main():
         eyes.append((x, y, turned))
     terrain(eyes)
     lift_plates()
-    lava_tiles()
+    pool_tiles()
     sky()
     things()
     stadium()

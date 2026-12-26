@@ -19,10 +19,10 @@ from looks import mixed, usual
 BITS = {
     "dry_dock": ("chip", "Limestone", "#d9b9a4"),
     "glacier": ("chip", "Glacier", "#b9d3e2"),
-    "crevasse": ("shard", "Slate", "#8b78a8"),
+    "crevasse": ("shard", "Slate", "#b595d8"),
     "fairground": ("leaf", "Fabric", "#b8682c"),
-    "watch_hill": ("chip", "Limestone", "#c9c4b4"),
-    "caldera": ("chip", "Basalt", "#7c4a3c"),
+    "watch_hill": ("chip", "Limestone", "#c6b48c"),
+    "caldera": ("chip", "Basalt", "#4b4244"),
     "slag_works": ("leaf", "CorrodedMetal", "#8a5636"),
 }
 # How wide a carpet is, in studs of the plan: 110 in the game. A stone goes this deep, or it hovers over a hollow.
@@ -118,6 +118,90 @@ def carpets(name):
                 [
                     (rocks.finished(f"{title}_stones", stones), "Rock", loose),
                     (rocks.finished(f"{title}_{kind}", bits), material, color),
+                ],
+            )
+        )
+    return made + (lavender() if name == "fairground" else [])
+
+
+def needle(ball, foot, top, wide):
+    """A thin stalk or leaf: three sides from its foot to a point."""
+    ring = [
+        ball.verts.new((foot[0] + wide * math.cos(a), foot[1] + wide * math.sin(a), foot[2])) for a in (0, 2.09, 4.19)
+    ]
+    tip = ball.verts.new(top)
+    for i in range(3):
+        ball.faces.new((ring[i], ring[(i + 1) % 3], tip))
+
+
+def head(ball, pick, foot, long, wide, bend):
+    """A slim, slightly bent head of flowers: it swells above its foot and runs out in a point."""
+    low = ball.verts.new(foot)
+    turned = pick.uniform(0, 2)
+    ring = [
+        ball.verts.new(
+            (
+                foot[0] + bend[0] * 0.3 + wide * math.cos(turned + a),
+                foot[1] + bend[1] * 0.3 + wide * math.sin(turned + a),
+                foot[2] + long * 0.4,
+            )
+        )
+        for a in (0, 2.09, 4.19)
+    ]
+    tip = ball.verts.new((foot[0] + bend[0], foot[1] + bend[1], foot[2] + long))
+    for i in range(3):
+        ball.faces.new((ring[(i + 1) % 3], ring[i], low))
+        ball.faces.new((ring[i], ring[(i + 1) % 3], tip))
+
+
+# GroundCover.luau draws the carpet of a meadow this much larger than its mesh. So the mesh is that much smaller, and
+# open_ground.py places it that much larger.
+MEADOW_GROWN = 2.6
+
+
+def lavender():
+    """Three patches of lavender in flower, about 40 studs of the plan wide (100 in the game): clumps of thin stalks with a
+    slim head on each and fine gray-green leaves at their foot, 4 to 10 game studs high, dense in the middle and ragged at
+    the edge. The stalks go deep, so that no head floats where the ground dips. pieces.py gives a name that starts with
+    Meadow to the meadows around the camera too (GroundCover.luau)."""
+    made = []
+    for k in range(3):
+        pick = random.Random(940 + k)
+        small = 1 / MEADOW_GROWN
+        leaves, dark, pale = bmesh.new(), bmesh.new(), bmesh.new()
+        spots = []
+        while len(spots) < 18:
+            far, way = 21 * pick.random() ** 0.7, pick.uniform(0, math.tau)
+            x, y = far * math.cos(way), far * math.sin(way) * 0.8
+            if all((x - a) ** 2 + (y - b) ** 2 > 14 for a, b in spots):
+                spots.append((x, y))
+        for number, (x, y) in enumerate(spots):
+            edge = math.hypot(x, y) / 21
+            size = pick.uniform(0.7, 1.4) * (1.1 - 0.35 * edge)
+            flower = dark if number % 3 else pale
+            for i in range(12):
+                way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 12)
+                ox, oy = math.cos(way) * out, math.sin(way) * out
+                high = size * (3.3 - 0.9 * out**2) * pick.uniform(0.82, 1.15)
+                top = (x + ox * 1.8 * size, y + oy * 1.8 * size, high)
+                needle(leaves, (x + ox * 0.4, y + oy * 0.4, -2.0), top, 0.13)
+                neck = (top[0], top[1], top[2] - 0.15)
+                head(flower, pick, neck, size * pick.uniform(1.2, 1.7), 0.42 * size, (ox * 0.45, oy * 0.45))
+            for i in range(8):
+                way = i * math.tau / 8 + pick.uniform(-0.3, 0.3)
+                far = size * pick.uniform(1.0, 2.1)
+                tip = (x + math.cos(way) * far, y + math.sin(way) * far, size * pick.uniform(0.6, 1.3))
+                needle(leaves, (x, y, -0.8), tip, 0.28)
+        for ball in (leaves, dark, pale):
+            bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
+        title = f"Meadow{4 + k}"
+        made.append(
+            (
+                title,
+                [
+                    (rocks.finished(f"{title}_leaves", leaves), "Fabric", "#8b9478"),
+                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#806ab4"),
+                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a795d2"),
                 ],
             )
         )

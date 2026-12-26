@@ -522,6 +522,8 @@ DUST, DULL = (0.16, 0.135, 0.112), 0.4
 # How much darker than white the painted places are. From afar Roblox mixes them with the glass, the tires and the rust, and in such a
 # mix a part of the picture stays without the tint. In white that part made the cars glitter.
 PALE = 0.26
+# The dust that cakes on glass, tires and sills, and how much of them it covers.
+MUD, CAKED = (0.43, 0.385, 0.33), 0.5
 
 
 def _views():
@@ -1078,6 +1080,9 @@ def cars_sheet():
     dusty = np.sqrt(colors[..., :3] ** 2 + np.array(DUST) ** 2)
     colors[..., :3] += bare * (np.where(dusty > DULL, DULL + 0.55 * (dusty - DULL), dusty) - colors[..., :3])
     colors[..., :3] *= 1 - PALE * colors[..., 3:]
+    # From 1,000 studs away one car is three pixels high. With nearly black sills under pale doors a stack was striped noise, for the
+    # critics of six maps out of seven (2026-12-26). So what isn't painted is half as far from the paint.
+    colors[..., :3] += bare * CAKED * (np.array(MUD) - colors[..., :3])
     return colors, bumps
 
 

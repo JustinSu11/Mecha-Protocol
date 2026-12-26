@@ -386,9 +386,9 @@ if TREES:
     ij = np.argwhere(free[::4, ::4]) * 4
     p = want_[ij[:, 0], ij[:, 1]]
     p = p / p.sum()
-    total = {"burnt": 240, "crystal": 300, "coral": 280}.get(TREES) or int(rnd.integers(420, 480))
+    total = {"burnt": 240, "crusted": 240, "crystal": 300, "coral": 280}.get(TREES) or int(rnd.integers(420, 480))
     loners = total // 12
-    top = 1 if TREES in ("snow", "burnt") else 2
+    top = 1 if TREES in ("snow", "burnt", "crusted") else 2
     bins = {}
     TALL = GROWN.get(TREES, 0.2)
 
@@ -531,6 +531,7 @@ for e in trees:
             green=(25, 95, 30),
             snow=(30, 90, 80),
             burnt=(10, 10, 10),
+            crusted=(10, 10, 10),
             crystal=(200, 90, 230),
             coral=(240, 140, 60),
         )[TREES],
