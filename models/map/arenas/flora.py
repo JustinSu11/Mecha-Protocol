@@ -222,36 +222,60 @@ def bough(t, root, way, long, wide, droop, snowy):
         t.add("snow", [top + lift * 1.7, *lips, *foot], faces)
 
 
+def frond(t, root, way, long, wide, droop, snowy):
+    """One hanging frond of a fir: a ragged blade with a ridge along it, green on top, blue-green below, and the snow on it."""
+    r = t.r
+    out, side = Vector((math.cos(way), math.sin(way), 0)), Vector((-math.sin(way), math.cos(way), 0))
+
+    def at(u, v):
+        return root + out * (long * u) + side * (wide * v) + Vector((0, 0, -droop * u * u - abs(v) * wide * 0.45))
+
+    ragged = [(0.24, 0.75), (0.36, 0.36), (0.6, 1.0), (0.68, 0.34)]
+    ring = [root]
+    ring += [at(u + r.uniform(-0.05, 0.05), -v * r.uniform(0.7, 1.25)) for u, v in ragged]
+    ring += [at(r.uniform(0.92, 1.1), r.uniform(-0.15, 0.15))]
+    ring += [at(u + r.uniform(-0.05, 0.05), v * r.uniform(0.7, 1.25)) for u, v in ragged[::-1]]
+    m = len(ring)
+    top, under = at(0.42, 0) + Vector((0, 0, wide * 0.4)), at(0.42, 0) - Vector((0, 0, wide * 0.3))
+    t.add("leaf", [top, *ring], [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)])
+    t.add("leaf2", [under, *ring], [[0, 1 + (k + 1) % m, 1 + k] for k in range(m)])
+    if snowy:
+        lift, reach = Vector((0, 0, wide * 0.14)), r.uniform(0.55, 0.82)
+        lips = [top.lerp(p, reach if k % 2 else reach * 0.75) + lift for k, p in enumerate(ring)]
+        t.add("snow", [top + lift * 2.4, *lips], [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)])
+
+
 def pine(seed, height, width, tiers, lean, bare=0.0):
-    """A fir of the far north, as heavy and uneven as the old spruces under snow in Finnish Lapland (Riisitunturi): branches of
-    unlike lengths in loose whorls, some missing. `bare` is the share of the branches that broke off on one side."""
+    """A fir of the far north, as heavy and uneven as the old spruces under snow in Finnish Lapland (Riisitunturi): many whorls of
+    hanging fronds of unlike lengths, some missing. `bare` is the share of the fronds that broke off on one side."""
 
     def make():
         t = Tree(seed)
         r, H = t.r, height
         t.tube(
-            [(0, 0, -4), (0, 0, 2), (lean * H * 0.2, 0, H * 0.3), (lean * H, 0, H * 0.9)],
-            [H * 0.066, H * 0.05, H * 0.034, H * 0.008],
-            7,
-            flare=0.7,
+            [(0, 0, -6), (0, 0, 3), (lean * H * 0.2, 0, H * 0.3), (lean * H, 0, H * 0.9)],
+            [H * 0.062, H * 0.044, H * 0.032, H * 0.008],
+            9,
+            flare=0.9,
         )
         for i in range(tiers):
             f = i / (tiers - 1)
-            z = H * (0.2 + 0.66 * f)
-            R = H * width * (1 - 0.66 * f) * r.uniform(0.82, 1.18)
-            count, turned = 7 if i < tiers - 2 else 5, r.uniform(0, TAU)
+            z = H * (0.17 + 0.73 * f)
+            R = H * width * (1 - 0.8 * f) * r.uniform(0.85, 1.15)
+            count, turned = max(6, round(10 - 4 * f)), i * 2.4 + r.uniform(-0.3, 0.3)
             for k in range(count):
-                way = turned + TAU * k / count + r.uniform(-0.25, 0.25)
+                way = turned + TAU * k / count + r.uniform(-0.22, 0.22)
                 if math.cos(way - 1.3) > 0.2 and r.random() < bare:
                     continue
-                root = Vector((lean * H * z / H, 0, z + r.uniform(-0.035, 0.035) * H))
-                long = R * r.uniform(0.68, 1.22)
-                bough(t, root, way, long, long * r.uniform(0.34, 0.44), long * r.uniform(0.2, 0.42), r.random() < 0.88)
-        # the tip: a few short branches stand up
-        for k in range(4):
-            root = Vector((lean * H * 0.92, 0, H * 0.9))
-            bough(t, root, k * TAU / 4 + seed, H * 0.07, H * 0.04, H * 0.035, k % 2 == 0)
-        t.tube([(lean * H * 0.9, 0, H * 0.86), (lean * H, 0, H * 1.02)], [H * 0.03, H * 0.004], 6, role="leaf")
+                root = Vector((lean * H * z / H, 0, z + r.uniform(-0.02, 0.02) * H))
+                long = R * r.uniform(0.7, 1.2)
+                wide = long * r.uniform(1.6, 2.1) / count + H * 0.008
+                frond(t, root, way, long, wide, long * r.uniform(0.25, 0.55), r.random() < 0.85)
+        # the tip: a few short fronds stand up
+        for k in range(5):
+            root = Vector((lean * H * 0.93, 0, H * 0.93))
+            frond(t, root, k * TAU / 5 + seed, H * 0.06, H * 0.02, H * 0.035, k % 2 == 0)
+        t.tube([(lean * H * 0.9, 0, H * 0.88), (lean * H, 0, H * 1.03)], [H * 0.026, H * 0.003], 6, role="leaf")
         return t.meshes()
 
     return make
@@ -614,7 +638,7 @@ KINDS = {
     "autumn": [A, B, C],
     # Watch Hill: an oak, a poplar, a low wide tree and a dead one (chalk_trees in open_ground.py).
     "green": [oak(31, 58, 1.0), poplar(7, 84), oak(44, 42, 1.25), bare_tree(19, 56)],
-    "snow": [pine(5, 86, 0.27, 7, 0.015), pine(9, 60, 0.36, 5, -0.03), pine(14, 74, 0.22, 7, 0.06, bare=0.75)],
+    "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
     "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
@@ -628,7 +652,7 @@ _green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
-    "snow": {"wood": "#4a362c", "leaf": "#2f5a48", "leaf2": "#17332e", "snow": "#e6eef8"},
+    "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#c99ce2", "snow": "#8c44c4", "leaves": _crystal},
     "coral": {"wood": "#cdbba6", "leaves": _coral},

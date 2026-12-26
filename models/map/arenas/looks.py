@@ -333,6 +333,15 @@ def own_kinds(name):
             # Soil and rubble at the foot of the cliffs, a little darker than the moss.
             9: ("Cobblestone", shaded(mixed(ground, rock, 0.2), 0.94)),
         }
+    if name == "glacier":
+        return {
+            # The beds of the cliffs in clear bands: deep blue ice, white firn and cyan ice, as on the face of a glacier. At their
+            # foot and on the floor, dark frozen bedrock and gravel.
+            5: ("Slate", "#3f6292"),
+            6: ("Basalt", "#cfe0ee"),
+            9: ("Cobblestone", "#646f82"),
+            10: ("Limestone", "#64aac6"),
+        }
     if name == "slag_works":
         ground = usual(name)["ground"]
         oily = "#4a4036"

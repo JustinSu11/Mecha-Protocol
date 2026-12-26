@@ -15,6 +15,7 @@ from small import *
 # a thick round lip. A thin one broke into loose slivers.
 CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 36), (12, 242, 30), (-50, 284, 27), (-112, 296, 26), (-162, 280, 27), (-194, 248, 24), (-206, 218, 14)]
 FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
+HIGH = 1.38  # how much higher than the lines above it stands, on the same ground
 
 
 # Banded ice as in the striped icebergs off Antarctica: dark, clear old ice with pale seams of frozen melt water that run up the
@@ -23,10 +24,10 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 # frozen waves of Lake Michigan.
 KINDS = {
     "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
-    "rock": dict(code="#2f6c9f"),
+    "rock": dict(code="#3a7fb0"),
     "lip": dict(code="#5aa6c8", rough=0.25, grain=0.1),
     "layer": dict(code="#a9d8e6", rough=0.3, grain=0.1),
-    "deep": dict(code="#1b4a70", rough=0.1, grain=0.1),
+    "deep": dict(code="#2c689b", rough=0.1, grain=0.1),
 }
 
 
@@ -46,12 +47,12 @@ def faceted(rock, wide, high, seed):
 
 
 def wave(w):
-    r = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
+    r = Rock((-330, -258, -40), (330, 270, 480), 3.0, seed=31)
     along = (r.x + 330) / 660
     # It grows toward one end, where it broke off: there one looks into the hollow under it.
     tall = 0.3 + 0.7 * smoothstep(-0.04, 0.74, along) + 0.03 * np.sin(r.x / 31) + 0.02 * np.sin(r.x / 13 + 2)
     y = (r.y - 40 * np.sin(r.x / 190) - 14 * np.sin(r.x / 74 + 1)) / tall
-    z = np.where(r.z > 0, r.z / tall, r.z)
+    z = np.where(r.z > 0, r.z / (tall * HIGH), r.z)
     done = np.zeros(r.d.shape, np.float32)  # how far along the curl the nearest part of it is, 1 at its tip
     for line in (CURL, FLOOR):
         for k, ((y0, z0, r0), (y1, z1, r1)) in enumerate(zip(line, line[1:])):
@@ -71,12 +72,21 @@ def wave(w):
         high = 0.3 + 0.7 * float(smoothstep(-0.04, 0.74, (x + 330) / 660))
         back = 40 * math.sin(x / 190) + 14 * math.sin(x / 74 + 1)
         long = high * (20 + 80 * abs(math.sin(x / 41)) ** 3 + r.random.uniform(0, 26))
-        long = min(long, 232 * high - 20 - 105)  # a mech walks under them
+        long = min(long * HIGH, 232 * high * HIGH - 20 - 125)  # a mech walks under them
         wide = 6 + max(long, 0) / 11
-        top = -200 * high + back + r.random.uniform(-6, 6), 236 * high
+        top = -200 * high + back + r.random.uniform(-6, 6), 236 * high * HIGH
         if long > 12:
             r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 16 - long * 0.5, wide * 0.6), (x + 2, top[0] - 2, top[1] - 16 - long, 2.6)], 8)
         x += wide * r.random.uniform(1.5, 2.6)
+    # Foam on the crest: knots of unlike sizes along the top of the lip, each with a smaller one that falls forward.
+    x = -286.0
+    while x < 270:
+        high = 0.3 + 0.7 * float(smoothstep(-0.04, 0.74, (x + 330) / 660))
+        back = 40 * math.sin(x / 190) + 14 * math.sin(x / 74 + 1)
+        size = high * r.random.uniform(9, 21)
+        y, top = -150 * high + back, 318 * high * HIGH
+        r.limb([(x, y + 14, top - 8, size * 0.8), (x + 6, y - 18, top + size * 0.25, size), (x + 10, y - 46, top - 22, size * 0.35)], 9)
+        x += size * r.random.uniform(1.6, 2.6)
     faceted(r, 30, 2.2, 77)
     r.wear(((60, 2.0),))
     broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 44
@@ -117,11 +127,16 @@ def ice(w, r, done, flow):
         paint[end] = "rock"
         paint[end & (((broad + speck * 8) % 21 < 6) & (depth < 60))] = "layer"
     # Deep inside the hollow, on what faces into it.
-    into = (-60 - y) * out[:, 1] + (95 - z) * out[:, 2]
-    paint[(np.hypot(y + 60, z - 95) + speck * 80 < 165) & (into > 0) & ~end] = "deep"
+    into = (-60 - y) * out[:, 1] + (95 * HIGH - z) * out[:, 2]
+    hollow = (np.hypot(y + 60, z / HIGH - 95) + speck * 80 < 165) & (into > 0) & ~end
+    paint[hollow] = "deep"
+    # Three pale beds run through the hollow, as the layers of old ice do.
+    bed = z / HIGH + 16 * np.sin(x / 80) + 0.12 * y + speck * 16
+    for low, wide, kind in ((34, 17, "lip"), (100, 19, "layer"), (170, 17, "lip")):
+        paint[hollow & (bed > low) & (bed < low + wide)] = kind
     # Snow lies where the ice is flat enough, and as foam along the lip. It hangs over in tongues between the ridges.
-    lies = (out[:, 2] + speck * 0.5 > 0.82) & (z > 90)
-    foam = (far + speck * 0.3 > 0.76) & (z > 150) & (out[:, 2] > -0.05)
+    lies = (out[:, 2] + speck * 0.5 > 0.82) & (z > 90 * HIGH)
+    foam = (far + speck * 0.3 > 0.76) & (z > 150 * HIGH) & (out[:, 2] > -0.05)
     paint[(lies & (far > 0.2)) | foam] = "snow"
     for kind in KINDS:
         mine = f[paint == kind]
@@ -199,8 +214,6 @@ def station(w):
     w.put("bent_mast", w.at(56, -140, 200, 2), "red")
     for x, y in ((-90, -124), (0, -124), (60, -100), (-140, -146)):
         crates(w, w.at(x, y, 0, 3), 9, 8)
-    w.tracks([(-230, -210, 0), (-110, -112, 0), (-40, -128, 0), (22, -100, 0), (100, -132, 0), (230, -170, 0)], 20, 11)
-    w.tracks([(-60, -300, 0), (-46, -170, 0), (-96, -98, 0), (-110, -20, 0)], 20, 11)
 
 
 def landmark():
