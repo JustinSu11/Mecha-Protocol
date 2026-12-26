@@ -276,6 +276,36 @@ def drifts(land):
     return out[:-1, :-1]
 
 
+def ways(land):
+    """Where the turf of the chalk hills is worn down to the pale earth: along every road, under each village, and on a track
+    from each village to the nearest road. So a pilot reads from a lift where the ways go. The edges are ragged."""
+    axis = np.linspace(-3200, 3200, len(land["h"]))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(x.shape, size, seed)
+    ragged = noise(60, 101) * 4 + noise(18, 102) * 2.5
+    points = np.c_[x.ravel(), y.ravel()]
+    roads = land["roads"]
+    off, which = cKDTree(roads[:, :2]).query(points, workers=-1)
+    off, which = off.reshape(x.shape), which.reshape(x.shape)
+    worn = off + ragged < np.where(roads[which, 3] > 0, 13, 19)
+    tracks = []
+    for at_x, at_y, turned, left, front, right, back in land["yards"]:
+        c, s = np.cos(turned), np.sin(turned)
+        u, v = (x - at_x) * c + (y - at_y) * s, (y - at_y) * c - (x - at_x) * s
+        u, v = (u - (left + right) / 2) / ((right - left) * 0.44), (v - (front + back) / 2) / ((back - front) * 0.44)
+        worn |= u**4 + v**4 + noise(30, 103) * 0.22 + noise(10, 104) * 0.12 < 1
+        goal = roads[np.hypot(roads[:, 0] - at_x, roads[:, 1] - at_y).argmin(), :2]
+        if np.hypot(*(goal - (at_x, at_y))) < 600:
+            share = np.linspace(0, 1, 90)[:, None]
+            bend = np.array((at_y - goal[1], goal[0] - at_x)) * 0.12
+            tracks.append((at_x, at_y) + share * (goal - (at_x, at_y)) + np.sin(share * np.pi) * bend)
+    if tracks:
+        worn |= cKDTree(np.concatenate(tracks)).query(points, workers=-1)[0].reshape(x.shape) + ragged < 10
+    if len(land["pads"]):
+        worn &= cKDTree(land["pads"]).query(points, workers=-1)[0].reshape(x.shape) > 125
+    return worn
+
+
 def planted(run, land):
     """What grows around the villages and groves, added to open.json: hedges of bushes behind and beside each stop of the show,
     and trees of many sizes with young ones strayed from the edge of each grove."""
@@ -526,8 +556,9 @@ def main(name):
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)
     if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground
-        land["second"] = meadows(land)
-        land["stains"] = drifts(land)
+        worn = ways(land)
+        land["second"] = meadows(land) & ~worn
+        land["stains"] = np.where(worn[:-1, :-1], arena_export.ROAD, drifts(land)).astype(np.uint8)
         planted(run, land)
         np.savez(run + "land.npz", **land)
 

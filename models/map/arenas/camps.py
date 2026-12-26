@@ -93,17 +93,17 @@ STOPS = {
     "watch_hill": (
         (  # the farm at the mill
             (("windmill", "red"), ("barn", "slate")),
-            (("cottage", "bone"), ("house", "sage"), ("cottage2", "bone"), ("cottage3", "slate", "flat")),
+            (("cottage", "bone"), ("house", "sage"), ("cottage2", "bone"), ("cottage3", "slate", "flat"), ("cottage", "slate")),
             (("tractor", "red"), ("bale", "ochre"), ("bale", "ochre"), ("bale", "ochre"), ("drystone", "bone")),
         ),
         (
             (("observatory", "bone", 1.6), ("mast", "red")),
-            (("house", "bone"), ("cottage", "slate"), ("house2", "sage")),
+            (("house", "bone"), ("cottage", "slate"), ("house2", "sage"), ("cottage3", "bone")),
             (("drystone", "bone"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("drystone", "bone")),
         ),
         (
             (("chapel_tower", "slate"), ("house", "slate")),
-            (("cottage", "bone"), ("cottage2", "slate"), ("house2", "bone")),
+            (("cottage", "bone"), ("cottage2", "slate"), ("house2", "bone"), ("cottage3", "slate")),
             (("bale", "ochre"), ("drystone", "bone"), ("drystone", "bone")),
         ),
     ),
