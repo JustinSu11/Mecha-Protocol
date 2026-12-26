@@ -988,15 +988,14 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
         def make(x, y):
             frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
             name = str(random.choice(names))
-            # Seen from a mech of 100 studs, a group is 8 to 25 studs high and a few 35. A dead tree is that high as it is.
-            low, high = (2.1, 3.2) if patches else (1.4, 2.4)
-            size = float(random.uniform(0.9, 1.3) if name.startswith("DeadTree") else random.uniform(low, high))
-            places.add(name, frame, scale=[round(size, 3)] * 3)
+            # plants.py draws them for about this size: a tuft is then 3 to 7 studs high, a bush 10 and a dead tree 35.
+            places.add(name, frame, scale=[round(float(random.uniform(2.1, 3.2)), 3)] * 3)
 
         return make
 
     grass, brush, trees = ["Grass1", "Grass2"], ["Brush1", "Brush2"], list(trees)
     if patches:  # straw first: two to three of four groups are dry grass
+        brush.append("Agave1")
         put_patches(places, level, cliff, beside, turns, taken, random, grow(grass * 3 + brush * 2), grow(trees))
     short = 0
     for (x, y), turned in zip(land.pads, turns):  # what players see first
@@ -1011,12 +1010,15 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
         if place["piece"] in TALL:
             far = np.hypot(across - place["at"][0], along + place["at"][2])
             foot |= (far > TALL[place["piece"]][0] * 0.7) & (far < TALL[place["piece"]][0] + 26)
+    # How many of 20 groups stand at the foot of those, along the roads, at the foot of cliffs and in the open. With patches these
+    # are only the rest of the plants, and none of them stands alone in the open.
+    at_foot, at_road, at_cliff, at_open = (8, 4, 8, 0) if patches else (2, 7, 8, 2)
     if patches:
-        most = most * 3 // 10  # the rest of the plants, alone between the patches
-    spread(level & foot, most // 10, 24, grow(grass + brush))
-    spread(level & beside, most * 7 // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
-    spread(level & edge & cliff & ~beside, most * 8 // 20, 60, grow(grass + brush * 2 + trees))
-    spread(level & edge & ~cliff & ~beside, most // 10, 110, grow(grass + brush + trees))
+        most = most * 3 // 10
+    spread(level & foot, most * at_foot // 20, 16 if patches else 24, grow(grass + brush))
+    spread(level & beside, most * at_road // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
+    spread(level & edge & cliff & ~beside, most * at_cliff // 20, 60, grow(grass + brush * 2 + trees))
+    spread(level & edge & ~cliff & ~beside, most * at_open // 20, 110, grow(grass + brush + trees))
     print(short, "lifts see fewer than two groups of plants")
 
     def drop(x, y):
