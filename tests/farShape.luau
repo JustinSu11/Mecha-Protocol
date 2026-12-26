@@ -1,14 +1,25 @@
 --!strict
 -- At its lowest graphics level Roblox draws nothing that is more than 500 studs from the camera. In Studio on 2026-12-26 a rival at
 -- 1,220 studs was missing there, and a mech of 33 cubes was missing in its own pilot's view. Boxes stand in for them then. On better
--- devices both are drawn, so a box must never show outside of its piece.
+-- devices both are drawn, so a box must never show outside of the blocks around it.
 local roblox = require("@lune/roblox")
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local BotBuilds = require("../src/server/BotBuilds")
+local ChassisBoxes = require("../src/shared/ChassisBoxes")
+local MechLayout = require("../src/shared/MechLayout")
+local Parts = require("../src/shared/Parts")
 local Vector3 = roblox.Vector3
+local modules: { [string]: unknown } =
+	{ ["./ChassisBoxes"] = ChassisBoxes, ["./MechLayout"] = MechLayout, ["./Parts"] = Parts }
 local FarShape = luau.load(fs.readFile("src/shared/FarShape.luau"), {
 	debugName = "FarShape",
-	environment = { Vector3 = Vector3 },
+	environment = {
+		Vector3 = Vector3,
+		require = function(path: string): unknown
+			return modules[path]
+		end,
+	},
 })() :: any
 
 -- What Studio showed: complete with its middle at 401 studs and its far corner at 589, parts missing from 608, all gone at 691. The
@@ -21,30 +32,105 @@ assert(not FarShape.isFar(355, USUAL, false), "A usual mech gets boxes in its ow
 -- One that stays at the edge doesn't get and lose them again and again.
 assert(FarShape.isFar(395, USUAL, true) and not FarShape.isFar(395, USUAL, false), "The boxes flicker at the edge")
 
-local block = { size = Vector3.new(40, 10, 60), isMesh = false }
-local inside = FarShape.inside(block)
-assert(inside.X < 40 and inside.Y < 10 and inside.Z < 60, "The box in a block shows on its sides")
-local model = FarShape.inside({ size = Vector3.new(40, 80, 40), isMesh = true })
-assert(model.X <= 20 and model.Y <= 40 and model.Z <= 20, "The box in a model sticks out of it")
-
--- The biggest pieces make the outline, and a phone can't draw them all.
-local pieces: { any } = {}
-for index = 1, 300 do
-	pieces[index] = { size = Vector3.one * (10 + index % 7), isMesh = index % 2 == 0 }
-end
-pieces[123] = { size = Vector3.new(90, 40, 70), isMesh = false }
-pieces[222] = { size = Vector3.new(300, 300, 3), isMesh = false }
-local picked = FarShape.pick(pieces)
-assert(picked[1] == 123, "The biggest block of a mech has no box")
-assert(
-	#picked >= 10 and #picked * 16 <= 400,
-	`{#picked} boxes on each mech are too few to tell it, or too many for a phone`
-)
 -- Weapons reach 3,000 studs (docs/DESIGN.md), and a rival has to be in sight that far away. The camera has to be between the specks.
-for _, index in picked do
-	local size = FarShape.inside(pieces[index])
-	local reach = math.min(size.X, size.Y, size.Z) / FarShape.CUBE * FarShape.SPECK
-	assert(reach > 3000, `A box of {size} vanishes from {reach} studs away`)
+local function reaches(size: any): boolean
+	return math.min(size.X, size.Y, size.Z) / FarShape.CUBE * FarShape.SPECK > 3000
 end
-assert(#FarShape.pick({}) == 0, "A mech without parts gets boxes")
-print("ok: a far mech stays in sight on weak phones, and its boxes stay inside of its pieces")
+
+-- Cells are 10 studs wide (docs/DESIGN.md).
+local CELL = 10
+type Cube = { cell: { x: number, y: number, z: number }, look: string }
+
+-- How much of these cells the boxes fill, from 0 to 1. Fails if a box touches a cell that isn't there.
+local function covers(cubes: { Cube }, boxes: { any }, name: string): number
+	local inside = 0
+	for _, box in boxes do
+		assert(reaches(box.size), `A box of {box.size} in {name} vanishes too close`)
+		local low, high = box.middle - box.size / 2, box.middle + box.size / 2
+		local found = 0
+		local need = math.ceil(box.size.X / CELL) * math.ceil(box.size.Y / CELL) * math.ceil(box.size.Z / CELL)
+		for _, cube in cubes do
+			local from = Vector3.new(cube.cell.x, cube.cell.y, cube.cell.z) * CELL
+			local isIn = true
+			for _, axis in { "X", "Y", "Z" } do
+				isIn = isIn and from[axis] < low[axis] and high[axis] < from[axis] + CELL
+					or isIn and low[axis] < from[axis] + CELL and high[axis] > from[axis]
+			end
+			found += if isIn then 1 else 0
+		end
+		assert(found == need, `A box in {name} shows outside of its blocks: it needs {need} cells and has {found}`)
+		inside += found
+	end
+	return inside / #cubes
+end
+
+-- A giant's body is hundreds of blocks of the same size. The biggest twenty of them showed as loose cubes in the air.
+local giant: { Cube } = {}
+for x = -8, 7 do
+	for y = 0, 3 do
+		for z = -3, 2 do
+			table.insert(giant, { cell = { x = x, y = y, z = z }, look = if x == 0 then "ff0000" else "0000ff" })
+		end
+	end
+end
+for y = 4, 19 do
+	for x = -2, 1 do
+		for z = -2, 1 do
+			table.insert(giant, { cell = { x = x, y = y, z = z }, look = "00ff00" })
+		end
+	end
+end
+local body = FarShape.body(giant)
+assert(covers(giant, body, "a giant") > 0.9, "A giant shows as loose cubes")
+assert(#body <= 4, `{#body} boxes for a body made of two`)
+assert(body[1].look == "0000ff", "A stripe gives its color to the whole box")
+
+-- Every bot shows its whole body, and has boxes left for its legs and guns.
+for index, build in BotBuilds.list do
+	local cubes: { Cube }, gear: { any } = {}, {}
+	for place, spot in MechLayout.place(build :: any) do
+		local id = build[place].id
+		local part = Parts.list[id]
+		local at, r, u, b = spot.position, spot.right, spot.up, spot.back
+		local size = Vector3.new(
+			math.abs(r.x * part.size[1] + u.x * part.size[2] + b.x * part.size[3]),
+			math.abs(r.y * part.size[1] + u.y * part.size[2] + b.y * part.size[3]),
+			math.abs(r.z * part.size[1] + u.z * part.size[2] + b.z * part.size[3])
+		)
+		if FarShape.isFull(id) then
+			local cells = FarShape.cells(Vector3.new(at.x, at.y, at.z), size)
+			assert(cells, `{id} of bot {index} isn't on the grid`)
+			for _, cell in cells do
+				table.insert(cubes, { cell = cell, look = "ffffff" })
+			end
+		elseif FarShape.isGear(id) and Parts.jobs[id] ~= "Blade" then
+			-- Nobody can make out a blade from that far, it is 4 studs thin.
+			table.insert(gear, size)
+		end
+	end
+	local boxes = FarShape.body(cubes)
+	assert(covers(cubes, boxes, `bot {index}`) > 0.9, `The body of bot {index} shows holes`)
+	assert(#FarShape.gear(gear, #boxes) == #gear, `Bot {index} stands there without some of its legs or guns`)
+end
+assert(not FarShape.isFull("JunkSlope") and not FarShape.isGear("JunkSlope"), "A slope counts as a full block")
+assert(
+	FarShape.cells(Vector3.new(7, 5, 5), Vector3.one * CELL) == nil,
+	"A block beside the grid gets a box that sticks out"
+)
+
+-- A phone may have to draw 16 mechs, and the box in a model stays well inside of it.
+local sizes: { any } = {}
+for index = 1, 300 do
+	sizes[index] = Vector3.one * (10 + index % 7)
+end
+sizes[123], sizes[222] = Vector3.new(90, 40, 70), Vector3.new(300, 300, 3)
+local picked = FarShape.gear(sizes, #body)
+assert(picked[1] == 123, "The biggest gun of a mech has no box")
+assert((#picked + #body) * 16 <= 400, `{#picked + #body} boxes on each mech are too many for a phone`)
+for _, index in picked do
+	assert(reaches(FarShape.inside(sizes[index])), `The box of a gun of {sizes[index]} vanishes too close`)
+end
+local model = FarShape.inside(Vector3.new(40, 80, 40))
+assert(model.X <= 20 and model.Y <= 40 and model.Z <= 20, "The box in a model sticks out of it")
+assert(#FarShape.body({}) == 0 and #FarShape.gear({}, 0) == 0, "A mech without parts gets boxes")
+print("ok: a far mech stays in sight on weak phones, whole, and its boxes stay inside of its pieces")
