@@ -112,6 +112,18 @@ def brimming(height, pool):
     return np.where(wet, np.minimum(height, level - 3), height), wet
 
 
+def drifts(land):
+    """Where ochre grass and lichen lie on the floors of The Crevasse's valleys: large soft drifts with ragged rims. Cells
+    with 0 keep their ground, and the roads stay what they are (paint() in arena_export.py)."""
+    height, slope = (arena_export.middles(land[key]) for key in ("h", "slope"))
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    value = noise(290, 91) + noise(90, 92) * 0.45 + noise(24, 93) * 0.22 + noise(9, 94) * 0.2
+    floor = (height < 45) & (slope < 22)
+    stains = np.where(floor & (value > 0.72), arena_export.PATCH, 0).astype(np.uint8)
+    stains[floor & (value > 1.02)] = arena_export.CRUST
+    return stains
+
+
 def meadows(land):
     """Where the grass of the chalk hills grows darker: in the hollows and in a few broad sweeps with ragged rims, never on a
     road, a lift, a wreck's place or the trodden ground of a stop. Grass of one color all over looks like a golf course."""
@@ -367,6 +379,9 @@ def main(name):
     )
     if name == "caldera":
         land["melt"], land["pools"] = melt, np.array(lava.pools_of_the_lake(second), float)
+    if name == "crevasse":
+        land["stains"] = drifts(land)
+        print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
     land = open_ground.fill(name, land, look["kinds"])
     if name == "caldera":
         look["pool"]["tiles"] = lava.tiles(land)

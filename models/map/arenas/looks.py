@@ -36,8 +36,8 @@ LOOKS = {
         boulder="#7d9bbf",
     ),
     "crevasse": dict(
-        ground=("#4fae95", "#3b927f"),
-        patch="#2c7268",
+        ground=("#40644b", "#35543f"),
+        patch="#2f4c3a",
         light="#8fd3ba",
         rock=("#3d3454", "#76678f", "#282040", "#a797c0"),
         road=("#5a625f", "#717a76", "#434a48"),
@@ -103,7 +103,8 @@ GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#48231d"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9"),
-    "crevasse": dict(ground="#447f6d", road="#b3a287", rock="#73668c"),
+    # Teal moss, dry dusty ways and violet rock. The loose rocks are lighter and warmer than the walls, so cover stands out.
+    "crevasse": dict(ground="#40644f", road="#857358", rock="#6c5d84", loose="#8b758c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -151,7 +152,7 @@ LOADING = {
 CRUST = {
     "dry_dock": ("#f6cdd0", 0.25),
     "glacier": ("#a5c2da", 0.45),
-    "crevasse": ("#8fd3ba", 0.06),
+    "crevasse": ("#8a6c35", 0.72),  # ochre dry grass and lichen (drifts() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),
@@ -170,7 +171,7 @@ GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
-    "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
+    "crevasse": ("#c59d4c", "#8d8a48", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#96805a", "#6f6a4c", "#453430"),
@@ -262,7 +263,7 @@ def mixed(a, b, share):
 BANDS = {
     "dry_dock": "#c4836a",
     "glacier": "#96b9f0",
-    "crevasse": "#83708c",
+    "crevasse": "#8d7488",
     "fairground": "#d8b083",
     "watch_hill": "#b0a491",
     "caldera": "#88483a",
@@ -282,21 +283,35 @@ def usual(name):
     rock = mixed(found["rock"], bare, 0.5)
     # A road has the color of the ground, a good fifth darker, with a third of its own: Roblox draws a hard border between the two.
     # On black lava it's lighter and a little rusty, and through grass goes bare earth.
-    # On the ice field of The Crevasse the ways are paler too, so one sees where to go on a floor that is darker than them.
+    # In The Crevasse they are dry dust, warm and paler than the moss around them.
     road = mixed(
-        shaded(found["ground"], {"caldera": 1.3, "crevasse": 1.18}.get(name, 0.78)),
+        shaded(found["ground"], {"caldera": 1.3}.get(name, 0.78)),
         found["road"],
-        0.85 if name in MEADOW else 0.4 if name == "caldera" else 0.35,
+        0.85 if name in MEADOW or name == "crevasse" else 0.4 if name == "caldera" else 0.35,
     )
     # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks and those in the cliffs have the color of the cliffs.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
     dust = found["ground"] if name in ("glacier", "dry_dock") else road
-    more = {"band": mixed(rock, BANDS[name], 0.5), "stone": mixed(rock, "#ffffff", 0.4), "loose": rock}
+    more = {
+        "band": mixed(rock, BANDS[name], 0.5),
+        "stone": mixed(rock, "#ffffff", 0.4),
+        "loose": found.get("loose", rock),
+    }
     return found | more | {"rock": rock, "road": road, "dust": dust}
 
 
 def own_kinds(name):
     """The kinds of ground that a map colors by its own rule, by their number in pack.py."""
+    if name == "crevasse":
+        found = usual(name)
+        ground, road, rock = found["ground"], found["road"], found["rock"]
+        return {
+            # Patches that stay near the moss, or it looks like camouflage.
+            1: ("Ground", mixed(ground, CRUST[name][0], 0.35)),  # also the ragged rim of the ochre drifts
+            6: ("Basalt", mixed(shaded(rock, 1.14), road, 0.12)),
+            # Dark soil and rubble at the foot of the cliffs.
+            9: ("Cobblestone", shaded(mixed(ground, rock, 0.5), 0.82)),
+        }
     if name not in MEADOW:
         return {}
     found = usual(name)
