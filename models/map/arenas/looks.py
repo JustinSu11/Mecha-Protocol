@@ -15,13 +15,13 @@ LOOKS = {
         ground=("#e8a3b0", "#d68998"),
         patch="#b0606f",
         light="#f6cdd0",
-        rock=("#7c3b4a", "#c57880", "#4e2432", "#eab7ab"),
+        rock=("#7c4038", "#c07d6e", "#4e2824", "#eab7ab"),
         road=("#7d6a70", "#927d80", "#5f5056"),
-        second=("salt", "#d9cbc4", "#c4b4ac", None),
+        second=("salt", "#cebbba", "#bba7a4", None),
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
         trees="coral",
-        boulder="#b06a72",
+        boulder="#ab6c62",
     ),
     "glacier": dict(
         ground=("#dfeaf3", "#c6d9e8"),
@@ -99,7 +99,7 @@ LOOKS = {
 # The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
-    "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
+    "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#48231d"),
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
@@ -230,7 +230,7 @@ def mixed(a, b, share):
 # The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
 # usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
-    "dry_dock": "#d98f68",
+    "dry_dock": "#c4836a",
     "glacier": "#2c6696",
     "crevasse": "#9d7274",
     "fairground": "#d8b083",
