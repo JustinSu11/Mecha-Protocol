@@ -33,3 +33,5 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
     way. Wait 10 seconds, stop, start the same again: everything is as it was. Then once more, stopped in the middle of a fight without a goodbye: the second start may wait
     up to 5 minutes for the save's lock, says so on the screen, and nothing is lost but that fight.
 11. Stop, compare the counts with step 8. Close. Report as in SHARED1.md, step 12.
+
+Last step: delete the temporary files that this job made itself, once its results are pushed. Keep every backup. Never touch files of earlier jobs or other threads.

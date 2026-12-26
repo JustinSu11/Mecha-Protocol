@@ -353,3 +353,6 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
 that looks wrong: what a player sees, a picture, and how to see it again. Push the lines and pictures (`.jpg`) to `tmp-everything-round/` on your branch, no names of
 people, no IDs, no tokens. Close only your window.
+
+Last step of every job: delete the temporary files that this job made itself, once its results are pushed (older copies of the place, raw pictures, logs, test folders in Studio's
+`content`). List them with their sizes first. Keep backups, the newest test place and what is needed to build it again. Never touch files of earlier jobs or other threads.
