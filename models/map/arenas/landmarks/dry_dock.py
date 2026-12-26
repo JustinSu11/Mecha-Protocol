@@ -16,7 +16,9 @@ from small import *
 # the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
 KINDS = {"rock": dict(code="#f29496"), "bed": dict(code="#d67e83")}
 # The darker beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the foot.
-BEDS = ((-60, 90), (62, 6), (96, 3), (132, 9), (176, 4), (222, 8), (268, 5), (312, 6))
+BEDS = ((-60, 90), (56, 4), (86, 12), (142, 3), (163, 6), (228, 15), (264, 3), (318, 8))
+# Under these beds soft rock has weathered out, so the bed stands out as a ledge: (its underside, how deep the notch cuts).
+LEDGES = ((74, 5.5), (157, 3.5), (213, 6.0), (310, 4.5))
 def wavy(noise, x, y):
     """How far the beds rise or sink at a place, so none is ruler straight."""
     return (noise.rough(x / 130, y / 130, x * 0, 2) - 0.5) * 22 + (noise.rough(x / 40, y / 40, x * 0, 2) - 0.5) * 9 + x * 0.02
@@ -38,10 +40,14 @@ def arch(w):
     for middle, half in BEDS[1:]:
         out = np.maximum(out, np.clip((half - np.abs(height - middle)) / 3 + 0.5, 0, 1))
     r.d += (0.7 - out * 2.0).astype(np.float32)  # hardly a step: the layers lie inside the outline
+    for under, deep in LEDGES:  # sharp at the bed above, running out into the rock below
+        share = (under - height) / 17
+        r.d += (np.clip(1 - share, 0, 1) * (share > 0) * deep * (0.5 + r.noise.rough(r.x / 70, r.y / 70, r.z / 200, 2))).astype(np.float32)
     # No thin shelf or spike is left to stick out: the rock is shaved down and grown back.
     r.d = nd.gaussian_filter(nd.minimum_filter(nd.maximum_filter(r.d, 5), 5), 0.7)
     r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
-    r.wear(((90, 7.0), (34, 4.5), (13, 1.6)))
+    r.veins(44, 0.05, 6, 0.4)  # and short ones that break up the large flat faces
+    r.wear(((90, 7.0), (34, 4.5), (13, 2.4)))
     bedded(w, r)
     fallen(w)
 

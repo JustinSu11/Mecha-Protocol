@@ -30,7 +30,7 @@ import sight
 import standing as S
 import tracks
 import wrecks
-from looks import DRY, GROWN, LOOKS
+from looks import DRY, GROWN, LEVEL, LOOKS
 from rocks import BOULDERS, STACKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
@@ -267,6 +267,150 @@ def put_groves(name, land, faces, solids, free, trees):
             good &= np.hypot(across - middle[0], along - middle[1]) > 120
     print(name, len(placed), "more trees, crystals or corals in front of the lifts")
     return placed
+
+
+def saltpans(land, taken, lifts):
+    """The white-rose salt of Dry Dock as pans with a clear shape, as the sea left them: a few large basins with a dry crust
+    cracked into plates, a broken raised rim around each and loose plates outside it, and salt in the beds of the old
+    channels (https://en.wikipedia.org/wiki/Salt_pan_(geology)). It comes after everything is placed, so nothing moves for
+    it. `taken` is where things stand (x, y, how far around). Changes the second ground, the stains and the heights."""
+    random = np.random.default_rng(91)
+    axis = arena_places.AXIS
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(x.shape, size, seed)
+    floor = (land["h"] < LEVEL["dry_dock"] + 3) & (land["slope"] < 22) & (np.hypot(x, y) < RADIUS - 150)
+    open_floor = floor & ~disks(taken)
+    for px, py in lifts:
+        open_floor &= np.maximum(np.abs(x - px), np.abs(y - py)) > 110
+    room = ndimage.distance_transform_edt(open_floor) * CELL
+    warp = noise(110, 92) * 34 + noise(38, 93) * 11
+    # Where a pilot sees them: from a lift and toward the middle.
+    near = cKDTree(lifts).query(np.c_[x.ravel(), y.ravel()], workers=-1)[0].reshape(x.shape)
+    good = open_floor & (room > 36) & (near > 170)
+    salt, rim, halo = np.zeros(x.shape, bool), np.zeros(x.shape), np.zeros(x.shape, bool)
+    middles, goal = [], 0.17 * floor.sum()
+    spots = np.argwhere(good)
+    spots = spots[random.permutation(len(spots))[:6000]]
+    score = [min(room[r, c], 150) - 0.12 * near[r, c] + random.uniform(0, 60) for r, c in spots]
+    for index in np.argsort(score)[::-1]:
+        if (salt & floor).sum() >= goal:
+            break
+        row, column = spots[index]
+        big = float(min(max(room[row, column] * 1.5, 75), random.uniform(95, 180)))
+        a, b = axis[column], axis[row]
+        if any(math.hypot(a - u, b - v) < (big + other) * 0.95 + 45 for u, v, other in middles):
+            continue
+        middles.append((a, b, big))
+        far = np.hypot(x - a, (y - b) * random.uniform(0.85, 1.25)) + warp - big
+        salt |= (far < 0) & open_floor
+        broken = noise(44, 94) > -0.35
+        rim = np.maximum(rim, np.exp(-(((far - 5) / 7) ** 2)) * broken)
+        halo |= (far >= -2) & (far < 16) & broken
+    # Cracks cut the crust into plates of 40 to 60 studs of the game, wider and more open toward the rim.
+    inside = ndimage.distance_transform_edt(salt) * CELL
+    wob = np.c_[(x + noise(30, 95) * 6).ravel(), (y + noise(30, 96) * 6).ravel()]
+    steps = np.arange(-3300, 3300, 34)
+    seeds = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2) + random.uniform(-13, 13, (len(steps) ** 2, 2))
+    dist, which = cKDTree(seeds).query(wob, k=2, workers=-1)
+    gap = (dist[:, 1] - dist[:, 0]).reshape(x.shape)
+    edge = np.clip(1 - inside / 46, 0, 1)
+    cracks = (gap < 2.6 + 9 * edge) & ((edge > 0) | (noise(150, 97) > -0.1))
+    gone = (random.random(len(seeds))[which[:, 0]].reshape(x.shape) < edge**2 * 0.55) & (inside > 0)
+    plates = salt & ~cracks & ~gone
+    # Loose plates of crust just outside the rim.
+    out = ndimage.distance_transform_edt(~salt) * CELL
+    chosen = random.random(len(seeds))[which[:, 0]].reshape(x.shape) < 0.2
+    plates |= open_floor & (out > 12) & (out < 46) & chosen & (gap > 7)
+    # The old channels hold salt in their deepest line.
+    stains = land["stains"]
+    bed = np.pad(stains == arena_export.PATCH, ((0, 1), (0, 1)))
+    plates |= open_floor & (ndimage.distance_transform_edt(bed) * CELL > 14) & (noise(130, 98) > -0.3) & (gap > 3.5)
+    stains = np.where(halo[:-1, :-1] & floor[:-1, :-1], arena_export.CRUST, stains)
+    stains[arena_export.middles(plates.astype(float)) >= 0.5] = 0
+    land["stains"] = stains.astype(np.uint8)
+    land["second"] = plates
+    land["h"] = land["h"] + rim * 2.4 * (open_floor & ~plates) - plates * 0.5
+    print(
+        "dry_dock",
+        len(middles),
+        "salt basins, salt on",
+        round(float((plates & floor).sum() / floor.sum()) * 100, 1),
+        "% of the floor",
+    )
+
+
+def wreckage(land, faces, free):
+    """Low groups on the bare floor of Dry Dock that each lift looks over: ribs of a ship or torn hull plates half in the sand,
+    with coral beside them, 300 to 600 studs of the game apart. Nothing of them is solid. Gives them as trees of open.json,
+    and where each group is."""
+    random = np.random.default_rng(92)
+    axis = arena_places.AXIS
+    x, y = np.meshgrid(axis, axis)
+    free = free & (land.road > ROAD_EDGE + 14) & (land.slope < 14)
+    room = ndimage.distance_transform_edt(free) * CELL
+    placed, groups = [], []
+
+    def put(which, a, b, size, turned, sunk):
+        frame = Matrix.Translation((a, b, land.at(a, b) - sunk)) @ Matrix.Rotation(turned, 4, "Z")
+        placed.append(S.entry(f"Tree:coral:{which}", frame, "tree", (size,) * 3))
+
+    for (px, py), turned in zip(land.pads, faces):
+        for way, far in ((-22, 260), (17, 380), (-6, 540), (30, 210)):
+            angle = math.radians(turned + way)
+            tx, ty = px + far * math.cos(angle), py + far * math.sin(angle)
+            if any(math.hypot(tx - a, ty - b) < 170 for a, b in groups):
+                continue
+            score = np.where(room > 34, np.hypot(x - tx, y - ty), 1e9)
+            row, column = np.unravel_index(score.argmin(), score.shape)
+            if score[row, column] > 90:
+                continue
+            a, b = axis[column], axis[row]
+            if any(math.hypot(a - u, b - v) < 140 for u, v in groups):
+                continue
+            which = 3 + len(groups) % 2
+            heading = math.radians(turned + 90) + random.uniform(-0.5, 0.5)
+            put(which, a, b, float(random.uniform(0.85, 1.2)), heading, 0.6)
+            for _ in range(int(random.integers(2, 5))):
+                around, out = random.uniform(0, 6.28), random.uniform(30, 52)
+                u, v = a + out * math.cos(around), b + out * math.sin(around)
+                put(int(random.integers(3)), u, v, float(random.uniform(0.11, 0.24)), random.uniform(0, 6.28), 1.0)
+            groups.append((a, b))
+    print("dry_dock", len(groups), "groups of wreckage and coral on the open floor")
+    return placed, groups
+
+
+def gathered(places, ground, anchors):
+    """Loose stones of Dry Dock lie in groups, never sprinkled or in a row: seven of ten move to within 40 studs of the game of
+    a rock, a wreck or a reef (`anchors`: x, y, how wide around), in three sizes, a third of each in the sand."""
+    random = np.random.default_rng(93)
+    loose = [p for p in places.fixed if p["piece"].startswith(("Rubble", "RoadScrap"))]
+    at = np.array([(a, b) for a, b, _ in anchors])
+    tree = cKDTree(at)
+    moved = heaped = 0
+    heart = None
+    for number, place in enumerate(loose):
+        a, b = place["at"][0], -place["at"][2]
+        scrap = place["piece"].startswith("RoadScrap")
+        far, which = tree.query((a, b))
+        if random.random() < 0.7 and far < 190:
+            u, v, wide = anchors[which]
+            way = math.atan2(b - v, a - u) + random.uniform(-0.7, 0.7)
+            out = wide + random.uniform(2, 16)
+            a, b = u + out * math.cos(way), v + out * math.sin(way)
+            moved += 1
+        elif heart is not None and math.hypot(a - heart[0], b - heart[1]) < 170 and number % 5:
+            a, b = heart[0] + random.normal(0, 8), heart[1] + random.normal(0, 8)
+            heaped += 1
+        else:
+            heart = (a, b)
+        size = 1.0 if scrap else float(random.choice((0.7, 1.4, 2.8), p=(0.6, 0.3, 0.1)))
+        if not scrap:
+            place["scale"] = [round(size, 3)] * 3
+        row, column = (int(np.clip((v + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1)) for v in (b, a))
+        if ground.slope[row, column] < 30:  # never onto the face of a cliff
+            sunk = 0.2 if scrap else 0.7 * size
+            place["at"][:3] = [round(float(a), 3), round(float(ground.at(a, b)) - sunk, 3), round(float(-b), 3)]
+    print("dry_dock", len(loose), "loose stones:", moved, "moved to rocks and reefs,", heaped, "into heaps")
 
 
 def put_stops(name, land, faces, solids, free):
@@ -1494,6 +1638,12 @@ def fill(name, land, kinds):
         sized(groves)
     if groves:
         things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
+    reefs = []
+    if name == "dry_dock":
+        low, reefs = wreckage(ground, land["faces"], ~(disks(things, 14) | disks(around_lifts) | wet))
+        groves += low
+        if reefs:
+            things = np.concatenate([things, [(a, b, 56) for a, b in reefs]])
     heaps = []
     if name == "slag_works":
         around_all = disks(things, 50) | disks(around_lifts, 110)
@@ -1627,6 +1777,20 @@ def fill(name, land, kinds):
     # beige bars, like paint on a road.
     places.fixed = [place for place in places.fixed if not place["piece"].startswith("Bank")]
     print(name, sum(place["piece"] != "Footprints" for place in places.fixed) - before, "parts of craters and stones")
+    if name == "dry_dock":
+        anchors = [(t["at"][0], t["at"][1], 48 * t["scale"][0]) for t in fixed if t["piece"].startswith("Boulder")]
+        anchors += [(p["at"][0], -p["at"][2], 24) for p in robots.fixed]
+        anchors += [(a, b, 30) for a, b in reefs] + [(*t["at"][:2], 8) for t in groves]
+        gathered(places, ground, anchors)
+        standing_ = [(x, y, far + 8) for x, y, far in things] + [(x, y, 250) for x, y, *_ in ground.sites]
+        saltpans(land, standing_, ground.pads)
+        rows = lambda p: int(np.clip((p + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1))
+        places.fixed = [
+            p
+            for p in places.fixed
+            if not p["piece"].startswith(("Grass", "Brush", "Scrub"))
+            or not land["second"][rows(-p["at"][2]), rows(p["at"][0])]
+        ]
     np.savez(run + "land.npz", **land)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
     with open(run + "prints.json", "w") as file:
