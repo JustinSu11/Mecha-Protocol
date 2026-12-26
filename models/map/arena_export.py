@@ -59,6 +59,8 @@ SUN = (0.539, 0.399, 0.742)
 SHADOW = 420
 # How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
 SOFT_EDGE, CONTACT = 1.4, 1.0
+# Rock that rises more than this for each stud, 56 degrees, throws a dark line along its foot.
+STRAIGHT = 1.5
 # From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
 WORN = ((CRUST, 0), (DUST, 0.2), (PATCH, 0.43), (RUT, 0.6), (ROAD, 0.78))
 # Half of a road's painted width, and how far a lane is from its middle. What drives left two ruts in each lane, this far from the
@@ -305,9 +307,11 @@ def shade(height, rock, tall=None, hung=None):
     kind = np.zeros(height.shape, np.uint8)
     kind[soft > 0.4] = SHADE
     kind[soft > 0.88] = DARKEST
-    # A cliff has its line only below it, not on its top.
+    # A cliff has its line only below it, not on its top, and only where it stands up straight. Along a slope of rock that runs out
+    # into the sand it was a dark smudge that nothing explained.
     below = (ndimage.maximum_filter(height, 41) - height) * GROW > 30
-    for source, where in ((rock, below), (tall >= 40, True)):
+    straight = np.hypot(*np.gradient(ndimage.gaussian_filter(height, 1), CELL)) > STRAIGHT
+    for source, where in ((rock & ndimage.maximum_filter(straight, 3), below), (tall >= 40, True)):
         if source.any():
             kind[(ndimage.distance_transform_edt(~source) <= CONTACT) & ~source & where] = DARKEST
     return kind
@@ -410,8 +414,9 @@ def paint(
         kind[spilled] = stains[spilled]
     # What fell off a cliff lies at its foot, further out in some places than in others.
     below = height < ndimage.maximum_filter(height, 41) - 20
-    # Only a narrow band: a wide one looked like clouds of orange and yellow where the sand climbs to the rock.
-    fell = ndimage.distance_transform_edt(~rock) * CELL < 9 + noise(shape, 22, 14) * 3
+    # Only a narrow band, 10 to 15 studs of the game: a wide one looked like clouds of orange and yellow where the sand climbs to
+    # the rock. The stones that lie there are meshes (put_rubble in arena_places.py).
+    fell = ndimage.distance_transform_edt(~rock) * CELL < 5 + noise(shape, 22, 14) * 1.5
     kind[without_specks(fell & below, 30)] = GRAVEL
     kind[without_specks(coarse, 8) & (worn < 0.75)] = GRAVEL
     if shore is not None:

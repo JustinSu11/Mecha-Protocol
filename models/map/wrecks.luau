@@ -18,14 +18,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
-local ROCK = Color3.fromRGB(138, 84, 60)
+local ROCK = Color3.fromRGB(131, 86, 66)
 -- The parts of a rock that face up are paler, as on the cliffs.
 local TOP = Color3.fromRGB(166, 129, 91)
 -- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
 -- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
 local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
-	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
-	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
+	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.31, 1.29, 1.12) },
+	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.9, 0.91) },
 }
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.

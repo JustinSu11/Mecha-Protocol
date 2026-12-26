@@ -44,8 +44,8 @@ local KINDS = {
 	{ material = Enum.Material.Ground, color = Color3.fromRGB(163, 126, 84) },
 	{ material = Enum.Material.Mud, color = Color3.fromRGB(137, 104, 71) },
 	{ material = Enum.Material.Salt, color = Color3.fromRGB(150, 115, 77) },
-	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
+	{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
 	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(168, 119, 80) },
 	-- The place of a second ground, which this arena doesn't have.
@@ -442,6 +442,12 @@ local function kindAt(at, r0, r1, r2, c0, c1, c2)
 		end
 	end
 	return best
+end
+
+-- How far down the layers of the rock lie at a place. The large waves tilt them by up to 4 degrees or so, and the pieces of cliff wall
+-- follow those (`layer_wave` in arena_places.py). The small ones are at most 5 studs high, or the two wouldn't meet.
+local function waveAt(across, along)
+	return math.noise(across / 1000, along / 1000, 0.5) * 140 + math.noise(across / 210, along / 210, 7.5) * 8
 end
 
 -- The ground of the cells x0 to x1 and z0 to z1 of the terrain: calls take(x, z, height, kind) for each. South is where Z
@@ -1013,7 +1019,7 @@ function Ground.write(yard, most)
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
-			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
+			local wave = waveAt(across, along)
 			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
