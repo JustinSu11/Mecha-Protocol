@@ -57,8 +57,8 @@ PAINT = {
     # pale as other paint it lost its panel lines in the sun.
     "titan": "#677369",
     "titan_pale": "#837E72",
-    # What bends on a giant. What burned on it takes the same near black.
-    "joint": "#222428",
+    # What bends on a mech, such as rubber boots and hoses, and what burned on it. Nearly black, it looked like holes in the picture.
+    "joint": "#3F4247",
     "slate": "#66717A",
     "orange": "#C4602A",
     "blue": "#2D4B78",

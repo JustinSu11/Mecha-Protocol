@@ -747,45 +747,205 @@ def car_slide(w, frame, long, high, wide):
             w.block((long / 4, half(middle) * share, tall), frame @ move(long * middle, 0, ridge(middle) * low + tall / 2))
 
 
-def limb(w, paint, frame, sizes, joints="ochre", large=False, gone=((), ()), bends=(0, 0)):
-    """A leg or an arm as armored pieces on ball joints. sizes: (length, width, depth, taper) from the body outward. The plates
-    of a `large` one get braces and hatches, and each of its two pieces has lost the plates in `gone` (see Wreck.armor). Each piece
-    `bends` this far from the one before it."""
-    for index, (long, wide, deep, narrow) in enumerate(sizes):
-        frame = frame @ turn(bends[index], "X")
-        w.tube(
-            paint,
-            "machine",
-            [(wide * 0.36, -deep * 0.62), (wide * 0.42, -deep * 0.5), (wide * 0.42, deep * 0.5), (wide * 0.36, deep * 0.62)],
-            frame @ turn(90, "X"),
-            5,
-            5,
-            caps="steel",
+def eight(ring):
+    """The corners of a ring of loft()."""
+    z, x, y, c, *off = ring
+    u, v, (ox, oy) = x - c, y - c, off or (0, 0)
+    around = ((-u, -y), (u, -y), (x, -v), (x, v), (u, y), (-u, y), (-x, v), (-x, -v))
+    return [Vector((a + ox, b + oy, z)) for a, b in around]
+
+
+def loft(w, paint, kinds, rings, frame, cut=0.0, gone=()):
+    """A hull through rings of eight corners along Z: a box with broken edges that can swell and narrow. A ring is how high it is,
+    half of its width and depth, how much of its corners is cut off, and how far its middle lies off along X and Y. `gone` are faces
+    to leave out: the place in the list of rings, and the side (0 is -Y, 2 is +X, 4 is +Y, 6 is -X)."""
+    grown = (w.base @ frame).to_scale()[0]
+    corners = [eight(ring) for ring in rings]
+    # Every side has as many cells of the sheet side by side as its widest place needs.
+    parts = [
+        max(1, round(max((ring[(k + 1) % 8] - ring[k]).length for ring in corners) * grown / w.span + 0.2)) if k % 2 == 0 else 1
+        for k in range(8)
+    ]
+    verts, faces, uvs, round_ = w._mesh(paint, cut)
+    made = {}
+
+    def corner(j, k, i):
+        if i == parts[k]:
+            k, i = (k + 1) % 8, 0
+        if (j, k, i) not in made:
+            made[j, k, i] = len(verts)
+            verts.append(w.base @ frame @ corners[j][k].lerp(corners[j][(k + 1) % 8], i / parts[k]))
+        return made[j, k, i]
+
+    for j in range(len(corners) - 1):
+        for k in range(8):
+            if (j, k) in gone:
+                continue
+            wide = max((ring[(k + 1) % 8] - ring[k]).length for ring in corners[j : j + 2]) * grown / parts[k]
+            tall = (corners[j + 1][k] - corners[j][k]).length * grown
+            if tall < 0.01:
+                continue
+            for i in range(parts[k]):
+                a, b, c, d = w._rect(w.random.choice(kinds) if min(wide, tall) > w.span * 0.4 else "plain", max(wide, 0.02), tall)
+                faces.append((corner(j, k, i), corner(j, k, i + 1), corner(j + 1, k, i + 1), corner(j + 1, k, i)))
+                uvs.append(((a, b), (c, b), (c, d), (a, d)))
+                round_.append(False)
+
+
+def lame(w, paint, frame, low, high, thick=3.4, gone=(), cut=1.2):
+    """One band of armor around a limb, thick enough that its rims show. `low` and `high` are rings as loft() takes them."""
+
+    def rim(ring, up):
+        z, x, y, c, *off = ring
+        return (z + up, x - thick, y - thick, max(c - thick * 0.4, 0.5), *off)
+
+    rings = [rim(low, 5), rim(low, 0), low, high, rim(high, 0), rim(high, -5)]
+    loft(w, paint, ("skin", "skin", "hull"), rings, frame, cut, {(2, k) for k in gone})
+    # A wall closes the gap between it and the band below. Without it one looks through the shell at the sky.
+    for ring, first, last in ((low, (4, 0.5), (4.5, 1)), (high, (-4.5, 1), (-4, 0.5))):
+        z, x, y, c, *off = ring
+        wall = [(z + up, (x - thick) * share, (y - thick) * share, max(c - thick * 0.4, 0.5) * share, *off) for up, share in (first, last)]
+        loft(w, "slate", ("machine",), wall, frame)
+
+
+def cable(w, paint, points, thick, sides=7, steps=5):
+    """A hose that runs through some points in one smooth bend."""
+    points = [Vector(p) for p in points]
+    line = [2 * points[0] - points[1], *points, 2 * points[-1] - points[-2]]
+    path = []
+    for a, b, c, d in zip(line, line[1:], line[2:], line[3:]):
+        for i in range(steps):
+            t = i / steps
+            path.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+    path.append(points[-1])
+    verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+    n, side = len(verts), None
+    for i, p in enumerate(path):
+        way = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        side = (way.orthogonal() if side is None else side - way * side.dot(way)).normalized()
+        up = way.cross(side)
+        verts.extend(
+            w.base @ (p + (side * math.cos(a) + up * math.sin(a)) * thick) for a in (2 * math.pi * k / sides for k in range(sides))
         )
-        w.tube(
-            joints,
-            "hazard" if index else "steel",
-            [(wide * 0.2, -deep * 0.68), (wide * 0.2, deep * 0.68)],
-            frame @ turn(90, "X"),
-            4,
-            4,
-            caps="steel",
-        )
-        body = frame @ move(0, 0, long * 0.52)
-        w.armor(paint, (wide, deep, long * 0.78), body, (narrow, narrow), thick=0.07, gone=gone[index])
-        w.block((wide, deep, long * 0.9), body)
-        if large:
-            seamed(w, paint, (wide * (0.5 + narrow / 2), deep * (0.5 + narrow / 2), long * 0.72), body, {k[:2] for k in gone[index]})
-        for side in (-1, 1):  # pistons beside the joint
-            w.pipe(
-                paint,
-                "steel",
-                frame @ Vector((wide * 0.34 * side, -deep * 0.56, long * 0.1)),
-                frame @ Vector((wide * 0.3 * side, -deep * 0.5, long * 0.5)),
-                wide * 0.07,
-                2,
-                5,
+    for i in range(len(path) - 1):
+        a, b, c, d = w._rect("calm", thick * 6, 12)
+        for k in range(sides):
+            m = (k + 1) % sides
+            faces.append((n + i * sides + k, n + i * sides + m, n + (i + 1) * sides + m, n + (i + 1) * sides + k))
+            u0, u1 = a + (c - a) * k / sides, a + (c - a) * (k + 1) / sides
+            uvs.append(((u0, b), (u1, b), (u1, d), (u0, d)))
+            round_.append(True)
+
+
+def piston(w, p, q, thick, out=0.5, fine=True):
+    """A piston from p to q: an eye at both ends, a sleeve with two rings, and the bright rod that is `out` of it. One on a mech of
+    normal size isn't `fine`, because nobody sees its rings."""
+    p, q = Vector(p), Vector(q)
+    frame, long = along(p, q), (q - p).length
+    neck = long * (1 - out)
+    sleeve = [(0.7, 0), (1, 0.03), (1, 0.12), (1.22, 0.14), (1.22, 0.22), (1, 0.24), (1, 0.8), (1.25, 0.83), (1.25, 0.97), (0.8, 1)]
+    if not fine:
+        sleeve = [(1, 0), (1, 0.8), (1.3, 0.82), (1.3, 1)]
+    w.tube("slate", "steel", [(thick * r, neck * z) for r, z in sleeve], frame, 2, 6 if fine else 3, caps="steel")
+    w.tube("bone", "calm", [(thick * 0.56, neck), (thick * 0.56, long)], frame, 2, 5 if fine else 3)
+    eye = [(1.0, -1.0), (1.35, -0.8), (1.35, 0.8), (1.0, 1.0)] if fine else [(1.35, -1.0), (1.35, 1.0)]
+    for z in (0, long):
+        here = frame @ move(0, 0, z) @ turn(90, "X")
+        w.tube("slate", "steel", [(thick * r, thick * y) for r, y in eye], here, 2, 6 if fine else 3, caps="steel")
+
+
+def housing(w, frame, radius, half, paint="slate", ring="titan_pale", mark="ochre", bolts=10):
+    """The round housing of a joint, along Y: a drum with ribs, a thick flange at each end, and on both faces a stepped cover with a
+    hub and a circle of bolts. A joint without it looks as if two boxes only touch. One without `bolts` is for a mech of normal
+    size, and has fewer steps."""
+    axis, r, h = frame @ turn(90, "X"), radius, half
+    around = (6, 5) if bolts else (4, 4)
+    w.tube(paint, "machine", [(r * 0.86, -h * 0.5), (r * 0.86, h * 0.5)], axis, *around)
+    for z in (-0.2, 0.0, 0.2) if bolts else (-0.13, 0.13):  # rubber between the ribs of the drum
+        rib = ((0.84, -0.08), (0.93, -0.04), (0.93, 0.04), (0.84, 0.08))
+        w.tube("joint", "calm", [(r * a, h * (z + b)) for a, b in rib], axis, *around)
+    for end in (0, 180):
+        out = axis @ turn(end, "X")
+        # Two sharp rings with a groove between them: one round one looked like a tire.
+        flange = ((0.84, 0.32), (0.99, 0.34), (1.0, 0.43), (0.92, 0.45), (0.92, 0.52), (1.0, 0.54), (0.99, 0.64), (0.8, 0.68))
+        cover = ((0.8, 0.68), (0.79, 0.82), (0.74, 0.88), (0.5, 0.88), (0.47, 0.8), (0.36, 0.8))
+        hub = ((0.36, 0.78), (0.35, 0.94), (0.3, 1.0), (0.17, 1.0), (0.15, 0.95))
+        if not bolts:
+            flange = ((0.84, 0.3), (1.0, 0.34), (1.0, 0.62), (0.8, 0.68))
+            cover = ((0.8, 0.68), (0.74, 0.86), (0.5, 0.86), (0.46, 0.76), (0.34, 0.76))
+            hub = ((0.36, 0.74), (0.33, 0.98), (0.2, 0.98))
+        w.tube(ring, "calm", [(r * a, h * z) for a, z in flange], out, *around)
+        w.tube(paint, "steel", [(r * a, h * z) for a, z in cover], out, *around)
+        w.tube(ring if bolts else mark, "steel", [(r * a, h * z) for a, z in hub], out, 4, 5 if bolts else 3, caps="steel")
+        if bolts:
+            mark_ = ((0.56, 0.87), (0.55, 0.93), (0.49, 0.93), (0.47, 0.86))
+            w.tube(mark, "calm", [(r * a, h * z) for a, z in mark_], out, *around)
+        for i in range(bolts):
+            a = 2 * math.pi * (i + 0.5) / bolts
+            at = out @ move(math.cos(a) * r * 0.655, math.sin(a) * r * 0.655, h * 0.87)
+            w.tube(paint, "steel", [(r * 0.05, 0), (r * 0.05, r * 0.05), (r * 0.034, r * 0.066)], at, 1, 6, caps="steel")
+
+
+def bellows(w, frame, first, last, long, folds=4, fine=True):
+    """The rubber boot over a joint along Z, from the radius `first` to `last`: round folds that are thick and close, not blades."""
+    rings = []
+    for i in range(folds):
+        for part, share in ((0.0, 0.86), (0.14, 0.95), (0.34, 1.0), (0.66, 1.0), (0.86, 0.95)) if fine else ((0, 0.84), (0.3, 1), (0.7, 1)):
+            t = (i + part) / folds
+            rings.append(((first + (last - first) * t) * share, long * t))
+    w.tube("joint", "calm", [*rings, (last * 0.86, long)], frame, *((6, 5) if fine else (4, 4)))
+
+
+def around_joint(w, frame, radius, half, before, after, count=8, thick=2.1):
+    """The hoses and the pistons over a joint of a limb along Z. They start `before` it and end `after` it, on the armor there."""
+    paints = ("joint", "red", "slate", "joint", "ochre", "joint", "slate", "red")
+    for i in range(count):
+        side, flat_ = 1 if i % 2 else -1, i % 4 > 1
+        # Half of them lie around the drum, the others run over its two covers beside the hub.
+        if flat_:
+            x, y, bow = (
+                side * radius * (0.66 + 0.12 * (i // 4)),
+                (1 if i > 3 else -1) * half * 0.8,
+                Vector((0, (1 if i > 3 else -1) * half * 0.28, 0)),
             )
+        else:
+            x, y, bow = side * radius * 0.86, half * (0.5 - 0.17 * i / 2), Vector((side * radius * 0.24, 0, 0))
+        jolt = lambda much: Vector([w.random.uniform(-much, much) for _ in range(3)]) * thick
+        ends = [Vector((x, y, -before)), Vector((x * 0.98, y, after))]
+        middle_ = [ends[0].lerp(ends[1], t) + bow * grow + jolt(0.8) for t, grow in ((0.3, 0.9), (0.5, 1.15), (0.72, 0.85))]
+        cable(w, paints[i % 8], [frame @ p for p in (ends[0], *middle_, ends[1])], thick * (1.0 if i % 3 else 1.4))
+        for p in ends:
+            w.box("slate", "steel", (thick * 3.6, thick * 3.6, thick * 2.6), frame @ Matrix.Translation(p), cut=0.5)
+    for side, y in ((1, -0.42), (-1, -0.42), (1, 0.1))[: 3 if count > 6 else 2]:
+        p, q = Vector((side * radius * 0.98, half * y, -before * 1.05)), Vector((side * radius * 1.06, half * y, after * 1.05))
+        piston(w, frame @ p, frame @ q, thick * 1.9, 0.44)
+
+
+def limb(w, paint, frame, sizes, joints="ochre", bends=(0, 0)):
+    """A leg or an arm as armored pieces with round housings between them, as on the giant. sizes: (length, width, depth, taper)
+    from the body outward. Each piece `bends` this far from the one before it."""
+    for index, (long, wide, deep, narrow) in enumerate(sizes):
+        before = frame
+        frame = frame @ turn(bends[index], "X")
+        r, half = wide * 0.47, deep * 0.62
+        housing(w, before, r, half, "slate", paint, joints, 0)
+        bellows(w, frame @ move(0, 0, r * 0.4), wide * 0.38, wide * 0.42, long * 0.34 - r * 0.4, 3, False)
+        body = frame @ move(0, 0, long * 0.58)
+        w.armor(paint, (wide, deep, long * 0.62), body, (narrow, narrow), thick=0.07)
+        w.block((wide, deep, long * 0.9), frame @ move(0, 0, long * 0.52))
+        for k, side in enumerate((-1, 1, -1, 1)):  # hoses from one piece to the next
+            y = deep * (0.52 if k > 1 else -0.52)
+            start = before @ Vector((side * wide * 0.3, y * 0.8, -r * 0.75))
+            points = [
+                start,
+                before @ Vector((side * wide * 0.36, y * 1.32, -r * 0.1)),
+                frame @ Vector((side * wide * 0.33, y * 1.2, r * 0.55)),
+            ]
+            points.append(frame @ Vector((side * wide * 0.3, y * 0.86, long * 0.34)))
+            cable(w, ("joint", "slate", "slate", "joint")[k], points, wide * 0.035, 4, 3)
+        for side in (-1, 1):  # pistons beside the joint
+            p, q = (frame @ Vector((wide * a * side, 0, long * t)) for a, t in ((0.53, 0.02), (0.5, 0.5)))
+            piston(w, p, q, wide * 0.055, fine=False)
         frame = frame @ move(0, 0, long)
     return frame
 
@@ -851,30 +1011,6 @@ def wide_hand(w, paint, frame, size):
         spread = frame @ move((i - 1.5) * size * 0.31, 0, size * 0.72) @ turn(11 * (i - 1.5), "Y")
         finger(spread, size * (0.42, 0.5, 0.47, 0.36)[i], size * 0.2, (6 + i * 3, 30 - i * 3, 34))
     finger(frame @ move(size * 0.52, 0, size * 0.16) @ turn(58, "Y"), size * 0.4, size * 0.23, (12, 24))
-
-
-def seamed(w, paint, size, frame, bare=()):
-    """What the builders of a giant left on its large plates: a brace across one, or a hatch that people went in by. Without
-    them, one plate fills a screen and shows nothing. `bare` are the sides that lost a plate: they show more than enough."""
-    x, y, z = size
-    for index, (axis, way, wide, out) in enumerate(((1, -1, x, y / 2), (0, 1, y, x / 2), (1, 1, x, y / 2), (0, -1, y, x / 2))):
-        if (axis, way) in bare:
-            continue
-        side = frame @ turn(index * 90) @ move(0, -out, 0)
-        if (index + round(x + z)) % 2:
-            lean = w.random.choice((-1, 1))
-            low, high = (side @ Vector((lean * t * wide * 0.36, -7, t * z * 0.38)) for t in (-1, 1))
-            w.bar("slate", "steel", low, high, 7, 9, cut=0.8)
-            for end in (low, high):
-                w.box(paint, "calm", (17, 11, 14), Matrix.Translation(end) @ (frame @ turn(index * 90)).to_3x3().to_4x4(), cut=1.0)
-        else:  # a hatch as high as three pilots, with its frame, its hinges and the rungs below it
-            at = side @ move(w.random.uniform(-0.2, 0.2) * wide, -6, w.random.uniform(-0.2, 0.12) * z)
-            w.box("slate", "steel", (15, 8, 20), at, cut=0.8)
-            w.box(paint, "split", (11, 10, 16), at, cut=0.6, sides="plain")
-            for up in (-5, 5):
-                w.box("ochre", "calm", (2.4, 11.5, 2.4), at @ move(-6.4, 0, up), cut=0.3)
-            for k in range(1, 5):
-                w.box("ochre", "calm", (6, 9, 0.9), at @ move(0, 0, -10 - 3.4 * k), cut=0.2)
 
 
 def cap(w, x, y, z, long, wide, high):
@@ -982,9 +1118,23 @@ def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.
     w.armor(paint_, (130, 170, 84), hips, (0.9, 0.86))
     w.block((130, 170, 84), hips)
     w.tube(paint_, "machine", [(44, -10), (38, 34)], lean, 5, 5)
-    w.armor(
-        paint_, (150, 206, 130), lean @ move(0, 0, 96), (1.0, 1.08), thick=0.055, gone=((0, 1, 0, 0), (0, 1, 1, 0), (1, torn or 1, 0, 0))
-    )
+    # The chest: three bands of armor over each other, wide at the shoulders. It is torn open where its arm is gone, and at the belly.
+    chest = lean @ move(0, 0, 96)
+    loft(w, "slate", ("machine",), [(-64, 44, 70, 20), (0, 62, 90, 26), (64, 50, 78, 24)], chest)
+    bands = (((-66, 56, 82, 25), (-14, 68, 96, 30)), ((-20, 75, 103, 32), (38, 80, 110, 34)), ((32, 75, 105, 33), (68, 58, 88, 28)))
+    for number, (low, high) in enumerate(bands):
+        open_ = {(0, 2), (1, 4 if torn > 0 else 0)}
+        lame(w, paint_, chest, low, high, 4, {k for j, k in open_ if j == number}, 1.6)
+        for k in range(8):
+            here, across, high_ = flat_side(low, high, k, chest)
+            if (number, k) in open_:
+                torn_open(w, paint_, here, across, high_, 12, 0.17)
+            elif k % 2:
+                studded(w, paint_, here, across, high_, number + k // 2)
+            else:
+                layer = here @ turn(-90, "X") @ move((-1) ** (number + k // 2) * across * 0.06, -1.6, 0)
+                w.sheet_plate(paint_, "hull", (across * 0.76, 4, high_ * 0.72), layer, -1, (16, 5, 12, 5), 1.2)
+    w.box(paint_, "hull", (100, 158, 7), chest @ move(0, 0, 66), (0.9, 0.93), cut=1.6)
     w.armor(old(second), (40, 120, 84), lean @ move(80, 0, 96), (0.8, 0.8), holes=0)
     w.box("old_slate", "machine", (12, 74, 26), lean @ move(104, 0, 62), cut=1.5)
     w.armor(old(paint), (90, 150, 80), lean @ move(-86, 0, 110), (0.8, 0.86))
@@ -1053,7 +1203,8 @@ def dead_mech(w, paint, second, x, y, turned, tall, pose="sits", torn=0, tilt=0.
         "sits": ((-150, 20, 80, 330, 190, 56), (60, -120, 8, 330, 110, 34), (120, 96, -12, 250, 120, 30)),
         "kneels": ((-150, -40, 60, 330, 190, 44), (60, 90, 20, 300, 150, 36), (90, -100, -20, 220, 120, 26)),
         "sunk": ((-10, 0, 10, 420, 390, 74), (120, 60, 30, 330, 200, 40), (-130, -90, -40, 330, 200, 46)),
-        "lies": ((-240, 84, 6, 520, 130, 40), (120, -110, -10, 360, 150, 44)),
+        # These end beside its feet and its head. Where the ground falls away behind them, longer ones stuck out like tongues.
+        "lies": ((-96, 104, 6, 300, 130, 26), (70, -112, -10, 270, 140, 28)),
     }[pose]:
         p = ground @ Vector((x_ * unit, y_ * unit, 0))
         mound(w, "sand", p.x, p.y, turned + t, long * unit, wide * unit, high * unit, -0.6, under=6.4)
@@ -2728,28 +2879,6 @@ def train_wreck():
 # --- what stands in the same place in every match -----------------------------------------------------------------------
 
 
-def rib(w, p, q, wide, deep, bolts=True):
-    """A piece of a giant's rib from p to q: a steel beam with two flanges, plates across it, and a hose along its inside. A collar
-    with bolts closes the joint at q, where the rib bends."""
-    long = (Vector(q) - Vector(p)).length
-    frame = along(p, q)
-    w.box("slate", "machine", (wide * 0.52, deep * 0.72, long), frame @ move(0, 0, long / 2), bare="bt")
-    for side in (-1, 1):
-        w.box("slate", "steel", (wide, deep * 0.2, long), frame @ move(0, side * deep * 0.4, long / 2), cut=0.5, bare="bt")
-    count = max(1, round(long / 14))
-    for i in range(count):
-        w.box("slate", "calm", (wide * 0.94, deep * 0.64, 1.5), frame @ move(0, 0, long * (i + 0.5) / count))
-    w.pipe("ochre" if long > 40 else "dark", "calm", frame @ Vector((wide * 0.33, 0, 0)), frame @ Vector((wide * 0.33, 0, long)), 1.3, 2, 5)
-    collar = frame @ move(0, 0, long)
-    w.box("titan", "steel", (wide * 1.12, deep * 1.18, 5.4), collar, cut=0.8)
-    if bolts:
-        for side in (-1, 1):
-            for y in (-0.36, 0, 0.36):
-                w.box("slate", "steel", (1.1, 1.9, 1.9), collar @ move(side * wide * 0.58, deep * y, 0), cut=0.3)
-            for x in (-0.36, 0, 0.36):
-                w.box("slate", "steel", (1.9, 1.1, 1.9), collar @ move(wide * x, side * deep * 0.61, 0), cut=0.3)
-
-
 def spine_side(w, x0, x1, side, y, low, high, z):
     """What covers one side of a giant's spine: plates of different lengths and depths with gaps between them, bolts at their
     corners, a hose in front of them, and hoses that tore off and hang down."""
@@ -2791,6 +2920,15 @@ GIANT_FEET = (
     (-170, -326, 42), (171, -326, 54), (-211, -158, -7), (215, -158, 4), (-233, 9, -21),
     (223, 9, -43), (-228, 177, -32), (231, 177, -23), (-222, 344, 51), (222, 344, 43),
 )  # fmt: skip
+
+
+# The thinner ribs between the hoops of the giant: how far each lies behind its hoop, its side, and the angles in degrees where it
+# starts and ends.
+RIBLETS = {
+    0: ((36, 1, 50, -8), (72, 1, 50, 6), (36, -1, 50, -10), (72, -1, 50, -2)),
+    2: ((36, 1, 50, -4), (72, 1, 50, -10), (36, -1, 50, -6), (72, -1, 50, 21)),
+    3: ((34, -1, 60, 2), (68, -1, 60, 12), (32, 1, 86, 44), (68, 1, 84, 56)),
+}
 
 
 # Where the sand reaches up the giant: runs along the sides that touch the ground, each place with how high the ground is
@@ -2893,52 +3031,353 @@ def rib_drifts(w):
     w.base = base
 
 
-def bellows(w, frame, radius, long):
-    """A joint of a giant along Z: dark folds, narrower and wider by turns, so that an arm ends where the next part begins."""
-    folds = 7
-    rings = [(radius * (0.8 if i % 2 else 1.0), long * (i / (folds - 1) - 0.5)) for i in range(folds)]
-    w.tube("joint", "calm", rings, frame, 8, 3, caps="steel")
+def bent_rim(w, paint, frame, points, much=1.0):
+    """The border of a hole that was torn into thick steel, around `points` in the plane of `frame`, with +Z out of the plate. The
+    steel is bent outward in one strip, rusty inside, and its edge is bare metal that catches the light."""
+    middle_ = sum(points, Vector()) / len(points)
+    tips = []
+    for p in points:
+        out = (p - middle_).normalized()
+        lean, up = w.random.uniform(0.5, 4.5) * much, w.random.choice((1.6, 2.6, 4.2, 6.5)) * much
+        tips.append((p + out * lean + Z * up, p + out * (lean + 1.3) + Z * (up - 0.5), p + out * 2.4))
+    for k, p in enumerate(points):
+        m = (k + 1) % len(points)
+        (a, b, c), (d, e, f), q = tips[k], tips[m], points[m]
+        w.face("red", "rust", [frame @ v for v in (q, p, a, d)])
+        w.face("bone", "calm", [frame @ v for v in (d, a, b, e)])
+        w.face(paint, "plain", [frame @ v for v in (c, f, e, b)])
+
+
+def innards(w, frame, wide, tall, deep):
+    """What drives a giant, `deep` studs behind a hole in its armor: frames, a drum, two pistons and a bundle of hoses."""
+    here = frame @ move(0, 0, -deep)
+    for k in range(count := max(2, round(tall / 26))):
+        w.box("slate", "steel", (wide, 5, 6), here @ move(0, ((k + 0.5) / count - 0.5) * tall, 2), cut=0.6)
+    for x in (-0.38, 0.4):
+        w.box("slate", "machine", (wide * 0.13, tall * 0.98, 7), here @ move(x * wide, 0, 3), cut=0.6)
+    r = min(wide, tall) * 0.19
+    drum = here @ move(wide * 0.1, -tall * 0.1, 2) @ turn(90, "Y")
+    rings = ((0.8, -1.5), (1, -1.35), (1, -0.9), (0.86, -0.8), (0.86, 0.8), (1, 0.9), (1, 1.35), (0.8, 1.5))
+    w.tube("slate", "steel", [(r * a, r * z) for a, z in rings], drum, 4, 4, caps="steel")
+    for x in (-0.22, 0.3):
+        piston(w, here @ Vector((x * wide, -tall * 0.44, 9)), here @ Vector(((x + 0.06) * wide, tall * 0.44, 9)), max(2.2, r * 0.18))
+    for k, paint in enumerate(("red", "joint", "ochre", "joint", "red", "slate")):
+        y = (-0.4 + 0.16 * k) * tall
+        points = [
+            Vector((t * wide, y + w.random.uniform(-0.12, 0.12) * tall, deep * w.random.uniform(0.55, 0.95))) for t in (-0.25, 0, 0.25)
+        ]
+        points = [Vector((-wide * 0.5, y, 3)), *points, Vector((wide * 0.5, y + w.random.uniform(-0.1, 0.1) * tall, 3))]
+        cable(w, paint, [here @ p for p in points], max(1.2, r * (0.11 if k % 3 else 0.16)), 5, 3)
+
+
+def torn_open(w, paint, frame, wide, tall, deep, share=0.2, raised=0.0):
+    """A plate in the plane of `frame`, with +Z out of it, and a ragged hole in it down to the machines `deep` studs behind. The
+    steel that is left at its border is up to `share` of its size wide. A `raised` one lies on other armor and has sides."""
+    half, count = Vector((wide / 2, tall / 2, 0)), (max(3, round(wide / 13)), max(3, round(tall / 13)))
+    outer = []
+    for (x0, y0), (x1, y1), n in (
+        ((-1, -1), (1, -1), count[0]),
+        ((1, -1), (1, 1), count[1]),
+        ((1, 1), (-1, 1), count[0]),
+        ((-1, 1), (-1, -1), count[1]),
+    ):
+        outer += [Vector(((x0 + (x1 - x0) * i / n) * half.x, (y0 + (y1 - y0) * i / n) * half.y, 0)) for i in range(n)]
+    low = min(wide, tall) * share
+    hole = []
+    for k, p in enumerate(outer):
+        inward = low * (w.random.uniform(0.25, 0.6) if k % 2 else w.random.uniform(0.6, 1.25))
+        hole.append(Vector((p.x - math.copysign(min(inward, abs(p.x)), p.x), p.y - math.copysign(min(inward, abs(p.y)), p.y), 0)))
+        side_x, side_y = abs(abs(p.x) - half.x) < 0.01, abs(abs(p.y) - half.y) < 0.01
+        if side_x != side_y:  # on one side only, so it moves away from that side only
+            hole[-1] = Vector((hole[-1].x, p.y, 0)) if side_x else Vector((p.x, hole[-1].y, 0))
+    a, b, c, d = w._rect("hull", 99, 99)
+    on_sheet = lambda p: (a + (c - a) * (p.x / wide + 0.5), b + (d - b) * (p.y / tall + 0.5))
+    for k in range(len(outer)):
+        m = (k + 1) % len(outer)
+        four = (outer[k], outer[m], hole[m], hole[k])
+        w.piece(paint, [frame @ p for p in four], tuple(on_sheet(p) for p in four))
+        if raised:
+            w.face(paint, "plain", [frame @ (p - Z * z) for p, z in ((outer[k], raised), (outer[m], raised), (outer[m], 0), (outer[k], 0))])
+        # The cut through the plate.
+        w.face("red", "rust", [frame @ (p - Z * z) for p, z in ((hole[m], 3.2), (hole[k], 3.2), (hole[k], 0), (hole[m], 0))])
+    bent_rim(w, paint, frame, hole)
+    innards(w, frame, wide * 0.9, tall * 0.9, deep)
+
+
+def slats(w, frame, wide, tall, count=5):
+    """A vent: a frame that stands out, and slanted slats over its dark inside. +Z is out of the armor."""
+    w.box("joint", "calm", (wide * 0.9, tall * 0.9, 1.4), frame @ move(0, 0, 0.7))
+    for x in (-1, 1):
+        w.box("slate", "steel", (wide * 0.07, tall, 4), frame @ move(x * wide * 0.47, 0, 2), cut=0.6)
+    for y in (-1, 1):
+        w.box("slate", "steel", (wide, tall * 0.09, 4), frame @ move(0, y * tall * 0.46, 2), cut=0.6)
+    for i in range(count):
+        at = frame @ move(0, ((i + 0.5) / count - 0.5) * tall * 0.84, 2.2) @ turn(-38, "X")
+        w.box("titan_pale", "calm", (wide * 0.88, tall / count * 0.72, 1.2), at, cut=0.3)
+
+
+def hatch(w, paint, frame):
+    """A door that people went in by, as high as three pilots, with its frame, hinges and the rungs below it. +Z is out."""
+    w.box("slate", "steel", (15, 20, 4), frame @ move(0, 0, 1.6), cut=0.8)
+    w.box(paint, "split", (11, 16, 4), frame @ move(0, 0, 3), cut=0.6, sides="plain")
+    for y in (-5, 5):
+        w.box("ochre", "calm", (2.4, 2.4, 6), frame @ move(-6.4, y, 3), cut=0.3)
+    for k in range(1, 5):
+        w.box("ochre", "calm", (6, 0.9, 3), frame @ move(0, -10 - 3.4 * k, 1.5), cut=0.2)
+
+
+def dressed(w, paint, frame, wide, tall, look):
+    """Two more layers of armor on a flat side of a giant, each smaller than the one below it, and by `look` a vent, a hatch or a
+    brace on them. +Z is out of the side."""
+    c = min(wide, tall)
+    tone = "titan_pale" if look % 5 == 2 else "old_slate" if look % 7 == 4 else paint
+    up = frame @ turn(-90, "X")  # a plate stands upright and looks to -Y
+    first = [v * c for v in ((0.2, 0.06, 0.16, 0.06), (0.06, 0.22, 0.06, 0.16))[look % 2]]
+    w.sheet_plate(paint, "hull", (wide * 0.88, 4, tall * 0.82), up @ move(0, -1.6, 0), -1, first, 1.1)
+    way = 1 if look % 2 else -1
+    if look % 3 == 0:
+        w.sheet_plate(tone, "skin", (wide * 0.5, 4, tall * 0.62), up @ move(way * wide * 0.15, -5, tall * 0.02), -1, first[::-1], 1.1)
+        slats(w, frame @ move(-way * wide * 0.24, 0, 3.6), wide * 0.26, min(tall * 0.5, wide * 0.4))
+    elif look % 3 == 1:
+        w.sheet_plate(tone, "skin", (wide * 0.62, 4, tall * 0.52), up @ move(-way * wide * 0.08, -5, -tall * 0.08), -1, first[::-1], 1.1)
+        if tall > 34:
+            hatch(w, paint, frame @ move(-way * wide * 0.08, 6 - tall * 0.02, 7))
+    else:
+        w.sheet_plate(tone, "skin", (wide * 0.7, 4, tall * 0.34), up @ move(0, -5, tall * 0.18), -1, first[::-1], 1.1)
+        w.bar("slate", "steel", *(frame @ Vector((x * wide, -tall * 0.24, 5)) for x in (-0.38, 0.38)), 5, 6, cut=0.8)
+        for x in (-0.3, 0, 0.3):
+            w.box("slate", "steel", (7, 11, 7), frame @ move(x * wide, -tall * 0.24, 5), cut=0.8)
+
+
+def flat_side(low, high, k, frame):
+    """The middle of side k of a lame between two rings, as a frame with +Z out of it and Y toward the higher ring, and how wide
+    and tall it is there."""
+    a, b, c, d = (eight(ring)[(k + i) % 8] for ring, i in ((low, 0), (low, 1), (high, 1), (high, 0)))
+    x, up = ((b + c) - (a + d)).normalized(), (c + d) - (a + b)
+    out = x.cross(up).normalized()
+    axes = Matrix((x, out.cross(x), out)).transposed().to_4x4()
+    return frame @ Matrix.Translation((a + b + c + d) / 4) @ axes, ((b - a).length + (c - d).length) / 2, up.length / 2
+
+
+def studded(w, paint, frame, wide, tall, look):
+    """What lies on the broken edge between two flat sides of a giant: a narrow plate with bolts, or two ribs."""
+    if min(wide, tall) < 9:
+        return
+    if look % 2:
+        w.box(paint, "calm", (wide * 0.62, tall * 0.7, 3.4), frame @ move(0, 0, 1.4), (0.9, 0.94), cut=0.9)
+        for x, y in ((-0.2, -0.26), (0.2, -0.26), (-0.2, 0.26), (0.2, 0.26)):
+            w.box("slate", "steel", (2.8, 2.8, 2.2), frame @ move(x * wide, y * tall, 3.6), cut=0.6)
+    else:
+        for y in (-0.24, 0.24):
+            w.box("slate", "steel", (wide * 0.94, tall * 0.14, 3.6), frame @ move(0, y * tall, 1.2), (0.96, 0.7), cut=0.9)
+
+
+# The bands of armor along the pieces of a giant's limbs: where each starts and ends, and how wide it is there, as shares. Each
+# starts over the end of the one before it. A thigh narrows toward the knee and a shin swells at the calf, or a leg is a hall.
+THIGH = ((0.24, 0.48, 1.02, 1.1), (0.45, 0.68, 1.0, 0.94), (0.65, 0.84, 0.9, 0.8))
+SHIN = ((0.17, 0.34, 0.8, 0.98), (0.31, 0.58, 1.08, 1.02), (0.55, 0.74, 0.92, 0.8), (0.72, 0.86, 0.74, 0.78))
+UPPER_ARM = ((0.26, 0.56, 1.06, 1.0), (0.53, 0.8, 0.94, 0.84))
+FOREARM = ((0.2, 0.36, 0.82, 0.98), (0.33, 0.64, 1.08, 1.02), (0.61, 0.88, 0.94, 0.84))
+
+
+def guard(w, paint, frame, radius, half, side):
+    """The armor of a knee or an elbow: a shell that bends around the housing on one side of it (along X), thick at its rims, with a
+    ridge down its middle and two arms to the hub."""
+    turned = frame if side > 0 else frame @ turn(180)
+    bend = [math.radians(-66 + 22 * k) for k in range(7)]
+    tall = [half * v for v in (0.5, 0.66, 0.8, 0.84, 0.8, 0.66, 0.5)]
+    at = lambda k, far, y: turned @ Vector((math.cos(bend[k]) * far, y, math.sin(bend[k]) * far))
+    out, in_ = radius * 1.27, radius * 1.14
+    for k in range(6):
+        m = k + 1
+        w.face(paint, "skin", [at(k, out, -tall[k]), at(m, out, -tall[m]), at(m, out, tall[m]), at(k, out, tall[k])][::-1])
+        w.face("slate", "plain", [at(k, in_, -tall[k]), at(m, in_, -tall[m]), at(m, in_, tall[m]), at(k, in_, tall[k])])
+        for y in (-1, 1):
+            rim = [at(k, in_, y * tall[k]), at(m, in_, y * tall[m]), at(m, out, y * tall[m]), at(k, out, y * tall[k])]
+            w.face("titan_pale", "plain", rim if y > 0 else rim[::-1])
+    for k, flip in ((0, 1), (6, -1)):
+        end = [at(k, in_, -tall[k]), at(k, in_, tall[k]), at(k, out, tall[k]), at(k, out, -tall[k])]
+        w.face("titan_pale", "plain", end[::-flip] if flip > 0 else end)
+    for k in range(1, 5):  # a smaller shell on it
+        m, more = k + 1, out + 3.6
+        w.face(
+            "titan" if paint != "titan" else "titan_pale",
+            "skin",
+            [at(k, more, tall[k] * 0.62), at(m, more, tall[m] * 0.62), at(m, more, -tall[m] * 0.62), at(k, more, -tall[k] * 0.62)],
+        )
+        for y in (-0.62, 0.62):
+            rim = [at(k, out, y * tall[k]), at(m, out, y * tall[m]), at(m, more, y * tall[m]), at(k, more, y * tall[k])]
+            w.face("slate", "plain", rim if y > 0 else rim[::-1])
+    for k, back in ((1, False), (5, True)):
+        end = [at(k, far, y * tall[k] * 0.62) for far, y in ((out, 1), (out, -1), (out + 3.6, -1), (out + 3.6, 1))]
+        w.face("slate", "plain", end[::-1] if back else end)
+    out += 3.6
+    for k in range(1, 5):  # the ridge, and bolts beside it
+        p, q = (at(m, out, 0) for m in (k, k + 1))
+        w.bar("titan_pale", "calm", p, q, radius * 0.24, radius * 0.16, cut=0.9)
+        for y in (-0.6, 0.6):
+            w.box(
+                "slate",
+                "steel",
+                (3.4, 3.4, 3.4),
+                turned @ turn(-math.degrees(bend[k]), "Y") @ move(out - 1, y * tall[k] * 0.82, 0),
+                cut=0.7,
+            )
+    for y in (-1, 1):
+        for k in (1, 5):
+            w.bar("slate", "steel", turned @ Vector((0, y * half * 0.94, 0)), at(k, in_ * 1.02, y * tall[k] * 0.96), 7, 5, cut=0.8)
+
+
+def giant_limb(w, paint, frame, sizes, bands, gone, swell=0.0):
+    """A leg or an arm of the giant, out of two pieces: bands of armor over a dark frame, round housings where it bends, rubber
+    boots, hoses and pistons. `sizes` are (length, width, depth) from the body outward. `gone` are torn open: the piece, the band and
+    its side as loft() counts them. The second piece swells to one side by `swell`. Gives the place where the limb ends."""
+    joints = []
+    for index, (long, wide, deep) in enumerate(sizes):
+        x, y = wide / 2, deep / 2
+        body = [(long * t, x * s, y * s, min(x, y) * s * 0.42) for t, s in ((0.2, 0.62), (0.45, 0.8), (0.65, 0.72), (0.88, 0.55))]
+        loft(w, "slate", ("machine",), body, frame)
+        w.block((wide, deep, long * 0.9), frame @ move(0, 0, long * 0.52))
+        for number, (t0, t1, s0, s1) in enumerate(bands[index]):
+            off = (swell * wide * (0.0 if number in (0, 3) else 1.0) * index, 0)
+            low, high = ((long * t, x * s, y * s, min(x, y) * s * 0.44, *off) for t, s in ((t0, s0), (t1, s1)))
+            sides_ = {k for i, j, k in gone if (i, j) == (index, number)}
+            lame(w, paint, frame, low, high, 3.4, sides_)
+            rim = [(low[0] + z, low[1] + more, low[2] + more, low[3], *off) for z, more in ((-1.5, -1), (-1.5, 1.8), (4.5, 1.8), (4.5, -1))]
+            loft(w, "titan_pale" if number % 2 else "slate", ("plain",), rim, frame, 0.5)
+            for k in (0, 2, 4, 6):
+                here, across, tall = flat_side(low, high, k, frame)
+                if k in sides_:
+                    torn_open(w, paint, here, across, tall, min(x, y) * 0.2, 0.17)
+                elif tall > 20:
+                    dressed(w, paint, here, across, tall, index * 3 + number * 2 + k // 2 + round(wide))
+                studded(w, paint, *flat_side(low, high, k + 1, frame), number + k // 2)
+        # The last band is closed, or one looks into an empty shell.
+        t, share = bands[index][-1][1], bands[index][-1][3]
+        w.box("slate", "machine", (wide * share * 0.94, deep * share * 0.94, 4), frame @ move(0, 0, long * t - 7))
+        joints.append((frame, wide, deep, long))
+        frame = frame @ move(0, 0, long)
+    (hip, wide, deep, long), (knee, wide_, _, long_) = joints
+    # Each joint stands out of the armor beside it by about a sixth of the limb's width.
+    r, h = wide * 0.5, deep * 0.6
+    first, last = bands[0], bands[1]
+    housing(w, hip, r, h)
+    bellows(w, hip @ move(0, 0, r * 0.45), wide * 0.4, wide * 0.44, long * (first[0][0] + 0.05) - r * 0.45, 3)
+    housing(w, knee, r, h)
+    bellows(w, knee @ move(0, 0, -r * 1.05), wide * 0.34, wide * 0.37, r * 0.8, 3)
+    bellows(w, knee @ move(0, 0, r * 0.4), wide_ * 0.34, wide_ * 0.33, long_ * (last[0][0] + 0.06) - r * 0.4, 3)
+    around_joint(w, hip, r, h, r * 0.7, long * 0.3, 6)
+    around_joint(w, knee, r, h, long * 0.21, long_ * 0.24, 10)
+    guard(w, paint, knee, r, h, 1 if swell > 0 else -1)
+    return frame
+
+
+def giant_foot(w, frame, size):
+    """A foot of the giant, stretched as those who fall forward leave it, with its sole to the sky (-Y): a heel, an instep that
+    widens toward three toes, and the tread they stood on. Z points to the toes."""
+    s = size / 112
+    ankle = 36 * s
+    housing(w, frame @ move(0, -4 * s, 0), ankle, 44 * s)
+    bellows(w, frame @ move(0, -4 * s, -ankle * 1.15), ankle * 0.8, ankle * 0.9, ankle * 0.9, 3)
+    around_joint(w, frame @ move(0, -4 * s, 0), ankle, 44 * s, 42 * s, 38 * s, 6, 2.2)
+    core = [(z * s, x * s, y * s, 12 * s, 0, o * s) for z, x, y, o in ((8, 34, 24, -14), (46, 46, 28, -16), (84, 48, 20, -20))]
+    loft(w, "slate", ("machine",), core, frame)
+    for low, high in (((18, 40, 34, -16), (48, 50, 38, -18)), ((44, 55, 38, -18), (72, 58, 30, -22))):
+        rings = [(z * s, x * s, y * s, 16 * s, 0, o * s) for z, x, y, o in (low, high)]
+        lame(w, "titan", frame, *rings, 3.4)
+        for k in (2, 4, 6):
+            here, across, tall = flat_side(*rings, k, frame)
+            dressed(w, "titan", here, across, tall, k // 2 + round(low[0]))
+    heel = frame @ move(0, -46 * s, -6 * s)
+    loft(
+        w,
+        "titan",
+        ("hull",),
+        [(z * s, x * s, y * s, 9 * s) for z, x, y in ((-22, 20, 14), (-16, 26, 20), (12, 30, 22), (22, 26, 16))],
+        heel,
+        1.2,
+    )
+    w.box("slate", "steel", (44 * s, 6 * s, 26 * s), heel @ move(0, -20 * s, -2 * s), (0.9, 0.9), cut=1.2)
+    w.box("slate", "machine", (100 * s, 46 * s, 5), frame @ move(0, -21 * s, 68 * s))
+    for k in range(4):  # the tread of its sole
+        z = (22 + k * 15) * s
+        w.box("slate", "steel", ((82 + 7 * k) * s, 8 * s, 9 * s), frame @ move(0, (-55 - k * 0.6) * s, z), (0.94, 0.8), cut=1.2)
+    for i in (-1, 0, 1):
+        toe = frame @ move(i * 38 * s, -24 * s, 74 * s) @ turn(i * 9, "Y")
+        w.tube(
+            "slate",
+            "steel",
+            [(13 * s, -15 * s), (15 * s, -13 * s), (15 * s, 13 * s), (13 * s, 15 * s)],
+            toe @ turn(90, "Y"),
+            3,
+            5,
+            caps="steel",
+        )
+        shape = ((4, 15, 22, 0), (22, 17, 24, 1), (38, 15.5, 18, 4), (47, 11, 11, 8))
+        rings = [(z * s, x * s, y * s, 5.5 * s, 0, o * s) for z, x, y, o in shape]
+        lid = [(47.4 * s, 0.6, 0.6, 0.2, 0, 8 * s)]
+        loft(w, "titan", ("skin",), rings + lid, toe, 1.2)
+        w.box("titan_pale", "calm", (22 * s, 5 * s, 18 * s), toe @ move(0, -22 * s, 16 * s), (0.8, 0.8), cut=1.0)
+
+
+def arch(w, points, sizes, across, paint="slate"):
+    """One bent girder through some points: an I-beam whose flanges and web follow the bend, with plates across it. `sizes` are its
+    width along `across` and its depth at each point, so it can end in a point."""
+    points, across = [Vector(p) for p in points], Vector(across)
+    verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+    n = len(verts)
+    shape = (
+        (-0.5, 0.5), (-0.5, 0.3), (-0.2, 0.24), (-0.2, -0.24), (-0.5, -0.3), (-0.5, -0.5),
+        (0.5, -0.5), (0.5, -0.3), (0.2, -0.24), (0.2, 0.24), (0.5, 0.3), (0.5, 0.5),
+    )  # fmt: skip
+    frames = []
+    for i, (p, (wide, deep)) in enumerate(zip(points, sizes)):
+        way = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+        out = way.cross(across).normalized()
+        frames.append(Matrix.Translation(p) @ Matrix((across, out, across.cross(out))).transposed().to_4x4())
+        verts.extend(w.base @ (p + across * a * wide + out * b * deep) for a, b in shape)
+    for i in range(len(points) - 1):
+        long = (points[i + 1] - points[i]).length
+        for k in range(12):
+            m = (k + 1) % 12
+            a, b, c, d = w._rect("steel", long, sizes[i][0] * 0.8)
+            faces.append((n + i * 12 + k, n + i * 12 + m, n + (i + 1) * 12 + m, n + (i + 1) * 12 + k))
+            uvs.append(((a, b), (a, d), (c, d), (c, b)))
+            round_.append(True)
+    # The faces look outward whichever way the points run.
+    first, middle_ = [verts[v] for v in faces[-12 * (len(points) - 1)]], w.base @ points[0]
+    if (first[1] - first[0]).cross(first[3] - first[0]).dot((first[0] + first[1]) / 2 - middle_) < 0:
+        for i in range(len(faces) - 12 * (len(points) - 1), len(faces)):
+            faces[i], uvs[i] = faces[i][::-1], uvs[i][::-1]
+    for i, (here, (wide, deep)) in enumerate(zip(frames, sizes)):
+        if min(wide, deep) > 7 and 0 < i < len(points) - 1:
+            if i % 4:
+                w.box(paint, "calm", (wide * 0.92, deep * 0.56, 1.6), here)
+            else:  # a clamp where two lengths of it meet, with bolts on both sides
+                w.box("titan", "steel", (wide * 1.16, deep * 1.2, 7), here, cut=1.0)
+                for side in (-1, 1):
+                    for y in (-0.32, 0.32):
+                        w.box(paint, "steel", (1.6, 2.6, 2.6), here @ move(side * wide * 0.6, deep * y, 0), cut=0.4)
+    return frames
+
+
+def stump(w, frame, wide, deep, way=1):
+    """Where a girder broke off: its flanges are bent apart and rusty. `way` is 1 if it broke at its end along Z."""
+    for y, lean in ((0.4, 24), (-0.4, -30), (0.05, 6)):
+        w.box(
+            "red", "rust", (wide * (0.95 if y != 0.05 else 0.4), deep * 0.2, 17), frame @ turn(0 if way > 0 else 180, "X")
+            @ move(0, deep * y, 0) @ turn(-lean, "X") @ move(0, 0, 7), (0.45, 0.6), (wide * 0.12, 0), cut=0.6,
+        )  # fmt: skip
 
 
 def deck(w, frame, long, wide):
-    """What lies on a large plate of a giant, with +Z out of the plate: two steps of armor, a row of vents, and a hole that
-    was torn into it, with the machines in it."""
-    w.box("titan", "hull", (long * 0.9, wide * 0.86, 4), frame @ move(0, 0, 2), (0.93, 0.9), cut=1.6, sides="plain")
-    w.box("titan", "hull", (long * 0.4, wide * 0.68, 3.4), frame @ move(long * 0.2, 0, 5.4), (0.9, 0.9), cut=1.4, sides="plain")
-    vents = frame @ move(long * 0.24, 0, 7.4)
-    w.box("joint", "calm", (long * 0.2, wide * 0.46, 1), vents)
-    for i in range(4):
-        w.box("titan_pale", "calm", (long * 0.028, wide * 0.42, 1.8), vents @ move(long * (i - 1.5) * 0.047, 0, 1), cut=0.3)
-    hole = frame @ move(-long * 0.21, wide * 0.04, 4.3)
-    rx, ry = long * 0.19, wide * 0.3
-    rim = [(1.0, 0.1), (0.55, 0.7), (0.1, 1.0), (-0.5, 0.62), (-1.0, 0.25), (-0.72, -0.5), (-0.15, -0.95), (0.3, -0.55), (0.85, -0.6)]
-    points = [Vector((x * rx, y * ry, 0)) for x, y in rim]
-    for p, q in zip(points, [*points[1:], points[0]]):
-        w.face("joint", "plain", [hole @ v for v in (Vector(), p, q, Vector())])
-        # The edge of the sheet stands up and out, rusty where it tore.
-        out, mid = (p + q).normalized(), p.lerp(q, w.random.uniform(0.3, 0.7))
-        tip = mid + out * w.random.uniform(2, 7) + Vector((0, 0, w.random.uniform(2.5, 6)))
-        paint = w.random.choice(("red", "red", "titan"))
-        w.face(paint, "plain", [hole @ v for v in (p, q, tip, tip)])
-        w.face(paint, "plain", [hole @ v for v in (q, p, tip, tip)])
-    for i, paint in enumerate(("slate", "slate", "slate")):
-        x = (i - 1) * rx * 0.5
-        w.box(paint, "machine", (rx * 0.2, ry * (1.1 - 0.2 * i % 2), 2.4), hole @ move(x, (i - 1) * ry * 0.15, 0.8), cut=0.5)
-    for paint, y in (("red", -0.3), ("ochre", 0.32)):
-        a, b, c = (Vector((x * rx, y * ry + bend, z)) for x, bend, z in ((-0.7, 0, 1), (0.05, ry * 0.2, 4.5), (0.7, -ry * 0.1, 1)))
-        w.pipe(paint, "calm", hole @ a, hole @ b, 1.3, 1, 5)
-        w.pipe(paint, "calm", hole @ b, hole @ c, 1.3, 1, 5)
-
-
-def upper(body, wide, deep):
-    """The side of a piece of a limb that faces the sky, as a place for deck() on it."""
-    turned = body.to_3x3()
-    normal, half = max(((X, wide), (-X, wide), (Y, deep), (-Y, deep)), key=lambda side: (turned @ side[0]).z)
-    out, along_ = turned @ normal, turned @ Z
-    axes = Matrix((along_, out.cross(along_), out)).transposed().to_4x4()
-    # Its plates stand out of its box by about a tenth of it.
-    there = body @ (normal * (half / 2 + min(wide, deep) * 0.08))
-    return Matrix.Translation(there) @ axes, wide if normal.x == 0 else deep
+    """What lies on a large plate of a giant, with +Z out of the plate: a step of armor with a vent on it, and another one that was
+    torn open, with the machines in it."""
+    torn_open(w, "titan", frame @ move(-long * 0.2, 0, 7), long * 0.52, wide * 0.8, 6, 0.24, 8)
+    step_ = frame @ move(long * 0.27, 0, 2)
+    w.box("titan", "hull", (long * 0.36, wide * 0.84, 5), step_, (0.93, 0.92), cut=1.6, sides="plain")
+    w.box("titan", "hull", (long * 0.3, wide * 0.6, 4), step_ @ move(0, 0, 4), (0.9, 0.9), cut=1.4, sides="plain")
+    slats(w, step_ @ move(0, 0, 5.6), long * 0.2, wide * 0.42, 4)
 
 
 def burns(w, places):
@@ -3000,7 +3439,6 @@ def fallen_giant():
                 tip = near.lerp(far, 0.55) + Vector((14, 0, 0)) + (near - Vector((x, 0, z - 70))).normalized() * out
                 w.bar("dark", "rust", near, tip, 20, 13, cut=1.6)
                 continue
-            rib(w, on(a0, r), on(a1, r), 20, 15)
             w.block(
                 (20, 15, (on(a1, r) - on(a0, r)).length + 4), along(on(a0, r), on(a1, r)) @ move(0, 0, (on(a1, r) - on(a0, r)).length / 2)
             )
@@ -3027,9 +3465,17 @@ def fallen_giant():
                 # Over the two ways through under the ribs, a plate ends higher up, so the biggest mech gets through.
                 deep, up = {(1, 3): (27, -9.5), (1, 11): (27, 9.5)}.get((i, k), (44, 0))
                 lifted = plate @ move(0, up, 0)
+                w.block((101, deep + 2, 18), lifted)
+                if (i, k) == (2, 11):  # it hangs on one side only
+                    lifted = lifted @ turn(-8)
+                lowest = k in (3, 11) or (i, k) == (3, 10)
+                if lowest:  # they end like the plates of a beetle, not like the edge of a roof
+                    a, b = ((30, 15), (18, 34))[(i + k) % 2]
+                    cuts = (a, b, 3, 3) if k == 3 else (3, 3, a, b)
                 w.sheet_plate("dark" if burnt else tone, look, (98, 13, deep), lifted @ turn(90, "X"), 1, cuts, 2.0)
                 w.box("slate", "machine", (96, deep - 4, 8), lifted @ move(0, 0, -9), cut=0.0)
-                w.block((101, deep + 2, 18), lifted)
+                if not lowest and not burnt:
+                    dressed(w, tone, lifted @ move(0, 0, 6.5), 98, deep, i + k)
                 if (i, k) in ((0, 7), (1, 7), (2, 8), (3, 9)):
                     w.box("titan", "steel", (3.4, 45, 3), plate @ move(w.random.uniform(-20, 20), 0, 7), cut=0.7)
                     w.box("titan", "vents", (26, 18, 5), plate @ move(w.random.choice((-30, 30)), 0, 7), (0.9, 0.9), cut=1.0)
@@ -3040,13 +3486,50 @@ def fallen_giant():
                     w.box("slate", "machine", (15, 34 - j % 2 * 10, 9 + j % 3 * 3), inside @ move(x_, 0, 5), (0.8, 0.8), cut=1.0)
                 for y_, paint_ in ((-15, "red"), (-8, "ochre"), (12, "slate")):
                     w.pipe(paint_, "calm", inside @ Vector((-48, y_, 9)), inside @ Vector((48, y_ + 3, 10)), 2.4, 2, 5)
-    for i in range(5):  # the ribs go on into the ground
+    for i in range(5):  # the ribs themselves: each is one bent girder, thick at the spine, and its ends stand in the sand like claws
         x, r = -210 + i * 108, 150 - 1.92 * (i * 2 - 5) ** 2
+        on = lambda a, r_, x=x: Vector((x, math.cos(a) * r_ * 1.08, z - 70 + math.sin(a) * r_))
+        ends, line, sizes = [], [], []
         for side in (-1, 1):
             end = Vector((x, side * math.cos(math.radians(32)) * r * 1.08, z - 70 - math.sin(math.radians(32)) * r))
             deep = end + Vector((0, -side * 20, -62))
-            rib(w, deep, end, 20, 15)
             w.block((20, 15, (deep - end).length), along(end, deep) @ move(0, 0, (deep - end).length / 2))
+            ends.append([deep, deep.lerp(end, 0.35) + Vector((0, side * 2.5, 0)), deep.lerp(end, 0.7) + Vector((0, side * 2.5, 0))])
+        for k in range(31):
+            a = math.radians(-32 + k * 8.15)
+            # Seen from the side a straight rib is a post, so each swings back toward its end like a tusk. It stays inside its solid box.
+            low_ = max(0.0, 0.9 - (1.75 - abs(a - math.pi / 2)))
+            line.append(on(a, r) + Vector((3 - 9 * low_**1.5, 0, 0)))
+            grown_ = 0.5 + 0.7 * max(0.0, math.sin((a + 0.56) / 4.27 * math.pi)) ** 0.8
+            sizes.append((20 * grown_, 17 * grown_))
+        ends = [[p - Vector((x_, 0, 0)) for p, x_ in zip(one, (15, 11, 9))] for one in ends]
+        line = [*ends[1], *line, *ends[0][::-1]]
+        sizes = [(2, 2), (4.5, 5), (7.5, 7), *sizes, (7.5, 7), (4.5, 5), (2, 2)]
+        # What tore its side open broke one of them.
+        for part in (slice(0, 12), slice(15, None)) if i == 3 else (slice(None),):
+            frames = arch(w, line[part], sizes[part], X)
+            backs = [p + (p - Vector((x, 0, z - 70))).normalized() * (deep_ * 0.5 + 1) for p, (_, deep_) in zip(line, sizes)]
+            arch(w, backs[part][1:-1], [(wide_ * 0.5, 5 * min(1, wide_ / 14)) for wide_, _ in sizes[part][1:-1]], X, "titan_pale")
+            if i == 3:
+                stump(w, *((frames[-1], *sizes[11]) if part.start == 0 else (frames[0], *sizes[15], -1)))
+        cable(
+            w,
+            ("ochre", "joint", "red", "joint", "ochre")[i],
+            [p + (Vector((x, 0, z - 70)) - p).normalized() * 9 for p in line[4:-4:3]],
+            1.6,
+        )
+        # Thinner ribs hang between the large ones and end in points, or where they broke off. Nothing hangs over the two ways through.
+        for dx, side, first, last in RIBLETS.get(i, ()):
+            count = 9
+            bent = [math.radians(first + (last - first) * t / (count - 1)) for t in range(count)]
+            path = [on(a, r * (1.0 - 0.1 * (t / (count - 1)) ** 2)) + Vector((dx, 0, 0)) for t, a in enumerate(bent)]
+            if side < 0:
+                path = [Vector((p.x, -p.y, p.z)) for p in path]
+            broken = last > 20
+            thin = [(10 - (2 if broken else 7.5) * t / (count - 1), 11 - (2 if broken else 8) * t / (count - 1)) for t in range(count)]
+            frames = arch(w, path, thin, X, "titan_pale" if dx < 50 else "titan")
+            if broken:
+                stump(w, frames[-1], *thin[-1])
     for x, y, long, paint in (
         (20, 26, 62, "ochre"),
         (46, 34, 88, "slate"),
@@ -3066,39 +3549,85 @@ def fallen_giant():
     for i in range(5):
         x, r = -210 + i * 108, 150 - 1.92 * (i * 2 - 5) ** 2
         w.box("slate", "machine", (30, 48, 154 - r), move(x, 0, z + 2 + r / 2), cut=1.6)
-    for i in range(17):
+    for i in range(17):  # its fins are tallest between the shoulders, one broke off and one is bent
         x = -235 + i * 29.5
+        high = 17 + 17 * math.sin(math.radians(20 + i * 9.4)) + (i * 7) % 4 * 1.6
         w.box("slate", "machine", (25, 62, 26), move(x, 0, z + 97), (0.8, 0.62), cut=2)
-        w.box("titan", "calm", (13, 26, 22), move(x, 0, z + 114), (0.5, 0.6), (-4, 0), cut=1.6)
+        if i == 5:
+            stump(w, move(x, 0, z + 109) @ turn(90), 24, 11)
+            continue
+        lean = turn(17, "X") if i == 10 else Matrix()
+        w.box("titan", "calm", (14, 27, high), move(x, 0, z + 103) @ lean @ move(0, 0, high / 2), (0.42, 0.55), (-6, 0), cut=1.6)
+        w.box("titan_pale" if i % 3 else "slate", "calm", (17, 31, 5), move(x, 0, z + 111) @ lean, (0.96, 0.96), cut=1.0)
     w.block((540, 60, 52), move(-2, 0, z + 92))
-    for side in (-1, 1):  # shoulders and hips
-        open_ = ((1, -1, 0, 1), (0, -1, 1, 0)) if side < 0 else ((1, 1, 1, 0), (0, 1, 0, 0))
-        w.armor("titan", (170, 150, 150), move(262, side * 196, z + 18), (0.72, 0.7), cut=2.4, gone=open_)
-        w.armor("titan", (138, 112, 40), move(262, side * 210, z + 104), (0.74, 0.66), cut=2.4)
-        seamed(w, "titan", (150, 132, 120), move(262, side * 196, z + 14), {k[:2] for k in open_})
+    for side in (-1, 1):  # shoulders
+        # Three bands of armor around the start of the arm lie over each other like the scales of a beetle. Z points along the arm.
+        middle_ = move(262, side * 196, z + 14) @ turn(90, "Y")
+        loft(w, "slate", ("machine",), [(-80, 44, 42, 20), (-50, 62, 58, 28), (40, 64, 60, 28), (92, 44, 42, 20)], middle_)
+        bands = (
+            ((-78, 52, 48, 24), (-44, 78, 72, 36)),
+            ((-50, 85, 79, 39), (8, 89, 82, 41)),
+            ((2, 81, 75, 37), (48, 76, 70, 35)),
+            ((43, 70, 65, 32), (86, 57, 53, 26)),
+        )
+        holes = {(1, 2 if side < 0 else 0), (0, 4), (2, 4 if side > 0 else 0)}
+        for number, (low, high) in enumerate(bands):
+            mine = {k for j, k in holes if j == number}
+            lame(w, "titan", middle_, low, high, 4, mine, 2.0)
+            front = number > 1  # the rim of each band is where it lies over the next one
+            ring = high if number == 1 else low
+            rim = [(ring[0] + up, ring[1] + more, ring[2] + more, ring[3]) for up, more in ((-6, -1), (-6, 2.4), (2, 2.4), (2, -1))]
+            loft(w, "slate" if front else "titan_pale", ("plain",), rim, middle_, 0.7)
+            for k in (0, 2, 4, 6):
+                here, across, tall = flat_side(low, high, k, middle_)
+                if k in mine:
+                    torn_open(w, "titan", here, across, tall, 13, 0.15)
+                elif not (number == 1 and k == 0 and side < 0):
+                    dressed(w, "titan", here, across, tall, number + k // 2 + (side > 0))
+                studded(w, "titan", *flat_side(low, high, k + 1, middle_), number + k // 2)
+        lid = middle_ @ move(0, 0, -78) @ turn(180, "X")
+        w.box("slate", "machine", (101, 93, 5), lid @ move(0, 0, -7))
+        # At its other end the arm comes out below, and its hoses run into the machines there.
+        front = middle_ @ move(0, 0, 76)
+        w.box("slate", "machine", (108, 100, 5), front)
+        w.box("titan", "hull", (52, 62, 7), front @ move(-22, -side * 12, 4), (0.86, 0.88), cut=1.4)
+        slats(w, front @ move(-22, -side * 12, 7) @ turn(90), 40, 32, 4)
+        for i in range(6):
+            p = front @ Vector((14 + i % 2 * 12, side * (-34 + i * 11), 2))
+            q = Vector((344 + i % 3 * 5, side * (240 + i * 7), z - 4 - i % 2 * 5))
+            bend_ = p.lerp(q, 0.5) + Vector((16 + i * 2, 0, 12 - i * 3))
+            cable(w, ("joint", "red", "slate", "joint", "ochre", "joint")[i], [p, bend_, q], 3.4 if i % 2 else 2.4)
+            w.box("slate", "steel", (9, 9, 6), Matrix.Translation(p) @ turn(90, "Y"), cut=0.8)
+        w.box("titan", "hull", (84, 78, 6), lid, (0.92, 0.92), cut=1.6)
+        for y in (-18, 18):
+            slats(w, lid @ move(0, y, 3) @ turn(90), 28, 44, 4)
         w.block((160, 145, 150), move(262, side * 196, z + 18))
-        w.tube(
-            "joint", "calm", [(48, -36), (58, -30), (58, 30), (48, 36)], move(262, side * 128, z + 8) @ turn(90, "X"), 8, 5, caps="steel"
-        )
-        w.tube(
-            "joint",
-            "calm",
-            [(42, -32), (50, -26), (50, 26), (42, 32)],
-            move(-262, side * 100, z - 26) @ turn(90, "X"),
-            8,
-            5,
-            caps="steel",
-        )
-        w.box("ochre", "hazard", (120, 8, 34), move(262, side * 274, z - 8) @ turn(-side * 9, "X"), cut=2)
+        neck_ = move(262, side * 78, z + 8) @ turn(-90 * side, "X")
+        bellows(w, neck_, 60, 54, 58, 5)
+        for up in (-2, 52):
+            w.tube("slate", "steel", [(54, up - 5), (65, up - 3), (65, up + 5), (54, up + 7)], neck_, 8, 5)
     w.armor("slate", (90, 250, 70), move(262, 0, z + 50), (0.85, 0.9), cut=2.4)
     w.block((90, 250, 80), move(262, 0, z + 50))
-    w.armor("titan", (110, 250, 96), move(-268, 0, z), (0.8, 0.8), cut=2.4, gone=((0, -1, 1, 1), (1, 1, 0, 0)))
-    w.box("slate", "machine", (76, 120, 30), move(-268, 0, z + 56), (0.7, 0.7), cut=2.4)
+    # The pelvis is narrower than the chest: a wedge between the two hips, in three bands.
+    middle_ = move(-268, 0, z)
+    loft(w, "slate", ("machine",), [(-52, 30, 44, 14), (0, 44, 84, 20), (50, 32, 66, 18)], middle_)
+    for number, (low, high) in enumerate(
+        (((-48, 38, 58, 18), (-10, 50, 88, 24)), ((-15, 55, 98, 26), (30, 51, 92, 26)), ((26, 47, 84, 26), (54, 34, 64, 20)))
+    ):
+        lame(w, "titan", middle_, low, high, 4, {6} if number == 1 else (), 2.0)
+        rim = [(low[0] + up, low[1] + more, low[2] + more, low[3]) for up, more in ((-2, -1), (-2, 2.2), (5, 2.2), (5, -1))]
+        loft(w, "slate" if number else "titan_pale", ("plain",), rim, middle_, 0.7)
+        here, across, tall = flat_side(low, high, 6, middle_)
+        if number == 1:
+            torn_open(w, "titan", here, across, tall, 10, 0.17)
+        else:
+            dressed(w, "titan", here, across, tall, number)
+    w.box("slate", "machine", (56, 100, 8), move(-268, 0, z + 55), (0.9, 0.9), cut=2)
     w.block((110, 250, 100), move(-268, 0, z))
     # The head lies on its side at the far bank and looks east, a little up: whoever comes from there or from above sees its
     # face. Its neck is half as wide.
     neck = Vector((296, 0, z + 34)), Vector((392, 0, z + 40))
-    w.tube("joint", "calm", [(30, 0), (22, 18), (30, 36), (22, 54), (30, 72), (22, 97)], along(*neck), 8, 3)
+    bellows(w, along(*neck), 34, 30, 97, 9)
     for i in range(11):  # its neck is a bundle of cables, and they sag
         a = math.radians(-35 + i * 25)
         p = neck[0] + Vector((4, math.cos(a) * 40, math.sin(a) * 36))
@@ -3152,7 +3681,11 @@ def fallen_giant():
     w.box("red", "rust", (44, 74, 14), head @ move(46, 0, -78), (0.9, 0.86), cut=2.0)
     w.block((150, 160, 150), head)
     # Its number stands on three plates and nowhere else.
-    for frame_, size in ((head @ move(-20, -85, -26), 24), (head @ move(-20, 85, -26) @ turn(180), 24), (move(262, -268, z + 104), 34)):
+    for frame_, size in (
+        (head @ move(-20, -85, -26), 24),
+        (head @ move(-20, 85, -26) @ turn(180), 24),
+        (move(243, -196 - 82.5, z + 14), 34),
+    ):
         w.face(
             "titan",
             "code",
@@ -3162,39 +3695,29 @@ def fallen_giant():
             ],
         )
 
-    def jointed(frame_, sizes):
-        """Dark joints where a limb starts, bends and ends, and armor in steps on the side of it that faces the sky."""
-        for long, wide, deep, narrow in sizes:
-            bellows(w, frame_, wide * 0.55, long * 0.22)
-            plate, across = upper(frame_ @ move(0, 0, long * 0.52), wide * (0.5 + narrow / 2), deep * (0.5 + narrow / 2))
-            deck(w, plate, long * 0.7, across * 0.9)
-            frame_ = frame_ @ move(0, 0, long)
-        bellows(w, frame_, sizes[-1][1] * 0.44, 30)
-
     # The legs go up the south bank, and the arms lie along the north one.
     for side, bend in ((-1, 12), (1, 2)):
         hip = move(-262, side * 118, z + 6) @ turn(bend) @ turn(-90, "Y") @ turn(90)
-        gone = (((1, -1, 1, 0),), ()) if side < 0 else (((0, 1, 0, 0),), ((1, -1, 0, 0),))
-        sizes = ((150, 88, 92, 0.9), (170, 104, 100, 0.8))
-        end = limb(w, "titan", hip, sizes, large=True, gone=gone)
-        jointed(hip, sizes)
-        w.armor("titan", (112, 150, 62), end @ move(0, -30, 24) @ turn(74, "X"), (0.88, 0.78), cut=2)
+        gone = ((0, 0, 0), (1, 1, 6)) if side < 0 else ((0, 1, 2), (1, 1, 0))
+        end = giant_limb(w, "titan", hip, ((150, 88, 92), (170, 104, 100)), (THIGH, SHIN), gone, 0.05 * side)
+        giant_foot(w, end, 112)
         w.block((112, 80, 150), end @ move(0, -20, 24))
     for side in (-1, 1):
         x = 330 if side < 0 else 372
         shoulder = move(x - 60, side * 262, z - 30) @ turn(-side * 7) @ turn(90 if side < 0 else 96, "Y") @ turn(90)
-        gone = ((), ((1, 1, 1, 0),)) if side < 0 else (((1, 1, 0, 0),), ())
-        sizes = ((120, 78, 80, 0.92), (140, 96, 92, 1.12))
-        end = limb(w, "titan", shoulder, sizes, large=True, gone=gone)
-        jointed(shoulder, sizes)
+        gone = ((1, 1, 4),) if side < 0 else ((0, 0, 2), (1, 1, 4))
+        end = giant_limb(w, "titan", shoulder, ((120, 78, 80), (140, 96, 92)), (UPPER_ARM, FOREARM), gone, -0.04 * side)
+        bellows(w, end @ move(0, 0, -22), 34, 30, 30, 3)
+        around_joint(w, end @ move(0, 0, 2), 36, 34, 26, 16, 6, 1.8)
         wide_hand(w, "titan", end, 112)
-    for side in (-1, 1):  # the tops of its shoulders, and rust down their outer faces
-        deck(w, move(262, side * 210, z + 126), 112, 92)
-        outer = move(262, side * 281, z + 80) @ turn(0 if side < 0 else 180)
-        rust_runs(w, outer, 140, 9, 10)
-        rust_runs(w, outer @ move(0, 0, -72), 140, 7, 8)
-    deck(w, move(-268, 0, z + 72), 72, 112)
-    rust_runs(w, move(-327, 0, z + 36) @ turn(-90), 210, 11, 10)
+    for side in (-1, 1):  # what stands on its shoulders: two exhausts, and the lamps of its back
+        for x in (226, 254):
+            pipe_ = move(x, side * 196, z + 92) @ turn(-62, "Y")
+            w.tube("slate", "steel", [(13, 0), (13, 8), (10, 11), (10, 26), (12, 28), (12, 36), (9, 37)], pipe_, 4, 5)
+            w.tube("joint", "calm", [(9, 20), (9, 37)], pipe_, 4, 5, inside=True)
+            w.tube("joint", "calm", [(0.1, 21), (9.5, 21)][::-1], pipe_, 4, 5)
+    deck(w, move(262, 0, z + 90), 74, 190)
+    deck(w, move(-268, 0, z + 59), 52, 92)
     for side in (-1, 1):
         rust_runs(w, head @ move(-20, side * 85, -30) @ turn(0 if side < 0 else 180), 70, 5, 9)
     burns(w, ((290, -232, 10), (262, 74, 10), (262, -84, 9), (-400, -128, 10), (472, 44, 9), (392, 276, 10)))
@@ -3208,8 +3731,8 @@ def fallen_giant():
             w.box("ochre", "steel", (104 * unit, 3, 0.2), Matrix.Translation(at(-210 + i * 104, y, z + 95)))
         rail(w, "ochre", [at(-262, y, z + 95) + Vector((0, side * 1.5, 0)), at(258, y, z + 95) + Vector((0, side * 1.5, 0))], gap=6)
     for side in (-1, 1):
-        ledge = [at(330, side * 270, z + 90), at(194, side * 270, z + 90)]
-        w.box("ochre", "steel", (136 * unit, 2.4, 0.2), Matrix.Translation((ledge[0] + ledge[1]) / 2))
+        ledge = [at(306, side * 268, z + 66), at(206, side * 268, z + 66)]
+        w.box("ochre", "steel", (100 * unit, 2.4, 0.2), Matrix.Translation((ledge[0] + ledge[1]) / 2))
         rail(w, "ochre", [p + Vector((0, side * 1.2, 0)) for p in ledge], gap=5)
     rib_drifts(w)
     settled_dust(w)
@@ -3239,7 +3762,6 @@ def fallen_rib():
     on = lambda a, r_: Vector((math.cos(a) * r_, 0, math.sin(a) * r_ - 114))
     for k, (a0, a1) in enumerate(itertools.pairwise(angles)):
         middle, p, q = (a0 + a1) / 2, on(a0, r), on(a1, r)
-        rib(w, p, q, 15, 20)
         w.block((20, 15, (q - p).length + 4), along(p, q) @ move(0, 0, (q - p).length / 2))
         out = Matrix.Translation(on(middle, r + 9)) @ turn(90 - math.degrees(middle), "Y")
         if k in (0, 3):
@@ -3249,6 +3771,8 @@ def fallen_rib():
             w.box("titan", "hull", (46, 88 if k == 1 else 74, 13), plate, (0.93, 0.95), cut=2.4, sides="plain")
             w.box("slate", "machine", (40, 78 if k == 1 else 64, 8), plate @ move(0, 0, -9))
             w.block((46, 86, 18), plate)
+    line = [on(math.radians(45 + k * 8.2), r) for k in range(12)]
+    arch(w, line, [(20 - abs(k - 5) * 0.8, 17 - abs(k - 5) * 0.6) for k in range(12)], Y)
     for a, more in ((angles[0], 18), (angles[-1], -18)):  # broken off at both ends, under the ground
         w.box("red", "rust", (17, 13, 20), Matrix.Translation(on(a, r)) @ turn(90 - math.degrees(a) + more, "Y"), (0.6, 0.7), cut=1.2)
     return w
@@ -3509,13 +4033,10 @@ def giant_leg():
         way = foot - knee
         share = way.length / sum(k[0] for k in sizes)
         limb(w, "titan", along(knee, foot), tuple((k[0] * share, *k[1:]) for k in sizes))
-    w.tube("ochre", "hazard", [(25, -31), (27, -28), (27, 28), (25, 31)], Matrix.Translation(knee) @ turn(90, "X"), 6, 5, caps="steel")
-    w.tube("slate", "machine", [(16, -36), (16, 36)], Matrix.Translation(knee) @ turn(90, "X"), 5, 5, caps="steel")
+    housing(w, Matrix.Translation(knee), 31, 36, ring="ochre", mark="titan_pale")
     w.block((50, 60, 50), Matrix.Translation(knee))
-    w.armor("titan", (74, 58, 26), move(92, 8, 10) @ turn(6), (0.86, 0.8))  # its foot
+    giant_foot(w, move(80, 7, 31) @ turn(6) @ turn(90) @ turn(90, "X"), 62)
     w.block((74, 58, 26), move(92, 8, 10) @ turn(6))
-    for i in range(3):
-        w.box("titan", "armor", (30, 15, 15), move(136, -10 + i * 19, 6) @ turn(-8 + i * 9), (0.8, 0.8), cut=1.2)
     for i in range(6):  # torn cables where the hip was
         w.pipe("red", "rust", (-88, -15 + i * 6, 6), (-112 - i % 3 * 7, -22 + i * 9, 1), 1.8, 2, 5)
     w.base = METER
