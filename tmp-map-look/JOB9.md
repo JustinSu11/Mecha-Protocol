@@ -28,6 +28,9 @@ pictures took about an hour.
    order: `air`, `hero`, `place`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift24`, `lift28`, `lift0`. Look at each one while the next
    map builds: anything white, black, floating, a checkerboard, a missing mesh or a mech in the ground gets reported. Don't move a camera to
    make a picture prettier. Only if it is inside of something, move it and say by how much.
+   **Then six more for the haze,** 30 seconds: for `hero`, `lift8` and `lift20` set the view again, wait for `MAPLOOK OK`, set
+   `game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere").Density` to 0.15, 1 second, picture `shots8/<map>-h15-<view>.jpg`, then to 0.19,
+   1 second, picture `shots8/<map>-h19-<view>.jpg`. Each `view` puts the density back by itself.
 6. The order: `slag_works`, **then the trial of step 7**, `dry_dock`, `watch_hill`, `caldera`, `glacier`, `crevasse`, `fairground`. Push the pictures and the lines
    (`shots8/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. Before each map: at least 4 GB of memory
    free, or stop there and report.
