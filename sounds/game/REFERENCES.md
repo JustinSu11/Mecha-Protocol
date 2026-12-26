@@ -372,6 +372,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/CloakOff-g.wav). Folded to mono, trimmed at 0.091 s, adjusted 85 to 136 Hz by +3 dB, 210 to 300 Hz by -2 dB, 650 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
 - **Ours:** `CloakOff-g.ogg` Combined decay 0.54 s. Whole 71/24/1/4, treble -15 dB, peaks 141, 234 and 469 Hz. Start 26% and 21%, ring 65%, rise 3.1 dB.
 - **Critic:** passed as a release. A brief static tick opens into the low sound. The strongest pitch falls within a quarter of the reference.
+- **Prompt:** Instant science fiction camouflage field engages. A sustained breathy suction rush with low bass whoosh and static together for 0.6 seconds, deep electric rumble gradually swallowed up by silence. Weight and air texture in equal measure. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/CloakOff-h.wav). Folded to mono, trimmed at 0.218 s, adjusted 0 to 75 Hz by +1 dB, 85 to 163 Hz by +6 dB, 300 to 1850 Hz by +6 dB, 2000 to 20000 Hz by -6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `CloakOff-h.ogg` The first 55 ms of CloakOff-g.ogg at 75% of the following peak blend into 570 ms from the CloakOn recording over 25 ms. Whole 42/35/15/8, treble -13 dB, peaks 94, 47 and 328 Hz, decay 0.50 s.
+- **Critic:** passed with a static tear opening into a low swell and no whine.
 
 ### Scattergun
 
@@ -394,6 +398,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-g.wav). Folded to mono, trimmed at 0.021 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Countdown-g.ogg` The 26 ms contact comes first, immediately followed by the beep. Combined decay 0.26 s. Whole 0/0/100/0, treble -29 dB, peaks 1055, 938 and 1172 Hz. Start 92% and 2%, too short for ring, rise 0 dB.
 - **Critic:** passed for a short tick at the lower octave. The two sound recordings play in sequence.
+- **Prompt:** A single science fiction sonar scan sound. Deep percussive button thump and a sparkling glass blip together, airy fizz ringing away for half a second. Detailed broadband digital interface sound with a clear one kilohertz ping, dry and close, no echo. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-h.wav). Folded to mono, trimmed at 0.021 s, adjusted 5200 to 20000 Hz by +3 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Countdown-h.ogg` The first 160 ms from raw/Countdown-g.wav at 0.021 s lead into 230 ms of the sonar recording at 64% peak through a 90 ms crossfade. I used the permitted 200 Hz wide notch at 10240 Hz on the sonar. Whole 0/0/99/0, treble -30 dB, peaks 1055, 961 and 891 Hz, decay 0.23 s.
+- **Critic:** passed with three tones and no whine. I listened to ten ticks one second apart.
 
 ### Blade
 
