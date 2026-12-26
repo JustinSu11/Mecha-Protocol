@@ -33,23 +33,23 @@ def charred(seed, form):
         r, H = t.r, 62.0
 
         def limb(points, radii, sides=7, snapped=True):
-            t.tube([Vector(p) * H for p in points], [w * H for w in radii], sides, tip=False, jag=H * 0.07 if snapped else 0, cap_role="leaf2")
+            t.tube([Vector(p) * H for p in points], [w * H for w in radii], sides, tip=not snapped, jag=H * 0.025 if snapped else 0, cap_role="leaf2")
 
         def twigs(a, b, count):
             a, b = Vector(a), Vector(b)
             for n in range(count):
                 s = a.lerp(b, 0.35 + 0.6 * n / max(1, count - 1))
                 way = Vector(((-1) ** n * r.uniform(0.6, 1), r.uniform(-0.8, 0.8), r.uniform(0.2, 0.8))).normalized()
-                long = r.uniform(0.16, 0.27)
+                long = r.uniform(0.2, 0.32)
                 elbow = s + way * long * 0.6
-                limb([s, elbow, elbow + (way + Vector((0, 0, 0.9))).normalized() * long * 0.45], [0.052, 0.034, 0.015], 5, n % 2 == 0)
+                limb([s, elbow, elbow + (way + Vector((0, 0, 0.45))).normalized() * long * 0.5], [0.052, 0.034, 0.015], 5, n % 2 == 0)
 
         def foot(top, thick):
             t.tube(
                 [(0, 0, -4), (0, 0, 2.5), Vector(top) * 0.55 * H, Vector(top) * H],
                 [H * thick * 1.3, H * thick, H * thick * 0.74, H * thick * 0.66],
                 9,
-                flare=1.35,
+                flare=0.65,
                 tip=False,
                 jag=1.5,
                 cap_role="leaf2",
