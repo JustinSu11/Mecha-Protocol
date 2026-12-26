@@ -402,6 +402,15 @@ def varied(fixed):
             plates["piece"] = "plate_wall_2"
 
 
+def sized(things):
+    """Gives the trees of a map unlike sizes, from young to old: firs of one size in a tight clump looked like copies."""
+    for thing in things:
+        if thing.get("kind") == "tree":
+            x, y = thing["at"][:2]
+            much = (0.65, 1.0, 1.45, 0.8, 1.9, 1.15)[int(abs(x * 7.3 + y * 3.1)) % 6]
+            thing["scale"] = [round(v * much, 3) for v in thing.get("scale", (1, 1, 1))]
+
+
 def frame_of(thing):
     """Where a thing of fixed.json stands, as a matrix."""
     frame = Matrix(np.array(thing["at"][3:]).reshape(3, 3).tolist()).to_4x4()
@@ -739,6 +748,8 @@ def fill(name, land, kinds):
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
+    if name == "glacier":
+        sized(fixed)
     with open(run + "fixed.json", "w") as file:
         json.dump(fixed, file, separators=(",", ":"))
     land["h"], land["slope"] = ruts(land, disks(things) | lake)
@@ -768,6 +779,8 @@ def fill(name, land, kinds):
         things = np.concatenate([things, [(*frame.translation.xy, wide - 6) for _, frame in placed]])
     trees = [thing["at"][:2] for thing in fixed if thing["kind"] == "tree"]
     groves = put_groves(name, ground, land["faces"], solids, ~(disks(things, 12) | disks(around_lifts) | wet), trees)
+    if name == "glacier":
+        sized(groves)
     if groves:
         things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
     heaps = []

@@ -166,7 +166,7 @@ CRUST = {
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
 LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#a8936f"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
-# (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
+# (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
 # How large trees stand on the map next to how flora.py draws them. A big tree is 12 to 14 meters high, so it reaches a mech's knee.
@@ -174,7 +174,7 @@ LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#a8936f"}
 GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
-    "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
+    "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
     "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
@@ -199,16 +199,19 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 
 MEASURED = {
     "glacier": {
         "Snow": [155, 162, 176],
-        "Sandstone": [146, 157, 176],
-        "Ground": [138, 148, 167],
-        "Salt": [122, 132, 153],
-        "Mud": [108, 117, 137],
+        # Patches stay near the snow, or the map looks like camouflage. The ways are what stands out.
+        "Ground": [147, 155, 171],
+        "Salt": [108, 120, 144],
+        "Mud": [98, 110, 134],
         "Rock": [90, 112, 146],
-        "Slate": [62, 80, 112],
-        "Limestone": [112, 134, 166],
-        "Basalt": [146, 156, 174],
+        # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
+        "Slate": [80, 100, 134],
+        "Limestone": [118, 122, 134],  # a band of gray stone, so not all is one blue
+        "Basalt": [130, 142, 166],
         "Cobblestone": [86, 102, 132],
         "Glacier": [30, 56, 88],
+        # Rime around the lake and in its cracks, between the snow and the ice.
+        "Sandstone": [122, 143, 172],
     },
     # The earth a step darker and warmer than it was, so it stands against the sky. The ways, the trodden yards and the ground
     # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and nearly

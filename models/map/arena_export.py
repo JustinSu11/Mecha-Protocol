@@ -625,7 +625,7 @@ def main(source, folder, looks=None, listed=None):
     listed = json.loads(pathlib.Path(listed).read_text()) if listed else None
     own = looks not in (None, "-")
     # Water, acid, lava and ice keep a whole edge. Salt and meadows don't.
-    closed = own and json.loads(pathlib.Path(looks).read_text())["kinds"][SECOND][0] in ("Pavement", "Ice")
+    closed = own and json.loads(pathlib.Path(looks).read_text())["kinds"][SECOND][0] in ("Pavement", "Ice", "Glacier")
     kind = paint(
         height,
         slope,
