@@ -25,6 +25,7 @@ local KINDS = {
 	[Enum.Material.Grass] = { MEADOW, 250 },
 }
 local ACROSS, DOWN, FAR, MOST = 384, 216, 9000, 18000
+local BLOCK = 1000
 -- White all over (FxImages.Glow), so nothing shines.
 local WHITE = "rbxassetid://79931591872664"
 local made = {}
@@ -167,7 +168,13 @@ local function cover(word)
 			end
 			local axis = if math.abs(up.Y) > 0.62 then 2 elseif math.abs(up.X) > math.abs(up.Z) then 1 else 3
 			local kind = KINDS[a.material]
-			local key = `{a.material.Name} {axis} {a.color:ToHex()}`
+			-- A mesh may be 2,048 studs long at most, so each block of the map gets sheets of its own.
+			local most = a.at:Max(b.at):Max(c.at):Max(d.at) - a.at:Min(b.at):Min(c.at):Min(d.at)
+			if math.max(most.X, most.Y, most.Z) > 500 then
+				continue
+			end
+			local block = Vector3.new(a.at.X // BLOCK, a.at.Y // BLOCK, a.at.Z // BLOCK)
+			local key = `{a.material.Name} {axis} {a.color:ToHex()} {block}`
 			local group = groups[key]
 			if not group or #group.corners * 2 >= MOST then
 				group = { corners = {}, axis = axis, studs = kind[2], pictures = kind[1], color = a.color }

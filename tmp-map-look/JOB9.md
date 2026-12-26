@@ -49,3 +49,10 @@ pictures took about an hour.
    file `tmp-map-look/CLOSED9` (one line: the time, and how many Studio windows are open on the PC). Other threads wait for it.
 10. Clean up: once everything is pushed, delete what this job made on the PC itself: `map-look-9.rbxl`, the plugins and the unpacked branch.
     Leave every file from earlier jobs and of other threads alone. Report how much space is free on C and D.
+
+## Added at 3:50 PM Pacific: the sheet works now
+
+`MapLook_sheet.rbxmx` failed on Watch Hill because one sheet was longer than 2,048 studs. It is fixed (each block of 1,000 studs gets sheets of its own).
+After the pictures of `caldera`: close your own window without saving, put the new `MapLook_sheet.rbxmx` in the place of the old one in the Plugins folder, open the window
+again as you did after `dry_dock`, and go on with `glacier`. Then take the `new-lift8`, `new-lift20` and `new-lift28` pictures of step 5 on `glacier`, `crevasse` and `fairground`.
+They decide whether all seven maps get these pictures, so push the ones of `glacier` at once. If it says `SHEET WRONG` again, note the line and go on without it.
