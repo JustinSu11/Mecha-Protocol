@@ -22,6 +22,7 @@ import arena_export
 import arena_far
 import arena_places
 import camps
+import edges
 import flora
 import litter
 import low_gaps
@@ -342,6 +343,7 @@ def main(name):
     with open(run + "stand.json", "w") as file:
         json.dump({**prints, "models": stand, "fixed": still}, file)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
+    edges.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 

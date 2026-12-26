@@ -449,7 +449,8 @@ for _, item in roblox and (function() local all = {} for _, p in { arena, storag
 	if item:IsA("SurfaceAppearance") then
 		for _, key in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
 			local id = tonumber(string.match(item[key], "%d+$") or "")
-			if id then asked[assert(names[id], "unknown "..item[key])] = true end
+			-- 1 is a picture from memory, see fromObject.
+			if id and id ~= 1 then asked[assert(names[id], "unknown "..item[key])] = true end
 		end
 	end
 	if item:IsA("SpecialMesh") then

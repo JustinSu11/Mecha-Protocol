@@ -711,7 +711,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     # can share what they have in common.
     wanted = sum(WRECK.get(name, 0) * number for name, number in count.items()) + (WRECK["FallenGiant"] if landmark else 0)
     share = min(10, 10 * wrecks.MOST // wanted) / 10
-    groves = sum("tint" in place and not place["piece"].startswith("Stadium") for place in fixed)
+    groves = sum("tint" in place and not place["piece"].startswith(("Stadium", "LiftBank")) for place in fixed)
     pieces = {}
     for group, makes in kinds:
         for key, make in makes.items():

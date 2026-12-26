@@ -200,7 +200,7 @@ local function lifts(plan)
 end
 
 -- The new pictures of the big screens, which aren't uploaded either. The shared plugin has them.
-local function screens(arena, ids)
+local function screens(arena, ids, calm)
 	local new = {}
 	for index = 1, 4 do
 		new[tostring(ids[`StadiumScreen{index}`])] = ServerStorage[SHELF]:FindFirstChild(`StadiumScreen{index}`)
@@ -211,7 +211,7 @@ local function screens(arena, ids)
 		local id = look:IsA("SurfaceAppearance") and string.match(look.ColorMap, "%d+$")
 		local picture = id and new[id]
 		if id == tostring(ids.StadiumCrowd) then
-			look.ColorMapContent = crowd.TextureContent
+			look.ColorMapContent = calm or crowd.TextureContent
 		elseif picture then
 			local part = look.Parent
 			look:Destroy()
@@ -368,7 +368,9 @@ local function build()
 		module.Parent = layout
 	end
 	layout.Parent = arena
-	local ok, problem = pcall(screens, arena, ids)
+	-- The crowd in blocks of one color, which only maps 2 to 8 have.
+	local calm = if HERE:FindFirstChild("crowd") then picture("crowd") else nil
+	local ok, problem = pcall(screens, arena, ids, calm)
 	if not ok then
 		say(`the screens keep their old pictures: {problem}`)
 	end

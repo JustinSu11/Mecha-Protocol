@@ -31,10 +31,12 @@ pictures took about an hour.
    **Then six more for the haze,** 30 seconds: for `hero`, `lift8` and `lift20` set the view again, wait for `MAPLOOK OK`, set
    `game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere").Density` to 0.15, 1 second, picture `shots8/<map>-h15-<view>.jpg`, then to 0.19,
    1 second, picture `shots8/<map>-h19-<view>.jpg`. Each `view` puts the density back by itself.
-   **And new pictures for the rock and the ground,** 1 minute, on every map but `crevasse`: `MapLook_cliff.rbxmx`
-   goes into the Plugins folder too (Output: `CLIFF is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so).
-   After the haze pictures `workspace:SetAttribute("MapCliff", "rock")`, wait for `CLIFF OK`, 3 seconds, then the views `lift8` and `lift28` again as
-   `shots8/<map>-rock-<view>.jpg`. Then the same with `"all"`, 3 seconds, the views `hero`, `place`, `lift8` and `lift20` as `shots8/<map>-all-<view>.jpg`, then `"off"`.
+   **And new pictures for the rock and the ground,** 2 minutes, on every map but `crevasse` and Slag Works: `MapLook_sheet.rbxmx` goes into the
+   Plugins folder too (Output: `SHEET is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so).
+   It lays thin sheets with the new pictures over what the camera sees at that moment, so the order counts: first `view lift8` as always, and when that
+   is OK `workspace:SetAttribute("MapSheet", "all")` without moving the camera. Wait for `SHEET OK` (5 to 30 seconds), 3 seconds more, then the picture as
+   `shots8/<map>-new-lift8.jpg`, and `workspace:SetAttribute("MapSheet", "off")`. The same with `lift20` and `lift28`. If it says `SHEET WRONG`, note the line and go on
+   without it on all maps. `MapLook_cliff.rbxmx` isn't used any more: Roblox shows pictures from memory only on meshes, not on ground materials.
 6. The order: `slag_works`, **then the trial of step 7**, `dry_dock`, `watch_hill`, `caldera`, `glacier`, `crevasse`, `fairground`. Push the pictures and the lines
    (`shots8/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. Before each map: at least 4 GB of memory
    free, or stop there and report.
