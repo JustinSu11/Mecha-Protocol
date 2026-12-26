@@ -124,3 +124,9 @@ B7. film.off(): the arena is complete (50002 objects), saved as film-job47.rbxl,
 NOTE: Studio's EditQualityLevel read "Automatic" at the end of this job. After job 46 it read "Level21" (23:31 UTC). The film does not set it and neither did I,
 so another Studio window probably changed it in between; I left it alone. I only read it at the end, so the level of the stills and takes above is probably
 Automatic, and I don't know which level Studio picked. Keep that in mind when comparing speed or detail with job 46.
+
+C. Once more with the right kit: KingpinTest.rbxm of 374dc984 (md5 56a3a47c3090bd4a65c482f04290c45b) and sun.png of 9bfbc85c.
+Quality: EditQualityLevel was Automatic when the window opened, set to Level21 in our own window for all of part C.
+Studio's shared settings file (GlobalSettings_13.xml) still said 0 = Automatic afterwards, so the change stayed in our window. It goes back to Automatic at the end.
+print(film.still(3.0)): 3 s stands. 257 meshes and 4 looks made in memory in 10 s. Camera 526.9110107421875, 7995.24755859375, 2455.870361328125, view 1920, 1080
+Red lines during the 3 stills: none.
