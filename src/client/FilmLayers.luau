@@ -87,16 +87,30 @@ local function cellAt(plate: FilmKit.Plate, seconds: number): number
 	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
 end
 
--- Which of a shot's runs in front has its turn: the last one that has started. Two at once are a flash of light. The names
--- are in the order of their time, and what is far off goes along with the others.
-function FilmLayers.turn(names: { string }, plates: { [string]: FilmKit.Plate }, seconds: number): string?
-	local found: string? = nil
+-- Which of a shot's runs in front show, and how much of each, from 0 to 1: the last one that has started. Two at once are a flash
+-- of light. Only one that `comes` over the run before it shows with that one, until it covers it. The names are in the order of
+-- their time, and what is far off always shows.
+function FilmLayers.shares(
+	names: { string },
+	plates: { [string]: FilmKit.Plate },
+	seconds: number
+): { [string]: number }
+	local shares: { [string]: number } = {}
+	local last: string? = nil
 	for _, name in names do
-		if not plates[name].far and cellAt(plates[name], seconds) >= 0 then
-			found = name
+		local plate = plates[name]
+		if plate.far then
+			shares[name] = 1
+		elseif cellAt(plate, seconds) >= 0 then
+			local share = if plate.comes then FilmKit.ease((seconds - plate.t[1]) / plate.comes) else 1
+			if last and share == 1 then
+				shares[last] = nil
+			end
+			shares[name] = share
+			last = name
 		end
 	end
-	return found
+	return shares
 end
 
 -- How long this picture shows, in seconds.
@@ -263,7 +277,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			local shot = KingpinShots.SHOTS[i]
 			for _, name in shot.front or {} do
 				wanted[name] = true
-				front[name] = front[name] or open(name, gui, if kit.plates[name].far then 1 else 2)
+				local plate = kit.plates[name]
+				front[name] = front[name] or open(name, gui, if plate.far then 1 elseif plate.comes then 3 else 2)
 			end
 			for _, name in shot.back or {} do
 				wanted[name] = true
@@ -328,13 +343,15 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
 			digits.hide()
-			local names = shot.front or {}
-			local turn = FilmLayers.turn(names, kit.plates, seconds)
+			local shares = FilmLayers.shares(shot.front or {}, kit.plates, seconds)
 			for name, sheets in front do
-				local isLive = name == turn or (sheets.plate.far == true and table.find(names, name) ~= nil)
-				local cell = if isLive then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
+				local share = shares[name]
+				local cell = if share then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
 				sheets.last, sheets.at = cell, seconds
 				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
+				for _, label in sheets.labels do
+					label.ImageTransparency = 1 - (share or 1)
+				end
 				if cell >= 0 then
 					digits.draw(name, sheets.plate.t[cell + 1] + long(sheets.plate, cell) / 2, now, onScreen)
 				end

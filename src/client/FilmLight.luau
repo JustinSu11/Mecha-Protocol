@@ -15,8 +15,8 @@ local FilmLight = {}
 
 local mix = FilmKit.mix
 local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
--- How far around a shot of the gun its reflections are turned, in degrees.
-local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
+-- How far around the gun its reflections are turned, in degrees.
+local GUN_TURNED = -7
 -- The film's yard lies in the shade of its gates by day, so it is this much darker than the game's own, in steps of the
 -- exposure. Its sky is as bright. Measured in Studio against the approved film on 2026-12-25.
 local SHADED = 0.9
@@ -151,15 +151,10 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 end
 
 -- Where the sun stands between two shots, in their own axes, and how bright it is. It changes its place at once, halfway: one that
--- moves makes every shadow anew, and one that goes through the horizon loses its light in one frame. In the yard only the burning
--- crate is in sight then. The gun is, so there the sun goes out before and comes back after.
+-- moves makes every shadow anew, and one that goes through the horizon loses its light in one frame.
 function FilmLight.sun(one: KingpinShots.Shot, other: KingpinShots.Shot, share: number): (Vector3, number)
 	local from, to = LOOKS[one.name], LOOKS[other.name]
-	local way = if share < 0.5 then from.from.Unit else to.from.Unit
-	if one.place == "void" and from.from ~= to.from then
-		return way, if share < 0.5 then from.sun * (1 - 2 * share) else to.sun * (2 * share - 1)
-	end
-	return way, mix(from.sun, to.sun, share)
+	return (if share < 0.5 then from.from.Unit else to.from.Unit), mix(from.sun, to.sun, share)
 end
 
 -- `pieces` are the groups of the film's own pieces, with surfaces that glow.
@@ -326,7 +321,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			for key, sky in skies do
 				sky.Parent = if key == shot.mirror then Lighting else nil
 			end
-			skies[shot.mirror].SkyboxOrientation = Vector3.new(0, TURNED[shot.name] or math.deg(yaw), 0)
+			skies[shot.mirror].SkyboxOrientation =
+				Vector3.new(0, if shot.place == "void" then GUN_TURNED else math.deg(yaw), 0)
 			if clouds then
 				clouds.Enabled = false
 			end

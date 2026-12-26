@@ -123,7 +123,11 @@ local function build(stage: FilmKit.Stage): Film
 		camera.CameraType = Enum.CameraType.Scriptable
 		camera.FieldOfView = FilmTracks.at(track.cam, x, 7)
 		camera.CFrame = base * FilmTracks.pose(FilmTracks.vec(track.cam, x, 0), FilmTracks.turn(track.cam, x, 3))
-		camera.Focus = camera.CFrame * CFrame.new(0, 0, -60)
+		-- Roblox gives a large piece of the yard another light once it is about as far from this point as it is large. While the point
+		-- flew along with the camera, beams and piers jumped from bright to dark.
+		camera.Focus = if shot.place == "yard" or shot.place == "out"
+			then place
+			else camera.CFrame * CFrame.new(0, 0, -60)
 		piers(camera.CFrame.Position, seconds)
 
 		-- The light and the sky.
@@ -149,6 +153,7 @@ local function build(stage: FilmKit.Stage): Film
 		elseif id == "day" and t > CRATE_COMES[1] then
 			crate.draw(shot, shots.fall, 0, away)
 		end
+		crate.shade(seconds)
 		bringCrate(present(CRATE_COMES, seconds))
 		bringGround(present(GROUND_COMES, seconds))
 		ground.draw(shot, seconds, base)

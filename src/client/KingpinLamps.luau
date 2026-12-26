@@ -27,6 +27,10 @@ local OPEN, RISE, SHOW, SHOT = 12.75, 14.05, 22.45, 24.05
 local FIRE_TURNS = { 0.5, 1.95 }
 local FIRE_COLD, FIRE_WARM = Color3.fromHex("DFE8FF"), Color3.fromHex("FFF6EE")
 
+-- The giant letters light up one after the other: when the first one starts, how much later each next one, and how long one takes.
+-- They did it with a flicker in the film, which looked like a fault.
+local LETTERS = { first = 0.5, next = 0.1, takes = 0.22 }
+
 -- The red light of the crate on the yard after the strike: the second, and how bright it is then. It glides in between.
 local RED = {
 	{ 7.5, 7.6 },
@@ -60,7 +64,7 @@ local CURVES: { [string]: (at: number) -> number } = {
 	gems = function(at)
 		local all = 1.5 * rise(LEAK, LEAK + 0.14, at)
 		for _, stone in STONES do
-			all += rise(stone, stone + 0.05, at) * (0.5 + 0.9 * flash(at, stone, 0.45))
+			all += rise(stone, stone + 0.3, at) * (0.5 + 0.9 * flash(at, stone, 1.2))
 		end
 		return all
 	end,
@@ -92,6 +96,12 @@ end
 -- The color of the fire on the way. It goes over white heat, so it never passes through the color of another grade.
 function KingpinLamps.fireColor(turned: number, own: Color3): Color3
 	return FIRE_COLD:Lerp(FIRE_WARM, turned):Lerp(FIRE_WARM:Lerp(own, turned), turned)
+end
+
+-- How bright this letter is, `t` seconds after KingpinShots.LETTERS: from off (0) to on (1).
+function KingpinLamps.letter(number: number, t: number): number
+	local from = LETTERS.first + (number - 1) * LETTERS.next
+	return rise(from, from + LETTERS.takes, t)
 end
 
 -- `at` is the second of the film.

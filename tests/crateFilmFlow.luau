@@ -110,6 +110,8 @@ for i, one in KingpinShots.SHOTS do
 	end
 	assert(math.abs(one.at + one.long - after.at) < 1e-6, `there is a hole between {one.name} and {after.name}`)
 	local other = shots[after.name]
+	-- A track may go on after its shot ends.
+	last = math.round(one.long * shot.rate)
 	local from, to = view(shot, last), view(other, 0)
 	if one.place == after.place then
 		local moved = (from.place.Position - to.place.Position).Magnitude
@@ -132,11 +134,22 @@ do
 	local function toStars(shot: any, x: number, seconds: number): any
 		return KingpinShots.skyTurned(seconds):Inverse() * view(shot, x).place.Rotation
 	end
-	local before = toStars(fall, fall.track.cam.moments - 1, 5.2 - 1e-4)
-	local after = toStars(punch, 0, 5.2 + 1e-4)
+	local before = toStars(fall, (punch.a - fall.a) * fall.rate, punch.a - 1e-4)
+	local after = toStars(punch, 0, punch.a + 1e-4)
 	assert(between(before, after) < 0.5, `the stars jump {between(before, after)} degrees when the yard comes`)
 	local rolled = math.deg(math.acos(math.clamp(before.UpVector:Dot(after.UpVector), -1, 1)))
 	assert(rolled < 0.5, `the stars roll {rolled} degrees at once when the yard comes`)
+	-- In Studio on 2026-12-26 a board of lamps was in the picture's corner from one frame to the next, when the yard came. It has to
+	-- slide in. It stands on the mast half a bay beside the gate, 206 studs wide and from about 610 to 711 studs high.
+	local eye, half = view(punch, 0), math.rad(360 / 32 / 2)
+	for _, side in { -103, 103 } do
+		for _, high in { 610, 711 } do
+			local corner = CFrame.Angles(0, half, 0) * Vector3.new(side, high, 3202 - 18) - Vector3.new(0, 0, 2642)
+			local seen = eye.place:PointToObjectSpace(corner - Vector3.new(0, KingpinShots.LIFT, 0))
+			local x, y = seen.X / -seen.Z / eye.tan / (16 / 9), seen.Y / -seen.Z / eye.tan
+			assert(math.max(math.abs(x), math.abs(y)) > 0.95, `the yard comes with a lamp in the picture, at {x}, {y}`)
+		end
+	end
 end
 
 -- The light. The black hole hides the way to the gun and back, and the day has a light of its own.
@@ -157,13 +170,46 @@ local function light(seconds: number): { number }
 	end
 	return all
 end
-for _, join in { 5.2, 6.45, 7.9, 9.65, 12.75, 14.05, 19.85, 21.15 } do
+for _, join in { 5.1, 6.45, 7.9, 9.65, 12.75, 14.05, 19.85, 21.15 } do
 	local before, after = light(join - 1e-4), light(join + 1e-4)
 	for i, value in before do
 		assert(
 			math.abs(value - after[i]) < 0.05 * math.max(1, value),
 			`the light jumps at {join} s from {value} to {after[i]}`
 		)
+	end
+end
+
+-- The lamps on the crate and the letters. In Studio on 2026-12-26 the stones' red light was there from one picture to the next, and the
+-- letters flickered. No lamp gets brighter by more than an eighth of its full light in a sixtieth of a second, and a letter that is lit
+-- stays lit. All of them are before the gun fires, at 24.05 s.
+do
+	local function check(
+		name: string,
+		from: number,
+		to: number,
+		strength: (seconds: number) -> number,
+		isLasting: boolean
+	)
+		local most, before, values = 0, strength(from), {}
+		for i = math.ceil(from * 60), math.floor(to * 60) do
+			values[#values + 1] = strength(i / 60)
+			most = math.max(most, values[#values])
+		end
+		for i, value in values do
+			assert(value - before <= most / 8, `{name} jumps from {before} to {value} at {from + i / 60} s`)
+			assert(not isLasting or value >= before, `{name} gets darker at {from + i / 60} s`)
+			before = value
+		end
+		assert(not isLasting or before == 1, `{name} isn't lit at {to} s`)
+	end
+	check("the stones' light", 9.65, 12.2, function(seconds)
+		return KingpinLamps.strength("gems", seconds)
+	end, false)
+	for i = 1, #"CALAMITY" do
+		check(`letter {i}`, KingpinShots.LETTERS, 24.05, function(seconds)
+			return KingpinLamps.letter(i, seconds - KingpinShots.LETTERS)
+		end, true)
 	end
 end
 
@@ -381,7 +427,7 @@ do
 end
 
 -- The sun behind the gun is seen on the metal, and Roblox has no light from one below the horizon. In Studio on 2026-12-25 it sank
--- through it at 21.03 s, and half of the gun went dark in one picture. So it is out when it changes its place.
+-- through it at 21.03 s, and half of the gun went dark in one picture.
 do
 	stubs.FilmTracks, stubs.KingpinLamps, stubs.KingpinLooks = FilmTracks, KingpinLamps, KingpinLooks
 	stubs.KingpinShots, stubs.IndoorLight = KingpinShots, open("src/shared/IndoorLight.luau")

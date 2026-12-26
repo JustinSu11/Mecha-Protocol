@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local KingpinLamps = require(script.Parent:WaitForChild("KingpinLamps"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 
 local KingpinGun = {}
@@ -179,12 +180,10 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 
 	local function drawLetters(t: number)
-		local rows = kit.pieces.tubes.v
-		local row = rows[math.clamp(math.floor(t * 30) + 1, 1, #rows)]
 		for i, parts in tubes do
-			local k = FilmKit.clamp((row[i] - 0.1) / 2)
+			local k = KingpinLamps.letter(i, t)
 			for _, part in parts do
-				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, FilmKit.clamp(k * 1.2)))
+				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, k))
 				part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass
 			end
 			tubeLamps[i].Brightness = TUBE_LAMP * k

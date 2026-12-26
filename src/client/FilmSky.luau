@@ -43,7 +43,7 @@ local SHADES = {
 local UNDER, UNDER_FAR, UNDER_HIGH, UNDER_LAPS = Color3.fromRGB(4, 16, 32), 950, 1.6, 0.01
 -- The black sun of the fall is a card this far away, with edges this far from its middle when seen from one stud away.
 -- Only the disc and its rays are on it.
-local SUN_FAR, SUN_EDGE = 2000, 0.4
+local SUN_FAR, SUN_EDGE = 2000, 0.388
 -- The black sun of the fall hangs nearer, so that weak devices draw it too: up to 1,200 studs at the third graphics level. The
 -- crate is at most 770 studs away there.
 local BLACK_FAR = 1100

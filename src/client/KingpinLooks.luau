@@ -168,20 +168,6 @@ local LOOKS: { [string]: Look } = {
 			{ at = Vector3.new(60, 70, 20), color = "D5D5FF", brightness = 0.48, range = 120 },
 		},
 	},
-	m2 = {
-		ambient = "2F2522",
-		sun = 0.243,
-		tint = "FFB3F1",
-		from = Vector3.new(0.137, -0.824, 0.549),
-		specular = 0.82,
-		exposure = 1.4,
-		yard = 0,
-		lamps = {
-			{ at = Vector3.new(30, 36, 10), color = "D3E1FF", brightness = 0.9, range = 60 },
-			{ at = Vector3.new(0, 0, 9), color = "96A4FF", brightness = 0.788, range = 60 },
-			{ at = Vector3.new(-30, 30, -80), color = "AAAAFF", brightness = 1, range = 120 },
-		},
-	},
 	show = {
 		ambient = "2B1047",
 		sun = 1.012,
@@ -240,6 +226,8 @@ local LOOKS: { [string]: Look } = {
 
 -- The yard while the crate still burns its way down.
 LOOKS.punch = LOOKS.wide
+-- The pictures cover the gun here.
+LOOKS.m2 = LOOKS.m1
 
 KingpinLooks.LOOKS = LOOKS
 -- The glow around bright things. The film's pictures have theirs in them.

@@ -21,6 +21,10 @@ local FilmLayers = luau.load(fs.readFile("src/client/FilmLayers.luau"), {
 				clamp = function(x: number): number
 					return math.clamp(x, 0, 1)
 				end,
+				ease = function(x: number): number
+					x = math.clamp(x, 0, 1)
+					return x * x * (3 - 2 * x)
+				end,
 				SHAPE = 678 / 308,
 				-- A track with two moments: when a picture was made, and now.
 				at = function(track: any, x: number, column: number): number
@@ -130,8 +134,22 @@ local plates = { one = run(14.05, 20), two = run(14.05 + 20 / 60, 20), clouds = 
 plates.clouds.far = true
 for i = 0, 159 do
 	local seconds = 14.05 + i / 240 + 1e-3
-	local turn = FilmLayers.turn({ "clouds", "one", "two" }, plates, seconds)
-	assert(turn == if i < 80 then "one" else "two", `{turn} shows at {seconds} s`)
+	local shares = FilmLayers.shares({ "clouds", "one", "two" }, plates, seconds)
+	local turn, waits = if i < 80 then "one" else "two", if i < 80 then "two" else "one"
+	assert(shares.clouds == 1 and shares[turn] == 1 and not shares[waits], `{turn} isn't alone at {seconds} s`)
 	assert(FilmLayers.next(plates[turn], seconds, -1, 0) >= 0, `nothing shows at {seconds} s`)
+end
+-- One that comes over the run before it covers it bit by bit, and until it does, that one stays.
+plates.over = run(14.05 + 10 / 60, 40)
+plates.over.comes = 0.4
+local was = 0
+for i = 0, 47 do
+	local seconds = 14.05 + i / 60 + 1e-3
+	local shares = FilmLayers.shares({ "one", "over" }, plates, seconds)
+	local share = shares.over or 0
+	assert(share >= was and share - was < 0.1, `the new pictures jump from {was} to {share} at {seconds} s`)
+	assert(share == 1 or shares.one == 1 or i >= 20, `the old pictures are gone at {seconds} s`)
+	assert(share < 1 or not shares.one, `two runs show at {seconds} s`)
+	was = share
 end
 print("ok: the pictures of a crate's film flow into each other and always cover the screen")

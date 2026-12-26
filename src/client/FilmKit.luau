@@ -31,8 +31,6 @@ export type Pieces = {
 	letters: { { ch: string, x: number, cx: number } },
 	-- For each letter, its meshes by kind.
 	glyphs: { [string]: { [string]: { Mesh } } },
-	-- How bright the tubes of the letters are, one row for each thirtieth of a second.
-	tubes: { v: { { number } } },
 }
 -- One set of sheets of pictures. `t` says when each picture shows.
 export type Plate = {
@@ -47,6 +45,8 @@ export type Plate = {
 	step: number,
 	-- Set for what is far away, such as clouds: it lies behind the other pictures and moves along with the sky.
 	far: boolean?,
+	-- Set for one that comes over the run before it: how many seconds that takes. Without it, it takes over at once.
+	comes: number?,
 }
 export type Plates = { [string]: Plate }
 -- Where the digits of the gate's number lie on the pictures of `runs`, see FilmNumber: at the second `at` and then every `step`
