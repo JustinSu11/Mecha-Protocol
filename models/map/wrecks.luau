@@ -35,9 +35,9 @@ local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(175, 137, 92)
+local SAND = Color3.fromRGB(154, 124, 86)
 -- The dust of the ground, for the rims of footprints.
-local DUST = Color3.fromRGB(150, 100, 62)
+local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- What oil and fire left on the ground.
