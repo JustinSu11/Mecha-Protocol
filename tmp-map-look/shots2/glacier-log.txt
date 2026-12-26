@@ -1,0 +1,45 @@
+MAPLOOK glacier has 32 meshes of its own in memory, 106339 triangles
+MAPLOOK glacier all meshes are there
+12505 squares in 336.90982439997606 seconds
+10904 of 421453 hanging columns taken off
+MAPLOOK glacier 32 lifts have their plates and lids
+MAPLOOK glacier ground written in 339 s
+ground against the map at 3000 places: 2.31 on average, half within 0.01, 95 of 100 within 0.49, worst 582.34
+MAPLOOK glacier 12 kinds of wrecks, 70 small things, 4540 pieces
+MAPLOOK glacier 8 screens show the new pictures
+MAPLOOK OK glacier build, 347 s 
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier the mech is bot 2 with 5 different parts
+MAPLOOK glacier shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK glacier view air, 6 s 
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier shows hero with 453 small things, 126 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view hero, 6 s 
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier shows place with 591 small things, 98 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK glacier view place, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift4 with 498 small things, 101 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift4, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift8 with 237 small things, 134 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift8, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift12 with 595 small things, 87 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift12, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift16 with 374 small things, 101 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift16, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift20 with 410 small things, 110 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift20, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift24 with 305 small things, 108 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift24, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift28 with 362 small things, 90 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift28, 6 s 
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift0 with 672 small things, 99 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift0, 6 s 
+Memory after the build: Studio 14 GB, 13.8 GB free on the PC
