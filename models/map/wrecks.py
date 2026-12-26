@@ -2783,7 +2783,7 @@ def power_plant():
     for way in (((-200, -90), (-100, -130), (-20, -90), (40, -55)), ((-130, -180), (-60, -110), (-110, -40), (-70, 10))):
         ruts(w, way, prints, "print", 1.4, 3.2, 0.58)
     row(w, "hall", 36, 10, 0, 4, 35, prints, "mark_yellow")
-    row(w, "hall", 36, -8, 180, 4, 35, prints, "bone")
+    row(w, "hall", 36, -8, 180, 4, 35, prints, "old_teal")
     row(w, "stack_pipe", 36, 27, 0, 4, 22, prints, "bone")
     w.put("stack_pipe", move(112, 34, 1.6) @ turn(28) @ turn(90, "Y"), "bone")
     row(w, "cooler", 20, 60, 0, 7, 16, prints, kicked=True)
