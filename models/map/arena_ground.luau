@@ -84,9 +84,9 @@ local SOFT = { 1, 2, 3, 4, DARK, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- Roblox draws a hard line between two materials, and nine critics on 2026-12-26 saw patches of paint in it. So each cell of loose ground
 -- takes the kind of a place near it: single cells up to about MIX studs across the border, and the border itself winds by about WIND.
-local LOOSE =
-	{ true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true, [SHADE] = true, [DARKEST] = true }
-local MIX, WIND = 64, 40
+-- Shadows, footprints and craters keep their shape.
+local LOOSE = { true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true }
+local MIX, WIND = 84, 56
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
@@ -1258,6 +1258,55 @@ end
 
 -- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
 -- shots pass, so they change nothing in a fight.
+-- A geyser of acid: a jet that falls back, darker toward its foot, and steam that the wind takes away. Seen from 3,500 studs away in a
+-- trial in Studio on 2026-12-26. With light of its own (LightEmission) it burned out to white.
+local function geyser(at, wide, folder)
+	local jet = {
+		{
+			Color = ColorSequence.new(Color3.fromRGB(58, 104, 28), Color3.fromRGB(132, 158, 98)),
+			Size = { 0.3, 0.6, 1.1 },
+			Transparency = { 0.15, 0.45, 1 },
+			Speed = NumberRange.new(165, 195),
+			Acceleration = Vector3.new(0, -52, 0),
+			Lifetime = NumberRange.new(3.8, 5.2),
+			SpreadAngle = Vector2.new(5, 5),
+			Rate = 26,
+		},
+		{
+			Color = ColorSequence.new(Color3.fromRGB(170, 182, 158)),
+			Size = { 0.6, 1.3, 2.2 },
+			Transparency = { 0.7, 0.82, 1 },
+			Speed = NumberRange.new(80, 110),
+			Acceleration = Vector3.new(9, 0, 3),
+			Lifetime = NumberRange.new(5, 7),
+			SpreadAngle = Vector2.new(8, 8),
+			Rate = 5,
+		},
+	}
+	local mouth = mark("Geyser", Vector3.new(wide * 0.4, 1, wide * 0.4), at, folder)
+	for _, look in jet do
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		emitter.EmissionDirection = Enum.NormalId.Top
+		emitter.LightEmission, emitter.LightInfluence = 0, 1
+		emitter.Rotation, emitter.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-30, 30)
+		for name, value in look do
+			if type(value) == "table" then
+				-- From birth over the middle of its life to its end. Sizes are shares of the mouth's width.
+				local times = if name == "Size" then wide else 1
+				emitter[name] = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, value[1] * times),
+					NumberSequenceKeypoint.new(0.5, value[2] * times),
+					NumberSequenceKeypoint.new(1, value[3] * times),
+				})
+			else
+				emitter[name] = value
+			end
+		end
+		emitter.Parent = mouth
+	end
+end
+
 function Ground.pools(yard)
 	local arena = yard.Arena
 	local old = arena:FindFirstChild("Pools")
@@ -1290,6 +1339,10 @@ function Ground.pools(yard)
 				end
 			end
 		end
+		if Map.pool.geyser then
+			local x, y, z, wide = table.unpack(Map.pool.geyser)
+			geyser(middle + Vector3.new(x, y, z), wide, folder)
+		end
 		folder.Parent = arena
 		return
 	end
@@ -1319,7 +1372,7 @@ function Ground.pools(yard)
 				waves.Face = Enum.NormalId.Top
 				waves.Texture = `rbxassetid://{PICTURES.Sand[1]}`
 				waves.StudsPerTileU, waves.StudsPerTileV = POOL / 4, POOL / 4
-				waves.Color3 = Map.pool.color:Lerp(Color3.new(1, 1, 1), 0.3)
+				waves.Color3 = Map.pool.color:Lerp(Color3.new(1, 1, 1), 0.12)
 				waves.Transparency = 0.45
 				waves.Parent = tile
 			end

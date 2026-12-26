@@ -115,7 +115,7 @@ GROUND = {
     "watch_hill": dict(ground="#647f36", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
-    "caldera": dict(ground="#4c4443", road="#92644c", rock="#a08f88"),
+    "caldera": dict(ground="#5a514e", road="#92644c", rock="#a08f88"),
     "slag_works": dict(ground="#97805f", road="#4a3c30", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -349,7 +349,7 @@ def own_kinds(name):
     if name == "caldera":
         # Two tones beside the black around the lava (ash() in lava.py): dark brown ash, and a dull burnt red toward the edge of
         # the map. Both stay near the black, or the large shapes look like camouflage and no road shows between them.
-        return {1: ("Ground", "#554642"), 8: ("Sandstone", "#59433f")}
+        return {1: ("Ground", "#62534e"), 8: ("Sandstone", "#664f49")}
     if name == "dry_dock":
         found = usual(name)
         ground, rock = found["ground"], found["rock"]

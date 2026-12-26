@@ -868,7 +868,7 @@ def things():
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
             return take(lambda: W.lift_frame(int(name[-1])))
-        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face", "Stack")):
+        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face", "Stack", "Fin", "Arch")):
             if boulder is None:
                 boulder = loose_rock()
                 before = set(bpy.data.objects)

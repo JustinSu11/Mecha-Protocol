@@ -138,6 +138,8 @@ return function(yard: Instance, picture: number, sand: { number }?, dust: Color3
 				blown.Name = "LiftSand"
 				blown.Texture = `rbxassetid://{sand[1]}`
 				blown.Color3 = tinted(dust or SAND)
+				-- From none to a lot: eleven critics saw the same patch of sand on every lift.
+				blown.Transparency = ({ 0.55, 1, 0, 0.75 })[index % 4 + 1]
 				blown.Face = Enum.NormalId.Top
 				blown.ZIndex = 2
 				blown.Parent = plate

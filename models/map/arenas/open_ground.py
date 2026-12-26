@@ -1164,7 +1164,8 @@ def fill(name, land, kinds):
             places.add(f"Meadow{4 + which}", frame, scale=[round(size * litter.MEADOW_GROWN, 3)] * 3)
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
-    arena_places.put_cliffs(places, dry)
+    # Close beside a lift, too: bare terrain there was a blurred wall over half of the first view.
+    arena_places.put_cliffs(places, dry, 108)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]
     stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)

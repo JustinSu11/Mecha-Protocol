@@ -1508,10 +1508,10 @@ def in_shade(land, x, y, z):
     return any(land.at(x + east / level * way, y + north / level * way) > z + 24 + way * up / level for way in range(CELL, 600, CELL))
 
 
-def put_cliffs(places, free=None):
+def put_cliffs(places, free=None, beside=160):
     """Rocks half sunk into the cliffs that players see, along their line and with level layers. Nothing of them comes out onto
     ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one. `free` is where
-    nothing else stands."""
+    nothing else stands, and `beside` how far from the middle of a lift none stands."""
     land, random = places.land, np.random.default_rng(17)
     ground = ground_of(land)
     smooth = ndimage.gaussian_filter(land.height.astype(np.float64), 4)
@@ -1521,7 +1521,7 @@ def put_cliffs(places, free=None):
     across, along = np.meshgrid(AXIS, AXIS)
     allowed &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 40) & (True if free is None else free)
     for x, y in land.pads:
-        allowed &= np.maximum(np.abs(across - x), np.abs(along - y)) > 160
+        allowed &= np.maximum(np.abs(across - x), np.abs(along - y)) > beside
     for x, y, *_ in land.sites:
         allowed &= np.hypot(across - x, along - y) > 300
     relief = ndimage.maximum_filter(land.height, 17) - ndimage.minimum_filter(land.height, 17)

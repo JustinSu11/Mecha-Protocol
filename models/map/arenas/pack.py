@@ -6,6 +6,7 @@ the modules for Studio into <map>/studio/.
 
 import json
 import sys
+from importlib import import_module
 
 import folders
 import numpy as np
@@ -203,29 +204,26 @@ def canals(height, wet, pads):
     return np.where(mask, np.minimum(height, level - 3), height), mask
 
 
-# The acid as Roblox gets it, one tone for each thing that a tile can be: the color, the material and whether it is round.
-# Most of it is a murky green that doesn't glow. Only the small bubbling spots and the streaks are Neon, which comes out about
-# 1.7 times brighter.
+# The acid as Roblox gets it, one tone for each thing that a tile can be: the color, the material and whether it is round. Metal is
+# the one material that keeps its color from all sides (tried in Studio on 2026-12-26 with six of them): Rubber, Plaster and Fabric
+# turn pale toward the sun. It shows a color of 41, 62, 26 as 45, 105, 22, so these are written as numbers. Only the small bubbles are
+# Neon, which comes out about 1.7 times brighter.
 ACID_TONES = (
-    ("#47662f", "Rubber", False),  # the body
-    ("#62843c", "Rubber", False),  # the shallows along the shore
-    ("#c2a94e", "Rubber", True),  # the crust of yellow salt along the shore
-    ("#7d8a35", "Rubber", True),  # rafts of scum
+    ([48, 74, 33], "Metal", False),  # the body, seen as 70, 135, 35
+    ([57, 84, 37], "Metal", False),  # the shallows along the shore
+    ([52, 79, 35], "Metal", True),  # where gas comes up, the acid is a step lighter
     ([72, 140, 24], "Neon", True),  # bubbles
-    ([56, 122, 16], "Neon", False),  # streaks
-    ("#2b4621", "Rubber", True),  # the deep middle
-    ("#d4ceb0", "Rubber", True),  # the white salt on that crust
+    ([43, 66, 30], "Metal", True),  # the deep middle
 )
-BODY, SHALLOW, FOAM, SCUM, BUBBLE, STREAK, DEEPEST, SALT = range(8)
+BODY, SHALLOW, SCUM, BUBBLE, DEEPEST = range(5)
 # How far each tone lies over the body, in studs of the plan, so that no two lie in one plane.
-OVER = (0, 0.06, 0.18, 0.11, 0.25, 0.09, 0.03, 0.22)
+OVER = (0, 0.06, 0.11, 0.25, 0.03)
 
 
 def acid_tiles(land):
     """The acid as flat tiles: x, y, how wide and deep, the height, its tone in ACID_TONES and how far it is turned, in studs
-    of the plan and degrees. The body is rectangles under the ground, as lava.tiles() makes them. Along the shore lie a shallow
-    band and a line of foam, as short turned pieces half under the bank, and on the body drift rafts of scum in unlike sizes,
-    a few thin bright streaks and groups of small bubbles."""
+    of the plan and degrees. The body is rectangles under the ground, as lava.tiles() makes them. Along the shore lies a shallow
+    band, as short turned pieces half under the bank, and on the body lie lighter spots in unlike sizes and groups of bubbles."""
     from skimage.measure import find_contours
 
     level = LEVEL["slag_works"]
@@ -265,14 +263,6 @@ def acid_tiles(land):
                     turned = np.degrees(np.arctan2(*(last - first)[::-1]))
                     add(x, y, long + 7, least + (most - least) * swell, tone, turned)
 
-        # Salt grew out from the bank in round cakes of unlike size, white ones on yellow ones, so no rim is a ruled line.
-        for tone, step, least, most in ((FOAM, 15, 17, 30), (SALT, 27, 9, 17)):
-            for start in np.arange(0, along[-1], step):
-                x, y = at(start + random.uniform(0, step * 0.5)) + random.uniform(-3, 3, 2)
-                if near[index(y), index(x)]:
-                    size = random.uniform(least, most)
-                    add(x, y, size, size, tone)
-
     inside = ndimage.distance_transform_edt(wet) * cell
     far = lambda x, y: float(inside[index(y), index(x)])
 
@@ -309,16 +299,7 @@ def acid_tiles(land):
             size = random.uniform(2.2, 6)
             if far(a, b) > size:
                 add(a, b, size, size, BUBBLE)
-    for x, y in spots(190, 12):
-        way = np.sin(x / 260) * 1.6 + np.cos(y / 210) * 1.6
-        for k in range(int(random.integers(2, 5))):
-            way += random.uniform(-0.45, 0.45)
-            a, b = x + 21 * np.cos(way), y + 21 * np.sin(way)
-            if far(a, b) < 9:
-                break
-            add((x + a) / 2, (y + b) / 2, 22, 1.2 + 1.4 * (k % 2 == 0), STREAK, np.degrees(way))
-            x, y = a, b
-    print(len(found), "tiles of acid, by tone", [sum(t[5] == k for t in found) for k in range(8)])
+    print(len(found), "tiles of acid, by tone", [sum(t[5] == k for t in found) for k in range(len(ACID_TONES))])
     return found
 
 
@@ -498,11 +479,9 @@ def looks(name):
         kinds[arena_export.SECOND] = SECOND[kind], color
         if kind in ("water", "acid"):
             # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows. Water on
-            # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber is nearly smooth without that shine.
-            raw, material = (
-                (ACID_TONES[BUBBLE][0], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "Rubber")
-            )
-            out["pool"] = {"height": LEVEL[name], "color": raw, "material": material}
+            # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber pale. Metal keeps its color (ACID_TONES).
+            raw = ACID_TONES[BODY][0] if kind == "acid" else [37, 59, 66]  # water, seen as about 38, 98, 115
+            out["pool"] = {"height": LEVEL[name], "color": raw, "material": "Metal"}
         if kind == "lava":  # its tiles are known when the ponds are dug
             out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
     for index, kind in own_kinds(name).items():
@@ -574,7 +553,8 @@ def rolling(name, height, slope, second, pads, sites):
         free *= np.clip((height - LEVEL[name] - 6) / 12, 0, 1)
     waves = sum(
         arena_export.noise(height.shape, size, seed) * high
-        for size, high, seed in ((20, 0.5, 61), (60, 1.3, 62), (160, 2.4, 63))
+        # Nothing shorter than 8 cells of the map, or a slope looks like a quilt of small pyramids.
+        for size, high, seed in ((34, 0.7, 61), (60, 1.3, 62), (160, 2.4, 63))
     )
     return height + waves * free
 
@@ -603,7 +583,6 @@ def main(name):
         second[np.ix_(rows, columns)] = False
     height = rolling(name, height, slope, second, pads, ground["sites"])
     from land import SIDE
-    from importlib import import_module
 
     roads = []
     lines = np.load(run + "lines.npy", allow_pickle=True)
@@ -650,7 +629,13 @@ def main(name):
             (color if isinstance(color, list) else [round(v) for v in rgb(color)], material, round_)
             for color, material, round_ in ACID_TONES
         ]
-        look["pool"].update(tiles=acid_tiles(land), tones=tones, color=tones[BODY][0], hot=tones[SCUM][0])
+        look["pool"].update(
+            tiles=acid_tiles(land),
+            tones=tones,
+            color=tones[BODY][0],
+            hot=tones[SCUM][0],
+            geyser=import_module("slag_works").MOUTH,
+        )
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)
     if name == "caldera":

@@ -552,7 +552,9 @@ def paint(
     for x, y, turned in lifts:
         a = np.radians(turned)
         away = np.hypot(east - x + BEHIND * np.cos(a), north - y + BEHIND * np.sin(a))
-        dark[(away + noise(shape, 40, 41) * 6 < OWN_SHADOWS) & (dark == DARKEST) & ~foot] = SHADE
+        near = (away + noise(shape, 40, 41) * 6 < OWN_SHADOWS) & (dark > 0) & ~foot
+        # On the ground of the other maps, some of it dark, even the light shade was nearly black under Roblox's own.
+        dark[near & ((dark == DARKEST) | own)] = 0 if own else SHADE
     if second is not None:
         dark[second] = 0
     if own:
@@ -717,7 +719,8 @@ def colors(looks):
 def pools(pool, color):
     """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
     it is and whether it has the second color. A map can list more tones than two: each a color, a material and whether its
-    tiles are round, and then each tile names its tone and how far it is turned. Roblox's Z runs south."""
+    tiles are round, and then each tile names its tone and how far it is turned. A `geyser` is x, y, z and how wide its mouth is.
+    Roblox's Z runs south."""
     text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
     if "tiles" in pool:
         tiles = [
@@ -733,7 +736,10 @@ def pools(pool, color):
                 for rgb, name, round_ in pool["tones"]
             ]
             text += f"\n\t\ttones = {{ {', '.join(tones)} }},"
-        text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}}"
+        text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}},"
+    if "geyser" in pool:
+        x, y, level, wide = pool["geyser"]
+        text += f"\n\t\tgeyser = {{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g} }},"
     return f"\tpool = {{ {text} }},\n"
 
 
