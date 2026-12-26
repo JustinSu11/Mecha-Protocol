@@ -240,6 +240,10 @@ def main(name):
             x, y, z, *turn = thing["at"]
             if thing["piece"].startswith("Boulder"):
                 z = seat(ground, thing, x, y)
+            if thing["piece"].startswith("RoadScrap"):
+                around = [float(ground.at(x + dx, y + dy)) for dx in (-12, 12) for dy in (-12, 12)]
+                if max(around) - min(around) > 14:
+                    continue  # scrap doesn't stay on the ledge of a cliff, where it looked glued to the wall
             at = Matrix((turn[0:3], turn[3:6], turn[6:9])).to_4x4()
             at.translation = (x, y, z)
             if thing["piece"] == name:
