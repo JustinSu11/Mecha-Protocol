@@ -1138,7 +1138,7 @@ def put_fallen(places, most=170, apart=130, blocks=BLOCKS, free=None):
 # far away with fewer triangles, so a cliff turns into large flat facets. A mesh keeps its sharp shape, and copies of one are cheap.
 # They are pieces made for this (FACES in rocks.py), which cost a third of a whole rock.
 CLIFF_SHARE = np.array((5, 4, 4, 3, 2, 3, 3)) / 24
-CLIFF_MOST = 1100
+CLIFF_MOST = 1250
 # The rounds of `put_cliffs`: how large the pieces are, and how far apart two of the same kind stand. First come large ones, then
 # smaller ones that close the gaps between them.
 CLIFF_ROUNDS = ((1.1, 1.8, 230), (0.75, 1.15, 120), (0.55, 0.9, 60), (0.4, 0.65, 40))
