@@ -58,28 +58,34 @@ if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
-local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL, PRINT = 3, 4, 5, 6, 7, 8, 9, 10, 12
+local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
+local SHADE, DARKEST, PRINT = 12, 13, 14
+-- The shade at the foot of large things: the road's color, two steps darker.
+KINDS[SHADE] = { material = Enum.Material.Granite, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
+KINDS[DARKEST] = { material = Enum.Material.Brick, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that isn't rock.
-local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
+local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
-	Rock = 160,
-	Slate = 136,
-	Basalt = 144,
-	Sand = 120,
+	Rock = 320,
+	Slate = 272,
+	Basalt = 288,
+	Sand = 80,
 	Ground = 100,
 	Mud = 110,
 	Asphalt = 110,
 	Salt = 90,
-	Sandstone = 130,
+	Sandstone = 96,
 	Cobblestone = 84,
-	Limestone = 150,
+	Granite = 80,
+	Brick = 84,
+	Limestone = 300,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
@@ -103,6 +109,8 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
+	Granite = "Sand",
+	Brick = "Gravel",
 	-- In another map it's the salt of its flats.
 	Limestone = if WARM ~= ROCK then "Rock" else nil,
 }
@@ -180,7 +188,16 @@ local REACH = 12
 local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
 local DEEP, RIM, ROUND = 5, 1.8, 5
 -- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
-local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
+local PRESSED = {
+	[1] = 2,
+	[2] = ROAD,
+	[ROAD] = PRINT,
+	[RUT] = PRINT,
+	[CRUST] = 2,
+	[GRAVEL] = ROAD,
+	[SHADE] = PRINT,
+	[DARKEST] = PRINT,
+}
 -- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
 -- cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20

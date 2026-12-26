@@ -38,6 +38,8 @@ local SAND = Color3.fromRGB(175, 137, 92)
 local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- What oil and fire left on the ground.
+local OIL = Color3.fromRGB(84, 44, 14)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -182,6 +184,11 @@ return function(
 			return own:Lerp(HOLE, 0.15)
 		elseif paint == "deep" then
 			return own:Lerp(HOLE, 0.5)
+		elseif paint == "oil" then
+			-- Warm brown and faint, or a spot on the sand looks like a sticker.
+			return own:Lerp(OIL, 0.18)
+		elseif paint == "soak" then
+			return own:Lerp(OIL, 0.4)
 		elseif paint == "clod" then
 			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
 			return own:Lerp(Color3.new(1, 1, 1), 0.04)

@@ -92,6 +92,9 @@ COLORS = [
     (137, 110, 73),
     (131, 107, 78),  # crust
     (105, 78, 55),  # gravel
+    (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
+    (95, 72, 50),  # shade
+    (84, 63, 44),  # its darkest step
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((140, 1), (34, 0.91), (230, 1), (22, 0.91), (200, 1), (34, 1.2), (24, 1))
@@ -191,7 +194,7 @@ def loaded(wreck):
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep") else ():
+        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep", "oil", "soak") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
