@@ -140,7 +140,7 @@ def main(name):
         *((key, "tree", tree) for key, tree in trees(name).items()),
     ]:
         names[key] = thing.name
-        meshes = list(wrecks.pieces(thing, GROW))
+        meshes = list(wrecks.pieces(thing, GROW, join=True))
         if group == "tree":
             about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
@@ -157,14 +157,24 @@ def main(name):
                 )
             add(about, meshes, "medium")
             continue
-        # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it.
-        nature, built = [m for m in meshes if m[1] in stone], [m for m in meshes if m[1] not in stone]
+        # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it. The crust
+        # around a lake of lava is a third, because it's wider than one mesh may be and a model has at most 12.
+        shore = [m for m in meshes if m[1] == "crust"]
+        nature = [m for m in meshes if m[1] in stone and m[1] != "crust"]
+        built = [m for m in meshes if m[1] not in stone]
         about = {"group": group, **wrecks.describe(thing, GROW), "material": "Concrete"}
         about["meshes"] = [
             {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]]))
             for m in nature
         ]
         add(about, nature, "large")
+        if shore:
+            about = {"group": group, "name": thing.name + "Shore", "material": "Concrete", "solid": [], "scrap": []}
+            about["meshes"] = [
+                {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]]))
+                for m in shore
+            ]
+            add(about, shore, "large")
         about = {"group": group, "name": thing.name + "Camp", "material": "Metal", "solid": [], "scrap": []}
         about["meshes"] = painted(built)
         add(about, built, "large")
@@ -266,7 +276,12 @@ def main(name):
                 place["tint"] = flora.grove(x, y) % len(flora.tints(LOOKS[name]["trees"])) + 1
             fixed.append(place)
             if thing["piece"] == name:
-                fixed.append({**place, "piece": place["piece"] + "Camp"})
+                own_models = {m["name"] for m in listed}
+                fixed += [
+                    {**place, "piece": place["piece"] + part}
+                    for part in ("Shore", "Camp")
+                    if place["piece"] + part in own_models
+                ]
     known = (
         {m["name"] for m in listed}
         | set(names.values())
