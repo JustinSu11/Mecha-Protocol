@@ -29,7 +29,11 @@ seven maps and their 77 pictures took 57 minutes. The plugin itself puts a copy 
 6. Push the pictures and the lines (`shots5/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. The
    order: `fairground`, `watch_hill`, `slag_works`, `glacier`, `crevasse`, `dry_dock`, `caldera`. Before each one: at least 4 GB of memory
    free, or stop there and report.
-7. After the last picture **close the window at once** without saving, take the plugins out of the Plugins folder, put "Show Hover Over" and the edit quality back as they were, and push the
+7. After the last map's pictures, in the same window, about 3 minutes: run `tmp-map-look/Trial6.luau` once (it writes three hills and four patches of
+   ground 40,000 studs away from the arena, for a question about the ground). Wait for `TRIAL done`, then set `workspace:SetAttribute("Trial6View", ...)` to `far`,
+   `near`, `edges` and `low`, wait 4 seconds each time (the far ground loads late), and take a picture of each, 1600 x 900: `shots5/trial-<name>.jpg`. Push them with all
+   `TRIAL` lines in `shots5/trial-log.txt`. If the script stops with a mistake that isn't quickly fixed, leave it out.
+8. After that **close the window at once** without saving, take the plugins out of the Plugins folder, put "Show Hover Over" and the edit quality back as they were, and push the
    file `tmp-map-look/CLOSED6` (one line: the time, and how many Studio windows are open on the PC). Other threads wait for it.
-8. Clean up: once everything is pushed, delete what this job made on the PC itself: `map-look-6.rbxl`, the plugins and the unpacked branch.
+9. Clean up: once everything is pushed, delete what this job made on the PC itself: `map-look-6.rbxl`, the plugins and the unpacked branch.
    Leave every file from earlier jobs and of other threads alone. Report how much space is free on C and D.
