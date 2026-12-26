@@ -1,11 +1,11 @@
 # See the second rework of the first arena in Roblox, before anything is uploaded
 
-About 40 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
+About 30 minutes, as quickly as you can (Justin wants the work on this PC done soon), in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no
 screen recording, no question to Justin and nothing that needs a click from Justin. Never touch a window of another thread or of Justin
 (RoomNoita is another game of theirs). Before you open the window: mouse and keys quiet for 3 minutes, at least 20 GB free on C, at least
 17 GB of memory free, at most one other Studio window. If a script fails, fix that line in your copy, say what you changed and go on.
 
-What is new: rocks set into the cliffs, shade and roads on the ground, larger plants, footprints with toes, a cut quarry, new hills of cars, new
+What is new: 385 pieces of cliff wall set into the cliffs, shade and roads on the ground, larger plants, footprints with toes, a cut quarry, new hills of cars, new
 pictures on the stadium's screens. The plugin builds all of it in Studio's memory, only in Edit. It is **not** saved with the file and doesn't
 show in Play, so all pictures come from Edit in one session.
 
@@ -24,9 +24,9 @@ show in Play, so all pictures come from Edit in one session.
    Look at each one yourself: anything white, black, floating, a checkerboard, a missing mesh or a mech in the ground gets reported.
 5. `"level 1"`, then pictures of `near`, `pad20`, `edge` and `heap` as `shots4/level1-<name>.jpg`, then `"level 21"`. The far backdrop isn't in this
    build, so holes far away are fine. The question is whether the rocks and walls keep their shape.
-6. **Keep the window open** and push `shots4` with `shots4/log.txt` (every line that starts with `ALOOK`, and red errors) to the branch you may
-   push to, without the .rbxl. Report: what looks wrong in plain words, the seconds of the build, the memory. Wait up to 10 minutes for a small
-   trial. After that, or when told, close the window without saving and take the plugin out of the Plugins folder.
+6. **Close the window** without saving, take the plugin out of the Plugins folder, and push `shots4` with `shots4/log.txt` (every line that starts with `ALOOK`, and red errors) to the branch you may
+   push to, without the .rbxl. Report: what looks wrong in plain words, the seconds of the build, the memory. Push the pictures first and the
+   clean-up after that, so that nobody waits for it.
 7. **Clean up after yourself** (Justin's rule for every job on this PC): once the pictures and the log are pushed, delete the temporary files that this
    job made: the archive's folder, the plugin, `new-arena-look-4.rbxl` and its lock file, helper scripts and copies of pictures. Keep only
    backups and the newest test place. Leave files of earlier jobs and of other threads alone. Report how much you deleted and what is free on C.
