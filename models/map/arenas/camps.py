@@ -11,10 +11,12 @@ from random import Random
 
 import folders  # noqa: F401  so the landmarks are found
 import numpy as np
+from mathutils import Matrix
 
 import tracks
 from draw import Wreck, move, turn
 from props import FLAT, MADE, made
+from small import own
 
 # For each map its stops, and each stop is a street that looks at the lift: what is tall stands behind, the houses stand wall to wall
 # with their doors to the road, and in front of them is parked what is low. For each thing its name, its paint, and "flat" if a mech
@@ -23,12 +25,12 @@ from props import FLAT, MADE, made
 STOPS = {
     "dry_dock": (
         (
-            (("quay_crane", "old_ochre"), ("tug", "old_orange")),
+            (("quay_crane", "old_ochre", 0.66), ("tug", "old_orange")),
             (("cottage", "bone"), ("shop", "old_teal"), ("cottage2", "old_ochre"), ("cottage3", "bone")),
             (("boat", "old_teal"), ("boat", "old_orange", "flat"), ("truck", "bone")),
         ),
         (
-            (("quay_crane", "old_orange"), ("hold", "old_teal")),
+            (("quay_crane", "old_orange", 0.66), ("hold", "old_teal")),
             (("house", "bone"), ("shop", "old_orange"), ("house", "old_teal"), ("cottage", "old_ochre", "flat")),
             (("tug", "old_ochre"), ("boat", "old_teal"), ("box", "old_ochre")),
         ),
@@ -256,7 +258,7 @@ def harbor(placed, random, number):
                 if fate < 0.18:
                     frame = frame @ FLAT
                 elif fate < 0.4:
-                    frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.6)
+                    frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.15)
                 if fate < 0.3:
                     spill = move(random.uniform(-4, 4), -random.uniform(3, 6)) @ frame @ turn(random.uniform(0, 90))
                     half.append(("box", spill @ FLAT, random.choice(("old_ochre", "old_bone", "old_teal"))))
@@ -282,7 +284,9 @@ def walls(placed, random):
     """The dry stone walls of a village on the chalk hills, at its two sides and behind it, so it sits in a field of its own.
     Here and there a wall has a gap or fell down. One of its houses is a ruin, and two lean."""
     houses = [
-        i for i, (name, frame, _) in enumerate(placed) if name.startswith(("house", "cottage")) and frame.to_scale()[2] > 0.5
+        i
+        for i, (name, frame, _) in enumerate(placed)
+        if name.startswith(("house", "cottage")) and frame.to_scale()[2] > 0.5
     ]
     for number, i in enumerate(random.sample(houses, min(3, len(houses)))):
         name, frame, paint = placed[i]
@@ -356,11 +360,69 @@ def weathered(placed, random):
     return out
 
 
+def lane(w):
+    """Eight meters of the street through a town: the two ruts that its trucks left, and curbstones on both sides, some gone or
+    knocked aside. Most of it lies under the ground, so a gentle slope shows no gap."""
+    r = Random(3)
+    for y in (-1.5, 1.5):
+        for k in range(4):
+            at = move(-3 + 2 * k, y + r.uniform(-0.15, 0.15), -0.2) @ turn(r.uniform(-3, 3))
+            w.box("dark", "calm", (2.1, r.uniform(0.8, 1.1), 0.5), at, (0.9, 0.7), cut=0.1, bare="b")
+    for y in (-3.8, 3.8):
+        for k in range(5):
+            if r.random() < 0.8:
+                at = move(-3.2 + 1.6 * k, y + r.uniform(-0.2, 0.2), 0.1) @ turn(r.uniform(-9, 9))
+                w.box("any", "calm", (1.45, 0.6, 0.6), at, (0.82, 0.7), cut=0.14, bare="b")
+
+
+def breakage(w):
+    """What is left beside a house that a mech stepped on: a broken end of its wall, and planks and stones thrown about."""
+    r = Random(9)
+    for k, high in enumerate((2.6, 2.0, 2.3, 1.1, 0.6)):
+        at = (
+            move(-3 + 1.25 * k, r.uniform(-0.15, 0.15), high / 2 - 0.15)
+            @ turn(r.uniform(-5, 5))
+            @ turn(r.uniform(-7, 7), "Y")
+        )
+        w.box("any", "calm", (1.3, 0.55, high), at, (r.uniform(0.6, 0.9), 0.8), (r.uniform(-0.2, 0.2), 0), cut=0.14)
+    for k in range(9):
+        at = move(r.uniform(-4, 4), r.uniform(-4, -0.5), 0.2) @ turn(r.uniform(0, 180)) @ turn(r.uniform(-14, 14), "Y")
+        if k % 3:
+            w.box("rusted", "rust", (r.uniform(2.0, 3.6), 0.35, 0.18), at, (0.9, 0.7), cut=0.05)
+        else:
+            w.box("any", "calm", (1.1, 0.8, 0.6), at, (0.6, 0.55), cut=0.16)
+
+
+own(lane, breakage)
+
+
+def furnished(placed, fenced):
+    """The street between the houses and what is parked, with lamps along it, and broken fences behind the town."""
+    random = Random(len(placed))
+    ends = [at.translation.x for _, at, _ in placed]
+    left, right = min(ends) - 2, max(ends) + 2
+    count = max(2, round((right - left) / 8))
+    more = []
+    for i in range(count):
+        x = left + (right - left) * (i + 0.5) / count
+        more.append(("lane", move(x, -STREET / 2), "faded"))
+        if i % 2:
+            more.append(("street_lamp", move(x, -STREET / 2 + (4.6 if i % 4 == 1 else -4.6)) @ turn(90), "slate"))
+    if fenced:
+        back = max(at.translation.y for _, at, _ in placed) + 6
+        wide = extent("fence")[2] - extent("fence")[0]
+        for i in range(int((right - left) / wide)):
+            if random.random() < 0.7:
+                at = move(left + wide * (i + 0.5), back + random.uniform(-0.6, 0.6)) @ turn(random.uniform(-8, 8))
+                more.append(("fence", at, "rusted"))
+    return placed + more
+
+
 def walk(index):
     """Where a mech walked through a stop, from the road between its houses to its back: a place on its way and the way it went, in
-    studs of the map from the middle of the stop. Through the third stop of a map nobody went, so not every town is trampled."""
+    studs of the map from the middle of the stop."""
     side = 1 if index % 2 else -1
-    return None if index % 3 == 0 else (side * -4, 10, math.radians(90 - side * 40))
+    return side * -4, 10, math.radians(90 - side * 40)
 
 
 def feet(x, y, way):
@@ -402,6 +464,7 @@ def stops(name):
         placed = street(rows, random, 0.8, 7) if name == "caldera" else street(rows, random)
         if name == "glacier":
             placed = weathered(placed, Random(index + 500))
+        placed = furnished(placed, name != "watch_hill")
         if name == "dry_dock":
             placed = harbor(placed, random, index)
         else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
@@ -413,14 +476,22 @@ def stops(name):
         for number, (thing, frame, paint) in enumerate(placed):
             # The shaking ground left some of the volcano's huts and tanks leaning.
             if name == "caldera" and number % 4 == 1 and frame.to_scale()[2] > 0.5:
-                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(8, 16), "Y") @ move(0, 0, -0.3)
+                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(8, 16), "Y") @ move(0, 0, -0.1)
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7
         for x in (-ends, ends):
             stop.props.append(("street_lamp", stop.base @ move(x, -1) @ turn(90), "slate"))
-        if trail := walk(index):
-            trampled(stop, trail)
+        trampled(stop, walk(index))
+        for thing, frame, paint in list(stop.props):
+            if (
+                thing.startswith(
+                    ("house", "cottage", "shop", "cabin", "snow_cabin", "stall", "barn", "pump", "acid_pump")
+                )
+                and frame.to_scale()[2] < 0.5
+            ):
+                beside = Matrix.Translation(frame.translation) @ stop.base.to_3x3().to_4x4()
+                stop.props.append(("breakage", beside @ turn(random.uniform(-40, 40)) @ move(0, -3), paint))
         stops[stop.name] = stop
     return stops
 
