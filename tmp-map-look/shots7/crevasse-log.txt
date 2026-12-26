@@ -1,0 +1,80 @@
+MAPLOOK crevasse has 69 meshes of its own in memory, 88836 triangles
+MAPLOOK crevasse all meshes are there
+12505 squares in 432.14914270001464 seconds
+3717 of 155486 hanging columns taken off
+MAPLOOK crevasse 32 lifts and 96 plates in all have their new picture
+MAPLOOK crevasse ground written in 434 s
+ground against the map at 3000 places: 2.52 on average, half within 0.01, 95 of 100 within 0.88, worst 580.59
+MAPLOOK crevasse 11 paints of cars have their new picture
+MAPLOOK crevasse 12 kinds of wrecks, 99 small things, 11493 pieces
+MAPLOOK crevasse 8 screens show the new pictures
+MAPLOOK OK crevasse build, 472 s
+
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse the mech is bot 2 with 5 different parts
+MAPLOOK crevasse 3 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK crevasse view air, 7 s
+
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse 1 mechs far away have a dark patch under them
+MAPLOOK crevasse 8 signs have a copy in front of the camera
+MAPLOOK crevasse shows hero with 591 small things, 132 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view hero, 7 s
+
+MAPLOOK crevasse 0 lifts are up
+MAPLOOK crevasse 3 mechs far away have a dark patch under them
+MAPLOOK crevasse 3 signs have a copy in front of the camera
+MAPLOOK crevasse shows place with 541 small things, 188 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK crevasse view place, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift4 with 188 small things, 198 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift4, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift8 with 127 small things, 187 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift8, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 8 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift12 with 737 small things, 231 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift12, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift16 with 135 small things, 185 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift16, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift20 with 225 small things, 202 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift20, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift24 with 166 small things, 211 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift24, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 10 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift28 with 758 small things, 176 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift28, 7 s
+
+MAPLOOK crevasse 1 lifts are up
+MAPLOOK crevasse 0 mechs far away have a dark patch under them
+MAPLOOK crevasse 8 signs have a copy in front of the camera
+MAPLOOK crevasse shows lift0 with 1016 small things, 163 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift0, 7 s
+
+Memory after the build: Studio 15.8 GB, 16.1 GB of RAM free
