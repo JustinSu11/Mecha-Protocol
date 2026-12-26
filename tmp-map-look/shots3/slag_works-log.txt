@@ -1,0 +1,56 @@
+MAPLOOK slag_works has 45 meshes of its own in memory, 109210 triangles
+MAPLOOK slag_works all meshes are there
+12505 squares in 279.3486545999767 seconds
+6013 of 257286 hanging columns taken off
+MAPLOOK slag_works 32 lifts have their plates and lids
+MAPLOOK slag_works ground written in 281 s
+ground against the map at 3000 places: 2.29 on average, half within 0.02, 95 of 100 within 0.50, worst 582.79
+MAPLOOK slag_works 12 kinds of wrecks, 86 small things, 7009 pieces
+MAPLOOK slag_works 8 screens show the new pictures
+MAPLOOK OK slag_works build, 294 s 
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works the mech is bot 2 with 5 different parts
+MAPLOOK slag_works shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK slag_works view air, 6 s 
+signs on the picture: TRAINS at 1161,156; CONTAINERS at 1306,253; DEAD MECH at 501,366; ANTENNAS at 1259,530; POWER PLANT at 543,207; BUILD SITE at 911,173; TOWN at 743,221; QUARRY at 1633,476; REFINERY at 535,807; CAR STACKS at 1089,683
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works shows hero with 408 small things, 182 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view hero, 6 s 
+signs on the picture: TRAINS at 928,388; CONTAINERS at 1440,369; BUILD SITE at 408,349
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works shows place with 726 small things, 213 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK slag_works view place, 6 s 
+signs on the picture: CONTAINERS at 385,123; ANTENNAS at 889,205; QUARRY at 729,188; REFINERY at 1600,116; CAR STACKS at 1120,161
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift4 with 820 small things, 189 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift4, 6 s 
+signs on the picture: DEAD MECH at 643,142; POWER PLANT at 1217,149; TOWN at 1409,196
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift8 with 189 small things, 220 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift8, 6 s 
+signs on the picture: TRAINS at 1737,192; DEAD MECH at 1011,225; POWER PLANT at 1059,327; BUILD SITE at 1415,197; TOWN at 1232,235; REFINERY at 946,154
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift12 with 340 small things, 192 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift12, 6 s 
+signs on the picture: TRAINS at 1852,105; CONTAINERS at 330,174; DEAD MECH at 1192,207; ANTENNAS at 521,220; POWER PLANT at 1610,313; BUILD SITE at 1607,144; TOWN at 1578,208; QUARRY at -57,100; REFINERY at 892,242; CAR STACKS at 653,131
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift16 with 381 small things, 190 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift16, 6 s 
+signs on the picture: TRAINS at 1048,124; CONTAINERS at 1210,203; DEAD MECH at -54,108; ANTENNAS at 1174,306; POWER PLANT at 312,193; BUILD SITE at 765,154; TOWN at 559,126; QUARRY at 1909,130; CAR STACKS at 641,234
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift20 with 226 small things, 191 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift20, 6 s 
+signs on the picture: CONTAINERS at 1009,242; DEAD MECH at 955,167; ANTENNAS at 336,230; POWER PLANT at 1257,165; BUILD SITE at 1479,161; TOWN at 1325,219; REFINERY at 602,217; CAR STACKS at 369,154
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift24 with 237 small things, 189 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift24, 6 s 
+signs on the picture: TRAINS at 1562,222; CONTAINERS at 1639,165; DEAD MECH at 641,199; ANTENNAS at 964,327; POWER PLANT at 873,192; BUILD SITE at 1174,202; TOWN at 1004,254; REFINERY at 57,125; CAR STACKS at 330,169
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift28 with 462 small things, 178 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift28, 6 s 
+signs on the picture: DEAD MECH at 1042,203; POWER PLANT at 1483,116; TOWN at 1602,220; REFINERY at 621,190; CAR STACKS at 205,136
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works shows lift0 with 102 small things, 206 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift0, 6 s 
+signs on the picture: TRAINS at 1050,246; CONTAINERS at 1272,222; DEAD MECH at 899,163; ANTENNAS at 1568,180; POWER PLANT at 570,152; BUILD SITE at 920,363; TOWN at 794,258; QUARRY at 1657,239; CAR STACKS at 1806,100
+Memory after the build: Studio 16.1 GB, 20 GB free on the PC
