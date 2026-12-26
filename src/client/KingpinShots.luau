@@ -21,8 +21,17 @@ export type Shot = {
 
 local SHOTS: { Shot } = {
 	{ name = "day", at = 0, long = 2.8, place = "yard", pane = "day", mirror = "gold", front = { "veil" } },
-	{ name = "fall", at = 2.8, long = 2.4, place = "sky", mirror = "gold", front = { "sea", "fall" } },
-	{ name = "punch", at = 5.2, long = 1.25, place = "yard", mirror = "gold", lifted = true, front = { "punch" } },
+	{ name = "fall", at = 2.8, long = 2.3, place = "sky", mirror = "gold", front = { "sea", "fall" } },
+	-- It starts before a lamp of the yard comes into the picture, so the fall's last pictures go on over it.
+	{
+		name = "punch",
+		at = 5.1,
+		long = 1.35,
+		place = "yard",
+		mirror = "gold",
+		lifted = true,
+		front = { "fall", "punch" },
+	},
 	{ name = "wide", at = 6.45, long = 1.45, place = "yard", mirror = "gold", lifted = true, front = { "wide" } },
 	{ name = "land", at = 7.9, long = 1.75, place = "yard", mirror = "gold", lifted = true, front = { "land" } },
 	{ name = "lock", at = 9.65, long = 3.1, place = "yard", mirror = "gold", lifted = true, front = { "lock" } },
@@ -45,16 +54,18 @@ local SHOTS: { Shot } = {
 		front = { "buildx" },
 		back = { "build" },
 	},
-	{ name = "m1", at = 19.85, long = 1.3, place = "void", mirror = "gun", front = { "m1x" }, back = { "m1" } },
+	-- From here to the first look at the letters the whole picture is drawn, gun and all, as sharp as the film's. It comes over
+	-- the gun bit by bit.
 	{
-		name = "m2",
-		at = 21.15,
-		long = 1.15,
+		name = "m1",
+		at = 19.85,
+		long = 1.3,
 		place = "void",
 		mirror = "gun",
-		front = { "m2x", "dive" },
-		back = { "m2" },
+		front = { "m1x", "dive" },
+		back = { "m1" },
 	},
+	{ name = "m2", at = 21.15, long = 1.15, place = "void", mirror = "gun", front = { "dive" } },
 	{
 		name = "show",
 		at = 22.3,
@@ -134,7 +145,7 @@ end
 
 -- How the night sky is turned at this second. The camera comes down into the yard on another way than it fell, so the sky turns
 -- along and every star stays where it was. The strike's fire hides that it turns back.
-local COMES_DOWN, FIRE_HIDES = 5.2, 7.6
+local COMES_DOWN, FIRE_HIDES = 5.1, 7.6
 local TURNED = CFrame.new(0, 0, 0, 0.011006, 0.076857, -0.015965, 0.996854)
 function KingpinShots.skyTurned(seconds: number): CFrame
 	return if seconds >= COMES_DOWN and seconds < FIRE_HIDES then TURNED else CFrame.new()
@@ -162,6 +173,13 @@ local CLEAR: { Box } = {
 	{ place = "out", low = Vector3.new(-1100, 0, -1400), high = Vector3.new(1100, 400, 900) },
 }
 KingpinShots.CLEAR = CLEAR
+-- The pieces of the yard that the camera passes at the distance where Roblox changes their light, by the place of the shots where it
+-- happens: see FilmWide. The film's models have a copy of each, such as YardGateWide.
+local WIDE: { [string]: { string } } = {
+	yard = { "YardGate", "YardGateOver", "YardMast", "YardTower", "YardTowerGlass", "YardDrainOuter" },
+	out = { "YardGroundA", "YardRoad", "YardPaintRoad", "YardPlaza", "YardCurbInner" },
+}
+KingpinShots.WIDE = WIDE
 -- The moment the crate strikes the ground.
 KingpinShots.HIT = 6.45 + 1.05
 -- The letters light up and the name comes on this clock. The camera is still in the hole when it starts.

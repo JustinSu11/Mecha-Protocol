@@ -7,6 +7,7 @@ local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local CrateFilms = require("../src/shared/CrateFilms")
 local Crates = require("../src/shared/Crates")
+local FilmClock = require("../src/client/FilmClock")
 local KingpinPictures = require("../src/client/KingpinPictures")
 local Parts = require("../src/shared/Parts")
 
@@ -27,6 +28,11 @@ local plates = serde.decode("json", fs.readFile("src/shared/KingpinFilm/Plates.t
 for name, plate in plates do
 	for sheet = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
 		assert(KingpinPictures[`{name}-{sheet}`], `the film turns over {name}-{sheet}, which has no picture`)
+	end
+	-- Phones get the large ones at half the size.
+	assert(plate.w < 600 or plate.light, `{name} is too large for a phone`)
+	for sheet = 1, if plate.light then math.ceil(#plate.t / (plate.light.cols * plate.light.rows)) else 0 do
+		assert(KingpinPictures[`{name}-light-{sheet}`], `phones turn over {name}-light-{sheet}, which has no picture`)
 	end
 end
 -- The film brings its own skies, so that no other sky shows: eight steps from the bright day to the eclipse, because Justin
@@ -80,6 +86,7 @@ type Case = {
 	hasNone: boolean?,
 	isUnreadable: boolean?,
 	isTorn: boolean?,
+	isPhone: boolean?,
 }
 type Result = {
 	played: boolean,
@@ -134,6 +141,7 @@ local function try(case: Case): Result
 		Players = { LocalPlayer = named() },
 		ReplicatedStorage = { WaitForChild = named },
 		SoundService = {},
+		UserInputService = { PreferredInput = if case.isPhone then "Touch" else "Gamepad" },
 		StarterGui = {
 			GetCoreGuiEnabled = function(_, window: string)
 				return windows[window]
@@ -160,6 +168,7 @@ local function try(case: Case): Result
 	}
 	local stubs: { [string]: any } = {
 		CrateFilms = CrateFilms,
+		FilmClock = FilmClock,
 		GameSounds = {
 			hush = function(isOn: boolean)
 				isHushed = isOn
@@ -167,8 +176,12 @@ local function try(case: Case): Result
 			end,
 		},
 		KingpinKit = {
-			open = function()
+			open = function(_, _, isLight: boolean)
 				assert(not case.isUnreadable, "a text is missing")
+				assert(
+					isLight == (case.isPhone == true),
+					"the large pictures go to phones, or the small ones to the others"
+				)
 				return if case.hasNone then nil else {}
 			end,
 			load = function(_, ready: () -> ())
@@ -236,6 +249,7 @@ local function try(case: Case): Result
 			Vector2 = anything(),
 			Enum = {
 				CoreGuiType = { Chat = "Chat", PlayerList = "PlayerList" },
+				PreferredInput = { Touch = "Touch" },
 				ZIndexBehavior = {},
 			},
 		},
@@ -266,6 +280,7 @@ assert(whole.played and isNear(whole.took, 11), `it loads for 1 second and plays
 assert(isNear(whole.last, 10), "it ends early")
 assert(whole.wasHushed, "the hangar's sounds go on under the film")
 assert(whole.apart < 0.1, "the sound isn't in time with the picture")
+assert(try({ loads = 1, isPhone = true }).played, "a phone doesn't get the film")
 local never = try({ loads = math.huge })
 assert(not never.played and never.took < 5, "without its pictures the short scene has to come within 5 seconds")
 assert(not never.wasHushed, "the hangar goes silent without a film")

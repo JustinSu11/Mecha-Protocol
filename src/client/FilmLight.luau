@@ -15,8 +15,8 @@ local FilmLight = {}
 
 local mix = FilmKit.mix
 local LOOKS, BLOOM = KingpinLooks.LOOKS, KingpinLooks.BLOOM
--- How far around a shot of the gun its reflections are turned, in degrees.
-local TURNED: { [string]: number } = { build = math.deg(-0.25), m1 = 0, m2 = math.deg(0.7) }
+-- How far around the gun its reflections are turned, in degrees.
+local GUN_TURNED = -7
 -- The film's yard lies in the shade of its gates by day, so it is this much darker than the game's own, in steps of the
 -- exposure. Its sky is as bright. Measured in Studio against the approved film on 2026-12-25.
 local SHADED = 0.9
@@ -148,6 +148,13 @@ local function borrow(stage: FilmKit.Stage, camera: Camera): Borrowed
 			wroteAmbient, wroteOutdoor = Lighting.Ambient, Lighting.OutdoorAmbient
 		end,
 	}
+end
+
+-- Where the sun stands between two shots, in their own axes, and how bright it is. It changes its place at once, halfway: one that
+-- moves makes every shadow anew, and one that goes through the horizon loses its light in one frame.
+function FilmLight.sun(one: KingpinShots.Shot, other: KingpinShots.Shot, share: number): (Vector3, number)
+	local from, to = LOOKS[one.name], LOOKS[other.name]
+	return (if share < 0.5 then from.from.Unit else to.from.Unit), mix(from.sun, to.sun, share)
 end
 
 -- `pieces` are the groups of the film's own pieces, with surfaces that glow.
@@ -314,7 +321,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			for key, sky in skies do
 				sky.Parent = if key == shot.mirror then Lighting else nil
 			end
-			skies[shot.mirror].SkyboxOrientation = Vector3.new(0, TURNED[shot.name] or math.deg(yaw), 0)
+			skies[shot.mirror].SkyboxOrientation =
+				Vector3.new(0, if shot.place == "void" then GUN_TURNED else math.deg(yaw), 0)
 			if clouds then
 				clouds.Enabled = false
 			end
@@ -344,9 +352,8 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local one, other, share = KingpinShots.light(seconds)
 			local from, to = LOOKS[one.name], LOOKS[other.name]
 			hang(from, to)
-			-- A sun that moves makes every shadow of the yard anew, so there it jumps while only the burning crate is in sight.
-			local moved = if one.place == "void" then share else math.round(share)
-			sunFrom(place:VectorToWorldSpace(from.from.Unit:Lerp(to.from.Unit, moved)))
+			local way, sun = FilmLight.sun(one, other, share)
+			sunFrom(place:VectorToWorldSpace(way))
 			-- The hole takes the light of the yard, and its floodlights come on before the crate strikes.
 			local taken = KingpinShots.taken(seconds)
 			local lit = mix(0.4, 1, FilmKit.clamp((seconds - LIT[1]) / (LIT[2] - LIT[1])))
@@ -365,7 +372,7 @@ function FilmLight.new(stage: FilmKit.Stage, camera: Camera, pieces: { Folder })
 			local ambient = Color3.fromHex(from.ambient):Lerp(Color3.fromHex(to.ambient), share)
 			Lighting.Ambient = ambient
 			Lighting.OutdoorAmbient = ambient
-			Lighting.Brightness = mix(from.sun, to.sun, share) * (if one.place == "yard" then 1 - 0.8 * taken else 1)
+			Lighting.Brightness = sun * (if one.place == "yard" then 1 - 0.8 * taken else 1)
 			Lighting.ColorShift_Top = Color3.fromHex(from.tint):Lerp(Color3.fromHex(to.tint), share)
 			Lighting.EnvironmentSpecularScale = mix(from.specular, to.specular, share)
 			Lighting.EnvironmentDiffuseScale = 0

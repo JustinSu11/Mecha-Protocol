@@ -3,13 +3,15 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FilmTracks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FilmTracks"))
 local FilmKit = require(script.Parent:WaitForChild("FilmKit"))
+local KingpinLamps = require(script.Parent:WaitForChild("KingpinLamps"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 
 local KingpinGun = {}
 
 local vector = FilmKit.vector
 
--- Every piece has its own color, and is black until the light runs over it. That takes this many seconds for each one.
+-- Every piece has its own color, and is a dark violet until the light runs over it: pure black looks like a hole cut into
+-- the picture. That takes this many seconds for each one.
 local LIGHTS_UP = 0.2
 local COLORS: { [string]: Color3 } = {
 	Accent = Color3.fromHex("C9A76A"),
@@ -17,7 +19,9 @@ local COLORS: { [string]: Color3 } = {
 	Hardware = Color3.fromHex("2A2C3A"),
 	Glow = Color3.fromHex("5C4D95"),
 }
-local UNLIT, WHITE = Color3.fromHex("020204"), Color3.new(1, 1, 1)
+local UNLIT, WHITE = Color3.fromHex("160428"), Color3.new(1, 1, 1)
+-- What glows by itself is off until then.
+local OFF = Color3.fromHex("020204")
 local LETTER_COLORS: { [string]: Color3 } = {
 	Body = Color3.fromHex("3D404C"),
 	Dark = Color3.fromHex("23252E"),
@@ -84,6 +88,7 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 	-- How many of them are in the world.
 	local here = 0
+	local throwsShadow = true
 
 	local words = FilmKit.group(stage, "Letters")
 	local out = kit.frame * CFrame.new(0, 0, -KingpinShots.OUT)
@@ -143,14 +148,14 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 		if one.light ~= light then
 			one.light = light
 			one.part.Color = UNLIT:Lerp(one.color, light)
-			-- A surface that comes into the world anew is white for a moment, so it stays and turns black instead.
+			-- A surface that comes into the world anew is white for a moment, so it stays and turns dark instead.
 			if one.skin then
 				one.skin.Color = UNLIT:Lerp(WHITE, light)
-				one.skin.EmissiveTint = UNLIT:Lerp(one.glow, light)
+				one.skin.EmissiveTint = OFF:Lerp(one.glow, light)
 			end
 		end
 		if one.look == "Glow" then
-			one.part.Color = FilmKit.shine(UNLIT:Lerp(one.color, light))
+			one.part.Color = FilmKit.shine(OFF:Lerp(one.color, light))
 		end
 	end
 	local function bring(count: number)
@@ -169,6 +174,15 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 
 	local function draw(shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame)
+		-- Over the letters it throws no shadow on the ground, like in the film. From far away Roblox wouldn't draw it anyway, and then it
+		-- would be there at once. In the shot before it nobody sees the change.
+		local throws = shot.name ~= "m2" and shot.name ~= "show"
+		if throwsShadow ~= throws then
+			throwsShadow = throws
+			for _, one in gun do
+				one.part.CastShadow = throwsShadow and one.look ~= "Glow"
+			end
+		end
 		for _, one in gun do
 			put(one, shot.name ~= "build", tracks.track, t, x, base)
 		end
@@ -176,13 +190,10 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 	end
 
 	local function drawLetters(t: number)
-		local rows = kit.pieces.tubes.v
-		local row = rows[math.clamp(math.floor(t * 30) + 1, 1, #rows)]
 		for i, parts in tubes do
-			local k = FilmKit.clamp((row[i] - 0.1) / 2)
+			local k = KingpinLamps.letter(i, t)
 			for _, part in parts do
-				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, FilmKit.clamp(k * 1.2)))
-				part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass
+				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, k))
 			end
 			tubeLamps[i].Brightness = TUBE_LAMP * k
 		end
