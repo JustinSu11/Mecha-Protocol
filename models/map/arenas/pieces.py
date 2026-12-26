@@ -9,6 +9,7 @@ Needs what pack.py wrote.
 """
 
 import json
+import math
 import sys
 from importlib import import_module
 
@@ -31,6 +32,7 @@ import tracks
 import wrecks
 from looks import LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
+from rocks import BOULDERS
 
 GROW = wrecks.GROW
 
@@ -104,6 +106,15 @@ def settled(small, at, land):
     x, y, z = turn @ np.array([thing["at"][:3] for thing in small]).T + middle[:, None]
     for thing, over in zip(small, y - arena_places.ground_of(land)(x / GROW, -z / GROW) * GROW):
         thing["at"][1] = round(float(over), 4)
+
+
+def seat(ground, thing, x, y):
+    """How high a boulder stands: a little more than half of it is in the ground, or its round side hangs over the grass. It's
+    what `seated` in wrecks.luau does with the ground in the game."""
+    low, high = np.array(BOULDERS[thing["piece"]]) * thing["scale"]
+    reach = (high - low)[:2] * 0.35
+    around = [(x, y)] + [(x + reach[0] * math.cos(a), y + reach[1] * math.sin(a)) for a in np.arange(8) * math.pi / 4]
+    return min(float(ground.at(*spot)) for spot in around) - 0.03 * (high - low)[2] - (low + high)[2] / 2
 
 
 def main(name):
@@ -227,6 +238,8 @@ def main(name):
             if thing["kind"] == "wreck":
                 continue  # the game picks those for each match
             x, y, z, *turn = thing["at"]
+            if thing["piece"].startswith("Boulder"):
+                z = seat(ground, thing, x, y)
             at = Matrix((turn[0:3], turn[3:6], turn[6:9])).to_4x4()
             at.translation = (x, y, z)
             if thing["piece"] == name:

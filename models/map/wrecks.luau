@@ -559,7 +559,13 @@ return function(
 			end
 		end
 		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
-		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
+		-- A boulder is widest just over its middle. With two thirds of it over the ground, its round side hung over the grass
+		-- (The Watch Hill, 2026-12-26). The first arena keeps the height that its pictures show.
+		local over = if isTree
+			then -FOOT
+			elseif list.colors and string.match(model.Name, "^Boulder") then size.Y * -0.03
+			else size.Y / 6
+		return at.Rotation + Vector3.new(at.X, lowest + over, at.Z)
 	end
 
 	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the

@@ -73,6 +73,12 @@ function GroundCover.isOnLift(x: number, z: number, reach: number): boolean
 	return math.max(a, b) < SLABS or outside < reach
 end
 
+-- Whether a model can lie alone on open ground. A strip of rubble is made for the foot of a cliff: alone it's a straight row of
+-- stones, and one of them ran into the trunk of a tree (The Watch Hill, 2026-12-26).
+function GroundCover.isLoose(name: string): boolean
+	return string.match(name, "^RubbleStrip") == nil
+end
+
 function GroundCover.cell(position: Vector3): Vector3
 	return Vector3.new(position.X // GroundCover.CELL, 0, position.Z // GroundCover.CELL)
 end

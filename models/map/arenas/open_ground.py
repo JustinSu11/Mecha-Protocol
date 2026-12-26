@@ -31,7 +31,7 @@ import standing as S
 import tracks
 import wrecks
 from looks import DRY, GROWN, LOOKS
-from rocks import STACKS
+from rocks import BOULDERS, STACKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
@@ -432,6 +432,36 @@ def over_lift(pads, faces, x, y, reach):
 
 # What wrecks.py calls the pieces that every map shares, by the names they have in Roblox.
 SHARED = {make().name: key for key, make in wrecks.FIXED.items()}
+
+
+def boulder_feet(places, land, faces, boulders, free):
+    """Broken stone around every boulder that is as high as a mech, or it looks set down on the grass: strips along its outline
+    with gaps between them. `boulders` are entries as fixed.json has them, and nothing lies where `free` says no."""
+    random, count = np.random.default_rng(97), 0
+    for thing in boulders:
+        if thing["scale"][0] < 0.36:
+            continue
+        low, high = np.array(BOULDERS[thing["piece"]])[:, :2] * thing["scale"][:2]
+        middle, half = (low + high) / 2, (high - low) / 2
+        turned = np.array(thing["at"][3:]).reshape(3, 3)[:2, :2]
+        size = float(np.clip(thing["scale"][0] * 1.25, 0.45, 1.1))
+        most = max(3, int(2 * math.pi * half.mean() * 0.72 / (48 * size)))
+        begin = random.uniform(0, 2 * math.pi)
+        for index in range(most):
+            way = begin + (index + random.uniform(-0.18, 0.18)) * 2 * math.pi / most
+            spot = np.array((math.cos(way), math.sin(way)))
+            out = turned @ (spot / half)
+            out /= np.linalg.norm(out)
+            x, y = turned @ (middle + spot * half * 0.94) + thing["at"][:2] + out * 3 * size
+            if math.hypot(x, y) > RADIUS - 40 or not free(x, y) or over_lift(land.pads, faces, x, y, 24 * size):
+                continue
+            # Its large stones lie at +y, against the rock.
+            yaw = math.atan2(-out[1], -out[0]) - math.pi / 2 + random.uniform(-0.15, 0.15)
+            frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(yaw, 4, "Z")
+            much = round(size * random.uniform(0.85, 1.15), 3)
+            places.add(f"RubbleStrip{random.integers(1, 3)}", frame, scale=[much] * 3)
+            count += 1
+    print(count, "strips of broken stone at the feet of boulders")
 
 
 def upright(place):
@@ -926,6 +956,10 @@ def chalk_trees(things):
             thing["scale"] = [round(GROWN["green"] * much, 3)] * 3
 
 
+# One rock less stands here: with it the biggest mech had a way 1.4 times as long between two places in 1 of 40 matches (mixes.py).
+NARROW = (-1374, 794)
+
+
 def cover_rocks(land, robots, solids, fixed):
     """Two or three great rocks in the open fields in front of each lift, so a mech has something to hide behind. They stand beside
     the lift's view, never straight ahead, and only where the biggest mech still gets everywhere."""
@@ -954,12 +988,13 @@ def cover_rocks(land, robots, solids, fixed):
                 continue
             count += 1
             rows.append((a, b))
-            for u, v, much, tall in ((a, b, size, 1.35), (a + 46 * size, b + 30 * size, size * 0.55, 1.0)):
-                frame = Matrix.Translation((u, v, float(S.at(land["h"], u, v)) + 4 * much)) @ Matrix.Rotation(
+            for u, v, much, tall in ((a, b, size, 1.7), (a + 46 * size, b + 30 * size, size * 0.55, 1.2)):
+                frame = Matrix.Translation((u, v, float(S.at(land["h"], u, v)))) @ Matrix.Rotation(
                     random.uniform(0, 6.28), 4, "Z"
                 )
                 entry = S.entry(f"Boulder{int(random.integers(1, 7))}", frame, "boulder", (much, much, much * tall))
-                fixed.append(entry | {"cover": True, "sunk": True})
+                if math.dist((u, v), NARROW) > 10:
+                    fixed.append(entry | {"cover": True})
     print("watch_hill", len(rows), "great rocks for cover in front of the lifts")
 
 
@@ -1061,10 +1096,6 @@ def fill(name, land, kinds):
         land["roads"] = one_track(land["roads"])
         fixed = [thing for thing in fixed if not thing.get("cover")]
         chalk_trees(fixed)
-        for thing in fixed:  # a third of a boulder lies in the ground
-            if thing["piece"].startswith("Boulder") and not thing.get("sunk"):
-                thing["at"][2] = round(thing["at"][2] - 11 * thing["scale"][2], 2)
-                thing["sunk"] = True
     solids = np.load(run + "solids.npy")
     things = around(fixed, solids)
     rest, grid = solids[len(S.LC) :], S.Now.grid
@@ -1254,6 +1285,8 @@ def fill(name, land, kinds):
 
     standing_ = [(thing["piece"], frame_of(thing)) for thing in fixed if thing["kind"] == "wall"]
     scars.litter(places, ground, mechs, standing_, stones, bare)
+    boulders = fixed + [upright(place) for place in places.fixed]
+    boulder_feet(places, ground, land["faces"], [b for b in boulders if b["piece"].startswith("Boulder")], bare)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     plantable = dry & ~wet
     # No tufts on the narrow ledges and rims of cliffs, where they seem to hang in the air. The Crevasse is all narrow valleys.

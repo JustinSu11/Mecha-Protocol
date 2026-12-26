@@ -165,3 +165,12 @@ local function carpet(sag: number): boolean
 end
 assert(carpet(0), "Litter lies on an even slope")
 assert(not carpet(6) and not carpet(-6), "No litter where the ground bends 6 studs away from it")
+
+-- The critic of The Watch Hill on 2026-12-26: "Grey stones lie in strings, one leading straight into a tree trunk". A strip of rubble is
+-- 120 studs long and belongs to the foot of a cliff, so it never lies alone. Groups of stones do.
+for _, name in { "RubbleStrip1", "RubbleStrip2" } do
+	assert(not Cover.isLoose(name), `{name} would be a straight row of stones on open ground`)
+end
+for _, name in { "Rubble1", "Rubble3", "Brush1", "Grass2", "Meadow1", "LitterShells1" } do
+	assert(Cover.isLoose(name), `{name} can lie anywhere`)
+end

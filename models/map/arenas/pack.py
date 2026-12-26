@@ -440,7 +440,8 @@ def in_shade(out):
         road = out["kinds"][arena_export.PATCH]  # its earth: shade and footprints off a way that is much darker than it
         ground = road  # the shade lies on the earth, also where rocks stand beside a field
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
-    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
+    # With a single step it's the lighter one: near a cliff Roblox's own shadow comes on top, and both together were nearly black.
+    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], SHADE[0])] * 2
     for (material, color), (dark, much), cool in zip(
         (ground, ground, road), (*steps, ("Asphalt", PRESSED)), (1.1, 1.14, 1)
     ):
@@ -476,7 +477,8 @@ def looks(name):
     out = {"id": name.title().replace("_", "")}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        kinds[arena_export.SECOND] = SECOND[kind], color
+        # Along a flat shore the bed shows beside the water. In the water's color it was a row of teal teeth, so it's wet earth.
+        kinds[arena_export.SECOND] = SECOND[kind], shaded(road, 0.7) if kind == "water" else color
         if kind in ("water", "acid"):
             # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows. Water on
             # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber pale. Metal keeps its color (ACID_TONES).

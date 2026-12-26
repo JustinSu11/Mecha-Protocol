@@ -1186,8 +1186,12 @@ function Ground.compare(yard, count)
 				if look == ROCK then
 					return
 				end
-				local hit =
-					workspace:Raycast(from + Vector3.new(across, SKY, along), Vector3.yAxis * (FLOOR - SKY), rays)
+				local start, down = from + Vector3.new(across, SKY, along), Vector3.yAxis * (FLOOR - SKY)
+				local hit = workspace:Raycast(start, down, rays)
+				if not hit then -- the squares that were written last take a moment until a ray can hit them
+					task.wait(1)
+					hit = workspace:Raycast(start, down, rays)
+				end
 				local off = if hit then hit.Position.Y - from.Y - height else math.huge
 				if not hit then
 					print(`no ground at {across - RADIUS}, {along - RADIUS}, where the map is {height} high`)

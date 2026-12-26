@@ -225,7 +225,7 @@ function GroundCover.start()
 	local templates = ReplicatedStorage:WaitForChild("GroundCover", math.huge) :: Instance
 	local plants: { Model }, stones: { Model }, meadow: { Model }, litter: { Model } = {}, {}, {}, {}
 	for _, model in templates:GetChildren() do
-		if model:IsA("Model") then
+		if model:IsA("Model") and Rules.isLoose(model.Name) then
 			local isMeadow = string.match(model.Name, "^Meadow") ~= nil
 			local isLitter = string.match(model.Name, "^Litter") ~= nil
 			local grows = model:GetAttribute("Grows") and not isMeadow and not isLitter
