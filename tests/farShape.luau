@@ -7,11 +7,16 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local BotBuilds = require("../src/server/BotBuilds")
 local ChassisBoxes = require("../src/shared/ChassisBoxes")
+local LegSkin = require("../src/shared/LegSkin")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local Vector3 = roblox.Vector3
-local modules: { [string]: unknown } =
-	{ ["./ChassisBoxes"] = ChassisBoxes, ["./MechLayout"] = MechLayout, ["./Parts"] = Parts }
+local modules: { [string]: unknown } = {
+	["./ChassisBoxes"] = ChassisBoxes,
+	["./LegSkin"] = LegSkin,
+	["./MechLayout"] = MechLayout,
+	["./Parts"] = Parts,
+}
 local FarShape = luau.load(fs.readFile("src/shared/FarShape.luau"), {
 	debugName = "FarShape",
 	environment = {
@@ -41,26 +46,52 @@ end
 local CELL = 10
 type Cube = { cell: { x: number, y: number, z: number }, look: string }
 
--- How much of these cells the boxes fill, from 0 to 1. Fails if a box touches a cell that isn't there.
+-- How much of these cells the boxes fill, from 0 to 1. Fails if a box touches a cell that isn't there, or if one can look through a
+-- slit between two boxes.
 local function covers(cubes: { Cube }, boxes: { any }, name: string): number
-	local inside = 0
+	local filled: { [string]: boolean } = {}
+	for _, cube in cubes do
+		filled[`{cube.cell.x} {cube.cell.y} {cube.cell.z}`] = true
+	end
 	for _, box in boxes do
 		assert(reaches(box.size), `A box of {box.size} in {name} vanishes too close`)
-		local low, high = box.middle - box.size / 2, box.middle + box.size / 2
-		local found = 0
-		local need = math.ceil(box.size.X / CELL) * math.ceil(box.size.Y / CELL) * math.ceil(box.size.Z / CELL)
-		for _, cube in cubes do
-			local from = Vector3.new(cube.cell.x, cube.cell.y, cube.cell.z) * CELL
-			local isIn = true
-			for _, axis in { "X", "Y", "Z" } do
-				isIn = isIn and from[axis] < low[axis] and high[axis] < from[axis] + CELL
-					or isIn and low[axis] < from[axis] + CELL and high[axis] > from[axis]
+		local low, high = (box.middle - box.size / 2) / CELL, (box.middle + box.size / 2) / CELL
+		for x = math.floor(low.X), math.ceil(high.X) - 1 do
+			for y = math.floor(low.Y), math.ceil(high.Y) - 1 do
+				for z = math.floor(low.Z), math.ceil(high.Z) - 1 do
+					assert(filled[`{x} {y} {z}`], `A box in {name} shows outside of its blocks at {x} {y} {z}`)
+				end
 			end
-			found += if isIn then 1 else 0
 		end
-		assert(found == need, `A box in {name} shows outside of its blocks: it needs {need} cells and has {found}`)
-		inside += found
 	end
+	local function isIn(at: any): boolean
+		for _, box in boxes do
+			local away = at - box.middle
+			local half = box.size / 2
+			if math.abs(away.X) <= half.X and math.abs(away.Y) <= half.Y and math.abs(away.Z) <= half.Z then
+				return true
+			end
+		end
+		return false
+	end
+	local inside, seams, slits = 0, 0, 0
+	for _, cube in cubes do
+		local at = Vector3.new(cube.cell.x, cube.cell.y, cube.cell.z)
+		local middle = (at + Vector3.one / 2) * CELL
+		if not isIn(middle) then
+			continue
+		end
+		inside += 1
+		for _, way in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do
+			local next = at + way
+			if filled[`{next.X} {next.Y} {next.Z}`] and isIn(middle + way * CELL) then
+				seams += 1
+				slits += if isIn(middle + way * CELL / 2) then 0 else 1
+			end
+		end
+	end
+	-- Two boxes that touch each other with only a part of both sides may keep one. That is 3 pixels from 500 studs away.
+	assert(slits <= seams * 0.05, `One can look through {slits} of {seams} seams in {name}`)
 	return inside / #cubes
 end
 
@@ -144,7 +175,13 @@ for index, build in BotBuilds.list do
 			end
 		elseif FarShape.isGear(id) and Parts.jobs[id] ~= "Blade" then
 			-- Nobody can make out a blade from that far, it is 4 studs thin.
-			table.insert(gear, size)
+			if LegSkin.JOBS[Parts.jobs[id]] then
+				for _, bone in FarShape.bones(Parts.jobs[id], Vector3.new(table.unpack(part.size)), 2, -14) do
+					table.insert(gear, Vector3.new(bone.thick, bone.thick, (bone.to - bone.from).Magnitude))
+				end
+			else
+				table.insert(gear, FarShape.inside(size))
+			end
 		end
 	end
 	local boxes = FarShape.body(cubes)
@@ -153,6 +190,44 @@ for index, build in BotBuilds.list do
 	-- A phone may have to draw 16 of them.
 	assert((#gear + #boxes) * 16 <= 400, `Bot {index} has {#gear + #boxes} boxes, too many for a phone`)
 end
+
+-- In Studio on 2026-12-26 the legs of far mechs were dark cubes with gaps between them, so a mech seemed to float. Now each leg goes
+-- from the mech to the ground without a gap, and stays inside of its block.
+local legs = 0
+for id, part in Parts.list do
+	local job = Parts.jobs[id]
+	if not LegSkin.JOBS[job] then
+		continue
+	end
+	legs += 1
+	local size = Vector3.new(table.unpack(part.size))
+	local shape = LegSkin.SHAPES[job]
+	local bones = FarShape.bones(job, size, 2, -14)
+	assert((bones.Thigh.to - bones.Shin.from).Magnitude < 0.1, `{id} has a gap at its knee`)
+	assert((bones.Shin.to - bones.Foot.from).Magnitude < 0.1, `{id} has a gap at its ankle`)
+	-- Spider legs go on the side of a mech, the others under it.
+	local start = bones.Thigh.from
+	local onMech = if shape and shape.point then start.X + size.X / 2 else size.Y / 2 - start.Y
+	assert(math.abs(onMech) < 0.1, `{id} starts {onMech} studs away from the mech`)
+	local over = bones.Foot.to.Y + size.Y / 2
+	assert(over > -0.1 and over < 3, `{id} ends {over} studs over the ground`)
+	for name, bone in bones do
+		assert(
+			reaches(Vector3.new(bone.thick, bone.thick, (bone.to - bone.from).Magnitude)),
+			`{id}: its {name} vanishes too close`
+		)
+		for _, at in { bone.from, bone.to } do
+			for _, axis in { "X", "Y", "Z" } do
+				assert(math.abs(at[axis]) <= size[axis] / 2 + 0.1, `{id}: its {name} leaves its block`)
+			end
+		end
+		assert(bone.thick <= math.min(size.X, size.Z) * 0.6 + 0.01, `{id}: its {name} is wider than its model`)
+	end
+	-- Without a foot of its own the shin goes down to the ground.
+	local footless = FarShape.bones(job, size, 2, nil)
+	assert(footless.Foot == nil and footless.Shin.to.Y < 3 - size.Y / 2, `{id} without a foot hangs in the air`)
+end
+assert(legs > 60, `Only {legs} legs were looked at`)
 assert(not FarShape.isFull("JunkSlope") and not FarShape.isGear("JunkSlope"), "A slope counts as a full block")
 assert(
 	FarShape.cells(Vector3.new(7, 5, 5), Vector3.one * CELL) == nil,
@@ -164,12 +239,12 @@ local sizes: { any } = {}
 for index = 1, 300 do
 	sizes[index] = Vector3.one * (10 + index % 7)
 end
-sizes[123], sizes[222] = Vector3.new(90, 40, 70), Vector3.new(300, 300, 3)
+sizes[123], sizes[222] = Vector3.new(90, 40, 70), Vector3.new(300, 300, 2)
 local picked = FarShape.gear(sizes)
 assert(picked[1] == 123, "The biggest gun of a mech has no box")
 assert(#picked <= 40, `{#picked} boxes in the guns of one mech are too many for a phone`)
 for _, index in picked do
-	assert(reaches(FarShape.inside(sizes[index])), `The box of a gun of {sizes[index]} vanishes too close`)
+	assert(reaches(sizes[index]), `The box of a gun of {sizes[index]} vanishes too close`)
 end
 local model = FarShape.inside(Vector3.new(40, 80, 40))
 assert(model.X <= 20 and model.Y <= 40 and model.Z <= 20, "The box in a model sticks out of it")
