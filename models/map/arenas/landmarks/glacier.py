@@ -23,8 +23,9 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 KINDS = {
     "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
     "rock": dict(code="#3f7fae"),
-    "layer": dict(code="#7fb2d2", rough=0.3, grain=0.1),
-    "deep": None,  # the map's second ground, so its ice is as dark as the lake
+    "layer": dict(code="#93c8de", rough=0.3, grain=0.1),
+    # Light comes through the thin ice of the curl, so deep inside it glows turquoise instead of going black.
+    "deep": dict(code="#3fb0c4", rough=0.3, grain=0.1),
 }
 
 
@@ -94,7 +95,9 @@ def wave(w):
     flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
     foam = smoothstep(0.66, 0.8, done) * smoothstep(120, 200, r.z)
     bare = 0.8 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat - foam * 1.1
-    snow.d = np.maximum.reduce([smooth - 8 + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
+    # The wind drew the snow into ridges. A smooth white cap had no shade and looked like plastic.
+    ridges = np.abs(np.sin((r.y + 0.35 * r.x + 26 * r.noise.rough(r.x / 60, r.y / 60, r.z / 60, 2)) / 9)) * 4.5
+    snow.d = np.maximum.reduce([smooth - 9 + ridges + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
     r.d = np.maximum(r.d, ends).astype(np.float32)
     # The layers, a little proud of the ice. On the broken end they lie at three depths under the old skin of the wave, and on
     # the rest they run with the sheets, thick and thin and with gaps.
@@ -105,7 +108,7 @@ def wave(w):
     layer = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     stripes = np.where(broken > -9, curls, flows)
     layer.d = np.maximum.reduce([r.d - 2.2, -r.d - 5, stripes]).astype(np.float32)
-    # Deep inside the hollow the ice is darkest, with a ragged border, like old ice far from the light.
+    # Deep inside the hollow the ice has another color, with a ragged border, like old ice.
     hollow = np.hypot(y + 60, z - 95) - 135 + (r.noise.rough(r.x / 40, r.y / 30, r.z / 30, 3) - 0.5) * 90
     deep = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     deep.d = np.maximum.reduce([r.d - 1.4, -r.d - 5, hollow, -stripes + 1.0]).astype(np.float32)

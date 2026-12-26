@@ -39,8 +39,9 @@ SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "a
 SHADE, PRESSED = (0.8, 0.66), 0.62
 
 
-def cracked(ice):
-    """The ice without its cracks and snowdrifts, where the snow of the ground shows. Plain ice looks like plastic from far away."""
+def cracked(ice, pads):
+    """The ice without its cracks and snowdrifts, where the snow of the ground shows. Plain ice looks like plastic from far away.
+    Around each lift lies snow, or half of the first view is one flat blue."""
     axis = np.linspace(-3200, 3200, len(ice))
     x, y = np.meshgrid(axis, axis)
     noise = lambda size, seed: arena_export.noise(ice.shape, size, seed)
@@ -56,11 +57,15 @@ def cracked(ice):
     # The snow lies ragged over the shore, and the wind drew it out across the lake in long streaks. A sheet of one color with a
     # smooth edge looks like a swimming pool.
     inside = ndimage.distance_transform_edt(ice) * (axis[1] - axis[0])
-    ragged = inside > 14 + noise(130, 37) * 36 + noise(40, 38) * 20
+    # Few and soft shapes: small ragged ones came out of Roblox as saw teeth.
+    ragged = inside > 16 + noise(130, 37) * 26 + noise(40, 38) * 6
     across = x * 0.42 + y * 0.91 + noise(460, 39) * 100 + noise(120, 40) * 26
-    streaks = (np.sin(across / 19) + noise(70, 48) * 0.6 > 0.74) & (noise(260, 49) + noise(90, 50) * 0.4 > -0.05)
-    drifts = noise(330, 33) + noise(80, 34) * 0.6 + noise(25, 35) * 0.3 > 0.7
-    return ice & ragged & ~lines & ~streaks & ~drifts
+    streaks = (np.sin(across / 26) + noise(70, 48) * 0.3 > 0.9) & (noise(260, 49) + noise(90, 50) * 0.4 > -0.05)
+    drifts = noise(330, 33) + noise(80, 34) * 0.6 > 0.65
+    near = np.zeros(ice.shape, bool)
+    for px, py in pads:
+        near |= np.hypot(x - px, y - py) < 230 + noise(90, 36) * 35
+    return ice & ragged & ~lines & ~streaks & ~drifts & ~near
 
 
 def drifted(salt):
@@ -462,7 +467,7 @@ def main(name):
     if name == "caldera":
         height, melt = lava.lake(height, second)
     if name == "glacier":
-        second = cracked(second)
+        second = cracked(second, np.load(run + "pads.npy"))
     if name == "dry_dock":
         second = drifted(second)
     height, slope = blunt(without_stubs(height), ground["slope"])
@@ -513,6 +518,8 @@ def main(name):
         land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
     if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
         land["stains"] = sea_floor(second, pads)
+    if name == "glacier":  # a rim of rime, so the ice doesn't end against the snow in a hard line
+        land["stains"] = np.where(open_ground.bank(second), arena_export.CRUST, 0).astype(np.uint8)
     land = open_ground.fill(name, land, look["kinds"])
     if name == "slag_works":
         look["pool"].update(tiles=acid_tiles(land), color=ACID, hot=SCUM)
