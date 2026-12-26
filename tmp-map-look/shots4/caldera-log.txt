@@ -1,0 +1,80 @@
+MAPLOOK caldera has 33 meshes of its own in memory, 51746 triangles
+MAPLOOK caldera all meshes are there
+12505 squares in 367.16418500000145 seconds
+13791 of 597760 hanging columns taken off
+MAPLOOK caldera 32 lifts and 96 plates in all have their new picture
+MAPLOOK caldera ground written in 370 s
+ground against the map at 3000 places: 2.56 on average, half within 0.02, 95 of 100 within 0.89, worst 583.14
+MAPLOOK caldera 11 paints of cars have their new picture
+MAPLOOK caldera 12 kinds of wrecks, 91 small things, 6569 pieces
+MAPLOOK caldera 8 screens show the new pictures
+MAPLOOK OK caldera build, 381 s
+
+MAPLOOK caldera 0 lifts are up
+MAPLOOK caldera the mech is bot 2 with 5 different parts
+MAPLOOK caldera 4 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK caldera view air, 7 s
+
+MAPLOOK caldera 0 lifts are up
+MAPLOOK caldera 1 mechs far away have a dark patch under them
+MAPLOOK caldera 8 signs have a copy in front of the camera
+MAPLOOK caldera shows hero with 462 small things, 298 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view hero, 7 s
+
+MAPLOOK caldera 0 lifts are up
+MAPLOOK caldera 3 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows place with 302 small things, 322 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK caldera view place, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows lift4 with 178 small things, 393 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift4, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows lift8 with 173 small things, 419 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift8, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 8 signs have a copy in front of the camera
+MAPLOOK caldera shows lift12 with 467 small things, 258 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift12, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 7 signs have a copy in front of the camera
+MAPLOOK caldera shows lift16 with 385 small things, 286 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift16, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows lift20 with 99 small things, 385 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift20, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 10 signs have a copy in front of the camera
+MAPLOOK caldera shows lift24 with 312 small things, 360 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift24, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 9 signs have a copy in front of the camera
+MAPLOOK caldera shows lift28 with 288 small things, 254 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift28, 7 s
+
+MAPLOOK caldera 1 lifts are up
+MAPLOOK caldera 0 mechs far away have a dark patch under them
+MAPLOOK caldera 8 signs have a copy in front of the camera
+MAPLOOK caldera shows lift0 with 489 small things, 292 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK caldera view lift0, 7 s
+
+Memory after the build: Studio 14.1 GB, 21.9 GB free on the PC
