@@ -27,8 +27,7 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
 }
--- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
--- arena_ground.luau).
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
@@ -38,6 +37,8 @@ local SAND = Color3.fromRGB(175, 137, 92)
 local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- What oil and fire left on the ground.
+local OIL = Color3.fromRGB(84, 44, 14)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -54,6 +55,8 @@ local BEAM_HEIGHT = 4000
 -- Some beams are cut into pieces, because their color is close to that of another place: this many studs of light, and this many
 -- without. Larger gaps looked like a fault.
 local LIT, UNLIT = 320, 60
+-- It fades in over this many studs from the top of its mast, or it ends there like a rod that was cut off.
+local FADE_IN = 100
 local BEAM_LAYERS = { { 72, 0.45, 0.66, 0 }, { 32, 0, 0.32, 0.35 } }
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
@@ -105,6 +108,8 @@ export type Place = {
 	at: { number },
 	scale: { number }?,
 	tint: number?,
+	-- True for a rock that is set into a cliff: it stands exactly there.
+	set: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -144,7 +149,8 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
-	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
+	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
+	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
 
 	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
 	-- as the arena, so it's drawn on every device.
@@ -181,11 +187,16 @@ return function(
 		elseif BORDER[paint] then
 			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.3)
+			return own:Lerp(HOLE, 0.4)
 		elseif paint == "worn" then
 			return own:Lerp(HOLE, 0.15)
 		elseif paint == "deep" then
 			return own:Lerp(HOLE, 0.5)
+		elseif paint == "oil" then
+			-- Warm brown and faint, or a spot on the sand looks like a sticker.
+			return own:Lerp(OIL, 0.18)
+		elseif paint == "soak" then
+			return own:Lerp(OIL, 0.4)
 		elseif paint == "clod" then
 			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
 			return own:Lerp(Color3.new(1, 1, 1), 0.04)
@@ -216,7 +227,8 @@ return function(
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
 			local bright = STONES[mesh.paint or ""] or 1
-			part.Material, part.MaterialVariant = Enum.Material.Limestone, "ArenaStone"
+			-- Without ArenaStone, whose lines of the saw looked like the mortar of a wall.
+			part.Material = Enum.Material.Limestone
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
@@ -274,7 +286,12 @@ return function(
 				light.Attachment0, light.Attachment1 = low, high
 				light.Width0, light.Width1 = width, width
 				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
-				light.Transparency = NumberSequence.new(see(from), see(from + long))
+				local start = if from == 0 then 1 else see(from)
+				light.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, start),
+					NumberSequenceKeypoint.new(FADE_IN / long, see(from)),
+					NumberSequenceKeypoint.new(1, see(from + long)),
+				})
 				light.LightEmission, light.LightInfluence = shine, 0
 				light.ZOffset = order -- the middle in front of the edge
 				light.FaceCamera = true
@@ -592,7 +609,8 @@ return function(
 			if group == "rock" and place.scale and place.scale[1] < SMALL_BOULDER then
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
 			end
-			if group == "rock" or group == "tree" or group == "plant" then
+			-- A rock that is set into a cliff already stands where it belongs.
+			if not place.set and (group == "rock" or group == "tree" or group == "plant") then
 				at = seated(at, model, group ~= "rock")
 			elseif group == "rubble" then
 				at = laid(at, model)

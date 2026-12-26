@@ -58,29 +58,35 @@ if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
-local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL, PRINT = 3, 4, 5, 6, 7, 8, 9, 10, 12
+local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
+local SHADE, DARKEST, PRINT = 12, 13, 14
+-- The shade at the foot of large things: the road's color, two steps darker.
+KINDS[SHADE] = { material = Enum.Material.Concrete, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
+KINDS[DARKEST] = { material = Enum.Material.Brick, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that isn't rock.
-local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
+local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
-	Rock = 160,
-	Slate = 136,
-	Basalt = 144,
-	Sand = 120,
+	Rock = 320,
+	Slate = 272,
+	Basalt = 288,
+	Sand = 80,
 	Ground = 100,
 	Mud = 110,
 	Asphalt = 110,
 	Salt = 90,
-	Sandstone = 130,
+	Sandstone = 96,
 	Cobblestone = 84,
-	Limestone = 150,
-	Concrete = 180,
+	Concrete = 80,
+	Brick = 84,
+	Limestone = 300,
+	Pavement = 180,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
@@ -104,9 +110,11 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
+	Concrete = "Sand",
+	Brick = "Gravel",
 	Limestone = "Rock",
-	-- The dried salt of another map.
-	Concrete = "Crust",
+	-- The dried salt of another map, or the ground under a pool.
+	Pavement = "Crust",
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
@@ -177,13 +185,28 @@ local CLIMB, STEPS, TREAD = 0.8, 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
--- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
--- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
-local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
-local DEEP, RIM, ROUND = 5, 1.8, 5
+-- A footprint (FOOT in rocks.py, here 1.55 times as large): a heel, a short sole and three toes, each a line with round ends from
+-- (ahead, aside) to (ahead, aside) and half its width, in studs. The side toe stands for both. It is this deep, and the earth around
+-- it was pushed up this high in places.
+local FOOT = {
+	{ -13.3, 0, -11.8, 0, 6 },
+	{ -4, 0, -4, 2.8, 4.2 },
+	{ -3.7, 0, 10.2, 0, 4 },
+	{ -3.7, 3.1, 5.6, 9.9, 3.6 },
+}
+local DEEP, RIM = 5, 1.8
 -- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint. One step
 -- darker can't be seen from a lift: in the first pictures from Roblox nobody found a single footprint.
-local PRESSED = { [1] = ROAD, [2] = PRINT, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = ROAD, [GRAVEL] = PRINT }
+local PRESSED = {
+	[1] = ROAD,
+	[2] = PRINT,
+	[ROAD] = PRINT,
+	[RUT] = PRINT,
+	[CRUST] = ROAD,
+	[GRAVEL] = PRINT,
+	[SHADE] = PRINT,
+	[DARKEST] = PRINT,
+}
 -- The earth in a rut is damp and dark, too. A rut is where a road lies this many studs deeper than what is so many studs around it.
 -- The cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20
@@ -371,10 +394,11 @@ local function pressed(across, along)
 			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
 			local out = math.huge
 			for _, part in FOOT do
-				-- A sole has round corners.
-				local past, over = math.abs(u - part[1]) - part[2] + ROUND, v - part[3] + ROUND
-				local corner = math.sqrt(math.max(past, 0) ^ 2 + math.max(over, 0) ^ 2)
-				out = math.min(out, corner + math.min(math.max(past, over), 0) - ROUND)
+				local long, side = part[3] - part[1], part[4] - part[2]
+				local share =
+					math.clamp(((u - part[1]) * long + (v - part[2]) * side) / (long * long + side * side), 0, 1)
+				local du, dv = u - part[1] - share * long, v - part[2] - share * side
+				out = math.min(out, math.sqrt(du * du + dv * dv) - part[5])
 			end
 			if out < 9 then
 				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)

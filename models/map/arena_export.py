@@ -27,7 +27,7 @@ import sys
 import numpy as np
 import zstandard
 from scipy import ndimage
-from scipy.spatial import cKDTree
+from scipy.spatial import ConvexHull, cKDTree
 
 CELL, RADIUS = 4, 3200
 GROW = 2.5
@@ -43,11 +43,20 @@ DUST, PATCH, ROAD, RUT, ROCK = range(5)
 SECOND = 7
 # The loosest sand, and gravel at the feet of the cliffs.
 CRUST, GRAVEL = 8, 9
+# Two steps darker than a road, for the shade at the foot of large things.
+SHADE, DARKEST = 11, 12
+# How much darker than open sand each kind of ground is.
+DARKNESS = {CRUST: -0.03, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.11, SHADE: 0.31, DARKEST: 0.39}
+# The shade is this dark at the very foot, and fades out over this share of the thing's height, in studs of the game.
+FOOT_DARK, FADE, FADE_LEAST, FADE_MOST = 0.4, 0.6, 8, 100
 # From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
 WORN = ((CRUST, 0), (DUST, 0.2), (PATCH, 0.43), (RUT, 0.6), (ROAD, 0.78))
 # Half of a road's painted width, and how far a lane is from its middle. What drives left two ruts in each lane, this far from the
 # middle of the lane. A side road has one lane.
 MAIN, SIDE = (92, 46), (44, 0)
+# Half of the dark middle of a main route and of a side track. It has to read from the air, so it is darker than the worn ground
+# around it, with one step between.
+ROUTE, TRACK, EDGING = 40, 12, 14
 RUT_AT, RUT_WIDE = 10, 3.4
 # How deep the ruts are, and how high the earth beside them and beside the road is at most.
 DEEP, LIP, BANK = 2.2, 0.8, 3.2
@@ -159,7 +168,79 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=()):
+def footprints(shape, listed):
+    """How high what stands on each cell reaches above the ground there, in studs of the game: the solid boxes of the fixed pieces
+    and the large rocks. `listed` is wrecks.json."""
+    models = {model["name"]: model for model in listed["models"]}
+    height = listed["ground"]
+    tall = np.zeros(shape, np.float32)
+    wide = CELL * GROW
+    east = (np.arange(shape[0]) + 0.5) * wide - RADIUS * GROW
+    for place in listed["fixed"]:
+        model = models.get(place["piece"])
+        if model is None:
+            continue
+        x, y, z = place["at"][:3]
+        turn = np.array(place["at"][3:12]).reshape(3, 3)
+        boxes = []
+        for box in model["solid"]:
+            half = np.array(box["size"]) / 2
+            own = np.array(box["at"][3:12]).reshape(3, 3)
+            corners = np.array([(i, j, k) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]) * half
+            boxes.append((corners @ own.T + box["at"][:3]) @ turn.T + (x, y, z))
+        # A boulder has no solid box: its size says how far it reaches.
+        if not boxes and model["group"] == "rock" and place.get("scale", [0])[0] >= 0.16:
+            far = 50 * place["scale"][0] * GROW * 0.8
+            ring = np.linspace(0, 2 * np.pi, 9)[:-1]
+            boxes.append(np.c_[x + far * np.cos(ring), np.full(8, y + far), z + far * np.sin(ring)])
+        for corners in boxes:
+            # Roblox's Z runs south, and the rows of the map run north.
+            spots = np.c_[corners[:, 0], -corners[:, 2]]
+            middle = np.clip(((spots.mean(0) + RADIUS * GROW) / wide).astype(int), 0, shape[0] - 1)
+            floor = height[middle[1], middle[0]]
+            high = corners[:, 1].max() - floor
+            # What hangs far over the ground has no foot.
+            if high < 14 or corners[:, 1].min() - floor > 120:
+                continue
+            hull = spots[ConvexHull(spots).vertices]
+            low, top = (np.clip(((v + RADIUS * GROW) / wide).astype(int), 0, shape[0] - 1) for v in (hull.min(0), hull.max(0)))
+            columns, rows = np.meshgrid(east[low[0] : top[0] + 1], east[low[1] : top[1] + 1])
+            equations = ConvexHull(hull).equations
+            inside = (np.c_[columns.ravel(), rows.ravel()] @ equations[:, :2].T + equations[:, 2] <= wide / 2).all(1)
+            window = tall[low[1] : top[1] + 1, low[0] : top[0] + 1]
+            window[:] = np.maximum(window, inside.reshape(window.shape) * high)
+    return tall
+
+
+def shade(height, rock, tall=None):
+    """How much each cell lies in the shade at the foot of something large, from 0 to 1. `height` is that of the map. The band is
+    even on all sides, because the skies of the arena have their sun on different sides. It is painted into the ground, since
+    Roblox casts no shadows far away."""
+    wide = CELL * GROW
+    ragged = noise(height.shape, 60, 51) * 7 + noise(height.shape, 22, 52) * 4
+    dark = np.zeros(height.shape)
+
+    def band(source, long, where):
+        far, at = ndimage.distance_transform_edt(~source, return_indices=True)
+        long = np.clip(FADE * long[tuple(at)], FADE_LEAST, FADE_MOST)
+        return where * np.clip(1 - np.maximum(far * wide + ragged - wide, 0) / long, 0, 1)
+
+    # A cliff: only the ground below it, not its top.
+    rise = (ndimage.maximum_filter(height, 41) - height) * GROW
+    if rock.any():
+        dark = np.maximum(dark, band(rock, rise, rise > 30))
+    if tall is not None:
+        # By height, or a low thing beside a tall one takes the length of its shade away.
+        for low, top in ((14, 40), (40, 90), (90, 170), (170, 1e9)):
+            source = (tall >= low) & (tall < top)
+            if source.any():
+                dark = np.maximum(dark, band(source, tall, 1))
+    return dark
+
+
+def paint(
+    height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=(), sites=(), listed=None
+):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
     against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day."""
@@ -184,13 +265,21 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
     # other colors on open sand looked like camouflage in the first pictures from the game.
     fine = noise(shape, 26, 12) * 0.035 + noise(shape, 9, 19) * 0.03
     hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 14, -1, 1)
-    worn = 0.3 + noise(shape, 420, 3) * 0.05 + noise(shape, 110, 4) * 0.045 - hollow * 0.09
+    worn = 0.3 + noise(shape, 420, 3) * 0.05 + noise(shape, 110, 4) * 0.065 - hollow * 0.09
+    coarse = np.zeros(shape, bool)
     for away, half, rut, clear in roads_on(east, north, shape, roads):
         # A narrow road is never as dark as a wide one, and one that ends in the open fades into the sand. Only the ruts are as
         # dark as it gets, so one sees where machines drove.
-        middle = 0.42 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
-        middle = middle + 0.26 * clear * np.clip(1.6 - rut / RUT_WIDE, 0, 1)
+        middle = 0.14 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
+        middle = middle + 0.2 * clear * np.clip(1.6 - rut / RUT_WIDE, 0, 1)
         worn = np.maximum(worn, 0.3 + middle * np.clip(1 - (away - half) / SHOULDER, 0, 1) ** 1.5)
+        # The route itself, where the road hasn't got thin or been taken by the sand.
+        side = half.max() < MAIN[0] * 0.75
+        core = (TRACK if side else ROUTE) * np.clip(half / (SIDE[0] if side else MAIN[0]), 0, 1)
+        worn = np.where((away < core + EDGING) & (core > 4), np.maximum(worn, 0.68), worn)
+        worn = np.where(away < core, np.maximum(worn, 0.87), worn)
+        # What the wheels threw out lies beside it in patches.
+        coarse |= (away > core + EDGING) & (away < core + EDGING + 26) & (core > 4) & (noise(shape, 40, 33) > 1.1)
     # The wind left sand against a lift, or the earth of the roads. What drives onto it wore the ground around it down, and a way of
     # its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
@@ -211,7 +300,14 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
             share = np.linspace(0, 1, 80)[:, None]
             way = 2 * share * (1 - share) * bend + share**2 * goal
             beside = np.minimum(beside, nearest(way + (x, y))[0] + rough - SPUR)
-        worn = np.maximum(worn, 0.3 + 0.4 * np.clip(1 - beside / (SHOULDER / 2), 0, 1) ** 1.5)
+        worn = np.maximum(worn, 0.3 + 0.57 * np.clip(1 - beside / (SHOULDER / 2), 0, 1) ** 1.5)
+    # A track leads from each wreck site to the nearest road.
+    for x, y, *_ in sites:
+        goal = roads[np.hypot(roads[:, 0] - x, roads[:, 1] - y).argmin(), :2]
+        share = np.linspace(0, 1, 120)[:, None]
+        way = (x, y) + share * (goal - (x, y))
+        far = nearest(way)[0] + noise(shape, 40, 41) * 3 - TRACK
+        worn = np.maximum(worn, 0.3 + 0.57 * np.clip(1 - far / (SHOULDER / 3), 0, 1))
     rough = noise(shape, 30, 61) * 4 + noise(shape, 12, 62) * 1.6
     for x, y, turned, left, front, right, back in yards:
         u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
@@ -226,8 +322,9 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
         kind[worn + fine >= (least or -9)] = ground
     # What fell off a cliff lies at its foot, further out in some places than in others.
     below = height < ndimage.maximum_filter(height, 41) - 20
-    fell = ndimage.distance_transform_edt(~rock) * CELL < 26 + noise(shape, 120, 13) * 22 + noise(shape, 22, 14) * 7
+    fell = ndimage.distance_transform_edt(~rock) * CELL < 40 + noise(shape, 120, 13) * 32 + noise(shape, 22, 14) * 9
     kind[without_specks(fell & below, 30)] = GRAVEL
+    kind[without_specks(coarse, 8) & (worn < 0.75)] = GRAVEL
     if shore is not None:
         kind[shore] = GRAVEL
     if second is not None:
@@ -238,6 +335,17 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
         low = ndimage.minimum_filter(height, 27)
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
+    tall = footprints(shape, {**listed, "ground": grown(height)}) if listed else None
+    # A little noise, or the steps lie around a thing as rings.
+    dark = shade(height, rock, tall) * FOOT_DARK + noise(shape, 30, 53) * 0.028
+    now = np.zeros(shape)
+    for ground, much in DARKNESS.items():
+        now[kind == ground] = much
+    steps = np.array([PATCH, RUT, ROAD, SHADE, DARKEST])
+    much = np.array([DARKNESS[step] for step in steps])
+    step = np.searchsorted((much[1:] + much[:-1]) / 2, dark)
+    darker = (dark > now + 0.035) & (second is None or kind != SECOND)
+    kind[darker] = steps[step][darker]
     kind[rock] = ROCK
     return kind
 
@@ -288,7 +396,20 @@ def main(source, folder, looks=None, listed=None):
     shore = land["shore"] if "shore" in land else None
     blown = land["blown"] if "blown" in land else DUST
     yards = land["yards"] if "yards" in land else ()
-    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown, yards=yards)
+    listed = json.loads(pathlib.Path(listed).read_text()) if listed else None
+    kind = paint(
+        height,
+        slope,
+        land["roads"],
+        second,
+        earth=earth,
+        lifts=lifts,
+        shore=shore,
+        blown=blown,
+        yards=yards,
+        sites=land["sites"],
+        listed=listed,
+    )
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 
@@ -303,7 +424,7 @@ def main(source, folder, looks=None, listed=None):
     sites = [(x, y, grown(z)) for x, y, z in land["sites"][:, :3]]
     turns = ", ".join(f"{v:g}" for v in land["sites"][:, 3:].ravel())
     faces = ", ".join(f"{v:g}" for v in land["faces"]) if "faces" in land else None
-    prints = json.loads(pathlib.Path(listed).read_text()).get("prints", []) if listed else []
+    prints = listed.get("prints", []) if listed else []
     prints = "".join(f"\t\t{{ {x:.0f}, {z:.0f}, {turned:.2f} }},\n" for x, z, turned in prints)
     (out / "Map.luau").write_text(
         f"return {{\n\tside = {side},\n\tstep = {CELL * GROW:g},\n\tparts = {len(parts)},\n\tunit = {UNIT},\n"

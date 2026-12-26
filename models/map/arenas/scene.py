@@ -253,7 +253,7 @@ GROUNDS = dict(
     Mud=("Road", 110),
     Salt=("Road", 90),
     Sandstone=("Crust", 130),
-    Concrete=("Crust", 180),
+    Pavement=("Crust", 180),
 )
 GROUNDS |= dict(Cobblestone=("Gravel", 84), Rock=("Rock", 160), Snow=("Sand", 120))
 

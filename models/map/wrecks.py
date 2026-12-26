@@ -43,7 +43,7 @@ from hanging import hanging
 import low_gaps
 import plants as grown
 from props import FALLS, FLAT, PROPS, gather, made  # noqa: F401
-from rocks import FOOT, FOOT_BARS, ROCKS, STACKS, boulders, cliff_blocks, rocks, scatter, solids, strata
+from rocks import FOOT, ROCKS, STACKS, boulders, cliff_blocks, outside_foot, rocks, scatter, solids, strata
 import tracks
 import bpy
 import numpy as np
@@ -747,11 +747,28 @@ def scaffold(w, frame, bays, floors, deep=2.4):
 # --- what a mech did ---------------------------------------------------------------------------------------------------
 
 
+def outline():
+    """The edge of a footprint, as (ahead, aside) of a foot that is 20 units long."""
+    axis = np.arange(-14, 14.1, 0.5)
+    field = outside_foot(*np.meshgrid(axis, axis))
+    line = measure.approximate_polygon(measure.find_contours(field, 0)[0], 0.2)[:-1]
+    return [(column * 0.5 - 14, row * 0.5 - 14) for row, column in line]
+
+
+OUTLINE = outline()
+# The box around a foot: the middle of it ahead, half its length and half its width.
+BOX_OF_FOOT = (
+    (max(a for a, _ in OUTLINE) + min(a for a, _ in OUTLINE)) / 2,
+    (max(a for a, _ in OUTLINE) - min(a for a, _ in OUTLINE)) / 2,
+    max(b for _, b in OUTLINE),
+)
+
+
 def pads(print_):
-    """The two parts of a footprint (FOOT in rocks.py): the middle of each, half its length, half its width and its turn."""
+    """The box around a footprint (FOOT in rocks.py): its middle, half its length, half its width and its turn."""
     x, y, turned, size = print_
-    here = move(x, y) @ turn(turned)
-    return [(here @ Vector((ahead * size / 20, 0, 0)), long * size / 20, wide * size / 20, turned) for ahead, long, wide in FOOT]
+    ahead, long, wide = (v * size / 20 for v in BOX_OF_FOOT)
+    return [(move(x, y) @ turn(turned) @ Vector((ahead, 0, 0)), long, wide, turned)]
 
 
 def under(prints, x, y, near=0.0):
@@ -784,24 +801,26 @@ def rims(w, prints, paved_=()):
         if not any(on):
             w.rocks.append(("Track", w.base @ move(x, y) @ turn(turned) @ METER.inverted(), (size * METER[0][0] / 20,) * 3))
             continue
-        for part, (middle_, long, wide, turned) in enumerate(pads(print_)):
-            others = [pad for other, pad in enumerate(pads(print_)) if other != part]
-            count = max(8, round((long + wide) * 2.1 / (size * 0.11)))
-            for i in range(count):
-                a = 2 * math.pi * (i + w.random.uniform(-0.2, 0.2)) / count
-                far = 1.05 / max(abs(math.cos(a)), abs(math.sin(a)))  # along the sides of a square
-                p = middle_ + turn(turned) @ Vector((math.cos(a) * far * long, math.sin(a) * far * wide, 0))
-                if any(max(abs(q.x) / l_, abs(q.y) / w_) < 0.98 for m_, l_, w_, t_ in others for q in [turn(-t_) @ (p - m_)]):
-                    continue
-                s = size * w.random.uniform(0.06, 0.13)
-                out = math.degrees(math.atan2(math.sin(a) / wide, math.cos(a) / long)) + turned
-                chunk = Matrix.Translation(p) @ turn(out + w.random.uniform(-22, 22)) @ turn(-w.random.uniform(18, 52), "Y")
-                w.box(
-                    "paving",
-                    "slab" if w.random.random() < 0.3 else "concrete",
-                    (s * 1.5, s * 1.9, s * 0.4),
-                    chunk @ move(s * 0.4, 0, s * 0.1),
-                )
+        x, y, turned, _ = print_
+        edge = [move(x, y) @ turn(turned) @ Vector((a * size / 20, b * size / 20, 0)) for a, b in OUTLINE]
+        middle_ = pads(print_)[0][0]
+        first = w.random.randrange(len(edge))
+        gone = 0.0
+        for i in range(round(len(edge) * 0.6)):  # broken slabs stand around 6 of 10 parts of its edge
+            p, q = edge[(first + i) % len(edge)], edge[(first + i + 1) % len(edge)]
+            gone += (q - p).length
+            if gone < size * 0.13:
+                continue
+            gone = 0.0
+            s = size * w.random.uniform(0.06, 0.1)
+            out = math.degrees(math.atan2(q.y - middle_.y, q.x - middle_.x))
+            chunk = Matrix.Translation(q) @ turn(out + w.random.uniform(-22, 22)) @ turn(-w.random.uniform(18, 52), "Y")
+            w.box(
+                "paving",
+                "slab" if w.random.random() < 0.3 else "concrete",
+                (s * 1.5, s * 1.9, s * 0.4),
+                chunk @ move(s * 0.4, 0, s * 0.1),
+            )
 
 
 # How much sand each strip around a place has in its color, from the place outward. wrecks.luau has the same numbers.
@@ -840,7 +859,6 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     crumbs = soft(4.4) * 0.03 + soft(2.4) * 0.012
     # It gets thinner toward the border of the level ground. Cutting it off there leaves a round edge with teeth.
     shape -= np.clip((far - wide + 50) / 45, 0, None) * 0.5
-    ragged = foot + soft(2.6) * 0.35
 
     def tidy(field):
         """Without its small spots and holes: sheet leaves those out, and what lies under one would have a hole there."""
@@ -858,11 +876,10 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
     strip = 7 * np.clip(1 + soft(16) * 0.3, 0.6, 1.4)
     edges = [place_, *(tidy((strip * i + soft(3) * 1.6 - out) / 60) for i in range(1, len(BORDER) + 1))]
     for paint, field, up in (
-        ("stain", np.minimum(edges[0], foot / 60), 0.3),
+        ("stain", edges[0], 0.3),
         # Every strip is closer to the color of the sand than the last. With only three, one still saw where the place ends. Each
         # reaches a little under the one before it.
-        *((paint, np.minimum.reduce((edges[i], foot / 60, 0.05 - edges[i - 1])), 0.3 - 0.02 * i) for i, paint in enumerate(BORDER, 1)),
-        ("print", (0.5 - ragged) / 60, 0.25),
+        *((paint, np.minimum(edges[i], 0.05 - edges[i - 1]), 0.3 - 0.02 * i) for i, paint in enumerate(BORDER, 1)),
     ):
         sheet(w, paint, np.pad(field, 1, constant_values=-1), axis[0] - step, step, up)
     base, w.base = w.base, Matrix()
@@ -878,26 +895,20 @@ def stain(w, material, color, seed=1, wide=250, prints=()):
         top = [(p - at) * pick.uniform(0.55, 0.85) + aside * size + Vector((0, 0, size * (high + pick.uniform(-0.2, 0.2)))) for p in points]
         points += [at + p for p in top]
         w.flat("clod", points, [(a, (a + 1) % 5, (a + 1) % 5 + 5, a + 5) for a in range(5)] + [(5, 6, 7), (5, 7, 8), (5, 8, 9)])
-    for x, y, turned, size in prints:  # what the bars of the soles pressed in
+    # The floor of each print: one piece of one color, above every sheet of the place, or they flicker.
+    for x, y, turned, size in prints:
         here = METER @ move(x, y) @ turn(turned)
-        for ahead in FOOT_BARS:
-            wide = next(wide for at, long, wide in FOOT if abs(ahead - at) < long) - 1.3
-            corners = ((-0.75, -wide), (0.75, -wide * 0.93), (0.75, wide), (-0.75, wide * 0.9))
-            w.flat(
-                "deep",
-                [
-                    flat_ + Vector((0, 0, 0.32))
-                    for flat_ in (here @ Vector(((ahead + a) * size / 20, b * size / 20, 0)) for a, b in corners)
-                ],
-                [(0, 1, 2, 3)],
-            )
+        points = [here @ Vector((a * size / 20, b * size / 20, 0)) + Vector((0, 0, 0.4)) for a, b in OUTLINE]
+        faces = [
+            f if (points[f[1]] - points[f[0]]).cross(points[f[2]] - points[f[0]]).z > 0 else f[::-1] for f in tessellate_polygon([points])
+        ]
+        w.flat("print", points, faces)
     w.base = base
 
 
 def sheet(w, paint, field, start, step, up):
     """A flat sheet wherever `field` is above 0, `up` studs over the ground. Spots of less than about 30 studs in the game are left
-    out, because they look like litter. A footprint has smaller parts, and holes may be as small as one."""
-    least = 7 if paint == "print" else SPOT
+    out, because they look like litter."""
     outer, holes = [], []
     for line in measure.find_contours(field, 0):
         line = measure.approximate_polygon(line, 0.3)[:-1]
@@ -909,7 +920,7 @@ def sheet(w, paint, field, start, step, up):
         (outer if area < 0 else holes).append((abs(area), points))
     if sum(a for a, _ in holes) > sum(a for a, _ in outer):
         outer, holes = holes, outer
-    outer, holes = [one for one in outer if one[0] > least], [one for one in holes if one[0] > min(least, 40)]
+    outer, holes = [one for one in outer if one[0] > SPOT], [one for one in holes if one[0] > 40]
     inside = lambda p, ring: (
         sum(
             (a.y > p.y) != (b.y > p.y) and p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x
@@ -935,16 +946,18 @@ def sheet(w, paint, field, start, step, up):
 def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25, under=0.0):
     """Earth that lies in a low heap: a drift of sand on a street, or what a foot pushed together. Its rim lies `rim` studs under
     the ground, or a ground that isn't quite level shows a gap under it. A large one can lie over the edge of a step. There, its
-    side goes `under` studs of the map further down, or it sticks out like a leaf."""
+    side goes `under` studs of the map further down, or it sticks out like a leaf. A drift of sand has no side: its rim goes on
+    for 3 studs of the game under the ground, down to 4 studs deep or `under`, where nobody sees where it ends."""
     here = move(x, y, z) @ turn(turned)
     phase = [w.random.uniform(0, 6.28) for _ in range(4)]
     n, rings = 14, (0, 0.34, 0.68, 1)
+    studs = w.base.to_scale()[0] * GROW  # of the game, in one of this piece's units
     points = [here @ Vector((0, 0, high))]
     for r in rings[1:]:
         for i in range(n):
             a = 2 * math.pi * i / n
             far = r * (1 + 0.16 * math.sin(2 * a + phase[0]) + 0.1 * math.sin(3 * a + phase[1]) + 0.07 * math.sin(5 * a + phase[2]))
-            up = high * (1 - r * r) ** 1.2 * (1 + 0.18 * math.sin(2 * a + phase[3])) if r < 1 else -rim - z
+            up = high * (1 - r * r) ** 1.2 * (1 + 0.18 * math.sin(2 * a + phase[3])) if r < 1 else -z if paint == "sand" else -rim - z
             points.append(here @ Vector((math.cos(a) * far * long / 2, math.sin(a) * far * wide / 2, up)))
     faces = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
     for k in range(len(rings) - 2):
@@ -952,9 +965,16 @@ def mound(w, paint, x, y, turned, long, wide, high, z=0.0, rim=0.25, under=0.0):
         for i in range(n):
             j = (i + 1) % n
             faces += [(a + i, b + i, b + j), (a + i, b + j, a + j)]
-    if under:
+    if paint == "sand":
+        edge = len(points) - n
+        deep = max(4 / studs, under / w.base.to_scale()[0])
+        for p in points[edge:]:
+            out = here.inverted() @ p
+            points.append(here @ (out + Vector((out.x, out.y, 0)).normalized() * max(3 / studs, deep * 0.7) + Vector((0, 0, -deep))))
+    elif under:
         edge = len(points) - n
         points += [p - here.to_3x3() @ Vector((0, 0, under / w.base.to_scale()[0])) for p in points[edge:]]
+    if paint == "sand" or under:
         for i in range(n):
             j = (i + 1) % n
             faces += [(edge + i, edge + n + i, edge + n + j), (edge + i, edge + n + j, edge + j)]
@@ -1037,11 +1057,11 @@ def paved(w, x, y, turned, long, wide, prints=(), tile=8.0, paint="paving", whol
         for j in range(ny):
             at = here @ move((i - (nx - 1) / 2) * sx, (j - (ny - 1) / 2) * sy, low)
             p = at.translation
-            if under(prints, p.x, p.y):
+            if under(prints, p.x, p.y, max(sx, sy) * 0.6):
                 continue
             if any(abs((back @ p).x) < a and abs((back @ p).y) < b for back, a, b in earlier):
                 continue
-            hit = under(prints, p.x, p.y, max(sx, sy) * 0.7)
+            hit = under(prints, p.x, p.y, max(sx, sy) * 1.2)
             if hit:
                 away = Vector((p.x - hit[0], p.y - hit[1], 0)).normalized()
                 tilt = Matrix.Rotation(math.radians(w.random.uniform(5, 14)), 4, Vector((away.y, -away.x, 0)))
@@ -1076,7 +1096,7 @@ def leave(w, name, x, y, turned=0.0, prints=(), paint=None, clear=True, size=1.0
     hit = under(prints, x, y, 2.0)
     if hit:
         if name in ("house", "cottage"):
-            w.put("ruin", spot, paint)
+            return  # stamped into the ground: nothing of it lies on the print
         elif name.startswith("truck"):
             w.put("truck_flat", spot, paint)
         else:
@@ -1607,7 +1627,8 @@ def crushed_cars():
     cliff(w, "Butte", 6, 172, 8, 0.96)
     cliff(w, "Wall", 196, -8, 86)
     prints = steps(-150, -60, 12, 5, 60, 27)
-    rims(w, prints)
+    for _ in range(2292):  # what the clods of the old footprints drew, so that the hills stay as they were
+        w.random.random()
     for x, y, t, long, high, deep in (
         (-124, -138, 20, 92, 48, 22),
         (8, -176, -8, 108, 44, 22),
@@ -1636,6 +1657,7 @@ def crushed_cars():
         leave(w, w.random.choice(("sedan", "sedan", "van", "bus")), math.cos(a) * r, math.sin(a) * r, w.random.uniform(0, 360), prints)
     for x, y in ((0, 20), (-130, -70), (130, -40), (70, 160)):
         w.spot(x, y, 2)
+    rims(w, prints)  # last, or the shape of a foot changes which cars the hills are made of
     return w
 
 
@@ -1644,16 +1666,12 @@ COURSE = 3.25
 
 
 def stone_row(w, paint, outline, low, high):
-    """One row of sawn stone over an `outline` that runs counterclockwise, with a worn upper edge and a pale top."""
+    """One cut step of stone over an `outline` that runs counterclockwise, with a worn upper edge and a pale top. Each of its
+    points has the point of the top that belongs to it, half a meter or more further in, and how far its edge broke off."""
     count = len(outline)
-    middles = [(outline[i - 1], outline[i], outline[(i + 1) % count]) for i in range(count)]
-    inner = []
-    for a, b, c in middles:  # half a meter in from both sides that meet at a corner
-        a, b, c = (Vector((*p, 0)) for p in (a, b, c))
-        p, q = (b - a).normalized(), (c - b).normalized()
-        inward = Vector((-p.y - q.y, p.x + q.x, 0))
-        inner.append(b + inward * 0.45 / max(0.5, 1 + p.dot(q)))
-    points = [Vector((*p, z)) for z in (low, high - 0.45) for p in outline] + [Vector((p.x, p.y, high)) for p in inner]
+    points = [Vector((*p, low)) for p, _, _ in outline]
+    points += [Vector((*p, high - 0.45 - broke)) for p, _, broke in outline]
+    points += [Vector((*inner, high)) for _, inner, _ in outline]
     faces = [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
     faces += [(count + i, count + (i + 1) % count, 2 * count + (i + 1) % count, 2 * count + i) for i in range(count)]
     w.flat(paint, points, faces)
@@ -1661,13 +1679,16 @@ def stone_row(w, paint, outline, low, high):
 
 
 def sawn(w, x0, x1, y0, y1, rows, open_="s"):
-    """Stone between these four lines, `rows` of blocks high. Each row stands back a step from the one below it on the `open_`
-    sides (n, e, s, w), where the saw came down. The sun bleached what faces up, and the lowest row is still damp. On its open
-    sides, one corner in four broke off, and pieces are missing from the lip."""
+    """Stone between these four lines, `rows` courses high, cut in large steps of about four courses. Each stands back from the
+    one below it on the `open_` sides (n, e, s, w), where the saw came down. Those sides show the half round grooves that the
+    drills left, and about 3 of 10 parts of their upper edge broke off. The sun bleached what faces up, and the lowest step is
+    still damp."""
     w.block((x1 - x0, y1 - y0, rows * COURSE), move((x0 + x1) / 2, (y0 + y1) / 2, rows * COURSE / 2))
     pick = w.random
-    for k in range(rows):
-        back = 0.7 * k
+    steps_ = max(1, round(rows / 4))
+    high = rows * COURSE / steps_
+    for k in range(steps_):
+        back = 1.6 * k
         a, b = x0 + back * ("w" in open_), x1 - back * ("e" in open_)
         c, d = y0 + back * ("s" in open_), y1 - back * ("n" in open_)
         corners = ((a, c), (b, c), (b, d), (a, d))
@@ -1682,25 +1703,42 @@ def sawn(w, x0, x1, y0, y1, rows, open_="s"):
             if side in open_ and before in open_ and pick.random() < 0.4:
                 cut = pick.uniform(1.8, 3.5)
             cut = min(cut, most)
-            outline.append(p + into * cut * (pick.uniform(0.7, 1.3) if cut > 1 else 1))
-            outline.append(p + way * cut)
-            if side in open_ and long > 7:
-                at = cut + pick.uniform(2, 14)
-                while at < long - 6:  # what broke out of the lip
-                    wide, deep = pick.uniform(1.2, 4.2), pick.uniform(0.5, 1.7)
-                    outline += [p + way * at, p + way * (at + wide * 0.25) + into * deep]
-                    outline += [p + way * (at + wide * 0.8) + into * deep * pick.uniform(0.5, 1), p + way * (at + wide)]
-                    at += wide + pick.uniform(6, 26)
-        stone_row(w, "stone_low" if k == 0 else "stone", [tuple(v) for v in outline], k * COURSE, (k + 1) * COURSE)
+            end = cut * (pick.uniform(0.7, 1.3) if cut > 1 else 1)
+            # The corner: from the end of the side before to the start of this one.
+            outline.append((p + into * end, p + into * end + (way + into) * 0.3, 0.0))
+            outline.append((p + way * cut, p + way * cut + into * 0.45, 0.0))
+            if side not in open_:
+                continue
+            at, broke = cut + pick.uniform(1.0, 4.0), 0.0
+            while at < long - cut - 2.5:
+                if pick.random() < 0.45:  # a row of drill holes
+                    for _ in range(pick.randint(3, 6)):
+                        if at > long - cut - 2.5:
+                            break
+                        for turned in range(0, 181, 45):
+                            along, deep = -math.cos(math.radians(turned)) * 0.6, math.sin(math.radians(turned)) * 0.55
+                            here = p + way * (at + along)
+                            outline.append((here + into * deep, here + into * 0.7, 0.0))
+                        at += 2.1
+                else:  # plain stone, or a piece that broke out of the edge
+                    broke = pick.uniform(0.9, 2.4) if pick.random() < 0.55 else 0.0
+                    wide = pick.uniform(3.0, 8.0)
+                    for share, much in ((0.0, 0.0), (0.2, 1.0), (0.6, pick.uniform(0.4, 0.9)), (0.95, 0.0)):
+                        here = p + way * min(at + wide * share, long - cut - 0.6)
+                        outline.append((here, here + into * (0.45 + broke * much * 0.8), broke * much))
+                    at += wide
+                at += 0.6
+        stone_row(w, "stone_low" if k == 0 else "stone", outline, k * high, (k + 1) * high)
 
 
 def scree(w, x, y, turned, long, out, z=0.0):
     """What crumbled off a step: a slope of rubble along its foot, which lies along X with the step at +Y."""
     here = move(x, y, z) @ turn(turned)
-    mound(w, "stone_low", x, y, turned, long, out * 2.2, out * 0.62, z)
-    for _ in range(round(long * 1.1)):
-        size, far = w.random.uniform(0.35, 1.0) * w.random.choice((1, 1, 1.7)), w.random.random()
-        p = Vector((w.random.uniform(-0.5, 0.5) * long * (1 - far * 0.3), -far * out * 1.5, out * 0.6 * max(0, 1 - far) + size * 0.15))
+    # Low, and the blocks on it large, or it is a smooth grey cone.
+    mound(w, "stone_low", x, y, turned, long, out * 2.2, out * 0.3, z)
+    for _ in range(round(long * 0.9)):
+        size, far = w.random.uniform(0.5, 1.3) * w.random.choice((1, 1, 1.9)), w.random.random()
+        p = Vector((w.random.uniform(-0.5, 0.5) * long * (1 - far * 0.3), -far * out * 1.5, out * 0.4 * max(0, 1 - far) + size * 0.25))
         chip(w, here @ Matrix.Translation(p), size)
 
 
@@ -1751,7 +1789,7 @@ def bench(w, start, end, back, lips, rows, open_):
             if w.random.random() < 0.55:
                 long, at = (b - a) * w.random.uniform(0.6, 0.95), (a + b) / 2
                 x, y = (at, lip + side * 0.2) if open_ in "ns" else (lip + side * 0.2, at)
-                scree(w, x, y, {"s": 0, "n": 180, "e": 90, "w": 270}[open_], long, w.random.uniform(2.8, 5), foot)
+                scree(w, x, y, {"s": 0, "n": 180, "e": 90, "w": 270}[open_], long, w.random.uniform(5.5, 8), foot)
 
 
 def blocks(w, x, y, turned, count, rows, z=0.0, prints=()):
@@ -2134,6 +2172,34 @@ def spine_side(w, x0, x1, side, y, low, high, z):
         )
 
 
+# Where each hoop of the giant's ribs goes into the sand, in studs from its middle, and how high the ground is there, as
+# arena_land.py makes it.
+GIANT_FEET = (
+    (-170, -326, 42), (171, -326, 54), (-211, -158, -7), (215, -158, 4), (-233, 9, -21),
+    (223, 9, -43), (-228, 177, -32), (231, 177, -23), (-222, 344, 51), (222, 344, 43),
+)  # fmt: skip
+
+
+def rib_drifts(w):
+    """Sand that the fall pushed up on one side of each foot of the ribs, and plates that tore off there: without them the ribs
+    seem only to touch the ground."""
+    base, w.base = w.base, Matrix()
+    for k, (x, y, ground) in enumerate(GIANT_FEET):
+        side = 1 if k % 3 else -1  # which side of the rib the drift lies on
+        w.base = move(0, 0, ground)  # a mound has its ground at 0
+        mound(w, "sand", x, y + side * 14, w.random.uniform(-20, 20), 48, 42, w.random.uniform(11, 14), rim=4, under=10)
+        w.base = Matrix()
+        for i in range(w.random.randint(3, 4)):
+            way = i * 1.9 + w.random.uniform(0, 1.2)
+            far = w.random.uniform(20, 32)
+            at = move(x + math.cos(way) * far, y + side * 8 + math.sin(way) * far, ground + 4)
+            lies = at @ turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-24, 24), "X") @ turn(w.random.uniform(-16, 16), "Y")
+            long, deep = w.random.uniform(24, 38), w.random.uniform(16, 24)
+            tone = w.random.choice(("sage", "old_slate", "bone", "dark"))
+            w.sheet_plate(tone, "skin", (long, 2.6, deep), lies @ turn(90, "X"), 1, (w.random.uniform(3, 6), 1.5, 2, 1.5), 1.0)
+    w.base = base
+
+
 def fallen_giant():
     """The wreck in the middle: a mech ten times our size that fell across the gully. Its chest is a tunnel."""
     w = Wreck("FallenGiant", 20, Matrix(), 36)
@@ -2161,7 +2227,15 @@ def fallen_giant():
                 w.box("ochre", "hazard", (28, 26, 8), Matrix.Translation(on(middle, r + 9)) @ turn(math.degrees(middle) - 90, "X"), cut=1.4)
             shown = k in (4, 5, 6, 7, 8, 9) or (k in (3, 10, 11) and (i * 7 + k) % 4)
             # It lost these when it fell, and its ribs show.
-            shown = shown and (i, k) not in ((0, 5), (0, 9), (1, 8), (2, 10), (3, 8), *((i_, k_) for i_ in (2, 3) for k_ in (4, 5, 6)))
+            shown = shown and (i, k) not in (
+                (0, 5),
+                (0, 8),
+                (0, 9),
+                (1, 8),
+                (2, 10),
+                (3, 8),
+                *((i_, k_) for i_ in (2, 3) for k_ in (4, 5, 6)),
+            )
             if i < 4 and shown:
                 plate = Matrix.Translation(on(middle, r + 14) + Vector((54, 0, 0))) @ turn(math.degrees(middle) - 90, "X")
                 look = "hull" if (i + k) % 3 == 0 else "skin"
@@ -2169,9 +2243,12 @@ def fallen_giant():
                 c = 9 + (i * 5 + k * 3) % 7
                 cuts = (c, 3, 5, 3) if (i + k) % 2 else (3, 5, 3, c)
                 tone = "bone" if (i * 5 + k * 3) % 7 < 2 else "old_slate" if (i * 5 + k * 3) % 7 == 4 else "sage"  # from other mechs
-                w.sheet_plate("dark" if burnt else tone, look, (98, 13, 44), plate @ turn(90, "X"), 1, cuts, 2.0)
-                w.box("slate", "machine", (96, 40, 8), plate @ move(0, 0, -9), cut=0.0)
-                w.block((101, 46, 18), plate)
+                # Over the two ways through under the ribs, a plate ends higher up, so the biggest mech gets through.
+                deep, up = {(1, 3): (27, -9.5), (1, 11): (27, 9.5)}.get((i, k), (44, 0))
+                lifted = plate @ move(0, up, 0)
+                w.sheet_plate("dark" if burnt else tone, look, (98, 13, deep), lifted @ turn(90, "X"), 1, cuts, 2.0)
+                w.box("slate", "machine", (96, deep - 4, 8), lifted @ move(0, 0, -9), cut=0.0)
+                w.block((101, deep + 2, 18), lifted)
                 if (i, k) in ((0, 7), (1, 7), (2, 8), (3, 9)):
                     w.box("sage", "steel", (3.4, 45, 3), plate @ move(w.random.uniform(-20, 20), 0, 7), cut=0.7)
                     w.box("sage", "vents", (26, 18, 5), plate @ move(w.random.choice((-30, 30)), 0, 7), (0.9, 0.9), cut=1.0)
@@ -2310,6 +2387,7 @@ def fallen_giant():
         ledge = [at(330, side * 270, z + 90), at(194, side * 270, z + 90)]
         w.box("ochre", "steel", (136 * unit, 2.4, 0.2), Matrix.Translation((ledge[0] + ledge[1]) / 2))
         rail(w, "ochre", [p + Vector((0, side * 1.2, 0)) for p in ledge], gap=5)
+    rib_drifts(w)
     return w
 
 

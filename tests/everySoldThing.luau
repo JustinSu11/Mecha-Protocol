@@ -543,6 +543,7 @@ local NOT_REMOTES: { [string]: string } = {
 	CrateCases = "models kept in the Studio place",
 	CrateFilms = "models kept in the Studio place",
 	SmallThings = "models kept in the Studio place",
+	GroundCover = "models kept in the Studio place",
 	Footstep = "a sound kept in the Studio place",
 }
 for name, path in waited do

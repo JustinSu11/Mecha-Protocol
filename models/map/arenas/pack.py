@@ -18,7 +18,7 @@ from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, 
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
-SECOND = {"salt": "Concrete", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+SECOND = {"salt": "Pavement", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
 
 
 def cracked(ice):
