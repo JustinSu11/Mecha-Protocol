@@ -36,7 +36,7 @@ MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
 SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
-SHADE, PRESSED = (0.72, 0.55), 0.62
+SHADE, PRESSED = (0.8, 0.66), 0.62
 
 
 def cracked(ice):
@@ -160,7 +160,7 @@ def brimming(height, pool):
     return np.where(wet, np.minimum(height, level - 3), height), wet
 
 
-def drifts(land):
+def ochre(land):
     """Where ochre grass and lichen lie on the floors of The Crevasse's valleys: large soft drifts with ragged rims. Cells
     with 0 keep their ground, and the roads stay what they are (paint() in arena_export.py)."""
     height, slope = (arena_export.middles(land[key]) for key in ("h", "slope"))
@@ -486,7 +486,7 @@ def main(name):
     if name == "caldera":
         land["melt"], land["pools"] = melt, np.array(lava.pools_of_the_lake(second), float)
     if name == "crevasse":
-        land["stains"] = drifts(land)
+        land["stains"] = ochre(land)
         print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
     if name == "slag_works":  # a narrow dark rim, wet from the acid
         land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)

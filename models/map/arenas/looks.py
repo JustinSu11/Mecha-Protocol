@@ -154,7 +154,7 @@ LOADING = {
 CRUST = {
     "dry_dock": ("#efd0bc", 0.35),
     "glacier": ("#a5c2da", 0.45),
-    "crevasse": ("#8a6c35", 0.72),  # ochre dry grass and lichen (drifts() in pack.py)
+    "crevasse": ("#8a6c35", 0.72),  # ochre dry grass and lichen (ochre() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),

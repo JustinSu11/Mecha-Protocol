@@ -339,7 +339,7 @@ def ground_material():
     p = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", {0: p})
     px, py = s.outputs[0], s.outputs[1]
-    big, mid, small, grain = k.noise(0.0022, p, 4), k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
+    mid, small, grain = k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
     materials, codes = zip(*ground_kinds())
     kinds = [lin(code) for code in codes]
     e = arena_export
