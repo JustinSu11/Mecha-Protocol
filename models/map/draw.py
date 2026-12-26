@@ -53,6 +53,12 @@ PAINT = {
     "red": "#8E3B28",
     "teal": "#3E7074",
     "sage": "#8A9A8C",
+    # The armor of the giants, mint and white, darker than its color looks here: Roblox shows it half as bright again, and as
+    # pale as other paint it lost its panel lines in the sun.
+    "titan": "#677369",
+    "titan_pale": "#837E72",
+    # What bends on a giant. What burned on it takes the same near black.
+    "joint": "#222428",
     "slate": "#66717A",
     "orange": "#C4602A",
     "blue": "#2D4B78",
@@ -71,7 +77,7 @@ PAINT = {
     "brick": "#8F4C3A",
     "chalk": "#BDB8AB",
     "asphalt": "#4A4744",
-    # The scrap walls that builders put up. Only the giants are pale green, so nobody takes a wall for one.
+    # The scrap walls that builders put up. Only the giants are pale green (titan), so nobody takes a wall for one.
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",

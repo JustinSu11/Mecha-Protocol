@@ -174,7 +174,7 @@ def seams(c, inset=16):
 def calm(seed):
     c = Cell(seed)
     seams(c)
-    c.bolts(46, 46, SIDE - 46, SIDE - 46, 4, 4)
+    c.bolts(46, 46, SIDE - 46, SIDE - 46, 4, 4, 4.5)
     return c.finish(0.1)
 
 
@@ -184,8 +184,8 @@ def split(seed):
     c.groove(x - 300, 7, 10)
     c.groove(np.where(x < 300, y - 330, 99), 5)
     c.raised(c.box(350, 80, 460, 250, 16), 7)
-    c.bolts(366, 96, 444, 234, 2, 3, 6)
-    c.bolts(44, 44, 270, 300, 4, 4, 7)
+    c.bolts(366, 96, 444, 234, 2, 3, 3)
+    c.bolts(44, 44, 270, 300, 4, 4, 3.5)
     c.groove(c.box(350, 300, 460, 440, 10), 5)
     return c.finish(0.3)
 
@@ -320,7 +320,7 @@ def patched(seed):
         d = c.box(x0, y0, x0 + wide, y0 + tall, 5)
         c.paint = np.where(d[..., None] < 0, tone, c.paint)
         c.raised(d, 6, 4)
-        c.bolts(x0 + 13, y0 + 13, x0 + wide - 13, y0 + tall - 13, int(wide // 34), int(tall // 34), 5)
+        c.bolts(x0 + 13, y0 + 13, x0 + wide - 13, y0 + tall - 13, int(wide // 34), int(tall // 34), 2.5)
     for _ in range(5):  # scratches
         a, b, t = r.uniform(60, 450), r.uniform(60, 450), r.uniform(-0.5, 0.5)
         along, off = (x - a) * np.cos(t) + (y - b) * np.sin(t), (y - b) * np.cos(t) - (x - a) * np.sin(t)
@@ -338,7 +338,7 @@ def vents(seed):
             c.raised(d, -12, 4)
             c.gap = np.maximum(c.gap, (d < 0) * 0.95)
     c.groove(np.where(x > 0, y - 370, 99), 5)
-    c.bolts(50, 400, 462, 462, 7, 2, 7)
+    c.bolts(50, 400, 462, 462, 7, 2, 3.5)
     return c.finish(0.25)
 
 
