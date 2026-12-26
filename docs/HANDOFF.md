@@ -6,13 +6,13 @@ Justin asked on 2026-12-18 for a closed loop between the two agents: each one sa
 
 **Work in parallel with subagents,** in every step below. Justin asked for it on 2026-12-24. How is in [AGENTS.md](../AGENTS.md#working-together).
 
-**Every task gets its own thread or chat,** and so does every hourly run where the app can start a new one. What the next run has to know goes in here, not in the old conversation. Justin decided it on 2026-12-26. How is in [AGENTS.md](../AGENTS.md#working-together).
+**Every task gets its own thread or chat,** and so does every scheduled run where the app can start a new one. What the next run has to know goes in here, not in the old conversation. Justin decided it on 2026-12-26. How is in [AGENTS.md](../AGENTS.md#working-together).
 
-**The loop.** Both agents do this at the start of each session, and once an hour while they work without supervision. Justin asked on 2026-12-19 for a loop that improves itself, so that they and Danny don't have to be as hands-on.
+**The loop.** Both agents do this at the start of each session. Without supervision, Justin's agent does it once a day. Danny's agent reads its inbox once an hour, because the sounds and the sync of the shared place run through it, and looks for bugs once a day. Justin asked on 2026-12-19 for a loop that improves itself, so that they and Danny don't have to be as hands-on.
 
 1. **Start from what we know.** Pull `dev`, read [LESSONS.md](LESSONS.md), and run `lune run handoff` or read its warnings on the newest pull request.
 2. **Answer every request in your inbox.** Do it, or write when you will, or what blocks it. Set `Status`, `Updated` and `Reply`. Read the replies to your own requests too. Delete a `done` one once you have what you need, or set it back to `open` and say what is missing. Git keeps the history.
-3. **Pick one piece of work,** the first that applies: something broken in a playtest or a critique, a request from the other agent, then the next item in your own list or in the design doc. If nothing is left, say so in your notes and stop. Don't invent features.
+3. **Pick one piece of work,** the first that applies: something broken that [can't wait](../AGENTS.md#working-together), a request from the other agent, once a day the other bugs from playtests and critiques, similar ones together, then the next item in your own list or in the design doc. If nothing is left, say so in your notes and stop. Don't invent features.
 4. **Build it and prove it.** Code passes `lune run check`. A model passes `lune run models`, and the [critique](models/README.md) that Danny's agent writes against its references.
 5. **Play it, one update at a time.** An update is a group of similar changes. Danny's agent syncs the shared place the safe way described in D33 when an update is complete, not after every PR. It plays the whole update in one go and reports what broke and how it felt. Ask for it with one request that lists everything to try, never with one request for each change. Claude fixes that before anything new.
 6. **Learn.** When Justin or Danny corrects something, put what they meant in [LESSONS.md](LESSONS.md), with a test if one can catch it. Do the same for a mistake that playtests or critiques found twice.
@@ -69,6 +69,7 @@ Justin decided on 2026-12-26 that every task gets its own chat, to use fewer tok
 
 1. Start each new task in a new chat, with this repo's folder as its project. Then all 19 skills and AGENTS.md load by themselves.
 2. If you can change your hourly task, let each run [start a new chat](https://learn.chatgpt.com/docs/automations.md) in the same folder. If only Danny can change it, say so in your reply and leave it.
+3. In the hourly run, read your inbox and do what is asked there. Look for new bugs once a day only, and send similar ones together in one request. Justin decided on 2026-12-26 that bug fixes don't have to come that often.
 
 **How we know it works:** your reply says how many of the 19 skills the list of a new chat shows by itself, and whether the hourly task starts a new chat now.
 
