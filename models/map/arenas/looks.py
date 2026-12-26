@@ -164,7 +164,7 @@ LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
 GROWN = {"crystal": 0.32, "coral": 0.34}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
-    "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
+    "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
     "crevasse": ("#e3c45e", "#dc8f3e", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),

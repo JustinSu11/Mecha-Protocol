@@ -29,7 +29,7 @@ def cracked(ice):
     spots = np.c_[(x + noise(90, 31) * 22).ravel(), (y + noise(90, 32) * 22).ravel()]
     lines = np.zeros(ice.shape, bool)
     # Between the plates of ice: long cracks that are wide, and short ones that come and go.
-    for plate, wide, some in ((190, 5, -9), (75, 4.2, 0.35)):
+    for plate, wide, some in ((270, 5, -9), (110, 4.2, 0.75)):
         steps = np.arange(-3300, 3300, plate)
         middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
         middles = middles + np.random.default_rng(plate).uniform(-0.45, 0.45, middles.shape) * plate
