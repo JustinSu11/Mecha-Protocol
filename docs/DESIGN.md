@@ -536,7 +536,9 @@ Code only picks, places and turns the wrecks, so adding one should need no code 
 
 **Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena with about 56,000 triangles: the ground, the landmarks, the stadium, and one piece for each wreck, which moves with it. It leaves the small things out, or a crushed house would still stand in it. Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies at least 7 studs below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. In a playtest on 2026-12-25 it stuck out of the cliffs, because the real ones have ledges and gaps that the height map doesn't have, so `arena_far.py` now measures the ground that `arena_ground.luau` really builds (`real_ground.luau`). Mechs still vanish at that distance on such a phone.
 
-**Large things stand in their own shade.** Far away Roblox casts no shadows, so things as high as several mechs looked like cut-outs on bright sand. The ground is painted darker at the foot of cliffs, walls, heaps and the giant, in small steps of the same color, up to 39% darker, and fades out over up to 100 studs (`shade` in `models/map/arena_export.py`). The band is the same on all sides, because the arena's skies have their sun on different sides. All of this is Claude's choice, after two critics looked at pictures from Roblox on 2026-12-26.
+**Large things cast painted shadows.** Far away Roblox casts no shadows, so things as high as several mechs looked like cut-outs on bright sand. The ground is painted where the sun doesn't reach, behind cliffs, walls, heaps, rocks and the giant, away from the sun and as long as the sun gives, at most 420 studs. The core is 45% darker than the loose sand and the soft edge 28%, both a little cooler. A line about 10 studs wide runs along the foot of large things on all sides, and the giant's chest casts its shadow with the gap below it (`shade` in `models/map/arena_export.py`). Only loose ground gets this, never rock. All of this is Claude's choice, after two critics looked at pictures from Roblox on 2026-12-26.
+
+**Worn routes.** From the air, a few main routes about 120 studs wide show where to go: the outer ring, and four ways from the middle that pass as many lifts as they can (27 of the 32 lifts stand within 800 studs of one). They are about 14% darker than the sand and have no gaps (Claude's choice).
 
 **How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`), from the small things of `props.py`, the rocks of `rocks.py`, the plants of `plants.py` and the footprints of `tracks.py`, and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts everything onto it that always stands, turns the lifts to their goals, and checks that the biggest mech still gets everywhere, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `stadium.py` makes the wall around it, and `arena_far.py` the backdrop. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
 
@@ -571,9 +573,11 @@ Like the limits for parts, these are our own starting numbers, to adjust after t
 
 | Sky | Look |
 | --- | --- |
-| Clear | Open blue sky, high sun, few clouds |
+| Clear | Open blue sky, the highest sun, few clouds |
 | Cloudy | Blue sky with big white clouds, the softest shadows |
 | Golden morning | Warm light from a lower sun, golden haze on the horizon |
+
+All three suns stand on the same side and between 38 and 52 degrees high, so the painted shadows fit every sky (Claude's choice).
 
 Claude picked the three skies. Justin approved their look the same day, from pictures next to the dark ones, and chose not to keep the dark ones as a rare variant. Skies change the mood, not the fairness. In the arena, haze makes far rocks paler than near ones, so a pilot sees how far away they are. It never hides a mech at fighting distance or on the far side of the hangar's yard, 6,400 studs away, where it keeps at least 70% of its contrast (Claude's choice of number). Everyone in a match gets the same sky.
 

@@ -26,6 +26,10 @@ Skies.EXPOSURE = 0.5
 Skies.DIFFUSE = 0.6
 Skies.SPECULAR = 0.4
 
+-- The sun of all skies stands on the same side and about as high, so the shadows that are painted into the arena's ground fit
+-- every one of them (models/map/arena_export.py). Their clocks count at this latitude.
+Skies.LATITUDE = 0
+
 -- How thick the haze is. Measured in Studio on 2026-12-24: a black and white board keeps about 3/4 of its contrast across
 -- the 6,400 studs of the hangar's yard at 0.12. At 0.16 it kept 3/5, and at 0.22 under 1/5. At 0.08 the far rocks of the new
 -- arena looked as sharp and red as the near ones, so nobody could tell how far away they are.
@@ -33,8 +37,8 @@ Skies.HAZE = 0.12
 
 Skies.list = {
 	Clear = {
-		clock = 13.6,
-		sun = 4.5,
+		clock = 9.8,
+		sun = 4.9,
 		ambient = Color3.fromRGB(168, 164, 163),
 		outdoors = Color3.fromRGB(188, 184, 183),
 		wind = Vector3.new(4, 0, 1),
@@ -49,8 +53,8 @@ Skies.list = {
 		grade = { contrast = 0.05, saturation = 0.18, tint = Color3.fromRGB(255, 250, 248) },
 	},
 	Cloudy = {
-		clock = 11,
-		sun = 4,
+		clock = 9.9,
+		sun = 4.5,
 		ambient = Color3.fromRGB(177, 166, 158),
 		outdoors = Color3.fromRGB(194, 184, 176),
 		wind = Vector3.new(21, 0, 5),
@@ -65,8 +69,8 @@ Skies.list = {
 		grade = { contrast = 0.03, saturation = 0.17, tint = Color3.fromRGB(255, 251, 250) },
 	},
 	GoldenMorning = {
-		clock = 8.8,
-		sun = 4.2,
+		clock = 8.9,
+		sun = 4.1,
 		ambient = Color3.fromRGB(168, 157, 150),
 		outdoors = Color3.fromRGB(188, 175, 166),
 		wind = Vector3.new(8, 0, 3),

@@ -41,11 +41,13 @@ function HangarLight.start()
 	local outdoorSun = Lighting.Brightness
 	local outdoorSides = Lighting.OutdoorAmbient
 	local outdoorClock = Lighting.ClockTime
-	-- No sky changes these two.
-	local outdoorLatitude, outdoorSoftness = Lighting.GeographicLatitude, Lighting.ShadowSoftness
+	local outdoorLatitude = Lighting.GeographicLatitude
+	-- No sky changes this one.
+	local outdoorSoftness = Lighting.ShadowSoftness
 	-- What this script last wrote. Anything else is a new sky from the server.
 	local writtenAmbient, writtenSun = outdoorAmbient, outdoorSun
 	local writtenSides, writtenClock = outdoorSides, outdoorClock
+	local writtenLatitude = outdoorLatitude
 	local blend = 0
 	local sunShare: number, sunOver: Vector3? = 1, nil
 
@@ -82,6 +84,9 @@ function HangarLight.start()
 		end
 		if Lighting.ClockTime ~= writtenClock then
 			outdoorClock = Lighting.ClockTime
+		end
+		if Lighting.GeographicLatitude ~= writtenLatitude then
+			outdoorLatitude = Lighting.GeographicLatitude
 		end
 		blend = IndoorLight.step(blend, isIndoors, seconds)
 		local isBuilding = workspace:FindFirstChild("BuilderStage") ~= nil
@@ -129,6 +134,7 @@ function HangarLight.start()
 		showWeather(if isBuilding then 0 else 1 - blend)
 		writtenAmbient, writtenSun = Lighting.Ambient, Lighting.Brightness
 		writtenSides, writtenClock = Lighting.OutdoorAmbient, Lighting.ClockTime
+		writtenLatitude = Lighting.GeographicLatitude
 	end)
 end
 

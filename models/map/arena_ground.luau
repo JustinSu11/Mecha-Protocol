@@ -51,7 +51,7 @@ local KINDS = {
 	-- The place of a second ground, which this arena doesn't have.
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(175, 137, 92) },
 	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(179, 142, 96) },
-	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(160, 114, 76) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(168, 124, 83) },
 	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then
@@ -60,10 +60,13 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shade at the foot of large things: the road's color, two steps darker. Snow and leafy grass only lend their smooth shape:
--- Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of every slope.
-KINDS[SHADE] = { material = Enum.Material.Snow, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
-KINDS[DARKEST] = { material = Enum.Material.LeafyGrass, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
+-- The shadows of large things: the loose sand 28% and 45% darker, and a little cooler, as shade under a blue sky is. Snow and
+-- leafy grass only lend their smooth shape: Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of
+-- every slope.
+local sand = KINDS[1].color
+KINDS[SHADE] = { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.7, sand.G * 0.715, sand.B * 0.77) }
+KINDS[DARKEST] =
+	{ material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.525, sand.G * 0.54, sand.B * 0.6) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
@@ -203,7 +206,8 @@ local PRESSED = {
 	[CRUST] = ROAD,
 	[GRAVEL] = ROAD,
 	[SHADE] = PRINT,
-	[DARKEST] = PRINT,
+	-- Nothing darker than this is left: the print shows by its shape.
+	[DARKEST] = DARKEST,
 }
 -- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
 -- cells of the map are too large to hold it: from them, its edge would be a saw.

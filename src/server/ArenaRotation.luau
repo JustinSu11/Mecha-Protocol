@@ -104,6 +104,7 @@ local function applySky(sky: Skies.Sky)
 	swap(grade, "YardGrade")
 
 	Lighting.ClockTime = sky.clock
+	Lighting.GeographicLatitude = Skies.LATITUDE
 	Lighting.Brightness = sky.sun
 	Lighting.Ambient = sky.ambient
 	Lighting.OutdoorAmbient = sky.outdoors
