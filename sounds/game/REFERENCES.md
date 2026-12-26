@@ -75,6 +75,10 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Made with:** Codex's sound generator. Original [WAV](raw/Jammed-g-2.wav). I folded to mono, cut at 0.032 s, cut below 180 Hz by 6 dB, raised 200 to 3000 Hz by 6 dB and cut 3000 to 20000 Hz by 5 dB, faded the edges and set linear gain before the 0.35 s Vorbis export.
 - **Ours:** `Jammed-g-2.ogg` Two bursts at 0.03 and 0.19 s. Combined decay 0.31 s. Whole 82/12/4/2, -18 dB above 6 kHz, peaks 141, 281 and 47 Hz.
 - **Critic:** passed for take 2. The welder supplies rhythm only. Both 0.15 s bursts and the spacing fit the measured range.
+- **Prompt:** Stuttering midrange motor straining in an electrical fault, uneven low raspy buzz and soft gritty crackle together, current cuts off quickly after a third of a second. Muffled by steel. No high spark hiss. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Jammed-h-2.wav). Folded to mono, trimmed at 0.032 s, adjusted 3000 to 20000 Hz by -4 dB, faded edges and set linear gain for a 0.35 s Vorbis export.
+- **Ours:** `Jammed-h-2.ogg` Single 0.32 s burst. Whole 6/63/24/7, treble -16 dB, peaks 281, 188 and 398 Hz. Start 38% and 10%, too short for ring. Rise 2.1 dB.
+- **Critic:** passed for the replacement second jam. The prompt is identical to Jammed-g-1 and the timing matches the welder. This replaces the bass-heavy Jammed-g-2.
 
 ### Spotted
 
@@ -130,6 +134,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/HeavyHit-g.wav). I folded to mono, cut at 0.090 s, raised the bands below 79 Hz and from 203 to 300 Hz by 6 dB each and reduced 150 to 200 Hz by 4 dB, faded the edges and set linear gain before the 2.2 s Vorbis export.
 - **Ours:** `HeavyHit-g.ogg` One strike at 0.02 s, down 20 dB after 2.12 s. Whole 55/13/23/9, treble -14 dB, strongest at 70, 1617 and 211 Hz.
 - **Previous critic:** passed the old checks on try 2. The first strike fell by 20 dB in 0.71 s against the reference at 2.3 s. The replacement sustains the ring.
+- **Prompt:** A heavy artillery shell smashes into a large armored tank. A single very loud explosive crunch and deep metallic shudder together at the start. Steel fragments and rattling panels resonate strongly in the hull for two full seconds getting steadily quieter, broad powerful midrange, rolling gritty low end, detailed clear recording, no approach or secondary impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/HeavyHit-i.wav). Folded to mono, trimmed at 0.118 s, adjusted 0 to 84 Hz by -5 dB, 130 to 245 Hz by -5 dB, 305 to 430 Hz by +5 dB, 800 to 3000 Hz by +1 dB, 3000 to 20000 Hz by +1 dB, faded edges and set linear gain for a 2.2 s Vorbis export.
+- **Ours:** `HeavyHit-i.ogg` One hit at 0.02 s decaying in 1.94 s. Whole 43/43/12/2, treble -24 dB, peaks 70, 375 and 211 Hz. Start 20% and 5%, ring 0%, rise 1.5 dB.
+- **Critic:** passed for HeavyHit-i. Compared with HeavyHit-h, the maximum rise fell from 5.3 to 1.5 dB. Use this version for the next test.
 
 ### MortarBurst
 
@@ -261,3 +269,17 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Flak-g.wav). I folded to mono, cut at 0.059 s, cut below 180 Hz by 5 dB, raised 200 to 800 Hz by 5 dB and 3000 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.6 s Vorbis export.
 - **Ours:** `Flak-g.ogg` Starts at 0.02 s and falls 20 dB in 0.48 s. Whole 37/56/5/1, -24 dB above 6 kHz. Peaks at 70, 258 and 422 Hz. Start 5% and 2%, ring 0%.
 - **Critic:** passed by measurement. The 70 Hz peak matches and the report fades within the 0.6 s firing interval.
+
+### Drone
+
+- **Reference:** measured, [Light machine gun](https://www.youtube.com/watch?v=RjNT6biuqNk&t=0s), 0:00: At 0.9 s the burst gives 61/18/13/7 with peaks at 47, 305, 422 and 563 Hz. Each shot lasts about 0.1 s. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Light machine gun](https://www.youtube.com/watch?v=RjNT6biuqNk&t=0s), 0.9 s
+- **Idea:** Separate a compact mechanical report from the burst and let its tail clear quickly.
+- **Prompt:** One compact light machine gun shot. A dry, punchy pop with a brief low pressure pulse and a small steel bolt cycling within the first 0.1 s. A faint mechanical decay fades cleanly. No burst, motor whine or heavy boom. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Drone-g-3.wav). Folded to mono, trimmed at 0.021 s, adjusted 0 to 55 Hz by +6 dB, 365 to 550 Hz by +6 dB, 1200 to 1800 Hz by -5 dB, 3000 to 20000 Hz by -5 dB, faded edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Drone-g-3.ogg` One shot decays in 0.09 s. Whole 60/26/6/8, treble -12 dB, peaks 188, 70 and 445 Hz. Start 14% and 8%, too short for ring. Rise 0 dB.
+- **Critic:** passed for take 3. The 445 Hz peak matches 422 Hz within tolerance.
+- **Prompt:** Single punchy report of one light machine gun shot close up. Full low pressure pop and crisp midrange crack together then faint action chatter. One tenth of a second dry report, short clean fade. No burst or echo. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Drone-g-2.wav). Folded to mono, trimmed at 0.047 s, adjusted 3000 to 20000 Hz by +3 dB, faded edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Drone-g-2.ogg` One shot decays in 0.12 s. Whole 53/34/7/5, treble -15 dB, peaks 47, 516 and 563 Hz. Start 3% and 1%, too short for ring. Rise 0 dB.
+- **Critic:** passed for take 2. The two peaks at 47 and 563 Hz match the burst.
