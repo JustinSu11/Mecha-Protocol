@@ -107,7 +107,62 @@ for row, color in { Color3.fromRGB(41, 62, 26), Color3.fromRGB(28, 69, 84) } do
 	end
 end
 
+-- Question 5: does a geyser made of Roblox's own soft particles still show from the lifts, up to 3,500 studs away?
+-- Left: a jet that falls back. Right: the same with steam that drifts off.
+local GEYSER = BASE + Vector3.new(0, 0, 24000)
+local function jet(x, details)
+	local mouth = Instance.new("Part")
+	mouth.Name, mouth.Anchored, mouth.CanCollide, mouth.Transparency = "TrialJet", true, false, 1
+	mouth.Size, mouth.Position = Vector3.new(16, 1, 16), GEYSER + Vector3.new(x, 0, 0)
+	for _, detail in details do
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		emitter.EmissionDirection = Enum.NormalId.Top
+		emitter.Rotation, emitter.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-30, 30)
+		for name, value in detail do
+			(emitter :: any)[name] = value
+		end
+		emitter.Parent = mouth
+	end
+	mouth.Parent = workspace
+end
+local water = {
+	Color = ColorSequence.new(Color3.fromRGB(150, 230, 60), Color3.fromRGB(225, 245, 205)),
+	Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 16),
+		NumberSequenceKeypoint.new(0.5, 34),
+		NumberSequenceKeypoint.new(1, 60),
+	}),
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(0.7, 0.45),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+	Speed = NumberRange.new(125, 150),
+	Acceleration = Vector3.new(0, -52, 0),
+	Lifetime = NumberRange.new(3, 4.2),
+	SpreadAngle = Vector2.new(5, 5),
+	Rate = 40,
+	LightEmission = 0.25,
+	LightInfluence = 0.8,
+}
+local steam = {
+	Color = ColorSequence.new(Color3.fromRGB(235, 245, 225)),
+	Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 40), NumberSequenceKeypoint.new(1, 130) }),
+	Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) }),
+	Speed = NumberRange.new(50, 70),
+	Acceleration = Vector3.new(9, 0, 3),
+	Lifetime = NumberRange.new(5, 7),
+	SpreadAngle = Vector2.new(9, 9),
+	Rate = 7,
+	LightInfluence = 0.8,
+}
+jet(-150, { water })
+jet(150, { water, steam })
+
 local VIEWS = {
+	geysernear = { GEYSER + Vector3.new(0, 175, 800), GEYSER + Vector3.new(0, 120, 0) },
+	geyserfar = { GEYSER + Vector3.new(0, 175, 3500), GEYSER + Vector3.new(0, 120, 0) },
 	-- The map's cameras look along -Z in `air` and `hero`, and the sun stands along X.
 	poolsnorth = { POOLS + Vector3.new(0, 300, 1300), POOLS },
 	poolssouth = { POOLS + Vector3.new(0, 300, -1300), POOLS },

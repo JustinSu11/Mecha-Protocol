@@ -31,7 +31,7 @@ seven maps and their 77 pictures took 57 minutes. The plugin itself puts a copy 
    free, or stop there and report.
 7. After the last map's pictures, in the same window, about 3 minutes: run `tmp-map-look/Trial6.luau` once (it writes three hills and four patches of
    ground 40,000 studs away from the arena, for a question about the ground). Wait for `TRIAL done`, then set `workspace:SetAttribute("Trial6View", ...)` to `far`,
-   `near`, `edges`, `low`, `poolsnorth`, `poolssouth`, `poolseast` and `poolswest`, wait 4 seconds each time (the far ground loads late), and take a picture of each, 1600 x 900: `shots5/trial-<name>.jpg`. Then set
+   `near`, `edges`, `low`, `poolsnorth`, `poolssouth`, `poolseast`, `poolswest`, `geysernear` and `geyserfar`, wait 4 seconds each time (the far ground loads late), and take a picture of each, 1600 x 900: `shots5/trial-<name>.jpg`. Then set
    `Trial6View` to `rock` once, and take the last map's views `air`, `hero`, `lift4`, `lift8`, `lift16`, `lift20`, `lift28` again as in step 5, as `shots5/trial-rock-<name>.jpg`. Push them with all
    `TRIAL` lines in `shots5/trial-log.txt`. If the script stops with a mistake that isn't quickly fixed, leave it out.
 8. After that **close the window at once** without saving, take the plugins out of the Plugins folder, put "Show Hover Over" and the edit quality back as they were, and push the
