@@ -37,11 +37,13 @@ local DECK_BELOW = 20
 local TOP_PLATE = Ui.pick(44, 32)
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
--- When the crate bursts, the camera pulls back by this share and looks this far above the middle of the crate, in studs. So
--- the part has the upper half of the screen, and its name the lower one.
-local PULL_BACK, LOOK_UP = 1.15, 5.5
+-- When the crate bursts, the camera looks this far above the middle of the crate, in studs. So the part has the upper half of
+-- the screen, and its name the lower one.
+local LOOK_UP = 7
 -- How far above the pad the middle of the part ends up over a crate's edge, and how far in front of it, toward the player.
-local PRIZE_UP, PRIZE_FRONT = 5, 2.5
+local PRIZE_UP, PRIZE_FRONT = 8.5, 5
+-- The part fills at most this share of the width of an upright phone.
+local PRIZE_FILLS = 0.86
 -- The room the camera keeps when there is no crate on the pad, in studs.
 local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
@@ -200,7 +202,7 @@ local function run(show: Show): boolean
 	if isShort then
 		view *= CFrame.Angles(-SHORT_DOWN, 0, 0)
 	end
-	local after = CFrame.lookAt(middle + away * PULL_BACK + Vector3.yAxis * LOOK_UP, middle + Vector3.yAxis * LOOK_UP)
+	local after = CFrame.lookAt(middle + away + Vector3.yAxis * LOOK_UP, middle + Vector3.yAxis * LOOK_UP)
 	if isShort then
 		after *= CFrame.Angles(-SHORT_DOWN, 0, 0)
 	end
@@ -225,11 +227,16 @@ local function run(show: Show): boolean
 	local seam = Burst.PAD_HIGH + if id then Cases.seam(id) else 0
 	local above = mouth + PRIZE_UP
 	local light = Light.build(deckFrame, crateSize, seam, above, crate ~= nil, grade, color, times)
+	local shownAt = deckFrame * CFrame.new(0, above, PRIZE_FRONT)
+	local screen = camera.ViewportSize
+	local seen = 2 * (after.Position - shownAt.Position).Magnitude * math.tan(math.rad(camera.FieldOfView) / 2)
+	local room = seen * screen.X / screen.Y * PRIZE_FILLS
 	local part = if prize
 		then Prize.build(
 			prize,
 			deckFrame * CFrame.new(0, Burst.PAD_HIGH + crateSize.Y * 0.4, 0),
-			deckFrame * CFrame.new(0, above, PRIZE_FRONT),
+			shownAt,
+			room,
 			grade,
 			color,
 			lightShare,

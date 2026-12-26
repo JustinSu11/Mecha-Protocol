@@ -181,7 +181,7 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 			end,
 		},
 		workspace = {
-			CurrentCamera = {},
+			CurrentCamera = { ViewportSize = roblox.Vector2.new(375, 667), FieldOfView = 70 },
 			FindFirstChild = function()
 				return {
 					FindFirstChild = function()

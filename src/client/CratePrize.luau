@@ -15,8 +15,9 @@ local ShowpiecePlayer = require(script.Parent:WaitForChild("ShowpiecePlayer"))
 
 local CratePrize = {}
 
--- The part gets as big as it can be within this width and height, in studs. A crate is 12 wide.
-CratePrize.WIDE, CratePrize.HIGH = 12, 7.5
+-- The part gets as big as it can be within this width and height, in studs, so it looks bigger than the crate it came
+-- from. A crate is 12 wide.
+CratePrize.WIDE, CratePrize.HIGH = 16, 9
 -- It comes out this small, and is whole after this many seconds.
 local STARTS, GROWS = 0.35, 0.3
 -- It leans toward the player and starts turned to the side, in radians, so its shape is easy to read.
@@ -24,18 +25,19 @@ local LEANS, TURNED = 0.16, 0.6
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 15, 4.5, 0.42, 0.35
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 19, 5.5, 0.42, 0.35
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
 
 export type Prize = { update: (now: number) -> (), destroy: () -> () }
 
--- `from` is the place inside the crate and `to` the place above it, both looking at the player. `lightShare` comes from
--- `Celebration.lightShare`.
+-- `from` is the place inside the crate and `to` the place above it, both looking at the player. `room` is how wide the
+-- screen is there, in studs, and `lightShare` comes from `Celebration.lightShare`.
 function CratePrize.build(
 	id: string,
 	from: CFrame,
 	to: CFrame,
+	room: number,
 	grade: number,
 	color: Color3,
 	lightShare: number,
@@ -53,7 +55,7 @@ function CratePrize.build(
 	block.Parent = model
 	model.PrimaryPart = block
 	local size = model:GetExtentsSize()
-	local fits = math.min(CratePrize.WIDE / math.max(size.X, size.Z), CratePrize.HIGH / size.Y)
+	local fits = math.min(math.min(CratePrize.WIDE, room) / math.max(size.X, size.Z), CratePrize.HIGH / size.Y)
 	-- Its own effects count toward its size, so they come after measuring.
 	local _ = ShowpiecePlayer.dress(block, isLight) or PartAuras.dress(block, isLight)
 	model:ScaleTo(fits)

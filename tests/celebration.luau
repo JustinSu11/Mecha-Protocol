@@ -282,12 +282,13 @@ for _, device in { "PC", "Phone", "Still" } do
 	settings.ReducedMotionEnabled = device == "Still"
 	for _, grade in { 1, 4, 7, 12 } do
 		local times = Celebration.time(grade)
+		local room = if device == "Phone" then 13 else 40
 		shown = 0
 		table.clear(heard)
 		local burst = CrateBurst.build(PAD, 8, grade, RED, 1, times)
 		local light = CrateLight.build(PAD, rb.Vector3.new(12, 9, 8), 7, 13, true, grade, RED, times)
 		local prize =
-			CratePrize.build("Any", PAD + rb.Vector3.yAxis * 4, PAD + rb.Vector3.yAxis * 13, grade, RED, 1, times)
+			CratePrize.build("Any", PAD + rb.Vector3.yAxis * 4, PAD + rb.Vector3.yAxis * 13, room, grade, RED, 1, times)
 		for frame = 0, 300 do
 			local now = frame / 60
 			burst.update(now)
@@ -298,8 +299,10 @@ for _, device in { "PC", "Phone", "Still" } do
 			if part and now > times.show + 0.5 then
 				assert(not part:FindFirstChildOfClass("Highlight"), "the part stays a bright shape")
 				local size = part.PrimaryPart.Size * scaled
-				assert(size.X <= 12.01 and size.Y <= 7.51 and size.Z <= 12.01, "the part is too big for the view")
-				assert(size.Z > 11.9 or size.Y > 7.4, "the part is smaller than it could be")
+				-- An upright phone is only about 13 studs wide there.
+				local wide = math.min(room, 16)
+				assert(size.Z <= wide + 0.01 and size.Y <= 9.01, "the part is too big for the view")
+				assert(size.Z > wide - 0.1 or size.Y > 8.9, "the part is smaller than it could be")
 			end
 		end
 		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()
@@ -323,7 +326,7 @@ do
 	local times = Celebration.time(12)
 	local burst = CrateBurst.build(PAD, 8, 12, RED, 1, times)
 	local light = CrateLight.build(PAD, rb.Vector3.new(12, 9, 8), 7, 13, true, 12, RED, times)
-	local prize = CratePrize.build("Any", PAD, PAD, 12, RED, 1, times)
+	local prize = CratePrize.build("Any", PAD, PAD, 30, 12, RED, 1, times)
 	for frame = 0, 60 do
 		burst.update(frame / 60)
 		light.update(frame / 60, 0)
