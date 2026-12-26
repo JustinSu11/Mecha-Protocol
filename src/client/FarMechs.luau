@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EachChild = require(script.Parent:WaitForChild("EachChild"))
 local ChassisBoxes = require(Shared:WaitForChild("ChassisBoxes"))
 local FarShape = require(Shared:WaitForChild("FarShape"))
+local LegSkin = require(Shared:WaitForChild("LegSkin"))
 
 local FarMechs = {}
 
@@ -19,8 +20,8 @@ local TICK = 0.25
 -- Seconds until a mech gets new boxes again after it lost or got a block. Joining the blocks of a giant takes a phone a few frames.
 local AGAIN = 2
 
--- `gear` has the box of each gun or leg. The boxes are out of date once the mech lost or got a block.
-type Far = { gear: { [Instance]: BasePart }, folder: Folder?, isOld: boolean, builtAt: number }
+-- `gear` has the boxes of each gun or leg. The boxes are out of date once the mech lost or got a block.
+type Far = { gear: { [Instance]: { BasePart } }, folder: Folder?, isOld: boolean, builtAt: number }
 
 local mechsFar: { [Instance]: Far } = {}
 
@@ -52,18 +53,19 @@ local function boxOn(piece: BasePart, at: CFrame, size: Vector3, color: Color3):
 	return box
 end
 
--- The biggest piece of a gun's or a leg's model, which moves as the model does.
-local function biggest(block: BasePart): BasePart
-	local best, most = block, 0
+-- The biggest piece of a gun's model, or of the thigh, the shin and the foot of a leg. They move as the model does.
+local function biggest(block: BasePart): { [string]: BasePart }
+	local best: { [string]: BasePart }, most: { [string]: number } = {}, {}
 	for _, item in block:GetDescendants() do
 		if item:IsA("MeshPart") and item.Transparency < 0.5 then
+			local piece = LegSkin.pieceOf(item.Name) or "Gun"
 			local volume = item.Size.X * item.Size.Y * item.Size.Z
-			if volume > most then
-				best, most = item, volume
+			if volume > (most[piece] or 0) then
+				best[piece], most[piece] = item, volume
 			end
 		end
 	end
-	return best
+	return if next(best) then best else { Gun = block }
 end
 
 local function build(mech: Instance, body: BasePart, far: Far)
@@ -88,23 +90,25 @@ local function build(mech: Instance, body: BasePart, far: Far)
 				table.insert(cells, { cell = cell, look = look })
 			end
 		elseif FarShape.isGear(block.Name) or FarShape.isFull(block.Name) then
-			local piece = biggest(block)
-			table.insert(gear, block)
-			table.insert(pieces, piece)
-			table.insert(sizes, piece.Size)
+			for _, piece in biggest(block) do
+				table.insert(gear, block)
+				table.insert(pieces, piece)
+				table.insert(sizes, piece.Size)
+			end
 		end
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "FarShape"
-	local boxes = FarShape.body(cells)
-	for _, box in boxes do
+	for _, box in FarShape.body(cells) do
 		boxOn(body, CFrame.new(box.middle), box.size, Color3.fromHex(box.look)).Parent = folder
 	end
-	for _, index in FarShape.gear(sizes, #boxes) do
+	for _, index in FarShape.gear(sizes) do
 		local piece = pieces[index]
 		local box = boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), GEAR)
 		box.Parent = folder
-		far.gear[gear[index]] = box
+		local block = gear[index]
+		far.gear[block] = far.gear[block] or {}
+		table.insert(far.gear[block], box)
 	end
 	folder.Parent = mech
 	far.folder = folder
@@ -121,11 +125,10 @@ function FarMechs.start()
 		local function changed(item: Instance)
 			far.isOld = far.isOld or item:IsA("BasePart")
 			-- A gun that breaks off leaves without its box, which would fall down on its own.
-			local box = far.gear[item]
-			if box then
-				far.gear[item] = nil
+			for _, box in far.gear[item] or {} do
 				box:Destroy()
 			end
+			far.gear[item] = nil
 		end
 		local arriving, leaving = mech.ChildAdded:Connect(changed), mech.ChildRemoved:Connect(changed)
 		return function()

@@ -15,9 +15,10 @@ FarShape.CUBE, FarShape.SPECK = 1, 1020
 -- The boxes are there once some of the mech is this far from the camera, in studs. That is before Roblox stops drawing it. They go
 -- once all of it is this much closer.
 local FROM, BACK = 450, 60
--- So many boxes at most for one mech, and for its body alone. A usual mech needs about ten. With fewer for the body, a giant had
--- only one of its two arms (Studio, 2026-12-26).
-local MOST, MOST_BODY = 32, 24
+-- So many boxes at most for the body of a mech, and for its guns and legs. A usual mech needs about fifteen in all. With fewer, a
+-- giant lost an arm and its legs, and a round one its top (Studio, 2026-12-26). Roblox draws them in one go, because they share a
+-- mesh: 48 of them cost one draw call.
+local MOST_BODY, MOST_GEAR = 64, 36
 -- A box ends this far under the sides of the blocks around it, in studs, so nobody sees it where the blocks are drawn. The model of
 -- a gun or a leg isn't a full box, so there it is this share of its size.
 local UNDER, SHARE = 1, 0.4
@@ -96,13 +97,13 @@ function FarShape.body(cells: { ChassisBoxes.Cube }): { Box }
 	return boxes
 end
 
--- How big the box in a gun or a leg is. `size` is the biggest piece of its model.
+-- How big the box in a gun or in the thigh, shin or foot of a leg is. `size` is the biggest piece of its model there.
 function FarShape.inside(size: Vector3): Vector3
 	return size * SHARE
 end
 
--- Which guns and legs get a box, as places in the list: the biggest ones. `taken` boxes stand in for the body already.
-function FarShape.gear(sizes: { Vector3 }, taken: number): { number }
+-- Which pieces of guns and legs get a box, as places in the list: the biggest ones.
+function FarShape.gear(sizes: { Vector3 }): { number }
 	local order: { number } = {}
 	for index, size in sizes do
 		local box = FarShape.inside(size)
@@ -114,7 +115,7 @@ function FarShape.gear(sizes: { Vector3 }, taken: number): { number }
 		local first, second = sizes[a], sizes[b]
 		return first.X * first.Y * first.Z > second.X * second.Y * second.Z
 	end)
-	return table.move(order, 1, math.min(MOST - taken, #order), 1, {})
+	return table.move(order, 1, math.min(MOST_GEAR, #order), 1, {})
 end
 
 return FarShape
