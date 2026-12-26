@@ -1,0 +1,80 @@
+MAPLOOK slag_works has 55 meshes of its own in memory, 129759 triangles
+MAPLOOK slag_works all meshes are there
+12505 squares in 274.91724129999056 seconds
+1047 of 49948 hanging columns taken off
+MAPLOOK slag_works 32 lifts and 96 plates in all have their new picture
+MAPLOOK slag_works ground written in 276 s
+ground against the map at 3000 places: 2.29 on average, half within 0.02, 95 of 100 within 0.54, worst 582.79
+MAPLOOK slag_works 11 paints of cars have their new picture
+MAPLOOK slag_works 12 kinds of wrecks, 99 small things, 8566 pieces
+MAPLOOK slag_works 8 screens show the new pictures
+MAPLOOK OK slag_works build, 289 s
+
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works the mech is bot 2 with 5 different parts
+MAPLOOK slag_works 5 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK slag_works view air, 7 s
+
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works 1 mechs far away have a dark patch under them
+MAPLOOK slag_works 9 signs have a copy in front of the camera
+MAPLOOK slag_works shows hero with 545 small things, 200 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view hero, 7 s
+
+MAPLOOK slag_works 0 lifts are up
+MAPLOOK slag_works 1 mechs far away have a dark patch under them
+MAPLOOK slag_works 9 signs have a copy in front of the camera
+MAPLOOK slag_works shows place with 634 small things, 227 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK slag_works view place, 27 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 6 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift4 with 753 small things, 215 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift4, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift8 with 310 small things, 263 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift8, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift12 with 337 small things, 142 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift12, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift16 with 447 small things, 193 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift16, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift20 with 354 small things, 173 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift20, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift24 with 269 small things, 232 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift24, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 7 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift28 with 461 small things, 191 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift28, 7 s
+
+MAPLOOK slag_works 1 lifts are up
+MAPLOOK slag_works 0 mechs far away have a dark patch under them
+MAPLOOK slag_works 10 signs have a copy in front of the camera
+MAPLOOK slag_works shows lift0 with 206 small things, 249 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK slag_works view lift0, 7 s
+
+Memory after the build: Studio 14.7 GB, 20.6 GB free on the PC
