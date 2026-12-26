@@ -22,8 +22,9 @@ else has the shared place open. 20 GB free on C, 17 GB of memory free.
 6. **Last models:** `tmp/weak-swap-2`, c25dde98 or newer, `SWAP.md`. All four plugins have to answer before anything changes. Its local test passed on 12-25, 09:45 UTC:
    234 old models out, 369 in, so 135 more than before, `WEAK ok: 369 of 369 models` and `PILOT done: 8 of 8 looks`. About 25 minutes, the swap itself 7.
    check-models names a bone "Rubble" of ForbiddenRailgun: a false alarm, no mesh hangs on it.
-   **The Kingpin film's folder:** `ReplicatedStorage.CrateFilms.Kingpin`, 257 models and their surfaces, with the crate thread's script `[branch and file]`. Then
-   `ReplicatedStorage.Shared.KingpinFilm` has to hold six texts that aren't empty: Digits, Heads, Pieces, Plates, Tracks1 (190,000 letters), Tracks2 (188,116).
+   **The Kingpin film's folder:** `ReplicatedStorage.CrateFilms.Kingpin`, 268 models, `Pane` and the folder Surfaces, with `crate-film/in/upload/install-ready.luau` from `tmp/crate-film-in` 97481c59, run in Edit
+   after the hangar, because it copies the yard's floor. It returns `KINGPIN MODELS IN: 268 meshes`. `NOTHING CHANGED` means it failed: run it once more. Then
+   `ReplicatedStorage.Shared.KingpinFilm` has to hold six texts that aren't empty: Digits, Heads, Pieces, Plates, Tracks1 (190,000 letters), Tracks2 (187,700).
 7. `/mnt/project-files/alpha/check-ids-everything.luau` (I copy it into this folder): 2,196 names, those of the arena among them. Every LOOK line is a finding.
 8. `strays.luau` again, the names of the children of ServerStorage and Workspace, the attributes of all jobs gone. **Save.** Its version number.
 9. Play, 15 minutes, with the test account: hangar, yard, one match with bots to its results and back, the parts window, one crate look (no purchase).
