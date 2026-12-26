@@ -26,6 +26,7 @@ import camps
 import footing
 import lava
 import scars
+import sight
 import standing as S
 import tracks
 import wrecks
@@ -1071,8 +1072,12 @@ def fill(name, land, kinds):
     things = np.concatenate(
         [things, *([(x, y, scars.CRATER)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))]
     )
+    # The share of each way's first view that is rock or a scrap wall within 600 studs of the game.
+    stands = arena_places.with_pieces(ground, [t for t in fixed if t["kind"] in ("wall", "boulder")]).astype(float)
+    back, up = float(arena_places.CAMERA_BACK), float(arena_places.CAMERA_UP)
+    walls = [sight.walls(stands, x, y, arena_places.WAYS, back, up, 240.0) for x, y in ground.pads]
     land["faces"] = np.array(
-        arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
+        arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals, walls), float
     )
     if name == "caldera":
         lava.ponds(land, things, solids)
