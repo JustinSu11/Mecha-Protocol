@@ -20,6 +20,6 @@ window open while ours is, 20 GB free on C, 12 GB of memory free, no other windo
 
 ## C. Once more with the right kit
 The `KingpinTest.rbxm` of da176d3e was still the old one (my mistake). Its md5 now has to be the one I send you.
-8. In `film-job47.rbxl` replace `KingpinTest` with the new `crate-film/in/flow/KingpinTest.rbxm`. The pictures stay as they are.
-9. Stills 9.6 and 24.65 as `still-c-<seconds>.jpg`, then one recorded run like `play2.mp4`: `play3.mp4`, with its log. Push, tell me. Then a second one, `play4.mp4`. Push.
+8. Copy `crate-film/in/pictures/sun.png` over the one in `content\crate-film` (new since da176d3e). In `film-job47.rbxl` replace `KingpinTest` with the new `crate-film/in/flow/KingpinTest.rbxm`. The other pictures stay as they are.
+9. Stills 3.0, 9.6 and 24.65 as `still-c-<seconds>.jpg`, then one recorded run like `play2.mp4`: `play3.mp4`, with its log. Push, tell me. Then a second one, `play4.mp4`. Push.
 10. Step 7 as above.
