@@ -879,6 +879,13 @@ def things():
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
+        if name.startswith("Meadow"):  # the straw of a clump in the color of the map's bushes (pieces.py)
+            if name not in PIECES:
+                straw = make("Grass1")[0][0].copy()
+                straw.materials.clear()
+                straw.materials.append(flat_mat(PLANTS[MAP][1], 0.95, name=name, grain=0.12))
+                PIECES[name] = [(straw, Matrix())]
+            return PIECES[name]
         if name in PLANTED or name in MARKS:
             colors = dict(
                 zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2]))

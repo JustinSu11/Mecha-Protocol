@@ -216,11 +216,11 @@ MEASURED = {
         "Sandstone": [122, 143, 172],
     },
     # The earth a step darker and warmer than it was, so it stands against the sky. The ways, the trodden yards and the ground
-    # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and nearly
-    # as light as the earth: deep violet on pale sand looked like spilled paint.
+    # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and as
+    # light as the earth: Roblox showed (94, 75, 98) as (184, 157, 182), far lighter than the sand, like spilled paint.
     "fairground": {
-        "LeafyGrass": [94, 75, 98],
-        "Grass": [86, 68, 94],
+        "LeafyGrass": [76, 61, 77],
+        "Grass": [69, 55, 73],
         "Ground": [120, 101, 78],
         "Salt": [103, 85, 65],
         "Mud": [88, 72, 55],

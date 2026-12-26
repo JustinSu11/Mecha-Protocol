@@ -563,8 +563,6 @@ def paint(
         dark[(dark == SHADE) & (kind == ROAD)] = 0
     kind[dark > 0] = dark[dark > 0]
     kind[rock] = ROCK
-    if meadow:
-        kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
     if own:
         # The ground of a town is trodden two steps darker, with a ragged edge. Only as worn earth, nobody saw it in Roblox.
         for x, y, turned, left, front, right, back in yards:
@@ -582,6 +580,8 @@ def paint(
             keep |= np.maximum(np.abs(u), np.abs(v)) < LIFT + 30
         kind = torn(kind, height, roads, keep)
         kind[wheels & ~keep & (kind != ROCK) & (True if second is None else ~second)] = PRINT
+        if meadow:  # after the ragged borders, which would break up the rows
+            kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
         ragged = noise(shape, 14, 97) * 3.5 + noise(shape, 7, 98) * 1.5
         for x, y, radius in craters:  # burnt black in the middle, a dark bowl, and rays of what the shell threw out
             far = np.hypot(east - x, north - y) + ragged
