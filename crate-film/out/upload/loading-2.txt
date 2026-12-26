@@ -1,0 +1,7 @@
+MEM2 ADDRESSES: 142 in 0.4 s, 0 came, 142 didn't, most 1 MB, now 1 MB
+MEM2 ADDRESSES, 6 s later: 1 MB
+MEM2 ADDRESSES shown, 31 a second for 1.5 s each: half there after 0.18 s, last after 0.98 s, 0 too late, most 758 MB
+MEM2 LABELS: 142 in 5.8 s, 142 came, 0 didn't, most 929 MB, now 865 MB
+MEM2 LABELS, 6 s later: 822 MB
+MEM2 LABELS shown, 31 a second for 1.5 s each: half there after 0.18 s, last after 0.32 s, 0 too late, most 1580 MB
+MEM2 DONE
