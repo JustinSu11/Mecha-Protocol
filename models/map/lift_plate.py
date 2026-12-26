@@ -21,9 +21,8 @@ from scipy import ndimage
 SIDE, STUDS = 2048, 360
 y, x = (np.mgrid[0:SIDE, 0:SIDE] + 0.5) / SIDE * STUDS - STUDS / 2
 STEEL, LIGHT, YELLOW, BLACK, DUST = (np.array(c) / 255 for c in ((50, 55, 61), (90, 132, 141), (168, 122, 34), (24, 25, 27), (112, 87, 60)))
-# The sand on a lift. It is darker than the sand around it (lift_frame in wrecks.py), because the picture on the plate shows paler
-# than the same color on the ground: from the air the drifts in its corners were the brightest spots of the arena.
-SAND = np.array((120, 88, 56)) / 255
+# The sand is drawn in this gray, and lift_plates.luau gives it the color of what lies around the lifts of each map: sand, snow or ash.
+PALE = np.full(3, 0.85)
 
 
 def soft(size, seed):
@@ -122,7 +121,8 @@ def main(path):
 
 def drifts(path, seed, share, free):
     """Sand on `share` of the plate, as a picture that is clear everywhere else. It came over the edges in tongues along the wind,
-    thick against the frame and thin at its ends, where the tread shows through. With `free` it stays away from the four spots
+    thick against the frame and thin at its ends, where the tread shows through. It is almost white: lift_plates.luau gives it
+    the color of the map's own sand, snow or ash. With `free` it stays away from the four spots
     where a number can stand, and from the ring."""
     square, around = np.maximum(np.abs(x), np.abs(y)), np.hypot(x, y)
     a = np.radians(24 + seed * 31)
@@ -143,7 +143,7 @@ def drifts(path, seed, share, free):
     ripple = np.sin(along * 0.62 + soft(26, seed + 4) * 1.6) * np.clip(heap - 0.25, 0, 1)
     slope = ndimage.gaussian_filter(heap, 5)
     lit = np.clip((np.roll(slope, 9, 0) - slope) * 2.2, -0.16, 0.16)
-    color = SAND * (1 + soft(30, seed + 5) * 0.03 + soft(2, seed + 6) * 0.03 + ripple * 0.05 + lit)[..., None]
+    color = PALE * (1 + soft(30, seed + 5) * 0.03 + soft(2, seed + 6) * 0.03 + ripple * 0.05 + lit)[..., None]
     print(path, f"{(alpha > 0.5).mean():.0%} of the plate")
     rgba = np.dstack([np.clip(color, 0, 1), alpha])
     Image.fromarray((rgba * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(path)

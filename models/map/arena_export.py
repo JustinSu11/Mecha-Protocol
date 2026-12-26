@@ -550,7 +550,8 @@ def second_ground(kind, rock, hollow, roads, sites):
         far = np.hypot(east - x, north - y)
         around = area[(far > TRODDEN) & (far < TRODDEN * 1.6) & open_]
         rare = min((EARTH, STONY, PAN), key=lambda ground: (around == ground).sum())
-        far += noise(shape, 90, 107) * 16 + noise(shape, 24, 108) * 8 + noise(shape, 9, 109) * 5
+        # Its edge runs in bays and tongues, or from the air every place lies on a coin.
+        far += noise(shape, 170, 112) * 55 + noise(shape, 60, 107) * 26 + noise(shape, 24, 108) * 10 + noise(shape, 9, 109) * 5
         area[far < TRODDEN] = rare
     # Stones lie in it here and there, or a large area of one color looks like a spill of paint.
     stones = without_specks(noise(shape, 34, 110) + noise(shape, 10, 111) * 0.5 > 1.6, 6)
@@ -585,7 +586,7 @@ def overgrow(kind, rock, height, road, lifts):
 def calm(kind, height, rock, fixed):
     """The walls that hold pieces of cliff, without their orange and pale layers and without sand on ledges that are too narrow for a
     mech. Roblox blends those into the dark rock beside them, and between two sharp blocks they glowed like clouds."""
-    walls = [place for place in fixed if place.get("set")]
+    walls = [place for place in fixed if place.get("set") and not place.get("cover")]
     if not walls:
         return kind
     far = np.ones(kind.shape, bool)

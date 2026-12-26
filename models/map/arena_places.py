@@ -73,9 +73,7 @@ def corners(solid, frame=Matrix()):
     found = []
     for box in solid:
         at, half = frame @ box["frame"], [side / 2 for side in box["size"]]
-        found.append(
-            [at @ Vector((i * half[0], j * half[1], k * half[2])) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
-        )
+        found.append([at @ Vector((i * half[0], j * half[1], k * half[2])) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)])
     return np.array(found).reshape(-1, 8, 3)
 
 
@@ -149,9 +147,7 @@ def reach(land, closed):
     ground = open_ground(closed, BIGGEST)
     lifts = 0
     for x, y in land.pads:
-        rows, columns = (
-            slice(max(int((v - 60 + RADIUS) / STEP), 0), int((v + 60 + RADIUS) / STEP) + 1) for v in (y, x)
-        )
+        rows, columns = (slice(max(int((v - 60 + RADIUS) / STEP), 0), int((v + 60 + RADIUS) / STEP) + 1) for v in (y, x))
         lifts += bool(ground[rows, columns].any())
     axis = AXIS[::3]
     gaps = [float(np.where(ground, np.hypot(axis[None] - x, axis[:, None] - y), 9e9).min()) for x, y, _ in land.sites]
@@ -175,18 +171,13 @@ def ways(land, closed, half=BIGGEST):
     count = int(ground.sum())
     graph = sparse.csr_matrix((np.concatenate(studs), (np.concatenate(starts), np.concatenate(ends))), (count, count))
     cells = np.argwhere(ground)
-    lifts = [
-        int(np.argmin(((cells - np.array([(y + RADIUS) / STEP, (x + RADIUS) / STEP])) ** 2).sum(1)))
-        for x, y in land.pads
-    ]
+    lifts = [int(np.argmin(((cells - np.array([(y + RADIUS) / STEP, (x + RADIUS) / STEP])) ** 2).sum(1))) for x, y in land.pads]
     return dijkstra(graph, directed=False, indices=[lifts[start] for start in land.ways_from])[:, lifts]
 
 
 def site_circles(land, site, wreck, turns):
     x, y, _ = land.sites[site]
-    return land.circles(
-        boxes(wreck, Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(turns * math.pi / 2, 4, "Z"))
-    )
+    return land.circles(boxes(wreck, Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(turns * math.pi / 2, 4, "Z")))
 
 
 class Covers:
@@ -212,9 +203,7 @@ class Covers:
         self.room = ndimage.distance_transform_edt(~taken) * CELL
 
     def window(self, x, y, radius):
-        return tuple(
-            slice(max(int((v - radius + RADIUS) / CELL), 0), int((v + radius + RADIUS) / CELL) + 2) for v in (y, x)
-        )
+        return tuple(slice(max(int((v - radius + RADIUS) / CELL), 0), int((v + radius + RADIUS) / CELL) + 2) for v in (y, x))
 
     def disk(self, x, y, radius):
         window = self.window(x, y, radius)
@@ -259,16 +248,11 @@ class Covers:
                 continue
             ahead = (b - a) / gap
             aside = np.array([-ahead[1], ahead[0]])
-            spots = [
-                a + ahead * gap * share + aside * off
-                for share in np.linspace(0.2, 0.8, 13)
-                for off in (0, 25, -25, 50, -50)
-            ]
+            spots = [a + ahead * gap * share + aside * off for share in np.linspace(0.2, 0.8, 13) for off in (0, 25, -25, 50, -50)]
             spots = [
                 spot
                 for spot in spots
-                if self.value(self.room, *spot) > 12
-                and all(np.hypot(spot[0] - x, spot[1] - y) > 120 for x, y, _ in self.spots)
+                if self.value(self.room, *spot) > 12 and all(np.hypot(spot[0] - x, spot[1] - y) > 120 for x, y, _ in self.spots)
             ]
             if spots:
                 x, y = max(spots, key=lambda spot: min(self.value(self.room, *spot), 50))
@@ -631,10 +615,7 @@ def put_rocks(places, taken, lines=()):
             continue
         if any(off(line, x, y) < 110 for line in lines):
             continue
-        if (
-            any(math.hypot(x - a, y - b) < 260 for a, b in groups)
-            or min(math.hypot(x - a, y - b) for a, b in taken) < 150
-        ):
+        if any(math.hypot(x - a, y - b) < 260 for a, b in groups) or min(math.hypot(x - a, y - b) for a, b in taken) < 150:
             continue
         if not places.fits([(x + dx, y + dy) for dx in (-30, 0, 30) for dy in (-30, 0, 30)], 450):
             continue
@@ -684,9 +665,7 @@ def put_stones(land, taken, free=None, most=280):
     slope = ndimage.gaussian_filter(land.slope, 1.5)
     seen = (slope > 20) | (np.hypot(across, along) > RADIUS - 60)
     for x, y, far in taken:
-        rows, columns = (
-            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
-        )
+        rows, columns = (slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x))
         seen[rows, columns] |= np.hypot(across[rows, columns] - x, along[rows, columns] - y) < far
     empty = ndimage.distance_transform_edt(~seen) * CELL
     # Roads, lifts and sites stay clear.
@@ -718,9 +697,7 @@ def put_stones(land, taken, free=None, most=280):
             continue
         empty = np.minimum(empty, np.maximum(far - 20, 0))
         up = Vector((-a, -b, 1)).normalized()
-        turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(
-            random.uniform(0, 6.28), 4, "Z"
-        )
+        turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
         size = float(random.uniform(1.1, 2.2))
         found.append((x, y, float(middle) - off * 0.4, turned, size, int(random.integers(1, 4))))
     print(f"{len(found)} groups of stones, and {widest * 2 * wrecks.GROW:.0f} studs is the widest empty circle")
@@ -868,9 +845,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
         The road and its paler ruts count as one kind."""
         ahead = np.array((math.cos(way), math.sin(way)))
         aside = np.array((-ahead[1], ahead[0]))
-        u, v = (
-            a.ravel() for a in np.meshgrid(np.linspace(-long / 2, long / 2, 9), np.linspace(-wide / 2, wide / 2, 5))
-        )
+        u, v = (a.ravel() for a in np.meshgrid(np.linspace(-long / 2, long / 2, 9), np.linspace(-wide / 2, wide / 2, 5)))
         spots = np.array((x, y)) + u[:, None] * ahead + v[:, None] * aside
         cells = ((spots + RADIUS) / CELL).astype(int)
         if cells.min() < 0 or cells.max() >= len(kind) or blocked[cells[:, 1], cells[:, 0]].any():
@@ -930,8 +905,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
         # Neighbors get another of the three frames, and every other one of a kind stands the other way around.
         places.add(
             f"LiftFrame{index % 3 + 1}",
-            Matrix.Translation((x, y, land.at(x, y)))
-            @ Matrix.Rotation(math.radians(turned + index // 3 % 2 * 180), 4, "Z"),
+            Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(math.radians(turned + index // 3 % 2 * 180), 4, "Z"),
         )
     # First what players see from their lifts: two mechs walked from there to what they look at, one on each side of the middle. The rows
     # start right behind the slabs, where a print is still large in the view, and drift apart.
@@ -966,9 +940,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
                 at = start + np.arange(count) * 2 * tracks.STEP
                 if at[-1] + 20 > gone[-1]:
                     continue
-                here, there = (
-                    np.c_[np.interp(at + d, gone, line[:, 0]), np.interp(at + d, gone, line[:, 1])] for d in (-9, 9)
-                )
+                here, there = (np.c_[np.interp(at + d, gone, line[:, 0]), np.interp(at + d, gone, line[:, 1])] for d in (-9, 9))
                 ways_ = np.arctan2(*(there - here).T[::-1])
                 sway = side + np.cumsum(random.normal(0, 0.8, count))
                 spots = (here + there) / 2 + np.c_[-np.sin(ways_), np.cos(ways_)] * sway[:, None]
@@ -1002,9 +974,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
                     laid[cells[:, 1], cells[:, 0]] = True
                     for _ in range(int(random.integers(0, 3))):
                         a, b = x + random.uniform(-24, 24), y + random.uniform(-24, 24)
-                        stand = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(
-                            random.uniform(0, 6), 4, "Z"
-                        )
+                        stand = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6), 4, "Z")
                         if land.road[int((b + RADIUS) / CELL), int((a + RADIUS) / CELL)] > half * 0.7:
                             size = round(float(random.uniform(0.16, 0.34)), 3)
                             places.add(f"Rubble{random.integers(1, 4)}", stand, scale=[size] * 3)
@@ -1461,6 +1431,8 @@ def band_base(name, x, y, most):
 
 # Strips of rubble along the feet that players see, at most this many, each 48 studs long (RubbleStrip in rocks.py).
 STRIPS_MOST = 1400
+# How far an end of a strip may stand over the ground, in studs of the map: its stones reach about this deep.
+FLOATS = 3
 
 
 def put_rubble(places, random, blocks):
@@ -1492,15 +1464,13 @@ def put_rubble(places, random, blocks):
     seen = weights > 1
     tree = cKDTree(spots)
     covered = np.zeros(len(spots), bool)
-    count = 0
+    count = floating = 0
     for index in np.argsort(-(first * random.uniform(0.5, 1.0, len(spots)))):
         if count == STRIPS_MOST or not seen[index]:
             continue
         near = np.array(tree.query_ball_point(spots[index], 30), int)
         if covered[near].mean() > 0.35:
             continue
-        covered[near] = True
-        count += 1
         # A little out from the cliff, or it hides its large stones.
         x, y = spots[index] - normals[index] * 3
         yaw = math.atan2(normals[index][1], normals[index][0]) - math.pi / 2 + random.uniform(-0.12, 0.12)
@@ -1513,9 +1483,17 @@ def put_rubble(places, random, blocks):
             math.atan(np.clip((inner - outer) / 15, -0.2, 0.7)),
             math.atan(np.clip((right - left) / 44, -0.5, 0.5)),
         )
+        # Where the ground breaks off beside it, its end would float in front of the wall.
+        middle, lean = land.at(x, y), math.tan(along_) * 22
+        if min(right - middle - lean, left - middle + lean, outer - middle) < -FLOATS:
+            floating += 1
+            continue
+        covered[near] = True
+        count += 1
         frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(yaw, 4, "Z")
         frame = frame @ Matrix.Rotation(-along_, 4, "Y") @ Matrix.Rotation(up, 4, "X")
         places.add(f"RubbleStrip{random.integers(1, 3)}", frame, scale=[size] * 3)
+    print(floating, "spots for rubble hang over an edge")
     print(count, "strips of rubble, along", round(100 * covered[seen].mean()), "% of the feet that players see")
 
 
@@ -1545,9 +1523,7 @@ def put_cliffs(places, free=None):
     face = np.c_[spots, ground(spots[:, 0], spots[:, 1])]
     tree = cKDTree(face)
     points = {name: rock_points(name) for name in FACES}
-    taken = np.array(
-        [(p["at"][0], -p["at"][2], TALL[p["piece"]][0]) for p in places.fixed if p["piece"] in TALL] + [(0, -40, 420)]
-    )
+    taken = np.array([(p["at"][0], -p["at"][2], TALL[p["piece"]][0]) for p in places.fixed if p["piece"] in TALL] + [(0, -40, 420)])
     # Behind the rim of the arena stand its walls.
     bare = (weights > 0.15) & (np.hypot(*spots.T) < RADIUS - 40)
     covered = np.zeros(len(spots), bool)
@@ -1562,9 +1538,7 @@ def put_cliffs(places, free=None):
     # How high each piece is at seven places along it, as shares of its length and its height.
     along_ = np.linspace(-0.5, 0.5, 7)
     tops = {
-        name: np.array(
-            [max(up for x, _, a, _, _, up in TOWERS[name][1:] if abs(x - at) <= a / 2 + 0.03) for at in along_]
-        )
+        name: np.array([max(up for x, _, a, _, _, up in TOWERS[name][1:] if abs(x - at) <= a / 2 + 0.03) for at in along_])
         if name != "FaceSteps"
         else np.array([1, 1, 1, 1, 0.84, 0.84, 0.84])
         for name in FACES
@@ -1659,9 +1633,7 @@ def put_cliffs(places, free=None):
                     continue
                 score = gain * (1 if level else 0.55)
                 if gain > 0:
-                    found.append(
-                        (score, str(name), np.array((*middle, base)), (yaw, tilt, lean), size, inside, high, level)
-                    )
+                    found.append((score, str(name), np.array((*middle, base)), (yaw, tilt, lean), size, inside, high, level))
         # The best one that leaves the ways as wide as they are.
         for _, name, at, (yaw, tilt, lean), size, inside, high, level in sorted(found, key=lambda one: -one[0])[:6]:
             frame = (
@@ -1986,8 +1958,8 @@ GROUP, APART, OTHERS = 30, 95, 140
 LOW_TOP, HIGH_TOP = 14.8, 29
 # 40 lines of a picture with 900.
 CLEAR = 40 / 900 * 2 * math.tan(math.radians(35))
-# The earth of the yard under a group: about two thirds as bright as sand.
-YARD = "#6A543C"
+# The earth of the yard under a group: about 13% darker than sand, as a trodden place is. Darker, it was a spill of paint.
+YARD = "#745D43"
 
 
 def rises(height, eye, spots, high):
@@ -2430,17 +2402,12 @@ def standing(land, fixed):
         if made.get(place["piece"]):
             x, height, z, *turn = place["at"]
             rows = flip.T @ np.array(turn).reshape(3, 3) @ flip
-            at = (
-                Matrix.Translation((x / wrecks.GROW, -z / wrecks.GROW, height / wrecks.GROW))
-                @ Matrix(rows.tolist()).to_4x4()
-            )
+            at = Matrix.Translation((x / wrecks.GROW, -z / wrecks.GROW, height / wrecks.GROW)) @ Matrix(rows.tolist()).to_4x4()
             yield [{**box, "frame": at @ box["frame"]} for box in made[place["piece"]]]
 
 
 def ground_of(land):
-    return lambda x, y: ndimage.map_coordinates(
-        land.height, [(y + RADIUS) / CELL, (x + RADIUS) / CELL], order=1, mode="nearest"
-    )
+    return lambda x, y: ndimage.map_coordinates(land.height, [(y + RADIUS) / CELL, (x + RADIUS) / CELL], order=1, mode="nearest")
 
 
 def fix(land, path):
@@ -2458,11 +2425,7 @@ def fix(land, path):
     walls += put_cover(places, lines)
     put_rocks(places, [tuple(box[:, :2].mean(0)) for box in giant] + walls, lines)
     # What keeps the ground from being empty, and how wide it is.
-    seen = (
-        [(*box[:, :2].mean(0), 30) for box in giant]
-        + [(x, y, 60) for x, y in walls]
-        + [(x, y, 290) for x, y, _ in land.sites]
-    )
+    seen = [(*box[:, :2].mean(0), 30) for box in giant] + [(x, y, 60) for x, y in walls] + [(x, y, 290) for x, y, _ in land.sites]
     seen += [(x, y, 80) for x, y in land.pads] + [(*place["at"][:1], -place["at"][2], 40) for place in places.fixed]
     for index, (x, y, z, turned, size, kind) in enumerate(put_stones(land, seen)):
         places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
@@ -2489,9 +2452,7 @@ def fix(land, path):
     listed["fixed"] = fixed + list(stadium.places())
     # Under each piece on its own: none of them stands under another.
     listed["fillers"] = [
-        wrecks.filler(block)
-        for solid in standing(land, listed["fixed"])
-        for block in low_gaps.fillers(solid, ground_of(land))
+        wrecks.filler(block) for solid in standing(land, listed["fixed"]) for block in low_gaps.fillers(solid, ground_of(land))
     ]
     listed["trails"] = put_trails(land, listed["fixed"], turns if land.faces is None else land.faces)
     listed["fixed"] += yards(land, listed["trails"]["spots"])
@@ -2517,9 +2478,7 @@ def check(land, path, part):
             {
                 "shape": "Block",
                 "size": [block["size"][i] / wrecks.GROW for i in (0, 2, 1)],
-                "frame": Matrix.Translation(
-                    [v / wrecks.GROW for v in (block["at"][0], -block["at"][2], block["at"][1])]
-                ),
+                "frame": Matrix.Translation([v / wrecks.GROW for v in (block["at"][0], -block["at"][2], block["at"][1])]),
             }
             for block in listed["fillers"]
         ]
@@ -2567,9 +2526,7 @@ def check(land, path, part):
         lifts, gaps, _ = reach(land, closed)
         if lifts < len(land.pads) or gaps[site] > 520 or longer(closed) > 1.6:
             bad += 1
-            print(
-                "site", site + 1, name, turns, "lifts", lifts, "gap", round(gaps[site]), "way", round(longer(closed), 2)
-            )
+            print("site", site + 1, name, turns, "lifts", lifts, "gap", round(gaps[site]), "way", round(longer(closed), 2))
     random = np.random.default_rng(part)
     fewest, farthest = len(land.pads), 0
     for _ in range(12):
@@ -2577,9 +2534,7 @@ def check(land, path, part):
         for site, name in enumerate(random.permutation(list(made))[: len(land.sites)]):
             closed = land.with_circles(site_circles(land, site, made[name], int(random.integers(4))), closed)
         fewest, farthest = min(fewest, reach(land, closed)[0]), max(farthest, longer(closed))
-    print(
-        "bad mixes:", bad, "- in 12 matches at least", fewest, "lifts and at most", round(farthest, 2), "times the way"
-    )
+    print("bad mixes:", bad, "- in 12 matches at least", fewest, "lifts and at most", round(farthest, 2), "times the way")
 
 
 def main(task, *paths):
