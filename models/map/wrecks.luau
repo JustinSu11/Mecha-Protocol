@@ -204,7 +204,8 @@ return function(
 		local own = Color3.fromHex(item.ground.color)
 		if list.colors then
 			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
-			own = own:Lerp(dustColor, 0.4)
+			-- The sand around a lift is all dust: with some of the first arena's tan in it, each lift had a pale rim on moss and ash.
+			own = own:Lerp(dustColor, if item.name:find("^LiftFrame") then 1 else 0.4)
 		end
 		if paint == "stain" then
 			return own
@@ -306,7 +307,11 @@ return function(
 			end
 			if mesh.paint == "paving" and list.colors then
 				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
-				own.Color = Color3.fromHex(list.colors.ground):Lerp(SLAB, 0.3)
+				own.Color = dustColor:Lerp(SLAB, 0.3)
+			end
+			if list.colors and (item.name:find("^LostMech") or item.name:find("^Giant")) then
+				-- What has lain there for years is dirty with the map's own dust. Clean and pale, they looked like toys on every map.
+				own.Color = own.Color:Lerp(dustColor, 0.35)
 			end
 			own.Parent = part
 		end
@@ -565,7 +570,8 @@ return function(
 		plain.CanCollide, plain.CanQuery, plain.CanTouch, plain.CastShadow = false, false, false, false
 		plain.Size = Vector3.new(4, LARGEST, LARGEST)
 		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
-		plain.Color = (if list.colors then dustColor else SAND):Lerp(HAZE_COLOR, HAZE)
+		-- The sun shines on all of it at once, so it's far darker than the ground, or the arena stands on a white table.
+		plain.Color = (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
 		local wide = Instance.new("SpecialMesh")
 		wide.MeshType = Enum.MeshType.Cylinder
 		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)
@@ -630,7 +636,11 @@ return function(
 		for _, item in list.models do
 			-- The carpet of a meadow is only ever there.
 			local isMeadow = string.match(item.name, "^Meadow") ~= nil
-			if isMeadow or (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
+			if
+				isMeadow
+				or item.group == "litter"
+				or (item.group == "plant" or item.group == "rubble") and isUsed[item.name]
+			then
 				local model = Instance.new("Model")
 				model.Name = item.name
 				model:SetAttribute("Grows", item.group == "plant")

@@ -103,6 +103,8 @@ CROWD, SHADE = ("crowd", "fans"), 0.32
 # The boulders take their colors from squares in the empty corner of the ground's picture, one for each layer.
 STONES, SQUARE = sorted({bright for _, bright in LAYERS}), 24
 UP = Vector((0, 0, 1))
+# A tree has fewer triangles than this in the backdrop.
+ONE_TREE = 300
 # What a mesh is made of, as wrecks.pieces gives it after its name and its paint.
 SHAPE = ("places", "normals", "uvs", "triangles")
 # The photos: the way out of the piece towards the camera, and what is right in the picture.
@@ -792,13 +794,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     # A map with many boulders has less for each.
     lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
     most = min(BOULDER, (wrecks.MOST - len(earth.triangles)) // max(1, lying))
-    boulders = {}
+    boulders, left_out = {}, 0
     for thing in wrecks.boulders():
         places, list_ = joined(thing)
         # Each lies on the ground as Roblox has it, which is a few studs off here.
         few = hidden(places, list_, most, 7.5)
         boulders[thing.name] = [p * GROW for p in few[0]], few[1]
-    for place in fixed:
+    # The largest trees come first, and those that the mesh has no room for are left out.
+    for place in sorted(fixed, key=lambda place: -place.get("scale", [1])[0] if "tint" in place else -math.inf):
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
         # From Roblox's axes back to those of the map.
@@ -828,9 +831,13 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         if key not in pieces:
             continue
         group, _, photos, few, tree = pieces[key]
+        if group == "tree" and len(wood.triangles) > wrecks.MOST - ONE_TREE:
+            left_out += 1
+            continue
         wide, high_, deep = place.get("scale", [1, 1, 1])
         frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
         shown(wood if group == "tree" else still, photos, *few, tree, frame)
+    print(f"{left_out} trees have no room")
     result += [far.finish() for far in (earth, still, wood) if far.triangles]
 
     edge = Far("FarEdge", "FarWrecks", STILL)

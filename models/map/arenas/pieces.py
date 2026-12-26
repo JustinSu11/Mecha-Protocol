@@ -22,6 +22,7 @@ import arena_far
 import arena_places
 import camps
 import flora
+import litter
 import low_gaps
 import plants
 import small
@@ -174,6 +175,18 @@ def main(name):
         }
         about["meshes"] = painted(meshes)
         add(about, meshes, "large")
+    # The stones and bits on the open ground (litter.py), the same shapes on several maps, in this map's colors.
+    for title, things in litter.carpets(name):
+        about = {"group": "litter", "name": title, "material": "Rock", "solid": [], "scrap": []}
+        meshes = []
+        for thing, _, _ in things:
+            places, *rest = wrecks.triangles(thing)
+            meshes.append((thing.name.split(".")[0], None, [tuple(v * GROW for v in p) for p in places], *rest))
+        about["meshes"] = [
+            {"name": m[0], "middle": wrecks.middle(m[2]), "material": material, "color": hexed(color, material)}
+            for m, (_, material, color) in zip(meshes, things)
+        ]
+        add(about, meshes, "medium")
     np.savez_compressed(run + "meshes.npz", **kept)
     # The plants that all maps share, in this map's colors. They come after those of wrecks.json, so these count.
     colors = dict(

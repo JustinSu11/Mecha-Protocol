@@ -81,6 +81,29 @@ end
 local carpet = covered / (squares * Cover.CELL * Cover.CELL)
 assert(carpet > 0.6, `Plants cover more than 60 % of a meadow: {carpet}`)
 
+-- Outside critics on 2026-12-26 on The Crevasse and The Caldera: "flat stains with sparse identical tufts" and "large, bare
+-- red ground". So small stones lie on most of the open ground, in changing thickness, on fewer spots of a road, and nowhere on
+-- cliffs or between a meadow's flowers.
+local open, driven, patches = 0, 0, 0
+for x = 0, 39 do
+	for z = 0, 39 do
+		for level = 1, Cover.MEADOW do
+			local patch = assert(Cover.patch(Vector3.new(x, level, z) :: any), "A carpet is always asked about")
+			patches += 1
+			local size = Cover.litter(patch, "loose")
+			assert(size == nil or size > 0.5 and size < 2, `Stones are not as large as rocks: {size}`)
+			open += if size then 1 else 0
+			driven += if Cover.litter(patch, "road") then 1 else 0
+			assert(Cover.litter(patch, "steep") == nil, "Nothing stays on a cliff")
+			assert(Cover.litter(patch, "meadow") == nil, "No stones between the flowers")
+		end
+		local first = Cover.patch(Vector3.new(x, 0, z) :: any)
+		assert(not first or Cover.litter(first, "loose") == nil, "Plants and single stones stay what they are")
+	end
+end
+assert(open / patches > 0.5 and open / patches < 0.95, `Most open ground has litter, but not all: {open / patches}`)
+assert(driven / patches > 0.15 and driven < open * 0.6, `A road has less of it: {driven / patches}`)
+
 -- Two outside critics on 2026-12-26: from the lifts the tufts were "thin, evenly strewn" specks. The brief for the fix: 70% of
 -- the plants in patches 60 to 150 studs wide, with bare ground between them, and bushes 1.5 to 2 times as large.
 local inPatches, alone, lushSquares, all = 0, 0, 0, 0

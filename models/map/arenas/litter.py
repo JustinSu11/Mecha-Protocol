@@ -1,0 +1,122 @@
+"""What lies on the open ground of a map between the plants: three carpets of small stones, each with bits that only this kind of
+ground has. src/client/GroundCover.luau lays them around the camera, turned and grown differently each time. The ground alone is
+one even color from a lift, and two of its materials meet in a hard line: real ground has stones of all sizes on it, and most of
+them are small (https://en.wikipedia.org/wiki/Desert_pavement).
+"""
+
+import math
+import random
+
+import bmesh
+from mathutils import Vector
+
+import rocks
+from looks import mixed, usual
+
+# What lies between the stones: the kind of its shapes, a material of Roblox and its color. Dry Dock has shells and broken coral,
+# Glacier broken ice, The Crevasse splinters of its crystals, Old Fairground fallen leaves, Watch Hill flints, The Caldera
+# red cinders, and Slag Works rusty scraps.
+BITS = {
+    "dry_dock": ("chip", "Limestone", "#d9b9a4"),
+    "glacier": ("chip", "Glacier", "#b9d3e2"),
+    "crevasse": ("shard", "Slate", "#6b4f94"),
+    "fairground": ("leaf", "Fabric", "#b8682c"),
+    "watch_hill": ("chip", "Limestone", "#c9c4b4"),
+    "caldera": ("chip", "Basalt", "#8a4434"),
+    "slag_works": ("leaf", "CorrodedMetal", "#8a5636"),
+}
+# How wide a carpet is, in studs of the plan: 110 in the game. A stone goes this deep, or it hovers over a hollow.
+WIDE, DEEP = 44, 1.6
+
+
+def around(pick):
+    """A spot of the carpet: in loose groups, and fewer toward the edge, so that no carpet shows where it ends."""
+    far, way = WIDE / 2 * pick.random() ** 0.62, pick.uniform(0, math.tau)
+    return far * math.cos(way), far * math.sin(way) * 0.86
+
+
+def hull(ball, corners):
+    made = bmesh.ops.convex_hull(ball, input=[ball.verts.new(corner) for corner in corners])
+    unused = {v for v in made["geom_interior"] + made["geom_unused"] if isinstance(v, bmesh.types.BMVert)}
+    bmesh.ops.delete(ball, geom=list(unused), context="VERTS")
+
+
+def stone(ball, pick, x, y, size, high=1.0):
+    """A broken stone, wider than high, with its foot in the ground."""
+    way, corners = pick.uniform(0, math.tau), []
+    for i in range(5):
+        turned = way + i * math.tau / 5 + pick.uniform(-0.35, 0.35)
+        out = size * pick.uniform(0.4, 0.58)
+        px, py = x + out * math.cos(turned), y + out * math.sin(turned) * 0.8
+        corners.append(Vector((px, py, high * size * pick.uniform(0.08, 0.3))))
+        corners.append(Vector((x + (px - x) * 0.9, y + (py - y) * 0.9, -DEEP)))
+    for _ in range(3):
+        corners.append(
+            Vector(
+                (
+                    x + size * pick.uniform(-0.24, 0.24),
+                    y + size * pick.uniform(-0.2, 0.2),
+                    high * size * pick.uniform(0.36, 0.6),
+                )
+            )
+        )
+    hull(ball, corners)
+
+
+def bit(ball, pick, kind, x, y):
+    size, way = pick.uniform(0.7, 1.7), pick.uniform(0, math.tau)
+    if kind == "shard":  # a splinter of a crystal, leaning out of the ground
+        lean = Vector((math.cos(way), math.sin(way), pick.uniform(0.7, 1.6))).normalized()
+        side = lean.cross(Vector((0, 0, 1))).normalized()
+        other, foot = lean.cross(side), Vector((x, y, -DEEP))
+        ring = [side * (math.cos(a) * size * 0.3) + other * (math.sin(a) * size * 0.3) for a in (0, 1.4, 2.6, 3.9, 5.2)]
+        long = size * 1.3 + DEEP
+        hull(
+            ball,
+            [foot + r for r in ring]
+            + [foot + lean * long + r * 0.8 for r in ring]
+            + [foot + lean * (long + size * 0.6)],
+        )
+        return
+    if kind == "chip":  # what broke off something: flatter than the stones
+        stone(ball, pick, x, y, size * 1.15, 0.6)
+        return
+    # A flat piece that lies on one edge: a leaf, or a scrap of metal.
+    corners = []
+    for i in range(6):
+        turned = way + i * math.tau / 6
+        out = size * (pick.uniform(0.35, 0.62) if i % 3 else 0.9)
+        px, py = out * math.cos(turned), out * math.sin(turned) * 0.75
+        lift = (px * math.cos(way) + size * 0.6) * 0.45
+        corners += [Vector((x + px, y + py, lift + 0.06 * size)), Vector((x + px * 0.9, y + py * 0.9, lift - 0.4))]
+    hull(ball, corners)
+
+
+def carpets(name):
+    """Three carpets as (name, [(thing, material, color)]). The stones have the color of the map's loose rocks."""
+    kind, material, color = BITS[name]
+    color = mixed(color, usual(name)["road"], 0.3)  # or they look like confetti
+    made = []
+    for k in range(3):
+        pick = random.Random(910 + k)
+        stones, bits = bmesh.new(), bmesh.new()
+        for i in range(62):
+            size = pick.uniform(2.9, 4.4) if i < 3 else pick.uniform(1.5, 2.6) if i < 17 else pick.uniform(0.7, 1.4)
+            stone(stones, pick, *around(pick), size)
+        heaps = [around(pick) for _ in range(6)]
+        for i in range(26 if kind == "shard" else 44):
+            hx, hy = heaps[i % 6]
+            spread = pick.uniform(0, 5) ** 1.1
+            way = pick.uniform(0, math.tau)
+            bit(bits, pick, kind, hx + spread * math.cos(way), hy + spread * math.sin(way))
+        title = f"Litter{k + 1}"
+        made.append(
+            (
+                title,
+                [
+                    (rocks.finished(f"{title}_stones", stones), "Rock", usual(name)["loose"]),
+                    (rocks.finished(f"{title}_{kind}", bits), material, color),
+                ],
+            )
+        )
+    return made

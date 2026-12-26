@@ -14,7 +14,7 @@ local GroundCover = {}
 -- Patches stand while the camera is this close, in studs, and go away this much farther out. From farther away a tuft is less
 -- than two pixels high, so nobody sees it come. Phones show fewer.
 local NEAR, PHONE_NEAR, STAYS = 1500, 650, 170
--- The carpet of a meadow ends here, and phones have none.
+-- The carpet of a meadow and the litter on open ground end here, and phones have none.
 local MEADOW_NEAR = 1000
 -- How many squares one frame may look at. Each costs up to five rays.
 local LOOKS = 10
@@ -59,6 +59,7 @@ local function build(
 	plants: { Model },
 	stones: { Model },
 	meadow: { Model },
+	litter: { Model },
 	params: RaycastParams
 ): (Model | boolean)?
 	local patch = Rules.patch(cell)
@@ -77,10 +78,17 @@ local function build(
 		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
-	if grows == nil or isOnLift(at) then
+	local kinds = if patch.isMeadow then meadow elseif grows then plants else stones
+	if grows == nil then
+		local lies = Rules.litter(patch, ground)
+		if not lies then
+			return false
+		end
+		kinds, size = litter, lies
+	end
+	if isOnLift(at) then
 		return false
 	end
-	local kinds = if patch.isMeadow then meadow elseif grows then plants else stones
 	if #kinds == 0 then
 		return false
 	end
@@ -116,11 +124,14 @@ end
 function GroundCover.start()
 	-- A place without the new arena has none.
 	local templates = ReplicatedStorage:WaitForChild("GroundCover", math.huge) :: Instance
-	local plants: { Model }, stones: { Model }, meadow: { Model } = {}, {}, {}
+	local plants: { Model }, stones: { Model }, meadow: { Model }, litter: { Model } = {}, {}, {}, {}
 	for _, model in templates:GetChildren() do
 		if model:IsA("Model") then
-			local isMeadow = string.match(model.Name, "^Meadow") ~= nil
-			table.insert(if isMeadow then meadow elseif model:GetAttribute("Grows") then plants else stones, model)
+			local carpet = if string.match(model.Name, "^Meadow")
+				then meadow
+				elseif string.match(model.Name, "^Litter") then litter
+				else nil
+			table.insert(carpet or if model:GetAttribute("Grows") then plants else stones, model)
 		end
 	end
 	local function byName(a: Model, b: Model): boolean
@@ -129,6 +140,7 @@ function GroundCover.start()
 	table.sort(plants, byName)
 	table.sort(stones, byName)
 	table.sort(meadow, byName)
+	table.sort(litter, byName)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain }
@@ -163,7 +175,7 @@ function GroundCover.start()
 							table.insert(steps, Vector3.new(x, -more, z))
 						end
 					end
-					if #meadow > 0 and near == NEAR and away <= MEADOW_NEAR then
+					if #meadow + #litter > 0 and near == NEAR and away <= MEADOW_NEAR then
 						for more = 1, Rules.MEADOW do
 							table.insert(steps, Vector3.new(x, more, z))
 						end
@@ -200,7 +212,7 @@ function GroundCover.start()
 				left -= 1
 				-- The hangar stands on ground of its own.
 				local isInside = (flat(cell) * Rules.CELL - flat(middle)).Magnitude < wide
-				local made = if isInside then build(cell, position.Y, plants, stones, meadow, params) else false
+				local made = if isInside then build(cell, position.Y, plants, stones, meadow, litter, params) else false
 				if typeof(made) == "Instance" then
 					made.Parent = folder
 				end

@@ -403,6 +403,27 @@ def blunt(height, slope):
     )
 
 
+def without_stubs(height, wide=100, high=10):
+    """The land without the few lumps that stand alone on level ground, less than `wide` across: what was left of a ridge looked
+    like a dark tooth in front of a lift."""
+    level = ndimage.grey_opening(height, (wide // open_ground.CELL + 1,) * 2)
+    over = height - level
+    lumps, _ = ndimage.label(over > high / 2)
+    height, gone = height.copy(), 0
+    for number, (rows, columns) in enumerate(ndimage.find_objects(lumps), 1):
+        around = tuple(slice(max(0, side.start - 4), side.stop + 4) for side in (rows, columns))
+        lump = lumps[around] == number
+        tall = over[around][lump].max()
+        foot = ndimage.binary_dilation(lump, iterations=3)
+        beside = height[around][foot & ~ndimage.binary_dilation(lump)]
+        if max(rows.stop - rows.start, columns.stop - columns.start) * open_ground.CELL <= wide and tall >= high:
+            if np.ptp(beside) < max(8, 0.35 * tall):
+                height[around][foot] = np.minimum(height[around][foot], np.median(beside))
+                gone += 1
+    print(gone, "lone lumps taken off")
+    return height
+
+
 def rolling(name, height, slope, second, pads, sites):
     """The land with low waves on its open ground, up to about 25 studs of the game. Roblox draws a stripe wherever a slope reaches
     the next of its cells, so an even hill looked like a contour map. On uneven ground the stripes break up, and a low sun gives
@@ -444,7 +465,7 @@ def main(name):
         second = cracked(second)
     if name == "dry_dock":
         second = drifted(second)
-    height, slope = blunt(height, ground["slope"])
+    height, slope = blunt(without_stubs(height), ground["slope"])
     pads = np.load(run + "pads.npy")
     # Roblox draws ice with raised splinters, and those came up through the floor of a lift.
     axis = np.linspace(-3200, 3200, len(height))
