@@ -76,9 +76,9 @@ local function isClear(frame: CFrame, half: Vector3, high: number, boxes: Overla
 	return true
 end
 
--- `half` is half the size of a lift with its shaft. Takes a few seconds, spread over many frames.
--- Every place stands on the highest ground under it.
-function LiftSites.find(yard: Model, half: Vector3): { CFrame }
+-- `half` is half the size of a lift with its shaft, and `needed` is how many lifts there are. Takes a few seconds, spread over
+-- many frames. Every place stands on the highest ground under it.
+function LiftSites.find(yard: Model, half: Vector3, needed: number): { CFrame }
 	local apothem = yard:GetAttribute("ArenaApothem")
 	assert(typeof(apothem) == "number", "Missing SoloYard.ArenaApothem")
 	local arena, ground = yard:FindFirstChild("Arena"), yard:FindFirstChild("Foundations")
@@ -95,13 +95,16 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 	local middle = Arenas.frame(yard)
 	local random = Random.new()
 	local sites: { CFrame } = {}
+	local prepared = 0
 	started = os.clock()
-	local function try(x: number, z: number, turn: number)
+	local function try(x: number, z: number, turn: number): boolean
 		local frame = middle * CFrame.new(x, 0, z) * CFrame.Angles(0, turn, 0)
 		local high = level(frame, room, rays)
 		if high and isClear(frame, room, high, boxes) then
 			table.insert(sites, frame * CFrame.new(0, high, 0))
+			return true
 		end
+		return false
 	end
 	-- Most of the ground rolls, so a random place is rarely level. The marked ones are only just big enough for a lift
 	-- that stands square on them.
@@ -110,12 +113,18 @@ function LiftSites.find(yard: Model, half: Vector3): { CFrame }
 			local offset = middle:ToObjectSpace(pad.CFrame)
 			if offset.X ^ 2 + offset.Z ^ 2 <= reach * reach then
 				local yaw = math.atan2(-offset.LookVector.X, -offset.LookVector.Z)
-				local quarters = if pad:GetAttribute(FACES)
-					then 0
-					else math.round((math.atan2(offset.X, offset.Z) - yaw) / (math.pi / 2))
-				try(offset.X, offset.Z, yaw + quarters * math.pi / 2)
+				local faces = pad:GetAttribute(FACES)
+				local quarters = if faces then 0 else math.round((math.atan2(offset.X, offset.Z) - yaw) / (math.pi / 2))
+				if try(offset.X, offset.Z, yaw + quarters * math.pi / 2) and faces then
+					prepared += 1
+				end
 			end
 		end
+	end
+	-- A map that says which way its lifts face has built something to see in front of each, and a steel frame around it. A lift
+	-- on a random place beside that came up half on the frame, with its back to the view.
+	if prepared >= needed then
+		return sites
 	end
 	for column = -reach, reach, STEP do
 		for row = -reach, reach, STEP do
