@@ -3,9 +3,12 @@
 -- across the map, and puts a sign with the place's name on each. models/map/wrecks.luau makes them and gives each layer a width.
 -- The rules are in `Shared.SiteBeams`.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SiteBeams"))
+local Ui = require(script.Parent:WaitForChild("Ui"))
 
 local SiteBeams = {}
 
@@ -14,6 +17,13 @@ local TAG = "SiteBeam"
 local EVERY = 0.1
 -- A width that is off by less than this share stays as it is.
 local SAME = 0.06
+-- What no sign may lie behind, besides the buttons: the pieces of the fight screen, by the name of their screen. On a phone they
+-- are in the same part of the picture as the signs.
+local PIECES: { [string]: { string } } = {
+	MatchHud = { "MatchPlate", "SquadScores", "LevelAndScrap", "Skip", "PowerPanel" },
+	WeaponBar = { "Kinds" },
+	AbilityDials = { "Dials" },
+}
 -- What the signs say, by the module of the place.
 local NAMES: { [string]: string? } = {
 	ContainerYard = "CONTAINERS",
@@ -149,10 +159,13 @@ type Light = {
 	-- How much larger or smaller than on a screen 900 high its sign is, and whether the name shows beside the icon.
 	size: number,
 	isNamed: boolean?,
+	-- Whether its name had room on the fight screen the last time, and whether the sign stood on its light.
+	isNameClear: boolean,
+	isHome: boolean,
 }
 
 -- A plate in the color of the place with its icon and its name.
-local function sign(foot: BasePart, color: Color3): BillboardGui?
+local function makeSign(foot: BasePart, color: Color3): BillboardGui?
 	local place = foot.Parent and foot.Parent:GetAttribute("ModuleId")
 	local id = if typeof(place) == "string" then place else ""
 	local name = NAMES[id]
@@ -249,11 +262,13 @@ local function read(foot: BasePart): Light
 		layers = layers,
 		ring = ring,
 		color = color,
-		sign = sign(foot, color),
+		sign = makeSign(foot, color),
 		width = 0,
 		strength = -1,
 		isNext = false,
 		size = 1,
+		isNameClear = true,
+		isHome = true,
 	}
 end
 
@@ -300,19 +315,62 @@ local function show(light: Light, distance: number, isNext: boolean, isInside: b
 end
 
 -- The sign with its name, or only its icon.
-local function name(board: BillboardGui, isNamed: boolean)
+local function setNamed(board: BillboardGui, isNamed: boolean)
 	local plate = board:FindFirstChild("Plate") :: Frame
 	local label, icon = plate:FindFirstChild("PlaceName") :: TextLabel, plate:FindFirstChild("Icon") :: Frame
 	label.Visible = isNamed
 	icon.Position = if isNamed then UDim2.new(0, 8, FREE, 0) else UDim2.fromScale(FREE, FREE)
 end
 
+-- Whether a player sees it, with everything it is in.
+local function isShown(item: GuiObject): boolean
+	local at: Instance? = item
+	while at and not at:IsA("LayerCollector") do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		end
+		at = at.Parent
+	end
+	return at ~= nil and at:IsA("LayerCollector") and at.Enabled
+end
+
+-- Where the pieces of the fight screen and its buttons are now, counted from the top left corner of the 3D view, as signs are.
+local function readScreen(playerGui: Instance, camera: Camera): { Rules.Box }
+	local boxes: { Rules.Box } = {}
+	local corner = GuiService:GetGuiInset()
+	local function add(item: Instance?)
+		if not item or not item:IsA("GuiObject") or item.AbsoluteSize.X <= 0 or not isShown(item) then
+			return
+		end
+		local low = item.AbsolutePosition + corner
+		local high = low + item.AbsoluteSize
+		local box: Rules.Box = { left = low.X, right = high.X, top = low.Y, bottom = high.Y }
+		local isMark = item:FindFirstAncestor("Crosshair") ~= nil
+		table.insert(boxes, if isMark then Rules.aim(box, camera.ViewportSize.Y) else box)
+	end
+	for screen, names in PIECES do
+		local gui = playerGui:FindFirstChild(screen)
+		for _, name in names do
+			add(gui and gui:FindFirstChild(name, true))
+		end
+	end
+	local feed = playerGui:FindFirstChild("KillFeed")
+	for _, line in if feed then feed:GetChildren() else {} do
+		add(line)
+	end
+	for _, control in CollectionService:GetTagged(Ui.CONTROL) do
+		add(control)
+	end
+	return boxes
+end
+
 -- `x` and `y` are where the foot of a sign is on the screen.
 type Shown = { light: Light, board: BillboardGui, far: number, x: number, y: number }
 
--- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones. Only the first few have a
--- name.
-local function arrange(lights: { [Instance]: Light }, camera: Camera)
+-- Keeps the signs apart, on the screen and clear of the fight screen, whose pieces are `pieces`. The next place's sign comes first,
+-- then the closest ones. Only the first few have a name, and only where it has room. Without a free spot close by a sign goes away, and
+-- its light stays.
+local function arrange(lights: { [Instance]: Light }, camera: Camera, pieces: { Rules.Box })
 	local screen = camera.ViewportSize
 	local signs: { Shown } = {}
 	for _, light in lights do
@@ -321,9 +379,9 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 			local at = camera:WorldToViewportPoint(light.foot.Position + board.StudsOffsetWorldSpace)
 			local isSeen = at.Z > 0 and at.X >= 0 and at.X <= screen.X
 			-- Not `Enabled`, which `show` sets: the two would switch it back and forth.
-			local plate = board:FindFirstChild("Plate") :: Frame
-			plate.Visible = isSeen
-			if isSeen then
+			if not isSeen then
+				(board:FindFirstChild("Plate") :: Frame).Visible = false
+			else
 				local far = if light.isNext then 0 else at.Z
 				table.insert(signs, { light = light, board = board, far = far, x = at.X, y = at.Y })
 			end
@@ -332,22 +390,33 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 	table.sort(signs, function(a: Shown, b: Shown)
 		return a.far < b.far
 	end)
-	local spots: { Rules.Sign } = {}
-	for index, sign in signs do
-		local light, isNamed = sign.light, index <= Rules.NAMED
+	local spots: { Rules.Sign }, wasHome: { boolean } = {}, {}
+	for index, shown in signs do
+		local light = shown.light
+		local function spot(width: number): Rules.Sign
+			local wide = math.round(width * light.size)
+			local high = math.round(SIGN * light.size)
+			return { x = Rules.column(shown.x, wide, screen.X), y = shown.y, wide = wide, high = high }
+		end
+		local whole = spot(shown.board:GetAttribute("Wide") :: number)
+		light.isNameClear = Rules.isClear(whole, pieces, light.isNameClear)
+		local isNamed = index <= Rules.NAMED and light.isNameClear
 		if light.isNamed ~= isNamed then
 			light.isNamed = isNamed
-			name(sign.board, isNamed)
+			setNamed(shown.board, isNamed)
 		end
-		local wide = if isNamed then sign.board:GetAttribute("Wide") :: number else SIGN
-		wide = math.round(wide * light.size)
-		spots[index] =
-			{ x = Rules.column(sign.x, wide, screen.X), y = sign.y, wide = wide, high = math.round(SIGN * light.size) }
+		spots[index], wasHome[index] = if isNamed then whole else spot(SIGN), light.isHome
 	end
-	for index, y in Rules.rows(spots, screen.Y) do
-		local spot, sign = spots[index], signs[index]
-		sign.board.Size = UDim2.fromOffset(spot.wide, spot.high)
-		sign.board.SizeOffset = Vector2.new((spot.x - sign.x) / spot.wide, (spot.y - y) / spot.high)
+	local rows = Rules.rows(spots, screen.Y, pieces, wasHome)
+	for index, shown in signs do
+		local spot, y = spots[index], rows[index]
+		local plate = shown.board:FindFirstChild("Plate") :: Frame
+		plate.Visible = y ~= nil
+		shown.light.isHome = y == shown.y
+		if y then
+			shown.board.Size = UDim2.fromOffset(spot.wide, spot.high)
+			shown.board.SizeOffset = Vector2.new((spot.x - shown.x) / spot.wide, (spot.y - y) / spot.high)
+		end
 	end
 end
 
@@ -365,10 +434,12 @@ function SiteBeams.start()
 	for _, foot in CollectionService:GetTagged(TAG) do
 		add(foot)
 	end
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local pieces: { Rules.Box } = {}
 	RunService.PreRender:Connect(function()
 		local camera = workspace.CurrentCamera
 		if camera then
-			arrange(lights, camera)
+			arrange(lights, camera, pieces)
 		end
 	end)
 	local nextOne: Instance? = nil
@@ -382,6 +453,7 @@ function SiteBeams.start()
 				nearest = math.min(nearest, distances[foot])
 			end
 			nextOne = Rules.next(distances, nextOne)
+			pieces = if Rules.isInside(nearest) then readScreen(playerGui, camera) else {}
 			for foot, light in lights do
 				show(light, distances[foot], foot == nextOne, Rules.isInside(nearest), camera.ViewportSize.Y)
 			end
