@@ -576,9 +576,8 @@ def spill(land, wet, yards, taken):
     stains[(np.abs(noise(130, 71) + noise(34, 72) * 0.22) < 0.035) & (noise(420, 92) > 0.45)] = arena_export.CRUST
     oily = noise(560, 73) + noise(160, 74) * 0.2 + wander + np.clip(1 - away / 260, 0, 1) * 1.1
     stains[oily > 1.15] = arena_export.PATCH
-    stains[oily > 1.4] = arena_export.GRAVEL
-    # Small fields of gravel and of broken crust all over, so no wide stretch is bare.
-    stains[(noise(90, 93) + noise(28, 94) * 0.35 > 0.78) & (stains == 0)] = arena_export.GRAVEL
+    # Small soft fields all over, so no wide stretch is bare. Dark gravel there looked like puddles.
+    stains[(noise(90, 93) + noise(28, 94) * 0.35 > 0.78) & (stains == 0)] = arena_export.PATCH
     stains[(noise(75, 95) + noise(20, 96) * 0.4 > 0.85) & (stains == 0)] = arena_export.PATCH
     random = np.random.default_rng(83)
     downhill = np.gradient(ndimage.gaussian_filter(away, 6), CELL)
@@ -612,7 +611,7 @@ def spill(land, wet, yards, taken):
                 core[window] |= far < 1
                 fringe[window] |= far < 1.8
     stains[fringe] = arena_export.PATCH
-    stains[core] = arena_export.GRAVEL
+    stains[core] = arena_export.PATCH
     # The acid dried to a crust of sulfur salt all along its banks.
     stains[away < 24 + noise(46, 90) * 9 + noise(13, 91) * 5] = arena_export.CRUST
 
@@ -651,13 +650,25 @@ def spill(land, wet, yards, taken):
     heaps = []
     for row, column in spots:
         x, y = (float(arena_places.AXIS[v]) for v in (column, row))
-        if len(heaps) == 46:
+        if len(heaps) == 90:
             break
-        if math.hypot(x, y) > 2400 or any(math.dist((x, y), other) < 260 for other in heaps):
+        if math.hypot(x, y) > 2400 or any(math.dist((x, y), other) < 180 for other in heaps):
             continue
         heaps.append((x, y))
         window, east, north = cells_near(x, y, 110)
         floor(window, np.hypot(east, north) - 36)
+    # A town or a stop doesn't stand alone: up to three heaps lie around it.
+    cell = lambda v: int(np.clip((v + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1))
+    for x, y, _, left, front, right, back in yards:
+        far, found = max(-left, -front, right, back) + 45, 0
+        for k in range(12):
+            way = k * 2.4 + x
+            a, b = x + (far + 9 * (k % 3)) * math.cos(way), y + (far + 9 * (k % 3)) * math.sin(way)
+            if found < 3 and free[cell(b), cell(a)] and all(math.dist((a, b), other) > 55 for other in heaps):
+                heaps.append((a, b))
+                found += 1
+                window, east, north = cells_near(a, b, 80)
+                floor(window, np.hypot(east, north) - 26)
     return stains, heaps
 
 
@@ -1239,11 +1250,12 @@ def fill(name, land, kinds):
         heap(places, x, y, random)
     if name == "slag_works":
         broken_banks(places, wet & liquid, second, disks(around_lifts, 20) | (land["road"] > ROAD_EDGE), random)
-        # The burnt trees in unlike sizes.
+        # The burnt trees in unlike sizes and in four shapes: the landmark's file has them.
         for thing in fixed:
             if thing["kind"] == "tree":
                 x, y = thing["at"][:2]
-                thing["scale"] = [(0.12, 0.17, 0.23, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 4]] * 3
+                thing["scale"] = [(0.12, 0.16, 0.2, 0.24, 0.28)[int(abs(x * 7.3 + y * 3.1)) % 5]] * 3
+                thing["piece"] = f"Tree:burnt:{(0, 0, 1, 1, 2, 3)[int(abs(x * 2.9 + y * 5.7)) % 6]}"
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
     if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields

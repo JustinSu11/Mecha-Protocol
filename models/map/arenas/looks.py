@@ -350,7 +350,7 @@ def own_kinds(name):
             # Sulfur dried along the acid and in the cracks of the ground, as at Dallol.
             8: ("Sandstone", mixed(ground, "#c4a63e", 0.55)),
             # Pure oil in patches on the pale ash looked like the coat of a cow.
-            9: ("Cobblestone", mixed(ground, oily, 0.14)),
+            9: ("Cobblestone", mixed(ground, oily, 0.06)),
         }
     if name == "caldera":
         # One dark gray in three small steps (ash() in lava.py). A burnt red one looked like camouflage.
