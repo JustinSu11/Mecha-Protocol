@@ -65,7 +65,16 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** read, [InMotionAudio ARC](https://sonniss.com/sound-effects/arc/). The designer turns coil recordings into isolated zaps, crackle and sustained buzz.
 - **Reference:** measured, [sparks of a welder](https://www.youtube.com/watch?v=xdr2IPoPMnQ), 0:00: 15 bursts in 5 s, never evenly spaced (0.13 to 0.43 s apart), each 0.12 to 0.56 s long, 0/4/18/78, strongest at 4,590, 1,710 and 3,490 Hz. Take the rhythm, not the brightness
 - **Reference:** measured, [the click of an empty gun](https://www.youtube.com/watch?v=sr6p9_w3ogI), 0:00: two clicks 0.12 s apart, each 0.1 s, 0/1/32/67, strongest at 2,040, 2,740 and 6,230 Hz. Too bright for Justin as it is
-- **Idea:** Contrast a mechanical stop with an electrical sputter that cuts out before the weapon can fire.
+- **Built on:** [Welder sparks](https://www.youtube.com/watch?v=xdr2IPoPMnQ), 0.8 s
+- **Idea:** Match the irregular timing of a short while keeping the bright crackle low.
+- **Prompt:** Stuttering midrange motor straining in an electrical fault, uneven low raspy buzz and soft gritty crackle together, current cuts off quickly after a third of a second. Muffled by steel. No high spark hiss. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Jammed-g-1.wav). Folded to mono, trimmed at 0.026 s, faded the edges and set linear gain for a 0.35 s Vorbis export. No EQ.
+- **Ours:** `Jammed-g-1.ogg` One 0.32 s burst. Whole 13/74/10/2, -20 dB above 6 kHz, peaks at 234, 469 and 117 Hz.
+- **Critic:** passed for take 1 against the 0.30 s rhythm target. This one has a more continuous motor buzz than take 2.
+- **Prompt:** A short broken brrzzzt from a damaged industrial machine. An electromagnetic relay chatters erratically over a low buzzy hum and cuts off in a third of a second. Rough and muffled, close, little treble. No speech. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Jammed-g-2.wav). I folded to mono, cut at 0.032 s, cut below 180 Hz by 6 dB, raised 200 to 3000 Hz by 6 dB and cut 3000 to 20000 Hz by 5 dB, faded the edges and set linear gain before the 0.35 s Vorbis export.
+- **Ours:** `Jammed-g-2.ogg` Two bursts at 0.03 and 0.19 s. Combined decay 0.31 s. Whole 82/12/4/2, -18 dB above 6 kHz, peaks 141, 281 and 47 Hz.
+- **Critic:** passed for take 2. The welder supplies rhythm only. Both 0.15 s bursts and the spacing fit the measured range.
 
 ### Spotted
 
@@ -92,7 +101,10 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Critic:** passed for take 1 on the first try with the corrected reference. The reviewer used the requested 0.9 s duration for the decay tolerance.
 - **Made with:** Codex's sound generator, identical prompt for take 2. Original [WAV](raw/Hit-g-2.wav). Folded to mono, trimmed at 0.024 s, cut below 180 Hz by 2 dB, raised 800 to 3000 Hz by 3 dB and 3000 to 20000 Hz by 4 dB. Edge fades and linear gain before the 0.9 s Vorbis export.
 - **Ours:** `Hit-g-2.ogg` Down 20 dB after 0.80 s. Whole 71/17/7/4, treble -17 dB, strongest at 70, 234 and 773 Hz. Start 17% and 4%, ring 0%.
-- **Critic:** passed on the replacement for take 2. Take 3 is pending.
+- **Critic:** passed on the replacement for take 2.
+- **Made with:** Codex's sound generator, identical prompt for take 3. Original [WAV](raw/Hit-g-3.wav). Folded to mono, trimmed at 0.079 s, cut 45 to 105 Hz by 6 dB, 185 to 240 Hz by 3 dB, 800 to 3000 Hz by 2 dB and 3000 to 20000 Hz by 3 dB. Edge fades and linear gain before the 0.9 s Vorbis export.
+- **Ours:** `Hit-g-3.ogg` Down 20 dB in 0.62 s. Whole 52/34/9/4, treble -17 dB. Peaks at 70, 211 and 141 Hz. Start 25% and 9%, ring 15%.
+- **Critic:** passed on the replacement for take 3 using the 0.6 to 1.2 s range.
 
 ### HeavyHit
 
@@ -125,7 +137,12 @@ Previous G version, returned by Justin.
 - **Reference:** read, [Battlefield 1 team](https://www.asoundeffect.com/battlefield-1-sound/). Reflections and fragments falling nearby communicate scale after the concussion.
 - **Reference:** read, [Mortar catalog](https://blanksound.org/category/mortar). The ten-second shot and explosion listing includes both events. Locate the second before measuring. Recording provenance is unclear.
 - **Reference:** measured, [an incoming mortar shell](https://www.youtube.com/watch?v=0Q8zA4Ja2qg), 0:02: it whistles for 1 s at 2,230 and 2,670 Hz, then lands at 3.12 s, 22/42/35/1 at 70, 492 and 750 Hz. After 0.13 s 56/33/11/0, after 0.45 s 94/4/2/0 at 47 Hz and 16 dB quieter. It gets darker all the way, but it is over after 1 s and ours carries for 4
-- **Idea:** Start at ground impact since MortarFall covers approach. Compare a sparse stone fall with an exposed low rolling decay. Let both fall continuously over four seconds.
+- **Built on:** [Incoming mortar](https://www.youtube.com/watch?v=0Q8zA4Ja2qg), 3.2 s
+- **Idea:** Keep the impact and follow the falling stones and echoes through the four-second tail.
+- **Prompt:** Huge artillery impact in a rock quarry. A sharp powerful gunpowder bang, then a sustained loud rolling avalanche of gravel and boulders with thunderous deep echoes for almost four seconds. Full midrange body, distant diffused perspective, no whistle. Deep 70 Hz rumble. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/MortarBurst-g.wav). I folded to mono, cut at 0.364 s, cut below 180 Hz by 6 dB, raised 600 to 3000 Hz by 6 dB and 3000 to 20000 Hz by 5 dB, faded the edges and set linear gain before the 4 s Vorbis export.
+- **Ours:** `MortarBurst-g.ogg` One blast at 0.03 s. Initial event 1.42 s, then rolling echoes through 2.84 s. Combined 42/39/18/1, -24 dB above 6 kHz, peaks 70, 164 and 234 Hz. Start 17% and 3%, ring 0%.
+- **Critic:** passed with the requested long rumble. The 70 Hz peak matches the measured landing.
 
 ### Blink
 
@@ -158,7 +175,12 @@ Previous G version, returned by Justin.
 - **Reference:** read, [Overwatch hit confirmation](https://www.pcgamer.com/overwatchs-hit-sound-effect-is-apparently-powered-by-beer/). A shortened bottle opening provided a distinct attack independent of weapon type.
 - **Reference:** measured, [a match in Robocraft](https://www.youtube.com/watch?v=Hi3TmTj7DIg), 5:54: 15 hits, each compared with the 0.4 s before it. The white number shows up first. About 0.15 s later a low thud rises 3 to 5 dB out of the fight, from 100 to 315 Hz and most at 125 and 250 Hz, for 0.3 s, with a small click (2 dB) at 2,000 to 2,500 Hz. What it adds is 58/27/11/4. The clearest ones are at 531.2 and 534.05 s, more at 354.0, 379.3, 380.0, 381.2 and 541.0 s
 - **Reference:** measured, [the hit marker in Overwatch](https://www.youtube.com/watch?v=-KkysSuEZSQ), 0:00: a tick of 0.13 s at 1,055 to 1,195 Hz, 6/20/52/22
-- **Idea:** Compare a tiny pressure pop with a sharper tick. Check twelve triggers per second so overlapping 0.12 s cues stay clean.
+- **Built on:** [Robocraft](https://www.youtube.com/watch?v=Hi3TmTj7DIg), 5:54
+- **Idea:** Confirm the hit with one short knock that leaves room for the next shot.
+- **Prompt:** Dry close recording of one brief compact punch into a steel car door covered with thick cloth. A firm low knock and tiny metallic crunch at once, tight and light, fades instantly in a tenth of a second. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/HitMark-g.wav). I folded to mono, cut at 0.019 s, cut below 170 Hz by 4 dB, raised 200 to 800 Hz by 2 dB and 800 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.12 s Vorbis export.
+- **Ours:** `HitMark-g.ogg` At 0.02 s, down 20 dB in 0.07 s. Whole 50/41/8/0 with peaks at 188, 47 and 727 Hz. Above 6 kHz measures -30 dB. Start 5% and 0%.
+- **Critic:** passed by measurement. The 188 Hz peak falls within a quarter of 250 Hz. Too short for a ring measurement. No isolated reference treble.
 
 ### Kill
 
