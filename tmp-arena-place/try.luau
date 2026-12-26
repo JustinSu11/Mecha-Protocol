@@ -642,5 +642,11 @@ end, function()
 	root.Leftover:Destroy()
 end)
 expect("done", "ARENA OK")
-assert(#storage:GetChildren() == 1 and #storage.ScrapyardKit:GetChildren() == 2, "something is left in ServerStorage")
+assert(#storage:GetChildren() == 1, "something is left in ServerStorage")
+local left = {}
+for _, item in storage.ScrapyardKit:GetChildren() do
+	table.insert(left, item.Name)
+end
+table.sort(left)
+assert(table.concat(left, " ") == "BlastWall Modules Trails", `the kit holds {table.concat(left, " ")}`)
 print("ok: the arena goes in, comes out again, and leaves nothing behind")
