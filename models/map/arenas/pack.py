@@ -477,8 +477,8 @@ def looks(name):
     out = {"id": name.title().replace("_", "")}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        # Along a flat shore the bed shows beside the water. In the water's color it was a row of teal teeth, so it's wet earth.
-        kinds[arena_export.SECOND] = SECOND[kind], shaded(road, 0.7) if kind == "water" else color
+        # Along a flat shore the bed shows beside the water. In the color of the water it was a row of teal teeth, so it's wet earth.
+        kinds[arena_export.SECOND] = SECOND[kind], shaded(road, 0.7) if kind in ("water", "acid") else color
         if kind in ("water", "acid"):
             # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows. Water on
             # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber pale. Metal keeps its color (ACID_TONES).
