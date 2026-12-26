@@ -98,7 +98,7 @@ def shared():
     has = first()
     write(
         {name: has[name] for name in ("shapes", "BeamsRules", "BeamsClient")},
-        {name: has[name] for name in ("meshes", "screen1", "screen2", "screen3", "screen4")},
+        {name: has[name] for name in ("meshes", "screen1", "screen2", "screen3", "screen4", "crowd")},
     )
 
 

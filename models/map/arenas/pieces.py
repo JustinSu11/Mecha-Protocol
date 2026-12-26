@@ -39,7 +39,7 @@ class Tree:
 
     def __init__(self, kind, index):
         self.kind, self.index, self.name = kind, index, f"Tree{kind.title()}{index + 1}"
-        self.solid, self.spots, self.props, self.rocks = [], [], [], []
+        self.solid, self.spots, self.props, self.rocks, self.hills = [], [], [], [], []
         self.ground = self.beam = None
 
     def objects(self):

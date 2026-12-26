@@ -148,6 +148,7 @@ class Places:
     def __init__(self, land, grid=None):
         """`grid` is where the biggest mech can't go before that, as mixes.py sees it."""
         self.land, self.fixed, self.circles, self.grid = land, [], [], grid
+        self.closed = land.closed  # what put_cliffs() may only make a little smaller
 
     add = arena_places.Places.add
 
@@ -811,8 +812,9 @@ def fill(name, land, kinds):
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     plantable = dry & ~wet
-    if name == "crevasse":  # no tufts on the narrow ledges of the walls, where they seem to hang in the cliff
-        plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < 20
+    # No tufts on the narrow ledges and rims of cliffs, where they seem to hang in the air. The Crevasse is all narrow valleys.
+    most = 20 if name == "crevasse" else 30
+    plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < most
     arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=plantable)
     put_edges(name, places, land["faces"], kind, plantable)
     # Nobody leaves footprints in ice. Salt takes them.

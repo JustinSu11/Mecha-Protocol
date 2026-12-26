@@ -200,10 +200,14 @@ local function screens(arena, ids)
 	for index = 1, 4 do
 		new[tostring(ids[`StadiumScreen{index}`])] = ServerStorage[SHELF]:FindFirstChild(`StadiumScreen{index}`)
 	end
-	local count = 0
+	local count, crowd =
+		0, assert(ServerStorage[SHELF]:FindFirstChild("StadiumCrowd"), "the shared pieces have no crowd")
 	for _, look in arena:GetDescendants() do
-		local picture = look:IsA("SurfaceAppearance") and new[string.match(look.ColorMap, "%d+$")]
-		if picture then
+		local id = look:IsA("SurfaceAppearance") and string.match(look.ColorMap, "%d+$")
+		local picture = id and new[id]
+		if id == tostring(ids.StadiumCrowd) then
+			look.ColorMapContent = crowd.TextureContent
+		elseif picture then
 			local part = look.Parent
 			look:Destroy()
 			part.TextureContent = picture.TextureContent
@@ -223,14 +227,14 @@ local function build()
 			part.Parent = shelf
 		end
 		shelf.Parent = ServerStorage
-		for index = 1, 4 do
-			local packed = EncodingService:Base64Decode(buffer.fromstring(text(`screen{index}`)))
+		for name, picture in { screen1 = 1, screen2 = 2, screen3 = 3, screen4 = 4, crowd = "Crowd" } do
+			local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
 			local size = Vector2.new(1024, 1024)
 			local image = AssetService:CreateEditableImage({ Size = size })
 			local pixels = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 			image:WritePixelsBuffer(Vector2.zero, size, pixels)
 			local part = Instance.new("MeshPart")
-			part.Name = `StadiumScreen{index}`
+			part.Name = if picture == "Crowd" then "StadiumCrowd" else `StadiumScreen{picture}`
 			part.TextureContent = Content.fromObject(image)
 			part.Parent = shelf
 		end

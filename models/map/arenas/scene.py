@@ -848,7 +848,7 @@ def things():
     def make(name):
         nonlocal boulder
         if name in W.MODULES:
-            return take(W.MODULES[name])
+            return take(lambda: W.whole(W.MODULES[name]()))
         if name in W.FIXED:
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
