@@ -1406,7 +1406,8 @@ def groves(trees):
         trees[index]["at"][:2] = [round(float(v), 2) for v in spot]
 
 
-# One rock less stands at each of these: with them, wrecks shut in the lift at (-120, 1960) in 34 of 40 matches (mixes.py).
+# These two great rocks go again: with them, wrecks shut in the lift at (-120, 1960) in 34 of 40 matches (mixes.py). They go last,
+# because everything after cover_rocks() is placed by chance and would lie somewhere else without them.
 NARROW = ((-432.4, 1733), (-407.4, 1749.3))
 
 
@@ -1443,8 +1444,7 @@ def cover_rocks(land, robots, solids, fixed):
                     random.uniform(0, 6.28), 4, "Z"
                 )
                 entry = S.entry(f"Boulder{int(random.integers(1, 7))}", frame, "boulder", (much, much, much * tall))
-                if min(math.dist((u, v), spot) for spot in NARROW) > 10:
-                    fixed.append(entry | {"cover": True})
+                fixed.append(entry | {"cover": True})
     print("watch_hill", len(rows), "great rocks for cover in front of the lifts")
 
 
@@ -2109,6 +2109,9 @@ def fill(name, land, kinds):
         boulders = [(*t["at"][:2], t["scale"][0]) for t in fixed if t["piece"].startswith("Boulder")]
         trees = [t["at"][:2] for t in fixed + groves if t["kind"] == "tree"]
         chalk_green(places, ground, kind, dry & ~wet, boulders, trees)
+        fixed = [t for t in fixed if min(math.dist(t["at"][:2], spot) for spot in NARROW) > 3]
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
     # Past the rim there is no ground in Roblox, and wrecks.luau stops at a stone with none under it.
     places.fixed = [thing for thing in places.fixed if math.hypot(thing["at"][0], thing["at"][2]) < RADIUS - 60]
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
