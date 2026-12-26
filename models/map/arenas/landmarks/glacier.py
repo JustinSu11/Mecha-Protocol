@@ -15,9 +15,9 @@ CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 34), (12, 242, 2
 FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 
 
-# Snow that the wind left on its back and its crest.
-# The wave is old, clear ice, deeper than the pale cliffs around it, so it's found from everywhere.
-KINDS = {"snow": dict(code="#eaf2f8", rough=0.8, grain=0.1), "rock": dict(code="#1d8fb5")}
+# Snow that the wind left on its back and, as white foam, on the lip that curls over.
+# The wave is old, clear ice, far deeper than the pale cliffs around it, so it's found from everywhere.
+KINDS = {"snow": dict(code="#f2f8fc", rough=0.8, grain=0.1), "rock": dict(code="#08699c")}
 
 
 def wave(w):
@@ -59,11 +59,13 @@ def wave(w):
     broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
     # Closed also where the field ends.
     ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -252 - r.y, r.y - 264])
-    # Snow lies where the ice is flat enough, thick in the middle and thin at its edges.
+    # Snow lies where the ice is flat enough, thick in the middle and thin at its edges. Its lip is white all along, like the foam
+    # of a breaking wave, and most of its back stays bare and blue.
     snow = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     wide = nd.gaussian_filter(smooth, 4)
     flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
-    bare = 0.62 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat
+    foam = smoothstep(0.66, 0.8, done) * smoothstep(120, 200, r.z)
+    bare = 0.8 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat - foam * 1.1
     snow.d = np.maximum.reduce([smooth - 8 + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
     r.d = np.maximum(r.d, ends).astype(np.float32)
     w.stone(r, most=62000)
