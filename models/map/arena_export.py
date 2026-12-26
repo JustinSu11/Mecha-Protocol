@@ -598,14 +598,24 @@ def colors(looks):
 
 def pools(pool, color):
     """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
-    it is and whether it has the second color. Roblox's Z runs south."""
+    it is and whether it has the second color. A map can list more tones than two: each a color, a material and whether its
+    tiles are round, and then each tile names its tone and how far it is turned. Roblox's Z runs south."""
     text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
     if "tiles" in pool:
         tiles = [
-            f"\t\t\t{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g}, {deep * GROW:g}, {hot} }},\n"
-            for x, y, wide, deep, level, hot in pool["tiles"]
+            f"\t\t\t{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g}, {deep * GROW:g}, "
+            + ", ".join(f"{v:g}" for v in (tone, *turned))
+            + " },\n"
+            for x, y, wide, deep, level, tone, *turned in pool["tiles"]
         ]
-        text += f", hot = {color(pool['hot'])},\n\t\ttiles = {{\n{''.join(tiles)}\t\t}}"
+        text += f", hot = {color(pool['hot'])},"
+        if "tones" in pool:
+            tones = [
+                f"{{ color = {color(rgb)}, material = Enum.Material.{name}, round = {str(round_).lower()} }}"
+                for rgb, name, round_ in pool["tones"]
+            ]
+            text += f"\n\t\ttones = {{ {', '.join(tones)} }},"
+        text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}}"
     return f"\tpool = {{ {text} }},\n"
 
 

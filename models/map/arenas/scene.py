@@ -450,14 +450,27 @@ def lava_tiles():
     """The pools of lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
     with open(f"{OUT}/looks.json") as file:
         pool = json.load(file).get("pool") or {}
-    made = {}
-    for x, y, wide, deep, level, hot in pool.get("tiles", ()):
-        a, b, c, d = x - wide / 2, x + wide / 2, y - deep / 2, y + deep / 2
-        made.setdefault(hot, []).extend([(a, c, level), (b, c, level), (b, d, level), (a, d, level)])
-    for hot, corners in made.items():
-        code = "#" + "".join(f"{v:02x}" for v in pool["hot" if hot else "color"])
-        faces = np.arange(len(corners)).reshape(-1, 4)
-        add_mesh(f"lava{hot}", corners, faces, flat_mat(code, 0.6, glow=1.0, name=f"lava{hot}"))
+    made, tones = {}, pool.get("tones")
+    for x, y, wide, deep, level, tone, *turned in pool.get("tiles", ()):
+        turned = math.radians(turned[0]) if turned else 0.0
+        if tones and tones[tone][2]:  # a disc
+            outline = [(wide / 2 * math.cos(k * math.pi / 8), deep / 2 * math.sin(k * math.pi / 8)) for k in range(16)]
+        else:
+            outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
+        c, s = math.cos(turned), math.sin(turned)
+        made.setdefault(tone, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
+    for tone, faces in made.items():
+        color, material = tones[tone][:2] if tones else (pool["hot" if tone else "color"], "Neon")
+        code = "#" + "".join(f"{v:02x}" for v in color)
+        if material != "Neon":
+            code = shown(code)
+        corners = [p for face in faces for p in face]
+        add_mesh(
+            f"lava{tone}",
+            corners,
+            np.arange(len(corners)).reshape(-1, len(faces[0])),
+            flat_mat(code, 0.6, glow=1.0 if material == "Neon" else 0.0, name=f"lava{tone}"),
+        )
 
 
 def lift_plates():

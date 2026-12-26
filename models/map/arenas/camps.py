@@ -128,7 +128,7 @@ STOPS = {
     "slag_works": (
         (
             (("tall_tank", "old_bone"), ("tall_tank", "old_sage"), ("pipe_rack", "rusted", 1.4)),
-            (("pump_house", "old_teal"), ("acid_pump", "ochre"), ("acid_pump", "rusted"), ("pump_house", "old_bone"), ("cabin", "old_ochre", "flat")),
+            (("pump_house", "old_teal"), ("acid_pump", "ochre"), ("acid_pump", "rusted"), ("pump_house", "old_bone"), ("cabin", "old_ochre")),
             (("pipe_stack", "rusted"), ("truck", "old_bone"), ("pipe_stack", "old_teal")),
         ),
         (
