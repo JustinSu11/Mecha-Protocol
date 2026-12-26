@@ -89,7 +89,7 @@ LOOKS = {
         light="#c3c4be",
         rock=("#4a4340", "#77695f", "#2b2726", "#cdbd4c"),
         road=("#55585b", "#6a6d70", "#404346"),
-        second=("acid", "#a6d62a", "#7fb51e", "#9be01e"),
+        second=("acid", "#8cc01f", "#639410", "#80bc18"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
         trees="burnt",
@@ -151,7 +151,7 @@ CRUST = {
     "fairground": ("#6d8446", 0.35),
     "watch_hill": ("#c3bd62", 0.35),
     "caldera": ("#7d767f", 0.25),
-    "slag_works": ("#cdbd4c", 0.22),
+    "slag_works": ("#cdbd4c", 0.1),
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
 LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}

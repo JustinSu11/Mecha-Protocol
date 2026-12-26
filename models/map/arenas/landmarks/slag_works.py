@@ -17,7 +17,7 @@ from draw import METER, Wreck, along
 KINDS = {
     "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
     "acid": None,  # the same as in the pools of the map
-    "foam": dict(code="#cdf05a", rough=0.4, glow=0.2),
+    "foam": dict(code="#eef9bd", rough=0.4, glow=0.2),
 }
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
@@ -152,13 +152,13 @@ def jets(w):
     down it breaks into drops, as at Fly Geyser."""
     pick = w.random
     for k, (x, y, high, _, mouth) in enumerate(CONES):
-        up, reach, fall, arcs = ((112, 124, 196, 33), (62, 76, 120, 17), (42, 52, 84, 12), (50, 58, 100, 12))[k]
+        up, reach, fall, arcs = ((190, 140, 270, 33), (100, 84, 160, 17), (60, 56, 104, 12), (72, 62, 124, 12))[k]
         # The heart of it is one thick column, which leans with the wind and bursts at its top.
         path, radii = [], []
         for i in range(15):
             t = i / 14
             swell = 0.92 - 0.3 * math.sin(math.pi * min(t * 1.5, 1)) + 0.62 * smoothstep(0.55, 0.86, t)
-            radii.append(mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
+            radii.append(1.25 * mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
             far = reach * 0.16 * t * t
             path.append(Vector((x + math.cos(WIND) * far, y + math.sin(WIND) * far, high - 4 + up * 0.92 * t)))
         tube(w, "acid", path, radii, 11)
