@@ -44,3 +44,39 @@ def sees(H, x0, y0, x1, y1, eye):
         if height(H, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) > z0 + (z1 - z0) * t:
             return False
     return True
+
+
+@nb.njit(parallel=True, cache=True)
+def walls(H, x, y, yaws, back, up, reach):
+    """For each way to look, the share of a lift's first view that is a wall nearer to the camera than `reach`: ground that stands
+    16 studs of the drawing (40 of the game) or more over the lift, or the stadium. The camera is that of a match's start, `back`
+    behind the lift and `up` over its ground, 12 degrees down and 70 degrees high at 16 to 9."""
+    floor = height(H, x, y)
+    cos, sin = np.cos(np.radians(12)), np.sin(np.radians(12))
+    tall = np.tan(np.radians(35))
+    out = np.zeros(len(yaws))
+    for k in nb.prange(len(yaws)):
+        fx, fy = np.cos(yaws[k]), np.sin(yaws[k])
+        hit = 0
+        for column in range(48):
+            a = ((column + 0.5) / 24 - 1) * tall * 16 / 9
+            for row in range(27):
+                b = (1 - (row + 0.5) / 13.5) * tall
+                dx = fx * (cos + b * sin) + fy * a
+                dy = fy * (cos + b * sin) - fx * a
+                dz = b * cos - sin
+                flat = np.hypot(dx, dy)
+                s = 4.0
+                while s < reach:
+                    t = s / flat
+                    px, py, pz = x - back * fx + dx * t, y - back * fy + dy * t, floor + up + dz * t
+                    if np.hypot(px, py) > 3150:
+                        hit += pz < floor + 250
+                        break
+                    ground = height(H, px, py)
+                    if ground > pz:
+                        hit += ground > floor + 16
+                        break
+                    s += 4.0
+        out[k] = hit / (48 * 27)
+    return out
