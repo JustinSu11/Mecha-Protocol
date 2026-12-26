@@ -11,21 +11,22 @@ from nature import Landmark, Rock, smoothstep
 from small import *
 
 
-# The wave cut across, in the middle: (y, z, how thick). It rises at the back, hangs over its hollow face and comes down again.
-CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 34), (12, 242, 26), (-50, 284, 20), (-112, 296, 16), (-162, 280, 12), (-196, 246, 9), (-210, 210, 5)]
+# The wave cut across, in the middle: (y, z, how thick). It rises at the back, hangs over its hollow face and comes down again in
+# a thick round lip. A thin one broke into loose slivers.
+CURL = [(176, -70, 80), (132, 30, 60), (98, 110, 45), (62, 180, 36), (12, 242, 30), (-50, 284, 27), (-112, 296, 26), (-162, 280, 27), (-194, 248, 24), (-206, 218, 14)]
 FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 
 
-# Snow that the wind left on its back and, as white foam, on the lip that curls over.
-# The wave is old, clear ice, deeper than the pale cliffs around it, so it's found from everywhere. Its layers show as paler
-# stripes: they run up its back and over the lip, and where it broke off they curl one inside the other. In one dark color it
-# looked like a hole in the sky.
+# Banded ice as in the striped icebergs off Antarctica: dark, clear old ice with pale seams of frozen melt water that run up the
+# back and over the lip, and curl one inside the other where the wave broke off. The ice gets lighter toward the lip, as where it
+# is thin. Deep in the hollow it is darkest and clearest, as in the ice caves of Vatnajokull. Icicles hang from the lip, as at the
+# frozen waves of Lake Michigan.
 KINDS = {
     "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
-    "rock": dict(code="#3f7fae"),
-    "layer": dict(code="#93c8de", rough=0.3, grain=0.1),
-    # Light comes through the thin ice of the curl, so deep inside it glows turquoise instead of going black.
-    "deep": dict(code="#3fb0c4", rough=0.3, grain=0.1),
+    "rock": dict(code="#2f6c9f"),
+    "lip": dict(code="#5aa6c8", rough=0.25, grain=0.1),
+    "layer": dict(code="#a9d8e6", rough=0.3, grain=0.1),
+    "deep": dict(code="#1b4a70", rough=0.1, grain=0.1),
 }
 
 
@@ -58,64 +59,77 @@ def wave(w):
             d = (np.hypot(y - y0 - (y1 - y0) * t, z - z0 - (z1 - z0) * t) - r0 - (r1 - r0) * t) * tall
             done = np.where(d < r.d, (k + t) / (len(CURL) - 1) if line is CURL else 0, done)
             r.add(d.astype(np.float32), 14)
-    # It froze in sheets, one over the next, each with an edge that runs up its back and over the lip.
-    sheet = (r.x + 16 * np.sin(r.z / 95) + 60 * r.noise.rough(r.x / 150, r.y * 0 + 9, r.z / 400, 2)) / 74
-    sheet = sheet - np.floor(sheet)
-    r.d -= (sheet * 17 * (1 - smoothstep(0.93, 1.0, sheet)) - 6) * smoothstep(0.0, 0.12, done) * smoothstep(90, 150, r.z)
-    # Flutes run up the face and over the lip, as the water ran.
-    flute = np.abs(r.noise.rough(r.x / 24, r.y * 0 + 3, r.z / 700, 2) - 0.5) * 2
-    r.d += (0.36 - flute) * (9 + 9 * done)
-    r.warp(130, 9)
-    # Icicles hang from its edge, long and short ones in groups.
+    # It froze as it ran: long round ridges with sharp troughs run up the face and over the lip, and finer ones between them.
+    flow = (r.x + 16 * np.sin(r.z / 95) + 40 * r.noise.rough(r.x / 150, r.y * 0 + 9, r.z / 400, 2)) / 72
+    ridge = np.abs(np.sin(np.pi * flow)) ** 0.6
+    fine = np.abs(np.sin(np.pi * flow * 3.1 + 1)) ** 0.6
+    r.d -= ((ridge - 0.6) * 15 + (fine - 0.6) * 4) * smoothstep(30, 100, r.z)
+    r.warp(160, 6)
+    # Icicles hang from its lip, long and short ones in groups.
     x = -296.0
     while x < 286:
         high = 0.3 + 0.7 * float(smoothstep(-0.04, 0.74, (x + 330) / 660))
         back = 40 * math.sin(x / 190) + 14 * math.sin(x / 74 + 1)
-        long = high * (26 + 84 * abs(math.sin(x / 41)) ** 3 + r.random.uniform(0, 22))
+        long = high * (20 + 80 * abs(math.sin(x / 41)) ** 3 + r.random.uniform(0, 26))
         long = min(long, 232 * high - 20 - 105)  # a mech walks under them
-        wide = 5 + max(long, 0) / 13
-        top = -203 * high + back + r.random.uniform(-7, 7), 232 * high
-        if long > 8:
-            r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 20 - long * 0.55, wide * 0.55), (x + 2, top[0] - 2, top[1] - 20 - long, 1.2)], 7)
-        x += wide * r.random.uniform(1.7, 2.9)
-    smooth = r.d.copy()
-    # The curling edge is torn: bites are out of it.
-    bite = np.clip(r.noise.rough(r.x / 34 + 7, r.y / 34, r.z / 34, 3) - 0.52, 0, 1) * 90
-    r.d += bite * smoothstep(0.72, 0.95, done)
-    faceted(r, 34, 5.0, 77)
-    faceted(r, 15, 1.6, 78)
-    r.wear(((60, 3.0), (18, 1.0)))
-    broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
+        wide = 6 + max(long, 0) / 11
+        top = -200 * high + back + r.random.uniform(-6, 6), 236 * high
+        if long > 12:
+            r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 16 - long * 0.5, wide * 0.6), (x + 2, top[0] - 2, top[1] - 16 - long, 2.6)], 8)
+        x += wide * r.random.uniform(1.5, 2.6)
+    faceted(r, 30, 2.2, 77)
+    r.wear(((60, 2.0),))
+    broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 44
     # Closed also where the field ends.
     ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -252 - r.y, r.y - 264])
-    # Snow lies where the ice is flat enough, thick in the middle and thin at its edges. Its lip is white all along, like the foam
-    # of a breaking wave, and most of its back stays bare and blue.
-    snow = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
-    wide = nd.gaussian_filter(smooth, 4)
-    flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
-    foam = smoothstep(0.66, 0.8, done) * smoothstep(120, 200, r.z)
-    bare = 0.8 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat - foam * 1.1
-    # The wind drew the snow into ridges. A smooth white cap had no shade and looked like plastic.
-    ridges = np.abs(np.sin((r.y + 0.35 * r.x + 26 * r.noise.rough(r.x / 60, r.y / 60, r.z / 60, 2)) / 9)) * 4.5
-    snow.d = np.maximum.reduce([smooth - 9 + ridges + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
     r.d = np.maximum(r.d, ends).astype(np.float32)
-    # The layers, a little proud of the ice. On the broken end they lie at three depths under the old skin of the wave, and on
-    # the rest they run with the sheets, thick and thin and with gaps.
-    curls = np.minimum.reduce([np.abs(smooth + deep) - thick for deep, thick in ((8, 3.5), (25, 5.0), (47, 6.5))])
-    wide_ = 3.0 + 9.0 * r.noise.rough(r.x / 90 + 5, r.y / 55, r.z / 55, 2)
-    gaps = (0.47 - r.noise.rough(r.x / 70, r.y / 45 + 2, r.z / 45, 3)) * 60
-    flows = np.maximum.reduce([np.abs(sheet - 0.55) * 74 - wide_, gaps, 35 - r.z])
-    layer = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
-    stripes = np.where(broken > -9, curls, flows)
-    layer.d = np.maximum.reduce([r.d - 2.2, -r.d - 5, stripes]).astype(np.float32)
-    # Deep inside the hollow the ice has another color, with a ragged border, like old ice.
-    hollow = np.hypot(y + 60, z - 95) - 135 + (r.noise.rough(r.x / 40, r.y / 30, r.z / 30, 3) - 0.5) * 90
-    deep = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
-    deep.d = np.maximum.reduce([r.d - 1.4, -r.d - 5, hollow, -stripes + 1.0]).astype(np.float32)
-    w.stone(r, most=62000)
-    w.stone(deep, "deep", 16000, 0)
-    w.stone(layer, "layer", 18000, 0)
-    w.stone(snow, "snow", 14000, 0)
+    # Nothing hangs loose: only the one largest body stays.
+    parts, _ = nd.label(r.d < 0)
+    sizes = np.bincount(parts.ravel())
+    sizes[0] = 0
+    r.d[(r.d < 0) & (parts != sizes.argmax())] = 1.0
+    ice(w, r, done, flow)
+
+
+def ice(w, r, done, flow):
+    """One skin, painted face by face. Seams as shells of their own cut through the ice and showed as torn slivers."""
+    v, f = r.mesh(70000)
+    dark, edge = r.shade(v)
+    a, b, c = (v[f[:, k]] for k in range(3))
+    out = np.cross(b - a, c - a)
+    out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
+    mid = (a + b + c) / 3
+    at = ((mid - r.low) / r.step).T
+    far, run, smooth = (nd.map_coordinates(g, at, order=1, mode="nearest") for g in (done, flow, r.d))
+    x, y, z = mid.T
+    speck = r.noise.rough(x / 26, y / 26, z / 26, 2) - 0.5
+    part = (run + speck * 0.05) % 1
+    seam = ((np.abs(part - 0.34) < 0.075 + speck * 0.08) | (np.abs(part - 0.78) < 0.035)) & (z > 30)
+    paint = np.full(len(f), "rock", dtype="<U5")
+    paint[far + speck * 0.25 > 0.52] = "lip"
+    paint[seam] = "layer"
+    # The broken end shows the beds of the wave one inside the other.
+    end = (out[:, 0] > 0.6) & (x > 240)
+    if end.any():
+        inner = nd.distance_transform_edt(r.d < 0) * r.step
+        depth = nd.map_coordinates(inner, at, order=1, mode="nearest")
+        broad = nd.map_coordinates(nd.distance_transform_edt(np.maximum(r.d, r.x - 270) < 0) * r.step, at, order=1, mode="nearest")
+        paint[end] = "rock"
+        paint[end & (((broad + speck * 8) % 21 < 6) & (depth < 60))] = "layer"
+    # Deep inside the hollow, on what faces into it.
+    into = (-60 - y) * out[:, 1] + (95 - z) * out[:, 2]
+    paint[(np.hypot(y + 60, z - 95) + speck * 80 < 165) & (into > 0) & ~end] = "deep"
+    # Snow lies where the ice is flat enough, and as foam along the lip. It hangs over in tongues between the ridges.
+    lies = (out[:, 2] + speck * 0.5 > 0.82) & (z > 90)
+    foam = (far + speck * 0.3 > 0.76) & (z > 150) & (out[:, 2] > -0.05)
+    paint[(lies & (far > 0.2)) | foam] = "snow"
+    for kind in KINDS:
+        mine = f[paint == kind]
+        if len(mine):
+            used, mine = np.unique(mine, return_inverse=True)
+            w.stones.setdefault(kind, []).append((v[used], mine.reshape(-1, 3), dark[used], edge[used], np.zeros(len(used))))
+    for middle, size in r.boxes(18.0):
+        w.solid.append({"shape": "Block", "size": [round(float(s), 2) for s in size], "frame": Matrix.Translation(middle.tolist())})
 
 
 def snow_cabin(w, long=11.0):

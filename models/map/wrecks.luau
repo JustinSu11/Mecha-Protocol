@@ -52,6 +52,8 @@ local SAND = Color3.fromRGB(134, 108, 75)
 local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- The same in packed snow: a blue shade, or a print is a brown spot.
+local PACKED_HOLE = Color3.fromRGB(72, 96, 136)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
 -- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
@@ -160,7 +162,7 @@ export type List = {
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
 	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
-	colors: { rock: string, dust: string, stone: string, ground: string, top: string? }?,
+	colors: { rock: string, dust: string, stone: string, ground: string, top: string?, packed: string? }?,
 }
 
 local function vector(list: { number }): Vector3
@@ -239,7 +241,12 @@ return function(
 			return nil
 		end
 		local own = Color3.fromHex(item.ground.color)
-		if list.colors then
+		local hole = HOLE
+		-- On snow, earth colors looked like tan stickers. What is pressed into it is blue-gray, and its edges fade into the snow.
+		local packed = list.colors and list.colors.packed
+		if packed and not item.name:find("^LiftFrame") then
+			own, hole = Color3.fromHex(packed), PACKED_HOLE
+		elseif list.colors then
 			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
 			-- The sand around a lift is all dust: with some of the first arena's tan in it, each lift had a pale rim on moss and ash.
 			own = own:Lerp(dustColor, if item.name:find("^LiftFrame") then 1 else 0.4)
@@ -249,11 +256,11 @@ return function(
 		elseif BORDER[paint] then
 			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.4)
+			return own:Lerp(hole, 0.4)
 		elseif paint == "worn" then
-			return own:Lerp(HOLE, 0.15)
+			return own:Lerp(hole, 0.15)
 		elseif paint == "deep" then
-			return own:Lerp(HOLE, 0.5)
+			return own:Lerp(hole, 0.5)
 		elseif paint == "oil" then
 			-- Warm brown and faint, or a spot on the sand looks like a sticker.
 			return own:Lerp(OIL, 0.18)
@@ -316,6 +323,9 @@ return function(
 			)
 		elseif onGround and item.ground then
 			part.Material, part.Color = (Enum.Material :: any)[item.ground.material], onGround
+			if list.colors and list.colors.packed and not item.name:find("^LiftFrame") then
+				part.Material = Enum.Material.Snow
+			end
 			part.CastShadow = mesh.paint == "clod"
 		elseif mesh.paint == "sand" then
 			part.Material, part.Color = Enum.Material.Sand, if list.colors then dustColor else SAND
@@ -462,6 +472,9 @@ return function(
 				local clod = groundColor(item, "clod")
 				if kind.group == "track" and item.ground and clod then
 					part.Material, part.Color = (Enum.Material :: any)[item.ground.material], clod
+					if list.colors and list.colors.packed then
+						part.Material = Enum.Material.Snow
+					end
 				end
 				part.Size *= scale
 				part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(mesh.middle) * scale)

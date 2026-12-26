@@ -208,12 +208,12 @@ MEASURED = {
         "Rock": [90, 112, 146],
         # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
         "Slate": [80, 100, 134],
-        "Limestone": [118, 122, 134],  # a band of gray stone, so not all is one blue
+        "Limestone": [100, 126, 162],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
         "Basalt": [130, 142, 166],
         "Cobblestone": [86, 102, 132],
-        "Glacier": [30, 56, 88],
+        "Glacier": [20, 62, 82],  # the frozen lakes: darker and greener than any shade on snow
         # Rime around the lake and in its cracks, between the snow and the ice.
-        "Sandstone": [122, 143, 172],
+        "Sandstone": [138, 156, 180],
     },
     # The earth a step darker and warmer than it was, so it stands against the sky. The ways, the trodden yards and the ground
     # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and as

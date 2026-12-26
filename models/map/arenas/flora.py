@@ -196,62 +196,62 @@ C = broadleaf(
 )
 
 
-def pine(seed, height, width, tiers, lean):
+def bough(t, root, way, long, wide, droop, snowy):
+    """One heavy branch of a fir: ragged needles, green on top and dark below, with the snow that lies on it."""
+    r = t.r
+    out, side = Vector((math.cos(way), math.sin(way), 0)), Vector((-math.sin(way), math.cos(way), 0))
+
+    def at(u, v):
+        return root + out * (long * u) + side * (wide * v) + Vector((0, 0, -droop * u * u - abs(v) * wide * 0.25))
+
+    ragged = [(0.3, 0.5), (0.36, 0.3), (0.56, 1.0), (0.62, 0.52), (0.8, 0.72), (0.84, 0.3)]
+    ring = [root]
+    ring += [at(u + r.uniform(-0.04, 0.04), -v * r.uniform(0.75, 1.2)) for u, v in ragged]
+    ring += [at(1.0, 0) + Vector((0, 0, long * 0.07))]  # the tip turns up
+    ring += [at(u + r.uniform(-0.04, 0.04), v * r.uniform(0.75, 1.2)) for u, v in ragged[::-1]]
+    top, under = at(0.45, 0) + Vector((0, 0, wide * 0.34)), at(0.45, 0) - Vector((0, 0, wide * 0.5))
+    m = len(ring)
+    t.add("leaf", [top, *ring], [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)])
+    t.add("leaf2", [under, *ring], [[0, 1 + (k + 1) % m, 1 + k] for k in range(m)])
+    if snowy:
+        lift, reach = Vector((0, 0, wide * 0.16)), r.uniform(0.62, 0.86)
+        lips = [top.lerp(p, reach if k % 3 else reach * 0.7) + lift for k, p in enumerate(ring)]
+        foot = [p - lift * 1.9 for p in lips]
+        faces = [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)]
+        faces += [[1 + k, 1 + m + k, 1 + m + (k + 1) % m, 1 + (k + 1) % m] for k in range(m)]
+        t.add("snow", [top + lift * 1.7, *lips, *foot], faces)
+
+
+def pine(seed, height, width, tiers, lean, bare=0.0):
+    """A fir of the far north, as heavy and uneven as the old spruces under snow in Finnish Lapland (Riisitunturi): branches of
+    unlike lengths in loose whorls, some missing. `bare` is the share of the branches that broke off on one side."""
+
     def make():
         t = Tree(seed)
         r, H = t.r, height
         t.tube(
-            [(0, 0, -4), (0, 0, 2), (lean * H * 0.2, 0, H * 0.3), (lean * H, 0, H * 0.86)],
-            [H * 0.058, H * 0.042, H * 0.03, H * 0.008],
+            [(0, 0, -4), (0, 0, 2), (lean * H * 0.2, 0, H * 0.3), (lean * H, 0, H * 0.9)],
+            [H * 0.066, H * 0.05, H * 0.034, H * 0.008],
             7,
             flare=0.7,
         )
         for i in range(tiers):
             f = i / (tiers - 1)
-            z = H * (0.17 + 0.66 * f)
-            R = H * width * (1 - 0.74 * f) * r.uniform(0.9, 1.1)
-            h = H * (0.15 - 0.035 * f) if i < tiers - 1 else H * 0.17
-            c = Vector((lean * H * (z / H) + r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8), z))
-            n, turn = 8 if i < 3 else 7, r.uniform(0, TAU)
-            apex = c + Vector((r.uniform(-0.6, 0.6), r.uniform(-0.6, 0.6), h))
-            outer, inner = [], []
-            for k in range(2 * n):
-                a = turn + TAU * k / (2 * n) + r.uniform(-0.09, 0.09)
-                tooth = k % 2 == 0
-                m = R * (r.uniform(0.9, 1.18) if tooth else r.uniform(0.58, 0.72))
-                p = c + Vector(
-                    (math.cos(a) * m, math.sin(a) * m, (-0.11 if tooth else 0.03) * R + r.uniform(-0.7, 0.7))
-                )
-                outer.append(p)
-                inner.append(apex.lerp(p, 0.5) + Vector((0, 0, h * 0.06)))
-            m, F, U = 2 * n, [], []
-            V = [apex] + inner + outer
-            for k in range(m):
-                j = (k + 1) % m
-                F += [[0, 1 + k, 1 + j], [1 + k, 1 + m + k, 1 + m + j, 1 + j]]
-            V.append(c + Vector((0, 0, h * 0.3)))
-            U = [[1 + m + j, 1 + m + k, len(V) - 1] for k in range(m) for j in [(k + 1) % m]]
-            t.add("leaf", V, F)
-            t.add("leaf2", V, U)
-            # the snow lies on the tier: thick in the middle, ragged lip, reaching far out on the teeth
-            lift = Vector((0, 0, H * 0.018))
-            crest = apex + lift * 1.3
-            mids = [p + lift * 1.25 for p in inner]
-            lips = []
-            for k in range(m):
-                reach = r.uniform(0.42, 0.72) if k % 2 == 0 else r.uniform(0.1, 0.45)
-                lips.append(inner[k].lerp(outer[k], reach) + lift * 0.8)
-            foot = [p - lift * 1.0 for p in lips]
-            V = [crest] + mids + lips + foot
-            F = []
-            for k in range(m):
-                j = (k + 1) % m
-                F += [
-                    [0, 1 + k, 1 + j],
-                    [1 + k, 1 + m + k, 1 + m + j, 1 + j],
-                    [1 + m + k, 1 + 2 * m + k, 1 + 2 * m + j, 1 + m + j],
-                ]
-            t.add("snow", V, F)
+            z = H * (0.2 + 0.66 * f)
+            R = H * width * (1 - 0.66 * f) * r.uniform(0.82, 1.18)
+            count, turned = 7 if i < tiers - 2 else 5, r.uniform(0, TAU)
+            for k in range(count):
+                way = turned + TAU * k / count + r.uniform(-0.25, 0.25)
+                if math.cos(way - 1.3) > 0.2 and r.random() < bare:
+                    continue
+                root = Vector((lean * H * z / H, 0, z + r.uniform(-0.035, 0.035) * H))
+                long = R * r.uniform(0.68, 1.22)
+                bough(t, root, way, long, long * r.uniform(0.34, 0.44), long * r.uniform(0.2, 0.42), r.random() < 0.88)
+        # the tip: a few short branches stand up
+        for k in range(4):
+            root = Vector((lean * H * 0.92, 0, H * 0.9))
+            bough(t, root, k * TAU / 4 + seed, H * 0.07, H * 0.04, H * 0.035, k % 2 == 0)
+        t.tube([(lean * H * 0.9, 0, H * 0.86), (lean * H, 0, H * 1.02)], [H * 0.03, H * 0.004], 6, role="leaf")
         return t.meshes()
 
     return make
@@ -510,7 +510,7 @@ def tables(seed, height, plates):
 KINDS = {
     "autumn": [A, B, C],
     "green": [A, B, C],
-    "snow": [pine(5, 86, 0.25, 6, 0.015), pine(9, 64, 0.27, 5, -0.02)],
+    "snow": [pine(5, 86, 0.27, 7, 0.015), pine(9, 60, 0.36, 5, -0.03), pine(14, 74, 0.22, 7, 0.06, bare=0.75)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
     "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
@@ -524,7 +524,7 @@ _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
-    "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
+    "snow": {"wood": "#4a362c", "leaf": "#2f5a48", "leaf2": "#17332e", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#c99ce2", "snow": "#8c44c4", "leaves": _crystal},
     "coral": {"wood": "#cdbba6", "leaves": _coral},
