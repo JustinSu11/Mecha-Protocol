@@ -247,6 +247,11 @@ def main(name):
         second = drifted(second)
     height, slope = blunt(height, ground["slope"])
     pads = np.load(run + "pads.npy")
+    # Roblox draws ice with raised splinters, and those came up through the floor of a lift.
+    axis = np.linspace(-3200, 3200, len(height))
+    for x, y in pads:
+        rows, columns = (np.abs(axis - v) < arena_export.LIFT + arena_export.RING + 6 for v in (y, x))
+        second[np.ix_(rows, columns)] = False
     height = rolling(name, height, slope, second, pads, ground["sites"])
     from land import SIDE
     from importlib import import_module

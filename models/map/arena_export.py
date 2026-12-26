@@ -191,7 +191,10 @@ def routes(roads, lifts=()):
     a, b = np.array(links).T
     long = np.hypot(*(points[a] - points[b]).T) + 0.01
     graph = sparse.csr_matrix((long, (a, b)), (len(points),) * 2)
-    middle = tree.query((0, 0))[1]
+    # On a map with a short way of its own around the landmark, the others start from the road that is closest to it.
+    _, parts = csgraph.connected_components(graph, directed=False)
+    joined = np.flatnonzero(parts == np.bincount(parts).argmax())
+    middle = joined[np.hypot(*points[joined].T).argmin()]
     _, before = csgraph.dijkstra(graph, directed=False, indices=middle, return_predecessors=True)
     numbers, counts = np.unique(roads[:, 2], return_counts=True)
     ring = np.flatnonzero(roads[:, 2] == numbers[counts.argmax()])
