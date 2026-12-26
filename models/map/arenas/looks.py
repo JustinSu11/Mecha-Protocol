@@ -103,7 +103,7 @@ GROUND = {
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
-    "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
+    "watch_hill": dict(ground="#67a636", road="#7a522f", rock="#66675e"),
     "caldera": dict(ground="#3b3a3e", road="#86584a", rock="#78605a"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
@@ -149,7 +149,7 @@ CRUST = {
     "glacier": ("#a5c2da", 0.3),
     "crevasse": ("#8fd3ba", 0.06),
     "fairground": ("#6d8446", 0.35),
-    "watch_hill": ("#c3bd62", 0.35),
+    "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#69646a", 0.25),
     "slag_works": ("#cdbd4c", 0.1),
 }
@@ -233,7 +233,7 @@ BANDS = {
     "glacier": "#2c6696",
     "crevasse": "#9d7274",
     "fairground": "#d8b083",
-    "watch_hill": "#d2a765",
+    "watch_hill": "#8d8a7c",
     "caldera": "#94452f",
     "slag_works": "#9a6139",
 }
