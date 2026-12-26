@@ -113,8 +113,9 @@ GROUND = {
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#629838", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
-    # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
-    "caldera": dict(ground="#565054", road="#94604a", rock="#a08f88"),
+    # Studio, and pale cold rock looked like concrete. The ways are a little darker than the ash, as on the approved picture, and
+    # loose rock and boulders are dark too: pale, they looked like loaves of bread.
+    "caldera": dict(ground="#565054", road="#48434a", rock="#a08f88", loose="#7d6e69"),
     "slag_works": dict(ground="#969a9e", road="#5f6266", rock="#77744a"),  # gray slag, and rock with sulfur in it
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -165,7 +166,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"caldera": "#96807a", "glacier": "#e3ecf3", "slag_works": "#a69c55"}
+LEDGES = {"caldera": "#877874", "glacier": "#e3ecf3", "slag_works": "#a69c55"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -179,7 +180,7 @@ PLANTS = {
     "crevasse": ("#c4ad52", "#4f9c86", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
-    "caldera": ("#9c8250", "#938a60", "#a39282"),
+    "caldera": ("#5f4c39", "#554c3d", "#6e625c"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
@@ -284,7 +285,7 @@ BANDS = {
     "crevasse": "#857788",
     "fairground": "#d8b083",
     "watch_hill": "#ae945f",
-    "caldera": "#94695a",
+    "caldera": "#857470",
     "slag_works": "#a0964f",
 }
 

@@ -22,10 +22,10 @@ LAKE = LEVEL["caldera"]
 PLATE, CRACK = 2.4, 3.2
 # How high the dark rim around a pond stands over its crust, and how wide it is.
 RIM, RIM_WIDE = 3.0, 26
-# The colors of the tiles: Neon ignores light, so they are the colors as they should look.
-COLOR, HOT = (255, 92, 14), (255, 146, 26)
-# Around the foot of the needle the lava is hotter, this far from the middle.
-HOT_TO = 196
+# The colors of the tiles. Neon ignores light and shows much lighter than its color, so these are deeper than the orange seen.
+COLOR, HOT = (214, 70, 8), (240, 96, 12)
+# Around the foot of the needle the lava is hotter, this far from the middle, and the lake reaches so far.
+HOT_TO, LAKE_REACH = 214, 368
 # Lone lumps that are taken off (without_knobs), as x, y and how far from there.
 KNOBS = ((-2360, 200, 100),)
 # Where the lava breaks out on the tongues around the rim too.
@@ -48,17 +48,20 @@ def plates(x, y, size, seed):
 
 
 def lake(height, second):
-    """The ground of the crater's lake: dark plates with bright cracks, wider toward the needle and closed at the shore, and
-    open lava at its foot."""
+    """The ground of the crater's lake: open lava around the foot of the needle, plates of dark crust that float on it, more of
+    them toward the shore, and a low bank around it all. Makes `second` as wide as the lake."""
     side = axis(len(height))
     x, y = np.meshgrid(side, side)
     noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
     rad = np.hypot(x, y)
+    reach = LAKE_REACH + noise(130, 88) * 34 + noise(40, 89) * 12
+    second |= rad < reach
+    height = np.where(rad < reach + 60, np.minimum(height, LAKE + PLATE + np.clip(rad - reach, 0, None) * 0.3), height)
     inside = ndimage.distance_transform_edt(second) * CELL
-    gap, _ = plates(x + noise(50, 81) * 9, y + noise(50, 82) * 9, 44, 83)
-    hot = np.clip(1 - (rad - 165) / 100, 0, 1)
-    melt = (gap < 4.5 + 8 * hot + noise(60, 84) * 2.5) | (rad < 160 + noise(45, 85) * 16)
-    melt &= second & (inside > 13 + noise(40, 86) * 8)
+    gap, _ = plates(x + noise(50, 81) * 14, y + noise(50, 82) * 14, 58, 83)
+    hot = np.clip(1 - (rad - 185) / 150, 0, 1)
+    melt = (gap < 7 + 20 * hot + noise(60, 84) * 4) | (rad < 196 + noise(45, 85) * 22)
+    melt &= second & (inside > 15 + noise(40, 86) * 9)
     crust = LAKE + PLATE + noise(18, 87) * 0.5
     return without_knobs(np.where(second, np.where(melt, LAKE - CRACK, crust), height)), melt
 
@@ -145,7 +148,7 @@ def ponds(land, things, solids):
     view = footing.raised(land["h"], solids)
     random = np.random.default_rng(91)
     made = [tuple(one) for one in land["pools"]]
-    glows = [(x, y, LAKE) for x in range(-240, 241, 80) for y in range(-240, 241, 80) if 150 < math.hypot(x, y) < 250]
+    glows = [(x, y, LAKE) for x in range(-320, 321, 80) for y in range(-320, 321, 80) if 190 < math.hypot(x, y) < 350]
 
     def sees(eye, x, y, level):
         share = np.linspace(0.12, 0.93, 40)

@@ -37,12 +37,12 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
-PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 240, "slag_works": 260, "crevasse": 640}
+PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 80, "slag_works": 260, "crevasse": 640}
 # How many patches of dense plants a map has at the feet of rocks, along the roads and where two grounds meet. Hardly anything grows
 # on ice and lava.
 PATCHES = {
     "glacier": 0,
-    "caldera": 200,
+    "caldera": 70,
     "slag_works": 340,
     "crevasse": 540,
     "dry_dock": 260,
@@ -362,7 +362,7 @@ def put_edges(name, places, faces, kind, free):
     for x, y in land.pads:
         edge &= np.maximum(np.abs(across - x), np.abs(along - y)) > 112
     # On snow and lava hardly anything grows, so stones lie there.
-    share = 0.45 if name in ("glacier", "caldera") else 0.75
+    share = {"glacier": 0.45, "caldera": 0.12}.get(name, 0.75)
     count = 0
     for (x, y), turned in zip(land.pads, faces):
         far = np.hypot(across - x, along - y)
