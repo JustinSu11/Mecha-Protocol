@@ -15,13 +15,14 @@ FarShape.CUBE, FarShape.SPECK = 1, 1020
 -- The boxes are there once some of the mech is this far from the camera, in studs. That is before Roblox stops drawing it. They go
 -- once all of it is this much closer.
 local FROM, BACK = 450, 60
--- So many boxes at most for one mech, and for its body alone. A phone may have to draw 16 mechs.
-local MOST, MOST_BODY = 20, 12
+-- So many boxes at most for one mech, and for its body alone. A usual mech needs about ten. With fewer for the body, a giant had
+-- only one of its two arms (Studio, 2026-12-26).
+local MOST, MOST_BODY = 32, 24
 -- A box ends this far under the sides of the blocks around it, in studs, so nobody sees it where the blocks are drawn. The model of
 -- a gun or a leg isn't a full box, so there it is this share of its size.
-local UNDER, SHARE = 1, 0.5
+local UNDER, SHARE = 1, 0.4
 -- The mesh stretches with its box, so in a thinner one the specks wouldn't be far enough away.
-local THINNEST = 4
+local THINNEST = 3.2
 -- A block may be this far off its cells, in studs, and still counts as on the grid.
 local OFF_GRID = 0.5
 -- The body blocks that fill their cells from edge to edge.

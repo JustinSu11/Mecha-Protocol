@@ -11,6 +11,9 @@ local FarMechs = {}
 
 -- The uploaded mesh of models/fx/far_box.py. Without one, nothing happens.
 local MESH = ""
+-- Boxes in guns and legs are dark. Many legs are open frames that you can look into. A box in
+-- the color of the leg stood out there (Studio, 2026-12-26), and a dark one passes for the machinery inside.
+local GEAR = Color3.fromRGB(38, 40, 44)
 -- Seconds between two looks at the distances.
 local TICK = 0.25
 -- Seconds until a mech gets new boxes again after it lost or got a block. Joining the blocks of a giant takes a phone a few frames.
@@ -99,7 +102,7 @@ local function build(mech: Instance, body: BasePart, far: Far)
 	end
 	for _, index in FarShape.gear(sizes, #boxes) do
 		local piece = pieces[index]
-		local box = boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), piece.Color)
+		local box = boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), GEAR)
 		box.Parent = folder
 		far.gear[gear[index]] = box
 	end

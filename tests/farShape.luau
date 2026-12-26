@@ -84,6 +84,16 @@ local body = FarShape.body(giant)
 assert(covers(giant, body, "a giant") > 0.9, "A giant shows as loose cubes")
 assert(#body <= 4, `{#body} boxes for a body made of two`)
 assert(body[1].look == "0000ff", "A stripe gives its color to the whole box")
+-- In Studio on 2026-12-26 a giant with many limbs had only one of its two arms, because its boxes ran out between them.
+local limbs: { Cube } = {}
+for limb = 0, 9 do
+	for _, side in { -1, 1 } do
+		for x = 1, 8 do
+			table.insert(limbs, { cell = { x = side * x, y = limb * 2, z = 0 }, look = "ffffff" })
+		end
+	end
+end
+assert(covers(limbs, FarShape.body(limbs), "a giant with twenty limbs") == 1, "A giant has only one of its two arms")
 
 -- Every bot shows its whole body, and has boxes left for its legs and guns.
 for index, build in BotBuilds.list do
@@ -111,6 +121,8 @@ for index, build in BotBuilds.list do
 	local boxes = FarShape.body(cubes)
 	assert(covers(cubes, boxes, `bot {index}`) > 0.9, `The body of bot {index} shows holes`)
 	assert(#FarShape.gear(gear, #boxes) == #gear, `Bot {index} stands there without some of its legs or guns`)
+	-- A phone may have to draw 16 of them.
+	assert((#gear + #boxes) * 16 <= 400, `Bot {index} has {#gear + #boxes} boxes, too many for a phone`)
 end
 assert(not FarShape.isFull("JunkSlope") and not FarShape.isGear("JunkSlope"), "A slope counts as a full block")
 assert(
@@ -118,7 +130,7 @@ assert(
 	"A block beside the grid gets a box that sticks out"
 )
 
--- A phone may have to draw 16 mechs, and the box in a model stays well inside of it.
+-- However many parts a mech has, it never gets hundreds of boxes, and the box in a model stays well inside of it.
 local sizes: { any } = {}
 for index = 1, 300 do
 	sizes[index] = Vector3.one * (10 + index % 7)
@@ -126,7 +138,7 @@ end
 sizes[123], sizes[222] = Vector3.new(90, 40, 70), Vector3.new(300, 300, 3)
 local picked = FarShape.gear(sizes, #body)
 assert(picked[1] == 123, "The biggest gun of a mech has no box")
-assert((#picked + #body) * 16 <= 400, `{#picked + #body} boxes on each mech are too many for a phone`)
+assert(#picked + #body <= 40, `{#picked + #body} boxes on one mech are too many for a phone`)
 for _, index in picked do
 	assert(reaches(FarShape.inside(sizes[index])), `The box of a gun of {sizes[index]} vanishes too close`)
 end

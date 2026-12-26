@@ -70,7 +70,6 @@ assert(Honeycomb.BURSTS == 0.2)
 local down, east = -Vector3.yAxis, Vector3.xAxis
 local pieces = Honeycomb.pieces(tiles, east, random, 480, down)
 local count, slabs, groups, singles, seen = 0, 0, 0, 0, {}
-local nearSpeed, nearCount, farSpeed, farCount = 0, 0, 0, 0
 for _, piece in pieces do
 	local size = #piece.tiles
 	count += size
@@ -86,16 +85,6 @@ for _, piece in pieces do
 	)
 	local early = Honeycomb.moved(piece, piece.free + 0.1, down) * piece.middle
 	assert(early.Magnitude > 1, "A piece flies through the mech")
-	if piece.flies then
-		local speed = (early - piece.middle).Magnitude
-		if piece.middle.X > 0.5 then
-			nearSpeed += speed
-			nearCount += 1
-		elseif piece.middle.X < -0.5 then
-			farSpeed += speed
-			farCount += 1
-		end
-	end
 	for _, tile in piece.tiles do
 		assert(not seen[tile], "A tile flies twice")
 		seen[tile] = true
@@ -113,6 +102,20 @@ for _, piece in pieces do
 end
 assert(count == 480, `A bubble breaks into {count} tiles`)
 assert(slabs > 10 and groups > 20 and singles > 40, `{slabs} slabs, {groups} groups and {singles} single tiles`)
+-- How fast a piece flies is partly chance, so one bubble alone can turn out even.
+local nearSpeed, nearCount, farSpeed, farCount = 0, 0, 0, 0
+for _ = 1, 20 do
+	for _, piece in Honeycomb.pieces(tiles, east, random, 480, down) do
+		local speed = (Honeycomb.moved(piece, piece.free + 0.1, down) * piece.middle - piece.middle).Magnitude
+		if piece.flies and piece.middle.X > 0.5 then
+			nearSpeed += speed
+			nearCount += 1
+		elseif piece.flies and piece.middle.X < -0.5 then
+			farSpeed += speed
+			farCount += 1
+		end
+	end
+end
 assert(nearSpeed / nearCount > farSpeed / farCount * 1.3, "The side that was hit doesn't fly faster")
 local few = 0
 for _, piece in Honeycomb.pieces(tiles, east, random, 100, down) do
