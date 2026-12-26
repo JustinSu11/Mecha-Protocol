@@ -968,6 +968,28 @@ def chalk_trees(things):
             thing["piece"] = f"Tree:green:{which}"
             much = (0.7, 0.85, 1.0, 1.2, 1.5)[int(hashed(y, x) * 5)]
             thing["scale"] = [round(GROWN["green"] * much, 3)] * 3
+    groves([thing for thing in things if thing.get("kind") == "tree"])
+
+
+def groves(trees):
+    """Draws the trees of Watch Hill together: each one walks most of the way to the fullest place near it, so they stand in groves
+    with crowns that touch, and open grass lies between the groves. Trees are not solid."""
+    if not trees:
+        return
+    at = np.array([thing["at"][:2] for thing in trees], float)
+    near = cKDTree(at)
+    full = np.array([len(found) for found in near.query_ball_point(at, 110)])
+    placed = []
+    for index in np.argsort(-full):
+        around_ = near.query_ball_point(at[index], 130)
+        heart = at[max(around_, key=lambda other: (full[other], -other))]
+        way = heart - at[index]
+        for share in (0.8, 0.6, 0.4, 0.2, 0.0):
+            spot = at[index] + way * share
+            if share == 0 or not placed or np.hypot(*(np.array(placed) - spot).T).min() > 10:
+                break
+        placed.append(spot)
+        trees[index]["at"][:2] = [round(float(v), 2) for v in spot]
 
 
 # One rock less stands here: with it the biggest mech had a way 1.4 times as long between two places in 1 of 40 matches (mixes.py).
@@ -1039,15 +1061,15 @@ def chalk_green(places, land, kind, free, things, trees):
         frame = Matrix.Translation((x, y, land.at(x, y) - sunk)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
         places.add(piece, frame, scale=[round(float(size), 2)] * 3)
 
-    grid = np.arange(-RADIUS + 100, RADIUS - 100, 21.0)
-    spots = np.array([(x, y) for x in grid for y in grid]) + random.uniform(-7, 7, (len(grid) ** 2, 2))
+    grid = np.arange(-RADIUS + 100, RADIUS - 100, 15.0)
+    spots = np.array([(x, y) for x in grid for y in grid]) + random.uniform(-6, 6, (len(grid) ** 2, 2))
     far = pads.query(spots)[0]
     seen = (far < 390) | (np.hypot(*spots.T) < 1000)
     spots = spots[seen]
     value = noise[cell(spots[:, 1]), cell(spots[:, 0])]
-    spots = spots[value > np.quantile(value, 0.68)]
+    spots = spots[value > np.quantile(value, 0.62)]
     spots = [spot for spot in spots if fits(*spot)]
-    order = random.permutation(len(spots))[:2600]
+    order = random.permutation(len(spots))[:5200]
     for index in order:
         x, y = spots[index]
         put("Meadow3" if tone[cell(y), cell(x)] > 0.15 else "Meadow1", x, y, random.uniform(3.4, 4.8))
@@ -1058,8 +1080,8 @@ def chalk_green(places, land, kind, free, things, trees):
                 y + random.uniform(-10, 10),
                 random.uniform(3.6, 5.6),
             )
-    for x, y in trees:
-        for piece, share, size in (("Meadow1", 0.6, 3.2), ("Brush1", 0.3, 3.4)):
+    for x, y in trees:  # bushes and long grass at the foot
+        for piece, share, size in (("Meadow1", 0.6, 3.2), ("Brush1", 0.6, 3.4), ("Brush2", 0.35, 2.6)):
             a, b = x + random.uniform(-22, 22), y + random.uniform(-22, 22)
             if random.random() < share and fits(a, b):
                 put(piece, a, b, size * random.uniform(0.8, 1.25))
@@ -1071,6 +1093,87 @@ def chalk_green(places, land, kind, free, things, trees):
             if free[cell(b), cell(a)] and pads.query((a, b))[0] > 160:
                 put(f"Rubble{random.integers(1, 4)}", a, b, max(0.16, size * random.uniform(0.5, 0.8)), 0.0)
     print("watch_hill", len(order), "carpets of grass, in patches")
+
+    # Chalk stones that lie about in the turf: a few together, the large one in their middle, never in a line.
+    spots = np.array([(x, y) for x in grid[::6] for y in grid[::6]])
+    spots = spots + random.uniform(-40, 40, spots.shape)
+    spots = [spot for spot in spots[seen_from(spots, pads)] if fits(*spot)]
+    for index in random.permutation(len(spots))[:220]:
+        x, y = spots[index]
+        for k in range(int(random.integers(3, 7))):
+            a, b = x + random.normal(0, 9) * (k > 0), y + random.normal(0, 9) * (k > 0)
+            if fits(a, b) and pads.query((a, b))[0] > 160:
+                size = random.uniform(0.45, 0.7) if k == 0 else random.uniform(0.14, 0.35)
+                put(f"Rubble{random.integers(1, 4)}", a, b, size, 0.2)
+    rock_lips(places, land, kind[np.ix_(cells, cells)] == arena_export.ROCK, free, fits_pads=pads, roads=roads)
+
+
+def seen_from(spots, pads):
+    """Which places a pilot sees from near by: round the lifts and round the middle."""
+    return (pads.query(spots)[0] < 520) | (np.hypot(*spots.T) < 1000)
+
+
+def rock_lips(places, land, rock, free, fits_pads, roads):
+    """Gives the flat patches of bare rock in the grass a body: a lip of rock that stands out along their upper edge, fallen blocks
+    along half of their foot and gravel out into the grass. All of it is low enough that every mech steps over it."""
+    random = np.random.default_rng(67)
+    axis = arena_places.AXIS
+    patch = ndimage.binary_opening(rock)
+    rows, columns = np.nonzero(patch & ~ndimage.binary_erosion(patch) & free)
+    high = ndimage.uniform_filter(land.height, 9)
+    # Where cliffs are built already, nothing more goes.
+    built = [(p["at"][0], -p["at"][2]) for p in places.fixed if p["piece"].startswith(("Face", "Cliff"))]
+    built = cKDTree(built or [(1e6, 1e6)])
+    down, across = np.gradient(land.height, CELL)
+    lips, blocks, taken_lips, taken_blocks = 0, 0, [], []
+
+    def clear(spot, taken, apart):
+        return not taken or np.hypot(*(np.array(taken) - spot).T).min() > apart
+
+    def put(piece, x, y, scale, way, sunk):
+        frame = Matrix.Translation((x, y, land.at(x, y) - sunk)) @ Matrix.Rotation(way, 4, "Z")
+        places.add(piece, frame, scale=[round(float(v), 3) for v in scale])
+
+    for index in random.permutation(len(rows)):
+        row, column = rows[index], columns[index]
+        spot = np.array((axis[column], axis[row]))
+        if fits_pads.query(spot)[0] < 170 or roads.query(spot)[0] < 45 or built.query(spot)[0] < 30:
+            continue
+        rise = np.array((across[row, column], down[row, column]))
+        steep = np.linalg.norm(rise)
+        if steep < 0.08:
+            continue
+        uphill = rise / steep
+        way = math.atan2(uphill[1], uphill[0]) + math.pi / 2 + random.uniform(-0.2, 0.2)  # long side along the edge
+        if land.height[row, column] > high[row, column] + 0.5:
+            if lips < 420 and clear(spot, taken_lips, 17):
+                size = random.uniform(0.17, 0.27)
+                which = f"Boulder{int(random.integers(1, 7))}"
+                put(which, *spot, (size, size * 0.6, size * random.uniform(0.45, 0.7)), way, 0)
+                taken_lips.append(spot)
+                lips += 1
+        elif blocks < 300 and clear(spot, taken_blocks, 26) and random.random() < 0.6:
+            size = random.uniform(0.1, 0.2)
+            put(
+                f"Boulder{int(random.integers(1, 7))}",
+                *spot,
+                (size, size * 0.8, size * 0.7),
+                random.uniform(0, 6.28),
+                0,
+            )
+            for _ in range(2):
+                a, b = spot - uphill * random.uniform(8, 24) + random.uniform(-10, 10, 2)
+                put(
+                    f"Rubble{random.integers(1, 4)}",
+                    a,
+                    b,
+                    (random.uniform(0.25, 0.5),) * 3,
+                    random.uniform(0, 6.28),
+                    0.2,
+                )
+            taken_blocks.append(spot)
+            blocks += 1
+    print("watch_hill", lips, "rocks on the lips of rock patches,", blocks, "fallen at their feet")
 
 
 def mine_ways(land):

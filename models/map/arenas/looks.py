@@ -224,8 +224,9 @@ MEASURED = {
         "Cobblestone": [108, 92, 108],
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
-    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26.
-    "watch_hill": {"Grass": [54, 78, 34]},
+    # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. Later that day [54, 78, 34] showed as dark paint, (77, 107, 49)
+    # beside (131, 154, 98), so this one is measured to sit just under the grass around it.
+    "watch_hill": {"Grass": [84, 105, 59]},
 }
 
 
