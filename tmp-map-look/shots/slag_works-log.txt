@@ -31,3 +31,4 @@ MAPLOOK OK slag_works view place, 6 s
 MAPLOOK slag_works shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
 MAPLOOK OK slag_works view air, 6 s 
 Memory after the build: Studio 14.6 GB, 9.9 GB free on the PC (another Studio window with 8.7 GB was open)
+lift0 was taken twice: the first picture still showed ground of the map before (The Caldera) in the sky. lift4 and lift8 were the same both times.
