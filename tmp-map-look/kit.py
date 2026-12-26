@@ -39,6 +39,7 @@ BODY, HIGHEST = 45, 105
 # Half of how wide a mech is, in studs of the game: this far it stays from the solid boxes of a place.
 HALF = 45
 import folders  # noqa: E402
+from draw import PAINT  # noqa: E402
 
 if MAP != "shared":
     sys.argv = ["scene.py", MAP, "lifts"]
@@ -546,7 +547,9 @@ def main():
     assert used <= known, used - known
     models = [model for model in models if model["group"] != "edge"] + pieces["models"]
     models += [model for model in base["models"] if model["group"] == "edge"]
-    listed = dict(paints=base["paints"], models=models, fixed=pieces["fixed"], far=[], fillers=pieces["fillers"])
+    # The cars' colors changed since the first arena's plugin was packed. wrecks.py changes some of the other paints.
+    paints = base["paints"] | {name: color for name, color in PAINT.items() if name.startswith("auto_")}
+    listed = dict(paints=paints, models=models, fixed=pieces["fixed"], far=[], fillers=pieces["fillers"])
     listed["colors"] = pieces["colors"]
 
     kept, blob, shapes = np.load(RUN / "meshes.npz"), bytearray(), []
