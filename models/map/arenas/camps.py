@@ -237,47 +237,37 @@ def quay(placed, random):
 
 
 def harbor(placed, random, number):
-    """A harbor left to the sand: its quay broke in two and one half turned away, houses are crushed or lean, and slabs sank
-    under the drifts. Each lies another way, so two in one view never read as the same bright rectangle."""
-    hinge = sorted(frame.translation.x for _, frame, _ in placed)[len(placed) // 2]
-    angle = (14, -18, 22, -12)[number % 4]
-    # A third row of houses behind, so a stop is a small town and not a few houses that someone dropped.
+    """A harbor left to the sand, as a small town on its quay: two streets with their houses in line, none inside another. Some
+    houses are crushed or lean, and slabs of the quay sank under the drifts."""
+    # A second street behind everything, with the houses of the front row once more, so a stop is a town.
     houses = [thing for thing in placed if thing[0].startswith(("house", "cottage", "shop"))]
-    back = max(frame.translation.y for _, frame, _ in houses)
-    placed = placed + [
-        (name, move(frame.translation.x + 3, back + 9) @ turn(random.uniform(-12, 12)), paint)
-        for name, frame, paint in houses[::2]
-    ]
+    houses = houses[: len(houses) // 2]
+    back = max(frame.translation.y + extent(name)[3] for name, frame, _ in placed)
+    line = back + STREET
+    placed = list(placed)
+    for name, frame, paint in houses:
+        at = move(frame.translation.x, line - extent(name)[1]) @ turn(random.uniform(-3, 3))
+        placed.append((name, at, paint))
+    ends = [frame.translation.x for _, frame, _ in houses]
+    count = max(2, round((max(ends) - min(ends)) / 8) + 1)
+    for i in range(count):
+        x = min(ends) + (max(ends) - min(ends)) * i / (count - 1)
+        placed.append(("lane", move(x, back + STREET / 2), "faded"))
+        if i % 2:
+            placed.append(("street_lamp", move(x, back + STREET / 2) @ turn(90), "slate"))
     out = []
-    for right in (False, True):
-        part = [thing for thing in placed if (thing[1].translation.x >= hinge) == right]
-        half = []
-        for name, frame, paint in part:
-            fate = random.random()
-            if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
-                if fate < 0.18:
-                    frame = frame @ FLAT
-                elif fate < 0.4:
-                    frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.15)
-                if fate < 0.3:
-                    spill = move(random.uniform(-4, 4), -random.uniform(3, 6)) @ frame @ turn(random.uniform(0, 90))
-                    half.append(("box", spill @ FLAT, random.choice(("old_ochre", "old_bone", "old_teal"))))
-            half.append((name, frame, paint))
-        for name, frame, paint in quay(part, random):
-            if random.random() > 0.07:  # a slab that sank shows only a corner over the sand
-                sunk = move(0, 0, -random.uniform(0, 0.6)) @ frame @ turn(random.uniform(-7, 7))
-                half.append((name, sunk, paint))
-        if right:
-            # about its back or its front corner, so it swings away from the other half and not into it
-            ends = [frame.translation.y for _, frame, _ in half]
-            corner = max(ends) if angle > 0 else min(ends)
-            swing = move(hinge + 5, corner + random.uniform(-3, 3)) @ turn(angle) @ move(-hinge, -corner)
-            half = [(name, swing @ frame, paint) for name, frame, paint in half]
-        out += half
-    ends = [(frame.translation.x, frame.translation.y) for _, frame, _ in out]
-    middle = [(min(v) + max(v)) / 2 for v in zip(*ends)]
-    askew = turn(random.uniform(-20, 20)) @ move(-middle[0], -middle[1] + 6)
-    return [(name, askew @ frame, paint) for name, frame, paint in out]
+    for name, frame, paint in placed:
+        fate = random.random()
+        if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
+            if fate < 0.08:
+                frame = frame @ FLAT
+            elif fate < 0.2:
+                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(6, 11), "X") @ move(0, 0, -0.15)
+        out.append((name, frame, paint))
+    for name, frame, paint in quay(placed, random):
+        if random.random() > 0.05:
+            out.append((name, move(0, 0, -random.uniform(0, 0.3)) @ frame @ turn(random.uniform(-2, 2)), paint))
+    return out
 
 
 def walls(placed, random):
