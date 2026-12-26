@@ -37,14 +37,14 @@ STOPS = {
     ),
     "glacier": (
         (
-            (("snow_dish", "bone", 1.6), ("tall_tank", "ochre"), ("tall_tank", "teal")),
-            (("snow_cabin", "red"), ("snow_cabin", "orange"), ("snow_cabin", "teal")),
-            (("snow_cat", "orange"), ("snow_cat", "ochre"), ("snow_cat", "red", "flat"), ("box", "red")),
+            (("snow_dish", "bone", 1.6), ("tall_tank", "ochre"), ("tall_tank", "teal"), ("snow_drift", "bone"), ("box", "ochre"), ("box", "teal")),
+            (("snow_cabin", "red"), ("snow_cabin", "orange"), ("snow_cabin", "teal"), ("snow_drift", "bone"), ("snow_cabin", "ochre")),
+            (("snow_cat", "orange"), ("snow_cat", "ochre"), ("snow_cat", "red", "flat"), ("box", "red"), ("snow_drift", "bone"), ("box", "ochre")),
         ),
         (
-            (("mast", "red"), ("snow_dish", "orange")),
-            (("snow_cabin", "teal"), ("snow_cabin", "red"), ("snow_cabin", "ochre", "flat")),
-            (("snow_cat", "red"), ("snow_cat", "orange"), ("truck", "teal")),
+            (("mast", "red"), ("snow_dish", "orange"), ("snow_drift", "bone"), ("tall_tank", "bone"), ("box", "red")),
+            (("snow_cabin", "teal"), ("snow_cabin", "red"), ("snow_cabin", "ochre", "flat"), ("snow_drift", "bone"), ("snow_cabin", "orange")),
+            (("snow_cat", "red"), ("snow_cat", "orange"), ("truck", "teal"), ("box", "ochre"), ("snow_drift", "bone"), ("box", "teal")),
         ),
         # A camp that a mech walked through, so not every stop is the same one.
         (

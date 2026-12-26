@@ -415,9 +415,44 @@ def ice_rim(places, water, faces):
         taken = cKDTree(done)
         frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
         places.add(
-            f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(v), 3) for v in (size, size, size * 0.4)]
+            f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(v), 3) for v in (size, size, size * 0.75)]
         )
     print(len(done), "broken ice plates around the lake")
+
+
+def frozen_in(places, mechs, water):
+    """A dead mech of Glacier Steps that lies on a frozen lake broke through it: a third of it is under the ice, with a ring of
+    broken plates pushed up around it. On top of the flat ice it seemed to hover."""
+    land, random = places.land, np.random.default_rng(29)
+    cells = arena_export.middles(water.astype(float)) >= 0.5
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    for mech in mechs:
+        x, y = mech["at"][0], -mech["at"][2]
+        if cells[np.hypot(*np.meshgrid(axis - x, axis - y)) < 70].mean() < 0.2:
+            continue
+        mech["at"][1] -= 14
+        for index in range(11):
+            way = (index + random.uniform(-0.3, 0.3)) * 2 * math.pi / 11
+            far, size = random.uniform(40, 56), random.uniform(0.9, 1.6)
+            a, b = x + far * math.cos(way), y + far * math.sin(way)
+            # Each plate stands up on the side of the hole.
+            tilt = Matrix.Rotation(way, 4, "Z") @ Matrix.Rotation(random.uniform(0.2, 0.55), 4, "Y")
+            frame = Matrix.Translation((a, b, land.at(a, b) - 2)) @ tilt
+            places.add(
+                f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(v), 3) for v in (size, size, size * 0.8)]
+            )
+
+
+def thicker(places):
+    """Broken ice of Glacier Steps has thickness: with the shape of the loose stones of every map, its pieces lay on the snow
+    as flat chips, like scraps of paper."""
+    for place in places.fixed:
+        if (
+            place["piece"] in ("Rubble1", "Rubble2", "Rubble3")
+            and "scale" in place
+            and place["scale"][2] <= place["scale"][0]
+        ):
+            place["scale"] = [*place["scale"][:2], round(place["scale"][2] * 1.7, 3)]
 
 
 def over_lift(pads, faces, x, y, reach):
@@ -1434,6 +1469,10 @@ def fill(name, land, kinds):
     # Nobody leaves footprints in ice. Salt takes them.
     before = sum(place["piece"] != "Footprints" for place in places.fixed)
     craters = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
+    if name == "glacier":
+        thicker(places)
+        if second.any():
+            frozen_in(places, robots.fixed, second)
     # The dead mechs' come last: pack.py paints over the stains of some maps, but not over craters.
     land["craters"] = np.concatenate([craters, scars.marks(mechs)])
     # Banks of thrown earth are parts, which Roblox draws paler than the grass, and on the sand of the dried sea gray: pale
