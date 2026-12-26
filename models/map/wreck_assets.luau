@@ -75,6 +75,9 @@ return function(list: List, ids: { [string]: number }, map: string?)
 		if model.name == "Arch" then
 			-- A mech walks through it.
 			collision = Enum.CollisionFidelity.PreciseConvexDecomposition
+		elseif string.find(model.name, "Face", 1, true) == 1 then
+			-- A piece of a cliff has steps, and shots go over the lower ones.
+			collision = Enum.CollisionFidelity.Default
 		elseif model.group == "rock" then
 			collision = Enum.CollisionFidelity.Hull
 		end

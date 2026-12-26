@@ -30,7 +30,15 @@ ROCKS = {
     "StackSplit": (58, 50, 74),
     "StackLean": (58, 50, 74),
     "Arch": (170, 46, 112),
+    "FaceWide": (210, 46, 120),
+    "FaceTall": (130, 48, 180),
+    "FaceSteps": (170, 60, 140),
+    "FaceSplit": (120, 44, 110),
+    "FaceLow": (160, 44, 62),
 }
+# Pieces of a cliff: they stand half in the terrain with their back to it (`put_cliffs` in arena_places.py), so that part is left out,
+# and they get by with this many triangles.
+FACES, FACE_MOST = ("FaceWide", "FaceTall", "FaceSteps", "FaceSplit", "FaceLow"), 2300
 # A stack stands in almost every place, so there are four of them.
 STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
 # How far apart the points are at which the shape of a rock is worked out, as a share of its longest side.
@@ -182,6 +190,10 @@ def skin(name, field, shape, most=MOST):
         geom=[f for f in ball.faces if f.normal.z < -0.9 and f.calc_center_median().z < field.low[2] + field.step * 2],
         context="FACES",
     )
+    if name in FACES:
+        wide = ROCKS[name][1]
+        back = [f for f in ball.faces if f.calc_center_median().y > wide * 0.3 or f.normal.y > 0.75 and f.calc_center_median().y > 0]
+        bmesh.ops.delete(ball, geom=back, context="FACES")
     bmesh.ops.triangulate(ball, faces=ball.faces)
     return finished(name, ball)
 
@@ -218,6 +230,14 @@ TOWERS = {
     "StackSplit": ((-0.17, 0.02, 0.56, 0.8, 7, 0.62, 0, 0.05), (0.27, -0.02, 0.3, 0.52, -9, 1.04, 0, 0.055), (0.02, 0.3, 0.5, 0.3, 14, 0.3)),
     # A tooth that leans over and ends in a point.
     "StackLean": ((-0.14, 0.0, 0.68, 0.78, -6, 1.02, 0, 0.2), (0.22, 0.1, 0.4, 0.5, 18, 0.46, 0, 0.13), (-0.26, -0.22, 0.36, 0.4, -12, 0.3)),
+    # Walls that broke along upright cracks into pillars of different heights and depths, as in the canyons of Zion. The first block
+    # stands behind the others, so no gap shows what is behind.
+    "FaceWide": ((0.0, 0.3, 0.94, 0.5, 0, 0.86), (-0.38, 0.02, 0.27, 0.8, 4, 0.72), (-0.17, -0.06, 0.26, 0.86, -4, 0.97), (0.05, 0.06, 0.25, 0.8, 3, 0.85), (0.24, -0.08, 0.22, 0.84, -5, 1.0), (0.4, 0.04, 0.24, 0.8, 5, 0.66)),
+    "FaceTall": ((0.0, 0.3, 0.92, 0.5, 0, 0.8), (-0.29, 0.04, 0.42, 0.86, 4, 0.7), (0.0, -0.04, 0.42, 0.92, -3, 1.0), (0.29, 0.06, 0.42, 0.84, 5, 0.88), (0.12, -0.3, 0.42, 0.4, -6, 0.34)),
+    # Steps: a low bench in front of a high wall.
+    "FaceSteps": ((-0.2, 0.2, 0.6, 0.6, 3, 1.0), (0.24, 0.22, 0.56, 0.56, -3, 0.84), (-0.34, -0.12, 0.34, 0.62, -4, 0.54), (-0.03, -0.18, 0.38, 0.6, 5, 0.38), (0.3, -0.1, 0.38, 0.62, 3, 0.6)),
+    "FaceSplit": ((0.0, 0.3, 0.92, 0.5, 0, 0.66), (-0.22, 0.02, 0.52, 0.9, 5, 1.0), (0.24, 0.06, 0.5, 0.8, -5, 0.78), (0.34, -0.2, 0.34, 0.5, 5, 0.42)),
+    "FaceLow": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.32, 0.0, 0.36, 0.84, 4, 0.8), (0.02, 0.05, 0.38, 0.86, -4, 1.0), (0.34, -0.03, 0.34, 0.82, 5, 0.68)),
 }  # fmt: skip
 # How far a leaning rock goes over, along and across, for each stud of its height.
 BEND = {"StackLean": (0.23, 0.07)}
@@ -253,7 +273,7 @@ def rock(name, seed):
     if name != "StackSplit":
         shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
     shape = weathered(field, shape, high, high * 0.017 + 0.6, foot)
-    return skin(name, field, breaks(field, shape, high, name))
+    return skin(name, field, breaks(field, shape, high, name), FACE_MOST if name in FACES else MOST)
 
 
 def arch(seed=29):

@@ -29,6 +29,7 @@ import low_gaps  # noqa: E402
 import stadium  # noqa: E402
 import tracks  # noqa: E402
 import wrecks  # noqa: E402
+from rocks import FACES  # noqa: E402
 
 RADIUS, CELL = 3200, 4
 # Ways are searched on a grid with cells this wide.
@@ -1064,10 +1065,9 @@ def put_fallen(places, most=170, apart=130):
 
 # The rocks that are set into the cliffs, how often each is tried, and how many of them stand at most. Roblox draws terrain that is
 # far away with fewer triangles, so a cliff turns into large flat facets. A mesh keeps its sharp shape, and copies of one are cheap.
-# Only the solid ones: a stack has a thin neck, so its head seems to hang in the air in front of a face.
-CLIFF_ROCKS = ("Wall", "Fin", "Butte")
-CLIFF_SHARE = np.array((2, 3, 3)) / 8
-CLIFF_MOST = 138
+# They are pieces made for this (FACES in rocks.py), which cost a third of a whole rock.
+CLIFF_SHARE = np.array((5, 4, 4, 3, 2)) / 18
+CLIFF_MOST = 400
 # How far a rock stands out of the terrain at most, and how far over the rim of its cliff it may rise.
 OUT, ABOVE = 36, 8
 
@@ -1133,7 +1133,7 @@ def put_cliffs(places):
     weights = cliff_weights(land, spots, normals, random)
     face = np.c_[spots, ground(spots[:, 0], spots[:, 1])]
     tree = cKDTree(face)
-    points = {name: rock_points(name) for name in CLIFF_ROCKS}
+    points = {name: rock_points(name) for name in FACES}
     taken = np.array(
         [(p["at"][0], -p["at"][2], TALL[p["piece"]][0]) for p in places.fixed if p["piece"] in TALL] + [(0, -40, 420)]
     )
@@ -1151,18 +1151,16 @@ def put_cliffs(places):
         normal = normals[index]
         # Never two of the same next to each other.
         near = {name for name, at, _ in placed if np.linalg.norm(at - face[index]) < 230}
-        kinds = [name not in near for name in CLIFF_ROCKS]
+        kinds = [name not in near for name in FACES]
         share = CLIFF_SHARE * kinds
         if not share.sum():
             continue
         best = None
-        for name in random.choice(CLIFF_ROCKS, 9, p=share / share.sum()):
-            size = float(random.uniform(1.05, 1.6) if name not in wrecks.STACKS else random.uniform(0.8, 1.6))
+        for name in random.choice(FACES, 9, p=share / share.sum()):
+            size = float(random.uniform(1.05, 1.6))
             tall = min(1.6, size * 1.25)  # cliffs are higher than the rocks, and level layers take a stretch
             long, wide, high = (side * grow for side, grow in zip(wrecks.ROCKS[name], (size, size, tall)))
             yaw = math.atan2(normal[1], normal[0]) - math.pi / 2 + random.uniform(-0.17, 0.17)
-            if random.random() < 0.5:
-                yaw += math.pi
             turn = np.array(((math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))))
             local, low = points[name]
             flat = local[:, :2] * size @ turn.T
