@@ -60,7 +60,12 @@ STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
 # How far apart the points are at which the shape of a rock is worked out, as a share of its longest side.
 FINE = 1 / 110
 # How many triangles one may have.
-MOST = 4200
+MOST, BOULDER_MOST, BLOCK_MOST = 5600, 2500, 1000
+# How many cells of its grid the light of a rock is smoothed over, on a piece of cliff wall more: there, an edge that the sun hits is a
+# pale line on a wall in the shade. And how far inside of each triangle it is taken, as a share of the rock's size.
+CALM, CALM_FACE, INSET = 0.7, 1.3, 0.017
+# The shape that each rock had before it lost most of its triangles: the points of its surface, and the way out of the stone there.
+LIGHT = {}
 # What faces up by more than this is the top of a rock, which the sun bleached. It has a mesh of its own, for its color.
 UP = 0.72
 # The layers of a large rock, as on the cliffs, all as shares of its height above the ground: how thick its darker foot, its
@@ -69,10 +74,11 @@ UP = 0.72
 LOW, BANDS, BETWEEN, HIGHEST = (0.1, 0.17), ((0.13, 0.17), (0.05, 0.065)), 0.14, 0.9
 # How far the border of a layer waves up and down (a share of the height), and tilts at most (up for each stud along).
 WAVE, TILT = 0.022, 0.12
-# No strip of a paint is narrower than this, and the pale top is only on what is at least this deep.
-STRIP, LEDGE = 2.4, 4.8
-# How far a band wore back, or stands out, as a share of the rock's width. Most are soft layers that wore back.
-STEP = (0.012, 0.022)
+# No strip of a paint is narrower than this, and the pale top is only on what is at least this deep, twice that on a cliff wall and on a
+# boulder.
+STRIP, LEDGE = 2.4, 6.0
+# How far a band wore back, as a share of the rock's width.
+WORN = 0.032
 # A corner this close to a border moves onto it (a share of the height), or the cut would leave a sliver.
 SNAP = 0.011
 # The layers may cost a rock this many times the triangles it had. It loses some of its own first, more until that holds.
@@ -107,6 +113,23 @@ class Field:
         out = self.pick.uniform(-1, 1, len(middles))[which].reshape(self.x.shape)
         return ndimage.gaussian_filter(out.astype(np.float32), 0.55)
 
+    def joints(self, size, flat, near):
+        """Blocks as in `blocks`, but with the joints between them: a number from -1 to 1 for each block, and how many studs it is from
+        each point to the nearest joint. Only for the points that are `near`."""
+        ends = [(axis.min() - size, axis.max() + size) for axis in (self.x, self.y, self.z)]
+        steps = (size, size, size * flat)
+        x, y, z = np.meshgrid(*(np.arange(a, b, step) for (a, b), step in zip(ends, steps)), indexing="ij")
+        # Every other row is shifted, as in a wall, or a joint would run straight through the whole rock.
+        x = x + np.arange(x.shape[2]) % 2 * size / 2
+        middles = np.stack([x.ravel(), y.ravel(), z.ravel()], 1) + self.pick.uniform(-0.3, 0.3, (x.size, 3)) * steps
+        middles /= (1, 1, flat)
+        far, which = cKDTree(middles).query(np.stack([self.x[near], self.y[near], self.z[near] / flat], 1), k=2, workers=-1)
+        between = np.linalg.norm(middles[which[:, 0]] - middles[which[:, 1]], axis=1)
+        out, joint = np.zeros(self.x.shape, np.float32), np.full(self.x.shape, size, np.float32)
+        out[near] = self.pick.uniform(-1, 1, len(middles))[which[:, 0]]
+        joint[near] = (far[:, 1] ** 2 - far[:, 0] ** 2) / (2 * between)
+        return out, joint
+
     def tower(self, x, y, long, wide, turn, high, lean=0.12, round_=5.0, bend=(0.0, 0.0)):
         """A block of stone that gets narrower toward its top, with rounded corners. `bend` is how far it leans over for each
         stud of its height."""
@@ -117,24 +140,31 @@ class Field:
         out = np.stack([np.abs(u) - long / 2 + thin + round_, np.abs(v) - wide / 2 + thin + round_, self.z - high + round_])
         return np.linalg.norm(np.maximum(out, 0), axis=0) + np.minimum(out.max(0), 0) - round_
 
-    def stone(self, x, y, z, size):
-        """A broken piece: what is left between a few straight cuts."""
-        far = np.sqrt((self.x - x) ** 2 + (self.y - y) ** 2 + (self.z - z) ** 2) - size * 1.25
-        for _ in range(9):
+    def stone(self, shape, x, y, z, size):
+        """A shape with a broken piece beside it: what is left between a few straight cuts, with its corners worn round."""
+        # Only the points around it are worked out, or a rock would take a minute.
+        reach, middle = size * 1.3 + self.step * 3, np.array((x, y, z)) - self.low
+        box = tuple(slice(max(0, int((m - reach) / self.step)), max(1, int((m + reach) / self.step) + 1)) for m in middle)
+        dx, dy, dz = self.x[box] - x, self.y[box] - y, self.z[box] - z
+        round_ = size * 0.07
+        far = (np.sqrt(dx**2 + dy**2 + dz**2) - size * 1.2) / round_
+        for _ in range(11):
             way = self.pick.standard_normal(3)
             way /= np.linalg.norm(way)
-            far = np.maximum(far, (self.x - x) * way[0] + (self.y - y) * way[1] + (self.z - z) * way[2] - size * self.pick.uniform(0.6, 1))
-        return far
+            far = np.logaddexp(far, (dx * way[0] + dy * way[1] + dz * way[2] - size * self.pick.uniform(0.62, 1)) / round_)
+        shape = shape.copy()
+        shape[box] = np.minimum(shape[box], far * round_)
+        return shape
 
 
-def layers(field, high):
+def layers(field, high, times=1):
     """How far the stone stands out at each point: thick hard layers and thin soft ones, which left a notch. They wave a little,
-    and no two are alike."""
-    thick = field.pick.permutation(np.r_[3.0, 0.5, 2.0, 1.0, 3.4, 0.45, 1.5, 0.6])
+    and no two are alike. There are eight of them, or `times` as many."""
+    thick = np.concatenate([field.pick.permutation(np.r_[3.0, 0.5, 2.0, 1.0, 3.4, 0.45, 1.5, 0.6]) for _ in range(times)])
     ends = np.cumsum(thick) / thick.sum() * high
     level = field.z + field.noise(high * 0.6, 3) * high * 0.012
     index = np.clip(np.searchsorted(ends, level), 0, len(ends) - 1)
-    out = np.where(thick < 0.7, field.pick.uniform(-0.8, -0.35, 8), field.pick.uniform(0.0, 0.9, 8))[index]
+    out = np.where(thick < 0.7, field.pick.uniform(-0.8, -0.35, 8 * times), field.pick.uniform(0.0, 0.9, 8 * times))[index]
     return ndimage.gaussian_filter1d(out.astype(np.float32), 0.6, axis=2)
 
 
@@ -143,13 +173,68 @@ def heap(size):
     return min(size[2], size[1] * 1.7) * 0.17
 
 
-def weathered(field, shape, high, deep, foot):
-    """What wind and frost made of a shape: layers, broken faces, and loose stone that covers its foot up to `foot`. `deep` is
-    how far a layer stands out. All in studs."""
-    shape = shape - layers(field, high) * deep - field.noise(high * 0.35) * deep * 0.9
+def broken(field, shape, size, flat, out, gap, wide):
+    """Breaks the face of a shape into blocks of about `size` studs. Each stands out or back by up to `out`, its edges are worn round, and
+    some of the joints between them are open cracks, `wide` studs wide and `gap` deep."""
+    stands, joint = field.joints(size, flat, np.abs(shape) < (out + gap) * 1.5 + 4 * field.step)
+    edge, open_ = max(size * 0.1, field.step * 1.6), np.clip(0.35 + field.noise(size * 1.6) * 0.8, 0, 1)
+    return (
+        shape
+        - ndimage.gaussian_filter(stands, 0.5) * out
+        + np.clip(1 - joint / edge, 0, 1) ** 2 * out * 0.6
+        + np.clip(1.5 - joint / wide, 0, 1) * gap * open_
+    )
+
+
+def blunt(field, shape, cells):
+    """Rounds a shape, over so many cells of its grid. It only works on what is near the surface, or a high step would melt."""
+    near = np.clip(shape, -6 * field.step, 6 * field.step)
+    return shape - near + ndimage.gaussian_filter(near, cells)
+
+
+def weary(field, shape, chip, much=1.0):
+    """Wear: the edges of a shape are round, and chips of about `chip` studs came off where it is sharpest."""
+    # A flake that is thinner than three cells would stand up as a spike.
+    solid = shape < 0
+    ball = ndimage.generate_binary_structure(3, 2)
+    parts, _ = ndimage.label(ndimage.binary_erosion(solid, ball))
+    # What only hangs on by a flake falls off, too.
+    flakes = solid & ~ndimage.binary_dilation(parts == np.bincount(parts[parts > 0]).argmax(), ball)
+    shape = blunt(field, np.where(flakes, np.maximum(shape, field.step * 0.4), shape), 0.5)
+    sharp = np.clip((shape - ndimage.gaussian_filter(shape, 2.4)) * -0.9 / field.step + 0.05, 0, 1)
+    return shape + np.clip(field.blocks(chip) - 0.1, 0, 1) * chip * 0.5 * sharp * much
+
+
+def grooves(field, shape, name, to=None):
+    """Where the orange bands of a rock lie, wind wore it back, so they end at ledges and not at a line of paint. `to` is where its
+    points end up, if it is moved into another box."""
+    x, y, z = to or (field.x, field.y, field.z)
+    high, width = extent(name)
+    for kind, bottom, upper in borders(name, high, width):
+        if kind != "band":
+            continue
+        at = [Vector((a, b, 0)) for a, b in zip(x[:, :, 0].ravel(), y[:, :, 0].ravel())]
+        low, up = (np.array([edge(p) for p in at]).reshape(x.shape[:2])[:, :, None] for edge in (bottom, upper))
+        # A soft slope at its foot and an overhang on top of it.
+        inside = np.clip((z - low) / (field.step * 2), 0, 1) * np.clip((up - z) / field.step + 0.5, 0, 1)
+        lip = np.exp(-(((z - up) / (field.step * 2) - 1) ** 2)) + 0.6 * np.exp(-(((low - z) / (field.step * 2) - 1) ** 2))
+        shape = shape + (inside * 1.25 - lip * 0.5) * max(width * WORN, field.step * 1.2)
+    return shape
+
+
+def weathered(field, shape, name, deep, foot):
+    """What wind and frost made of a shape: layers, blocks of two sizes with cracks between them, bands that wore back, and loose
+    stone that covers its foot up to `foot`. `deep` is how far a layer stands out. All in studs."""
+    high = ROCKS[name][2]
+    # Wind takes no more than this, or a thin rock falls apart into lumps.
+    core = shape + deep * 2.2
+    shape = shape - layers(field, high) * deep - layers(field, high, 2) * deep * 0.4 - field.noise(high * 0.35) * deep * 0.4
     # Blocks that broke off, large ones and small ones.
-    shape = shape - field.blocks(high * 0.24, 1.3) * deep * 0.95 - field.blocks(high * 0.11, 0.8) * deep * 0.4
-    return fallen(field, shape, high, foot)
+    shape = shape - field.blocks(high * 0.24, 1.3) * deep - field.blocks(high * 0.11, 0.8) * deep * 0.45
+    shape = broken(field, shape, min(high * 0.25, 30), 1.2, 0.0, deep * 2, field.step * 1.2)
+    shape = grooves(field, shape, name)
+    shape = broken(field, shape, min(high * 0.12, 13), 0.7, 0.0, deep, field.step)
+    return weary(field, fallen(field, np.minimum(shape, core), high, foot), min(high * 0.07, 7))
 
 
 def fallen(field, shape, high, foot):
@@ -161,7 +246,7 @@ def fallen(field, shape, high, foot):
     for i, j in spots[field.pick.integers(0, len(spots), 26)]:
         size = (2 + high * 0.02) * 2.8 ** field.pick.random()
         ground = foot - around[i, j, 0] * 0.62
-        shape = np.minimum(shape, field.stone(field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size))
+        shape = field.stone(shape, field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size)
     return shape
 
 
@@ -252,34 +337,22 @@ def wall(name, seed):
     return skin(name, field, fallen(field, shape, high, foot), FACE_MOST * 0.85)
 
 
-def breaks(field, shape, high, seed):
-    """Tall upright breaks through two or three layers: narrow cracks, and places where a slab came off."""
-    pick = random.Random(seed)
-    for k in range(8):
-        wide, deep = (1.4, 6.0) if k % 2 else (pick.uniform(3, 5.5), 2.6)
-        low = pick.uniform(0.12, 0.6) * high
-        up = low + pick.uniform(0.28, 0.45) * high
-        # A place on a steep face half way up it, and the way out of the rock there.
-        level = int(np.clip(((low + up) / 2 - field.low[2]) / field.step, 0, shape.shape[2] - 1))
-        out = np.stack(np.gradient(ndimage.gaussian_filter(shape[:, :, level], 2)), -1)
-        spots = np.argwhere((np.abs(shape[:, :, level]) < field.step) & (np.linalg.norm(out, axis=-1) > 0.5 * field.step))
-        if len(spots) == 0:
-            continue
-        i, j = spots[pick.randrange(len(spots))]
-        nx, ny = out[i, j] / np.linalg.norm(out[i, j])
-        dx, dy = field.x - field.x[i, 0, 0], field.y - field.y[0, j, 0]
-        along, ahead = dy * nx - dx * ny + (field.z - low) * pick.uniform(-0.12, 0.12), dx * nx + dy * ny
-        gone = np.minimum(np.minimum(wide - np.abs(along), deep - np.abs(ahead)), np.minimum(field.z - low, up - field.z))
-        shape = np.maximum(shape, gone)
-    return shape
-
-
-def skin(name, field, shape, most=MOST):
-    """The surface of a shape as a mesh with few triangles."""
+def skin(name, field, shape, most=MOST, box=None):
+    """The surface of a shape as a mesh with few triangles. If it has a `box` (its lowest and highest corner), it fills that."""
+    # The light of narrow edges comes from what is around them, or on a wall in the shade each edge that the sun hits is a pale line.
+    # It has to be taken before the shape loses most of its triangles.
+    calm = ndimage.gaussian_filter(np.clip(shape, -5 * field.step, 5 * field.step), CALM_FACE if name in FACES else CALM)
     shape = np.pad(shape, 1, constant_values=field.step * 3)
     # It goes on under the ground, but nobody sees that.
     places, faces, *_ = measure.marching_cubes(shape, 0, spacing=(field.step,) * 3)
+    at = (places / field.step - 1).T
+    light = np.stack([ndimage.map_coordinates(side, at, order=1, mode="nearest") for side in np.gradient(calm)], 1)
     places += field.low - field.step
+    if box:
+        low, high = places.min(0), places.max(0)
+        grow = (np.array(box[1]) - box[0]) / (high - low)
+        places, light = (places - low) * grow + box[0], light / grow
+    LIGHT[name] = cKDTree(places), light / np.maximum(np.linalg.norm(light, axis=1), 1e-9)[:, None], np.ptp(places, 0).max() * INSET
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(places.tolist(), [], faces.tolist())
     thing = bpy.data.objects.new(name, mesh)
@@ -292,19 +365,47 @@ def skin(name, field, shape, most=MOST):
     bpy.data.meshes.remove(mesh)
     # Loose crumbs are only noise, and nobody sees the underside.
     parts = pieces(ball)
-    bmesh.ops.delete(ball, geom=[v for part in parts if len(part) < 40 for v in part], context="VERTS")
+    bmesh.ops.delete(ball, geom=[v for part in parts if len(part) < len(ball.verts) / 20 for v in part], context="VERTS")
     bmesh.ops.delete(
         ball,
-        geom=[f for f in ball.faces if f.normal.z < -0.9 and f.calc_center_median().z < field.low[2] + field.step * 2],
+        geom=[f for f in ball.faces if f.normal.z < -0.9 and f.calc_center_median().z < places[:, 2].min() + field.step * 2],
         context="FACES",
     )
+    # Fewer triangles leave a thorn here and there, where a chip was: it goes back to what is around it.
+    for v in [v for v in ball.verts if not v.is_boundary and v.calc_shell_factor() > 1.6]:
+        around = [edge.other_vert(v).co for edge in v.link_edges]
+        v.co = v.co.lerp(sum(around, Vector()) / len(around), 0.7)
     if name in FACES:
         wide = ROCKS[name][1]
         # A clean cut, or the back edge of a top ends in pointed triangles.
         parts = [*ball.verts, *ball.edges, *ball.faces]
         bmesh.ops.bisect_plane(ball, geom=parts, plane_co=(0, wide * 0.4, 0), plane_no=(0, 1, 0), clear_outer=True)
     bmesh.ops.triangulate(ball, faces=ball.faces)
-    return finished(name, ball)
+    thing = finished(name, ball)
+    lit(name, thing.data)
+    return thing
+
+
+def lit(name, mesh):
+    """Lights a mesh of a rock as the shape it was made from. Each corner of a triangle takes the light a little inside of it: so a
+    broad face stays flat, and an edge is as round as the stone was."""
+    tree, light, inset = LIGHT[name]
+    corners = np.array([[mesh.vertices[i].co for i in face.vertices] for face in mesh.polygons])
+    if len(corners) == 0:
+        return
+    into = corners.mean(1, keepdims=True) - corners
+    far = np.linalg.norm(into, axis=2, keepdims=True)
+    inside = corners + into * np.minimum(0.45, inset / np.maximum(far, 1e-9))
+    normals = light[tree.query(inside.reshape(-1, 3))[1]].reshape(-1, 3, 3)
+    flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    flat = (flat / np.maximum(np.linalg.norm(flat, axis=1, keepdims=True), 1e-9))[:, None]
+    # On the high rocks half of it is the light of the triangle itself, or their ledges look like wax.
+    if name in ROCKS and name not in FACES:
+        normals = normals + flat
+        normals /= np.maximum(np.linalg.norm(normals, axis=2, keepdims=True), 1e-9)
+    # In a narrow crack the nearest stone can be the other side of it.
+    normals = np.where((normals * flat).sum(2, keepdims=True) < 0.1, flat, normals)
+    mesh.normals_split_custom_set(normals.reshape(-1, 3).tolist())
 
 
 def pieces(ball):
@@ -385,8 +486,7 @@ def rock(name, seed):
     # Behind the cracks is stone again.
     if name != "StackSplit":
         shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
-    shape = weathered(field, shape, high, high * 0.017 + 0.6, foot)
-    return skin(name, field, breaks(field, shape, high, name))
+    return skin(name, field, weathered(field, shape, name, min(high * 0.017 + 0.6, wide * 0.044), foot))
 
 
 def arch(seed=29):
@@ -404,7 +504,7 @@ def arch(seed=29):
     # The way through is wider at the ground than under its roof.
     room = (np.hypot(field.x / (long * 0.245), np.maximum(field.z, 0) / (high * 0.66)) - 1) * high * 0.4
     shape = np.maximum(body, -room + field.noise(high * 0.3) * 1.5)
-    return skin("Arch", field, breaks(field, weathered(field, shape, high, 2.0, foot), high, "Arch"))
+    return skin("Arch", field, weathered(field, shape, "Arch", 2.0, foot))
 
 
 # The foot of a mech, about 20 units long: a heel and three toes that splay out from a short sole. Each part is a line with round
@@ -467,21 +567,48 @@ def finished(name, shape):
     return thing
 
 
+# The box that each boulder and each block fills, its lowest corner and its highest. What stands in the arena was placed by them.
+BOULDERS = {
+    "Boulder1": ((-71.0, -49.5, -36.0), (71.0, 52.4, 71.1)),
+    "Boulder2": ((-70.6, -62.7, -36.2), (64.1, 70.9, 72.1)),
+    "Boulder3": ((-49.9, -57.7, -36.0), (71.2, 40.1, 65.5)),
+    "Boulder4": ((-70.8, -62.5, -36.0), (52.6, 64.8, 66.8)),
+    "Boulder5": ((-70.6, -70.2, -36.2), (64.0, 71.0, 72.6)),
+    "Boulder6": ((-70.4, -68.8, -36.0), (65.7, 62.8, 72.9)),
+}
+BLOCKS = (
+    ((-52.3, -40.4, -40.0), (53.3, 42.5, 35.2)),
+    ((-49.4, -45.4, -32.9), (51.3, 47.7, 30.5)),
+    ((-45.2, -39.2, -44.2), (42.5, 38.9, 43.2)),
+    ((-56.4, -38.6, -28.2), (57.2, 38.0, 35.4)),
+)
+
+
 def boulders():
-    """Six rocks that broke off a cliff, about 100 studs wide: hard breaks at the sides with worn edges and chips out of them,
-    soft on top, and flat below, where they lie in the ground."""
+    """Six rocks that broke off a cliff, about 100 studs wide, most of them a quarter of that in the arena: heavy blocks that wear
+    made round, with joints of two sizes, chips out of the edges and an orange band that wore back. Flat below, where they lie in
+    the ground."""
     made = []
-    for k in range(6):
-        field = Field((-70, -70, -48), (70, 70, 70), 1.9, 46 + k)
-        shape = field.stone(0, 0, 0, 56)
-        shape = shape - layers(field, 100) * 2.6 - field.noise(34) * 2.2 - field.blocks(40, 0.7) * 8.5 - field.blocks(19, 0.8) * 3.2
-        worn = np.clip((field.z - 14) / 30, 0, 1) * 0.6
-        shape = shape * (1 - worn) + (ndimage.gaussian_filter(shape, 2.6) + 1.0) * worn
-        # Pieces of 3 to 8 studs broke out where it is sharp, and what is left of the edges is round.
-        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 2.2)) * -0.9 + 0.2, 0, 1)
-        shape = shape + np.clip(field.noise(9) - 0.75, 0, 1.2) * 3.4 * (0.25 + sharp)
-        shape = np.maximum(ndimage.gaussian_filter(shape, 0.5), -36 - field.z)
-        made.append(skin(f"Boulder{k + 1}", field, shape, 2000))
+    for k, (name, box) in enumerate(BOULDERS.items()):
+        low, high = np.array(box)
+        field = Field(low - 7, high + 7, 1.6, 46 + k)
+        pick, middle, half = field.pick, (low + high) / 2, (high - low) / 2
+        # An egg that a few breaks cut flat: nothing of it is as round as an egg, and no break goes all the way around.
+        u, v, w = ((axis - m) / h for axis, m, h in zip((field.x, field.y, field.z), middle, half))
+        shape = ((np.abs(u) ** 2.6 + np.abs(v) ** 2.6 + np.abs(w * 0.98) ** 2.6) ** (1 / 2.6) - 1) * half.min()
+        for _ in range(7):
+            way = pick.standard_normal(3) * (1, 1, 0.55)
+            way /= np.linalg.norm(way)
+            side = field.x * way[0] + field.y * way[1] + (field.z - middle[2]) * way[2] - half.min() * pick.uniform(0.72, 0.98)
+            shape = np.logaddexp(shape / 4, side / 4) * 4
+        shape = shape - layers(field, 100) * 2.2 - field.noise(38) * 2.4
+        # Joints as wide as a pilot is tall: a few blocks of 20 to 25 studs of the game, and smaller ones on them.
+        shape = broken(field, shape, 38, 0.78, 3.8, 10, 3.0)
+        # Without this, thin flakes stand up beside a crack.
+        shape = blunt(field, grooves(field, shape, name), 1.0)
+        shape = broken(field, shape, 19, 0.7, 1.7, 3.4, 1.7)
+        shape = np.maximum(weary(field, shape, 9), low[2] - field.z)
+        made.append(skin(name, field, shape, BOULDER_MOST, box))
     return made
 
 
@@ -490,7 +617,7 @@ def cliff_blocks():
     the edges, and the layers of the cliff on their sides. They lie at its foot, and wind hasn't made them round yet."""
     made = []
     for k, (long, wide, high) in enumerate(((50, 34, 30), (46, 42, 26), (40, 34, 38), (52, 30, 24))):
-        field = Field((-62, -56, -44), (62, 56, 50), 1.9, 70 + k)
+        field = Field((-62, -56, -44), (62, 56, 50), 1.6, 70 + k)
         pick, shape = field.pick, np.full(field.x.shape, -99.0)
         # Six sides that are nearly square to each other, and corners that broke off.
         sides = [(axis, way, far) for axis, far in enumerate((long, wide, high)) for way in (-1, 1)]
@@ -500,12 +627,10 @@ def cliff_blocks():
             cuts.append((way, math.hypot(long, wide) * pick.uniform(0.62, 0.78)))
         for way, far in cuts:
             way = way / np.linalg.norm(way)
-            shape = np.maximum(shape, field.x * way[0] + field.y * way[1] + field.z * way[2] - far)
-        shape = shape - layers(field, 70) * 1.3 - field.blocks(30, 0.8) * 2.2 - field.noise(40) * 0.9
-        # What sticks out furthest broke off in chips.
-        sharp = np.clip((shape - ndimage.gaussian_filter(shape, 3)) * -0.6, 0, 1)
-        shape = shape + np.clip(field.blocks(13) - 0.1, 0, 1) * 5 * sharp
-        made.append(skin(f"CliffBlock{k + 1}", field, ndimage.gaussian_filter(shape, 0.4), 700))
+            shape = np.logaddexp(shape / 1.6, (field.x * way[0] + field.y * way[1] + field.z * way[2] - far) / 1.6) * 1.6
+        shape = shape - layers(field, 70) * 1.6 - field.noise(40) * 0.9
+        shape = broken(field, shape, 30, 0.75, 2.6, 4.5, 2.2)
+        made.append(skin(f"CliffBlock{k + 1}", field, weary(field, shape, 11, 1.3), BLOCK_MOST, BLOCKS[k]))
     return made
 
 
@@ -595,34 +720,26 @@ def top(thing):
     bmesh.ops.remove_doubles(ball, verts=ball.verts, dist=1e-4)
     size = max(v.co.length for v in ball.verts)
     face = thing.name in FACES
-    floor = heap(ROCKS[thing.name]) * 1.8 if face else -math.inf
+    floor = heap(ROCKS[thing.name]) * (1.8 if face else 1.2) if thing.name in ROCKS else -math.inf
+    tree, light, _ = LIGHT[thing.name]
 
     def facing():
         """How far each corner faces up, more or less than UP."""
         ball.normal_update()
-        ups = {v: v.normal.z for v in ball.verts}
-        for _ in range(2):
-            ups = {v: ups[v] * 0.5 + 0.5 * sum(ups[e.other_vert(v)] for e in v.link_edges) / max(1, len(v.link_edges)) for v in ball.verts}
-        on = {v: up - UP + 0.09 * noise.noise(v.co * 14 / size) + 0.06 * noise.noise(v.co * 34 / size) for v, up in ups.items()}
+        # The light of the whole shape knows better than a corner between large triangles where the rock is level.
+        ups = {v: (light[k, 2] + v.normal.z) / 2 for v, k in zip(ball.verts, tree.query([v.co for v in ball.verts])[1])}
+        on = {v: up - UP + 0.05 * noise.noise(v.co * 14 / size) for v, up in ups.items()}
         # A narrow lip is no ledge: it keeps the paint of the rock.
         points, which, share = spread([[v.co for v in f.verts] for f in ball.faces])
         up = (np.array([[on[v] for v in f.verts] for f in ball.faces])[which] * share).sum(1) > 0
-        # On the loose stone at the foot of a cliff it would look like spilled paint.
+        # On the loose stone at the foot of a rock it would look like spilled paint.
         up &= points[:, 2] > floor
-        deep = points[broad(points, up, LEDGE / 2)]
+        deep = points[broad(points, up, (LEDGE if thing.name in ROCKS and not face else LEDGE * 2) / 2)]
         if len(deep) == 0:
             return dict.fromkeys(on, -0.05)
-        tree = cKDTree(deep)
-        on = {v: u if u <= 0 or tree.query(v.co)[0] < STRIP / 2 else -0.05 for v, u in on.items()}
-        if face:
-            # On a wall it is a plate with a front of its own, not a skin on the top, and that front is broken.
-            flat = cKDTree(deep[:, :2])
-            for v in on:
-                at = flat.query_ball_point(v.co[:2], 4)
-                over = max((deep[k][2] for k in at), default=math.inf) - v.co.z
-                if on[v] <= 0 and -1 < over < PLATE * 3:
-                    on[v] = max(on[v], 0.25 - 0.25 * over / (PLATE * (1 + 0.8 * noise.noise(v.co * 0.11))))
-        return on
+        near = cKDTree(deep)
+        # It ends at the edge, and nothing of it hangs down the front.
+        return {v: u if u <= 0 or near.query(v.co)[0] < STRIP / 2 else -0.05 for v, u in on.items()}
 
     # Smaller triangles where the edge runs.
     on = facing()
@@ -666,13 +783,14 @@ def top(thing):
             small += part
     bmesh.ops.delete(cut, geom=small, context="VERTS")
     bmesh.ops.triangulate(cut, faces=cut.faces)
-    return finished(f"{thing.name}Top", cut)
+    over = finished(f"{thing.name}Top", cut)
+    lit(thing.name, over.data)
+    return over
 
 
 def layer_ends(name, high):
     """The layers of a rock from the ground up: its darker foot, and a thick and a thin orange band, one of them on a boulder.
-    Each as its paint, where it begins and ends, how far it steps out, and how much thinner it gets toward one side, 1 to
-    nothing."""
+    Each as its paint, where it begins and ends, and how much thinner it gets toward one side, 1 to nothing."""
     pick = random.Random(name)
     foot = pick.uniform(*LOW)
     thick = [pick.uniform(*size) for size in BANDS]
@@ -682,10 +800,10 @@ def layer_ends(name, high):
     # What is left of the height is rock between the bands, more here and less there.
     room = max(0.0, HIGHEST - foot - sum(thick) - BETWEEN * 2)
     shares = [pick.uniform(0.1, 1) for _ in range(3)]
-    layers_, at = [("low", -high, foot * high, 0.0, 0.0)], foot
+    layers_, at = [("low", -high, foot * high, 0.0)], foot
     for k in range(2):
         at += BETWEEN + room * shares[k] / sum(shares)
-        layers_.append(("band", at * high, (at + thick[k]) * high, -pick.uniform(*STEP), pinch[k]))
+        layers_.append(("band", at * high, (at + thick[k]) * high, pinch[k]))
         at += thick[k]
     # A boulder is one piece of the cliff, too small for two.
     if name.startswith("Boulder"):
@@ -697,12 +815,52 @@ def face_layers(name, high):
     """The layers of a piece of cliff wall, as `layer_ends` gives them: its darker foot, and the orange layers of the ground."""
     # The low ones have none: whatever layer of the ground they stand in, a wrong one would show.
     first = FACE_BAND.get(name, high * 9)
-    made = [("low", -high, high * 0.08, 0.0, 0.0)]
+    made = [("low", -high, high * 0.08, 0.0)]
     for start, end in GROUND_BANDS:
         low, up = (first + at / (2.5 * FACE_TALL) for at in (start, end))
         if up < high * HIGHEST:
-            made.append(("band", low, up, 0.0, 0.0))
+            made.append(("band", low, up, 0.0))
     return made
+
+
+def extent(name):
+    """How high a rock reaches over the ground and how wide it is, for its layers."""
+    if name in ROCKS:
+        return ROCKS[name][2], min(ROCKS[name][:2])
+    (x0, y0, z0), (x1, y1, z1) = BOULDERS[name]
+    return (z1 - z0) * 5 / 6, min(x1 - x0, y1 - y0)
+
+
+def borders(name, high, width):
+    """Where the layers of a rock begin and end at a place, each as its paint and two functions. The shape wears back between them
+    (`grooves`) and the paint ends at them (`split`), so both agree. `high` is how far it reaches over the ground."""
+    # A boulder is seated with a sixth of its height under its own middle (wrecks.luau). A tower stands on the ground at 0.
+    ground = -high / 5 if name.startswith("Boulder") else 0.0
+    # A piece of cliff wall continues the layers of the ground, so its own are level.
+    face = name in FACES
+    pick = random.Random(f"{name} lean")
+    tilt = Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0))
+    spans = []
+    for k, (kind, start, end, pinch) in enumerate(face_layers(name, high) if face else layer_ends(name, high)):
+        turned = pick.uniform(0, 2 * math.pi)
+        side = Vector((math.cos(turned), math.sin(turned), 0)) * 2 / width
+        slant = tilt + Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0)) * 0.5
+
+        def level(p, k=k, slant=slant):
+            if face:
+                return float(wander(name, p.x))
+            wave = noise.noise(Vector((p.x * 3.2 / width + 9 * k, p.y * 3.2 / width, 0.3)))
+            wave += 0.65 * noise.noise(Vector((p.x * 8 / width, p.y * 8 / width + 9 * k, 0.5)))
+            return ground + slant.x * p.x + slant.y * p.y + wave * WAVE * 1.6 * high
+
+        def bottom(p, start=start, level=level):
+            return start + level(p)
+
+        def upper(p, start=start, end=end, pinch=pinch, side=side, level=level):
+            return start + (end - start) * min(1.3, max(0.0, 1 - pinch * (side.x * p.x + side.y * p.y))) + level(p)
+
+        spans.append((kind, bottom, upper))
+    return spans
 
 
 def cut(places, faces, height):
@@ -781,35 +939,6 @@ def narrow(places, faces, paint, over):
                 paint[n] = None
 
 
-def worn(places, faces, paint, steps, width):
-    """Where each corner of a band goes: out of the rock or into it, level. What faces up stays, or the pale top would hang over
-    it."""
-    normals = [Vector() for _ in places]
-    near = [set() for _ in places]
-    for ring, _ in faces:
-        a, b, c = (places[i] for i in ring)
-        for i in ring:
-            normals[i] += (b - a).cross(c - a)
-            near[i].update(ring)
-    normals = [n.normalized() for n in normals]
-    for _ in range(2):
-        normals = [sum((normals[j] for j in near[i]), Vector()) / max(1, len(near[i])) for i in range(len(places))]
-    moved = {}
-    for (ring, _), (kind, k) in zip(faces, paint_and_layer(paint)):
-        if kind != "band":
-            continue
-        for i in ring:
-            n = normals[i]
-            far = steps[k] * width * min(1.0, max(0.0, (0.6 - n.z) / 0.3))
-            if abs(far) * n.xy.length > 0.35:
-                moved[i, k] = places[i] + Vector((n.x, n.y, 0)) * far
-    return moved
-
-
-def paint_and_layer(paint):
-    return [p or (None, None) for p in paint]
-
-
 def piece(name, faces):
     """A mesh of the triangles (corners as places, their normals). It shades as the uncut rock did, also across borders."""
     index, places, rings, normals = {}, [], [], []
@@ -857,35 +986,9 @@ def split(name, mesh, over):
     low = min(p.z for p in places)
     # These may move up or down onto a border: not the foot, and nothing that faces up, or it would poke through the pale top.
     free = [p.z > low + 1 and v.normal.z < 0.4 for p, v in zip(places, mesh.vertices)]
-    size = [max(p[k] for p in places) - min(p[k] for p in places) for k in range(3)]
-    # A boulder is seated with a sixth of its height under its own middle (wrecks.luau). A tower stands on the ground at 0.
-    ground = -size[2] / 6 if name.startswith("Boulder") else 0.0
-    high, width = max(p.z for p in places) - ground, min(size[0], size[1])
-    # A piece of cliff wall continues the layers of the ground, so its own are level.
-    face = name in FACES
-    ends = face_layers(name, high) if face else layer_ends(name, high)
-    pick = random.Random(f"{name} lean")
-    tilt = Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0))
-    spans = []
-    for k, (kind, start, end, _, pinch) in enumerate(ends):
-        turned = pick.uniform(0, 2 * math.pi)
-        side = Vector((math.cos(turned), math.sin(turned), 0)) * 2 / width
-        slant = tilt + Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0)) * 0.5
-
-        def level(p, k=k, slant=slant):
-            if face:
-                return float(wander(name, p.x))
-            wave = noise.noise(Vector((p.x * 3.2 / width + 9 * k, p.y * 3.2 / width, low / 7)))
-            wave += 0.65 * noise.noise(Vector((p.x * 8 / width, p.y * 8 / width + 9 * k, 0.5)))
-            return ground + slant.dot(p) + wave * WAVE * 1.6 * high
-
-        def bottom(p, start=start, level=level):
-            return start + level(p)
-
-        def upper(p, start=start, end=end, pinch=pinch, side=side, level=level):
-            return start + (end - start) * min(1.3, max(0.0, 1 - pinch * side.dot(p))) + level(p)
-
-        spans.append((bottom, upper))
+    high, width = (max(p.z for p in places), ROCKS[name][1]) if name in FACES else extent(name)
+    spans = borders(name, high, width)
+    for kind, bottom, upper in spans:
         for border in (bottom, upper) if kind == "band" else (upper,):
             for p, may in zip(places, free):
                 if may and abs(p.z - border(p)) < SNAP * high:
@@ -895,31 +998,16 @@ def split(name, mesh, over):
     paint = []
     for ring, _ in faces:
         middle = sum((places[i] for i in ring), Vector()) / 3
-        k = next((k for k, (bottom, upper) in enumerate(spans) if bottom(middle) < middle.z < upper(middle)), None)
-        paint.append((ends[k][0], k) if k is not None else None)
+        k = next((k for k, (_, bottom, upper) in enumerate(spans) if bottom(middle) < middle.z < upper(middle)), None)
+        paint.append((spans[k][0], k) if k is not None else None)
     narrow(places, faces, paint, over)
     crumbs(places, faces, paint, CRUMB * high * high)
-    moved = worn(places, faces, paint, [layer[3] for layer in ends], width)
 
     made = {None: [], "band": [], "low": []}
-    edges = {(a, b): p for (ring, _), p in zip(faces, paint) for a, b in zip(ring, [*ring[1:], ring[0]])}
     for (ring, source), layer in zip(faces, paint):
-        kind, k = layer or (None, None)
         corners, around = sources[source]
         smooth = [mathutils.geometry.barycentric_transform(places[i], *corners, *around).normalized() for i in ring]
-        made[kind].append(([moved.get((i, k), places[i]) for i in ring], smooth))
-        if kind != "band":
-            continue
-        # The ledge between a band that moved and what lies next to it. It is only a lip, so it has the paint of that.
-        for a, b in zip(ring, [*ring[1:], ring[0]]):
-            other = edges.get((b, a), layer)
-            if other == layer:
-                continue
-            at, to = moved.get((a, k), places[a]), moved.get((b, k), places[b])
-            for three in ((places[a], places[b], to), (places[a], to, at)):
-                flat = (three[1] - three[0]).cross(three[2] - three[0])
-                if flat.length > 0.02:
-                    made[other and other[0] != "band" and other[0] or None].append((list(three), [flat.normalized()] * 3))
+        made[layer and layer[0]].append(([places[i] for i in ring], smooth))
     return made
 
 
@@ -932,6 +1020,7 @@ def strata(thing):
     most = FACE_MOST if name in FACES else len(whole.loop_triangles) * GROWTH
     for ratio in THINNER:
         less = thin(whole, ratio)
+        lit(name, less)
         thing.data = less
         over = top(thing)  # from the whole rock, so it wins where it lies on a layer
         pale = [[over.data.vertices[i].co.copy() for i in p.vertices] for p in over.data.polygons]

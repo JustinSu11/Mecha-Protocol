@@ -14,13 +14,15 @@
 -- paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
 -- meshes made in memory leaves it out.
 local HttpService = game:GetService("HttpService")
+local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
 local ROCK = Color3.fromRGB(131, 86, 66)
 -- The parts of a rock that face up are paler, as on the cliffs.
-local TOP = Color3.fromRGB(166, 129, 91)
+-- As red as the rock: a yellower one turned olive in the shade.
+local TOP = Color3.fromRGB(154, 104, 76)
 -- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
 -- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
 local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
@@ -32,8 +34,11 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
--- The top of a cut step and its lowest row.
-local STONES = { stone_top = 1.05, stone_low = 0.84 }
+-- The walls of a cut step, one row in them and the lowest one. They are darker than its top, or nobody sees where a step ends.
+local STONES: { [string]: number } = { stone = 0.86, stone_top = 0.92, stone_low = 0.72 }
+-- Pieces of cliff wall show the rock's picture as large as the ground around them does (STUDS in arena_ground.luau). On a rock that a
+-- mech walks past it looked blurred, so there and on cut stone one picture covers this share of it.
+local NEAR = 0.4
 -- The sand of the ground, for what the wind blew over streets.
 local SAND = Color3.fromRGB(154, 124, 86)
 -- The dust of the ground, for the rims of footprints.
@@ -147,6 +152,20 @@ local function brighter(color: Color3, by: Vector3): Color3
 	return Color3.new(math.min(color.R * by.X, 1), math.min(color.G * by.Y, 1), math.min(color.B * by.Z, 1))
 end
 
+-- The name of a material of the ground with the same pictures, but finer. Without the ground's own, a part keeps the plain material.
+local function fine(material: Enum.Material): string
+	local name = `ArenaNear{material.Name}`
+	local ground = MaterialService:FindFirstChild(`YardTerrain{material.Name}`)
+	if ground and ground:IsA("MaterialVariant") then
+		local old = MaterialService:FindFirstChild(name)
+		local near = if old and old:IsA("MaterialVariant") then old else ground:Clone()
+		near.Name = name
+		near.StudsPerTile = ground.StudsPerTile * NEAR
+		near.Parent = MaterialService
+	end
+	return name
+end
+
 local function hidden(part: BasePart)
 	part.Anchored = true
 	part.Transparency = 1
@@ -253,14 +272,19 @@ return function(
 				then topColor
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
 				else brighter(brighter(rockColor, meshRed), bright)
+			if string.find(item.name, "Face") ~= 1 then
+				part.MaterialVariant = fine(part.Material)
+			end
 		elseif item.group == "rubble" then
 			part.Material, part.Color = Enum.Material.Rock, brighter(rockColor, meshRed):Lerp(topColor, 0.15)
+			part.MaterialVariant = fine(part.Material)
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
-		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
-			local bright = STONES[mesh.paint or ""] or 1
+		elseif STONES[mesh.paint or ""] then
+			local bright = STONES[mesh.paint or ""]
 			-- Without ArenaStone, whose lines of the saw looked like the mortar of a wall.
 			part.Material = Enum.Material.Limestone
+			part.MaterialVariant = fine(part.Material)
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
@@ -538,6 +562,7 @@ return function(
 			local tall, wide = 0, 0
 			for _, mesh in kind.meshes do
 				local part = shown(kind, mesh)
+				part.MaterialVariant = "" -- so far away, the fine picture only flickers
 				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
 				part.Color = part.Color:Lerp(HAZE_COLOR, HAZE)
 				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
