@@ -1,6 +1,6 @@
 # The first arena with its uploaded models: pictures and one test drive in a local copy
 
-About 70 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no screen
+About 90 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no screen
 recording, no question to Justin and nothing that needs a click from Justin. Never touch a window of another thread or of Justin (RoomNoita is
 another game of theirs). Before you open the window: mouse and keys quiet for 3 minutes, at least 20 GB free on C, at least 17 GB of memory free,
 at most one other Studio window. If a script fails, fix that line in your copy, say what you changed and go on.
@@ -33,7 +33,17 @@ low hills behind the stadium, other sand on each lift, no straight rows of stone
    again (stop and start Play). On the server: `workspace:SetAttribute("ArenaSpeed", "Bot1 look:near look:pad20 look:heap look:crushed_cars_in look:air2")`. Wait for
    `SPEED done`. Write down the FPS and the slowest 1% of every view, the triangles, the memory of Studio and what is free in Windows.
    **The limit: 55 FPS or more, slowest 1% under 30 ms.**
-8. Push `play13` with `play13/log.txt` (every `ARENA`, `ARENATEST`, `SPEED` line, and red errors) to the branch you may push to, without the .rbxl. Report in plain words what
+8. **The game itself, two matches in a row.** Close the window. `lune run clean.luau <new-arena-test-13.rbxl> <everything-arena-2.rbxl>` makes a copy without this test, in which
+   the game starts by itself. Open it, highest graphics, set `workspace:SetAttribute("Bracket", "Rookie")` in Edit so that bots join, and press Play.
+   - `play13/yard-first-minute.jpg`: the yard by the hangar in the first minute. The skies are darker in the shade now and the sun stands elsewhere: is everything well lit?
+     Loose stones around the pilot: do they lie flat on the ground, and none in the hangar, on a lift or on the yard's floor?
+   - Press FIGHT, take the lift up. `play13/signs-1.jpg`: the signs over the ten places, each with its icon, its name and the color of its place. Write down the
+     names and colors that you see, and the names of the models in `SoloYard.Arena.Layout`.
+   - Let the match end, stay on the server, and go into the next one. `play13/signs-2.jpg` and the same list. Here the places came while the player was already there:
+     every sign needs the right name and color again, none may be left from the match before, and none may be missing.
+   - `play13/yard-after-match.jpg`: the yard after a match, light and stones once more.
+   - Every red error.
+9. Push `play13` with `play13/log.txt` (every `ARENA`, `ARENATEST`, `SPEED` line, and red errors) to the branch you may push to, without the .rbxl. Report in plain words what
    looks wrong and what got stuck.
-9. Close the window. **Keep `new-arena-test-13.rbxl`**, it is now the newest test place. Delete the other temporary files that this job made (the archive's folder,
-   the code file, helper scripts, copies of pictures). Leave files of earlier jobs and of other threads alone. Report what is free on C.
+10. Close the window. **Keep `new-arena-test-13.rbxl` and `everything-arena-2.rbxl`**, they are now the newest test places. Delete the other temporary files that this job made
+   (the archive's folder, the code file, helper scripts, copies of pictures). Leave files of earlier jobs and of other threads alone. Report what is free on C.
