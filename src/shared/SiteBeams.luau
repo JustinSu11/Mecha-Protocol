@@ -39,8 +39,11 @@ local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
 local INSIDE = 6000
 -- A sign stays this share of the screen's height below its top, where Roblox has its own buttons.
 local TOP = 0.07
--- Signs keep this many pixels between each other, and their rims take six of them, and one that is in the way moves up or down by at most this many rows.
-local GAP, ROWS = 18, 4
+-- Signs keep this many pixels between each other and to the sides of the screen. Their rims take six of them.
+local GAP = 18
+-- So many signs on the screen say their name, the next place's and the closest ones. The others show only their icon: with eleven names in
+-- one view, critics saw a wall of labels in front of the arena (2026-12-26).
+SiteBeams.NAMED = 3
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -133,8 +136,13 @@ function SiteBeams.isInside(nearest: number): boolean
 	return nearest < INSIDE
 end
 
+-- Where on the screen, from left to right, the middle of a sign goes whose light is at `x`: all of it is on the screen.
+function SiteBeams.column(x: number, wide: number, screen: number): number
+	return math.clamp(x, GAP + wide / 2, screen - GAP - wide / 2)
+end
+
 -- How high on the screen the middle of each sign goes, so that no sign covers another and none is cut off at the top. `signs`
--- are in order: the first one stays where it is. A row up comes before a row down, and with no room left it stays, too.
+-- are in order: the first one stays where it is. A row up comes before a row down.
 function SiteBeams.rows(signs: { Sign }, screen: number): { number }
 	local placed: { number } = {}
 	local top = screen * TOP
@@ -153,7 +161,8 @@ function SiteBeams.rows(signs: { Sign }, screen: number): { number }
 			return y - sign.high / 2 >= top
 		end
 		local found = start
-		for step = 0, ROWS * 2 do
+		-- A sign is in the way of three rows at most, so one of these is free.
+		for step = 0, #signs * 6 do
 			local row = math.ceil(step / 2) * (if step % 2 == 1 then -1 else 1)
 			local y = start + row * (sign.high + GAP)
 			if isFree(y) then

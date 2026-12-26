@@ -81,6 +81,29 @@ end
 local carpet = covered / (squares * Cover.CELL * Cover.CELL)
 assert(carpet > 0.6, `Plants cover more than 60 % of a meadow: {carpet}`)
 
+-- Outside critics on 2026-12-26 on The Crevasse and The Caldera: "flat stains with sparse identical tufts" and "large, bare
+-- red ground". With small stones on most of it, the next one saw "the same chip confetti everywhere". So they lie in drifts on a
+-- third to two thirds of the open ground, on fewer spots of a road, and nowhere on cliffs or between a meadow's flowers.
+local open, driven, patches = 0, 0, 0
+for x = 0, 39 do
+	for z = 0, 39 do
+		for level = 1, Cover.MEADOW do
+			local patch = assert(Cover.patch(Vector3.new(x, level, z) :: any), "A carpet is always asked about")
+			patches += 1
+			local size = Cover.litter(patch, "loose")
+			assert(size == nil or size > 0.5 and size < 2, `Stones are not as large as rocks: {size}`)
+			open += if size then 1 else 0
+			driven += if Cover.litter(patch, "road") then 1 else 0
+			assert(Cover.litter(patch, "steep") == nil, "Nothing stays on a cliff")
+			assert(Cover.litter(patch, "meadow") == nil, "No stones between the flowers")
+		end
+		local first = Cover.patch(Vector3.new(x, 0, z) :: any)
+		assert(not first or Cover.litter(first, "loose") == nil, "Plants and single stones stay what they are")
+	end
+end
+assert(open / patches > 0.33 and open / patches < 0.67, `A third to two thirds have litter: {open / patches}`)
+assert(driven / patches > 0.05 and driven < open * 0.6, `A road has less of it: {driven / patches}`)
+
 -- Two outside critics on 2026-12-26: from the lifts the tufts were "thin, evenly strewn" specks. The brief for the fix: 70% of
 -- the plants in patches 60 to 150 studs wide, with bare ground between them, and bushes 1.5 to 2 times as large.
 local inPatches, alone, lushSquares, all = 0, 0, 0, 0
@@ -112,3 +135,17 @@ end
 local patched = inPatches / (inPatches + alone)
 assert(patched > 0.6 and patched < 0.85, `About 70% of the plants stand in patches, not {patched}`)
 assert(lushSquares / all < 0.35, `Most of the ground between the patches is bare: {lushSquares / all} is not`)
+
+-- Pictures from Roblox on 2026-12-26: plants grew through the metal rim of lifts. A lift's steel frame is 400 studs wide, and
+-- nothing may reach over it, however wide the patch is.
+for _, reach in { 10, 80, 230 } do
+	for x = -600, 600, 10 do
+		for z = -600, 600, 10 do
+			if not Cover.isOnLift(x, z, reach) then
+				local away = math.sqrt(math.max(math.abs(x) - 200, 0) ^ 2 + math.max(math.abs(z) - 200, 0) ^ 2)
+				assert(away >= reach, `A patch at {x}, {z} that goes out {reach} studs reaches over the frame`)
+			end
+		end
+	end
+	assert(not Cover.isOnLift(200 + reach + 60, 0, reach), "Farther out the ground has its plants")
+end
