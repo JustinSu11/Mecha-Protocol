@@ -121,7 +121,71 @@ def carpets(name):
                 ],
             )
         )
-    return made + (lavender() if name == "fairground" else [])
+    return made + (lavender() if name == "fairground" else chalk_flowers() if name == "watch_hill" else [])
+
+
+def chalk_flowers():
+    """Three patches of long grass in flower for the meadows of Watch Hill, about as wide as the lavender: poppies, ox-eye
+    daisies and yellow flowers as on the South Downs, each patch mostly of one kind, dense in clumps and ragged at the edge.
+    A head is a shallow cup, 4 to 6 game studs over the ground."""
+    made = []
+    reds, whites, yellows = "#d8432c", "#f2ecdc", "#efc52f"
+    for k, color in enumerate((reds, whites, yellows)):
+        pick = random.Random(970 + k)
+        small = 1 / MEADOW_GROWN
+        blades, heads, hearts = bmesh.new(), bmesh.new(), bmesh.new()
+        clumps = []
+        while len(clumps) < 9:
+            far, way = 20 * pick.random() ** 0.65, pick.uniform(0, math.tau)
+            x, y = far * math.cos(way), far * math.sin(way) * 0.75
+            if all((x - a) ** 2 + (y - b) ** 2 > 30 for a, b in clumps):
+                clumps.append((x, y))
+        for x, y in clumps:
+            for _ in range(16):
+                ox, oy = pick.gauss(0, 1.5), pick.gauss(0, 1.5)
+                tip = (x + ox * 1.7, y + oy * 1.7, pick.uniform(0.9, 2.1))
+                needle(blades, (x + ox, y + oy, -2.0), tip, 0.3)
+            for _ in range(11):
+                ox, oy = pick.gauss(0, 2.2), pick.gauss(0, 2.2)
+                top = Vector((x + ox, y + oy, pick.uniform(1.5, 2.4)))
+                needle(blades, (top.x, top.y, -2.0), (top.x, top.y, top.z), 0.14)
+                wide, turned = pick.uniform(0.6, 1.0), pick.uniform(0, math.tau)
+                under = heads.verts.new(top + Vector((0, 0, -0.25)))
+                ring = [
+                    heads.verts.new(
+                        top
+                        + Vector((math.cos(turned + i * math.tau / 6), math.sin(turned + i * math.tau / 6), 0))
+                        * wide
+                        * (1.0 if i % 2 else 0.72)
+                        + Vector((0, 0, pick.uniform(0.0, 0.3)))
+                    )
+                    for i in range(6)
+                ]
+                middle = heads.verts.new(top + Vector((0, 0, 0.12)))
+                for i in range(6):
+                    heads.faces.new((ring[(i + 1) % 6], ring[i], under))
+                    heads.faces.new((ring[i], ring[(i + 1) % 6], middle))
+                button = [
+                    hearts.verts.new(top + Vector((math.cos(a) * wide * 0.3, math.sin(a) * wide * 0.3, 0.14)))
+                    for a in (0, 2.09, 4.19)
+                ]
+                tip = hearts.verts.new(top + Vector((0, 0, 0.42)))
+                for i in range(3):
+                    hearts.faces.new((button[i], button[(i + 1) % 3], tip))
+        for ball in (blades, heads, hearts):
+            bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
+        title = f"Meadow{4 + k}"
+        made.append(
+            (
+                title,
+                [
+                    (rocks.finished(f"{title}_grass", blades), "Fabric", "#63a032"),
+                    (rocks.finished(f"{title}_petals", heads), "Fabric", color),
+                    (rocks.finished(f"{title}_hearts", hearts), "Fabric", "#c9961f" if k == 1 else "#4a3a22"),
+                ],
+            )
+        )
+    return made
 
 
 def needle(ball, foot, top, wide):

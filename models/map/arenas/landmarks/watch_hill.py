@@ -16,8 +16,8 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "granite": dict(code="#868070", rough=0.9, grain=0.24),
-    "worn": dict(code="#a4572b", rough=0.92, grain=0.3),
+    "granite": dict(code="#9e9e7e", rough=0.9, grain=0.24),
+    "worn": dict(code="#a67a3e", rough=0.92, grain=0.3),
     "pale": dict(code="#8e8773", rough=0.88, grain=0.18),
     "lichen": dict(code="#858a58", rough=0.95, grain=0.35),
     "seam": dict(code="#514b3b", rough=0.95, grain=0.15),
@@ -32,9 +32,9 @@ KINDS = {
     "rock": dict(code="#b7a482"),
     "bed": dict(code="#77744a", rough=0.95, grain=0.3),
 }
-# What gets into the same mesh in Roblox, where a model has at most 12. Its old bronze has weathered to the same stone as the
-# rest, as on the stone guardians of Easter Island (https://en.wikipedia.org/wiki/Moai): only the eye has a color of its own.
-SAME = {"shade": "moss", "pale": "granite", "old_ochre": "granite", "old_bone": "granite", "old_sage": "worn", "rusted": "seam", "lichen": "worn"}
+# What gets into the same mesh in Roblox, where a model has at most 12. As on the approved picture: a pale cream body, brass
+# that has weathered to a warm brown on its hoops and its wheel, and a dark eye that doesn't glow.
+SAME = {"shade": "moss", "pale": "granite", "old_ochre": "granite", "old_bone": "granite", "old_sage": "worn", "rusted": "worn", "lichen": "granite"}
 
 # The giant counts in its own frame: x is the way it looks, to the south-west, and z is 0 on the top of the hill.
 SEAT = move(34, 30, -9) @ turn(222)
@@ -238,7 +238,7 @@ def masonry(w, frame, rings, block=22.0, depth=2.4, ends=True):
                 continue
             # Lichen grows where the rain stays: on what faces up.
             up = (at(mid, 1, 0) - at(mid, 0, 0)).normalized().z + (z1 - z0 < 0.5 * abs(r1 - r0))
-            kind = "lichen" if r.random() < max(0.05, up * 0.7) else r.choices(("granite", "worn", "pale"), (5, 2, 2))[0]
+            kind = "lichen" if r.random() < max(0.05, up * 0.7) else r.choices(("granite", "worn", "pale"), (12, 1, 6))[0]
             out = r.uniform(-0.6, 1.0)
             gap = 0.5 / max(r0, r1, 8)
             high = math.hypot(r1 - r0, z1 - z0)
@@ -368,11 +368,11 @@ def head(w, torso_):
     disc(w, "slate", face, [(37, -4), (37, 8), (34, 10)], "machine")
     disc(w, "old_ochre", face, [(37, 8), (36, 15), (31, 16), (30, 12)], "plain", 4)
     disc(w, "old_bone", face, [(30, 12), (27, 13.6)], faces=4)
-    disc(w, "glint", face, [(27, 13.6), (22, 15.4), (16.5, 15.7)], faces=4)
+    disc(w, "rusted", face, [(27, 13.6), (22, 15.4), (16.5, 15.7)], faces=4)
     disc(w, "slate", face, [(17, 15), (16, 19), (13.5, 19.5), (13, 16)], "machine", 3)
-    cap(w, "glint", face @ move(0, 0, 14.5), 24.0, 2.6)  # the ring of light around its eye
-    cap(w, "eye", face @ move(0, 0, 16), 13.2, 7.0)
-    cap(w, "glint", face @ move(-4.5, -4.5, 21.6), 2.4, 1.2)
+    cap(w, "seam", face @ move(0, 0, 14.5), 24.0, 2.6)  # the dark iris around the lens of its eye
+    cap(w, "eye", face @ move(0, 0, 16), 17.0, 7.5)
+    cap(w, "glint", face @ move(-6, -6, 22.4), 2.2, 1.1)
     # The lid lies over the upper part of the eye. In the face's frame -x is up.
     for k, a in enumerate((-62, -31, 0, 31, 62)):
         at = face @ turn(180 + a) @ move(17.5, 0, 20)
@@ -411,7 +411,7 @@ def halo(w, h):
     # One lamp still burns on the back of its head, so the giant is found from behind, where nobody sees its eye.
     lamp = h @ move(-49, 0, -4) @ turn(-90, "Y")
     disc(w, "old_ochre", lamp, [(27, -4), (26, 4), (21, 6), (19, 2)], "plain", 4)
-    cap(w, "glint", lamp @ move(0, 0, 3), 14.0, 4.0)
+    cap(w, "glint", lamp @ move(0, 0, 3), 9.0, 3.0)
     for i in (gone[0], gone[-1] + 1):  # its torn ends
         p = at(i)
         for _ in range(3):
