@@ -20,6 +20,8 @@ KINDS = {
     "rock": dict(code="#76635c"),
     "ash": dict(code="#88736b"),
     "scorched": dict(code="#86493a"),
+    # The two walls of a groove with lava in it, a little darker than the columns.
+    "bed": dict(code="#584742"),
     "lava": dict(code="#ff6410", glow=1.2),
     "ember": dict(code="#b83a0c", glow=1.2),
     "melt": dict(code="#ffb42a", glow=1.2),
@@ -31,10 +33,10 @@ BOTTOM = -60
 
 def body():
     """The shape that the columns are broken out of."""
-    r = Rock((-240, -240, -50), (240, 240, 590), 3.0, seed=23)
-    r.limb([(0, 0, -60, 150), (-6, 4, 10, 114), (-12, 6, 104, 92), (-6, 8, 248, 70), (8, 4, 364, 50), (22, -1, 452, 30), (33, -5, 507, 18), (43, -10, 570, 3)], 24, 0.8, 0.5)
-    r.limb([(-92, 60, -60, 70), (-96, 58, 60, 40), (-92, 52, 176, 26), (-84, 46, 248, 6)], 22)
-    r.limb([(104, -58, -60, 66), (104, -60, 40, 40), (98, -62, 135, 24), (92, -60, 190, 6)], 22)
+    r = Rock((-250, -250, -50), (250, 250, 830), 3.2, seed=23)
+    r.limb([(0, 0, -60, 168), (-6, 4, 14, 154), (-12, 6, 146, 132), (-6, 8, 347, 104), (8, 4, 510, 76), (22, -1, 633, 40), (33, -5, 710, 23), (43, -10, 798, 3)], 24, 0.8, 0.5)
+    r.limb([(-100, 66, -60, 74), (-106, 64, 84, 46), (-102, 58, 246, 31), (-92, 50, 347, 7)], 22)
+    r.limb([(114, -62, -60, 70), (116, -66, 56, 46), (108, -68, 189, 28), (100, -64, 266, 7)], 22)
     r.warp(150, 13)
     return r
 
@@ -75,13 +77,13 @@ def column(w, x, y, top, radius, pick, lean=(0.0, 0.0), bottom=BOTTOM):
     turned = pick.uniform(-0.09, 0.09) + pick.choice((0, 0.5))
     z = bottom
     while z < top - 1:
-        high = z + pick.uniform(55, 130)
+        high = z + pick.uniform(75, 180)
         last = high > top - 30
         high = top if last else high
         a, b = x + pick.uniform(-1.6, 1.6) + lean[0] * (z - bottom), y + pick.uniform(-1.6, 1.6) + lean[1] * (z - bottom)
         wide = radius * pick.uniform(0.94, 1.05)
         # What reaches highest ends in a point.
-        thin = 0.45 if last and top > 440 else 0.9 if last else 1.0
+        thin = 0.45 if last and top > 615 else 0.9 if last else 1.0
         tilt = (pick.uniform(-0.9, 0.9), pick.uniform(-0.9, 0.9)) if last else (0.0, 0.0)
         head = wide * thin
         rings = [
@@ -141,11 +143,12 @@ def fallen(w):
 
 
 def strip(w, kind, samples, out):
-    """One layer of a crack: a skin on the rock, `out` studs in front of it, its back sunk into the stone."""
+    """A skin on the rock, `out` studs in front of it at its left and right edge, its back sunk into the stone."""
     if len(samples) < 2:
         return
+    left_out, right_out = out
     rings = [
-        np.array([left + ahead * out, right + ahead * out, right - ahead * 3, left - ahead * 3], np.float32)
+        np.array([left + ahead * left_out, right + ahead * right_out, right - ahead * 3, left - ahead * 3], np.float32)
         for left, right, ahead in samples
     ]
     points, faces = prism(rings)
@@ -156,17 +159,18 @@ def strip(w, kind, samples, out):
     put(w, kind, points, faces, 1.0)
 
 
-def crack(w, rock, way, line, layers):
-    """A crack along `line`, places of (aside, height, width) as seen from `way`. Every edge of it is cast onto the columns,
-    and it breaks off where the rock steps back, so no piece of it hangs in the air."""
+def crack(w, rock, way, line, layers, beside=0.0, wide_as=1.0):
+    """A strip along `line`, places of (aside, height, width of the crack) as seen from `way`: `beside` widths off its middle
+    and `wide_as` widths wide. Every edge of it is cast onto the columns, and it breaks off where the rock steps back, so no
+    piece of it hangs in the air."""
     ahead = np.array((math.cos(way), math.sin(way), 0.0))
     side = np.array((-ahead[1], ahead[0], 0.0))
-    for kind, share, out in layers:
+    for kind, out in layers:
         run, before = [], None
         for aside, z, wide in line:
             edges, depths = [], []
             for edge in (-0.5, 0.5):
-                start = ahead * 500 + side * (aside + edge * wide * share) + np.array((0.0, 0.0, z))
+                start = ahead * 500 + side * (aside + (beside + edge * wide_as) * wide) + np.array((0.0, 0.0, z))
                 hit = rock.ray_cast(Vector(start.tolist()), Vector((-ahead).tolist()))[0]
                 if hit is not None:
                     edges.append(np.array(hit))
@@ -186,8 +190,21 @@ def crack(w, rock, way, line, layers):
         strip(w, kind, run, out)
 
 
+def groove(w, rock, way, line, hot=True):
+    """A crack that lies in a groove: two walls of dark rock stand out on its sides, the lava lies deep between them, and
+    only the inner edge of each wall glows."""
+    for turn in (-1, 1):
+        # Each wall rises toward the crack and fades into the column on its other side.
+        outer, inner = 0.6, 5.0
+        crack(w, rock, way, line, (("bed", (outer, inner) if turn < 0 else (inner, outer)),), turn * 1.15, 1.3)
+        crack(w, rock, way, line, (("ember", (inner - 0.8, inner - 0.8)),), turn * 0.53, 0.14)
+    crack(w, rock, way, line, (("lava", (1.0, 1.0)),))
+    if hot:
+        crack(w, rock, way, line, (("melt", (1.6, 1.6)),), 0.0, 0.4)
+
+
 def veins(w):
-    """The cracks with lava: wide at the foot, of changing width, scorched rock at the rim and the hottest in the middle."""
+    """The cracks with lava: 20 game studs wide at the foot and 3 at the top, and they branch."""
     pick = w.random
     points, faces = [], []
     for stones in w.stones.values():
@@ -195,28 +212,26 @@ def veins(w):
             faces += (f + len(points)).tolist()
             points += p.tolist()
     rock = BVHTree.FromPolygons(points, faces)
-    lower = (("scorched", 2.1, 0.35), ("ember", 1.25, 0.7), ("lava", 0.75, 1.0), ("melt", 0.3, 1.3))
-    upper = (("scorched", 2.2, 0.35), ("ember", 1.0, 0.7))
     for number, way in enumerate(CRACKS):
-        highest = (470, 330, 410, 250)[number]
-        knees = [(-52.0, 0.0, 1.3)]  # height, aside, how wide here next to what is usual
+        highest = (690, 470, 590, 350)[number]
+        knees = [(-52.0, 0.0, 1.0)]  # height, aside, how wide here next to what is usual
         while knees[-1][0] < highest:
             z, aside, _ = knees[-1]
-            knees.append((z + pick.uniform(14, 30), aside * 0.6 + pick.uniform(-13, 13), pick.uniform(0.35, 1.5)))
+            knees.append((z + pick.uniform(18, 40), aside * 0.6 + pick.uniform(-15, 15), pick.uniform(0.75, 1.2)))
         heights, asides, widths = (np.array(v) for v in zip(*knees))
         line = []
-        for z in np.arange(-52.0, highest, 4.0):
-            share = (z + 52) / (highest + 52)
-            wide = (13.0 * (1 - share) ** 1.3 + 3.0) * float(np.interp(z, heights, widths))
+        for z in np.arange(-52.0, highest, 5.0):
+            share = max(0.0, z / highest)
+            wide = (8.0 - 6.8 * share) * float(np.interp(z, heights, widths))
             line.append((float(np.interp(z, heights, asides)), float(z), wide))
         split = len(line) * 3 // 5
-        crack(w, rock, math.radians(way), line[: split + 1], lower)
-        crack(w, rock, math.radians(way), line[split:], upper)
-        for index in range(9, len(line) - 4, 13):
+        groove(w, rock, math.radians(way), line[: split + 1])
+        groove(w, rock, math.radians(way), line[split:], hot=False)
+        for index in range(12, len(line) - 6, 17):
             aside, z, wide = line[index]
             turn = 1 if (index + number) % 2 else -1
-            branch = [(aside + turn * 3.4 * k, z + 3.0 * k + pick.uniform(-1.5, 1.5), wide * 0.55 * (1 - k / 9)) for k in range(8)]
-            crack(w, rock, math.radians(way), branch, (("ember", 1.0, 0.6), ("lava", 0.45, 0.85)))
+            branch = [(aside + turn * 4.2 * k, z + 5.0 * k + pick.uniform(-2, 2), wide * 0.65 * (1 - k / 10)) for k in range(9)]
+            groove(w, rock, math.radians(way), branch, hot=False)
 
 
 def spine(w):
@@ -224,7 +239,7 @@ def spine(w):
     pick = w.random
     # Columns of very unlike widths, three to one: the wide ones first, then thinner ones into what is left between them.
     columns = []
-    for radius, tries in ((27, 120), (20, 250), (14, 700), (9.5, 1500)):
+    for radius, tries in ((38, 100), (23, 300), (14, 700), (8, 1800)):
         for _ in range(tries):
             x, y = pick.uniform(-200, 200), pick.uniform(-200, 200)
             if math.hypot(x, y) > 215:
@@ -241,7 +256,7 @@ def spine(w):
     for x, y, top, radius in columns:
         column(w, x, y, top, radius * pick.uniform(1.0, 1.1), pick)
     # Shoulders that jut out of the needle, high over the mechs, each a few columns that lean away from it.
-    for way, low, high, far in ((-100, 90, 215, 62), (20, 180, 300, 40), (128, 130, 262, 52), (-10, 40, 130, 100)):
+    for way, low, high, far in ((-100, 126, 300, 70), (20, 250, 420, 46), (128, 180, 366, 60), (-10, 56, 182, 110)):
         a = math.radians(way)
         out, side = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
         for aside, shorter, radius in ((0, 0, 21), (24, 34, 13), (-20, 52, 15)):

@@ -26,6 +26,8 @@ RIM, RIM_WIDE = 3.0, 26
 COLOR, HOT = (255, 92, 14), (255, 146, 26)
 # Around the foot of the needle the lava is hotter, this far from the middle.
 HOT_TO = 196
+# Lone lumps that are taken off (without_knobs), as x, y and how far from there.
+KNOBS = ((-2360, 200, 100),)
 # Where the lava breaks out on the tongues around the rim too.
 OUTER = ((97, 2280), (-10, 2330), (250, 2330))
 # Half the length and half the width of a pond in front of a lift, and of a smaller one where there's no room for that.
@@ -58,7 +60,21 @@ def lake(height, second):
     melt = (gap < 4.5 + 8 * hot + noise(60, 84) * 2.5) | (rad < 160 + noise(45, 85) * 16)
     melt &= second & (inside > 13 + noise(40, 86) * 8)
     crust = LAKE + PLATE + noise(18, 87) * 0.5
-    return np.where(second, np.where(melt, LAKE - CRACK, crust), height), melt
+    return without_knobs(np.where(second, np.where(melt, LAKE - CRACK, crust), height)), melt
+
+
+def without_knobs(height):
+    """The land without the lumps that stand alone on a slope, by their place and reach. The game cuts under such a lump, so its
+    top hung in the air with its shadow apart below it."""
+    side = axis(len(height))
+    for x, y, reach in KNOBS:
+        rows, columns = (np.flatnonzero(np.abs(side - v) < reach + 80) for v in (y, x))
+        cut = np.ix_(rows, columns)
+        smooth = ndimage.grey_opening(height[cut], size=int(reach * 1.6 / CELL) | 1)
+        smooth = ndimage.gaussian_filter(smooth, 3)
+        near = np.clip((reach - np.hypot(side[columns][None] - x, side[rows][:, None] - y)) / 20, 0, 1)
+        height[cut] += (np.minimum(height[cut], smooth) - height[cut]) * near
+    return height
 
 
 def pools_of_the_lake(second):
@@ -252,8 +268,8 @@ GREEN = ("Brush", "Grass", "DeadTree", "Tree:")
 
 
 def ash(land):
-    """The tones of the ground, as kinds of ground, 0 where it stays as it is: black around the needle, dark brown ash further
-    out, burnt red toward the edge of the map, in large shapes with ragged rims, and a scorched ring around every pond."""
+    """The tones of the ground, as kinds of ground, 0 where it stays as it is: the darkest around the needle, ash a small step
+    paler further out, in large shapes with ragged rims, and a scorched ring around every pond."""
     cells = arena_export.middles(land["h"]).shape
     side = axis(cells[0] + 1)[:-1] + CELL / 2
     x, y = np.meshgrid(side, side)
@@ -266,7 +282,7 @@ def ash(land):
     away = ndimage.distance_transform_edt(~pool) * CELL + noise(30, 105) * 9 + noise(11, 106) * 5
     # The ground around lava stays black, and right beside it it's burnt darker still.
     stains[away < 90] = 0
-    stains[(away < 34) & ~pool] = arena_export.SHADE
+    stains[(away < 34) & ~pool] = arena_export.PATCH
     driven(stains, land, x, y, noise(26, 107) * 3 + noise(9, 108) * 2)
     return stains
 
