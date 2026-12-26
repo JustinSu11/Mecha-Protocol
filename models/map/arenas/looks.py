@@ -116,7 +116,7 @@ GROUND = {
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
     "caldera": dict(ground="#4c4443", road="#92644c", rock="#a08f88"),
-    "slag_works": dict(ground="#938b7b", road="#4c4845", rock="#665049"),
+    "slag_works": dict(ground="#97805f", road="#4a3c30", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -341,9 +341,8 @@ def own_kinds(name):
             # The layers of the cliffs: slag gray, and pale dust on the ledges and tops.
             5: ("Slate", "#66544c"),
             6: ("Basalt", "#80695a"),
-            # Sulfur dried on the slag in wide ochre fields and along the acid, as at Dallol: with the ash and the oily earth
-            # three grounds that keep apart by their hue more than by their value.
-            8: ("Sandstone", mixed(ground, "#b79c4c", 0.42)),
+            # Sulfur dried along the acid and in the cracks of the ground, as at Dallol.
+            8: ("Sandstone", mixed(ground, "#c4a63e", 0.55)),
             # Pure oil in patches on the pale ash looked like the coat of a cow.
             9: ("Cobblestone", mixed(ground, oily, 0.14)),
         }

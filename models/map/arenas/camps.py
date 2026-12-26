@@ -360,6 +360,30 @@ def weathered(placed, random):
     return out
 
 
+def sprawl(placed, random):
+    """The works' towns are wider than one street: more rows of sheds, pumps and tanks behind it and across its road, and a
+    mast over it all, so a town reads from a lift. They reach no farther out than the street does, or fewer places would have
+    room for a town."""
+    built = [thing for thing in placed if thing[0] not in ("lane", "street_lamp", "fence")]
+    far = max(math.hypot(*at.translation.xy) for _, at, _ in placed) - 5
+    deep = max(at.translation.y + extent(name)[3] for name, at, _ in built)
+    near = min(at.translation.y + extent(name)[1] for name, at, _ in built)
+    small = [thing for thing in built if extent(thing[0])[2] - extent(thing[0])[0] < 11]
+    more = []
+    for line, facing in ((deep + 1.5, 0), (near - 1.5, 180), (deep + 10, 0), (near - 10, 180)):
+        x = -far
+        while x < far:
+            name, _, paint = random.choice(small)
+            left, front, right, back = extent(name)
+            y = line - front if facing == 0 else line + front
+            middle = x + (right - left) / 2
+            if math.hypot(middle, y) <= far:
+                more.append((name, move(middle, y) @ turn(facing + random.uniform(-12, 12)), paint))
+            x += right - left + 1.8
+    more.append(("mast", move(random.uniform(-8, 8), min(deep + 12, far)), "red"))
+    return more
+
+
 def lane(w):
     """Eight meters of the street through a town: the two ruts that its trucks left, and curbstones on both sides, some gone or
     knocked aside. Most of it lies under the ground, so a gentle slope shows no gap."""
@@ -468,7 +492,7 @@ def stops(name):
         if name == "dry_dock":
             placed = harbor(placed, random, index)
         else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
-            around = {"fairground": midway, "watch_hill": walls}.get(name)
+            around = {"fairground": midway, "watch_hill": walls, "slag_works": sprawl}.get(name)
             placed += around(placed, random) if around else []
             # A fair is long, and in a tight bend its rows would run into each other.
             least, most = (85, 160) if name == "fairground" else (38, 90)
