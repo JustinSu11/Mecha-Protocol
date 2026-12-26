@@ -2535,6 +2535,45 @@ def tank_farm():
     return w
 
 
+# The hills of the scrapyard: where their cars begin, and how long, high and deep they are. Each stands there three times, turned
+# another way, because nine of their own took 2.5 million triangles, and every player's device has to load them.
+HILLS = {"CarHillLow": (61, 94, 48, 22), "CarHillWide": (62, 94, 53, 24), "CarHillHigh": (63, 92, 71, 33)}
+
+
+@functools.cache
+def car_hill(name):
+    """One hill of pressed cars around its own middle."""
+    seed, long, high, deep = HILLS[name]
+    w = Wreck(name, seed)
+    car_wall(w, 0, 0, 0, long, high, deep)
+    return w
+
+
+def hill(w, name, x, y, turned):
+    """Stands a hill here. Its solid boxes are the place's own, like those of anything else in it."""
+    at = move(*(w.base @ move(x, y)).translation) @ turn(turned)
+    w.hills.append((name, at))
+    w.solid += [{**box, "frame": at @ box["frame"]} for box in car_hill(name).solid]
+
+
+def hill_meshes(wreck):
+    """The meshes of the hills of a place where they stand: their look, places, faces, uvs and which faces are round."""
+    for name, at in wreck.hills:
+        for look, (places, faces, *more) in car_hill(name).meshes.items():
+            yield look, [at @ Vector(p) for p in places], faces, *more
+
+
+def whole(wreck):
+    """A place with its hills as meshes of its own, for whoever has to see all of it at once."""
+    for look, places, faces, uvs, round_ in hill_meshes(wreck):
+        mine = wreck.meshes.setdefault(look, ([], [], [], []))
+        first = len(mine[0])
+        for kept, new in zip(mine, (places, [tuple(first + i for i in face) for face in faces], uvs, round_)):
+            kept.extend(new)
+    wreck.hills = []
+    return wreck
+
+
 def crushed_cars():
     """A scrapyard: hills of pressed cars, higher than a mech. Every piece of them is a car that a foot covers."""
     w = Wreck("CrushedCars", 6)
@@ -2544,18 +2583,18 @@ def crushed_cars():
     prints = steps(-150, -60, 12, 5, 60, 27)
     for _ in range(2292):  # what the clods of the old footprints drew, so that the hills stay as they were
         w.random.random()
-    for x, y, t, long, high, deep in (
-        (-124, -138, 20, 92, 48, 22),
-        (8, -176, -8, 108, 44, 22),
-        (138, -122, 40, 92, 52, 24),
-        (-200, 18, 82, 100, 50, 22),
-        (-74, -4, 60, 84, 72, 34),
-        (62, -84, -30, 92, 62, 30),
-        (-104, 128, -30, 104, 74, 34),
-        (28, 56, 8, 92, 48, 22),
-        (128, 112, -36, 92, 54, 24),
+    for name, x, y, t in (
+        ("CarHillLow", -124, -138, 20),
+        ("CarHillLow", 8, -176, 172),
+        ("CarHillWide", 138, -122, 40),
+        ("CarHillWide", -200, 18, 262),
+        ("CarHillHigh", -74, -4, 60),
+        ("CarHillHigh", 62, -84, 150),
+        ("CarHillHigh", -104, 128, -30),
+        ("CarHillLow", 28, 56, 8),
+        ("CarHillWide", 128, 112, 144),
     ):
-        car_wall(w, x, y, t, long, high, deep)
+        hill(w, name, x, y, t)
     for name, x, y, t in (
         ("digger", -58, -84, 200),
         ("digger", 92, 20, 140),
@@ -4562,7 +4601,7 @@ def filler(block):
 
 def describe(wreck, grow):
     """What Roblox has to know besides the meshes: the solid shapes, the places for Scrap, and where the small things and the
-    rocks stand. Those have meshes of their own, which every wreck shares."""
+    rocks and the hills stand. Those have meshes of their own, which every wreck shares."""
     scale = lambda box: box["frame"].to_scale()[0] * grow
 
     def place(matrix):
@@ -4586,7 +4625,8 @@ def describe(wreck, grow):
         "small": [stands(name, at @ BASE, paint) for name, at, paint in wreck.props],
         **({"ground": wreck.ground} if wreck.ground else {}),
         **({"beam": {"at": place(Matrix.Translation(wreck.beam[0]))[:3], **wreck.beam[1]}} if wreck.beam else {}),
-        "rocks": [stands(name, at @ Matrix.Diagonal((*size, 1))) for name, at, size in wreck.rocks],
+        "rocks": [stands(name, at @ Matrix.Diagonal((*size, 1))) for name, at, size in wreck.rocks]
+        + [stands(name, at) for name, at in wreck.hills],
     }
 
 
@@ -4614,13 +4654,17 @@ def build():
         yield about, list(pieces(made(name), GROW))
     for rock in rocks():
         yield stone(rock)
+    for name in HILLS:  # their solid boxes are in the places that have them
+        about = {"group": "hill", "name": name, "material": "Metal", "solid": [], "scrap": []}
+        yield about, list(pieces(car_hill(name), GROW))
     for group, wrecks in (("module", MODULES), ("fixed", FIXED), ("wall", WALL)):
         for make in wrecks.values():
             wreck = make()
             if group == "module" and reach(wreck) > LEVEL:
                 raise ValueError(f"{wreck.name} reaches {reach(wreck):.0f} studs from its middle, over the edge of the level ground")
-            if group == "module" and hanging(wreck):
-                raise ValueError(f"{wreck.name} has something that hangs in the air: {hanging(wreck)}")
+            loose = hanging(wreck, [mesh[1:3] for mesh in hill_meshes(wreck)]) if group == "module" else []
+            if loose:
+                raise ValueError(f"{wreck.name} has something that hangs in the air: {loose}")
             if group == "module":  # what always stands is on open ground, and arena_places.py closes its gaps
                 wreck.solid += low_gaps.fillers(shapes(wreck))
                 if low_gaps.left(shapes(wreck)):
@@ -4669,29 +4713,32 @@ def middle(places):
     return [round((min(axis) + max(axis)) / 2, 3) for axis in zip(*places)]
 
 
+def entry(about, meshes, folder):
+    """Saves the meshes of a piece, and gives what the list says about it."""
+    size = "large" if about["group"] != "rock" else "small" if len(meshes) < 3 else "medium"
+    save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
+    about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]
+    for mesh, color in zip(about["meshes"], about.pop("colors", ())):
+        mesh.update(material="Fabric", color=color)
+    for mesh in about["meshes"]:
+        if mesh["paint"] == "tier":
+            mesh.update(material="Neon", colors=SECTORS)
+        elif mesh["paint"] == "flag":
+            mesh.update(material="Fabric", colors=FLAGS)
+        elif mesh["paint"] == "pale":
+            mesh.update(material="Fabric", color=PRINT)
+        elif mesh["paint"] in LIGHTS:
+            mesh.update(material="Neon", color=LIGHTS[mesh["paint"]])
+    print(about["name"], len(meshes), "meshes", sum(len(m[5]) for m in meshes), "triangles", len(about["solid"]), "solid shapes")
+    return about
+
+
 def main(folder):
     # It draws with the functions of this file, so this file can't take it at the top.
     import stadium
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    listed = []
-    for about, meshes in itertools.chain(build(), stadium.build()):
-        size = "large" if about["group"] != "rock" else "small" if len(meshes) < 3 else "medium"
-        save(os.path.join(folder, "map", size, about["name"] + ".glb"), meshes)
-        about["meshes"] = [{"name": m[0], "paint": m[1], "middle": middle(m[2])} for m in meshes]
-        for mesh, color in zip(about["meshes"], about.pop("colors", ())):
-            mesh.update(material="Fabric", color=color)
-        for mesh in about["meshes"]:
-            if mesh["paint"] == "tier":
-                mesh.update(material="Neon", colors=SECTORS)
-            elif mesh["paint"] == "flag":
-                mesh.update(material="Fabric", colors=FLAGS)
-            elif mesh["paint"] == "pale":
-                mesh.update(material="Fabric", color=PRINT)
-            elif mesh["paint"] in LIGHTS:
-                mesh.update(material="Neon", color=LIGHTS[mesh["paint"]])
-        listed.append(about)
-        print(about["name"], len(meshes), "meshes", sum(len(m[5]) for m in meshes), "triangles", len(about["solid"]), "solid shapes")
+    listed = [entry(about, meshes, folder) for about, meshes in itertools.chain(build(), stadium.build())]
     with open(os.path.join(folder, "wrecks.json"), "w", encoding="utf-8") as f:
         json.dump({"paints": PAINT, "models": listed}, f, separators=(",", ":"))
 

@@ -130,7 +130,8 @@ class Land:
         closed = closed.copy()
         for x, y, *_ in circles:
             row, column = int(round((y + RADIUS) / STEP)), int(round((x + RADIUS) / STEP))
-            closed[max(row - 1, 0) : row + 2, max(column - 1, 0) : column + 2] = True
+            # What stands beyond the edge has a row under 0, which would count from the other end.
+            closed[max(row - 1, 0) : max(row + 2, 0), max(column - 1, 0) : max(column + 2, 0)] = True
         return closed
 
 
@@ -1146,6 +1147,9 @@ CLIFF_ROUNDS = ((1.1, 1.8, 230), (0.75, 1.15, 120), (0.55, 0.9, 60), (0.4, 0.65,
 CLIFF_LEAST = 24
 # How far a rock stands out of the terrain at most, and how far over the rim of its cliff it may rise.
 OUT, ABOVE = 56, 14
+# How many cells of the grid of closed ground (STEP) one may take from the biggest mech. Those that took more made a canyon too narrow
+# for it, and its way twice as long.
+CLIFF_TAKES = 12
 
 
 def cliff_weights(land, spots, normals, random):
@@ -1336,7 +1340,7 @@ def put_cliffs(places, free=None):
     )
     bare = weights > 0.15
     covered = np.zeros(len(spots), bool)
-    placed, feet, met = [], [], 0
+    placed, feet, met, closed = [], [], 0, places.closed
     # How high the cliff around each spot is. A piece may stand up to half in the ground, but what is higher than that needn't be tried.
     tallest = (ndimage.maximum_filter(land.height, 31) - ndimage.minimum_filter(land.height, 31))[rows, columns] + 12
     tall = FACE_TALL  # cliffs are higher than the rocks, and level layers take a stretch
@@ -1370,7 +1374,7 @@ def put_cliffs(places, free=None):
         share = CLIFF_SHARE * kinds
         if not share.sum():
             continue
-        best = None
+        found = []
         for name in random.choice(FACES, 7, p=share / share.sum()):
             size = float(random.uniform(least, largest))
             long, wide, high = (side * grow for side, grow in zip(wrecks.ROCKS[name], (size, size, tall)))
@@ -1429,19 +1433,27 @@ def put_cliffs(places, free=None):
                 if covered[inside].sum() > 0.6 * max(len(inside), 1):
                     continue
                 score = gain * (1 if level else 0.55)
-                if gain > 0 and (best is None or score > best[0]):
-                    best = score, name, np.array((*middle, base)), (yaw, tilt), size, inside, high, level
-        if best is None:
+                if gain > 0:
+                    found.append((score, str(name), np.array((*middle, base)), (yaw, tilt), size, inside, high, level))
+        # The best one that leaves the ways as wide as they are.
+        for _, name, at, (yaw, tilt), size, inside, high, level in sorted(found, key=lambda one: -one[0])[:6]:
+            frame = (
+                Matrix.Translation(at.tolist())
+                @ Matrix.Rotation(yaw, 4, "Z")
+                @ Matrix.Rotation(-math.atan(tilt), 4, "Y")
+            )
+            circles = land.circles(corners(wrecks.solids(name, frame, (size, size, tall))))
+            after = land.with_circles(circles, closed)
+            if (after & ~closed).sum() <= CLIFF_TAKES:
+                break
+        else:
             continue
-        _, name, at, (yaw, tilt), size, inside, high, level = best
+        closed = after
         met += level
         covered[inside] = True
         placed.append((name, at + (0, 0, high / 2), high))
-        frame = (
-            Matrix.Translation(at.tolist()) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(-math.atan(tilt), 4, "Y")
-        )
-        places.add(str(name), frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True)
-        front = at[:2] - normals[index] * (wrecks.ROCKS[str(name)][1] * size / 2 + 4)
+        places.add(name, frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True)
+        front = at[:2] - normals[index] * (wrecks.ROCKS[name][1] * size / 2 + 4)
         feet.append((front, normals[index]))
     # Behind the rim of the arena stand its walls.
     seen = bare & (weights > 0.4) & (np.hypot(*spots.T) < RADIUS - 40)

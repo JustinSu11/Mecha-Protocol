@@ -136,6 +136,7 @@ class Wreck:
         self.spots = []
         self.props = []  # small things of props.py: name, place and paint
         self.rocks = []  # rocks for cover: name, place and how many times as large along each axis
+        self.hills = []  # large pieces that a place has more than once: name and place
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
         self.quiet = {}  # for each busy cell, how many faces still can't show it again
