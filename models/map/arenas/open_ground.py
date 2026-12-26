@@ -22,6 +22,7 @@ import arena_places
 import camps
 import footing
 import lava
+import scars
 import standing as S
 import tracks
 import wrecks
@@ -747,6 +748,8 @@ def fill(name, land, kinds):
     # A lift that shows neither a wreck nor the landmark gets a dead mech to look at.
     robots = Places(seen, grid)
     arena_places.put_robots(robots, goals)
+    for place in robots.fixed:
+        place["at"][1] -= scars.SUNK
     things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
     land["faces"] = np.array(
         arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
@@ -804,6 +807,8 @@ def fill(name, land, kinds):
         things = np.concatenate([things, [(x, y, 34) for x, y in heaps]])
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
+    mechs = [frame_of(upright(place)) for place in robots.fixed]
+    land["stains"] = scars.soot(middles(ground.height).shape, mechs, land.get("stains"))
     kind = arena_export.paint(
         middles(ground.height),
         middles(ground.slope),
@@ -852,6 +857,13 @@ def fill(name, land, kinds):
             frame = Matrix.Translation((px, py, ground.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
             scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
+
+    def bare(x, y):
+        row, column = (int(round((v + arena_places.RADIUS) / arena_places.CELL)) for v in (y, x))
+        return not wet[row, column] and not over_lift(ground.pads, land["faces"], x, y, 30)
+
+    standing_ = [(thing["piece"], frame_of(thing)) for thing in fixed if thing["kind"] == "wall"]
+    scars.litter(places, ground, mechs, standing_, stones, bare)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
     plantable = dry & ~wet
     # No tufts on the narrow ledges and rims of cliffs, where they seem to hang in the air. The Crevasse is all narrow valleys.
