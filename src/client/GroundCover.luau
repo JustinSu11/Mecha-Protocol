@@ -37,8 +37,11 @@ local TO_FOOT, FROM_WALL = 75, 9
 local LOW = 10
 -- A new match has other places. Once the last of them is there for this many seconds, all plants find their spots again.
 local SETTLED = 3
--- One group of trees for two of bushes and three of dry grass.
-local OFTEN = { Grass = 3, Brush = 2 }
+-- One group of trees for two of bushes, three of dry grass, and four of each kind that shows from afar (SCRUB in plants.py).
+local OFTEN = { Grass = 3, Brush = 2, Scrub = 4 }
+-- So many groups more in each patch of plants than the rules name, but not on a phone. Two or three alone were specks on bare ground, and
+-- the light kinds pay for them: all plants around the camera together have a quarter more triangles than before.
+local MORE = 2
 -- The carpet of a meadow is made of the dry grass, so much larger and this much deeper in the ground: only its upper part, the
 -- straw, is there in the color of the meadow.
 local MEADOW_GROWN, MEADOW_LOW = 2.6, 0.35
@@ -129,7 +132,8 @@ local function build(
 	local ground: Rules.Ground = if hit.Normal.Y < LEVEL
 		then "steep"
 		elseif ROADS[hit.Material] then "road"
-		elseif MEADOWS[hit.Material] then "meadow"
+		elseif MEADOWS[hit.Material] and #meadow > 0 then "meadow"
+		elseif MEADOWS[hit.Material] then "earth" -- dry grass, on a map without a meadow
 		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
@@ -261,7 +265,7 @@ function GroundCover.start()
 					local away = Vector3.new(x, 0, z).Magnitude * Rules.CELL
 					if away <= near then
 						table.insert(steps, Vector3.new(x, 0, z))
-						for more = 1, if near == NEAR then Rules.CLUMP else 1 do
+						for more = 1, if near == NEAR then Rules.CLUMP + MORE else 1 do
 							table.insert(steps, Vector3.new(x, -more, z))
 						end
 					end

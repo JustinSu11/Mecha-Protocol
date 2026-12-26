@@ -17,17 +17,21 @@ local STEPS = 10
 -- Six equal lines in the sky say nothing about where to go, so the other lights are narrower: 11 pixels. They are still in full
 -- color, or nobody sees where a place is at all.
 local OTHER_WIDTH = 0.68
--- The bright middle is this share of the light's width. The rest is its two edges.
-local CORE, OTHER_CORE = 0.42, 0.3
+-- The bright middle is this share of the light's width. The rest is its two edges. The middle has the color of the sign, so players
+-- learn one color for each place.
+local CORE, OTHER_CORE = 0.5, 0.44
 -- How much of the sky each layer covers, and how much white is in the middle.
 local EDGE_OPACITY, OTHER_EDGE_OPACITY, OTHER_CORE_OPACITY = 0.78, 0.69, 0.9
-local WHITE, OTHER_WHITE = 0.85, 0.5
+local WHITE, OTHER_WHITE = 0.22, 0.08
 -- The edges are this dark and this full of color, or a pale line is lost in front of the bright sky.
 local VALUE, SATURATION = 0.48, 0.95
 -- Cyan and pale blue are the sky's own colors, so their edge turns to a darker blue: the hues from here to here.
 local SKY_FROM, SKY_TO, BLUE = 0.48, 0.6, { 0.04, 0.17, 0.5 }
--- A color with less than this has no hue to keep, such as the white of the quarry. Its edge is a dark brown.
-local PALE, BROWN = 0.15, { 0.45, 0.24, 0.1 }
+-- A color less full than this is pale, such as the gray of the quarry and the light violet of the antennas. In a full dark violet or
+-- a brown its edge looked like another place's, so it is the same pale color, this dark.
+local PALE, SHADE = 0.45, 0.34
+-- The letters on a sign are nearly black or white, whatever can be read better on its color.
+local INK, PAPER = { 0.05, 0.055, 0.07 }, { 1, 1, 1 }
 -- The sign stands this share of the distance over the foot of the light, so it keeps its place on the screen, over the cliffs.
 local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
 -- Signs show in front of everything, so they must not show through the walls of the hangar, 16,200 studs from the arena's middle.
@@ -35,8 +39,8 @@ local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
 local INSIDE = 6000
 -- A sign stays this share of the screen's height below its top, where Roblox has its own buttons.
 local TOP = 0.07
--- Signs keep this many pixels between each other and to the sides of the screen.
-local GAP = 6
+-- Signs keep this many pixels between each other and to the sides of the screen. Their rims take six of them.
+local GAP = 18
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -78,7 +82,7 @@ function SiteBeams.edge(r: number, g: number, b: number): (number, number, numbe
 	local high, low = math.max(r, g, b), math.min(r, g, b)
 	local range = high - low
 	if range < PALE * high then
-		return BROWN[1], BROWN[2], BROWN[3]
+		return r * SHADE, g * SHADE, b * SHADE
 	end
 	local hue = if high == r
 		then ((g - b) / range) % 6 / 6
@@ -96,6 +100,29 @@ end
 function SiteBeams.middle(r: number, g: number, b: number, isNext: boolean): (number, number, number)
 	local white = if isNext then WHITE else OTHER_WHITE
 	return r + (1 - r) * white, g + (1 - g) * white, b + (1 - b) * white
+end
+
+-- How bright a color looks, from 0 to 1 (WCAG's relative luminance).
+function SiteBeams.luminance(r: number, g: number, b: number): number
+	local function linear(part: number): number
+		return if part <= 0.04045 then part / 12.92 else ((part + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+end
+
+-- How well two colors can be told apart by their brightness: 1 for the same, 21 for black and white.
+function SiteBeams.contrast(one: number, other: number): number
+	return (math.max(one, other) + 0.05) / (math.min(one, other) + 0.05)
+end
+
+-- The color of the letters on a sign that has the place's color r, g, b.
+function SiteBeams.letters(r: number, g: number, b: number): (number, number, number)
+	local plate = SiteBeams.luminance(r, g, b)
+	local dark = SiteBeams.contrast(plate, SiteBeams.luminance(INK[1], INK[2], INK[3]))
+	local pale = SiteBeams.contrast(plate, SiteBeams.luminance(PAPER[1], PAPER[2], PAPER[3]))
+	-- White letters on a strong color look like the other screens, so they win where both can be read.
+	local ink = if pale >= 4.5 or pale > dark then PAPER else INK
+	return ink[1], ink[2], ink[3]
 end
 
 function SiteBeams.signHeight(distance: number): number

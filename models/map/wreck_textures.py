@@ -517,6 +517,11 @@ SILL, ARCH = 0.2, 0.42  # how high a car's body starts, and how wide half of a w
 # The sheet of the cars has 1,024 pixels along each side. Where each picture lies on it, as left, top, width and height without the
 # BLEED around it, and what it shows in meters: from where to where across, and from where to where upward.
 CAR_SHEET, BLEED = 1024, 6
+# The darkest color of what isn't painted on a car, and from which brightness on it is dulled, from 0 to 1.
+DUST, DULL = (0.16, 0.135, 0.112), 0.4
+# How much darker than white the painted places are. From afar Roblox mixes them with the glass, the tires and the rust, and in such a
+# mix a part of the picture stays without the tint. In white that part made the cars glitter.
+PALE = 0.26
 
 
 def _views():
@@ -1068,6 +1073,11 @@ def cars_sheet():
             picture, bump = car_wheel(name, seed) if look == "wheel" else car_floor(seed)
         at = np.s_[max(top - BLEED, 0) : top + high + BLEED, max(left - BLEED, 0) : left + wide + BLEED]
         colors[at], bumps[at] = picture, bump
+    # Black tires and glass right beside bright lamps and bumpers flicker from afar, so dust lies on the one and dulls the other.
+    bare = 1 - colors[..., 3:]
+    dusty = np.sqrt(colors[..., :3] ** 2 + np.array(DUST) ** 2)
+    colors[..., :3] += bare * (np.where(dusty > DULL, DULL + 0.55 * (dusty - DULL), dusty) - colors[..., :3])
+    colors[..., :3] *= 1 - PALE * colors[..., 3:]
     return colors, bumps
 
 

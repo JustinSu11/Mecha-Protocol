@@ -39,6 +39,9 @@ Skies.LATITUDE = 0
 -- Critics measured the views from the air on 2026-12-26 and called them washed out. From the numbers above, haze takes about 13% of the
 -- contrast at 3,000 studs and 30% at the stands, 8,000 studs away, at 0.12, and about 9% and 22% at 0.1. In the pictures of both, rocks
 -- at 8,000 studs still have lighter shade than those at 3,400 with 0.1, 77 to 68 of 255, so one still sees how far away they are.
+-- The next two critics still called the views from the air flat. A trial in Studio had 3/4 of the density, half of `haze` below and 0.8 of
+-- the light in the shade. That light made pictures toward the sun too dark, so it stays. The haze gave the views from the air a darker
+-- shade at the same brightness, but far rocks were hardly paler than near ones any more. So each sky has about 2/3 of that step.
 Skies.HAZE = 0.085
 
 Skies.list = {

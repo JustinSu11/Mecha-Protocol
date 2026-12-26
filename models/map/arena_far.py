@@ -83,13 +83,13 @@ PIT, PIT_DEEP = 380, 480
 # (ground_textures.py) are that much darker than white.
 COLORS = [
     (119, 96, 64),  # sand
-    (100, 80, 57),  # the band along the roads
+    (85, 73, 58),  # dark gravel (WIDE_LOOKS in arena_export.py)
     (77, 62, 48),  # road
-    (61, 50, 39),  # tracks
+    (111, 98, 78),  # salt
     (109, 66, 47),  # rock
     (99, 59, 43),
     (131, 102, 72),  # flat tops of rock
-    (119, 96, 64),
+    (94, 81, 49),  # dry grass
     (114, 93, 68),  # crust
     (91, 68, 48),  # gravel
     (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
@@ -564,6 +564,10 @@ def tint_of(code):
     return [linear(int(code[i : i + 2], 16) / 255) for i in (1, 3, 5)]
 
 
+# The spilled oil of wrecks.luau.
+OIL = (84, 44, 14)
+
+
 def plain_colors(wreck, cut):
     """The paints that have a material of Roblox's instead of the sheet. The ground's pictures make it a fifth darker."""
     darker = lambda code: "#" + "".join(f"{int(int(code[i : i + 2], 16) * 0.79):02x}" for i in (1, 3, 5))
@@ -581,6 +585,9 @@ def plain_colors(wreck, cut):
         # The bottom of a footprint, and the eye that still burns.
         "print": "#352c27",
         "worn": own,
+        "oil": own,
+        # As `ground` in wrecks.luau mixes it.
+        "soak": "#" + "".join(f"{int(int(own[i : i + 2], 16) * 0.6 + oil * 0.79 * 0.4):02x}" for i, oil in zip((1, 3, 5), OIL)),
         "deep": "#1e1916",
         "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.

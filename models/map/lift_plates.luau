@@ -2,8 +2,8 @@
 -- Dresses the floor and the lid of every lift in the arena with the picture of lift_plate.py, and writes the lift's number into the
 -- ring on it. A bare plate was the brightest thing on the map. Run it in Studio once the lifts have their size:
 -- require(lift_plates)(workspace.SoloYard, <the ID of LiftPlate>, { <LiftSand1>, <LiftSand2> }). Each place where a lift can come
--- up gets a lid with the same picture. The two pictures of sand are optional, and so is their color, which other maps have: without them all lifts look alike from above. The frames
--- around them showed bare ground, and players took them for building plots, or for pits on weak phones.
+-- up gets a lid with the same picture. The two pictures of sand are optional, and so is their color, which other maps have: without
+-- them all lifts look alike from above. The frames around them showed bare ground, and players took them for building plots, or for pits on weak phones.
 local CollectionService = game:GetService("CollectionService")
 
 -- The steel that shows at the sides, where the picture doesn't reach.
@@ -23,12 +23,17 @@ local TURNS_OVER: { [number]: boolean? } = { [6] = true, [9] = true }
 -- Concrete is rough and no metal. The picture is also a little darker on the plate, so that its lit lines stay short of white.
 local PLATE_MATERIAL, DIM = Enum.Material.Concrete, Color3.fromRGB(218, 220, 224)
 local LID, OVER, BLOWN = Vector3.new(362, 4, 362), 0.8, Color3.fromRGB(236, 210, 176)
+-- Its marks are worn: this share of them is gone, and the steel shows through. From the air ten lids with clean lines and arrows
+-- were a stronger pattern than the places (2026-12-26).
+local WORN = 0.45
 -- The sand on a lid is on a clear sheet of its own, so that it can lie there in four directions while the plate keeps its own. It is
 -- this thick and this far over the lid. It belongs to the lid, so src/server/Lifts.luau takes both out of the way of a lift.
 local SHEET, HOVER = 0.05, 0.06
--- The sand of the first arena around its lifts (lift_frame in wrecks.py). The pictures are drawn in a gray of 85% of white, PALE in
--- lift_plate.py, and take the color of what lies around the lifts of each map: sand, snow or ash.
-local SAND, PALE = Color3.fromRGB(157, 116, 75), 0.85
+-- The pictures of the sand are drawn in a gray of 85% of white, PALE in lift_plate.py, and take the color of what lies around the
+-- lifts of each map: sand, snow or ash. The first arena's is darker than the sand around its lifts (lift_frame in wrecks.py),
+-- because a picture on the plate shows paler than the same color on the ground: from the air the drifts in the corners were the
+-- brightest spots of the arena.
+local SAND, PALE = Color3.fromRGB(120, 88, 56), 0.85
 
 local function tinted(color: Color3): Color3
 	return Color3.new(math.min(color.R / PALE, 1), math.min(color.G / PALE, 1), math.min(color.B / PALE, 1))
@@ -76,6 +81,7 @@ local function closed(yard: Instance, picture: number, sand: { number }?, dust: 
 		top.Name = "LiftPlate"
 		top.Texture = `rbxassetid://{picture}`
 		top.Color3 = if dust then Color3.new(1, 1, 1):Lerp(tinted(dust), 0.35) else BLOWN
+		top.Transparency = WORN
 		top.Face = Enum.NormalId.Top
 		top.Parent = lid
 		lid.Parent = lids
