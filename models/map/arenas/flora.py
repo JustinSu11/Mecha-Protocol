@@ -424,7 +424,8 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
             else:
                 rows.append([foot + u * p.dot(u) * 0.3 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
                 t.add("tip", rows[-1], [[0, k, k + 1] for k in range(1, 5)])
-            tones = ("foot", "deep", "leaf2", "leaf", "tip")
+            # The two lowest rows stand in the collar of rock and share its color: a model of this size has 4 meshes at most.
+            tones = ("wood", "wood", "leaf2", "leaf", "tip")
             for j in range(len(rows) - 1):
                 tone = (0, 1, 2, 2, 2, 3, 3)[j]
                 for k in range(6):
@@ -948,9 +949,7 @@ COLORS = {
     # Gray-brown, not black: thin black forks looked like cut paper.
     "crusted": {"wood": "#6c5f54", "leaf2": "#b0a496"},
     "crystal": {
-        "wood": "#7f6c96",
-        "foot": "#5f3f92",
-        "deep": "#875bbc",
+        "wood": "#775f9a",
         "tip": "#e6c4ee",
         "snow": "#c99be4",
         "leaves": _crystal,
