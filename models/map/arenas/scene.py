@@ -375,6 +375,8 @@ def ground_material():
     height = k.add(height, deep)
     emit, ecol = None, None
     sec = k.attr("sec")
+    if not KIND:  # a second tone of the loose ground, as the meadows of Watch Hill
+        col = k.mix(k.ramp(k.add(sec, k.mul(jag, 0.6)), 0.46, 0.54), col, kinds[e.SECOND])
     if KIND:
         kind, ca, cb, cg = L["second"]
         jag = k.mul(k.math("SUBTRACT", k.noise(0.02, p, 5, 0.65), 0.5), 1.1)

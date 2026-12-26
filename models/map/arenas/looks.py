@@ -107,7 +107,7 @@ GROUND = {
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
+    "watch_hill": dict(ground="#66913c", road="#ab9a72", rock="#8d8872"),
     "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
     "slag_works": dict(ground="#88877f", road="#66645f", rock="#4a3c42"),
 }
@@ -269,3 +269,22 @@ def usual(name):
     dust = found["ground"] if name in ("glacier", "dry_dock") else road
     more = {"band": mixed(rock, BANDS[name], 0.5), "stone": mixed(rock, "#ffffff", 0.4), "loose": shaded(rock, 0.86)}
     return found | more | {"rock": rock, "road": road, "dust": dust}
+
+
+def own_kinds(name):
+    """The kinds of ground that a map colors by its own rule, by their number in pack.py."""
+    if name != "watch_hill":
+        return {}
+    found = usual(name)
+    ground, road, rock = found["ground"], found["road"], found["rock"]
+    return {
+        # Trodden grass stays near the meadow, or it lies on the hills in brown blotches.
+        1: ("Ground", mixed(ground, road, 0.42)),
+        # Pale chalk in layers that hardly differ. A layer with the grass mixed in looked like green paint on the cliffs.
+        5: ("Slate", shaded(rock, 0.93)),
+        6: ("Basalt", shaded(rock, 1.09)),
+        # The darker meadows of the hollows.
+        7: ("LeafyGrass", mixed(shaded(ground, 0.89), "#3f6b34", 0.2)),
+        # Rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
+        9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.82)),
+    }
