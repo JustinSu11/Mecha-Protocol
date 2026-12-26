@@ -67,10 +67,14 @@ TRODDEN, THINNING = 290, 120
 # Where the painted shadows point to the sun, as east, north and up: the sun at 9.6 o'clock and latitude 0. All skies have theirs
 # on this side and about as high (Skies.luau), so one painted shadow fits them all. Far away Roblox casts none.
 SUN = (0.539, 0.399, 0.742)
-# A shadow is at most this long, so no spire darkens a whole valley. In studs of the game.
-SHADOW = 420
+# How far a shadow is followed, in studs of the game: as far as that of a rock as high as HIGHEST reaches. It ended at 420 before, so
+# from the air the largest rocks, 900 studs over the ground, had the shadows of small ones.
+SHADOW = 1610
 # How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
 SOFT_EDGE, CONTACT = 1.4, 1.0
+# How much of the sun is gone where the edge of a shadow begins, and where its core does. The edge is a little over one cell wide. With
+# the core at 0.88 it was two, and a shadow less than 44 studs of the game wide, such as a steel wall's, was all pale edge.
+EDGE, CORE = 0.35, 0.7
 # Roblox draws its own shadows this far around the camera, measured in Studio on 2026-12-26. At the start of a match the camera is
 # this far behind the middle of a lift. In studs of the map.
 OWN_SHADOWS, BEHIND = 490 / GROW, 200 / GROW
@@ -318,8 +322,8 @@ def shade(height, rock, tall=None, hung=None):
     soft = ndimage.gaussian_filter(cast(ground, tall, hung).astype(float), SOFT_EDGE)
     soft += noise(height.shape, 30, 53) * 0.04
     kind = np.zeros(height.shape, np.uint8)
-    kind[soft > 0.4] = SHADE
-    kind[soft > 0.88] = DARKEST
+    kind[soft > EDGE] = SHADE
+    kind[soft > CORE] = DARKEST
     kind[foot_line(height, rock, tall)] = DARKEST
     return kind
 

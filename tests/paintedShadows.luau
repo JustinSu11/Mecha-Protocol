@@ -21,6 +21,13 @@ local painted = math.deg(math.atan2(-paintedNorth, paintedEast))
 local paintedHeight = math.deg(math.asin(assert(tonumber(up))))
 assert(paintedHeight >= 38 and paintedHeight <= 52, `The painted sun stands {paintedHeight} degrees high`)
 
+-- Every rock's shadow is as long as the sun makes it. They ended at 420 studs, and the ones of 900 studs had the shadow of a small one.
+local export = fs.readFile("models/map/arena_export.py")
+local highest, longest = export:match("\nHIGHEST = (%d+)"), export:match("\nSHADOW = (%d+)")
+assert(highest and longest, "arena_export.py names no HIGHEST or SHADOW")
+local needed = assert(tonumber(highest)) / math.tan(math.rad(paintedHeight))
+assert(assert(tonumber(longest)) >= needed, `A rock of {highest} studs needs a shadow of {needed}, not {longest}`)
+
 for _, name in Skies.names() do
 	local x, y, z = sun(Skies.list[name].clock, Skies.LATITUDE)
 	local height = math.deg(math.asin(y))

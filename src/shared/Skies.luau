@@ -39,7 +39,10 @@ Skies.LATITUDE = 0
 -- Critics measured the views from the air on 2026-12-26 and called them washed out. From the numbers above, haze takes about 13% of the
 -- contrast at 3,000 studs and 30% at the stands, 8,000 studs away, at 0.12, and about 9% and 22% at 0.1. In the pictures of both, rocks
 -- at 8,000 studs still have lighter shade than those at 3,400 with 0.1, 77 to 68 of 255, so one still sees how far away they are.
-Skies.HAZE = 0.1
+-- The next two critics still called the views from the air flat. A trial in Studio had 3/4 of the density, half of `haze` below and 0.8 of
+-- the light in the shade. That light made pictures toward the sun too dark, so it stays. The haze gave the views from the air a darker
+-- shade at the same brightness, but far rocks were hardly paler than near ones any more. So each sky has about 2/3 of that step.
+Skies.HAZE = 0.085
 
 Skies.list = {
 	Clear = {
@@ -51,7 +54,7 @@ Skies.list = {
 		clouds = { cover = 0.3, density = 0.3, color = Color3.fromRGB(255, 255, 255) },
 		air = {
 			density = Skies.HAZE,
-			haze = 1.5,
+			haze = 1,
 			glare = 0,
 			color = Color3.fromRGB(206, 219, 234),
 			decay = Color3.fromRGB(196, 190, 186),
@@ -67,7 +70,7 @@ Skies.list = {
 		clouds = { cover = 0.62, density = 0.45, color = Color3.fromRGB(246, 246, 250) },
 		air = {
 			density = Skies.HAZE,
-			haze = 1.5,
+			haze = 1,
 			glare = 0,
 			color = Color3.fromRGB(216, 220, 226),
 			decay = Color3.fromRGB(196, 188, 180),
@@ -83,7 +86,7 @@ Skies.list = {
 		clouds = { cover = 0.5, density = 0.4, color = Color3.fromRGB(255, 232, 200) },
 		air = {
 			density = Skies.HAZE,
-			haze = 1.1,
+			haze = 0.75,
 			glare = 0.25,
 			color = Color3.fromRGB(255, 212, 160),
 			decay = Color3.fromRGB(244, 180, 118),
