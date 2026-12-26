@@ -474,14 +474,16 @@ return function(
 	local function laid(at: CFrame, model: Model): CFrame
 		local size = model:GetExtentsSize() * 0.3
 		local function under(side: Vector3): Vector3
-			local hit = workspace:Raycast(at.Position + side + Vector3.yAxis * 500, Vector3.yAxis * -1000, ground)
-			assert(hit, `There is no ground under a {model.Name}`)
-			return hit.Position
+			local start = at.Position + side + Vector3.yAxis * 500
+			local hit = workspace:Raycast(start, Vector3.yAxis * -1000, ground)
+			-- At the foot of a cliff that is higher than that, the ray starts in the rock: that side is a wall.
+			return if hit then hit.Position else start
 		end
 		local right, left = under(at.RightVector * size.X), under(at.RightVector * -size.X)
 		local ahead, behind = under(at.LookVector * size.Z), under(at.LookVector * -size.Z)
 		local up = (right - left):Cross(ahead - behind).Unit
 		local lowest = math.min(right.Y, left.Y, ahead.Y, behind.Y)
+		assert(lowest < at.Y + 499, `There is no ground under a {model.Name}`)
 		if up.Y < 0.85 then
 			return at.Rotation + Vector3.new(at.X, lowest - 1, at.Z)
 		end
