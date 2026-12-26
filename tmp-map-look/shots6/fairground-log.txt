@@ -1,0 +1,85 @@
+MAPLOOK fairground has 115 meshes of its own in memory, 151210 triangles
+MAPLOOK fairground all meshes are there
+12505 squares in 252.57482920004986 seconds
+1035 of 47769 hanging columns taken off
+MAPLOOK fairground 32 lifts and 96 plates in all have their new picture
+MAPLOOK fairground ground written in 254 s
+no ground at 7618, 490, where the map is 5.557499999999992 high
+no ground at 7790, 702, where the map is 2.840000000000007 high
+no ground at 7778, 738, where the map is 3.4124999999999943 high
+no ground at 7578, -2306, where the map is -1.2360499999999963 high
+no ground at 7706, 634, where the map is 2.625000000000014 high
+ground against the map at 3000 places: inf on average, half within 0.02, 95 of 100 within 0.50, worst inf
+MAPLOOK fairground 11 paints of cars have their new picture
+MAPLOOK fairground 12 kinds of wrecks, 106 small things, 10409 pieces
+MAPLOOK fairground 8 screens show the new pictures
+MAPLOOK OK fairground build, 315 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground the mech is bot 2 with 5 different parts
+MAPLOOK fairground 4 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK fairground view air, 7 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground 1 mechs far away have a dark patch under them
+MAPLOOK fairground 8 signs have a copy in front of the camera
+MAPLOOK fairground shows hero with 461 small things, 224 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view hero, 7 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground 2 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows place with 195 small things, 307 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK fairground view place, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 6 signs have a copy in front of the camera
+MAPLOOK fairground shows lift4 with 671 small things, 210 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift4, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift8 with 439 small things, 214 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift8, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift12 with 106 small things, 235 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift12, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 4 signs have a copy in front of the camera
+MAPLOOK fairground shows lift16 with 383 small things, 180 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift16, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 7 signs have a copy in front of the camera
+MAPLOOK fairground shows lift20 with 428 small things, 353 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift20, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift24 with 200 small things, 228 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift24, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 6 signs have a copy in front of the camera
+MAPLOOK fairground shows lift28 with 337 small things, 157 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift28, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 8 signs have a copy in front of the camera
+MAPLOOK fairground shows lift0 with 296 small things, 195 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift0, 7 s
+
+Memory after the build: Studio 12.6 GB, 22.6 GB of RAM free
