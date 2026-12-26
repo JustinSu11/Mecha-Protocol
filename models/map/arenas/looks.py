@@ -39,13 +39,13 @@ LOOKS = {
         ground=("#4fae95", "#3b927f"),
         patch="#2c7268",
         light="#8fd3ba",
-        rock=("#44335f", "#8468ab", "#2c2145", "#b79fd4"),
+        rock=("#3d3454", "#76678f", "#282040", "#a797c0"),
         road=("#5a625f", "#717a76", "#434a48"),
         second=None,
         haze="#b4dcea",
         sun=("#fff2de", 250, 50),
         trees="crystal",
-        boulder="#74599a",
+        boulder="#665782",
     ),
     "fairground": dict(
         ground=("#8a6bbb", "#7557a2"),
@@ -101,7 +101,7 @@ LOOKS = {
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
-    "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
+    "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
     "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
     "caldera": dict(ground="#4b464b", road="#7a6358", rock="#a08684"),
@@ -147,7 +147,7 @@ LOADING = {
 CRUST = {
     "dry_dock": ("#f6cdd0", 0.25),
     "glacier": ("#a5c2da", 0.3),
-    "crevasse": ("#8fd3ba", 0.25),
+    "crevasse": ("#8fd3ba", 0.06),
     "fairground": ("#6d8446", 0.35),
     "watch_hill": ("#c3bd62", 0.35),
     "caldera": ("#7d767f", 0.25),
@@ -165,7 +165,7 @@ GROWN = {"crystal": 0.32, "coral": 0.26}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#7e9a78", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
-    "crevasse": ("#e3c45e", "#dc8f3e", "#d0c4b4"),
+    "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#a8a58c", "#8b8f6c", "#2c2829"),
@@ -231,7 +231,7 @@ def mixed(a, b, share):
 BANDS = {
     "dry_dock": "#d98f68",
     "glacier": "#2c6696",
-    "crevasse": "#a9715d",
+    "crevasse": "#9d7274",
     "fairground": "#d8b083",
     "watch_hill": "#d2a765",
     "caldera": "#94452f",
