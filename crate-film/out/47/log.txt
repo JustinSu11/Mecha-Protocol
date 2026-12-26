@@ -119,3 +119,8 @@ SLOWEST by whole picture: 7.87 s: 0.03, 8.33 s: 0.03, 6.33 s: 0.03, 17.88 s: 0.0
 new red 0
 play2.mp4: made the same way as play.mp4. Recorder: 60 new pictures in every second of the film, none dropped.
 Memory: before 8533 / 7754, right after 8573 / 7780. Free memory of the PC: 12.4 to 12.7 GB before each run, 11.5 and 11.7 GB right after the two recordings.
+
+B7. film.off(): the arena is complete (50002 objects), saved as film-job47.rbxl, window closed 00:22 UTC.
+NOTE: Studio's EditQualityLevel read "Automatic" at the end of this job. After job 46 it read "Level21" (23:31 UTC). The film does not set it and neither did I,
+so another Studio window probably changed it in between; I left it alone. I only read it at the end, so the level of the stills and takes above is probably
+Automatic, and I don't know which level Studio picked. Keep that in mind when comparing speed or detail with job 46.
