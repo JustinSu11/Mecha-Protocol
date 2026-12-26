@@ -63,13 +63,13 @@ LOOKS = {
         ground=("#63ad30", "#4a9228"),
         patch="#357022",
         light="#9cc95a",
-        rock=("#ab9f90", "#ddd1bc", "#857a70", "#f2eadc"),
+        rock=("#988e81", "#c4baa7", "#766c63", "#d8d1c3"),
         road=("#c4a878", "#d6bd90", "#a08456"),
         second=None,
         haze="#b6daf0",
         sun=("#fff4e0", 240, 48),
         trees="green",
-        boulder="#d0c4ae",
+        boulder="#b8ad9a",
     ),
     "caldera": dict(
         ground=("#3b3a3e", "#313034"),
@@ -110,7 +110,7 @@ GROUND = {
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010", slab="#725f40"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#678b41", road="#ab9a72", rock="#c3b6a2"),
+    "watch_hill": dict(ground="#5b8535", road="#ac9870", rock="#a99d8b"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
     "caldera": dict(ground="#4c4443", road="#92644c", rock="#7c665b"),
@@ -222,7 +222,7 @@ MEASURED = {
         "Cobblestone": [108, 92, 72],
     },
     # Watch Hill: Roblox's grass showed a quarter lighter than leafy grass of the same color, as neon patches.
-    "watch_hill": {"Grass": [68, 84, 38]},
+    "watch_hill": {"Grass": [61, 80, 33]},
 }
 
 
@@ -279,7 +279,7 @@ BANDS = {
     "glacier": "#96b9f0",
     "crevasse": "#8d7488",
     "fairground": "#d8b083",
-    "watch_hill": "#b0a491",
+    "watch_hill": "#988d7c",
     "caldera": "#88483a",
     "slag_works": "#8e5a38",
 }

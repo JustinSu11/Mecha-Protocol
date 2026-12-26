@@ -29,7 +29,7 @@ KINDS = {
     "eye": dict(code="#10161f", rough=0.08),
     "glint": dict(code="#ffc53d", rough=0.3, glow=2.0),
     # The crag behind it is chalk like the hills, a shade darker. The weathered giant stands out dark against it.
-    "rock": dict(code="#b5aa97"),
+    "rock": dict(code="#a39988"),
 }
 # What gets into the same mesh in Roblox, where a model has at most 12.
 SAME = {"shade": "moss", "pale": "granite"}
@@ -379,7 +379,7 @@ def head(w, torso_):
     for side in (-1, 1):  # ears: round drums with a long lobe, as old statues have
         ear = h @ move(-2, side * 48, -6) @ turn(-90 * side, "X")
         disc(w, "old_ochre", ear, [(18, -2), (18, 7), (13, 10), (6, 10)], "plain")
-        disc(w, "old_sage", ear, [(6, 10), (5, 15), (1, 16)], faces=2)
+        cap(w, "glint", ear @ move(0, 0, 10.5), 8.0, 3.5)
         w.box("old_ochre", "armor", (11, 7, 28), h @ move(-2, side * 51, -30), (1.35, 1), cut=1.4, sides="plain")
     w.box("old_ochre", "plain", (58, 9, 7), h @ move(-4, 0, 49.5), (0.7, 0.8), cut=1.6)
     halo(w, h)
@@ -396,14 +396,24 @@ def halo(w, h):
         if i in gone or i in (19, 20, 21, 22, 23, 24):  # the neck and the crag take the lower part
             continue
         p, q = at(i), at(i + 1)
-        w.bar("old_ochre", "plain", p, q.lerp(p, -0.04), 13, 10, cut=1.6)
+        w.bar("rusted", "plain", p, q.lerp(p, -0.04), 18, 14, cut=2.2)
         w.bar("old_sage", "steel", ring @ Vector((0, math.cos(2 * math.pi * (i + 0.5) / n) * 66, math.sin(2 * math.pi * (i + 0.5) / n) * 68)), ring @ Vector((0, math.cos(2 * math.pi * (i + 1.5) / n) * 66, math.sin(2 * math.pi * (i + 1.5) / n) * 68)), 3)
         w.box("old_bone", "calm", (15, 8, 8), Matrix.Translation(p) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(2 * math.pi * i / n), "X"), cut=1.0)
     for i in (0, 5, 10, 13, 17, 26):
-        w.bar("slate", "steel", ring @ Vector((0, 0, 0)), at(i), 4.5)
+        w.bar("slate", "steel", ring @ Vector((0, 0, 0)), at(i), 6.5)
         a = 2 * math.pi * i / n
         here = Matrix.Translation(at(i)) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(a) - 90, "X")
         w.box("old_ochre", "armor", (7, 10, 15), here @ move(0, 0, 8), (0.6, 0.3), cut=1.0)
+    # Lamps that still burn, at the ends of its spokes to both sides of the wheel, and one on the back of its head. So the
+    # giant is found from behind and from far off, where nobody sees its eye.
+    back = h.to_quaternion().to_matrix().to_4x4()
+    for i in (0, 10, 13, 17):
+        p = ring @ Vector((0, math.cos(2 * math.pi * i / n) * (radius + 3), math.sin(2 * math.pi * i / n) * (radius + 3)))
+        for way, out in ((90, 8), (-90, -8)):
+            cap(w, "glint", Matrix.Translation(p) @ back @ move(out, 0, 0) @ turn(way, "Y"), 8.5, 4.0)
+    lamp = h @ move(-49, 0, -4) @ turn(-90, "Y")
+    disc(w, "old_ochre", lamp, [(27, -4), (26, 4), (21, 6), (19, 2)], "plain", 4)
+    cap(w, "glint", lamp @ move(0, 0, 3), 20.0, 5.0)
     for i in (gone[0], gone[-1] + 1):  # its torn ends
         p = at(i)
         for _ in range(3):
