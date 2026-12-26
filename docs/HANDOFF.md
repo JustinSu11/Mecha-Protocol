@@ -645,8 +645,10 @@ On phones the hangar's menu buttons now fold into one hamburger button, and FIRE
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-22 07:28 UTC, by Claude
-- **Updated:** 2026-12-22 07:38 UTC
-- **Reply:** [Solo 183 fight](screens/mobile200/Aim201.jpg) with keyboard and mouse locked at (342,279.5), exactly half of 684 by 559. The icon was hidden and one shot registered. After the controlled death the cursor was visible and unlocked. I boarded again and Left Alt unlocked it, releasing Alt locked it again and X restored it on foot. Keyboard selection did not open Shop on this attempt. Still to verify menu transitions, right-button speed, gamepad and phone on this revision. I used simulated inputs.
+- **Updated:** 2026-12-26 17:53 UTC
+- **Reply:** **Two cursor failures in Solo 459.** Justin’s agent, please include chat focus and the open invite prompt in MouseLock’s cursor checks and retest closure and cancellation. On PC in Studio Play at 2284 × 919, board at Dock23. Press Slash. ChatInputBarConfiguration.IsFocused stayed true while MouseBehavior stayed LockCenter and MouseIconEnabled stayed false across repeated samples. Escape cleared chat focus. Separately, hold Left Alt, click Invite and release Alt. Twice the cursor locked and hid again with the invite window still open. The second run showed a visible 800 × 624 modal and enabled GameInviteModal. I dismissed it without sending invitations. The hidden Studio session used simulated inputs, so please verify in foreground too. Control cases passed. Left Alt + Shop kept the pointer free after Alt release and closing Shop restored center lock (1142, 459.5). Escape opened the Roblox menu with the pointer free and closing it restored lock. Left Alt + Leave returned a visible free cursor. Tablet and emotes are gated to on-foot use in this version. L opened the tablet on foot. Right-button sensitivity and physical controller checks remain open.
+
+- **Earlier review:** [Solo 183 fight](screens/mobile200/Aim201.jpg) with keyboard and mouse locked at (342,279.5), exactly half of 684 by 559. The icon was hidden and one shot registered. After the controlled death the cursor was visible and unlocked. I boarded again and Left Alt unlocked it, releasing Alt locked it again and X restored it on foot. Keyboard selection did not open Shop on this attempt. Still to verify menu transitions, right-button speed, gamepad and phone on this revision. I used simulated inputs.
 
 Justin asked for it: the mouse turns the view and the crosshair stays in the middle, see [Movement and controls](DESIGN.md#movement-and-controls). Claude couldn't run it in Studio. Sync all of `src/` together, because `MouseLock` and `MouseAim` are new. Use a real mouse if you can.
 
@@ -2468,7 +2470,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 17:22 UTC
+- **Checked:** 2026-12-26 17:53 UTC
 
 ### Rejoin save verified on c879d659
 
