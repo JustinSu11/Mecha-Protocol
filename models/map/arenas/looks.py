@@ -115,7 +115,7 @@ GROUND = {
     "watch_hill": dict(ground="#647f36", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
-    "caldera": dict(ground="#5a514e", road="#92644c", rock="#a08f88"),
+    "caldera": dict(ground="#5d504a", road="#a4643e", rock="#a08f88"),
     "slag_works": dict(ground="#97805f", road="#4a3c30", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -162,7 +162,7 @@ CRUST = {
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),
-    "caldera": ("#69646a", 0.25),
+    "caldera": ("#74635a", 0.25),
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
@@ -180,7 +180,7 @@ PLANTS = {
     "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
-    "caldera": ("#bca46c", "#938a60", "#a39282"),
+    "caldera": ("#9c8250", "#938a60", "#a39282"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
@@ -286,7 +286,7 @@ BANDS = {
     "crevasse": "#8d7488",
     "fairground": "#d8b083",
     "watch_hill": "#ae945f",
-    "caldera": "#88483a",
+    "caldera": "#94695a",
     "slag_works": "#7c5a46",
 }
 
@@ -307,7 +307,7 @@ def usual(name):
     road = mixed(
         shaded(found["ground"], {"caldera": 1.3}.get(name, 0.78)),
         found["road"],
-        0.85 if name in MEADOW or name == "crevasse" else 0.4 if name == "caldera" else 0.35,
+        0.85 if name in MEADOW or name == "crevasse" else 0.65 if name == "caldera" else 0.35,
     )
     # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks and those in the cliffs have the color of the cliffs.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
@@ -347,9 +347,8 @@ def own_kinds(name):
             9: ("Cobblestone", mixed(ground, oily, 0.14)),
         }
     if name == "caldera":
-        # Two tones beside the black around the lava (ash() in lava.py): dark brown ash, and a dull burnt red toward the edge of
-        # the map. Both stay near the black, or the large shapes look like camouflage and no road shows between them.
-        return {1: ("Ground", "#62534e"), 8: ("Sandstone", "#664f49")}
+        # One warm dark gray-brown in three small steps (ash() in lava.py). A burnt red one looked like camouflage.
+        return {1: ("Ground", "#62544d"), 8: ("Ground", "#675750")}
     if name == "dry_dock":
         found = usual(name)
         ground, rock = found["ground"], found["rock"]

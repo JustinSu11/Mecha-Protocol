@@ -36,12 +36,12 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
-PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 240, "slag_works": 260}
 # How many patches of dense plants a map has at the feet of rocks, along the roads and where two grounds meet. Hardly anything grows
 # on ice and lava.
 PATCHES = {
     "glacier": 0,
-    "caldera": 90,
+    "caldera": 200,
     "slag_works": 340,
     "crevasse": 300,
     "dry_dock": 260,
