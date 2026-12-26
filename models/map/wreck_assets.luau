@@ -59,6 +59,11 @@ return function(list: List, ids: { [string]: number }, map: string?)
 	for paint, hex in list.paints do
 		local look = (if string.find(paint, "^auto_") then cars else base):Clone()
 		look.Color = Color3.fromHex(hex)
+		if paint == "auto_shade" or paint == "auto_core" then
+			-- Cars deep in a heap are flat pictures. Without their bright windows they stay in the dark: with Overlay, the glass
+			-- shows the part's own color (GLASS in wrecks.luau).
+			look.AlphaMode = Enum.AlphaMode.Overlay
+		end
 		looks[paint] = look
 	end
 	-- The stadium wall has pictures of its own: its crowd, and the stills on its big screens. The crowd's alpha says who wears

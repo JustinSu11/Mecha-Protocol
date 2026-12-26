@@ -451,6 +451,9 @@ TOWERS = {
     "FaceLedge": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.3, 0.02, 0.4, 0.84, 3, 1.0), (0.08, -0.04, 0.4, 0.88, -3, 0.78), (0.36, 0.03, 0.28, 0.8, 4, 0.94)),
     "FaceBank": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.26, -0.03, 0.46, 0.84, -3, 0.96), (0.24, 0.03, 0.5, 0.88, 3, 1.0)),
 }  # fmt: skip
+# The rocks of several towers whose cracks would let the sky through.
+# How wide a crack may be, and up to where it is closed, as shares of the height. The spire of the mitten stays apart at its top.
+CLOSED = {"Butte": (0.11, 1.0), "Fin": (0.11, 1.0), "Wall": (0.11, 1.0), "StackSplit": (0.2, 0.62)}
 # How far a leaning rock goes over, along and across, for each stud of its height.
 BEND = {"StackLean": (0.23, 0.07)}
 
@@ -486,7 +489,14 @@ def rock(name, seed):
     # Behind the cracks is stone again.
     if name != "StackSplit":
         shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
-    return skin(name, field, weathered(field, shape, name, min(high * 0.017 + 0.6, wide * 0.044), foot))
+    shape = weathered(field, shape, name, min(high * 0.017 + 0.6, wide * 0.044), foot)
+    # No crack goes all the way through: a slit of bright sky in the middle of a rock looks like a hole in the model.
+    if name in CLOSED:
+        gap, top = CLOSED[name]
+        cells = int(high * gap / field.step) * 2 + 1
+        closed = ndimage.maximum_filter(ndimage.minimum_filter(np.min(behind, 0), cells, mode="nearest"), cells, mode="nearest")
+        shape = np.minimum(shape, np.maximum(closed, field.z - high * top) + high * 0.06)
+    return skin(name, field, shape)
 
 
 def arch(seed=29):
