@@ -24,10 +24,12 @@ import arena_places
 import camps
 import edges
 import flora
+import giants
 import litter
 import low_gaps
 import pack
 import plants
+import rills
 import small
 import stadium
 import tracks
@@ -132,6 +134,7 @@ def recolored(name):
 def main(name):
     run, look, stone = folders.run(name), usual(name), stones(name)
     recolored(name)
+    giants.stand_in()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count, kept = [], {}, {}
@@ -257,7 +260,7 @@ def main(name):
     both = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
-            both.append(json.load(file))
+            both.append(giants.settled(run, json.load(file)))
     walls = np.array([thing["at"][:2] for thing in sum(both, []) if thing.get("piece", "").startswith("Face")])
     for placed in both:
         for thing in placed:
@@ -355,7 +358,9 @@ def main(name):
     with open(run + "stand.json", "w") as file:
         json.dump({**prints, "models": stand, "fixed": still}, file)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
+    giants.add(name)
     ways.add(name)
+    rills.add(name)
     edges.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)

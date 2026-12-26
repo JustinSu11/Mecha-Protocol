@@ -10,7 +10,7 @@ from standing import *
 fixed_ = []
 if "bare" not in sys.argv:
     for file in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
-        fixed_ += json.load(open(RUN + file)) if os.path.exists(RUN + file) else []
+        fixed_ += giants.settled(RUN, json.load(open(RUN + file))) if os.path.exists(RUN + file) else []
 grid, fine = Now.grid, fine_raster(LC, fine_bare)
 solid = list(solid_things(fixed_))
 for C in solid:
