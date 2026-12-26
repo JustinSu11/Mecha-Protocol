@@ -226,7 +226,17 @@ def quay(placed, random):
 
 def walls(placed, random):
     """The dry stone walls of a village on the chalk hills, at its two sides and behind it, so it sits in a field of its own.
-    Here and there a wall has a gap or fell down."""
+    Here and there a wall has a gap or fell down. One of its houses is a ruin, and two lean."""
+    houses = [
+        i for i, (name, frame, _) in enumerate(placed) if name.startswith(("house", "cottage")) and frame.to_scale()[2] > 0.5
+    ]
+    for number, i in enumerate(random.sample(houses, min(3, len(houses)))):
+        name, frame, paint = placed[i]
+        if number == 0:
+            placed[i] = "ruin", frame, "bone"
+        else:
+            lean = random.choice((-1, 1)) * random.uniform(8, 14)
+            placed[i] = name, frame @ move(0, 0, -0.4) @ turn(lean, "X"), paint
     ends = [at.translation.x for _, at, _ in placed]
     left, right = min(ends) - 3, max(ends) + 3
     front, back = -STREET, max(at.translation.y for _, at, _ in placed) + 4

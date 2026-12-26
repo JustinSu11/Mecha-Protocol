@@ -131,6 +131,82 @@ def meadows(land):
     return dark
 
 
+def drifts(land):
+    """The other tones of the chalk hills, as kinds of ground for each cell: sun-dried grass in long soft drifts, thickest on
+    the rises, drier in their middle, and a torn ring of earth around the fallen giant. Every rim is frayed, since Roblox draws a
+    hard border between two kinds of ground."""
+    height = land["h"]
+    axis = np.linspace(-3200, 3200, len(height))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    rise = np.clip((height - ndimage.gaussian_filter(height, 40)) / 12, -1, 1)
+    frayed = noise(22, 93) * 0.22 + noise(9, 94) * 0.2
+    dry = noise(240, 91) + noise(75, 92) * 0.5 + rise * 0.8 + frayed
+    out = np.zeros(height.shape, np.uint8)
+    out[dry > 0.35] = arena_export.CRUST
+    out[dry > 1.35] = arena_export.PATCH
+    points = np.c_[x.ravel(), y.ravel()]
+    off = cKDTree(land["roads"][:, :2]).query(points, workers=-1)[0].reshape(height.shape)
+    out[off < 100 + noise(40, 95) * 20] = 0
+    for places, far in ((land["pads"], 150), (land["sites"][:, :2], 250), (land["yards"][:, :2], 90)):
+        if len(places):
+            near = cKDTree(places).query(points, workers=-1)[0].reshape(height.shape)
+            out[near < far + noise(40, 96) * 18] = 0
+    # Where the giant came down (its middle, on the map), the turf is torn open.
+    far = np.hypot(x + 10, y - 5) + noise(70, 97) * 22 + noise(16, 98) * 8
+    out[(far > 185) & (far < 245)] = arena_export.PATCH
+    out[(far > 198) & (far < 228) & (noise(60, 99) > -0.5)] = arena_export.ROAD
+    return out[:-1, :-1]
+
+
+def planted(run, land):
+    """What grows around the villages and groves, added to open.json: hedges of bushes behind and beside each stop of the show,
+    and trees of many sizes with young ones strayed from the edge of each grove."""
+    with open(run + "open.json") as file:
+        things = json.load(file)
+    with open(run + "fixed.json") as file:
+        others = [thing for thing in json.load(file) if thing["kind"] == "tree"]
+    random = np.random.default_rng(51)
+    axis = np.linspace(-3200, 3200, len(land["h"]))
+    cell = lambda v: int(np.clip(round((v + 3200) / (axis[1] - axis[0])), 0, len(axis) - 1))
+
+    def put(piece, x, y, size, kind, sunk):
+        if land["road"][cell(y), cell(x)] < 80 or land["slope"][cell(y), cell(x)] > 22:
+            return
+        if np.hypot(*(land["pads"] - (x, y)).T).min() < 130:
+            return
+        a = random.uniform(0, 6.28)
+        c, s = float(np.cos(a)), float(np.sin(a))
+        at = [x, y, float(land["h"][cell(y), cell(x)]) - sunk, c, -s, 0, s, c, 0, 0, 0, 1]
+        added.append(
+            {"piece": piece, "at": [round(float(v), 3) for v in at], "kind": kind, "scale": [round(float(size), 3)] * 3}
+        )
+
+    added = []
+    for x, y, turned, left, front, right, back in land["yards"]:
+        c, s = np.cos(turned), np.sin(turned)
+        side = left - 7 if random.random() < 0.5 else right + 7
+        for start, end in (((left, back + 8), (right, back + 8)), ((side, front + 14), (side, back))):
+            count = int(np.hypot(end[0] - start[0], end[1] - start[1]) / 8)
+            for i in range(count):
+                if random.random() < 0.15:
+                    continue
+                u, v = (a + (b - a) * (i + 0.5) / count for a, b in zip(start, end))
+                put("Brush1", x + u * c - v * s, y + u * s + v * c, random.uniform(2.0, 2.8), "open", 0.5)
+    trees = [thing for thing in things if thing["kind"] == "tree"]
+    for thing in trees + others:
+        x, y, z = thing["at"][:3]
+        size = thing["scale"][0]
+        if thing in trees:
+            thing["scale"] = [round(float(size * random.uniform(0.65, 1.4)), 3)] * 3
+        if random.random() < 0.3:
+            a, far = random.uniform(0, 6.28), random.uniform(22, 60)
+            put(thing["piece"], x + far * np.cos(a), y + far * np.sin(a), size * random.uniform(0.4, 0.65), "tree", 1.5)
+    with open(run + "open.json", "w") as file:
+        json.dump(things + added, file, separators=(",", ":"))
+    print(len(added), "bushes of hedges and young trees")
+
+
 def in_shade(out):
     """Adds the shade of large things to the kinds of ground: the open ground, two steps darker, and the road, one step darker, for
     ruts and footprints. With steps of 8 % nobody saw a shadow or a print in Roblox. Shade under a blue sky is a little cooler, too.
@@ -298,6 +374,8 @@ def main(name):
             json.dump(look, file, indent=1)
     if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground
         land["second"] = meadows(land)
+        land["stains"] = drifts(land)
+        planted(run, land)
         np.savez(run + "land.npz", **land)
 
 
