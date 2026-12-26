@@ -65,6 +65,9 @@ SUN = (0.539, 0.399, 0.742)
 SHADOW = 420
 # How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
 SOFT_EDGE, CONTACT = 1.4, 1.0
+# Roblox draws its own shadows this far around the camera, measured in Studio on 2026-12-26. At the start of a match the camera is
+# this far behind the middle of a lift. In studs of the map.
+OWN_SHADOWS, BEHIND = 490 / GROW, 200 / GROW
 # Rock that rises more than this for each stud, 56 degrees, throws a dark line along its foot.
 STRAIGHT = 1.5
 # From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
@@ -176,9 +179,7 @@ def rutted(height, roads, pads, sites):
         lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
         cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
         ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
-        banks = np.maximum(
-            banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1)
-        )
+        banks = np.maximum(banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1))
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
@@ -453,6 +454,12 @@ def paint(
     hung = np.full(shape, np.inf), np.full(shape, -np.inf)
     tall = footprints(shape, {**listed, "ground": grown(height)}, hung) if listed else None
     dark = shade(height, rock, tall, hung)
+    # Around the camera on a lift only the game's own shadows fall. With painted ones below them, a pilot saw a dark patch with a
+    # hard edge where the game's end.
+    for x, y, turned in lifts:
+        a = np.radians(turned)
+        away = np.hypot(east - x + BEHIND * np.cos(a), north - y + BEHIND * np.sin(a))
+        dark[away + noise(shape, 40, 41) * 6 < OWN_SHADOWS] = 0
     if second is not None:
         dark[second] = 0
     if own:
@@ -523,9 +530,7 @@ def colors(looks):
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
     kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
     pool = looks.get("pool")
-    return (
-        f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
-    )
+    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
 
 
 def pools(pool, color):
