@@ -58,7 +58,7 @@ local BEAM_LAYERS = { { 72, 0.45, 0.66, 0 }, { 32, 0, 0.32, 0.35 } }
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
 -- both sides of the hangar stay free.
-local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.5, 35
+local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.2, 35
 local MESA_ROCKS = { "Butte", "StackFlat", "Wall", "Stack", "StackSplit" }
 local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
 local LARGEST = 2048
@@ -172,6 +172,10 @@ return function(
 			return nil
 		end
 		local own = Color3.fromHex(item.ground.color)
+		if list.colors then
+			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
+			own = own:Lerp(dustColor, 0.4)
+		end
 		if paint == "stain" then
 			return own
 		elseif BORDER[paint] then

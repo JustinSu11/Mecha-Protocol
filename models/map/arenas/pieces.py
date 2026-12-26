@@ -17,6 +17,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix
 
+import arena_export
 import arena_far
 import arena_places
 import camps
@@ -59,8 +60,8 @@ def stones(name):
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     made = {"rock": next((material, code(color)) for material, color in kinds if material == "Rock")}
     for kind, words in getattr(import_module(name), "KINDS", {}).items():
-        if words is None:  # the map's second ground, which comes last
-            made[kind] = (kinds[-1][0], code(kinds[-1][1]))
+        if words is None:  # the map's second ground
+            made[kind] = (kinds[arena_export.SECOND][0], code(kinds[arena_export.SECOND][1]))
         elif kind == "rock":  # rock of another color than the map's
             made[kind] = ("Rock", hexed(words["code"], "Rock"))
         elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is

@@ -12,7 +12,7 @@ import math
 import folders
 import bpy  # noqa: F401  before the first arena's scripts, which take mathutils from it
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from scipy import ndimage
 
 import arena_export
@@ -21,6 +21,7 @@ import arena_places
 import camps
 import footing
 import standing as S
+import tracks
 import wrecks
 from looks import CRATER, DRY, GROWN, LOOKS
 
@@ -33,6 +34,8 @@ PLANTS = {"glacier": 130, "fairground": 520, "watch_hill": 420, "caldera": 90, "
 LONGER = 1.3
 # How far from its lift somebody walked before their footprints end.
 PATH = 540
+# How many times two steps a mech went before and behind the middle of a town.
+WALK = 6
 # How far from the middle of its lift a stop of the show stands, how far beside the way that the lift looks (in degrees), how much
 # higher one end of its ground may be than the other, and how far apart two stops are.
 STOP_AT, STOP_ASIDE, STOP_LEVEL, STOP_APART = (125, 360), 40, 20, 210
@@ -250,9 +253,9 @@ def put_groves(name, land, faces, solids, free, trees):
 
 
 def put_stops(name, land, faces, solids, free):
-    """Up to two stops of the show in front of each lift (camps.py), beside the road and never behind a rock, each with the next one
-    right beside it if there is room, because a single tent looks lost. `free` is where nothing else stands. Mechs crush them, so they
-    close no way."""
+    """Up to two stops of the show in front of each lift (camps.py), beside the road and never behind a rock, the first with the next
+    one right beside it if there is room: a town and an outpost. `free` is where nothing else stands. Mechs crush them, so they close
+    no way, and through most of them one went: the third result is its trail, a place and a way for each two feet."""
     made = camps.stops(name)
     names, random = list(made), np.random.default_rng(21)
     axis = arena_places.AXIS
@@ -275,7 +278,7 @@ def put_stops(name, land, faces, solids, free):
         way = np.degrees(np.arctan2(along - y, across - x)) - turned
         aside = np.abs((way + 180) % 360 - 180)
         good = room & (far > STOP_AT[0]) & (far < STOP_AT[1]) & (aside < STOP_ASIDE)
-        for _ in range(2):
+        for alone in (False, True):
             spots = np.argwhere(good)
             spots = spots[random.permutation(len(spots))[:300]]
             best = None
@@ -294,7 +297,7 @@ def put_stops(name, land, faces, solids, free):
             _, a, b = best
             near = np.hypot(across - a, along - b)
             pair, neighbors = [(a, b)], np.argwhere(room & (near > wide * 1.5) & (near < wide * 1.9))
-            if len(neighbors):
+            if len(neighbors) and not alone:
                 row, column = max(neighbors, key=lambda spot: beside[tuple(spot)] - far[tuple(spot)] / 400)
                 pair.append((axis[column], axis[row]))
             for a, b in pair:
@@ -306,8 +309,25 @@ def put_stops(name, land, faces, solids, free):
                 yards.append((a, b, front, *camps.yard(made[stop])))
             room &= near > STOP_APART
             good &= near > STOP_APART
-    print(name, len(placed), "stops of the show in front of the lifts")
-    return placed, wide, np.array(yards).reshape(-1, 7)
+    trails = []
+    for index, (stop, frame) in enumerate(placed):
+        if not (trail := camps.walk(int(stop.removeprefix("Stop")))):
+            continue
+        others = [other.translation.xy for number, (_, other) in enumerate(placed) if number != index]
+        x, y, way = trail
+        way += frame.to_euler().z
+        x, y = (frame @ Vector((x, y, 0))).xy
+        for ends in (range(0, WALK), range(-1, -WALK, -1)):
+            for step in ends:
+                a, b = (at + step * 2 * tracks.STEP * turned for at, turned in ((x, math.cos(way)), (y, math.sin(way))))
+                row, column = (int(np.clip((at + RADIUS) / CELL, 0, len(axis) - 1)) for at in (b, a))
+                if math.dist((a, b), frame.translation.xy) > wide - 6 and (
+                    not free[row, column] or any(math.dist((a, b), other) < wide for other in others)
+                ):
+                    break
+                trails.append((a, b, way))
+    print(name, len(placed), "stops of the show in front of the lifts,", len(trails), "steps through them")
+    return placed, wide, np.array(yards).reshape(-1, 7), trails
 
 
 def put_edges(name, places, faces, kind, free):
@@ -440,7 +460,7 @@ def fill(name, land, kinds):
 
     # What stands in a stop of the show gets no stones, plants or footprints under it.
     around_lifts = [(x, y, 74 * 1.42) for x, y in ground.pads] + [(x, y, 292) for x, y, *_ in ground.sites]
-    placed, wide, land["yards"] = put_stops(
+    placed, wide, land["yards"], trails = put_stops(
         name, ground, land["faces"], solids, ~(disks(things, 8) | disks(around_lifts) | wet)
     )
     np.savez(run + "land.npz", **land)
@@ -467,6 +487,8 @@ def fill(name, land, kinds):
     if not liquid and name != "glacier":  # nobody leaves footprints in ice
         grounds[arena_export.SECOND] = (kinds[7][0], code(kinds[7][1]))
     arena_places.put_tracks(places, land["faces"], kind, grounds, dry & ~lake, pure=0.6, uneven=0.15)
+    for x, y, way in trails:
+        places.add("Footprints", Matrix.Translation((x, y, ground.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
     # The tongues of a burnt spot look like black shards of glass on these pale roads.
     places.fixed = [place for place in places.fixed if place["piece"] != "Scorch"]
     arena_places.put_road_stones(places, land["faces"], kind)

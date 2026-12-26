@@ -181,10 +181,11 @@ local REACH = 12
 -- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
 local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
 local DEEP, RIM, ROUND = 5, 1.8, 5
--- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
-local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
--- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
--- cells of the map are too large to hold it: from them, its edge would be a saw.
+-- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint. One step
+-- darker can't be seen from a lift: in the first pictures from Roblox nobody found a single footprint.
+local PRESSED = { [1] = ROAD, [2] = PRINT, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = ROAD, [GRAVEL] = PRINT }
+-- The earth in a rut is damp and dark, too. A rut is where a road lies this many studs deeper than what is so many studs around it.
+-- The cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20
 -- The prints of Map are looked up in squares of this many studs, by the footprints that reach into them.
 local AREA = 128
@@ -462,7 +463,7 @@ local function survey(x0, x1, z0, z1, take)
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
 					else buffer.readu8(kinds, at) + 1
 				if kind == ROAD and isRut(across, along) then
-					kind = RUT
+					kind = PRINT
 				end
 				local up, isIn = pressed(across, along)
 				height += up

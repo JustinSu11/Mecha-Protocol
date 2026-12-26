@@ -12,6 +12,7 @@ from random import Random
 import folders  # noqa: F401  so the landmarks are found
 import numpy as np
 
+import tracks
 from draw import Wreck, move, turn
 from props import FLAT, MADE, made
 
@@ -134,6 +135,8 @@ STOPS = {
 # In meters: between two things of a row, how wide the road between the houses and what is parked is, and how far its trodden ground
 # reaches past everything.
 GAP, STREET, YARD = 2.2, 9, 5
+# A mech crushes what stands this close to the middle of its foot, in studs of the map. Its foot is 13 long.
+UNDER_FOOT = 11
 
 
 def extent(name):
@@ -189,6 +192,39 @@ def quay(placed, random):
     return tiles
 
 
+def walk(index):
+    """Where a mech walked through a stop, from the road between its houses to its back: a place on its way and the way it went, in
+    studs of the map from the middle of the stop. Through the third stop of a map nobody went, so not every town is trampled."""
+    side = 1 if index % 2 else -1
+    return None if index % 3 == 0 else (side * -4, 10, math.radians(90 - side * 40))
+
+
+def feet(x, y, way):
+    """The two feet of one piece of a trail (prints_of in arena_places.py), as far as a stop needs them."""
+    ahead, aside = np.array((math.cos(way), math.sin(way))), np.array((-math.sin(way), math.cos(way)))
+    return [np.array((x, y)) + side * (ahead * tracks.STEP / 2 + aside * tracks.BESIDE) for side in (1, -1)]
+
+
+def trampled(stop, trail):
+    """What a mech stepped on lies flat, and what is taller than wide fell over."""
+    x, y, way = trail
+    steps = [
+        foot
+        for step in range(-2, 3)
+        for foot in feet(x + step * 2 * tracks.STEP * math.cos(way), y + step * 2 * tracks.STEP * math.sin(way), way)
+    ]
+    for index, (name, frame, paint) in enumerate(stop.props):
+        left, front, right, back = extent(name)
+        middle = (frame @ move((left + right) / 2, (front + back) / 2)).translation
+        if min(math.dist(middle[:2], foot) for foot in steps) > UNDER_FOOT or frame.to_scale()[2] < 0.5:
+            continue
+        tall = (
+            max(vertex[2] for vertices, *_ in MADE[name].meshes.values() for vertex in vertices) / MADE[name].base[0][0]
+        )
+        fallen = move((left + right) / 2, (front + back) / 2) @ turn(84, "X") @ move(-(left + right) / 2, 0)
+        stop.props[index] = name, frame @ (fallen if tall > 1.4 * max(right - left, back - front) else FLAT), paint
+
+
 def stops(name):
     """The stops of a map by their names, as wrecks without meshes or anything solid of their own. Their front looks along -Y."""
     import_module(name)  # it has the small things that no other map has
@@ -202,6 +238,8 @@ def stops(name):
         ends = max(abs(at.x) for at in reach_) + 7
         for x in (-ends, ends):
             stop.props.append(("street_lamp", stop.base @ move(x, -1) @ turn(90), "slate"))
+        if trail := walk(index):
+            trampled(stop, trail)
         stops[stop.name] = stop
     return stops
 
